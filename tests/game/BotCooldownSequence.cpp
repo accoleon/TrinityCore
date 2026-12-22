@@ -17,6 +17,8 @@
 
 #include "tc_catch2.h"
 #include "BotCooldownPlanner.h"
+#include "BotResourcePlanner.h"
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -190,7 +192,7 @@ TEST_CASE("Sequence plan: the heaviest window gets the strongest cooldown", "[bo
     CHECK(rows.at(1).Spell == Revival);
 }
 
-TEST_CASE("Sequence plan: other parties, non-healers and cooldowns without a raid row are left out", "[botcooldownplan]")
+TEST_CASE("Sequence plan: other parties and cooldowns without a raid row are left out, a healer goes before a non-healer", "[botcooldownplan]")
 {
     BotCooldownPlan::Agent other = Healer(1, "Elsewhere", Tranquility, 180000);
     other.Party = Guid(901);
@@ -199,7 +201,13 @@ TEST_CASE("Sequence plan: other parties, non-healers and cooldowns without a rai
     BotCooldownPlan::Agent deadlyOnly = Healer(3, "Shaman", 98008, 180000);
     deadlyOnly.Cooldowns[0].Raid = false;
     deadlyOnly.Cooldowns[0].Deadly = true;
-    CHECK(BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { other, dps, deadlyOnly }, Now, Lead).empty());
+    CHECK(BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { other, deadlyOnly }, Now, Lead).empty());
+    std::vector<BotCooldownPlan::PlanRow> rows = BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { other, dps, deadlyOnly }, Now, Lead);
+    REQUIRE(rows.size() == 1);
+    CHECK(rows[0].Bot == dps.Bot);
+    rows = BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { dps, Healer(4, "Druid", Tranquility, 180000) }, Now, Lead);
+    REQUIRE(rows.size() == 1);
+    CHECK(rows[0].Bot == Guid(4));
 }
 
 TEST_CASE("Sequence plan: a bot holding two accepted orders of one spell lands the one its outcome marked", "[botcooldownplan]")
@@ -357,4 +365,635 @@ TEST_CASE("Own cooldowns: a healer's planned row holds its own casts while the c
     for (BotCooldownPlan::PlanStatus status : { BotCooldownPlan::PlanStatus::Issued, BotCooldownPlan::PlanStatus::Fired,
         BotCooldownPlan::PlanStatus::Replanned, BotCooldownPlan::PlanStatus::Cancelled })
         CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns({ entry(1, 8000, status) }, Guid(1), Tranquility, Now, Lead));
+}
+
+TEST_CASE("Reactive window: held through a window met at full health unless a member would die now", "[botcooldownplan]")
+{
+    std::vector<std::pair<uint32, uint32>> const fresh = { { 7000, 17000 } };
+    CHECK(BotCooldownPlan::ReactiveHeld(fresh, 80.0f, 25.0f, 5000));       // ahead
+    CHECK(BotCooldownPlan::ReactiveHeld(fresh, 26.0f, 25.0f, 10500));      // running
+    CHECK(!BotCooldownPlan::ReactiveHeld(fresh, 25.0f, 25.0f, 10500));     // a member would die now
+    CHECK(!BotCooldownPlan::ReactiveHeld(fresh, 80.0f, 25.0f, 17000));     // over
+    CHECK(!BotCooldownPlan::ReactiveHeld({}, 80.0f, 25.0f, 10500));
+}
+
+TEST_CASE("Gather: a group cooldown waits until health is really lost", "[botcooldownplan]")
+{
+    auto party = [](std::initializer_list<std::pair<float, float>> members)     // lost in 5 s, health
+    {
+        BotCooldownPlan::Pressure pressure;
+        for (auto const& [lost, health] : members)
+            pressure.Add(lost, health);
+        return pressure;
+    };
+    // The pack has just met the tank: everything is projected, nothing is lost.
+    CHECK_FALSE(BotCooldownPlan::DamageLanded(party({ { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 96 }, { 0, 100 } })));
+    // Much is lost and healed again: no member is low.
+    CHECK_FALSE(BotCooldownPlan::DamageLanded(party({ { 120, 90 }, { 20, 84 }, { 20, 95 }, { 0, 100 }, { 0, 100 } })));
+    // One member is hurt, the party loses little.
+    CHECK_FALSE(BotCooldownPlan::DamageLanded(party({ { 40, 80 }, { 35, 60 }, { 0, 100 }, { 0, 100 }, { 0, 100 } })));
+    // The losses of all members count together.
+    CHECK(BotCooldownPlan::DamageLanded(party({ { 80, 74 }, { 40, 85 }, { 30, 90 }, { 0, 100 }, { 0, 100 } })));
+    // A member near death is loss enough.
+    CHECK(BotCooldownPlan::DamageLanded(party({ { 0, 100 }, { 60, 40 }, { 0, 100 }, { 0, 100 }, { 0, 100 } })));
+    CHECK_FALSE(BotCooldownPlan::DamageLanded(BotCooldownPlan::Pressure()));
+}
+
+TEST_CASE("Gather: a healer's second group cooldown is left for later", "[botcooldownplan]")
+{
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane lane(board, state);
+    BotCooldownPlan::Pressure hurt;
+    hurt.Add(180.0f, 35.0f);
+    hurt.Add(100.0f, 60.0f);
+    CHECK_FALSE(BotCooldownPlan::KeptInReserve(lane, Guid(1), hurt, Now));
+    lane.Fire(Guid(1), "a", Raid, Tranquility, 8000, Now);
+    CHECK(BotCooldownPlan::KeptInReserve(lane, Guid(1), hurt, Now + 10000));
+    CHECK(BotCooldownPlan::KeptInReserve(lane, Guid(1), hurt, Now + BotCooldownPlan::ReserveMs - 1));
+    CHECK_FALSE(BotCooldownPlan::KeptInReserve(lane, Guid(1), hurt, Now + BotCooldownPlan::ReserveMs));
+    // Another member's cooldown is its own.
+    CHECK_FALSE(BotCooldownPlan::KeptInReserve(lane, Guid(2), hurt, Now + 10000));
+    // Two members near death need both.
+    hurt.Add(80.0f, 20.0f);
+    CHECK_FALSE(BotCooldownPlan::KeptInReserve(lane, Guid(1), hurt, Now + 10000));
+}
+
+TEST_CASE("Gather: a party that dies through its running group cooldown gets the next one", "[botcooldownplan]")
+{
+    auto pressure = [](float lost, float low)
+    {
+        BotCooldownPlan::Pressure p;
+        p.Add(lost, low);
+        p.Add(0.0f, 70.0f);
+        return p;
+    };
+    CHECK(BotCooldownPlan::Overwhelmed(pressure(311.0f, 19.0f)));
+    CHECK(BotCooldownPlan::Overwhelmed(pressure(306.0f, 34.0f)));
+    CHECK_FALSE(BotCooldownPlan::Overwhelmed(pressure(299.0f, 34.0f)));     // one cooldown holds this
+    CHECK_FALSE(BotCooldownPlan::Overwhelmed(pressure(356.0f, 46.0f)));     // much lost, healed again
+    CHECK_FALSE(BotCooldownPlan::Overwhelmed(BotCooldownPlan::Pressure()));
+
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane lane(board, state);
+    constexpr uint32 SpiritLink = 98008;
+    BotCooldownPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Agents = { Healer(1, "Shaman", SpiritLink, 180000) };
+    snapshot.Agents[0].Cooldowns[0].Deadly = true;
+    BotCooldownPlan::Window window;
+    window.Key = 1;
+    window.Party = Raid;
+    window.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+    window.StartMs = Now;
+    window.EndMs = Now + 60000;
+    snapshot.Windows = { window };
+    auto const ordered = [&](uint32 now, bool overwhelmed)
+    {
+        snapshot.NowMs = now;
+        snapshot.Windows[0].Overwhelmed = overwhelmed;
+        std::vector<std::pair<ObjectGuid, uint64>> none;
+        return BotCooldownPlan::PlanCooldowns(snapshot, lane, BotCooldownPlan::Config(), none).size();
+    };
+    REQUIRE(ordered(Now, false) == 1);
+    // Healing Tide runs 12 s, cast by the same healer.
+    lane.Fire(Guid(1), "Shaman", Raid, 108280, 12000, Now);
+    CHECK(ordered(Now + 6000, false) == 0);
+    CHECK(ordered(Now + 4999, true) == 0);
+    CHECK(ordered(Now + 5000, true) == 1);
+    CHECK(BotCooldownPlan::KeptInReserve(lane, Guid(1), pressure(311.0f, 19.0f), Now + 4999));
+    CHECK_FALSE(BotCooldownPlan::KeptInReserve(lane, Guid(1), pressure(311.0f, 19.0f), Now + 27000));
+    CHECK(BotCooldownPlan::KeptInReserve(lane, Guid(1), pressure(234.0f, 36.0f), Now + 27000));
+
+    // The window's own order fired: it is served for a party its cooldown holds, open again for one that still dies.
+    std::vector<std::pair<ObjectGuid, uint64>> none;
+    snapshot.NowMs = Now + 30000;
+    snapshot.Windows[0].Overwhelmed = false;
+    lane.Commit(snapshot, BotCooldownPlan::PlanCooldowns(snapshot, lane, BotCooldownPlan::Config(), none), none);
+    CHECK(lane.WindowServed(Raid, 1));
+    CHECK(lane.WindowServed(Raid, 1, true));     // the order is still open
+    CHECK(ordered(Now + 30100, true) == 0);
+    for (BotOrder::Order& order : board.Of(BotOrder::OrderKind::GroupCooldown))
+        if (order.Spell == SpiritLink)
+            board.SetState(order, BotOrder::OrderState::Accepted, BotOrder::Reason::None, Now + 30100);
+    lane.Fire(Guid(1), "Shaman", Raid, SpiritLink, 6000, Now + 30200);
+    lane.Outcome(Guid(1), Now + 30300);
+    CHECK(lane.WindowServed(Raid, 1));
+    CHECK_FALSE(lane.WindowServed(Raid, 1, true));
+    CHECK(ordered(Now + 40000, false) == 0);
+    CHECK(ordered(Now + 40000, true) == 1);
+}
+
+TEST_CASE("Member healing: the healing of a hurt party per living member, the others' own healing on top", "[botcooldownplan]")
+{
+    // 245k/s from one another over five living members is 49k/s a member; the four others heal themselves 108k/s together.
+    CHECK(BotCooldownPlan::MemberHealPerSec(245000.0, 108000.0, 5) == Catch::Approx(76000.0f));
+    CHECK(BotCooldownPlan::MemberHealPerSec(500000.0, 0.0, 5) == Catch::Approx(100000.0f));
+    CHECK(BotCooldownPlan::MemberHealPerSec(0.0, 108000.0, 5) == Catch::Approx(27000.0f));
+    CHECK(BotCooldownPlan::MemberHealPerSec(500000.0, 100000.0, 0) == 0.0f);
+}
+
+TEST_CASE("Healing counts against a window's damage only while the hits land", "[botcooldownplan]")
+{
+    // Overwhelming Onslaught at +24: 1445k in three hits within 2 s of a 4 s window, on 1152k mean health.
+    auto const project = [](int32 damageMs, float healPerSec)
+    {
+        std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 9000, 1445000.0f) };
+        windows[0].EndMs = windows[0].StartMs + 4000;
+        windows[0].DamageMs = damageMs;
+        BotCooldownPlan::ProjectWindows(windows, 1152000.0f, 1152000.0f, healPerSec, Now, false, 0.95f, 0.6f);
+        return windows.front();
+    };
+    CHECK(project(-1, 89000.0f).Fresh);
+    CHECK_FALSE(project(2000, 89000.0f).Fresh);
+    CHECK_FALSE(project(2000, 130000.0f).Fresh);
+    CHECK_FALSE(project(0, 1000000.0f).Fresh);
+    // The replanned window keeps it.
+    std::vector<BotCooldownPlan::UpcomingWindow> const windows = { project(2000, 89000.0f) };
+    std::vector<BotCooldownPlan::PlanRow> const rows = BotCooldownPlan::PlanSequence(windows, { Healer(1, "A", Tranquility, 180000) }, Now, Lead, {});
+    REQUIRE(rows.size() == 1);
+    CHECK(rows[0].DamageMs == 2000);
+}
+
+TEST_CASE("A window met at full health is held through only when the members outlive it", "[botcooldownplan]")
+{
+    auto const project = [](float weight, float health, float healPerSec, bool met)
+    {
+        std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 9000, weight) };
+        BotCooldownPlan::ProjectWindows(windows, health, 1000.0f, healPerSec, Now, met, 0.95f, 0.6f);
+        return windows.front();
+    };
+    // Heavy but outlived: no raid cooldown. A window has 8 s.
+    CHECK(project(700.0f, 1000.0f, 0.0f, false).Fresh);
+    // More than a full health: it needs one, unless the healing while it runs makes up the difference.
+    CHECK_FALSE(project(1200.0f, 1000.0f, 0.0f, false).Fresh);
+    CHECK(project(1200.0f, 1000.0f, 50.0f, false).Fresh);
+    CHECK_FALSE(project(1200.0f, 1000.0f, 20.0f, false).Fresh);
+    // Met hurt, or after the pull's first window: never held through.
+    CHECK_FALSE(project(700.0f, 800.0f, 0.0f, false).Fresh);
+    CHECK_FALSE(project(700.0f, 1000.0f, 0.0f, true).Fresh);
+
+    // The members' absorbs add to their health, their ready defensives take their share away.
+    auto const guarded = [](float weight, BotCooldownPlan::OwnGuard const& guard)
+    {
+        std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 9000, weight) };
+        BotCooldownPlan::ProjectWindows(windows, 1000.0f, 1000.0f, 0.0f, Now, false, 0.95f, 0.6f, guard);
+        return windows.front().Fresh;
+    };
+    CHECK_FALSE(guarded(1400.0f, {}));
+    CHECK(guarded(1400.0f, { 450.0f, 0.0f }));
+    CHECK(guarded(1400.0f, { 0.0f, 0.3f }));
+    CHECK_FALSE(guarded(2000.0f, { 450.0f, 0.2f }));
+    // The healing of a hurt party counts for the 8 s the damage lands, and not for hits that land at once.
+    CHECK(guarded(1700.0f, { 0.0f, 0.0f, 100.0f }));
+    CHECK_FALSE(guarded(1900.0f, { 0.0f, 0.0f, 100.0f }));
+    std::vector<BotCooldownPlan::UpcomingWindow> burst = { Window(1, 9000, 1200.0f) };
+    burst[0].DamageMs = 1500;
+    BotCooldownPlan::ProjectWindows(burst, 1000.0f, 1000.0f, 0.0f, Now, false, 0.95f, 0.6f, { 0.0f, 0.0f, 100.0f });
+    CHECK_FALSE(burst[0].Fresh);
+
+    // The plan gives the lethal first window a raid cooldown.
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 9000, 1200.0f) };
+    BotCooldownPlan::ProjectWindows(windows, 1000.0f, 1000.0f, 0.0f, Now, false, 0.95f, 0.6f);
+    CHECK_FALSE(BotCooldownPlan::PlanSequence(windows, { Healer(1, "A", Tranquility, 180000) }, Now, Lead, {}).empty());
+}
+
+TEST_CASE("The declared damage of a cast counts its hits and what its protection leaves", "[BotCooldownSequence]")
+{
+    // Overwhelming Onslaught at +24: three hits of 2409k, 20% left behind the barrier.
+    REQUIRE(std::abs(BotCooldownPlan::DeclaredDamage(2409000.0f, 0.2f, 3) - 1445400.0f) < 10.0f);
+    REQUIRE(BotCooldownPlan::DeclaredDamage(0.0f, 1.0f, 1) == 1.0f);
+}
+
+TEST_CASE("A party-wide hit is weighed on a living member that is not the tank", "[botcooldownplan]")
+{
+    using BotCooldownPlan::HitMember;
+    CHECK(HitMember({ { true, true }, { false, false }, { true, false }, { true, false } }) == std::optional<std::size_t>(2));
+    CHECK_FALSE(HitMember({ { true, true }, { false, false } }));
+    CHECK_FALSE(HitMember({}));
+}
+
+TEST_CASE("A hit aimed at one member is weighed on that member", "[botcooldownplan]")
+{
+    using BotCooldownPlan::HitMember;
+    // The boss's victim, the tank included; a named unit that is not the tank.
+    CHECK(HitMember({ { true, false }, { true, true, true } }) == std::optional<std::size_t>(1));
+    CHECK(HitMember({ { true, true }, { true, false }, { true, false, true } }) == std::optional<std::size_t>(2));
+    // A dead one leaves the hit to the party's member.
+    CHECK(HitMember({ { false, true, true }, { true, false } }) == std::optional<std::size_t>(1));
+}
+
+TEST_CASE("Sequence plan: seven windows to the kill, the first cooldown spent is back for the last window", "[botcooldownplan]")
+{
+    constexpr uint32 SpiritLinkTotem = 98008;
+    constexpr uint32 HealingTideTotem = 108280;
+    constexpr uint32 RallyingCry = 97462;
+    BotCooldownPlan::Agent shaman = Healer(1, "Shaman", SpiritLinkTotem, 174000);
+    shaman.Cooldowns.push_back(shaman.Cooldowns.front());
+    shaman.Cooldowns.back().Spell = HealingTideTotem;
+    shaman.Cooldowns.back().RecoveryMs = 133000;
+    BotCooldownPlan::Agent warrior = Healer(2, "Warrior", RallyingCry, 180000);
+    warrior.Healer = false;
+
+    std::vector<uint32> const starts = { 20000, 45000, 85000, 110000, 150000, 175000, 215000 };
+    std::vector<BotCooldownPlan::UpcomingWindow> windows;
+    for (uint32 i = 0; i < starts.size(); ++i)
+        windows.push_back(Window(i + 1, starts[i]));
+
+    auto const rows = BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, Now, Lead);
+    // Four rows are the most these recoveries give at one a window: only a cooldown spent on the first window is back by the last.
+    std::map<uint64, BotCooldownPlan::PlanRow> const plan = ByWindow(rows);
+    CHECK(plan.size() == 4);
+    REQUIRE(plan.count(1));
+    REQUIRE(plan.count(7));
+    CHECK(plan.at(1).Spell == plan.at(7).Spell);
+}
+
+TEST_CASE("The repeat of a boss event is read from its due times", "[botcooldownplan]")
+{
+    BotCooldownPlan::EventRepeat repeat;
+    BotCooldownPlan::NoteEventDue(repeat, Now + 6000, Now, 5000);
+    CHECK(repeat.EveryMs == 0);
+    // Pushed back while still ahead, and a cast in progress that delays it a little: the same turn.
+    BotCooldownPlan::NoteEventDue(repeat, Now + 16000, Now + 1000, 5000);
+    BotCooldownPlan::NoteEventDue(repeat, Now + 17000, Now + 16500, 5000);
+    CHECK(repeat.EveryMs == 0);
+    BotCooldownPlan::NoteEventDue(repeat, Now + 57000, Now + 41000, 5000);
+    CHECK(repeat.EveryMs == 40000);
+    CHECK(repeat.DueMs == Now + 57000);
+}
+
+TEST_CASE("The time a boss lives is read from its health loss", "[botcooldownplan]")
+{
+    CHECK(BotCooldownPlan::FightLeftMs(800, 200, 30000, 15000) == 120000);
+    CHECK(BotCooldownPlan::FightLeftMs(800, 200, 10000, 15000) == 0);
+    CHECK(BotCooldownPlan::FightLeftMs(800, 0, 30000, 15000) == 0);
+}
+
+TEST_CASE("The later turns of a window end with the boss", "[botcooldownplan]")
+{
+    BotCooldownPlan::UpcomingWindow window = Window(1, 16000, 700.0f);
+    window.Fresh = true;
+    std::vector<BotCooldownPlan::UpcomingWindow> const turns = BotCooldownPlan::ExpectedRepeats(window, 40000, 184000, Now);
+    REQUIRE(turns.size() == 4);
+    CHECK(BotCooldownPlan::ExpectedRepeats(window, 40000, 183000, Now).size() == 3);
+    CHECK(turns.front().StartMs == Now + 56000);
+    CHECK(turns.back().StartMs == Now + 176000);
+    CHECK(turns.back().EndMs == Now + 184000);
+    CHECK(turns.front().Weight == 700.0f);
+    CHECK(turns.front().Expected);
+    CHECK_FALSE(turns.front().Fresh);
+    CHECK(BotCooldownPlan::ExpectedRepeats(window, 0, 180000, Now).empty());
+    CHECK(BotCooldownPlan::ExpectedRepeats(window, 8000, 180000, Now).empty());
+    CHECK(BotCooldownPlan::ExpectedRepeats(window, 40000, 0, Now).empty());
+    CHECK(BotCooldownPlan::ExpectedRepeats(window, 10000, 100000000, Now).size() == BotCooldownPlan::MaxExpectedRepeats);
+}
+
+TEST_CASE("Sequence plan: a party's three raid cooldowns over the whole fight", "[botcooldownplan]")
+{
+    // The Hoardmonger's bellows 40 s apart, planned as the second is scheduled; Healing Tide Totem, Spirit Link Totem and Rallying Cry.
+    BotCooldownPlan::Agent shaman = Healer(1, "Shaman", 108280, 120000);
+    shaman.Cooldowns.push_back(shaman.Cooldowns.front());
+    shaman.Cooldowns.back().Spell = 98008;
+    shaman.Cooldowns.back().RecoveryMs = 180000;
+    BotCooldownPlan::Agent warrior = Healer(2, "Warrior", 97462, 180000);
+    warrior.Healer = false;
+    auto const plan = [&](uint32 leftMs, float health)
+    {
+        BotCooldownPlan::UpcomingWindow const next = Window(2, 16000, 900.0f);
+        std::vector<BotCooldownPlan::UpcomingWindow> windows = { next };
+        uint64 key = 3;
+        for (BotCooldownPlan::UpcomingWindow& turn : BotCooldownPlan::ExpectedRepeats(next, 40000, leftMs, Now))
+        {
+            turn.Key = key++;
+            windows.push_back(turn);
+        }
+        BotCooldownPlan::ProjectWindows(windows, health, 1000.0f, 150.0f, Now, true, 0.95f, 0.6f);
+        return BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, Now, Lead);
+    };
+    // Five windows left: the totem back after 120 s serves two of them, so only the last one has none.
+    auto const five = ByWindow(plan(190000, 1000.0f));
+    REQUIRE(five.size() == 4);
+    CHECK(five.count(6) == 0);
+    CHECK(five.at(2).Spell == 108280);
+    CHECK(five.at(5).Spell == 108280);
+    // The boss dies after two more: the next window takes one now.
+    auto const three = ByWindow(plan(110000, 1000.0f));
+    REQUIRE(three.size() == 3);
+    CHECK(three.count(2) == 1);
+    // Seven windows left: the totem serves three, the two others one of the next two each, and one of them stacks on the last.
+    auto const seven = plan(270000, 1000.0f);
+    CHECK(seven.size() == 6);
+    CHECK(std::count_if(seven.begin(), seven.end(), [](BotCooldownPlan::PlanRow const& row) { return row.Spell == 108280; }) == 3);
+    CHECK(std::count_if(seven.begin(), seven.end(), [](BotCooldownPlan::PlanRow const& row) { return row.WindowKey == 8; }) == 2);
+    for (uint64 key : { 2, 3, 4, 5 })
+        CHECK(std::any_of(seven.begin(), seven.end(), [&](BotCooldownPlan::PlanRow const& row) { return row.WindowKey == key; }));
+}
+
+TEST_CASE("Sequence plan: a heavy window's second cooldown never leaves another window without one", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::Agent> agents = { Healer(1, "Druid", Tranquility, 180000), Healer(2, "Priest", DivineHymn, 180000) };
+    BotCooldownPlan::UpcomingWindow heavy = Window(1, 10000, 3.0f);
+    heavy.Need = 2;
+    std::vector<BotCooldownPlan::PlanRow> rows = BotCooldownPlan::PlanSequence({ heavy, Window(2, 60000) }, agents, Now, Lead);
+    REQUIRE(rows.size() == 2);
+    CHECK(rows[0].WindowKey == 1);
+    CHECK(rows[1].WindowKey == 2);
+    // With a third healer it stacks.
+    agents.push_back(Healer(3, "Disc", Barrier, 180000));
+    rows = BotCooldownPlan::PlanSequence({ heavy, Window(2, 60000) }, agents, Now, Lead);
+    REQUIRE(rows.size() == 3);
+    CHECK(rows[1].WindowKey == 1);
+    CHECK(rows[0].Bot != rows[1].Bot);
+}
+
+TEST_CASE("Sequence plan: windows the members guard themselves come after the others, a late cooldown still serves", "[botcooldownplan]")
+{
+    // Bellows 40.1 s apart, each more than a full health; the members' own two minute defensives stand at the first, fourth and seventh.
+    BotCooldownPlan::Agent shaman = Healer(1, "Shaman", 108280, 120000);
+    shaman.Cooldowns.push_back(shaman.Cooldowns.front());
+    shaman.Cooldowns.back().Spell = 98008;
+    shaman.Cooldowns.back().RecoveryMs = 180000;
+    BotCooldownPlan::Agent warrior = Healer(2, "Warrior", 97462, 180000);
+    warrior.Healer = false;
+    std::vector<BotCooldownPlan::UpcomingWindow> windows;
+    for (uint32 turn = 2; turn <= 7; ++turn)
+    {
+        BotCooldownPlan::UpcomingWindow window = Window(turn, 16000 + (turn - 2) * 40100, 2500.0f);
+        window.Projected = 1000.0f - 100.0f * float(turn);
+        window.Expected = turn > 2;
+        window.Cover = turn == 4 || turn == 7 ? 0.4f : 0.1f;
+        windows.push_back(window);
+    }
+    auto const plan = ByWindow(BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, Now, Lead));
+    for (uint64 key : { 2, 3, 5, 6 })
+        CHECK(plan.count(key) == 1);
+    CHECK(plan.count(4) == 0);
+    // The totem back after 120 s serves two of them.
+    CHECK(std::count_if(plan.begin(), plan.end(), [](auto const& row) { return row.second.Spell == 108280; }) == 2);
+
+    // Back 2.9 s after the window's start: it still serves it; 3.1 s after, it does not.
+    CHECK(BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { Healer(1, "A", Tranquility, 180000, 12900) }, Now, Lead).size() == 1);
+    CHECK(BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { Healer(1, "A", Tranquility, 180000, 13100) }, Now, Lead).empty());
+}
+
+TEST_CASE("Sequence plan: a cooldown that would miss a worse later window waits, one that is back for it does not", "[botcooldownplan]")
+{
+    auto const turn = [](uint64 key, uint32 inMs, float cover, float projected = 1000.0f)
+    {
+        BotCooldownPlan::UpcomingWindow window = Window(key, inMs, 2000.0f);
+        window.Projected = projected;
+        window.Cover = cover;
+        window.Expected = key > 1;
+        return window;
+    };
+    // Both kill, the later one by more: the members' own defensives stand at the first.
+    std::vector<BotCooldownPlan::UpcomingWindow> const windows = { turn(1, 10000, 0.4f), turn(2, 90000, 0.0f) };
+    auto const slow = ByWindow(BotCooldownPlan::PlanSequence(windows, { Healer(1, "A", Tranquility, 180000) }, Now, Lead));
+    CHECK(slow.size() == 1);
+    CHECK(slow.count(2) == 1);
+    CHECK(BotCooldownPlan::PlanSequence(windows, { Healer(1, "A", Tranquility, 60000) }, Now, Lead).size() == 2);
+    // The same with less health left at the later one, and nothing else between them.
+    CHECK(ByWindow(BotCooldownPlan::PlanSequence({ turn(1, 10000, 0.0f), turn(2, 90000, 0.0f, 500.0f) }, { Healer(1, "A", Tranquility, 180000) },
+        Now, Lead)).count(2) == 1);
+    // As dangerous within a tenth: the party has to live through the earlier one first.
+    CHECK(ByWindow(BotCooldownPlan::PlanSequence({ turn(1, 10000, 0.02f), turn(2, 90000, 0.0f) }, { Healer(1, "A", Tranquility, 180000) },
+        Now, Lead)).count(1) == 1);
+}
+
+TEST_CASE("Sequence plan: a window left with none has the cooldowns dealt again", "[botcooldownplan]")
+{
+    // Two are ready, the third is back for the last window only. The worst two windows come first and would take both ready ones.
+    std::vector<BotCooldownPlan::UpcomingWindow> windows;
+    for (uint32 at = 0; at < 3; ++at)
+    {
+        BotCooldownPlan::UpcomingWindow window = Window(5 + at, 43000 + at * 40100, 2500.0f);
+        window.Projected = 1100.0f;
+        window.Cover = 0.3f - 0.1f * float(at);
+        window.Expected = true;
+        windows.push_back(window);
+    }
+    BotCooldownPlan::Agent shaman = Healer(1, "Shaman", 108280, 120000);
+    shaman.Cooldowns.push_back(shaman.Cooldowns.front());
+    shaman.Cooldowns.back().Spell = 98008;
+    shaman.Cooldowns.back().RecoveryMs = 180000;
+    shaman.Cooldowns.back().ReadyInMs = 97000;
+    BotCooldownPlan::Agent warrior = Healer(2, "Warrior", 97462, 180000);
+    warrior.Healer = false;
+    auto const plan = ByWindow(BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, Now, Lead));
+    REQUIRE(plan.size() == 3);
+    CHECK(plan.at(7).Spell == 98008);
+    // The third not back in time either: no deal serves all three, the two worst keep theirs.
+    shaman.Cooldowns.back().ReadyInMs = 170000;
+    auto const two = ByWindow(BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, Now, Lead));
+    CHECK(two.size() == 2);
+    CHECK(two.count(5) == 0);
+}
+
+TEST_CASE("A held cooldown is ordered only when no other one is ready", "[botcooldownplan]")
+{
+    BotCooldownPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    BotCooldownPlan::Window deadly;
+    deadly.Key = 1;
+    deadly.Party = Healer(1, "A", Tranquility, 180000).Party;
+    deadly.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+    deadly.StartMs = Now;
+    deadly.EndMs = Now + 5000;
+    snapshot.Windows = { deadly };
+    snapshot.Agents = { Healer(1, "A", Tranquility, 180000), Healer(2, "B", DivineHymn, 180000) };
+    for (BotCooldownPlan::Agent& agent : snapshot.Agents)
+        agent.Cooldowns[0].Deadly = true;
+    snapshot.Agents[0].Cooldowns[0].Held = true;
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane const lane(board, state);
+    std::vector<std::pair<ObjectGuid, uint64>> none;
+    auto orders = BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == DivineHymn);
+    snapshot.Agents.pop_back();
+    orders = BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == Tranquility);
+}
+
+TEST_CASE("A cooldown given back to the plan is ordered again when the member dies after all, one refused otherwise is not", "[botcooldownplan]")
+{
+    auto const orderedAgain = [](BotCooldownPlan::Reason why)
+    {
+        BotCooldownPlan::Snapshot snapshot;
+        snapshot.NowMs = Now;
+        BotCooldownPlan::Window deadly;
+        deadly.Key = 1;
+        deadly.Party = Healer(1, "A", Tranquility, 180000).Party;
+        deadly.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+        deadly.StartMs = Now;
+        deadly.EndMs = Now + 5000;
+        snapshot.Windows = { deadly };
+        snapshot.Agents = { Healer(1, "A", Tranquility, 180000) };
+        snapshot.Agents[0].Cooldowns[0].Deadly = true;
+        snapshot.Agents[0].Cooldowns[0].Held = true;
+        BotOrder::Board board;
+        BotCooldownPlan::State state;
+        BotCooldownPlan::Lane lane(board, state);
+        std::vector<std::pair<ObjectGuid, uint64>> none;
+        lane.Commit(snapshot, BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none), none);
+        auto placed = lane.Orders();
+        REQUIRE(placed.begin() != placed.end());
+        board.Ack((*placed.begin()).Id, why, Now + 100);
+        snapshot.NowMs = Now + 500;
+        return BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none).size() == 1;
+    };
+    CHECK(orderedAgain(BotCooldownPlan::Reason::Held));
+    CHECK_FALSE(orderedAgain(BotCooldownPlan::Reason::Busy));
+}
+
+TEST_CASE("Only the pull's first window is met at full health", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(2, 49000, 700.0f), Window(1, 9000, 700.0f) };
+    BotCooldownPlan::ProjectWindows(windows, 1000.0f, 1000.0f, 100.0f, Now, false, 0.95f, 0.6f);
+    CHECK(windows[1].Fresh);
+    CHECK_FALSE(windows[0].Fresh);
+}
+
+TEST_CASE("An open window is answered by the plan's row of the same moment, whichever spell the boss took", "[botcooldownplan]")
+{
+    ObjectGuid const boss = Guid(1), other = Guid(2);
+    auto entry = [&](uint32 startMs, BotCooldownPlan::PlanStatus status)
+    {
+        BotCooldownPlan::PlanEntry planned;
+        planned.Row.Caster = boss;
+        planned.Row.StartMs = startMs;
+        planned.Status = status;
+        return planned;
+    };
+    CHECK(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Planned) }, boss, 89200, 5000));
+    CHECK(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Fired) }, boss, 90100, 5000));      // served: no second one
+    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Fired) }, boss, 129300, 5000));
+    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Cancelled) }, boss, 89200, 5000));
+    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({}, boss, 89200, 5000));
+    // Another creature's window at the same moment is not the one the row answers.
+    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Planned) }, other, 89200, 5000));
+}
+
+namespace
+{
+    /// The bellows without a raid cooldown or the own defensives of most members, in a pull whose bellows land at \a landMs (after the
+    /// pull) and whose plan is made as the boss schedules a turn and as one lands. \a inFlight: the own defensives' plan knows the
+    /// turn being cast.
+    std::vector<uint32> UncoveredTurns(std::vector<uint32> const& landMs, bool inFlight)
+    {
+        constexpr uint32 Pull = 1000000, CastMs = 3000, FireLeadMs = 1500, SameEventMs = 5000;
+        struct Raid { uint32 Spell; uint32 RecoveryMs; uint64 Holder; uint32 ReadyMs = 0; };
+        std::vector<Raid> raid = { { 108280, 120000, 1 }, { 98008, 180000, 1 }, { 97462, 180000, 2 } };
+        // Restoration, Arms, Feral, Outlaw: a two minute defensive each for the first two, the Feral's two, Feint every time.
+        struct Own { uint32 Spell; uint32 RecoveryMs; float Share; uint32 ReadyMs = 0; };
+        std::vector<std::vector<Own>> members = { { { 108271, 120000, 0.4f } }, { { 118038, 120000, 0.3f } },
+            { { 61336, 180000, 0.5f }, { 22812, 60000, 0.2f } }, { { 1966, 15000, 0.4f } } };
+        std::vector<uint32> land;
+        for (uint32 const at : landMs)
+            land.push_back(Pull + at);
+        std::vector<uint32> raidAt(land.size(), 0), ownAt(land.size(), 0);
+        std::map<std::size_t, uint32> rows;                 // turn -> the planned raid cooldown
+        auto const fightOf = [&](std::vector<Own> const& own, uint32 now)
+        {
+            std::vector<BotDefensivePlan::Defensive> defensives;
+            for (Own const& mine : own)
+                defensives.push_back({ mine.Spell, mine.ReadyMs > now ? mine.ReadyMs - now : 0, 8000, mine.RecoveryMs, 0, mine.Share });
+            std::vector<BotDefensivePlan::BurstWindow> turns;
+            for (uint32 const at : land)
+                if (at - CastMs > now || (inFlight && BotCooldownPlan::StillLanding(at - CastMs, at, {}, now, SameEventMs)))
+                    turns.push_back({ at, at + 10000 });
+            return BotDefensivePlan::PlanFight({}, defensives, now, 500, turns);
+        };
+        for (uint32 now = Pull; now < land.back() + 4000; now += 100)
+        {
+            bool replan = now == Pull;
+            for (uint32 const at : land)
+                replan |= now == (at - CastMs) / 100 * 100 || now == at / 100 * 100 + 200;
+            if (replan)
+            {
+                std::vector<BotCooldownPlan::UpcomingWindow> windows;
+                for (std::size_t turn = 1; turn < land.size(); ++turn)
+                {
+                    if (land[turn] - CastMs <= now && !rows.count(turn))
+                        continue;       // being cast with no row: the plan cannot give it one
+                    if (raidAt[turn] || land[turn] + BotCooldownPlan::ServeLateMs <= now)
+                        continue;
+                    BotCooldownPlan::UpcomingWindow window = Window(turn, 0, 2500.0f);
+                    window.StartMs = land[turn];
+                    window.EndMs = land[turn] + 10000;
+                    window.Projected = 1100.0f;
+                    window.Expected = windows.size() > 0;
+                    for (std::vector<Own> const& own : members)
+                        for (BotDefensivePlan::FightUse const& use : fightOf(own, now))
+                            if (use.StartMs == land[turn])
+                                for (Own const& mine : own)
+                                    if (mine.Spell == use.Spell)
+                                        window.Cover += mine.Share / float(members.size());
+                    windows.push_back(window);
+                }
+                BotCooldownPlan::Agent shaman = Healer(1, "Shaman", 108280, 120000), warrior = Healer(2, "Warrior", 97462, 180000);
+                shaman.Cooldowns.push_back(shaman.Cooldowns.front());
+                warrior.Healer = false;
+                auto const ready = [&](Raid const& of) { return of.ReadyMs > now ? of.ReadyMs - now : 0; };
+                shaman.Cooldowns[0].ReadyInMs = ready(raid[0]);
+                shaman.Cooldowns[1].Spell = 98008;
+                shaman.Cooldowns[1].RecoveryMs = 180000;
+                shaman.Cooldowns[1].ReadyInMs = ready(raid[1]);
+                warrior.Cooldowns[0].ReadyInMs = ready(raid[2]);
+                rows.clear();
+                for (BotCooldownPlan::PlanRow const& row : BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, now, Lead))
+                    rows.emplace(std::size_t(row.WindowKey), row.Spell);
+            }
+            for (std::size_t turn = 0; turn < land.size(); ++turn)
+            {
+                if (now + FireLeadMs >= land[turn] && now < land[turn] && !ownAt[turn])
+                {
+                    ownAt[turn] = 1;
+                    uint32 used = 0;
+                    for (std::vector<Own>& own : members)
+                        for (BotDefensivePlan::FightUse const& use : fightOf(own, now - 100))
+                            if (use.StartMs == land[turn])
+                                for (Own& mine : own)
+                                    if (mine.Spell == use.Spell && mine.ReadyMs <= now)
+                                    {
+                                        mine.ReadyMs = now + mine.RecoveryMs;
+                                        ++used;
+                                    }
+                    ownAt[turn] = used * 2 > members.size() ? 2 : 1;
+                }
+                if (auto const row = rows.find(turn); row != rows.end() && !raidAt[turn] && now + Lead >= land[turn]
+                    && now < land[turn] + BotCooldownPlan::ServeLateMs)
+                    for (Raid& of : raid)
+                        if (of.Spell == row->second && of.ReadyMs <= now)
+                        {
+                            raidAt[turn] = of.Spell;
+                            of.ReadyMs = now + of.RecoveryMs;
+                        }
+            }
+        }
+        std::vector<uint32> none;
+        for (std::size_t turn = 1; turn < land.size(); ++turn)
+            if (!raidAt[turn] && ownAt[turn] != 2)
+                none.push_back(uint32(turn) + 1);
+        return none;
+    }
+}
+
+TEST_CASE("Replay: every bellow after the first has a raid cooldown or the members' own defensives", "[botcooldownplan]")
+{
+    std::vector<uint32> const recorded[] = {
+        { 9000, 49100, 89200, 129300, 169400, 209500, 249600 },
+        { 9000, 51400, 91500, 131600, 171700, 211800, 252100 },
+        { 9000, 49100, 92500, 132600, 175900, 216000, 256100 },
+        { 9000, 52900, 93000, 133100, 173200, 213400, 253500 } };
+    for (std::vector<uint32> const& pull : recorded)
+    {
+        CHECK(UncoveredTurns(pull, true) == std::vector<uint32>{});
+        CHECK(UncoveredTurns(pull, false) != std::vector<uint32>{});
+    }
 }

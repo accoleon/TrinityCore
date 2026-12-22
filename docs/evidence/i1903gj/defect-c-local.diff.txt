@@ -1,0 +1,22 @@
+diff --git a/src/server/game/Bots/BotAIAssist.cpp b/src/server/game/Bots/BotAIAssist.cpp
+index bd6c14d179a..86af7010f63 100644
+--- a/src/server/game/Bots/BotAIAssist.cpp
++++ b/src/server/game/Bots/BotAIAssist.cpp
+@@ -225,7 +225,8 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
+     int8 underAttack = -1;
+     auto idleWhileHit = [&](Unit* unit)
+     {
+-        if (!unit || ThreatVictimOf(unit) || BotEncounter::IsPriorityAddInCombat(unit))
++        if (!unit || ThreatVictimOf(unit) || BotEncounter::IsPriorityAddInCombat(unit)
++            || BotInstanceController::IsKillFirst(unit->GetMapId(), unit->GetEntry()))
+             return false;
+         if (underAttack < 0)
+             underAttack = PartyMemberUnderAttack(me, unit) ? 1 : 0;
+@@ -1274,6 +1275,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
+     // party's fight is hitting a member (`ResolvePartyAssistTarget` passes it over the same way). The
+     // tank's own rule is its threat view's (an idle target is `TankHold::Idle` there).
+     if (target && !isTank && !ThreatVictimOf(target) && !BotEncounter::IsPriorityAddInCombat(target)
++        && !BotInstanceController::IsKillFirst(target->GetMapId(), target->GetEntry())
+         && PartyMemberUnderAttack(me, target))
+     {
+         StopPartyAssist("it targets nobody while another creature is hitting a party member");

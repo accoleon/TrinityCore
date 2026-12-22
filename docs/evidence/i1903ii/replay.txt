@@ -1,0 +1,22 @@
+chain 12 +20 ie: n 3 deaths 0 wipes 0 | before: chosen 10 met 12 planned 0.11 met chance 0.22 | now: chosen without joiners 16 chance 0.23, of the creatures met 0.09
+chain 12 +24 hx: n 12 deaths 0 wipes 0 | before: chosen 10 met 10 planned 0.15 met chance 0.30 | now: chosen without joiners 9 chance 0.19, of the creatures met 0.17
+chain 12 +24 ib: n 12 deaths 0 wipes 0 | before: chosen 10 met 10 planned 0.20 met chance 0.30 | now: chosen without joiners 9 chance 0.19, of the creatures met 0.19
+chain 12 +24 ie: n 3 deaths 0 wipes 0 | before: chosen 10 met 10 planned 0.20 met chance 0.30 | now: chosen without joiners 9 chance 0.19, of the creatures met 0.17
+chain 21 +20 ie: n 3 deaths 2 wipes 1 | before: chosen 13 met 14 planned 0.15 met chance 0.25 | now: chosen without joiners 13 chance 0.20, of the creatures met 0.21
+chain 21 +24 hx: n 9 deaths 5 wipes 4 | before: chosen 10 met 11 planned 0.09 met chance 0.17 | now: chosen without joiners 10 chance 0.16, of the creatures met 0.19
+chain 21 +24 ib: n 10 deaths 4 wipes 2 | before: chosen 10 met 10 planned 0.08 met chance 0.12 | now: chosen without joiners 10 chance 0.15, of the creatures met 0.14
+chain 21 +24 ie: n 3 deaths 2 wipes 2 | before: chosen 13 met 14 planned 0.22 met chance 0.36 | now: chosen without joiners 10 chance 0.17, of the creatures met 0.41
+
+ie yb +20 10.0,11.0,11.1 ends 283 s kill
+ie ya +20 10.0,11.0,11.1 ends 250 s wipe
+ie yc +20 10.0,11.0,11.1 ends 273 s kill
+ie zc +24 10.0,11.0 ends 314 s kill
+ie zc +24 11.0 ends 376 s kill
+ie za +24 10.0,11.0,11.1 ends 324 s wipe
+ie zb +24 10.0,11.0,11.1 ends 296 s wipe
+ii pa +20 10.0,11.0,11.1 ends 266 s kill
+ii pb +20 10.0,11.0,11.1 ends 221 s wipe
+ii pc +20 10.0,11.0,11.1 ends 291 s kill
+ii qa +24 10.0,11.0 ends 269 s overlapped
+ii qa +24 11.0 ends 326 s kill
+ii qb +24 10.0,11.0 ends 300 s wipe

@@ -1,0 +1,40 @@
++20 route pulls 1-9, fresh: d1 7.22e+05, a 0.6, rt 0.28, ro 1, heal 2.02e+05, draw 13, ot 1, oo 1
+   packs 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 7:SPIRIT 8:T 8:S 9:S
+   prefix 17 creatures (144 s); all 18: a member ends at 70 s
+   without one pack: 1:GG ends 62; 2:G ends 68; 2:G ends 70; 3:G ends 68; 4:MYY ends 58; 5:MSSYY lives; 6:G ends 56; 7:SPIRIT lives; 8:T ends 64; 8:S lives; 9:S lives
+   largest set: 17 creatures in 144 s: 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 7:SPIRIT 8:T 8:S; left 9:S
++20 route pulls 10-12, fresh: d1 7.22e+05, a 0.6, rt 0.28, ro 1, heal 2.02e+05, draw 13, ot 1, oo 1
+   packs 10:GMTYY 11:MYYYY 11:GSPIRITT 12:GGTT
+   prefix 17 creatures (121 s); all 17: lives
+   without one pack: 10:GMTYY lives; 11:MYYYY lives; 11:GSPIRITT lives; 12:GGTT lives
+   largest set: 17 creatures in 121 s: 10:GMTYY 11:MYYYY 11:GSPIRITT 12:GGTT; left 
++20 route pulls 10-12, median of the models at 300 s: d1 8.51e+05, a 0.635, rt 0.36, ro 1.06, heal 2.56e+05, draw 12.7, ot 1.05, oo 0.592
+   packs 10:GMTYY 11:MYYYY 11:GSPIRITT 12:GGTT
+   prefix 17 creatures (102 s); all 17: lives
+   without one pack: 10:GMTYY lives; 11:MYYYY lives; 11:GSPIRITT lives; 12:GGTT lives
+   largest set: 17 creatures in 102 s: 10:GMTYY 11:MYYYY 11:GSPIRITT 12:GGTT; left 
++20 route pulls 1-9, median at 300 s: d1 8.51e+05, a 0.635, rt 0.36, ro 1.06, heal 2.56e+05, draw 12.7, ot 1.05, oo 0.592
+   packs 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 7:SPIRIT 8:T 8:S 9:S
+   prefix 17 creatures (126 s); all 18: a member ends at 70 s
+   without one pack: 1:GG ends 62; 2:G ends 68; 2:G ends 70; 3:G ends 68; 4:MYY ends 58; 5:MSSYY lives; 6:G ends 56; 7:SPIRIT lives; 8:T ends 64; 8:S lives; 9:S lives
+   largest set: 17 creatures in 126 s: 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 7:SPIRIT 8:T 8:S; left 9:S
++24 route pulls 1-9, fresh: d1 7.22e+05, a 0.6, rt 0.28, ro 1, heal 2.02e+05, draw 13, ot 1, oo 1
+   packs 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 7:SPIRIT 8:T 8:S 9:S
+   prefix 14 creatures (144 s); all 18: a member ends at 56 s
+   without one pack: 1:GG ends 48; 2:G ends 55; 2:G ends 58; 3:G ends 54; 4:MYY ends 44; 5:MSSYY ends 42; 6:G ends 42; 7:SPIRIT ends 58; 8:T ends 56; 8:S ends 56; 9:S ends 56
+   largest set: 16 creatures in 158 s: 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 8:T 8:S; left 7:SPIRIT 9:S
++24 route pulls 10-12, fresh: d1 7.22e+05, a 0.6, rt 0.28, ro 1, heal 2.02e+05, draw 13, ot 1, oo 1
+   packs 10:GMTYY 11:MYYYY 11:GSPIRITT 12:GGTT
+   prefix 13 creatures (122 s); all 17: a member ends at 30 s
+   without one pack: 10:GMTYY ends 18; 11:MYYYY ends 22; 11:GSPIRITT lives; 12:GGTT lives
+   largest set: 14 creatures in 142 s: 10:GMTYY 11:MYYYY 12:GGTT; left 11:GSPIRITT
++24 route pulls 10-12, median of the models at 300 s: d1 7.8e+05, a 0.637, rt 0.381, ro 0.935, heal 2.74e+05, draw 15.9, ot 1.21, oo 0.608
+   packs 10:GMTYY 11:MYYYY 11:GSPIRITT 12:GGTT
+   prefix 13 creatures (107 s); all 17: a member ends at 52 s
+   without one pack: 10:GMTYY ends 51; 11:MYYYY ends 44; 11:GSPIRITT lives; 12:GGTT lives
+   largest set: 14 creatures in 124 s: 10:GMTYY 11:MYYYY 12:GGTT; left 11:GSPIRITT
++24 route pulls 1-9, median at 300 s: d1 7.8e+05, a 0.637, rt 0.381, ro 0.935, heal 2.74e+05, draw 15.9, ot 1.21, oo 0.608
+   packs 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 7:SPIRIT 8:T 8:S 9:S
+   prefix 14 creatures (129 s); all 18: a member ends at 58 s
+   without one pack: 1:GG ends 48; 2:G ends 56; 2:G ends 58; 3:G ends 55; 4:MYY ends 46; 5:MSSYY ends 48; 6:G ends 43; 7:SPIRIT lives; 8:T ends 58; 8:S ends 58; 9:S ends 58
+   largest set: 17 creatures in 148 s: 1:GG 2:G 2:G 3:G 4:MYY 5:MSSYY 6:G 8:T 8:S 9:S; left 7:SPIRIT

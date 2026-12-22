@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_ENCOUNTER_H
 #define TRINITYCORE_BOT_ENCOUNTER_H
 
+#include "BotTankAt.h"
 #include "Define.h"
 #include <string>
 #include <vector>
@@ -243,6 +244,8 @@ namespace BotEncounter
         std::vector<TankSoakRule> TankSoaks;
         /// Bosses whose script moves them away from their home and back: their tank waits within reach of the home.
         std::vector<uint32> StillHomes;
+        /// Where the tank holds a boss (`tank_at`), in the guide's order.
+        std::vector<BotTankAt::Rule> TankAts;
         StandPairRule StandPair;
         std::vector<uint32> InterceptAdds;
         std::vector<uint32> SpreadAdds;
@@ -313,7 +316,8 @@ namespace BotEncounter
     bool IsWalkOutCast(Policy const& policy, uint32 creatureEntry, uint32 spellId);
     /// Whether an engaged boss of the policy active near `bot` completed one of its raid cooldown casts within that
     /// rule's window.
-    bool RaidCooldownWindow(Player const* bot);
+    /// Also true from \a leadMs before the window of a cast in progress opens.
+    bool RaidCooldownWindow(Player const* bot, uint32 leadMs = 0);
     /// One open raid cooldown window: the boss, its cast and when (GameTime ms), and the window it opens.
     struct OpenRaidCooldown
     {

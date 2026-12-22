@@ -1,0 +1,131 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H
+#define TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H
+
+#include "BotDungeonMgr.h"
+#include "BotOrderBoard.h"
+#include "BotPullChainRules.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include "Position.h"
+
+class BotInstanceController;
+class InstanceMap;
+class Player;
+class SpellInfo;
+class Unit;
+
+/// The pull chain lane of the instance's order board: what the members do while the puller draws a chained pull
+/// (`bot_dungeon_pull_chain`) and once its pack is at the stand. The puller's own walk is `BotPullApproachOrders`'.
+///
+/// A member holds at the gather's wait point (`Wait`), which follows the puller's trail; the tagger of a `Party` stand goes
+/// for its tag creatures first and brings them there (`Tag`); from the stand on the damage dealers fight the pack stacked on
+/// the tank (`Stack`). A member's order is given and carried out on its own tick with the controller held; the controller's
+/// tick closes the orders of a gather that is over. The rules are `BotPullChainRules`, the chain's state is `Run::Chain`.
+class TC_GAME_API BotPullChainOrders
+{
+public:
+    using Run = BotDungeonMgr::Run;
+
+    struct State
+    {
+        uint32 LastPlanMs = 0;
+    };
+
+    /// The controller's tick: closes the orders whose gather or fight is over and drops the old records.
+    static void Plan(BotInstanceController& controller, InstanceMap* map);
+
+    // ---- the members' tick ------------------------------------------------------------------------------------------
+
+    /// While the tank gathers a chained pull, a member (not the tank) walks up the tank's trail to the wait point
+    /// (`TrailStep`) and fights only what already fights the party: true while the gather owns its movement (it moves it).
+    static bool OwnsMovement(Player* bot);
+    /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
+    /// the wait point (`BotPullChainRules::FIGHT_YD`): a melee member walks to it and fights it there.
+    static bool FightReach(Player* bot, Unit* creature);
+    /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
+    /// the creature with the most health fighting the party first (`BotAI::ChainFocusPick`).
+    static bool PullFocus(Player* bot);
+    /// Once a chained gather reached its stand (`StandAtMs`), while the pack closes on the tank or is fought there: the
+    /// tank's position, where the pack stacks, and \a bot's `Stack` order. False before the stand, after the fight, or with
+    /// the tank dead. The damage dealers' chain focus (`BotAI::ChainFocusPick`) takes a creature in that stack before one
+    /// outside it.
+    static bool StackAnchor(Player* bot, Position& anchor);
+    /// Whether \a bot is the tagger of its run's chained gather (the guide's `stand chain N party ... tag` spawns) and
+    /// is away from the stand: it tags its packs and brings them to the stand, and the party assist leaves it alone.
+    static bool Tagging(Player* bot);
+    /// Whether \a bot is the tagger of its run's chained gather while that gather is drawn or fought, near the stand or not.
+    static bool IsTagger(Player* bot);
+    /// Whether the puller of \a bot's run left a fight for the next pull and it still runs (`Run::PullState::Leftover`):
+    /// the members stay on what they fight, and neither pack focus takes them off it.
+    static bool LeftoverRuns(Player* bot);
+
+    // ---- the puller's tick ------------------------------------------------------------------------------------------
+
+    /// Extends the gather's trail with the tank's position and moves the members' wait point up it.
+    static void TrailStep(Player* bot, Run& run, uint32 now);
+    /// The gather's stand at the puller: the members' wait point moves to the newest trail point at least
+    /// `BotPullChainRules::STAND_BACK_YD` behind it that stands clear, else to the puller's own spot; returns its distance.
+    static float StandAt(Player* bot, Run& run);
+    /// A `Party` stand's members' wait point, from the puller's walk back to it: their stop point until the stand is clear of
+    /// every creature not fighting the party, the stand from then on.
+    static void PartyWait(Player* bot, Run& run);
+    /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
+    /// party (the chain's un-engaged creatures included).
+    static bool PointClear(Player* bot, Run const& run, float x, float y, float z, std::vector<ObjectGuid> const* exclude = nullptr);
+    /// Ends the gather: the pack becomes what fights the party, and the chain is fought from here on.
+    static void End(Player* bot, Run& run, uint32 now, char const* reason);
+    /// The preference of \a bot's ranged tag (0 first; the list's size: none), the stand tagger's choice
+    /// (`BotPullApproachOrders`).
+    static uint32 RangedTagRank(Player* bot);
+    /// The ranged spell \a bot tags a chain's tag creature with (null: none; the tag is a body pull).
+    static SpellInfo const* RangedTag(Player* bot);
+    /// Whether the gather moves \a run's tank (the pull-walk orders): it holds no spot meanwhile.
+    static bool MovesTank(Run const& run) { return run.Chain.ChainGathering; }
+    /// The tank of a gathered pack steps it out of a pile of ground areas, unless the stand lane does; true while it steps.
+    static bool StepsOffGround(BotInstanceController& controller, Player* tank, Run& run);
+
+    /// The members' wait point.
+    static Position WaitOf(Run const& run);
+    /// Where \a bot, a member, waits: the stand once its walk there takes no less than what the puller still has to walk, draws
+    /// included, so that it arrives with it; else the shared wait point. No creature the gather leaves out may reach the stand,
+    /// and it stops short of one the puller has still to draw.
+    static Position MemberWaitOf(Player* bot, Run const& run);
+
+private:
+    using ChainStep = BotOrder::ChainStep;
+
+    static BotPullChainRules::Phase PhaseOf(Run const& run);
+    static BotOrder::Order* OpenOf(BotOrder::Board& board, ObjectGuid bot, ChainStep step);
+    /// \a bot's open order of \a step for the gather \a run is in, issued when it has none.
+    static BotOrder::Order& Ask(BotInstanceController& controller, Player* bot, Run const& run, ChainStep step, uint32 now,
+        Unit const* target = nullptr, uint32 spell = 0);
+    static void Close(BotInstanceController& controller, ObjectGuid bot, ChainStep step, BotOrder::OrderState state, BotOrder::Reason why,
+        uint32 now);
+
+    /// The tagger's step: goes for the next tag creature not fighting the party yet; false when none is left (it walks to
+    /// the stand like the other members).
+    static bool TagStep(BotInstanceController& controller, Player* bot, Run& run);
+    /// The walk to the tag creature and the tag itself: the ranged spell \a rangedTag, or the walk into its aggro radius.
+    static void GoTag(BotInstanceController& controller, Player* bot, Run& run, Creature* target, SpellInfo const* rangedTag, uint32 now);
+    /// The member's walk to the wait point, up the tank's trail.
+    static void WalkToWait(Player* bot, Run const& run, Position const& wait);
+};
+
+#endif // TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H

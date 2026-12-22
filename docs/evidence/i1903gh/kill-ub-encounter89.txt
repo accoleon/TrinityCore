@@ -1,0 +1,267 @@
+encounter 89: The Hoardmonger (3207), Mythic+, map 2825, kill, 4:56 (296.9 s), group 5, started 2026-12-21 20:13:34 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tretrarreiub  Warrior-Arms        dps     339.1  bot  66504754  224028    33.9     79.7      67.5       0
+Saedragliaub  Rogue-Outlaw        dps     338.9  bot  48785849  164340    24.9     72.8      56.4       1
+Tuflashorub   Druid-Feral         dps     335.8  bot  47961299  161563    24.5     65.3      47.1       1
+Viadokub      Monk-Brewmaster     tank    335.8  bot  29306443   98722    15.0     75.6      56.4       0
+Kukokarnub    Shaman-Restoration  healer  338.4  bot   3421595   11526     1.7     87.1      55.2       1
+
+Healing done
+player        spec                role     ilvl    amount     hps  share%  overheal%
+Kukokarnub    Shaman-Restoration  healer  338.4  76498694  257694    58.1       29.2
+Viadokub      Monk-Brewmaster     tank    335.8  28890707   97321    22.0       42.5
+Tuflashorub   Druid-Feral         dps     335.8  12542497   42251     9.5       15.4
+Tretrarreiub  Warrior-Arms        dps     339.1   8880011   29913     6.7       22.5
+Saedragliaub  Rogue-Outlaw        dps     338.9   4752720   16010     3.6       10.6
+
+Damage taken by player
+player        role      amount  absorbed    dtps  deaths
+Viadokub      tank    62773566  37534276  211459       0
+Kukokarnub    healer  30779355   2844699  103683       1
+Tretrarreiub  dps     30467498   2285385  102633       0
+Tuflashorub   dps     21950059   1775243   73941       1
+Saedragliaub  dps     15782268   1918942   53164       1
+
+Damage taken by ability (top 10)
+  spell  ability           attacker           amount  share%  absorbed  hits  max_hit  victims
+1235125  Hearty Bellow     The Hoardmonger  55660218    34.4  10605654   274  1008417        5
+1234734  Spoiled Supplies  The Hoardmonger  33557592    20.7   5386796    60   722827        5
+      0  Melee             The Hoardmonger  20813001    12.9  15881256    31   672307        1
+1234681  Ravenous Bellow   The Hoardmonger  20411636    12.6   5240582   110  1120934        5
+1234846  Toxic Spores      The Hoardmonger  19806576    12.2   6605009   127   357694        5
+ 124255  Stagger           player            8518342     5.3   2283089   550    43320        1
+1235405  Bonespiked        The Hoardmonger   2985381     1.8    356159    25   141655        5
+
+Spells (top 10 per player)
+player        kind    source    spell  name                      amount  share%  hits  crit%     avg  casts
+Viadokub      damage           100780  Tiger Palm               7077148    24.1    44   56.8  160844     44
+Viadokub      damage           450763  Aspect of Harmony        3185291    10.9   172    0.0   18519
+Viadokub      damage           121253  Keg Smash                2598541     8.9    53   34.0   49029     53
+Viadokub      damage           452333  Overwhelming Force       2348863     8.0    90    0.0   26098
+Viadokub      damage           205523  Blackout Kick            2318410     7.9    46   47.8   50400     46
+Viadokub      damage          1271011  Harmonic Surge           1826543     6.2    31   38.7   58921
+Viadokub      damage          1292919  Coalescence              1242623     4.2   206    0.0    6032
+Viadokub      damage          1265133  Empty Barrel             1174905     4.0    16   43.8   73432
+Viadokub      damage           115181  Breath of Fire           1157178     3.9    44   38.6   26300     44
+Viadokub      damage                0  Melee                     837162     2.9    61   44.3   13724
+Kukokarnub    damage           378597  Acid Rain                1942116    56.8    99   25.3   19617
+Kukokarnub    damage           285452  Lava Burst                870917    25.5     7  100.0  124417
+Kukokarnub    damage           188389  Flame Shock               426099    12.5    71   40.8    6001
+Kukokarnub    damage          1310209  Void Eruption             161496     4.7    27   40.7    5981
+Kukokarnub    damage          1286970  Rune of Unleashed Fire     14673     0.4     2    0.0    7336
+Kukokarnub    damage          1287663  Rune of Lingering           6016     0.2    16    0.0     376
+Kukokarnub    damage                0  Melee                        278     0.0     1    0.0     278
+Kukokarnub    heal               1064  Chain Heal              10644323    13.9   238   44.5   44724     68
+Kukokarnub    heal              77472  Healing Wave             9964365    13.0    50   42.0  199287     50
+Kukokarnub    absorb          1307578  Soulcoil Barrier         7889006    10.3   175    0.0   45080
+Tuflashorub   damage           441591  Ravage                   7135706    14.9    28   46.4  254847     28
+Tuflashorub   damage             1079  Rip                      6419706    13.4   189   31.2   33967     12
+Tuflashorub   damage             5221  Shred                    6166063    12.9    72   66.7   85640     72
+Tuflashorub   damage          1271863  Unseen Slash             5169367    10.8   103   46.6   50188
+Tuflashorub   damage           155722  Rake                     4769080     9.9   134   58.2   35590
+Tuflashorub   damage                0  Melee                    4019850     8.4   305   39.0   13180
+Tuflashorub   damage            22568  Ferocious Bite           3878510     8.1    22   40.9  176296     22
+Tuflashorub   damage           441812  Dreadful Wound           2574438     5.4    97   35.1   26541
+Tuflashorub   damage          1244079  Frantic Frenzy           2315507     4.8    53   47.2   43689
+Tuflashorub   damage          1271636  Twin Claw                1381442     2.9    29   51.7   47636
+Tretrarreiub  damage            12294  Mortal Strike           11994922    18.0    91   47.3  131812     91
+Tretrarreiub  damage           260798  Execute                 10632327    16.0    69   63.8  154092
+Tretrarreiub  damage           445579  Slayer's Strike          6603437     9.9    55   50.9  120062
+Tretrarreiub  damage             7384  Overpower                6161659     9.3    36   44.4  171157     36
+Tretrarreiub  damage            50622  Bladestorm               5860593     8.8    89   48.3   65849
+Tretrarreiub  damage                0  Melee                    5207949     7.8   147   44.2   35428
+Tretrarreiub  damage           446005  Reap the Storm           4343885     6.5    40   35.0  108597
+Tretrarreiub  damage           262115  Deep Wounds              4081595     6.1   293   44.0   13930
+Tretrarreiub  damage          1306624  Perfected Guillotine     3214103     4.8    22   45.5  146096
+Tretrarreiub  damage          1269383  Heroic Strike            2959937     4.5    18   50.0  164441     18
+Saedragliaub  damage                0  Melee                    6055409    12.4   462   48.9   13107
+Saedragliaub  damage           315341  Between the Eyes         5544067    11.4    48   37.5  115501     48
+Saedragliaub  damage            86392  Main Gauche              4792984     9.8   157   38.2   30529
+Saedragliaub  damage             2098  Dispatch                 4679844     9.6    47   40.4   99571     47
+Saedragliaub  damage            57842  Killing Spree            4471923     9.2    67   37.3   66745
+Saedragliaub  damage            57841  Killing Spree            4369110     9.0    67   34.3   65211
+Saedragliaub  damage           185763  Pistol Shot              3861323     7.9   132   65.9   29252     44
+Saedragliaub  damage          1306624  Perfected Guillotine     2659253     5.5    18   33.3  147736
+Saedragliaub  damage           441144  Unseen Blade             2471320     5.1    51   39.2   48457
+Saedragliaub  damage          1265918  Scoundrel Strike         2329714     4.8    59   50.8   39487
+
+Deaths
+t     player          spell  ability           killer
+3:56  Saedragliaub  1234734  Spoiled Supplies  The Hoardmonger
+3:57  Tuflashorub   1234846  Toxic Spores      The Hoardmonger
+4:53  Kukokarnub    1235125  Hearty Bellow     The Hoardmonger
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliaub (dps) Sprint
+0:00  cooldown  1295132.0  Kukokarnub (healer) Liquid Luster
+0:00  cooldown  1236994.0  Tuflashorub (dps) Potion of Recklessness
+0:00  cooldown  1236616.0  Viadokub (tank) Light's Potential
+0:00  cooldown  1295132.0  Saedragliaub (dps) Liquid Luster
+0:00  cooldown  1295132.0  Tretrarreiub (dps) Liquid Luster
+0:00  cooldown  1297761.0  Viadokub (tank) Voracious Heart of Ula'tek
+0:00  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+0:00  cooldown   102543.0  Tuflashorub (dps) Incarnation: Avatar of Ashamane
+0:00  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+0:00  cooldown   107574.0  Tretrarreiub (dps) Avatar
+0:00  cooldown  1297761.0  Tuflashorub (dps) Voracious Heart of Ula'tek
+0:01  cooldown  1291894.0  Kukokarnub (healer) Soulcoiler Ritual Vessel
+0:01  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+0:01  cooldown   132578.0  Viadokub (tank) Invoke Niuzao, the Black Ox
+0:03  cooldown  1277933.0  Saedragliaub (dps) Preparation
+0:03  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+0:04  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+0:07  cooldown   118038.0  Tretrarreiub (dps) Die by the Sword
+0:07  cooldown   108271.0  Kukokarnub (healer) Astral Shift
+0:07  cooldown   115203.0  Viadokub (tank) Fortifying Brew
+0:15  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+0:16  cooldown   115399.0  Viadokub (tank) Black Ox Brew
+0:17  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+0:33  cooldown   106898.0  Tuflashorub (dps) Stampeding Roar
+0:33  cooldown  1261867.0  Tuflashorub (dps) Heart of the Wild
+0:35  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+0:37  cooldown    79206.0  Kukokarnub (healer) Spiritwalker's Grace
+0:38  cooldown   383013.0  Kukokarnub (healer) Poison Cleansing Totem
+0:49  cooldown  1295247.0  Tuflashorub (dps) Concentrated Silvermoon Health Potion
+0:49  cooldown   108280.0  Kukokarnub (healer) Healing Tide Totem
+0:51  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+0:53  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+0:54  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+0:59  cooldown   107574.0  Tretrarreiub (dps) Avatar
+1:14  cooldown  1295247.0  Tretrarreiub (dps) Concentrated Silvermoon Health Potion
+1:15  cooldown     2983.0  Saedragliaub (dps) Sprint
+1:16  cooldown    97462.0  Tretrarreiub (dps) Rallying Cry
+1:19  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+1:27  cooldown    61336.0  Tuflashorub (dps) Survival Instincts
+1:27  cooldown    98008.0  Kukokarnub (healer) Spirit Link Totem
+1:29  cooldown  1295247.0  Kukokarnub (healer) Concentrated Silvermoon Health Potion
+1:30  cooldown  1297761.0  Viadokub (tank) Voracious Heart of Ula'tek
+1:30  cooldown   102543.0  Tuflashorub (dps) Incarnation: Avatar of Ashamane
+1:31  cooldown  1297761.0  Tuflashorub (dps) Voracious Heart of Ula'tek
+1:32  cooldown   115399.0  Viadokub (tank) Black Ox Brew
+1:33  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+1:33  cooldown     5277.0  Saedragliaub (dps) Evasion
+1:37  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+1:38  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+1:38  cooldown  1295247.0  Saedragliaub (dps) Concentrated Silvermoon Health Potion
+1:51  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+1:56  cooldown   118038.0  Tretrarreiub (dps) Die by the Sword
+1:58  cooldown   107574.0  Tretrarreiub (dps) Avatar
+1:59  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+2:01  cooldown  1291894.0  Kukokarnub (healer) Soulcoiler Ritual Vessel
+2:02  cooldown   132578.0  Viadokub (tank) Invoke Niuzao, the Black Ox
+2:09  cooldown   108271.0  Kukokarnub (healer) Astral Shift
+2:09  cooldown    79206.0  Kukokarnub (healer) Spiritwalker's Grace
+2:16  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+2:16  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+2:18  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+2:34  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+2:34  cooldown  1261867.0  Tuflashorub (dps) Heart of the Wild
+2:34  cooldown   115399.0  Viadokub (tank) Black Ox Brew
+2:37  cooldown   106898.0  Tuflashorub (dps) Stampeding Roar
+2:38  cooldown     2983.0  Saedragliaub (dps) Sprint
+2:41  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+2:45  cooldown   381989.0  Saedragliaub (dps) Keep It Rolling
+2:47  cooldown   115203.0  Viadokub (tank) Fortifying Brew
+2:52  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+2:52  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+2:55  cooldown   107574.0  Tretrarreiub (dps) Avatar
+2:57  cooldown   108280.0  Kukokarnub (healer) Healing Tide Totem
+3:00  cooldown  1297761.0  Viadokub (tank) Voracious Heart of Ula'tek
+3:00  cooldown    31224.0  Saedragliaub (dps) Cloak of Shadows
+3:00  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+3:01  cooldown   102543.0  Tuflashorub (dps) Incarnation: Avatar of Ashamane
+3:01  cooldown  1297761.0  Tuflashorub (dps) Voracious Heart of Ula'tek
+3:03  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+3:18  cooldown   383013.0  Kukokarnub (healer) Poison Cleansing Totem
+3:22  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+3:22  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+3:29  cooldown   115399.0  Viadokub (tank) Black Ox Brew
+3:34  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+3:34  cooldown     5277.0  Saedragliaub (dps) Evasion
+3:35  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+3:39  cooldown   322109.0  Viadokub (tank) Touch of Death
+3:40  cooldown   108271.0  Kukokarnub (healer) Astral Shift
+3:43  cooldown   107574.0  Tretrarreiub (dps) Avatar
+3:51  cooldown     2983.0  Saedragliaub (dps) Sprint
+3:53  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+3:53  cooldown    13750.0  Saedragliaub (dps) Adrenaline Rush
+3:54  cooldown    51690.0  Saedragliaub (dps) Killing Spree
+3:54  cooldown   118038.0  Tretrarreiub (dps) Die by the Sword
+4:01  cooldown  1291894.0  Kukokarnub (healer) Soulcoiler Ritual Vessel
+4:05  cooldown   132578.0  Viadokub (tank) Invoke Niuzao, the Black Ox
+4:09  cooldown    79206.0  Kukokarnub (healer) Spiritwalker's Grace
+4:22  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+4:29  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+4:30  cooldown  1297761.0  Viadokub (tank) Voracious Heart of Ula'tek
+4:36  cooldown   107574.0  Tretrarreiub (dps) Avatar
+4:41  cooldown   115399.0  Viadokub (tank) Black Ox Brew
+4:48  cooldown   115203.0  Viadokub (tank) Fortifying Brew
+4:48  cooldown   446035.0  Tretrarreiub (dps) Bladestorm
+4:49  cooldown    98008.0  Kukokarnub (healer) Spirit Link Totem
+4:51  cooldown  1241059.0  Viadokub (tank) Celestial Infusion
+4:56  cooldown    97462.0  Tretrarreiub (dps) Rallying Cry
+
+Encounter note counts
+key         n
+cooldown  108
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger   198195520    198188000   198188000       195979940      98.9       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M    k/s
+    1  Fight  0:00-4:56  241812  The Hoardmonger  196.0  660.2
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  296.9     296.9
+241812  The Hoardmonger  median           0 alive   296.9
+
+check: health lost over the targets 198188000, damage_all 198188000, damage_players 195979940; player damage rows (amount only, absorbs and overkill excluded) 195979940
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                 begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235125  Hearty Bellow               6            0       0.0      0                           0       0
+1235129  Bonespike Slam              6            0       0.0      0                           0       0
+1234681  Ravenous Bellow             2            0       0.0      0                           0       0
+1234021  Earthshatter Slam           1            0       0.0      0                           0       0
+   1966  Feint                       0            0                0                           0       0
+   2782  Remove Corruption           0            0                0                           0       0
+   5277  Evasion                     0            0                0                           0       0
+  20484  Rebirth                     0            0                0                           0       0
+  22812  Barkskin                    0            0                0                           0       0
+  31224  Cloak of Shadows            0            0                0                           0       0
+  61336  Survival Instincts          0            0                0                           0       0
+  97462  Rallying Cry                0            0                0                           0       0
+  98008  Spirit Link Totem           0            0                0                           0       0
+ 108271  Astral Shift                0            0                0                           0       0
+ 108280  Healing Tide Totem          0            0                0                           0       0
+ 115203  Fortifying Brew             0            0                0                           0       0
+ 118038  Die by the Sword            0            0                0                           0       0
+ 218164  Detox                       0            0                0                           0       0
+ 383013  Poison Cleansing Totem      0            0                0                           0       0
+1234740  Rotten Mushroom             0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                 issued  refused  expired  reassigned  landed  missed
+   1966  Feint                       12  0              0           0      15       0
+   2782  Remove Corruption           10  0              0           0      10       0
+   5277  Evasion                      0  0              0           0       2       0
+  20484  Rebirth                      1  dead 1         0           0       0       0
+  22812  Barkskin                     2  0              0           0       2       0
+  31224  Cloak of Shadows             1  0              0           0       1       0
+  61336  Survival Instincts           1  0              0           0       1       0
+  97462  Rallying Cry                 2  0              0           0       0       0
+  98008  Spirit Link Totem            2  0              0           0       0       2
+ 108271  Astral Shift                 2  0              0           0       2       0
+ 108280  Healing Tide Totem           2  0              0           0       2       0
+ 115203  Fortifying Brew              4  0              0           0       3       0
+ 118038  Die by the Sword             1  0              0           0       1       0
+ 218164  Detox                       15  0              0           0      15       0
+ 383013  Poison Cleansing Totem       2  0              0           0       2       0
+1234740  Rotten Mushroom             55  dead 1         0           1      52       2
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903gh encounter 89 --json)

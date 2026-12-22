@@ -1,0 +1,71 @@
+train
+   ('big hits (Striker, Spirit)', 'n1', '+0.18') bias 81k abs 368k n 271
+   ('big hits (Striker, Spirit)', 'n1', '+0.18 if small') bias 81k abs 368k n 271
+   ('big hits (Striker, Spirit)', 'n1', 'one') bias 81k abs 368k n 271
+   ('big hits (Striker, Spirit)', 'n1', 'one + mean rate') bias 81k abs 368k n 271
+   ('big hits (Striker, Spirit)', 'n2-3', '+0.18') bias 257k abs 356k n 135
+   ('big hits (Striker, Spirit)', 'n2-3', '+0.18 if small') bias -10k abs 400k n 135
+   ('big hits (Striker, Spirit)', 'n2-3', 'one') bias -10k abs 400k n 135
+   ('big hits (Striker, Spirit)', 'n2-3', 'one + mean rate') bias 183k abs 333k n 135
+   ('big hits (Striker, Spirit)', 'n4+', '+0.18') bias 953k abs 953k n 2
+   ('big hits (Striker, Spirit)', 'n4+', '+0.18 if small') bias 375k abs 521k n 2
+   ('big hits (Striker, Spirit)', 'n4+', 'one') bias 375k abs 521k n 2
+   ('big hits (Striker, Spirit)', 'n4+', 'one + mean rate') bias 766k abs 766k n 2
+   ('others', 'n1', '+0.18') bias 91k abs 224k n 707
+   ('others', 'n1', '+0.18 if small') bias 91k abs 224k n 707
+   ('others', 'n1', 'one') bias 91k abs 224k n 707
+   ('others', 'n1', 'one + mean rate') bias 91k abs 224k n 707
+   ('others', 'n2-3', '+0.18') bias 11k abs 195k n 435
+   ('others', 'n2-3', '+0.18 if small') bias 11k abs 195k n 435
+   ('others', 'n2-3', 'one') bias -38k abs 189k n 435
+   ('others', 'n2-3', 'one + mean rate') bias -20k abs 193k n 435
+   ('others', 'n4+', '+0.18') bias -40k abs 298k n 157
+   ('others', 'n4+', '+0.18 if small') bias -40k abs 298k n 157
+   ('others', 'n4+', 'one') bias -188k abs 308k n 157
+   ('others', 'n4+', 'one + mean rate') bias -128k abs 287k n 157
+pr1 +24
+   ('big hits (Striker, Spirit)', 'n1', '+0.18') bias 194k abs 278k n 46
+   ('big hits (Striker, Spirit)', 'n1', '+0.18 if small') bias 194k abs 278k n 46
+   ('big hits (Striker, Spirit)', 'n1', 'one') bias 194k abs 278k n 46
+   ('big hits (Striker, Spirit)', 'n1', 'one + mean rate') bias 194k abs 278k n 46
+   ('big hits (Striker, Spirit)', 'n2-3', '+0.18') bias 358k abs 439k n 11
+   ('big hits (Striker, Spirit)', 'n2-3', '+0.18 if small') bias -68k abs 300k n 11
+   ('big hits (Striker, Spirit)', 'n2-3', 'one') bias -68k abs 300k n 11
+   ('big hits (Striker, Spirit)', 'n2-3', 'one + mean rate') bias 169k abs 322k n 11
+   ('others', 'n1', '+0.18') bias 109k abs 316k n 84
+   ('others', 'n1', '+0.18 if small') bias 109k abs 316k n 84
+   ('others', 'n1', 'one') bias 109k abs 316k n 84
+   ('others', 'n1', 'one + mean rate') bias 109k abs 316k n 84
+   ('others', 'n2-3', '+0.18') bias 6k abs 347k n 72
+   ('others', 'n2-3', '+0.18 if small') bias -45k abs 324k n 72
+   ('others', 'n2-3', 'one') bias -65k abs 317k n 72
+   ('others', 'n2-3', 'one + mean rate') bias -55k abs 319k n 72
+   ('others', 'n4+', '+0.18') bias -12k abs 470k n 24
+   ('others', 'n4+', '+0.18 if small') bias -340k abs 583k n 24
+   ('others', 'n4+', 'one') bias -352k abs 576k n 24
+   ('others', 'n4+', 'one + mean rate') bias -292k abs 549k n 24
+pr1 +20
+   ('big hits (Striker, Spirit)', 'n1', '+0.18') bias 195k abs 212k n 47
+   ('big hits (Striker, Spirit)', 'n1', '+0.18 if small') bias 195k abs 212k n 47
+   ('big hits (Striker, Spirit)', 'n1', 'one') bias 195k abs 212k n 47
+   ('big hits (Striker, Spirit)', 'n1', 'one + mean rate') bias 195k abs 212k n 47
+   ('big hits (Striker, Spirit)', 'n2-3', '+0.18') bias 36k abs 361k n 24
+   ('big hits (Striker, Spirit)', 'n2-3', '+0.18 if small') bias -202k abs 330k n 24
+   ('big hits (Striker, Spirit)', 'n2-3', 'one') bias -202k abs 330k n 24
+   ('big hits (Striker, Spirit)', 'n2-3', 'one + mean rate') bias -62k abs 327k n 24
+   ('big hits (Striker, Spirit)', 'n4+', '+0.18') bias -1862k abs 1862k n 1
+   ('big hits (Striker, Spirit)', 'n4+', '+0.18 if small') bias -2389k abs 2389k n 1
+   ('big hits (Striker, Spirit)', 'n4+', 'one') bias -2389k abs 2389k n 1
+   ('big hits (Striker, Spirit)', 'n4+', 'one + mean rate') bias -2122k abs 2122k n 1
+   ('others', 'n1', '+0.18') bias 106k abs 215k n 139
+   ('others', 'n1', '+0.18 if small') bias 106k abs 215k n 139
+   ('others', 'n1', 'one') bias 106k abs 215k n 139
+   ('others', 'n1', 'one + mean rate') bias 106k abs 215k n 139
+   ('others', 'n2-3', '+0.18') bias 41k abs 236k n 178
+   ('others', 'n2-3', '+0.18 if small') bias 17k abs 233k n 178
+   ('others', 'n2-3', 'one') bias -10k abs 225k n 178
+   ('others', 'n2-3', 'one + mean rate') bias 7k abs 215k n 178
+   ('others', 'n4+', '+0.18') bias -47k abs 392k n 60
+   ('others', 'n4+', '+0.18 if small') bias -212k abs 418k n 60
+   ('others', 'n4+', 'one') bias -253k abs 423k n 60
+   ('others', 'n4+', 'one + mean rate') bias -219k abs 409k n 60

@@ -1,0 +1,230 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotPullChainRules.h"
+#include <vector>
+
+using namespace BotPullChainRules;
+
+namespace
+{
+    Phase const Drawing{ true, false, false, false };
+    Phase const Fought{ false, true, false, false };
+    Phase const Wiped{ true, true, true, false };
+    Phase const Ended{ true, true, false, true };
+
+    uint32 Pick(std::vector<float> const& yards, std::vector<bool> const& clear, uint32 first, float back)
+    {
+        return NewestClear(uint32(yards.size()), first, back, [&](uint32 i) { return yards[i]; }, [&](uint32 i) { return bool(clear[i]); });
+    }
+
+    uint32 Next(std::vector<float> const& yards, uint32 wait, float waitYd = 0.0f, float endToWaitYd = 0.0f)
+    {
+        return NextTrailPoint(uint32(yards.size()), wait, waitYd, endToWaitYd, [&](uint32 i) { return yards[i]; });
+    }
+}
+
+TEST_CASE("BotPullChainRules: a chain draws, then is fought, and is over with a wipe or the run's end", "[bots][pullchain]")
+{
+    REQUIRE(Draws(Drawing));
+    REQUIRE_FALSE(Draws(Fought));
+    REQUIRE(Lasts(Drawing));
+    REQUIRE(Lasts(Fought));
+    for (Phase const& phase : { Wiped, Ended, Phase{} })
+    {
+        REQUIRE_FALSE(Draws(phase));
+        REQUIRE_FALSE(Lasts(phase));
+    }
+    REQUIRE(FightsAfter(Drawing, true));
+    REQUIRE_FALSE(FightsAfter(Drawing, false));
+    REQUIRE_FALSE(FightsAfter(Wiped, true));
+    REQUIRE(Focuses(Fought, false, false));
+    REQUIRE_FALSE(Focuses(Fought, true, false));
+    REQUIRE_FALSE(Focuses(Fought, false, true));
+    REQUIRE(Stacks(Drawing, 1));
+    REQUIRE_FALSE(Stacks(Drawing, 0));
+    REQUIRE_FALSE(Stacks(Wiped, 1));
+}
+
+TEST_CASE("BotPullChainRules: the gather moves the members within its bound, never the tank", "[bots][pullchain]")
+{
+    REQUIRE(OwnsMember(Drawing, false, false, 50000, false));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, false, 50001, false));
+    REQUIRE(OwnsMember(Drawing, false, false, 95000, true));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, false, 95001, true));
+    REQUIRE_FALSE(OwnsMember(Drawing, true, false, 0, false));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, true, 0, false));
+    REQUIRE_FALSE(OwnsMember(Fought, false, false, 0, false));
+}
+
+TEST_CASE("BotPullChainRules: a creature that reaches the tank with its swing is no straggler, however large", "[bots][pullchain]")
+{
+    CHECK_FALSE(Straggles(COMPACT_NEAR_YD, false));
+    CHECK(Straggles(6.2f, false));
+    CHECK_FALSE(Straggles(6.2f, true));
+    CHECK_FALSE(Straggles(STRAGGLER_YD + 1.0f, false));
+}
+
+TEST_CASE("BotPullChainRules: the members do not wait for the draw inside the pack", "[bots][pullchain]")
+{
+    // Every point the tank walked lies across a patrol's path: the hold spot is the head's own place, the tank 139 yd off.
+    REQUIRE_FALSE(StopsAtHoldSpot(0.0f, 139.0f));
+    // The nearest free point round the head.
+    REQUIRE_FALSE(StopsAtHoldSpot(5.0f, 98.0f));
+    // A point of the tank's trail out of the pack's notice, and one no nearer the pack than the tank stands.
+    REQUIRE(StopsAtHoldSpot(STOP_CLEAR_YD, 60.0f));
+    REQUIRE(StopsAtHoldSpot(22.0f, 22.0f));
+    REQUIRE(StopsAtHoldSpot(24.0f, 15.0f));
+}
+
+TEST_CASE("BotPullChainRules: the wait point is kept near the tank and looked at twice a second", "[bots][pullchain]")
+{
+    REQUIRE(WaitsAtStop(false, true));
+    REQUIRE_FALSE(WaitsAtStop(false, false));
+    REQUIRE_FALSE(WaitsAtStop(true, true));
+    REQUIRE(AddsTrailPoint(3.0f));
+    REQUIRE_FALSE(AddsTrailPoint(2.9f));
+    REQUIRE(PicksWait(0, 0));
+    REQUIRE_FALSE(PicksWait(1, 499));
+    REQUIRE(PicksWait(1, 500));
+    REQUIRE(WaitInReach(24.0f));
+    REQUIRE_FALSE(WaitInReach(24.5f));
+}
+
+TEST_CASE("BotPullChainRules: the wait point is the newest trail point far enough back that stands clear", "[bots][pullchain]")
+{
+    std::vector<float> const yards = { 30.0f, 21.0f, 13.0f, 9.0f, 0.0f };
+    REQUIRE(Pick(yards, { true, true, true, true, true }, 0, 12.0f) == 2);
+    REQUIRE(Pick(yards, { true, true, true, true, true }, 0, 8.0f) == 3);
+    REQUIRE(Pick(yards, { true, true, false, false, true }, 0, 8.0f) == 1);
+    REQUIRE(Pick(yards, { true, true, false, true, true }, 2, 12.0f) == 5);
+    REQUIRE(Pick(yards, { true, true, true, true, true }, 7, 12.0f) == 5);
+    REQUIRE(Pick({}, {}, 0, 12.0f) == 0);
+}
+
+TEST_CASE("BotPullChainRules: a member walks the trail from the point nearest it, a step at a time", "[bots][pullchain]")
+{
+    // It stands at the trail's start and waits at the fifth point: the first point 8 yd off.
+    REQUIRE(Next({ 0.0f, 3.0f, 6.0f, 9.0f, 12.0f, 15.0f }, 4) == 3);
+    // Far from the trail: the nearest point first.
+    REQUIRE(Next({ 40.0f, 30.0f, 35.0f }, 2) == 1);
+    // The wait point is not passed; with it in reach the member walks to the wait point itself.
+    REQUIRE(Next({ 0.0f, 3.0f, 6.0f, 9.0f }, 2) == 4);
+    REQUIRE(Next({ 20.0f, 10.0f }, 9) == 1);
+    REQUIRE(Next({}, 0) == 0);
+}
+
+TEST_CASE("BotPullChainRules: at the wait point a member stands, and only a chase or a follow is ended", "[bots][pullchain]")
+{
+    REQUIRE(WaitMoveOf(6.1f, true) == WaitMove::Walk);
+    REQUIRE(WaitMoveOf(6.0f, true) == WaitMove::Settle);
+    REQUIRE(WaitMoveOf(6.0f, false) == WaitMove::Stand);
+    REQUIRE(FightPlaces(false, 40.0f));
+    REQUIRE(FightPlaces(true, 6.0f));
+    REQUIRE_FALSE(FightPlaces(true, 6.1f));
+    REQUIRE(InMembersFight(26.0f));
+    REQUIRE_FALSE(InMembersFight(26.1f));
+    REQUIRE(TagsAway(Drawing, true, 6.1f));
+    REQUIRE_FALSE(TagsAway(Drawing, true, 6.0f));
+    REQUIRE_FALSE(TagsAway(Drawing, false, 20.0f));
+}
+
+TEST_CASE("BotPullChainRules: an attacked tagger hands the next packs back unless it tags from range in good health", "[bots][pullchain]")
+{
+    REQUIRE(TagCallOf(false, true, true, false, 100.0f, 0) == TagCall::Handback);
+    REQUIRE(TagCallOf(false, true, true, true, 49.9f, 0) == TagCall::Handback);
+    REQUIRE(TagCallOf(false, true, true, true, 50.0f, 0) == TagCall::Start);
+    REQUIRE(TagCallOf(false, true, false, false, 10.0f, 0) == TagCall::Start);
+    // Its first tag creature is never handed back.
+    REQUIRE(TagCallOf(false, false, true, false, 10.0f, 99999) == TagCall::Start);
+    REQUIRE(TagCallOf(true, true, true, false, 10.0f, 14999) == TagCall::GoOn);
+    REQUIRE(TagCallOf(true, true, false, true, 100.0f, 15000) == TagCall::GiveUp);
+    REQUIRE(TagRange(20.0f) == 16.0f);
+    REQUIRE(TagRange(6.0f) == 5.0f);
+    REQUIRE(WalksToTag(false, false));
+    REQUIRE(WalksToTag(true, true));
+    REQUIRE_FALSE(WalksToTag(true, false));
+}
+
+TEST_CASE("BotPullChainRules: the pack at the gather's end is what fights the party", "[bots][pullchain]")
+{
+    REQUIRE(LeavesPack(true, false));
+    REQUIRE_FALSE(LeavesPack(true, true));
+    REQUIRE_FALSE(LeavesPack(false, false));
+    REQUIRE(JoinsPack(false, true, false));
+    REQUIRE_FALSE(JoinsPack(true, true, false));
+    REQUIRE_FALSE(JoinsPack(false, false, false));
+    REQUIRE_FALSE(JoinsPack(false, true, true));
+}
+
+TEST_CASE("BotPullChainRules: an order ends with its part of the chain", "[bots][pullchain]")
+{
+    REQUIRE(EndOf(Order::Tag, Drawing, true, 0, true, true, false) == OrderEnd::Open);
+    REQUIRE(EndOf(Order::Tag, Drawing, true, 0, false, true, false) == OrderEnd::Done);
+    REQUIRE(EndOf(Order::Tag, Drawing, true, 0, false, false, false) == OrderEnd::Over);
+    REQUIRE(EndOf(Order::Wait, Drawing, true, 0, false, false, false) == OrderEnd::Open);
+    REQUIRE(EndOf(Order::Wait, Fought, true, 0, false, false, true) == OrderEnd::Done);
+    REQUIRE(EndOf(Order::Wait, Fought, true, 0, false, false, false) == OrderEnd::Over);
+    REQUIRE(EndOf(Order::Wait, Drawing, false, 0, false, false, true) == OrderEnd::Over);
+    REQUIRE(EndOf(Order::Stack, Fought, true, 1, false, false, false) == OrderEnd::Open);
+    REQUIRE(EndOf(Order::Stack, Phase{}, true, 1, false, false, false) == OrderEnd::Done);
+    REQUIRE(EndOf(Order::Stack, Wiped, true, 1, false, false, false) == OrderEnd::Over);
+}
+
+TEST_CASE("BotPullChainRules: the tags of a moved stand and the tag begun after the puller turned back", "[bots][pullchain]")
+{
+    REQUIRE(KeepsTags(10.0f));          // the +24 first gather's stand, trimmed: (4303, -5033) to (4313, -5033)
+    REQUIRE_FALSE(KeepsTags(88.0f));    // the stand moved to the Spirit of Hunger
+    // 25 yd to the shot, 45 yd from the pack to the stand, both sped up; the puller has 30 yd left
+    REQUIRE(TagsLate(25.0f, 45.0f, 11.9f, 30.0f, 11.9f));
+    REQUIRE_FALSE(TagsLate(45.0f, 55.0f, 7.0f, 30.0f, 11.9f));
+    REQUIRE_FALSE(TagsLate(25.0f, 45.0f, 7.0f, 0.0f, 7.0f));    // the stand began
+    REQUIRE(TagLands(10.0f, 7.0f));
+    REQUIRE_FALSE(TagLands(25.0f, 7.0f));
+}
+
+TEST_CASE("BotPullChainRules: a member past the trail's end walks on to a stand's spot off the trail", "[bots][pullchain]")
+{
+    // The trail's end lies 47 yards from the spot. A member turned aside by a pool 27 yards from the spot is past it.
+    REQUIRE(Next({ 55.0f, 40.0f, 22.0f }, 2, 27.0f, 47.0f) == 3);
+    // Before the end it still walks up the trail, and the last point is the way when the member is behind it.
+    REQUIRE(Next({ 12.0f, 30.0f, 48.0f }, 2, 95.0f, 47.0f) == 0);
+    REQUIRE(Next({ 40.0f, 25.0f, 12.0f }, 2, 59.0f, 47.0f) == 2);
+    // A wait point on the trail keeps the trail's order.
+    REQUIRE(Next({ 40.0f, 25.0f, 12.0f }, 2, 12.0f, 0.0f) == 2);
+}
+
+TEST_CASE("BotPullChainRules: a member that left the trail for the stand does not turn back to it", "[bots][pullchain]")
+{
+    // 11 yd past the trail's last point, 27 yd from the stand that lies 38 yd off that point.
+    REQUIRE(Next({ 30.0f, 20.0f, 11.0f }, 2, 27.0f, 38.0f) == 3);
+    // Still behind it: up the trail.
+    REQUIRE(Next({ 3.0f, 12.0f, 24.0f }, 2, 60.0f, 38.0f) == 1);
+}
+
+TEST_CASE("BotPullChainRules: a member on its way to the stand does not go back to the wait point", "[bots][pullchain]")
+{
+    REQUIRE(StaysAhead(40.0f, 70.0f));
+    // One about the wait point, or behind it, walks to it.
+    REQUIRE_FALSE(StaysAhead(66.0f, 70.0f));
+    REQUIRE_FALSE(StaysAhead(90.0f, 70.0f));
+    // It stops outside the reach of a creature the puller has still to draw, and walks on past one farther off.
+    REQUIRE(StopsShort(27.0f, 20.0f));
+    REQUIRE_FALSE(StopsShort(40.0f, 20.0f));
+}

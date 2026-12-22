@@ -1,0 +1,4 @@
+merged rules, real maximum health      route pull 12 dead: median 734 s (10th 657, 90th 817); nobody fights 84, one or two creatures 460
+the same with i1903ex's overlap        route pull 12 dead: median 586 s (10th 520, 90th 655); nobody fights 42, one or two creatures 324
+this branch                            route pull 12 dead: median 535 s (10th 477, 90th 604); nobody fights 55, one or two creatures 190
+this branch with i1903ex's overlap     route pull 12 dead: median 370 s (10th 320, 90th 444); nobody fights 20, one or two creatures 64

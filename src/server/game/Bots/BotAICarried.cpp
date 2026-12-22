@@ -54,6 +54,18 @@ namespace
     std::mutex g_chargePlanLock;
     std::unordered_map<ObjectGuid, ChargePlan> g_chargePlans;   // by group
 
+    /// Whether the party's tank can leave what it holds to block a charge: something is on it, and nothing on it swings
+    /// (a boss that stands still through its charge phase).
+    bool TankFreeToBlock(Player const* tank)
+    {
+        Creature const* const held = tank->GetVictim() ? tank->GetVictim()->ToCreature() : nullptr;
+        return held && !held->CanMelee() && std::none_of(tank->getAttackers().begin(), tank->getAttackers().end(), [](Unit const* attacker)
+        {
+            Creature const* const creature = attacker->ToCreature();
+            return creature && creature->CanMelee();
+        });
+    }
+
     /// The charging creatures around \a bot: a charge row's entry, moving, while its summoner carries the row's aura.
     std::vector<BotHazard::ChargeRunner> CollectChargeRunners(Player* bot, ChargeScan& scan)
     {
@@ -99,7 +111,7 @@ namespace
                         BotHazard::EscapeShape shape;
                         shape.X = creature->GetPositionX();
                         shape.Y = creature->GetPositionY();
-                        shape.Radius = reach->Reach + creature->GetCombatReach() + bot->GetCombatReach() + BotHazard::COMBAT_SPOT_CLEARANCE;
+                        shape.Radius = reach->CentreYd(creature, bot) + BotHazard::COMBAT_SPOT_CLEARANCE;
                         scan.Wait.KeepOut.push_back(shape);
                     }
                 }
@@ -160,7 +172,7 @@ bool BotAI::UpdateChargeBlock()
     };
 
     Group const* const group = me->GetGroup();
-    if (!BotHazard::HasCreatureChargeRows() || !group || !me->IsInCombat() || sBotLfgMgr->IsPartyTank(me))
+    if (!BotHazard::HasCreatureChargeRows() || !group || !me->IsInCombat() || (sBotLfgMgr->IsPartyTank(me) && !TankFreeToBlock(me)))
     {
         endBlock("none");
         _blockWaiting = false;
@@ -198,7 +210,7 @@ bool BotAI::UpdateChargeBlock()
                 for (GroupReference const& reference : group->GetMembers())
                 {
                     Player* const member = reference.GetSource();
-                    if (!member || !member->IsAlive() || !member->IsInMap(me) || member == tank
+                    if (!member || !member->IsAlive() || !member->IsInMap(me) || (member == tank && !TankFreeToBlock(tank))
                         || me->GetExactDist2d(member) > CHARGE_MEMBER_RANGE || !dynamic_cast<BotAI*>(member->GetAI()))
                         continue;
                     // A member taking a carried area away (a mark) is busy with it (UpdateCarriedAreaAvoidance runs first).
@@ -209,8 +221,9 @@ bool BotAI::UpdateChargeBlock()
                     blocker.X = member->GetPositionX();
                     blocker.Y = member->GetPositionY();
                     blocker.Speed = member->GetSpeed(MOVE_RUN);
+                    blocker.First = member == tank;
                     // The healer keeps the tank inside its own reach.
-                    if (tank && sBotRotationMgr->IsPartyHealer(member))
+                    if (tank && member != tank && sBotRotationMgr->IsPartyHealer(member))
                     {
                         blocker.HasAnchor = true;
                         blocker.AnchorX = tank->GetPositionX();
@@ -565,7 +578,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 BotHazard::EscapeShape shape;
                 shape.X = creature->GetPositionX();
                 shape.Y = creature->GetPositionY();
-                shape.Radius = gatherReach->Reach + me->GetCombatReach() + creature->GetCombatReach();
+                shape.Radius = gatherReach->CentreYd(creature, me);
                 query.Base.Shapes.push_back(shape);
                 // The drop goes on the side of the room the earlier ones are on (out of their reach), so
                 // the charges come from one direction.

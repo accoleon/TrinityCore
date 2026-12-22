@@ -1,0 +1,45 @@
+
+== Rogue-Outlaw: seconds with 1-2 / 3-6 / 7+ targets: reference [11, 29, 180], ours [5292, 4092, 330]
+   casts per minute              1-2   ref  ours    3-6   ref  ours    7-99  ref  ours   interval p10/p50 ref | ours
+   dispatch                            5.5  13.9         10.3  13.6         10.0  13.6   1.7/3.6 | 1.6/3.0
+   sinister strike                    10.9  12.4         20.7  12.3         10.7  10.9   0.8/2.8 | 1.0/4.2
+   pistol shot                        16.4   9.5          2.1   9.4         11.7   9.5   0.3/1.0 | 3.0/5.0
+   between the eyes                    5.5   8.1          6.2   7.8         13.0   6.7   1.0/3.4 | 0.8/2.0
+   blade flurry                        0.0   5.0          4.1   5.5          9.0   5.5   4.9/6.6 | 7.0/11.3
+   blade rush                          0.0   3.3          2.1   3.7          6.0   3.1   7.4/10.1 | 6.8/17.3
+   roll the bones                      5.5   2.3          0.0   2.5          0.7   2.2   - | 12.1/17.9
+   coup de grace                       0.0   1.6          2.1   1.9          2.7   1.3   14.4/21.7 | 9.8/21.3
+   killing spree                       0.0   1.3          0.0   1.6          2.0   1.6   14.1/20.9 | 4.7/6.0
+   adrenaline rush                     0.0   1.3          0.0   1.5          2.0   0.7   14.3/14.3 | 15.1/15.1
+   tricks of the trade                 5.5   1.2          0.0   1.3          0.0   0.7   - | 29.7/29.7
+   sprint                              0.0   0.6          4.1   1.2          3.7   0.4   11.2/13.5 | -
+   kick                                0.0   0.0          2.1   1.5          3.0   2.4   15.3/16.2 | 15.1/16.3
+   feint                               0.0   0.7          0.0   0.6          1.0   1.6   - | 9.2/24.9
+   keep it rolling                     0.0   0.5          0.0   0.6          1.0   0.5   - | -
+   cloak of shadows                    0.0   0.3          0.0   0.4          0.3   0.9   - | 0.5/0.5
+   evasion                             0.0   0.2          0.0   0.3          0.0   1.1   - | -
+   grappling hook                      0.0   0.0          2.1   0.0          0.3   0.0   7.4/8.4 | -
+   shiv                                0.0   0.0          0.0   0.0          0.7   0.0   - | -
+   stealth                             5.5   0.0          0.0   0.0          0.0   0.0   8.2/8.2 | -
+
+== Warrior-Arms: seconds with 1-2 / 3-6 / 7+ targets: reference [15, 25, 176], ours [5165, 4032, 419]
+   casts per minute              1-2   ref  ours    3-6   ref  ours    7-99  ref  ours   interval p10/p50 ref | ours
+   execute                             8.0  17.8         14.4  12.5         16.0  12.5   1.0/3.4 | 1.1/2.4
+   cleave                              0.0   4.4         16.8  14.9         16.0  15.2   2.4/3.4 | 2.9/3.9
+   overpower                           0.0   6.8          7.2  10.9         11.2   8.2   1.1/4.1 | 1.1/4.2
+   mortal strike                       8.0   9.0          7.2   3.4         13.3   1.4   0.7/1.0 | 4.2/5.5
+   colossus smash                      0.0   2.5          0.0   3.0          2.0   4.4   29.0/29.0 | 17.0/21.8
+   heroic strike                       4.0   3.7          0.0   0.4          0.3   0.1   - | 2.8/7.1
+   sweeping strikes                    4.0   1.3          2.4   2.3          1.4   1.9   - | 29.3/29.7
+   bladestorm                          0.0   1.3          0.0   2.0          2.4   2.9   10.3/19.9 | 15.2/22.5
+   avatar                              0.0   1.5          0.0   1.8          1.0   2.1   - | 0.4/0.8
+   slam                                0.0   1.6          0.0   0.9          0.7   0.4   - | 1.0/3.7
+   pummel                              0.0   0.1          0.0   1.7          3.8   2.1   13.5/14.2 | 13.7/17.5
+   charge                              0.0   0.5          4.8   1.3          0.0   0.9   0.4/0.4 | 1.5/5.3
+   heroic leap                         0.0   0.5          0.0   1.1          0.7   0.4   - | -
+   impending victory                   0.0   0.7          2.4   0.6          0.0   1.0   - | 6.8/25.8
+   die by the sword                    0.0   0.3          0.0   0.5          0.7   0.7   - | 0.7/0.8
+   spell reflection                    0.0   0.1          2.4   0.6          2.0   0.6   22.5/24.3 | 22.6/25.5
+   rallying cry                        0.0   0.2          0.0   0.1          0.3   0.7   - | -
+   battle stance                       0.0   0.0          0.0   0.2          1.0   1.3   - | -
+   defensive stance                    0.0   0.0          2.4   0.0          0.0   0.0   - | -

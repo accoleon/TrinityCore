@@ -52,6 +52,8 @@ class TC_GAME_API AuraEffect
         SpellEffIndex GetEffIndex() const { return m_effectInfo.EffectIndex; }
         SpellEffectValue GetBaseAmount() const { return m_baseAmount; }
         int32 GetPeriod() const { return _period; }
+        /// The period with scripts and spell mods but without the caster's haste.
+        int32 GetUnhastedPeriod() const { return _unhastedPeriod; }
 
         int32 GetMiscValueB() const { return GetSpellEffectInfo().MiscValueB; }
         int32 GetMiscValue() const { return GetSpellEffectInfo().MiscValue; }
@@ -80,11 +82,23 @@ class TC_GAME_API AuraEffect
         void HandleEffect(Unit* target, uint8 mode, bool apply, AuraEffect const* triggeredBy = nullptr);
         void ApplySpellMod(Unit* target, bool apply, AuraEffect const* triggeredBy = nullptr);
 
-        void Update(uint32 diff, Unit* caster);
+        /// \a ranOut: the aura's duration ended in this update.
+        void Update(uint32 diff, Unit* caster, bool ranOut);
 
         uint32 GetTickNumber() const { return _ticksDone; }
-        uint32 GetRemainingTicks() const { return GetTotalTicks() - _ticksDone; }
+        /// The whole ticks left; the partial last tick is not among them.
+        uint32 GetRemainingTicks() const;
+        /// The ticks left with the partial last tick at its share.
+        float GetRemainingTicksWithShare() const;
         uint32 GetTotalTicks() const;
+        /// Periodic damage, healing and leech of a unit's own aura: when the aura runs out inside a period, a last tick deals the
+        /// elapsed share of that period.
+        bool HasPartialLastTick() const;
+        /// A refresh of an aura that neither stacks nor extends by its remaining time keeps the running period, and the new
+        /// duration starts at the next tick.
+        bool IsRefreshedFromNextTick() const;
+        /// The share of a full tick the running tick deals, below 1 only for the partial last tick.
+        float GetTickShare() const { return _tickShare; }
         void ResetPeriodic(bool resetPeriodicTimer = false);
         void ResetTicks() { _ticksDone = 0; }
 
@@ -120,7 +134,11 @@ class TC_GAME_API AuraEffect
         // periodic stuff
         int32 _periodicTimer;
         int32 _period;          // time between consecutive ticks
+        int32 _unhastedPeriod = 0;
         uint32 _ticksDone;      // ticks counter
+        float _tickShare = 1.0f;
+
+        void Tick(Unit* caster);
 
         bool m_canBeRecalculated;
         bool m_isPeriodic;

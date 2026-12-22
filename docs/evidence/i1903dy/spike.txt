@@ -1,0 +1,39 @@
+ours Feasts per Spirit fight [(1, 9), (2, 54), (3, 107), (4, 16), (5, 6), (6, 1), (8, 2), (9, 2), (10, 1), (13, 1)] ref {'27596246': [(43.7, 2), (69.2, 2), (144.7, 1), (171.5, 1), (198.2, 1)], '26582959': [(38.1, 2), (132.8, 1), (160.2, 1), (185.7, 1)], '27681167': [(46.9, 2), (73.6, 2), (131.0, 1), (157.7, 1)], '27700909': [(43.0, 2), (132.8, 1), (159.5, 1)], '22980036': [(51.8, 2), (148.2, 1), (173.7, 1)], '22537757': [(137.2, None), (163.5, None)], '24884139': [(131.1, None), (159.0, None)], '26135323': [(153.7, None), (180.5, None)], '27351116': [(119.9, None), (145.4, None)], '27294038': [(115.4, None), (140.9, None)]}
+-- by Feast ordinal
+1                        n  698 ticks 5 raw 0.84 abs 0.0 (mean 0.02) Feast loss 0.83 other loss 0.0 (mean 0.04 p90 0.13) healed 0.62 (mean 0.61) hp0 1.0 (p10 0.91) min 0.51 (p10 0.19) maxhp 0.85 dead 0.036
+2                        n  693 ticks 5 raw 1.04 abs 0.0 (mean 0.02) Feast loss 1.03 other loss 0.0 (mean 0.02 p90 0.0) healed 0.7 (mean 0.68) hp0 1.0 (p10 0.79) min 0.39 (p10 0.09) maxhp 0.91 dead 0.074
+3                        n  485 ticks 5 raw 1.04 abs 0.0 (mean 0.01) Feast loss 1.03 other loss 0.0 (mean 0.01 p90 0.0) healed 0.66 (mean 0.65) hp0 1.0 (p10 0.85) min 0.39 (p10 0.15) maxhp 0.91 dead 0.049
+4                        n   65 ticks 5 raw 1.05 abs 0.0 (mean 0.01) Feast loss 1.04 other loss 0.0 (mean 0.0 p90 0.0) healed 0.68 (mean 0.65) hp0 0.91 (p10 0.55) min 0.35 (p10 0.0) maxhp 0.85 dead 0.092
+5                        n   51 ticks 5 raw 0.93 abs 0.0 (mean 0.02) Feast loss 0.84 other loss 0.0 (mean 0.01 p90 0.0) healed 0.55 (mean 0.55) hp0 0.85 (p10 0.4) min 0.23 (p10 0.0) maxhp 0.77 dead 0.294
+-- dead
+False                    n 1871 ticks 5 raw 0.99 abs 0.0 (mean 0.02) Feast loss 0.97 other loss 0.0 (mean 0.02 p90 0.0) healed 0.67 (mean 0.67) hp0 1.0 (p10 0.85) min 0.43 (p10 0.2) maxhp 0.91 dead 0.0
+True                     n  121 ticks 4 raw 0.82 abs 0.0 (mean 0.01) Feast loss 0.8 other loss 0.0 (mean 0.16 p90 0.56) healed 0.22 (mean 0.27) hp0 0.73 (p10 0.25) min 0.0 (p10 0.0) maxhp 0.76 dead 1.0
+-- by lowest max health
+0.2                      n   10 ticks 4 raw 0.63 abs 0.0 (mean 0.0) Feast loss 0.5 other loss 0.0 (mean 0.02 p90 0.17) healed 0.39 (mean 0.35) hp0 0.25 (p10 0.25) min 0.0 (p10 0.0) maxhp 0.25 dead 0.7
+0.3                      n    2 ticks 5 raw 0.66 abs 0.06 (mean 0.04) Feast loss 0.63 other loss 0.0 (mean 0.0 p90 0.0) healed 0.45 (mean 0.43) hp0 0.7 (p10 0.25) min 0.1 (p10 0.06) maxhp 0.27 dead 0.0
+0.4                      n   32 ticks 4 raw 0.69 abs 0.0 (mean 0.01) Feast loss 0.58 other loss 0.0 (mean 0.05 p90 0.32) healed 0.3 (mean 0.33) hp0 0.5 (p10 0.36) min 0.0 (p10 0.0) maxhp 0.4 dead 0.75
+0.5                      n   28 ticks 5 raw 0.82 abs 0.0 (mean 0.01) Feast loss 0.82 other loss 0.0 (mean 0.04 p90 0.19) healed 0.6 (mean 0.59) hp0 0.7 (p10 0.5) min 0.16 (p10 0.0) maxhp 0.55 dead 0.214
+0.6                      n   34 ticks 5 raw 0.79 abs 0.0 (mean 0.01) Feast loss 0.79 other loss 0.0 (mean 0.07 p90 0.23) healed 0.47 (mean 0.51) hp0 0.64 (p10 0.55) min 0.08 (p10 0.0) maxhp 0.62 dead 0.441
+0.7                      n   41 ticks 5 raw 1.08 abs 0.0 (mean 0.02) Feast loss 1.04 other loss 0.0 (mean 0.03 p90 0.1) healed 0.65 (mean 0.71) hp0 0.85 (p10 0.7) min 0.2 (p10 0.0) maxhp 0.7 dead 0.171
+0.8                      n  723 ticks 5 raw 0.97 abs 0.0 (mean 0.02) Feast loss 0.94 other loss 0.0 (mean 0.04 p90 0.12) healed 0.66 (mean 0.64) hp0 1.0 (p10 0.85) min 0.37 (p10 0.13) maxhp 0.85 dead 0.058
+0.9                      n  336 ticks 5 raw 1.03 abs 0.0 (mean 0.02) Feast loss 1.02 other loss 0.0 (mean 0.02 p90 0.0) healed 0.65 (mean 0.63) hp0 0.91 (p10 0.89) min 0.4 (p10 0.12) maxhp 0.91 dead 0.06
+1.0                      n  786 ticks 5 raw 0.99 abs 0.0 (mean 0.02) Feast loss 0.97 other loss 0.0 (mean 0.01 p90 0.0) healed 0.68 (mean 0.67) hp0 1.0 (p10 1.0) min 0.52 (p10 0.3) maxhp 1.0 dead 0.0
+-- hp0
+hp0<0.2                  n    3 ticks 1 raw 0.23 abs 0.0 (mean 0.0) Feast loss 0.18 other loss 0.0 (mean 0.14 p90 0.42) healed 0.0 (mean 0.2) hp0 0.18 (p10 0.14) min 0.0 (p10 0.0) maxhp 0.76 dead 1.0
+hp0<0.4                  n   28 ticks 2 raw 0.47 abs 0.0 (mean 0.01) Feast loss 0.41 other loss 0.0 (mean 0.01 p90 0.0) healed 0.21 (mean 0.31) hp0 0.36 (p10 0.23) min 0.0 (p10 0.0) maxhp 0.4 dead 0.679
+hp0<0.6                  n   27 ticks 5 raw 0.75 abs 0.0 (mean 0.01) Feast loss 0.69 other loss 0.0 (mean 0.11 p90 0.52) healed 0.5 (mean 0.53) hp0 0.55 (p10 0.45) min 0.0 (p10 0.0) maxhp 0.55 dead 0.556
+hp0<0.8                  n  120 ticks 5 raw 0.87 abs 0.0 (mean 0.01) Feast loss 0.86 other loss 0.0 (mean 0.07 p90 0.33) healed 0.52 (mean 0.54) hp0 0.7 (p10 0.64) min 0.17 (p10 0.0) maxhp 0.7 dead 0.3
+hp0<1.0                  n 1109 ticks 5 raw 0.99 abs 0.0 (mean 0.01) Feast loss 0.97 other loss 0.0 (mean 0.02 p90 0.0) healed 0.67 (mean 0.66) hp0 1.0 (p10 0.85) min 0.43 (p10 0.17) maxhp 0.85 dead 0.036
+hp0<1.2                  n  703 ticks 5 raw 1.02 abs 0.0 (mean 0.02) Feast loss 0.99 other loss 0.0 (mean 0.02 p90 0.0) healed 0.66 (mean 0.65) hp0 1.0 (p10 1.0) min 0.45 (p10 0.22) maxhp 1.0 dead 0.011
+hp0<1.4                  n    2 ticks 5 raw 1.18 abs 0.03 (mean 0.02) Feast loss 1.18 other loss 0.0 (mean 0.0 p90 0.0) healed 0.8 (mean 0.65) hp0 1.24 (p10 1.24) min 0.76 (p10 0.68) maxhp 1.0 dead 0.0
+-- own mitigation (>=4 ticks landed)
+DR10-25                  n  251 ticks 5 raw 0.97 abs 0.01 (mean 0.03) Feast loss 0.92 other loss 0.0 (mean 0.02 p90 0.0) healed 0.64 (mean 0.63) hp0 1.0 (p10 0.85) min 0.41 (p10 0.15) maxhp 0.85 dead 0.048
+DR>=25%                  n  474 ticks 5 raw 0.75 abs 0.0 (mean 0.02) Feast loss 0.72 other loss 0.0 (mean 0.03 p90 0.1) healed 0.57 (mean 0.58) hp0 1.0 (p10 0.81) min 0.58 (p10 0.31) maxhp 0.85 dead 0.017
+none                     n 1044 ticks 5 raw 1.12 abs 0.0 (mean 0.01) Feast loss 1.08 other loss 0.0 (mean 0.02 p90 0.0) healed 0.76 (mean 0.76) hp0 1.0 (p10 0.85) min 0.36 (p10 0.13) maxhp 0.91 dead 0.046
+Warrior Counter({'none': 285, 'DR>=25%': 129, 'DR10-25': 29}) deaths Counter({'none': 16, 'DR>=25%': 5})
+Rogue Counter({'none': 211, 'DR10-25': 109, 'DR>=25%': 16}) deaths Counter({'none': 11, 'DR10-25': 9})
+Shaman Counter({'none': 327, 'DR>=25%': 146, 'DR10-25': 36}) deaths Counter({'none': 8, 'DR>=25%': 2, 'DR10-25': 1})
+Druid Counter({'none': 221, 'DR>=25%': 183, 'DR10-25': 77}) deaths Counter({'none': 13, 'DR10-25': 2, 'DR>=25%': 1})
+heal ours [(('H', 1064), 0.106), (('self', 1265145), 0.062), (('self', 143924), 0.058), (('self', 458724), 0.048), (('H', 77472), 0.046), (('H', 61295), 0.036), (('H', 73921), 0.035), (('self', 202166), 0.03), (('H', 52042), 0.021), (('H', 1267745), 0.019), (('H', 73685), 0.018), (('H', 382311), 0.018), (('H', 31616), 0.017), (('H', 1268684), 0.014), (('self', 474683), 0.013), (('H', 462425), 0.01), (('H', 379), 0.01), (('self', 1287908), 0.009), (('H', 458357), 0.009), (('self', 130654), 0.009), (('self', 383104), 0.009), (('H', 382024), 0.008)]
+heal ref [(('self', 143924), 0.163), (('H', 1064), 0.093), (('self', 383104), 0.085), (('H', 77472), 0.064), (('self', 1265145), 0.046), (('H', 52042), 0.037), (('H', 114942), 0.036), (('H', 73921), 0.035), (('H', 61295), 0.031), (('H', 98021), 0.03), (('H', 1268684), 0.027), (('H', 1267745), 0.024), (('self', 445630), 0.023), (('self', 130654), 0.021), (('H', 382311), 0.02), (('H', 73685), 0.016), (('self', 22842), 0.013), (('H', 379), 0.012), (('H', 382024), 0.009), (('H', 458357), 0.009), (('self', 1271045), 0.008), (('self', 382551), 0.004)]
+ref absorb [(1307578, 0.132), (385787, 0.024), (1300642, 0.017), (1267220, 0.009)]

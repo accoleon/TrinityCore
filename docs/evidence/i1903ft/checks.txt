@@ -1,0 +1,37 @@
+aae2b2a7c1d0
+wow-i1903ft-worldserver ready again after 41s
+running revision ok: i1903ft runs aae2b2a7c1d0 (its tree HEAD)
+$ run-offline-tests.sh
+===============================================================================
+All tests passed (738235 assertions in 516 test cases)
+
+$ observe check i1903fj/boot.check
+check: 4 passed, 0 failed
+$ observe check i1903fc/boot.check
+check: 4 passed, 0 failed      (line 3 now expects this branch's 40 percent)
+$ observe check i1903ea/ninth-round.check
+check: 6 passed, 0 failed      (after Bot.Dungeon.OverlapPullYards and WalkOnLeftoverSeconds of i1903ea were added to the slice's bots.conf)
+$ observe check i1903ea/sixth-round.check
+check: 9 passed, 0 failed
+$ observe check i1903ev/boot.check
+check: 3 passed, 0 failed
+$ wow-sql-migration check
+world files=904 applied=904 pending=0 newest=2026_12_21_20_world_feral_clearcasting_one_stack_a_cast.sql
+characters files=360 applied=360 pending=0 newest=2026_12_21_08_characters_bot_gather_incoming_spike_from.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ compile_dsl --verify-migrations / --check-spells / dslcheck --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903ft/tree/sql/updates/characters/master)
+check-spells: 4237 literal spell id(s), 3256 class-checked; findings: no-owner 13
+check-engine: arity declared on 60 of 214 gate(s)
+rotation-dsl-tree exit 0
+dslcheck-pool exit 0
+dslcheck-siblings exit 0
+dslview-kits exit 0
+$ bot-state-teardown
+PASS  trinitycore slice/i1903ft: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema
+PASS  trinitycore slice/i1903ft vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)

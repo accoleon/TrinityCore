@@ -1,0 +1,5 @@
+{'Feasts': 574, 'damage casts in the window': 853, 'damage casts during the ticks': 12, 'window casts': 2999, 'members without Vigor': 354, 'Feasts with such a member': 222, 'answered Feasts': 202, 'answered in place of a damage spell': 176, 'members given Vigor': 310, 'their logged deaths': 25}
+without the new rows                 as logged              members 1956 deaths 119 -> 119 lowest median 0.42 p10 0.12
+without the new rows                 all three of i1903dy   members 1956 deaths 119 -> 66 lowest median 0.66 p10 0.29
+with Vigor on every reached member   as logged              members 1956 deaths 119 -> 110 lowest median 0.43 p10 0.14
+with Vigor on every reached member   all three of i1903dy   members 1956 deaths 119 -> 63 lowest median 0.67 p10 0.31

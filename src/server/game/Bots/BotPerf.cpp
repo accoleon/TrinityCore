@@ -136,6 +136,13 @@ char const* Name(Id id)
         case Id::DungeonCross:          return "dungeon_cross";
         case Id::DungeonStallProbe:     return "dungeon_stall_probe";
         case Id::DungeonWipe:           return "dungeon_wipe";
+        case Id::FloorStep:             return "floor_step";
+        case Id::FloorLeave:            return "floor_leave";
+        case Id::PullWay:               return "pull_way";
+        case Id::MemberWay:             return "member_way";
+        case Id::MemberWait:            return "member_wait";
+        case Id::GatherChoose:          return "gather_choose";
+        case Id::CooldownPlan:          return "cooldown_plan";
         case Id::DungeonCompletion:     return "dungeon_completion";
         case Id::DungeonPack:           return "dungeon_pack";
         case Id::DungeonCreditKillBook: return "dungeon_credit_kill_book";

@@ -1,0 +1,11 @@
+# The migration applied through the updater, its rows, and the scripts bound without a refusal.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_12_world_outlaw_energy_alacrity_cloud_cover.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_rog_alacrity','spell_rog_fatal_flourish','spell_rog_smokescreen')" == 3
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (35551,441640) AND AttributesMask=2" == 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%aura_charges(195627) >= 6%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=71 AND rotation LIKE '%knows(23920) and ready(23920) and not has_aura(23920) and projected_loss_pct(800) >= 10%'" == 1
+log Server.log "(spell_rog_|spell_warr_).*(did not|not be added)" == 0
+log Server.log "[Rr]otation.*(260|71).*(parse|refus|unknown)" == 0
+log DBErrors.log "35551|193539|441640|spell_rog_(alacrity|fatal|smoke)" == 0
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=152278 AND SpellPhaseMask=1" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_13_world_anger_management_per_cast.sql'" == 1

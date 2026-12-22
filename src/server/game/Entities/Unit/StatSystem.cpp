@@ -590,20 +590,25 @@ void Player::UpdateLeech()
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::Lifesteal), GetLeechPct());
 }
 
-// Leech 143924 heals the player for the leech percent of the damage or healing it did; the Leech heal itself does not leech.
-void Player::HandleLeech(uint32 amount, SpellInfo const* source)
+// Leech 143924: collects the leech percent of the damage, and of the healing on others, for the next pulse.
+void Player::HandleLeech(uint32 amount)
+{
+    if (amount && IsAlive())
+        m_leechPulse.Add(CalculatePct(double(amount), GetLeechPct()));
+}
+
+void Player::PulseLeech(uint32 diff)
 {
     static constexpr uint32 SPELL_LEECH = 143924;
-    if (!amount || !IsAlive() || (source && source->Id == SPELL_LEECH))
+    if (!IsAlive())
+        m_leechPulse.Clear();
+
+    uint32 const heal = m_leechPulse.Update(diff, !IsFullHealth());
+    if (!heal)
         return;
 
-    float const pct = GetLeechPct();
-    if (pct <= 0.0f)
-        return;
-
-    uint32 const heal = uint32(CalculatePct(float(amount), pct));
     SpellInfo const* leech = sSpellMgr->GetSpellInfo(SPELL_LEECH, DIFFICULTY_NONE);
-    if (!heal || !leech)
+    if (!leech)
         return;
 
     HealInfo healInfo(this, this, heal, leech, leech->GetSchoolMask());

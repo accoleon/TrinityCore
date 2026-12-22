@@ -1,0 +1,37 @@
++20 Arms        n  96 deaths  0 (0.0%) | usual max 1.30M, at a Feast median 0.84 of it, under 0.9: 94% | health before 1.00, under 0.85: 23% | Feast takes 0.55 others 0.00 absorbed 0.00 | reduction median 0.30, a quarter or more in 61%
++20 Feral       n  81 deaths 11 (13.6%) | usual max 1.63M, at a Feast median 0.64 of it, under 0.9: 80% | health before 1.00, under 0.85: 26% | Feast takes 0.36 others 0.00 absorbed 0.01 | reduction median 0.21, a quarter or more in 47%
++20 Outlaw      n 106 deaths  8 (7.5%) | usual max 1.25M, at a Feast median 0.84 of it, under 0.9: 95% | health before 1.00, under 0.85: 18% | Feast takes 0.43 others 0.00 absorbed 0.03 | reduction median 0.34, a quarter or more in 83%
++20 Restoration n 103 deaths  4 (3.9%) | usual max 1.36M, at a Feast median 0.84 of it, under 0.9: 95% | health before 1.00, under 0.85: 25% | Feast takes 0.44 others 0.00 absorbed 0.01 | reduction median 0.21, a quarter or more in 42%
++24 Arms        n  80 deaths  0 (0.0%) | usual max 1.31M, at a Feast median 0.84 of it, under 0.9: 82% | health before 1.00, under 0.85: 1% | Feast takes 0.91 others 0.00 absorbed 0.04 | reduction median 0.32, a quarter or more in 75%
++24 Feral       n  77 deaths  1 (1.3%) | usual max 1.64M, at a Feast median 0.76 of it, under 0.9: 66% | health before 1.00, under 0.85: 26% | Feast takes 0.79 others 0.00 absorbed 0.10 | reduction median 0.18, a quarter or more in 45%
++24 Outlaw      n  69 deaths  3 (4.3%) | usual max 1.25M, at a Feast median 0.84 of it, under 0.9: 78% | health before 1.00, under 0.85: 3% | Feast takes 0.80 others 0.00 absorbed 0.05 | reduction median 0.34, a quarter or more in 88%
++24 Restoration n  80 deaths  1 (1.2%) | usual max 1.36M, at a Feast median 0.84 of it, under 0.9: 81% | health before 1.00, under 0.85: 4% | Feast takes 0.90 others 0.00 absorbed 0.06 | reduction median 0.21, a quarter or more in 35%
+
+run3.pkl ub +24 299 s Restoration max 0.84 of usual, health 1.00, 5 ticks took 1.04, others 0.46, absorbed 0.00, reduction 0.23 {'Earthwhisper Tender 1241214': 1}
+run3.pkl ub +24 318 s Outlaw max 0.54 of usual, health 1.00, 3 ticks took 1.06, others 0.22, absorbed 0.00, reduction 0.23 {'Starvation Effigy melee': 1}
+run3.pkl ua +24 279 s Outlaw max 0.77 of usual, health 0.78, 3 ticks took 0.58, others 0.38, absorbed 0.09, reduction 0.32 {'Keen-Eyed Striker 1238439': 3}
+run3.pkl tb +20 369 s Outlaw max 0.84 of usual, health 0.88, 3 ticks took 0.43, others 0.38, absorbed 0.00, reduction 0.29 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 371 s Outlaw max 0.84 of usual, health 0.29, 1 ticks took 0.12, others 0.32, absorbed 0.03, reduction 0.24 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 372 s Outlaw max 0.84 of usual, health 0.92, 1 ticks took 0.15, others 0.32, absorbed 0.00, reduction 0.24 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 372 s Outlaw max 0.72 of usual, health 0.77, 1 ticks took 0.14, others 0.37, absorbed 0.04, reduction 0.24 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 373 s Outlaw max 0.59 of usual, health 0.77, 1 ticks took 0.22, others 0.45, absorbed 0.00, reduction 0.24 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 373 s Outlaw max 0.59 of usual, health 0.55, 1 ticks took 0.22, others 0.45, absorbed 0.00, reduction 0.24 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 317 s Restoration max 0.84 of usual, health 0.61, 2 ticks took 0.29, others 0.44, absorbed 0.00, reduction 0.20 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tb +20 319 s Restoration max 0.84 of usual, health 0.24, 1 ticks took 0.14, others 0.00, absorbed 0.01, reduction 0.20 {}
+run3.pkl tb +20 319 s Restoration max 0.77 of usual, health 0.11, 1 ticks took 0.11, others 0.00, absorbed 0.00, reduction 0.20 {}
+run3.pkl tb +20 317 s Feral max 0.64 of usual, health 0.93, 2 ticks took 0.36, others 0.00, absorbed 0.00, reduction 0.11 {}
+run3.pkl tb +20 319 s Feral max 0.64 of usual, health 0.74, 1 ticks took 0.18, others 0.00, absorbed 0.00, reduction 0.11 {}
+run3.pkl tb +20 319 s Feral max 0.64 of usual, health 0.56, 1 ticks took 0.18, others 0.00, absorbed 0.00, reduction 0.11 {}
+run3.pkl tb +20 320 s Feral max 0.61 of usual, health 0.44, 1 ticks took 0.19, others 0.00, absorbed 0.00, reduction 0.11 {}
+run3.pkl tb +20 320 s Feral max 0.61 of usual, health 0.26, 1 ticks took 0.19, others 0.00, absorbed 0.00, reduction 0.11 {}
+run3.pkl tb +20 321 s Feral max 0.92 of usual, health 0.15, 1 ticks took 0.11, others 0.00, absorbed 0.00, reduction 0.21 {}
+run3.pkl tb +20 321 s Feral max 0.56 of usual, health 0.06, 1 ticks took 0.06, others 0.00, absorbed 0.00, reduction 0.21 {}
+run3.pkl uf +24 142 s Feral max 0.64 of usual, health 0.78, 5 ticks took 1.31, others 0.00, absorbed 0.00, reduction 0.12 {}
+run3.pkl uf +24 142 s Outlaw max 0.65 of usual, health 1.00, 4 ticks took 0.96, others 0.54, absorbed 0.00, reduction 0.29 {'Thornclaw Gatherer 1297701': 1}
+run3.pkl tf +20 380 s Feral max 0.64 of usual, health 1.00, 4 ticks took 0.69, others 0.00, absorbed 0.00, reduction 0.15 {}
+run3.pkl tf +20 383 s Feral max 0.50 of usual, health 0.52, 1 ticks took 0.23, others 0.00, absorbed 0.00, reduction 0.09 {}
+run3.pkl tf +20 384 s Feral max 0.50 of usual, health 0.32, 1 ticks took 0.23, others 0.00, absorbed 0.00, reduction 0.09 {}
+run3.pkl tf +20 384 s Feral max 0.56 of usual, health 0.10, 1 ticks took 0.10, others 0.00, absorbed 0.00, reduction 0.09 {}
+run3.pkl tf +20 460 s Restoration max 0.68 of usual, health 0.74, 5 ticks took 0.82, others 0.17, absorbed 0.09, reduction 0.20 {'Thornclaw Gatherer 1297699': 1}
+run3.pkl tf +20 431 s Outlaw max 0.84 of usual, health 1.00, 5 ticks took 0.57, others 0.30, absorbed 0.03, reduction 0.40 {'Earthwhisper Tender 1241214': 1}
+run3.pkl tf +20 435 s Outlaw max 0.59 of usual, health 0.31, 2 ticks took 0.31, others 0.15, absorbed 0.08, reduction 0.32 {'Earthwhisper Tender 1241214': 1}

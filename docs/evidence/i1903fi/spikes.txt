@@ -1,0 +1,24 @@
+Feast of Misery ref: 16 members hit, 0 died; quartiles k: gross   737  1177  1329; own   229   448   785; others'   104   270   533; net    12   146   212; max health  1001  1050  1099; lowest %    34    54    71; own share    35    48    71; party healed by others a s -
+Feast of Misery ours: 2573 members hit, 205 died; quartiles k: gross   877  1099  1259; own   190   393   565; others'   133   306   516; net   136   282   444; max health  1050  1099  1189; lowest %    34    46    62; own share    18    36    53; party healed by others a s   192   278   365
+Razor Dive ref: 12 members hit, 0 died; quartiles k: gross   986  1177  1300; own   285   431   761; others'    80   421   752; net   109   230   301; max health   951  1046  1099; lowest %    52    60    68; own share    25    36    75; party healed by others a s -
+Razor Dive ours: 714 members hit, 47 died; quartiles k: gross   656  1090  1239; own    69   227   453; others'    50   364   638; net    38   213   357; max health  1050  1099  1147; lowest %    54    67    79; own share     9    25    49; party healed by others a s    73   146   203
+best window of healing from others, k a second: quartiles, max
+ref   5 s: - max 574 (n 1); 10 s: - max 488 (n 1); 20 s: - max 365 (n 1); 40 s: - max 308 (n 1)
+1-2   5 s:    67   143   233 max 589 (n 194); 10 s:    45    89   190 max 352 (n 192); 20 s:    31    60   114 max 187 (n 192); 40 s:    23    42    96 max 154 (n 179)
+3-5   5 s:    91   167   298 max 634 (n 504); 10 s:    61   116   216 max 405 (n 504); 20 s:    44    83   142 max 244 (n 503); 40 s:    34    64   118 max 212 (n 472)
+9-12  5 s:   319   374   440 max 699 (n 70); 10 s:   255   288   357 max 490 (n 70); 20 s:   178   221   268 max 325 (n 70); 40 s:   150   183   228 max 291 (n 69)
+6-8   5 s:   214   318   399 max 744 (n 160); 10 s:   156   230   281 max 493 (n 160); 20 s:   113   166   202 max 329 (n 160); 40 s:   103   131   172 max 292 (n 141)
+13+   5 s:   316   385   493 max 578 (n 11); 10 s:   255   277   369 max 445 (n 11); 20 s:   190   226   281 max 328 (n 11); 40 s:   150   185   207 max 232 (n 11)
+reach before the first death, by creatures alive: seconds, tank loss / rows, others' loss / rows; own healing / loss, tank and others
+('ours', 0) 19986 0.29 0.93  0.63 0.46
+('ours', 3) 23212 0.31 1.06  0.67 0.47
+('ours', 6) 3836 0.33 1.09  0.72 0.48
+('ours', 9) 1365 0.20 0.71  0.70 0.47
+('ours', 12) 200 0.25 0.87  0.76 0.45
+('ours', 15) 15 0.18 1.22  0.45 0.50
+('ref', 0) 8 0.74 1.35  0.81 0.33
+('ref', 3) 17 0.38 1.68  0.73 0.38
+('ref', 6) 19 0.40 1.04  0.56 0.66
+('ref', 9) 58 0.44 1.09  0.61 0.59
+('ref', 12) 52 0.38 0.68  0.74 0.59
+('ref', 15) 45 0.30 0.90  0.72 0.70

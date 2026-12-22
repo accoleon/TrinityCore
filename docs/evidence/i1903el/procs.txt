@@ -1,0 +1,330 @@
+## 99 Incapacitating Roar [Fera] trig=[] flags=800a22a8,0 ch=101 cd=None ppm=None
+    Shift into Bear Form and invoke the spirit of Ursol to let loose a deafening roar, incapacitating all enemies within $A1 yards for $d. Damage may cancel the effect.
+    SCRIPT ['spell_dru_incapacitating_roar']
+## 974 Earth Shield [Rest] trig=[] flags=2a2a8,0 ch=100 cd=3000 ppm=None
+    Protects the target with an earthen shield, increasing your healing on them by $s1% and healing them for ${$379s1*(1+$s1/100)} when they take damage. This heal can only occur once every $?a462454[${$proccooldown+($462454s2/1000)}.
+    SCRIPT ['spell_sha_earth_shield_aura', 'spell_sha_earth_shield_elemental_orbit']
+## 1776 Gouge [Outl] trig=[] flags=a22a8,0 ch=100 cd=None ppm=None
+    Gouges the eyes of an enemy target, incapacitating for $d. Damage may interrupt the effect.  Must be in front of your target.  |cFFFFFFFFAwards $s2 combo $lpoint:points;.|r
+## 2094 Blind [Outl] trig=[] flags=a22a8,0 ch=100 cd=None ppm=None
+    Blinds the target, causing it to wander disoriented for $d. Damage may interrupt the effect. Limit 1.
+    SCRIPT ['spell_rog_airborne_irritant', 'spell_rog_blackjack']
+## 7384 Overpower [Arms] trig=[] flags=10,0 ch=100 cd=None ppm=None
+    Overpower the enemy, dealing $s1 Physical damage. Cannot be blocked, dodged, or parried.$?s316440&s845[  Increases the damage of your next Mortal Strike or Cleave by $s2%, stacking up to $u times]?s316440[  Increases the damag
+    SCRIPT ['spell_warr_dreadnaught', 'spell_warr_overpowering_finish', 'spell_warr_sweeping_strikes_hit']
+## 8647 Mystic Touch [Brew] trig=[] flags=51154,0 ch=100 cd=None ppm=None
+    Your damage weakens the target, increasing Physical damage taken by $113746s1%.
+    SCRIPT ['spell_monk_mystic_touch']
+## 14161 Ruthlessness [Outl] trig=[] flags=15510,0 ch=100 cd=None ppm=None
+    Your finishing moves have a $b1% chance per combo point spent to grant a combo point.
+    SCRIPT ['spell_rog_ruthlessness']
+## 16196 Resurgence [Rest] trig=[] flags=4000,0 ch=100 cd=None ppm=None
+    Your direct heal criticals refund a percentage of your maximum mana: $<healingwave>% from Healing Wave, $<riptide>% from Riptide, and $<chainheal>% from Chain Heal.
+    SCRIPT ['spell_sha_resurgence']
+## 16864 Omen of Clarity [Fera] trig=[(0, 135700)] flags=4,0 ch=100 cd=None ppm=None
+    Your auto attacks have a $?s236068[high ][]chance to cause a Clearcasting state, making your next Shred or $?s202028[Brutal Slash][Swipe] cost no Energy$?s236068[ and deal $236068s4% more damage][].$?s236068[  Clearcasting can a
+    ROW {'c': '100'}
+    SCRIPT ['spell_dru_omen_of_clarity']
+## 16974 Predatory Swiftness [Fera] trig=[] flags=410,0 ch=101 cd=None ppm=None
+    Your finishing moves have a $s3% chance per combo point to make your next Regrowth or Entangling Roots instant, free, and castable in all forms.
+    SCRIPT ['spell_dru_predatory_swiftness']
+## 23920 Spell Reflection [Arms] trig=[] flags=222a0,0 ch=100 cd=None ppm=None
+    Raise your $?c3[shield][weapon], reflecting $?a213915[the next $213915s3 spells cast][the first spell cast] on you and reducing magic damage you take by $385391s1% for $d.
+    ROW {'h': '2048'}
+## 29725 Sudden Death [Arms] trig=[] flags=10,0 ch=100 cd=3000 ppm=422
+    Your attacks have a chance to make your next $?a317320[Condemn][Execute] $?c1[cost no Rage, ][]be usable on any target regardless of their health$?c1[, and deal damage as if you spent $s1 Rage][].
+    ROW {'f': '4', 't': '1', 'ph': '2'}
+    SCRIPT ['spell_warr_sudden_death']
+## 29838 Second Wind [Arms] trig=[] flags=a22a8,0 ch=101 cd=None ppm=None
+    Restores $202147s1% health every $202147t1 sec when you have not taken damage for ${$s1/1000} sec.  Restores $458245s3% health every $458245t1 sec while you are below $458245s2% health. The amount restored increases the closer y
+    SCRIPT ['spell_warr_second_wind']
+## 30884 Nature's Guardian [Rest] trig=[] flags=800aaaa8,0 ch=100 cd=None ppm=None
+    When your health is brought below $s1%, you instantly heal for ${$31616s1*(1+$s2/100)}% of your maximum health. Cannot occur more than once every $445698d.
+    SCRIPT ['spell_sha_natures_guardian']
+## 35551 Fatal Flourish [Outl] trig=[(0, 35546)] flags=14,0 ch=100 cd=None ppm=None
+    Your off-hand attacks and Pistol Shots have a $s1% chance to generate $35546s1 Energy.
+    ROW {'pf': '114', 't': '1', 'ph': '2', 'am': '2', 'c': '100'}
+    SCRIPT ['spell_rog_fatal_flourish']
+## 48484 Infected Wounds [Fera] trig=[(0, 58180)] flags=10,0 ch=100 cd=None ppm=None
+    Rake damage increased by $s2%, and Rake causes an Infected Wound in the target, reducing the target's movement speed by $58180s1% for $58180d.
+    ROW {'f': '7', 'm0': '1000', 'pf': '10', 't': '1', 'ph': '1', 'h': '1027', 'c': '100'}
+## 51564 Tidal Waves [Rest] trig=[] flags=4000,0 ch=100 cd=None ppm=None
+    Casting Riptide grants $s1 $Lstack:stacks; of Tidal Waves. Tidal Waves reduces the cast time of your next Healing Wave or Chain Heal by $53390s1%.  Can accumulate up to $53390U stacks.
+    SCRIPT ['spell_sha_tidal_waves']
+## 51667 Cut to the Chase [Outl] trig=[] flags=10,0 ch=100 cd=None ppm=None
+    $?a137037[Envenom]?a137036[Dispatch][Eviscerate] grants $s1 sec of Slice and Dice per combo point spent.
+## 51690 Killing Spree [Outl] trig=[] flags=1410,0 ch=None cd=None ppm=None
+    Finishing move that unleashes a barrage of gunfire, striking random enemies within $r yards for Physical damage. Number of strikes increased per combo point.  Restores $1235074m2 combo $Lpoint:points; every ${$t1}.2 sec. Each co
+    SCRIPT ['spell_rog_killing_spree']
+## 57934 Tricks of the Trade [Outl] trig=[] flags=154,0 ch=100 cd=100 ppm=None
+    $?s221622[Increases the target's damage by $221622m1%, and redirects][Redirects] all threat you cause to the targeted party or raid member, beginning with your next damaging attack within the next $d and lasting $59628d.
+    SCRIPT ['spell_rog_tricks_of_the_trade']
+## 73685 Unleash Life [Rest] trig=[] flags=4000,0 ch=101 cd=None ppm=None
+    Unleash elemental forces of Life, healing a friendly target for $s1.  Increases the healing of your next Riptide, Chain Heal, or Healing Wave by $s2% and reduces its cast time by $s3%.
+## 76806 Mastery: Main Gauche [Outl] trig=[] flags=154,0 ch=30 cd=None ppm=None
+    Your main-hand attacks have a $h% chance to trigger an attack with your off-hand that deals $86392s1 Physical damage.
+    SCRIPT ['spell_rog_mastery_main_gauche']
+## 79096 Restless Blades [Outl] trig=[] flags=15510,0 ch=100 cd=100 ppm=None
+    Finishing moves reduce the remaining cooldown of many Rogue skills by $<cdr> sec per combo point spent.  Affected skills: Adrenaline Rush, Between the Eyes, Blade Flurry, Blade Rush, Grappling Hook, Keep it Rolling, Killing Spre
+    SCRIPT ['spell_rog_restless_blades']
+## 115078 Paralysis [Brew] trig=[] flags=800a22a8,0 ch=100 cd=None ppm=None
+    Incapacitates the target for $d. Limit 1. Damage may cancel the effect.
+    SCRIPT ['spell_monk_pressure_points']
+## 117906 Mastery: Elusive Brawler [Brew] trig=[(2, 195630)] flags=38,0 ch=100 cd=None ppm=None
+    Each time you are hit by a melee attack, or hit with Blackout Kick, you gain stacking ${$s1}.1% increased Dodge chance until your next successful Dodge.  Also increases your attack power by ${$s2}.1%.
+    SCRIPT ['spell_monk_mastery_elusive_brawler']
+## 117959 Crackling Jade Lightning [Brew] trig=[] flags=28,0 ch=100 cd=None ppm=None
+    
+    SCRIPT ['spell_monk_crackling_jade_lightning_knockback_proc_aura']
+## 121128 Touch of Death Notification Driver [Brew] trig=[] flags=e55554,0 ch=100 cd=None ppm=None
+    
+## 137047 Warrior [Arms] trig=[] flags=28,0 ch=100 cd=750 ppm=None
+    
+## 137049 Arms Warrior [Arms] trig=[] flags=4,0 ch=100 cd=None ppm=None
+    
+## 152278 Anger Management [Arms] trig=[] flags=15510,0 ch=100 cd=None ppm=None
+    Every $?c1[$s1]?c2[$s3][$s2] Rage you spend$?c3[][ on attacks] reduces the remaining cooldown on Avatar and $?c1[Colossus Smash]?c2[Recklessness][Shield Wall] by 1 sec.
+    ROW {'ph': '1', 'c': '100'}
+    SCRIPT ['spell_warr_anger_management_proc']
+## 159286 Primal Fury [Fera] trig=[(0, 16953)] flags=11010,0 ch=100 cd=100 ppm=None
+    While in Cat Form, when you critically strike with an attack that generates a combo point, you gain an additional combo point. Damage over time cannot trigger this effect.  Mangle critical strike damage increased by $s2%.
+    ROW {'t': '1', 'ph': '2', 'h': '2', 'c': '100', 'cd': '100'}
+    SCRIPT ['spell_dru_primal_fury']
+## 184783 Tactician [Arms] trig=[(0, None)] flags=11110,0 ch=101 cd=500 ppm=None
+    You have a $s1% chance to gain a charge of Overpower when you use an attack that has a Rage cost. This effect applies even if that ability's Rage cost has been reduced to zero.
+    ROW {'f': '4', 'ph': '1'}
+    SCRIPT ['spell_warr_tactician']
+## 193539 Alacrity [Outl] trig=[] flags=15510,0 ch=None cd=None ppm=None
+    Haste increased by ${$s1/10}.1%.
+    SCRIPT ['spell_rog_alacrity']
+## 196730 Special Delivery [Brew] trig=[(0, 196734)] flags=4400,0 ch=100 cd=None ppm=None
+    Drinking from your Brews has a $h% chance to toss a keg high into the air that lands nearby after $s1 sec, dealing $196733s1 Physical damage to all enemies within $196733A1 yards and reducing their movement speed by $196733m2% for
+    SCRIPT ['spell_monk_special_delivery']
+## 196736 Blackout Combo [Brew] trig=[(4, 228563)] flags=10,0 ch=100 cd=None ppm=None
+    Blackout Kick also empowers your next ability:  $@spellicon100780 Tiger Palm: Damage increased by $228563s1%.  $@spellicon121253 Keg Smash: Reduces the remaining cooldown on your Brews by $s3 additional sec.
+    ROW {'f': '53', 'm0': '10', 'pf': '10', 't': '1', 'ph': '2'}
+## 202031 Sabertooth [Fera] trig=[] flags=10,0 ch=101 cd=None ppm=None
+    Ferocious Bite deals $s1% increased damage.  For each Combo Point spent, Ferocious Bite's primary target takes $s2% increased damage from your Cat Form bleed and other periodic abilities for $391722d.
+## 207401 Ancestral Vigor [Rest] trig=[(0, 207400)] flags=4000,0 ch=100 cd=None ppm=None
+    Targets you heal with Healing Wave, Chain Heal, or Riptide's initial heal gain $s2% increased health for $207400d.
+    ROW {'f': '11', 'm0': '180', 'm2': '10010', 't': '2', 'ph': '2', 'h': '1027'}
+## 216519 Celestial Fortune [Brew] trig=[] flags=80008800,0 ch=100 cd=None ppm=None
+    You have a chance equal to your critical strike chance to be healed for an additional $s1% of the amount healed.
+    SCRIPT ['spell_monk_celestial_fortune']
+## 256170 Loaded Dice [Outl] trig=[(0, 256171)] flags=400,0 ch=100 cd=None ppm=None
+    Activating Adrenaline Rush improves the result of your next Roll the Bones by one level.
+## 262231 War Machine [Arms] trig=[(0, 262232)] flags=0,1 ch=100 cd=None ppm=None
+    Your auto-attacks generate $?c1[$s2]?$c2[$s3][$s4]% more Rage.  Killing an enemy instantly generates ${$262232s1/10} Rage and increases your movement speed by $262232s2% for $262232d.
+    SCRIPT ['spell_warr_war_machine_rage']
+## 322120 Shuffle [Brew] trig=[] flags=10,0 ch=100 cd=100 ppm=None
+    Niuzao's teachings allow you to shuffle during combat, increasing the effectiveness of your |CFFffffffStagger|R by $s1%.  Shuffle is granted by attacking enemies with your Keg Smash, Blackout Kick, and Spinning Crane Kick.  $@
+## 325095 Touch of Death [Brew] trig=[] flags=10,0 ch=101 cd=None ppm=None
+    Touch of Death reduces delayed Stagger damage by $s1% of damage dealt.
+## 377842 Ursine Vigor [Fera] trig=[(0, 393903)] flags=0,4 ch=100 cd=None ppm=None
+    For $340541d after shifting into Bear Form, your health and armor are increased by $s1%.
+## 378081 Nature's Swiftness [Rest] trig=[] flags=14000,0 ch=100 cd=None ppm=None
+    Your next healing or damaging Nature spell $?a1246131[or Hex ][]is instant cast and costs no mana.
+    ROW {'f': '11', 't': '7', 'ph': '1', 'am': '8'}
+    SCRIPT ['spell_sha_swiftness_stormstream']
+## 378270 Deeply Rooted Elements [Rest] trig=[] flags=11000,4 ch=100 cd=None ppm=None
+    $?a137039[Casting Riptide]?a137040[Each Maelstrom spent][Each stack of Maelstrom Weapon consumed] has a $?a137039[$s4]?a137040[${$s2/100}.2][${$s3/10}.1]% chance to activate Ascendance for ${$m1/1000}.1 sec.  $?a137039[$@spellic
+    ROW {'f': '11', 'm1': '1010', 'm2': '10', 'ph': '1', 'am': '2'}
+    SCRIPT ['spell_sha_deeply_rooted_elements']
+## 381637 Atrophic Poison [Outl] trig=[(0, 392388)] flags=114,0 ch=30 cd=None ppm=None
+    Coats your weapons with a Non-Lethal Poison that lasts for $d. Each strike has a $h% chance of poisoning the enemy, reducing their damage by ${$392388s1*-1}.1% for $392388d.
+## 381828 Ace Up Your Sleeve [Outl] trig=[] flags=10,0 ch=100 cd=None ppm=None
+    Between the Eyes has a $s1% chance per combo point spent to grant $394120s1 combo points and reset its own cooldown.
+## 381846 Fan the Hammer [Outl] trig=[] flags=10,0 ch=100 cd=500 ppm=None
+    When you gain Opportunity, gain $m1 additional $Lcharge:charges;. Max ${$s2+1} charges.  Pistol Shot consumes $m1 additional $Lcharge:charges; of Opportunity to fire $m1 additional $Lbullet:bullets;. Additional shots deal $s3% r
+## 382020 Earthen Harmony [Rest] trig=[] flags=4400,0 ch=101 cd=None ppm=None
+    Earth Shield reduces damage taken by $s3% and its healing is increased by up to $s1% as its target's health decreases. Maximum benefit is reached below $s2% health.
+## 382045 Primal Tide Core [Rest] trig=[] flags=4000,0 ch=101 cd=None ppm=None
+    
+    SCRIPT ['spell_sha_primal_tide_core']
+## 382309 Ancestral Awakening [Rest] trig=[(0, None)] flags=4400,0 ch=100 cd=None ppm=None
+    When you heal with your Healing Wave or Riptide you have a $s2% chance to summon an Ancestral spirit to aid you, instantly healing an injured friendly party or raid target within 40 yards for $s1% of the amount healed. Critical st
+    ROW {'f': '11', 'm2': '10010', 'pf': '4400', 't': '2', 'ph': '2', 'c': '100'}
+    SCRIPT ['spell_sha_ancestral_awakening']
+## 382549 Pain and Gain [Arms] trig=[(0, 382551)] flags=a22a8,0 ch=101 cd=10000 ppm=None
+    When you take any damage, heal for ${$382551s1/10}.1% of your maximum health.   This can only occur once every $proccooldown sec.
+    ROW {'f': '4', 't': '1'}
+## 382946 Wild Strikes [Arms] trig=[(1, 392778)] flags=4,0 ch=100 cd=8000 ppm=None
+    Haste increased by $s1% and your auto-attack critical strikes increase your auto-attack speed by $s2% for $392778d.
+## 383103 Fueled by Violence [Arms] trig=[] flags=40000,0 ch=100 cd=None ppm=None
+    You are healed for $s1% of the Bleed damage dealt by Rend and Deep Wounds.
+    ROW {'f': '4', 'm0': '80000', 'm2': '400000', 't': '1', 'ph': '2', 'h': '1027'}
+    SCRIPT ['spell_warr_fueled_by_violence']
+## 383154 Bloodletting [Arms] trig=[] flags=10,0 ch=101 cd=None ppm=None
+    Your abilities have a $s2% increased chance to critically strike targets affected by Rend.  $?s772[][If you know Rend, ]Mortal Strike inflicts Rend on targets below $s3% health.  Deep Wounds lasts $s1% longer.
+## 383697 Sal'salabim's Strength [Brew] trig=[] flags=11110,0 ch=101 cd=None ppm=None
+    
+## 383707 Stormstout's Last Keg [Brew] trig=[] flags=10,0 ch=100 cd=None ppm=None
+    Keg Smash deals $m1% additional damage to its primary target, has $m2 additional $Lcharge:charges;, and its range is increased by $s3 yards.
+## 383785 Counterstrike [Brew] trig=[(0, 383800)] flags=a22a8,0 ch=100 cd=1000 ppm=None
+    Each time you dodge or an enemy misses you, your next Tiger Palm or Spinning Crane Kick deals $383800s1% increased damage.
+    ROW {'h': '20', 'am': '2'}
+## 384667 Sudden Ambush [Fera] trig=[(0, 1244483)] flags=410,0 ch=100 cd=100 ppm=None
+    Finishing moves have a $s1% chance per combo point spent to increase the direct damage of your next Rake, Shred, or Swipe by $1244483s2% and make it critically strike. 
+    ROW {'f': '7', 'm1': '10000080', 'm2': '20200000', 'm3': '1000', 't': '5', 'ph': '2', 'h': '1027'}
+    SCRIPT ['spell_dru_finisher_chance_per_combo_point', 'spell_dru_sudden_ambush']
+## 385786 Matted Fur [Fera] trig=[(0, 385787)] flags=0,4 ch=100 cd=None ppm=None
+    When you use Barkskin or Survival Instincts, absorb $<shield> damage for $385787d.
+    ROW {'f': '7', 'm1': '40000', 'm2': '80'}
+## 386634 Executioner's Precision [Arms] trig=[(0, 386633)] flags=10,0 ch=101 cd=500 ppm=None
+    Execute increases the damage of your next Mortal Strike by $386633s1%, stacking up to $386633u times.
+    ROW {'f': '4', 'm2': '44000', 'ph': '2'}
+## 386937 Anvil and Stave [Brew] trig=[] flags=22a8,0 ch=100 cd=None ppm=None
+    Each time you dodge or an enemy misses you, the remaining cooldown on your Brews is reduced by ${$s1/10}.1 sec. Effect reduced by $s2% for each additional recent attacker, up to $s3.
+    ROW {'pf': '22A8', 't': '7', 'ph': '2', 'h': '20', 'c': '100'}
+    SCRIPT ['spell_monk_anvil_and_stave']
+## 388812 Vivacious Vivification [Brew] trig=[(0, 392883)] flags=0,4 ch=100 cd=500 ppm=None
+    After casting $?a137023[Keg Smash][Rising Sun Kick], your next $?s399491[Sheilun's Gift][Vivify] becomes instant cast.$?c1[  This effect also reduces the energy cost of Vivify by $392883s3%.]?c3[  This effect also reduces the 
+    ROW {'f': '53', 'm1': '2000080'}
+## 389306 Critical Thinking [Arms] trig=[] flags=10,0 ch=100 cd=None ppm=None
+    Execute critical strike chance increased by $s1% and Execute immediately refunds an additional $s2% of the Rage spent.
+    ROW {'f': '4', 'm0': '20000000', 't': '4', 'ph': '2', 'h': '1', 'am': '4'}
+    SCRIPT ['spell_warr_critical_thinking']
+## 391271 Honed Reflexes [Arms] trig=[(4, 1271964)] flags=51110,0 ch=101 cd=None ppm=None
+    Cooldown of $?c1[Die By the Sword]?c2[Enraged Regeneration][Shield Wall], Intervene, $?c3[][Interpose, ]Spell Reflection, Storm Bolt, and Pummel reduced by $s1%.  Successfully interrupting an enemy increases the damage you deal 
+## 391347 Rip and Tear [Fera] trig=[] flags=1010,0 ch=101 cd=None ppm=None
+    Applying Rip to a target also applies a Tear that deals $s1% of the new Rip's damage over $391356d.
+## 391709 Rampant Ferocity [Fera] trig=[] flags=10,0 ch=101 cd=100 ppm=None
+    Ferocious Bite also deals $391710s1 damage per combo point spent to all nearby enemies. Spending extra Energy on Ferocious Bite increases damage dealt by up to $s2%. Damage reduced beyond $s1 $Ltarget:targets;.
+## 391872 Tiger's Tenacity [Fera] trig=[(1, 391873)] flags=400,0 ch=100 cd=None ppm=None
+    Tiger's Fury causes your next $391873n finishing $Lmove:moves; to restore $391874s1 combo $Lpoint:points;.  Tiger's Fury also increases the periodic damage of your bleeds $?a155580[and Moonfire ][]by an additional $s3% for their
+    SCRIPT ['spell_dru_tigers_tenacity']
+## 391875 Frantic Momentum [Fera] trig=[(0, 391876)] flags=410,0 ch=100 cd=100 ppm=None
+    Finishing moves have a $s1% chance per combo point spent to grant $391876s1% Haste for $391876d.
+    SCRIPT ['spell_dru_finisher_chance_per_combo_point']
+## 391881 Apex Predator's Craving [Fera] trig=[(0, 391882)] flags=40000,0 ch=100 cd=None ppm=None
+    Rip damage has a ${$s1/10}.1% chance to make your next Ferocious Bite free and deal the maximum damage.
+    ROW {'f': '7', 'm2': '200000', 'pf': '40000', 't': '1', 'ph': '2', 'c': '4'}
+## 392792 Frothing Berserker [Arms] trig=[] flags=15410,0 ch=20 cd=500 ppm=None
+    $?c1[Mortal Strike and Cleave have]?c2[Rampage has][Revenge has] a $h% chance to immediately refund $?c1[$s1]?c2[$s2][$s3]% of the Rage spent.
+    ROW {'f': '4', 'm0': '2400400', 'm3': '8040000', 'ph': '1', 'am': '4'}
+    SCRIPT ['spell_warr_frothing_berserker']
+## 393516 Pretense of Instability [Brew] trig=[(0, 393515)] flags=8800,0 ch=100 cd=None ppm=None
+    Drinking a Brew grants you $393515s1% dodge for $393515d.
+    ROW {'f': '53', 'm2': '804', 'ph': '1'}
+## 400629 Spirit of the Ox [Brew] trig=[] flags=1010,0 ch=101 cd=None ppm=124
+    Blackout Kick has a chance to summon a Healing Sphere.  $@spellicon224863$@spellname224863: $@spelldesc224863
+    ROW {'f': '53', 'm0': '10', 't': '1', 'ph': '2'}
+    SCRIPT ['spell_monk_spirit_of_the_ox']
+## 433831 Dream Surge [Fera] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    $?a137013[Force of Nature grants $s1 charges of Dream Burst, causing your next Wrath or Starfire to explode on the target, dealing ${$433850s1*(1+$393014s3/100)} Nature damage to nearby enemies. Damage reduced above $433850s2 targ
+## 436358 Demolish [Arms] trig=[] flags=22220,0 ch=101 cd=None ppm=None
+    Unleash a series of precise and powerful strikes against your target, dealing ${$440884s1+$440886s1+$440888s1} damage to it, and $440888s1 damage to enemies within $440888A1 yds of it. Deals reduced damage beyond $s1 targets.  W
+## 439528 Thriving Growth [Fera] trig=[] flags=244000,0 ch=101 cd=None ppm=None
+    Rip and Rake damage has a chance to cause Bloodseeker Vines to grow on the victim, dealing $439531o1 Bleed damage over $439531d.  $?a137011[Wild Growth and Regrowth][Wild Growth, Regrowth, and Efflorescence] healing has a chance
+    SCRIPT ['spell_dru_thriving_growth']
+## 441146 Unseen Blade [Outl] trig=[] flags=1010,0 ch=100 cd=750 ppm=None
+    $?a137036[Sinister Strike]?s200758[Gloomblade][Backstab] and $?a137036[Ambush][Shadowstrike] now also strike with an Unseen Blade dealing $441144s1 damage. Targets struck are Fazed for $441224d.  Fazed enemies take $441224s1% mo
+    SCRIPT ['spell_rog_unseen_blade']
+## 441263 Devious Distractions [Outl] trig=[] flags=10,0 ch=100 cd=None ppm=None
+    $?a137036[Killing Spree][Secret Technique] applies Fazed to any targets struck.
+## 441346 Thousand Cuts [Outl] trig=[] flags=4,0 ch=100 cd=None ppm=195
+    Slice and Dice grants $s1% additional attack speed and gives your auto-attacks a chance to refresh your opportunity to strike with Unseen Blade.
+## 441367 Nimble Flurry [Outl] trig=[] flags=114,0 ch=100 cd=None ppm=None
+    $?a137036[Blade Flurry damage is increased by $s1%][Your auto-attacks, Unseen Blade, and Coup de Grace also strike up to $s2 nearby enemies for $s3% of normal damage] while Flawless Form is active.
+## 441583 Ravage [Fera] trig=[] flags=4,0 ch=101 cd=None ppm=None
+    Your auto-attacks have a chance to make your next $?a137010[Maul][Ferocious Bite] become Ravage.  $?a137010[$@spellicon441605|cFFFFFFFF$@spellname441605|r $@spelldesc441605]$?a137011[$@spellicon441591|cFFFFFFFF$@spellname441591
+    SCRIPT ['spell_dru_ravage']
+## 441678 Wildshape Mastery [Fera] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    Ironfur and Frenzied Regeneration persist in Cat Form.$?!c3[  When transforming from Bear to Cat Form, you retain $441685s1% of your Bear Form armor and health for $441685d.][]  For $441686d after entering Bear Form, you heal 
+## 441809 Dreadful Wound [Fera] trig=[] flags=10,0 ch=101 cd=None ppm=None
+    Ravage also inflicts a Bleed that causes $?a137011[$441812s1][$451177s1] damage over $441812d and saps its victims' strength, reducing damage they deal to you by $?a137011[$441812s2][$451177s2]%.  Dreadful Wound is not affected 
+## 441824 Killing Strikes [Fera] trig=[(0, 441825)] flags=10,0 ch=101 cd=None ppm=None
+    Ravage increases your Agility by $441825s1% and the armor granted by Ironfur by $441825s2% for $441825d.  Your first $?a137011[Tiger's Fury][Mangle] after entering combat makes your next $?a137011[Ferocious Bite][Maul] become Ra
+    ROW {'pf': '10', 't': '1', 'ph': '2', 'c': '100'}
+    SCRIPT ['spell_dru_killing_strikes']
+## 441829 Aggravate Wounds [Fera] trig=[] flags=0,4 ch=101 cd=100 ppm=None
+    Every $?a137010[Maul, Raze, Mangle,  Thrash, or Swipe]$?a137011[attack with an Energy cost that] you cast extends the duration of your Dreadful Wounds by $?a137010[${$s1/1000}.1][${$s2/1000}.1] sec, up to $s3 additional sec.
+    SCRIPT ['spell_dru_aggravate_wounds']
+## 441835 Claw Rampage [Fera] trig=[] flags=11010,0 ch=100 cd=100 ppm=None
+    During Berserk, $?c3[Mangle, Thrash][Shred], and $?s202028[Brutal Slash][Swipe] have a $s1% chance to make your next $?a137010[Maul][Ferocious Bite] become Ravage.
+    SCRIPT ['spell_dru_claw_rampage']
+## 441845 Strike for the Heart [Fera] trig=[(5, 458724)] flags=10,0 ch=101 cd=100 ppm=None
+    $?c2[Shred, Swipe, and Rake damage increased by $s1% and their critical strike chance is increased by $s3%.][Mangle damage increased by $s4% and its critical strike chance is increased by $s5%.]  $?c3[Mangle heals you for $45872
+## 443450 Call of the Ancestors [Rest] trig=[] flags=4000,0 ch=101 cd=None ppm=None
+    $?a137040[Stormkeeper calls an Ancestor to your side for $445624d.][Unleash Life calls an Ancestor to your side for $s1 sec.]  Whenever you cast a healing or damaging spell, the Ancestor will cast a similar spell.
+## 444767 Slayer's Dominance [Arms] trig=[(0, None)] flags=1010,0 ch=101 cd=500 ppm=None
+    Your attacks against your primary target have a $?c1[$s2][$s1]% chance to overwhelm their defenses and trigger a Slayer's Strike, dealing $445579s1 Physical damage and granting you a stack of Executioner, increasing your Execute d
+    SCRIPT ['spell_warr_slayers_dominance']
+## 444775 Reap the Storm [Arms] trig=[] flags=10,0 ch=101 cd=500 ppm=None
+    When $?c1[Cleave hits][Rampage hits] $s2 or more targets$?c2[ via Improved Whirlwind][] you have a $?c1[$s3][$s4]% chance to unleash a flurry of steel, striking all nearby enemies for $446005s1 Physical damage and applying Overwhe
+    SCRIPT ['spell_warr_reap_the_storm']
+## 445025 Totemic Rebound [Rest] trig=[] flags=11010,0 ch=101 cd=None ppm=404
+    $?a137041[Lightning Bolt, Chain Lightning and Elemental Blast has a chance to unleash a Surging Bolt at your Surging Totem, increasing the totem's damage by $458269s1%, and then redirecting the bolt to your target for $458267s1 Na
+    ROW {'t': '1', 'ph': '2'}
+    SCRIPT ['spell_sha_totemic_rebound']
+## 445031 Wind Barrier [Rest] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    If you have a totem active, your totem grants you a shield absorbing ${$mhp*$s1/100} damage for $457387d every $457390d.
+    SCRIPT ['spell_sha_wind_barrier']
+## 445034 Lively Totems [Rest] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    $?a137041[Lava Lash has a chance to summon a Searing Totem to hurl Searing Bolts that deal $3606s1 Fire damage to a nearby enemy. Lasts $458101d.  Lava Lash and Voltaic Blaze cause your Searing Totems to shoot a Searing Volley a
+    ROW {'f': '11', 'm2': '4', 'pf2': '4', 'ph': '1', 'c': '15'}
+    SCRIPT ['spell_sha_lively_totems_restoration']
+## 449582 Lighter Than Air [Brew] trig=[] flags=0,4 ch=100 cd=None ppm=None
+    Roll causes you to become lighter than air, allowing you to double jump to dash forward a short distance once within $449609d, but the cooldown of Roll is increased by ${$s1/1000} sec.
+## 449645 Savage Fury [Fera] trig=[(0, 449646)] flags=400,0 ch=101 cd=None ppm=None
+    Tiger's Fury increases your Haste by $449646s1% and Energy recovery rate by $449646s2% for $449646d.
+## 450508 Aspect of Harmony [Brew] trig=[] flags=255554,24 ch=101 cd=None ppm=None
+    Store vitality from $?a137023[$s1%][$s2%] of your damage dealt and $?a137023[$s3%][$s4%] of your $?a137023[effective ][]healing.$?a137024[ Vitality stored from overhealing is reduced.][]  For $450711d after casting $?a137023[Cel
+    ROW {'pf': '255414', 't': '3', 'ph': '2', 'am': '2', 'c': '100'}
+    SCRIPT ['spell_monk_aspect_of_harmony']
+## 450615 Flurry Strikes [Brew] trig=[] flags=51014,0 ch=101 cd=None ppm=None
+    Your auto attacks have a chance to generate $s1-$s2 Flurry Charges. When you cast $?c3[Fists of Fury][Keg Smash], unleash all Flurry Charges, dealing $450617s1 Physical damage per charge. 
+## 450889 Balanced Stratagem [Brew] trig=[] flags=255510,24 ch=101 cd=500 ppm=None
+    Casting a Physical spell or ability increases the damage and healing of your next Fire or Nature spell or ability by $451508s1%, and vice versa. Stacks up to $451508U.
+    ROW {'pf': '15410', 't': '7', 'ph': '1', 'c': '100'}
+    SCRIPT ['spell_monk_balanced_stratagem']
+## 451024 Overwhelming Force [Brew] trig=[] flags=11010,0 ch=101 cd=None ppm=None
+    $?a137023[][Rising Sun Kick, ]Blackout Kick and Tiger Palm deal $s1% additional damage to enemies in a line in front of you. Damage reduced above $s2 targets.
+## 452536 Hand of Fate [Outl] trig=[] flags=1410,0 ch=100 cd=200 ppm=None
+    Flip a Fatebound Coin each time a finishing move consumes $s1 or more combo points. Heads increases the damage of your attacks by ${$452923s4+$452923s1}%, lasting $452923d or until you flip Tails. Tails deals $452538s1 Cosmic dama
+## 454009 Tempest [Rest] trig=[] flags=11000,0 ch=101 cd=None ppm=None
+    $?s137040[Each Maelstrom spent has a ${$s1/100}.2% chance to upgrade][Each Maelstrom Weapon spent has a ${$s2/100}.2% chance to upgrade] your next Lightning Bolt to Tempest.  $@spelltooltip452201
+    ROW {'f': '11', 'pf2': '4', 'ph': '1', 'c': '100'}
+    SCRIPT ['spell_sha_tempest_maelstrom_spent']
+## 455143 Acrobatic Strikes [Outl] trig=[(0, 455144)] flags=4,0 ch=100 cd=None ppm=None
+    Auto-attacks increase auto-attack damage by $455144s1% and movement speed by $455144s2% for $455144d, stacking up to $455144u times.
+## 455590 Earthsurge [Rest] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    $?a137041[Casting Sundering within $s2 yards of your Surging Totem causes it to create a Tremor at $s1% effectiveness at the target area.][Allies affected by your Earthliving effect receive $s3% increased healing from you.]
+## 457052 Deathstalker's Mark [Outl] trig=[] flags=11110,0 ch=101 cd=None ppm=None
+    $?c1[Garrote][Shadowstrike] applies $s1 stacks of Deathstalker's Mark to your target, unless Deathstalker's Mark is already active. You learn Mark for Death.  When you spend $s2 or more combo points on attacks against a Marked t
+## 462368 Elemental Resistance [Rest] trig=[(0, None)] flags=0,0 ch=None cd=None ppm=None
+    Healing from Healing Stream Totem reduces Fire, Frost, and Nature damage taken by $462568s1% for $462568d.
+## 462383 Spouting Spirits [Rest] trig=[] flags=4400,0 ch=101 cd=None ppm=None
+    Spirit Link Totem reduces damage taken by an additional $s1%, and it restores $462384s1 health to all nearby allies $m2 $Lsecond:seconds; after it is dropped. Healing reduced beyond $s3 targets. 
+## 462424 Tidewaters [Rest] trig=[] flags=4000,0 ch=101 cd=None ppm=None
+    When you cast $?a455630[Surging Totem][Healing Rain], each ally with your Riptide on them is healed for $462425s1.
+## 474678 Aessina's Renewal [Fera] trig=[(0, 474683)] flags=800aaaa8,0 ch=100 cd=30000 ppm=None
+    When a hit deals more than $s2% of your maximum health, instantly heal for $474683s1% of your health.  This effect cannot occur more than once every $s3 seconds.
+    SCRIPT ['spell_dru_aessinas_renewal']
+## 1260874 Primal Catalyst [Rest] trig=[] flags=0,4 ch=101 cd=500 ppm=None
+    $?c2[After casting Surging Totem, your next Lava Lash casts again at $s1% effectiveness.][Healing Stream Totem and Healing Tide Totem healing has a $s2% chance to apply Earthliving to allies it heals.]
+## 1261051 Tactical Edge [Arms] trig=[] flags=1010,0 ch=101 cd=None ppm=None
+    Colossus Smash immediately grants $s1 use of Sudden Death.
+## 1261060 Deep Wounds [Arms] trig=[(0, 262115)] flags=10,0 ch=101 cd=None ppm=None
+    Execute inflicts Deep Wounds on the target.  $@spellicon262115 $@spellname262115 $@spelldesc262115
+    ROW {'f': '4', 'm0': '20000000', 't': '1', 'ph': '2', 'h': '1027'}
+## 1261062 Mortal Wounds [Arms] trig=[] flags=10,0 ch=101 cd=None ppm=None
+    Mortal Strike and Slam critical strikes inflict Deep Wounds at $s1% effectiveness.  $@spellicon262115 $@spellname262115 $@spelldesc262115
+    SCRIPT ['spell_warr_mortal_wounds']
+## 1262659 Vital Flame [Brew] trig=[] flags=51110,0 ch=101 cd=None ppm=None
+    Heal for $s1% of all Fire or Nature damage dealt by your spells and abilities.
+    SCRIPT ['spell_monk_vital_flame']
+## 1263660 Unseen Predator [Fera] trig=[(3, 1263962)] flags=400,0 ch=101 cd=None ppm=None
+    Tiger's Fury causes you to perform an Unseen Attack for maximum damage after your next $1263962u combo point generating attacks. Rip and Unseen Attack damage increased by $s2%.
+    SCRIPT ['spell_dru_no_proc']
+## 1265863 Gravedigger [Outl] trig=[] flags=10,0 ch=101 cd=100 ppm=None
+    When you Dispatch you have a $s1% chance per combo point spent to hide a bullet up your sleeve. When you've hidden $s2 bullets, your next Between the Eyes consumes them and costs no Energy, generates $1279356s1 combo points, and i
+## 1267120 Stormstream Totem [Rest] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    Casting $?s443454[Ancestral][Nature's] Swiftness grants a use of Stormstream Totem and Stormstream Totem no longer consumes a charge of Healing Stream Totem when used.
+## 1270350 Instinctive Imbuements [Rest] trig=[] flags=0,4 ch=101 cd=None ppm=None
+    $?c3[Water][Lightning] Shield increases your $?c2[Agility][Intellect] by $s1%.  Casting $?c3[Water][Lightning] Shield now applies your weapon imbuements. Earth Shield is also applied if you have the Elemental Orbit talent.
+## 1271635 Twin Claw [Fera] trig=[] flags=11010,0 ch=101 cd=200 ppm=None
+    You have a $?c2[$s1][$s2]% chance to follow up any single target melee ability$?c3[ or Raze][] with a Twin Claw, dealing $?c2[$1271636s1][$1271657s1] Physical damage and generating $?c2[$1271636s2 Energy][${$1271657s2/10} Rage]. 
+    SCRIPT ['spell_dru_twin_claw']
+## 1272452 Chi Transfer [Brew] trig=[] flags=11010,0 ch=101 cd=None ppm=None
+    Touch of Death now heals you for $s1% of its damage done.

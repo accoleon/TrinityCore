@@ -1,0 +1,630 @@
+# den-key24 parties of docs/evidence/i1903ea; h and i with a Blood and a Protection tank in provisioned gear, for the refresh of Blood Shield and Ignore Pain
+# item 1903 i1903gq: i1903ea's den-key24.stage as is, for the first pulls only: who gets the vessel's barriers, when and how much, and the sizes of Condensation.
+# item 1903 i1903ea: the Brewmaster also carries one Liquid Luster 271886, which the pre-key rule names; Light's Potential 241309 is its potion in the fight.
+# item 1903 i1903ea: one more damage potion for the Brewmaster, Restoration and Arms, which drink one in the keystone countdown (_shared/prekey_potion.dsl).
+# item 1903 i1903ei: i1903eb's den-key24.stage with the reference's temporary weapon enchants: Refulgent Whetstone 237371 (7905) for the Brewmaster, Thalassian Phoenix Oil 243734 (8052) for the Feral, Arms and Outlaw (both weapons). The Restoration shaman imbues its own weapon and shield. Each converted (set) piece carries the two secondary stats of the item it was made from as crafted_stats, fitted to the logged sheet (converted-stats.txt). The Brewmaster carries no augment rune: the logged one never has Void-Touched 1264426.
+# item 1903 i1903eb: i1903cx's den-key24.stage as is. Every item, bonus id, enchant and gem equals the logged combatant info of Rq8vjW6TXLaMwYPA#1; only the weapon oils (Thalassian Phoenix Oil 8052, whetstone 7905) are missing, the stage format and the bots' consumables have none.
+# item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
+# item 1903 i1903ct: i1903co's den-key24.stage with the Brewmaster's combat potion Light's Potential 241309 (item level 278: +590 Agility, the reference tank's 6271 -> 7386 attack power at 33.3 s) for Liquid Luster 271886; the reference tank (Rq8vjW6TXLaMwYPA#1) drinks Light's Potential six times, at its first stand 2.3 s in.
+# item 1903 i1903co: i1903cl's den-key24.stage as is (fresh suffixes), on the combined build (draw order, heal forecast, facing, gather kit, healer survival).
+# item 1903 i1903cl: i1903ch's den-key24.stage as is (fresh suffixes), on the Brewmaster gather kit build (paced Roll and Tiger's Lust, party speed, Keg Smash at the drawn cluster, front-cone gates, mitigation held for the stand).
+# item 1903 i1903ch: i1903cb's den-key24.stage as is, on the Brewmaster self-sustain build (Black Ox Brew refill, Healing Sphere pickup, Vital Flame Celestial Fortune, Chi Burst radius, enchant Leech).
+# item 1903 i1903cb: i1903bz's den-key24.stage as is (fresh suffixes), on the Razor Dive / Restoration build.
+# item 1903 i1903bz: i1903bx's den-key24.stage with the reference's combat potions: Liquid Luster 271886 (Lustrous Gleam 1295147, Versatility) for the Brewmaster, Restoration, Arms and Outlaw, Potion of Recklessness 241289 for the Feral (wcl-ref buffs on Rq8vjW6TXLaMwYPA#1).
+# item 1903 i1903bw: i1903bv's den-key24.stage as is, on the stand_ms rotation holds, wipe-reset recovery and stand target build.
+# item 1903 i1903bv: i1903bu's den-key24.stage as is (+24, the reference Rq8vjW6TXLaMwYPA#1 level), on the stand lust/opener, ranged tag and wipe hold build.
+# item 1903 i1903bi: the Brewmaster carries Concentrated Silvermoon Health Potion 271884, the reference tank drinks one in its first big pull.
+# Every member carries it: the reference Restoration and Arms drink one at The Hoardmonger, and so do the +18 to +25 kills'.
+# item 1903 i1903ai: party B, i1903ac's den-key2.stage (295 Thalassian flask) at +24, the reference Rq8vjW6TXLaMwYPA#1 level; the week affixes give Tyrannical, Fortified, Xal'atath's Guile at +24.
+# item 1903 i1903ac: i1903ab's den-key2.stage with Flask of Thalassian Resistance 241320 (item level 295, 165 Versatility) for 241321 (278, 152), the quality the Magisters 241322 and Blood Knights 241324 lines already carry.
+# item 1903 i1903ab: party A, den-key2.stage as is (+2), on the merged branch of i1903y/x/aa/z.
+# item 1903 i1903y: i1903w's den-key2.stage, staged to the keystone insert to read the Font preparation (buffs, consumables, ready).
+# item 1902: the reference +24 party (12825-dungeon-mythic-plus-den-of-nalorakk.stage) entering Den of Nalorakk on Mythic
+# with a +2 keystone on Kukokarnj.
+# stage-library from-report: report Rq8vjW6TXLaMwYPA, fight 1
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Viadokj       Monk         Brewmaster     335
+#   Kukokarnj     Shaman       Restoration    338
+#   Tuflashorj    Druid        Feral          335
+#   Tretrarreij  Warrior      Arms           339
+#   Saedragliaj  Rogue        Outlaw         338
+# bot names are generated; no player name is in this file
+
+bot Viadokj BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Viadokj 241320 1
+  .bots give Viadokj 242747 1
+  .bots give Viadokj 241309 4
+  .bots give Viadokj 271886 1
+  .bots give Viadokj 271884 3
+  .bots give Viadokj 237371 1
+
+bot Kukokarnj Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/40
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=32/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=40/32
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  .bots give Kukokarnj 241320 1
+  .bots give Kukokarnj 259085 1
+  .bots give Kukokarnj 242747 1
+  .bots give Kukokarnj 271884 3
+  .bots give Kukokarnj 271886 4
+  keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
+
+bot Tuflashorj Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Tuflashorj 241322 1
+  .bots give Tuflashorj 259085 1
+  .bots give Tuflashorj 242747 1
+  .bots give Tuflashorj 271884 3
+  .bots give Tuflashorj 241289 3
+  .bots give Tuflashorj 243734 1
+
+bot Tretrarreij Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give Tretrarreij 241324 1
+  .bots give Tretrarreij 259085 1
+  .bots give Tretrarreij 242747 1
+  .bots give Tretrarreij 271884 3
+  .bots give Tretrarreij 271886 4
+  .bots give Tretrarreij 243734 1
+
+bot Saedragliaj Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give Saedragliaj 241320 1
+  .bots give Saedragliaj 259085 1
+  .bots give Saedragliaj 242747 1
+  .bots give Saedragliaj 271884 3
+  .bots give Saedragliaj 271886 3
+  .bots give Saedragliaj 243734 2
+
+party Viadokj,Kukokarnj,Tuflashorj,Tretrarreij,Saedragliaj
+  instance 2825 mythic
+
+# item 1903 i1903gq: i1903ea's den-key24.stage as is, for the first pulls only: who gets the vessel's barriers, when and how much, and the sizes of Condensation.
+# item 1903 i1903ea: the Brewmaster also carries one Liquid Luster 271886, which the pre-key rule names; Light's Potential 241309 is its potion in the fight.
+# item 1903 i1903ea: one more damage potion for the Brewmaster, Restoration and Arms, which drink one in the keystone countdown (_shared/prekey_potion.dsl).
+# item 1903 i1903ei: i1903eb's den-key24.stage with the reference's temporary weapon enchants: Refulgent Whetstone 237371 (7905) for the Brewmaster, Thalassian Phoenix Oil 243734 (8052) for the Feral, Arms and Outlaw (both weapons). The Restoration shaman imbues its own weapon and shield. Each converted (set) piece carries the two secondary stats of the item it was made from as crafted_stats, fitted to the logged sheet (converted-stats.txt). The Brewmaster carries no augment rune: the logged one never has Void-Touched 1264426.
+# item 1903 i1903eb: i1903cx's den-key24.stage as is. Every item, bonus id, enchant and gem equals the logged combatant info of Rq8vjW6TXLaMwYPA#1; only the weapon oils (Thalassian Phoenix Oil 8052, whetstone 7905) are missing, the stage format and the bots' consumables have none.
+# item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
+# item 1903 i1903ct: i1903co's den-key24.stage with the Brewmaster's combat potion Light's Potential 241309 (item level 278: +590 Agility, the reference tank's 6271 -> 7386 attack power at 33.3 s) for Liquid Luster 271886; the reference tank (Rq8vjW6TXLaMwYPA#1) drinks Light's Potential six times, at its first stand 2.3 s in.
+# item 1903 i1903co: i1903cl's den-key24.stage as is (fresh suffixes), on the combined build (draw order, heal forecast, facing, gather kit, healer survival).
+# item 1903 i1903cl: i1903ch's den-key24.stage as is (fresh suffixes), on the Brewmaster gather kit build (paced Roll and Tiger's Lust, party speed, Keg Smash at the drawn cluster, front-cone gates, mitigation held for the stand).
+# item 1903 i1903ch: i1903cb's den-key24.stage as is, on the Brewmaster self-sustain build (Black Ox Brew refill, Healing Sphere pickup, Vital Flame Celestial Fortune, Chi Burst radius, enchant Leech).
+# item 1903 i1903cb: i1903bz's den-key24.stage as is (fresh suffixes), on the Razor Dive / Restoration build.
+# item 1903 i1903bz: i1903bx's den-key24.stage with the reference's combat potions: Liquid Luster 271886 (Lustrous Gleam 1295147, Versatility) for the Brewmaster, Restoration, Arms and Outlaw, Potion of Recklessness 241289 for the Feral (wcl-ref buffs on Rq8vjW6TXLaMwYPA#1).
+# item 1903 i1903bw: i1903bv's den-key24.stage as is, on the stand_ms rotation holds, wipe-reset recovery and stand target build.
+# item 1903 i1903bv: i1903bu's den-key24.stage as is (+24, the reference Rq8vjW6TXLaMwYPA#1 level), on the stand lust/opener, ranged tag and wipe hold build.
+# item 1903 i1903bi: the Brewmaster carries Concentrated Silvermoon Health Potion 271884, the reference tank drinks one in its first big pull.
+# Every member carries it: the reference Restoration and Arms drink one at The Hoardmonger, and so do the +18 to +25 kills'.
+# item 1903 i1903ai: party B, i1903ac's den-key2.stage (295 Thalassian flask) at +24, the reference Rq8vjW6TXLaMwYPA#1 level; the week affixes give Tyrannical, Fortified, Xal'atath's Guile at +24.
+# item 1903 i1903ac: i1903ab's den-key2.stage with Flask of Thalassian Resistance 241320 (item level 295, 165 Versatility) for 241321 (278, 152), the quality the Magisters 241322 and Blood Knights 241324 lines already carry.
+# item 1903 i1903ab: party A, den-key2.stage as is (+2), on the merged branch of i1903y/x/aa/z.
+# item 1903 i1903y: i1903w's den-key2.stage, staged to the keystone insert to read the Font preparation (buffs, consumables, ready).
+# item 1902: the reference +24 party (12825-dungeon-mythic-plus-den-of-nalorakk.stage) entering Den of Nalorakk on Mythic
+# with a +2 keystone on Kukokarnk.
+# stage-library from-report: report Rq8vjW6TXLaMwYPA, fight 1
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Viadokk       Monk         Brewmaster     335
+#   Kukokarnk     Shaman       Restoration    338
+#   Tuflashork    Druid        Feral          335
+#   Tretrarreik  Warrior      Arms           339
+#   Saedragliak  Rogue        Outlaw         338
+# bot names are generated; no player name is in this file
+
+bot Viadokk BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Viadokk 241320 1
+  .bots give Viadokk 242747 1
+  .bots give Viadokk 241309 4
+  .bots give Viadokk 271886 1
+  .bots give Viadokk 271884 3
+  .bots give Viadokk 237371 1
+
+bot Kukokarnk Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/40
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=32/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=40/32
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  .bots give Kukokarnk 241320 1
+  .bots give Kukokarnk 259085 1
+  .bots give Kukokarnk 242747 1
+  .bots give Kukokarnk 271884 3
+  .bots give Kukokarnk 271886 4
+  keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
+
+bot Tuflashork Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Tuflashork 241322 1
+  .bots give Tuflashork 259085 1
+  .bots give Tuflashork 242747 1
+  .bots give Tuflashork 271884 3
+  .bots give Tuflashork 241289 3
+  .bots give Tuflashork 243734 1
+
+bot Tretrarreik Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give Tretrarreik 241324 1
+  .bots give Tretrarreik 259085 1
+  .bots give Tretrarreik 242747 1
+  .bots give Tretrarreik 271884 3
+  .bots give Tretrarreik 271886 4
+  .bots give Tretrarreik 243734 1
+
+bot Saedragliak Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give Saedragliak 241320 1
+  .bots give Saedragliak 259085 1
+  .bots give Saedragliak 242747 1
+  .bots give Saedragliak 271884 3
+  .bots give Saedragliak 271886 3
+  .bots give Saedragliak 243734 2
+
+party Viadokk,Kukokarnk,Tuflashork,Tretrarreik,Saedragliak
+  instance 2825 mythic
+
+# item 1903 i1903gq: i1903ea's den-key24.stage as is, for the first pulls only: who gets the vessel's barriers, when and how much, and the sizes of Condensation.
+# item 1903 i1903ea: the Brewmaster also carries one Liquid Luster 271886, which the pre-key rule names; Light's Potential 241309 is its potion in the fight.
+# item 1903 i1903ea: one more damage potion for the Brewmaster, Restoration and Arms, which drink one in the keystone countdown (_shared/prekey_potion.dsl).
+# item 1903 i1903ei: i1903eb's den-key24.stage with the reference's temporary weapon enchants: Refulgent Whetstone 237371 (7905) for the Brewmaster, Thalassian Phoenix Oil 243734 (8052) for the Feral, Arms and Outlaw (both weapons). The Restoration shaman imbues its own weapon and shield. Each converted (set) piece carries the two secondary stats of the item it was made from as crafted_stats, fitted to the logged sheet (converted-stats.txt). The Brewmaster carries no augment rune: the logged one never has Void-Touched 1264426.
+# item 1903 i1903eb: i1903cx's den-key24.stage as is. Every item, bonus id, enchant and gem equals the logged combatant info of Rq8vjW6TXLaMwYPA#1; only the weapon oils (Thalassian Phoenix Oil 8052, whetstone 7905) are missing, the stage format and the bots' consumables have none.
+# item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
+# item 1903 i1903ct: i1903co's den-key24.stage with the Brewmaster's combat potion Light's Potential 241309 (item level 278: +590 Agility, the reference tank's 6271 -> 7386 attack power at 33.3 s) for Liquid Luster 271886; the reference tank (Rq8vjW6TXLaMwYPA#1) drinks Light's Potential six times, at its first stand 2.3 s in.
+# item 1903 i1903co: i1903cl's den-key24.stage as is (fresh suffixes), on the combined build (draw order, heal forecast, facing, gather kit, healer survival).
+# item 1903 i1903cl: i1903ch's den-key24.stage as is (fresh suffixes), on the Brewmaster gather kit build (paced Roll and Tiger's Lust, party speed, Keg Smash at the drawn cluster, front-cone gates, mitigation held for the stand).
+# item 1903 i1903ch: i1903cb's den-key24.stage as is, on the Brewmaster self-sustain build (Black Ox Brew refill, Healing Sphere pickup, Vital Flame Celestial Fortune, Chi Burst radius, enchant Leech).
+# item 1903 i1903cb: i1903bz's den-key24.stage as is (fresh suffixes), on the Razor Dive / Restoration build.
+# item 1903 i1903bz: i1903bx's den-key24.stage with the reference's combat potions: Liquid Luster 271886 (Lustrous Gleam 1295147, Versatility) for the Brewmaster, Restoration, Arms and Outlaw, Potion of Recklessness 241289 for the Feral (wcl-ref buffs on Rq8vjW6TXLaMwYPA#1).
+# item 1903 i1903bw: i1903bv's den-key24.stage as is, on the stand_ms rotation holds, wipe-reset recovery and stand target build.
+# item 1903 i1903bv: i1903bu's den-key24.stage as is (+24, the reference Rq8vjW6TXLaMwYPA#1 level), on the stand lust/opener, ranged tag and wipe hold build.
+# item 1903 i1903bi: the Brewmaster carries Concentrated Silvermoon Health Potion 271884, the reference tank drinks one in its first big pull.
+# Every member carries it: the reference Restoration and Arms drink one at The Hoardmonger, and so do the +18 to +25 kills'.
+# item 1903 i1903ai: party B, i1903ac's den-key2.stage (295 Thalassian flask) at +24, the reference Rq8vjW6TXLaMwYPA#1 level; the week affixes give Tyrannical, Fortified, Xal'atath's Guile at +24.
+# item 1903 i1903ac: i1903ab's den-key2.stage with Flask of Thalassian Resistance 241320 (item level 295, 165 Versatility) for 241321 (278, 152), the quality the Magisters 241322 and Blood Knights 241324 lines already carry.
+# item 1903 i1903ab: party A, den-key2.stage as is (+2), on the merged branch of i1903y/x/aa/z.
+# item 1903 i1903y: i1903w's den-key2.stage, staged to the keystone insert to read the Font preparation (buffs, consumables, ready).
+# item 1902: the reference +24 party (12825-dungeon-mythic-plus-den-of-nalorakk.stage) entering Den of Nalorakk on Mythic
+# with a +2 keystone on Kukokarnl.
+# stage-library from-report: report Rq8vjW6TXLaMwYPA, fight 1
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Viadokl       Monk         Brewmaster     335
+#   Kukokarnl     Shaman       Restoration    338
+#   Tuflashorl    Druid        Feral          335
+#   Tretrarreil  Warrior      Arms           339
+#   Saedraglial  Rogue        Outlaw         338
+# bot names are generated; no player name is in this file
+
+bot Viadokl Orc Male DeathKnight Blood 90
+  gear provision tank mythic
+
+bot Kukokarnl Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/40
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=32/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=40/32
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  .bots give Kukokarnl 241320 1
+  .bots give Kukokarnl 259085 1
+  .bots give Kukokarnl 242747 1
+  .bots give Kukokarnl 271884 3
+  .bots give Kukokarnl 271886 4
+  keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
+
+bot Tuflashorl Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Tuflashorl 241322 1
+  .bots give Tuflashorl 259085 1
+  .bots give Tuflashorl 242747 1
+  .bots give Tuflashorl 271884 3
+  .bots give Tuflashorl 241289 3
+  .bots give Tuflashorl 243734 1
+
+bot Tretrarreil Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give Tretrarreil 241324 1
+  .bots give Tretrarreil 259085 1
+  .bots give Tretrarreil 242747 1
+  .bots give Tretrarreil 271884 3
+  .bots give Tretrarreil 271886 4
+  .bots give Tretrarreil 243734 1
+
+bot Saedraglial Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give Saedraglial 241320 1
+  .bots give Saedraglial 259085 1
+  .bots give Saedraglial 242747 1
+  .bots give Saedraglial 271884 3
+  .bots give Saedraglial 271886 3
+  .bots give Saedraglial 243734 2
+
+party Viadokl,Kukokarnl,Tuflashorl,Tretrarreil,Saedraglial
+  instance 2825 mythic
+
+# item 1903 i1903gq: i1903ea's den-key24.stage as is, for the first pulls only: who gets the vessel's barriers, when and how much, and the sizes of Condensation.
+# item 1903 i1903ea: the Brewmaster also carries one Liquid Luster 271886, which the pre-key rule names; Light's Potential 241309 is its potion in the fight.
+# item 1903 i1903ea: one more damage potion for the Brewmaster, Restoration and Arms, which drink one in the keystone countdown (_shared/prekey_potion.dsl).
+# item 1903 i1903ei: i1903eb's den-key24.stage with the reference's temporary weapon enchants: Refulgent Whetstone 237371 (7905) for the Brewmaster, Thalassian Phoenix Oil 243734 (8052) for the Feral, Arms and Outlaw (both weapons). The Restoration shaman imbues its own weapon and shield. Each converted (set) piece carries the two secondary stats of the item it was made from as crafted_stats, fitted to the logged sheet (converted-stats.txt). The Brewmaster carries no augment rune: the logged one never has Void-Touched 1264426.
+# item 1903 i1903eb: i1903cx's den-key24.stage as is. Every item, bonus id, enchant and gem equals the logged combatant info of Rq8vjW6TXLaMwYPA#1; only the weapon oils (Thalassian Phoenix Oil 8052, whetstone 7905) are missing, the stage format and the bots' consumables have none.
+# item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
+# item 1903 i1903ct: i1903co's den-key24.stage with the Brewmaster's combat potion Light's Potential 241309 (item level 278: +590 Agility, the reference tank's 6271 -> 7386 attack power at 33.3 s) for Liquid Luster 271886; the reference tank (Rq8vjW6TXLaMwYPA#1) drinks Light's Potential six times, at its first stand 2.3 s in.
+# item 1903 i1903co: i1903cl's den-key24.stage as is (fresh suffixes), on the combined build (draw order, heal forecast, facing, gather kit, healer survival).
+# item 1903 i1903cl: i1903ch's den-key24.stage as is (fresh suffixes), on the Brewmaster gather kit build (paced Roll and Tiger's Lust, party speed, Keg Smash at the drawn cluster, front-cone gates, mitigation held for the stand).
+# item 1903 i1903ch: i1903cb's den-key24.stage as is, on the Brewmaster self-sustain build (Black Ox Brew refill, Healing Sphere pickup, Vital Flame Celestial Fortune, Chi Burst radius, enchant Leech).
+# item 1903 i1903cb: i1903bz's den-key24.stage as is (fresh suffixes), on the Razor Dive / Restoration build.
+# item 1903 i1903bz: i1903bx's den-key24.stage with the reference's combat potions: Liquid Luster 271886 (Lustrous Gleam 1295147, Versatility) for the Brewmaster, Restoration, Arms and Outlaw, Potion of Recklessness 241289 for the Feral (wcl-ref buffs on Rq8vjW6TXLaMwYPA#1).
+# item 1903 i1903bw: i1903bv's den-key24.stage as is, on the stand_ms rotation holds, wipe-reset recovery and stand target build.
+# item 1903 i1903bv: i1903bu's den-key24.stage as is (+24, the reference Rq8vjW6TXLaMwYPA#1 level), on the stand lust/opener, ranged tag and wipe hold build.
+# item 1903 i1903bi: the Brewmaster carries Concentrated Silvermoon Health Potion 271884, the reference tank drinks one in its first big pull.
+# Every member carries it: the reference Restoration and Arms drink one at The Hoardmonger, and so do the +18 to +25 kills'.
+# item 1903 i1903ai: party B, i1903ac's den-key2.stage (295 Thalassian flask) at +24, the reference Rq8vjW6TXLaMwYPA#1 level; the week affixes give Tyrannical, Fortified, Xal'atath's Guile at +24.
+# item 1903 i1903ac: i1903ab's den-key2.stage with Flask of Thalassian Resistance 241320 (item level 295, 165 Versatility) for 241321 (278, 152), the quality the Magisters 241322 and Blood Knights 241324 lines already carry.
+# item 1903 i1903ab: party A, den-key2.stage as is (+2), on the merged branch of i1903y/x/aa/z.
+# item 1903 i1903y: i1903w's den-key2.stage, staged to the keystone insert to read the Font preparation (buffs, consumables, ready).
+# item 1902: the reference +24 party (12825-dungeon-mythic-plus-den-of-nalorakk.stage) entering Den of Nalorakk on Mythic
+# with a +2 keystone on Kukokarnm.
+# stage-library from-report: report Rq8vjW6TXLaMwYPA, fight 1
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Viadokm       Monk         Brewmaster     335
+#   Kukokarnm     Shaman       Restoration    338
+#   Tuflashorm    Druid        Feral          335
+#   Tretrarreim  Warrior      Arms           339
+#   Saedragliam  Rogue        Outlaw         338
+# bot names are generated; no player name is in this file
+
+bot Viadokm Orc Male Warrior Protection 90
+  gear provision tank mythic
+
+bot Kukokarnm Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/40
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=32/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=40/32
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  .bots give Kukokarnm 241320 1
+  .bots give Kukokarnm 259085 1
+  .bots give Kukokarnm 242747 1
+  .bots give Kukokarnm 271884 3
+  .bots give Kukokarnm 271886 4
+  keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
+
+bot Tuflashorm Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Tuflashorm 241322 1
+  .bots give Tuflashorm 259085 1
+  .bots give Tuflashorm 242747 1
+  .bots give Tuflashorm 271884 3
+  .bots give Tuflashorm 241289 3
+  .bots give Tuflashorm 243734 1
+
+bot Tretrarreim Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give Tretrarreim 241324 1
+  .bots give Tretrarreim 259085 1
+  .bots give Tretrarreim 242747 1
+  .bots give Tretrarreim 271884 3
+  .bots give Tretrarreim 271886 4
+  .bots give Tretrarreim 243734 1
+
+bot Saedragliam Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give Saedragliam 241320 1
+  .bots give Saedragliam 259085 1
+  .bots give Saedragliam 242747 1
+  .bots give Saedragliam 271884 3
+  .bots give Saedragliam 271886 3
+  .bots give Saedragliam 243734 2
+
+party Viadokm,Kukokarnm,Tuflashorm,Tretrarreim,Saedragliam
+  instance 2825 mythic

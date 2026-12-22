@@ -148,6 +148,35 @@ bool IsFinishingMove(Spell const* spell)
     return GetFinishingMoveCPCost(spell).has_value();
 }
 
+// The combo points a finisher acts for: Effective counts the maximum of a free Dispatch, a supercharged combo point's bonus and
+// Coup de Grace's own; WithoutFree leaves out the points a free finisher did not spend. The finishers that can differ from
+// their cost store it on their spell in BeforeCast, before Restless Blades and Ruthlessness proc.
+struct FinisherComboPoints
+{
+    int32 Effective = 0;
+    int32 WithoutFree = 0;
+};
+
+static Optional<FinisherComboPoints> GetFinisherComboPoints(Spell const* spell)
+{
+    if (!spell)
+        return { };
+    if (FinisherComboPoints const* stored = std::any_cast<FinisherComboPoints>(&spell->m_customArg))
+        return *stored;
+    if (Optional<int32> cost = GetFinishingMoveCPCost(spell))
+        return FinisherComboPoints{ .Effective = *cost, .WithoutFree = *cost };
+    return { };
+}
+
+// One proc per finisher for Restless Blades and Ruthlessness: Between the Eyes 315341 also hits the rogue with its bonus aura, ahead
+// of its shot, and only the hit on the enemy counts.
+static bool IsFinisherProc(ProcEventInfo& eventInfo, Unit const* rogue)
+{
+    SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+    return spellInfo && GetFinisherComboPoints(eventInfo.GetProcSpell())
+        && (spellInfo->Id != 315341 || eventInfo.GetActionTarget() != rogue);
+}
+
 static constexpr bool IsLethalPoison(uint32 spellId)
 {
     switch (spellId)
@@ -1034,6 +1063,30 @@ static void TriggerScoundrelStrike(Unit* caster, Unit* target, int32 spentComboP
         triggeringSpell ? triggeringSpell->GetSpellInfo()->Id : 0, spentComboPoints, target->GetName());
 }
 
+// Gravedigger 1265863: a Dispatch or Coup de Grace has EFFECT_0 percent per combo point to add a Palmed Bullets 1265931 stack; at
+// its stack amount (EFFECT_0 MiscValue) the caster gains Gravedigger 1265935.
+static int32 PalmedBulletsStacks()
+{
+    if (SpellInfo const* info = sSpellMgr->GetSpellInfo(1265931, DIFFICULTY_NONE))
+        if (int32 const amount = info->GetEffect(EFFECT_0).MiscValue; amount > 0)
+            return amount;
+    return 6;
+}
+
+static void TriggerPalmedBullets(Unit* caster, int32 comboPoints, Spell const* triggeringSpell)
+{
+    AuraEffect const* gravedigger = caster->GetAuraEffect(1265863, EFFECT_0);
+    if (!gravedigger || !roll_chance(gravedigger->GetAmount() * comboPoints))
+        return;
+    caster->CastSpell(caster, 1265931, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggeringSpell));
+    Aura const* bullets = caster->GetAura(1265931);
+    uint8 const stacks = bullets ? bullets->GetStackAmount() : 0;
+    if (stacks >= PalmedBulletsStacks() && !caster->HasAura(1265935))
+        caster->CastSpell(caster, 1265935, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggeringSpell));
+    TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265863: {} finisher {} at {} combo points, Palmed Bullets {}", caster->GetName(),
+        triggeringSpell ? triggeringSpell->GetSpellInfo()->Id : 0, comboPoints, stacks);
+}
+
 // 79096 - Restless Blades
 class spell_rog_restless_blades : public AuraScript
 {
@@ -1048,9 +1101,15 @@ class spell_rog_restless_blades : public AuraScript
         return ValidateSpellInfo(Spells);
     }
 
+    // The aura has a 100 ms proc cooldown: a hit that is no finisher must not start it.
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return IsFinisherProc(eventInfo, GetTarget());
+    }
+
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& procInfo)
     {
-        if (Optional<int32> spentCP = GetFinishingMoveCPCost(procInfo.GetProcSpell()))
+        if (Optional<FinisherComboPoints> comboPoints = GetFinisherComboPoints(procInfo.GetProcSpell()))
         {
             // EFFECT_0 is tenths of a second per combo point. Triple Threat 1214935 and Jackpot 1214937 (three or more Roll the
             // Bones sets) raise it by their EFFECT_3 percent, read here because the passive's amount is fixed when it is learned.
@@ -1061,19 +1120,20 @@ class spell_rog_restless_blades : public AuraScript
                     AddPct(perComboPoint, bonus->GetAmount());
                     break;
                 }
-            Milliseconds cdExtra = -duration_cast<Milliseconds>(FloatSeconds(perComboPoint * *spentCP));
+            Milliseconds cdExtra = -duration_cast<Milliseconds>(FloatSeconds(perComboPoint * comboPoints->Effective));
 
             SpellHistory* history = GetTarget()->GetSpellHistory();
             for (uint32 spellId : Spells)
                 history->ModifyCooldown(spellId, cdExtra, true);
 
-            TC_LOG_DEBUG("spells.rogue", "Restless Blades 79096: {} spent {} combo points on {}, cooldowns {} ms",
-                GetTarget()->GetName(), *spentCP, procInfo.GetProcSpell()->GetSpellInfo()->Id, cdExtra.count());
+            TC_LOG_DEBUG("spells.rogue", "Restless Blades 79096: {} acts for {} combo points on {}, cooldowns {} ms",
+                GetTarget()->GetName(), comboPoints->Effective, procInfo.GetProcSpell()->GetSpellInfo()->Id, cdExtra.count());
         }
     }
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_rog_restless_blades::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_rog_restless_blades::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
@@ -1170,19 +1230,34 @@ class spell_rog_rupture : public AuraScript
 };
 
 // 14161 - Ruthlessness
+// EFFECT_0's PointsPerResource percent per combo point to grant a combo point; the part above 100 percent rolls for a second.
 class spell_rog_ruthlessness : public AuraScript
 {
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return IsFinisherProc(eventInfo, GetTarget());
+    }
+
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& procInfo)
     {
         Unit* target = GetTarget();
 
-        if (Optional<int32> cost = GetFinishingMoveCPCost(procInfo.GetProcSpell()))
-            if (roll_chance(aurEff->GetSpellEffectInfo().PointsPerResource * *cost))
-                target->ModifyPower(POWER_COMBO_POINTS, 1);
+        Optional<FinisherComboPoints> comboPoints = GetFinisherComboPoints(procInfo.GetProcSpell());
+        if (!comboPoints || comboPoints->WithoutFree <= 0)
+            return;
+        float const chance = aurEff->GetSpellEffectInfo().PointsPerResource * comboPoints->WithoutFree;
+        int32 granted = chance >= 100.0f ? 1 : 0;
+        if (roll_chance(chance - granted * 100.0f))
+            ++granted;
+        if (granted)
+            target->ModifyPower(POWER_COMBO_POINTS, granted);
+        TC_LOG_DEBUG("spells.rogue", "Ruthlessness 14161: {} spell {} for {} combo points ({:.0f}%), +{}", target->GetName(),
+            procInfo.GetSpellInfo()->Id, comboPoints->WithoutFree, chance, granted);
     }
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_rog_ruthlessness::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_rog_ruthlessness::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
@@ -1670,7 +1745,6 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
     static constexpr uint32 BetweenTheEyes = 315341;
     static constexpr uint32 AceUpYourSleeve = 381828;
     static constexpr uint32 AceUpYourSleeveEnergize = 394120;
-    static constexpr uint32 GravediggerTalent = 1265863;
     static constexpr uint32 PalmedBullets = 1265931;
     static constexpr uint32 GravediggerBuff = 1265935;
     static constexpr uint32 GravediggerEnergize = 1279356;
@@ -1686,6 +1760,8 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         if (GetSpellInfo()->Id == BetweenTheEyes && caster->HasAura(GravediggerBuff))
             _gravediggerComboPoints = caster->GetPower(POWER_COMBO_POINTS);
         _superchargeBonus = (GetSpellInfo()->Id == Dispatch || GetSpellInfo()->Id == BetweenTheEyes) ? ConsumeSupercharge(caster) : 0;
+        GetSpell()->m_customArg = FinisherComboPoints{ .Effective = EffectiveComboPoints(),
+            .WithoutFree = _maxComboPoints ? _superchargeBonus : EffectiveComboPoints() };
     }
 
     int32 SpentComboPoints() const
@@ -1695,12 +1771,14 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         return GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
     }
 
+    int32 EffectiveComboPoints() const
+    {
+        return (_maxComboPoints ? GetCaster()->GetMaxPower(POWER_COMBO_POINTS) : SpentComboPoints()) + _superchargeBonus;
+    }
+
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        if (_maxComboPoints)
-            pctMod *= std::max(1, GetCaster()->GetMaxPower(POWER_COMBO_POINTS) + _superchargeBonus);
-        else
-            pctMod *= std::max(1, SpentComboPoints() + _superchargeBonus);
+        pctMod *= std::max(1, EffectiveComboPoints());
     }
 
     // The damage bonus aura lands on the caster: its hit is the one that can add the second stack. Each cast is its own
@@ -1758,19 +1836,8 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         }
         else if (GetSpellInfo()->Id == Dispatch)
         {
-            TriggerScoundrelStrike(caster, GetHitUnit(), _maxComboPoints ? caster->GetMaxPower(POWER_COMBO_POINTS) : spent, GetSpell());
-            if (AuraEffect const* gravedigger = caster->GetAuraEffect(GravediggerTalent, EFFECT_0))
-            {
-                if (roll_chance(gravedigger->GetAmount() * spent))
-                {
-                    caster->CastSpell(caster, PalmedBullets, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
-                    Aura const* bullets = caster->GetAura(PalmedBullets);
-                    uint8 const stacks = bullets ? bullets->GetStackAmount() : 0;
-                    if (stacks >= PalmedBulletsStacks() && !caster->HasAura(GravediggerBuff))
-                        caster->CastSpell(caster, GravediggerBuff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
-                    TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265863: {} Dispatch at {} combo points, Palmed Bullets {}", caster->GetName(), spent, stacks);
-                }
-            }
+            TriggerScoundrelStrike(caster, GetHitUnit(), EffectiveComboPoints(), GetSpell());
+            TriggerPalmedBullets(caster, EffectiveComboPoints(), GetSpell());
         }
     }
 
@@ -1779,16 +1846,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
     {
         if (GetSpellInfo()->Id != Dispatch)
             return;
-        int32 const spent = (_maxComboPoints ? GetCaster()->GetMaxPower(POWER_COMBO_POINTS) : SpentComboPoints()) + _superchargeBonus;
-        TriggerCutToTheChase(GetCaster(), GetSpell(), spent);
-    }
-
-    static int32 PalmedBulletsStacks()
-    {
-        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(PalmedBullets, DIFFICULTY_NONE))
-            if (int32 const amount = info->GetEffect(EFFECT_0).MiscValue; amount > 0)
-                return amount;
-        return 6;
+        TriggerCutToTheChase(GetCaster(), GetSpell(), EffectiveComboPoints());
     }
 
     void Register() override
@@ -2176,7 +2234,7 @@ class spell_rog_unseen_blade_trigger : public SpellScript
 
 // 441776 - Coup de Grace (Dispatch at Escalating Blade's maximum stacks)
 // Strikes three times (462140 now, 462239 after 300 ms, 462240 after 1 s) as a finisher that spent the combo points
-// plus the talent's EFFECT_2; on a target Fazed by the caster it grants the talent's EFFECT_1 stacks of Flawless Form.
+// (the maximum with the class set's 1301405, which spends none) plus the talent's EFFECT_2; on a target Fazed by the caster it grants the talent's EFFECT_1 stacks of Flawless Form.
 // It grants Cut to the Chase's Slice and Dice and spends Escalating Blade.
 class spell_rog_coup_de_grace : public SpellScript
 {
@@ -2187,6 +2245,23 @@ class spell_rog_coup_de_grace : public SpellScript
             && ValidateSpellInfo(CoupDeGraceDamage);
     }
 
+    static constexpr uint32 FreeDispatch = 1301405;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        bool const free = caster->HasAura(FreeDispatch);
+        int32 const superchargeBonus = ConsumeSupercharge(caster);
+        int32 talentBonus = 0;
+        if (AuraEffect const* bonus = caster->GetAuraEffect(RogueTrickster::CoupDeGraceTalent, EFFECT_2))
+            talentBonus = bonus->GetAmountAsInt();
+        int32 const base = free ? caster->GetMaxPower(POWER_COMBO_POINTS) : GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        _gravediggerComboPoints = base + superchargeBonus;
+        _comboPoints = _gravediggerComboPoints + talentBonus;
+        GetSpell()->m_customArg = FinisherComboPoints{ .Effective = _comboPoints,
+            .WithoutFree = free ? superchargeBonus + talentBonus : _comboPoints };
+    }
+
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
         using namespace RogueTrickster;
@@ -2194,18 +2269,10 @@ class spell_rog_coup_de_grace : public SpellScript
         Unit* target = GetHitUnit();
         if (!target)
             return;
-        // Cast through Dispatch's override (462127 ignores the override's cost), the spell takes no combo points:
-        // it spends the ones the rogue holds, as Dispatch would.
-        int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
-        if (comboPoints <= 0)
-        {
-            comboPoints = caster->GetPower(POWER_COMBO_POINTS);
-            caster->ModifyPower(POWER_COMBO_POINTS, -comboPoints);
-        }
-        TriggerScoundrelStrike(caster, target, comboPoints, GetSpell());
-        if (AuraEffect const* bonus = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_2))
-            comboPoints += bonus->GetAmount();
-        comboPoints += ConsumeSupercharge(caster);
+        int32 const comboPoints = _comboPoints;
+        // Gravedigger's effects leave out the talent's bonus combo points.
+        TriggerScoundrelStrike(caster, target, _gravediggerComboPoints, GetSpell());
+        TriggerPalmedBullets(caster, _gravediggerComboPoints, GetSpell());
         int32 flawlessStacks = 0;
         if (target->HasAura(Fazed, caster->GetGUID()))
             if (AuraEffect const* stacks = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_1))
@@ -2239,8 +2306,12 @@ class spell_rog_coup_de_grace : public SpellScript
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_rog_coup_de_grace::HandleBeforeCast);
         OnEffectHitTarget += SpellEffectFn(spell_rog_coup_de_grace::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
+
+    int32 _comboPoints = 0;
+    int32 _gravediggerComboPoints = 0;
 };
 
 // 462140, 462239, 462240 - Dispatch (Coup de Grace): the damage effect is per combo point of the Coup de Grace.
@@ -2279,12 +2350,104 @@ namespace OutlawSpells
     static constexpr uint32 ImprovedAdrenalineRush = 395422;
     static constexpr uint32 Supercharger = 470347;
     static constexpr uint32 BetweenTheEyes = 315341;
+    static constexpr uint32 CloudCoverTalent = 441429;
+    static constexpr uint32 CloudCoverCloud = 441587;
+    static constexpr uint32 Smokescreen = 441640;
 }
 
+// 193539 - Alacrity
+// EFFECT_0 is in tenths of a percent: "Haste increased by ${$s1/10}.1%".
+class spell_rog_alacrity : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount /= 10;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_alacrity::CalculateAmount, EFFECT_0, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+    }
+};
+
+// 35551 - Fatal Flourish
+// Off-hand swings, Pistol Shots (Fan the Hammer's included) and Main Gauche have EFFECT_0 percent to restore 35546's Energy; the
+// chance of an off-hand swing is scaled by the weapon's speed over 2.6 seconds (SimulationCraft trigger_fatal_flourish).
+class spell_rog_fatal_flourish : public AuraScript
+{
+    static constexpr float NormalizedSpeedMs = 2600.0f;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        AuraEffect const* flourish = GetEffect(EFFECT_0);
+        if (!damageInfo || !flourish)
+            return false;
+        float chance = float(flourish->GetAmount());
+        if (SpellInfo const* spellInfo = damageInfo->GetSpellInfo())
+        {
+            if (spellInfo->Id != RogueTrickster::PistolShot && spellInfo->Id != SPELL_ROGUE_MAIN_GAUCHE)
+                return false;
+        }
+        else
+        {
+            if (damageInfo->GetDamageType() != DIRECT_DAMAGE || damageInfo->GetAttackType() != OFF_ATTACK)
+                return false;
+            chance *= GetTarget()->GetBaseAttackTime(OFF_ATTACK) / NormalizedSpeedMs;
+        }
+        bool const procs = roll_chance(chance);
+        TC_LOG_DEBUG("spells.rogue", "Fatal Flourish 35551: {} spell {} at {:.1f}% -> {}", GetTarget()->GetName(),
+            damageInfo->GetSpellInfo() ? damageInfo->GetSpellInfo()->Id : 0, chance, procs ? "energy" : "no");
+        return procs;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_fatal_flourish::CheckProc);
+    }
+};
+
+// 441640 - Smokescreen (Cloud Cover)
+// While it lasts every attack applies Fazed; its EFFECT_1 raises Fazed's maximum stacks. A Fazed applied from the cloud lasts the
+// cloud's duration, not its own (SimulationCraft trigger_fazed).
+class spell_rog_smokescreen : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueTrickster::Fazed, OutlawSpells::CloudCoverCloud });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetVictim() && damageInfo->GetVictim()->IsAlive() && damageInfo->GetVictim() != GetTarget()
+            && damageInfo->GetDamageType() != DOT;
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Unit* rogue = GetTarget();
+        Unit* victim = eventInfo.GetDamageInfo()->GetVictim();
+        int32 const duration = sSpellMgr->AssertSpellInfo(OutlawSpells::CloudCoverCloud, DIFFICULTY_NONE)->GetDuration();
+        rogue->CastSpell(victim, RogueTrickster::Fazed, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_DURATION, duration));
+        if (Aura const* fazed = victim->GetAura(RogueTrickster::Fazed, rogue->GetGUID()))
+            TC_LOG_DEBUG("spells.rogue", "Smokescreen 441640: {} Fazed {} at {} of {} stacks (+{}), {} ms", rogue->GetName(), victim->GetName(),
+                fazed->GetStackAmount(), fazed->CalcMaxStackAmount(), GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : -1,
+                fazed->GetDuration());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_smokescreen::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_rog_smokescreen::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 51690 - Killing Spree
-// Finisher: the aura lasts 500 ms per combo point spent (SpellDuration 1319: DurationPerResource 500, MaxDuration 3500) and
+// Finisher: the aura lasts one period per combo point spent (SpellDuration 1319: DurationPerResource 500, MaxDuration 3500), the
+// 500 ms period is shortened by the rogue's haste and by Adrenaline Rush's EFFECT_7, and it
 // fires a main-hand (57841) and an off-hand (57842) strike, each at an enemy within 10 yards that favours the rogue's
-// target, on application and on each 500 ms tick (combo points + 1 pairs),
+// target, on application and on each tick (combo points + 1 pairs),
 // each tick restoring 1235074's combo point. Each combo point spent above 5 (6 with Deeper or Devious Stratagem, 7 with
 // both) raises the strikes' damage by EFFECT_3 percent. Devious Distractions 441263 Fazes each main-hand strike's target.
 // Trickster: Flawless Form 441321 grants a Flawless Form stack; Disorienting Strikes 441274 lets the next EFFECT_1
@@ -2353,6 +2516,7 @@ class spell_rog_killing_spree : public SpellScript
     {
         _comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
         _bonus = ConsumeSupercharge(GetCaster());
+        GetSpell()->m_customArg = FinisherComboPoints{ .Effective = _comboPoints + _bonus, .WithoutFree = _comboPoints + _bonus };
     }
 
     void HandleAfterHit()
@@ -2364,7 +2528,11 @@ class spell_rog_killing_spree : public SpellScript
             return;
 
         int32 const effective = std::max(1, _comboPoints + _bonus);
-        int32 const durationMs = aura->GetMaxDuration();
+        // A supercharged combo point's bonus raises the damage, not the number of strikes.
+        AuraEffect const* strikes = aura->GetEffect(EFFECT_0);
+        int32 const durationMs = strikes ? strikes->GetPeriod() * std::max(1, _comboPoints) : aura->GetMaxDuration();
+        aura->SetMaxDuration(durationMs);
+        aura->SetDuration(durationMs);
 
         int32 threshold = 5;
         if (caster->HasAura(DeeperStratagem))
@@ -2571,6 +2739,12 @@ class spell_rog_adrenaline_rush : public SpellScript
         if (Aura* talent = caster->GetAura(Supercharger))
             if (spell_rog_supercharger* script = talent->GetScript<spell_rog_supercharger>())
                 script->Charge();
+        // Cloud Cover: Adrenaline Rush's smoke cloud lasts 441587's duration and its Smokescreen EFFECT_0 ms more after leaving
+        // it. The rogue is taken as staying in the cloud: the client data gives areatrigger 32665 no size.
+        if (AuraEffect const* cloudCover = caster->GetAuraEffect(CloudCoverTalent, EFFECT_0))
+            if (SpellInfo const* cloud = sSpellMgr->GetSpellInfo(CloudCoverCloud, DIFFICULTY_NONE))
+                caster->CastSpell(caster, Smokescreen, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .AddSpellMod(SPELLVALUE_DURATION, cloud->GetDuration() + cloudCover->GetAmountAsInt()));
     }
 
     void Register() override
@@ -2699,8 +2873,92 @@ class spell_rog_danger_sense : public AuraScript
     }
 };
 
+// 315496 - Slice and Dice
+// Recuperator 378996: "Slice and Dice heals you for up to $s1% of your maximum health per $426605t sec". Effect 1 names the
+// periodic heal 426605, whose amount comes from the talent's modifier; the heal lasts as long as Slice and Dice.
+class spell_rog_slice_and_dice_recuperator : public AuraScript
+{
+    static constexpr uint32 Recuperator = 378996;
+    static constexpr uint32 RecuperatorHeal = 426605;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Recuperator, RecuperatorHeal });
+    }
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* rogue = GetTarget();
+        if (rogue->HasAura(Recuperator) && !rogue->HasAura(RecuperatorHeal))
+            rogue->CastSpell(rogue, RecuperatorHeal, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(RecuperatorHeal);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_slice_and_dice_recuperator::HandleApply, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_slice_and_dice_recuperator::HandleRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 441346 - Thousand Cuts
+// "Slice and Dice ... gives your auto-attacks a chance to refresh your opportunity to strike with Unseen Blade": at the talent's
+// procs per minute an auto-attack ends Unseen Blade's cooldown aura.
+class spell_rog_thousand_cuts : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ROGUE_SLICE_AND_DICE, RogueTrickster::UnseenBladeCooldown });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return GetTarget()->HasAura(SPELL_ROGUE_SLICE_AND_DICE);
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        bool const waiting = GetTarget()->HasAura(RogueTrickster::UnseenBladeCooldown);
+        GetTarget()->RemoveAurasDueToSpell(RogueTrickster::UnseenBladeCooldown);
+        TC_LOG_DEBUG("spells.rogue", "Thousand Cuts 441346: {} refreshes Unseen Blade (cooldown was {})", GetTarget()->GetName(),
+            waiting ? "running" : "ready");
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_thousand_cuts::CheckProc);
+        OnProc += AuraProcFn(spell_rog_thousand_cuts::HandleProc);
+    }
+};
+
+// 382245 - Cold Blooded Killer
+// Procs on a critical strike of an ability that generates combo points
+class spell_rog_cold_blooded_killer : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
+        {
+            return effect.IsEffect(SPELL_EFFECT_ENERGIZE) && effect.MiscValue == POWER_COMBO_POINTS && effect.BasePoints > 0.0f;
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_cold_blooded_killer::CheckProc);
+    }
+};
+
 void AddSC_rogue_spell_scripts()
 {
+    RegisterSpellScript(spell_rog_cold_blooded_killer);
+    RegisterSpellScript(spell_rog_slice_and_dice_recuperator);
+    RegisterSpellScript(spell_rog_thousand_cuts);
     RegisterSpellScript(spell_rog_finisher_combo_point_damage);
     RegisterSpellScript(spell_rog_outlaw_tier_set_4pc);
     RegisterSpellScript(spell_rog_roll_the_bones_sets);
@@ -2754,6 +3012,9 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_coup_de_grace);
     RegisterSpellScript(spell_rog_coup_de_grace_damage);
     RegisterSpellAndAuraScriptPair(spell_rog_killing_spree, spell_rog_killing_spree_aura);
+    RegisterSpellScript(spell_rog_alacrity);
+    RegisterSpellScript(spell_rog_fatal_flourish);
+    RegisterSpellScript(spell_rog_smokescreen);
     RegisterSpellScript(spell_rog_killing_spree_strike);
     RegisterSpellScript(spell_rog_unseen_blade);
     RegisterSpellScript(spell_rog_supercharger);

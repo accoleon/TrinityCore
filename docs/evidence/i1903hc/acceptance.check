@@ -1,0 +1,2 @@
+log Server.log "Missing name" == 0
+log Server.log "ASSERT" == 0

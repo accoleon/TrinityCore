@@ -1,0 +1,14 @@
+xa pulled the Sentinel at 895 s, 0 deaths | walk: 8 s | 15: 100 s | 16: 19 s | 17: 124 s | 18: 77 s | 19: 74 s | 20: 159 s | 21: 334 s
+xb pulled the Sentinel at 801 s, 1 deaths | walk: 9 s | 15: 98 s | 16: 26 s | 17: 118 s | 18: 67 s (recovery 54), 1 deaths | 19: 66 s | 20: 159 s | 21: 258 s
+xc not at the Sentinel after 900 s, 4 deaths | walk: 16 s | 15: 178 s (recovery 90), 1 deaths | 16: 25 s | 17: 102 s | 18: 56 s | 19: 87 s | 20: 200 s | 21: 237 s (recovery 183), 3 deaths
+xd not at the Sentinel after 900 s, 4 deaths | walk: 9 s | 15: 97 s | 16: 16 s | 17: 122 s | 18: 81 s | 19: 69 s | 20: 502 s (recovery 185), 4 deaths | 21: 5 s
+
+route pull | reference +24 s | ours median (min-max, parties) | deaths
+walk | 12 | 9 (8-16, 4) | 0
+15 | 194 | 99 (97-178, 4) | 1
+16 | 54 | 22 (16-26, 4) | 0
+17 | 77 | 120 (102-124, 4) | 0
+18 | 5 | 72 (56-81, 4) | 1
+19 | 4 | 72 (66-87, 4) | 0
+20 | 129 | 179 (159-502, 4) | 4
+21 | 130 | 248 (5-334, 4) | 3

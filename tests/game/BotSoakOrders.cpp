@@ -660,6 +660,8 @@ TEST_CASE("Soak planner: a globule soaker is picked by travel time, a tank only 
         BotSoakPlan::Member other = MemberAt(3, 15.0f);
         other.AuraStacks = { { EternalVenom, 5u } };
         snapshot.Members = { tank, other };
+        for (uint32 id = 20; id < 24; ++id)      // the rest of a raid, out of reach
+            snapshot.Members.push_back(MemberAt(id, 90.0f));
         snapshot.Casts.push_back(globule);
         Plan(f, snapshot);
         std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
@@ -749,4 +751,459 @@ TEST_CASE("Soak planner: a human who walks into the circle stands down the farth
             REQUIRE(order.Bot == farthestBot);
         }
     REQUIRE(covered);
+}
+
+TEST_CASE("Soak planner: the tank of a party clears the touch circles it reaches, the others take the rest by stacks and health", "[botsoak]")
+{
+    constexpr uint32 ToxicSpores = 1234846;
+    ObjectGuid const Mushroom = Guid(820);
+    Fixture f;
+    BotSoakPlan::Cast mushroom;
+    mushroom.Party = Raid;
+    mushroom.Caster = Mushroom;
+    mushroom.CastId = Mushroom;
+    mushroom.Spell = 1234740;
+    mushroom.Radius = 2.0f;
+    mushroom.RuleSoakers = 1;
+    mushroom.AtCaster = true;
+    mushroom.PreferLowAura = ToxicSpores;
+    mushroom.RemainingMs = 12000;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Members = { MemberAt(2, 9.0f, true), MemberAt(3, 5.0f), MemberAt(4, 6.0f), MemberAt(5, 7.0f), MemberAt(6, 8.0f) };
+    auto const soaker = [&]
+    {
+        snapshot.Casts = { mushroom };
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        return open[0]->Bot;
+    };
+
+    SECTION("the tank while the new stack is its eighth")
+    {
+        snapshot.Members[0].AuraStacks = { { ToxicSpores, 7u } };
+        REQUIRE(soaker() == Guid(2));
+    }
+    SECTION("the nearest member once the tank carries eight")
+    {
+        snapshot.Members[0].AuraStacks = { { ToxicSpores, 8u } };
+        REQUIRE(soaker() == Guid(3));
+    }
+    SECTION("the tank at half health")
+    {
+        snapshot.Members[0].HealthPct = 50.0f;
+        REQUIRE(soaker() == Guid(2));
+    }
+    SECTION("the nearest member while the tank is under half health")
+    {
+        snapshot.Members[0].HealthPct = 49.0f;
+        REQUIRE(soaker() == Guid(3));
+    }
+    SECTION("the tank from across the room")
+    {
+        snapshot.Members[0] = MemberAt(2, 35.0f, true);
+        REQUIRE(soaker() == Guid(2));
+    }
+    SECTION("the nearest member when the tank comes too late")
+    {
+        snapshot.Members[0] = MemberAt(2, 35.0f, true);
+        mushroom.RemainingMs = 6000;
+        REQUIRE(soaker() == Guid(3));
+    }
+    SECTION("a healthy member with a stack before a hurt one without")
+    {
+        snapshot.Members[0].Alive = false;
+        snapshot.Members[1].HealthPct = 50.0f;
+        for (std::size_t i = 2; i < 5; ++i)
+            snapshot.Members[i].AuraStacks = { { ToxicSpores, 1u } };
+        REQUIRE(soaker() == Guid(4));
+    }
+    SECTION("a member with fewer stacks before a nearer one")
+    {
+        snapshot.Members[0].Alive = false;
+        snapshot.Members[1].AuraStacks = { { ToxicSpores, 1u } };
+        REQUIRE(soaker() == Guid(4));
+    }
+    SECTION("the healer before a nearer damage dealer, a damage dealer once the healer carries a stack more or is hurt")
+    {
+        snapshot.Members[0].Alive = false;
+        snapshot.Members[4].Healer = true;
+        SECTION("both clean") { REQUIRE(soaker() == Guid(6)); }
+        SECTION("the healer carries two")
+        {
+            snapshot.Members[4].AuraStacks = { { ToxicSpores, 2u } };
+            REQUIRE(soaker() == Guid(3));
+        }
+        SECTION("the healer is hurt")
+        {
+            snapshot.Members[4].HealthPct = 60.0f;
+            REQUIRE(soaker() == Guid(3));
+        }
+    }
+    SECTION("two circles on the tank's way: the nearer one now, the other kept for it two seconds, then open to all")
+    {
+        BotSoakPlan::Cast second = mushroom;
+        second.Caster = second.CastId = Guid(821);
+        second.X = -10.0f;
+        snapshot.Casts = { second, mushroom };
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(2));
+        REQUIRE(open[0]->Soak.CastId == Mushroom);
+        for (BotSoakPlan::Cast& cast : snapshot.Casts)
+        {
+            cast.AgeMs = 2000;
+            cast.RemainingMs = 10000;
+        }
+        snapshot.NowMs = Now + 500;
+        Plan(f, snapshot);
+        open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 2);
+        REQUIRE(std::count_if(open.begin(), open.end(), [](BotSoakPlan::Order const* order) { return order->Bot == Guid(3) && order->Soak.CastId == Guid(821); }) == 1);
+    }
+    SECTION("a circle beyond the tank's way goes to another member at once")
+    {
+        BotSoakPlan::Cast second = mushroom;
+        second.Caster = second.CastId = Guid(821);
+        second.X = -40.0f;
+        second.RemainingMs = 8000;
+        snapshot.Casts = { mushroom, second };
+        snapshot.Members[1] = MemberAt(3, -20.0f);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 2);
+        REQUIRE(std::any_of(open.begin(), open.end(), [](BotSoakPlan::Order const* order) { return order->Bot == Guid(3) && order->Soak.CastId == Guid(821); }));
+    }
+    SECTION("the nearest member with no aura rule")
+    {
+        mushroom.PreferLowAura = 0;
+        REQUIRE(soaker() == Guid(3));
+    }
+}
+
+TEST_CASE("Soak planner: a touch is weighed by what it leaves a member at the next hit on the whole party", "[botsoak]")
+{
+    constexpr uint32 Poison = 77;
+    /// A member the next hit takes \a lossPct from in \a hitMs, one tick of a stack \a tickPct.
+    auto const facing = [](BotSoakPlan::Member member, uint32 hitMs, float lossPct, float tickPct)
+    {
+        member.Hits = { { hitMs, 8000, lossPct } };
+        member.HealPctPerSec = 10.0f;
+        member.Touches = { { Poison, 0, 0, tickPct, 2000, 12000 } };
+        return member;
+    };
+    BotSoakPlan::Config const config;
+
+    SECTION("a touch over and healed before the hit takes nothing there, one still ticking takes its ticks")
+    {
+        BotSoakPlan::Member const member = facing(MemberAt(3, 5.0f), 16000, 150.0f, 10.0f);
+        float const without = BotSoakPlan::LowestAtHit(member, Poison, std::nullopt);
+        REQUIRE(without == Catch::Approx(30.0f).margin(3.0f));
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, 1000) == Catch::Approx(without).margin(0.1f));
+        REQUIRE(BotSoakPlan::TouchRisk(member, Poison, 1000, config) == Catch::Approx(0.0f).margin(0.05f));
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, 6000) == Catch::Approx(without - 10.0f).margin(1.5f));
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, 8000) < BotSoakPlan::LowestAtHit(member, Poison, 6000));
+    }
+    SECTION("a new stack makes the ones carried last anew")
+    {
+        BotSoakPlan::Member member = facing(MemberAt(3, 5.0f), 16000, 150.0f, 5.0f);
+        float const clean = BotSoakPlan::LowestAtHit(member, Poison, 8000);
+        member.Touches[0].Stacks = 2;
+        member.Touches[0].LeftMs = 10000;
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, 8000) < clean - 5.0f);
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, std::nullopt) > clean);
+    }
+    SECTION("the first stack ticks as it comes on, a further one does not")
+    {
+        BotSoakPlan::Member member = facing(MemberAt(3, 5.0f), 1000, 100.0f, 10.0f);
+        float const later = BotSoakPlan::LowestAtHit(member, Poison, 1000);
+        member.Touches[0].InitialTick = true;
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, 1000) == Catch::Approx(later - 10.0f).margin(0.1f));
+        member.Touches[0].Stacks = 1;
+        member.Touches[0].LeftMs = 8000;
+        float const carried = BotSoakPlan::LowestAtHit(member, Poison, 1000);
+        member.Touches[0].InitialTick = false;
+        REQUIRE(BotSoakPlan::LowestAtHit(member, Poison, 1000) == Catch::Approx(carried).margin(0.1f));
+    }
+    SECTION("carried stacks weigh by what they take at the hits")
+    {
+        BotSoakPlan::Member member = facing(MemberAt(3, 5.0f), 4000, 150.0f, 10.0f);
+        REQUIRE(BotSoakPlan::CarryRisk(member, Poison, config) == 0.0f);
+        member.Touches[0].Stacks = 1;
+        member.Touches[0].LeftMs = 12000;
+        float const one = BotSoakPlan::CarryRisk(member, Poison, config);
+        REQUIRE(one > 1.0f);
+        member.Touches[0].Stacks = 2;
+        REQUIRE(BotSoakPlan::CarryRisk(member, Poison, config) > one);
+    }
+    SECTION("no risk with no hit known, less with a defensive planned, least for the member with the most left")
+    {
+        BotSoakPlan::Member member = facing(MemberAt(3, 5.0f), 13000, 180.0f, 10.0f);
+        float const bare = BotSoakPlan::TouchRisk(member, Poison, 4000, config);
+        REQUIRE(bare > 1.0f);
+        member.Hits[0].LossPct = 110.0f;
+        REQUIRE(BotSoakPlan::TouchRisk(member, Poison, 4000, config) < bare / 2.0f);
+        REQUIRE(BotSoakPlan::TouchRisk(facing(MemberAt(2, 5.0f, true), 13000, 80.0f, 3.0f), Poison, 4000, config) < 0.3f);
+        member.Hits.clear();
+        REQUIRE(BotSoakPlan::TouchRisk(member, Poison, 4000, config) == 0.0f);
+    }
+}
+
+TEST_CASE("Soak planner: who touches a small party's circle ahead of a hit on the whole party", "[botsoak]")
+{
+    constexpr uint32 Poison = 77;
+    Fixture f;
+    BotSoakPlan::Cast circle;
+    circle.Party = Raid;
+    circle.Caster = circle.CastId = Guid(820);
+    circle.Spell = 5000;
+    circle.Radius = 2.0f;
+    circle.RuleSoakers = 1;
+    circle.AtCaster = true;
+    circle.Standing = true;
+    circle.PreferLowAura = Poison;
+    circle.RemainingMs = 12000;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    // The tank, the healer nearest the circle, three damage dealers of whom the last keeps the most health.
+    snapshot.Members = { MemberAt(2, 20.0f, true), MemberAt(3, 6.0f, false, true), MemberAt(4, 7.0f), MemberAt(5, 8.0f), MemberAt(6, 9.0f) };
+    auto const hitIn = [&](uint32 ms)
+    {
+        float const loss[] = { 80.0f, 190.0f, 180.0f, 180.0f, 100.0f };
+        float const tick[] = { 3.0f, 10.0f, 10.0f, 10.0f, 10.0f };
+        for (std::size_t i = 0; i < snapshot.Members.size(); ++i)
+        {
+            snapshot.Members[i].Hits = { { ms, 8000, loss[i] } };
+            snapshot.Members[i].HealPctPerSec = 10.0f;
+            snapshot.Members[i].Touches = { { Poison, 0, 0, tick[i], 2000, 12000 } };
+        }
+    };
+    auto const soaker = [&]
+    {
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        return open[0]->Bot;
+    };
+
+    SECTION("the tank for every circle it reaches, whatever the others would lose") { hitIn(18000); REQUIRE(soaker() == Guid(2)); }
+    SECTION("the tank once the touch is carried into the hit") { hitIn(10000); REQUIRE(soaker() == Guid(2)); }
+    SECTION("the member it costs least walks once the throws are over, not into them")
+    {
+        for (BotSoakPlan::Member& member : snapshot.Members)
+        {
+            member.Alive = !member.Tank;
+            member.Hits = { { 500, 5000, 110.0f }, { 25000, 8000, 100.0f } };
+            member.HealPctPerSec = 10.0f;
+            member.Touches = { { Poison, 0, 0, 10.0f, 2000, 12000, true } };
+        }
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).empty());
+        for (BotSoakPlan::Member& member : snapshot.Members)
+            member.Hits = { { 19500, 8000, 100.0f } };
+        snapshot.NowMs = Now + 5500;
+        circle.RemainingMs = 6500;
+        soaker();
+    }
+    SECTION("the tank gathers until the last circle on its way, a member with an order until its own")
+    {
+        hitIn(18000);
+        BotSoakPlan::Cast second = circle;
+        second.Caster = second.CastId = Guid(821);
+        second.X = 10.0f;
+        snapshot.Casts = { circle, second };
+        std::vector<BotSoakPlan::Gathering> gathering;
+        BotSoakPlan::PlanSoaks(snapshot, f.Lane, BotSoakPlan::Config(), &gathering);
+        REQUIRE(gathering.size() == 1);
+        REQUIRE(gathering[0].Bot == Guid(2));
+        REQUIRE(gathering[0].Aura == Poison);
+        REQUIRE(gathering[0].UntilMs > Now);
+        f.Lane.SetGathering(gathering);
+        REQUIRE(f.Lane.Gathers(Guid(2), Poison, Now));
+        REQUIRE_FALSE(f.Lane.Gathers(Guid(2), Poison + 1, Now));
+        REQUIRE_FALSE(f.Lane.Gathers(Guid(3), Poison, Now));
+        REQUIRE_FALSE(f.Lane.Gathers(Guid(2), Poison, gathering[0].UntilMs + 1300));
+    }
+    SECTION("with no tank the member that keeps the most health")
+    {
+        hitIn(10000);
+        snapshot.Members[0].Alive = false;
+        REQUIRE(soaker() == Guid(6));
+    }
+    SECTION("the last member alive, whatever it costs: no circle is left")
+    {
+        hitIn(10000);
+        for (std::size_t i : { 0, 2, 3, 4 })
+            snapshot.Members[i].Alive = false;
+        snapshot.Members[1].HealthPct = 20.0f;
+        REQUIRE(soaker() == Guid(3));
+    }
+    SECTION("a circle that would be carried into the hit waits for the tank past two seconds, not past the time another needs")
+    {
+        snapshot.Members[0] = MemberAt(2, 4.0f, true);
+        hitIn(10000);
+        BotSoakPlan::Cast second = circle;
+        second.Caster = second.CastId = Guid(821);
+        second.X = 18.0f;
+        snapshot.Casts = { circle, second };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+        REQUIRE(OpenOrders(f.Lane)[0]->Bot == Guid(2));
+        for (BotSoakPlan::Cast& cast : snapshot.Casts)
+        {
+            cast.AgeMs = 3000;
+            cast.RemainingMs = 9000;
+        }
+        snapshot.NowMs = Now + 500;
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+        for (BotSoakPlan::Cast& cast : snapshot.Casts)
+            cast.RemainingMs = 3500;
+        snapshot.NowMs = Now + 550;
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 2);
+    }
+}
+
+TEST_CASE("Soak planner: nobody soaks a circle outside the one the whole party stands in", "[botsoak]")
+{
+    // Five members 2 yd apart; the boss's circle of 10 yd round (0, 0) takes all of them, a one-soaker circle lies 15 yd off.
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    for (uint64 n = 0; n < 5; ++n)
+        snapshot.Members.push_back(MemberAt(1 + n, 9.0f + 2.0f * float(n), n == 0));
+    BotSoakPlan::Cast eye;
+    eye.Party = Raid;
+    eye.Caster = Echo;
+    eye.CastId = CastA;
+    eye.Spell = 1;
+    eye.Radius = 10.0f;
+    eye.RuleSoakers = 5;
+    eye.AtCaster = true;
+    eye.RemainingMs = 4000;
+    BotSoakPlan::Cast single = eye;
+    single.Caster = Guid(800);
+    single.CastId = Guid(800);
+    single.Spell = 2;
+    single.X = 15.0f;
+    single.Radius = 5.0f;
+    single.RuleSoakers = 1;
+    single.Standing = true;
+    single.RemainingMs = 6000;
+    auto const onSingle = [](Fixture const& f)
+    {
+        std::size_t n = 0;
+        for (BotSoakPlan::Order const& order : f.Lane.Orders())
+            if (order.Spell == 2 && BotSoakPlan::IsOpen(order.State))
+                ++n;
+        return n;
+    };
+
+    SECTION("alone it gets its soaker")
+    {
+        Fixture f;
+        snapshot.Casts = { single };
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 1);
+        // The whole party's circle begins: the soaker is called back.
+        snapshot.Casts = { single, eye };
+        snapshot.NowMs = Now + 100;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 0);
+    }
+    SECTION("while the whole party's circle is cast or stands, nobody goes")
+    {
+        Fixture f;
+        snapshot.Casts = { eye, single };
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 0);
+        Fixture g;
+        snapshot.Casts[0].Standing = true;
+        snapshot.Casts[0].RemainingMs = 8000;
+        Plan(g, snapshot);
+        REQUIRE(onSingle(g) == 0);
+    }
+    SECTION("a circle that lands in time for the walk back is soaked")
+    {
+        Fixture f;
+        single.RemainingMs = 1500;
+        snapshot.Casts = { eye, single };
+        snapshot.Casts[0].RemainingMs = 5000;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 1);
+    }
+    SECTION("a circle whose soaker stands inside the whole party's is soaked")
+    {
+        Fixture f;
+        single.X = 7.0f;
+        snapshot.Casts = { eye, single };
+        Plan(f, snapshot);
+        std::size_t const n = onSingle(f);
+        // The tank stands in the circle already, or a soaker is ordered.
+        REQUIRE(n <= 1);
+        REQUIRE_FALSE(BotSoakPlan::KeptOut(snapshot.Casts[1], snapshot, f.Config));
+    }
+}
+
+TEST_CASE("Soak planner: a circle for the whole party", "[botsoak]")
+{
+    Fixture f;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Members = { MemberAt(1, 4.0f, true), MemberAt(2, 36.0f, false, true), MemberAt(3, 20.0f), MemberAt(4, 5.0f), MemberAt(5, 13.0f) };
+    BotSoakPlan::Cast eye = Pyre(CastA);
+    eye.Marked.Clear();
+    eye.AtCaster = true;
+    eye.RuleSoakers = 5;
+    eye.Projected = true;
+
+    REQUIRE(BotSoakPlan::WholeParty(eye, 5));
+    BotSoakPlan::Cast few = eye;
+    few.RuleSoakers = 2;
+    REQUIRE_FALSE(BotSoakPlan::WholeParty(few, 5));
+
+    SECTION("each member is ordered as late as its walk allows, the farthest first")
+    {
+        uint32 const farWalk = BotSoakPlan::WalkInMs(snapshot.Members[1], eye, f.Config);
+        REQUIRE(farWalk > BotSoakPlan::WalkInMs(snapshot.Members[2], eye, f.Config));
+
+        eye.RemainingMs = int32(farWalk + f.Config.WholeSlackMs) + 500;
+        snapshot.Casts = { eye };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).empty());
+
+        snapshot.Casts[0].RemainingMs -= 600;
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+        REQUIRE(OpenOrders(f.Lane)[0]->Bot == Guid(2));
+    }
+
+    SECTION("the tank inside is ordered too once the circle counts")
+    {
+        eye.Projected = false;
+        eye.Standing = true;
+        snapshot.Casts = { eye };
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(std::any_of(open.begin(), open.end(), [](BotSoakPlan::Order const* order) { return order->Bot == Guid(1); }));
+        REQUIRE(open.size() == 5);
+    }
+}
+
+TEST_CASE("Soak planner: a coming cast keeps its key while its time moves little", "[botsoak]")
+{
+    Fixture f;
+    REQUIRE(f.Lane.ProjectionKey(Echo, HungeringPyre, Now + 8000, CastA) == CastA);
+    REQUIRE(f.Lane.ProjectionKey(Echo, HungeringPyre, Now + 9000, CastB) == CastA);
+    REQUIRE(f.Lane.ProjectionKey(Echo, HungeringPyre, Now + 40000, CastB) == CastB);
+    f.Lane.EndProjection(Echo, HungeringPyre);
+    REQUIRE(f.Lane.ProjectionKey(Echo, HungeringPyre, Now + 40000, CastA) == CastA);
 }

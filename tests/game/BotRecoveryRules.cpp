@@ -31,6 +31,54 @@ TEST_CASE("BotRecoveryRules: a wipe releases every corpse", "[bots][recovery]")
     REQUIRE(DecideDeath(view) == DeathCall::Release);
 }
 
+TEST_CASE("BotRecoveryRules: a wipe's corpses wait while the pack is at the revival point", "[bots][recovery]")
+{
+    DeathView view;
+    view.Wipe = true;
+    view.Carrier = true;
+    view.RevivalThreatened = true;
+    view.LastDeathMs = 1000;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    // The first to die waits for the last, however long it has been dead.
+    view.DeadMs = 120000;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    // The pack reset or left: all release.
+    view.RevivalThreatened = false;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    // The bound from the party's last death.
+    view.RevivalThreatened = true;
+    view.LastDeathMs = 45000;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    // Nobody left standing without the latch waits the same way.
+    view.Wipe = false;
+    view.AllDead = true;
+    view.LastDeathMs = 0;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    // A single death keeps its own rule.
+    view.AllDead = false;
+    view.Carrier = false;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+}
+
+TEST_CASE("BotRecoveryRules: what endangers the revival point", "[bots][recovery]")
+{
+    WipedCreature fights = { true, true, false, false, true };
+    REQUIRE(ThreatensRevival(fights, 3.0f, 20.0f));
+    REQUIRE(ThreatensRevival(fights, 50.0f, 20.0f));
+    REQUIRE(ThreatensRevival(fights, 55.0f, 20.0f));                     // the last members still fight it out of reach of the point
+    WipedCreature const chases = { true, true, false, true, false };     // no member near it: only its distance counts
+    REQUIRE(ThreatensRevival(chases, 50.0f, 20.0f));
+    REQUIRE_FALSE(ThreatensRevival(chases, 51.0f, 20.0f));
+    WipedCreature const home = { true, false, true, true, false };       // it walks home past the point
+    REQUIRE(ThreatensRevival(home, 10.0f, 20.0f));
+    REQUIRE_FALSE(ThreatensRevival(home, 55.0f, 20.0f));
+    WipedCreature const reset = { true, false, false, false, false };
+    REQUIRE_FALSE(ThreatensRevival(reset, 30.0f, 20.0f));
+    REQUIRE(ThreatensRevival(reset, 19.0f, 20.0f));                      // it stands where it would attack
+    fights.Alive = false;
+    REQUIRE_FALSE(ThreatensRevival(fights, 3.0f, 20.0f));
+}
+
 TEST_CASE("BotRecoveryRules: a boss fight waits for a ready battle res with a charge", "[bots][recovery]")
 {
     DeathView view;
@@ -70,7 +118,7 @@ TEST_CASE("BotRecoveryRules: a wiped boss fight keeps its corpses until the enco
     // A last member that outlives the bound: the corpses release.
     view.Encounter = true;
     view.AllDead = false;
-    view.DeadMs = 180000;
+    view.DeadMs = view.LastDeathMs = 180000;
     REQUIRE(DecideDeath(view) == DeathCall::Release);
     // Past the bound without a wipe a carrier is still waited for.
     view.Wipe = false;
@@ -79,20 +127,19 @@ TEST_CASE("BotRecoveryRules: a wiped boss fight keeps its corpses until the enco
     REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
 }
 
-TEST_CASE("BotRecoveryRules: a keystone trash fight battle-reses its tank or healer", "[bots][recovery]")
+TEST_CASE("BotRecoveryRules: a keystone trash fight battle-reses a member of any role", "[bots][recovery]")
 {
     DeathView view;
     view.Keystone = true;
-    view.TankOrHealer = true;
     view.PartyInCombat = true;
     view.BattleResReady = true;
     view.Charges = 1;
     view.Carrier = true;
     REQUIRE(DecideDeath(view) == DeathCall::WaitBattleRes);
-    // A damage dealer waits for the resurrection after the fight.
-    view.TankOrHealer = false;
-    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
-    view.TankOrHealer = true;
+    // No cast came within the wait: the member releases.
+    view.DeadMs = 90000;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    view.DeadMs = 0;
     // The fight over: the normal resurrection, the charge kept.
     view.PartyInCombat = false;
     REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
@@ -249,4 +296,170 @@ TEST_CASE("BotRecoveryRules: the party resumes once gathered, rebuffed and toppe
     // A patrol on the regroup: fight it first.
     party[2].InCombat = true;
     REQUIRE(ResumeState(party, 0) == Resume::Wait);
+}
+
+TEST_CASE("BotRecoveryRules: a keystone fight without a battle res releases for a short way back", "[bots][recovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.PartyInCombat = true;
+    view.Carrier = true;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);       // the way back is not known
+    view.RunBackSec = 20.0f;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    view.RunBackSec = 31.0f;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+    view.RunBackSec = 20.0f;
+    view.PartyInCombat = false;                             // the fight is over: the carrier raises it
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+    view.PartyInCombat = true;
+    view.BattleResReady = true;
+    view.Charges = 1;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitBattleRes);
+    view.Keystone = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+}
+
+TEST_CASE("BotRecoveryRules: the wipe latch", "[bots][recovery]")
+{
+    REQUIRE(!Wiped(5, 2, 2, 3));
+    REQUIRE(Wiped(5, 3, 0, 3));
+    REQUIRE(Wiped(5, 0, 3, 3));
+    REQUIRE(!Wiped(2, 2, 3, 1));        // a party of two never latches
+    REQUIRE(!Wiped(5, 5, 5, 0));        // off
+    REQUIRE(!Wiped(20, 9, 0, 3));       // a raid: half of it
+    REQUIRE(Wiped(20, 10, 0, 3));
+
+    std::deque<uint32> deaths{ 1000, 20000, 31000 };
+    PruneDeaths(deaths, 31001, 30);
+    REQUIRE(deaths.size() == 2);
+    PruneDeaths(deaths, 900000, 0);
+    REQUIRE(deaths.size() == 2);
+    deaths = { 0xFFFFFF00u };           // the clock wrapped 5.3 s ago
+    PruneDeaths(deaths, 5000, 30);
+    REQUIRE(deaths.size() == 1);
+
+    REQUIRE(WipeEndOf(599999, 2, 600, 2) == WipeEnd::Recovers);
+    REQUIRE(WipeEndOf(600000, 2, 600, 2) == WipeEnd::OutOfTime);
+    REQUIRE(WipeEndOf(0, 3, 600, 2) == WipeEnd::OutOfWipes);
+    REQUIRE(WipeEndOf(9999999, 99, 0, 0) == WipeEnd::Recovers);
+}
+
+TEST_CASE("BotRecoveryRules: the recovery owns a member kept in combat by nothing it fights", "[bots][recovery]")
+{
+    REQUIRE(OwnsMember(false, false, true, false));
+    REQUIRE(!OwnsMember(false, false, true, true));
+    REQUIRE(!OwnsMember(true, false, false, false));
+    REQUIRE(OwnsMember(true, true, false, true));
+}
+
+TEST_CASE("BotRecoveryRules: a run-back waits only for a creature that goes home", "[bots][recovery]")
+{
+    WipedCreature c{ true, true, false, false, false };
+    REQUIRE(!StillResets(c));           // in combat with nobody near, standing
+    c.MemberNear = true;
+    REQUIRE(StillResets(c));
+    c.MemberNear = false;
+    c.Moving = true;
+    REQUIRE(StillResets(c));
+    REQUIRE(StillResets({ true, false, true, false, false }));
+    REQUIRE(!StillResets({ true, false, false, true, true }));
+    REQUIRE(!StillResets({ false, true, true, true, true }));
+}
+
+TEST_CASE("BotRecoveryRules: a run-back does not wait for a creature the map does not update", "[bots][recovery]")
+{
+    // The party stands at the entrance, 290 yd from the pack's home: the pack stopped on its way there when the dead released.
+    WipedCreature c{ true, false, true, true, false };
+    c.Updated = MapUpdates(290.0f, 170.0f);
+    REQUIRE(!StillResets(c));
+    c.Evading = false;
+    c.InCombat = true;
+    REQUIRE(!StillResets(c));
+    // Within the range it walks home, and the wait ends there.
+    c.Updated = MapUpdates(141.0f, 170.0f);
+    REQUIRE(StillResets(c));
+    REQUIRE(MapUpdates(170.0f, 170.0f));
+    REQUIRE(MapUpdates(0.0f, 170.0f));
+    REQUIRE(!MapUpdates(-1.0f, 170.0f));    // nobody on the map
+}
+
+TEST_CASE("BotRecoveryRules: a route gap is a hop only when a link joins it", "[bots][recovery]")
+{
+    std::vector<LinkEnds> links{ { { 4480.7f, -4912.0f, 13.4f }, { 4349.8f, -4951.1f, 104.9f }, 6.0f, false } };
+    REQUIRE(LinkJoins(links, { 4483, -4913, 13 }, { 4345, -4950, 105 }));
+    REQUIRE(!LinkJoins(links, { 4345, -4950, 105 }, { 4483, -4913, 13 }));   // one way
+    REQUIRE(!LinkJoins(links, { 4330, -4990, 102 }, { 4322, -5010, 102 }));
+    links[0].Bidirectional = true;
+    REQUIRE(LinkJoins(links, { 4345, -4950, 105 }, { 4483, -4913, 13 }));
+}
+
+TEST_CASE("BotRecoveryRules: the regroup stays clear on the way from the release point", "[bots][recovery]")
+{
+    std::vector<Point> route;
+    for (int i = 0; i <= 20; ++i)
+        route.push_back({ i * 10.0f, 0, 0 });
+    REQUIRE(RouteYards(route, 2, 5, 35.0f) == 30.0f);
+    REQUIRE(RouteYards(route, 5, 2, 35.0f) == 30.0f);
+    REQUIRE(RouteYards(route, 5, 99, 35.0f) < 0.0f);
+    std::size_t blocker = 0;
+    REQUIRE(ClearGoal(route, 0, 15, {}, 12.0f, blocker) == 15);
+    // A creature left alive before the checkpoint does not hold the party back at the entrance.
+    std::vector<Danger> dangers{ { { 50, 5, 0 }, 20.0f }, { { 140, 0, 0 }, 15.0f } };
+    REQUIRE(ClearGoal(route, 0, 15, dangers, 12.0f, blocker) == 3);
+    REQUIRE(blocker == 0);
+    REQUIRE(ClearGoal(route, 9, 15, dangers, 12.0f, blocker) == 12);
+    REQUIRE(blocker == 1);
+    // On another floor it is no danger, and a checkpoint past the wipe is walked back from.
+    dangers[1].At[2] = 40.0f;
+    REQUIRE(ClearGoal(route, 9, 15, dangers, 12.0f, blocker) == 15);
+    REQUIRE(ClearGoal(route, 20, 5, dangers, 12.0f, blocker) == 7);
+    REQUIRE(SafeIndexBefore(route, 10, 30.0f, 0) == 7);
+    REQUIRE(SafeIndexBefore(route, 10, 30.0f, 20) == 13);
+    REQUIRE(SafeIndexBefore(route, 10, 30.0f, 9) == 9);
+}
+
+TEST_CASE("BotRecoveryRules: an attacker that only holds the member in combat is no fight", "[BotRecoveryRules]")
+{
+    REQUIRE(BotRecoveryRules::AttackerFights(30.0f, false, 50.0f));
+    REQUIRE(BotRecoveryRules::AttackerFights(80.0f, true, 50.0f));
+    REQUIRE_FALSE(BotRecoveryRules::AttackerFights(80.0f, false, 50.0f));
+    REQUIRE_FALSE(BotRecoveryRules::AttackerFights(238.5f, true, 50.0f));
+}
+
+TEST_CASE("BotRecoveryRules: a wiped party runs back together once the boss is home", "[BotRecoveryRules]")
+{
+    using namespace BotRecoveryRules;
+    RunBackView view;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::None);
+    view.Encounter = view.MembersFight = view.MembersDown = view.PackResets = true;
+    view.SinceWipeMs = 100000;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::EncounterEnds);
+    view.SinceWipeMs = 180000;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::None);
+
+    view.Encounter = false;
+    view.SinceWipeMs = 60000;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::PackResets);
+    view.PackResets = false;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::MembersDown);
+    view.SinceWipeMs = 20000;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::MembersFight);
+    view.MembersFight = view.MembersDown = false;
+    REQUIRE(WaitBeforeRunBack(view) == RunBackWait::None);
+}
+
+TEST_CASE("BotRecoveryRules: a wiped boss fight holds its corpses together from the last death", "[BotRecoveryRules]")
+{
+    using namespace BotRecoveryRules;
+    DeathView view;
+    view.Encounter = true;
+    view.Keystone = true;
+    view.DeadMs = 223000;
+    view.LastDeathMs = 1000;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    view.Wipe = true;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitEncounterEnd);
+    view.LastDeathMs = 180000;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
 }

@@ -1,0 +1,51 @@
+seconds with 7+ alive: share of the living creatures hit within 1.5 s by the party / by a melee area spell; creature-seconds
+  26582959   0.98 / 0.94  2287
+  27681167   1.00 / 0.85  1447
+  27596246   1.00 / 0.88  1644
+  27700909   1.00 / 0.82  970
+  ours       0.97 / 0.89  22397
+by entry: ref 26582959 | ours
+  241813 Thornclaw Gatherer         0.99 / 0.96   877 | 0.99 / 0.97   6213
+  241809 Curious Yearling           0.95 / 0.86   329 | 0.95 / 0.84   4957
+  241816 Keen-Eyed Striker          0.94 / 0.94   270 | 0.95 / 0.86   3225
+  241808 Territorial Matriarch      0.99 / 0.93   397 | 0.95 / 0.84   2792
+  241814 Earthwhisper Tender        1.00 / 0.98   261 | 0.99 / 0.91   2316
+  245855 Spirit of Hunger           1.00 / 1.00   111 | 0.99 / 0.94   1579
+  245567 Starvation Effigy          1.00 / 0.98    42 | 0.91 / 0.76   1277
+  254923 Snake                      0.00 / 0.00     0 | 1.00 / 0.16     31
+  254924 Timid Treehopper           0.00 / 0.00     0 | 1.00 / 0.29      7
+ours, stand_pack rows (tank standing), by creatures fighting: near share, spread yd, rows; far creatures by entry:state
+    1: near 0.98 spread  0.0  rows 643
+    2: near 0.92 spread  1.0  rows 1000
+    3: near 0.97 spread  1.1  rows 1475
+    4: near 0.88 spread  2.6  rows 4463
+    5: near 0.94 spread  1.8  rows 2296
+    6: near 0.93 spread  2.0  rows 2939
+    7: near 0.92 spread  1.9  rows 977
+    8: near 0.93 spread  2.1  rows 435
+    9: near 0.91 spread  2.7  rows 318
+   10: near 0.78 spread  4.5  rows 504
+   11: near 0.86 spread  4.1  rows 135
+   12: near 0.68 spread  5.9  rows 91
+   13: near 0.72 spread  8.7  rows 32
+   14: near 0.79 spread  3.9  rows 99
+   15: near 0.83 spread  3.8  rows 43
+   16: near 0.80 spread  3.1  rows 64
+   17: near 0.90 spread  1.5  rows 27
+   18: near 0.78 spread  5.4  rows 11
+   20: near 0.78 spread  5.4  rows 49
+  far 3050 of 26052 creature-rows at 7+:
+    ('245567', 'tank', 'still', 'i') 663
+    ('241809', 'tank', 'moving', 'c') 431
+    ('241808', 'tank', 'moving', 'c') 402
+    ('241816', 'tank', 'moving', 'c') 337
+    ('241814', 'tank', 'still', 'o') 137
+    ('241814', 'tank', 'moving', 'c') 105
+    ('241813', 'tank', 'moving', 'c') 100
+    ('241814', 'tank', 'still', 'c') 89
+    ('245855', 'tank', 'moving', 'c') 50
+    ('241911', 'member', 'moving', 'c') 50
+    ('241814', 'tank', 'held', 'h') 44
+    ('245567', 'member', 'still', 'i') 44
+    ('241813', 'tank', 'held', 'h') 42
+    ('241874', 'member', 'moving', 'c') 39

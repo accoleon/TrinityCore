@@ -1,0 +1,171 @@
+diff --git a/src/server/game/Bots/BotCarryOrders.cpp b/src/server/game/Bots/BotCarryOrders.cpp
+index d29f034f3a5..bc633b4bc56 100644
+--- a/src/server/game/Bots/BotCarryOrders.cpp
++++ b/src/server/game/Bots/BotCarryOrders.cpp
+@@ -51,6 +51,8 @@ namespace
+     constexpr float CARRY_HOLD_YD = 30.0f;
+     /// How long a ready boss is held for its carry gather before the puller may pull it alone.
+     constexpr uint32 CARRY_BOSS_HOLD_MS = 60000;
++    /// The tank this near a held boss is at it: the hold's bound runs.
++    constexpr float CARRY_AT_BOSS_YD = 60.0f;
+     /// A member's own walk keeps this far past a waiting creature's aggro radius; a rim waypoint this near the member is
+     /// passed for the next one.
+     constexpr float CARRY_ROUND_MARGIN_YD = 5.0f;
+@@ -223,10 +225,24 @@ namespace
+                     ForSpawns(map, pull.Spawns, [&](Creature* creature) { living = living || !BotDungeonMgr::FightsParty(creature, group); });
+             if (!living)
+                 continue;
+-            bool const ready = !carry.Ready[entry].IsEmpty();
+-            if (ready && !carry.ReadyHeldMs.count(entry))
++            // The bound runs from when the carry is the party's next pull, or the tank stands at the boss: a boss that can be
++            // pulled all along is ready pulls before its carry comes.
++            Creature const* const boss = carry.Ready[entry].IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, carry.Ready[entry]);
++            bool const ready = boss != nullptr;
++            bool const counts = ready && (carry.ReadyHeldMs.count(entry) || tank->GetExactDist2d(boss) <= CARRY_AT_BOSS_YD
++                || BotDungeonRoute::CarryIsNext(*route, entry, key, [&](uint64 spawn)
++                {
++                    bool alive = false;
++                    ForSpawns(map, { spawn }, [&](Creature* creature)
++                    {
++                        alive = alive || (!BotDungeonMgr::FightsParty(creature, group) && !carry.Waiting.count(creature->GetGUID())
++                            && !BotAI::HoldsUnreachable(tank, creature->GetGUID()));
++                    });
++                    return alive;
++                }));
++            if (counts && !carry.ReadyHeldMs.count(entry))
+                 carry.ReadyHeldMs[entry] = now ? now : 1;
+-            if (ready && getMSTimeDiff(carry.ReadyHeldMs[entry], now) >= CARRY_BOSS_HOLD_MS)
++            if (counts && getMSTimeDiff(carry.ReadyHeldMs[entry], now) >= CARRY_BOSS_HOLD_MS)
+             {
+                 if (carry.ReadyHeldMs[entry] != 0xFFFFFFFF)
+                     RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "boss_hold_bound").UInt("boss", entry)
+diff --git a/src/server/game/Bots/BotDungeonRoute.cpp b/src/server/game/Bots/BotDungeonRoute.cpp
+index f7b1f8ee43d..02164a40463 100644
+--- a/src/server/game/Bots/BotDungeonRoute.cpp
++++ b/src/server/game/Bots/BotDungeonRoute.cpp
+@@ -76,6 +76,32 @@ namespace BotDungeonRoute
+         return pull.IntoBoss;
+     }
+ 
++    std::vector<uint64> WithoutCarried(Route const* route, std::vector<uint64> spawns, uint32 keyLevel,
++        std::function<bool(uint32)> const& done)
++    {
++        if (route)
++            std::erase_if(spawns, [&](uint64 spawn)
++            {
++                Pull const* const pull = route->PullOfSpawn(spawn);
++                uint32 const boss = pull ? CarriedInto(*pull, keyLevel) : 0;
++                return boss && !done(boss);
++            });
++        return spawns;
++    }
++
++    bool CarryIsNext(Route const& route, uint32 boss, uint32 keyLevel, std::function<bool(uint64)> const& alive)
++    {
++        for (Pull const& pull : route.Pulls)
++        {
++            uint32 const into = CarriedInto(pull, keyLevel);
++            if (into == boss)
++                return true;
++            if (!into && std::any_of(pull.Spawns.begin(), pull.Spawns.end(), alive))
++                return false;
++        }
++        return true;
++    }
++
+     uint32 RunDifficulty(bool challengeMode, uint32 mapDifficulty)
+     {
+         return challengeMode ? KEYSTONE_DIFFICULTY : mapDifficulty;
+diff --git a/src/server/game/Bots/BotDungeonRoute.h b/src/server/game/Bots/BotDungeonRoute.h
+index 6dafcfee397..b2c7be3d5b7 100644
+--- a/src/server/game/Bots/BotDungeonRoute.h
++++ b/src/server/game/Bots/BotDungeonRoute.h
+@@ -85,6 +85,15 @@ namespace BotDungeonRoute
+     /// keystone).
+     TC_GAME_API uint32 CarriedInto(Pull const& pull, uint32 keyLevel);
+ 
++    /// \a spawns without those of a route pull carried into its boss at \a keyLevel, unless \a done(boss entry) says that carry
++    /// is over: a pull chain that holds them is gathered without them. No route keeps every spawn.
++    TC_GAME_API std::vector<uint64> WithoutCarried(Route const* route, std::vector<uint64> spawns, uint32 keyLevel,
++        std::function<bool(uint32)> const& done);
++
++    /// Whether the pulls carried into \a boss are the next of \a route: no pull numbered before the first of them that is
++    /// fought where it stands has a spawn \a alive answers for.
++    TC_GAME_API bool CarryIsNext(Route const& route, uint32 boss, uint32 keyLevel, std::function<bool(uint64)> const& alive);
++
+     /// (map, difficulty) -> route.
+     using Routes = std::map<std::pair<uint32, uint32>, std::shared_ptr<Route const>>;
+ 
+diff --git a/src/server/game/Bots/BotPullApproachOrders.cpp b/src/server/game/Bots/BotPullApproachOrders.cpp
+index d2d721f7f00..4a727b35cfc 100644
+--- a/src/server/game/Bots/BotPullApproachOrders.cpp
++++ b/src/server/game/Bots/BotPullApproachOrders.cpp
+@@ -87,6 +87,8 @@ namespace
+     constexpr float LEG_MARGIN_YD = 8.0f;
+     /// A leg whose waypoints are not walked within this is given up; a leg with no way round is given up after this.
+     constexpr uint32 LEG_WALK_MS = 30000;
++    /// A carry's walk from its last pack to the boss ends after this (200 yd and more in Enduring Winter).
++    constexpr uint32 CARRY_WALK_MS = 60000;
+     constexpr uint32 LEG_HOLD_MS = 10000;
+     /// While the creatures the gather drew fight the puller, a leg with no way round, or a creature that does not join
+     /// while the puller stands in its melee reach, is left after this: the drawn pack does not beat on a puller that
+@@ -857,7 +859,18 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player*
+                         run.Chain.ChainsDone.insert(it->second);
+         }
+         else if ((chain = FindChain(tank, run, chainSpawns)))
+-            trimmed = BotGatherCapacity::Choose(controller, tank, run, chain, chainSpawns, route, now);
++        {
++            // A creature its own route pull carries into a boss later is no part of this gather.
++            std::vector<uint64> own = BotDungeonRoute::WithoutCarried(route, chainSpawns, run.PullRoute.KeyLevel,
++                [&run](uint32 boss) { return run.Carry.Done.count(boss) != 0; });
++            if (own.empty())
++                chain = 0;
++            else
++            {
++                chainSpawns = std::move(own);
++                trimmed = BotGatherCapacity::Choose(controller, tank, run, chain, chainSpawns, route, now);
++            }
++        }
+     }
+     std::vector<Creature*> stops;
+     std::vector<uint32> ordinal;
+@@ -1266,7 +1279,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
+         if (carryBoss && run.Pull.WalkRegroup)
+         {
+             bool const joined = BotDungeonMgr::FightsParty(carryBoss, group);
+-            if (joined || !back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= LEG_WALK_MS)
++            if (joined || !back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= CARRY_WALK_MS)
+             {
+                 bool const drawn = joined || DrawBoss(tank, carryBoss);
+                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", joined ? "boss_joined" : drawn ? "boss_pulled" : "boss_pull_failed")
+diff --git a/tests/game/BotDungeonRoute.cpp b/tests/game/BotDungeonRoute.cpp
+index a8c78e66e01..fdb837fbf1e 100644
+--- a/tests/game/BotDungeonRoute.cpp
++++ b/tests/game/BotDungeonRoute.cpp
+@@ -165,3 +165,26 @@ TEST_CASE("BotDungeonRoute::CarriedInto holds the carry to its keystone levels",
+     CHECK(CarriedInto(pull, 9) == 241812);
+     CHECK(CarriedInto(pull, 10) == 0);
+ }
++
++TEST_CASE("BotDungeonRoute::WithoutCarried and CarryIsNext leave a carried pull for its boss", "[BotDungeonRoute]")
++{
++    Row carried = R(2825, 8, 22, 0, 79, 244100);
++    carried.IntoBoss = 244100;
++    carried.KeyMin = 21;
++    Row beside = carried;
++    beside.Ordinal = 1;
++    beside.SpawnId = 80;
++    Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), carried, beside, R(2825, 8, 23, 0, 90, 246404) });
++    Route const& route = *routes.at({ 2825, 8 });
++    auto const no = [](uint32) { return false; };
++    auto const yes = [](uint32) { return true; };
++
++    CHECK(WithoutCarried(&route, { 71, 79, 80, 5 }, 24, no) == std::vector<uint64>{ 71, 5 });
++    CHECK(WithoutCarried(&route, { 71, 79, 80, 5 }, 20, no) == std::vector<uint64>{ 71, 79, 80, 5 });
++    CHECK(WithoutCarried(&route, { 71, 79 }, 24, yes) == std::vector<uint64>{ 71, 79 });
++    CHECK(WithoutCarried(nullptr, { 71, 79 }, 24, no) == std::vector<uint64>{ 71, 79 });
++
++    CHECK_FALSE(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn == 71 || spawn == 79; }));
++    CHECK(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn != 71; }));
++    CHECK(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn == 90; }));
++}

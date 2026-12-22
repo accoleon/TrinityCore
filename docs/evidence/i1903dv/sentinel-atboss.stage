@@ -1,0 +1,8 @@
+# item 1903 i1903dv: each keyed party (sentinel-key24.stage, suffixes a-e) placed at the instance's next boss. NOT RUN YET.
+# PRECONDITION: The Hoardmonger's boss state is DONE in each instance, else atboss places the party at The Hoardmonger. No
+# `.bots` command sets a boss state after the keystone start; the run that uses this file needs that step in its Staging block.
+.bots atboss Viadoka
+.bots atboss Viadokb
+.bots atboss Viadokc
+.bots atboss Viadokd
+.bots atboss Viadoke

@@ -1,0 +1,11 @@
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -68,6 +68,8 @@
+ # group and the hostile spawns within 12 yd of one (CallAssistance), which the reference did not fight.
+ # Derivation: docs/evidence/i1903d/ (wcl_positions.py, ref_route.py, route_lines.py). route total 773 of 729 = 106.0%; route pulls 27
+ # route (Mythic Keystone) before kill 241812 (The Hoardmonger): 184 forces
++# The whole route gives 730 of the 729 enemy forces. A creature that gives none is made up by the run's own order (Bot.Dungeon.KeystoneForces):
++# the cheapest pack off the route, ahead of the party. No pack stands off the route in the Heart of Rage, so nothing makes up a miss there.
+ route keystone 1 spawn 11000510,11000513 | reference first hit 21-21 s, 10 forces: Thornclaw Gatherer x2
+ route keystone 2 spawn 11000485,11000473 | reference first hit 21-21 s, 10 forces: Thornclaw Gatherer x2
+ route keystone 3 spawn 11000520 | reference first hit 24-24 s, 5 forces: Thornclaw Gatherer x1

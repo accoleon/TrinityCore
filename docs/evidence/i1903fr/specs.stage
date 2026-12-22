@@ -1,0 +1,84 @@
+include library/the-venomous-abyss/heroic/deathknight-blood.p50.stage
+include library/the-venomous-abyss/heroic/deathknight-frost.p50.stage
+include library/the-venomous-abyss/heroic/deathknight-unholy.p50.stage
+include library/the-venomous-abyss/heroic/demonhunter-devourer.p50.stage
+include library/the-venomous-abyss/heroic/demonhunter-havoc.p50.stage
+include library/the-venomous-abyss/heroic/demonhunter-vengeance.p50.stage
+include library/the-venomous-abyss/heroic/druid-balance.p50.stage
+include library/the-venomous-abyss/heroic/druid-feral.p50.stage
+include library/the-venomous-abyss/heroic/druid-guardian.p50.stage
+include library/the-venomous-abyss/heroic/druid-restoration.p50.stage
+include library/the-venomous-abyss/heroic/evoker-augmentation.p50.stage
+include library/the-venomous-abyss/heroic/evoker-devastation.p50.stage
+include library/the-venomous-abyss/heroic/evoker-preservation.p50.stage
+include library/the-venomous-abyss/heroic/hunter-beastmastery.p50.stage
+include library/the-venomous-abyss/heroic/hunter-marksmanship.p50.stage
+include library/the-venomous-abyss/heroic/hunter-survival.p50.stage
+include library/the-venomous-abyss/heroic/mage-arcane.p50.stage
+include library/the-venomous-abyss/heroic/mage-fire.p50.stage
+include library/the-venomous-abyss/heroic/mage-frost.p50.stage
+include library/the-venomous-abyss/heroic/monk-mistweaver.p50.stage
+include library/the-venomous-abyss/heroic/monk-windwalker.p50.stage
+include library/the-venomous-abyss/heroic/paladin-holy.p50.stage
+include library/the-venomous-abyss/heroic/paladin-protection.p50.stage
+include library/the-venomous-abyss/heroic/paladin-retribution.p50.stage
+include library/the-venomous-abyss/heroic/priest-discipline.p50.stage
+include library/the-venomous-abyss/heroic/priest-holy.p50.stage
+include library/the-venomous-abyss/heroic/priest-shadow.p50.stage
+include library/the-venomous-abyss/heroic/rogue-assassination.p50.stage
+include library/the-venomous-abyss/heroic/rogue-outlaw.p50.stage
+include library/the-venomous-abyss/heroic/rogue-subtlety.p50.stage
+include library/the-venomous-abyss/heroic/shaman-elemental.p50.stage
+include library/the-venomous-abyss/heroic/shaman-enhancement.p50.stage
+include library/the-venomous-abyss/heroic/shaman-restoration.p50.stage
+include library/the-venomous-abyss/heroic/warlock-affliction.p50.stage
+include library/the-venomous-abyss/heroic/warlock-demonology.p50.stage
+include library/the-venomous-abyss/heroic/warlock-destruction.p50.stage
+include library/the-venomous-abyss/heroic/warrior-arms.p50.stage
+include library/the-venomous-abyss/heroic/warrior-fury.p50.stage
+include library/the-venomous-abyss/heroic/warrior-protection.p50.stage
+
+defaults
+  level 90
+  goal none
+  at Dornogal
+
+bot Quoraa orc male deathknight blood from deathknight_blood_p50
+bot Quorab orc male deathknight frost from deathknight_frost_p50
+bot Quorac orc male deathknight unholy from deathknight_unholy_p50
+bot Quorad nightelf male demonhunter devourer from demonhunter_devourer_p50
+bot Quorae nightelf male demonhunter havoc from demonhunter_havoc_p50
+bot Quoraf nightelf male demonhunter vengeance from demonhunter_vengeance_p50
+bot Quorag nightelf male druid balance from druid_balance_p50
+bot Quorah nightelf male druid feral from druid_feral_p50
+bot Quorai nightelf male druid guardian from druid_guardian_p50
+bot Quoraj nightelf male druid restoration from druid_restoration_p50
+bot Quorak dracthyr male evoker augmentation from evoker_augmentation_p50
+bot Quoral dracthyr male evoker devastation from evoker_devastation_p50
+bot Quoram dracthyr male evoker preservation from evoker_preservation_p50
+bot Quoran orc male hunter beastmastery from hunter_beastmastery_p50
+bot Quorao orc male hunter marksmanship from hunter_marksmanship_p50
+bot Quorap orc male hunter survival from hunter_survival_p50
+bot Quoraq human male mage arcane from mage_arcane_p50
+bot Quorar human male mage fire from mage_fire_p50
+bot Quoras human male mage frost from mage_frost_p50
+bot Quorat human male monk mistweaver from monk_mistweaver_p50
+bot Quorau human male monk windwalker from monk_windwalker_p50
+bot Quorav human male paladin holy from paladin_holy_p50
+bot Quoraw human male paladin protection from paladin_protection_p50
+bot Quorax human male paladin retribution from paladin_retribution_p50
+bot Quoray human male priest discipline from priest_discipline_p50
+bot Quoraz human male priest holy from priest_holy_p50
+bot Quorba human male priest shadow from priest_shadow_p50
+bot Quorbb human male rogue assassination from rogue_assassination_p50
+bot Quorbc human male rogue outlaw from rogue_outlaw_p50
+bot Quorbd human male rogue subtlety from rogue_subtlety_p50
+bot Quorbe orc male shaman elemental from shaman_elemental_p50
+bot Quorbf orc male shaman enhancement from shaman_enhancement_p50
+bot Quorbg orc male shaman restoration from shaman_restoration_p50
+bot Quorbh human male warlock affliction from warlock_affliction_p50
+bot Quorbi human male warlock demonology from warlock_demonology_p50
+bot Quorbj human male warlock destruction from warlock_destruction_p50
+bot Quorbk human male warrior arms from warrior_arms_p50
+bot Quorbl human male warrior fury from warrior_fury_p50
+bot Quorbm human male warrior protection from warrior_protection_p50

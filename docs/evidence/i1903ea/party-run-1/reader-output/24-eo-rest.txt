@@ -1,0 +1,2 @@
+$ (cd docs/evidence/i1903eo; python3 ours_rest.py r24.sqlite 50 --level 24)
+exit 0

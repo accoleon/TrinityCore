@@ -1,0 +1,65 @@
+# w1
+== na n=6 tags=2 hop 3.6 crossed 6.6 begin 8.5 regroup 15.0 stand 15.4
+   legs: 2.8s 45yd slow0.0 | 3.7s 55yd slow0.0 | 0.4s 6yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.4, 106898, 'Feral'), (-6.4, 'Roll', 'Brew'), (-2.7, 'Roll', 'Brew')]
+== nb n=6 tags=2 hop 3.7 crossed 6.9 begin 8.6 regroup 15.0 stand 15.6
+   legs: 2.7s 40yd slow0.0 | 3.7s 60yd slow0.0 | 0.6s 8yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.4, 106898, 'Feral'), (-6.4, 'Roll', 'Brew'), (-3.7, 'Roll', 'Brew'), (-0.7, 'Roll', 'Brew')]
+== nc n=6 tags=2 hop 3.5 crossed 6.5 begin 8.5 regroup 15.0 stand 15.7
+   legs: 2.7s 48yd slow0.0 | 3.7s 61yd slow0.0 | 0.7s 9yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.4, 106898, 'Feral'), (-6.4, 'Roll', 'Brew'), (-3.7, 'Roll', 'Brew'), (-0.7, 'Roll', 'Brew')]
+== nd n=6 tags=2 hop 3.4 crossed 6.6 begin 8.6 regroup 16.1 stand 18.2
+   legs: 2.8s 45yd slow0.0 | 4.7s 77yd slow0.0 | 2.1s 21yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-7.5, 106898, 'Feral'), (-7.5, 'Roll', 'Brew'), (-3.8, 'Roll', 'Brew'), (-0.8, 'Roll', 'Brew')]
+== ne n=6 tags=2 hop 3.4 crossed 6.4 begin 8.2 regroup 14.2 stand 14.5
+   legs: 2.8s 40yd slow0.0 | 3.2s 49yd slow0.0 | 0.3s 5yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.0, 106898, 'Feral'), (-6.0, 'Roll', 'Brew'), (-2.2, 'Roll', 'Brew'), (0.1, 192077, 'Resto')]
+== nf n=6 tags=2 hop 3.4 crossed 6.5 begin 8.3 regroup 14.7 stand 15.0
+   legs: 2.7s 39yd slow0.0 | 3.7s 54yd slow0.0 | 0.3s 3yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.3, 106898, 'Feral'), (-6.3, 'Roll', 'Brew'), (-2.7, 'Roll', 'Brew')]
+# w2
+== oa n=6 tags=2 hop 3.5 crossed 6.5 begin 8.1 regroup 15.5 stand 17.4
+   legs: 2.7s 40yd slow0.0 | 4.7s 74yd slow0.0 | 1.9s 23yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-7.3, 106898, 'Feral'), (-7.3, 'Roll', 'Brew'), (-3.7, 'Roll', 'Brew'), (-0.7, 'Roll', 'Brew')]
+== ob n=6 tags=2 hop 3.4 crossed 6.4 begin 8.0 regroup 15.2 stand 17.0
+   legs: 2.7s 39yd slow0.0 | 4.5s 75yd slow0.0 | 1.8s 19yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-7.1, 106898, 'Feral'), (-7.1, 'Roll', 'Brew'), (-4.5, 'Roll', 'Brew'), (-1.5, 'Roll', 'Brew')]
+== oc n=6 tags=2 hop 3.4 crossed 6.5 begin 8.4 regroup 14.4 stand 14.6
+   legs: 2.7s 39yd slow0.0 | 3.3s 50yd slow0.0 | 0.2s 4yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-5.9, 106898, 'Feral'), (-5.9, 'Roll', 'Brew'), (-2.4, 'Roll', 'Brew'), (0.1, 192077, 'Resto')]
+== od n=6 tags=2 hop 3.4 crossed 6.5 begin 8.3 regroup 14.7 stand 15.1
+   legs: 2.7s 40yd slow0.0 | 3.7s 54yd slow0.0 | 0.4s 4yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.4, 106898, 'Feral'), (-6.4, 'Roll', 'Brew'), (-2.7, 'Roll', 'Brew')]
+== oe n=6 tags=2 hop 3.5 crossed 6.5 begin 8.4 regroup 15.2 stand 15.5
+   legs: 2.7s 41yd slow0.0 | 4.0s 51yd slow0.4 | 0.3s 3yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.7, 106898, 'Feral'), (-6.7, 'Roll', 'Brew'), (-3.9, 'Roll', 'Brew'), (-0.9, 'Roll', 'Brew')]
+== of n=6 tags=2 hop 3.5 crossed 6.5 begin 8.4 regroup 14.9 stand 15.3
+   legs: 2.7s 40yd slow0.0 | 3.8s 54yd slow0.0 | 0.4s 4yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-6.5, 106898, 'Feral'), (-6.5, 'Roll', 'Brew'), (-3.9, 'Roll', 'Brew'), (-0.9, 'Roll', 'Brew')]
+# hf
+== ga n=9 tags=0 hop 9.3 crossed 12.4 begin 15.5 regroup 30.3 stand 35.0
+   legs: 2.7s 45yd slow0.0 | 3.6s 56yd slow0.0 | 2.8s 33yd slow0.0 | 0.6s 12yd slow0.0 | 1.2s 10yd slow0.0 | 0.2s 2yd slow0.0 | 3.5s 42yd slow0.5 | 4.7s 40yd slow0.5 | hazard held 0.0s
+   moves (from turn back): [(-14.7, 106898, 'Feral'), (-14.7, 'Roll', 'Brew'), (-11.0, 'Roll', 'Brew'), (-6.0, 'Roll', 'Brew'), (-2.6, "Tiger's Lust", 'Brew'), (-1.6, 'Roll', 'Brew'), (3.4, 192077, 'Resto')]
+== gb n=9 tags=0 hop 9.3 crossed 12.4 begin 15.5 regroup 30.4 stand 37.7
+   legs: 2.5s 39yd slow0.0 | 4.4s 66yd slow0.0 | 4.3s 49yd slow0.6 | 3.8s 46yd slow0.9 | 7.3s 42yd slow1.8 | hazard held 1.9s
+   moves (from turn back): [(-14.9, 106898, 'Feral'), (-14.9, 'Roll', 'Brew'), (-12.5, 'Roll', 'Brew'), (-9.5, 'Roll', 'Brew'), (-4.9, "Tiger's Lust", 'Brew'), (-3.8, 'Roll', 'Brew'), (6.6, 192077, 'Resto')]
+== gc n=9 tags=0 hop 10.3 crossed 13.5 begin 16.5 regroup 33.3 stand 40.9
+   legs: 2.7s 39yd slow0.0 | 2.3s 40yd slow0.0 | 2.5s 28yd slow0.0 | 3.7s 48yd slow0.0 | 5.6s 53yd slow0.4 | 7.6s 51yd slow0.9 | hazard held 1.0s
+   moves (from turn back): [(-16.8, 106898, 'Feral'), (-16.8, 'Roll', 'Brew'), (-14.1, 'Roll', 'Brew'), (-6.4, 'Roll', 'Brew'), (-5.1, "Tiger's Lust", 'Brew'), (-3.1, 'Roll', 'Brew'), (7.2, 'Roll', 'Brew')]
+== gd n=9 tags=0 hop 9.3 crossed 12.4 begin 15.5 regroup 30.4 stand 34.1
+   legs: 2.6s 40yd slow0.0 | 4.2s 70yd slow0.0 | 1.9s 20yd slow0.0 | 1.9s 17yd slow0.0 | 4.2s 43yd slow0.0 | 3.8s 36yd slow0.0 | hazard held 0.0s
+   moves (from turn back): [(-14.8, 106898, 'Feral'), (-14.8, 'Roll', 'Brew'), (-12.2, 'Roll', 'Brew'), (-9.2, 'Roll', 'Brew'), (-2.2, "Tiger's Lust", 'Brew'), (-1.2, 'Roll', 'Brew')]
+# gz6
+== pe n=17 tags=0 hop 9.1 crossed 12.3 begin 15.3 regroup 32.9 stand 46.2
+   legs: 2.7s 42yd slow0.0 | 2.3s 40yd slow0.0 | 2.5s 42yd slow0.0 | 5.5s 49yd slow0.0 | 2.6s 38yd slow0.0 | 0.3s 2yd slow0.0 | 1.6s 18yd slow0.0 | 13.3s 98yd slow0.9 | hazard held 1.3s
+   moves (from turn back): [(-17.6, 106898, 'Feral'), (-17.6, 'Roll', 'Brew'), (-14.9, 'Roll', 'Brew'), (-11.9, 'Roll', 'Brew'), (-4.0, "Tiger's Lust", 'Brew'), (-3.0, 'Roll', 'Brew'), (6.6, 'Roll', 'Brew')]
+== pf n=17 tags=0 hop 11.5 crossed 14.6 begin 17.6 regroup 31.3 stand 39.4
+   legs: 2.8s 42yd slow0.5 | 2.9s 35yd slow1.2 | 1.9s 34yd slow0.0 | 0.3s 4yd slow0.0 | 0.3s 0yd slow0.0 | 2.5s 27yd slow0.0 | 2.9s 18yd slow0.4 | 8.1s 88yd slow0.4 | hazard held 0.0s
+   moves (from turn back): [(-13.6, 106898, 'Feral'), (-13.6, 'Roll', 'Brew'), (-9.9, 'Roll', 'Brew'), (-6.9, 'Roll', 'Brew'), (0.0, "Tiger's Lust", 'Brew'), (1.0, 'Roll', 'Brew'), (7.5, 192077, 'Resto')]
+# gz7
+== pe n=17 tags=0 hop 9.2 crossed 12.4 begin 15.4 regroup 44.4 stand 60.9
+   legs: 2.6s 39yd slow0.0 | 2.4s 42yd slow0.0 | 2.5s 42yd slow0.0 | 2.8s 33yd slow0.0 | 1.8s 34yd slow0.0 | 0.6s 7yd slow0.0 | 0.6s 10yd slow0.0 | 0.9s 11yd slow0.0 | 6.6s 52yd slow0.0 | 1.3s 9yd slow0.0 | 6.7s 61yd slow0.0 | 16.5s 104yd slow3.4 | hazard held 2.7s
+   moves (from turn back): [(-29.0, 106898, 'Feral'), (-29.0, 'Roll', 'Brew'), (-25.4, 'Roll', 'Brew'), (-22.3, 'Roll', 'Brew'), (-19.0, "Tiger's Lust", 'Brew'), (-17.9, 'Roll', 'Brew'), (-4.9, 'Roll', 'Brew'), (11.1, "Tiger's Lust", 'Brew')]
+== pf n=17 tags=0 hop 12.8 crossed 15.9 begin 19.0 regroup 44.1 stand None
+   legs: 2.7s 36yd slow0.0 | 2.3s 39yd slow0.0 | 3.4s 40yd slow0.5 | 1.0s 9yd slow0.0 | 3.1s 46yd slow0.0 | 1.5s 16yd slow0.0 | 7.2s 56yd slow0.0 | 0.1s 2yd slow0.5 | 3.8s 37yd slow0.5 | 15.0s 66yd slow6.6 | hazard held 3.2s
+   moves (from turn back): [(-25.1, 106898, 'Feral'), (-25.1, 'Roll', 'Brew'), (-21.5, 'Roll', 'Brew'), (-18.5, 'Roll', 'Brew'), (-15.1, "Tiger's Lust", 'Brew'), (-14.1, 'Roll', 'Brew'), (-1.1, 'Roll', 'Brew')]

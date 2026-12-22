@@ -1,0 +1,59 @@
+200 draws a row; healing factor, fights with a death, who, when
+  ward all: before                                               x1.0      9%  {'Warrior': 12, 'Druid': 6} at {10: 18}  median lowest Druid 9% Shaman 30% Warrior 10% Rogue 20%
+  ward all: before                                               x0.85   100%  {'Warrior': 117, 'Druid': 83} at {10: 141, 60: 59}  median lowest Druid 5% Shaman 58% Warrior -1% Rogue 50%
+  ward all: least left dispelled first                           x1.0      0%  {} at {}  median lowest Druid 23% Shaman 26% Warrior 10% Rogue 20%
+  ward all: least left dispelled first                           x0.85   100%  {'Warrior': 200} at {10: 147, 60: 53}  median lowest Druid 49% Shaman 7% Warrior -4% Rogue 50%
+  ward all: defensives at the start of a lost Torment            x1.0      7%  {'Druid': 14} at {60: 14}  median lowest Druid 9% Shaman 30% Warrior 10% Rogue 19%
+  ward all: defensives at the start of a lost Torment            x0.85   100%  {'Warrior': 123, 'Druid': 65, 'Shaman': 12} at {60: 124, 10: 76}  median lowest Druid 5% Shaman 39% Warrior -1% Rogue 13%
+  ward all: Defensive Stance through a Torment                   x1.0      0%  {} at {}  median lowest Druid 10% Shaman 30% Warrior 10% Rogue 20%
+  ward all: Defensive Stance through a Torment                   x0.85   100%  {'Warrior': 101, 'Druid': 83, 'Shaman': 16} at {60: 101, 10: 99}  median lowest Druid 5% Shaman 38% Warrior -8% Rogue 2%
+  ward all: Frenzied Regeneration in Cat Form                    x1.0      0%  {} at {}  median lowest Druid 17% Shaman 32% Warrior 11% Rogue 20%
+  ward all: Frenzied Regeneration in Cat Form                    x0.85   100%  {'Warrior': 183, 'Shaman': 17} at {60: 128, 10: 72}  median lowest Druid 40% Shaman 39% Warrior -6% Rogue 4%
+  ward all: all four                                             x1.0      0%  {} at {}  median lowest Druid 44% Shaman 26% Warrior 11% Rogue 20%
+  ward all: all four                                             x0.85   100%  {'Warrior': 200} at {60: 200}  median lowest Druid 40% Shaman 12% Warrior -6% Rogue 4%
+  ward all: all four, Healing Tide on the first Torment          x1.0      0%  {} at {}  median lowest Druid 44% Shaman 17% Warrior 11% Rogue 20%
+  ward all: all four, Healing Tide on the first Torment          x0.85   100%  {'Warrior': 200} at {60: 200}  median lowest Druid 40% Shaman 39% Warrior -6% Rogue 4%
+  ward none: before                                              x1.0      0%  {} at {}  median lowest Druid 38% Shaman 43% Warrior 33% Rogue 40%
+  ward none: before                                              x0.85     0%  {} at {}  median lowest Druid 27% Shaman 31% Warrior 20% Rogue 30%
+  ward none: least left dispelled first                          x1.0      0%  {} at {}  median lowest Druid 48% Shaman 43% Warrior 33% Rogue 40%
+  ward none: least left dispelled first                          x0.85     0%  {} at {}  median lowest Druid 36% Shaman 31% Warrior 20% Rogue 31%
+  ward none: defensives at the start of a lost Torment           x1.0      0%  {} at {}  median lowest Druid 37% Shaman 43% Warrior 33% Rogue 38%
+  ward none: defensives at the start of a lost Torment           x0.85     8%  {'Druid': 16} at {180: 16}  median lowest Druid 27% Shaman 31% Warrior 20% Rogue 23%
+  ward none: Defensive Stance through a Torment                  x1.0      0%  {} at {}  median lowest Druid 38% Shaman 43% Warrior 33% Rogue 40%
+  ward none: Defensive Stance through a Torment                  x0.85     0%  {} at {}  median lowest Druid 27% Shaman 31% Warrior 20% Rogue 29%
+  ward none: Frenzied Regeneration in Cat Form                   x1.0      0%  {} at {}  median lowest Druid 45% Shaman 43% Warrior 33% Rogue 40%
+  ward none: Frenzied Regeneration in Cat Form                   x0.85     0%  {} at {}  median lowest Druid 28% Shaman 31% Warrior 21% Rogue 30%
+  ward none: all four                                            x1.0      0%  {} at {}  median lowest Druid 48% Shaman 43% Warrior 33% Rogue 39%
+  ward none: all four                                            x0.85     0%  {} at {}  median lowest Druid 46% Shaman 31% Warrior 21% Rogue 26%
+  ward none: all four, Healing Tide on the first Torment         x1.0      0%  {} at {}  median lowest Druid 48% Shaman 17% Warrior 30% Rogue 37%
+  ward none: all four, Healing Tide on the first Torment         x0.85     0%  {} at {}  median lowest Druid 46% Shaman 2% Warrior 18% Rogue 23%
+  ward of the first 20 s (Rumbler struck first): before          x1.0      9%  {'Warrior': 12, 'Druid': 6} at {10: 18}  median lowest Druid 37% Shaman 43% Warrior 33% Rogue 40%
+  ward of the first 20 s (Rumbler struck first): before          x0.85    68%  {'Druid': 83, 'Warrior': 54} at {10: 137}  median lowest Druid 27% Shaman 58% Warrior 20% Rogue 50%
+  ward of the first 20 s (Rumbler struck first): all four        x1.0      0%  {} at {}  median lowest Druid 48% Shaman 26% Warrior 30% Rogue 40%
+  ward of the first 20 s (Rumbler struck first): all four        x0.85     0%  {} at {}  median lowest Druid 46% Shaman 12% Warrior 14% Rogue 29%
+  +20, ward all: all four                                        x1.0      0%  {} at {}  median lowest Druid 61% Shaman 62% Warrior 54% Rogue 59%
+  +20, ward all: all four                                        x0.85     0%  {} at {}  median lowest Druid 52% Shaman 54% Warrior 44% Rogue 50%
+  +20, ward none: all four                                       x1.0      0%  {} at {}  median lowest Druid 71% Shaman 70% Warrior 66% Rogue 68%
+  +20, ward none: all four                                       x0.85     0%  {} at {}  median lowest Druid 70% Shaman 65% Warrior 60% Rogue 63%
+  +21, ward all: all four                                        x1.0      0%  {} at {}  median lowest Druid 55% Shaman 56% Warrior 47% Rogue 53%
+  +21, ward all: all four                                        x0.85     0%  {} at {}  median lowest Druid 45% Shaman 42% Warrior 34% Rogue 41%
+  +21, ward none: all four                                       x1.0      0%  {} at {}  median lowest Druid 69% Shaman 62% Warrior 61% Rogue 64%
+  +21, ward none: all four                                       x0.85     0%  {} at {}  median lowest Druid 63% Shaman 59% Warrior 52% Rogue 55%
+  +22, ward all: all four                                        x1.0      0%  {} at {}  median lowest Druid 47% Shaman 48% Warrior 37% Rogue 44%
+  +22, ward all: all four                                        x0.85     0%  {} at {}  median lowest Druid 48% Shaman 32% Warrior 22% Rogue 30%
+  +22, ward none: all four                                       x1.0      0%  {} at {}  median lowest Druid 65% Shaman 56% Warrior 53% Rogue 56%
+  +22, ward none: all four                                       x0.85     0%  {} at {}  median lowest Druid 56% Shaman 53% Warrior 43% Rogue 48%
+  +23, ward all: all four                                        x1.0      0%  {} at {}  median lowest Druid 44% Shaman 38% Warrior 25% Rogue 33%
+  +23, ward all: all four                                        x0.85     0%  {} at {}  median lowest Druid 45% Shaman 20% Warrior 8% Rogue 18%
+  +23, ward none: all four                                       x1.0      0%  {} at {}  median lowest Druid 57% Shaman 50% Warrior 44% Rogue 48%
+  +23, ward none: all four                                       x0.85     0%  {} at {}  median lowest Druid 47% Shaman 45% Warrior 33% Rogue 37%
+  ward none: before                                              x0.7    100%  {'Monk': 187, 'Warrior': 13} at {40: 187, 20: 13}  median lowest Druid 58% Shaman 64% Warrior 64% Rogue 59%
+  ward none: all four                                            x0.7    100%  {'Monk': 200} at {40: 200}  median lowest Druid 58% Shaman 37% Warrior 70% Rogue 59%
+  +20, ward none: all four                                       x0.7      0%  {} at {}  median lowest Druid 58% Shaman 58% Warrior 47% Rogue 51%
+  +21, ward none: all four                                       x0.7      0%  {} at {}  median lowest Druid 52% Shaman 51% Warrior 39% Rogue 43%
+  +22, ward none: all four                                       x0.7      0%  {} at {}  median lowest Druid 48% Shaman 44% Warrior 28% Rogue 33%
+  +23, ward none: all four                                       x0.7      0%  {} at {}  median lowest Druid 46% Shaman 32% Warrior 18% Rogue 22%
+  +20, ward all: all four                                        x0.7      0%  {} at {}  median lowest Druid 49% Shaman 36% Warrior 27% Rogue 34%
+  +21, ward all: all four                                        x0.7      0%  {} at {}  median lowest Druid 45% Shaman 27% Warrior 12% Rogue 20%
+  +22, ward all: all four                                        x0.7     39%  {'Druid': 78} at {70: 78}  median lowest Druid 34% Shaman 10% Warrior 0% Rogue 9%
+  +23, ward all: all four                                        x0.7    100%  {'Shaman': 105, 'Warrior': 95} at {10: 105, 60: 95}  median lowest Druid 51% Shaman -2% Warrior 5% Rogue 52%

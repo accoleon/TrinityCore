@@ -1,0 +1,35 @@
+== recorded
+  steps: Tank 47% at 3.1 s, Healer 15% at 3.3 s, Arms 13% at 3.8 s, Outlaw 14% at 3.3 s, Feral 11% at 3.3 s; bursts 0.24 a pull
+  bellows 3 to 5: Tank 21% (0.29 ticks), meets it 0.99, left 0.64, at 0 0% | Healer 12% (0.14 ticks), meets it 1.00, left 0.30, at 0 2% | Arms 7% (0.09 ticks), meets it 1.00, left 0.40, at 0 1% | Outlaw 6% (0.07 ticks), meets it 1.00, left 0.56, at 0 0% | Feral 5% (0.07 ticks), meets it 0.99, left 0.38, at 0 1%
+      all: 10% carry, at 0 0.6%, dealers and healer at 0: 0.7%
+  bellow 6: Tank 30% (0.47 ticks), meets it 0.96, left 0.43, at 0 0% | Healer 37% (0.49 ticks), meets it 0.95, left 0.14, at 0 27% | Arms 27% (0.34 ticks), meets it 0.96, left 0.18, at 0 21% | Outlaw 22% (0.29 ticks), meets it 0.97, left 0.41, at 0 10% | Feral 32% (0.38 ticks), meets it 0.96, left 0.22, at 0 23%
+      all: 30% carry, at 0 16.0%, dealers and healer at 0: 20.2%
+  bellows 7, 8: Tank 49% (0.86 ticks), meets it 0.91, left 0.64, at 0 3% | Healer 42% (0.61 ticks), meets it 0.93, left 0.19, at 0 22% | Arms 43% (0.61 ticks), meets it 0.91, left 0.31, at 0 19% | Outlaw 47% (0.66 ticks), meets it 0.91, left 0.44, at 0 19% | Feral 21% (0.29 ticks), meets it 0.95, left 0.23, at 0 24%
+      all: 43% carry, at 0 16.3%, dealers and healer at 0: 20.6%
+  throws before bellows 3 to 5: Tank 2.48 ticks, at 0 0.0%, Healer 0.94 ticks, at 0 2.2%, Arms 0.72 ticks, at 0 0.6%, Outlaw 0.64 ticks, at 0 0.3%, Feral 0.56 ticks, at 0 2.8% | dealers and healer at 0: 1.5%
+  before bellow 6: Tank 3.31 ticks, at 0 0.0%, Healer 2.04 ticks, at 0 1.1%, Arms 1.83 ticks, at 0 1.0%, Outlaw 1.98 ticks, at 0 0.0%, Feral 1.88 ticks, at 0 0.0% | dealers and healer at 0: 0.5%
+  before bellows 7, 8: Tank 3.06 ticks, at 0 0.0%, Healer 1.95 ticks, at 0 7.9%, Arms 1.70 ticks, at 0 3.1%, Outlaw 1.90 ticks, at 0 2.6%, Feral 1.89 ticks, at 0 25.0% | dealers and healer at 0: 8.8%
+
+== model, before
+  steps: Tank 48% at 3.0 s, Healer 16% at 3.3 s, Arms 13% at 4.0 s, Outlaw 13% at 3.6 s, Feral 10% at 3.2 s; seconds away a pull: Tank 78, Healer 42, Arms 38, Outlaw 32, Feral 23; bursts 0.17 a pull
+  bellows 3 to 5: Tank 32% (0.48 ticks), meets it 0.97, left 0.62, at 0 0% | Healer 7% (0.07 ticks), meets it 0.98, left 0.31, at 0 3% | Arms 5% (0.06 ticks), meets it 0.99, left 0.41, at 0 1% | Outlaw 5% (0.05 ticks), meets it 0.99, left 0.57, at 0 0% | Feral 5% (0.05 ticks), meets it 0.98, left 0.39, at 0 1%
+      all: 11% carry, at 0 1.1%, dealers and healer at 0: 1.3%
+  bellow 6: Tank 73% (1.46 ticks), meets it 0.89, left 0.33, at 0 2% | Healer 32% (0.43 ticks), meets it 0.91, left 0.11, at 0 32% | Arms 28% (0.33 ticks), meets it 0.92, left 0.14, at 0 28% | Outlaw 32% (0.47 ticks), meets it 0.93, left 0.35, at 0 9% | Feral 32% (0.39 ticks), meets it 0.93, left 0.22, at 0 28%
+      all: 40% carry, at 0 19.5%, dealers and healer at 0: 24.1%
+  bellows 7, 8: Tank 80% (2.17 ticks), meets it 0.83, left 0.50, at 0 5% | Healer 34% (0.63 ticks), meets it 0.89, left 0.18, at 0 26% | Arms 41% (0.76 ticks), meets it 0.83, left 0.27, at 0 24% | Outlaw 37% (0.65 ticks), meets it 0.85, left 0.44, at 0 20% | Feral 15% (0.17 ticks), meets it 0.92, left 0.21, at 0 16%
+      all: 46% carry, at 0 17.4%, dealers and healer at 0: 21.9%
+  throws before bellows 3 to 5: Tank 2.44 ticks, at 0 0.0%, Healer 0.89 ticks, at 0 2.5%, Arms 0.58 ticks, at 0 0.5%, Outlaw 0.54 ticks, at 0 0.3%, Feral 0.46 ticks, at 0 3.5% | dealers and healer at 0: 1.7%
+  before bellow 6: Tank 3.16 ticks, at 0 0.0%, Healer 1.77 ticks, at 0 2.2%, Arms 1.65 ticks, at 0 2.0%, Outlaw 1.68 ticks, at 0 0.0%, Feral 1.71 ticks, at 0 2.5% | dealers and healer at 0: 1.6%
+  before bellows 7, 8: Tank 3.34 ticks, at 0 0.0%, Healer 1.89 ticks, at 0 11.6%, Arms 1.75 ticks, at 0 9.4%, Outlaw 1.82 ticks, at 0 0.9%, Feral 1.79 ticks, at 0 28.6% | dealers and healer at 0: 11.5%
+
+== model, after
+  steps: Tank 55% at 3.3 s, Healer 11% at 3.3 s, Arms 12% at 4.1 s, Outlaw 14% at 3.4 s, Feral 9% at 3.0 s; seconds away a pull: Tank 78, Healer 34, Arms 35, Outlaw 34, Feral 21; bursts 0.22 a pull
+  bellows 3 to 5: Tank 5% (0.11 ticks), meets it 0.98, left 0.64, at 0 0% | Healer 1% (0.01 ticks), meets it 1.00, left 0.32, at 0 0% | Arms 1% (0.01 ticks), meets it 0.99, left 0.41, at 0 1% | Outlaw 1% (0.03 ticks), meets it 0.99, left 0.57, at 0 0% | Feral 1% (0.01 ticks), meets it 0.98, left 0.39, at 0 1%
+      all: 2% carry, at 0 0.6%, dealers and healer at 0: 0.6%
+  bellow 6: Tank 38% (1.19 ticks), meets it 0.91, left 0.35, at 0 3% | Healer 11% (0.20 ticks), meets it 0.97, left 0.19, at 0 14% | Arms 12% (0.20 ticks), meets it 0.96, left 0.23, at 0 16% | Outlaw 25% (0.43 ticks), meets it 0.93, left 0.35, at 0 10% | Feral 19% (0.23 ticks), meets it 0.96, left 0.29, at 0 22%
+      all: 21% carry, at 0 13.0%, dealers and healer at 0: 15.5%
+  bellows 7, 8: Tank 61% (2.33 ticks), meets it 0.83, left 0.47, at 0 6% | Healer 30% (0.70 ticks), meets it 0.91, left 0.23, at 0 24% | Arms 27% (0.72 ticks), meets it 0.87, left 0.37, at 0 21% | Outlaw 47% (0.97 ticks), meets it 0.85, left 0.36, at 0 19% | Feral 16% (0.26 ticks), meets it 0.93, left 0.25, at 0 21%
+      all: 39% carry, at 0 17.1%, dealers and healer at 0: 21.1%
+  throws before bellows 3 to 5: Tank 3.75 ticks, at 0 0.0%, Healer 0.54 ticks, at 0 2.3%, Arms 0.52 ticks, at 0 0.5%, Outlaw 0.65 ticks, at 0 0.4%, Feral 0.43 ticks, at 0 3.8% | dealers and healer at 0: 1.8%
+  before bellow 6: Tank 5.29 ticks, at 0 0.0%, Healer 1.17 ticks, at 0 1.1%, Arms 1.33 ticks, at 0 1.7%, Outlaw 1.41 ticks, at 0 0.0%, Feral 1.31 ticks, at 0 0.7% | dealers and healer at 0: 0.9%
+  before bellows 7, 8: Tank 5.29 ticks, at 0 0.0%, Healer 1.37 ticks, at 0 6.9%, Arms 1.41 ticks, at 0 6.2%, Outlaw 1.50 ticks, at 0 1.3%, Feral 1.19 ticks, at 0 22.0% | dealers and healer at 0: 8.3%

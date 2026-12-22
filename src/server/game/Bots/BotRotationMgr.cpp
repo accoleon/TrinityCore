@@ -23,16 +23,19 @@
 #include "BotConfig.h"
 #include "BotMgr.h"
 #include "BotEncounter.h"
+#include "BotEncounterBoss.h"
 #include "BotSpecMgr.h"
 #include "BotAI.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
+#include "BotDotAura.h"
 #include "BotDungeonMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"
 #include "BotLfgMgr.h"
+#include "BotLustOrders.h"
 #include "BotQuestMgr.h"
 #include "BotGatherCapacity.h"
 #include "BotGatherKit.h"
@@ -120,6 +123,37 @@ namespace
         return spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE)
             || spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH)
             || spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT);
+    }
+
+    // The spell whose periodic damage aura \a castSpellId leaves on its target (BotDotAura::Resolve), 0 for none.
+    uint32 ResolveDotAuraSpell(uint32 castSpellId)
+    {
+        auto const shapeOf = [](uint32 id)
+        {
+            BotDotAura::SpellShape shape;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE);
+            if (!info)
+                return shape;
+            shape.Exists = true;
+            shape.Periodic = IsPeriodicDamageSpell(info);
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                switch (effect.Effect)
+                {
+                    case SPELL_EFFECT_TRIGGER_SPELL:
+                    case SPELL_EFFECT_TRIGGER_MISSILE:
+                    case SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE:
+                    case SPELL_EFFECT_TRIGGER_MISSILE_SPELL_WITH_VALUE:
+                        if (effect.TriggerSpell)
+                            shape.Triggers.push_back(effect.TriggerSpell);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            return shape;
+        };
+        return BotDotAura::Resolve(castSpellId, shapeOf, sBotRotationMgr->LearnedDotAura(castSpellId));
     }
 
     // A running damage-over-time aura is what the spell is for, so it is left
@@ -319,7 +353,7 @@ namespace BotRotationDetail
     {
         ObjectGuid boss;
         uint32 landMs = 0;
-        if (!sBotDungeonMgr->PrePullOf(bot, boss, landMs))
+        if (!BotPrepOrders::PrePullOf(bot, boss, landMs))
             return;
         std::lock_guard<std::mutex> guard(PrePullOpenerLock);
         PrePullOpenerCast[bot->GetGUID()] = { boss, landMs };
@@ -524,7 +558,7 @@ namespace
         if (!victim)
             return false;
         if (Creature const* const creature = victim->ToCreature())
-            if (creature->IsDungeonBoss() || creature->isWorldBoss())
+            if (creature->isWorldBoss() || BotDungeonDetail::IsEncounterBoss(creature))
                 return true;
         // Raid trash has ten times a player's health too: in a raid only the encounter or a boss counts.
         if (bot->GetMap()->IsRaid())
@@ -560,12 +594,15 @@ namespace
     constexpr uint32 SPELL_MANA_TIDE_TOTEM = 16191;
     constexpr double MANA_TIDE_GAIN_SEC = 8.0 * 0.4;         // Mana Tide Totem: 8 s of 40 percent more of the measured gain
 
+    /// The raid boss \a bot fights. A dungeon's boss is not one: its time left stays the gather lane's projection, because the
+    /// Restoration rows heal with Chain Heal while the budget holds and with Healing Wave when it does not, and against the
+    /// boss's own time left the budget holds to the end, so the healer goes into a late party-wide hit on Chain Heal.
     Creature* FightBoss(Player* bot)
     {
         Creature* best = nullptr;
         for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
             if (Creature* const c = ref->GetOther(bot)->ToCreature())
-                if (c->IsAlive() && (c->IsDungeonBoss() || c->isWorldBoss()) && (!best || c->GetMaxHealth() > best->GetMaxHealth()))
+                if (c->IsAlive() && c->isWorldBoss() && (!best || c->GetMaxHealth() > best->GetMaxHealth()))
                     best = c;
         return best;
     }
@@ -761,7 +798,7 @@ namespace
     {
         ObjectGuid bossGuid;
         uint32 landMs = 0;
-        if (!sBotDungeonMgr->PrePullOf(bot, bossGuid, landMs))
+        if (!BotPrepOrders::PrePullOf(bot, bossGuid, landMs))
             return false;
         {
             // One opener per member per countdown: a spell with no cooldown would be due again until the window closes.
@@ -936,6 +973,7 @@ namespace BotRotationDsl
         { "has_aura",                G_HasAura,              false, 1 },
         { "has_my_aura",             G_HasMyAura,            false, 1 },
         { "aura_stacks",             G_AuraStacks,           false, 1 },
+        { "aura_charges",            G_AuraCharges,          false, 1 },
         { "effect_value",            G_EffectValue,          false, 2 },
         { "find_aura",               G_FindAura,             false, 1 },
         { "has_mechanic",            G_HasMechanic,          false, 1 },
@@ -978,6 +1016,10 @@ namespace BotRotationDsl
         { "assigned_dispel",         G_AssignedDispel,       false },
         { "assigned_dispel_spell",   G_AssignedDispelSpell,  false },
         { "assigned_dispel_target",  G_AssignedDispelTarget, false },
+        // The enemy the spell `Args[0]` takes the enrage off now (`BotRotationMgr::EnrageTarget`)
+        { "enrage_target",           G_EnrageTarget,         false, 1 },
+        // Another living member of the party on the bot's map, within 40 yd, knows the spell.
+        { "party_knows",             G_PartyKnows,           false, 1 },
         // The instance controller's group cooldown order this bot holds, accepted and not fired: its spell.
         { "assigned_group_cooldown_spell", G_AssignedGroupCooldownSpell, false },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
@@ -1050,9 +1092,12 @@ namespace BotRotationDsl
         // fights (at least 1), 0 otherwise (`BotDungeonMgr::PullStandMs`).
         { "stand_ms",                G_StandMs,              false },
         // The pack of the run's chained gather stands stacked on its puller: at least the second argument's percent of the
-        // creatures fighting the party within the first argument's yards of it at the stand, false while the gather is drawn,
-        // true outside a chained gather and once the stand ended (`BotPullApproachOrders::PackStacked`).
+        // creatures fighting the party within the first argument's yards of it or of the bot's own target at the stand and in
+        // the first seconds of a boss pulled with a carried pack, false while the gather is drawn, true outside a chained
+        // gather and once the stand ended (`BotPullApproachOrders::PackStacked`).
         { "pack_stacked",            G_PackStacked,          false, 2 },
+        // The party's enemies cast about as fast as its interrupts come back (`BotRotationMgr::InterruptsShort`).
+        { "interrupts_short",        G_InterruptsShort,      false },
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
@@ -1060,10 +1105,17 @@ namespace BotRotationDsl
         // the first by class (mage, shaman, evoker, hunter pet) then lowest guid; false for every member while one
         // of them carries an exhaustion aura, so one cast serves the whole group.
         { "lust_caster",             G_LustCaster,           false },
+        // The bot's party has planned its raid haste for a fight the damage potion would not be back for (`BotLustOrders`).
+        { "potion_waits_for_lust",   G_PotionWaitsForLust,   false },
+        // The bot's party stands in a small trash fight with a far larger one seconds away (`BotLustOrders::BurstWaits`).
+        { "burst_waits_for_stand",   G_BurstWaitsForStand,   false },
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
         { "keystone_running",        G_KeystoneRunning,      false },
+        { "keystone_start_ms",       G_KeystoneStartMs,      false },
+        // The bot's instance has an encounter boss's fight in progress (`InstanceScript::IsEncounterInProgress`).
+        { "encounter_in_progress",   G_EncounterInProgress,  false },
         // The spell (a raid haste spell or a major cooldown) is held for the next boss of the bot's instance: out of a
         // boss fight, a raid haste spell while a boss is left, any other spell while the next boss's pull is nearer
         // (`BOT_RESERVE_YD_PER_S`) than the spell's cooldown; an instance with no guided run holds it out of every boss
@@ -1132,6 +1184,8 @@ namespace BotRotationDsl
         { "is_harmful",              G_ElemIsHarmful,        true  },
         { "dispel_type",             G_ElemDispelType,       true  },
         { "dispellable",             G_ElemDispellable,      true, 1 },
+        // A `party_members` element carries a harmful aura of dispel type N, dispellable now, that deals periodic damage.
+        { "dispellable_dot",         G_ElemDispellableDot,   true, 1 },
         { "hp",                      G_ElemHp,               true  },
         { "max_hp",                  G_ElemMaxHp,            true  },
         { "hp_pct",                  G_ElemHpPct,            true  },
@@ -1171,15 +1225,36 @@ namespace BotRotationDsl
         { "self_deadly",             G_SelfDeadly,           false },
         { "target_external_claimed", G_TargetExternalClaimed, false },
         { "group_cooldown_claimed",  G_GroupCooldownClaimed, false },
+        // `defensive_held`: the rule's own defensive is kept for the party's next raid damage window, which comes before
+        // the defensive's cooldown would end, while the bot is not projected to die before it (`DefensiveHeldForWindow`).
+        { "defensive_held",          G_DefensiveHeld,        false },
+        // `aura_loss_pct(N)`: what the enemy periodic damage on the bot of dispel type N (0: any) takes, % of its maximum health,
+        // until each aura ends or the dispel plan expects it gone; `aura_lowest_pct`: the lowest health % all of it leaves the
+        // bot, the healing it receives counted (`AuraLossOf`).
+        { "aura_loss_pct",           G_AuraLossPct,          false, 1 },
+        { "aura_lowest_pct",         G_AuraLowestPct,        false },
         { "deadly_count",            G_DeadlyCount,          false },
         // The sum over the party's members of each one's projected health loss within N ms (% of that member's maximum
         // health; `ProjectedHealthPct`'s loss: casts, swings in reach and of the attackers walking in, the periodic damage
         // on the member, on the health scale); `pack_arrivals(ms)`: the attackers on a member, out of their reach, that
         // arrive within N ms. `lead_*` symbols as in `target_incoming_pct`.
         { "party_incoming_pct",      G_PartyIncomingPct,     false, 1 },
+        { "party_taken_pct",         G_PartyTakenPct,        false, 1 },
+        { "party_lost_pct",          G_PartyLostPct,         false },
         { "pack_arrivals",           G_PackArrivals,         false, 1 },
+        // Milliseconds until a hit of N percent of their maximum health or more on two members other than the tank, -1 with none.
+        { "party_hit_ms",            G_PartyHitMs,           false, 1 },
         { "group_cooldown_members",  G_GroupCooldownMembers, false },
         { "raid_cooldown_window",    G_RaidCooldownWindow,   false },
+        // Milliseconds until the engaged boss's next raid damage window lands, -1 with none pending or in the pull's opening
+        // (`BotRotationMgr::RaidDamageMs`).
+        { "raid_damage_ms",          G_RaidDamageMs,         false },
+        // Milliseconds until the next boss cast at the bot as its victim lands with N percent of its maximum health or more, before its
+        // own absorbs, Stagger and reductions; -1 with none known (`BotRotationMgr::TankHitMs`).
+        { "tank_hit_ms",             G_TankHitMs,            false, 1 },
+        // Milliseconds until an engaged boss's next burst of two or more throws at random members whose spell can be reflected,
+        // counted over the throws still to come, -1 with none declared (`BotRotationMgr::ReflectableThrowMs`).
+        { "reflectable_throw_ms",    G_ReflectableThrowMs,   false },
         { "deadly",                  G_ElemDeadly,           true  },
         { "deadly_by_ability",       G_ElemDeadlyByAbility,  true  },
         { "external_claimed",        G_ElemExternalClaimed,  true  }
@@ -1250,6 +1325,7 @@ namespace BotRotationDsl
         { "kick_target",             TargetKind::PointerGate },
         { "assigned_external_target", TargetKind::PointerGate },
         { "assigned_dispel_target",  TargetKind::PointerGate },
+        { "enrage_target",           TargetKind::PointerGate },
         { "lowest_hp_on_map",        TargetKind::PointerGate },
         { "dead_member",             TargetKind::PointerGate },
         { "dead_member_priority",    TargetKind::PointerGate },
@@ -1764,7 +1840,8 @@ namespace BotRotationDsl
                 // takes an enemy target.
                 if (verb == "use_trinket") { action.Kind = ActionKind::UseTrinket; return action; }
 
-                // `use_item <category>` - the strongest usable bag item of the category, on the bot.
+                // `use_item <category> [spell]` - the strongest usable bag item of the category, on the bot; with a
+                // number, the item whose on-use spell it is when one is carried.
                 if (verb == "use_item")
                 {
                     if (AtEnd() || Current().Type != Token::Kind::Name)
@@ -1775,6 +1852,11 @@ namespace BotRotationDsl
                     ++_index;
                     action.Kind = ActionKind::UseItem;
                     action.ItemCategory = uint8(category);
+                    if (!AtEnd() && Current().Type == Token::Kind::Num)
+                    {
+                        action.ItemSpell = uint32(Current().Number);
+                        ++_index;
+                    }
                     return action;
                 }
 
@@ -2124,18 +2206,54 @@ namespace BotRotationDsl
             return app && !app->IsPositive();
         }
 
-        /// Whether \a unit carries a harmful aura of \a type (the `dispel_candidate(DispelType::X)`
-        /// step of a dispel walk).
-        bool HasDebuffOfType(Unit* unit, DispelType type)
+        /// Whether \a unit carries an aura of \a type that \a dispeller's dispel takes off (`BotDispelPlan::DispelOffers`): a
+        /// harmful one on a friend, a beneficial one, such as an enrage, on an enemy. Without a dispeller \a unit is a friend.
+        bool HasDispellableOfType(Unit* unit, DispelType type, Player const* dispeller = nullptr)
         {
             if (!unit || DoNotDispelAuraOn(unit, type))
+                return false;
+
+            bool const friendly = !dispeller || unit->IsFriendlyTo(dispeller);
+            for (auto const& entry : unit->GetAppliedAuras())
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                if (info && info->Dispel == type && BotDispelPlan::DispelOffers(entry.second->IsPositive(), info->IsPassive(), friendly))
+                    return true;
+            }
+            return false;
+        }
+
+        /// Whether \a unit carries a harmful aura of \a type that a dispel may take off now and whose ticks remove health:
+        /// a periodic damage, percent damage or leech effect, or a periodic trigger of a spell with a damage effect.
+        bool HasPeriodicDamageOfType(Unit* unit, DispelType type)
+        {
+            if (!HasDispellableOfType(unit, type))
                 return false;
 
             for (auto const& entry : unit->GetAppliedAuras())
             {
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                if (info && !entry.second->IsPositive() && info->Dispel == type)
-                    return true;
+                if (!info || entry.second->IsPositive() || info->Dispel != type)
+                    continue;
+                for (AuraEffect const* const effect : entry.second->GetBase()->GetAuraEffects())
+                {
+                    if (!effect || !entry.second->HasEffect(effect->GetEffIndex()))
+                        continue;
+                    switch (effect->GetAuraType())
+                    {
+                        case SPELL_AURA_PERIODIC_DAMAGE:
+                        case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                        case SPELL_AURA_PERIODIC_LEECH:
+                            return true;
+                        case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
+                            if (SpellInfo const* const tick = sSpellMgr->GetSpellInfo(effect->GetSpellEffectInfo().TriggerSpell, DIFFICULTY_NONE))
+                                if (tick->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || tick->HasEffect(SPELL_EFFECT_HEALTH_LEECH))
+                                    return true;
+                            break;
+                        default:
+                            break;
+                    }
+                }
             }
             return false;
         }
@@ -2179,7 +2297,7 @@ namespace BotRotationDsl
                     // An application the controller's dispel order board holds is its order's, not this walk's.
                     if (sBotRotationMgr->DispelClaimed(bot, member))
                         continue;
-                    if (HasDebuffOfType(member, type))
+                    if (HasDispellableOfType(member, type))
                         return member;
                 }
             }
@@ -2612,7 +2730,7 @@ namespace BotRotationDsl
                     if (node.Args.empty())
                         return Value::Num(0);
                     DispelType const type = DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)));
-                    return Value::Num(SpellRemovesType(bot, ctx.StepSpell, type) && HasDebuffOfType(bot, type) ? 1 : 0);
+                    return Value::Num(SpellRemovesType(bot, ctx.StepSpell, type) && HasDispellableOfType(bot, type) ? 1 : 0);
                 }
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
                 case G_AoePreference:       return Value::Num(sBotConfig->Rotation.AoePreference ? 1 : 0);
@@ -2777,6 +2895,16 @@ namespace BotRotationDsl
                     Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 }
+                // `aura_charges(id)` - the charges left on the bot's own aura (Opportunity 195627 counts its Pistol Shots
+                // in charges, at one stack); 0 when the aura is absent or uses none.
+                case G_AuraCharges:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(aura ? int64(aura->GetCharges()) : 0);
+                }
                 // `effect_value(spell, effect_index)` - the effect's amount as the bot would cast it now
                 // (SpellEffectInfo::CalcValue with the bot as caster: level scaling, ScalingClass and spell modifiers);
                 // 0 for an unknown spell or index.
@@ -2937,7 +3065,7 @@ namespace BotRotationDsl
                 }
                 case G_VictimSlowed:        return Value::Num(victim && victim->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0);
                 case G_VictimStunDr:        return Value::Num(victim ? int64(victim->GetDiminishing(DIMINISHING_STUN)) : 0);
-                case G_TargetDispellable:   return Value::Num(node.Args.empty() ? 0 : (victim && HasDebuffOfType(victim, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
+                case G_TargetDispellable:   return Value::Num(node.Args.empty() ? 0 : (victim && HasDispellableOfType(victim, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element))), bot) ? 1 : 0));
                 case G_InterruptibleCaster: return Value::Unit_(ctx.UnitFor(TargetKind::Interruptible));
                 case G_KickTarget:
                 {
@@ -3140,13 +3268,15 @@ namespace BotRotationDsl
                     if (node.Args.empty())
                         return Value::Num(0);
 
+                    // The gate names the cast; its damage over time can be a spell the cast triggers (Flame Shock
+                    // 470411 -> 188389, Rake 1822 -> 155722) or a script casts (Thrash 106830 -> 405233).
                     uint32 const spellId = uint32(EvalNumber(*node.Args[0], ctx, element));
-                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
                     Unit* const dotTarget = ctx.StepTarget ? ctx.StepTarget : victim;
-                    if (!info || !dotTarget)
+                    if (!dotTarget)
                         return Value::Num(0);
 
-                    return Value::Num(IsPeriodicDamageSpell(info) && !ShouldRefreshDot(dotTarget, spellId, bot->GetGUID()) ? 1 : 0);
+                    uint32 const auraId = ResolveDotAuraSpell(spellId);
+                    return Value::Num(auraId && !ShouldRefreshDot(dotTarget, auraId, bot->GetGUID()) ? 1 : 0);
                 }
                 // --- target-side gates: the rule's own target (`gateTarget` in the row walker) ---
                 case G_TargetAura:
@@ -3195,6 +3325,8 @@ namespace BotRotationDsl
                     if (sBotRotationMgr->DefensiveOrderHolds(bot))
                         return Value::Num(0);
                     BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(bot);
+                    if (view.DeadlyClaimed && ctx.StepSpell && !sBotRotationMgr->DefensiveAnswers(bot, ctx.StepSpell))
+                        return Value::Num(0);
                     if ((view.Deadly || view.DeadlyIfNoKick) && sBotConfig->Rotation.Debug
                         && sBotTimeline->Throttle(Trinity::StringFormat("sg:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))
                         BotEvent("Debug", "timeline", "gate").Bot(bot).Str("unit", bot->GetName()).Str("gate", "self_deadly").Bool("deadly", view.Deadly)
@@ -3234,6 +3366,13 @@ namespace BotRotationDsl
                 }
                 case G_GroupCooldownClaimed:
                     return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot, ctx.StepSpell) ? 1 : 0);
+                case G_DefensiveHeld:
+                    return Value::Num(sBotRotationMgr->DefensiveHeldForWindow(bot, ctx.StepSpell) ? 1 : 0);
+                case G_AuraLossPct:
+                    return Value::Num(node.Args.empty() ? 0
+                        : int64(sBotRotationMgr->AuraLossOf(bot, uint32(EvalNumber(*node.Args[0], ctx, element))).LossPct));
+                case G_AuraLowestPct:
+                    return Value::Num(int64(sBotRotationMgr->AuraLossOf(bot).LowestPct));
                 case G_DeadlyCount:
                 {
                     if (!sBotTimeline->GroupCooldown())
@@ -3250,6 +3389,13 @@ namespace BotRotationDsl
                     uint32 const ms = LookAheadArg(node, ctx, element);
                     return Value::Num(ms ? int64(sBotRotationMgr->PartyIncomingPct(bot, ms)) : 0);
                 }
+                case G_PartyTakenPct:
+                    return Value::Num(node.Args.empty() ? 0
+                        : int64(sBotRotationMgr->PartyTakenPct(bot, uint32(std::max<int64>(EvalNumber(*node.Args[0], ctx, element), 0)))));
+                case G_PartyLostPct:        return Value::Num(int64(sBotRotationMgr->PartyLostPct(bot)));
+                case G_PartyHitMs:
+                    return Value::Num(node.Args.empty() ? -1
+                        : int64(sBotRotationMgr->PartyHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
                 case G_PackArrivals:
                 {
                     uint32 const ms = LookAheadArg(node, ctx, element);
@@ -3273,7 +3419,14 @@ namespace BotRotationDsl
                 case G_GroupCooldownMembers:
                     return Value::Num(sBotTimeline->GroupCooldown() ? int64(sBotTimeline->GroupCooldownMembers()) : 99);
                 case G_RaidCooldownWindow:
-                    return Value::Num(BotEncounter::RaidCooldownWindow(bot) ? 1 : 0);
+                    return Value::Num(BotEncounter::RaidCooldownWindow(bot, BotRotationDetail::BOT_RAID_WINDOW_LEAD_MS) ? 1 : 0);
+                case G_TankHitMs:
+                    return Value::Num(node.Args.empty() ? -1
+                        : int64(sBotRotationMgr->TankHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
+                case G_ReflectableThrowMs:
+                    return Value::Num(sBotRotationMgr->ReflectableThrowMs(bot));
+                case G_RaidDamageMs:
+                    return Value::Num(sBotRotationMgr->RaidDamageMs(bot));
                 case G_ElemIncomingPct:
                     return Value::Num(element && element->Unit ? IncomingPctGate(bot, element->Unit, node, ctx, element) : 0);
                 // Yards to the rule's own target, 0 when it has none (`min_range`).
@@ -3386,12 +3539,25 @@ namespace BotRotationDsl
                     return Value::Num(0);
                 }
                 case G_LustCaster:          return Value::Num(IsGroupLustCaster(bot) ? 1 : 0);
+                case G_PotionWaitsForLust:  return Value::Num(BotLustOrders::PotionWaits(bot) ? 1 : 0);
+                case G_BurstWaitsForStand:  return Value::Num(BotLustOrders::BurstWaits(bot) ? 1 : 0);
                 case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
+                case G_EncounterInProgress:
+                {
+                    InstanceScript const* const instance = bot->GetInstanceScript();
+                    return Value::Num(instance && instance->IsEncounterInProgress() ? 1 : 0);
+                }
                 case G_KeystoneRunning:
                 {
                     InstanceMap const* const instance = bot->GetMap() ? bot->GetMap()->ToInstanceMap() : nullptr;
                     ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
                     return Value::Num(challenge && challenge->GetState() == ChallengeModeRunState::Running ? 1 : 0);
+                }
+                case G_KeystoneStartMs:
+                {
+                    InstanceMap const* const instance = bot->GetMap() ? bot->GetMap()->ToInstanceMap() : nullptr;
+                    ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+                    return Value::Num(challenge ? challenge->GetCountdownLeftMs() : 0);
                 }
                 case G_BossReserve:
                 {
@@ -3410,7 +3576,7 @@ namespace BotRotationDsl
                 {
                     ObjectGuid boss;
                     uint32 landMs = 0;
-                    if (!sBotDungeonMgr->PrePullOf(bot, boss, landMs))
+                    if (!BotPrepOrders::PrePullOf(bot, boss, landMs))
                         return Value::Unit_(nullptr);
                     Creature* const creature = ObjectAccessor::GetCreature(*bot, boss);
                     return Value::Unit_(creature && creature->IsAlive() ? creature : nullptr);
@@ -3528,8 +3694,9 @@ namespace BotRotationDsl
                 case G_MovementIsMounted:   return Value::Num(bot->IsMounted() ? 1 : 0);
                 case G_Resting:             return Value::Num(sBotQuestMgr->IsResting(bot) ? 1 : 0);
                 case G_ReadyForCombat:      return Value::Num(sBotRotationMgr->IsReadyForCombat(bot, ctx.Source) ? 1 : 0);
-                case G_FirstGather:         return Value::Num(sBotDungeonMgr->IsFirstGather(bot) ? 1 : 0);
+                case G_FirstGather:         return Value::Num(BotPrepOrders::IsFirstGather(bot) ? 1 : 0);
                 case G_PullGather:          return Value::Num(sBotDungeonMgr->PullGatherPhase(bot));
+                case G_InterruptsShort:     return Value::Num(sBotRotationMgr->InterruptsShort(bot) ? 1 : 0);
                 case G_StandMs:             return Value::Num(sBotDungeonMgr->PullStandMs(bot));
                 case G_PackStacked:
                     if (node.Args.size() < 2)
@@ -3562,6 +3729,17 @@ namespace BotRotationDsl
                 case G_AssignedExternalTarget: return Value::Unit_(sBotRotationMgr->AssignedExternal(bot).second);
                 case G_AssignedDispel:       return Value::Num(sBotRotationMgr->AssignedDispel(bot).first ? 1 : 0);
                 case G_AssignedDispelSpell:  return Value::Num(int64(sBotRotationMgr->AssignedDispel(bot).first));
+                case G_PartyKnows:
+                {
+                    uint32 const spellId = node.Args.empty() ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element));
+                    if (Group const* const group = spellId ? bot->GetGroup() : nullptr)
+                        for (GroupReference const& reference : group->GetMembers())
+                            if (Player const* const member = reference.GetSource(); member && member != bot && member->IsAlive()
+                                && member->IsInMap(bot) && member->HasSpell(spellId) && bot->IsWithinDist(member, 40.0f))
+                                return Value::Num(1);
+                    return Value::Num(0);
+                }
+                case G_EnrageTarget:        return Value::Unit_(node.Args.empty() ? nullptr : sBotRotationMgr->EnrageTarget(bot, uint32(EvalNumber(*node.Args[0], ctx, element))));
                 case G_AssignedDispelTarget: return Value::Unit_(sBotRotationMgr->AssignedDispel(bot).second);
                 case G_HamstringTargetHp:
                 {
@@ -3635,7 +3813,13 @@ namespace BotRotationDsl
                             && !BotEncounter::DispelHeld(element->Aura->GetOwner()->ToUnit(), info->Id) ? 1 : 0);
                     }
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;
-                    return Value::Num(HasDebuffOfType(holder, DispelType(type)) ? 1 : 0);
+                    return Value::Num(HasDispellableOfType(holder, DispelType(type), bot) ? 1 : 0);
+                }
+                case G_ElemDispellableDot:
+                {
+                    if (node.Args.empty() || !element || !element->Unit)
+                        return Value::Num(0);
+                    return Value::Num(HasPeriodicDamageOfType(element->Unit, DispelType(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 }
                 default:
                     return Value::Num(0);
@@ -4458,7 +4642,11 @@ SpellInfo const* BotRotationMgr::KickSpellOf(Player* bot, uint32& cooldownLeftMs
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
         if (!info || !bot->HasSpell(info->Id))
             continue;
-        uint32 const left = uint32(std::max<int64>(0, bot->GetSpellHistory()->GetRemainingCooldown(info).count()));
+        uint32 left = uint32(std::max<int64>(0, bot->GetSpellHistory()->GetRemainingCooldown(info).count()));
+        // An aura that refuses the interrupt (a roll, a channel that disables casting) holds it until it ends.
+        if (bot->IsCastingDisabledFor(info))
+            for (AuraEffect const* const lock : bot->GetAuraEffectsByType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES))
+                left = std::max(left, uint32(std::max(0, lock->GetBase()->GetDuration())));
         if (!best || left < cooldownLeftMs)
         {
             best = info;

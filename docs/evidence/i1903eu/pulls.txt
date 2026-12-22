@@ -1,0 +1,33 @@
+26582959 +24 boss at 270
+      20- 218   37  18     734M  199s  to most   8  tail   6   3.69M/s  at most  5.72M/s  deaths 0
+     235- 270    8   8      32M   36s  to most  10  tail   1   0.90M/s  at most  1.25M/s  deaths 0
+27596246 +25 boss at 274
+      19- 116   19  18     439M   98s  to most  16  tail   3   4.48M/s  at most  9.56M/s  deaths 0
+     125- 223   16  14     286M   99s  to most  12  tail   4   2.89M/s  at most  5.82M/s  deaths 0
+     250- 273    1   6       1M   24s  to most   4  tail   0   0.16M/s  at most  0.19M/s  deaths 0
+27681167 +23 boss at 243
+      21- 102   19  18     362M   82s  to most  17  tail   2   4.42M/s  at most  8.14M/s  deaths 0
+     113- 195   15  14     232M   83s  to most  13  tail   5   2.80M/s  at most  4.45M/s  deaths 0
+     213- 242    6   6      13M   30s  to most   6  tail   0   0.45M/s  at most  0.54M/s  deaths 0
+27700909 +22 boss at 285
+      19- 105   18  18     326M   87s  to most  18  tail   4   3.74M/s  at most  8.85M/s  deaths 0
+     123- 197   11   9     154M   75s  to most  10  tail  19   2.06M/s  at most  4.04M/s  deaths 0
+     219- 285    6   6      22M   67s  to most   5  tail   0   0.34M/s  at most  0.37M/s  deaths 0
+22980036 +21 boss at 247
+      24- 112   19  19     315M   89s  to most  16  tail  13   3.54M/s  at most  6.99M/s  deaths 0
+     121- 192   14  13     194M   72s  to most  17  tail   3   2.70M/s  at most  3.75M/s  deaths 0
+     207- 246    6   6      15M   40s  to most   5  tail   0   0.37M/s  at most  0.42M/s  deaths 0
+24884139 +19 boss at 261
+      24-  97   15  15     221M   74s  to most  17  tail  11   2.99M/s  at most  5.59M/s  deaths 0
+     106- 192   13  12     145M   87s  to most  15  tail   5   1.66M/s  at most  2.47M/s  deaths 0
+26135323 +18 boss at 255
+      25- 119   16  16     251M   95s  to most  20  tail   3   2.64M/s  at most  4.41M/s  deaths 0
+     131- 203   13  12     132M   73s  to most  13  tail   1   1.81M/s  at most  2.57M/s  deaths 0
+ours, all runs, median by most alive at once
+   1- 1:   67 fights  n    1     24M   28s to most   0 tail   0  0.84M/s at most 0.84M/s  deaths 0.00
+   2- 2:  135 fights  n    2     52M   43s to most   0 tail   0  0.94M/s at most 1.14M/s  deaths 0.04
+   3- 4:  192 fights  n    4     67M   51s to most   1 tail  26  1.32M/s at most 1.46M/s  deaths 0.10
+   5- 6:  273 fights  n    5     96M   57s to most   0 tail  17  1.65M/s at most 1.94M/s  deaths 0.15
+   7- 9:   70 fights  n    9    154M   83s to most  14 tail   8  1.61M/s at most 2.13M/s  deaths 0.96
+  10-13:   30 fights  n   10    189M   82s to most   7 tail  11  2.23M/s at most 2.76M/s  deaths 1.03
+  14-30:    8 fights  n   15     88M   54s to most  16 tail   0  1.65M/s at most 2.13M/s  deaths 2.12

@@ -18,6 +18,7 @@
 #include "Unit.h"
 #include "BotAI.h"
 #include "BotFightMgr.h"
+#include "BotGatherCapacity.h"
 #include "BotPerf.h"
 #include "AbstractFollower.h"
 #include "Battlefield.h"
@@ -49,6 +50,7 @@
 #include "CreatureAIImpl.h"
 #include "CreatureAIFactory.h"
 #include "CreatureGroups.h"
+#include "CreatureMissChance.h"
 #include "DB2Stores.h"
 #include "Formulas.h"
 #include "GameObjectAI.h"
@@ -808,6 +810,19 @@ bool Unit::HasAuraTypeWithFamilyFlags(AuraType auraType, uint32 familyName, flag
     return false;
 }
 
+bool Unit::IsCastingDisabledFor(SpellInfo const* spellInfo) const
+{
+    AuraEffectList const& locks = GetAuraEffectsByType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES);
+    if (locks.empty() || spellInfo->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT) || spellInfo->HasEffect(SPELL_EFFECT_ATTACK)
+        || spellInfo->HasAttribute(SPELL_ATTR12_IGNORE_CASTING_DISABLED))
+        return false;
+    for (AuraEffect const* lock : locks)
+        if (lock->GetSpellInfo()->SpellFamilyName == spellInfo->SpellFamilyName
+            && (lock->GetSpellEffectInfo().SpellClassMask & spellInfo->SpellFamilyFlags))
+            return false;
+    return true;
+}
+
 bool Unit::HasBreakableByDamageAuraType(AuraType type, uint32 excludeAura) const
 {
     for (AuraEffect const* aura : GetAuraEffectsByType(type))
@@ -1013,6 +1028,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     if (spellProto && spellProto->HasAttribute(SPELL_ATTR9_CANNOT_KILL_TARGET) && damageTaken >= health)
         damageTaken = health - 1;
 
+    if (damagetype != SELF_DAMAGE && victim->IsControlledByPlayer())
+        victim->_damageTakenHistory.Add(GameTime::Now(), damageTaken, cleanDamage ? cleanDamage->absorbed_damage : 0);
+
     if (attacker && attacker != victim)
     {
         if (Player* killer = attacker->ToPlayer())
@@ -1026,7 +1044,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
             killer->UpdateCriteria(CriteriaType::HighestDamageDone, damageDone);
 
             if (damagetype != NODAMAGE && damagetype != SELF_DAMAGE)
-                killer->HandleLeech(std::min<uint32>(damageTaken, health), spellProto);
+                killer->HandleLeech(std::min<uint32>(damageTaken, health));
         }
     }
 
@@ -1250,7 +1268,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
                     }
                 }
 
-                if (damageTaken && victim->IsPlayer())
+                // as with a cast, a creature's spell damage does not shorten a player's channel
+                if (damageTaken && victim->IsPlayer() && (!spellProto || (attacker && attacker->IsCharmedOwnedByPlayerOrPlayer())))
                     if (Spell* spell = victim->m_currentSpells[CURRENT_CHANNELED_SPELL])
                         if (spell->getState() == SPELL_STATE_CHANNELING && spell->m_spellInfo->HasChannelInterruptFlag(SpellAuraInterruptFlags::DamageChannelDuration))
                             spell->DelayedChannel();
@@ -1805,13 +1824,6 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             if (Player* modOwner = attacker->GetSpellModOwner())
                 modOwner->ApplySpellMod(spellInfo, SpellModOp::TargetResistance, armor);
 
-        AuraEffectList const& resIgnoreAuras = attacker->GetAuraEffectsByType(SPELL_AURA_MOD_IGNORE_TARGET_RESIST);
-        for (AuraEffect const* aurEff : resIgnoreAuras)
-        {
-            if (aurEff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL && aurEff->IsAffectingSpell(spellInfo))
-                armor = std::floor(AddPct(armor, -aurEff->GetAmount()));
-        }
-
         // Apply Player CR_ARMOR_PENETRATION rating and buffs from stances\specializations etc.
         if (attacker->GetTypeId() == TYPEID_PLAYER)
         {
@@ -1904,14 +1916,6 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
     float damageResisted = damage * resistance / 10.f;
     if (damageResisted > 0.0f) // if any damage was resisted
     {
-        float ignoredResistance = 0.0f;
-
-        if (attacker)
-            ignoredResistance += attacker->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_IGNORE_TARGET_RESIST, schoolMask);
-
-        ignoredResistance = std::min(ignoredResistance, 100.0f);
-        ApplyPct(damageResisted, 100.0f - ignoredResistance);
-
         // Spells with melee and magic school mask, decide whether resistance or armor absorb is higher
         if (spellInfo && spellInfo->HasAttribute(SPELL_ATTR0_CU_SCHOOLMASK_NORMAL_WITH_MAGIC))
         {
@@ -2380,6 +2384,11 @@ void Unit::DoMeleeAttackIfReady()
     if (!victim)
         return;
 
+    // A bot whose victim is out of its reach swings at the enemy beside it.
+    if (IsPlayer())
+        if (Unit* const reachTarget = BotAI::ReachTarget(this))
+            victim = reachTarget;
+
     auto getAutoAttackError = [&]() -> Optional<AttackSwingErr>
     {
         if (!IsValidAttackTarget(victim))
@@ -2400,8 +2409,8 @@ void Unit::DoMeleeAttackIfReady()
         Optional<AttackSwingErr> autoAttackError = getAutoAttackError();
         if (!autoAttackError)
         {
-            // prevent base and off attack in same time, delay attack at 0.2 sec
-            if (haveOffhandWeapon())
+            // A creature's two hands do not swing within 0.2 sec of each other. A player's swing on their own timers.
+            if (!IsPlayer() && haveOffhandWeapon())
                 if (getAttackTimer(OFF_ATTACK) < ATTACK_DISPLAY_DELAY)
                     setAttackTimer(OFF_ATTACK, ATTACK_DISPLAY_DELAY);
 
@@ -2425,8 +2434,8 @@ void Unit::DoMeleeAttackIfReady()
         Optional<AttackSwingErr> autoAttackError = getAutoAttackError();
         if (!autoAttackError)
         {
-            // prevent base and off attack in same time, delay attack at 0.2 sec
-            if (getAttackTimer(BASE_ATTACK) < ATTACK_DISPLAY_DELAY)
+            // A creature's two hands do not swing within 0.2 sec of each other. A player's swing on their own timers.
+            if (!IsPlayer() && getAttackTimer(BASE_ATTACK) < ATTACK_DISPLAY_DELAY)
                 setAttackTimer(BASE_ATTACK, ATTACK_DISPLAY_DELAY);
 
             // do attack
@@ -2529,14 +2538,15 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
             if (this != victim && damageInfo.HitOutCome != MELEE_HIT_MISS && GetPowerType() == POWER_RAGE)
             {
                 float rageReward = CalcMeleeAttackRageGain(this, attType);
+                float rageBonusPct = 0.0f;
                 // Seasoned Soldier 279423 (Arms): "Your auto attack critical strikes generate $s1% more Rage", effect 0 a dummy.
                 if (damageInfo.HitOutCome == MELEE_HIT_CRIT)
                     if (AuraEffect const* seasonedSoldier = GetAuraEffect(279423, EFFECT_0))
-                        AddPct(rageReward, seasonedSoldier->GetAmount());
+                        rageBonusPct = seasonedSoldier->GetAmount();
                 if (rageReward > 0.0f)
                 {
                     damageInfo.HitInfo |= HITINFO_RAGE_GAIN;
-                    damageInfo.RageGained = RewardRage(rageReward);
+                    damageInfo.RageGained = RewardRage(rageReward, rageBonusPct);
                 }
             }
 
@@ -3718,7 +3728,9 @@ Aura* Unit::_TryStackingOrRefreshingExistingAura(AuraCreateInfo& createInfo)
                     bp = spellEffectInfo.BasePoints;
 
                 SpellEffectValue* oldBP = const_cast<SpellEffectValue*>(&(auraEff->m_baseAmount));
-                if (spellEffectInfo.EffectAttributes.HasFlag(SpellEffectAttributes::AuraPointsStack))
+                // an absorb without stacks keeps what is left of it, not its first amount: AuraEffect::CalculateAmount adds that
+                if (spellEffectInfo.EffectAttributes.HasFlag(SpellEffectAttributes::AuraPointsStack)
+                    && (spellEffectInfo.ApplyAuraName != SPELL_AURA_SCHOOL_ABSORB || createInfo.GetSpellInfo()->StackAmount))
                     *oldBP += bp;
                 else
                     *oldBP = bp;
@@ -6914,6 +6926,10 @@ void Unit::SetCharm(Unit* charm, bool apply)
     // The healer's projected-health window: the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
         sBotHealPredict->OnHeal(victim, uint64(gain));
+    if (gain > 0 && healer == victim && victim->IsPlayer())
+        BotGatherCapacity::NoteSelfHeal(healer, victim, uint64(gain));
+    if (addhealth && healer == victim && victim->IsPlayer())
+        BotGatherCapacity::NoteOwnHealing(victim, addhealth);
 }
 
 bool Unit::IsMagnet() const
@@ -7125,7 +7141,8 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo, critical);
     if (Player* healer = Object::ToPlayer(healInfo.GetHealer()))
-        healer->HandleLeech(healInfo.GetEffectiveHeal(), healInfo.GetSpellInfo());
+        if (healInfo.GetTarget() != healer) // a heal on oneself does not leech; on others its overhealing counts
+            healer->HandleLeech(healInfo.GetHeal());
     // The bot's heal with its effective, overheal and absorbed parts (`Combat.heal.done`).
     BotAI::NoteHealDone(healInfo, critical, periodic);
     // The direct healing a player healer delivered, per healer and target (the survival projection's
@@ -7340,6 +7357,10 @@ float Unit::SpellDamagePctDone(Unit* victim, SpellInfo const* spellProto, Damage
     if (AuraEffect const* giantkiller = GetAuraEffect(362980, EFFECT_0, GetGUID()))
         AddPct(DoneTotalMod, float(giantkiller->GetAmount()) * victim->GetHealthPct() / 100.0f);
 
+    // Mastery: Chaotic Energies 77220 (Destruction): half of the mastery effect's percent, and a random part of the other half.
+    if (AuraEffect const* chaoticEnergies = GetAuraEffect(77220, EFFECT_0, GetGUID()))
+        AddPct(DoneTotalMod, float(chaoticEnergies->GetAmount()) / 2.0f * (1.0f + rand_norm()));
+
     // Mastery: Shadow Weaving 343690 (Shadow): priest damage rises by the mastery effect's percent for each of the
     // priest's Vampiric Touch 34914, Shadow Word: Pain 589 and Shadow Word: Madness 335467 on the target; during
     // Voidform 194249 every target counts all three.
@@ -7381,29 +7402,92 @@ float Unit::SpellDamagePctDone(Unit* victim, SpellInfo const* spellProto, Damage
     return DoneTotalMod;
 }
 
-int32 Unit::SpellDamageBonusTaken(Unit* caster, SpellInfo const* spellProto, int32 pdamage, DamageEffectType damagetype) const
+namespace
 {
-    if (!spellProto || damagetype == DIRECT_DAMAGE)
-        return pdamage;
+    bool CountsAura(Unit::AuraEffectFilter const& filter, AuraEffect const* aurEff)
+    {
+        return !filter || filter(aurEff);
+    }
+}
 
+float Unit::SpellTakenAuraMultiplier(Unit const* caster, SpellInfo const* spellProto, DamageEffectType damagetype, AuraEffectFilter const& filter /*= nullptr*/) const
+{
     float TakenTotalMod = 1.0f;
 
     // Mod damage from spell mechanic
     if (uint64 mechanicMask = spellProto->GetAllEffectsMechanicMask())
     {
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, [mechanicMask](AuraEffect const* aurEff) -> bool
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, [&filter, mechanicMask](AuraEffect const* aurEff) -> bool
         {
-            if (mechanicMask & uint64(UI64LIT(1) << aurEff->GetMiscValue()))
+            if ((mechanicMask & uint64(UI64LIT(1) << aurEff->GetMiscValue())) && CountsAura(filter, aurEff))
                 return true;
             return false;
         });
     }
 
     if (AuraEffect const* cheatDeath = GetAuraEffect(45182, EFFECT_0))
-        if (cheatDeath->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
+        if ((cheatDeath->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL) && CountsAura(filter, cheatDeath))
             AddPct(TakenTotalMod, cheatDeath->GetAmount());
 
     // Spells with SPELL_ATTR4_IGNORE_DAMAGE_TAKEN_MODIFIERS should only benefit from mechanic damage mod auras.
+    if (!spellProto->HasAttribute(SPELL_ATTR4_IGNORE_DAMAGE_TAKEN_MODIFIERS))
+    {
+        // from positive and negative SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN
+        // multiplicative bonus, for example Dispersion + Shadowform (0.10*0.85=0.085)
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, [&filter, spellProto](AuraEffect const* aurEff) -> bool
+        {
+            return (aurEff->GetMiscValue() & spellProto->GetSchoolMask()) && CountsAura(filter, aurEff);
+        });
+
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_TAKEN_BY_LABEL, [&filter, spellProto](AuraEffect const* aurEff) -> bool
+        {
+            return spellProto->HasLabel(aurEff->GetMiscValue()) && CountsAura(filter, aurEff);
+        });
+
+        // From caster spells
+        if (caster)
+        {
+            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER, [&filter, caster, spellProto](AuraEffect const* aurEff) -> bool
+            {
+                return aurEff->GetCasterGUID() == caster->GetGUID() && (aurEff->GetMiscValue() & spellProto->GetSchoolMask()) && CountsAura(filter, aurEff);
+            });
+
+            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER, [&filter, caster, spellProto](AuraEffect const* aurEff) -> bool
+            {
+                return aurEff->GetCasterGUID() == caster->GetGUID() && aurEff->IsAffectingSpell(spellProto) && CountsAura(filter, aurEff);
+            });
+
+            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER_BY_LABEL, [&filter, caster, spellProto](AuraEffect const* aurEff) -> bool
+            {
+                return aurEff->GetCasterGUID() == caster->GetGUID() && spellProto->HasLabel(aurEff->GetMiscValue()) && CountsAura(filter, aurEff);
+            });
+
+            // Debuffs this unit put on the caster ("deals N% less damage to you")
+            TakenTotalMod *= caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_DONE_TO_CASTER, [&filter, this, spellProto](AuraEffect const* aurEff) -> bool
+            {
+                return aurEff->GetCasterGUID() == GetGUID() && (aurEff->GetMiscValue() & spellProto->GetSchoolMask()) && CountsAura(filter, aurEff);
+            });
+        }
+
+        if (damagetype == DOT)
+        {
+            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_PERIODIC_DAMAGE_TAKEN, [&filter, spellProto](AuraEffect const* aurEff) -> bool
+            {
+                return (aurEff->GetMiscValue() & spellProto->GetSchoolMask()) && CountsAura(filter, aurEff);
+            });
+        }
+    }
+
+    return TakenTotalMod;
+}
+
+int32 Unit::SpellDamageBonusTaken(Unit* caster, SpellInfo const* spellProto, int32 pdamage, DamageEffectType damagetype, AuraEffectFilter const& filter /*= nullptr*/) const
+{
+    if (!spellProto || damagetype == DIRECT_DAMAGE)
+        return pdamage;
+
+    float TakenTotalMod = SpellTakenAuraMultiplier(caster, spellProto, damagetype, filter);
+
     if (!spellProto->HasAttribute(SPELL_ATTR4_IGNORE_DAMAGE_TAKEN_MODIFIERS))
     {
         // Versatility
@@ -7413,58 +7497,6 @@ int32 Unit::SpellDamageBonusTaken(Unit* caster, SpellInfo const* spellProto, int
             float versaBonus = modOwner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY) / 2.0f;
             AddPct(TakenTotalMod, -(modOwner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_TAKEN) + versaBonus));
         }
-
-        // from positive and negative SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN
-        // multiplicative bonus, for example Dispersion + Shadowform (0.10*0.85=0.085)
-        TakenTotalMod *= GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, spellProto->GetSchoolMask());
-
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_TAKEN_BY_LABEL, [spellProto](AuraEffect const* aurEff) -> bool
-        {
-            return spellProto->HasLabel(aurEff->GetMiscValue());
-        });
-
-        // From caster spells
-        if (caster)
-        {
-            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER, [caster, spellProto](AuraEffect const* aurEff) -> bool
-            {
-                return aurEff->GetCasterGUID() == caster->GetGUID() && (aurEff->GetMiscValue() & spellProto->GetSchoolMask());
-            });
-
-            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER, [caster, spellProto](AuraEffect const* aurEff) -> bool
-            {
-                return aurEff->GetCasterGUID() == caster->GetGUID() && aurEff->IsAffectingSpell(spellProto);
-            });
-
-            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER_BY_LABEL, [caster, spellProto](AuraEffect const* aurEff) -> bool
-            {
-                return aurEff->GetCasterGUID() == caster->GetGUID() && spellProto->HasLabel(aurEff->GetMiscValue());
-            });
-        }
-
-        if (damagetype == DOT)
-        {
-            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_PERIODIC_DAMAGE_TAKEN, [spellProto](AuraEffect const* aurEff) -> bool
-            {
-                return aurEff->GetMiscValue() & spellProto->GetSchoolMask();
-            });
-        }
-    }
-
-    // Sanctified Wrath (bypass damage reduction)
-    if (caster && TakenTotalMod < 1.0f)
-    {
-        float damageReduction = 1.0f - TakenTotalMod;
-        Unit::AuraEffectList const& casterIgnoreResist = caster->GetAuraEffectsByType(SPELL_AURA_MOD_IGNORE_TARGET_RESIST);
-        for (AuraEffect const* aurEff : casterIgnoreResist)
-        {
-            if (!(aurEff->GetMiscValue() & spellProto->GetSchoolMask()))
-                continue;
-
-            AddPct(damageReduction, -aurEff->GetAmount());
-        }
-
-        TakenTotalMod = 1.0f - damageReduction;
     }
 
     float tmpDamage = pdamage * TakenTotalMod;
@@ -7702,20 +7734,25 @@ float Unit::SpellCritChanceTaken(Unit const* caster, Spell* spell, AuraEffect co
 
 /*static*/ uint32 Unit::SpellCriticalHealingBonus(Unit const* caster, SpellInfo const* spellProto, uint32 damage, Unit* /*victim*/)
 {
-    // Calculate critical bonus
-    int32 crit_bonus = damage;
+    // A totem heals with its owner's critical bonuses
+    if (caster && caster->IsTotem())
+        if (Unit const* owner = caster->GetOwner())
+            caster = owner;
 
-    // adds additional damage to critBonus (from talents)
+    // The part a critical heal adds to the heal: SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT raises it, not the whole heal (White Water
+    // 462587: "215% effectiveness instead of the usual 200%")
+    float critBonus = float(damage);
+
     if (caster)
+    {
+        // adds additional damage to critBonus (from talents)
         if (Player* modOwner = caster->GetSpellModOwner())
-            modOwner->ApplySpellMod(spellProto, SpellModOp::CritDamageAndHealing, crit_bonus);
+            modOwner->ApplySpellMod(spellProto, SpellModOp::CritDamageAndHealing, critBonus);
 
-    damage += crit_bonus;
+        critBonus *= caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT);
+    }
 
-    if (caster)
-        damage = int32(float(damage) * caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT));
-
-    return damage;
+    return damage + uint32(std::max(critBonus, 0.0f));
 }
 
 int32 Unit::SpellHealingBonusDone(Unit* victim, SpellInfo const* spellProto, int32 healamount, DamageEffectType damagetype, SpellEffectInfo const& spellEffectInfo, uint32 stack /*= 1*/, Spell* spell /*= nullptr*/, AuraEffect const* aurEff /*= nullptr*/) const
@@ -8535,7 +8572,82 @@ int32 Unit::MeleeDamageBonusDone(Unit* pVictim, int32 damage, WeaponAttackType a
     return int32(std::max(damageF, 0.0f));
 }
 
-int32 Unit::MeleeDamageBonusTaken(Unit* attacker, int32 pdamage, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto /*= nullptr*/, SpellSchoolMask damageSchoolMask /*= SPELL_SCHOOL_MASK_NORMAL*/)
+float Unit::MeleeTakenAuraMultiplier(Unit const* attacker, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto /*= nullptr*/, SpellSchoolMask damageSchoolMask /*= SPELL_SCHOOL_MASK_NORMAL*/, AuraEffectFilter const& filter /*= nullptr*/) const
+{
+    // Taken total percent damage auras
+    float TakenTotalMod = 1.0f;
+
+    // ..taken
+    TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, [&filter, attacker](AuraEffect const* aurEff) -> bool
+    {
+        return (aurEff->GetMiscValue() & attacker->GetMeleeDamageSchoolMask()) && CountsAura(filter, aurEff);
+    });
+
+    // Debuffs this unit put on the attacker ("deals N% less damage to you")
+    TakenTotalMod *= attacker->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_DONE_TO_CASTER, [&filter, this, dealtSchoolMask = spellProto ? spellProto->GetSchoolMask() : damageSchoolMask](AuraEffect const* aurEff) -> bool
+    {
+        return aurEff->GetCasterGUID() == GetGUID() && (aurEff->GetMiscValue() & dealtSchoolMask) && CountsAura(filter, aurEff);
+    });
+
+    // .. taken pct (special attacks)
+    if (spellProto)
+    {
+        // From caster spells
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER, [&filter, attacker, spellProto](AuraEffect const* aurEff) -> bool
+        {
+            return aurEff->GetCasterGUID() == attacker->GetGUID() && (aurEff->GetMiscValue() & spellProto->GetSchoolMask()) && CountsAura(filter, aurEff);
+        });
+
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER, [&filter, attacker, spellProto](AuraEffect const* aurEff) -> bool
+        {
+            return aurEff->GetCasterGUID() == attacker->GetGUID() && aurEff->IsAffectingSpell(spellProto) && CountsAura(filter, aurEff);
+        });
+
+        // Mod damage from spell mechanic
+        uint64 mechanicMask = spellProto->GetAllEffectsMechanicMask();
+
+        // Shred, Maul - "Effects which increase Bleed damage also increase Shred damage"
+        if (spellProto->SpellFamilyName == SPELLFAMILY_DRUID && spellProto->SpellFamilyFlags[0] & 0x00008800)
+            mechanicMask |= (1 << MECHANIC_BLEED);
+
+        if (mechanicMask)
+        {
+            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, [&filter, mechanicMask](AuraEffect const* aurEff) -> bool
+            {
+                if ((mechanicMask & uint64(UI64LIT(1) << (aurEff->GetMiscValue()))) && CountsAura(filter, aurEff))
+                    return true;
+                return false;
+            });
+        }
+
+        if (damagetype == DOT)
+        {
+            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_PERIODIC_DAMAGE_TAKEN, [&filter, spellProto](AuraEffect const* aurEff) -> bool
+            {
+                return (aurEff->GetMiscValue() & spellProto->GetSchoolMask()) && CountsAura(filter, aurEff);
+            });
+        }
+    }
+    else // melee attack
+    {
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_DAMAGE_FROM_CASTER, [&filter, attacker](AuraEffect const* aurEff) -> bool
+        {
+            return aurEff->GetCasterGUID() == attacker->GetGUID() && CountsAura(filter, aurEff);
+        });
+    }
+
+    if (AuraEffect const* cheatDeath = GetAuraEffect(45182, EFFECT_0); cheatDeath && CountsAura(filter, cheatDeath))
+        AddPct(TakenTotalMod, cheatDeath->GetAmount());
+
+    if (attType != RANGED_ATTACK)
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT, [&filter](AuraEffect const* aurEff) { return CountsAura(filter, aurEff); });
+    else
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT, [&filter](AuraEffect const* aurEff) { return CountsAura(filter, aurEff); });
+
+    return TakenTotalMod;
+}
+
+int32 Unit::MeleeDamageBonusTaken(Unit* attacker, int32 pdamage, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto /*= nullptr*/, SpellSchoolMask damageSchoolMask /*= SPELL_SCHOOL_MASK_NORMAL*/, AuraEffectFilter const& filter /*= nullptr*/)
 {
     if (pdamage == 0)
         return 0;
@@ -8553,66 +8665,7 @@ int32 Unit::MeleeDamageBonusTaken(Unit* attacker, int32 pdamage, WeaponAttackTyp
     if ((TakenFlatBenefit < 0) && (pdamage < -TakenFlatBenefit))
         return 0;
 
-    // Taken total percent damage auras
-    float TakenTotalMod = 1.0f;
-
-    // ..taken
-    TakenTotalMod *= GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, attacker->GetMeleeDamageSchoolMask());
-
-    // .. taken pct (special attacks)
-    if (spellProto)
-    {
-        // From caster spells
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER, [attacker, spellProto](AuraEffect const* aurEff) -> bool
-        {
-            return aurEff->GetCasterGUID() == attacker->GetGUID() && (aurEff->GetMiscValue() & spellProto->GetSchoolMask());
-        });
-
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER, [attacker, spellProto](AuraEffect const* aurEff) -> bool
-        {
-            return aurEff->GetCasterGUID() == attacker->GetGUID() && aurEff->IsAffectingSpell(spellProto);
-        });
-
-        // Mod damage from spell mechanic
-        uint64 mechanicMask = spellProto->GetAllEffectsMechanicMask();
-
-        // Shred, Maul - "Effects which increase Bleed damage also increase Shred damage"
-        if (spellProto->SpellFamilyName == SPELLFAMILY_DRUID && spellProto->SpellFamilyFlags[0] & 0x00008800)
-            mechanicMask |= (1 << MECHANIC_BLEED);
-
-        if (mechanicMask)
-        {
-            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, [mechanicMask](AuraEffect const* aurEff) -> bool
-            {
-                if (mechanicMask & uint64(UI64LIT(1) << (aurEff->GetMiscValue())))
-                    return true;
-                return false;
-            });
-        }
-
-        if (damagetype == DOT)
-        {
-            TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_PERIODIC_DAMAGE_TAKEN, [spellProto](AuraEffect const* aurEff) -> bool
-            {
-                return aurEff->GetMiscValue() & spellProto->GetSchoolMask();
-            });
-        }
-    }
-    else // melee attack
-    {
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_DAMAGE_FROM_CASTER, [attacker](AuraEffect const* aurEff) -> bool
-        {
-            return aurEff->GetCasterGUID() == attacker->GetGUID();
-        });
-    }
-
-    if (AuraEffect const* cheatDeath = GetAuraEffect(45182, EFFECT_0))
-        AddPct(TakenTotalMod, cheatDeath->GetAmount());
-
-    if (attType != RANGED_ATTACK)
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT);
-    else
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT);
+    float TakenTotalMod = MeleeTakenAuraMultiplier(attacker, attType, damagetype, spellProto, damageSchoolMask, filter);
 
     // Versatility
     if (Player* modOwner = GetSpellModOwner())
@@ -8620,24 +8673,6 @@ int32 Unit::MeleeDamageBonusTaken(Unit* attacker, int32 pdamage, WeaponAttackTyp
         // only 50% of SPELL_AURA_MOD_VERSATILITY for damage reduction
         float versaBonus = modOwner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY) / 2.0f;
         AddPct(TakenTotalMod, -(modOwner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_TAKEN) + versaBonus));
-    }
-
-    // Sanctified Wrath (bypass damage reduction)
-    if (TakenTotalMod < 1.0f)
-    {
-        SpellSchoolMask const attackSchoolMask = spellProto ? spellProto->GetSchoolMask() : damageSchoolMask;
-
-        float damageReduction = 1.0f - TakenTotalMod;
-        Unit::AuraEffectList const& casterIgnoreResist = attacker->GetAuraEffectsByType(SPELL_AURA_MOD_IGNORE_TARGET_RESIST);
-        for (AuraEffect const* aurEff : casterIgnoreResist)
-        {
-            if (!(aurEff->GetMiscValue() & attackSchoolMask))
-                continue;
-
-            AddPct(damageReduction, -aurEff->GetAmount());
-        }
-
-        TakenTotalMod = 1.0f - damageReduction;
     }
 
     float tmpDamage = float(pdamage + TakenFlatBenefit) * TakenTotalMod;
@@ -13123,11 +13158,22 @@ bool Unit::CanApplyResilience() const
     *damage -= target->GetDamageReduction(*damage);
 }
 
-int32 Unit::CalculateAOEAvoidance(int32 damage, uint32 schoolMask, bool npcCaster) const
+float Unit::AOEAvoidanceAuraMultiplier(uint32 schoolMask, bool npcCaster, AuraEffectFilter const& filter /*= nullptr*/) const
 {
-    damage = int32(float(damage) * GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask));
+    auto const avoids = [&filter, schoolMask](AuraEffect const* aurEff) { return (aurEff->GetMiscValue() & schoolMask) && CountsAura(filter, aurEff); };
+    float multiplier = GetTotalAuraMultiplier(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, avoids);
     if (npcCaster)
-        damage = int32(float(damage) * GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CREATURE_AOE_DAMAGE_AVOIDANCE, schoolMask));
+        multiplier *= GetTotalAuraMultiplier(SPELL_AURA_MOD_CREATURE_AOE_DAMAGE_AVOIDANCE, avoids);
+    return multiplier;
+}
+
+int32 Unit::CalculateAOEAvoidance(int32 damage, uint32 schoolMask, bool npcCaster, AuraEffectFilter const& filter /*= nullptr*/) const
+{
+    damage = int32(float(damage) * AOEAvoidanceAuraMultiplier(schoolMask, npcCaster, filter));
+
+    // Avoidance (the item tertiary stat): area damage taken reduced by the rating's percent
+    if (Player const* player = ToPlayer())
+        damage = CalculatePct(damage, std::max(0.0f, 100.0f - player->GetRatingBonusValue(CR_AVOIDANCE)));
 
     return damage;
 }
@@ -13140,10 +13186,13 @@ float Unit::MeleeSpellMissChance(Unit const* victim, WeaponAttackType attType, S
         return 0.f;
 
     //calculate miss chance
-    float missChance = victim->GetUnitMissChance();
+    bool const uncontrolledCreature = GetTypeId() == TYPEID_UNIT && !IsControlledByPlayer();
+    float missChance = uncontrolledCreature && victim->GetTypeId() == TYPEID_PLAYER
+        ? GetCreatureMissChance(int32(GetLevelForTarget(victim)) - int32(victim->GetLevelForTarget(this)))
+        : victim->GetUnitMissChance();
 
-    // melee attacks while dual wielding have +19% chance to miss
-    if (!spellInfo && haveOffhandWeapon() && attType != RANGED_ATTACK && !m_currentSpells[CURRENT_MELEE_SPELL]
+    // melee attacks while dual wielding have +19% chance to miss, a creature's own do not
+    if (!spellInfo && !uncontrolledCreature && haveOffhandWeapon() && attType != RANGED_ATTACK && !m_currentSpells[CURRENT_MELEE_SPELL]
         && !IsInFeralForm() && !HasAuraType(SPELL_AURA_IGNORE_DUAL_WIELD_HIT_PENALTY))
         missChance += 19.0f;
 
@@ -13820,12 +13869,18 @@ void Unit::UpdateHeight(float newZ)
 }
 
 // baseRage means damage taken when attacker = false
-int32 Unit::RewardRage(float baseRage)
+// bonusPct adds to the talents' bonuses (War Machine 262231)
+int32 Unit::RewardRage(float baseRage, float bonusPct /*= 0.0f*/)
 {
     float addRage = baseRage;
 
-    // talent who gave more rage on attack
-    AddPct(addRage, GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT));
+    // The specialization's own bonus (Protection, Arms and Fury Warrior) multiplies the sum of the others.
+    auto isSpecialization = [](AuraEffect const* aurEff)
+    {
+        return aurEff->GetId() == 137048 || aurEff->GetId() == 137049 || aurEff->GetId() == 137050;
+    };
+    AddPct(addRage, GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, isSpecialization));
+    AddPct(addRage, bonusPct + GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, [&](AuraEffect const* aurEff) { return !isSpecialization(aurEff); }));
 
     addRage *= sWorld->getRate(RATE_POWER_RAGE_INCOME);
 

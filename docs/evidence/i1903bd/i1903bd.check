@@ -1,0 +1,3 @@
+log Bots.log "dot_still_running: cast 470411 leaves periodic aura 188389" >= 1
+log Bots.log "dot_still_running: cast 12294 leaves" == 0
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 2

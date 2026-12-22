@@ -1,0 +1,6 @@
+db characters "SELECT COUNT(DISTINCT pull) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8" == 27
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8" == 101
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE spawn_id IN (12195014,12195047,12195048,12195049,12195091,12195092)" == 0
+log Server.log "Loaded 22 bot walk abilities \(0 refused\)" == 1
+log Server.log "Missing name" == 0
+log Server.log "did not pass Validate" == 47

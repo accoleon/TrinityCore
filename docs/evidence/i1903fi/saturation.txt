@@ -1,0 +1,58 @@
+windows of 10 s, by need (100k steps): windows; need, healing from others mean / 90th percentile, healer with overhealing, missing health M
+ by need
+   ours 0 3371    30    42 /   89    187  0.07
+   ours 1 722   144   135 /  198    297  0.29
+   ours 2 286   245   202 /  280    350  0.55
+   ours 3 126   333   236 /  346    378  0.78
+   ours 4 24   428   316 /  429    461  1.00
+   ours 5 3   520   371 /  365    472  1.33
+   ref 0 3    67   118 /  153    179  0.68
+   ref 1 13   158   161 /  202    312  0.63
+   ref 2 11   245   228 /  285    375  0.71
+   ref 3 8   345   288 /  314    460  0.69
+   ref 4 3   453   340 /  328    565  0.82
+ by missing health, 0.4M steps
+   ours 0 3997    52    56 /  130    204  0.08
+   ours 1 372   210   190 /  280    344  0.57
+   ours 2 125   257   239 /  335    378  0.97
+   ours 3 29   270   237 /  340    345  1.34
+   ours 4 7   281   273 /  355    369  1.72
+   ours 5 2   414   266 /  168    301  2.11
+   ref 0 9   214   206 /  369    330  0.31
+   ref 1 18   244   228 /  314    427  0.65
+   ref 2 9   244   193 /  323    296  0.96
+   ref 3 2   282   287 /  285    384  1.38
+windows of 20 s, by need (100k steps): windows; need, healing from others mean / 90th percentile, healer with overhealing, missing health M
+ by need
+   ours 0 1503    39    46 /   92    194  0.08
+   ours 1 492   138   131 /  177    283  0.31
+   ours 2 79   238   213 /  264    358  0.54
+   ours 3 5   317   249 /  257    388  0.89
+   ref 0 1    89   164 /  164    209  0.91
+   ref 1 11   167   152 /  168    297  0.67
+   ref 2 14   244   240 /  316    400  0.64
+   ref 3 10   345   288 /  319    469  0.76
+ by missing health, 0.4M steps
+   ours 0 1857    58    62 /  126    212  0.10
+   ours 1 199   165   162 /  235    306  0.54
+   ours 2 21   212   199 /  264    321  0.92
+   ours 3 2   242   210 /  156    326  1.38
+   ref 0 3   241   243 /  275    357  0.33
+   ref 1 24   238   218 /  319    393  0.61
+   ref 2 7   255   227 /  271    357  0.98
+   ref 3 2   286   269 /  230    381  1.26
+windows of 40 s, by need (100k steps): windows; need, healing from others mean / 90th percentile, healer with overhealing, missing health M
+ by need
+   ours 0 641    45    49 /   85    198  0.08
+   ours 1 175   131   128 /  165    282  0.30
+   ours 2 18   227   220 /  243    352  0.52
+   ref 1 6   176   161 /  178    268  0.76
+   ref 2 20   248   237 /  269    393  0.65
+   ref 3 6   330   277 /  293    484  0.81
+ by missing health, 0.4M steps
+   ours 0 782    60    63 /  118    214  0.11
+   ours 1 50   160   157 /  220    294  0.53
+   ours 2 2   208   205 /  145    321  1.02
+   ref 0 1   237   251 /  251    362  0.39
+   ref 1 22   244   227 /  274    403  0.59
+   ref 2 9   266   236 /  276    350  0.99

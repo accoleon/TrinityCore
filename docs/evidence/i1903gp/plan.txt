@@ -1,0 +1,32 @@
+a gather with a death costs further s, members: {'1-7': (88, 2.0), '8+': (132, 3.6)}
+of the gathers with a death lost, and the share of their creatures left alive: {'1-7': '23/119, 0.73', '8+': '36/53, 0.67'}
+1. before: 34 decisions, 305 creatures, 11.8 s a creature, expected gathers with a death 17.5 = 5.7 per 100 creatures, members lost 27 per 100, with the deaths' cost 25.6 s a creature; sizes {('12+', '-'): 6, ('1-7', '-'): 2, ('12+', 'Spirit'): 5, ('8-11', '-'): 4, ('8-11', 'Spirit'): 6, ('1-7', 'Spirit'): 11}
+1. now: 34 decisions, 289 creatures, 12.0 s a creature, expected gathers with a death 16.9 = 5.9 per 100 creatures, members lost 28 per 100, with the deaths' cost 26.4 s a creature; sizes {('8-11', '-'): 8, ('1-7', '-'): 2, ('12+', '-'): 1, ('12+', 'Spirit'): 8, ('8-11', 'Spirit'): 6, ('1-7', 'Spirit'): 9}
+recorded, route pull 12 dead, s: {'ua': 638, 'ub': 575, 'uc': 627, 'ud': 475, 'ue': 641, 'uf': 1009}
+the fresh party {'d1': 721939.72, 'a': 0.6, 'rt': 0.28, 'ro': 1.0, 'ot': 1.0, 'oo': 1.0, 'heal': 201535.08, 'draw': 50.8, 'lust': 1, 'burst': 1.0}
+the party at route pull 10 {'d1': 816964.35, 'a': 0.61, 'rt': 0.37, 'ro': 1.02, 'ot': 1.22, 'oo': 0.6, 'heal': 270648.93, 'draw': 13.45, 'lust': 0, 'burst': 0.33}
+route pulls 1-9: GG GG G MYY MSSYY G S Te S | 10-12: GMTeYY GSTe MYYYY GGTeTe
+2. the first gather, others 16 | projected kill s, first end s | healing needed (x) | chance of a first death, members lost
+   Spirit from the start            all others                                 17: 152, 33 other | None | 98%, 6.4
+   Spirit from the start            the largest prefix that lives without it   14: 124, 33 other | None | 88%, 5.3
+   Spirit at 10 s (the reference)   all others                                 17: 152, 33 other | None | 98%, 6.3
+   Spirit at 10 s (the reference)   the largest prefix that lives without it   14: 124, 33 other | None | 87%, 5.2
+   Spirit at 20 s                   all others                                 17: 152, 33 other | None | 97%, 6.3
+   Spirit at 20 s                   the largest prefix that lives without it   14: 124, 33 other | None | 85%, 5.0
+   Spirit at 30 s                   all others                                 17: 152, 33 other | None | 97%, 6.2
+   Spirit at 30 s                   the largest prefix that lives without it   14: 124, 33 other | None | 83%, 4.8
+   Spirit at 42 s (recorded)        all others                                 17: 152, 42 other | None | 95%, 6.1
+   Spirit at 42 s (recorded)        the largest prefix that lives without it   14: 125, 42 other | None | 75%, 4.1
+   kept out                         all others                                 16: 144, 42 other | None | 68%, 3.6
+   kept out                         the largest prefix that lives without it   13: 115, lives | 0.25 | 47%, 2.2
+to the end of route pull 12 (kills, 25 s of walks a gather after the first; + the deaths' cost):
+   the Spirit from the start, all     17+13+4                376 s, no death at all 0%, members lost 11.9, with the deaths' cost 1006 s
+   the Spirit at 10 s, all            17+13+4                376 s, no death at all 0%, members lost 11.9, with the deaths' cost 1005 s
+   it walks in at 42 s (recorded)     17+13+4                376 s, no death at all 1%, members lost 11.6, with the deaths' cost 991 s
+   kept out, as the rule sizes, then alone 13+3+1+13+4            512 s, no death at all 4%, members lost 8.3, with the deaths' cost 931 s
+   kept out, all others, then alone   16+1+13+4              452 s, no death at all 3%, members lost 9.6, with the deaths' cost 949 s
+   as the rule splits all of 1-9      13+4+13+4              456 s, no death at all 3%, members lost 8.6, with the deaths' cost 886 s
+   the Spirit first and alone, then the others 1+13+3+13+4            506 s, no death at all 4%, members lost 8.7, with the deaths' cost 948 s
+   kept out, at most 13 a gather, then alone 13+3+1+13+4            512 s, no death at all 4%, members lost 8.3, with the deaths' cost 931 s
+   kept out, at most 11 a gather, then alone 8+8+1+8+9              512 s, no death at all 12%, members lost 6.6, with the deaths' cost 830 s
+   kept out, at most  8 a gather, then alone 8+8+1+8+5+4            567 s, no death at all 13%, members lost 6.0, with the deaths' cost 855 s

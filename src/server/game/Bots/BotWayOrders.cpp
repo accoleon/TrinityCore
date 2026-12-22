@@ -1,0 +1,418 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotWayOrders.h"
+#include "BotAI.h"
+#include "BotDungeonMgrInternal.h"
+#include "BotEventLog.h"
+#include "BotGateOrders.h"
+#include "BotInstanceController.h"
+#include "BotPerf.h"
+#include "BotPullChainOrders.h"
+#include "BotShelterOrders.h"
+#include "BotSteer.h"
+#include "BotWayRules.h"
+#include "ChaseMovementGenerator.h"
+#include "Creature.h"
+#include "Map.h"
+#include "MotionMaster.h"
+#include "MoveSpline.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "Timer.h"
+#include <algorithm>
+#include <cmath>
+
+namespace
+{
+    using Run = BotInstanceController::Run;
+    using Member = Run::WayMember;
+    using BotWayRules::Body;
+    using BotWayRules::Meeting;
+
+    /// How often the run's creatures are read, a member's walk is tested, and a standing member looks for a way again.
+    constexpr uint32 READ_MS = 500;
+    constexpr uint32 TEST_MS = 200;
+    constexpr uint32 HOLD_TEST_MS = 400;
+    /// The creatures read lie within this of the member that asks.
+    constexpr float READ_YD = 150.0f;
+    constexpr float PATROL_SEC = 15.0f;
+    /// A waypoint is passed within this.
+    constexpr float REACHED_YD = 2.0f;
+    /// A walk to a waypoint longer than this many times the straight line leads somewhere else.
+    constexpr float DETOUR_STRETCH = 1.6f;
+    constexpr float DETOUR_SLACK_YD = 4.0f;
+    /// One stay of the lane at most, the way round and the waits in it.
+    constexpr uint32 OWN_MAX_MS = 15000;
+
+    /// The run whose member \a bot is walked by the lane: a living member of a keystone run beside its living tank, not the
+    /// tank and not the member ordered to tag a creature.
+    BotRunRef RunFor(Player* bot)
+    {
+        if (!bot || !bot->IsAlive() || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
+            return {};
+        BotRunRef entry = BotRunRef::OfBot(bot->GetGUID());
+        if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || !entry->PullRoute.KeyLevel || entry->Wipe || entry->Ending
+            || entry->Tank.IsEmpty() || entry->Tank == bot->GetGUID())
+            return {};
+        Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
+        if (!tank || !tank->IsAlive() || BotPullChainOrders::Tagging(bot))
+            return {};
+        return entry;
+    }
+
+    /// The creatures nobody has pulled round \a bot, read once per `READ_MS` for the run.
+    std::vector<Body> const& Bodies(Player* bot, Run& run, uint32 now)
+    {
+        Run::WayState& way = run.Way;
+        if (way.ReadMs && getMSTimeDiff(way.ReadMs, now) < READ_MS && bot->GetExactDist2d(way.ReadX, way.ReadY) < READ_YD / 3.0f)
+            return way.Bodies;
+        way.ReadMs = now ? now : 1;
+        way.ReadX = bot->GetPositionX();
+        way.ReadY = bot->GetPositionY();
+        way.Bodies.clear();
+        for (auto const& [spawnId, creature] : bot->GetMap()->GetCreatureBySpawnIdStore())
+        {
+            if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || bot->GetExactDist2d(creature) > READ_YD
+                || !creature->HasReactState(REACT_AGGRESSIVE) || creature->IsCivilian() || creature->IsNeutralToAll()
+                || !BotDungeonDetail::IsFightableHostile(bot, creature))
+                continue;
+            Body body;
+            body.Id = spawnId;
+            if (uint32 const path = BotDungeonDetail::PatrolPathOf(creature))
+                body.Places = BotDungeonDetail::PatrolTrackOf(creature, path, PATROL_SEC);
+            // A formation's track is its leader's: the creature keeps its place beside it.
+            if (body.Places.empty())
+                body.Places.push_back({ creature->GetPositionX(), creature->GetPositionY(), 0.0f, creature->GetPositionZ() });
+            else
+            {
+                float const dx = creature->GetPositionX() - body.Places[0].X, dy = creature->GetPositionY() - body.Places[0].Y;
+                for (BotPatrolRules::TrackPoint& at : body.Places)
+                {
+                    at.X += dx;
+                    at.Y += dy;
+                }
+            }
+            body.Radius = BotDungeonDetail::AggroRadius(creature, bot);
+            body.Radius += body.Margin();
+            way.Bodies.push_back(std::move(body));
+        }
+        return way.Bodies;
+    }
+
+    Creature* CreatureOf(Player* bot, uint64 spawnId)
+    {
+        auto const range = bot->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawnId);
+        for (auto it = range.first; it != range.second; ++it)
+            if (Creature* const creature = it->second; creature && creature->IsInWorld() && creature->IsAlive())
+                return creature;
+        return nullptr;
+    }
+
+    /// Whether a place of a walk counts: the creature is still out of combat, not let go, and sees the member there.
+    auto CountsFor(Player* bot, Member const& member, uint32 now)
+    {
+        return [bot, &member, now](Body const& body, BotPatrolRules::TrackPoint const& at, BotWayRules::Step const& step)
+        {
+            if (member.LetGo == body.Id && getMSTimeDiff(member.LetGoMs, now) < BotWayRules::LET_GO_MS)
+                return false;
+            Creature const* const creature = CreatureOf(bot, body.Id);
+            return creature && !creature->IsInCombat() && bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), at.X, at.Y, at.Z + 2.0f,
+                step.X, step.Y, step.Z + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+        };
+    }
+
+    float SpeedOf(Player const* bot)
+    {
+        return std::max(7.0f, bot->GetSpeed(MOVE_RUN));
+    }
+
+    /// What is left of \a bot's running spline.
+    std::vector<BotWayRules::Step> SplineLeft(Player const* bot)
+    {
+        std::vector<BotWayRules::Step> way{ { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() } };
+        auto const& points = bot->movespline->GetPathPoints();
+        for (std::size_t i = std::size_t(std::max(0, bot->movespline->currentPathIdx())) + 1; i < points.size(); ++i)
+            way.push_back({ points[i].x, points[i].y, points[i].z });
+        return way;
+    }
+
+    /// \a bot's walk to (\a x, \a y, \a z) as `BotSteer` would lead it.
+    std::vector<BotWayRules::Step> WalkTo(Player* bot, float x, float y, float z)
+    {
+        std::vector<BotWayRules::Step> way{ { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() } };
+        Movement::PointsArray points;
+        if (BotSteer::WalkedPath(bot, x, y, z, points))
+            for (G3D::Vector3 const& p : points)
+                way.push_back({ p.x, p.y, p.z });
+        else
+            way.push_back({ x, y, z });
+        return way;
+    }
+
+    /// The unit \a bot's chase leads to, null when it walks to a point.
+    Unit* ChaseTarget(Player const* bot)
+    {
+        MovementGenerator const* const active = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+        if (!active || active->GetMovementGeneratorType() != CHASE_MOTION_TYPE)
+            return nullptr;
+        return static_cast<ChaseMovementGenerator const*>(active)->GetTarget();
+    }
+
+    void Row(Player* bot, Run const& run, Member& member, char const* result, Body const* body, Meeting const* meeting)
+    {
+        // One row per answer about one creature: a way round is walked in many points.
+        uint64 const id = body ? body->Id : 0;
+        if (member.LogResult == result && member.LogBody == id)
+            return;
+        member.LogResult = result;
+        member.LogBody = id;
+        BotEvent ev("Group", "way", "round");
+        ev.Bot(bot).By("framework");
+        GroupJoinKey(ev, run.Group, run.InstanceId);
+        Creature const* const creature = body ? CreatureOf(bot, id) : nullptr;
+        ev.Str("result", result).Str("walk", member.Walk).UInt("spawn_id", uint32(id)).UInt("entry", creature ? creature->GetEntry() : 0)
+            .Bool("patrol", body && body->Walks()).Real("radius_yd", body ? body->Radius : 0.0f).Real("at_yd", meeting ? meeting->AtYd : 0.0f)
+            .Real("creature_yd", creature ? bot->GetExactDist2d(creature) : -1.0f).Real("goal_x", member.GoalX).Real("goal_y", member.GoalY)
+            .Real("way_x", member.WayX).Real("way_y", member.WayY).Bool("in_combat", bot->IsInCombat())
+            .UInt("ms", getMSTimeDiff(member.SinceMs, getMSTime())).Emit();
+    }
+
+    /// The lane gives the bot's feet back; the layer that walked it issues its walk again.
+    bool Release(Player* bot, Run const& run, Member& member, char const* result, Body const* body = nullptr)
+    {
+        Row(bot, run, member, result, body, nullptr);
+        uint64 const letGo = member.LetGo;
+        uint32 const letGoMs = member.LetGoMs;
+        member = Member();
+        member.LetGo = letGo;
+        member.LetGoMs = letGoMs;
+        BotSteer::Forget(bot->GetGUID());
+        return false;
+    }
+
+    void Stand(Player* bot)
+    {
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != IDLE_MOTION_TYPE)
+            bot->GetMotionMaster()->MoveIdle();
+        if (bot->isMoving())
+            bot->StopMoving();
+    }
+
+    /// Whether \a bot can walk to (\a x, \a y) now without meeting anything, \a lessYd off each radius; its height in \a z.
+    bool WalksClear(Player* bot, std::vector<Body> const& bodies, Member const& member, uint32 now, float x, float y, float& z, float lessYd)
+    {
+        z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z + 5.0f, true, 20.0f);
+        if (!std::isfinite(z) || z <= INVALID_HEIGHT)
+            return false;
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+            return false;
+        std::vector<BotWayRules::Step> way;
+        for (G3D::Vector3 const& p : path.GetPath())
+            way.push_back({ p.x, p.y, p.z });
+        return BotWayRules::LengthOf(way) <= bot->GetExactDist2d(x, y) * DETOUR_STRETCH + DETOUR_SLACK_YD
+            && BotWayRules::FirstMeeting(way, SpeedOf(bot), bodies, CountsFor(bot, member, now), lessYd).Body < 0;
+    }
+}
+
+bool BotWayOrders::Leads(Run const& run, ObjectGuid member)
+{
+    auto const led = run.Way.Members.find(member);
+    return led != run.Way.Members.end() && led->second.SinceMs != 0;
+}
+
+bool BotWayOrders::Owns(Player* bot)
+{
+    BotRunRef const entry = RunFor(bot);
+    if (!entry)
+        return false;
+    Run& run = *entry;
+    uint32 const now = getMSTime();
+    Member& member = run.Way.Members[bot->GetGUID()];
+    bool const own = member.SinceMs != 0;
+    if (bot->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_JUMPING | UNIT_STATE_CHARGING)
+        || bot->IsFalling() || bot->GetTransport() || bot->GetVehicle())
+        return own ? Release(bot, run, member, "moved") : false;
+    // An errand given, changed or withdrawn (`BotGateOrders`) makes the goal of the walk the lane leads another one.
+    uint64 const errand = BotGateOrders::ErrandOf(*entry.Controller(), run, bot);
+    if (own && errand != member.Errand)
+        return Release(bot, run, member, "errand");
+
+    bool const walking = bot->movespline->Initialized() && !bot->movespline->Finalized() && !bot->movespline->isParabolic();
+    if (!own)
+    {
+        if (!walking || (member.SplineId == bot->movespline->GetId() && getMSTimeDiff(member.TestMs, now) < TEST_MS))
+            return false;
+    }
+    else if (getMSTimeDiff(member.TestMs, now) < (walking ? TEST_MS : HOLD_TEST_MS) && (walking || member.Holds))
+        return true;
+    member.TestMs = now ? now : 1;
+    member.SplineId = bot->movespline->GetId();
+
+    BotPerf::Scope const scope(BotPerf::Id::MemberWay);
+    std::vector<Body> const& bodies = Bodies(bot, run, now);
+    if (bodies.empty())
+        return own ? Release(bot, run, member, "clear") : false;
+    auto const counts = CountsFor(bot, member, now);
+    float const speed = SpeedOf(bot);
+
+    std::vector<BotWayRules::Step> way;
+    if (!own)
+    {
+        way = SplineLeft(bot);
+        if (BotWayRules::FirstMeeting(way, speed, bodies, counts).Body < 0)
+            return false;
+        Unit const* const chased = ChaseTarget(bot);
+        member.Errand = errand;
+        member.GoalX = way.back().X;
+        member.GoalY = way.back().Y;
+        member.GoalZ = way.back().Z;
+        member.Target = chased ? chased->GetGUID() : ObjectGuid::Empty;
+        member.Walk = chased ? "chase" : "point";
+    }
+    else
+    {
+        if (!member.Target.IsEmpty())
+        {
+            Unit const* const chased = ObjectAccessor::GetUnit(*bot, member.Target);
+            if (!chased || !chased->IsAlive())
+                return Release(bot, run, member, "target_gone");
+            member.GoalX = chased->GetPositionX();
+            member.GoalY = chased->GetPositionY();
+            member.GoalZ = chased->GetPositionZ();
+        }
+        // On its way to a waypoint that stays clear.
+        if (!member.Holds && walking && bot->GetExactDist2d(member.WayX, member.WayY) > REACHED_YD
+            && BotWayRules::FirstMeeting(SplineLeft(bot), speed, bodies, counts, member.LessYd).Body < 0)
+            return true;
+        if (getMSTimeDiff(member.SinceMs, now) >= OWN_MAX_MS)
+            return Release(bot, run, member, "too_long");
+    }
+    // The whole walk from here: what it meets, each where it is met.
+    if (own)
+        way = WalkTo(bot, member.GoalX, member.GoalY, member.GoalZ);
+    Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts);
+    if (first.Body < 0)
+        return Release(bot, run, member, "clear");
+    std::vector<Body> rest = bodies;
+    std::vector<BotPullApproach::Threat> met, beside;
+    for (Meeting next = first; next.Body >= 0; next = BotWayRules::FirstMeeting(way, speed, rest, counts))
+    {
+        met.push_back({ next.Place.X, next.Place.Y, rest[next.Body].Radius, rest[next.Body].Id });
+        rest.erase(rest.begin() + next.Body);
+    }
+    for (Body const& body : rest)
+        if (!body.Walks() && std::fabs(body.Places[0].Z - bot->GetPositionZ()) <= BotWayRules::FLOOR_YD)
+            beside.push_back({ body.Places[0].X, body.Places[0].Y, body.Radius, body.Id });
+    Body const& blocker = bodies[first.Body];
+
+    // The end of the walk lies in reach of a creature that stands there: a chase's stand is the melee gate's to choose, and a
+    // shelter from a hazard about to start is entered.
+    bool const into = std::any_of(met.begin(), met.end(), [&](BotPullApproach::Threat const& t)
+        { return std::hypot(way.back().X - t.X, way.back().Y - t.Y) < t.Radius; });
+    if (into && (!member.Target.IsEmpty() || BotShelterOrders::EntersNow(bot)))
+        return own ? Release(bot, run, member, "into", &blocker) : false;
+    if (!own)
+        member.SinceMs = now ? now : 1;
+
+    auto const walk = [&](char const* result, float x, float y, float z, float lessYd)
+    {
+        member.WayX = x;
+        member.WayY = y;
+        member.Holds = false;
+        member.HoldMs = 0;
+        member.LessYd = lessYd;
+        BotSteer::MoveTo(bot, x, y, z, "way_round");
+        member.SplineId = bot->movespline->GetId();
+        Row(bot, run, member, result, &blocker, &first);
+        return true;
+    };
+    for (BotPullApproach::Point const& p : BotWayRules::RoundPoints(way, met, beside, REACHED_YD))
+        if (float z = bot->GetPositionZ(); WalksClear(bot, bodies, member, now, p.first, p.second, z, 0.5f))
+            return walk("round", p.first, p.second, z, 0.5f);
+    // The tank walked its trail and woke nothing: the newest point of it the member reaches, nearer the walk's end than here.
+    uint32 tried = 0;
+    float const hereYd = bot->GetExactDist2d(member.GoalX, member.GoalY);
+    for (auto it = run.Trail.rbegin(); it != run.Trail.rend() && tried < 4; ++it)
+    {
+        float const yd = bot->GetExactDist2d((*it)[0], (*it)[1]);
+        if (yd <= REACHED_YD || yd > 40.0f || std::hypot((*it)[0] - member.GoalX, (*it)[1] - member.GoalY) > hereYd - REACHED_YD)
+            continue;
+        ++tried;
+        if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD))
+            return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
+    }
+    // No way round: it walks on while the creature is far, and stands before it.
+    if (first.AtYd > BotWayRules::HOLD_YD)
+    {
+        if (own)
+            return Release(bot, run, member, "walks_on", &blocker);
+        member.SinceMs = 0;
+        return false;
+    }
+    if (!member.HoldMs)
+        member.HoldMs = now ? now : 1;
+    if (getMSTimeDiff(member.HoldMs, now) >= BotWayRules::HOLD_MAX_MS)
+    {
+        member.LetGo = blocker.Id;
+        member.LetGoMs = now ? now : 1;
+        return Release(bot, run, member, "gave_up", &blocker);
+    }
+    // A patrol that walks on into the place the member stands at: it steps back to one that stays free, the nearest first.
+    if (BotWayRules::PatrolReaches(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, BotWayRules::STAND_FREE_SEC))
+    {
+        constexpr uint32 Bearings = 8;
+        float const away = std::atan2(bot->GetPositionY() - first.Place.Y, bot->GetPositionX() - first.Place.X);
+        for (float const yd : { 6.0f, 12.0f, 18.0f })
+            for (uint32 b = 0; b < Bearings; ++b)
+            {
+                // Straight away from the meeting first, then to either side in turn.
+                float const angle = away + float(M_PI) * 2.0f / float(Bearings) * float((b + 1) / 2) * (b % 2 ? 1.0f : -1.0f);
+                float const x = bot->GetPositionX() + yd * std::cos(angle);
+                float const y = bot->GetPositionY() + yd * std::sin(angle);
+                float z = bot->GetPositionZ();
+                if (!WalksClear(bot, bodies, member, now, x, y, z, 0.5f) || BotWayRules::PatrolReaches(bodies, { x, y, z }, BotWayRules::STAND_FREE_SEC))
+                    continue;
+                uint32 const holdMs = member.HoldMs;
+                walk("back", x, y, z, 0.5f);
+                member.HoldMs = holdMs;
+                return true;
+            }
+    }
+    member.Holds = true;
+    member.WayX = bot->GetPositionX();
+    member.WayY = bot->GetPositionY();
+    Stand(bot);
+    Row(bot, run, member, "hold", &blocker, &first);
+    return true;
+}
+
+Creature* BotWayOrders::Wakes(Player* bot, float x, float y, float z)
+{
+    BotRunRef const entry = RunFor(bot);
+    if (!entry)
+        return nullptr;
+    uint32 const now = getMSTime();
+    std::vector<Body> const& bodies = Bodies(bot, *entry, now);
+    Member const none;
+    // A leap or a charge covers the way faster than a run.
+    Meeting const meeting = BotWayRules::FirstMeeting({ { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { x, y, z } },
+        3.0f * SpeedOf(bot), bodies, CountsFor(bot, none, now));
+    return meeting.Body < 0 ? nullptr : CreatureOf(bot, bodies[meeting.Body].Id);
+}

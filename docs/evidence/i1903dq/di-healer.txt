@@ -1,0 +1,38 @@
+== Healer: per-second timeline, heal targets, proactive casts, the projection against actual damage
+source: reference Rq8vjW6TXLaMwYPA#1 healer Shaman-Restoration: DamageTaken/Friendlies, Healing/Friendlies, Casts/Friendlies 14.3-62 s (gather 1: begin 16.3 s, stand 31 s (detected); window 28-60 s)
+source: ours 7fd687f4fe8069ea runs 7: the healer's Combat.heal.cast (the projection the heal pick read), Combat.heal.done, Combat.rotation.cast_verified, the members' Combat.damage.taken; 0 parties, chain begin - 2 s to stand + 31 s
+source: projection check: the pick's numbers against the target's damage in the next 2.5 s (`original`, pool ticks out) and the health removed (pool ticks in), % of max health; taken = amount + absorbed, pool ticks out
+headline: proactive share ref 0.20; proactive share ours -
+
+-- Per-second timeline from the stand (2-s means; ours median over the parties)
+s from stand  ref party taken /s  ref healer effective /s  ours party taken /s  ours healer effective /s
+-6..-4                      0.00                     0.00                    -                         -
+-4..-2                    248.3k                   6307.0                    -                         -
+-2..+0                     1.02M                   155.9k                    -                         -
++0..+2                     1.57M                   432.9k                    -                         -
++2..+4                     1.27M                   151.2k                    -                         -
++4..+6                     1.41M                   246.7k                    -                         -
++6..+8                     1.03M                    80.7k                    -                         -
++8..+10                    3.06M                    1.08M                    -                         -
++10..+12                   1.82M                   801.2k                    -                         -
++12..+14                   2.39M                   691.3k                    -                         -
++14..+16                   2.70M                   159.1k                    -                         -
++16..+18                   2.39M                   451.7k                    -                         -
++18..+20                   2.48M                   224.9k                    -                         -
++20..+22                   3.26M                   386.7k                    -                         -
++22..+24                   1.66M                   131.0k                    -                         -
++24..+26                   2.02M                   396.0k                    -                         -
++26..+28                   3.79M                   386.8k                    -                         -
++28..+30                   1.39M                   133.1k                    -                         -
+
+-- Heal targets, stand 0-30 s: share of the healer's effective healing by target role
+role    reference  ours
+tank         0.16     -
+healer       0.61     -
+dps          0.23     -
+
+-- Casts on a target at 90% health or more (proactive), stand 0-30 s
+side       proactive  casts with a known target health  share
+reference          4                                20   0.20
+ours               0                                 0      -
+

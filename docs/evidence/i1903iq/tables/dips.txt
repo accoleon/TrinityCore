@@ -1,0 +1,12 @@
+without one
+  health 0-5 %: alone 3 dead of 3, a second member as low 2 dead of 3
+  health 5-10 %: alone 2 dead of 5, a second member as low 5 dead of 6
+  health 10-15 %: alone 12 dead of 20, a second member as low 8 dead of 14
+  health 15-20 %: alone 21 dead of 62, a second member as low 8 dead of 33
+  health 20-25 %: alone 22 dead of 126, a second member as low 14 dead of 59
+with a raid cooldown near
+  health 0-5 %: alone 2 dead of 2, a second member as low 1 dead of 1
+  health 5-10 %: alone 0 dead of 0, a second member as low 1 dead of 1
+  health 10-15 %: alone 2 dead of 8, a second member as low 0 dead of 5
+  health 15-20 %: alone 4 dead of 39, a second member as low 2 dead of 12
+  health 20-25 %: alone 2 dead of 78, a second member as low 3 dead of 38

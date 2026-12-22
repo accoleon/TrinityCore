@@ -1,0 +1,144 @@
+pulls 8 seconds until the first death pa:263 pf:212 pd:237 pb:254 pc:158 pe:239 ph:226 pg:211 ; reference kill 237 s
+
+== Brewmaster: ours 104k a second, reference 111k, lost 7k
+Tiger Palm                      12.7   12.6    137k  47%   28.9k |  11.7   11.7    182k  41%   35.5k |    6.6k
+Coalescence                      0.0   31.2      6k   0%    3.3k |   0.0   46.0      8k   0%    6.2k |    2.9k
+Empty Barrel                     0.0    3.8     66k  34%    4.2k |   0.0    4.9     73k  47%    5.9k |    1.7k
+melee                            0.0   14.6     13k  43%    3.2k |   0.0   16.6     16k  51%    4.4k |    1.2k
+Harmonic Surge                   0.0    6.8     51k  38%    5.8k |   0.0   10.5     40k  41%    7.0k |    1.2k
+Breath of Fire                   8.9   37.3      7k  40%    4.4k |  10.4   39.3      9k  44%    5.6k |    1.1k
+Keg Smash                       10.0   10.0     50k  35%    8.3k |  10.4   10.4     54k  48%    9.3k |    1.1k
+Aflame                           0.0   34.9      3k  40%    1.6k |   0.0   47.2      3k  41%    2.4k |    0.8k
+Dragonfire Brew                  0.0   14.1      4k  40%    1.0k |   0.0   17.8      5k  45%    1.5k |    0.5k
+Expel Harm                       0.2    0.0      0k   0%    0.0k |   0.4    0.4     31k   0%    0.2k |    0.2k
+Blackout Kick                   10.9   10.9     45k  40%    8.2k |  11.5   11.2     45k  38%    8.4k |    0.2k
+Detox                            2.3    0.0      0k   0%    0.0k |   0.7    0.0      0k   0%    0.0k |    0.0k
+Celestial Infusion               2.5    0.0      0k   0%    0.0k |   2.4    0.0      0k   0%    0.0k |    0.0k
+Roll                             0.0    0.0      0k   0%    0.0k |   3.7    0.0      0k   0%    0.0k |    0.0k
+Purifying Brew                   8.7    0.0      0k   0%    0.0k |   8.5    0.0      0k   0%    0.0k |    0.0k
+Harpoon                          0.0    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Tiger's Lust                     0.0    0.0      0k   0%    0.0k |   1.3    0.0      0k   0%    0.0k |    0.0k
+Spear Hand Strike                0.0    0.0      0k   0%    0.0k |   1.4    0.0      0k   0%    0.0k |    0.0k
+Voracious Heart of Ula'tek       0.0    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Invoke Niuzao, the Black Ox      0.5    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Black Ox Brew                    1.0    0.0      0k   0%    0.0k |   1.0    0.0      0k   0%    0.0k |    0.0k
+Special Delivery                 0.0   11.0     12k  44%    2.3k |   0.0   10.4     12k  44%    2.2k |   -0.1k
+Overwhelming Force               0.0   23.5     24k   0%    9.3k |   0.0   19.9     27k   0%    8.8k |   -0.5k
+Chi Burst                        1.5    1.5     91k  49%    2.2k |   0.8    0.8    105k  70%    1.4k |   -0.9k
+Purified Spirit                  0.0    4.1     45k   0%    3.0k |   0.0    2.7     31k   0%    1.4k |   -1.6k
+Aspect of Harmony                0.0   36.4     18k   0%   10.9k |   0.0   28.6     13k   0%    6.2k |   -4.7k
+
+== Restoration: ours 19k a second, reference 23k, lost 5k
+Lightning Bolt                   0.0    0.0     85k   0%    0.0k |   2.4    1.3    106k  21%    2.3k |    2.3k
+Lava Burst                       2.1    1.8    160k 100%    4.9k |   2.8    2.3    174k 100%    6.7k |    1.7k
+Acid Rain                        0.0   31.2     21k  35%   11.1k |   0.0   31.9     23k  42%   12.1k |    1.0k
+Stormstream Totem                1.6    0.0      0k   0%    0.0k |   1.6    0.0      0k   0%    0.0k |    0.0k
+Spirit Walk                      0.0    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Totemic Projection               2.0    0.0      0k   0%    0.0k |   2.2    0.0      0k   0%    0.0k |    0.0k
+Nature's Swiftness               1.1    0.0      0k   0%    0.0k |   1.1    0.0      0k   0%    0.0k |    0.0k
+Healing Tide Totem               0.5    0.0      0k   0%    0.0k |   0.4    0.0      0k   0%    0.0k |    0.0k
+Blood Fury                       0.5    0.0      0k   0%    0.0k |   0.4    0.0      0k   0%    0.0k |    0.0k
+Poison Cleansing Totem           0.5    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Riptide                          9.0    0.0      0k   0%    0.0k |   7.0    0.0      0k   0%    0.0k |    0.0k
+Surging Totem                    1.6    0.0      0k   0%    0.0k |   2.1    0.0      0k   0%    0.0k |    0.0k
+Astral Shift                     0.3    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Wind Shear                       0.0    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Chain Heal                      10.4    0.0      0k   0%    0.0k |   9.4    0.0      0k   0%    0.0k |    0.0k
+Ghost Wolf                       0.0    0.0      0k   0%    0.0k |   1.0    0.0      0k   0%    0.0k |    0.0k
+Wind Rush Totem                  0.0    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Healing Wave                     5.2    0.0      0k   0%    0.0k |   4.4    0.0      0k   0%    0.0k |    0.0k
+Unleash Life                     1.9    0.0      0k   0%    0.0k |   1.6    0.0      0k   0%    0.0k |    0.0k
+Harpoon                          0.0    0.0      0k   0%    0.0k |   2.3    0.0      0k   0%    0.0k |    0.0k
+Healing Stream Totem             3.7    0.0      0k   0%    0.0k |   2.5    0.0      0k   0%    0.0k |    0.0k
+Spiritwalker's Grace             0.5    0.0      0k   0%    0.0k |   0.4    0.0      0k   0%    0.0k |    0.0k
+Flame Shock                      1.6   18.5      6k  40%    1.9k |   4.6   13.8      7k  48%    1.6k |   -0.3k
+
+== Arms: ours 224k a second, reference 259k, lost 35k
+Spell Reflection                 1.5    0.0      0k   0%    0.0k |   1.6    1.3    740k   0%   16.0k |   16.0k
+Heroic Strike                    5.3    5.3    157k  58%   13.8k |   4.9    6.6    197k  76%   21.6k |    7.8k
+Slayer's Strike                  0.0   10.5    120k  49%   21.0k |   0.0   14.3    114k  54%   27.2k |    6.2k
+Slam                             2.5    2.5     68k  59%    2.8k |   1.4    3.8    102k  79%    6.5k |    3.7k
+Cleave                           3.6    3.3     43k  46%    2.4k |   6.0    5.7     62k  52%    5.9k |    3.5k
+Deep Wounds                      0.0   58.2     14k  47%   13.7k |   0.0   58.5     17k  46%   16.3k |    2.6k
+Overpower                        7.5    7.5    154k  47%   19.2k |   8.2    8.2    147k  48%   20.2k |    1.0k
+Execute                         12.0   12.0    165k  66%   32.9k |  13.4   13.4    150k  71%   33.7k |    0.7k
+Bladestorm                       1.7   15.7     71k  45%   18.4k |   2.3   22.1     52k  43%   19.0k |    0.6k
+Reap the Storm                   0.0    8.1    119k  46%   16.2k |   0.0    9.7    103k  48%   16.7k |    0.6k
+Venomfang                        0.0   43.5      2k  41%    1.6k |   0.0   35.2      3k  42%    1.8k |    0.2k
+Rend                             0.0   27.4      7k  46%    3.0k |   0.0   27.7      7k  47%    3.1k |    0.0k
+Sweeping Strikes                 0.0    0.0      0k   0%    0.0k |   1.1    0.0      0k   0%    0.0k |    0.0k
+Pummel                           0.0    0.0      0k   0%    0.0k |   1.6    0.0      0k   0%    0.0k |    0.0k
+Avatar                           1.2    0.0      0k   0%    0.0k |   1.1    0.0      0k   0%    0.0k |    0.0k
+Die by the Sword                 0.3    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Defensive Stance                 1.9    0.0      0k   0%    0.0k |   1.0    0.0      0k   0%    0.0k |    0.0k
+Battle Stance                    1.8    0.0      0k   0%    0.0k |   1.0    0.0      0k   0%    0.0k |    0.0k
+Charge                           0.5    2.9      3k  45%    0.1k |   4.1    4.1      1k  27%    0.1k |   -0.0k
+Impending Victory                0.8    0.8      8k  48%    0.1k |   0.0    0.0      0k   0%    0.0k |   -0.1k
+Colossus Smash                   2.2    2.1     37k  49%    1.3k |   2.0    2.0     32k  51%    1.1k |   -0.2k
+Perfected Guillotine             0.0    4.5    117k  37%    8.7k |   0.0    4.0    117k  26%    7.8k |   -0.9k
+Mortal Strike                   10.5   17.4    153k  51%   44.4k |  19.1   18.8    137k  48%   43.1k |   -1.4k
+melee                            0.0   29.5     35k  44%   17.0k |   0.0   28.3     32k  39%   15.3k |   -1.8k
+Concussive Slam                  0.0    7.8     24k  51%    3.1k |   0.0    0.0      0k   0%    0.0k |   -3.1k
+
+== Outlaw: ours 204k a second, reference 207k, lost 4k
+Blade Flurry                     0.0    0.0      0k   0%    0.0k |   7.7   13.4     39k  12%    8.6k |    8.6k
+Sinister Strike                 12.6   22.7     20k  47%    7.4k |  17.2   23.9     25k  46%   10.1k |    2.7k
+Perfected Guillotine             0.0    3.7    146k  41%    9.0k |   0.0    5.3    119k  23%   10.5k |    1.5k
+Instant Poison                   0.0   90.9      2k  39%    2.9k |   0.0  101.7      2k  36%    4.0k |    1.1k
+Between the Eyes                12.5   12.6    125k  41%   26.3k |  11.9   11.8    137k  41%   27.0k |    0.7k
+Blade Rush                       2.9    2.8     97k  39%    4.6k |   3.4    3.4     87k  16%    4.9k |    0.3k
+Scoundrel Strike                 0.0   14.8     36k  37%    8.9k |   0.0   13.1     42k  42%    9.2k |    0.3k
+Venomfang                        0.0   39.4      4k  39%    2.3k |   0.0   48.3      3k  35%    2.5k |    0.2k
+Kidney Shot                      0.0    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Coup de Grace                    2.9    0.0      0k   0%    0.0k |   2.4    0.0      0k   0%    0.0k |    0.0k
+Tricks of the Trade              1.1    0.0      0k   0%    0.0k |   0.0    0.0      0k   0%    0.0k |    0.0k
+Roll the Bones                   2.1    0.0      0k   0%    0.0k |   1.5    0.0      0k   0%    0.0k |    0.0k
+Kick                             0.0    0.0      0k   0%    0.0k |   1.1    0.0      0k   0%    0.0k |    0.0k
+Feint                            1.2    0.0      0k   0%    0.0k |   2.8    0.0      0k   0%    0.0k |    0.0k
+Crimson Vial                     1.2    0.0      0k   0%    0.0k |   1.0    0.0      0k   0%    0.0k |    0.0k
+Sprint                           0.0    0.0      0k   0%    0.0k |   3.1    0.0      0k   0%    0.0k |    0.0k
+Adrenaline Rush                  2.0    0.0      0k   0%    0.0k |   2.1    0.0      0k   0%    0.0k |    0.0k
+Grappling Hook                   0.0    0.0      0k   0%    0.0k |   1.5    0.0      0k   0%    0.0k |    0.0k
+Keep It Rolling                  0.9    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Breath of Corruption             0.0    3.5     47k  36%    2.7k |   0.0    3.7     41k  38%    2.5k |   -0.2k
+Dispatch (Coup de Grace)         0.0    8.7     54k  35%    7.8k |   0.0    7.3     62k  38%    7.5k |   -0.2k
+Main Gauche                      0.0   42.1     31k  38%   21.6k |   0.0   37.0     34k  38%   21.3k |   -0.4k
+Unseen Blade                     0.0   13.2     47k  35%   10.4k |   0.0   11.4     52k  31%    9.8k |   -0.6k
+Dispatch                        11.9   11.9     96k  39%   19.0k |  10.7   10.7    103k  31%   18.3k |   -0.7k
+melee                            0.0  122.7     13k  46%   26.9k |   0.0  146.7     10k  38%   25.1k |   -1.7k
+Pistol Shot                      9.9   29.8     29k  64%   14.5k |  19.0   19.0     35k  52%   11.0k |   -3.5k
+Killing Spree                    2.1   34.6     62k  40%   35.8k |   2.1   25.7     75k  38%   32.1k |   -3.7k
+
+== Feral: ours 188k a second, reference 228k, lost 40k
+Ferocious Bite                   7.3    7.3    171k  43%   20.9k |  11.0   11.0    203k  50%   37.3k |   16.4k
+Ravage                           5.2    5.2    239k  41%   20.8k |   7.2    7.2    253k  41%   30.4k |    9.6k
+Rip                              3.2   48.9     34k  40%   27.6k |   2.0   50.5     42k  45%   35.0k |    7.3k
+Rake                             5.7   38.5     35k  59%   22.3k |   4.9   39.4     41k  41%   27.1k |    4.8k
+Unseen Swipe                     0.0    0.0      0k   0%    0.0k |   0.0    7.4     33k  56%    4.1k |    4.1k
+Frantic Frenzy                   1.4   14.0     37k  44%    8.7k |   1.3   13.9     54k  44%   12.4k |    3.7k
+Dreadful Wound                   0.0   18.8     27k  38%    8.5k |   0.0   24.5     26k  40%   10.7k |    2.1k
+Primal Wrath                     0.0    0.0      0k   0%    0.0k |   2.5    2.5     40k  33%    1.7k |    1.7k
+Swipe                            0.0    0.0      0k   0%    0.0k |   3.0    2.7     28k  50%    1.3k |    1.3k
+Tear                             0.0   12.7     24k  42%    5.1k |   0.0   17.8     20k  32%    6.0k |    0.9k
+melee                            0.0   76.4     13k  40%   16.7k |   0.0   84.0     13k  42%   17.5k |    0.9k
+Bear Form                        1.7    0.0      0k   0%    0.0k |   1.2    0.0      0k   0%    0.0k |    0.0k
+Tiger Dash                       0.0    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Cat Form                         1.2    0.0      0k   0%    0.0k |   0.0    0.0      0k   0%    0.0k |    0.0k
+Shadowmeld                       0.0    0.0      0k   0%    0.0k |   0.5    0.0      0k   0%    0.0k |    0.0k
+Voracious Heart of Ula'tek       0.0    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Remove Corruption                2.8    0.0      0k   0%    0.0k |   1.5    0.0      0k   0%    0.0k |    0.0k
+Tiger's Fury                     2.1    0.0      0k   0%    0.0k |   2.0    0.0      0k   0%    0.0k |    0.0k
+Heart of the Wild                0.5    0.0      0k   0%    0.0k |   0.0    0.0      0k   0%    0.0k |    0.0k
+Skull Bash                       0.0    0.0      0k   0%    0.0k |   3.6    0.0      0k   0%    0.0k |    0.0k
+Incarnation: Avatar of Ashaman   0.8    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Barkskin                         0.6    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Frenzied Regeneration            1.3    0.0      0k   0%    0.0k |   1.0    0.0      0k   0%    0.0k |    0.0k
+Prowl                            0.8    0.0      0k   0%    0.0k |   0.8    0.0      0k   0%    0.0k |    0.0k
+Devour Morsel                    0.0    7.0     20k  34%    2.4k |   0.0    4.4     16k  23%    1.2k |   -1.2k
+Twin Claw                        0.0    6.6     46k  43%    5.1k |   0.0    5.2     42k  39%    3.7k |   -1.4k
+Shred                           18.7   18.7     79k  61%   24.7k |  18.8   18.8     73k  67%   23.0k |   -1.6k
+Unseen Slash                     0.0   39.0     34k  40%   22.1k |   0.0   24.6     36k  38%   14.9k |   -7.2k
+
+reference damage on other creatures in the fight, millions (seconds with a hit): {'Thornclaw Gatherer': (95.8, 78), 'Earthwhisper Tender': (39.6, 106), 'Territorial Matriarch': (27.6, 80), 'Curious Yearling': (6.4, 8)} from 0.06100000000003547 to 120.05400000000003
+
+party: ours 738k, reference 828k

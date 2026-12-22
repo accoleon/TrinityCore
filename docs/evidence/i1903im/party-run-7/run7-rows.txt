@@ -1,0 +1,180 @@
+boss entries [241812, 244100]
+== va +20 end 1900
+  jail chain 81 from 1552 s: held 0.6 s, why ['hazard', 'party'], legs left []
+  1588 pull.leftover refused jailer {'group': 'Party-0-000000000002', 'instance_id': 2, 'result': 'refused', 'why': 'jailer', 'pull_n': 27, 'creatures': 7, 'beside': 1, 'beside_yd': 65.41401672363281, 'proj_kill_s': 40, 'proj_survival_s': -1, 'healer_mana_pct': 87.42744445800781, 'tank_hp_pct': 97.78470611572266, 'lowest_hp_pct': 94.77622985839844, 'off_tank': 0, 'not_fighting': 0}
+  Pulverize 2 hits, on the tank 2, tank dead within 8 s 1
+  second group cooldown RC at 1455, 13 s after SL: party lost 306 % of a member in 5 s, lowest 65 %
+== vb +20 end 2500
+  jail chain 72 from 1231 s: held 3.2 s, why ['none', 'party'], legs left []
+  jail chain 81 from 1478 s: held 2.9 s, why ['none', 'party'], legs left []
+  1517 pull.leftover refused jailer {'group': 'Party-0-000000000006', 'instance_id': 6, 'result': 'refused', 'why': 'jailer', 'pull_n': 27, 'creatures': 7, 'beside': 1, 'beside_yd': 53.50433349609375, 'proj_kill_s': 39.5, 'proj_survival_s': -1, 'healer_mana_pct': 82.34502410888672, 'tank_hp_pct': 99.57157135009766, 'lowest_hp_pct': 61.291133880615234, 'off_tank': 0, 'not_fighting': 0}
+  1520 pull.leftover refused jailer {'group': 'Party-0-000000000006', 'instance_id': 6, 'result': 'refused', 'why': 'jailer', 'pull_n': 27, 'creatures': 7, 'beside': 1, 'beside_yd': 53.50433349609375, 'proj_kill_s': 40, 'proj_survival_s': -1, 'healer_mana_pct': 80.1081314086914, 'tank_hp_pct': 75.25104522705078, 'lowest_hp_pct': 66.5099868774414, 'off_tank': 0, 'not_fighting': 0}
+  Pulverize 2 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown RC at 258, 24 s after HT: party lost 158 % of a member in 5 s, lowest 52 %
+  second group cooldown RC at 1278, 34 s after SL: party lost 283 % of a member in 5 s, lowest 60 %
+  second group cooldown RC at 1543, 28 s after HT: party lost 306 % of a member in 5 s, lowest 43 %
+  second group cooldown SL at 1550, 8 s after RC: party lost 316 % of a member in 5 s, lowest 16 %
+  Fortifying Brew Sentinel of Winter at 296 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 29 % SMALL-FIRST
+== vc +20 end 2475
+  jail chain 72 from 1294 s: held 21.6 s, why ['hazard', 'none', 'party'], legs left []
+  jail chain 81 from 1483 s: held 2.9 s, why ['hazard', 'party'], legs left []
+  second group cooldown RC at 110, 27 s after SL: party lost 300 % of a member in 5 s, lowest 43 %
+  second group cooldown HT at 137, 27 s after RC: party lost 281 % of a member in 5 s, lowest 53 %
+  second group cooldown RC at 301, 35 s after HT: party lost 184 % of a member in 5 s, lowest 62 %
+  second group cooldown RC at 1543, 39 s after HT: party lost 174 % of a member in 5 s, lowest 67 %
+  second group cooldown SL at 1556, 13 s after RC: party lost 237 % of a member in 5 s, lowest 65 %
+  second group cooldown RC at 2237, 25 s after HT: party lost 381 % of a member in 5 s, lowest 0 %
+== vd +20 end 2309
+  jail chain 81 from 1273 s: held 4.7 s, why ['none', 'party'], legs left []
+  Pulverize 3 hits, on the tank 1, tank dead within 8 s 0
+  second group cooldown RC at 99, 25 s after HT: party lost 198 % of a member in 5 s, lowest 11 %
+  second group cooldown SL at 125, 27 s after RC: party lost 248 % of a member in 5 s, lowest 51 %
+  second group cooldown HT at 403, 9 s after RC: party lost 286 % of a member in 5 s, lowest 47 %
+  second group cooldown SL at 1308, 20 s after RC: party lost 366 % of a member in 5 s, lowest 48 %
+  Fortifying Brew The Hoardmonger at 4 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 41 % SMALL-FIRST
+  Fortifying Brew Sentinel of Winter at 255 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 34 % SMALL-FIRST
+== ve +20 end 2482
+  jail chain 81 from 1378 s: held 1.3 s, why ['none', 'party'], legs left []
+  Pulverize 2 hits, on the tank 2, tank dead within 8 s 1
+  second group cooldown HT at 278, 26 s after RC: party lost 343 % of a member in 5 s, lowest 44 %
+  second group cooldown HT at 971, 38 s after SL: party lost 415 % of a member in 5 s, lowest 29 %
+  second group cooldown HT at 1200, 44 s after RC: party lost 166 % of a member in 5 s, lowest 55 %
+  second group cooldown RC at 1465, 13 s after SL: party lost 345 % of a member in 5 s, lowest 0 %
+  second group cooldown SL at 1716, 7 s after RC: party lost 249 % of a member in 5 s, lowest 41 %
+  second group cooldown RC at 1919, 10 s after SL: party lost 197 % of a member in 5 s, lowest 69 %
+  second group cooldown RC at 2436, 24 s after HT: party lost 246 % of a member in 5 s, lowest 55 %
+  second group cooldown SL at 2460, 23 s after RC: party lost 171 % of a member in 5 s, lowest 62 %
+== vf +20 end 2443
+  jail chain 81 from 1273 s: held 17.7 s, why ['hazard', 'none', 'party'], legs left []
+  Pulverize 2 hits, on the tank 1, tank dead within 8 s 0
+  second group cooldown RC at 1100, 21 s after HT: party lost 216 % of a member in 5 s, lowest 42 %
+  second group cooldown SL at 1129, 29 s after RC: party lost 192 % of a member in 5 s, lowest 58 %
+  second group cooldown HT at 1305, 6 s after RC: party lost 187 % of a member in 5 s, lowest 51 %
+  Fortifying Brew Sentinel of Winter at 47 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 0 %
+== wa +24 end 2500
+  jail chain 81 from 1978 s: held 0.8 s, why ['none', 'party'], legs left []
+  Pulverize 4 hits, on the tank 0, tank dead within 8 s 0
+  second group cooldown HT at 183, 27 s after RC: party lost 280 % of a member in 5 s, lowest 38 %
+  second group cooldown RC at 365, 25 s after SL: party lost 272 % of a member in 5 s, lowest 62 %
+  second group cooldown HT at 390, 25 s after RC: party lost 233 % of a member in 5 s, lowest 60 %
+  second group cooldown RC at 546, 20 s after SL: party lost 343 % of a member in 5 s, lowest 39 %
+  second group cooldown HT at 785, 28 s after RC: party lost 246 % of a member in 5 s, lowest 62 %
+  second group cooldown HT at 1693, 8 s after RC: party lost 332 % of a member in 5 s, lowest 39 %
+  second group cooldown HT at 1919, 19 s after RC: party lost 233 % of a member in 5 s, lowest 32 %
+  second group cooldown RC at 2285, 11 s after SL: party lost 351 % of a member in 5 s, lowest 33 %
+  Fortifying Brew The Hoardmonger at 244 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 0 %
+== wb +24 end 2500
+  jail chain 72 from 1895 s: held 4.7 s, why ['leave', 'party'], legs left ['Frigid Mauler']
+  Pulverize 7 hits, on the tank 3, tank dead within 8 s 0
+  second group cooldown HT at 114, 7 s after RC: party lost 241 % of a member in 5 s, lowest 76 %
+  second group cooldown RC at 611, 20 s after HT: party lost 286 % of a member in 5 s, lowest 59 %
+  second group cooldown SL at 617, 6 s after RC: party lost 369 % of a member in 5 s, lowest 16 %
+  second group cooldown RC at 880, 25 s after HT: party lost 278 % of a member in 5 s, lowest 42 %
+  second group cooldown RC at 1447, 14 s after SL: party lost 294 % of a member in 5 s, lowest 5 %
+  second group cooldown HT at 1483, 36 s after RC: party lost 216 % of a member in 5 s, lowest 70 %
+  second group cooldown RC at 1948, 22 s after HT: party lost 255 % of a member in 5 s, lowest 51 %
+  second group cooldown SL at 1989, 41 s after RC: party lost 223 % of a member in 5 s, lowest 28 %
+  second group cooldown RC at 2134, 16 s after HT: party lost 327 % of a member in 5 s, lowest 42 %
+  second group cooldown SL at 2177, 42 s after RC: party lost 294 % of a member in 5 s, lowest 45 %
+  Fortifying Brew The Hoardmonger at 241 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 0 %
+== wc +24 end 2493
+  jail chain 72 from 1833 s: held 0.9 s, why ['none', 'party'], legs left []
+  Pulverize 1 hits, on the tank 0, tank dead within 8 s 0
+  second group cooldown HT at 346, 33 s after SL: party lost 361 % of a member in 5 s, lowest 27 %
+  second group cooldown RC at 369, 23 s after HT: party lost 250 % of a member in 5 s, lowest 61 %
+  second group cooldown SL at 1418, 11 s after RC: party lost 221 % of a member in 5 s, lowest 54 %
+  second group cooldown HT at 1430, 11 s after SL: party lost 296 % of a member in 5 s, lowest 36 %
+  second group cooldown SL at 1828, 41 s after HT: party lost 499 % of a member in 5 s, lowest 12 %
+  second group cooldown SL at 2050, 21 s after HT: party lost 329 % of a member in 5 s, lowest 25 %
+== wd +24 end 2439
+  jail chain 72 from 2054 s: held 35.0 s, why ['hazard', 'none'], legs left []
+  2369 pull.leftover refused jailer {'group': 'Party-0-000000000003', 'instance_id': 3, 'result': 'refused', 'why': 'jailer', 'pull_n': 40, 'creatures': 1, 'beside': 3, 'beside_yd': 28.29770278930664, 'proj_kill_s': 69.5, 'proj_survival_s': -1, 'healer_mana_pct': 92.97765350341797, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  Pulverize 2 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown RC at 85, 12 s after SL: party lost 291 % of a member in 5 s, lowest 54 %
+  second group cooldown RC at 475, 35 s after SL: party lost 234 % of a member in 5 s, lowest 65 %
+  second group cooldown RC at 1074, 23 s after HT: party lost 160 % of a member in 5 s, lowest 61 %
+  second group cooldown RC at 1258, 37 s after HT: party lost 152 % of a member in 5 s, lowest 67 %
+  second group cooldown SL at 1284, 26 s after RC: party lost 167 % of a member in 5 s, lowest 71 %
+  second group cooldown RC at 1664, 20 s after SL: party lost 270 % of a member in 5 s, lowest 54 %
+  second group cooldown HT at 1691, 27 s after RC: party lost 179 % of a member in 5 s, lowest 64 %
+  second group cooldown RC at 2095, 19 s after HT: party lost 214 % of a member in 5 s, lowest 44 %
+  second group cooldown RC at 2407, 24 s after HT: party lost 313 % of a member in 5 s, lowest 44 %
+== we +24 end 2318
+  second group cooldown RC at 75, 22 s after SL: party lost 154 % of a member in 5 s, lowest 76 %
+  second group cooldown HT at 104, 29 s after RC: party lost 228 % of a member in 5 s, lowest 57 %
+  second group cooldown RC at 526, 25 s after HT: party lost 230 % of a member in 5 s, lowest 57 %
+  second group cooldown SL at 551, 25 s after RC: party lost 170 % of a member in 5 s, lowest 50 %
+  second group cooldown SL at 792, 26 s after HT: party lost 371 % of a member in 5 s, lowest 37 %
+  second group cooldown RC at 1277, 26 s after HT: party lost 232 % of a member in 5 s, lowest 55 %
+  second group cooldown RC at 1997, 24 s after SL: party lost 177 % of a member in 5 s, lowest 59 %
+  second group cooldown HT at 2023, 26 s after RC: party lost 154 % of a member in 5 s, lowest 61 %
+  Fortifying Brew The Hoardmonger at 246 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 0 %
+== wf +24 end 2454
+  jail chain 72 from 2064 s: held 0.3 s, why ['none', 'party'], legs left []
+  Pulverize 4 hits, on the tank 2, tank dead within 8 s 1
+  second group cooldown RC at 55, 20 s after HT: party lost 242 % of a member in 5 s, lowest 55 %
+  second group cooldown SL at 99, 43 s after RC: party lost 171 % of a member in 5 s, lowest 62 %
+  second group cooldown RC at 763, 25 s after SL: party lost 218 % of a member in 5 s, lowest 55 %
+  second group cooldown RC at 956, 24 s after HT: party lost 251 % of a member in 5 s, lowest 58 %
+  second group cooldown RC at 1460, 17 s after HT: party lost 262 % of a member in 5 s, lowest 60 %
+  second group cooldown SL at 1488, 28 s after RC: party lost 215 % of a member in 5 s, lowest 0 %
+  second group cooldown HT at 2079, 15 s after RC: party lost 256 % of a member in 5 s, lowest 33 %
+  second group cooldown SL at 2088, 8 s after HT: party lost 495 % of a member in 5 s, lowest 0 %
+  Fortifying Brew The Hoardmonger at 136 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 63 % SMALL-FIRST
+  Fortifying Brew The Hoardmonger at 244 s: largest boss spell in -1..+3 s 0 % of max, in +15..+60 s 0 %
+  ground_wait 20: then ['ground_clear', 'used']
+
+## totals
+deaths: 151
+fortifying brew in an encounter: 9
+fortifying brew on a small spell before a larger hit: 4
+gathers read: 129
+ground_wait: 1
+ground_wait then ground_clear: 1
+ground_wait then used: 1
+group cooldowns outside encounters: 216
+jail chains: 13
+jail chains with a hazard wait: 5
+jail held s: 97
+jail legs left: 1
+leftover refused jailer: 4
+pulverize hits: 29
+pulverize on tank: 13
+stands: 119
+stands, wait point over 12 yd from the tank: 0
+tank dead within 8 s of pulverize: 5
+tank_pack rows: 204
+unplanned creatures: 227
+unplanned entry 241808: 31
+unplanned entry 241809: 47
+unplanned entry 241812: 7
+unplanned entry 241813: 17
+unplanned entry 241814: 13
+unplanned entry 241816: 17
+unplanned entry 241869: 1
+unplanned entry 241872: 11
+unplanned entry 241874: 29
+unplanned entry 241876: 10
+unplanned entry 241911: 3
+unplanned entry 244100: 5
+unplanned entry 244759: 5
+unplanned entry 245148: 4
+unplanned entry 245752: 1
+unplanned entry 245855: 22
+unplanned entry 248666: 4
+second group cooldowns under 45 s: 75, of them with 300 % lost and a member at 40 % or less: 13
+
+## joiners: chance counted against came (creature entry, first/later gather: n, sum of chances, came before the outcome, came before the next choice)
+241808 later: 40, 7.4, 18, 20
+241809 later: 80, 14.8, 36, 40
+241813 later: 5, 1.6, 0, 0
+241814 later: 5, 1.6, 0, 0
+241816 later: 15, 1.0, 1, 2
+241869 later: 6, 3.4, 3, 4
+241872 later: 2, 0.4, 0, 0
+241874 later: 3, 1.1, 0, 0
+241876 later: 17, 10.8, 4, 6
+241911 later: 11, 0.4, 1, 2
+245855 later: 17, 8.4, 4, 7
+245855 first: 12, 12.0, 4, 5
+all: 213, 62.7, 71, 86

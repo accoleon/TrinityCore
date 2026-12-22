@@ -561,3 +561,272 @@ TEST_CASE("Kick planner: the healer's interrupt is kept for heal, control and de
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(3));
 }
+
+TEST_CASE("Kick planner: with one interrupt left the cast that costs the party more is kicked, whatever its danger rank or end", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers[1].CooldownLeftMs = 9000;
+    snapshot.Kickers[2].CooldownLeftMs = 9000;
+    Need damage = OpenCast(Shivercore, 11, 2000, 4);
+    damage.Cost = 0.3f;
+    Need heal = OpenCast(Shivercore2, 12, 3000, 4);
+    heal.Cost = 1.4f;
+    snapshot.Needs = { damage, heal };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Target == Shivercore2);
+    REQUIRE(plan[0].Kick.Cost == 1.4f);
+
+    // Costs less than a tenth of a health apart: the danger rank decides.
+    snapshot.Needs[0].Cost = 1.38f;
+    snapshot.Needs[0].Danger = 1;
+    std::vector<Order> const plan2 = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan2.size() == 1);
+    REQUIRE(plan2[0].Target == Shivercore);
+}
+
+TEST_CASE("Kick planner: an interrupt that comes back in the last moments of the cast is not counted on", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers.resize(1);
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    Config const config;
+    uint32 const lastWindow = 2500 - config.MinRemainingMs;
+    snapshot.Kickers[0].CooldownLeftMs = lastWindow - config.ReadyMarginMs + 50;
+    REQUIRE(PlanKicks(snapshot, board, config).empty());
+    snapshot.Kickers[0].CooldownLeftMs = lastWindow - config.ReadyMarginMs - 50;
+    REQUIRE(PlanKicks(snapshot, board, config).size() == 1);
+}
+
+TEST_CASE("Kick planner: a cast's cost is its damage, the deaths it causes, and the time its healing takes to deal again", "[botkick]")
+{
+    CastCostTerms terms;
+    REQUIRE(CastCost(terms) == 0.0f);
+
+    terms.DamageHealths = 0.6;
+    REQUIRE(CastCost(terms) == Catch::Approx(0.6f));
+    terms.UnknownDamage = true;         // a projection exists: the fixed amount is not added
+    REQUIRE(CastCost(terms) == Catch::Approx(0.6f));
+    terms.Deaths = 2;
+    REQUIRE(CastCost(terms) == Catch::Approx(2.6f));
+
+    CastCostTerms heal;
+    heal.Healed = 20'000'000.0;
+    float const unmeasured = CastCost(heal);
+    REQUIRE(unmeasured > 0.0f);
+    heal.PartyDps = 2'000'000.0;
+    heal.LossPerSec = 0.2;
+    REQUIRE(CastCost(heal) == Catch::Approx(2.0f));
+    heal.Healed = 1e12;                 // bounded
+    REQUIRE(CastCost(heal) == Catch::Approx(10.0f));
+
+    CastCostTerms unknown;
+    unknown.UnknownDamage = true;
+    CastCostTerms control;
+    control.Controls = true;
+    REQUIRE(CastCost(unknown) > 0.0f);
+    REQUIRE(CastCost(control) > CastCost(unknown));
+}
+
+TEST_CASE("Kick planner: a standing kicker holds the kick for part of the cast, a moving one and a channel's do not", "[botkick]")
+{
+    REQUIRE(KickHoldMs(3500, false, false) == 1200);
+    REQUIRE(KickHoldMs(1500, false, false) == 550);
+    REQUIRE(KickHoldMs(0, false, false) == 0);
+    REQUIRE(KickHoldMs(3500, true, false) == 0);
+    REQUIRE(KickHoldMs(3500, false, true) == 0);
+    // Another kicker's interrupt still fits after the hold.
+    for (uint32 castMs : { 1000u, 1500u, 2500u, 6000u })
+        REQUIRE(castMs - KickHoldMs(castMs, false, false) >= Config().StallMs + 250);
+}
+
+namespace
+{
+    /// \a orders with every record accepted by its bot.
+    void AcceptAll(BotOrder::Board& orders)
+    {
+        for (Order& order : orders.Of(OrderKind::Kick))
+            if (order.State == OrderState::Issued)
+                orders.Ack(order.Id, OrderReason::None, Now);
+    }
+
+    void PlanInto(Snapshot const& snapshot, Lane& lane)
+    {
+        lane.Sweep(snapshot, Config());
+        lane.Commit(PlanKicks(snapshot, lane, Config()), snapshot.NowMs);
+    }
+
+    Reach OutOfReach(uint64 low, ObjectGuid caster)
+    {
+        Reach reach = InRange(low, caster);
+        reach.InRange = false;
+        return reach;
+    }
+}
+
+TEST_CASE("Kick planner: an open cast whose kicker left its reach goes to a member that can kick now", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    snapshot.OpenCasts = { Guid(11) };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    PlanInto(snapshot, board);
+    AcceptAll(boardOrders);
+    REQUIRE(Kicks(board).size() == 1);
+    REQUIRE(Kicks(board)[0].Bot == Guid(1));
+
+    SECTION("in reach with its interrupt ready: it keeps the order")
+    {
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).size() == 1);
+        REQUIRE(CanKickNow(snapshot, Kicks(board)[0], Config()));
+    }
+    SECTION("out of reach: the next member in reach takes it and the first order is cancelled")
+    {
+        snapshot.Reaches[0] = OutOfReach(1, Shivercore);
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).size() == 2);
+        REQUIRE(Kicks(board)[0].State == OrderState::Cancelled);
+        REQUIRE(Kicks(board)[1].Bot == Guid(2));
+        REQUIRE(Kicks(board)[1].Attempt == 1);
+        REQUIRE(Kicks(board)[1].Replaces == Kicks(board)[0].Id);
+    }
+    SECTION("its interrupt is not back: the same")
+    {
+        snapshot.Kickers[0].CooldownLeftMs = 900;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Bot == Guid(2));
+    }
+    SECTION("nobody else can kick now: it keeps the order")
+    {
+        snapshot.Reaches[0] = OutOfReach(1, Shivercore);
+        snapshot.Kickers[1].CooldownLeftMs = 100;
+        snapshot.Reaches[4] = OutOfReach(3, Shivercore);
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).size() == 1);
+        REQUIRE(Kicks(board)[0].State == OrderState::Accepted);
+    }
+    SECTION("the healer takes a damage cast over only near its end")
+    {
+        snapshot.Reaches[0] = OutOfReach(1, Shivercore);
+        snapshot.Kickers[1].Healer = true;
+        snapshot.Reaches[4] = OutOfReach(3, Shivercore);
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).size() == 1);
+        snapshot.NowMs = Now + 1200;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Bot == Guid(2));
+    }
+    SECTION("in reach and ready, but the cast is nearly over: its bot does not kick, another does")
+    {
+        snapshot.NowMs = Now + 1900;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Bot == Guid(2));
+        AcceptAll(boardOrders);
+        // The second one has the time to read it: the cast does not change hands again.
+        for (uint32 at : { 2000u, 2100u })
+        {
+            snapshot.NowMs = Now + at;
+            PlanInto(snapshot, board);
+            REQUIRE(Kicks(board).size() == 2);
+            REQUIRE(Kicks(board).back().State == OrderState::Accepted);
+        }
+    }
+    SECTION("a cast changes hands a few times at most")
+    {
+        for (uint32 i = 0; i < 8; ++i)
+        {
+            uint64 const holder = Kicks(board).back().Bot == Guid(1) ? 1 : 2;
+            snapshot.Reaches[0] = holder == 1 ? OutOfReach(1, Shivercore) : InRange(1, Shivercore);
+            snapshot.Reaches[2] = holder == 2 ? OutOfReach(2, Shivercore) : InRange(2, Shivercore);
+            snapshot.Reaches[4] = OutOfReach(3, Shivercore);
+            PlanInto(snapshot, board);
+            AcceptAll(boardOrders);
+        }
+        REQUIRE(Kicks(board).back().Attempt == Config().MaxHandOvers);
+    }
+}
+
+TEST_CASE("Kick planner: a kicker whose interrupt or walk ends in time keeps the stops off its cast", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    Order order;
+    order.Bot = Guid(1);
+    order.Target = Shivercore;
+    order.Kick.EndMs = Now + 1250;
+    order.IssuedMs = Now - 1000;
+    REQUIRE(KicksInTime(snapshot, order, Config()));
+    snapshot.Kickers[0].CooldownLeftMs = 500;
+    REQUIRE(KicksInTime(snapshot, order, Config()));
+    REQUIRE_FALSE(CanKickNow(snapshot, order, Config()));
+    snapshot.Kickers[0].CooldownLeftMs = 600;
+    REQUIRE_FALSE(KicksInTime(snapshot, order, Config()));
+    snapshot.Kickers[0].CooldownLeftMs = 0;
+    snapshot.Reaches[0].InRange = false;
+    REQUIRE_FALSE(KicksInTime(snapshot, order, Config()));
+    snapshot.Reaches[0].StepIn = true;
+    snapshot.Reaches[0].TravelMs = 400;
+    REQUIRE(KicksInTime(snapshot, order, Config()));
+    snapshot.Kickers[0].Alive = false;
+    REQUIRE_FALSE(KicksInTime(snapshot, order, Config()));
+}
+
+TEST_CASE("Kick planner: a kicker held for a predicted cast kicks an open one that costs as much, not one that costs less", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    snapshot.Needs = { Predicted(Shivercore, 3000) };
+    snapshot.Needs[0].Cost = 0.5f;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    PlanInto(snapshot, board);
+    AcceptAll(boardOrders);
+    REQUIRE(Kicks(board).size() == 1);
+
+    snapshot.Needs.push_back(OpenCast(Shivercore2, 12, 2500));
+    snapshot.OpenCasts = { Guid(12) };
+    SECTION("as much")
+    {
+        snapshot.Needs[1].Cost = 0.5f;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Kick.CastId == Guid(12));
+    }
+    SECTION("less")
+    {
+        snapshot.Needs[1].Cost = 0.2f;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).size() == 1);
+    }
+}
+
+TEST_CASE("Kick planner: an area stop is used where more casts run than interrupts take", "[botkick]")
+{
+    REQUIRE(StopWorth({}, true) == 0.0f);
+    REQUIRE(StopWorth({ { 0.5f, true }, { 0.5f, true } }, true) == 0.0f);          // the interrupts take both
+    REQUIRE(StopWorth({ { 0.5f, false } }, true) == 0.0f);                          // one cast is a single-target stop's
+    REQUIRE(StopWorth({ { 0.5f, false } }, false) == Catch::Approx(0.5f));
+    REQUIRE(StopWorth({ { 1.2f, false } }, true) == Catch::Approx(1.2f));           // unless it costs a member's health
+    float const mixed = StopWorth({ { 0.5f, false }, { 0.5f, true } }, true);
+    REQUIRE(mixed > 0.5f);
+    REQUIRE(mixed < StopWorth({ { 0.5f, false }, { 0.5f, false } }, true));
+}
+
+TEST_CASE("Kick planner: interrupts run short with two casters or more", "[botkick]")
+{
+    std::vector<uint32> const party = { 15000, 15000, 15000, 15000 };
+    REQUIRE_FALSE(InterruptsShort(0, party));
+    REQUIRE_FALSE(InterruptsShort(1, party));
+    REQUIRE_FALSE(InterruptsShort(1, {}));
+    REQUIRE(InterruptsShort(2, party));
+    REQUIRE(InterruptsShort(4, party));
+    REQUIRE_FALSE(InterruptsShort(2, std::vector<uint32>(20, 15000)));              // a raid's interrupts
+}

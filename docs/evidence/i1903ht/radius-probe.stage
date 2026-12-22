@@ -1,0 +1,5 @@
+# item 1903: one level 90 character put beside creatures of three kinds, to read the aggro radius each uses (run on a build with a log line in
+# Creature::GetAttackDistance that is not committed): a low-level creature, creatures with HealthScalingExpansion set, the Den's own come from the wave.
+bot Aggroprobe human female warrior arms 90
+  goal none
+

@@ -1,0 +1,9 @@
+("another's pool 3-20 s old", 'hazard move') 97 yards 1.12/6.9/9.92
+("another's pool <3 s old", 'hazard move') 88 yards 0.3/6.69/9.94
+("another's pool <3 s old", 'no hazard move') 1 yards 0/0/0
+('later tick of a stay', 'hazard move') 108 yards 0/4.71/8.77
+('later tick of a stay', 'no hazard move') 4 yards 0/0/0
+("own throw's pool", 'hazard move') 58 yards 0.73/4.57/7.84
+('ta', 86.0, 'Resto', {'what': 'finish_cast', 'spell': 1064, 'why': 'grace', 'left_ms': 316, 'target_hp': -1, 'source': 'Rotten Ground'})
+('ta', 106.9, 'Arms', {'what': 'ground', 'source': 'Rotten Ground', 'spell': 'Rotten Ground', 'spell_id': 1297701, 'trigger_spell_id': 0, 'reach_entry': 0, 'aura_spell_id': 0, 'aura_trigger_spell_id': 0, 'radius': 4, 'point': False, 'hazard_x': 4307.7607421875, 'hazard_y': -5140.91455078125, 'hazard_yd': 3.612799644470215, 'chosen': 'ring', 'candidates': 145, 'safe': 11, 'spot_x': 4312.08837890625, 'spot_y': -5147.3623046875, 'victim_yd': 6.3102545738220215, 'limit_yd': 7.424067974090576, 'keeps_posture': False, 'hold_relaxed': False})
+('ta', 107.9, 'Arms', {'what': 'ground', 'source': 'Rotten Ground', 'spell': 'Rotten Ground', 'spell_id': 1297701, 'trigger_spell_id': 0, 'reach_entry': 0, 'aura_spell_id': 0, 'aura_trigger_spell_id': 0, 'radius': 4, 'point': False, 'hazard_x': 4307.7607421875, 'hazard_y': -5140.91455078125, 'hazard_yd': 3.612799644470215, 'chosen': 'ring', 'candidates': 145, 'safe': 11, 'spot_x': 4312.08837890625, 'spot_y': -5147.3623046875, 'victim_yd': 6.3102545738220215, 'limit_yd': 7.424067974090576, 'keeps_posture': False, 'hold_relaxed': False})

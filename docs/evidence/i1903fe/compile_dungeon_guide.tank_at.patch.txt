@@ -1,0 +1,234 @@
+--- a/tools/dungeon-guide/compile_dungeon_guide.py	2026-12-21 15:18:55.705262207 -0800
++++ b/tools/dungeon-guide/compile_dungeon_guide.py	2026-12-21 15:18:55.705262207 -0800
+@@ -80,8 +80,8 @@
+ CARRIED_KEYS = ("min", "dispel_min", "dispel_clear", "burst", "burst_delay_ms", "dispel_wait_left_ms")
+ CARRIED_INTS = ("burst", "burst_delay_ms", "dispel_wait_left_ms")
+ ENCOUNTER_WORDS = ("boss", "priority", "intercept", "spread", "shield", "soak", "tank_swap", "no_go", "stand", "carried",
+-                   "arena", "walk_out", "cover", "raid_cooldown", "tactic", "tanks", "tank_soak", "still_home", "hazard",
+-                   "swim")
++                   "arena", "walk_out", "cover", "raid_cooldown", "tactic", "tanks", "tank_soak", "still_home", "tank_at",
++                   "hazard", "swim")
+ SINGLE_WORDS = ("shield", "tank_swap", "no_go", "stand", "carried", "arena", "tanks")
+ # `tanks`: how the controller's tank lane (BotTankOrders) assigns the party's tanks to the encounter's bosses.
+ TANK_ASSIGNS = ("each_boss",)
+@@ -227,6 +227,7 @@
+     tanks: tuple | None = None                      # (line, assign, comment)
+     tank_soaks: list = field(default_factory=list)  # (line, caster, spell, share, gap_ms, comment)
+     still_homes: list = field(default_factory=list) # (line, boss entry, comment)
++    tank_ats: list = field(default_factory=list)    # (line, boss entry, x, y, from pct, to pct, cast spell, lead ms, comment)
+     stand_pair: tuple | None = None                 # (line, boss a, boss b, gap yd, comment)
+     hazards: list = field(default_factory=list)     # (line, trigger spell, kind, area spell, area_yd, gather entry, comment, drop_edge)
+     swims: list = field(default_factory=list)       # (line, (x, y, z), (x, y, z), radius, comment)
+@@ -909,6 +910,28 @@
+         if any(r[1] == entry for r in enc.still_homes):
+             raise _Bad(f"still_home {entry} is listed twice")
+         enc.still_homes.append((line, entry, comment))
++    elif word == "tank_at":
++        usage = "tank_at BOSS_ENTRY X Y from PCT to PCT [before CAST_SPELL lead MS] | name"
++        if len(t) < 3:
++            raise _Bad(f"expected `{usage}`")
++        f = _pairs(t[3:], ("from", "to", "before", "lead"), usage)
++        if "from" not in f or "to" not in f or ("before" in f) != ("lead" in f):
++            raise _Bad(f"expected `{usage}`")
++        hi, lo = _num(f["from"], "from"), _num(f["to"], "to")
++        if not 0.0 <= lo < hi <= 100.0:
++            raise _Bad("the health band is `from` above `to`, both within 0-100")
++        entry = _uint(t[0], "boss entry")
++        spell = _uint(f["before"], "cast spell") if "before" in f else 0
++        lead = _uint(f["lead"], "lead") if "lead" in f else 0
++        for r in enc.tank_ats:
++            if r[1] != entry or lo >= r[4] or r[5] >= hi:
++                continue
++            if not r[6]:
++                raise _Bad(f"tank_at {entry}: line {r[0]} already holds the band {_fexact(hi)}-{_fexact(lo)}" if spell else
++                           f"tank_at {entry}: the band {_fexact(hi)}-{_fexact(lo)} overlaps the band of line {r[0]}")
++            if r[6] == spell:
++                raise _Bad(f"tank_at {entry}: `before {spell}` is listed twice for one health band (line {r[0]})")
++        enc.tank_ats.append((line, entry, _num(t[1], "x"), _num(t[2], "y"), hi, lo, spell, lead, comment))
+     elif word == "hazard":
+         usage = "hazard TRIGGER_SPELL KIND AREA_SPELL [area_yd YD] [gather ENTRY] [drop_edge] | comment"
+         drop_edge = bool(t) and t[-1] == "drop_edge"
+@@ -976,7 +999,8 @@
+         problems.add(path, enc.carried[0], "the carried aura's distances are from the no-go disk's centre: the encounter "
+                                            "needs `no_go`")
+     bosses = {u[1] for u in enc.units.get("boss", [])}
+-    lane_lines = [(r[0], "tank_soak") for r in enc.tank_soaks] + [(r[0], "still_home") for r in enc.still_homes]
++    lane_lines = [(r[0], "tank_soak") for r in enc.tank_soaks] + [(r[0], "still_home") for r in enc.still_homes] \
++        + [(r[0], "tank_at") for r in enc.tank_ats]
+     if enc.tank_swap is not None and (enc.tank_swap[5] or enc.tank_swap[6]):
+         lane_lines.append((enc.tank_swap[0], "tank_swap per_boss/close"))
+     if enc.tanks is None:
+@@ -996,6 +1020,9 @@
+     for line, entry, _c in enc.still_homes:
+         if entry not in bosses:
+             problems.add(path, line, f"still_home {entry} is not a `boss` of the encounter")
++    for line, entry, *_rest in enc.tank_ats:
++        if entry not in bosses:
++            problems.add(path, line, f"tank_at {entry} is not a `boss` of the encounter")
+     if enc.stand_pair is not None:
+         for entry in enc.stand_pair[1:3]:
+             if entry not in bosses:
+@@ -1650,6 +1677,20 @@
+      "  `comment` VARCHAR(255) NOT NULL DEFAULT '',\n"
+      "  PRIMARY KEY (`dungeon_encounter_id`, `idx`)\n"
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bot encounter policies: bosses whose tank waits at their home';\n"),
++    ("bot_encounter_tank_at",
++     "CREATE TABLE IF NOT EXISTS `bot_encounter_tank_at` (\n"
++     "  `dungeon_encounter_id` INT UNSIGNED NOT NULL,\n"
++     "  `idx` INT UNSIGNED NOT NULL,\n"
++     "  `boss_entry` INT UNSIGNED NOT NULL,\n"
++     "  `x` FLOAT NOT NULL,\n"
++     "  `y` FLOAT NOT NULL,\n"
++     "  `from_pct` FLOAT NOT NULL COMMENT 'the band holds while the boss health is at most this',\n"
++     "  `to_pct` FLOAT NOT NULL COMMENT 'and above this',\n"
++     "  `cast_spell` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'the spot holds round this cast of the boss; 0 = at any time',\n"
++     "  `lead_ms` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'from this long before the cast begins until it ends',\n"
++     "  `comment` VARCHAR(255) NOT NULL DEFAULT '',\n"
++     "  PRIMARY KEY (`dungeon_encounter_id`, `idx`)\n"
++     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bot encounter policies: where the tank holds a boss, the first row that holds';\n"),
+     ("bot_encounter_cover",
+      "CREATE TABLE IF NOT EXISTS `bot_encounter_cover` (\n"
+      "  `dungeon_encounter_id` INT UNSIGNED NOT NULL,\n"
+@@ -1884,6 +1925,10 @@
+             for i, (_l, entry, comment) in enumerate(enc.still_homes):
+                 out.append("INSERT INTO `bot_encounter_still_home` (dungeon_encounter_id,idx,boss_entry,comment) VALUES "
+                            "(%d,%d,%d,%s);\n" % (enc.id, i, entry, q(comment[:255])))
++            for i, (_l, entry, x, y, hi, lo, spell, lead, comment) in enumerate(enc.tank_ats):
++                out.append("INSERT INTO `bot_encounter_tank_at` (dungeon_encounter_id,idx,boss_entry,x,y,from_pct,to_pct,"
++                           "cast_spell,lead_ms,comment) VALUES (%d,%d,%d,%s,%s,%s,%s,%d,%d,%s);\n"
++                           % (enc.id, i, entry, _fexact(x), _fexact(y), _fexact(hi), _fexact(lo), spell, lead, q(comment[:255])))
+             if enc.stand_pair:
+                 _l, a, b, gap, comment = enc.stand_pair
+                 out.append("INSERT INTO `bot_encounter_stand_pair` (dungeon_encounter_id,boss_a,boss_b,gap_yd,comment) "
+@@ -2074,6 +2119,7 @@
+                       f"{f', {len(enc.tank_soaks)} tank_soak' if enc.tank_soaks else ''}"
+                       f"{f', {len(enc.covers)} cover' if enc.covers else ''}"
+                       f"{f', {len(enc.still_homes)} still_home' if enc.still_homes else ''}"
++                      f"{f', {len(enc.tank_ats)} tank_at' if enc.tank_ats else ''}"
+                       f"{', stand between' if enc.stand_pair else ''}"
+                       f"{f', {len(enc.hazards)} hazard' if enc.hazards else ''}{f', {len(enc.swims)} swim' if enc.swims else ''}")
+     return _write_or_check(args, sql, out, sum(len(g.encounters) for g in guides))
+--- a/tools/dungeon-guide/README.md	2026-12-21 15:18:55.707262234 -0800
++++ b/tools/dungeon-guide/README.md	2026-12-21 15:18:55.707262234 -0800
+@@ -169,6 +169,7 @@
+   tanks each_boss | name                         # the controller's tank lane holds one party tank on each boss
+   tank_soak CASTER SPELL [share F] [gap MS] | name   # the caster's tank stands in each impact of SPELL announced for it
+   still_home BOSS | name                         # the boss's tank waits by its home while the script holds it away
++  tank_at BOSS X Y from PCT to PCT [before CAST_SPELL lead MS] | name   # where the boss's tank stands; the boss follows
+   stand between BOSS BOSS gap YD | name          # the melee spot that reaches two bosses whose bodies lie within YD
+   hazard SPELL KIND AREA_SPELL [area_yd YD] [gather ENTRY] [drop_edge] | comment   # a bot_hazard_spell_area row
+   swim X Y Z to X Y Z radius R | comment         # a bot_nav_link swim row (a fallen member swims out)
+@@ -201,6 +202,11 @@
+ it, within `share` of its radius, until it lands; between impacts of one set (`gap` ms apart at most, default 2500) it
+ holds by the last. `still_home` orders the boss's tank to its home, within its melee reach, while the script holds the
+ boss farther away than that; the order outranks a front arc whose reach from its caster ends short of the home spot.
++`tank_at` places the boss's tank at X Y while the boss's health is at most the first percentage and above the second; with
++`before CAST_SPELL lead MS` the line holds only from MS before the boss begins that cast until the cast ends. The first line
++that holds wins, so a line with a cast stands above the line of the same health band without one. The boss comes to melee
++reach of its tank from the side it was held on, and faces the tank. Ground effects, soaks, cover and shelters outrank the
++spot; a real player is never placed. The spot may lie past the `arena` rim: the tank stands there, nobody else does.
+ `stand between` gives the melee members (and the tanks, when both bosses hold their
+ ground) a pair stand order in the positions lane at a spot that reaches both bosses, out of every ground hazard, front
+ shape and harmful liquid. The lane takes no walk-out or carried-aura taunt: a block with `tanks` has no `walk_out` or
+@@ -218,7 +224,7 @@
+ | `bot_encounter_soak`, `bot_encounter_hold_cast`, `bot_encounter_walk_out`, `bot_encounter_raid_cooldown`, `bot_encounter_tactic` | one per rule, in line order |
+ | `bot_encounter_arena` | one per block with an `arena` line |
+ | `bot_encounter_tanks` | one per block with a `tanks` line, with the `tank_swap` line's `per_boss` and `close` |
+-| `bot_encounter_tank_soak`, `bot_encounter_still_home` | one per rule, in line order |
++| `bot_encounter_tank_soak`, `bot_encounter_still_home`, `bot_encounter_tank_at` | one per rule, in line order |
+ | `bot_encounter_stand_pair` | one per block with a `stand between` line |
+ | `bot_encounter_cover` | one per `cover` line, in line order |
+ | `bot_hazard_spell_area` | one per `hazard` line, its comment `dungeon_guides/<file>: ...` |
+@@ -228,9 +234,9 @@
+ again (re-running changes nothing). Of `bot_hazard_spell_area` it deletes the rows a guide wrote (their comment) and the
+ trigger ids the `hazard` lines name, of `bot_nav_link` the swim rows a guide wrote; the rows of other sources stay. Compile checks, each refusing the whole run with `file:line: what`: an unknown
+ line or field, a repeated one-per-block line, a value out of range, a block with no `boss`, a `stand` (or a carried
+-aura's distances) without `no_go`, a `tank_soak`, `still_home` or `tank_swap ... per_boss|close` without `tanks`, `tanks`
+-with `walk_out` or `carried`, a `tank_soak` caster, `still_home` or `stand between` entry that is not a `boss` of the
+-block, a `stand between` of one boss twice, an unknown `hazard` kind, a `swim` link whose mouths are one point, a walking-add tactic without a `spread` line, an encounter id given twice; and,
++aura's distances) without `no_go`, a `tank_soak`, `still_home`, `tank_at` or `tank_swap ... per_boss|close` without `tanks`, `tanks`
++with `walk_out` or `carried`, a `tank_soak` caster, `still_home`, `tank_at` or `stand between` entry that is not a `boss` of the
++block, a `tank_at` line below another that already holds its health band, a `stand between` of one boss twice, an unknown `hazard` kind, a `swim` link whose mouths are one point, a walking-add tactic without a `spread` line, an encounter id given twice; and,
+ unless `--offline`: a creature entry missing from `world.creature_template`, a spell id missing from the client
+ `SpellName`, an encounter id that is not a client `DungeonEncounter` of the file's map, and a tactic verb, selector,
+ role or condition the engine's `BotEncounter.cpp` (`--engine`, default `trinitycore/src/server/game/Bots/`) does not
+--- a/tools/dungeon-guide/tests/test_dungeon_guide.py	2026-12-21 15:18:55.708262247 -0800
++++ b/tools/dungeon-guide/tests/test_dungeon_guide.py	2026-12-21 15:18:55.709262260 -0800
+@@ -104,9 +104,9 @@
+         "DELETE FROM bot_dungeon_carry_kill WHERE map_id = 2825;",
+         "DELETE FROM bot_dungeon_chain_stand WHERE map_id = 2825;"]
+     steps = [l for l in lines if l.startswith("INSERT INTO bot_guide_step (")]
+-    assert len(steps) == 20
++    assert len(steps) == 22
+     ids = [int(re.search(r"VALUES \((\d+),'native'", l).group(1)) for l in steps]
+-    assert ids == list(range(1002825000, 1002825020))
++    assert ids == list(range(1002825000, 1002825022))
+     kills = [l for l in steps if ",'kill'," in l]
+     assert len(kills) == 3
+     assert ("VALUES (1002825001,'native','Den of Nalorakk','Both',NULL,NULL,1,'kill',NULL,NULL,NULL,NULL,241812,"
+@@ -121,7 +121,7 @@
+     paths = [l for l in lines if l.startswith("INSERT INTO bot_guide_step_path")]
+     assert len(paths) == 18
+     assert paths[0].endswith("VALUES (1002825009,0,2825,4242.4,-5250.7,2514);")
+-    assert paths[-1].endswith("VALUES (1002825014,8,2825,5016.0,-4846.0,2513);")
++    assert paths[-1].endswith("VALUES (1002825016,8,2825,5016.0,-4846.0,2513);")
+     guide_row = [l for l in lines if l.startswith("INSERT INTO bot_dungeon_guide")]
+     assert guide_row == ["INSERT INTO bot_dungeon_guide (instance_map,source,guide,map_name,ui_maps,floors,faction,"
+                          "level_min,level_max,boss_count) VALUES (2825,'native','Den of Nalorakk','Den of Nalorakk',"
+@@ -767,6 +767,47 @@
+     assert any(l == line and message in m for _p, l, m in problems), problems
+ 
+ 
++TANK_AT = """\
++raid Test Raid
++map 901
++encounter 62 | Wall
++  boss 20 | the boss
++  tanks each_boss | one tank
++  tank_at 20 5 6.5 from 100 to 0 before 920 lead 9000 | the wall for the cast
++  tank_at 20 7 8 from 100 to 40 | the middle
++  tank_at 20 9 -8 from 40 to 0 | the far side
++end
++"""
++
++
++def test_tank_at_parses_and_emits_rows(tmp_path):
++    guide, problems = parse(TANK_AT, "w.guide")
++    assert not problems
++    assert [r[1:8] for r in guide.encounters[0].tank_ats] == [(20, 5.0, 6.5, 100.0, 0.0, 920, 9000), (20, 7.0, 8.0, 100.0, 40.0, 0, 0),
++                                                              (20, 9.0, -8.0, 40.0, 0.0, 0, 0)]
++    (tmp_path / "w.guide").write_text(TANK_AT)
++    engine = tmp_path / "BotEncounter.cpp"
++    engine.write_text(ENGINE)
++    sql, problems = encounter_sql(tmp_path, str(engine))
++    assert not problems
++    assert "cast_spell,lead_ms,comment) VALUES (62,0,20,5,6.5,100,0,920,9000,'the wall for the cast');" in sql
++    assert "VALUES (62,2,20,9,-8,40,0,0,0,'the far side');" in sql
++
++
++@pytest.mark.parametrize("edit, line, message", [
++    (("  tanks each_boss | one tank\n", ""), 5, "the encounter needs `tanks`"),
++    (("tank_at 20 5 6.5", "tank_at 22 5 6.5"), 6, "tank_at 22 is not a `boss`"),
++    (("before 920 lead 9000", "before 920"), 6, "expected `tank_at"),
++    (("from 100 to 40", "from 40 to 100"), 7, "the health band is"),
++    (("from 40 to 0", "from 50 to 0"), 8, "overlaps the band of line 7"),
++    (("from 40 to 0 |", "from 40 to 0 before 920 lead 1 |"), 8, "is listed twice"),
++    (("from 40 to 0 |", "from 50 to 0 before 921 lead 1 |"), 8, "already holds the band"),
++])
++def test_tank_at_refusals_name_their_line(edit, line, message):
++    problems = refusal(TANK_AT.replace(*edit))
++    assert any(l == line and message in m for _p, l, m in problems), problems
++
++
+ COVER = """\
+ raid Test Raid
+ map 901
+@@ -946,7 +987,7 @@
+ def test_den_route_lines():
+     guide, problems = parse(open(DEN, encoding="utf-8").read(), DEN)
+     assert not problems
+-    assert len(guide.routes) == 28 and sum(len(r.spawns) for r in guide.routes) == 125
++    assert len(guide.routes) == 28 and sum(len(r.spawns) for r in guide.routes) == 112
+     assert {r.difficulty for r in guide.routes} == {8}
+ 
+ 

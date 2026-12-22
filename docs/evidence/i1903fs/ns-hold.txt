@@ -1,0 +1,33 @@
+        ns role  300k |  85 g eff  128 raw  299 died t  4 h  0 d  3% low  7.5% |   8 g eff  122 raw  285 died t  3 h  0 d  1% low  6.5% | - |  93 g eff  127 raw  298 died t  4 h  0 d  2% low  7.5%
+        ns role  400k |  84 g eff  165 raw  309 died t 22 h  2 d 14% low 15.6% |   8 g eff  159 raw  310 died t  5 h  1 d  7% low 10.9% | - |  92 g eff  164 raw  309 died t 21 h  2 d 14% low 15.3%
+        ns role  500k |  80 g eff  184 raw  300 died t 42 h  4 d 28% low 22.7% |   7 g eff  190 raw  328 died t  4 h  1 d  5% low 17.0% | - |  87 g eff  184 raw  301 died t 39 h  4 d 27% low 22.4%
+ns_nostand role  300k |  85 g eff  128 raw  296 died t  4 h  0 d  3% low  7.3% |   8 g eff  123 raw  283 died t  3 h  0 d  1% low  6.5% | - |  93 g eff  128 raw  295 died t  4 h  0 d  3% low  7.2%
+ns_nostand role  400k |  84 g eff  166 raw  308 died t 22 h  2 d 14% low 15.3% |   8 g eff  160 raw  309 died t  5 h  1 d  7% low 10.7% | - |  92 g eff  166 raw  308 died t 20 h  1 d 13% low 15.0%
+ns_nostand role  500k |  80 g eff  185 raw  299 died t 42 h  4 d 28% low 22.3% |   7 g eff  191 raw  328 died t  4 h  1 d  5% low 16.9% | - |  87 g eff  186 raw  301 died t 39 h  4 d 26% low 22.0%
+        s4 role  300k |  85 g eff  128 raw  297 died t  4 h  0 d  3% low  7.5% |   8 g eff  122 raw  284 died t  3 h  0 d  1% low  6.5% | - |  93 g eff  127 raw  296 died t  4 h  0 d  2% low  7.4%
+        s4 role  400k |  84 g eff  165 raw  307 died t 22 h  2 d 14% low 15.6% |   8 g eff  159 raw  310 died t  5 h  1 d  7% low 10.9% | - |  92 g eff  164 raw  307 died t 21 h  2 d 13% low 15.3%
+        s4 role  500k |  80 g eff  184 raw  298 died t 42 h  4 d 28% low 22.6% |   7 g eff  190 raw  328 died t  4 h  1 d  5% low 17.0% | - |  87 g eff  184 raw  300 died t 39 h  4 d 26% low 22.3%
+       s4a role  300k |  85 g eff  128 raw  296 died t  4 h  0 d  3% low  7.5% |   8 g eff  122 raw  284 died t  3 h  0 d  1% low  6.5% | - |  93 g eff  127 raw  295 died t  4 h  0 d  2% low  7.4%
+       s4a role  400k |  84 g eff  165 raw  307 died t 22 h  2 d 14% low 15.6% |   8 g eff  159 raw  309 died t  5 h  1 d  7% low 10.9% | - |  92 g eff  165 raw  307 died t 21 h  2 d 13% low 15.3%
+       s4a role  500k |  80 g eff  184 raw  298 died t 42 h  4 d 28% low 22.6% |   7 g eff  190 raw  327 died t  4 h  1 d  5% low 17.0% | - |  87 g eff  184 raw  300 died t 39 h  4 d 26% low 22.3%
+       s4b role  300k |  85 g eff  127 raw  296 died t  4 h  0 d  2% low  7.5% |   8 g eff  122 raw  283 died t  3 h  0 d  1% low  6.5% | - |  93 g eff  127 raw  295 died t  4 h  0 d  2% low  7.5%
+       s4b role  400k |  84 g eff  165 raw  306 died t 22 h  2 d 14% low 15.6% |   8 g eff  159 raw  309 died t  5 h  1 d  7% low 11.0% | - |  92 g eff  164 raw  306 died t 20 h  2 d 13% low 15.3%
+       s4b role  500k |  80 g eff  184 raw  298 died t 42 h  4 d 28% low 22.6% |   7 g eff  190 raw  327 died t  4 h  1 d  5% low 16.9% | - |  87 g eff  184 raw  299 died t 39 h  4 d 27% low 22.3%
+       s4c role  300k |  85 g eff  127 raw  295 died t  4 h  0 d  2% low  7.5% |   8 g eff  122 raw  283 died t  3 h  0 d  1% low  6.5% | - |  93 g eff  127 raw  295 died t  4 h  0 d  2% low  7.5%
+       s4c role  400k |  84 g eff  165 raw  306 died t 22 h  2 d 14% low 15.6% |   8 g eff  159 raw  309 died t  5 h  1 d  7% low 11.0% | - |  92 g eff  164 raw  306 died t 20 h  2 d 13% low 15.3%
+       s4c role  500k |  80 g eff  184 raw  297 died t 42 h  4 d 28% low 22.7% |   7 g eff  190 raw  327 died t  4 h  1 d  5% low 16.9% | - |  87 g eff  184 raw  299 died t 39 h  4 d 26% low 22.3%
+300 ns_nostand.dsl 61 / 73 healer or tank 168 > 174
+300 s4.dsl 4 / 3 healer or tank 168 > 168
+300 s4a.dsl 5 / 2 healer or tank 168 > 168
+300 s4b.dsl 5 / 1 healer or tank 168 > 168
+300 s4c.dsl 5 / 1 healer or tank 168 > 168
+400 ns_nostand.dsl 170 / 114 healer or tank 829 > 800
+400 s4.dsl 15 / 2 healer or tank 829 > 828
+400 s4a.dsl 17 / 3 healer or tank 829 > 827
+400 s4b.dsl 18 / 3 healer or tank 829 > 826
+400 s4c.dsl 18 / 3 healer or tank 829 > 826
+500 ns_nostand.dsl 75 / 60 healer or tank 1487 > 1476
+500 s4.dsl 11 / 4 healer or tank 1487 > 1487
+500 s4a.dsl 11 / 8 healer or tank 1487 > 1489
+500 s4b.dsl 12 / 10 healer or tank 1487 > 1488
+500 s4c.dsl 12 / 10 healer or tank 1487 > 1489

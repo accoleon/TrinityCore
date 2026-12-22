@@ -164,7 +164,6 @@ enum MageSpells
     SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE       = 451073,
     SPELL_MAGE_PYROTECHNICS                      = 157644,
     SPELL_MAGE_RADIANT_SPARK_PROC_BLOCKER        = 376105,
-    SPELL_MAGE_RAY_OF_FROST_BONUS                = 208141,
     SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST     = 269748,
     SPELL_MAGE_REVERBERATE                       = 281482,
     SPELL_MAGE_RING_OF_FROST_DUMMY               = 91264,
@@ -239,6 +238,7 @@ enum MageSpells
     SPELL_MAGE_ICICLES_TRANSFORM                 = 1222865,
     SPELL_MAGE_MASTERY_FREEZE_SHATTER            = 1246752,
     SPELL_MAGE_SHATTER                           = 1246769,
+    SPELL_MAGE_CRYSTALLINE_REFRACTION            = 1247544,
     SPELL_MAGE_SHATTER_DAMAGE                    = 1246949,
     SPELL_MAGE_FROST_CLASS_SET_2PC               = 1296585,
     SPELL_MAGE_FROST_CLASS_SET_4PC               = 1296586,
@@ -1230,6 +1230,15 @@ class spell_mage_arcane_explosion : public SpellScript
     }
 };
 
+// The absorb of Blazing Barrier 235313, Prismatic Barrier 235450 and Ice Barrier 11426: a share of maximum health, raised by Versatility
+static SpellEffectValue GetMageBarrierAmount(Unit const* mage, SpellEffectInfo const& healthPct)
+{
+    SpellEffectValue amount = CalculatePct(SpellEffectValue(mage->GetMaxHealth()), healthPct.CalcValue(mage));
+    if (Player const* player = mage->ToPlayer())
+        AddPct(amount, player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY));
+    return amount;
+}
+
 // 235313 - Blazing Barrier
 class spell_mage_blazing_barrier : public AuraScript
 {
@@ -1241,8 +1250,7 @@ class spell_mage_blazing_barrier : public AuraScript
     void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
     {
         canBeRecalculated = false;
-        if (Unit* caster = GetCaster())
-            amount = caster->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask()) * 7.0f;
+        amount = GetMageBarrierAmount(GetUnitOwner(), GetEffectInfo(EFFECT_1));
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
@@ -1258,7 +1266,7 @@ class spell_mage_blazing_barrier : public AuraScript
     void Register() override
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_blazing_barrier::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
-        OnEffectProc += AuraEffectProcFn(spell_mage_blazing_barrier::HandleProc, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+        OnEffectProc += AuraEffectProcFn(spell_mage_blazing_barrier::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
     }
 };
 
@@ -2913,9 +2921,7 @@ class spell_mage_ice_barrier : public AuraScript
     void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
     {
         canBeRecalculated = false;
-        amount = CalculatePct(GetUnitOwner()->GetMaxHealth(), GetEffectInfo(EFFECT_1).CalcValue());
-        if (Player const* player = GetUnitOwner()->ToPlayer())
-            AddPct(amount, player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY));
+        amount = GetMageBarrierAmount(GetUnitOwner(), GetEffectInfo(EFFECT_1));
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
@@ -3438,7 +3444,7 @@ class spell_mage_living_bomb : public SpellScript
     void HandleDummy(SpellEffIndex effIndex)
     {
         PreventHitDefaultEffect(effIndex);
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_MAGE_LIVING_BOMB_PERIODIC, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT2, 1));
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_MAGE_LIVING_BOMB_PERIODIC, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT1, 1));
     }
 
     void Register() override
@@ -3455,20 +3461,14 @@ class spell_mage_living_bomb_explosion : public SpellScript
         return spellInfo->NeedsExplicitUnitTarget() && ValidateSpellInfo({ SPELL_MAGE_LIVING_BOMB_PERIODIC });
     }
 
-    void FilterTargets(std::list<WorldObject*>& targets)
-    {
-        targets.remove(GetExplTargetWorldObject());
-    }
-
     void HandleSpread(SpellEffIndex /*effIndex*/)
     {
-        if (GetSpellValue()->EffectBasePoints[EFFECT_0] > 0)
-            GetCaster()->CastSpell(GetHitUnit(), SPELL_MAGE_LIVING_BOMB_PERIODIC, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT2, 0));
+        if (GetSpellValue()->EffectBasePoints[EFFECT_0] > 0 && GetHitUnit() != GetExplTargetUnit())
+            GetCaster()->CastSpell(GetHitUnit(), SPELL_MAGE_LIVING_BOMB_PERIODIC, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT1, 0));
     }
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_mage_living_bomb_explosion::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_mage_living_bomb_explosion::HandleSpread, EFFECT_1, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
@@ -3492,7 +3492,7 @@ class spell_mage_living_bomb_periodic : public AuraScript
 
     void Register() override
     {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_living_bomb_periodic::AfterRemove, EFFECT_2, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_living_bomb_periodic::AfterRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -3620,14 +3620,13 @@ class spell_mage_prismatic_barrier : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } });
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
     void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
     {
         canBeRecalculated = false;
-        if (Unit* caster = GetCaster())
-            amount = CalculatePct(caster->GetMaxHealth(), GetEffectInfo(EFFECT_5).CalcValue(caster));
+        amount = GetMageBarrierAmount(GetUnitOwner(), GetEffectInfo(EFFECT_1));
     }
 
     void Register() override
@@ -3690,43 +3689,30 @@ class spell_mage_radiant_spark : public AuraScript
     }
 };
 
-// 205021 - Ray of Frost
-class spell_mage_ray_of_frost : public SpellScript
+// 205021 - Ray of Frost: "Applies ${$d/$t1} stacks of Freezing over its duration", one with each damage tick. Crystalline Refraction 1247544
+// adds the Fingers of Frost of 269748, one for each of its periods while the ray lasts.
+class spell_mage_ray_of_frost : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo ({ SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST });
+        return ValidateSpellInfo({ SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST, SPELL_MAGE_FREEZING, SPELL_MAGE_SHATTER });
     }
 
-    void HandleOnHit()
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
         if (Unit* caster = GetCaster())
-            caster->CastSpell(caster, SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST, TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+            if (caster->HasAura(SPELL_MAGE_CRYSTALLINE_REFRACTION))
+                caster->CastSpell(caster, SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST, TRIGGERED_IGNORE_CAST_IN_PROGRESS);
     }
 
-    void Register() override
-    {
-        OnHit += SpellHitFn(spell_mage_ray_of_frost::HandleOnHit);
-    }
-};
-
-class spell_mage_ray_of_frost_aura : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo ({ SPELL_MAGE_RAY_OF_FROST_BONUS, SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST });
-    }
-
-    void HandleEffectPeriodic(AuraEffect const* aurEff)
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
     {
         if (Unit* caster = GetCaster())
-        {
-            if (aurEff->GetTickNumber() > 1) // First tick should deal base damage
-               caster->CastSpell(caster, SPELL_MAGE_RAY_OF_FROST_BONUS, true);
-        }
+            if (caster->HasAura(SPELL_MAGE_SHATTER))
+                caster->CastSpell(GetTarget(), SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
     }
 
-    void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
         if (Unit* caster = GetCaster())
             caster->RemoveAurasDueToSpell(SPELL_MAGE_RAY_OF_FROST_FINGERS_OF_FROST);
@@ -3734,8 +3720,9 @@ class spell_mage_ray_of_frost_aura : public AuraScript
 
     void Register() override
     {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_ray_of_frost_aura::HandleEffectPeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_ray_of_frost_aura::OnRemove, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_ray_of_frost::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_ray_of_frost::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_ray_of_frost::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -4658,7 +4645,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_prismatic_barrier);
     RegisterSpellScript(spell_mage_pyrotechnics);
     RegisterSpellScript(spell_mage_radiant_spark);
-    RegisterSpellAndAuraScriptPair(spell_mage_ray_of_frost, spell_mage_ray_of_frost_aura);
+    RegisterSpellScript(spell_mage_ray_of_frost);
     RegisterSpellScript(spell_mage_ring_of_frost);
     RegisterSpellAndAuraScriptPair(spell_mage_ring_of_frost_freeze, spell_mage_ring_of_frost_freeze_AuraScript);
     RegisterSpellScript(spell_mage_scald);

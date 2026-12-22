@@ -1,0 +1,60 @@
+| | ta | tb | tc | td | te | tf | median |
+|---|---|---|---|---|---|---|---|
+| window s | 256.6 | 204.9 | 267.9 | 212.5 | 240.9 | 360.0 | 248.75 |
+| pull 5 dead | yes | yes | yes | yes | yes | no (3/5) |  |
+| creatures engaged | 21 | 17 | 19 | 19 | 19 | 24 | 19 |
+| woken outside the plan | 2 | 2 | 3 | 3 | 1 | 2 | 2 |
+| gathers: creatures at begin | 9 8 7 | 9 11 | 9 5 | 9 11 | 9 11 | 9 11 6 |  |
+| gathers: fighting at stand | 7 8 6 | 4 8 | 4 5 | 4 9 | 4 11 | 4 11 6 |  |
+| stands at key s | 40 61 117 | 46 131 | 46 137 | 44 116 | 46 137 | 44 120 314 |  |
+| gather seconds to stand | 24 5 9 | 29 21 | 28 13 | 29 9 | 29 26 | 28 23 4 |  |
+| pull.chain skip | 0 | 2 | 2 | 2 | 2 | 2 | 2 |
+| pull.chain defer | 2 | 0 | 0 | 0 | 1 | 1 | 0.5 |
+| pull.chain stop | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain stand_moved | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| way.round round | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| way.round trail | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| way.round hold | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| way.round gave_up | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| move_refused rows | 4 | 26 | 21 | 22 | 17 | 35 | 21.5 |
+| patrol_stand no_spot | 15 | 45 | 51 | 57 | 75 | 95 | 54 |
+| deaths | 0 | 1 | 1 | 2 | 4 | 6 | 1.5 |
+
+woken outside the plan: by whom and how
+  tank came near: 6
+  member spell: 3
+  member came near: 3
+  tank spell: 1
+  spells: {'spell 1310209': 2, 'spell 1301418': 1, 'spell 185763': 1}
+  creatures: 5 Spirit of Hunger 11000504, 4 Earthwhisper Tender 11000528, 3 Thornclaw Gatherer 11000508, 1 Keen-Eyed Striker 11000596
+    ta 28s Earthwhisper Tender 11000528 member spell 1310209
+    ta 29s Thornclaw Gatherer 11000508 tank came near
+    tb 46s Keen-Eyed Striker 11000596 member spell 1310209
+    tb 61s Spirit of Hunger 11000504 tank came near
+    tc 65s Spirit of Hunger 11000504 member came near
+    tc 126s Earthwhisper Tender 11000528 tank came near
+    tc 127s Thornclaw Gatherer 11000508 tank came near
+    td 62s Spirit of Hunger 11000504 tank came near
+    td 109s Thornclaw Gatherer 11000508 member came near
+    td 109s Earthwhisper Tender 11000528 member came near
+    te 72s Spirit of Hunger 11000504 tank spell 1301418
+    tf 63s Spirit of Hunger 11000504 tank came near
+    tf 304s Earthwhisper Tender 11000528 member spell 185763
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=4 median 13.7 quartiles 12.3-21.4 max 21.4
+  standing, outside the plan: n=2 median 12.0 quartiles 9.0-15.0 max 15.0
+  walking: n=5 median 15.5 quartiles 15.5-17.0 max 21.4
+  by 4 yd band: {8: 1, 12: 2, 20: 1}
+    ta 21.4 Thornclaw Gatherer 11000473 tank in pack walks
+    tb 15.5 Spirit of Hunger 11000504 tank outside walks
+    tc 15.5 Spirit of Hunger 11000504 member outside walks
+    tc 15.0 Earthwhisper Tender 11000528 tank outside 
+    tc 12.3 Territorial Matriarch 11000527 tank in pack 
+    td 21.4 Thornclaw Gatherer 11000510 tank in pack 
+    td 15.5 Spirit of Hunger 11000504 tank outside walks
+    td 9.0 Earthwhisper Tender 11000528 member outside 
+    tf 17.0 Spirit of Hunger 11000504 tank outside walks

@@ -1,0 +1,11 @@
+soak none     cure current  caps 0 0: stack-ticks a fight: party 153, tank 0, the four others 153; a wave's worst member median 9, 90th percentile 27, most stacks 8
+soak current  cure current  caps 0 0: stack-ticks a fight: party 181, tank 46, the four others 135; a wave's worst member median 7, 90th percentile 15, most stacks 3
+soak tank     cure current  caps 0 7: stack-ticks a fight: party 161, tank 86, the four others 75; a wave's worst member median 5, 90th percentile 13, most stacks 3
+soak current  cure stacks   caps 0 0: stack-ticks a fight: party 186, tank 45, the four others 141; a wave's worst member median 7, 90th percentile 15, most stacks 3
+soak bearer   cure current  caps 1 2: stack-ticks a fight: party 159, tank 41, the four others 118; a wave's worst member median 7, 90th percentile 19, most stacks 3
+soak bearer   cure current  caps 2 3: stack-ticks a fight: party 142, tank 50, the four others 92; a wave's worst member median 7, 90th percentile 19, most stacks 3
+soak bearer   cure current  caps 2 2: stack-ticks a fight: party 141, tank 37, the four others 104; a wave's worst member median 8, 90th percentile 19, most stacks 3
+soak bearer   cure current  caps 3 3: stack-ticks a fight: party 129, tank 47, the four others 82; a wave's worst member median 8, 90th percentile 24, most stacks 4
+soak bearer   cure stacks   caps 2 3: stack-ticks a fight: party 148, tank 52, the four others 97; a wave's worst member median 7, 90th percentile 19, most stacks 3
+soak bearer   cure settled  caps 2 3: stack-ticks a fight: party 122, tank 41, the four others 81; a wave's worst member median 7, 90th percentile 19, most stacks 3
+soak ref      cure settled  caps 9 9: stack-ticks a fight: party 92, tank 51, the four others 41; a wave's worst member median 6, 90th percentile 14, most stacks 8

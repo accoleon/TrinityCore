@@ -827,7 +827,11 @@ SpellRange SpellEffectInfo::CalcRadius(WorldObject const* caster /*= nullptr*/, 
     if (target.GetTarget() == TARGET_DEST_CASTER_RANDOM ||
         target.GetTarget() == TARGET_DEST_TARGET_RANDOM ||
         target.GetTarget() == TARGET_DEST_DEST_RANDOM)
-        radius.Max = (radius.Max - radius.Min) * std::sqrt(rand_norm());
+    {
+        // uniform over the ring between both radii
+        float const min2 = radius.Min * radius.Min;
+        radius.Max = std::sqrt(min2 + std::max(radius.Max * radius.Max - min2, 0.0f) * float(rand_norm()));
+    }
 
     return radius;
 }

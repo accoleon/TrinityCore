@@ -27,10 +27,12 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
+#include "ChallengeModeRun.h"
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotHealProjectMath.h"
+#include "PeriodicTickMath.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -151,14 +153,97 @@ namespace BotRotationDetail
         return category == TARGET_SELECT_CATEGORY_AREA || category == TARGET_SELECT_CATEGORY_CONE;
     }
 
+    float DamageTakenBy(Unit* member, Unit* caster, SpellInfo const* info, SpellEffectInfo const& effect, float damage, DamageEffectType type)
+    {
+        int32 amount = int32(std::clamp(damage, 0.0f, 2.0e9f));
+        bool const weapon = effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE) || effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
+            || effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
+        Unit::AuraEffectFilter const innate = &BotTakenDamage::IsInnate;
+        amount = weapon ? member->MeleeDamageBonusTaken(caster, amount, BASE_ATTACK, type, info, SPELL_SCHOOL_MASK_NORMAL, innate)
+            : member->SpellDamageBonusTaken(caster, info, amount, type, innate);
+        bool const area = effect.IsTargetingArea() || effect.IsAreaAuraEffect() || effect.IsEffect(SPELL_EFFECT_PERSISTENT_AREA_AURA)
+            || info->HasAttribute(SPELL_ATTR5_TREAT_AS_AREA_EFFECT) || info->HasAttribute(SPELL_ATTR7_TREAT_AS_NPC_AOE);
+        // A hit's area avoidance and a tick's armor are applied whatever the spell ignores; the other two are not.
+        bool const ignoresTaken = info->HasAttribute(SPELL_ATTR4_IGNORE_DAMAGE_TAKEN_MODIFIERS);
+        if (area && (type != DOT || !ignoresTaken))
+            amount = member->CalculateAOEAvoidance(amount, info->GetSchoolMask(),
+                !caster->IsControlledByPlayer() || info->HasAttribute(SPELL_ATTR7_TREAT_AS_NPC_AOE), innate);
+        if (amount > 0 && Unit::IsDamageReducedByArmor(info->GetSchoolMask(), info) && (type == DOT || !ignoresTaken))
+            amount = int32(Unit::CalcArmorReducedDamage(caster, member, uint32(amount), info, BASE_ATTACK));
+        return float(std::max(0, amount));
+    }
+
+    float UnreducedSwingDamage(Unit* enemy, Unit* member)
+    {
+        float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f
+            * enemy->GetDamageMultiplierForTarget(member);
+        int32 const taken = member->MeleeDamageBonusTaken(enemy, int32(std::clamp(average, 0.0f, 2.0e9f)), BASE_ATTACK, DIRECT_DAMAGE, nullptr,
+            enemy->GetMeleeDamageSchoolMask(), &BotTakenDamage::IsInnate);
+        return Unit::IsDamageReducedByArmor(enemy->GetMeleeDamageSchoolMask())
+            ? float(Unit::CalcArmorReducedDamage(enemy, member, uint32(std::max(0, taken)), nullptr, BASE_ATTACK)) : float(std::max(0, taken));
+    }
+
+    std::pair<float, float> HealthSharesOf(BotHealPredict::Window const& window, float maxHealth)
+    {
+        using Kind = std::pair<double, double>;
+        uint8 constexpr PHYS = BotHealPredict::SHARE_PHYSICAL, OTHER = BotHealPredict::SHARE_OTHER;
+        double const minTotal = double(maxHealth) / 100.0;
+        Kind const bothWindow{ double(window.ShareApplied[PHYS] + window.ShareApplied[OTHER]), double(window.Absorbed[PHYS] + window.Absorbed[OTHER]) };
+        Kind const bothLong{ window.ShareLongApplied[PHYS] + window.ShareLongApplied[OTHER], window.ShareLongAbsorbed[PHYS] + window.ShareLongAbsorbed[OTHER] };
+        Kind const physical[] = { { double(window.ShareApplied[PHYS]), double(window.Absorbed[PHYS]) },
+            { window.ShareLongApplied[PHYS], window.ShareLongAbsorbed[PHYS] }, bothWindow, bothLong };
+        Kind const other[] = { { double(window.ShareApplied[OTHER]), double(window.Absorbed[OTHER]) },
+            { window.ShareLongApplied[OTHER], window.ShareLongAbsorbed[OTHER] }, bothWindow, bothLong };
+        return { BotHealProjectMath::FirstShare(physical, minTotal), BotHealProjectMath::FirstShare(other, minTotal) };
+    }
+
+    float AuraTickDamage(Unit* caster, SpellInfo const* info, Unit* member, uint32& periodMs)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || !effect.ApplyAuraPeriod)
+                continue;
+            periodMs = effect.ApplyAuraPeriod;
+            int32 const base = std::max(0, int32(effect.CalcValue(caster, nullptr, member)));
+            float const done = float(caster->SpellDamageBonusDone(member, info, base, DOT, effect, 1)) * caster->GetDamageMultiplierForTarget(member);
+            return DamageTakenBy(member, caster, info, effect, done, DOT) * BotTakenDamage::CurveOf(member, caster, BotTakenDamage::KindOf(info, DOT)).At(0);
+        }
+        return 0.0f;
+    }
+
+    BotTakenDamage::HitKind LearnedCastKind(uint32 casterEntry, uint32 spellId, Difficulty difficulty)
+    {
+        uint32 hitSpell = 0;
+        bool periodic = false;
+        if (sBotHealPredict->LearnedCastHit(casterEntry, spellId, uint8(difficulty), hitSpell, periodic))
+            if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(hitSpell, difficulty))
+                return BotTakenDamage::KindOf(hit, periodic ? DOT : SPELL_DIRECT_DAMAGE);
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, difficulty);
+        return info ? BotTakenDamage::CastKindOf(info) : BotTakenDamage::HitKind();
+    }
+
+    float ScriptShareLeft(Unit const* member, SpellInfo const* info, float share, uint32 inMs)
+    {
+        if (share >= 1.0f)
+            return share;
+        uint64 const mechanics = info->GetAllEffectsMechanicMask();
+        float const standing = member->GetTotalAuraMultiplier(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, [mechanics, inMs](AuraEffect const* effect)
+        {
+            return (mechanics & (UI64LIT(1) << effect->GetMiscValue())) != 0
+                && (effect->GetBase()->IsPermanent() || effect->GetBase()->GetDuration() > int64(inMs));
+        });
+        return standing <= share + 0.01f ? 1.0f : share;
+    }
+
     /// One hit of \a caster's \a info on \a member - the learned store's average for the
     /// creature's entry, spell and difficulty once it has seen the spell land, else the SpellInfo
     /// estimate: the school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster
     /// (the cast's own `Spell` when there is one), the weapon effects from the caster's weapon
-    /// damage, scaled like `Unit::DealDamageMods`. A share-damage spell's school-damage effect is divided by
+    /// damage, scaled like `Unit::DealDamageMods` and lowered by what the member always takes less (`DamageTakenBy`), so both are
+    /// the hit before absorbs and before the member's passing damage taken auras. A share-damage spell's school-damage effect is divided by
     /// \a damageSplit, the members inside its radius, as `Spell::EffectSchoolDMG` divides it by its target count;
     /// the learned store's hits are already per target.
-    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned /*= false*/,
+    float UnreducedHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned /*= false*/,
         uint32 damageSplit /*= 1*/)
     {
         learned = false;
@@ -166,7 +251,8 @@ namespace BotRotationDetail
         {
             float average = 0.0f;
             uint32 hits = 0;
-            if (sBotHealPredict->Learned(caster->GetEntry(), info->Id, uint8(caster->GetMap()->GetDifficultyID()), average, hits))
+            if (sBotHealPredict->Learned(caster->GetEntry(), info->Id, uint8(caster->GetMap()->GetDifficultyID()),
+                ChallengeModeRun::GetDamageFactor(caster), average, hits))
             {
                 learned = true;
                 return average;
@@ -176,7 +262,6 @@ namespace BotRotationDetail
         float const levelScale = caster->GetDamageMultiplierForTarget(member);
         float const weapon = (float(*caster->m_unitData->MinDamage) + float(*caster->m_unitData->MaxDamage)) / 2.0f;
         float damage = 0.0f;
-        float physical = 0.0f;
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
             if (!IsHitDamageEffect(effect))
@@ -186,31 +271,73 @@ namespace BotRotationDetail
                 int32 base = int32(spell ? spell->CalculateDamage(effect, member) : effect.CalcValue(caster, nullptr, member));
                 if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && damageSplit > 1 && info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE))
                     base /= int32(damageSplit);
-                damage += float(caster->SpellDamageBonusDone(member, info, base, SPELL_DIRECT_DAMAGE, effect, 1, spell)) * levelScale;
+                damage += DamageTakenBy(member, caster, info, effect,
+                    float(caster->SpellDamageBonusDone(member, info, base, SPELL_DIRECT_DAMAGE, effect, 1, spell)) * levelScale, SPELL_DIRECT_DAMAGE);
             }
             else if (effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE))
-                physical += weapon * float(effect.CalcValue(caster, nullptr, member)) / 100.0f * levelScale;
+                damage += DamageTakenBy(member, caster, info, effect, weapon * float(effect.CalcValue(caster, nullptr, member)) / 100.0f * levelScale,
+                    SPELL_DIRECT_DAMAGE);
             else
-                physical += (weapon + float(effect.CalcValue(caster, nullptr, member))) * levelScale;
+                damage += DamageTakenBy(member, caster, info, effect, (weapon + float(effect.CalcValue(caster, nullptr, member))) * levelScale,
+                    SPELL_DIRECT_DAMAGE);
         }
-        if (physical > 0.0f)
-            damage += Unit::IsDamageReducedByArmor(info->GetSchoolMask())
-                ? float(Unit::CalcArmorReducedDamage(caster, member, uint32(physical), info, BASE_ATTACK))
-                : physical;
         return std::max(0.0f, damage);
+    }
+
+    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, uint32 inMs,
+        bool skipLearned /*= false*/, uint32 damageSplit /*= 1*/)
+    {
+        float const damage = UnreducedHitDamage(caster, info, member, spell, learned, skipLearned, damageSplit);
+        return damage > 0.0f ? damage * BotTakenDamage::CurveOf(member, caster, BotTakenDamage::KindOf(info, SPELL_DIRECT_DAMAGE)).At(inMs) : 0.0f;
+    }
+
+    /// The bearing of the middle line of a cone \a caster casts at \a unitTarget (a cast bar) or at its victim (`PT_VICTIM`),
+    /// else its facing.
+    float ConeMiddle(Unit* caster, int32 smartTarget, ObjectGuid unitTarget)
+    {
+        Unit const* aimedAt = smartTarget == PT_VICTIM ? caster->GetVictim() : nullptr;
+        if (smartTarget == PT_CAST_BAR && !unitTarget.IsEmpty())
+            aimedAt = ObjectAccessor::GetUnit(*caster, unitTarget);
+        return aimedAt && aimedAt != caster ? caster->GetAbsoluteAngle(aimedAt) : caster->GetOrientation();
+    }
+
+    uint32 ConeLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member, int32 smartTarget, ObjectGuid unitTarget)
+    {
+        if (info->ConeAngle <= 0.0f || member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return 0;
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!CarriesDamage(effect))
+                continue;
+            float cone = 0.0f;
+            for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+            {
+                SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+                if (target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE)
+                    cone = std::max(cone, effect.CalcRadius(caster, index).Max);
+            }
+            // Damage beside the cone's lands wherever the member walks.
+            if (cone <= 0.0f)
+                return 0;
+            radius = std::max(radius, cone);
+        }
+        return BotHealProjectMath::ConeLeaveMs(DegToRad(info->ConeAngle), caster->GetAbsoluteAngle(member) - ConeMiddle(caster, smartTarget, unitTarget),
+            member->GetExactDist2d(caster), radius, member->GetSpeed(MOVE_RUN));
     }
 
     /// The one victim classifier of the cast-bar term and the predicted-cast term - the
     /// share of the cast's damage that lands on \a member. An area effect (around the caster, its
-    /// destination or its target, a cone included) hits every member inside its radius in full; a
+    /// destination or its target) hits every member inside its radius in full, a cone those of them
+    /// inside its angle toward the unit it is cast at (the caster's facing without one); a
     /// single target is the cast bar's unit target, or, before the cast, the SmartAI target: the
     /// caster's victim (PT_VICTIM) in full, a random hostile (PT_RANDOM,
-    /// _NOT_TOP) split over the members in range. \a smartTarget == PT_CAST_BAR is a cast bar. \a splitOver
+    /// _NOT_TOP) split over the members in range, \a randomTargets different members a cast. \a smartTarget == PT_CAST_BAR is a cast bar. \a splitOver
     /// receives the split's member count. A share-damage area spell's damage is divided over the members
     /// inside its radius: \a damageSplit receives their count (1 otherwise) while the share stays 1.
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
         ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
-        uint32& damageSplit)
+        uint32& damageSplit, uint32 randomTargets /*= 1*/)
     {
         splitOver = 1;
         damageSplit = 1;
@@ -219,6 +346,10 @@ namespace BotRotationDetail
         {
             if (!CarriesDamage(effect))
                 continue;
+            // An aura the caster puts on itself whose ticks are another spell's hits: that spell picks the members.
+            if (SpellInfo const* const tick = PeriodicTriggerHit(effect); tick && tick != info && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+                return IncomingShare(caster, tick, member, group, unitTarget, dest, smartTarget, smartMaxDist, splitOver, damageSplit,
+                    randomTargets);
             for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
             {
                 SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
@@ -266,6 +397,11 @@ namespace BotRotationDetail
                 if (!centre && !centreUnit)
                     continue;
                 area = true;
+                if (target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && info->ConeAngle > 0.0f && member != caster)
+                {
+                    if (!BotHealProjectMath::InCone(DegToRad(info->ConeAngle), caster->GetAbsoluteAngle(member) - ConeMiddle(caster, smartTarget, unitTarget)))
+                        continue;
+                }
                 float const distance = centre ? member->GetExactDist(centre) : member->GetExactDist(centreUnit);
                 if (distance <= radius)
                 {
@@ -326,7 +462,7 @@ namespace BotRotationDetail
                 if (std::find(inRange.begin(), inRange.end(), member) == inRange.end())
                     return 0.0f;
                 splitOver = uint32(inRange.size());
-                return 1.0f / float(splitOver);
+                return BotHealProjectMath::RandomTargetShare(randomTargets, splitOver);
             }
             default:
                 return 0.0f;
@@ -394,9 +530,18 @@ namespace BotRotationDetail
     {
         float total = 0.0f, hits = 0.0f, duration = 0.0f;
         uint32 casts = 0;
-        if (!sBotHealPredict->LearnedCast(creature->GetEntry(), spellId, uint8(creature->GetMap()->GetDifficultyID()), total, hits, duration, casts))
+        if (!sBotHealPredict->LearnedCast(creature->GetEntry(), spellId, uint8(creature->GetMap()->GetDifficultyID()),
+            ChallengeModeRun::GetDamageFactor(creature), total, hits, duration, casts))
             return 0.0f;
         return std::max(0.0f, total);
+    }
+
+    float LastTickShareWithin(AuraEffect const* auraEffect, uint32 lookAheadMs)
+    {
+        int32 const duration = auraEffect->GetBase()->GetDuration();
+        if (duration <= 0 || uint32(duration) > lookAheadMs || !auraEffect->HasPartialLastTick())
+            return 0.0f;
+        return PeriodicTickMath::LastTickShare(auraEffect->GetPeriodicTimer(), auraEffect->GetPeriod(), duration);
     }
 
     void CollectHostilePeriodicTicks(Unit* member, uint32 lookAheadMs, std::vector<HostilePeriodicTick>& out)
@@ -418,31 +563,37 @@ namespace BotRotationDetail
                 int32 const duration = auraEffect->GetBase()->GetDuration();
                 int32 const next = period - auraEffect->GetPeriodicTimer();
                 uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(next, period, duration, lookAheadMs, duration < 0);
-                if (!ticks)
+                float const lastShare = LastTickShareWithin(auraEffect, lookAheadMs);
+                if (!ticks && lastShare <= 0.0f)
                     continue;
                 HostilePeriodicTick tick;
                 tick.Effect = auraEffect;
                 tick.Caster = caster;
                 tick.TickSpell = tickHit ? tickHit->Id : auraEffect->GetId();
-                tick.FirstMs = uint32(std::max(1, next));
+                tick.FirstMs = uint32(std::max(1, ticks ? next : duration));
                 tick.PeriodMs = period;
                 tick.Ticks = ticks;
+                tick.LastShare = lastShare;
+                tick.LastMs = uint32(std::max(0, duration));
                 float amount = float(std::max(0, auraEffect->GetAmountAsInt()));
                 if (tickHit)
-                    amount = EstimateHitDamage(caster, tickHit, member, nullptr, tick.Learned);
+                    amount = UnreducedHitDamage(caster, tickHit, member, nullptr, tick.Learned);
                 else if (type == SPELL_AURA_PERIODIC_DAMAGE_PERCENT)
-                    amount = float(member->GetMaxHealth()) * amount / 100.0f;
-                else if (type == SPELL_AURA_PERIODIC_DAMAGE)
+                    amount = DamageTakenBy(member, caster, auraEffect->GetSpellInfo(), auraEffect->GetSpellEffectInfo(),
+                        float(member->GetMaxHealth()) * amount / 100.0f, DOT);
+                else
                 {
                     uint32 const stacks = !auraEffect->GetSpellEffectInfo().EffectAttributes.HasFlag(SpellEffectAttributes::SuppressPointsStacking)
                         ? auraEffect->GetBase()->GetStackAmount() : 1;
                     uint32 const done = caster->SpellDamageBonusDone(member, auraEffect->GetSpellInfo(), uint32(amount), DOT,
                         auraEffect->GetSpellEffectInfo(), stacks, nullptr, auraEffect);
-                    amount = float(member->SpellDamageBonusTaken(caster, auraEffect->GetSpellInfo(), done, DOT));
+                    amount = DamageTakenBy(member, caster, auraEffect->GetSpellInfo(), auraEffect->GetSpellEffectInfo(), float(done), DOT);
                 }
                 if (amount <= 0.0f)
                     continue;
                 tick.Amount = amount;
+                tick.Taken = BotTakenDamage::CurveOf(member, caster, tickHit ? BotTakenDamage::KindOf(tickHit, SPELL_DIRECT_DAMAGE)
+                    : BotTakenDamage::KindOf(auraEffect->GetSpellInfo(), DOT));
                 tick.Physical = (tickHit ? tickHit : auraEffect->GetSpellInfo())->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
                 out.push_back(tick);
             }
@@ -488,14 +639,19 @@ namespace
     /// targets from it), \a castInfo itself unless the script names a damage spell its dummy leads to. \a target is a
     /// PredictTarget (-2: none, no prediction). Returns true when a prediction was added.
     bool AppendBossCast(Creature* creature, SpellInfo const* castInfo, SpellInfo const* hitInfo, int32 target, uint32 eventId,
-        char const* source, uint32 startMs, uint32 horizonMs, std::vector<PredictedCast>& out)
+        char const* source, uint32 startMs, uint32 horizonMs, std::vector<PredictedCast>& out, uint32 targets = 1)
     {
         bool damages = false;
         for (SpellEffectInfo const& effect : hitInfo->GetEffects())
             damages = damages || IsHitDamageEffect(effect)
                 || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
                     || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
-        if (!(LearnedCastTotal(creature, hitInfo->Id) > 0.0f || (damages && !hitInfo->IsPositive())))
+        // An aura on the caster itself reads as positive; the spell its ticks cast decides.
+        bool tickDamages = false;
+        for (SpellEffectInfo const& effect : hitInfo->GetEffects())
+            if (SpellInfo const* const tick = PeriodicTriggerHit(effect))
+                tickDamages = tickDamages || !tick->IsPositive();
+        if (!(LearnedCastTotal(creature, hitInfo->Id) > 0.0f || tickDamages || (damages && !hitInfo->IsPositive())))
             return false;
         if (creature->IsSilenced(castInfo->GetSchoolMask()) && castInfo->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
             return false;
@@ -505,6 +661,7 @@ namespace
         PredictedCast cast;
         cast.EventId = eventId;
         cast.Target = target;
+        cast.Targets = targets;
         cast.Info = hitInfo;
         cast.Source = source;
         cast.DueMs = startMs;
@@ -520,7 +677,7 @@ namespace
     /// CollectBossEventCasts (a cast with a cast time holds the next; \a freeAtMs is the end of the casts before). A
     /// cast HeldByCasts counts ticks that stop while the creature casts, so the cast in progress (\a busyMs) and each
     /// of \a eventCasts (the boss_event predictions of the same creature) starting before it push it back by their
-    /// cast time instead.
+    /// cast time instead. A cast DuringCasts starts at its due time and holds nothing.
     void CollectScriptTimelineCasts(Creature* creature, ScriptedCastTimeline const& timeline, uint32 busyMs, uint32 horizonMs,
         std::vector<PredictedCast> const& eventCasts, std::vector<PredictedCast>& out)
     {
@@ -550,8 +707,11 @@ namespace
                     if (heldStart < startMs)
                         startMs += heldCast;
             }
-            startMs = std::max<uint32>(startMs, freeAtMs);
-            freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
+            if (!next.DuringCasts)
+            {
+                startMs = std::max<uint32>(startMs, freeAtMs);
+                freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
+            }
             int32 target = -2;
             switch (next.Kind)
             {
@@ -560,7 +720,16 @@ namespace
                 case ScriptedCastTimeline::Target::Aoe:
                 case ScriptedCastTimeline::Target::Self: target = PT_AREA; break;
             }
-            AppendBossCast(creature, info, hitInfo, target, 0, "script_timeline", startMs, horizonMs, out);
+            if (!next.Unit.IsEmpty())
+                target = PT_CAST_BAR;
+            for (uint32 hit = 0; hit < next.Hits; ++hit)
+            {
+                if (!AppendBossCast(creature, info, hitInfo, target, 0, "script_timeline",
+                    startMs + uint32((next.FirstHit + next.HitInterval * hit).count()), horizonMs, out, next.Targets))
+                    break;
+                out.back().Unit = next.Unit;
+                out.back().DamageShare = next.DamageShare;
+            }
         }
     }
 }
@@ -814,19 +983,23 @@ namespace
             uint32 const next = shift(entry.DueMs);
             if (next > windowMs)
                 return 0.0f;
-            return target.HitDamage * float(1 + (windowMs - next) / std::max<uint32>(1, entry.IntervalMs));
+            uint32 const swings = 1 + (windowMs - next) / std::max<uint32>(1, entry.IntervalMs);
+            return target.HitUnreduced * float(swings) * target.Taken.Mean(next + ageMs, entry.IntervalMs, float(swings));
         }
         if (!periodic)
             return shift(target.ImpactMs) <= windowMs ? target.HitDamage : 0.0f;
         if (target.Hits < 1.5f)
             return shift(target.ImpactMs) <= windowMs ? target.Total : 0.0f;
-        uint32 const hits = uint32(std::lround(target.Hits));
-        uint32 const interval = target.DurationMs / std::max<uint32>(1, hits);
+        uint32 const hits = target.HitCount();
+        uint32 const interval = target.HitIntervalMs();
         uint32 const first = shift(target.TickStartMs);
         if (first > windowMs)
             return 0.0f;
         uint32 const within = interval ? std::min<uint32>(hits, 1 + (windowMs - first) / interval) : hits;
-        return target.Total * float(within) / float(hits);
+        float damage = 0.0f;
+        for (uint32 k = 0; k < within; ++k)
+            damage += target.HitAt(k);
+        return damage;
     }
 }
 
@@ -984,7 +1157,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float hit = hitMs <= horizonMs ? EstimateHitDamage(enemy, info, member, spell, learned, false, damageSplit) * share : 0.0f;
+            float hit = hitMs <= horizonMs ? EstimateHitDamage(enemy, info, member, spell, learned, uint32(remainingMs), false, damageSplit) * share : 0.0f;
             // The periodic ticks of the spell (a damage aura, a periodic trigger of a hit) from the cast's end, or from now on a
             // channel in progress whose ticks are not the member's aura yet (an aura on it is the periodic term's).
             float ticksWithin = 0.0f, ticksSummed = 0.0f;
@@ -1001,11 +1174,14 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
                         continue;
                     uint32 const period = effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000;
                     bool tickLearned = false;
-                    float const tick = tickHit ? EstimateHitDamage(enemy, tickHit, member, nullptr, tickLearned)
-                        : float(enemy->SpellDamageBonusDone(member, info, int32(spell->CalculateDamage(effect, member)), DOT, effect, 1, spell))
-                            * enemy->GetDamageMultiplierForTarget(member);
+                    float const unreduced = tickHit ? UnreducedHitDamage(enemy, tickHit, member, nullptr, tickLearned)
+                        : DamageTakenBy(member, enemy, info, effect, float(enemy->SpellDamageBonusDone(member, info,
+                            int32(spell->CalculateDamage(effect, member)), DOT, effect, 1, spell)) * enemy->GetDamageMultiplierForTarget(member), DOT);
+                    BotTakenCurve const taken = BotTakenDamage::CurveOf(member, enemy, tickHit ? BotTakenDamage::KindOf(tickHit, SPELL_DIRECT_DAMAGE)
+                        : BotTakenDamage::KindOf(info, DOT));
                     for (uint32 at = startMs + period; at <= startMs + uint32(durationMs) && at <= horizonMs; at += period)
                     {
+                        float const tick = unreduced * taken.At(at);
                         ticksWithin += tick * share;
                         if (at <= sumWithinMs)
                             ticksSummed += tick * share;
@@ -1042,14 +1218,14 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
         for (PredictedCast const& p : predicted)
         {
             uint32 splitOver = 1, damageSplit = 1;
-            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver, damageSplit);
+            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver, damageSplit, p.Targets);
             if (bot && sBotConfig->Rotation.Debug)
                 LogPredictedCast(bot, enemy, p.Info->Id, p.Source, p.EventId, p.Target, p.DueMs, p.LandMs,
                     p.HpPct, p.BandPct, p.DrainPctPerSec, group, p.MaxDist);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float damage = EstimateHitDamage(enemy, p.Info, member, nullptr, learned, false, damageSplit) * share;
+            float damage = EstimateHitDamage(enemy, p.Info, member, nullptr, learned, p.LandMs, false, damageSplit) * share;
             if (p.Chance < 100)
                 damage *= float(p.Chance) / 100.0f;
             bool const halved = halve(enemy, p.Info);
@@ -1115,15 +1291,15 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float const damage = EstimateHitDamage(caster, info, partyMember, nullptr, learned, false, damageSplit) * share;
-            // The absolute amounts behind the percentage: the learned store's average and hit count,
-            // and the SpellInfo estimate (the store skipped), both before the victim share.
+            float const damage = EstimateHitDamage(caster, info, partyMember, nullptr, learned, landMs, false, damageSplit) * share;
+            // The absolute amounts behind the percentage: the learned store's average (before the member's passing
+            // reductions) and hit count, and the SpellInfo estimate (the store skipped), both before the victim share.
             float average = 0.0f;
             uint32 hits = 0;
             bool const seen = caster->IsCreature() && sBotHealPredict->Learned(caster->GetEntry(), spellId,
-                uint8(caster->GetMap()->GetDifficultyID()), average, hits);
+                uint8(caster->GetMap()->GetDifficultyID()), ChallengeModeRun::GetDamageFactor(caster), average, hits);
             bool unused = false;
-            float const estimate = EstimateHitDamage(caster, info, partyMember, nullptr, unused, true, damageSplit);
+            float const estimate = EstimateHitDamage(caster, info, partyMember, nullptr, unused, landMs, true, damageSplit);
             victims += Trinity::StringFormat("{}'{}' {:.1f}%{} [damage {:.0f}; store {}; SpellInfo estimate {:.0f}]",
                 victims.empty() ? "" : ", ", partyMember->GetName(),
                 damage * maxHealthScale / float(std::max<uint64>(1, partyMember->GetMaxHealth())), learned ? " learned" : "",
@@ -1200,15 +1376,19 @@ namespace
         CollectHostilePeriodicTicks(member, lookAheadMs, enemyTicks);
         for (HostilePeriodicTick const& tick : enemyTicks)
         {
-            hostile += tick.Amount * float(tick.Ticks);
+            float const tickCount = float(tick.Ticks) + tick.LastShare;
+            float damage = tick.LastTick();
+            for (uint32 k = 0; k < tick.Ticks; ++k)
+                damage += tick.TickAt(k);
+            hostile += damage;
             if (tick.Physical)
-                hostilePhysical += tick.Amount * float(tick.Ticks);
+                hostilePhysical += damage;
             if (detail)
             {
                 *detail += Trinity::StringFormat("{}{}", detail->empty() ? "" : "; ", tick.Effect->GetId());
                 if (tick.TickSpell != tick.Effect->GetId())
                     *detail += Trinity::StringFormat(">{}", tick.TickSpell);
-                *detail += Trinity::StringFormat(" from {} {:.0f}x{} next {} ms{}", tick.Caster->GetEntry(), tick.Amount, tick.Ticks,
+                *detail += Trinity::StringFormat(" from {} {:.0f}x{:.2f} next {} ms{}", tick.Caster->GetEntry(), damage / std::max(0.01f, tickCount), tickCount,
                     tick.FirstMs, tick.Learned ? " learned" : "");
             }
         }
@@ -1217,18 +1397,17 @@ namespace
             for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(type))
             {
                 Unit* const caster = auraEffect->GetCaster();
-                bool const self = auraEffect->GetCasterGUID() == member->GetGUID();
-                if (!self)
+                if (auraEffect->GetCasterGUID() != member->GetGUID())
                     continue;
                 // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
                 int32 const period = auraEffect->GetPeriod();
                 int32 const duration = auraEffect->GetBase()->GetDuration();
                 float ticks = float(BotHealProjectMath::PeriodicTicksWithin(period - auraEffect->GetPeriodicTimer(), period, duration,
-                    lookAheadMs, !self && duration < 0));
+                    lookAheadMs)) + LastTickShareWithin(auraEffect, lookAheadMs);
                 // The Stagger ticks at their amount now, scaled by how such forecasts of the member scored against the ticks
                 // that landed (Purifying Brew whenever a charge is back, brew cooldown reduction, Quick Sip, the new hits);
                 // until enough are scored, the Purifying Brew it has coming.
-                if (self && auraEffect->GetId() == SPELL_STAGGER_DAMAGE)
+                if (auraEffect->GetId() == SPELL_STAGGER_DAMAGE)
                 {
                     float scale = 1.0f;
                     if (flatStagger)
@@ -1254,22 +1433,33 @@ namespace
                 float amount = float(std::max(0, auraEffect->GetAmountAsInt()));
                 if (type == SPELL_AURA_PERIODIC_DAMAGE_PERCENT)
                     amount = float(member->GetMaxHealth()) * amount / 100.0f;
-                else if (type == SPELL_AURA_PERIODIC_DAMAGE && caster && !self)
-                {
-                    uint32 const stacks = !auraEffect->GetSpellEffectInfo().EffectAttributes.HasFlag(SpellEffectAttributes::SuppressPointsStacking)
-                        ? auraEffect->GetBase()->GetStackAmount() : 1;
-                    uint32 const done = caster->SpellDamageBonusDone(member, auraEffect->GetSpellInfo(), uint32(amount), DOT,
-                        auraEffect->GetSpellEffectInfo(), stacks, nullptr, auraEffect);
-                    amount = float(member->SpellDamageBonusTaken(caster, auraEffect->GetSpellInfo(), done, DOT));
-                }
-                (self ? own : hostile) += amount * ticks;
-                if (!self && auraEffect->GetSpellInfo()->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL)
-                    hostilePhysical += amount * ticks;
+                own += amount * ticks;
                 if (detail)
                     *detail += Trinity::StringFormat("{}{} from {} {:.0f}x{:.2f} next {} ms", detail->empty() ? "" : "; ", auraEffect->GetId(),
                         caster ? caster->GetEntry() : 0, amount, ticks, period - auraEffect->GetPeriodicTimer());
             }
     }
+}
+
+float BotRotationMgr::RandomHitPct(Unit* member, uint32 horizonMs) const
+{
+    if (!sBotTimeline->IsEnabled() || !member->IsPlayer())
+        return 0.0f;
+    BotTimeline::ListPtr const list = AcquireTimeline(member);
+    if (!list)
+        return 0.0f;
+    uint32 const age = GameTime::GetGameTimeMS() - list->BuiltMs;
+    float hardest = 0.0f;
+    for (BotTimeline::Entry const& entry : list->Entries)
+    {
+        if (!entry.SpellId || IsCastBarSource(entry) || entry.Chance < 100)
+            continue;
+        for (BotTimeline::Target const& target : entry.Targets)
+            if (target.Member == member->GetGUID() && target.SplitOver > 1 && target.Share > 0.0f && target.Share < 1.0f
+                && target.ImpactMs >= age && target.ImpactMs - age <= horizonMs)
+                hardest = std::max(hardest, (target.HitDamage > 0.0f ? target.HitDamage : target.HitAt(0)) / target.Share);
+    }
+    return hardest * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
 }
 
 float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out, uint32 lookAheadMsArg, bool listCasts) const
@@ -1307,7 +1497,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
 
     // (b) The melee swings due within the look-ahead from an attacker on the member, inside its
     // reach: the first when the attack timer runs out, then one per attack speed. Each is the
-    // attacker's average weapon damage after the member's armor. With the predicted casts on, an attacker
+    // attacker's average weapon damage as the member takes it. With the predicted casts on, an attacker
     // still walking in counts the swings after its arrival.
     float swingPct = 0.0f;
     float swings = 0.0f;
@@ -1337,7 +1527,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                     if (arrive <= lookAheadMs)
                         ++arriving;
                     arrivingSwings += count;
-                    arrivingPct += count * target.HitDamage * 100.0f / maxHealth;
+                    arrivingPct += count * target.HitUnreduced * target.Taken.Mean(arrive + age, speed, count) * 100.0f / maxHealth;
                     continue;
                 }
                 uint32 const timer = entry.DueMs > age ? entry.DueMs - age : 0;
@@ -1345,7 +1535,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                     continue;
                 float const count = BotHealProjectMath::SwingsWithin(lookAheadMs, timer, speed, false);
                 swings += count;
-                swingPct += count * target.HitDamage * 100.0f / maxHealth;
+                swingPct += count * target.HitUnreduced * target.Taken.Mean(timer + age, speed, count) * 100.0f / maxHealth;
             }
         }
     }
@@ -1365,18 +1555,14 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
             continue;
         // The first swing at the attack timer, then one per attack time.
         float const count = BotHealProjectMath::SwingsWithin(lookAheadMs, timer, speed, false);
-        float const levelScale = enemy->GetDamageMultiplierForTarget(member);
-        float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f * levelScale;
-        uint32 const reduced = Unit::IsDamageReducedByArmor(SPELL_SCHOOL_MASK_NORMAL)
-            ? Unit::CalcArmorReducedDamage(enemy, member, uint32(std::max(0.0f, average)), nullptr, BASE_ATTACK)
-            : uint32(std::max(0.0f, average));
         swings += count;
-        swingPct += float(count) * float(reduced) * 100.0f / maxHealth;
+        swingPct += count * UnreducedSwingDamage(enemy, member)
+            * BotTakenDamage::CurveOf(member, enemy, BotTakenDamage::KindOf(nullptr, DIRECT_DAMAGE)).Mean(timer, speed, count) * 100.0f / maxHealth;
     }
 
     float projected;
     float damageRate = 0.0f, healRate = 0.0f, rateLoss = 0.0f, eventsLoss = 0.0f, loss = 0.0f;
-    float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f, hitsScale = 1.0f;
+    float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f, hitsScale = 1.0f, randomHitPct = 0.0f;
     if (!predict)
     {
         // The projection (`Bot.Heal.IncomingPredict` on): the window's net rate plus every
@@ -1407,19 +1593,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         periodicPct = periodic * 100.0f / maxHealth;
         periodicPhysicalPct = periodicPhysical * 100.0f / maxHealth;
         staggerPct = own * 100.0f / maxHealth;
-        // The health share per school kind: a physical hit's (melee, bleeds) and another's (the casts, magic ticks), each
-        // over the window, else the member's longer history, else both kinds together (a member that took too little yet).
-        using Kind = std::pair<double, double>;
-        uint8 constexpr PHYS = BotHealPredict::SHARE_PHYSICAL, OTHER = BotHealPredict::SHARE_OTHER;
-        double const minTotal = double(maxHealth) / 100.0;
-        Kind const bothWindow{ double(window.ShareApplied[PHYS] + window.ShareApplied[OTHER]), double(window.Absorbed[PHYS] + window.Absorbed[OTHER]) };
-        Kind const bothLong{ window.ShareLongApplied[PHYS] + window.ShareLongApplied[OTHER], window.ShareLongAbsorbed[PHYS] + window.ShareLongAbsorbed[OTHER] };
-        Kind const physical[] = { { double(window.ShareApplied[PHYS]), double(window.Absorbed[PHYS]) },
-            { window.ShareLongApplied[PHYS], window.ShareLongAbsorbed[PHYS] }, bothWindow, bothLong };
-        Kind const other[] = { { double(window.ShareApplied[OTHER]), double(window.Absorbed[OTHER]) },
-            { window.ShareLongApplied[OTHER], window.ShareLongAbsorbed[OTHER] }, bothWindow, bothLong };
-        share = BotHealProjectMath::FirstShare(physical, minTotal);
-        shareOther = BotHealProjectMath::FirstShare(other, minTotal);
+        std::tie(share, shareOther) = HealthSharesOf(window, float(maxHealth));
         float const physicalRaw = swingPct + arrivingPct + periodicPhysicalPct;
         float const otherRaw = incomingPct + (periodicPct - periodicPhysicalPct);
         // The hits on the health scale are scored the same way against the health they removed (the creatures that turn
@@ -1434,6 +1608,10 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         eventsLoss = hitsPct * hitsScale + staggerPct;
         loss = std::max(rateLoss, eventsLoss);
         projected = std::clamp(nowPct - loss + healRate * lookAheadS, 0.0f, 100.0f);
+        // The expected share of a hit at random members says nothing of a member that hit kills: it is healed first.
+        randomHitPct = RandomHitPct(member, lookAheadMs) * std::clamp(shareOther, 0.0f, 1.0f);
+        if (BotHealProjectMath::NextHitKills(nowPct, randomHitPct))
+            projected = 0.0f;
     }
 
     if (out)
@@ -1453,6 +1631,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         out->EventsLossPct = eventsLoss;
         out->LossPct = loss;
         out->CastPct = incomingPct;
+        out->RandomHitPct = randomHitPct;
         out->ArrivingPct = arrivingPct;
         out->ArrivingSwings = arrivingSwings;
         out->Arriving = arriving;
@@ -1488,6 +1667,45 @@ float BotRotationMgr::PartyIncomingPct(Player const* bot, uint32 lookAheadMs) co
     }
     else
         add(const_cast<Player*>(bot));
+    return sum;
+}
+
+float BotRotationMgr::PartyTakenPct(Player const* bot, uint32 windowMs) const
+{
+    if (!bot || !windowMs)
+        return 0.0f;
+    float sum = 0.0f;
+    auto const add = [&](Player const* member)
+    {
+        if (member && member->IsAlive() && member->IsWithinDistInMap(bot, 40.0f) && member->GetMaxHealth())
+            sum += 100.0f * float(member->GetDamageTakenHistory().Sum(GameTime::Now(), Milliseconds(windowMs))) / float(member->GetMaxHealth());
+    };
+    if (Group const* const group = bot->GetGroup())
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            add(reference.GetSource());
+    }
+    else
+        add(bot);
+    return sum;
+}
+
+float BotRotationMgr::LostPct(Player const* member)
+{
+    return 100.0f * float(sBotHealPredict->Read(member->GetGUID()).Damage) / float(std::max<uint64>(1, member->GetMaxHealth()));
+}
+
+float BotRotationMgr::PartyLostPct(Player const* bot) const
+{
+    if (!bot)
+        return 0.0f;
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return bot->IsAlive() ? LostPct(bot) : 0.0f;
+    float sum = 0.0f;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && member->IsAlive() && member->GetMap() == bot->GetMap())
+            sum += LostPct(member);
     return sum;
 }
 
@@ -1527,7 +1745,7 @@ void BotRotationMgr::LogPartyProjection(Player* bot) const
         ProjectedHealthPct(bot, member, &p, 0, false);
         FightSpan(BotEvent("Combat", "heal", "projection").Bot(bot), bot).Str("member", member->GetName())
             .UInt("member_guid", member->GetGUID().GetCounter()).Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct)
-            .Real("loss_pct", p.LossPct).Real("rate_loss_pct", p.RateLossPct).Real("due_pct", p.EventsLossPct)
+            .Real("loss_pct", p.LossPct).Real("random_hit_pct", p.RandomHitPct).Real("rate_loss_pct", p.RateLossPct).Real("due_pct", p.EventsLossPct)
             .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
             .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct).Real("cast_pct", p.CastPct)
             .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft).Real("hits_scale", p.HitsScale)

@@ -1,0 +1,7 @@
+server info update time diff: 418 samples, p50 1 p95 2 p99 28 max 961 ms; 1-minute load 4.82-31.58
+world_tick: 39 windows of 60 s with 55+ bots, longest call median 168.4 ms, largest 3521.0 ms
+map_update_dungeon: 39 windows of 60 s with 55+ bots, longest call median 19.1 ms, largest 726.8 ms
+dungeon_puller: 39 windows of 60 s with 55+ bots, longest call median 3.4 ms, largest 323.4 ms
+cooldown_plan: 39 windows of 60 s with 55+ bots, longest call median 2.1 ms, largest 19.1 ms
+gather_choose: 37 windows of 60 s with 55+ bots, longest call median 0.8 ms, largest 20.6 ms
+pull_way: 31 windows of 60 s with 55+ bots, longest call median 0.4 ms, largest 3.2 ms

@@ -1,0 +1,8 @@
+# The changed proc rows and script names are in the world database after the boot.
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (73685,1261189,437121,390993,1264297) AND AttributesMask=16" == 5
+db world "SELECT AttributesMask FROM spell_proc WHERE SpellId=369299" == 24
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (392536,382245) AND AttributesMask=0" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=384667" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_gen_apply_full_stacks' AND spell_id IN (437121,1261189)" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_crushing_combo_proc','spell_pri_lightweaver_proc','spell_sha_riptide_unleash_life','spell_rog_cold_blooded_killer')" == 4
+log DBErrors.log "spell_gen_apply_full_stacks|spell_warr_crushing_combo_proc|spell_pri_lightweaver_proc|spell_sha_riptide_unleash_life|spell_rog_cold_blooded_killer" == 0

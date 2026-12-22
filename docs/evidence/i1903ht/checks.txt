@@ -1,0 +1,13 @@
+$ docker exec -u 1000 wow-i1903ht-builder nice -n 19 bash /src/tests/run-offline-tests.sh /tmp/ht-tests-new
+All tests passed (748508 assertions in 687 test cases)
+$ ./dev-loop.sh --stack i1903ht
+running revision ok: i1903ht runs 1bace1a0f527 (its tree HEAD)
+$ observe i1903ht logs --grep 'FATAL|Missing name' --match count
+0	FATAL
+0	Missing name
+$ tools/tests/bot-state-teardown.py --ref slice/i1903ht
+PASS  trinitycore slice/i1903ht: 0 finding(s)
+$ tools/tests/bot-event-log-schema.py --ref slice/i1903ht
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check --stack i1903ht --tree stacks/active/i1903ht/tree
+auth files=53 applied=53 pending=0; hotfixes files=30 applied=30 pending=0; verdict: ok

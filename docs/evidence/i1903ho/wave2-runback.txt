@@ -1,0 +1,45 @@
+== ia first hold 369 s
+    0.0 Kuko enter elsewhere warning wind 2 calm 12 (4252,-5284)
+    0.3 Tufl enter elsewhere warning wind 2 calm 12 (4252,-5284)
+    0.6 Tret enter elsewhere warning wind 2 calm 12 (4252,-5284)
+    1.0 Saed enter elsewhere warning wind 1 calm 11 (4252,-5284)
+   54.2 Tufl hold tank_opens warning wind 1 calm 11 (4319,-5612)
+   54.3 Saed hold tank_opens warning wind 1 calm 11 (4320,-5612)
+   59.0 Tret hold tank_opens warning wind 1 calm 11 (4319,-5612)
+   61.9 Kuko hold wind_first warning wind 3 calm 13 (4319,-5612)
+   75.4 Saed enter in_time calm wind 39 calm 49 (4320,-5612)
+   75.4 Tret enter in_time calm wind 39 calm 49 (4319,-5612)
+   75.4 Tufl enter in_time calm wind 39 calm 49 (4319,-5612)
+   75.4 Kuko enter in_time calm wind 39 calm 49 (4319,-5612)
+  wind % of health: {}
+  deaths: []
+== id first hold 426 s
+    0.0 Tret enter elsewhere calm wind 19 calm 29 (4252,-5284)
+    3.7 Tufl enter elsewhere calm wind 16 calm 26 (4252,-5284)
+  wind % of health: {}
+  deaths: []
+== if first hold 513 s
+    0.0 Tufl hold tank_opens calm wind 19 calm 29 (4319,-5620)
+    0.0 Saed hold tank_opens calm wind 19 calm 29 (4321,-5622)
+    5.1 Tret hold tank_opens calm wind 19 calm 29 (4321,-5620)
+    8.0 Kuko hold wind_first warning wind 2 calm 12 (4320,-5620)
+   21.1 Tufl enter in_time calm wind 39 calm 49 (4319,-5620)
+   21.1 Kuko enter in_time calm wind 39 calm 49 (4320,-5620)
+   21.1 Saed enter in_time calm wind 39 calm 49 (4322,-5622)
+   21.1 Tret enter in_time calm wind 39 calm 49 (4322,-5620)
+  wind % of health: {}
+  deaths: []
+== ig first hold 456 s
+    0.0 Kuko enter elsewhere wind wind 0 calm 9 (4252,-5284)
+    0.3 Tufl enter elsewhere wind wind 0 calm 9 (4252,-5284)
+    0.6 Tret enter elsewhere wind wind 0 calm 8 (4252,-5284)
+   54.3 Saed hold tank_opens wind wind 0 calm 8 (4319,-5622)
+   54.3 Tufl hold tank_opens wind wind 0 calm 8 (4318,-5622)
+   59.8 Tret hold tank_opens wind wind 0 calm 8 (4320,-5622)
+   62.4 Kuko hold wind_first warning wind 3 calm 13 (4320,-5622)
+   75.9 Saed enter in_time calm wind 39 calm 49 (4319,-5622)
+   75.9 Tret enter in_time calm wind 39 calm 49 (4320,-5622)
+   75.9 Tufl enter in_time calm wind 39 calm 49 (4318,-5622)
+   75.9 Kuko enter in_time calm wind 39 calm 49 (4320,-5622)
+  wind % of health: {}
+  deaths: []

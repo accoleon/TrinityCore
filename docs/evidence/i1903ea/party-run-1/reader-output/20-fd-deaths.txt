@@ -1,0 +1,9 @@
+$ python3 deaths.py new
+10 deaths
+trash, healer alive              n   5 | 15 s: swings 69% of intake, intake/max hp 12.2, ticks/mx 1.1, attackers 9, cursed 1, Matriarch>=30% 0 | FB up 1 ready unused 1 | CI up 5 ready 0 | PB in 15 s 4 at pool 1.31 mx, charge left 2 | potion in 5 min 2 | healer heals 21, k 248, dist 184, >40yd 4 | Shuffle 91%
+trash, maximum health cut        n   2 | 15 s: swings 85% of intake, intake/max hp 21.5, ticks/mx 3.1, attackers 12, cursed 2, Matriarch>=30% 0 | FB up 0 ready unused 0 | CI up 1 ready 0 | PB in 15 s 2 at pool 3.39 mx, charge left 0 | potion in 5 min 0 | healer heals 29, k 521, dist 25, >40yd 0 | Shuffle 99%
+boss, nobody else alive          n   2 | 15 s: swings 2% of intake, intake/max hp 4.6, ticks/mx 0.4, attackers 2, cursed 0, Matriarch>=30% 0 | FB up 0 ready unused 1 | CI up 1 ready 0 | PB in 15 s 2 at pool 0.48 mx, charge left 1 | potion in 5 min 1 | healer heals 10, k 154, dist 22, >40yd 0 | Shuffle 100%
+trash, healer dead               n   1 | 15 s: swings 74% of intake, intake/max hp 10.1, ticks/mx 1.7, attackers 12, cursed 0, Matriarch>=30% 0 | FB up 0 ready unused 0 | CI up 1 ready 0 | PB in 15 s 2 at pool 2.27 mx, charge left 1 | potion in 5 min 1 | healer heals 33, k 676, dist 14, >40yd 0 | Shuffle 100%
+intake of the last 15 s by source: [('Thornclaw Gatherer swing', '16.6%'), ('Territorial Matriarch swing', '8.9%'), ('Frigid Mauler swing', '8.0%'), ('Glacial Revenant swing', '6.9%'), ('Terra Rumbler swing', '6.1%'), ('Frostfang swing', '5.4%'), ('Keen-Eyed Striker swing', '5.2%'), ('Avatar of Determination swing', '5.1%'), (('Fractured Shivercore', 1235829), '5.0%'), (('Spirit of Hunger', 1238725), '3.5%'), (('Terra Rumbler', 1296519), '3.3%'), ('Spirit of Hunger swing', '2.9%'), ('Earthwhisper Tender swing', '2.7%'), (('Avatar of Determination', 1240280), '2.6%')]
+ticks taken 0.2814095857892695
+exit 0

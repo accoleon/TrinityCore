@@ -19,6 +19,9 @@
 #define TRINITYCORE_BOT_PULL_APPROACH_H
 
 #include "Define.h"
+#include <algorithm>
+#include <cmath>
+#include <functional>
 #include <utility>
 #include <vector>
 
@@ -66,8 +69,26 @@ namespace BotPullApproach
     /// pack is the stops of one group joined by a chain of neighbours within \a linkYd of each other (a creature drawn calls
     /// those within its assistance radius) or sharing a nonzero link. Packs go group by group in ascending group order, each
     /// group's nearest pack first from where the walk stands (the previous pack's nearest member); a pack's members nearest
-    /// first from there.
-    TC_GAME_API std::vector<std::vector<uint32>> GatherPacks(Point from, std::vector<Stop> const& stops, float linkYd);
+    /// first from there. With a \a stand (where the puller brings the packs) each group's packs go in the order of the shortest
+    /// walk through them that ends at it (`ShortestWalk`).
+    TC_GAME_API std::vector<std::vector<uint32>> GatherPacks(Point from, std::vector<Stop> const& stops, float linkYd, Point const* stand = nullptr);
+
+    /// The most points `ShortestWalk` orders; it keeps the given order of more.
+    constexpr std::size_t SHORTEST_WALK_MAX = 8;
+    /// Another order replaces the given one when its walk is shorter by more than this.
+    constexpr float SHORTEST_WALK_GAIN_YD = 5.0f;
+
+    /// The order (indexes into \a points) of the shortest straight-line walk from \a from through every point to \a to.
+    TC_GAME_API std::vector<uint32> ShortestWalk(Point from, std::vector<Point> const& points, Point to);
+
+    /// Where a tank at \a from may hold its pack against an immobile enemy at \a anchor so that the pack's cleave reaches it: 16
+    /// bearings on a ring at each of \a reaches round it, the cheapest first (the walk there plus 1.5 times the distance kept
+    /// from the enemy).
+    TC_GAME_API std::vector<Point> StackSpots(Point from, Point anchor, std::vector<float> const& reaches);
+
+    /// The ends of one step of at most \a stepYd from \a from toward \a to: straight, then turned 22.5, 45 and 67.5 degrees to
+    /// each side. Each ends nearer \a to than \a from is.
+    TC_GAME_API std::vector<Point> StackSteps(Point from, Point to, float stepYd);
 
     /// The index of the first threat (in walk order) whose disk the walk from \a from through \a points enters, or -1.
     TC_GAME_API int32 FirstOnWalk(Point from, std::vector<Point> const& points, std::vector<Threat> const& threats);
@@ -76,6 +97,80 @@ namespace BotPullApproach
     /// to \a to enters, or -1. A disk that already holds \a from is not counted (the walker is inside it already).
     /// \a along receives the distance from \a from to the segment's nearest point to that threat.
     TC_GAME_API int32 FirstOnSegment(Point from, Point to, std::vector<Threat> const& threats, float* along = nullptr);
+
+    /// A walk at \a speed yards a second that crosses a ground area of \a radius at its widest is out of it this soon: it goes on
+    /// instead of turning back.
+    constexpr float WALK_THROUGH_SEC = 1.2f;
+    constexpr bool WalksThrough(float radius, float speed) { return speed > 0.0f && 2.0f * radius <= speed * WALK_THROUGH_SEC; }
+
+    /// Whether \a point lies in one of \a grounds.
+    inline bool InGround(Point point, std::vector<Threat> const& grounds)
+    {
+        return std::any_of(grounds.begin(), grounds.end(), [&](Threat const& ground)
+            { return std::hypot(ground.X - point.first, ground.Y - point.second) <= ground.Radius; });
+    }
+
+    /// Whether the last yards of a walk back to the stand end here: \a from stands in one of \a grounds (lasting ground areas) or
+    /// the way to \a to crosses one.
+    TC_GAME_API bool EndsAtGround(Point from, Point to, std::vector<Threat> const& grounds);
+
+    /// A member closes on the gather's stand no earlier than the puller: once the puller needs no longer to come within
+    /// `MEMBERS_CLOSE_YD` of the stand than it does (\a memberSec, \a pullerSec: `SecToStand` of each), or is there. The members' shared
+    /// wait point becomes the stand once each of them may go.
+    /// In the +19 to +25 references no damage dealer stands within 12 yd of the stand before the tank does, and the members are
+    /// beside it 2 to 5 s after its stand begins.
+    constexpr float MEMBERS_CLOSE_YD = 12.0f;
+    /// The nearest the members' wait point comes to the stand while the puller draws: its way out can pass the stand, and the
+    /// references' members wait 20 yd off it or farther.
+    constexpr float MEMBERS_WAIT_YD = 20.0f;
+    constexpr float SecToStand(float standYd, float speed)
+    {
+        return standYd <= MEMBERS_CLOSE_YD ? 0.0f : (standYd - MEMBERS_CLOSE_YD) / (speed > 1.0f ? speed : 1.0f);
+    }
+    constexpr bool MemberCloses(float pullerSec, float memberSec) { return pullerSec <= 0.0f || pullerSec <= memberSec; }
+    TC_GAME_API bool MembersClose(float pullerSec, std::vector<float> const& memberSec);
+
+    /// How far the members keep from the creatures the puller draws. A pack the puller brings back comes at the members: they stay out
+    /// of its way (`DRAWN_BACK_YD`). One it does not bring back past them (\a walkBackYd, from the last draw to the stand, is no
+    /// longer than that) runs ahead of them after the puller: they follow it out of its melee reach, as the references' members
+    /// walk 9 to 30 yd behind a tank that fights at its last pack.
+    constexpr float DRAWN_BACK_YD = 25.0f;
+    constexpr float DRAWN_FOLLOW_YD = 12.0f;
+    constexpr float DrawnKeepYd(float walkBackYd) { return walkBackYd > DRAWN_BACK_YD ? DRAWN_BACK_YD : DRAWN_FOLLOW_YD; }
+
+    /// A creature that summons an immobile creature \a firstSec seconds into its fight, drawn last, is brought this far toward the
+    /// stand before it does: its run at \a speed until then, and what the party reaches from the stand (the references' first
+    /// summons stand 2 to 12 yd from it; one tank brings the creature 42 yd).
+    constexpr float SUMMON_STAND_YD = 12.0f;
+    constexpr float BroughtYd(float firstSec, float speed) { return firstSec > 0.0f ? firstSec * speed + SUMMON_STAND_YD : 0.0f; }
+    /// The stand of a gather whose summoner is drawn at \a summoner: \a stand while it lies within \a reachYd of there, else the
+    /// point that far from the summoner on the way to it.
+    TC_GAME_API Point SummonerStand(Point stand, Point summoner, float reachYd);
+    /// The puller's walk from \a from over the packs of \a stops (`GatherPacks`) to the last of them before \a stand, in yards: it draws
+    /// each from \a drawYd off, and walks on to the next from there.
+    constexpr float DRAW_FROM_YD = 16.0f;
+    TC_GAME_API float DrawWalkYd(Point from, std::vector<Stop> const& stops, float linkYd, Point stand, float drawYd = DRAW_FROM_YD);
+    /// The puller's pace over a gather's walk beside its run speed, its dashes counted.
+    constexpr float DRAW_PACE = 1.5f;
+    /// The seconds until the puller at \a from comes within `MEMBERS_CLOSE_YD` of \a stand over the creatures of \a left, in their order,
+    /// each drawn from \a drawYd off, \a speed its run speed. The last creatures of a gather are drawn from range.
+    constexpr float DRAW_LAST_YD = 30.0f;
+    TC_GAME_API float DrawSec(Point from, std::vector<Point> const& left, Point stand, float speed, float drawYd = DRAW_LAST_YD);
+
+    /// Whether the puller at \a healthPct stops drawing a gather. With nothing left to draw but the creature that summons, \a summonerYd
+    /// away (negative: other creatures are left too), it draws that one down to `STOP_LAST_PCT`: left out, the creature walks into the
+    /// stand on its patrol all the same, after the party spent its cooldowns on the rest.
+    constexpr float STOP_PCT = 45.0f;
+    constexpr float STOP_LAST_PCT = 25.0f;
+    constexpr float STOP_LAST_YD = 60.0f;
+    constexpr bool StopsDraw(float healthPct, float summonerYd)
+    {
+        return healthPct < (summonerYd >= 0.0f && summonerYd <= STOP_LAST_YD ? STOP_LAST_PCT : STOP_PCT);
+    }
+
+    /// \a threats with those that overlap joined to the smallest disk holding both, until none overlap: a rim point of one would
+    /// lie in the next.
+    TC_GAME_API std::vector<Threat> Joined(std::vector<Threat> threats);
 
     /// One way round.
     struct Plan
@@ -91,6 +186,72 @@ namespace BotPullApproach
     /// first threat (each later threat on the way is gone round on its shorter side), the shorter unblocked plan first. Each
     /// waypoint is a rim point of the threat's disk every 30 degrees, a yard outside it. At most \a maxWaypoints per plan.
     TC_GAME_API std::vector<Plan> Plans(Point from, Point to, std::vector<Threat> const& threats, uint32 maxWaypoints = 12);
+
+    /// \a threats as the walk from \a from to \a to can keep out of them: a disk that holds \a from ends short of it (outside the
+    /// creature's own aggro radius, \a aggro, the walk may come a few yards nearer, inside it no nearer), and one that holds \a to
+    /// ends short of it as well, but no nearer the creature than that radius.
+    TC_GAME_API std::vector<Threat> Eased(std::vector<Threat> threats, std::vector<float> const& aggro, Point from, Point to);
+    /// The disks \a spareYd wider, but never over \a from or \a to: a way searched round them keeps the spare from \a threats everywhere,
+    /// also from one it starts beside.
+    std::vector<Threat> Spared(std::vector<Threat> threats, float spareYd, Point from, Point to);
+
+    /// The floor under a point of a searched way: its height and the ground's own mark (a navmesh polygon).
+    struct Floor
+    {
+        float Z = 0.0f;
+        uint64 Ref = 0;
+    };
+    /// Whether the floor leads from \a from (on \a at) straight to \a to; \a end receives the floor there.
+    using FloorStep = std::function<bool(Point from, Floor const& at, Point to, Floor& end)>;
+
+    /// What is left of a way's margin where the pathfinder's walk strays from the searched line.
+    constexpr float KeptMargin(float marginYd) { return marginYd / 2.0f; }
+
+    /// What the puller does about the creatures that close every way to a leg's creature.
+    enum class ClosedWay : uint8
+    {
+        DrawFirst,      // the first one on the way is the pull's own: it is drawn before the leg
+        TakeAlong,      // they join the gather and are drawn before the leg
+        Defer,          // the drawn pack fights: another leg is walked first
+        Hold,           // it fights, no other leg is left, and one of them walks: the puller waits for it within the leg's bound
+        Leave,          // it fights and they stand: the leg is left to the next pull at once
+        PullFirst,      // nobody fights yet: they are a pull of their own before this one
+    };
+
+    constexpr ClosedWay AtClosedWay(bool ownFirst, bool gather, bool joins, bool fights, bool otherLeg, bool roams)
+    {
+        return ownFirst ? ClosedWay::DrawFirst : gather && joins ? ClosedWay::TakeAlong : !gather || !fights ? ClosedWay::PullFirst
+            : otherLeg ? ClosedWay::Defer : roams ? ClosedWay::Hold : ClosedWay::Leave;
+    }
+
+    struct RoundConfig
+    {
+        float CellYd = 3.0f;            // the grid the way is searched on
+        float MarginYd = 35.0f;         // how far past the box round both ends it may lead
+        float MaxStretch = 2.0f;        // a way longer than this many times the straight line and SlackYd is none
+        float SlackYd = 40.0f;
+        float InsideCost = 0.0f;        // 0: no disk is entered; else what a yard inside one costs beside a yard outside
+        uint32 MaxSteps = 2600;         // floor steps of one search: the longest ways between two pulls take fewer, a search that asks more finds none
+        float ReachYd = 0.0f;           // the way ends this near the destination, where \a sees holds; 0: at it
+        std::function<bool(Point at, Floor const& floor)> Sees = {};   // whether the destination is seen from there (unset: it is)
+        /// Whether the pathfinder's own walk between two waypoints keeps clear (unset: it does). Where it does not, a nearer waypoint is
+        /// taken: the shorter a leg, the less its walk bends.
+        std::function<bool(Point from, Floor const& at, Point to, Floor const& end)> Walks = {};
+    };
+
+    struct RoundWay
+    {
+        bool Found = false;
+        std::vector<WalkPoint> Waypoints;   // before the destination; empty: straight
+        float Length = 0.0f;
+        std::vector<uint32> Entered;        // the threats whose disks it enters (InsideCost), in walk order
+        uint32 Steps = 0;                   // how often the floor was asked
+    };
+
+    /// The shortest way over the floor from \a from to \a to round every threat's disk, searched on a grid: gaps between several
+    /// disks and bends of the floor are found, which the rim points of `Plans` miss. The floor is asked only for the step the search
+    /// takes next. With `ReachYd` the last waypoint is the place the way ends at.
+    TC_GAME_API RoundWay Round(Point from, float fromZ, Point to, std::vector<Threat> const& threats, FloorStep const& step, RoundConfig const& config = {});
 }
 
 #endif // TRINITYCORE_BOT_PULL_APPROACH_H

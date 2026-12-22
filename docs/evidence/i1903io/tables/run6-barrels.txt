@@ -1,0 +1,61 @@
+inst  sec  member  result    asked     yd to it  clicked by the old rule
+   6    479   123   used     11000492     8.2   11000492
+   6    480   124   used     11000469     9.7   11000469
+   6    599   124   used     11000453     6.3   11000453
+   8    618   132   used     11000492     8.9   11000492
+   8    678   134   used     11000469     8.8   11000469
+   4    692   114   used     11000492     9.0   11000492
+   4    693   112   used     11000469     8.7   11000469
+   8    756   134   used     11000453     8.2   11000453
+   3    821   108   used     11000453     9.0   11000453
+  10    824   144   used     11000492     8.2   11000492
+  10    825   142   used     11000469     8.6   11000469
+   2    826   104   used     11000453     8.7   11000453
+   4    835   110   used     11000453     8.0   11000453
+   1    842    96   used     11000492     0.5   11000492
+   6    844   120  gate done  uses 12 unused -
+   4    865   110  gate done  uses 12 unused -
+   2    884   103   refused  11000469   190.4   11000453  <- another barrel
+   2    885   103   gave_up  11000469   190.4   11000453  <- another barrel
+   2    899   100   used     11000492     8.0   11000492
+   9    899   139   used     11000492     8.7   11000492
+   9    899   138   used     11000469     9.8   11000469
+   3    926   109   refused  11000492   187.9   11000453  <- another barrel
+   3    927   109   gave_up  11000492   187.9   11000453  <- another barrel
+   3    927   107   refused  11000469   194.1   11000453  <- another barrel
+   1    927    99   used     11000453     8.7   11000453
+   3    928   107   gave_up  11000469   194.1   11000453  <- another barrel
+  10    932   140   used     11000453     7.9   11000453
+   8    940   130  gate done  uses 12 unused -
+   5    978   117   used     11000453     8.2   11000453
+  12   1005   152   used     11000453     6.8   11000453
+   1   1021    95   used     11000469     8.0   11000469
+  10   1027   140  gate done  uses 12 unused -
+  12   1057   152   refused  11000469   191.8   11000453  <- another barrel
+  11   1058   145   used     11000453     7.9   11000453
+  12   1058   152   gave_up  11000469   191.8   11000453  <- another barrel
+  11   1060   148   refused  11000492   187.2   11000453  <- another barrel
+  11   1061   148   gave_up  11000492   187.2   11000453  <- another barrel
+   9   1075   135   used     11000453     7.9   11000453
+  12   1093   150   used     11000492     8.0   11000492
+   5   1102   117   used     11000469     9.6   11000469
+   5   1107   115   used     11000492     8.0   11000492
+   2   1130   103   used     11000479     3.4   11000479
+   2   1163   100  gate done  uses 12 unused -
+  11   1193   145   used     11000469     8.0   11000469
+   7   1268   128   used     11000453     1.6   11000453
+   7   1276   127   refused  11000492   196.8   11000453  <- another barrel
+   7   1277   127   gave_up  11000492   196.8   11000453  <- another barrel
+   7   1277   127   refused  11000469   196.7   11000453  <- another barrel
+   7   1278   127   gave_up  11000469   196.7   11000453  <- another barrel
+   3   1282   105   used     11000479     7.2   11000479
+   1   1308    98   used     11000479     3.3   11000479
+  12   1316   150  gate done  uses 12 unused -
+   1   1343    95  gate done  uses 12 unused -
+   3   1367   105  gate failed no_spawn_left uses 10 unused -
+  11   1409   145   used     11000479     8.0   11000479
+   9   1449   135  gate done  uses 12 unused -
+  11   1459   145  gate done  uses 12 unused -
+   5   1477   115  gate done  uses 12 unused -
+   7   1495   125   used     11000479     6.0   11000479
+   7   1585   125  gate failed no_spawn_left uses 10 unused -

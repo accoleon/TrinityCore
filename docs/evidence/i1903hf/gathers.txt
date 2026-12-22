@@ -1,0 +1,33 @@
+hf ga pack 9 | 80% fight 11.7 | draw 14.7 stand 19.4 | lost in the draw 39%, 5 s after 33%, by the stand 71% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hf gb pack 9 | 80% fight 11.5 | draw 15.0 stand 22.3 | lost in the draw 53%, 5 s after 94%, by the stand 175% | swing at a member 1 | first member ahead 0.1 Feral | held on the way back 0.0 | dead by stand+30: []
+hf gc pack 9 | 80% fight 13.0 | draw 16.8 stand 24.4 | lost in the draw 72%, 5 s after 93%, by the stand 207% | swing at a member 1 | first member ahead 10.6 Feral | held on the way back 0.0 | dead by stand+30: []
+hf gd pack 9 | 80% fight 11.3 | draw 14.8 stand 18.6 | lost in the draw 27%, 5 s after 40%, by the stand 60% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hf median: 80% 11.6, draw 14.9, stand 20.9, lost 46/66/123, swingers 0.5, lead 0.0
+== ga: chosen 9 pack 9, met by stand+30 s 13; key start -> turn back 30.3 s, stand 35.0 s
+   tank lost, draw (14.7 s): stagger 22% (20), swing behind 17% (3), swing front 0% (1)
+   tank lost, 5 s after (5.0 s): swing front 21% (3), stagger 12% (10)
+   members within 12 yd of the stand, s before the puller: {'Resto': -1.8, 'Feral': -0.4, 'Arms': -3.3, 'Outlaw': -1.5} stand_clear 18.4 tags 0
+   tagger rows: none
+   left/skip rows: [('defer', 11000513, 'Thornclaw Gatherer')]
+   deaths to stand+30: []
+== gb: chosen 9 pack 9, met by stand+30 s 15; key start -> turn back 30.4 s, stand 37.7 s
+   tank lost, draw (15.0 s): stagger 24% (13), swing behind 22% (2), 1297699 7% (1)
+   tank lost, 5 s after (5.0 s): swing behind 67% (6), stagger 15% (8), swing front 12% (3)
+   members within 12 yd of the stand, s before the puller: {'Resto': -4.4, 'Feral': 0.1, 'Arms': -1.9, 'Outlaw': -3.0} stand_clear 21.8 tags 0
+   tagger rows: none
+   left/skip rows: none
+   deaths to stand+30: []
+== gc: chosen 9 pack 9, met by stand+30 s 14; key start -> turn back 33.3 s, stand 40.9 s
+   tank lost, draw (16.8 s): stagger 29% (18), swing front 24% (6), swing behind 19% (1)
+   tank lost, 5 s after (5.0 s): swing behind 78% (9), stagger 10% (9), 1297699 4% (1)
+   members within 12 yd of the stand, s before the puller: {'Resto': -0.6, 'Feral': 10.6, 'Arms': 1.1, 'Outlaw': -0.8} stand_clear 24.2 tags 0
+   tagger rows: none
+   left/skip rows: none
+   deaths to stand+30: []
+== gd: chosen 9 pack 9, met by stand+30 s 14; key start -> turn back 30.4 s, stand 34.1 s
+   tank lost, draw (14.8 s): stagger 15% (14), swing behind 11% (1), swing front 0% (1)
+   tank lost, 5 s after (5.0 s): swing front 31% (5), stagger 8% (10)
+   members within 12 yd of the stand, s before the puller: {'Resto': -0.7, 'Feral': -0.7, 'Arms': -3.5, 'Outlaw': -2.6} stand_clear 18.2 tags 0
+   tagger rows: none
+   left/skip rows: none
+   deaths to stand+30: []

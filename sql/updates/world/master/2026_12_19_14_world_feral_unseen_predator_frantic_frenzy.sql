@@ -22,7 +22,6 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (441591,'spell_dru_ferocious_bite_talents'),
 (1263890,'spell_dru_unseen_attack'),
 (1263908,'spell_dru_unseen_attack'),
-(1271863,'spell_dru_unseen_slash_bleed'),
 (5217,'spell_dru_tigers_fury_stalking_predator'),
 (5221,'spell_dru_stalking_predator_consume'),
 (1822,'spell_dru_stalking_predator_consume'),

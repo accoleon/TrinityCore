@@ -1,0 +1,5 @@
+PASS  1  log  0 == 0  Missing name|Unknown column|SQL error|\[1054\]
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 
+PASS  3  db  1 >= 1  SELECT COUNT(*) FROM bot_dungeon_kill_first WHERE entry=2455
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=245855 
+check: 4 passed, 0 failed

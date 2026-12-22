@@ -1,0 +1,37 @@
+median 2088 s, the 40 draws round it: mean 2087 s
+| part | s | walk or draw | waiting | one alive, s / M a s | 2 | 3-4 | 5-7 | 8+ | damage M |
+|---|---|---|---|---|---|---|---|---|---|
+| route pulls 1-12 | 288 | 25 | 0 | 14 / 0.86 | 20 / 1.67 | 35 / 2.45 | 36 / 2.52 | 141 / 3.87 | 770 |
+| to The Hoardmonger | 241 | | | | | | | | |
+| The Hoardmonger | 254 | | | | | | | | |
+| walk to route pull 16 | 13 | | | | | | | | |
+| route pulls 16-21 | 383 | 70 | 10 | 36 / 0.83 | 4 / 1.27 | 37 / 1.65 | 75 / 2.78 | 149 / 4.07 | 915 |
+| to Sentinel of Winter | 31 | | | | | | | | |
+| Sentinel of Winter | 230 | | | | | | | | |
+| to route pull 23 | 27 | | | | | | | | |
+| route pulls 23-27 | 256 | 24 | 0 | 0 / 0.83 | 7 / 1.27 | 84 / 1.71 | 40 / 2.28 | 101 / 3.42 | 589 |
+| to Nanea | 20 | | | | | | | | |
+| Nanea | 79 | | | | | | | | |
+| to Nalorakk | 31 | | | | | | | | |
+| Nalorakk | 235 | | | | | | | | |
+total 2087
+one draw: {'to The Hoardmonger': 263, 'The Hoardmonger': 257, 'walk to route pull 16': 14, 'to Sentinel of Winter': 22, 'Sentinel of Winter': 262, 'to route pull 23': 30, 'to Nanea': 14, 'to Nalorakk': 32, 'Nalorakk': 221, 'route pulls 1-12': 278, 'route pulls 16-21': 384, 'route pulls 23-27': 222, 'Nanea': 90}
+  first              leaves   16.0 arrives   25.4 route pulls 1+2             4 creatures beside 0, 55
+  first              leaves   31.0 arrives   43.5 route pulls 3+4+8           5 creatures beside 4, 79
+  first              leaves   49.0 arrives   56.0 route pulls 6+8             2 creatures beside 9, 33
+  first              leaves  100.0 arrives  109.2 route pulls 5               5 creatures beside 5, 53
+  first              leaves  115.0 arrives  123.1 route pulls 9               1 creatures beside 5, 44
+  first              leaves  165.5 arrives  184.5 route pulls 10+11          13 creatures beside 4, 132
+  first              leaves  190.0 arrives  199.3 route pulls 12              4 creatures beside 13, 54
+  route pulls 16-21  leaves    0.0 arrives   28.5 route pulls 16+17          16 creatures beside 0, 22
+  route pulls 16-21  leaves  109.0 arrives  127.6 route pulls 18              3 creatures beside 12, 12
+  route pulls 16-21  leaves  133.0 arrives  144.9 route pulls 19              2 creatures beside 3, 5
+  route pulls 16-21  leaves  150.0 arrives  166.3 route pulls 20              8 creatures beside 3, 9
+  route pulls 16-21  leaves  238.0 arrives  256.4 route pulls 21              7 creatures beside 0, 11
+  route pulls 16-21  leaves  338.0 arrives  345.3 route pulls 21              1 creatures beside 0, 0
+  route pulls 23-27  leaves    0.0 arrives   14.0 route pulls 23              3 creatures beside 0, 7
+  route pulls 23-27  leaves   19.0 arrives   28.1 route pulls 24              1 creatures beside 3, 2
+  route pulls 23-27  leaves   34.0 arrives   45.3 route pulls 25              4 creatures beside 4, 4
+  route pulls 23-27  leaves   51.0 arrives   62.9 route pulls 26              5 creatures beside 8, 5
+  route pulls 23-27  leaves  123.0 arrives  130.7 route pulls 27              5 creatures beside 10, 1
+  route pulls 23-27  leaves  142.0 arrives  150.2 route pulls 27              3 creatures beside 5, 1

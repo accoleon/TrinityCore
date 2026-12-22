@@ -1,0 +1,377 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "MotionMaster.h"
+#include "MovementGenerator.h"
+#include "Player.h"
+#include "BotAI.h"
+#include "tc_catch2.h"
+#include "BotGateRules.h"
+#include "BotTravelMgr.h"
+
+using namespace BotGateRules;
+
+TEST_CASE("BotGateRules: a gate is given up, reached or short", "[bots][gate]")
+{
+    REQUIRE(StandOf(false, 0, 1) == Stand::Short);
+    REQUIRE(StandOf(false, 1, 1) == Stand::Reached);
+    REQUIRE(StandOf(false, 2, 1) == Stand::Reached);
+    // A gate given up writes no done row when its world state is reached later.
+    REQUIRE(StandOf(true, 1, 1) == Stand::GivenUp);
+}
+
+TEST_CASE("BotGateRules: a gap between two evaluations moves the clocks and drops an old choice", "[bots][gate]")
+{
+    auto const gap = [](uint32 ms, bool chosen, bool settled) { return GapStepOf(ms, 2000, 15000, chosen, settled); };
+    REQUIRE_FALSE(gap(1999, true, true).Shift);
+    REQUIRE(gap(2000, true, true).Shift);
+    REQUIRE_FALSE(gap(14999, true, true).Repick);
+    REQUIRE(gap(15000, true, true).Repick);
+    // No choice to drop, or the last use still settles.
+    REQUIRE_FALSE(gap(15000, false, true).Repick);
+    REQUIRE_FALSE(gap(15000, true, false).Repick);
+    REQUIRE(gap(15000, true, false).Shift);
+}
+
+TEST_CASE("BotGateRules: the stall clock restarts on a gain and gives the spawn up at its bound", "[bots][gate]")
+{
+    REQUIRE(StallOf(false, true, 50.0f, 20.0f, 200000, 120000) == Stall::Restart);
+    REQUIRE(StallOf(true, false, 50.0f, 20.0f, 200000, 120000) == Stall::Restart);
+    REQUIRE(StallOf(true, true, 18.9f, 20.0f, 119999, 120000) == Stall::Restart);
+    // Less than a yard is no gain.
+    REQUIRE(StallOf(true, true, 19.0f, 20.0f, 119999, 120000) == Stall::Waits);
+    REQUIRE(StallOf(true, true, 19.0f, 20.0f, 120000, 120000) == Stall::GiveUp);
+}
+
+TEST_CASE("BotGateRules: the nearest member uses the spawn, the puller a held one last", "[bots][gate]")
+{
+    std::vector<Candidate> const party = { { 2.0f, true, false }, { 5.0f, false, false }, { 4.0f, false, false }, { 4.0f, false, false } };
+    REQUIRE(PickUser(party, false) == 0);
+    REQUIRE(PickUser(party, true) == 2);
+    REQUIRE(PickUser({}, false) == 0);
+    REQUIRE(PickUser({}, true) == 0);
+
+    // A member on its way: the next free member is asked, and with none the puller waits for the walker.
+    REQUIRE(PickUser({ { 2.0f, true, false }, { 4.0f, false, true }, { 9.0f, false, false } }, true) == 2);
+    REQUIRE(PickUser({ { 2.0f, true, false }, { 4.0f, false, true } }, true) == 2);
+    // Nobody else can: the puller takes it, unless it walks to it already.
+    REQUIRE(PickUser({ { 2.0f, true, false } }, true) == 0);
+    REQUIRE(PickUser({ { 2.0f, true, true } }, true) == 1);
+    // A click is one member's: who walked to an earlier held use does not matter.
+    REQUIRE(PickUser({ { 2.0f, true, false }, { 1.0f, false, true } }, false) == 1);
+}
+
+TEST_CASE("BotGateRules: a spawn is given up on a lasting refusal or its last try", "[bots][gate]")
+{
+    REQUIRE_FALSE(GivesUpSpawn(false, 4, 5));
+    REQUIRE(GivesUpSpawn(false, 5, 5));
+    REQUIRE(GivesUpSpawn(true, 1, 5));
+}
+
+TEST_CASE("BotGateRules: an executed use lands on its effect and is missed without one", "[bots][gate]")
+{
+    REQUIRE(UseEndOf(false, false, 3499, 3500) == UseEnd::Open);
+    REQUIRE(UseEndOf(true, false, 500, 3500) == UseEnd::Landed);
+    REQUIRE(UseEndOf(false, false, 3500, 3500) == UseEnd::Missed);
+    // A held use stays open for its channel.
+    REQUIRE(UseEndOf(true, true, 60000, 3500) == UseEnd::Open);
+}
+
+namespace
+{
+    /// \a sites with every way clear for \a helpers.
+    std::vector<Site> Open(std::vector<Site> sites, std::size_t helpers)
+    {
+        for (Site& site : sites)
+            site.Clear.assign(helpers, true);
+        return sites;
+    }
+}
+
+TEST_CASE("BotGateRules: no more spawns are given out than the gate needs", "[bots][gate]")
+{
+    REQUIRE(SpawnsWanted(Part::Gathers, 0, 6, 0, 0) == 6);
+    REQUIRE(SpawnsWanted(Part::Gathers, 2, 6, 0, 3) == 1);
+    REQUIRE(SpawnsWanted(Part::Gathers, 2, 6, 0, 4) == 0);
+    REQUIRE(SpawnsWanted(Part::Gathers, 6, 6, 0, 1) == 0);
+    // A spending use needs something gathered and not spent.
+    REQUIRE(SpawnsWanted(Part::Spends, 0, 6, 0, 0) == 0);
+    REQUIRE(SpawnsWanted(Part::Spends, 4, 6, 1, 1) == 2);
+    REQUIRE(SpawnsWanted(Part::Spends, 6, 6, 6, 0) == 0);
+    REQUIRE(SpawnsWanted(Part::Spends, 9, 6, 0, 0) == 6);
+    // A use without a stage is the puller's alone.
+    REQUIRE(SpawnsWanted(Part::Any, 0, 0, 0, 0) == 1);
+}
+
+TEST_CASE("BotGateRules: who may hold a use of its own", "[bots][gate]")
+{
+    MemberState free;
+    REQUIRE(LossOf(free) == Loss::None);
+    MemberState state = free;
+    state.RealPlayer = true;
+    REQUIRE(LossOf(state) == Loss::NotOrdered);
+    state = free;
+    state.Alive = false;
+    REQUIRE(LossOf(state) == Loss::Dead);
+    state = free;
+    state.Fighting = true;
+    REQUIRE(LossOf(state) == Loss::Fighting);
+    state = free;
+    state.Controlled = true;
+    REQUIRE(LossOf(state) == Loss::Controlled);
+    state = free;
+    state.Busy = true;
+    REQUIRE(LossOf(state) == Loss::Busy);
+}
+
+TEST_CASE("BotGateRules: two members never get the same spawn, the healer comes last", "[bots][gate]")
+{
+    std::vector<Helper> const party = { { 0, 0, 2 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 1 } };
+    std::vector<Site> const sites = Open({ { 10, 0, Part::Gathers, {} }, { 20, 0, Part::Gathers, {} }, { 30, 0, Part::Gathers, {} } }, 4);
+    std::vector<Errand> const errands = ShareOut(party, sites, 100, 0, 6, 0, 0);
+    REQUIRE(errands.size() == 3);
+    std::vector<int> helpers(4), taken(3);
+    for (Errand const& errand : errands)
+    {
+        ++helpers[errand.Helper];
+        ++taken[errand.Site];
+    }
+    REQUIRE(taken == std::vector<int>{ 1, 1, 1 });
+    REQUIRE(helpers == std::vector<int>{ 0, 1, 1, 1 });
+    // Two are enough: two go.
+    REQUIRE(ShareOut(party, sites, 100, 0, 2, 0, 0).size() == 2);
+    REQUIRE(ShareOut(party, sites, 100, 0, 0, 6, 0).empty());
+}
+
+TEST_CASE("BotGateRules: an errand needs a clear way and a short detour", "[bots][gate]")
+{
+    std::vector<Helper> const one = { { 0, 0, 0 } };
+    std::vector<Site> sites = Open({ { 10, 0, Part::Gathers, {} }, { 60, 0, Part::Gathers, {} } }, 1);
+    sites[0].Clear[0] = false;
+    std::vector<Errand> const errands = ShareOut(one, sites, 100, 0, 6, 6, 0);
+    REQUIRE(errands.size() == 1);
+    REQUIRE(errands[0].Site == 1);
+    REQUIRE(ShareOut(one, { { 60, 0, Part::Gathers, { false } } }, 100, 0, 6, 6, 0).empty());
+
+    // The +24 reference's Berry Bush lies 18 yd off the way from the arrival to the first gather; the next one does not.
+    Site const berries{ 4297.0f, -4982.3f, Part::Gathers, { true } };
+    Site const far{ 4166.2f, -4972.0f, Part::Gathers, { true } };
+    std::vector<Helper> const arrival = { { 4349.8f, -4951.1f, 0 } };
+    REQUIRE(ShareOut(arrival, { berries }, 4303.0f, -5033.0f, 6, 0, 40).size() == 1);
+    REQUIRE(ShareOut(arrival, { far }, 4303.0f, -5033.0f, 6, 0, 40).empty());
+    REQUIRE(ShareOut(arrival, { far }, 4303.0f, -5033.0f, 6, 0, 0).size() == 1);
+}
+
+TEST_CASE("BotGateRules: the spawns on the way to the rally point come first", "[bots][gate]")
+{
+    // The end of the second gather, the urns the rally point: the two Barrels of Apples beside the party, then the spawns
+    // towards the urns; the Berry Bushes behind the party are left when five are wanted.
+    std::vector<Site> const sites = Open({ { 4297.0f, -4982.3f, Part::Gathers, {} }, { 4166.2f, -4972.0f, Part::Gathers, {} },
+        { 4309.0f, -5178.6f, Part::Gathers, {} }, { 4115.5f, -5127.0f, Part::Gathers, {} }, { 4124.0f, -5115.1f, Part::Gathers, {} },
+        { 4219.1f, -5087.8f, Part::Gathers, {} }, { 4248.1f, -5169.5f, Part::Gathers, {} } }, 5);
+    std::vector<Helper> const party(5, Helper{ 4130.0f, -5120.0f, 0 });
+    std::vector<bool> taken(sites.size());
+    for (Errand const& errand : ShareOut(party, sites, 4251.0f, -5217.6f, 5, 0, 0))
+        taken[errand.Site] = true;
+    REQUIRE(taken == std::vector<bool>{ false, false, true, true, true, true, true });
+}
+
+TEST_CASE("BotGateRules: an errand's bound follows its walk", "[bots][gate]")
+{
+    REQUIRE(ErrandBoundMs(70.0f, 7.0f, 15000) == 35000);
+    REQUIRE(ErrandBoundMs(0.0f, 0.0f, 15000) == 15000);
+}
+
+TEST_CASE("BotGateRules: the gate leads the walk once no pull of the route is left before its boss", "[bots][gate]")
+{
+    REQUIRE(GateLeads(true, 0));
+    REQUIRE_FALSE(GateLeads(true, 1));
+    REQUIRE_FALSE(GateLeads(false, 0));
+}
+
+TEST_CASE("BotGateRules: a guarded spawn has the longer way, but not from a gather that is drawn", "[bots][gate]")
+{
+    REQUIRE(DetourBound(false, true, 40.0f, 120.0f) == 120.0f);
+    REQUIRE(DetourBound(false, false, 40.0f, 120.0f) == 40.0f);
+    REQUIRE(DetourBound(true, true, 40.0f, 120.0f) == 40.0f);
+    REQUIRE(DetourBound(true, false, 40.0f, 120.0f) == 40.0f);
+
+    // At the pyre nothing is drawn yet and the rally point is the puller: the way to a guarded bush and back is taken.
+    Site bush{ 4297.0f, -4982.3f, Part::Gathers, { true } };
+    bush.MaxDetourYd = DetourBound(false, false, 40.0f, 120.0f);
+    REQUIRE(ShareOut({ { 4341.0f, -4941.0f } }, { bush }, 4339.5f, -4942.7f, 6, 0, 40.0f).empty());
+    bush.MaxDetourYd = DetourBound(false, true, 40.0f, 120.0f);
+    REQUIRE(ShareOut({ { 4341.0f, -4941.0f } }, { bush }, 4339.5f, -4942.7f, 6, 0, 40.0f).size() == 1);
+
+    // From the first gather's stand nobody walks the 51 yd to the bush; a member still on its way from the pyre takes it.
+    bush.MaxDetourYd = DetourBound(true, true, 40.0f, 120.0f);
+    REQUIRE(ShareOut({ { 4303.0f, -5033.0f } }, { bush }, 4303.0f, -5033.0f, 6, 0, 40.0f).empty());
+    REQUIRE(ShareOut({ { 4341.0f, -4941.0f } }, { bush }, 4303.0f, -5033.0f, 6, 0, 40.0f).size() == 1);
+}
+
+TEST_CASE("BotGateRules: a member on its way to a use turns back when its party fights the route's pull", "[bots][gate]")
+{
+    // Drawn: a spawn beside the way to the stand is still used, one 172 yd off it is not.
+    REQUIRE_FALSE(TurnsBack(true, false, 12.0f, 40.0f, 60.0f, 8.0f));
+    REQUIRE_FALSE(TurnsBack(true, true, 12.0f, 40.0f, 60.0f, 8.0f));
+    REQUIRE(TurnsBack(true, false, 172.0f, 40.0f, 200.0f, 8.0f));
+    // Fought: only a member at its spawn finishes.
+    REQUIRE(TurnsBack(false, true, 12.0f, 40.0f, 60.0f, 8.0f));
+    REQUIRE_FALSE(TurnsBack(false, true, 172.0f, 40.0f, 6.0f, 8.0f));
+    // Neither: the errand goes on.
+    REQUIRE_FALSE(TurnsBack(false, false, 172.0f, 40.0f, 200.0f, 8.0f));
+}
+
+TEST_CASE("BotGateRules: the carried pack is gathered once the uses left need it drawn", "[bots][gate]")
+{
+    REQUIRE_FALSE(GathersPack(2, 1, 1));    // a clear spawn is used first
+    REQUIRE_FALSE(GathersPack(2, 0, 1));    // the pack covers one of the two still wanted: the other needs its own fight
+    REQUIRE(GathersPack(1, 0, 1));
+    REQUIRE(GathersPack(2, 0, 2));
+    REQUIRE(GathersPack(0, 1, 0));          // only the spending uses are left
+    REQUIRE_FALSE(GathersPack(1, 0, 0));
+}
+
+TEST_CASE("BotGateRules: the puller gathers before it spends and leaves the carried pack's spawn to its gather", "[bots][gate]")
+{
+    uint8 const gather = PickRank(Part::Gathers, Wakes::Nothing), fight = PickRank(Part::Gathers, Wakes::OffRoute),
+        spend = PickRank(Part::Spends, Wakes::Nothing), carried = PickRank(Part::Gathers, Wakes::Carried);
+    REQUIRE(gather == fight);
+    REQUIRE(fight < spend);
+    REQUIRE(spend < carried);
+    REQUIRE(PickRank(Part::Any, Wakes::Nothing) < PickRank(Part::Any, Wakes::OffRoute));
+
+    // An urn, the barrel in the carried pack, the pool beside a creature off the route.
+    REQUIRE(LowestRanked({ spend, carried, fight }) == std::vector<std::size_t>{ 2 });
+    REQUIRE(LowestRanked({ spend, carried, spend }) == std::vector<std::size_t>{ 0, 2 });
+    REQUIRE(LowestRanked({ carried, carried }) == std::vector<std::size_t>{ 0, 1 });
+    REQUIRE(LowestRanked({}).empty());
+}
+
+TEST_CASE("BotGateRules: the quickest trip wins over the free spawn far away", "[bots][gate]")
+{
+    // A barrel 48 yd away behind three guards, a bush 200 yd away with two fights on its way, a bush as far with none.
+    Trip const barrel{ 100.0f, 45.0 }, farFought{ 440.0f, 80.0 }, farFree{ 300.0f, 0.0 };
+    REQUIRE(Quickest({ farFought, barrel }, 7.0) == 1);
+    REQUIRE(Quickest({ barrel, farFree }, 7.0) == 1);
+    REQUIRE(Quickest({ barrel, barrel }, 7.0) == 0);
+    REQUIRE(Quickest({}, 7.0) == 0);
+}
+
+TEST_CASE("BotGateRules: creatures near one another are one fight", "[bots][gate]")
+{
+    struct Place { float X, Y; };
+    std::vector<Place> const places{ { 0, 0 }, { 100, 0 }, { 24, 0 }, { 12, 0 } };
+    REQUIRE(Fights(places, 15.0f) == std::vector<std::vector<std::size_t>>{ { 0, 3, 2 }, { 1 } });
+    REQUIRE(Fights(std::vector<Place>{}, 15.0f).empty());
+}
+
+TEST_CASE("BotGateRules: the spending uses wait for a fight the gathering ones need", "[bots][gate]")
+{
+    REQUIRE(FightAhead(4, 2, 1));           // two barrels are free, the carried pack frees one, one more is guarded
+    REQUIRE_FALSE(FightAhead(2, 1, 1));
+    REQUIRE_FALSE(FightAhead(0, 0, 0));
+    REQUIRE(FightAhead(1, 0, 0));
+}
+
+TEST_CASE("BotGateRules: a member nothing attacks is free while the puller holds the carried pack", "[bots][gate]")
+{
+    REQUIRE(FreeInFight(false, false, false));
+    REQUIRE_FALSE(FreeInFight(true, false, false));
+    REQUIRE(FreeInFight(true, true, false));
+    REQUIRE_FALSE(FreeInFight(true, true, true));
+}
+
+TEST_CASE("BotGateRules: a spawn given up is open again later, each time later", "[bots][gate]")
+{
+    REQUIRE(AsideMs(1, 30000, 180000) == 30000);
+    REQUIRE(AsideMs(2, 30000, 180000) == 60000);
+    REQUIRE(AsideMs(6, 30000, 180000) == 180000);
+    REQUIRE(AsideMs(4000000000u, 30000, 180000) == 180000);
+}
+
+TEST_CASE("BotGateRules: a gate fails only when no unused spawn is left", "[bots][gate]")
+{
+    REQUIRE(OutOf(60000, 60000, 0) == Out::Waits);
+    REQUIRE(OutOf(60000, 60000, 3) == Out::Waits);
+    REQUIRE(OutOf(60001, 60000, 2) == Out::Again);      // two barrels given up, nobody used them
+    REQUIRE(OutOf(60001, 60000, 0) == Out::Fails);
+}
+
+TEST_CASE("BotTravelMgr: a hop uses its own object, not the like one beside the bot", "[bots][gate][travel]")
+{
+    using Mgr = BotTravelMgr;
+    std::size_t const none = 1;
+    // Beside the used Barrel of Apples 11000453, sent to 11000492 194 yd away: the search round the bot finds only the used one.
+    std::vector<Mgr::HopObject> const beside = { { 11000453, 195.7f } };
+    REQUIRE(Mgr::PickHopObject(beside, 11000492, 188.0f, 100.0f, false) == none);
+    REQUIRE(Mgr::PickHopObject(beside, 0, 188.0f, 100.0f, false) == none);
+    // At the two barrels each click has its own.
+    std::vector<Mgr::HopObject> const pair = { { 11000469, 14.6f }, { 11000492, 0.0f } };
+    REQUIRE(Mgr::PickHopObject(pair, 11000492, 5.0f, 100.0f, true) == 1);
+    REQUIRE(Mgr::PickHopObject(pair, 11000469, 5.0f, 100.0f, true) == 0);
+    REQUIRE(Mgr::PickHopObject(pair, 0, 5.0f, 100.0f, true) == 1);
+    // An unnamed object 69 yd off its source, the bot between them: one nearer the source may be out of the search's reach.
+    std::vector<Mgr::HopObject> const portals = { { 7, 69.0f } };
+    REQUIRE(Mgr::PickHopObject(portals, 0, 90.0f, 100.0f, false) == none);
+    REQUIRE(Mgr::PickHopObject(portals, 0, 30.0f, 100.0f, false) == 0);
+    REQUIRE(Mgr::PickHopObject(portals, 0, 45.0f, 100.0f, true) == 0);
+    REQUIRE(Mgr::PickHopObject({}, 0, 0.0f, 100.0f, true) == 0);
+}
+
+TEST_CASE("BotGateRules: threats with a shorter reach", "[bots][gate]")
+{
+    struct Reach { float Radius; };
+    std::vector<Reach> const shorter = Without(std::vector<Reach>{ { 25.0f }, { 3.0f } }, 5.0f);
+    REQUIRE(shorter[0].Radius == 20.0f);
+    REQUIRE(shorter[1].Radius == 0.0f);
+}
+
+TEST_CASE("BotGateRules: a use that calls a creature waits for a fight it fits", "[bots][gate]")
+{
+    REQUIRE(CallsNow(false, false, false));
+    REQUIRE(CallsNow(true, false, true));
+    REQUIRE_FALSE(CallsNow(true, false, false));
+    REQUIRE(CallsNow(true, true, false));
+    REQUIRE(CalledArriveSec(35.0, 3.0, 35.0, 7.0) == 13.0);
+    REQUIRE(CalledArriveSec(0.0, 3.0, 0.0, 0.0) == 3.0);
+}
+
+TEST_CASE("BotGateRules: a guard is held before the use, else fought when the party lives through it", "[bots][gate]")
+{
+    // No guard up, or its control stands: the use.
+    REQUIRE(GuardStepOf(false, false, true, false, false) == GuardStep::Use);
+    REQUIRE(GuardStepOf(true, true, false, false, false) == GuardStep::Use);
+    REQUIRE(GuardStepOf(true, false, true, false, false) == GuardStep::Hold);
+    // Nobody can hold it: as a use that calls a creature.
+    REQUIRE(GuardStepOf(true, false, false, false, true) == GuardStep::Fight);
+    REQUIRE(GuardStepOf(true, false, false, true, false) == GuardStep::Fight);
+    REQUIRE(GuardStepOf(true, false, false, false, false) == GuardStep::Wait);
+    // Beside the bush: the use and the way out; from 21 yd off, the walk too.
+    REQUIRE(GuardHoldMs(0.0f, 7.0f, 3000, 5000) == 8000);
+    REQUIRE(GuardHoldMs(21.0f, 7.0f, 3000, 5000) == 11000);
+}
+
+TEST_CASE("A soaker's claim refuses every chase and move of the run, a kick excepted", "[Bots]")
+{
+    for (MoveOwner asker : { MoveOwner::Run, MoveOwner::Assist, MoveOwner::FaceHold, MoveOwner::Stand, MoveOwner::Follow, MoveOwner::Hazard })
+        CHECK(MoveOwnerRefuses(MoveOwner::Soak, asker));
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Soak, MoveOwner::Kick));
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Soak, MoveOwner::Liquid));
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Arena, MoveOwner::Run));
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Hazard, MoveOwner::Assist));
+}

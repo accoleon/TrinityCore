@@ -1,0 +1,291 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotShelterPlan.h"
+#include "BotPullApproach.h"
+#include <cmath>
+#include <limits>
+#include <tuple>
+
+namespace
+{
+    using namespace BotShelterPlan;
+    using BotHazard::EscapeShape;
+
+    constexpr float WALK_STEP_YD = 0.5f;        // a walk is tested against the hazards this often
+    constexpr float DEEPER_YD = 0.25f;          // a walk out of a hazard goes no deeper into it than this
+    /// The disk a way round goes round: past the walk's clearance by more than the graze `BotPullApproach::Plans` lets
+    /// through, inside the release edge an escaped member stands at.
+    constexpr float ROUND_CLEARANCE_YD = 1.4f;
+    constexpr std::size_t SPOT_TRIES = 6;       // the spots of one shelter a walk is asked for
+    constexpr std::size_t ROUND_TRIES = 2;      // of them, the ones a way round is asked for
+
+    float Dist(Point a, Point b)
+    {
+        return std::hypot(a.first - b.first, a.second - b.second);
+    }
+
+    bool ClearOf(EscapeShape const& shape, Point at, float clearanceYd)
+    {
+        BotHazard::EscapeQuery query;
+        query.Clearance = clearanceYd;
+        query.Shapes.push_back(shape);
+        return BotHazard::IsEscapeSpotSafe(query, at.first, at.second);
+    }
+
+    /// The way from the member to \a spot: straight there, or by the first waypoint of a way round the hazards on it.
+    bool WayTo(View const& view, std::vector<EscapeShape> const& shapes, Point spot, int32 side, bool round, Goal& goal)
+    {
+        std::vector<Point> points;
+        float yd = 0.0f;
+        if (!view.Path(view.Bot, spot, points, yd))
+            return false;
+        goal.Spot = spot;
+        goal.PathYd = yd;
+        goal.HasLeg = false;
+        goal.Side = 0;
+        if (WalkClear(shapes, points))
+            return true;
+        if (!round)
+            return false;
+
+        std::vector<BotPullApproach::Threat> disks;
+        for (EscapeShape const& shape : shapes)
+            if (!shape.Frontal)
+                disks.push_back({ shape.X, shape.Y, shape.Radius + ROUND_CLEARANCE_YD, 0 });
+        std::vector<BotPullApproach::Plan> plans = BotPullApproach::Plans(view.Bot, spot, disks);
+        // The side already taken stays: from halfway round the two sides are nearly as long.
+        std::stable_partition(plans.begin(), plans.end(), [side](BotPullApproach::Plan const& plan) { return plan.Side == side; });
+        for (BotPullApproach::Plan const& plan : plans)
+        {
+            if (plan.Blocked || plan.Waypoints.empty())
+                continue;
+            std::vector<Point> stops = plan.Waypoints;
+            stops.push_back(spot);
+            Point at = view.Bot;
+            float length = 0.0f;
+            bool walked = true;
+            for (Point const& stop : stops)
+            {
+                points.clear();
+                walked = view.Path(at, stop, points, yd) && WalkClear(shapes, points);
+                if (!walked)
+                    break;
+                length += yd;
+                at = stop;
+            }
+            if (!walked)
+                continue;
+            // A waypoint the member stands at is passed.
+            std::size_t next = 0;
+            while (next + 1 < stops.size() && Dist(view.Bot, stops[next]) <= LEG_REACHED_YD)
+                ++next;
+            if (next)
+            {
+                points.clear();
+                if (!view.Path(view.Bot, stops[next], points, yd) || !WalkClear(shapes, points))
+                    next = 0;
+            }
+            goal.PathYd = length;
+            goal.HasLeg = next + 1 < stops.size();
+            goal.Leg = stops[next];
+            goal.Side = plan.Side;
+            return true;
+        }
+        return false;
+    }
+
+    /// \a idle: the reaches of idle creatures kept out of besides the hazards.
+    bool GoalIn(View const& view, int32 index, Point prefer, float maxYd, std::vector<EscapeShape> const& idle, Goal& goal)
+    {
+        std::vector<EscapeShape> shapes = ShapesFor(view, index);
+        shapes.insert(shapes.end(), idle.begin(), idle.end());
+        std::vector<Point> const spots = SpotsIn(view.Shelters[index], shapes, prefer);
+        for (std::size_t i = 0; i < spots.size() && i < SPOT_TRIES; ++i)
+            if (WayTo(view, shapes, spots[i], 0, i < ROUND_TRIES, goal) && goal.PathYd <= maxYd)
+            {
+                goal.Index = index;
+                return true;
+            }
+        return false;
+    }
+}
+
+namespace BotShelterPlan
+{
+    std::vector<EscapeShape> ShapesFor(View const& view, int32 index)
+    {
+        std::vector<EscapeShape> shapes = view.Shapes;
+        for (ShelterEffect const& effect : view.Effects)
+            if (effect.Index != index)
+                shapes.push_back(effect.Shape);
+        return shapes;
+    }
+
+    bool Clear(std::vector<EscapeShape> const& shapes, Point at, float clearanceYd)
+    {
+        return std::all_of(shapes.begin(), shapes.end(), [&](EscapeShape const& shape) { return ClearOf(shape, at, clearanceYd); });
+    }
+
+    bool WalkClear(std::vector<EscapeShape> const& shapes, std::vector<Point> const& points)
+    {
+        if (points.empty())
+            return false;
+        for (EscapeShape const& shape : shapes)
+        {
+            bool leaving = !ClearOf(shape, points.front(), WALK_CLEARANCE_YD);
+            float nearest = Dist(points.front(), { shape.X, shape.Y });
+            for (std::size_t i = 0; i + 1 < points.size(); ++i)
+            {
+                float const length = Dist(points[i], points[i + 1]);
+                uint32 const steps = std::max<uint32>(1, uint32(std::ceil(length / WALK_STEP_YD)));
+                for (uint32 step = 1; step <= steps; ++step)
+                {
+                    float const t = float(step) / float(steps);
+                    Point const at{ points[i].first + t * (points[i + 1].first - points[i].first),
+                        points[i].second + t * (points[i + 1].second - points[i].second) };
+                    if (ClearOf(shape, at, WALK_CLEARANCE_YD))
+                    {
+                        leaving = false;
+                        continue;
+                    }
+                    if (!leaving)
+                        return false;
+                    float const yd = Dist(at, { shape.X, shape.Y });
+                    if (!shape.Frontal && yd < nearest - DEEPER_YD)
+                        return false;
+                    nearest = std::max(nearest, yd);
+                }
+            }
+            // The walk ends inside.
+            if (leaving)
+                return false;
+        }
+        return true;
+    }
+
+    Point MemberSpot(BotShelterEllipse const& e, Point centre, uint32 slot)
+    {
+        constexpr float StepYd = 0.25f;
+        float const angle = float(slot % RING_SLOTS) * float(2.0 * M_PI) / float(RING_SLOTS);
+        auto const at = [&](float yd) { return Point{ centre.first + yd * std::cos(angle), centre.second + yd * std::sin(angle) }; };
+        float yd = RING_YD;
+        for (; yd > 0.0f; yd -= StepYd)
+            if (InEllipse(e, at(yd).first, at(yd).second, MEMBER_RIM_YD))
+                return at(yd);
+        return centre;
+    }
+
+    uint32 Draws(IdleReach const& idle, Point at, std::vector<Point> const& points)
+    {
+        auto const draws = [&](std::vector<EscapeShape> const& reach) { return !Clear(reach, at, WALK_CLEARANCE_YD) || !WalkClear(reach, points); };
+        return draws(idle.Left) ? 2 : draws(idle.Later) ? 1 : 0;
+    }
+
+    std::vector<Point> SpotsIn(BotShelterEllipse const& e, std::vector<EscapeShape> const& shapes, Point prefer)
+    {
+        constexpr uint32 Angles = 24;
+        std::vector<Point> spots;
+        auto const consider = [&](Point at)
+        {
+            if (InEllipse(e, at.first, at.second, SPOT_RIM_YD) && Clear(shapes, at, SPOT_CLEARANCE_YD))
+                spots.push_back(at);
+        };
+        consider(prefer);
+        consider({ e.X, e.Y });
+        for (float const share : { 0.33f, 0.66f, 0.98f })
+            for (uint32 i = 0; i < Angles; ++i)
+            {
+                float const angle = float(i) * float(2.0 * M_PI) / float(Angles);
+                consider({ e.X + share * std::max(0.5f, e.RadiusX - SPOT_RIM_YD) * std::cos(angle),
+                    e.Y + share * std::max(0.5f, e.RadiusY - SPOT_RIM_YD) * std::sin(angle) });
+            }
+        std::stable_sort(spots.begin(), spots.end(), [prefer](Point a, Point b) { return Dist(a, prefer) < Dist(b, prefer); });
+        return spots;
+    }
+
+    Goal Choose(View const& view, int32 first, Point prefer)
+    {
+        constexpr float Any = std::numeric_limits<float>::max();
+        Goal goal;
+        if (first < 0 || std::size_t(first) >= view.Shelters.size())
+            return Goal();
+        // The other ellipses of the same shelter, then the other shelters the member reaches before the instance hazard
+        // ends, each nearest first.
+        std::vector<std::tuple<bool, float, int32>> others;
+        for (std::size_t i = 0; i < view.Shelters.size(); ++i)
+        {
+            BotShelterEllipse const& e = view.Shelters[i];
+            float const yd = Dist(view.Bot, { e.X, e.Y });
+            bool const same = e.Order == view.Shelters[first].Order;
+            if (int32(i) != first && (same || yd - std::max(e.RadiusX, e.RadiusY) <= view.ReachYd))
+                others.emplace_back(!same, yd, int32(i));
+        }
+        std::sort(others.begin(), others.end());
+
+        // A spot that draws no idle creature comes first, then one that draws a creature the run fights later. One that draws a
+        // creature the run leaves standing is none: the hazard costs less than that fight.
+        std::vector<std::vector<EscapeShape>> keptOut;
+        if (!view.Idle.Later.empty())
+        {
+            keptOut.push_back(view.Idle.Left);
+            keptOut.back().insert(keptOut.back().end(), view.Idle.Later.begin(), view.Idle.Later.end());
+        }
+        keptOut.push_back(view.Idle.Left);
+        for (std::vector<EscapeShape> const& idle : keptOut)
+        {
+            if (GoalIn(view, first, prefer, Any, idle, goal))
+                return goal;
+            for (auto const& [other, yd, index] : others)
+            {
+                BotShelterEllipse const& e = view.Shelters[index];
+                if (GoalIn(view, index, { e.X, e.Y }, other ? view.ReachYd : Any, idle, goal))
+                    return goal;
+            }
+        }
+        return Goal();
+    }
+
+    bool Keep(View const& view, Goal& goal)
+    {
+        std::vector<EscapeShape> const shapes = ShapesFor(view, goal.Index);
+        if (shapes.empty())
+        {
+            goal.HasLeg = false;
+            return true;
+        }
+        if (!Clear(shapes, goal.Spot, KEEP_CLEARANCE_YD))
+            return false;
+        if (Dist(view.Bot, goal.Spot) <= LEG_REACHED_YD)
+        {
+            goal.HasLeg = false;
+            return true;
+        }
+        std::vector<Point> points;
+        float yd = 0.0f;
+        if (view.Path(view.Bot, goal.Spot, points, yd) && WalkClear(shapes, points))
+        {
+            goal.HasLeg = false;
+            return true;
+        }
+        points.clear();
+        if (goal.HasLeg && Dist(view.Bot, goal.Leg) > LEG_REACHED_YD && view.Path(view.Bot, goal.Leg, points, yd)
+            && WalkClear(shapes, points))
+            return true;
+        return WayTo(view, shapes, goal.Spot, goal.Side, true, goal);
+    }
+}

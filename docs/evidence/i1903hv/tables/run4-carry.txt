@@ -1,0 +1,383 @@
+== wa +24 off 958
+   -469.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 220, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 488146}
+   -468.9 Brew pull.healer_hold {"result": "held", "pull_n": 31, "healers": 1, "waiting": "Kukokarnwa 74% mana 100% health"}
+   -465.6 Resto gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000492, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -462.6 Brew pull.healer_hold {"result": "ready", "pull_n": 31, "seconds": 6.327}
+   -462.6 Brew pull.route_pull {"route_pull": 13, "previous": 12, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000557, "yd": 122.95732116699219, "pack": 3, "added": false}
+   -445.9 Brew controller.lust_schedule {"party": 1, "result": "not_ready", "ready_in_s": 124.655, "creatures": 10, "boss": 0, "forced": 0, "fight_s": 71.42523838975517, "worth": 3.430808197599022, "cast_worth": 0, "hold_worth": 5.387394246366721, "next_pull": 16, "next_in_s": 339.08490528756613, "n
+   -407.5 Brew controller.lust_schedule {"party": 1, "result": "not_ready", "ready_in_s": 86.248, "creatures": 8, "boss": 0, "forced": 0, "fight_s": 31.94400910030706, "worth": 2.2896057290433385, "cast_worth": 0, "hold_worth": 5.50686690724327, "next_pull": 16, "next_in_s": 299.60367599811804, "nex
+   -396.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 227, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 561611}
+   -395.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 235, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 562588}
+   -391.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 242, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 566603}
+   -385.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 249, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 572504}
+   -381.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 256, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 576651}
+   -378.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 261, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 579137}
+   -378.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 268, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 579337}
+   -378.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 273, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 579337}
+   -378.6 Brew pull.healer_hold {"result": "held", "pull_n": 32, "healers": 1, "waiting": "Kukokarnwa 55% mana 42% health"}
+   -377.6 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000453, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -369.6 Brew pull.healer_hold {"result": "ready", "pull_n": 32, "seconds": 9.049}
+   -369.6 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000469, "cost": 0, "yd": 194.95425415039062, "nearest_spawn": 11000479, "nearest_cost": 132, "candidates": 10, "threats": 136, "costs": "11000498:344:60 11000479:132:41 11000469:0:194 11000480:450:235 12190015:0
+   -342.7 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000469, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": false}
+   -342.7 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 180, "yd": 161.79530334472656, "nearest_spawn": 11000498, "nearest_cost": 380, "candidates": 9, "threats": 136, "costs": "11000498:380:131 11000479:134:228 11000480:180:161 12190015:0:147 1219001
+   -327.0 Feral gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190013, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -326.0 Brew controller.lust_schedule {"party": 1, "result": "not_ready", "ready_in_s": 4.744, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 25.237296802463394, "worth": 0.6309324200615849, "cast_worth": 0, "hold_worth": 6.859061809473001, "next_pull": 241812, "next_in_s": 59.52301108817768, 
+   -324.2 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190015, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -320.8 Resto gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190012, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -320.8 Brew controller.lust_schedule {"party": 1, "result": "hold", "ready_in_s": 0, "creatures": 3, "boss": 0, "forced": 0, "fight_s": 27.767903280283928, "worth": 0.9091010290678213, "cast_worth": 4.860186807908739, "hold_worth": 6.849425481410369, "next_pull": 241812, "next_in_s": 62.053617565
+   -286.3 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 176, "yd": 77.27047729492188, "nearest_spawn": 11000480, "nearest_cost": 176, "candidates": 6, "threats": 133, "costs": "11000498:372:148 11000479:132:223 11000480:176:77 12190014:0:186 12190011:
+   -282.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 280, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 675406}
+   -276.0 Brew controller.lust_schedule {"party": 1, "result": "cast", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 43.41173021167747, "worth": 1, "cast_worth": 5.927138720980961, "hold_worth": 6.581232027506044, "next_pull": 241812, "next_in_s": 81.59118817728553, "next_worth
+   -272.9 Brew controller.lust_schedule {"party": 1, "result": "not_ready", "ready_in_s": 599.92, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 42.43273682931638, "worth": 1, "cast_worth": 0, "hold_worth": 4.91874147828098, "next_pull": 20, "next_in_s": 637.1396419335645, "next_worth": 4.889313
+   -224.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 305, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 733230}
+   -224.7 Brew pull.healer_hold {"result": "held", "pull_n": 34, "healers": 1, "waiting": "Kukokarnwa 89% mana 100% health"}
+   -223.1 Brew pull.healer_hold {"result": "ready", "pull_n": 34, "seconds": 1.609}
+   -223.1 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 144, "yd": 47.11399459838867, "nearest_spawn": 11000480, "nearest_cost": 144, "candidates": 6, "threats": 132, "costs": "11000498:300:168 11000479:404:232 11000480:144:47 12190014:0:209 12190011:
+   -178.3 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 0, "yd": 31.963275909423828, "nearest_spawn": 11000480, "nearest_cost": 0, "candidates": 6, "threats": 127, "costs": "11000498:298:184 11000479:498:247 11000480:0:31 12190014:0:225 12190011:298:2
+   -175.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 313, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 782641}
+   -170.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 321, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 787194}
+   -167.8 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245750, "spawn": 11000480, "summary": "spellclicked creature 245750 'Berry Bush' (spell 0)", "held_spell": 0, "errand": false}
+   -167.8 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190014, "cost": 0, "yd": 248.1960906982422, "nearest_spawn": 12190014, "nearest_cost": 0, "candidates": 3, "threats": 127, "costs": "12190014:0:248 12190011:284:250 12190010:284:257"}
+   -129.3 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190014, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+   -129.3 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 114, "yd": 110.88925170898438, "nearest_spawn": 12190011, "nearest_cost": 0, "candidates": 4, "threats": 127, "costs": "11000498:312:38 11000479:114:110 12190011:0:16 12190010:0:20"}
+   -111.8 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000479, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": false}
+   -111.7 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190011, "cost": 66, "yd": 91.12647247314453, "nearest_spawn": 12190011, "nearest_cost": 66, "candidates": 2, "threats": 127, "costs": "12190011:66:91 12190010:66:93"}
+   -110.9 Brew controller.lust_schedule {"party": 1, "result": "not_ready", "ready_in_s": 437.936, "creatures": 3, "boss": 0, "forced": 0, "fight_s": 46.03177194662899, "worth": 1.9763812354030201, "cast_worth": 0, "hold_worth": 6.697228829041116, "next_pull": 16, "next_in_s": 491.10660231017164, "n
+    -76.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 328, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 882021}
+    -53.9 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190011, "cost": 0, "yd": 95.71968078613281, "nearest_spawn": 12190011, "nearest_cost": 0, "candidates": 2, "threats": 124, "costs": "12190011:0:95 12190010:0:97"}
+    -51.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 333, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 906963}
+    -47.9 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 338, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 910100}
+    -47.9 Brew pull.healer_hold {"result": "held", "pull_n": 36, "healers": 1, "waiting": "Kukokarnwa 94% mana 100% health"}
+    -46.9 Brew pull.healer_hold {"result": "ready", "pull_n": 36, "seconds": 0.934}
+    -41.0 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190010, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+    -27.3 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190011, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+     -8.2 Brew gate.done {"boss": 241812, "world_state": 921911, "value": 1, "needed": 1, "uses": 12, "s": 171.123}
+     -5.1 Brew pull.prepull {"result": "started", "entry": 241812, "name": "The Hoardmonger", "guid": "Creature-0-1-2825-0-241812-00000000F4", "countdown_s": 5, "land_ms": 5800, "walk_yd": 18.614233016967773, "members": 5}
+     -0.0 Brew pull.prepull {"result": "pull", "entry": 241812, "name": "The Hoardmonger", "seconds": 5.006, "boss_yd": 15.914074897766113}
+== wb +24 on 919
+   -499.9 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 196, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 418747}
+   -499.9 Brew pull.healer_hold {"result": "held", "pull_n": 8, "healers": 1, "waiting": "Kukokarnwb 65% mana 100% health"}
+   -494.8 Brew pull.healer_hold {"result": "ready", "pull_n": 8, "seconds": 5.127}
+   -494.8 Brew pull.route_pull {"route_pull": 12, "previous": 11, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000603, "yd": 32.299217224121094, "pack": 4, "added": false}
+   -461.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 203, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 457047}
+   -450.9 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 210, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 467713}
+   -445.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 215, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 472982}
+   -443.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 220, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 475420}
+   -443.2 Brew pull.healer_hold {"result": "held", "pull_n": 9, "healers": 1, "waiting": "Kukokarnwb 95% mana 100% health"}
+   -443.2 Brew pull.healer_hold {"result": "ready", "pull_n": 9, "seconds": 0.011}
+   -443.2 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000492, "cost": 0, "yd": 20.286081314086914, "nearest_spawn": 11000492, "nearest_cost": 0, "candidates": 12, "threats": 146, "costs": "11000498:562:122 11000492:0:20 11000479:352:215 11000469:0:33 11000453:749:1
+   -441.5 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000492, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": false}
+   -441.5 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 206, "yd": 144.19537353515625, "nearest_spawn": 11000498, "nearest_cost": 566, "candidates": 10, "threats": 146, "costs": "11000498:566:130 11000479:512:224 11000453:740:189 11000480:206:144 1219
+   -439.7 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000469, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -428.3 Feral gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190015, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -423.3 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190014, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -421.3 Resto gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190013, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -371.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 227, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 547434}
+   -362.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 234, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 555949}
+   -362.1 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 241, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 556580}
+   -359.1 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 248, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 559554}
+   -359.1 Brew pull.healer_hold {"result": "held", "pull_n": 11, "healers": 1, "waiting": "Kukokarnwb 65% mana 100% health"}
+   -354.6 Feral death.died {"cause": "creature", "env_type": 0, "killer_entry": 241816, "killer_guid": "Creature-0-1-2825-0-241816-00000000BF", "killer_name": "Keen-Eyed Striker", "killer_level": 90, "killer_raw_level": 90, "killer_max_hp": 24460658, "bot_max_hp": 1041304, "instance": t
+   -325.3 Outlaw recovery.resume {"seconds": 29.177, "wipe": false, "bound": false, "run_backs": 0}
+   -325.3 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 572, "yd": 133.40252685546875, "nearest_spawn": 11000498, "nearest_cost": 384, "candidates": 4, "threats": 140, "costs": "11000498:384:90 11000479:238:174 11000453:256:143 11000480:572:133"}
+   -315.4 Brew controller.lust_schedule {"party": 5, "result": "not_ready", "ready_in_s": 33.625, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 42.42755765062361, "worth": 1, "cast_worth": 0, "hold_worth": 7.724641142190395, "next_pull": 241812, "next_in_s": 85.82068827811702, "next_worth": 4.6
+   -280.8 Brew controller.lust_schedule {"party": 5, "result": "hold", "ready_in_s": 0, "creatures": 2, "boss": 0, "forced": 0, "fight_s": 18.94550408179593, "worth": 0.5198144888041126, "cast_worth": 3.9005617703682134, "hold_worth": 7.877834325326461, "next_pull": 241812, "next_in_s": 64.977872181
+   -258.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 273, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 674945}
+   -258.7 Brew pull.healer_hold {"result": "held", "pull_n": 12, "healers": 1, "waiting": "Kukokarnwb 89% mana 100% health"}
+   -257.7 Brew pull.healer_hold {"result": "ready", "pull_n": 12, "seconds": 0.998}
+   -257.7 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 184, "yd": 59.67591857910156, "nearest_spawn": 11000480, "nearest_cost": 184, "candidates": 4, "threats": 139, "costs": "11000498:380:154 11000479:514:216 11000453:145:194 11000480:184:59"}
+   -195.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 281, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 738162}
+   -194.2 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 0, "yd": 30.14693832397461, "nearest_spawn": 11000480, "nearest_cost": 0, "candidates": 4, "threats": 134, "costs": "11000498:322:185 11000479:536:247 11000453:130:226 11000480:0:30"}
+   -190.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 289, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 742820}
+   -188.8 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245750, "spawn": 11000480, "summary": "spellclicked creature 245750 'Berry Bush' (spell 0)", "held_spell": 0, "errand": false}
+   -188.8 Brew gate.pick {"boss": 241812, "use_entry": 245698, "spawn": 11000498, "cost": 532, "yd": 206.15664672851562, "nearest_spawn": 11000498, "nearest_cost": 532, "candidates": 6, "threats": 134, "costs": "11000498:532:206 11000479:838:262 11000453:317:244 12190012:532:252 12190
+   -157.9 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190012, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -149.8 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245698, "spawn": 11000498, "summary": "spellclicked creature 245698 'Salmon Pool' (spell 0)", "held_spell": 1239227, "errand": false}
+   -149.7 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190011, "cost": 532, "yd": 49.14101028442383, "nearest_spawn": 12190011, "nearest_cost": 532, "candidates": 2, "threats": 134, "costs": "12190011:532:49 12190010:532:55"}
+   -149.4 Brew pull.carry {"result": "too_heavy", "boss": 241812, "key_level": 24, "creatures": 6, "pack_rate": 451182.84578800097, "boss_rate": 311647, "load_share": 0.5731598035854905}
+   -140.3 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190011, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+   -140.3 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000453, "cost": 165, "yd": 59.64203643798828, "nearest_spawn": 11000453, "nearest_cost": 165, "candidates": 2, "threats": 134, "costs": "11000479:253:99 11000453:165:59"}
+   -129.1 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000453, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": false}
+   -129.1 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190010, "cost": 99, "yd": 58.5257682800293, "nearest_spawn": 12190010, "nearest_cost": 99, "candidates": 1, "threats": 134, "costs": "12190010:99:58"}
+   -128.4 Brew controller.lust_schedule {"party": 5, "result": "cast", "ready_in_s": 0, "creatures": 4, "boss": 0, "forced": 0, "fight_s": 52.80353834015479, "worth": 2.228201442641894, "cast_worth": 7.300015731422338, "hold_worth": 7.039322268693045, "next_pull": 241812, "next_in_s": 110.4871328451
+   -128.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000562, "nearest": "Viadokwb", "nearest_yd": 7.948410987854004, "victim": "Viadokwb", "pull_n": 14}
+   -128.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000564, "nearest": "Viadokwb", "nearest_yd": 12.044984817504883, "victim": "Viadokwb", "pull_n": 14}
+   -128.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": false, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000591, "nearest": "Viadokwb", "nearest_yd": 7.040036201477051, "victim": "Viadokwb", "pull_n": 14}
+   -128.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000592, "nearest": "Viadokwb", "nearest_yd": 5.425389289855957, "victim": "Viadokwb", "pull_n": 14}
+   -123.3 Brew controller.lust_schedule {"party": 5, "result": "not_ready", "ready_in_s": 599.243, "creatures": 4, "boss": 0, "forced": 0, "fight_s": 51.12076016140196, "worth": 2.228201442641894, "cast_worth": 0, "hold_worth": 4.584731053823152, "next_pull": 16, "next_in_s": 683.9867820492002, "nex
+    -99.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 296, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 834124}
+    -99.4 Brew pull.carry {"result": "boss_opening", "boss": 241812, "carry": true, "found": true, "immune": true, "in_combat": false, "key_level": 24, "yd": 94.74394226074219}
+    -90.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 303, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 843359}
+    -87.3 Brew pull.route_pull {"route_pull": 14, "previous": 15, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000567, "yd": 40.78169631958008, "pack": 3, "added": false}
+    -87.3 Brew pull.carry {"result": "gather", "boss": 241812, "boss_name": "The Hoardmonger", "key_level": 24, "creatures": 2, "boss_yd": 94.74394226074219}
+    -71.1 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190010, "summary": "spellclicked in combat", "held_spell": 0, "errand": true}
+    -66.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 308, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 866886}
+    -52.0 Brew pull.carry {"result": "boss_pull_failed", "boss": 241812, "boss_yd": 51.1353759765625, "carried_alive": 4, "seconds": 35.301, "tank_hp_pct": 76.3629379272461}
+    -49.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 313, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 883832}
+    -13.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 321, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 920409}
+    -13.2 Brew pull.healer_hold {"result": "held", "pull_n": 15, "healers": 1, "waiting": "Kukokarnwb 92% mana 100% health"}
+     -8.6 Brew pull.healer_hold {"result": "ready", "pull_n": 15, "seconds": 4.618}
+     -8.6 Brew gate.done {"boss": 241812, "world_state": 921911, "value": 1, "needed": 1, "uses": 12, "s": 222.641}
+     -5.1 Brew pull.prepull {"result": "started", "entry": 241812, "name": "The Hoardmonger", "guid": "Creature-0-1-2825-0-241812-00000000F4", "countdown_s": 5, "land_ms": 5800, "walk_yd": 18.648357391357422, "members": 5}
+     -0.1 Brew pull.prepull {"result": "pull", "entry": 241812, "name": "The Hoardmonger", "seconds": 5.002, "boss_yd": 16.083463668823242}
+      0.4 Brew pull.carry {"result": "boss_done", "boss": 241812, "alive": true, "key_level": 24}
+== wc +24 off 890
+   -487.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 171, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 402928}
+   -486.2 Brew pull.route_pull {"route_pull": 12, "previous": 11, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000603, "yd": 46.85714340209961, "pack": 4, "added": false}
+   -479.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 196, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 410783}
+   -474.9 Brew controller.lust_schedule {"party": 9, "result": "not_ready", "ready_in_s": 223.586, "creatures": 4, "boss": 0, "forced": 0, "fight_s": 50.71223897473423, "worth": 2.0269171276759477, "cast_worth": 0, "hold_worth": 4.10358514113558, "next_pull": 16, "next_in_s": 486.73193254161816, "ne
+   -444.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 203, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 445339}
+   -433.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 210, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 456609}
+   -429.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 215, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 460288}
+   -427.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 220, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 462702}
+   -427.4 Brew pull.healer_hold {"result": "held", "pull_n": 9, "healers": 1, "waiting": "Kukokarnwc 46% mana 100% health"}
+   -419.3 Brew pull.healer_hold {"result": "ready", "pull_n": 9, "seconds": 8.097}
+   -419.3 Brew pull.route_pull {"route_pull": 14, "previous": 12, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000557, "yd": 152.30496215820312, "pack": 3, "added": false}
+   -359.4 Brew controller.lust_schedule {"party": 9, "result": "not_ready", "ready_in_s": 108.102, "creatures": 8, "boss": 0, "forced": 0, "fight_s": 40.79321233983424, "worth": 2.6147702534771335, "cast_worth": 0, "hold_worth": 5.1924599311701, "next_pull": 16, "next_in_s": 298.95552541275504, "nex
+   -351.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 227, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 538545}
+   -344.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 234, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 545374}
+   -339.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 241, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 550649}
+   -334.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 248, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 555410}
+   -328.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 255, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 561459}
+   -326.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 263, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 564096}
+   -324.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 268, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 565297}
+   -324.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 273, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 565598}
+   -324.5 Brew pull.healer_hold {"result": "held", "pull_n": 10, "healers": 1, "waiting": "Kukokarnwc 67% mana 100% health"}
+   -318.5 Brew pull.healer_hold {"result": "ready", "pull_n": 10, "seconds": 6.04}
+   -318.5 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000453, "cost": 0, "yd": 68.85179901123047, "nearest_spawn": 11000498, "nearest_cost": 326, "candidates": 12, "threats": 136, "costs": "11000498:326:45 11000492:0:140 11000479:94:94 11000469:0:148 11000453:0:68 
+   -312.3 Arms gate.use {"result": "refused", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000492, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "reason": "cast_result"}
+   -312.3 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 152, "yd": 232.9272003173828, "nearest_spawn": 11000498, "nearest_cost": 332, "candidates": 9, "threats": 136, "costs": "11000498:332:48 11000479:98:52 11000480:152:232 12190015:0:77 12190014:0:7
+   -311.3 Arms gate.use {"result": "gave_up", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000492, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "reason": "cast_result", "fails": 5}
+   -310.8 Outlaw gate.use {"result": "refused", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000469, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "reason": "cast_result"}
+   -280.3 Brew controller.lust_schedule {"party": 9, "result": "not_ready", "ready_in_s": 29.068, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 23.36730408809468, "worth": 0.5841826022023671, "cast_worth": 0, "hold_worth": 6.419075443974945, "next_pull": 241812, "next_in_s": 57.65301837380896, 
+   -250.8 Brew controller.lust_schedule {"party": 9, "result": "hold", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 6.381534609117529, "worth": 0.15953836522793824, "cast_worth": 0, "hold_worth": 6.479936002050845, "next_pull": 241812, "next_in_s": 40.667248894831815, "next_wo
+   -244.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 280, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 645339}
+   -244.8 Brew pull.healer_hold {"result": "held", "pull_n": 11, "healers": 1, "waiting": "Kukokarnwc 90% mana 89% health"}
+   -241.6 Brew pull.healer_hold {"result": "ready", "pull_n": 11, "seconds": 3.14}
+   -241.6 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 0, "yd": 77.2467269897461, "nearest_spawn": 11000480, "nearest_cost": 0, "candidates": 10, "threats": 135, "costs": "11000498:280:139 11000479:370:192 11000469:0:133 11000480:0:77 12190015:0:186 
+   -238.9 Brew pull.healer_hold {"result": "held", "pull_n": 11, "healers": 1, "waiting": "Kukokarnwc 100% mana 76% health"}
+   -237.1 Brew pull.healer_hold {"result": "ready", "pull_n": 11, "seconds": 1.759}
+   -229.2 Brew controller.lust_schedule {"party": 9, "result": "cast", "ready_in_s": 0, "creatures": 4, "boss": 0, "forced": 0, "fight_s": 47.134020104646844, "worth": 1.7275735875021048, "cast_worth": 6.655697579965631, "hold_worth": 6.59866545763742, "next_pull": 241812, "next_in_s": 83.6451790834
+   -229.0 Arms death.died {"cause": "creature", "env_type": 0, "killer_entry": 241809, "killer_guid": "Creature-0-1-2825-0-241809-0000000095", "killer_name": "Curious Yearling", "killer_level": 90, "killer_raw_level": 90, "killer_max_hp": 6522849, "bot_max_hp": 1099296, "instance": tru
+   -224.2 Brew controller.lust_schedule {"party": 9, "result": "not_ready", "ready_in_s": 599.26, "creatures": 4, "boss": 0, "forced": 0, "fight_s": 66.30012939738609, "worth": 1.8083897394621062, "cast_worth": 0, "hold_worth": 3.597745872149851, "next_pull": 16, "next_in_s": 1889.8797155284415, "ne
+   -223.0 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000469, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -210.9 Brew controller.lust_schedule {"party": 9, "result": "not_ready", "ready_in_s": 586.033, "creatures": 8, "boss": 0, "forced": 0, "fight_s": 69.84461759363681, "worth": 2.636148963810378, "cast_worth": 0, "hold_worth": 4.8022103420381566, "next_pull": 20, "next_in_s": 651.4968316694901, "ne
+   -158.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 288, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 746360}
+   -157.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 313, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 747448}
+   -156.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 320, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 748790}
+   -155.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 328, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 749371}
+   -155.7 Brew pull.healer_hold {"result": "held", "pull_n": 13, "healers": 1, "waiting": "Kukokarnwc 62% mana 100% health"}
+   -148.2 Outlaw recovery.resume {"seconds": 80.606, "wipe": false, "bound": false, "run_backs": 1}
+   -148.2 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 0, "yd": 22.504005432128906, "nearest_spawn": 11000480, "nearest_cost": 0, "candidates": 9, "threats": 127, "costs": "11000498:280:191 11000479:370:249 11000480:0:22 12190015:0:235 12190014:0:233
+   -145.7 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245750, "spawn": 11000480, "summary": "spellclicked creature 245750 'Berry Bush' (spell 0)", "held_spell": 0, "errand": false}
+   -145.7 Brew gate.pick {"boss": 241812, "use_entry": 245698, "spawn": 11000498, "cost": 302, "yd": 205.9317626953125, "nearest_spawn": 11000498, "nearest_cost": 302, "candidates": 8, "threats": 127, "costs": "11000498:302:205 11000479:396:261 12190015:0:249 12190014:0:248 12190013:0
+   -113.0 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245698, "spawn": 11000498, "summary": "spellclicked creature 245698 'Salmon Pool' (spell 0)", "held_spell": 1239227, "errand": false}
+   -113.0 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190014, "cost": 308, "yd": 47.99176788330078, "nearest_spawn": 12190014, "nearest_cost": 308, "candidates": 6, "threats": 127, "costs": "12190015:308:50 12190014:308:47 12190013:308:53 12190012:308:51 12190011:3
+   -108.3 Resto gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190011, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -107.8 Feral gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190015, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -105.8 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190012, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -105.0 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190013, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -102.6 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190014, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+   -102.6 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 100, "yd": 111.02088165283203, "nearest_spawn": 11000479, "nearest_cost": 100, "candidates": 1, "threats": 127, "costs": "11000479:100:111"}
+    -86.9 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000479, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": false}
+    -86.9 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190010, "cost": 58, "yd": 93.33126831054688, "nearest_spawn": 12190010, "nearest_cost": 58, "candidates": 1, "threats": 127, "costs": "12190010:58:93"}
+    -61.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 335, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 843334}
+    -40.8 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190010, "cost": 0, "yd": 93.40837097167969, "nearest_spawn": 12190010, "nearest_cost": 0, "candidates": 1, "threats": 124, "costs": "12190010:0:93"}
+    -39.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 340, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 865402}
+    -38.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 345, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 866871}
+    -24.1 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190010, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+     -7.3 Brew gate.done {"boss": 241812, "world_state": 921911, "value": 1, "needed": 1, "uses": 11, "s": 146.529}
+     -5.0 Brew pull.prepull {"result": "started", "entry": 241812, "name": "The Hoardmonger", "guid": "Creature-0-1-2825-0-241812-00000000F4", "countdown_s": 5, "land_ms": 5800, "walk_yd": 18.59819793701172, "members": 5}
+     -0.0 Brew pull.prepull {"result": "pull", "entry": 241812, "name": "The Hoardmonger", "seconds": 5.003, "boss_yd": 15.794998168945312}
+      0.1 Brew controller.lust_schedule {"party": 9, "result": "not_ready", "ready_in_s": 374.964, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 209.82840523776454, "worth": 1, "cast_worth": 0, "hold_worth": 5.826122895592808, "next_pull": 16, "next_in_s": 615.4223561673932, "next_worth": 4.815
+== wd +24 on 1142
+   -487.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 234, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 699640}
+   -477.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 241, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 709536}
+   -476.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 248, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 710672}
+   -476.2 Brew pull.healer_hold {"result": "held", "pull_n": 40, "healers": 1, "waiting": "Kukokarnwd 88% mana 94% health"}
+   -475.2 Brew pull.healer_hold {"result": "ready", "pull_n": 40, "seconds": 1.041}
+   -475.2 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 624, "yd": 121.7293930053711, "nearest_spawn": 11000498, "nearest_cost": 456, "candidates": 8, "threats": 140, "costs": "11000498:456:101 11000479:138:183 11000453:239:153 11000480:624:121 121900
+   -474.4 Brew pull.healer_hold {"result": "held", "pull_n": 40, "healers": 1, "waiting": "Kukokarnwd 100% mana 62% health"}
+   -473.7 Brew pull.healer_hold {"result": "ready", "pull_n": 40, "seconds": 0.723}
+   -472.4 Brew pull.healer_hold {"result": "held", "pull_n": 40, "healers": 1, "waiting": "Kukokarnwd 100% mana 64% health"}
+   -472.3 Brew pull.healer_hold {"result": "ready", "pull_n": 40, "seconds": 0.094}
+   -470.4 Brew pull.healer_hold {"result": "held", "pull_n": 40, "healers": 1, "waiting": "Kukokarnwd 100% mana 65% health"}
+   -467.7 Brew pull.healer_hold {"result": "ready", "pull_n": 40, "seconds": 2.774}
+   -467.4 Brew pull.healer_hold {"result": "held", "pull_n": 40, "healers": 1, "waiting": "Kukokarnwd 99% mana 78% health"}
+   -466.8 Brew pull.healer_hold {"result": "ready", "pull_n": 40, "seconds": 0.687}
+   -393.1 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 273, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 793788}
+   -393.1 Brew pull.healer_hold {"result": "held", "pull_n": 41, "healers": 1, "waiting": "Kukokarnwd 74% mana 100% health"}
+   -386.0 Brew pull.healer_hold {"result": "ready", "pull_n": 41, "seconds": 7.066}
+   -386.0 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 132, "yd": 43.51826095581055, "nearest_spawn": 11000480, "nearest_cost": 132, "candidates": 8, "threats": 139, "costs": "11000498:366:170 11000479:588:230 11000453:123:210 11000480:132:43 1219001
+   -337.2 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 0, "yd": 28.739110946655273, "nearest_spawn": 11000480, "nearest_cost": 0, "candidates": 8, "threats": 134, "costs": "11000498:366:185 11000479:584:245 11000453:123:225 11000480:0:28 12190014:0:2
+   -334.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 281, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 852330}
+   -333.9 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 289, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 853041}
+   -331.2 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245750, "spawn": 11000480, "summary": "spellclicked creature 245750 'Berry Bush' (spell 0)", "held_spell": 0, "errand": false}
+   -331.2 Brew gate.pick {"boss": 241812, "use_entry": 245698, "spawn": 11000498, "cost": 392, "yd": 206.15093994140625, "nearest_spawn": 11000498, "nearest_cost": 392, "candidates": 7, "threats": 134, "costs": "11000498:392:206 11000479:622:262 11000453:239:244 12190014:0:248 1219001
+   -301.3 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190014, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -291.1 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245698, "spawn": 11000498, "summary": "spellclicked creature 245698 'Salmon Pool' (spell 0)", "held_spell": 1239227, "errand": false}
+   -291.1 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190011, "cost": 388, "yd": 50.39774703979492, "nearest_spawn": 12190011, "nearest_cost": 388, "candidates": 3, "threats": 134, "costs": "12190012:388:52 12190011:388:50 12190010:388:56"}
+   -290.7 Brew pull.carry {"result": "too_heavy", "boss": 241812, "key_level": 24, "creatures": 6, "pack_rate": 439479.48606680124, "boss_rate": 311647, "load_share": 0.5645699814097601}
+   -232.1 Brew pull.carry {"result": "boss_opening", "boss": 241812, "carry": true, "found": true, "immune": true, "in_combat": false, "key_level": 24, "yd": 84.4990005493164}
+   -224.6 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190012, "summary": "spellclicked in combat", "held_spell": 0, "errand": true}
+   -224.1 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190011, "summary": "spellclicked in combat", "held_spell": 0, "errand": true}
+   -218.1 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 314, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 968756}
+   -218.1 Brew pull.healer_hold {"result": "held", "pull_n": 43, "healers": 1, "waiting": "Kukokarnwd 84% mana 100% health"}
+   -210.1 Brew pull.healer_hold {"result": "ready", "pull_n": 43, "seconds": 8.027}
+   -210.1 Brew pull.route_pull {"route_pull": 13, "previous": 12, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000592, "yd": 63.73869705200195, "pack": 4, "added": false}
+   -210.0 Brew pull.carry {"result": "gather", "boss": 241812, "boss_name": "The Hoardmonger", "key_level": 24, "creatures": 3, "boss_yd": 84.4990005493164}
+   -201.5 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000453, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -179.6 Resto death.died {"cause": "creature", "env_type": 0, "killer_entry": 241813, "killer_guid": "Creature-0-1-2825-0-241813-0000000054", "killer_name": "Thornclaw Gatherer", "killer_level": 90, "killer_raw_level": 90, "killer_max_hp": 27178510, "bot_max_hp": 1145012, "instance": 
+   -179.3 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190010, "summary": "spellclicked in combat", "held_spell": 0, "errand": true}
+   -160.5 Brew pull.carry {"result": "boss_pull_failed", "boss": 241812, "boss_yd": 90.3069839477539, "carried_alive": 7, "seconds": 49.498, "tank_hp_pct": 67.806640625}
+   -160.2 Arms death.died {"cause": "creature", "env_type": 0, "killer_entry": 241814, "killer_guid": "Creature-0-1-2825-0-241814-0000000063", "killer_name": "Earthwhisper Tender", "killer_level": 90, "killer_raw_level": 90, "killer_max_hp": 24460658, "bot_max_hp": 998460, "instance": 
+   -103.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 321, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 1113708}
+    -97.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 328, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 1119945}
+    -87.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 333, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 1129303}
+    -75.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 341, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 1141579}
+    -75.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 346, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 1141919}
+    -75.0 Brew pull.healer_hold {"result": "held", "pull_n": 44, "healers": 1, "waiting": "Kukokarnwd 100% mana 100% health"}
+    -21.6 Outlaw recovery.resume {"seconds": 157.665, "wipe": false, "bound": false, "run_backs": 0}
+    -21.6 Brew gate.done {"boss": 241812, "world_state": 921911, "value": 1, "needed": 1, "uses": 12, "s": 351.036}
+     -5.1 Brew pull.prepull {"result": "started", "entry": 241812, "name": "The Hoardmonger", "guid": "Creature-0-1-2825-0-241812-00000000F4", "countdown_s": 5, "land_ms": 5800, "walk_yd": 18.641338348388672, "members": 5}
+     -0.1 Brew pull.prepull {"result": "pull", "entry": 241812, "name": "The Hoardmonger", "seconds": 5.009, "boss_yd": 16.047067642211914}
+     -0.1 Brew controller.lust_schedule {"party": 3, "result": "hold", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 255.929689216643, "worth": 1, "cast_worth": 4.2212765423831256, "hold_worth": 5.66744430320345, "next_pull": 241812, "next_in_s": 367.36140235324916, "next_worth
+      0.1 Brew pull.carry {"result": "boss_done", "boss": 241812, "alive": true, "key_level": 24}
+== we +24 off 969
+   -484.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 228, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 499176}
+   -473.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 235, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 510155}
+   -468.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 240, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 515286}
+   -467.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 245, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 516463}
+   -467.2 Brew pull.healer_hold {"result": "held", "pull_n": 10, "healers": 1, "waiting": "Kukokarnwe 57% mana 100% health"}
+   -460.4 Brew pull.healer_hold {"result": "ready", "pull_n": 10, "seconds": 6.778}
+   -460.4 Brew pull.route_pull {"route_pull": 13, "previous": 12, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000557, "yd": 141.40065002441406, "pack": 3, "added": false}
+   -441.1 Brew controller.lust_schedule {"party": 7, "result": "not_ready", "ready_in_s": 105.672, "creatures": 10, "boss": 0, "forced": 0, "fight_s": 72.27694057172249, "worth": 3.4120573042291333, "cast_worth": 0, "hold_worth": 7.565813875021237, "next_pull": 241812, "next_in_s": 106.5626548574367
+   -408.0 Brew controller.lust_schedule {"party": 7, "result": "not_ready", "ready_in_s": 72.536, "creatures": 8, "boss": 0, "forced": 0, "fight_s": 43.13408608089321, "worth": 3.098931998887144, "cast_worth": 0, "hold_worth": 7.689304985053802, "next_pull": 241812, "next_in_s": 77.41980036660749, "
+   -384.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 253, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 599348}
+   -381.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 260, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 602308}
+   -376.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 267, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 607161}
+   -376.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 274, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 607272}
+   -373.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 281, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 610298}
+   -368.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 288, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 614976}
+   -362.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 293, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 621243}
+   -362.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 298, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 621243}
+   -362.4 Brew pull.healer_hold {"result": "held", "pull_n": 11, "healers": 1, "waiting": "Kukokarnwe 56% mana 100% health"}
+   -357.9 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000453, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -350.8 Brew pull.healer_hold {"result": "ready", "pull_n": 11, "seconds": 11.627}
+   -350.8 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000469, "cost": 0, "yd": 195.1258544921875, "nearest_spawn": 11000479, "nearest_cost": 114, "candidates": 10, "threats": 135, "costs": "11000498:364:60 11000479:114:41 11000469:0:195 11000480:104:234 12190015:0:
+   -350.8 Brew pull.healer_hold {"result": "held", "pull_n": 11, "healers": 1, "waiting": "Kukokarnwe 94% mana 100% health"}
+   -349.8 Brew pull.healer_hold {"result": "ready", "pull_n": 11, "seconds": 0.929}
+   -324.1 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000469, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": false}
+   -324.1 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 144, "yd": 161.75254821777344, "nearest_spawn": 11000498, "nearest_cost": 332, "candidates": 9, "threats": 135, "costs": "11000498:332:131 11000479:108:228 11000480:144:161 12190015:0:147 1219001
+   -308.3 Brew controller.lust_schedule {"party": 7, "result": "hold", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 24.496427992589982, "worth": 0.6124106998147496, "cast_worth": 4.169424120796464, "hold_worth": 6.459602514426733, "next_pull": 241812, "next_in_s": 59.416486439
+   -285.0 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 132, "yd": 77.10262298583984, "nearest_spawn": 11000480, "nearest_cost": 132, "candidates": 9, "threats": 132, "costs": "11000498:310:149 11000479:104:223 11000480:132:77 12190015:0:187 12190014:
+   -281.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 305, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 701871}
+   -254.0 Brew controller.lust_schedule {"party": 7, "result": "hold", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 27.213564474853175, "worth": 0.6803391118713293, "cast_worth": 5.211664404973882, "hold_worth": 6.685095865018973, "next_pull": 16, "next_in_s": 336.616149925357
+   -216.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 330, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 766950}
+   -216.6 Brew pull.healer_hold {"result": "held", "pull_n": 14, "healers": 1, "waiting": "Kukokarnwe 86% mana 88% health"}
+   -213.5 Brew pull.healer_hold {"result": "ready", "pull_n": 14, "seconds": 3.048}
+   -213.5 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 88, "yd": 48.07533264160156, "nearest_spawn": 11000480, "nearest_cost": 88, "candidates": 9, "threats": 131, "costs": "11000498:236:166 11000479:74:229 11000480:88:48 12190015:0:209 12190014:0:20
+   -211.4 Brew controller.lust_schedule {"party": 7, "result": "hold", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 34.163185841063154, "worth": 0.8540796460265788, "cast_worth": 5.842948740911904, "hold_worth": 7.859124129391413, "next_pull": 241812, "next_in_s": 79.580521165
+   -210.4 Brew controller.lust_schedule {"party": 7, "result": "cast", "ready_in_s": 0, "creatures": 5, "boss": 0, "forced": 0, "fight_s": 49.688284134769326, "worth": 1.8705315802657316, "cast_worth": 6.812375441886218, "hold_worth": 7.787348419312501, "next_pull": 241812, "next_in_s": 95.169398200
+   -206.3 Brew controller.lust_schedule {"party": 7, "result": "not_ready", "ready_in_s": 599.294, "creatures": 5, "boss": 0, "forced": 0, "fight_s": 46.20559422474173, "worth": 1.792138656915825, "cast_worth": 0, "hold_worth": 4.934889979791247, "next_pull": 20, "next_in_s": 769.484305827875, "next
+   -175.7 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 0, "yd": 31.313343048095703, "nearest_spawn": 11000480, "nearest_cost": 0, "candidates": 9, "threats": 126, "costs": "11000498:304:184 11000479:182:246 11000480:0:31 12190015:0:227 12190014:0:226
+   -173.6 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 338, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 810132}
+   -170.9 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 346, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 812761}
+   -167.6 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245750, "spawn": 11000480, "summary": "spellclicked creature 245750 'Berry Bush' (spell 0)", "held_spell": 0, "errand": false}
+   -167.6 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190014, "cost": 0, "yd": 248.1983184814453, "nearest_spawn": 12190014, "nearest_cost": 0, "candidates": 6, "threats": 126, "costs": "12190015:0:249 12190014:0:248 12190013:0:254 12190012:322:252 12190011:322:250
+   -134.3 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190013, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+   -126.0 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190014, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+   -126.0 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 98, "yd": 111.43574523925781, "nearest_spawn": 12190015, "nearest_cost": 0, "candidates": 6, "threats": 126, "costs": "11000498:322:38 11000479:98:111 12190015:0:11 12190012:0:14 12190011:0:16 12
+    -76.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 353, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 907516}
+    -75.8 Brew controller.lust_schedule {"party": 7, "result": "not_ready", "ready_in_s": 468.765, "creatures": 2, "boss": 0, "forced": 0, "fight_s": 15.576447513430246, "worth": 0.5462297520583456, "cast_worth": 0, "hold_worth": 7.200304076755279, "next_pull": 16, "next_in_s": 469.23870249897175, "
+    -68.3 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 9.383818626403809, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 6, "threats": 123, "costs": "11000498:292:94 11000479:0:9 12190015:0:117 12190012:0:104 12190011:0:97 12190
+    -66.6 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 7.780692100524902, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:96 11000479:0:7"}
+    -66.3 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 6.998922348022461, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:97 11000479:0:6"}
+    -66.1 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 7.417691230773926, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:7"}
+    -65.8 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 7.26556921005249, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:7"}
+    -65.6 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 5.45283317565918, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:5"}
+    -65.3 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 3.5547800064086914, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:3"}
+    -65.0 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 3.3457460403442383, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:3"}
+    -64.8 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 3.0975728034973145, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:98 11000479:0:3"}
+    -64.5 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 2.109349489212036, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:100 11000479:0:2"}
+    -64.2 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 1.8525811433792114, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:1"}
+    -63.9 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 0, "yd": 1.1323683261871338, "nearest_spawn": 11000479, "nearest_cost": 0, "candidates": 2, "threats": 123, "costs": "11000498:292:99 11000479:0:1"}
+    -63.7 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000479, "summary": "spellclicked in combat", "held_spell": 0, "errand": false}
+    -63.7 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190015, "cost": 0, "yd": 119.2009048461914, "nearest_spawn": 12190015, "nearest_cost": 0, "candidates": 1, "threats": 123, "costs": "12190015:0:119"}
+    -54.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 358, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 929522}
+    -51.2 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190012, "summary": "spellclicked in combat", "held_spell": 0, "errand": true}
+    -49.6 Feral gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190010, "summary": "spellclicked in combat", "held_spell": 0, "errand": true}
+    -49.1 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 363, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 934556}
+    -49.0 Brew pull.healer_hold {"result": "held", "pull_n": 17, "healers": 1, "waiting": "Kukokarnwe 94% mana 99% health"}
+    -48.2 Brew pull.healer_hold {"result": "ready", "pull_n": 17, "seconds": 0.787}
+    -44.1 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190011, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+    -24.0 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190015, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+     -6.9 Brew gate.done {"boss": 241812, "world_state": 921911, "value": 1, "needed": 1, "uses": 12, "s": 175.031}
+     -5.0 Brew pull.prepull {"result": "started", "entry": 241812, "name": "The Hoardmonger", "guid": "Creature-0-1-2825-0-241812-00000000F4", "countdown_s": 5, "land_ms": 5800, "walk_yd": 18.629310607910156, "members": 5}
+     -0.0 Brew pull.prepull {"result": "pull", "entry": 241812, "name": "The Hoardmonger", "seconds": 5.007, "boss_yd": 14.908215522766113}
+== wf +24 on 886
+   -460.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 158, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 425790}
+   -459.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 166, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 426944}
+   -450.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 171, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 435811}
+   -449.3 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 196, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 436949}
+   -449.2 Brew pull.healer_hold {"result": "held", "pull_n": 67, "healers": 1, "waiting": "Kukokarnwf 70% mana 92% health"}
+   -448.5 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000469, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+   -444.1 Brew pull.healer_hold {"result": "ready", "pull_n": 67, "seconds": 5.154}
+   -444.1 Brew pull.route_pull {"route_pull": 12, "previous": 11, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000603, "yd": 37.26632308959961, "pack": 4, "added": false}
+   -396.1 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 203, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 490108}
+   -394.7 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 210, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 491499}
+   -385.4 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 188, "yd": 119.61622619628906, "nearest_spawn": 11000480, "nearest_cost": 188, "candidates": 10, "threats": 146, "costs": "11000498:664:149 11000479:226:239 11000453:455:206 11000480:188:119 1219
+   -385.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 215, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 501257}
+   -384.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 220, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 502176}
+   -344.6 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 176, "yd": 59.653568267822266, "nearest_spawn": 11000480, "nearest_cost": 176, "candidates": 10, "threats": 143, "costs": "11000498:650:171 11000479:132:243 11000453:232:218 11000480:176:59 12190
+   -341.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 227, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 544736}
+   -335.5 Brew controller.lust_schedule {"party": 11, "result": "not_ready", "ready_in_s": 86.439, "creatures": 4, "boss": 0, "forced": 0, "fight_s": 48.746123037845706, "worth": 1.7001479554033003, "cast_worth": 0, "hold_worth": 8.318231811919043, "next_pull": 241812, "next_in_s": 92.0744854121651,
+   -293.7 Brew gate.pick {"boss": 241812, "use_entry": 245750, "spawn": 11000480, "cost": 4, "yd": 47.02871322631836, "nearest_spawn": 11000480, "nearest_cost": 4, "candidates": 10, "threats": 139, "costs": "11000498:616:179 11000479:516:248 11000453:222:224 11000480:4:47 12190015:342
+   -292.4 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 235, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 593784}
+   -289.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 243, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 597050}
+   -283.2 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245750, "spawn": 11000480, "summary": "spellclicked creature 245750 'Berry Bush' (spell 0)", "held_spell": 0, "errand": false}
+   -283.2 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 286, "yd": 262.63525390625, "nearest_spawn": 11000498, "nearest_cost": 1016, "candidates": 9, "threats": 139, "costs": "11000498:1016:206 11000479:286:262 11000453:295:244 12190015:954:249 121900
+   -248.6 Brew controller.lust_schedule {"party": 11, "result": "hold", "ready_in_s": 0, "creatures": 1, "boss": 0, "forced": 0, "fight_s": 7.476207471687304, "worth": 0.1869051867921826, "cast_worth": 0, "hold_worth": 8.788143184409922, "next_pull": 241812, "next_in_s": 57.20504984600756, "next_wor
+   -239.2 Brew gate.pick {"boss": 241812, "use_entry": 245716, "spawn": 11000479, "cost": 120, "yd": 200.3148651123047, "nearest_spawn": 11000498, "nearest_cost": 458, "candidates": 9, "threats": 138, "costs": "11000498:458:147 11000479:120:200 11000453:128:181 12190015:390:193 121900
+   -238.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 250, "added": 7, "forces_need": 729, "criteria": 116634, "entry": 241816, "elapsed_ms": 647723}
+   -237.7 Brew pull.healer_hold {"result": "held", "pull_n": 71, "healers": 1, "waiting": "Kukokarnwf 94% mana 100% health"}
+   -236.9 Brew pull.healer_hold {"result": "ready", "pull_n": 71, "seconds": 0.773}
+   -211.1 Brew controller.lust_schedule {"party": 11, "result": "cast", "ready_in_s": 0, "creatures": 3, "boss": 0, "forced": 0, "fight_s": 47.14644985035405, "worth": 1.9309965197952443, "cast_worth": 7.282164549746027, "hold_worth": 8.64229500855987, "next_pull": 241812, "next_in_s": 106.588993807
+   -209.6 Feral death.died {"cause": "creature", "env_type": 0, "killer_entry": 245855, "killer_guid": "Creature-0-1-2825-0-245855-00000000C9", "killer_name": "Spirit of Hunger", "killer_level": 91, "killer_raw_level": 91, "killer_max_hp": 40767760, "bot_max_hp": 1292742, "instance": tr
+   -209.1 Brew controller.lust_schedule {"party": 11, "result": "hold", "ready_in_s": 0, "creatures": 3, "boss": 0, "forced": 0, "fight_s": 68.15544479372267, "worth": 1.9309965197952443, "cast_worth": 4.383086130829449, "hold_worth": 6.799678386875125, "next_pull": 241812, "next_in_s": 239.58401622
+   -208.1 Brew controller.lust_schedule {"party": 11, "result": "not_ready", "ready_in_s": 599.97, "creatures": 3, "boss": 0, "forced": 0, "fight_s": 66.8867551263947, "worth": 1.9309965197952443, "cast_worth": 0, "hold_worth": 2.4538185204235208, "next_pull": 16, "next_in_s": 2197.5980481154957, "n
+   -181.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 257, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 720188}
+   -165.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 262, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 735376}
+   -162.8 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 267, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 738442}
+   -143.3 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000551, "nearest": "Tuflashorwf", "nearest_yd": 24.42190933227539, "victim": "Kukokarnwf", "pull_n": 72}
+   -143.3 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000557, "nearest": "Tuflashorwf", "nearest_yd": 26.5397891998291, "victim": "Kukokarnwf", "pull_n": 72}
+   -143.3 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000567, "nearest": "Tuflashorwf", "nearest_yd": 22.435346603393555, "victim": "Kukokarnwf", "pull_n": 72}
+   -135.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000562, "nearest": "Viadokwf", "nearest_yd": 12.901639938354492, "victim": "Viadokwf", "pull_n": 73}
+   -135.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000564, "nearest": "Viadokwf", "nearest_yd": 13.050368309020996, "victim": "Viadokwf", "pull_n": 73}
+   -135.2 Brew pull.carry {"result": "woken", "boss": 241812, "carried": true, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000592, "nearest": "Viadokwf", "nearest_yd": 19.9121036529541, "victim": "Viadokwf", "pull_n": 73}
+   -112.7 Brew controller.lust_schedule {"party": 11, "result": "not_ready", "ready_in_s": 504.566, "creatures": 9, "boss": 0, "forced": 0, "fight_s": 66.65924324206402, "worth": 2.92523512414516, "cast_worth": 0, "hold_worth": 5.370118951463791, "next_pull": 20, "next_in_s": 1071.4845048925079, "ne
+   -108.7 Brew controller.lust_schedule {"party": 11, "result": "not_ready", "ready_in_s": 500.524, "creatures": 7, "boss": 0, "forced": 0, "fight_s": 62.49326093535499, "worth": 2.8633640181602766, "cast_worth": 0, "hold_worth": 5.361343970988283, "next_pull": 16, "next_in_s": 628.5667397577606, "n
+    -54.5 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 274, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 846751}
+    -54.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 281, "added": 7, "forces_need": 729, "criteria": 115525, "entry": 241814, "elapsed_ms": 847026}
+    -48.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 286, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 853017}
+    -48.0 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 294, "added": 8, "forces_need": 729, "criteria": 115527, "entry": 241808, "elapsed_ms": 853249}
+    -47.9 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 319, "added": 25, "forces_need": 729, "criteria": 113066, "entry": 245855, "elapsed_ms": 853319}
+    -47.2 Brew run.keystone_forces {"challenge_mode": 586, "level": 24, "forces": 324, "added": 5, "forces_need": 729, "criteria": 115526, "entry": 241813, "elapsed_ms": 854022}
+    -38.5 Outlaw recovery.resume {"seconds": 171.04, "wipe": false, "bound": false, "run_backs": 1}
+    -38.5 Brew gate.pick {"boss": 241812, "use_entry": 245698, "spawn": 11000498, "cost": 0, "yd": 1.695881724357605, "nearest_spawn": 11000498, "nearest_cost": 0, "candidates": 8, "threats": 127, "costs": "11000498:0:1 11000479:0:98 12190015:0:51 12190014:0:47 12190013:0:52 12190012:
+    -38.5 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245698, "spawn": 11000498, "summary": "spellclicked creature 245698 'Salmon Pool' (spell 0)", "held_spell": 1239227, "errand": false}
+    -38.5 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190011, "cost": 0, "yd": 45.545005798339844, "nearest_spawn": 12190011, "nearest_cost": 0, "candidates": 6, "threats": 127, "costs": "12190015:0:51 12190014:0:47 12190013:0:52 12190012:0:49 12190011:0:45 1219001
+    -36.6 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190011, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+    -36.6 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190010, "cost": 0, "yd": 14.603372573852539, "nearest_spawn": 12190010, "nearest_cost": 0, "candidates": 2, "threats": 127, "costs": "12190015:0:22 12190010:0:14"}
+    -33.7 Feral gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190012, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+    -32.2 Resto gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190014, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+    -32.2 Outlaw gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245716, "spawn": 11000453, "summary": "creature 245716 'Barrel of Apples': the spellclick cast was refused", "held_spell": 0, "errand": true}
+    -32.1 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190010, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+    -32.1 Brew gate.pick {"boss": 241812, "use_entry": 245821, "spawn": 12190015, "cost": 0, "yd": 20.375986099243164, "nearest_spawn": 12190015, "nearest_cost": 0, "candidates": 1, "threats": 127, "costs": "12190015:0:20"}
+    -31.2 Arms gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190013, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": true}
+    -23.4 Brew gate.use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 245821, "spawn": 12190015, "summary": "spellclicked creature 245821 'Food Offering' (spell 0)", "held_spell": 0, "errand": false}
+     -6.3 Brew gate.done {"boss": 241812, "world_state": 921911, "value": 1, "needed": 1, "uses": 12, "s": 110.974}
+     -6.2 Brew pull.carry {"result": "boss_ready", "boss": 241812, "carry": true, "found": true, "immune": false, "in_combat": false, "key_level": 24, "yd": 34.28224563598633}
+     -5.1 Brew pull.prepull {"result": "started", "entry": 241812, "name": "The Hoardmonger", "guid": "Creature-0-1-2825-0-241812-00000000F4", "countdown_s": 5, "land_ms": 5800, "walk_yd": 18.63880729675293, "members": 5}
+     -0.1 Brew pull.prepull {"result": "pull", "entry": 241812, "name": "The Hoardmonger", "seconds": 5, "boss_yd": 15.279528617858887}
+      0.3 Brew pull.carry {"result": "boss_done", "boss": 241812, "alive": true, "key_level": 24}

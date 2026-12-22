@@ -1,0 +1,27 @@
+12+ 65 dead 17 left 7 Feasts 22 parties 5
+  health at the tick, share of current maximum: under 85% 0.161 cursed 0.323 no Vigor 0.2
+  health lost in the 5 s before, share of maximum 0.145 [((1238439, 241816), 0.074), ((0, 241814), 0.021), ((1297699, 241813), 0.019), ((0, 241816), 0.011), ((0, 241813), 0.008), ((1297701, 241813), 0.006)]
+  other damage in the window over 0.15 {True: 17, 'dead with': 10, False: 48, 'dead without': 7}
+under 12 1927 dead 104 left 59 Feasts 552 parties 53
+  health at the tick, share of current maximum: under 85% 0.024 cursed 0.12 no Vigor 0.177
+  health lost in the 5 s before, share of maximum 0.032 [((1238439, 241816), 0.008), ((1238725, 245855), 0.008), ((1297699, 241813), 0.008), ((1297701, 241813), 0.006), ((0, 245855), 0.001), ((1241214, 241814), 0.001)]
+  other damage in the window over 0.15 {False: 1813, 'dead without': 69, True: 114, 'dead with': 35}
+12+ by set [(('dd', 3, 'wh', 13, 1797868274846, False), 4), (('dd', 5, 'xe', 13, 1797868904602, False), 4), (('dd', 5, 'xe', 13, 1797868930439, False), 4), (('dd', 5, 'xe', 13, 1797868955939, False), 4), (('df', 2, 'wi', 13, 1797871878713, False), 4), (('df', 2, 'wi', 13, 1797871903066, False), 4), (('df', 2, 'wi', 13, 1797871953356, False), 4), (('df', 2, 'wi', 13, 1797871978052, False), 4), (('df', 3, 'xd', 15, 1797874519181, False), 4), (('dn', 3, 'nh', 13, 1797883759893, False), 4), (('dn', 3, 'nh', 13, 1797883922847, False), 4), (('dd', 5, 'xe', 13, 1797868624812, False), 3), (('df', 3, 'xd', 15, 1797874545541, False), 3), (('dn', 3, 'nh', 13, 1797883895853, False), 3), (('dd', 3, 'wh', 13, 1797868299288, False), 2), (('dd', 5, 'xe', 13, 1797868649364, False), 2), (('dd', 5, 'xe', 13, 1797868763971, False), 2), (('df', 3, 'xd', 15, 1797874322306, False), 2), (('dd', 5, 'xe', 13, 1797868676048, False), 1), (('df', 2, 'wi', 13, 1797872002845, False), 1), (('df', 2, 'wi', 13, 1797872029772, False), 1), (('df', 2, 'wi', 13, 1797872054956, False), 1)]
+12+ other damage in the window by (creature, spell), mean [((241816, 1238439), 0.063), ((241813, 0), 0.044), ((241813, 1297699), 0.018), ((241814, 0), 0.012), ((241808, 0), 0.008), ((241816, 0), 0.005), ((241814, 1241214), 0.004), ((241809, 0), 0.004)]
+dd wh War 13 stacks/AV (2, True) h1 0.7 orem 0.23 pre 0.0 kill [(245855, 1238725)] left False
+dd wh Sha 13 stacks/AV (2, True) h1 0.69 orem 0.33 pre 0.37 kill [(245855, 1238725)] left False
+dd wh Rog 13 stacks/AV (2, False) h1 0.64 orem 0.0 pre 0.0 kill [(245855, 1238725)] left True
+dd wh Dru 13 stacks/AV (0, False) h1 0.68 orem 0.51 pre 0.56 kill [(245855, 1238725)] left True
+dd xe Sha 13 stacks/AV (0, True) h1 0.78 orem 0.83 pre 0.58 kill [(241816, 1238439)] left False
+dd xe Dru 13 stacks/AV (0, True) h1 0.57 orem 0.36 pre 0.78 kill [(245855, 1238725)] left False
+dd xe War 13 stacks/AV (2, False) h1 0.64 orem 0.0 pre 0.0 kill [(245855, 1238725)] left False
+df wi Rog 13 stacks/AV (1, False) h1 0.48 orem 0.15 pre 0.67 kill [(245855, 1238725)] left True
+df wi War 13 stacks/AV None h1 0.58 orem 0.4 pre 1.01 kill [(245855, 1238725)] left True
+df wi Dru 13 stacks/AV (3, True) h1 0.55 orem 0.0 pre 0.39 kill [(245855, 1238725)] left True
+df wi Rog 13 stacks/AV (0, False) h1 0.91 orem 0.0 pre 0.0 kill [(245855, 1238725)] left False
+df wi War 13 stacks/AV (2, True) h1 0.7 orem 0.0 pre 0.0 kill [(245855, 1238725)] left True
+df wi Sha 13 stacks/AV (4, True) h1 0.4 orem 0.0 pre 0.0 kill [(245855, 1238725)] left True
+df xd Sha 15 stacks/AV (0, True) h1 0.47 orem 0.74 pre 1.18 kill [(241813, 0)] left False
+dn nh Dru 13 stacks/AV (0, True) h1 0.63 orem 0.76 pre 1.37 kill [(241814, 0)] left False
+dn nh Sha 13 stacks/AV (0, True) h1 1.0 orem 0.41 pre 0.0 kill [(241813, 0)] left False
+dn nh War 13 stacks/AV (0, True) h1 0.69 orem 0.73 pre 0.35 kill [(245855, 1238725)] left False

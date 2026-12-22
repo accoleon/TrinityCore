@@ -1,0 +1,61 @@
+
+reference +21: creatures alive with the boss 6.2 5.0 2.7 1.0
+  Paladin-Holy             94k boss  14% |    96k boss  50% |    17k boss 100% |    21k boss 100%
+  Rogue-Subtlety         1689k boss  25% |   700k boss  35% |   261k boss  60% |   190k boss 100%
+  Warrior-Arms            603k boss  26% |   369k boss  39% |   253k boss  59% |   193k boss 100%
+  Shaman-Elemental        746k boss  24% |   368k boss  44% |   457k boss  55% |   142k boss 100%
+  DeathKnight-Blood       493k boss  31% |   408k boss  29% |   170k boss  44% |    96k boss 100%
+  party                  3.62M           |  1.94M           |  1.16M           |  0.64M          
+
+reference +22: creatures alive with the boss 6.0 5.0 3.1 1.0
+  Shaman-Restoration       82k boss  39% |    84k boss  29% |    68k boss  51% |    14k boss 100%
+  Warrior-Arms            450k boss  43% |   525k boss  40% |   375k boss  50% |   296k boss 100%
+  Druid-Guardian          338k boss  22% |   320k boss  23% |   190k boss  41% |    90k boss 100%
+  Rogue-Subtlety         1582k boss  37% |   572k boss  45% |   324k boss  58% |   113k boss 100%
+  DemonHunter-Havoc       827k boss  39% |   795k boss  52% |   413k boss  69% |   204k boss 100%
+  party                  3.28M           |  2.30M           |  1.37M           |  0.72M          
+
+reference +23: creatures alive with the boss 6.5 5.0 4.8 1.2
+  Druid-Guardian          602k boss  16% |   363k boss  26% |   259k boss  28% |    73k boss  84%
+  Warrior-Arms            645k boss  32% |   620k boss  42% |   572k boss  35% |   205k boss  89%
+  Paladin-Holy             83k boss  29% |    71k boss  46% |    92k boss  43% |    15k boss  65%
+  Shaman-Elemental        908k boss  26% |   545k boss  54% |   469k boss  42% |   219k boss  93%
+  Rogue-Subtlety         1819k boss  34% |   478k boss  42% |   397k boss  47% |   149k boss  96%
+  party                  4.06M           |  2.08M           |  1.79M           |  0.66M          
+
+reference +24: creatures alive with the boss 8.5 7.0 6.4 2.6
+  Monk-Brewmaster         365k boss  37% |   347k boss  33% |   286k boss  33% |   171k boss  66%
+  Druid-Feral            1554k boss  22% |   904k boss  28% |   724k boss  31% |   223k boss  55%
+  Shaman-Restoration       99k boss   5% |    81k boss  14% |    76k boss  21% |    42k boss  44%
+  Warrior-Arms            852k boss  28% |   796k boss  36% |   617k boss  35% |   509k boss  59%
+  Rogue-Outlaw           1359k boss  19% |   803k boss  25% |   667k boss  27% |   348k boss  64%
+  party                  4.23M           |  2.93M           |  2.37M           |  1.29M          
+
+reference +25: creatures alive with the boss 6.9 5.6 5.0 4.8
+  Shaman-Restoration       52k boss  53% |    70k boss  27% |    77k boss  37% |    49k boss  26%
+  Warrior-Arms            368k boss  37% |   621k boss  39% |   565k boss  36% |   598k boss  44%
+  Druid-Guardian          425k boss  22% |   374k boss  22% |   287k boss  26% |   278k boss  29%
+  DeathKnight-Frost       967k boss  38% |   625k boss  38% |   558k boss  38% |   459k boss  43%
+  Rogue-Subtlety         1227k boss  46% |   551k boss  46% |   456k boss  46% |   387k boss  49%
+  party                  3.04M           |  2.24M           |  1.94M           |  1.77M          
+
+ours, none carried: creatures alive with the boss 1.0 (n23) 1.0 (n20) 0.6 (n15) 0.0 (n11)
+  Arms                    299k boss 100% |   258k boss 100% |   243k boss 100% |     -          
+  Feral                   286k boss 100% |   224k boss 100% |   164k boss 100% |   124k boss 100%
+  Outlaw                  252k boss 100% |   216k boss 100% |   178k boss 100% |     -          
+  Resto                    16k boss 100% |    21k boss 100% |    11k boss 100% |    20k boss 100%
+  Brew                    129k boss 100% |   146k boss 100% |   121k boss 100% |   111k boss 100%
+
+ours, one or two carried: creatures alive with the boss 2.8 (n12) 2.7 (n12) 1.8 (n12) 0.5 (n8)
+  Arms                     62k boss  29% |   307k boss  69% |   269k boss 100% |     -          
+  Feral                   224k boss 100% |   235k boss  83% |   162k boss  91% |   190k boss 100%
+  Outlaw                  158k boss  97% |   276k boss  77% |   196k boss  95% |   166k boss 100%
+  Resto                    25k boss  55% |    35k boss  39% |    23k boss  39% |    12k boss 100%
+  Brew                    139k boss  99% |   220k boss  44% |   186k boss  69% |   131k boss 100%
+
+ours, three or more carried: creatures alive with the boss 3.7 (n12) 3.1 (n11) 1.0 (n8) 0.0 (n8)
+  Arms                    243k boss  90% |   454k boss  54% |     -           |     -          
+  Feral                   184k boss  81% |   268k boss  64% |   191k boss  92% |     -          
+  Outlaw                  190k boss  93% |   228k boss  80% |   209k boss  91% |     -          
+  Resto                    40k boss  27% |    51k boss  29% |    29k boss  35% |    17k boss  50%
+  Brew                    146k boss  66% |   326k boss  31% |   160k boss   8% |   179k boss  33%

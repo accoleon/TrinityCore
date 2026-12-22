@@ -1,0 +1,22 @@
+$ (cd docs/evidence/i1903ev; python3 deaths.py r24.sqlite:50 --first)
+50 ta pull 1 first #1  182.1 s Resto  by Bonespike Slam    hp10   0% lost  | healed 0% | healer alive | ready Astral Shift | pots [] 
+50 tb pull 3 first #1  154.2 s Arms   by Toxic Spores      hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 ua pull 5 first #1   95.4 s Outlaw by Hearty Bellow     hp10 110% lost Hearty Bellow 134%, Bonespiked 44% | healed 68% | healer alive | ready Feint; Crimson Vial | pots [] (4274,-5213)
+50 ub pull 6 first #1  129.4 s Feral  by Hearty Bellow     hp10 104% lost Hearty Bellow 91%, Putrid Burst 52%, Toxic Spores 28% | healed 55% | healer alive | ready Survival Instincts | pots [] (4249,-5243)
+50 uc pull 8 first #1  100.4 s Feral  by Hearty Bellow     hp10 165% lost Hearty Bellow 267%, Bonespiked 15% | healed 146% | healer alive | ready Survival Instincts | pots [('heal_potion', 6.9)] (4258,-5229)
+50 ue pull 10 first #1   21.8 s Resto  by 1241214           hp10 131% lost Ravenous Bellow 123%, 1241214 114% | healed 126% | healer alive | ready  | pots [] (4235,-5221)
+50 ua pull 11 again #1   76.2 s Feral  by Spoiled Supplies  hp10 115% lost Spoiled Supplies 138%, Toxic Spores 43% | healed 66% | healer alive | ready Survival Instincts | pots [] (4246,-5248)
+50 ub pull 12 again #1   91.2 s Arms   by Hearty Bellow     hp10 104% lost Hearty Bellow 130%, Toxic Spores 11% | healed 60% | healer alive | ready Impending Victory | pots [] (4266,-5219)
+50 ud pull 13 first #1   90.2 s Arms   by Hearty Bellow     hp10 110% lost Hearty Bellow 120% | healed 10% | healer alive | ready Impending Victory | pots [] (4271,-5213)
+50 uc pull 14 again #1   91.2 s Feral  by Ravenous Bellow   hp10 112% lost Ravenous Bellow 149%, Toxic Spores 40% | healed 66% | healer alive | ready Survival Instincts | pots [] (4247,-5235)
+50 uf pull 15 first #1   77.0 s Arms   by Bonespiked        hp10 110% lost Spoiled Supplies 199%, Bonespiked 86% | healed 174% | healer alive | ready Impending Victory | pots [('heal_potion', 0.7)] (4246,-5238)
+50 ud pull 16 again #1   78.0 s Outlaw by Bonespiked        hp10 110% lost Spoiled Supplies 133%, Bonespiked 40%, Toxic Spores 40% | healed 102% | healer alive | ready Feint; Crimson Vial | pots [] (4247,-5241)
+50 ue pull 17 again #1  129.3 s Arms   by Hearty Bellow     hp10 110% lost Hearty Bellow 91%, Putrid Burst 85%, Toxic Spores 25% | healed 91% | healer alive | ready Impending Victory | pots [] (4252,-5244)
+50 ua pull 18 again #1   49.1 s Arms   by Ravenous Bellow   hp10 100% lost Ravenous Bellow 100%, Putrid Burst 85%, Toxic Spores 23% | healed 131% | healer alive | ready Impending Victory | pots [] (4263,-5262)
+50 uf pull 19 again #1  116.3 s Arms   by Spoiled Supplies  hp10 110% lost Spoiled Supplies 123% | healed 13% | healer alive | ready Impending Victory | pots [] (4249,-5245)
+50 ud pull 20 again #1   49.1 s Feral  by Ravenous Bellow   hp10  83% lost Toxic Spores 9% | healed 41% | healer alive | ready Survival Instincts | pots [] (4260,-5261)
+50 uf pull 22 again #1   90.1 s Arms   by Hearty Bellow     hp10 110% lost Hearty Bellow 118% | healed 13% | healer alive | ready Impending Victory | pots [] (4267,-5212)
+
+killing ability, first deaths: [('Hearty Bellow', 7), ('Ravenous Bellow', 3), ('Spoiled Supplies', 2), ('Bonespiked', 2), ('Bonespike Slam', 1), ('Toxic Spores', 1), ('1241214', 1)]
+killing ability, later deaths: [('Hearty Bellow', 17), ('Spoiled Supplies', 14), ('Bonespiked', 9), ('Toxic Spores', 5), ('Ravenous Bellow', 4), ('Putrid Burst', 4), ('Bonespike Slam', 2), ('Melee', 1)]
+exit 0

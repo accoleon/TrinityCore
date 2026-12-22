@@ -1,0 +1,23 @@
+$ docker exec -u 1000 wow-i1903hy-builder nice -n 19 bash /src/tests/run-offline-tests.sh /build/tests-hy
+All tests passed (748641 assertions in 702 test cases)
+
+$ compile_dsl.py --verify-migrations; dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903hy/tree/sql/updates/characters/master)
+check-engine: arity declared on 64 of 223 gate(s)
+check-engine: /home/accoleon/wowmidnight/stacks/active/i1903hy/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4370 literal spell id(s), 3352 class-checked; findings: no-owner 13
+$ SRC=tree python3 tools/tests/rotation-dsl-tree.py
+ok    dslcheck.py --check-engine
+ok    compile_dsl.py --verify-migrations
+$ SRC=tree python3 tools/tests/dslcheck-pool.py
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+$ SRC=tree python3 tools/tests/dslcheck-siblings.py
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+$ SRC=tree python3 tools/tests/dslview-kits.py
+ok    dslview expands _kits includes
+$ python3 tools/tests/bot-state-teardown.py --ref slice/i1903hy
+PASS  trinitycore slice/i1903hy: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ wow-sql-migration check --tree --stack i1903hy
+verdict: ok

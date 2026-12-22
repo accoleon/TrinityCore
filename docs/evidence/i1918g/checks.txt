@@ -1,0 +1,32 @@
+== [pullchain]
+===============================================================================
+All tests passed (88 assertions in 9 test cases)
+
+== [orderboard]
+===============================================================================
+All tests passed (17 assertions in 4 test cases)
+
+== all
+rotation files parsed: strategy rows 54, shared 17, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+Randomness seeded to: 2116423213
+===============================================================================
+All tests passed (748227 assertions in 643 test cases)
+
+== bot-state-teardown.py --ref slice/i1918g
+PASS  trinitycore slice/i1918g: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== bot-event-log-schema.py --ref slice/i1918g
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918g vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+== wow-sql-migration check
+characters files=367 applied=367 pending=0 newest=2026_12_21_15_characters_bot_gather_incoming_drop.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== boot at 094c2ff19722
+0	Missing name
+0	FATAL
+== DBErrors.log lines the slice's first boot (the host's build of bots) lacks: DBErrors.log.2026-12-22_04-02-53
+0

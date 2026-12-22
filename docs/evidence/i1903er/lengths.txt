@@ -1,0 +1,24 @@
+spell                        casts ticks: count of casts                      period p10/p50/p90  span p50  span/period p10/p50/p90  buff length/period p10/p50/p90
+Bladestorm                     356 10:322 8:18 9:10 7:4 5:1 4:1                      409/503/536      4488           8.89/9.00/9.05                  8.94/8.99/9.04
+Killing Spree                   47 8:45 7:2                                          290/312/334      2184           6.92/7.00/7.06                  6.92/7.00/7.06
+Spinning Crane Kick (BrM)       36 4:33 3:3                                          357/464/485      1384           2.86/2.99/3.03                               -
+Spinning Crane Kick            202 4:197 3:5                                         310/363/402      1084           2.96/3.00/3.03                               -
+Fists of Fury                  173 5:146 4:21 3:6                                    320/367/800      1457           3.01/4.00/4.02                               -
+Eye Beam                       165 8:81 9:39 11:18 12:12 10:8 7:5                    101/119/135       869           6.79/7.23/9.25                               -
+Abyssal Gaze                     8 12:3 10:2 11:2 6:1                                106/135/146      1234           8.42/9.24/9.46                               -
+Ray of Frost                    12 8:8 3:3 7:1                                       350/386/396      2670           2.00/6.99/7.07                               -
+Rapid Fire                      43 10:20 18:5 15:3 19:2 16:2 17:2                    120/166/196      1778          8.36/9.30/18.45                               -
+Arcane Missiles                650 8:250 7:126 6:108 4:61 5:53 9:32                  209/227/326      1465           3.06/6.42/7.15                               -
+Penance                        163 4:89 3:62 5:9 6:3                                 347/467/531      1219           2.00/2.96/3.61                               -
+Void Ray                       117 20:106 19:4 12:2 17:1 5:1 9:1                     105/114/121      2157        18.63/19.02/19.46                               -
+
+Bladestorm casts whose span is not 9, 7, 8 or 5 whole distances within 2 %: a haste change while the aura is up
+  Rq8vjW6TXLaMwYPA 448451 buff 4539 strikes at [0, 515, 1521, 2028, 2532, 3029, 3531, 4037, 4539] distances [515, 1006, 507, 504, 497, 502, 506, 502]
+  Rq8vjW6TXLaMwYPA 502100 buff 4168 strikes at [0, 470, 934, 1392, 1867, 2322, 2782, 3771, 4168] distances [470, 464, 458, 475, 455, 460, 989, 397]
+  8AfJQyt2FxjqMhZD 570451 buff None strikes at [0, 983, 1481, 1980, 2459, 2952, 3455, 3929, 4439] distances [983, 498, 499, 479, 493, 503, 474, 510]
+  g1yVTahJpmx7ndZk 76867784 buff None strikes at [0, 525, 1040, 1537, 2068, 2567, 3611, 4118, 4629] distances [525, 515, 497, 531, 499, 1044, 507, 511]
+  LAxQXFj92fdaTkz7 1822262 buff None strikes at [0, 445, 872, 1319, 1739, 2195, 2666, 3093, 3502, 3923] distances [445, 427, 447, 420, 456, 471, 427, 409, 421]
+  LAxQXFj92fdaTkz7 2120163 buff None strikes at [0, 514, 1023, 1466, 1969, 2471, 2950, 3446, 3919, 4421] distances [514, 509, 443, 503, 502, 479, 496, 473, 502]
+  1cDn3VtAzHCmgJGw 2415013 buff None strikes at [0, 414, 800, 1212, 1596, 2008, 2426, 2818, 3237, 3628] distances [414, 386, 412, 384, 412, 418, 392, 419, 391]
+  1cDn3VtAzHCmgJGw 2714185 buff None strikes at [0, 496, 983, 1466, 1936, 2401, 2889, 4333] distances [496, 487, 483, 470, 465, 488, 1444]
+  1cDn3VtAzHCmgJGw 2862190 buff None strikes at [25, 407, 787, 1191, 1577, 1981, 2361, 2773, 3155, 3533] distances [382, 380, 404, 386, 404, 380, 412, 382, 378]

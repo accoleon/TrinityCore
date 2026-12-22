@@ -17,6 +17,7 @@
 
 #include "BotPullApproachOrders.h"
 #include "BotAIInternal.h"
+#include "BotHealerReach.h"
 
 namespace
 {
@@ -71,10 +72,28 @@ namespace
     // A melee damage dealer re-picks its angle only after a miss lasting `BOT_STAND_MISS_GRACE_MS`, and a
     // pick that found no angle seeing the healer is not re-run for this long.
     constexpr uint32 BOT_MELEE_SPOT_NONE_RETRY_MS = 5000;
+    /// How far (yd, horizontal) \a info throws a unit away from its caster: the largest of its knock-back effects that hit an area
+    /// around the caster (`Spell::EffectKnockBack`: speed xy = misc value / 10, speed z = the effect value / 10, a ballistic
+    /// flight); 0 for a spell with none.
+    float RadialKnockYd(SpellInfo const* info)
+    {
+        float knockYd = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) && !effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST))
+                continue;
+            Targets const a = effect.TargetA.GetTarget();
+            if (!effect.IsTargetingArea() || (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER))
+                continue;
+            float const speedXY = std::fabs(float(effect.MiscValue) * 0.1f);
+            float const speedZ = std::max(0.0f, float(effect.CalcValue()) * 0.1f);
+            knockYd = std::max(knockYd, std::min(60.0f, speedXY * 2.0f * speedZ / Movement::gravity));
+        }
+        return knockYd;
+    }
+
     /// How far (yd, horizontal) the knockback a creature casts around itself throws a unit standing at its melee reach:
-    /// the largest of its SmartAI casts' and creature spells' knock-back effects that hit an area around the caster
-    /// (`Spell::EffectKnockBack`: speed xy = misc value / 10, speed z = the effect value / 10, a ballistic flight). 0
-    /// for a creature with none. Read once per creature entry.
+    /// the largest of its SmartAI casts' and creature spells'. 0 for a creature with none. Read once per creature entry.
     float RadialKnockYd(Creature const* creature)
     {
         static std::mutex lock;
@@ -95,17 +114,7 @@ namespace
         float knockYd = 0.0f;
         for (uint32 const spell : spells)
             if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
-                for (SpellEffectInfo const& effect : info->GetEffects())
-                {
-                    if (!effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) && !effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST))
-                        continue;
-                    Targets const a = effect.TargetA.GetTarget();
-                    if (!effect.IsTargetingArea() || (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER))
-                        continue;
-                    float const speedXY = std::fabs(float(effect.MiscValue) * 0.1f);
-                    float const speedZ = std::max(0.0f, float(effect.CalcValue()) * 0.1f);
-                    knockYd = std::max(knockYd, std::min(60.0f, speedXY * 2.0f * speedZ / Movement::gravity));
-                }
+                knockYd = std::max(knockYd, RadialKnockYd(info));
         std::lock_guard<std::mutex> guard(lock);
         byEntry[entry] = knockYd;
         return knockYd;
@@ -653,6 +662,109 @@ void BotAI::NoteDpsSpotContext(Unit* target, Player* tank, Position const& heale
     _dpsSpot.NextMs = getMSTime() + BOT_HEALER_SPOT_REPICK_MS;
 }
 
+bool BotAI::MovesForMechanic(Player const* member)
+{
+    BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI());
+    if (!ai)
+        return false;
+    switch (ai->MoveOwnerLive())
+    {
+        case MoveOwner::Liquid:
+        case MoveOwner::Breath:
+        case MoveOwner::Soak:
+        case MoveOwner::Intercept:
+        case MoveOwner::WalkOut:
+        case MoveOwner::Hazard:
+        case MoveOwner::Kick:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
+{
+    // A raid stands too close together for each member to choose its own flight.
+    constexpr uint32 RaidMembers = 10;
+    if (!me->GetMap()->IsDungeon() || !me->IsInCombat())
+        return false;
+    if (Group const* const group = me->GetGroup(); group && group->GetMembersCount() >= RaidMembers)
+        return false;
+    Creature* boss = nullptr;
+    BotEncounter::ActivePolicy(me, &boss);
+    Unit* caster = nullptr;
+    Spell const* cast = nullptr;
+    float knockYd = 0.0f;
+    for (Unit* const unit : { target, static_cast<Unit*>(boss) })
+    {
+        if (!unit || !unit->IsAlive() || !unit->IsCreature())
+            continue;
+        Spell const* const spell = unit->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!spell || spell->getState() != SPELL_STATE_PREPARING)
+            continue;
+        if (knockYd = RadialKnockYd(spell->GetSpellInfo()); knockYd > 0.0f)
+        {
+            caster = unit;
+            cast = spell;
+            break;
+        }
+    }
+    if (!cast)
+    {
+        _throwStand = ThrowStand();
+        return false;
+    }
+    if (_throwStand.Cast != cast->m_castId)
+    {
+        // A heal in progress is finished first.
+        if (me->IsMovementPreventedByCasting())
+            return false;
+        _throwStand = ThrowStand();
+        _throwStand.Cast = cast->m_castId;
+        std::vector<BotGroundWalk::Disk> const ground = LastingGround(caster);
+        BotGroundWalk::Throw const knock{ caster->GetPositionX(), caster->GetPositionY(), knockYd };
+        float const hereYd = me->GetExactDist2d(caster);
+        float const meleeYd = me->GetMeleeRange(caster) - 0.5f;
+        bool const melee = posture == CombatPosture::Melee;
+        // A ranged member keeps its range; a melee one stays in reach.
+        float const minYd = melee ? std::min(2.0f, meleeYd) : std::max(2.0f, std::min(hereYd, meleeYd) - 3.0f);
+        float const maxYd = melee ? meleeYd : hereYd + 5.0f;
+        BotGroundWalk::ThrowConfig config;
+        constexpr float ReactYd = 1.5f;
+        config.MaxWalkYd = std::min(config.MaxWalkYd, me->GetSpeed(MOVE_RUN) * float(std::max(cast->GetRemainingCastTime(), 0)) / 1000.0f - ReactYd);
+        std::vector<BotGroundWalk::ThrowSpot> const spots = BotGroundWalk::ThrowSpots(knock, me->GetPositionX(), me->GetPositionY(), minYd, maxYd, ground, {}, config);
+        VictimHold const free;
+        constexpr std::size_t MaxPaths = 6;
+        for (std::size_t i = 0; i < std::min(spots.size(), MaxPaths) && !_throwStand.Has; ++i)
+        {
+            float z = me->GetPositionZ();
+            if (!EscapeSpotUsable(me, free, spots[i].X, spots[i].Y, z))
+                continue;
+            _throwStand.Has = true;
+            _throwStand.X = spots[i].X;
+            _throwStand.Y = spots[i].Y;
+        }
+        float const low = BotGroundWalk::ThrowLowYards(knock, me->GetPositionX(), me->GetPositionY(), ground);
+        if (low > 0.0f)
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _throwStand.Has ? "throw_stand" : "throw_stand_none").Str("target", caster->GetName())
+                .UInt("entry", caster->GetEntry()).UInt("spell", cast->GetSpellInfo()->Id).Real("knock_yd", knockYd).Real("ground_yd", low)
+                .UInt("spots", uint32(spots.size())).Real("spot_x", _throwStand.X).Real("spot_y", _throwStand.Y)
+                .Real("walk_yd", _throwStand.Has ? me->GetExactDist2d(_throwStand.X, _throwStand.Y) : 0.0f).Emit();
+    }
+    if (!_throwStand.Has || !MayMove(MoveOwner::Stand, "throw_stand"))
+        return false;
+    if (me->GetExactDist2d(_throwStand.X, _throwStand.Y) > 0.7f)
+    {
+        float z = me->GetPositionZ();
+        me->UpdateAllowedPositionZ(_throwStand.X, _throwStand.Y, z);
+        EncounterMoveTo(_throwStand.X, _throwStand.Y, z, "throw_stand", false);
+    }
+    else if (!me->isMoving())
+        FaceForAction(me, target);
+    return true;
+}
+
+
 bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 {
     // In an instance, in a group, on a living target; elsewhere the healer's tank-anchored spot and the band run.
@@ -678,6 +790,11 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     // An encounter's arc round its no-go disk is the stand while it reaches the target.
     if (UpdateEncounterRoleStand(target, posture))
+    {
+        _stand = StandSpot();
+        return true;
+    }
+    if (UpdateConeBossStand(posture))
     {
         _stand = StandSpot();
         return true;
@@ -768,20 +885,30 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // the one that misses the fewest of the most hurt members wins.
     bool const raidHealer = healerPosture && me->GetGroup()->isRaidGroup();
     std::vector<Need> softNeeds;
+    std::vector<Player*> kept;
     if (healerPosture)
     {
         anchor = ResolveHealerSpotAnchor(target, anchorRole);
         // At a chained gather's stand the healer stands by the stack (`BotPullApproachOrders::StandHealerReach`): its
         // ground heals cover the pack and the members round it.
+        float const stackYd = anchor != tank ? healRange : BotPullApproachOrders::JailerFights(me) ? BotPullApproachOrders::JailHealerReach()
+            : BotPullApproachOrders::AtGatherStand(me) ? BotPullApproachOrders::StandHealerReach() : healRange;
         if (anchor)
-            needs.push_back({ anchor, anchor == tank && BotPullApproachOrders::AtGatherStand(me)
-                ? std::min(healRange, BotPullApproachOrders::StandHealerReach()) : healRange, anchorRole });
+            needs.push_back({ anchor, std::min(healRange, stackYd), anchorRole });
         if (Group* const group = me->GetGroup())
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* member = reference.GetSource())
                     if (member != me && member != anchor && member->IsAlive() && member->IsInMap(me)
                         && member->GetHealthPct() < BOT_STAND_HURT_PCT)
                         (raidHealer ? softNeeds : needs).push_back({ member, healRange, "member" });
+        // A party's healer also keeps the members that are not hurt in reach (`BotHealerReach`): a stand at the edge of its
+        // reach loses a member that steps away as the hit lands. A miss of theirs moves it only when `needs` hold.
+        if (!raidHealer)
+            if (Group* const group = me->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player* const member = reference.GetSource())
+                        if (member != me && member->IsAlive() && member->IsInMap(me) && member->IsInCombat())
+                            kept.push_back(member);
         if (softNeeds.size() > BOT_RAID_STAND_SOFT_NEEDS)
         {
             std::partial_sort(softNeeds.begin(), softNeeds.begin() + BOT_RAID_STAND_SOFT_NEEDS, softNeeds.end(),
@@ -811,7 +938,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     float const bandMax = healerPosture ? healRange : spellRange;
     // A walking add of the encounter (a Restless Amani under its barrier) walks at the raid to reach the boss's home: a
     // band around it would send its dealers walking away from it, out of every cast, for the whole walk.
+    // A party's healer keeps no inner edge (`BotHealerReach::KeepsBand`).
     float const bandMin = bossFight && KeepsCombatBand(target) && !BotEncounter::IsWalkingSpreadAdd(target)
+        && BotHealerReach::KeepsBand(healerPosture, me->GetGroup()->isRaidGroup())
         ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = BOT_STOP_SPREAD_YD;
     // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
@@ -939,6 +1068,32 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         if (reason && currentRelaxedHolds && !currentSoft)
             reason = nullptr;
     }
+    // The stand holds everything required: a member that is not hurt, at the edge of the reach or out of sight, is the miss.
+    bool keepMiss = false;
+    if (!reason && !kept.empty())
+    {
+        std::vector<BotHealerReach::Member> members;
+        members.reserve(kept.size());
+        for (Player* const member : kept)
+        {
+            BotHealerReach::Member entry;
+            entry.Yd = member->GetExactDist(meX, meY, meZ);
+            entry.Sees = picker.Sees(member, meX, meY, meZ);
+            entry.HealthPct = member->GetHealthPct();
+            entry.Passing = MovesForMechanic(member);
+            members.push_back(entry);
+        }
+        if (int32 const missed = BotHealerReach::Missed(members, healRange); missed >= 0)
+        {
+            keepMiss = true;
+            reason = members[missed].Sees ? "reach_margin" : "lost_sight";
+            lost = "kept";
+            lostUnit = kept[missed];
+            for (std::size_t i = 0; i < kept.size(); ++i)
+                if (BotHealerReach::Counts(members[i]))
+                    needs.push_back({ kept[i], BotHealerReach::KeepYd(healRange), "kept" });
+        }
+    }
     if (!reason)
     {
         _stand.MissSinceMs = 0;
@@ -1061,9 +1216,29 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     uint32 considered = 0;
     uint32 restingRejected = 0;
     uint32 crowdedRejected = 0;
+    // The reaches and cast areas of the creatures a data row names (an Echo of Nalorakk): no new spot lies in one. The stand
+    // the bot already has is left to the hazard escape.
+    BotHazard::EscapeQuery rowShapes;
+    rowShapes.Clearance = BotHazard::COMBAT_SPOT_CLEARANCE;
+    uint32 rowShapeRejected = 0;
+    if (sBotConfig->Avoid.Hazards && sBotConfig->Avoid.CombatHazards)
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+        {
+            if (!hazard.IsDataRow() || hazard.Frontal || !hazard.Source || hazard.Source == target)
+                continue;
+            BotHazard::EscapeShape shape;
+            BotHazard::GetCentre(hazard, shape.X, shape.Y);
+            shape.Radius = hazard.Radius + me->GetCombatReach() + hazard.SourceReach();
+            rowShapes.Shapes.push_back(shape);
+        }
     auto consider = [&](float x, float y, float z, char const* from)
     {
         ++considered;
+        if (BotHazard::ScoreSpotDepth(rowShapes, x, y) > 0.0f)
+        {
+            ++rowShapeRejected;
+            return;
+        }
         // Not on another member's exact point nor on the spot another member picked.
         bool const crowded = SpotCrowded(me, x, y, spread);
         if (crowded)
@@ -1266,6 +1441,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         choose(candidates);
     }
     picker.StepBlocked = nullptr;
+    // No spot keeps every member that is not hurt in reach: the stand holds what it has to, so the bot stays.
+    if (!picked && keepMiss)
+    {
+        _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
+        return true;
+    }
     // A raid healer's walk towards the tank tests no band; one whose stand already holds the anchor stays.
     bandOn = !raidHealer;
     if (!picked && towardTank && !(raidHealer && currentRelaxedHolds))
@@ -1363,7 +1544,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .UInt("current_soft_missed", currentSoft).UInt("relaxed", uint32(relaxed.size())).UInt("relaxed_pick", relaxedPick ? 1 : 0)
         .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
         .UInt("candidates", considered).UInt("passed", uint32(candidates.size())).UInt("pathed", tried).UInt("island_rejected", islandRejected)
-        .UInt("resting_rejected", restingRejected).UInt("resting_walk_rejected", restingWalkRejected).UInt("crowded", crowdedRejected)
+        .UInt("resting_rejected", restingRejected).UInt("row_area_rejected", rowShapeRejected).UInt("resting_walk_rejected", restingWalkRejected).UInt("crowded", crowdedRejected)
         .UInt("resting", uint32(restingNear.size())).UInt("resting_around", uint32(resting.size()))
         .Real("x", picked ? pick.X : me->GetPositionX()).Real("y", picked ? pick.Y : me->GetPositionY())
         .Real("z", picked ? pick.Z : me->GetPositionZ()).Emit();

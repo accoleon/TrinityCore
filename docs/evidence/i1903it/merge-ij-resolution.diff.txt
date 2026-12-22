@@ -1,0 +1,138 @@
+commit 92c272fb4972a4d9fa3bb16f855f4c73425bf604
+Merge: d8f8024ee85 ad8b5c07457
+Author: accoleon <accoleon@gmail.com>
+Date:   Tue Dec 22 02:08:53 2026 -0800
+
+    Merge slice/i1903ij (item 1903)
+    
+    The members of a carry gather arrive at its Party stand like at any other (MemberWaitOf), and the
+    carry exceptions in GatherWalksThrough are gone.
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+diff --cc src/server/game/Bots/BotAIAssist.cpp
+index 9374fb2dc07,6adef01a38e..0d8829be50b
+--- a/src/server/game/Bots/BotAIAssist.cpp
++++ b/src/server/game/Bots/BotAIAssist.cpp
+@@@ -17,8 -17,6 +17,7 @@@
+  
+  #include "BotAIInternal.h"
+  #include "ChallengeModeRun.h"
+- #include "BotCarryOrders.h"
+ +#include "BotEncounterBoss.h"
+  #include "BotGatherCapacity.h"
+  #include "BotPullApproachOrders.h"
+  #include "BotStandOpener.h"
+diff --cc src/server/game/Bots/BotDungeonMgrInternal.h
+index 82205c1e21c,103d30bcd57..5a87943a5cb
+--- a/src/server/game/Bots/BotDungeonMgrInternal.h
++++ b/src/server/game/Bots/BotDungeonMgrInternal.h
+@@@ -133,12 -131,9 +133,9 @@@ namespace BotDungeonDetai
+      /// that does not join once the puller stands at it, and the tank's health below which it stops drawing more.
+      constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = BotPullChainRules::GATHER_MS;
+      constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
+ -    constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = 45.0f;
+ +    constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = BotPullApproach::STOP_PCT;
+-     /// A carry gather (`route ... into BOSS`, `BotPullApproachOrders`): its bound (the draws and the walk to the boss), and
+-     /// how near the boss a carried creature comes before the damage dealers hit it (the Mythic+ logs: the carried pack takes
+-     /// no damage on the walk, the first hits land 2-8 s before the boss pull).
++     /// A carry gather (`route ... into BOSS`, `BotPullApproachOrders`): its bound (the draws and the walk to the stand).
+      constexpr uint32 BOT_DUNGEON_CARRY_GATHER_MS = BotPullChainRules::CARRY_GATHER_MS;
+-     constexpr float BOT_DUNGEON_CARRY_HOLD_YD = 30.0f;
+      /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
+      constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
+      /// How often a *held* run re-states why it is held (waiting for the party,
+diff --cc src/server/game/Bots/BotPullApproachOrders.cpp
+index f457e34e02f,0c7ed38b375..bd1803c7adf
+--- a/src/server/game/Bots/BotPullApproachOrders.cpp
++++ b/src/server/game/Bots/BotPullApproachOrders.cpp
+@@@ -3607,27 -3177,17 +3568,26 @@@ bool BotPullApproachOrders::StandGround
+          && !hazard.TriggerSpellId && !hazard.ReachEntry && !hazard.HasPoint;
+  }
+  
+ -bool BotPullApproachOrders::GatherWalksThrough(Player* tank, BotHazard::Hazard const& hazard)
+ +bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard const& hazard)
+  {
+ -    if (!tank || !tank->IsAlive() || !tank->IsInCombat() || !tank->isMoving())
+ +    if (!bot || !bot->IsAlive() || !bot->isMoving())
+          return false;
+ -    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+ -    if (!entry.Member() || !entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending
+ -        || !entry->Pull.WalkGather || entry->Chain.StandAtMs || entry->Pull.WalkCollapseMs)
+ +    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+-     if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending || !entry->Pull.WalkGather
+-         || !entry->Pull.WalkCarryBoss.IsEmpty())
+++    if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending || !entry->Pull.WalkGather)
+          return false;
+      // A lasting ground area, or the area of one still to land at a point, that no creature carries along.
+ -    bool const small = StandGround(hazard) || (hazard.HasPoint && hazard.LandsAtMs && !hazard.Frontal && !hazard.Moving);
+ -    return small && BotPullApproach::WalksThrough(hazard.Radius, tank->GetSpeed(MOVE_RUN));
+ +    bool const toLand = hazard.HasPoint && !hazard.Frontal && !hazard.Moving && hazard.LandsAtMs;
+ +    if (entry->Tank == bot->GetGUID())
+ +        return bot->IsInCombat() && !entry->Chain.StandAtMs && !entry->Pull.WalkCollapseMs && (StandGround(hazard) || toLand)
+ +            && BotPullApproach::WalksThrough(hazard.Radius, bot->GetSpeed(MOVE_RUN));
+ +    // A member on its way to the wait point, which lies outside the area: the escape would turn it back to where it came from.
+ +    if (!entry->Chain.ChainGathering || !(StandGround(hazard) || toLand || (hazard.HasPoint && !hazard.Frontal && !hazard.Moving && hazard.StrikesAtMs)))
+ +        return false;
+ +    Position const wait = BotPullChainOrders::MemberWaitOf(bot, *entry);
+ +    float x = 0.0f, y = 0.0f;
+ +    BotHazard::GetCentre(hazard, x, y);
+ +    return !BotPullChainRules::AtWait(bot->GetExactDist2d(wait)) && wait.GetExactDist2d(x, y) > hazard.Radius + bot->GetCombatReach()
+ +        && BotPullApproach::WalksThrough(hazard.Radius, bot->GetSpeed(MOVE_RUN));
+  }
+  
+  bool BotPullApproachOrders::StandTakesGround(Player* tank)
+diff --cc src/server/game/Bots/BotPullChainOrders.cpp
+index 7319b07dca6,bd3189c0117..2d542c5f1d5
+--- a/src/server/game/Bots/BotPullChainOrders.cpp
++++ b/src/server/game/Bots/BotPullChainOrders.cpp
+@@@ -101,48 -100,6 +101,48 @@@ Position BotPullChainOrders::WaitOf(Ru
+          ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ) : run.Chain.ChainWait;
+  }
+  
+ +Position BotPullChainOrders::MemberWaitOf(Player* bot, Run const& run)
+ +{
+ +    BotPerf::Scope const perfScope(BotPerf::Id::MemberWait);
+ +    Position const wait = WaitOf(run);
+ +    Position const& stand = run.Chain.StandPos;
+ +    // The puller that waits before a jailer's leg waits for the members beside it: none leaves for the stand then.
+-     if (run.Chain.StandKind != BotPullChain::StandKind::Party || !run.Pull.WalkGather || !run.Pull.WalkCarryBoss.IsEmpty()
+++    if (run.Chain.StandKind != BotPullChain::StandKind::Party || !run.Pull.WalkGather
+ +        || run.Pull.Jail.Wait != BotPullJail::Wait::None
+ +        || Rules::AtStandSpot(wait.GetExactDist2d(stand)))
+ +        return wait;
+ +    Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+ +    if (!tank)
+ +        return wait;
+ +    float const standYd = bot->GetExactDist2d(stand);
+ +    // The gather's creatures the puller has still to draw: they stand about the stand, and it has them once the member is there.
+ +    std::vector<ObjectGuid> undrawn;
+ +    bool reached = false;
+ +    if (!run.Pull.WalkRegroup)
+ +    {
+ +        auto const note = [&](ObjectGuid const& guid)
+ +        {
+ +            Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+ +            if (!creature || !creature->IsAlive() || BotDungeonMgr::FightsParty(creature, bot->GetGroup()))
+ +                return;
+ +            undrawn.push_back(guid);
+ +            reached = reached || Rules::StopsShort(bot->GetExactDist2d(creature), AggroRadius(creature, bot) + BotWayRules::MARGIN_YD);
+ +        };
+ +        for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
+ +        {
+ +            note(run.Pull.WalkLegs[i].Target);
+ +            for (ObjectGuid const& guid : run.Pull.WalkLegs[i].Members)
+ +                note(guid);
+ +        }
+ +    }
+ +    if (!reached && BotPullApproach::MemberCloses(BotPullApproachOrders::PullerStandSec(tank, run), BotPullApproach::SecToStand(standYd, bot->GetSpeed(MOVE_RUN)))
+ +        && PointClear(bot, run, stand.GetPositionX(), stand.GetPositionY(), stand.GetPositionZ(), &undrawn))
+ +        return stand;
+ +    // One that left for the stand and is there too soon after all, or comes near an undrawn creature, stands where it is.
+ +    return Rules::StaysAhead(standYd, wait.GetExactDist2d(stand)) && PointClear(bot, run, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ())
+ +        ? bot->GetPosition() : wait;
+ +}
+ +
+  // ---- the orders -------------------------------------------------------------------------------------------------------
+  
+  Order* BotPullChainOrders::OpenOf(BotOrder::Board& board, ObjectGuid bot, ChainStep step)

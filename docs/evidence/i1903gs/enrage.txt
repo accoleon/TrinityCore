@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/tmp/gs/enrage.py", line 1, in <module>
+    from lib import *
+  File "/tmp/gs/lib.py", line 6, in <module>
+    s=importlib.util.spec_from_loader("mpc",l); mpc=importlib.util.module_from_spec(s); l.exec_module(mpc)
+                                                                                        ~~~~~~~~~~~~~^^^^^
+  File "/home/accoleon/wowmidnight/tools/mplus-compare/mplus-compare", line 50, in <module>
+    import click
+ModuleNotFoundError: No module named 'click'

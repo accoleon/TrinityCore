@@ -1,0 +1,91 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_PULL_CHAIN_H
+#define TRINITYCORE_BOT_PULL_CHAIN_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include "Position.h"
+#include <set>
+#include <vector>
+
+/// A chained pull (`characters.bot_dungeon_pull_chain`): the puller draws several packs one after the other and the party fights
+/// them at one stand. The lane that runs it is `BotPullChainOrders`.
+namespace BotPullChain
+{
+    /// The stand of a chained gather (`bot_dungeon_chain_stand`, the guide's `stand chain` lines). `Party`: the members
+    /// wait at `Pos` and the puller brings the pack there; `Tank`: the puller stands where it drew its last pack and the
+    /// members come to it. A chain without a line: the puller brings the pack back to the members' wait point on its trail.
+    enum class StandKind : uint8 { None = 0, Party = 1, Tank = 2 };
+
+    struct Stand
+    {
+        StandKind Kind = StandKind::None;
+        Position Pos;
+        /// Spawns a member other than the tank tags and brings to a `Party` stand while the tank draws the rest.
+        std::vector<uint64> Tags;
+    };
+
+    /// The chained pull of one run; the instance controller holds it with the run (`BotDungeonMgr::Run::Chain`).
+    struct State
+    {
+        /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not
+        /// fighting the party yet while the members wait at the stop point (where the pull opened); 0 = none.
+        uint32 ChainId = 0;
+        bool ChainGathering = false;
+        uint32 ChainStartMs = 0;
+        float ChainStopX = 0.0f;
+        float ChainStopY = 0.0f;
+        float ChainStopZ = 0.0f;
+        ObjectGuid ChainTarget;
+        uint32 ChainTargetSinceMs = 0;
+        /// The tank's walk since the gather began (a point every `BotPullChainRules::TRAIL_STEP_YD`, the stop point first),
+        /// and the point of it the members wait at: the newest one far enough behind the tank and outside every creature
+        /// not fighting the party; the members walk the trail up to it.
+        std::vector<Position> ChainTrail;   // bot-state: owner State
+        Position ChainWait;
+        /// The party fights a gathered chained pull: set at the gather's end, cleared with the pack.
+        bool ChainFighting = false;
+        uint32 ChainWaitIdx = 0;
+        uint32 ChainWaitMs = 0;
+        std::set<uint32> ChainsDone;   // bot-state: owner State
+        std::set<ObjectGuid> ChainSkipped;   // bot-state: owner State
+        /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
+        /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
+        std::vector<ObjectGuid> ChainOrder;   // bot-state: owner State
+        /// The gather's stand (`BotDungeonMgr::ChainStandOf`): its kind and, for a `Party` stand, its spot.
+        BotPullChain::StandKind StandKind = BotPullChain::StandKind::None;
+        Position StandPos;
+        /// A `Party` stand's tags: the creatures the tagger draws (in the guide's order) and the tagger.
+        std::vector<ObjectGuid> Tags;   // bot-state: owner State
+        ObjectGuid Tagger;
+        ObjectGuid TagTarget;
+        uint32 TagSinceMs = 0;
+        /// Tag creatures the tagger hands back to the puller (it is attacked before it reached them): the puller's legs.
+        std::vector<ObjectGuid> TagsHandback;   // bot-state: owner State
+        /// The stand's start (`BotPullApproachOrders::Collapse`, `getMSTime`; 0: not reached since the chain began): the lust
+        /// lane's keystone lust qualifies there when the chain holds a `lust` route pull, and the rotation gate `stand_ms`
+        /// counts from it.
+        uint32 StandAtMs = 0;
+        /// The gather ring's last refused cast (`GatherRing`); the next try waits `RingRetryMs` after it.
+        uint32 RingFailedMs = 0;
+        uint32 RingRetryMs = 0;
+    };
+}
+
+#endif // TRINITYCORE_BOT_PULL_CHAIN_H

@@ -2447,6 +2447,11 @@ uint32 Item::GetItemLevel(ItemTemplate const* itemTemplate, BonusData const& bon
     return std::min(std::max(itemLevel, int32(MIN_ITEM_LEVEL)), int32(MAX_ITEM_LEVEL));
 }
 
+static bool IsSecondaryRatingStat(int32 stat)
+{
+    return stat == ITEM_MOD_CRIT_RATING || stat == ITEM_MOD_HASTE_RATING || stat == ITEM_MOD_MASTERY_RATING || stat == ITEM_MOD_VERSATILITY;
+}
+
 int32 Item::GetItemStatType(uint32 index) const
 {
     ASSERT(index < MAX_ITEM_PROTO_STATS);
@@ -2455,6 +2460,24 @@ int32 Item::GetItemStatType(uint32 index) const
     if (type == ITEM_MOD_MODIFIED_CRAFTING_STAT_1 || type == ITEM_MOD_MODIFIED_CRAFTING_STAT_2)
         if (uint32 const stat = GetModifier(type == ITEM_MOD_MODIFIED_CRAFTING_STAT_1 ? ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1 : ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_2))
             return int32(stat);
+
+    // A piece converted into a set piece keeps the two secondary stats of the item it was made from: on an item without
+    // crafted stat slots the crafting modifiers name them, the first for its first secondary stat, the second for the next.
+    if (IsSecondaryRatingStat(type) && (GetModifier(ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1) || GetModifier(ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_2)))
+    {
+        uint32 secondariesBefore = 0;
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+        {
+            int32 const templateStat = GetTemplate()->GetStatModifierBonusStat(i);
+            if (templateStat == ITEM_MOD_MODIFIED_CRAFTING_STAT_1 || templateStat == ITEM_MOD_MODIFIED_CRAFTING_STAT_2)
+                return type;
+            if (i < index && IsSecondaryRatingStat(_bonusData.ItemStatType[i]))
+                ++secondariesBefore;
+        }
+        if (secondariesBefore < 2)
+            if (uint32 const stat = GetModifier(secondariesBefore ? ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_2 : ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1))
+                return int32(stat);
+    }
     return type;
 }
 

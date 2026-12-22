@@ -1,0 +1,9 @@
+offline tests: All tests passed (748757 assertions in 704 test cases), build cf07b07d0775
+bot-state-teardown --ref slice/i1903ib: 0 finding(s)
+bot-event-log-schema --ref slice/i1903ib: PASS, but it reports BotEventLog absent on one side - nothing to compare
+wow-sql-migration check --stack i1903ib: verdict ok (no SQL in this branch)
+PASS  1  log  0 == 0  Missing name
+PASS  2  log  0 == 0  FATAL
+PASS  3  log  0 == 0  ASSERT
+PASS  4  db  0 == 0  select count(*) from characters where name regexp '^(Viadok|
+check: 4 passed, 0 failed

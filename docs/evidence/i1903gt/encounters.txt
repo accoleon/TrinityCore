@@ -1,0 +1,20 @@
+id  start                     map  encounter                  difficulty  result       duration  players  raid_dps
+ 1  2026-12-21 19:47:04 PST  2825  Sentinel of Winter (3208)  Mythic+     kill         3:25      5/0        706155
+ 2  2026-12-21 19:50:17 PST  2825  Sentinel of Winter (3208)  Mythic+     kill         4:15      5/0        586552
+ 3  2026-12-21 19:52:21 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         3:52      5/0        595128
+ 4  2026-12-21 19:53:23 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         3:16      5/0        591511
+ 5  2026-12-21 19:54:56 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         5:31      5/0        447463
+ 6  2026-12-21 19:56:32 PST  2825  Sentinel of Winter (3208)  Mythic+     kill         4:19      5/0        576065
+ 7  2026-12-21 19:56:38 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         5:09      5/0        483436
+ 8  2026-12-21 19:58:51 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         1:56      5/0        487377
+ 9  2026-12-21 19:59:08 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         1:00      5/0        517605
+10  2026-12-21 20:00:17 PST  2825  Nalorakk (3209)            Mythic+     interrupted  3:36      5/0        269122
+11  2026-12-21 20:03:01 PST  2825  Sentinel of Winter (3208)  Mythic+     interrupted  0:51      5/0        880811
+12  2026-12-21 20:03:13 PST  2825  Nalorakk (3209)            Mythic+     interrupted  0:40      5/0        466513
+13  2026-12-21 20:26:45 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         5:25      5/0        397347
+14  2026-12-21 20:27:25 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         3:39      5/0        532781
+15  2026-12-21 20:33:06 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         3:25      5/0        443896
+16  2026-12-21 20:33:32 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         1:00      5/0        374705
+19  2026-12-21 20:37:01 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe         0:53      5/0        469516
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1903gt encounter <id>

@@ -1,0 +1,6 @@
+BOTPERF bot_mgr_update bots=62 window_s=60 calls=38431 acted=0 total_us=1016503 mean_us=26.450 p50_us=32 p95_us=64 p99_us=128 max_us=16082 core_pct=1.6941
+BOTPERF ai_instance_party bots=62 window_s=60 calls=170730 acted=0 total_us=16105536 mean_us=94.333 p50_us=32 p95_us=256 p99_us=2048 max_us=24177 core_pct=26.8417
+BOTPERF dungeon_update_bot bots=62 window_s=60 calls=212836 acted=0 total_us=1225927 mean_us=5.760 p50_us=4 p95_us=32 p99_us=64 max_us=925 core_pct=2.0431
+BOTPERF floor_step bots=62 window_s=60 calls=186059 acted=0 total_us=645483 mean_us=3.469 p50_us=4 p95_us=16 p99_us=16 max_us=115 core_pct=1.0758
+BOTPERF member_way bots=62 window_s=60 calls=5855 acted=0 total_us=28010 mean_us=4.784 p50_us=2 p95_us=64 p99_us=128 max_us=365 core_pct=0.0467
+BOTPERF member_way bots=61 window_s=60 calls=3670 acted=0 total_us=31275 mean_us=8.522 p50_us=2 p95_us=128 p99_us=128 max_us=882 core_pct=0.0521

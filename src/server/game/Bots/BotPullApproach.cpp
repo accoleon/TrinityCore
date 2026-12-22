@@ -18,6 +18,8 @@
 #include "BotPullApproach.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <queue>
 
 namespace
 {
@@ -99,6 +101,87 @@ namespace BotPullApproach
         if (along)
             *along = bestAlong;
         return best;
+    }
+
+    bool EndsAtGround(Point from, Point to, std::vector<Threat> const& grounds)
+    {
+        for (Threat const& ground : grounds)
+            if (Inside(ground, from))
+                return true;
+        return FirstOnSegment(from, to, grounds) >= 0;
+    }
+
+    bool MembersClose(float pullerSec, std::vector<float> const& memberSec)
+    {
+        return std::all_of(memberSec.begin(), memberSec.end(), [&](float sec) { return MemberCloses(pullerSec, sec); });
+    }
+
+    Point SummonerStand(Point stand, Point summoner, float reachYd)
+    {
+        float const yd = Dist(stand, summoner);
+        if (yd <= reachYd || yd <= 0.0f)
+            return stand;
+        float const f = reachYd / yd;
+        return { summoner.first + f * (stand.first - summoner.first), summoner.second + f * (stand.second - summoner.second) };
+    }
+
+    namespace
+    {
+        /// Walks \a from to \a drawYd short of \a next: the yards walked.
+        float StepToDraw(Point& from, Point next, float drawYd)
+        {
+            float const yd = Dist(from, next);
+            if (yd <= drawYd)
+                return 0.0f;
+            float const f = (yd - drawYd) / yd;
+            from = { from.first + f * (next.first - from.first), from.second + f * (next.second - from.second) };
+            return yd - drawYd;
+        }
+    }
+
+    float DrawWalkYd(Point from, std::vector<Stop> const& stops, float linkYd, Point stand, float drawYd)
+    {
+        float yd = 0.0f;
+        for (std::vector<uint32> const& pack : GatherPacks(from, stops, linkYd, &stand))
+            yd += StepToDraw(from, { stops[pack.front()].X, stops[pack.front()].Y }, drawYd);
+        return yd;
+    }
+
+    float DrawSec(Point from, std::vector<Point> const& left, Point stand, float speed, float drawYd)
+    {
+        float yd = 0.0f;
+        for (Point const& next : left)
+            yd += StepToDraw(from, next, drawYd);
+        return (yd + std::max(0.0f, Dist(from, stand) - MEMBERS_CLOSE_YD)) / (DRAW_PACE * std::max(1.0f, speed));
+    }
+
+    std::vector<Threat> Joined(std::vector<Threat> merged)
+    {
+        for (bool again = true; again;)
+        {
+            again = false;
+            for (std::size_t i = 0; i < merged.size() && !again; ++i)
+                for (std::size_t j = i + 1; j < merged.size() && !again; ++j)
+                {
+                    Threat const a = merged[i], b = merged[j];
+                    float const d = std::hypot(b.X - a.X, b.Y - a.Y);
+                    if (d >= a.Radius + b.Radius)
+                        continue;
+                    Threat both = a.Radius >= d + b.Radius ? a : b.Radius >= d + a.Radius ? b : a;
+                    if (a.Radius < d + b.Radius && b.Radius < d + a.Radius)
+                    {
+                        float const r = (d + a.Radius + b.Radius) / 2.0f;
+                        float const f = d > 0.0f ? (r - a.Radius) / d : 0.0f;
+                        both.X = a.X + (b.X - a.X) * f;
+                        both.Y = a.Y + (b.Y - a.Y) * f;
+                        both.Radius = r;
+                    }
+                    merged[i] = both;
+                    merged.erase(merged.begin() + j);
+                    again = true;
+                }
+        }
+        return merged;
     }
 
     std::vector<Plan> Plans(Point from, Point to, std::vector<Threat> const& threats, uint32 maxWaypoints)
@@ -187,7 +270,36 @@ namespace BotPullApproach
         return order;
     }
 
-    std::vector<std::vector<uint32>> GatherPacks(Point from, std::vector<Stop> const& stops, float linkYd)
+    std::vector<uint32> ShortestWalk(Point from, std::vector<Point> const& points, Point to)
+    {
+        auto const length = [&](std::vector<uint32> const& order)
+        {
+            float yd = 0.0f;
+            Point cur = from;
+            for (uint32 const i : order)
+            {
+                yd += Dist(cur, points[i]);
+                cur = points[i];
+            }
+            return yd + Dist(cur, to);
+        };
+        std::vector<uint32> given(points.size());
+        for (std::size_t i = 0; i < points.size(); ++i)
+            given[i] = uint32(i);
+        if (points.size() < 2 || points.size() > SHORTEST_WALK_MAX)
+            return given;
+        std::vector<uint32> best = given;
+        float bestYd = length(given) - SHORTEST_WALK_GAIN_YD;
+        for (std::vector<uint32> order = given; std::next_permutation(order.begin(), order.end());)
+            if (float const yd = length(order); yd < bestYd)
+            {
+                best = order;
+                bestYd = yd;
+            }
+        return best;
+    }
+
+    std::vector<std::vector<uint32>> GatherPacks(Point from, std::vector<Stop> const& stops, float linkYd, Point const* stand)
     {
         // Union of the stops of one group within linkYd of each other or sharing a link.
         std::vector<uint32> root(stops.size());
@@ -253,7 +365,77 @@ namespace BotPullApproach
             cur = { stops[pack.front()].X, stops[pack.front()].Y };
             order.push_back(std::move(pack));
         }
-        return order;
+        if (!stand)
+            return order;
+        // Within each group the shortest walk through the packs' middles that ends at the stand.
+        std::vector<std::vector<uint32>> walked;
+        cur = from;
+        for (std::size_t first = 0; first < order.size();)
+        {
+            uint32 const group = stops[order[first].front()].Group;
+            std::vector<Point> middles;
+            std::size_t last = first;
+            for (; last < order.size() && stops[order[last].front()].Group == group; ++last)
+            {
+                Point middle{ 0.0f, 0.0f };
+                for (uint32 const i : order[last])
+                {
+                    middle.first += stops[i].X / float(order[last].size());
+                    middle.second += stops[i].Y / float(order[last].size());
+                }
+                middles.push_back(middle);
+            }
+            for (uint32 const k : ShortestWalk(cur, middles, *stand))
+            {
+                std::vector<Stop> members;
+                for (uint32 const i : order[first + k])
+                    members.push_back({ stops[i].X, stops[i].Y, 0, 0 });
+                std::vector<uint32> pack;
+                for (uint32 const m : GatherOrder(cur, members))
+                    pack.push_back(order[first + k][m]);
+                cur = { stops[pack.front()].X, stops[pack.front()].Y };
+                walked.push_back(std::move(pack));
+            }
+            first = last;
+        }
+        return walked;
+    }
+
+    std::vector<Point> StackSpots(Point from, Point anchor, std::vector<float> const& reaches)
+    {
+        constexpr float KeptYdWeight = 1.5f;
+        float const bearing = std::atan2(from.second - anchor.second, from.first - anchor.first);
+        std::vector<std::pair<float, Point>> spots;
+        for (float const reach : reaches)
+            for (uint32 k = 0; k < 16; ++k)
+            {
+                float const angle = bearing + float(k) * float(M_PI) / 8.0f;
+                Point const spot{ anchor.first + std::cos(angle) * reach, anchor.second + std::sin(angle) * reach };
+                spots.emplace_back(std::hypot(spot.first - from.first, spot.second - from.second) + KeptYdWeight * reach, spot);
+            }
+        std::stable_sort(spots.begin(), spots.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        std::vector<Point> out;
+        for (auto const& [cost, spot] : spots)
+            out.push_back(spot);
+        return out;
+    }
+
+    std::vector<Point> StackSteps(Point from, Point to, float stepYd)
+    {
+        std::vector<Point> steps;
+        float const yd = std::hypot(to.first - from.first, to.second - from.second);
+        if (yd <= 0.0f)
+            return steps;
+        float const step = std::min(yd, stepYd);
+        float const bearing = std::atan2(to.second - from.second, to.first - from.first);
+        for (int32 const turn : { 0, 1, -1, 2, -2, 3, -3 })
+        {
+            float const angle = bearing + float(turn) * float(M_PI) / 8.0f;
+            Point const end{ from.first + std::cos(angle) * step, from.second + std::sin(angle) * step };
+            if (std::hypot(to.first - end.first, to.second - end.second) < yd)
+                steps.push_back(end);
+        }
+        return steps;
     }
 
     int32 FirstOnWalk(Point from, std::vector<Point> const& points, std::vector<Threat> const& threats)
@@ -266,5 +448,226 @@ namespace BotPullApproach
             cur = p;
         }
         return -1;
+    }
+
+    std::vector<Threat> Eased(std::vector<Threat> threats, std::vector<float> const& aggro, Point from, Point to)
+    {
+        constexpr float ShortYd = 0.5f;
+        constexpr float NearerYd = 3.0f;    // a walk past a creature it starts beside comes a little nearer to it first
+        for (std::size_t i = 0; i < threats.size(); ++i)
+        {
+            Threat& threat = threats[i];
+            Point const centre{ threat.X, threat.Y };
+            float const own = i < aggro.size() ? aggro[i] : 0.0f;
+            if (float const yd = Dist(centre, from); yd < threat.Radius)
+                threat.Radius = std::max({ 0.0f, std::min(own, yd - ShortYd), yd - NearerYd });
+            if (float const yd = std::max(own, Dist(centre, to) - ShortYd); yd < threat.Radius)
+                threat.Radius = yd;
+        }
+        return threats;
+    }
+
+    std::vector<Threat> Spared(std::vector<Threat> threats, float spareYd, Point from, Point to)
+    {
+        constexpr float ShortYd = 0.1f;
+        for (Threat& threat : threats)
+        {
+            Point const centre{ threat.X, threat.Y };
+            threat.Radius = std::max(threat.Radius, std::min({ threat.Radius + spareYd, Dist(centre, from) - ShortYd, Dist(centre, to) - ShortYd }));
+        }
+        return threats;
+    }
+
+    RoundWay Round(Point from, float fromZ, Point to, std::vector<Threat> const& threats, FloorStep const& step, RoundConfig const& config)
+    {
+        RoundWay way;
+        float const direct = Dist(from, to);
+        float const maxYd = direct * config.MaxStretch + config.SlackYd;
+        float const minX = std::min(from.first, to.first) - config.MarginYd;
+        float const minY = std::min(from.second, to.second) - config.MarginYd;
+        int32 const startCol = int32((from.first - minX) / config.CellYd);
+        int32 const startRow = int32((from.second - minY) / config.CellYd);
+        int32 const cols = startCol + int32((std::max(from.first, to.first) + config.MarginYd - from.first) / config.CellYd) + 1;
+        int32 const rows = startRow + int32((std::max(from.second, to.second) + config.MarginYd - from.second) / config.CellYd) + 1;
+        auto const at = [&](int32 node) -> Point
+        {
+            return { from.first + float(node % cols - startCol) * config.CellYd, from.second + float(node / cols - startRow) * config.CellYd };
+        };
+        auto const inDisk = [&](Point p) { return std::any_of(threats.begin(), threats.end(), [&](Threat const& t) { return Inside(t, p); }); };
+        auto const clear = [&](Point a, Point b) { return !inDisk(b) && FirstOnSegment(a, b, threats) < 0; };
+
+        // Which cells a step can meet a disk from: most of the grid lies in none's reach and needs no test.
+        enum : uint8 { Free, NearDisk, InDisk };
+        std::vector<uint8> cover(std::size_t(cols) * rows, Free);
+        for (Threat const& threat : threats)
+        {
+            float const nearYd = threat.Radius + 1.5f * config.CellYd;
+            int32 const colLo = std::max(0, int32(std::floor((threat.X - nearYd - from.first) / config.CellYd)) + startCol);
+            int32 const colHi = std::min(cols - 1, int32(std::ceil((threat.X + nearYd - from.first) / config.CellYd)) + startCol);
+            int32 const rowLo = std::max(0, int32(std::floor((threat.Y - nearYd - from.second) / config.CellYd)) + startRow);
+            int32 const rowHi = std::min(rows - 1, int32(std::ceil((threat.Y + nearYd - from.second) / config.CellYd)) + startRow);
+            for (int32 row = rowLo; row <= rowHi; ++row)
+                for (int32 col = colLo; col <= colHi; ++col)
+                {
+                    uint8& cell = cover[row * cols + col];
+                    float const yd = Dist(at(row * cols + col), { threat.X, threat.Y });
+                    cell = std::max<uint8>(cell, yd < threat.Radius ? InDisk : yd < nearYd ? NearDisk : Free);
+                }
+        }
+
+        struct Node
+        {
+            float Cost = std::numeric_limits<float>::max();
+            int32 Parent = -1;
+            bool Closed = false;
+            Floor Ground;
+        };
+        std::vector<Node> nodes(std::size_t(cols) * rows);
+        int32 const start = startRow * cols + startCol;
+        // A step is asked of the floor when the search takes it, not when it is found: every step to a cell waits in the queue
+        // until one of them holds.
+        struct Entry
+        {
+            float Total;
+            float Cost;
+            int32 Cell;
+            int32 Parent;
+            bool operator>(Entry const& other) const { return Total > other.Total; }
+        };
+        auto const leftYd = [&](Point p) { return std::max(0.0f, Dist(p, to) - config.ReachYd); };
+        std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
+        open.push({ leftYd(from), 0.0f, start, -1 });
+        int32 goal = -1;
+        while (!open.empty())
+        {
+            Entry const entry = open.top();
+            open.pop();
+            int32 const node = entry.Cell;
+            if (nodes[node].Closed)
+                continue;
+            Point const here = at(node);
+            if (entry.Parent < 0)
+                nodes[node].Ground.Z = fromZ;
+            else
+            {
+                Floor ground;
+                if (++way.Steps > config.MaxSteps)
+                    return way;
+                if (!step(at(entry.Parent), nodes[entry.Parent].Ground, here, ground))
+                    continue;
+                nodes[node].Ground = ground;
+            }
+            nodes[node].Closed = true;
+            nodes[node].Cost = entry.Cost;
+            nodes[node].Parent = entry.Parent;
+            if (config.ReachYd > 0.0f)
+            {
+                if (Dist(here, to) <= config.ReachYd && (!config.Sees || config.Sees(here, nodes[node].Ground)))
+                {
+                    goal = node;
+                    break;
+                }
+            }
+            else if (Dist(here, to) <= config.CellYd)
+            {
+                // A creature can stand a little off the floor's mesh: the walk ends beside it.
+                if (config.InsideCost > 0.0f || clear(here, to))
+                {
+                    goal = node;
+                    break;
+                }
+            }
+            for (int32 dRow = -1; dRow <= 1; ++dRow)
+                for (int32 dCol = -1; dCol <= 1; ++dCol)
+                {
+                    int32 const col = node % cols + dCol;
+                    int32 const row = node / cols + dRow;
+                    if ((!dRow && !dCol) || col < 0 || row < 0 || col >= cols || row >= rows)
+                        continue;
+                    int32 const next = row * cols + col;
+                    if (nodes[next].Closed)
+                        continue;
+                    Point const there = at(next);
+                    float const yd = config.CellYd * (dRow && dCol ? 1.41421356f : 1.0f);
+                    float cost = entry.Cost + yd;
+                    if (config.InsideCost > 0.0f)
+                    {
+                        if (cover[next] == InDisk)
+                            for (Threat const& threat : threats)
+                                if (Inside(threat, there))
+                                    cost += yd * config.InsideCost;
+                    }
+                    else if (cover[next] == InDisk || cost + leftYd(there) > maxYd
+                        || (cover[next] == NearDisk && FirstOnSegment(here, there, threats) >= 0))
+                        continue;
+                    // A dearer step to a cell already found is kept in case the floor does not lead along the cheaper one.
+                    open.push({ cost + leftYd(there), cost, next, node });
+                }
+        }
+        if (goal < 0)
+            return way;
+
+        std::vector<int32> chain;
+        for (int32 node = goal; node >= 0; node = nodes[node].Parent)
+            chain.push_back(node);
+        std::reverse(chain.begin(), chain.end());
+        way.Found = true;
+        if (config.InsideCost > 0.0f)
+        {
+            auto const note = [&](Point p)
+            {
+                for (std::size_t i = 0; i < threats.size(); ++i)
+                    if (Inside(threats[i], p) && std::find(way.Entered.begin(), way.Entered.end(), uint32(i)) == way.Entered.end())
+                        way.Entered.push_back(uint32(i));
+            };
+            for (int32 const node : chain)
+                note(at(node));
+            if (config.ReachYd <= 0.0f)
+                note(to);
+        }
+
+        // The corners of the grid's way are cut: each leg goes as far along it as a straight walk stays clear and on the floor.
+        auto const straight = [&](int32 a, Point b)
+        {
+            Point const begin = at(a);
+            if (config.InsideCost > 0.0f || !clear(begin, b))
+                return false;
+            uint32 const steps = std::max(1u, uint32(std::ceil(Dist(begin, b) / config.CellYd)));
+            Point cur = begin;
+            Floor ground = nodes[a].Ground;
+            for (uint32 i = 1; i <= steps; ++i)
+            {
+                float const share = float(i) / float(steps);
+                Point const next{ begin.first + (b.first - begin.first) * share, begin.second + (b.second - begin.second) * share };
+                Floor end;
+                ++way.Steps;
+                if (!step(cur, ground, next, end))
+                    return false;
+                cur = next;
+                ground = end;
+            }
+            return true;
+        };
+        auto const walks = [&](int32 a, Point b, Floor const& end) { return !config.Walks || config.InsideCost > 0.0f || config.Walks(at(a), nodes[a].Ground, b, end); };
+        // Short of the destination the way ends at its last cell.
+        bool const reaches = config.ReachYd > 0.0f;
+        Point const last = reaches ? at(chain.back()) : to;
+        std::size_t i = 0;
+        Point cur = from;
+        while (i + 1 < chain.size() && (reaches || !straight(chain[i], last) || !walks(chain[i], last, nodes[chain.back()].Ground)))
+        {
+            std::size_t next = i + 1;
+            while (next + 1 < chain.size() && straight(chain[i], at(chain[next + 1])))
+                ++next;
+            while (next > i + 1 && !walks(chain[i], at(chain[next]), nodes[chain[next]].Ground))
+                next = i + (next - i) / 2;
+            Point const p = at(chain[next]);
+            way.Waypoints.push_back({ p.first, p.second, nodes[chain[next]].Ground.Z });
+            way.Length += Dist(cur, p);
+            cur = p;
+            i = next;
+        }
+        way.Length += Dist(cur, last);
+        return way;
     }
 }

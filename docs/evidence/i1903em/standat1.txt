@@ -1,0 +1,14 @@
+90 ('tank within 8 yd at 8-15 s', 'no stand row (no gather)', 'killed by 12 s')
+79 ('tank within 8 yd at 8-15 s', 'no stand row (no gather)', 'later or never')
+33 ('tank farther than 8 yd at 8-15 s', 'no stand row (no gather)', 'later or never')
+31 ('tank farther than 8 yd at 8-15 s', 'stand', 'later or never')
+25 ('tank within 8 yd at 8-15 s', 'stand', 'killed by 12 s')
+19 ('tank within 8 yd at 8-15 s', 'stand', 'later or never')
+19 ('tank unknown', 'no stand row (no gather)', 'later or never')
+5 ('tank farther than 8 yd at 8-15 s', 'stand', 'killed by 12 s')
+4 ('tank farther than 8 yd at 8-15 s', 'no stand row (no gather)', 'killed by 12 s')
+3 ('tank farther than 8 yd at 8-15 s', 'gather, before the stand', 'later or never')
+1 ('tank unknown', 'gather, before the stand', 'later or never')
+1 ('tank unknown', 'no stand row (no gather)', 'killed by 12 s')
+stand lane results while the tank stayed away [(('stand', 'stack_immobile'), 29), (('no stand row (no gather)', 'none'), 28), (('stand', 'stack_blocked'), 27), (('stand', 'ground_step'), 26), (('stand', 'stack_caster'), 11), (('no stand row (no gather)', 'ground_step_done'), 9), (('no stand row (no gather)', 'ground_step'), 9), (('stand', 'ground_step_done'), 7), (('stand', 'stack_end'), 5), (('stand', 'compact_none'), 4), (('gather, before the stand', 'none'), 3), (('stand', 'step_cut'), 2), (('stand', 'none'), 2)]
+gates [('stepping', 23), ('tight', 18), ('late', 11), ('gap', 10), ('ground_none', 1), ('chain_over', 1), ('no_coming', 1)]

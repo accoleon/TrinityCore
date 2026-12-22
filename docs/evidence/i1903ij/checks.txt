@@ -1,0 +1,24 @@
+$ docker exec wow-i1903ij-builder bash /src/tests/run-offline-tests.sh /tmp/ij-tests2   (067f66f9078)
+All tests passed (749411 assertions in 722 test cases)
+$ bot-state-teardown.py --ref slice/i1903ij
+PASS  trinitycore slice/i1903ij: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema.py --ref slice/i1903ij
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check --tree ... --stack i1903ij
+world files=912 applied=912 pending=0 newest=2026_12_21_28_world_bonespike_height.sql
+characters files=367 applied=367 pending=0 newest=2026_12_21_15_characters_bot_gather_incoming_drop.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ observe i1903ij logs --grep 'Missing name|FATAL|ASSERT' --match count   (boot of wave two)
+0	Missing name
+0	FATAL
+0	ASSERT
+$ git merge-tree --write-tree slice/i1903ij slice/<other>: conflicts (the same command from the base 0e051e99c0d in brackets)
+hz: conflict in tests/game/BotPullApproach.cpp [conflict in tests/game/BotPullApproach.cpp]
+ic:  []
+ib: conflict in src/server/game/Bots/BotAIHazard.cpp;conflict in tests/game/BotHazardEscape.cpp [conflict in src/server/game/Bots/BotAIHazard.cpp;conflict in tests/game/BotHazardEscape.cpp]
+ie:  []
+ig: conflict in src/server/game/Bots/BotAIAssist.cpp []
+ih: conflict in src/server/game/Bots/BotCarryOrders.cpp;conflict in src/server/game/Bots/BotPullApproachOrders.cpp []

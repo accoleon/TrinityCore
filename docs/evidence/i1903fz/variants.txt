@@ -1,0 +1,63 @@
+curves: 26582959 +24 237 s, 22980036 +21 204 s, 27596246 +25 264 s, 27681167 +23 207 s, 27700909 +22 194 s
+{}                                             lost  353   69  539   71  277 mean  262; first deaths Resto/Feral/Arms/Outlaw on the first curve 191/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'cap': 4}                                     lost  355   69  543   74  275 mean  263; first deaths Resto/Feral/Arms/Outlaw on the first curve 192/134/48/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/35 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/33/51, yards 118/154/141/147/241, bursts 0.02, most stacks 2/2/2/2/4
+{'cap': 8}                                     lost  353   69  540   71  277 mean  262; first deaths Resto/Feral/Arms/Outlaw on the first curve 190/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'spare': 0}                                   lost  359   67  529   73  284 mean  262; first deaths Resto/Feral/Arms/Outlaw on the first curve 195/129/45/5
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 30/30/32/32/52, yards 116/153/140/146/246, bursts 0.01, most stacks 2/2/2/2/4
+{'spare': 3}                                   lost  362   65  542   71  295 mean  267; first deaths Resto/Feral/Arms/Outlaw on the first curve 195/139/47/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/18/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/33/33/51, yards 119/154/142/148/238, bursts 0.01, most stacks 2/3/2/2/4
+{'patience': 1}                                lost  393   65  559   69  303 mean  278; first deaths Resto/Feral/Arms/Outlaw on the first curve 232/137/45/5
+                                               touches 6/7/7/7/14, stack-ticks 21/16/18/19/33 (last the tank), spikes 2/2/2/2/2, s off its place 33/31/34/34/50, yards 129/162/151/158/235, bursts 0.01, most stacks 2/3/2/2/4
+{'patience': 3}                                lost  341   73  525   82  259 mean  256; first deaths Resto/Feral/Arms/Outlaw on the first curve 166/147/53/17
+                                               touches 5/6/6/6/18, stack-ticks 17/15/17/17/36 (last the tank), spikes 1/2/2/2/2, s off its place 28/28/31/30/54, yards 106/144/131/135/254, bursts 0.02, most stacks 2/2/2/2/5
+{'patience': 6}                                lost  297  101  443  132  219 mean  238; first deaths Resto/Feral/Arms/Outlaw on the first curve 120/155/69/36
+                                               touches 4/5/5/5/21, stack-ticks 15/13/15/15/39 (last the tank), spikes 1/2/1/1/3, s off its place 24/25/26/26/61, yards 85/119/106/108/287, bursts 0.08, most stacks 2/2/2/2/5
+{'yard': 0.01}                                 lost  364   69  543   72  285 mean  267; first deaths Resto/Feral/Arms/Outlaw on the first curve 200/136/48/10
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/33/33/51, yards 119/154/142/148/243, bursts 0.01, most stacks 2/2/2/2/4
+{'yard': 0.1}                                  lost  358   69  535   68  277 mean  261; first deaths Resto/Feral/Arms/Outlaw on the first curve 194/133/51/11
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 30/30/32/32/51, yards 114/152/139/145/242, bursts 0.01, most stacks 2/2/2/2/4
+{'plain': 0, 'pow': 2}                         lost  391   74  567   73  285 mean  278; first deaths Resto/Feral/Arms/Outlaw on the first curve 227/131/51/8
+                                               touches 7/6/6/6/16, stack-ticks 21/13/17/17/34 (last the tank), spikes 2/2/2/2/2, s off its place 37/27/33/31/51, yards 148/134/143/142/243, bursts 0.02, most stacks 2/2/2/2/4
+{'plain': 0, 'pow': 2, 'next': 0}              lost  382   74  569   73  288 mean  277; first deaths Resto/Feral/Arms/Outlaw on the first curve 219/133/50/9
+                                               touches 6/6/6/6/16, stack-ticks 21/14/16/17/35 (last the tank), spikes 2/2/2/2/2, s off its place 37/27/31/32/51, yards 146/138/136/145/243, bursts 0.02, most stacks 2/2/2/2/4
+{'plain': 0, 'pow': 2, 'cured': 0}             lost  384   73  564   73  289 mean  277; first deaths Resto/Feral/Arms/Outlaw on the first curve 224/129/50/7
+                                               touches 7/6/6/6/16, stack-ticks 21/13/17/17/34 (last the tank), spikes 2/2/2/2/2, s off its place 37/27/33/31/51, yards 148/134/143/142/243, bursts 0.02, most stacks 2/2/2/2/4
+{'plain': 0, 'pow': 2, 'clean': 0}             lost  391   74  567   73  285 mean  278; first deaths Resto/Feral/Arms/Outlaw on the first curve 227/132/51/8
+                                               touches 7/6/6/6/16, stack-ticks 21/13/17/17/34 (last the tank), spikes 2/2/2/2/2, s off its place 37/27/33/31/51, yards 148/134/143/142/243, bursts 0.02, most stacks 2/2/2/2/4
+{'wait': 6, 'before': 4}                       lost  353   69  539   71  277 mean  262; first deaths Resto/Feral/Arms/Outlaw on the first curve 191/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'wait': 6, 'before': 8}                       lost  353   69  539   71  277 mean  262; first deaths Resto/Feral/Arms/Outlaw on the first curve 191/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'heavy': 0}                                   lost  351   69  538   71  273 mean  261; first deaths Resto/Feral/Arms/Outlaw on the first curve 189/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/18/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'heavy': 0.1}                                 lost  351   69  538   71  274 mean  261; first deaths Resto/Feral/Arms/Outlaw on the first curve 189/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/18/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'heavy': 9, 'light': 'loss'}                  lost  347   67  523   72  275 mean  257; first deaths Resto/Feral/Arms/Outlaw on the first curve 202/118/45/13
+                                               touches 5/7/6/6/16, stack-ticks 18/14/16/17/39 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/154/141/146/243, bursts 0.01, most stacks 2/2/2/2/4
+{'light': 'tank'}                              lost  353   69  539   71  277 mean  262; first deaths Resto/Feral/Arms/Outlaw on the first curve 190/135/49/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/153/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'tank_hp': 0.85}                              lost  320   68  494   71  255 mean  242; first deaths Resto/Feral/Arms/Outlaw on the first curve 183/119/39/7
+                                               touches 5/7/6/6/16, stack-ticks 18/14/16/17/39 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/33/32/51, yards 117/154/141/147/242, bursts 0.01, most stacks 2/2/2/2/4
+{'heal_yd': 99}                                lost  352   69  536   71  277 mean  261; first deaths Resto/Feral/Arms/Outlaw on the first curve 191/134/47/9
+                                               touches 5/7/6/6/16, stack-ticks 19/15/17/18/34 (last the tank), spikes 1/2/2/2/2, s off its place 31/30/32/32/51, yards 117/154/141/147/243, bursts 0.01, most stacks 2/2/2/2/4
+{'cap': 8, 'spare': 1.5, 'patience': 4}        lost  349   86  507  104  252 mean  260; first deaths Resto/Feral/Arms/Outlaw on the first curve 159/169/61/27
+                                               touches 5/6/5/5/19, stack-ticks 16/14/16/16/37 (last the tank), spikes 1/2/2/2/2, s off its place 26/27/29/29/57, yards 96/134/120/124/267, bursts 0.05, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 3, 'patience': 4}          lost  343   74  502   97  241 mean  251; first deaths Resto/Feral/Arms/Outlaw on the first curve 162/159/55/26
+                                               touches 5/6/6/6/19, stack-ticks 17/14/16/16/36 (last the tank), spikes 1/2/2/2/2, s off its place 27/27/29/29/55, yards 101/136/123/127/256, bursts 0.04, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 5, 'patience': 4}          lost  361   67  518   83  259 mean  258; first deaths Resto/Feral/Arms/Outlaw on the first curve 175/155/52/15
+                                               touches 5/6/6/6/17, stack-ticks 18/15/17/17/35 (last the tank), spikes 1/2/2/2/2, s off its place 29/28/31/31/51, yards 109/142/130/136/230, bursts 0.02, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 1.5, 'patience': 6}        lost  297  102  449  134  218 mean  240; first deaths Resto/Feral/Arms/Outlaw on the first curve 121/157/67/36
+                                               touches 4/5/5/5/21, stack-ticks 15/13/15/15/39 (last the tank), spikes 1/2/1/1/3, s off its place 24/25/26/26/61, yards 85/119/105/107/288, bursts 0.08, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 3, 'patience': 6}          lost  316   81  465  117  214 mean  239; first deaths Resto/Feral/Arms/Outlaw on the first curve 121/172/63/36
+                                               touches 4/5/5/5/20, stack-ticks 16/14/15/15/37 (last the tank), spikes 1/2/2/1/2, s off its place 26/25/27/27/58, yards 93/124/113/115/267, bursts 0.06, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 5, 'patience': 6}          lost  350   71  496   90  251 mean  252; first deaths Resto/Feral/Arms/Outlaw on the first curve 165/155/52/16
+                                               touches 5/6/6/6/18, stack-ticks 18/15/17/17/35 (last the tank), spikes 1/2/2/2/2, s off its place 29/27/30/30/51, yards 106/138/126/132/231, bursts 0.02, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 1.5, 'patience': 8}        lost  291  111  411  153  209 mean  235; first deaths Resto/Feral/Arms/Outlaw on the first curve 115/167/81/49
+                                               touches 4/5/5/4/23, stack-ticks 14/13/14/14/40 (last the tank), spikes 1/1/1/1/3, s off its place 23/23/25/25/63, yards 81/110/100/102/295, bursts 0.11, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 3, 'patience': 8}          lost  320   84  457  123  215 mean  240; first deaths Resto/Feral/Arms/Outlaw on the first curve 121/178/67/37
+                                               touches 4/5/5/5/21, stack-ticks 15/14/15/15/38 (last the tank), spikes 1/2/1/1/2, s off its place 26/25/27/27/58, yards 91/121/111/113/268, bursts 0.07, most stacks 2/2/2/2/5
+{'cap': 8, 'spare': 5, 'patience': 8}          lost  351   71  496   90  251 mean  252; first deaths Resto/Feral/Arms/Outlaw on the first curve 165/155/53/16
+                                               touches 5/6/6/6/18, stack-ticks 18/15/17/17/35 (last the tank), spikes 1/2/2/2/2, s off its place 29/27/30/30/51, yards 106/138/126/132/231, bursts 0.02, most stacks 2/2/2/2/5

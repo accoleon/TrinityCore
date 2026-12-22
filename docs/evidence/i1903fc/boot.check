@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name = 'boss_the_hoardmonger' AND event_id = 2" == 2
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 103 AND rotation LIKE '%party_hit_ms(60) >= 1 and party_hit_ms(60) <= 1400 -> cast 5487%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 103 AND rotation LIKE '%has_aura(5487) and self_hp_pct <= 40 and affordable(22842) -> cast 22842%'" == 1
+log "failed Validate|did not pass Validate" == 52

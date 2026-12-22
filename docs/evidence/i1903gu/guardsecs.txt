@@ -1,0 +1,258 @@
+108 ('before', 'stand', 'no order')
+56 ('before', 'later', 'no order')
+37 ('before', 'gathering', 'no order')
+23 ('before', 'gathering', 'held, beyond 30')
+15 ('before', 'stand', 'held, within 30')
+12 ('before', 'stand', 'ended: range')
+11 ('before', 'stand', 'held, beyond 30')
+11 ('before', 'gathering', 'held, within 30')
+7 ('before', 'gathering', 'ended: range')
+3 ('before', 'stand', 'held, at it')
+2 ('before', 'gathering', 'held, at it')
+1 ('before', 'later', 'held, within 30')
+166 ('after', 'later', 'no order')
+107 ('after', 'stand', 'no order')
+61 ('after', 'gathering', 'no order')
+55 ('after', 'stand', 'ended: dead')
+54 ('after', 'stand', 'ended: no_outcome')
+26 ('after', 'stand', 'held, beyond 30')
+22 ('after', 'gathering', 'held, beyond 30')
+16 ('after', 'stand', 'held, within 30')
+15 ('after', 'later', 'held, beyond 30')
+13 ('after', 'stand', 'ended: range')
+10 ('after', 'stand', 'ended: other_order')
+10 ('after', 'later', 'held, within 30')
+8 ('after', 'gathering', 'held, within 30')
+3 ('after', 'later', 'ended: no_outcome')
+3 ('after', 'stand', 'ended: need_gone')
+3 ('after', 'gathering', 'ended: range')
+3 ('after', 'later', 'ended: dead')
+2 ('after', 'stand', 'held, dead')
+2 ('after', 'later', 'held, at it')
+2 ('after', 'gathering', 'held, at it')
+1 ('after', 'gathering', 'ended: no_outcome')
+1 ('after', 'stand', 'held, at it')
+
+174 ('after', 'nearest dealer', '<=30')
+176 ('after', 'nearest dealer', '<=8')
+233 ('after', 'nearest dealer', '>30')
+101 ('before', 'nearest dealer', '<=30')
+59 ('before', 'nearest dealer', '<=8')
+126 ('before', 'nearest dealer', '>30')
+('ta', 68, 44, 'before')
+    0 62 stand held, within 30 {'Kuko': 62, 'Tufl': 22, 'Tret': 29, 'Saed': 8}
+    4 55 stand no order {'Kuko': 71, 'Tufl': 10, 'Tret': 11, 'Saed': 3}
+    8 29 stand no order {'Kuko': 57, 'Tufl': 25, 'Tret': 25, 'Saed': 3}
+    29 13 stand no order {'Kuko': 11, 'Tufl': 13, 'Tret': 17, 'Saed': 3}
+('ta', 207, 275, 'before')
+    0 38 gathering held, beyond 30 {'Kuko': 53, 'Tufl': 71, 'Tret': 48, 'Saed': 83}
+    4 43 gathering ended: range {'Kuko': 71, 'Tufl': 52, 'Tret': 54, 'Saed': 55}
+    8 67 gathering ended: range {'Kuko': 69, 'Tufl': 70, 'Tret': 70, 'Saed': 68}
+    12 60 stand ended: range {'Kuko': 53, 'Tufl': 54, 'Tret': 53, 'Saed': 53}
+    16 58 stand ended: range {'Kuko': 51, 'Tufl': 51, 'Tret': 51, 'Saed': 51}
+    20 56 stand ended: range {'Kuko': 50, 'Tufl': 52, 'Tret': 52, 'Saed': 52}
+    24 54 stand held, beyond 30 {'Kuko': 45, 'Tufl': 48, 'Tret': 30, 'Saed': 37}
+    28 51 stand no order {'Kuko': 43, 'Tufl': 45, 'Tret': 2, 'Saed': 5}
+    32 52 stand no order {'Kuko': 47, 'Tufl': 51, 'Tret': 14, 'Saed': 22}
+    36 48 stand no order {'Kuko': 47, 'Tufl': 51, 'Tret': 39, 'Saed': 38}
+    40 46 stand no order {'Kuko': 50, 'Tufl': 50, 'Tret': 51, 'Saed': 40}
+    44 38 stand no order {'Kuko': 45, 'Tufl': 36, 'Tret': 44, 'Saed': 35}
+    48 37 stand no order {'Kuko': 42, 'Tufl': 27, 'Tret': 40, 'Saed': 29}
+    52 34 stand no order {'Kuko': 38, 'Tufl': 35, 'Tret': 36, 'Saed': 33}
+    56 30 stand no order {'Kuko': 30, 'Tufl': 32, 'Tret': 32, 'Saed': 30}
+    60 24 stand no order {'Kuko': 23, 'Tufl': 30, 'Tret': 31, 'Saed': 27}
+    64 12 stand no order {'Kuko': 17, 'Tufl': 18, 'Tret': 31, 'Saed': 18}
+('ta', 206, 275, 'before')
+    0 35 gathering no order {'Kuko': 50, 'Tufl': 68, 'Tret': 48, 'Saed': 80}
+    4 40 gathering no order {'Kuko': 68, 'Tufl': 49, 'Tret': 51, 'Saed': 51}
+    8 65 gathering no order {'Kuko': 68, 'Tufl': 68, 'Tret': 68, 'Saed': 66}
+    12 61 stand no order {'Kuko': 54, 'Tufl': 55, 'Tret': 54, 'Saed': 54}
+    16 54 stand no order {'Kuko': 47, 'Tufl': 47, 'Tret': 47, 'Saed': 47}
+    20 52 stand no order {'Kuko': 46, 'Tufl': 48, 'Tret': 48, 'Saed': 48}
+    24 51 stand held, beyond 30 {'Kuko': 43, 'Tufl': 45, 'Tret': 27, 'Saed': 34}
+    28 48 stand no order {'Kuko': 40, 'Tufl': 42, 'Tret': 5, 'Saed': 2}
+    32 23 stand no order {'Kuko': 19, 'Tufl': 22, 'Tret': 15, 'Saed': 7}
+    71 12 stand no order {'Kuko': 2, 'Tufl': 1, 'Tret': 8, 'Saed': 2}
+('tb', 68, 22, 'after')
+    0 20 gathering held, beyond 30 {'Kuko': 76, 'Tufl': 76}
+    5 27 gathering held, beyond 30 {'Kuko': 62, 'Tufl': 57, 'Tret': 59, 'Saed': 58}
+    9 42 gathering held, within 30 {'Kuko': 65, 'Tufl': 26, 'Tret': 60, 'Saed': 19}
+    13 28 gathering held, beyond 30 {'Kuko': 78, 'Tufl': 59, 'Tret': 70, 'Saed': 50}
+    17 48 gathering ended: range {'Kuko': 82, 'Tufl': 61, 'Tret': 54, 'Saed': 42}
+    21 83 stand held, within 30 {'Kuko': 79, 'Tufl': 27, 'Tret': 27, 'Saed': 19}
+    25 84 stand held, beyond 30 {'Kuko': 83, 'Tufl': 12, 'Tret': 37, 'Saed': 43}
+    31 56 stand ended: range {'Kuko': 108, 'Tret': 58, 'Saed': 58}
+    35 40 stand held, beyond 30 {'Kuko': 122, 'Tufl': 139, 'Tret': 38, 'Saed': 43}
+    39 30 stand held, beyond 30 {'Kuko': 105, 'Tufl': 98, 'Saed': 34}
+    43 23 stand ended: dead {'Kuko': 71, 'Tufl': 92}
+    61 23 stand ended: dead {'Kuko': 12, 'Tufl': 92, 'Tret': 159, 'Saed': 162}
+    92 122 stand ended: dead {'Kuko': 115, 'Tufl': 119, 'Tret': 116, 'Saed': 121}
+    101 55 stand ended: dead {'Kuko': 64, 'Tret': 48, 'Saed': 75}
+    105 55 stand ended: dead {'Kuko': 57, 'Tufl': 74, 'Tret': 54}
+    109 45 stand ended: dead {'Kuko': 47, 'Tret': 42}
+    113 43 later held, beyond 30 {'Kuko': 45, 'Tufl': 51, 'Tret': 40}
+    117 43 later no order {'Kuko': 44, 'Tufl': 38, 'Tret': 11, 'Saed': 63}
+    121 25 later no order {'Kuko': 37, 'Tufl': 33, 'Tret': 1, 'Saed': 33}
+    138 35 later no order {'Kuko': 27, 'Tufl': 39, 'Tret': 43, 'Saed': 2}
+    142 13 later no order {'Kuko': 19, 'Tufl': 17, 'Tret': 17, 'Saed': 11}
+    146 12 later no order {'Kuko': 19, 'Tufl': 17, 'Tret': 18, 'Saed': 3}
+('tb', 173, 326, 'after')
+    0 19 gathering held, within 30 {'Kuko': 28, 'Tufl': 29, 'Tret': 30, 'Saed': 28}
+    4 58 gathering no order {'Kuko': 18, 'Tufl': 7, 'Tret': 22, 'Saed': 7}
+    8 71 stand no order {'Kuko': 8, 'Tufl': 40, 'Tret': 46, 'Saed': 32}
+    12 71 stand no order {'Kuko': 12, 'Tufl': 72, 'Saed': 63}
+    16 56 stand ended: other_order {'Tufl': 58, 'Saed': 46}
+    20 48 stand ended: other_order {'Tufl': 46, 'Saed': 44}
+    24 45 stand held, beyond 30 {'Tufl': 44, 'Saed': 42}
+    28 49 stand held, within 30 {'Tufl': 47, 'Saed': 17}
+    32 50 stand no order {'Tufl': 48, 'Saed': 1}
+    36 48 stand no order {'Tufl': 45, 'Saed': 1}
+    40 46 stand no order {'Tufl': 45, 'Saed': 1}
+    44 33 stand no order {'Tufl': 30, 'Saed': 3}
+    48 18 stand no order {'Tufl': 15, 'Saed': 5}
+('tc', 207, 282, 'after')
+    0 72 gathering no order {'Kuko': 100, 'Tufl': 86, 'Tret': 97, 'Saed': 103}
+    4 41 gathering held, beyond 30 {'Kuko': 49, 'Tufl': 54, 'Tret': 50, 'Saed': 50}
+    8 61 gathering held, beyond 30 {'Kuko': 40, 'Tufl': 38, 'Tret': 39, 'Saed': 39}
+    12 62 gathering held, beyond 30 {'Kuko': 33, 'Tufl': 39, 'Tret': 37, 'Saed': 37}
+    16 27 gathering held, beyond 30 {'Kuko': 52, 'Tufl': 32, 'Tret': 36, 'Saed': 35}
+    20 21 gathering held, beyond 30 {'Kuko': 58, 'Tufl': 17, 'Tret': 33, 'Saed': 33}
+    105 64 stand held, beyond 30 {'Kuko': 69, 'Tufl': 70, 'Tret': 27, 'Saed': 64}
+    109 50 stand no order {'Kuko': 57, 'Tufl': 22, 'Tret': 21, 'Saed': 8}
+    114 15 stand no order {'Kuko': 11, 'Tufl': 6, 'Tret': 27, 'Saed': 40}
+('tc', 225, 294, 'after')
+    0 18 gathering no order {'Kuko': 72, 'Tufl': 73, 'Tret': 78, 'Saed': 78}
+    4 43 gathering no order {'Kuko': 48, 'Tufl': 66, 'Tret': 80, 'Saed': 79}
+    8 52 gathering no order {'Kuko': 14, 'Tufl': 50, 'Tret': 71, 'Saed': 72}
+    12 66 gathering held, beyond 30 {'Kuko': 15, 'Tufl': 41, 'Tret': 40, 'Saed': 38}
+    16 67 stand ended: no_outcome {'Kuko': 42, 'Tufl': 59, 'Tret': 63, 'Saed': 61}
+    22 58 stand ended: no_outcome {'Kuko': 53, 'Tufl': 54, 'Tret': 53, 'Saed': 45}
+    26 44 stand ended: no_outcome {'Kuko': 43, 'Tufl': 42, 'Tret': 42, 'Saed': 33}
+    30 46 stand ended: no_outcome {'Kuko': 43, 'Tufl': 43, 'Saed': 35}
+    34 49 stand ended: no_outcome {'Kuko': 49, 'Tufl': 51}
+    38 41 stand ended: no_outcome {'Kuko': 40, 'Tufl': 41, 'Tret': 206, 'Saed': 223}
+    42 45 stand ended: no_outcome {'Kuko': 41, 'Tufl': 45, 'Tret': 202, 'Saed': 223}
+    46 44 stand ended: no_outcome {'Kuko': 38, 'Tufl': 43, 'Tret': 198, 'Saed': 219}
+    50 46 stand ended: no_outcome {'Kuko': 43, 'Tufl': 42, 'Tret': 197, 'Saed': 218}
+    54 43 stand ended: no_outcome {'Kuko': 41, 'Tufl': 40, 'Tret': 195, 'Saed': 216}
+    58 46 stand ended: no_outcome {'Kuko': 46, 'Tufl': 46}
+    62 29 stand ended: no_outcome {'Kuko': 40, 'Tufl': 40, 'Tret': 189, 'Saed': 210}
+    66 21 stand ended: no_outcome {'Tufl': 36, 'Tret': 183, 'Saed': 204}
+    308 70 later ended: no_outcome {'Kuko': 84, 'Tufl': 76, 'Tret': 75, 'Saed': 76}
+('tc', 206, 302, 'after')
+    4 15 gathering held, within 30 {'Kuko': 39, 'Tufl': 15, 'Tret': 14, 'Saed': 16}
+    84 74 stand ended: dead {'Kuko': 79, 'Tufl': 76, 'Tret': 62}
+    90 59 stand no order {'Kuko': 66, 'Tufl': 20, 'Tret': 31, 'Saed': 3}
+    94 56 stand no order {'Kuko': 53, 'Tufl': 30, 'Tret': 64, 'Saed': 2}
+('tc', 99, 981, 'after')
+    0 57 gathering no order {'Kuko': 58, 'Tufl': 59, 'Tret': 58, 'Saed': 59}
+    4 64 gathering no order {'Kuko': 40, 'Tret': 46, 'Saed': 35}
+    8 79 gathering no order {'Kuko': 49, 'Tret': 50, 'Saed': 13}
+    12 53 gathering no order {'Kuko': 40, 'Tret': 38, 'Saed': 16}
+    16 25 gathering no order {'Kuko': 43, 'Tufl': 40, 'Tret': 42, 'Saed': 39}
+('td', 173, 241, 'after')
+    4 14 gathering held, within 30 {'Kuko': 25, 'Tufl': 27, 'Saed': 27}
+    8 27 stand held, within 30 {'Kuko': 11, 'Tufl': 13, 'Tret': 11, 'Saed': 1}
+    12 17 stand no order {'Kuko': 6, 'Tufl': 2, 'Tret': 4, 'Saed': 6}
+('te', 68, 66, 'before')
+    0 46 gathering no order {'Kuko': 61, 'Tufl': 58, 'Tret': 58, 'Saed': 33}
+    4 29 gathering no order {'Kuko': 55, 'Tufl': 47, 'Tret': 54, 'Saed': 32}
+    8 29 gathering no order {'Kuko': 47, 'Tufl': 47, 'Tret': 47, 'Saed': 31}
+    12 39 gathering no order {'Kuko': 54, 'Tufl': 50, 'Tret': 54, 'Saed': 43}
+    16 35 gathering no order {'Kuko': 40, 'Tufl': 42, 'Tret': 44, 'Saed': 31}
+    21 23 stand no order {'Kuko': 34, 'Tufl': 44, 'Tret': 41, 'Saed': 41}
+('te', 225, 314, 'before')
+    0 51 stand held, beyond 30 {'Kuko': 42, 'Tufl': 49, 'Tret': 53, 'Saed': 31}
+    4 48 stand no order {'Kuko': 36, 'Tufl': 43, 'Tret': 45, 'Saed': 3}
+    8 31 stand no order {'Kuko': 28, 'Tufl': 29, 'Tret': 31, 'Saed': 4}
+    12 15 stand no order {'Kuko': 20, 'Tufl': 16, 'Tret': 18, 'Saed': 3}
+('te', 207, 398, 'after')
+    0 31 gathering no order {'Kuko': 59, 'Tufl': 78, 'Tret': 48, 'Saed': 34}
+    4 38 gathering held, beyond 30 {'Kuko': 83, 'Tret': 64, 'Saed': 64}
+    8 64 stand ended: range {'Kuko': 70, 'Tret': 30, 'Saed': 69}
+    12 34 stand ended: range {'Kuko': 51, 'Tret': 43, 'Saed': 37}
+    16 35 stand held, beyond 30 {'Kuko': 54, 'Tret': 31, 'Saed': 34}
+    20 36 stand no order {'Kuko': 35, 'Tret': 5, 'Saed': 11}
+    24 29 stand no order {'Kuko': 34, 'Tret': 9, 'Saed': 29}
+('tf', 173, 202, 'before')
+    0 21 gathering held, beyond 30 {'Kuko': 59, 'Tufl': 55, 'Tret': 56, 'Saed': 85}
+    6 31 gathering held, beyond 30 {'Kuko': 21, 'Tufl': 34, 'Tret': 12, 'Saed': 13}
+    10 43 stand held, within 30 {'Kuko': 7, 'Tufl': 10, 'Tret': 12, 'Saed': 12}
+    14 34 stand no order {'Kuko': 15, 'Tufl': 16, 'Tret': 29, 'Saed': 6}
+    18 28 stand no order {'Kuko': 4, 'Tufl': 16, 'Tret': 17, 'Saed': 6}
+('tf', 98, 489, 'before')
+    0 27 later no order {'Kuko': 62, 'Tufl': 62, 'Tret': 55, 'Saed': 50}
+    4 47 later no order {'Kuko': 49, 'Tret': 38, 'Saed': 18}
+    8 77 later no order {'Kuko': 23, 'Tret': 17, 'Saed': 11}
+    12 52 later no order {'Kuko': 16, 'Tret': 60, 'Saed': 14}
+    16 51 later no order {'Kuko': 11, 'Tufl': 59, 'Tret': 59, 'Saed': 14}
+    20 42 later no order {'Kuko': 16, 'Tufl': 59, 'Tret': 59, 'Saed': 36}
+    24 24 later no order {'Kuko': 41, 'Tret': 63, 'Saed': 68}
+('tf', 99, 489, 'before')
+    0 23 later no order {'Kuko': 63, 'Tufl': 61, 'Tret': 52, 'Saed': 50}
+    4 49 later no order {'Kuko': 49, 'Tret': 36, 'Saed': 18}
+    8 86 later no order {'Kuko': 28, 'Tret': 27, 'Saed': 16}
+    12 61 later no order {'Kuko': 22, 'Tret': 70, 'Saed': 20}
+    16 60 later no order {'Kuko': 20, 'Tufl': 68, 'Tret': 68, 'Saed': 23}
+    20 51 later no order {'Kuko': 25, 'Tufl': 68, 'Tret': 68, 'Saed': 46}
+    24 25 later no order {'Kuko': 42, 'Tret': 64, 'Saed': 70}
+('ua', 173, 293, 'after')
+    0 43 gathering held, at it {'Kuko': 19, 'Tufl': 22, 'Tret': 0, 'Saed': 21}
+    4 83 gathering no order {'Kuko': 19, 'Tufl': 16, 'Tret': 7, 'Saed': 18}
+    8 89 stand ended: dead {'Kuko': 44, 'Tufl': 33, 'Saed': 67}
+    16 58 stand ended: dead {'Kuko': 49, 'Tufl': 54, 'Saed': 55}
+    20 44 stand held, beyond 30 {'Kuko': 40, 'Tufl': 40, 'Saed': 41}
+    24 44 stand held, at it {'Kuko': 39, 'Tufl': 3, 'Saed': 39}
+    28 37 stand no order {'Kuko': 32, 'Tufl': 11, 'Saed': 32}
+    32 21 stand no order {'Kuko': 14, 'Tufl': 16, 'Saed': 16}
+    81 14 stand no order {'Kuko': 5, 'Tufl': 4, 'Saed': 4}
+    85 14 stand no order {'Kuko': 5, 'Tufl': 4, 'Saed': 8}
+    90 16 stand no order {'Kuko': 10, 'Tufl': 6, 'Saed': 8}
+('ua', 206, 564, 'after')
+    0 31 later no order {'Kuko': 41, 'Tufl': 41, 'Tret': 41, 'Saed': 41}
+    5 47 later no order {'Kuko': 32, 'Tufl': 19, 'Tret': 15, 'Saed': 33}
+    9 26 later no order {'Kuko': 12, 'Tufl': 18, 'Tret': 23, 'Saed': 20}
+    13 26 later no order {'Kuko': 12, 'Tufl': 19, 'Tret': 3, 'Saed': 20}
+    17 26 later no order {'Kuko': 21, 'Tufl': 19, 'Tret': 5, 'Saed': 20}
+    21 25 later no order {'Kuko': 20, 'Tufl': 18, 'Tret': 7, 'Saed': 19}
+    25 22 later no order {'Kuko': 17, 'Tufl': 15, 'Tret': 21, 'Saed': 16}
+('ub', 68, 34, 'after')
+    0 27 gathering no order {'Kuko': 44, 'Tufl': 26, 'Tret': 20, 'Saed': 38}
+    76 101 stand ended: dead {'Kuko': 100, 'Tufl': 98, 'Tret': 50, 'Saed': 99}
+    80 98 stand ended: dead {'Kuko': 100, 'Tufl': 98, 'Saed': 99}
+    88 39 stand ended: dead {'Kuko': 58, 'Saed': 61}
+    92 38 stand held, within 30 {'Kuko': 58, 'Tret': 76, 'Saed': 26}
+    96 26 later no order {'Kuko': 46, 'Tufl': 53, 'Tret': 44, 'Saed': 3}
+('ud', 99, 684, 'after')
+    0 25 later no order {'Kuko': 66, 'Tufl': 113, 'Tret': 47, 'Saed': 56}
+    4 64 later no order {'Kuko': 55, 'Tufl': 92, 'Tret': 66, 'Saed': 53}
+    8 60 later no order {'Kuko': 24, 'Tufl': 40, 'Tret': 31, 'Saed': 13}
+    12 26 later no order {'Kuko': 15, 'Tufl': 30, 'Saed': 8}
+    16 22 later no order {'Kuko': 17, 'Tufl': 25, 'Tret': 37, 'Saed': 29}
+    20 17 later no order {'Kuko': 19, 'Tufl': 22, 'Tret': 32, 'Saed': 34}
+('ud', 98, 684, 'after')
+    0 35 later no order {'Kuko': 67, 'Tufl': 119, 'Tret': 53, 'Saed': 57}
+    4 63 later no order {'Kuko': 58, 'Tufl': 95, 'Tret': 65, 'Saed': 52}
+    8 65 later no order {'Kuko': 29, 'Tufl': 48, 'Tret': 38, 'Saed': 20}
+    12 37 later no order {'Kuko': 20, 'Tufl': 34, 'Saed': 21}
+    16 34 later no order {'Kuko': 19, 'Tufl': 22, 'Tret': 48, 'Saed': 40}
+    20 34 later no order {'Kuko': 13, 'Tufl': 20, 'Tret': 48, 'Saed': 49}
+    24 30 later no order {'Kuko': 8, 'Tret': 44, 'Saed': 46}
+    28 25 later no order {'Kuko': 19, 'Tret': 11, 'Saed': 30}
+    33 23 later no order {'Kuko': 23, 'Tret': 4, 'Saed': 23}
+    49 16 later no order {'Kuko': 10, 'Tret': 24, 'Saed': 6}
+    70 12 later no order {'Kuko': 16, 'Tret': 15, 'Saed': 11}
+('ue', 68, 35, 'after')
+    77 15 stand ended: dead {'Kuko': 20}
+    81 16 stand held, beyond 30 {'Kuko': 19, 'Tufl': 93, 'Tret': 93, 'Saed': 93}
+    85 15 stand ended: dead {}
+    89 15 stand held, beyond 30 {'Saed': 92}
+    93 15 stand ended: dead {'Kuko': 92, 'Tufl': 93, 'Tret': 93}
+    102 35 later ended: dead {'Kuko': 41, 'Tufl': 40, 'Tret': 41, 'Saed': 35}
+    127 14 later no order {'Kuko': 22, 'Tret': 24, 'Saed': 1}
+    131 14 later no order {'Kuko': 22, 'Tufl': 30, 'Tret': 23, 'Saed': 4}
+    135 14 later no order {'Saed': 3}
+('ue', 99, 1094, 'after')
+    0 27 gathering no order {'Kuko': 50, 'Tufl': 58, 'Tret': 58, 'Saed': 37}
+    4 52 gathering no order {'Kuko': 27, 'Tret': 25, 'Saed': 28}
+    8 82 gathering no order {'Kuko': 44, 'Tufl': 58, 'Tret': 50, 'Saed': 52}

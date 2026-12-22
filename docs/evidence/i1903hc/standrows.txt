@@ -1,0 +1,62 @@
+ta +20
+     18 s  9+0 gather_max  pulls 1.0,2.0,3.0,4.0,8.1          kill   68 stand (4298,-5061) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 36 s', 11000504, 51)] met [(11000504, 42)]
+    182 s 10+0 gather_max  pulls 10.0,11.0                    kill   53 stand (4159,-5163) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 15', 'at 28 s', 11000565, 32)] met [(11000518, 11), (11000565, 36)]
+    275 s  8+3 full        pulls 11.0,12.0,268435454.0        kill   78 stand (4131,-5107) tank patrols "" [] met [(11000541, 295)]
+   1068 s  9+0 gather_max  pulls 16.0,16.1,16.2,16.3          kill   62 stand (4232,-5439) tank patrols "" [] met []
+   1099 s  2+9 capacity    pulls 17.0                         kill   50 stand  patrols "" [] met []
+tb +20
+     15 s  9+0 gather_max  pulls 1.0,2.0,3.0,4.0,8.1          kill   68 stand (4303,-5036) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 38 s', 11000504, 51)] met [(11000504, 44)]
+    193 s 10+1 capacity    pulls 10.0,11.0                    kill   58 stand (4159,-5163) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 15', 'at 18 s', 11000565, 32)] met [(11000518, 11), (11000565, 21)]
+    302 s  8+2 full        pulls 11.0,12.0,12.1,268435454.0   kill   86 stand (4129,-5123) tank patrols "" [] met [(11000593, 471)]
+tc +20
+     15 s  9+0 gather_max  pulls 1.0,2.0,3.0,4.0,8.1          kill   68 stand (4304,-5035) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 38 s', 11000504, 51)] met [(11000504, 42)]
+    176 s 10+0 gather_max  pulls 10.0,11.0                    kill   53 stand (4158,-5163) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 15', 'at 32 s', 11000565, 32)] met [(11000565, 36)]
+td +20
+     16 s 17+0 full        pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 kill  120 stand (4305,-5116) party patrols "" [] met []
+    179 s 10+1 capacity    pulls 10.0,11.0                    kill   71 stand (4142,-5152) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 25', 'at 29 s', 11000565, 48)] met [(11000518, 16), (11000565, 33)]
+    352 s  8+0 full        pulls 11.0,12.0,268435454.0        kill  105 stand (4137,-5112) tank patrols "" [] met [(11000593, 369)]
+   1051 s 22+0 full        pulls 16.0,16.1,16.2,16.3,16.4,17.0,268435454.0 kill  110 stand (4236,-5486) tank patrols "" [] met []
+te +20
+     16 s 17+0 full        pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 kill  123 stand (4307,-5128) party patrols "" [] met []
+    194 s 13+0 capacity    pulls 10.0,11.0,11.1               kill   92 stand (4148,-5125) tank patrols "" [] met [(11000565, 53)]
+    308 s  5+0 full        pulls 12.0,268435454.0             kill   77 stand  patrols "" [] met [(11000541, 218)]
+   1008 s 22+0 full        pulls 16.0,16.1,16.2,16.3,16.4,17.0,268435454.0 kill  112 stand (4244,-5487) tank patrols "" [] met []
+tf +20
+     18 s 17+0 full        pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 kill  122 stand (4307,-5124) party patrols "" [] met []
+    252 s 10+1 capacity    pulls 10.0,11.0                    kill   71 stand (4158,-5164) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 15', 'at 43 s', 11000565, 32)] met [(11000518, 6)]
+    343 s  8+1 full        pulls 11.0,12.0,268435454.0        kill   94 stand (4136,-5078) tank patrols "" [] met [(11000565, 26), (11000541, 451)]
+ua +24
+     18 s  9+0 gather_max  pulls 1.0,2.0,3.0,4.0,8.1          kill   98 stand (4310,-5032) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 34 s', 11000504, 51)] met [(11000504, 42)]
+    237 s 10+1 capacity    pulls 10.0,11.0                    kill   74 stand (4158,-5164) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 15', 'at 61 s', 11000565, 32)] met [(11000518, 7)]
+    459 s  3+0 capacity    pulls 11.0                         kill   81 stand  patrols "" [] met []
+    550 s  4+0 capacity    pulls 12.0                         kill   74 stand  patrols "" [] met [(11000541, 263)]
+ub +24
+     15 s  9+0 gather_max  pulls 1.0,2.0,3.0,4.0,8.1          kill   98 stand (4310,-5032) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 28 s', 11000504, 51)] met [(11000504, 40)]
+    251 s 10+0 gather_max  pulls 10.0,11.0                    kill   78 stand (4143,-5152) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 25', 'at 43 s', 11000565, 48)] met [(11000518, 7), (11000565, 38)]
+    513 s  3+6 capacity    pulls 11.0                         kill   74 stand (4140,-5135) tank patrols "" [] met []
+    581 s  5+0 full        pulls 12.0,268435454.0             kill   81 stand  patrols "" [] met [(11000541, 140)]
+uc +24
+     16 s  9+0 gather_max  pulls 1.0,2.0,3.0,4.0,8.1          kill   98 stand (4311,-5032) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 38 s', 11000504, 51)] met [(11000504, 43)]
+    246 s 10+0 gather_max  pulls 10.0,11.0                    kill   76 stand (4142,-5152) party patrols "" [('patrol', 'tank', 4165, -5153, 'moved 25', 'at 50 s', 11000565, 48)] met [(11000565, 45), (11000565, 305)]
+    560 s  4+3 capacity    pulls 12.0                         kill   82 stand (4147,-5094) tank patrols "" [] met []
+    625 s  3+5 capacity    pulls 11.0                         kill   78 stand (4131,-5102) tank patrols "" [] met [(11000541, 271)]
+ud +24
+     17 s  6+0 gather_max  pulls 1.0,2.0,3.0,8.1              kill   76 stand (4312,-5032) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 34 s', 11000504, 51)] met [(11000504, 37)]
+    108 s  3+1 gather_max  pulls 4.0                          kill   56 stand (4285,-5068) party patrols "" [] met []
+    255 s  5+1 gather_max  pulls 10.0                         kill   61 stand (4195,-5061) tank patrols "" [] met [(11000518, 14)]
+    342 s  4+1 capacity    pulls 12.0                         kill   67 stand  patrols "" [] met []
+    392 s  3+4 forced      pulls 11.0                         kill   77 stand (4135,-5093) tank patrols "" [] met [(11000565, 41)]
+    523 s  6+0 full        pulls 11.0,268435454.0             kill   77 stand  patrols "" [] met [(11000541, 241)]
+ue +24
+     18 s  6+0 gather_max  pulls 1.0,2.0,3.0,8.1              kill   76 stand (4311,-5031) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 40 s', 11000504, 51)] met [(11000504, 42)]
+    102 s  5+1 gather_max  pulls 4.0,6.0,8.0                  kill   80 stand (4317,-5064) party patrols "" [] met []
+    267 s  5+1 gather_max  pulls 10.0                         kill   56 stand  patrols "" [] met [(11000518, 14)]
+    391 s  3+2 gather_max  pulls 11.0                         kill   66 stand (4135,-5115) tank patrols "" [] met []
+    417 s  5+3 gather_max  pulls 11.0                         kill   51 stand (4130,-5113) party patrols "" [('patrol', 'tank', 4139, -5110, 'moved 10', 'at 7 s', 11000565, 19)] met []
+    483 s  4+0 capacity    pulls 12.0                         kill   62 stand  patrols "" [] met [(11000541, 278)]
+uf +24
+     15 s  6+0 gather_max  pulls 1.0,2.0,3.0,8.1              kill   76 stand (4311,-5031) party patrols "" [('patrol_none', 'party', 4313, -5033, 'moved 0', 'at 38 s', 11000504, 51)] met [(11000504, 40)]
+    107 s  3+3 gather_max  pulls 4.0                          kill   58 stand (4310,-5004) party patrols "" [] met []
+    339 s  5+1 gather_max  pulls 10.0                         kill   65 stand  patrols "" [] met []
+    407 s  3+2 gather_max  pulls 11.0                         kill   78 stand (4157,-5098) tank patrols "" [] met [(11000565, 21)]
+    539 s  6+0 full        pulls 11.0,268435454.0             kill   81 stand  patrols "" [] met [(11000541, 242)]

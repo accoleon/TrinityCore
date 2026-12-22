@@ -1,0 +1,578 @@
+iu2 ja +20 spawn 12195065 | end 65 wipe None deaths []
+  drawn -13:Frostfang -13:Frostfang -13:Frostfang +0:Avatar | yd from the tank at the tag {'Resto': 13, 'Feral': 9, 'Arms': 9, 'Outlaw': 9}
+  TOMB lands 10.9: held {'Feral': 4.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 10, 'Feral': 10, 'Arms': 6, 'Outlaw': 1} Avatar-tank 20 | tank hp 100
+      tomb first 0.1 last 2.3 broken {'Outlaw': 562, 'Arms': 207, 'Feral': 136, 'Brew': 23}
+      tomb first 0.1 last 3.3 broken {'Outlaw': 415, 'Arms': 241, 'Feral': 170, 'Brew': 102}
+      tomb first 0.1 last 4.9 broken {'Feral': 429, 'Arms': 409, 'Brew': 77, 'Outlaw': 13}
+      tomb first 0.1 last 0.2 {'Arms': 36, 'Feral': 35, 'Outlaw': 3}
+      tomb first 0.1 last 3.8 broken {'Arms': 551, 'Feral': 262, 'Brew': 101, 'Outlaw': 13}
+  TOMB lands 29.8: held {'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 1, 'Feral': 7, 'Arms': 7, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.2 last 1.4 broken {'Arms': 453, 'Outlaw': 293, 'Feral': 148, 'Resto': 31, 'Brew': 3}
+      tomb first 0.4 last 3.0 broken {'Arms': 485, 'Feral': 310, 'Brew': 98, 'Resto': 31, 'Outlaw': 4}
+      tomb first 0.4 last 2.4 broken {'Arms': 456, 'Outlaw': 254, 'Feral': 155, 'Brew': 32, 'Resto': 32}
+      tomb first 0.4 last 2.4 broken {'Arms': 388, 'Outlaw': 319, 'Feral': 170, 'Resto': 30, 'Brew': 21}
+      tomb first 0.4 last 3.6 broken {'Arms': 412, 'Feral': 316, 'Outlaw': 87, 'Brew': 66, 'Resto': 47}
+  TOMB lands 53.1: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 4.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 11, 'Arms': 11, 'Outlaw': 12} Avatar-tank 5 | tank hp 100
+      tomb first 0.1 last 2.4 broken {'Outlaw': 658, 'Feral': 142, 'Arms': 75, 'Resto': 32, 'Brew': 21}
+      tomb first 0.1 last 2.4 broken {'Outlaw': 661, 'Feral': 145, 'Arms': 85, 'Brew': 21, 'Resto': 16}
+      tomb first 0.1 last 2.1 broken {'Outlaw': 576, 'Arms': 195, 'Feral': 120, 'Brew': 21, 'Resto': 16}
+      tomb first 0.4 last 4.1 broken {'Outlaw': 548, 'Brew': 203, 'Feral': 109, 'Resto': 34, 'Arms': 33}
+      tomb first 0.4 last 5.2 broken {'Outlaw': 323, 'Arms': 260, 'Feral': 177, 'Brew': 85, 'Resto': 83}
+  PULVERIZE begins 14.8, yd from the Avatar at its end {'Brew': 23, 'Resto': 22, 'Feral': 25, 'Arms': 25, 'Outlaw': 30} hits []
+  PULVERIZE begins 44.1, yd from the Avatar at its end {'Brew': 14, 'Resto': 18, 'Feral': 16, 'Arms': 16, 'Outlaw': 16} hits []
+iu2 ja +20 spawn 12195086 | end None wipe 84 deaths [(19, 'Feral'), (83, 'Outlaw'), (84, 'Resto'), (93, 'Arms'), (114, 'Brew')]
+  drawn -11:Mauler -11:Mauler -4:Frostfang -4:Frostfang +0:Rumbler +0:Revenant +0:Avatar +8:Squall | yd from the tank at the tag {'Resto': 40, 'Feral': 41, 'Arms': 25, 'Outlaw': 26}
+  TOMB lands 10.4: held {'Arms': 4.0, 'Feral': 8.0, 'Resto': 8.0, 'Brew': 12.0, 'Outlaw': 8.0} yd {'Resto': 18, 'Feral': 15, 'Arms': 14, 'Outlaw': 36} Avatar-tank 10 | tank hp 96
+      tomb first 0.0 last 4.4 broken {'Arms': 602, 'Brew': 238, 'Feral': 87}
+      tomb first 0.0 last 7.4 {'Feral': 372, 'Brew': 190, 'Arms': 177, 'Outlaw': 7}
+      tomb first 0.0 last 8.1 broken {'Feral': 546, 'Arms': 267, 'Brew': 111, 'Outlaw': 3}
+      tomb first 0.3 last 14.0 broken {'Brew': 772, 'Resto': 81, 'Arms': 55, 'Feral': 20}
+      tomb first 6.7 last 8.1 broken {'Outlaw': 928}
+  TOMB lands 33.9: held {'Arms': 2.0, 'Resto': 2.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 14, 'Arms': 9, 'Outlaw': 11} Avatar-tank 5 | tank hp 100
+      tomb first 0.3 last 3.6 broken {'Outlaw': 426, 'Brew': 286, 'Arms': 128, 'Resto': 88}
+      tomb first 0.4 last 3.4 broken {'Arms': 529, 'Outlaw': 202, 'Brew': 137, 'Resto': 60}
+      tomb first 0.5 last 3.6 broken {'Brew': 695, 'Arms': 153, 'Outlaw': 51, 'Resto': 29}
+      tomb first 0.5 last 4.6 broken {'Brew': 417, 'Arms': 338, 'Outlaw': 143, 'Resto': 30}
+  TOMB lands 53.4: held {'Arms': 0.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 6.0} yd {'Resto': 4, 'Feral': 16, 'Arms': 5, 'Outlaw': 6} Avatar-tank 3 | tank hp 95
+      tomb first 0.2 last 6.1 broken {'Arms': 441, 'Outlaw': 220, 'Brew': 199, 'Resto': 67}
+      tomb first 0.2 last 3.3 broken {'Arms': 469, 'Brew': 433, 'Resto': 19, 'Outlaw': 7}
+      tomb first 0.2 last 5.1 broken {'Arms': 587, 'Outlaw': 173, 'Brew': 120, 'Resto': 48}
+  TOMB lands 73.2: held {'Arms': 2.0, 'Resto': 10.0, 'Brew': 2.0, 'Outlaw': 6.0} yd {'Resto': 5, 'Feral': 35, 'Arms': 4, 'Outlaw': 5} Avatar-tank 6 | tank hp 100
+      tomb first 0.0 last 10.8 {'Arms': 469, 'Brew': 256, 'Resto': 64, 'Outlaw': 9}
+      tomb first 0.1 last 3.0 broken {'Arms': 564, 'Outlaw': 237, 'Brew': 108, 'Resto': 18}
+      tomb first 0.1 last 6.9 broken {'Outlaw': 587, 'Arms': 172, 'Brew': 145, 'Resto': 23}
+      tomb first 1.0 last 2.1 {'Arms': 185, 'Outlaw': 144, 'Resto': 38, 'Brew': 10}
+  PULVERIZE begins 14.4, yd from the Avatar at its end {'Brew': 6, 'Resto': 10, 'Feral': 9, 'Arms': 28, 'Outlaw': 31} hits [('Resto', '54%', '-> 44', ''), ('Feral', '97%', '-> 1', ''), ('Brew', '78%', '-> 95', '')]
+  PULVERIZE begins 44.4, yd from the Avatar at its end {'Brew': 16, 'Resto': 18, 'Feral': 9, 'Arms': 16, 'Outlaw': 16} hits []
+  PULVERIZE begins 77.2, yd from the Avatar at its end {'Brew': 16, 'Resto': 6, 'Feral': 31, 'Arms': 16, 'Outlaw': 13} hits [('Outlaw', '52%', '-> 7', ''), ('Resto', '81%', '-> 15', '')]
+  first death Feral at 18.8: last 8 s [(('Avatar', 1240280), 90), (('Avatar', 1241464), 25), (('Rumbler', 1296519), 23)] hp ['-10:100', '-8:93', '-7:100', '-6:100', '-5:100', '-4:100', '-3:100', '-2:97', '-1:100', '0:0']
+iu2 jb +20 spawn 12195065 | end 85 wipe None deaths []
+  drawn -23:Frostfang -23:Frostfang -23:Frostfang -18:Mauler -18:Mauler +0:Avatar | yd from the tank at the tag {'Resto': 3, 'Feral': 7, 'Arms': 8, 'Outlaw': 10}
+  TOMB lands 9.8: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 2, 'Feral': 9, 'Arms': 10, 'Outlaw': 14} Avatar-tank 18 | tank hp 95
+      tomb first 0.1 last 3.0 broken {'Feral': 448, 'Arms': 357, 'Brew': 119, 'Outlaw': 3}
+      tomb first 0.1 last 3.2 broken {'Feral': 530, 'Arms': 367, 'Brew': 30}
+      tomb first 0.1 last 3.2 broken {'Brew': 338, 'Feral': 260, 'Arms': 256, 'Resto': 66, 'Outlaw': 7}
+      tomb first 0.1 last 2.7 broken {'Feral': 895, 'Brew': 18, 'Arms': 15}
+      tomb first 0.2 last 2.7 broken {'Outlaw': 644, 'Feral': 283}
+  TOMB lands 27.5: held {'Arms': 0.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 5, 'Feral': 7, 'Arms': 8, 'Outlaw': 7} Avatar-tank 7 | tank hp 99
+      tomb first 0.1 last 2.8 broken {'Arms': 450, 'Feral': 210, 'Outlaw': 164, 'Brew': 88, 'Resto': 15}
+      tomb first 0.2 last 2.4 broken {'Arms': 377, 'Feral': 284, 'Brew': 181, 'Outlaw': 86}
+      tomb first 0.2 last 2.2 broken {'Outlaw': 345, 'Feral': 287, 'Arms': 225, 'Brew': 70}
+      tomb first 0.2 last 3.2 broken {'Arms': 489, 'Feral': 390, 'Brew': 49}
+  TOMB lands 52.7: held {'Feral': 2.0} yd {'Resto': 5, 'Feral': 8, 'Arms': 6, 'Outlaw': 8} Avatar-tank 3 | tank hp 98
+      tomb first 0.1 last 1.5 broken {'Outlaw': 601, 'Brew': 133, 'Arms': 133, 'Resto': 48, 'Feral': 12}
+      tomb first 0.1 last 1.4 broken {'Outlaw': 756, 'Arms': 89, 'Feral': 40, 'Brew': 26, 'Resto': 15}
+      tomb first 0.2 last 2.0 broken {'Outlaw': 514, 'Arms': 283, 'Brew': 123, 'Feral': 8}
+      tomb first 0.2 last 2.1 broken {'Outlaw': 687, 'Arms': 140, 'Brew': 59, 'Feral': 26, 'Resto': 15}
+      tomb first 0.2 last 2.0 broken {'Brew': 418, 'Outlaw': 351, 'Arms': 158}
+  TOMB lands 82.1: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 6.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 10, 'Feral': 12, 'Arms': 9, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.1 last 5.2 broken {'Feral': 310, 'Arms': 298, 'Brew': 147, 'Outlaw': 137, 'Resto': 36}
+      tomb first 0.1 last 3.9 broken {'Outlaw': 371, 'Brew': 265, 'Arms': 230, 'Feral': 58, 'Resto': 4}
+      tomb first 0.1 last 3.3 broken {'Arms': 524, 'Outlaw': 167, 'Feral': 141, 'Brew': 87, 'Resto': 9}
+      tomb first 0.1 last 2.9 broken {'Arms': 419, 'Outlaw': 262, 'Feral': 127, 'Brew': 116, 'Resto': 4}
+      tomb first 2.3 last 6.8 broken {'Arms': 472, 'Outlaw': 233, 'Brew': 165, 'Feral': 57, 'Resto': 1}
+  PULVERIZE begins 13.8, yd from the Avatar at its end {'Brew': 16, 'Resto': 20, 'Feral': 16, 'Arms': 17, 'Outlaw': 19} hits []
+  PULVERIZE begins 43.7, yd from the Avatar at its end {'Brew': 15, 'Resto': 18, 'Feral': 16, 'Arms': 16, 'Outlaw': 17} hits []
+  PULVERIZE begins 73.1, yd from the Avatar at its end {'Brew': 17, 'Resto': 18, 'Feral': 16, 'Arms': 16, 'Outlaw': 16} hits []
+iu2 jb +20 spawn 12195086 | end 110 wipe None deaths []
+  drawn -9:Mauler -9:Mauler -5:Frostfang -5:Frostfang +0:Rumbler +0:Revenant +0:Avatar | yd from the tank at the tag {'Resto': 64, 'Feral': 23, 'Arms': 53, 'Outlaw': 26}
+  TOMB lands 9.8: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 14.0, 'Brew': 6.0, 'Outlaw': 4.0} yd {'Resto': 34, 'Feral': 13, 'Arms': 34, 'Outlaw': 24} Avatar-tank 9 | tank hp 100
+      tomb first 0.0 last 6.4 broken {'Brew': 515, 'Feral': 397, 'Resto': 16}
+      tomb first 0.0 last 1.9 {'Outlaw': 103, 'Feral': 67, 'Brew': 60}
+      tomb first 0.3 last 15.6 broken {'Arms': 441, 'Outlaw': 289, 'Brew': 130, 'Resto': 68}
+      tomb first 0.3 last 3.3 {'Outlaw': 113, 'Arms': 65, 'Resto': 4}
+      tomb first 0.9 last 5.1 broken {'Outlaw': 684, 'Arms': 190, 'Feral': 54}
+  TOMB lands 29.0: held {'Arms': 4.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 6, 'Feral': 8, 'Arms': 10, 'Outlaw': 8} Avatar-tank 8 | tank hp 100
+      tomb first 0.3 last 5.3 broken {'Feral': 443, 'Brew': 366, 'Outlaw': 71, 'Arms': 47}
+      tomb first 0.5 last 4.3 broken {'Feral': 365, 'Arms': 327, 'Outlaw': 148, 'Brew': 88}
+      tomb first 0.5 last 2.5 broken {'Arms': 360, 'Outlaw': 304, 'Feral': 241, 'Brew': 22}
+      tomb first 0.5 last 3.1 broken {'Feral': 559, 'Arms': 229, 'Outlaw': 119, 'Brew': 21}
+      tomb first 0.5 last 4.5 broken {'Arms': 473, 'Outlaw': 268, 'Feral': 158, 'Brew': 29}
+  TOMB lands 53.8: held {'Arms': 0.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 2, 'Feral': 9, 'Arms': 6, 'Outlaw': 9} Avatar-tank 6 | tank hp 82
+      tomb first 0.0 last 4.0 broken {'Arms': 322, 'Feral': 238, 'Outlaw': 183, 'Brew': 161, 'Resto': 24}
+      tomb first 0.0 last 3.8 broken {'Arms': 480, 'Feral': 155, 'Brew': 147, 'Outlaw': 127, 'Resto': 19}
+      tomb first 0.0 last 2.6 broken {'Outlaw': 370, 'Feral': 273, 'Arms': 210, 'Brew': 56, 'Resto': 19}
+      tomb first 0.0 last 3.6 broken {'Arms': 658, 'Feral': 138, 'Brew': 99, 'Resto': 19, 'Outlaw': 13}
+  TOMB lands 84.1: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 10.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 49, 'Feral': 3, 'Arms': 4, 'Outlaw': 3} Avatar-tank 35 | tank hp 100
+      tomb first 0.1 last 4.5 broken {'Arms': 357, 'Outlaw': 260, 'Feral': 210, 'Brew': 101}
+      tomb first 0.1 last 2.1 broken {'Arms': 510, 'Outlaw': 332, 'Feral': 54, 'Brew': 32}
+      tomb first 0.2 last 10.5 broken {'Arms': 697, 'Resto': 130, 'Feral': 101}
+      tomb first 0.3 last 3.0 broken {'Arms': 718, 'Outlaw': 136, 'Feral': 49, 'Brew': 24}
+      tomb first 0.3 last 4.0 broken {'Arms': 381, 'Outlaw': 270, 'Feral': 184, 'Brew': 92}
+  TOMB lands 105.8: held {'Resto': 2.0, 'Brew': 2.0} yd {'Resto': 3, 'Feral': 12, 'Arms': 10, 'Outlaw': 12} Avatar-tank 6 | tank hp 100
+      tomb first 0.2 last 2.8 broken {'Arms': 347, 'Outlaw': 218, 'Feral': 166, 'Brew': 139, 'Resto': 57}
+      tomb first 0.2 last 3.3 broken {'Arms': 408, 'Outlaw': 183, 'Feral': 139, 'Brew': 122, 'Resto': 76}
+      tomb first 0.2 last 1.5 broken {'Arms': 432, 'Outlaw': 405, 'Brew': 40, 'Resto': 38, 'Feral': 13}
+      tomb first 0.2 last 1.8 broken {'Outlaw': 717, 'Arms': 138, 'Brew': 52, 'Feral': 20}
+      tomb first 0.2 last 1.2 broken {'Outlaw': 560, 'Arms': 276, 'Feral': 51, 'Brew': 41}
+  PULVERIZE begins 15.9, yd from the Avatar at its end {'Brew': 22, 'Resto': 30, 'Feral': 32, 'Arms': 33, 'Outlaw': 39} hits []
+  PULVERIZE begins 44.8, yd from the Avatar at its end {'Brew': 16, 'Resto': 16, 'Feral': 17, 'Arms': 17, 'Outlaw': 17} hits []
+  PULVERIZE begins 75.1, yd from the Avatar at its end {'Brew': 25, 'Resto': 18, 'Feral': 35, 'Arms': 36, 'Outlaw': 57} hits []
+iu2 jc +20 spawn 12195065 | end 75 wipe None deaths []
+  drawn +0:Avatar +4:Mauler +4:Mauler | yd from the tank at the tag {'Resto': 21, 'Feral': 17, 'Arms': 17, 'Outlaw': 13}
+  TOMB lands 8.1: held {'Feral': 2.0, 'Resto': 4.0, 'Outlaw': 2.0} yd {'Resto': 5, 'Feral': 7, 'Arms': 6, 'Outlaw': 6} Avatar-tank 5 | tank hp 100
+      tomb first 0.3 last 4.0 broken {'Outlaw': 406, 'Arms': 320, 'Feral': 124, 'Brew': 78}
+      tomb first 0.3 last 1.8 broken {'Brew': 433, 'Outlaw': 414, 'Feral': 70, 'Arms': 11}
+      tomb first 0.3 last 1.8 broken {'Outlaw': 419, 'Arms': 340, 'Brew': 93, 'Feral': 75}
+      tomb first 0.3 last 2.2 broken {'Outlaw': 615, 'Brew': 114, 'Arms': 107, 'Feral': 92}
+      tomb first 0.3 last 2.0 broken {'Outlaw': 640, 'Brew': 112, 'Feral': 95, 'Arms': 81}
+  TOMB lands 29.6: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 10.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 10, 'Arms': 8, 'Outlaw': 12} Avatar-tank 6 | tank hp 100
+      tomb first 0.3 last 10.6 broken {'Feral': 346, 'Brew': 339, 'Arms': 125, 'Outlaw': 87, 'Resto': 31}
+      tomb first 0.3 last 4.8 broken {'Feral': 258, 'Brew': 254, 'Arms': 205, 'Outlaw': 146, 'Resto': 64}
+      tomb first 0.3 last 5.8 broken {'Brew': 422, 'Feral': 266, 'Outlaw': 148, 'Arms': 61, 'Resto': 31}
+      tomb first 0.3 last 2.2 broken {'Arms': 575, 'Outlaw': 134, 'Resto': 97, 'Brew': 73, 'Feral': 48}
+      tomb first 0.3 last 3.8 broken {'Arms': 443, 'Outlaw': 199, 'Feral': 146, 'Brew': 139}
+  TOMB lands 53.2: held {'Resto': 6.0, 'Outlaw': 2.0} yd {'Resto': 55, 'Feral': 7, 'Arms': 9, 'Outlaw': 10} Avatar-tank 7 | tank hp 100
+      tomb first 0.0 last 1.6 broken {'Arms': 603, 'Outlaw': 220, 'Feral': 80, 'Brew': 24}
+      tomb first 0.0 last 2.3 broken {'Arms': 564, 'Outlaw': 256, 'Feral': 77, 'Brew': 31}
+      tomb first 0.0 last 1.7 broken {'Arms': 702, 'Brew': 120, 'Outlaw': 106}
+      tomb first 0.0 last 1.3 broken {'Arms': 532, 'Outlaw': 246, 'Feral': 125, 'Brew': 24}
+      tomb first 4.3 last 7.6 broken {'Arms': 435, 'Feral': 234, 'Outlaw': 186, 'Resto': 72}
+  TOMB lands 70.4: held {'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 11, 'Arms': 8, 'Outlaw': 10} Avatar-tank 4 | tank hp 100
+      tomb first 0.1 last 2.9 broken {'Arms': 557, 'Brew': 189, 'Feral': 101, 'Resto': 76, 'Outlaw': 3}
+      tomb first 0.1 last 0.8 {'Arms': 229, 'Outlaw': 165, 'Feral': 59, 'Brew': 10}
+      tomb first 0.1 last 2.1 broken {'Arms': 517, 'Outlaw': 170, 'Brew': 106, 'Feral': 91, 'Resto': 45}
+      tomb first 0.1 last 2.6 broken {'Arms': 317, 'Outlaw': 280, 'Feral': 190, 'Brew': 95, 'Resto': 46}
+      tomb first 0.1 last 2.6 broken {'Outlaw': 352, 'Arms': 238, 'Feral': 176, 'Brew': 132, 'Resto': 30}
+  PULVERIZE begins 15.4, yd from the Avatar at its end {'Brew': 15, 'Resto': 18, 'Feral': 16, 'Arms': 15, 'Outlaw': 16} hits []
+  PULVERIZE begins 44.2, yd from the Avatar at its end {'Brew': 18, 'Resto': 62, 'Feral': 15, 'Arms': 20, 'Outlaw': 24} hits []
+  PULVERIZE begins 74.4, yd from the Avatar at its end {'Brew': 5, 'Resto': 6, 'Feral': 5, 'Arms': 4, 'Outlaw': 2} hits []
+iu2 jc +20 spawn 12195086 | end None wipe 32 deaths [(22, 'Brew'), (27, 'Arms'), (32, 'Resto'), (38, 'Feral'), (59, 'Outlaw'), (98, 'Brew')]
+  drawn -23:Mauler -23:Mauler -15:Frostfang -15:Frostfang +0:Rumbler +0:Revenant +0:Avatar +11:Squall | yd from the tank at the tag {'Resto': 18, 'Feral': 2, 'Arms': 6, 'Outlaw': 10}
+  TOMB lands 10.7: held {'Arms': 8.0, 'Feral': 10.0, 'Resto': 8.0, 'Brew': 10.0, 'Outlaw': 10.0} yd {'Resto': 43, 'Feral': 42, 'Arms': 40, 'Outlaw': 40} Avatar-tank 20 | tank hp 85
+      tomb first 0.3 last 10.4 broken {'Outlaw': 387, 'Arms': 245, 'Feral': 216, 'Resto': 79}
+      tomb first 0.3 last 9.8 broken {'Arms': 504, 'Outlaw': 236, 'Resto': 95, 'Feral': 93}
+      tomb first 0.3 last 10.5 broken {'Outlaw': 319, 'Arms': 303, 'Feral': 226, 'Resto': 79}
+      tomb first 0.3 last 9.3 broken {'Arms': 509, 'Outlaw': 259, 'Resto': 112, 'Feral': 48}
+      tomb first 1.1 last 11.0 {'Brew': 639}
+  TOMB lands 32.4: held {'Brew': 4.0, 'Outlaw': 8.0} yd {'Resto': 6, 'Feral': 0, 'Arms': 5, 'Outlaw': 3} Avatar-tank 1 | tank hp 97
+      tomb first 0.6 last 5.3 broken {'Outlaw': 545, 'Feral': 258, 'Brew': 124}
+      tomb first 0.7 last 8.5 broken {'Outlaw': 732, 'Brew': 188, 'Feral': 8}
+      tomb first 0.7 last 1.4 {'Outlaw': 168}
+  PULVERIZE begins 14.7, yd from the Avatar at its end {'Brew': 6, 'Resto': 37, 'Feral': 36, 'Arms': 34, 'Outlaw': 34} hits [('Brew', '84%', '-> 84', '')]
+  first death Brew at 22.5: last 8 s [((0, 124255), 92), (('Mauler', 0), 21), (('Avatar', 1241464), 19), (('Avatar', 1240280), 15), (('Frostfang', 0), 13), (('Rumbler', 1296519), 11)] hp ['-10:81', '-9:62', '-8:64', '-7:63', '-6:68', '-5:100', '-4:100', '-3:72', '-2:69', '-1:18', '-0:0']
+iu2 jd +20 spawn 12195065 | end None wipe 55 deaths [(50, 'Brew'), (54, 'Arms'), (55, 'Feral'), (62, 'Resto'), (99, 'Brew'), (100, 'Outlaw')]
+  drawn -30:Mauler -25:Rumbler -25:Mauler -25:Revenant -22:Frostfang -22:Frostfang -22:Frostfang +0:Avatar +3:Mauler +3:Mauler | yd from the tank at the tag {'Resto': 25, 'Feral': 23, 'Arms': 18, 'Outlaw': 16}
+  TOMB lands 11.1: held {'Arms': 2.0, 'Feral': 2.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 3, 'Feral': 5, 'Arms': 7, 'Outlaw': 9} Avatar-tank 4 | tank hp 100
+      tomb first 0.1 last 2.0 broken {'Brew': 379, 'Arms': 306, 'Outlaw': 172, 'Feral': 70}
+      tomb first 0.1 last 3.5 broken {'Arms': 308, 'Outlaw': 240, 'Feral': 176, 'Brew': 128, 'Resto': 75}
+      tomb first 0.1 last 5.4 broken {'Outlaw': 391, 'Feral': 277, 'Brew': 144, 'Arms': 91, 'Resto': 25}
+      tomb first 0.1 last 5.1 broken {'Arms': 384, 'Feral': 328, 'Brew': 165, 'Resto': 47, 'Outlaw': 3}
+      tomb first 0.1 last 3.8 broken {'Arms': 313, 'Outlaw': 311, 'Feral': 186, 'Brew': 112, 'Resto': 5}
+  TOMB lands 28.6: held {'Arms': 0.0, 'Resto': 14.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 9, 'Arms': 9, 'Outlaw': 9} Avatar-tank 6 | tank hp 100
+      tomb first 0.2 last 14.2 {'Brew': 475, 'Arms': 124, 'Resto': 120, 'Feral': 60, 'Outlaw': 54}
+      tomb first 0.2 last 3.9 broken {'Feral': 327, 'Outlaw': 292, 'Arms': 225, 'Brew': 83}
+      tomb first 0.2 last 3.2 broken {'Arms': 726, 'Brew': 122, 'Feral': 70, 'Outlaw': 10}
+      tomb first 0.2 last 2.0 broken {'Feral': 605, 'Outlaw': 150, 'Arms': 130, 'Brew': 43}
+  TOMB lands 52.4: held {'Feral': 2.0, 'Resto': 8.0, 'Brew': 16.0, 'Outlaw': 4.0} yd {'Resto': 44, 'Feral': 6, 'Arms': 9, 'Outlaw': 27} Avatar-tank 16 | tank hp 63
+      tomb first 0.0 last 1.9 {'Brew': 24, 'Feral': 21, 'Arms': 17, 'Resto': 15}
+      tomb first 0.8 last 16.5 {'Brew': 442, 'Outlaw': 62, 'Resto': 30, 'Arms': 17, 'Feral': 14}
+      tomb first 2.2 last 5.2 {'Outlaw': 185}
+      tomb first 8.1 last 9.4 {'Resto': 30}
+  PULVERIZE begins 15.1, yd from the Avatar at its end {'Brew': 15, 'Resto': 16, 'Feral': 16, 'Arms': 17, 'Outlaw': 16} hits []
+  PULVERIZE begins 43.4, yd from the Avatar at its end {'Brew': 3, 'Resto': 41, 'Feral': 34, 'Arms': 39, 'Outlaw': 43} hits [('Brew', '45%', '-> 41', '')]
+  first death Brew at 49.7: last 8 s [((0, 124255), 130), (('Mauler', 0), 48), (('Frostfang', 0), 31), (('Squall', 1252825), 24), (('Avatar', 0), 23), (('Rumbler', 0), 21)] hp ['-10:71', '-9:64', '-8:54', '-7:65', '-6:48', '-5:90', '-4:66', '-3:72', '-2:41', '-1:31', '-1:23']
+iu2 jd +20 spawn 12195086 | end None wipe None deaths []
+  drawn -43:Mauler -43:Mauler -38:Frostfang -38:Frostfang +0:Rumbler +0:Revenant +0:Avatar +9:Squall | yd from the tank at the tag {'Resto': 41, 'Feral': 35, 'Arms': 39, 'Outlaw': 39}
+  TOMB lands 9.0: held {'Feral': 6.0, 'Resto': 6.0, 'Brew': 6.0, 'Outlaw': 6.0} yd {'Resto': 29, 'Feral': 30, 'Arms': 30, 'Outlaw': 30} Avatar-tank 24 | tank hp 100
+      tomb first 0.1 last 7.2 broken {'Arms': 466, 'Brew': 371, 'Outlaw': 38, 'Resto': 29, 'Feral': 24}
+      tomb first 0.2 last 7.3 broken {'Feral': 459, 'Arms': 211, 'Outlaw': 207, 'Resto': 42, 'Brew': 8}
+      tomb first 0.2 last 6.3 broken {'Feral': 380, 'Arms': 248, 'Outlaw': 235, 'Resto': 58, 'Brew': 7}
+      tomb first 0.2 last 6.2 broken {'Feral': 306, 'Arms': 279, 'Outlaw': 276, 'Resto': 58, 'Brew': 8}
+  TOMB lands 28.9: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 4.0, 'Outlaw': 2.0} yd {'Resto': 1, 'Feral': 5, 'Arms': 4, 'Outlaw': 3} Avatar-tank 3 | tank hp 93
+      tomb first 0.2 last 2.0 broken {'Arms': 566, 'Outlaw': 141, 'Brew': 121, 'Feral': 99}
+      tomb first 0.2 last 2.7 {'Arms': 455, 'Outlaw': 174, 'Feral': 119, 'Brew': 60}
+      tomb first 0.2 last 5.2 broken {'Arms': 303, 'Feral': 218, 'Outlaw': 207, 'Brew': 165, 'Resto': 34}
+      tomb first 0.2 last 5.2 broken {'Outlaw': 259, 'Arms': 233, 'Brew': 209, 'Feral': 173, 'Resto': 53}
+      tomb first 0.3 last 3.2 broken {'Brew': 476, 'Arms': 197, 'Outlaw': 175, 'Feral': 63, 'Resto': 17}
+  TOMB lands 46.6: held {'Arms': 2.0, 'Resto': 2.0, 'Brew': 8.0, 'Outlaw': 4.0} yd {'Resto': 20, 'Feral': 25, 'Arms': 14, 'Outlaw': 20} Avatar-tank 2 | tank hp 100
+      tomb first 0.0 last 3.4 broken {'Arms': 904, 'Feral': 24}
+      tomb first 0.0 last 3.4 broken {'Arms': 659, 'Outlaw': 245, 'Feral': 23}
+      tomb first 0.1 last 4.0 {'Outlaw': 540, 'Arms': 49}
+      tomb first 0.3 last 8.3 broken {'Feral': 500, 'Brew': 283, 'Resto': 93, 'Arms': 52}
+  TOMB lands 68.1: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 2, 'Feral': 5, 'Arms': 3, 'Outlaw': 4} Avatar-tank 2 | tank hp 100
+      tomb first 0.1 last 2.8 broken {'Feral': 463, 'Arms': 332, 'Outlaw': 104, 'Brew': 29}
+      tomb first 0.2 last 2.4 broken {'Outlaw': 382, 'Feral': 238, 'Arms': 198, 'Brew': 65, 'Resto': 43}
+      tomb first 0.2 last 3.9 broken {'Feral': 462, 'Outlaw': 182, 'Arms': 172, 'Brew': 70, 'Resto': 43}
+      tomb first 0.2 last 4.5 broken {'Feral': 522, 'Outlaw': 265, 'Brew': 59, 'Resto': 45, 'Arms': 37}
+      tomb first 0.2 last 3.9 broken {'Feral': 398, 'Outlaw': 259, 'Arms': 173, 'Resto': 57, 'Brew': 41}
+  TOMB lands 89.1: held {'Arms': 6.0, 'Feral': 2.0, 'Resto': 4.0} yd {'Resto': 6, 'Feral': 7, 'Arms': 53, 'Outlaw': 3} Avatar-tank 6 | tank hp 96
+      tomb first 0.1 last 6.0 broken {'Arms': 928}
+      tomb first 0.3 last 1.3 broken {'Outlaw': 768, 'Brew': 106, 'Feral': 35, 'Resto': 19}
+      tomb first 0.3 last 1.8 broken {'Outlaw': 759, 'Feral': 96, 'Brew': 39, 'Resto': 34}
+      tomb first 0.3 last 6.0 broken {'Feral': 516, 'Outlaw': 271, 'Brew': 108, 'Resto': 33}
+      tomb first 0.3 last 3.7 broken {'Feral': 435, 'Outlaw': 314, 'Brew': 129, 'Resto': 50}
+  PULVERIZE begins 14.5, yd from the Avatar at its end {'Brew': 16, 'Resto': 14, 'Feral': 17, 'Arms': 18, 'Outlaw': 20} hits []
+  PULVERIZE begins 50.4, yd from the Avatar at its end {'Brew': 2, 'Resto': 18, 'Feral': 16, 'Arms': 18, 'Outlaw': 16} hits [('Brew', '65%', '-> 76', '')]
+  PULVERIZE begins 80.0, yd from the Avatar at its end {'Brew': 20, 'Resto': 16, 'Feral': 15, 'Arms': 32, 'Outlaw': 16} hits []
+iu2 je +20 spawn 12195065 | end 77 wipe None deaths []
+  drawn -29:Mauler -25:Rumbler -25:Mauler -25:Revenant -21:Frostfang -21:Frostfang -21:Frostfang -20:Mauler -20:Mauler +0:Avatar | yd from the tank at the tag {'Resto': 75, 'Feral': 18, 'Arms': 14, 'Outlaw': 17}
+  TOMB lands 10.8: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 6, 'Feral': 5, 'Arms': 5, 'Outlaw': 6} Avatar-tank 6 | tank hp 98
+      tomb first 0.2 last 3.3 broken {'Arms': 586, 'Feral': 197, 'Outlaw': 63, 'Brew': 50, 'Resto': 33}
+      tomb first 0.2 last 2.9 broken {'Brew': 330, 'Feral': 269, 'Arms': 229, 'Outlaw': 99}
+      tomb first 0.2 last 5.1 broken {'Outlaw': 491, 'Arms': 176, 'Feral': 141, 'Brew': 104, 'Resto': 15}
+      tomb first 0.2 last 4.0 broken {'Outlaw': 392, 'Arms': 265, 'Feral': 135, 'Brew': 103, 'Resto': 32}
+      tomb first 0.2 last 3.5 broken {'Outlaw': 496, 'Feral': 184, 'Arms': 176, 'Brew': 57, 'Resto': 15}
+  TOMB lands 29.3: held {'Arms': 0.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 4, 'Feral': 6, 'Arms': 6, 'Outlaw': 7} Avatar-tank 6 | tank hp 71
+      tomb first 0.0 last 4.1 broken {'Arms': 467, 'Outlaw': 195, 'Feral': 156, 'Brew': 95, 'Resto': 15}
+      tomb first 0.0 last 5.1 broken {'Arms': 540, 'Outlaw': 193, 'Feral': 129, 'Brew': 66}
+      tomb first 0.0 last 3.6 broken {'Arms': 477, 'Brew': 220, 'Outlaw': 186, 'Feral': 44}
+      tomb first 0.0 last 3.3 broken {'Outlaw': 462, 'Feral': 199, 'Arms': 190, 'Brew': 77}
+  TOMB lands 53.0: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 4.0, 'Brew': 2.0} yd {'Resto': 3, 'Feral': 9, 'Arms': 9, 'Outlaw': 9} Avatar-tank 6 | tank hp 100
+      tomb first 0.2 last 2.9 broken {'Outlaw': 477, 'Arms': 316, 'Resto': 73, 'Feral': 35, 'Brew': 26}
+      tomb first 0.2 last 4.5 broken {'Outlaw': 443, 'Feral': 276, 'Arms': 134, 'Resto': 75}
+      tomb first 0.2 last 2.1 broken {'Outlaw': 593, 'Arms': 197, 'Brew': 80, 'Resto': 37, 'Feral': 20}
+      tomb first 0.2 last 2.1 broken {'Outlaw': 614, 'Arms': 179, 'Brew': 80, 'Feral': 35, 'Resto': 20}
+      tomb first 0.2 last 1.2 broken {'Outlaw': 562, 'Arms': 237, 'Feral': 66, 'Resto': 40, 'Brew': 21}
+  PULVERIZE begins 14.7, yd from the Avatar at its end {'Brew': 16, 'Resto': 18, 'Feral': 17, 'Arms': 16, 'Outlaw': 16} hits []
+  PULVERIZE begins 43.1, yd from the Avatar at its end {'Brew': 15, 'Resto': 15, 'Feral': 19, 'Arms': 19, 'Outlaw': 19} hits []
+  PULVERIZE begins 71.7, yd from the Avatar at its end {'Brew': 17, 'Resto': 18, 'Feral': 16, 'Arms': 16, 'Outlaw': 16} hits []
+iu2 je +20 spawn 12195086 | end None wipe 105 deaths [(79, 'Feral'), (96, 'Arms'), (105, 'Resto'), (106, 'Outlaw'), (110, 'Brew')]
+  drawn -31:Mauler -31:Mauler -28:Rumbler -28:Revenant -24:Frostfang -24:Frostfang +0:Rumbler +0:Revenant +0:Avatar | yd from the tank at the tag {'Resto': 42, 'Feral': 2, 'Arms': 168, 'Outlaw': 107}
+  TOMB lands 9.8: held {'Feral': 2.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 9, 'Arms': 132, 'Outlaw': 13} Avatar-tank 8 | tank hp 100
+      tomb first 0.2 last 3.0 broken {'Outlaw': 670, 'Feral': 224, 'Brew': 34}
+      tomb first 0.2 last 2.6 broken {'Feral': 497, 'Outlaw': 386, 'Brew': 45}
+      tomb first 0.3 last 3.6 broken {'Feral': 798, 'Brew': 99, 'Outlaw': 31}
+      tomb first 0.3 last 4.2 broken {'Feral': 546, 'Brew': 206, 'Outlaw': 176}
+  TOMB lands 32.6: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 4, 'Feral': 8, 'Arms': 7, 'Outlaw': 8} Avatar-tank 6 | tank hp 93
+      tomb first 0.0 last 3.6 broken {'Feral': 361, 'Arms': 329, 'Outlaw': 105, 'Brew': 98, 'Resto': 35}
+      tomb first 0.0 last 3.8 broken {'Feral': 406, 'Arms': 309, 'Brew': 194, 'Outlaw': 14, 'Resto': 4}
+      tomb first 0.0 last 3.0 broken {'Arms': 563, 'Feral': 182, 'Outlaw': 85, 'Brew': 64, 'Resto': 35}
+      tomb first 0.0 last 3.6 broken {'Feral': 333, 'Arms': 316, 'Outlaw': 144, 'Brew': 125, 'Resto': 9}
+      tomb first 0.0 last 2.5 {'Arms': 350, 'Feral': 142, 'Brew': 86, 'Outlaw': 68, 'Resto': 4}
+  TOMB lands 55.4: held {'Feral': 6.0, 'Resto': 6.0, 'Brew': 4.0, 'Outlaw': 6.0} yd {'Resto': 1, 'Feral': 0, 'Arms': 0, 'Outlaw': 0} Avatar-tank 23 | tank hp 93
+      tomb first 0.1 last 0.1 {'Outlaw': 59, 'Brew': 5}
+      tomb first 0.1 last 7.8 broken {'Feral': 531, 'Brew': 167, 'Arms': 157, 'Outlaw': 58, 'Resto': 15}
+      tomb first 0.1 last 6.5 broken {'Feral': 535, 'Outlaw': 260, 'Arms': 53, 'Brew': 49, 'Resto': 31}
+      tomb first 0.1 last 7.2 broken {'Feral': 554, 'Arms': 201, 'Outlaw': 94, 'Brew': 78}
+      tomb first 0.1 last 4.7 broken {'Feral': 443, 'Outlaw': 324, 'Brew': 100, 'Arms': 61}
+  TOMB lands 81.5: held {'Arms': 2.0, 'Resto': 16.0, 'Brew': 6.0, 'Outlaw': 16.0} yd {'Resto': 20, 'Feral': 25, 'Arms': 14, 'Outlaw': 22} Avatar-tank 9 | tank hp 64
+      tomb first 0.1 last 6.7 broken {'Brew': 477, 'Arms': 422, 'Resto': 29}
+      tomb first 0.1 last 17.0 {'Resto': 127, 'Brew': 120, 'Outlaw': 104}
+      tomb first 0.1 last 3.8 broken {'Arms': 910, 'Brew': 18}
+      tomb first 7.5 last 17.0 {'Arms': 110, 'Brew': 97, 'Resto': 81, 'Outlaw': 6}
+  TOMB lands 98.6: held {'Resto': 4.9, 'Outlaw': 4.9, 'Brew': 10.0} yd {'Resto': 17, 'Feral': 8, 'Arms': 53, 'Outlaw': 8} Avatar-tank 11 | tank hp 100
+      tomb first -0.2 last 5.2 broken {'Outlaw': 575, 'Brew': 75, 'Resto': 31}
+      tomb first -0.2 last 5.2 {'Outlaw': 99, 'Resto': 45}
+      tomb first 0.6 last 11.0 {'Brew': 666, 'Outlaw': 81, 'Resto': 41}
+  PULVERIZE begins 14.0, yd from the Avatar at its end {'Brew': 16, 'Resto': 18, 'Feral': 17, 'Arms': 69, 'Outlaw': 18} hits []
+  PULVERIZE begins 43.7, yd from the Avatar at its end {'Brew': 29, 'Resto': 44, 'Feral': 49, 'Arms': 59, 'Outlaw': 35} hits []
+  PULVERIZE begins 72.5, yd from the Avatar at its end {'Brew': 17, 'Resto': 19, 'Feral': 15, 'Arms': 13, 'Outlaw': 14} hits []
+  PULVERIZE begins 102.4, yd from the Avatar at its end {'Brew': 6, 'Resto': 14, 'Feral': 9, 'Arms': 48, 'Outlaw': 23} hits [('Brew', '72%', '-> 61', '')]
+  first death Feral at 78.7: last 8 s [(('Revenant', 1239871), 110), (('Rumbler', 1296519), 73)] hp ['-10:54', '-9:33', '-7:61', '-6:47', '-5:19', '-4:21', '-3:21', '-2:56', '-1:21', '-0:7']
+iu2 jf +20 spawn 12195065 | end 66 wipe None deaths []
+  drawn -28:Rumbler -28:Mauler -28:Revenant -25:Frostfang -25:Frostfang -25:Frostfang -20:Mauler -20:Mauler +0:Avatar | yd from the tank at the tag {'Resto': 23, 'Feral': 14, 'Arms': 9, 'Outlaw': 13}
+  TOMB lands 9.6: held {'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 7, 'Arms': 8, 'Outlaw': 6} Avatar-tank 5 | tank hp 100
+      tomb first 0.0 last 1.8 broken {'Arms': 443, 'Feral': 229, 'Outlaw': 225, 'Resto': 15, 'Brew': 15}
+      tomb first 0.0 last 1.0 broken {'Feral': 580, 'Arms': 245, 'Outlaw': 90, 'Brew': 12}
+      tomb first 0.0 last 3.6 broken {'Feral': 341, 'Outlaw': 288, 'Arms': 140, 'Brew': 98, 'Resto': 61}
+      tomb first 0.0 last 2.1 broken {'Feral': 310, 'Outlaw': 282, 'Arms': 252, 'Brew': 84}
+      tomb first 0.0 last 2.0 broken {'Brew': 357, 'Outlaw': 280, 'Feral': 136, 'Arms': 122, 'Resto': 32}
+  TOMB lands 28.4: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Outlaw': 2.0} yd {'Resto': 5, 'Feral': 4, 'Arms': 3, 'Outlaw': 3} Avatar-tank 2 | tank hp 99
+      tomb first 0.1 last 3.3 broken {'Arms': 380, 'Outlaw': 295, 'Brew': 118, 'Feral': 116, 'Resto': 19}
+      tomb first 0.1 last 2.9 broken {'Arms': 599, 'Brew': 181, 'Outlaw': 90, 'Feral': 53, 'Resto': 4}
+      tomb first 0.1 last 3.5 broken {'Arms': 379, 'Brew': 239, 'Outlaw': 220, 'Feral': 85, 'Resto': 4}
+      tomb first 0.1 last 1.9 broken {'Brew': 339, 'Outlaw': 246, 'Arms': 232, 'Feral': 108, 'Resto': 4}
+      tomb first 0.1 last 3.9 broken {'Arms': 308, 'Outlaw': 266, 'Brew': 189, 'Feral': 84, 'Resto': 80}
+  TOMB lands 51.0: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 14, 'Feral': 9, 'Arms': 4, 'Outlaw': 12} Avatar-tank 6 | tank hp 100
+      tomb first 0.1 last 2.5 broken {'Arms': 359, 'Feral': 271, 'Brew': 141, 'Outlaw': 110, 'Resto': 47}
+      tomb first 0.1 last 3.0 broken {'Brew': 296, 'Arms': 288, 'Feral': 227, 'Resto': 62, 'Outlaw': 54}
+      tomb first 0.1 last 3.6 broken {'Outlaw': 511, 'Feral': 279, 'Brew': 90, 'Resto': 47}
+      tomb first 0.1 last 2.9 broken {'Outlaw': 355, 'Feral': 348, 'Brew': 186, 'Resto': 30, 'Arms': 9}
+      tomb first 0.1 last 2.5 broken {'Outlaw': 577, 'Feral': 166, 'Brew': 137, 'Arms': 32, 'Resto': 15}
+  PULVERIZE begins 13.6, yd from the Avatar at its end {'Brew': 16, 'Resto': 22, 'Feral': 17, 'Arms': 17, 'Outlaw': 17} hits []
+  PULVERIZE begins 42.0, yd from the Avatar at its end {'Brew': 27, 'Resto': 18, 'Feral': 35, 'Arms': 36, 'Outlaw': 16} hits []
+iu2 jf +20 spawn 12195086 | end 100 wipe None deaths []
+  drawn -29:Rumbler -26:Mauler -26:Mauler -22:Frostfang -22:Frostfang +0:Rumbler +0:Revenant +0:Avatar +28:Squall | yd from the tank at the tag {'Resto': 160, 'Feral': 2, 'Arms': 51, 'Outlaw': 2}
+  TOMB lands 11.8: held {'Arms': 4.0, 'Feral': 2.0, 'Outlaw': 2.0} yd {'Resto': 173, 'Feral': 5, 'Arms': 46, 'Outlaw': 5} Avatar-tank 6 | tank hp 96
+      tomb first 0.3 last 2.0 broken {'Feral': 481, 'Brew': 315, 'Outlaw': 132}
+      tomb first 0.3 last 3.5 broken {'Feral': 456, 'Outlaw': 367, 'Brew': 104}
+      tomb first 0.3 last 2.6 broken {'Feral': 575, 'Outlaw': 297, 'Brew': 56}
+      tomb first 0.5 last 5.3 broken {'Arms': 928}
+  TOMB lands 35.6: held {'Arms': 0.0, 'Feral': 2.0, 'Resto': 6.1, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 49, 'Feral': 8, 'Arms': 9, 'Outlaw': 9} Avatar-tank 4 | tank hp 87
+      tomb first 0.0 last 2.3 broken {'Outlaw': 453, 'Arms': 244, 'Feral': 174, 'Brew': 56}
+      tomb first 0.0 last 2.0 broken {'Outlaw': 442, 'Feral': 272, 'Arms': 177, 'Brew': 36}
+      tomb first 0.4 last 3.0 broken {'Feral': 441, 'Arms': 381, 'Outlaw': 68, 'Brew': 37}
+      tomb first 4.8 last 7.6 broken {'Outlaw': 493, 'Feral': 261, 'Arms': 174}
+  TOMB lands 53.8: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 2.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 7, 'Feral': 8, 'Arms': 9, 'Outlaw': 6} Avatar-tank 8 | tank hp 90
+      tomb first 0.4 last 4.4 broken {'Arms': 277, 'Outlaw': 231, 'Feral': 209, 'Resto': 106, 'Brew': 104}
+      tomb first 0.4 last 2.4 broken {'Arms': 466, 'Outlaw': 244, 'Feral': 151, 'Brew': 48, 'Resto': 18}
+      tomb first 0.4 last 5.3 broken {'Brew': 265, 'Feral': 244, 'Arms': 186, 'Outlaw': 177, 'Resto': 55}
+      tomb first 0.4 last 3.6 broken {'Arms': 533, 'Feral': 151, 'Outlaw': 142, 'Brew': 83, 'Resto': 19}
+      tomb first 0.4 last 4.1 broken {'Arms': 353, 'Outlaw': 306, 'Feral': 151, 'Brew': 79, 'Resto': 38}
+  TOMB lands 74.7: held {'Arms': 0.0, 'Feral': 2.0, 'Resto': 2.0, 'Outlaw': 2.0} yd {'Resto': 2, 'Feral': 0, 'Arms': 11, 'Outlaw': 0} Avatar-tank 6 | tank hp 99
+      tomb first 0.3 last 2.4 broken {'Outlaw': 565, 'Arms': 199, 'Brew': 143, 'Feral': 21}
+      tomb first 0.3 last 2.6 broken {'Outlaw': 692, 'Arms': 137, 'Brew': 91, 'Feral': 7}
+      tomb first 0.3 last 1.8 broken {'Outlaw': 501, 'Arms': 335, 'Brew': 64, 'Feral': 27}
+      tomb first 0.4 last 2.1 broken {'Outlaw': 524, 'Arms': 348, 'Brew': 55}
+  TOMB lands 93.5: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 6, 'Feral': 7, 'Arms': 6, 'Outlaw': 7} Avatar-tank 3 | tank hp 100
+      tomb first 0.2 last 3.3 broken {'Feral': 407, 'Outlaw': 156, 'Arms': 153, 'Brew': 118, 'Resto': 93}
+      tomb first 0.2 last 2.4 broken {'Feral': 319, 'Arms': 287, 'Outlaw': 153, 'Resto': 128, 'Brew': 40}
+      tomb first 0.4 last 3.3 broken {'Feral': 478, 'Arms': 162, 'Outlaw': 113, 'Brew': 112, 'Resto': 62}
+      tomb first 0.4 last 3.8 broken {'Feral': 491, 'Arms': 201, 'Outlaw': 129, 'Brew': 77, 'Resto': 29}
+      tomb first 0.4 last 4.8 broken {'Feral': 436, 'Arms': 164, 'Brew': 164, 'Outlaw': 135, 'Resto': 29}
+  PULVERIZE begins 16.2, yd from the Avatar at its end {'Brew': 15, 'Resto': 127, 'Feral': 16, 'Arms': 16, 'Outlaw': 22} hits []
+  PULVERIZE begins 44.8, yd from the Avatar at its end {'Brew': 17, 'Resto': 28, 'Feral': 19, 'Arms': 17, 'Outlaw': 17} hits []
+  PULVERIZE begins 78.7, yd from the Avatar at its end {'Brew': 14, 'Resto': 18, 'Feral': 17, 'Arms': 16, 'Outlaw': 17} hits []
+iu2 wa +24 spawn 12195065 | end 100 wipe None deaths []
+  drawn -45:Frostfang -45:Frostfang -45:Frostfang +0:Avatar | yd from the tank at the tag {'Resto': 18, 'Feral': 14, 'Arms': 19, 'Outlaw': 15}
+  TOMB lands 11.7: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 4.1, 'Outlaw': 2.0} yd {'Resto': 1, 'Feral': 7, 'Arms': 6, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.3 last 4.5 broken {'Brew': 614, 'Feral': 339, 'Arms': 271, 'Outlaw': 131, 'Resto': 4}
+      tomb first 0.3 last 2.3 broken {'Outlaw': 819, 'Arms': 315, 'Brew': 154, 'Feral': 71}
+      tomb first 0.3 last 2.8 broken {'Outlaw': 922, 'Brew': 168, 'Feral': 163, 'Arms': 97, 'Resto': 9}
+      tomb first 0.3 last 2.3 broken {'Outlaw': 1065, 'Feral': 142, 'Brew': 106, 'Arms': 46}
+      tomb first 0.3 last 3.4 broken {'Outlaw': 865, 'Feral': 176, 'Brew': 157, 'Arms': 157, 'Resto': 4}
+  TOMB lands 30.4: held {'Feral': 6.0, 'Resto': 6.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 4, 'Feral': 2, 'Arms': 5, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.0 last 7.5 broken {'Brew': 534, 'Feral': 272, 'Arms': 213, 'Resto': 209, 'Outlaw': 131}
+      tomb first 0.0 last 7.9 broken {'Feral': 358, 'Brew': 329, 'Arms': 275, 'Resto': 258, 'Outlaw': 140}
+      tomb first 0.0 last 1.1 {'Arms': 273, 'Feral': 108, 'Brew': 27, 'Outlaw': 25, 'Resto': 17}
+      tomb first 0.0 last 3.1 broken {'Arms': 502, 'Brew': 319, 'Feral': 241, 'Resto': 154, 'Outlaw': 143}
+      tomb first 0.0 last 5.4 broken {'Arms': 564, 'Outlaw': 458, 'Feral': 227, 'Brew': 60, 'Resto': 50}
+  TOMB lands 54.2: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 8.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 12, 'Feral': 8, 'Arms': 7, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.0 last 2.7 broken {'Arms': 610, 'Outlaw': 345, 'Feral': 206, 'Brew': 134, 'Resto': 64}
+      tomb first 0.0 last 2.7 broken {'Arms': 647, 'Outlaw': 433, 'Feral': 162, 'Brew': 70, 'Resto': 47}
+      tomb first 0.0 last 4.7 broken {'Outlaw': 510, 'Feral': 486, 'Arms': 224, 'Resto': 94, 'Brew': 45}
+      tomb first 0.0 last 4.6 broken {'Outlaw': 557, 'Feral': 415, 'Brew': 149, 'Arms': 143, 'Resto': 96}
+      tomb first 2.8 last 8.6 broken {'Outlaw': 691, 'Arms': 370, 'Feral': 185, 'Resto': 64, 'Brew': 47}
+  TOMB lands 83.6: held {'Arms': 4.0, 'Feral': 4.0, 'Resto': 12.0, 'Brew': 10.0, 'Outlaw': 4.0} yd {'Resto': 3, 'Feral': 33, 'Arms': 35, 'Outlaw': 36} Avatar-tank 9 | tank hp 100
+      tomb first 0.0 last 11.3 broken {'Brew': 941, 'Resto': 221, 'Arms': 176, 'Feral': 21}
+      tomb first 0.0 last 13.7 broken {'Brew': 480, 'Outlaw': 303, 'Arms': 230, 'Feral': 177, 'Resto': 169}
+      tomb first 0.1 last 4.9 broken {'Arms': 690, 'Feral': 556, 'Outlaw': 114}
+      tomb first 0.1 last 4.9 broken {'Outlaw': 817, 'Feral': 387, 'Arms': 155}
+      tomb first 0.2 last 5.9 broken {'Feral': 490, 'Arms': 481, 'Outlaw': 388}
+  PULVERIZE begins 15.8, yd from the Avatar at its end {'Brew': 15, 'Resto': 22, 'Feral': 18, 'Arms': 16, 'Outlaw': 18} hits []
+  PULVERIZE begins 45.2, yd from the Avatar at its end {'Brew': 15, 'Resto': 18, 'Feral': 16, 'Arms': 17, 'Outlaw': 16} hits []
+  PULVERIZE begins 74.6, yd from the Avatar at its end {'Brew': 16, 'Resto': 23, 'Feral': 15, 'Arms': 15, 'Outlaw': 16} hits []
+iu2 wb +24 spawn 12195065 | end None wipe None deaths [(77, 'Feral')]
+  drawn -34:Mauler -11:Rumbler -11:Mauler -11:Revenant +0:Avatar +43:Frostfang +43:Frostfang +43:Frostfang | yd from the tank at the tag {'Resto': 28, 'Feral': 27, 'Arms': 17, 'Outlaw': 26}
+  TOMB lands 9.2: held {'Arms': 4.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 1, 'Feral': 7, 'Arms': 6, 'Outlaw': 4} Avatar-tank 7 | tank hp 100
+      tomb first 0.1 last 3.5 broken {'Arms': 889, 'Outlaw': 190, 'Feral': 177, 'Brew': 62, 'Resto': 42}
+      tomb first 0.2 last 3.2 broken {'Outlaw': 533, 'Brew': 436, 'Arms': 226, 'Feral': 144, 'Resto': 20}
+      tomb first 0.4 last 5.5 broken {'Arms': 397, 'Feral': 386, 'Outlaw': 347, 'Brew': 193, 'Resto': 36}
+      tomb first 0.4 last 5.2 broken {'Arms': 791, 'Feral': 217, 'Outlaw': 182, 'Brew': 96, 'Resto': 73}
+      tomb first 0.4 last 5.2 broken {'Arms': 488, 'Feral': 430, 'Outlaw': 213, 'Brew': 153, 'Resto': 75}
+  TOMB lands 28.4: held {'Feral': 4.0, 'Resto': 2.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 7, 'Feral': 6, 'Arms': 7, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.0 last 3.2 broken {'Feral': 577, 'Arms': 387, 'Outlaw': 340, 'Brew': 47, 'Resto': 9}
+      tomb first 0.0 last 4.8 broken {'Outlaw': 564, 'Arms': 317, 'Feral': 308, 'Brew': 131, 'Resto': 39}
+      tomb first 0.0 last 1.1 {'Arms': 153, 'Outlaw': 109, 'Brew': 24, 'Feral': 16, 'Resto': 15}
+      tomb first 0.0 last 3.6 broken {'Arms': 567, 'Outlaw': 404, 'Feral': 198, 'Brew': 181, 'Resto': 9}
+      tomb first 0.0 last 4.4 broken {'Outlaw': 645, 'Feral': 306, 'Arms': 263, 'Brew': 110, 'Resto': 35}
+  TOMB lands 45.5: held {'Arms': 2.0, 'Feral': 6.0, 'Resto': 10.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 4, 'Feral': 7, 'Arms': 7, 'Outlaw': 7} Avatar-tank 13 | tank hp 83
+      tomb first 0.0 last 2.3 {'Outlaw': 113, 'Brew': 105, 'Feral': 86, 'Arms': 45, 'Resto': 15}
+      tomb first 0.0 last 6.4 {'Outlaw': 449, 'Arms': 254, 'Feral': 254, 'Brew': 207, 'Resto': 78}
+      tomb first 0.0 last 4.8 broken {'Outlaw': 505, 'Feral': 376, 'Arms': 276, 'Brew': 203}
+      tomb first 0.2 last 4.8 broken {'Arms': 512, 'Brew': 330, 'Outlaw': 322, 'Feral': 195}
+      tomb first 0.8 last 10.1 broken {'Arms': 550, 'Brew': 332, 'Outlaw': 221, 'Feral': 173, 'Resto': 83}
+  TOMB lands 64.7: held {'Arms': 4.0, 'Feral': 4.0, 'Resto': 14.0, 'Brew': 10.0, 'Outlaw': 2.0} yd {'Resto': 4, 'Feral': 13, 'Arms': 13, 'Outlaw': 13} Avatar-tank 9 | tank hp 100
+      tomb first 0.1 last 4.5 broken {'Feral': 586, 'Arms': 465, 'Outlaw': 246, 'Brew': 63}
+      tomb first 0.1 last 3.4 broken {'Arms': 491, 'Feral': 469, 'Outlaw': 341, 'Resto': 32, 'Brew': 26}
+      tomb first 0.3 last 4.0 broken {'Feral': 835, 'Arms': 288, 'Outlaw': 167, 'Brew': 70}
+      tomb first 0.6 last 11.7 broken {'Brew': 987, 'Resto': 135, 'Outlaw': 132, 'Feral': 61, 'Arms': 44}
+      tomb first 0.9 last 14.1 {'Brew': 264, 'Outlaw': 112, 'Resto': 84, 'Feral': 65, 'Arms': 6}
+  TOMB lands 88.1: held {'Arms': 2.0, 'Resto': 6.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 6, 'Feral': 89, 'Arms': 7, 'Outlaw': 6} Avatar-tank 9 | tank hp 94
+      tomb first 0.3 last 2.8 broken {'Arms': 661, 'Outlaw': 536, 'Brew': 131, 'Resto': 32}
+      tomb first 0.3 last 4.4 broken {'Arms': 654, 'Outlaw': 542, 'Brew': 100, 'Resto': 63}
+      tomb first 0.4 last 5.2 broken {'Outlaw': 527, 'Arms': 375, 'Brew': 345, 'Resto': 112}
+      tomb first 0.4 last 7.8 broken {'Outlaw': 571, 'Arms': 500, 'Brew': 194, 'Resto': 94}
+  TOMB lands 110.1: held {'Arms': 2.0, 'Resto': 4.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 1, 'Feral': 90, 'Arms': 9, 'Outlaw': 6} Avatar-tank 6 | tank hp 100
+      tomb first 0.1 last 4.7 broken {'Outlaw': 728, 'Brew': 312, 'Arms': 273, 'Resto': 47}
+      tomb first 0.1 last 5.7 broken {'Outlaw': 932, 'Arms': 270, 'Brew': 143, 'Resto': 15}
+      tomb first 0.1 last 3.1 broken {'Arms': 1042, 'Outlaw': 177, 'Brew': 109, 'Resto': 31}
+      tomb first 0.1 last 4.7 broken {'Outlaw': 736, 'Arms': 385, 'Brew': 174, 'Resto': 63}
+  TOMB lands 133.6: held {'Arms': 4.0, 'Resto': 8.0, 'Brew': 8.0, 'Outlaw': 8.0} yd {'Resto': 1, 'Feral': 90, 'Arms': 29, 'Outlaw': 27} Avatar-tank 4 | tank hp 100
+      tomb first 0.3 last 4.9 broken {'Arms': 844, 'Outlaw': 515}
+      tomb first 0.4 last 8.3 broken {'Outlaw': 725, 'Arms': 634}
+      tomb first 0.5 last 8.3 broken {'Brew': 997, 'Resto': 221, 'Arms': 127, 'Outlaw': 13}
+      tomb first 0.5 last 8.6 broken {'Brew': 878, 'Resto': 339, 'Arms': 128, 'Outlaw': 13}
+  PULVERIZE begins 14.4, yd from the Avatar at its end {'Brew': 18, 'Resto': 15, 'Feral': 17, 'Arms': 21, 'Outlaw': 15} hits []
+  PULVERIZE begins 49.3, yd from the Avatar at its end {'Brew': 15, 'Resto': 10, 'Feral': 11, 'Arms': 18, 'Outlaw': 16} hits [('Feral', '75%', '-> 37', ''), ('Resto', '73%', '-> 57', '')]
+  PULVERIZE begins 79.1, yd from the Avatar at its end {'Brew': 29, 'Resto': 29, 'Feral': 78, 'Arms': 29, 'Outlaw': 16} hits []
+  PULVERIZE begins 114.2, yd from the Avatar at its end {'Brew': 16, 'Resto': 16, 'Feral': 93, 'Arms': 30, 'Outlaw': 17} hits []
+  PULVERIZE begins 143.2, yd from the Avatar at its end {'Brew': 15, 'Resto': 18, 'Feral': 92, 'Arms': 16, 'Outlaw': 17} hits []
+  first death Feral at 76.7: last 8 s [(('Squall', 1252825), 49), (('Mauler', 0), 48), (('Avatar', 1241464), 24), (('Rumbler', 1296519), 15)] hp ['-10:76', '-9:87', '-8:76', '-7:87', '-6:99', '-5:100', '-4:100', '-3:83', '-2:53', '-1:32']
+iu2 wb +24 spawn 12195086 | end None wipe 12 deaths [(10, 'Feral'), (10, 'Resto'), (11, 'Arms'), (18, 'Outlaw'), (19, 'Brew')]
+  drawn +0:Rumbler +0:Revenant +0:Avatar | yd from the tank at the tag {'Resto': 23, 'Feral': 26, 'Arms': 25, 'Outlaw': 28}
+  TOMB lands 11.1: held {'Brew': 8.0, 'Outlaw': 6.0} yd {'Resto': 11, 'Feral': 16, 'Arms': 16, 'Outlaw': 16} Avatar-tank 10 | tank hp 83
+      tomb first 0.1 last 7.5 {'Brew': 612, 'Outlaw': 20, 'Arms': 11}
+      tomb first 0.1 last 6.9 broken {'Outlaw': 1306, 'Brew': 53}
+      tomb first 0.1 last 0.1 {'Brew': 7}
+  PULVERIZE begins 14.9, yd from the Avatar at its end {'Brew': 6, 'Resto': 6, 'Feral': 11, 'Arms': 11, 'Outlaw': 15} hits [('Brew', '119%', '-> 17', '')]
+  first death Feral at 10.4: last 8 s [(('Revenant', 1239871), 159), (('Rumbler', 1296519), 11)] hp ['-9:100', '-8:100', '-6:100', '-5:100', '-3:100', '-2:44', '-1:30', '0:0']
+iu2 wc +24 spawn 12195065 | end 109 wipe None deaths [(18, 'Resto')]
+  drawn -41:Frostfang -41:Frostfang -41:Frostfang +0:Avatar | yd from the tank at the tag {'Resto': 27, 'Feral': 21, 'Arms': 25, 'Outlaw': 19}
+  TOMB lands 8.9: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 8.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 3, 'Feral': 8, 'Arms': 8, 'Outlaw': 9} Avatar-tank 16 | tank hp 100
+      tomb first 0.1 last 5.8 broken {'Arms': 455, 'Feral': 353, 'Outlaw': 263, 'Brew': 240, 'Resto': 48}
+      tomb first 0.1 last 9.4 {'Feral': 470, 'Brew': 305, 'Resto': 159, 'Outlaw': 131, 'Arms': 93}
+      tomb first 0.1 last 4.9 broken {'Arms': 596, 'Outlaw': 341, 'Feral': 221, 'Brew': 201}
+      tomb first 0.1 last 3.6 broken {'Arms': 973, 'Feral': 159, 'Outlaw': 125, 'Brew': 70, 'Resto': 31}
+      tomb first 0.1 last 2.6 broken {'Arms': 649, 'Outlaw': 455, 'Feral': 187, 'Brew': 38, 'Resto': 31}
+  TOMB lands 28.8: held {'Arms': 4.0, 'Feral': 4.0, 'Resto': 10.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 16, 'Feral': 9, 'Arms': 12, 'Outlaw': 7} Avatar-tank 9 | tank hp 96
+      tomb first 0.1 last 5.5 broken {'Outlaw': 593, 'Feral': 367, 'Brew': 346, 'Arms': 39, 'Resto': 14}
+      tomb first 0.1 last 5.1 broken {'Outlaw': 456, 'Arms': 392, 'Feral': 286, 'Brew': 179, 'Resto': 45}
+      tomb first 0.1 last 5.2 broken {'Arms': 550, 'Outlaw': 452, 'Feral': 194, 'Brew': 149, 'Resto': 15}
+      tomb first 0.1 last 5.1 broken {'Outlaw': 503, 'Arms': 391, 'Feral': 282, 'Brew': 152, 'Resto': 31}
+      tomb first 0.1 last 10.7 broken {'Outlaw': 588, 'Feral': 327, 'Arms': 257, 'Brew': 154, 'Resto': 34}
+  TOMB lands 53.5: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 18, 'Feral': 10, 'Arms': 12, 'Outlaw': 9} Avatar-tank 7 | tank hp 97
+      tomb first 0.1 last 2.5 broken {'Feral': 581, 'Outlaw': 393, 'Arms': 270, 'Brew': 100, 'Resto': 15}
+      tomb first 0.3 last 3.6 broken {'Feral': 731, 'Brew': 512, 'Arms': 101, 'Resto': 15}
+      tomb first 0.3 last 2.6 broken {'Arms': 720, 'Outlaw': 206, 'Feral': 202, 'Brew': 185, 'Resto': 46}
+      tomb first 0.3 last 5.7 broken {'Feral': 494, 'Arms': 394, 'Outlaw': 327, 'Resto': 108, 'Brew': 35}
+      tomb first 0.3 last 3.6 broken {'Feral': 524, 'Arms': 318, 'Outlaw': 292, 'Brew': 179, 'Resto': 46}
+  TOMB lands 82.6: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 16.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 14, 'Feral': 10, 'Arms': 9, 'Outlaw': 10} Avatar-tank 4 | tank hp 100
+      tomb first 0.1 last 4.2 broken {'Feral': 658, 'Arms': 459, 'Brew': 238, 'Resto': 4}
+      tomb first 0.1 last 3.9 broken {'Outlaw': 536, 'Arms': 327, 'Feral': 294, 'Brew': 193, 'Resto': 9}
+      tomb first 0.1 last 2.4 broken {'Arms': 675, 'Feral': 316, 'Outlaw': 303, 'Brew': 65}
+      tomb first 0.1 last 2.1 broken {'Arms': 478, 'Outlaw': 436, 'Feral': 394, 'Brew': 50}
+      tomb first 1.9 last 17.0 {'Brew': 296, 'Resto': 164, 'Arms': 48, 'Feral': 38, 'Outlaw': 14}
+  TOMB lands 100.6: held {'Arms': 2.0, 'Feral': 4.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 1, 'Feral': 4, 'Arms': 2, 'Outlaw': 4} Avatar-tank 6 | tank hp 99
+      tomb first -0.3 last 1.5 broken {'Arms': 188, 'Outlaw': 168, 'Brew': 106, 'Resto': 15, 'Feral': 12}
+      tomb first 0.2 last 2.5 broken {'Arms': 692, 'Outlaw': 491, 'Feral': 96, 'Resto': 67, 'Brew': 13}
+      tomb first 0.4 last 4.7 broken {'Arms': 596, 'Outlaw': 321, 'Brew': 239, 'Feral': 139, 'Resto': 65}
+      tomb first 0.4 last 3.8 broken {'Arms': 784, 'Outlaw': 254, 'Brew': 165, 'Resto': 80, 'Feral': 76}
+      tomb first 0.8 last 4.7 broken {'Arms': 575, 'Outlaw': 356, 'Brew': 223, 'Feral': 156, 'Resto': 50}
+  PULVERIZE begins 14.3, yd from the Avatar at its end {'Brew': 15, 'Resto': 8, 'Feral': 17, 'Arms': 18, 'Outlaw': 16} hits [('Resto', '133%', '-> 0', 'KILLED')]
+  PULVERIZE begins 44.5, yd from the Avatar at its end {'Brew': 18, 'Resto': 26, 'Feral': 15, 'Arms': 15, 'Outlaw': 16} hits []
+  PULVERIZE begins 73.6, yd from the Avatar at its end {'Brew': 14, 'Resto': 18, 'Feral': 17, 'Arms': 18, 'Outlaw': 14} hits []
+  PULVERIZE begins 104.5, yd from the Avatar at its end {'Brew': 17, 'Resto': 18, 'Feral': 18, 'Arms': 16, 'Outlaw': 16} hits []
+  first death Resto at 18.3: last 8 s [(('Avatar', 1240280), 132), (('Avatar', 1241464), 70), (('Rumbler', 1296519), 19)] hp ['-10:91', '-9:90', '-8:100', '-6:83', '-5:100', '-5:93', '-3:83', '-3:99', '-2:100', '-0:100']
+iu2 wc +24 spawn 12195086 | end None wipe 76 deaths [(33, 'Arms'), (52, 'Resto'), (76, 'Feral'), (80, 'Outlaw'), (131, 'Brew')]
+  drawn -11:Mauler -11:Mauler -6:Frostfang -6:Frostfang +0:Rumbler +0:Revenant +0:Avatar | yd from the tank at the tag {'Resto': 45, 'Feral': 38, 'Arms': 22, 'Outlaw': 30}
+  TOMB lands 8.7: held {'Arms': 4.0, 'Feral': 2.0, 'Resto': 4.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 4, 'Feral': 9, 'Arms': 9, 'Outlaw': 8} Avatar-tank 8 | tank hp 100
+      tomb first 0.1 last 2.6 broken {'Arms': 719, 'Feral': 446, 'Outlaw': 106, 'Brew': 88}
+      tomb first 0.1 last 5.4 broken {'Feral': 516, 'Arms': 327, 'Outlaw': 313, 'Brew': 203}
+      tomb first 0.3 last 4.6 broken {'Feral': 886, 'Arms': 213, 'Brew': 213, 'Outlaw': 47}
+      tomb first 0.3 last 4.0 broken {'Arms': 785, 'Feral': 304, 'Outlaw': 143, 'Brew': 127}
+      tomb first 0.3 last 4.6 broken {'Feral': 540, 'Arms': 483, 'Outlaw': 173, 'Brew': 163}
+  TOMB lands 26.2: held {'Arms': 6.0, 'Feral': 4.0, 'Resto': 10.0, 'Brew': 6.0} yd {'Resto': 6, 'Feral': 5, 'Arms': 51, 'Outlaw': 50} Avatar-tank 4 | tank hp 100
+      tomb first 0.0 last 10.4 broken {'Feral': 787, 'Brew': 395, 'Outlaw': 149, 'Resto': 29}
+      tomb first 0.0 last 7.4 broken {'Feral': 694, 'Brew': 614, 'Resto': 44, 'Arms': 7}
+      tomb first 0.0 last 3.4 {'Feral': 193, 'Brew': 41, 'Resto': 29}
+      tomb first 0.3 last 6.4 {'Arms': 733}
+  TOMB lands 43.7: held {'Feral': 2.0, 'Resto': 8.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 2, 'Feral': 7, 'Arms': 57, 'Outlaw': 9} Avatar-tank 6 | tank hp 100
+      tomb first 0.5 last 3.2 broken {'Outlaw': 985, 'Feral': 306, 'Brew': 53, 'Resto': 15}
+      tomb first 0.8 last 8.0 {'Feral': 638, 'Outlaw': 293, 'Brew': 218, 'Resto': 61}
+      tomb first 0.8 last 6.0 broken {'Feral': 687, 'Outlaw': 424, 'Brew': 248}
+      tomb first 0.8 last 4.5 broken {'Outlaw': 1095, 'Brew': 141, 'Feral': 124}
+  TOMB lands 63.5: held {'Feral': 6.0, 'Brew': 4.0, 'Outlaw': 6.0} yd {'Resto': 7, 'Feral': 3, 'Arms': 62, 'Outlaw': 4} Avatar-tank 4 | tank hp 64
+      tomb first 0.3 last 7.4 broken {'Feral': 752, 'Brew': 336, 'Outlaw': 270}
+      tomb first 0.3 last 7.2 broken {'Feral': 652, 'Outlaw': 484, 'Brew': 224}
+      tomb first 0.3 last 4.9 broken {'Feral': 657, 'Outlaw': 528, 'Brew': 174}
+  PULVERIZE begins 12.7, yd from the Avatar at its end {'Brew': 27, 'Resto': 21, 'Feral': 35, 'Arms': 19, 'Outlaw': 18} hits []
+  PULVERIZE begins 47.7, yd from the Avatar at its end {'Brew': 15, 'Resto': 7, 'Feral': 16, 'Arms': 51, 'Outlaw': 18} hits [('Resto', '131%', '-> 0', 'KILLED')]
+  PULVERIZE begins 77.6, yd from the Avatar at its end {'Brew': 16, 'Resto': 5, 'Feral': 6, 'Arms': 58, 'Outlaw': 16} hits []
+  first death Arms at 32.9: last 8 s [(('Revenant', 1239871), 85), (('Avatar', 1241464), 82), (('Rumbler', 1296519), 41)] hp ['-10:86', '-9:89', '-8:76', '-7:79', '-6:80', '-5:52', '-4:60', '-3:53', '-2:66', '-1:2']
+iu2 wd +24 spawn 12195065 | end 94 wipe None deaths []
+  drawn +0:Avatar | yd from the tank at the tag {'Resto': 20, 'Feral': 15, 'Arms': 15, 'Outlaw': 19}
+  TOMB lands 10.3: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 2.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 5, 'Feral': 6, 'Arms': 8, 'Outlaw': 6} Avatar-tank 6 | tank hp 88
+      tomb first 0.1 last 3.8 {'Feral': 520, 'Brew': 87, 'Resto': 46, 'Outlaw': 37, 'Arms': 12}
+      tomb first 0.1 last 3.5 broken {'Arms': 831, 'Feral': 312, 'Outlaw': 136, 'Brew': 65, 'Resto': 15}
+      tomb first 0.1 last 4.1 broken {'Feral': 480, 'Arms': 386, 'Brew': 243, 'Outlaw': 190, 'Resto': 60}
+      tomb first 0.1 last 5.3 broken {'Feral': 494, 'Arms': 360, 'Outlaw': 266, 'Brew': 178, 'Resto': 60}
+      tomb first 0.1 last 3.1 broken {'Arms': 812, 'Outlaw': 250, 'Feral': 176, 'Resto': 61, 'Brew': 60}
+  TOMB lands 34.4: held {'Arms': 4.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 4, 'Feral': 5, 'Arms': 5, 'Outlaw': 5} Avatar-tank 4 | tank hp 100
+      tomb first 0.0 last 4.2 broken {'Arms': 751, 'Outlaw': 330, 'Feral': 153, 'Brew': 91, 'Resto': 33}
+      tomb first 0.0 last 5.9 broken {'Feral': 576, 'Outlaw': 347, 'Arms': 190, 'Brew': 147, 'Resto': 98}
+      tomb first 0.0 last 5.5 broken {'Feral': 774, 'Outlaw': 260, 'Arms': 224, 'Brew': 93, 'Resto': 8}
+      tomb first 0.0 last 4.2 broken {'Arms': 631, 'Outlaw': 355, 'Feral': 229, 'Brew': 80, 'Resto': 63}
+      tomb first 0.0 last 3.6 broken {'Outlaw': 532, 'Arms': 366, 'Feral': 209, 'Brew': 178, 'Resto': 74}
+  TOMB lands 54.4: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 1, 'Feral': 7, 'Arms': 8, 'Outlaw': 7} Avatar-tank 6 | tank hp 100
+      tomb first 0.0 last 4.6 broken {'Arms': 868, 'Feral': 222, 'Brew': 176, 'Resto': 57, 'Outlaw': 36}
+      tomb first 0.0 last 5.0 broken {'Arms': 556, 'Feral': 325, 'Outlaw': 250, 'Brew': 159, 'Resto': 69}
+      tomb first 0.0 last 3.6 broken {'Arms': 734, 'Outlaw': 349, 'Feral': 194, 'Brew': 44, 'Resto': 37}
+      tomb first 0.0 last 3.7 broken {'Arms': 787, 'Feral': 204, 'Outlaw': 198, 'Brew': 132, 'Resto': 38}
+      tomb first 0.0 last 2.4 {'Arms': 354, 'Outlaw': 82, 'Resto': 37, 'Brew': 22, 'Feral': 15}
+  TOMB lands 81.4: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 12.0, 'Brew': 10.0, 'Outlaw': 2.0} yd {'Resto': 2, 'Feral': 12, 'Arms': 9, 'Outlaw': 12} Avatar-tank 6 | tank hp 100
+      tomb first 0.1 last 3.6 broken {'Outlaw': 491, 'Arms': 421, 'Feral': 274, 'Brew': 110, 'Resto': 64}
+      tomb first 0.1 last 10.6 broken {'Feral': 553, 'Brew': 505, 'Resto': 126, 'Arms': 120, 'Outlaw': 55}
+      tomb first 0.1 last 12.2 broken {'Feral': 799, 'Brew': 337, 'Resto': 157, 'Outlaw': 34, 'Arms': 32}
+      tomb first 0.1 last 4.5 broken {'Arms': 760, 'Outlaw': 237, 'Feral': 228, 'Brew': 81, 'Resto': 53}
+      tomb first 0.1 last 2.6 {'Arms': 293, 'Feral': 141, 'Outlaw': 123, 'Brew': 53, 'Resto': 15}
+  PULVERIZE begins 14.1, yd from the Avatar at its end {'Brew': 17, 'Resto': 21, 'Feral': 16, 'Arms': 17, 'Outlaw': 17} hits []
+  PULVERIZE begins 42.5, yd from the Avatar at its end {'Brew': 16, 'Resto': 15, 'Feral': 15, 'Arms': 15, 'Outlaw': 15} hits []
+  PULVERIZE begins 72.4, yd from the Avatar at its end {'Brew': 14, 'Resto': 18, 'Feral': 15, 'Arms': 17, 'Outlaw': 16} hits []
+iu2 wd +24 spawn 12195086 | end None wipe None deaths [(4, 'Arms'), (19, 'Arms'), (108, 'Feral')]
+  drawn -35:Mauler -35:Mauler -30:Frostfang -30:Frostfang +0:Rumbler +0:Revenant +0:Avatar | yd from the tank at the tag {'Resto': 19, 'Feral': 28, 'Arms': 5, 'Outlaw': 28}
+  TOMB lands 11.4: held {'Arms': 6.0, 'Feral': 2.0, 'Resto': 2.0, 'Brew': 8.0, 'Outlaw': 2.0} yd {'Resto': 5, 'Feral': 15, 'Arms': 15, 'Outlaw': 15} Avatar-tank 9 | tank hp 100
+      tomb first 0.2 last 3.9 broken {'Arms': 699, 'Outlaw': 498, 'Feral': 137, 'Brew': 26}
+      tomb first 0.3 last 3.8 {'Brew': 157, 'Feral': 28, 'Outlaw': 13, 'Arms': 3}
+      tomb first 0.3 last 2.0 {'Arms': 180, 'Outlaw': 106, 'Feral': 59, 'Brew': 9}
+      tomb first 0.3 last 8.0 {'Arms': 926, 'Outlaw': 267, 'Feral': 111, 'Brew': 26}
+      tomb first 0.8 last 8.9 broken {'Brew': 937, 'Feral': 346, 'Arms': 48, 'Resto': 18, 'Outlaw': 9}
+  TOMB lands 34.4: held {'Feral': 2.0, 'Resto': 6.0, 'Brew': 8.0, 'Outlaw': 6.0} yd {'Resto': 38, 'Feral': 37, 'Arms': 17, 'Outlaw': 32} Avatar-tank 6 | tank hp 53
+      tomb first 0.0 last 7.5 broken {'Feral': 750, 'Outlaw': 609}
+      tomb first 0.0 last 3.2 {'Outlaw': 156, 'Feral': 134}
+      tomb first 0.2 last 7.5 broken {'Outlaw': 1101, 'Feral': 258}
+      tomb first 0.4 last 9.5 broken {'Brew': 1203, 'Outlaw': 126, 'Resto': 30}
+  TOMB lands 58.2: held {'Feral': 6.0, 'Resto': 6.0, 'Brew': 6.0, 'Outlaw': 6.0} yd {'Resto': 3, 'Feral': 8, 'Arms': 16, 'Outlaw': 7} Avatar-tank 3 | tank hp 100
+      tomb first 0.5 last 6.5 broken {'Feral': 537, 'Brew': 477, 'Outlaw': 301, 'Resto': 45}
+      tomb first 0.5 last 6.2 broken {'Outlaw': 676, 'Feral': 498, 'Brew': 128, 'Resto': 58}
+      tomb first 0.6 last 7.6 broken {'Feral': 836, 'Outlaw': 298, 'Brew': 136, 'Resto': 89}
+      tomb first 0.6 last 7.2 broken {'Feral': 718, 'Outlaw': 478, 'Resto': 89, 'Brew': 74}
+  TOMB lands 82.8: held {'Feral': 6.0, 'Resto': 6.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 5, 'Feral': 3, 'Arms': 38, 'Outlaw': 4} Avatar-tank 9 | tank hp 97
+      tomb first 0.1 last 7.6 broken {'Feral': 568, 'Brew': 501, 'Outlaw': 212, 'Resto': 78}
+      tomb first 0.1 last 5.2 broken {'Outlaw': 851, 'Brew': 294, 'Feral': 194, 'Resto': 19}
+      tomb first 0.2 last 2.6 broken {'Outlaw': 635, 'Brew': 464, 'Feral': 241, 'Resto': 18}
+      tomb first 0.3 last 6.6 broken {'Outlaw': 692, 'Brew': 358, 'Feral': 291, 'Resto': 18}
+  TOMB lands 100.1: held {'Feral': 6.0, 'Resto': 10.0, 'Brew': 4.0, 'Outlaw': 6.0} yd {'Resto': 2, 'Feral': 3, 'Arms': 41, 'Outlaw': 6} Avatar-tank 4 | tank hp 99
+      tomb first 0.3 last 5.0 broken {'Brew': 553, 'Feral': 465, 'Outlaw': 317, 'Resto': 23}
+      tomb first 0.3 last 6.3 {'Outlaw': 372, 'Feral': 363, 'Brew': 243, 'Resto': 58}
+      tomb first 0.3 last 6.5 {'Feral': 389, 'Brew': 254, 'Outlaw': 233, 'Resto': 28}
+      tomb first 0.3 last 10.7 broken {'Feral': 594, 'Brew': 358, 'Outlaw': 281, 'Resto': 126}
+  TOMB lands 118.1: held {'Resto': 4.0, 'Brew': 6.0, 'Outlaw': 4.0} yd {'Resto': 1, 'Feral': 16, 'Arms': 236, 'Outlaw': 8} Avatar-tank 4 | tank hp 100
+      tomb first 0.4 last 5.0 broken {'Outlaw': 1055, 'Brew': 171, 'Resto': 134}
+      tomb first 0.7 last 5.9 broken {'Outlaw': 798, 'Brew': 425, 'Resto': 136}
+      tomb first 0.7 last 6.6 broken {'Brew': 622, 'Outlaw': 571, 'Resto': 166}
+  TOMB lands 141.9: held {'Resto': 8.0, 'Brew': 6.0, 'Outlaw': 8.0} yd {'Resto': 0, 'Feral': 41, 'Arms': 294, 'Outlaw': 1} Avatar-tank 39 | tank hp 100
+      tomb first 0.2 last 6.6 broken {'Outlaw': 924, 'Brew': 395, 'Resto': 40}
+      tomb first 0.2 last 8.0 {'Outlaw': 472, 'Brew': 329, 'Resto': 85}
+      tomb first 0.2 last 8.0 {'Outlaw': 551, 'Brew': 278, 'Resto': 87}
+  PULVERIZE begins 15.4, yd from the Avatar at its end {'Brew': 6, 'Resto': 17, 'Feral': 16, 'Arms': 9, 'Outlaw': 15} hits [('Arms', '156%', '-> 0', 'KILLED'), ('Brew', '62%', '-> 85', '')]
+  PULVERIZE begins 44.5, yd from the Avatar at its end {'Brew': 15, 'Resto': 15, 'Feral': 16, 'Arms': 11, 'Outlaw': 16} hits []
+  PULVERIZE begins 73.7, yd from the Avatar at its end {'Brew': 20, 'Resto': 29, 'Feral': 22, 'Arms': 20, 'Outlaw': 20} hits []
+  PULVERIZE begins 104.0, yd from the Avatar at its end {'Brew': 14, 'Resto': 6, 'Feral': 9, 'Arms': 37, 'Outlaw': 11} hits [('Resto', '74%', '-> 32', ''), ('Feral', '138%', '-> 0', 'KILLED')]
+  PULVERIZE begins 132.9, yd from the Avatar at its end {'Brew': 25, 'Resto': 20, 'Feral': 13, 'Arms': 240, 'Outlaw': 35} hits []
+  first death Arms at 3.9: last 8 s [(('Avatar', 0), 102)] hp ['-10:100', '-9:100', '-8:100', '-7:100', '-6:100', '-5:100', '-4:100', '-3:100', '-2:100', '-1:100']
+iu2 we +24 spawn 12195065 | end 98 wipe None deaths []
+  drawn -37:Frostfang -37:Frostfang -37:Frostfang +0:Avatar | yd from the tank at the tag {'Resto': 33, 'Feral': 24, 'Arms': 33, 'Outlaw': 24}
+  TOMB lands 9.2: held {'Arms': 4.0, 'Feral': 2.0, 'Resto': 8.0, 'Brew': 4.0, 'Outlaw': 4.0} yd {'Resto': 3, 'Feral': 7, 'Arms': 5, 'Outlaw': 8} Avatar-tank 3 | tank hp 100
+      tomb first 0.1 last 5.4 broken {'Feral': 1151, 'Brew': 165, 'Outlaw': 37, 'Arms': 6}
+      tomb first 0.1 last 2.2 {'Feral': 141, 'Outlaw': 119, 'Arms': 51, 'Brew': 22}
+      tomb first 0.6 last 4.4 broken {'Outlaw': 748, 'Feral': 482, 'Brew': 78, 'Arms': 50}
+      tomb first 0.8 last 5.7 broken {'Arms': 652, 'Feral': 479, 'Outlaw': 221, 'Brew': 7}
+      tomb first 0.8 last 8.3 broken {'Feral': 807, 'Arms': 373, 'Brew': 172, 'Outlaw': 7}
+  TOMB lands 31.7: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 12.0, 'Brew': 6.0, 'Outlaw': 2.0} yd {'Resto': 9, 'Feral': 16, 'Arms': 16, 'Outlaw': 15} Avatar-tank 9 | tank hp 100
+      tomb first 0.0 last 3.0 broken {'Outlaw': 600, 'Feral': 446, 'Arms': 281, 'Resto': 32}
+      tomb first 0.0 last 3.2 broken {'Outlaw': 687, 'Arms': 367, 'Feral': 258, 'Resto': 46}
+      tomb first 0.0 last 6.6 broken {'Arms': 582, 'Outlaw': 405, 'Brew': 271, 'Resto': 62, 'Feral': 39}
+      tomb first 0.0 last 2.7 broken {'Outlaw': 668, 'Arms': 360, 'Feral': 330}
+      tomb first 0.8 last 13.0 broken {'Arms': 684, 'Brew': 525, 'Resto': 97, 'Outlaw': 31, 'Feral': 22}
+  TOMB lands 55.0: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 11, 'Arms': 12, 'Outlaw': 12} Avatar-tank 6 | tank hp 100
+      tomb first 0.1 last 4.8 broken {'Arms': 541, 'Outlaw': 445, 'Brew': 282, 'Resto': 46, 'Feral': 45}
+      tomb first 0.1 last 5.2 broken {'Arms': 372, 'Outlaw': 370, 'Feral': 363, 'Brew': 190, 'Resto': 63}
+      tomb first 0.1 last 3.8 broken {'Arms': 632, 'Outlaw': 408, 'Feral': 181, 'Brew': 138}
+      tomb first 0.1 last 4.6 broken {'Outlaw': 551, 'Feral': 317, 'Arms': 297, 'Brew': 132, 'Resto': 63}
+      tomb first 0.1 last 3.2 broken {'Arms': 646, 'Outlaw': 312, 'Feral': 310, 'Resto': 46, 'Brew': 45}
+  TOMB lands 80.4: held {'Arms': 2.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 4.0, 'Outlaw': 2.0} yd {'Resto': 3, 'Feral': 6, 'Arms': 9, 'Outlaw': 6} Avatar-tank 8 | tank hp 99
+      tomb first 0.1 last 3.8 broken {'Arms': 821, 'Outlaw': 282, 'Brew': 255}
+      tomb first 0.1 last 4.4 broken {'Outlaw': 603, 'Arms': 381, 'Brew': 295, 'Feral': 80}
+      tomb first 0.1 last 5.5 broken {'Outlaw': 796, 'Brew': 294, 'Arms': 211, 'Feral': 58}
+      tomb first 0.1 last 3.7 broken {'Arms': 667, 'Brew': 489, 'Outlaw': 179, 'Feral': 24}
+      tomb first 0.4 last 4.8 broken {'Outlaw': 654, 'Arms': 570, 'Brew': 111, 'Feral': 24}
+  PULVERIZE begins 13.1, yd from the Avatar at its end {'Brew': 15, 'Resto': 5, 'Feral': 16, 'Arms': 16, 'Outlaw': 16} hits []
+  PULVERIZE begins 42.9, yd from the Avatar at its end {'Brew': 15, 'Resto': 18, 'Feral': 17, 'Arms': 16, 'Outlaw': 17} hits []
+  PULVERIZE begins 71.4, yd from the Avatar at its end {'Brew': 9, 'Resto': 18, 'Feral': 15, 'Arms': 15, 'Outlaw': 16} hits [('Brew', '114%', '-> 76', '')]
+iu2 wf +24 spawn 12195065 | end None wipe None deaths []
+  drawn -5:Rumbler -5:Mauler -5:Revenant +0:Avatar +1:Frostfang +1:Frostfang +1:Frostfang | yd from the tank at the tag {'Resto': 34, 'Feral': 32, 'Arms': 27, 'Outlaw': 37}
+  TOMB lands 10.8: held {'Arms': 2.0, 'Feral': 2.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 2.0} yd {'Resto': 4, 'Feral': 8, 'Arms': 5, 'Outlaw': 8} Avatar-tank 6 | tank hp 100
+      tomb first 0.2 last 4.2 broken {'Feral': 838, 'Arms': 352, 'Brew': 117, 'Resto': 46, 'Outlaw': 7}
+      tomb first 0.2 last 3.0 broken {'Arms': 576, 'Feral': 362, 'Outlaw': 233, 'Brew': 157, 'Resto': 30}
+      tomb first 0.2 last 2.4 broken {'Arms': 905, 'Feral': 263, 'Resto': 100, 'Brew': 91}
+      tomb first 0.2 last 3.2 broken {'Feral': 535, 'Outlaw': 375, 'Arms': 252, 'Brew': 134, 'Resto': 63}
+      tomb first 0.2 last 2.8 broken {'Feral': 575, 'Outlaw': 495, 'Arms': 178, 'Brew': 96, 'Resto': 16}
+  TOMB lands 28.6: held {'Arms': 0.0, 'Feral': 4.0, 'Resto': 4.0, 'Brew': 2.0, 'Outlaw': 4.0} yd {'Resto': 3, 'Feral': 5, 'Arms': 6, 'Outlaw': 4} Avatar-tank 10 | tank hp 100
+      tomb first 0.1 last 5.6 broken {'Feral': 672, 'Arms': 356, 'Outlaw': 192, 'Brew': 134, 'Resto': 4}
+      tomb first 0.1 last 5.6 broken {'Feral': 728, 'Outlaw': 294, 'Arms': 202, 'Brew': 127, 'Resto': 9}
+      tomb first 0.1 last 5.6 broken {'Feral': 550, 'Outlaw': 437, 'Arms': 210, 'Brew': 122, 'Resto': 41}
+      tomb first 0.1 last 2.7 broken {'Feral': 457, 'Outlaw': 408, 'Arms': 358, 'Brew': 116, 'Resto': 20}
+  PULVERIZE begins 14.7, yd from the Avatar at its end {'Brew': 14, 'Resto': 16, 'Feral': 17, 'Arms': 16, 'Outlaw': 16} hits []
+  PULVERIZE begins 43.3, yd from the Avatar at its end {'Brew': 14, 'Resto': 16, 'Feral': 16, 'Arms': 16, 'Outlaw': 16} hits []

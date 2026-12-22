@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_21_14_world_soulcoiler_ritual_vessel.sql'" == 1
+db world "SELECT GROUP_CONCAT(CONCAT(spell_id,':',ScriptName) ORDER BY spell_id) FROM spell_script_names WHERE spell_id IN (1291885,1291894,1307578)" == 1291885:spell_item_soulcoiler_ritual_vessel_equip,1291894:spell_item_soulcoiler_ritual_vessel,1307578:spell_item_soulcoil_barrier
+db world "SELECT CONCAT(ProcFlags,'/',DisableEffectsMask,'/',Chance) FROM spell_proc WHERE SpellId = 1291885" == 16777216/1/100
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id IN (262,263) AND rotation LIKE '%assigned_dispel_spell == 383013%'" == 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 264 AND rotation LIKE '%raid_damage_ms >= 2500 and raid_damage_ms <= 8000%'" == 1
+log DBErrors.log "1291885|1291894|1307578|soulcoil" == 0
+log Server.log "Spell .(1291885|1291894|1307578). did not pass Validate" == 0
+log Bots.log "raid_damage_ms|unknown gate" == 0

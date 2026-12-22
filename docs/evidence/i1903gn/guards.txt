@@ -1,0 +1,5 @@
+guarded, a member within 5 yd 691 {'interrupted by another': '55%', 'stopped or dead': '19%', 'interrupted by its guard': '19%', 'finished': '6%'}
+guarded, none within 5 yd 213 {'finished': '39%', 'interrupted by its guard': '14%', 'interrupted by another': '29%', 'stopped or dead': '18%'}
+not guarded, a member within 5 yd 146 {'stopped or dead': '27%', 'interrupted by another': '42%', 'finished': '30%'}
+not guarded, none within 5 yd 168 {'finished': '68%', 'interrupted by another': '19%', 'stopped or dead': '12%'}
+seconds of guard orders by member {'Arms': 1847, 'Feral': 1627, 'Outlaw': 1719}

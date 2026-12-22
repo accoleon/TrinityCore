@@ -17,6 +17,8 @@
 
 #include "BotCooldownPlanner.h"
 #include <algorithm>
+#include <optional>
+#include <cmath>
 #include <cstdlib>
 
 namespace BotCooldownPlan
@@ -188,16 +190,16 @@ namespace BotCooldownPlan
         return open;
     }
 
-    bool Lane::WindowServed(ObjectGuid party, uint64 key) const
+    bool Lane::WindowServed(ObjectGuid party, uint64 key, bool overwhelmed) const
     {
         for (Order const& order : Orders())
             if (order.Party == party && order.Cooldown.WindowKey == key && order.Why != Reason::Own
-                && (IsOpen(order.State) || order.Cooldown.FiredMs))
+                && (IsOpen(order.State) || (order.Cooldown.FiredMs && !overwhelmed)))
                 return true;
         return false;
     }
 
-    bool Lane::EffectRunning(ObjectGuid party, uint32 nowMs) const
+    bool Lane::EffectRunning(ObjectGuid party, uint32 nowMs, bool overwhelmed) const
     {
         for (Order const& order : Orders())
         {
@@ -205,10 +207,42 @@ namespace BotCooldownPlan
                 continue;
             if (OpenOrder(order))
                 return true;
-            if (order.Cooldown.FiredMs && After(order.Cooldown.FiredMs + order.Cooldown.EffectMs, nowMs))
+            if (order.Cooldown.FiredMs && After(order.Cooldown.FiredMs
+                + (overwhelmed ? std::min(order.Cooldown.EffectMs, OverwhelmedMs) : order.Cooldown.EffectMs), nowMs))
                 return true;
         }
         return false;
+    }
+
+    bool Lane::FiredWithin(ObjectGuid bot, uint32 withinMs, uint32 nowMs) const
+    {
+        for (Order const& order : Orders())
+            if (order.Bot == bot && order.Cooldown.FiredMs && After(order.Cooldown.FiredMs + withinMs, nowMs))
+                return true;
+        return false;
+    }
+
+    void Pressure::Add(float lostPct, float healthPct)
+    {
+        LostPct += lostPct;
+        LowPct = std::min(LowPct, healthPct);
+        if (healthPct <= ReserveLowPct)
+            ++Dying;
+    }
+
+    bool DamageLanded(Pressure const& pressure)
+    {
+        return pressure.LowPct <= ReserveLowPct || (pressure.LostPct >= LandedLostPct && pressure.LowPct <= LandedLowPct);
+    }
+
+    bool Overwhelmed(Pressure const& pressure)
+    {
+        return pressure.LostPct >= OverwhelmedLostPct && pressure.LowPct <= ReserveLowPct;
+    }
+
+    bool KeptInReserve(Lane const& lane, ObjectGuid bot, Pressure const& pressure, uint32 nowMs)
+    {
+        return pressure.Dying < ReserveDying && lane.FiredWithin(bot, Overwhelmed(pressure) ? OverwhelmedMs : ReserveMs, nowMs);
     }
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
@@ -236,11 +270,11 @@ namespace BotCooldownPlan
 
         for (Window const* const window : windows)
         {
-            if (lane.WindowServed(window->Party, window->Key))
+            if (lane.WindowServed(window->Party, window->Key, window->Overwhelmed))
                 continue;
             if (std::find(served.begin(), served.end(), window->Party) != served.end())
                 continue;
-            if (lane.EffectRunning(window->Party, snapshot.NowMs))
+            if (lane.EffectRunning(window->Party, snapshot.NowMs, window->Overwhelmed))
                 continue;
 
             // Who failed this window before (refused, expired, cancelled) is not asked again; the last failed order is the
@@ -251,7 +285,9 @@ namespace BotCooldownPlan
             for (Order const& order : lane.Orders())
                 if (order.Party == window->Party && order.Cooldown.WindowKey == window->Key && order.Why != Reason::Own)
                 {
-                    failed.push_back(order.Bot);
+                    // A cooldown given back to the plan may be asked for again when a member dies after all.
+                    if (order.Why != Reason::Held && (!window->Overwhelmed || !order.Cooldown.FiredMs))
+                        failed.push_back(order.Bot);
                     if (order.Id > replaces)
                         replaces = order.Id;
                     ++attempt;
@@ -273,7 +309,7 @@ namespace BotCooldownPlan
                     bool const fits = window->Kind == WindowKind::RaidCooldown ? cooldown.Raid : cooldown.Deadly;
                     if (!fits || cooldown.ReadyInMs)
                         continue;
-                    if (!best || cooldown.RecoveryMs < best->RecoveryMs)
+                    if (!best || (cooldown.Held != best->Held ? best->Held : cooldown.RecoveryMs < best->RecoveryMs))
                         best = &cooldown;
                 }
                 if (!best)
@@ -295,6 +331,8 @@ namespace BotCooldownPlan
                 bool const bPlanned = !window->Planned.IsEmpty() && b.Agent->Bot == window->Planned;
                 if (aPlanned != bPlanned)
                     return aPlanned;
+                if (a.Cooldown->Held != b.Cooldown->Held)
+                    return b.Cooldown->Held;
                 if (a.Agent->Healer != b.Agent->Healer)
                     return a.Agent->Healer;
                 if (a.Cooldown->RecoveryMs != b.Cooldown->RecoveryMs)
@@ -354,11 +392,117 @@ namespace BotCooldownPlan
         });
     }
 
+    float DeclaredDamage(float hitDamage, float share, uint32 hits)
+    {
+        return std::max(1.0f, hitDamage * share * float(hits));
+    }
+
+    std::optional<std::size_t> HitMember(std::vector<Weighable> const& members)
+    {
+        for (std::size_t i = 0; i < members.size(); ++i)
+            if (members[i].Alive && members[i].Aimed)
+                return i;
+        for (std::size_t i = 0; i < members.size(); ++i)
+            if (members[i].Alive && !members[i].Tank)
+                return i;
+        return std::nullopt;
+    }
+
+    bool AnsweredByPlan(std::vector<PlanEntry> const& sequence, ObjectGuid caster, uint32 startMs, uint32 sameEventMs)
+    {
+        return std::any_of(sequence.begin(), sequence.end(), [&](PlanEntry const& entry)
+        {
+            return entry.Status != PlanStatus::Replanned && entry.Status != PlanStatus::Cancelled
+                && entry.Row.Caster == caster && std::abs(Diff(entry.Row.StartMs, startMs)) <= int64(sameEventMs);
+        });
+    }
+
+    bool StillLanding(uint32 dueMs, uint32 landMs, std::vector<uint32> const& lands, uint32 nowMs, uint32 sameEventMs)
+    {
+        constexpr uint32 StartSlackMs = 500;    // the boss's timer and the plan's clock tick apart
+        return After(landMs, nowMs) && !After(dueMs, nowMs + StartSlackMs)
+            && std::none_of(lands.begin(), lands.end(), [&](uint32 other) { return std::abs(Diff(other, landMs)) <= int64(sameEventMs); });
+    }
+
+    bool ReactiveHeld(std::vector<std::pair<uint32, uint32>> const& fresh, float lowPct, float dieNowPct, uint32 nowMs)
+    {
+        return lowPct > dieNowPct && std::any_of(fresh.begin(), fresh.end(), [&](std::pair<uint32, uint32> const& span) { return After(span.second, nowMs); });
+    }
+
+    float MemberHealPerSec(double partyHeal, double ownHealing, uint32 alive)
+    {
+        if (!alive)
+            return 0.0f;
+        return float(std::max(0.0, partyHeal) / double(alive) + std::max(0.0, ownHealing) / double(std::max<uint32>(1, alive - 1)));
+    }
+
+    void NoteEventDue(EventRepeat& repeat, uint32 dueMs, uint32 nowMs, uint32 sameEventMs)
+    {
+        if (repeat.DueMs && !After(repeat.DueMs, nowMs) && Diff(dueMs, repeat.DueMs) > int64(sameEventMs))
+            repeat.EveryMs = uint32(Diff(dueMs, repeat.DueMs));
+        repeat.DueMs = dueMs;
+    }
+
+    uint32 FightLeftMs(uint64 health, uint64 lost, uint32 elapsedMs, uint32 settleMs)
+    {
+        if (!lost || elapsedMs < settleMs)
+            return 0;
+        return uint32(std::min(double(health) * double(elapsedMs) / double(lost), 3600000.0));
+    }
+
+    std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs)
+    {
+        std::vector<UpcomingWindow> out;
+        if (!everyMs || int64(everyMs) <= Diff(window.EndMs, window.StartMs))
+            return out;
+        for (uint32 turn = 1; turn <= MaxExpectedRepeats; ++turn)
+        {
+            UpcomingWindow later = window;
+            later.StartMs += turn * everyMs;
+            later.EndMs += turn * everyMs;
+            if (Diff(later.EndMs, nowMs) > int64(leftMs))
+                break;
+            later.Fresh = false;
+            later.Expected = true;
+            later.Planned.Clear();
+            later.PlannedSpell = 0;
+            out.push_back(later);
+        }
+        return out;
+    }
+
+    void ProjectWindows(std::vector<UpcomingWindow>& windows, float meanHealth, float meanMax, float healPerSec, uint32 nowMs,
+        bool met, float fullShare, float heavyShare, OwnGuard const& guard)
+    {
+        std::vector<UpcomingWindow*> order;
+        for (UpcomingWindow& window : windows)
+            order.push_back(&window);
+        std::stable_sort(order.begin(), order.end(), [](UpcomingWindow const* a, UpcomingWindow const* b) { return After(b->StartMs, a->StartMs); });
+        float health = meanHealth;
+        uint32 at = nowMs;
+        for (UpcomingWindow* const window : order)
+        {
+            if (After(window->StartMs, at))
+            {
+                health = std::min(meanMax, health + std::max(0.0f, healPerSec) * float(Diff(window->StartMs, at)) / 1000.0f);
+                at = window->StartMs;
+            }
+            window->Projected = std::max(health, 1.0f);
+            // The members outlive it on their health and the healing they receive while its damage lands.
+            int64 const landing = window->DamageMs >= 0 ? int64(window->DamageMs) : std::max<int64>(0, Diff(window->EndMs, window->StartMs));
+            float const healed = std::max({ 0.0f, healPerSec, guard.HealPerSec }) * float(landing) / 1000.0f;
+            window->Fresh = !met && window == order.front() && !window->Expected && meanMax > 0.0f && health >= fullShare * meanMax
+                && window->Weight * (1.0f - std::clamp(guard.Cover, 0.0f, 1.0f)) < health + std::max(0.0f, guard.Absorb) + healed;
+            window->Need = window->Weight >= heavyShare * window->Projected ? 2 : 1;
+            health = std::max(0.0f, health - window->Weight);
+        }
+    }
+
     std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
         uint32 leadMs, std::vector<PlanRow> const& fixed)
     {
         auto const fireOf = [&](uint32 startMs) { return After(startMs, nowMs + leadMs) ? startMs - leadMs : nowMs; };
-        struct Use { ObjectGuid Bot; uint32 Spell; uint32 FireMs; };
+        struct Use { ObjectGuid Bot; uint32 Spell; uint32 FireMs; uint32 LatestMs; };
         std::vector<Use> uses;
         std::vector<std::pair<ObjectGuid, uint32>> rowsOf;   // rows per bot, this plan's and the fixed ones
         auto const countOf = [&](ObjectGuid bot) -> uint32
@@ -396,7 +540,7 @@ namespace BotCooldownPlan
         };
         for (PlanRow const& row : fixed)
         {
-            uses.push_back({ row.Bot, row.Spell, fireOf(row.StartMs) });
+            uses.push_back({ row.Bot, row.Spell, fireOf(row.StartMs), fireOf(row.StartMs) });
             addRow(row.Bot);
             taken.push_back(row.WindowKey);
             hold(row, fireOf(row.StartMs));
@@ -404,94 +548,225 @@ namespace BotCooldownPlan
 
         std::vector<UpcomingWindow const*> order;
         for (UpcomingWindow const& window : windows)
-            if (std::find(taken.begin(), taken.end(), window.Key) == taken.end())
+            if (!window.Fresh && std::find(taken.begin(), taken.end(), window.Key) == taken.end())
                 order.push_back(&window);
-        std::stable_sort(order.begin(), order.end(), [](UpcomingWindow const* a, UpcomingWindow const* b)
+        bool const wholeFight = std::any_of(order.begin(), order.end(), [](UpcomingWindow const* window) { return window->Expected; });
+        float fullest = 1.0f;
+        for (UpcomingWindow const* const window : order)
+            fullest = std::max(fullest, window->Projected);
+        // What a window leaves of its projected health, the members' own defensives planned for it counted.
+        auto const leaves = [](UpcomingWindow const& window)
         {
-            if (a->Weight != b->Weight)
-                return a->Weight > b->Weight;
+            return window.Projected - window.Weight * (1.0f - std::clamp(window.Cover, 0.0f, 1.0f));
+        };
+        float worst = 0.0f;
+        for (UpcomingWindow const* const window : order)
+            worst = std::min(worst, leaves(*window));
+        std::stable_sort(order.begin(), order.end(), [&](UpcomingWindow const* a, UpcomingWindow const* b)
+        {
+            float left = a->Projected - a->Weight, right = b->Projected - b->Weight;
+            if (wholeFight)
+            {
+                left = std::floor((leaves(*a) - worst) * 10.0f / fullest);
+                right = std::floor((leaves(*b) - worst) * 10.0f / fullest);
+            }
+            if (left != right)
+                return left < right;
             return After(b->StartMs, a->StartMs);
         });
 
         std::vector<PlanRow> out;
-        for (UpcomingWindow const* const window : order)
+        auto const latestOf = [&](UpcomingWindow const& window)
         {
-            if (std::find(taken.begin(), taken.end(), window->Key) != taken.end())
-                continue;
-            // A window that overlaps a planned row's window or its cooldown's effect is that row's: one raid cooldown at a time.
-            if (overlapsHeld(*window))
-                continue;
-            uint32 const fireMs = fireOf(window->StartMs);
-            Agent const* bestAgent = nullptr;
-            Cooldown const* bestCooldown = nullptr;
-            bool bestPlanned = false;
-            for (Agent const& agent : agents)
-            {
-                if (agent.Party != window->Party || !agent.Alive || !agent.Healer)
-                    continue;
-                bool const planned = !window->Planned.IsEmpty() && agent.Bot == window->Planned;
-                for (Cooldown const& cooldown : agent.Cooldowns)
+            uint32 const orderMs = fireOf(window.StartMs);
+            return After(window.StartMs + ServeLateMs, orderMs) ? window.StartMs + ServeLateMs : orderMs;
+        };
+        // When a cooldown is cast for a window: back from its ready time and its uses before, and back again for its uses after.
+        auto const castOf = [&](Agent const& agent, Cooldown const& cooldown, UpcomingWindow const& window, std::vector<Use> const& others)
+            -> std::optional<uint32>
+        {
+            uint32 const orderMs = fireOf(window.StartMs);
+            uint32 castMs = After(nowMs + cooldown.ReadyInMs, orderMs) ? nowMs + cooldown.ReadyInMs : orderMs;
+            for (Use const& use : others)
+                if (use.Bot == agent.Bot && use.Spell == cooldown.Spell && !After(use.FireMs, orderMs)
+                    && After(use.FireMs + cooldown.RecoveryMs, castMs))
+                    castMs = use.FireMs + cooldown.RecoveryMs;
+            if (After(castMs, latestOf(window)) || std::any_of(others.begin(), others.end(), [&](Use const& use)
                 {
-                    if (!cooldown.Raid)
-                        continue;
-                    if (After(nowMs + cooldown.ReadyInMs, fireMs))
-                        continue;
-                    bool clash = false;
-                    for (Use const& use : uses)
-                        if (use.Bot == agent.Bot && use.Spell == cooldown.Spell
-                            && std::abs(Diff(fireMs, use.FireMs)) < int64(cooldown.RecoveryMs))
-                            clash = true;
-                    if (clash)
-                        continue;
-                    if (!bestAgent)
-                    {
-                        bestAgent = &agent;
-                        bestCooldown = &cooldown;
-                        bestPlanned = planned;
-                        continue;
-                    }
-                    uint32 const rows = countOf(agent.Bot), bestRows = countOf(bestAgent->Bot);
-                    bool better = false;
-                    if (planned != bestPlanned)
-                        better = planned;
-                    else if (planned && (cooldown.Spell == window->PlannedSpell) != (bestCooldown->Spell == window->PlannedSpell))
-                        better = cooldown.Spell == window->PlannedSpell;
-                    else if (rows != bestRows)
-                        better = rows < bestRows;
-                    else if (cooldown.RecoveryMs != bestCooldown->RecoveryMs)
-                        better = cooldown.RecoveryMs > bestCooldown->RecoveryMs;
-                    else if (agent.Name != bestAgent->Name)
-                        better = agent.Name < bestAgent->Name;
-                    else
-                        better = cooldown.Spell < bestCooldown->Spell;
-                    if (better)
-                    {
-                        bestAgent = &agent;
-                        bestCooldown = &cooldown;
-                        bestPlanned = planned;
-                    }
-                }
-            }
-            if (!bestAgent)
-                continue;
+                    return use.Bot == agent.Bot && use.Spell == cooldown.Spell && After(use.FireMs, orderMs)
+                        && After(castMs + cooldown.RecoveryMs, use.LatestMs);
+                }))
+                return std::nullopt;
+            return castMs;
+        };
+        auto const give = [&](UpcomingWindow const& window, Agent const& agent, Cooldown const& cooldown, uint32 fireMs)
+        {
             PlanRow row;
-            row.WindowKey = window->Key;
-            row.Party = window->Party;
-            row.DriverSpell = window->DriverSpell;
-            row.StartMs = window->StartMs;
-            row.EndMs = window->EndMs;
-            row.Weight = window->Weight;
-            row.Bot = bestAgent->Bot;
-            row.BotName = bestAgent->Name;
-            row.Spell = bestCooldown->Spell;
-            row.RecoveryMs = bestCooldown->RecoveryMs;
-            row.EffectMs = bestCooldown->EffectMs;
-            uses.push_back({ row.Bot, row.Spell, fireMs });
+            row.WindowKey = window.Key;
+            row.Caster = window.Caster;
+            row.Party = window.Party;
+            row.DriverSpell = window.DriverSpell;
+            row.StartMs = window.StartMs;
+            row.EndMs = window.EndMs;
+            row.Weight = window.Weight;
+            row.Projected = window.Projected;
+            row.Bot = agent.Bot;
+            row.BotName = agent.Name;
+            row.Spell = cooldown.Spell;
+            row.RecoveryMs = cooldown.RecoveryMs;
+            row.EffectMs = cooldown.EffectMs;
+            row.DamageMs = window.DamageMs;
+            row.Cover = window.Cover;
+            uses.push_back({ row.Bot, row.Spell, fireMs, latestOf(window) });
             addRow(row.Bot);
             taken.push_back(row.WindowKey);
             hold(row, fireMs);
             out.push_back(std::move(row));
-        }
+        };
+        std::vector<Use> const fixedUses = uses;
+        std::vector<Span> const fixedHeld = held;
+        std::vector<uint64> const fixedTaken = taken;
+        std::vector<std::pair<ObjectGuid, uint32>> const fixedRows = rowsOf;
+        // No cooldown is left for a window: the ones given to the windows before it are dealt again, so that each of them keeps
+        // one and this window gets one too. Without such a deal the rows stand.
+        auto const reassign = [&](UpcomingWindow const& added)
+        {
+            struct Choice { UpcomingWindow const* For; Agent const* Holder; Cooldown const* Spell; uint32 FireMs; };
+            std::vector<UpcomingWindow const*> covered = { &added };
+            for (UpcomingWindow const* const window : order)
+                if (std::any_of(out.begin(), out.end(), [&](PlanRow const& row) { return row.WindowKey == window->Key; }))
+                    covered.push_back(window);
+            std::stable_sort(covered.begin(), covered.end(), [](UpcomingWindow const* a, UpcomingWindow const* b) { return After(b->StartMs, a->StartMs); });
+            std::vector<Choice> deal;
+            std::vector<Use> dealt = fixedUses;
+            uint32 steps = 0;
+            auto const next = [&](auto const& self, std::size_t at) -> bool
+            {
+                if (at == covered.size())
+                    return true;
+                UpcomingWindow const& window = *covered[at];
+                std::vector<Choice> choices;
+                for (Agent const& agent : agents)
+                    if (agent.Party == window.Party && agent.Alive)
+                        for (Cooldown const& cooldown : agent.Cooldowns)
+                            if (cooldown.Raid)
+                                if (std::optional<uint32> const castMs = castOf(agent, cooldown, window, dealt))
+                                    choices.push_back({ &window, &agent, &cooldown, *castMs });
+                std::stable_sort(choices.begin(), choices.end(), [&](Choice const& a, Choice const& b)
+                {
+                    auto const kept = [&](Choice const& choice)
+                    {
+                        return !window.Planned.IsEmpty() && choice.Holder->Bot == window.Planned && choice.Spell->Spell == window.PlannedSpell;
+                    };
+                    if (kept(a) != kept(b))
+                        return kept(a);
+                    return a.Spell->RecoveryMs < b.Spell->RecoveryMs;
+                });
+                for (Choice const& choice : choices)
+                {
+                    if (++steps > MaxDealSteps)
+                        return false;
+                    // Its effect must not reach the next covered window of the party: that one is this row's then.
+                    if (at + 1 < covered.size() && covered[at + 1]->Party == window.Party
+                        && After(choice.FireMs + choice.Spell->EffectMs, covered[at + 1]->StartMs))
+                        continue;
+                    deal.push_back(choice);
+                    dealt.push_back({ choice.Holder->Bot, choice.Spell->Spell, choice.FireMs, latestOf(window) });
+                    if (self(self, at + 1))
+                        return true;
+                    deal.pop_back();
+                    dealt.pop_back();
+                }
+                return false;
+            };
+            if (!next(next, 0))
+                return;
+            uses = fixedUses;
+            held = fixedHeld;
+            taken = fixedTaken;
+            rowsOf = fixedRows;
+            out.clear();
+            for (Choice const& choice : deal)
+                give(*choice.For, *choice.Holder, *choice.Spell, choice.FireMs);
+        };
+        uint8 mostNeed = 1;
+        for (UpcomingWindow const* const window : order)
+            mostNeed = std::max(mostNeed, window->Need);
+        // Every window's first cooldown, then the further ones of the heavy windows (`Need`).
+        for (uint8 take = 0; take < mostNeed; ++take)
+            for (UpcomingWindow const* const window : order)
+            {
+                std::vector<ObjectGuid> chosen;     // the members already planned into this window
+                for (PlanRow const& row : out)
+                    if (row.WindowKey == window->Key)
+                        chosen.push_back(row.Bot);
+                if (take ? chosen.size() != take || take >= window->Need
+                    : std::find(taken.begin(), taken.end(), window->Key) != taken.end())
+                    continue;
+                // A window that overlaps a planned row's window or its cooldown's effect is that row's: one raid cooldown at a
+                // time, except the further rows of a heavy window, which stack on its first.
+                if (!take && overlapsHeld(*window))
+                    continue;
+                uint32 fireMs = fireOf(window->StartMs);
+                Agent const* bestAgent = nullptr;
+                Cooldown const* bestCooldown = nullptr;
+                bool bestPlanned = false;
+                for (Agent const& agent : agents)
+                {
+                    if (agent.Party != window->Party || !agent.Alive
+                        || std::find(chosen.begin(), chosen.end(), agent.Bot) != chosen.end())
+                        continue;
+                    bool const planned = !window->Planned.IsEmpty() && agent.Bot == window->Planned;
+                    for (Cooldown const& cooldown : agent.Cooldowns)
+                    {
+                        if (!cooldown.Raid)
+                            continue;
+                        std::optional<uint32> const cast = castOf(agent, cooldown, *window, uses);
+                        if (!cast)
+                            continue;
+                        uint32 const castMs = *cast;
+                        if (!bestAgent)
+                        {
+                            fireMs = castMs;
+                            bestAgent = &agent;
+                            bestCooldown = &cooldown;
+                            bestPlanned = planned;
+                            continue;
+                        }
+                        uint32 const rows = countOf(agent.Bot), bestRows = countOf(bestAgent->Bot);
+                        bool better = false;
+                        if (planned != bestPlanned)
+                            better = planned;
+                        else if (planned && (cooldown.Spell == window->PlannedSpell) != (bestCooldown->Spell == window->PlannedSpell))
+                            better = cooldown.Spell == window->PlannedSpell;
+                        else if (wholeFight && cooldown.RecoveryMs != bestCooldown->RecoveryMs)
+                            better = cooldown.RecoveryMs < bestCooldown->RecoveryMs;
+                        else if (rows != bestRows)
+                            better = rows < bestRows;
+                        else if (agent.Healer != bestAgent->Healer)
+                            better = agent.Healer;
+                        else if (cooldown.RecoveryMs != bestCooldown->RecoveryMs)
+                            better = cooldown.RecoveryMs > bestCooldown->RecoveryMs;
+                        else if (cooldown.EffectMs != bestCooldown->EffectMs)
+                            better = cooldown.EffectMs > bestCooldown->EffectMs;
+                        else if (agent.Name != bestAgent->Name)
+                            better = agent.Name < bestAgent->Name;
+                        else
+                            better = cooldown.Spell < bestCooldown->Spell;
+                        if (better)
+                        {
+                            fireMs = castMs;
+                            bestAgent = &agent;
+                            bestCooldown = &cooldown;
+                            bestPlanned = planned;
+                        }
+                    }
+                }
+                if (bestAgent)
+                    give(*window, *bestAgent, *bestCooldown, fireMs);
+                else if (!take && wholeFight)
+                    reassign(*window);
+            }
         std::stable_sort(out.begin(), out.end(), [](PlanRow const& a, PlanRow const& b) { return After(b.StartMs, a.StartMs); });
         return out;
     }

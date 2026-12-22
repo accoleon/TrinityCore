@@ -1,0 +1,148 @@
+== refs +21..+25 excursions 39 ending in the stack 37 ending with its death or the record 2
+    23 ('the Tender walked', 'interrupted in it')
+    8 ('the tank came back (over half of the closing)', 'interrupted in it')
+    5 ('the Tender walked', 'neither')
+    1 ('the tank came back (over half of the closing)', 'neither')
+    farthest yd 17.8 seconds 6 mean 8.2 farthest to arrival s 5 Tender walked 10.9 tank came 0.1 | interrupts 50 casts begun 46 finished 4 | stops {"Frostwyrm's Fury": 1, 'Incapacitating Roar': 1, 'Storm Bolt': 1, 'Asphyxiate': 1, 'Fury of Elune': 1, 'Provoke': 1, 'Thunderstorm': 1, "Ursol's Vortex": 1, 'Grip of the Dead': 3}
+    per 10 s outside: interrupts 1.69 casts begun 1.50 finished 0.13
+== ours +20 before a first death excursions 26 ending in the stack 26 ending with its death or the record 0
+    18 ('the Tender walked', 'interrupted in it')
+    5 ('the tank came back (over half of the closing)', 'interrupted in it')
+    2 ('the tank came back (over half of the closing)', 'neither')
+    1 ('the Tender walked', 'neither')
+    farthest yd 37.5 seconds 10.0 mean 17.7 farthest to arrival s 9.0 Tender walked 11.5 tank came 6.4 | interrupts 32 casts begun 100 finished 62 | stops {}
+    per 10 s outside: interrupts 0.70 casts begun 2.17 finished 1.35
+== ours +24 before excursions 8 ending in the stack 7 ending with its death or the record 1
+    4 ('the Tender walked', 'interrupted in it')
+    2 ('the tank came back (over half of the closing)', 'interrupted in it')
+    1 ('the tank came back (over half of the closing)', 'neither')
+    farthest yd 11.8 seconds 5 mean 10.6 farthest to arrival s 5 Tender walked 3.6 tank came 10.8 | interrupts 6 casts begun 14 finished 9 | stops {}
+    per 10 s outside: interrupts 0.96 casts begun 1.93 finished 1.08
+== ours after a first death excursions 48 ending in the stack 47 ending with its death or the record 1
+    22 ('the Tender walked', 'interrupted in it')
+    16 ('the tank came back (over half of the closing)', 'interrupted in it')
+    6 ('the tank came back (over half of the closing)', 'neither')
+    3 ('the Tender walked', 'neither')
+    farthest yd 27.4 seconds 5 mean 17.8 farthest to arrival s 4 Tender walked 10.0 tank came 6.0 | interrupts 47 casts begun 126 finished 64 | stops {}
+    per 10 s outside: interrupts 0.56 casts begun 1.53 finished 0.78
+ref 27596246 1 at 25+0 peak 20 secs 11 mob -35 tank 54 int [1, 8] begun 2 fin 0 [] 
+ref 27596246 1 at 25+65 peak 12 secs 3 mob 0 tank -0 int [67] begun 0 fin 0 [(67, "Ursol's Vortex"), (67, 'Storm Bolt')] NOT IN
+ref 27596246 3 at 125+1 peak 47 secs 13 mob 48 tank -6 int [0, 8] begun 2 fin 0 [] 
+ref 27596246 3 at 125+18 peak 14 secs 4 mob 7 tank 1 int [] begun 1 fin 0 [] 
+ref 27596246 2 at 136+7 peak 10 secs 5 mob 3 tank 1 int [11] begun 1 fin 0 [(6, "Frostwyrm's Fury")] 
+ref 27596246 2 at 136+50 peak 13 secs 6 mob 12 tank -1 int [50, 53] begun 1 fin 0 [(50, 'Incapacitating Roar'), (53, 'Storm Bolt'), (53, 'Asphyxiate')] 
+ref 27596246 4 at 256+0 peak 48 secs 21 mob 66 tank -21 int [1, 10, 18] begun 4 fin 1 [] 
+ref 27596246 4 at 256+52 peak 31 secs 9 mob 8 tank 23 int [54] begun 2 fin 0 [] 
+ref 27596246 4 at 256+105 peak 18 secs 5 mob 4 tank 7 int [105] begun 0 fin 0 [(105, 'Fury of Elune')] 
+ref 26582959 2 at 28+0 peak 27 secs 5 mob -11 tank 42 int [1] begun 1 fin 0 [] 
+ref 26582959 2 at 28+21 peak 12 secs 6 mob 11 tank -6 int [23] begun 1 fin 0 [] 
+ref 26582959 3 at 115+0 peak 60 secs 17 mob 61 tank -7 int [2, 9, 16] begun 3 fin 0 [] 
+ref 26582959 3 at 115+36 peak 10 secs 9 mob 17 tank -13 int [36, 44] begun 1 fin 0 [] 
+ref 26582959 3 at 115+52 peak 10 secs 3 mob 3 tank 0 int [54] begun 1 fin 1 [] 
+ref 26582959 3 at 115+66 peak 15 secs 4 mob 8 tank 2 int [68] begun 0 fin 0 [] 
+ref 26582959 1 at 122+9 peak 9 secs 4 mob 0 tank 2 int [] begun 0 fin 0 [] 
+ref 26582959 5 at 236+1 peak 11 secs 3 mob 25 tank -17 int [] begun 0 fin 0 [] 
+ref 26582959 5 at 236+9 peak 15 secs 6 mob 8 tank -1 int [] begun 2 fin 0 [] 
+ref 26582959 5 at 236+25 peak 17 secs 17 mob 23 tank -12 int [30, 41] begun 3 fin 1 [(32, 'Provoke')] 
+ref 26582959 5 at 236+58 peak 19 secs 7 mob 9 tank 9 int [63] begun 2 fin 0 [] 
+ref 27681167 1 at 27+0 peak 37 secs 15 mob 22 tank 12 int [2, 9, 15] begun 3 fin 0 [] 
+ref 27681167 1 at 27+45 peak 9 secs 4 mob 1 tank -0 int [49] begun 1 fin 0 [] 
+ref 27681167 3 at 114+1 peak 51 secs 17 mob 46 tank -1 int [1, 8, 10] begun 3 fin 0 [(8, 'Thunderstorm')] 
+ref 27681167 3 at 114+41 peak 11 secs 3 mob 8 tank -2 int [42] begun 0 fin 0 [] 
+ref 27681167 4 at 219+7 peak 36 secs 21 mob 38 tank -10 int [10, 17, 25] begun 3 fin 0 [] 
+ref 27681167 4 at 219+39 peak 19 secs 3 mob 14 tank 3 int [] begun 0 fin 0 [] 
+ref 27681167 4 at 219+45 peak 23 secs 4 mob 13 tank 7 int [46] begun 0 fin 0 [] 
+ref 27681167 4 at 219+61 peak 20 secs 7 mob -1 tank 25 int [66] begun 1 fin 0 [(61, "Ursol's Vortex")] 
+ref 27700909 1 at 29+4 peak 18 secs 6 mob 18 tank -6 int [8] begun 1 fin 0 [] 
+ref 27700909 2 at 123+0 peak 29 secs 5 mob 11 tank 14 int [1] begun 0 fin 0 [] 
+ref 27700909 2 at 123+34 peak 10 secs 3 mob 1 tank 7 int [36] begun 0 fin 0 [] 
+ref 27700909 3 at 231+40 peak 56 secs 14 mob 55 tank -0 int [45, 52] begun 2 fin 0 [] 
+ref 27700909 3 at 231+72 peak 16 secs 13 mob 16 tank -6 int [72, 79] begun 1 fin 0 [] 
+ref 22980036 1 at 32+6 peak 25 secs 8 mob 21 tank 1 int [6, 11] begun 1 fin 0 [(7, 'Grip of the Dead')] 
+ref 22980036 1 at 32+17 peak 12 secs 3 mob 9 tank -0 int [18] begun 0 fin 0 [] 
+ref 22980036 3 at 224+7 peak 31 secs 10 mob 50 tank -24 int [8, 14] begun 1 fin 0 [(17, 'Grip of the Dead')] 
+ref 22980036 3 at 224+21 peak 12 secs 3 mob 10 tank 1 int [] begun 0 fin 0 [] 
+ref 22980036 3 at 224+42 peak 13 secs 9 mob 7 tank 2 int [51] begun 2 fin 1 [(43, 'Grip of the Dead')] 
+ref 22980036 3 at 224+59 peak 14 secs 7 mob 0 tank -0 int [58, 64] begun 1 fin 0 [] NOT IN
+our ta 0044 before at 44+0 peak 62 secs 12 mob 51 tank 6 int [4, 10] begun 2 fin 1 
+our ta 0044 before at 44+28 peak 13 secs 3 mob 8 tank -1 int [28] begun 0 fin 0 
+our ta 00AD before at 173+0 peak 30 secs 5 mob 0 tank 27 int [] begun 1 fin 1 
+our ta 00CF before at 275+0 peak 67 secs 72 mob 68 tank 2 int [69] begun 16 fin 12 
+our ta 00CE before at 275+0 peak 65 secs 36 mob 59 tank 1 int [26, 33] begun 7 fin 5 
+our tb 0044 before at 22+0 peak 84 secs 64 mob 72 tank 13 int [62] begun 13 fin 11 
+our tb 0044 before at 22+91 peak 122 secs 33 mob 66 tank 48 int [119] begun 7 fin 3 
+our tb 0044 before at 22+135 peak 44 secs 12 mob 24 tank 20 int [140, 146] begun 3 fin 0 
+our tb 00AD after at 326+0 peak 71 secs 53 mob 73 tank -6 int [14, 40, 48] begun 11 fin 6 
+our tb 00CF after at 554+0 peak 27 secs 4 mob 15 tank 15 int [3] begun 1 fin 0 
+our tb 00CE after at 554+0 peak 27 secs 3 mob 12 tank 9 int [2] begun 1 fin 0 
+our tc 0044 after at 162+0 peak 36 secs 4 mob -0 tank 30 int [2] begun 1 fin 0 
+our tc 0044 after at 162+7 peak 11 secs 3 mob 8 tank -4 int [7] begun 0 fin 0 
+our tc 00CF after at 282+0 peak 72 secs 24 mob 36 tank 36 int [20] begun 5 fin 4 
+our tc 00CF after at 282+103 peak 69 secs 13 mob 32 tank 33 int [110, 116] begun 3 fin 1 
+our tc 00E1 after at 294+0 peak 71 secs 313 mob -10 tank 81 int [6] begun 19 fin 16 
+our tc 00CE after at 302+0 peak 15 secs 5 mob 8 tank -0 int [2] begun 1 fin 1 
+our tc 00CE after at 302+11 peak 13 secs 19 mob 13 tank -0 int [18, 28] begun 4 fin 1 
+our tc 00CE after at 302+55 peak 76 secs 42 mob 32 tank 37 int [93] begun 4 fin 2 
+our tc 00AD after at 309+21 peak 10 secs 4 mob 7 tank -0 int [] begun 1 fin 0 
+our tc 00AD after at 309+28 peak 12 secs 14 mob 12 tank 1 int [41] begun 4 fin 2 
+our tc 00AD after at 309+49 peak 66 secs 38 mob 41 tank 23 int [80, 86] begun 3 fin 2 
+our tc 00AD after at 309+95 peak 10 secs 5 mob 10 tank 0 int [98] begun 1 fin 0 
+our tc 0063 after at 981+0 peak 82 secs 19 mob 11 tank 66 int [] begun 5 fin 4 
+our td 0044 before at 108+0 peak 18 secs 8 mob -27 tank 45 int [0, 6] begun 2 fin 0 
+our td 0044 before at 108+13 peak 9 secs 6 mob 9 tank -0 int [17] begun 1 fin 0 
+our td 00AD before at 241+4 peak 28 secs 14 mob 27 tank -4 int [8, 15] begun 2 fin 0 
+our td 00E1 after at 256+0 peak 38 secs 9 mob 32 tank 1 int [3] begun 1 fin 0 
+our td 00CE after at 449+1 peak 12 secs 3 mob 6 tank 6 int [3] begun 1 fin 0 
+our te 0044 before at 66+0 peak 51 secs 27 mob -26 tank 83 int [21, 25] begun 8 fin 6 
+our te 00AD before at 301+0 peak 18 secs 8 mob 14 tank -2 int [1] begun 2 fin 0 
+our te 00AD before at 301+29 peak 11 secs 6 mob 3 tank 1 int [] begun 1 fin 0 
+our te 00E1 before at 314+0 peak 53 secs 14 mob 44 tank 9 int [4, 12] begun 2 fin 1 
+our te 00CF before at 398+0 peak 74 secs 26 mob 52 tank 16 int [23] begun 6 fin 4 
+our te 00CE after at 417+0 peak 33 secs 9 mob 23 tank 3 int [5] begun 2 fin 0 
+our tf 0044 before at 30+0 peak 38 secs 8 mob 1 tank 34 int [7] begun 2 fin 0 
+our tf 0044 before at 30+23 peak 11 secs 4 mob 4 tank 4 int [25] begun 1 fin 0 
+our tf 00AD before at 202+0 peak 45 secs 22 mob 69 tank -27 int [6, 10, 16] begun 4 fin 1 
+our tf 00AD before at 202+45 peak 9 secs 3 mob 8 tank -1 int [45] begun 0 fin 0 
+our tf 00E1 before at 219+10 peak 12 secs 5 mob 7 tank -3 int [12] begun 1 fin 0 
+our tf 00CF before at 287+0 peak 36 secs 5 mob 22 tank 7 int [2] begun 1 fin 0 
+our tf 00CE before at 288+0 peak 37 secs 5 mob 24 tank 7 int [2] begun 1 fin 0 
+our tf 0062 before at 489+0 peak 77 secs 27 mob 2 tank 75 int [27] begun 8 fin 7 
+our tf 0063 before at 489+0 peak 86 secs 27 mob 8 tank 75 int [] begun 7 fin 8 
+our tf 0063 before at 489+32 peak 9 secs 8 mob 9 tank -0 int [39] begun 2 fin 2 
+our ua 0044 before at 32+0 peak 11 secs 4 mob 13 tank -5 int [0] begun 0 fin 0 
+our ua 00AD after at 293+0 peak 89 secs 36 mob 85 tank -3 int [29, 36] begun 8 fin 5 
+our ua 00AD after at 293+80 peak 18 secs 12 mob 17 tank 0 int [89] begun 3 fin 1 
+our ua 00CF after at 564+0 peak 40 secs 8 mob 42 tank -2 int [1, 6] begun 2 fin 0 
+our ua 00CE after at 564+0 peak 47 secs 28 mob 46 tank 1 int [7, 26] begun 7 fin 4 
+our ub 0044 before at 34+0 peak 27 secs 6 mob 2 tank 26 int [4] begun 2 fin 1 
+our ub 0044 before at 34+21 peak 10 secs 3 mob 11 tank -1 int [21] begun 0 fin 0 
+our ub 0044 before at 34+76 peak 101 secs 23 mob 63 tank 38 int [96] begun 5 fin 2 
+our ub 00AD after at 328+0 peak 33 secs 4 mob 1 tank 28 int [1] begun 1 fin 0 
+our ub 00E1 after at 385+0 peak 43 secs 9 mob 20 tank 23 int [2, 8] begun 2 fin 0 
+our ub 00CE after at 519+0 peak 37 secs 8 mob 9 tank 27 int [7] begun 2 fin 0 
+our ub 00CE after at 519+44 peak 10 secs 4 mob 10 tank -0 int [47] begun 1 fin 0 
+our ub 00CF after at 519+0 peak 31 secs 4 mob 4 tank 29 int [2] begun 1 fin 0 
+our uc 00AD after at 349+0 peak 33 secs 6 mob 0 tank 31 int [] begun 1 fin 1 
+our uc 00E1 after at 413+0 peak 29 secs 3 mob 4 tank 20 int [] begun 1 fin 0 
+our uc 00CE after at 563+0 peak 21 secs 4 mob 9 tank 9 int [1] begun 1 fin 0 
+our uc 00CE after at 563+11 peak 16 secs 5 mob 16 tank -1 int [12] begun 1 fin 0 
+our uc 00CF after at 568+5 peak 13 secs 4 mob 11 tank -5 int [5] begun 0 fin 0 
+our uc 0062 after at 933+29 peak 9 secs 3 mob 9 tank -0 int [31] begun 1 fin 0 
+our ud 0044 before at 40+0 peak 12 secs 5 mob 1 tank 11 int [0] begun 0 fin 0 
+our ud 00AD after at 201+0 peak 37 secs 5 mob 1 tank 34 int [1] begun 1 fin 0 
+our ud 0063 after at 684+0 peak 69 secs 22 mob 27 tank 41 int [19] begun 4 fin 4 
+our ud 0062 after at 684+0 peak 73 secs 37 mob 31 tank 42 int [35] begun 9 fin 7 
+our ud 0062 after at 684+48 peak 16 secs 3 mob 11 tank 5 int [50] begun 1 fin 0 
+our ud 0062 after at 684+65 peak 12 secs 11 mob 6 tank 1 int [] begun 2 fin 1 
+our ud 0062 after at 684+119 peak 13 secs 4 mob 3 tank 5 int [] begun 1 fin 1 
+our ue 0044 before at 35+13 peak 10 secs 3 mob 4 tank 3 int [14] begun 1 fin 0 
+our ue 0044 before at 35+76 peak 39 secs 30 mob 0 tank 32 int [] begun 6 fin 6 
+our ue 0044 before at 35+127 peak 28 secs 9 mob 0 tank 15 int [130, 135] begun 2 fin 0 NOT IN
+our ue 00AD after at 348+0 peak 33 secs 4 mob 2 tank 26 int [] begun 2 fin 0 
+our ue 00E1 after at 493+0 peak 24 secs 4 mob 3 tank 21 int [2] begun 1 fin 0 
+our ue 0063 after at 1094+0 peak 86 secs 9 mob -0 tank 0 int [] begun 3 fin 2 NOT IN
+our uf 00AD after at 336+0 peak 24 secs 3 mob 0 tank 23 int [] begun 1 fin 0 
+our uf 00AD after at 336+9 peak 18 secs 6 mob 25 tank -12 int [13] begun 1 fin 0 
+our uf 00CF after at 489+0 peak 14 secs 4 mob -13 tank 27 int [1] begun 1 fin 0 
+our uf 00CF after at 489+55 peak 10 secs 8 mob 6 tank 2 int [55] begun 1 fin 0 
+our uf 00CE after at 489+55 peak 9 secs 3 mob 4 tank -0 int [] begun 1 fin 1 

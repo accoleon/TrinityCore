@@ -32,7 +32,7 @@ namespace
     constexpr uint32 COVER_SLACK_MS = 1500;        // and stays open this long after the announced cast's end
     constexpr float COVER_FLOOR_STEP_YD = 3.0f;    // a slot whose floor lies further than this from the cover's is off its floor
     constexpr uint32 COVER_HIT_NEAR_MS = 1500;     // the covered cast's first hit this near: the cover outranks the hazard escape
-    constexpr float COVER_REACH_CLEAR_YD = 0.5f;   // a slot stands this far outside a still creature's reach
+    constexpr float COVER_REACH_CLEAR_YD = 1.5f;   // a slot stands this far outside a still creature's reach
 
     /// Whether the caster's announced timeline (`ScriptedCastTimeline`) lists the rule's spell due within the lead time; the
     /// ms until it starts.
@@ -192,7 +192,7 @@ bool BotAI::UpdateEncounterCover()
             if (hazard.ReachEntry && hazard.Source && !hazard.Frontal)
                 reaches.push_back(hazard);
         for (BotHazard::Hazard const& hazard : reaches)
-            if (hitFar && hazard.Inside)
+            if (hitFar && BotHazard::GetHazardDistance(me, hazard) <= hazard.Radius + BotHazard::COMBAT_TRIGGER_MARGIN)
             {
                 if (_coverReachLogMs == 0 || getMSTimeDiff(_coverReachLogMs, getMSTime()) > 3000)
                 {
@@ -210,7 +210,7 @@ bool BotAI::UpdateEncounterCover()
             float cx = 0.0f;
             float cy = 0.0f;
             BotHazard::GetCentre(hazard, cx, cy);
-            if (std::hypot(px - cx, py - cy) < hazard.Radius + me->GetCombatReach() + hazard.Source->GetCombatReach() + COVER_REACH_CLEAR_YD)
+            if (std::hypot(px - cx, py - cy) < hazard.Radius + me->GetCombatReach() + hazard.SourceReach() + COVER_REACH_CLEAR_YD)
                 return false;
         }
         return true;

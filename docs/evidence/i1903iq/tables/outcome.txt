@@ -1,0 +1,28 @@
+
+== base: 8 pulls, 6 kills, 16 deaths; durations [247, 256, 262, 265, 288, 289, 290, 305]
+  deaths by cause: bellow, with spores 7, other 3, throw, with spores 3, throw, without 3
+    kqa Arms 240 s throw, with spores; kqa Feral 252 s bellow, with spores; kqb Feral 116 s throw, without; kqd Feral 242 s other [1234846]; kqe Feral 116 s throw, without; kqe Outlaw 257 s bellow, with spores; kqe Healer 277 s throw, with spores; kqe Tank 286 s other [1234846]; kqe Arms 290 s bellow, with spores; kqg Healer 257 s bellow, with spores; kqf Feral 237 s throw, without; kqf Healer 237 s throw, with spores; kqf Outlaw 250 s bellow, with spores; kqf Arms 250 s bellow, with spores; kqf Tank 288 s other [124255, 1234846, 1245593]; kqi Healer 212 s bellow, with spores
+  throws (first throw to 3 s after the last), bellows 2-5: Tank 32/32 ticked on, 0.09 health, lowest 0.84 | Healer 22/32 ticked on, 0.08 health, lowest 0.47 | Arms 15/32 ticked on, 0.06 health, lowest 0.52 | Outlaw 13/32 ticked on, 0.06 health, lowest 0.56 | Feral 8/30 ticked on, 0.05 health, lowest 0.42 || spores standing at its start 0/158, dead 2
+  throws (first throw to 3 s after the last), bellows 6 and later: Tank 17/17 ticked on, 0.15 health, lowest 0.74 | Healer 15/16 ticked on, 0.19 health, lowest 0.34 | Arms 16/17 ticked on, 0.20 health, lowest 0.51 | Outlaw 16/16 ticked on, 0.18 health, lowest 0.51 | Feral 10/11 ticked on, 0.21 health, lowest 0.40 || spores standing at its start 2/77, dead 4
+  bellow (hit to 8 s after), bellows 2-5: Tank 6/32 ticked on, 0.01 health, lowest 0.67 | Healer 5/32 ticked on, 0.01 health, lowest 0.33 | Arms 2/32 ticked on, 0.01 health, lowest 0.40 | Outlaw 2/32 ticked on, 0.00 health, lowest 0.56 | Feral 0/28 ticked on, 0.00 health, lowest 0.37 || spores standing at its start 19/156, dead 0
+  bellow (hit to 8 s after), bellows 6 and later: Tank 6/16 ticked on, 0.03 health, lowest 0.51 | Healer 6/14 ticked on, 0.07 health, lowest 0.15 | Arms 8/16 ticked on, 0.12 health, lowest 0.25 | Outlaw 7/16 ticked on, 0.11 health, lowest 0.36 | Feral 2/9 ticked on, 0.04 health, lowest 0.22 || spores standing at its start 36/71, dead 7
+  mushrooms 420, bursts 3 (with four or five alive 0); steps: Tank 187 (45%, 3.0 s after it grew), Healer 60 (14%, 3.2 s after it grew), Arms 68 (16%, 4.4 s after it grew), Outlaw 60 (14%, 3.6 s after it grew), Feral 42 (10%, 3.5 s after it grew)
+  spores removed by a cure: Tank 121 of 132, after 0.7 s, Healer 31 of 56, after 1.0 s, Arms 38 of 49, after 3.5 s, Outlaw 35 of 44, after 3.1 s, Feral 24 of 29, after 4.5 s
+  raid cooldowns at the bellows: 1: 0 of 8, 2: 7 of 8, 3: 8 of 8, 4: 1 of 8, 5: 7 of 8, 6: 8 of 8, 7: 3 of 7, 8: 1 of 2; cast at no bellow 1
+  tank health: median 0.98, readings under 0.35 0.5%; lowest a pull [0.38, 0.35, 0.47, 0.0, 0.32, 0.18, 0.0, 0.35]
+  cone 1235129 hits: on the tank 1, on others 0; ground 1235405 ticks on others 37
+  damage a second, whole pull: median 788k; first 120 s 875k, by member Tank 130k, Healer 21k, Arms 243k, Outlaw 251k, Feral 226k
+
+== change: 8 pulls, 8 kills, 5 deaths; durations [245, 248, 255, 260, 262, 262, 263, 289]
+  deaths by cause: bellow, with spores 4, other 1
+    krb Healer 217 s bellow, with spores; krb Feral 220 s bellow, with spores; krb Arms 254 s bellow, with spores; krh Healer 244 s other [1234846]; krh Feral 254 s bellow, with spores
+  throws (first throw to 3 s after the last), bellows 2-5: Tank 32/32 ticked on, 0.13 health, lowest 0.78 | Healer 20/32 ticked on, 0.05 health, lowest 0.50 | Arms 14/32 ticked on, 0.05 health, lowest 0.52 | Outlaw 22/32 ticked on, 0.07 health, lowest 0.55 | Feral 13/32 ticked on, 0.04 health, lowest 0.42 || spores standing at its start 1/160, dead 0
+  throws (first throw to 3 s after the last), bellows 6 and later: Tank 14/14 ticked on, 0.25 health, lowest 0.79 | Healer 12/13 ticked on, 0.15 health, lowest 0.48 | Arms 13/14 ticked on, 0.16 health, lowest 0.71 | Outlaw 13/14 ticked on, 0.16 health, lowest 0.54 | Feral 12/13 ticked on, 0.14 health, lowest 0.39 || spores standing at its start 0/68, dead 0
+  bellow (hit to 8 s after), bellows 2-5: Tank 1/32 ticked on, 0.00 health, lowest 0.61 | Healer 1/32 ticked on, 0.01 health, lowest 0.36 | Arms 0/32 ticked on, 0.00 health, lowest 0.46 | Outlaw 0/32 ticked on, 0.00 health, lowest 0.63 | Feral 0/32 ticked on, 0.00 health, lowest 0.39 || spores standing at its start 4/160, dead 0
+  bellow (hit to 8 s after), bellows 6 and later: Tank 2/14 ticked on, 0.02 health, lowest 0.46 | Healer 4/12 ticked on, 0.03 health, lowest 0.25 | Arms 5/14 ticked on, 0.05 health, lowest 0.32 | Outlaw 7/14 ticked on, 0.07 health, lowest 0.47 | Feral 4/13 ticked on, 0.03 health, lowest 0.30 || spores standing at its start 23/67, dead 4
+  mushrooms 390, bursts 0 (with four or five alive 0); steps: Tank 190 (49%, 3.1 s after it grew), Healer 54 (14%, 3.6 s after it grew), Arms 40 (10%, 3.8 s after it grew), Outlaw 59 (15%, 3.1 s after it grew), Feral 44 (11%, 3.1 s after it grew)
+  spores removed by a cure: Tank 59 of 65, after 6.4 s, Healer 42 of 50, after 0.7 s, Arms 29 of 36, after 1.0 s, Outlaw 39 of 49, after 1.0 s, Feral 37 of 43, after 0.8 s
+  raid cooldowns at the bellows: 1: 0 of 8, 2: 5 of 8, 3: 8 of 8, 4: 5 of 8, 5: 6 of 8, 6: 8 of 8, 7: 2 of 6, 8: 0 of 0; cast at no bellow 0
+  tank health: median 0.98, readings under 0.35 0.3%; lowest a pull [0.25, 0.29, 0.37, 0.2, 0.34, 0.17, 0.26, 0.24]
+  cone 1235129 hits: on the tank 0, on others 0; ground 1235405 ticks on others 33
+  damage a second, whole pull: median 833k; first 120 s 836k, by member Tank 125k, Healer 20k, Arms 244k, Outlaw 228k, Feral 228k

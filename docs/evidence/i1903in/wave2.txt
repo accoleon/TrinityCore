@@ -1,0 +1,62 @@
+run 7 now 1797933917933
+Party-0-000000000001 + 20 t+655
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.18 ready 1.00 group 1.00 kill 127 va
+     86 outcome #1 kill fight 75 Saedraglia va:d:inf:83:inf Tretrarrei va:d:inf:44:inf Tuflashor va:d:inf:77:inf Kukokarn va:h:inf:76:inf Viadok va:t:inf:46:inf 
+    120 decide #2 pulls 10.0,11.0 chosen 11 beside 1 chance 0.12 ready 0.33 group 0.33 kill 68 va
+    209 outcome #2 kill fight 80 Saedraglia va:d:inf:56:inf Tretrarrei va:d:inf:66:inf Tuflashor va:d:inf:68:inf Kukokarn va:h:inf:70:inf Viadok va:t:inf:52:inf 
+    216 decide #3 pulls 11.0,12.0 chosen 7 beside 2 chance 0.16 ready 0.33 group 0.33 kill 86 va
+    328 outcome #3 wipe fight 108 Saedraglia va:d:inf:0:82.0 Tretrarrei va:d:inf:0:24.1 Tuflashor va:d:inf:0:43.8 Kukokarn va:h:inf:0:93.0 Viadok va:t:inf:61:inf 
+Party-0-000000000002 + 20 t+638
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.19 ready 1.00 group 1.00 kill 128 vb
+     91 outcome #1 kill fight 79 Saedraglia vb:d:inf:76:inf Tretrarrei vb:d:inf:83:inf Tuflashor vb:d:inf:58:inf Kukokarn vb:h:inf:49:inf Viadok vb:t:inf:46:inf 
+    139 decide #2 pulls 10.0,11.0,11.1 chosen 13 beside 0 chance 0.23 ready 0.33 group 0.67 kill 93 vb
+    245 outcome #2 overlapped fight 97 None
+    245 decide #3 pulls 12.0,12.1 chosen 4 beside 2 chance 0.06 ready 0.67 group 0.33 kill 64 vb
+    310 outcome #3 kill fight 64 Saedraglia vb:d:inf:64:inf Tretrarrei vb:d:inf:66:inf Tuflashor vb:d:inf:77:inf Kukokarn vb:h:inf:70:inf Viadok vb:t:inf:82:inf 
+Party-0-000000000003 + 20 t+622
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.18 ready 1.00 group 1.00 kill 126 vc
+    108 outcome #1 kill fight 97 Saedraglia vc:d:inf:75:inf Tretrarrei vc:d:inf:60:inf Tuflashor vc:d:inf:15:inf Kukokarn vc:h:inf:59:inf Viadok vc:t:inf:52:inf 
+    144 decide #2 pulls 10.0,11.0,11.1 chosen 13 beside 0 chance 0.22 ready 0.33 group 0.67 kill 104 vc
+    280 outcome #2 kill fight 127 Saedraglia vc:d:inf:37:inf Tretrarrei vc:d:inf:47:inf Tuflashor vc:d:inf:49:inf Kukokarn vc:h:inf:54:inf Viadok vc:t:82.5:45:inf 
+    295 decide #3 pulls 12.0,12.1 chosen 4 beside 0 chance 0.03 ready 0.33 group 0.33 kill 64 vc
+    338 outcome #3 kill fight 42 Saedraglia vc:d:inf:99:inf Tretrarrei vc:d:inf:99:inf Tuflashor vc:d:inf:77:inf Kukokarn vc:h:inf:92:inf Viadok vc:t:inf:91:inf 
+Party-0-000000000004 + 20 t+604
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.19 ready 1.00 group 1.00 kill 128 vd
+     97 outcome #1 kill fight 85 Saedraglia vd:d:inf:73:inf Tretrarrei vd:d:inf:58:inf Tuflashor vd:d:inf:58:inf Kukokarn vd:h:inf:59:inf Viadok vd:t:inf:34:inf 
+    103 decide #2 pulls 10.0,11.0,11.1 chosen 14 beside 0 chance 0.20 ready 0.67 group 0.33 kill 90 vd
+    181 outcome #2 wipe fight 70 Saedraglia vd:d:inf:50:inf Tretrarrei vd:d:inf:40:inf Tuflashor vd:d:inf:0:30.2 Kukokarn vd:h:inf:0:69.4 Viadok vd:t:inf:48:inf 
+    338 decide #3 pulls 11.0,11.1,12.0 chosen 8 beside 1 chance 0.10 ready 0.67 group 1.00 kill 93 vd
+    569 outcome #3 kill fight 230 Saedraglia vd:d:inf:0:56.3 Tretrarrei vd:d:inf:17:inf Tuflashor vd:d:inf:0:33.3 Kukokarn vd:h:inf:6:inf Viadok vd:t:inf:44:inf 
+Party-0-000000000005 + 24 t+594
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,8.1 chosen 10 beside 0 chance 0.11 ready 1.00 group 1.00 kill 112 wa
+     67 outcome #1 overlapped fight 55 None
+     67 decide #2 pulls 5.0,6.0,7.0,8.0 chosen 8 beside 4 chance 0.20 ready 0.33 group 1.00 kill 106 wa
+    205 outcome #2 wipe fight 134 Saedraglia wa:d:inf:0:56.4 Tretrarrei wa:d:inf:0:56.4 Tuflashor wa:d:inf:0:56.4 Kukokarn wa:h:inf:0:14.1 Viadok wa:t:inf:40:inf 
+    371 decide #3 pulls 10.0,11.0 chosen 11 beside 1 chance 0.16 ready 0.33 group 0.67 kill 92 wa
+    523 outcome #3 kill fight 139 Saedraglia wa:d:inf:71:inf Tretrarrei wa:d:inf:53:inf Tuflashor wa:d:inf:0:21.1 Kukokarn wa:h:inf:46:inf Viadok wa:t:77.5:34:inf 
+    554 decide #4 pulls 11.0 chosen 3 beside 0 chance 0.06 ready 0.33 group 0.67 kill 85 wa
+Party-0-000000000006 + 24 t+570
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,8.1 chosen 10 beside 0 chance 0.11 ready 1.00 group 1.00 kill 112 wb
+     78 outcome #1 kill fight 66 Saedraglia wb:d:inf:45:inf Tretrarrei wb:d:inf:68:inf Tuflashor wb:d:inf:77:inf Kukokarn wb:h:inf:90:inf Viadok wb:t:inf:85:inf 
+     86 decide #2 pulls 5.0,6.0,8.0 chosen 7 beside 1 chance 0.22 ready 0.33 group 1.00 kill 95 wb
+    191 outcome #2 kill fight 103 Saedraglia wb:d:inf:57:inf Tretrarrei wb:d:inf:42:inf Tuflashor wb:d:inf:0:22.3 Kukokarn wb:h:inf:14:inf Viadok wb:t:inf:58:inf 
+    251 decide #3 pulls 10.0,11.0 chosen 11 beside 0 chance 0.20 ready 0.33 group 0.67 kill 87 wb
+    352 outcome #3 kill fight 90 Saedraglia wb:d:inf:82:inf Tretrarrei wb:d:inf:77:inf Tuflashor wb:d:inf:75:inf Kukokarn wb:h:inf:78:inf Viadok wb:t:inf:55:inf 
+    356 decide #4 pulls 11.0,12.0,12.1 chosen 7 beside 0 chance 0.12 ready 0.67 group 0.67 kill 100 wb
+    463 outcome #4 kill fight 105 Saedraglia wb:d:inf:12:inf Tretrarrei wb:d:inf:0:39.2 Tuflashor wb:d:inf:25:inf Kukokarn wb:h:inf:18:inf Viadok wb:t:inf:45:inf 
+Party-0-000000000007 + 24 t+554
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,8.1 chosen 10 beside 0 chance 0.11 ready 1.00 group 1.00 kill 112 wc
+     91 outcome #1 kill fight 80 Saedraglia wc:d:inf:42:inf Tretrarrei wc:d:inf:80:inf Tuflashor wc:d:inf:78:inf Kukokarn wc:h:inf:86:inf Viadok wc:t:inf:48:inf 
+    231 decide #2 pulls 10.0,11.0 chosen 10 beside 0 chance 0.15 ready 0.33 group 0.67 kill 92 wc
+    369 outcome #2 kill fight 122 Saedraglia wc:d:inf:34:inf Tretrarrei wc:d:inf:0:29.1 Tuflashor wc:d:inf:77:inf Kukokarn wc:h:inf:95:inf Viadok wc:t:inf:60:inf 
+    424 decide #3 pulls 11.0,12.0,12.1 chosen 7 beside 0 chance 0.11 ready 1.00 group 1.00 kill 104 wc
+    501 outcome #3 kill fight 74 Saedraglia wc:d:inf:55:inf Tretrarrei wc:d:inf:64:inf Tuflashor wc:d:inf:39:inf Kukokarn wc:h:inf:68:inf Viadok wc:t:inf:59:inf 
+Party-0-000000000008 + 24 t+538
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,8.1 chosen 10 beside 0 chance 0.11 ready 1.00 group 1.00 kill 112 wd
+     87 outcome #1 kill fight 73 Saedraglia wd:d:inf:45:inf Tretrarrei wd:d:inf:56:inf Tuflashor wd:d:inf:71:inf Kukokarn wd:h:inf:77:inf Viadok wd:t:inf:74:inf 
+     96 decide #2 pulls 5.0,7.0 chosen 6 beside 0 chance 0.11 ready 0.67 group 0.67 kill 79 wd
+    178 outcome #2 kill fight 75 Saedraglia wd:d:inf:70:inf Tretrarrei wd:d:inf:34:inf Tuflashor wd:d:inf:45:inf Kukokarn wd:h:inf:47:inf Viadok wd:t:inf:69:inf 
+    217 decide #3 pulls 10.0,11.0 chosen 11 beside 0 chance 0.22 ready 0.33 group 0.67 kill 92 wd
+    359 outcome #3 kill fight 134 Saedraglia wd:d:inf:53:inf Tretrarrei wd:d:inf:57:inf Tuflashor wd:d:inf:0:28.1 Kukokarn wd:h:inf:56:inf Viadok wd:t:87.0:62:inf 
+    389 decide #4 pulls 11.0,12.0,12.1 chosen 7 beside 0 chance 0.14 ready 0.67 group 1.00 kill 105 wd
+    495 outcome #4 kill fight 105 Saedraglia wd:d:inf:55:inf Tretrarrei wd:d:inf:57:inf Tuflashor wd:d:inf:61:inf Kukokarn wd:h:inf:51:inf Viadok wd:t:inf:61:inf 

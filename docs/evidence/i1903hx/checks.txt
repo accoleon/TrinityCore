@@ -1,0 +1,16 @@
+$ docker exec wow-i1903hx-builder bash /src/tests/run-offline-tests.sh /tmp/hx-tests-5
+All tests passed (749357 assertions in 715 test cases)
+$ ./dev-loop.sh --stack i1903hx
+running revision ok: i1903hx runs 80c38d099062+ (its tree HEAD)
+$ observe i1903hx logs --grep 'FATAL|Missing name' --match count
+0	FATAL
+0	Missing name
+$ tools/tests/bot-state-teardown.py --ref slice/i1903hx
+PASS  trinitycore slice/i1903hx: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ tools/tests/bot-event-log-schema.py --ref slice/i1903hx
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check --stack i1903hx --tree stacks/active/i1903hx/tree
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok

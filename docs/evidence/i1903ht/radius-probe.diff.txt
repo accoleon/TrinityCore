@@ -1,0 +1,28 @@
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+index 05a92fa5522..f0dc5502513 100644
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -2240,6 +2240,23 @@ float Creature::GetAttackDistance(Unit const* player) const
+     else if (aggroRadius < minRadius)
+         aggroRadius = minRadius;
+ 
++    if (player->ToPlayer())
++    {
++        static std::mutex probeLock;
++        static std::set<uint32> probed;
++        std::lock_guard<std::mutex> lock(probeLock);
++        if (probed.insert(GetEntry()).second)
++        {
++            int32 const oldMax = int32(GetMaxLevelForExpansion(GetCreatureDifficulty()->GetHealthScalingExpansion()));
++            float oldRadius = creatureLevel > oldMax ? baseAggroDistance + float(oldMax - playerLevel)
++                : baseAggroDistance + float(creatureLevel - playerLevel);
++            oldRadius = std::min(maxRadius, std::max(minRadius, oldRadius));
++            TC_LOG_ERROR("server.loading", "AGGROPROBE entry={} name='{}' map={} creature_level={} player_level={} reach={} tuning={} hse={} expansion={} radius_before={} radius_now={}",
++                GetEntry(), GetName(), GetMapId(), creatureLevel, playerLevel, GetCombatReach(), int32(m_unitData->ContentTuningID),
++                GetCreatureDifficulty()->HealthScalingExpansion, GetAggroExpansion(player), oldRadius * aggroRate, aggroRadius * aggroRate);
++        }
++    }
++
+     return (aggroRadius * aggroRate);
+ }
+ 

@@ -467,6 +467,11 @@ Unit* SpellScript::GetExplTargetUnit() const
     return m_spell->m_targets.GetUnitTarget();
 }
 
+void SpellScript::AddUnitTarget(Unit* target, uint32 effectMask)
+{
+    m_spell->AddUnitTarget(target, effectMask);
+}
+
 GameObject* SpellScript::GetExplTargetGObj() const
 {
     return m_spell->m_targets.GetGOTarget();

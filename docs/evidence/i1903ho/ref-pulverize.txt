@@ -1,0 +1,13 @@
+19 hits 1 Counter({'DemonHunter': 1}) types {'damage': 1, 'begincast': 3, 'cast': 3}
+21 hits 0 Counter() types {'begincast': 4, 'cast': 4}
+22 hits 1 Counter({'DemonHunter': 1}) types {'damage': 1, 'begincast': 5, 'cast': 5}
+23 hits 0 Counter() types {'begincast': 5, 'cast': 5}
+24 hits 1 Counter({'Shaman': 1}) types {'damage': 1, 'begincast': 5, 'cast': 5, 'applydebuff': 1, 'removedebuff': 1}
+25 hits 0 Counter() types {'begincast': 7, 'cast': 6}
+melee taken by member (the tank takes the most):
+19 [('Druid', 161, 1219), ('NPC', 85, 305), ('NPC', 84, 281)] Pulverize hit ids [160]
+21 [('DeathKnight', 891, 1189), ('NPC', 53, 492), ('NPC', 27, 214)] Pulverize hit ids []
+22 [('Druid', 4, 1306), ('NPC', 74, 466), ('NPC', 56, 341)] Pulverize hit ids [6]
+23 [('Druid', 1, 1328), ('NPC', 35, 438), ('NPC', 11, 290)] Pulverize hit ids []
+24 [('Monk', 1, 1354), ('NPC', 39, 587), ('NPC', 12, 323)] Pulverize hit ids [3]
+25 [('Druid', 933, 1660), ('NPC', 650, 931), ('NPC', 632, 433)] Pulverize hit ids []

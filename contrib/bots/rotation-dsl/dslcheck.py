@@ -43,7 +43,7 @@ that passed this parser would cost a spec its whole rotation at the next boot.
                                                         # the spell is an empower and N is in range
              | 'start_attack' target ('else' target)*
              | 'noop'                                   # fire nothing (an explicit idle rule)
-             | 'use_item' category                      # item 666: use the strongest usable
+             | 'use_item' category [spell]              # item 666: use the strongest usable
                                                         # bag item of the category on the bot
                                                         # itself; falls through when none is
                                                         # usable (empty bags, cooldown)
@@ -530,6 +530,9 @@ class _Parser:
                 raise SyntaxError(f"use_item needs a category (one of {sorted(ITEM_CATEGORIES)}), "
                                   f"got {self.text()!r}")
             self.take()
+            # An optional on-use spell id names the item.
+            if not self.at_end() and self.kind() == "num":
+                self.take()
             return
         if verb == "start_attack":
             self.target()

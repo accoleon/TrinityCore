@@ -1,0 +1,7 @@
+$ (cd docs/evidence/i1903fj; python3 ours_healing.py r20.sqlite:50 /tmp/ea1/ours20.pkl)
+21 pulls
+[[ 17. 101. 102. 122. 216. 358.]
+ [ 56.  96.  99. 192. 547.   0.]]
+[[7083.  490.  626.  482.  155.   32.]
+ [ 396.   26.   26.   14.    0.    0.]]
+exit 0

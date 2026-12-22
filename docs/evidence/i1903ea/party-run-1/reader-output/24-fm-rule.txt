@@ -1,0 +1,33 @@
+$ python3 rule.py NEW
+spells Feint lowers as area damage (median under it / without): {1235125: 0.49}
+others: {1297701: 0.8, 1297699: 0.8, 1238725: 0.8, 1238439: 0.72, 1234681: 0.98, 1234734: 0.81, 1234846: 0.81, 1235405: 0.83}
+
+== NEW | deaths by a hit {'tank': 14, 'healer': 25, 'arms': 35, 'feral': 37, 'outlaw': 25}
+store before/after per learned key (31): median 0.948, 10th percentile 0.818, lowest 0.702, under 0.95: 16
+estimate over the landed hit, median (share of hits over 1.3 times): role, a passing reduction, hits, before, after
+  arms   none      348  0.84 (1%)  0.91 (1%)
+  arms   stands   1157  1.02 (11%)  0.91 (1%)
+  feral  none      963  0.83 (2%)  0.94 (8%)
+  feral  stands    479  1.20 (35%)  0.93 (1%)
+  healer none     1437  0.91 (2%)  1.03 (4%)
+  healer stands    348  1.40 (78%)  1.02 (1%)
+  outlaw none      501  0.93 (9%)  1.01 (11%)
+  outlaw stands    994  1.31 (51%)  1.02 (29%)
+  tank   none     4679  0.99 (3%)  1.03 (5%)
+2.5 s windows judged deadly (below 10 percent left): role, a reduction stands, windows, really deadly | wrongly deadly before, after | missed before, after
+  arms   none      366  124 |    0    1 |   15    9
+  arms   stands   1139  187 |   16    1 |   19   29
+  feral  none      968  216 |    5   15 |   63   26
+  feral  stands    465   56 |   19    1 |    0    6
+  healer none     1439  321 |    6   27 |   61   12
+  healer stands    344   19 |   19    0 |    0    0
+  outlaw none      519  168 |    4   10 |   21   13
+  outlaw stands    972  148 |   74   13 |    4   12
+  tank   none     4654  640 |   67   75 |   46   43
+protections cast on the projection or drunk, while another stood
+   arms {'first': 31, 'second': 8, 'second, no hit followed': 2, 'second: deadly before no, after no, real no': 4, 'second: deadly before yes, after yes, real yes': 4}
+   feral {'first': 58, 'second': 7, 'second, no hit followed': 1, 'second: deadly before no, after no, real no': 4, 'second: deadly before no, after no, real yes': 1, 'second: deadly before yes, after yes, real yes': 2}
+   healer {'first': 54, 'second': 2, 'second: deadly before no, after no, real no': 2}
+   outlaw {'first': 177, 'second': 37, 'second, no hit followed': 36, 'second: deadly before no, after no, real no': 29, 'second: deadly before no, after yes, real no': 3, 'second: deadly before yes, after no, real no': 1, 'second: deadly before yes, after yes, real no': 1, 'second: deadly before yes, after yes, real yes': 3}
+   tank {'first': 56}
+exit 0

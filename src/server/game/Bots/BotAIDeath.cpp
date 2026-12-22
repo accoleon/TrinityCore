@@ -446,7 +446,7 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
 {
     // Where the dungeon death puts the bot back: the dungeon's own entrance, the
     // same resolve a human's release uses (`Player::GetDungeonEntrance`: the
-    // dungeon finder run's port-in point, else the areatrigger that teleports into the map, else the instance
+    // dungeon's checkpoint, else the dungeon finder run's port-in point, else the areatrigger that teleports into the map, else the instance
     // lock's entrance).
     // No entrance - the map is not one this tree can resolve - means the rule does
     // not apply and the caller keeps the old behaviour.

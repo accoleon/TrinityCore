@@ -1,0 +1,30 @@
+=== /tmp/ig/hy.sqlite 3
+yb kill {'AShift': [9, 129], 'Bark': [9, 73, 133, 193], 'DbtS': [9, 129], 'Evas': [35, 201], 'FortB': [48, 169], 'SurvI': [89], 'Cloak': [96]}
+yf kill {'Bark': [8, 70, 130, 194, 254], 'AShift': [9, 129, 219], 'DbtS': [9, 128, 244], 'FortB': [16, 136, 250], 'Evas': [76, 215], 'SurvI': [88], 'Cloak': [94, 217]}
+yd kill {'Bark': [8, 76, 136, 211], 'AShift': [9, 99, 197], 'DbtS': [9, 129], 'FortB': [16, 142], 'Evas': [96], 'SurvI': [129], 'Cloak': [216]}
+ya kill {'DbtS': [9, 130, 238], 'AShift': [9, 130, 223], 'Bark': [11, 74, 152, 213], 'FortB': [16, 130, 250], 'SurvI': [130], 'Evas': [200], 'Cloak': [216]}
+yc kill {'SurvI': [8, 210], 'DbtS': [9, 128, 240], 'AShift': [9, 117, 212], 'Bark': [14, 74, 134, 197], 'FortB': [16, 136], 'Evas': [216]}
+ye kill {'SurvI': [8, 196], 'AShift': [9, 130], 'DbtS': [9, 118], 'Bark': [14, 91, 151, 211], 'FortB': [48, 169], 'Evas': [77, 214], 'Cloak': [95]}
+yg kill {'Bark': [8, 71, 131, 202], 'DbtS': [8, 129, 249], 'FortB': [8, 129, 249], 'AShift': [9, 130, 239], 'SurvI': [89], 'Evas': [95, 215]}
+yh kill {'AShift': [8, 98, 216], 'Bark': [8, 73, 137, 205], 'DbtS': [8, 135, 250], 'FortB': [8, 135, 255], 'Cloak': [35, 169], 'SurvI': [51, 245], 'Evas': [79, 215]}
+1943 {'AShift bellow': 1.73, 'AShift else': 0.99, 'Bark bellow': 1.85, 'Bark else': 2.22, 'Cloak bellow': 0.12, 'Cloak else': 0.86, 'DbtS bellow': 1.98, 'DbtS else': 0.62, 'Evas bellow': 0.12, 'Evas else': 1.48, 'FortB bellow': 1.36, 'FortB else': 1.11, 'SurvI bellow': 1.11, 'SurvI else': 0.25} presses in 240 s
+=== /tmp/ig/hy.sqlite 4
+zc kill {'DbtS': [8, 129], 'FortB': [8, 130], 'AShift': [8, 130, 221], 'Bark': [8, 73, 134, 196], 'SurvI': [32, 212], 'Evas': [96], 'Cloak': [215]}
+za kill {'AShift': [8, 129, 219], 'Bark': [8, 70, 130, 192], 'DbtS': [8, 119], 'FortB': [8, 128], 'SurvI': [88], 'Evas': [94, 214], 'Cloak': [198]}
+zf wipe {'DbtS': [8, 127], 'AShift': [8, 114, 209], 'Bark': [8, 74, 134, 198], 'FortB': [8, 128], 'SurvI': [47], 'Evas': [97], 'Cloak': [181]}
+zd wipe {'DbtS': [8], 'Bark': [8, 73], 'AShift': [8, 115], 'FortB': [8], 'Evas': [95]}
+ze kill {'AShift': [8, 129], 'Bark': [8, 72, 132, 195], 'DbtS': [8, 127], 'FortB': [8, 128], 'SurvI': [32, 212], 'Evas': [94], 'Cloak': [200]}
+zb kill {'Bark': [8, 74, 134, 197], 'DbtS': [8, 130, 240], 'AShift': [8, 130], 'FortB': [8, 130], 'SurvI': [90], 'Evas': [96, 223], 'Cloak': [216]}
+zg kill {'Bark': [8, 74, 137, 217], 'FortB': [8, 135], 'Cloak': [36, 166], 'AShift': [52, 175], 'SurvI': [52], 'Evas': [79, 202], 'DbtS': [94, 215]}
+zh wipe {'FortB': [8], 'Bark': [8, 71], 'DbtS': [8], 'AShift': [50], 'SurvI': [55], 'Cloak': [111]}
+1627 {'AShift bellow': 1.92, 'AShift else': 0.74, 'Bark bellow': 1.62, 'Bark else': 2.51, 'Cloak bellow': 0.15, 'Cloak else': 1.03, 'DbtS bellow': 1.62, 'DbtS else': 0.59, 'Evas else': 1.48, 'FortB bellow': 1.92, 'FortB else': 0.15, 'SurvI bellow': 0.89, 'SurvI else': 0.44} presses in 240 s
+=== /tmp/ig/wave.sqlite 5
+gf wipe {'SurvI': [8, 195], 'AShift': [9, 129], 'DbtS': [9, 127], 'Bark': [14, 90, 150, 210], 'FortB': [16, 128], 'Evas': [94, 214], 'Cloak': [141]}
+gb kill {'Bark': [8, 73, 134, 211], 'AShift': [9, 131, 240], 'DbtS': [9, 129, 238], 'FortB': [48, 169], 'Evas': [95, 216], 'SurvI': [169], 'Cloak': [203]}
+ga kill {'FortB': [8, 130, 253], 'AShift': [10, 117, 213], 'Bark': [10, 76, 137, 199], 'DbtS': [47, 161], 'Cloak': [75], 'SurvI': [114], 'Evas': [179]}
+ge kill {'AShift': [9, 114, 209], 'Bark': [9, 78, 150, 211], 'DbtS': [9, 128], 'FortB': [16, 141], 'Evas': [94, 214], 'SurvI': [168], 'Cloak': [199]}
+gd kill {'Bark': [8, 74, 134, 199], 'FortB': [9, 131], 'DbtS': [9, 130], 'AShift': [9, 131], 'SurvI': [35, 215], 'Evas': [36, 179], 'Cloak': [75]}
+gg wipe {'SurvI': [8], 'AShift': [9], 'DbtS': [9], 'FortB': [16], 'Bark': [34, 94], 'Evas': [95]}
+gc wipe {'DbtS': [9, 130], 'AShift': [9, 99, 200], 'Bark': [10, 74, 135, 197], 'FortB': [48, 171], 'Cloak': [76], 'Evas': [96], 'SurvI': [117]}
+gh wipe {'Bark': [8, 70, 130, 194], 'FortB': [8, 128], 'AShift': [48, 172], 'DbtS': [87, 200], 'SurvI': [88], 'Evas': [93], 'Cloak': [141]}
+1690 {'AShift bellow': 1.99, 'AShift else': 0.71, 'Bark bellow': 1.56, 'Bark else': 2.7, 'Cloak else': 0.99, 'DbtS bellow': 1.85, 'DbtS else': 0.43, 'Evas bellow': 0.14, 'Evas else': 1.56, 'FortB bellow': 1.7, 'FortB else': 0.57, 'SurvI bellow': 0.71, 'SurvI else': 0.71} presses in 240 s

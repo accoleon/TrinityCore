@@ -1,0 +1,44 @@
+===============================================================================
+All tests passed (717079 assertions in 343 test cases)
+
+all tests exit 0
+-------------------------------------------------------------------------------
+Stagger share of a hit armor does not reduce
+-------------------------------------------------------------------------------
+/src/tests/game/StaggerRules.cpp:59
+...............................................................................
+
+/src/tests/game/StaggerRules.cpp:61: PASSED:
+  CHECK_THAT( StaggerRules::Share(LoggedHit(0.0, false)), WithinAbs(0.408, 0.001) )
+with expansion:
+  0.407954623 is within 0.001 of 0.408
+
+/src/tests/game/StaggerRules.cpp:62: PASSED:
+  CHECK_THAT( StaggerRules::Share(LoggedHit(0.0, false)), WithinAbs(StaggerRules::Share(LoggedHit(0.0)) * 0.58, 1e-9) )
+with expansion:
+  0.407954623 is within 0.000000001 of 0.407954623
+
+-------------------------------------------------------------------------------
+Stagger share limits
+-------------------------------------------------------------------------------
+/src/tests/game/StaggerRules.cpp:65
+...............................................................................
+
+/src/tests/game/StaggerRules.cpp:71: PASSED:
+  CHECK( StaggerRules::Share(hit) == full )
+with expansion:
+  0.7033700397 == 0.7033700397
+
+/src/tests/game/StaggerRules.cpp:73: PASSED:
+  CHECK( StaggerRules::Share(hit) == 0.99 )
+with expansion:
+  0.99 == 0.99
+
+/src/tests/game/StaggerRules.cpp:75: PASSED:
+  CHECK( StaggerRules::Share(hit) == 0.0 )
+with expansion:
+  0.0 == 0.0
+
+===============================================================================
+All tests passed (15 assertions in 5 test cases)
+

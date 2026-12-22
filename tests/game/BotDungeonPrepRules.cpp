@@ -17,7 +17,10 @@
 
 #include "tc_catch2.h"
 #include "BotDungeonPrepRules.h"
+#include <set>
 #include <string>
+
+using Catch::Approx;
 
 using namespace BotDungeonPrepRules;
 
@@ -99,4 +102,351 @@ TEST_CASE("BotDungeonPrepRules: a boon's user meets the use first, then stands n
     // Among equals the nearer.
     REQUIRE(BoonUserBetter(false, 5.0f, true, false, 30.0f));
     REQUIRE_FALSE(BoonUserBetter(true, 30.0f, true, true, 5.0f));
+}
+
+TEST_CASE("BotDungeonPrepRules: a bounded hold holds until its bound, once something is pending", "[bots][dungeonprep]")
+{
+    REQUIRE(BoundedHold(false, 0, 30000) == Hold::None);
+    REQUIRE(BoundedHold(false, 40000, 30000) == Hold::None);
+    // The bound configured to 0 turns the hold off: it is not spent either (no `waited` row).
+    REQUIRE(BoundedHold(true, 0, 0) == Hold::None);
+    REQUIRE(BoundedHold(true, 0, 30000) == Hold::Holds);
+    REQUIRE(BoundedHold(true, 29999, 30000) == Hold::Holds);
+    REQUIRE(BoundedHold(true, 30000, 30000) == Hold::Spent);
+}
+
+TEST_CASE("BotDungeonPrepRules: a take walks, uses, waits for the item and gives up", "[bots][dungeonprep]")
+{
+    REQUIRE(TakeStepOf(false, 19999, 0, 0, 20000, 4000) == TakeStep::Walk);
+    REQUIRE(TakeStepOf(false, 20000, 0, 0, 20000, 4000) == TakeStep::WalkTimedOut);
+    REQUIRE(TakeStepOf(true, 0, 0, 0, 20000, 4000) == TakeStep::Wait);
+    REQUIRE(TakeStepOf(true, 3999, 2, 2, 20000, 4000) == TakeStep::Wait);
+    REQUIRE(TakeStepOf(true, 4000, 2, 2, 20000, 4000) == TakeStep::NoItem);
+    // The item in the bags counts even past the wait.
+    REQUIRE(TakeStepOf(true, 5000, 3, 2, 20000, 4000) == TakeStep::Took);
+}
+
+TEST_CASE("BotDungeonPrepRules: a party waits for each healer, a raid for more than half of them", "[bots][dungeonprep]")
+{
+    REQUIRE_FALSE(HealersKeepWaiting(false, 0, 1));
+    REQUIRE(HealersKeepWaiting(false, 1, 1));
+    REQUIRE_FALSE(HealersKeepWaiting(true, 0, 0));
+    REQUIRE_FALSE(HealersKeepWaiting(true, 2, 5));
+    REQUIRE_FALSE(HealersKeepWaiting(true, 2, 4));
+    REQUIRE(HealersKeepWaiting(true, 3, 5));
+}
+
+TEST_CASE("BotDungeonPrepRules: the gather hold's clock and bounds", "[bots][dungeonprep]")
+{
+    // A hold not asked for longer than the gap is a new one; a clock that holds nothing has nothing to lapse.
+    REQUIRE_FALSE(HoldLapsed(true, 5000, 5000));
+    REQUIRE(HoldLapsed(true, 5001, 5000));
+    REQUIRE_FALSE(HoldLapsed(false, 60000, 5000));
+
+    // A walk between shelters has the shorter bound; no configured bound stays none.
+    REQUIRE(GatherBoundMs(45000, false, 10000) == 45000);
+    REQUIRE(GatherBoundMs(45000, true, 10000) == 10000);
+    REQUIRE(GatherBoundMs(8000, true, 10000) == 8000);
+    REQUIRE(GatherBoundMs(0, true, 10000) == 0);
+
+    // The `use` link hold goes on for a member still walking, up to its hard bound.
+    REQUIRE(LinkHoldExtends(1, 45000, 300000));
+    REQUIRE_FALSE(LinkHoldExtends(0, 45000, 300000));
+    REQUIRE_FALSE(LinkHoldExtends(3, 300000, 300000));
+}
+
+TEST_CASE("BotDungeonPrepRules: the human leash waits, announces, and leaves only a player that never moved", "[bots][dungeonprep]")
+{
+    REQUIRE(LeashStepOf(300000, 299999, false, false, 60000, 0) == LeashStep::Hold);
+    REQUIRE(LeashStepOf(300000, 300000, false, true, 60000, 0) == LeashStep::Announce);
+    REQUIRE(LeashStepOf(300000, 310000, true, false, 60000, 10000) == LeashStep::Hold);
+    // One step voids the give-up, also on the tick the grace ends.
+    REQUIRE(LeashStepOf(300000, 360000, true, true, 60000, 60000) == LeashStep::Void);
+    REQUIRE(LeashStepOf(300000, 360000, true, false, 60000, 60000) == LeashStep::Leave);
+    REQUIRE(LeashStepOf(300000, 300100, true, false, 0, 100) == LeashStep::Leave);
+    // No wait configured: it holds for ever.
+    REQUIRE(LeashStepOf(0, 4000000, false, false, 60000, 0) == LeashStep::Hold);
+}
+
+TEST_CASE("BotDungeonPrepRules: a keystone run does not stand to loot once nobody fights", "[bots][dungeonprep]")
+{
+    static_assert(LootStandMs(true, false, 4000) == 0);
+    // The between-pulls holds are asked out of combat: a fight still on keeps the stand.
+    static_assert(LootStandMs(true, true, 4000) == 4000);
+    static_assert(LootStandMs(false, false, 4000) == 4000);
+}
+
+TEST_CASE("BotDungeonPrepRules: the puller leaves what is left of a dying pack", "[bots][dungeonprep]")
+{
+    Leftover left;
+    left.Creatures = 2;
+    left.DeathSec = 3.5;
+    left.TankPct = 85.0f;
+    left.LowestPct = 75.0f;
+    REQUIRE(LeavesLeftover(left, 4.0f));
+    REQUIRE_FALSE(LeavesLeftover(left, 0.0f));
+    REQUIRE_FALSE(LeavesLeftover(left, 3.0f));
+
+    auto const refused = [&left](auto change)
+    {
+        Leftover other = left;
+        change(other);
+        return !LeavesLeftover(other, 4.0f);
+    };
+    REQUIRE(refused([](Leftover& l) { l.Creatures = 0; }));
+    REQUIRE(refused([](Leftover& l) { l.NotFighting = 1; }));
+    REQUIRE(refused([](Leftover& l) { l.Boss = true; }));
+    REQUIRE(refused([](Leftover& l) { l.DeathSec = -1.0; }));
+    REQUIRE(refused([](Leftover& l) { l.Dead = true; }));
+    REQUIRE(refused([](Leftover& l) { l.TankPct = 69.0f; }));
+    REQUIRE(refused([](Leftover& l) { l.LowestPct = 59.0f; }));
+    REQUIRE(refused([](Leftover& l) { l.HealersReady = false; }));
+    REQUIRE(refused([](Leftover& l) { l.BuffsMissing = 1; }));
+}
+
+TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the tank holds", "[bots][dungeonprep]")
+{
+    Leftover left;
+    left.Creatures = 3;
+    left.DeathSec = 40.0;
+    left.TankPct = 85.0f;
+    left.LowestPct = 75.0f;
+    REQUIRE_FALSE(LeavesLeftover(left, 4.0f));
+    REQUIRE(AsksOverlap(left, OVERLAP_FIGHT_MS));
+    REQUIRE(OverlapBars(left, OVERLAP_FIGHT_MS).empty());
+    REQUIRE_FALSE(AsksOverlap(left, OVERLAP_FIGHT_MS - 1));
+    REQUIRE(OverlapBars(left, OVERLAP_FIGHT_MS - 1) == "fought_short");
+
+    auto const refused = [&left](auto change)
+    {
+        Leftover other = left;
+        change(other);
+        REQUIRE(AsksOverlap(other, 60000) == OverlapBars(other, 60000).empty());
+        return !AsksOverlap(other, 60000);
+    };
+    REQUIRE(refused([](Leftover& l) { l.OffTank = 1; }));
+    REQUIRE(refused([](Leftover& l) { l.RealPlayer = true; }));
+    REQUIRE(refused([](Leftover& l) { l.NotFighting = 1; }));
+    REQUIRE(refused([](Leftover& l) { l.Boss = true; }));
+    REQUIRE(refused([](Leftover& l) { l.Dead = true; }));
+    REQUIRE(refused([](Leftover& l) { l.LowestPct = 59.0f; }));
+    REQUIRE(refused([](Leftover& l) { l.TankPct = 69.0f; }));
+    REQUIRE(refused([](Leftover& l) { l.BuffsMissing = 1; }));
+    // A healer under its line for a party out of combat does not keep the next pull away: its mana is asked for the fight.
+    REQUIRE_FALSE(refused([](Leftover& l) { l.HealersReady = false; }));
+    left.OffTank = 2;
+    left.Dead = true;
+    REQUIRE(OverlapBars(left, 0) == "dead,off_tank,fought_short");
+    left.OffTank = 0;
+    left.Dead = false;
+    // The time the last creature lives does not matter: the projection answers for it.
+    REQUIRE_FALSE(refused([](Leftover& l) { l.DeathSec = -1.0; }));
+}
+
+TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a fight of two packs", "[bots][dungeonprep]")
+{
+    REQUIRE(HealerLasts(60.0f, 80.0));
+    REQUIRE_FALSE(HealerLasts(50.0f, 80.0));
+    REQUIRE_FALSE(HealerLasts(24.0f, 0.0));
+    // A kill that is not projected is not lasted.
+    REQUIRE_FALSE(HealerLasts(100.0f, -1.0));
+
+    // Six creatures at half their health are three whole ones.
+    REQUIRE(OverlapSizeHolds(6.0f, 5));
+    REQUIRE_FALSE(OverlapSizeHolds(6.5f, 5));
+    REQUIRE(OverlapSizeHolds(6 * 0.5f, 8));
+}
+
+TEST_CASE("BotDungeonPrepRules: a pull brought to a fight joins it, or the fight is the party's again", "[bots][dungeonprep]")
+{
+    REQUIRE(OverlapOf(false, false, false, 3999, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(false, false, false, 4000, 4000, 45000) == Overlap::NoPull);
+    REQUIRE(OverlapOf(true, true, true, 20000, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(true, false, false, 20000, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(true, false, true, 100, 4000, 45000) == Overlap::Joined);
+    REQUIRE(OverlapOf(true, true, true, 45000, 4000, 45000) == Overlap::Long);
+}
+
+TEST_CASE("BotDungeonPrepRules: a member beside the puller is with it without sight", "[bots][dungeonprep]")
+{
+    static_assert(WithPuller(0.0f, 12.0f, false));
+    static_assert(WithPuller(2.0f, 12.0f, false));
+    static_assert(!WithPuller(2.5f, 12.0f, false));
+    static_assert(WithPuller(11.0f, 12.0f, true));
+    static_assert(!WithPuller(13.0f, 12.0f, true));
+}
+
+TEST_CASE("BotDungeonPrepRules: a creature's health loss is smoothed over its samples", "[bots][dungeonprep]")
+{
+    double rate = SmoothedRate(0.0, true, 500.0, 500);
+    REQUIRE(rate == Approx(1000.0));
+    // One sample without damage does not read as a creature nobody hits, several do.
+    rate = SmoothedRate(rate, false, 0.0, 500);
+    REQUIRE(rate == Approx(700.0));
+    for (int i = 0; i < 10; ++i)
+        rate = SmoothedRate(rate, false, 0.0, 500);
+    REQUIRE(rate < 30.0);
+    REQUIRE(SmoothedRate(100.0, true, 50.0, 0) == Approx(0.0));
+}
+
+TEST_CASE("BotDungeonPrepRules: a boon's user leaves so that its cast ends as the puller arrives", "[bots][prep]")
+{
+    // The user beside the puller: it leaves once the walk left is the cast's and the form's (5.5 s at 7 yd/s).
+    REQUIRE(BotDungeonPrepRules::BoonUserLeaves(38.0f, 0.0f, 5500, 7.0f, 8.0f));
+    REQUIRE_FALSE(BotDungeonPrepRules::BoonUserLeaves(39.0f, 0.0f, 5500, 7.0f, 8.0f));
+    // A user as far off as the puller leaves at once.
+    REQUIRE(BotDungeonPrepRules::BoonUserLeaves(120.0f, 120.0f, 4000, 7.0f, 8.0f));
+    // The puller stands by the spawn.
+    REQUIRE(BotDungeonPrepRules::BoonUserLeaves(8.0f, 0.0f, 0, 7.0f, 8.0f));
+}
+
+TEST_CASE("BotDungeonPrepRules: a gather's stand boon is used as soon as the user's walk is clear", "[bots][dungeonprep]")
+{
+    // The members wait 80 yards off the stand: nothing before the pack by the spawn is drawn, then at once.
+    REQUIRE_FALSE(BotDungeonPrepRules::BoonStandLatches(false, 80.0f, 35.0f, false));
+    REQUIRE(BotDungeonPrepRules::BoonStandLatches(false, 80.0f, 35.0f, true));
+    // The members wait by the stand, or the pack collapses on it.
+    REQUIRE(BotDungeonPrepRules::BoonStandLatches(false, 35.0f, 35.0f, false));
+    REQUIRE(BotDungeonPrepRules::BoonStandLatches(true, 80.0f, 35.0f, false));
+}
+
+TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")
+{
+    REQUIRE(BoonFetchedAlone(true, true, 215.0f, 40.0f));
+    // The party walks by a near spawn, a run without a route walks to it, and so does a party with no other user.
+    REQUIRE_FALSE(BoonFetchedAlone(true, true, 28.0f, 40.0f));
+    REQUIRE_FALSE(BoonFetchedAlone(false, true, 215.0f, 40.0f));
+    REQUIRE_FALSE(BoonFetchedAlone(true, false, 215.0f, 40.0f));
+
+    // Away while its order is open, wherever it stands; then until it is back or the return time is over.
+    REQUIRE(FetcherAway(true, 5.0f, 40.0f, 0, 90000));
+    REQUIRE(FetcherAway(false, 300.0f, 40.0f, 20000, 90000));
+    REQUIRE_FALSE(FetcherAway(false, 35.0f, 40.0f, 20000, 90000));
+    REQUIRE_FALSE(FetcherAway(false, 300.0f, 40.0f, 90000, 90000));
+}
+
+TEST_CASE("BotDungeonPrepRules: a waypoint is behind a puller nearer the next one than the leg is long", "[bots][dungeonprep]")
+{
+    REQUIRE(WaypointBehind(60.0f, 66.0f, 100.0f));
+    // Before the waypoint the next one is farther than the leg.
+    REQUIRE_FALSE(WaypointBehind(130.0f, 130.0f, 100.0f));
+    // Near as the crow flies, but the walk leads round a wall.
+    REQUIRE_FALSE(WaypointBehind(60.0f, 180.0f, 100.0f));
+}
+
+TEST_CASE("BotDungeonPrepRules: which of the next route pulls may come to a fight", "[bots][dungeonprep]")
+{
+    NextPull next;
+    next.Living = true;
+    next.Yd = 40.0f;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
+    // The way wakes a pack: only the next pull itself may still come (its way is the route's own).
+    next.WayClear = false;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
+    REQUIRE(BesideOf(next, 1, 80.0f) == Beside::Skips);
+    next.WayClear = true;
+    next.PatrolMeets = true;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    next.PatrolMeets = false;
+    next.Yd = 81.0f;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    // A boss, a carried pull and a pull with nothing left end the search at any distance.
+    next.Boss = true;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Ends);
+    // A boss the tank holds beside the fight comes like a pack, within the distance.
+    next.BossHolds = true;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    next.Yd = 60.0f;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
+    next.PatrolMeets = true;
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    next.PatrolMeets = false;
+    next.Yd = 81.0f;
+    next.BossHolds = false;
+    next.Boss = false;
+    next.Carried = true;
+    REQUIRE(BesideOf(next, 1, 80.0f) == Beside::Ends);
+    REQUIRE(BesideOf(NextPull(), 0, 80.0f) == Beside::Ends);
+}
+
+TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a boss that starts by a script", "[bots][dungeonprep]")
+{
+    REQUIRE(WalkOnSec(4.0f, 0.0f) == 4.0f);
+    REQUIRE(WalkOnSec(4.0f, 5.0f) == 4.0f);
+    REQUIRE(WalkOnSec(4.0f, 10.2f) > 8.6f);
+    REQUIRE(WalkOnSec(4.0f, 10.2f) < 8.8f);
+    REQUIRE(WalkOnSec(0.0f, 10.2f) == 0.0f);
+}
+
+TEST_CASE("BotDungeonPrepRules: the first next route pull that fits is brought", "[bots][dungeonprep]")
+{
+    std::vector<NextPull> pulls(3);
+    for (NextPull& pull : pulls)
+        pull.Living = true;
+    std::vector<std::size_t> asked;
+    std::size_t fitsAt = 0;
+    auto const pick = [&]
+    {
+        asked.clear();
+        return PickBeside(pulls.size(), 80.0f, [&](std::size_t k) { return pulls[k]; },
+            [&](std::size_t k) { asked.push_back(k); return k == fitsAt; });
+    };
+    REQUIRE(pick() == 0);
+    REQUIRE(asked == std::vector<std::size_t>{ 0 });
+    // The nearer one does not fit: the second is asked, and none is taken when neither does.
+    fitsAt = 1;
+    REQUIRE(pick() == 1);
+    REQUIRE(asked == std::vector<std::size_t>{ 0, 1 });
+    fitsAt = 9;
+    REQUIRE(pick() == pulls.size());
+    REQUIRE(asked.size() == 3);
+    // A pull too far is passed over without the projection; a carried one ends the search before a pull that would fit.
+    fitsAt = 2;
+    pulls[0].Yd = 100.0f;
+    REQUIRE(pick() == 2);
+    REQUIRE(asked == std::vector<std::size_t>{ 1, 2 });
+    pulls[1].Carried = true;
+    REQUIRE(pick() == pulls.size());
+    REQUIRE(asked.empty());
+}
+
+TEST_CASE("BotDungeonPrepRules: the pack that comes with a pull", "[bots][dungeonprep]")
+{
+    // Linked one by one within 10 yd; a formation member comes from any distance; what stands apart stays.
+    std::vector<Waiting> const waiting{ { 0.0f, 0.0f, 0 }, { 60.0f, 0.0f, 7 }, { 9.0f, 0.0f, 0 }, { 18.0f, 0.0f, 7 }, { 30.0f, 0.0f, 0 }, { 60.0f, 9.0f, 0 } };
+    REQUIRE(ComesWith(waiting, 0, 10.0f) == std::vector<std::size_t>{ 0, 2, 3, 1, 5 });
+    REQUIRE(ComesWith(waiting, 4, 10.0f) == std::vector<std::size_t>{ 4 });
+    REQUIRE(ComesWith(waiting, 6, 10.0f).empty());
+    // Two creatures without a formation are not one.
+    REQUIRE(ComesWith({ { 0.0f, 0.0f, 0 }, { 50.0f, 0.0f, 0 } }, 0, 10.0f).size() == 1);
+}
+
+TEST_CASE("BotDungeonPrepRules: two packs become one", "[bots][dungeonprep]")
+{
+    std::vector<int> const pack{ 1, 2, 3 };
+    std::set<int> const before{ 3, 4, 5, 6 };
+    // The dead stay out, one the new pack already holds is not doubled.
+    REQUIRE(JoinsPack(pack, before, [](int guid) { return guid != 5; }) == std::vector<int>{ 4, 6 });
+    REQUIRE(JoinsPack(pack, before, [](int) { return false; }).empty());
+    REQUIRE(JoinsPack(std::vector<int>(), before, [](int) { return true; }).size() == 4);
+}
+
+TEST_CASE("A gather stops at the run's bound of creatures", "[BotDungeonPrepRules]")
+{
+    using BotDungeonPrepRules::GatherSizeHolds;
+    REQUIRE(GatherSizeHolds(0.0f, 40, 0));
+    REQUIRE(GatherSizeHolds(0.0f, 11, 11));
+    REQUIRE_FALSE(GatherSizeHolds(0.0f, 12, 11));
+    REQUIRE(GatherSizeHolds(6 * 0.5f, 8, 11));
+    REQUIRE_FALSE(GatherSizeHolds(3.5f, 8, 11));
+}
+
+TEST_CASE("BotDungeonPrepRules: the start area's edge on the way out", "[bots][keystone]")
+{
+    std::vector<BotDungeonPrepRules::Point2> const way = { { 4411.0f, -4920.0f }, { 4481.0f, -4912.0f } };
+    BotDungeonPrepRules::Point2 const edge = BotDungeonPrepRules::EdgeOnWay(way, { 4417.0f, -4919.0f }, 44.0f);
+    REQUIRE(std::hypot(edge.X - 4417.0f, edge.Y + 4919.0f) >= 44.0f);
+    REQUIRE(std::hypot(edge.X - 4417.0f, edge.Y + 4919.0f) < 49.0f);
+    REQUIRE(BotDungeonPrepRules::EdgeOnWay(way, { 4417.0f, -4919.0f }, 200.0f).X == 4481.0f);
+    REQUIRE(BotDungeonPrepRules::EdgeOnWay({}, { 1.0f, 2.0f }, 44.0f).X == 1.0f);
 }

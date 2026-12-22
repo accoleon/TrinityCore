@@ -1,0 +1,6 @@
+At 8241969446b.
+offline tests (/tmp/hz-tests3): All tests passed (749313 assertions in 714 test cases)
+boot: "wow-i1903hz-worldserver ready again after 31s", "running revision ok: i1903hz runs 8241969446b2 (its tree HEAD)"; 'Missing name' in Server.log: 0
+bot-state-teardown --ref slice/i1903hz: PASS 0 finding(s), ok (0 failing)
+bot-event-log-schema --ref slice/i1903hz: ok (0 failing)
+wow-sql-migration check --tree --stack i1903hz: world 912/912, characters 367/367, auth 53/53, hotfixes 30/30, pending 0, verdict ok

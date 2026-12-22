@@ -20,9 +20,10 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <string_view>
 
 /// The arithmetic of a boss pull's pre-pull phase and of the cooldown reserve before it, free of the game objects so it
-/// is tested alone. `BotDungeonMgr::PrePullHolds` runs the countdown, the `prepull_opener` and `boss_reserve` gates of
+/// is tested alone. `BotPrepOrders::PrePullHolds` runs the countdown, the `prepull_opener` and `boss_reserve` gates of
 /// `BotRotationMgr` ask these.
 namespace BotPrePull
 {
@@ -40,6 +41,70 @@ namespace BotPrePull
     {
         int32 const startMs = int32(landMs) - std::max(0, castMs);
         return int32(nowMs - uint32(startMs)) >= -earlyMs && int32(nowMs - landMs) <= lateMs;
+    }
+
+    /// The countdown the members see and time their openers to, how old a countdown that never reached its end may be, and
+    /// the longest the puller waits, before a countdown, for the members' combat from the last pack to end.
+    inline constexpr uint32 COUNTDOWN_S = 5;
+    inline constexpr uint32 STALE_MS = 30000;
+    inline constexpr uint32 SETTLE_MS = 12000;
+
+    /// What the puller does in the pre-pull phase of one boss.
+    enum class Phase : uint8
+    {
+        Settle,   // a member's combat from the last pack still runs: it waits for its end
+        Abort,    // a member is in combat: the pull goes ahead as the fight stands
+        Start,    // the countdown begins
+        Count,    // the countdown runs
+        Pull,     // the countdown is over
+    };
+
+    /// \a memberInCombat any living member fights, \a counting this boss's countdown runs, \a settledMs how long the puller
+    /// has waited for the members' combat, \a startedAgoMs / \a leftMs the countdown's age and the time left of it.
+    inline Phase PhaseOf(bool memberInCombat, bool counting, bool bossInCombat, uint32 settledMs, uint32 startedAgoMs, int32 leftMs)
+    {
+        if (memberInCombat)
+            return !counting && !bossInCombat && settledMs < SETTLE_MS ? Phase::Settle : Phase::Abort;
+        if (!counting || startedAgoMs >= STALE_MS)
+            return Phase::Start;
+        return leftMs > 0 ? Phase::Count : Phase::Pull;
+    }
+
+    /// Whether the countdown on a boss that cannot be attacked yet waits: it starts when \a attackableInMs (the time until the
+    /// instance makes the boss attackable) is no longer than the countdown, so both end together.
+    inline bool AwaitsBoss(bool counting, uint32 attackableInMs)
+    {
+        return !counting && attackableInMs > COUNTDOWN_S * 1000;
+    }
+
+    /// A member further than AWAY_YD from the puller (about the walk the countdown covers) is waited for before the countdown, at most
+    /// AWAY_WAIT_MS (a 240 yd walk back from an errand).
+    inline constexpr float AWAY_YD = 45.0f;
+    inline constexpr uint32 AWAY_WAIT_MS = 35000;
+    inline bool AwaitsMember(bool counting, float farthestYd, uint32 waitedMs)
+    {
+        return !counting && farthestYd > AWAY_YD && waitedMs < AWAY_WAIT_MS;
+    }
+
+    /// Whether \a nowMs is in the time the openers are cast in: from the countdown's start to two seconds past the openers'
+    /// moment (0 = no countdown).
+    inline bool OpenerWindow(uint32 startMs, uint32 landMs, uint32 nowMs)
+    {
+        return startMs && landMs && int32(nowMs - startMs) >= 0 && int32(nowMs - landMs) <= 2000;
+    }
+
+    /// How far behind the edge of the un-engaged creatures' aggro radii a member of \a role stands: the tanks on it, so the
+    /// boss's first threat is theirs, then melee, ranged and healers.
+    inline float SpotBackYd(std::string_view role)
+    {
+        return role == "tank" ? 0.0f : role == "melee" ? 2.5f : role == "healer" ? 9.0f : 6.0f;
+    }
+
+    /// The offset along the edge of the member with place \a slot in its band: 2 yd apart, alternating either side of the
+    /// puller's bearing.
+    inline float SpotOffsetYd(uint32 slot)
+    {
+        return float((slot + 1) / 2) * 2.0f * ((slot % 2) ? -1.0f : 1.0f);
     }
 
     /// Why the reserve holds a spell or lets it go.

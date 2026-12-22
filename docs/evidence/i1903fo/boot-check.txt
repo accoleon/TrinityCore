@@ -1,0 +1,7 @@
+PASS  1  log  53 == 53  did not pass Validate
+PASS  2  log  0 == 0  Missing name
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation 
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation 
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation 
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name = 'Tuflashor'
+check: 6 passed, 0 failed

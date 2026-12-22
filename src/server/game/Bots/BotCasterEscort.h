@@ -1,0 +1,113 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_CASTER_ESCORT_H
+#define TRINITYCORE_BOT_CASTER_ESCORT_H
+
+#include "Define.h"
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+/// A caster of the party's fight that stands off from the tank walks only while its spell school is locked: it starts the next cast
+/// about a second after one finishes and does not move between them. A member whose interrupt is back goes to such a caster,
+/// interrupts it there and comes back with it; when it stands again outside the stack the next member goes. Plain numbers in, no world read: `BotAI::PlanTargetOrders`,
+/// `BotTargetPlan::Plan` and `BotAI::UpdateCasterEscort` fill them. Distances to the tank are to the caster's body.
+namespace BotCasterEscort
+{
+    /// A standing caster farther than this from the tank gets an escort, which leaves it within `STACKED_YD` or with its interrupt spent.
+    inline constexpr float STANDS_OFF_YD = 12.0f;
+    inline constexpr float STACKED_YD = 6.0f;
+    /// A caster this far out gets a second escort at once: it casts again before one sent then arrives.
+    inline constexpr float SECOND_ESCORT_YD = 60.0f;
+    inline constexpr uint8 MAX_ESCORTS = 2;
+    /// An escort whose interrupt is longer away than this after its walk goes back to the stack; one goes out when its interrupt is back at most
+    /// `ARRIVE_READY_MS` after it arrives.
+    inline constexpr uint32 SPENT_MS = 4000;
+    inline constexpr uint32 ARRIVE_READY_MS = 2000;
+    /// A member goes out with this much health, percent of its maximum, and turns back below the second.
+    inline constexpr float GO_HEALTH_PCT = 50.0f;
+    inline constexpr float STAY_HEALTH_PCT = 30.0f;
+    /// The longest walk out to a caster; and while the tank still draws a gather: a member farther out stands among creatures the tank
+    /// has struck once and runs from, which turn on it.
+    inline constexpr float MAX_WALK_YD = 70.0f;
+    inline constexpr float MAX_WALK_DRAWING_YD = 20.0f;
+    inline constexpr float MaxWalkYd(bool drawing) { return drawing ? MAX_WALK_DRAWING_YD : MAX_WALK_YD; }
+    /// A member keeps this far out of an unpulled creature's aggro radius on its way.
+    inline constexpr float WAY_MARGIN_YD = 3.0f;
+    /// A patrol stands in the way wherever it walks in this time: a member's way out and its first strikes there.
+    inline constexpr float PATROL_SEC = 10.0f;
+
+    /// Whether a caster \a tankYd from the tank has escorts now: \a held, it has one already; \a standing, it does not walk.
+    inline bool Straggles(bool held, float tankYd, bool standing)
+    {
+        return held ? tankYd > STACKED_YD : standing && tankYd > STANDS_OFF_YD;
+    }
+
+    /// How many members go to a caster \a tankYd from the tank.
+    inline uint8 Escorts(float tankYd)
+    {
+        return tankYd > SECOND_ESCORT_YD ? MAX_ESCORTS : uint8(1);
+    }
+
+    /// Whether a member with its interrupt \a leftMs away is worth sending, or keeping (\a held), \a walkMs from the caster.
+    inline bool InterruptServes(bool held, uint32 leftMs, uint32 walkMs)
+    {
+        return leftMs <= walkMs + (held ? SPENT_MS : ARRIVE_READY_MS);
+    }
+
+    /// How many of \a dealers living damage dealers may be away as escorts at once: one always stays.
+    inline std::size_t MaxAway(std::size_t dealers)
+    {
+        return std::min<std::size_t>(MAX_ESCORTS, dealers > 1 ? dealers - 1 : dealers);
+    }
+
+    struct Disk
+    {
+        float X = 0.0f, Y = 0.0f, Radius = 0.0f;
+    };
+
+    /// Whether the straight way from (\a ax, \a ay) to (\a bx, \a by) stays out of every disk. A disk the way starts in counts
+    /// only when the way goes deeper into it.
+    inline bool WayClear(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
+    {
+        float const dx = bx - ax, dy = by - ay;
+        float const length2 = dx * dx + dy * dy;
+        for (Disk const& disk : disks)
+        {
+            float const at = length2 > 0.0f ? std::clamp(((disk.X - ax) * dx + (disk.Y - ay) * dy) / length2, 0.0f, 1.0f) : 0.0f;
+            float const nearest = std::hypot(ax + dx * at - disk.X, ay + dy * at - disk.Y);
+            if (nearest < disk.Radius && nearest < std::hypot(ax - disk.X, ay - disk.Y) - 0.1f)
+                return false;
+        }
+        return true;
+    }
+
+    enum class Step : uint8
+    {
+        Reach,      // walk into the interrupt's reach of the caster and stay there
+        Lead        // the caster is on this member: walk to the tank, the caster follows
+    };
+
+    /// What an escort does with its caster: \a onMe, the caster attacks it; \a casting, it casts and so stands.
+    inline Step Next(bool onMe, bool casting)
+    {
+        return onMe && !casting ? Step::Lead : Step::Reach;
+    }
+}
+
+#endif // TRINITYCORE_BOT_CASTER_ESCORT_H

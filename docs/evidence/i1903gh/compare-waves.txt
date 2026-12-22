@@ -1,0 +1,82 @@
+
+base: 8 first pulls; median first death 51 s, boss there 80 percent, boss at the end 66 percent, length 127 s, damage to the boss until the first death 754k a second; first deaths {'Ravenous Bellow': 5, 'Hearty Bellow': 2, 'Putrid Burst': 1}
+  first deaths at 49 s (79%), 49 s (83%), 49 s (81%), 49 s (80%), 52 s (86%), 84 s (68%), 91 s (65%), 172 s (59%)
+  bellow 1: reached by 8, raid cooldowns {'Healing Tide': 5}
+  bellow 2: reached by 8, raid cooldowns {'Spirit Link': 2, 'Rallying Cry': 1}
+  bellow 3: reached by 8, raid cooldowns {'Rallying Cry': 1}
+  bellow 4: reached by 3, raid cooldowns {}
+  bellow 5: reached by 1, raid cooldowns {}
+  bellow 6: reached by 1, raid cooldowns {}
+
+change1: 8 first pulls; median first death 85 s, boss there 69 percent, boss at the end 58 percent, length 172 s, damage to the boss until the first death 780k a second; first deaths {'Spoiled Supplies': 2, 'Hearty Bellow': 2, 'Putrid Burst': 2, 'Ravenous Bellow': 1, 'Bonespiked': 1}
+  first deaths at 43 s (82%), 74 s (70%), 74 s (71%), 81 s (68%), 89 s (73%), 92 s (68%), 95 s (63%), 164 s (42%)
+  bellow 1: reached by 8, raid cooldowns {'Healing Tide': 7, 'Spirit Link': 4}
+  bellow 2: reached by 8, raid cooldowns {'Rallying Cry': 5, 'Spirit Link': 2, 'Healing Tide': 1}
+  bellow 3: reached by 8, raid cooldowns {'Spirit Link': 2, 'Rallying Cry': 1}
+  bellow 4: reached by 8, raid cooldowns {'Healing Tide': 2}
+  bellow 5: reached by 7, raid cooldowns {'Healing Tide': 2}
+  bellow 6: reached by 3, raid cooldowns {}
+  bellow 7: reached by 1, raid cooldowns {}
+
+change2: 8 first pulls; median first death 66 s, boss there 73 percent, boss at the end 64 percent, length 141 s, damage to the boss until the first death 808k a second; first deaths {'Ravenous Bellow': 2, 'Hearty Bellow': 3, 'Putrid Burst': 3}
+  first deaths at 43 s (80%), 43 s (80%), 49 s (79%), 49 s (78%), 84 s (67%), 91 s (65%), 91 s (66%), 97 s (62%)
+  bellow 1: reached by 8, raid cooldowns {'Healing Tide': 8}
+  bellow 2: reached by 8, raid cooldowns {'Rallying Cry': 6, 'Spirit Link': 2}
+  bellow 3: reached by 7, raid cooldowns {}
+  bellow 4: reached by 5, raid cooldowns {'Healing Tide': 3, 'Spirit Link': 1}
+  bellow 5: reached by 3, raid cooldowns {'Spirit Link': 1}
+  bellow 6: reached by 2, raid cooldowns {}
+
+change3 (soak claim): 7 first pulls; median first death 116 s, boss there 60 percent, boss at the end 31 percent, length 250 s, damage to the boss until the first death 702k a second; first deaths {'Spoiled Supplies': 2, 'Hearty Bellow': 4, 'Ravenous Bellow': 1}
+  first deaths at 90 s (71%), 92 s (66%), 95 s (68%), 116 s (49%), 118 s (60%), 169 s (40%), 213 s (24%)
+  bellow 1: reached by 7, raid cooldowns {'Healing Tide': 7, 'Spirit Link': 1}
+  bellow 2: reached by 7, raid cooldowns {'Spirit Link': 5}
+  bellow 3: reached by 7, raid cooldowns {'Spirit Link': 1, 'Rallying Cry': 5}
+  bellow 4: reached by 7, raid cooldowns {'Healing Tide': 5}
+  bellow 5: reached by 7, raid cooldowns {'Healing Tide': 1}
+  bellow 6: reached by 6, raid cooldowns {}
+  bellow 7: reached by 4, raid cooldowns {'Spirit Link': 1}
+
+change4 (first window healing): 6 first pulls; median first death 163 s, boss there 43 percent, boss at the end 26 percent, length 288 s, damage to the boss until the first death 741k a second; first deaths {'Hearty Bellow': 5, 'Spoiled Supplies': 1}
+  first deaths at 92 s (64%), 96 s (63%), 116 s (56%), 210 s (22%), 213 s (29%), 214 s (22%)
+  bellow 1: reached by 6, raid cooldowns {'Healing Tide': 3}
+  bellow 2: reached by 6, raid cooldowns {'Rallying Cry': 3, 'Healing Tide': 3, 'Spirit Link': 1}
+  bellow 3: reached by 6, raid cooldowns {'Spirit Link': 2, 'Rallying Cry': 2}
+  bellow 4: reached by 6, raid cooldowns {'Spirit Link': 1}
+  bellow 5: reached by 6, raid cooldowns {'Healing Tide': 6}
+  bellow 6: reached by 6, raid cooldowns {'Spirit Link': 2}
+  bellow 7: reached by 5, raid cooldowns {'Spirit Link': 1}
+
+
+change5 (own defensives first on the bellows, raid cooldowns on 2, 3, 5, 6): 8 first pulls; median first death 175 s, boss there 36 percent, boss at the end 25 percent, length 272 s, damage to the boss until the first death 718k a second; first deaths {'Hearty Bellow': 6, 'Spoiled Supplies': 2}
+  first deaths at 96 s (65%), 96 s (62%), 116 s (57%), 174 s (35%), 177 s (36%), 182 s (36%), 196 s (32%), 219 s (22%)
+  bellow 1: reached by 8, raid cooldowns {}
+  bellow 2: reached by 8, raid cooldowns {'Spirit Link': 2, 'Healing Tide': 7}
+  bellow 3: reached by 8, raid cooldowns {'Rallying Cry': 6, 'Spirit Link': 2}
+  bellow 4: reached by 8, raid cooldowns {'Spirit Link': 1}
+  bellow 5: reached by 8, raid cooldowns {'Healing Tide': 6, 'Spirit Link': 2}
+  bellow 6: reached by 8, raid cooldowns {'Healing Tide': 1}
+  bellow 7: reached by 6, raid cooldowns {}
+
+
+
+change6 (a cone counts inside its angle, one raid cooldown an order, Bear Form's Rage): 8 first pulls; median first death 149 s, boss there 45 percent, boss at the end 23 percent, length 289 s, damage to the boss until the first death 721k a second; first deaths {'Hearty Bellow': 3, 'Spoiled Supplies': 3, 'Ravenous Bellow': 1, '1235129': 1}
+  first deaths at 90 s (68%), 93 s (69%), 99 s (65%), 117 s (54%), 180 s (36%), 182 s (33%), 197 s (27%), 237 s (10%)
+  bellow 1: reached by 8, raid cooldowns {}
+  bellow 2: reached by 8, raid cooldowns {'Healing Tide': 7}
+  bellow 3: reached by 8, raid cooldowns {'Rallying Cry': 6, 'Spirit Link': 5}
+  bellow 4: reached by 8, raid cooldowns {}
+  bellow 5: reached by 8, raid cooldowns {'Spirit Link': 1, 'Healing Tide': 5}
+  bellow 6: reached by 8, raid cooldowns {}
+  bellow 7: reached by 5, raid cooldowns {}
+
+
+change7 (round the Bonespikes, kept defensives, Frenzied Regeneration at the bellow): 8 first pulls; median first death 129 s, boss there 49 percent, boss at the end 20 percent, length 295 s, damage to the boss until the first death 752k a second; first deaths {'Spoiled Supplies': 3, 'Hearty Bellow': 4, '1235129': 1}
+  first deaths at 76 s (70%), 93 s (64%), 116 s (57%), 117 s (54%), 142 s (44%), 211 s (28%), 212 s (24%), 250 s (9%)
+  bellow 1: reached by 8, raid cooldowns {}
+  bellow 2: reached by 8, raid cooldowns {'Healing Tide': 7}
+  bellow 3: reached by 8, raid cooldowns {'Healing Tide': 1, 'Spirit Link': 4, 'Rallying Cry': 4}
+  bellow 4: reached by 8, raid cooldowns {'Spirit Link': 2}
+  bellow 5: reached by 8, raid cooldowns {'Healing Tide': 7}
+  bellow 6: reached by 8, raid cooldowns {'Healing Tide': 1}
+  bellow 7: reached by 6, raid cooldowns {}

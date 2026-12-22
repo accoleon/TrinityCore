@@ -43,9 +43,10 @@ when has_aura(443028) -> noop
 include _kits/taunt_peel.dsl
 # step 0: 116705 Spear Hand Strike
 include _kits/kick.dsl 116705 18
-# step 1: 115203 Fortifying Brew
+include _kits/defend_periodic_aura.dsl 115203 120954
+# step 1: 115203 Fortifying Brew (its aura is 120954)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-include _kits/defend_deadly.dsl 115203 28
+include _kits/defend_deadly_aura.dsl 115203 28 120954
 include _kits/defend_hp.dsl 115203 28 35
 # Item 1033: Life Cocoon on the first member a specific timeline ability makes deadly and no claim covers.
 # the instance controller's external order: the member it names, with the spell it names
@@ -83,6 +84,9 @@ include _kits/dispel_assigned.dsl 115450
 # The healer's dispel (Detox) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(115450) and ready(115450) and in_combat and dispel_magic_disease_poison -> cast 115450 dispel_magic_disease_poison
+# Paralysis 115078 with Pressure Points 450432 on an enraged enemy: it removes the enrage (the incapacitate ends at the next
+# damage).
+include _kits/soothe_enrage_healer.dsl 115078 450432
 when knows(388615) and ready(388615) and in_combat and group_members <= 5 and count(party_members, hp_pct <= 60) >= 3 -> cast 388615
 # Item 1188: Invoke Chi-Ji 325197 (2 min, 25 s): the fistweaving healing cooldown - its gusts come from Blackout Kick, Rising Sun Kick and
 # Spinning Crane Kick, so it is cast in combat with an enemy to kick once Ancient Teachings puts the monk in melee and a member is at or

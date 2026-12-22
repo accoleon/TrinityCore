@@ -1,0 +1,48 @@
+| | pa | pb | pc | pd | median |
+|---|---|---|---|---|---|
+| window s | 78.0 | 84.9 | 90.6 | 79.9 | 82.4 |
+| pull 5 dead | yes | yes | yes | yes |  |
+| creatures engaged | 16 | 16 | 18 | 16 | 16 |
+| woken outside the plan | 1 | 1 | 3 | 1 | 1 |
+| gathers: creatures at begin | 14 | 14 | 14 | 14 |  |
+| gathers: fighting at stand | 14 | 12 | 14 | 14 |  |
+| stands at key s | 31 | 29 | 33 | 30 |  |
+| gather seconds to stand | 23 | 21 | 24 | 21 |  |
+| pull.chain skip | 0 | 1 | 0 | 0 | 0 |
+| pull.chain defer | 1 | 0 | 0 | 0 | 0 |
+| pull.chain stop | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 1 | 0 | 1 | 0 | 0.5 |
+| pull.chain stand_moved | 1 | 1 | 1 | 1 | 1 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 0 | 0 | 0 | 0 | 0 |
+| way.round round | 3 | 3 | 0 | 0 | 1.5 |
+| way.round trail | 0 | 2 | 0 | 0 | 0 |
+| way.round hold | 1 | 7 | 0 | 2 | 1.5 |
+| way.round gave_up | 0 | 1 | 0 | 0 | 0 |
+| move_refused rows | 28 | 19 | 8 | 22 | 20.5 |
+| patrol_stand no_spot | 43 | 48 | 40 | 51 | 45.5 |
+| deaths | 0 | 0 | 0 | 0 | 0 |
+
+woken outside the plan: by whom and how
+  tank came near: 4
+  member spell: 2
+  spells: {'spell 1310209': 2}
+  creatures: 4 Spirit of Hunger 11000504, 1 Thornclaw Gatherer 11000508, 1 Earthwhisper Tender 11000528
+    pa 54s Spirit of Hunger 11000504 tank came near
+    pb 57s Spirit of Hunger 11000504 tank came near
+    pc 24s Thornclaw Gatherer 11000508 member spell 1310209
+    pc 24s Earthwhisper Tender 11000528 member spell 1310209
+    pc 62s Spirit of Hunger 11000504 tank came near
+    pd 63s Spirit of Hunger 11000504 tank came near
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=0
+  standing, outside the plan: n=0
+  walking: n=6 median 15.5 quartiles 15.3-19.3 max 20.2
+  by 4 yd band: {}
+    pa 19.3 Thornclaw Gatherer 11000473 tank in pack walks
+    pa 15.1 Spirit of Hunger 11000504 tank outside walks
+    pb 20.2 Thornclaw Gatherer 11000473 member in pack walks
+    pb 15.6 Spirit of Hunger 11000504 tank outside walks
+    pc 15.3 Spirit of Hunger 11000504 tank outside walks
+    pd 15.5 Spirit of Hunger 11000504 tank outside walks

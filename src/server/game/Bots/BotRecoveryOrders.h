@@ -47,6 +47,14 @@ public:
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// The controller's call for \a bot's corpse (`BotRecoveryRules::DeathCall`), or none when no run decides it.
     static std::optional<uint8> DeathCallOf(Player* bot);
+    /// Whether the recovery owns \a bot's movement and target (`BotRecoveryRules::OwnsMember`). The party layer asks it before
+    /// it re-acquires a target (`BotAI::UpdatePartyAssist`) or walks a member back to the puller (`BotAI::UpdateInstanceParty`).
+    static bool Owns(Player* bot);
+    /// The run's roster on its map this tick, and a member's death: the wipe latch's book (`BotDungeonMgr::SyncRun`).
+    static void NoteRoster(BotDungeonMgr::Run& run, uint32 members, uint32 dead);
+    static void NoteDeath(BotDungeonMgr::Run& run, uint32 now);
+    /// Ends the run's wipe and recovery without a resume (a staged start moved the party); the cleared route stays.
+    static void Reset(BotDungeonMgr::Run& run);
 
 private:
     /// One run's recovery tick. Returns false when the run was handed to the finder's leave (\a run is gone).

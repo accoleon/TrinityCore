@@ -1,0 +1,8 @@
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM bot_encounter_tank_at WHERE dungeon_enc
+PASS  2  db  3 == 3  SELECT COUNT(*) FROM bot_encounter_tank_at WHERE dungeon_enc
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM bot_encounter_tanks WHERE dungeon_encou
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_18_02_chara
+PASS  7  log  1 == 1  Loaded 11 bot encounter policies \([0-9]+ rules, 0 dropped\)
+check: 7 passed, 0 failed

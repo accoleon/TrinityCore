@@ -1,0 +1,36 @@
+ta from 110, all alive 159, resumed 180: 21 s; fighting 0 s, hit in 0 s {} | states: 160 top_up Saedragliatf: Battle Shout/Mark of the Wild/Skyfury; Tuflash; 180 go 
+ta from 242, all alive 287, resumed 336: 49 s; fighting 0 s, hit in 0 s {} | states: 287 gather Saedragliatf: Battle Shout/Mark of the Wild/Skyfury; Tretrar; 336 go 
+ta from 1272, all alive 1281, open at the last row 1282: 0 s; fighting 1 s, hit in 1 s {'Frostfang': 5} | states: 1282 wait 
+tb from 1209, all alive 1233, open at the last row 1252: 19 s; fighting 5 s, hit in 0 s {'Avatar of Determination': 5} | states: 1252 gather 
+tc from 55, all alive 191, resumed 211: 20 s; fighting 10 s, hit in 2 s {'Starvation Effigy': 192} | states: 192 gather Saedragliatb: Battle Shout/Mark of the Wild; Tretrarreitb: M; 197 wait ; 206 gather ; 211 go 
+tc from 537, all alive 564, resumed 761: 196 s; fighting 144 s, hit in 87 s {'Spirit of Hunger': 3222, 'Thornclaw Gatherer': 2260, 'Earthwhisper Tender': 1738} | states: 736 gather ; 761 go 
+td from 76, all alive 98, resumed 115: 17 s; fighting 0 s, hit in 0 s {} | states: 99 gather Tuflashortc: Battle Shout/Skyfury; 115 go 
+td from 1192, all alive 1208, open at the last row 1208: 0 s; fighting 0 s, hit in 0 s {} | states: 1208 gather Tretrarreitc: Mark of the Wild
+te from 62, all alive 89, resumed 253: 164 s; fighting 57 s, hit in 45 s {'Keen-Eyed Striker': 1015, 'Thornclaw Gatherer': 962} | states: 89 wait Saedragliatd: Skyfury; Tretrarreitd: Skyfury; Tuflashortd: S; 249 gather ; 253 go 
+te from 539, all alive 575, resumed 685: 110 s; fighting 0 s, hit in 0 s {} | states: 575 gather Saedragliatd: Mark of the Wild/Skyfury; 685 go 
+te from 779, all alive 781, resumed 874: 93 s; fighting 64 s, hit in 50 s {'Spirit of Hunger': 2389, 'Territorial Matriarch': 1964, 'Thornclaw Gatherer': 895} | states: 781 wait Tretrarreitd: Mark of the Wild/Skyfury; 845 gather ; 850 top_up ; 850 gather ; 874 go 
+tf from 84, all alive 86, resumed 132: 47 s; fighting 30 s, hit in 27 s {'Thornclaw Gatherer': 2285, 'Territorial Matriarch': 1010, 'Keen-Eyed Striker': 847} | states: 86 wait Tretrarreite: Mark of the Wild/Skyfury; 114 gather ; 132 go 
+tf from 211, all alive 344, resumed 423: 79 s; fighting 40 s, hit in 19 s {'Spirit of Hunger': 905, 'Starvation Effigy': 143} | states: 344 gather Saedragliate: Skyfury; Tretrarreite: Skyfury; Tuflashorte: S; 363 wait ; 403 gather ; 423 go 
+tf from 1153, all alive 1165, resumed 1182: 17 s; fighting 0 s, hit in 0 s {} | states: 1166 gather Saedragliate: Battle Shout/Mark of the Wild; 1182 go 
+ua from 102, all alive 140, resumed 148: 7 s; fighting 0 s, hit in 0 s {} | states: 148 go 
+ua from 466, all alive 632, resumed 714: 82 s; fighting 64 s, hit in 36 s {'Spirit of Hunger': 1875, 'Starvation Effigy': 481, 'Territorial Matriarch': 387} | states: 714 go 
+ua from 736, all alive 954, resumed 968: 15 s; fighting 0 s, hit in 0 s {} | states: 968 go Saedragliaua: Mark of the Wild; Tretrarreiua: Mark of the Wi
+ub from 81, all alive 148, resumed 167: 19 s; fighting 10 s, hit in 1 s {'Starvation Effigy': 179} | states: 148 gather ; 154 wait ; 163 gather ; 167 go 
+ub from 544, all alive 577, resumed 679: 103 s; fighting 0 s, hit in 0 s {} | states: 577 gather Viadokub: Battle Shout/Mark of the Wild/Skyfury; 679 go 
+ub from 851, all alive 947, resumed 989: 43 s; fighting 1 s, hit in 0 s {'Snake': 1} | states: 947 gather Tuflashorub: Battle Shout/Skyfury; 987 top_up ; 989 go 
+ub from 1129, all alive 1139, open at the last row 1139: 0 s; fighting 0 s, hit in 0 s {} | states: 
+uc from 73, all alive 138, resumed 151: 13 s; fighting 9 s, hit in 1 s {'Starvation Effigy': 114, 'Timid Treehopper': 1} | states: 138 gather Saedragliauc: Battle Shout; Tretrarreiuc: Battle Shout/Mark ; 142 wait ; 150 gather ; 151 go 
+uc from 510, all alive 518, resumed 634: 117 s; fighting 0 s, hit in 0 s {} | states: 518 gather Saedragliauc: Battle Shout/Skyfury; Tretrarreiuc: Battle Sho; 634 go 
+uc from 676, all alive 677, resumed 833: 156 s; fighting 147 s, hit in 94 s {'Spirit of Hunger': 3798, 'Thornclaw Gatherer': 1377, 'Starvation Effigy': 1361} | states: 678 wait Tretrarreiuc: Mark of the Wild/Skyfury; 742 gather ; 743 wait ; 827 gather ; 832 top_up ; 833 go 
+ud from 86, all alive 158, resumed 180: 22 s; fighting 0 s, hit in 0 s {} | states: 158 gather Saedragliaud: Battle Shout/Mark of the Wild/Skyfury; Tretrar; 180 go 
+ud from 324, all alive 389, resumed 397: 8 s; fighting 0 s, hit in 0 s {} | states: 389 gather Tretrarreiud: Battle Shout; 396 top_up ; 397 go 
+ue from 84, all alive 172, resumed 191: 19 s; fighting 8 s, hit in 1 s {'Starvation Effigy': 140, 'Snake': 1, 'Timid Treehopper': 1} | states: 173 gather ; 180 wait ; 188 gather ; 191 go 
+ue from 563, all alive 572, resumed 674: 102 s; fighting 63 s, hit in 31 s {'Spirit of Hunger': 1716, 'Starvation Effigy': 407} | states: 572 gather Saedragliaue: Battle Shout/Mark of the Wild/Skyfury; Tretrar; 605 wait ; 667 gather ; 674 go 
+ue from 1003, all alive 1073, open at the last row 1073: 0 s; fighting 0 s, hit in 0 s {} | states: 
+uf from 47, all alive 57, resumed 71: 13 s; fighting 0 s, hit in 0 s {} | states: 58 gather Saedragliauf: Battle Shout/Skyfury; Tretrarreiuf: Skyfury; V; 71 go 
+uf from 83, all alive 166, resumed 178: 12 s; fighting 0 s, hit in 0 s {} | states: 166 top_up Kukokarnuf: Skyfury; 167 gather Kukokarnuf: Skyfury; 172 top_up Kukokarnuf: Skyfury; 173 gather Kukokarnuf: Skyfury; 178 go 
+uf from 399, all alive 450, resumed 560: 110 s; fighting 0 s, hit in 0 s {} | states: 450 gather Viadokuf: Battle Shout/Mark of the Wild/Skyfury; 560 go 
+uf from 731, all alive 741, resumed 766: 25 s; fighting 0 s, hit in 0 s {} | states: 741 top_up Kukokarnuf: Skyfury; 766 go Kukokarnuf: Skyfury
+uf from 1064, all alive 1082, open at the last row 1082: 0 s; fighting 0 s, hit in 0 s {} | states: 
++20 14 recoveries, seconds after the last member is alive: median 34, longest 196; over 30 s 7; with a fight of 5 s or more in it 7
++24 20 recoveries, seconds after the last member is alive: median 19, longest 156; over 30 s 7; with a fight of 5 s or more in it 6

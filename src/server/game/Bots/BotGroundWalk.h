@@ -1,0 +1,95 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_GROUND_WALK_H
+#define TRINITYCORE_BOT_GROUND_WALK_H
+
+#include "Define.h"
+#include <vector>
+
+/// A walk that has to be made now (to a soak circle) through ground covered with lasting harmful areas: which point to walk to
+/// next so that it crosses as little of them as a short way round allows. Plain geometry, no world reads.
+namespace BotGroundWalk
+{
+    /// One area as the walker's own position sees it: inside when its distance to the centre is at most \a Radius.
+    struct Disk
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+    };
+
+    struct Config
+    {
+        float CellYd = 1.0f;            // the grid the way is searched on
+        float MarginYd = 8.0f;          // how far past the straight line's box the way may lead
+        float InsideCostYd = 8.0f;      // what a yard inside an area counts for beside a yard outside
+        float MaxWalkYd = 60.0f;        // a longer walk goes straight
+    };
+
+    struct Step
+    {
+        float X = 0.0f;                 // the point to walk to now (the end itself when the way there is as good as any)
+        float Y = 0.0f;
+        bool Around = false;            // the point is not the end
+        float InsideYd = 0.0f;          // yards inside an area on the whole way chosen
+        float StraightInsideYd = 0.0f;  // ... and on the straight line
+        float WayYd = 0.0f;             // the whole way's length
+    };
+
+    /// The yards of the straight line from (\a ax, \a ay) to (\a bx, \a by) that lie inside any of \a disks.
+    float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks);
+
+    /// The next leg of the way from (\a fromX, \a fromY) to (\a toX, \a toY) with the lowest cost: its length, each yard inside
+    /// an area counted `InsideCostYd` more. An end inside an area is still reached.
+    Step NextStep(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, Config const& config = {});
+
+    /// A knockback about to land: every unit is thrown \a Yd straight away from (\a X, \a Y).
+    struct Throw
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Yd = 0.0f;
+    };
+
+    struct ThrowConfig
+    {
+        float LowYd = 3.0f;             // the first and the last yards of the flight, where the thrown unit is near the ground
+        float LowCostYd = 8.0f;         // what a yard inside an area counts for there, in yards of walk
+        float HighCostYd = 1.0f;        // ... and in the flight between them
+        float MaxWalkYd = 9.0f;
+    };
+
+    struct ThrowSpot
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float LowYd = 0.0f;             // the yards inside an area at the flight's ends from there
+        float Cost = 0.0f;
+    };
+
+    /// The yards inside an area over the first and last `LowYd` of the flight from (\a x, \a y).
+    float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config = {});
+
+    /// The spots between \a minYd and \a maxYd from the knockback's centre whose flight meets less lasting ground than the one from
+    /// (\a fromX, \a fromY), the cheapest first: the walk there, the ground it crosses and the flight's. Empty when the flight from
+    /// here is clear at its ends.
+    std::vector<ThrowSpot> ThrowSpots(Throw const& knock, float fromX, float fromY, float minYd, float maxYd,
+        std::vector<Disk> const& disks, Config const& walk = {}, ThrowConfig const& config = {});
+}
+
+#endif // TRINITYCORE_BOT_GROUND_WALK_H

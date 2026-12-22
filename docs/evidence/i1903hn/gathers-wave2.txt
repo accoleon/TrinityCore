@@ -1,0 +1,49 @@
+hn2 oa pack 6 | 80% fight 4.7 | draw 7.3 stand 9.3 | lost in the draw 0%, 5 s after 19%, by the stand 14% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hn2 ob pack 6 | 80% fight 4.7 | draw 7.2 stand 9.0 | lost in the draw 0%, 5 s after 39%, by the stand 13% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hn2 oc pack 6 | 80% fight 4.6 | draw 5.9 stand 6.1 | lost in the draw 0%, 5 s after 24%, by the stand 0% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hn2 od pack 6 | 80% fight 6.6 | draw 6.4 stand 6.8 | lost in the draw 0%, 5 s after 11%, by the stand 0% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hn2 oe pack 6 | 80% fight 5.0 | draw 6.7 stand 7.0 | lost in the draw 15%, 5 s after 21%, by the stand 17% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hn2 of pack 6 | 80% fight 4.9 | draw 6.5 stand 7.0 | lost in the draw 0%, 5 s after 16%, by the stand 0% | swing at a member 0 | first member ahead 0.0  | held on the way back 0.0 | dead by stand+30: []
+hn2 median: 80% 4.8, draw 6.6, stand 7.0, lost 0/20/7, swingers 0.0, lead 0.0
+== oa: chosen 7 pack 6, met by stand+30 s 9; key start -> turn back 15.5 s, stand 17.4 s
+   tank lost, draw (7.3 s): swing front 0% (1)
+   tank lost, 5 s after (5.0 s): swing behind 12% (1), swing front 3% (5), stagger 3% (4)
+   members within 12 yd of the stand, s before the puller: {'Resto': -2.4, 'Feral': -6.8, 'Arms': -2.0, 'Outlaw': -2.2} stand_clear 7.3 tags 2
+   tagger rows: [(0.0, 'tag', '510', 'Outlaw')]
+   left/skip rows: none
+   deaths to stand+30: []
+== ob: chosen 7 pack 6, met by stand+30 s 10; key start -> turn back 15.2 s, stand 17.0 s
+   tank lost, draw (7.2 s): swing front 0% (1)
+   tank lost, 5 s after (5.0 s): swing front 21% (6), swing behind 15% (1), stagger 2% (5)
+   members within 12 yd of the stand, s before the puller: {'Resto': -2.8, 'Feral': -4.1, 'Arms': -4.5, 'Outlaw': -2.1} stand_clear 8.6 tags 2
+   tagger rows: [(0.0, 'tag', '510', 'Outlaw')]
+   left/skip rows: none
+   deaths to stand+30: []
+== oc: chosen 7 pack 6, met by stand+30 s 8; key start -> turn back 14.4 s, stand 14.6 s
+   tank lost, draw (5.9 s): 
+   tank lost, 5 s after (5.0 s): swing behind 15% (1), swing front 7% (4), stagger 1% (4)
+   members within 12 yd of the stand, s before the puller: {'Resto': -4.3, 'Feral': -5.2, 'Arms': -3.2, 'Outlaw': -5.1} stand_clear 6.0 tags 2
+   tagger rows: [(0.0, 'tag', '510', 'Outlaw'), (71.1, 'tag', '527', 'Outlaw'), (72.7, 'tag', '527', 'Outlaw'), (73.3, 'tag', '527', 'Outlaw'), (73.5, 'tag', '527', 'Outlaw'), (73.7, 'tag', '527', 'Outlaw'), (73.9, 'tag', '527', 'Outlaw'), (74.1, 'tag', '527', 'Outlaw'), (74.3, 'tag', '527', 'Outlaw'), (74.5, 'tag', '527', 'Outlaw'), (74.8, 'tag', '527', 'Outlaw'), (75.0, 'tag', '527', 'Outlaw'), (75.2, 'tag', '527', 'Outlaw'), (75.5, 'tag', '527', 'Outlaw'), (75.8, 'tag', '527', 'Outlaw'), (76.0, 'tag', '527', 'Outlaw')]
+   left/skip rows: none
+   deaths to stand+30: []
+== od: chosen 7 pack 6, met by stand+30 s 7; key start -> turn back 14.7 s, stand 15.1 s
+   tank lost, draw (6.4 s): 
+   tank lost, 5 s after (5.0 s): swing behind 7% (1), 1297699 4% (1), swing front 0% (4)
+   members within 12 yd of the stand, s before the puller: {'Resto': -4.8, 'Feral': -9.9, 'Arms': -4.2, 'Outlaw': -5.3} stand_clear 6.4 tags 2
+   tagger rows: [(0.0, 'tag', '510', 'Outlaw'), (54.1, 'tag', '527', 'Outlaw')]
+   left/skip rows: none
+   deaths to stand+30: []
+== oe: chosen 7 pack 6, met by stand+30 s 7; key start -> turn back 15.2 s, stand 15.5 s
+   tank lost, draw (6.7 s): swing front 13% (1), stagger 3% (2)
+   tank lost, 5 s after (5.0 s): swing behind 14% (2), stagger 6% (7), swing front 0% (2)
+   members within 12 yd of the stand, s before the puller: {'Resto': -14.4, 'Feral': -9.3, 'Arms': -4.5, 'Outlaw': -4.8} stand_clear 6.7 tags 2
+   tagger rows: [(0.0, 'tag', '510', 'Outlaw')]
+   left/skip rows: [('skip', 11000522, 'Curious Yearling')]
+   deaths to stand+30: []
+== of: chosen 7 pack 6, met by stand+30 s 9; key start -> turn back 14.9 s, stand 15.3 s
+   tank lost, draw (6.5 s): 
+   tank lost, 5 s after (5.0 s): swing behind 15% (2), stagger 2% (6), swing front 0% (4)
+   members within 12 yd of the stand, s before the puller: {'Resto': -5.5, 'Feral': -9.0, 'Arms': -3.5, 'Outlaw': -5.7} stand_clear 6.6 tags 2
+   tagger rows: [(0.0, 'tag', '510', 'Outlaw')]
+   left/skip rows: none
+   deaths to stand+30: []

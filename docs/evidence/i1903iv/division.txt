@@ -1,0 +1,52 @@
+reference damage a second outside its bosses, M, by creatures alive: [('1-1', 0.76, 148), ('2-2', 0.76, 116), ('3-4', 1.14, 137), ('5-7', 1.94, 170), ('8-11', 2.91, 265), ('12-99', 4.85, 220)]
+
++20: mean seconds a party beyond the reference (parties)
+                             pulls 1-9 |    pulls 10-12 | p12 to Hoardmo |    pulls 16-17 |    pulls 18-20 | p20 to Sentine |          after
+excess                           18(6) |         101(6) |         290(6) |           7(6) |         212(6) |         316(5) |        -104(2)
+left out                          0(6) |          10(6) |         135(6) |           0(6) |          50(6) |          55(5) |           0(2)
+health                          -58(6) |          18(6) |         120(6) |         -26(6) |         -40(6) |         -15(5) |        -139(2)
+fewer, 3+ alive                  62(6) |          81(6) |         -83(6) |           0(6) |          76(6) |          12(5) |         -31(2)
+tail, 1-2 alive                  28(6) |          14(6) |           1(6) |           9(6) |          75(6) |          50(5) |          60(2)
+rate at equal number            -22(6) |         -55(6) |          -4(6) |           2(6) |         -12(6) |          38(5) |         -33(2)
+walk                            -15(6) |          12(6) |           3(6) |           4(6) |          16(6) |          14(5) |         -38(2)
+offering walk+stand               0(6) |           3(6) |          44(6) |           0(6) |           0(6) |           0(5) |           0(2)
+stand                             6(6) |           9(6) |          42(6) |           3(6) |           7(6) |          58(5) |           4(2)
+healer                            6(6) |           3(6) |          15(6) |          14(6) |           5(6) |          29(5) |          12(2)
+regroup                           5(6) |           0(6) |           8(6) |           0(6) |          10(6) |           0(5) |          12(2)
+prepull                           0(6) |           0(6) |           4(6) |           0(6) |           0(6) |           4(5) |           0(2)
+patrol                            1(6) |           0(6) |           0(6) |           0(6) |           0(6) |          11(5) |           0(2)
+recovery, wipe                    4(6) |           6(6) |           4(6) |           0(6) |          24(6) |          59(5) |          50(2)
+
++24: mean seconds a party beyond the reference (parties)
+                             pulls 1-9 |    pulls 10-12 | p12 to Hoardmo |    pulls 16-17 |    pulls 18-20
+excess                          108(6) |         260(6) |         536(6) |         105(5) |         386(5)
+left out                          0(6) |          43(6) |         265(6) |           0(5) |          78(5)
+health                          -25(6) |          76(6) |         165(6) |          25(5) |          -0(5)
+fewer, 3+ alive                  89(6) |         131(6) |         -72(6) |          34(5) |         153(5)
+tail, 1-2 alive                  65(6) |          29(6) |           6(6) |          43(5) |         122(5)
+rate at equal number            -43(6) |         -77(6) |         -23(6) |         -39(5) |         -41(5)
+walk                            -11(6) |          12(6) |           7(6) |           3(5) |          15(5)
+offering walk+stand               0(6) |           4(6) |          47(6) |           0(5) |           0(5)
+stand                             8(6) |           5(6) |          45(6) |           4(5) |           5(5)
+healer                            8(6) |           4(6) |          30(6) |          14(5) |           7(5)
+regroup                           8(6) |          16(6) |          16(6) |           0(5) |           9(5)
+prepull                           0(6) |           0(6) |           5(6) |           0(5) |           0(5)
+patrol                            1(6) |           2(6) |          23(6) |           0(5) |           0(5)
+recovery, wipe                    8(6) |          16(6) |          23(6) |          20(5) |          39(5)
+
+members outside bosses: M/s at 3-7 alive, at 8+ alive; seconds of fight without damage by that member (three-second window), of fight seconds
++20 3156 1631 s; {'Brew': (0.25, 0.44, '16 of 1234'), 'Resto': (0.08, 0.08, '135 of 1234'), 'Outlaw': (0.4, 0.72, '121 of 1234'), 'Feral': (0.39, 0.78, '152 of 1234'), 'Arms': (0.52, 0.82, '101 of 1234')}
++24 4538 1225 s; {'Brew': (0.27, 0.47, '31 of 1573'), 'Resto': (0.08, 0.08, '198 of 1573'), 'Outlaw': (0.41, 0.77, '163 of 1573'), 'Arms': (0.51, 0.86, '199 of 1573'), 'Feral': (0.44, 0.94, '152 of 1573')}
+ref 307 485 s; {'Outlaw': (0.39, 0.95, '54 of 1056'), 'Brew': (0.22, 0.5, '22 of 1056'), 'Arms': (0.48, 0.97, '62 of 1056'), 'Feral': (0.43, 1.28, '73 of 1056'), 'Resto': (0.06, 0.08, '165 of 1056')}
+
+long cooldowns (60 s and more) begun outside bosses, by creatures alive: 0 | 1-2 | 3-4 | 5-7 | 8+
++20 {'Outlaw': [3, 301, 315, 186, 327], 'Resto': [2, 57, 55, 67, 88], 'Brew': [4, 79, 141, 86, 125], 'Arms': [0, 130, 117, 78, 136], 'Feral': [2, 68, 46, 43, 67]}
++24 {'Outlaw': [2, 476, 475, 250, 246], 'Resto': [0, 97, 91, 106, 49], 'Brew': [3, 141, 188, 119, 93], 'Arms': [2, 180, 199, 105, 86], 'Feral': [0, 105, 86, 62, 42]}
+
+route pull to route pull (1-20): next pull in contact before the last one is dead | after, median seconds after
++20 65 | 49 14
++24 63 | 46 17
+
+pull.leftover rows by result and why
++20 [(('refused', 'boss'), 106), (('refused', 'off_tank'), 105), (('refused', 'not_asked'), 72), (('refused', 'boss,member_health'), 66), (('walk_on', ''), 57), (('dead', ''), 53), (('refused', 'fought_short'), 52), (('refused', 'pack_not_fighting,off_tank'), 45), (('refused', 'member_health'), 45), (('refused', '0:none_left'), 34), (('refused', 'pack_not_fighting,off_tank,fought_short'), 32), (('refused', 'off_tank,fought_short'), 31), (('overlap', ''), 31), (('refused', 'tank_health'), 29), (('joined', ''), 28), (('refused', 'boss,off_tank'), 28)]
++24 [(('refused', 'boss'), 216), (('refused', 'boss,member_health'), 204), (('refused', 'tank_health'), 104), (('refused', 'off_tank'), 93), (('refused', 'fought_short'), 81), (('refused', 'member_health'), 81), (('refused', 'not_asked'), 71), (('overlap', ''), 50), (('refused', 'pack_not_fighting,off_tank'), 48), (('joined', ''), 42), (('refused', '0:none_left'), 42), (('walk_on', ''), 40), (('refused', 'boss,tank_health,member_health'), 39), (('dead', ''), 36), (('refused', 'boss,tank_health'), 34), (('refused', '16:none_waits'), 34)]

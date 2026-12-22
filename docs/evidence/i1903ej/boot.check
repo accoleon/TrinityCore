@@ -1,0 +1,8 @@
+# The changed rotation row, the Bladestorm scripts' bindings, and no refused script in this boot.
+db characters "SELECT INSTR(rotation,'cast 12294 victim') < INSTR(rotation,'cast 163201 first(nearby_enemies') FROM bot_rotation_strategies WHERE spec_id=71" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (446035,227847) AND ScriptName IN ('spell_warr_bladestorm_imminent_demise','spell_warr_bladestorm_unhinged')" == 4
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=50622 AND ScriptName='spell_warr_bladestorm_strike_unhinged'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_13_world_anger_management_per_cast.sql'" == 1
+log Server.log "spell_warr_.*(did not|not be added)" == 0
+log Server.log "[Rr]otation.*71.*(parse|refus|unknown)" == 0
+log DBErrors.log "446035|227847|50622|spell_warr_(bladestorm|slayers|sudden|execute|war_machine)" == 0

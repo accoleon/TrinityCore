@@ -1,0 +1,113 @@
+== we encounter 1 142 s wipe; damage on the boss 48M
+   core 00158 29.4-58.5 3.87M {'Viad': 0.75, 'Kuko': 0.33, 'Tufl': 0.58, 'Tret': 1.35, 'Saed': 0.86}
+   core 00157 30.9-37.7 3.87M {'Viad': 0.22, 'Kuko': 0.3, 'Tufl': 0.01, 'Tret': 2.23, 'Saed': 1.11}
+   core ? 50.0-111.3 0.00M {'Tufl': 0.0, 'Tret': 0.0, 'Saed': 0.0}
+   core 0016B 93.1-101.6 0.53M {'Viad': 0.49, 'Tufl': 0.01, 'Tret': 0.01, 'Saed': 0.02}
+   core 0016A 122.2-124.2 1.05M {'Viad': 0.07, 'Kuko': 0.66, 'Tufl': 0.19, 'Saed': 0.13}
+   Shroud lands [108, 109, 112, 113, 117, 124, 127, 128, 131, 132, 135, 136, 139, 140]
+   kicks [(54.4, 'Viad', 'interrupted', 1235829), (32.7, 'Kuko', 'interrupted', 1235829), (95.2, 'Kuko', 'interrupted', 1235829), (47.2, 'Tufl', 'interrupted', 1235829), (98.7, 'Tufl', 'interrupted', 1235829), (113.8, 'Tufl', 'interrupted', 1235829), (36.4, 'Tret', 'interrupted', 1235829)]
+   taken [('Sentinel of Winter', 1235549, 7.88, 35), ('Fractured Shivercore', 1235829, 6.08, 29), ('Sentinel of Winter', 1235658, 5.87, 64), ('Raging Squall', 1235641, 5.64, 9), ('Sentinel of Winter', 1297749, 3.39, 4), ('Sentinel of Winter', 1235635, 1.63, 1), ('Viadokwe', 124255, 1.1, 191), ('Sentinel of Winter', 0, 0.94, 47), ('Sentinel of Winter', 1236289, 0.45, 1), ('Sentinel of Winter', 1263590, 0.21, 1), ('Fractured Shivercore', 0, 0.02, 5)]
+   deaths [(89, 'Tret'), (93, 'Tret'), (120, 'Saed'), (121, 'Tufl'), (121, 'Kuko'), (142, 'Viad')]
+== wf encounter 2 332 s wipe; damage on the boss 104M
+   core 00157 29.2-54.9 3.87M {'Viad': 0.53, 'Kuko': 0.72, 'Tufl': 0.1, 'Tret': 1.38, 'Saed': 1.14}
+   core 00156 31.4-37.5 3.87M {'Viad': 0.21, 'Kuko': 0.26, 'Tufl': 0.01, 'Tret': 2.18, 'Saed': 1.21}
+   core ? 93.3-292.9 0.00M {'Tufl': 0.0, 'Tret': 0.0, 'Saed': 0.0}
+   core 00168 98.3-116.3 3.87M {'Viad': 0.3, 'Kuko': 0.18, 'Tufl': 0.19, 'Tret': 1.76, 'Saed': 1.45}
+   core 00167 99.5-99.9 3.87M {'Viad': 0.08, 'Kuko': 0.19, 'Tufl': 0.66, 'Tret': 2.18, 'Saed': 0.76}
+   core 0017D 162.8-168.0 3.87M {'Viad': 0.07, 'Kuko': 0.27, 'Tret': 1.68, 'Saed': 1.86}
+   core 0017E 162.8-191.4 3.87M {'Viad': 0.1, 'Kuko': 0.26, 'Tret': 0.06, 'Saed': 3.45}
+   core 0018F 218.9-258.4 3.87M {'Viad': 0.64, 'Kuko': 0.35, 'Saed': 2.88}
+   core 0018E 220.9-232.9 3.87M {'Viad': 0.25, 'Kuko': 0.4, 'Saed': 3.21}
+   core 0019C 309.6-321.4 0.32M {'Viad': 0.32}
+   core 0019B 309.6-307.8 2.72M {'Viad': 0.81, 'Saed': 1.9}
+   Shroud lands [161, 230, 234, 238, 242, 246, 250, 299, 303, 307, 311, 314, 315, 318, 322, 326, 330]
+   kicks [(34.8, 'Viad', 'interrupted', 1235829), (224.3, 'Viad', 'interrupted', 1235829), (316.0, 'Viad', 'interrupted', 1235829), (331.0, 'Viad', 'interrupted', 1235829), (32.5, 'Kuko', 'interrupted', 1235829), (95.5, 'Kuko', 'interrupted', 1235829), (158.7, 'Kuko', 'interrupted', 1235829), (188.7, 'Kuko', 'interrupted', 1235829), (108.2, 'Tufl', 'interrupted', 1235829), (52.4, 'Tret', 'interrupted', 1235829), (102.0, 'Tret', 'interrupted', 1235829), (46.2, 'Saed', 'interrupted', 1235829), (94.7, 'Saed', 'interrupted', 1235829), (114.6, 'Saed', 'interrupted', 1235829), (164.7, 'Saed', 'interrupted', 1235829), (230.6, 'Saed', 'interrupted', 1235829), (252.2, 'Saed', 'interrupted', 1235829), (285.0, 'Saed', 'interrupted', 1235829)]
+   taken [('Sentinel of Winter', 1235549, 14.49, 59), ('Raging Squall', 1235641, 11.95, 24), ('Sentinel of Winter', 1235658, 11.89, 150), ('Fractured Shivercore', 1235829, 9.99, 36), ('Sentinel of Winter', 1297749, 5.5, 11), ('Sentinel of Winter', 0, 3.39, 111), ('Viadokwf', 124255, 3.39, 443), ('Sentinel of Winter', 1235635, 1.41, 1), ('Sentinel of Winter', 1263590, 1.24, 9), ('Fractured Shivercore', 0, 0.79, 14), ('Sentinel of Winter', 1236289, 0.45, 1)]
+   deaths [(123, 'Tufl'), (170, 'Tret'), (252, 'Kuko'), (307, 'Saed'), (332, 'Viad')]
+== wg encounter 3 246 s wipe; damage on the boss 108M
+   core 00153 29.4-52.2 3.87M {'Viad': 0.35, 'Kuko': 0.33, 'Tufl': 0.15, 'Tret': 0.57, 'Saed': 2.46}
+   core 00152 32.2-38.6 3.87M {'Viad': 0.15, 'Kuko': 0.31, 'Tufl': 0.04, 'Tret': 2.0, 'Saed': 1.36}
+   core 00163 92.5-116.3 3.87M {'Viad': 0.47, 'Kuko': 0.36, 'Tufl': 0.43, 'Tret': 1.87, 'Saed': 0.74}
+   core 00162 98.0-103.3 3.87M {'Viad': 0.22, 'Kuko': 0.1, 'Tufl': 1.2, 'Tret': 1.12, 'Saed': 1.23}
+   core ? 114.7-115.6 0.00M {'Kuko': 0.0, 'Tufl': 0.0, 'Tret': 0.0, 'Saed': 0.0}
+   core 00175 158.7-157.8 3.87M {'Viad': 0.29, 'Kuko': 0.16, 'Tufl': 0.93, 'Tret': 2.21, 'Saed': 0.28}
+   core 00174 160.6-157.5 3.87M {'Viad': 0.27, 'Kuko': 0.3, 'Tufl': 0.94, 'Tret': 1.93, 'Saed': 0.43}
+   core 00183 221.6-227.6 0.02M {'Viad': 0.02}
+   core 00182 221.6-227.6 0.02M {'Viad': 0.02}
+   Shroud lands [225, 229, 230, 233, 234, 237, 238, 241, 242, 245, 246]
+   kicks [(36.2, 'Viad', 'interrupted', 1235829), (95.5, 'Viad', 'interrupted', 1235829), (32.4, 'Kuko', 'interrupted', 1235829), (102.8, 'Kuko', 'interrupted', 1235829), (158.8, 'Kuko', 'interrupted', 1235829), (107.7, 'Tufl', 'interrupted', 1235829), (158.1, 'Tufl', 'interrupted', 1235829), (173.2, 'Tufl', 'interrupted', 1235829), (188.2, 'Tufl', 'interrupted', 1235829), (39.6, 'Tret', 'interrupted', 1235829), (101.0, 'Tret', 'interrupted', 1235829), (164.8, 'Tret', 'interrupted', 1235829), (179.3, 'Tret', 'interrupted', 1235829), (47.0, 'Saed', 'interrupted', 1235829), (94.8, 'Saed', 'interrupted', 1235829), (115.1, 'Saed', 'interrupted', 1235829)]
+   taken [('Raging Squall', 1235641, 17.81, 36), ('Sentinel of Winter', 1235549, 13.22, 52), ('Sentinel of Winter', 1235658, 9.99, 129), ('Sentinel of Winter', 1297749, 3.98, 11), ('Fractured Shivercore', 1235829, 3.03, 11), ('Sentinel of Winter', 0, 2.89, 83), ('Sentinel of Winter', 1235635, 2.63, 2), ('Viadokwg', 124255, 2.18, 349), ('Sentinel of Winter', 1263590, 1.62, 10), ('Sentinel of Winter', 1236289, 0.4, 1), ('Fractured Shivercore', 0, 0.17, 12)]
+   deaths [(85, 'Saed'), (158, 'Saed'), (205, 'Kuko'), (205, 'Tufl'), (211, 'Tret'), (246, 'Viad')]
+== wh encounter 4 232 s wipe; damage on the boss 81M
+   core 00152 29.3-53.0 3.87M {'Viad': 0.42, 'Kuko': 0.37, 'Tufl': 0.44, 'Tret': 1.77, 'Saed': 0.86}
+   core 00151 31.0-38.3 3.87M {'Viad': 0.11, 'Kuko': 0.37, 'Tufl': 0.01, 'Tret': 1.68, 'Saed': 1.71}
+   core ? 45.9-178.6 0.00M {'Tufl': 0.0, 'Tret': 0.0, 'Saed': 0.0}
+   core 00163 95.2-101.6 3.87M {'Viad': 0.06, 'Kuko': 0.42, 'Tufl': 0.95, 'Tret': 1.69, 'Saed': 0.76}
+   core 00164 100.2-116.5 3.87M {'Viad': 0.05, 'Kuko': 0.31, 'Tufl': 0.21, 'Tret': 1.71, 'Saed': 1.59}
+   core 00177 158.3-178.7 3.87M {'Kuko': 0.66, 'Saed': 3.2}
+   core 00178 174.0-200.1 1.55M {'Viad': 1.22, 'Kuko': 0.06, 'Saed': 0.27}
+   core 0017F 219.0-232.2 0.33M {'Viad': 0.33}
+   Shroud lands [178, 182, 186, 190, 194, 203, 207, 217, 225, 229]
+   kicks [(207.3, 'Viad', 'interrupted', 1235829), (223.6, 'Viad', 'interrupted', 1235829), (32.4, 'Kuko', 'interrupted', 1235829), (95.6, 'Kuko', 'interrupted', 1235829), (158.5, 'Kuko', 'interrupted', 1235829), (45.7, 'Tufl', 'interrupted', 1235829), (109.5, 'Tufl', 'interrupted', 1235829), (39.5, 'Tret', 'interrupted', 1235829), (95.6, 'Tret', 'interrupted', 1235829), (115.9, 'Tret', 'interrupted', 1235829), (52.4, 'Saed', 'interrupted', 1235829), (158.8, 'Saed', 'interrupted', 1235829), (178.5, 'Saed', 'interrupted', 1235829)]
+   taken [('Sentinel of Winter', 1235549, 8.51, 37), ('Sentinel of Winter', 1235658, 7.41, 105), ('Sentinel of Winter', 1297749, 5.81, 14), ('Fractured Shivercore', 1235829, 3.83, 18), ('Raging Squall', 1235641, 3.08, 7), ('Viadokwh', 124255, 1.85, 279), ('Sentinel of Winter', 1235635, 1.47, 2), ('Sentinel of Winter', 0, 1.23, 79), ('Sentinel of Winter', 1263590, 1.0, 6), ('Fractured Shivercore', 0, 0.27, 9)]
+   deaths [(122, 'Tufl'), (123, 'Tret'), (184, 'Kuko'), (197, 'Saed'), (232, 'Viad')]
+== we encounter 5 52 s wipe; damage on the boss 11M
+   core ? 0.8-31.2 0.00M {'Tret': 0.0, 'Saed': 0.0}
+   core 0016B 1.4-18.8 3.35M {'Viad': 0.1, 'Kuko': 0.16, 'Tret': 1.5, 'Saed': 1.59}
+   core 0016A 6.4-43.3 2.63M {'Viad': 0.74, 'Kuko': 0.07, 'Tufl': 0.04, 'Tret': 0.66, 'Saed': 1.12}
+   core 00180 30.1-44.4 0.50M {'Viad': 0.42, 'Tret': 0.08}
+   core 0017F 30.9-52.0 0.49M {'Viad': 0.49}
+   Shroud lands [17, 21, 25, 30, 34, 37, 38, 39, 42, 43, 46, 47, 48, 50, 51, 52]
+   kicks [(38.5, 'Viad', 'interrupted', 1235829), (1.2, 'Kuko', 'interrupted', 1235829), (32.4, 'Kuko', 'interrupted', 1235829), (38.2, 'Tufl', 'interrupted', 1235829), (6.6, 'Tret', 'interrupted', 1235829), (26.8, 'Saed', 'interrupted', 1235829)]
+   taken [('Fractured Shivercore', 1235829, 18.71, 53), ('Sentinel of Winter', 1235549, 3.3, 16), ('Viadokwe', 124255, 1.53, 85), ('Raging Squall', 1235641, 1.19, 3), ('Sentinel of Winter', 1235635, 0.97, 2), ('Sentinel of Winter', 0, 0.7, 21), ('Fractured Shivercore', 0, 0.44, 8)]
+   deaths [(39, 'Tret'), (43, 'Tufl'), (47, 'Kuko'), (47, 'Saed'), (52, 'Viad')]
+== wh encounter 6 69 s wipe; damage on the boss 17M
+   core 00180 7.7-13.6 4.64M {'Viad': 0.02, 'Kuko': 0.23, 'Tret': 1.74, 'Saed': 2.65}
+   core 00178 23.0-39.6 3.87M {'Viad': 0.6, 'Kuko': 0.2, 'Tufl': 0.03, 'Tret': 1.83, 'Saed': 1.21}
+   core 0017F 27.1-43.9 1.41M {'Viad': 0.47, 'Kuko': 0.1, 'Tufl': 0.01, 'Tret': 0.3, 'Saed': 0.54}
+   core 00190 30.0-35.0 0.36M {'Viad': 0.07, 'Kuko': 0.14, 'Tret': 0.11, 'Saed': 0.03}
+   core 00191 32.0-50.9 3.87M {'Viad': 3.56, 'Kuko': 0.11, 'Tufl': 0.01, 'Tret': 0.02, 'Saed': 0.17}
+   core ? 53.7-43.2 0.00M {'Viad': 0.0, 'Tret': 0.0, 'Saed': 0.0}
+   Shroud lands [35, 41, 44, 45, 48, 49, 52, 53, 56, 57, 60, 61, 64, 65, 68, 69]
+   kicks [(21.6, 'Viad', 'interrupted', 1235829), (53.6, 'Viad', 'interrupted', 1235829), (23.2, 'Kuko', 'interrupted', 1235829), (13.1, 'Tret', 'interrupted', 1235829), (29.0, 'Tret', 'interrupted', 1235829), (6.6, 'Saed', 'interrupted', 1235829), (35.0, 'Saed', 'interrupted', 1235829)]
+   taken [('Fractured Shivercore', 1235829, 11.83, 36), ('Sentinel of Winter', 1235549, 2.95, 15), ('Viadokwh', 124255, 1.48, 104), ('Sentinel of Winter', 0, 1.27, 25), ('Raging Squall', 1235641, 1.22, 3), ('Sentinel of Winter', 1235658, 1.05, 9), ('Sentinel of Winter', 1235795, 0.21, 1), ('Fractured Shivercore', 0, 0.03, 5)]
+   deaths [(41, 'Tret'), (44, 'Saed'), (53, 'Kuko'), (69, 'Viad')]
+== wf encounter 7 128 s wipe; damage on the boss 16M
+   core ? 31.6-74.6 0.00M {'Tufl': 0.0, 'Tret': 0.0}
+   core 001C0 31.8-97.3 3.87M {'Viad': 2.48, 'Kuko': 1.14, 'Tufl': 0.24, 'Saed': 0.01}
+   core 001C1 31.8-75.1 3.87M {'Viad': 0.01, 'Kuko': 0.06, 'Tufl': 2.84, 'Tret': 0.96}
+   core 0019C 87.8-105.5 0.24M {'Kuko': 0.07, 'Tufl': 0.16}
+   core 001CD 96.6-93.2 0.70M {'Viad': 0.67, 'Kuko': 0.03}
+   core 001CE 114.6-126.5 3.58M {'Viad': 0.14, 'Kuko': 0.06, 'Tufl': 3.06, 'Saed': 0.32}
+   Shroud lands [41, 45, 53, 84, 90, 98, 101, 105, 109, 113, 116, 117, 121, 124, 125, 127, 128]
+   kicks [(38.5, 'Viad', 'interrupted', 1235829), (54.5, 'Viad', 'interrupted', 1235829), (69.5, 'Viad', 'interrupted', 1235829), (85.1, 'Viad', 'interrupted', 1235829), (101.4, 'Viad', 'interrupted', 1235829), (117.1, 'Viad', 'interrupted', 1235829), (32.4, 'Kuko', 'interrupted', 1235829), (62.6, 'Kuko', 'interrupted', 1235829), (92.6, 'Kuko', 'interrupted', 1235829), (31.4, 'Tufl', 'interrupted', 1235829), (46.8, 'Tufl', 'interrupted', 1235829), (61.9, 'Tufl', 'interrupted', 1235829), (94.5, 'Tufl', 'interrupted', 1235829), (109.6, 'Tufl', 'interrupted', 1235829), (54.5, 'Tret', 'interrupted', 1235829)]
+   taken [('Fractured Shivercore', 1235829, 15.82, 48), ('Sentinel of Winter', 1235658, 6.56, 54), ('Sentinel of Winter', 1235549, 4.0, 16), ('Sentinel of Winter', 0, 3.57, 42), ('Sentinel of Winter', 1263597, 2.83, 5), ('Sentinel of Winter', 1297749, 2.31, 5), ('Viadokwf', 124255, 1.87, 187), ('Sentinel of Winter', 1235635, 1.48, 1), ('Fractured Shivercore', 0, 0.58, 24), ('Sentinel of Winter', 1263590, 0.33, 1), ('Sentinel of Winter', 1236289, 0.0, 7)]
+   deaths [(79, 'Tret'), (82, 'Tret'), (118, 'Tufl'), (120, 'Saed'), (122, 'Kuko'), (128, 'Viad')]
+== we encounter 8 42 s wipe; damage on the boss 12M
+   core 0016B 1.3-8.0 4.64M {'Viad': 0.08, 'Kuko': 0.04, 'Tufl': 0.96, 'Tret': 1.53, 'Saed': 2.03}
+   core ? 2.4-30.8 0.00M {'Tufl': 0.0, 'Tret': 0.0, 'Saed': 0.0}
+   core 0016A 10.4-41.9 2.91M {'Viad': 0.71, 'Kuko': 0.26, 'Tufl': 0.36, 'Tret': 0.79, 'Saed': 0.79}
+   core 00180 23.5-24.9 0.66M {'Viad': 0.64, 'Tufl': 0.01, 'Saed': 0.0}
+   core 001A4 29.9-29.6 0.25M {'Viad': 0.23, 'Tufl': 0.01}
+   core 0017F 32.9-32.4 0.20M {'Viad': 0.19, 'Kuko': 0.0}
+   core 001A3 32.9-32.4 0.19M {'Viad': 0.18, 'Kuko': 0.01}
+   Shroud lands [31, 35, 39, 41]
+   kicks [(17.7, 'Viad', 'interrupted', 1235829), (32.7, 'Viad', 'interrupted', 1235829), (1.2, 'Kuko', 'interrupted', 1235829), (32.4, 'Kuko', 'interrupted', 1235829), (11.3, 'Tufl', 'interrupted', 1235829), (26.6, 'Tufl', 'interrupted', 1235829)]
+   taken [('Fractured Shivercore', 1235829, 6.88, 22), ('Raging Squall', 1235641, 4.04, 6), ('Sentinel of Winter', 1235549, 2.22, 15), ('Sentinel of Winter', 1235635, 1.29, 3), ('Viadokwe', 124255, 0.34, 44), ('Sentinel of Winter', 1236289, 0.18, 1), ('Fractured Shivercore', 0, 0.15, 9), ('Sentinel of Winter', 0, 0.0, 15)]
+   deaths [(31, 'Tufl'), (37, 'Tret'), (42, 'Saed')]
+== wh encounter 9 60 s wipe; damage on the boss 25M
+   core ? 20.7-33.0 0.00M {'Tret': 0.0, 'Saed': 0.0}
+   core 0017F 22.1-32.0 4.64M {'Viad': 0.48, 'Kuko': 0.15, 'Tret': 3.27, 'Saed': 0.74}
+   core 00190 24.3-53.5 2.19M {'Viad': 0.01, 'Kuko': 0.56, 'Tret': 1.09, 'Saed': 0.52}
+   core 001A9 29.6-36.5 2.46M {'Viad': 0.48, 'Kuko': 0.33, 'Tret': 1.4, 'Saed': 0.25}
+   core 001A8 31.6-36.5 0.57M {'Viad': 0.44, 'Kuko': 0.1, 'Tret': 0.01, 'Saed': 0.01}
+   Shroud lands [43, 46, 47, 48, 51, 52, 56, 60]
+   kicks [(20.9, 'Viad', 'interrupted', 1235829), (37.2, 'Viad', 'interrupted', 1235829), (54.9, 'Viad', 'interrupted', 1235829), (20.3, 'Kuko', 'interrupted', 1235829), (51.9, 'Kuko', 'interrupted', 1235829), (27.2, 'Tret', 'interrupted', 1235829), (32.5, 'Saed', 'interrupted', 1235829)]
+   taken [('Fractured Shivercore', 1235829, 8.56, 27), ('Sentinel of Winter', 1235549, 2.84, 15), ('Sentinel of Winter', 1235658, 1.71, 14), ('Raging Squall', 1235641, 1.12, 2), ('Sentinel of Winter', 1297749, 0.68, 1), ('Sentinel of Winter', 1236289, 0.66, 1), ('Fractured Shivercore', 0, 0.35, 9), ('Viadokwh', 124255, 0.25, 54), ('Sentinel of Winter', 0, 0.0, 20)]
+   deaths [(48, 'Saed'), (57, 'Tret'), (60, 'Kuko')]
+== wf encounter 10 15 s wipe; damage on the boss 0M
+   core 001CD 7.2-15.0 0.37M {'Viad': 0.01, 'Tufl': 0.31, 'Tret': 0.04}
+   Shroud lands [7, 11, 15]
+   kicks []
+   taken [('Sentinel of Winter', 1236289, 5.87, 12), ('Fractured Shivercore', 1235829, 1.38, 7), ('Sentinel of Winter', 1235549, 0.81, 5), ('Sentinel of Winter', 0, 0.51, 2), ('Viadokwf', 124255, 0.31, 15)]
+   deaths [(11, 'Kuko'), (11, 'Tret'), (15, 'Viad')]

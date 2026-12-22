@@ -1,0 +1,10 @@
+$ (cd docs/evidence/i1903em; python3 readers/check.py r20.sqlite)
+Effigies 181 killed 80
+distance from the Spirit yd, median 5.0
+summon to first cast bar s, median 2.1
+life s from the summon, median 6.4 p90 21.6
+finished casts per Effigy 1.67 ; with 6 or more 13
+stand lane [('stack_blocked', 28), ('stack_caster', 27), ('stack_end', 44), ('stack_immobile', 163), ('stack_spot', 32)]
+orders on Effigies [('accepted', '', 226), ('fired', '', 213), ('issued', '', 226), ('landed', 'dead', 2), ('landed', 'need_gone', 5), ('landed', 'other_order', 11), ('landed', 'target_gone', 195), ('missed', 'no_outcome', 6), ('refused', 'dead', 1), ('refused', 'range', 1), ('refused', 'target_dead', 5)]
+Feasts on 3+ members 74 with 0 / 1 / 2+ finished Effigy casts in the 25 s before, % [47, 15, 38]
+exit 0

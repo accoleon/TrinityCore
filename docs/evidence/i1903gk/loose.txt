@@ -1,0 +1,22 @@
++20: damage of creatures on the four, by kind: Feast of Misery 42%, Razor Dive 27%, Rotten Supplies 20%
+   swings by the tank's distance: over 45 yd 35%, 25-45 yd 26%, 0-10 yd 21%, tank dead 13%, 10-25 yd 6%
+   swings by what the tank did: tank never hit it yet 63%, tank hit it in the last 4 s 23%, tank dead 13%, tank hit it earlier 1%
++24: damage of creatures on the four, by kind: Feast of Misery 43%, Razor Dive 24%, Rotten Supplies 22%, melee 6%
+   swings by the tank's distance: 10-25 yd 45%, 0-10 yd 21%, 25-45 yd 15%, over 45 yd 13%, tank dead 5%
+   swings by what the tank did: tank hit it in the last 4 s 45%, tank never hit it yet 38%, tank hit it earlier 12%, tank dead 5%
+
+episodes of two swings or more: 45; seconds 245
+   +20 tank never hit it yet 45+ 13 median length 6.1 s
+   +20 tank never hit it yet 25-45 7 median length 2.0 s
+   +20 tank never hit it yet 0-25 4 median length 2.0 s
+   +24 tank never hit it yet 45+ 4 median length 7.0 s
+   +24 tank never hit it yet 0-25 3 median length 2.0 s
+   +24 tank never hit it yet 25-45 3 median length 4.0 s
+   +20 tank hit it in the last 4 s 0-25 2 median length 2.0 s
+   +20 tank dead 25-45 2 median length 4.2 s
+   +24 tank hit it earlier 25-45 2 median length 22.4 s
+   +20 tank hit it earlier 25-45 1 median length 4.2 s
+   +20 tank dead 0-25 1 median length 2.0 s
+   +24 tank hit it in the last 4 s 25-45 1 median length 2.0 s
+   +24 tank hit it in the last 4 s 0-25 1 median length 2.0 s
+   +24 tank dead 0-25 1 median length 4.8 s

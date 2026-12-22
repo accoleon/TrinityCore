@@ -17,6 +17,9 @@
 
 #include "BotDungeonMgrInternal.h"
 #include "BotBoonOrders.h"
+#include "BotFloorOrders.h"
+#include "BotGateOrders.h"
+#include "BotPullerOrders.h"
 #include "BotKeystoneOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotRouter.h"
@@ -26,11 +29,6 @@
 
 namespace
 {
-    /// How often a member out of combat looks for a carried flask whose aura it lacks.
-    constexpr uint32 BOT_DUNGEON_FLASK_CHECK_MS = 5000;
-    /// A member that drinks carries at least this many drinks into a run, topped up to the stack.
-    constexpr uint32 BOT_DUNGEON_DRINK_LOW = 5;
-    constexpr uint32 BOT_DUNGEON_DRINK_STACK = 20;
     /// How often the kill book looks at the party's surroundings. A kill is
     /// credited from the corpse the book already recorded, so the scan only has
     /// to be faster than a creature's corpse stays: once a second.
@@ -262,30 +260,6 @@ bool BotDungeonMgr::IsMarchAnchor(Player* bot)
     return bot && ResolvePuller(bot) == bot;
 }
 
-bool BotDungeonMgr::IsWipeRecovery(Player* bot) const
-{
-    if (!bot)
-        return false;
-
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry)
-        return false;
-    if (entry->Wipe && EncounterInProgress(bot))
-        return true;
-    return entry->Recovery.Holds.count(bot->GetGUID()) && !bot->IsInCombat();
-}
-
-bool BotDungeonMgr::EncounterInProgress(Player* bot) const
-{
-    Map* const map = bot->GetMap();
-    InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
-    if (!instance)
-        return false;
-
-    InstanceScript* const script = instance->GetInstanceScript();
-    return script && script->IsEncounterInProgress();
-}
-
 void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
 {
     // The final boss's death enters the ending phase in the same tick, before the guide loop runs again,
@@ -308,35 +282,6 @@ void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
     }
 }
 
-bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
-{
-    if (!bot)
-        return false;
-
-    // The run's own leash state - the flag `HoldHumanLeash` sets when the hold
-    // begins and `ResetHumanLeash` clears when it is over - and never a second
-    // measurement of the same distance: the follow layer must be suspended for
-    // exactly as long as the leash holds, no longer and no shorter. A bot that has
-    // no run here (outside a driven run, or before its first tick in one) is not
-    // suspended by anything.
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    return entry && entry->Gather.LeashHoldSinceMs != 0;
-}
-
-bool BotDungeonMgr::IsFirstGather(Player* bot) const
-{
-    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
-        return false;
-
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry)
-        return false;
-
-    Run const& r = *entry;
-    return r.MapId == bot->GetMapId() && !r.Pulls && !r.Wipe && !r.Ending
-        && r.Prep.ConjurePlaced.find(bot->GetGUID()) == r.Prep.ConjurePlaced.end();
-}
-
 uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
 {
     if (!bot || !bot->IsInWorld() || !bot->GetGroup())
@@ -349,7 +294,7 @@ uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
     Run const& r = *entry;
     if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering)
         return 0;
-    return r.Pull.WalkCollapseMs ? 2 : 1;
+    return r.Pull.WalkCollapseMs || r.Pull.Jail.Wait != BotPullJail::Wait::None ? 2 : 1;
 }
 
 uint32 BotDungeonMgr::PullStandMs(Player* bot) const
@@ -366,31 +311,6 @@ uint32 BotDungeonMgr::PullStandMs(Player* bot) const
         || (!r.Chain.ChainGathering && !r.Chain.ChainFighting))
         return 0;
     return std::max<uint32>(1, getMSTimeDiff(r.Chain.StandAtMs, getMSTime()));
-}
-
-bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
-{
-    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
-        return false;
-
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry)
-        return false;
-
-    Run const& r = *entry;
-    if (r.Prep.EntryQuestWalks.count(bot->GetGUID()))
-        return !r.Pulls && !r.Wipe && !r.Ending;
-
-    // A take walk ends when the tank leaves the gather (UpdateConjure drops it on the member's next update).
-    if (r.Prep.ConjureWalks.count(bot->GetGUID()))
-        return !TankLeftGather(bot, r);
-
-    // A placer that still owes its object stands still for the cast.
-    if (r.MapId != bot->GetMapId() || r.Pulls || r.Wipe || r.Ending || r.Prep.ConjureTimedOut
-        || r.Prep.ConjurePlaced.count(bot->GetGUID()))
-        return false;
-
-    return bot->HasSpell(BotIds::CONJURE_REFRESHMENT_SPELL) || bot->HasSpell(BotIds::CREATE_SOULWELL_SPELL);
 }
 
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden, bool& mayHoldRunPlace)
@@ -451,7 +371,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         if (firstInTick || ownDue)
         {
             BotPerf::Scope const syncScope(BotPerf::Id::DungeonSyncRun);
-            SyncRun(bot, run, now);
+            SyncRun(*controller, bot, run, now);
         }
     }
 
@@ -476,7 +396,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
             UpdateEnding(bot, run, now);
         }
         // A bot that dies mid-hop drops the hop with its life.
-        ClearNavState(bot->GetGUID());
+        BotCrossOrders::Forget(*controller, bot->GetGUID());
         return;
     }
 
@@ -490,17 +410,21 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // and the hop ends on arrival at the far mouth or on its deadline. It sits
     // after the run's own bookkeeping (`SyncRun` / `ResolveGuide`) and before the
     // wipe cascade, exactly where the march would otherwise begin. A hazard
-    // escape or a wipe outranks the hop (it is dropped inside `UpdateCross`),
+    // escape or a wipe outranks the hop (it is dropped inside `BotCrossOrders::Execute`),
     // so passing both in lets the mechanic own the tick.
-    if (UpdateCross(bot, now, movementOverridden, run))
+    if (BotCrossOrders::Execute(*controller, bot, run, now, movementOverridden))
         return;
     crossScope.Stop();
 
+    // A member on a ledge no path leads off goes back to the party's floor before anything else walks it (`BotFloorOrders`).
+    if (BotFloorOrders::Execute(bot, run, now))
+        return;
+
     // A bot frozen by a chase the pathfinder cannot
     // route never reaches a march emit site, so the crossing is asked here
-    // against the target it cannot close on. Only after `UpdateCross` (a hop in
+    // against the target it cannot close on. Only after `Execute` (a hop in
     // flight owns the tick) and before the wipe cascade.
-    if (BotPerf::Timed(BotPerf::Id::DungeonStallProbe, [&] { return UpdateStallProbe(bot, run, now, movementOverridden); }))
+    if (BotPerf::Timed(BotPerf::Id::DungeonStallProbe, [&] { return BotCrossOrders::StallProbe(*controller, bot, run, now, movementOverridden); }))
         return;
 
     // The ending phase (the finish half of), now entered on the
@@ -532,6 +456,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     {
         BotPerf::Scope const packScope(BotPerf::Id::DungeonPack);
         UpdatePack(bot, run, now);
+        BotPullerOrders::UpdateCommitted(*controller, bot, run, now);
     }
 
     BotPerf::Scope tailScope(BotPerf::Id::DungeonTail);
@@ -542,41 +467,20 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         return;
     }
 
+    // The controller's shelter order (`BotShelterOrders`): the member walks into its shelter from an instance hazard and
+    // holds there. The walk owns the member's movement for the tick (the tank's pull and walk wait for it, and so do
+    // its run-back and its regroup).
+    if (BotShelterOrders::Execute(*controller, bot, run, now, movementOverridden))
+        return;
+
     // The controller's death and wipe recovery (`BotRecoveryOrders`): a member running back along the cleared route, or
     // holding at the regroup point until the party resumes. It owns the member's movement, and holds the puller's pull.
     if (BotPerf::Timed(BotPerf::Id::DungeonWipe, [&] { return BotRecoveryOrders::Execute(*controller, bot, run, now, movementOverridden); }))
         return;
 
-    // An instance hazard with shelters: the member walks into its shelter for the hazard and holds there. The
-    // walk owns the member's movement for the tick (the tank's pull and walk wait for it).
-    if (UpdateShelter(bot, run, now, movementOverridden))
-        return;
-
-    // The party's conjured objects at the run's first gather
-    // (place detection for everyone, the take for this member). A take in
-    // progress owns the member's movement for the tick.
-    if (UpdateEntryQuests(bot, run, now, movementOverridden))
-        return;
-
-    // A member that drinks for mana comes stocked with drinks for its level, as a player buys water before a dungeon:
-    // its first tick on the map out of combat tops up a short stack once.
-    if (!bot->IsInCombat() && bot->IsAlive() && run.Prep.DrinkChecked.insert(bot->GetGUID()).second
-        && (sBotRotationMgr->IsPartyHealer(bot) || bot->GetPowerType() == POWER_MANA))
-        BotConsumables::SupplyDrinks(bot, BOT_DUNGEON_DRINK_LOW, BOT_DUNGEON_DRINK_STACK);
-
-    // A carried flask goes on out of combat before a pull, as a player drinks one in the raid; at a keystone start only
-    // once the party buffs are out.
-    if (!bot->IsInCombat() && !BotKeystoneOrders::HoldsConsumables(run, bot->GetMap()))
-    {
-        uint32& flaskCheck = run.Prep.FlaskCheckMs[bot->GetGUID()];
-        if (!flaskCheck || getMSTimeDiff(flaskCheck, now) >= BOT_DUNGEON_FLASK_CHECK_MS)
-        {
-            flaskCheck = now ? now : 1;
-            BotConsumables::UsePrePullConsumables(bot);
-        }
-    }
-
-    if (BotPerf::Timed(BotPerf::Id::DungeonConjure, [&] { return UpdateConjure(bot, run, now, movementOverridden); }))
+    // The member's part of the run's first gather (`BotPrepOrders`: its entry quests, its drinks and carried consumables,
+    // the party's objects). An order in progress owns the member's movement for the tick.
+    if (BotPrepOrders::Execute(*controller, bot, run, now, movementOverridden))
         return;
 
     // The controller's keystone and boon orders of this member (`BotKeystoneOrders`, `BotBoonOrders`).
@@ -584,18 +488,24 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         return;
     if (BotBoonOrders::Execute(*controller, bot, run, now, movementOverridden))
         return;
+    // The member's crowd control of a creature the party works beside (`BotHoldOrders`): it stands before the use below.
+    if (BotHoldOrders::Execute(*controller, bot, run, now, movementOverridden))
+        return;
+    // The member's own use of a dungeon gate's spawn (`BotGateOrders`), away from the party's walk.
+    if (BotGateOrders::Execute(*controller, bot, run, now, movementOverridden))
+        return;
 
     // The cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
     // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
     // `run` must not be touched again).
     {
         BotPerf::Scope const cohesionScope(BotPerf::Id::DungeonCohesion);
-        LogPartyCohesion(bot, run, now);
+        BotPrepOrders::LogCohesion(*controller, bot, run, now);
     }
     tailScope.Stop();
 
     if (run.Tank == bot->GetGUID())
-        if (BotPerf::Timed(BotPerf::Id::DungeonPuller, [&] { return UpdatePuller(bot, run, now, movementOverridden); }))
+        if (BotPerf::Timed(BotPerf::Id::DungeonPuller, [&] { return BotPullerOrders::UpdatePuller(*controller, bot, run, now, movementOverridden); }))
             return;
 }
 
@@ -769,7 +679,7 @@ bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
     return group && !GroupHasRealPlayer(group);
 }
 
-void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
+void BotDungeonMgr::SyncRun(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
 {
     Group* const group = bot->GetGroup();
     if (!group)
@@ -835,20 +745,8 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         if (wasAlive && !alive)
         {
             ++run.Deaths;
-            // The windowed death rate reads the
-            // deaths inside `Bot.Dungeon.WipeWindowSeconds`; the new death is
-            // recorded and everything that has fallen out of the window is
-            // pruned here, so the book never grows past the window's own rate.
-            uint32 const deathMs = now ? now : 1;
-            run.WipeWatch.DeathTimes.push_back(deathMs);
-            int32 const wipeWindowSeconds = sBotConfig->Dungeon.WipeWindowSeconds;
-            if (wipeWindowSeconds > 0)
-            {
-                uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
-                while (!run.WipeWatch.DeathTimes.empty() && getMSTimeDiff(run.WipeWatch.DeathTimes.front(), deathMs) > windowMs)
-                    run.WipeWatch.DeathTimes.pop_front();
-            }
-            run.Gather.RecoveringSinceMs[member->GetGUID()] = now ? now : 1;
+            BotRecoveryOrders::NoteDeath(run, now);
+            BotPrepOrders::NoteMemberAlive(controller, run, member->GetGUID(), false, now);
             // The death's own position is on the line: the whole
             // item is about a party dying at the *same* two coordinates over and
             // over, and a distance to the ticking member cannot show that.
@@ -861,7 +759,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             // the death transition is logged, the recovery line is
             // `BotAI::HandleCorpseRecovery`'s own. The run may pull again once the
             // last recovering member is up.
-            run.Gather.RecoveringSinceMs.erase(member->GetGUID());
+            BotPrepOrders::NoteMemberAlive(controller, run, member->GetGUID(), true, now);
             BotEvent("Group", "run", "sync").Bot(member).Str("result", "alive_again").Str("group", run.Group.ToString()).Emit();
         }
 
@@ -871,8 +769,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
     // The live roster the wipe test reads: never
     // `run.Deaths`, which is cumulative - a run that has taken three deaths over
     // ten minutes and stands at full health is not wiping.
-    run.WipeWatch.MembersOnMap = members;
-    run.WipeWatch.DeadOnMap = deadOnMap;
+    BotRecoveryOrders::NoteRoster(run, members, deadOnMap);
 
     if (!run.End.StartLogged)
     {
@@ -888,13 +785,12 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
 
         // The run has just landed, so the entry settle opens
         // with it - the tank walks and pulls nothing until every live member of
-        // the party is on this map and awake (see `PartyHoldHolds`), which keeps
+        // the party is on this map and awake (see `BotPrepOrders::PartyHolds`), which keeps
         // the party at the landing point instead of marching away from the
         // members who are still on the loading screen. Whether that point is even
         // *safe* is a fact about the entrance coordinate rather than about
         // behaviour, so it is checked and said out loud here.
-        run.Entry = true;
-        run.Gather.EntrySinceMs = now ? now : 1;
+        BotPrepOrders::OpenEntrySettle(controller, run, now);
 
         LogEntryPocket(bot, run);
 
@@ -921,61 +817,6 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
         CreditKillBook(bot, run);
     }
     LootKillBook(bot, run, now);
-
-    if (run.Pack.empty())
-        return;
-
-    // The pack's liveness and its clear are the run's: the first member of the world tick refreshes them for all.
-    bool const firstInTick = run.Tick.Pack.Claim(GameTime::GetGameTimeMS());
-    BotPerf::CountCall(BotPerf::Id::DungeonPackGate, firstInTick);
-    if (!firstInTick)
-        return;
-
-    // The committed pack's own liveness: it is what the puller's tick and the loot
-    // window below are paced on. The pack members are in the book too (they were
-    // committed from a scan of the same creatures), so their *kills* are credited
-    // by `CreditKillBook` and not here - one book, one credit.
-    for (ObjectGuid const& guid : run.Pack)
-    {
-        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        // A boss defeated by turning friendly (Nalorakk 246404 ends at 1% as a friend of the party) is out of
-        // the fight although alive: kept as alive, the pack never cleared and the run's ending never began.
-        run.PackAlive[guid] = creature && creature->IsAlive()
-            && !(creature->IsFriendlyTo(bot) && !bot->IsValidAttackTarget(creature));
-    }
-
-    bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
-        [](std::pair<ObjectGuid const, bool> const& entry) { return entry.second; });
-
-    if (anyAlive)
-        return;
-
-    if (!run.Pull.PackClearedLogged)
-    {
-        run.Pull.PackClearedLogged = true;
-        run.Pull.PackClearedMs = now;
-        run.Chain.ChainFighting = false;
-        RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "cleared").UInt("pull_n", run.Pulls)
-            .UInt("kills", run.Kills).UInt("deaths", run.Deaths).Emit();
-        return;
-    }
-
-    // The loot window: the puller holds while the party loots for
-    // `Bot.Dungeon.LootSeconds` before the next pull is picked. The looting itself
-    // is `LootKillBook`'s, above - it walks every corpse the *book* credited, not
-    // only the committed pack's, so a kill the assist made is looted like any
-    // other (credit → loot → leave).
-    uint32 const lootMs = uint32(std::clamp(sBotConfig->Dungeon.LootSeconds, 0, 300)) * 1000u;
-    if (now - run.Pull.PackClearedMs < lootMs)
-        return;
-
-    // The pack is looted (or the window is over): the next tick picks the next
-    // one, so the party keeps moving deeper into the instance.
-    run.Pack.clear();
-    run.PackAlive.clear();
-    run.Pull.PackClearedLogged = false;
-    run.Pull.PackClearedMs = 0;
-    run.Pull.PackStartedMs = 0;
 }
 
 void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
@@ -1303,24 +1144,6 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
         graceMs / 1000, done, total, run.MapId, excluded, EventSummonedText(run.MapId)), "finder_complete");
 }
 
-void BotDungeonMgr::ClearNavState(ObjectGuid guid)
-{
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    // One place owns the per-bot nav state, so every path a bot
-    // leaves its run by drops all of it. A hop left behind would keep
-    // `IsCrossing()` true for good - `BotAI::UpdateInstanceParty` returns early on
-    // it, so the bot would never follow again in any later instance, and
-    // `TryNavLinkCross` would refuse it "one hop at a time" for ever.
-    _navHops.erase(guid);
-    _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
-    _navLinkCooldown.erase(guid);
-    _navProbeMs.erase(guid);
-    _navApproach.erase(guid);
-    _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
-    _navApproachProbeMs.erase(guid);
-    _navStall.erase(guid);
-}
-
 void BotDungeonMgr::EmitRunLeave(Player* bot, Run const& run) const
 {
     RunBlockRow("leave", bot, run.DungeonId, run.Group, run.InstanceId).Str("result", "left_run").Str("to", "map")
@@ -1351,11 +1174,9 @@ void BotDungeonMgr::WriteRunEnd(Run& run, std::string const& why, Player* by)
 
 void BotDungeonMgr::StopBot(ObjectGuid guid)
 {
-    // A bot that logs out mid-hop drops its nav-link state
-    // (the hop, the cooldown, the probe clock, the stall sample) with its run.
-    ClearNavState(guid);
-
     BotInstanceController::LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
+    std::lock_guard<std::mutex> lock(_walkInMutex);
+    _walkIn.erase(guid);
 }
 
 std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
@@ -1363,6 +1184,10 @@ std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) con
     kept = 0;
     std::size_t left = 0;
     left += sBotMgr->GetInstanceRegistry().CountBot(guid);
+    {
+        std::lock_guard<std::mutex> lock(_walkInMutex);
+        left += _walkIn.count(guid);
+    }
     if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForBot(guid))
     {
         std::size_t chatKept = 0;
@@ -1373,10 +1198,49 @@ std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) con
         std::lock_guard<std::mutex> stagedLock(_stagedStartMutex);
         kept += _stagedStarts.size();
     }
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    left += _navHops.count(guid) + _navLinkCooldown.count(guid) + _navProbeMs.count(guid) + _navApproach.count(guid)
-        + _navApproachProbeMs.count(guid) + _navStall.count(guid);
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock const controllerLock(*controller);
+        std::size_t chatKept = 0;
+        if (controllerLock.Owns())
+            left += controller->CountBotState(guid, chatKept);
+    }
     return left;
+}
+
+bool BotDungeonMgr::SetGatherMax(ObjectGuid group, uint32 maxCreatures)
+{
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock const controllerLock(*controller);
+        if (!controllerLock.Owns())
+            continue;
+        if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
+        {
+            it->second.GatherMax = maxCreatures;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BotDungeonMgr::SetCarry(ObjectGuid group, bool allowed)
+{
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock const controllerLock(*controller);
+        if (!controllerLock.Owns())
+            continue;
+        if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
+        {
+            it->second.CarryAllowed = allowed;
+            it->second.Carry = {};
+            // No difficulty read yet: the next `RunRoute` loads the route again.
+            it->second.PullRoute.Difficulty = 0;
+            return true;
+        }
+    }
+    return false;
 }
 
 std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
@@ -1402,7 +1266,7 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
             line.Deaths = run.Deaths;
             line.Members = uint32(run.Alive.size());
             // A healers' hold, or the death and wipe recovery (a member running back, the party regrouping), waits.
-            line.Holding = run.Prep.HealerHoldSinceMs != 0 || run.Recovery.Active;
+            line.Holding = BotPrepOrders::HealersHolding(*controller, run) || run.Recovery.Active;
 
             Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
             if (tank)

@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotShelterOrders.h"
 
 namespace
 {
@@ -310,6 +311,66 @@ bool BotAI::UpdateTankHomeOrder()
         return true;
     }
     if (mine->State == BotOrder::OrderState::Accepted)
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+            BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    FaceForAction(me, boss);
+    return true;
+}
+
+bool BotAI::UpdateTankAtOrder()
+{
+    std::optional<BotOrder::Order> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return false;
+        mine = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::At);
+    }
+    if (!mine)
+        return false;
+    // Only a boss that is on this tank and walks to it is placed; a shelter from an instance hazard comes first.
+    Creature* const boss = ObjectAccessor::GetCreature(*me, mine->Target);
+    if (!boss || !boss->IsAlive() || boss->GetVictim() != me || HoldsItsGround(boss))
+        return false;
+    float shelterX = 0.0f, shelterY = 0.0f, shelterZ = 0.0f;
+    if (BotShelterOrders::TankSpot(me, shelterX, shelterY, shelterZ))
+        return false;
+
+    // A rooted boss comes nowhere, and a spot inside a ground effect is not walked to: the tank fights on where it stands, or
+    // goes to the boss when that is out of its reach.
+    bool const inReach = me->IsWithinMeleeRange(boss);
+    bool const rooted = boss->HasUnitState(UNIT_STATE_ROOT);
+    bool const inHazard = !rooted && EncounterSpotInHazard(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE),
+        BotEncounter::ActivePolicy(me), mine->Tank.X, mine->Tank.Y);
+    if ((rooted || inHazard) && !inReach)
+        return false;
+
+    float const away = me->GetExactDist2d(mine->Tank.X, mine->Tank.Y);
+    uint32 const now = getMSTime();
+    if (!_encounterStillHomeLogMs || getMSTimeDiff(_encounterStillHomeLogMs, now) >= 5000)
+    {
+        _encounterStillHomeLogMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_at").UInt("order_id", mine->Id).Str("boss", boss->GetName())
+            .UInt("spell", mine->Spell).Real("boss_hp_pct", boss->GetHealthPct()).Real("spot_x", mine->Tank.X).Real("spot_y", mine->Tank.Y)
+            .Real("spot_yd", away).Real("boss_x", boss->GetPositionX()).Real("boss_y", boss->GetPositionY())
+            .Real("boss_facing", boss->GetOrientation()).Bool("rooted", rooted).Bool("hazard", inHazard).Bool("in_reach", inReach).Emit();
+    }
+    _cleaveSpot.Has = false;
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (!rooted && !inHazard && away > 1.5f)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(mine->Tank.X, mine->Tank.Y, EncounterSpotFloor(me, mine->Tank.X, mine->Tank.Y), "tank_at");
+        return true;
+    }
+    if (away <= 1.5f && mine->State == BotOrder::OrderState::Accepted)
         if (BotControllerRef const controller = BotControllerRef::OfObject(me))
             BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
@@ -653,7 +714,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
             float cy = 0.0f;
             BotHazard::GetCentre(hazard, cx, cy);
             if (std::hypot(target->GetPositionX() - cx, target->GetPositionY() - cy)
-                < hazard.Radius + me->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + reach + 2.0f)
+                < hazard.Radius + me->GetCombatReach() + hazard.SourceReach() + reach + 2.0f)
             {
                 nearHazard = true;
                 break;
@@ -859,6 +920,142 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     }
     FaceForAction(me, target);
     fireOrder();
+    return true;
+}
+
+bool BotAI::UpdateConeBossStand(CombatPosture posture)
+{
+    if (posture == CombatPosture::Melee || sBotLfgMgr->IsPartyTank(me) || !me->IsInCombat())
+        return false;
+    // The ring is as wide as a party's healer and ranged dealers need; a raid's would stack in it.
+    constexpr uint32 RaidMembers = 10;
+    if (Group const* const group = me->GetGroup(); group && group->GetMembersCount() >= RaidMembers)
+        return false;
+    Creature* boss = nullptr;
+    BotEncounter::NoGo noGo;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || !boss || !boss->IsAlive() || BotEncounter::ActiveNoGo(me, noGo))
+        return false;
+    uint32 const now = getMSTime();
+    ConeBossStand& stand = _coneStand;
+    if (stand.Boss != boss->GetGUID())
+    {
+        stand = ConeBossStand();
+        stand.Boss = boss->GetGUID();
+    }
+    if (!stand.HasCone && now >= stand.TestMs)
+    {
+        constexpr float WideConeYd = 20.0f;
+        stand.TestMs = now + 2000;
+        if (ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(boss->GetAI()))
+        {
+            std::vector<ScriptedCastTimeline::UpcomingCast> casts;
+            timeline->GetUpcomingCasts(casts);
+            for (ScriptedCastTimeline::UpcomingCast const& cast : casts)
+                if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.SpellId, me->GetMap()->GetDifficultyID()); info && info->ConeAngle > 0.0f)
+                    for (SpellEffectInfo const& effect : info->GetEffects())
+                        if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && effect.CalcRadius(boss).Max >= WideConeYd)
+                        {
+                            stand.HasCone = true;
+                            stand.HalfRad = std::max(stand.HalfRad, DegToRad(info->ConeAngle) / 2.0f);
+                        }
+        }
+    }
+    if (!stand.HasCone)
+        return false;
+
+    // A leaping boss is where it lands.
+    float bossX = boss->GetPositionX(), bossY = boss->GetPositionY();
+    if (!boss->movespline->Finalized())
+    {
+        G3D::Vector3 const& end = boss->movespline->FinalDestination();
+        bossX = end.x;
+        bossY = end.y;
+    }
+    // The arc goes at the boss's victim, which stands in front of it.
+    Unit const* const victim = boss->GetVictim();
+    float const front = victim && victim != me && victim->GetExactDist2d(bossX, bossY) > 0.5f
+        ? std::atan2(victim->GetPositionY() - bossY, victim->GetPositionX() - bossX) : boss->GetOrientation();
+    auto const offFront = [&](float x, float y) { return std::fabs(std::remainder(std::atan2(y - bossY, x - bossX) - front, float(2.0 * M_PI))); };
+    float const nearYd = me->GetMeleeRange(boss) + 1.0f;
+    constexpr float RingYd = 5.0f;              // how far out from there the stand may be
+    constexpr float HereYd = 1.5f;              // the slack of a bot that already stands
+    constexpr uint32 PickEveryMs = 1500;
+
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    Player* const tank = victim && victim->IsPlayer() ? const_cast<Player*>(victim->ToPlayer()) : nullptr;
+    auto const clear = [&](float x, float y) { return !EncounterSpotHazardAhead(me, hazards, policy, x, y, 3000); };
+    auto const fits = [&](float x, float y, float slack)
+    {
+        float const yd = std::hypot(x - bossX, y - bossY);
+        return yd >= nearYd - slack && yd <= nearYd + RingYd + slack && offFront(x, y) >= stand.HalfRad + 0.35f - slack * 0.15f && clear(x, y);
+    };
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (fits(me->GetPositionX(), me->GetPositionY(), HereYd))
+    {
+        if (stand.Has && me->GetExactDist2d(stand.X, stand.Y) > 1.0f && me->isMoving() && fits(stand.X, stand.Y, HereYd))
+            return true;
+        stand.Has = false;
+        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (active == CHASE_MOTION_TYPE)
+        {
+            motion->Remove(CHASE_MOTION_TYPE);
+            me->StopMoving();
+        }
+        StopFollow();
+        return true;
+    }
+    if (!MayMove(MoveOwner::Stand, "cone_stand"))
+        return true;
+    // A heal in progress is finished, unless the boss has left for another place.
+    if (me->IsMovementPreventedByCasting() && std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()) < nearYd + 3.0f * RingYd)
+        return true;
+
+    bool const bossMoved = std::hypot(bossX - stand.BossX, bossY - stand.BossY) > 3.0f;
+    if (!stand.Has || bossMoved || (getMSTimeDiff(stand.PickMs, now) >= PickEveryMs && !fits(stand.X, stand.Y, HereYd)))
+    {
+        if (!bossMoved && !stand.Has && getMSTimeDiff(stand.PickMs, now) < PickEveryMs)
+            return stand.PickMs != 0;
+        stand.PickMs = now ? now : 1;
+        stand.BossX = bossX;
+        stand.BossY = bossY;
+        stand.Has = false;
+        std::vector<std::tuple<float, float, float>> spots;
+        for (float out : { 0.5f, 2.5f, 4.5f })
+            for (int32 step = 0; step < 24; ++step)
+            {
+                float const angle = float(step) * float(M_PI) / 12.0f;
+                float const x = bossX + std::cos(angle) * (nearYd + out);
+                float const y = bossY + std::sin(angle) * (nearYd + out);
+                if (fits(x, y, 0.0f) && !SpotCrowded(me, x, y, 2.0f, false))
+                    spots.emplace_back(me->GetExactDist2d(x, y), x, y);
+            }
+        std::sort(spots.begin(), spots.end());
+        VictimHold const free;
+        constexpr std::size_t MaxPaths = 6;
+        for (std::size_t i = 0; i < std::min(spots.size(), MaxPaths) && !stand.Has; ++i)
+        {
+            auto const& [yd, x, y] = spots[i];
+            float z = me->GetPositionZ();
+            if (!EscapeSpotUsable(me, free, x, y, z) || (tank && !tank->IsWithinLOS(x, y, z + me->GetCollisionHeight())))
+                continue;
+            stand.Has = true;
+            stand.X = x;
+            stand.Y = y;
+        }
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", stand.Has ? "cone_stand" : "cone_stand_none").Str("target", boss->GetName())
+            .UInt("entry", boss->GetEntry()).Real("boss_yd", std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()))
+            .Real("off_front_deg", offFront(me->GetPositionX(), me->GetPositionY()) * 180.0f / float(M_PI)).UInt("spots", uint32(spots.size()))
+            .Real("spot_x", stand.X).Real("spot_y", stand.Y).Bool("boss_moved", bossMoved).Emit();
+    }
+    if (!stand.Has)
+        return false;
+    // The way goes round the lasting ground between here and there.
+    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), stand.X, stand.Y, LastingGround(boss));
+    float const toX = leg.Around ? leg.X : stand.X, toY = leg.Around ? leg.Y : stand.Y;
+    float toZ = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(toX, toY, toZ);
+    EncounterMoveTo(toX, toY, toZ, "cone_stand", false);
     return true;
 }
 

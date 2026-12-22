@@ -124,15 +124,10 @@ namespace BotDungeonDetail
         return std::max(0.0f, creature->GetCombatReach() + unit->GetCombatReach() - 2.0f * DEFAULT_PLAYER_COMBAT_REACH);
     }
 
-    /// \a creature is an encounter boss: the dungeon-boss flag, a boss AI the instance script maps to a dungeon
-    /// encounter, or the creature the script's object data holds for one of its boss ids (Shadowfang Keep's Baron
-    /// Silverlaine 3887 has neither the flag nor a script: `creatureData` maps it to BOSS_BARON_SILVERLAINE).
-    bool IsEncounterBoss(Creature* creature)
+    bool IsEncounterBoss(Creature const* creature)
     {
         if (!creature)
             return false;
-        if (creature->IsDungeonBoss())
-            return true;
         InstanceScript* const script = creature->GetInstanceScript();
         if (!script)
             return false;
@@ -264,53 +259,90 @@ namespace BotDungeonDetail
         return true;
     }
 
-    bool PatrolCourseOf(Creature* creature, uint32 pathId, float aggro, std::vector<RoamSpot> const& spots, PatrolCourse& out)
+    /// Where a patrol stands on its course: the creature that leads its walk, the node it last arrived at, the next one and
+    /// the direction, and its speed.
+    struct CourseStart
     {
-        out = PatrolCourse();
+        Creature* Walker = nullptr;
+        std::vector<WaypointNode> const* Nodes = nullptr;
+        std::size_t At = 0;
+        std::size_t Next = 0;
+        int Direction = 1;
+        bool BackAndForth = false;
+        float Speed = 0.5f;
+    };
+    static bool CourseStartOf(Creature* creature, uint32 pathId, CourseStart& out)
+    {
         WaypointPath const* const path = sWaypointMgr->GetPath(pathId);
         if (!creature || !path || path->Nodes.size() < 2)
             return false;
 
-        Creature* walker = creature;
+        out.Walker = creature;
         if (CreatureGroup const* const formation = creature->GetFormation())
             if (Creature* const leader = formation->GetLeader())
                 if (leader != creature && leader->IsAlive() && leader->IsInWorld())
-                    walker = leader;
+                    out.Walker = leader;
 
+        out.Nodes = &path->Nodes;
         std::vector<WaypointNode> const& nodes = path->Nodes;
         size_t const count = nodes.size();
-        if (count < 2)
-            return false;
-        float const px = walker->GetPositionX();
-        float const py = walker->GetPositionY();
-        float const pz = walker->GetPositionZ();
+        float const px = out.Walker->GetPositionX();
+        float const py = out.Walker->GetPositionY();
 
         // The node it last arrived at (the movement generator's own record), else the nearest.
-        size_t at = count;
-        if (walker->GetCurrentWaypointInfo().second == pathId)
+        out.At = count;
+        if (out.Walker->GetCurrentWaypointInfo().second == pathId)
             for (size_t i = 0; i < count; ++i)
-                if (nodes[i].Id == walker->GetCurrentWaypointInfo().first)
-                    at = i;
-        if (at == count)
-            at = BotDungeonPackMath::NearestNode2D(nodes, px, py);
+                if (nodes[i].Id == out.Walker->GetCurrentWaypointInfo().first)
+                    out.At = i;
+        if (out.At == count)
+            out.At = BotDungeonPackMath::NearestNode2D(nodes, px, py);
 
-        bool const backAndForth = path->Flags.HasFlag(WaypointPathFlags::FollowPathBackwardsFromEndToStart);
-        int const dir = BotDungeonPackMath::CourseStartDirection(nodes, at, backAndForth, px, py);
+        out.BackAndForth = path->Flags.HasFlag(WaypointPathFlags::FollowPathBackwardsFromEndToStart);
+        out.Direction = BotDungeonPackMath::CourseStartDirection(nodes, out.At, out.BackAndForth, px, py);
+        out.Next = BotDungeonPackMath::CourseStep(out.At, out.Direction, count, out.BackAndForth);
+        out.Speed = std::max(0.5f, path->Velocity ? *path->Velocity
+            : out.Walker->GetSpeed(path->MoveType == WaypointMoveType::Run ? MOVE_RUN : MOVE_WALK));
+        return true;
+    }
 
-        int d = dir;
-        size_t next = BotDungeonPackMath::CourseStep(at, d, count, backAndForth);
-        out.Node = nodes[at].Id;
+    std::vector<BotPatrolRules::TrackPoint> PatrolTrackOf(Creature* creature, uint32 pathId, float seconds)
+    {
+        std::vector<BotPatrolRules::TrackPoint> track;
+        CourseStart start;
+        if (!CourseStartOf(creature, pathId, start))
+            return track;
+        track.push_back({ start.Walker->GetPositionX(), start.Walker->GetPositionY(), 0.0f, start.Walker->GetPositionZ() });
+        while (track.back().Sec < seconds && track.size() < 256)
+        {
+            WaypointNode const& node = (*start.Nodes)[start.Next];
+            BotPatrolRules::TrackPoint const last = track.back();
+            track.push_back({ node.X, node.Y, last.Sec + std::max(0.1f, std::hypot(node.X - last.X, node.Y - last.Y) / start.Speed), node.Z });
+            if (node.Delay)
+                track.push_back({ node.X, node.Y, track.back().Sec + float(node.Delay->count()) / 1000.0f, node.Z });
+            start.Next = BotDungeonPackMath::CourseStep(start.Next, start.Direction, start.Nodes->size(), start.BackAndForth);
+        }
+        return track;
+    }
+
+    bool PatrolCourseOf(Creature* creature, uint32 pathId, float aggro, std::vector<RoamSpot> const& spots, PatrolCourse& out)
+    {
+        out = PatrolCourse();
+        CourseStart start;
+        if (!CourseStartOf(creature, pathId, start))
+            return false;
+        std::vector<WaypointNode> const& nodes = *start.Nodes;
+        float const px = start.Walker->GetPositionX();
+        float const py = start.Walker->GetPositionY();
+        float const pz = start.Walker->GetPositionZ();
+        size_t const next = start.Next;
+        out.Node = nodes[start.At].Id;
         out.NowMargin = RoamSpotMargin(spots, aggro, px, py, pz);
         float const nextMargin = RoamSpotMargin(spots, aggro, nodes[next].X, nodes[next].Y, nodes[next].Z);
         out.Away = out.NowMargin > 0.0f && nextMargin >= out.NowMargin;
 
-        float speed = path->Velocity ? *path->Velocity
-            : walker->GetSpeed(path->MoveType == WaypointMoveType::Run ? MOVE_RUN : MOVE_WALK);
-        if (speed < 0.5f)
-            speed = 0.5f;
-
         // Walk the course in short steps until a point of it is in reach.
-        out.ReturnMs = BotDungeonPackMath::CourseReturnMs(nodes, next, d, backAndForth, px, py, pz, speed, spots, aggro,
+        out.ReturnMs = BotDungeonPackMath::CourseReturnMs(nodes, next, start.Direction, start.BackAndForth, px, py, pz, start.Speed, spots, aggro,
             BOT_DUNGEON_CLEAR_SPOT_MARGIN, BOT_DUNGEON_CLEAR_SPOT_HEIGHT,
             [](WaypointNode const& node) -> uint32 { return node.Delay ? uint32(node.Delay->count()) : 0; });
         return true;

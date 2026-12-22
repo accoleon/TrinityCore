@@ -1,0 +1,31 @@
+== run7.sqlite:5
+  va gather 1: 11 creatures, read 60 s, damage 3.0 M/s, half dead 45 s, lowest tank 83 others 50, deaths [], melee out of reach 12%, ticks 0, escapes 44, spot over 7 yd from every creature 14, close spots 5
+  va gather 2: 9 creatures, read 60 s, damage 1.9 M/s, half dead 17 s, lowest tank 71 others 83, deaths [], melee out of reach 3%, ticks 0, escapes 10, spot over 7 yd from every creature 3, close spots 1
+  vd gather 1: 9 creatures, read 60 s, damage 2.4 M/s, half dead 46 s, lowest tank 73 others 32, deaths [], melee out of reach 6%, ticks 0, escapes 21, spot over 7 yd from every creature 6, close spots 0
+  vd gather 2: 9 creatures, read 60 s, damage 1.9 M/s, half dead 20 s, lowest tank 82 others 60, deaths [], melee out of reach 1%, ticks 0, escapes 3, spot over 7 yd from every creature 0, close spots 0
+  vb gather 1: 12 creatures, read 60 s, damage 3.6 M/s, half dead 36 s, lowest tank 87 others 64, deaths [], melee out of reach 12%, ticks 2, escapes 45, spot over 7 yd from every creature 14, close spots 6
+  vb gather 2: 10 creatures, read 60 s, damage 1.7 M/s, half dead 28 s, lowest tank 32 others 20, deaths [], melee out of reach 7%, ticks 3, escapes 33, spot over 7 yd from every creature 14, close spots 0
+  ve gather 1: 11 creatures, read 51 s, damage 3.4 M/s, half dead 42 s, lowest tank 83 others 54, deaths [], melee out of reach 9%, ticks 9, escapes 61, spot over 7 yd from every creature 15, close spots 6
+  ve gather 2: 11 creatures, read 60 s, damage 2.2 M/s, half dead 28 s, lowest tank 69 others 11, deaths [], melee out of reach 2%, ticks 0, escapes 8, spot over 7 yd from every creature 0, close spots 1
+  vc gather 1: 11 creatures, read 60 s, damage 2.9 M/s, half dead 45 s, lowest tank 80 others 79, deaths [], melee out of reach 8%, ticks 2, escapes 52, spot over 7 yd from every creature 24, close spots 10
+  vc gather 2: 10 creatures, read 56 s, damage 1.9 M/s, half dead 15 s, lowest tank 73 others 0, deaths ['Tufl 3'], melee out of reach 1%, ticks 0, escapes 3, spot over 7 yd from every creature 0, close spots 0
+  vf gather 1: 9 creatures, read 60 s, damage 2.5 M/s, half dead 36 s, lowest tank 83 others 61, deaths [], melee out of reach 14%, ticks 0, escapes 33, spot over 7 yd from every creature 12, close spots 4
+  vf gather 2: 11 creatures, read 60 s, damage 2.0 M/s, half dead 19 s, lowest tank 68 others 72, deaths [], melee out of reach 1%, ticks 0, escapes 23, spot over 7 yd from every creature 0, close spots 2
+  wa gather 1: 9 creatures, read 60 s, damage 3.4 M/s, half dead -, lowest tank 64 others 48, deaths [], melee out of reach 32%, ticks 5, escapes 63, spot over 7 yd from every creature 40, close spots 7
+  wa gather 2: 11 creatures, read 60 s, damage 2.9 M/s, half dead 23 s, lowest tank 57 others 31, deaths [], melee out of reach 0%, ticks 0, escapes 10, spot over 7 yd from every creature 0, close spots 0
+  wd gather 1: 11 creatures, read 60 s, damage 3.8 M/s, half dead -, lowest tank 66 others 61, deaths [], melee out of reach 22%, ticks 0, escapes 84, spot over 7 yd from every creature 36, close spots 11
+  wd gather 2: 10 creatures, read 39 s, damage 1.9 M/s, half dead 38 s, lowest tank 52 others 42, deaths [], melee out of reach 0%, ticks 0, escapes 4, spot over 7 yd from every creature 0, close spots 0
+  wb gather 1: 9 creatures, read 60 s, damage 3.3 M/s, half dead 56 s, lowest tank 69 others 54, deaths [], melee out of reach 9%, ticks 5, escapes 47, spot over 7 yd from every creature 18, close spots 1
+  wb gather 2: 5 creatures, read 60 s, damage 1.6 M/s, half dead 42 s, lowest tank 72 others 73, deaths [], melee out of reach 0%, ticks 0, escapes 10, spot over 7 yd from every creature 0, close spots 0
+  we gather 1: 11 creatures, read 60 s, damage 4.0 M/s, half dead -, lowest tank 42 others 67, deaths [], melee out of reach 12%, ticks 0, escapes 94, spot over 7 yd from every creature 21, close spots 8
+  we gather 2: 10 creatures, read 60 s, damage 2.1 M/s, half dead 34 s, lowest tank 9 others 25, deaths [], melee out of reach 1%, ticks 0, escapes 8, spot over 7 yd from every creature 0, close spots 0
+  wc gather 1: 11 creatures, read 60 s, damage 3.9 M/s, half dead -, lowest tank 58 others 68, deaths [], melee out of reach 7%, ticks 1, escapes 69, spot over 7 yd from every creature 18, close spots 5
+  wc gather 2: 10 creatures, read 60 s, damage 2.5 M/s, half dead 28 s, lowest tank 21 others 78, deaths [], melee out of reach 1%, ticks 0, escapes 13, spot over 7 yd from every creature 1, close spots 1
+  wf gather 1: 11 creatures, read 60 s, damage 3.9 M/s, half dead -, lowest tank 52 others 40, deaths [], melee out of reach 9%, ticks 9, escapes 148, spot over 7 yd from every creature 87, close spots 11
+  wf gather 2: 9 creatures, read 60 s, damage 2.6 M/s, half dead 25 s, lowest tank 49 others 71, deaths [], melee out of reach 0%, ticks 0, escapes 6, spot over 7 yd from every creature 0, close spots 0
+  gather 1: 12; median damage 3.41 M/s, half dead 45 s, lowest tank 71 (worst 42), others 57 (32), with a death 0, melee out of reach 10% (mean 13%), ticks 1.5, escapes 761, out of reach 305, close 74
+  gather 2: 12; median damage 1.99 M/s, half dead 26 s, lowest tank 62 (worst 9), others 51 (0), with a death 1, melee out of reach 1% (mean 1%), ticks 0.0, escapes 131, out of reach 18, close 5
+
+real	0m2.759s
+user	0m1.332s
+sys	0m1.403s

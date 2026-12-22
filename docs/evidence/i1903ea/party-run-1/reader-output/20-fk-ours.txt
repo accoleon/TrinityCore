@@ -1,0 +1,27 @@
+$ (cd docs/evidence/i1903fk; python3 ours.py r20.sqlite:50)
+pull 1 ta 190 s boss 0% carried 3: yearling -40..-39+, yearling -40..-38+, matriarch -40..-27+ | tank landed boss 0.10 pack 0.00 M/s low 57% | first deaths [('Resto', 182)]
+    Arms   [0..10] 242k boss 100% | [10..40] 315k boss 100% | [40..70] 200k boss 100%
+    Feral  [0..10] 198k boss 100% | [10..40] 154k boss 100% | [40..70] 202k boss 100%
+    Outlaw [0..10] 128k boss 100% | [10..40] 235k boss 100% | [40..70] 153k boss 100%
+    Resto  [0..10] 11k boss 100% | [10..40] 41k boss 100% | [40..70] 20k boss 100%
+    Brew   [0..10] 117k boss 100% | [10..40] 85k boss 100% | [40..70] 53k boss 100%
+pull 3 tb 181 s boss 0% carried 1: matriarch -40..-28+ | tank landed boss 0.18 pack 0.00 M/s low 56% | first deaths [('Arms', 154)]
+    Arms   [0..10] 276k boss 100% | [10..40] 276k boss 100% | [40..70] 232k boss 100%
+    Feral  [0..10] 159k boss 100% | [10..40] 196k boss 100% | [40..70] 263k boss 100%
+    Outlaw [0..10] 174k boss 100% | [10..40] 218k boss 100% | [40..70] 191k boss 100%
+    Resto  [0..10] 7k boss 100% | [10..40] 24k boss 100% | [40..70] 23k boss 100%
+    Brew   [0..10] 161k boss 100% | [10..40] 130k boss 100% | [40..70] 96k boss 100%
+pull 7 te 181 s boss 0% carried 2: yearling -40..-38+, matriarch -40..-28+ | tank landed boss 0.09 pack 0.00 M/s low 60% | first deaths []
+    Arms   [0..10] 161k boss 100% | [10..40] 206k boss 100% | [40..70] 323k boss 100%
+    Feral  [0..10] 199k boss 100% | [10..40] 266k boss 100% | [40..70] 149k boss 100%
+    Outlaw [0..10] 154k boss 100% | [10..40] 244k boss 100% | [40..70] 208k boss 100%
+    Resto  [0..10] 8k boss 100% | [10..40] 16k boss 100% | [40..70] 14k boss 100%
+    Brew   [0..10] 109k boss 100% | [10..40] 76k boss 100% | [40..70] 71k boss 100%
+
+median over pulls the member lived through the window: carried two or more / fewer
+  Arms   [0..10] 242k boss 100% n2 / 276k boss 100% n1 | [10..40] 315k boss 100% n2 / 276k boss 100% n1 | [40..70] 323k boss 100% n2 / 232k boss 100% n1
+  Feral  [0..10] 199k boss 100% n2 / 159k boss 100% n1 | [10..40] 266k boss 100% n2 / 196k boss 100% n1 | [40..70] 202k boss 100% n2 / 263k boss 100% n1
+  Outlaw [0..10] 154k boss 100% n2 / 174k boss 100% n1 | [10..40] 244k boss 100% n2 / 218k boss 100% n1 | [40..70] 208k boss 100% n2 / 191k boss 100% n1
+  Resto  [0..10] 11k boss 100% n2 / 7k boss 100% n1 | [10..40] 41k boss 100% n2 / 24k boss 100% n1 | [40..70] 20k boss 100% n2 / 23k boss 100% n1
+  Brew   [0..10] 117k boss 100% n2 / 161k boss 100% n1 | [10..40] 85k boss 100% n2 / 130k boss 100% n1 | [40..70] 71k boss 100% n2 / 96k boss 100% n1
+exit 0

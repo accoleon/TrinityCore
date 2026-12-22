@@ -69,6 +69,25 @@ constexpr Milliseconds DueAt(uint32 index)
     return FirstCycleStart + Period * int64(index / StepsPerCycle) + Steps[index % StepsPerCycle].Offset;
 }
 
+// Overwhelming Onslaught: a 7 s cast, then an aura on Zul'jarra whose ticks are the hits, one a second.
+constexpr uint32 OnslaughtHits = 3;
+constexpr Milliseconds OnslaughtHitInterval = 1000ms;
+
+struct HitsLeft
+{
+    uint32 Count;
+    Milliseconds Next;      // until the next one
+};
+
+// The hits still to come with \a auraLeft of the hitting aura left: the last one lands as it ends.
+constexpr HitsLeft OnslaughtHitsLeft(Milliseconds auraLeft)
+{
+    if (auraLeft <= 0ms)
+        return { 0, 0ms };
+    uint32 const count = uint32((auraLeft + OnslaughtHitInterval - 1ms) / OnslaughtHitInterval);
+    return { count, auraLeft - OnslaughtHitInterval * int64(count - 1) };
+}
+
 constexpr Milliseconds FuryOffset = Steps[StepsPerCycle - 1].Offset;
 
 // The energy bar at \a sincePull: it fills at a constant rate over the cycle and is 100 at each Fury of the War God

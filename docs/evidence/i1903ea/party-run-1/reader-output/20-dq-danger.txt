@@ -1,0 +1,5 @@
+$ (cd docs/evidence/i1903dq; python3 danger.py r20.sqlite:50)
+seconds with an endangered member 162 of 3316 read (0.049); members endangered at once: 1: 99, 2: 36, 3: 12, 4: 15
+casts in them: rescue 58 (0.61), totem 15 (0.16), chain 12 (0.13), other heal 9 (0.09), dispel 1 (0.01); off the global cooldown or buffs 19
+episodes 157, median length 1.0 s; a rescue cast in 0.39, a Healing Wave on the member in 0.15; died 15 (0.10); died with no Healing Wave on it 15
+exit 0

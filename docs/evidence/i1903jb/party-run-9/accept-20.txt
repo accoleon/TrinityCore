@@ -1,0 +1,96 @@
+== Keystone per party
+source: Group.run.keystone / end, Group.wipe.wipe, Combat.damage.done and taken; limit 1921 s; reading 'server rows': Group.run.keystone_complete / keystone_forces / keystone_penalty, time = the completion row's elapsed_ms (penalties in it); reading 'kill estimate': Group.pull.kill and Combat.death.died, time = key start to the last boss kill or the needed forces, plus death penalties
+
+-- Finished in time (judged); wipes, deaths and the share of time in combat (information)
+party          finished      time s  bosses  forces   wipes  deaths  combat  of ref  end        reading
+run9 run 2 va  no FAIL            -       1  707/729      2      15    0.75    0.81  run ended  server rows
+run9 run 2 vd  no FAIL            -       2  870/729      2      10    0.78    0.84  run ended  server rows
+run9 run 2 vb  no FAIL            -       1  672/729      2      13    0.75    0.81  run ended  server rows
+run9 run 2 ve  no FAIL            -       2  907/729      1       9    0.79    0.85  run ended  server rows
+run9 run 2 vc  no FAIL            -       1  685/729      2      11    0.71    0.76  run ended  server rows
+run9 run 2 vf  no FAIL            -       2  854/729      0       7    0.81    0.88  run ended  server rows
+all parties    0/6 finished       -       9        -      9      65    0.77    0.83  medians              -
+note: reference share of its fight in combat 0.93; forces per creature in reading 'kill estimate' are the reference run's values
+
+== Bosses
+source: the encounter and encounter_player tables; kill time against the reference pull's duration, band 0.75-1.33
+
+-- Summed up
+boss                parties  reached  killed  pulls  median pull s  ref kill s  median kill s  ratio
+The Hoardmonger           6        6       6      6          171.4       237.5          171.4   0.72
+Sentinel of Winter        6        6       3     12          204.1       223.8          213.5   0.95
+Nalorakk                  6        2       0      2           99.5       223.0              -      -
+
+-- Per party
+party          boss                pulls  killed       kill s  ratio
+run9 run 2 va  The Hoardmonger         1  yes ok        176.0  0.74 FAIL
+run9 run 2 va  Sentinel of Winter      3  no FAIL           -          -
+run9 run 2 va  Nalorakk                0  not reached       -          -
+run9 run 2 vd  The Hoardmonger         1  yes ok        163.7  0.69 FAIL
+run9 run 2 vd  Sentinel of Winter      1  yes ok        238.8  1.07 ok
+run9 run 2 vd  Nalorakk                1  no FAIL           -          -
+run9 run 2 vb  The Hoardmonger         1  yes ok        161.0  0.68 FAIL
+run9 run 2 vb  Sentinel of Winter      3  no FAIL           -          -
+run9 run 2 vb  Nalorakk                0  not reached       -          -
+run9 run 2 ve  The Hoardmonger         1  yes ok        167.8  0.71 FAIL
+run9 run 2 ve  Sentinel of Winter      1  yes ok        213.5  0.95 ok
+run9 run 2 ve  Nalorakk                0  not reached       -          -
+run9 run 2 vc  The Hoardmonger         1  yes ok        175.0  0.74 FAIL
+run9 run 2 vc  Sentinel of Winter      3  no FAIL           -          -
+run9 run 2 vc  Nalorakk                0  not reached       -          -
+run9 run 2 vf  The Hoardmonger         1  yes ok        177.3  0.75 FAIL
+run9 run 2 vf  Sentinel of Winter      1  yes ok        206.7  0.92 ok
+run9 run 2 vf  Nalorakk                1  no FAIL           -          -
+
+== Boss ability casts
+source: Casts/Enemies begincast against Combat.timeline.enemy_cast_begin; expected = the reference's casts inside each of our pulls' lengths, summed (its whole-kill rate when it had none that early); first cast and interval are medians, s from the pull
+
+-- Per ability, pooled over the pulls
+boss                ability                 casts  expected  ratio      ref first  our first  ratio       ref int  our int  ratio
+The Hoardmonger     Ravenous Bellow            10      12.0  0.83 ok          6.5        6.0  0.92 ok        42.1     40.1  0.95 ok
+The Hoardmonger     Earthshatter Slam           1       6.0  0.17 FAIL       17.9  never      never FAIL        -        -          -
+The Hoardmonger     Resourceful Measures       18      18.0  1.00 ok         23.2       15.3  0.66 FAIL      60.2     40.2  0.67 FAIL
+The Hoardmonger     Bonespike Slam             23      18.0  1.28 ok         60.4       19.9  0.33 FAIL      41.7     40.1  0.96 ok
+The Hoardmonger     Hearty Bellow              18      15.0  1.20 ok         93.5       86.2  0.92 ok        40.0     40.1  1.00 ok
+Sentinel of Winter  Glacial Torment            44      45.1  0.97 ok          8.3        7.0  0.84 ok        63.1     63.1  1.00 ok
+Sentinel of Winter  Raging Squall              43      44.1  0.97 ok         14.4       13.0  0.90 ok        63.2     63.1  1.00 ok
+Sentinel of Winter  Shattering Frostspike      39      41.1  0.95 ok         25.7       25.2  0.98 ok        63.1     63.1  1.00 ok
+Sentinel of Winter  Winter's Shroud           320     198.6  1.61 FAIL       31.4       31.2  1.00 ok         7.3      4.0  0.55 FAIL
+Sentinel of Winter  Frozen Tempest             37      35.1  1.05 ok         51.2       50.6  0.99 ok        63.2     63.1  1.00 ok
+Nalorakk            Echoing Maul               34       7.0  4.86 FAIL        5.2        5.0  0.95 ok        32.5      0.0  0.00 FAIL
+Nalorakk            Overwhelming Onslaught      7       7.0  1.00 ok         13.3       13.0  0.98 ok        32.5     25.0  0.77 ok
+Nalorakk            Forceful Slam               6       6.0  1.00 ok         23.3       23.0  0.99 ok        32.5     25.0  0.77 ok
+note: The Hoardmonger: casts with no cast bar, which the event log does not record (not judged): Bonespiked, Mother's Wrath, Spoiled Supplies
+note: Sentinel of Winter: casts with no cast bar, which the event log does not record (not judged): Blizzard's Wrath, Snowdrift
+note: Nalorakk: casts with no cast bar, which the event log does not record (not judged): Fury of the War God
+
+== Boss ability damage taken per member
+source: DamageTaken/Friendlies amount + absorbed against Combat.damage.taken original; ratio = ours per member over the reference's inside the same pull lengths (its whole-kill rate when it had none that early); ref 0 = the reference takes none; creatures with forces (trash) are left out
+
+-- Per ability (ref k = the reference's mean per member over its whole kill; ours/exp k = our summed pulls and the reference over the same lengths, mean per member)
+boss                ability                 ref k  ours k  exp k  Brewmaster  Restoration  Feral       Outlaw      Arms
+The Hoardmonger     Bonespiked                621     775   2303  0.36 FAIL   ref 0 FAIL   0.37 FAIL   0.10 FAIL   0.63 FAIL
+The Hoardmonger     Hearty Bellow            9326   23218  28281  0.86 ok     0.84 ok      0.79 ok     0.74 FAIL   0.86 ok
+The Hoardmonger     Melee                    8922   14081  38196  0.37 FAIL             -           -           -           -
+The Hoardmonger     Ravenous Bellow          4309   13951  25855  0.52 FAIL   0.59 FAIL    0.70 FAIL   0.42 FAIL   0.49 FAIL
+The Hoardmonger     Spoiled Supplies         4146   13776  19170  0.71 FAIL   0.52 FAIL    0.62 FAIL   1.27 ok     0.91 ok
+The Hoardmonger     Toxic Spores             1987    8281   6845  0.79 ok     0.72 FAIL    ref 0 FAIL  ref 0 FAIL  11.78 FAIL
+Sentinel of Winter  Blizzard's Wrath          828     148   8297  0.02 FAIL             -           -           -           -
+Sentinel of Winter  Frozen Tempest           4898   38880  54837  0.79 ok     0.84 ok      0.62 FAIL   0.68 FAIL   0.63 FAIL
+Sentinel of Winter  Glacial Torment          2059   28824  24612  ref 0 FAIL  16.47 FAIL   0.79 ok     1.43 FAIL   0.45 FAIL
+Sentinel of Winter  Melee                    6860   21924  78707  0.27 FAIL             -  ref 0 FAIL  ref 0 FAIL  ref 0 FAIL
+Sentinel of Winter  Raging Squall               0   12562      0  ref 0 FAIL  ref 0 FAIL   ref 0 FAIL  ref 0 FAIL  ref 0 FAIL
+Sentinel of Winter  Rime Detonation             0    5390      0  ref 0 FAIL  ref 0 FAIL   ref 0 FAIL  ref 0 FAIL  ref 0 FAIL
+Sentinel of Winter  Rimeshatter               318    2835   3549  0.19 FAIL   0.19 FAIL    ref 0 FAIL  ref 0 FAIL  ref 0 FAIL
+Sentinel of Winter  Shattering Frostspike     325     259   1636  0.00 FAIL             -           -  ref 0 FAIL           -
+Sentinel of Winter  Winter's Shroud             0   22772      0  ref 0 FAIL  ref 0 FAIL   ref 0 FAIL  ref 0 FAIL  ref 0 FAIL
+Nalorakk            Echoing Fury             2353    1005   1426  0.21 FAIL   3.06 FAIL    ref 0 FAIL  0.89 ok     0.00 FAIL
+Nalorakk            Echoing Maul             3525    2434   3287           -  1.03 ok      0.61 FAIL   0.74 FAIL   0.60 FAIL
+Nalorakk            Forceful Slam            3769    1995   3206  0.62 FAIL             -           -           -           -
+Nalorakk            Melee                    2122     856   2768  0.23 FAIL             -           -           -  ref 0 FAIL
+Nalorakk            Overwhelming Onslaught   6571    2438   5672  0.48 FAIL   0.42 FAIL    0.51 FAIL   0.78 ok     0.12 FAIL
+Nalorakk            Spectral Slash            489       0    977           -  0.00 FAIL             -           -           -
+
+== Result
+headline: pass 54; fail 94; not measured 1; exit 1
+

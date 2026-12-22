@@ -1,0 +1,36 @@
+record     first deaths 28, saved   0.0, new 0.0
+ground     first deaths 28, saved   6.0, new 0.0
++delay     first deaths 28, saved   4.0, new 0.0
+picks-old  first deaths 28, saved   5.3, new 9.0
+picks-new  first deaths 28, saved   4.7, new 6.3
+server-old first deaths 28, saved   6.3, new 6.0
+server     first deaths 28, saved   5.5, new 4.2
+chance to be saved, by death:
+   tb 51 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   tb 198 record 0.00 ground 1.00 +delay 1.00 picks-old 0.00 picks-new 0.00 server-old 0.18 server 0.06
+   tb 337 record 0.00 ground 0.00 +delay 0.00 picks-old 0.02 picks-new 0.00 server-old 0.00 server 0.00
+   tc 122 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   tc 311 record 0.00 ground 0.00 +delay 0.00 picks-old 0.67 picks-new 0.66 server-old 0.62 server 0.54
+   tc 359 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   tc 435 record 0.00 ground 1.00 +delay 1.00 picks-old 0.60 picks-new 0.53 server-old 0.87 server 0.99
+   tc 668 record 0.00 ground 0.00 +delay 0.00 picks-old 0.16 picks-new 0.00 server-old 0.02 server 0.00
+   td 244 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   td 318 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   td 721 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   te 399 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   tf 523 record 0.00 ground 1.00 +delay 1.00 picks-old 0.02 picks-new 0.00 server-old 0.81 server 0.66
+   ua 104 record 0.00 ground 0.00 +delay 0.00 picks-old 0.08 picks-new 0.02 server-old 0.08 server 0.02
+   ua 300 record 0.00 ground 0.00 +delay 0.00 picks-old 0.66 picks-new 0.94 server-old 0.05 server 0.00
+   ub 39 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   ub 201 record 0.00 ground 0.00 +delay 0.00 picks-old 0.59 picks-new 0.52 server-old 0.68 server 0.71
+   uc 85 record 0.00 ground 1.00 +delay 1.00 picks-old 0.01 picks-new 0.01 server-old 0.50 server 0.46
+   uc 637 record 0.00 ground 0.00 +delay 0.00 picks-old 0.13 picks-new 0.02 server-old 0.13 server 0.02
+   ud 85 record 0.00 ground 1.00 +delay 0.00 picks-old 0.72 picks-new 0.80 server-old 0.72 server 0.80
+   ud 705 record 0.00 ground 0.00 +delay 0.00 picks-old 0.39 picks-new 0.18 server-old 0.39 server 0.18
+   ue 76 record 0.00 ground 1.00 +delay 0.00 picks-old 0.81 picks-new 0.74 server-old 0.83 server 0.80
+   ue 349 record 0.00 ground 0.00 +delay 0.00 picks-old 0.37 picks-new 0.25 server-old 0.37 server 0.25
+   uf 236 record 0.00 ground 0.00 +delay 0.00 picks-old 0.03 picks-new 0.00 server-old 0.00 server 0.00
+   uf 511 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   uf 676 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00
+   uf 772 record 0.00 ground 0.00 +delay 0.00 picks-old 0.08 picks-new 0.01 server-old 0.08 server 0.01
+   uf 848 record 0.00 ground 0.00 +delay 0.00 picks-old 0.00 picks-new 0.00 server-old 0.00 server 0.00

@@ -1,0 +1,65 @@
+first chain row 26.0 s after the keystone's route load, fight over at 86.8 s
+   0.0 chain begin spawns=17 living=17 added=15 pack=17 tank_hp_pct=100 x=4349.7998046875 y=-4951.10009765625
+   0.0 chain stand_summoner summoner_entry=245855 from_x=4303 from_y=-5033 had_stand=True x=4306.3330078125 y=-5121.607421875 summoner_yd=8 tested=1 blocker_entry=0 blocker_margin_yd=0
+   0.0 chain stand_plan x=4306.3330078125 y=-5121.607421875 stand_yd=175.96054077148438 tags=0 tagger=
+   0.0 chain target entry=241813 name=Thornclaw Gatherer spawn_id=11000473 order=0 distance=61.47744369506836 waypoints_n=0 hold=False seconds=0
+   0.0 order wait issued bot=Saedragliacg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait accepted bot=Saedragliacg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait issued bot=Tretrarreicg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait accepted bot=Tretrarreicg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait issued bot=Tuflashorcg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait accepted bot=Tuflashorcg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait issued bot=Kukokarncg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   0.0 order wait accepted bot=Kukokarncg target_entry=0 spell=0 reason= spot_x=4349.7998046875 spot_y=-4951.10009765625 at_point=False age_ms=0
+   1.0 chain party_approach x=4344.97607421875 y=-4959.39794921875 stand_yd=166.74891662597656 tank_yd=13.232409477233887 trail_idx=3 own_left=6 drawn=0 seconds=1.011
+   1.5 chain party_approach x=4343.375 y=-4962.15234375 stand_yd=163.7010498046875 tank_yd=15.166516304016113 trail_idx=4 own_left=6 drawn=0 seconds=1.513
+   2.0 chain party_approach x=4340.17041015625 y=-4967.6640625 stand_yd=157.61830139160156 tank_yd=14.312273025512695 trail_idx=6 own_left=6 drawn=0 seconds=2.018
+   2.5 chain party_approach x=4336.94287109375 y=-4972.88134765625 stand_yd=151.84336853027344 tank_yd=14.538101196289062 trail_idx=8 own_left=6 drawn=0 seconds=2.522
+   2.7 chain target entry=241814 name=Earthwhisper Tender spawn_id=11000528 order=1 distance=67.54215240478516 waypoints_n=0 hold=False seconds=2.744
+   3.0 chain party_approach x=4337.08935546875 y=-4981.9794921875 stand_yd=142.9752197265625 tank_yd=14.309562683105469 trail_idx=11 own_left=6 drawn=2 seconds=3.023
+   3.5 chain party_approach x=4337.03173828125 y=-4991.0654296875 stand_yd=134.10302734375 tank_yd=18.95770835876465 trail_idx=14 own_left=6 drawn=2 seconds=3.527
+   5.0 chain draw cast_result=0 entry=241814 name=Earthwhisper Tender spawn_id=11000528 leg=1 spell=115546 distance=30.562355041503906 wait_yd=35.63462448120117 tank_hp_pct=100 seconds=4.955
+   5.0 chain pack_drawn why=joined leg=1 not_joined=1 seconds=4.996
+   5.0 chain target entry=241813 name=Thornclaw Gatherer spawn_id=11000520 order=2 distance=44.432861328125 waypoints_n=0 hold=False seconds=4.996
+   6.8 chain target entry=241809 name=Curious Yearling spawn_id=11000522 order=3 distance=55.89262390136719 waypoints_n=2 hold=False seconds=6.831
+   7.1 chain target entry=241809 name=Curious Yearling spawn_id=11000522 order=3 distance=52.740867614746094 waypoints_n=2 hold=False seconds=7.135
+   7.5 chain target entry=241809 name=Curious Yearling spawn_id=11000522 order=3 distance=49.288421630859375 waypoints_n=2 hold=False seconds=7.464
+   7.5 chain party_approach x=4333.39013671875 y=-4996.3154296875 stand_yd=128.18023681640625 tank_yd=54.61814498901367 trail_idx=16 own_left=6 drawn=6 seconds=7.545
+   8.0 chain party_approach x=4329.759765625 y=-5001.54833984375 stand_yd=122.32332611083984 tank_yd=53.048912048339844 trail_idx=18 own_left=6 drawn=6 seconds=8.047
+   8.2 chain ring leg=3 near=1 cast_result=0 walk_yd=43.11474609375 tank_hp_pct=100 seconds=8.159
+   9.1 chain party_approach x=4326.22607421875 y=-5006.64208984375 stand_yd=116.67374420166016 tank_yd=55.4248161315918 trail_idx=20 own_left=6 drawn=6 seconds=9.052
+  10.2 chain pack_drawn why=joined leg=3 not_joined=2 seconds=10.209
+  10.2 chain target entry=241813 name=Thornclaw Gatherer spawn_id=11000513 order=4 distance=56.49251937866211 waypoints_n=0 hold=False seconds=10.209
+  10.6 chain party_approach x=4322.78955078125 y=-5011.59521484375 stand_yd=111.23625183105469 tank_yd=58.53058624267578 trail_idx=22 own_left=6 drawn=7 seconds=10.557
+  11.6 chain party_approach x=4319.36181640625 y=-5016.53662109375 stand_yd=105.87550354003906 tank_yd=49.288387298583984 trail_idx=24 own_left=6 drawn=7 seconds=11.559
+  13.1 chain party_approach x=4316.7353515625 y=-5021.96044921875 stand_yd=100.18846130371094 tank_yd=42.14763259887695 trail_idx=26 own_left=6 drawn=7 seconds=13.066
+  16.2 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=115.79190826416016 waypoints_n=0 hold=False seconds=16.166
+  16.6 chain stand_turn tank_yd=117.34669494628906 own_left=6 tank_hp_pct=61.06778335571289 seconds=16.584
+  18.6 chain defer entry=241809 name=Curious Yearling spawn_id=12197020 leg=5 tried=side -1 path_enters; side 1 path_enters seconds=18.621
+  18.7 chain target entry=245855 name=Spirit of Hunger spawn_id=11000504 order=5 distance=94.90340423583984 waypoints_n=2 hold=False seconds=18.724
+  21.4 chain draw cast_result=0 entry=241809 name=Curious Yearling spawn_id=11000506 leg=5 spell=115546 distance=31.216291427612305 wait_yd=99.02559661865234 tank_hp_pct=94.56555938720703 seconds=21.44
+  26.4 chain target entry=241808 name=Territorial Matriarch spawn_id=11000527 order=7 distance=40.88127517700195 waypoints_n=0 hold=False seconds=26.374
+  27.8 died: killed by Keen-Eyed Striker
+  27.8 order wait cancelled bot=Tuflashorcg target_entry=0 spell=0 reason=dead spot_x=4306.3330078125 spot_y=-5121.607421875 at_point=False age_ms=27794
+  29.4 chain regroup wait_yd=68.7135238647461 wait_x=4306.3330078125 wait_y=-5121.607421875 waypoints_n=3 way_found=True tried= seconds=29.442
+  39.8 chain stand members_yd=2.742233991622925 wait_x=4306.3330078125 wait_y=-5121.607421875 x=4305.6201171875 y=-5118.95947265625 fighting=17 tank_hp_pct=53.05105209350586 seconds=39.793
+  39.8 chain collapse_begin fighting=17 near=4 far_yd=79.32022094726562 far_entry=241813 tank_hp_pct=53.05105209350586 seconds=39.793
+  39.8 order stack issued bot=Saedragliacg target_entry=0 spell=0 reason= spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=0
+  39.8 order stack accepted bot=Saedragliacg target_entry=0 spell=0 reason= spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=0
+  39.8 order stack issued bot=Tretrarreicg target_entry=0 spell=0 reason= spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=0
+  39.8 order stack accepted bot=Tretrarreicg target_entry=0 spell=0 reason= spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=0
+  39.8 order stack issued bot=Kukokarncg target_entry=0 spell=0 reason= spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=0
+  39.8 order stack accepted bot=Kukokarncg target_entry=0 spell=0 reason= spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=0
+  42.8 died: killed by Thornclaw Gatherer
+  42.8 order wait cancelled bot=Tretrarreicg target_entry=0 spell=0 reason=dead spot_x=4306.3330078125 spot_y=-5121.607421875 at_point=False age_ms=42787
+  42.8 order stack cancelled bot=Tretrarreicg target_entry=0 spell=0 reason=dead spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=2993
+  44.8 died: killed by Keen-Eyed Striker
+  44.8 order wait cancelled bot=Kukokarncg target_entry=0 spell=0 reason=dead spot_x=4306.3330078125 spot_y=-5121.607421875 at_point=False age_ms=44804
+  44.8 order stack cancelled bot=Kukokarncg target_entry=0 spell=0 reason=dead spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=5009
+  45.0 chain wipe pull_n=1 seconds=44.994 pack=18 alive=18 dropped=0 joined=1 skipped=0 tank_hp_pct=100 stop_yd=172.74134826660156 wait_yd=8.372965812683105 trail=91 wait_idx=26
+  45.0 order wait cancelled bot=Saedragliacg target_entry=0 spell=0 reason=need_gone spot_x=4306.3330078125 spot_y=-5121.607421875 at_point=False age_ms=45006
+  45.0 order stack cancelled bot=Saedragliacg target_entry=0 spell=0 reason=need_gone spot_x=4305.6201171875 spot_y=-5118.95947265625 at_point=False age_ms=5213
+  57.6 died: killed by Keen-Eyed Striker
+  80.3 died: killed by Earthwhisper Tender
+  86.8 outcome wipe chosen 17 alive 17 fight_s 83.408 draw_s 52.253
+counts {'begin': 1, 'collapse_begin': 1, 'defer': 1, 'draw': 2, 'order stack accepted': 3, 'order stack cancelled': 3, 'order stack issued': 3, 'order wait accepted': 4, 'order wait cancelled': 4, 'order wait issued': 4, 'pack_drawn': 2, 'party_approach': 12, 'regroup': 1, 'ring': 1, 'stand': 1, 'stand_plan': 1, 'stand_summoner': 1, 'stand_turn': 1, 'target': 10, 'wipe': 1}

@@ -16,6 +16,8 @@
  */
 
 #include "BotTargetPlanner.h"
+#include "BotCasterEscort.h"
+#include "BotPriorityEnemy.h"
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -54,6 +56,14 @@ namespace BotTargetPlan
             if (order.Bot == bot && IsOpen(order.State))
                 return &order;
         return nullptr;
+    }
+
+    bool Lane::HasOpen(ObjectGuid target, TargetRole role) const
+    {
+        for (Order const& order : Orders())
+            if (order.Target == target && order.Pick.Role == role && IsOpen(order.State))
+                return true;
+        return false;
     }
 
     void Lane::ReportDamage(uint64 id, uint64 damage, uint32 nowMs)
@@ -194,7 +204,41 @@ namespace BotTargetPlan
         for (Enemy const& enemy : party.Enemies)
             if (enemy.Kind == UnitKind::Boss && !enemy.NoDamage && enemy.Health)
                 return &enemy;
-        return nullptr;
+        std::vector<Enemy const*> const carried = CarriedOf(party);
+        return carried.empty() ? nullptr : carried.front();
+    }
+
+    std::vector<Enemy const*> CarriedOf(Party const& party)
+    {
+        std::vector<Enemy const*> carried;
+        for (Enemy const& enemy : party.Enemies)
+            if (enemy.Kind == UnitKind::Carried && !enemy.NoDamage && enemy.Health)
+                carried.push_back(&enemy);
+        std::sort(carried.begin(), carried.end(), [](Enemy const* a, Enemy const* b)
+        {
+            return a->Rank != b->Rank ? a->Rank < b->Rank : a->SpawnOrder < b->SpawnOrder;
+        });
+        return carried;
+    }
+
+    bool NeedsGuard(Party const& party, Enemy const& enemy, float gapYd)
+    {
+        if (enemy.Kind != UnitKind::Carried || !enemy.GuardCaster || !enemy.Health || enemy.NoDamage)
+            return false;
+        bool boss = false;
+        for (Enemy const& other : party.Enemies)
+        {
+            if (!other.Health || other.NoDamage)
+                continue;
+            if (other.Kind == UnitKind::Priority)
+                return false;
+            if (other.Kind != UnitKind::Boss)
+                continue;
+            boss = true;
+            if (std::hypot(other.X - enemy.X, other.Y - enemy.Y) - other.CombatReach - enemy.CombatReach <= gapYd)
+                return false;
+        }
+        return boss;
     }
 
     std::vector<Enemy const*> SplitBosses(Party const& party, Enemy const& focus, float gapYd)
@@ -232,6 +276,58 @@ namespace BotTargetPlan
                     return &reach;
             return nullptr;
         }
+    }
+
+    float CastHarmPct(Enemy const& enemy, float liveSec)
+    {
+        if (enemy.CastLossPct <= 0.0f || enemy.CastPeriodSec <= 0.0f)
+            return 0.0f;
+        constexpr float Spread[] = { 0.7f, 0.85f, 1.0f, 1.15f, 1.3f };
+        float casts = 0.0f;
+        for (float const spread : Spread)
+            if (float const live = liveSec * spread; live >= enemy.NextCastSec)
+                casts += std::min(1.0f + std::floor((live - enemy.NextCastSec) / enemy.CastPeriodSec), float(std::max(enemy.CastMaxStacks, 1u)));
+        return enemy.CastLossPct * casts / float(std::size(Spread));
+    }
+
+    bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, Config const& config)
+    {
+        float const lostSec = arrivalSec >= 0.0f ? std::min(2.0f * walkSec, arrivalSec) : 2.0f * walkSec;
+        float const lossPct = lostSec * config.FightLossPctPerEnemySec * float(std::max(fighting, 1u));
+        return CastHarmPct(enemy, walkSec + killSec) + lossPct
+            < CastHarmPct(enemy, waitSec + std::min(walkSec, config.StackWalkSec) + killSec);
+    }
+
+    Watched Lane::Watch(ObjectGuid enemy, uint64 health, uint32 nowMs)
+    {
+        constexpr uint32 SampleMs = 1000;
+        constexpr uint32 StaleMs = 10000;
+        constexpr float NewWeight = 0.4f;
+        std::erase_if(_state.Enemies, [&](auto const& entry) { return After(nowMs, entry.second.AtMs + StaleMs); });
+        auto const [itr, fresh] = _state.Enemies.try_emplace(enemy, Watched{ nowMs, nowMs, health, 0.0f });
+        Watched& watched = itr->second;
+        if (uint32 const ms = nowMs - watched.AtMs; !fresh && ms >= SampleMs)
+        {
+            float const loss = health < watched.Health ? float(double(watched.Health - health) * 1000.0 / double(ms)) : 0.0f;
+            watched.LossPerSec = watched.AtMs == watched.SinceMs ? loss : watched.LossPerSec + NewWeight * (loss - watched.LossPerSec);
+            watched.AtMs = nowMs;
+            watched.Health = health;
+        }
+        return watched;
+    }
+
+    ObjectGuid Lane::PriorityOf(ObjectGuid party) const
+    {
+        auto const itr = _state.Priority.find(party);
+        return itr == _state.Priority.end() ? ObjectGuid::Empty : itr->second;
+    }
+
+    void Lane::SetPriority(ObjectGuid party, ObjectGuid enemy)
+    {
+        if (enemy.IsEmpty())
+            _state.Priority.erase(party);
+        else
+            _state.Priority[party] = enemy;
     }
 
     std::vector<Order> Plan(Snapshot const& snapshot, Lane const& lane, Config const& config)
@@ -329,27 +425,105 @@ namespace BotTargetPlan
                         nearestGap = gap;
                     }
                 }
-                if (away)
+                // Only while a ranged dealer can take the add: a party of melee dealers walks to it.
+                bool const rangedTakes = std::any_of(party.Dealers.begin(), party.Dealers.end(), [&](Dealer const& dealer)
+                {
+                    return dealer.Role == MemberRole::Dealer && dealer.Ranged && dealer.Alive && ReachOf(dealer, focus->Guid)
+                        && !Refused(lane, dealer.Bot, focus->Guid, now);
+                });
+                if (away && rangedTakes)
                     meleeFocus = nearest;
             }
             auto const meleeStays = [&](Dealer const& dealer) { return meleeFocus && !dealer.Ranged; };
             uint32 const maxPerAdd = focus && focus->Kind == UnitKind::Priority ? std::min(config.MaxPerAdd, config.MaxPerAddWhileFocusAdd)
                 : config.MaxPerAdd;
             std::set<ObjectGuid> taken;
+            // A kill-first creature beside the stand's priority enemy: the dealers on it stay, and as many join as the area damage is
+            // short of having it dead before its second cast.
+            std::map<ObjectGuid, ObjectGuid> shared;
+            for (Enemy const& enemy : party.Enemies)
+            {
+                if (!party.Trash || enemy.Kind != UnitKind::Priority || enemy.Away || enemy.SecondCastSec <= 0.0f || enemy.NoDamage || !enemy.Health)
+                    continue;
+                float const strikes = std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
+                double ordered = 0.0;
+                std::vector<Dealer const*> candidates;
+                std::vector<double> strikesOf;
+                for (Dealer const* dealer : free)
+                {
+                    if (shared.count(dealer->Bot) || !ReachOf(*dealer, enemy.Guid) || Refused(lane, dealer->Bot, enemy.Guid, now))
+                        continue;
+                    double const rate = double(rateOf(*dealer) * strikes);
+                    if (Order const* const open = lane.OpenOrderOf(dealer->Bot); open && open->Target == enemy.Guid && open->Party == party.Guid)
+                    {
+                        shared[dealer->Bot] = enemy.Guid;
+                        ordered += rate;
+                        continue;
+                    }
+                    candidates.push_back(dealer);
+                    strikesOf.push_back(rate);
+                }
+                double const area = BotPriorityEnemy::AreaOn(double(enemy.AreaPerSec), double(enemy.OwnPerSec), ordered);
+                double const need = BotPriorityEnemy::Missing(double(enemy.Health), area, double(enemy.SecondCastSec - config.ShareReactSec)) - ordered;
+                for (std::size_t const i : BotPriorityEnemy::Fewest(strikesOf, need))
+                    shared[candidates[i]->Bot] = enemy.Guid;
+            }
+            std::size_t const maxGuards = party.Trash && party.HasPriority
+                ? std::max<std::size_t>(1, std::size_t(float(free.size()) * config.MaxGuardShare)) : free.size();
+            std::size_t guarding = 0;
             // A guard caster: the melee dealer with an interrupt on it keeps it, else the nearest one.
             std::vector<Enemy const*> guards;
             for (Enemy const& enemy : party.Enemies)
-                if (enemy.Kind == UnitKind::Guard && enemy.Health && !enemy.NoDamage)
+                if ((enemy.Kind == UnitKind::Guard && enemy.Health && !enemy.NoDamage) || NeedsGuard(party, enemy, config.CarriedGuardGapYd))
                     guards.push_back(&enemy);
             std::sort(guards.begin(), guards.end(), [](Enemy const* a, Enemy const* b) { return a->SpawnOrder < b->SpawnOrder; });
+            // The casters that stand off from the tank: a first kicker each, then the second ones. A kicker on its caster keeps it.
+            std::size_t const maxAway = BotCasterEscort::MaxAway(free.size());
+            std::size_t escorting = 0;
+            for (uint8 round = 0; round < BotCasterEscort::MAX_ESCORTS; ++round)
+                for (Enemy const* caster : guards)
+                {
+                    if (caster->Escorts <= round || escorting >= maxAway)
+                        continue;
+                    Dealer const* best = nullptr;
+                    int bestTier = 0;
+                    float bestYd = 0.0f;
+                    for (Dealer const* dealer : free)
+                    {
+                        Reach const* const reach = ReachOf(*dealer, caster->Guid);
+                        if (!reach || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
+                            continue;
+                        Order const* const open = lane.OpenOrderOf(dealer->Bot);
+                        int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : 1;
+                        if (!BotCasterEscort::InterruptServes(tier == 0, dealer->KickLeftMs, uint32(reach->DistanceYd / config.RunYdPerSec * 1000.0f)))
+                            continue;
+                        if (!best || tier < bestTier || (tier == bestTier && (reach->DistanceYd < bestYd
+                            || (reach->DistanceYd == bestYd && dealer->Bot < best->Bot))))
+                        {
+                            best = dealer;
+                            bestTier = tier;
+                            bestYd = reach->DistanceYd;
+                        }
+                    }
+                    if (!best)
+                        continue;
+                    taken.insert(best->Bot);
+                    shared.erase(best->Bot);
+                    give(*best, *caster, TargetRole::Escort, uint8(round + 1), 0, 0.0f);
+                    ++escorting;
+                }
             for (Enemy const* caster : guards)
             {
+                if (guarding >= maxGuards)
+                    break;
+                if (caster->Escorts)
+                    continue;
                 Dealer const* best = nullptr;
                 int bestTier = 0;
                 float bestYd = 0.0f;
                 for (Dealer const* dealer : free)
                 {
-                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now)
+                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || shared.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now)
                         || (!caster->Handler.IsEmpty() && dealer->Bot != caster->Handler))
                         continue;
                     Reach const* const reach = ReachOf(*dealer, caster->Guid);
@@ -369,6 +543,7 @@ namespace BotTargetPlan
                     continue;
                 taken.insert(best->Bot);
                 give(*best, *caster, TargetRole::Guard, 1, 0, 0.0f);
+                ++guarding;
             }
             for (Enemy const* add : walking)
             {
@@ -508,12 +683,82 @@ namespace BotTargetPlan
                         give(*pool[d], *split[on[d]], TargetRole::Focus, ++focusShare, 0, 0.0f);
                 }
             }
+            // The enemy a member takes: the focus when it reaches it; on trash the first creature by rank it reaches, or before a
+            // creature whose casts take no health from the party the first one away from the stack that is worth its walk.
+            std::vector<Enemy const*> ranked;
+            std::vector<Enemy const*> const carried = CarriedOf(party);
+            float freeRate = 0.0f;
+            if (party.Trash)
+            {
+                for (Enemy const& enemy : party.Enemies)
+                    if (enemy.Kind == UnitKind::Priority && !enemy.NoDamage && enemy.Health)
+                        ranked.push_back(&enemy);
+                std::sort(ranked.begin(), ranked.end(), [](Enemy const* a, Enemy const* b)
+                {
+                    return a->Rank != b->Rank ? a->Rank < b->Rank : a->SpawnOrder < b->SpawnOrder;
+                });
+                for (Dealer const* dealer : free)
+                    if (!taken.count(dealer->Bot))
+                        freeRate += rateOf(*dealer);
+            }
+            auto const targetOf = [&](Dealer const& dealer, Enemy const* wanted) -> Enemy const*
+            {
+                auto const open = [&](Enemy const& enemy) { return ReachOf(dealer, enemy.Guid) && !Refused(lane, dealer.Bot, enemy.Guid, now); };
+                if (!party.Trash)
+                {
+                    if (wanted && open(*wanted))
+                        return wanted;
+                    if (dealer.Role == MemberRole::Dealer && (!wanted || wanted->Kind != UnitKind::Priority))
+                        for (Enemy const* enemy : carried)
+                            if (open(*enemy))
+                                return enemy;
+                    return nullptr;
+                }
+                auto const share = shared.find(dealer.Bot);
+                // A rooted dealer breaks a prison it reaches, by rank (the tank's first), before one it cannot walk to.
+                if (dealer.Rooted)
+                    for (Enemy const* enemy : ranked)
+                        if (Reach const* const reach = enemy->Prison ? ReachOf(dealer, enemy->Guid) : nullptr; reach && reach->FromSpot
+                            && !Refused(lane, dealer.Bot, enemy->Guid, now))
+                            return enemy;
+                Enemy const* first = nullptr;
+                for (Enemy const* enemy : ranked)
+                    if (share != shared.end() ? enemy->Guid == share->second : enemy->SecondCastSec <= 0.0f && open(*enemy))
+                    {
+                        first = enemy;
+                        break;
+                    }
+                if (!first || first->Away || first->CastLossPct > 0.0f)
+                    return first;
+                float const focusRate = freeRate * std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
+                float beforeSec = 0.0f;     // until the creatures of the stack ranked before it are dead
+                for (Enemy const* enemy : ranked)
+                {
+                    float const killSec = focusRate > 0.0f ? float(enemy->Health) / focusRate : 0.0f;
+                    if (!enemy->Away)
+                    {
+                        if (enemy->SecondCastSec <= 0.0f)
+                            beforeSec += killSec;
+                        continue;
+                    }
+                    if (!open(*enemy) || enemy->CastLossPct <= 0.0f || killSec <= 0.0f)
+                        continue;
+                    // A dealer sent to it stays on it.
+                    if (Order const* const held = lane.OpenOrderOf(dealer.Bot); held && held->Target == enemy->Guid && held->Party == party.Guid)
+                        return enemy;
+                    float const waitSec = enemy->StackArrivalSec >= 0.0f ? std::min(beforeSec, enemy->StackArrivalSec) : beforeSec;
+                    if (WorthWalk(*enemy, ReachOf(dealer, enemy->Guid)->DistanceYd / config.RunYdPerSec, killSec, waitSec, enemy->StackArrivalSec,
+                            party.Fighting, config))
+                        return enemy;
+                }
+                return first;
+            };
             for (Dealer const* dealer : free)
             {
                 if (taken.count(dealer->Bot))
                     continue;
-                Enemy const* const own = meleeStays(*dealer) ? meleeFocus : focus;
-                if (own && !Refused(lane, dealer->Bot, own->Guid, now))
+                Enemy const* const own = targetOf(*dealer, meleeStays(*dealer) ? meleeFocus : focus);
+                if (own)
                     give(*dealer, *own, TargetRole::Focus, ++focusShare, 0, 0.0f);
                 else if (!focus && held)
                     give(*dealer, *held, TargetRole::Hold, 0, 0, 0.0f);
@@ -531,13 +776,13 @@ namespace BotTargetPlan
                     continue;
                 if (member->Role == MemberRole::Tank)
                 {
-                    if (!focus || Refused(lane, member->Bot, focus->Guid, now) || focus->Kind != UnitKind::Priority
-                        || (!member->Tanking.IsEmpty() && member->Tanking != focus->Guid))
+                    Enemy const* const own = targetOf(*member, focus);
+                    if (!own || own->Kind != UnitKind::Priority || (!member->Tanking.IsEmpty() && member->Tanking != own->Guid))
                         continue;
-                    give(*member, *focus, TargetRole::Focus, ++focusShare, 0, 0.0f);
+                    give(*member, *own, TargetRole::Focus, ++focusShare, 0, 0.0f);
                     continue;
                 }
-                if (!healerFocus || Refused(lane, member->Bot, healerFocus->Guid, now))
+                if (!healerFocus || !ReachOf(*member, healerFocus->Guid) || Refused(lane, member->Bot, healerFocus->Guid, now))
                     continue;
                 give(*member, *healerFocus, TargetRole::Focus, ++focusShare, 0, 0.0f);
             }

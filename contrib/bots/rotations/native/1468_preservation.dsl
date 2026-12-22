@@ -28,6 +28,7 @@ include _shared/leaving_evoker.dsl
 
 # step 0: 351338 Quell
 include _kits/kick.dsl 351338 10
+include _kits/defend_periodic.dsl 363916
 # step 1: 363916 Obsidian Scales
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 363916 60
@@ -37,24 +38,24 @@ include _kits/defend_hp.dsl 363916 60 35
 include _kits/external_assigned.dsl 357170
 include _kits/external_deadly.dsl 357170
 when knows(357170) and ready(357170) and group_tank and group_tank_hp > 0 and target_projected_hp_pct <= 45 and not target_external_claimed -> cast 357170 group_tank
-# Item 1033: Rewind / Zephyr when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
-include _kits/group_cd.dsl 363534
+# Zephyr when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 include _kits/group_cd.dsl 374227
-# In a party (under 10 members) no stand puts three members under the deadly floor: Rewind when the party's projected
-# health loss within 6 s sums to 260 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
-# window: a healing cooldown, at Restoration Shaman's Healing Tide Totem threshold.
-include _kits/group_cd_party.dsl 363534 260
-# Zephyr 374227 the same way at 220 percent: a damage reduction cooldown, at Spirit Link Totem's threshold.
+# Rewind heals each member for a share of the damage it took in the last 5 seconds, so it follows the damage and never leads to it. In a
+# party (under 10 members): the damage of the last 5 seconds sums to 260 percent of a member's health; the logged evokers press
+# it at 280 to 420 percent. In a raid: five or more members at 70 percent or less.
+when knows(363534) and ready(363534) and in_combat and group_members < 10 and party_taken_pct(5000) >= 260 and not group_cooldown_claimed -> cast 363534
+when knows(363534) and ready(363534) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 70) >= 5 and not group_cooldown_claimed -> cast 363534
+# In a party no stand puts three members under the deadly floor: Zephyr on the party's projected health loss within 6 s
+# (`party_incoming_pct`, the health-scale projection), one per window.
+# It is a damage reduction cooldown: 220 percent, Spirit Link Totem's threshold.
 include _kits/group_cd_party.dsl 374227 220
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 when assigned_group_cooldown_spell == 359816 and ready(359816) and not group_cooldown_claimed -> cast_at 359816 at lowest_friend
-include _kits/group_cd_assigned.dsl 363534
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
 when knows(359816) and ready(359816) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast_at 359816 at lowest_friend
-include _kits/group_cd_raid.dsl 363534 70 5
 # The throughput cooldowns, unclaimed: Dream Flight on five or more members at 80 percent or less in a raid of ten or
 # more; Tip the Scales 370553 (the next empowered spell instant at its top rank) with Dream Breath 355936 ready, on
 # three or more members at 90 percent or less.
@@ -65,6 +66,8 @@ include _kits/dispel_assigned.dsl 360823
 # The healer's dispel (Naturalize) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(360823) and ready(360823) and in_combat and dispel_magic_poison -> cast 360823 dispel_magic_poison
+# Oppressing Roar 372048 with Overawe 374346 (a 30 yd cone ahead of the evoker): it removes an enrage from each enemy in it. Only while no member is endangered.
+when in_combat and knows(374346) and knows(372048) and ready(372048) and victim and target_dispellable(9) and target_distance <= 25 and not any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 372048 victim
 # Rewind: 3+ members at <= 30 percent.
 when knows(363534) and ready(363534) and count(party_members, hp_pct <= 30) >= 3 -> cast 363534
 

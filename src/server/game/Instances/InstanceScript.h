@@ -200,6 +200,7 @@ struct BotShelterEllipse
     float RadiusX = 0.0f;
     float RadiusY = 0.0f;
     uint32 Order = 0; // the shelter's place along the instance's path; ellipses of one shelter share it
+    ObjectGuid Effect; // the area effect (an areatrigger) this shelter consists of, empty for plain ground: no hazard to a member sheltering here
 };
 
 struct BotShelterState
@@ -212,6 +213,7 @@ struct BotShelterState
     };
 
     Phase phase = Phase::Calm;
+    bool running = true;    // false: the cycle waits for the first player to enter the area
     uint32 msUntilWind = 0; // until the next hazard starts; 0 while it is active
     uint32 msUntilCalm = 0; // until the coming or current hazard ends
     uint32 windMs = 0;      // how long one hazard lasts
@@ -252,6 +254,9 @@ class TC_GAME_API InstanceScript : public ZoneScript
         // The instance's sheltered hazard for the bot framework: true with \a out filled while the hazard's cycle runs,
         // false when the instance has none, it has not started or it has ended for good.
         virtual bool GetBotShelterState(BotShelterState& /*out*/) const { return false; }
+        // The milliseconds until the instance's script makes \a boss attackable, for the bot framework's pre-pull countdown;
+        // 0 when it is attackable or the script knows no moment.
+        virtual uint32 GetBotBossAttackableInMs(Creature const* /*boss*/) const { return 0; }
         void UpdateCombatResurrection(uint32 diff);
 
         // Used by the map's CannotEnter function.
@@ -326,8 +331,10 @@ class TC_GAME_API InstanceScript : public ZoneScript
         // a creature that is one of the instance's encounter bosses: a BossAI with a DungeonEncounter, a creature whose
         // object data names a boss id or a creature the encounter creature data maps to a boss id
         bool IsEncounterBoss(Creature const* creature) const;
-        // a creature registered as a minion of an encounter boss (LoadMinionData)
+        // a creature registered as a minion of an encounter boss (LoadMinionData) or summoned by one
         bool IsBossMinion(Creature const* creature) const;
+        // an enemy that takes neither Tyrannical nor Fortified, only the keystone level's scaling
+        virtual bool IsUnaffectedByKeystoneAffixes(Creature const* /*creature*/) const { return false; }
 
         // Achievement criteria additional requirements check
         // NOTE: not use this if same can be checked existed requirement types from AchievementCriteriaRequirementType

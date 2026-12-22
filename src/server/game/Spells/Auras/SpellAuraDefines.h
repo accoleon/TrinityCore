@@ -353,7 +353,7 @@ enum AuraType : uint32
     SPELL_AURA_SET_VIGNETTE                                 = 266,
     SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL                 = 267,
     SPELL_AURA_MOD_ARMOR_PCT_FROM_STAT                      = 268,
-    SPELL_AURA_MOD_IGNORE_TARGET_RESIST                     = 269,
+    SPELL_AURA_MOD_DAMAGE_DONE_TO_CASTER                    = 269,
     SPELL_AURA_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER           = 270,
     SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER                 = 271,
     SPELL_AURA_MOD_BLOCK_VALUE_PCT                          = 272,  // NYI

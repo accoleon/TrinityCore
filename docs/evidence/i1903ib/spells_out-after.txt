@@ -1,0 +1,54 @@
+escapes from Rotten Ground from 10 s on: spot outside the victim's reach 55 inside 222
+escape, left the reach, spot over 7 yd of a creature: 17 stays, 31 s (42%), median 2.0 s, longest 3.2
+    movement of [('hazard/UpdateCombatHazardAvoidance', 26.126000000000005), ('kick/kick_step_in', 4.7620000000000005)]
+    posture [('ground_turn', 29), ('take_spot_behind', 9), ('wander_wait', 6), ('melee', 5), ('geometry', 5), ('ground_walk', 5), ('behind_in_hazard', 2)]
+no escape in the 2.5 s before: 5 stays, 30 s (41%), median 2.5 s, longest 17.1
+    movement of [('hazard/UpdateCombatHazardAvoidance', 18.655), ('-', 11.311)]
+    posture [('ground_turn', 6), ('ground_walk', 6), ('take_spot_behind', 3), ('melee', 2), ('geometry', 2), ('wander_wait', 1)]
+escape, kept the reach, spot over 7 yd of a creature: 12 stays, 8 s (11%), median 0.5 s, longest 1.0
+    movement of [('hazard/UpdateCombatHazardAvoidance', 7.602), ('-', 0.5)]
+    posture [('ground_turn', 7), ('ground_walk', 5), ('behind_in_hazard', 2), ('wander_wait', 2), ('take_spot_behind', 2), ('melee', 1), ('geometry', 1)]
+escape, kept the reach, spot within 7 yd of a creature: 6 stays, 5 s (6%), median 0.8 s, longest 1.0
+    movement of [('-', 3.554), ('hazard/UpdateCombatHazardAvoidance', 1.0)]
+    posture [('ground_turn', 8), ('ground_walk', 5), ('wander_wait', 1)]
+(17.114, 'w1', 3, 'xb', 'Saedragliaxb', 109, 1797926404389, 42, 'no escape in the 2.5 s before')
+(8.272, 'w1', 3, 'xa', 'Saedragliaxa', 104, 1797926378740, 28, 'no escape in the 2.5 s before')
+(3.248, 'w1', 3, 'xc', 'Tuflashorxc', 112, 1797926448487, 10, 'escape, left the reach, spot over 7 yd of a creature')
+(3.248, 'w1', 3, 'xc', 'Tretrarreixc', 113, 1797926448487, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(3.248, 'w1', 3, 'xc', 'Saedragliaxc', 114, 1797926448487, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(2.633, 'w1', 3, 'xd', 'Tuflashorxd', 97, 1797926404851, 8, 'escape, left the reach, spot over 7 yd of a creature')
+(2.622, 'w1', 3, 'xd', 'Saedragliaxd', 99, 1797926389211, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(2.539, 'w1', 3, 'xd', 'Saedragliaxd', 99, 1797926373726, 15, 'no escape in the 2.5 s before')
+(2.117, 'w1', 3, 'xd', 'Tretrarreixd', 98, 1797926404851, 10, 'escape, left the reach, spot over 7 yd of a creature')
+(2.0469999999999997, 'w1', 3, 'xd', 'Tuflashorxd', 97, 1797926389211, 10, 'escape, left the reach, spot over 7 yd of a creature')
+(2.0469999999999997, 'w1', 3, 'xd', 'Tretrarreixd', 98, 1797926389211, 10, 'escape, left the reach, spot over 7 yd of a creature')
+(2.0380000000000003, 'w1', 3, 'xd', 'Saedragliaxd', 99, 1797926405446, 10, 'escape, left the reach, spot over 7 yd of a creature')
+(1.613, 'w1', 3, 'xa', 'Saedragliaxa', 104, 1797926403855, 8, 'escape, left the reach, spot over 7 yd of a creature')
+(1.541, 'w1', 3, 'xc', 'Saedragliaxc', 114, 1797926416759, 24, 'no escape in the 2.5 s before')
+escapes from Rotten Ground from 10 s on: spot outside the victim's reach 72 inside 163
+escape, kept the reach, spot over 7 yd of a creature: 4 stays, 36 s (46%), median 8.8 s, longest 17.0
+    movement of [('hazard/UpdateCombatHazardAvoidance', 35.515)]
+    posture [('take_spot_behind', 3), ('melee', 3), ('geometry', 3), ('ground_walk', 3), ('ground_turn', 3), ('wander_wait', 1)]
+escape, left the reach, spot over 7 yd of a creature: 17 stays, 26 s (34%), median 0.5 s, longest 8.3
+    movement of [('hazard/UpdateCombatHazardAvoidance', 26.133)]
+    posture [('ground_turn', 20), ('ground_walk', 9), ('take_spot_behind', 7), ('wander_wait', 6), ('behind_in_hazard', 5), ('melee', 4), ('geometry', 4)]
+no escape in the 2.5 s before: 2 stays, 8 s (11%), median 4.1 s, longest 7.7
+    movement of [('-', 8.23)]
+    posture [('ground_turn', 2), ('ground_walk', 2), ('take_spot_behind', 1), ('melee', 1), ('geometry', 1)]
+escape, kept the reach, spot within 7 yd of a creature: 5 stays, 8 s (10%), median 0.5 s, longest 3.6
+    movement of [('hazard/UpdateCombatHazardAvoidance', 7.633)]
+    posture [('ground_turn', 3), ('take_spot_behind', 1), ('melee', 1), ('geometry', 1), ('wander_wait', 1), ('ground_walk', 1)]
+(16.986, 'final', 4, 'ye', 'Saedragliaye', 119, 1797927090673, 38, 'escape, kept the reach, spot over 7 yd of a creature')
+(16.494999999999997, 'final', 4, 'ya', 'Saedragliaya', 99, 1797927020534, 32, 'escape, kept the reach, spot over 7 yd of a creature')
+(8.291, 'final', 4, 'yc', 'Tuflashoryc', 107, 1797927082722, 7, 'escape, left the reach, spot over 7 yd of a creature')
+(7.73, 'final', 4, 'yf', 'Saedragliayf', 124, 1797927103994, 29, 'no escape in the 2.5 s before')
+(3.601, 'final', 4, 'ye', 'Tuflashorye', 117, 1797927122066, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(3.601, 'final', 4, 'ye', 'Tretrarreiye', 118, 1797927122066, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(3.565, 'final', 4, 'ye', 'Tuflashorye', 117, 1797927103562, 8, 'escape, kept the reach, spot within 7 yd of a creature')
+(2.568, 'final', 4, 'yc', 'Tuflashoryc', 107, 1797927069632, 9, 'escape, kept the reach, spot within 7 yd of a creature')
+(1.543, 'final', 4, 'yc', 'Tretrarreiyc', 108, 1797927089470, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(1.53, 'final', 4, 'ye', 'Saedragliaye', 119, 1797927123627, 11, 'escape, left the reach, spot over 7 yd of a creature')
+(1.03, 'final', 4, 'ye', 'Saedragliaye', 119, 1797927122066, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(1.0230000000000001, 'final', 4, 'yb', 'Tuflashoryb', 102, 1797927066107, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(1.018, 'final', 4, 'yb', 'Tuflashoryb', 102, 1797927069284, 9, 'escape, kept the reach, spot over 7 yd of a creature')
+(1.016, 'final', 4, 'yc', 'Tretrarreiyc', 108, 1797927070148, 7, 'escape, kept the reach, spot over 7 yd of a creature')

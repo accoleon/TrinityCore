@@ -1,0 +1,30 @@
++24 237 s, deaths []
+   33.5 volleys [2, 3, 3] starts [0.0, 2.2, 4.4] | short: [(1, ['Brewmaster', 'Restoration'])] hitTypes {1: 8} members {'Brewmaster': 2, 'Restoration': 2, 'Outlaw': 2, 'Feral': 2}
+   78.3 volleys [3, 2, 3] starts [0.0, 2.2, 4.5] | short: [(2, ['Brewmaster', 'Feral'])] hitTypes {1: 8} members {'Brewmaster': 2, 'Feral': 2, 'Restoration': 2, 'Outlaw': 1, 'Arms': 1}
+   119.2 volleys [2, 3, 3] starts [0.0, 2.3, 4.5] | short: [(1, ['Outlaw', 'Restoration'])] hitTypes {1: 8} members {'Outlaw': 1, 'Restoration': 3, 'Feral': 2, 'Arms': 2}
+   159.3 volleys [3, 2, 2, 1] starts [0.0, 2.2, 4.4, 5.7] | short: [(2, ['Restoration', 'Brewmaster']), (3, ['Restoration', 'Arms']), (4, ['Brewmaster'])] hitTypes {1: 8} members {'Restoration': 3, 'Feral': 1, 'Brewmaster': 3, 'Arms': 1}
+   199.5 volleys [2, 3, 2, 1] starts [0.0, 2.1, 4.4, 5.4] | short: [(1, ['Brewmaster', 'Feral']), (3, ['Arms', 'Restoration']), (4, ['Brewmaster'])] hitTypes {1: 8} members {'Brewmaster': 3, 'Feral': 1, 'Restoration': 2, 'Outlaw': 1, 'Arms': 1}
++25 265 s, deaths []
+   32.5 volleys [2, 3, 2, 1] starts [0.0, 2.2, 4.3, 5.4] | short: [(1, ['Guardian', 'Restoration']), (3, ['Arms', 'Subtlety']), (4, ['Guardian'])] hitTypes {1: 8} members {'Guardian': 2, 'Restoration': 2, 'Arms': 2, 'Subtlety': 2}
+   72.6 volleys [2, 3, 3] starts [0.0, 2.2, 4.4] | short: [(1, ['Subtlety', 'Frost'])] hitTypes {1: 8} members {'Subtlety': 3, 'Frost': 2, 'Restoration': 2, 'Arms': 1}
+   112.7 volleys [2, 3, 3] starts [0.0, 2.1, 4.4] | short: [(1, ['Frost', 'Guardian'])] hitTypes {1: 8} members {'Frost': 2, 'Guardian': 1, 'Arms': 1, 'Subtlety': 2, 'Restoration': 2}
+   156.4 volleys [2, 3, 2, 1] starts [0.0, 2.3, 4.4, 6.2] | short: [(1, ['Frost', 'Subtlety']), (3, ['Frost', 'Subtlety']), (4, ['Guardian'])] hitTypes {1: 7, 10: 1} members {'Frost': 2, 'Subtlety': 3, 'Restoration': 1, 'Guardian': 2}
+   196.8 volleys [2, 3, 3] starts [0.0, 2.1, 4.4] | short: [(1, ['Subtlety', 'Frost'])] hitTypes {1: 8} members {'Subtlety': 3, 'Frost': 2, 'Guardian': 1, 'Arms': 1, 'Restoration': 1}
+   236.9 volleys [2, 3, 3] starts [0.0, 2.2, 4.4] | short: [(1, ['Guardian', 'Restoration'])] hitTypes {1: 8} members {'Guardian': 2, 'Restoration': 3, 'Arms': 2, 'Frost': 1}
++23 209 s, deaths []
+   32.7 volleys [2, 3, 3] starts [0.0, 2.2, 4.3] | short: [(1, ['Subtlety', 'Holy'])] hitTypes {1: 8} members {'Subtlety': 2, 'Holy': 1, 'Arms': 1, 'Guardian': 2, 'Elemental': 2}
+   72.8 volleys [2, 1, 2, 1, 3] starts [0.0, 1.1, 2.2, 3.3, 4.4] | short: [(1, ['Arms', 'Guardian']), (2, ['Elemental']), (3, ['Arms', 'Guardian']), (4, ['Elemental'])] hitTypes {1: 9} members {'Arms': 3, 'Guardian': 3, 'Elemental': 2, 'Holy': 1}
+   113.0 volleys [2, 3, 3] starts [0.0, 2.1, 4.4] | short: [(1, ['Holy', 'Elemental'])] hitTypes {1: 8} members {'Holy': 2, 'Elemental': 3, 'Subtlety': 1, 'Guardian': 2}
+   152.9 volleys [3, 2, 3] starts [0.0, 2.1, 4.4] | short: [(2, ['Guardian', 'Subtlety'])] hitTypes {1: 8} members {'Subtlety': 2, 'Arms': 2, 'Guardian': 3, 'Holy': 1}
+   193.0 volleys [2, 3, 3] starts [0.0, 2.2, 4.7] | short: [(1, ['Holy', 'Guardian'])] hitTypes {1: 8} members {'Holy': 3, 'Guardian': 3, 'Arms': 1, 'Elemental': 1}
++22 192 s, deaths []
+   30.9 volleys [3, 2, 3] starts [0.0, 2.2, 4.4] | short: [(2, ['Havoc', 'Guardian'])] hitTypes {1: 8} members {'Arms': 2, 'Havoc': 2, 'Guardian': 3, 'Subtlety': 1}
+   71.4 volleys [3, 2, 3] starts [0.0, 2.3, 4.4] | short: [(2, ['Subtlety', 'Restoration'])] hitTypes {1: 8} members {'Arms': 2, 'Guardian': 1, 'Restoration': 3, 'Subtlety': 2}
+   115.0 volleys [3, 3, 2, 1] starts [0.0, 2.3, 4.6, 5.6] | short: [(3, ['Subtlety', 'Havoc']), (4, ['Guardian'])] hitTypes {1: 9} members {'Arms': 1, 'Havoc': 3, 'Subtlety': 3, 'Guardian': 2}
+   155.3 volleys [3, 2, 3] starts [0.0, 2.3, 4.4] | short: [(2, ['Subtlety', 'Havoc'])] hitTypes {1: 8} members {'Guardian': 2, 'Subtlety': 3, 'Havoc': 3}
++21 206 s, deaths []
+   33.6 volleys [3, 3, 3] starts [0.0, 2.2, 4.4] | short: [] hitTypes {1: 9} members {'Arms': 3, 'Blood': 1, 'Holy': 3, 'Subtlety': 1, 'Elemental': 1}
+   73.6 volleys [2, 1, 2, 1, 2] starts [0.0, 1.1, 2.3, 3.3, 4.5] | short: [(1, ['Subtlety', 'Arms']), (2, ['Elemental']), (3, ['Subtlety', 'Blood']), (4, ['Elemental']), (5, ['Subtlety', 'Blood'])] hitTypes {1: 8} members {'Subtlety': 3, 'Arms': 1, 'Elemental': 2, 'Blood': 2}
+   114.2 volleys [3, 3, 3] starts [0.0, 2.1, 4.7] | short: [] hitTypes {1: 9} members {'Blood': 3, 'Holy': 2, 'Elemental': 3, 'Subtlety': 1}
+   154.2 volleys [3, 3, 3] starts [0.0, 2.2, 4.5] | short: [] hitTypes {1: 9} members {'Blood': 2, 'Subtlety': 3, 'Arms': 2, 'Holy': 1, 'Elemental': 1}
+   194.2 volleys [3, 2, 3] starts [0.0, 2.4, 4.4] | short: [(2, ['Holy', 'Elemental'])] hitTypes {1: 8} members {'Arms': 2, 'Blood': 2, 'Subtlety': 1, 'Holy': 1, 'Elemental': 2}

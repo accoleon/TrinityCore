@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 264 AND rotation LIKE '%when knows(5394) and has_aura(1267089) and in_combat and group_members < 10 and not has_aura(378081) and any(party_members%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 264 AND rotation LIKE '%when knows(61295) and ready(61295) and in_combat and group_members < 10 and not has_aura(73685) and not has_aura(378081) and any(party_members%'" == 1
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name = 'boss_the_hoardmonger' AND event_id = 2" == 2
+log "failed Validate|did not pass Validate" == 52

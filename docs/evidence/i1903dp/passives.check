@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_21_09_world_resto_shaman_passives.sql'" == 1
+db world "SELECT GROUP_CONCAT(ScriptName ORDER BY ScriptName) FROM spell_script_names WHERE spell_id = 77472" == spell_sha_coalescing_water,spell_sha_deluge,spell_sha_healing_wave,spell_sha_resto_cast_time_log
+db world "SELECT CONCAT(SpellFamilyName,'/',SpellFamilyMask1,'/',SpellFamilyMask2,'/',AttributesMask) FROM spell_proc WHERE SpellId = 378270" == 11/4112/16/2
+db world "SELECT CONCAT(SpellFamilyMask2,'/',ProcFlags,'/',SpellPhaseMask,'/',AttributesMask) FROM spell_proc WHERE SpellId = 382309" == 65552/17408/2/0
+db world "SELECT GROUP_CONCAT(CONCAT(spell_id,':',ScriptName) ORDER BY spell_id) FROM spell_script_names WHERE ScriptName IN ('spell_sha_healing_tide_totem','spell_sha_totem_group_heal','spell_sha_poison_cleansing_totem','spell_sha_tidecallers_guard','spell_sha_earthliving_heal')" == 108280:spell_sha_healing_tide_totem,114942:spell_sha_totem_group_heal,382024:spell_sha_earthliving_heal,403922:spell_sha_poison_cleansing_totem,457481:spell_sha_tidecallers_guard,458357:spell_sha_totem_group_heal
+db world "SELECT Spell FROM creature_template_spell WHERE CreatureID = 5923 AND `Index` = 0" == 383014
+log DBErrors.log "spell_sha_(healing_wave|healing_tide_totem|totem_group_heal|poison_cleansing_totem|tidecallers_guard|earthliving_heal|ascendance_restoration|deeply_rooted_elements|primal_tide_core|whirling_water|healing_rain)" == 0
+log DBErrors.log "(Spell|spell|SpellId|Id)[: ]+(77472|108280|114942|458357|382024|403922|457481|378270|382045|114052|383014)([^0-9]|$)" == 0
+log Server.log "script `spell_sha_" == 0

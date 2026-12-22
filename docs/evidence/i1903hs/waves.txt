@@ -1,0 +1,70 @@
+## control
+ra: recorded to 75 s | Healing Tide 0.2, Spirit Link 23.5 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 55 | healing 0-60 s 26.3M | lost 25.8M
+rb: recorded to 75 s | Spirit Link 29.7, Healing Tide 44.1 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 56 | healing 0-60 s 20.5M | lost 20.0M
+rc: recorded to 75 s | Healing Tide 2.7, Spirit Link 19.9 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 4 | healing 0-60 s 31.9M | lost 31.8M
+rd: recorded to 58 s | Spirit Link 23.1, Healing Tide 30.3 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 58 | healing 0-60 s 27.3M | lost 27.3M
+re: recorded to 49 s | none used | ready at 60 s: Healing Tide, Spirit Link | deaths none | lowest member but the tank 0-75 s 53 | healing 0-60 s 10.0M | lost 10.1M
+rf: recorded to 19 s | Spirit Link 18.4 | ready at 60 s: Healing Tide | deaths none | lowest member but the tank 0-75 s 79 | healing 0-60 s 4.0M | lost 3.7M
+## new
+ta: recorded to 75 s | Healing Tide 36.7 | ready at 60 s: Spirit Link | deaths none | lowest member but the tank 0-75 s 40 | healing 0-60 s 22.8M | lost 22.2M
+tb: recorded to 75 s | Spirit Link 22.2 | ready at 60 s: Healing Tide | deaths none | lowest member but the tank 0-75 s 18 | healing 0-60 s 29.1M | lost 30.0M
+tc: recorded to 75 s | Healing Tide 26.7 | ready at 60 s: Spirit Link | deaths none | lowest member but the tank 0-75 s 29 | healing 0-60 s 33.6M | lost 32.7M
+td: recorded to 75 s | Healing Tide 37.8 | ready at 60 s: Spirit Link | deaths none | lowest member but the tank 0-75 s 43 | healing 0-60 s 29.9M | lost 29.6M
+te: recorded to 75 s | Healing Tide 46.7 | ready at 60 s: Spirit Link | deaths none | lowest member but the tank 0-75 s 35 | healing 0-60 s 19.5M | lost 18.6M
+tf: recorded to 75 s | Healing Tide 31.5 | ready at 60 s: Spirit Link | deaths ['Tufla -1'] | lowest member but the tank 0-75 s 18 | healing 0-60 s 27.8M | lost 29.0M
+
+per 5 s, medians of the parties recorded that far: control: n, healing M, lost M, lowest | new: n, healing M, lost M, lowest
+-15..-10 6   0.3   0.5   90 | 6   0.2   0.3   73
+-10..-5  6   0.7   0.6   69 | 6   0.6   1.2   54
+ -5..0   6   0.7   0.7   66 | 6   1.1   1.2   46
+  0..5   6   0.8   0.6   75 | 6   0.9   0.7   80
+  5..10  6   0.9   0.9   77 | 6   0.9   0.6   77
+ 10..15  6   0.8   0.7   88 | 6   0.9   1.0   84
+ 15..20  5   1.3   1.6   85 | 6   1.5   1.5   78
+ 20..25  5   1.3   1.0   79 | 6   1.8   1.8   80
+ 25..30  5   2.2   2.2   70 | 6   2.0   2.2   79
+ 30..35  5   1.9   1.7   75 | 6   3.4   3.2   75
+ 35..40  5   2.9   2.6   76 | 6   2.8   3.0   71
+ 40..45  5   1.8   2.1   76 | 6   2.4   2.5   77
+ 45..50  4   2.5   3.0   76 | 6   2.6   2.5   80
+ 50..55  4   4.2   4.5   59 | 6   2.7   4.0   58
+ 55..60  3   2.7   2.2   58 | 6   4.0   3.0   55
+ 60..65  3   2.0   2.4   58 | 6   2.9   2.9   64
+ 65..70  3   1.7   1.4   81 | 6   2.0   1.0   76
+ 70..75  3   0.8   0.7   85 | 6   1.1   0.9   94
+
+#### stacked, from the first hit
+## before
+ra: recorded to 75 s | Healing Tide -1.2, Spirit Link 9.1 | ready at 60 s: none | deaths ['Viado 61'] | lowest member but the tank 0-75 s 5 | healing 0-60 s 49.3M | lost 50.4M
+rb: recorded to 75 s | Healing Tide -1.0, Spirit Link 9.4 | ready at 60 s: none | deaths ['Viado 67'] | lowest member but the tank 0-75 s 30 | healing 0-60 s 48.8M | lost 49.4M
+rc: recorded to 75 s | Healing Tide -1.1, Spirit Link 10.1 | ready at 60 s: none | deaths ['Kukok 63', 'Saedr 63', 'Viado 65', 'Tufla 66', 'Tretr 66', 'Kukok 67'] | lowest member but the tank 0-75 s 0 | healing 0-60 s 48.4M | lost 49.2M
+rd: recorded to 75 s | Healing Tide -0.2, Spirit Link 10.1 | ready at 60 s: none | deaths ['Kukok 62', 'Saedr 62', 'Tretr 63'] | lowest member but the tank 0-75 s 0 | healing 0-60 s 54.7M | lost 56.4M
+re: recorded to 75 s | Healing Tide -0.2, Spirit Link 10.4 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 27 | healing 0-60 s 49.9M | lost 51.1M
+rf: recorded to 75 s | Healing Tide -0.9, Spirit Link 10.0 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 19 | healing 0-60 s 51.5M | lost 52.0M
+## new
+ta: recorded to 75 s | Healing Tide 6.7, Spirit Link 57.8 | ready at 60 s: none | deaths ['Tufla 62'] | lowest member but the tank 0-75 s 0 | healing 0-60 s 46.1M | lost 46.5M
+tb: recorded to 75 s | Healing Tide 3.0, Spirit Link 51.3 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 14 | healing 0-60 s 46.1M | lost 47.8M
+tc: recorded to 75 s | Healing Tide 7.2, Spirit Link 53.6 | ready at 60 s: none | deaths ['Viado 66', 'Tufla 68', 'Tretr 68', 'Kukok 69', 'Saedr 69'] | lowest member but the tank 0-75 s 0 | healing 0-60 s 53.3M | lost 54.1M
+td: recorded to 75 s | Healing Tide 7.6, Spirit Link 53.2 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 20 | healing 0-60 s 49.9M | lost 50.7M
+te: recorded to 75 s | Healing Tide 11.3, Spirit Link 56.3 | ready at 60 s: none | deaths none | lowest member but the tank 0-75 s 33 | healing 0-60 s 53.3M | lost 52.8M
+tf: recorded to 75 s | Healing Tide 13.6, Spirit Link 59.1 | ready at 60 s: none | deaths ['Viado 48'] | lowest member but the tank 0-75 s 17 | healing 0-60 s 48.6M | lost 49.8M
+
+per 5 s, medians of the parties recorded that far: before: n, healing M, lost M, lowest | new: n, healing M, lost M, lowest
+-15..-10 6   0.0   0.0  100 | 6   0.0   0.0  100
+-10..-5  6   0.0   0.0  100 | 6   0.0   0.0  100
+ -5..0   6   0.0   0.0   96 | 6   0.0   0.0   97
+  0..5   6   2.6   2.7   88 | 6   2.9   2.9   81
+  5..10  6   2.7   2.7   76 | 6   3.1   2.6   77
+ 10..15  6   4.6   4.9   75 | 6   5.1   5.1   63
+ 15..20  6   3.2   3.1   81 | 6   2.5   2.3   84
+ 20..25  6   2.9   3.7   67 | 6   2.6   3.0   71
+ 25..30  6   3.9   3.8   69 | 6   3.7   3.6   64
+ 30..35  6   5.4   6.5   61 | 6   5.1   6.7   56
+ 35..40  6   7.9   8.7   34 | 6   8.5   8.4   32
+ 40..45  6   5.7   5.2   54 | 6   5.6   4.5   43
+ 45..50  6   3.4   2.7   80 | 6   2.7   2.7   64
+ 50..55  6   2.6   3.0   54 | 6   3.1   3.3   48
+ 55..60  6   5.0   5.2   32 | 6   4.2   4.4   38
+ 60..65  6   5.6   5.4   20 | 6   4.8   4.1   40
+ 65..70  6   2.4   2.4   79 | 6   2.7   2.5   68
+ 70..75  6   1.6   1.4  100 | 6   1.4   1.8   73

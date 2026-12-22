@@ -1,0 +1,25 @@
+log +25   n  17 soulcoil mean    0k any 0% mean-if-any 0k | in 22 s after a use 41% | uses 2 | all shields 3k = 0.00 max hp (1091k)
+log +24   n  13 soulcoil mean  165k any 46% mean-if-any 358k | in 22 s after a use 54% | uses 2 | all shields 187k = 0.18 max hp (1063k)
+log +23   n  15 soulcoil mean    0k any 0% mean-if-any 0k | in 22 s after a use 53% | uses 2 | all shields 0k = 0.00 max hp (917k)
+log +22   n  13 soulcoil mean    0k any 0% mean-if-any 0k | in 22 s after a use 31% | uses 1 | all shields 14k = 0.01 max hp (1058k)
+log +21   n  16 soulcoil mean    0k any 0% mean-if-any 0k | in 22 s after a use 25% | uses 1 | all shields 0k = 0.00 max hp (920k)
+logs 23-25 n  45 soulcoil mean   48k any 13% mean-if-any 358k | in 22 s after a use 49% | uses 6 | all shields 55k = 0.05 max hp (1025k)
+logs 21-25 n  74 soulcoil mean   29k any 8% mean-if-any 358k | in 22 s after a use 41% | uses 8 | all shields 36k = 0.03 max hp (1008k)
+ua        n  20 soulcoil mean   54k any 15% mean-if-any 363k | in 22 s after a use 15% | uses 2 | all shields 119k = 0.11 max hp (1160k)
+ub        n  28 soulcoil mean   71k any 21% mean-if-any 331k | in 22 s after a use 21% | uses 3 | all shields 130k = 0.12 max hp (1159k)
+uc        n  17 soulcoil mean   56k any 24% mean-if-any 240k | in 22 s after a use 41% | uses 2 | all shields 129k = 0.12 max hp (1200k)
+ud        n  11 soulcoil mean   28k any 9% mean-if-any 303k | in 22 s after a use 9% | uses 1 | all shields 47k = 0.04 max hp (1172k)
+ue        n  42 soulcoil mean  125k any 31% mean-if-any 404k | in 22 s after a use 55% | uses 6 | all shields 189k = 0.19 max hp (1049k)
+uf        n   6 soulcoil mean   36k any 17% mean-if-any 217k | in 22 s after a use 17% | uses 1 | all shields 86k = 0.08 max hp (1159k)
+ta        n  14 soulcoil mean    0k any 0% mean-if-any 0k | in 22 s after a use 0% | uses 0 | all shields 53k = 0.06 max hp (1141k)
+tb        n  42 soulcoil mean   83k any 36% mean-if-any 233k | in 22 s after a use 60% | uses 5 | all shields 118k = 0.11 max hp (1046k)
+tc        n  29 soulcoil mean   55k any 24% mean-if-any 229k | in 22 s after a use 41% | uses 3 | all shields 98k = 0.14 max hp (940k)
+td        n  15 soulcoil mean   38k any 13% mean-if-any 286k | in 22 s after a use 13% | uses 1 | all shields 88k = 0.09 max hp (960k)
+te        n  15 soulcoil mean   96k any 53% mean-if-any 181k | in 22 s after a use 53% | uses 3 | all shields 141k = 0.14 max hp (1062k)
+tf        n  20 soulcoil mean   78k any 30% mean-if-any 259k | in 22 s after a use 35% | uses 2 | all shields 143k = 0.13 max hp (1128k)
+ours +24  n 124 soulcoil mean   79k any 23% mean-if-any 350k | in 22 s after a use 33% | uses 15 | all shields 139k = 0.13 max hp (1129k)
+ours +20  n 135 soulcoil mean   64k any 28% mean-if-any 228k | in 22 s after a use 40% | uses 14 | all shields 110k = 0.12 max hp (1038k)
+logs 23-25 [('Soulcoil Barrier', 1307578, 47.8), ('Condensation', 1300642, 4.9), ('Wind Barrier', 457387, 1.4), ('Frost Shield', 207203, 1.2), ('Saved by the Light', 157128, 0.1)]
+logs 21-25 [('Soulcoil Barrier', 1307578, 29.0), ('Condensation', 1300642, 3.0), ('Exhilarating Execution', 428488, 1.6), ('Wind Barrier', 457387, 0.8), ('Rune of Void-Tainted Shell', 1287955, 0.8), ('Frost Shield', 207203, 0.7), ('Saved by the Light', 157128, 0.0)]
+ours +24 [(1307578, 1307578, 79.1), (386208, 386208, 23.6), (385787, 385787, 13.6), (1267220, 1267220, 11.2), (457387, 457387, 6.1), (1300642, 1300642, 5.0)]
+ours +20 [(1307578, 1307578, 64.2), (385787, 385787, 22.3), (457387, 457387, 6.9), (1300642, 1300642, 6.2), (1267220, 1267220, 6.2), (386208, 386208, 3.8)]

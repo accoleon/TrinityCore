@@ -1,0 +1,4 @@
+log "Missing name" == 0
+log "FATAL" == 0
+log "ASSERT" == 0
+db "select count(*) from characters where name regexp '^(Viadok|Kukokarn|Tuflashor|Tretrarrei|Saedraglia)[xy][a-f]$'" == 0

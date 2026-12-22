@@ -829,6 +829,7 @@ enum CharacterDatabaseStatements : uint32
     // polygon topology, never that a crossing survives in-game.
     CHAR_SEL_BOT_NAV_LINKS,
     CHAR_SEL_BOT_DUNGEON_GATES,
+    CHAR_SEL_BOT_DUNGEON_GATE_STAGES,
     CHAR_SEL_BOT_DUNGEON_BOONS,
     CHAR_SEL_BOT_DUNGEON_KILL_FIRST,
     // Bots (local): the guide's carried-creature kill order per carry boss (`bot_dungeon_carry_kill`).
@@ -853,6 +854,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_ENCOUNTER_TANKS,
     CHAR_SEL_BOT_ENCOUNTER_TANK_SOAKS,
     CHAR_SEL_BOT_ENCOUNTER_STILL_HOMES,
+    CHAR_SEL_BOT_ENCOUNTER_TANK_ATS,
     CHAR_SEL_BOT_ENCOUNTER_STAND_PAIRS,
 
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry

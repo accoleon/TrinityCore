@@ -1,0 +1,6 @@
+n1 ga 1 creatures on members 2 {'member_proc': 2} engaged 12 tank never hit by e 0
+n1 gb 1 creatures on members 0 {} engaged 10 tank never hit by e 0
+n1 gb 2 creatures on members 4 {'member_first_then_tank': 1, 'tank_hit_first': 3} engaged 6 tank never hit by e 0
+n1 gc 1 creatures on members 0 {} engaged 11 tank never hit by e 0
+n1 gd 1 creatures on members 0 {} engaged 11 tank never hit by e 0
+[((1, 'member_proc'), 2), ((2, 'member_first_then_tank'), 1), ((2, 'tank_hit_first'), 3)]

@@ -1,0 +1,13 @@
+$ (cd docs/evidence/i1903eb; python3 ours_hit.py r20.sqlite 50)
+268 5 {'original': 651142.0, 'clean': 0.0, 'absorbed': 275106.0, 'damage_mult': 1.0, 'vers_dr': 0.0, 'armor': 0.0, 'max_hp': 1465728.0, 'health_mult': 1.0, 'health_removed': 377071.0}
+    [('-', 5)]
+264 5 {'original': 623670.0, 'clean': 0.0, 'absorbed': 68739.0, 'damage_mult': 1.0, 'vers_dr': 0.0, 'armor': 0.0, 'max_hp': 1145650.0, 'health_mult': 1.0, 'health_removed': 553153.0}
+    [('-', 5)]
+103 5 {'original': 649213.0, 'clean': 0.0, 'absorbed': 12832.0, 'damage_mult': 1.0, 'vers_dr': 0.0, 'armor': 0.0, 'max_hp': 1495483.0, 'health_mult': 1.0, 'health_removed': 649213.0}
+    [('-', 5)]
+71 5 {'original': 689105.0, 'clean': 0.0, 'absorbed': 0.0, 'damage_mult': 1.0, 'vers_dr': 0.0, 'armor': 0.0, 'max_hp': 1099934.0, 'health_mult': 1.0, 'health_removed': 682404.0}
+    [('-', 5)]
+260 5 {'original': 330823.0, 'clean': 0.0, 'absorbed': 0.0, 'damage_mult': 1.0, 'vers_dr': 0.0, 'armor': 0.0, 'max_hp': 1049884.0, 'health_mult': 1.0, 'health_removed': 322816.0}
+    [('-', 5)]
+{"source": "The Hoardmonger", "source_guid": "Creature-0-1-2825-0-241812-00000000F4", "source_entry": 241812, "spell": 1234681, "school": 1, "kind": "spell", "outcome": "normal", "original": 703029, "damage": 703029, "damage_mult": 1, "health_mult": 1, "health_removed": 703029, "overkill": 0, "absorbed": 0, "absorbs": "", "blocked": 0, "resisted": 0, "staggered": 0, "hp": 396905, "max_hp": 1099934, "killed": false}
+exit 0

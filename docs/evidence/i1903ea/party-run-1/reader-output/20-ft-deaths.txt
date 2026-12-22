@@ -1,0 +1,13 @@
+$ (cd docs/evidence/i1903ft; python3 deaths.py r20.sqlite:50)
+15 pulls that ended in a wipe; deaths of the four: first {'Outlaw': 2, 'Feral': 5, 'Resto': 1, 'Arms': 7}, all {'Outlaw': 12, 'Feral': 15, 'Resto': 16, 'Arms': 19}
+== Resto: first death 1; killing hit {'1241214': 1}
+   last 10 s, share of maximum health a first death: 
+   Astral Shift: {'ready': 1}
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903ft/deaths.py", line 43, in <module>
+    print(f"   maximum health median {st.median(mx[s]) / 1e3:.0f}k")
+                                      ~~~~~~~~~^^^^^^^
+  File "/home/accoleon/.local/share/uv/python/cpython-3.15.2-linux-x86_64-gnu/lib/python3.15/statistics.py", line 344, in median
+    raise StatisticsError("no median for empty data")
+statistics.StatisticsError: no median for empty data
+exit 1

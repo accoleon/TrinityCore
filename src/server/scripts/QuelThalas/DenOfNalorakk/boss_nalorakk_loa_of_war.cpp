@@ -92,12 +92,22 @@ constexpr Milliseconds ENERGY_TICK  = 480ms; // 1 energy per tick: 100 energy = 
 constexpr int32 ENERGY_MAUL_1       = 12;
 constexpr int32 ENERGY_ROAR         = 48;
 constexpr int32 ENERGY_MAUL_2       = 83;
-// Fury of the War God activates the settled Echoes one at a time, this far apart (video B 28:23.0-28:25.5).
-constexpr Milliseconds FURY_ACTIVATION_GAP = 500ms;
-// The channel lasts until the last activated Echo has resolved, at most this much per Echo (12 s for 6, 24 s for 12).
+// How Fury of the War God sends the settled Echoes: the first one FirstActivation after the headbutt lands, one every Gap,
+// each charging at ChargeSpeedRate times a player's base run; the channel ends Tail after the last one has resolved.
+struct FuryPace
+{
+    Milliseconds AuraDelay;         // 1243002 comes this long after the headbutt (1243011) starts
+    Milliseconds FirstActivation;
+    Milliseconds Gap;
+    Milliseconds Tail;
+    float ChargeSpeedRate;
+};
+// Normal (video B 28:23.0-28:25.5).
+constexpr FuryPace FURY_PACE_NORMAL = { 0ms, 0ms, 500ms, 0ms, 1.0f };
+// Mythic and Mythic Keystone, from logged runs: about 10 s with 6 Echoes and 16 s with 12.
+constexpr FuryPace FURY_PACE_MYTHIC = { 1s, 3s, 1s, 700ms, 2.0f };
+// The channel lasts until the last activated Echo has resolved, at most this much per Echo and the first one's wait.
 constexpr Milliseconds FURY_CAP_PER_ECHO = 2s;
-// An Echo charges at a player's base run (rate 1.0).
-constexpr float ECHO_CHARGE_SPEED_RATE = 1.0f;
 // A Mythic cycle step that cannot start this long after its time is skipped.
 constexpr Milliseconds MYTHIC_STEP_GIVE_UP = 5s;
 
@@ -114,7 +124,8 @@ enum NalorakkEvents : uint32
     EVENT_FORCEFUL_ROAR,
     EVENT_END_FURY,
     EVENT_FURY_CHECK,
-    EVENT_FURY_ACTIVATE
+    EVENT_FURY_ACTIVATE,
+    EVENT_FURY_AURA
 };
 
 enum EchoStates : uint8
@@ -126,12 +137,13 @@ enum EchoStates : uint8
 
 constexpr float ECHO_INTERCEPT_RANGE = 3.5f;
 constexpr float ECHO_REACH_RANGE     = 4.0f;
-// Spectral Slash strikes a player touching an Echo: within this many yards beyond both bodies (the Echo's combat reach
-// is its model's 2 yd at display scale 2), from a mark bearer still standing on the Echo it dropped onward.
-constexpr float ECHO_SLASH_RANGE     = 2.0f;
-constexpr Milliseconds ECHO_SLASH_FIRST = 2s;    // after the Echo stops
-constexpr Milliseconds ECHO_SLASH_POLL  = 500ms; // how often a stopped Echo looks for a player touching it
-constexpr Milliseconds ECHO_SLASH_GAP   = 12s;   // the dot lasts 12 s and stacks
+// Spectral Slash strikes a player who comes within this many yards of a settled Echo's centre, or who still stands there
+// ECHO_SLASH_FIRST after it settled, and knocks the player away from it.
+constexpr float ECHO_SLASH_CENTRE_YD = 3.0f;
+constexpr Milliseconds ECHO_SLASH_FIRST = 2100ms; // after the Echo stops
+constexpr Milliseconds ECHO_SLASH_POLL  = 100ms;  // how often a stopped Echo looks for a player touching it
+constexpr float ECHO_SLASH_KNOCK_XY  = 10.0f;     // the logged flight: 10 yd/s for about a second
+constexpr float ECHO_SLASH_KNOCK_Z   = 9.6f;
 constexpr float ROAR_PUSH_FORCE      = -5.0f;
 // Zul'jarra lands this far behind the tank, on the line from Nalorakk through the tank (Method: "Zul'jarra will jump
 // behind you and put up a shield that the entire group needs to stand behind").
@@ -141,6 +153,7 @@ constexpr float BARRIER_BEHIND_TANK  = 4.0f;
 constexpr float BARRIER_HALF_ARC     = float(M_PI) / 3.0f;
 constexpr float BARRIER_RANGE        = 20.0f;
 constexpr float BARRIER_MAX_TANK_RANGE = 30.0f;
+constexpr float BARRIER_DAMAGE_SHARE = 0.2f;    // what 1261781 leaves of an Onslaught hit
 }
 
 // 246409 - Zul'jarra
@@ -152,7 +165,9 @@ struct npc_nalorakk_zuljarra : public ScriptedAI
     npc_nalorakk_zuljarra(Creature* creature) : ScriptedAI(creature) { }
 
     static constexpr float HubPyreRange = 15.0f;
-    static constexpr float ArenaArrivalRange = 30.0f;
+    // From the first member within 50 yd to Nanea's first attack the logged runs take 12 s or more, her intro lines 10.2 s;
+    // from 30 yd some take less than the lines do.
+    static constexpr float ArenaArrivalRange = 50.0f;
 
     void MoveInLineOfSight(Unit* who) override
     {
@@ -193,14 +208,16 @@ struct npc_nalorakk_echo : public ScriptedAI
     void JustAppeared() override
     {
         me->SetReactState(REACT_PASSIVE);
+        // Players cannot attack an Echo: no logged run holds a hit on one.
+        me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
     }
 
-    void StartCharge(Creature* zuljarra)
+    void StartCharge(Creature* zuljarra, float speedRate)
     {
         _zuljarra = zuljarra->GetGUID();
         _state = ECHO_CHARGING;
         ++_furies;
-        me->SetSpeedRate(MOVE_RUN, ECHO_CHARGE_SPEED_RATE);
+        me->SetSpeedRate(MOVE_RUN, speedRate);
         me->GetMotionMaster()->MovePoint(1, zuljarra->GetPosition(), false);
     }
 
@@ -253,6 +270,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         me->StopMoving();
         me->GetMotionMaster()->Clear();
         _slashTimer = ECHO_SLASH_FIRST;
+        _touching.clear();
         // The end of its last charge: the Echo vanishes.
         if (_furies >= ECHO_FURIES)
         {
@@ -284,7 +302,8 @@ struct npc_nalorakk_echo : public ScriptedAI
                 if (me->GetExactDist2d(zuljarra) <= ECHO_REACH_RANGE)
                 {
                     TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} reached Zul'jarra: Demoralizing Scream {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_DEMORALIZING_SCREAM));
-                    zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, TRIGGERED_FULL_MASK);
+                    // Zul'jarra is friendly and carries no keystone scaling: the scream deals its damage as Nalorakk's.
+                    zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCaster(me->ToTempSummon() ? me->ToTempSummon()->GetSummonerGUID() : ObjectGuid::Empty));
                     Resolve("Demoralizing Scream");
                     return;
                 }
@@ -297,22 +316,36 @@ struct npc_nalorakk_echo : public ScriptedAI
         if (_state != ECHO_STOPPED)
             return;
 
-        // An Echo left alive slashes at the players near it.
-        if (me->HasUnitState(UNIT_STATE_CASTING))
-            return;
+        // A settled Echo slashes at the players touching it, its own Echoing Maul cast included; not while Fury of the War
+        // God runs, and it arms again afterwards.
+        if (TempSummon const* summon = me->ToTempSummon())
+            if (Unit const* nalorakk = summon->GetSummonerUnit(); nalorakk && nalorakk->HasAura(SPELL_FURY_OF_THE_WAR_GOD))
+            {
+                _slashTimer = ECHO_SLASH_FIRST;
+                _touching.clear();
+                return;
+            }
         if (_slashTimer > Milliseconds(diff))
         {
             _slashTimer -= Milliseconds(diff);
             return;
         }
-        if (Player* player = me->SelectNearestPlayer(ECHO_SLASH_RANGE))
+        _slashTimer = ECHO_SLASH_POLL;
+        GuidSet touching;
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
         {
-            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Spectral Slash {} on {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName());
+            Player* player = ref.GetSource();
+            float const yd = me->GetExactDist2d(player);
+            if (!player->IsAlive() || player->IsGameMaster() || yd > ECHO_SLASH_CENTRE_YD)
+                continue;
+            touching.insert(player->GetGUID());
+            if (_touching.contains(player->GetGUID()))
+                continue;
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Spectral Slash {} on {} at {:.1f} yd", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName(), yd);
             DoCast(player, SPELL_SPECTRAL_SLASH, TRIGGERED_FULL_MASK);
-            _slashTimer = ECHO_SLASH_GAP;
+            player->KnockbackFrom(me->GetPosition(), ECHO_SLASH_KNOCK_XY, ECHO_SLASH_KNOCK_Z);
         }
-        else
-            _slashTimer = ECHO_SLASH_POLL;
+        _touching = std::move(touching);
     }
 
 private:
@@ -321,6 +354,7 @@ private:
     uint32 _scanTimer = 0;
     uint32 _furies = 0;
     Milliseconds _slashTimer = ECHO_SLASH_FIRST;
+    GuidSet _touching;              // the players in slash reach at the last look: each entry is struck once
     Position _drop;
 };
 
@@ -335,6 +369,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, MAX_ENERGY);
         me->SetPower(POWER_ENERGY, 0);
+        ReleaseHold();
 
         // Defeated, he stays standing and friendly; until Loa Speaker Nanea's trial is passed he cannot be engaged.
         if (instance->GetBossState(DATA_NALORAKK) == DONE)
@@ -346,6 +381,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     void SetDefeatedLook()
     {
         _defeated = true;
+        ReleaseHold();
         me->SetFaction(FACTION_FRIENDLY);
         me->SetImmuneToAll(true);
         me->SetReactState(REACT_PASSIVE);
@@ -454,7 +490,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         using namespace NalorakkMythicCycle;
         if (!_furyActive)
             me->SetPower(POWER_ENERGY, EnergyAt(_sincePull, MAX_ENERGY));
-        if (me->HasUnitState(UNIT_STATE_CASTING))
+        // The third Echoing Maul on waits for the end of a Fury with 12 Echoes; the steps after it keep the cycle's times.
+        if (_furyActive || me->HasUnitState(UNIT_STATE_CASTING))
             return;
         Milliseconds const due = DueAt(_mythicNext);
         if (_sincePull < due)
@@ -697,16 +734,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             { 1, ENERGY_ROAR, SPELL_FORCEFUL_ROAR, Target::Self, 0 },
             { 2, ENERGY_MAUL_2, SPELL_ECHOING_MAUL, Target::Random, SPELL_ECHOING_MAUL_DAMAGE }
         }};
-        // The Maul in progress: its dummy cast bar carries no damage, so its hit is listed, due as the cast ends.
-        if (Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-            if (current->GetSpellInfo()->Id == SPELL_ECHOING_MAUL && current->getState() == SPELL_STATE_PREPARING)
-            {
-                UpcomingCast hit;
-                hit.SpellId = SPELL_ECHOING_MAUL_DAMAGE;
-                hit.Due = Milliseconds(std::max<int32>(0, current->GetTimer()));
-                hit.Kind = Target::Random;
-                out.push_back(hit);
-            }
+        AddMarkHits(out);
         int32 const energy = me->GetPower(POWER_ENERGY);
         Milliseconds previous = -ENERGY_TICK;
         for (Step const& step : steps)
@@ -725,20 +753,58 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         }
     }
 
+    // The marks out now: each bearer takes 1242887 where it stands as its own mark expires.
+    void AddMarkHits(std::vector<UpcomingCast>& out) const
+    {
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+            if (Player const* const player = ref.GetSource())
+                if (Aura const* const mark = player->GetAura(SPELL_ECHOING_MAUL_MARK, me->GetGUID()))
+                {
+                    UpcomingCast hit;
+                    hit.SpellId = SPELL_ECHOING_MAUL_DAMAGE;
+                    hit.Due = Milliseconds(std::max<int32>(0, mark->GetDuration()));
+                    hit.Unit = player->GetGUID();
+                    out.push_back(hit);
+                }
+    }
+
+    // Overwhelming Onslaught in progress, the cast or its aura: its bar names Zul'jarra only, and its hits reach every player.
+    void AddOnslaughtHits(std::vector<UpcomingCast>& out) const
+    {
+        using namespace NalorakkMythicCycle;
+        UpcomingCast hit;
+        hit.SpellId = SPELL_ONSLAUGHT_DAMAGE;
+        hit.Kind = Target::Aoe;
+        hit.HitInterval = OnslaughtHitInterval;
+        hit.DamageShare = BARRIER_DAMAGE_SHARE;
+        Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (current && current->GetSpellInfo()->Id == SPELL_OVERWHELMING_ONSLAUGHT && current->getState() == SPELL_STATE_PREPARING)
+        {
+            hit.Due = Milliseconds(std::max<int32>(0, current->GetTimer()));
+            hit.FirstHit = OnslaughtHitInterval;
+            hit.Hits = OnslaughtHits;
+            out.push_back(hit);
+            return;
+        }
+        Creature const* const zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
+        Aura const* const aura = zuljarra ? zuljarra->GetAura(SPELL_OVERWHELMING_ONSLAUGHT) : nullptr;
+        if (!aura)
+            return;
+        HitsLeft const left = OnslaughtHitsLeft(Milliseconds(aura->GetDuration()));
+        if (!left.Count)
+            return;
+        hit.Hits = left.Count;
+        hit.FirstHit = left.Next;
+        out.push_back(hit);
+    }
+
     // The Mythic cycle's next casts within one cycle: Echoing Maul's hit lands on random players, Overwhelming
     // Onslaught's (1297793, 7 s after its cast starts) on every player, Forceful Slam on the tank who soaks it.
     void GetMythicUpcomingCasts(std::vector<UpcomingCast>& out) const
     {
         using namespace NalorakkMythicCycle;
-        if (Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-            if (current->GetSpellInfo()->Id == SPELL_ECHOING_MAUL && current->getState() == SPELL_STATE_PREPARING)
-            {
-                UpcomingCast hit;
-                hit.SpellId = SPELL_ECHOING_MAUL_DAMAGE;
-                hit.Due = Milliseconds(std::max<int32>(0, current->GetTimer()));
-                hit.Kind = Target::Random;
-                out.push_back(hit);
-            }
+        AddMarkHits(out);
+        AddOnslaughtHits(out);
         for (uint32 index = _mythicNext; index < _mythicNext + StepsPerCycle; ++index)
         {
             UpcomingCast cast;
@@ -754,6 +820,10 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                     cast.SpellId = SPELL_OVERWHELMING_ONSLAUGHT;
                     cast.Kind = Target::Aoe;
                     cast.HitSpellId = SPELL_ONSLAUGHT_DAMAGE;
+                    cast.Hits = OnslaughtHits;
+                    cast.FirstHit = OnslaughtHitInterval;
+                    cast.HitInterval = OnslaughtHitInterval;
+                    cast.DamageShare = BARRIER_DAMAGE_SHARE;
                     break;
                 case Cast::ForcefulSlam:
                     cast.SpellId = SPELL_FORCEFUL_SLAM;
@@ -771,6 +841,48 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         return me->FindNearestCreature(NPC_ZULJARRA, 150.0f, true);
     }
 
+    // Mythic and Mythic Keystone: while Overwhelming Onslaught's hits land and while Fury of the War God runs,
+    // Nalorakk stands still and does not swing; his swing timer starts again at the end.
+    bool MustHold() const
+    {
+        if (!_mythic || _defeated)
+            return false;
+        if (_furyActive)
+            return true;
+        Creature const* const zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
+        return zuljarra && zuljarra->HasAura(SPELL_OVERWHELMING_ONSLAUGHT);
+    }
+
+    void UpdateHold()
+    {
+        bool const hold = MustHold();
+        if (hold == _holding)
+            return;
+        if (!hold)
+        {
+            ReleaseHold();
+            me->resetAttackTimer();
+            return;
+        }
+        _holding = true;
+        me->SetCanMelee(false);
+        me->SetControlled(true, UNIT_STATE_ROOT);
+    }
+
+    void ReleaseHold()
+    {
+        if (!_holding)
+            return;
+        _holding = false;
+        me->SetCanMelee(true);
+        me->SetControlled(false, UNIT_STATE_ROOT);
+    }
+
+    FuryPace const& Pace() const
+    {
+        return _mythic ? FURY_PACE_MYTHIC : FURY_PACE_NORMAL;
+    }
+
     void StartFury()
     {
         Creature* zuljarra = GetZuljarra();
@@ -786,7 +898,10 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         _furyStartMs = GameTime::GetGameTimeMS();
         _furyQueue.clear();
         _furyActivated = 0;
-        DoCastSelf(SPELL_FURY_OF_THE_WAR_GOD, TRIGGERED_FULL_MASK);
+        if (Pace().AuraDelay > 0ms)
+            events.ScheduleEvent(EVENT_FURY_AURA, Pace().AuraDelay);
+        else
+            DoCastSelf(SPELL_FURY_OF_THE_WAR_GOD, TRIGGERED_FULL_MASK);
         // The charge's destination is Zul'jarra (spell_condition); the charge movement is suppressed
         // (spell_nalorakk_fury_charge) and its arrival trigger 1243025 calls FuryImpact.
         me->CastSpell(zuljarra, SPELL_FURY_CHARGE, TRIGGERED_FULL_MASK);
@@ -806,7 +921,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         DoCast(zuljarra, SPELL_CONCUSSIVE_SHOCK, TRIGGERED_FULL_MASK);
         zuljarra->SetUnitFlag(UNIT_FLAG_STUNNED);
 
-        // The Echoes the marks dropped charge her, one at a time (oldest first), FURY_ACTIVATION_GAP apart; Fury
+        // The Echoes the marks dropped charge her, one at a time (oldest first, FuryPace); Fury
         // summons none of its own.
         _furyQueue.clear();
         _furyActivated = 0;
@@ -818,11 +933,12 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                         if (echoAI->IsSettled() && echoAI->GetFuries() < ECHO_FURIES)
                             _furyQueue.push_back(guid);
         _furyCount = uint32(_furyQueue.size());
-        Milliseconds const cap = FURY_CAP_PER_ECHO * std::max<uint32>(_furyCount, 1);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra, one every {} ms, channel cap {} ms", GameTime::GetGameTimeMS(), me->GetInstanceId(), _furyCount, uint32(FURY_ACTIVATION_GAP.count()), uint32(cap.count()));
+        Milliseconds const first = std::max(0ms, Pace().AuraDelay + Pace().FirstActivation - Milliseconds(GameTime::GetGameTimeMS() - _furyStartMs));
+        Milliseconds const cap = first + FURY_CAP_PER_ECHO * std::max<uint32>(_furyCount, 1);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra, one every {} ms, channel cap {} ms", GameTime::GetGameTimeMS(), me->GetInstanceId(), _furyCount, uint32(Pace().Gap.count()), uint32(cap.count()));
         events.RescheduleEvent(EVENT_END_FURY, cap);
-        events.ScheduleEvent(EVENT_FURY_ACTIVATE, 0ms);
-        events.ScheduleEvent(EVENT_FURY_CHECK, 500ms);
+        events.ScheduleEvent(EVENT_FURY_ACTIVATE, first);
+        events.ScheduleEvent(EVENT_FURY_CHECK, first + 500ms);
     }
 
     // The next queued Echo turns to charging.
@@ -837,13 +953,13 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             npc_nalorakk_echo* echoAI = echo && echo->IsAlive() ? CAST_AI(npc_nalorakk_echo, echo->AI()) : nullptr;
             if (!echoAI || !echoAI->IsSettled())
                 continue;
-            echoAI->StartCharge(zuljarra);
+            echoAI->StartCharge(zuljarra, Pace().ChargeSpeedRate);
             ++_furyActivated;
             TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echo of Nalorakk {} activated {} of {} at +{} ms, charges Zul'jarra from ({:.1f}, {:.1f}) {:.1f} yd fury {} (level {}, health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), echo->GetGUID().ToString(), _furyActivated, _furyCount, GameTime::GetGameTimeMS() - _furyStartMs, echo->GetPositionX(), echo->GetPositionY(), echo->GetExactDist2d(zuljarra), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
             break;
         }
         if (!_furyQueue.empty())
-            events.ScheduleEvent(EVENT_FURY_ACTIVATE, FURY_ACTIVATION_GAP);
+            events.ScheduleEvent(EVENT_FURY_ACTIVATE, Pace().Gap);
     }
 
     bool AnyEchoCharging() const
@@ -862,6 +978,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         events.CancelEvent(EVENT_END_FURY);
         events.CancelEvent(EVENT_FURY_CHECK);
         events.CancelEvent(EVENT_FURY_ACTIVATE);
+        events.CancelEvent(EVENT_FURY_AURA);
         if (_furyActive)
         {
             // An Echo still running when the channel ends resolves as a charge does (back to its drop point).
@@ -991,6 +1108,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         {
             _sincePull += Milliseconds(diff);
             MythicTick();
+            UpdateHold();
         }
 
         while (uint32 eventId = events.ExecuteEvent())
@@ -1002,14 +1120,22 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                     EnergyTick();
                     break;
                 case EVENT_END_FURY:
-                    EndFury("cap");
+                    EndFury("last Echo resolved or the cap");
                     break;
                 case EVENT_FURY_ACTIVATE:
                     ActivateNextEcho();
                     break;
+                case EVENT_FURY_AURA:
+                    DoCastSelf(SPELL_FURY_OF_THE_WAR_GOD, TRIGGERED_FULL_MASK);
+                    break;
                 case EVENT_FURY_CHECK:
                     if (!_furyQueue.empty() || AnyEchoCharging())
-                        events.Repeat(500ms);
+                        events.Repeat(100ms);
+                    else if (Pace().Tail > 0ms)
+                    {
+                        events.CancelEvent(EVENT_FURY_CHECK);
+                        events.RescheduleEvent(EVENT_END_FURY, Pace().Tail);
+                    }
                     else
                         EndFury("last Echo resolved");
                     break;
@@ -1028,6 +1154,7 @@ private:
     bool _defeated = false;
     bool _furyActive = false;
     bool _mythic = false;
+    bool _holding = false;             // rooted and not swinging (UpdateHold)
     Milliseconds _sincePull = 0ms;      // Mythic: the fight's time, the cycle's clock
     uint32 _mythicNext = 0;            // Mythic: the next NalorakkMythicCycle step
     ObjectGuid _barrierZuljarra;
@@ -1276,7 +1403,8 @@ class spell_nalorakk_forceful_slam : public SpellScript
         if (Creature* zuljarra = caster->FindNearestCreature(NPC_ZULJARRA, 150.0f, true))
         {
             TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Forceful Slam unsoaked: Zul'jarra Demoralizing Scream {}", GameTime::GetGameTimeMS(), caster->GetInstanceId(), uint32(SPELL_DEMORALIZING_SCREAM));
-            zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, TRIGGERED_FULL_MASK);
+            // Zul'jarra is friendly and carries no keystone scaling: the scream deals its damage as Nalorakk's.
+            zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCaster(caster->GetGUID()));
         }
     }
 

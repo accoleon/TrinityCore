@@ -165,3 +165,110 @@ TEST_CASE("BotDungeonRoute::CarriedInto holds the carry to its keystone levels",
     CHECK(CarriedInto(pull, 9) == 241812);
     CHECK(CarriedInto(pull, 10) == 0);
 }
+
+TEST_CASE("BotDungeonRoute::WholePulls adds the rest of the route pulls a chain holds a spawn of", "[BotDungeonRoute]")
+{
+    Row carried = R(2825, 8, 4, 0, 40, 241812);
+    carried.IntoBoss = 241812;
+    Row carriedMate = R(2825, 8, 4, 1, 41, 241812);
+    carriedMate.IntoBoss = 241812;
+    Routes const routes = Build({ R(2825, 8, 1, 0, 10, 0), R(2825, 8, 1, 1, 11, 0), R(2825, 8, 2, 0, 20, 0), R(2825, 8, 2, 1, 21, 0), R(2825, 8, 3, 0, 30, 0),
+        carried, carriedMate });
+    Route const& route = *routes.at({ 2825, 8 });
+
+    // The chain's own order first, the added spawns in route order; a pull it holds no spawn of adds none.
+    CHECK(WholePulls(route, 24, { 21, 10 }) == std::vector<uint64>{ 21, 10, 11, 20 });
+    CHECK(WholePulls(route, 24, { 30 }) == std::vector<uint64>{ 30 });
+    // A spawn off the route stays, a carried pull adds none.
+    CHECK(WholePulls(route, 24, { 99, 40 }) == std::vector<uint64>{ 99, 40 });
+    CHECK(WholePulls(route, 24, {}).empty());
+}
+
+TEST_CASE("BotDungeonRoute::WithoutWalkedPast leaves the creatures off the route out of a gather", "[BotDungeonRoute]")
+{
+    Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), R(2825, 8, 21, 1, 72, 244100) });
+    Route const& route = *routes.at({ 2825, 8 });
+    auto const none = [](uint64) { return false; };
+
+    CHECK(WithoutWalkedPast(&route, { 79, 72, 80, 71 }, none) == std::vector<uint64>{ 72, 71 });
+    // One off the route that the party fights, or an encounter boss, stays in its place.
+    CHECK(WithoutWalkedPast(&route, { 79, 72, 80, 71 }, [](uint64 spawn) { return spawn == 80; }) == std::vector<uint64>{ 72, 80, 71 });
+    CHECK(WithoutWalkedPast(&route, { 79, 80 }, none).empty());
+    CHECK(WithoutWalkedPast(nullptr, { 79, 72 }, none) == std::vector<uint64>{ 79, 72 });
+}
+
+TEST_CASE("BotDungeonRoute::Compose adds and leaves out packs of a run's route", "[BotDungeonRoute]")
+{
+    Row carried = R(2825, 8, 14, 0, 40, 241812);
+    carried.IntoBoss = 241812;
+    Routes const routes = Build({ R(2825, 8, 1, 0, 10, 241812), R(2825, 8, 1, 1, 11, 241812), R(2825, 8, 2, 0, 20, 241812), carried,
+        R(2825, 8, 16, 0, 60, 244100), R(2825, 8, 17, 0, 70, 244100) });
+    Route const& base = *routes.at({ 2825, 8 });
+    auto const numbers = [](Route const& route)
+    {
+        std::vector<uint32> out;
+        for (Pull const& pull : route.Pulls)
+            out.push_back(pull.Number);
+        return out;
+    };
+
+    CHECK(numbers(Compose(base, {}, {}, 24)) == std::vector<uint32>{ 1, 2, 14, 16, 17 });
+
+    Route const before = Compose(base, { { 1001, 0, 17, 244100, { 90, 91 } } }, {}, 24);
+    CHECK(numbers(before) == std::vector<uint32>{ 1, 2, 14, 16, 1001, 17 });
+    CHECK(before.Holds(90));
+    CHECK(before.PullOfSpawn(91)->Added);
+    CHECK(before.PullOfSpawn(91)->Place() == 16);
+    CHECK(before.PullOfSpawn(70)->Number == 17);
+
+    // The last pull before a boss comes before the pulls carried into it, or after the boss's own ones.
+    CHECK(numbers(Compose(base, { { 1001, 0, 0, 241812, { 90 } } }, {}, 24)) == std::vector<uint32>{ 1, 2, 1001, 14, 16, 17 });
+    CHECK(numbers(Compose(base, { { 1001, 0, 0, 244100, { 90 } } }, {}, 24)) == std::vector<uint32>{ 1, 2, 14, 16, 17, 1001 });
+
+    Route const into = Compose(base, { { 1001, 2, 0, 241812, { 90 } } }, {}, 24);
+    CHECK(numbers(into) == std::vector<uint32>{ 1, 2, 14, 16, 17 });
+    CHECK(into.PullOfSpawn(90)->Spawns == std::vector<uint64>{ 20, 90 });
+
+    // A pull left out is gone; a spawn the party left behind moves to its new place.
+    CHECK(numbers(Compose(base, {}, { 20, 10 }, 24)) == std::vector<uint32>{ 1, 14, 16, 17 });
+    Route const moved = Compose(base, { { 1001, 0, 17, 244100, { 20 } } }, { 11 }, 24);
+    CHECK(numbers(moved) == std::vector<uint32>{ 1, 14, 16, 1001, 17 });
+    CHECK_FALSE(moved.Holds(11));
+}
+
+TEST_CASE("BotDungeonRoute::WithoutCarry fights a carried pull where it stands", "[BotDungeonRoute]")
+{
+    Row carried = R(2825, 8, 22, 0, 79, 244100);
+    carried.IntoBoss = 244100;
+    Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), carried });
+    Route const route = WithoutCarry(*routes.at({ 2825, 8 }));
+    auto const open = [](uint32) { return false; };
+
+    CHECK(CarriedInto(route.Pulls.back(), 24) == 0);
+    CHECK(route.Holds(79));
+    CHECK(WithoutCarried(&route, { 71, 79 }, 24, open) == std::vector<uint64>{ 71, 79 });
+    CHECK(WithoutCarried(routes.at({ 2825, 8 }).get(), { 71, 79 }, 24, open) == std::vector<uint64>{ 71 });
+}
+
+TEST_CASE("BotDungeonRoute::WithoutCarried and CarryIsNext leave a carried pull for its boss", "[BotDungeonRoute]")
+{
+    Row carried = R(2825, 8, 22, 0, 79, 244100);
+    carried.IntoBoss = 244100;
+    carried.KeyMin = 21;
+    Row beside = carried;
+    beside.Ordinal = 1;
+    beside.SpawnId = 80;
+    Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), carried, beside, R(2825, 8, 23, 0, 90, 246404) });
+    Route const& route = *routes.at({ 2825, 8 });
+    auto const no = [](uint32) { return false; };
+    auto const yes = [](uint32) { return true; };
+
+    CHECK(WithoutCarried(&route, { 71, 79, 80, 5 }, 24, no) == std::vector<uint64>{ 71, 5 });
+    CHECK(WithoutCarried(&route, { 71, 79, 80, 5 }, 20, no) == std::vector<uint64>{ 71, 79, 80, 5 });
+    CHECK(WithoutCarried(&route, { 71, 79 }, 24, yes) == std::vector<uint64>{ 71, 79 });
+    CHECK(WithoutCarried(nullptr, { 71, 79 }, 24, no) == std::vector<uint64>{ 71, 79 });
+
+    CHECK_FALSE(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn == 71 || spawn == 79; }));
+    CHECK(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn != 71; }));
+    CHECK(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn == 90; }));
+}

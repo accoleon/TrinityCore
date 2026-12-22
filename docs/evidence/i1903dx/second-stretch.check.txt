@@ -1,0 +1,20 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_06_world
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM creature WHERE map=2825 AND guid BETWEE
+PASS  3  db  4509.5 -5476.5 99.78 == 4509.5 -5476.5 99.78  SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1),' 
+PASS  4  db  4219.6 -5491.6 70.61 == 4219.6 -5491.6 70.61  SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1),' 
+PASS  5  db  4182.6 -5478.8 == 4182.6 -5478.8  SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1)) F
+PASS  6  db  4336.8 -5641.3 73.53 == 4336.8 -5641.3 73.53  SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1),' 
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM creature c JOIN creature_addon a ON a.g
+PASS  8  db  14 == 14  SELECT COUNT(*) FROM waypoint_path_node WHERE PathId IN (241
+PASS  9  db  2 == 2  SELECT COUNT(*) FROM creature_formations WHERE leaderGUID=12
+PASS  10  db  2.4 512 == 2.4 512  SELECT CONCAT(ROUND(DamageModifier,2),' ',StaticFlags4) FROM
+PASS  11  db  2.74 == 2.74  SELECT ROUND(DamageModifier,2) FROM creature_template_diffic
+PASS  12  db  2048 == 2048  SELECT flags_extra&0x800 FROM creature_template WHERE entry=
+PASS  13  db  86 1311572 29 2 == 86 1311572 29 2  SELECT CONCAT(action_type,' ',action_param1,' ',action_param
+PASS  14  db  11900-16200/28300-30500 5800-10600/17000-24200 == 11900-16200/28300-30500 5800-10600/17000-24200  SELECT GROUP_CONCAT(CONCAT(event_param1,'-',event_param2,'/'
+PASS  15  db  0-900/2800-4000 6300-20500/25500-28000 == 0-900/2800-4000 6300-20500/25500-28000  SELECT GROUP_CONCAT(CONCAT(event_param1,'-',event_param2,'/'
+PASS  16  db  15 == 15  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+PASS  17  db  6 == 6  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+PASS  18  db  5 == 5  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+PASS  19  db  1 == 1  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+check: 19 passed, 0 failed

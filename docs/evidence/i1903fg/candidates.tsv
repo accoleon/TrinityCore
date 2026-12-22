@@ -1,0 +1,191 @@
+list	spell	name	class	client charges/stacks	our row	script	retail in the cached logs	verdict
+A	1282520	Twinfang Toxin	0	ch1/1 cum99	None	None	{'max': 24, 'rs': 60, 'rs_cast': 0, 'r_from1': 2, 'r_from2+': 1, 'r2_cast': 0}	a creature debuff, no player buff
+A	1298395	Corrupted Toxin	0	ch1/1 cum99	None	None	{'max': 24, 'rs': 30, 'rs_cast': 0, 'r_from1': 1, 'r_from2+': 1, 'r2_cast': 0}	a creature debuff, no player buff
+A	36032	Arcane Charge	Mage	ch1/1 cum4	attr 8 ch 0 fam 3 mask 0/32768/0/0 pf 0/0 ph 1	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	108839	Ice Floes	Mage	ch1/1 cum3	None	None	None	unknown, unchanged
+A	145252	Profound Magic	Mage	ch1/1 cum4	None	None	None	unknown, unchanged
+A	263725	Clearcasting	Mage	ch1/1 cum1	attr 24 ch 0 fam 3 mask 2048/0/0/0 pf 65536/4 ph 1	None	{'max': 3, 'rs': 258, 'rs_cast': 258, 'r_from1': 166, 'r?': 2}	right: one stack a cast
+A	395006	Bursting Energy	Mage	ch0/1 cum4	attr 8 ch 1 fam 3 mask 0/32768/0/0 pf 0/0 ph 2	None	None	right: whole aura
+A	453329	Majesty of the Phoenix	Mage	ch1/1 cum3	attr 0 ch 0 fam 3 mask 4/0/0/0 pf 0/0 ph 4	None	None	right: whole aura
+A	23920	Spell Reflection	Warrior	ch1/1 cum0	attr 0 ch 0 fam 0 mask 0/0/0/0 pf 0/0 ph 0	None	{'max': 1, 'r_from1': 64}	one stack only in the logs, right
+A	386029	Brace For Impact	Warrior	ch5/5 cum3	None	None	{'max': 1}	unknown, unchanged
+A	386633	Executioner's Precision	Warrior	ch0/1 cum2	attr 0 ch 1 fam 4 mask 33554432/0/0/0 pf 0/0 ph 4	None	{'rs': 27, 'rs_cast': 27, 'r_from1': 53, 'max': 2, 'r_from2+': 13, 'r2_cast': 12, 'r?': 3}	right: whole aura
+A	393931	Slaughtering Strikes	Warrior	ch0/1 cum5	attr 0 ch 1 fam 4 mask 0/0/0/8388608 pf 0/0 ph 4	None	None	right: whole aura
+A	393951	Bloodcraze	Warrior	ch0/1 cum5	attr 0 ch 1 fam 4 mask 0/1024/0/0 pf 0/0 ph 2	None	{'max': 2, 'rs': 1, 'rs_cast': 1, 'r_from1': 1}	right: whole aura
+A	435615	Thunder Blast	Warrior	ch1/1 cum2	attr 16 ch 0 fam 4 mask 128/0/0/0 pf 0/0 ph 4	None	{'max': 1}	right: one stack a cast
+A	437121	Burst of Power	Warrior	ch1/1 cum2	None	None	None	fixed: one stack a Bloodthirst or Shield Slam, starts at 2
+A	1265399	Scent of Blood	Warrior	ch0/1 cum2	attr 0 ch 1 fam 4 mask 0/1024/0/0 pf 0/0 ph 2	None	{'max': 1, 'r_from1': 1}	right: whole aura
+A	117828	Backdraft	Warlock	ch1/1 cum2	attr 24 ch 0 fam 5 mask 0/8256/2/0 pf 0/0 ph 2	None	{'r?': 1, 'max': 1, 'r_from1': 2}	right: one stack a cast
+A	264571	Nightfall	Warlock	ch1/1 cum2	attr 24 ch 0 fam 5 mask 8388609/0/0/0 pf 0/4 ph 1	None	{'max': 2, 'rs': 1, 'rs_cast': 1, 'r_from2+': 1, 'r2_cast': 0, 'r_from1': 1}	right: one stack a cast
+A	387154	Burn to Ashes	Warlock	ch1/1 cum6	None	None	None	not applied by ours (missing talent effect); unchanged
+A	417282	Crashing Chaos	Warlock	ch1/1 cum8	None	None	{'r?': 1}	not applied by ours (missing talent effect); unchanged
+A	423765	Umbrafire Kindling	Warlock	ch1/1 cum3	None	None	None	unknown, unchanged
+A	390617	From Darkness Comes Light	Priest	ch0/1 cum20	attr 0 ch 1 fam 6 mask 2048/0/0/0 pf 0/0 ph 2	None	None	right: whole aura
+A	390636	Rhapsody	Priest	ch0/1 cum20	attr 10 ch 1 fam 6 mask 0/0/0/0 pf 0/0 ph 0	['spell_pri_rhapsody_proc']	None	unknown, unchanged
+A	390787	Weal and Woe	Priest	ch0/1 cum10	attr 0 ch 1 fam 6 mask 129/0/0/0 pf 0/0 ph 1	None	{'r?': 1, 'max': 10, 'r_from2+': 26, 'r2_cast': 26}	right: whole aura
+A	390885	Healing Chorus	Priest	ch0/1 cum20	attr 8 ch 1 fam 6 mask 0/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	390993	Lightweaver	Priest	ch1/1 cum4	None	None	None	fixed: one stack a Prayer of Healing
+A	391401	Mind Flay: Insanity	Priest	ch1/1 cum4	None	None	{'max': 4, 'rs': 5, 'rs_cast': 5, 'r_from1': 6}	right: one stack a cast
+A	409479	Inspired Word	Priest	ch0/1 cum15	attr 8 ch 1 fam 6 mask 0/0/0/0 pf 0/0 ph 0	None	None	unknown, unchanged
+A	1216314	Divinity	Priest	ch1/1 cum3	attr 24 ch 0 fam 6 mask 0/0/0/0 pf 0/0 ph 4	None	None	right: one stack a cast
+A	1253591	Master the Darkness	Priest	ch1/1 cum2	attr 16 ch 1 fam 6 mask 1/0/0/0 pf 0/0 ph 2	None	{'max': 2, 'rs': 9, 'rs_cast': 9, 'r_from1': 35, 'r?': 1}	right: one stack a cast
+A	1279437	Crushing Void	Priest	ch1/1 cum4	None	None	{'max': 2, 'r_from1': 33, 'rs': 2, 'rs_cast': 2}	right: one stack a cast
+A	132158	Nature's Swiftness	Druid	ch1/1 cum0	attr 8 ch 0 fam 7 mask 0/0/0/0 pf 0/0 ph 2	None	{'max': 1, 'r_from1': 3}	one stack only in the logs, right
+A	135700	Clearcasting	Druid	ch1/1 cum1	attr 24 ch 0 fam 7 mask 32768/0/1024/8 pf 0/0 ph 1	None	{'max': 2, 'r_from1': 33, 'rs': 15, 'rs_cast': 15, 'r?': 1}	right: one stack a cast
+A	138217	Improved Regeneration	Druid	ch1/1 cum10	None	None	None	unknown, unchanged
+A	394412	Gathering Starstuff	Druid	ch1/1 cum3	None	None	None	unknown, unchanged
+A	1263382	Ascendant Stars	Druid	ch1/1 cum3	None	None	None	right: one stack a cast
+A	1263962	Stalking Predator	Druid	ch1/1 cum2	None	['spell_dru_no_proc']	{'max': 1, 'rs': 3, 'rs_cast': 3, 'r_from1': 3}	right: one stack a cast
+A	195627	Opportunity	Rogue	ch1/1 cum1	None	['spell_rog_opportunity_buff']	{'max': 6, 'rs': 18, 'rs_cast': 18, 'r_from1': 3}	right: one stack a cast
+A	394203	The Rotten	Rogue	ch1/1 cum2	None	None	None	not applied by ours (missing talent effect); unchanged
+A	457167	Symbolic Victory	Rogue	ch1/1 cum2	None	None	None	not applied by ours (missing talent effect); unchanged
+A	1259486	Zero In	Rogue	ch0/1 cum20	attr 8 ch 1 fam 8 mask 0/0/0/32768 pf 0/0 ph 2	None	None	right: whole aura
+A	197277	Judgment	Paladin	ch1/1 cum20	attr 16 ch 0 fam 10 mask 536870912/1183744/16777216/65536 pf 664096/0 ph 2	['spell_pal_judgment_debuff']	None	unknown (no cached log), unchanged; ours: one stack a proc
+A	269571	Zeal	Paladin	ch1/1 cum6	attr 16 ch 0 fam 0 mask 0/0/0/0 pf 4/0 ph 1	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+A	327510	Shining Light	Paladin	ch1/1 cum2	None	None	{'r?': 1, 'max': 1}	not applied by ours (missing talent effect); unchanged
+A	328204	Vanquisher's Hammer	Paladin	ch1/1 cum0	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	386652	Bulwark of Righteous Fury	Paladin	ch1/1 cum5	None	None	{'max': 5, 'r_from2+': 1, 'r2_cast': 1, 'r?': 1}	retail loses all stacks at once (5 to 0); not applied by ours
+A	387178	Empyrean Legacy	Paladin	ch1/1 cum2	None	['spell_pal_empyrean_legacy_buff']	{'r?': 1, 'max': 1, 'r_from1': 3}	handled by its script
+A	406833	Crusading Strikes	Paladin	ch2/2 cum2	None	['spell_pal_crusading_strikes_marker']	None	unknown (no cached log), unchanged; ours: script
+A	406975	Divine Arbiter	Paladin	ch20/20 cum25	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	427441	Hammer of Light	Paladin	ch1/1 cum1	attr 0 ch 0 fam 10 mask 536870912/0/0/0 pf 0/0 ph 1	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	445206	Blessing of An'she	Paladin	ch1/1 cum2	None	None	{'rs': 4, 'rs_cast': 0, 'r_from1': 31, 'max': 2, 'r_from2+': 3, 'r2_cast': 0, 'r?': 1}	unknown, unchanged
+A	1246643	Hammer of Light	Paladin	ch1/1 cum1	attr 0 ch 0 fam 10 mask 536870912/0/0/0 pf 0/0 ph 1	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	1266308	Divine Resonance	Paladin	ch1/1 cum3	None	None	{'max': 1, 'rs': 3, 'rs_cast': 3, 'r_from1': 1, 'r_from2+': 1, 'r2_cast': 0}	not applied by ours (missing talent effect); unchanged
+A	53390	Tidal Waves	Shaman	ch1/1 cum2	attr 24 ch 0 fam 11 mask 256/0/65536/0 pf 0/0 ph 1	['spell_sha_tidal_waves_buff_log']	{'max': 3, 'rs': 49, 'rs_cast': 49, 'r_from1': 70, 'r_from2+': 3, 'r2_cast': 0, 'r?': 5}	right: one stack a cast
+A	73685	Unleash Life	Shaman	ch1/1 cum2	None	None	{'max': 1, 'r_from1': 48}	fixed: spent by the next Riptide, Chain Heal or Healing Wave
+A	191634	Stormkeeper	Shaman	ch1/1 cum4	attr 24 ch 0 fam 11 mask 0/0/0/0 pf 65536/0 ph 1	['spell_sha_elemental_set_4pc_flowing_elements', 'spell_sha_stormkeeper_stacks', 'spell_sha_stormkeeper_summons']	{'max': 3, 'rs': 76, 'rs_cast': 76, 'r_from1': 68, 'r?': 1}	right: one stack a cast
+A	191877	Power of the Maelstrom	Shaman	ch1/1 cum2	attr 24 ch 0 fam 11 mask 0/0/0/0 pf 65536/0 ph 1	['spell_sha_power_of_the_maelstrom_consumed']	{'max': 2, 'r_from1': 36, 'rs': 4, 'rs_cast': 0}	right: one stack a cast
+A	198300	Converging Storms	Shaman	ch0/1 cum6	attr 16 ch 1 fam 11 mask 0/0/4096/0 pf 0/0 ph 4	['spell_sha_converging_storms_buff']	None	right: whole aura
+A	236502	Tidebringer	Shaman	ch1/1 cum2	None	None	None	unknown, unchanged
+A	333964	Crash Lightning	Shaman	ch0/1 cum3	attr 8 ch 1 fam 11 mask 0/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	334196	Hailstorm	Shaman	ch0/1 cum5	attr 8 ch 1 fam 11 mask 0/0/0/0 pf 0/0 ph 4	['spell_sha_hailstorm']	None	unknown (no cached log), unchanged; ours: whole aura
+A	366779	Heal the Soul	Shaman	ch0/1 cum50	attr 8 ch 1 fam 11 mask 256/0/0/0 pf 0/0 ph 2	None	None	unknown, unchanged
+A	410681	Overflowing Maelstrom	Shaman	ch0/1 cum20	attr 8 ch 1 fam 11 mask 0/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	470077	Coalescing Water	Shaman	ch0/1 cum2	attr 8 ch 1 fam 11 mask 0/0/0/0 pf 0/0 ph 1	None	{'r?': 2, 'max': 2, 'r_from2+': 68, 'r2_cast': 68, 'r_from1': 40}	right: whole aura
+A	1262830	Storm Unleashed	Shaman	ch1/1 cum2	attr 16 ch 0 fam 11 mask 0/0/2097152/0 pf 0/4 ph 1	None	{'max': 1, 'r_from1': 5}	right: one stack a cast
+A	1267089	Stormstream Totem	Shaman	ch1/1 cum2	None	None	{'max': 2, 'r_from1': 40, 'rs': 3, 'rs_cast': 3}	fixed: one stack a cast
+A	59052	Rime	DeathKnight	ch0/1 cum1	attr 0 ch 1 fam 15 mask 0/2/0/0 pf 0/0 ph 1	None	{'max': 1, 'r_from1': 87}	right: whole aura
+A	195181	Bone Shield	DeathKnight	ch1/1 cum10	attr 16 ch 0 fam 0 mask 0/0/0/0 pf 0/0 ph 2	None	{'rs': 57, 'rs_cast': 4, 'r?': 1, 'max': 12, 'r_from2+': 3, 'r2_cast': 0}	right: one stack a cast
+A	273947	Hemostasis	DeathKnight	ch0/1 cum5	attr 8 ch 1 fam 15 mask 0/0/0/0 pf 0/0 ph 2	None	{'max': 5, 'r_from2+': 22, 'r2_cast': 21, 'r_from1': 3}	right: whole aura
+A	441416	Exterminate	DeathKnight	ch1/1 cum2	None	['spell_dk_exterminate_buff']	{'rs': 8, 'rs_cast': 8, 'r_from1': 15, 'max': 1, 'r?': 2}	right: one stack a cast
+A	116768	Blackout Kick!	Monk	ch1/1 cum2	None	['spell_monk_combo_breaker_buff']	{'max': 2, 'r_from1': 19, 'rs': 4, 'rs_cast': 4}	right: one stack a cast
+A	216172	Masterful Strikes	Monk	ch1/1 cum6	None	None	None	unknown, unchanged
+A	446334	Zen Pulse	Monk	ch1/1 cum2	None	None	{'max': 1, 'r_from1': 1}	not applied by ours (missing talent effect); unchanged
+A	1291484	Zenith Stomp	Monk	ch1/1 cum2	None	None	{'max': 1, 'rs': 1, 'rs_cast': 1}	handled by its script
+A	359618	Essence Burst	Evoker	ch1/1 cum1	attr 24 ch 0 fam 224 mask 0/0/0/0 pf 0/0 ph 1	None	None	right: one stack a cast
+A	369299	Essence Burst	Evoker	ch1/1 cum1	attr 8 ch 0 fam 224 mask 0/0/0/0 pf 0/0 ph 1	['spell_evo_preservation_essence_burst_buff']	{'max': 2, 'rs': 1, 'rs_cast': 1, 'r_from1': 1}	fixed: one stack a cast
+A	145433	Arcane Charge	Mage	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	211893	Immolation	Mage	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	276743	Clearcasting	Mage	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	330766	Dimensional Blade	Mage	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	384455	Arcane Harmony	Mage	ch1/1 cum20	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	438611	Excess Frost	Mage	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	438624	Excess Fire	Mage	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	207982	Focused Rage	Warrior	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	280776	Sudden Death	Warrior	ch0/1 cum2	attr 16 ch 1 fam 4 mask 0/0/0/1048576 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+A	32707	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	38401	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	39083	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	46043	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	53493	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	132751	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	154836	Spirit Wave	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	178071	Incinerate	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	334581	Power Siphon	Warlock	ch1/1 cum2	None	None	None	not applied by ours (missing talent effect); unchanged
+A	1251814	Nether Portal	Warlock	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	145327	Devout Faith	Priest	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	257473	Eonar's Verdant Embrace	Priest	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	257474	Eonar's Verdant Embrace	Priest	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	287360	Sudden Revelation	Priest	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	336009	The Penitent One	Priest	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	372838	Lightwell	Priest	ch15/15 cum20	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	410638	Radiant Providence	Priest	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	423510	Sacred Reverence	Priest	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	428933	Premonition of Insight	Priest	ch1/1 cum6	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	428934	Premonition of Solace	Priest	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	203407	Reactive Resin	Druid	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	257470	Eonar's Verdant Embrace	Druid	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	433832	Dream Burst	Druid	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	202712	Dreadblade's Fortune	Rogue	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	343439	Shimmering Cloaktrails	Rogue	ch1/1 cum10	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	345373	Vial of Unseen Poison	Rogue	ch-1/-1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	456330	Cold Blood	Rogue	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	336908	Butcher's Bone Fragments	Hunter	ch0/1 cum6	attr 0 ch 1 fam 9 mask 0/64/128/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	460852	Tip of the Spear	Hunter	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	114250	Selfless Healer	Paladin	ch0/1 cum4	attr 0 ch 1 fam 10 mask 1073741824/0/0/0 pf 16384/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	210391	Darkest before the Dawn	Paladin	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	257472	Eonar's Verdant Embrace	Paladin	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	334992	Thread of Beads	Paladin	ch1/1 cum9	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	337682	The Magistrate's Judgment	Paladin	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	337848	Bulwark of Righteous Fury	Paladin	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	364306	Dawn Will Come	Paladin	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	375884	Vanquisher's Hammer	Paladin	ch1/1 cum0	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	378974	Bastion of Light	Paladin	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	204288	Earth Shield	Shaman	ch4/4 cum0	None	['spell_sha_earth_shield']	None	unknown (no cached log), unchanged; ours: script
+A	257475	Eonar's Verdant Embrace	Shaman	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	335894	Jonat's Natural Focus	Shaman	ch0/1 cum5	attr 8 ch 1 fam 11 mask 0/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	335896	Primal Lava Actuators	Shaman	ch0/1 cum8	attr 8 ch 1 fam 11 mask 0/0/4/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	384451	Lightning Strikes	Shaman	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	390371	Ashen Catalyst	Shaman	ch0/1 cum8	attr 8 ch 1 fam 11 mask 0/0/0/0 pf 0/0 ph 4	None	None	unknown (no cached log), unchanged; ours: whole aura
+A	1239315	Storm's Eye	Shaman	ch1/1 cum6	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	1260667	Elementalist	Shaman	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	1271192	Boon of the Water Ascendant	Shaman	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	144948	Bone Wall	DeathKnight	ch1/1 cum6	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	272741	Festering Doom	DeathKnight	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	458745	Ossified Vitriol	DeathKnight	ch1/1 cum5	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	216509	The Black Flame's Gamble	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	216992	The Black Flame's Gamble	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	216995	The Black Flame's Gamble	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	217000	The Black Flame's Gamble	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	217006	The Black Flame's Gamble	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	257471	Eonar's Verdant Embrace	Monk	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	275893	Fit to Burst	Monk	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	355918	Rodeo	Monk	ch1/1 cum3	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	388518	Tea of Serenity	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	388520	Tea of Serenity	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	388524	Tea of Plenty	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	388525	Tea of Plenty	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	393988	Tea of Plenty	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	394944	Kicks of Flowing Momentum	Monk	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	1217999	Opportunistic Strike	Monk	ch2/2 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	339424	Soul Furnace	DemonHunter	ch0/1 cum10	attr 8 ch 1 fam 107 mask 2147483648/0/0/0 pf 0/0 ph 2	['spell_dh_soul_furnace_conduit']	None	unknown (no cached log), unchanged; ours: whole aura
+A	392268	Essence Burst	Evoker	ch1/1 cum1	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	411055	Imminent Destruction	Evoker	ch1/1 cum8	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	417402	Essence Burst	Evoker	ch1/1 cum1	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	459574	Imminent Destruction	Evoker	ch1/1 cum6	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	1265871	Azure Sweep	Evoker	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	1279796	Azure Sweep	Evoker	ch1/1 cum2	None	None	None	unknown (no cached log), unchanged; ours: no row
+A	1292323	Unbound Flame	Evoker	ch1/1 cum4	None	None	None	unknown (no cached log), unchanged; ours: no row
+B	44544	Fingers of Frost	Mage	ch0/0 cum2	attr 16 ch 0 fam 3 mask 0/0/0/256 pf 65536/0 ph 4	None	{'max': 2, 'r_from1': 52, 'rs': 20, 'rs_cast': 20, 'r?': 2}	right: one stack a cast
+B	52437	Sudden Death	Warrior	ch0/0 cum2	attr 24 ch 0 fam 4 mask 0/0/0/0 pf 0/0 ph 2	['spell_warr_sudden_death_spent']	{'max': 2, 'r_from1': 72, 'rs': 13, 'rs_cast': 13, 'r_from2+': 1, 'r2_cast': 0}	right: one stack a cast
+B	85739	Whirlwind	Warrior	ch0/0 cum4	attr 16 ch 0 fam 4 mask 3145730/2107136/288/9437184 pf 0/0 ph 4	None	{'rs': 4, 'rs_cast': 1, 'max': 4, 'r_from1': 1}	right: one stack a cast
+B	392536	Ashen Juggernaut	Warrior	ch0/0 cum0	attr 16 ch 0 fam 4 mask 0/0/0/1048576 pf 0/0 ph 2	['spell_warr_ashen_juggernaut']	None	fixed: attribute 16 removed, a passive talent
+B	264173	Demonic Core	Warlock	ch0/0 cum4	attr 24 ch 0 fam 5 mask 0/0/0/0 pf 0/0 ph 1	None	{'r?': 1, 'max': 1, 'r_from1': 2}	one stack only in the logs, unchanged
+B	387385	Backlash	Warlock	ch0/0 cum1	attr 16 ch 0 fam 5 mask 0/64/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	1260269	Shard Instability	Warlock	ch0/0 cum3	attr 24 ch 0 fam 5 mask 0/0/0/0 pf 0/0 ph 0	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	114255	Surge of Light	Priest	ch0/0 cum2	attr 16 ch 0 fam 6 mask 2048/0/0/0 pf 16384/0 ph 2	None	{'max': 2, 'r_from1': 29, 'rs': 9, 'rs_cast': 9}	right: one stack a cast
+B	372617	Empyreal Blaze	Priest	ch0/0 cum2	attr 24 ch 0 fam 6 mask 0/0/0/0 pf 0/0 ph 0	None	{'r?': 1, 'max': 1}	one stack only in the logs, unchanged
+B	373183	Harsh Discipline	Priest	ch0/0 cum2	attr 26 ch 0 fam 6 mask 0/0/0/0 pf 0/0 ph 0	None	{'max': 1, 'r_from1': 11, 'rs': 1, 'rs_cast': 1}	right: one stack a cast
+B	472433	Evangelism	Priest	ch0/0 cum2	attr 16 ch 0 fam 6 mask 4194304/0/0/0 pf 0/0 ph 0	['spell_pri_archangel', 'spell_pri_evangelism']	{'max': 1, 'rs': 3, 'rs_cast': 3, 'r_from1': 3}	right: one stack a cast
+B	16870	Clearcasting	Druid	ch0/0 cum1	attr 24 ch 0 fam 7 mask 0/0/0/0 pf 16384/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	135286	Tooth and Claw	Druid	ch0/0 cum2	attr 16 ch 0 fam 7 mask 2048/0/0/0 pf 16/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	372152	Dream of Cenarius	Druid	ch0/0 cum4	attr 16 ch 0 fam 7 mask 64/0/0/0 pf 0/0 ph 0	None	None	unknown, unchanged
+B	393763	Umbral Embrace	Druid	ch0/0 cum0	attr 16 ch 0 fam 7 mask 5/0/0/0 pf 0/0 ph 1	['spell_dru_umbral_embrace', 'spell_dru_umbral_inspiration']	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	450346	Dreamstate	Druid	ch0/0 cum2	attr 24 ch 0 fam 7 mask 5/0/0/0 pf 0/0 ph 1	None	{'max': 1}	one stack only in the logs, unchanged
+B	1253600	Lunar Wrath	Druid	ch0/0 cum10	attr 16 ch 0 fam 7 mask 0/0/0/0 pf 0/0 ph 2	['spell_dru_lunar_wrath']	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	257506	Shot in the Dark	Rogue	ch1/1 cum0	attr 16 ch 0 fam 8 mask 1024/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	382245	Cold Blooded Killer	Rogue	ch0/0 cum0	attr 24 ch 0 fam 8 mask 0/0/0/0 pf 0/0 ph 1	None	None	fixed: row moved to the buff 1264297
+B	260242	Precise Shots	Hunter	ch0/0 cum1	attr 24 ch 0 fam 9 mask 0/0/0/0 pf 0/0 ph 1	['spell_hun_focused_aim']	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	260286	Tip of the Spear	Hunter	ch0/0 cum3	attr 26 ch 0 fam 9 mask 0/0/0/0 pf 0/0 ph 2	['spell_hun_tip_of_the_spear']	{'max': 1}	one stack only in the logs, unchanged
+B	342076	Streamline	Hunter	ch0/0 cum2	attr 24 ch 0 fam 9 mask 0/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	389020	Bulletstorm	Hunter	ch0/0 cum1	attr 16 ch 0 fam 9 mask 131072/0/0/0 pf 256/0 ph 1	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	1300219	Flowing Elements	Shaman	ch0/0 cum4	attr 24 ch 0 fam 11 mask 0/0/0/0 pf 0/0 ph 1	None	{'r?': 1, 'max': 1, 'rs': 27, 'rs_cast': 27, 'r_from1': 20, 'r_from2+': 1, 'r2_cast': 1}	right: one stack a cast
+B	116680	Thunder Focus Tea	Monk	ch0/0 cum1	attr 16 ch 0 fam 0 mask 0/0/0/0 pf 0/0 ph 4	['spell_monk_emperors_elixir', 'spell_monk_morning_breeze_reset', 'spell_monk_secret_infusion', 'spell_monk_thunder_focus_tea']	{'max': 1, 'rs': 22, 'rs_cast': 22, 'r_from1': 22}	right: one stack a cast
+B	129914	Combat Wisdom	Monk	ch1/1 cum0	attr 16 ch 0 fam 53 mask 1024/0/0/0 pf 0/0 ph 2	['spell_monk_power_strike_proc']	{'r?': 3, 'max': 1, 'r_from1': 17}	one stack only in the logs, unchanged
+B	390212	Restless Hunter	DemonHunter	ch0/0 cum0	attr 18 ch 0 fam 107 mask 4096/64/0/0 pf 0/0 ph 1	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	1238495	Moment of Craving	DemonHunter	ch1/1 cum0	attr 18 ch 0 fam 107 mask 0/0/0/8 pf 0/0 ph 2	None	{'max': 1, 'r_from1': 60}	one stack only in the logs, unchanged
+B	375802	Burnout	Evoker	ch0/0 cum2	attr 24 ch 0 fam 224 mask 0/1048576/0/0 pf 0/4 ph 0	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	201671	Gory Fur	Druid	ch1/1 cum0	attr 16 ch 0 fam 7 mask 0/0/16384/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
+B	383696	Hit Scheme	Monk	ch0/0 cum4	attr 16 ch 0 fam 53 mask 0/0/0/0 pf 0/0 ph 2	None	None	unknown (no cached log), unchanged; ours: one stack a proc
++	1261189	Crushing Combo		ch0/cum2	None	None	{'max': 1, 'rs': 8, 'rs_cast': 8, 'r_from1': 10}	fixed: one stack a Cleave, starts at 2

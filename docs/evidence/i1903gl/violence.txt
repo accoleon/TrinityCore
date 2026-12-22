@@ -1,0 +1,8 @@
+26582959 32-263 s heals 85 spell 383104 raw 4871k effective 4178k, s between 0.99/1/4 {('Deep Wounds', 262115, True): '4842k ratio 1.01', ('Rend', 388539, True): '6712k ratio 0.73', ('Venomfang', 1306635, True): '538k ratio 9.06', ('Rune of Lingering', 1287663, True): '76k ratio 64.20'}
+27596246 no Fueled by Violence row
+27700909 44-45 s heals 1 spell 383104 raw 92k effective 92k, s between - {('Deep Wounds', 262115, True): '72k ratio 1.27', ('Rune of Lingering', 1287663, True): '7k ratio 13.34', ('Rend', 388539, True): '113k ratio 0.81'}
+27681167 38-43 s heals 3 spell 383104 raw 43k effective 43k, s between 1/2/2 {('Deep Wounds', 262115, True): '21k ratio 2.10', ('Venomfang', 1306635, True): '7k ratio 6.17', ('Rend', 388539, True): '33k ratio 1.29', ('Rune of Lingering', 1287663, True): '3k ratio 12.98'}
+22980036 no Fueled by Violence row
+ours: heals [(383104, 57231291), (143924, 26782269), (444770, 26298260), (202166, 7436649), (202147, 6111709), (382551, 4065687), (1295247, 2411158), (458245, 713534)]
+ours: damage [(446005, 326045973), (50622, 255794816), (845, 239169815), (260798, 237185262), (12294, 214635088), (315961, 166319421), (1269383, 157419932), (7384, 137367814), (445579, 113032052), (0, 73789353), (1306624, 73582826), (262115, 67838875), (1300660, 54614408), (388539, 51094782)]
+Deep Wounds 262115 67838875 Fueled 383104 57231291 ratio 0.8436356145351762 s between 0.99/1/1.01

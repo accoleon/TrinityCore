@@ -1,0 +1,14 @@
+w2 va +20 #2 pulls [11, 12] n 7+2 met 8 | Arms stand+-18 dead 5 WIPE | Feast of Misery | Matriarch swing x0.0 share 0% feast 3.1 yd 24 [('Tender', 'Tender bolt 1241214', 55), ('Spirit', 'Feast of Misery', 51)] | ready at death ['Ascend']
+w2 vd +20 #1 pulls [10, 11] n 14+0 met 14 | Feral stand+-13 dead 5 WIPE | Feast of Misery | Matriarch swing x1.0 share 41% feast 2.1 yd 31 [('Matriarch', 'swing', 107), ('Yearling', 'swing', 74), ('Spirit', 'Feast of Misery', 54)] | ready at death ['Ascend']
+w2 vd +20 #2 pulls [11, 12] n 8+1 met 9 | Feral stand+-1 dead 2 | Feast of Misery | Matriarch swing x0.0 share 0% feast 5.4 yd 16 [('Spirit', 'Feast of Misery', 127), ('Tender', 'Tender bolt 1241214', 59), ('Gatherer', 1297699, 28)] | ready at death ['SLT', 'Ascend']
+w2 wa +24 #1 pulls [5, 6, 7, 8] n 8+4 met 12 | Resto stand+-12 dead 5 WIPE | Feast of Misery | Matriarch swing x0.0 share 0% feast 4.0 yd 15 [('Spirit', 'Feast of Misery', 111), ('Striker', 'Striker channel', 41), ('Gatherer', 1297699, 23)] | ready at death ['HTT', 'SLT', 'Ascend']
+w2 wa +24 #2 pulls [10, 11] n 11+1 met 12 | Feral stand+-21 dead 1 | member, other | Matriarch swing x0.0 share 0% feast 0.0 yd 16 [('Yearling', 'swing', 116)] | ready at death ['HTT', 'SLT', 'Ascend']
+w2 wb +24 #1 pulls [5, 6, 8] n 7+1 met 8 | Feral stand+4 dead 1 | Feast of Misery | Matriarch swing x1.0 share 0% feast 2.3 yd 5 [('Striker', 'Striker channel', 251), ('Spirit', 'Feast of Misery', 44)] | ready at death ['HTT', 'Ascend']
+w2 wb +24 #3 pulls [11, 12] n 7+0 met 7 | Arms stand+20 dead 1 | Feast of Misery | Matriarch swing x0.0 share 0% feast 3.5 yd 9 [('Spirit', 'Feast of Misery', 113)] | ready at death ['Ascend']
+w2 wc +24 #1 pulls [10, 11] n 10+0 met 10 | Arms stand+-9 dead 1 | member far from the tank | Matriarch swing x1.0 share 0% feast 0.0 yd 70 [('Gatherer', 'swing', 121)] | ready at death ['HTT', 'Ascend']
+w2 wd +24 #2 pulls [10, 11] n 11+0 met 11 | Feral stand+-6 dead 1 | member far from the tank | Matriarch swing x0.0 share 21% feast 0.0 yd 83 [('Yearling', 'swing', 84), ('Tender', 'swing', 47), ('Matriarch', 'swing', 35)] | ready at death ['Ascend']
+
+{'n': {('first', '13+'): 4, ('later', '9-12'): 7, ('later', '1-8'): 9, ('later', '13+'): 3, ('first', '9-12'): 4}, 'd': {('later', '1-8'): 3, ('later', '13+'): 1, ('later', '9-12'): 5}, 'w': {('later', '1-8'): 1, ('later', '13+'): 1, ('later', '9-12'): 1}, 'c': {'Feast of Misery': 6, 'member, other': 1, 'member far from the tank': 2}, 'cw': {'Feast of Misery': 3, 'member, other': 0, 'member far from the tank': 0}}
+Feast of Misery 6 wipes 3 {('w2', 20, 'later'): 3, ('w2', 24, 'later'): 3}
+member far from the tank 2 wipes 0 {('w2', 24, 'later'): 2}
+member, other 1 wipes 0 {('w2', 24, 'later'): 1}

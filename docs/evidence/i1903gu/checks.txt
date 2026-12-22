@@ -1,0 +1,47 @@
+# checks.txt: the first part was written on the committed code of 1d8740da935 plus the InterruptServes change
+== rotation-dsl-tree
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+== dslcheck-pool
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+== dslcheck-siblings
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+== dslview-kits
+ok    dslview expands _kits includes
+== wow-sql-migration check
+characters files=365 applied=365 pending=0 newest=2026_12_21_13_characters_den_of_nalorakk_berry_striker.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== teardown
+PASS  trinitycore slice/i1903gu: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== event schema
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+== verify-migrations
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903gu/tree/sql/updates/characters/master)
+== dslcheck --check-engine
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903gu/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+native/71_arms.dsl:119: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+== boot (Server.log of the last boot)
+47 did not pass Validate
+0 did not pass .Validate
+2 Missing name (Bot.Dungeon.WalkOnLeftoverSeconds, OverlapPullYards: read by earlier commits, not in the seeded conf; added to the slice conf after)
+0 ASSERT
+2 TrinityCore rev
+687691 bytes DBErrors.log
+== committed code: rev ok: i1903gu runs 92bf328f0a96 (its tree HEAD)
+characters files=365 applied=365 pending=0 newest=2026_12_21_13_characters_den_of_nalorakk_berry_striker.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+PASS  trinitycore slice/i1903gu: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+47 did not pass Validate
+0 Missing name
+0 ASSERT

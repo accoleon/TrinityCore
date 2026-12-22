@@ -1,0 +1,5 @@
+healer gain at a boss 12k/s; k = share of the replayed gain that a server run keeps
++20 k=0.5: median key 1689 > 1681 s; a draw saves mean 8.6 s (bosses 3.7, the rest 4.8), standard error 0.4; in time 100% > 100%
++20 k=1: median key 1689 > 1670 s; a draw saves mean 16.1 s (bosses 7.4, the rest 8.7), standard error 0.5; in time 100% > 100%
++24 k=0.5: median key 2370 > 2359 s; a draw saves mean 12.1 s (bosses 5.2, the rest 6.9), standard error 0.4; in time 0% > 0%
++24 k=1: median key 2370 > 2341 s; a draw saves mean 23.9 s (bosses 10.4, the rest 13.6), standard error 0.5; in time 0% > 0%

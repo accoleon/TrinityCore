@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <G3D/Vector3.h>
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -79,6 +80,15 @@ namespace BotHazard
     // target inside the caster's own body is hit by the cone whatever its
     // bearing (`WorldObjectSpellConeTargetCheck` bypasses the arc test there).
     constexpr float CONE_MIN_DISTANCE = 4.0f;
+
+    /// The nearest point out of a front arc for a unit \a distance from the caster and \a offRad (0 to pi) off the arc's middle: where
+    /// it meets the arc's side edge \a halfRad when it walks square to it, \a clearYd past the edge. Along and across are yards
+    /// from the caster on that edge and out from it. It is nearer the caster than the unit is, never within `CONE_MIN_DISTANCE`.
+    struct ConeExit { float Along = 0.0f; float Across = 0.0f; };
+    inline ConeExit NearestConeExit(float distance, float offRad, float halfRad, float clearYd)
+    {
+        return { std::max(CONE_MIN_DISTANCE, distance * std::cos(std::max(0.0f, halfRad - offRad))), clearYd };
+    }
     // The largest area trigger the bot will step out of. Past this the trigger
     // is a room-scale zone - Leymor's awakening pull is a 100 yd sphere - whose
     // centre-based escape would be a sprint across the room rather than a step
@@ -108,6 +118,8 @@ namespace BotHazard
         float PointX = 0.0f;
         float PointY = 0.0f;
         uint32 Spot = 0;
+        bool FromCentre = false;        // Radius runs from the source's centre, its combat reach not added: an area spell that
+                                        // lands around the caster's position, a `from_centre` creature reach row
         float HalfWidth = 0.0f;         // > 0: a line, not an arc (Frontal): Radius long and 2 * HalfWidth wide from Source along Facing
         // A sweeping beam (`NotePendingSweep`): the front arc above is the part still to be swept. Turn: +1 counter-clockwise,
         // -1 clockwise, 0 for every other hazard; the rest are its start bearing, turn rate (radians a second), whole turn,
@@ -123,6 +135,8 @@ namespace BotHazard
         uint32 SweepStartsInMs = 0;
         int64 LandsAtMs = 0;            // a scripted impact announced before it lands (`NotePendingImpact`): when it lands
                                         // (GameTime ms); 0 for every other hazard
+        int64 StrikesAtMs = 0;          // when an area at a point strikes: `LandsAtMs`, or the end of the cast that stored the
+                                        // spot (a cast_spots row); 0 for every other hazard
         // A scripted impact whose ground the fight leaves for another part of the floor (`NotePendingImpact` with a toward
         // point): the escape out of it goes toward (TowardX, TowardY), never away from it.
         bool HasToward = false;
@@ -136,8 +150,13 @@ namespace BotHazard
         float MoveDirY = 0.0f;
         float MoveSpeed = 0.0f;
         float MoveLeftYd = 0.0f;
+        // A wandering creature: a bot in its way within this long is as good as in it (0: only a bot in it is).
+        uint32 AheadMs = 0;
+        bool Wanders = false;           // a creature whose reach row counts while it moves, standing or walking now
         /// A hazard a data row names (a spell-area cast row or a creature reach row).
         bool IsDataRow() const { return TriggerSpellId != 0 || ReachEntry != 0; }
+        /// What the source's body adds to Radius: its combat reach, nothing for a point or a centre-measured hazard.
+        float SourceReach() const;
         /// Whether two hazards are the same effect: the same source and, for a point hazard, the same spot.
         bool SameAs(ObjectGuid const& source, uint32 spot) const;
     };
@@ -146,7 +165,7 @@ namespace BotHazard
     void GetCentre(Hazard const& hazard, float& x, float& y);
 
     /// The distance `Worst` measures: `WorldObject::GetDistance` to the source (both combat reaches off), or for a
-    /// point hazard the 2D distance to the point less the bot's own combat reach.
+    /// point hazard (or one measured from its source's centre) the 2D distance to it less the bot's own combat reach.
     float GetHazardDistance(Player* bot, Hazard const& hazard);
 
     /// A persistent area aura (dynamic object) is dangerous when its spell is
@@ -217,6 +236,12 @@ namespace BotHazard
     /// @return true and fills \a radius and the arc's half angle in radians.
     bool GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngle);
 
+    /// The area `bot`'s fight is held in: an area trigger that blocks targeting across its edge (the units inside carry its
+    /// caster's SPELL_AURA_INTERFERE_ENEMY_TARGETING / SPELL_AURA_INTERFERE_ALL_TARGETING aura) and holds the bot's victim, or
+    /// with no victim its party tank's. Outside it the bot has no target, so whatever it costs to stand in, it is no hazard
+    /// for the bot (`Collect` and `CollectShared` leave it out). Null when there is none.
+    AreaTrigger const* GetFightArea(Player const* bot);
+
     /// Every hazard near `bot`: harmful dynamic objects, creatures carrying a
     /// harmful periodic-trigger aura, hostile area triggers the bot stands
     /// inside, a harmful ground aura already on the bot, and hostile front-arc
@@ -245,6 +270,89 @@ namespace BotHazard
     /// now (or its path's end): within its radius plus `reach` across its line of travel, from `reach` behind its centre
     /// to where it will be.
     bool InMovingPath(Hazard const& hazard, float x, float y, float reach, uint32 horizonMs);
+
+    /// A creature that wanders counts for a bot in its way this long before it gets there (`Hazard::AheadMs`), and for this
+    /// much longer once the bot steps aside.
+    constexpr uint32 MOVING_CREATURE_AHEAD_MS = 1500;
+    constexpr uint32 MOVING_CREATURE_KEEP_MS = 500;
+
+    /// The straight line of travel from a point to (\a toX, \a toY).
+    struct TravelLine
+    {
+        bool Moving = false;        // it has more than half a yard to go
+        float DirX = 0.0f;
+        float DirY = 0.0f;
+        float LeftYd = 0.0f;
+    };
+    inline TravelLine TravelTo(float fromX, float fromY, float toX, float toY)
+    {
+        TravelLine line;
+        float const dx = toX - fromX;
+        float const dy = toY - fromY;
+        line.LeftYd = std::hypot(dx, dy);
+        if (line.LeftYd < 0.5f)
+            return line;
+        line.Moving = true;
+        line.DirX = dx / line.LeftYd;
+        line.DirY = dy / line.LeftYd;
+        return line;
+    }
+
+    /// Whether a point \a dx, \a dy off a travelling effect's centre lies on the ground it covers within \a horizonMs at
+    /// \a speed: within \a width across \a line, from \a width behind its centre to \a width past where it will be.
+    inline bool OnTravelLine(TravelLine const& line, float speed, float dx, float dy, float width, uint32 horizonMs)
+    {
+        if (!line.Moving)
+            return false;
+        float const along = dx * line.DirX + dy * line.DirY;
+        float const across = -dx * line.DirY + dy * line.DirX;
+        float const ahead = std::min(line.LeftYd, speed * float(horizonMs) / 1000.0f);
+        return along >= -width && along <= ahead + width && std::fabs(across) <= width;
+    }
+
+    /// Whether a walk from (\a fromX, \a fromY) to (\a toX, \a toY) at \a runSpeed comes within \a width of an effect at (\a x, \a y)
+    /// that travels \a line at \a speed meanwhile (none: it stands). A walk that starts inside meets it only by going deeper.
+    inline bool WalkMeets(TravelLine const& line, float speed, float x, float y, float fromX, float fromY, float toX, float toY,
+        float runSpeed, float width)
+    {
+        constexpr float StepSec = 0.1f;
+        constexpr float DeeperYd = 0.25f;
+        constexpr float MaxSec = 4.0f;
+        TravelLine const walk = TravelTo(fromX, fromY, toX, toY);
+        float const startYd = std::hypot(fromX - x, fromY - y);
+        float const limit = std::min(width, startYd - DeeperYd);
+        float const walkSec = walk.Moving && runSpeed > 0.0f ? std::min(walk.LeftYd / runSpeed, MaxSec) : 0.0f;
+        for (float t = StepSec; walkSec > 0.0f; t += StepSec)
+        {
+            float const at = std::min(t, walkSec);
+            float const moved = line.Moving ? std::min(speed * at, line.LeftYd) : 0.0f;
+            float const gone = std::min(runSpeed * at, walk.LeftYd);
+            if (std::hypot(fromX + walk.DirX * gone - x - line.DirX * moved, fromY + walk.DirY * gone - y - line.DirY * moved) < limit)
+                return true;
+            if (at >= walkSec)
+                break;
+        }
+        return false;
+    }
+
+    /// `WalkMeets` for \a bot's walk to (x, y) and the wandering creatures among \a hazards (their reach rows), but \a except.
+    /// So does a way that has the bot in the circle of a area still to strike a point (`StrikesAtMs`) when it does (`WalkMeetsImpact`).
+    /// \a speed: the way is made at this speed (yd/s) instead of the bot's run.
+    bool WalkMeetsWanderer(Player const* bot, std::vector<Hazard> const& hazards, float x, float y, WorldObject const* except = nullptr, float speed = 0.0f);
+
+    /// Whether the straight walk between two points at \a speed (yd/s) stands in the circle when it lands in \a landsInSec, and
+    /// deeper in it than at the start.
+    TC_GAME_API bool WalkMeetsImpact(float centreX, float centreY, float radius, float landsInSec, float fromX, float fromY, float toX, float toY, float speed);
+
+    /// The same for a charge or a leap of \a bot that lands at (x, y).
+    bool ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except = nullptr);
+
+    /// The area round a creature that its running cast lands in (a `bot_hazard_spell_area` cast row): it hits once, when the
+    /// cast ends.
+    bool IsCastArea(Hazard const& hazard);
+
+    /// Whether a charge or a leap of \a bot that lands at (x, y) ends inside a creature's running cast area.
+    bool LandsInCastArea(Player* bot, float x, float y);
 
     /// Where to stand to leave `hazard`: straight away from a ground effect's
     /// centre, sideways off a moving effect's line of travel, or sideways out of a front arc (which keeps the bot next to the
@@ -283,6 +391,13 @@ namespace BotHazard
         return centreDistance <= effectiveRadius + margin;
     }
 
+    /// Whether a front arc of \a halfAngle hits a target \a offAngle off its centre bearing, \a distance from the caster's
+    /// centre: inside the caster's body (\a bodyRadius, `Unit::IsWithinBoundaryRadius`) it hits whatever the bearing.
+    inline bool FrontArcHits(float offAngle, float halfAngle, float distance, float bodyRadius)
+    {
+        return distance <= bodyRadius || std::fabs(offAngle) <= halfAngle;
+    }
+
     /// One shape the escape chooser must stay out of: a plain circle (or front arc) - no WorldObject.
     struct EscapeShape
     {
@@ -296,19 +411,37 @@ namespace BotHazard
         float Weight = 1.0f;            // what standing inside counts for in the least-bad score (ScoreSpotDepth)
     };
 
-    /// The least-bad weight of a still creature's reach (a `bot_hazard_creature_reach` row): it strikes one player at a time,
-    /// so a spot inside it ranks before a spot inside an area that lands on everyone in it.
-    constexpr float REACH_SHAPE_WEIGHT = 0.5f;
+    /// The shape of \a hazard for \a bot, in the distance metric `Worst` measures: the radius grown by both combat reaches (a
+    /// front arc's and a point's by the bot's own); a moving effect is the line it covers in MOVING_PATH_HORIZON_MS.
+    EscapeShape ShapeOf(Player const* bot, Hazard const& hazard);
+
+    /// The least-bad weight of a still creature's reach (a `bot_hazard_creature_reach` row): a whole shape, so a spot inside
+    /// two reaches ranks after one inside a single reach or area.
+    constexpr float REACH_SHAPE_WEIGHT = 1.0f;
 
     enum class EscapeKind : uint8
     {
         Refused,    // no safe spot that keeps the victim
         Straight,   // today's straight-away point
         Cone,       // today's sideways-out-of-the-arc point
-        Ring        // a ring spot around the victim (or the bot)
+        Ring,       // a ring spot around the victim (or the bot)
+        Shelter     // the goal of the bot's shelter order (`BotShelterOrders`)
     };
 
     char const* GetEscapeKindName(EscapeKind kind);
+
+    /// The longest escape walk (yards) that ends before an effect landing in \a leftMs, at \a speed yards a second and with
+    /// \a reactionMs lost before it starts.
+    constexpr float EscapeBudgetYd(float speed, int32 leftMs, int32 reactionMs)
+    {
+        return leftMs > reactionMs ? speed * float(leftMs - reactionMs) / 1000.0f : 0.0f;
+    }
+
+    /// The time a member that stays in a cast area to break another's prison keeps over its walk out.
+    constexpr int32 PRISON_STAY_SPARE_MS = 800;
+    /// Whether a member still strikes the prison: the area lands in \a leftMs, and the walk of \a pathYd out of it at \a speed
+    /// yards a second ends PRISON_STAY_SPARE_MS or more before that.
+    constexpr bool StaysForPrison(int32 leftMs, float pathYd, float speed) { return EscapeBudgetYd(speed, leftMs, PRISON_STAY_SPARE_MS) > pathYd; }
 
     struct EscapeQuery
     {
@@ -326,6 +459,11 @@ namespace BotHazard
         bool HasPreferArc = false;
         float PreferBearing = 0.0f;
         float PreferHalfArc = 0.0f;
+        // PreferDisk: the area the bot's fight is held in (`GetFightArea`); a spot outside it has no targets to cast at.
+        bool HasPreferDisk = false;
+        float PreferDiskX = 0.0f;
+        float PreferDiskY = 0.0f;
+        float PreferDiskRadius = 0.0f;
         // Toward: with no victim to stay near, the side the bot's group stands on (its members' centre): a spot that takes the
         // bot away from it ranks after every spot that does not (out of the effect toward the group, not past it).
         bool HasToward = false;
@@ -354,7 +492,7 @@ namespace BotHazard
         EscapeKind Kind = EscapeKind::Refused;
         float Travel = 0.0f;            // straight-line yards from the bot
         float VictimYd = 0.0f;          // distance to the victim (0 without one)
-        bool KeepsPosture = true;       // inside PreferMin / PreferArc (see EscapeQuery)
+        bool KeepsPosture = true;       // inside PreferMin / PreferArc / PreferDisk (see EscapeQuery)
     };
 
     struct EscapeChoice
@@ -390,9 +528,51 @@ namespace BotHazard
     /// refuse.
     EscapeChoice ChooseEscapeSpot(EscapeQuery const& query);
 
+    /// The clearance of a spot beside a lasting ground area that keeps a melee dealer in reach of the pack, and the margin past
+    /// which that escape ends: past the edge an escape starts at (COMBAT_TRIGGER_MARGIN).
+    constexpr float CLOSE_SPOT_CLEARANCE = 1.6f;
+    constexpr float CLOSE_RELEASE_MARGIN = 1.25f;
+
+    struct ReachDisk;
+
+    /// A spot of `ChooseReachSpots`: in reach of the query's victim, or only of another creature of the pack.
+    struct ReachSpot
+    {
+        EscapeSpot Spot;
+        bool OfVictim = true;
+    };
+
+    /// The spots at CLOSE_SPOT_CLEARANCE that keep the bot in melee reach of the query's victim or of another creature of
+    /// `pack`: those whose straight walk crosses no other ground shape first, among these the victim's first, then the shortest
+    /// travel.
+    std::vector<ReachSpot> ChooseReachSpots(EscapeQuery const& query, std::vector<ReachDisk> const& pack);
+
+    /// Whether \a hazard is a circle on the ground that stays (an area trigger or a dynamic object) or an announced impact.
+    bool IsLastingGround(Hazard const& hazard);
+
+    /// Whether (\a x, \a y) lies in a lasting ground area or in an announced impact, by \a bot's reach.
+    bool GroundAt(Player const* bot, std::vector<Hazard> const& hazards, float x, float y);
+
     /// Whether a spot lies out of every ground shape of `query` (by its clearance) and the straight walk to it crosses
     /// none the bot stands outside.
     bool EscapeWalkOutOfGround(EscapeQuery const& query, float x, float y);
+
+    /// A creature's melee reach round it, as a disk.
+    struct ReachDisk
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+    };
+
+    /// Moves the spots inside one of `pack`'s disks to the front of `spots`, their order kept: those at most `extraYd` farther
+    /// from the bot than the nearest spot, with a walk that crosses no ground shape the bot stands outside.
+    void PreferSpotsInReach(EscapeQuery const& query, std::vector<EscapeSpot>& spots, std::vector<ReachDisk> const& pack, float extraYd);
+
+    /// Orders \a spots so that each is \a apartYd or more from every one before it as long as such a spot is left, the best
+    /// first; the others follow in their order. The nearest spots lie side by side, so a drop or a wall that refuses one
+    /// refuses its neighbours: the few spots that are asked then lie on every side.
+    TC_GAME_API void SpreadSpots(std::vector<EscapeSpot>& spots, float apartYd);
 
     // ---- Spell-area rows (characters.bot_hazard_spell_area) -------------------------------------------
     // A unit-targeted aura or a cast whose end is an area spell landing at a known centre, which none of the scans
@@ -650,6 +830,9 @@ namespace BotHazard
         uint32 Entry = 0;
         float Reach = 0.0f;
         bool StillOnly = false;
+        bool FromCentre = false;        // the reach runs from the creature's centre, not from its body's edge
+        /// The distance between the two centres the creature strikes \a bot within.
+        float CentreYd(Unit const* creature, Unit const* bot) const;
     };
 
     /// A creature that, while its summoner carries `SummonerAuraId`, runs at the nearest `TargetEntry` and stops on
@@ -710,6 +893,7 @@ namespace BotHazard
         float ArenaX = 0.0f;
         float ArenaY = 0.0f;
         float ArenaRadius = 0.0f;
+        bool First = false;             // the tank while nothing swings at it: a charge another blocker need not take is its
     };
 
     struct ChargeAssignment
@@ -729,7 +913,8 @@ namespace BotHazard
     /// Where the blockers wait for the charges, close to the target the paths converge on: each wait spot is
     /// at a bearing (from the target) that covers the most still creatures (\a field) a blocker there reaches across
     /// the path of, `WaitYd` from the target, outside every \a keepOut shape (the still creatures' reach) and inside the
-    /// blocker's arena. One spot per blocker, the blockers matched to the spots nearest first. The assignment's
+    /// blocker's arena. One spot per blocker, the blockers matched to the spots nearest first. With a `First` blocker it takes
+    /// the spot that covers the most, and nobody waits beyond the spots that cover the whole field. The assignment's
     /// RunnerIndex is unused, Covers is the field creatures its bearing covers.
     struct ChargeWaitQuery
     {
@@ -744,7 +929,7 @@ namespace BotHazard
 
     /// The cover pass first: each free blocker in turn takes the spot (on a runner's remaining path) that stops the most
     /// runners it reaches ahead of - near the target the paths converge, so one spot stops several. The runners left
-    /// get the remaining blockers, least late first (Late).
+    /// get the remaining blockers, least late first (Late). A `First` blocker takes its spot before the others are asked.
     std::vector<ChargeAssignment> PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers);
 
     /// Shared per-party scan counters: scans run vs reused.

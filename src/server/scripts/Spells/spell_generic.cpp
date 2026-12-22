@@ -5319,14 +5319,10 @@ class spell_gen_waiting_to_resurrect : public AuraScript
 
 enum MajorHealingCooldownSpell
 {
-    SPELL_DRUID_TRANQUILITY              = 740,
-    SPELL_DRUID_TRANQUILITY_HEAL         = 157982,
     SPELL_PRIEST_DIVINE_HYMN             = 64843,
     SPELL_PRIEST_DIVINE_HYMN_HEAL        = 64844,
-    SPELL_PRIEST_LUMINOUS_BARRIER        = 271466,
     SPELL_SHAMAN_HEALING_TIDE_TOTEM      = 108280,
     SPELL_SHAMAN_HEALING_TIDE_TOTEM_HEAL = 114942,
-    SPELL_MONK_REVIVAL                   = 115310,
     SPELL_EVOKER_REWIND                  = 363534
 };
 
@@ -5341,25 +5337,13 @@ SpellEffectValue GetBonusMultiplier(Unit const* unit, uint32 spellId)
         SpellEffIndex effIndex = EFFECT_0;
         switch (spellId)
         {
-            case SPELL_DRUID_TRANQUILITY_HEAL:
-                bonusSpellId = SPELL_DRUID_TRANQUILITY;
-                effIndex = EFFECT_2;
-                break;
             case SPELL_PRIEST_DIVINE_HYMN_HEAL:
                 bonusSpellId = SPELL_PRIEST_DIVINE_HYMN;
-                effIndex = EFFECT_1;
-                break;
-            case SPELL_PRIEST_LUMINOUS_BARRIER:
-                bonusSpellId = spellId;
                 effIndex = EFFECT_1;
                 break;
             case SPELL_SHAMAN_HEALING_TIDE_TOTEM_HEAL:
                 bonusSpellId = SPELL_SHAMAN_HEALING_TIDE_TOTEM;
                 effIndex = EFFECT_2;
-                break;
-            case SPELL_MONK_REVIVAL:
-                bonusSpellId = spellId;
-                effIndex = EFFECT_4;
                 break;
             case SPELL_EVOKER_REWIND:
                 bonusSpellId = spellId;
@@ -5379,20 +5363,16 @@ SpellEffectValue GetBonusMultiplier(Unit const* unit, uint32 spellId)
 }
 }
 
-// 157982 - Tranquility (Heal)
 // 64844 - Divine Hymn (Heal)
 // 114942 - Healing Tide (Heal)
-// 115310 - Revival (Heal)
 class spell_gen_major_healing_cooldown_modifier : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellEffect
         ({
-            { SPELL_DRUID_TRANQUILITY,         EFFECT_2 },
             { SPELL_PRIEST_DIVINE_HYMN,        EFFECT_1 },
-            { SPELL_SHAMAN_HEALING_TIDE_TOTEM, EFFECT_2 },
-            { SPELL_MONK_REVIVAL,              EFFECT_4 }
+            { SPELL_SHAMAN_HEALING_TIDE_TOTEM, EFFECT_2 }
         });
     }
 
@@ -5407,8 +5387,6 @@ class spell_gen_major_healing_cooldown_modifier : public SpellScript
     }
 };
 
-// 157982 - Tranquility (Heal)
-// 271466 - Luminous Barrier (Absorb)
 // 363534 - Rewind (Heal)
 class spell_gen_major_healing_cooldown_modifier_aura : public AuraScript
 {
@@ -5416,8 +5394,6 @@ class spell_gen_major_healing_cooldown_modifier_aura : public AuraScript
     {
         return ValidateSpellEffect
         ({
-            { SPELL_DRUID_TRANQUILITY,         EFFECT_2 },
-            { SPELL_PRIEST_LUMINOUS_BARRIER,   EFFECT_1 },
             { SPELL_EVOKER_REWIND,             EFFECT_3 }
         });
     }
@@ -5846,6 +5822,27 @@ private:
     ObjectGuid _lastCastId;
 };
 
+// A buff for the next N casts of a spell ("your next N ..."), N being its stack limit: each application gives all N stacks, and
+// spell_proc spends one a cast (PROC_ATTR_USE_STACKS_FOR_CHARGES).
+class spell_gen_apply_full_stacks : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return spellInfo->StackAmount > 1;
+    }
+
+    void SetStacks(SpellMissInfo missInfo)
+    {
+        if (missInfo == SPELL_MISS_NONE)
+            GetSpell()->SetSpellValue({ SPELLVALUE_AURA_STACK, int32(GetSpellInfo()->StackAmount) });
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_gen_apply_full_stacks::SetStacks);
+    }
+};
+
 // 1219179 - Become Well Fed: triggered every 10 s by a dish's eating aura. `spell_well_fed` (generated from the dish
 // tooltips) names per dish the Well Fed aura it leaves and, per stat, which of this spell's effect values and what
 // coefficient give the amount. The aura takes the rating on effect 8, stamina on effect 9 and primary stat on effect 10.
@@ -6151,6 +6148,11 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_best_served_cold_proc", std::vector<uint32>{ 6572 });
     // 437118 Burst of Power: Lightning Strike
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_burst_of_power_proc", std::vector<uint32>{ 435791 });
+    // 1261056 Crushing Combo: Colossus Smash
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_crushing_combo_proc", std::vector<uint32>{ 167105 });
+    // 390992 Lightweaver: Flash Heal
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_pri_lightweaver_proc", std::vector<uint32>{ 2061 });
+    RegisterSpellScript(spell_gen_apply_full_stacks);
     // 456270 Snap Induction: Demoralizing Shout
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_snap_induction_proc", std::vector<uint32>{ 1160 });
     RegisterSpellScript(spell_gen_become_well_fed);

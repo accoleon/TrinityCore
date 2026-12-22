@@ -1,0 +1,50 @@
+== i1903gf/boot.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_14_chara
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM bot_gather_incoming WHERE source='learn
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=241816 
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 
+check: 4 passed, 0 failed
+== i1903gp/boot.check
+PASS  1  db  3 == 3  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_13_c
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry IN (241
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM bot_gather_incoming WHERE spike_stack<>
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_gather_incoming l JOIN bot_gather_i
+PASS  6  log  0 == 0  Missing name|Unknown column|SQL error|\[1054\]
+check: 6 passed, 0 failed
+== i1903gl/boot.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241813 
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241813 
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=1297
+PASS  4  db  1 == 1  SELECT stack_rule FROM spell_group_stack_rules g JOIN spell_
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_01_world
+FAIL  6  log  47 == 52  did not pass Validate|failed Validate
+PASS  7  log  0 == 0  spell_den_of_nalorakk_rotten
+PASS  8  log  0 == 0  1297699|1297700|1297701|241813
+PASS  9  log  0 == 0  Missing name
+check: 8 passed, 1 failed
+== i1903gr/i1903gr.check
+PASS  1  db  27 == 27  SELECT COUNT(DISTINCT pull) FROM bot_dungeon_route_pull WHER
+FAIL  2  db  107 == 101  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+FAIL  3  db  6 == 0  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE spawn_id I
+PASS  4  log  1 == 1  Loaded 22 bot walk abilities \(0 refused\)
+PASS  5  log  0 == 0  Missing name
+PASS  6  log  47 == 47  did not pass Validate
+check: 4 passed, 2 failed
+== i1903ea/seventeenth-round.check
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_23_w
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_13_chara
+PASS  4  db  1 >= 1  SELECT COUNT(*) FROM bot_dungeon_gate_stage WHERE map_id=282
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM creature_template WHERE entry=245752 AN
+PASS  6  db  5 == 5  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=1
+PASS  11  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  13  db  0 == 0  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  15  log  47 == 47  did not pass Validate
+PASS  16  log  0 == 0  Missing name
+PASS  17  log  0 == 0  ASSERTION FAILED|Segmentation
+check: 15 passed, 0 failed

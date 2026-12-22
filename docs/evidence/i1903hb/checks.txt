@@ -1,0 +1,77 @@
+$ docker exec -u 1000 wow-i1903hb-builder bash /src/tests/run-offline-tests.sh /tmp/hb-tests
+===============================================================================
+All tests passed (748031 assertions in 615 test cases)
+
+$ compile_boss_events.py --scripts <tree>/src/server/scripts --check <2026_11_14_02 file>
+$ python3 stacks/active/i1903hb/tree/contrib/bots/rotation-dsl/compile_dsl.py --check-spells
+native/260_outlaw.dsl:68: no-owner 1224098: no class skill line, specialization, mastery or talent owns it
+native/577_havoc.dsl:38: no-owner 452487: no class skill line, specialization, mastery or talent owns it
+native/577_havoc.dsl:39: no-owner 452497: no class skill line, specialization, mastery or talent owns it
+native/71_arms.dsl:81: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+native/71_arms.dsl:119: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+check-spells: 4325 literal spell id(s), 3322 class-checked; findings: no-owner 13
+exit 0
+$ python3 stacks/active/i1903hb/tree/contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903hb/tree/sql/updates/characters/master)
+exit 0
+$ python3 stacks/active/i1903hb/tree/contrib/bots/rotation-dsl/dslcheck.py --check-engine
+check-engine: arity declared on 63 of 220 gate(s)
+check-engine: /home/accoleon/wowmidnight/stacks/active/i1903hb/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4325 literal spell id(s), 3322 class-checked; findings: no-owner 13
+exit 0
+$ python3 tools/tests/bot-event-log-schema.py --ref slice/i1903hb
+PASS  trinitycore slice/i1918c vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918d vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918g vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+exit 0
+$ python3 tools/tests/bot-state-teardown.py --ref slice/i1903hb
+PASS  trinitycore slice/i1903hb: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+exit 0
+$ python3 tools/tests/dslcheck-pool.py
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+$ python3 tools/tests/dslcheck-siblings.py
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+$ python3 tools/tests/dslview-kits.py
+ok    dslview expands _kits includes
+exit 0
+$ python3 tools/tests/rotation-dsl-tree.py
+check-engine: arity declared on 57 of 206 gate(s)
+check-engine: /home/accoleon/wowmidnight/trinitycore/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4104 literal spell id(s), 3172 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+exit 0
+$ tools/sql-migration/wow-sql-migration check --tree stacks/active/i1903hb/tree --stack i1903hb
+world files=908 applied=908 pending=0 newest=2026_12_21_24_world_player_spell_scripts_client_data.sql
+characters files=367 applied=367 pending=0 newest=2026_12_21_15_characters_bot_gather_incoming_drop.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+exit 0
+$ observe i1903hb logs --grep "Missing name|did not pass Validate|FATAL" --match count
+0	Missing name
+47	did not pass Validate
+0	FATAL
+name	state
+2026_12_18_01_characters_bot_rotation_generated.sql	RELEASED
+rev ok: i1903hb runs 05c2a7bbd45f (its tree HEAD)
+
+the final build 44a40ca2946, booted for wave h6:
+rev ok: i1903hb runs 44a40ca29461 (its tree HEAD)
+verdict: ok
+0	Missing name
+47	did not pass Validate
+0	FATAL
+PASS  trinitycore slice/i1903hb: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+All tests passed (748031 assertions in 615 test cases)
+
+bot-event-log-schema.py compares nothing for this branch (BotEventLog absent on one side)

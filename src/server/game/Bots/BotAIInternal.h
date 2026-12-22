@@ -363,6 +363,14 @@ namespace BotAIDetail
         return false;
     }
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
+    /// The spots asked for a way out of a creature's cast area lie this far apart, as long as there are such spots.
+    constexpr float BOT_HAZARD_SPOT_SPREAD_YD = 6.0f;
+    /// A spot refused for an un-engaged creature's aggro radius asks no path: this many of them count as one asked spot.
+    constexpr uint32 BOT_HAZARD_GATE_REFUSALS_PER_QUERY = 4;
+    /// A melee damage dealer's escape that gives up its victim's reach: how much farther than the nearest safe spot a spot in
+    /// melee reach of another creature of the pack may be and still come first, and how far inside that reach it has to lie.
+    constexpr float BOT_HAZARD_PACK_REACH_EXTRA_YD = 4.0f;
+    constexpr float BOT_HAZARD_PACK_REACH_SLACK_YD = 0.75f;
 
     /// Whether a hazard's escape point still leaves the bot able
     /// to attack the victim it already holds.
@@ -414,6 +422,7 @@ namespace BotAIDetail
         uint32 Long = 0;    // the path is much longer than the straight line
         uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
         uint32 Late = 0;    // a usable spot the bot cannot reach before the cast lands
+        uint32 Floor = 0;   // no path leads back from it (`BotFloor::StepRefused`)
         uint32 Liquid = 0;  // in a liquid that hurts the bot (a lava or venom surface the navmesh walks)
         // The first path rejection: the spot, its floor, the path type and where the path ended.
         bool HasPath = false;

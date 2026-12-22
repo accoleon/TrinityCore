@@ -1,0 +1,17 @@
+w2 va +20 #0 pulls [1, 2, 3, 4, 5, 6, 7, 8] Matriarchs 2 Yearlings 4 | deaths of Yearlings over 3 s | swings 10 mean x1.2 max x2.5 in 39 s | removals [('Shiv', 'dead 1 of 4', 0.4), ('Paralysis', 'dead 4 of 4', 3.9)] | -
+w2 va +20 #1 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 5 s | swings 11 mean x1.2 max x2.9 in 36 s | removals [('Shiv', 'dead 1 of 6', 0.5), ('Paralysis', 'dead 6 of 6', 5.5)] | -
+w2 vb +20 #0 pulls [1, 2, 3, 4, 5, 6, 7, 8] Matriarchs 2 Yearlings 4 | deaths of Yearlings over 2 s | swings 10 mean x1.1 max x1.2 in 38 s | removals [('Shiv', 'dead 2 of 4', 1.1), ('Paralysis', 'dead 4 of 4', 2.4)] | -
+w2 vb +20 #1 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 4 s | swings 20 mean x1.0 max x1.5 in 57 s | removals [('Shiv', 'dead 6 of 6', 4.9)] | -
+w2 vc +20 #0 pulls [1, 2, 3, 4, 5, 6, 7, 8] Matriarchs 2 Yearlings 4 | deaths of Yearlings over 5 s | swings 17 mean x1.1 max x2.0 in 53 s | removals [('Paralysis', 'dead 1 of 4', 0.7), ('Shiv', 'dead 4 of 4', 5.3)] | -
+w2 vc +20 #1 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 11 s | swings 25 mean x1.1 max x3.3 in 66 s | removals [('Shiv', 'dead 1 of 6', 0.5), ('Paralysis', 'dead 6 of 6', 12.1)] | -
+w2 vd +20 #0 pulls [1, 2, 3, 4, 5, 6, 7, 8] Matriarchs 2 Yearlings 4 | deaths of Yearlings over 2 s | swings 16 mean x1.0 max x1.6 in 42 s | removals [('Shiv', 'dead 4 of 4', 1.9)] | -
+w2 vd +20 #1 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 4 s | swings 0 mean x0.0 max x0.0 in -27 s | removals [] | Feast of Misery WIPE
+w2 wa +24 #2 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 7 s | swings 0 mean x0.0 max x0.0 in -47 s | removals [] | member, other
+w2 wb +24 #2 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 3 s | swings 11 mean x1.0 max x1.0 in 42 s | removals [('Paralysis', 'dead 2 of 6', 0.4), ('Shiv', 'dead 6 of 6', 3.5)] | -
+w2 wc +24 #1 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 12 s | swings 0 mean x0.0 max x0.0 in -20 s | removals [] | member far from the tank
+w2 wd +24 #2 pulls [10, 11] Matriarchs 2 Yearlings 6 | deaths of Yearlings over 14 s | swings 0 mean x0.0 max x0.0 in -32 s | removals [] | member far from the tank
+removals before the last Yearling died Counter({'Shiv': 4, 'Paralysis': 2}) after Counter({'Paralysis': 4, 'Shiv': 4})
+mean swing x0-1.4: gathers 12, with a death 4, by an enraged Matriarch 0
+mean swing x1.4-2: gathers 0, with a death 0, by an enraged Matriarch 0
+mean swing x2-2.6: gathers 0, with a death 0, by an enraged Matriarch 0
+mean swing x2.6-9: gathers 0, with a death 0, by an enraged Matriarch 0

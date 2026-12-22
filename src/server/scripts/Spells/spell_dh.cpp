@@ -29,6 +29,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "PathGenerator.h"
+#include "Group.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
@@ -91,6 +92,7 @@ enum DemonHunterSpells
     SPELL_DH_CYCLE_OF_HATRED_REMOVE_STACKS         = 1214890,
     SPELL_DH_DARKGLARE_BOON                        = 389708,
     SPELL_DH_DARKGLARE_BOON_ENERGIZE               = 391345,
+    SPELL_DH_DARKNESS                              = 196718,
     SPELL_DH_DARKNESS_ABSORB                       = 209426,
     SPELL_DH_DEFLECTING_SPIKES                     = 321028,
     SPELL_DH_DEMON_BLADES_DMG                      = 203796,
@@ -1182,7 +1184,7 @@ class spell_dh_darkness : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_DH_DARKNESS, EFFECT_2 } });
     }
 
     void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
@@ -1194,8 +1196,16 @@ class spell_dh_darkness : public AuraScript
     void Absorb(AuraEffect const* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount) const
     {
         if (AuraEffect const* chanceEffect = GetEffect(EFFECT_1))
-            if (roll_chance(chanceEffect->GetAmount()))
+        {
+            // Darkness 196718 EFFECT_2: the chance is raised by this percent outside a raid
+            SpellEffectValue chance = chanceEffect->GetAmount();
+            Player const* player = GetTarget()->ToPlayer();
+            if (!player || !player->GetGroup() || !player->GetGroup()->isRaidGroup())
+                AddPct(chance, sSpellMgr->AssertSpellInfo(SPELL_DH_DARKNESS, DIFFICULTY_NONE)->GetEffect(EFFECT_2).CalcValue());
+
+            if (roll_chance(chance))
                 absorbAmount = dmgInfo.GetDamage();
+        }
     }
 
     void Register() override
@@ -4114,7 +4124,7 @@ class spell_dh_voidsurge_focused_hatred : public SpellScript
 // 1245414 - Voidblade
 // 1239127 - Hungering Slash
 // Burning Blades (Void-Scarred): the hit deals the talent's effect 1 percent of its damage again as Cosmic damage over
-// 1245654's duration; the rest of a running burn rolls into the new one.
+// 1245654's duration; 1245654 is a rolling periodic aura, so the rest of a running burn rolls into the new one by itself.
 class spell_dh_burning_blades_devourer : public SpellScript
 {
     static constexpr uint32 Talent = 452408;
@@ -4142,9 +4152,6 @@ class spell_dh_burning_blades_devourer : public SpellScript
         SpellEffectInfo const& burnEffect = sSpellMgr->AssertSpellInfo(Burn, GetCastDifficulty())->GetEffect(EFFECT_0);
         uint32 const ticks = burnEffect.GetPeriodicTickCount();
         SpellEffectValue total = CalculatePct(SpellEffectValue(GetHitDamage()), talent->GetAmount());
-        if (AuraEffect const* running = target->GetAuraEffect(Burn, EFFECT_0, caster->GetGUID()))
-            if (running->GetTotalTicks() > running->GetTickNumber())
-                total += running->GetAmount() * (running->GetTotalTicks() - running->GetTickNumber());
 
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.TriggeringSpell = GetSpell();

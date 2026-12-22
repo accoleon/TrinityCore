@@ -66,3 +66,63 @@ TEST_CASE("BotPrePull: the cooldown reserve", "[bots][prepull]")
     REQUIRE(BossEtaMs(360.0f, 6.0f) == 60000);
     REQUIRE(BossEtaMs(-5.0f, 6.0f) == 0);
 }
+
+TEST_CASE("BotPrePull: the phase of the puller before a boss pull", "[bots][prepull]")
+{
+    // A member still in combat from the last pack is waited for, bounded, unless the boss fights or the countdown runs.
+    REQUIRE(PhaseOf(true, false, false, 0, 0, 0) == Phase::Settle);
+    REQUIRE(PhaseOf(true, false, false, SETTLE_MS - 1, 0, 0) == Phase::Settle);
+    REQUIRE(PhaseOf(true, false, false, SETTLE_MS, 0, 0) == Phase::Abort);
+    REQUIRE(PhaseOf(true, false, true, 0, 0, 0) == Phase::Abort);
+    REQUIRE(PhaseOf(true, true, false, 0, 1000, 4000) == Phase::Abort);
+
+    REQUIRE(PhaseOf(false, false, false, 0, 0, 0) == Phase::Start);
+    REQUIRE(PhaseOf(false, true, false, 0, 1000, 4000) == Phase::Count);
+    REQUIRE(PhaseOf(false, true, false, 0, 4999, 1) == Phase::Count);
+    REQUIRE(PhaseOf(false, true, false, 0, 5000, 0) == Phase::Pull);
+    // A countdown that never reached its end is dropped for a new one.
+    REQUIRE(PhaseOf(false, true, false, 0, STALE_MS - 1, -24999) == Phase::Pull);
+    REQUIRE(PhaseOf(false, true, false, 0, STALE_MS, -25000) == Phase::Start);
+}
+
+TEST_CASE("BotPrePull: the openers' window", "[bots][prepull]")
+{
+    REQUIRE_FALSE(OpenerWindow(0, 0, 1000));
+    REQUIRE_FALSE(OpenerWindow(1000, 6800, 999));
+    REQUIRE(OpenerWindow(1000, 6800, 1000));
+    REQUIRE(OpenerWindow(1000, 6800, 8800));
+    REQUIRE_FALSE(OpenerWindow(1000, 6800, 8801));
+}
+
+TEST_CASE("BotPrePull: the spots' bands and places", "[bots][prepull]")
+{
+    REQUIRE(SpotBackYd("tank") == 0.0f);
+    REQUIRE(SpotBackYd("melee") == 2.5f);
+    REQUIRE(SpotBackYd("ranged") == 6.0f);
+    REQUIRE(SpotBackYd("healer") == 9.0f);
+
+    // Alternating sides, 2 yd apart: 0, -2, 2, -4, 4.
+    REQUIRE(SpotOffsetYd(0) == 0.0f);
+    REQUIRE(SpotOffsetYd(1) == -2.0f);
+    REQUIRE(SpotOffsetYd(2) == 2.0f);
+    REQUIRE(SpotOffsetYd(3) == -4.0f);
+    REQUIRE(SpotOffsetYd(4) == 4.0f);
+}
+
+TEST_CASE("BotPrePull: the countdown on a boss still unattackable ends when it can be attacked", "[bots][prepull]")
+{
+    REQUIRE(BotPrePull::AwaitsBoss(false, 25000));
+    REQUIRE_FALSE(BotPrePull::AwaitsBoss(false, 5000));
+    REQUIRE_FALSE(BotPrePull::AwaitsBoss(false, 0));
+    // A countdown under way is not held again.
+    REQUIRE_FALSE(BotPrePull::AwaitsBoss(true, 25000));
+}
+
+TEST_CASE("BotPrePull: the countdown waits for a member far away, bounded", "[bots][prepull]")
+{
+    REQUIRE(AwaitsMember(false, 230.0f, 0));
+    REQUIRE(AwaitsMember(false, 230.0f, AWAY_WAIT_MS - 1));
+    REQUIRE_FALSE(AwaitsMember(false, 230.0f, AWAY_WAIT_MS));
+    REQUIRE_FALSE(AwaitsMember(false, AWAY_YD, 0));
+    REQUIRE_FALSE(AwaitsMember(true, 230.0f, 0));
+}

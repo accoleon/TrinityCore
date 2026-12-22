@@ -19,45 +19,50 @@
 #define TRINITYCORE_BOT_GATHER_CAPACITY_H
 
 #include "BotDungeonMgr.h"
+#include "BotGatherProjection.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <array>
+#include <deque>
 #include <map>
 #include <set>
 #include <string>
 #include <vector>
 
 class BotInstanceController;
+class Creature;
 class InstanceMap;
 class Player;
 class Unit;
 
 /// The gather capacity lane of the instance controller: how many of a chained gather's route pulls (`bot_dungeon_pull_chain`,
-/// the guide's route) the party takes in one pull. The route's gather is the ceiling; the lane takes the largest prefix of its
-/// packs, in route order (closed over the creature assistance radius: a later pack standing that close to a taken creature is
-/// taken with it), whose projected kill time times `KILL_MARGIN` is inside every member's projected survival time, and leaves
-/// the rest to the next pull(s): the chain stays open, so the next commit on a pack left over gathers what is left of it
-/// through the same test. When even the head's pack fails, it is taken as a `forced` choice.
+/// the guide's route) the party takes in one pull. The route's gather is the ceiling; the lane starts at the pack of the pull's
+/// head and adds the route's packs in route order (closed over the creature assistance radius: a pack standing that close to a
+/// taken creature is taken with it) while the projected fight's chance of a death stays under what the party lives with, and leaves the rest to the next
+/// pull(s): the chain stays open, so the next commit on a pack left over gathers what is left of it through the same test. When
+/// even the head's pack fails, it is taken as a `forced` choice.
 ///
-/// Kill time: the party's draw time (the first creature fighting to the pack stacked on the tank) plus a fight stepped in
-/// 0.5 s with the party's damage `D(n) = seed × M × n^a` on n stacked creatures (lust while ready; a `FOCUS_SHARE` on the
-/// lowest), where seed is the members' `BotOutputModel` single-target rate and M, a are fitted to the party's own damage at N
-/// stacked creatures (the seed curve as the prior).
+/// Damage: the party's draw time (the first creature fighting to the pack stacked on the tank), then `D(n) = seed × M × n^a` on
+/// n stacked creatures (lust while ready; the damage dealers' major cooldowns when ready at the stand; a `FOCUS_SHARE` on the
+/// creature with the most health), where seed is the members' `BotOutputModel`
+/// single-target rate and M, a are fitted to the party's own damage at N stacked creatures (the seed curve as the prior).
 ///
-/// Survival: every member's incoming damage with every candidate creature alive, from the creature entries' rates in
-/// `bot_gather_incoming` (per entry and key level: damage a creature-second on the tank, and on the other members, the
-/// non-tanks' shares learned per member), times the party's learned share of it that reaches health (the tank's Stagger and
-/// absorbs) and `BURST`; against the party's healing received a second (the healer's throughput, cut to its regeneration
-/// share once its mana runs out), spread over the members by their incoming, and each member's maximum health plus what its
-/// ready defensive cooldowns prevent. A member's survival is its pool over its net loss.
+/// Survival: the chance that a member dies before the kill, under `MAX_DEATH_CHANCE`. Each creature alive hits the members at its entry's rates
+/// (`bot_gather_incoming`, per entry and key level: damage a creature-second on the tank and on the other members), times the
+/// party's learned share that reaches health (the tank's Stagger and absorbs), and every second's loss over the pools adds its chance of a
+/// death (`BotGatherProjection::DeathsPerSec`). A member's own healing follows the damage the party deals; the rest is the need the party's
+/// healing capacity answers, and what the capacity misses empties the pools (`BotGatherProjection`). The interruptible casts of the creatures are walked one by one against the party's interrupts and stops
+/// (`BotGatherProjection::CastClock`): what finishes takes health, gives the creatures health back or takes control. A waypoint patrol that walks into the fight counts from the second it arrives. Creatures the party still
+/// fights as it chooses (`Run::PullState::Leftover`) are in its reach from the start at the health they have, and the members
+/// start at the health they have.
 ///
 /// Learning: every fight (a segment: the first creature fighting the party to the last, or the tank's death) is sampled once a
 /// second: the damage every member takes per source creature entry (`NoteIncoming`, a summon credited to its summoner), the
 /// creatures of each entry fighting, the members' health lost and healing received (`BotHealPredict`), the creatures' health
-/// lost by stacked count. At its end the entry rows (shared by every party, written back as `source` = 'learned'), the
+/// lost by stacked count. At its end (`Bot.Dungeon.GatherLearn` 0: the rows stay as they were loaded) the entry rows (shared by every party, written back as `source` = 'learned'), the
 /// party's reach shares, healing, shares and curve move toward what was seen.
 ///
-/// Rows: `Group.pull.capacity` result `decide` (every candidate's size, projected kill and survival, the weakest member, the
+/// Rows: `Group.pull.capacity` result `decide` (every candidate's size, projected kill, survival and chance of a death, the weakest member, the
 /// chosen size and the reason; `members` the chosen candidate's projection per member), `outcome` (the decision's projected
 /// against measured kill time, incoming and damage; `members` each member's lowest health and death time), `learn` (a
 /// segment's measurement and the model after it) and `incoming` (one entry row's update).
@@ -80,16 +85,27 @@ public:
         double OtherReach = 0.0;        // the same for the other members
         double OtherReachWeight = 0.0;
         double InflowPerHealth = 0.0;   // raw tank incoming a second per unit of maximum health: the fallback for an entry without a row
-        double PartyHeal = 0.0;         // healing the members receive a second under pressure
+        double PartyHeal = 0.0;         // the healing capacity: what the members receive from one another a second, at most
         double PartyHealWeight = 0.0;
-        double Scale = 1.0;             // the healing scale: a wipe on a chosen gather shrinks it, a clean kill grows it
-        std::map<ObjectGuid, double> Share;   // a non-tank member's share of the non-tank incoming
+        double TankSelf = 0.0;          // the share of its health lost the tank heals back itself
+        double TankSelfWeight = 0.0;
+        double OtherSelf = 0.0;         // the same for the other members
+        double OtherSelfWeight = 0.0;
+        double TankOwn = 1.0;           // the tank's own healing, overhealing included, over `BotGatherProjection::OwnHealing`
+        double TankOwnWeight = 0.0;
+        double OtherOwn = 1.0;          // the same for the other members together
+        double OtherOwnWeight = 0.0;
+        double Scale = 1.0;             // of MAX_DEATH_CHANCE, what the party lives with: a wipe on a chosen gather shrinks it, a kill without a death grows it
+        std::map<ObjectGuid, double> Share;   // bot-state: owner Model - a non-tank member's share of the non-tank incoming
         double ShareWeight = 0.0;
         uint32 Segments = 0;
     };
 
-    struct EntryAcc { double Tank = 0.0; double Other = 0.0; double CreatureSec = 0.0; };
-    struct MemberAcc { double Raw = 0.0; double Lost = 0.0; double Heal = 0.0; float MinPct = 100.0f; bool Died = false; };
+    // EnragedSec: CreatureSec, each second times what an enrage makes of the creature's damage; TankSec: the same with a drawn creature's
+    // seconds until the stand at DRAW_TANK_SHARE; Spike: the most one of
+    // its creatures alone took from a member other than the tank within SPIKE_SEC
+    struct EntryAcc { double Tank = 0.0; double Other = 0.0; double CreatureSec = 0.0; double EnragedSec = 0.0; double TankSec = 0.0; double Spike = 0.0; };
+    struct MemberAcc { double Raw = 0.0; double Casts = 0.0; double Lost = 0.0; double Heal = 0.0; double SelfHeal = 0.0; double OwnHeal = 0.0; float MinPct = 100.0f; bool Died = false; };
 
     struct Segment
     {
@@ -105,15 +121,19 @@ public:
         double TankPctSum = 0.0;
         float TankMinPct = 100.0f;
         bool TankDied = false;
-        std::map<ObjectGuid, uint64> LastHealth;
+        double HealSum = 0.0;           // healing the members received from one another
+        BotGatherProjection::HealingSeen Healing;
+        uint32 Tick = 0;
+        std::map<std::pair<ObjectGuid, ObjectGuid>, std::deque<std::pair<uint32, double>>> Spikes;   // bot-state: owner Segment - (member, source creature) -> (tick, damage)
+        std::map<ObjectGuid, uint64> LastHealth;   // bot-state: owner Segment
         std::map<uint32, EntryAcc> Entries;
-        std::map<ObjectGuid, MemberAcc> Members;
+        std::map<ObjectGuid, MemberAcc> Members;   // bot-state: owner Segment
         std::array<double, CURVE_MAX + 1> StackRemoved = { };
         std::array<double, CURVE_MAX + 1> StackSec = { };
         std::array<double, CURVE_MAX + 1> StackSeed = { };
     };
 
-    struct MemberProj { ObjectGuid Guid; std::string Name; char Role = 'd'; double Incoming = 0.0; double Pool = 0.0; double Survival = -1.0; };
+    struct MemberProj { ObjectGuid Guid; std::string Name; char Role = 'd'; double Incoming = 0.0; double Pool = 0.0; double Chance = 0.0; double Survival = -1.0; };   // Chance: of its death to the kill; Survival: the second the party's passes the limit, on the member with the largest part
     struct MemberSeen { float MinPct = 100.0f; double DeathSec = -1.0; };
 
     struct Decision
@@ -129,11 +149,23 @@ public:
         double ProjKillSec = 0.0;
         double ProjDrawSec = 0.0;
         double ProjSurvSec = 0.0;
+        double ProjChance = 0.0;        // the chance of a death to the projected kill
         double ProjInflow = 0.0;        // the members' projected health loss a second with every chosen creature alive
         double ProjDamage = 0.0;        // the party's projected damage a second at the chosen size, stacked
+        double ProjMean = 0.0;          // the chosen creatures' health over the projected kill: the damage a second of the whole fight
         std::vector<MemberProj> Proj;
-        std::set<ObjectGuid> Creatures;
-        std::map<ObjectGuid, MemberSeen> Seen;
+        std::set<ObjectGuid> Creatures;   // bot-state: owner Decision
+        std::set<ObjectGuid> Beside;      // bot-state: owner Decision - what the party still fought when it chose
+        /// A creature the choice counted with a chance, from the second of the gather it may come.
+        struct Expected
+        {
+            ObjectGuid Guid;
+            float Chance = 0.0f;
+            float Sec = 0.0f;
+            uint32 Together = 0;
+        };
+        std::vector<Expected> Joins;      // bot-state: owner Decision
+        std::map<ObjectGuid, MemberSeen> Seen;   // bot-state: owner Decision
         bool Forced = false;            // even the head's pack fails: the cooldown plan spends on this pull
         uint32 Samples = 0;
         double Removed = 0.0;
@@ -167,7 +199,7 @@ public:
     struct Board
     {
         uint32 LastTrackMs = 0;
-        std::map<ObjectGuid, Party> Parties;   // bot-state: kept group-keyed (no bot guid), dropped when its run ends
+        std::map<ObjectGuid, Party> Parties;   // bot-state: owner Board - by group, dropped when its run ends
     };
 
     /// The commit of a chained gather on \a tank's \a run: trims \a spawns (the chain's spawns in ordinal order) to the route
@@ -177,8 +209,35 @@ public:
     /// The controller's tick: once a second, every run's fight sample, the open decision's outcome and the model's update.
     static void Track(BotInstanceController& controller, InstanceMap* map);
     /// One creature's damage on a player in a dungeon (`BotHealPredict::OnEnemyDamage`: after armor, before absorbs), tallied per
-    /// victim and source entry until the victim's party's next sample (any map thread).
-    static void NoteIncoming(Unit const* attacker, Unit const* victim, uint64 amount);
+    /// victim and source entry until the victim's party's next sample (any map thread). \a spell: what dealt it (0: a swing); the damage of
+    /// an interruptible cast (`BotRotationMgr::IsInterruptibleCast`) counts for the entry's spike, not for its rates.
+    static void NoteIncoming(Unit const* attacker, Unit const* victim, uint64 amount, uint32 spell);
+    /// A player's effective healing on itself in a dungeon, tallied until its party's next sample (any map thread).
+    static void NoteSelfHeal(Unit const* healer, Unit const* target, uint64 gain);
+    /// A player's healing on itself in a dungeon with the overhealing, tallied like `NoteSelfHeal`'s.
+    static void NoteOwnHealing(Unit const* player, uint64 amount);
+    /// Whether \a creature's spike without any healing (`bot_gather_incoming.other_spike`) alone takes the whole health of a living member of
+    /// \a group other than the tank: the damage dealers strike it first (`BotGatherProjection::StruckBefore`).
+    static bool TakesWholePool(Unit const* creature, Group const* group);
+    /// What killing \a creature alone costs the party: the health it takes from the members (its entry's rates over the time the
+    /// party's single-target damage needs for its health), over the members' maximum health.
+    static double PullCost(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, Creature const* creature);
+    /// Whether \a tank's party lives through the \a next pack brought to the creatures it is \a fighting: the fighting ones at the
+    /// health they have, the next ones after the tank's walk to them and the draw, the members' pools as they are now.
+    /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not).
+    static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
+        std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr);
+    /// Whether \a tank's party lives through the fight it is in or draws now (the open decision's living creatures and what fights
+    /// the party) with a creature of \a entry, not on the map yet, that joins it in \a arriveSec, at the
+    /// stand while a gather is drawn, from the health the members have.
+    /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not).
+    static bool FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 entry, double arriveSec, uint32 now,
+        double& killSec, double& survSec);
+    /// The damage a second \a entry lands on the tank at \a key (its row, scaled from the nearest level), and on the \a others
+    /// together; false without a row.
+    static bool TankIncoming(uint32 entry, uint32 key, double& perSec, double* others = nullptr);
+    /// The damage a second each of \a creatures stacked creatures takes from \a bot's \a members, by the party's fitted curve.
+    static double DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures);
     /// Read `characters.bot_gather_incoming` (boot).
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).
@@ -188,6 +247,11 @@ public:
     static double KillLeftSec(BotInstanceController& controller, ObjectGuid group, uint32 now);
     /// \a group's last forecast of the forced route pulls ahead (null when none was made in the last FORECAST_STALE_MS).
     static Ahead const* ForcedAhead(BotInstanceController& controller, ObjectGuid group);
+    /// The damage a second of \a group's living \a members on one creature: the seeded rates times the party's learned factor.
+    static double PartyDamage(BotInstanceController& controller, ObjectGuid group, std::vector<Player*> const& members);
+    /// What \a group's \a members other than the tank heal themselves a second, together, while the party strikes one creature
+    /// (`BotGatherProjection::OwnHealing` times the party's learned factor).
+    static double OthersOwnHealing(BotInstanceController& controller, ObjectGuid group, std::vector<Player*> const& members);
 
 private:
     static void Forecast(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);

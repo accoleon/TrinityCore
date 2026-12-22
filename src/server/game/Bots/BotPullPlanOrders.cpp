@@ -25,6 +25,7 @@
 #include "BotMgr.h"
 #include "BotPullPlan.h"
 #include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
 #include "Creature.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -249,8 +250,8 @@ namespace
                         if (rule.CastSpell == declared.SpellId)
                         {
                             cast.RaidCooldown = true;
-                            cast.WindowFromMs = rule.FromMs;
-                            cast.WindowToMs = rule.ToMs;
+                            cast.WindowFromMs = cast.CastMs + rule.FromMs;
+                            cast.WindowToMs = cast.CastMs + rule.ToMs;
                         }
                     // A soak at an areatrigger is planned as its window only: its soaker is the soak planner's once the
                     // areatrigger forms (`AssignSoaks` passes over it).
@@ -321,9 +322,7 @@ namespace
                     {
                         member.Lust = lust;
                         if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(lust, DIFFICULTY_NONE))
-                            if (!player->GetSpellHistory()->IsReady(info))
-                                member.LustReadyInMs = uint32(std::max<int64>(1,
-                                    std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+                            member.LustReadyInMs = BotRotationDetail::ReadyInMs(player, info);
                         break;
                     }
             for (uint32 const aura : ExhaustionAuras)
@@ -525,7 +524,7 @@ namespace
             bool spent = false;
             if (player && info && !player->GetSpellHistory()->IsReady(info))
             {
-                int64 const left = std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count();
+                int64 const left = BotRotationDetail::ReadyInMs(player, info);
                 spent = left > int64(std::max(entry.EndMs, entry.AtMs)) - int64(nowRel);
             }
             if (spent)

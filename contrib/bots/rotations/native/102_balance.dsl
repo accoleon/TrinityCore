@@ -24,10 +24,14 @@ include _kits/taunt_peel.dsl
 include _kits/kick.dsl 106839 26
 # The controller's dispel order (BotDispelPlan) names Remove Corruption 2782 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 2782
+include _kits/defend_periodic.dsl 22812
 # step 1: 22812 Barkskin
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 22812 10
 include _kits/defend_hp.dsl 22812 10 35
+# Soothe 2908 on an enraged enemy: it removes the enrage (Mother's Wrath 1238053 gives a Territorial Matriarch 50 percent damage
+# a stack).
+include _kits/soothe_enrage.dsl 2908
 # step 2: 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 3: 24858 Moonkin Form

@@ -1,0 +1,27 @@
+| part | merged tree: median (10-90%) | this branch: median (10-90%) | width | share of the variance |
+|---|---|---|---|---|
+| before The Hoardmonger is pulled | 680 (602-773) | 680 (602-773) | 170 | 24% |
+| The Hoardmonger | 249 (234-275) | 249 (234-275) | 42 | 1% |
+| walk to route pull 16 | 19 (15-22) | 19 (15-22) | 6 | -0% |
+| route pulls 16 to 21/22 | 980 (902-1060) | 561 (512-707) | 195 | 46% |
+| Winter to Sentinel of Winter | 37 (26-53) | 37 (26-53) | 28 | 1% |
+| Sentinel of Winter | 228 (202-259) | 228 (202-259) | 57 | 2% |
+| Sentinel to route pull 23 | 32 (29-37) | 32 (29-37) | 8 | -0% |
+| route pulls 23 to 27 | 368 (338-412) | 317 (271-362) | 92 | 20% |
+| last pack to Nanea | 25 (19-34) | 25 (19-34) | 15 | 1% |
+| Nanea | 79 (72-89) | 79 (72-89) | 18 | 2% |
+| Nanea to Nalorakk | 30 (27-35) | 30 (27-35) | 8 | 0% |
+| Nalorakk | 227 (207-258) | 227 (207-258) | 52 | 2% |
+
+merged tree: key 2953 s (2820-3144); The Hoardmonger dead at 934 (856-1023), after it 2028 (1911-2173)
+  in time without a death: 0%; with 1, 2, 3, 4 deaths at 35 s each: 0%, 0%, 0%, 0%; at 105 s each: 0%, 0%, 0%, 0%
+  margin of the median -1032 s, of the fastest tenth -899 s
+
+this branch: key 2508 s (2347-2710); The Hoardmonger dead at 934 (856-1023), after it 1564 (1449-1752)
+  in time without a death: 0%; with 1, 2, 3, 4 deaths at 35 s each: 0%, 0%, 0%, 0%; at 105 s each: 0%, 0%, 0%, 0%
+  margin of the median -587 s, of the fastest tenth -426 s
+this branch, boss pulled at 540: key 2361 s (2241-2541), in time 0%
+this branch, boss pulled at 640: key 2461 s (2341-2641), in time 0%
+this branch, boss pulled at 750: key 2571 s (2451-2751), in time 0%
+this branch, damage exponent 0.4 after the boss: key 2795 s (2628-2992), in time 0%
+this branch, damage exponent 0.66 after the boss: key 2460 s (2305-2652), in time 0%

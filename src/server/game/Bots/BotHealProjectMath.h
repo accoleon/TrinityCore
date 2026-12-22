@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
 
 #include "Define.h"
+#include <cmath>
 #include <algorithm>
 #include <limits>
 #include <utility>
@@ -105,6 +106,43 @@ namespace BotHealProjectMath
             if (applied + absorbed > 0.0 && applied + absorbed >= minTotal)
                 return float(applied / (applied + absorbed));
         return 1.0f;
+    }
+
+    /// The share of a cast at \a targets different random members out of \a inRange that one of them expects to take.
+    inline float RandomTargetShare(uint32 targets, uint32 inRange)
+    {
+        return inRange ? std::min(1.0f, float(std::max<uint32>(targets, 1)) / float(inRange)) : 0.0f;
+    }
+
+    /// Whether a cone \a coneRad wide from the caster strikes a unit whose bearing is \a offRad from the cone's middle line. A cone
+    /// of no width is not narrowed.
+    inline bool InCone(float coneRad, float offRad)
+    {
+        if (coneRad <= 0.0f)
+            return true;
+        float const off = std::fabs(std::remainder(offRad, 6.28318531f));
+        return off <= coneRad / 2.0f;
+    }
+
+    /// The time a member needs before it walks out of a cast, and how far past the edge it goes.
+    constexpr uint32 LEAVE_REACTION_MS = 500;
+    constexpr float LEAVE_CLEAR_YD = 1.0f;
+
+    /// The milliseconds a unit running \a speed yards a second needs to stand out of a cone \a coneRad wide and \a radius long from
+    /// the caster, \a distance from it and \a offRad off its middle line: square to the nearer side edge or past the end.
+    inline uint32 ConeLeaveMs(float coneRad, float offRad, float distance, float radius, float speed)
+    {
+        if (!InCone(coneRad, offRad) || distance > radius || speed <= 0.0f)
+            return 0;
+        float const toEdge = coneRad / 2.0f - std::fabs(std::remainder(offRad, 6.28318531f));
+        float const side = toEdge >= 1.57079633f ? distance : distance * std::sin(toEdge);
+        return LEAVE_REACTION_MS + uint32((std::min(side, radius - distance) + LEAVE_CLEAR_YD) / speed * 1000.0f);
+    }
+
+    /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.
+    inline bool NextHitKills(float nowPct, float hitPct)
+    {
+        return hitPct > 0.0f && hitPct >= nowPct;
     }
 
     /// The projected loss over the look-ahead, % of the member's maximum health: the larger of the window's damage rate

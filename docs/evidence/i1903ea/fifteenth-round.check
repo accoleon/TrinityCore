@@ -1,0 +1,5 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_10_characters_bot_walk_pace.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_walk_pace" == 22
+log Server.log "Loaded 22 bot walk abilities \(0 refused\)" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%interrupts_short%'" >= 1
+log Server.log "Missing name" == 0

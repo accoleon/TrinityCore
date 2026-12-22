@@ -18,6 +18,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotAI.h"
+#include "BotAuraLoss.h"
 #include "BotDispelPlanner.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
@@ -30,12 +31,14 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
+#include <optional>
 
 using namespace BotRotationDetail;
 
@@ -43,6 +46,26 @@ namespace
 {
     /// The reach a dispel with no range in its spell data is given.
     constexpr float BOT_DISPEL_DEFAULT_RANGE = 40.0f;
+
+    /// How far ahead an aura's ticks are counted as a known loss.
+    constexpr uint32 BOT_AURA_LOSS_MAX_MS = 20000;
+
+    /// A bearer that still collects an aura is left without a cure while it has this much health, and until a party-wide hit is this near.
+    constexpr float BOT_DISPEL_GATHER_FLOOR_PCT = 45.0f;
+    constexpr uint32 BOT_DISPEL_GATHER_HIT_MS = 2500;
+
+    /// What \a application's ticks cost \a player at \a hits, its stacks counted as one aura.
+    float RiskAtHits(Player const* player, BotDispelPlan::Application const& application, std::vector<BotSoakPlan::PartyHit> const& hits, float healPctPerSec)
+    {
+        constexpr uint32 PeriodMs = 1000;
+        BotSoakPlan::Member member;
+        member.HealthPct = player->GetHealthPct();
+        member.HealPctPerSec = healPctPerSec;
+        member.Hits = hits;
+        uint32 const leftMs = uint32(std::max(application.RemainingMs, 1));
+        member.Touches = { { application.Aura, 1, leftMs, application.LossPct * float(PeriodMs) / float(leftMs), PeriodMs, 0 } };
+        return BotSoakPlan::CarryRisk(member, application.Aura, BotSoakPlan::Config());
+    }
 
     /// The dispel spells \a program casts at an assigned order: the spells of its `assigned_dispel_target` rows.
     std::vector<uint32> DispelRowsOf(BotRotationDsl::Program const& program)
@@ -66,6 +89,8 @@ namespace
 
     float ReachOf(SpellInfo const* info, Player* bot)
     {
+        if (BotDispelPlan::GroupCure const* const group = info ? BotDispelPlan::FindGroupCure(info->Id) : nullptr)
+            return group->Radius;
         float const range = info ? info->GetMaxRange(true, bot) : 0.0f;
         return range > 0.0f ? range : BOT_DISPEL_DEFAULT_RANGE;
     }
@@ -74,6 +99,12 @@ namespace
     /// spell mods, as the cast guard reads it), as `1 << DispelType`.
     uint32 TypeMaskOf(SpellInfo const* info, Player* bot)
     {
+        if (BotDispelPlan::GroupCure const* const group = BotDispelPlan::FindGroupCure(info->Id))
+        {
+            info = sSpellMgr->GetSpellInfo(group->Cure, DIFFICULTY_NONE);
+            if (!info)
+                return 0;
+        }
         uint32 mask = 0;
         for (SpellEffectInfo const& effect : info->GetEffects())
             if (effect.IsEffect(SPELL_EFFECT_DISPEL)
@@ -166,6 +197,10 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
             if (!player->IsAlive())
                 continue;
             bool any = false;
+            std::optional<std::vector<HostilePeriodicTick>> ticks;
+            std::optional<std::vector<BotSoakPlan::PartyHit>> hits;
+            float healPctPerSec = 0.0f;
+            float const maxHealth = float(std::max<uint64>(1, player->GetMaxHealth()));
             for (auto const& entry : player->GetAppliedAuras())
             {
                 // The application's own flag decides what a friendly dispel is offered (`Unit::GetDispellableAuraList`), not
@@ -180,6 +215,36 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 application.Caster = aura->GetCasterGUID();
                 application.Type = uint8(info->Dispel);
                 application.RemainingMs = aura->GetDuration();
+                application.Stacks = aura->GetStackAmount();
+                if (!ticks)
+                    CollectHostilePeriodicTicks(player, BOT_AURA_LOSS_MAX_MS, ticks.emplace());
+                std::vector<BotAuraLoss::Ticks> own;
+                for (HostilePeriodicTick const& tick : *ticks)
+                    if (tick.Effect->GetBase() == aura)
+                        own.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
+                application.LossPct = BotAuraLoss::Loss(own) * 100.0f / maxHealth;
+                application.LeftPct = player->GetHealthPct() - application.LossPct;
+                if (application.LossPct > 0.0f && application.RemainingMs > 0)
+                {
+                    if (!hits)
+                        hits = ComingHits(controller, player, healPctPerSec);
+                    if (!hits->empty())
+                    {
+                        application.HitRisk = RiskAtHits(player, application, *hits, healPctPerSec);
+                        application.Gathers = controller.SoakLane().Gathers(player->GetGUID(), application.Aura, getMSTime())
+                            && player->GetHealthPct() >= BOT_DISPEL_GATHER_FLOOR_PCT && hits->back().InMs > BOT_DISPEL_GATHER_HIT_MS;
+                    }
+                }
+                for (BotDispelPlan::SelfCure const& cure : BotDispelPlan::SelfCures)
+                    if (cure.Type == application.Type && player->HasSpell(cure.Spell) && sBotMgr->IsBotLoggedIn(player->GetGUID()))
+                        if (SpellInfo const* const cureInfo = sSpellMgr->GetSpellInfo(cure.Spell, DIFFICULTY_NONE))
+                            // A cure its row holds for a raid damage window is not coming: the healer does not wait for it.
+                            application.SelfCure = player->GetSpellHistory()->IsReady(cureInfo)
+                                && !(application.LossPct >= config.SelfCureLossPct && DefensiveHeldForWindow(player, cure.Spell));
+                for (AuraEffect const* const effect : aura->GetAuraEffects())
+                    if (effect && effect->GetAmount() < 0 && (effect->GetAuraType() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT
+                        || effect->GetAuraType() == SPELL_AURA_MOD_INCREASE_HEALTH))
+                        application.LowersHealth = true;
                 // A cure removes every aura of its type: a listed aura of the type keeps them all, and an encounter's
                 // carried aura whose walk-out has not released keeps its own.
                 bool const blocked = BotRotationDsl::DoNotDispelAuraOn(player, DispelType(info->Dispel)) != 0;
@@ -229,11 +294,12 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 BotDispelPlan::Dispeller dispeller;
                 dispeller.Spell = spell;
                 dispeller.TypeMask = TypeMaskOf(info, member);
+                dispeller.RecoveryMs = SpellRecoveryMs(info, member);
+                if (BotDispelPlan::GroupCure const* const cure = BotDispelPlan::FindGroupCure(spell))
+                    dispeller.GroupRadiusYd = cure->Radius;
                 if (!dispeller.TypeMask)
                     continue;
-                if (!member->GetSpellHistory()->IsReady(info))
-                    dispeller.ReadyInMs = uint32(std::max<int64>(1,
-                        std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+                dispeller.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
                 reach = std::max(reach, ReachOf(info, member));
                 agent.Spells.push_back(dispeller);
             }
@@ -250,8 +316,47 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
     board.Sweep(snapshot, config);
     std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, board, config);
     std::vector<BotDispelPlan::Order> orders = BotDispelPlan::PlanDispels(snapshot, board, config, needs);
+    BotDispelPlan::ProjectRemovals(snapshot, board, config, orders, needs);
     board.Commit(snapshot, std::move(orders), std::move(needs));
     BotOrder::EmitChanges(controller.OrderBoard(), map);
+}
+
+BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelType) const
+{
+    AuraLoss out;
+    float const maxHealth = float(std::max<uint64>(1, bot->GetMaxHealth()));
+    out.LowestPct = bot->GetHealthPct();
+    std::vector<HostilePeriodicTick> ticks;
+    CollectHostilePeriodicTicks(bot, BOT_AURA_LOSS_MAX_MS, ticks);
+    std::erase_if(ticks, [&](HostilePeriodicTick const& tick) { return dispelType && tick.Effect->GetSpellInfo()->Dispel != dispelType; });
+    if (ticks.empty())
+        return out;
+
+    uint32 const now = GameTime::GetGameTimeMS();
+    float healPerSec = 0.0f;
+    std::vector<BotDispelPlan::Need> needs;
+    if (Group const* const group = bot->GetGroup())
+        if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
+        {
+            for (BotDispelPlan::Need const& need : controller->DispelLane().Needs())
+                if (need.Bearer == bot->GetGUID() && need.RemovedMs)
+                    needs.push_back(need);
+            BotCooldownBoard const& board = controller->CooldownBoard();
+            if (auto const heal = board.HealPerMemberSec.find(group->GetGUID()); heal != board.HealPerMemberSec.end())
+                healPerSec = heal->second;
+        }
+    std::vector<BotAuraLoss::Ticks> auras;
+    for (HostilePeriodicTick const& tick : ticks)
+    {
+        BotAuraLoss::Ticks aura{ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken };
+        for (BotDispelPlan::Need const& need : needs)
+            if (need.Aura == tick.Effect->GetId() && need.Caster == tick.Effect->GetCasterGUID())
+                aura.RemovedMs = uint32(std::max<int64>(1, BotDispelPlan::Diff(need.RemovedMs, now)));
+        auras.push_back(aura);
+    }
+    out.LossPct = BotAuraLoss::Loss(auras) * 100.0f / maxHealth;
+    out.LowestPct = BotAuraLoss::Lowest(auras, float(bot->GetHealth()), maxHealth, healPerSec) * 100.0f / maxHealth;
+    return out;
 }
 
 void BotRotationMgr::RunDispelOrders(Player* bot)

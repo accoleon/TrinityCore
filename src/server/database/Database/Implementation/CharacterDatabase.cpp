@@ -1020,6 +1020,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_CARRY_KILL, "SELECT map_id, boss_entry, entry FROM bot_dungeon_carry_kill ORDER BY map_id, boss_entry, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_LUST, "SELECT l.map_id, l.pull, r.spawn_id FROM bot_dungeon_lust l JOIN bot_dungeon_route_pull r ON r.map_id = l.map_id AND r.difficulty_id = l.difficulty_id AND r.pull = l.pull", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATE_STAGES, "SELECT map_id, boss_entry, use_type, use_entry, part, ws_id, ws_value, wakes, calls_entry, guard_entry FROM bot_dungeon_gate_stage", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_BOONS, "SELECT map_id, boss_entry, use_type, use_entry, aura, refresh_s, form_spell FROM bot_dungeon_boon ORDER BY map_id, boss_entry, use_entry", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS, "SELECT map_id, chain, spawn_id FROM bot_dungeon_pull_chain ORDER BY map_id, chain, ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS, "SELECT map_id, chain, kind, x, y, z, tags FROM bot_dungeon_chain_stand", CONNECTION_SYNCH);
@@ -1037,6 +1038,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_TANKS, "SELECT dungeon_encounter_id, assign, swap_per_boss, swap_close_yd FROM bot_encounter_tanks ORDER BY dungeon_encounter_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_TANK_SOAKS, "SELECT dungeon_encounter_id, caster_entry, cast_spell, share, gap_ms FROM bot_encounter_tank_soak ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_STILL_HOMES, "SELECT dungeon_encounter_id, boss_entry FROM bot_encounter_still_home ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_TANK_ATS, "SELECT dungeon_encounter_id, boss_entry, x, y, from_pct, to_pct, cast_spell, lead_ms FROM bot_encounter_tank_at ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_STAND_PAIRS, "SELECT dungeon_encounter_id, boss_a, boss_b, gap_yd FROM bot_encounter_stand_pair ORDER BY dungeon_encounter_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_ARENAS, "SELECT dungeon_encounter_id, x, y, radius FROM bot_encounter_arena ORDER BY dungeon_encounter_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CHAIN_JUMPS, "SELECT DISTINCT s.guide, j.target_guide FROM bot_guide_step_jump j JOIN bot_guide_step s ON s.id = j.step_id WHERE j.target_guide IS NOT NULL AND j.target_guide <> '' AND j.target_guide <> s.guide", CONNECTION_SYNCH);

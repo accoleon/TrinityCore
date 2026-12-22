@@ -33,8 +33,11 @@ class Creature;
 class InstanceMap;
 class Item;
 class Player;
+class SpellInfo;
+class Unit;
 class WorldPacket;
 class XalatathBargain;
+struct Criteria;
 struct MapChallengeModeEntry;
 
 enum class ChallengeModeRunState : uint8
@@ -111,9 +114,13 @@ public:
     void OnPlayerLeave(Player* player);
     void OnPlayerDeath(Player* player);
     void OnScenarioCompleted();
+    // the instance scenario's criteria progress changed: a change of the Enemy Forces total is logged
+    void OnScenarioProgress(Criteria const* criteria);
     void Abandon(Player* player);
 
     ChallengeModeRunState GetState() const { return _state; }
+    /// The time left of the countdown before the timer starts, 0 outside the countdown.
+    uint32 GetCountdownLeftMs() const { return _state == ChallengeModeRunState::Countdown ? _countdownLeftMs : 0; }
     bool IsActive() const { return _state == ChallengeModeRunState::Countdown || _state == ChallengeModeRunState::Running; }
     MapChallengeModeEntry const* GetChallengeMode() const { return _challengeMode; }
     uint32 GetLevel() const { return _level; }
@@ -137,6 +144,13 @@ public:
     // gives a hostile creature of the instance Challenger's Might with the run's level scaling, Fortified on non-boss
     // and Tyrannical on boss creatures folded into its health (effect 0) and damage (effect 1) percentages
     void ApplyScaling(Creature* creature) const;
+    // the factor the keystone puts on the damage a creature does now: Challenger's Might's damage effect (level, Fortified,
+    // Tyrannical) and every Xal'atath's Gift on it, on its owner for a totem (whose spells take the owner's damage-done auras);
+    // 1 without them
+    static double GetDamageFactor(Unit const* caster);
+    // whether that factor is in a hit of the spell (nullptr: a melee swing): not in a share of the target's health, an amount a
+    // script sets, or a spell that ignores its caster's modifiers
+    static bool IsDamageScaled(SpellInfo const* spellInfo, bool periodic);
     // ApplyScaling through the creature's map when that map holds a keystone run
     static void ApplyScalingInRun(Creature* creature);
 
@@ -173,6 +187,7 @@ private:
     void SendElapsedTimer(Player* receiver) const;
     void SendToPlayers(WorldPacket const* packet) const;
     void ApplyBurden(Player* player) const;
+    int32 GetDeathPenaltyAffix() const;
     uint32 GetDeathPenaltySeconds() const;
     uint32 ComputeUpgradeLevels(uint32 durationMs) const;
     ChallengeModeKeystoneChange MakeKeystoneChange(int32 levelChange, bool changeDungeon, char const* reason) const;
@@ -196,6 +211,9 @@ private:
     uint32 _finalDurationMs;
     time_t _startTime;
     bool _discardAtCompletion = false;
+    // the scenario's Enemy Forces total and the amount it needs, as last read while the step that holds them was current
+    uint64 _forces = 0;
+    uint64 _forcesNeeded = 0;
 
     // Xal'atath's Bargain: Pulsar
     ObjectGuid _xalatath;

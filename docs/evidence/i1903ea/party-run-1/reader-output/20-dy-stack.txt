@@ -1,0 +1,10 @@
+$ python3 stack.py
+Traceback (most recent call last):
+  File "/tmp/ea1/w20/dy/stack.py", line 5, in <module>
+    show([x for x in O if x['cls']!='Monk' and x['set']+str(x['run'])==s],s)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ea1/w20/dy/cmp.py", line 38, in show
+    print(f"{lab:24} n {len(L):4} ticks {f('n')} raw {f('raw')} abs {f('abs')} (mean {round(sum(x['abs'] for x in L)/len(L),2)}) Feast loss {f('rem')} other loss {f('orem')} (mean {round(sum(x['orem'] for x in L)/len(L),2)} p90 {f('orem',.9)}) healed {f('heal')} (mean {round(sum(x['heal'] for x in L)/len(L),2)}) hp0 {f('hp0')} (p10 {f('hp0',.1)}) min {f('min')} (p10 {f('min',.1)}) maxhp {f('mr')} dead {round(sum(x.get('dead',0) for x in L)/len(L),3)}")
+                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+exit 1

@@ -1,0 +1,57 @@
+
+== Rogue-Outlaw: ours 18 bots, window 20139 s, in combat 9335 s (0.46), in melee 8638 s (0.93 of combat), deaths 8; main-hand swings/melee s 1.53
+   reference: window 270 s, in combat 237 s, in melee 228 s, melee swings (both hands)/melee s 2.47
+   casts at power below 45: 0.00; power at cast p10/50/90 200/200/250
+   all casts per combat min: reference 80.0, ours 67.2; per melee min 83.0 / 72.6
+   ability                      ref/combat min    ours  ratio  ref/melee min    ours  ratio  power p50
+   sinister strike                       11.14   12.79   1.15          11.56   13.82   1.20  200.0
+   dispatch                               9.12   14.31   1.57           9.45   15.47   1.64  200
+   blade flurry                          14.69    5.42   0.37          15.23    5.86   0.38  200.0
+   pistol shot                            9.88    9.80   0.99          10.24   10.59   1.03  200.0
+   between the eyes                      10.89    8.23   0.76          11.29    8.90   0.79  200.0
+   blade rush                             4.81    3.62   0.75           4.99    3.91   0.78  213.5
+   sprint                                 3.80    0.86   0.23           3.94    0.93   0.24  -
+   coup de grace                          2.28    1.81   0.79           2.36    1.95   0.83  200.0
+   roll the bones                         1.01    2.45   2.42           1.05    2.65   2.52  200
+   kick                                   2.53    0.74   0.29           2.63    0.80   0.30  200.0
+   killing spree                          1.52    1.48   0.98           1.58    1.60   1.02  250
+   adrenaline rush                        1.52    1.43   0.94           1.58    1.54   0.98  -
+   tricks of the trade                    0.76    1.25   1.65           0.79    1.35   1.72  200.0
+   grappling hook                         1.52    0.00   0.00           1.58    0.00   0.00  -
+   feint                                  0.76    0.70   0.92           0.79    0.76   0.96  200
+   keep it rolling                        0.76    0.59   0.78           0.79    0.64   0.81  200.0
+   stealth                                0.76    0.00   0.00           0.79    0.00   0.00  -
+   preparation                            0.25    0.37   1.45           0.26    0.40   1.51  250
+   cloak of shadows                       0.25    0.35   1.37           0.26    0.38   1.43  200
+   liquid luster                          0.25    0.26   1.04           0.26    0.28   1.08  -
+   sap                                    0.51    0.00   0.00           0.53    0.00   0.00  -
+   shiv                                   0.51    0.00   0.00           0.53    0.00   0.00  -
+   kidney shot                            0.25    0.09   0.36           0.26    0.10   0.37  200.0
+   evasion                                0.00    0.33      -           0.00    0.35      -  -
+
+== Warrior-Arms: ours 18 bots, window 20139 s, in combat 9378 s (0.47), in melee 8660 s (0.92 of combat), deaths 20; main-hand swings/melee s 0.53
+   reference: window 270 s, in combat 220 s, in melee 216 s, melee swings (both hands)/melee s 0.52
+   casts at power below 200: 0.06; power at cast p10/50/90 260/899/1300
+   all casts per combat min: reference 68.8, ours 57.3; per melee min 69.9 / 62.0
+   ability                      ref/combat min    ours  ratio  ref/melee min    ours  ratio  power p50
+   execute                               15.01   15.71   1.05          15.25   17.01   1.12  849
+   cleave                                14.73    9.50   0.64          14.98   10.29   0.69  1046
+   overpower                              9.82    8.79   0.89           9.98    9.52   0.95  1002.0
+   mortal strike                         12.01    6.46   0.54          12.20    7.00   0.57  870
+   colossus smash                         1.64    2.89   1.77           1.66    3.13   1.88  680.0
+   sweeping strikes                       2.18    1.76   0.81           2.22    1.91   0.86  516
+   pummel                                 3.00    0.89   0.30           3.05    0.96   0.32  1060
+   bladestorm                             1.91    1.71   0.90           1.94    1.86   0.96  769
+   heroic strike                          0.55    2.19   4.01           0.55    2.37   4.27  819
+   avatar                                 0.82    1.70   2.08           0.83    1.84   2.21  0.0
+   spell reflection                       1.91    0.37   0.19           1.94    0.40   0.21  543
+   slam                                   0.55    1.29   2.37           0.55    1.40   2.52  1027.0
+   charge                                 0.55    0.89   1.63           0.55    0.96   1.74  95
+   heroic leap                            0.55    0.83   1.52           0.55    0.90   1.62  -
+   die by the sword                       0.55    0.42   0.76           0.55    0.45   0.81  213.5
+   battle stance                          0.82    0.14   0.17           0.83    0.15   0.18  393.0
+   defensive stance                       0.82    0.14   0.17           0.83    0.15   0.18  66.0
+   impending victory                      0.27    0.67   2.46           0.28    0.73   2.62  907
+   liquid luster                          0.27    0.26   0.96           0.28    0.28   1.02  -
+   rallying cry                           0.27    0.19   0.68           0.28    0.20   0.72  846.5
+   storm bolt                             0.27    0.15   0.54           0.28    0.16   0.57  1276

@@ -1,0 +1,49 @@
+first chain row 28.2 s after the keystone's route load, fight over at 107.2 s
+   0.0 chain begin spawns=17 living=17 added=15 pack=17 tank_hp_pct=100 x=4349.7998046875 y=-4951.10009765625
+   0.0 chain stand_summoner summoner_entry=245855 from_x=4303 from_y=-5033 had_stand=True x=4305.47412109375 y=-5115.0107421875 summoner_yd=8 tested=1 blocker_entry=0 blocker_margin_yd=0
+   0.0 chain stand_plan x=4305.47412109375 y=-5115.0107421875 stand_yd=169.79830932617188 tags=0 tagger=
+   0.0 chain target entry=241813 name=Thornclaw Gatherer spawn_id=11000473 order=0 distance=61.47744369506836 waypoints_n=0 hold=False seconds=0
+   1.0 chain party_approach x=4344.98876953125 y=-4959.37646484375 stand_yd=160.5722198486328 tank_yd=13.459794998168945 trail_idx=3 own_left=6 drawn=0 seconds=1.025
+   1.5 chain party_approach x=4341.76171875 y=-4964.92626953125 stand_yd=154.40899658203125 tank_yd=12.092950820922852 trail_idx=5 own_left=6 drawn=0 seconds=1.528
+   2.0 chain party_approach x=4340.1640625 y=-4967.67431640625 stand_yd=151.36517333984375 tank_yd=14.343149185180664 trail_idx=6 own_left=6 drawn=0 seconds=2.032
+   2.5 chain party_approach x=4336.96435546875 y=-4972.8603515625 stand_yd=145.5966033935547 tank_yd=14.579732894897461 trail_idx=8 own_left=6 drawn=0 seconds=2.535
+   2.6 chain pack_drawn why=joined leg=0 not_joined=1 seconds=2.646
+   2.6 chain target entry=241814 name=Earthwhisper Tender spawn_id=11000528 order=1 distance=68.49365997314453 waypoints_n=0 hold=False seconds=2.646
+   3.0 chain party_approach x=4336.87646484375 y=-4978.93408203125 stand_yd=139.65301513671875 tank_yd=13.628195762634277 trail_idx=10 own_left=6 drawn=1 seconds=3.035
+   3.1 chain draw cast_result=0 entry=241813 name=Thornclaw Gatherer spawn_id=11000485 leg=1 spell=115546 distance=30.59067726135254 wait_yd=13.83405590057373 tank_hp_pct=100 seconds=3.056
+   3.5 chain party_approach x=4337.28955078125 y=-4985.017578125 stand_yd=133.8299102783203 tank_yd=13.101539611816406 trail_idx=12 own_left=6 drawn=2 seconds=3.539
+   5.4 chain target entry=241813 name=Thornclaw Gatherer spawn_id=11000520 order=2 distance=40.36042404174805 waypoints_n=0 hold=False seconds=5.429
+   6.6 chain party_approach x=4336.22412109375 y=-4990.93017578125 stand_yd=127.83406829833984 tank_yd=51.466854095458984 trail_idx=14 own_left=6 drawn=4 seconds=6.564
+   7.6 chain party_approach x=4332.693359375 y=-4995.93310546875 stand_yd=122.14896392822266 tank_yd=66.64679718017578 trail_idx=16 own_left=6 drawn=6 seconds=7.569
+   7.6 chain target entry=241809 name=Curious Yearling spawn_id=11000522 order=3 distance=55.42319107055664 waypoints_n=0 hold=False seconds=7.58
+   7.6 chain ring leg=3 near=1 cast_result=0 walk_yd=55.43069839477539 tank_hp_pct=100 seconds=7.59
+   8.6 chain party_approach x=4329.23193359375 y=-5001.06640625 stand_yd=116.39478302001953 tank_yd=61.42360305786133 trail_idx=18 own_left=6 drawn=6 seconds=8.575
+   9.6 chain party_approach x=4325.78369140625 y=-5006.1796875 stand_yd=110.70987701416016 tank_yd=58.53984832763672 trail_idx=20 own_left=6 drawn=6 seconds=9.581
+  10.6 chain party_approach x=4322.23974609375 y=-5011.4345703125 stand_yd=104.92430114746094 tank_yd=56.4891357421875 trail_idx=22 own_left=6 drawn=6 seconds=10.592
+  11.1 chain draw cast_result=0 entry=241809 name=Curious Yearling spawn_id=11000522 leg=3 spell=115546 distance=20.67847442626953 wait_yd=58.69240951538086 tank_hp_pct=85.61493682861328 seconds=11.06
+  11.1 chain party_approach x=4318.7763671875 y=-5016.5712890625 stand_yd=99.33416748046875 tank_yd=52.620811462402344 trail_idx=24 own_left=6 drawn=7 seconds=11.1
+  11.1 chain pack_drawn why=joined leg=3 not_joined=2 seconds=11.141
+  11.1 chain target entry=241813 name=Thornclaw Gatherer spawn_id=11000513 order=4 distance=56.272823333740234 waypoints_n=0 hold=False seconds=11.141
+  12.1 chain party_approach x=4315.38037109375 y=-5021.60791015625 stand_yd=93.92668914794922 tank_yd=46.49992752075195 trail_idx=26 own_left=6 drawn=7 seconds=12.102
+  13.1 chain party_approach x=4313.4775390625 y=-5027.20166015625 stand_yd=88.17306518554688 tank_yd=37.582313537597656 trail_idx=28 own_left=6 drawn=7 seconds=13.108
+  15.8 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=115.0927734375 waypoints_n=0 hold=False seconds=15.819
+  16.1 chain stand_turn tank_yd=111.87420654296875 own_left=6 tank_hp_pct=55.00172424316406 seconds=16.13
+  17.1 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=106.91817474365234 waypoints_n=5 hold=False seconds=17.054
+  17.4 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=104.4000015258789 waypoints_n=0 hold=False seconds=17.364
+  18.6 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=94.25852966308594 waypoints_n=3 hold=False seconds=18.597
+  18.9 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=92.25463104248047 waypoints_n=6 hold=False seconds=18.899
+  19.5 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=89.36767578125 waypoints_n=0 hold=False seconds=19.5
+  19.8 chain target entry=241809 name=Curious Yearling spawn_id=12197020 order=5 distance=87.41798400878906 waypoints_n=5 hold=False seconds=19.801
+  27.1 chain draw cast_result=0 entry=241809 name=Curious Yearling spawn_id=12197020 leg=5 spell=115546 distance=23.449464797973633 wait_yd=24.47578239440918 tank_hp_pct=98.7029037475586 seconds=27.139
+  27.1 chain target entry=241808 name=Territorial Matriarch spawn_id=11000527 order=8 distance=63.818885803222656 waypoints_n=2 hold=False seconds=27.139
+  27.4 chain target entry=241808 name=Territorial Matriarch spawn_id=11000527 order=8 distance=62.04805374145508 waypoints_n=2 hold=False seconds=27.45
+  29.0 chain target entry=241808 name=Territorial Matriarch spawn_id=11000527 order=8 distance=52.688819885253906 waypoints_n=2 hold=False seconds=29.007
+  31.5 chain stop why=tank_health leg=8 legs=10 tank_hp_pct=44.66587448120117 wait_yd=39.21464920043945 seconds=31.474
+  31.5 chain regroup wait_yd=39.21464920043945 wait_x=4305.47412109375 wait_y=-5115.0107421875 waypoints_n=1 way_found=True tried= seconds=31.474
+  43.1 chain stand members_yd=2.6902575492858887 wait_x=4305.47412109375 wait_y=-5115.0107421875 x=4303.0048828125 y=-5113.94287109375 fighting=15 tank_hp_pct=60.45642852783203 seconds=43.055
+  43.1 chain collapsed fighting=15 near=14 far_yd=60.470088958740234 far_entry=241814 stand_ms=0 turns=0 tank_hp_pct=60.45642852783203 seconds=43.055
+  43.1 chain tank_health pull_n=1 seconds=43.055 pack=17 alive=17 dropped=2 joined=2 skipped=0 tank_hp_pct=60.45642852783203 stop_yd=169.4329833984375 wait_yd=2.6902575492858887 trail=104 wait_idx=28
+  62.2 died: killed by Keen-Eyed Striker
+  88.9 died: killed by Spirit of Hunger
+ 107.2 outcome reset chosen 17 alive 2 fight_s 104.479 draw_s 37.186
+counts {'begin': 1, 'collapsed': 1, 'draw': 3, 'pack_drawn': 2, 'party_approach': 14, 'regroup': 1, 'ring': 1, 'stand': 1, 'stand_plan': 1, 'stand_summoner': 1, 'stand_turn': 1, 'stop': 1, 'tank_health': 1, 'target': 15}

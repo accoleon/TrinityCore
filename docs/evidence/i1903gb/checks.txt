@@ -1,0 +1,16 @@
+$ ./dev-loop.sh --stack i1903gb
+wow-i1903gb-worldserver ready again after 31s
+running revision ok: i1903gb runs 0ee9a289f289+ (its tree HEAD)
+$ docker exec -u 1000 wow-i1903gb-builder bash /src/tests/run-offline-tests.sh /tmp/gb-tests
+All tests passed (745087 assertions in 537 test cases)
+$ wow-sql-migration check --tree stacks/active/i1903gb/tree --stack i1903gb
+world files=906 applied=906 pending=0; characters files=361 applied=361 pending=0; auth 53/53; hotfixes 30/30
+verdict: ok
+$ compile_dsl.py --verify-migrations; compile_dsl.py --check-spells; dslcheck.py --check-engine
+carries all 54 row(s) of the source; findings: no-owner 13 (as before); the declared vocabulary agrees
+$ SRC=<slice tree> tools/tests/{rotation-dsl-tree,dslcheck-pool,dslcheck-siblings,dslview-kits}.py
+exit 0 each
+$ bot-state-teardown.py --ref slice/i1903gb
+PASS  trinitycore slice/i1903gb: 0 finding(s)      (at the committed head)
+$ boot logs against the boot of the merge alone (0ee9a289f28)
+"did not pass Validate": 52 and 52; "Missing name": 0; DBErrors.log: only WaypointMovementGenerator lines of map 2444, the same creatures under other guids

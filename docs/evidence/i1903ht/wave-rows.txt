@@ -1,0 +1,44 @@
+== change run 5
+ chain skip {('no_way', 11000520, ''): 5, ('no_way', 11000522, ''): 5, ('no_way', 11000619, ''): 2}
+ chain defer {(None, 11000513, 'side 1 blocked by Thornclaw Gatherer; side -1 blocked by Thornclaw Gatherer'): 1, (None, 11000527, 'side 1 blocked by Thornclaw Gatherer; side -1 blocked by Spirit of Hunger'): 3, (None, 11000619, 'side -1 blocked by Spirit of Hunger; side 1 blocked by Spirit of Hunger'): 1, (None, 11000619, 'side -1 no_floor; side 1 blocked by Spirit of Hunger'): 1}
+ chain draw_failed {(None, 11000504, ''): 1, (None, 11000510, ''): 1, (None, 11000520, ''): 1}
+ chain stop {('tank_health', None, ''): 2}
+ way.round {('round', 11000528): 1, ('clear', 0): 14, ('hold', 11000528): 3, ('gave_up', 11000528): 3, ('round', 11000579): 4, ('hold', 11000579): 2, ('round', 11000565): 13, ('walks_on', 11000579): 1, ('back', 11000565): 2, ('walks_on', 11000565): 2, ('gave_up', 11000579): 1, ('round', 11000585): 1, ('hold', 11000565): 4, ('too_long', 0): 1}
+ move_refused kind/spawn {('hazard', 241814): 47, ('hazard', 241813): 34, ('hazard', 245855): 20, ('melee_chase', 241813): 11, ('chase', 241816): 9, ('melee_chase', 245855): 8, ('chase', 241813): 8, ('hazard', 245752): 5}
+ GetAttackDistance read by the bots (nearest_aggro_yd) and with both reaches (core_aggro_yd), by entry
+   core_aggro_yd 241813 {16.5: 10, 17.0: 2}
+   core_aggro_yd 241814 {17.4: 2, 17.0: 4, 16.5: 1}
+   core_aggro_yd 245855 {17.4: 35, 17.0: 75, 16.5: 1}
+   nearest_aggro_yd 241813 {13.9: 83}
+   nearest_aggro_yd 241814 {13.9: 21, 13.8: 37}
+   nearest_aggro_yd 241816 {12.6: 14}
+   nearest_aggro_yd 245752 {12.6: 8}
+   nearest_aggro_yd 245855 {13: 152}
+ first gather 1 chosen 10 gather_max 1.0,2.0,3.0,4.0,8.1 | 2:37.5/inf+ 4:51.0/inf+ 7p:91.0/inf+ 10p:113.5/inf+ 
+ first gather 2 chosen 10 gather_max 1.0,2.0,3.0,4.0,8.1 | 2:37.5/inf+ 5p:70.5/inf+ 7p:90.5/inf+ 10p:111.5/inf+ 
+ first gather 3 chosen 10 gather_max 1.0,2.0,3.0,4.0,8.1 | 2:37.5/inf+ 5p:81.0/inf+ 7p:91.0/inf+ 10p:113.5/inf+ 
+ first gather 4 chosen 10 gather_max 1.0,2.0,3.0,4.0,8.1 | 2:37.5/inf+ 4:51.0/inf+ 7p:91.0/inf+ 10p:113.5/inf+ 
+ first gather 5 chosen 10 gather_max 1.0,2.0,3.0,4.0,8.1 | 2:37.5/inf+ 4:51.0/inf+ 7p:91.0/inf+ 10p:113.5/inf+ 
+ first gather 6 chosen 10 gather_max 1.0,2.0,3.0,4.0,8.1 | 2:37.5/inf+ 4:51.0/inf+ 7p:91.0/inf+ 10p:113.5/inf+ 
+== control run 6
+ chain skip {('no_way', 11000619, ''): 1}
+ chain defer {(None, 11000619, 'side -1 path_enters; side 1 path_enters'): 2}
+ chain draw_failed {(None, 11000510, ''): 1, (None, 11000520, ''): 2, (None, 11000504, ''): 1, (None, 12197020, ''): 3, (None, 11000525, ''): 3, (None, 11000530, ''): 2}
+ chain stop {}
+ way.round {('back', 11000528): 4, ('hold', 11000508): 3, ('hold', 11000528): 2, ('gave_up', 11000508): 2, ('gave_up', 11000528): 1, ('walks_on', 11000528): 1, ('round', 11000508): 3, ('round', 11000528): 3, ('clear', 0): 36, ('walks_on', 11000508): 1, ('round', 11000504): 2, ('walks_on', 11000504): 1, ('into', 11000528): 1, ('round', 11000518): 5, ('round', 11000565): 21, ('back', 11000565): 9, ('moved', 0): 2}
+ move_refused kind/spawn {('hazard', 245855): 25, ('hazard', 241813): 23, ('hazard', 241814): 17, ('kick_step_in', 241813): 9, ('melee_chase', 245855): 7, ('melee_chase', 241814): 3, ('kick_step_in', 245855): 2, ('melee_chase', 241813): 1}
+ GetAttackDistance read by the bots (nearest_aggro_yd) and with both reaches (core_aggro_yd), by entry
+   core_aggro_yd 241813 {7.6: 2, 8.1: 2}
+   core_aggro_yd 241814 {8.1: 3, 7.7: 1}
+   core_aggro_yd 245855 {8.9: 35, 8.5: 1}
+   nearest_aggro_yd 241809 {5: 3}
+   nearest_aggro_yd 241813 {5: 51}
+   nearest_aggro_yd 241814 {5: 24}
+   nearest_aggro_yd 245752 {5: 7}
+   nearest_aggro_yd 245855 {5: 76}
+ first gather 1 chosen 4 capacity 1.0,2.0 | 2:37.5/inf+ 4:51.0/inf+ 7p:91.0/15.5d- 
+ first gather 2 chosen 5 capacity 1.0,2.0 | 2:37.5/inf+ 5p:74.5/inf+ 7p:91.0/15.5d- 
+ first gather 3 chosen 4 capacity 1.0,2.0 | 2:37.5/inf+ 4:51.0/inf+ 7p:90.5/15.5d- 
+ first gather 4 chosen 5 capacity 1.0,2.0 | 2:37.5/inf+ 5p:72.5/inf+ 7p:90.5/15.5d- 
+ first gather 5 chosen 4 capacity 1.0,2.0 | 2:37.5/inf+ 4:51.0/inf+ 7p:90.5/15.5d- 
+ first gather 6 chosen 5 capacity 1.0,2.0 | 2:37.5/inf+ 5p:74.5/inf+ 7p:91.0/15.5d- 

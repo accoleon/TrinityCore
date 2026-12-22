@@ -1,0 +1,67 @@
+$ (cd docs/evidence/i1903du; python3 survival_by_coverage.py r24.sqlite:50)
+== bellow 1 (first pulls): died in the hit or its bleed / n, median lowest health %, hit after mitigation k
+  Feral   own none       raid HTT           0/ 1  low  15.3%  hit  1107k
+  Feral   own none       raid HTT+SLT       0/ 1  low  54.3%  hit  1013k
+  Feral   own none       raid RC            0/ 2  low  40.6%  hit  1068k
+  Feral   own none       raid RC+SLT        0/ 2  low  58.2%  hit   945k
+  Outlaw  own Feint      raid HTT           0/ 1  low  53.7%  hit   499k
+  Outlaw  own Feint      raid HTT+SLT       0/ 1  low  78.4%  hit   467k
+  Outlaw  own Feint      raid RC            0/ 1  low  59.2%  hit   458k
+  Outlaw  own Feint      raid RC+SLT        0/ 2  low  82.7%  hit   428k
+  Outlaw  own none       raid RC            0/ 1  low  50.7%  hit  1029k
+  Resto   own AS         raid RC            0/ 1  low  58.7%  hit   594k
+  Resto   own none       raid HTT           0/ 1  low  23.4%  hit   877k
+  Resto   own none       raid HTT+SLT       0/ 1  low  67.3%  hit   813k
+  Resto   own none       raid RC            0/ 1  low  34.1%  hit   945k
+  Resto   own none       raid RC+SLT        0/ 2  low  71.1%  hit   798k
+  Arms    own none       raid HTT           0/ 1  low  16.2%  hit   922k
+  Arms    own none       raid HTT+SLT       0/ 1  low  49.5%  hit   974k
+  Arms    own none       raid RC            0/ 2  low  27.9%  hit   934k
+  Arms    own none       raid RC+SLT        0/ 2  low  70.1%  hit   781k
+   sum Arms no personal 0/6
+   sum Feral no personal 0/6
+   sum Outlaw no personal 0/1
+   sum Outlaw personal 0/5
+   sum Resto no personal 0/5
+   sum Resto personal 0/1
+   sum all no personal 0/18
+   sum all personal 0/6
+== bellow 2 (first pulls): died in the hit or its bleed / n, median lowest health %, hit after mitigation k
+  Feral   own BS         raid HTT           0/ 1  low  40.4%  hit   724k
+  Feral   own none       raid HTT           0/ 1  low  14.3%  hit  1027k
+  Feral   own none       raid RC            0/ 1  low  38.5%  hit  1020k
+  Feral   own none       raid RC+SLT        0/ 1  low  33.8%  hit   971k
+  Feral   own none       raid none          0/ 2  low  32.0%  hit  1000k
+  Outlaw  own Feint      raid HTT           0/ 2  low  55.1%  hit   483k
+  Outlaw  own Feint      raid RC            0/ 1  low  63.3%  hit   423k
+  Outlaw  own Feint      raid RC+SLT        0/ 1  low  52.3%  hit   490k
+  Outlaw  own Feint      raid none          0/ 1  low  22.8%  hit   473k
+  Outlaw  own none       raid none          0/ 1  low  82.4%  hit   463k
+  Resto   own none       raid HTT           0/ 2  low  20.1%  hit   951k
+  Resto   own none       raid RC            0/ 1  low  29.3%  hit   975k
+  Resto   own none       raid RC+SLT        0/ 1  low  40.2%  hit   779k
+  Resto   own none       raid none          0/ 2  low  35.5%  hit   916k
+  Arms    own none       raid HTT           0/ 2  low  11.1%  hit   978k
+  Arms    own none       raid RC            0/ 1  low  26.4%  hit   960k
+  Arms    own none       raid RC+SLT        0/ 1  low  16.8%  hit   990k
+  Arms    own none       raid none          0/ 2  low  25.6%  hit  1025k
+   sum Arms no personal 0/6
+   sum Feral no personal 0/5
+   sum Feral personal 0/1
+   sum Outlaw no personal 0/1
+   sum Outlaw personal 0/5
+   sum Resto no personal 0/6
+   sum all no personal 0/18
+   sum all personal 0/6
+== bellow 3 (first pulls): died in the hit or its bleed / n, median lowest health %, hit after mitigation k
+  Feral   own none       raid none          0/ 1  low  11.9%  hit  1080k
+  Outlaw  own Feint      raid none          1/ 1  low   0.0%  hit   468k
+  Resto   own none       raid none          0/ 1  low   2.5%  hit   940k
+  Arms    own none       raid none          0/ 1  low   8.8%  hit   912k
+   sum Arms no personal 0/1
+   sum Feral no personal 0/1
+   sum Outlaw personal 1/1
+   sum Resto no personal 0/1
+   sum all no personal 0/3
+   sum all personal 1/1
+exit 0

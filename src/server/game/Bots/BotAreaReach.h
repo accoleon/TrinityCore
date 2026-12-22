@@ -1,0 +1,58 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_AREA_REACH_H
+#define TRINITYCORE_BOT_AREA_REACH_H
+
+#include "Define.h"
+#include <cmath>
+
+/// Whether an area spell reaches a creature nobody has pulled. Plain numbers in, no world read: `BotDungeonMgr::AreaOpenAllowed` fills them.
+namespace BotAreaReach
+{
+    /// The yards an area that lands later or lasts (a cast time, a projectile, an area trigger, a periodic trigger, a script that strikes
+    /// again) is widened by: the caster, its pet or the creature moves before it strikes.
+    inline constexpr float LASTING_MARGIN_YD = 5.0f;
+    /// The same for an area that strikes in the tick it is asked for: its targets stand where the test sees them.
+    inline constexpr float INSTANT_MARGIN_YD = 1.0f;
+    /// How far off its aim the caster may still be turned when a cone is cast, degrees.
+    inline constexpr float CONE_SLACK_DEG = 10.0f;
+
+    inline constexpr float MarginYd(bool strikesAtOnce)
+    {
+        return strikesAtOnce ? INSTANT_MARGIN_YD : LASTING_MARGIN_YD;
+    }
+
+    /// Whether a creature lies within the circle: \a yd to its centre, \a reachYd its combat reach.
+    inline constexpr bool CircleReaches(float yd, float radiusYd, float reachYd, float marginYd)
+    {
+        return yd <= radiusYd + reachYd + marginYd;
+    }
+
+    /// Whether a cone of \a coneDeg degrees may reach a creature \a offDeg degrees (0 to 180) off the direction of the cone's target,
+    /// \a yd yards from the caster. The caster turns so that the cone holds the most enemies with the target still in it, so either
+    /// edge lies up to the whole angle off the target; the creature's reach widens it. A creature that touches the caster is reached.
+    inline bool ConeReaches(float coneDeg, float offDeg, float yd, float reachYd, float marginYd)
+    {
+        if (coneDeg <= 0.0f || coneDeg >= 180.0f || yd <= reachYd + marginYd)
+            return true;
+        float const widthDeg = std::asin((reachYd + marginYd) / yd) * 180.0f / 3.14159265f;
+        return offDeg <= coneDeg + widthDeg + CONE_SLACK_DEG;
+    }
+}
+
+#endif

@@ -1,0 +1,66 @@
+157
+Matching test cases:
+  Defensive hold: a window whose cast began is the current one, not the next
+      [botdefensive]
+  Sequence plan: a re-plan after a healer dies gives its windows to the living
+      [botcooldownplan]
+  Own cooldowns: a healer's planned row holds its own casts while the cooldown
+  would not be back for it
+      [botcooldownplan]
+  Defensive hold: one defensive answers a window, the soonest back first
+      [botdefensive]
+  Sequence plan: a cooldown not ready for a window is not planned into it
+      [botcooldownplan]
+  Sequence plan: the heaviest window gets the strongest cooldown
+      [botcooldownplan]
+  Sequence plan: overlapping windows take one cooldown
+      [botcooldownplan]
+  Defensive orders: a hit with no defensive ready says so after it landed
+      [botdefensive]
+  Sequence plan: three windows, four healers with different recoveries
+      [botcooldownplan]
+  Defensive hold: a defensive that would not be back for the next heavy window
+  is kept for it
+      [botdefensive]
+  Sequence plan: a heavier window later in the pull keeps a cooldown from the
+  lighter ones
+      [botcooldownplan]
+  Defensive orders: an external covering the hit gets no order; one arriving
+  cancels the unfired order
+      [botdefensive]
+  Sequence plan: never two cooldowns in one window
+      [botcooldownplan]
+  Defensive orders: an unfired order past its hit expires; the hit's lowest
+  health is watched
+      [botdefensive]
+  Reactive window: held through a window met at full health unless a member
+  would die now
+      [botcooldownplan]
+  Sequence plan: a bot holding two accepted orders of one spell lands the one
+  its outcome marked
+      [botcooldownplan]
+  Window weight: the expected damage on one member inside the window
+      [botcooldownplan]
+  Defensive orders: one defensive a hit over a fight of repeated heavy hits
+      [botdefensive]
+  Defensive orders: the member's own defensive timed to the hit, the shortest
+  recovery first
+      [botdefensive]
+  Defensive orders: a refusal goes to the next defensive; none ready leaves the
+  rows
+      [botdefensive]
+  Sequence plan: other parties and cooldowns without a raid row are left out, a
+  healer goes before a non-healer
+      [botcooldownplan]
+21 matching test cases
+
+Filters: [botdefensive],[botcooldownplan]
+Randomness seeded to: 4287590226
+===============================================================================
+All tests passed (157 assertions in 21 test cases)
+
+== every linked suite
+Randomness seeded to: 1918863552
+===============================================================================
+All tests passed (716947 assertions in 322 test cases)
+

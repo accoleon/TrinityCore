@@ -1,0 +1,5 @@
+== yc
+  first refused -2.5 {"strategy": "native", "spell": "205523", "result": "SPELL_FAILED_UNIT_NOT_INFRONT", "result_id": 157, "site": "BotRotationMgrDsl.cpp:1635", "line": 239, "target": "Glacial Revenant", "target_friendly": false}
+  results Counter({'157': 6, '172': 4})
+
+  hits -4.4:Mauler/melee/0 -4.0:Mauler/melee/4 -3.5:Determ/1240280/8 -2.5:Revena/melee/5 -2.4:Mauler/melee/12 -2.0:Revena/melee/11 -2.0:Mauler/melee/19 -1.5:Determ/melee/30 -0.5:Revena/melee/13 -0.4:Mauler/melee/17 -0.0:Revena/melee/13

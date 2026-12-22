@@ -19,12 +19,327 @@
 #define TRINITYCORE_BOT_DUNGEON_PREP_RULES_H
 
 #include "Define.h"
+#include <vector>
+#include <cstdint>
+#include <cmath>
+#include <algorithm>
+#include <cstddef>
+#include <string>
 
 /// The between-pulls mana decisions, the keystone start's readiness test and top-up, and the guide boon's user pick of a
-/// dungeon run (BotDungeonMgr's healer hold, `BotKeystoneOrders`, `BotBoonOrders`), on plain values so they are tested
+/// dungeon run (`BotPrepOrders`, `BotKeystoneOrders`, `BotBoonOrders`), on plain values so they are tested
 /// offline.
 namespace BotDungeonPrepRules
 {
+    /// A bounded hold for something \a pending: none while nothing is pending or the hold has no bound, else it holds
+    /// until \a heldMs reaches \a boundMs.
+    enum class Hold : uint8 { None, Holds, Spent };
+    constexpr Hold BoundedHold(bool pending, uint32 heldMs, uint32 boundMs)
+    {
+        if (!pending || !boundMs)
+            return Hold::None;
+        return heldMs < boundMs ? Hold::Holds : Hold::Spent;
+    }
+
+    struct Point2
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+    };
+    /// The point of the walk \a way (its corners, the walker first) where it comes \a yd from \a start; its end when it never does.
+    inline Point2 EdgeOnWay(std::vector<Point2> const& way, Point2 start, float yd)
+    {
+        auto const gap = [&](Point2 const& p) { return std::hypot(p.X - start.X, p.Y - start.Y); };
+        constexpr int STEPS = 16;
+        for (std::size_t i = 1; i < way.size(); ++i)
+            for (int k = 1; k <= STEPS; ++k)
+            {
+                float const t = float(k) / STEPS;
+                Point2 const p{ way[i - 1].X + (way[i].X - way[i - 1].X) * t, way[i - 1].Y + (way[i].Y - way[i - 1].Y) * t };
+                if (gap(p) >= yd)
+                    return p;
+            }
+        return way.empty() ? start : way.back();
+    }
+
+    /// How long the puller stands after its pack's last kill before it picks the next pull: \a lootMs. In a keystone run the
+    /// clock runs, and the corpses in reach are looted without a stand: it goes on once nobody fights any more (the
+    /// between-pulls holds ask their questions out of combat).
+    constexpr uint32 LootStandMs(bool keystone, bool partyFighting, uint32 lootMs)
+    {
+        return keystone && !partyFighting ? 0 : lootMs;
+    }
+
+    /// What is left of a pack in a keystone run, for `LeavesLeftover`.
+    struct Leftover
+    {
+        uint32 Creatures = 0;           // the living creatures fighting the party
+        uint32 NotFighting = 0;         // living creatures of the pack that do not fight the party yet
+        bool Boss = false;              // one of them is an encounter boss
+        double DeathSec = -1.0;         // when the last of them dies at the damage each takes now (< 0: not known)
+        bool Dead = false;              // a member is dead
+        float TankPct = 100.0f;         // the puller's health
+        float LowestPct = 100.0f;       // the lowest health of the other members
+        bool HealersReady = true;       // every healer at its rotation's `ready` line
+        float HealerManaPct = 100.0f;   // the lowest mana of the healers
+        uint32 BuffsMissing = 0;        // castable raid buffs a member lacks
+        uint32 OffTank = 0;             // creatures that attack another member, or nobody (a creature that stands where it was summoned)
+        bool RealPlayer = false;        // a member is a real player
+    };
+
+    /// The puller's and the other members' health at which a leftover is walked away from: the next stand's projection
+    /// (`BotGatherCapacity`) sizes the pull from the pools as they are, and the walk to it heals what is missing.
+    constexpr float LEFTOVER_TANK_PCT = 70.0f;
+    constexpr float LEFTOVER_MEMBER_PCT = 60.0f;
+
+    /// Whether the puller may leave a fight for the next pull at all: every creature left fights the party, none is a boss, and
+    /// no death, low health or missing raid buff keeps the party.
+    constexpr bool LeavesFight(Leftover const& left)
+    {
+        return left.Creatures && !left.NotFighting && !left.Boss && !left.Dead
+            && !left.BuffsMissing && left.TankPct >= LEFTOVER_TANK_PCT && left.LowestPct >= LEFTOVER_MEMBER_PCT;
+    }
+
+    /// Whether the puller walks to the next pull while the others kill what is left of the pack: it may leave the fight, and
+    /// the last creature dies within \a withinSec at the damage it takes now. The healers are at their `ready` line, since the
+    /// party stands out of combat before the next pull and holds for them there.
+    constexpr bool LeavesLeftover(Leftover const& left, float withinSec)
+    {
+        return withinSec > 0.0f && LeavesFight(left) && left.HealersReady && left.DeathSec >= 0.0 && left.DeathSec <= double(withinSec);
+    }
+
+    /// The time a pack is fought before the puller may bring the next one to it: the tank holds what it fights by then.
+    inline constexpr uint32 OVERLAP_FIGHT_MS = 5000;
+
+    /// The seconds a fight's last creatures may live on while the puller walks to a boss that turns on the party by a script
+    /// once a member comes near: \a withinSec, or \a startSec less BOSS_START_MARGIN_S when that is longer, so that they are dead as
+    /// the boss attacks. 0 = no such boss.
+    constexpr float BOSS_START_MARGIN_S = 1.5f;
+    constexpr float WalkOnSec(float withinSec, float startSec)
+    {
+        return withinSec > 0.0f && startSec - BOSS_START_MARGIN_S > withinSec ? startSec - BOSS_START_MARGIN_S : withinSec;
+    }
+
+    /// Whether to ask if the next pull fits beside the creatures the party still fights (`BotGatherCapacity::FitsBeside`
+    /// answers): the puller may leave the fight, holds every creature of it (they follow it), the pack was fought for
+    /// OVERLAP_FIGHT_MS. A real player's party takes its pulls one after another. The healers' `ready` line is one of a party out
+    /// of combat and is not asked: `HealerLasts` answers for the fight of both packs.
+    constexpr bool AsksOverlap(Leftover const& left, uint32 foughtMs)
+    {
+        return LeavesFight(left) && !left.OffTank && !left.RealPlayer && foughtMs >= OVERLAP_FIGHT_MS;
+    }
+
+    /// Every condition of `AsksOverlap` that is false, comma separated; empty when it asks.
+    inline std::string OverlapBars(Leftover const& left, uint32 foughtMs)
+    {
+        std::string bars;
+        auto const add = [&bars](bool bar, char const* name)
+        {
+            if (bar)
+                bars += (bars.empty() ? "" : ",") + std::string(name);
+        };
+        add(!left.Creatures, "nobody_fights");
+        add(left.NotFighting != 0, "pack_not_fighting");
+        add(left.Boss, "boss");
+        add(left.Dead, "dead");
+        add(left.BuffsMissing != 0, "raid_buff");
+        add(left.TankPct < LEFTOVER_TANK_PCT, "tank_health");
+        add(left.LowestPct < LEFTOVER_MEMBER_PCT, "member_health");
+        add(left.OffTank != 0, "off_tank");
+        add(left.RealPlayer, "real_player");
+        add(foughtMs < OVERLAP_FIGHT_MS, "fought_short");
+        return bars;
+    }
+
+    /// Whether healers at \a manaPct last a fight of \a fightSec: a healer spends up to HEALER_FIGHT_MANA_PCT_S of its mana a second
+    /// on a large fight and keeps HEALER_RESERVE_PCT for what goes wrong in it.
+    constexpr float HEALER_FIGHT_MANA_PCT_S = 0.35f;
+    constexpr float HEALER_RESERVE_PCT = 25.0f;
+    constexpr bool HealerLasts(float manaPct, double fightSec)
+    {
+        return fightSec >= 0.0 && double(manaPct) - double(HEALER_FIGHT_MANA_PCT_S) * fightSec >= double(HEALER_RESERVE_PCT);
+    }
+
+    /// Whether \a brought creatures may join a fight with \a fightingHealth of whole creatures left in it (each counts by the share
+    /// of its health it has). Members die in larger fights that the projection expects them to live through.
+    constexpr float OVERLAP_MAX_CREATURES = 11.0f;
+    constexpr bool OverlapSizeHolds(float fightingHealth, std::size_t brought)
+    {
+        return fightingHealth + float(brought) <= OVERLAP_MAX_CREATURES;
+    }
+
+    /// Whether a gather of \a taken creatures, beside \a fightingHealth of whole creatures still fought, stays within the
+    /// run's bound of \a maxCreatures (0: no bound).
+    constexpr bool GatherSizeHolds(float fightingHealth, std::size_t taken, uint32 maxCreatures)
+    {
+        return !maxCreatures || fightingHealth + float(taken) <= float(maxCreatures);
+    }
+
+    /// How a fight the puller left for the next pull goes on: \a committed, that pull is opened; \a drawing, its walk or gather
+    /// still runs; \a fights, a creature of it fights the party. The two packs are one fight from then on. Without a pull
+    /// after \a pickMs, or \a maxMs after the puller left, the creatures left are the party's fight again.
+    enum class Overlap : uint8 { Goes, Joined, NoPull, Long };
+    constexpr Overlap OverlapOf(bool committed, bool drawing, bool fights, uint32 sinceMs, uint32 pickMs, uint32 maxMs)
+    {
+        if (committed && !drawing && fights)
+            return Overlap::Joined;
+        if (!committed && sinceMs >= pickMs)
+            return Overlap::NoPull;
+        return sinceMs >= maxMs ? Overlap::Long : Overlap::Goes;
+    }
+
+    /// One of the next route pulls, for `BesideOf`.
+    struct NextPull
+    {
+        bool Living = false;            // a creature of it is left to pull
+        bool Carried = false;           // it is carried into a boss
+        bool Boss = false;              // a boss comes with it
+        bool BossHolds = false;         // the boss can be pulled now and the tank holds it with the creatures it fights
+        float Yd = 0.0f;                // from the puller to its nearest creature
+        bool WayClear = true;           // the way to it wakes no other pack
+        bool PatrolMeets = false;       // a patrol the route leaves out meets the party on the way
+    };
+    /// Whether the \a ahead-th next route pull (0: the next one) may be brought to a fight: the search ends at a pull with a boss
+    /// the tank does not hold beside the fight, a carried one or one with nothing left; a pull out of \a maxYd, one a patrol meets on the way, and a later one whose way
+    /// wakes a pack are passed over.
+    enum class Beside : uint8 { Ends, Skips, Asks };
+    constexpr Beside BesideOf(NextPull const& next, std::size_t ahead, float maxYd)
+    {
+        if (!next.Living || next.Carried || (next.Boss && !next.BossHolds))
+            return Beside::Ends;
+        return next.Yd > maxYd || next.PatrolMeets || (ahead && !next.WayClear) ? Beside::Skips : Beside::Asks;
+    }
+    /// The first of the \a count next route pulls that may come and \a fits beside the fight, \a count for none. \a next(k) and
+    /// \a fits(k) are asked in order, no further than needed.
+    template <class Next, class Fits>
+    std::size_t PickBeside(std::size_t count, float maxYd, Next&& next, Fits&& fits)
+    {
+        for (std::size_t k = 0; k < count; ++k)
+            switch (BesideOf(next(k), k, maxYd))
+            {
+                case Beside::Ends:
+                    return count;
+                case Beside::Skips:
+                    break;
+                case Beside::Asks:
+                    if (fits(k))
+                        return k;
+                    break;
+            }
+        return count;
+    }
+
+    /// A waiting creature, for `ComesWith`. \a Formation: its creature group, 0 for none.
+    struct Waiting
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        std::uintptr_t Formation = 0;
+    };
+    /// The creatures of \a waiting a pull of \a seed brings, by index, the seed first: each within \a linkYd of one that comes, or
+    /// of its formation.
+    inline std::vector<std::size_t> ComesWith(std::vector<Waiting> const& waiting, std::size_t seed, float linkYd)
+    {
+        std::vector<std::size_t> pack;
+        if (seed >= waiting.size())
+            return pack;
+        std::vector<bool> in(waiting.size());
+        pack.push_back(seed);
+        in[seed] = true;
+        for (std::size_t i = 0; i < pack.size(); ++i)
+        {
+            Waiting const& from = waiting[pack[i]];
+            for (std::size_t k = 0; k < waiting.size(); ++k)
+                if (!in[k] && (std::hypot(waiting[k].X - from.X, waiting[k].Y - from.Y) <= linkYd
+                    || (from.Formation && waiting[k].Formation == from.Formation)))
+                {
+                    in[k] = true;
+                    pack.push_back(k);
+                }
+        }
+        return pack;
+    }
+
+    /// The creatures of the fight before that join \a pack, which is one fight with them from then on: those that \a lives and
+    /// are not in it yet.
+    template <class Pack, class Before, class Lives>
+    auto JoinsPack(Pack const& pack, Before const& before, Lives&& lives)
+    {
+        std::vector<typename Pack::value_type> joins;
+        for (auto const& guid : before)
+            if (lives(guid) && std::find(pack.begin(), pack.end(), guid) == pack.end())
+                joins.push_back(guid);
+        return joins;
+    }
+
+    /// A member this close to the puller (between their bodies) is with it whether or not the two see each other: standing on
+    /// an object the puller stands in, its eyes are cut off by that object only.
+    inline constexpr float BESIDE_YARDS = 2.0f;
+    constexpr bool WithPuller(float yd, float radius, bool sees)
+    {
+        return yd <= radius && (sees || yd <= BESIDE_YARDS);
+    }
+
+    /// A creature's health loss a second, smoothed over the samples of the last seconds: \a rate after a sample of
+    /// \a lost health in \a ms.
+    constexpr double SmoothedRate(double rate, bool first, double lost, uint32 ms)
+    {
+        double const now = ms ? lost * 1000.0 / ms : 0.0;
+        return first ? now : rate * 0.7 + now * 0.3;
+    }
+
+    /// A raid's healers cover one another: the raid waits only while more than half of them are not ready, a party for each.
+    constexpr bool HealersKeepWaiting(bool raid, std::size_t waiting, std::size_t healers)
+    {
+        return waiting && (!raid || waiting * 2 > healers);
+    }
+
+    /// A hold the run stopped asking for longer than \a gapMs (it walked on, fought, left the question) is over: the next ask
+    /// is a new hold with a fresh bound.
+    constexpr bool HoldLapsed(bool holding, uint32 sinceAskedMs, uint32 gapMs)
+    {
+        return holding && sinceAskedMs > gapMs;
+    }
+
+    /// The gather hold's bound: \a configuredMs (0: none), at most \a shelterMs for a walk hold between shelters.
+    constexpr uint32 GatherBoundMs(uint32 configuredMs, bool shelterWalk, uint32 shelterMs)
+    {
+        return shelterWalk && configuredMs > shelterMs ? shelterMs : configuredMs;
+    }
+
+    /// A `use` link hold past its bound goes on while \a walking members still come, up to \a maxMs.
+    constexpr bool LinkHoldExtends(uint32 walking, uint32 heldMs, uint32 maxMs)
+    {
+        return walking && heldMs < maxMs;
+    }
+
+    /// The human leash's end: it holds for \a waitMs (0: for ever), then announces the give-up and its grace; a move in the
+    /// grace voids it (a fresh wait), and a grace of \a graceMs without one leaves the run.
+    enum class LeashStep : uint8 { Hold, Announce, Void, Leave };
+    constexpr LeashStep LeashStepOf(uint32 waitMs, uint32 heldMs, bool announced, bool moved, uint32 graceMs, uint32 graceHeldMs)
+    {
+        if (!waitMs || heldMs < waitMs)
+            return LeashStep::Hold;
+        if (!announced)
+            return LeashStep::Announce;
+        if (moved)
+            return LeashStep::Void;
+        return !graceMs || graceHeldMs >= graceMs ? LeashStep::Leave : LeashStep::Hold;
+    }
+
+    /// A member's take from a party object: it walks to the object (dropped after \a walkMs), and once it \a used it,
+    /// waits up to \a waitMs for the item's \a count to pass \a baseline. \a stepMs is the time since the walk began, or
+    /// since the use.
+    enum class TakeStep : uint8 { Walk, WalkTimedOut, Wait, Took, NoItem };
+    constexpr TakeStep TakeStepOf(bool used, uint32 stepMs, uint32 count, uint32 baseline, uint32 walkMs, uint32 waitMs)
+    {
+        if (!used)
+            return stepMs >= walkMs ? TakeStep::WalkTimedOut : TakeStep::Walk;
+        if (count > baseline)
+            return TakeStep::Took;
+        return stepMs >= waitMs ? TakeStep::NoItem : TakeStep::Wait;
+    }
+
     /// A healer below its ready line regains no mana in a hold: mana is its shortfall (health is the lower one only
     /// when it heals itself), it is not drinking and it carries no drink.
     constexpr bool HealerRegainsNoMana(float manaPct, float healthPct, bool drinking, uint32 drinksCarried)
@@ -98,6 +413,49 @@ namespace BotDungeonPrepRules
     constexpr bool BoonUserBetter(bool meets, float yd, bool haveUser, bool userMeets, float userYd)
     {
         return !haveUser || (meets && !userMeets) || (meets == userMeets && yd < userYd);
+    }
+
+    /// Whether a boon's user goes to the spawn now: the puller stands by it (\a arriveYd), or its walk there takes no longer than
+    /// the user's walk, form and cast (\a useMs), so the cast ends as the party arrives.
+    constexpr bool BoonUserLeaves(float pullerYd, float userYd, uint32 useMs, float yardsPerSec, float arriveYd)
+    {
+        return pullerYd <= arriveYd || pullerYd <= userYd + yardsPerSec * float(useMs) / 1000.0f;
+    }
+
+    /// Whether a chained gather's party stand is the place of its boon: at the pack's collapse (\a standFormed), once the
+    /// members' wait point is within \a waitBoundYd of the stand, or as soon as the user's walk to a spawn beside the stand
+    /// is clear (\a walkClear: what stood by it fights the puller), so its cast ends before the pack is there.
+    constexpr bool BoonStandLatches(bool standFormed, float waitYd, float waitBoundYd, bool walkClear)
+    {
+        return standFormed || waitYd <= waitBoundYd || walkClear;
+    }
+
+    /// Whether one member fetches a guide boon alone while the puller goes on with the run's route: the run follows a route,
+    /// a member other than the puller and the healer can use the boon (\a haveFetcher), and the spawn is more than \a nearYd
+    /// from the puller (\a yd). Nearer, the party walks by it.
+    constexpr bool BoonFetchedAlone(bool onRoute, bool haveFetcher, float yd, float nearYd)
+    {
+        return onRoute && haveFetcher && yd > nearYd;
+    }
+
+    /// A spawn farther than this from the puller is fetched by a member other than the puller and the healer; a member away
+    /// is back once it stands this close to the puller, and is waited for again this long after its order at the latest.
+    inline constexpr float FETCH_YARDS = 40.0f;
+    inline constexpr uint32 FETCH_RETURN_MS = 90000;
+
+    /// Whether the party still leaves the member that fetched a boon or used a gate's spawn out of its gather: while its order is open
+    /// (\a fetching), then until it is back within \a backYd of the puller or \a returnMs have passed since the order closed.
+    constexpr bool FetcherAway(bool fetching, float yd, float backYd, uint32 closedMs, uint32 returnMs)
+    {
+        return fetching || (yd > backYd && closedMs < returnMs);
+    }
+
+    /// Whether a puller has walked past the waypoint before the next one: it stands no farther from the next waypoint, as
+    /// the crow flies (\a yd) and by its walked path (\a pathYd), than the leg between the two is long (\a legYd; the path
+    /// may bend by a quarter of it).
+    constexpr bool WaypointBehind(float yd, float pathYd, float legYd)
+    {
+        return yd <= legYd && pathYd <= legYd * 1.25f;
     }
 
     /// The drinks a member that drinks is stocked with at a run's start: none while it carries \a low or more,

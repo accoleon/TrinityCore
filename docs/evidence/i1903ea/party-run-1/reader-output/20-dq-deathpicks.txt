@@ -1,0 +1,46 @@
+$ (cd docs/evidence/i1903dq; python3 deathpicks.py r20.sqlite:50)
+- ta 873.8 healer by The Hoardmonger 1235129: 61295>d@-5.0 5394>-@-3.6 73685>d@-2.6 61295>o@-1.3 | 74>52 74>72 74>69 99>0
+- ta 1108.2 healer by Frostfang 1265400: 108287>-@-2.5 73685>d@-2.1 61295>d@-0.8 | 74>62 73>69 41>0 82>65
+- ta 1172.1 dps by The Winter Squall 1252825:  | - - - -
+- ta 1173.1 dps by The Winter Squall 1252825:  | - - - -
+- ta 1173.1 healer by The Winter Squall 1252825:  | - - - -
+- tb 50.6 dps by Earthwhisper Tender 1241214: 98008>-@-1.8 444995>-@-0.4 | 63>36 47>40 42>7 28>0
+- tb 58.7 dps by Thornclaw Gatherer 1297701: 5394>-@-4.9 462854>s@-2.5 | 51>43 51>40 51>40 34>23
+- tb 62.1 dps by Keen-Eyed Striker 1238439:  | 28>17 38>43 65>82 65>82
+- tc 122.4 dps by Thornclaw Gatherer 1297701: 61295>d@-4.0 | - - - -
+- tc 310.7 healer by Earthwhisper Tender 1241214: 79206>d@-3.8 77130>-@-2.2 1064>o@-3.6 61295>d@-0.9 | 72>17 72>17 68>37 33>0
+- tc 322.3 dps by Earthwhisper Tender 1241214: 462854>s@-4.4 5394>-@-3.0 77472>s@-2.0 61295>o@-0.6 | 68>75 73>81 96>100 -
+- tc 327.7 dps by Earthwhisper Tender 1241214: 444995>-@-3.4 77472>d@-4.7 77130>-@-1.2 77472>o@-2.5 | 100>71 100>75 100>75 100>15
+- td 243.7 dps by Spirit of Hunger 0: 470411>-@-4.1 51505>-@-2.7 108287>-@-2.5 61295>d@-1.4 | 100>100 100>100 100>100 100>100
+- td 318.3 tank by Spirit of Hunger 0: 61295>d@-3.8 5394>-@-2.5 1064>d@-1.5 | 100>100 100>100 100>100 100>100
+- td 322.8 dps by Spirit of Hunger 0: 1064>d@-4.7 77472>s@-2.9 61295>o@-1.1 | 100>82 - 80>33 49>0
+- td 322.9 dps by Spirit of Hunger 0: 1064>o@-4.8 77472>s@-3.0 61295>o@-1.2 | 100>54 - 100>100 97>100
+- te 398.7 dps by Curious Yearling 0: 61295>d@-0.2 | - - - -
+- te 1463.7 dps by Glacial Revenant 1239871:  | 56>43 46>32 44>32 35>22
+- te 1463.7 dps by Glacial Revenant 1239871:  | 31>0 43>14 35>12 19>0
+- te 1939.8 dps by Avatar of Determination 1240280: 444995>-@-4.8 1064>s@-2.9 73685>o@-1.6 | 100>100 100>100 100>0 100>0
+- te 1973.0 dps by Avatar of Determination 1240280: 61295>o@-3.3 77472>o@-2.0 | 87>93 92>97 100>100 100>0
+- te 2299.8 healer by Sentinel of Winter 1235658: 1064>d@-4.5 1064>d@-3.5 | 100>100 100>65 85>57 74>0
+- te 2305.3 dps by Fractured Shivercore 1235829:  | - - - -
+- tf 523.2 dps by Thornclaw Gatherer 1297701: 378081>s@-4.4 | 100>92 - 100>90 -
+- tf 1171.9 dps by Avatar of Determination 1240280: 61295>d@-4.1 | 98>92 88>83 88>83 97>0
+- tf 1180.1 dps by Avatar of Determination 1241464: 1064>o@-3.8 1064>o@-2.4 462854>s@-0.7 | 39>15 65>58 60>52 60>52
+- tf 1334.8 dps by The Winter Squall 1252825: 61295>o@-1.8 | 56>27 41>10 29>0 18>0
+- tf 1817.0 dps by Raging Squall 1235641: 470411>-@-4.3 51505>-@-3.0 51505>-@-1.3 | 100>100 100>100 - 100>100
+- tf 1817.1 dps by Sentinel of Winter 1235549: 470411>-@-4.5 51505>-@-3.2 51505>-@-1.4 61295>d@-0.2 | 100>100 100>100 - 100>100
+- tf 1901.4 dps by Sentinel of Winter 1235795: 188443>-@-3.8 470411>-@-1.5 61295>d@-0.2 | - 100>100 100>100 100>100
+
+deaths: 30
+projected 35 or less at -1 s: 13
+projected 35 or less at -2 s: 7
+Chain Heal in 5 s: 7
+projected 35 or less at -4 s: 5
+projected 35 or less at -3 s: 4
+damage spell in 5 s: 4
+Purify Spirit in the last 3.5 s: 2
+Healing Wave on the dying member in 5 s: 1
+61295 hits 790 raw median k 99 p75 154 effective median 15 max hp 1101
+1064 hits 4213 raw median k 53 p75 82 effective median 0 max hp 1100
+73685 hits 148 raw median k 151 p75 264 effective median 111 max hp 1147
+77472 hits 297 raw median k 199 p75 292 effective median 153 max hp 1146
+exit 0

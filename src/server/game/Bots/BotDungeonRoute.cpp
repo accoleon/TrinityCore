@@ -18,6 +18,7 @@
 #include "BotDungeonRoute.h"
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <tuple>
 
 namespace BotDungeonRoute
@@ -74,6 +75,107 @@ namespace BotDungeonRoute
         if (!keyLevel || keyLevel < pull.KeyMin || (pull.KeyMax && keyLevel > pull.KeyMax))
             return 0;
         return pull.IntoBoss;
+    }
+
+    Route WithoutCarry(Route route)
+    {
+        for (Pull& pull : route.Pulls)
+            pull.IntoBoss = 0;
+        return route;
+    }
+
+    std::vector<uint64> WholePulls(Route const& route, uint32 keyLevel, std::vector<uint64> spawns)
+    {
+        std::unordered_set<uint64> const held(spawns.begin(), spawns.end());
+        for (Pull const& pull : route.Pulls)
+        {
+            if (CarriedInto(pull, keyLevel) || std::none_of(pull.Spawns.begin(), pull.Spawns.end(), [&](uint64 spawn) { return held.count(spawn) != 0; }))
+                continue;
+            for (uint64 const spawn : pull.Spawns)
+                if (!held.count(spawn))
+                    spawns.push_back(spawn);
+        }
+        return spawns;
+    }
+
+    std::vector<uint64> WithoutCarried(Route const* route, std::vector<uint64> spawns, uint32 keyLevel,
+        std::function<bool(uint32)> const& done)
+    {
+        if (route)
+            std::erase_if(spawns, [&](uint64 spawn)
+            {
+                Pull const* const pull = route->PullOfSpawn(spawn);
+                uint32 const boss = pull ? CarriedInto(*pull, keyLevel) : 0;
+                return boss && !done(boss);
+            });
+        return spawns;
+    }
+
+    std::vector<uint64> WithoutWalkedPast(Route const* route, std::vector<uint64> spawns, std::function<bool(uint64)> const& stays)
+    {
+        if (route)
+            std::erase_if(spawns, [&](uint64 spawn) { return !route->Holds(spawn) && !stays(spawn); });
+        return spawns;
+    }
+
+    Route Compose(Route const& base, std::vector<Addition> const& additions, std::unordered_set<uint64> const& leftOut, uint32 keyLevel)
+    {
+        std::unordered_set<uint64> moved(leftOut);
+        for (Addition const& addition : additions)
+            moved.insert(addition.Spawns.begin(), addition.Spawns.end());
+
+        Route out;
+        for (Pull pull : base.Pulls)
+        {
+            std::erase_if(pull.Spawns, [&](uint64 spawn) { return moved.count(spawn) != 0; });
+            for (Addition const& addition : additions)
+                if (addition.Into && addition.Into == pull.Number)
+                    pull.Spawns.insert(pull.Spawns.end(), addition.Spawns.begin(), addition.Spawns.end());
+            out.Pulls.push_back(std::move(pull));
+        }
+        for (Addition const& addition : additions)
+        {
+            if (addition.Into)
+                continue;
+            auto at = std::find_if(out.Pulls.begin(), out.Pulls.end(), [&](Pull const& pull)
+            {
+                return addition.Before ? pull.Number == addition.Before
+                    : pull.BossEntry == addition.BossEntry && CarriedInto(pull, keyLevel) == addition.BossEntry;
+            });
+            if (at == out.Pulls.end())
+            {
+                auto const last = std::find_if(out.Pulls.rbegin(), out.Pulls.rend(), [&](Pull const& pull) { return pull.BossEntry == addition.BossEntry; });
+                at = last == out.Pulls.rend() ? out.Pulls.end() : last.base();
+            }
+            Pull added;
+            added.Number = addition.Number;
+            added.BossEntry = addition.BossEntry;
+            added.Spawns = addition.Spawns;
+            added.Added = true;
+            added.After = at == out.Pulls.begin() ? 0 : std::prev(at)->Place();
+            out.Pulls.insert(at, std::move(added));
+        }
+        std::erase_if(out.Pulls, [](Pull const& pull) { return pull.Spawns.empty(); });
+        for (std::size_t i = 0; i < out.Pulls.size(); ++i)
+            for (uint64 const spawn : out.Pulls[i].Spawns)
+            {
+                out.Spawns.insert(spawn);
+                out.PullOf[spawn] = i;
+            }
+        return out;
+    }
+
+    bool CarryIsNext(Route const& route, uint32 boss, uint32 keyLevel, std::function<bool(uint64)> const& alive)
+    {
+        for (Pull const& pull : route.Pulls)
+        {
+            uint32 const into = CarriedInto(pull, keyLevel);
+            if (into == boss)
+                return true;
+            if (!into && std::any_of(pull.Spawns.begin(), pull.Spawns.end(), alive))
+                return false;
+        }
+        return true;
     }
 
     uint32 RunDifficulty(bool challengeMode, uint32 mapDifficulty)

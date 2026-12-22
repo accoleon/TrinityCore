@@ -1,0 +1,34 @@
+== sent
+  reference, its logged hits, healing x1.0: first death None, lowest {'Monk': '31%', 'Druid': '42%', 'Shaman': '49%', 'Warrior': '23%', 'Rogue': '44%'}
+  reference, its logged hits, healing x0.9: first death None, lowest {'Monk': '16%', 'Druid': '36%', 'Shaman': '43%', 'Warrior': '12%', 'Rogue': '37%'}
+  reference, its logged hits, healing x0.8: first death (59.9, 'Monk', 188), lowest {'Monk': '-2%', 'Druid': '33%', 'Shaman': '47%', 'Warrior': '19%', 'Rogue': '51%'}
+  before, healing x1.0: fights with a death 95%, first {'Monk': 29, 'Druid': 2, 'Warrior': 7}, when {60: 18, 10: 9, 180: 7, 120: 4}, median lowest {'Monk': '-9%', 'Druid': '17%', 'Shaman': '43%', 'Warrior': '8%', 'Rogue': '23%'}
+  before, healing x0.85: fights with a death 100%, first {'Druid': 10, 'Shaman': 3, 'Warrior': 14, 'Monk': 13}, when {10: 27, 60: 11, 50: 2}, median lowest {'Monk': '39%', 'Druid': '24%', 'Shaman': '39%', 'Warrior': '20%', 'Rogue': '33%'}
+  + bosses hold still, healing x1.0: fights with a death 32%, first {'Druid': 3, 'Warrior': 10}, when {10: 13}, median lowest {'Monk': '31%', 'Druid': '15%', 'Shaman': '33%', 'Warrior': '13%', 'Rogue': '25%'}
+  + bosses hold still, healing x0.85: fights with a death 100%, first {'Druid': 11, 'Warrior': 23, 'Shaman': 6}, when {10: 28, 60: 12}, median lowest {'Monk': '39%', 'Druid': '4%', 'Shaman': '38%', 'Warrior': '-3%', 'Rogue': '23%'}
+  + the tank blocks Echoes, Torment targets and Cloak, healing x1.0: fights with a death 10%, first {'Warrior': 4}, when {10: 4}, median lowest {'Monk': '31%', 'Druid': '8%', 'Shaman': '29%', 'Warrior': '11%', 'Rogue': '14%'}
+  + the tank blocks Echoes, Torment targets and Cloak, healing x0.85: fights with a death 100%, first {'Druid': 12, 'Warrior': 28}, when {10: 30, 60: 10}, median lowest {'Monk': '39%', 'Druid': '5%', 'Shaman': '58%', 'Warrior': '-2%', 'Rogue': '50%'}
+  + Frenzied Regeneration after Bear Form (i1903fc), healing x1.0: fights with a death 5%, first {'Warrior': 2}, when {10: 2}, median lowest {'Monk': '31%', 'Druid': '23%', 'Shaman': '29%', 'Warrior': '11%', 'Rogue': '15%'}
+  + Frenzied Regeneration after Bear Form (i1903fc), healing x0.85: fights with a death 100%, first {'Shaman': 4, 'Warrior': 36}, when {10: 22, 60: 18}, median lowest {'Monk': '39%', 'Druid': '18%', 'Shaman': '38%', 'Warrior': '-4%', 'Rogue': '50%'}
+  + also in Cat Form at half health, healing x1.0: fights with a death 5%, first {'Warrior': 2}, when {10: 2}, median lowest {'Monk': '31%', 'Druid': '39%', 'Shaman': '30%', 'Warrior': '13%', 'Rogue': '22%'}
+  + also in Cat Form at half health, healing x0.85: fights with a death 100%, first {'Warrior': 40}, when {60: 22, 10: 18}, median lowest {'Monk': '24%', 'Druid': '40%', 'Shaman': '39%', 'Warrior': '-3%', 'Rogue': '21%'}
+  all of these, without the carried pack's Rumbling Ward, healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '31%', 'Druid': '44%', 'Shaman': '43%', 'Warrior': '31%', 'Rogue': '39%'}
+  all of these, without the carried pack's Rumbling Ward, healing x0.85: fights with a death 0%, first {}, when {}, median lowest {'Monk': '24%', 'Druid': '37%', 'Shaman': '31%', 'Warrior': '19%', 'Rogue': '30%'}
+  all of these, with the pack, the reference's own removals of Torment, healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '31%', 'Druid': '40%', 'Shaman': '43%', 'Warrior': '15%', 'Rogue': '22%'}
+  all of these, with the pack, the reference's own removals of Torment, healing x0.85: fights with a death 100%, first {'Warrior': 40}, when {60: 40}, median lowest {'Monk': '24%', 'Druid': '40%', 'Shaman': '39%', 'Warrior': '-3%', 'Rogue': '21%'}
+  both, healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '31%', 'Druid': '44%', 'Shaman': '43%', 'Warrior': '32%', 'Rogue': '39%'}
+  both, healing x0.85: fights with a death 0%, first {}, when {}, median lowest {'Monk': '24%', 'Druid': '37%', 'Shaman': '31%', 'Warrior': '20%', 'Rogue': '30%'}
+== nal
+  reference, its logged hits, healing x1.0: first death None, lowest {'Monk': '25%', 'Druid': '12%', 'Shaman': '13%', 'Warrior': '22%', 'Rogue': '7%'}
+  reference, its logged hits, healing x0.9: first death None, lowest {'Monk': '15%', 'Druid': '9%', 'Shaman': '13%', 'Warrior': '19%', 'Rogue': '7%'}
+  reference, its logged hits, healing x0.8: first death (42.8, 'Monk', 206), lowest {'Monk': '-2%', 'Druid': '29%', 'Shaman': '7%', 'Warrior': '33%', 'Rogue': '34%'}
+  before, healing x1.0: fights with a death 100%, first {'Monk': 40}, when {60: 19, 50: 16, 120: 4, 70: 1}, median lowest {'Monk': '-8%', 'Druid': '38%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '22%'}
+  before, healing x0.85: fights with a death 100%, first {'Monk': 40}, when {50: 22, 60: 16, 90: 1, 70: 1}, median lowest {'Monk': '-3%', 'Druid': '48%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '17%'}
+  + bosses hold still, healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '25%', 'Druid': '11%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '13%'}
+  + bosses hold still, healing x0.85: fights with a death 100%, first {'Monk': 40}, when {90: 40}, median lowest {'Monk': '-3%', 'Druid': '25%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '17%'}
+  + the tank blocks Echoes, Torment targets and Cloak, healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '25%', 'Druid': '11%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '13%'}
+  + the tank blocks Echoes, Torment targets and Cloak, healing x0.85: fights with a death 100%, first {'Monk': 40}, when {90: 40}, median lowest {'Monk': '-3%', 'Druid': '25%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '17%'}
+  + Frenzied Regeneration after Bear Form (i1903fc), healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '25%', 'Druid': '11%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '13%'}
+  + Frenzied Regeneration after Bear Form (i1903fc), healing x0.85: fights with a death 100%, first {'Monk': 40}, when {90: 40}, median lowest {'Monk': '-3%', 'Druid': '41%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '17%'}
+  + also in Cat Form at half health, healing x1.0: fights with a death 0%, first {}, when {}, median lowest {'Monk': '25%', 'Druid': '11%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '13%'}
+  + also in Cat Form at half health, healing x0.85: fights with a death 100%, first {'Monk': 40}, when {90: 40}, median lowest {'Monk': '-3%', 'Druid': '41%', 'Shaman': '6%', 'Warrior': '24%', 'Rogue': '17%'}

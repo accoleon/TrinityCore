@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_HEAL_PREDICT_H
 #define TRINITYCORE_BOT_HEAL_PREDICT_H
 
+#include "BotLearnedDamage.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <array>
@@ -121,10 +122,16 @@ public:
 
     /// One direct spell hit of a creature on a player through `Unit::DealDamage`: \a amount is the
     /// damage after armor/resist and before absorbs (what a shield has to soak), keyed by the
-    /// creature's entry, the spell and the map difficulty.
+    /// creature's entry, the spell and the map difficulty. Every learned amount is kept without the keystone's damage factor
+    /// (`BotLearnedDamage`), and a reader names the factor of the caster it asks for (`ChallengeModeRun::GetDamageFactor`). A
+    /// dead creature's hit in a keystone is not learned: death took its Challenger's Might, so the hit's factor is unknown.
+    /// It is kept too as it is before the victim's passing damage taken auras (`BotTakenRule`): a reader multiplies it by the
+    /// share its member's auras leave when the hit is taken. Armor, block, Versatility and what the victim always has stay in
+    /// it. A direct hit absorbed whole does not come here and an immune one is no hit: neither is learned; a tick absorbed
+    /// whole is, with its amount before the absorb.
     void OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount);
     /// The learned average per hit and the hit count; false while the key was never seen.
-    bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, float& average, uint32& hits) const;
+    bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& average, uint32& hits) const;
     /// Every damage an engaged creature does a player through `Unit::DealDamage` (direct,
     /// periodic tick, melee), credited to its cast instance: a periodic tick to the aura's spell, a
     /// triggered spell's hit to the cast that triggered it, a melee swing to spell id 0. A cast instance
@@ -138,9 +145,9 @@ public:
     /// crit, glancing, crushing, block; not landed = miss, dodge, parry, evade, immune. Counted per (creature
     /// entry, difficulty, victim role tank | other), in memory.
     void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome);
-    /// The average landed swing for the key as the victim took it (`OnEnemyDamage`'s melee hits: after armor, block, crit and
-    /// the victim's damage taken modifiers, before absorbs); false until 10 such hits.
-    bool LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, float& average) const;
+    /// The average landed swing for the key as the victim took it (`OnEnemyDamage`'s melee hits: after armor, block and crit,
+    /// before the victim's passing damage taken auras and absorbs); false until 10 such hits.
+    bool LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, double factor, float& average) const;
     /// What a forecast scores: the member's own periodic damage (a Brewmaster's Stagger ticks), or the hits it takes
     /// (the health applied by every other damage).
     enum class Scored : uint8 { Own = 0, Hits = 1 };
@@ -154,7 +161,11 @@ public:
     bool ForecastScale(ObjectGuid guid, Scored kind, float& scale) const;
     /// The learned share of swings that land for the key; 1.0 until >= 10 swings were seen.
     float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
-    bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const;
+    bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& total, float& hits, float& durationMs,
+        uint32& casts) const;
+    /// The spell whose hits deal the most damage of the learned cast, and whether they are periodic ticks; false when no cast
+    /// closed since the server started (the spell is not stored).
+    bool LearnedCastHit(uint32 entry, uint32 spellId, uint8 difficulty, uint32& hitSpell, bool& periodic) const;
     /// A creature's cast starting (`Spell::cast`): remembers the cast's root spell so a spell it triggers
     /// is credited to it, and when the creature last cast that spell.
     void NoteCast(Spell const* spell);
@@ -235,14 +246,17 @@ private:
     // it for a few arithmetic operations, a read for one map lookup.
     struct LearnedRow
     {
-        double Average = 0.0;
+        BotLearnedDamage Average;
         uint32 Hits = 0;
         bool Dirty = false;
         // The per-cast averages (moving average over the last 20 casts).
-        double CastDamage = 0.0;
+        BotLearnedDamage CastDamage;
         double CastHits = 0.0;
         double CastMs = 0.0;
         uint32 Casts = 0;
+        // The last cast's hardest hit.
+        uint32 HitSpell = 0;
+        bool HitPeriodic = false;
     };
     struct CastInstance
     {
@@ -256,7 +270,12 @@ private:
         uint32 PeriodMs = 0;
         uint32 IdleMs = 0;
         uint32 Hits = 0;
-        uint64 Damage = 0;
+        uint64 Damage = 0;              // as dealt
+        double Unreduced = 0.0;         // before the victim's passing damage taken auras
+        BotLearnedDamage Learned;
+        uint32 HitSpell = 0;            // the hardest hit's
+        bool HitPeriodic = false;
+        double HardestHit = 0.0;
     };
     using InstanceKey = std::tuple<ObjectGuid, uint32, ObjectGuid>;
     void CloseInstance(CastInstance const& instance);
@@ -281,7 +300,7 @@ private:
         uint32 Landed = 0;
         uint32 Total = 0;
         uint32 DamageHits = 0;
-        uint64 Damage = 0;
+        double Damage = 0.0;            // at a damage factor of 1, before the victim's passing damage taken auras
     };
     std::map<std::tuple<uint32, uint8, bool>, SwingRow> _swings;   // under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;

@@ -1,0 +1,73 @@
+ya 
+   15: 94 s {'fight': 63, 'drink': 8, 'walk': 24} kills 4
+   16: 92 s {'fight': 92} kills 9
+   17: 46 s {'fight': 29, 'drink': 2, 'walk': 16} kills 8
+   18: 65 s {'fight': 66} kills 13
+   19: 63 s {'fight': 51, 'wind': 11, 'walk': 1} kills 5
+   20: 217 s {'fight': 140, 'drink': 9, 'walk': 42, 'wind': 27} kills 10
+   21: 185 s {'walk': 18, 'fight': 164, 'wind': 3} kills 8
+yb 
+   15: 97 s {'fight': 67, 'drink': 8, 'walk': 23} kills 4
+   16: 104 s {'fight': 104} kills 11
+   17: 40 s {'fight': 40} kills 4
+   18: 70 s {'fight': 71} kills 15
+   19: 73 s {'fight': 73} kills 5
+   20: 699 s {'fight': 191, 'recovery': 462, 'walk': 32, 'wind': 14} kills 13
+   21: 373 s {'walk': 7, 'fight': 171, 'drink': 5, 'wind': 14, 'recovery': 176} kills 9
+yc 
+   16: 123 s {'fight': 86, 'walk': 37} kills 15
+   15: 136 s {'fight': 68, 'walk': 61, 'drink': 8} kills 4
+   17: 48 s {'fight': 35, 'walk': 14} kills 2
+   18: 64 s {'fight': 64} kills 13
+   19: 70 s {'fight': 70} kills 5
+   20: 567 s {'fight': 127, 'recovery': 406, 'walk': 21, 'wind': 14} kills 10
+   21: 224 s {'walk': 21, 'fight': 196, 'drink': 7} kills 8
+yd 
+   15: 96 s {'fight': 65, 'drink': 5, 'walk': 27} kills 4
+   16: 62 s {'fight': 63} kills 2
+   17: 111 s {'fight': 94, 'drink': 1, 'walk': 17} kills 15
+   18: 46 s {'fight': 14, 'recovery': 32} kills 4
+   19: 225 s {'recovery': 209, 'fight': 1, 'wind': 14, 'walk': 1} kills 14
+   20: 160 s {'fight': 134, 'walk': 12, 'drink': 1, 'wind': 13} kills 10
+   21: 756 s {'walk': 130, 'fight': 239, 'recovery': 368, 'drink': 7, 'wind': 13} kills 13
+ye 
+   15: 96 s {'fight': 68, 'drink': 7, 'walk': 22} kills 4
+   16: 82 s {'fight': 83} kills 6
+   17: 72 s {'fight': 44, 'walk': 20, 'drink': 8} kills 11
+   18: 71 s {'fight': 64, 'walk': 4, 'wind': 4} kills 13
+   19: 70 s {'fight': 71} kills 5
+   20: 182 s {'fight': 61, 'recovery': 90, 'walk': 31, 'wind': 1} kills 10
+   21: 569 s {'fight': 297, 'recovery': 240, 'walk': 18, 'drink': 4, 'wind': 11} kills 13
+yf 
+   15: 241 s {'fight': 113, 'walk': 118, 'drink': 10} kills 8
+   16: 16 s {'walk': 1, 'fight': 16} kills 0
+   17: 93 s {'fight': 71, 'walk': 22} kills 17
+   18: 63 s {'fight': 54, 'walk': 2, 'drink': 3, 'wind': 4} kills 13
+   19: 70 s {'wind': 1, 'fight': 6, 'recovery': 63} kills 5
+   20: 706 s {'fight': 238, 'recovery': 454, 'walk': 15} kills 13
+   21: 229 s {'walk': 1, 'fight': 77, 'recovery': 151} kills 4
+yg 
+   15: 101 s {'fight': 71, 'drink': 2, 'walk': 29} kills 4
+   16: 126 s {'fight': 127} kills 15
+   17: 42 s {'fight': 42} kills 0
+   18: 63 s {'fight': 64} kills 8
+   19: 239 s {'fight': 2, 'recovery': 235, 'walk': 3} kills 12
+   20: 474 s {'fight': 179, 'walk': 38, 'wind': 16, 'recovery': 241} kills 15
+   21: 408 s {'fight': 100, 'recovery': 250, 'walk': 40, 'wind': 18} kills 4
+yh 
+   15: 96 s {'fight': 29, 'walk': 68} kills 1
+   17: 6 s {'fight': 6} kills 0
+   16: 132 s {'fight': 129, 'walk': 4} kills 15
+   18: 111 s {'fight': 107, 'walk': 4} kills 13
+   19: 116 s {'fight': 12, 'recovery': 95, 'wind': 8, 'walk': 2} kills 4
+   20: 156 s {'fight': 127, 'walk': 15, 'wind': 14} kills 10
+   21: 196 s {'walk': 17, 'fight': 165, 'wind': 3, 'drink': 11} kills 8
+
+route pull | cause: median (min-max)
+15 | fight 68 (29-113) | recovery 0 (0-0) | wind 0 (0-0) | drink 8 (0-10) | walk 28 (22-118)
+16 | fight 89 (16-129) | recovery 0 (0-0) | wind 0 (0-0) | drink 0 (0-0) | walk 0 (0-37)
+17 | fight 41 (6-94) | recovery 0 (0-0) | wind 0 (0-0) | drink 0 (0-8) | walk 15 (0-22)
+18 | fight 64 (14-107) | recovery 0 (0-32) | wind 0 (0-4) | drink 0 (0-3) | walk 0 (0-4)
+19 | fight 32 (1-73) | recovery 32 (0-235) | wind 0 (0-14) | drink 0 (0-0) | walk 0 (0-3)
+20 | fight 137 (61-238) | recovery 166 (0-462) | wind 14 (0-27) | drink 0 (0-9) | walk 26 (12-42)
+21 | fight 168 (77-297) | recovery 164 (0-368) | wind 7 (0-18) | drink 4 (0-11) | walk 18 (1-130)

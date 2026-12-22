@@ -3974,6 +3974,16 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_IGNORE_CASTER_MODIFIERS;
     });
 
+    // Omnium Folio healing runes (Rune of Unleashed Fire, Rune of Lingering, Rune of Self-Mending): the client data still carries
+    // three times the healing base value retail heals for, as it does for the damage value 1286970 the hotfix data lowers.
+    ApplySpellFix({ 1263002, 1287665, 1287908 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_1, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->BasePoints = 2051;
+        });
+    });
+
     // Feast of Misery (Spirit of Hunger): the periodic aura's tick is the Spirit's leech 1238725, which the aura script casts;
     // the trigger names it so the tick's damage is read from the aura's effect.
     ApplySpellFix({ 1238687 }, [](SpellInfo* spellInfo)
@@ -4181,6 +4191,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         {
             spellEffectInfo->SpellClassMask.Set(0x80, 0, 0, 0x8000);
         });
+    });
+
+    // Earth Shield, Earthliving, Spouting Spirits and Tidewaters heals: critical heals of the shaman, with no defense type in the client data
+    ApplySpellFix({ 379, 204290, 382024, 462384, 462425 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->DmgClass = SPELL_DAMAGE_CLASS_MAGIC;
     });
 
     // Enhancement Shaman: effect 9 (SPELL_AURA_MOD_COOLDOWN_BY_HASTE_REGEN) carries no class mask, which would haste the
@@ -5524,6 +5540,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->Targets |= TARGET_FLAG_UNIT_ALLY;
     });
 
+    // Spoiled Supplies (The Hoardmonger): the thrown supplies fly at 20 yd/s in the combat logs (hits 0.24 s after the throw
+    // next to the boss, 1.54 s at 30-35 yd); the spell data has no speed
+    ApplySpellFix({ 1234734 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Speed = 20.0f;
+    });
+
     for (SpellInfo const& s : mSpellInfoMap)
     {
         SpellInfo* spellInfo = &const_cast<SpellInfo&>(s);
@@ -5923,6 +5946,30 @@ void SpellMgr::LoadSpellInfoTargetCaps()
     ApplySpellFix({ 167105 }, [](SpellInfo* spellInfo)
     {
         spellInfo->_LoadSqrtTargetLimit(8, 0, 167105, EFFECT_2, {}, {});
+    });
+
+    // Reap the Storm: "Deals reduced damage beyond $s1 targets" (the talent 444775's text, its damage is 446005)
+    ApplySpellFix({ 446005 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 444775, EFFECT_0, {}, {});
+    });
+
+    // Concussive Slam: "Deals reduced damage beyond $1300660s2 targets"
+    ApplySpellFix({ 1300660 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 1300660, EFFECT_1, {}, {});
+    });
+
+    // Dreadnaught: "Deals reduced damage beyond $315961s2 targets"
+    ApplySpellFix({ 315961 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 315961, EFFECT_1, {}, {});
+    });
+
+    // Cloak of Shadows, its school immunity: the harmful magic already on the rogue ends with it
+    ApplySpellFix({ 35729 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx |= SPELL_ATTR1_IMMUNITY_PURGES_EFFECT;
     });
 
     // Unseen Swipe: "Damage reduced beyond 5 targets" (Unseen Predator 1263902's text)

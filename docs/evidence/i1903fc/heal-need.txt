@@ -1,0 +1,8 @@
+26582959 {'mean missing 0%+': '256k/s, 142 s', 'mean missing 15%+': '441k/s, 56 s', 'mean missing 30%+': '616k/s, 28 s', 'mean missing 45%+': '697k/s, 9 s'}
+   exponent 0: error 0.0176;   exponent 0.5: error 0.0131;   exponent 1: error 0.0162;   exponent 1.5: error 0.0209;   exponent 2: error 0.0265;   exponent 2.5: error 0.0328;   exponent 3: error 0.0394;   exponent 4: error 0.0528;
+   best exponent 0.5
+   one member's healing by its own missing health {'0%+': '60k/s', '15%+': '109k/s', '30%+': '142k/s', '45%+': '185k/s', '60%+': '274k/s'}
+ours, five alive {'mean missing 0%+': '318k/s, 747 s', 'mean missing 15%+': '497k/s, 229 s', 'mean missing 30%+': '584k/s, 67 s', 'mean missing 45%+': '583k/s, 25 s', 'mean missing 60%+': '636k/s, 31 s'}
+   exponent 0: error 0.0280;   exponent 0.5: error 0.0264;   exponent 1: error 0.0376;   exponent 1.5: error 0.0496;   exponent 2: error 0.0610;   exponent 2.5: error 0.0710;   exponent 3: error 0.0794;   exponent 4: error 0.0923;
+   best exponent 0.5
+   one member's healing by its own missing health {'0%+': '78k/s', '15%+': '125k/s', '30%+': '153k/s', '45%+': '153k/s', '60%+': '202k/s'}

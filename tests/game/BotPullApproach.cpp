@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotPullApproach.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace BotPullApproach;
@@ -191,4 +192,410 @@ TEST_CASE("BotPullApproach::FirstOnWalk checks every leg of a walk", "[BotPullAp
     REQUIRE(FirstOnWalk({ 0.0f, 0.0f }, { { 100.0f, 0.0f } }, threats) == -1);
     REQUIRE(FirstOnWalk({ 0.0f, 0.0f }, { { 100.0f, 0.0f }, { 0.0f, 100.0f } }, threats) == 0);
     REQUIRE(FirstOnWalk({ 0.0f, 0.0f }, {}, threats) == -1);
+}
+
+TEST_CASE("BotPullApproach::StackSpots offers the near side's closest ring first and every ring", "[BotPullApproach]")
+{
+    std::vector<Point> const spots = StackSpots({ 12.0f, 0.0f }, { 0.0f, 0.0f }, { 2.5f, 4.0f, 5.5f, 7.0f });
+    REQUIRE(spots.size() == 64);
+    REQUIRE(std::fabs(spots.front().first - 2.5f) < 0.01f);
+    REQUIRE(std::fabs(spots.front().second) < 0.01f);
+    std::size_t outer = 0;
+    for (Point const& spot : spots)
+    {
+        float const yd = std::hypot(spot.first, spot.second);
+        REQUIRE(yd > 2.4f);
+        REQUIRE(yd < 7.1f);
+        outer += yd > 6.9f ? 1 : 0;
+    }
+    REQUIRE(outer == 16);
+}
+
+TEST_CASE("BotPullApproach::StackSteps goes straight first, then turned, always nearer", "[BotPullApproach]")
+{
+    std::vector<Point> const steps = StackSteps({ 0.0f, 0.0f }, { 10.0f, 0.0f }, 3.0f);
+    REQUIRE(steps.size() == 7);
+    REQUIRE(std::fabs(steps.front().first - 3.0f) < 0.01f);
+    for (Point const& step : steps)
+        REQUIRE(std::hypot(10.0f - step.first, step.second) < 10.0f);
+    // The last step ends on the spot; no step where the tank already stands on it.
+    REQUIRE(std::fabs(StackSteps({ 9.0f, 0.0f }, { 10.0f, 0.0f }, 3.0f).front().first - 10.0f) < 0.01f);
+    REQUIRE(StackSteps({ 10.0f, 0.0f }, { 10.0f, 0.0f }, 3.0f).empty());
+}
+
+TEST_CASE("Pull approach: a way back from an errand goes round a pack beside it", "[botpullapproach]")
+{
+    // Den of Nalorakk: from the Food Offering to the tank past the Keen-Eyed Strikers at (4215, -5150).
+    BotPullApproach::Point const from{ 4248.0f, -5210.0f }, to{ 4207.0f, -5020.0f };
+    std::vector<BotPullApproach::Threat> const pack{ { 4215.0f, -5150.0f, 20.0f, 1 } };
+    REQUIRE(BotPullApproach::FirstOnSegment(from, { 4225.0f, -5147.0f }, pack) == 0);
+    std::vector<BotPullApproach::Plan> const plans = BotPullApproach::Plans(from, to, pack);
+    REQUIRE_FALSE(plans.empty());
+    REQUIRE_FALSE(plans.front().Blocked);
+    CHECK(BotPullApproach::FirstOnWalk(from, plans.front().Waypoints, pack) == -1);
+    CHECK(plans.front().Length < 230.0f);
+}
+
+TEST_CASE("Pull approach: the walk back to the stand ends at a ground area on it", "[botpullapproach]")
+{
+    // Den of Nalorakk's first stand, a Rotten Ground pool on its spot: the puller 6 yd short of it.
+    BotPullApproach::Point const stand{ 4303.0f, -5033.0f }, tank{ 4297.0f, -5036.0f };
+    std::vector<BotPullApproach::Threat> const onStand{ { 4303.1f, -5033.0f, 4.0f, 0 } };
+    CHECK(BotPullApproach::EndsAtGround(tank, stand, onStand));
+    // Inside the pool, and a pool across the way.
+    CHECK(BotPullApproach::EndsAtGround({ 4300.0f, -5034.0f }, stand, onStand));
+    CHECK(BotPullApproach::EndsAtGround({ 4293.0f, -5043.0f }, stand, { { 4299.0f, -5038.0f, 4.0f, 0 } }));
+    // No pool, or one beside the way.
+    CHECK_FALSE(BotPullApproach::EndsAtGround(tank, stand, {}));
+    CHECK_FALSE(BotPullApproach::EndsAtGround(tank, stand, { { 4290.0f, -5020.0f, 4.0f, 0 } }));
+}
+
+TEST_CASE("Pull approach: the packs of a gather go in the order of the shortest walk to the stand", "[botpullapproach]")
+{
+    // Den of Nalorakk's first gather at +20: the +20 to +25 reference Guardians draw the north-west and west packs before the
+    // corridor's, then walk south to the stand.
+    std::vector<BotPullApproach::Stop> const stops =
+    {
+        { 4347.1f, -5012.5f, 0, 1 }, { 4339.4f, -5022.9f, 0, 1 },     // 0: the corridor's north pack, one linked group
+        { 4299.3f, -5045.4f, 0 }, { 4298.3f, -5039.4f, 0 },     // 2: the Tenders
+        { 4315.0f, -5068.4f, 0 }, { 4317.1f, -5064.7f, 0 },     // 4: the corridor's middle pack
+        { 4262.0f, -5052.5f, 0 }, { 4257.2f, -5047.6f, 0 }, { 4259.0f, -5051.4f, 0 },   // 6: the west pack
+        { 4272.0f, -5002.8f, 0 }, { 4262.9f, -5003.3f, 0 },     // 9: the north-west pack
+        { 4315.2f, -5117.1f, 0 }, { 4311.3f, -5120.0f, 0 },     // 11: the south pack
+    };
+    BotPullApproach::Point const from{ 4349.8f, -4951.1f }, stand{ 4305.5f, -5115.0f };
+    auto const firsts = [](std::vector<std::vector<uint32>> const& packs)
+    {
+        std::vector<uint32> out;
+        for (std::vector<uint32> const& pack : packs)
+            out.push_back(*std::min_element(pack.begin(), pack.end()));
+        return out;
+    };
+    // The nearest pack each time goes south first and walks back north.
+    CHECK(firsts(BotPullApproach::GatherPacks(from, stops, 10.0f)) == std::vector<uint32>{ 0, 2, 4, 11, 6, 9 });
+    CHECK(firsts(BotPullApproach::GatherPacks(from, stops, 10.0f, &stand)) == std::vector<uint32>{ 0, 9, 6, 2, 4, 11 });
+    // Every creature once, and the groups stay in their order.
+    std::vector<BotPullApproach::Stop> grouped = stops;
+    grouped[0].Group = grouped[1].Group = 1;
+    std::vector<std::vector<uint32>> const packs = BotPullApproach::GatherPacks(from, grouped, 10.0f, &stand);
+    std::size_t n = 0;
+    for (std::vector<uint32> const& pack : packs)
+        n += pack.size();
+    CHECK(n == stops.size());
+    CHECK(firsts(packs).back() == 0);
+}
+
+TEST_CASE("Pull approach: the shortest walk keeps an order that is as short", "[botpullapproach]")
+{
+    std::vector<BotPullApproach::Point> const square = { { 0.0f, 10.0f }, { 10.0f, 10.0f }, { 10.0f, 0.0f } };
+    CHECK(BotPullApproach::ShortestWalk({ 0.0f, 0.0f }, square, { 0.0f, 0.0f }) == std::vector<uint32>{ 0, 1, 2 });
+    CHECK(BotPullApproach::ShortestWalk({ 0.0f, 0.0f }, {}, { 0.0f, 0.0f }).empty());
+    CHECK(BotPullApproach::ShortestWalk({ 0.0f, 0.0f }, { { 100.0f, 0.0f }, { 20.0f, 0.0f } }, { 120.0f, 0.0f }) == std::vector<uint32>{ 1, 0 });
+}
+
+TEST_CASE("Pull approach: the members close on the stand no earlier than the puller", "[botpullapproach]")
+{
+    using BotPullApproach::SecToStand;
+    auto const close = [](float pullerYd, float pullerSpeed, std::vector<float> yards)
+    {
+        for (float& yd : yards)
+            yd = SecToStand(yd, 7.0f);
+        return BotPullApproach::MembersClose(SecToStand(pullerYd, pullerSpeed), yards);
+    };
+    // The puller still draws the south pack 98 yd off: the members 24 to 40 yd from the stand wait.
+    CHECK_FALSE(close(98.0f, 7.0f, { 24.0f, 30.0f, 40.0f }));
+    // At the same speed they leave when it is as near as the nearest of them; a faster one is there as soon from farther off.
+    CHECK_FALSE(close(26.0f, 7.0f, { 24.0f, 30.0f, 40.0f }));
+    CHECK(close(24.0f, 7.0f, { 24.0f, 30.0f, 40.0f }));
+    CHECK(close(35.0f, 14.0f, { 24.0f, 30.0f, 40.0f }));
+    // A member already on the spot does not hold the others back once the puller is there.
+    CHECK_FALSE(close(20.0f, 7.0f, { 1.0f, 30.0f }));
+    CHECK(close(12.0f, 7.0f, { 1.0f, 30.0f }));
+    CHECK(close(50.0f, 7.0f, {}));
+    // Each goes by its own time: the one 45 yd off leaves while the one beside the stand still waits.
+    CHECK(BotPullApproach::MemberCloses(SecToStand(62.0f, 14.0f), SecToStand(45.0f, 7.0f)));
+    CHECK_FALSE(BotPullApproach::MemberCloses(SecToStand(62.0f, 14.0f), SecToStand(10.0f, 7.0f)));
+}
+
+TEST_CASE("Pull approach: the members keep out of the way of a pack that comes back, and follow one that does not", "[botpullapproach]")
+{
+    CHECK(BotPullApproach::DrawnKeepYd(87.0f) == BotPullApproach::DRAWN_BACK_YD);
+    CHECK(BotPullApproach::DrawnKeepYd(26.0f) == BotPullApproach::DRAWN_BACK_YD);
+    CHECK(BotPullApproach::DrawnKeepYd(8.0f) == BotPullApproach::DRAWN_FOLLOW_YD);
+}
+
+TEST_CASE("Pull approach: a stand stays while the summoner is run to it before it summons", "[botpullapproach]")
+{
+    using BotPullApproach::Point;
+    // 3.5 s at 8 yd/s and 12 yd of the party's reach.
+    float const reach = BotPullApproach::BroughtYd(3.5f, 8.0f);
+    CHECK(reach == 40.0f);
+    CHECK(BotPullApproach::BroughtYd(0.0f, 8.0f) == 0.0f);
+    Point const stand{ 0.0f, 0.0f };
+    CHECK(BotPullApproach::SummonerStand(stand, { 0.0f, -38.0f }, reach) == stand);
+    // Too far: the point of its run nearest the stand, no farther.
+    Point const moved = BotPullApproach::SummonerStand(stand, { 0.0f, -90.0f }, reach);
+    CHECK(moved.first == 0.0f);
+    CHECK(std::fabs(moved.second + 50.0f) < 0.01f);
+    CHECK(BotPullApproach::SummonerStand(stand, stand, 0.0f) == stand);
+}
+
+TEST_CASE("Pull approach: the walk over the packs ends at the last of them", "[botpullapproach]")
+{
+    CHECK(BotPullApproach::DrawWalkYd({ 0.0f, 0.0f }, {}, 10.0f, { 0.0f, 0.0f }) == 0.0f);
+    // Two packs on a line away from the stand: 50 yd to the nearest creature of the farther one, whose second stands 5 yd on.
+    CHECK(std::fabs(BotPullApproach::DrawWalkYd({ 0.0f, 0.0f }, { { 20.0f, 0.0f, 0, 0 }, { 50.0f, 0.0f, 0, 0 }, { 55.0f, 0.0f, 0, 0 } }, 10.0f, { 60.0f, 0.0f }, 0.0f) - 50.0f) < 0.01f);
+    // Drawn from 16 yd off: 4 yd to the first, 30 yd on to the second, and nothing for one in reach on the way.
+    CHECK(std::fabs(BotPullApproach::DrawWalkYd({ 0.0f, 0.0f }, { { 20.0f, 0.0f, 0, 0 }, { 50.0f, 0.0f, 0, 0 } }, 10.0f, { 60.0f, 0.0f }) - 34.0f) < 0.01f);
+}
+
+TEST_CASE("Pull approach: a member leaves for the stand while the puller still draws, to arrive with it", "[botpullapproach]")
+{
+    using BotPullApproach::DrawSec;
+    // 70 yd to where it draws the last pack, 58 yd back into the ring round the stand, at 10.5 yd a second.
+    float const sec = DrawSec({ 0.0f, 0.0f }, { { 100.0f, 0.0f } }, { 0.0f, 0.0f }, 7.0f);
+    CHECK(std::fabs(sec - (70.0f + 58.0f) / 10.5f) < 0.01f);
+    // Nothing left to draw: the way to the stand.
+    CHECK(std::fabs(DrawSec({ 33.0f, 0.0f }, {}, { 0.0f, 0.0f }, 7.0f) - 2.0f) < 0.01f);
+    // 75 yd from the stand a member's 9 s are fewer than the puller's 12.2; once it has 9 left, the member goes.
+    CHECK_FALSE(BotPullApproach::MemberCloses(sec, BotPullApproach::SecToStand(75.0f, 7.0f)));
+    CHECK(BotPullApproach::MemberCloses(8.9f, BotPullApproach::SecToStand(75.0f, 7.0f)));
+}
+
+TEST_CASE("BotPullApproach: a walk goes on through a small ground area", "[bots][pullapproach]")
+{
+    CHECK(BotPullApproach::WalksThrough(4.0f, 7.0f));      // Rotten Ground as it lands
+    CHECK(BotPullApproach::WalksThrough(2.5f, 7.0f));      // the area it leaves
+    CHECK_FALSE(BotPullApproach::WalksThrough(8.0f, 7.0f));
+    CHECK_FALSE(BotPullApproach::WalksThrough(2.5f, 0.0f));
+}
+
+namespace
+{
+    /// Open ground.
+    bool Flat(Point, Floor const&, Point, Floor& end)
+    {
+        end.Z = 0.0f;
+        return true;
+    }
+
+    std::vector<Point> Walk(RoundWay const& way, Point to)
+    {
+        std::vector<Point> walk;
+        for (WalkPoint const& point : way.Waypoints)
+            walk.push_back({ point.X, point.Y });
+        walk.push_back(to);
+        return walk;
+    }
+}
+
+TEST_CASE("BotPullApproach::Round finds the gap between two packs", "[BotPullApproach]")
+{
+    // The Den of Nalorakk after shelter 4: two Glacial Revenants and a Terra Rumbler stand on the straight way to the next pull,
+    // two more Revenants walk 40 yd to the west; between them lies a gap of 9 yd.
+    std::vector<Threat> const threats = {
+        { 4512.0f, -5488.0f, 15.6f, 67 }, { 4502.0f, -5487.0f, 15.6f, 68 }, { 4510.0f, -5476.0f, 15.6f, 66 },
+        { 4458.0f, -5487.0f, 15.6f, 70 }, { 4454.0f, -5487.0f, 15.6f, 69 },
+    };
+    Point const from{ 4500.0f, -5531.0f };
+    Point const to{ 4491.0f, -5412.0f };
+    REQUIRE(FirstOnSegment(from, to, threats) >= 0);
+    RoundWay const way = Round(from, 0.0f, to, threats, Flat);
+    REQUIRE(way.Found);
+    REQUIRE_FALSE(way.Waypoints.empty());
+    REQUIRE(FirstOnWalk(from, Walk(way, to), threats) == -1);
+    REQUIRE(way.Length < 140.0f);
+    for (WalkPoint const& point : way.Waypoints)
+        REQUIRE(OutsideEvery({ point.X, point.Y }, threats));
+}
+
+TEST_CASE("BotPullApproach::Round keeps to the floor and names the creatures that close every way", "[BotPullApproach]")
+{
+    // A hall 40 yd wide with a creature in its middle: 11 yd are free on each side of a 9 yd disk, none beside a 25 yd one.
+    FloorStep const hall = [](Point, Floor const&, Point to, Floor& end)
+    {
+        end.Z = 0.0f;
+        return std::fabs(to.second) <= 20.0f;
+    };
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 90.0f, 0.0f };
+    RoundWay const open = Round(from, 0.0f, to, { { 45.0f, 0.0f, 9.0f, 1 } }, hall);
+    REQUIRE(open.Found);
+    for (WalkPoint const& point : open.Waypoints)
+        REQUIRE(std::fabs(point.Y) <= 20.0f);
+    std::vector<Threat> const wide = { { 45.0f, 0.0f, 25.0f, 1 }, { 45.0f, 60.0f, 10.0f, 2 } };
+    REQUIRE_FALSE(Round(from, 0.0f, to, wide, hall).Found);
+    RoundConfig config;
+    config.InsideCost = 6.0f;
+    RoundWay const through = Round(from, 0.0f, to, wide, hall, config);
+    REQUIRE(through.Found);
+    REQUIRE(through.Entered == std::vector<uint32>{ 0 });
+}
+
+TEST_CASE("BotPullApproach::Eased lets a walk leave a creature and reach one", "[BotPullApproach]")
+{
+    std::vector<Threat> const threats = { { 0.0f, 0.0f, 15.0f, 1 }, { 100.0f, 10.0f, 15.0f, 2 }, { 100.0f, -6.0f, 15.0f, 3 }, { 50.0f, 0.0f, 15.0f, 4 } };
+    std::vector<Threat> const eased = Eased(threats, { 8.0f, 8.0f, 8.0f, 8.0f }, { 12.0f, 0.0f }, { 100.0f, 0.0f });
+    REQUIRE(eased[0].Radius == Catch::Approx(9.0f));    // 3 yd nearer to the one it starts beside, outside its aggro radius
+    REQUIRE(eased[1].Radius == Catch::Approx(9.5f));    // the destination lies outside this one's aggro radius
+    REQUIRE(eased[2].Radius == Catch::Approx(8.0f));    // and inside this one's: it closes the way
+    REQUIRE(eased[3].Radius == Catch::Approx(15.0f));
+    // Inside its aggro radius the walk comes no nearer.
+    REQUIRE(Eased({ { 0.0f, 0.0f, 15.0f, 1 } }, { 8.0f }, { 5.0f, 0.0f }, { 100.0f, 0.0f })[0].Radius == Catch::Approx(4.5f));
+}
+
+TEST_CASE("BotPullApproach::Round ends where the creature notices the puller", "[BotPullApproach]")
+{
+    // The creature stands beside one the route leaves alone: no walk reaches it, but it notices the puller 15.5 yd away.
+    std::vector<Threat> const threats = { { 100.0f, 12.0f, 18.5f, 1 } };
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 100.0f, 0.0f };
+    REQUIRE_FALSE(Round(from, 0.0f, to, threats, Flat).Found);
+    RoundConfig config;
+    config.ReachYd = 15.5f;
+    RoundWay const way = Round(from, 0.0f, to, threats, Flat, config);
+    REQUIRE(way.Found);
+    REQUIRE_FALSE(way.Waypoints.empty());
+    Point const end{ way.Waypoints.back().X, way.Waypoints.back().Y };
+    REQUIRE(std::hypot(end.first - to.first, end.second - to.second) <= 15.5f);
+    REQUIRE(OutsideEvery(end, threats));
+    std::vector<Point> walk;
+    for (WalkPoint const& point : way.Waypoints)
+        walk.push_back({ point.X, point.Y });
+    REQUIRE(FirstOnWalk(from, walk, threats) == -1);
+    // A place the creature is not seen from ends no way.
+    config.Sees = [](Point at, Floor const&) { return at.first >= 90.0f; };
+    RoundWay const seen = Round(from, 0.0f, to, threats, Flat, config);
+    REQUIRE(seen.Found);
+    REQUIRE(seen.Waypoints.back().X >= 90.0f);
+    // Already there: no waypoint.
+    config.Sees = {};
+    RoundWay const here = Round({ 88.0f, 0.0f }, 0.0f, to, {}, Flat, config);
+    REQUIRE(here.Found);
+    REQUIRE(here.Waypoints.empty());
+}
+
+TEST_CASE("BotPullApproach::Round asks the floor about once a cell, also when no way exists", "[BotPullApproach]")
+{
+    // A wall across the whole ground: every cell before it is searched.
+    FloorStep const walled = [](Point, Floor const&, Point to, Floor& end)
+    {
+        end.Z = 0.0f;
+        return to.first < 60.0f;
+    };
+    RoundWay const way = Round({ 0.0f, 0.0f }, 0.0f, { 120.0f, 0.0f }, {}, walled);
+    REQUIRE_FALSE(way.Found);
+    uint32 const cells = (190 / 3 + 1) * (70 / 3 + 1);
+    REQUIRE(way.Steps > 0);
+    REQUIRE(way.Steps < cells);
+    RoundConfig bound;
+    bound.MaxSteps = 100;
+    RoundWay const stopped = Round({ 0.0f, 0.0f }, 0.0f, { 120.0f, 0.0f }, {}, walled, bound);
+    REQUIRE_FALSE(stopped.Found);
+    REQUIRE(stopped.Steps == 101);
+    // A cell whose nearest step fails is reached by another one.
+    FloorStep const step = [](Point from, Floor const&, Point to, Floor& end)
+    {
+        end.Z = 0.0f;
+        return !(from.first < 29.0f && to.first >= 29.0f && std::fabs(from.second) < 5.0f);
+    };
+    REQUIRE(Round({ 0.0f, 0.0f }, 0.0f, { 60.0f, 0.0f }, {}, step).Found);
+}
+
+TEST_CASE("BotPullApproach::AtClosedWay", "[BotPullApproach]")
+{
+    // own first, gather, joins, fights, another leg, roams
+    CHECK(AtClosedWay(true, true, false, true, true, false) == ClosedWay::DrawFirst);
+    CHECK(AtClosedWay(true, false, false, false, false, false) == ClosedWay::DrawFirst);
+    CHECK(AtClosedWay(false, true, true, true, true, false) == ClosedWay::TakeAlong);
+    CHECK(AtClosedWay(false, true, true, false, false, true) == ClosedWay::TakeAlong);
+    CHECK(AtClosedWay(false, true, false, true, true, false) == ClosedWay::Defer);
+    CHECK(AtClosedWay(false, true, false, true, false, true) == ClosedWay::Hold);
+    CHECK(AtClosedWay(false, true, false, true, false, false) == ClosedWay::Leave);
+    CHECK(AtClosedWay(false, true, false, false, true, false) == ClosedWay::PullFirst);
+    CHECK(AtClosedWay(false, false, false, true, false, false) == ClosedWay::PullFirst);
+}
+
+TEST_CASE("BotPullApproach::Spared keeps the spare from a creature the walk starts beside", "[BotPullApproach]")
+{
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 60.0f, 0.0f };
+    // Started 18 yd from a creature with a disk of 19.5: eased to its own aggro radius, not to the start's distance.
+    std::vector<Threat> const eased = Eased({ { 18.0f, 0.0f, 19.5f, 1 } }, { 16.5f }, from, to);
+    REQUIRE(eased[0].Radius == Catch::Approx(16.5f));
+    REQUIRE(Spared(eased, 0.75f, from, to)[0].Radius == Catch::Approx(17.25f));
+    // The spare never covers the start or the end, and never narrows a disk.
+    REQUIRE(Spared({ { 17.0f, 0.0f, 16.5f, 1 } }, 0.75f, from, to)[0].Radius == Catch::Approx(16.9f));
+    REQUIRE(Spared({ { 60.0f, 17.0f, 16.5f, 1 } }, 0.75f, from, to)[0].Radius == Catch::Approx(16.9f));
+    REQUIRE(Spared({ { 5.0f, 0.0f, 16.5f, 1 } }, 0.75f, from, to)[0].Radius == Catch::Approx(16.5f));
+    RoundWay const way = Round(from, 0.0f, to, Spared(eased, 0.75f, from, to), Flat);
+    REQUIRE(way.Found);
+    std::vector<Point> walk;
+    for (WalkPoint const& point : way.Waypoints)
+        walk.push_back({ point.X, point.Y });
+    walk.push_back(to);
+    REQUIRE(FirstOnWalk(from, walk, eased) == -1);
+}
+
+TEST_CASE("BotPullApproach::KeptMargin lets the pathfinder's walk stray into the margin, not into the aggro radius", "[BotPullApproach]")
+{
+    float const aggro = 16.5f;
+    auto const disk = [&](float margin) { return std::vector<Threat>{ { 14.0f, aggro + 2.75f, aggro + margin, 1 } }; };
+    Point const from{ 0.0f, 0.0f };
+    // The searched line passes with the margin and the spare; the walk bends 1.4 yd towards the creature.
+    REQUIRE(FirstOnWalk(from, { { 28.0f, 0.0f } }, disk(2.0f)) == -1);
+    std::vector<Point> const bent = { { 14.0f, 1.4f }, { 28.0f, 0.0f } };
+    REQUIRE(FirstOnWalk(from, bent, disk(2.0f)) == 0);
+    REQUIRE(FirstOnWalk(from, bent, disk(KeptMargin(2.0f))) == -1);
+    std::vector<Point> const cut = { { 14.0f, 3.0f }, { 28.0f, 0.0f } };
+    REQUIRE(FirstOnWalk(from, cut, disk(KeptMargin(2.0f))) == 0);
+}
+
+TEST_CASE("BotPullApproach::Round takes a nearer waypoint where the pathfinder's walk strays", "[BotPullApproach]")
+{
+    std::vector<Threat> const threats = { { 60.0f, 0.0f, 18.5f, 1 } };
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 120.0f, 0.0f };
+    RoundConfig config;
+    uint32 asked = 0;
+    // A leg over 20 yd bends into the margin.
+    config.Walks = [&](Point a, Floor const&, Point b, Floor const&) { ++asked; return std::hypot(b.first - a.first, b.second - a.second) <= 20.0f; };
+    RoundWay const whole = Round(from, 0.0f, to, threats, Flat);
+    RoundWay const way = Round(from, 0.0f, to, threats, Flat, config);
+    REQUIRE(whole.Found);
+    REQUIRE(way.Found);
+    REQUIRE(way.Waypoints.size() > whole.Waypoints.size());
+    Point cur = from;
+    std::vector<Point> walk;
+    for (WalkPoint const& point : way.Waypoints)
+    {
+        REQUIRE(std::hypot(point.X - cur.first, point.Y - cur.second) <= 20.0f);
+        cur = { point.X, point.Y };
+        walk.push_back(cur);
+    }
+    walk.push_back(to);
+    REQUIRE(FirstOnWalk(from, walk, threats) == -1);
+    REQUIRE(asked < 60);
+    // A walk that never holds still ends the search.
+    config.Walks = [](Point, Floor const&, Point, Floor const&) { return false; };
+    REQUIRE(Round(from, 0.0f, to, threats, Flat, config).Found);
+}
+
+TEST_CASE("BotPullApproach: a gather's draw stops on the puller's health, later with only the summoner left", "[bots][pullapproach]")
+{
+    REQUIRE(StopsDraw(44.0f, -1.0f));
+    REQUIRE_FALSE(StopsDraw(46.0f, -1.0f));
+    // The stops of the +24 first gather with the Spirit of Hunger left, 41 and 53 yards away.
+    REQUIRE_FALSE(StopsDraw(43.6f, 53.0f));
+    REQUIRE_FALSE(StopsDraw(37.6f, 40.7f));
+    REQUIRE(StopsDraw(20.0f, 30.0f));
+    REQUIRE(StopsDraw(40.0f, 90.0f));
+}
+
+TEST_CASE("BotPullApproach: a wait point inside a lasting ground area", "[bots][pullapproach]")
+{
+    std::vector<Threat> const grounds = { { 10.0f, 0.0f, 4.0f }, { 30.0f, 0.0f, 4.0f } };
+    REQUIRE(InGround({ 12.0f, 1.0f }, grounds));
+    REQUIRE_FALSE(InGround({ 20.0f, 0.0f }, grounds));
+    REQUIRE_FALSE(InGround({ 12.0f, 1.0f }, {}));
 }

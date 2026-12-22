@@ -19,7 +19,9 @@
 #define TRINITYCORE_BOT_AI_H
 
 #include "ObjectGuid.h"
+#include "BotAssistRules.h"
 #include "BotFightMgr.h"
+#include "BotGroundWalk.h"
 #include "BotHazardMgr.h"
 #include "BotTankFacing.h"
 #include <memory>
@@ -106,13 +108,14 @@ enum class MoveOwner : uint8
     Follow    = 14,  // FollowPartyAnchor
     Cover     = 15,  // UpdateEncounterCover
     Boon      = 16,  // BotBoonOrders: the walk to a boon and its use at a gather's stand
+    Way       = 17,  // BotWayOrders: a member's walk round a creature nobody has pulled
 };
 
 /// The precedence of `BotAI::UpdateInstanceParty`: a higher rank takes over a lower one and refuses it while held.
 TC_GAME_API uint8 MoveOwnerRank(MoveOwner owner);
 TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
-/// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that today still replace the soak,
-/// intercept, arena, hazard and tank swap moves, and the run's moves, which stand down through BotDungeonMgr's movementOverridden.
+/// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that still replace the
+/// intercept, arena, hazard and tank swap moves (a soak refuses all but the kick), and the run's moves, which stand down through BotDungeonMgr's movementOverridden.
 /// \a carriedHold: the hazard owner is a bearer waiting at its drop for its dispel, which those chases do not replace either.
 TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold = false);
 
@@ -144,6 +147,8 @@ public:
     ~BotAI() override;
 
     void UpdateAI(uint32 diff) override;
+    /// Whether this bot holds an accepted escort order on \a caster (`UpdateCasterEscort`).
+    bool EscortsCaster(ObjectGuid caster) const;
     /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).
     static uint32 SlowLayerIntervalMs();
     /// `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
@@ -293,6 +298,8 @@ public:
     /// A bearer of an encounter's carried aura (a `dispel_min` rule) that waits at its drop until the dispel lands or the aura ends.
     bool CarriedKeepsFeet() const;
     MoveOwner MoveOwnerHeld() const { return _moveOwner; }
+    /// Whether \a member (a bot) walks for a mechanic just now (a hazard, a soak, a walk-out, a kick) and comes back.
+    static bool MovesForMechanic(Player const* member);
     /// The owner whose claim is live now (None once it expired).
     MoveOwner MoveOwnerLive() const;
     /// `MayMove` for any player: true for a player that is not a bot.
@@ -329,6 +336,10 @@ public:
     /// bad-facing episode; the next accepted swing, a victim change or the combat's end closes it
     /// with one `swing_bad_facing` line.
     static void NoteSwingResult(Unit* attacker, uint8 attType, int32 err);
+    /// The enemy a melee damage dealer in a dungeon group strikes, with its swings and its rotation, while its victim is out of its
+    /// melee reach and no boss encounter runs (`BotReachTarget::Pick`); nullptr when the victim is in reach or nothing else is.
+    /// The victim stays the one the bot walks to. nullptr for the escort of a caster (`EscortsCaster`) too.
+    static Unit* ReachTarget(Unit* attacker);
     /// A knockback spline was launched on the bot toward \a dest; the AI tick two seconds later
     /// logs where the bot stands (`knockback_landed`).
     static void NoteKnockback(Unit* unit, float destX, float destY, float destZ, uint32 flightMs);
@@ -399,12 +410,15 @@ public:
     /// layer ran within `BOT_STOP_RESUME_MS` of \a now, no spline is in flight, the bot is within `BOT_STOP_ARRIVED_YD`
     /// (2D) of the stop.
     bool StandsOnFollowStop(ObjectGuid anchor, uint32 now) const;
+    /// True when the follower's walks end where they begin: it dropped its stops as unreached `BOT_STOP_FAILED_UNSTICKS` times in
+    /// a row on the same spot (a member sunk into stairs, whose every walk is refused).
+    bool FollowWalksFail() const;
     void ClaimSpot(float x, float y) { _claim.Has = true; _claim.X = x; _claim.Y = y; }
     /// (x, y) lies within \a minYd (2D) of another party member on \a me's map, or of the spot another member
     /// claimed (`GetClaimedSpot`). \a ownSpot: (x, y) is where \a me stands now; a member standing there yields only when
     /// its guid is the higher one (one of two stacked bots moves, not both).
     static bool SpotCrowded(Player const* me, float x, float y, float minYd, bool ownSpot = false);
-    /// The run's gather hold found this member not coming (`BotDungeonMgr::GatherHold`): the follow layer's teleport to
+    /// The run's gather hold found this member not coming (`BotPrepOrders::GatherHolds`): the follow layer's teleport to
     /// \a anchor, unless the anchor stands off the navmesh. One `Group.follow.unstick` row (why `regroup`). True when the
     /// bot was teleported.
     bool RegroupUnstick(Player* anchor, uint32 heldMs, char const* hold);
@@ -464,6 +478,9 @@ private:
     /// Stops dropped as unreached in a row (the unstick after `BOT_STOP_UNREACHED_PICKS`), re-plans since the last arrival
     /// and the reason the last held stop failed; the last `none` row.
     uint32 _stopUnreached = 0;
+    /// `StopUnstick`s since the follower last arrived or stood elsewhere, and where it stood.
+    uint32 _stopUnsticks = 0;
+    float _stopUnstickX = 0.0f, _stopUnstickY = 0.0f;
     uint32 _stopReplans = 0;
     char const* _stopLastFail = "";
     uint32 _stopNoneLogMs = 0;
@@ -588,16 +605,34 @@ private:
     bool UpdatePartyAssist(Player* anchor);
     /// While the tank gathers a chained pull: the member fights, from where it stands, a creature that already fights
     /// the party and that `BotDungeonMgr::OpenAllowed` lets through (near the members' wait point); it never moves for it.
-    /// The lowest-health one in its reach (melee range for a melee posture), the held one while it stays in reach.
+    /// The one with the most health in its reach (melee range for a melee posture), the held one while it stays in reach.
     void UpdateChainGatherAssist();
-    /// The lowest-health creature attacking a party member that \a usable accepts (null when none): a chained pull's
-    /// damage dealers kill its creatures lowest health first.
+    /// The creature attacking a party member with the most health that \a usable accepts (null when none), one in the stack on
+    /// the tank before one outside it. Area damage lowers the whole pack alike, so a chained pull's damage dealers put their
+    /// strikes on its largest creature: the pack dies together and leaves no single creature to finish alone. A creature whose
+    /// spike alone takes a member's whole health (`BotGatherCapacity::TakesWholePool`) goes first until it is dead.
     Unit* ChainFocusPick(std::function<bool(Unit*)> const& usable) const;
-    /// From a chained gather's stand on (`BotDungeonMgr::ChainStackAnchor`): when \a target stands more than
+    /// Which creatures \a group strikes before those with more health: 2 = its spike alone takes a member's whole health, 1 = a caster
+    /// while more casts begin than the party can answer (`BotRotationMgr::OverrunCaster`), 0 = no other.
+    uint32 StrikeRank(Unit const* creature, Group const* group) const;
+    /// From a chained gather's stand on (`BotPullChainOrders::StackAnchor`): when \a target stands more than
     /// `ChainStackLeaveYards` from the stack on the tank and \a usable accepts a creature within `ChainStackYards` of it,
     /// that creature (the chain focus's pick); null otherwise. The gap between the two keeps a member from switching back
     /// and forth on a creature at the stack's edge.
     Unit* ChainStackSwitch(Unit* target, std::function<bool(Unit*)> const& usable) const;
+    /// Whether a damage dealer of a chained pull leaves \a target, held for `ChainFocusHoldMs`, for \a pick, which has more
+    /// than `ChainFocusHealthRatio` times its health: so far apart the pack no longer dies together, and the gap keeps the
+    /// member from changing its target at every hit. A creature that `TakesWholePool` is left for none and taken from any other.
+    bool ChainHealthSwitch(Unit const* target, Unit const* pick) const;
+    /// The same focus for a trash pack a party of bots only fights in a running Mythic Keystone outside a chained pull: the
+    /// living instance tank the pack stands on, null when the rule does not hold (a chained pull, a boss's encounter, a real
+    /// player in the party, whose marks choose the targets, the tank and the healer themselves).
+    Player* PackFocusTank() const;
+    /// The creature with the most health that attacks a party member, stands within `ChainStackYards` of \a tank and \a usable
+    /// accepts (null when none).
+    Unit* PackFocusPick(Player const* tank, std::function<bool(Unit*)> const& usable) const;
+    static constexpr float ChainFocusHealthRatio = 1.5f;
+    static constexpr uint32 ChainFocusHoldMs = 4000;
     /// The stack on the tank: a creature within this of the tank's position (its body excluded) is in it, the reach of a
     /// melee cleave (Cleave's cone and Swipe's radius are 8 yd).
     static constexpr float ChainStackYards = 8.0f;
@@ -693,6 +728,8 @@ private:
     /// rooted member of the party (`BOT_MEMBER_PRISON_SEARCH_YARDS` around the member). The last step of
     /// `ResolvePartyAssistTarget`, so it picks the prison out of combat too.
     AssistPick ResolveMemberPrison();
+    /// `unit` as the rules for a creature that attacks nobody read it (`BotAssistRules`).
+    BotAssistRules::IdleView IdleViewOf(Unit* unit) const;
     /// The threat read the tank's pick line carries: "tank threat X of top Y ('Z', P%)".
     std::string TankThreatRead(TankThreatEntry const& entry) const;
 
@@ -741,6 +778,9 @@ public:
         uint32 auraId = 0;
         return InterferenceRefusesCasts(target, auraId);
     }
+    /// The escape is one the bot barely makes out of a cast's front arc: no cast goes out before it is out, an instant would end the
+    /// form or take the global cooldown of the spell that carries it.
+    bool IsHazardEscapeUrgent() const { return _hazardUrgentMs && IsHazardEscaping(); }
     /// The spot this bot's hazard escape walks to; false with none.
     bool GetHazardSpot(float& x, float& y) const
     {
@@ -806,7 +846,16 @@ private:
     Optional<bool> ExecuteSoakOrder();
     /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
     /// every half second; stops it once it stands within \a keepYd.
-    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd);
+    /// \a startYd (0: \a keepYd): a bot not walking in already stays while it is this near.
+    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd = 0.0f);
+    /// The lasting ground areas in the shared hazard scan (area triggers and dynamic objects that stand still) but \a except, each as
+    /// far as it reaches this bot.
+    std::vector<BotGroundWalk::Disk> LastingGround(WorldObject const* except) const;
+public:
+    /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:
+    /// true with (\a x, \a y, \a z) moved to the leg's end, false when the straight line is as good.
+    bool LegRoundGround(float& x, float& y, float& z) const;
+private:
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
     bool UpdateEncounterIntercept();
@@ -866,6 +915,8 @@ private:
     bool UpdateTankSoakOrder(Unit* target);
     /// The tank's open home order: waits at its spot, in reach of a still boss's home; true while that owns the movement.
     bool UpdateTankHomeOrder();
+    /// The tank given a spot for its boss (`tank_at`) stands there; false when it has none, or something outranks the spot.
+    bool UpdateTankAtOrder();
     bool UpdateTankCoverHold(Unit* target);
     /// Whether the tank stands in a tank soak set (`BotTankOrders::InSoakSet`): no other effect walks it off.
     bool TankSoakHeld() const;
@@ -875,13 +926,25 @@ private:
     /// A ranged damage dealer or a healer takes its slot on the encounter's arc round the no-go disk; true while that
     /// owns the movement (false when the slot does not reach the target and the ordinary stand runs).
     bool UpdateEncounterRoleStand(Unit* target, CombatPosture posture);
+    /// A healer or ranged damage dealer in the fight of a boss that casts a wide front arc (its script's timeline) stands just out of
+    /// the boss's melee reach, beside or behind it, and goes with it when it leaps: out of the arc, or a short way from its edge.
+    /// True while that owns the movement.
+    bool UpdateConeBossStand(CombatPosture posture);
+    /// While \a target or the encounter's boss casts a knockback around itself, a member whose flight would start or land in lasting
+    /// ground moves to the nearest spot whose flight does not (`BotGroundWalk::ThrowSpots`) and stands there until the cast lands.
+    bool UpdateThrowStand(Unit* target, CombatPosture posture);
     /// A point move to (x, y, z) that goes round the encounter's no-go disk (re-issued at most every 500 ms or on a
     /// new point).
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
+    /// What a walk to (x, y) does about the wandering creatures it would meet (`BotHazard::WalkMeetsWanderer`): nothing, a
+    /// point beside them first (written to \a x, \a y), or no way past them now.
+    enum class WandererWay : uint8 { Clear, Round, Blocked };
+    WandererWay WalkPastWanderers(float& x, float& y) const;
     /// A movement ability the bot knows and has ready, used at the start of a fight walk to (x, y, z) (`WalkAbilities`), or
     /// to \a target on a walk to the victim: 0 none used, 1 a speed ability (the walk goes on), 2 a teleport, charge or leap
     /// (the walk is issued again from where it lands).
-    uint8 UseWalkAbility(float x, float y, float z, char const* why, bool urgent = false, Unit* target = nullptr);
+    /// Why \a "travel": a walk between two pulls, out of combat, that spends \a only (`BotPaceOrders`); 0 = the first row that applies.
+    uint8 UseWalkAbility(float x, float y, float z, char const* why, bool urgent = false, Unit* target = nullptr, uint32 only = 0);
     /// The fight walk the bot is on (`UpdateFightWalk`): from the tick it starts moving in combat to the tick it has stood
     /// still for FIGHT_WALK_STILL_MS. A walk of FIGHT_WALK_MIN_YD or more ends with a Combat.encounter.walk row.
     struct FightWalk
@@ -938,11 +1001,19 @@ public:
     /// The party tank's pull approach to \a target (a dungeon pull or a chain gather): a ready gap closer or leap
     /// (`UseWalkAbility`, why `pull`); true when one carried the tank.
     static bool UsePullWalkAbility(Player* bot, Unit* target);
+    /// \a bot spends the movement ability \a spell on its walk to the point between two pulls (`BotPaceOrders`). True when it was cast.
+    static bool UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z);
+    /// Whether \a spell is a movement ability a walk to a point can spend, a \a jump (dash, teleport, leap) or a \a group speed.
+    static bool PaceAbilityKind(uint32 spell, bool& jump, bool& group);
     /// The party tank's walk of a chained gather to \a x, \a y, \a z ahead of the creatures it drew: its speed and dash
     /// movement abilities (`UseWalkAbility` "gather"), paced to the drawn creatures, and the party's speed spells at the
     /// gather's start and on the walk back (\a regroup: the walk back to the stand). True when one moved it (the walk is
     /// issued again from where it lands).
-    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup);
+    /// \a drawLeftSec: the draw still ahead of the tank, for the speed spell kept for the walk back (`BotGatherKit::SpeedPace`);
+    /// \a lastLeg: it turns back at the creature it walks to (`BotGatherKit::LongLegYd`).
+    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg);
+    /// A speed ability of the gather's tagger on its walk to its creature at (\a x, \a y, \a z).
+    static void UseTagWalkAbility(Player* bot, float x, float y, float z);
 private:
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
@@ -976,7 +1047,14 @@ private:
     /// reason it cannot), reports the damage dealt to its target and keeps `_targetOrder`. Returns the accepted order's
     /// target to damage (null: no order, a refusal or a hold).
     Unit* RunTargetOrder();
+    /// Whether this damage dealer has the accepted order to break another member's prison and reaches it.
+    bool StrikesPrison() const;
     HeldTargetOrder _targetOrder;
+    /// Carries out an accepted escort order (`BotOrder::TargetRole::Escort`): walks to the caster, stays in its interrupt's reach
+    /// until the caster is in the stack, and strikes it once the tank has. It owns the movement; false: no such order.
+    bool UpdateCasterEscort();
+    Position _escortGoal;           // where the escort's last walk was sent
+    bool _escorting = false;        // the last tick's answer of `UpdateCasterEscort`
     /// The damage this bot and its pets dealt in the current fight, since `_fightDamageSinceMs`, and per unit since the
     /// unit's first hit (the target order's outcome).
     uint64 _fightDamage = 0;
@@ -1003,7 +1081,8 @@ private:
     /// of the party; measuring it from the nearest member and not from the
     /// follow anchor alone is what stops it from refusing the fight the party is
     /// already in.
-    bool IsAssistTargetInReach(Unit* target);
+    /// \a leashed false: whatever its distance from the party.
+    bool IsAssistTargetInReach(Unit* target, bool leashed = true);
     /// Whether this bot holds the ranged healer posture and `target` stands beyond its rotation's damage spell range
     /// while another enemy of the party's fight is within it: the healer keeps its stand and damages that one.
     bool HealerDamageOutOfReach(Unit* target);
@@ -1296,11 +1375,17 @@ private:
     ObjectGuid _encounterSoakCaster;
     ObjectGuid _encounterSoakMarked;
     uint32 _encounterSoakMoveMs = 0;
+    uint32 _encounterSoakWalkLogMs = 0;             // the last `soak` row of a walk through ground areas
+    bool _encounterSoakWalking = false;
+    /// The circle for the whole party the bot stands in (`ExecuteSoakOrder`): what it steps out of there keeps it inside.
+    struct SoakCircle { float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; };
+    std::optional<SoakCircle> _soakCircle;
     /// The intercept add this bot is sent to step on, and its last move order.
     ObjectGuid _encounterInterceptAdd;
     uint32 _encounterInterceptMoveMs = 0;
     /// The walk-out under way: its cast, its spot, whether its aura has landed.
     bool _encounterWalkOut = false;
+    bool _wayHolds = false;     // `BotWayOrders` walks the bot this tick
     /// The movement owner (`ClaimMove`): who, since when, until when, and the throttled refusals per owner and caller.
     MoveOwner _moveOwner = MoveOwner::None;
     uint32 _moveOwnerSinceMs = 0;
@@ -1346,6 +1431,8 @@ private:
     float _encounterMoveFromX = 0.0f;
     float _encounterMoveFromY = 0.0f;
     uint32 _encounterMoveLogMs = 0;
+    uint32 _wandererWaitMs = 0;
+    uint32 _wandererWaitLogMs = 0;
     /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
     uint32 _encounterStandLogMs = 0;
     uint32 _encounterTankHeldLogMs = 0;        // the last tank_held_boss stand line
@@ -1370,7 +1457,7 @@ private:
     ObjectGuid _coverLoggedCover;
     uint32 _coverLoggedMs = 0;
     bool _coverArrivedLogged = false;
-    uint32 _coverReachLogMs = 0;            // bot-state: owner Cover; when the last "left an Echo first" line was written
+    uint32 _coverReachLogMs = 0;            // when the last "left an Echo first" line was written
     uint32 _coverWindowEndMs = 0;       // the end of the cover window opened by the caster's announced cast (getMSTime)
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
@@ -1386,6 +1473,25 @@ private:
     /// The ranged or healer encounter stand: whether a walk to the slot is under way, and the fight as the bot last stood
     /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
     bool _roleStandWalking = false;
+    /// The boss whose timeline was read for a front arc (`UpdateConeBossStand`), whether it has one, and the spot held at it.
+    struct ConeBossStand
+    {
+        ObjectGuid Boss;
+        bool HasCone = false;
+        float HalfRad = 0.0f;
+        uint32 TestMs = 0;
+        uint32 PickMs = 0;
+        bool Has = false;
+        float X = 0.0f, Y = 0.0f;
+        float BossX = 0.0f, BossY = 0.0f;
+    } _coneStand;
+    /// The knockback cast the stand was chosen for (`UpdateThrowStand`), and the spot.
+    struct ThrowStand
+    {
+        ObjectGuid Cast;
+        bool Has = false;
+        float X = 0.0f, Y = 0.0f;
+    } _throwStand;
     bool _roleStandReleased = false;
     /// When the role stand last released the bot on a navmesh island (`UpdateEncounterRoleStand`).
     uint32 _roleStandIslandMs = 0;
@@ -1410,6 +1516,8 @@ private:
     uint32 _walkAbilityMs = 0;
     /// The gather walk of the current `UseWalkAbility` call is the walk back to the stand (`UseGatherWalkAbility`).
     bool _gatherRegroup = false;
+    float _gatherDrawLeftSec = 0.0f;
+    bool _gatherLastLeg = false;
     /// When the gather walk last dashed for its leg's length (the dash spacing; a creature at the tank's heels does not wait).
     uint32 _gatherDashMs = 0;
     /// When the tank last asked the party's speed spell for its gather walk (one ask a second).
@@ -1611,6 +1719,8 @@ private:
     float _meleeChaseAngle = float(M_PI);
     /// The last `ground_turn` posture line (one a second).
     uint32 _meleeGroundTurnLogMs = 0;
+    uint32 _meleeGroundWalkMs = 0;          // when the last leg round the ground areas was issued; 0: none runs
+    uint32 _meleeGroundWalkLogMs = 0;
     /// The installed angled chase stands at the edge of melee reach (a ground turn found no spot next to the target).
     bool _meleeChaseFar = false;
     /// The melee spot that replaces an unreached one (`MeleeReachFallback`): its target and where it stood, the angle or
@@ -1694,6 +1804,9 @@ private:
     /// The installed angled chase stands out of reach: when its spot is not reached, the first spot round the target that
     /// is (`_meleeFallback`), else the plain chase when that reaches; \a wantAngle, \a wantTolerance and \a wantBehind follow.
     void MeleeReachFallback(Unit* target, float& wantAngle, float& wantTolerance, bool& wantBehind);
+    /// A melee walk to \a target whose straight line crosses lasting ground areas is made round them (`BotGroundWalk`), leg by
+    /// leg, to the spot at \a bearing from the target. True while a leg moves the bot in place of the chase.
+    bool UpdateMeleeGroundWalk(Unit* target, float bearing);
     /// The melee chase of \a target at relative angle \a wantRel ends in a liquid that hurts the bot (the core's harmful
     /// magma/slime test the liquid step-out reads): the bot walks to the nearest dry spot in melee reach of the target, any
     /// angle, the front arc last for a non-tank; with none, to the dry edge nearest the target, and a non-tank takes another
@@ -1756,6 +1869,11 @@ private:
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
     KnockbackWatch _knockback;
+
+    /// The last answer of `ReachTarget`, kept for `BOT_REACH_TARGET_MS`, and the victim it stood in for.
+    ObjectGuid _reachTarget;
+    ObjectGuid _reachVictim;
+    uint32 _reachMs = 0;
 
     /// The swing bad-facing episode open on the bot's melee swing (`NoteSwingResult`).
     struct SwingFacing
@@ -1897,7 +2015,10 @@ private:
     char const* _standGroundAnswer = nullptr;   // the stand lane's last answer on ground under the tank (`stand_ground` row)
     /// The victim hold the ordered spot was chosen under.
     float _hazardHoldLimit = 0.0f;
+    float _hazardSpotClearance = 0.0f;   // the clearance the ordered escape spot was chosen with (0: COMBAT_SPOT_CLEARANCE)
     bool _hazardAvoidActive = false;
+    uint32 _hazardUrgentMs = 0;         // when the running escape became an urgent one (`IsHazardEscapeUrgent`); 0: it is not
+    uint32 _hazardStayMs = 0;                    // when it last stayed in a cast area to break a member's prison
     /// The bot may still hold a run place in `BotInstanceRegistry` (or nav state with it): `BotDungeonMgr::UpdateBot`
     /// keeps it; true at login so the first tick outside a run gives up whatever a previous session left.
     bool _dungeonMayHoldRunPlace = true;

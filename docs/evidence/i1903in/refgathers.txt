@@ -1,0 +1,114 @@
+fights [(21, 222), (235, 508), (519, 639), (651, 776), (789, 1145), (1172, 1186), (1200, 1412), (1424, 1646)]
+gaps over 5 s [13, 12, 11, 13, 27, 14, 12] sum 102
+
+#1 first contact 21 stand 31; fighting since 21, last gap ended a fight at 0; creatures 20: {'Thornclaw Gatherer': 6, 'Territorial Matriarch': 2, 'Curious Yearling': 4, 'Keen-Eyed Striker': 4, 'Spirit of Hunger': 1, 'Earthwhisper Tender': 1, 'Starvation Effigy': 2}
+   party 7.70 M/s, tank loses 366k/s, others 489k/s in 20 s; kicks in 40 s 7
+   group: Bloodlust@3 HTT@29 Rally@31
+   burst: AdrenalineRush@2 KillingSpree@2 Avatar@5 Incarnation@5 Bladestorm@5 Bladestorm@16 AdrenalineRush@16 KillingSpree@16 Bladestorm@30
+   tank : Niuzao@-1 CelInf@1 CelInf@12 BlackOx@16 CelInf@24 FortBrew@29
+   own  : Feint@-3 AstralShift@1 Barkskin@7 DieByTheSword@9 SurvInst@25
+   stops: Shiv@25 Paralysis@32
+
+#2 first contact 115 stand 122; fighting since 21, last gap ended a fight at 0; creatures 19: {'Territorial Matriarch': 4, 'Curious Yearling': 6, 'Thornclaw Gatherer': 4, 'Earthwhisper Tender': 2, 'Spirit of Hunger': 1, 'Starvation Effigy': 2}
+   party 4.19 M/s, tank loses 410k/s, others 251k/s in 20 s; kicks in 40 s 11
+   group: SLT@44
+   burst: AdrenalineRush@4 Incarnation@7 KillingSpree@9 Bladestorm@9 Bladestorm@34 AdrenalineRush@35 KillingSpree@39
+   tank : CelInf@6 BlackOx@20 CelInf@21 FortBrew@23 CelInf@39 Niuzao@43
+   own  : Barkskin@12 DieByTheSword@38 Feint@39 FrenziedRegen@44
+   stops: Shiv@30 Paralysis@32 Soothe@32
+
+#3 first contact 235 stand 238; fighting since 235, last gap ended a fight at 222; creatures 9: {'Thornclaw Gatherer': 4, 'Earthwhisper Tender': 1, 'Territorial Matriarch': 1, 'Curious Yearling': 2, 'The Hoardmonger': 1}
+   party 0.64 M/s, tank loses 203k/s, others 0k/s in 20 s; kicks in 40 s 6
+   group: 
+   burst: AdrenalineRush@34 Incarnation@34 KillingSpree@35 Avatar@37 Bladestorm@38
+   tank : CelInf@7 CelInf@36
+   own  : Feint@39 DieByTheSword@40 Barkskin@41 AstralShift@41
+   stops: LegSweep@6 Paralysis@43
+
+#4 first contact 520 stand 527; fighting since 519, last gap ended a fight at 508; creatures 15: {'Thornclaw Gatherer': 6, 'Keen-Eyed Striker': 1, 'Earthwhisper Tender': 2, 'Territorial Matriarch': 2, 'Curious Yearling': 4}
+   party 3.66 M/s, tank loses 538k/s, others 222k/s in 20 s; kicks in 40 s 10
+   group: Rally@0
+   burst: Avatar@3 Bladestorm@9 AdrenalineRush@18 KillingSpree@19 Incarnation@23 Bladestorm@29 AdrenalineRush@32 KillingSpree@33
+   tank : CelInf@2 CelInf@6 Niuzao@11 BlackOx@13 CelInf@22 FortBrew@37 CelInf@39
+   own  : Feint@1 Barkskin@4 DieByTheSword@8 Feint@10 Evasion@10 Feint@30
+   stops: Shiv@31 Soothe@45
+
+#5 first contact 650 stand 660; fighting since 651, last gap ended a fight at 639; creatures 22: {'Frostfang': 8, 'Territorial Matriarch': 1, 'Curious Yearling': 2, 'Frigid Mauler': 4, 'Terra Rumbler': 1, 'Glacial Revenant': 1, 'Avatar of Determination': 1, 'Glacial Tomb': 4}
+   party 1.47 M/s, tank loses 135k/s, others 223k/s in 20 s; kicks in 40 s 5
+   group: Bloodlust@20
+   burst: AdrenalineRush@11 KillingSpree@12 Incarnation@24 Avatar@25 Bladestorm@25
+   tank : CelInf@-0 CelInf@12 Niuzao@22 BlackOx@24 CelInf@24 CelInf@43
+   own  : Feint@1 Barkskin@2 FrenziedRegen@10 Cloak@21 DieByTheSword@42
+   stops: IncapRoar@9 Paralysis@30 Shiv@42
+
+#6 first contact 671 stand 675; fighting since 651, last gap ended a fight at 639; creatures 27: {'Frostfang': 8, 'Frigid Mauler': 4, 'Territorial Matriarch': 1, 'Curious Yearling': 2, 'Terra Rumbler': 1, 'Glacial Revenant': 1, 'Avatar of Determination': 1, 'Glacial Tomb': 9}
+   party 4.82 M/s, tank loses 434k/s, others 152k/s in 20 s; kicks in 40 s 5
+   group: Bloodlust@5 HTT@51
+   burst: AdrenalineRush@-4 KillingSpree@-3 Incarnation@9 Avatar@10 Bladestorm@10 AdrenalineRush@29 KillingSpree@30 Bladestorm@32
+   tank : CelInf@-3 Niuzao@7 BlackOx@9 CelInf@9 CelInf@28
+   own  : FrenziedRegen@-5 Cloak@6 DieByTheSword@27 Feint@31
+   stops: IncapRoar@-6 Paralysis@15 Shiv@27
+
+#7 first contact 703 stand 702; fighting since 651, last gap ended a fight at 639; creatures 26: {'Frostfang': 8, 'Territorial Matriarch': 1, 'Avatar of Determination': 1, 'Terra Rumbler': 1, 'Frigid Mauler': 4, 'Glacial Revenant': 1, 'Glacial Tomb': 10}
+   party 6.26 M/s, tank loses 616k/s, others 278k/s in 20 s; kicks in 40 s 6
+   group: HTT@24
+   burst: AdrenalineRush@2 KillingSpree@3 Bladestorm@5 Bladestorm@24 AdrenalineRush@33 KillingSpree@33
+   tank : CelInf@1 BlackOx@20 FortBrew@22 CelInf@35 CelInf@43
+   own  : DieByTheSword@0 Feint@4 Barkskin@22 Feint@22
+   stops: Shiv@-0
+
+#8 first contact 725 stand 724; fighting since 651, last gap ended a fight at 639; creatures 21: {'Frigid Mauler': 4, 'Frostfang': 8, 'Glacial Revenant': 1, 'Terra Rumbler': 1, 'Territorial Matriarch': 1, 'Avatar of Determination': 1, 'Glacial Tomb': 5}
+   party 4.57 M/s, tank loses 722k/s, others 378k/s in 20 s; kicks in 40 s 6
+   group: HTT@2
+   burst: Bladestorm@2 AdrenalineRush@11 KillingSpree@11 Avatar@23 Bladestorm@27
+   tank : BlackOx@-2 FortBrew@0 CelInf@13 CelInf@21 BlackOx@39
+   own  : Barkskin@-0 Feint@0
+   stops: 
+
+#9 first contact 789 stand 795; fighting since 789, last gap ended a fight at 776; creatures 16: {'Frigid Mauler': 2, 'Frostfang': 2, 'Glacial Revenant': 1, 'Avatar of Determination': 1, 'Terra Rumbler': 1, 'The Winter Squall': 1, 'Glacial Tomb': 8}
+   party 2.27 M/s, tank loses 223k/s, others 523k/s in 20 s; kicks in 40 s 5
+   group: Rally@11 SLT@13
+   burst: Bladestorm@7 Incarnation@9 AdrenalineRush@16 KillingSpree@18 Bladestorm@24 AdrenalineRush@32 KillingSpree@32
+   tank : CelInf@5 Niuzao@11 CelInf@20 BlackOx@38 CelInf@42
+   own  : Feint@5 Evasion@7 AstralShift@9 Barkskin@9 Feint@13 Feint@24 DieByTheSword@29 SurvInst@29 CrimsonVial@33
+   stops: 
+
+#10 first contact 843 stand 842; fighting since 789, last gap ended a fight at 776; creatures 16: {'Frostfang': 2, 'Frigid Mauler': 2, 'Glacial Revenant': 1, 'Avatar of Determination': 1, 'Terra Rumbler': 1, 'Glacial Tomb': 9}
+   party 3.00 M/s, tank loses 402k/s, others 424k/s in 20 s; kicks in 40 s 4
+   group: 
+   burst: Avatar@-3 Bladestorm@2 AdrenalineRush@19 KillingSpree@19 Bladestorm@21
+   tank : CelInf@7 FortBrew@23 CelInf@37
+   own  : Feint@0 Feint@21 Barkskin@22 Feint@41
+   stops: 
+
+#11 first contact 883 stand 883; fighting since 789, last gap ended a fight at 776; creatures 15: {'Terra Rumbler': 1, 'Frigid Mauler': 4, 'Avatar of Determination': 1, 'Glacial Tomb': 5, 'Frostfang': 3, 'Sentinel of Winter': 1}
+   party 0.76 M/s, tank loses 82k/s, others 155k/s in 20 s; kicks in 40 s 0
+   group: HTT@49
+   burst: AdrenalineRush@32 KillingSpree@33
+   tank : CelInf@-4 CelInf@41
+   own  : Feint@-0 FrenziedRegen@27 CrimsonVial@35 Barkskin@44
+   stops: 
+
+#12 first contact 896 stand 896; fighting since 789, last gap ended a fight at 776; creatures 7: {'Terra Rumbler': 1, 'Frigid Mauler': 2, 'Frostfang': 3, 'Sentinel of Winter': 1}
+   party 0.05 M/s, tank loses 34k/s, others 161k/s in 20 s; kicks in 40 s 3
+   group: HTT@36
+   burst: AdrenalineRush@19 KillingSpree@20 Avatar@27 Bladestorm@29 Incarnation@30
+   tank : CelInf@28 Niuzao@33
+   own  : FrenziedRegen@14 CrimsonVial@22 Barkskin@31 Cloak@33 DieByTheSword@36
+   stops: 
+
+#13 first contact 1200 stand 1200; fighting since 1200, last gap ended a fight at 1186; creatures 11: {'Stormbound Mystic': 2, 'Loyal Saberfang': 1, 'Ruthless Totemcaller': 2, 'Bonded Beasttamer': 1, 'Grizzled Warbringer': 2, 'Magma Totem': 3}
+   party 2.49 M/s, tank loses 391k/s, others 224k/s in 20 s; kicks in 40 s 10
+   group: HTT@36 SLT@46 Rally@56
+   burst: AdrenalineRush@5 Incarnation@8 KillingSpree@10 Avatar@10 Bladestorm@11 Bladestorm@28
+   tank : CelInf@3 FortBrew@7 Niuzao@16 BlackOx@19 CelInf@21 CelInf@32
+   own  : Feint@9 Barkskin@10 DieByTheSword@10 Cloak@10 Feint@15 Feint@26 SurvInst@36 Feint@42
+   stops: Shockwave@42
+
+#14 first contact 1403 stand 1420; fighting since 1200, last gap ended a fight at 1186; creatures 6: {'Bonded Beasttamer': 2, 'Stormbound Mystic': 1, 'Loyal Saberfang': 2, 'Nalorakk': 1}
+   party 0.73 M/s, tank loses 104k/s, others 162k/s in 20 s; kicks in 40 s 6
+   group: Bloodlust@16 SLT@23 HTT@51
+   burst: Incarnation@16 Avatar@18 Bladestorm@19 AdrenalineRush@25 KillingSpree@26 Bladestorm@35
+   tank : CelInf@16 CelInf@25 Niuzao@40
+   own  : Feint@10 AstralShift@10 FrenziedRegen@12 Feint@22 Barkskin@22 SurvInst@36 Feint@36
+   stops: 

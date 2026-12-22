@@ -1,0 +1,24 @@
+ref +24 166 s {"('busy',)": 0.788, "('idle', 'still')": 0.149, "('idle', 'moving')": 0.063}
+   start to start after an instant 72 [0.6, 0.88, 1.08, 1.28, 1.43, 1.72]
+   landing to next start 50 [0.0, 0.0, 0.0, 0.16, 0.61, 1.24]
+   cast time Chain Heal 12 [0.84, 1.03, 1.09, 1.45, 1.74]
+   cast time Healing Wave 32 [0.84, 1.31, 1.41, 1.71, 1.75]
+   cast time Chain Lightning 6 [1.31, 1.68, 1.73, 1.73, 1.73]
+ref +25 89 s {"('busy',)": 0.891, "('idle', 'still')": 0.075, "('idle', 'moving')": 0.034}
+   start to start after an instant 78 [0.61, 0.73, 0.99, 1.27, 1.42, 1.75]
+   landing to next start 46 [0.0, 0.0, 0.0, 0.22, 0.76, 1.31]
+   cast time Chain Heal 20 [0.97, 1.12, 1.36, 1.4, 1.75]
+   cast time Healing Wave 18 [0.82, 1.07, 1.34, 1.42, 1.73]
+   cast time Chain Lightning 0 None
+ref +22 60 s {"('busy',)": 0.87, "('idle', 'moving')": 0.098, "('idle', 'still')": 0.032}
+   start to start after an instant 56 [0.68, 0.87, 0.98, 1.21, 1.25, 1.75]
+   landing to next start 52 [0.0, 0.0, 0.0, 0.0, 0.03, 0.7]
+   cast time Chain Heal 9 [0.57, 0.79, 0.99, 1.0, 1.34]
+   cast time Healing Wave 9 [0.51, 1.24, 1.29, 1.32, 1.66]
+   cast time Chain Lightning 37 [1.24, 1.27, 1.61, 1.63, 1.64]
+ours 1603 s {"('busy',)": 0.893, "('idle', 'moving')": 0.062, "('idle', 'still')": 0.042, "('idle', 'cancelled cast')": 0.003, "('idle', '?')": 0.0}
+   start to start after an instant 3819 [0.85, 0.97, 1.0, 1.26, 1.31, 2.01]
+   landing to next start 2140 [0.0, 0.0, 0.0, 0.0, 0.09, 0.56]
+   cast time Chain Heal 547 [0.73, 1.04, 1.2, 1.37, 1.71]
+   cast time Healing Wave 638 [0.71, 0.93, 1.19, 1.34, 1.7]
+   cast time Chain Lightning 912 [1.28, 1.32, 1.67, 1.71, 1.73]

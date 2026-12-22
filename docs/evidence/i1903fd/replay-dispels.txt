@@ -1,0 +1,22 @@
+healer in reach
+['dd', 'df', 'dg', 'dn'] 108 tanks, logged deaths 88
+none                                                       deaths   23 in 1065 fights | {'enraged Matriarch': 18, 'trash': 4, 'boss': 1}
+Soothe>=1                                                  deaths    6 in 1065 fights | {'trash': 4, 'boss': 1, 'enraged Matriarch': 1}
+Soothe>=2                                                  deaths    6 in 1065 fights | {'trash': 4, 'boss': 1, 'enraged Matriarch': 1}
+Shiv>=1                                                    deaths    9 in 1065 fights | {'trash': 4, 'boss': 1, 'enraged Matriarch': 4}
+Soothe>=1 Shiv>=1                                          deaths    5 in 1065 fights | {'trash': 4, 'boss': 1}
+Soothe>=1 Shiv>=2                                          deaths    5 in 1065 fights | {'trash': 4, 'boss': 1}
+Soothe>=2 Shiv>=2                                          deaths    5 in 1065 fights | {'trash': 4, 'boss': 1}
+Soothe>=1 Shiv>=1 Paralysis>=2                             deaths    5 in 1065 fights | {'trash': 4, 'boss': 1}
+Shiv>=1 Paralysis>=1                                       deaths    7 in 1065 fights | {'trash': 4, 'boss': 1, 'enraged Matriarch': 2}
+healer reach as logged
+['dd', 'df', 'dg', 'dn'] 108 tanks, logged deaths 88
+none                                                       deaths   37 in 1065 fights | {'enraged Matriarch': 18, 'trash': 6, 'boss': 13}
+Soothe>=1                                                  deaths   20 in 1065 fights | {'trash': 6, 'boss': 13, 'enraged Matriarch': 1}
+Soothe>=2                                                  deaths   20 in 1065 fights | {'trash': 6, 'boss': 13, 'enraged Matriarch': 1}
+Shiv>=1                                                    deaths   23 in 1065 fights | {'trash': 6, 'boss': 13, 'enraged Matriarch': 4}
+Soothe>=1 Shiv>=1                                          deaths   19 in 1065 fights | {'trash': 6, 'boss': 13}
+Soothe>=1 Shiv>=2                                          deaths   19 in 1065 fights | {'trash': 6, 'boss': 13}
+Soothe>=2 Shiv>=2                                          deaths   19 in 1065 fights | {'trash': 6, 'boss': 13}
+Soothe>=1 Shiv>=1 Paralysis>=2                             deaths   19 in 1065 fights | {'trash': 6, 'boss': 13}
+Shiv>=1 Paralysis>=1                                       deaths   21 in 1065 fights | {'trash': 6, 'boss': 13, 'enraged Matriarch': 2}

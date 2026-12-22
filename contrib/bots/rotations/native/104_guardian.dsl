@@ -38,6 +38,9 @@ when in_combat and knows(22842) and self_hp_pct <= 75 and power(1) >= 100 and no
 # 5. Active mitigation: Ironfur 192081 (40 Rage) is the Rage spender while hit: its applications stack, so every
 #    40 Rage goes into another one.
 when in_combat and knows(192081) and (attackers >= 1 or enemies_within(8) >= 1) and power(1) >= 400 and ready(192081) -> cast 192081
+# Soothe 2908 on an enraged enemy (Bear Form lifts its form restriction): it removes the enrage (Mother's Wrath 1238053 gives a Territorial Matriarch 50 percent damage
+# a stack).
+include _kits/soothe_enrage.dsl 2908
 
 # 6. Short cooldowns: Berserk 50334 / Incarnation 102558, Lunar Beam 204066.
 # Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.

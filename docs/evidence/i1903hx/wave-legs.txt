@@ -1,0 +1,21 @@
+search: BotPerf pull_way windows of wave 2 (calls, mean us, max us, share of a core in percent)
+1|148.0|147|0.0002
+1|535.0|534|0.0009
+31|283.0|509|0.0146
+1|178.0|178|0.0003
+2|532.0|558|0.0018
+1|307.0|307|0.0005
+
+leg results outside the plan, run (6 wave 1, 8 wave 2) | result | rows
+6|blocked_straight|1
+6|detour|45
+6|drawn_first|1
+8|blocked_straight|1
+8|detour|30
+8|taken_along|2
+
+no way over the floor: run | t | result | creature | from | tried
+6|blocked_straight|11000603|4180.6|-5153.0|side 1 blocked by Thornclaw Gatherer; side -1 blocked by Thornclaw Gatherer; round 2 yd to 16 path_long; round 2 yd to 28 path_long; round 1 yd to 16 path_long; round 1 yd to 28 path_long
+8|taken_along|11000530|4313.2|-5103.4|side -1 path_enters; side 1 path_enters; round 2 yd to 16 path_enters; round 2 yd to 28 path_enters; round 1 yd to 16 path_enters; round 1 yd to 28 path_enters through 11000518
+8|blocked_straight|11000530|4286.2|-5065.3|side 1 path_enters; side -1 path_enters; round 2 yd to 16 path_long; round 2 yd to 28 path_long; round 1 yd to 16 path_long; round 1 yd to 28 path_long
+8|taken_along|11000530|4279.9|-5069.2|side 1 path_enters; side -1 path_enters; round 2 yd to 16 path_enters; round 2 yd to 28 path_enters; round 1 yd to 16 path_enters; round 1 yd to 28 path_enters through 11000518

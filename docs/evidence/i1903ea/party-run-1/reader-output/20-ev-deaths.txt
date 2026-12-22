@@ -1,0 +1,22 @@
+$ (cd docs/evidence/i1903ev; python3 deaths.py r20.sqlite:50 --first)
+50 ta pull 1 first #1  182.1 s Resto  by Bonespike Slam    hp10  93% lost Bonespike Slam 110%, Hearty Bellow 85% | healed 137% | healer alive | ready  | pots [] (4249,-5248)
+50 tb pull 3 first #1  154.2 s Arms   by Toxic Spores      hp10 110% lost Spoiled Supplies 94%, Bonespiked 19%, Toxic Spores 7% | healed 10% | healer alive | ready [Die by the Sword -0.2s]; Impending Victory | pots [] (4241,-5239)
+50 ua pull 5 first #1   95.4 s Outlaw by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Cloak of Shadows; Evasion; Feint; Crimson Vial | pots [] 
+50 ub pull 6 first #1  129.4 s Feral  by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Survival Instincts; Barkskin | pots [] 
+50 uc pull 8 first #1  100.4 s Feral  by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Survival Instincts; Barkskin | pots [] 
+50 ue pull 10 first #1   21.8 s Resto  by 1241214           hp10   0% lost  | healed 0% | healer alive | ready Astral Shift | pots [] 
+50 ua pull 11 again #1   76.2 s Feral  by Spoiled Supplies  hp10   0% lost  | healed 0% | healer alive | ready Survival Instincts; Barkskin | pots [] 
+50 ub pull 12 again #1   91.2 s Arms   by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 ud pull 13 first #1   90.2 s Arms   by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 uc pull 14 again #1   91.2 s Feral  by Ravenous Bellow   hp10   0% lost  | healed 0% | healer alive | ready Survival Instincts; Barkskin | pots [] 
+50 uf pull 15 first #1   77.0 s Arms   by Bonespiked        hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 ud pull 16 again #1   78.0 s Outlaw by Bonespiked        hp10   0% lost  | healed 0% | healer alive | ready Cloak of Shadows; Evasion; Feint; Crimson Vial | pots [] 
+50 ue pull 17 again #1  129.3 s Arms   by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 ua pull 18 again #1   49.1 s Arms   by Ravenous Bellow   hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 uf pull 19 again #1  116.3 s Arms   by Spoiled Supplies  hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+50 ud pull 20 again #1   49.1 s Feral  by Ravenous Bellow   hp10   0% lost  | healed 0% | healer alive | ready Survival Instincts; Barkskin | pots [] 
+50 uf pull 22 again #1   90.1 s Arms   by Hearty Bellow     hp10   0% lost  | healed 0% | healer alive | ready Die by the Sword; Rallying Cry; Impending Victory | pots [] 
+
+killing ability, first deaths: [('Hearty Bellow', 7), ('Ravenous Bellow', 3), ('Spoiled Supplies', 2), ('Bonespiked', 2), ('Bonespike Slam', 1), ('Toxic Spores', 1), ('1241214', 1)]
+killing ability, later deaths: [('Hearty Bellow', 17), ('Spoiled Supplies', 14), ('Bonespiked', 9), ('Toxic Spores', 5), ('Ravenous Bellow', 4), ('Putrid Burst', 4), ('Bonespike Slam', 2), ('Melee', 1)]
+exit 0

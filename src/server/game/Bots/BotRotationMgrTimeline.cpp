@@ -74,6 +74,7 @@
 #include <unordered_map>
 #include <set>
 
+#include "BotDefensiveAura.h"
 #include "BotRotationMgrInternal.h"
 
 using namespace BotRotationDetail;
@@ -83,29 +84,74 @@ using namespace BotRotationDetail;
 
 namespace
 {
-    /// What \a info does for \a target when cast by \a healer, read from its effects: damage taken reduced
-    /// (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN), damage redirected (SPELL_AURA_SPLIT_DAMAGE_PCT), an absorb
-    /// (SPELL_AURA_SCHOOL_ABSORB, through the heal reader's shield amount) and a death turned into a share of the
-    /// maximum health (a healing-modifier aura beside a dummy effect that names the share). True when it protects.
+    /// What \a info does for \a target when cast by \a healer, read from its effects and those of the aura it triggers (Spell
+    /// Reflection): damage taken reduced for the effect's schools (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN), a chance to resist
+    /// spells (SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE), area damage avoided, melee swings dodged or parried, damage
+    /// redirected (SPELL_AURA_SPLIT_DAMAGE_PCT), an absorb (SPELL_AURA_SCHOOL_ABSORB, through the heal reader's shield
+    /// amount) and a death turned into a share of the maximum health (a healing-modifier aura beside a dummy effect that
+    /// names the share). True when it protects.
     bool ProtectionOf(Player* healer, Unit* target, SpellInfo const* info, BotTimeline::ExternalClaim& claim)
     {
         bool healingMod = false;
         float dummyPct = 0.0f;
+        auto const reduction = [&](SpellInfo const* of, SpellEffectInfo const& effect)
+        {
+            if (!effect.IsAura())
+                return;
+            float const value = float(effect.CalcValue(healer, nullptr, target)) / 100.0f;
+            uint32 const schools = uint32(effect.MiscValue) & SPELL_SCHOOL_MASK_ALL;
+            switch (effect.ApplyAuraName)
+            {
+                case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
+                    if (value >= 0.0f)
+                        break;
+                    claim.Auras.push_back(of->Id);
+                    if ((schools & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL)
+                        claim.ReducePct += -value;
+                    else if (schools == SPELL_SCHOOL_MASK_NORMAL)
+                        claim.ReducePhysicalPct += -value;
+                    else if ((schools & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
+                        claim.ReduceMagicPct += -value;
+                    break;
+                case SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE:
+                    if (value < 0.0f && (schools & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
+                        claim.ResistMagicPct += -value;
+                    break;
+                case SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE:
+                case SPELL_AURA_MOD_CREATURE_AOE_DAMAGE_AVOIDANCE:
+                    if (value < 0.0f)
+                    {
+                        claim.ReduceAreaPct += -value;
+                        claim.Auras.push_back(of->Id);
+                    }
+                    break;
+                case SPELL_AURA_MOD_DODGE_PERCENT:
+                case SPELL_AURA_MOD_PARRY_PERCENT:
+                    if (value > 0.0f)
+                        claim.AvoidMeleePct += value;
+                    break;
+                default:
+                    break;
+            }
+        };
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
-            if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN)
-            {
-                float const value = float(effect.CalcValue(healer, nullptr, target));
-                if (value < 0.0f)
-                    claim.ReducePct += -value / 100.0f;
-            }
-            else if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_SPLIT_DAMAGE_PCT)
+            reduction(info, effect);
+            if (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) && effect.TriggerSpell)
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE); triggered && triggered->IsPositive())
+                    for (SpellEffectInfo const& hit : triggered->GetEffects())
+                        reduction(triggered, hit);
+            if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_SPLIT_DAMAGE_PCT)
                 claim.SplitPct += float(effect.CalcValue(healer, nullptr, target)) / 100.0f;
             else if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_MOD_HEALING_PCT)
                 healingMod = true;
             else if (effect.IsEffect(SPELL_EFFECT_DUMMY))
                 dummyPct = float(effect.CalcValue(healer, nullptr, target));
         }
+        if (uint32 const auraSpell = BotDefensiveAura::Of(info->Id); auraSpell != info->Id)
+            if (SpellInfo const* const applied = sSpellMgr->GetSpellInfo(auraSpell, DIFFICULTY_NONE))
+                for (SpellEffectInfo const& effect : applied->GetEffects())
+                    reduction(applied, effect);
         if (healingMod && dummyPct > 0.0f && dummyPct <= 100.0f)
             claim.RescuePct = dummyPct / 100.0f;
         if (Player* const targetPlayer = target->ToPlayer())
@@ -117,9 +163,21 @@ namespace
                     if (hit.Shield && hit.Member == targetPlayer)
                         claim.Absorb += hit.Amount;
             }
-        claim.ReducePct = std::min(claim.ReducePct, 1.0f);
-        claim.SplitPct = std::min(claim.SplitPct, 1.0f);
-        return claim.ReducePct > 0.0f || claim.SplitPct > 0.0f || claim.Absorb > 0.0f || claim.RescuePct > 0.0f;
+        for (float* const share : { &claim.ReducePct, &claim.ReducePhysicalPct, &claim.ReduceMagicPct, &claim.ResistMagicPct, &claim.ReduceAreaPct, &claim.AvoidMeleePct, &claim.SplitPct })
+            *share = std::min(*share, 1.0f);
+        return claim.ReducePct > 0.0f || claim.ReducePhysicalPct > 0.0f || claim.ReduceMagicPct > 0.0f || claim.ResistMagicPct > 0.0f || claim.ReduceAreaPct > 0.0f
+            || claim.AvoidMeleePct > 0.0f || claim.SplitPct > 0.0f || claim.Absorb > 0.0f || claim.RescuePct > 0.0f;
+    }
+
+    /// Ms from the list's build until \a claim has answered \a entry on \a member: its last periodic tick, else its landing. An
+    /// absorb is spent by the first hits, so it answers up to the landing only.
+    uint32 AnsweredMs(BotTimeline::Entry const& entry, ObjectGuid member, BotTimeline::ExternalClaim const& claim)
+    {
+        uint32 last = 0;
+        for (BotTimeline::Target const& target : entry.Targets)
+            if (target.Member == member)
+                last = std::max({ last, target.ImpactMs, target.Hits >= 1.5f && claim.Absorb <= 0.0f ? target.TickStartMs + target.DurationMs : 0u });
+        return last;
     }
 
     std::string DriverTextOf(BotTimeline::Entry const& entry)
@@ -241,10 +299,10 @@ uint32 BotRotationMgr::TimelineDeadlyCount(Unit* anchor) const
     Group const* const group = anchor->ToPlayer()->GetGroup();
     uint32 count = 0;
     if (!group)
-        return TimelineViewOf(anchor).DeadlyClaimed ? 1 : 0;
+        return TimelineViewOf(anchor).DeadlyStaying ? 1 : 0;
     for (GroupReference const& reference : group->GetMembers())
         if (Player* const partyMember = reference.GetSource())
-            if (partyMember->GetMap() == anchor->GetMap() && partyMember->IsAlive() && TimelineViewOf(partyMember).DeadlyClaimed)
+            if (partyMember->GetMap() == anchor->GetMap() && partyMember->IsAlive() && TimelineViewOf(partyMember).DeadlyStaying)
                 ++count;
     return count;
 }
@@ -353,10 +411,7 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
     claim.ExternalSpell = info->Id;
     claim.ExternalName = (*info->SpellName)[LOCALE_enUS];
     claim.TakenMs = now;
-    uint32 impact = 0;
-    for (BotTimeline::Target const& t : driver.Targets)
-        if (t.Member == target->GetGUID())
-            impact = std::max(t.ImpactMs, driver.SpellId ? t.ImpactMs : driver.DueMs);
+    uint32 const impact = std::max(AnsweredMs(driver, target->GetGUID(), claim), driver.SpellId ? 0u : driver.DueMs);
     uint32 const age = now - list->BuiltMs;
     claim.ReleaseMs = list->BuiltMs + std::max(impact, age) + 700;
     int32 const duration = info->GetDuration();
@@ -414,16 +469,26 @@ void BotRotationMgr::OnTimelineDefensiveCast(Player* bot, SpellInfo const* info)
             claim.ExternalSpell = info->Id;
             claim.ExternalName = (*info->SpellName)[LOCALE_enUS];
             claim.TakenMs = now;
-            uint32 impact = 0;
-            for (BotTimeline::Target const& t : driver.Targets)
-                if (t.Member == bot->GetGUID())
-                    impact = t.ImpactMs;
+            uint32 const impact = AnsweredMs(driver, bot->GetGUID(), claim);
             claim.ReleaseMs = list->BuiltMs + std::max(impact, now - list->BuiltMs) + 700;
             int32 const duration = info->GetDuration();
             claim.EffectEndMs = now + uint32(duration > 0 ? duration : 10000);
             sBotTimeline->TakeExternal(std::move(claim));
         }
     }
+}
+
+bool BotRotationMgr::DefensiveAnswers(Player* bot, uint32 spell) const
+{
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    BotTimeline::ExternalClaim claim;
+    if (!info || !ProtectionOf(bot, bot, info, claim) || claim.Absorb > 0.0f || claim.RescuePct > 0.0f)
+        return true;
+    BotTimeline::ListPtr list;
+    BotTimeline::View const view = TimelineViewOf(bot, nullptr, &list);
+    if (!list || !view.Present || view.Driver < 0)
+        return true;
+    return claim.ReductionOf(&list->Entries[uint32(view.Driver)]) > 0.0f;
 }
 
 void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* info)
@@ -446,7 +511,7 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
     if (Group const* const group = bot->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const partyMember = reference.GetSource())
-                if (partyMember->GetMap() == bot->GetMap() && partyMember->IsAlive() && TimelineViewOf(partyMember).DeadlyClaimed)
+                if (partyMember->GetMap() == bot->GetMap() && partyMember->IsAlive() && TimelineViewOf(partyMember).DeadlyStaying)
                 {
                     deadly.emplace_back(partyMember->GetGUID(), partyMember->GetName());
                     names += (names.empty() ? "" : ",") + partyMember->GetName();
@@ -459,6 +524,22 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
         .Real("party_incoming_6s_pct", PartyIncomingPct(bot, 6000)).UInt("pack_arrivals_3s", PackArrivals(bot, 3000)).Emit();
     if (!deadly.empty())
         sBotTimeline->AddWatch("group_cooldown", std::move(deadly), bot->GetName(), info->Id, now, names);
+}
+
+int32 BotRotationMgr::PartyHitMs(Player* bot, float pct) const
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !bot->IsInCombat())
+        return -1;
+    BotTimeline::ListPtr const list = AcquireTimeline(bot);
+    if (!list)
+        return -1;
+    std::vector<ObjectGuid> tanks;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource())
+            if (member->GetMap() == bot->GetMap() && sBotLfgMgr->IsPartyTank(member))
+                tanks.push_back(member->GetGUID());
+    return BotTimeline::PartyHitMs(*list, pct, tanks, GameTime::GetGameTimeMS());
 }
 
 void BotRotationMgr::NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view)

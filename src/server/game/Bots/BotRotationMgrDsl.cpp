@@ -130,8 +130,8 @@ namespace
     bool SpellLandsCaster(SpellInfo const* info)
     {
         // Deep Breath; Felblade, whose dummy's script casts the charge (213243) at the target; Skull Bash, whose dummy's
-        // script casts the charge (221514) at the target.
-        if (info->Id == 357210 || info->Id == 232893 || info->Id == 106839)
+        // script casts the charge (221514) at the target; Blade Rush, whose dummy's script casts the charge (271878).
+        if (info->Id == 357210 || info->Id == 232893 || info->Id == 106839 || info->Id == 271877)
             return true;
         if (!SpellMovesCaster(info))
             return false;
@@ -143,11 +143,12 @@ namespace
 
     // Where a charge at a unit puts the caster: `Spell::CheckCast` shortens the charge path to the target's combat reach
     // (`ShortenPathUntilDist`), on the caster's side of the target. Charge 100 (whose script casts Charge Effect 198337),
-    // Felblade 232893 (its script casts 213243), Skull Bash 106839 (its script casts 221514) and a SPELL_EFFECT_CHARGE spell with an explicit unit target land there;
+    // Felblade 232893 (its script casts 213243), Skull Bash 106839 (its script casts 221514), Blade Rush 271877 (its script casts 271878) and a SPELL_EFFECT_CHARGE spell
+    // with an explicit unit target land there;
     // a jump or leap lands at the target's own point.
     bool ChargeLandsAtReach(SpellInfo const* info)
     {
-        if (info->Id == 100 || info->Id == 232893 || info->Id == 106839)
+        if (info->Id == 100 || info->Id == 232893 || info->Id == 106839 || info->Id == 271877)
             return true;
         return info->HasEffect(SPELL_EFFECT_CHARGE) && info->NeedsExplicitUnitTarget();
     }
@@ -210,6 +211,14 @@ namespace
     // health and applies no aura, its outcome is the Stagger it clears - the remaining-damage total
     // (EFFECT_1) of Light/Moderate/Heavy Stagger 124275/124274/124273. The check reads that pool.
     constexpr uint32 SPELL_PURIFYING_BREW = 119582;
+    constexpr uint32 SPELL_HEART_OF_THE_WILD = 1261867;
+    constexpr uint32 SPELL_FEROCIOUS_BITE = 22568;
+    constexpr uint32 SPELL_RAVAGE = 441591;
+    constexpr uint32 SPELL_RAMPANT_FEROCITY = 391709;
+    constexpr float RAMPANT_FEROCITY_YD = 8.0f;
+    constexpr uint32 SPELL_RAKE = 1822;
+    constexpr uint32 SPELL_DOUBLE_CLAWED_RAKE = 391700;
+    constexpr float DOUBLE_CLAWED_RAKE_YD = 8.0f;
 
 }
 
@@ -386,6 +395,25 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
 
 namespace
 {
+    /// How far a spell on an enemy jumps to its next enemy (`Spell::SearchChainTargets`' reach before the caster's modifiers);
+    /// 0 for a spell that does not chain between enemies.
+    float ChainJumpYd(SpellInfo const* spell)
+    {
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsEffect() && effect.ChainTargets > 1 && effect.TargetA.GetCheckType() == TARGET_CHECK_ENEMY)
+                return spell->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 7.5f : spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 5.0f : 10.0f;
+        return 0.0f;
+    }
+
+    /// The radius in which the rain \a spell puts down strikes enemies, 0 for none: Healing Rain 73920, the Surging Totem's
+    /// 444995 and the totem moved by Totemic Projection 108287 carry Acid Rain 378597 for a shaman with the talent 378443. The
+    /// rain lies still, so `AreaOpenAllowed`'s margin for a moving caster is taken off all but a yard and a half.
+    float AcidRainYd(Player const* bot, SpellInfo const* spell)
+    {
+        constexpr float RAIN_YD = 11.0f, MOVING_YD = 3.5f;
+        return (spell->Id == 73920 || spell->Id == 444995 || spell->Id == 108287) && bot->HasAura(378443) ? RAIN_YD - MOVING_YD : 0.0f;
+    }
+
     // The conjure log. A rotation cast of Conjure Refreshment (190336) or Create Healthstone
     // (6201) that the core accepts remembers the carried count of the item it makes; a later tick
     // that sees the count rise says so once (`conjured:`). Read from the bags only - no core hook.
@@ -461,11 +489,36 @@ namespace BotRotationDetail
     }
 } // namespace BotRotationDetail
 
+bool BotRotationMgr::UsePreStartPotion(Player* bot)
+{
+    BotRotationDsl::Program const* const program = ResolveRotationCached(bot, StateFor(bot)).Program;
+    if (!program)
+        return false;
+    BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
+    for (BotRotationDsl::Rule const& rule : program->Rules())
+    {
+        BotRotationDsl::Action const& action = rule.Action;
+        if (action.Kind != BotRotationDsl::ActionKind::UseItem
+            || BotConsumables::Category(action.ItemCategory) != BotConsumables::Category::DamagePotion
+            || !BotRotationDsl::Program::Match(rule, ctx))
+            continue;
+        uint32 itemEntry = 0, itemSpell = 0;
+        if (BotConsumables::Use(bot, BotConsumables::Category::DamagePotion, bot->IsInCombat(), itemEntry, itemSpell,
+                { .Prefer = action.ItemSpell }) != BotConsumables::UseResult::Used)
+            return false;
+        sBotQuestMgr->NoteConsumable(bot, BotConsumables::Category::DamagePotion, itemSpell);
+        return true;
+    }
+    return false;
+}
+
 bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug)
 {
     // A party healer's projection of every member, once a second in combat (`Combat.heal.projection`).
     LogPartyProjection(bot);
-    BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
+    // While the victim is out of a melee damage dealer's reach the rules read, and strike, the enemy beside it.
+    Unit* const reachTarget = BotAI::ReachTarget(bot);
+    BotRotationDsl::Context ctx(bot, reachTarget ? reachTarget : bot->GetVictim(), *this);
     // The first rule that wanted to cast and what stopped it, for `Combat.rotation.idle`.
     BotRotationState& idleState = StateFor(bot);
     BotStrategy const* const strategy = ResolveRotationCached(bot, idleState).Strategy;
@@ -559,7 +612,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         {
             BotConsumables::Category const category = BotConsumables::Category(action.ItemCategory);
             uint32 itemEntry = 0, itemSpell = 0;
-            if (BotConsumables::Use(bot, category, bot->IsInCombat(), itemEntry, itemSpell) != BotConsumables::UseResult::Used)
+            // A damage potion another rule of the rotation names (the pre-key one) is left to that rule while the bot
+            // carries a second kind.
+            BotConsumables::Choice choice{ .Prefer = action.ItemSpell };
+            if (category == BotConsumables::Category::DamagePotion && !action.ItemSpell)
+                for (BotRotationDsl::Rule const& named : program.Rules())
+                    if (named.Action.Kind == BotRotationDsl::ActionKind::UseItem && named.Action.ItemCategory == action.ItemCategory
+                        && named.Action.ItemSpell)
+                        choice.Avoid = named.Action.ItemSpell;
+            if (BotConsumables::Use(bot, category, bot->IsInCombat(), itemEntry, itemSpell, choice) != BotConsumables::UseResult::Used)
                 continue;
             sBotQuestMgr->NoteConsumable(bot, category, itemSpell);
             return true;
@@ -631,8 +692,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         TriggerCastFlags castFlags = TRIGGERED_NONE;
         SpellInfo const* castInfo = spellInfo;
         {
+            // Each druid form offers its own Heart of the Wild in place of the spell; a rotation that names the spell means
+            // the one outside a form, and the form is left before the cast below.
             Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
-            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
+            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId && spellId != SPELL_HEART_OF_THE_WILD)
             {
                 castId = resolved.SpellInfo->Id;
                 castFlags = resolved.TriggerFlag;
@@ -797,6 +860,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
+        // An aura on the bot refuses this ability (Bladestorm lets the interrupt, the shouts and the defensives through and
+        // no attack): the next rule is tried.
+        if (action.Kind == BotRotationDsl::ActionKind::Cast && castFlags == TRIGGERED_NONE && bot->IsCastingDisabledFor(castInfo))
+        {
+            noteBlocked("casting_disabled", castId, rule.Line);
+            continue;
+        }
+
         // A spell at a hostile unit outside its range is not started: the core refuses it with SPELL_FAILED_OUT_OF_RANGE
         // (`Spell::CheckRange`). A melee step while the bot is still on its way to its victim falls through to the next
         // rule (a gap closer, a ranged filler); the walk brings the victim into reach.
@@ -874,6 +945,26 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("lands_in_no_go", castId, rule.Line);
                 continue;
             }
+            // Nor one whose way meets a creature that wanders about hurting whoever it touches: the walk goes round it.
+            if (!bot->IsWithinMeleeRange(castTarget) && BotHazard::ChargeMeetsWanderer(bot, landX, landY, castTarget))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 24u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "meets_wanderer")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                noteBlocked("meets_wanderer", castId, rule.Line);
+                continue;
+            }
+            // Nor one that lands inside the area a creature's running cast is about to hit.
+            if (!bot->IsWithinMeleeRange(castTarget) && BotHazard::LandsInCastArea(bot, landX, landY))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 25u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_cast_area")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                noteBlocked("lands_in_cast_area", castId, rule.Line);
+                continue;
+            }
             // Nor one that lands in a liquid that hurts the bot (a flying target over a venom pool): the liquid step-out
             // walks the bot back out at once. A bot in melee reach of its target is not carried far.
             if (!bot->IsImmuneToEnvironmentalDamage() && !bot->IsWithinMeleeRange(castTarget))
@@ -922,9 +1013,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // While the in-instance hazard escape is under way, a spell that would hold the
         // bot in place does not start - the escape cancelled the last one, and a new one would
-        // stop the point move again before it launches (MotionMaster runs before the AI tick).
+        // stop the point move again before it launches (MotionMaster runs before the AI tick). While it is urgent nothing goes out.
         if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
-            ai && ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))
+            ai && (ai->IsHazardEscapeUrgent() || (ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 7u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
@@ -1029,7 +1120,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // Only the tank opens - a non-tank's hostile spell does not start on a creature that is not already
         // fighting the party while the run's tank is alive (`BotDungeonMgr::OpenAllowed`).
-        if (castTarget != bot && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo)) && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
+        // An interrupt the controller ordered on the creature opens nothing: the creature is casting at the party.
+        bool const orderedKick = castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST) && AssignedKickCaster(bot) == castTarget;
+        if (castTarget != bot && !orderedKick && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+            && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
         {
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
@@ -1040,18 +1134,36 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         {
             bool casterCentered = false;
             float areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            // A member's chain (Chain Lightning) jumps from its target to any enemy in reach, fighting or not.
+            if (areaRadius <= 0.0f && castTarget != bot && !sBotLfgMgr->IsPartyTank(bot))
+                areaRadius = ChainJumpYd(castInfo);
+            if (areaRadius <= 0.0f)
+                areaRadius = AcidRainYd(bot, castInfo);
             // An area that ticks round the caster for the aura's duration moves with it: the walk the caster may make
-            // meanwhile is part of what it reaches.
+            // meanwhile is part of what it reaches (`AreaOpenAllowed` says which creatures it counts for).
+            float walkYd = 0.0f;
             if (areaRadius > 0.0f && (casterCentered || castTarget == bot) && castInfo->GetDuration() > 0
                 && std::any_of(castInfo->GetEffects().begin(), castInfo->GetEffects().end(), [](SpellEffectInfo const& effect)
                     {
                         return effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)
                             || effect.IsAura(SPELL_AURA_AREA_TRIGGER);
                     }))
-                areaRadius += BOT_FOLLOWING_AREA_WALK_YD;
+                walkYd = BOT_FOLLOWING_AREA_WALK_YD;
             Unit const* const centre = casterCentered || castTarget == bot ? static_cast<Unit const*>(bot) : castTarget;
             if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, centre->GetPositionX(), centre->GetPositionY(),
-                    centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget))
+                    centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget,
+                    BotAreaReach::MarginYd(walkYd <= 0.0f && BotDungeonMgr::AreaStrikesAtOnce(castInfo)), walkYd))
+            {
+                noteBlocked("only_tank_opens", castId, rule.Line);
+                continue;
+            }
+            // Strikes round the target from a script, which no effect shows: Rampant Ferocity 391709 with Ferocious Bite and Ravage,
+            // Double-Clawed Rake 391700 with Rake.
+            float const scriptRadius = (castInfo->Id == SPELL_FEROCIOUS_BITE || castInfo->Id == SPELL_RAVAGE) && bot->HasAura(SPELL_RAMPANT_FEROCITY)
+                ? RAMPANT_FEROCITY_YD : castInfo->Id == SPELL_RAKE && bot->HasAura(SPELL_DOUBLE_CLAWED_RAKE) ? DOUBLE_CLAWED_RAKE_YD : 0.0f;
+            if (scriptRadius > 0.0f && castTarget != bot
+                && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(), castTarget->GetPositionZ(),
+                    scriptRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
             {
                 noteBlocked("only_tank_opens", castId, rule.Line);
                 continue;
@@ -1122,6 +1234,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "unshift").UInt("form", uint32(bot->GetShapeshiftForm()))
                 .Str("strategy", strategyName).UInt("spell", castId).UInt("line", rule.Line).Emit();
             BotAI::LeaveGhostWolf(bot);
+        }
+        if (castId == SPELL_HEART_OF_THE_WILD && castInfo->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK)
+        {
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "unshift").UInt("form", uint32(bot->GetShapeshiftForm()))
+                .Str("strategy", strategyName).UInt("spell", castId).UInt("line", rule.Line).Emit();
+            bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
         }
 
         // `cast ... pool` - the rule's gates pass; when the spell costs more power than the bot
@@ -1214,7 +1332,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
 
         // A raid buff (Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury) recast while the same
-        // members within its reach still lack it changes nothing: a repeat waits a minute, any repeat ten seconds.
+        // members within its reach still lack it waits longer with every repeat (`BotRaidBuffs::RepeatWaitMs`).
         if (spellId == 21562 || spellId == 1459 || spellId == 6673 || spellId == 1126 || spellId == 462854)
         {
             uint32 lacking = 0;
@@ -1231,10 +1349,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             else if (!bot->HasAura(spellId))
                 lacking = 1;
             uint32 const nowMs = GameTime::GetGameTimeMS();
-            auto& last = StateFor(bot).RaidBuffCasts[spellId];
-            if (last.first && getMSTimeDiff(last.first, nowMs) < (last.second == lacking ? 60000u : 10000u))
+            BotRaidBuffs::Repeat& last = StateFor(bot).RaidBuffCasts[spellId];
+            uint32 const sinceMs = last.Ms ? getMSTimeDiff(last.Ms, nowMs) : 0;
+            if (last.Ms && sinceMs < BotRaidBuffs::RepeatWaitMs(last, lacking))
                 continue;
-            last = { nowMs ? nowMs : 1, lacking };
+            last = BotRaidBuffs::RepeatNoted(last, lacking, sinceMs, nowMs);
         }
 
         gatesScope.Stop();
@@ -1322,7 +1441,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).UInt("line", rule.Line)
                     .Str("row", externalRow).UInt("order_id", orderId).Real("target_hp_pct", castTarget->GetHealthPct()).Emit();
             }
-        if (result == SPELL_CAST_OK && castTarget->IsPlayer() && castInfo->HasEffect(SPELL_EFFECT_DISPEL) && bot->IsFriendlyTo(castTarget))
+        if (result == SPELL_CAST_OK && castTarget->IsPlayer() && bot->IsFriendlyTo(castTarget)
+            && (castInfo->HasEffect(SPELL_EFFECT_DISPEL) || BotDispelPlan::FindGroupCure(castInfo->Id)))
         {
             // A dispel row's cast fires its order on the controller's board (or is recorded as the bot's own).
             uint64 const orderId = FireDispelOrder(bot, castTarget, castInfo);

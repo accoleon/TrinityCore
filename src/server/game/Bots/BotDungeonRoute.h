@@ -62,6 +62,12 @@ namespace BotDungeonRoute
         uint32 KeyMin = 0;
         uint32 KeyMax = 0;
         std::vector<uint64> Spawns;
+        /// A pull the enemy forces lane added to a run's route (`Compose`), and the number of the route pull before it.
+        bool Added = false;
+        uint32 After = 0;
+
+        /// Its place among the route's numbers: its own, an added pull's the one it follows.
+        uint32 Place() const { return Added ? After : Number; }
     };
 
     /// A map's route of one difficulty: its pulls in number order, every spawn on it and the pull each spawn is on.
@@ -84,6 +90,46 @@ namespace BotDungeonRoute
     /// pulled: a pull with `IntoBoss` whose key range holds the level (a pull with a key range is never carried without a
     /// keystone).
     TC_GAME_API uint32 CarriedInto(Pull const& pull, uint32 keyLevel);
+
+    /// \a route with no pull carried into a boss: each is fought where it stands, in the order of its number (a run with its
+    /// carry off, `.bots dungeon carry <character> off`).
+    TC_GAME_API Route WithoutCarry(Route route);
+
+    /// \a spawns with every spawn of the route pulls they are on: a chained gather holds its route pulls whole. A pull carried
+    /// into a boss at \a keyLevel adds none, a spawn off the route stays, the added ones follow in route order.
+    TC_GAME_API std::vector<uint64> WholePulls(Route const& route, uint32 keyLevel, std::vector<uint64> spawns);
+
+    /// \a spawns without those of a route pull carried into its boss at \a keyLevel, unless \a done(boss entry) says that carry
+    /// is over: a pull chain that holds them is gathered without them. No route keeps every spawn.
+    TC_GAME_API std::vector<uint64> WithoutCarried(Route const* route, std::vector<uint64> spawns, uint32 keyLevel,
+        std::function<bool(uint32)> const& done);
+
+    /// \a spawns without those off \a route: a gather neither draws nor counts a creature the route leaves standing. \a stays(spawn)
+    /// keeps one off the route that is fought all the same (an encounter boss, a creature in combat with the party). No route
+    /// keeps every spawn.
+    TC_GAME_API std::vector<uint64> WithoutWalkedPast(Route const* route, std::vector<uint64> spawns, std::function<bool(uint64)> const& stays);
+
+    /// The numbers of added pulls start here, past every guide's.
+    constexpr uint32 ADDED_NUMBER = 1000;
+
+    /// Spawns a run fights besides its guide's route: as part of the pull \a Into, or (0) as a pull \a Number of their own before the
+    /// pull \a Before, or (0) as the last pull before the guide kill \a BossEntry.
+    struct Addition
+    {
+        uint32 Number = 0;
+        uint32 Into = 0;
+        uint32 Before = 0;
+        uint32 BossEntry = 0;
+        std::vector<uint64> Spawns;
+    };
+
+    /// \a base with \a additions, without the spawns of \a leftOut. A spawn of an addition leaves the pull it was on; a pull with no
+    /// spawn left is gone; an addition before a kill comes before the pulls carried into it at \a keyLevel.
+    TC_GAME_API Route Compose(Route const& base, std::vector<Addition> const& additions, std::unordered_set<uint64> const& leftOut, uint32 keyLevel);
+
+    /// Whether the pulls carried into \a boss are the next of \a route: no pull numbered before the first of them that is
+    /// fought where it stands has a spawn \a alive answers for.
+    TC_GAME_API bool CarryIsNext(Route const& route, uint32 boss, uint32 keyLevel, std::function<bool(uint64)> const& alive);
 
     /// (map, difficulty) -> route.
     using Routes = std::map<std::pair<uint32, uint32>, std::shared_ptr<Route const>>;

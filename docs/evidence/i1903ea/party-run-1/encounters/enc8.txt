@@ -1,0 +1,241 @@
+encounter 8: The Hoardmonger (3207), Mythic+, map 2825, wipe, 3:31 (211.7 s), group 5, started 2026-12-21 17:30:31 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tretrarreiuc  Warrior-Arms        dps     339.1  bot  42963714  202962    33.1     72.2      60.1       1
+Saedragliauc  Rogue-Outlaw        dps     338.9  bot  42317748  199910    32.6     85.5      67.5       1
+Viadokuc      Monk-Brewmaster     tank    335.8  bot  20616829   97394    15.9     80.5      61.5       1
+Tuflashoruc   Druid-Feral         dps     335.8  bot  20322544   96004    15.6     42.6      31.5       1
+Kukokarnuc    Shaman-Restoration  healer  338.4  bot   3722600   17586     2.9     82.3      59.0       1
+
+Healing done
+player        spec                role     ilvl    amount     hps  share%  overheal%
+Kukokarnuc    Shaman-Restoration  healer  338.4  54007854  255134    59.8       31.3
+Viadokuc      Monk-Brewmaster     tank    335.8  21839066  103168    24.2       43.9
+Tuflashoruc   Druid-Feral         dps     335.8   5186189   24500     5.7       45.1
+Tretrarreiuc  Warrior-Arms        dps     339.1   4780681   22584     5.3       23.9
+Saedragliauc  Rogue-Outlaw        dps     338.9   4440231   20976     4.9        7.3
+
+Damage taken by player
+player        role      amount  absorbed    dtps  deaths
+Viadokuc      tank    53063104  31742120  250671       1
+Kukokarnuc    healer  21984662   1423271  103856       1
+Saedragliauc  dps     17523139    957657   82780       1
+Tretrarreiuc  dps     16805721    891749   79391       1
+Tuflashoruc   dps     10955238   1130988   51753       1
+
+Damage taken by ability (top 10)
+  spell  ability           attacker           amount  share%  absorbed  hits  max_hit  victims
+1235125  Hearty Bellow     The Hoardmonger  29234175    24.3   6101318   134   940066        5
+1234734  Spoiled Supplies  The Hoardmonger  23459595    19.5   3287534    44   673989        5
+1234681  Ravenous Bellow   The Hoardmonger  21449613    17.8   2841341   110  1093690        5
+      0  Melee             The Hoardmonger  19910405    16.5  15338646    30   832498        1
+1235405  Bonespiked        The Hoardmonger   8823861     7.3   3140518    80   141518        5
+ 124255  Stagger           player            7450382     6.2   1933247   389    87642        1
+1234846  Toxic Spores      The Hoardmonger   6929513     5.8   1687749    62   363917        5
+1245593  Putrid Burst      The Hoardmonger   3074320     2.6   1815432     4   421884        1
+
+Spells (top 10 per player)
+player        kind    source    spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokuc      damage           100780  Tiger Palm              5181703    25.1    36   38.9  143936     36
+Viadokuc      damage           121253  Keg Smash               1994857     9.7    40   35.0   49871     40
+Viadokuc      damage           450763  Aspect of Harmony       1988515     9.6   127    0.0   15658
+Viadokuc      damage           452333  Overwhelming Force      1667219     8.1    72    0.0   23156
+Viadokuc      damage           205523  Blackout Kick           1487291     7.2    36   25.0   41314     36
+Viadokuc      damage          1271011  Harmonic Surge          1281322     6.2    27   25.9   47456
+Viadokuc      damage           115181  Breath of Fire           930046     4.5    34   47.1   27354     34
+Viadokuc      damage          1292919  Coalescence              923757     4.5   158    0.0    5847
+Viadokuc      damage          1265133  Empty Barrel             808574     3.9    13   30.8   62198
+Viadokuc      damage                0  Melee                    729127     3.5    53   45.3   13757
+Kukokarnuc    damage           378597  Acid Rain               2235642    60.1   105   39.0   21292
+Kukokarnuc    damage           285452  Lava Burst               675239    18.1     6  100.0  112540
+Kukokarnuc    damage           188389  Flame Shock              424408    11.4    74   39.2    5735
+Kukokarnuc    damage           188196  Lightning Bolt           277235     7.4     3   33.3   92412      3
+Kukokarnuc    damage          1310209  Void Eruption             96677     2.6    19   21.1    5088
+Kukokarnuc    damage          1286970  Rune of Unleashed Fire     7220     0.2     1    0.0    7220
+Kukokarnuc    damage                0  Melee                      3171     0.1     8   25.0     396
+Kukokarnuc    damage          1287663  Rune of Lingering          3008     0.1     8    0.0     376
+Kukokarnuc    heal              77472  Healing Wave            8009305    14.8    32   53.1  250291     32
+Kukokarnuc    heal               1064  Chain Heal              7836294    14.5   165   38.8   47493     48
+Tuflashoruc   damage             1079  Rip                     3341200    16.4   108   38.0   30937      6
+Tuflashoruc   damage             5221  Shred                   3038992    15.0    40   45.0   75975     40
+Tuflashoruc   damage           441591  Ravage                  2858885    14.1    10   70.0  285888     10
+Tuflashoruc   damage           155722  Rake                    2179448    10.7    71   56.3   30696
+Tuflashoruc   damage                0  Melee                   1914444     9.4   157   35.0   12194
+Tuflashoruc   damage          1271863  Unseen Slash            1705094     8.4    45   44.4   37891
+Tuflashoruc   damage           441812  Dreadful Wound          1030611     5.1    40   32.5   25765
+Tuflashoruc   damage          1244079  Frantic Frenzy           958461     4.7    22   27.3   43566
+Tuflashoruc   damage            22568  Ferocious Bite           901377     4.4     7   28.6  128768      7
+Tuflashoruc   damage           391356  Tear                     638106     3.1    24   37.5   26588
+Tretrarreiuc  damage            12294  Mortal Strike           7756833    18.1    56   37.5  138515     56
+Tretrarreiuc  damage             7384  Overpower               6793443    15.8    31   64.5  219143     31
+Tretrarreiuc  damage           445579  Slayer's Strike         4117347     9.6    32   50.0  128667
+Tretrarreiuc  damage           260798  Execute                 3939892     9.2    22   50.0  179086
+Tretrarreiuc  damage            50622  Bladestorm              3650730     8.5    49   44.9   74505
+Tretrarreiuc  damage                0  Melee                   3583818     8.3   102   44.1   35135
+Tretrarreiuc  damage          1269383  Heroic Strike           2977694     6.9    21   47.6  141795     21
+Tretrarreiuc  damage           446005  Reap the Storm          2882199     6.7    22   36.4  131009
+Tretrarreiuc  damage           262115  Deep Wounds             2237627     5.2   173   48.0   12934
+Tretrarreiuc  damage             1464  Slam                     960894     2.2    14   64.3   68635     14
+Saedragliauc  damage           315341  Between the Eyes        5799558    13.7    50   20.0  115991     50
+Saedragliauc  damage                0  Melee                   5631599    13.3   449   40.3   12543
+Saedragliauc  damage            86392  Main Gauche             4874869    11.5   154   32.5   31655
+Saedragliauc  damage            57841  Killing Spree           3782081     8.9    57   33.3   66352
+Saedragliauc  damage            57842  Killing Spree           3559380     8.4    57   26.3   62445
+Saedragliauc  damage             2098  Dispatch                3521878     8.3    36   44.4   97830     36
+Saedragliauc  damage           185763  Pistol Shot             2777762     6.6    93   62.4   29868     31
+Saedragliauc  damage           441144  Unseen Blade            2438248     5.8    49   36.7   49760
+Saedragliauc  damage          1306624  Perfected Guillotine    1593164     3.8    15   20.0  106211
+Saedragliauc  damage          1265918  Scoundrel Strike        1503557     3.6    47   21.3   31991
+
+Deaths
+t     player          spell  ability           killer
+1:40  Tuflashoruc   1235125  Hearty Bellow     The Hoardmonger
+2:52  Tretrarreiuc  1235405  Bonespiked        The Hoardmonger
+3:18  Saedragliauc  1234734  Spoiled Supplies  The Hoardmonger
+3:18  Kukokarnuc    1234846  Toxic Spores      The Hoardmonger
+3:31  Viadokuc      1235125  Hearty Bellow     The Hoardmonger
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliauc (dps) Sprint
+0:00  cooldown     2825.0  Kukokarnuc (healer) Bloodlust
+0:00  cooldown  1297761.0  Tuflashoruc (dps) Voracious Heart of Ula'tek
+0:00  cooldown   107574.0  Tretrarreiuc (dps) Avatar
+0:01  cooldown   446035.0  Tretrarreiuc (dps) Bladestorm
+0:03  cooldown   115399.0  Viadokuc (tank) Black Ox Brew
+0:03  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+0:05  cooldown   108280.0  Kukokarnuc (healer) Healing Tide Totem
+0:08  cooldown   115203.0  Viadokuc (tank) Fortifying Brew
+0:09  cooldown  1295247.0  Tretrarreiuc (dps) Concentrated Silvermoon Health Potion
+0:09  cooldown  1261867.0  Tuflashoruc (dps) Heart of the Wild
+0:17  cooldown  1297761.0  Viadokuc (tank) Voracious Heart of Ula'tek
+0:20  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+0:20  cooldown     5277.0  Saedragliauc (dps) Evasion
+0:21  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+0:22  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+0:31  cooldown    61336.0  Tuflashoruc (dps) Survival Instincts
+0:31  cooldown   118038.0  Tretrarreiuc (dps) Die by the Sword
+0:33  cooldown   446035.0  Tretrarreiuc (dps) Bladestorm
+0:36  cooldown    79206.0  Kukokarnuc (healer) Spiritwalker's Grace
+0:37  cooldown  1295247.0  Kukokarnuc (healer) Concentrated Silvermoon Health Potion
+0:38  cooldown   383013.0  Kukokarnuc (healer) Poison Cleansing Totem
+0:39  cooldown   102543.0  Tuflashoruc (dps) Incarnation: Avatar of Ashamane
+0:40  cooldown   381989.0  Saedragliauc (dps) Keep It Rolling
+0:41  cooldown  1277933.0  Saedragliauc (dps) Preparation
+0:42  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+0:42  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+0:44  cooldown    98008.0  Kukokarnuc (healer) Spirit Link Totem
+0:44  cooldown    97462.0  Tretrarreiuc (dps) Rallying Cry
+0:51  cooldown   108271.0  Kukokarnuc (healer) Astral Shift
+0:54  cooldown   107574.0  Tretrarreiuc (dps) Avatar
+0:57  cooldown   132578.0  Viadokuc (tank) Invoke Niuzao, the Black Ox
+0:57  cooldown   106898.0  Tuflashoruc (dps) Stampeding Roar
+1:01  cooldown    31224.0  Saedragliauc (dps) Cloak of Shadows
+1:02  cooldown   446035.0  Tretrarreiuc (dps) Bladestorm
+1:04  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+1:08  cooldown     2983.0  Saedragliauc (dps) Sprint
+1:10  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+1:11  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+1:18  cooldown  1295247.0  Saedragliauc (dps) Concentrated Silvermoon Health Potion
+1:20  cooldown   115399.0  Viadokuc (tank) Black Ox Brew
+1:21  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+1:23  cooldown  1291894.0  Kukokarnuc (healer) Soulcoiler Ritual Vessel
+1:30  cooldown  1297761.0  Tuflashoruc (dps) Voracious Heart of Ula'tek
+1:32  cooldown   381989.0  Saedragliauc (dps) Keep It Rolling
+1:33  cooldown  1295247.0  Tuflashoruc (dps) Concentrated Silvermoon Health Potion
+1:35  cooldown   446035.0  Tretrarreiuc (dps) Bladestorm
+1:36  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+1:38  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+1:41  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+1:47  cooldown  1297761.0  Viadokuc (tank) Voracious Heart of Ula'tek
+1:53  cooldown   107574.0  Tretrarreiuc (dps) Avatar
+2:01  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+2:03  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+2:10  cooldown   115203.0  Viadokuc (tank) Fortifying Brew
+2:11  cooldown    79206.0  Kukokarnuc (healer) Spiritwalker's Grace
+2:11  cooldown     2983.0  Saedragliauc (dps) Sprint
+2:11  cooldown   108280.0  Kukokarnuc (healer) Healing Tide Totem
+2:17  cooldown   115399.0  Viadokuc (tank) Black Ox Brew
+2:18  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+2:21  cooldown   381989.0  Saedragliauc (dps) Keep It Rolling
+2:22  cooldown   108271.0  Kukokarnuc (healer) Astral Shift
+2:23  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+2:24  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+2:31  cooldown   446035.0  Tretrarreiuc (dps) Bladestorm
+2:35  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+2:36  cooldown   118038.0  Tretrarreiuc (dps) Die by the Sword
+2:40  cooldown   383013.0  Kukokarnuc (healer) Poison Cleansing Totem
+2:49  cooldown  1236616.0  Viadokuc (tank) Light's Potential
+2:50  cooldown   107574.0  Tretrarreiuc (dps) Avatar
+2:50  cooldown     5277.0  Saedragliauc (dps) Evasion
+2:51  cooldown  1295247.0  Viadokuc (tank) Concentrated Silvermoon Health Potion
+2:55  cooldown    13750.0  Saedragliauc (dps) Adrenaline Rush
+2:56  cooldown    51690.0  Saedragliauc (dps) Killing Spree
+2:57  cooldown   132578.0  Viadokuc (tank) Invoke Niuzao, the Black Ox
+3:01  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+3:03  cooldown    31224.0  Saedragliauc (dps) Cloak of Shadows
+3:15  cooldown     2983.0  Saedragliauc (dps) Sprint
+3:17  cooldown  1297761.0  Viadokuc (tank) Voracious Heart of Ula'tek
+3:18  cooldown   115399.0  Viadokuc (tank) Black Ox Brew
+3:18  cooldown  1241059.0  Viadokuc (tank) Celestial Infusion
+
+Encounter note counts
+key        n
+cooldown  81
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger   198195520    130663784   130663784       129943435      99.4       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M    k/s
+    1  Fight  0:00-3:31  241812  The Hoardmonger  129.9  613.9
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  alive    211.7
+241812  The Hoardmonger  median           1 alive  -
+
+check: health lost over the targets 130663784, damage_all 130663784, damage_players 129943435; player damage rows (amount only, absorbs and overkill excluded) 129943435
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                 begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235125  Hearty Bellow               4            0       0.0      0                           0       0
+1235129  Bonespike Slam              4            0       0.0      0                           0       0
+1234681  Ravenous Bellow             2            0       0.0      0                           0       0
+1234021  Earthshatter Slam           1            0       0.0      0                           0       0
+   1966  Feint                       0            0                0                           0       0
+   2782  Remove Corruption           0            0                0                           0       0
+   2825  Bloodlust                   0            0                0                           0       0
+   5277  Evasion                     0            0                0                           0       0
+  22812  Barkskin                    0            0                0                           0       0
+  31224  Cloak of Shadows            0            0                0                           0       0
+  61336  Survival Instincts          0            0                0                           0       0
+  97462  Rallying Cry                0            0                0                           0       0
+  98008  Spirit Link Totem           0            0                0                           0       0
+ 108271  Astral Shift                0            0                0                           0       0
+ 108280  Healing Tide Totem          0            0                0                           0       0
+ 115203  Fortifying Brew             0            0                0                           0       0
+ 218164  Detox                       0            0                0                           0       0
+ 383013  Poison Cleansing Totem      0            0                0                           0       0
+1234740  Rotten Mushroom             0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                 issued  refused              expired  reassigned  landed  missed
+   1966  Feint                       20  cooldown 17, dead 1        0           0       6       0
+   2782  Remove Corruption            3  0                          0           0       3       0
+   2825  Bloodlust                    1  cooldown 1                 0           0       1       0
+   5277  Evasion                      5  cooldown 5                 0           4       2       0
+  22812  Barkskin                     0  0                          0           0       1       0
+  31224  Cloak of Shadows             5  cooldown 5                 0           5       2       0
+  61336  Survival Instincts           1  cooldown 1                 0           0       0       0
+  97462  Rallying Cry                 1  0                          0           0       0       1
+  98008  Spirit Link Totem            3  cooldown 2                 0           0       0       1
+ 108271  Astral Shift                 1  cooldown 1                 0           0       2       0
+ 108280  Healing Tide Totem           1  0                          0           0       1       0
+ 115203  Fortifying Brew              2  cooldown 2                 0           0       2       0
+ 218164  Detox                        9  0                          0           0       9       0
+ 383013  Poison Cleansing Totem       3  busy 1                     0           0       2       0
+1234740  Rotten Mushroom             32  dead 1, range 2            0           1      29       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903ea encounter 8 --json)

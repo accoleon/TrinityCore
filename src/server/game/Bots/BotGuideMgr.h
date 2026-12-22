@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "BotGuideStepDefect.h"
+#include "ObjectGuid.h"
 #include <deque>
 #include <map>
 #include <set>

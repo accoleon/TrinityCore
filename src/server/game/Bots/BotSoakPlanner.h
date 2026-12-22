@@ -21,6 +21,7 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -59,6 +60,27 @@ namespace BotSoakPlan
     /// accepted order is kept, only while it reaches the circle at this share of its run speed in the time left.
     constexpr float TravelSlack = 0.6f;
 
+    /// One coming hit as one member will take it, its own planned defensive and the planned raid cooldown counted: one on the whole
+    /// party, or a burst of throws at random members, of which it takes the mean share.
+    struct PartyHit
+    {
+        uint32 InMs = 0;                // its first damage lands in
+        uint32 SpanMs = 0;              // ... and its last this long after it
+        float LossPct = 0.0f;           // the health it takes, % of the member's maximum (0: no hit known)
+    };
+
+    /// The damage over time a touch leaves on one member.
+    struct TouchAura
+    {
+        uint32 Aura = 0;
+        uint32 Stacks = 0;              // the stacks it carries now
+        uint32 LeftMs = 0;              // ... and until they end
+        float TickPct = 0.0f;           // what one tick of one stack takes, % of the member's maximum health
+        uint32 PeriodMs = 0;            // from tick to tick
+        uint32 DurationMs = 0;          // how long a new stack lasts
+        bool InitialTick = false;       // the first stack ticks as it comes on; one more keeps the ticks' cadence
+    };
+
     /// One member of a run party on the instance.
     struct Member
     {
@@ -73,8 +95,13 @@ namespace BotSoakPlan
         float X = 0.0f;
         float Y = 0.0f;
         float RunSpeed = 7.0f;          // yards per second
+        float HealthPct = 100.0f;
         std::vector<std::pair<uint32, uint32>> AuraStacks;  // (aura, stacks) of each aura a cast's `PreferLowAura` names
+        std::vector<PartyHit> Hits;     // the hits known to come, by their time
+        float HealPctPerSec = 0.0f;     // the healing it receives a second while the party is hurt, % of its maximum health
+        std::vector<TouchAura> Touches; // what each aura a cast's `PreferLowAura` names does to it, where it is known
 
+        TouchAura const* TouchOf(uint32 aura) const;
         /// The stacks of \a aura the member carries (0 when it is not listed).
         uint32 StacksOf(uint32 aura) const;
     };
@@ -95,7 +122,10 @@ namespace BotSoakPlan
         bool AtCaster = false;
         uint32 PreferLowAura = 0;       // the soakers with the fewest stacks of this aura are taken first (0: none)
         bool UnderImpact = false;       // an areatrigger circle a scripted impact still to land covers (`NotePendingImpact`)
+        bool Standing = false;          // the circle is on the ground already (an areatrigger), RemainingMs until it is gone
+        bool Projected = false;         // the caster has not begun it: its script's schedule names it, RemainingMs until its end
         int32 RemainingMs = 0;
+        uint32 AgeMs = 0;               // since an areatrigger circle appeared
         std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
     };
 
@@ -122,7 +152,29 @@ namespace BotSoakPlan
         uint8 MinHits = 8;
         uint32 ReactionMs = 1500;       // a soaker turns and starts this long after its order
         float MaxWalkYd = 30.0f;        // a soaker within this always reaches; a healer is never walked further
+        /// In a party of at most `TankSoakMembers` the tank clears the touch circles of a `PreferLowAura` rule one after another
+        /// (`TankCircles`): its mitigation takes most of the aura's damage, and one dispel takes every stack it gathered, where the
+        /// same stacks on four members take four. It starts at `TankSoakHealthPct` health or more.
+        uint8 TankSoakMembers = 5;
+        float TankSoakHealthPct = 50.0f;
+        uint32 TankSoakStacks = 8;      // the stacks it gathers at most, those it carries included
+        float TankSoakPace = 0.8f;      // the share of its run speed its way from circle to circle is counted at
+        uint32 TankSoakTurnMs = 300;    // ... and its turn at each
+        uint32 TankSoakSpareMs = 1500;  // it reaches a circle this long before the circle ends, or leaves it to the others
+        uint32 TankSoakHoldMs = 2000;   // with no hit known, a circle on its way is kept from the others this long after it appeared
+        /// What a yard of walk weighs beside the stacks and health of a small party's soaker (`TouchCost`).
+        float WalkCost = 0.03f;
+        /// ... and what the casts a damage dealer loses on the way weigh: one stack more at full health.
+        float DamageDealerCost = 1.0f;
+        /// ... and what the health the touch takes from it at each coming hit weighs (`TouchRisk`): this many stacks when it takes
+        /// all the member has left there, a member left under `RiskFloorPct` counted as left that much.
+        float RiskCost = 6.0f;
+        float RiskFloorPct = 10.0f;
         uint32 LateMs = 1000;           // no new soaker is ordered once the cast lands within this
+        /// A circle for the whole party (`WholeParty`) takes each member off its work only for the walk it needs: its order is
+        /// given once the cast's end is no further away than that walk (`WalkInMs`) and this.
+        uint32 WholeSlackMs = 1000;
+        float WholeStandShare = 0.6f;   // ... counted to this share of the radius, not to the edge
         /// An areatrigger circle under a pending impact gets its first soaker once the impacts are over, or once this
         /// little of it is left: a soaker does not walk through the impacts still landing round it while it has time.
         uint32 ImpactHoldMs = 6000;
@@ -130,6 +182,20 @@ namespace BotSoakPlan
         uint32 OutcomeMs = 1500;        // a cast past its end with no hit reported this long: its orders expire{no_outcome}
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
+
+    /// Whether \a cast is a circle round its caster, or one on the ground, with a soaker for each of the \a alive members (more
+    /// than one): everyone stands in it, the healer and the tank too.
+    inline bool WholeParty(Cast const& cast, uint32 alive)
+    {
+        return (cast.AtCaster || (cast.Standing && !cast.UnderImpact)) && cast.RuleSoakers > 1 && cast.RuleSoakers >= alive;
+    }
+    /// The time \a member needs from its order until it stands well inside the circle of \a cast.
+    uint32 WalkInMs(Member const& member, Cast const& cast, Config const& config);
+
+    /// Whether a circle the whole party stands in (\a whole: round its caster, with a soaker for each of the \a alive members)
+    /// keeps the party out of \a cast's circle: a soaker of that one would stand outside the whole party's while it counts.
+    bool KeptOut(Cast const& cast, Cast const& whole, uint32 alive, Config const& config);
+    bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config);
 
     /// One cast the lane tracks: its key, when it lands and whether its hit was reported.
     struct Tracked
@@ -144,9 +210,29 @@ namespace BotSoakPlan
         uint32 ResolvedMs = 0;
     };
 
+    /// The key a cast not begun yet is planned under (`Cast::Projected`): one per cast of its caster's schedule.
+    struct Projection
+    {
+        ObjectGuid Caster;
+        uint32 Spell = 0;
+        ObjectGuid Key;
+        uint32 LandMs = 0;
+    };
+
+    /// A member still collecting touch circles, a tank on its way through several or any member with an order on one: the aura they leave
+    /// on it, and when it reaches the last one on its way.
+    struct Gathering
+    {
+        ObjectGuid Bot;
+        uint32 Aura = 0;
+        uint32 UntilMs = 0;
+    };
+
     /// The soak lane's own state: the casts it tracks and the parties the last plan covered.
     struct State
     {
+        std::vector<Gathering> Gatherers;       // bot-state: owner State
+        std::vector<Projection> Projections;    // bot-state: owner State
         std::vector<Tracked> Casts;             // bot-state: owner State
         std::vector<ObjectGuid> Parties;        // bot-state: owner State
     };
@@ -178,10 +264,22 @@ namespace BotSoakPlan
         std::vector<Tracked> const& Casts() const { return _state.Casts; }
         Order* Find(uint64 id);
 
+        /// The key of \a caster's coming cast of \a spell that ends at \a landMs: the one it had on the last tick while its
+        /// time moved by less than `SameProjectionMs`, else \a fresh.
+        ObjectGuid ProjectionKey(ObjectGuid caster, uint32 spell, uint32 landMs, ObjectGuid fresh);
+        /// \a caster began the cast of \a spell: its next one is another projection.
+        void EndProjection(ObjectGuid caster, uint32 spell);
+        static constexpr uint32 SameProjectionMs = 5000;
+        /// The last circle's own aura, and the next circle a caster still at it makes, come within this.
+        static constexpr uint32 GatherGraceMs = 1200;
+
         /// The open (unfired or fired) soak order \a bot holds, null when none.
         Order const* OpenOrderOf(ObjectGuid bot) const;
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
+        /// Whether \a bot still collects circles that leave \a aura on it.
+        bool Gathers(ObjectGuid bot, uint32 aura, uint32 nowMs) const;
+        void SetGathering(std::vector<Gathering> gathering) { _state.Gatherers = std::move(gathering); }
         /// Whether \a caster's cast \a castId is a cast the lane tracks and has not resolved.
         bool Tracks(ObjectGuid caster, ObjectGuid castId) const;
 
@@ -204,10 +302,56 @@ namespace BotSoakPlan
         State& _state;
     };
 
+    /// What a touch costs \a member at \a distance from the circle: the stacks of \a aura it would carry over the square of its
+    /// health, and the walk. The lowest goes: a hurt member takes a circle only from one that carries far more stacks.
+    float TouchCost(Member const& member, uint32 aura, float distance, Config const& config);
+
+    /// The lowest health (% of its maximum, negative: dead by that much) \a member has while each of its `Hits` lands, the healing it
+    /// receives, the hits before it and the stacks of \a aura it carries counted. With \a touchMs it steps on a circle in that time:
+    /// the new stack makes every one it carries last anew.
+    std::vector<float> LowestAtHits(Member const& member, uint32 aura, std::optional<uint32> touchMs);
+
+    /// The lowest of `LowestAtHits`; the member's health with no hit known.
+    float LowestAtHit(Member const& member, uint32 aura, std::optional<uint32> touchMs);
+
+    /// What stepping on a circle in \a touchMs costs \a member at its coming hits, in the stacks of `TouchCost`: for each the health the
+    /// touch takes from it there against what it has left there with it. 0 with no hit known, or when the touch is over and healed by then.
+    float TouchRisk(Member const& member, uint32 aura, uint32 touchMs, Config const& config);
+
+    /// What the stacks \a member carries of \a aura cost it at its coming hits, in the same measure: what a cure now spares it.
+    float CarryRisk(Member const& member, uint32 aura, Config const& config);
+
+    /// The time \a member needs to the edge of \a cast's circle at its full run speed.
+    uint32 WalkMs(Member const& member, Cast const& cast);
+
+    /// When \a member best steps on \a cast's circle: as soon as it is there, or once a hit is over that the touch would tick into,
+    /// when that costs it less and the circle still stands long enough. \a risk: the `TouchRisk` of it.
+    uint32 BestTouchMs(Member const& member, Cast const& cast, Config const& config, float& risk);
+
+    /// One circle on a tank's way.
+    struct TankStep
+    {
+        Cast const* Circle = nullptr;
+        uint32 ArriveMs = 0;            // when it reaches it, the circles before it counted
+    };
+
+    /// The circles of \a casts that \a tank reaches one after another, the nearest first, each `TankSoakSpareMs` before it ends;
+    /// \a walkingTo is the circle it already has an order for (null: none). At most `TankSoakStacks` with those it carries.
+    std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config);
+
+    /// Whether \a step, not the tank's next one, stays kept for it: \a other (null: nobody else can take it) could still reach the
+    /// circle should the tank not come.
+    bool TankKeeps(TankStep const& step, Member const* other, Config const& config);
+
     /// The new orders: for each cast of the snapshot the lane has not resolved, enough orders that its open orders reach
     /// `HitsFor` (see the namespace). The members the pull plan assigned (`Cast::Planned`) that reach the circle are taken
-    /// before the others, then (a cast with `PreferLowAura`) the fewest stacks of that aura first, nearest first within each; another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order carries its id in `Replaces` and its attempt + 1.
-    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config);
+    /// before the others, then (a cast with `PreferLowAura`) the fewest stacks of that aura first, nearest first within each. In a small
+    /// party the tank's own circles go to it, each kept for it as long as another member could still reach it (`TankKeeps`; with no hit
+    /// known `TankSoakHoldMs`), the others to the lowest `TouchCost` and `TouchRisk` together, at the time that costs that member least
+    /// (`BestTouchMs`). Another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order
+    /// carries its id in `Replaces` and its attempt + 1.
+    /// \a gathering (when given) receives the members still collecting circles.
+    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Gathering>* gathering = nullptr);
 }
 
 #endif // TRINITYCORE_BOT_SOAK_PLANNER_H

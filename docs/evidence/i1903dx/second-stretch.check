@@ -1,0 +1,19 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_10_world_den_of_nalorakk_second_stretch.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND guid BETWEEN 11000642 AND 11000645 AND position_z BETWEEN -27.5 AND -27.3" == 4
+db world "SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1),' ',ROUND(position_z,2)) FROM creature WHERE guid=12195066" == "4509.5 -5476.5 99.78"
+db world "SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1),' ',ROUND(position_z,2)) FROM creature WHERE guid=12195008" == "4219.6 -5491.6 70.61"
+db world "SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1)) FROM creature WHERE guid=12195000" == "4182.6 -5478.8"
+db world "SELECT CONCAT(ROUND(position_x,1),' ',ROUND(position_y,1),' ',ROUND(position_z,2)) FROM creature WHERE guid=12195048" == "4336.8 -5641.3 73.53"
+db world "SELECT COUNT(*) FROM creature c JOIN creature_addon a ON a.guid=c.guid JOIN waypoint_path p ON p.PathId=a.PathId WHERE c.guid IN (12195065,12195069) AND c.MovementType=2 AND p.Flags=1" == 2
+db world "SELECT COUNT(*) FROM waypoint_path_node WHERE PathId IN (24186900,24187600)" == 14
+db world "SELECT COUNT(*) FROM creature_formations WHERE leaderGUID=12195069 AND groupAI=515" == 2
+db world "SELECT CONCAT(ROUND(DamageModifier,2),' ',StaticFlags4) FROM creature_template_difficulty WHERE Entry=245148 AND DifficultyID=8" == "2 512"
+db world "SELECT ROUND(DamageModifier,2) FROM creature_template_difficulty WHERE Entry=245143 AND DifficultyID=8" == 2.4
+db world "SELECT flags_extra&0x800 FROM creature_template WHERE entry=245143" == 2048
+db world "SELECT CONCAT(action_type,' ',action_param1,' ',action_param3,' ',target_type) FROM smart_scripts WHERE entryorguid=245146 AND source_type=0 AND id=2" == "86 1311572 29 2"
+db world "SELECT GROUP_CONCAT(CONCAT(event_param1,'-',event_param2,'/',event_param3,'-',event_param4) ORDER BY id SEPARATOR ' ') FROM smart_scripts WHERE entryorguid=241869 AND source_type=0" == "11900-16200/28300-30500 5800-10600/17000-24200"
+db world "SELECT GROUP_CONCAT(CONCAT(event_param1,'-',event_param2,'/',event_param3,'-',event_param4) ORDER BY id SEPARATOR ' ') FROM smart_scripts WHERE entryorguid=245139 AND source_type=0" == "0-900/2800-4000 6300-20500/25500-28000"
+db "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8 AND pull=16" == 15
+db "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8 AND pull=18" == 6
+db "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8 AND pull=26 AND spawn_id IN (11000460,12197000,12197001,12197002,12197003)" == 5
+db "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8 AND pull=28 AND spawn_id=12190001" == 1

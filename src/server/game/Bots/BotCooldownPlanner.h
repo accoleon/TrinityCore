@@ -21,6 +21,7 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -61,6 +62,7 @@ namespace BotCooldownPlan
         uint32 DriverSpell = 0;         // the boss cast of a raid cooldown window (0: group deadly)
         uint32 StartMs = 0;
         uint32 EndMs = 0;               // a group-deadly window: the last time the count was reached plus the hold
+        bool Overwhelmed = false;       // the party dies through the group cooldown it has: a further one answers the window
         ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`): the first choice when it can act
     };
 
@@ -73,6 +75,7 @@ namespace BotCooldownPlan
         uint32 EffectMs = 0;            // how long its effect lasts on the party
         bool Raid = false;              // a row of the spell reads `raid_cooldown_window`
         bool Deadly = false;            // a row of the spell reads `deadly_count`
+        bool Held = false;              // the sequence plan holds it for a later window: another ready one goes first
     };
 
     /// One member that may be ordered.
@@ -145,10 +148,12 @@ namespace BotCooldownPlan
         /// Whether \a party has a window open at the last plan, and whether every one of them found no candidate.
         bool OpenWindow(ObjectGuid party, bool& noCandidate) const;
         /// Whether \a party's window \a key has an order that is open or was fired (landed or missed: the cooldown is spent).
-        bool WindowServed(ObjectGuid party, uint64 key) const;
+        bool WindowServed(ObjectGuid party, uint64 key, bool overwhelmed = false) const;
         /// Whether a group cooldown of \a party is open or still running its effect at \a nowMs (an open order, or one
         /// fired - an own cast included - less than its effect's length ago).
-        bool EffectRunning(ObjectGuid party, uint32 nowMs) const;
+        bool EffectRunning(ObjectGuid party, uint32 nowMs, bool overwhelmed = false) const;
+        /// Whether \a bot cast a group cooldown (on an order or its own) less than \a withinMs before \a nowMs.
+        bool FiredWithin(ObjectGuid bot, uint32 withinMs, uint32 nowMs) const;
 
     private:
         BotOrder::Board& _board;
@@ -161,13 +166,42 @@ namespace BotCooldownPlan
     {
         uint64 Key = 0;                 // the boss and its event, stable while the event is pending
         ObjectGuid Party;
+        ObjectGuid Caster;              // the boss that casts it
         uint32 DriverSpell = 0;         // the boss cast that leads to it
         uint32 StartMs = 0;             // when the damage (or the rule's window) begins
         uint32 EndMs = 0;
         float Weight = 1.0f;            // the expected damage on one member inside the window (`WindowDamage`)
+        uint8 Need = 1;                 // the raid cooldowns the window takes: more than one when its damage is heavy against the party's projected health
+        float Projected = 0.0f;         // the living members' mean health projected at its start (`ProjectWindows`; 0: not projected)
+        bool Fresh = false;             // met at full health before any raid damage of the pull and outlived on it: it takes no raid cooldown
         ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`), and its planned cooldown
         uint32 PlannedSpell = 0;
+        int32 DamageMs = -1;            // from its first hit to its last, when its hits are declared; -1: the damage spans the window
+        float Cover = 0.0f;             // the mean share of its damage the own defensives planned for it take from the members but the tank
+        bool Expected = false;          // a repeat of a pending event the boss has not scheduled yet (`ExpectedRepeats`)
     };
+
+    /// How often a boss event that leads to a raid damage window comes back, read from the times it was due.
+    struct EventRepeat
+    {
+        uint32 DueMs = 0;
+        uint32 EveryMs = 0;             // 0: it came once so far
+    };
+
+    /// The event is due at \a dueMs: a due time after one that has passed is its next turn and gives the repeat; any other
+    /// change moves the turn still ahead.
+    void NoteEventDue(EventRepeat& repeat, uint32 dueMs, uint32 nowMs, uint32 sameEventMs);
+
+    /// The time the boss lives from now at the rate it has lost health: \a health left, \a lost in \a elapsedMs. 0 while
+    /// \a elapsedMs is under \a settleMs or it lost nothing.
+    uint32 FightLeftMs(uint64 health, uint64 lost, uint32 elapsedMs, uint32 settleMs);
+
+    /// The later turns of \a window's event, one each \a everyMs, that are over \a leftMs from \a nowMs at the latest: a
+    /// cooldown kept for one the boss does not live to is lost. They carry the window's damage and are `Expected`; at most
+    /// `MaxExpectedRepeats`. None with a repeat no longer than the window.
+    std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs);
+
+    constexpr uint32 MaxExpectedRepeats = 12;
 
     /// One spell of a boss event that leads to a raid damage window, and what the learned damage store holds for it.
     struct WindowSpell
@@ -186,20 +220,105 @@ namespace BotCooldownPlan
     /// in it and a hit spell counts only with a learned cast of its own. Every spell counts once.
     float WindowDamage(std::vector<WindowSpell> const& spells, uint32 windowMs);
 
+    /// The expected damage on one member of a cast its boss declares: \a hits of \a hitDamage each, lowered to \a share, what
+    /// the script's own protection leaves of it. At least 1.
+    float DeclaredDamage(float hitDamage, float share, uint32 hits);
+
+    /// A member a window's hit may be weighed on.
+    struct Weighable
+    {
+        bool Alive = false;
+        bool Tank = false;
+        bool Aimed = false;     // the cast is aimed at this member: the boss's victim, or the unit the script names
+    };
+
+    /// The member a hit is weighed on (its index): the living one the cast is aimed at, else (a hit on the party) the first
+    /// living one that is not the tank, whose reductions stand for the party's; none with no such member.
+    std::optional<std::size_t> HitMember(std::vector<Weighable> const& members);
+
+    /// Whether a window's turn due \a dueMs is being cast and still to land at \a landMs, with none of \a lands the same moment: the boss
+    /// schedules an event's next turn as its cast begins, so the turn in the air is not among the pending ones.
+    bool StillLanding(uint32 dueMs, uint32 landMs, std::vector<uint32> const& lands, uint32 nowMs, uint32 sameEventMs);
+
+    /// Whether the reactive group-deadly window waits: a window the party meets at full health (\a fresh: start, end) is ahead or
+    /// running and no member would die now (its lowest health \a lowPct is above \a dieNowPct).
+    bool ReactiveHeld(std::vector<std::pair<uint32, uint32>> const& fresh, float lowPct, float dieNowPct, uint32 nowMs);
+
+    /// What a party's living members lose now, outside a boss encounter's plan.
+    struct Pressure
+    {
+        float LostPct = 0.0f;           // the health really lost in the last 5 s, percent of each member's maximum, summed
+        float LowPct = 100.0f;          // the lowest member's health percent
+        uint32 Dying = 0;               // members at or under `ReserveLowPct`
+
+        void Add(float lostPct, float healthPct);
+    };
+
+    /// A gather's damage has landed once the party lost this much of a member's health in 5 s with a member at `LandedLowPct` or less.
+    constexpr float LandedLostPct = 150.0f;
+    constexpr float LandedLowPct = 80.0f;
+    /// A member spends its next group cooldown this long after its last one at the earliest, while fewer than `ReserveDying` members
+    /// are at `ReserveLowPct` or less.
+    constexpr uint32 ReserveMs = 45000;
+    constexpr float ReserveLowPct = 40.0f;
+    constexpr uint32 ReserveDying = 2;
+    /// One cooldown does not hold the party: it loses this much of a member's health in 5 s with a member at `ReserveLowPct` or less.
+    constexpr float OverwhelmedLostPct = 300.0f;
+    /// How long a group cooldown just cast is given in such a party before the next one: the span the loss is counted over.
+    constexpr uint32 OverwhelmedMs = 5000;
+
+    /// Whether a party's group cooldown answers health being lost: a projection alone counts every creature of a gather at its full
+    /// melee before its first hit. A member at `ReserveLowPct` or less is loss enough.
+    bool DamageLanded(Pressure const& pressure);
+
+    /// Whether a party dies through the group cooldown it has: neither the reserve nor a running effect keeps the next one back.
+    bool Overwhelmed(Pressure const& pressure);
+
+    /// Whether \a bot's next group cooldown is left for later in the fight: it cast one less than `ReserveMs` ago and the party does
+    /// not need both at once.
+    bool KeptInReserve(Lane const& lane, ObjectGuid bot, Pressure const& pressure, uint32 nowMs);
+
+    /// The healing one member other than the tank receives a second, its own included: its part of \a partyHeal (what the \a alive
+    /// members can give one another a second when all of them need it) and \a ownHealing (what the others heal themselves a second,
+    /// together). 0 with no member alive.
+    float MemberHealPerSec(double partyHeal, double ownHealing, uint32 alive);
+
+    /// What the living members bring to a window they meet at full health, beside their health: their mean absorb (\a Absorb) and
+    /// the mean share of its damage their own ready defensives take away (\a Cover, 0 to 1).
+    struct OwnGuard
+    {
+        float Absorb = 0.0f;
+        float Cover = 0.0f;
+        float HealPerSec = 0.0f;        // the least healing each receives a second while the whole party is hurt
+    };
+
+    /// Projects the living members' mean health at each window's start: \a meanHealth now, the healing a member receives
+    /// (\a healPerSec) up to \a meanMax between windows, less each earlier window's expected damage (`Weight`). A window
+    /// projected at \a fullShare of \a meanMax or more while \a met is false (no raid damage window of the pull landed yet)
+    /// is `Fresh` when it is the first of them, unless the damage \a guard leaves is the members' health, absorbs and the healing
+    /// they receive while it lands or more (`DamageMs`: what comes after the last hit saves nobody). `Need` is 2
+    /// where the window's damage is \a heavyShare of its projected health or more. An `Expected` window is never `Fresh`.
+    void ProjectWindows(std::vector<UpcomingWindow>& windows, float meanHealth, float meanMax, float healPerSec, uint32 nowMs,
+        bool met, float fullShare, float heavyShare, OwnGuard const& guard = {});
+
     /// One row of a pull's sequence plan: which healer spends which raid cooldown on which upcoming window.
     struct PlanRow
     {
         uint64 WindowKey = 0;
         ObjectGuid Party;
+        ObjectGuid Caster;
         uint32 DriverSpell = 0;
         uint32 StartMs = 0;
         uint32 EndMs = 0;
         float Weight = 1.0f;
+        float Projected = 0.0f;
         ObjectGuid Bot;
         std::string BotName;
         uint32 Spell = 0;
         uint32 RecoveryMs = 0;
         uint32 EffectMs = 0;
+        int32 DamageMs = -1;            // `UpcomingWindow::DamageMs`
+        float Cover = 0.0f;             // `UpcomingWindow::Cover`
     };
 
     /// Where a sequence plan row stands: planned (its order not issued yet), issued (its order is on the board), fired
@@ -235,11 +354,30 @@ namespace BotCooldownPlan
     /// row's order is due (`StartMs - leadMs`). A cooldown the bot holds no planned row of is free.
     bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
 
-    /// The sequence plan of the upcoming windows: one raid cooldown per window, never two. The windows are taken
-    /// heaviest first (then the earliest); each takes, among the living healers of its party with a raid cooldown
-    /// (`Cooldown::Raid`) that is ready when its order is issued (`StartMs - leadMs`, not before \a nowMs) and is not
-    /// planned into another window closer than its recovery, the healer with the fewest rows so far (in turn across the
-    /// healers), then the strongest cooldown (the longest recovery), then the name. \a fixed rows (already issued or
+    /// Whether an open window of \a caster at \a startMs is an event a row of the plan answers, or has answered: a row for the same
+    /// caster within \a sameEventMs of it, whatever its spell. A boss that takes one of several spells for an event may cast another
+    /// one than the plan read; another creature's window at the same moment is an event of its own.
+    bool AnsweredByPlan(std::vector<PlanEntry> const& sequence, ObjectGuid caster, uint32 startMs, uint32 sameEventMs);
+
+    /// A raid cooldown cast this long after its window's start still serves it: the hit has landed, what follows it has not.
+    constexpr uint32 ServeLateMs = 3000;
+    /// How many choices the plan tries when it deals the cooldowns of the covered windows again.
+    constexpr uint32 MaxDealSteps = 2000;
+
+    /// The sequence plan of the upcoming windows: one raid cooldown per window, or up to `UpcomingWindow::Need` (each from
+    /// another member) for a heavy one, the further ones only after every window had its first. A `Fresh` window takes none. With
+    /// `Expected` windows in \a windows the plan covers the fight: a window is as dangerous as what it takes from its projected
+    /// health once the members' own defensives planned for it (`Cover`) have taken their share, however far under 0 that is. The
+    /// worst goes first, so an earlier window gets a cooldown only when it is back for the worse one after it. Windows within a
+    /// tenth of the fullest projected health of each other, counted from the worst, are equal: of these the earliest goes first,
+    /// since the party meets a later one only if it lives through the earlier. Each takes the cooldown that is back soonest, which
+    /// can serve a later window too; a window left with none has the cooldowns of the ones before it dealt again, so that all of them
+    /// and this one get one, where such a deal exists (searched for `MaxDealSteps` choices).
+    /// The windows are taken
+    /// nearest lethal first (the lowest projected health less the expected damage, then the earliest); each takes, among the living members of its party with a raid cooldown
+    /// (`Cooldown::Raid`) that is ready when its order is issued (`StartMs - leadMs`, not before \a nowMs) or `ServeLateMs` after
+    /// the window's start at the latest, its recovery from its other planned uses included, the healer with the fewest rows so far (in turn across the
+    /// members), then a healer, then the strongest cooldown (the longest recovery, then the longest effect), then the name. \a fixed rows (already issued or
     /// fired) hold their cooldowns and are not planned again. A window no cooldown is ready for gets no row; a window that
     /// overlaps a planned row's window, or that row's cooldown's effect from its order's fire, gets no row of its own.
     /// A window the pull plan assigned (`UpcomingWindow::Planned`) takes that healer first when it is alive and has a raid
@@ -249,7 +387,7 @@ namespace BotCooldownPlan
 
     /// The new orders: for each open window that no order serves and no group cooldown's effect covers, one order to the
     /// best candidate - a party member whose rotation casts a group cooldown for the window's kind, ready now, holding no
-    /// other open order and not failed on this window before. Healers rank first; among a rank the cooldown that comes
+    /// other open order and not failed on this window before. A cooldown the sequence plan holds for later (`Held`) ranks last. Healers rank first; among a rank the cooldown that comes
     /// back soonest is spent, so the longer ones are kept for the next window; then the member ordered least recently.
     /// A member holding an unfired tactic or external order is busy (`BotOrder::BusyForOtherKind`). The member the pull plan
     /// assigned to the window (`Window::Planned`) ranks before every other candidate.

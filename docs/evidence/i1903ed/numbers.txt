@@ -1,0 +1,7 @@
+run | parties | first cast median (worst), ours | first cast median (worst), rule | casts ours/rule | haste gain M ours/rule | fights ready and unused | first casts with 3+ potions within 10 s
+i1903df run 2 | 9 | 30 (187) | 29 (31) | 15 / 24 | 273 / 458 | 50 | 6
+i1903df run 3 | 9 | 89 (293) | 28 (31) | 14 / 15 | 224 / 287 | 21 | 2
+i1903dg run 2 | 9 | 95 (206) | 29 (31) | 9 / 9 | 190 / 143 | 9 | 0
+i1903dg run 3 | 9 | 29 (31) | 28 (32) | 9 / 9 | 225 / 226 | 0 | 9
+i1903dg run 5 | 18 | 29 (75) | 28 (75) | 23 / 23 | 530 / 545 | 17 | 18
+i1903dg run 6 | 18 | 30 (32) | 30 (33) | 18 / 18 | 442 / 440 | 0 | 18

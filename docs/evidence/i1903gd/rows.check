@@ -1,0 +1,6 @@
+# The damage block of the party's Restoration Shaman is in the row the server loaded, the block's four rows carry one condition, and the boot is clean.
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 264 AND rotation LIKE '%has_aura(77762) and count(party_members, alive and (projected_hp_pct < 70 or hp_pct <= 60 or (role != tank and projected_hp_pct < 85))) == 0 and party_hit_ms(25) < 0%-> cast 51505 victim%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 264 AND rotation LIKE '%when knows(33697) and ready(33697)%-> cast 33697 self%'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName = 'spell_sha_lava_crit_chance'" >= 1
+log "did not pass Validate|failed Validate" == 53
+log "Missing name" == 0

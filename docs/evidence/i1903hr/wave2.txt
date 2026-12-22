@@ -1,0 +1,36 @@
+== sa: log ends 151 s after the key
+   begins 2 [8.2, 81.0] repeated within 1 s 0
+   regroup [14.6, 82.4] stand [14.9, 82.7]
+   plans [(8.2, 5, 'iasa'), (81.0, 3, 'iasa')]
+   tags Counter({'tag': 5, 'tag_cast': 4, 'tagged': 3, 'tag_late': 1, 'tag_done': 1}) casts at [13.2, 83.7, 84.5, 85.3]
+   pulls or damage in the countdown: 0
+   tank walks 13 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 2 percent
+   speed casts: [(8.2, 106898, 'begin'), (8.2, 109132, 'walk_out'), (12.0, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.2, 109132, 61, 'ok'), (10.9, 109132, 25, 'landing_los'), (12.0, 109132, 67, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 113 s (30 s after the second stand):
+   way rows Counter({'hold': 1, 'walks_on': 1})
+   floor rows Counter()
+   open_refused [(('rotation_area', 'healer', 188443), 1)]
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.4, 'called', 'waits', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== sb: log ends 139 s after the key
+   begins 2 [8.3, 77.3] repeated within 1 s 0
+   regroup [13.3, 79.1] stand [13.9, 80.8]
+   plans [(8.3, 5, 'iasb'), (77.3, 3, 'iasb')]
+   tags Counter({'tag': 3, 'tag_cast': 2, 'tagged': 1, 'tag_late': 1, 'tag_done': 1}) casts at [13.2, 79.1]
+   pulls or damage in the countdown: 0
+   tank walks 15 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 7 percent
+   speed casts: [(8.3, 106898, 'begin'), (8.3, 109132, 'walk_out'), (11.0, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.3, 109132, 63, 'ok'), (11.0, 109132, 78, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 111 s (30 s after the second stand):
+   way rows Counter({'back': 1, 'moved': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.7, 'called', 'waits', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []

@@ -1,0 +1,8 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_10_characters_bot_walk_pace.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name LIKE '%_characters_bot_walk_pace.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name LIKE '%spike_winter.sql'" == 1
+db characters "SELECT COUNT(DISTINCT pull) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8" == 27
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND difficulty_id=8" == 101
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE spawn_id IN (12195014,12195047,12195048,12195049,12195091,12195092)" == 0
+log Server.log "Loaded 22 bot walk abilities \(0 refused\)" == 1
+log Server.log "Missing name" == 0

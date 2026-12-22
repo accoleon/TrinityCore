@@ -1,0 +1,231 @@
+
+== ub 327.7 Feral
+   -0.04 damage/done (4233, -5064) {"spell": 1286970, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6726, "g": "0000AA"}
+   -0.04 damage/done (4233, -5064) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 12248, "g": "0000A6"}
+   -0.04 damage/done (4233, -5064) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 12248, "g": "0000AD"}
+   -0.04 damage/done (4233, -5064) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 12248, "g": "0000AA"}
+   -0.04 damage/done (4233, -5064) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 12248, "g": "0000A9"}
+   -0.04 damage/done (4233, -5064) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 5771, "g": "000098"}
+   -0.04 encounter/move_ability (4233, -5064) {"spell": 252216, "kind": "self_speed"}
+   -0.04 rotation/engage (4233, -5064) {}
+   0.15 damage/done (4229, -5064) {"spell": 285381, "target": "Snake", "target_entry": 254923, "kind": "spell", "amount": 16, "g": "0000A0"}
+
+== uc 349.4 Feral
+   -0.02 damage/done (4237, -5063) {"spell": 1286970, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6862, "g": "0000AA"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7850, "g": "0000A6"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7850, "g": "0000AA"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310088, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 7850, "g": "000098"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 12494, "g": "0000A6"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 12494, "g": "0000AD"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 5887, "g": "0000AA"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 5887, "g": "0000A9"}
+   -0.02 damage/done (4237, -5063) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 12494, "g": "000098"}
+   -0.02 encounter/move_ability (4237, -5063) {"spell": 252216, "kind": "self_speed"}
+   -0.01 rotation/engage (4237, -5063) {}
+   -0.01 rotation/cast (4237, -5063) {"spell": 5217, "what": "moving_cast"}
+   0.03 controller/order (4236, -5063) {"spell": 0, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "target", "state": "issued", "role": "guard", "g": "173"}
+   0.04 controller/order (4236, -5063) {"spell": 0, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "target", "state": "accepted", "role": "guard", "g": "173"}
+   0.04 target/assist (4236, -5063) {"target": "Curious Yearling", "what": "drop", "reason": "it switches to 'Earthwhisper Tender' (entry 241814)"}
+   0.04 target/assist (4236, -5063) {"target": "Earthwhisper Tender", "what": "attack", "reason": "the controller's guard order 186"}
+   0.29 rotation/cast_verified (4231, -5064) {"spell": 5217, "target": "Tuflashoruc", "target_entry": 0, "read_ms": 300}
+
+== ud 200.8 Feral
+   0.01 damage/done (4236, -5064) {"spell": 1286970, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6862, "g": "0000AA"}
+   0.01 damage/done (4236, -5064) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7850, "g": "0000A6"}
+   0.01 damage/done (4236, -5064) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7850, "g": "0000AA"}
+   0.01 damage/done (4236, -5064) {"spell": 1310088, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 7850, "g": "000098"}
+   0.01 damage/done (4236, -5064) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 12494, "g": "0000A6"}
+   0.01 damage/done (4236, -5064) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 12494, "g": "0000AD"}
+   0.01 damage/done (4236, -5064) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 12494, "g": "0000AA"}
+   0.01 damage/done (4236, -5064) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 5887, "g": "0000A9"}
+   0.01 damage/done (4236, -5064) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 5887, "g": "000098"}
+   0.01 encounter/move_ability (4236, -5064) {"spell": 252216, "kind": "self_speed"}
+   0.01 rotation/cast (4236, -5064) {"spell": 5217, "what": "moving_cast"}
+   0.02 rotation/engage (4236, -5064) {}
+   0.02 damage/done (4236, -5064) {"spell": 285381, "target": "Snake", "target_entry": 254923, "kind": "spell", "amount": 16, "g": "0000A0"}
+   0.02 rotation/cast (4236, -5064) {"spell": 285381, "what": "moving_cast"}
+   0.33 rotation/cast_verified (4230, -5065) {"spell": 5217, "target": "Tuflashorud", "target_entry": 0, "read_ms": 320}
+   0.33 rotation/cast_verified (4230, -5065) {"spell": 285381, "target": "Curious Yearling", "target_entry": 241809, "read_ms": 312}
+
+== uf 335.9 Feral
+   0.04 damage/done (4233, -5065) {"spell": 1286970, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7156, "g": "0000AA"}
+   0.04 damage/done (4233, -5065) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6140, "g": "0000A6"}
+   0.04 damage/done (4233, -5065) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 6140, "g": "0000AD"}
+   0.04 damage/done (4233, -5065) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6140, "g": "0000AA"}
+   0.04 damage/done (4233, -5065) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 6140, "g": "0000A9"}
+   0.04 damage/done (4233, -5065) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 6140, "g": "000098"}
+   0.04 encounter/move_ability (4233, -5065) {"spell": 106898, "kind": "group_speed"}
+   0.05 rotation/engage (4233, -5065) {}
+
+== uf 189.0 Resto
+   -0.61 target/assist (4299, -5057) {"target": "Curious Yearling", "what": "attack", "reason": "the anchor's victim"}
+   -0.3 rotation/engage (4299, -5057) {}
+   -0.25 rotation/cast_unverified (4299, -5057) {"spell": 108287}
+   -0.04 damage/done (4299, -5057) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 4133, "g": "0000A8"}
+   -0.04 damage/done (4299, -5057) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 4133, "g": "0000A4"}
+   -0.04 damage/done (4299, -5057) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 4133, "g": "000099"}
+   -0.03 damage/done (4299, -5057) {"spell": 188389, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 14199, "g": "0000A4"}
+   0.27 rotation/cast_verified (4299, -5057) {"spell": 470411, "target": "Curious Yearling", "target_entry": 241809, "read_ms": 304}
+
+== ub 290.6 Feral
+   0.03 damage/done (4274, -5060) {"spell": 1286970, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 7223, "g": "00004A"}
+   0.04 damage/done (4274, -5060) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 8263, "g": "00004A"}
+   0.04 encounter/move_ability (4274, -5060) {"spell": 106898, "kind": "group_speed"}
+   0.04 rotation/engage (4274, -5060) {}
+
+== tb 554.1 Feral
+   -0.66 target/assist (4155, -5104) {"target": "Thornclaw Gatherer", "what": "attack", "reason": "the anchor's victim"}
+   -0.2 rotation/engage (4155, -5104) {}
+   -0.03 damage/done (4154, -5102) {"spell": 1286970, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 6862, "g": "0000D1"}
+   -0.03 damage/done (4154, -5102) {"spell": 1310088, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 7850, "g": "0000D1"}
+   -0.03 damage/done (4154, -5102) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 5887, "g": "0000D1"}
+   -0.03 damage/done (4154, -5102) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 5887, "g": "0000CF"}
+   -0.03 damage/done (4154, -5102) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 5887, "g": "0000CE"}
+   -0.03 damage/done (4154, -5102) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 5887, "g": "0000CA"}
+   -0.03 rotation/cast (4154, -5102) {"spell": 5217, "what": "moving_cast"}
+   0.21 rotation/cast (4155, -5104) {"spell": "1822", "target": "Earthwhisper Tender", "what": "not_cast"}
+   0.21 damage/done (4155, -5104) {"spell": 1263890, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 13632, "g": "0000D1"}
+   0.21 rotation/cast (4155, -5104) {"spell": 213764, "what": "override"}
+
+== td 61.0 Feral
+   0.03 damage/done (4313, -5009) {"spell": 1286970, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 6561, "g": "000032"}
+   0.04 damage/done (4313, -5009) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 11947, "g": "000032"}
+   0.04 damage/done (4313, -5009) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 5629, "g": "000028"}
+   0.04 damage/done (4313, -5009) {"spell": 1310209, "target": "Timid Treehopper", "target_entry": 254924, "kind": "spell", "amount": 16, "g": "000023"}
+   0.04 encounter/move_ability (4313, -5009) {"spell": 252216, "kind": "self_speed"}
+   0.05 rotation/engage (4314, -5009) {}
+   0.16 rotation/cast (4316, -5011) {"spell": 5217, "what": "moving_cast"}
+
+== tf 30.2 Resto
+   -1.77 damage/done (4332, -5007) {"spell": 188389, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "periodic", "amount": 3823, "g": "000028"}
+   -1.46 rotation/cast (4332, -5009) {"spell": 188443, "target": "Thornclaw Gatherer", "what": "face_hold"}
+   -0.78 rotation/cast (4332, -5009) {"spell": 188443, "what": "face_hold_end"}
+   -0.78 encounter/move_ability (4332, -5009) {"spell": 58875, "kind": "self_speed"}
+   -0.78 rotation/cast (4332, -5009) {"spell": "1064", "what": "not_cast"}
+   -0.01 damage/done (4327, -5015) {"spell": 188389, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "periodic", "amount": 3823, "g": "000028"}
+   -0.01 damage/done (4327, -5015) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 3917, "g": "000028"}
+   -0.01 damage/done (4327, -5015) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 8150, "g": "000032"}
+   -0.01 damage/done (4327, -5015) {"spell": 1310209, "target": "Earthwhisper Tender", "target_entry": 241814, "kind": "spell", "amount": 3917, "g": "000044"}
+   -0.01 damage/done (4327, -5015) {"spell": 1310209, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 3917, "g": "00003E"}
+
+== tc 658.8 Outlaw
+   0.04 target/assist (4239, -5188) {"target": "Keen-Eyed Striker", "what": "attack", "reason": "a party member's victim"}
+   0.05 rotation/engage (4239, -5188) {}
+   0.09 damage/done (4238, -5188) {"spell": 1286970, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 7438, "g": "0000C4"}
+   0.09 damage/done (4238, -5188) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 13279, "g": "0000C4"}
+   0.09 damage/done (4238, -5188) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 13279, "g": "0000C0"}
+   0.09 damage/done (4238, -5188) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 6382, "g": "0000BF"}
+   0.1 rotation/cast (4238, -5188) {"spell": 1214909, "what": "moving_cast"}
+   0.3 cooldown/cast (4238, -5186) {"spell": 381989, "target_entry": 0}
+   0.3 rotation/cast (4238, -5186) {"spell": 381989, "what": "moving_cast"}
+   0.3 rotation/cast_unverified (4238, -5186) {"spell": 381989}
+
+== td 716.6 Feral
+   -0.02 rotation/engage (4215, -5152) {}
+   -0.02 target/assist (4215, -5152) {"target": "Keen-Eyed Striker", "what": "attack", "reason": "a party member's victim"}
+   -0.02 damage/done (4215, -5152) {"spell": 1286970, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 7223, "g": "0000BF"}
+   -0.02 damage/done (4215, -5152) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 8263, "g": "0000C4"}
+   -0.02 damage/done (4215, -5152) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 8263, "g": "0000C0"}
+   -0.02 damage/done (4215, -5152) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 8263, "g": "0000BF"}
+   -0.02 damage/done (4215, -5152) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 6197, "g": "0000C4"}
+   -0.02 damage/done (4215, -5152) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 13152, "g": "0000C0"}
+   -0.02 damage/done (4215, -5152) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 13152, "g": "0000BF"}
+   -0.02 encounter/move_ability (4215, -5152) {"spell": 106898, "kind": "group_speed"}
+   0.02 rotation/cast (4215, -5151) {"spell": 5217, "what": "moving_cast"}
+   0.28 damage/white (4215, -5148) {"spell": 0, "target_entry": 241816}
+   0.28 damage/done (4215, -5148) {"spell": 0, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "melee", "amount": 12468, "g": "0000BF"}
+   0.28 damage/done (4215, -5148) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 17537, "g": "0000C4"}
+   0.28 damage/done (4215, -5148) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 17537, "g": "0000C0"}
+   0.28 damage/done (4215, -5148) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 8263, "g": "0000BF"}
+   0.32 rotation/cast_verified (4216, -5148) {"spell": 5217, "target": "Tuflashortd", "target_entry": 0, "read_ms": 300}
+
+== te 398.4 Feral
+   -0.04 rotation/engage (4165, -5149) {}
+   -0.04 target/assist (4165, -5149) {"target": "Territorial Matriarch", "what": "attack", "reason": "chain_gather"}
+   -0.04 damage/done (4165, -5149) {"spell": 1286970, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 7338, "g": "0000E0"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310088, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 8394, "g": "0000E0"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 8394, "g": "0000DF"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 17815, "g": "0000DA"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 17815, "g": "0000D8"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 17815, "g": "0000D6"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 6295, "g": "0000E0"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6295, "g": "0000DF"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6295, "g": "0000DA"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6295, "g": "0000D8"}
+   -0.04 damage/done (4165, -5149) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 6295, "g": "0000D6"}
+   -0.04 rotation/cast (4165, -5149) {"spell": 22842, "what": "moving_cast"}
+   -0.04 damage/white (4165, -5149) {"spell": 0, "target_entry": 241808}
+   -0.04 damage/done (4165, -5149) {"spell": 0, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "melee", "amount": 6344, "g": "0000E0"}
+
+== te 751.4 Feral
+   -0.04 rotation/engage (4221, -5147) {}
+   -0.04 target/assist (4221, -5147) {"target": "Keen-Eyed Striker", "what": "attack", "reason": "a party member's victim"}
+   -0.04 damage/done (4221, -5147) {"spell": 1286970, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 6481, "g": "0000C4"}
+   -0.04 damage/done (4221, -5147) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 15735, "g": "0000C4"}
+   -0.04 damage/done (4221, -5147) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 7414, "g": "0000C0"}
+   -0.04 damage/done (4221, -5147) {"spell": 1310088, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 7414, "g": "0000BF"}
+   -0.04 damage/done (4221, -5147) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 5560, "g": "0000C4"}
+   -0.04 damage/done (4221, -5147) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 5560, "g": "0000C0"}
+   -0.04 damage/done (4221, -5147) {"spell": 1310209, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 5560, "g": "0000BF"}
+   -0.04 rotation/cast (4221, -5147) {"spell": 5217, "what": "moving_cast"}
+   -0.04 damage/white (4221, -5147) {"spell": 0, "target_entry": 241816}
+   -0.04 damage/done (4221, -5147) {"spell": 0, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "melee", "amount": 6415, "g": "0000C4"}
+   -0.03 damage/white (4221, -5147) {"spell": 0, "target_entry": 241816}
+   -0.03 damage/done (4221, -5147) {"spell": 0, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "melee", "amount": 6425, "g": "0000C4"}
+   0.09 encounter/move_ability (4220, -5147) {"spell": 106898, "kind": "group_speed"}
+   0.16 cooldown/cast (4221, -5147) {"spell": 22812, "target_entry": 0}
+   0.16 rotation/cast (4221, -5147) {"spell": 22812, "what": "moving_cast"}
+   0.16 controller/order (4221, -5147) {"spell": 22812, "spell_name": "Barkskin", "target_entry": 0, "kind": "defensive", "state": "landed", "reason": "own", "g": "159"}
+   0.26 rotation/cast_verified (4221, -5147) {"spell": 5217, "target": "Tuflashorte", "target_entry": 0, "read_ms": 300}
+
+== ua 286.0 Resto
+   -1.98 rotation/cast (4233, -5064) {"spell": 5394, "what": "moving_cast"}
+   -1.98 rotation/cast_unverified (4233, -5064) {"spell": 5394}
+   -1.58 damage/done (4230, -5065) {"spell": 188389, "target": "Curious Yearling", "target_entry": 241809, "kind": "periodic", "amount": 3941, "g": "0000AA"}
+   -1.58 damage/done (4230, -5065) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 4127, "g": "0000AA"}
+   -0.57 rotation/cast (4221, -5066) {"spell": 51505, "target": "Curious Yearling", "what": "face_hold"}
+   -0.57 rotation/cast_unverified (4221, -5066) {"spell": 51505}
+   -0.19 target/assist (4221, -5066) {"target": "Curious Yearling", "what": "drop", "reason": "it is out of the reach of the chained pull's wait point"}
+   -0.01 damage/done (4221, -5066) {"spell": 188389, "target": "Curious Yearling", "target_entry": 241809, "kind": "periodic", "amount": 8150, "g": "0000AA"}
+   -0.01 damage/done (4221, -5066) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 8587, "g": "0000A6"}
+   -0.01 damage/done (4221, -5066) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 4127, "g": "0000AA"}
+   0.0 target/assist (4221, -5066) {"target": "Curious Yearling", "what": "attack", "reason": "chain_gather"}
+
+== ud 1026.5 Arms
+   0.01 target/assist (4176, -5006) {"target": "Territorial Matriarch", "what": "attack", "reason": "pack_most_health"}
+   0.02 rotation/engage (4176, -5006) {}
+   0.02 pull/open_refused (4176, -5006) {"spell": 845, "target": "Territorial Matriarch", "kind": "rotation_area", "role": "melee", "g": "0000AC"}
+   0.02 rotation/cast (4176, -5006) {"spell": "7384", "target": "Territorial Matriarch", "what": "not_cast"}
+   0.02 rotation/cast (4176, -5006) {"spell": "12294", "target": "Territorial Matriarch", "what": "not_cast"}
+   0.02 damage/done (4176, -5006) {"spell": 1286970, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 6636, "g": "0000A3"}
+   0.02 damage/done (4176, -5006) {"spell": 1310088, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 15890, "g": "0000AC"}
+   0.02 damage/done (4176, -5006) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7591, "g": "0000AF"}
+   0.02 damage/done (4176, -5006) {"spell": 1310088, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 7591, "g": "0000A3"}
+   0.02 damage/done (4176, -5006) {"spell": 1310088, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 7591, "g": "000095"}
+   0.02 damage/done (4176, -5006) {"spell": 1310209, "target": "Timid Treehopper", "target_entry": 254924, "kind": "spell", "amount": 16, "g": "0000AB"}
+   0.02 damage/done (4176, -5006) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 5693, "g": "0000AC"}
+   0.02 damage/done (4176, -5006) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 5693, "g": "0000AF"}
+   0.02 damage/done (4176, -5006) {"spell": 1310209, "target": "Territorial Matriarch", "target_entry": 241808, "kind": "spell", "amount": 5693, "g": "0000A3"}
+   0.02 damage/done (4176, -5006) {"spell": 1310209, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 5693, "g": "000095"}
+   0.24 encounter/move_ability (4176, -5006) {"spell": 100, "kind": "target_charge"}
+
+== uf 719.0 Feral
+   -2.18 rotation/cast_verified (4155, -5042) {"spell": 5487, "target": "Tuflashoruf", "target_entry": 0, "read_ms": 304}
+   -1.73 damage/done (4155, -5038) {"spell": 1287663, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "periodic", "amount": 376, "g": "0000CA"}
+   -1.34 rotation/cast (4155, -5035) {"spell": 768, "what": "moving_cast"}
+   -1.04 rotation/cast_verified (4154, -5032) {"spell": 768, "target": "Tuflashoruf", "target_entry": 0, "read_ms": 301}
+   -0.86 damage/white (4153, -5030) {"spell": 0, "target_entry": 241813}
+   -0.86 damage/done (4153, -5030) {"spell": 0, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "melee", "amount": 5993, "g": "0000CA"}
+   -0.73 damage/done (4153, -5029) {"spell": 1287663, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "periodic", "amount": 376, "g": "0000CA"}
+   -0.19 rotation/cast (4151, -5025) {"spell": 274837, "what": "override"}
+   -0.18 damage/done (4151, -5025) {"spell": 1244079, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 3540, "g": "0000D1"}
+   -0.18 damage/done (4151, -5025) {"spell": 1244079, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 7653, "g": "0000CA"}
+   -0.09 damage/white (4151, -5025) {"spell": 0, "target_entry": 241813}
+   -0.09 damage/done (4151, -5025) {"spell": 0, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "melee", "amount": 14443, "g": "0000CA"}
+   0.01 damage/done (4151, -5025) {"spell": 1244079, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 3446, "g": "0000B5"}
+   0.01 damage/done (4151, -5025) {"spell": 1244079, "target": "Keen-Eyed Striker", "target_entry": 241816, "kind": "spell", "amount": 3388, "g": "0000B4"}
+   0.01 damage/done (4151, -5025) {"spell": 1244079, "target": "Curious Yearling", "target_entry": 241809, "kind": "spell", "amount": 3475, "g": "0000B3"}
+   0.11 rotation/cast_verified (4151, -5025) {"spell": 1243807, "target": "Thornclaw Gatherer", "target_entry": 241813, "read_ms": 301}
+   0.21 damage/done (4151, -5025) {"spell": 1244079, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 7861, "g": "0000D1"}
+   0.21 damage/done (4151, -5025) {"spell": 1244079, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "spell", "amount": 3609, "g": "0000CA"}
+   0.29 damage/done (4151, -5025) {"spell": 1287663, "target": "Thornclaw Gatherer", "target_entry": 241813, "kind": "periodic", "amount": 376, "g": "0000CA"}

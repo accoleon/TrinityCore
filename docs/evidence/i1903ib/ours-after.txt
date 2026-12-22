@@ -1,0 +1,22 @@
+gather 1: 6; median: pack 10.0, read 45 s, path 57 yd (a second 1.3), moving 51%, pools 15.5, ticks 1.0 (range 0-4), pools within 8 yd of the pack 1.8, melee in a pool 8%, melee out of reach 22%, spread 0.8, within 8 89%
+   melee casts/s 1.08 (tank moving 1.00, standing 1.08), party damage M/s 3.7; swings from behind 2.8%; directions forward 35 strafe 119 back 88; share of the party's damage taken: ticks 3.3%, throws 19.6%; tank lowest 68; with a death 0
+gather 2: 6; median: pack 11.0, read 45 s, path 44 yd (a second 1.0), moving 39%, pools 3.0, ticks 0.0 (range 0-1), pools within 8 yd of the pack 0.4, melee in a pool 1%, melee out of reach 23%, spread 1.3, within 8 89%
+   melee casts/s 1.01 (tank moving 0.89, standing 1.04), party damage M/s 2.4; swings from behind 1.8%; directions forward 27 strafe 90 back 79; share of the party's damage taken: ticks 0.6%, throws 3.4%; tank lowest 19; with a death 0
+escapes from Rotten Ground, by spec: number (a gather), casts/s in the 3 s from it against the other seconds, damage M/s the same
+   Druid-Feral          112 (9.3), seconds 15.4 a gather, casts 1.14 against 0.92, damage 1.02 against 0.77
+   Monk-Brewmaster      23 (1.9), seconds 4.9 a gather, casts 1.31 against 1.39, damage 0.51 against 0.44
+   Rogue-Outlaw         90 (7.5), seconds 15.0 a gather, casts 1.07 against 1.11, damage 0.82 against 0.73
+   Shaman-Restoration   64 (5.3), seconds 13.0 a gather, casts 0.85 against 0.78, damage 0.10 against 0.08
+   Warrior-Arms         105 (8.8), seconds 15.4 a gather, casts 1.06 against 0.99, damage 1.17 against 0.81
+stand lane rows [('gate stepping', 349), ('gate tight', 259), ('gate late', 235), ('gate gap', 137), ('step_cut:compact', 37), ('gate hazard', 23), ('gate no_pack', 21), ('compact_none', 15), ('gate busy', 9), ('ground_step', 8), ('stack_immobile', 6), ('stack_end', 5), ('gate compact', 4), ('gate no_coming', 3), ('gate no_window', 2), ('step_cut:ground', 2), ('step_cut:stack', 2), ('ground_none', 1), ('gate ground_none', 1)]
+gather 1: 6; median: pack 9.0, read 45 s, path 48 yd (a second 1.1), moving 45%, pools 15.0, ticks 0.0 (range 0-2), pools within 8 yd of the pack 2.0, melee in a pool 4%, melee out of reach 22%, spread 0.9, within 8 91%
+   melee casts/s 1.04 (tank moving 1.01, standing 1.03), party damage M/s 3.6; swings from behind 0.9%; directions forward 30 strafe 93 back 96; share of the party's damage taken: ticks 1.0%, throws 23.5%; tank lowest 74; with a death 0
+gather 2: 6; median: pack 10.0, read 45 s, path 31 yd (a second 0.9), moving 35%, pools 3.0, ticks 0.0 (range 0-1), pools within 8 yd of the pack 0.4, melee in a pool 2%, melee out of reach 21%, spread 1.6, within 8 92%
+   melee casts/s 1.00 (tank moving 0.90, standing 0.99), party damage M/s 2.6; swings from behind 5.9%; directions forward 19 strafe 77 back 59; share of the party's damage taken: ticks 0.2%, throws 2.9%; tank lowest 32; with a death 1
+escapes from Rotten Ground, by spec: number (a gather), casts/s in the 3 s from it against the other seconds, damage M/s the same
+   Druid-Feral          94 (7.8), seconds 14.2 a gather, casts 1.17 against 0.88, damage 0.98 against 0.89
+   Monk-Brewmaster      24 (2.0), seconds 5.4 a gather, casts 1.37 against 1.36, damage 0.50 against 0.48
+   Rogue-Outlaw         69 (5.8), seconds 11.2 a gather, casts 1.04 against 1.04, damage 0.77 against 0.71
+   Shaman-Restoration   56 (4.7), seconds 11.1 a gather, casts 0.91 against 0.82, damage 0.10 against 0.12
+   Warrior-Arms         74 (6.2), seconds 11.7 a gather, casts 1.01 against 0.98, damage 1.16 against 0.92
+stand lane rows [('gate tight', 312), ('gate stepping', 274), ('gate late', 188), ('gate gap', 149), ('step_cut:compact', 23), ('compact_none', 19), ('gate hazard', 17), ('gate no_pack', 16), ('ground_step', 10), ('gate no_coming', 7), ('stack_immobile', 6), ('stack_end', 5), ('gate compact', 3), ('gate busy', 3), ('step_cut:ground', 2), ('stack_caster', 2), ('stack_spot', 2), ('stack_blocked', 2), ('gate no_window', 1), ('step_cut:stack', 1), ('gate stack', 1)]

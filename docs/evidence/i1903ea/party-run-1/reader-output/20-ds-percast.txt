@@ -1,0 +1,46 @@
+$ python3 percast.py /tmp/ea1/w20/ds.sqlite 50
+-- 1-1 enemies, 3011 s
+   Rake                    199k per Rake cast (277 casts, 5.5/min), 6.2 hits
+   Swipe                    14k per Swipe cast (58 casts, 1.2/min), 0.5 hits
+   Swipe (Thrash)            0k per Swipe cast (58 casts, 1.2/min), 0.0 hits
+   Primal Wrath             24k per Primal Wrath cast (26 casts, 0.5/min), 0.5 hits
+   Rip                    2769k per Primal Wrath cast (26 casts, 0.5/min), 84.3 hits
+   Tear                    604k per Primal Wrath cast (26 casts, 0.5/min), 28.1 hits
+   Bite/Ravage             177k per Bite/Ravage cast (543 casts, 10.8/min), 1.0 hits
+   Rampant Ferocity          0k per Bite/Ravage cast (543 casts, 10.8/min), 0.0 hits
+   Dreadful Wound           38k per Bite/Ravage cast (543 casts, 10.8/min), 1.5 hits
+   Shred                    72k per Shred cast (907 casts, 18.1/min), 1.0 hits
+-- 2-3 enemies, 2325 s
+   Rake                    234k per Rake cast (298 casts, 7.7/min), 8.4 hits
+   Swipe                    60k per Swipe cast (710 casts, 18.3/min), 1.8 hits
+   Swipe (Thrash)            0k per Swipe cast (710 casts, 18.3/min), 0.0 hits
+   Primal Wrath             86k per Primal Wrath cast (337 casts, 8.7/min), 2.0 hits
+   Rip                     239k per Primal Wrath cast (337 casts, 8.7/min), 8.1 hits
+   Tear                     58k per Primal Wrath cast (337 casts, 8.7/min), 4.4 hits
+   Bite/Ravage             214k per Bite/Ravage cast (322 casts, 8.3/min), 1.5 hits
+   Rampant Ferocity        122k per Bite/Ravage cast (322 casts, 8.3/min), 1.2 hits
+   Dreadful Wound           81k per Bite/Ravage cast (322 casts, 8.3/min), 3.2 hits
+   Shred                    87k per Shred cast (73 casts, 1.9/min), 1.1 hits
+-- 4-6 enemies, 1556 s
+   Rake                    282k per Rake cast (300 casts, 11.6/min), 9.5 hits
+   Swipe                   112k per Swipe cast (421 casts, 16.2/min), 3.2 hits
+   Swipe (Thrash)            0k per Swipe cast (421 casts, 16.2/min), 0.0 hits
+   Primal Wrath            181k per Primal Wrath cast (266 casts, 10.3/min), 4.0 hits
+   Rip                     379k per Primal Wrath cast (266 casts, 10.3/min), 12.6 hits
+   Tear                     94k per Primal Wrath cast (266 casts, 10.3/min), 6.7 hits
+   Bite/Ravage             301k per Bite/Ravage cast (222 casts, 8.6/min), 2.5 hits
+   Rampant Ferocity        340k per Bite/Ravage cast (222 casts, 8.6/min), 3.4 hits
+   Dreadful Wound          183k per Bite/Ravage cast (222 casts, 8.6/min), 6.2 hits
+   Shred                    90k per Shred cast (11 casts, 0.4/min), 1.0 hits
+-- 7-99 enemies, 1507 s
+   Rake                    330k per Rake cast (409 casts, 16.3/min), 12.0 hits
+   Swipe                   176k per Swipe cast (196 casts, 7.8/min), 7.2 hits
+   Swipe (Thrash)            0k per Swipe cast (196 casts, 7.8/min), 0.0 hits
+   Primal Wrath            418k per Primal Wrath cast (260 casts, 10.4/min), 9.2 hits
+   Rip                     905k per Primal Wrath cast (260 casts, 10.4/min), 32.9 hits
+   Tear                    223k per Primal Wrath cast (260 casts, 10.4/min), 17.6 hits
+   Bite/Ravage             342k per Bite/Ravage cast (296 casts, 11.8/min), 3.6 hits
+   Rampant Ferocity        480k per Bite/Ravage cast (296 casts, 11.8/min), 8.4 hits
+   Dreadful Wound          298k per Bite/Ravage cast (296 casts, 11.8/min), 11.4 hits
+   Shred                    71k per Shred cast (8 casts, 0.3/min), 1.0 hits
+exit 0

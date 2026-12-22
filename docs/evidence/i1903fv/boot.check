@@ -1,0 +1,7 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_11_characters_bot_gather_incoming_casts.sql'" == 1
+db "SELECT other_dps FROM bot_gather_incoming WHERE entry=241814 AND key_level=24 AND source<>'learned'" == 0
+db "SELECT other_spike>600000 FROM bot_gather_incoming WHERE entry=241814 AND key_level=24 AND source<>'learned'" == 1
+db "SELECT COUNT(*) FROM bot_gather_incoming WHERE source='learned' AND entry IN (241814,241872,245139)" == 0
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241814 AND source_type=0 AND event_type=0 AND action_type=11 AND action_param1 IN (1241214,1297696)" == 2
+log "ASSERTION FAILED|Segmentation" == 0
+log "Missing name" == 0

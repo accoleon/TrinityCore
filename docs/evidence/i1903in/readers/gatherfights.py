@@ -1,0 +1,56 @@
+"""gatherfights.py: every closed capacity decision of the archives as one fight in proj/g_<set>.pkl: i1903ii's extract.py over r5 (party run 5), r6 (party run 6) and the waves ib, ie, ii, im, hx, hu. Seconds from the decision's first creature fighting."""
+import json, pickle, sqlite3, sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "i1903eu"))
+SETS = {"r5": ("p5.sqlite",(2,)), "r6": ("if.sqlite",(5,)), "ib": ("ib.sqlite",(3,4)), "ie": ("ie.sqlite",(3,)), "ii": ("ii.sqlite",(5,)), "im": ("im.sqlite",(2,)), "hx": ("hx.sqlite",(6,8)), "hu": ("hu.sqlite",(4,5)), "w1": ("in1.sqlite",(5,)), "w2": ("in2.sqlite",(7,))}
+
+
+def one(key):
+    path, runs = SETS[key]
+    c = sqlite3.connect(f"file:/home/accoleon/wowmidnight-runtime/scratch-i1903in/raw/{path}?mode=ro", uri=True)
+    out = []; P = {}; learned = {}
+    for r in runs:
+        for t, p in c.execute("select t,payload from event where run_id=? and subsystem='Group' and ((feature='pull' and type='capacity') or (feature='run' and type='keystone')) order by id", (r,)):
+            p = json.loads(p); g = p.get("group")
+            if not g: continue
+            x = P.setdefault((key, r, g), dict(start=None, level=None, rows=[]))
+            if p.get("result") == "running" and x["start"] is None: x["start"], x["level"] = t, p.get("level")
+            if p.get("result") == "incoming": learned[r, p["key_level"], p["entry"]] = (p["row_tank_dps"], p["row_other_dps"], p.get("row_other_spike"), p.get("row_other_drop"), p.get("row_spike_fights"), p.get("other_drop"))
+            if p.get("result") == "decide": p["_rows"] = {e: v for (a, k, e), v in learned.items() if a == r and k == p["key_level"]}
+            x["rows"].append((t, p))
+    byrun = {}
+    for r in runs:
+        byrun[r] = {n: int(g.rsplit("-", 1)[1], 16) for n, g in c.execute("select distinct json_extract(payload,'$.target'),json_extract(payload,'$.target_guid') from event where run_id=? and subsystem='Combat' and feature='heal' and type='done' and json_extract(payload,'$.target_guid') like 'Player%'", (r,))}
+    for k, v in P.items():
+        if not v["start"]: continue
+        dec = {}
+        for t, p in v["rows"]:
+            if p.get("result") == "decide": dec[p["seq"]] = p
+            if p.get("result") != "outcome" or p["seq"] not in dec: continue
+            t0 = t - int(p["fight_s"] * 1000); d = dec[p["seq"]]; role = {m.split(":")[0]: m.split(":")[1] for m in d["members"].split()}
+            f = dict(key=k, level=v["level"], tkey=(t0 - v["start"]) / 1000, d=d, o=p, rows=d["_rows"], role=role, taken=[], heals=[], deaths=[], life={}, done=[], hp=[])
+            def seen(u, s, e, amount=0, dead=False):
+                a = f["life"].setdefault(u, [s, s, e, 0, False]); a[0] = min(a[0], s); a[1] = max(a[1], s); a[3] += amount; a[4] |= dead
+            for n in role:
+                g = byrun[k[1]].get(n)
+                if g is None: continue
+                for tt, ty, fe, pl in c.execute("select t,type,feature,payload from event where guid=? and t between ? and ? and subsystem='Combat' and feature in ('damage','heal') and type in ('taken','done')", (g, t0 - 12000, t + 1500)):
+                    s = (tt - t0) / 1000; q = json.loads(pl)
+                    if fe == "heal" and q.get("target") in role and q.get("target_max_hp"): f["hp"].append((s, q["target"], q["target_hp"], q["target_max_hp"]))
+                    if fe == "heal": 
+                        if q["target"] in role and q["effective"]: f["heals"].append((s, n, q["target"], q["effective"]))
+                    elif ty == "taken":
+                        u = q.get("source_guid") or ""
+                        f["taken"].append((s, n, u, q["source_entry"], q["spell"], q["health_removed"] + q.get("overkill", 0), q.get("absorbed", 0), q["hp"], q["max_hp"], bool(q.get("killed")), q["damage"]))
+                        if q.get("killed"): f["deaths"].append((s, n))
+                        if u.startswith(("Creature", "Vehicle")): seen(u, s, q["source_entry"])
+                    elif (q.get("target_guid") or "").startswith(("Creature", "Vehicle")): seen(q["target_guid"], s, q["target_entry"], q.get("amount", 0), bool(q.get("killed"))); f["done"].append((s, n, q["target_guid"], q["target_entry"], q.get("amount", 0)))
+            f["taken"].sort(); f["heals"].sort(); f["deaths"].sort(); out.append(f)
+    pickle.dump(out, open(f"/home/accoleon/wowmidnight-runtime/scratch-i1903in/proj/g_{key}.pkl", "wb"))
+    return key, len(out), {l: sum(f["level"] == l for f in out) for l in {f["level"] for f in out}}
+
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor(5) as ex:
+        for x in ex.map(one, SETS): print(*x, flush=True)

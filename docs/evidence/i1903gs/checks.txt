@@ -1,0 +1,62 @@
+$ python3 stacks/active/i1903gs/tree/contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903gs/tree/sql/updates/characters/master)
+exit 0
+$ python3 stacks/active/i1903gs/tree/contrib/bots/rotation-dsl/compile_dsl.py --check-spells
+native/71_arms.dsl:81: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+native/71_arms.dsl:119: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+exit 0
+$ python3 stacks/active/i1903gs/tree/contrib/bots/rotation-dsl/dslcheck.py --check-engine
+check-engine: arity declared on 64 of 221 gate(s)
+check-engine: /home/accoleon/wowmidnight/stacks/active/i1903gs/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+exit 0
+$ tools/sql-migration/wow-sql-migration check --tree stacks/active/i1903gs/tree --stack i1903gs
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+exit 0
+$ env SRC=stacks/active/i1903gs/tree python3 tools/tests/rotation-dsl-tree.py
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+exit 0
+$ env SRC=stacks/active/i1903gs/tree python3 tools/tests/dslcheck-pool.py
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+$ env SRC=stacks/active/i1903gs/tree python3 tools/tests/dslcheck-siblings.py
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+$ env SRC=stacks/active/i1903gs/tree python3 tools/tests/dslview-kits.py
+ok    dslview expands _kits includes
+exit 0
+$ uv run --with click python3 tools/boss-event-compiler/compile_boss_events.py --scripts <tree>/src/server/scripts --check <2026_11_14_02_characters_bot_boss_event_cast.sql>
+/boss_palehoof.cpp: PalehoofMinionsBossAI
+- src/server/scripts/Outland/BlackTemple/boss_illidari_council.cpp: IllidariCouncilBossAI
+- src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp: VenomousAbyssBossAI
+- src/server/scripts/World/boss_emerald_dragons.cpp: emerald_dragonAI
+exit 0
+$ python3 tools/tests/bot-state-teardown.py --ref slice/i1903gs
+PASS  trinitycore slice/i1903gs: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+exit 0
+$ python3 tools/tests/bot-event-log-schema.py --ref slice/i1903gs
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+exit 0
+$ tools/observe/observe i1903gs check --since-boot stacks/active/i1903gs/tree/docs/evidence/i1903dt/boot.check
+PASS  5  log  0 == 0  ASSERTION|Unknown column|\[1054\]
+PASS  6  log  0 == 0  bot_gather_incoming
+check: 6 passed, 0 failed
+exit 0
+$ tools/observe/observe i1903gs check --since-boot stacks/active/i1903gs/tree/docs/evidence/i1918b/boot.check
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM conversation_template c JOIN conversati
+PASS  5  log  0 == 0  921924|85555|1240280|bot_hazard_spell_area
+check: 5 passed, 0 failed
+exit 0
+offline tests (tests/run-offline-tests.sh):
+All tests passed (747931 assertions in 599 test cases)
+
+DBErrors.log against the first boot of the slice (base revision): no new line

@@ -1,0 +1,8 @@
+{'area': 17, 'far': 10, 'walk_and_damage': 1, 'walk': 3} deaths within 60 s of them {'area': 7, 'far': 6, 'walk_and_damage': 0, 'walk': 4} per party {'va': 3, 'vb': 4, 'vc': 2, 'vd': 1, 've': 2, 'wa': 4, 'wb': 3, 'wc': 3, 'wd': 5, 'we': 1, 'wf': 3}
+first damage spell [(1310209, 4), (378597, 3), (1263908, 2), (1310088, 2), (185763, 1), (1286970, 1), (205523, 1), (271881, 1)]
+spawns [((11000501, 'area'), 4), ((12195052, 'far'), 4), ((12195069, 'far'), 3), ((12195052, 'walk'), 3), ((11000504, 'area'), 2), ((11000517, 'area'), 2), ((11000528, 'area'), 1), ((11000508, 'far'), 1), ((11000596, 'area'), 1), ((11000565, 'far'), 1)]
+  va 1680 Tretrarrei   Terra Rumbler:12195074 deaths60=4 first=[]
+  wf 2032 Tretrarrei   Frigid Mauler:12195052 deaths60=4 first=[]
+  wd 2370 Kukokarn     Glacial Revenant:12195070 deaths60=3 first=[1310209]
+  vb 2458 Tuflashor    Sentinel of Winter:12190000 deaths60=3 first=[1310088]
+walk starts by spawn [((12195052, 'walk'), 3), ((12195069, 'with damage'), 1)]

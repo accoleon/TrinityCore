@@ -28,6 +28,7 @@
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
+#include "GameTime.h"
 #include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "Log.h"
@@ -65,6 +66,7 @@ enum DruidSpells
     SPELL_DRUID_KILLING_STRIKES                = 441824,
     SPELL_DRUID_KILLING_STRIKES_COMBAT         = 441827,
     SPELL_DRUID_PRIMAL_WRATH                   = 285381,
+    SPELL_DRUID_FEROCIOUS_BITE                 = 22568,
     SPELL_DRUID_RAVAGE_CAT                     = 441591,
     SPELL_DRUID_RIP                            = 1079,
     SPELL_DRUID_SOUL_OF_THE_FOREST_CAT         = 158476,
@@ -218,6 +220,23 @@ enum DruidSpells
     SPELL_DRUID_YSERAS_GIFT_HEAL_PARTY         = 145110,
     SPELL_DRUID_YSERAS_GIFT_HEAL_SELF          = 145109
 };
+
+// The combo points a Cat Form finisher counts for: those it spent, or 5 for the free Ferocious Bite 22568 or Ravage 441591 of
+// Apex Predator's Craving 391882, which spends none; 0 for any other spell.
+static int32 GetFinisherComboPoints(Spell const* spell)
+{
+    if (int32 spent = spell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0); spent > 0)
+        return spent;
+
+    switch (spell->GetSpellInfo()->Id)
+    {
+        case SPELL_DRUID_FEROCIOUS_BITE:
+        case SPELL_DRUID_RAVAGE_CAT:
+            return 5;
+        default:
+            return 0;
+    }
+}
 
 // 774 - Rejuvenation
 // 155777 - Rejuvenation (Germination)
@@ -1106,6 +1125,31 @@ class spell_dru_elunes_favored : public AuraScript
     }
 };
 
+// 5487 - Bear Form
+// Entering the form casts 17057, which gives its effect 0 Rage and keeps Rage from decaying while it lasts
+class spell_dru_bear_form_rage : public AuraScript
+{
+    static constexpr uint32 BearFormRage = 17057;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ BearFormRage });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), BearFormRage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .OriginalCastId = GetAura()->GetCastId()
+        });
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_bear_form_rage::HandleApply, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 5487 - Bear Form: Fury of Nature's Arcane damage buff and Lycara's Teachings' Versatility while in the form
 class spell_dru_bear_form_talent_buffs : public AuraScript
 {
@@ -1363,7 +1407,9 @@ class spell_dru_ravage_consume : public SpellScript
 // 285381 - Primal Wrath
 // a finisher: each enemy hit takes the direct damage times (1 + combo points spent) and gets Rip 1079 for
 // effect 1 seconds times (1 + combo points spent); the duration the triggered Rip computes for itself (its 4 s base plus
-// 4 s per combo point its own cost reads from the druid) is scaled to that, and its duration modifiers apply after
+// 4 s per combo point its own cost reads from the druid) is scaled to that. Circle of Life and Death 400320 shortens both effect 1
+// and Rip, so the scale divides by Rip's modified duration: the talent counts once. Rip goes on every enemy the 10 yd strike hit,
+// behind the druid and beyond Rip's own 5 yd too.
 class spell_dru_primal_wrath : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -1387,15 +1433,15 @@ class spell_dru_primal_wrath : public SpellScript
         Unit* caster = GetCaster();
         SpellInfo const* rip = sSpellMgr->AssertSpellInfo(SPELL_DRUID_RIP, GetCastDifficulty());
         std::vector<SpellPowerCost> const ripCost = rip->CalcPowerCost(caster, rip->GetSchoolMask());
-        int32 const ripBaseMs = caster->CalcSpellDuration(rip, &ripCost);
-        if (ripBaseMs <= 0)
+        int32 const ripMs = Aura::CalcMaxDuration(rip, caster, &ripCost);
+        if (ripMs <= 0)
             return;
 
         int32 durationMs = int32(GetEffectInfo(EFFECT_1).CalcValue(caster) * 1000.0) * (1 + ComboPoints());
         caster->CastSpell(GetHitUnit(), SPELL_DRUID_RIP, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_RANGE),
             .TriggeringSpell = GetSpell(),
-            .SpellValueOverrides = { { SPELLVALUE_DURATION_PCT, SpellEffectValue(100.0 * durationMs / ripBaseMs) } }
+            .SpellValueOverrides = { { SPELLVALUE_DURATION_PCT, SpellEffectValue(100.0 * durationMs / ripMs) } }
         });
     }
 
@@ -1448,8 +1494,8 @@ class spell_dru_overflowing_power_store : public SpellScript
 
 // 158476 - Soul of the Forest (Feral)
 // registered on the Cat Form finishers (Ferocious Bite, Ravage, Rip, Primal Wrath, Maim): the druid gains
-// effect 0 Energy per combo point the finisher spent, through Soul of the Forest 114113; the finisher also restores the
-// combo points Overflowing Power 405189 stored
+// effect 0 Energy per combo point the finisher counts for (5 for a free bite), through Soul of the Forest 114113; the finisher
+// also restores the combo points Overflowing Power 405189 stored
 class spell_dru_soul_of_the_forest_cat : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1461,15 +1507,18 @@ class spell_dru_soul_of_the_forest_cat : public SpellScript
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
-        int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        int32 comboPoints = GetFinisherComboPoints(GetSpell());
         if (comboPoints <= 0)
             return;
 
-        // Overflowing Power 405189: the finisher restores the combo points stored past the cap
-        if (Aura* overflowing = caster->GetAura(SPELL_DRUID_OVERFLOWING_POWER))
+        // Overflowing Power 405189: a finisher that spends combo points restores those stored past the cap
+        if (GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0) > 0)
         {
-            caster->EnergizeBySpell(caster, overflowing->GetSpellInfo(), int32(overflowing->GetStackAmount()), POWER_COMBO_POINTS);
-            overflowing->Remove();
+            if (Aura* overflowing = caster->GetAura(SPELL_DRUID_OVERFLOWING_POWER))
+            {
+                caster->EnergizeBySpell(caster, overflowing->GetSpellInfo(), int32(overflowing->GetStackAmount()), POWER_COMBO_POINTS);
+                overflowing->Remove();
+            }
         }
 
         AuraEffect const* soul = caster->GetAuraEffect(SPELL_DRUID_SOUL_OF_THE_FOREST_CAT, EFFECT_0);
@@ -1491,7 +1540,8 @@ class spell_dru_soul_of_the_forest_cat : public SpellScript
 
 // 5221 - Shred, 1822 - Rake, 106785 - Swipe, 202028 - Brutal Slash, 155625 - Moonfire (Cat Form)
 // Berserk 106951 effect 1: a combo point generator the druid casts (not a triggered one) generates that many
-// more combo points; the points past the cap go to Overflowing Power 405189
+// more combo points; the points past the cap go to Overflowing Power 405189. A Swipe that strikes nobody generates none
+// (Rq8vjW6TXLaMwYPA#1: 221 of 221 Swipes with a hit give a point, the one without gives none)
 class spell_dru_berserk_combo_generator : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1503,6 +1553,12 @@ class spell_dru_berserk_combo_generator : public SpellScript
     {
         if (GetEffectInfo().MiscValue != POWER_COMBO_POINTS || GetEffectValue() <= 0)
             return;
+
+        if (GetSpellInfo()->Id == Swipe && GetUnitTargetCountForEffect(EFFECT_2) <= 0)
+        {
+            PreventHitDefaultEffect(GetEffectInfo().EffectIndex);
+            return;
+        }
 
         if (!GetSpell()->IsTriggered())
         {
@@ -1519,6 +1575,8 @@ class spell_dru_berserk_combo_generator : public SpellScript
     {
         OnEffectHitTarget += SpellEffectFn(spell_dru_berserk_combo_generator::HandleEnergize, EFFECT_ALL, SPELL_EFFECT_ENERGIZE);
     }
+
+    static constexpr uint32 Swipe = 106785;
 };
 
 // 159286 - Primal Fury
@@ -1584,7 +1642,8 @@ class spell_dru_killing_strikes : public AuraScript
 };
 
 // 391875 - Frantic Momentum, 384667 - Sudden Ambush
-// a finishing move procs it with effect 0 percent per combo point it spent
+// a finishing move procs it with effect 0 percent per combo point it counts for (5 for a free bite). Ferocious Bite and Ravage
+// roll on each enemy they hit, Primal Wrath once per cast
 class spell_dru_finisher_chance_per_combo_point : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -1592,20 +1651,31 @@ class spell_dru_finisher_chance_per_combo_point : public AuraScript
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } });
     }
 
-    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
         Spell const* procSpell = eventInfo.GetProcSpell();
         if (!procSpell)
             return false;
 
-        int32 comboPoints = procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
-        return comboPoints > 0 && roll_chance(float(aurEff->GetAmount() * comboPoints));
+        int32 comboPoints = GetFinisherComboPoints(procSpell);
+        if (comboPoints <= 0)
+            return false;
+
+        if (procSpell->GetSpellInfo()->Id == SPELL_DRUID_PRIMAL_WRATH)
+        {
+            if (procSpell->m_castId == _lastPrimalWrath)
+                return false;
+            _lastPrimalWrath = procSpell->m_castId;
+        }
+        return roll_chance(float(aurEff->GetAmount() * comboPoints));
     }
 
     void Register() override
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_finisher_chance_per_combo_point::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
+
+    ObjectGuid _lastPrimalWrath;
 };
 
 // 441835 - Claw Rampage (Druid of the Claw)
@@ -1917,7 +1987,8 @@ class spell_dru_twin_claw : public AuraScript
 
 // 1079 - Rip, 155722 - Rake, 405233 - Thrash, 441812 - Dreadful Wound
 // a bleed applied or refreshed during Tiger's Fury 5217 keeps Tiger's Fury's periodic bonus (its effect 2) for its full duration,
-// and a Tiger's Fury that starts after the bleed's application leaves its ticks alone
+// and a Tiger's Fury that starts after the bleed's application leaves its ticks alone. "If a Dreadful Wound benefiting from Tiger's
+// Fury is re-applied, the new Dreadful Wound deals damage as if Tiger's Fury was active": its bonus stays while the wound does.
 class spell_dru_tigers_fury_bleed_snapshot : public AuraScript
 {
     static float TigersFuryPeriodicPct(Unit const* caster)
@@ -1928,25 +1999,16 @@ class spell_dru_tigers_fury_bleed_snapshot : public AuraScript
 
     void Snapshot(AuraEffect const* /*aurEff*/, SpellEffectValue& /*amount*/, bool& /*canBeRecalculated*/)
     {
-        _snapshotPct = TigersFuryPeriodicPct(GetCaster());
+        float const nowPct = TigersFuryPeriodicPct(GetCaster());
+        _snapshotPct = GetId() == SPELL_DRUID_DREADFUL_WOUND ? std::max(_snapshotPct, nowPct) : nowPct;
     }
 
-    void CalcTick(AuraEffect const* /*aurEff*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    void CalcTick(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        Unit* caster = GetCaster();
-        float const nowPct = TigersFuryPeriodicPct(caster);
+        float const nowPct = TigersFuryPeriodicPct(GetCaster());
         if (nowPct != _snapshotPct)
             pctMod *= (100.0f + _snapshotPct) / (100.0f + nowPct);
-
-        // Exacerbating Wounds 1271839: an enemy with the druid's Dreadful Wound 441812 takes effect 1 percent (the cat value) more
-        // from the druid's bleeds
-        if (caster && victim)
-            if (AuraEffect const* exacerbating = caster->GetAuraEffect(ExacerbatingWounds, EFFECT_1))
-                if (victim->HasAura(SPELL_DRUID_DREADFUL_WOUND, caster->GetGUID()))
-                    AddPct(pctMod, exacerbating->GetAmount());
     }
-
-    static constexpr uint32 ExacerbatingWounds = 1271839;
 
     void Register() override
     {
@@ -1955,6 +2017,32 @@ class spell_dru_tigers_fury_bleed_snapshot : public AuraScript
     }
 
     float _snapshotPct = 0.0f;
+};
+
+// 441812 - Dreadful Wound
+// its effects 2 (Rip, Rake, Thrash and Frantic Frenzy by class mask) and 3 (Unseen Slash by label) raise the damage the enemy takes
+// from the druid's bleeds: the talent Exacerbating Wounds 1271839, without which they carry no amount
+class spell_dru_dreadful_wound_exacerbate : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } }) && ValidateSpellInfo({ ExacerbatingWounds });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit const* caster = GetCaster();
+        if (!caster || !caster->HasAura(ExacerbatingWounds))
+            amount = 0;
+    }
+
+    static constexpr uint32 ExacerbatingWounds = 1271839;
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_dreadful_wound_exacerbate::CalcAmount, EFFECT_2, SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_dreadful_wound_exacerbate::CalcAmount, EFFECT_3, SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER_BY_LABEL);
+    }
 };
 
 // 449864 - Predator
@@ -2124,7 +2212,13 @@ namespace FeralTalents
         else
         {
             caster->CastSpell(target, UnseenSlash, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
-            caster->CastSpell(target, UnseenSlashBleed, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
+            // The tick is the base points plus the effect's attack power share, which the core adds with the caster's modifiers: the
+            // base points hold the multiplier's change to that share. The bleed is a rolling periodic aura, so the core carries what
+            // the running bleed has left into the new one.
+            float const apTick = sSpellMgr->AssertSpellInfo(UnseenSlashBleed, DIFFICULTY_NONE)->GetEffect(EFFECT_0).BonusCoefficientFromAP
+                * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+            caster->CastSpell(target, UnseenSlashBleed, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, SpellEffectValue((multiplier - 1.0f) * apTick)));
         }
 
         GrantUnseenPredatorsCraving(caster, comboPoints);
@@ -2231,51 +2325,6 @@ class spell_dru_unseen_attack : public SpellScript
     }
 };
 
-// 1271863 - Unseen Slash (bleed)
-// the tick is effect 0's attack power share times the Unseen Attack's multiplier, and a reapplication adds the damage the old bleed
-// had left
-class spell_dru_unseen_slash_bleed : public SpellScript
-{
-    void HandleBeforeHit(SpellMissInfo missInfo)
-    {
-        if (missInfo != SPELL_MISS_NONE || !GetHitUnit())
-            return;
-
-        if (AuraEffect const* old = GetHitUnit()->GetAuraEffect(GetSpellInfo()->Id, EFFECT_0, GetCaster()->GetGUID()))
-            _carried = (old->GetAmount() + ApTick()) * old->GetRemainingTicks();
-    }
-
-    void HandleAfterHit() const
-    {
-        Aura* aura = GetHitAura();
-        AuraEffect* bleed = aura ? aura->GetEffect(EFFECT_0) : nullptr;
-        if (!bleed)
-            return;
-
-        float multiplier = 1.0f;
-        if (float const* arg = std::any_cast<float>(&GetSpell()->m_customArg))
-            multiplier = *arg;
-
-        // the tick is the aura amount plus the attack power share the core adds with the caster's modifiers, so the amount holds
-        // the multiplier's change to that share and the carried damage
-        uint32 const ticks = std::max<uint32>(bleed->GetTotalTicks(), 1);
-        bleed->ChangeAmount((multiplier - 1.0f) * ApTick() + _carried / ticks);
-    }
-
-    SpellEffectValue ApTick() const
-    {
-        return GetEffectInfo(EFFECT_0).BonusCoefficientFromAP * GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK);
-    }
-
-    void Register() override
-    {
-        BeforeHit += BeforeSpellHitFn(spell_dru_unseen_slash_bleed::HandleBeforeHit);
-        AfterHit += SpellHitFn(spell_dru_unseen_slash_bleed::HandleAfterHit);
-    }
-
-    SpellEffectValue _carried = 0;
-};
-
 // 5217 - Tiger's Fury
 // Unseen Predator 1263660 (rank 3) arms Stalking Predator 1263962 at its full stacks: the next combo point generators perform an
 // Unseen Attack for maximum damage, one stack each
@@ -2357,13 +2406,13 @@ class spell_dru_tigers_tenacity : public AuraScript
 };
 
 // 391873 - Tiger's Tenacity
-// each of its charges restores 391874's combo point on a finishing move the druid casts
+// each of its charges restores 391874's combo point on a finishing move the druid casts, a free bite included
 class spell_dru_tigers_tenacity_finisher : public AuraScript
 {
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
         Spell const* procSpell = eventInfo.GetProcSpell();
-        bool const finisher = procSpell && !procSpell->IsTriggered() && procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0) > 0;
+        bool const finisher = procSpell && !procSpell->IsTriggered() && GetFinisherComboPoints(procSpell) > 0;
         if (finisher)
             TC_LOG_DEBUG("spells.druid", "Tiger's Tenacity: {} {} restores a combo point", GetTarget()->GetName(), procSpell->GetSpellInfo()->Id);
         return finisher;
@@ -2377,7 +2426,7 @@ class spell_dru_tigers_tenacity_finisher : public AuraScript
 
 // 1079 - Rip
 // Rip and Tear 391347: applying Rip also applies Tear 391356, dealing effect 0 percent of the new Rip's damage over Tear's duration;
-// a Tear still running adds what it had left
+// a Tear still running adds what it had left, over the one tick more its refresh runs for (the kept tick)
 class spell_dru_rip_and_tear : public SpellScript
 {
     void HandleAfterHit() const
@@ -2399,15 +2448,19 @@ class spell_dru_rip_and_tear : public SpellScript
         // Rip's tick with the caster's damage done bonuses (the aura amount holds no attack power share); Tear deals it as is
         SpellEffectValue const ripTick = rip->GetEstimatedAmount().value_or(rip->GetAmount());
         SpellEffectValue total = CalculatePct(ripTick * rip->GetTotalTicks(), talent->GetAmount());
+        int32 ticks = tearTicks;
         if (AuraEffect const* old = target->GetAuraEffect(FeralTalents::Tear, EFFECT_0, caster->GetGUID()))
+        {
             total += old->GetAmount() * old->GetRemainingTicks();
+            ++ticks;
+        }
 
         TC_LOG_DEBUG("spells.druid", "Rip and Tear: {} Rip on {} ({:.0f} per tick x {} ticks): Tear {:.0f} per tick over {} ticks",
-            caster->GetName(), target->GetName(), ripTick, rip->GetTotalTicks(), total / tearTicks, tearTicks);
+            caster->GetName(), target->GetName(), ripTick, rip->GetTotalTicks(), total / ticks, ticks);
         caster->CastSpell(target, FeralTalents::Tear, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
-            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, total / tearTicks } }
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, total / ticks } }
         });
     }
 
@@ -2435,15 +2488,16 @@ class spell_dru_tear : public AuraScript
 };
 
 // 1822 - Rake
-// Double-Clawed Rake 391700: Rake's bleed 155722 also goes on effect 0 more enemies within 8 yd of the target, those without it first
+// Double-Clawed Rake 391700: Rake strikes effect 0 more enemies within 8 yd of the target, those without its bleed 155722 first, and the
+// bleed goes on them too (SimulationCraft rake_t: aoe = 1 + effect 0; the logs hold two Rake hits a cast)
 class spell_dru_double_clawed_rake : public SpellScript
 {
-    void HandleAfterHit() const
+    void SelectOthers(WorldObject*& object)
     {
         Unit* caster = GetCaster();
-        Unit* target = GetHitUnit();
+        Unit* target = object ? object->ToUnit() : nullptr;
         AuraEffect const* talent = caster->GetAuraEffect(DoubleClawedRake, EFFECT_0);
-        if (!target || target != GetExplTargetUnit() || !talent || GetSpell()->IsTriggered())
+        if (!target || !talent || GetSpell()->IsTriggered())
             return;
 
         std::list<Unit*> enemies = FeralTalents::EnemiesAround(caster, target, 8.0f);
@@ -2452,19 +2506,34 @@ class spell_dru_double_clawed_rake : public SpellScript
         std::ranges::stable_partition(others, [caster](Unit* enemy) { return !enemy->HasAura(RakeBleed, caster->GetGUID()); });
         int32 const extra = std::min<int32>(int32(talent->GetAmount()), int32(others.size()));
         for (int32 i = 0; i < extra; ++i)
-            caster->CastSpell(others[i], RakeBleed, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell()
-            });
+        {
+            AddUnitTarget(others[i], 1 << EFFECT_0);
+            _others.insert(others[i]->GetGUID());
+        }
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* target = GetHitUnit();
+        if (!target || !_others.contains(target->GetGUID()))
+            return;
+
+        GetCaster()->CastSpell(target, RakeBleed, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
     }
 
     void Register() override
     {
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_dru_double_clawed_rake::SelectOthers, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
         AfterHit += SpellHitFn(spell_dru_double_clawed_rake::HandleAfterHit);
     }
 
     static constexpr uint32 DoubleClawedRake = 391700;
     static constexpr uint32 RakeBleed = 155722;
+
+    GuidUnorderedSet _others;
 };
 
 // 1126 - Mark of the Wild
@@ -2647,10 +2716,10 @@ class spell_dru_ferocious_bite : public SpellScript
         return ValidateSpellEffect({ { SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_2 } });
     }
 
+    // the hit reads the effect's value from the spell data again: the Energy to take is the one found at launch
     void HandleHitTargetBurn(SpellEffIndex /*effIndex*/)
     {
-        SpellEffectValue newValue = GetEffectValue() * _damageMultiplier;
-        SetEffectValue(newValue);
+        SetEffectValue(_extraEnergy);
     }
 
     void HandleHitTargetDmg(SpellEffIndex /*effIndex*/)
@@ -2670,14 +2739,19 @@ class spell_dru_ferocious_bite : public SpellScript
         {
             SpellEffectValue multiplier = 1.0 + auraEffect->GetAmount() / 100.0;
             maxExtraConsumedPower = maxExtraConsumedPower * multiplier;
-            SetEffectValue(maxExtraConsumedPower);
         }
 
-        // Apex Predator's Craving 391882: the free bite deals the maximum damage
+        // Apex Predator's Craving 391882: the free bite deals the maximum damage and takes no Energy
         if (_apex)
+        {
             _damageMultiplier = 1.0f;
-        else
-            _damageMultiplier = std::min<SpellEffectValue>(caster->GetPower(POWER_ENERGY), maxExtraConsumedPower) / maxExtraConsumedPower;
+            _extraEnergy = 0.0;
+            return;
+        }
+
+        SpellEffectValue const extra = std::min<SpellEffectValue>(caster->GetPower(POWER_ENERGY), maxExtraConsumedPower);
+        _damageMultiplier = extra / maxExtraConsumedPower;
+        _extraEnergy = std::round(extra);
     }
 
     void HandleBeforeCast()
@@ -2695,6 +2769,7 @@ class spell_dru_ferocious_bite : public SpellScript
 
 private:
     float _damageMultiplier = 0.0f;
+    SpellEffectValue _extraEnergy = 0.0;
     bool _apex = false;
 };
 
@@ -3437,31 +3512,6 @@ class spell_dru_incarnation_tree_of_life : public AuraScript
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_dru_incarnation_tree_of_life::AfterApply, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
-    }
-};
-
-// 740 - Tranquility
-class spell_dru_inner_peace : public SpellScript
-{
-    bool Validate(SpellInfo const* spellInfo) override
-    {
-        return ValidateSpellInfo({ SPELL_DRUID_INNER_PEACE })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } })
-            && spellInfo->GetEffect(EFFECT_3).IsAura(SPELL_AURA_MECHANIC_IMMUNITY_MASK)
-            && spellInfo->GetEffect(EFFECT_4).IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
-    }
-
-    void PreventEffect(WorldObject*& target) const
-    {
-        // Note: Inner Peace talent.
-        if (!GetCaster()->HasAura(SPELL_DRUID_INNER_PEACE))
-            target = nullptr;
-    }
-
-    void Register() override
-    {
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_dru_inner_peace::PreventEffect, EFFECT_3, TARGET_UNIT_CASTER);
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_dru_inner_peace::PreventEffect, EFFECT_4, TARGET_UNIT_CASTER);
     }
 };
 
@@ -4234,6 +4284,42 @@ private:
     Milliseconds _timer = 0ms;
 };
 
+// 102793 - Ursol's Vortex (area trigger create properties 314)
+// An enemy inside is slowed by 127797; the first time each one leaves, the winds pull it back to the centre: it jumps there with
+// 118283.
+struct at_dru_ursols_vortex : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    static constexpr uint32 Slow = 127797;
+    static constexpr uint32 Pull = 118283;
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (caster && caster->IsValidAttackTarget(unit))
+            caster->CastSpell(unit, Slow, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason reason) override
+    {
+        unit->RemoveAurasDueToSpell(Slow, at->GetCasterGuid());
+        if (reason != AreaTriggerExitReason::NotInside)
+            return;
+
+        Unit* caster = at->GetCaster();
+        if (!caster || !unit->IsAlive() || !caster->IsValidAttackTarget(unit)
+            || unit->IsImmunedToSpell(sSpellMgr->AssertSpellInfo(Pull, DIFFICULTY_NONE), 1 << EFFECT_0, caster)
+            || !_pulled.insert(unit->GetGUID()).second)
+            return;
+
+        unit->CastSpell(at->GetPosition(), Pull, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+private:
+    GuidUnorderedSet _pulled;
+};
+
 // 202770 - Fury of Elune (areatrigger 6887)
 // The beam follows the spell's target and damages every enemy around it each half second for the aura's 8 s.
 struct at_dru_fury_of_elune : AreaTriggerAI
@@ -4969,6 +5055,22 @@ protected:
     bool ToCatForm() const override { return true; }
 };
 
+// 5221 - Shred, 1822 - Rake, 106839 - Skull Bash, 33917 - Mangle
+// Fluid Form 449193: "can be used in any form and shift you into Cat Form" (Mangle: Bear Form). The talent's aura lets the core
+// accept the cast; this changes the form.
+class spell_dru_fluid_form : public spell_dru_base_transformer
+{
+    static constexpr uint32 FluidForm = 449193;
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(FluidForm);
+    }
+
+protected:
+    bool ToCatForm() const override { return m_scriptSpellId != SPELL_DRUID_MANGLE; }
+};
+
 // 102547 - Prowl (Incarnation: Avatar of Ashamane 252071 turns Prowl 5215 into it)
 // 252071 allows the use of Prowl once while in combat: the Prowl spends it.
 class spell_dru_incarnation_prowl : public SpellScript
@@ -5113,7 +5215,7 @@ class spell_dru_rake : public SpellScript
 
     void HandleEffectHit(SpellEffIndex /*effIndex*/)
     {
-        if (_wasStealth)
+        if (_wasStealth && GetHitUnit() == GetExplTargetUnit())
             GetCaster()->CastSpell(GetHitUnit(), SPELL_DRUID_RAKE_STUN, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
                 .TriggeringSpell = GetSpell()
@@ -6124,31 +6226,6 @@ class spell_dru_ursocs_fury : public AuraScript
 };
 
 // 48438 - Wild Growth
-class spell_dru_wild_growth : public SpellScript
-{
-    bool Validate(SpellInfo const* spellInfo) override
-    {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_DRUID_TREE_OF_LIFE, EFFECT_2 } });
-    }
-
-    void FilterTargets(std::list<WorldObject*>& targets) const
-    {
-        Unit* caster = GetCaster();
-        int32 maxTargets = GetEffectInfo(EFFECT_1).CalcValueAsInt(caster);
-
-        if (AuraEffect const* treeOfLife = caster->GetAuraEffect(SPELL_DRUID_TREE_OF_LIFE, EFFECT_2))
-            maxTargets += treeOfLife->GetAmountAsInt();
-
-        // Note: Wild Growth became a smart heal which prioritizes players and their pets in their group before any unit outside their group.
-        Trinity::SelectRandomInjuredTargets(targets, maxTargets, true, caster);
-    }
-
-    void Register() override
-    {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_wild_growth::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
-    }
-};
-
 class spell_dru_wild_growth_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -6175,9 +6252,82 @@ class spell_dru_wild_growth_aura : public AuraScript
         aurEff->SetAmount(damage);
     }
 
+    void CalculateHealing(AuraEffect const* /*aurEff*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= _multiplier;
+    }
+
     void Register() override
     {
         OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_dru_wild_growth_aura::HandleTickUpdate, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_dru_wild_growth_aura::CalculateHealing, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    float _multiplier = 1.0f;
+
+public:
+    void SetMultiplier(float multiplier) { _multiplier = multiplier; }
+};
+
+class spell_dru_wild_growth : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_DRUID_TREE_OF_LIFE, EFFECT_2 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        int32 maxTargets = GetEffectInfo(EFFECT_1).CalcValueAsInt(caster);
+
+        if (AuraEffect const* treeOfLife = caster->GetAuraEffect(SPELL_DRUID_TREE_OF_LIFE, EFFECT_2))
+            maxTargets += treeOfLife->GetAmountAsInt();
+
+        // Note: Wild Growth became a smart heal which prioritizes players and their pets in their group before any unit outside their group.
+        Trinity::SelectRandomInjuredTargets(targets, maxTargets, true, caster);
+    }
+
+    // Heart of the Wild's empowered Wild Growth names its multiplier in the cast's argument
+    void HandleAfterHit() const
+    {
+        float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg);
+        Aura* aura = GetHitAura();
+        if (spell_dru_wild_growth_aura* script = aura ? aura->GetScript<spell_dru_wild_growth_aura>() : nullptr)
+            script->SetMultiplier(multiplier ? *multiplier : 1.0f);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dru_wild_growth::HandleAfterHit);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_wild_growth::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 1261867 - Heart of the Wild
+// outside a shapeshift form: an empowered Wild Growth that heals for effect 3 percent. Each form replaces the spell (Cat Form
+// 1261868, Bear Form 1261872, Moonkin Form 1261870).
+class spell_dru_heart_of_the_wild : public SpellScript
+{
+    static constexpr uint32 WildGrowth = 48438;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ WildGrowth }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    void HandleHitTarget(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(GetHitUnit(), WildGrowth, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .CustomArg = float(GetEffectInfo(EFFECT_3).CalcValue(caster) / 100.0)
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_heart_of_the_wild::HandleHitTarget, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -7032,7 +7182,7 @@ class spell_dru_predatory_swiftness : public AuraScript
         if (!procSpell || procSpell->m_castId == _lastCastId)
             return false;
 
-        int32 const comboPoints = procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        int32 const comboPoints = GetFinisherComboPoints(procSpell);
         if (comboPoints <= 0)
             return false;
 
@@ -7198,9 +7348,8 @@ class spell_dru_wildshape_mastery_bear : public AuraScript
         SpellInfo const* healInfo = sSpellMgr->AssertSpellInfo(WildshapeMasteryHeal, DIFFICULTY_NONE);
         int32 const period = healInfo->GetEffect(EFFECT_0).ApplyAuraPeriod;
         int32 const ticks = period > 0 ? std::max(healInfo->GetDuration() / period, 1) : 1;
-        double total = CalculatePct(double(damageInfo->GetDamage()), aurEff->GetAmount());
-        if (AuraEffect const* running = target->GetAuraEffect(WildshapeMasteryHeal, EFFECT_0, target->GetGUID()))
-            total += double(running->GetAmount()) * running->GetRemainingTicks();
+        // 441688 is a rolling periodic aura: it carries what a running copy has left by itself
+        double const total = CalculatePct(double(damageInfo->GetDamage()), aurEff->GetAmount());
 
         target->CastSpell(target, WildshapeMasteryHeal, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -7338,7 +7487,7 @@ private:
         if (!druid->HasAura(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE) && !druid->HasAura(SPELL_DRUID_BERSERK_CAT))
             return false;
         if (Spell const* procSpell = eventInfo.GetProcSpell())
-            _spent += procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+            _spent += GetFinisherComboPoints(procSpell);
         return false;
     }
 
@@ -7424,8 +7573,87 @@ class spell_dru_natures_cure : public SpellScript
     }
 };
 
+// 441845 - Strike for the Heart
+// effect 5's heal 458724 belongs to the Guardian half of the talent ("Mangle heals you"); spell_proc limits it to Mangle
+class spell_dru_strike_for_the_heart : public AuraScript
+{
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
+    {
+        Player const* druid = GetTarget()->ToPlayer();
+        return druid && druid->GetPrimarySpecialization() == ChrSpecialization::DruidGuardian;
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_strike_for_the_heart::CheckProc, EFFECT_5, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 377842 - Ursine Vigor
+// passes its percentage to both effects of 393903 (maximum health and armor); the default handling fills only the first
+class spell_dru_ursine_vigor : public AuraScript
+{
+    static constexpr uint32 UrsineVigorBuff = 393903;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { UrsineVigorBuff, EFFECT_1 } });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), UrsineVigorBuff, CastSpellExtraArgs(aurEff)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount())
+            .AddSpellMod(SPELLVALUE_BASE_POINT1, aurEff->GetAmount()));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dru_ursine_vigor::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE);
+    }
+};
+
+// 391881 - Apex Predator's Craving
+// effect 0 is the chance per Rip tick in tenths of a percent, divided by the number of enemies bleeding from the druid's Rip to
+// the power of effect 1 percent (SimulationCraft rip_t::tick). An enemy counts while its last tick is younger than Rip's period.
+class spell_dru_apex_predators_craving : public AuraScript
+{
+    static constexpr Milliseconds RipPeriod = 2500ms;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit const* bleeding = eventInfo.GetActionTarget();
+        AuraEffect const* exponent = GetEffect(EFFECT_1);
+        if (!bleeding || !exponent)
+            return false;
+
+        TimePoint const now = GameTime::Now();
+        _lastTicks[bleeding->GetGUID()] = now;
+        std::erase_if(_lastTicks, [now](auto const& tick) { return now - tick.second > RipPeriod; });
+        return roll_chance(float(aurEff->GetAmount() / 10.0 / std::pow(double(_lastTicks.size()), exponent->GetAmount() / 100.0)));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_apex_predators_craving::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    std::unordered_map<ObjectGuid, TimePoint> _lastTicks;
+};
+
 void AddSC_druid_spell_scripts()
 {
+    RegisterSpellScript(spell_dru_strike_for_the_heart);
+    RegisterSpellScript(spell_dru_heart_of_the_wild);
+    RegisterSpellScript(spell_dru_fluid_form);
+    RegisterSpellScript(spell_dru_ursine_vigor);
+    RegisterSpellScript(spell_dru_apex_predators_craving);
     RegisterSpellScript(spell_dru_natures_cure);
     RegisterSpellScript(spell_dru_feral_12_1_2pc);
     RegisterSpellScript(spell_dru_feral_12_1_2pc_cooldown);
@@ -7457,6 +7685,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_efflorescence_dummy);
     RegisterSpellScript(spell_dru_efflorescence_heal);
     RegisterSpellScript(spell_dru_elunes_favored);
+    RegisterSpellScript(spell_dru_bear_form_rage);
     RegisterSpellScript(spell_dru_bear_form_talent_buffs);
     RegisterSpellScript(spell_dru_elunes_favored_proc);
     RegisterSpellScript(spell_dru_embrace_of_the_dream);
@@ -7466,7 +7695,6 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_spec_split_passive);
     RegisterSpellScript(spell_dru_ferocious_bite_talents);
     RegisterSpellScript(spell_dru_unseen_attack);
-    RegisterSpellScript(spell_dru_unseen_slash_bleed);
     RegisterSpellScript(spell_dru_tigers_fury_stalking_predator);
     RegisterSpellScript(spell_dru_stalking_predator_consume);
     RegisterSpellScript(spell_dru_no_proc);
@@ -7505,6 +7733,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_twin_claw);
     RegisterSpellScript(spell_dru_predator_haste_damage);
     RegisterSpellScript(spell_dru_tigers_fury_bleed_snapshot);
+    RegisterSpellScript(spell_dru_dreadful_wound_exacerbate);
     RegisterSpellScript(spell_dru_overflowing_power_store);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
@@ -7525,7 +7754,6 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_incapacitating_roar);
     RegisterSpellScript(spell_dru_incarnation);
     RegisterSpellScript(spell_dru_incarnation_tree_of_life);
-    RegisterSpellScript(spell_dru_inner_peace);
     RegisterSpellScript(spell_dru_innervate);
     RegisterSpellScript(spell_dru_item_t6_trinket);
     RegisterSpellScript(spell_dru_lifebloom);
@@ -7547,6 +7775,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_swiftmend_blooms);
     RegisterSpellScript(spell_dru_wild_growth_implant);
     RegisterAreaTriggerAI(at_dru_lunar_beam);
+    RegisterAreaTriggerAI(at_dru_ursols_vortex);
     RegisterSpellScript(spell_dru_lunar_beam_damage);
     RegisterAreaTriggerAI(at_dru_fury_of_elune);
     RegisterSpellScript(spell_dru_ascendant_stars_grant);

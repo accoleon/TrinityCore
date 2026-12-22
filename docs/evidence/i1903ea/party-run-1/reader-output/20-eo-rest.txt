@@ -1,0 +1,92 @@
+$ (cd docs/evidence/i1903eo; python3 ours_rest.py r20.sqlite 50 --level 20)
+
+# run 50 party ta +20 instance 1: Hoardmonger dies 882, Sentinel 2387-2525, no Nalorakk, from the Hoardmonger to there 1652 s, 1166 in combat
+  stand    882-   892   10 s kills  1 forces +0 (4252,-5245)->(4252,-5245) 0 yd  1 The Hoardmonger
+  gap      892-   911   19 s (4252,-5245)->(4252,-5423) 178 yd
+  stand    911-  1034  123 s kills 17 forces +81 (4251,-5398)->(4253,-5458) 343 yd  4 Curious Yearling, 3 Earthwhisper Tender, 2 Keen-Eyed Striker, 6 Thornclaw Gatherer, 2 Territorial Matriarch
+  gap     1034-  1056   22 s (4253,-5458)->(4285,-5611) 195 yd
+  stand   1056-  1143   87 s kills 15 forces +65 (4264,-5615)->(4357,-5625) 171 yd  4 Curious Yearling, 1 Keen-Eyed Striker, 7 Frostfang, 2 Territorial Matriarch, 1 Terra Rumbler DIED ['Kuko 1108']
+  gap     1143-  1166   23 s (4356,-5626)->(4402,-5589) 60 yd
+  stand   1166-  1186   20 s kills  0 forces +0 (4402,-5589)->(4402,-5589) 0 yd   DIED ['Tufl 1172', 'Saed 1173', 'Tret 1173', 'Kuko 1173']
+  gap     1186-  1216   30 s (4402,-5589)->(4402,-5589) 0 yd
+  stand   1216-  1237   21 s kills  0 forces +0 (4402,-5589)->(4402,-5589) 0 yd   DIED ['Saed 1222']
+  gap     1237-  1266   29 s (4402,-5589)->(4402,-5589) 0 yd
+  stand   1266-  1287   21 s kills  0 forces +0 (4402,-5589)->(4402,-5589) 0 yd   DIED ['Saed 1275']
+  gap     1287-  1316   29 s (4402,-5589)->(4402,-5589) 0 yd
+  stand   1316-  1336   20 s kills  0 forces +0 (4402,-5589)->(4402,-5589) 0 yd  
+  gap     1336-  1354   18 s (4402,-5589)->(4408,-5565) 25 yd
+  stand   1354-  1421   67 s kills  0 forces +0 (4404,-5582)->(4252,-5284) 148 yd   DIED ['Viad 1379', 'Tret 1380', 'Kuko 1395', 'Tret 1396', 'Tufl 1397', 'Saed 1418']
+  gap     1421-  1452   31 s (4252,-5284)->(4262,-5277) 12 yd
+  stand   1452-  1454    2 s kills  0 forces +0 (4276,-5266)->(4282,-5265) 6 yd  
+  gap     1454-  1459    5 s (4276,-5266)->(4298,-5262) 22 yd
+  stand   1459-  1503   44 s kills  1 forces +9 (4295,-5263)->(4295,-5267) 30 yd  1 Frigid Mauler
+  gap     1503-  1575   72 s (4303,-5272)->(4361,-5616) 515 yd
+  stand   1575-  1596   21 s kills  0 forces +0 (4354,-5622)->(4407,-5568) 76 yd   DIED ['Tret 1583']
+  gap     1596-  1621   25 s (4407,-5568)->(4422,-5575) 17 yd
+  stand   1621-  1667   46 s kills  3 forces +21 (4412,-5570)->(4422,-5575) 11 yd  3 Terra Rumbler
+  gap     1667-  1687   20 s (4422,-5575)->(4419,-5560) 29 yd
+  stand   1687-  1766   79 s kills  3 forces +23 (4417,-5553)->(4428,-5512) 113 yd  1 Frigid Mauler, 1 Glacial Revenant, 1 Terra Rumbler
+  gap     1766-  1775    9 s (4413,-5523)->(4425,-5506) 47 yd
+  stand   1775-  1871   96 s kills  1 forces +28 (4425,-5506)->(4422,-5508) 84 yd  1 Avatar of Determination
+  gap     1871-  1887   16 s (4422,-5508)->(4448,-5514) 27 yd
+  stand   1887-  1930   43 s kills  3 forces +15 (4448,-5514)->(4424,-5507) 48 yd  3 Frostfang
+  gap     1930-  1941   11 s (4424,-5507)->(4475,-5528) 55 yd
+  stand   1941-  1978   37 s kills  2 forces +18 (4474,-5527)->(4498,-5533) 25 yd  2 Frigid Mauler
+  gap     1978-  2013   35 s (4498,-5533)->(4490,-5416) 125 yd
+  stand   2013-  2262  249 s kills  9 forces +84 (4490,-5415)->(4463,-5391) 268 yd  2 Frigid Mauler, 2 Frostfang, 3 Glacial Revenant, 1 Avatar of Determination, 1 Terra Rumbler DIED ['Tret 2185']
+  gap     2262-  2275   13 s (4463,-5396)->(4486,-5349) 56 yd
+  stand   2275-  2285   10 s kills  0 forces +0 (4488,-5345)->(4488,-5345) 0 yd  
+  gap     2285-  2290    5 s (4488,-5345)->(4496,-5326) 31 yd
+  stand   2290-  2313   23 s kills  1 forces +50 (4491,-5330)->(4510,-5314) 78 yd  1 The Winter Squall
+  gap     2313-  2387   74 s (4514,-5306)->(4578,-5225) 330 yd
+  stand   2387-  2534  147 s kills  4 forces +0 (4578,-5225)->(10350,-6357) 388 yd  4 Fractured Shivercore DIED ['Tret 2474', 'Saed 2475', 'Kuko 2525']
+  = valley to the Sentinel pull: 1506 s, out of combat 487 s
+  = Sentinel: 137 s, out of combat 0 s
+  = Heart of Rage to the Nalorakk pull: 8 s, out of combat 0 s
+
+# run 50 party te +20 instance 9: Hoardmonger dies 1092, Sentinel 2179-2321, no Nalorakk, from the Hoardmonger to there 1230 s, 1039 in combat
+  stand   1092-  1102   10 s kills  1 forces +0 (4253,-5242)->(4253,-5242) 0 yd  1 The Hoardmonger
+  gap     1102-  1122   20 s (4253,-5242)->(4253,-5415) 173 yd
+  stand   1122-  1265  143 s kills 17 forces +81 (4251,-5394)->(4245,-5482) 411 yd  4 Curious Yearling, 3 Earthwhisper Tender, 2 Keen-Eyed Striker, 6 Thornclaw Gatherer, 2 Territorial Matriarch
+  gap     1265-  1282   17 s (4246,-5465)->(4280,-5615) 181 yd
+  stand   1282-  1352   70 s kills 13 forces +55 (4265,-5614)->(4321,-5636) 101 yd  4 Curious Yearling, 1 Keen-Eyed Striker, 5 Frostfang, 2 Territorial Matriarch, 1 Terra Rumbler
+  gap     1352-  1357    5 s (4319,-5638)->(4364,-5609) 54 yd
+  stand   1357-  1620  263 s kills 14 forces +96 (4354,-5615)->(4422,-5574) 317 yd  5 Frostfang, 4 Terra Rumbler, 4 Frigid Mauler, 1 Glacial Revenant DIED ['Tufl 1464', 'Tret 1464']
+  gap     1620-  1634   14 s (4422,-5574)->(4447,-5534) 48 yd
+  stand   1634-  1746  112 s kills  1 forces +28 (4446,-5536)->(4441,-5503) 164 yd  1 Avatar of Determination
+  gap     1746-  1751    5 s (4404,-5527)->(4460,-5461) 97 yd
+  stand   1751-  1812   61 s kills  5 forces +29 (4461,-5471)->(4457,-5457) 69 yd  3 Frostfang, 2 Glacial Revenant
+  gap     1812-  1821    9 s (4457,-5457)->(4473,-5436) 28 yd
+  stand   1821-  1863   42 s kills  2 forces +18 (4467,-5448)->(4469,-5395) 60 yd  2 Frigid Mauler
+  gap     1863-  1867    4 s (4469,-5395)->(4469,-5395) 1 yd
+  stand   1867-  2032  165 s kills  5 forces +52 (4469,-5395)->(4475,-5384) 212 yd  2 Frostfang, 1 Glacial Revenant, 1 Avatar of Determination, 1 Terra Rumbler DIED ['Tret 1940', 'Saed 1973']
+  gap     2032-  2071   39 s (4474,-5386)->(4498,-5324) 72 yd
+  stand   2071-  2101   30 s kills  1 forces +50 (4492,-5330)->(4514,-5306) 32 yd  1 The Winter Squall
+  gap     2101-  2179   78 s (4514,-5306)->(4579,-5224) 274 yd
+  stand   2179-  2322  143 s kills  3 forces +0 (4577,-5226)->(4563,-5205) 323 yd  3 Fractured Shivercore DIED ['Kuko 2300', 'Tufl 2303', 'Tret 2305', 'Saed 2317']
+  = valley to the Sentinel pull: 1088 s, out of combat 191 s
+  = Sentinel: 142 s, out of combat 0 s
+  = Heart of Rage to the Nalorakk pull: -0 s, out of combat 0 s
+
+# run 50 party tf +20 instance 11: Hoardmonger dies 788, Sentinel 1746-1945, no Nalorakk, from the Hoardmonger to there 1567 s, 1198 in combat
+  stand    788-   799   11 s kills  1 forces +0 (4229,-5243)->(4235,-5243) 6 yd  1 The Hoardmonger
+  gap      799-   822   23 s (4235,-5243)->(4251,-5403) 163 yd
+  stand    822-   973  151 s kills 17 forces +81 (4251,-5397)->(4248,-5470) 200 yd  3 Earthwhisper Tender, 6 Thornclaw Gatherer, 2 Keen-Eyed Striker, 4 Curious Yearling, 2 Territorial Matriarch
+  gap      973-   986   13 s (4248,-5470)->(4273,-5613) 169 yd
+  stand    986-  1071   85 s kills 11 forces +41 (4263,-5614)->(4332,-5606) 118 yd  4 Curious Yearling, 5 Frostfang, 2 Territorial Matriarch
+  gap     1071-  1076    5 s (4315,-5610)->(4365,-5593) 53 yd
+  stand   1076-  1346  270 s kills 15 forces +124 (4357,-5596)->(4503,-5535) 328 yd  5 Frostfang, 4 Terra Rumbler, 4 Frigid Mauler, 1 Glacial Revenant, 1 Avatar of Determination DIED ['Saed 1172', 'Tret 1180', 'Tret 1335']
+  gap     1346-  1377   31 s (4514,-5539)->(4485,-5527) 32 yd
+  stand   1377-  1398   21 s kills  0 forces +0 (4485,-5527)->(4485,-5527) 0 yd  
+  gap     1398-  1451   53 s (4485,-5527)->(4489,-5443) 106 yd
+  stand   1451-  1620  169 s kills  7 forces +70 (4488,-5453)->(4480,-5389) 204 yd  2 Frigid Mauler, 2 Frostfang, 1 Glacial Revenant, 1 Avatar of Determination, 1 Terra Rumbler
+  gap     1620-  1645   25 s (4483,-5387)->(4508,-5322) 96 yd
+  stand   1645-  1682   37 s kills  1 forces +50 (4507,-5323)->(4510,-5307) 43 yd  1 The Winter Squall
+  gap     1682-  1745   63 s (4485,-5337)->(4581,-5224) 234 yd
+  stand   1745-  1949  204 s kills  4 forces +0 (4579,-5226)->(4252,-5284) 394 yd  4 Fractured Shivercore DIED ['Tufl 1817', 'Tret 1817', 'Saed 1901', 'Kuko 1928', 'Viad 1945']
+  gap     1949-  2105  156 s (4252,-5284)->(4577,-5226) 918 yd
+  stand   2105-  2355  250 s kills  9 forces +0 (4577,-5226)->(4585,-5183) 575 yd  9 Fractured Shivercore DIED ['Saed 2185', 'Tret 2186', 'Kuko 2353']
+  = valley to the Sentinel pull: 958 s, out of combat 215 s
+  = Sentinel: 200 s, out of combat 0 s
+  = Heart of Rage to the Nalorakk pull: 409 s, out of combat 156 s
+exit 0

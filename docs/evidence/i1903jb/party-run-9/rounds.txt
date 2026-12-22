@@ -1,0 +1,158 @@
+party | level | end s | finished | p12 dead s | deaths<=p12 | Hoardmonger pulls | killed | Sentinel | forces | deaths | wipes at (s from first death to resume)
+va | +20 | 2500 | no | 340 | 0 | 530 | killed 706 | 1451 1451: 7% left; 2014 2014: 47% left | 707 | 14 | 1664 (147) 2138 (314)
+vb | +20 | 2500 | no | 343 | 0 | 590 | killed 751 | 1579 1579: 19% left; 2035 2035: 32% left; 2368 2368: 34% left | 672 | 12 | 1866 (240) 2157 (207)
+vc | +20 | 2473 | no | 328 | 1 | 592 | killed 767 | 1530 1530: 1% left; 2013 2013: 70% left; 2270 2270: 1% left | 685 | 11 | 1780 (241) 2088 (194)
+vd | +20 | 2500 | no | 363 | 0 | 704 | killed 867 | 1594 killed 1833 | 835 | 10 | 1912 (117) 2174 (96)
+ve | +20 | 2500 | no | 432 | 1 | 733 | killed 901 | 1773 killed 1987 | 907 | 7 | 2259 (131)
+vf | +20 | 2435 | no | 362 | 0 | 536 | killed 714 | 1617 killed 1824 | 854 | 7 | -
+wa | +24 | 2500 | no | 438 | 0 | 736 | killed 991 | - | 579 | 10 | 2005 (290)
+wb | +24 | 2500 | no | 519 | 1 | 827 | killed 1084 | 2428 2428: 59% left | 697 | 5 | 1921 (239)
+wc | +24 | 2183 | no | 874 | 8 | 1169 | killed 1401 | - | 446 | 17 | 543 (129) 1901 (119) 2168 (-)
+wd | +24 | 2500 | no | 776 | 2 | 1168 | killed 1429 | - | 555 | 14 | 2073 (124) 2363 (241)
+we | +24 | 2279 | no | 602 | 4 | 842 | killed 1160 | - | 547 | 17 | 1139 (160) 1667 (135) 2264 (-)
+wf | +24 | 2448 | no | 667 | 7 | 977 1262 | 977: 28% left; killed 1545 | - | 545 | 19 | 319 (58) 1157 (90) 2439 (-)
+
+party | at s | chosen+beside of ceiling | bound, reason | met new | of the chosen | extra | wipe | deaths, first | route pulls
+va | 8-62 | 10+0 of 17 | 10 gather_max | 11 | 10 | patrol 1 Gatherer@6x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+va | 180-233 | 5+1 of 17 | 10 gather_max | 5 | 5 |   | 0 | 0  | 10.0
+va | 233-301 | 9+1 of 12 | 10 capacity | 10 | 8 | Effigy 2  | 0 | 0  | 11.0,11.1
+va | 343-419 | 10+0 of 7 | 10 full | 9 | 6 | neighbor 3 Striker@-x3 | 0 | 0  | 13.0,14.0,15.0
+va | 790-826 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+va | 826-883 | 2+9 of 8 | 10 capacity | 8 | 2 | neighbor 6 Matriarch@16x2 Yearling@16x4 | 0 | 0  | 17.0
+va | 903-1080 | 6+0 of 6 | 10 full | 9 | 3 | neighbor 6 Yearling@-x4 Matriarch@-x2 | 0 | 0  | 18.0,18.1
+va | 1118-1237 | 10+0 of 10 | 10 gather_max | 0 | 0 |   | 0 | 0  | 20.0,20.1,20.2,20.3
+va | 1252-1388 | 9+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1,21.2
+vb | 9-75 | 10+0 of 17 | 10 gather_max | 14 | 10 | neighbor 1 patrol 2 Effigy 1 Striker@-x1 Gatherer@6x1 Spirit@7x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+vb | 170-225 | 5+0 of 17 | 10 gather_max | 5 | 5 |   | 0 | 0  | 10.0
+vb | 239-305 | 8+0 of 12 | 10 gather_max | 10 | 8 | Effigy 2  | 0 | 0  | 11.0,11.1
+vb | 345-419 | 9+0 of 7 | 10 full | 9 | 6 | neighbor 3 Striker@-x3 | 0 | 0  | 13.0,14.0,15.0
+vb | 766-793 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+vb | 793-864 | 2+9 of 8 | 10 capacity | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+vb | 877-1008 | 6+0 of 6 | 10 full | 9 | 3 | neighbor 6 Yearling@-x4 Matriarch@-x2 | 0 | 0  | 18.0,18.1
+vb | 1046-1192 | 10+0 of 10 | 10 full | 0 | 0 |   | 0 | 0  | 20.0,20.1,20.2,20.3,20.4
+vb | 1231-1339 | 8+2 of 8 | 10 full | 0 | 0 |   | 0 | 1 (43, 'Kuko', 'Glacial Revenant') | 21.0,21.1,21.2,21.3
+vc | 8-53 | 10+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+vc | 59-127 | 8+0 of 8 | 10 full | 11 | 8 | Effigy 3  | 0 | 0  | 5.0,6.0,7.0,8.0
+vc | 167-223 | 5+0 of 17 | 10 gather_max | 5 | 5 |   | 0 | 1 (17, 'Tret', 'Territorial Matriarch') | 10.0
+vc | 223-287 | 8+0 of 12 | 10 gather_max | 10 | 8 | Effigy 2  | 0 | 0  | 11.0,11.1
+vc | 360-487 | 10+0 of 7 | 10 full | 9 | 6 | neighbor 3 Striker@-x3 | 0 | 0  | 13.0,14.0,15.0
+vc | 854-895 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+vc | 895-968 | 2+9 of 8 | 10 capacity | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+vc | 985-1106 | 6+0 of 6 | 10 full | 6 | 3 | neighbor 3 Yearling@-x2 Matriarch@-x1 | 0 | 0  | 18.0,18.1
+vc | 1138-1265 | 10+0 of 10 | 10 full | 0 | 0 |   | 0 | 0  | 20.0,20.1,20.2,20.3,20.4
+vc | 1278-1375 | 7+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1,21.2
+vc | 1375-1509 | 8+0 of 8 | 10 full | 0 | 0 |   | 0 | 0  | 21.0,21.1,21.2,21.3
+vd | 8-55 | 10+0 of 17 | 10 gather_max | 6 | 6 |   | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+vd | 61-67 | 6+0 of 11 | 10 gather_max | 3 | 2 | patrol 1 Spirit@7x1 | 0 | 0  | 4.0,6.0,8.0
+vd | 67-125 | 3+3 of 8 | 10 gather_max | 6 | 3 | Effigy 3  | 0 | 0  | 4.0
+vd | 207-259 | 5+0 of 17 | 10 gather_max | 5 | 5 |   | 0 | 0  | 10.0
+vd | 260-321 | 9+0 of 12 | 10 gather_max | 10 | 8 | Effigy 2  | 0 | 0  | 11.0,11.1
+vd | 376-477 | 9+0 of 7 | 10 full | 9 | 6 | neighbor 3 Striker@-x3 | 0 | 0  | 13.0,14.0,15.0
+vd | 880-910 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+vd | 910-968 | 2+9 of 8 | 10 capacity | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+vd | 989-1104 | 6+0 of 6 | 10 full | 6 | 3 | neighbor 3 Yearling@-x2 Matriarch@-x1 | 0 | 0  | 18.0,18.1
+vd | 1135-1262 | 10+0 of 10 | 10 gather_max | 0 | 0 |   | 0 | 0  | 20.0,20.1,20.2,20.3
+vd | 1268-1318 | 6+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1
+vd | 1318-1434 | 3+6 of 4 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0
+vd | 2148-2217 | 8+0 of 8 | 10 full | 0 | 0 |   | 1 | 5 (23, 'Tufl', 'Grizzled Warbringer') | 27.0,27.1
+ve | 8-59 | 10+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+ve | 196-207 | 5+0 of 17 | 10 gather_max | 2 | 0 | neighbor 1 Effigy 1 Spirit@-x1 | 0 | 0  | 10.0
+ve | 207-279 | 5+2 of 17 | 10 capacity | 6 | 5 | Effigy 1  | 0 | 0  | 10.0
+ve | 282-353 | 8+0 of 12 | 10 gather_max | 10 | 8 | Effigy 2  | 0 | 1 (16, 'Kuko', 'Curious Yearling') | 11.0,11.1
+ve | 390-432 | 4+0 of 4 | 10 full | 4 | 4 |   | 0 | 0  | 12.0,12.1
+ve | 432-510 | 9+0 of 7 | 10 full | 9 | 6 | neighbor 3 Gatherer@-x2 Tender@-x1 | 0 | 0  | 13.0,14.0,15.0
+ve | 916-940 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+ve | 940-992 | 2+9 of 8 | 10 capacity | 8 | 2 | neighbor 6 Matriarch@16x2 Yearling@16x4 | 0 | 0  | 17.0
+ve | 1013-1143 | 6+0 of 6 | 10 full | 10 | 3 | neighbor 7 Gatherer@16x1 Yearling@-x4 Matriarch@-x2 | 0 | 0  | 18.0,18.1
+ve | 1183-1293 | 10+0 of 10 | 10 gather_max | 0 | 0 |   | 0 | 0  | 20.0,20.1,20.2,20.3
+ve | 1322-1515 | 8+0 of 8 | 10 full | 0 | 0 |   | 0 | 1 (152, 'Tret', 'Frigid Mauler') | 21.0,21.1,21.2,21.3
+ve | 2192-2293 | 8+0 of 8 | 10 full | 0 | 0 |   | 1 | 5 (22, 'Tret', 'Grizzled Warbringer') | 27.0,27.1
+vf | 8-62 | 10+0 of 17 | 10 gather_max | 11 | 10 | patrol 1 Gatherer@6x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+vf | 62-131 | 6+3 of 6 | 10 full | 8 | 6 | Effigy 2  | 0 | 0  | 5.0,7.0
+vf | 168-179 | 5+0 of 17 | 10 gather_max | 1 | 0 | neighbor 1 Spirit@-x1 | 0 | 0  | 10.0
+vf | 179-246 | 5+1 of 17 | 10 gather_max | 8 | 5 | Effigy 3  | 0 | 0  | 10.0
+vf | 252-318 | 8+0 of 12 | 10 gather_max | 10 | 8 | Effigy 2  | 0 | 0  | 11.0,11.1
+vf | 375-447 | 9+0 of 7 | 10 full | 6 | 6 |   | 0 | 0  | 13.0,14.0,15.0
+vf | 818-852 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+vf | 852-916 | 2+9 of 8 | 10 capacity | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+vf | 933-1077 | 6+0 of 6 | 10 full | 9 | 3 | neighbor 6 Yearling@-x4 Matriarch@-x2 | 0 | 0  | 18.0,18.1
+vf | 1131-1245 | 9+2 of 9 | 10 full | 0 | 0 |   | 0 | 0  | 20.0,20.1,20.2,20.3
+vf | 1367-1540 | 7+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1,21.2
+vf | 2042-2132 | 8+0 of 8 | 10 full | 0 | 0 |   | 0 | 2 (42, 'Tret', 'Grizzled Warbringer') | 27.0,27.1
+wa | 8-103 | 10+0 of 17 | 10 gather_max | 14 | 10 | patrol 2 Effigy 2 Gatherer@6x1 Spirit@7x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+wa | 223-293 | 5+1 of 17 | 10 gather_max | 5 | 5 |   | 0 | 0  | 10.0
+wa | 293-370 | 8+1 of 12 | 10 capacity | 11 | 8 | Effigy 3  | 0 | 0  | 11.0,11.1
+wa | 440-638 | 9+0 of 7 | 10 full | 13 | 6 | neighbor 3 patrol 1 Effigy 3 Striker@-x3 Spirit@-x1 | 0 | 0  | 13.0,14.0,15.0
+wa | 1085-1130 | 6+0 of 17 | 10 capacity | 6 | 6 |   | 0 | 0  | 16.0,16.1,16.2
+wa | 1130-1143 | 3+6 of 11 | 10 forced | 3 | 3 |   | 0 | 0  | 16.0
+wa | 1143-1241 | 2+9 of 8 | 10 forced | 2 | 2 |   | 0 | 1 (65, 'Saed', 'Earthwhisper Tender') | 17.0
+wa | 1312-1434 | 6+0 of 6 | 10 full | 6 | 3 | neighbor 3 Yearling@-x2 Matriarch@-x1 | 0 | 0  | 18.0,18.1
+wa | 1509-1637 | 6+1 of 9 | 10 capacity | 0 | 0 |   | 0 | 1 (9, 'Tret', 'Frostfang') | 20.0,20.1
+wa | 1725-1824 | 3+0 of 3 | 10 full | 0 | 0 |   | 0 | 0  | 20.0,20.1
+wa | 1954-1978 | 7+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1,21.2
+wa | 1978-2085 | 3+4 of 4 | 10 forced | 0 | 0 |   | 1 | 6 (23, 'Viad', 'Glacial Revenant') | 21.0
+wa | 2424-2500 | 2+4 of 6 | 10 capacity | 0 | 0 |   | 0 | 1 (44, 'Tufl', 'Glacial Revenant') | 21.0
+wb | 9-104 | 10+0 of 17 | 10 gather_max | 15 | 10 | neighbor 1 patrol 2 Effigy 2 Striker@-x1 Gatherer@6x1 Spirit@7x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+wb | 212-277 | 5+1 of 17 | 10 gather_max | 5 | 5 |   | 0 | 0  | 10.0
+wb | 280-367 | 8+0 of 12 | 10 gather_max | 11 | 8 | Effigy 3  | 0 | 1 (13, 'Kuko', 'Curious Yearling') | 11.0,11.1
+wb | 516-619 | 9+2 of 7 | 10 full | 6 | 3 | neighbor 3 Striker@-x3 | 0 | 0  | 13.0,14.0,15.0
+wb | 1194-1260 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+wb | 1260-1322 | 2+9 of 8 | 10 forced | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+wb | 1342-1541 | 6+0 of 6 | 10 full | 9 | 3 | neighbor 6 Yearling@-x4 Matriarch@-x2 | 0 | 0  | 18.0,18.1
+wb | 1612-1624 | 3+1 of 9 | 10 capacity | 0 | 0 |   | 0 | 0  | 20.0
+wb | 1624-1666 | 4+4 of 6 | 10 forced | 0 | 0 |   | 0 | 0  | 20.0
+wb | 1666-1752 | 5+3 of 6 | 10 capacity | 0 | 0 |   | 0 | 0  | 20.0,20.1
+wb | 1864-2025 | 6+0 of 8 | 10 capacity | 0 | 0 |   | 1 | 3 (54, 'Viad', 'Frigid Mauler') | 21.0,21.1
+wb | 2159-2328 | 4+0 of 4 | 10 full | 0 | 0 |   | 0 | 0  | 21.0,21.1
+wc | 8-84 | 10+0 of 17 | 10 gather_max | 6 | 6 |   | 0 | 1 (6, 'Saed', 'Thornclaw Gatherer') | 1.0,2.0,3.0,4.0,8.1
+wc | 114-162 | 4+0 of 12 | 10 capacity | 4 | 4 |   | 0 | 0  | 1.0,4.0
+wc | 162-203 | 3+2 of 8 | 10 capacity | 2 | 2 |   | 0 | 0  | 6.0,8.0
+wc | 203-334 | 6+2 of 6 | 10 full | 11 | 6 | Effigy 5  | 0 | 2 (65, 'Tufl', 'Spirit of Hunger') | 5.0,7.0
+wc | 406-559 | 10+0 of 17 | 10 gather_max | 19 | 10 | neighbor 1 patrol 1 Effigy 4 unknown 3 Spirit@-x2 Striker@-x3 | 1 | 5 (53, 'Tufl', 'Earthwhisper Tender') | 10.0,11.0
+wc | 596-702 | 5+1 of 16 | 10 gather_max | 7 | 5 | Effigy 2  | 0 | 0  | 10.0
+wc | 707-719 | 3+0 of 11 | 10 capacity | 3 | 3 |   | 0 | 0  | 11.0
+wc | 719-794 | 4+3 of 8 | 10 gather_max | 7 | 4 | Effigy 3  | 0 | 0  | 11.0
+wc | 878-960 | 6+0 of 7 | 10 capacity | 6 | 6 |   | 0 | 0  | 13.0,14.0
+wc | 1416-1485 | 6+0 of 17 | 10 capacity | 9 | 6 | neighbor 3 Gatherer@16x3 | 0 | 0  | 16.0,16.1,16.2
+wc | 1485-1551 | 2+8 of 8 | 10 forced | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+wc | 1583-1759 | 6+0 of 6 | 10 full | 6 | 3 | neighbor 3 Yearling@-x2 Matriarch@-x1 | 0 | 0  | 18.0,18.1
+wc | 1827-1833 | 3+1 of 9 | 10 capacity | 0 | 0 |   | 0 | 0  | 20.0
+wc | 1833-1931 | 1+4 of 6 | 10 capacity | 0 | 0 |   | 1 | 5 (65, 'Kuko', 'Avatar of Determination') | 20.1
+wd | 8-101 | 10+0 of 17 | 10 gather_max | 14 | 10 | patrol 2 Effigy 2 Gatherer@6x1 Spirit@7x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+wd | 234-420 | 10+0 of 17 | 10 gather_max | 16 | 10 | neighbor 1 Effigy 5 Spirit@-x1 | 0 | 2 (110, 'Tufl', 'Thornclaw Gatherer') | 10.0,11.0
+wd | 707-782 | 7+0 of 7 | 10 full | 10 | 7 | Effigy 3  | 0 | 0  | 11.0,12.0
+wd | 787-875 | 6+0 of 10 | 10 capacity | 6 | 3 | neighbor 3 Striker@-x3 | 0 | 1 (25, 'Saed', 'Keen-Eyed Striker') | 13.0,1001.0
+wd | 894-935 | 6+0 of 4 | 10 full | 3 | 3 |   | 0 | 0  | 14.0,15.0
+wd | 1455-1523 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+wd | 1523-1588 | 2+8 of 8 | 10 capacity | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+wd | 1620-1801 | 6+0 of 6 | 10 full | 9 | 3 | neighbor 6 Yearling@-x4 Matriarch@-x2 | 0 | 0  | 18.0,18.1
+wd | 1879-1885 | 3+1 of 9 | 10 capacity | 0 | 0 |   | 0 | 0  | 20.0
+wd | 1885-2059 | 4+4 of 6 | 10 forced | 0 | 0 |   | 1 | 4 (27, 'Saed', 'Frostfang') | 20.0
+wd | 2268-2323 | 4+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1
+wd | 2323-2373 | 3+4 of 4 | 10 forced | 0 | 0 |   | 1 | 5 (21, 'Kuko', 'Avatar of Determination') | 21.0
+we | 8-104 | 10+0 of 17 | 10 gather_max | 14 | 10 | patrol 2 Effigy 2 Gatherer@6x1 Spirit@7x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+we | 255-264 | 5+0 of 17 | 10 gather_max | 2 | 0 | neighbor 1 Effigy 1 Spirit@-x1 | 0 | 0  | 10.0
+we | 264-323 | 5+2 of 17 | 10 capacity | 2 | 0 | Effigy 2  | 0 | 0  | 10.0
+we | 381-465 | 8+0 of 12 | 10 gather_max | 11 | 8 | Effigy 3  | 0 | 1 (12, 'Kuko', 'Curious Yearling') | 11.0,11.1
+we | 564-643 | 9+2 of 7 | 10 full | 6 | 6 |   | 0 | 0  | 13.0,14.0,15.0
+we | 1193-1263 | 9+0 of 17 | 10 gather_max | 9 | 9 |   | 0 | 0  | 16.0,16.1,16.2,16.3
+we | 1263-1329 | 2+8 of 8 | 10 forced | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+we | 1350-1492 | 6+0 of 6 | 10 full | 6 | 3 | neighbor 3 Yearling@-x2 Matriarch@-x1 | 0 | 0  | 18.0,18.1
+we | 1550-1687 | 8+1 of 9 | 10 gather_max | 0 | 0 |   | 1 | 5 (95, 'Tret', 'Terra Rumbler') | 20.0,20.1,20.2
+we | 2063-2121 | 6+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1
+we | 2121-2279 | 3+4 of 4 | 10 forced | 0 | 0 |   | 1 | 3 (80, 'Tufl', 'Avatar of Determination') | 21.0
+wf | 8-85 | 10+0 of 17 | 10 gather_max | 11 | 9 | patrol 1 Effigy 1 Spirit@7x1 | 0 | 0  | 1.0,2.0,3.0,4.0,8.1
+wf | 93-189 | 7+1 of 7 | 10 full | 10 | 7 | Effigy 3  | 0 | 2 (37, 'Tufl', 'Spirit of Hunger') | 5.0,6.0,8.0
+wf | 246-332 | 10+0 of 17 | 10 gather_max | 19 | 10 | neighbor 1 Effigy 4 patrol 1 unknown 3 Spirit@-x2 Striker@-x3 | 1 | 5 (66, 'Tufl', 'Spirit of Hunger') | 10.0,11.0
+wf | 531-605 | 3+3 of 7 | 10 capacity | 7 | 3 | Effigy 4  | 0 | 0  | 11.0
+wf | 615-668 | 4+0 of 4 | 10 full | 4 | 4 |   | 0 | 0  | 12.0,12.1
+wf | 680-770 | 9+0 of 7 | 10 full | 6 | 6 |   | 0 | 0  | 13.0,14.0,15.0
+wf | 1580-1608 | 6+0 of 17 | 10 capacity | 6 | 6 |   | 0 | 0  | 16.0,16.1,16.2
+wf | 1608-1647 | 3+6 of 11 | 10 forced | 3 | 3 |   | 0 | 0  | 16.0
+wf | 1647-1720 | 2+9 of 8 | 10 forced | 8 | 2 | neighbor 6 Yearling@16x4 Matriarch@16x2 | 0 | 0  | 17.0
+wf | 1742-1924 | 6+0 of 6 | 10 full | 9 | 3 | neighbor 6 Yearling@-x4 Matriarch@-x2 | 0 | 1 (51, 'Kuko', 'Territorial Matriarch') | 18.0,18.1
+wf | 1995-2003 | 3+1 of 9 | 10 capacity | 0 | 0 |   | 0 | 0  | 20.0
+wf | 2003-2040 | 2+4 of 6 | 10 forced | 0 | 0 |   | 0 | 0  | 20.1
+wf | 2040-2118 | 5+3 of 6 | 10 capacity | 0 | 0 |   | 0 | 0  | 20.0,20.1
+wf | 2358-2394 | 6+0 of 8 | 10 capacity | 0 | 0 |   | 0 | 0  | 21.0,21.1
+wf | 2394-2448 | 3+5 of 4 | 10 capacity | 0 | 0 |   | 1 | 3 (42, 'Tufl', 'Glacial Revenant') | 21.0

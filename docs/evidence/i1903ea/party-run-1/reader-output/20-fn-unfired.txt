@@ -1,0 +1,7 @@
+$ python3 unfired.py
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903fn/unfired.py", line 12, in <module>
+    x=[x for x in o["orders"] if x[2] in("refused","expired","missed")][-1]; b=x[1]; v=o["m"][b]; t=o["t"]
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: list index out of range
+exit 1

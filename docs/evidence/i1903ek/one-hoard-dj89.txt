@@ -1,0 +1,169 @@
+reference: 215 s with the boss as the only target
+# hoard +24 ours /home/accoleon/wowmidnight-runtime/evidence/i1903dj/bots-events-final-w5.sqlite.zst:8,9 against 26582959 (kill 237 s)
+
+## Monk-Brewmaster: ours 149k/s, reference 95k/s over the same seconds (188k/s whole kill), ratio 1.57; 27 windows, median 114 s, 18 ended by death; seconds with damage ours 101% reference 100%
+targets ours: The Hoardmonger 123k/s, Curious Yearling 26k/s | reference: The Hoardmonger 51k/s, Sentinel of Winter 32k/s, Nalorakk 12k/s
+ability                            lost |    k/s cast/m  hit/m   k/hit crit |   ours cast/m  hit/m   k/hit crit
+Purified Spirit                     1.2 |    1.9    0.0    2.2    51.8    0 |    0.7    0.0    1.9    22.3    0
+Expel Harm                          0.3 |    0.3    0.6    0.6    34.5    0 |    0.0    0.0    0.0     0.0    0
+Harpoon                             0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Voracious Heart of Ula'tek          0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Roll                                0.0 |    0.0    2.0    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Tiger's Lust                        0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Provoke                             0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Black Ox Brew                       0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    1.2    0.0     0.0    0
+Purifying Brew                      0.0 |    0.0    6.7    0.0     0.0    0 |    0.0   10.8    0.0     0.0    0
+Celestial Infusion                  0.0 |    0.0    1.7    0.0     0.0    0 |    0.0    3.3    0.0     0.0    0
+Fortifying Brew                     0.0 |    0.0    0.3    0.0     0.0    0 |    0.0    0.8    0.0     0.0    0
+Invoke Niuzao, the Black Ox         0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Detox                               0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    2.8    0.0     0.0    0
+Chi Burst                          -0.2 |    0.9    0.8    0.8    67.7    0 |    1.2    0.6    0.7    94.6   49
+Rune of Unleashed Fire             -0.3 |    1.0    0.0    9.5     6.3    0 |    1.2    0.0    9.2     8.1    0
+Acidbrood Scourge                  -0.5 |    0.2    0.0    1.7     7.8   17 |    0.7    0.0    4.9     8.8   38
+Melee                              -0.6 |    4.0    0.0   17.6    13.6   43 |    4.5    0.0   20.8    13.1   38
+Fiery Shrapnel                     -0.6 |    1.2    0.0   10.0     7.3   36 |    1.8    0.0   18.0     6.1   39
+Dragonfire Brew                    -0.7 |    1.4    0.0   18.1     4.7   43 |    2.1    0.0   30.0     4.3   36
+Devour Morsel                      -1.1 |    0.7    0.0    2.5    15.8   44 |    1.7    0.0    6.5    15.7   37
+Coalescence                        -1.1 |    6.0    0.0   46.3     7.8    0 |    7.2    0.0   53.9     8.0    0
+Aflame                             -1.3 |    2.4    0.0   45.8     3.1   48 |    3.7    0.0   81.0     2.7   39
+Tiger Palm                         -2.0 |   29.6   12.3   12.3   144.8   34 |   31.6   10.4   10.4   181.8   41
+Breath of Fire                     -2.0 |    5.3   10.0   37.7     8.5   44 |    7.4   14.3   52.2     8.5   37
+Special Delivery                   -2.4 |    1.5    0.0    8.4    10.9   33 |    4.0    0.0   19.6    12.1   38
+Overwhelming Force                 -4.7 |    7.8    0.0   21.8    21.6    0 |   12.5    0.0   27.8    27.0    0
+Harmonic Surge                     -4.9 |    5.8    0.0   10.3    33.9   46 |   10.7    0.0   12.7    50.7   39
+Blackout Kick                      -5.0 |    8.5   12.3   12.3    41.7   36 |   13.6   13.4   17.4    46.9   39
+Keg Smash                          -6.1 |    7.9   10.3   10.3    45.7   35 |   14.0   14.4   18.4    45.4   35
+Aspect of Harmony                 -10.8 |    4.0    0.0   24.6     9.9    0 |   14.8    0.0   54.9    16.2    0
+Empty Barrel                      -11.9 |    2.8    0.0    2.8    60.9   30 |   14.8    0.0   13.3    66.4   39
+
+## Druid-Feral: ours 206k/s, reference 218k/s over the same seconds (448k/s whole kill), ratio 0.94; 27 windows, median 56 s, 23 ended by death; seconds with damage ours 99% reference 101%
+targets ours: The Hoardmonger 195k/s, Curious Yearling 11k/s | reference: The Hoardmonger 112k/s, Sentinel of Winter 76k/s, Nalorakk 30k/s
+ability                            lost |    k/s cast/m  hit/m   k/hit crit |   ours cast/m  hit/m   k/hit crit
+Shred                               8.9 |   25.7   22.9   22.9    67.4   55 |   16.8   13.4   13.4    75.3   53
+Ferocious Bite                      8.9 |   26.0    9.2    9.2   169.5   48 |   17.1    5.7    5.8   177.9   35
+Rake                                3.4 |   26.3    5.3   40.7    38.7   38 |   22.9    4.9   38.9    35.4   53
+Ravage                              3.3 |   27.4    7.3    7.3   226.9   42 |   24.2    5.2    5.3   272.7   46
+Rip                                 2.1 |   32.3    3.1   49.1    39.4   38 |   30.2    2.6   44.9    40.4   45
+Dreadful Wound                      1.8 |   11.0    0.0   26.0    25.4   34 |    9.2    0.0   16.9    32.7   44
+Twin Claw                           1.7 |    5.7    0.0    7.5    45.6   48 |    4.0    0.0    4.7    51.0   50
+Frantic Frenzy                      0.2 |    9.1    1.1   13.1    41.7   30 |    8.9    1.7   17.2    31.2   38
+Prowl                               0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    1.1    0.0     0.0    0
+Bear Form                           0.0 |    0.0    1.4    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Voracious Heart of Ula'tek          0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Shadowmeld                          0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Tiger Dash                          0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Barkskin                            0.0 |    0.0    1.1    0.0     0.0    0 |    0.0    1.2    0.0     0.0    0
+Frenzied Regeneration               0.0 |    0.0    1.4    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Cat Form                            0.0 |    0.0    0.0    0.0     0.0    0 |    0.0    1.6    0.0     0.0    0
+Skull Bash                          0.0 |    0.0    2.2    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Tiger's Fury                        0.0 |    0.0    1.7    0.0     0.0    0 |    0.0    2.3    0.0     0.0    0
+Incarnation: Avatar of Ashamane     0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    1.1    0.0     0.0    0
+Mark of the Wild                    0.0 |    0.0    0.0    0.0     0.0    0 |    0.0    0.4    0.0     0.0    0
+Survival Instincts                  0.0 |    0.0    0.0    0.0     0.0    0 |    0.0    1.0    0.0     0.0    0
+Remove Corruption                   0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    2.3    0.0     0.0    0
+Rune of Unleashed Fire             -0.4 |    0.9    0.0    8.9     6.0    0 |    1.3    0.0   10.9     7.0    0
+Acidbrood Scourge                  -0.5 |    0.7    0.0    3.6    10.9   38 |    1.1    0.0    5.6    12.0   43
+Void Eruption                      -0.7 |    0.8    0.0    5.0    10.1   67 |    1.6    0.0   10.6     9.0   42
+Tear                               -1.1 |    5.6    0.0   12.3    27.6   36 |    6.7    0.0   17.4    23.1   45
+Melee                              -1.3 |   17.3    0.0   86.5    12.0   39 |   18.6    0.0   81.3    13.7   43
+Devour Morsel                      -1.4 |    2.0    0.0    6.4    18.3   43 |    3.4    0.0    9.6    21.0   39
+Unseen Slash                       -1.7 |   26.8    0.0   44.7    36.0   35 |   28.6    0.0   33.4    51.3   41
+Rampant Ferocity                   -1.8 |    0.0    0.0    0.0     0.0    0 |    1.8    0.0    1.1    96.7   33
+Swipe                              -4.1 |    0.0    0.0    0.0     0.0    0 |    4.1    5.8    8.4    29.6   50
+Primal Wrath                       -5.0 |    0.0    0.0    0.0     0.0    0 |    5.0    3.3    6.8    44.5   40
+
+## Shaman-Restoration: ours 21k/s, reference 32k/s over the same seconds (49k/s whole kill), ratio 0.67; 27 windows, median 74 s, 21 ended by death; seconds with damage ours 67% reference 86%
+targets ours: The Hoardmonger 15k/s, Curious Yearling 6k/s | reference: The Hoardmonger 14k/s, Sentinel of Winter 12k/s, Nalorakk 6k/s
+ability                            lost |    k/s cast/m  hit/m   k/hit crit |   ours cast/m  hit/m   k/hit crit
+Lava Burst                         11.9 |   13.9    5.0    5.0   166.5  100 |    2.0    1.0    1.0   119.6  100
+Lightning Bolt                      2.3 |    2.4    1.7    1.7    86.5   17 |    0.2    0.1    0.1   102.1   33
+Flame Shock                         1.0 |    2.6    4.5   26.0     5.9   33 |    1.6    1.4   14.4     6.6   40
+Harpoon                             0.0 |    0.0    2.2    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Purify Spirit                       0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Healing Stream Totem                0.0 |    0.0    1.7    0.0     0.0    0 |    0.0    3.9    0.0     0.0    0
+Totemic Projection                  0.0 |    0.0    2.5    0.0     0.0    0 |    0.0    0.8    0.0     0.0    0
+Healing Tide Totem                  0.0 |    0.0    0.3    0.0     0.0    0 |    0.0    0.7    0.0     0.0    0
+Spirit Link Totem                   0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.8    0.0     0.0    0
+Healing Surge                       0.0 |    0.0    0.0    0.0     0.0    0 |    0.0    1.7    0.0     0.0    0
+Soulcoiler Ritual Vessel            0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Astral Shift                        0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.9    0.0     0.0    0
+Nature's Swiftness                  0.0 |    0.0    1.1    0.0     0.0    0 |    0.0    1.4    0.0     0.0    0
+Surging Totem                       0.0 |    0.0    2.0    0.0     0.0    0 |    0.0    2.2    0.0     0.0    0
+Stormstream Totem                   0.0 |    0.0    2.0    0.0     0.0    0 |    0.0    1.8    0.0     0.0    0
+Chain Heal                          0.0 |    0.0    9.5    0.0     0.0    0 |    0.0   10.8    0.0     0.0    0
+Healing Wave                        0.0 |    0.0    1.7    0.0     0.0    0 |    0.0    6.8    0.0     0.0    0
+Spiritwalker's Grace                0.0 |    0.0    0.3    0.0     0.0    0 |    0.0    0.8    0.0     0.0    0
+Riptide                             0.0 |    0.0    6.1    0.0     0.0    0 |    0.0    7.6    0.0     0.0    0
+Unleash Life                        0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    1.4    0.0     0.0    0
+Ghost Wolf                          0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Acid Rain                          -1.4 |   12.2    0.0   32.9    22.2   42 |   13.6    0.0   36.9    22.2   36
+Chain Lightning                    -2.6 |    0.0    0.0    0.0     0.0    0 |    2.6    0.7    2.0    78.5   47
+
+## Warrior-Arms: ours 224k/s, reference 241k/s over the same seconds (441k/s whole kill), ratio 0.93; 27 windows, median 34 s, 24 ended by death; seconds with damage ours 101% reference 101%
+targets ours: The Hoardmonger 203k/s, Curious Yearling 21k/s | reference: The Hoardmonger 129k/s, Sentinel of Winter 84k/s, Nalorakk 28k/s
+ability                            lost |    k/s cast/m  hit/m   k/hit crit |   ours cast/m  hit/m   k/hit crit
+Execute                            21.4 |   42.0   17.3   17.3   145.8   66 |   20.6    8.0    7.4   167.2   64
+Deep Wounds                         9.7 |   15.7    0.0   56.4    16.7   41 |    6.0    0.0   46.5     7.7   47
+Heroic Strike                       7.1 |   20.0    5.6    5.6   215.0   80 |   12.9    5.1    5.2   149.2   56
+Spell Reflection                    6.9 |    6.9    1.4    0.6   738.0    0 |    0.0    0.0    0.0     0.0    0
+Perfected Guillotine                5.4 |   12.6    0.0    5.3   142.1   32 |    7.1    0.0    4.9    87.9   40
+Mortal Strike                       3.0 |   41.0   18.4   18.4   133.5   36 |   37.9    9.6   18.6   122.1   42
+Venomfang                           1.0 |    2.7    0.0   43.8     3.7   45 |    1.7    0.0   41.8     2.5   40
+Defensive Stance                    0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Sweeping Strikes                    0.0 |    0.0    0.3    0.0     0.0    0 |    0.0    0.8    0.0     0.0    0
+Avatar                              0.0 |    0.0    1.1    0.0     0.0    0 |    0.0    1.6    0.0     0.0    0
+Rallying Cry                        0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.5    0.0     0.0    0
+Die by the Sword                    0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    1.3    0.0     0.0    0
+Battle Stance                       0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.6    0.0     0.0    0
+Charge                             -0.0 |    0.1    2.2    2.2     1.4   25 |    0.1    0.0    2.4     2.4   33
+Venomfang Burst                    -0.1 |    0.7    0.0   10.0     3.9   31 |    0.7    0.0    9.3     4.6   41
+Rune of Unleashed Fire             -0.2 |    0.9    0.0    9.8     5.8    0 |    1.1    0.0    9.7     7.1    0
+Rend                               -0.2 |    2.9    0.0   27.3     6.4   43 |    3.1    0.0   27.8     6.8   44
+Impending Victory                  -0.3 |    0.0    0.0    0.0     0.0    0 |    0.3    1.9    1.9    10.1   54
+Void Eruption                      -0.5 |    0.7    0.0    5.0     8.6   44 |    1.2    0.0    8.2     9.0   43
+Slayer's Strike                    -0.5 |   24.1    0.0   12.0   120.6   60 |   24.6    0.0   12.3   120.6   43
+Acidbrood Scourge                  -0.8 |    0.6    0.0    3.3    10.5   33 |    1.4    0.0    6.8    12.3   46
+Reap the Storm                     -0.9 |   14.2    0.0    8.4   102.1   47 |   15.2    0.0    8.2   110.4   42
+Colossus Smash                     -1.4 |    1.3    2.0    2.0    38.9   71 |    2.7    2.8    4.0    39.5   45
+Melee                              -1.7 |   16.1    0.0   29.6    32.6   39 |   17.7    0.0   29.8    35.7   41
+Bladestorm                         -3.3 |   18.2    2.0   19.0    57.7   40 |   21.6    2.2   19.2    67.3   46
+Dreadnaught                        -3.5 |    0.0    0.0    0.0     0.0    0 |    3.5    0.0    3.6    57.9   55
+Concussive Slam                    -3.5 |    0.0    0.0    0.0     0.0    0 |    3.5    0.0    9.4    22.6   44
+Slam                               -3.9 |    1.4    1.1    1.1    72.9  100 |    5.3    3.1    4.3    74.6   44
+Cleave                             -5.6 |    1.1    2.0    1.7    40.2   50 |    6.7    8.0    8.7    46.3   38
+Overpower                         -10.6 |   18.0    8.4    8.4   128.7   50 |   28.5    9.6   10.5   162.2   55
+
+## Rogue-Outlaw: ours 210k/s, reference 229k/s over the same seconds (416k/s whole kill), ratio 0.92; 27 windows, median 58 s, 23 ended by death; seconds with damage ours 100% reference 101%
+targets ours: The Hoardmonger 196k/s, Curious Yearling 14k/s | reference: The Hoardmonger 112k/s, Sentinel of Winter 83k/s, Nalorakk 34k/s
+ability                            lost |    k/s cast/m  hit/m   k/hit crit |   ours cast/m  hit/m   k/hit crit
+Killing Spree                      12.3 |   41.2    2.0   31.3    79.1   42 |   28.9    2.2   34.8    49.8   45
+Between the Eyes                   11.6 |   27.0   12.8   12.8   126.0   33 |   15.3    8.7    8.7   105.5   41
+Dispatch (Coup de Grace)            7.0 |   11.9    0.0   10.9    65.4   56 |    4.8    0.0    5.2    55.7   40
+Unseen Blade                        5.3 |   12.5    0.0   14.8    50.8   36 |    7.2    0.0    9.0    48.0   45
+Sinister Strike                     4.9 |   11.7   19.3   28.2    24.9   49 |    6.9   12.1   22.3    18.4   48
+Pistol Shot                         3.7 |   17.5   26.8   26.8    39.2   64 |   13.8    9.7   29.3    28.3   72
+Perfected Guillotine                1.5 |   11.4    0.0    4.5   152.9   31 |    9.9    0.0    5.8   103.3   42
+Scoundrel Strike                    0.6 |    9.3    0.0   13.4    41.6   44 |    8.7    0.0   14.9    34.8   42
+Instant Poison                      0.6 |    4.0    0.0   99.9     2.4   41 |    3.4    0.0  110.6     1.8   44
+Main Gauche                         0.6 |   25.6    0.0   42.7    35.9   45 |   25.0    0.0   47.7    31.4   43
+Preparation                         0.0 |    0.0    0.3    0.0     0.0    0 |    0.0    0.8    0.0     0.0    0
+Tricks of the Trade                 0.0 |    0.0    0.0    0.0     0.0    0 |    0.0    1.4    0.0     0.0    0
+Cloak of Shadows                    0.0 |    0.0    0.3    0.0     0.0    0 |    0.0    1.0    0.0     0.0    0
+Crimson Vial                        0.0 |    0.0    0.8    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Evasion                             0.0 |    0.0    0.0    0.0     0.0    0 |    0.0    1.0    0.0     0.0    0
+Adrenaline Rush                     0.0 |    0.0    2.0    0.0     0.0    0 |    0.0    2.1    0.0     0.0    0
+Feint                               0.0 |    0.0    2.8    0.0     0.0    0 |    0.0    4.9    0.0     0.0    0
+Roll the Bones                      0.0 |    0.0    1.4    0.0     0.0    0 |    0.0    2.7    0.0     0.0    0
+Coup de Grace                       0.0 |    0.0    3.6    0.0     0.0    0 |    0.0    1.7    0.0     0.0    0
+Grappling Hook                      0.0 |    0.0    1.1    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Keep It Rolling                     0.0 |    0.0    0.6    0.0     0.0    0 |    0.0    0.9    0.0     0.0    0
+Sprint                              0.0 |    0.0    2.2    0.0     0.0    0 |    0.0    0.0    0.0     0.0    0
+Venomfang                          -0.2 |    3.0    0.0   49.1     3.6   35 |    3.1    0.0   48.1     3.9   43
+Rune of Unleashed Fire             -0.4 |    1.0    0.0   10.0     5.9    0 |    1.4    0.0   10.5     7.9    0
+Breath of Corruption               -0.5 |    2.9    0.0    3.6    48.1   54 |    3.4    0.0    4.8    43.1   42
+Venomfang Burst                    -0.6 |    1.0    0.0   12.0     4.8   37 |    1.6    0.0   16.3     5.9   40
+Void Eruption                      -1.1 |    1.1    0.0    6.1    10.5   50 |    2.2    0.0   12.1    11.0   40
+Dispatch                           -1.9 |   18.1   10.0   10.0   108.1   42 |   20.0   13.1   13.2    91.1   43
+Blade Rush                         -4.1 |    3.6    2.2    2.2    97.6   38 |    7.7    4.2    5.0    93.5   47
+Melee                              -8.2 |   25.9    0.0  158.0     9.8   39 |   34.0    0.0  152.5    13.4   51
+Blade Flurry                      -12.6 |    0.0    0.0    0.0     0.0    0 |   12.6    5.7   34.3    22.1    8

@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_warr_fervor_of_battle_slam' AND spell_id IN (1464,1269383)" == 2
+db characters "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_the_hoardmonger' AND event_id=3" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%projected_loss_pct(2500) * 3%'" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=103 AND rotation LIKE '%projected_loss_pct(1400) >= 20 and projected_hp_pct <= 35%'" == 1
+log Server.log "Missing name" == 0

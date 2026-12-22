@@ -1,0 +1,19 @@
+casts 4059 ; choices with the last target gone or none: 233 tuning, 203 judging
+  most health now          fresh choices ['0.382', '0.424'] all casts ['0.388', '0.395']
+  most maximum health      fresh choices ['0.395', '0.473'] all casts ['0.463', '0.486']
+  most damage a second     fresh choices ['0.365', '0.389'] all casts ['0.389', '0.380']
+  least health             fresh choices ['0.142', '0.148'] all casts ['0.127', '0.142']
+  any (chance)             fresh choices ['0.166', '0.171'] all casts ['0.129', '0.123']
+W (a second of the fight), p, F/A, tank share, caster: fresh / all on the tuning half, fresh / all on the judging half
+   (100000.0, 2, 5, 0.3, 100000.0) 0.502 / 0.505 0.527 / 0.498
+   (100000.0, 4, 20, 0.3, 100000.0) 0.489 / 0.518 0.522 / 0.526
+   (200000.0, 1, 20, 0.3, 100000.0) 0.506 / 0.496 0.542 / 0.495
+   (100000.0, 2, 20, 0.3, 100000.0) 0.489 / 0.508 0.537 / 0.501
+   (100000.0, 4, 5, 0.1, 100000.0) 0.498 / 0.495 0.522 / 0.496
+   (100000.0, 4, 20, 0.1, 100000.0) 0.485 / 0.507 0.522 / 0.512
+   (200000.0, 1, 5, 0.3, 100000.0) 0.506 / 0.482 0.542 / 0.477
+   (200000.0, 1, 5, 0.1, 100000.0) 0.515 / 0.471 0.552 / 0.458
+  the last target kept unless another is worth 1, 1.25, 1.5, 2 times it: ['0.505 / 0.498', '0.735 / 0.751', '0.802 / 0.810', '0.842 / 0.823']
+  with a Spirit of Hunger beside: 0.894 of 357 / 0.820 of 322
+  casts at another creature than the last one: 0.115
+  misses of fresh choices (rule, reference): [((241911, 241869), 15), ((241872, 241872), 14), ((241872, 241874), 13), ((241816, 241813), 11), ((241816, 241808), 11), ((241816, 241814), 11), ((241808, 241813), 10), ((241808, 241808), 10), ((241911, 241872), 9), ((241911, 241876), 7), ((245145, 245139), 7), ((245190, 245139), 7), ((241874, 241874), 6), ((241808, 241809), 6)]

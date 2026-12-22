@@ -1,0 +1,62 @@
+== parties.py
+hz1 +20: parties 8, at the Sentinel 5 (without a wipe 4) after [609, 609, 667, 727, 835], wipes 4, deaths 27, Avatar fights 16, Pulverize 44, hits 14, on the tank 4
+hz2 +20: parties 8, at the Sentinel 8 (without a wipe 7) after [583, 595, 649, 649, 702, 716, 784, 805], wipes 1, deaths 10, Avatar fights 16, Pulverize 48, hits 9, on the tank 3
+iu1 +20: parties 6, at the Sentinel 5 (without a wipe 4) after [551, 585, 604, 747, 932], wipes 3, deaths 23, Avatar fights 12, Pulverize 35, hits 9, on the tank 5
+iu1 +24: parties 6, at the Sentinel 0 (without a wipe 0) after [], wipes 7, deaths 51, Avatar fights 10, Pulverize 38, hits 15, on the tank 4
+iu2 +20: parties 6, at the Sentinel 2 (without a wipe 2) after [598, 677], wipes 4, deaths 24, Avatar fights 12, Pulverize 32, hits 10, on the tank 6
+iu2 +24: parties 6, at the Sentinel 0 (without a wipe 0) after [], wipes 5, deaths 36, Avatar fights 9, Pulverize 29, hits 10, on the tank 3
+iu3 +20: parties 6, at the Sentinel 6 (without a wipe 6) after [538, 563, 575, 606, 745, 882], wipes 0, deaths 3, Avatar fights 12, Pulverize 34, hits 5, on the tank 3
+iu3 +24: parties 6, at the Sentinel 2 (without a wipe 2) after [953, 959], wipes 4, deaths 29, Avatar fights 11, Pulverize 42, hits 17, on the tank 4
+== tombs.py
+hz1 +20: volleys 61, all free s median 5 p90 11 max 17; healer 5; M/s on tombs 0-4 s 0.93, 4-8 s 0.09; followed by Pulverize 21, members still held after its second second 9 in 6 volleys
+hz2 +20: volleys 70, all free s median 5 p90 11 max 17; healer 5; M/s on tombs 0-4 s 0.92, 4-8 s 0.13; followed by Pulverize 26, members still held after its second second 8 in 6 volleys
+iu1 +20: volleys 46, all free s median 5 p90 9 max 17; healer 5; M/s on tombs 0-4 s 0.90, 4-8 s 0.13; followed by Pulverize 18, members still held after its second second 8 in 4 volleys
+iu1 +24: volleys 51, all free s median 7 p90 11 max 17; healer 5; M/s on tombs 0-4 s 1.13, 4-8 s 0.34; followed by Pulverize 19, members still held after its second second 16 in 8 volleys
+iu2 +20: volleys 42, all free s median 5 p90 13 max 17; healer 5; M/s on tombs 0-4 s 0.93, 4-8 s 0.06; followed by Pulverize 17, members still held after its second second 14 in 6 volleys
+iu2 +24: volleys 37, all free s median 7 p90 13 max 17; healer 7; M/s on tombs 0-4 s 1.02, 4-8 s 0.36; followed by Pulverize 13, members still held after its second second 10 in 6 volleys
+iu3 +20: volleys 47, all free s median 5 p90 9 max 17; healer 3; M/s on tombs 0-4 s 0.93, 4-8 s 0.09; followed by Pulverize 18, members still held after its second second 5 in 4 volleys
+iu3 +24: volleys 58, all free s median 7 p90 9 max 17; healer 5; M/s on tombs 0-4 s 1.12, 4-8 s 0.34; followed by Pulverize 21, members still held after its second second 19 in 10 volleys
+== firsttomb.py
+hz1 {'20 far n': 3, '20 far tank hit': 2, '20 far wipe': 2, '20 near n': 5, '20 near tank hit': 0, '20 near wipe': 1, '21 far n': 4, '21 far tank hit': 0, '21 far wipe': 0, '21 near n': 4, '21 near tank hit': 0, '21 near wipe': 0}
+hz2 {'20 far n': 1, '20 far tank hit': 1, '20 far wipe': 1, '20 near n': 7, '20 near tank hit': 0, '20 near wipe': 0, '21 far n': 4, '21 far tank hit': 0, '21 far wipe': 0, '21 near n': 4, '21 near tank hit': 0, '21 near wipe': 0}
+iu1 {'20 far n': 1, '20 far tank hit': 0, '20 far wipe': 0, '20 near n': 11, '20 near tank hit': 0, '20 near wipe': 2, '21 far n': 7, '21 far tank hit': 2, '21 far wipe': 3, '21 near n': 3, '21 near tank hit': 1, '21 near wipe': 1}
+iu2 {'20 near n': 12, '20 near tank hit': 0, '20 near wipe': 1, '21 far n': 6, '21 far tank hit': 4, '21 far wipe': 3, '21 near n': 3, '21 near tank hit': 0, '21 near wipe': 2}
+iu3 {'20 far n': 1, '20 far tank hit': 1, '20 far wipe': 0, '20 near n': 11, '20 near tank hit': 1, '20 near wipe': 1, '21 near n': 10, '21 near tank hit': 1, '21 near wipe': 0}
+== freehit.py iu3
+iu3 na +20 65 12.7 Resto 50% killed 0 tomb ticks [-2.1, -0.1, 1.9, 3.9] yd [10, 10, 10, 10, 10, 10, 10, 10, 10] land 4.0 nearest dealer to the tank 3
+iu3 nb +20 65 16.2 Brew 79% killed 0 tomb ticks [-3.1, -1.1] yd [6, 6, 6, 6, 6, 7, 7, 7, 7] land 4.0 nearest dealer to the tank 38
+iu3 nb +20 86 15.9 Brew 76% killed 0 tomb ticks [-2.1, -0.1, 1.9] yd [6, 6, 6, 6, 6, 6, 6, 7, 9] land 4.0 nearest dealer to the tank 5
+iu3 nc +20 65 45.4 Brew 64% killed 0 tomb ticks [] yd [4, 7, 9, 11, 13, 12, 12, 12, 11] land 4.0 nearest dealer to the tank 5
+iu3 nf +20 65 76.3 Resto 83% killed 0 tomb ticks [-1.7, 0.3, 2.3, 4.3] yd [9, 9, 9, 9, 9, 9, 9, 9, 9] land 4.0 nearest dealer to the tank 5
+iu3 va +24 86 76.6 Outlaw 148% killed 1 tomb ticks [-1.8, 0.2, 2.2] yd [3, 3, 3, 3, 3, 3, 3, 3, 3] land 4.0 nearest dealer to the tank 4
+iu3 va +24 86 136.3 Feral 171% killed 1 tomb ticks [-1.9, 0.1, 2.1] yd [3, 3, 3, 3, 3, 3, 3, 5, 10] land 4.0 nearest dealer to the tank 1
+iu3 va +24 86 136.3 Resto 78% killed 0 tomb ticks [-1.9, 0.1, 2.1] yd [3, 3, 3, 3, 3, 3, 4, 7, 11] land 4.0 nearest dealer to the tank 1
+iu3 vb +24 65 13.1 Resto 61% killed 0 tomb ticks [-1.9, 0.1, 2.1, 4.1] yd [4, 4, 4, 4, 4, 4, 4, 4, 4] land 4.0 nearest dealer to the tank 3
+iu3 vb +24 65 13.1 Brew 61% killed 0 tomb ticks [-1.9, 0.1, 2.1] yd [6, 6, 6, 6, 6, 6, 6, 6, 10] land 4.0 nearest dealer to the tank 3
+iu3 vc +24 65 16.1 Feral 63% killed 0 tomb ticks [-1.7, 0.2, 2.2] yd [6, 6, 6, 6, 6, 6, 6, 6, 7] land 4.0 nearest dealer to the tank 3
+iu3 vc +24 65 16.1 Resto 102% killed 0 tomb ticks [-1.7, 0.2, 2.2] yd [10, 10, 10, 10, 10, 10, 10, 10, 13] land 4.0 nearest dealer to the tank 3
+iu3 vc +24 65 44.5 Brew 103% killed 0 tomb ticks [] yd [6, 9, 12, 16, 16, 16, 14, 15, 15] land 4.0 nearest dealer to the tank 3
+iu3 vc +24 65 78.3 Resto 137% killed 1 tomb ticks [-1.7, 0.3, 2.3] yd [11, 11, 11, 11, 11, 11, 11, 11, 11] land 4.0 nearest dealer to the tank 3
+iu3 vd +24 86 14.6 Outlaw 90% killed 0 tomb ticks [-2.1, -0.1, 1.9, 3.9] yd [3, 3, 3, 3, 3, 3, 3, 3, 3] land 4.0 nearest dealer to the tank 3
+iu3 ve +24 65 14.2 Outlaw 101% killed 1 tomb ticks [-2.0, -0.0, 1.9, 4.0] yd [13, 13, 13, 13, 13, 13, 13, 13, 13] land 4.0 nearest dealer to the tank 3
+iu3 ve +24 65 14.2 Resto 73% killed 0 tomb ticks [-2.1, -0.1, 1.9, 3.9] yd [3, 3, 3, 3, 3, 3, 3, 3, 3] land 4.0 nearest dealer to the tank 3
+iu3 ve +24 65 77.6 Brew 112% killed 0 tomb ticks [-1.9, 0.1, 2.1, 4.1] yd [5, 5, 5, 5, 5, 5, 5, 5, 5] land 4.0 nearest dealer to the tank 10
+iu3 ve +24 65 77.6 Resto 71% killed 0 tomb ticks [-1.9, 0.1, 2.1, 4.1] yd [6, 6, 6, 6, 6, 6, 6, 6, 6] land 4.0 nearest dealer to the tank 10
+iu3 vf +24 65 108.5 Brew 112% killed 0 tomb ticks [-2.0, 0.0, 2.0] yd [5, 5, 5, 5, 5, 5, 5, 5, 6] land 4.0 nearest dealer to the tank 6
+iu3 vf +24 65 108.5 Outlaw 77% killed 1 tomb ticks [-2.0, 0.0, 2.0] yd [1, 1, 1, 1, 1, 1, 1, 1, 3] land 4.0 nearest dealer to the tank 6
+iu3 vf +24 86 13.3 Resto 75% killed 0 tomb ticks [-1.8, 0.2, 2.2, 4.2] yd [7, 7, 7, 7, 7, 7, 7, 7, 7] land 4.0 nearest dealer to the tank 7
+== walkon.py hz1 hz2 iu1 iu2
+hz1 zd +20 pull 20: on to ('Frigid Mauler', 65), dealers [3, 9, 20], tank hit False, wipe 55
+hz1 ze +20 pull 20: on to ('Frostfang', 36), dealers [11, 13, 14], tank hit False, wipe None
+hz1 zf +20 pull 20: on to ('Frigid Mauler', 71), dealers [3, 5, 25], tank hit False, wipe None
+hz1 zg +20 pull 20: on to ('Frigid Mauler', 34), dealers [1, 15, 26], tank hit False, wipe None
+hz2 yg +20 pull 20: on to ('Frigid Mauler', 64), dealers [6, 7, 16], tank hit False, wipe None
+hz2 yg +20 pull 21: on to ('Glacial Revenant', 39), dealers [11, 11, 46], tank hit False, wipe None
+iu1 ib +20 pull 21: on to ('The Winter Squall', 56), dealers [20, 22, 24], tank hit False, wipe None
+iu1 ie +20 pull 20: on to ('Frostfang', 36), dealers [9, 12, 13], tank hit False, wipe None
+iu2 ja +20 pull 21: on to ('Glacial Revenant', 37), dealers [14, 15, 36], tank hit True, wipe 84
+iu2 jb +20 pull 21: on to ('Glacial Revenant', 39), dealers [13, 24, 34], tank hit False, wipe None
+iu2 jc +20 pull 20: on to ('Frigid Mauler', 61), dealers [6, 6, 7], tank hit False, wipe None
+iu2 jc +20 pull 21: on to ('The Winter Squall', 55), dealers [40, 40, 42], tank hit True, wipe 32
+iu2 jd +20 pull 20: on to ('Frigid Mauler', 65), dealers [5, 7, 9], tank hit False, wipe 55
+{'stood dealers over 10 yd': 24, 'stood fights': 62, 'stood tank hit': 8, 'stood wipe': 12, 'walked on dealers over 10 yd': 8, 'walked on fights': 13, 'walked on tank hit': 2, 'walked on wipe': 4}

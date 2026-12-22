@@ -1,0 +1,17 @@
+b31fefa5099 Merge slice/i1903hz: wait for the damage dealers and the wind before a jailer's leg (item 1903)
+
+diff --cc src/server/game/Bots/BotPrepOrders.cpp
+index fe80738dc16,db9ed316797..15a166652bf
+--- a/src/server/game/Bots/BotPrepOrders.cpp
++++ b/src/server/game/Bots/BotPrepOrders.cpp
+@@@ -26,9 -26,9 +26,10 @@@
+  #include "InstanceScript.h"
+  #include "BotKeystoneOrders.h"
+  #include "BotOrderEmit.h"
++ #include "BotPullApproachOrders.h"
+  #include "BotPullerOrders.h"
+  #include "BotRaidBuffs.h"
+ +#include "BotWayRules.h"
+  
+  namespace
+  {

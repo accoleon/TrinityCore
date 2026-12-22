@@ -1,0 +1,57 @@
+Downloading duckdb (23.8MiB)
+ Downloaded duckdb
+Installed 6 packages in 81ms
+== 27596246 +25 Spirit casts Counter({'begincast': 6, 'cast': 6})
+{'u': 1, 'ts': 38.9, 'life': 7.5, 'first': 1.5, 'mh': 3885677, 'd0': 12.2, 'd1': 3.3, 'b': 1, 'c': 0} dmg 3.9 [('Subtlety', 0.38), ('Frost', 0.28), ('Guardian', 0.24), ('Arms', 0.09), ('Restoration', 0.01)] [('Nimble Flurry', 0.15), ('Thrash', 0.1), ('Black Powder', 0.07), ('Mangle', 0.07), ('Howling Blast', 0.06)]
+{'u': 2, 'ts': 65.6, 'life': 12.7, 'first': 0.5, 'mh': 3885677, 'd0': 11.6, 'd1': 5.8, 'b': 2, 'c': 1} dmg 3.9 [('Arms', 0.46), ('Subtlety', 0.27), ('Frost', 0.19), ('Guardian', 0.08)] [('Execute', 0.15), ('Reap the Storm', 0.11), ('Secret Technique (Ancient Arts)', 0.07), ('Howling Blast', 0.06), ('Melee', 0.05)]
+{'u': 3, 'ts': 141.1, 'life': 9.9, 'first': 0.9, 'mh': 3885677, 'd0': 13.3, 'd1': 10.5, 'b': 2, 'c': 1} dmg 3.9 [('Subtlety', 0.42), ('Guardian', 0.32), ('Frost', 0.16), ('Arms', 0.09), ('Restoration', 0.01)] [('Thrash', 0.13), ('Secret Technique (Ancient Arts)', 0.09), ('Secret Technique', 0.09), ('Mangle', 0.09), ('Shadow Blades', 0.06)]
+{'u': 4, 'ts': 166.6, 'life': 9.9, 'first': 0.0, 'mh': 3885677, 'd0': 11.2, 'd1': 3.2, 'b': 2, 'c': 1} dmg 3.9 [('Arms', 0.33), ('Subtlety', 0.32), ('Frost', 0.16), ('Guardian', 0.15), ('Restoration', 0.03)] [('Melee', 0.11), ('Eviscerate (Coup de Grace)', 0.08), ('Mortal Strike', 0.06), ('Slam', 0.06), ('Black Powder', 0.05)]
+{'u': 5, 'ts': 192.1, 'life': 9.8, 'first': 0.1, 'mh': 3885677, 'd0': 14.3, 'd1': 5.4, 'b': 2, 'c': 1} dmg 3.9 [('Arms', 0.44), ('Subtlety', 0.22), ('Frost', 0.18), ('Guardian', 0.13), ('Restoration', 0.03)] [('Mortal Strike', 0.1), ('Heroic Strike', 0.09), ('Melee', 0.08), ('Bladestorm', 0.08), ('Black Powder', 0.05)]
+{'u': 6, 'ts': 218.7, 'life': None, 'first': 0.7, 'mh': 3885677, 'd0': 11.5, 'd1': 10.7, 'b': 0, 'c': 0} dmg 0.0 [('Guardian', 1.0)] [('Moonfire', 1.0)]
+   stacks applied {}
+== 26582959 +24 Spirit casts Counter({'begincast': 5, 'cast': 5})
+{'u': 1, 'ts': 34.5, 'life': 14.0, 'first': 1.2, 'mh': 3531514, 'd0': 12.6, 'd1': 3.2, 'b': 2, 'c': 1} dmg 3.5 [('Feral', 0.55), ('Arms', 0.25), ('Brewmaster', 0.11), ('Outlaw', 0.08), ('Restoration', 0.0)] [('Rip', 0.18), ('Frantic Frenzy', 0.14), ('Bladestorm', 0.12), ('Reap the Storm', 0.11), ('Rampant Ferocity', 0.08)]
+{'u': 2, 'ts': 59.1, 'life': None, 'first': 0.8, 'mh': 3531514, 'd0': 12.7, 'd1': 10.7, 'b': 1, 'c': 0} dmg 0.3 [('Arms', 0.64), ('Feral', 0.28), ('Brewmaster', 0.06), ('Restoration', 0.02)] [('Bladestorm', 0.44), ('Reap the Storm', 0.15), ('Unseen Slash', 0.11), ('Primal Wrath', 0.1), ('Rip', 0.07)]
+{'u': 3, 'ts': 127.5, 'life': 7.1, 'first': 1.6, 'mh': 3531514, 'd0': 9.3, 'd1': 3.5, 'b': 1, 'c': 0} dmg 3.5 [('Feral', 0.42), ('Outlaw', 0.28), ('Brewmaster', 0.21), ('Arms', 0.1), ('Restoration', 0.0)] [('Ravage', 0.15), ('Killing Spree', 0.1), ('Bladestorm', 0.08), ('Blade Flurry', 0.08), ('Frantic Frenzy', 0.06)]
+{'u': 4, 'ts': 154.2, 'life': 8.7, 'first': 2.1, 'mh': 3531514, 'd0': 11.6, 'd1': 2.5, 'b': 2, 'c': 1} dmg 3.5 [('Outlaw', 0.37), ('Feral', 0.3), ('Brewmaster', 0.18), ('Arms', 0.14), ('Restoration', 0.01)] [('Killing Spree', 0.13), ('Ferocious Bite', 0.08), ('Melee', 0.07), ('Blade Flurry', 0.07), ('Tiger Palm', 0.06)]
+{'u': 5, 'ts': 178.9, 'life': 10.5, 'first': 0.7, 'mh': 3531514, 'd0': 14.8, 'd1': 2.6, 'b': 2, 'c': 1} dmg 3.5 [('Outlaw', 0.4), ('Brewmaster', 0.31), ('Feral', 0.23), ('Arms', 0.06)] [('Touch of Death', 0.19), ('Ravage', 0.09), ('Killing Spree', 0.09), ('Melee', 0.08), ('Main Gauche', 0.06)]
+   stacks applied {}
+== 27681167 +23 Spirit casts Counter({'begincast': 5, 'cast': 5})
+{'u': 1, 'ts': 42.0, 'life': 11.0, 'first': 0.1, 'mh': 3212767, 'd0': 12.2, 'd1': 1.7, 'b': 2, 'c': 1} dmg 3.2 [('Subtlety', 0.43), ('Guardian', 0.23), ('Elemental', 0.18), ('Arms', 0.12), ('Holy', 0.03)] [('Thrash', 0.22), ('Black Powder (Ancient Arts)', 0.13), ('Earthquake', 0.12), ('Shadow Blades', 0.07), ('Shuriken Storm', 0.06)]
+{'u': 2, 'ts': 68.7, 'life': 10.3, 'first': 0.1, 'mh': 3212767, 'd0': 13.3, 'd1': 5.7, 'b': 2, 'c': 1} dmg 3.2 [('Elemental', 0.35), ('Subtlety', 0.34), ('Guardian', 0.19), ('Arms', 0.11), ('Holy', 0.0)] [('Earthquake', 0.19), ('Nimble Flurry', 0.11), ('Chain Lightning', 0.1), ('Thrash', 0.1), ('Secret Technique (Ancient Arts)', 0.08)]
+{'u': 3, 'ts': 127.3, 'life': 14.1, 'first': 0.1, 'mh': 3212767, 'd0': 4.9, 'd1': 7.4, 'b': 2, 'c': 1} dmg 3.2 [('Arms', 0.42), ('Guardian', 0.23), ('Subtlety', 0.17), ('Elemental', 0.13), ('Holy', 0.06)] [('Thrash', 0.18), ('Bladestorm', 0.14), ('Reap the Storm', 0.1), ('Earthquake', 0.07), ('Slam', 0.05)]
+{'u': 4, 'ts': 152.8, 'life': 12.6, 'first': 0.2, 'mh': 3212767, 'd0': 9.6, 'd1': 3.3, 'b': 2, 'c': 1} dmg 3.2 [('Subtlety', 0.46), ('Elemental', 0.22), ('Arms', 0.16), ('Guardian', 0.13), ('Holy', 0.03)] [('Black Powder', 0.14), ('Earthquake', 0.07), ('Reap the Storm', 0.06), ('Secret Technique (Ancient Arts)', 0.06), ('Lingering Shadow', 0.06)]
+{'u': 5, 'ts': 179.5, 'life': None, 'first': 0.5, 'mh': 3212767, 'd0': 11.2, 'd1': 11.2, 'b': 1, 'c': 0} dmg 0.0 [('Guardian', 1.0)] [('Moonfire', 1.0)]
+   stacks applied {}
+== 27700909 +22 Spirit casts Counter({'begincast': 4, 'cast': 3})
+{'u': 1, 'ts': 39.3, 'life': 7.6, 'first': 2.1, 'mh': 2919318, 'd0': 12.7, 'd1': 1.7, 'b': 1, 'c': 0} dmg 2.9 [('Arms', 0.43), ('Guardian', 0.23), ('Subtlety', 0.23), ('Havoc', 0.1)] [('Mortal Strike', 0.13), ('Thrash', 0.09), ('Slam', 0.08), ('Black Powder (Ancient Arts)', 0.07), ('Moonfire', 0.07)]
+{'u': 2, 'ts': 129.1, 'life': 7.3, 'first': 1.1, 'mh': 2919318, 'd0': 11.5, 'd1': 3.3, 'b': 1, 'c': 0} dmg 2.9 [('Subtlety', 0.37), ('Havoc', 0.34), ('Arms', 0.2), ('Guardian', 0.09)] [('Essence Break', 0.12), ('Eye Beam', 0.09), ('Secret Technique (Ancient Arts)', 0.08), ('Fury of the Aldrachi', 0.07), ("Slayer's Strike", 0.06)]
+{'u': 3, 'ts': 153.4, 'life': 10.1, 'first': 0.1, 'mh': 2919318, 'd0': 11.5, 'd1': 7.3, 'b': 2, 'c': 1} dmg 2.9 [('Arms', 0.58), ('Subtlety', 0.15), ('Guardian', 0.13), ('Havoc', 0.12), ('Restoration', 0.02)] [('Bladestorm', 0.1), ('Execute', 0.1), ('Fury of the Aldrachi', 0.08), ("Slayer's Strike", 0.08), ('Thrash', 0.07)]
+   stacks applied {}
+== 22980036 +21 Spirit casts Counter({'begincast': 3, 'cast': 3})
+{'u': 1, 'ts': 47.4, 'life': 10.4, 'first': 2.3, 'mh': 2656225, 'd0': 12.5, 'd1': 5.9, 'b': 2, 'c': 1} dmg 2.7 [('Blood', 0.37), ('Elemental', 0.28), ('Arms', 0.17), ('Subtlety', 0.16), ('Holy', 0.04)] [('Earthquake', 0.2), ('Death Strike', 0.11), ('The Blood is Life', 0.09), ('Earthquake Overload', 0.07), ('Heroic Strike', 0.06)]
+{'u': 2, 'ts': 144.6, 'life': 7.5, 'first': 0.6, 'mh': 2656225, 'd0': 10.5, 'd1': 3.7, 'b': 1, 'c': 0} dmg 2.7 [('Blood', 0.42), ('Subtlety', 0.33), ('Arms', 0.17), ('Elemental', 0.05), ('Holy', 0.04)] [('Death Strike', 0.21), ('Bladestorm', 0.14), ('Secret Technique', 0.09), ('Blood Boil', 0.07), ('Black Powder', 0.07)]
+{'u': 3, 'ts': 170.0, 'life': 9.2, 'first': 0.8, 'mh': 2656225, 'd0': 11.8, 'd1': 2.7, 'b': 2, 'c': 1} dmg 2.7 [('Blood', 0.39), ('Elemental', 0.24), ('Subtlety', 0.2), ('Arms', 0.13), ('Holy', 0.03)] [('Death Strike', 0.21), ('Chain Lightning', 0.13), ('Bladestorm', 0.09), ('Nimble Flurry', 0.06), ('Chain Lightning Overload', 0.06)]
+   stacks applied {}
+== 22537757 +20 Spirit casts Counter({'begincast': 2, 'cast': 2})
+{'u': 1, 'ts': 131.9, 'life': 8.7, 'first': 1.5, 'mh': 0, 'd0': None, 'd1': None, 'b': 2, 'c': 1} dmg 2.4 [('Subtlety', 0.31), ('Havoc', 0.27), ('Elemental', 0.2), ('Holy', 0.16), ('Guardian', 0.06)] [('Essence Break', 0.14), ('Chain Lightning', 0.1), ('Black Powder', 0.08), ('Eviscerate (Coup de Grace)', 0.07), ('Fury of the Aldrachi', 0.05)]
+{'u': 2, 'ts': 156.6, 'life': 6.4, 'first': 0.8, 'mh': 0, 'd0': None, 'd1': None, 'b': 1, 'c': 0} dmg 2.4 [('Elemental', 0.35), ('Subtlety', 0.25), ('Havoc', 0.23), ('Guardian', 0.11), ('Holy', 0.07)] [('Elemental Blast', 0.21), ('Annihilation', 0.09), ('Lava Burst', 0.08), ('Fury of the Aldrachi', 0.05), ('Black Powder', 0.05)]
+   stacks applied {}
+== 24884139 +19 Spirit casts Counter({'begincast': 3, 'cast': 3})
+{'u': 1, 'ts': 127.5, 'life': 10.3, 'first': 0.4, 'mh': 2190753, 'd0': 12.1, 'd1': 0.8, 'b': 2, 'c': 1} dmg 2.2 [('Subtlety', 0.34), ('Havoc', 0.28), ('Guardian', 0.14), ('Retribution', 0.13), ('Restoration', 0.11)] [('Chain Lightning', 0.09), ('Eviscerate (Coup de Grace)', 0.08), ('Essence Break', 0.08), ('Eviscerate (Ancient Arts)', 0.08), ('Moonfire', 0.06)]
+{'u': 2, 'ts': 152.9, 'life': 8.7, 'first': 0.0, 'mh': 2190753, 'd0': 12.9, 'd1': 10.1, 'b': 2, 'c': 1} dmg 2.2 [('Subtlety', 0.65), ('Havoc', 0.24), ('Retribution', 0.07), ('Guardian', 0.03), ('Restoration', 0.01)] [('Black Powder', 0.14), ('Lingering Shadow', 0.11), ('Black Powder (Ancient Arts)', 0.11), ('Shadow Blades', 0.08), ('Black Powder (Shadowed Finishers)', 0.08)]
+{'u': 3, 'ts': 178.4, 'life': None, 'first': 2.6, 'mh': 2190753, 'd0': 12.8, 'd1': 11.2, 'b': 1, 'c': 0} dmg 0.2 [('Havoc', 0.53), ('Guardian', 0.2), ('Retribution', 0.19), ('Restoration', 0.08)] [('Chaos Strike', 0.29), ('Moonfire', 0.2), ('Divine Storm', 0.17), ('Melee', 0.12), ('Acid Rain', 0.08)]
+   stacks applied {}
+== 26135323 +18 Spirit casts Counter({'begincast': 3, 'cast': 2})
+{'u': 1, 'ts': 150.1, 'life': 7.5, 'first': 0.5, 'mh': 1993433, 'd0': 13.6, 'd1': 6.4, 'b': 1, 'c': 0} dmg 2.0 [('Arms', 0.48), ('Subtlety', 0.24), ('Devourer', 0.22), ('Protection', 0.03), ('Restoration', 0.03)] [('Mortal Strike', 0.22), ('Bladestorm', 0.11), ('Cull', 0.1), ('Melee', 0.09), ('Black Powder', 0.07)]
+{'u': 2, 'ts': 175.6, 'life': 6.4, 'first': 0.4, 'mh': 1993433, 'd0': 11.7, 'd1': 4.6, 'b': 1, 'c': 0} dmg 2.0 [('Devourer', 0.47), ('Subtlety', 0.31), ('Arms', 0.15), ('Protection', 0.07)] [('Cull', 0.25), ('Bladestorm', 0.11), ('Secret Technique', 0.1), ('Eradicate (Cull)', 0.08), ('Black Powder', 0.06)]
+   stacks applied {}
+all n 29 killed 25 life med 9.8 p90 999 first dmg 0.7 casts fin/unit 0.59 d0 12.1 d at death 4.6 mh 3885677
+25 n 6 killed 5 life med 9.9 p90 999 first dmg 0.6 casts fin/unit 0.67 d0 11.9 d at death 5.6 mh 3885677
+24 n 5 killed 4 life med 9.6 p90 999 first dmg 1.2 casts fin/unit 0.6 d0 12.6 d at death 3.2 mh 3531514
+23 n 5 killed 4 life med 11.8 p90 999 first dmg 0.1 casts fin/unit 0.8 d0 11.2 d at death 5.7 mh 3212767
+22 n 3 killed 3 life med 7.6 p90 10.1 first dmg 1.1 casts fin/unit 0.33 d0 11.5 d at death 3.3 mh 2919318
+21 n 3 killed 3 life med 9.2 p90 10.4 first dmg 0.8 casts fin/unit 0.67 d0 11.8 d at death 3.7 mh 2656225
+20 n 2 killed 2 life med 7.5 p90 8.7 first dmg 1.1 casts fin/unit 0.5 d0 None d at death None mh 0
+19 n 3 killed 2 life med 9.5 p90 999 first dmg 0.4 casts fin/unit 0.67 d0 12.8 d at death 10.1 mh 2190753
+18 n 2 killed 2 life med 7.0 p90 7.5 first dmg 0.5 casts fin/unit 0.0 d0 12.6 d at death 5.5 mh 1993433

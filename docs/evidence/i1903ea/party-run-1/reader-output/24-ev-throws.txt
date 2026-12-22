@@ -1,0 +1,23 @@
+$ (cd docs/evidence/i1903ev; python3 throws_ours.py r24.sqlite:50)
+ua 5 alive 5 hits 9 {'Brew': 2, 'Outlaw': 3, 'Resto': 2, 'Feral': 2} [(31.7, ['Brew', 'Outlaw', 'Resto']), (33.9, ['Feral', 'Outlaw']), (34.1, ['Resto']), (36.1, ['Feral', 'Outlaw', 'Brew'])]
+ub 6 alive 5 hits 9 {'Feral': 3, 'Arms': 1, 'Brew': 1, 'Outlaw': 2, 'Resto': 2} [(31.7, ['Feral', 'Arms']), (32.3, ['Brew']), (33.9, ['Feral', 'Outlaw']), (34.9, ['Resto']), (36.1, ['Feral', 'Outlaw']), (37.2, ['Resto'])]
+uc 8 alive 5 hits 9 {'Feral': 1, 'Arms': 3, 'Outlaw': 2, 'Brew': 1, 'Resto': 2} [(31.7, ['Feral', 'Arms', 'Outlaw']), (34.0, ['Arms']), (34.4, ['Brew']), (34.9, ['Resto']), (36.1, ['Arms', 'Outlaw']), (37.1, ['Resto'])]
+ue 10 alive 4 hits 9 {'Brew': 3, 'Feral': 1, 'Outlaw': 1, 'Resto': 2, 'Arms': 2} [(31.7, ['Brew', 'Feral']), (32.0, ['Outlaw']), (33.9, ['Brew', 'Resto']), (34.8, ['Arms']), (36.1, ['Brew', 'Resto']), (37.1, ['Arms'])]
+ua 11 alive 5 hits 9 {'Feral': 3, 'Outlaw': 2, 'Brew': 3, 'Arms': 1} [(31.7, ['Feral', 'Outlaw']), (32.3, ['Brew']), (33.9, ['Feral', 'Arms']), (34.5, ['Brew']), (36.1, ['Feral', 'Outlaw']), (36.4, ['Brew'])]
+ub 12 alive 5 hits 9 {'Arms': 3, 'Brew': 1, 'Resto': 2, 'Outlaw': 2, 'Feral': 1} [(31.7, ['Arms']), (32.3, ['Brew']), (32.7, ['Resto']), (33.9, ['Arms', 'Outlaw']), (34.9, ['Resto']), (36.1, ['Feral', 'Outlaw', 'Arms'])]
+ud 13 alive 5 hits 9 {'Arms': 3, 'Outlaw': 2, 'Brew': 1, 'Feral': 2, 'Resto': 1} [(31.7, ['Arms', 'Outlaw']), (32.2, ['Brew']), (33.9, ['Feral', 'Arms']), (35.0, ['Resto']), (36.1, ['Feral', 'Outlaw', 'Arms'])]
+uc 14 alive 5 hits 9 {'Outlaw': 2, 'Brew': 3, 'Resto': 2, 'Feral': 1, 'Arms': 1} [(31.7, ['Outlaw']), (32.2, ['Brew']), (32.7, ['Resto']), (33.9, ['Feral', 'Brew']), (34.9, ['Resto']), (36.1, ['Brew', 'Arms', 'Outlaw'])]
+uf 15 alive 5 hits 9 {'Feral': 3, 'Arms': 2, 'Brew': 1, 'Outlaw': 1, 'Resto': 2} [(31.7, ['Feral', 'Arms']), (32.2, ['Brew']), (33.9, ['Feral', 'Outlaw']), (34.9, ['Resto']), (36.1, ['Feral', 'Arms']), (37.2, ['Resto'])]
+ud 16 alive 5 hits 9 {'Feral': 3, 'Arms': 1, 'Resto': 3, 'Brew': 2} [(31.7, ['Feral', 'Arms']), (32.7, ['Resto']), (33.9, ['Feral']), (34.4, ['Brew']), (34.9, ['Resto']), (36.1, ['Feral']), (36.6, ['Brew']), (37.1, ['Resto'])]
+ue 17 alive 5 hits 9 {'Brew': 1, 'Arms': 3, 'Outlaw': 3, 'Resto': 1, 'Feral': 1} [(31.7, ['Brew', 'Arms', 'Outlaw']), (33.9, ['Outlaw', 'Arms']), (34.1, ['Resto']), (36.1, ['Feral', 'Outlaw', 'Arms'])]
+ua 18 alive 5 hits 9 {'Arms': 3, 'Brew': 2, 'Resto': 2, 'Feral': 1, 'Outlaw': 1} [(31.7, ['Arms']), (32.3, ['Brew']), (32.8, ['Resto']), (33.9, ['Brew', 'Arms']), (35.0, ['Resto']), (36.1, ['Feral', 'Outlaw', 'Arms'])]
+uf 19 alive 5 hits 9 {'Arms': 2, 'Brew': 2, 'Resto': 3, 'Outlaw': 1, 'Feral': 1} [(31.7, ['Arms']), (32.2, ['Brew']), (32.7, ['Resto']), (33.9, ['Outlaw', 'Arms']), (34.9, ['Resto']), (36.1, ['Feral']), (36.6, ['Brew']), (37.5, ['Resto'])]
+ud 20 alive 5 hits 9 {'Feral': 3, 'Arms': 1, 'Resto': 2, 'Outlaw': 2, 'Brew': 1} [(31.7, ['Feral', 'Arms']), (32.7, ['Resto']), (33.9, ['Feral', 'Outlaw']), (34.9, ['Resto']), (36.1, ['Feral', 'Outlaw']), (36.6, ['Brew'])]
+uf 22 alive 5 hits 9 {'Feral': 2, 'Arms': 1, 'Brew': 3, 'Outlaw': 1, 'Resto': 2} [(31.7, ['Feral', 'Arms']), (32.3, ['Brew']), (33.9, ['Outlaw']), (34.4, ['Brew']), (34.9, ['Resto']), (36.1, ['Feral']), (36.3, ['Brew']), (37.1, ['Resto'])]
+hits per instant (alive, hits): [((1, 1), 12), ((2, 1), 7), ((2, 2), 9), ((3, 1), 17), ((3, 2), 15), ((3, 3), 16), ((4, 1), 18), ((4, 2), 16), ((4, 3), 22), ((5, 1), 61), ((5, 2), 31), ((5, 3), 46)]
+alive 1 channels 4 hits median 3.0 mean 3 max 3
+alive 2 channels 4 hits median 6.0 mean 6.25 max 8
+alive 3 channels 11 hits median 9 mean 8.64 max 9
+alive 4 channels 13 hits median 9 mean 8.92 max 9
+alive 5 channels 29 hits median 9 mean 9 max 9
+exit 0

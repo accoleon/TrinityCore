@@ -191,6 +191,12 @@ namespace
         c.Dungeon.Route.Enabled = sConfigMgr->GetBoolDefault("Bot.Dungeon.Route.Enabled", true);
         c.Dungeon.StuckSeconds = sConfigMgr->GetIntDefault("Bot.Dungeon.StuckSeconds", 60);
         c.Dungeon.WalkClearRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", 30.0f);
+        c.Dungeon.WalkOnLeftoverSeconds = sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkOnLeftoverSeconds", 4.0f);
+        c.Dungeon.OverlapPullYards = sConfigMgr->GetFloatDefault("Bot.Dungeon.OverlapPullYards", 80.0f);
+        c.Dungeon.GatherMaxCreatures = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherMaxCreatures", 0)));
+        c.Dungeon.GatherLearn = sConfigMgr->GetBoolDefault("Bot.Dungeon.GatherLearn", true);
+        c.Dungeon.KeystoneForces = sConfigMgr->GetBoolDefault("Bot.Dungeon.KeystoneForces", true);
+        c.Dungeon.ForcesLeaveOut = sConfigMgr->GetBoolDefault("Bot.Dungeon.ForcesLeaveOut", false);
         c.Dungeon.WipeDeaths = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeDeaths", 3);
         c.Dungeon.WipeMaxRecoveries = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeMaxRecoveries", 2);
         c.Dungeon.WipeRecoverySeconds = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeRecoverySeconds", 600);

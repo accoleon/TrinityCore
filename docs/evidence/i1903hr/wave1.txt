@@ -1,0 +1,36 @@
+== ra: log ends 318 s after the key
+   begins 3 [7.9, 88.5, 261.7] repeated within 1 s 0
+   regroup [14.3, 96.9, 284.0] stand [14.5, 102.4, 290.0]
+   plans [(7.9, 5, 'iara'), (88.5, 0, ''), (261.7, 0, '')]
+   tags Counter({'tag': 2, 'tag_cast': 1, 'tagged': 1, 'tag_late': 1}) casts at [12.7]
+   pulls or damage in the countdown: 0
+   tank walks 36 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 9 percent
+   speed casts: [(8.0, 106898, 'begin'), (8.0, 109132, 'walk_out'), (10.7, 109132, 'long_leg'), (13.7, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.0, 109132, 61, 'ok'), (10.7, 109132, 78, 'ok'), (13.7, 109132, 47, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 132 s (30 s after the second stand):
+   way rows Counter({'back': 2, 'walks_on': 1, 'round': 1, 'clear': 1})
+   floor rows Counter()
+   open_refused [(('rotation_area', 'healer', 188443), 1), (('rotation_area', 'tank', 121253), 1)]
+   gate rows [(0.1, 'open', None, None), (0.1, 'called', 'fits', 244941), (0.1, 'pick', None, 244941), (8.2, 'called', 'waits', 244941), (16.3, 'called', 'fits', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== rb: log ends 297 s after the key
+   begins 8 [8.3, 102.6, 102.8, 103.1, 103.3, 103.5, 129.2, 248.2] repeated within 1 s 4
+   regroup [14.9, 102.6, 102.8, 103.1] stand [16.0, 102.7, 103.0, 103.2]
+   plans [(8.3, 5, 'iarb'), (102.6, 0, ''), (102.8, 0, ''), (103.1, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [13.4, 17.2, 18.2, 19.2]
+   pulls or damage in the countdown: 0
+   tank walks 21 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 8 percent
+   speed casts: [(8.3, 106898, 'begin'), (8.3, 109132, 'walk_out'), (11.1, 109132, 'long_leg'), (14.1, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.3, 109132, 63, 'ok'), (11.1, 109132, 78, 'ok'), (14.1, 109132, 34, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 133 s (30 s after the second stand):
+   way rows Counter({'clear': 2, 'round': 1, 'hold': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.4, 'called', 'waits', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []

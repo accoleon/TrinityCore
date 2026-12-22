@@ -1,0 +1,58 @@
+## Pulls of The Hoardmonger (encounter, party, result, duration s, deaths, boss health at the end %)
+  27 se  inst    5 wipe    115.2 deaths   5 boss  74.1%
+  28 sb  inst    1 wipe    202.9 deaths   5 boss  62.3%
+  29 sf  inst    6 wipe    166.0 deaths   6 boss  66.1%
+  30 sh  inst    8 wipe     84.6 deaths   5 boss  84.8%
+  31 si  inst    9 wipe    126.8 deaths   6 boss  77.2%
+  32 sa  inst    2 wipe    165.2 deaths   6 boss  52.8%
+  33 sc  inst    3 wipe    114.3 deaths   6 boss  77.8%
+  34 se  inst    5 wipe     58.4 deaths   3 boss  77.1%
+  36 sh  inst    8 wipe     84.2 deaths   6 boss  74.5%
+
+pulls 9, kills 0 [], wipes 9
+duration median 115.2 s, max 202.9 s; open > 300 s: 0
+
+## Deaths by spell (all pulls)
+   1234681 Ravenous Bellow      18
+   1234734 Spoiled Supplies     12
+   1234846 Toxic Spores         5
+   1235125 Hearty Bellow        5
+   1245593 Putrid Burst         3
+         0 melee                3
+   1235405 Bonespiked           1
+   1235129 Bonespike Slam       1
+
+## Deaths per party (all pulls)
+  sa 6
+  sb 5
+  sc 6
+  se 8
+  sf 6
+  sh 11
+  si 6
+
+## Damage taken from The Hoardmonger per hit (amount + absorbed), all pulls
+   1234681 Ravenous Bellow      hits   942 per hit     213720 max 1130519
+         0 melee                hits   122 per hit    1364608 max 881001
+   1234734 Spoiled Supplies     hits   214 per hit     544845 max 670129
+   1234846 Toxic Spores         hits   292 per hit     139334 max 339108
+   1235125 Hearty Bellow        hits   101 per hit     273879 max 1090819
+   1235405 Bonespiked           hits   172 per hit      82233 max 100957
+   1245593 Putrid Burst         hits    14 per hit     788944 max 860746
+   1235129 Bonespike Slam       hits     1 per hit     899674 max 899674
+
+## Boss casts that started (Server.log, result 0)
+   1234233 29
+   1234681 26
+   1235129 18
+   1234021 11
+   1235125 5
+
+## Wipe recovery: death calls (Group.recovery call) in the window
+  release              wipe 1 encounter 0: 54
+  wait_encounter_end   wipe 1 encounter 1: 25
+  wait_encounter_end   wipe 0 encounter 1: 18
+  wait_battle_res      wipe 0 encounter 1: 11
+  wait_res             wipe 0 encounter 0: 7
+  release              wipe 0 encounter 0: 4
+  wait_battle_res      wipe 0 encounter 0: 3

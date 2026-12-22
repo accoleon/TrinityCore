@@ -1,0 +1,29 @@
+$ (cd docs/evidence/i1903ev; python3 replay_bellow.py r20.sqlite:50)
+1 Brew 100%->57%/81%/81%; Resto 100%->37%/72%/72%; Feral 94%->20%/79%/52%; Arms 100%->18%/74%/56%; Outlaw 100%->30%/82%/56%
+2 
+3 Brew 98%->56%/72%/72%; Resto 100%->70%/87%/87%; Feral 100%->75%/96%/90%; Arms 100%->32%/80%/64%; Outlaw 100%->77%/94%/86%
+4 Brew 99%->66%/81%/81%; Resto 100%->54%/78%/78%; Feral 100%->51%/90%/76%; Arms 100%->43%/83%/72%; Outlaw 100%->72%/95%/87%
+5 
+6 
+7 Brew 100%->65%/85%/85%; Resto 100%->50%/76%/76%; Feral 100%->57%/89%/73%; Arms 100%->43%/81%/69%; Outlaw 100%->66%/92%/81%
+8 
+9 Brew 99%->85%/91%/91%; Resto 100%->45%/77%/77%; Feral 87%->44%/86%/68%; Arms 100%->36%/79%/65%; Outlaw 100%->54%/92%/80%
+10 
+11 
+12 
+13 
+14 
+15 
+16 
+17 
+18 
+19 
+20 
+22 
+deaths at the second bellow, by specialization:
+  Resto   {'n': 5, 'recorded': 0, 'merged': 0, 'merged, no own defensive': 0}
+  Arms    {'n': 5, 'recorded': 0, 'merged': 0, 'merged, no own defensive': 0}
+  Feral   {'n': 5, 'recorded': 0, 'merged': 0, 'merged, no own defensive': 0}
+  Outlaw  {'n': 5, 'recorded': 0, 'merged': 0, 'merged, no own defensive': 0}
+  Brew    {'n': 5, 'recorded': 0, 'merged': 0, 'merged, no own defensive': 0}
+exit 0

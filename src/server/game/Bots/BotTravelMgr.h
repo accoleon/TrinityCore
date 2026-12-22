@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include "Position.h"
+#include <G3D/Vector3.h>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -37,6 +38,8 @@ class Map;
 class PhaseShift;
 class GameObject;
 class Player;
+class Unit;
+class WorldObject;
 enum SpellCastResult : int32;
 struct BotRouterHop;
 struct BotRouterResult;
@@ -192,11 +195,6 @@ public:
     /// no route, the bot cannot pay, or the core refused the flight.
     bool BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, std::string& summary);
 
-    /// World position of the *live* spawn of portal entry \a entry nearest the bot
-    /// (a phase-filtered grid search), false when the grid holds none. The plan
-    /// walks here rather than to the indexed world-DB row, because the row can sit
-    /// beside the object the map actually holds.
-    bool GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const;
 
     /// Horizontal (2D) distance from \a obj to \a pos. The portal walk and its use
     /// range are measured this way on purpose: a gameobject's world row can sit
@@ -295,6 +293,7 @@ public:
         WorldLocation Dst;
         uint8 RefType = 0;
         uint32 RefId = 0;
+        uint64 SpawnId = 0;             // the one spawn of RefId the hop uses (0: the spawn nearest Src)
         uint32 SpellId = 0;
         float Seconds = 0.0f;           // priced cost of this hop (incl. the walk to its source)
         std::string Title;
@@ -306,6 +305,7 @@ public:
         uint32 GossipOptionId = 0;
         bool HasGossip = false;
         bool WalkPortal = false;        // kind 12/13 with walk_mode 'PORTAL': a walk-on areatrigger
+        bool InCombat = false;          // the caller found the bot's combat elsewhere (`BotHealerReach::UseLinkInCombat`)
     };
 
     /// The executable shape of an edge (HopExecutable's one input).
@@ -365,9 +365,21 @@ public:
     void BackOffPlanHop(Player* bot, uint32 edgeId);
     /// The edges \a bot is backed off from now (BotRouter::Plan skips them).
     std::unordered_set<uint32> BackedOffHops(Player* bot) const;
-    /// Use the portal \a entry on the bot's map: resolve the nearest live spawn and, in range, run the same
-    /// `GameObject::Use` a client's right-click runs. False with the classified \a reason and \a summary otherwise.
-    bool UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason);
+    /// A live object of a hop's entry the search round the bot found.
+    struct HopObject
+    {
+        uint64 SpawnId = 0;
+        float SrcYd = 0.0f;             // from the hop's source
+    };
+    /// The index of the object of \a found the hop uses, `found.size()` for none: the spawn \a spawnId, or with 0 the one nearest the
+    /// source. The search reaches \a rangeYd round the bot, which is \a botYd from the source: unless the bot is \a atSource, the
+    /// nearest found counts only when an object nearer the source would have been found too.
+    static std::size_t PickHopObject(std::vector<HopObject> const& found, uint64 spawnId, float botYd, float rangeYd, bool atSource);
+    /// The live gameobject of \a hop (`PickHopObject`), null for none.
+    GameObject* FindHopGameObject(Player* bot, PlanHop const& hop) const;
+    /// Use the portal of \a hop on the bot's map (`FindHopGameObject`): in range, run the same `GameObject::Use` a client's right-click
+    /// runs. False with the classified \a reason and \a summary otherwise.
+    bool UsePortal(Player* bot, PlanHop const& hop, std::string& summary, HopFailReason& reason);
     /// Execute one hop. Walk: \a walkTo is where the bot must go first and \a walkArriveYd the horizontal radius the walk test used
     /// (the bot has arrived when HorizontalDistance <= it). Failed: \a reason says why, \a summary the detail.
     HopOutcome ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, float& walkArriveYd, std::string& summary, HopFailReason& reason);

@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotEncounterBoss.h"
 
 namespace
 {
@@ -243,7 +244,7 @@ void BotAI::DropSightBlockedVictim(uint32 now)
     Unit* const victim = me->GetVictim();
     Creature const* const victimCreature = victim ? victim->ToCreature() : nullptr;
     if (!victim || !victim->IsAlive() || !me->IsAlive() || !me->GetGroup() || !me->GetMap()->IsDungeon()
-        || (victimCreature && (victimCreature->isWorldBoss() || victimCreature->IsDungeonBoss())) || me->IsWithinLOSInMap(victim))
+        || (victimCreature && (victimCreature->isWorldBoss() || BotDungeonDetail::IsEncounterBoss(victimCreature))) || me->IsWithinLOSInMap(victim))
     {
         _sightWatch = SightWatch();
         return;
@@ -434,14 +435,15 @@ uint8 MoveOwnerRank(MoveOwner owner)
 {
     switch (owner)
     {
-        case MoveOwner::Liquid:    return 14;
-        case MoveOwner::Breath:    return 13;
-        case MoveOwner::Soak:      return 12;
-        case MoveOwner::Intercept: return 11;
-        case MoveOwner::Arena:     return 10;
-        case MoveOwner::WalkOut:   return 9;
-        case MoveOwner::Cover:     return 8;
-        case MoveOwner::Hazard:    return 7;
+        case MoveOwner::Liquid:    return 15;
+        case MoveOwner::Breath:    return 14;
+        case MoveOwner::Soak:      return 13;
+        case MoveOwner::Intercept: return 12;
+        case MoveOwner::Arena:     return 11;
+        case MoveOwner::WalkOut:   return 10;
+        case MoveOwner::Cover:     return 9;
+        case MoveOwner::Hazard:    return 8;
+        case MoveOwner::Way:       return 7;
         case MoveOwner::TankSwap:  return 6;
         case MoveOwner::Boon:      return 6;
         case MoveOwner::Kick:      return 5;
@@ -468,6 +470,7 @@ char const* MoveOwnerName(MoveOwner owner)
         case MoveOwner::Hazard:    return "hazard";
         case MoveOwner::TankSwap:  return "tank_swap";
         case MoveOwner::Boon:      return "boon";
+        case MoveOwner::Way:       return "way";
         case MoveOwner::Kick:      return "kick";
         case MoveOwner::Stand:     return "stand";
         case MoveOwner::Assist:    return "assist";
@@ -482,9 +485,13 @@ bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold)
 {
     if (MoveOwnerRank(asker) >= MoveOwnerRank(owner))
         return false;
+    // A soaker walks to its circle and stands in it: no chase and no move of the run takes it back to its target, which would
+    // leave a tank running in and out of the boss's reach until the circle ends. A kick still may.
+    if (owner == MoveOwner::Soak && asker != MoveOwner::Kick)
+        return true;
     // The kick, the engage chase (the rotation's start_attack, its no-victim engage) and the facing hold's restored
-    // chase run outside UpdateInstanceParty's chain and still replace a soak, intercept, arena, hazard or tank swap
-    // move; only the walk-out and the liquid and breath step-outs refuse them.
+    // chase run outside UpdateInstanceParty's chain and still replace an intercept, arena, hazard or tank swap move (the kick a
+    // soak too); only the walk-out and the liquid and breath step-outs refuse them.
     if (asker == MoveOwner::Kick || asker == MoveOwner::Assist || asker == MoveOwner::FaceHold)
         switch (owner)
         {
@@ -503,8 +510,9 @@ bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold)
     // The run's own moves stand down through BotDungeonMgr's movementOverridden (hazard, walk-out); a move the run
     // issues outside it (the tank's hold-spot stop) still replaces the mechanic's move, as only the liquid and breath
     // step-outs, which end the tick before the run, refuse it.
+    // The way round a creature nobody has pulled refuses them too: they are the walk it leads round.
     if (asker == MoveOwner::Run)
-        return owner == MoveOwner::Liquid || owner == MoveOwner::Breath;
+        return owner == MoveOwner::Liquid || owner == MoveOwner::Breath || owner == MoveOwner::Way;
     return true;
 }
 

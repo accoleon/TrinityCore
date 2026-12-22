@@ -1,0 +1,7 @@
+db characters "SELECT COUNT(*) FROM bot_encounter_tank_at WHERE dungeon_encounter_id=3207 AND boss_entry=241812 AND cast_spell=0" == 2
+db characters "SELECT COUNT(*) FROM bot_encounter_tank_at WHERE dungeon_encounter_id=3208 AND boss_entry=244100" == 3
+db characters "SELECT COUNT(*) FROM bot_encounter_tanks WHERE dungeon_encounter_id=3208 AND assign='each_boss'" == 1
+db characters "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_sentinel_of_winter' AND spell_id IN (1235623,1235783)" == 2
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND into_boss IN (244100,246404)" == 0
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_02_characters_bot_encounter_guides_generated.sql' AND state='RELEASED'" == 1
+log Server.log "Loaded 11 bot encounter policies \([0-9]+ rules, 0 dropped\)" == 1

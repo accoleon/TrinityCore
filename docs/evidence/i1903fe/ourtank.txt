@@ -1,0 +1,44 @@
+arch/dj5.sqlite tanks 45
+  0.0-0.2 M/s landed: 67 windows, 1 with the tank dead, lowest health median 80%
+  0.2-0.3 M/s landed: 78 windows, 12 with the tank dead, lowest health median 58%
+  0.3-0.5 M/s landed: 44 windows, 24 with the tank dead, lowest health median 19%
+  0.5-0.7 M/s landed: 5 windows, 4 with the tank dead, lowest health median 0%
+  0.7-0.8 M/s landed: 5 windows, 3 with the tank dead, lowest health median 0%
+  0.8-1.0 M/s landed: 1 windows, 1 with the tank dead, lowest health median 0%
+  1.0-9.0 M/s landed: 5 windows, 3 with the tank dead, lowest health median 0%
+    1.93 M/s, died True, lowest 0%, [('Viadokpa', 35), ('Thornclaw Gatherer', 25)]
+    1.62 M/s, died True, lowest 0%, [('Viadokse', 60), ('Keen-Eyed Striker', 44)]
+    1.22 M/s, died False, lowest 2%, [('Viadokpa', 149), ('Thornclaw Gatherer', 105)]
+    1.04 M/s, died True, lowest 0%, [('The Hoardmonger', 19), ('Viadoksf', 10)]
+    1.00 M/s, died False, lowest 25%, [('Viadokrh', 153), ('Territorial Matriarch', 77)]
+    0.82 M/s, died True, lowest 0%, [('The Hoardmonger', 8), ('Viadoksa', 7)]
+    0.79 M/s, died True, lowest 0%, [('The Hoardmonger', 11), ('Viadoktf', 10)]
+    0.75 M/s, died True, lowest 0%, [('The Hoardmonger', 8), ('Viadoktg', 4)]
+    0.69 M/s, died False, lowest 11%, [('Viadokrf', 140), ('Territorial Matriarch', 52)]
+    0.67 M/s, died True, lowest 0%, [('Viadoksc', 20), ('Thornclaw Gatherer', 15)]
+    0.67 M/s, died False, lowest 24%, [('Viadokpa', 148), ('Territorial Matriarch', 63)]
+    0.55 M/s, died True, lowest 0%, [('Viadokrf', 29), ('The Hoardmonger', 19)]
+    0.55 M/s, died True, lowest 0%, [('Viadoktc', 34), ('The Hoardmonger', 29)]
+    0.54 M/s, died True, lowest 0%, [('Viadokpd', 20), ('The Hoardmonger', 17)]
+arch/dg.sqlite tanks 54
+  0.0-0.2 M/s landed: 142 windows, 2 with the tank dead, lowest health median 76%
+  0.2-0.3 M/s landed: 69 windows, 4 with the tank dead, lowest health median 66%
+  0.3-0.5 M/s landed: 24 windows, 4 with the tank dead, lowest health median 39%
+  0.5-0.7 M/s landed: 14 windows, 4 with the tank dead, lowest health median 11%
+  0.7-0.8 M/s landed: 5 windows, 2 with the tank dead, lowest health median 9%
+  0.8-1.0 M/s landed: 3 windows, 1 with the tank dead, lowest health median 13%
+  1.0-9.0 M/s landed: 6 windows, 5 with the tank dead, lowest health median 0%
+    1.82 M/s, died True, lowest 0%, [('Thornclaw Gatherer', 65), ('Viadokwf', 63)]
+    1.77 M/s, died True, lowest 0%, [('Curious Yearling', 48), ('Thornclaw Gatherer', 48)]
+    1.42 M/s, died True, lowest 0%, [('Viadokkc', 142), ('Keen-Eyed Striker', 89)]
+    1.20 M/s, died True, lowest 0%, [('Viadoknd', 93), ('Territorial Matriarch', 42)]
+    1.13 M/s, died True, lowest 0%, [('Thornclaw Gatherer', 2), ('Curious Yearling', 2)]
+    1.08 M/s, died False, lowest 6%, [('Viadokkb', 153), ('Keen-Eyed Striker', 94)]
+    0.90 M/s, died True, lowest 0%, [('Viadokxi', 104), ('Curious Yearling', 42)]
+    0.88 M/s, died False, lowest 15%, [('Viadokkg', 135), ('Territorial Matriarch', 58)]
+    0.87 M/s, died False, lowest 13%, [('Viadokxc', 129), ('Territorial Matriarch', 58)]
+    0.79 M/s, died False, lowest 17%, [('Viadokmi', 123), ('Keen-Eyed Striker', 50)]
+    0.75 M/s, died True, lowest 0%, [('Viadokwh', 94), ('Territorial Matriarch', 45)]
+    0.74 M/s, died False, lowest 23%, [('Viadokni', 121), ('Keen-Eyed Striker', 68)]
+    0.71 M/s, died False, lowest 9%, [('Thornclaw Gatherer', 167), ('Viadokpb', 143)]
+    0.65 M/s, died True, lowest 0%, [('Viadokwg', 77), ('Thornclaw Gatherer', 67)]

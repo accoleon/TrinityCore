@@ -178,6 +178,14 @@ Unit* RuneEnemy(Unit* caster, Unit* hit)
     return hit;
 }
 
+// The enemy the triggering spell acts on. A spell on the caster itself (a movement ability, a stance, a self buff) has none and
+// sends no damaging rune: the caster's victim may stand far away and not be in the fight yet.
+Unit* StruckEnemy(Unit* caster, ProcEventInfo const& eventInfo)
+{
+    Unit* hostile = eventInfo.GetActionTarget();
+    return hostile && caster->IsValidAttackTarget(hostile) ? hostile : nullptr;
+}
+
 // The stat rune buffs a Core Rune activation casts on the caster.
 void CastStatRunes(Unit* caster)
 {
@@ -286,15 +294,15 @@ class spell_omnium_folio_unleashed_fire : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
-        return !IsRuneSpell(eventInfo.GetSpellInfo()) && GetTarget()->IsInCombat();
+        return !IsRuneSpell(eventInfo.GetSpellInfo()) && GetTarget()->IsInCombat()
+            && (eventInfo.GetHealInfo() || StruckEnemy(GetTarget(), eventInfo));
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Unit* caster = GetTarget();
-        // A healing spell heals the most injured ally; any other spell sends the fire at an enemy: the spell's
-        // target, else the caster's.
+        // A healing spell heals the most injured ally; any other spell sends the fire at the enemy it acts on.
         if (eventInfo.GetHealInfo())
         {
             if (Unit* ally = MostInjuredAlly(caster))
@@ -305,10 +313,7 @@ class spell_omnium_folio_unleashed_fire : public AuraScript
             return;
         }
 
-        Unit* hostile = eventInfo.GetActionTarget();
-        if (!hostile || !caster->IsValidAttackTarget(hostile))
-            hostile = caster->GetVictim();
-        if (Unit* enemy = RuneEnemy(caster, hostile))
+        if (Unit* enemy = RuneEnemy(caster, StruckEnemy(caster, eventInfo)))
         {
             CastCoreRune(caster, enemy, SPELL_UNLEASHED_FIRE_DAMAGE);
             Activate(caster, enemy, false);
@@ -332,7 +337,7 @@ class spell_omnium_folio_void_touched_orbs : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
-        return !IsRuneSpell(eventInfo.GetSpellInfo());
+        return !IsRuneSpell(eventInfo.GetSpellInfo()) && (eventInfo.GetHealInfo() || StruckEnemy(GetTarget(), eventInfo));
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
@@ -340,10 +345,7 @@ class spell_omnium_folio_void_touched_orbs : public AuraScript
         PreventDefaultAction();
         Unit* caster = GetTarget();
         bool const heal = eventInfo.GetHealInfo() != nullptr;
-        Unit* hostile = eventInfo.GetActionTarget();
-        if (!hostile || !caster->IsValidAttackTarget(hostile))
-            hostile = caster->GetVictim();
-        Unit* target = heal ? MostInjuredAlly(caster) : RuneEnemy(caster, hostile);
+        Unit* target = heal ? MostInjuredAlly(caster) : RuneEnemy(caster, StruckEnemy(caster, eventInfo));
         if (!target)
             return;
 

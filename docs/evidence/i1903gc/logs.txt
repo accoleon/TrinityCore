@@ -1,0 +1,25 @@
+Warcraft Logs readings (keystone runs, report code # fight); amounts are amount + absorbed + overheal.
+
+Rewind 363534: total of the 5 ticks over the damage of the 5000 ms before the cast
+ Kzg6XDw3V2FnWZcd#2, cast at 145.2 s
+  target 3  heal 667570  damage 741744  0.900
+  target 5  heal 773551  damage 859501  0.900
+  target 2  heal 644837  damage 716485  0.900
+  target 1  heal 883877  damage 982085  0.900   (hits absorbed whole, 646101, left out; with them 1628186 and 0.543)
+  target 4  heal  20563  damage 0       5 x 4112 = 0.4 x spell power 3427 x 3
+ bKrpJV4vCnNMLYgx#1, 4 casts x 5 members: the same 0.900
+ damage of the party in the 5 s before the cast, summed over members, % of maximum health: 281, 323, 325, 417
+
+Desperate Prayer 19236, FCax8htk6PNH7KX2#29, 13 casts: maximum health 1009700 -> 1363095, heal 353395 = 35.0% of 1009700 (Light's Inspiration)
+
+Divine Hymn 64843 (outside a raid): about 44 k without a crit, against about 20 k from its coefficient (5.6088 x spell power): the bonus stays
+
+Vampiric Blood 55233, applied at 31.3 s: health 1399126 -> 1919781, maximum 1735517 -> 2256172: +520655 on both = 30.0% of 1735517.
+ At its end (45.3 s) the health falls by the amount the maximum loses.
+
+Vampiric Embrace 15286, 13 casts, 307 heals of 15290: one heal every 500 ms, on one player (the priest 60 of 307), no crit.
+ Least squares of the heal on the damage per spell since the last heal, share of the spell's damage:
+  Shadow Word: Pain 0.44, Shadow Word: Madness 0.40, Void Volley 0.39, Mind Flay: Insanity 0.36, Void Bolt 0.36, Void Apparition 0.34,
+  Mind Blast 0.33, Vampiric Touch 0.32, Shadowy Apparition 0.29, Halo 390964 0.42, Shadeburst 1231479 0.45
+  Psychic Link 199486 0.04, Tentacle Slam 1227621 0.00, Void Spike 373279 0.00, Mind Sear 394979 0.00
+ With 0.40 of the first list the median error of a heal is 6%; without Shadeburst 15%, with Psychic Link 17%.

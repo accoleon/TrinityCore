@@ -1,0 +1,9 @@
+wa kill 253 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p 7:- | at no bellow - | first death - | deaths 0
+wb kill 248 s 1:- 2:Rally/p 3:HTT/p 4:- 5:SLT/p 6:HTT/p | at no bellow - | first death - | deaths 0
+wc kill 248 s 1:- 2:SLT/p 3:HTT/p 4:- 5:Rally/p 6:HTT/p | at no bellow - | first death - | deaths 0
+wd kill 249 s 1:- 2:- 3:HTT/p 4:SLT/p 5:Rally/p 6:HTT/p | at no bellow - | first death - | deaths 0
+we wipe 302 s 1:- 2:Rally/p 3:HTT/p 4:- 5:SLT/p 6:HTT/p [Feral] 7:Rally/p 8:- [Resto Outlaw Arms] | at no bellow - | first death Feral 210 s | deaths 5
+wf kill 249 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p | at no bellow - | first death Feral 234 s | deaths 2
+6 pulls 5 kills [248, 248, 249, 249, 253] s
+bellow: raid cooldown / a death within 9 s / reached  2: 5/0/6 3: 6/0/6 4: 1/0/6 5: 6/0/6 6: 6/1/6 7: 1/0/2 8: 0/1/1
+{'by p': 25, 'kill': 5, 'wipe': 1}

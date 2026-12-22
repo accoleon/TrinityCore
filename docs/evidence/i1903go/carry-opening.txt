@@ -1,0 +1,28 @@
+ta 599 carry gather; gathered 6 urns 5 puller's chosen spawn (595, 12190010)
+    646 boss_pull_failed; urns 5 gathered 6
+tb 846 carry gather; gathered 6 urns 5 puller's chosen spawn (839, 12190010)
+    892 boss_pull_failed; urns 5 gathered 6
+tc 981 carry gather; gathered 5 urns 4 puller's chosen spawn (882, 12190011)
+    983 errand 11000453 Saed 58 yd; wanted 1 0
+    989 used 11000453 Saed errand
+    989 errand 12190010 Tret 19 yd; wanted 0 1
+    1007 boss_pull_failed; urns 4 gathered 6
+te 832 carry gather; gathered 6 urns 5 puller's chosen spawn (781, 12190012)
+    857 boss_pull_failed; urns 5 gathered 6
+tf 485 carry gather; gathered 5 urns 3 puller's chosen spawn (387, 12190011)
+    486 used 12190013 Kuko errand
+    489 errand 11000453 Saed 54 yd; wanted 1 0
+    495 used 11000453 Saed errand
+    495 errand 12190015 Tret 59 yd; wanted 0 1
+    503 used 12190015 Tret errand
+    519 boss_pull_failed; urns 5 gathered 6
+ud 680 carry gather; gathered 5 urns 0 puller's chosen spawn (552, 12190011)
+    681 used 12190012 Saed errand
+    681 errand 12190013 Tret 61 yd; wanted 1 2
+    682 used 12190014 Kuko errand
+    684 errand 12190010 Saed 18 yd; wanted 1 1
+    685 used 12190010 Saed errand
+    685 errand 11000453 Tufl 118 yd; wanted 1 0
+    686 used 12190013 Tret errand
+    706 errand 11000453 Tret 63 yd; wanted 1 0
+    710 boss_pull_failed; urns 4 gathered 5

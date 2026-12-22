@@ -20,6 +20,7 @@
 
 #include "Object.h"
 #include "CombatManager.h"
+#include "DamageTakenHistory.h"
 #include "FlatSet.h"
 #include "SpellAuraDefines.h"
 #include "ThreatManager.h"
@@ -662,6 +663,8 @@ class TC_GAME_API Unit : public WorldObject
         typedef std::pair<AuraStateAurasMap::const_iterator, AuraStateAurasMap::const_iterator> AuraStateAurasMapBounds;
 
         typedef std::forward_list<AuraEffect*> AuraEffectList;
+        /// Which auras a damage taken calculation counts; an empty one counts all.
+        typedef std::function<bool(AuraEffect const*)> AuraEffectFilter;
         typedef std::forward_list<Aura*> AuraList;
         typedef std::forward_list<AuraApplication*> AuraApplicationList;
         typedef std::array<DiminishingReturn, DIMINISHING_MAX> Diminishing;
@@ -976,6 +979,9 @@ class TC_GAME_API Unit : public WorldObject
         void SetLastDamagedTargetGuid(ObjectGuid guid) { _lastDamagedTargetGuid = guid; }
         ObjectGuid GetLastDamagedTargetGuid() const { return _lastDamagedTargetGuid; }
 
+        // Kept for units under a player's control only
+        DamageTakenHistory const& GetDamageTakenHistory() const { return _damageTakenHistory; }
+
         void CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 damage, SpellInfo const* spellInfo, WeaponAttackType attackType = BASE_ATTACK, bool crit = false, bool blocked = false, Spell* spell = nullptr);
         void DealSpellDamage(SpellNonMeleeDamage const* damageInfo, bool durabilityLoss);
 
@@ -985,7 +991,9 @@ class TC_GAME_API Unit : public WorldObject
         virtual bool CanApplyResilience() const;
         static void ApplyResilience(Unit const* victim, int32* damage);
 
-        int32 CalculateAOEAvoidance(int32 damage, uint32 schoolMask, bool npcCaster) const;
+        int32 CalculateAOEAvoidance(int32 damage, uint32 schoolMask, bool npcCaster, AuraEffectFilter const& filter = nullptr) const;
+        /// The product of the area avoidance auras CalculateAOEAvoidance applies (the item stat left out).
+        float AOEAvoidanceAuraMultiplier(uint32 schoolMask, bool npcCaster, AuraEffectFilter const& filter = nullptr) const;
 
         float MeleeSpellMissChance(Unit const* victim, WeaponAttackType attType, SpellInfo const* spellInfo) const override;
         SpellMissInfo MeleeSpellHitResult(Unit* victim, SpellInfo const* spellInfo) const override;
@@ -1101,6 +1109,9 @@ class TC_GAME_API Unit : public WorldObject
         void SendClearTarget();
 
         bool HasAuraTypeWithFamilyFlags(AuraType auraType, uint32 familyName, flag128 familyFlags) const;
+        /// Whether an aura that disables casting except for listed abilities (Bladestorm, Roll) refuses \a spellInfo: the
+        /// abilities it lets through are the ones its effect's class mask names.
+        bool IsCastingDisabledFor(SpellInfo const* spellInfo) const;
         bool virtual HasSpell(uint32 /*spellID*/) const { return false; }
         bool HasBreakableByDamageAuraType(AuraType type, uint32 excludeAura = 0) const;
         bool HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel = nullptr) const;
@@ -1710,7 +1721,9 @@ class TC_GAME_API Unit : public WorldObject
         int32 SpellBaseDamageBonusDone(SpellSchoolMask schoolMask) const;
         int32 SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, int32 pdamage, DamageEffectType damagetype, SpellEffectInfo const& spellEffectInfo, uint32 stack = 1, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr) const;
         float SpellDamagePctDone(Unit* victim, SpellInfo const* spellProto, DamageEffectType damagetype, SpellEffectInfo const& spellEffectInfo) const;
-        int32 SpellDamageBonusTaken(Unit* caster, SpellInfo const* spellProto, int32 pdamage, DamageEffectType damagetype) const;
+        int32 SpellDamageBonusTaken(Unit* caster, SpellInfo const* spellProto, int32 pdamage, DamageEffectType damagetype, AuraEffectFilter const& filter = nullptr) const;
+        /// The product of the damage taken auras SpellDamageBonusTaken applies (Versatility left out).
+        float SpellTakenAuraMultiplier(Unit const* caster, SpellInfo const* spellProto, DamageEffectType damagetype, AuraEffectFilter const& filter = nullptr) const;
         int32 SpellBaseHealingBonusDone(SpellSchoolMask schoolMask) const;
         int32 SpellHealingBonusDone(Unit* victim, SpellInfo const* spellProto, int32 healamount, DamageEffectType damagetype, SpellEffectInfo const& spellEffectInfo, uint32 stack = 1, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr) const;
         float SpellHealingPctDone(Unit* victim, SpellInfo const* spellProto) const;
@@ -1722,7 +1735,9 @@ class TC_GAME_API Unit : public WorldObject
         int32 SpellAbsorbBonusTaken(Unit* caster, SpellInfo const* spellProto, int32 absorbamount) const;
 
         int32 MeleeDamageBonusDone(Unit* pVictim, int32 damage, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto = nullptr, SpellEffectInfo const* spellEffectInfo = nullptr, Mechanics mechanic = MECHANIC_NONE, SpellSchoolMask damageSchoolMask = SPELL_SCHOOL_MASK_NORMAL, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr);
-        int32 MeleeDamageBonusTaken(Unit* attacker, int32 pdamage, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto = nullptr, SpellSchoolMask damageSchoolMask = SPELL_SCHOOL_MASK_NORMAL);
+        int32 MeleeDamageBonusTaken(Unit* attacker, int32 pdamage, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto = nullptr, SpellSchoolMask damageSchoolMask = SPELL_SCHOOL_MASK_NORMAL, AuraEffectFilter const& filter = nullptr);
+        /// The product of the damage taken auras MeleeDamageBonusTaken applies (Versatility and the flat ones left out).
+        float MeleeTakenAuraMultiplier(Unit const* attacker, WeaponAttackType attType, DamageEffectType damagetype, SpellInfo const* spellProto = nullptr, SpellSchoolMask damageSchoolMask = SPELL_SCHOOL_MASK_NORMAL, AuraEffectFilter const& filter = nullptr) const;
 
         bool IsBlockCritical() const;
         float SpellCritChanceDone(Spell* spell, AuraEffect const* aurEff, SpellSchoolMask schoolMask, WeaponAttackType attackType = BASE_ATTACK) const;
@@ -1854,7 +1869,7 @@ class TC_GAME_API Unit : public WorldObject
 
         float GetHoverOffset() const { return HasUnitMovementFlag(MOVEMENTFLAG_HOVER) ? *m_unitData->HoverHeight : 0.0f; }
 
-        int32 RewardRage(float baseRage);
+        int32 RewardRage(float baseRage, float bonusPct = 0.0f);
 
         virtual float GetFollowAngle() const { return static_cast<float>(M_PI/2); }
 
@@ -2073,6 +2088,7 @@ class TC_GAME_API Unit : public WorldObject
         uint32 _lastExtraAttackSpell;
         std::unordered_map<ObjectGuid /*guid*/, uint32 /*count*/> extraAttacksTargets;
         ObjectGuid _lastDamagedTargetGuid;
+        DamageTakenHistory _damageTakenHistory;
 
         bool m_cleanupDone; // lock made to not add stuff after cleanup before delete
         bool m_duringRemoveFromWorld; // lock made to not add stuff after begining removing from world

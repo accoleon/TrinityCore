@@ -1,0 +1,46 @@
+## Pulls of The Hoardmonger (encounter, party, result, duration s, deaths, boss health at the end %)
+  18 rf  inst    6 wipe     87.4 deaths   6 boss  80.9%
+  19 rd  inst    4 wipe     69.9 deaths   6 boss  81.3%
+  20 ri  inst    9 wipe    122.3 deaths   5 boss  78.5%
+  21 rb  inst    2 wipe     77.8 deaths   6 boss  83.0%
+  22 re  inst    5 wipe     74.3 deaths   5 boss  90.1%
+  24 rh  inst    8 wipe     55.2 deaths   6 boss  84.4%
+
+pulls 6, kills 0 [], wipes 6
+duration median 77.8 s, max 122.3 s; open > 300 s: 0
+
+## Deaths by spell (all pulls)
+   1234681 Ravenous Bellow      23
+   1234734 Spoiled Supplies     5
+         0 melee                3
+   1245593 Putrid Burst         2
+   1234846 Toxic Spores         1
+
+## Deaths per party (all pulls)
+  rb 6
+  rd 6
+  re 5
+  rf 6
+  rh 6
+  ri 5
+
+## Damage taken from The Hoardmonger per hit (amount + absorbed), all pulls
+   1234681 Ravenous Bellow      hits   467 per hit     216848 max 1135694
+         0 melee                hits    59 per hit    1363782 max 730926
+   1234734 Spoiled Supplies     hits    78 per hit     567593 max 729962
+   1234846 Toxic Spores         hits    97 per hit     124925 max 239082
+   1245593 Putrid Burst         hits    10 per hit     788922 max 1025210
+   1235405 Bonespiked           hits     1 per hit      78573 max 18235
+
+## Boss casts that started (Server.log, result 0)
+   1234681 16
+   1234233 14
+   1235129 7
+   1234021 5
+
+## Wipe recovery: death calls (Group.recovery call) in the window
+  release              wipe 1 encounter 0: 30
+  wait_encounter_end   wipe 1 encounter 1: 23
+  wait_battle_res      wipe 0 encounter 1: 9
+  wait_encounter_end   wipe 0 encounter 1: 5
+  release              wipe 0 encounter 0: 1

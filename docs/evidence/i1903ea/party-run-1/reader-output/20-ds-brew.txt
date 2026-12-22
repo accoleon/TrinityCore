@@ -1,0 +1,15 @@
+$ python3 brew.py /tmp/ea1/w20/ds.sqlite 50
+reference 1481 damage seconds, ours 10469
+Purifying Brew       ref   8.87/min  ours   9.77/min
+Celestial Infusion   ref   2.59/min  ours   2.98/min
+Black Ox Brew        ref   0.93/min  ours   1.06/min
+Fortifying Brew      ref   0.36/min  ours   0.18/min
+Touch of Death       ref   0.41/min  ours   0.52/min
+Keg Smash            ref  11.59/min  ours  11.03/min
+Tiger Palm           ref  11.47/min  ours  10.08/min
+Blackout Kick        ref  11.91/min  ours  11.67/min
+Breath of Fire       ref  11.26/min  ours   9.99/min
+Chi Burst            ref   0.97/min  ours   1.38/min
+Expel Harm           ref   0.28/min  ours   0.01/min
+reference Touch of Death at [62, 189, 508, 632, 732, 830, 1089, 1268, 1384, 1490]
+exit 0

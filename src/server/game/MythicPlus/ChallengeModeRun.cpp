@@ -19,6 +19,10 @@
 #include "SeasonCrests.h"
 #include "WeeklyRewards.h"
 #include "XalatathBargain.h"
+#include "BotKeystoneEvents.h"
+#include "CriteriaHandler.h"
+#include "DeathPenaltyAffix.h"
+#include "InstanceScenario.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "Creature.h"
@@ -28,6 +32,7 @@
 #include "InstanceScript.h"
 #include "Group.h"
 #include "Item.h"
+#include "KeystoneAffixScaling.h"
 #include "Log.h"
 #include "Map.h"
 #include "MiscPackets.h"
@@ -44,6 +49,7 @@
 #include "SpellAuraEffects.h"
 #include "Spell.h"
 #include "SpellAuras.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
@@ -60,12 +66,9 @@ namespace
 constexpr int32 KEYSTONE_AFFIX_TYRANNICAL = 9;
 constexpr int32 KEYSTONE_AFFIX_FORTIFIED  = 10;
 
-// KeystoneAffix.db2 text. Tyrannical: bosses +25% health, bosses and their minions +15% damage.
-// Fortified: non-boss enemies (boss minions included) +20% health, +20% damage.
-constexpr double TYRANNICAL_HEALTH = 1.25;
-constexpr double TYRANNICAL_DAMAGE = 1.15;
-constexpr double FORTIFIED_HEALTH  = 1.20;
-constexpr double FORTIFIED_DAMAGE  = 1.20;
+// The spell category the combat potions share (SpellCategories Category of Light's Potential 1236616, Liquid Luster 1295132).
+// Retail players drink one during the countdown and another at their first pull, inside its 300 s cooldown.
+constexpr uint32 SPELL_CATEGORY_COMBAT_POTION = 4;
 
 // Xal'atath's Bargain: Pulsar. The 15 s orbit (spell 1216858 duration), the 4 s cast (1216815) and the 60 s between casts
 // (the shortest interval in Warcraft Logs keystone runs with affix 162) are retail facts; the orbit radius and period and the
@@ -147,7 +150,15 @@ void ChallengeModeRun::BeginTimer()
     _map->DoOnPlayers([this](Player* player)
     {
         SendElapsedTimer(player);
+        // The timer's start ends the potion cooldown: a potion drunk during the countdown leaves the next one usable
+        player->GetSpellHistory()->ResetCooldowns([](SpellHistory::CooldownEntry const& cooldown)
+        {
+            return cooldown.CategoryId == SPELL_CATEGORY_COMBAT_POTION;
+        }, true);
     });
+
+    if (InstanceScenario* scenario = _map->GetInstanceScenario())
+        scenario->GetProgressBar(_forces, _forcesNeeded);
 
     TC_LOG_INFO("server.mythicplus", "Mythic+: timer started for keystone {} +{} in instance {}, limit {} s", _challengeMode->ID, _level, _map->GetInstanceId(),
         GetTimeLimitMs() / IN_MILLISECONDS);
@@ -488,6 +499,27 @@ void ChallengeModeRun::OnPlayerDeath(Player* player)
     TC_LOG_INFO("server.mythicplus", "Mythic+: {} died in keystone {} +{} (instance {}): death count {}, penalty {} s, this death {:.1f} s ({}), time left {:.1f} s -> {:.1f} s, elapsed {} s",
         player->GetName(), _challengeMode->ID, _level, _map->GetInstanceId(), _deathCount, _penaltyMs / IN_MILLISECONDS, deathPenaltyMs / 1000.0, penaltyRule,
         (int32(timeLimitMs) - int32(elapsedBeforeMs)) / 1000.0, (int32(timeLimitMs) - int32(GetElapsedMs())) / 1000.0, GetElapsedMs() / IN_MILLISECONDS);
+
+    BotKeystoneEvents::Penalty(_map, { _challengeMode->ID, _level }, player,
+        { deathPenaltyMs, _penaltyMs, _deathCount, GetDeathPenaltyAffix(), GetElapsedMs() });
+}
+
+void ChallengeModeRun::OnScenarioProgress(Criteria const* criteria)
+{
+    if (_state != ChallengeModeRunState::Running)
+        return;
+
+    InstanceScenario* scenario = _map->GetInstanceScenario();
+    uint64 forces = 0, needed = 0;
+    if (!scenario || !scenario->GetProgressBar(forces, needed) || forces == _forces)
+        return;
+
+    int64 added = int64(forces) - int64(_forces);
+    _forces = forces;
+    _forcesNeeded = needed;
+
+    uint32 entry = CriteriaType(criteria->Entry->Type) == CriteriaType::KillCreature ? uint32(criteria->Entry->Asset.CreatureID) : 0;
+    BotKeystoneEvents::Forces(_map, { _challengeMode->ID, _level }, { _forces, added, _forcesNeeded, criteria->ID, entry, GetElapsedMs() });
 }
 
 void ChallengeModeRun::OnScenarioCompleted()
@@ -547,6 +579,9 @@ void ChallengeModeRun::OnScenarioCompleted()
     TC_LOG_INFO("server.mythicplus", "Mythic+: keystone {} +{} completed in instance {}: {} ms (limit {} ms, {} deaths, penalty {} ms), {} - {} upgrade level(s), {} members, run score {:.1f}",
         _challengeMode->ID, _level, _map->GetInstanceId(), _finalDurationMs, GetTimeLimitMs(), _deathCount, _penaltyMs,
         inTime ? "in time" : "over time", upgradeLevels, complete.Members.size(), runScore);
+
+    BotKeystoneEvents::Completed(_map, { _challengeMode->ID, _level },
+        { _finalDurationMs, GetTimeLimitMs(), inTime, upgradeLevels, _deathCount, _penaltyMs, _forces, _forcesNeeded });
 
     // each member gets its own new rating; the client reads the old rating from its DungeonScore update field, which changes
     // after the packet
@@ -702,20 +737,17 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
         minion = !boss && instanceScript->IsBossMinion(creature);
     }
 
-    double health = GetLevelMultiplier(_level);
-    double damage = health;
-    if (HasAffix(KEYSTONE_AFFIX_TYRANNICAL))
-    {
-        if (boss)
-            health *= TYRANNICAL_HEALTH;
-        if (boss || minion)
-            damage *= TYRANNICAL_DAMAGE;
-    }
-    if (!boss && HasAffix(KEYSTONE_AFFIX_FORTIFIED))
-    {
-        health *= FORTIFIED_HEALTH;
-        damage *= FORTIFIED_DAMAGE;
-    }
+    KeystoneAffixScaling::EnemyKind kind = KeystoneAffixScaling::EnemyKind::Other;
+    if (boss)
+        kind = KeystoneAffixScaling::EnemyKind::Boss;
+    else if (minion)
+        kind = KeystoneAffixScaling::EnemyKind::BossMinion;
+    else if (creature->GetInstanceScript() && creature->GetInstanceScript()->IsUnaffectedByKeystoneAffixes(creature))
+        kind = KeystoneAffixScaling::EnemyKind::Unaffected;
+
+    KeystoneAffixScaling::Multipliers affixes = KeystoneAffixScaling::Get(kind, HasAffix(KEYSTONE_AFFIX_TYRANNICAL), HasAffix(KEYSTONE_AFFIX_FORTIFIED));
+    double health = GetLevelMultiplier(_level) * affixes.Health;
+    double damage = GetLevelMultiplier(_level) * affixes.Damage;
 
     std::array<SpellEffectValue, MAX_SPELL_EFFECTS> amounts = { };
     amounts[EFFECT_0] = std::round((health - 1.0) * 100.0);
@@ -756,6 +788,55 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
         healthEffect ? healthEffect->GetAmount() : 0, damageEffect ? damageEffect->GetAmount() : 0, maxHealthBefore, creature->GetMaxHealth(), creature->GetHealth());
 }
 
+double ChallengeModeRun::GetDamageFactor(Unit const* caster)
+{
+    if (caster->IsTotem())
+        if (Unit const* owner = caster->GetOwner())
+            caster = owner;
+
+    double factor = 1.0;
+    for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
+        switch (effect->GetId())
+        {
+            case SPELL_CHALLENGERS_MIGHT:
+            case SPELL_XALATATHS_GIFT_PULSAR:
+            case SPELL_XALATATHS_GIFT_ASCENDANT:
+            case SPELL_XALATATHS_GIFT_VOIDBOUND:
+            case SPELL_XALATATHS_GIFT_DEVOUR:
+                factor *= 1.0 + effect->GetAmount() / 100.0;
+                break;
+            default:
+                break;
+        }
+    return factor > 0.0 ? factor : 1.0;
+}
+
+bool ChallengeModeRun::IsDamageScaled(SpellInfo const* spellInfo, bool periodic)
+{
+    if (!spellInfo)
+        return true;
+
+    bool const ignoreModifiers = spellInfo->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS);
+    bool const ignoreDamageModifiers = spellInfo->HasAttribute(SPELL_ATTR6_IGNORE_CASTER_DAMAGE_MODIFIERS);
+    return std::ranges::any_of(spellInfo->GetEffects(), [&](SpellEffectInfo const& effect)
+    {
+        KeystoneAffixScaling::DamageSource source = KeystoneAffixScaling::DamageSource::Other;
+        if (periodic)
+        {
+            if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH))
+                source = KeystoneAffixScaling::DamageSource::SpellPoints;
+            else if (effect.IsAura(SPELL_AURA_PERIODIC_WEAPON_PERCENT_DAMAGE))
+                source = KeystoneAffixScaling::DamageSource::Weapon;
+        }
+        else if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH))
+            source = KeystoneAffixScaling::DamageSource::SpellPoints;
+        else if (effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE) || effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
+            || effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE))
+            source = KeystoneAffixScaling::DamageSource::Weapon;
+        return KeystoneAffixScaling::TakesDamageDone(source, ignoreModifiers, ignoreDamageModifiers);
+    });
+}
+
 void ChallengeModeRun::ApplyScalingInRun(Creature* creature)
 {
     InstanceMap* map = creature->GetMap()->ToInstanceMap();
@@ -793,13 +874,18 @@ void ChallengeModeRun::SendToPlayers(WorldPacket const* packet) const
     _map->SendToPlayers(packet);
 }
 
+int32 ChallengeModeRun::GetDeathPenaltyAffix() const
+{
+    return SelectDeathPenaltyAffix(_affixes, sMythicPlusMgr->GetFinalAffix(), KEYSTONE_AFFIX_LINDORMIS_GUIDANCE);
+}
+
 uint32 ChallengeModeRun::GetDeathPenaltySeconds() const
 {
-    if (HasAffix(KEYSTONE_AFFIX_LINDORMIS_GUIDANCE))
+    int32 affix = GetDeathPenaltyAffix();
+    if (affix == KEYSTONE_AFFIX_LINDORMIS_GUIDANCE)
         return 0;
 
-    int32 finalAffix = sMythicPlusMgr->GetFinalAffix();
-    if (finalAffix && std::find(_affixes.begin(), _affixes.end(), finalAffix) != _affixes.end())
+    if (affix)
         return sConfigMgr->GetIntDefault("MythicPlus.DeathPenaltyFinalAffix", 15);
 
     return sConfigMgr->GetIntDefault("MythicPlus.DeathPenalty", 5);

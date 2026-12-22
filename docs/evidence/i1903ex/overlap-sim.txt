@@ -1,0 +1,18 @@
+one after another, old size            route pull 12 dead at s: median 759 (10th 714, 90th 844); nobody fights 154, one or two creatures 362; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (134, '3+8', 2, 0), (197, '4', 3, 0), (256, '5', 5, 0), (338, '6+8', 2, 0), (402, '9', 1, 0), (444, '10', 5, 0), (529, '11', 5, 0), (596, '11', 3, 0), (684, '12', 4, 0)]
+merged: new size, 4 s leftover         route pull 12 dead at s: median 550 (10th 495, 90th 634); nobody fights 55, one or two creatures 214; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (128, '3+8', 2, 1), (183, '4+5+6+8', 10, 1), (279, '9', 1, 1), (314, '10+11', 10, 1), (405, '11', 3, 1), (490, '12', 4, 1)]
+this branch: overlap, first of two     route pull 12 dead at s: median 429 (10th 384, 90th 488); nobody fights 22, one or two creatures 102; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (31, '4', 3, 4), (135, '3+8', 2, 1), (151, '5+6+8', 7, 2), (166, '9', 1, 8), (248, '10+11', 10, 1), (272, '12', 4, 10), (328, '11', 3, 6)]
+  only the next route pull             route pull 12 dead at s: median 476 (10th 418, 90th 556); nobody fights 36, one or two creatures 108; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (124, '3+8', 2, 1), (142, '4+5', 8, 2), (158, '6+8', 2, 9), (170, '9', 1, 8), (252, '10+11', 10, 1), (343, '11', 3, 1), (363, '12', 4, 3)]
+  asked after 15 s                     route pull 12 dead at s: median 442 (10th 399, 90th 500); nobody fights 22, one or two creatures 118; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (41, '4', 3, 4), (137, '3+8', 2, 1), (163, '5+6+8', 7, 2), (188, '9', 1, 6), (258, '10+11', 10, 1), (293, '12', 4, 7), (354, '11', 3, 5)]
+  asked after 30 s                     route pull 12 dead at s: median 468 (10th 432, 90th 526); nobody fights 25, one or two creatures 146; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (56, '4', 3, 3), (140, '3+8', 2, 1), (181, '5+6+8', 7, 1), (221, '9', 1, 5), (280, '10+11', 10, 1), (329, '12', 4, 4), (374, '11', 3, 5)]
+  one ask in ten succeeds              route pull 12 dead at s: median 448 (10th 402, 90th 516); nobody fights 26, one or two creatures 117; lowest member health 100% at the end
+    [(16, '1+2', 4, 0), (34, '4', 3, 4), (139, '3+8', 2, 1), (166, '5+6+8', 7, 2), (189, '9', 1, 6), (262, '10+11', 10, 1), (290, '12', 4, 9), (352, '11', 3, 5)]
+
+real	0m43.922s
+user	0m42.896s
+sys	0m0.161s

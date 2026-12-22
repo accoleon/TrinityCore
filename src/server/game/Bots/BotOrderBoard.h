@@ -40,7 +40,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -106,6 +106,7 @@ namespace BotOrder
         uint8 Priority = 5;             // the kick danger rank (1 deadly .. 5)
         uint8 Ordinal = 0;              // the order's place among the kicks planned on its caster (1st, 2nd, ...)
         bool StepIn = false;            // the kicker walks to the caster (a melee kick out of reach)
+        float Cost = 0.0f;              // what the cast costs the party when it completes (`BotKickPlan::Need::Cost`)
     };
 
     /// The fields of a tactic order.
@@ -176,6 +177,11 @@ namespace BotOrder
         uint8 Planned = 0;              // the hits the planner chose for the cast (the marked member included)
         bool Marked = false;            // the order's bot is the member the circle forms on: it holds still
         float DistanceYd = 0.0f;        // the bot's distance from the centre when the order was issued
+        // A touch circle's choice, with a hit on the whole party known: when it lands and what it takes from the bot, and the lowest
+        // health the touch is expected to leave it there (% of its maximum).
+        uint32 HitInMs = 0;
+        float HitLossPct = 0.0f;
+        float LowestPct = 0.0f;
     };
 
     /// The place a position order (`WalkOut`, `Stand`, `Spread`, `Stack`) gives its bot.
@@ -218,7 +224,8 @@ namespace BotOrder
         Hold,       // keep the order's boss: the tank's target while the order is open
         Taunt,      // taunt the order's boss off `From`
         Soak,       // stand in the boss's announced impact at (X, Y) until it lands
-        Home        // wait at (X, Y), within reach of the boss's home, while the script holds it away
+        Home,       // wait at (X, Y), within reach of the boss's home, while the script holds it away
+        At          // stand at (X, Y): the boss follows there (the guide's `tank_at`)
     };
     char const* TankRoleName(TankRole role);
 
@@ -248,7 +255,8 @@ namespace BotOrder
         Focus,      // the party's focus: the unit every dealer not given another target damages
         Add,        // a share of a walking add: the dealers sized to kill it before it reaches the boss's home
         Hold,       // no damage on the order's target (it takes none now, or its death must wait)
-        Guard       // a melee kicker on a caster no member stands next to, so its casts open within a kick's reach
+        Guard,      // a melee kicker on a caster no member stands next to, so its casts open within a kick's reach
+        Escort      // a kicker beside a caster that stands off from the tank, until its interrupts have walked it into the stack
     };
     char const* TargetRoleName(TargetRole role);
 
@@ -349,10 +357,78 @@ namespace BotOrder
         bool Meets = false;             // the member met the use when it was picked (else it takes the form first)
         uint32 Try = 0;                 // the order's place among the uses of the spawn (1st, 2nd, ...)
         uint32 TryMs = 0;               // the executor's last attempt (getMSTime())
+        uint32 GroundMs = 0;            // the ground at the spawn was last read covered by a lasting area: the use waits
         uint32 FiredMs = 0;             // the use was executed
         uint32 Lacking = 0;             // the members without the aura when it was issued
         bool Counted = false;           // the controller counted the order among the spawn's tries
         bool AtStand = false;           // used in the fight at a chained gather's party stand beside the spawn
+        bool Fetch = false;             // the member goes alone while the puller goes on with the route
+    };
+
+    /// What a dungeon gate order asks of its member (`BotGateOrders`): the puller marches the party to the gate's chosen spawn
+    /// (`Walk`), or a member uses it (`Use`).
+    enum class GateStep : uint8 { Walk, Use };
+    char const* GateStepName(GateStep step);
+
+    /// The fields of a dungeon gate order. The order's `TargetEntry` is the used entry and its `Spell` the channel of a held
+    /// use (0: a click).
+    struct GateFields
+    {
+        GateStep Step = GateStep::Walk;
+        uint32 BossEntry = 0;           // the boss whose guide step the gate holds
+        uint8 UseType = 0;              // 1 gameobject, 2 creature
+        uint64 SpawnKey = 0;            // type << 56 | spawn id
+        float X = 0.0f;                 // the spawn's point
+        float Y = 0.0f;
+        float Z = 0.0f;
+        uint32 WsId = 0;                // the gate's world state, and its value before the use
+        int32 WsBefore = 0;
+        uint32 AskedMs = 0;             // when it was last asked (getMSTime())
+        bool Alone = false;             // one member's use: a channelled click ends with its effect
+        bool Staged = false;            // the use has a stage: a try without effect frees its spawn again
+        bool Errand = false;            // the member goes to the spawn by itself while the party goes on
+        bool Held = false;              // the creature at the spawn is put under a crowd control before the use (`BotHoldOrders`)
+        uint32 BoundMs = 0;             // an errand is given up this long after it was asked
+        uint32 TryMs = 0;               // the member's last try
+    };
+
+    /// The fields of a hold order (`BotHoldOrders`): the member puts the order's `Target` under the crowd control `Spell`.
+    struct HoldFields
+    {
+        char const* Asker = "";         // the lane that asked for it
+        uint32 NeedMs = 0;              // the control is to last this long
+        uint32 BoundMs = 0;             // it is given up this long after it was asked
+        uint32 UntilMs = 0;             // the control's own end once it landed (getMSTime()); 0: it ended
+        uint32 TryMs = 0;               // the member's last try
+        uint32 Refusals = 0;            // the casts the core refused
+        float X = 0.0f;                 // where the party works: the member walks there until the creature is in range
+        float Y = 0.0f;
+        float Z = 0.0f;
+    };
+
+    /// The fields of a pull order (`BotPullerOrders`): the puller pulls the pack of the order's `Target`, the creature it opens
+    /// on. Open until the pack is cleared (`Landed`), given up on (`Missed`) or let go for another.
+    struct PullFields
+    {
+        char const* Picker = "";        // what chose the pack
+        uint32 PullN = 0;               // the run's count of pulls
+        uint32 Pack = 0;                // the pack's creatures at the commit
+        uint32 RoutePull = 0;           // the route pull it is (0: none)
+    };
+
+    /// The fields of an enemy forces order (`BotForcesOrders`): the puller pulls the pack of the order's `Target`, off the guide's
+    /// route, at its place in the run's route. Open until the pack is dead (`Landed`) or no longer needed or there (`Cancelled`).
+    struct ForcesFields
+    {
+        uint32 Pull = 0;                // its number in the run's route
+        uint32 Into = 0;                // the route pull it is fought with (0: a pull of its own)
+        uint32 Before = 0;              // the route pull it comes before (0: the last one before `Boss`)
+        uint32 Boss = 0;
+        uint32 Forces = 0;
+        uint32 Creatures = 0;
+        uint32 Missing = 0;             // the forces the run was short of when it was given
+        float WaySec = 0.0f;
+        float FightSec = 0.0f;
     };
 
     /// The fields of a pull-walk order (`BotPullApproachOrders`): the puller walks the leg's waypoints, then opens the pull
@@ -393,8 +469,130 @@ namespace BotOrder
         uint32 WalkTarget = 0xFFFFFFFF; // and the route point it walked to
         float BestYd = 0.0f;            // the run-back's nearest approach to its waypoint and when it improved: a stall
         uint32 BestMs = 0;              // skips the waypoint
-        uint32 WipeHeldMs = 0;          // a wipe's run-back held while living members fight (getMSTime(); 0: not held)
+        float StillX = 0.0f;            // where the run-back last moved on from and when: a member that skips waypoint after
+        float StillY = 0.0f;            // waypoint without a step has no walk from where it stands
+        uint32 StillMs = 0;
+        uint32 WipeHeldMs = 0;          // a wipe's run-back held where the member stood up (getMSTime(); 0: not held)
+        uint8 WipeWait = 0;             // what it waits for there (`BotRecoveryRules::RunBackWait`)
         std::string Detail;
+    };
+
+    /// What a preparation order asks of its member (`BotPrepOrders`): an instance-entry quest from its questgiver (`Quest`),
+    /// the item of a party object (`Take`), or the puller's bounded hold while the party is not ready to go on (`Hold`), or a
+    /// member's pre-pull spot at the edge of a boss's aggro radius (`Spot`).
+    enum class PrepStep : uint8 { Quest, Take, Hold, Spot };
+    char const* PrepStepName(PrepStep step);
+
+    /// The fields of a preparation order. A quest's `Target` is the questgiver, a take's the party object.
+    struct PrepFields
+    {
+        PrepStep Step = PrepStep::Hold;
+        uint32 Item = 0;                // a take: the item the object gives; a quest: the quest
+        uint32 Baseline = 0;            // a take: the item's count when the order was issued
+        uint32 UsedMs = 0;              // a take: when the object was used, a spot: when the member first stood on it (getMSTime(); 0: not yet)
+        uint32 AskedMs = 0;             // a hold: when it was last asked (getMSTime())
+        std::string Detail;             // a take: the placer's name; a hold: its name; a spot: the member's role
+        float X = 0.0f;                 // a spot: where the member stands
+        float Y = 0.0f;
+        float Z = 0.0f;
+    };
+
+    /// The fields of a shelter order (`BotShelterOrders`): the member stands at the spot inside one of the instance
+    /// hazard's shelters until the hazard has passed, or (`Wait`) outside the ground hazard that covers the shelters.
+    struct ShelterFields
+    {
+        int32 Index = -1;               // the shelter ellipse (`BotShelterState::shelters`)
+        uint32 Place = 0;               // the shelter's place along the instance's path
+        uint32 Cycle = 0;               // the hazard's cycle
+        float X = 0.0f;                 // the spot
+        float Y = 0.0f;
+        float Z = 0.0f;
+        float PathYd = 0.0f;            // the walk when the order was issued, and its time at the run speed
+        uint32 EtaMs = 0;
+        char const* Via = "";           // inside (it stood there) | tank (the tank's shelter) | own (its nearest) | hazard (a
+                                        // ground hazard took its spot or the walk there)
+        bool Arrived = false;           // the member stood inside the shelter
+        bool Wait = false;              // no shelter is hazard-free: the spot is where the member stands clear of the hazard
+        bool HasSpot = true;            // a waiting member still inside the hazard has no spot yet (its escape moves it out)
+        bool HasLeg = false;            // the walk goes round a hazard: by this waypoint first
+        float LegX = 0.0f;
+        float LegY = 0.0f;
+        float LegZ = 0.0f;
+        int32 Side = 0;                 // the side round the hazard the waypoint lies on
+        uint32 Hazards = 0;             // the hazard shapes round the member when the order was given
+        uint32 PlanMs = 0;              // when the controller last looked for a shelter for a waiting member
+        float WalkX = 0.0f;             // the point the member was last sent to (the executor's)
+        float WalkY = 0.0f;
+    };
+
+    /// What a crossing order asks of its member (`BotCrossOrders`): the walk to a nav link's near mouth (`Approach`), or the hop
+    /// from that mouth to the far one (`Hop`).
+    enum class CrossStep : uint8 { Approach, Hop };
+    char const* CrossStepName(CrossStep step);
+
+    /// The fields of a crossing order. An approach's `Target` is the chased creature (empty for every other caller); a use
+    /// link's `TargetEntry` is the used object's entry.
+    struct CrossFields
+    {
+        CrossStep Step = CrossStep::Approach;
+        uint32 LinkId = 0;
+        std::string LinkKind;           // the link's kind (walk, drop, jump, climb, swim, teleport, use)
+        std::string Asker;              // who asked for the crossing (guide, route, gate, boon, follow, chase, stalled, ...)
+        uint8 UseType = 0;              // a use link: 1 gameobject, 2 creature
+        float NearX = 0.0f;             // the near mouth (a swim hop: the surface above it)
+        float NearY = 0.0f;
+        float NearZ = 0.0f;
+        float FarX = 0.0f;              // the far mouth
+        float FarY = 0.0f;
+        float FarZ = 0.0f;
+        uint32 UntilMs = 0;             // given up then (getMSTime())
+
+        // An approach.
+        float Radius = 0.0f;            // the near mouth's radius
+        float GoalX = 0.0f;             // the target it was planned for
+        float GoalY = 0.0f;
+        float PointX = 0.0f;            // the member's own point inside the mouth, away from the other members' spots
+        float PointY = 0.0f;
+        float PointZ = 0.0f;
+        bool Chain = false;             // the link is the first of a chain that joins the bot's navmesh island to the target's
+        float StartZ = 0.0f;
+        float LastZ = 0.0f;             // the z sample a fall is measured against, and when it was taken
+        uint32 ZMs = 0;
+        uint32 CheckMs = 0;             // when a held use or chain approach was last checked for being the way
+        float BestMouthYd = 0.0f;       // the nearest distance to the near mouth, and when it was last cut
+        uint32 MouthGainMs = 0;
+
+        // A hop.
+        float FromX = 0.0f;             // where it began
+        float FromY = 0.0f;
+        float FromZ = 0.0f;
+        bool ViaMouth = false;          // its first leg, to the near mouth, is in flight
+        bool Swim = false;              // that leg rises from a pool's bed to the surface
+        uint32 ReemitMs = 0;            // the executor's last point move
+        bool HasGossip = false;         // a use link's gossip option
+        uint32 GossipMenu = 0;
+        uint32 GossipOption = 0;
+        bool Used = false;              // the object was used: the member waits for the server's script
+        uint32 NextTryMs = 0;           // and after a refusal, for the next try
+        std::string LastSummary;        // the use's last answer and its last refusal
+        std::string LastFail;
+    };
+
+    /// What a pull chain order asks of its member (`BotPullChainOrders`): draw the order's `Target` and bring it to the stand
+    /// (`Tag`), hold at the gather's wait point (`Wait`), or fight the pack stacked on the order's `Target`, the tank (`Stack`).
+    enum class ChainStep : uint8 { Tag, Wait, Stack };
+    char const* ChainStepName(ChainStep step);
+
+    /// The fields of a pull chain order.
+    struct ChainFields
+    {
+        ChainStep Step = ChainStep::Wait;
+        uint32 ChainId = 0;
+        uint32 StartMs = 0;             // the gather it belongs to began then (getMSTime())
+        float X = 0.0f;                 // the wait point (it moves with the gather); a tag's or a stack's target when it was issued
+        float Y = 0.0f;
+        float Z = 0.0f;
+        bool AtPoint = false;           // a wait: the member stands at the point
     };
 
     struct Order
@@ -433,8 +631,16 @@ namespace BotOrder
         LustFields Lust;
         KeystoneFields Key;
         BoonFields Boon;
+        GateFields Gate;
         PullWalkFields Walk;
         RecoveryFields Recovery;
+        PrepFields Prep;
+        PullFields Pull;
+        ForcesFields Forces;
+        ShelterFields Shelter;
+        CrossFields Cross;
+        HoldFields Hold;
+        ChainFields Chain;
     };
 
     /// One state change, as the order stood after it.
@@ -496,9 +702,9 @@ namespace BotOrder
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
-    /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), target orders (what the bot
+    /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), dungeon gate orders, target orders (what the bot
     /// damages between its other actions), defensive orders (the bot's own defensive, off the global cooldown) and the
-    /// out-of-combat keystone, boon and pull-walk orders neither make a bot busy nor are blocked by this rule.
+    /// keystone, boon, pull-walk, recovery, preparation, shelter, crossing and pull chain orders neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

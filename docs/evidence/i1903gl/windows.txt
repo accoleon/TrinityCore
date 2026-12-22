@@ -1,0 +1,42 @@
+
+worst 1 s of a member per 10 s of the gather, k at +24: median / 75th / 90th / 97th / worst
+  logs, 8 runs   1-3 casters alive,  26 samples: 309/540/540/619/619
+  logs, 8 runs   4-6 casters alive,  56 samples: 579/888/1238/1563/2492
+  logs, 8 runs   7-9 casters alive,  21 samples: 619/928/1159/1856/1856
+  logs, 8 runs   10-14 casters alive,  40 samples: 927/1237/1547/2104/2183
+  ours +24       1-3 casters alive,  41 samples: 309/618/618/945/945
+  ours +24       4-6 casters alive,  88 samples: 619/945/1254/1890/2183
+  ours +24       7-9 casters alive,  19 samples: 888/1198/1238/1508/1508
+  ours +24       10-14 casters alive,  52 samples: 1158/1508/2166/3095/6499
+  ours +20       1-3 casters alive,  27 samples: 540/619/927/945/945
+  ours +20       4-6 casters alive,  96 samples: 619/945/1468/1890/1890
+  ours +20       7-9 casters alive,  15 samples: 927/1238/1890/3095/3095
+  ours +20       10-14 casters alive,  40 samples: 1198/1817/2475/6190/7118
+
+worst 2 s of a member per 10 s of the gather, k at +24: median / 75th / 90th / 97th / worst
+  logs, 8 runs   1-3 casters alive,  26 samples: 309/618/810/810/810
+  logs, 8 runs   4-6 casters alive,  56 samples: 849/1236/1563/2785/3110
+  logs, 8 runs   7-9 casters alive,  21 samples: 849/1428/1485/2165/2165
+  logs, 8 runs   10-14 casters alive,  40 samples: 1238/1776/2064/3421/3691
+  ours +24       1-3 casters alive,  41 samples: 309/927/927/1236/1238
+  ours +24       4-6 casters alive,  88 samples: 619/1236/1564/1890/2802
+  ours +24       7-9 casters alive,  19 samples: 1238/1507/1857/2087/2087
+  ours +24       10-14 casters alive,  52 samples: 1467/1856/2476/4023/11760
+  ours +20       1-3 casters alive,  27 samples: 810/945/1467/1545/1545
+  ours +20       4-6 casters alive,  96 samples: 927/1238/1856/2509/2799
+  ours +20       7-9 casters alive,  15 samples: 1238/1547/1890/3404/3404
+  ours +20       10-14 casters alive,  40 samples: 1508/2124/3166/11451/12689
+
+worst 3 s of a member per 10 s of the gather, k at +24: median / 75th / 90th / 97th / worst
+  logs, 8 runs   1-3 casters alive,  26 samples: 309/619/1080/1080/1080
+  logs, 8 runs   4-6 casters alive,  56 samples: 1080/1389/2007/3404/3419
+  logs, 8 runs   7-9 casters alive,  21 samples: 1080/1699/2048/3093/3093
+  logs, 8 runs   10-14 casters alive,  40 samples: 1738/2085/2683/5199/5278
+  ours +24       1-3 casters alive,  41 samples: 309/1119/1236/1545/1890
+  ours +24       4-6 casters alive,  88 samples: 619/1237/1564/1890/3747
+  ours +24       7-9 casters alive,  19 samples: 1545/1857/2046/2357/2357
+  ours +24       10-14 casters alive,  52 samples: 1738/2165/2783/4642/17640
+  ours +20       1-3 casters alive,  27 samples: 1080/1236/2046/2163/2163
+  ours +20       4-6 casters alive,  96 samples: 945/1545/2163/3417/3510
+  ours +20       7-9 casters alive,  15 samples: 1545/2163/2490/4333/4333
+  ours +20       10-14 casters alive,  40 samples: 2007/2665/3707/11760/18260

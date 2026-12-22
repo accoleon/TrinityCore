@@ -1,0 +1,10 @@
+$ python3 holds.py
+dd5 {('resume_under_line', True): 280, ('hold_ceiling', True): 274, ('hold_no_threat', True): 52, ('resume_window_over', True): 4} {'Monk-Brewmaster': '0.000', 'Shaman-Restoration': '0.043', 'Druid-Feral': '0.074', 'Warrior-Arms': '0.080', 'Rogue-Outlaw': '0.009'}
+Traceback (most recent call last):
+  File "/tmp/ea1/rd24/i1903eu/holds.py", line 7, in <module>
+    ps = L.ours(k); con = sqlite3.connect(f"file:{ps[0].path}?mode=ro&immutable=1", uri=True); w = Counter(); hold = defaultdict(float); act = defaultdict(float)
+  File "/tmp/ea1/rd24/i1903eu/pack_lib.py", line 64, in ours
+    o = mpc.Ours(str(RT / "evidence" / ARCH[key])); out = []
+                                       ~~~~^^^^^
+KeyError: 'df3'
+exit 1

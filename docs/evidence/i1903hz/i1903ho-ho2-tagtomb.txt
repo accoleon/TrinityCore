@@ -1,0 +1,52 @@
+ia spawn 12195065 tag 320 s, gather begin -14.7, stand +3.1, tombs +9.4, two dealers within 10 yd after None s, PULVERIZE ON TANK, TANK DEAD +22.5
+    yd at start {'Kuko': 12, 'Tufl': 6, 'Tret': 5, 'Saed': 5} tag {'Kuko': 69, 'Tufl': 54, 'Tret': 63, 'Saed': 56} tombs {'Kuko': 69, 'Tufl': 48, 'Tret': 63, 'Saed': 39} +4 {'Kuko': 69, 'Tufl': 48, 'Tret': 63, 'Saed': 39} +8 {'Kuko': 69, 'Tufl': 48, 'Tret': 25, 'Saed': 39}
+    drawn 6:Mauler 11:Rumbler 11:Mauler 11:Revenant 14:Frostfang 14:Frostfang 14:Frostfang 15:Determination 17:Mauler 17:Mauler
+ia spawn 12195086 tag 720 s, gather begin -19.8, stand +1.0, tombs +12.4, two dealers within 10 yd after 29 s, PULVERIZE ON TANK
+    yd at start {'Kuko': 6, 'Tufl': 6, 'Tret': 6, 'Saed': 5} tag {'Kuko': 84, 'Tufl': 67, 'Tret': 131, 'Saed': 107} tombs {'Kuko': 41, 'Tufl': 20, 'Tret': 19, 'Saed': 20} +4 {'Kuko': 40, 'Tufl': 20, 'Tret': 19, 'Saed': 20} +8 {'Kuko': 40, 'Tufl': 20, 'Tret': 19, 'Saed': 19}
+    drawn 12:Mauler 12:Mauler 17:Frostfang 17:Frostfang 20:Rumbler 20:Revenant 20:Determination 21:Squall
+ib spawn 12195065 tag 364 s, gather begin -8.8, stand +4.0, tombs +12.0, two dealers within 10 yd after 8 s
+    yd at start {'Kuko': 2, 'Tufl': 6, 'Tret': 6, 'Saed': 6} tag {'Kuko': 47, 'Tufl': 28, 'Tret': 30, 'Saed': 45} tombs {'Kuko': 5, 'Tufl': 5, 'Tret': 4, 'Saed': 4} +4 {'Kuko': 7, 'Tufl': 8, 'Tret': 6, 'Saed': 2} +8 {'Kuko': 5, 'Tufl': 2, 'Tret': 2, 'Saed': 2}
+    drawn 1:Rumbler 1:Mauler 1:Revenant 9:Determination 9:Frostfang 9:Frostfang 9:Frostfang 12:Mauler 12:Mauler
+ib spawn 12195086 tag 509 s, gather begin -20.5, stand +1.0, tombs +8.1, two dealers within 10 yd after 17 s
+    yd at start {'Kuko': 3, 'Tufl': 5, 'Tret': 6, 'Saed': 5} tag {'Kuko': 80, 'Tufl': 60, 'Tret': 165, 'Saed': 78} tombs {'Kuko': 35, 'Tufl': 13, 'Tret': 42, 'Saed': 22} +4 {'Kuko': 35, 'Tufl': 3, 'Tret': 41, 'Saed': 22} +8 {'Kuko': 27, 'Tufl': 14, 'Tret': 11, 'Saed': 13}
+    drawn 13:Mauler 13:Mauler 18:Frostfang 18:Frostfang 20:Rumbler 20:Revenant 20:Determination 21:Squall
+ic spawn 12195065 tag 402 s, gather begin -7.9, stand +3.1, tombs +10.7, two dealers within 10 yd after 8 s, PULVERIZE ON TANK
+    yd at start {'Kuko': 2, 'Tufl': 6, 'Tret': 7, 'Saed': 6} tag {'Kuko': 46, 'Tufl': 33, 'Tret': 42, 'Saed': 39} tombs {'Kuko': 6, 'Tufl': 4, 'Tret': 5, 'Saed': 2} +4 {'Kuko': 7, 'Tufl': 6, 'Tret': 5, 'Saed': 4} +8 {'Kuko': 7, 'Tufl': 6, 'Tret': 5, 'Saed': 4}
+    drawn 1:Rumbler 1:Mauler 1:Revenant 8:Determination 9:Frostfang 9:Frostfang 9:Frostfang 9:Mauler 9:Mauler
+ic spawn 12195086 tag 547 s, gather begin -19.3, stand +0.0, tombs +9.0, two dealers within 10 yd after 7 s
+    yd at start {'Kuko': 4, 'Tufl': 3, 'Tret': 2, 'Saed': 4} tag {'Kuko': 83, 'Tufl': 122, 'Tret': 93, 'Saed': 80} tombs {'Kuko': 20, 'Tufl': 9, 'Tret': 8, 'Saed': 11} +4 {'Kuko': 19, 'Tufl': 9, 'Tret': 2, 'Saed': 8} +8 {'Kuko': 14, 'Tufl': 15, 'Tret': 11, 'Saed': 9}
+    drawn 12:Mauler 12:Mauler 17:Frostfang 17:Frostfang 19:Rumbler 19:Revenant 19:Determination
+id spawn 12195065 tag 351 s, gather begin -20.4, stand +1.3, tombs +8.8, two dealers within 10 yd after 17 s, PULVERIZE ON TANK, TANK DEAD +20.7
+    yd at start {'Kuko': 12, 'Tufl': 6, 'Tret': 6, 'Saed': 5} tag {'Kuko': 83, 'Tufl': 64, 'Tret': 79, 'Saed': 77} tombs {'Kuko': 71, 'Tufl': 26, 'Tret': 49, 'Saed': 21} +4 {'Kuko': 38, 'Tufl': 3, 'Tret': 47, 'Saed': 20} +8 {'Kuko': 16, 'Tufl': 7, 'Tret': 18, 'Saed': 10}
+    drawn 4:Mauler 11:Rumbler 11:Mauler 11:Revenant 15:Frostfang 15:Frostfang 15:Frostfang 17:Mauler 17:Mauler 20:Determination
+id spawn 12195086 tag 675 s, gather begin -18.9, stand +3.9, tombs +9.2, two dealers within 10 yd after 36 s, PULVERIZE ON TANK
+    yd at start {'Kuko': 5, 'Tufl': 4, 'Tret': 5, 'Saed': 4} tag {'Kuko': 64, 'Tufl': 59, 'Tret': 133, 'Saed': 73} tombs {'Kuko': 43, 'Tufl': 15, 'Tret': 73, 'Saed': 41} +4 {'Kuko': 42, 'Tufl': 15, 'Tret': 47, 'Saed': 40} +8 {'Kuko': 42, 'Tufl': 15, 'Tret': 40, 'Saed': 40}
+    drawn 11:Mauler 11:Mauler 15:Frostfang 15:Frostfang 19:Rumbler 19:Revenant 19:Determination 23:Squall
+ie spawn 12195065 tag 439 s, gather begin -12.7, stand +1.5, tombs +8.0, two dealers within 10 yd after 4 s
+    yd at start {'Kuko': 11, 'Tufl': 6, 'Tret': 6, 'Saed': 6} tag {'Kuko': 56, 'Tufl': 45, 'Tret': 53, 'Saed': 56} tombs {'Kuko': 6, 'Tufl': 5, 'Tret': 6, 'Saed': 4} +4 {'Kuko': 6, 'Tufl': 3, 'Tret': 6, 'Saed': 4} +8 {'Kuko': 3, 'Tufl': 5, 'Tret': 8, 'Saed': 6}
+    drawn 4:Mauler 9:Rumbler 9:Mauler 9:Revenant 13:Frostfang 13:Frostfang 13:Frostfang 13:Determination 13:Mauler 13:Mauler
+ie spawn 12195086 tag 632 s, gather begin -5.5, stand +0.1, tombs +8.6, two dealers within 10 yd after 3 s
+    yd at start {'Kuko': 8, 'Tufl': 6, 'Tret': 7, 'Saed': 15} tag {'Kuko': 40, 'Tufl': 41, 'Tret': 42, 'Saed': 47} tombs {'Kuko': 6, 'Tufl': 8, 'Tret': 13, 'Saed': 9} +4 {'Kuko': 4, 'Tufl': 9, 'Tret': 11, 'Saed': 10} +8 {'Kuko': 21, 'Tufl': 3, 'Tret': 4, 'Saed': 4}
+    drawn 1:Frostfang 1:Frostfang 5:Rumbler 5:Revenant 5:Determination
+if spawn 12195065 tag 412 s, gather begin -6.5, stand +3.2, tombs +7.3, two dealers within 10 yd after 5 s, PULVERIZE ON TANK, TANK DEAD +20.1
+    yd at start {'Kuko': 2, 'Tufl': 6, 'Tret': 6, 'Saed': 6} tag {'Kuko': 43, 'Tufl': 38, 'Tret': 40, 'Saed': 44} tombs {'Kuko': 8, 'Tufl': 5, 'Tret': 4, 'Saed': 47} +4 {'Kuko': 3, 'Tufl': 10, 'Tret': 19, 'Saed': 32} +8 {'Kuko': 3, 'Tufl': 17, 'Tret': 19, 'Saed': 32}
+    drawn 1:Rumbler 1:Mauler 1:Revenant 6:Determination 8:Frostfang 8:Frostfang 8:Frostfang 9:Mauler 9:Mauler
+if spawn 12195086 tag 803 s, gather begin -18.1, stand +0.0, tombs +7.3, two dealers within 10 yd after 7 s
+    yd at start {'Kuko': 14, 'Tufl': 5, 'Tret': 6, 'Saed': 20} tag {'Kuko': 76, 'Tufl': 50, 'Tret': 121, 'Saed': 105} tombs {'Kuko': 23, 'Tufl': 10, 'Tret': 7, 'Saed': 10} +4 {'Kuko': 10, 'Tufl': 13, 'Tret': 4, 'Saed': 12} +8 {'Kuko': 5, 'Tufl': 24, 'Tret': 26, 'Saed': 9}
+    drawn 11:Mauler 11:Mauler 13:Frostfang 13:Frostfang 18:Rumbler 18:Revenant 18:Determination
+ig spawn 12195065 tag 399 s, gather begin -10.2, stand +4.8, tombs +10.0, two dealers within 10 yd after None s, PULVERIZE ON TANK, TANK DEAD +20.5
+    yd at start {'Kuko': 11, 'Tufl': 6, 'Tret': 7, 'Saed': 5} tag {'Kuko': 53, 'Tufl': 46, 'Tret': 51, 'Saed': 48} tombs {'Kuko': 92, 'Tufl': 76, 'Tret': 72, 'Saed': 65} +4 {'Kuko': 92, 'Tufl': 76, 'Tret': 72, 'Saed': 66} +8 {'Kuko': 92, 'Tufl': 69, 'Tret': 66, 'Saed': 59}
+    drawn 3:Mauler 7:Rumbler 7:Mauler 7:Revenant 10:Determination 11:Frostfang 11:Frostfang 11:Frostfang 14:Mauler 14:Mauler
+ig spawn 12195086 tag 850 s, gather begin -5.8, stand +0.0, tombs +10.5, two dealers within 10 yd after 7 s
+    yd at start {'Kuko': 29, 'Tufl': 8, 'Tret': 5, 'Saed': 11} tag {'Kuko': 81, 'Tufl': 52, 'Tret': 61, 'Saed': 88} tombs {'Kuko': 8, 'Tufl': 8, 'Tret': 9, 'Saed': 9} +4 {'Kuko': 6, 'Tufl': 8, 'Tret': 3, 'Saed': 9} +8 {'Kuko': 33, 'Tufl': 27, 'Tret': 34, 'Saed': 25}
+    drawn 1:Frostfang 1:Frostfang 6:Rumbler 6:Revenant 6:Determination
+ih spawn 12195065 tag 397 s, gather begin -4.4, stand +7.1, tombs +8.3, two dealers within 10 yd after 9 s
+    yd at start {'Kuko': 2, 'Tufl': 6, 'Tret': 6, 'Saed': 5} tag {'Kuko': 29, 'Tufl': 26, 'Tret': 27, 'Saed': 30} tombs {'Kuko': 14, 'Tufl': 10, 'Tret': 6, 'Saed': 14} +4 {'Kuko': 13, 'Tufl': 10, 'Tret': 7, 'Saed': 13} +8 {'Kuko': 21, 'Tufl': 22, 'Tret': 11, 'Saed': 22}
+    drawn 2:Rumbler 2:Mauler 2:Revenant 4:Determination 9:Frostfang 9:Frostfang 9:Frostfang 11:Mauler 11:Mauler
+ih spawn 12195086 tag 552 s, gather begin -20.8, stand +7.5, tombs +9.5, two dealers within 10 yd after None s
+    yd at start {'Kuko': 2, 'Tufl': 4, 'Tret': 6, 'Saed': 5} tag {'Kuko': 50, 'Tufl': 42, 'Tret': 40, 'Saed': 46} tombs {'Kuko': 31, 'Tufl': 9, 'Tret': 42, 'Saed': 41} +4 {'Kuko': 28, 'Tufl': 13, 'Tret': 42, 'Saed': 40} +8 {'Kuko': 43, 'Tufl': 3, 'Tret': 55, 'Saed': 54}
+    drawn 13:Mauler 13:Mauler 15:Frostfang 15:Frostfang 21:Rumbler 21:Revenant 21:Determination 28:Squall
+16 fights with tombs; no dealer within 10 yd at the first tombs: 6 tank hit 5 dead 3 | else 10 hit 2 dead 1
+start n 16 median 14.681 min 4.425 max 20.844
+tomb n 16 median 9.236 min 7.275 max 12.358
+near n 13 median 8 min 3 max 36

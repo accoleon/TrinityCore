@@ -482,7 +482,7 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
 
         bool IsThreatFeedbackDisabled() const { return _staticFlags.HasFlag(CREATURE_STATIC_FLAG_3_NO_THREAT_FEEDBACK); }
         void SetNoThreatFeedback(bool noThreatFeedback) { _staticFlags.ApplyFlag(CREATURE_STATIC_FLAG_3_NO_THREAT_FEEDBACK, noThreatFeedback); }
-        void ForcePartyMembersIntoCombat();
+        void ForcePartyMembersIntoCombat(float range = 0.0f);
 
         bool IsAggroGracePeriodExpired() { return _aggroGracePeriodExpired; }
 

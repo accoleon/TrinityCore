@@ -1,0 +1,13 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_11_characters_bot_gather_incoming_casts.sql','2026_12_21_12_characters_bot_dungeon_gate_calls.sql')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_22_world_defensive_cooldowns.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_monk_fortifying_brew','spell_monk_fortifying_brew_aura','spell_pal_sentinel')" == 3
+db world "SELECT COUNT(*) FROM areatrigger_template_actions WHERE AreaTriggerId=5070 AND IsCustom=0 AND ActionParam=145629" == 1
+db characters "SELECT COUNT(*) FROM bot_dungeon_gate_stage WHERE map_id=2825 AND calls_entry=245752" >= 1
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245752" >= 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%burst_waits_for_stand%'" >= 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%aura_lowest_pct <= 25 and not defensive_held -> cast%'" >= 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%not has_aura(120954) and aura_lowest_pct%'" == 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%dispellable(9)%' OR rotation LIKE '%soothe%'" >= 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%has_aura(115203)%'" == 0
+log Server.log "Missing name" == 0
+log Server.log "ASSERTION FAILED|Segmentation" == 0

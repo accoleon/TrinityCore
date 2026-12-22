@@ -1,0 +1,193 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotGroundWalk.h"
+#include <cmath>
+#include <random>
+
+using namespace BotGroundWalk;
+
+namespace
+{
+    /// Walks leg by leg, asking again after each yard and a half as a bot does, and returns the yards spent inside.
+    float WalkInside(float x, float y, float toX, float toY, std::vector<Disk> const& disks, float& walked)
+    {
+        float inside = 0.0f;
+        walked = 0.0f;
+        for (int i = 0; i < 200 && std::hypot(toX - x, toY - y) > 0.01f; ++i)
+        {
+            Step const step = NextStep(x, y, toX, toY, disks);
+            float const leg = std::hypot(step.X - x, step.Y - y);
+            float const go = std::min(leg, 1.5f);
+            float const nx = x + (step.X - x) / leg * go;
+            float const ny = y + (step.Y - y) / leg * go;
+            inside += InsideYards(x, y, nx, ny, disks);
+            walked += go;
+            x = nx;
+            y = ny;
+        }
+        CHECK(std::hypot(toX - x, toY - y) <= 0.01f);
+        return inside;
+    }
+}
+
+TEST_CASE("Yards inside areas count an overlap once", "[BotGroundWalk]")
+{
+    CHECK(InsideYards(0, 0, 10, 0, {}) == 0.0f);
+    CHECK(InsideYards(0, 0, 10, 0, { { 5, 0, 1 } }) == Catch::Approx(2.0f));
+    CHECK(InsideYards(0, 0, 10, 0, { { 5, 0, 1 }, { 6, 0, 1 } }) == Catch::Approx(3.0f));
+    CHECK(InsideYards(0, 0, 10, 0, { { 5, 1.5f, 1 } }) == 0.0f);
+    CHECK(InsideYards(0, 0, 10, 0, { { 10, 0, 1 } }) == Catch::Approx(1.0f));
+}
+
+TEST_CASE("A clear walk goes straight to its end", "[BotGroundWalk]")
+{
+    Step const step = NextStep(0, 0, 20, 0, { { 10, 4, 1.6f } });
+    CHECK_FALSE(step.Around);
+    CHECK(step.X == 20.0f);
+    CHECK(step.Y == 0.0f);
+}
+
+TEST_CASE("A spike in the way is walked round", "[BotGroundWalk]")
+{
+    std::vector<Disk> const disks{ { 10, 0, 1.6f } };
+    Step const step = NextStep(0, 0, 20, 0, disks);
+    CHECK(step.Around);
+    CHECK(step.InsideYd < 0.1f);
+    CHECK(step.WayYd < 22.0f);
+    float walked = 0.0f;
+    CHECK(WalkInside(0, 0, 20, 0, disks, walked) < 0.2f);
+    CHECK(walked < 22.0f);
+}
+
+TEST_CASE("An end inside an area is reached", "[BotGroundWalk]")
+{
+    float walked = 0.0f;
+    CHECK(WalkInside(0, 0, 10, 0, { { 10, 0, 1.6f } }, walked) == Catch::Approx(1.6f).margin(0.3f));
+    CHECK(walked < 11.0f);
+}
+
+TEST_CASE("A wide area with no short way round is crossed", "[BotGroundWalk]")
+{
+    std::vector<Disk> wall;
+    for (int i = -20; i <= 20; ++i)
+        wall.push_back({ 10, float(i), 1.0f });
+    Step const step = NextStep(0, 0, 20, 0, wall);
+    CHECK(step.InsideYd == Catch::Approx(2.0f).margin(0.3f));
+}
+
+TEST_CASE("Through a field of spikes the way round saves most of the stings", "[BotGroundWalk]")
+{
+    // The Hoardmonger's cone: rings 5.5 yd apart, spikes 5.5 yd apart on them, each moved by up to 1.6 yd.
+    std::mt19937 rng(5);
+    std::uniform_real_distribution<float> jitter(-1.6f, 1.6f);
+    std::uniform_real_distribution<float> bearing(-0.9f, 0.9f);
+    float straight = 0.0f, routed = 0.0f, length = 0.0f, way = 0.0f;
+    for (int field = 0; field < 40; ++field)
+    {
+        std::vector<Disk> disks;
+        for (int ring = 0; ring < 6; ++ring)
+        {
+            float const r = 3.5f + 5.5f * ring;
+            int const n = std::max(1, int(std::lround(2.0944f * r / 5.5f)));
+            for (int i = 0; i < n; ++i)
+            {
+                float const d = r + jitter(rng), a = 1.0472f * (2.0f * (i + 0.5f) / n - 1.0f) + jitter(rng) / r;
+                disks.push_back({ d * std::cos(a), d * std::sin(a), 1.6f });
+            }
+        }
+        float const a = bearing(rng), x = 24.0f * std::cos(a), y = 24.0f * std::sin(a);
+        float walked = 0.0f;
+        straight += InsideYards(-3, 0, x, y, disks);
+        routed += WalkInside(-3, 0, x, y, disks, walked);
+        length += std::hypot(x + 3, y);
+        way += walked;
+    }
+    CHECK(routed < 0.35f * straight);
+    CHECK(way < 1.2f * length);
+}
+
+TEST_CASE("Before a knockback the stand is one whose flight starts and lands clear", "[BotGroundWalk]")
+{
+    Throw const knock{ 0, 0, 20 };
+
+    SECTION("a clear flight keeps the spot")
+    {
+        CHECK(ThrowSpots(knock, 5, 0, 2, 8, { { 15, 0, 1.4f } }).empty());
+        CHECK(ThrowSpots(knock, 5, 0, 2, 8, {}).empty());
+    }
+    SECTION("an area at the landing: a step to the side")
+    {
+        std::vector<Disk> const ground = { { 25, 0, 1.4f } };
+        std::vector<ThrowSpot> const spots = ThrowSpots(knock, 5, 0, 2, 8, ground);
+        REQUIRE(!spots.empty());
+        CHECK(spots[0].LowYd == 0.0f);
+        CHECK(std::hypot(spots[0].X - 5, spots[0].Y) < 3.5f);
+    }
+    SECTION("through fields of spikes")
+    {
+        std::mt19937 rng(9);
+        std::uniform_real_distribution<float> jitter(-1.6f, 1.6f);
+        std::uniform_real_distribution<float> bearing(-0.9f, 0.9f);
+        int struck = 0, left = 0;
+        for (int field = 0; field < 200; ++field)
+        {
+            std::vector<Disk> disks;
+            for (int ring = 0; ring < 6; ++ring)
+            {
+                float const r = 3.5f + 5.5f * ring;
+                int const n = std::max(1, int(std::lround(2.0944f * r / 5.5f)));
+                for (int i = 0; i < n; ++i)
+                {
+                    float const d = r + jitter(rng), a = 1.0472f * (2.0f * (i + 0.5f) / n - 1.0f) + jitter(rng) / r;
+                    disks.push_back({ d * std::cos(a), d * std::sin(a), 1.4f });
+                }
+            }
+            float const a = bearing(rng), x = 6.0f * std::cos(a), y = 6.0f * std::sin(a);
+            if (ThrowLowYards(knock, x, y, disks) <= 0.0f)
+                continue;
+            ++struck;
+            std::vector<ThrowSpot> const spots = ThrowSpots(knock, x, y, 2, 8, disks);
+            if (spots.empty() || spots[0].LowYd > 0.0f)
+                ++left;
+        }
+        CHECK(struck > 40);
+        CHECK(left * 10 < struck);
+    }
+}
+
+TEST_CASE("A walk round areas grown by the escape's margin never starts an escape", "[BotGroundWalk]")
+{
+    // Two pools of 4 yards beside each other on the straight line: the way leads round both, and no point of it lies
+    // within a yard of an edge, where a member's escape would start.
+    std::vector<Disk> const pools = { { 10.0f, 1.0f, 4.0f }, { 14.0f, -4.0f, 4.0f } };
+    std::vector<Disk> grown = pools;
+    for (Disk& disk : grown)
+        disk.Radius += 1.25f;
+    float x = 0.0f, y = 0.0f;
+    for (int leg = 0; leg < 40 && std::hypot(30.0f - x, y) > 0.1f; ++leg)
+    {
+        Step const step = NextStep(x, y, 30.0f, 0.0f, grown);
+        for (int i = 0; i <= 20; ++i)
+            for (Disk const& pool : pools)
+                CHECK(std::hypot(x + (step.X - x) * i / 20.0f - pool.X, y + (step.Y - y) * i / 20.0f - pool.Y) > pool.Radius + 1.0f);
+        x = step.X;
+        y = step.Y;
+    }
+    CHECK(std::hypot(30.0f - x, y) <= 0.1f);
+}

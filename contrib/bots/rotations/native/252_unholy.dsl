@@ -39,6 +39,7 @@ include _kits/group_cd.dsl 51052
 # than named here, and `role == tank` is the same test the deleted switch used.
 include _kits/taunt_peel.dsl
 include _kits/kick.dsl 47528 10
+include _kits/defend_periodic.dsl 48792
 # Icebound Fortitude 48792.
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 48792 38

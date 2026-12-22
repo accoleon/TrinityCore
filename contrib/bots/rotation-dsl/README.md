@@ -41,7 +41,7 @@ action  := 'cast' id [target] [empower] [pool] | 'pet_cast' id [target]
          | 'cancel_channel'                          # end the bot's current channel and stand
                                                      # it up from a food or drink aura (no id,
                                                      # no target)
-         | 'use_item' category                       # drink|food|heal_potion|mana_potion|
+         | 'use_item' category [number]              # drink|food|heal_potion|mana_potion|
                                                      # healthstone, on the bot itself
 empower := 'empower' number                         # release an empower spell at
                                                      # rank N (omitted = max); literal id only;
@@ -130,7 +130,9 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   category (`drink`, `food`, `heal_potion`, `mana_potion`, `healthstone`, `flask`, `damage_potion`; `ITEM_CATEGORIES` in
   `dslcheck.py`) from the bot's bags on the bot itself, and falls through to the next rule when none
   is usable (empty bags, item cooldown, its aura already up). No item id and no target: the engine
-  picks the item, so vendor stock (Phase 3) needs no DSL change. The rules are in
+  picks the item, so vendor stock (Phase 3) needs no DSL change. An optional on-use spell id names
+  the item taken when carried (`use_item damage_potion 1295132`); the rotation's unnamed damage
+  potion rules then leave that one to it while the bot carries a second kind. The rules are in
   `_shared/recovery.dsl`; `self_mana_pct` (100 for a bot without mana) is its companion gate.
 * **`carries(<category>)`** is the number of usable items of a `use_item` category in the bot's
   bags; its argument is the category name, not an expression. The mage and warlock spec files use
@@ -149,11 +151,13 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   the predicate and the cast - so the cast lands on the member the rule's predicate picked, instead
   of an argument-less alias that could only answer a coarser pick. A gate whose selection reads
   nothing (`victim`, `untaunted_enemy` with no argument) is still spelled bare.
-* **The typed dispel gates read their argument too**. `self_dispellable(1|2|3|4)`
-  and `target_dispellable(1|9)` filter the *harmful*-aura scan by the core `DispelType`
-  (`HasDebuffOfType`, the same predicate the family's `is_harmful && dispel_type == type` applies),
-  so a rule guarded by `target_dispellable(9)` fires on an enrage rather than on any dispellable
-  debuff. Both declare arity 1, and every published call carries its type.
+* **The typed dispel gates read their argument too**. `self_dispellable(1|2|3|4)`,
+  `target_dispellable(1|9)` and a unit element's `dispellable(N)` answer whether the unit carries an aura of
+  the core `DispelType` N that the bot's dispel takes off (`HasDispellableOfType`): a harmful aura on a
+  friend, a beneficial one on an enemy. `target_dispellable(9)` is an enemy's enrage, and
+  `first(nearby_enemies, dispellable(9))` picks the enraged one. All declare arity 1.
+  A row that takes an enrage off reads `enrage_target(spell)` instead: the party's removals are shared out over the enraged enemies
+  (`BotEnrageRules::Assign`), and one waits while deaths near the enemy are about to add stacks.
 * `symbol` is an enum constant the family compares against (`role == tank`).
 * **A derived spell** is a bare name whose value the engine resolves off the bot itself
   (`BotRotationMgr.cpp`'s `DERIVED_SPELLS[]`, e.g. `taunt`); it is legal wherever an id is, as an

@@ -1,0 +1,4 @@
+log Server.log "did not pass Validate" == 52
+db characters "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name = 'boss_sentinel_of_winter'" == 4
+db characters "SELECT COUNT(*) FROM bot_encounter_raid_cooldown WHERE dungeon_encounter_id IN (3208, 3209)" == 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224%'" == 1

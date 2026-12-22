@@ -1,0 +1,44 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_WAY_ORDERS_H
+#define TRINITYCORE_BOT_WAY_ORDERS_H
+
+#include "BotDungeonMgr.h"
+#include "Define.h"
+
+class Creature;
+class Player;
+
+/// The way lane of the instance controller: only the puller starts a fight. A walk of any other member of a keystone run,
+/// whatever layer issued it (the follow, a chase, a kick's step-in, an errand, the regroup, the shelter), that comes within the
+/// aggro radius of a creature nobody has pulled - a patrol's where it will be by then - is led round it; where no way round
+/// exists the member takes the tank's own trail, else it stands until the tank has pulled the creature or it has walked by,
+/// `BotWayRules::HOLD_MAX_MS` at most. The hazard escapes and the encounter's moves outrank it.
+class TC_GAME_API BotWayOrders
+{
+public:
+    /// \a bot's tick (`BotAI::UpdateInstanceParty`, after the mechanics). True while the lane owns the bot's movement.
+    static bool Owns(Player* bot);
+    /// Whether the lane walks \a member of \a run now.
+    static bool Leads(BotDungeonMgr::Run const& run, ObjectGuid member);
+    /// The creature nobody has pulled that a straight move of \a bot (a leap, a charge) to (\a x, \a y, \a z) would wake, null
+    /// for none, for the puller and outside a keystone run.
+    static Creature* Wakes(Player* bot, float x, float y, float z);
+};
+
+#endif // TRINITYCORE_BOT_WAY_ORDERS_H

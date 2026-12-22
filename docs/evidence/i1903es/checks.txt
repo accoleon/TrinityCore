@@ -1,0 +1,26 @@
+$ wow-sql-migration check
+world files=899 applied=899 pending=0 newest=2026_12_21_15_world_den_of_nalorakk_hit_sizes.sql
+characters files=357 applied=357 pending=0 newest=2026_12_21_05_characters_bot_hazard_spell_area_pulverize.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ compile_dsl.py --verify-migrations / --check-spells / dslcheck --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903es/tree/sql/updates/characters/master)
+check-spells: 4181 literal spell id(s), 3221 class-checked; findings: no-owner 13
+check-spells: 4181 literal spell id(s), 3221 class-checked; findings: no-owner 13
+i1903dt/boot.check: check: 6 passed, 0 failed
+i1903dv/boot.check: check: 10 passed, 0 failed
+i1903dp/passives.check: check: 9 passed, 0 failed
+i1903dx/second-stretch.check: check: 19 passed, 0 failed
+i1918b/boot.check: check: 5 passed, 0 failed
+i1903dr/boot.check: check: 10 passed, 0 failed
+i1903eb/mitigation.check: check: 8 passed, 0 failed
+tools/tests/rotation-dsl-tree.py exit 0
+tools/tests/dslcheck-pool.py exit 0
+tools/tests/dslcheck-siblings.py exit 0
+tools/tests/dslview-kits.py exit 0
+failed Validate() lines: 53, the merged baseline 344be34a899 53
+DBErrors.log: 4673 lines, the merged baseline's boot 4673
+offline tests (docker exec -u 1000 wow-i1903es-builder bash /src/tests/run-offline-tests.sh /build/offline-tests): exit 0
+All tests passed (719323 assertions in 405 test cases)
+updates row: 2026_12_18_01_characters_bot_rotation_generated.sql 2026-12-21 22:47:18

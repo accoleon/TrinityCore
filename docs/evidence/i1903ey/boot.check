@@ -1,0 +1,4 @@
+db characters "SELECT COUNT(*) FROM bot_encounter_raid_cooldown WHERE dungeon_encounter_id = 3209 AND cast_spell = 1297792 AND from_ms = 7000 AND to_ms = 11000" == 1
+db characters "SELECT COUNT(*) FROM bot_encounter_raid_cooldown WHERE dungeon_encounter_id = 3208 AND cast_spell = 1235656" == 1
+db characters "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name = 'boss_sentinel_of_winter'" == 4
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%projected_loss_pct(1400) >= 80%'" == 1

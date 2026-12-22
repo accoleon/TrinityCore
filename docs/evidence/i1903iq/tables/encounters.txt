@@ -1,0 +1,24 @@
+id  start                     map  encounter                  difficulty  result  duration  players  raid_dps
+ 1  2026-12-22 01:39:22 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:25      5/0        733095
+ 2  2026-12-22 01:39:25 PST  2825  The Hoardmonger (3207)     Mythic+     kill    5:04      5/0        633699
+ 3  2026-12-22 01:39:34 PST  2825  The Hoardmonger (3207)     Mythic      kill    0:21      5/0        873126
+ 4  2026-12-22 01:41:03 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:49      5/0        666894
+ 5  2026-12-22 01:41:03 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    4:49      5/0        640966
+ 6  2026-12-22 01:41:12 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:06      5/0        784369
+ 7  2026-12-22 01:42:01 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:22      5/0        738716
+ 8  2026-12-22 01:42:10 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    4:48      5/0        670820
+ 9  2026-12-22 01:46:53 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:24      5/0        732160
+10  2026-12-22 01:47:17 PST  2825  Sentinel of Winter (3208)  Mythic      kill    0:18      5/0        927725
+11  2026-12-22 01:47:27 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:15      5/0        762822
+12  2026-12-22 01:48:00 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:13      5/0        768255
+13  2026-12-22 01:51:03 PST  2825  Nalorakk (3209)            Mythic      kill    0:32      5/0        531440
+14  2026-12-22 01:57:01 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:05      5/0        793374
+15  2026-12-22 01:57:01 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:20      5/0        744274
+16  2026-12-22 01:58:36 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:21      5/0        743133
+17  2026-12-22 01:58:39 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:22      5/0        736814
+18  2026-12-22 01:58:42 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:48      5/0        670237
+19  2026-12-22 01:58:43 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:08      5/0        781329
+20  2026-12-22 01:58:45 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:22      5/0        739773
+21  2026-12-22 01:59:33 PST  2825  The Hoardmonger (3207)     Mythic+     kill    4:14      5/0        763924
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1903iq encounter <id>

@@ -1,0 +1,30 @@
+escapes from Rotten Ground from 10 s on: spot outside the victim's reach 174 inside 383
+escape, kept the reach, spot over 7 yd of a creature: 15 stays, 100 s (43%), median 1.1 s, longest 35.3
+    movement of [('hazard/UpdateCombatHazardAvoidance', 64.485), ('boon/BotBoonOrders', 35.346)]
+    posture [('ground_walk', 11), ('ground_turn', 11), ('take_spot_behind', 7), ('melee', 6), ('geometry', 6), ('wander_wait', 3)]
+escape, left the reach, spot over 7 yd of a creature: 46 stays, 69 s (30%), median 1.0 s, longest 8.8
+    movement of [('hazard/UpdateCombatHazardAvoidance', 56.423), ('way/BotWayOrders', 8.8), ('-', 3.577)]
+    posture [('ground_turn', 55), ('ground_walk', 23), ('take_spot_behind', 18), ('melee', 12), ('geometry', 12), ('wander_wait', 8), ('behind_in_hazard', 8)]
+no escape in the 2.5 s before: 7 stays, 46 s (20%), median 7.3 s, longest 15.5
+    movement of [('hazard/UpdateCombatHazardAvoidance', 30.517), ('-', 15.441)]
+    posture [('ground_turn', 11), ('ground_walk', 6), ('take_spot_behind', 4), ('melee', 4), ('geometry', 4)]
+escape, kept the reach, spot within 7 yd of a creature: 10 stays, 14 s (6%), median 1.0 s, longest 4.6
+    movement of [('hazard/UpdateCombatHazardAvoidance', 14.303)]
+    posture [('ground_turn', 7), ('take_spot_behind', 6), ('ground_walk', 4), ('melee', 3), ('geometry', 3), ('wander_wait', 1), ('behind_in_hazard', 1)]
+escape, left the reach, spot within 7 yd of a creature: 4 stays, 3 s (1%), median 0.5 s, longest 1.0
+    movement of [('hazard/UpdateCombatHazardAvoidance', 2.018), ('-', 0.5)]
+    posture [('wander_wait', 3), ('behind_in_hazard', 2), ('take_spot_behind', 2), ('ground_turn', 2), ('melee', 1), ('geometry', 1)]
+(35.346, 'hu-waves', 4, 'vb', 'Tuflashorvb', 102, 1797923546751, 11, 'escape, kept the reach, spot over 7 yd of a creature')
+(24.345, 'hu-waves', 4, 'vb', 'Saedragliavb', 104, 1797923546751, 19, 'escape, kept the reach, spot over 7 yd of a creature')
+(23.652, 'hu-waves', 4, 'va', 'Saedragliava', 99, 1797923532208, 39, 'escape, kept the reach, spot over 7 yd of a creature')
+(15.541, 'hu-waves', 5, 'vc', 'Saedragliavc', 109, 1797923954922, 41, 'no escape in the 2.5 s before')
+(8.8, 'hu-waves', 4, 'vc', 'Tuflashorvc', 107, 1797923589889, 9, 'escape, left the reach, spot over 7 yd of a creature')
+(8.18, 'hu-waves', 5, 'vd', 'Saedragliavd', 114, 1797923975277, 26, 'no escape in the 2.5 s before')
+(7.705, 'hu-waves', 5, 'va', 'Saedragliava', 99, 1797923915452, 34, 'no escape in the 2.5 s before')
+(7.271, 'hu-waves', 4, 've', 'Saedragliave', 119, 1797923613344, 44, 'no escape in the 2.5 s before')
+(5.675, 'hu-waves', 5, 'vd', 'Saedragliavd', 114, 1797923986184, 7, 'escape, kept the reach, spot over 7 yd of a creature')
+(5.245, 'hu-waves', 5, 'vd', 'Tuflashorvd', 112, 1797923982957, 8, 'no escape in the 2.5 s before')
+(4.584, 'hu-waves', 5, 'vc', 'Tuflashorvc', 107, 1797923961585, 12, 'escape, kept the reach, spot within 7 yd of a creature')
+(3.586, 'hu-waves', 4, 'vf', 'Tretrarreivf', 123, 1797923650571, 7, 'escape, left the reach, spot over 7 yd of a creature')
+(3.583, 'hu-waves', 4, 'va', 'Tuflashorva', 97, 1797923541459, 7, 'escape, left the reach, spot over 7 yd of a creature')
+(3.581, 'hu-waves', 4, 'vc', 'Tretrarreivc', 108, 1797923601974, 9, 'escape, left the reach, spot over 7 yd of a creature')

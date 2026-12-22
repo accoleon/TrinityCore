@@ -1,0 +1,13 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_14_world
+PASS  3  db  10 == 10  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id,Scri
+PASS  4  db  9 == 9  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (377842,441
+PASS  5  db  4096 == 4096  SELECT HitMask FROM spell_proc WHERE SpellId=391271
+PASS  6  db  2 == 2  SELECT HitMask FROM spell_proc WHERE SpellId=382946
+PASS  7  db  0 == 0  SELECT SpellFamilyName FROM spell_proc WHERE SpellId=382549
+PASS  8  log  0 == 0  did not pass Validate.. function of script `(spell_dru_strik
+PASS  9  log  1 >= 1  Validated [0-9]+ scripts
+PASS  10  log  0 == 0  (377842|441845|449645|391881|256170|441346|391271|382946|382
+PASS  11  log  0 == 0  spell_(dru_strike_for_the_heart|dru_heart_of_the_wild|dru_ur
+PASS  12  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=1
+PASS  13  log  0 == 0  [Rr]otation.*103.*(parse|refus|unknown)
+check: 12 passed, 0 failed

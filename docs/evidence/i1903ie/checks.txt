@@ -1,0 +1,10 @@
+$ docker exec wow-i1903ie-builder bash /src/tests/run-offline-tests.sh /tmp/ie-tests
+All tests passed (748650 assertions in 702 test cases)
+$ bot-state-teardown.py --ref slice/i1903ie
+PASS  trinitycore slice/i1903ie: 0 finding(s)
+$ bot-event-log-schema.py --ref slice/i1903ie
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check --tree ... --stack i1903ie
+verdict: ok
+$ observe i1903ie logs --grep 'Missing name|FATAL|ASSERT' --match count   (boot of the wave, 399c34c711e)
+0 Missing name, 0 FATAL, 0 ASSERT

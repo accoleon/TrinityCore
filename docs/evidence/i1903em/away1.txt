@@ -1,0 +1,4 @@
+away Effigies by age of the last stand at their summon, s [('>150', 23), ('0-48', 19), ('60-150', 17), ('48-60', 10), ('<0', 7)]
+stand lane refusals per candidate Counter({('ground_none', 'hazard'): 1567, ('compact_none', 'drift'): 776, ('compact_none', 'hazard'): 514, ('ground_none', 'healer'): 507, ('compact_none', 'healer'): 449, ('ground_none', 'ground'): 135, ('ground_none', 'unengaged'): 31, ('compact_none', 'unengaged'): 5, ('compact_none', 'ground'): 0, ('ground_none', 'drift'): 0})
+range refusals: distance of the bot 93 median 122.5 p10 3.4 p90 152.3 under 40 yd 26 ; per bot and Effigy [(1, 76), (2, 68), (3, 30), (4, 36), (5, 25), (6, 12), (7, 5), (8, 10), (9, 10), (10, 19)]
+finished casts with 2+ members alive: Counter({'no Spirit death yet': 1258, 'after a Spirit death': 35})

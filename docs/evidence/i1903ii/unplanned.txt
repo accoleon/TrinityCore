@@ -1,0 +1,78 @@
+pa 9 s chain 12 chosen 15 1.0,2.0,3.0,4.0,5.0,8.1
+pa 63 s    11000504 245855 counted +54 Viadokpa -
+pa 97 s   outcome kill
+pa 109 s chain 12 chosen 2 6.0,8.0
+pa 143 s   outcome kill
+pa 173 s chain 21 chosen 14 10.0,11.0,11.1
+pa 266 s   outcome kill
+pa 342 s    11000549 241816 UNPLANNED +169 Viadokpa -
+pa 342 s    11000547 241809 UNPLANNED +169 Tretrarreipa -
+pa 342 s    11000550 241809 UNPLANNED +169 Tretrarreipa -
+pa 378 s    11000541 245855 UNPLANNED +205 Viadokpa -
+pa log ends 414 s
+pb 8 s chain 12 chosen 15 1.0,2.0,3.0,4.0,5.0,8.1
+pb 24 s    11000508 241813 UNPLANNED +15 Viadokpb -
+pb 24 s    11000528 241814 UNPLANNED +15 Viadokpb -
+pb 71 s    11000504 245855 counted +62 Viadokpb stand_step
+pb 103 s   outcome kill
+pb 150 s chain 21 chosen 13 10.0,11.0,11.1
+pb 188 s    11000565 245855 counted +38 Tretrarreipb -
+pb 212 s   DIED Viadokpb [((241808, 0), 137), ((0, 124255), 56), ((241809, 0), 36)]
+pb 213 s   DIED Tretrarreipb [((245855, 0), 123), ((245855, 1238725), 47)]
+pb 213 s   DIED Tuflashorpb [((241808, 0), 364), ((245855, 1238725), 31), ((241813, 1297699), 21)]
+pb 214 s   DIED Kukokarnpb [((241808, 0), 469), ((245855, 1238725), 125)]
+pb 214 s   DIED Saedragliapb [((241813, 0), 89), ((241814, 0), 43), ((245855, 1238687), 0)]
+pb 221 s   outcome wipe
+pb 244 s    11000518 245855 UNPLANNED +94 Viadokpb -
+pb 250 s chain 21 chosen 5 10.0,11.0
+pb 272 s    11000565 245855 counted +22 Tretrarreipb -
+pb 311 s   DIED Tuflashorpb [((245855, 1238725), 266), ((241813, 1297699), 39)]
+pb 313 s   DIED Kukokarnpb [((245855, 1238725), 308)]
+pb 335 s   DIED Tretrarreipb [((245855, 1238725), 201), ((245567, 0), 26)]
+pb 357 s   DIED Saedragliapb [((245567, 0), 77), ((241813, 1297699), 68), ((245855, 1238725), 16)]
+pb log ends 382 s
+pc 8 s chain 12 chosen 15 1.0,2.0,3.0,4.0,5.0,8.1
+pc 72 s    11000504 245855 counted +64 Kukokarnpc -
+pc 103 s   outcome kill
+pc 109 s chain 12 chosen 2 6.0,8.0
+pc 142 s   outcome kill
+pc 178 s chain 21 chosen 14 10.0,11.0,11.1
+pc 203 s    11000565 245855 counted +26 Viadokpc -
+pc 291 s   outcome kill
+pc log ends 350 s
+qa 8 s chain 12 chosen 10 1.0,2.0,3.0,4.0,8.1
+qa 19 s    11000508 241813 UNPLANNED +11 Kukokarnqa UpdateCombatHazardAvoidance
+qa 20 s    11000528 241814 UNPLANNED +11 Viadokqa stand_step
+qa 68 s    11000504 245855 counted +59 Kukokarnqa -
+qa 89 s   outcome kill
+qa 222 s chain 21 chosen 10 10.0,11.0
+qa 269 s   outcome overlapped
+qa 269 s chain 21 chosen 3 11.0
+qa 326 s   outcome kill
+qa 350 s chain 21 chosen 5 10.0
+qa log ends 398 s
+qb 8 s chain 12 chosen 10 1.0,2.0,3.0,4.0,8.1
+qb 23 s    11000508 241813 UNPLANNED +15 Viadokqb UpdateCombatHazardAvoidance
+qb 23 s    11000528 241814 UNPLANNED +15 Viadokqb UpdateCombatHazardAvoidance
+qb 58 s    11000504 245855 counted +50 Viadokqb -
+qb 102 s   outcome kill
+qb 209 s chain 21 chosen 11 10.0,11.0
+qb 248 s    11000565 245855 counted +39 Kukokarnqb -
+qb 288 s   DIED Viadokqb [((241808, 0), 246), ((0, 124255), 153), ((241814, 0), 19)]
+qb 289 s   DIED Tuflashorqb [((245855, 0), 105), ((245855, 1238725), 91), ((241813, 0), 67)]
+qb 290 s   DIED Tretrarreiqb [((241808, 0), 279), ((245855, 1238725), 84), ((241814, 0), 55)]
+qb 291 s   DIED Kukokarnqb [((241808, 0), 101), ((245855, 1238725), 45), ((241814, 0), 28)]
+qb 292 s   DIED Saedragliaqb [((241808, 0), 168), ((245855, 1238725), 79)]
+qb 300 s   outcome wipe
+qb 326 s   DIED Saedragliaqb [((245855, 0), 112)]
+qb log ends 359 s
+qc 8 s chain 12 chosen 10 1.0,2.0,3.0,4.0,8.1
+qc 59 s    11000504 245855 counted +50 Viadokqc -
+qc 65 s    11000528 241814 UNPLANNED +57 Viadokqc stand_step
+qc 67 s    11000508 241813 UNPLANNED +58 Viadokqc stand_step
+qc 86 s   outcome kill
+qc 214 s chain 21 chosen 11 10.0,11.0
+qc 244 s    11000565 245855 counted +30 Tuflashorqc -
+qc 258 s   DIED Tretrarreiqc [((241814, 0), 149), ((245855, 1238725), 55)]
+qc 266 s    11000518 245855 UNPLANNED +52 Saedragliaqc UpdateCasterEscort
+qc log ends 326 s

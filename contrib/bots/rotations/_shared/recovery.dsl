@@ -44,4 +44,6 @@ when not in_combat and not is_moving and (resting or not movement_is_mounted) an
 # mana potions share one cooldown, so the engine's fall-through keeps them apart).
 when in_combat and self_hp_pct < 35 -> use_item healthstone
 when in_combat and self_hp_pct < 25 -> use_item heal_potion
+# Outside a raid, a potion already while the periodic damage nobody removes would kill.
+when in_combat and group_members < 10 and self_hp_pct < 45 and aura_lowest_pct <= 0 -> use_item heal_potion
 when in_combat and self_mana_pct < 20 -> use_item mana_potion

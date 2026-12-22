@@ -16,6 +16,7 @@ include _kits/lust.dsl 2825 80000000
 include _kits/lust.dsl 32182 80000000
 
 include _shared/recovery.dsl
+include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_shaman.dsl
 
@@ -27,8 +28,14 @@ include _kits/defend_deadly.dsl 108271 42
 include _kits/defend_hp.dsl 108271 42 35
 # In a party (under 10 members) Astral Shift also on the bot's own projection: its projected loss within 2.5 s at 50 percent of
 # its health or more, or its projected health at 35 percent or less (the projection counts the bleeds ticking on it, the
-# casts and swings on it), so a stand's Razor Dive ticks and Feast of Misery are met before its health drops.
-when knows(108271) and ready(108271) and in_combat and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35) -> cast 108271 self
+# casts and swings on it), so a stand's Razor Dive ticks and Feast of Misery are met before its health drops. Also at the start of
+# periodic damage that nobody will dispel and that would leave a quarter of its health or less at its end (`aura_lowest_pct`).
+when knows(108271) and ready(108271) and in_combat and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35 or aura_lowest_pct <= 25) and not defensive_held -> cast 108271 self
+# A healing potion in a party (under 10 members) ahead of the hit that kills: at half health or less with a projected loss
+# within 2.5 s of all the health left (`_shared/recovery.dsl` drinks one below 25 percent health). The two share the potion
+# cooldown. Astral Shift standing does not raise the loss the potion waits for: the projection already takes its 40 percent off
+# every hit that is taken before it ends (`BotTakenRule`), so a hit it carries alone takes no potion.
+when in_combat and group_members < 10 and self_hp_pct <= 50 and projected_loss_pct(2500) >= self_hp_pct -> use_item heal_potion
 # Spiritwalker's Grace 79206 (off the global cooldown, castable while casting; Shaman spells cast while moving for its
 # duration) in a party (under 10 members) when the bot walks while it is at 60 percent or less, or a member is at 40 percent
 # or less: the heal on itself (or that member) that follows is cast on the move. The reference Restoration
@@ -58,11 +65,45 @@ include _kits/group_cd_raid.dsl 98008 70 5
 # or less in a raid of ten or more (Nature's Swiftness 378081 is in the heal priority below).
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 85) >= 4 -> cast 108280
 when knows(114052) and ready(114052) and in_combat and group_members >= 10 and not has_aura(114052) and count(party_members, hp_pct <= 85) >= 4 -> cast 114052 self
+# Blood Fury 33697 (an orc's racial, off the global cooldown: Intellect for 15 s, 120 s cooldown) in a party, for its healing and
+# its damage: at a guide stand, in an encounter boss's fight, and against a pack of five or more; not while the tank draws.
+when knows(33697) and ready(33697) and in_combat and group_members < 10 and pull_gather != 1 and (stand_ms > 0 or encounter_in_progress or (victim and target_enemies_within(10) >= 5)) -> cast 33697 self
+# In a party (under 10 members) an endangered member comes first, ahead of the dispels, the totems, the healer's own
+# upkeep and Chain Heal: a member projected to die within the look-ahead, or at 80 percent or less and projected at 20 or
+# less, or at 50 percent or less and projected at 35 or less. The projection is borne out most in those bands; at higher
+# health it seldom is. A magic or curse debuff whose own ticks hurt that member is dispelled first (Purify Spirit removes
+# both); a debuff that only weakens waits, and the controller asks again. With three or more endangered Chain Heal reaches
+# them together. Otherwise Healing Wave, whose hit on its target is the largest direct heal, on the endangered member with
+# the least health; it consumes a ready Nature's Swiftness.
+when knows(77130) and ready(77130) and in_combat and group_members < 10 and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)) and (dispellable_dot(1) or dispellable_dot(2))) -> cast 77130 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)) and (dispellable_dot(1) or dispellable_dot(2)))
+# Nature's Swiftness 378081 first, off the global cooldown: the Healing Wave below takes it, so the largest direct heal lands at
+# once instead of after its cast, and the Stormstream Totem it grants is the next heal.
+when knows(378081) and ready(378081) and in_combat and group_members < 10 and not has_aura(378081) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 378081 self
+# The instant heals go first: a granted Stormstream Totem (its Stormswell reaches the injured members), Riptide, then Unleash
+# Life, whose bonus the Chain Heal or Healing Wave after it takes (no Riptide in between). None of them takes a ready Nature's Swiftness.
+when knows(5394) and has_aura(1267089) and in_combat and group_members < 10 and not has_aura(378081) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 5394 self
+when knows(61295) and ready(61295) and in_combat and group_members < 10 and not has_aura(73685) and not has_aura(378081) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 61295 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)))
+when knows(73685) and ready(73685) and in_combat and group_members < 10 and not has_aura(378081) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 73685 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)))
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and not has_aura(378081) and count(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) >= 3 -> cast 1064 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)))
+when knows(8004) and ready(8004) and in_combat and group_members < 10 and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 8004 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)))
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
 include _kits/dispel_assigned.dsl 77130
+# Poison Cleansing Totem 383013: the same order names it with two or more members poisoned within 30 yd (`BotDispelPlan::GroupCures`).
+include _kits/dispel_assigned.dsl 383013
 # The healer's dispel (Purify Spirit) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(77130) and ready(77130) and in_combat and dispel_magic_curse -> cast 77130 dispel_magic_curse
+# Ahead of a hit on the whole party (`party_hit_ms(25)`: the next ability that takes a quarter or more of the maximum health of two
+# members other than the tank, seen up to 6 s before its cast ends), in a party (under 10 members): Ancestral Vigor 207400 (10
+# percent more maximum health for 10 s, from the shaman's Chain Heal, Healing Wave and Riptide's first heal; talent 207401) on
+# every member, whatever its health, until none is without it or has less than 4 s of it left: Chain Heal for two or more, Riptide
+# for one or while the bot walks. The reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) lands a Chain Heal 1 to 8 s before each
+# such hit. Then Riptide on the members with none, so its heal over time runs under
+# the hit's ticks. The damage rows below hold from the same moment until the hit's last tick.
+when knows(207401) and knows(1064) and ready(1064) and in_combat and not is_moving and self_mana_pct >= 10 and group_members < 10 and party_hit_ms(25) >= 0 and party_hit_ms(25) <= 7000 and count(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000)) >= 2 -> cast 1064 lowest_hp(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000))
+when knows(207401) and knows(61295) and ready(61295) and in_combat and self_mana_pct >= 10 and group_members < 10 and party_hit_ms(25) >= 0 and party_hit_ms(25) <= 7000 and any(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000)) and (is_moving or count(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000)) == 1) and (not has_aura(73685) or is_moving or not any(party_members, alive and distance <= 40 and hp_pct <= 90)) -> cast 61295 lowest_hp(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000))
+when knows(207401) and knows(1064) and ready(1064) and in_combat and not is_moving and self_mana_pct >= 10 and group_members < 10 and party_hit_ms(25) >= 0 and party_hit_ms(25) <= 7000 and any(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000)) -> cast 1064 lowest_hp(party_members, alive and distance <= 40 and not has_my_aura(207400, 4000))
+when knows(61295) and ready(61295) and in_combat and self_mana_pct >= 10 and group_members < 10 and party_hit_ms(25) >= 0 and party_hit_ms(25) <= 7000 and any(party_members, alive and role != tank and distance <= 40 and not has_my_aura(61295)) and (not has_aura(73685) or is_moving or not any(party_members, alive and distance <= 40 and hp_pct <= 90)) -> cast 61295 lowest_hp(party_members, alive and role != tank and distance <= 40 and not has_my_aura(61295))
 # Self buffs, kept up out of combat too: Water Shield 52127; with Instinctive Imbuements 1270350 its cast also applies the
 # weapon imbuements (Earthliving Weapon 382021) and, with Elemental Orbit 383010, Earth Shield 383648 on the shaman, so it is
 # recast when one of those is missing. Without the talent Earthliving Weapon and the self Earth Shield are cast on their own
@@ -85,7 +126,10 @@ when knows(108287) and ready(108287) and in_combat and group_members >= 10 and o
 # victim, the totems move onto the victim, so the Healing Rain pulses keep striking it with Acid Rain and healing the
 # melee around it (the reference Restoration Rq8vjW6TXLaMwYPA#1 casts Totemic Projection 9 times beside its 8 Surging
 # Totems in the 236 s Hoardmonger fight).
-when knows(108287) and ready(108287) and in_combat and group_members < 10 and victim and own_summon_distance(225409) > 8 -> cast_at 108287 at victim
+# Not while the tank draws a chained gather (`pull_gather` 1): the rain's Acid Rain strikes enemies outside the party's fight too,
+# and the ones the tank draws past the totem before its first hit turn on a member. The +22 to +25 reference Restorations project
+# the totem at the stand, never during a draw.
+when knows(108287) and ready(108287) and in_combat and group_members < 10 and pull_gather != 1 and victim and own_summon_distance(225409) > 8 -> cast_at 108287 at victim
 # Nature's Swiftness 378081 ahead of the heal priority: the spell after the activation is its consumer (a Riptide or
 # Stormstream Totem in between would consume it, as every Nature spell its modifiers touch does).
 # Nature's Swiftness 378081 (the next healing or damaging Nature spell instant and free; its cooldown starts when that spell
@@ -95,21 +139,25 @@ when knows(108287) and ready(108287) and in_combat and group_members < 10 and vi
 # cooldown does not sit unused (the reference player YrXcwT3CxzbGtPQg#1 consumes its one Nature's Swiftness with Healing Wave).
 # While the party's tank draws a chained gather (`pull_gather` 1) Nature's Swiftness waits for the stand unless a member is
 # at half health; at the stand (`stand_ms`) it opens the healer's cooldowns in the reference Restoration's order at its first
-# stand (Rq8vjW6TXLaMwYPA#1, +24): Nature's Swiftness, Astral Shift 108271, the Stormstream Totem it grants, Surging Totem
-# at the tank once the pack has closed on it (`pull_gather` 0, below).
+# stand (Rq8vjW6TXLaMwYPA#1, +24): Nature's Swiftness, the Stormstream Totem it grants, Surging Totem at the tank once the
+# pack has closed on it (`pull_gather` 0, below). Astral Shift 108271 has no row of the stand: its 120 s cooldown is kept
+# for a projected hit (step 1).
 when knows(378081) and ready(378081) and in_combat and stand_ms > 0 and not has_aura(378081) -> cast 378081 self
-when knows(108271) and ready(108271) and in_combat and stand_ms > 0 and stand_ms <= 4000 and not has_aura(108271) -> cast 108271 self
 when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (count(party_members, hp_pct <= 90) >= 3 or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
-when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and pull_gather != 1 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 378081 self
+when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and pull_gather != 1 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 378081 self
 when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 when has_aura(378081) and knows(8004) and target_hp_pct <= 80 -> cast 8004 party_member
-when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
-when has_aura(378081) and knows(188196) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188196 victim
+when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 188443 victim
+when has_aura(378081) and knows(188196) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 188196 victim
 # The heal priority (Wowhead / Icy Veins / Method raid healing): every Stormstream Totem grant, Riptide on cooldown,
 # Nature's Swiftness, Surging Totem kept down, Healing Stream Totem on cooldown, then Chain Heal or Healing Wave.
 # Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
 # at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
-when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
+# While the tank draws a chained gather it waits for the stand unless a member is at half health: its Chain Heal (Lively Totems)
+# can place the class set's Healing Rain at the tank, whose Acid Rain strikes the creatures standing by its walk. The +24
+# reference Restoration's first totem of the first gather is the stand's.
+# In a party a totem due in the last seconds before a party-wide hit waits until its first pulse comes with the hit.
+when knows(5394) and has_aura(1267089) and in_combat and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 # In a party (under 10 members) while the tank draws a chained gather (`pull_gather` 1), Riptide on the tank when it carries
 # none: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) puts Riptide on its tank at full health 14 s before the stand and
 # again 1.2 s before it, so the heal over time is running when the pack lands.
@@ -129,7 +177,7 @@ when knows(444995) and ready(444995) and in_combat and group_members < 10 and st
 # +24) drops Healing Stream Totem at the Feast of Misery cast or its first tick in all four, casts Chain Heal 1-4 times and
 # Healing Wave 0-2 times in each Feast's 5 s (61 percent of its first stand's healing on itself), and Spirit Link Totem at
 # the third tick of one Feast.
-when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 5394 self
+when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not (party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 -> cast 98008
 when knows(8004) and ready(8004) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 8004 self
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and mana_budget_pct >= 100 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and target_projected_hp_pct <= 95 -> cast 1064 party_member
@@ -145,10 +193,12 @@ when knows(73685) and ready(73685) and in_combat and group_members < 10 and (sel
 when knows(1064) and ready(1064) and in_combat and group_members < 10 and mana_budget_pct >= 100 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and count(party_members, alive and not is_self and hp_pct <= 90 and distance <= 40) >= 1 and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 1064 self
 # Item 1033: pre-Riptide: the first member projected to lose 15 percent of its health within Bot.Heal.LeadMs (item 995, from
 # Discipline's Power Word: Shield row): casts, the melee on it and of the pack still walking in, and the bleeds on it.
-when knows(61295) and ready(61295) -> cast 61295 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(61295))
+when knows(61295) and ready(61295) and (not has_aura(73685) or is_moving or not any(party_members, alive and distance <= 40 and hp_pct <= 90)) -> cast 61295 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(61295))
 # Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
-when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
-when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 -> cast 61295 party_member
+# While Unleash Life 73685 is up, a standing healer with a member at 90 percent or less keeps it for the Chain Heal or
+# Healing Wave rows below, the larger heals: the Riptide rows outside an emergency wait (these and the two ahead of a party hit).
+when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 and (not has_aura(73685) or is_moving or not any(party_members, alive and distance <= 40 and hp_pct <= 90)) -> cast 61295 party_member
+when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 and (not has_aura(73685) or is_moving or not any(party_members, alive and distance <= 40 and hp_pct <= 90)) -> cast 61295 party_member
 # Unleash Life 73685 (heals, and the next Riptide/Chain Heal/Healing Wave heals 25% more, +20% with Earthen Accord
 # 1271104, and casts 30% faster) right before a Chain Heal or Healing Wave in a party: the +24 reference Restoration
 # (Rq8vjW6TXLaMwYPA#1) casts it on the hurt tank or melee before each, 2.3 a minute in route pulls 1-10.
@@ -191,7 +241,8 @@ when knows(444995) and ready(444995) and in_combat and group_members < 10 and se
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
 # Healing Stream Totem on cooldown in combat in a party (the reference: 2.6-2.8 a minute; Water Totem Mastery, Totemic
 # Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it); in a raid once two members are hurt.
-when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) -> cast 5394 self
+# During the draw of a chained gather it waits as the Stormstream Totem above does, and likewise before a party-wide hit.
+when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and (group_members >= 10 or mana_budget_pct >= 100) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
@@ -206,7 +257,7 @@ when knows(1064) and self_level >= 10 and ready(1064) and (group_members >= 10 o
 # (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
 # It comes after the Chain Heal rows: two members at 95 percent take Chain Heal first (the reference's 14.5 Chain Heals a minute
 # at its first stand, where ours spent those global cooldowns on Chain Lightning).
-when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 188443 victim
+when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 188443 victim
 # In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
 # reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
 # damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)
@@ -219,15 +270,17 @@ when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_mem
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
 # percent, not 60; in a party from 70 percent (the rows above take the other members).
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) -> cast 8004 party_member
-# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent; in a party (under 10 members) while one
-# is at 90 percent or less (the Mythic+ reference spends one global cooldown of 62 s on damage in a pull). In a raid (10+ members) Flame Shock and
-# Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
+# No damage spell while a hit on the whole party is on its way or ticks (`party_hit_ms(25)`), in a party.
+# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent; in a party (under 10 members) Chain
+# Lightning and Lightning Bolt none while one is at 90 percent or less, Flame Shock and Lava Burst none while three are at 90
+# percent or less or one at 80 (the Mythic+ reference casts Lava Burst 5.0 times a minute). In a raid (10+ members) Flame Shock
+# and Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
 # step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target), Lightning Bolt on one
-when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and target_enemies_within(10) >= 2 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 188443
+when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and target_enemies_within(10) >= 2 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 188443
 # step 9: 470411 Flame Shock. The cast only triggers 188389, whose aura holds the periodic damage, so the refresh gate reads
 # 188389 (on 470411 it never holds and Flame Shock was recast on every free global cooldown).
-when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(188389) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 470411
+when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(188389) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or (count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0)) and group_members < 10 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 470411
 # step 10: 51505 Lava Burst
-when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 51505
+when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or (count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0)) and group_members < 10 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 51505
 # step 11: 188196 Lightning Bolt
-when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 188196
+when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 188196

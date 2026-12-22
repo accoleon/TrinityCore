@@ -1,0 +1,14 @@
+$ tests/run-offline-tests.sh /tmp/hu-tests
+All tests passed (748626 assertions in 700 test cases)
+$ bot-state-teardown.py --ref slice/i1903hu
+PASS  trinitycore slice/i1903hu: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema.py --ref slice/i1903hu
+PASS  trinitycore slice/i1903hu vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check --stack i1903hu
+world files=912 applied=912 pending=0 newest=2026_12_21_28_world_bonespike_height.sql
+characters files=367 applied=367 pending=0 newest=2026_12_21_15_characters_bot_gather_incoming_drop.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok

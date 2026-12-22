@@ -85,6 +85,7 @@ enum PriestSpells
     SPELL_PRIEST_DARK_REPRIMAND_DAMAGE              = 373130,
     SPELL_PRIEST_DARK_REPRIMAND_HEALING             = 400187,
     SPELL_PRIEST_DAZZLING_LIGHT                     = 196810,
+    SPELL_PRIEST_DESPERATE_MEASURES                 = 458718,
     SPELL_PRIEST_DEVOURING_PLAGUE                   = 335467,
     SPELL_PRIEST_DISCIPLINE_PRIEST                  = 137032,
     SPELL_PRIEST_DISPERSING_LIGHT                   = 1215265,
@@ -1211,57 +1212,6 @@ class spell_pri_circle_of_healing : public SpellScript
     }
 };
 
-// 17 - Power Word: Shield
-class spell_pri_crystalline_reflection : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo
-        ({
-            SPELL_PRIEST_CRYSTALLINE_REFLECTION,
-            SPELL_PRIEST_CRYSTALLINE_REFLECTION_HEAL,
-            SPELL_PRIEST_CRYSTALLINE_REFLECTION_REFLECT,
-        }) && ValidateSpellEffect({ { SPELL_PRIEST_CRYSTALLINE_REFLECTION, EFFECT_0 } });
-    }
-
-    void HandleOnApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
-    {
-        Unit* caster = GetCaster();
-        if (!caster)
-            return;
-
-        // Crystalline Reflection Heal
-        if (caster->HasAura(SPELL_PRIEST_CRYSTALLINE_REFLECTION))
-            caster->CastSpell(GetTarget(), SPELL_PRIEST_CRYSTALLINE_REFLECTION_HEAL, CastSpellExtraArgs(aurEff)
-                .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR));
-    }
-
-    void HandleAfterAbsorb(AuraEffect const* /*aurEff*/, DamageInfo const& dmgInfo, uint32 const& absorbAmount) const
-    {
-        Unit* caster = GetCaster();
-        if (!caster)
-            return;
-
-        AuraEffect const* auraEff = caster->GetAuraEffect(SPELL_PRIEST_CRYSTALLINE_REFLECTION, EFFECT_0);
-        if (!auraEff)
-            return;
-
-        Unit* attacker = dmgInfo.GetAttacker();
-        if (!attacker)
-            return;
-
-        CastSpellExtraArgs args(TRIGGERED_DONT_REPORT_CAST_ERROR);
-        args.AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(absorbAmount, auraEff->GetAmount()));
-        caster->CastSpell(attacker, SPELL_PRIEST_CRYSTALLINE_REFLECTION_REFLECT, args);
-    }
-
-    void Register() override
-    {
-        AfterEffectApply += AuraEffectApplyFn(spell_pri_crystalline_reflection::HandleOnApply, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
-        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_pri_crystalline_reflection::HandleAfterAbsorb, EFFECT_0);
-    }
-};
-
 // 8092 - Mind Blast
 class spell_pri_dark_indulgence : public SpellScript
 {
@@ -2222,6 +2172,11 @@ class spell_pri_essence_devourer_heal : public SpellScript
 {
     static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
     {
+        // the area takes the raid's pets and guardians too, the heal only goes to players
+        targets.remove_if([](WorldObject const* target)
+        {
+            return !target->IsPlayer() && (!target->IsCreature() || !target->ToCreature()->IsTreatedAsRaidUnit());
+        });
         Trinity::SelectRandomInjuredTargets(targets, 1, true);
     }
 
@@ -4159,6 +4114,77 @@ class spell_pri_power_word_shield : public AuraScript
     }
 };
 
+// 19236 - Desperate Prayer
+// The heal is $s1% of the maximum health before the raise. The logs show current health move by the heal alone: neither the raise nor
+// its end scales it.
+class spell_pri_desperate_prayer : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void SaveMaxHealth()
+    {
+        _maxHealth = GetCaster()->GetMaxHealth();
+    }
+
+    void HandleHeal(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        int32 const heal = int32(CalculatePct(SpellEffectValue(_maxHealth), GetEffectValue()));
+        SetHitHeal(GetHitUnit()->SpellHealingBonusTaken(GetCaster(), GetSpellInfo(), heal, HEAL));
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_pri_desperate_prayer::SaveMaxHealth);
+        OnEffectHitTarget += SpellEffectFn(spell_pri_desperate_prayer::HandleHeal, EFFECT_1, SPELL_EFFECT_HEAL_PCT);
+    }
+
+    uint64 _maxHealth = 0;
+};
+
+class spell_pri_desperate_prayer_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PRIEST_DESPERATE_MEASURES, EFFECT_0 } });
+    }
+
+    void SaveHealth(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _health = GetTarget()->GetHealth();
+    }
+
+    void KeepHealth(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTarget()->IsAlive() && _health)
+            GetTarget()->SetHealth(std::min<uint64>(_health, GetTarget()->GetMaxHealth()));
+    }
+
+    void HandleDuration(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        // "Desperate Prayer lasts an additional ${$s1/1000} sec"
+        if (AuraEffect const* measures = GetTarget()->GetAuraEffect(SPELL_PRIEST_DESPERATE_MEASURES, EFFECT_0))
+        {
+            SetMaxDuration(GetMaxDuration() + measures->GetAmountAsInt());
+            SetDuration(GetMaxDuration());
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectApply += AuraEffectApplyFn(spell_pri_desperate_prayer_aura::SaveHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectApply += AuraEffectApplyFn(spell_pri_desperate_prayer_aura::KeepHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectApply += AuraEffectApplyFn(spell_pri_desperate_prayer_aura::HandleDuration, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
+        OnEffectRemove += AuraEffectRemoveFn(spell_pri_desperate_prayer_aura::SaveHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pri_desperate_prayer_aura::KeepHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    uint64 _health = 0;
+};
+
 // 47515 - Divine Aegis
 class spell_pri_divine_aegis : public AuraScript
 {
@@ -4460,6 +4486,11 @@ class spell_pri_prayer_of_mending_jump : public spell_pri_prayer_of_mending_Spel
 {
     static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
     {
+        // the area takes the raid's pets and guardians too, the heal only goes to players
+        targets.remove_if([](WorldObject const* target)
+        {
+            return !target->IsPlayer() && (!target->IsCreature() || !target->ToCreature()->IsTreatedAsRaidUnit());
+        });
         Trinity::SelectRandomInjuredTargets(targets, 1, true);
     }
 
@@ -4562,6 +4593,11 @@ class spell_pri_holy_10_1_class_set_2pc_chooser : public spell_pri_prayer_of_men
 
     static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
     {
+        // the area takes the raid's pets and guardians too, the heal only goes to players
+        targets.remove_if([](WorldObject const* target)
+        {
+            return !target->IsPlayer() && (!target->IsCreature() || !target->ToCreature()->IsTreatedAsRaidUnit());
+        });
         Trinity::SelectRandomInjuredTargets(targets, 1, true);
     }
 
@@ -6223,6 +6259,9 @@ class spell_pri_unfurling_darkness : public SpellScript
 };
 
 // 15286 - Vampiric Embrace
+// "causing you to heal a nearby ally for $s1% of any single-target Shadow spell damage you deal": each period heals one ally for the
+// share of the damage dealt since the last one. A spell that strikes an area counts only when the area lies around its target (Shadeburst
+// 1231479).
 class spell_pri_vampiric_embrace : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -6232,44 +6271,56 @@ class spell_pri_vampiric_embrace : public AuraScript
 
     static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
     {
-        // Not proc from Mind Sear
-        return !(eventInfo.GetDamageInfo()->GetSpellInfo()->SpellFamilyFlags[1] & 0x80000);
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetSpellInfo())
+            return false;
+
+        return std::ranges::none_of(damageInfo->GetSpellInfo()->GetEffects(), [](SpellEffectInfo const& effect)
+        {
+            return effect.IsEffect() && effect.IsTargetingArea() && effect.TargetA.GetTarget() != TARGET_DEST_TARGET_ENEMY;
+        });
     }
 
-    void HandleEffectProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    void HandleProc(ProcEventInfo const& eventInfo)
     {
         PreventDefaultAction();
-        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
-        if (!damageInfo || !damageInfo->GetDamage())
-            return;
+        _damage += eventInfo.GetDamageInfo()->GetDamage() + eventInfo.GetDamageInfo()->GetAbsorb();
+    }
 
-        SpellEffectValue selfHeal = CalculatePct(damageInfo->GetDamage(), aurEff->GetAmount());
-        SpellEffectValue teamHeal = selfHeal / 2;
-
-        CastSpellExtraArgs args(aurEff);
-        args.AddSpellMod(SPELLVALUE_BASE_POINT0, teamHeal);
-        args.AddSpellMod(SPELLVALUE_BASE_POINT1, selfHeal);
-        GetTarget()->CastSpell(nullptr, SPELL_PRIEST_VAMPIRIC_EMBRACE_HEAL, args);
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        if (SpellEffectValue const heal = CalculatePct(SpellEffectValue(std::exchange(_damage, 0)), aurEff->GetAmount()); heal >= 1)
+            GetTarget()->CastSpell(nullptr, SPELL_PRIEST_VAMPIRIC_EMBRACE_HEAL, CastSpellExtraArgs(aurEff)
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_pri_vampiric_embrace::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_pri_vampiric_embrace::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnProc += AuraProcFn(spell_pri_vampiric_embrace::HandleProc);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pri_vampiric_embrace::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
+
+    uint64 _damage = 0;
 };
 
 // 15290 - Vampiric Embrace (heal)
 class spell_pri_vampiric_embrace_target : public SpellScript
 {
-    void FilterTargets(std::list<WorldObject*>& unitList) const
+    static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
     {
-        unitList.remove(GetCaster());
+        // the area takes the raid's pets and guardians too, the heal only goes to players
+        targets.remove_if([](WorldObject const* target)
+        {
+            return !target->IsPlayer() && (!target->IsCreature() || !target->ToCreature()->IsTreatedAsRaidUnit());
+        });
+        Trinity::SelectRandomInjuredTargets(targets, 1, true);
     }
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_vampiric_embrace_target::FilterTargets, EFFECT_0, TARGET_UNIT_CASTER_AREA_PARTY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_vampiric_embrace_target::FilterTargets, EFFECT_0, TARGET_UNIT_CASTER_AREA_RAID);
     }
 };
 
@@ -7166,11 +7217,11 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_blaze_of_light);
     RegisterSpellScript(spell_pri_burning_vehemence);
     RegisterSpellScript(spell_pri_circle_of_healing);
-    RegisterSpellScript(spell_pri_crystalline_reflection);
     RegisterSpellScript(spell_pri_dark_indulgence);
     RegisterSpellScript(spell_pri_deaths_torment);
     RegisterSpellScript(spell_pri_dispersing_light);
     RegisterSpellScript(spell_pri_dispersing_light_heal);
+    RegisterSpellAndAuraScriptPair(spell_pri_desperate_prayer, spell_pri_desperate_prayer_aura);
     RegisterSpellScript(spell_pri_divine_aegis);
     RegisterSpellScript(spell_pri_divine_image);
     RegisterSpellScript(spell_pri_divine_image_spell_triggered);

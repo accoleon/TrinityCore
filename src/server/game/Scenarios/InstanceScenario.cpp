@@ -102,6 +102,13 @@ std::string InstanceScenario::GetOwnerInfo() const
     return Trinity::StringFormat("Instance ID {}", _map->GetInstanceId());
 }
 
+void InstanceScenario::OnCriteriaProgressChanged(Criteria const* criteria, uint64 /*changeValue*/, ProgressType /*progressType*/,
+    CriteriaProgress const& /*progress*/)
+{
+    if (ChallengeModeRun* run = _instanceMap->GetChallengeModeRun())
+        run->OnScenarioProgress(criteria);
+}
+
 void InstanceScenario::SendPacket(WorldPacket const* data) const
 {
     _map->SendToPlayers(data);

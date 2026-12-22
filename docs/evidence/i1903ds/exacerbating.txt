@@ -1,0 +1,12 @@
+== reference (dwref.py)
+1079 15 amount ratio median 1.08 hist [(1.08, 13), (1.4, 1), (1.0, 1)] unmitigated 1.0
+155722 2 amount ratio median 1.08 hist [(1.08, 2)] unmitigated 1.0
+391356 18 amount ratio median 1.0 hist [(1.0, 13), (1.35, 3), (0.98, 2)] unmitigated 1.0
+== i1903df run 3 (dwours.py)
+1079 11 median 1.166 [(1.17, 11)]
+155722 3 median 1.516 [(1.52, 2), (1.17, 1)]
+1244079 10 median 1.08 [(1.08, 9), (1.4, 1)]
+== i1903dg run 6 (dwours.py)
+1079 7 median 1.166 [(1.17, 7)]
+155722 2 median 1.166 [(1.17, 2)]
+1244079 6 median 1.08 [(1.08, 4), (1.4, 1), (1.24, 1)]

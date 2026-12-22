@@ -1,0 +1,6 @@
+# The scripts' bindings, and no refused script or DB error of the touched spells in this boot.
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (446035,227847) AND ScriptName='spell_warr_bladestorm_imminent_demise'" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=51690 AND ScriptName='spell_rog_killing_spree'" == 1
+db characters "SELECT INSTR(rotation,'cast 12294 victim') < INSTR(rotation,'cast 163201 first(nearby_enemies') FROM bot_rotation_strategies WHERE spec_id=71" == 1
+log Server.log "(spell_warr_bladestorm|spell_rog_killing_spree).*(did not|not be added)" == 0
+log DBErrors.log "446035|227847|51690|322729|101546" == 0

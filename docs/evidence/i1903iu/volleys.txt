@@ -1,0 +1,21 @@
+p5: fights 15, volleys 38, followed by a Pulverize 20; hits 31: {('Outlaw', 'in its tomb'): 3, ('Resto', 'in its tomb'): 6, ('Brew', 'in its tomb'): 7, ('Arms', 'free'): 4, ('Outlaw', 'free'): 4, ('Feral', 'free'): 2, ('Brew', 'free'): 3, ('Feral', 'in its tomb'): 2}; hit size % of health median 85
+   entombed s (last tick + 1) median/p90: {'Feral': (5.0, 7.0, 23), 'Resto': (11.0, 17.0, 37), 'Brew': (5.0, 11.0, 37), 'Outlaw': (5.0, 11.0, 35), 'Arms': (3.0, 13.0, 16)} | all free 13.0 17.0
+   M/s on tombs, on others in the first 4 s: median 0.53 1.60
+p6: fights 13, volleys 37, followed by a Pulverize 14; hits 11: {('Brew', 'in its tomb'): 3, ('Feral', 'free'): 1, ('Brew', 'free'): 1, ('Arms', 'in its tomb'): 1, ('Outlaw', 'free'): 1, ('Arms', 'free'): 1, ('Outlaw', 'in its tomb'): 1, ('Resto', 'in its tomb'): 2}; hit size % of health median 65
+   entombed s (last tick + 1) median/p90: {'Arms': (3.0, 7.0, 29), 'Feral': (3.0, 7.0, 36), 'Resto': (5.0, 17.0, 35), 'Brew': (3.0, 11.0, 33), 'Outlaw': (5.0, 5.7, 34)} | all free 7.0 17.0
+   M/s on tombs, on others in the first 4 s: median 0.93 1.55
+hz1: fights 16, volleys 61, followed by a Pulverize 21; hits 7: {('Feral', 'in its tomb'): 1, ('Resto', 'in its tomb'): 3, ('Resto', 'free'): 1, ('Arms', 'free'): 1, ('Brew', 'in its tomb'): 1}; hit size % of health median 54
+   entombed s (last tick + 1) median/p90: {'Arms': (3.0, 5.0, 47), 'Feral': (3.0, 5.0, 51), 'Brew': (5.0, 7.0, 52), 'Resto': (5.0, 11.0, 57), 'Outlaw': (3.0, 5.0, 53)} | all free 5.0 11.0
+   M/s on tombs, on others in the first 4 s: median 0.93 0.96
+hz2: fights 16, volleys 70, followed by a Pulverize 26; hits 4: {('Arms', 'free'): 1, ('Brew', 'free'): 2, ('Brew', 'in its tomb'): 1}; hit size % of health median 76
+   entombed s (last tick + 1) median/p90: {'Arms': (3.0, 5.0, 59), 'Feral': (5.0, 7.0, 59), 'Resto': (5.0, 9.0, 68), 'Brew': (5.0, 7.0, 64), 'Outlaw': (3.0, 7.0, 67)} | all free 5.0 11.0
+   M/s on tombs, on others in the first 4 s: median 0.92 0.83
+iu1: fights 22, volleys 97, followed by a Pulverize 37; hits 19: {('Resto', 'in its tomb'): 8, ('Brew', 'in its tomb'): 4, ('Outlaw', 'free'): 1, ('Brew', 'free'): 2, ('Feral', 'in its tomb'): 3, ('Outlaw', 'in its tomb'): 1}; hit size % of health median 90
+   entombed s (last tick + 1) median/p90: {'Arms': (3.0, 5.0, 76), 'Feral': (3.0, 7.0, 77), 'Resto': (5.0, 9.0, 96), 'Brew': (5.0, 9.0, 90), 'Outlaw': (5.0, 7.0, 92)} | all free 7.0 11.0
+   M/s on tombs, on others in the first 4 s: median 0.98 1.32
+iu2: fights 21, volleys 79, followed by a Pulverize 30; hits 16: {('Resto', 'in its tomb'): 6, ('Feral', 'in its tomb'): 3, ('Brew', 'in its tomb'): 5, ('Outlaw', 'in its tomb'): 1, ('Arms', 'in its tomb'): 1}; hit size % of health median 78
+   entombed s (last tick + 1) median/p90: {'Feral': (3.0, 7.0, 66), 'Resto': (5.0, 13.0, 75), 'Brew': (5.0, 9.0, 73), 'Outlaw': (5.0, 7.0, 76), 'Arms': (3.0, 5.0, 59)} | all free 7.0 13.0
+   M/s on tombs, on others in the first 4 s: median 0.97 1.17
+iu3: fights 23, volleys 105, followed by a Pulverize 39; hits 20: {('Resto', 'in its tomb'): 9, ('Brew', 'free'): 2, ('Outlaw', 'in its tomb'): 4, ('Feral', 'in its tomb'): 2, ('Brew', 'in its tomb'): 3}; hit size % of health median 79
+   entombed s (last tick + 1) median/p90: {'Arms': (3.0, 5.0, 82), 'Feral': (3.0, 7.0, 92), 'Resto': (5.0, 9.0, 98), 'Brew': (3.0, 7.0, 97), 'Outlaw': (3.0, 7.0, 98)} | all free 5.0 9.0
+   M/s on tombs, on others in the first 4 s: median 1.05 0.92

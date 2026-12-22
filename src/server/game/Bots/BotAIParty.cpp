@@ -17,6 +17,12 @@
 
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
+#include "BotCrossOrders.h"
+#include "BotFloor.h"
+#include "BotGateOrders.h"
+#include "BotPrepOrders.h"
+#include "BotRecoveryOrders.h"
+#include "BotWayOrders.h"
 
 namespace
 {
@@ -36,7 +42,7 @@ namespace
     // A follower only *initiates* a nav-link hop when its
     // follow anchor is at least this far away, so a member standing next to the
     // puller never asks the pathfinder at all. The mouth gate in
-    // `BotDungeonMgr::TryNavLinkCross` does the rest.
+    // `BotCrossOrders::TryCross` does the rest.
     constexpr float BOT_NAV_HOP_MIN_ANCHOR_YARDS = 15.0f;
 
     // The deterministic side a bot steps to when it yields an overlap (the reference's
@@ -79,22 +85,31 @@ void BotAI::UpdateSpacing(uint32 now)
 
     _nextSpacingSweepMs = now + BOT_SPACING_SWEEP_MS;
 
+    // A member its hazard escape holds is not stepped aside, and the chained pull below is not asked: its answer walks the
+    // member to the wait point, which may lie inside the area the escape left.
+    if (_hazardAvoidActive)
+        return;
+
     // The run's first gather owns this member's movement (a
     // placer casting its Refreshment Table / Soulwell, a member walking to take
     // from one) - a step-aside would interrupt the cast or the walk.
-    if (sBotDungeonMgr->ConjureOwnsMovement(me))
+    if (BotPrepOrders::OwnsMovement(me))
         return;
 
     // A member walking to or standing on its pre-pull spot is not stepped aside.
-    if (sBotDungeonMgr->PrePullOwnsMovement(me))
+    if (BotPrepOrders::PrePullOwnsMovement(me))
         return;
 
     // A member holding its shelter from an instance hazard is not stepped aside out of it.
-    if (sBotDungeonMgr->ShelterOwnsMovement(me))
+    if (BotShelterOrders::OwnsMovement(me))
+        return;
+
+    // A member beside the caster it brings into the stack is not stepped aside from it.
+    if (EscortsCaster(_targetOrder.Target))
         return;
 
     // A member waiting at a chained pull's stop point is not stepped aside from it.
-    if (sBotDungeonMgr->ChainGatherOwnsMovement(me))
+    if (BotPullChainOrders::OwnsMovement(me))
         return;
 
     // `quiet`: the framework's Bot.* keys are documented in `configs/bots.d/bots.conf`, a root-repo
@@ -260,6 +275,11 @@ void BotAI::UpdateSpacing(uint32 now)
                         offMesh = true;
                 }
             }
+            if (onFloor && BotFloor::StepRefused(me, x, y, z))
+            {
+                onFloor = false;
+                offMesh = true;
+            }
             if (!onFloor && !side)
                 refusedZ = z;
         }
@@ -346,7 +366,7 @@ Player* BotAI::ResolveFollowTarget()
     // puller is the one standing still for her. Nothing outside a driven dungeon
     // run reaches this: `HumanLeashHolds` answers from the run's own leash state,
     // which only exists while `BotDungeonMgr` is driving the party's run.
-    if (sBotDungeonMgr->HumanLeashHolds(me))
+    if (BotPrepOrders::HumanLeashHolds(me))
         return nullptr;
 
     // The run's puller walks the guide and follows nobody, whoever leads the
@@ -468,15 +488,23 @@ void BotAI::UpdateInstanceParty()
 
     if (mechanic(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", UpdateCombatHazardAvoidance()))
     {
-        if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !sBotDungeonMgr->IsWipeRecovery(me))
+        if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !BotRecoveryOrders::Owns(me))
             RefreshCarriedTarget(anchor);
         return;
     }
 
+    // Only the puller starts a fight: a walk past a creature nobody has pulled is led round it, whichever layer issued it.
+    bool const wayHeld = _wayHolds;
+    _wayHolds = BotWayOrders::Owns(me);
+    if (mechanic(MoveOwner::Way, "BotWayOrders", _wayHolds))
+        return;
+    if (wayHeld)
+        _nextMeleeChaseRetryMs = 0;     // the chase the lane led round is issued again at once
+
     // A run's recovery holds this member (`BotRecoveryOrders`): a wipe mid-encounter disengages - the assist must not
     // re-acquire a target, a bare `StopPartyAssist()` holds for one tick only - and a run-back or regroup order owns the
     // member's movement, so nobody follows the puller meanwhile.
-    if (sBotDungeonMgr->IsWipeRecovery(me))
+    if (BotRecoveryOrders::Owns(me))
     {
         StopPartyAssist("the run is in wipe recovery");
         StopFollow();
@@ -487,12 +515,12 @@ void BotAI::UpdateInstanceParty()
     // layer must not re-issue its own `MoveFollow` over the hop's spline - this
     // layer runs before the manager in the tick, and the manager re-emits the hop
     // after it. The far mouth is handed back to the follow the tick the hop ends.
-    if (sBotDungeonMgr->IsCrossing(me))
+    if (BotCrossOrders::IsCrossing(me))
         return;
 
     // A member using the party's boon at a gather's stand (`BotBoonOrders`) walks to it and casts its use in the fight;
-    // the assist and the stand's posture wait until the cast ends.
-    if (mechanic(MoveOwner::Boon, "BotBoonOrders", BotBoonOrders::HoldsBot(me)))
+    // the assist and the stand's posture wait until the cast ends. So does a member on its way to a dungeon gate's spawn.
+    if (mechanic(MoveOwner::Boon, "BotBoonOrders", BotBoonOrders::HoldsBot(me) || BotGateOrders::HoldsBot(me) || BotHoldOrders::HoldsBot(me)))
     {
         StopAssistAttack();
         return;
@@ -501,16 +529,27 @@ void BotAI::UpdateInstanceParty()
     // A member walking to the party's Refreshment Table or
     // Soulwell to take from it, or a placer standing still to cast it - the
     // run's first gather owns its movement until the take / the place.
-    if (sBotDungeonMgr->ConjureOwnsMovement(me))
+    if (BotPrepOrders::OwnsMovement(me))
         return;
 
     // During the countdown of a boss the guide walks into, the member stands on its pre-pull spot at the radius's edge.
-    if (sBotDungeonMgr->PrePullOwnsMovement(me))
+    if (BotPrepOrders::PrePullOwnsMovement(me))
+        return;
+
+    // A member that brings a caster into the stack leaves the wait point and the stand for it.
+    // The claim is released only by the tick that ends it: a kick's step-in claims the same owner.
+    bool const escorting = UpdateCasterEscort();
+    if (escorting)
+        ClaimMove(MoveOwner::Kick, "UpdateCasterEscort", claimNow + MOVE_CLAIM_HOLD_MS);
+    else if (_escorting)
+        ReleaseMove(MoveOwner::Kick);
+    _escorting = escorting;
+    if (escorting)
         return;
 
     // While the tank gathers a chained pull the member walks up the tank's trail to its wait point and fights only what
     // already fights the party.
-    if (sBotDungeonMgr->ChainGatherOwnsMovement(me))
+    if (BotPullChainOrders::OwnsMovement(me))
     {
         UpdateChainGatherAssist();
         return;
@@ -527,7 +566,7 @@ void BotAI::UpdateInstanceParty()
     bool const assisting = UpdatePartyAssist(anchor);
     // A member walking into (or holding) its shelter from an instance hazard does not follow the tank; it still
     // fights through the assist above.
-    if (!assisting && sBotDungeonMgr->ShelterOwnsMovement(me))
+    if (!assisting && BotShelterOrders::OwnsMovement(me))
         return;
     // A ranged member or healer with no target in an engaged encounter with a role stand keeps its stand: the follow
     // walks it after the tank across the room, and the stand walks it back the moment it takes a target again.
@@ -542,9 +581,10 @@ void BotAI::UpdateInstanceParty()
         // Or when the last stop pick found the follower's own path to the anchor cut (Shadowfang Keep's loft:
         // the anchor fights 9 yd away and 8.6 yd lower, under the loft, and the walk down is INCOMPLETE) - without it the
         // follower held the cut and was teleported instead of taking the ramp's link.
-        bool const linkAsk = anchor && (_stopPathCut || me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS);
+        // Or while the anchor uses a use link's object: the party uses it together.
+        bool const linkAsk = anchor && (_stopPathCut || me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS || BotCrossOrders::TankUsesLink(me));
         if (linkAsk
-            && sBotDungeonMgr->TryNavLinkCross(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
+            && BotCrossOrders::TryCross(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
         {
             _stopCutSinceMs = 0;
             return;
@@ -553,7 +593,7 @@ void BotAI::UpdateInstanceParty()
         // A follower whose anchor stands where its own walk does not reach (the anchor crossed a `use` link,
         // the Den's Ethereal Pyre) walks to the near mouth of the link that ends nearer the anchor and crosses it there.
         if (linkAsk
-            && sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
+            && BotCrossOrders::TryApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
         {
             _stopCutSinceMs = 0;
             return;
@@ -573,11 +613,11 @@ void BotAI::UpdateInstanceParty()
     // exactly as long as the leash holds, which is the same state as
     // `Bot.Follow.Enabled = 0`. That case is its own state
     // and *says nothing here*: the run's line for it is written once per hold, by
-    // `BotDungeonMgr::HoldHumanLeash`, and this log is per bot - five copies of one
+    // `BotPrepOrders::HoldHumanLeash`, and this log is per bot - five copies of one
     // run-level fact. It exists so that the two "no anchor" lines below cannot
     // blame the suspension on a missing real player (there is one: she is the
     // reason the layer is standing down).
-    bool const suspended = sBotDungeonMgr->HumanLeashHolds(me);
+    bool const suspended = BotPrepOrders::HumanLeashHolds(me);
     bool const puller = sBotDungeonMgr->IsMarchAnchor(me);
     int8 const partyState = suspended ? 3 : (anchor ? 1 : (puller ? 2 : 0));
 
@@ -667,7 +707,7 @@ bool BotAI::IsPartyFighter(Unit const* unit) const
     return false;
 }
 
-bool BotAI::IsAssistTargetInReach(Unit* target)
+bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
 {
     if (!target || !target->IsAlive())
         return false;
@@ -721,7 +761,7 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     // the fight the party is already in - a tank engaged 27 yards down the
     // corridor while the rest of the party still stands at the entrance.
     float const leash = sBotConfig->Assist.Leash;
-    if (leash <= 0.0f)
+    if (leash <= 0.0f || !leashed)
         return true;
 
     // An encounter's priority add is the party's fight wherever it walks (a Restless Amani crossing the room to the

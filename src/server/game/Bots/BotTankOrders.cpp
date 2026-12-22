@@ -19,7 +19,9 @@
 #include "BotAI.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
+#include "BotFloor.h"
 #include "BotHazardMgr.h"
+#include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -30,6 +32,7 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "ScriptedCreature.h"
 #include "Spell.h"
 #include "SpellAuras.h"
 #include "Timer.h"
@@ -94,6 +97,32 @@ namespace
         }
         return false;
     }
+}
+
+std::vector<BotTankAt::CastDue> BotTankOrders::CastsDue(Creature* boss)
+{
+    std::vector<BotTankAt::CastDue> due;
+    for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        if (Spell const* const spell = boss->GetCurrentSpell(slot))
+            due.push_back({ spell->GetSpellInfo()->Id, 0 });
+    if (BossAI const* const ai = dynamic_cast<BossAI const*>(boss->AI()))
+    {
+        EventMap const& events = ai->GetBossEvents();
+        std::string const script = boss->GetScriptName();
+        for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
+            if (events.IsPhaseActive(pending.Phase))
+                if (auto const* const casts = sBotHealPredict->BossEventCasts(script, pending.Id))
+                    for (BotHealPredict::BossCast const& cast : *casts)
+                        due.push_back({ cast.SpellId, uint32(std::max<int64>(pending.Due.count(), 0)) });
+    }
+    if (ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(boss->AI()))
+    {
+        std::vector<ScriptedCastTimeline::UpcomingCast> casts;
+        timeline->GetUpcomingCasts(casts);
+        for (ScriptedCastTimeline::UpcomingCast const& cast : casts)
+            due.push_back({ cast.SpellId, uint32(std::max<int64>(cast.Due.count(), 0)) });
+    }
+    return due;
 }
 
 namespace
@@ -529,6 +558,47 @@ namespace BotTankOrders
                     issue(std::move(order));
                 }
 
+            // ---- tank_at orders: the boss's tank stands at the spot of the guide's rule that holds now ----
+            if (!policy->TankAts.empty())
+            {
+                cancelIf([&](Order const& order)
+                {
+                    return order.Party == groupGuid && order.Tank.Role == TankRole::At
+                        && std::none_of(engaged.begin(), engaged.end(), [&](Creature const* boss) { return boss->GetGUID() == order.Target; });
+                }, Reason::TargetGone);
+                for (Creature* boss : engaged)
+                {
+                    bool const casts = BotTankAt::ReadsCasts(policy->TankAts, boss->GetEntry());
+                    BotTankAt::Rule const* const rule = BotTankAt::Pick(policy->TankAts, boss->GetEntry(), boss->GetHealthPct(),
+                        casts ? BotTankOrders::CastsDue(boss) : std::vector<BotTankAt::CastDue>());
+                    Player* const tank = rule ? findTank(next[boss->GetGUID()]) : nullptr;
+                    cancelIf([&](Order const& order)
+                    {
+                        return order.Party == groupGuid && order.Tank.Role == TankRole::At && order.Target == boss->GetGUID()
+                            && (!tank || order.Bot != tank->GetGUID() || order.Tank.X != rule->X || order.Tank.Y != rule->Y);
+                    }, Reason::NeedGone);
+                    if (!tank)
+                        continue;
+                    bool open = false;
+                    for (Order const& order : board.Of(OrderKind::Tank))
+                        open = open || (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::At) && order.Target == boss->GetGUID());
+                    if (open)
+                        continue;
+                    Order order;
+                    order.Bot = tank->GetGUID();
+                    order.BotName = tank->GetName();
+                    order.Party = groupGuid;
+                    order.Target = boss->GetGUID();
+                    order.TargetEntry = boss->GetEntry();
+                    order.Spell = rule->CastSpell;
+                    order.Tank.Role = TankRole::At;
+                    order.Tank.BossName = boss->GetName();
+                    order.Tank.X = rule->X;
+                    order.Tank.Y = rule->Y;
+                    issue(std::move(order));
+                }
+            }
+
             // A dead tank's open orders end.
             cancelIf([&](Order const& order)
             {
@@ -639,6 +709,8 @@ bool BotTankOrders::GroundStepper::Step(BotInstanceController& controller, Playe
             Creature* nearest = nullptr;
             float margin = 0.0f;
             if (!sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_PARTY_SPREAD_YD))
+                continue;
+            if (BotFloor::StepRefused(tank, x, y, z))
                 continue;
             bestScore = score;
             bx = x, by = y, bz = z;

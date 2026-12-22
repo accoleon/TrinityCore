@@ -17,6 +17,12 @@ include _kits/kick.dsl 1766 6
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
+# Cloak of Shadows takes a magic debuff that would cost 60 percent or more of the rogue's health off it at once: one application
+# fewer for the healer's cure, which the dispel plan spends on another bearer meanwhile
+# (`BotDispelPlan::Config::SelfCureLossPct`). Held for a raid damage window that needs it.
+when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224
+# Shiv 5938 on an enraged enemy in melee reach: it removes the enrage.
+include _kits/soothe_enrage.dsl 5938
 # step 2: 2823 Deadly Poison
 include _kits/buff.dsl 2823 13
 # step 3: 381664 Amplifying Poison

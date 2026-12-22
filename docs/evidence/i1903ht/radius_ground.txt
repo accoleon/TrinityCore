@@ -1,0 +1,76 @@
+cells 107202, height queries 233553, walkable 54991
+
+== the way to each route pull: yards walked from the pull before to within 30 yd of it, round every unpulled creature; '-' no way
+   (n): creatures that reach the start already, left out of that way
+pull | r8.5 | r16.5 | r18.5 | r23.5 | off route and patrols
+   1 | - | - | - | - | 0 of its 2 walk
+   2 | 48 | 48 | 48 | 48 | 2 of its 2 walk
+   3 | 25 | 25 | 25 | 25 | 0 of its 1 walk
+   4 | 30 (1) | 30 (1) | 30 (1) | 34 (1) | 0 of its 3 walk
+   5 | 116 | - | - | - (1) | 0 of its 5 walk
+   6 | 51 | 51 | 52 | - | 1 of its 1 walk
+   7 | 34 | 36 (2) | 36 (2) | 230 (2) | 1 of its 1 walk
+   8 | 14 | 14 | 14 | 14 | 0 of its 2 walk
+   9 | 14 | 14 | 14 (1) | 14 (1) | 0 of its 1 walk
+  10 | 148 | 191 | 197 | 208 | 0 of its 5 walk
+  11 | 62 | 62 | 62 | 62 | 0 of its 8 walk
+  12 | 36 | 36 | 36 | 36 | 1 of its 4 walk
+  13 | 286 | 314 | 320 | 330 | 0 of its 3 walk
+  14 | 20 | 20 (1) | 20 (1) | 20 (1) | 0 of its 3 walk
+  15 | 22 | 22 | 22 | 22 (1) | 0 of its 1 walk
+  16 | - | - | - | - | 0 of its 15 walk
+  17 | 0 | 0 | 0 | 0 | 0 of its 2 walk
+  18 | 173 | 187 | - | - | 0 of its 6 walk
+  19 | 37 | 37 | 37 | 37 | 0 of its 2 walk
+  20 | 39 | 39 | 40 | 40 | 1 of its 10 walk
+  21 | 92 | 92 | 92 | 92 | 0 of its 8 walk
+  23 | - | - | - | - | 0 of its 3 walk
+  24 | 22 | 22 | 22 | 22 | 0 of its 1 walk
+  25 | 42 | 42 | 42 | 42 | 0 of its 4 walk
+  26 | - | - | - | - | 0 of its 5 walk
+  27 | 10 | 10 | 10 | 10 | 0 of its 8 walk
+  28 | - | - | - | - | 0 of its 1 walk
+
+== ways lost: pull, radius, the creatures the way with the fewest taken yards passes within the radius of (entry, guid, its pull, steps of 2 yd)
+pull 5 r16.5: 241814 528 pull 8 x8, 241814 539 pull - x2
+pull 5 r18.5: 241814 528 pull 8 x10, 241816 500 pull 8 x9, 241814 539 pull - x5
+pull 18 r18.5: 241808 022 pull - x5, 241808 031 pull - x3, 241874 033 pull - x2
+pull 5 r23.5: 241816 500 pull 8 x18
+pull 6 r23.5: 241816 500 pull 8 x9
+pull 18 r23.5: 241808 031 pull - x14, 241874 032 pull - x13, 241874 033 pull - x11
+
+== stands: unpulled standing creatures within each radius, in sight
+first gather, guide stand (chain 12), pulls 1-4 and 8 drawn: (4303,-5033) r8.5=0 r16.5=1 r18.5=1 r23.5=1 | 241814 539 pull - 9 yd
+first gather, moved stand, pulls 1-4 and 8 drawn: (4313,-5033) r8.5=0 r16.5=0 r18.5=1 r23.5=1 | 241814 539 pull - 17 yd
+first gather, moved stand, pulls 1-3 and 8 drawn (bound 8): (4313,-5033) r8.5=0 r16.5=0 r18.5=1 r23.5=1 | 241814 539 pull - 17 yd
+route pulls 10-12, last pack (chain 21): (4130,-5124) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+route pull 16 (chain 51): (4258,-5450) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+route pull 18 (chain 61): (4405,-5532) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+route pull 21 (chain 81): (4518,-5298) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 1: (4267,-5003) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 2: (4343,-5018) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 3: (4317,-5065) r8.5=1 r16.5=1 r18.5=1 r23.5=1 | 241816 500 pull 8 4 yd
+centre of pull 4: (4259,-5051) r8.5=0 r16.5=0 r18.5=0 r23.5=1 | 245855 518 pull - 21 yd
+centre of pull 5: (4315,-5117) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 6: (4290,-5045) r8.5=0 r16.5=2 r18.5=2 r23.5=2 | 241814 528 pull 8 9 yd, 241814 539 pull - 11 yd
+centre of pull 7: (4297,-5108) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 8: (4307,-5057) r8.5=0 r16.5=0 r18.5=1 r23.5=1 | 241814 539 pull - 18 yd
+centre of pull 9: (4280,-5091) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 10: (4195,-5063) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 11: (4148,-5144) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 12: (4142,-5073) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 13: (4309,-5173) r8.5=0 r16.5=1 r18.5=1 r23.5=1 | 241814 591 pull 15 10 yd
+centre of pull 14: (4265,-5151) r8.5=0 r16.5=0 r18.5=0 r23.5=1 | 245855 593 pull - 22 yd
+centre of pull 15: (4307,-5181) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 16: (4236,-5465) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 17: (4249,-5490) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 18: (4325,-5620) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 19: (4387,-5591) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 20: (4465,-5522) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 21: (4498,-5359) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 23: (4619,-4894) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 24: (4671,-4889) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 25: (4740,-4881) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 26: (4814,-4869) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 27: (4872,-4863) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 
+centre of pull 28: (4986,-4846) r8.5=0 r16.5=0 r18.5=0 r23.5=0 | 

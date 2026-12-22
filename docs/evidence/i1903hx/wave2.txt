@@ -1,0 +1,57 @@
+| | va | vb | vc | vd | ve | vf | median |
+|---|---|---|---|---|---|---|---|
+| window s | 209.0 | 230.3 | 360.0 | 191.2 | 205.4 | 163.6 | 207.2 |
+| pull 5 dead | yes | yes | no (2/5) | yes | yes | yes |  |
+| creatures engaged | 20 | 22 | 24 | 19 | 20 | 20 | 20 |
+| woken outside the plan | 3 | 1 | 1 | 3 | 3 | 3 | 3 |
+| gathers: creatures at begin | 9 | 9 8 | 9 8 | 9 | 9 | 9 7 |  |
+| gathers: fighting at stand | 8 | 8 8 | 6 8 | 9 | 6 | 6 6 |  |
+| stands at key s | 17 | 18 147 | 16 99 | 18 | 16 | 16 118 |  |
+| gather seconds to stand | 9 | 10 18 | 7 12 | 10 | 8 | 8 6 |  |
+| pull.chain skip | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain defer | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain stop | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 0 | 0 | 0 | 0 | 0 | 7 | 0 |
+| pull.chain stand_moved | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 1 | 0 | 0 | 1 | 1 | 0 | 0.5 |
+| way.round round | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| way.round trail | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| way.round hold | 0 | 0 | 5 | 0 | 3 | 0 | 0 |
+| way.round gave_up | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| move_refused rows | 18 | 29 | 32 | 16 | 36 | 16 | 23.5 |
+| patrol_stand no_spot | 58 | 34 | 53 | 62 | 60 | 54 | 56 |
+| deaths | 0 | 1 | 5 | 0 | 0 | 0 | 0 |
+
+woken outside the plan: by whom and how
+  member spell: 8
+  member came near: 3
+  tank came near: 2
+  tank spell: 1
+  spells: {'spell 1306639': 7, 'spell 1822': 1, 'spell 1301418': 1}
+  creatures: 6 Spirit of Hunger 11000504, 4 Thornclaw Gatherer 11000508, 4 Earthwhisper Tender 11000528
+    va 24s Thornclaw Gatherer 11000508 member spell 1306639
+    va 24s Earthwhisper Tender 11000528 member spell 1306639
+    va 74s Spirit of Hunger 11000504 member spell 1306639
+    vb 70s Spirit of Hunger 11000504 tank came near
+    vc 63s Spirit of Hunger 11000504 member came near
+    vd 24s Thornclaw Gatherer 11000508 member spell 1306639
+    vd 24s Earthwhisper Tender 11000528 member spell 1306639
+    vd 77s Spirit of Hunger 11000504 member spell 1822
+    ve 60s Spirit of Hunger 11000504 tank spell 1301418
+    ve 66s Thornclaw Gatherer 11000508 member came near
+    ve 66s Earthwhisper Tender 11000528 member came near
+    vf 24s Thornclaw Gatherer 11000508 member spell 1306639
+    vf 24s Earthwhisper Tender 11000528 member spell 1306639
+    vf 61s Spirit of Hunger 11000504 tank came near
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=1 median 20.6 quartiles 20.6-20.6 max 20.6
+  standing, outside the plan: n=1 median 20.6 quartiles 20.6-20.6 max 20.6
+  walking: n=4 median 15.2 quartiles 15.2-22.1 max 22.1
+  by 4 yd band: {20: 1}
+    vb 15.2 Spirit of Hunger 11000504 tank outside walks
+    vc 13.3 Spirit of Hunger 11000504 member outside walks
+    vd 22.1 Thornclaw Gatherer 11000473 tank in pack walks
+    ve 20.6 Earthwhisper Tender 11000528 tank outside 
+    vf 15.2 Thornclaw Gatherer 11000473 tank in pack walks

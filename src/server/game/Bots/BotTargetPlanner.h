@@ -40,17 +40,28 @@
 ///     the phase and stops the adds that rise while it lives), a walking add gets at most `MaxPerAddWhileFocusAdd`;
 ///   * a priority add standing away from the bosses (more than `MeleeAddGapYd` between its body and every damageable boss's
 ///     body) while a boss takes damage and the adds are no shield of it is the focus of the ranged dealers only: the melee
-///     dealers stay on the bosses, split as below;
+///     dealers stay on the bosses, split as below. With no living ranged dealer that reaches it, it is every dealer's focus;
 ///   * every other dealer stays on the focus; while the focus is a boss and other bosses of the encounter stand within
 ///     `BossSplitGapYd` of it (their bodies, so one melee spot and one area spell reach them all), the dealers are split
 ///     between those bosses by damage rate in proportion to each boss's health left, so they die together and every
 ///     area spell lands on all of them. A dealer keeps its boss while its boss's rate stays within `BossSplitTolerance`
 ///     of its share; the healers take the one with the most health left;
+///   * a creature carried into the boss's pull (`Carried`, a guide's `route ... into BOSS`) dies to the cleave of the dealers that
+///     strike the boss: at +21 to +25 the dealers name the boss in nearly every cast but their interrupts, and the pack dies in the
+///     order of its health. A dealer that does not reach the boss strikes the first carried creature it reaches (the guide's
+///     `carry_kill` order), every dealer does while no boss takes damage and no priority add lives. A carried caster that
+///     stands more than `CarriedGuardGapYd` from the bosses, out of that cleave, is a guard caster while no priority add lives;
 ///   * a unit that takes no damage now has a hold order for the dealers with no other target.
 /// A trash fight (`Party::Trash`, no encounter engaged) has only the guide's kill-first creatures that fight the party, as
-/// priority adds: every dealer takes the first, the tank only while it tanks nothing else, the healers keep healing; and
+/// priority adds: every dealer takes the first it reaches, the tank only while it tanks nothing else, the healers keep healing. A
+/// creature away from the tank's stack (`Enemy::Away`) ranks after the ones in it, unless the health its casts take from the party
+/// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
+/// whose repeated cast takes health is left to the area damage for one finished cast: it gets only as many dealers as that damage is
+/// short of having it dead before the second one (`Enemy::SecondCastSec`), before any guard is given, and they stay until it is dead.
+/// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
-/// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus.
+/// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
+/// from the tank (`Enemy::Escorts`) is given that many kickers, melee or ranged, before the other guards and out of their count.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
 /// for `RetryHoldMs`, and its slot on an add goes to the next candidate as a reassignment. The order's outcome is the
@@ -72,7 +83,7 @@ namespace BotTargetPlan
     using BotOrder::Reason;
     using BotOrder::TargetRole;
 
-    enum class UnitKind : uint8 { Boss, Priority, Walking, Guard };
+    enum class UnitKind : uint8 { Boss, Priority, Walking, Guard, Carried };
 
     /// One enemy of the engaged encounter.
     struct Enemy
@@ -81,7 +92,7 @@ namespace BotTargetPlan
         uint32 Entry = 0;
         std::string Name;
         UnitKind Kind = UnitKind::Boss;
-        int32 Rank = 0;                 // the priority add's `idx` (the boss: 0)
+        int32 Rank = 0;                 // the priority add's `idx`, the carried creature's place in the kill order (the boss: 0)
         uint64 SpawnOrder = 0;          // its guid counter: the one summoned first is lower
         uint64 Health = 0;
         uint64 MaxHealth = 0;
@@ -90,9 +101,28 @@ namespace BotTargetPlan
         float X = 0.0f;
         float Y = 0.0f;
         float CombatReach = 0.0f;
+        bool Away = false;              // Priority on trash: outside the cleave of the tank's stack
+        bool Prison = false;            // it holds a member until it is dead: worth the walk wherever it stands, never Away
+        float StackArrivalSec = -1.0f;  // Away: seconds until the tank has the stack at it (negative: it does not go there)
+        // The enemy's repeated cast that lowers every member's health while the caster lives (none: 0).
+        float CastLossPct = 0.0f;       // the share of a member's maximum health one finished cast takes
+        float CastPeriodSec = 0.0f;     // the time from one finished cast to the next
+        float NextCastSec = 0.0f;       // until the next one finishes
+        uint32 CastMaxStacks = 1;       // how many finished casts are on a member at once
+        float SecondCastSec = 0.0f;     // beside a priority enemy: until the second cast it finishes, or the next after that (0: every
+                                        // dealer strikes it)
+        float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
+        float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
+        bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control
+        uint8 Escorts = 0;              // Guard: it stands off from the tank, and this many kickers bring it in (`BotCasterEscort`)
         ObjectGuid Handler;             // Guard: the only member given it (a stand's tagger for a caster outside the
                                         // stand's pack); empty: the nearest melee member with an interrupt
     };
+
+    /// The rank of the prison round a member among the priority creatures, whose own rank is \a shared: the tank's before every
+    /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
+    /// casts next lands on the members still held.
+    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared) { return tank ? -2 : healer ? -1 : shared; }
 
     /// One enemy a dealer reaches, and how.
     struct Reach
@@ -116,7 +146,9 @@ namespace BotTargetPlan
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared, confused or pacified
         bool Ranged = false;
+        bool Rooted = false;            // it cannot walk: it strikes what it reaches from where it stands
         bool Kicks = false;             // it has an interrupt
+        uint32 KickLeftMs = 0;          // its cooldown left
         float RatePerSec = 0.0f;        // its measured damage a second in this fight (0: not measured yet)
         std::vector<Reach> Reaches;     // every enemy of the encounter, with its distance
     };
@@ -129,6 +161,8 @@ namespace BotTargetPlan
         bool AddShield = false;         // the encounter's priority adds shield its boss (`shield` aura): every dealer takes them
         bool Trash = false;             // no encounter: the enemies are the guide's kill-first creatures fighting the party
                                         // (priority adds by their place in the guide); the healers are not ordered
+        bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
+        uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
         std::vector<Enemy> Enemies;
         std::vector<Dealer> Dealers;
 
@@ -158,8 +192,27 @@ namespace BotTargetPlan
         float BossSplitTolerance = 0.1f; // a boss's dealers move only while its damage rate is off its share by this much of the whole
         float MeleeAddGapYd = 10.0f;    // a priority add whose body lies farther than this from every boss's body that takes damage
                                         // is the ranged dealers' focus; the melee dealers stay on those bosses (no `AddShield`)
+        float CarriedGuardGapYd = 10.0f; // a carried caster's body this far from every boss's body is out of the boss's cleave
         uint32 KeepMs = 60000;          // a closed record stays this long
+        /// `WorthWalk`: a dealer's run speed and its walk inside the stack; the dealers' damage their target takes is this many
+        /// enemies' worth (cleave takes the rest: the share is this over the enemies fought, 1 at most); the health a fight a second
+        /// longer costs a member for each enemy fought, percent of its maximum. Both from the +24 Den of Nalorakk parties.
+        float RunYdPerSec = 7.0f;
+        float StackWalkSec = 1.0f;
+        float FocusEnemies = 1.4f;
+        float FightLossPctPerEnemySec = 0.3f;
+        float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
+        float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
     };
+
+    /// The health (percent of a member's maximum) the finished casts of \a enemy hold off a member when it lives \a liveSec more: the
+    /// mean over lives of 0.7 to 1.3 times that (a kill's time is known no better).
+    float CastHarmPct(Enemy const& enemy, float liveSec);
+    /// Whether a dealer walks \a walkSec to \a enemy, away from the stack, now, to have it dead \a killSec later: the health its casts
+    /// take until then, and what the damage missing from the stack costs by lengthening the fight with \a fighting enemies, against
+    /// its casts when it is killed after \a waitSec. \a arrivalSec: until the tank brings the stack to it (negative: never), the
+    /// walk back is saved then.
+    bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, Config const& config);
 
     /// What the strategy choice reads (see `ChooseStrategy`). Percentages are of a member's maximum health.
     /// The raid's health over a projected fight, every quantity a share of a member's maximum health (the raid's mean
@@ -297,10 +350,21 @@ namespace BotTargetPlan
         bool Replaced = false;
     };
 
+    /// The health one enemy of a trash fight loses.
+    struct Watched
+    {
+        uint32 SinceMs = 0;             // first seen
+        uint32 AtMs = 0;                // the last sample
+        uint64 Health = 0;
+        float LossPerSec = 0.0f;        // over the last seconds
+    };
+
     struct State
     {
         std::vector<Refusal> Refusals;                  // bot-state: owner State
         std::vector<ObjectGuid> Parties;                // bot-state: owner State
+        std::map<ObjectGuid, Watched> Enemies;          // bot-state: owner State
+        std::map<ObjectGuid, ObjectGuid> Priority;      // bot-state: owner State - party -> its stand's priority enemy
     };
 
     /// The target records of a board.
@@ -315,6 +379,8 @@ namespace BotTargetPlan
 
         /// The open order \a bot holds (null: none).
         Order const* OpenOrderOf(ObjectGuid bot) const;
+        /// Whether a member holds an open order of \a role on \a target.
+        bool HasOpen(ObjectGuid target, TargetRole role) const;
         /// The executor's report: \a bot's open order \a id has \a damage dealt to its target so far.
         void ReportDamage(uint64 id, uint64 damage, uint32 nowMs);
         /// The executor's answer (`Reason::None`: accepted).
@@ -326,6 +392,11 @@ namespace BotTargetPlan
         /// Applies a plan: orders kept as they are, closes the ones the plan no longer has (their outcome from the
         /// damage), issues the new ones. A party not in \a snapshot has its orders closed.
         void Commit(Snapshot const& snapshot, std::vector<Order> const& plan, Config const& config);
+        /// A sample of \a enemy's \a health; what is known of it. An enemy without a sample for ten seconds is forgotten.
+        Watched Watch(ObjectGuid enemy, uint64 health, uint32 nowMs);
+        /// The priority enemy \a party strikes since the last plan (empty: none), and the one it strikes from this one on.
+        ObjectGuid PriorityOf(ObjectGuid party) const;
+        void SetPriority(ObjectGuid party, ObjectGuid enemy);
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
 
@@ -342,6 +413,10 @@ namespace BotTargetPlan
     /// a refused dealer's place, `Replaces` and `Attempt` set.
     std::vector<Order> Plan(Snapshot const& snapshot, Lane const& lane, Config const& config);
 
+    /// The carried creatures of \a party that take damage, in the order they are struck.
+    std::vector<Enemy const*> CarriedOf(Party const& party);
+    /// Whether carried \a enemy needs a guard: a caster out of the cleave on the bosses, and no priority add to kill first.
+    bool NeedsGuard(Party const& party, Enemy const& enemy, float gapYd);
     /// The focus of \a party (null: none takes damage).
     Enemy const* FocusOf(Party const& party);
     /// The bosses that share the dealers with the focus boss (`BossSplitGapYd`), the focus among them; empty when fewer than two.

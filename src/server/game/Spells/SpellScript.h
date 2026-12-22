@@ -886,6 +886,9 @@ public:
     // returns: Unit which was selected as an explicit spell target or NULL if there's no target
     Unit* GetExplTargetUnit() const;
 
+    // adds a unit to the targets of the effects in effectMask; valid in the target selection hooks only
+    void AddUnitTarget(Unit* target, uint32 effectMask);
+
     // returns: GameObject which was selected as an explicit spell target or NULL if there's no target
     GameObject* GetExplTargetGObj() const;
 

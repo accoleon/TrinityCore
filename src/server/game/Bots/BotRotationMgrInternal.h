@@ -24,7 +24,13 @@
 #include "BotRotationMgr.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
+#include "BotInstanceController.h"
+#include "BotResourcePlanner.h"
+#include "BotTakenDamage.h"
 #include "BotTimeline.h"
+#include "Creature.h"
+#include "SpellInfo.h"
+#include "Unit.h"
 #include <array>
 #include <mutex>
 #include <string>
@@ -92,7 +98,7 @@ namespace BotRotationDsl
         G_DamageTakenPct, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
-        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_HasMyAura, G_AuraStacks, G_EffectValue, G_FindAura,
+        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_HasMyAura, G_AuraStacks, G_AuraCharges, G_EffectValue, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies,
         G_EnemyWithoutMyAura, G_BossMissingMyAura,
@@ -114,7 +120,7 @@ namespace BotRotationDsl
         G_CdRemaining, G_ReadyMs, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
-        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_PullGather, G_StandMs, G_PackStacked, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_BossFight, G_KeystoneRunning, G_BossReserve, G_PrePullOpener, G_PrePullTarget, G_PetGuid, G_PetHpPct,
+        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_PullGather, G_StandMs, G_InterruptsShort, G_PackStacked, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_PotionWaitsForLust, G_BurstWaitsForStand, G_BossFight, G_KeystoneRunning, G_EncounterInProgress, G_BossReserve, G_PrePullOpener, G_PrePullTarget, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges, G_InFlight, G_AreaTriggerActive,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
@@ -134,7 +140,7 @@ namespace BotRotationDsl
         G_ElemRemainingMs,
         // element fields (the `party_members` and `own_auras` elements)
         G_ElemMana, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
-        G_ElemDispellable,
+        G_ElemDispellable, G_ElemDispellableDot,
         // `role` and `is_casting` are element fields too (`party_members` carries both): the name
         // maps to the element kind and `GateValue` answers the bot's own value with no element,
         // exactly like `max_hp`/`G_ElemMaxHp`. Without this a `role`/`is_casting` inside
@@ -148,16 +154,30 @@ namespace BotRotationDsl
         G_SelfDeadly, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
         // The party's projected health loss and the attackers walking in (`BotRotationMgr::PartyIncomingPct`, `PackArrivals`),
         // and a `party_members` element's projection (`projected_hp_pct`, `projected_loss_pct(ms)`)
-        G_PartyIncomingPct, G_PackArrivals, G_ElemProjectedHpPct, G_ElemProjectedLossPct,
+        G_PartyHitMs, G_PartyIncomingPct, G_PartyTakenPct, G_PartyLostPct, G_PackArrivals, G_ElemProjectedHpPct, G_ElemProjectedLossPct,
         G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed,
         // An encounter's raid damage event the healers' raid cooldowns answer (BotEncounter::RaidCooldownWindow)
         G_RaidCooldownWindow,
+        // Milliseconds to the next raid damage window of an engaged boss (BotRotationMgr::RaidDamageMs)
+        G_RaidDamageMs, G_KeystoneStartMs,
+        // Milliseconds to the next heavy boss cast at the bot as its victim (BotRotationMgr::TankHitMs)
+        G_TankHitMs,
+        // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)
+        G_ReflectableThrowMs,
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
         G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget,
         // The controller's dispel order the bot holds (accepted, unfired): 1, its spell and the member to dispel
         G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget,
+        // The enemy a spell of the bot's takes the enrage off now, as the party's removals are shared out
+        G_EnrageTarget,
+        // Another living member near the bot knows the spell
+        G_PartyKnows,
         // The controller's group cooldown order the bot holds (accepted, unfired): its spell
-        G_AssignedGroupCooldownSpell
+        G_AssignedGroupCooldownSpell,
+        // The rule's own defensive is held for the party's next raid damage window (BotRotationMgr::DefensiveHeldForWindow)
+        G_DefensiveHeld,
+        // The periodic damage already on the bot, counted to its end or its expected dispel (BotRotationMgr::AuraLossOf)
+        G_AuraLossPct, G_AuraLowestPct
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
@@ -214,6 +234,19 @@ namespace BotRotationDetail
     /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose
     /// recovery is no longer than a global cooldown).
     uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot);
+
+    /// The cooldown \a bot has on \a info with its talents' and items' cooldown modifiers, 0 for a spell without one.
+    uint32 ModifiedCooldownMs(SpellInfo const* info, Player const* bot);
+
+    /// `raid_cooldown_window` opens this long before the window of a cast in progress, so a stance or a shield stands at its hit.
+    constexpr uint32 BOT_RAID_WINDOW_LEAD_MS = 1500;
+
+    /// The time until \a player can cast \a info again: its cooldown or, with no charge left, its next charge; 0 when ready.
+    uint32 ReadyInMs(Player const* player, SpellInfo const* info);
+
+    /// The defensives of \a spells the member knows: when each is ready, how long it lasts and recovers (its charge included)
+    /// and until when it stands on the member.
+    std::vector<BotDefensivePlan::Defensive> OwnDefensivesOf(Player const* member, std::vector<uint32> const& spells, uint32 nowMs);
     // True when a targeting-interference aura (SPELL_AURA_INTERFERE_ENEMY_TARGETING / _ALL_TARGETING) on \a bot or
     // on \a target refuses \a bot's non-melee casts at \a target (`BotAI::InterferenceRefuses`): a friendly
     // heal or buff selector skips such a member like one out of range or line of sight.
@@ -275,17 +308,55 @@ namespace BotRotationDetail
     /// periodic trigger of a hit.
     bool CarriesDamage(SpellEffectInfo const& effect);
     bool IsAreaTarget(SpellImplicitTargetInfo const& target);
-    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false,
+    /// \a damage of \a caster's \a info (its \a effect) as it lands on \a member before absorbs and before the member's passing
+    /// damage taken auras (`BotTakenRule`): its innate damage taken modifiers, Versatility, area avoidance and armor, as the core
+    /// applies them to a hit or a periodic tick.
+    float DamageTakenBy(Unit* member, Unit* caster, SpellInfo const* info, SpellEffectInfo const& effect, float damage, DamageEffectType type);
+    /// The \a share a script's own protection will leave of \a info's hit on \a member \a inMs from now
+    /// (`UpcomingCast::DamageShare`); 1 when the protection stands then as a mechanic's damage taken aura, which
+    /// `BotTakenDamage::CurveOf` counts.
+    float ScriptShareLeft(Unit const* member, SpellInfo const* info, float share, uint32 inMs);
+    /// One hit of \a caster's \a info on \a member before absorbs and before the member's passing damage taken auras; the
+    /// caller multiplies it by the share they leave when the hit is taken.
+    float UnreducedHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false,
         uint32 damageSplit = 1);
+    /// The same as the member will take it \a inMs from now: a cast's hit takes the reductions as the cast ends (its launch),
+    /// whatever its missile's flight.
+    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, uint32 inMs,
+        bool skipLearned = false, uint32 damageSplit = 1);
+    /// One melee swing of \a enemy on \a member from its weapon damage, before absorbs and the member's passing damage taken auras.
+    float UnreducedSwingDamage(Unit* enemy, Unit* member);
+    /// The damage of \a span's window on \a member, with the reductions that stand over its hits.
+    float SpanDamageOn(Unit* member, BotCooldownBoard::UpcomingSpan const& span, uint32 nowMs);
+
+    /// \a member's whole-fight plan of \a defensives over its party's raid damage windows (\a raid) and throw windows whose whole
+    /// damage would take \a member's whole health (`BotDefensivePlan::PlanFight`).
+    std::vector<BotDefensivePlan::FightUse> FightPlanOf(Player* member, std::vector<BotCooldownBoard::ThrowWindow> const& windows,
+        std::vector<BotCooldownBoard::UpcomingSpan> const& raid,
+        std::vector<BotDefensivePlan::Defensive> const& defensives, uint32 nowMs);
+    /// The share of the damage the aura of the defensive \a spell takes away.
+    float DefensiveShare(uint32 spell);
+    /// The share of a member's hits that takes its health (applied / (applied + absorbed)), per school kind: a physical hit's (melee,
+    /// bleeds) and another's (the casts, magic ticks), each over \a window, else the member's longer history, else both kinds
+    /// together (a member that took too little yet).
+    std::pair<float, float> HealthSharesOf(BotHealPredict::Window const& window, float maxHealth);
+    /// One tick of \a caster's periodic damage aura \a info on \a member as one stack would deal it now, before absorbs; 0 with no such
+    /// effect. \a periodMs: from tick to tick.
+    float AuraTickDamage(Unit* caster, SpellInfo const* info, Unit* member, uint32& periodMs);
+    /// The kind of the hits a learned cast of \a casterEntry's \a spellId deals: the spell that dealt the most, else \a spellId's own.
+    BotTakenDamage::HitKind LearnedCastKind(uint32 casterEntry, uint32 spellId, Difficulty difficulty);
 
     /// How a predicted cast picks its target, whichever script predicts it (a SmartAI
     /// target type or a boss script's cast call): the one input of the victim classifier below.
     /// PT_CAST_BAR: the cast in progress (its own unit target). PT_AREA: no single target (an area
     /// effect or a caster-centred spell).
     enum PredictTarget : int32 { PT_CAST_BAR = -1, PT_VICTIM = 0, PT_RANDOM, PT_RANDOM_NOT_TOP, PT_AREA };
+    /// The milliseconds \a member needs to walk out of the cone \a info's damage strikes in; 0 when it is no cone, when some of
+    /// its damage is not the cone's, or when the member cannot walk.
+    uint32 ConeLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member, int32 smartTarget, ObjectGuid unitTarget);
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
         ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
-        uint32& damageSplit);
+        uint32& damageSplit, uint32 randomTargets = 1);
 
     /// One cast an engaged enemy's script will start - the event id, its spell, how it
     /// picks its target (a PredictTarget, filled by SmartAI or a boss script alike) and the time to its start.
@@ -294,6 +365,7 @@ namespace BotRotationDetail
         uint32 EventId = 0;
         int32 Target = PT_AREA;
         float MaxDist = 0.0f;       // a random target's range (0: the spell's)
+        uint32 Targets = 1;         // PT_RANDOM: how many different members one cast hits
         uint32 BandPct = 0;         // HEALTH_PCT: the event's upper band
         uint32 Chance = 100;        // the event's own chance, %
         SpellInfo const* Info = nullptr;
@@ -302,6 +374,8 @@ namespace BotRotationDetail
         char const* Source = "";
         float HpPct = 0.0f;         // HEALTH_PCT: the caster's health now
         float DrainPctPerSec = 0.0f;
+        ObjectGuid Unit;            // the one unit the hit lands on (Target PT_CAST_BAR), empty when Target picks it
+        float DamageShare = 1.0f;   // ScriptedCastTimeline::UpcomingCast::DamageShare
         bool InterruptsPrevious = false;    // SmartAI: SMARTCAST_INTERRUPT_PREVIOUS (the cast does not wait for the one in progress)
     };
     uint32 SpellHitDelayMs(Unit const* caster, SpellInfo const* info, Unit const* member, Position const* dest);
@@ -316,8 +390,8 @@ namespace BotRotationDetail
     bool IsCastBarSource(BotTimeline::Entry const& entry);
 
     /// One enemy periodic damage aura effect on a member: a damage, percent damage or leech aura, or a periodic trigger whose
-    /// triggered spell deals a hit (its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member,
-    /// \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
+    /// triggered spell deals a hit (its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member
+    /// before its passing damage taken auras, \a Taken the share they leave over time (`TickAt`), \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
     struct HostilePeriodicTick
     {
         AuraEffect const* Effect = nullptr;
@@ -326,10 +400,19 @@ namespace BotRotationDetail
         float Amount = 0.0f;
         uint32 FirstMs = 0;
         int32 PeriodMs = 0;
-        uint32 Ticks = 0;
+        uint32 Ticks = 0;           // whole ticks
+        float LastShare = 0.0f;     // the partial tick at LastMs, as the aura runs out (0: none)
+        uint32 LastMs = 0;
         bool Physical = false;
         bool Learned = false;
+        BotTakenCurve Taken;
+
+        uint32 TickMs(uint32 k) const { return FirstMs + k * uint32(std::max(1, PeriodMs)); }
+        float TickAt(uint32 k) const { return Amount * Taken.At(TickMs(k)); }
+        float LastTick() const { return LastShare > 0.0f ? Amount * LastShare * Taken.At(LastMs) : 0.0f; }
     };
+    /// The share of \a auraEffect's partial last tick when its aura runs out within \a lookAheadMs, else 0.
+    float LastTickShareWithin(AuraEffect const* auraEffect, uint32 lookAheadMs);
     /// The enemy periodic damage auras on \a member with a tick within \a lookAheadMs.
     void CollectHostilePeriodicTicks(Unit* member, uint32 lookAheadMs, std::vector<HostilePeriodicTick>& out);
     /// Whether \a member carries \a caster's aura of \a spellId with an effect CollectHostilePeriodicTicks counts: the ticks

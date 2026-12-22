@@ -1,0 +1,10 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_21_06_wor
+PASS  2  db  spell_sha_coalescing_water,spell_sha_deluge,spell_sha_healing_wave,spell_sha_resto_cast_time_log == spell_sha_coalescing_water,spell_sha_deluge,spell_sha_healing_wave,spell_sha_resto_cast_time_log  SELECT GROUP_CONCAT(ScriptName ORDER BY ScriptName) FROM spe
+PASS  3  db  11/4112/16/2 == 11/4112/16/2  SELECT CONCAT(SpellFamilyName,'/',SpellFamilyMask1,'/',Spell
+PASS  4  db  65552/17408/2/0 == 65552/17408/2/0  SELECT CONCAT(SpellFamilyMask2,'/',ProcFlags,'/',SpellPhaseM
+PASS  5  db  108280:spell_sha_healing_tide_totem,114942:spell_sha_totem_group_heal,382024:spell_sha_earthliving_heal,403922:spell_sha_poison_cleansing_totem,457481:spell_sha_tidecallers_guard,458357:spell_sha_totem_group_heal == 108280:spell_sha_healing_tide_totem,114942:spell_sha_totem_group_heal,382024:spell_sha_earthliving_heal,403922:spell_sha_poison_cleansing_totem,457481:spell_sha_tidecallers_guard,458357:spell_sha_totem_group_heal  SELECT GROUP_CONCAT(CONCAT(spell_id,':',ScriptName) ORDER BY
+PASS  6  db  383014 == 383014  SELECT Spell FROM creature_template_spell WHERE CreatureID =
+PASS  7  log  0 == 0  spell_sha_(healing_wave|healing_tide_totem|totem_group_heal|
+PASS  8  log  0 == 0  (Spell|spell|SpellId|Id)[: ]+(77472|108280|114942|458357|382
+PASS  9  log  0 == 0  script `spell_sha_
+check: 9 passed, 0 failed

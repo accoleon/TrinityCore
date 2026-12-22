@@ -1,0 +1,18 @@
+== hc2
+REF
+   4 s before a bellow 24 s: Chain Heal 15.0, HST 7.5, Riptide 7.5, Astral Shift 5.0, Surging Totem 5.0, Totemic Projection 5.0, Lightning Bolt 2.5, NS 2.5, Blood Fury 2.5, Healing Wave 2.5, Liquid Luster 2.5, Spirit Link Totem 2.5 | all a minute 65.0
+   a member missing 45% or more 34 s: Chain Heal 19.2, Riptide 12.2, Stormstream Totem 7.0, Unleash Life 7.0, Healing Wave 7.0, Totemic Projection 5.2, Healing Tide Totem 3.5, Spiritwalker's Grace 3.5, NS 3.5, Surging Totem 3.5, Earth Shield 1.7, HST 1.7 | all a minute 78.5
+   any 237 s: Chain Heal 9.4, Riptide 6.8, Flame Shock 4.6, Healing Wave 4.3, Lava Burst 3.0, Lightning Bolt 2.5, Totemic Projection 2.3, HST 2.3, Harpoon 2.3, Surging Totem 2.0, Stormstream Totem 1.8, Unleash Life 1.5 | all a minute 50.1
+OURS
+   4 s before a bellow 152 s: Chain Heal 10.3, HST 9.1, Spirit Link Totem 6.3, Healing Tide Totem 3.2, Astral Shift 2.8, Surging Totem 1.2, Flame Shock 0.8, Lightning Bolt 0.8, Healing Wave 0.4, Totemic Projection 0.4, Stormstream Totem 0.4 | all a minute 35.5
+   a member missing 45% or more 266 s: Chain Heal 16.7, Healing Wave 5.2, Riptide 3.8, Spiritwalker's Grace 3.2, HST 2.7, Spirit Link Totem 1.6, Astral Shift 1.4, Healing Tide Totem 0.9, Stormstream Totem 0.9, Totemic Projection 0.9, Surging Totem 0.9, NS 0.7 | all a minute 39.4
+   any 1122 s: Chain Heal 13.2, Riptide 6.8, HST 4.1, Healing Wave 4.0, Surging Totem 2.6, Stormstream Totem 2.0, Flame Shock 1.8, NS 1.5, Astral Shift 1.4, Lava Burst 1.4, Spirit Link Totem 1.2, Totemic Projection 1.1 | all a minute 44.9
+[('rotation.cast_verified', 600), ('rotation.cast', 519), ('rotation.cast_unverified', 263), ('rotation.cast_refused', 60), ('rotation.engage', 14)]
+half seconds (a member low, healer moving): Counter({(np.False_, False): 1415, (np.True_, False): 396, (np.False_, True): 276, (np.True_, True): 108})
+members at a bellow ref 24 at 95%+ 0.92 under 80% 0.08
+members at a bellow ours, second bellow on 48 at 95%+ 0.96 under 80% 0.0
+== none
+231 71 [('pull ends within 5 s (a death)', 50), ('back over 55% within 3 s without one', 8), ('beyond 40 yd', 6), ('another member low too', 5), ('alone low, healer standing', 2)]
+[(('another member low too', 1064, ''), 8), (('alone low, healer standing', 1064, ''), 2), (('another member low too', 77472, ''), 1), (('another member low too', 61295, ''), 1)]
+== near
+91 Counter({'Feral': 31, 'Outlaw': 24, 'Arms': 23, 'Resto': 13, 'Brew': 9}) tank within 12 yd 0.54 20 yd 0.84 30 0.89 [ 8. 11. 16.]

@@ -1,0 +1,162 @@
+ta 47 330 1 tank ordered (first cast) {'Tank': 5, 'Resto': 118, 'Feral': 57, 'Arms': 69, 'Outlaw': 53}
+ta 53 330 2 tank ordered (later cast) {'Tank': 3, 'Resto': 81, 'Feral': 2, 'Arms': 1, 'Outlaw': 29}
+ta 73 337 1 far ordered (first cast) {'Tank': 16, 'Resto': 8, 'Feral': 12, 'Arms': 10, 'Outlaw': 12}
+tb 43 328 1 far guards and Spirit orders {'Tank': 50, 'Resto': 118, 'Feral': 25, 'Arms': 64, 'Outlaw': 38}
+tb 49 328 2 far guards and Spirit orders {'Tank': 54, 'Resto': 118, 'Feral': 36, 'Arms': 18, 'Outlaw': 24}
+tb 56 328 3 far Spirit first {'Tank': 54, 'Resto': 115, 'Arms': 56, 'Outlaw': 55}
+tb 62 328 4 far guards, others without an order {'Tank': 44, 'Resto': 99, 'Feral': 98, 'Outlaw': 52}
+tb 68 328 5 far no order at all {'Tank': 40, 'Resto': 46, 'Feral': 78}
+tb 74 328 6 far ordered (later cast) {'Tank': 40, 'Resto': 16, 'Feral': 78, 'Arms': 145, 'Outlaw': 147}
+tb 80 328 7 far ordered (later cast) {'Tank': 40, 'Resto': 6, 'Feral': 78, 'Arms': 145, 'Outlaw': 147}
+tb 86 328 8 far ordered (later cast) {'Tank': 40, 'Resto': 17, 'Feral': 78, 'Arms': 145, 'Outlaw': 147}
+tb 75 335 2 tank another Effigy first {'Tank': 5, 'Resto': 44, 'Feral': 118, 'Arms': 185, 'Outlaw': 187}
+tb 81 335 3 tank another Effigy first {'Tank': 5, 'Resto': 41, 'Feral': 118, 'Arms': 185, 'Outlaw': 187}
+tb 87 335 4 tank another Effigy first {'Tank': 5, 'Resto': 34, 'Feral': 118, 'Arms': 185, 'Outlaw': 187}
+tb 145 345 1 far guards, others without an order {'Tank': 24, 'Resto': 40, 'Feral': 39, 'Arms': 6, 'Outlaw': 40}
+tb 151 345 2 tank ordered (later cast) {'Tank': 7, 'Resto': 38, 'Feral': 16, 'Arms': 9, 'Outlaw': 2}
+tb 148 351 1 far guards, others without an order {'Tank': 31, 'Resto': 20, 'Feral': 3, 'Arms': 33, 'Outlaw': 3}
+tb 155 351 2 far guards and Spirit orders {'Tank': 34, 'Resto': 18, 'Feral': 31, 'Arms': 37, 'Outlaw': 36}
+tb 161 351 3 far guards, others without an order {'Tank': 16, 'Resto': 18, 'Feral': 20, 'Outlaw': 24}
+tb 332 493 1 far guards and Spirit orders {'Tank': 79, 'Resto': 18, 'Feral': 27, 'Arms': 41, 'Outlaw': 26}
+tb 345 496 1 tank ordered (first cast) {'Tank': 5, 'Feral': 3, 'Outlaw': 3}
+tb 371 498 1 tank all living dealers on guard orders {'Tank': 4, 'Feral': 1, 'Outlaw': 26}
+tb 377 498 2 tank all living dealers on guard orders {'Tank': 4, 'Feral': 2, 'Outlaw': 14}
+tb 398 499 1 tank ordered (first cast) {'Tank': 8, 'Feral': 5, 'Outlaw': 4}
+tb 483 511 1 far ordered (first cast) {'Tank': 14, 'Resto': 31, 'Feral': 6, 'Arms': 0, 'Outlaw': 22}
+tc 308 391 1 far all dealers on guard orders {'Tank': 43, 'Resto': 4, 'Feral': 25, 'Arms': 27, 'Outlaw': 23}
+tc 314 391 2 far all dealers on guard orders {'Tank': 49, 'Resto': 37, 'Feral': 41, 'Arms': 40, 'Outlaw': 38}
+tc 320 391 3 far all dealers on guard orders {'Tank': 52, 'Resto': 49, 'Feral': 50, 'Arms': 48, 'Outlaw': 39}
+tc 326 391 4 far all living dealers on guard orders {'Tank': 52, 'Resto': 49, 'Feral': 49, 'Outlaw': 44}
+tc 332 391 5 far all living dealers on guard orders {'Tank': 56, 'Resto': 55, 'Feral': 56}
+tc 313 393 1 far all dealers on guard orders {'Tank': 58, 'Feral': 48, 'Arms': 52, 'Outlaw': 50}
+tc 319 393 2 far all dealers on guard orders {'Tank': 64, 'Resto': 60, 'Feral': 60, 'Arms': 59, 'Outlaw': 51}
+tc 325 393 3 far all living dealers on guard orders {'Tank': 63, 'Resto': 60, 'Feral': 59, 'Outlaw': 52}
+tc 334 398 1 tank no order at all {'Tank': 3, 'Resto': 4, 'Feral': 5, 'Arms': 163, 'Outlaw': 184}
+tc 340 398 2 tank no order at all {'Tank': 9, 'Resto': 9, 'Feral': 8, 'Arms': 163, 'Outlaw': 184}
+tc 346 398 3 far no order at all {'Tank': 12, 'Resto': 13, 'Feral': 10, 'Arms': 163, 'Outlaw': 184}
+tc 352 398 4 far no order at all {'Tank': 12, 'Resto': 14, 'Feral': 9, 'Arms': 163, 'Outlaw': 184}
+tc 358 398 5 tank another Effigy first {'Tank': 3, 'Resto': 15, 'Feral': 13, 'Arms': 163, 'Outlaw': 184}
+tc 339 400 1 tank no order at all {'Tank': 6, 'Resto': 14, 'Feral': 5, 'Arms': 159, 'Outlaw': 180}
+tc 345 400 2 tank no order at all {'Tank': 9, 'Resto': 14, 'Feral': 5, 'Arms': 159, 'Outlaw': 180}
+tc 351 400 3 tank no order at all {'Tank': 8, 'Resto': 15, 'Feral': 2, 'Arms': 159, 'Outlaw': 180}
+tc 358 404 1 tank another Effigy first {'Tank': 8, 'Resto': 10, 'Feral': 3, 'Arms': 153, 'Outlaw': 174}
+tc 363 405 1 far ordered (first cast) {'Tank': 13, 'Feral': 10, 'Arms': 148, 'Outlaw': 169}
+tc 392 408 2 far all dealers on guard orders {'Tank': 62, 'Resto': 72, 'Feral': 48, 'Arms': 26, 'Outlaw': 31}
+tc 398 408 3 far all dealers on guard orders {'Tank': 54, 'Resto': 52, 'Feral': 37, 'Arms': 68, 'Outlaw': 2}
+tc 404 408 4 far all dealers on guard orders {'Tank': 41, 'Resto': 45, 'Feral': 42, 'Arms': 58, 'Outlaw': 33}
+tc 410 408 5 far all dealers on guard orders {'Tank': 39, 'Resto': 41, 'Feral': 42, 'Arms': 57, 'Outlaw': 35}
+tc 416 408 6 far all dealers on guard orders {'Tank': 39, 'Resto': 41, 'Feral': 44, 'Arms': 42, 'Outlaw': 38}
+tc 422 408 7 far all dealers on guard orders {'Tank': 37, 'Resto': 31, 'Feral': 38, 'Arms': 38, 'Outlaw': 33}
+tc 428 408 8 far all dealers on guard orders {'Tank': 39, 'Resto': 31, 'Feral': 33, 'Arms': 38, 'Outlaw': 33}
+tc 435 408 9 far all dealers on guard orders {'Tank': 39, 'Resto': 32, 'Feral': 31, 'Arms': 40, 'Outlaw': 31}
+tc 441 408 10 far all dealers on guard orders {'Tank': 39, 'Resto': 39, 'Feral': 38, 'Arms': 41, 'Outlaw': 76}
+tc 447 408 11 far guards and Spirit orders {'Tank': 40, 'Resto': 41, 'Feral': 43, 'Arms': 39, 'Outlaw': 38}
+tc 453 408 12 far Spirit first {'Tank': 39, 'Resto': 40, 'Feral': 50, 'Arms': 50, 'Outlaw': 50}
+tc 459 408 13 far another Effigy first {'Tank': 38, 'Resto': 38, 'Feral': 41, 'Arms': 39, 'Outlaw': 39}
+tc 409 415 1 tank all dealers on guard orders {'Tank': 6, 'Resto': 3, 'Feral': 7, 'Arms': 15, 'Outlaw': 7}
+tc 434 418 1 tank all dealers on guard orders {'Tank': 2, 'Resto': 8, 'Feral': 8, 'Arms': 2, 'Outlaw': 9}
+tc 441 418 2 tank all dealers on guard orders {'Tank': 2, 'Resto': 2, 'Feral': 2, 'Arms': 6, 'Outlaw': 37}
+td 256 384 1 far guards, others without an order {'Tank': 54, 'Resto': 42, 'Feral': 41, 'Arms': 40, 'Outlaw': 49}
+td 262 384 2 far guards, others without an order {'Tank': 54, 'Resto': 48, 'Feral': 49, 'Arms': 52, 'Outlaw': 80}
+td 268 384 3 far guards, others without an order {'Tank': 56, 'Resto': 50, 'Feral': 55, 'Arms': 51, 'Outlaw': 59}
+td 274 384 4 far guards and Spirit orders {'Tank': 55, 'Resto': 50, 'Feral': 54, 'Arms': 52, 'Outlaw': 59}
+td 280 384 5 far guards, others without an order {'Tank': 50, 'Resto': 54, 'Feral': 54, 'Arms': 55, 'Outlaw': 56}
+td 286 384 6 far guards, others without an order {'Tank': 52, 'Resto': 55, 'Feral': 53, 'Arms': 55, 'Outlaw': 55}
+td 293 384 7 far guards, others without an order {'Tank': 50, 'Resto': 48, 'Feral': 50, 'Arms': 49, 'Outlaw': 49}
+td 299 384 8 far guards and Spirit orders {'Tank': 49, 'Resto': 40, 'Feral': 49, 'Arms': 52, 'Outlaw': 40}
+td 305 384 9 far Spirit first {'Tank': 40, 'Resto': 40, 'Feral': 45, 'Arms': 40, 'Outlaw': 45}
+td 311 384 10 far another Effigy first {'Tank': 46, 'Resto': 31, 'Feral': 45, 'Arms': 40, 'Outlaw': 45}
+td 317 384 11 far ordered (later cast) {'Tank': 44, 'Resto': 31, 'Feral': 47, 'Arms': 9, 'Outlaw': 47}
+td 323 384 12 far ordered (later cast) {'Resto': 31, 'Feral': 12, 'Arms': 1, 'Outlaw': 3}
+td 261 386 1 tank ordered (first cast) {'Tank': 3, 'Resto': 13, 'Feral': 7, 'Arms': 2, 'Outlaw': 31}
+td 312 405 1 tank another Effigy first {'Tank': 9, 'Resto': 16, 'Feral': 8, 'Arms': 8, 'Outlaw': 8}
+td 368 418 1 far ordered (first cast) {'Tank': 17, 'Resto': 9, 'Feral': 1, 'Arms': 2, 'Outlaw': 152}
+td 390 424 1 tank ordered (first cast) {'Tank': 3, 'Resto': 7, 'Feral': 3, 'Arms': 4, 'Outlaw': 12}
+td 392 426 1 tank ordered (first cast) {'Tank': 3, 'Resto': 14, 'Feral': 9, 'Arms': 11, 'Outlaw': 9}
+td 666 479 1 tank ordered (first cast) {'Tank': 4, 'Resto': 2, 'Feral': 1, 'Arms': 1, 'Outlaw': 2}
+te 311 399 1 tank ordered (first cast) {'Tank': 3, 'Resto': 14, 'Feral': 5, 'Arms': 3, 'Outlaw': 6}
+te 411 398 1 tank ordered (first cast) {'Tank': 3, 'Resto': 23, 'Arms': 17, 'Outlaw': 9}
+te 417 398 2 tank all living dealers on guard orders {'Tank': 5, 'Resto': 10, 'Arms': 10, 'Outlaw': 4}
+te 423 398 3 tank all living dealers on guard orders {'Tank': 3, 'Resto': 6, 'Arms': 23, 'Outlaw': 1}
+te 435 425 1 tank all living dealers on guard orders {'Tank': 3, 'Resto': 8, 'Arms': 4, 'Outlaw': 4}
+te 462 431 1 tank ordered (first cast) {'Tank': 8, 'Resto': 10, 'Arms': 3, 'Outlaw': 1}
+tf 225 368 1 tank ordered (first cast) {'Tank': 6, 'Resto': 19, 'Feral': 3, 'Arms': 5, 'Outlaw': 3}
+ua 104 340 1 tank ordered (first cast) {'Tank': 5, 'Resto': 6, 'Feral': 4, 'Arms': 6, 'Outlaw': 9}
+ua 312 381 1 tank ordered (first cast) {'Tank': 6, 'Resto': 6, 'Feral': 3, 'Outlaw': 2}
+ua 318 381 2 tank all living dealers on guard orders {'Tank': 6, 'Resto': 7, 'Feral': 34, 'Outlaw': 5}
+ua 336 384 1 tank all living dealers on guard orders {'Tank': 2, 'Resto': 2, 'Feral': 8, 'Outlaw': 3}
+ua 342 384 2 tank all living dealers on guard orders {'Tank': 6, 'Resto': 11, 'Feral': 6, 'Outlaw': 6}
+ua 348 384 3 tank all living dealers on guard orders {'Tank': 6, 'Resto': 7, 'Feral': 6, 'Outlaw': 5}
+ua 361 390 1 far all living dealers on guard orders {'Tank': 10, 'Resto': 6, 'Feral': 7, 'Outlaw': 6}
+ua 367 390 2 far all living dealers on guard orders {'Tank': 11, 'Resto': 6, 'Feral': 7, 'Outlaw': 8}
+ua 387 394 1 tank ordered (first cast) {'Tank': 5, 'Resto': 5, 'Feral': 3, 'Outlaw': 3}
+ua 394 394 2 tank ordered (later cast) {'Tank': 5, 'Resto': 7, 'Feral': 2, 'Outlaw': 3}
+ua 414 398 1 tank ordered (first cast) {'Tank': 3, 'Resto': 13, 'Feral': 2, 'Arms': 225, 'Outlaw': 2}
+ua 474 412 1 tank ordered (first cast) {'Tank': 3, 'Resto': 31, 'Feral': 2, 'Arms': 2, 'Outlaw': 71}
+ua 501 418 1 tank ordered (first cast) {'Tank': 3, 'Resto': 27, 'Feral': 4, 'Arms': 2, 'Outlaw': 38}
+ub 149 344 1 tank ordered (first cast) {'Tank': 3, 'Resto': 9, 'Feral': 4, 'Arms': 3, 'Outlaw': 2}
+ub 155 344 2 tank ordered (later cast) {'Tank': 6, 'Arms': 2}
+ub 174 349 1 tank ordered (first cast) {'Tank': 3, 'Resto': 24, 'Feral': 3, 'Arms': 4, 'Outlaw': 16}
+ub 180 349 2 tank ordered (later cast) {'Tank': 3, 'Resto': 24, 'Feral': 3, 'Arms': 4, 'Outlaw': 17}
+ub 611 531 1 tank ordered (first cast) {'Tank': 2, 'Resto': 108, 'Feral': 3, 'Arms': 1, 'Outlaw': 104}
+ub 666 542 1 tank ordered (first cast) {'Tank': 3, 'Resto': 29, 'Feral': 3, 'Arms': 3, 'Outlaw': 2}
+uc 123 340 1 far ordered (first cast) {'Tank': 62, 'Resto': 99, 'Feral': 23, 'Arms': 29}
+uc 129 340 2 far Spirit first {'Tank': 29, 'Resto': 99, 'Feral': 101, 'Arms': 36, 'Outlaw': 99}
+uc 178 340 10 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 43, 'Outlaw': 47}
+uc 184 340 11 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 43, 'Outlaw': 43}
+uc 190 340 12 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 197 340 13 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 203 340 14 far no order at all {'Tank': 73, 'Resto': 49, 'Feral': 53, 'Arms': 69, 'Outlaw': 53}
+uc 209 340 15 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 215 340 16 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 221 340 17 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 227 340 18 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 233 340 19 far no order at all {'Tank': 73, 'Resto': 48, 'Feral': 43, 'Arms': 69, 'Outlaw': 53}
+uc 239 340 20 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 246 340 21 far no order at all {'Tank': 73, 'Resto': 47, 'Feral': 43, 'Arms': 69, 'Outlaw': 45}
+uc 252 340 22 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 258 340 23 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 264 340 24 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 270 340 25 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 276 340 26 far no order at all {'Tank': 73, 'Resto': 52, 'Feral': 43, 'Arms': 69, 'Outlaw': 53}
+uc 282 340 27 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 288 340 28 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 53, 'Arms': 69, 'Outlaw': 43}
+uc 294 340 29 far no order at all {'Tank': 73, 'Resto': 43, 'Feral': 43, 'Arms': 69, 'Outlaw': 43}
+uc 149 346 1 tank ordered (first cast) {'Tank': 5, 'Resto': 10, 'Feral': 3, 'Arms': 3, 'Outlaw': 3}
+uc 651 536 1 tank ordered (first cast) {'Tank': 3, 'Resto': 10, 'Feral': 116, 'Arms': 2}
+uc 701 545 1 tank ordered (first cast) {'Tank': 2, 'Resto': 13, 'Feral': 4, 'Arms': 2, 'Outlaw': 4}
+uc 853 584 1 tank ordered (first cast) {'Tank': 3, 'Resto': 15, 'Feral': 1, 'Arms': 1, 'Outlaw': 4}
+ud 104 339 1 tank ordered (first cast) {'Tank': 9, 'Resto': 10, 'Feral': 9, 'Arms': 9, 'Outlaw': 9}
+ue 69 336 1 far ordered (first cast) {'Tank': 10, 'Resto': 11, 'Feral': 12, 'Arms': 9, 'Outlaw': 12}
+ue 75 336 2 far ordered (later cast) {'Tank': 10, 'Resto': 11, 'Feral': 11, 'Arms': 11, 'Outlaw': 11}
+ue 81 336 3 tank all living dealers on guard orders {'Tank': 8, 'Resto': 16, 'Arms': 9}
+ue 96 340 1 tank all living dealers on guard orders {'Tank': 6, 'Resto': 10, 'Arms': 5}
+ue 102 340 2 far all living dealers on guard orders {'Tank': 11, 'Resto': 18, 'Arms': 8}
+ue 108 340 3 tank all living dealers on guard orders {'Tank': 7, 'Resto': 19, 'Arms': 8}
+ue 114 340 4 far no dealer alive {'Tank': 15, 'Resto': 19}
+ue 144 340 9 far guards and Spirit orders {'Tank': 44, 'Resto': 77, 'Feral': 63, 'Arms': 46, 'Outlaw': 43}
+ue 151 340 10 far guards and Spirit orders {'Tank': 44, 'Feral': 89, 'Arms': 19}
+ue 157 340 11 far guards and Spirit orders {'Tank': 43, 'Resto': 92, 'Feral': 45, 'Outlaw': 75}
+ue 146 345 5 far ordered (later cast) {'Tank': 35, 'Resto': 65, 'Feral': 51, 'Arms': 11, 'Outlaw': 33}
+ue 152 345 6 far guards and Spirit orders {'Tank': 35, 'Feral': 77, 'Arms': 33}
+ue 158 345 7 far ordered (later cast) {'Tank': 35, 'Resto': 72, 'Feral': 35, 'Arms': 77, 'Outlaw': 58}
+ue 164 345 8 far ordered (later cast) {'Resto': 59, 'Arms': 51, 'Outlaw': 41}
+ue 147 346 1 far guards, others without an order {'Tank': 31, 'Resto': 9, 'Arms': 63, 'Outlaw': 33}
+ue 153 346 2 far guards and Spirit orders {'Tank': 34, 'Feral': 5, 'Arms': 36, 'Outlaw': 25}
+ue 159 346 3 far guards and Spirit orders {'Tank': 34, 'Resto': 10, 'Feral': 34, 'Arms': 23, 'Outlaw': 16}
+ue 165 346 4 far ordered (later cast) {'Resto': 7, 'Feral': 20, 'Arms': 10, 'Outlaw': 21}
+ue 171 346 5 tank guards, others without an order {'Tank': 7, 'Feral': 25, 'Outlaw': 11}
+ue 178 346 6 tank ordered (later cast) {'Tank': 7, 'Resto': 25, 'Feral': 5, 'Arms': 2}
+ue 184 346 7 far another Effigy first {'Tank': 11, 'Resto': 25, 'Feral': 8, 'Arms': 10, 'Outlaw': 8}
+ue 173 351 1 tank guards, others without an order {'Tank': 4, 'Feral': 12, 'Outlaw': 4}
+ue 179 351 2 tank ordered (later cast) {'Tank': 4, 'Resto': 24, 'Feral': 4, 'Arms': 5, 'Outlaw': 23}
+ue 226 360 1 tank ordered (first cast) {'Tank': 5, 'Resto': 16, 'Feral': 10, 'Arms': 10, 'Outlaw': 10}
+ue 508 517 1 tank ordered (first cast) {'Tank': 5, 'Resto': 34, 'Feral': 8, 'Arms': 5, 'Outlaw': 6}
+ue 535 524 1 tank ordered (first cast) {'Tank': 4, 'Resto': 32, 'Feral': 3, 'Arms': 3, 'Outlaw': 3}
+ue 708 552 1 tank ordered (first cast) {'Tank': 3, 'Resto': 17, 'Feral': 2, 'Arms': 2, 'Outlaw': 2}
+ue 846 663 1 tank ordered (first cast) {'Tank': 3, 'Resto': 7, 'Feral': 3, 'Arms': 2, 'Outlaw': 3}
+ue 1033 711 1 tank ordered (first cast) {'Tank': 3, 'Resto': 11, 'Feral': 2, 'Arms': 5, 'Outlaw': 3}
+uf 72 338 1 tank ordered (first cast) {'Tank': 6, 'Resto': 9, 'Feral': 7, 'Arms': 6, 'Outlaw': 6}
+uf 123 349 1 tank ordered (first cast) {'Tank': 3, 'Resto': 8, 'Feral': 2, 'Arms': 4, 'Outlaw': 2}
+uf 356 405 1 tank ordered (first cast) {'Tank': 1, 'Resto': 11, 'Feral': 2, 'Arms': 4, 'Outlaw': 2}
+uf 847 491 1 far ordered (first cast) {'Tank': 24, 'Resto': 42, 'Feral': 12, 'Arms': 2, 'Outlaw': 3}

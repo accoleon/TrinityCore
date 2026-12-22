@@ -1,0 +1,53 @@
+| | ca | cb | cc | cd | ce | cf | median |
+|---|---|---|---|---|---|---|---|
+| window s | 228.9 | 222.7 | 331.3 | 254.1 | 260.3 | 225.6 | 241.5 |
+| pull 5 dead | yes | yes | yes | yes | yes | yes |  |
+| creatures engaged | 20 | 20 | 20 | 19 | 21 | 20 | 20 |
+| woken outside the plan | 3 | 2 | 2 | 1 | 3 | 3 | 2.5 |
+| gathers: creatures at begin | 4 8 8 | 4 9 6 | 4 8 8 | 4 7 6 | 4 6 8 | 4 8 8 |  |
+| gathers: fighting at stand | 4 5 8 | 4 7 6 | 4 5 8 | 4 6 6 | 4 3 8 | 4 5 8 |  |
+| stands at key s | 24 88 163 | 26 66 163 | 23 64 149 | 28 124 193 | 23 110 193 | 23 94 164 |  |
+| gather seconds to stand | 7 0 6 | 10 7 9 | 8 5 6 | 11 4 8 | 8 15 8 | 8 3 7 |  |
+| pull.chain skip | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain defer | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain stop | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 0 | 2 | 2 | 1 | 1 | 1 | 1 |
+| pull.chain stand_moved | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| way.round round | 0 | 2 | 1 | 0 | 5 | 0 | 0.5 |
+| way.round trail | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| way.round hold | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| way.round gave_up | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| move_refused rows | 23 | 8 | 9 | 10 | 12 | 15 | 11 |
+| patrol_stand no_spot | 29 | 33 | 28 | 44 | 42 | 52 | 37.5 |
+| deaths | 0 | 1 | 5 | 0 | 0 | 0 | 0 |
+
+woken outside the plan: by whom and how
+  member spell: 6
+  tank spell: 4
+  tank came near: 2
+  member came near: 2
+  spells: {'spell 378597': 3, 'spell 1271011': 3, 'spell 2098': 1, 'spell 1310209': 1, 'spell 196733': 1, 'spell 446005': 1}
+  creatures: 5 Earthwhisper Tender 11000528, 5 Thornclaw Gatherer 11000508, 4 Spirit of Hunger 11000504
+    ca 67s Spirit of Hunger 11000504 member spell 378597
+    ca 77s Earthwhisper Tender 11000528 tank spell 1271011
+    ca 79s Thornclaw Gatherer 11000508 tank came near
+    cb 66s Thornclaw Gatherer 11000508 member spell 2098
+    cb 67s Earthwhisper Tender 11000528 member spell 1310209
+    cc 67s Earthwhisper Tender 11000528 tank spell 196733
+    cc 69s Thornclaw Gatherer 11000508 tank came near
+    cd 66s Spirit of Hunger 11000504 tank spell 1271011
+    ce 70s Spirit of Hunger 11000504 member spell 378597
+    ce 110s Earthwhisper Tender 11000528 member spell 446005
+    ce 112s Thornclaw Gatherer 11000508 member came near
+    cf 50s Earthwhisper Tender 11000528 member spell 378597
+    cf 51s Thornclaw Gatherer 11000508 member came near
+    cf 59s Spirit of Hunger 11000504 tank spell 1271011
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=0
+  standing, outside the plan: n=0
+  walking: n=1 median 5.9 quartiles 5.9-5.9 max 5.9
+  by 4 yd band: {}
+    cd 5.9 Thornclaw Gatherer 11000508 tank in pack walks

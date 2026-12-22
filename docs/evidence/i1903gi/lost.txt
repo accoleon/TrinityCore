@@ -1,0 +1,106 @@
+
++20: party, route pull 12 dead, boss pulled, creatures a second in each stretch
+  ta 369 692 5.7 1.0 | no route pull to bring (offerings, carried packs) 372; overlap fits, refused: healer's mana under 95% + forced fight 274; nobody fights: other 225; overlap fits, refused: forced fight 181; nobody fights: healer hold 180; next pull out of 80 yd 152
+  tb 595 948 7.5 1.0 | recovery open in the fight 966; nobody fights: recovery 486; no route pull to bring (offerings, carried packs) 232; next pull out of 80 yd 176; nobody fights: walk 81; nobody fights: other 81
+  tc 640 1094 5.1 2.2 | no route pull to bring (offerings, carried packs) 808; nobody fights: other 432; recovery open in the fight 374; overlap fits, refused: healer's mana under 95% + forced fight 281; overlap fits, refused: healer's mana under 95% 204; next pull out of 80 yd 168
+  td 505 869 3.7 1.0 | recovery open in the fight 651; overlap fits, refused: forced fight 301; nobody fights: recovery 261; next pull out of 80 yd 254; no route pull to bring (offerings, carried packs) 219; nobody fights: other 198
+  te 488 911 4.0 0.9 | nobody fights: healer hold 441; overlap fits, refused: healer's mana under 95% 334; overlap fits, refused: healer's mana under 95% + forced fight 307; recovery open in the fight 233; next pull out of 80 yd 227; nobody fights: walk 189
+  tf 326 615 5.2 1.6 | overlap fits, refused: healer's mana under 95% 293; nobody fights: healer hold 207; no route pull to bring (offerings, carried packs) 204; next pull out of 80 yd 160; nobody fights: walk 135; nobody fights: other 99
+ stretch 1: lost a party 2185 target-seconds
+       371    17%  recovery open in the fight
+       306    14%  no route pull to bring (offerings, carried packs)
+       196     9%  nobody fights: other
+       190     9%  next pull out of 80 yd
+       170     8%  nobody fights: healer hold
+       160     7%  overlap fits, refused: healer's mana under 95%
+       155     7%  overlap fits, refused: healer's mana under 95% + forced fight
+       146     7%  nobody fights: recovery
+       123     6%  nobody fights: walk
+       116     5%  overlap fits, refused: forced fight
+        94     4%  gather walk
+        42     2%  overlap fits, refused: asked each second, spike sum (defect A) or patrol
+        24     1%  overlap fits, refused: healer's mana under 95% + an Effigy lives
+        11     0%  overlap fits, refused: healer's mana under 95% + healer's health under 80%
+        10     0%  overlap fits, refused: forced fight + an Effigy lives
+        10     0%  overlap fits, refused: healer's mana under 95% + forced fight + healer's health under 80%
+        10     0%  overlap fits, refused: an Effigy lives
+        10     0%  overlap fits, refused: healer's mana under 95% + forced fight + an Effigy lives
+         8     0%  overlap fits, refused: healer's mana under 95% + a creature off the tank
+         4     0%  overlap fits, refused: healer's mana under 95% + a member under 60% + healer's health under 80%
+         4     0%  overlap fits, refused: healer's mana under 95% + an Effigy lives + healer's health under 80%
+         4     0%  overlap fits, refused: forced fight + healer's health under 80%
+         3     0%  overlap fits, refused: forced fight + a creature off the tank
+         3     0%  overlap fits, refused: healer's mana under 95% + fought under 5 s
+         3     0%  overlap fits, refused: healer's mana under 95% + forced fight + a creature off the tank
+         3     0%  overlap fits, refused: healer's mana under 95% + a member under 60%
+         3     0%  overlap fits, refused: healer's mana under 95% + an Effigy lives + a creature off the tank
+         1     0%  overlap fits, refused: healer's mana under 95% + forced fight + fought under 5 s
+         1     0%  overlap fits, refused: healer's health under 80%
+         1     0%  overlap fits, refused: healer's mana under 95% + a creature off the tank + healer's health under 80%
+         1     0%  overlap fits, refused: healer's mana under 95% + tank under 70%
+         1     0%  overlap fits, refused: a creature off the tank
+         1     0%  overlap fits, refused: fought under 5 s
+         0     0%  overlap fits, refused: an Effigy lives + a creature off the tank
+         0     0%  overlap fits, refused: a member under 60%
+         0     0%  overlap fits, refused: healer's mana under 95% + an Effigy lives + a member under 60% + healer's health under 80%
+         0     0%  overlap fits, refused: healer's mana under 95% + an Effigy lives + tank under 70%
+         0     0%  overlap rightly refused (projection)
+ stretch 2: lost a party 2821 target-seconds
+      1260    45%  nobody fights: other
+       875    31%  no route pull to bring (offerings, carried packs)
+       209     7%  recovery open in the fight
+       166     6%  nobody fights: healer hold
+       138     5%  nobody fights: recovery
+       119     4%  gather walk
+        52     2%  nobody fights: walk
+
++24: party, route pull 12 dead, boss pulled, creatures a second in each stretch
+  ua 638 1017 4.6 0.9 | recovery open in the fight 1744; no route pull to bring (offerings, carried packs) 382; next pull out of 80 yd 280; nobody fights: recovery 171; nobody fights: healer hold 144; nobody fights: other 126
+  ub 575 996 6.0 0.9 | overlap fits, refused: asked each second, spike sum (defect A) or patrol 316; nobody fights: other 306; no route pull to bring (offerings, carried packs) 298; overlap fits, refused: healer's mana under 95% 284; overlap fits, refused: healer's mana under 95% + forced fight 252; overlap fits, refused: forced fight 186
+  uc 627 1017 3.6 1.1 | nobody fights: recovery 1188; overlap fits, refused: healer's mana under 95% + forced fight 442; overlap fits, refused: forced fight 296; no route pull to bring (offerings, carried packs) 292; nobody fights: other 261; next pull out of 80 yd 228
+  ud 475 1221 4.4 1.6 | nobody fights: other 360; overlap fits, refused: forced fight 304; no route pull to bring (offerings, carried packs) 271; overlap fits, refused: healer's mana under 95% + forced fight 221; next pull out of 80 yd 220; overlap fits, refused: asked each second, spike sum (defect A) or patrol 208
+  ue 641 1102 5.8 0.7 | recovery open in the fight 555; nobody fights: other 405; overlap rightly refused (projection) 395; next pull out of 80 yd 304; no route pull to bring (offerings, carried packs) 301; overlap fits, refused: asked each second, spike sum (defect A) or patrol 272
+  uf 1009 1340 2.9 1.1 | recovery open in the fight 2241; nobody fights: recovery 621; next pull out of 80 yd 572; no route pull to bring (offerings, carried packs) 433; nobody fights: healer hold 432; overlap fits, refused: forced fight 345
+ stretch 1: lost a party 3410 target-seconds
+       819    24%  recovery open in the fight
+       398    12%  nobody fights: recovery
+       330    10%  no route pull to bring (offerings, carried packs)
+       298     9%  nobody fights: other
+       268     8%  next pull out of 80 yd
+       196     6%  overlap fits, refused: healer's mana under 95% + forced fight
+       188     6%  overlap fits, refused: forced fight
+       171     5%  overlap rightly refused (projection)
+       170     5%  overlap fits, refused: asked each second, spike sum (defect A) or patrol
+       150     4%  nobody fights: healer hold
+       117     3%  overlap fits, refused: healer's mana under 95%
+       116     3%  nobody fights: walk
+        74     2%  gather walk
+        55     2%  overlap fits, refused: healer's mana under 95% + forced fight + an Effigy lives
+         9     0%  overlap fits, refused: healer's mana under 95% + an Effigy lives
+         7     0%  overlap fits, refused: forced fight + fought under 5 s
+         6     0%  overlap fits, refused: forced fight + a creature off the tank
+         6     0%  overlap fits, refused: healer's mana under 95% + forced fight + fought under 5 s
+         5     0%  overlap fits, refused: fought under 5 s
+         4     0%  overlap fits, refused: forced fight + an Effigy lives
+         3     0%  overlap fits, refused: healer's mana under 95% + fought under 5 s
+         3     0%  overlap fits, refused: forced fight + a creature off the tank + a member under 60%
+         3     0%  overlap fits, refused: a creature off the tank
+         3     0%  overlap fits, refused: healer's mana under 95% + a creature off the tank
+         2     0%  overlap fits, refused: healer's mana under 95% + forced fight + a creature off the tank
+         2     0%  overlap fits, refused: healer's mana under 95% + a creature off the tank + fought under 5 s
+         1     0%  overlap fits, refused: healer's mana under 95% + forced fight + a creature off the tank + a member under 60%
+         1     0%  overlap fits, refused: a creature off the tank + fought under 5 s
+         1     0%  overlap fits, refused: healer's mana under 95% + an Effigy lives + fought under 5 s
+         1     0%  overlap fits, refused: healer's mana under 95% + forced fight + an Effigy lives + healer's health under 80%
+         1     0%  overlap fits, refused: healer's mana under 95% + a creature off the tank + fought under 5 s + a member under 60%
+         1     0%  overlap fits, refused: forced fight + a creature off the tank + tank under 70%
+         0     0%  overlap fits, refused: a creature off the tank + a member under 60%
+         0     0%  overlap fits, refused: healer's mana under 95% + a creature off the tank + a member under 60%
+ stretch 2: lost a party 3566 target-seconds
+      1607    45%  no route pull to bring (offerings, carried packs)
+      1506    42%  nobody fights: other
+       234     7%  recovery open in the fight
+       165     5%  nobody fights: healer hold
+        24     1%  nobody fights: recovery
+        22     1%  gather walk
+         8     0%  nobody fights: walk

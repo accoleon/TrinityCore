@@ -1,0 +1,30 @@
+--- i1903fd/sim.py
++++ with Natures Swiftness
+@@ -6,6 +6,8 @@
+ import bisect
+ K=3430*1.321; CFM=1+.7*.421
+ REFSW={}
++import os
++NSON=int(os.environ.get('NSON','0')); NSH=float(os.environ.get('NSH','230e3')); NSD=float(os.environ.get('NSD','.7')); NSL=float(os.environ.get('NSL','.45'))
+ def arms():
+     a=collections.defaultdict(list)
+     for c,_ in REFS:
+@@ -79,7 +81,7 @@
+             hurt(d*(.6 if nt<niu else 1)*(.8 if False else 1),nt,'Stagger',curf); nt+=.5
+         dt=t-last_t if False else 0
+         last_t=t
+-    prev=0; curf=0; qs=0.
++    prev=0; curf=0; qs=0.; nsc=0.; nsd=None
+     def brew(s,t):
+         nonlocal pool,tk,ci,ciend,fb,bob,fbcd,niu,niucd,hp
+         if hp is None: return
+@@ -122,6 +124,9 @@
+             while u<t:
+                 v=min(t,u+.5); adv(v)
+                 if heal and healer and dead is None and hp/mxn()<.85 and near(u): heal_(heal*(v-u))
++                if NSON and healer and dead is None and near(u):
++                    if nsd is not None and v>=nsd: heal_(NSH); nsc=v+60; nsd=None; tot['ns']+=1
++                    elif nsd is None and v>=nsc and hp/mxn()<NSL: nsd=v+NSD
+                 u=v
+         adv(t)
+         if k==3:

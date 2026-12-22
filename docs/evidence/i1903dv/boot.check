@@ -1,0 +1,10 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_04_characters_bot_dungeon_guide_den_sentinel.sql','2026_12_21_03_characters_bot_den_sentinel_hazards.sql','2026_12_18_02_characters_bot_encounter_guides_generated.sql','2026_11_14_02_characters_bot_boss_event_cast.sql') AND state='RELEASED'" == 4
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_07_world_den_sentinel_rimeshatter.sql' AND state='RELEASED'" == 1
+db characters "SELECT COUNT(*) FROM bot_encounter_soak WHERE dungeon_encounter_id=3208" == 3
+db characters "SELECT COUNT(*) FROM bot_hazard_spell_area WHERE trigger_spell_id=1235623 AND trigger_kind='cast_spots' AND area_spell_id=1235635" == 1
+db characters "SELECT COUNT(*) FROM bot_hazard_creature_reach WHERE entry=244696 AND reach=2.5 AND from_centre=1" == 1
+db characters "SELECT COUNT(*) FROM bot_boss_arena WHERE entry=244100 AND radius=28" == 1
+db characters "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_sentinel_of_winter'" == 4
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=40313 AND IsCustom=0 AND ScriptName='at_sentinel_rimeshatter' AND ShapeData0=5" == 1
+log Server.log "(at|npc|spell)_sentinel_.*(did not|does not|not exist|won't be)" == 0
+log DBErrors.log "at_sentinel|npc_sentinel|spell_sentinel|[^0-9]40313[^0-9]" == 0

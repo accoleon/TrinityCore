@@ -1,0 +1,21 @@
+r4 vb 1488 back 42 near 12195068 ['begin', 'regroup', 'stand', 'gathered'] deaths60 0
+r4 vb 1906 back 17 near 12195076 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r4 vf 504 back 49 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r4 wa 292 back 96 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered', 'begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r4 wb 331 back 94 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered', 'begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r4 wc 303 back 98 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered', 'begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r4 wc 2372 back 66 near 12195068 ['begin', 'regroup', 'stand', 'gathered'] deaths60 3
+r4 wd 350 back 58 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r4 we 348 back 95 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r5 vb 215 back 57 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r5 vb 289 back 140 near 11000593 ['begin', 'skip:no_way', 'skip:no_way', 'carry_to_boss', 'wipe'] deaths60 5
+r5 wa 345 back 96 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r5 wb 388 back 100 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 6
+r5 wb 687 back 138 near 11000593 ['begin', 'regroup', 'stand'] deaths60 0
+r5 wc 362 back 107 near 11000565 ['begin', 'stand_plan', 'skip:no_way', 'stand', 'gathered', 'begin', 'stand_plan', 'regroup', 'stand'] deaths60 0
+r5 wc 2320 back 42 near 12195068 ['begin', 'regroup', 'stand', 'gathered'] deaths60 0
+r5 wd 107 back 69 near 11000545 ['begin', 'stand_plan', 'regroup', 'stand', 'gathered', 'begin', 'stand_plan', 'regroup', 'stand'] deaths60 0
+r5 wd 305 back 95 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered', 'begin', 'stand_plan', 'stand'] deaths60 0
+r5 we 364 back 90 near 11000565 ['begin', 'stand_plan', 'stand', 'gathered'] deaths60 0
+r5 wf 525 back 45 near 11000565 [] deaths60 0
+r5 wf 667 back 141 near 11000593 ['begin', 'regroup', 'stand', 'gathered'] deaths60 0

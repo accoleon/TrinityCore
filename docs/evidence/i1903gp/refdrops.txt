@@ -1,0 +1,16 @@
+22537757 +20 tank Druid-Guardian {'Gatherer': (9, 646), 'Striker': (6, 1122), 'Matriarch': (3, 0), 'Yearling': (8, 0), 'Tender': (3, 446), 'Spirit': (1, 869)}
+22980036 +21 tank DeathKnight-Blood {'Gatherer': (10, 658), 'Tender': (3, 0), 'Matriarch': (4, 0), 'Striker': (7, 1106), 'Yearling': (10, 0), 'Spirit': (2, 1013)}
+24884139 +19 tank Druid-Guardian {'Gatherer': (8, 1031), 'Striker': (6, 1312), 'Yearling': (8, 73), 'Matriarch': (3, 592), 'Tender': (3, 1033), 'Spirit': (1, 975)}
+26135323 +18 tank Paladin-Protection {'berry Striker': (1, 1233), 'Gatherer': (8, 671), 'Striker': (6, 1654), 'Yearling': (8, 115), 'Matriarch': (3, 0), 'Tender': (3, 1220), 'Spirit': (1, 1480)}
+26582959 +24 tank Monk-Brewmaster {'Gatherer': (14, 396), 'Matriarch': (5, 0), 'Yearling': (12, 0), 'Striker': (4, 566), 'Spirit': (2, 567), 'Tender': (4, 0)}
+27596246 +25 tank Druid-Guardian {'Gatherer': (10, 652), 'Tender': (4, 0), 'Matriarch': (5, 0), 'Striker': (3, 1016), 'Yearling': (12, 0), 'Spirit': (2, 1239)}
+27681167 +23 tank Druid-Guardian {'Gatherer': (10, 600), 'Tender': (4, 0), 'Matriarch': (5, 0), 'Striker': (3, 1356), 'Yearling': (12, 51), 'Spirit': (2, 1224)}
+27700909 +22 tank Druid-Guardian {'Gatherer': (10, 623), 'Matriarch': (4, 0), 'Tender': (3, 511), 'Yearling': (10, 0), 'Striker': (3, 1369), 'Spirit': (2, 1410)}
+entry: +24 reference creatures, mean, learned, worst | all logs creatures, mean, learned | our seed (k)
+Matriarch        5    0    0    0 |  32   28  102 | 210
+Yearling        12    0    0    0 |  80    9   32 | 156
+Spirit           2  441  567  651 |  13 1032 1194 | 924
+Gatherer        14  323  396  546 |  79  471  651 | 488
+Tender           4    0    0    0 |  27  239  512 | 484
+Striker          4  539  566  600 |  38 1090 1279 | 518
+berry Striker    0    0    0    0 |   1 1233 1233 | 518

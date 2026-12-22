@@ -1,0 +1,90 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotCarryRules.h"
+
+TEST_CASE("Carry rules: a creature that hits the whole party is not kept beside a boss", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // The rates of `bot_gather_incoming` at +24: Frigid Mauler, Frostfang, Terra Rumbler, Grizzled Warbringer.
+    CHECK(HitsTankOnly(95172.0, 0.0));
+    CHECK(HitsTankOnly(72013.0, 1395.0));
+    CHECK_FALSE(HitsTankOnly(100943.0, 154286.0));
+    CHECK_FALSE(HitsTankOnly(178794.0, 180103.0));
+}
+
+TEST_CASE("Carry rules: the pack and its boss together against the tank's health", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // The Hoardmonger and its route pulls at +24, the rates of `bot_gather_incoming`; a tank of 1.70M health.
+    constexpr double Boss = 311647.0, Tender = 49563.0, Gatherer = 87965.0, Matriarch = 165629.0, Yearling = 37504.0, Health = 1700000.0;
+    constexpr double Pull13 = Tender + 2 * Gatherer;
+    constexpr double Pull14 = 2 * Yearling + Matriarch;
+    constexpr double Barrel = Tender + 2 * Gatherer;
+    CHECK(TankHolds(Pull14, Boss, Health));
+    CHECK(TankHolds(Pull13 + Pull14, Boss, Health));
+    CHECK_FALSE(TankHolds(Pull13 + Pull14 + Barrel, Boss, Health));
+    // Ten percent a keystone level: the nine creatures fit at +22, not at +23.
+    CHECK(TankHolds((Pull13 + Pull14 + Barrel) / 1.21, Boss / 1.21, Health));
+    CHECK_FALSE(TankHolds((Pull13 + Pull14 + Barrel) / 1.1, Boss / 1.1, Health));
+    // The pack alone would pass at +24.
+    CHECK(TankHolds(Pull13 + Pull14 + Barrel, 0.0, Health));
+    // No pack: never refused. No health known: refused.
+    CHECK(TankHolds(0.0, 5000000.0, Health));
+    CHECK_FALSE(TankHolds(Pull14, Boss, 0.0));
+}
+
+TEST_CASE("Carry rules: the puller strikes the pack it drew before it leaves it", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // Three creatures woken by one taunt: two have no damage from the puller yet.
+    CHECK(StrikesOn(2, 0));
+    CHECK(StrikesOn(1, 3999));
+    CHECK_FALSE(StrikesOn(0, 0));
+    // A creature that cannot be struck does not hold the walk.
+    CHECK_FALSE(StrikesOn(1, 4000));
+}
+
+TEST_CASE("Carry rules: the stand lies on the way, short of the boss", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // A way with a corner: 60 yd east, then 30 yd north to the boss.
+    std::vector<Point> const way{ { 0.0f, 0.0f, 10.0f }, { 60.0f, 0.0f, 10.0f }, { 60.0f, 30.0f, 4.0f } };
+    Point const past = PointBefore(way, 45.0f);
+    CHECK(past.X == Catch::Approx(45.0f));
+    CHECK(past.Y == Catch::Approx(0.0f));
+    CHECK(past.Z == Catch::Approx(10.0f));
+    Point const last = PointBefore(way, 10.0f);
+    CHECK(last.X == Catch::Approx(60.0f));
+    CHECK(last.Y == Catch::Approx(20.0f));
+    CHECK(last.Z == Catch::Approx(6.0f));
+    // The puller is nearer than that: it stands where it is. No way: no point to fall over.
+    CHECK(PointBefore(way, 200.0f).X == Catch::Approx(0.0f));
+    CHECK(PointBefore({}, 45.0f).X == Catch::Approx(0.0f));
+    // Two equal points in a row are no division by zero.
+    CHECK(PointBefore({ { 1.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 0.0f } }, 0.0f).X == Catch::Approx(1.0f));
+}
+
+TEST_CASE("Carry rules: a carried pull under way does not stand before its boss", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    CHECK(Fought(true, 0));
+    // One of its creatures was not drawn: the carry is not complete.
+    CHECK_FALSE(Fought(true, 1));
+    CHECK_FALSE(Fought(false, 0));
+}

@@ -1,0 +1,70 @@
+== se: pulled 23 s after atboss, pull 285 s, damage on the boss 119.1M, dead 6
+   died +247 s Arms: -1.0 Sentinel of Winter 1297749 587k; -1.0 Sentinel of Winter 1235658 130k; -0.2 Fractured Shivercore 1235829 263k; +0.0 Sentinel of Winter 1297749 509k
+   died +247 s Outlaw: -1.0 Sentinel of Winter 1297749 479k; -1.0 Sentinel of Winter 1235658 98k; -0.2 Fractured Shivercore 1235829 261k; +0.0 Sentinel of Winter 1297749 709k
+   died +264 s Resto: -4.0 Sentinel of Winter 1235549 422k; -2.0 Sentinel of Winter 1235549 464k; -1.4 Fractured Shivercore 1235829 632k; +0.0 Sentinel of Winter 1235549 506k
+   died +283 s Feral: +0.0 Fractured Shivercore 1235829 923k
+   died +283 s Brew: -0.8 Viadokse 124255 40k; -0.6 Sentinel of Winter melee 0k; -0.3 Viadokse 124255 40k; -0.0 Fractured Shivercore 1235829 425k
+   died +285 s Outlaw: -2.1 Fractured Shivercore 1235829 221k; -2.1 Fractured Shivercore melee 135k; -0.0 Fractured Shivercore melee 264k; -0.0 Sentinel of Winter melee 610k
+   squall impact 0 {}
+   squall touch 6 {'Brew': 5, 'Arms': 1}
+   tempest outside 4 {'Arms': 2, 'Outlaw': 2}
+   Glacial Torment dot 64 {'Arms': 19, 'Resto': 30, 'Outlaw': 7, 'Feral': 8}
+   Winter's Shroud 44 {'Feral': 12, 'Outlaw': 6, 'Arms': 4, 'Brew': 12, 'Resto': 10}
+   wanderer rows 35 {('Feral', 'arena', 'round'): 2, ('Brew', 'tank_at', 'round'): 19, ('Brew', 'arena', 'round'): 6, ('Brew', 'tank_at', 'wait'): 2, ('Brew', 'arena', 'through'): 1, ('Arms', 'arena', 'round'): 4, ('Arms', 'arena', 'through'): 1}
+   melee chase wander_wait rows {'Outlaw': 21, 'Arms': 14, 'Feral': 36}
+   seconds in gaps without damage / seconds alive in the pull {'Brew': '0/283', 'Resto': '11/264', 'Feral': '13/283', 'Arms': '13/247', 'Outlaw': '36/247'}
+== sg: pulled 23 s after atboss, pull 160 s, damage on the boss 61.9M, dead 5
+   died +123 s Resto: -1.4 Sentinel of Winter 1235658 171k; -0.4 Sentinel of Winter 1235658 171k; -0.2 Fractured Shivercore 1235829 449k; -0.0 Raging Squall 1235641 857k
+   died +136 s Arms: -2.0 Sentinel of Winter 1235549 455k; +0.0 Sentinel of Winter 1235549 317k
+   died +136 s Outlaw: -2.0 Sentinel of Winter 1235549 422k; +0.0 Sentinel of Winter 1235549 324k
+   died +138 s Feral: -4.0 Sentinel of Winter 1235549 461k; -2.0 Sentinel of Winter 1235549 407k; -0.8 Fractured Shivercore 1235829 562k; +0.0 Sentinel of Winter 1235549 437k
+   died +161 s Brew: -0.7 Viadoksg 124255 23k; -0.3 Sentinel of Winter melee 0k; -0.2 Viadoksg 124255 23k; -0.0 Raging Squall 1235641 949k
+   squall impact 0 {}
+   squall touch 4 {'Outlaw': 1, 'Brew': 2, 'Resto': 1}
+   tempest outside 0 {}
+   Glacial Torment dot 38 {'Arms': 9, 'Feral': 12, 'Outlaw': 8, 'Resto': 9}
+   Winter's Shroud 27 {'Arms': 4, 'Feral': 5, 'Outlaw': 4, 'Brew': 11, 'Resto': 3}
+   wanderer rows 26 {('Brew', 'tank_at', 'round'): 14, ('Outlaw', 'arena', 'round'): 4, ('Outlaw', 'arena', 'through'): 1, ('Arms', 'arena', 'round'): 6, ('Feral', 'arena', 'round'): 1}
+   melee chase wander_wait rows {'Feral': 21, 'Outlaw': 6, 'Arms': 9}
+   seconds in gaps without damage / seconds alive in the pull {'Brew': '0/160', 'Resto': '0/123', 'Feral': '15/138', 'Arms': '0/136', 'Outlaw': '13/136'}
+== sh: pulled 25 s after atboss, pull 199 s, damage on the boss 121.8M, dead 1
+   died +188 s Resto: -1.6 Sentinel of Winter 1235658 130k; -0.6 Sentinel of Winter 1235658 117k; -0.6 Sentinel of Winter 1297749 565k; -0.0 Raging Squall 1235641 597k
+   squall impact 1 {'Brew': 1}
+   squall touch 6 {'Feral': 1, 'Outlaw': 2, 'Brew': 2, 'Resto': 1}
+   tempest outside 18 {'Arms': 6, 'Resto': 6, 'Outlaw': 6}
+   Glacial Torment dot 50 {'Arms': 12, 'Resto': 28, 'Outlaw': 3, 'Feral': 7}
+   Winter's Shroud 10 {'Feral': 2, 'Outlaw': 2, 'Arms': 2, 'Brew': 2, 'Resto': 2}
+   wanderer rows 12 {('Outlaw', 'arena', 'round'): 1, ('Brew', 'tank_at', 'wait'): 6, ('Brew', 'tank_at', 'round'): 5}
+   melee chase wander_wait rows {'Arms': 16, 'Feral': 11, 'Outlaw': 4}
+   seconds in gaps without damage / seconds alive in the pull {'Brew': '0/199', 'Resto': '9/188', 'Feral': '4/199', 'Arms': '3/199', 'Outlaw': '21/199'}
+== si: pulled 23 s after atboss, pull 265 s, damage on the boss 121.8M, dead 0
+   squall impact 0 {}
+   squall touch 12 {'Brew': 6, 'Feral': 2, 'Arms': 1, 'Resto': 3}
+   tempest outside 0 {}
+   Glacial Torment dot 55 {'Arms': 13, 'Resto': 27, 'Outlaw': 15}
+   Winter's Shroud 15 {'Resto': 3, 'Feral': 3, 'Brew': 3, 'Arms': 3, 'Outlaw': 3}
+   wanderer rows 24 {('Brew', 'tank_at', 'round'): 11, ('Brew', 'arena', 'round'): 2, ('Brew', 'arena', 'through'): 2, ('Feral', 'arena', 'round'): 3, ('Outlaw', 'arena', 'round'): 1, ('Brew', 'tank_at', 'wait'): 2, ('Resto', 'arena', 'round'): 1, ('Arms', 'arena', 'round'): 2}
+   melee chase wander_wait rows {'Arms': 23, 'Outlaw': 31, 'Feral': 16}
+   seconds in gaps without damage / seconds alive in the pull {'Brew': '0/265', 'Resto': '22/265', 'Feral': '12/265', 'Arms': '0/265', 'Outlaw': '37/265'}
+== sa: pulled 26 s after atboss, pull 108 s, damage on the boss 74.7M, dead 0
+   squall impact 0 {}
+   squall touch 0 {}
+   tempest outside 0 {}
+   Glacial Torment dot 32 {'Arms': 11, 'Resto': 9, 'Outlaw': 10, 'Feral': 2}
+   Winter's Shroud 0 {}
+   wanderer rows 8 {('Brew', 'tank_at', 'round'): 8}
+   melee chase wander_wait rows {'Arms': 5, 'Feral': 6, 'Outlaw': 3}
+   seconds in gaps without damage / seconds alive in the pull {'Brew': '0/108', 'Resto': '5/108', 'Feral': '0/108', 'Arms': '0/108', 'Outlaw': '19/108'}
+== sf: pulled 15 s after atboss, pull 146 s, damage on the boss 24.5M, dead 4
+   died +49 s Resto: -1.2 Thornclaw Gatherer 1297699 106k; -0.3 Earthwhisper Tender 1241214 300k; -0.0 Thornclaw Gatherer melee 214k; +0.1 Thornclaw Gatherer 1297699 0k
+   died +77 s Arms: -2.3 Sentinel of Winter 1235549 230k; -0.3 Sentinel of Winter 1235549 221k; +0.0 Sentinel of Winter 1263597 429k
+   died +135 s Brew: -1.4 Sentinel of Winter 1235549 337k; -0.9 Viadoksf 124255 17k; -0.4 Viadoksf 124255 16k; -0.0 Raging Squall 1235641 786k
+   died +147 s Feral: -2.9 Fractured Shivercore 1235829 394k; -1.5 Sentinel of Winter 1236289 876k; +0.0 Sentinel of Winter 1236289 994k
+   squall impact 0 {}
+   squall touch 2 {'Brew': 2}
+   tempest outside 0 {}
+   Glacial Torment dot 14 {'Brew': 10, 'Arms': 4}
+   Winter's Shroud 17 {'Arms': 1, 'Brew': 15, 'Feral': 1}
+   wanderer rows 4 {('Brew', 'tank_at', 'round'): 3, ('Brew', 'tank_at', 'wait'): 1}
+   melee chase wander_wait rows {}
+   seconds in gaps without damage / seconds alive in the pull {'Brew': '0/135', 'Resto': '45/49', 'Feral': '146/146', 'Arms': '15/77', 'Outlaw': '146/146'}

@@ -1,0 +1,22 @@
+== wa kill 294
+   210 Arms {'1235125': '1050k', '1234846': '475k'}
+   slam hits {85: ['Brew'], 90: ['Feral'], 100: ['Brew', 'Outlaw'], 210: ['Brew'], 235: ['Arms'], 275: ['Outlaw'], 290: ['Arms', 'Feral', 'Outlaw', 'Resto']}
+== wb wipe 249
+   215 Feral {'1235125': '1182k', '1235405': '188k'}
+   215 Resto {'1235125': '1766k', '1234846': '224k'}
+   slam hits {90: ['Arms', 'Resto'], 100: ['Arms'], 210: ['Arms', 'Feral', 'Outlaw'], 215: ['Outlaw']}
+== wc kill 300
+   237 Feral {'1234734': '1855k'}
+   slam hits {65: ['Brew'], 85: ['Brew'], 95: ['Arms'], 120: ['Arms'], 130: ['Brew'], 210: ['Arms', 'Feral', 'Resto'], 245: ['Brew']}
+== wd wipe 286
+   237 Resto {'1234734': '1255k'}
+   238 Feral {'1234734': '1504k', '1234846': '274k'}
+   slam hits {75: ['Arms'], 80: ['Arms'], 90: ['Resto'], 95: ['Arms'], 100: ['Feral', 'Outlaw'], 130: ['Feral', 'Outlaw'], 210: ['Outlaw'], 240: ['Brew'], 250: ['Brew'], 255: ['Brew']}
+== we kill 352
+   156 Feral {'1234734': '1788k'}
+   290 Outlaw {'1235125': '892k', '1234846': '722k'}
+   slam hits {65: ['Brew'], 90: ['Arms', 'Feral', 'Resto'], 95: ['Brew'], 100: ['Arms', 'Feral', 'Outlaw'], 130: ['Resto'], 250: ['Arms', 'Outlaw'], 290: ['Brew']}
+== wf wipe 290
+   211 Resto {'1235125': '1117k', '1234846': '443k', '1235405': '383k'}
+   212 Arms {'1235125': '902k', '1234846': '758k'}
+   slam hits {90: ['Brew'], 95: ['Brew'], 100: ['Arms', 'Feral', 'Outlaw'], 130: ['Brew'], 135: ['Brew'], 160: ['Arms'], 210: ['Feral', 'Resto']}

@@ -1,0 +1,32 @@
+== wa kill 294
+     98.2 order group_cooldown issued  {'driver': 'group_deadly'}
+    100.7 cooldown.cast {"spell":97462,"line":118,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+    100.7 order group_cooldown fired  {'driver': 'group_deadly'}
+== wb wipe 249
+     98.2 order group_cooldown issued  {'driver': 'group_deadly'}
+     99.6 cooldown.cast {"spell":97462,"line":118,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+     99.6 order group_cooldown fired  {'driver': 'group_deadly'}
+    102.1 order group_cooldown missed no_outcome {'driver': 'group_deadly'}
+== wc kill 300
+    207.6 order group_cooldown issued  {'driver': 'raid_cooldown'}
+    207.6 cooldown.cast {"spell":97462,"line":116,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+    207.6 order group_cooldown fired  {'driver': 'raid_cooldown'}
+    210.1 order group_cooldown missed no_outcome {'driver': 'raid_cooldown'}
+== wd wipe 286
+     98.2 order group_cooldown issued  {'driver': 'group_deadly'}
+     99.5 cooldown.cast {"spell":97462,"line":116,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+     99.5 order group_cooldown fired  {'driver': 'group_deadly'}
+== we kill 352
+     98.2 order group_cooldown issued  {'driver': 'group_deadly'}
+     98.7 cooldown.cast {"spell":97462,"line":116,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+     98.7 order group_cooldown fired  {'driver': 'group_deadly'}
+    101.2 order group_cooldown missed no_outcome {'driver': 'group_deadly'}
+    314.8 order group_cooldown issued  {'driver': 'group_deadly'}
+    315.7 cooldown.cast {"spell":97462,"line":118,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+    315.7 order group_cooldown fired  {'driver': 'group_deadly'}
+    318.3 order group_cooldown missed no_outcome {'driver': 'group_deadly'}
+== wf wipe 290
+     90.0 order group_cooldown issued  {'driver': 'raid_cooldown'}
+     90.5 cooldown.cast {"spell":97462,"line":116,"haste":false,"opener":false,"cooldown_ms":180000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":241812}
+     90.5 order group_cooldown fired  {'driver': 'raid_cooldown'}
+     93.1 order group_cooldown missed no_outcome {'driver': 'raid_cooldown'}

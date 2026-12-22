@@ -1,0 +1,7 @@
+$ (cd docs/evidence/i1918e; python3 recoveries.py r20.sqlite)
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1918e/recoveries.py", line 11, in <module>
+    for src, run, t, name, sub, f, ty, p in db.execute("select src,run,t,name,sub,feature,type,payload from event order by t"):
+                                            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: src
+exit 1

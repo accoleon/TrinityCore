@@ -1,0 +1,7 @@
+$ python3 ratio.py NEW
+role, aura, its amount, hits that name it, weighted ratio with it over without it (pairs of equal other auras), expected
+feral	22812	-30	53	0.783	0.700
+tank	450572	-5	546	0.962	0.950
+tank	120954	-20	347	0.804	0.800
+tank	98007	-15	120	0.853	0.850
+exit 0

@@ -1,0 +1,86 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotHealerReach.h"
+
+using namespace BotHealerReach;
+
+namespace
+{
+    Member At(float yd, float health = 100.0f)
+    {
+        Member member;
+        member.Yd = yd;
+        member.HealthPct = health;
+        return member;
+    }
+}
+
+TEST_CASE("Healer reach: a member at the edge of the reach is missed before it is hurt", "[bothealerreach]")
+{
+    CHECK(KeepYd(40.0f) == 35.0f);
+    CHECK(Missed({ At(10.0f), At(34.9f) }, 40.0f) == -1);
+    CHECK(Missed({ At(10.0f), At(37.0f), At(39.0f) }, 40.0f) == 1);
+    CHECK(Missed({}, 40.0f) == -1);
+}
+
+TEST_CASE("Healer reach: a member out of sight is missed at any distance", "[bothealerreach]")
+{
+    Member hidden = At(8.0f);
+    hidden.Sees = false;
+    CHECK(Missed({ At(10.0f), hidden }, 40.0f) == 1);
+}
+
+TEST_CASE("Healer reach: no stand for a member that runs back or walks for a mechanic", "[bothealerreach]")
+{
+    Member passing = At(38.0f);
+    passing.Passing = true;
+    CHECK(Missed({ passing, At(170.0f) }, 40.0f) == -1);
+    CHECK(Missed({ passing, At(170.0f), At(36.0f) }, 40.0f) == 2);
+}
+
+TEST_CASE("Healer reach: a member in reach below half health is healed before the healer walks for another", "[bothealerreach]")
+{
+    CHECK(Missed({ At(12.0f, 40.0f), At(37.0f) }, 40.0f) == -1);
+    // One it does not reach is no reason to stay.
+    CHECK(Missed({ At(44.0f, 40.0f), At(12.0f) }, 40.0f) == 0);
+    Member hidden = At(12.0f, 40.0f);
+    hidden.Sees = false;
+    CHECK(Missed({ hidden }, 40.0f) == 0);
+}
+
+TEST_CASE("Healer reach: a short heal reach keeps at least half of it", "[bothealerreach]")
+{
+    CHECK(KeepYd(8.0f) == 4.0f);
+}
+
+TEST_CASE("Use link: a combat elsewhere does not hold the bot at the object", "[bothealerreach]")
+{
+    CHECK(UseLinkInCombat(false, { 170.0f, 210.0f }));
+    CHECK(UseLinkInCombat(false, {}));
+    CHECK_FALSE(UseLinkInCombat(true, { 170.0f }));
+    CHECK_FALSE(UseLinkInCombat(false, { 170.0f, 25.0f }));
+}
+
+TEST_CASE("Healer reach: a party healer keeps no distance to the target", "[bothealerreach]")
+{
+    CHECK_FALSE(KeepsBand(true, false));
+    CHECK(KeepsBand(true, true));
+    CHECK(KeepsBand(false, false));
+}

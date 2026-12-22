@@ -1,0 +1,57 @@
+## Pulls of The Hoardmonger (encounter, party, result, duration s, deaths, boss health at the end %)
+   1 pb  inst    2 wipe    129.7 deaths   6 boss  63.6%
+   2 ph  inst    8 wipe    147.7 deaths   5 boss  61.4%
+   3 pd  inst    4 wipe     83.2 deaths   6 boss  81.8%
+   4 pe  inst    5 wipe    115.4 deaths   5 boss  79.3%
+   5 pc  inst    3 wipe    124.1 deaths   6 boss  71.2%
+   6 pb  inst    2 wipe    123.0 deaths   5 boss  74.1%
+   7 pa  inst    1 wipe     74.6 deaths   3 boss  76.2%
+   8 pg  inst    7 wipe    123.0 deaths   5 boss  73.6%
+   9 pd  inst    4 wipe     90.5 deaths   6 boss  71.4%
+  10 pi  inst    9 wipe    126.2 deaths   6 boss  72.3%
+  12 pe  inst    5 wipe     85.2 deaths   5 boss  76.7%
+
+pulls 11, kills 0 [], wipes 11
+duration median 123.0 s, max 147.7 s; open > 300 s: 0
+
+## Deaths by spell (all pulls)
+   1234681 Ravenous Bellow      25
+   1234734 Spoiled Supplies     13
+   1245593 Putrid Burst         8
+   1235125 Hearty Bellow        5
+         0 melee                3
+   1234846 Toxic Spores         3
+   1234021 Earthshatter Slam    1
+
+## Deaths per party (all pulls)
+  pa 3
+  pb 11
+  pc 6
+  pd 12
+  pe 10
+  pg 5
+  ph 5
+  pi 6
+
+## Damage taken from The Hoardmonger per hit (amount + absorbed), all pulls
+   1234681 Ravenous Bellow      hits  1073 per hit     209733 max 1153894
+         0 melee                hits   149 per hit    1373641 max 817697
+   1234734 Spoiled Supplies     hits   218 per hit     544453 max 721368
+   1234846 Toxic Spores         hits   288 per hit     142654 max 655530
+   1245593 Putrid Burst         hits    28 per hit     749918 max 794243
+   1235125 Hearty Bellow        hits    83 per hit     249505 max 1107423
+   1235405 Bonespiked           hits    82 per hit      80800 max 96542
+   1234021 Earthshatter Slam    hits     2 per hit    1337004 max 1378492
+
+## Boss casts that started (Server.log, result 0)
+   1234681 34
+   1234233 31
+   1235129 19
+   1234021 15
+   1235125 3
+
+## Wipe recovery: death calls (Group.recovery call) in the window
+  release              wipe 1 encounter 0: 50
+  wait_encounter_end   wipe 1 encounter 1: 29
+  wait_encounter_end   wipe 0 encounter 1: 17
+  wait_battle_res      wipe 0 encounter 1: 12

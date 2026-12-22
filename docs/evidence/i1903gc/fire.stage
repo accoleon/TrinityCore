@@ -1,0 +1,8 @@
+include library/the-venomous-abyss/heroic/mage-fire.p50.stage
+
+defaults
+  level 90
+  goal none
+  at Dornogal
+
+bot Tenfira human male mage fire from mage_fire_p50

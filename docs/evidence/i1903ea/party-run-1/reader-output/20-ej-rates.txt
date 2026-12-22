@@ -1,0 +1,266 @@
+$ (cd docs/evidence/i1903ej; python3 rates.py r20.sqlite:50)
+
+== 1 target
+                                   +24 ref      4 others         f (6)
+minutes                                5.4          27.5          22.9
+minutes outside Bladestorm             4.8          24.2          20.7
+damage per s, k                        221           203           190
+GCD casts / min                       44.2          42.0          41.8
+GCD between casts p25, s              0.98          1.03          0.97
+melee swing interval p50, s           2.25          2.27          2.17
+-- casts per minute
+  Execute                             15.3          15.1          13.3
+  Execute free                         7.9           7.9           0.0
+  Cleave                               2.4           1.6           3.6
+  Overpower                            7.0           7.4           6.0
+  Mortal Strike                        8.8           8.3           9.1
+  Heroic Strike                        5.5           4.9           3.8
+  Slam                                 1.5           0.8           1.7
+  Bladestorm                           1.7           1.6           1.7
+  Colossus Smash                       2.0           1.8           2.2
+  Avatar                               0.9           0.9           1.4
+  Sweeping Strikes                     0.7           0.4           0.1
+-- casts per minute outside Bladestorm
+  Execute                             17.3          17.2          14.6
+  Cleave                               2.7           1.9           4.0
+  Overpower                            7.9           8.4           6.7
+  Mortal Strike                       10.0           9.5          10.1
+  Heroic Strike                        6.2           5.6           4.2
+  Slam                                 1.7           0.9           1.9
+  Colossus Smash                       2.3           2.1           2.5
+-- share of the GCD casts, %
+  Execute                             34.6          36.1          31.7
+  Cleave                               5.4           3.9           8.6
+  Overpower                           15.8          17.7          14.5
+  Mortal Strike                       20.0          19.9          21.9
+  Heroic Strike                       12.5          11.8           9.0
+  Slam                                 3.3           1.9           4.1
+  Bladestorm                           3.8           3.8           4.0
+  Colossus Smash                       4.6           4.3           5.3
+-- damage k per cast | creatures hit per cast
+  Execute                        149 | 1.0     130 | 1.0     146 | 1.0
+  Cleave                          35 | 0.7      38 | 1.0      32 | 0.8
+  Overpower                      138 | 1.0     120 | 1.0     169 | 1.0
+  Mortal Strike                  250 | 1.9     237 | 2.0     224 | 1.6
+  Heroic Strike                  198 | 1.0     166 | 1.0     170 | 1.0
+  Slam                            71 | 1.0      59 | 1.0      77 | 1.0
+  Bladestorm                     552 | 9.8     554 |10.0     461 | 7.6
+  Colossus Smash                  34 | 1.0      30 | 1.0      25 | 0.9
+-- damage k per hit
+  Execute                            149.1         129.8         146.7
+  Cleave                              51.0          38.8          40.1
+  Overpower                          137.6         121.1         170.1
+  Dreadnaught                          0.0           0.0           0.0
+  Mortal Strike                      132.0         121.3         136.7
+  Heroic Strike                      198.5         166.0         169.9
+  Slam                                70.6          58.9          77.0
+  Bladestorm                          56.4          55.6          60.4
+  Reap the Storm                     104.8         101.4         118.4
+  Slayer's Strike                    112.2         103.8         120.2
+  Colossus Smash                      34.4          29.8          28.6
+  Rend                                 6.5           6.1           6.5
+  Deep Wounds                         16.0          14.4          13.3
+  Concussive Slam                      0.0           0.0          26.7
+  melee                               32.8          30.7          34.2
+-- procs per minute
+  Slayer's Strike                     10.7          11.6           9.4
+  Reap the Storm                       7.9           7.7           7.3
+
+== 2-3 targets
+                                   +24 ref      4 others         f (6)
+minutes                                5.1          14.1          17.1
+minutes outside Bladestorm             4.5          12.4          15.1
+damage per s, k                        310           290           385
+GCD casts / min                       46.0          41.4          42.0
+GCD between casts p25, s              1.00          1.02          1.00
+melee swing interval p50, s           2.24          2.27          2.14
+-- casts per minute
+  Execute                             13.6          11.5          14.1
+  Execute free                         8.5           7.4           0.0
+  Cleave                               3.8           5.0           9.8
+  Overpower                            6.3           7.2           6.1
+  Mortal Strike                        9.5           8.3           6.6
+  Heroic Strike                        7.1           5.0           1.7
+  Slam                                 2.2           1.4           0.4
+  Bladestorm                           1.6           1.3           1.5
+  Colossus Smash                       1.8           1.4           1.8
+  Avatar                               0.8           0.6           1.6
+  Sweeping Strikes                     1.4           1.3           2.8
+-- casts per minute outside Bladestorm
+  Execute                             15.5          13.2          15.9
+  Cleave                               4.3           5.7          11.0
+  Overpower                            7.2           8.2           6.9
+  Mortal Strike                       10.8           9.4           7.4
+  Heroic Strike                        8.1           5.7           1.9
+  Slam                                 2.5           1.6           0.5
+  Colossus Smash                       2.0           1.6           2.1
+-- share of the GCD casts, %
+  Execute                             29.6          27.9          33.6
+  Cleave                               8.2          12.2          23.3
+  Overpower                           13.7          17.3          14.6
+  Mortal Strike                       20.6          20.0          15.6
+  Heroic Strike                       15.5          12.0           4.0
+  Slam                                 4.7           3.4           1.0
+  Bladestorm                           3.4           3.3           3.5
+  Colossus Smash                       3.9           3.4           4.3
+-- damage k per cast | creatures hit per cast
+  Execute                        202 | 1.5     202 | 1.6     265 | 1.6
+  Cleave                         120 | 2.1     128 | 2.1     169 | 2.0
+  Overpower                      246 | 2.4     226 | 2.7     460 | 4.2
+  Mortal Strike                  303 | 2.3     296 | 2.6     469 | 3.5
+  Heroic Strike                  233 | 1.6     368 | 2.3    1035 | 5.1
+  Slam                           165 | 2.3     164 | 2.3     504 | 5.9
+  Bladestorm                     978 |17.6    1212 |25.3    1269 |23.4
+  Colossus Smash                  52 | 2.1      67 | 2.3      72 | 2.2
+-- damage k per hit
+  Execute                            131.2         122.9         167.8
+  Cleave                              58.6          61.2          84.0
+  Overpower                          132.1         118.9         176.0
+  Dreadnaught                         46.7          39.8          66.6
+  Mortal Strike                      131.0         113.2         135.4
+  Heroic Strike                      144.5         162.0         204.2
+  Slam                                72.6          71.3          86.0
+  Bladestorm                          55.5          48.0          54.3
+  Reap the Storm                      95.2          86.6         119.4
+  Slayer's Strike                     97.7          93.0         114.2
+  Colossus Smash                      24.7          29.0          32.2
+  Rend                                 6.3           5.8           6.8
+  Deep Wounds                         12.7           9.5          10.9
+  Concussive Slam                     23.4          23.0          22.9
+  melee                               32.2          29.0          33.7
+-- procs per minute
+  Slayer's Strike                     14.4          12.2          11.6
+  Reap the Storm                       8.5           7.7           9.3
+
+== 4-6 targets
+                                   +24 ref      4 others         f (6)
+minutes                                3.5          16.4          14.3
+minutes outside Bladestorm             3.1          14.3          12.4
+damage per s, k                        544           476           593
+GCD casts / min                       47.2          41.9          41.6
+GCD between casts p25, s              0.98          1.02          0.99
+melee swing interval p50, s           2.26          2.29          2.16
+-- casts per minute
+  Execute                             12.2          10.0          10.1
+  Execute free                        10.5           9.2           0.0
+  Cleave                              13.1          12.0          14.7
+  Overpower                           10.8           8.8           7.5
+  Mortal Strike                        6.0           6.1           3.4
+  Heroic Strike                        0.9           0.7           0.6
+  Slam                                 0.6           0.5           0.5
+  Bladestorm                           2.0           1.9           2.4
+  Colossus Smash                       1.4           1.6           2.3
+  Avatar                               0.9           0.7           1.0
+  Sweeping Strikes                     1.4           1.8           1.9
+-- casts per minute outside Bladestorm
+  Execute                             13.8          11.4          11.7
+  Cleave                              14.8          13.7          16.9
+  Overpower                           12.2          10.1           8.6
+  Mortal Strike                        6.7           7.0           3.9
+  Heroic Strike                        1.0           0.8           0.7
+  Slam                                 0.6           0.6           0.6
+  Colossus Smash                       1.6           1.9           2.7
+-- share of the GCD casts, %
+  Execute                             25.9          23.8          24.3
+  Cleave                              27.7          28.6          35.2
+  Overpower                           22.9          21.0          18.0
+  Mortal Strike                       12.7          14.6           8.2
+  Heroic Strike                        1.8           1.8           1.5
+  Slam                                 1.2           1.2           1.2
+  Bladestorm                           4.2           4.5           5.7
+  Colossus Smash                       3.0           3.9           5.5
+-- damage k per cast | creatures hit per cast
+  Execute                        248 | 1.8     246 | 1.8     319 | 1.8
+  Cleave                         277 | 4.1     238 | 4.1     312 | 3.5
+  Overpower                      431 | 6.6     391 | 6.3     598 | 6.6
+  Mortal Strike                  360 | 3.4     353 | 3.2     778 | 5.6
+  Heroic Strike                 2928 |14.3    2784 |15.1    5210 |25.1
+  Slam                          2212 |26.5    1718 |21.5     614 | 6.7
+  Bladestorm                    1768 |38.0    1577 |38.0    1442 |30.2
+  Colossus Smash                 133 | 4.2     140 | 4.6     137 | 3.9
+-- damage k per hit
+  Execute                            138.8         133.0         176.9
+  Cleave                              67.4          57.8          88.5
+  Overpower                          124.5         115.5         167.7
+  Dreadnaught                         41.2          41.7          63.7
+  Mortal Strike                      106.5         111.8         138.7
+  Heroic Strike                      204.3         184.6         207.5
+  Slam                                83.5          79.9          91.5
+  Bladestorm                          46.5          41.5          47.7
+  Reap the Storm                      91.2          88.6         122.0
+  Slayer's Strike                     97.8          90.1         120.3
+  Colossus Smash                      31.7          30.7          35.0
+  Rend                                 6.6           6.0           7.0
+  Deep Wounds                          9.1           8.0           9.7
+  Concussive Slam                     19.5          19.9          23.4
+  melee                               32.4          29.6          34.3
+-- procs per minute
+  Slayer's Strike                     18.2          14.5          14.3
+  Reap the Storm                      11.1           9.9          11.6
+
+== 7-99 targets
+                                   +24 ref      4 others         f (6)
+minutes                               10.4          31.6          13.4
+minutes outside Bladestorm             8.4          25.9          11.3
+damage per s, k                        971           921           942
+GCD casts / min                       45.6          43.2          38.0
+GCD between casts p25, s              0.96          0.97          0.92
+melee swing interval p50, s           2.21          2.20          2.16
+-- casts per minute
+  Execute                             12.5          11.3           9.8
+  Execute free                        10.6           9.9           0.0
+  Cleave                              14.4          13.1          14.1
+  Overpower                            9.6           8.6           6.3
+  Mortal Strike                        2.9           4.9           2.0
+  Heroic Strike                        0.6           0.2           0.0
+  Slam                                 1.1           0.5           0.6
+  Bladestorm                           2.6           2.5           2.6
+  Colossus Smash                       1.9           2.0           1.9
+  Avatar                               1.1           1.1           1.3
+  Sweeping Strikes                     1.8           1.6           1.5
+-- casts per minute outside Bladestorm
+  Execute                             15.5          13.8          11.7
+  Cleave                              17.8          16.0          16.9
+  Overpower                           11.9          10.5           7.5
+  Mortal Strike                        3.6           6.0           2.4
+  Heroic Strike                        0.7           0.2           0.0
+  Slam                                 1.4           0.6           0.7
+  Colossus Smash                       2.4           2.4           2.3
+-- share of the GCD casts, %
+  Execute                             27.5          26.2          25.9
+  Cleave                              31.4          30.4          37.3
+  Overpower                           21.0          20.0          16.5
+  Mortal Strike                        6.3          11.4           5.3
+  Heroic Strike                        1.3           0.4           0.0
+  Slam                                 2.5           1.1           1.6
+  Bladestorm                           5.7           5.8           6.9
+  Colossus Smash                       4.2           4.5           5.1
+-- damage k per cast | creatures hit per cast
+  Execute                        286 | 1.9     271 | 1.9     342 | 1.9
+  Cleave                         498 |10.0     495 |10.4     531 | 8.3
+  Overpower                      778 |17.0     777 |17.3    1234 |15.7
+  Mortal Strike                  791 | 6.4     526 | 4.3    1509 |11.0
+  Heroic Strike                 4556 |23.5   14629 |69.0   43803 |212.0
+  Slam                          1287 |14.3    2523 |27.1     147 | 2.4
+  Bladestorm                    4083 |109.0    3930 |106.4    3634 |85.5
+  Colossus Smash                 281 |10.3     279 |11.0     282 | 9.4
+-- damage k per hit
+  Execute                            148.9         142.0         179.6
+  Cleave                              49.8          47.6          64.2
+  Overpower                          134.5         132.7         185.1
+  Dreadnaught                         34.7          34.3          64.4
+  Mortal Strike                      124.2         122.1         136.8
+  Heroic Strike                      193.9         212.0         206.6
+  Slam                                89.8          93.0          61.8
+  Bladestorm                          37.5          36.9          42.5
+  Reap the Storm                      84.0          80.4         100.4
+  Slayer's Strike                    105.5         103.8         120.0
+  Colossus Smash                      27.2          25.4          30.0
+  Rend                                 6.9           6.6           6.6
+  Deep Wounds                          7.8           8.2           7.9
+  Concussive Slam                     15.1          14.9          17.2
+  melee                               32.8          33.1          34.8
+-- procs per minute
+  Slayer's Strike                     19.5          18.2          14.1
+  Reap the Storm                      12.2          11.4          12.1
+exit 0

@@ -1,0 +1,64 @@
+
+## the shorter route (730 forces), +24: every pull dead: nothing is short after any pull
+
+| missing | forces | short | fetched | its forces | before | way s | fight s | cost s | next cheapest that would do alone |
+|---|---|---|---|---|---|---|---|---|---|
+| 1: one 241813 | 5 | 4 | 12195014 | 5 | into 16 | 5 | 3 | 8 | 11000540 7 forces 12 s; 11000565 25 forces 18 s |
+| 2: one 241813 | 5 | 4 | 12195014 | 5 | into 16 | 5 | 3 | 8 | 11000540 7 forces 12 s; 11000565 25 forces 18 s |
+| 3: one 241813 | 5 | 4 | 12195014 | 5 | into 16 | 5 | 3 | 8 | 11000540 7 forces 12 s; 11000565 25 forces 18 s |
+| 4: one 241808 | 8 | 7 | 11000540 | 7 | into 10 | 7 | 4 | 12 | 11000565 25 forces 18 s; 11000518 25 forces 20 s |
+| 5: one 241808 | 8 | 7 | 11000540 | 7 | into 10 | 7 | 4 | 12 | 11000565 25 forces 18 s; 11000518 25 forces 20 s |
+| 6: one 241813 | 5 | 4 | 12195014 | 5 | into 16 | 5 | 3 | 8 | 11000540 7 forces 12 s; 11000565 25 forces 18 s |
+| 7: one 245855 | 25 | 24 | 11000565 | 25 | into 12 | 3 | 15 | 18 | 11000541 25 forces 31 s; 11000518 25 forces 59 s |
+| 8: one 241814 | 7 | 6 | 11000540 | 7 | into 10 | 7 | 4 | 12 | 11000565 25 forces 18 s; 12195031 +4 18 forces 20 s |
+| 9: one 241816 | 7 | 6 | 11000540 | 7 | into 10 | 7 | 4 | 12 | 11000565 25 forces 18 s; 12195031 +4 18 forces 20 s |
+| 10: one 241808 | 8 | 7 | 11000565 | 25 | into 12 | 3 | 15 | 18 | 12195031 +4 18 forces 20 s; 12195003 +4 8 forces 21 s |
+| 11: one 245855 | 25 | 24 | 11000565 | 25 | into 12 | 3 | 15 | 18 | 11000593 25 forces 60 s; 11000579 +3 29 forces 65 s |
+| 12: one 241814 | 7 | 6 | 12195031 +4 | 18 | into 18 | 0 | 20 | 20 | 12195003 +4 8 forces 21 s; 12195047 +2 15 forces 26 s |
+| 13: one 241814 | 7 | 6 | 12195031 +4 | 18 | into 18 | 0 | 20 | 20 | 12195003 +4 8 forces 21 s; 12195047 +2 15 forces 26 s |
+| 14: one 241808 | 8 | 7 | 12195031 +4 | 18 | into 18 | 0 | 20 | 20 | 12195003 +4 8 forces 21 s; 12195047 +2 15 forces 26 s |
+| 15: one 241814 | 7 | 6 | 12195031 +4 | 18 | into 18 | 0 | 20 | 20 | 12195003 +4 8 forces 21 s; 12195047 +2 15 forces 26 s |
+| 16: one 241808 | 8 | 7 | 12195031 +4 | 18 | into 18 | 0 | 20 | 20 | 12195003 +4 8 forces 21 s; 12195047 +2 15 forces 26 s |
+| 17: one 241814 | 7 | 6 | 12195031 +4 | 18 | into 18 | 0 | 20 | 20 | 12195047 +2 15 forces 26 s; 12195018 7 forces 46 s |
+| 18: one 241808 | 8 | 7 | 12195069 +1 | 14 | 21 | 0 | 51 | 51 | 12195062 +2 15 forces 53 s; 12195076 7 forces 54 s |
+| 19: one 241874 | 5 | 4 | 12195069 +1 | 14 | 21 | 0 | 51 | 51 | 12195062 +2 15 forces 53 s; 12195076 7 forces 54 s |
+| 20: one 241869 | 28 | 27 | 12195079 +4 | 33 | 244100 | 11 | 69 | 80 |  |
+| 21: one 250478 | 50 | 49 | 12195079 +4; 12195091 +1 | 51 | 244100; 244100 | 47 | 126 | 173 |  |
+| 23: one 245139 | 7 | 6 | **none can be reached** (0 packs give 0) | | | | | | |
+| 24: one 245146 | 25 | 24 | **none can be reached** (0 packs give 0) | | | | | | |
+| 25: one 245145 | 6 | 5 | **none can be reached** (0 packs give 0) | | | | | | |
+| 26: one 245139 | 7 | 6 | **none can be reached** (0 packs give 0) | | | | | | |
+| 27: one 245146 | 25 | 24 | **none can be reached** (0 packs give 0) | | | | | | |
+| 28: one 244889 | 35 | 34 | **none can be reached** (0 packs give 0) | | | | | | |
+
+## the present route (768 forces), +24: every pull dead: nothing is short after any pull
+
+| missing | forces | short | fetched | its forces | before | way s | fight s | cost s | next cheapest that would do alone |
+|---|---|---|---|---|---|---|---|---|---|
+| 1: one 241813 | 5 | 0 | nothing | | | | | | |
+| 2: one 241813 | 5 | 0 | nothing | | | | | | |
+| 3: one 241813 | 5 | 0 | nothing | | | | | | |
+| 4: one 241808 | 8 | 0 | nothing | | | | | | |
+| 5: one 241808 | 8 | 0 | nothing | | | | | | |
+| 6: one 241813 | 5 | 0 | nothing | | | | | | |
+| 7: one 245855 | 25 | 0 | nothing | | | | | | |
+| 8: one 241814 | 7 | 0 | nothing | | | | | | |
+| 9: one 241816 | 7 | 0 | nothing | | | | | | |
+| 10: one 241808 | 8 | 0 | nothing | | | | | | |
+| 11: one 245855 | 25 | 0 | nothing | | | | | | |
+| 12: one 241814 | 7 | 0 | nothing | | | | | | |
+| 13: one 241814 | 7 | 0 | nothing | | | | | | |
+| 14: one 241808 | 8 | 0 | nothing | | | | | | |
+| 15: one 241814 | 7 | 0 | nothing | | | | | | |
+| 16: one 241808 | 8 | 0 | nothing | | | | | | |
+| 17: one 241814 | 7 | 0 | nothing | | | | | | |
+| 18: one 241808 | 8 | 0 | nothing | | | | | | |
+| 19: one 241874 | 5 | 0 | nothing | | | | | | |
+| 20: one 241869 | 28 | 0 | nothing | | | | | | |
+| 21: one 250478 | 50 | 11 | 12195062 +2 | 15 | 244100 | 17 | 53 | 70 | 12195069 +1 14 forces 77 s; 12195079 +4 33 forces 80 s |
+| 23: one 245139 | 7 | 0 | nothing | | | | | | |
+| 24: one 245146 | 25 | 0 | nothing | | | | | | |
+| 25: one 245145 | 6 | 0 | nothing | | | | | | |
+| 26: one 245139 | 7 | 0 | nothing | | | | | | |
+| 27: one 245146 | 25 | 0 | nothing | | | | | | |
+| 28: one 244889 | 35 | 0 | nothing | | | | | | |

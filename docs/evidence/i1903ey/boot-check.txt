@@ -1,0 +1,5 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM bot_encounter_raid_cooldown WHERE dunge
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_encounter_raid_cooldown WHERE dunge
+PASS  3  db  4 == 4  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name =
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation 
+check: 4 passed, 0 failed

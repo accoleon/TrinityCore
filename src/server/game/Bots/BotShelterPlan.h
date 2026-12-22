@@ -1,0 +1,196 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_SHELTER_PLAN_H
+#define TRINITYCORE_BOT_SHELTER_PLAN_H
+
+#include "BotHazardMgr.h"
+#include "Define.h"
+#include "InstanceScript.h"
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <vector>
+
+/// The shelter lane's choice of a member's spot (`BotShelterOrders`), on plain values so it is tested offline.
+///
+/// Avoiding a ground hazard outranks shelter: a spot lies out of every hazard shape and the walk to it enters none. A
+/// member takes a hazard-free part of its shelter, else another shelter it reaches before the instance hazard ends, else it
+/// waits outside the ground hazard. The clearances stand in one order, so the hazard escape
+/// (`BotAI::UpdateCombatHazardAvoidance`) and the shelter order never move a member against each other:
+/// `COMBAT_TRIGGER_MARGIN` (an escape starts) < `WALK_CLEARANCE_YD` (a shelter walk stays outside) <
+/// `COMBAT_RELEASE_MARGIN` (an escape ends) < `KEEP_CLEARANCE_YD` (a given spot stands) < `SPOT_CLEARANCE_YD` (a spot is
+/// chosen).
+namespace BotShelterPlan
+{
+    constexpr float WALK_CLEARANCE_YD = 1.1f;
+    constexpr float KEEP_CLEARANCE_YD = 1.75f;
+    constexpr float SPOT_CLEARANCE_YD = BotHazard::COMBAT_SPOT_CLEARANCE;
+    static_assert(BotHazard::COMBAT_TRIGGER_MARGIN < WALK_CLEARANCE_YD && WALK_CLEARANCE_YD < BotHazard::COMBAT_RELEASE_MARGIN
+        && BotHazard::COMBAT_RELEASE_MARGIN < KEEP_CLEARANCE_YD && KEEP_CLEARANCE_YD < SPOT_CLEARANCE_YD);
+    /// A chosen spot lies this far inside its shelter's rim.
+    constexpr float SPOT_RIM_YD = 0.5f;
+    /// A member's place in the ring lies this far inside the rim: a fighting member stops up to 1 yd from its spot.
+    constexpr float MEMBER_RIM_YD = 1.25f;
+    /// Members on the ring round the tank's spot: neighbours stand out of a 4 yd area centred on one of them.
+    constexpr float RING_YD = 4.8f;
+    constexpr uint32 RING_SLOTS = 5;
+    /// A waypoint round a hazard is passed within this.
+    constexpr float LEG_REACHED_YD = 2.0f;
+
+    using Point = std::pair<float, float>;
+    /// The walked path between two points and its length; false when there is none.
+    using Walk = std::function<bool(Point from, Point to, std::vector<Point>& points, float& yd)>;
+
+    /// Whether (x, y) lies inside \a e shrunk by \a marginYd on each radius (a negative margin grows it).
+    inline bool InEllipse(BotShelterEllipse const& e, float x, float y, float marginYd)
+    {
+        float const rx = std::max(0.5f, e.RadiusX - marginYd);
+        float const ry = std::max(0.5f, e.RadiusY - marginYd);
+        float const dx = (x - e.X) / rx;
+        float const dy = (y - e.Y) / ry;
+        return dx * dx + dy * dy <= 1.0f;
+    }
+
+    /// The first of \a shelters (x, y) lies inside of by \a marginYd, -1 when it lies in none.
+    inline int32 ShelterAt(std::vector<BotShelterEllipse> const& shelters, float x, float y, float marginYd)
+    {
+        for (std::size_t i = 0; i < shelters.size(); ++i)
+            if (InEllipse(shelters[i], x, y, marginYd))
+                return int32(i);
+        return -1;
+    }
+
+    /// Whether the tank stays on its shelter now, and why.
+    struct LeaveDecision
+    {
+        bool Hold = false;
+        char const* Why = "in_time";
+    };
+
+    /// The tank leaves a shelter in the calm when it is in one again \a neededMs later, before the hazard (\a untilHazardMs).
+    /// A way out no calm (\a calmMs) can hold starts in the first half of the calm.
+    inline LeaveDecision Leave(uint32 neededMs, uint32 calmMs, uint32 untilHazardMs)
+    {
+        if (neededMs > calmMs)
+            return { untilHazardMs < calmMs / 2, "longer_than_calm" };
+        if (neededMs > untilHazardMs)
+            return { true, "wind_first" };
+        return {};
+    }
+
+    /// What a member at the edge of the hazard's area waits for while nobody is in it. The hazard's cycle starts with the first
+    /// one that enters, seconds before the hazard and farther from the first shelter than that: a member that enters alone stands
+    /// in all of it without a healer.
+    enum class OpenWait : uint8 { None, Tank, Party };
+    inline char const* OpenWaitName(OpenWait wait)
+    {
+        switch (wait)
+        {
+            case OpenWait::None:  return "opens";
+            case OpenWait::Tank:  return "tank_opens";
+            case OpenWait::Party: return "party_apart";
+        }
+        return "?";
+    }
+
+    /// The tank enters first, once every living member stands by it and nobody is dead (\a gathered); the others follow in the
+    /// calm. Without a living tank whoever is there enters once they are together. Nobody waits longer than \a boundMs.
+    constexpr OpenWait OpensArea(bool isTank, bool tankAlive, bool gathered, uint32 waitedMs, uint32 boundMs)
+    {
+        if (waitedMs >= boundMs)
+            return OpenWait::None;
+        if (!isTank && tankAlive)
+            return OpenWait::Tank;
+        return gathered ? OpenWait::None : OpenWait::Party;
+    }
+
+    /// How long before the hazard the seek starts for the walks (\a walksMs) of the members out of shelter: the longest one and
+    /// \a slackMs, at least \a minMs and at most the calm.
+    inline uint32 LeadMs(std::vector<uint32> const& walksMs, uint32 slackMs, uint32 minMs, uint32 calmMs)
+    {
+        uint32 lead = minMs;
+        for (uint32 const walk : walksMs)
+            lead = std::max(lead, walk + slackMs);
+        return std::max(minMs, std::min(lead, calmMs));
+    }
+
+    /// The area effect a shelter consists of (`BotShelterEllipse::Effect`): a hazard to every member but one sheltering there.
+    struct ShelterEffect
+    {
+        int32 Index = -1;           // the shelter ellipse
+        BotHazard::EscapeShape Shape;
+    };
+
+    /// Where a member would draw creatures that are not in the fight: the reach of those the run leaves standing, and of
+    /// those it fights later.
+    struct IdleReach
+    {
+        std::vector<BotHazard::EscapeShape> Left;
+        std::vector<BotHazard::EscapeShape> Later;
+
+        bool Empty() const { return Left.empty() && Later.empty(); }
+    };
+
+    /// What sheltering at \a at and the walk there (\a points) draw: 0 nothing, 1 a creature the run fights later, 2 one it
+    /// leaves standing. The nearest shelter of the lowest value is the one to walk to, and one of 2 is none.
+    TC_GAME_API uint32 Draws(IdleReach const& idle, Point at, std::vector<Point> const& points);
+
+    /// One member's view: where it stands, the hazard shapes round it, the shelters and how it walks.
+    struct View
+    {
+        Point Bot;
+        std::vector<BotHazard::EscapeShape> Shapes;
+        std::vector<ShelterEffect> Effects;
+        IdleReach Idle;
+        std::vector<BotShelterEllipse> Shelters;
+        BotShelterPlan::Walk Path;
+        float ReachYd = 0.0f;       // the walk the member ends before the instance hazard does: another shelter lies within it
+    };
+
+    /// Where a member goes: its spot, and the waypoint it walks to first when the straight way there enters a hazard.
+    struct Goal
+    {
+        int32 Index = -1;           // the shelter ellipse (-1: none is hazard-free and reached; the member waits)
+        Point Spot;
+        float PathYd = 0.0f;
+        bool HasLeg = false;
+        Point Leg;
+        int32 Side = 0;             // the side round the hazard the waypoint lies on (+1 counter-clockwise, -1 clockwise)
+    };
+
+    /// The hazard shapes for a member sheltering in \a index (-1: in none): every one but the effect that shelter consists of.
+    TC_GAME_API std::vector<BotHazard::EscapeShape> ShapesFor(View const& view, int32 index);
+    /// Whether \a at lies out of every one of \a shapes by \a clearanceYd.
+    TC_GAME_API bool Clear(std::vector<BotHazard::EscapeShape> const& shapes, Point at, float clearanceYd);
+    /// Whether the walk along \a points enters none of \a shapes (each grown by `WALK_CLEARANCE_YD`). A shape that holds the
+    /// walk's start is left without going deeper into it and not entered again.
+    TC_GAME_API bool WalkClear(std::vector<BotHazard::EscapeShape> const& shapes, std::vector<Point> const& points);
+    /// Where member \a slot stands in shelter \a e round the tank's spot \a centre: on the ring as far out as the shelter goes
+    /// that way.
+    TC_GAME_API Point MemberSpot(BotShelterEllipse const& e, Point centre, uint32 slot);
+    /// The hazard-free spots of shelter \a e, nearest \a prefer first (\a prefer itself when it is one).
+    TC_GAME_API std::vector<Point> SpotsIn(BotShelterEllipse const& e, std::vector<BotHazard::EscapeShape> const& shapes, Point prefer);
+    /// The member's goal: a hazard-free spot of shelter \a first nearest \a prefer, else of another ellipse of the same
+    /// shelter, else of the nearest other shelter within `ReachYd`; `Index` -1 when none is hazard-free and reached.
+    TC_GAME_API Goal Choose(View const& view, int32 first, Point prefer);
+    /// Whether the member keeps \a goal: its spot is still hazard-free and a hazard-free walk leads there. Updates the
+    /// waypoint of the walk.
+    TC_GAME_API bool Keep(View const& view, Goal& goal);
+}
+
+#endif // TRINITYCORE_BOT_SHELTER_PLAN_H

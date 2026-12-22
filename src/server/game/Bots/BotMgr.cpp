@@ -16,6 +16,8 @@
  */
 
 #include "BotMgrInternal.h"
+#include "BotPaceOrders.h"
+#include "BotNavLinks.h"
 #include "BotInstanceController.h"
 
 namespace
@@ -344,8 +346,8 @@ void BotMgr::Initialize()
     // `characters.bot_nav_link`, `verified = 1` only, loaded here beside the
     // event-summoned bosses for the same reason - it is a fact about instance
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
-    sBotDungeonMgr->LoadNavLinks();
-    sBotDungeonMgr->LoadDungeonGates();
+    BotNavLinks::Load();
+    sBotDungeonMgr->LoadDungeonBoons();
     // The guides' kill-first trash (`bot_dungeon_kill_first`), planned by each instance controller's target lane.
     BotInstanceController::LoadKillFirst();
     // The guides' carried-creature kill order (`bot_dungeon_carry_kill`), planned by the target lane in a carry boss's pull.
@@ -373,6 +375,7 @@ void BotMgr::Initialize()
     sBotHealPredict->LoadLearned();
     // The gather capacity lane's incoming damage per creature entry and key level.
     BotGatherCapacity::LoadIncoming();
+    BotPaceOrders::Load();
     // The (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
     sBotHealPredict->LoadBossEvents();
     // The learned damage, healing and rite tables of the instance controller's projection (bot_dps_model and its kin).

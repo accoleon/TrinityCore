@@ -1,0 +1,13 @@
+# Nine +24 parties put at Nalorakk (3209) with The Hoardmonger and Sentinel of Winter defeated, in their running keystones.
+# First: ../i1903cx/den-key24.stage --suffix na ... ni; run this file once every party's keystone runs.
+# 13 1: DATA_HUB_RETURN after Sentinel of Winter is done opens the Cave Door and puts the checkpoint at the hub Waystone, so
+# a party that wipes comes back to the hub and not to the dream. Loa Speaker Nanea's trial before the boss is played.
+.bots atboss Viadokna 13 1 3209
+.bots atboss Viadoknb 13 1 3209
+.bots atboss Viadoknc 13 1 3209
+.bots atboss Viadoknd 13 1 3209
+.bots atboss Viadokne 13 1 3209
+.bots atboss Viadoknf 13 1 3209
+.bots atboss Viadokng 13 1 3209
+.bots atboss Viadoknh 13 1 3209
+.bots atboss Viadokni 13 1 3209

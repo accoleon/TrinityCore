@@ -16,6 +16,8 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotEncounterBoss.h"
+#include "BotFloor.h"
 
 namespace
 {
@@ -80,10 +82,7 @@ namespace BotAIDetail
         Creature const* const creature = unit ? unit->ToCreature() : nullptr;
         if (!creature)
             return false;
-        if (creature->IsDungeonBoss() || creature->isWorldBoss())
-            return true;
-        InstanceScript const* const instance = creature->GetInstanceScript();
-        return instance && instance->GetBossDungeonEncounter(creature);
+        return creature->isWorldBoss() || BotDungeonDetail::IsEncounterBoss(creature);
     }
 
     /// The shared two-way eye-height sight test (`BotSteer::EyesMeetAt` / `BotSteer::EyesMeet`).
@@ -321,6 +320,13 @@ namespace BotAIDetail
             }
         }
 
+        if (BotFloor::StepRefused(bot, x, y, z))
+        {
+            if (rejects)
+                ++rejects->Floor;
+            return false;
+        }
+
         if (hold.Has && !hold.InMelee && !hold.Victim->IsWithinLOS(x, y, z))
         {
             if (rejects)
@@ -355,7 +361,7 @@ namespace BotAIDetail
             float cx = 0.0f;
             float cy = 0.0f;
             BotHazard::GetCentre(hazard, cx, cy);
-            float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach());
+            float const radius = hazard.Radius + bot->GetCombatReach() + hazard.SourceReach();
             if (std::hypot(x - cx, y - cy) < radius + margin)
                 return true;
         }
@@ -394,7 +400,7 @@ namespace BotAIDetail
             float cx = 0.0f;
             float cy = 0.0f;
             BotHazard::GetCentre(hazard, cx, cy);
-            float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + margin;
+            float const radius = hazard.Radius + bot->GetCombatReach() + hazard.SourceReach() + margin;
             if (std::hypot(x - cx, y - cy) < radius)
                 return &hazard;
             Unit const* const carrier = EncounterHazardCarrier(hazard);

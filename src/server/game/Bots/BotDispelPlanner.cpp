@@ -42,7 +42,7 @@ namespace BotDispelPlan
             Dispeller const* best = nullptr;
             for (Dispeller const& spell : agent.Spells)
             {
-                if (spell.ReadyInMs || !(spell.TypeMask & (1u << type)))
+                if (spell.GroupRadiusYd > 0.0f || spell.ReadyInMs || !(spell.TypeMask & (1u << type)))
                     continue;
                 if (!best || std::popcount(spell.TypeMask) < std::popcount(best->TypeMask)
                     || (std::popcount(spell.TypeMask) == std::popcount(best->TypeMask) && spell.Spell < best->Spell))
@@ -103,6 +103,12 @@ namespace BotDispelPlan
                 continue;
             order.Dispel.FiredMs = nowMs;
             _board.SetState(order, OrderState::Fired, Reason::None, nowMs);
+            // A group cure's pulses are its totem's: the order is done with the cast.
+            if (FindGroupCure(spell))
+            {
+                _board.SetState(order, OrderState::Landed, Reason::None, nowMs);
+                return order.Id;
+            }
             if (order.Dispel.OutcomeSeen)
                 _board.SetState(order, order.Dispel.Outcome == Reason::None ? OrderState::Landed : OrderState::Missed, order.Dispel.Outcome, nowMs);
             return order.Id;
@@ -312,14 +318,16 @@ namespace BotDispelPlan
         if (OpenOrderOn(bearer, nowMs, config.OutcomeMs))
             return true;
         for (Need const& need : _state.Needs)
-            if (need.Bearer == bearer && !need.NoCandidate && Diff(nowMs, need.SinceMs) < int64(config.GraceMs))
+            if (need.Bearer == bearer && need.Gathers)
+                return true;
+            else if (need.Bearer == bearer && !need.NoCandidate && Diff(nowMs, need.SinceMs) < int64(config.GraceMs))
                 return true;
         return false;
     }
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
-    std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& /*config*/)
+    std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         std::vector<Need> out;
         for (Application const& application : snapshot.Applications)
@@ -336,6 +344,12 @@ namespace BotDispelPlan
             need.Caster = application.Caster;
             need.Type = application.Type;
             need.SinceMs = snapshot.NowMs;
+            need.HealthStacks = application.LowersHealth ? std::max<uint8>(1, application.Stacks) : 0;
+            need.LossPct = application.LossPct;
+            need.LeftPct = application.LeftPct;
+            need.HitRisk = application.HitRisk;
+            need.Gathers = application.Gathers;
+            need.SelfCure = application.SelfCure && application.LossPct >= config.SelfCureLossPct;
             for (Need const& previous : lane.Needs())
                 if (previous.Bearer == need.Bearer && previous.Aura == need.Aura && previous.Caster == need.Caster)
                 {
@@ -345,6 +359,107 @@ namespace BotDispelPlan
             out.push_back(need);
         }
         return out;
+    }
+
+    namespace
+    {
+        /// The needs in the order they are served: the bearers whose maximum health two or more stacks lower, the most stacks first;
+        /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; the need open longest.
+        std::vector<Need*> InOrder(std::vector<Need>& needs, Config const& config)
+        {
+            std::vector<Need*> ordered;
+            for (Need& need : needs)
+                ordered.push_back(&need);
+            std::stable_sort(ordered.begin(), ordered.end(), [&](Need const* a, Need const* b)
+            {
+                uint8 const stacksA = a->HealthStacks > 1 ? a->HealthStacks : 0, stacksB = b->HealthStacks > 1 ? b->HealthStacks : 0;
+                if (stacksA != stacksB)
+                    return stacksA > stacksB;
+                // The bearer the aura costs most at the hits to come, by whole steps: two alike are left to the rules below.
+                if (int32 const riskA = int32(a->HitRisk), riskB = int32(b->HitRisk); riskA != riskB)
+                    return riskA > riskB;
+                bool const heavyA = a->LossPct >= config.HeavyLossPct, heavyB = b->LossPct >= config.HeavyLossPct;
+                if (heavyA != heavyB)
+                    return heavyA;
+                if (heavyA && a->LeftPct != b->LeftPct)
+                    return a->LeftPct < b->LeftPct;
+                return After(b->SinceMs, a->SinceMs);
+            });
+            return ordered;
+        }
+
+        bool LeftToSelf(Need const& need, uint32 now, Config const& config)
+        {
+            return need.SelfCure && Diff(now, need.SinceMs) < int64(config.SelfCureMs);
+        }
+    }
+
+    void ProjectRemovals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& orders, std::vector<Need>& needs)
+    {
+        uint32 const now = snapshot.NowMs;
+        std::vector<uint32> freeInMs(snapshot.Agents.size(), 0);     // the bot's last expected cure and its recovery
+        auto const spend = [&](ObjectGuid bot, uint32 spell, uint32 landInMs)
+        {
+            for (std::size_t i = 0; i < snapshot.Agents.size(); ++i)
+                if (snapshot.Agents[i].Bot == bot)
+                    for (Dispeller const& dispeller : snapshot.Agents[i].Spells)
+                        if (dispeller.Spell == spell)
+                            freeInMs[i] = std::max(freeInMs[i], landInMs + dispeller.RecoveryMs);
+        };
+        std::vector<Need*> waiting;
+        for (Need* const need : InOrder(needs, config))
+        {
+            need->RemovedMs = 0;
+            if (LeftToSelf(*need, now, config))
+                continue;
+            Order const* open = nullptr;
+            for (Order const& order : lane.Orders())
+                if (OpenOrder(order) && SameApplication(order, need->Bearer, need->Aura, need->Caster))
+                    open = &order;
+            for (Order const& order : orders)
+                if (SameApplication(order, need->Bearer, need->Aura, need->Caster))
+                    open = &order;
+            if (!open)
+            {
+                waiting.push_back(need);
+                continue;
+            }
+            need->RemovedMs = now + config.LandMs;
+            spend(open->Bot, open->Spell, config.LandMs);
+        }
+        for (Need* const need : waiting)
+        {
+            auto const readyIn = [&](std::size_t index, Dispeller const*& spell)
+            {
+                Agent const& agent = snapshot.Agents[index];
+                spell = nullptr;
+                if (agent.Party != need->Party || !agent.Alive || (agent.Bot != need->Bearer && DistanceTo(agent, need->Bearer) < 0.0f))
+                    return uint32(0);
+                for (Dispeller const& dispeller : agent.Spells)
+                    if (dispeller.GroupRadiusYd <= 0.0f && (dispeller.TypeMask & (1u << need->Type)) && (!spell || dispeller.ReadyInMs < spell->ReadyInMs))
+                        spell = &dispeller;
+                return spell ? std::max(spell->ReadyInMs, freeInMs[index]) : 0;
+            };
+            Agent const* best = nullptr;
+            Dispeller const* bestSpell = nullptr;
+            uint32 bestIn = 0;
+            for (std::size_t i = 0; i < snapshot.Agents.size(); ++i)
+            {
+                Dispeller const* spell = nullptr;
+                uint32 const in = readyIn(i, spell);
+                if (spell && (!best || (snapshot.Agents[i].Healer != best->Healer ? snapshot.Agents[i].Healer : in < bestIn)))
+                {
+                    best = &snapshot.Agents[i];
+                    bestSpell = spell;
+                    bestIn = in;
+                }
+            }
+            Application const* const application = snapshot.FindApplication(need->Bearer, need->Aura, need->Caster);
+            if (!best || !application || (application->RemainingMs >= 0 && bestIn + config.LandMs >= uint32(application->RemainingMs)))
+                continue;
+            need->RemovedMs = now + bestIn + config.LandMs;
+            spend(best->Bot, bestSpell->Spell, bestIn + config.LandMs);
+        }
     }
 
     std::vector<Order> PlanDispels(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs)
@@ -357,16 +472,77 @@ namespace BotDispelPlan
             if (OpenOrder(order))
                 busy.push_back(order.Bot);
 
-        std::vector<Need*> ordered;
-        for (Need& need : needs)
-            ordered.push_back(&need);
-        std::stable_sort(ordered.begin(), ordered.end(), [](Need const* a, Need const* b) { return After(b->SinceMs, a->SinceMs); });
+        std::vector<Need*> const ordered = InOrder(needs, config);
+
+        // The group cures: one bot per type and party, while enough bearers wait.
+        std::vector<std::pair<ObjectGuid, uint8>> grouped;
+        for (Agent const& agent : snapshot.Agents)
+        {
+            if (!agent.Alive || !agent.CanAct || std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
+                || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::Dispel))
+                continue;
+            for (Dispeller const& spell : agent.Spells)
+            {
+                if (spell.GroupRadiusYd <= 0.0f || spell.ReadyInMs)
+                    continue;
+                auto orders = lane.Orders();
+                bool const failed = std::any_of(orders.begin(), orders.end(), [&](Order const& order)
+                {
+                    return order.Bot == agent.Bot && order.Spell == spell.Spell && order.Why != Reason::Own
+                        && (order.State == OrderState::Refused || order.State == OrderState::Expired)
+                        && Diff(now, order.StateMs) < int64(config.RetryHoldMs);
+                });
+                if (failed)
+                    continue;
+                Need* first = nullptr;
+                std::vector<ObjectGuid> bearers;
+                for (Need* const need : ordered)
+                {
+                    float const distance = need->Bearer == agent.Bot ? 0.0f : DistanceTo(agent, need->Bearer);
+                    if (need->Party != agent.Party || !(spell.TypeMask & (1u << need->Type))
+                        || std::find(grouped.begin(), grouped.end(), std::pair(need->Party, need->Type)) != grouped.end()
+                        || distance < 0.0f || distance > spell.GroupRadiusYd
+                        || std::find(bearers.begin(), bearers.end(), need->Bearer) != bearers.end())
+                        continue;
+                    bearers.push_back(need->Bearer);
+                    if (!first && !lane.OpenOrderOn(need->Bearer, now, config.OutcomeMs))
+                        first = need;
+                }
+                Member const* const bearer = first && bearers.size() >= config.GroupBearers ? snapshot.FindMember(first->Bearer) : nullptr;
+                if (!bearer)
+                    continue;
+                Order order;
+                order.Kind = OrderKind::Dispel;
+                order.Party = first->Party;
+                order.Bot = agent.Bot;
+                order.BotName = agent.Name;
+                order.Target = bearer->Guid;
+                order.Spell = spell.Spell;
+                order.Dispel.TargetName = bearer->Name;
+                order.Dispel.Aura = first->Aura;
+                order.Dispel.AuraCaster = first->Caster;
+                order.Dispel.Type = first->Type;
+                order.Dispel.Tier = agent.Bot == first->Bearer ? 2 : agent.Healer ? 0 : 1;
+                order.Dispel.NeedSinceMs = first->SinceMs;
+                order.Dispel.Candidates = 1;
+                grouped.emplace_back(first->Party, first->Type);
+                busy.push_back(order.Bot);
+                planned.push_back(first->Bearer);
+                out.push_back(std::move(order));
+                break;
+            }
+        }
 
         for (Need* const need : ordered)
         {
             need->NoCandidate = false;
             Member const* const bearer = snapshot.FindMember(need->Bearer);
             if (!bearer)
+                continue;
+            if (need->Gathers)
+                continue;
+            // The bearer's own cure comes first.
+            if (LeftToSelf(*need, now, config))
                 continue;
             // A bearer has one open order at a time: another application waits for it.
             if (lane.OpenOrderOn(need->Bearer, now, config.OutcomeMs) || std::find(planned.begin(), planned.end(), need->Bearer) != planned.end())
@@ -392,8 +568,18 @@ namespace BotDispelPlan
             if (Diff(now, need->SinceMs) < int64(config.HealerFirstMs))
                 for (Agent const& agent : snapshot.Agents)
                     if (agent.Healer && agent.Party == need->Party && agent.Subgroup == bearer->Subgroup && agent.Alive && agent.CanAct
-                        && std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell) { return (spell.TypeMask & (1u << need->Type)) != 0; }))
+                        && std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell) { return spell.GroupRadiusYd <= 0.0f && (spell.TypeMask & (1u << need->Type)) != 0; }))
                         healerOwns = true;
+
+            // Lowered maximum health makes the party's next hit deadly: such a need the healer cannot answer now (its spell on
+            // cooldown or spent on another bearer, the bearer out of reach) goes to the other dispellers at once.
+            if (healerOwns && need->HealthStacks)
+                healerOwns = std::any_of(snapshot.Agents.begin(), snapshot.Agents.end(), [&](Agent const& agent)
+                {
+                    return agent.Healer && agent.Party == need->Party && agent.Alive && agent.CanAct && SpellFor(agent, need->Type)
+                        && std::find(busy.begin(), busy.end(), agent.Bot) == busy.end() && std::find(failed.begin(), failed.end(), agent.Bot) == failed.end()
+                        && (agent.Bot == need->Bearer || DistanceTo(agent, need->Bearer) >= 0.0f);
+                });
 
             struct Pick { Agent const* Agent; Dispeller const* Spell; float Distance; uint32 LastOrderedMs; };
             std::vector<Pick> tiers[3];

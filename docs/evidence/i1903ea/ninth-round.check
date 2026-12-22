@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (241812,245143) AND DifficultyID=0 AND ABS(DamageModifier-0.6667)<0.001" == 2
+db characters "SELECT COUNT(*) FROM bot_hazard_creature_reach WHERE entry=244696" == 1
+db characters "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='bot_enemy_spell_damage' AND column_name IN ('avg_scaled','avg_cast_scaled')" == 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%self_hp_pct <= 50 and projected_loss_pct(2500) >= self_hp_pct -> use_item heal_potion%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=103 AND rotation LIKE '%power(3) >= 38 and has_aura(102543)%'" == 1
+log Server.log "Missing name" == 0

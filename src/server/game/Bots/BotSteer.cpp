@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotNavLinks.h"
+#include "BotFloorRules.h"
 #include "BotSteer.h"
 #include "BotConfig.h"
 #include "BotEncounter.h"
@@ -482,7 +484,7 @@ namespace
     constexpr float NAV_LINK_PAD_STOP_YD = 4.5f;
 
     // One-way links: a drop, and a teleport pad.
-    bool OneWayNavLink(BotDungeonMgr::NavLink const& link)
+    bool OneWayNavLink(BotNavLinks::Link const& link)
     {
         return link.Kind == "drop" || link.Kind == "teleport";
     }
@@ -696,7 +698,7 @@ namespace
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
         // The open world only, and only `walk`, `drop` and `teleport` links. An instance's links (climb/jump/drop) are crossed by
-        // BotDungeonMgr::TryNavLinkCross alone, whose validator knows the jump; this straight hop does not.
+        // BotCrossOrders::TryCross alone, whose validator knows the jump; this straight hop does not.
         // And `drop` links, one way (from -> to): a hole in a floor the guide says to jump down ('Jump down
         // here' in the Defias Hideout cellar), which the navmesh has no polygon across. The hop steps over the edge at
         // the near mouth's height and drops to the far mouth (DropPath), judged as a deliberate drop.
@@ -704,9 +706,9 @@ namespace
         // far mouth. The approach stops short of the pad, the hop walks the navmesh onto it, and the teleport crosses.
         if (bot->GetMap()->Instanceable())
             return false;
-        std::vector<BotDungeonMgr::NavLink> links = sBotDungeonMgr->CopyNavLinks(bot->GetMapId());
+        std::vector<BotNavLinks::Link> links = BotNavLinks::Copy(bot->GetMapId());
         links.erase(std::remove_if(links.begin(), links.end(),
-            [](BotDungeonMgr::NavLink const& link) { return link.Kind != "walk" && link.Kind != "drop" && link.Kind != "teleport"; }),
+            [](BotNavLinks::Link const& link) { return link.Kind != "walk" && link.Kind != "drop" && link.Kind != "teleport"; }),
             links.end());
         if (links.empty())
             return false;
@@ -717,11 +719,11 @@ namespace
 
         struct Mouth
         {
-            BotDungeonMgr::NavLink const* Link;
+            BotNavLinks::Link const* Link;
             float Nx, Ny, Nz, Fx, Fy, Fz;
         };
         std::vector<Mouth> mouths;
-        for (BotDungeonMgr::NavLink const& link : links)
+        for (BotNavLinks::Link const& link : links)
         {
             float const nearYd = bot->GetExactDist(link.Ax, link.Ay, link.Az);
             if (nearYd <= NAV_LINK_CONSIDER_YD || (OneWayNavLink(link) && nearYd <= NAV_LINK_ONE_WAY_CONSIDER_YD
@@ -975,7 +977,7 @@ namespace
     {
         if (bot->GetMap()->Instanceable() || bot->GetExactDist(x, y, z) <= NAV_LINK_CONSIDER_YD)
             return false;
-        for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(bot->GetMapId()))
+        for (BotNavLinks::Link const& link : BotNavLinks::Copy(bot->GetMapId()))
         {
             if (link.Kind != "drop" || G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() > NAV_LINK_FOOT_YD
                 || bot->GetExactDist(link.Ax, link.Ay, link.Az) <= NAV_LINK_CONSIDER_YD)
@@ -1467,7 +1469,11 @@ namespace
                 targetPoly = pit.PolyOf(G3D::Vector3(x, y, z));
                 targetPolyRead = true;
             }
-            return flood.Polys.count(targetPoly) ? 0 : flood.Polys.size();
+            // In an instance the target's own closed part is a way only from its level: a ledge the target stranded itself on is not.
+            if (flood.Polys.count(targetPoly) && (!map->IsDungeon()
+                || BotFloorRules::ExitOntoPart(true, flood.Polys.count(pit.PolyOf(G3D::Vector3(bx, by, bz))) != 0, pz - bz)))
+                return 0;
+            return flood.Polys.size();
         };
         bool found = false;
         FloorExitPlan best;

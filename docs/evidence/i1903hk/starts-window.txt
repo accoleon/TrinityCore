@@ -1,0 +1,38 @@
+# party run 3
+pr3.pkl 12 parties with a second stand; {'area': 15, 'far': 3, 'area_or_walk': 4, 'walk': 4} deaths within 60 s {'area': 6, 'far': 0, 'area_or_walk': 7, 'walk': 3} ; deaths in the window 18
+   3 11000518 area 378597
+   2 11000504 area 378597
+   2 11000528 area 1310209
+   2 11000508 far
+   2 11000565 area_or_walk 52174
+   2 11000518 area 1310209
+   2 11000565 walk
+   1 11000508 area 1310209
+   1 11000504 area 1310209
+   1 11000504 area_or_walk 378597
+   1 11000504 walk
+   1 11000518 area_or_walk 0
+   1 11000518 walk
+   1 11000565 area 378597
+   1 11000505 area 148135
+   1 11000603 area 1310209
+   1 11000594 area 378597
+   1 11000600 far
+# wave 1
+w1.pkl 6 parties with a second stand; {'area': 9, 'far': 1} deaths within 60 s {'area': 0, 'far': 0} ; deaths in the window 1
+   2 11000508 area 378597
+   2 11000504 area 378597
+   1 11000508 area 315961
+   1 11000528 area 378597
+   1 11000504 area 1306639
+   1 11000528 area 1310209
+   1 11000508 far
+   1 11000565 area 1310209
+# wave 2
+w2.pkl 6 parties with a second stand; {'area': 3, 'far': 2, 'walk': 1} deaths within 60 s {'area': 0, 'far': 0, 'walk': 0} ; deaths in the window 2
+   1 11000504 area 1310209
+   1 11000504 area 378597
+   1 11000528 far
+   1 11000565 walk
+   1 11000603 far
+   1 11000565 area 378597

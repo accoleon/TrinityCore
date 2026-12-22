@@ -176,8 +176,10 @@ namespace BotRotationDsl
         bool RestMana = false;
         /// `rest ready` - the rest holds until the bot's `ready_for_combat` condition is true.
         bool RestReady = false;
-        /// `use_item <category>` - the BotConsumables::Category byte.
+        /// `use_item <category> [spell]` - the BotConsumables::Category byte.
         uint8 ItemCategory = 0;
+        /// The named item: the on-use spell of the one the rule takes when the bot carries it, 0 for the strongest.
+        uint32 ItemSpell = 0;
     };
 
     /// One AST node. The tree is owned by the `Program` that parsed it and is
@@ -240,7 +242,8 @@ namespace BotRotationDsl
     };
 
     /// The per-element facts a target block ranks and filters on (`distance`, `pack`,
-    /// ...), answered by the target source; a rotation's source answers 0.
+    /// ...), answered by the target source; a rotation's source answers
+    /// `distance` and 0 for the rest.
     enum class ElementFact : uint8 { Distance, Pack, IsObjective };
 
     /// The bot-level facts only a target block reads (`caught`, `reach`); `leaving`

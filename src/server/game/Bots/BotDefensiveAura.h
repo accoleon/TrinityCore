@@ -1,0 +1,38 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_DEFENSIVE_AURA_H
+#define TRINITYCORE_BOT_DEFENSIVE_AURA_H
+
+#include "Define.h"
+
+/// The aura that protects after a defensive's cast, where a script applies one under another id than the spell's.
+namespace BotDefensiveAura
+{
+    inline constexpr uint32 Of(uint32 spell)
+    {
+        switch (spell)
+        {
+            case 115203: return 120954;     // Fortifying Brew
+            case 61336: return 50322;       // Survival Instincts
+            case 97462: return 97463;       // Rallying Cry
+            default: return spell;
+        }
+    }
+}
+
+#endif

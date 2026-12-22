@@ -1,0 +1,3 @@
+$ (cd docs/evidence/i1903eb; python3 vessel_ours.py r24.sqlite)
+r24.sqlite uses 74 in a Hoardmonger pull 25 members whose barrier absorbed something, per use {0: 2, 1: 3, 2: 6, 3: 17, 4: 14, 5: 32} | barrier share of a hit [(0.5, 1258), (0.3, 384), (0.4, 327), (0.2, 175)]
+exit 0

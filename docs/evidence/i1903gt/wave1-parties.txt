@@ -1,0 +1,148 @@
+== xa: no Sentinel pull in 1858 s
+   died 89 s Tufl: -2.0 Keen-Eyed Striker melee 362k; -0.5 Keen-Eyed Striker melee 365k; -0.3 Keen-Eyed Striker melee 359k; -0.0 Keen-Eyed Striker melee 373k
+   died 139 s Tufl: -3.4 Keen-Eyed Striker melee 299k; -2.7 Keen-Eyed Striker melee 357k; -0.8 Spirit of Hunger melee 506k; -0.0 Keen-Eyed Striker melee 336k
+   died 144 s Tret: -2.0 Keen-Eyed Striker 1238439 175k; -1.0 Keen-Eyed Striker 1238439 149k; -0.4 Spirit of Hunger melee 487k; +0.0 Keen-Eyed Striker 1238439 149k
+   died 169 s Kuko: -2.0 Keen-Eyed Striker 1238439 318k; -1.4 Thornclaw Gatherer 1297699 165k; -1.0 Keen-Eyed Striker 1238439 318k; +0.0 Keen-Eyed Striker 1238439 318k
+   wanderer {}
+   run-back []
+== xb: Sentinel pulled at 1118 s
+   died 505 s Tret: -3.0 Avatar of Determination 1241464 169k; -2.7 Terra Rumbler 1296519 90k; -0.7 Terra Rumbler 1296519 72k; -0.0 Avatar of Determination 1240280 948k
+   died 505 s Kuko: -2.7 Terra Rumbler 1296519 72k; -1.0 Avatar of Determination 1241464 157k; -0.7 Terra Rumbler 1296519 72k; -0.0 Avatar of Determination 1240280 943k
+   died 702 s Tret: -1.0 Glacial Revenant 1239871 149k; -0.5 Avatar of Determination 1240280 973k; -0.4 Terra Rumbler 1296519 74k; -0.0 Glacial Revenant 1239871 149k
+   died 762 s Saed: -3.0 Avatar of Determination 1241464 151k; -1.6 Terra Rumbler 1296519 56k; -1.0 Avatar of Determination 1241464 151k; -0.0 Avatar of Determination 1240280 690k
+   died 966 s Saed: -0.1 Glacial Revenant melee 501k; -0.0 Glacial Revenant melee 490k
+   died 1260 s (Sentinel +142) Saed: -0.0 Sentinel of Winter 1235635 1545k
+   died 1368 s (Sentinel +251) Kuko: -1.7 Sentinel of Winter 1235658 177k; -0.7 Sentinel of Winter 1235658 176k; -0.0 Fractured Shivercore 1235829 472k; -0.0 Fractured Shivercore 1235829 509k
+   died 1368 s (Sentinel +251) Tufl: -1.7 Sentinel of Winter 1235658 158k; -0.7 Sentinel of Winter 1235658 158k; -0.0 Fractured Shivercore 1235829 407k; +0.0 Fractured Shivercore 1235829 446k
+   died 1368 s (Sentinel +251) Tret: -1.7 Sentinel of Winter 1235658 171k; -0.7 Sentinel of Winter 1235658 171k; -0.0 Fractured Shivercore 1235829 298k; -0.0 Fractured Shivercore 1235829 338k
+   died 1666 s (Sentinel +549) Saed: -2.5 Grizzled Warbringer 1246957 217k; -1.7 Grizzled Warbringer 1246957 82k; -0.0 Grizzled Warbringer 1247030 805k; -0.0 Grizzled Warbringer 1247030 797k
+   died 1712 s (Sentinel +594) Kuko: -2.1 Grizzled Warbringer 1246957 243k; -0.9 Grizzled Warbringer 1246957 243k; -0.9 Grizzled Warbringer 1246957 36k; +0.0 Bonded Beasttamer 1246847 534k
+   died 1734 s (Sentinel +616) Kuko: -2.8 Grizzled Warbringer 1246957 431k; -2.0 Grizzled Warbringer 1246957 258k; -1.0 Grizzled Warbringer 1246957 258k; +0.0 Grizzled Warbringer 1246957 258k
+   died 1852 s (Sentinel +734) Saed: -1.7 Volatile Totem 1309931 185k; -1.7 Volatile Totem 1309931 148k; -1.7 Volatile Totem 1309931 134k; +0.0 Loa Speaker Nanea 1247367 524k
+   encounter [(1118, 255, 'kill')]
+   hits squall 4 {'Saed': 2, 'Tret': 1, 'Kuko': 1} | tempest outside 0 {} | shroud 60
+   potions [('Saed', 143), ('Viad', 148), ('Kuko', 148), ('Tret', 148), ('Tufl', 149), ('Saed', 214), ('Kuko', 247), ('Viad', 299), ('Kuko', 304), ('Tret', 304), ('Saed', 304), ('Tufl', 305), ('Tufl', 605), ('Viad', 606), ('Saed', 679), ('Saed', 723)]
+   wanderer {('round', 'tank_at'): 15, ('round', 'arena'): 14, ('wait', 'tank_at'): 7, ('through', 'arena'): 3}
+   run-back []
+== xc: Sentinel pulled at 1303 s
+   died 6 s Tufl: -3.0 Keen-Eyed Striker 1238439 339k; -2.0 Keen-Eyed Striker 1238439 339k; -1.0 Keen-Eyed Striker 1238439 339k; +0.0 Keen-Eyed Striker 1238439 339k
+   died 90 s Tufl: -2.0 Keen-Eyed Striker melee 0k; -2.0 Keen-Eyed Striker melee 357k; -1.4 Keen-Eyed Striker melee 0k; -0.0 Keen-Eyed Striker melee 350k
+   died 116 s Tufl: -0.5 Keen-Eyed Striker melee 520k; -0.0 Keen-Eyed Striker melee 512k
+   died 449 s Tufl: -2.8 Terra Rumbler melee 0k; -2.0 Terra Rumbler melee 371k; -0.8 Terra Rumbler melee 366k; -0.0 Terra Rumbler melee 723k
+   died 463 s Tret: -2.0 Terra Rumbler 1296519 110k; -1.2 Terra Rumbler 1296519 98k; -0.1 Terra Rumbler 1296519 103k; +0.0 Terra Rumbler 1296519 103k
+   died 890 s Kuko: -1.3 Frostfang melee 160k; -0.1 Frostfang melee 160k; -0.1 Frostfang melee 311k; +0.0 Frostfang melee 161k
+   died 932 s Saed: -1.3 Glacial Revenant 1239871 225k; -1.3 Glacial Revenant 1239871 225k; -1.0 Glacial Revenant 1239871 225k; -0.0 Glacial Revenant 1239871 225k
+   died 935 s Saed: -3.0 Glacial Revenant 1239871 225k; -0.0 Glacial Revenant 1239871 223k
+   died 943 s Tret: -3.0 Glacial Revenant 1239871 187k; -2.0 Glacial Revenant 1239871 187k; -1.0 Glacial Revenant 1239871 187k; +0.0 Glacial Revenant 1239871 187k
+   died 946 s Tufl: -3.9 Glacial Revenant 1239871 227k; -2.9 Glacial Revenant 1239871 227k; +0.0 Glacial Revenant 1239871 237k
+   died 1446 s (Sentinel +142) Tufl: +0.0 Sentinel of Winter 1235635 1235k
+   died 1446 s (Sentinel +142) Tret: -2.0 Sentinel of Winter 1235549 324k; +0.0 Sentinel of Winter 1235635 1336k
+   died 1446 s (Sentinel +142) Saed: -0.0 Sentinel of Winter 1235635 1538k
+   died 1485 s (Sentinel +182) Kuko: -2.4 Fractured Shivercore 1235829 517k; -1.2 Sentinel of Winter 1235658 208k; -0.2 Sentinel of Winter 1235658 208k; +0.0 Fractured Shivercore 1235829 545k
+   died 1500 s (Sentinel +197) Viad: -1.2 Viadokxc 124255 43k; -0.7 Viadokxc 124255 43k; -0.2 Viadokxc 124255 43k; -0.0 Fractured Shivercore 1235829 510k
+   died 1701 s (Sentinel +398) Saed: -3.7 Fractured Shivercore 1235829 124k; -1.0 Raging Squall 1235641 554k; -0.0 Raging Squall 1235641 849k
+   died 1709 s (Sentinel +406) Kuko: -1.4 Fractured Shivercore 1235829 440k; -1.0 Sentinel of Winter 1235658 185k; -0.3 Fractured Shivercore 1235829 485k; -0.0 Sentinel of Winter 1235658 196k
+   died 1709 s (Sentinel +406) Tufl: -1.4 Fractured Shivercore 1235829 476k; -1.0 Sentinel of Winter 1235658 206k; -0.3 Fractured Shivercore 1235829 587k; -0.0 Sentinel of Winter 1235658 248k
+   died 1715 s (Sentinel +411) Tret: -3.0  1297749 135k; -2.0  1297749 144k; -1.0  1297749 144k; +0.0  1297749 143k
+   died 1715 s (Sentinel +411) Saed: -3.0  1297749 98k; -2.0  1297749 98k; -1.0  1297749 104k; +0.0  1297749 132k
+   died 1727 s (Sentinel +423) Viad: -1.0  1297749 82k; -0.8 Viadokxc 124255 17k; -0.3 Viadokxc 124255 17k; +0.0  1297749 81k
+   encounter [(1303, 197, 'wipe'), (1649, 61, 'wipe')]
+   hits squall 7 {'Tret': 1, 'Kuko': 2, 'Viad': 2, 'Saed': 2} | tempest outside 27 {'Viad': 17, 'Tret': 5, 'Saed': 5} | shroud 57
+   potions [('Viad', 0), ('Kuko', 154), ('Kuko', 176), ('Viad', 193), ('Tret', 345), ('Saed', 345), ('Kuko', 345), ('Viad', 346), ('Tufl', 346), ('Saed', 401), ('Tret', 406)]
+   wanderer {('round', 'tank_at'): 18, ('wait', 'tank_at'): 4, ('round', 'arena'): 4}
+   run-back [('Tret', 655, None)]
+== xd: Sentinel pulled at 1396 s
+   died 44 s Tufl: -0.0 Keen-Eyed Striker melee 532k; -0.0 Keen-Eyed Striker melee 532k
+   died 324 s Tufl: -0.2 Curious Yearling melee 261k; -0.0 Curious Yearling melee 265k; -0.0 Frostfang melee 692k
+   died 488 s Tufl: -0.2 Terra Rumbler 1296519 120k; -0.2 Avatar of Determination 1241464 198k; -0.1 Terra Rumbler 1296519 120k; -0.0 Terra Rumbler 1296519 120k
+   died 495 s Viad: -0.2 Frostfang melee 53k; -0.2 Frostfang 1265400 151k; -0.0 Frostfang melee 53k; -0.0 Frostfang 1265400 151k
+   died 497 s Tret: -0.5 Frigid Mauler melee 0k; -0.4 Terra Rumbler 1296519 53k; -0.1 Frostfang melee 0k; -0.0 Frostfang melee 393k
+   died 505 s Kuko: -0.4 Frigid Mauler melee 283k; -0.1 Terra Rumbler melee 226k; -0.1 Terra Rumbler 1296519 53k; -0.0 Terra Rumbler melee 455k
+   died 716 s Saed: -1.5 Terra Rumbler 1296519 116k; -0.3 Terra Rumbler 1296519 122k; -0.0 Terra Rumbler 1296519 123k
+   died 975 s Tufl: -1.5 The Winter Squall 1252825 45k; -0.5 The Winter Squall 1252825 101k; -0.4 Avatar of Determination 1241464 129k; -0.0 Avatar of Determination 1240280 1059k
+   died 1258 s Saed: -0.0 Avatar of Determination 1240280 1293k
+   died 1551 s (Sentinel +155) Tufl: -0.5 Raging Squall 1235641 658k; +0.0 Raging Squall 1235641 720k
+   died 1601 s (Sentinel +205) Tret: +0.0 Sentinel of Winter 1235635 1361k
+   died 1664 s (Sentinel +268) Saed: -0.0 Sentinel of Winter 1235635 1509k
+   died 1708 s (Sentinel +312) Kuko: -2.1 Sentinel of Winter 1235658 272k; -1.1 Sentinel of Winter 1235658 272k; -0.1 Sentinel of Winter 1235658 272k; -0.0 Fractured Shivercore 1235829 714k
+   died 1728 s (Sentinel +332) Viad: -1.7 Viadokxd 124255 33k; -1.2 Viadokxd 124255 33k; -0.2 Sentinel of Winter 1235549 350k; -0.0 Sentinel of Winter 1235635 1772k
+   encounter [(1396, 332, 'wipe')]
+   hits squall 13 {'Viad': 5, 'Tufl': 2, 'Saed': 3, 'Tret': 1, 'Kuko': 2} | tempest outside 0 {} | shroud 69
+   potions [('Viad', 79), ('Tret', 79), ('Saed', 79), ('Tufl', 79), ('Kuko', 80), ('Saed', 242)]
+   wanderer {('round', 'tank_at'): 22, ('round', 'arena'): 5, ('wait', 'tank_at'): 1}
+   run-back [('Tufl', 697, 'no_walk')]
+== xe: Sentinel pulled at 1498 s
+   died 80 s Tufl: -2.0 Keen-Eyed Striker melee 277k; -1.9 Keen-Eyed Striker melee 143k; -1.8 Keen-Eyed Striker melee 142k; -0.0 Keen-Eyed Striker melee 346k
+   died 108 s Tufl: -2.0 Keen-Eyed Striker melee 318k; -1.6 Keen-Eyed Striker melee 306k; -0.0 Keen-Eyed Striker melee 358k; -0.0 Keen-Eyed Striker melee 357k
+   died 485 s Tret: -0.2 Terra Rumbler 1296519 110k; -0.2 Terra Rumbler 1296519 110k; -0.1 Terra Rumbler melee 429k; -0.0 Terra Rumbler melee 426k
+   died 531 s Tret: -1.2 Glacial Revenant 1239871 139k; -0.6 Terra Rumbler 1296519 69k; -0.2 Glacial Revenant 1239871 174k; +0.0 Terra Rumbler 1296519 87k
+   died 531 s Kuko: -0.6 Terra Rumbler 1296519 90k; -0.6 The Winter Squall 1252825 131k; -0.4 Terra Rumbler 1296519 90k; -0.0 Terra Rumbler 1296519 90k
+   died 532 s Tufl: -1.4 Terra Rumbler 1296519 109k; -1.2 Terra Rumbler 1296519 109k; -0.8 Terra Rumbler 1296519 109k; -0.0 Terra Rumbler 1296519 109k
+   died 540 s Saed: -1.4 Terra Rumbler 1296519 54k; -1.2 Terra Rumbler 1296519 54k; -0.8 Terra Rumbler 1296519 43k; -0.0 Terra Rumbler 1296519 112k
+   died 600 s Viad: -0.5 Terra Rumbler 1296519 38k; -0.4 Terra Rumbler 1296519 51k; -0.3 Viadokxe 124255 71k; -0.0 Glacial Revenant melee 79k
+   died 1703 s (Sentinel +205) Tufl: -2.0 Sentinel of Winter 1235549 213k; -0.2 Sentinel of Winter 1263590 172k; +0.0 Sentinel of Winter 1235635 1045k
+   died 1767 s (Sentinel +269) Saed: -0.0 Sentinel of Winter 1235635 1426k
+   died 1808 s (Sentinel +309) Kuko: -1.4 Sentinel of Winter 1235658 155k; -1.0 Sentinel of Winter 1263597 622k; -0.4 Sentinel of Winter 1235658 155k; +0.0 Raging Squall 1235641 675k
+   died 1818 s (Sentinel +320) Tret: -3.0  1297749 144k; -2.0  1297749 144k; -1.0  1297749 144k; +0.0  1297749 144k
+   died 1823 s (Sentinel +325) Viad: -1.2  1297749 82k; -0.7 Viadokxe 124255 21k; -0.0 Viadokxe 124255 21k; +0.0  1297749 81k
+   encounter [(1498, 310, 'wipe')]
+   hits squall 9 {'Kuko': 3, 'Viad': 3, 'Tret': 1, 'Saed': 2} | tempest outside 25 {'Viad': 15, 'Tret': 10} | shroud 70
+   potions [('Tret', 42), ('Kuko', 44), ('Viad', 58), ('Saed', 138), ('Tufl', 138), ('Kuko', 243)]
+   wanderer {('round', 'tank_at'): 31, ('through', 'arena'): 1, ('round', 'arena'): 5, ('wait', 'tank_at'): 4}
+   run-back []
+== xf: Sentinel pulled at 1492 s
+   died 57 s Tufl: -2.0 Keen-Eyed Striker melee 0k; -1.7 Keen-Eyed Striker melee 0k; -0.7 Keen-Eyed Striker melee 345k; -0.0 Keen-Eyed Striker melee 492k
+   died 59 s Tret: -1.1 Keen-Eyed Striker 1238439 150k; -0.7 Keen-Eyed Striker melee 405k; -0.2 Keen-Eyed Striker 1238439 176k; -0.0 Keen-Eyed Striker melee 414k
+   died 315 s Saed: -0.0 Terra Rumbler melee 990k
+   died 445 s Kuko: -0.2 Terra Rumbler 1296519 54k; -0.2 Terra Rumbler melee 0k; -0.1 Terra Rumbler 1296519 54k; -0.0 Terra Rumbler melee 232k
+   died 446 s Viad: -0.1 Frigid Mauler melee 62k; -0.1 Frostfang melee 29k; -0.1 Viadokxf 124255 154k; -0.0 Frostfang melee 29k
+   died 448 s Saed: -1.2 Terra Rumbler 1296519 54k; -1.0 Terra Rumbler 1296519 54k; -0.2 Terra Rumbler 1296519 54k; -0.0 Avatar of Determination melee 907k
+   died 453 s Tufl: -1.9 Terra Rumbler melee 364k; -1.1 Terra Rumbler 1296519 84k; -0.2 Terra Rumbler 1296519 84k; +0.0 Terra Rumbler melee 357k
+   died 456 s Tret: -0.7 Terra Rumbler melee 295k; -0.7 Terra Rumbler 1296519 59k; -0.6 Terra Rumbler melee 287k; -0.0 Terra Rumbler melee 849k
+   died 989 s Tret: -2.2 Terra Rumbler 1296519 75k; -2.0 Avatar of Determination 1241464 144k; -0.2 Terra Rumbler 1296519 70k; +0.0 Avatar of Determination 1241464 135k
+   died 1006 s Tufl: -1.2 Terra Rumbler 1296519 113k; -1.0 Glacial Revenant 1239871 229k; -0.1 Avatar of Determination 1241464 187k; +0.0 Glacial Revenant 1239871 229k
+   died 1060 s Saed: -2.9 Avatar of Determination 1241464 122k; -2.0 Terra Rumbler 1296519 57k; -0.9 Avatar of Determination 1241464 191k; -0.0 Terra Rumbler 1296519 119k
+   died 1061 s Viad: -0.5 Viadokxf 124255 124k; -0.4 Terra Rumbler 1296519 30k; -0.0 Viadokxf 124255 56k; -0.0 Terra Rumbler melee 67k
+   died 1067 s Kuko: -0.8 Terra Rumbler 1296519 44k; -0.4 Terra Rumbler melee 191k; -0.0 Frigid Mauler melee 248k; -0.0 Frostfang melee 128k
+   died 1697 s (Sentinel +205) Saed: -0.2 Sentinel of Winter 1263590 262k; -0.0 Sentinel of Winter 1235635 1552k
+   died 1744 s (Sentinel +252) Tufl: -3.0 Sentinel of Winter 1235658 157k; -2.0 Sentinel of Winter 1235658 169k; -1.0 Sentinel of Winter 1235658 157k; -0.0 Sentinel of Winter 1235658 169k
+   encounter [(1492, 260, 'kill')]
+   hits squall 6 {'Tufl': 2, 'Saed': 1, 'Viad': 2, 'Tret': 1} | tempest outside 1 {'Tufl': 1} | shroud 57
+   potions [('Tufl', 0), ('Viad', 79), ('Tret', 79), ('Saed', 79), ('Kuko', 80), ('Kuko', 247), ('Viad', 296), ('Tret', 301), ('Saed', 301), ('Kuko', 301), ('Tufl', 301)]
+   wanderer {('round', 'tank_at'): 14, ('round', 'arena'): 1, ('wait', 'tank_at'): 3}
+   run-back []
+== xg: Sentinel pulled at 924 s
+   died 1029 s (Sentinel +105) Tret: -0.5 Raging Squall 1235641 705k; +0.0 Raging Squall 1235641 734k
+   died 1525 s (Sentinel +601) Tufl: -0.0 Loa Speaker Nanea 1247366 535k; +0.0 Loa Speaker Nanea 1247366 542k
+   died 1572 s (Sentinel +648) Saed: -0.0 Loa Speaker Nanea 1247366 509k; -0.0 Loa Speaker Nanea 1247366 548k
+   died 1605 s (Sentinel +681) Tret: -1.0 Loa Speaker Nanea 1247366 460k; -1.0 Loa Speaker Nanea 1247366 481k; +0.0 Loa Speaker Nanea 1247367 451k
+   died 1612 s (Sentinel +689) Tret: -2.5 Volatile Totem 1309931 228k; -0.0 Volatile Totem 1309931 224k; -0.0 Volatile Totem 1309931 224k; +0.0 Volatile Totem 1309931 224k
+   died 1620 s (Sentinel +696) Tret: -2.5 Volatile Totem 1309931 224k; +0.0 Volatile Totem 1309931 224k
+   died 1622 s (Sentinel +699) Saed: -2.5 Volatile Totem 1309931 120k; -0.0 Volatile Totem 1309931 251k
+   died 1745 s (Sentinel +821) Saed: -0.0 Nalorakk 1297797 1224k
+   died 1816 s (Sentinel +892) Tufl: -0.0 Echo of Nalorakk 1242887 868k; -0.0 Echo of Nalorakk 1242887 904k
+   encounter [(924, 205, 'kill')]
+   hits squall 7 {'Tret': 3, 'Viad': 2, 'Saed': 1, 'Tufl': 1} | tempest outside 0 {} | shroud 54
+   potions [('Saed', 11), ('Viad', 11), ('Kuko', 53), ('Tret', 53), ('Tufl', 53), ('Saed', 123), ('Viad', 232), ('Tret', 236), ('Kuko', 236), ('Saed', 236), ('Tufl', 236), ('Tret', 431), ('Kuko', 530), ('Viad', 532), ('Tret', 536), ('Kuko', 536), ('Saed', 536), ('Tufl', 536), ('Saed', 601), ('Tufl', 706), ('Tret', 854), ('Viad', 854), ('Tufl', 854), ('Kuko', 855), ('Kuko', 867)]
+   wanderer {('round', 'tank_at'): 10, ('wait', 'tank_at'): 3, ('round', 'arena'): 9, ('through', 'arena'): 2}
+   run-back []
+== xh: Sentinel pulled at 1241 s
+   died 465 s Viad: -0.4 Frostfang melee 63k; -0.0 Terra Rumbler 1296519 39k; -0.0 Frigid Mauler melee 122k; -0.0 Avatar of Determination melee 217k
+   died 467 s Tufl: -2.0 Terra Rumbler 1296519 113k; -0.0 Terra Rumbler 1296519 113k; -0.0 Avatar of Determination melee 1231k
+   died 477 s Tret: -0.2 Frostfang melee 271k; -0.2 Frostfang 1265400 319k; -0.2 Frostfang melee 273k; -0.0 Glacial Revenant melee 425k
+   died 481 s Kuko: -0.2 Avatar of Determination 1241464 95k; -0.1 Glacial Revenant melee 237k; -0.0 Frostfang melee 146k; -0.0 Frostfang melee 150k
+   died 494 s Saed: -1.0 Glacial Revenant 1239871 116k; -0.9 Terra Rumbler 1296519 55k; -0.8 Glacial Revenant 1239871 110k; +0.0 Glacial Revenant 1239871 92k
+   died 1320 s (Sentinel +79) Tret: -0.0 Sentinel of Winter 1235635 1194k
+   died 1405 s (Sentinel +164) Tret: -0.5 Raging Squall 1235641 725k; +0.0 Raging Squall 1235641 706k
+   died 1430 s (Sentinel +189) Tufl: -2.0 Sentinel of Winter 1235658 259k; -1.0 Sentinel of Winter 1235658 229k; -0.1 Fractured Shivercore 1235829 713k; +0.0 Sentinel of Winter 1235658 277k
+   died 1466 s (Sentinel +225) Kuko: -0.0 Fractured Shivercore 1235829 675k; +0.0 Fractured Shivercore 1235829 723k
+   died 1471 s (Sentinel +230) Saed: -1.2 Fractured Shivercore 1235829 337k; -0.0 Fractured Shivercore 1235829 734k
+   died 1474 s (Sentinel +233) Viad: -1.0 Sentinel of Winter melee 197k; -0.5 Viadokxh 124255 52k; -0.0 Viadokxh 124255 52k; -0.0 Fractured Shivercore 1235829 704k
+   died 1738 s (Sentinel +497) Tret: -1.7 Fractured Shivercore 1235829 459k; -0.2 Fractured Shivercore 1235829 498k; +0.0 Fractured Shivercore 1235829 554k
+   died 1738 s (Sentinel +497) Tufl: -1.7 Fractured Shivercore 1235829 506k; -0.2 Fractured Shivercore 1235829 519k; -0.0 Fractured Shivercore 1235829 592k
+   died 1747 s (Sentinel +506) Kuko: -1.8 Fractured Shivercore 1235829 168k; -1.6 Fractured Shivercore 1235829 369k; -0.0 Fractured Shivercore 1235829 663k
+   encounter [(1241, 233, 'wipe'), (1631, 117, 'wipe')]
+   hits squall 6 {'Saed': 1, 'Tret': 2, 'Viad': 3} | tempest outside 0 {} | shroud 74
+   potions [('Viad', 21), ('Tret', 81), ('Kuko', 117), ('Tufl', 117), ('Saed', 117), ('Tret', 117), ('Kuko', 181), ('Tufl', 185), ('Viad', 229), ('Kuko', 389), ('Saed', 389), ('Viad', 390), ('Tret', 390), ('Tufl', 390), ('Tret', 462), ('Tufl', 462)]
+   wanderer {('round', 'tank_at'): 24, ('wait', 'tank_at'): 3, ('round', 'arena'): 6, ('through', 'arena'): 2}
+   run-back []

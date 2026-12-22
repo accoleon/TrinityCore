@@ -1,0 +1,27 @@
+$ (cd docs/evidence/i1918d; sqlite3 -readonly r24.sqlite .read crossing.sql)
+ row   link  kind  asker   result   why  n
+-----  ----  ----  ------  -------  ---  --
+cross   913  use   follow  crossed       24
+cross   913  use   follow  hop           24
+cross   913  use   nopath  crossed        6
+cross   913  use   nopath  hop            6
+  row     link  asker    result   why  n
+--------  ----  ------  --------  ---  -
+approach   913  gate    walking        6
+approach   913  nopath  crossing       6
+row  link  n
+---  ----  --
+use   913  30
+  row     started  ended
+--------  -------  -----
+hop ends       30     30
+ row     step     state    reason  n
+-----  --------  --------  ------  --
+order  approach  accepted           6
+order  approach  issued             6
+order  approach  landed             6
+order  hop       accepted          30
+order  hop       fired             30
+order  hop       issued            30
+order  hop       landed            30
+exit 0

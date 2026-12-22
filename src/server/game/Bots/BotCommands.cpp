@@ -34,6 +34,7 @@ EndScriptData */
 #include "BotInstanceController.h"
 #include "BotEncounter.h"
 #include "BotGuideMgr.h"
+#include "BotNavLinks.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
 #include "BotHazardMgr.h"
@@ -740,6 +741,7 @@ public:
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "atboss", HandleBotsAtBossCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
+            { "afterboss", HandleBotsAfterBossCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             { "encounter", HandleBotsEncounterCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             { "give", HandleBotsGiveCommand, rbac::RBAC_PERM_COMMAND_BOTS_GIVE, Console::Yes },
@@ -3063,7 +3065,7 @@ public:
     /// `.bots navlinks [list|reload]` — the authored traversal links of
     /// `characters.bot_nav_link`. `list` prints every
     /// `verified = 1` link by map (the acceptance evidence); `reload` re-reads
-    /// the table through `BotDungeonMgr::LoadNavLinks` (the same atomic swap the
+    /// the table through `BotNavLinks::Load` (the same atomic swap the
     /// startup load uses) and then prints the same list.
     static bool HandleBotsNavLinksCommand(ChatHandler* handler, Optional<std::string_view> what)
     {
@@ -3077,14 +3079,14 @@ public:
 
         if (StringEqualI(subcommand, "reload"))
         {
-            sBotDungeonMgr->LoadNavLinks(true);
-            sBotDungeonMgr->LoadDungeonGates(true);
+            BotNavLinks::Load(true);
+            sBotDungeonMgr->LoadDungeonBoons(true);
             BotInstanceController::LoadKillFirst(true);
             BotInstanceController::LoadCarryKill(true);
             BotInstanceController::LoadKeystoneLust(true);
         }
 
-        std::vector<uint32> const maps = sBotDungeonMgr->GetNavLinkMaps();
+        std::vector<uint32> const maps = BotNavLinks::Maps();
         if (maps.empty())
         {
             handler->SendSysMessage("No verified traversal links are loaded (characters.bot_nav_link, verified = 1).");
@@ -3093,17 +3095,17 @@ public:
 
         for (uint32 const mapId : maps)
         {
-            std::vector<BotDungeonMgr::NavLink> const& links = sBotDungeonMgr->GetNavLinks(mapId);
+            std::vector<BotNavLinks::Link> const links = BotNavLinks::Copy(mapId);
             handler->PSendSysMessage("Map %u: %u verified traversal link(s).", mapId, uint32(links.size()));
 
-            for (BotDungeonMgr::NavLink const& link : links)
+            for (BotNavLinks::Link const& link : links)
                 handler->PSendSysMessage("  link %u: A (%.1f, %.1f, %.1f) <-> B (%.1f, %.1f, %.1f), radius %.1f, %s, kind '%s'",
                     link.Id, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz,
                     link.Radius, link.Bidirectional ? "bidirectional" : "one-way", link.Kind.c_str());
         }
 
-        for (uint32 const mapId : sBotDungeonMgr->GetGateMaps())
-            for (BotDungeonMgr::DungeonGate const& gate : sBotDungeonMgr->CopyDungeonGates(mapId))
+        for (uint32 const mapId : BotGateOrders::GateMaps())
+            for (BotGateOrders::Gate const& gate : BotGateOrders::GatesOf(mapId))
                 handler->PSendSysMessage("Map %u: gate of boss %u, world state %u >= %d, %u spawn entr(ies).",
                     mapId, gate.BossEntry, gate.WsId, gate.WsValue, uint32(gate.Uses.size()));
 
@@ -5180,7 +5182,7 @@ public:
         return true;
     }
 
-    /// `.bots dungeon [status|plan <name>|fill <name>]` - the Dungeon Finder
+    /// `.bots dungeon [status|plan <name>|fill <name>|gathermax <character> <creatures>|carry <character> <on|off>]` - the Dungeon Finder
     /// state of the bot party *and* of the real players waiting in it.
     ///
     /// `status` (the default) prints the effective config, each logged-in bot's
@@ -5196,11 +5198,12 @@ public:
     /// the name on purpose: with no client session in the stack, a bot queued
     /// through the self-queue half is the only way to exercise the composition
     /// math and the candidate selection against a real queue entry.
-    /// `.bots atboss <member> [<data id> <count>]`: a boss test's staging. The member's party is put at its instance's next
-    /// boss with the trash on the way killed (`BotStageMgr::StageAtNextBoss`); with a data id the instance script's
-    /// `SetData(id, n)` runs for n = 1..count first (an instance's own progress before that boss, such as Den of Nalorakk's
-    /// offerings: `SetData(10, spawn)` per offering gathered).
-    static bool HandleBotsAtBossCommand(ChatHandler* handler, std::string_view name, Optional<uint32> dataId, Optional<uint32> dataCount)
+    /// `.bots atboss <member> [<data id> <count>] [<encounter>]`: a boss test's staging. The member's party is put at its
+    /// instance's next boss with the trash on the way killed (`BotStageMgr::StageAtBoss`); with a DungeonEncounter id, at that
+    /// boss with the ones before it killed as a stage file's `cleared` line kills them, a running Mythic Keystone's too. With a
+    /// data id the instance script's `SetData(id, n)` runs for n = 1..count (an instance's own progress before that boss, such
+    /// as Den of Nalorakk's offerings: `SetData(10, spawn)` per offering gathered).
+    static bool HandleBotsAtBossCommand(ChatHandler* handler, std::string_view name, Optional<uint32> first, Optional<uint32> second, Optional<uint32> third)
     {
         Player* leader = ObjectAccessor::FindConnectedPlayerByName(std::string(name));
         if (!leader || !leader->IsInWorld())
@@ -5209,26 +5212,73 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        std::string dataText;
-        if (dataId && dataCount)
-            if (InstanceScript* script = leader->GetInstanceScript())
-            {
-                for (uint32 n = 1; n <= *dataCount; ++n)
-                    script->SetData(*dataId, n);
-                dataText = Trinity::StringFormat("SetData({}, 1..{}); ", *dataId, *dataCount);
-            }
+        // One number is the target, two the data id and its count, three both.
+        uint32 const target = third ? *third : (first && !second ? *first : 0);
+        Optional<std::pair<uint32, uint32>> data;
+        if (first && second)
+            data.emplace(*first, *second);
         std::string reply;
-        bool const ok = sBotStageMgr->StageAtNextBoss(leader, reply);
-        BotEvent("Debug", "stage", "atboss").Bot(leader).By("gm").Bool("ok", ok).Str("reply", dataText + reply).Emit();
-        handler->PSendSysMessage("atboss %s: %s%s%s", leader->GetName().c_str(), ok ? "" : "FAILED: ", dataText.c_str(), reply.c_str());
+        bool const ok = sBotStageMgr->StageAtBoss(leader, target, data, reply);
+        BotEvent("Debug", "stage", "atboss").Bot(leader).By("gm").Bool("ok", ok).UInt("target", target).Str("reply", reply).Emit();
+        handler->PSendSysMessage("atboss %s: %s%s", leader->GetName().c_str(), ok ? "" : "FAILED: ", reply.c_str());
         if (!ok)
             handler->SetSentErrorMessage(true);
         return ok;
     }
 
-    static bool HandleBotsDungeonCommand(ChatHandler* handler, Optional<std::string_view> what, Optional<std::string_view> name)
+    /// `.bots afterboss <member> <encounter>`: the member's party stands where that boss (a DungeonEncounter id) died, with it
+    /// and the bosses before it killed, a running Mythic Keystone's too, and plays on toward the next one
+    /// (`BotStageMgr::StageAfterBoss`).
+    static bool HandleBotsAfterBossCommand(ChatHandler* handler, std::string_view name, uint32 encounter)
+    {
+        Player* const leader = ObjectAccessor::FindConnectedPlayerByName(std::string(name));
+        if (!leader || !leader->IsInWorld())
+        {
+            handler->PSendSysMessage("afterboss: no player named '%s' is in the world.", std::string(name).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::string reply;
+        bool const ok = sBotStageMgr->StageAfterBoss(leader, encounter, reply);
+        BotEvent("Debug", "stage", "afterboss").Bot(leader).By("gm").Bool("ok", ok).UInt("target", encounter).Str("reply", reply).Emit();
+        handler->PSendSysMessage("afterboss %s: %s%s", leader->GetName().c_str(), ok ? "" : "FAILED: ", reply.c_str());
+        if (!ok)
+            handler->SetSentErrorMessage(true);
+        return ok;
+    }
+
+    static bool HandleBotsDungeonCommand(ChatHandler* handler, Optional<std::string_view> what, Optional<std::string_view> name,
+        Optional<std::string_view> value)
     {
         std::string_view subcommand = what ? *what : "status";
+        if (StringEqualI(subcommand, "gathermax"))
+        {
+            Player* const member = name ? ObjectAccessor::FindConnectedPlayerByName(std::string(*name)) : nullptr;
+            Group const* const group = member ? member->GetGroup() : nullptr;
+            Optional<uint32> const count = value ? Trinity::StringTo<uint32>(*value) : std::nullopt;
+            if (!group || !count || !sBotDungeonMgr->SetGatherMax(group->GetGUID(), *count))
+            {
+                handler->SendSysMessage("Usage: .bots dungeon gathermax <character> <creatures, 0 for no bound>, for a member of a party with an instance run.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            handler->PSendSysMessage("Gather bound of %s's run: %u creatures (0: none).", member->GetName().c_str(), *count);
+            return true;
+        }
+        if (StringEqualI(subcommand, "carry"))
+        {
+            Player* const member = name ? ObjectAccessor::FindConnectedPlayerByName(std::string(*name)) : nullptr;
+            Group const* const group = member ? member->GetGroup() : nullptr;
+            bool const on = value && StringEqualI(*value, "on");
+            if (!group || !value || (!on && !StringEqualI(*value, "off")) || !sBotDungeonMgr->SetCarry(group->GetGUID(), on))
+            {
+                handler->SendSysMessage("Usage: .bots dungeon carry <character> <on|off>, for a member of a party with an instance run.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            handler->PSendSysMessage("Carry of %s's run: %s.", member->GetName().c_str(), on ? "on" : "off");
+            return true;
+        }
         if (StringEqualI(subcommand, "count"))
         {
             // Cheap per-map instance counter (world thread, no bot state touched).
@@ -5251,14 +5301,14 @@ public:
         }
         if (!StringEqualI(subcommand, "status") && !StringEqualI(subcommand, "plan") && !StringEqualI(subcommand, "fill"))
         {
-            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name>]");
+            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name> | gathermax <character> <creatures> | carry <character> <on|off>]");
             handler->SetSentErrorMessage(true);
             return false;
         }
 
         if (!StringEqualI(subcommand, "status") && !name)
         {
-            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name>]");
+            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name> | gathermax <character> <creatures> | carry <character> <on|off>]");
             handler->SetSentErrorMessage(true);
             return false;
         }

@@ -1,0 +1,23 @@
+
+Warrior-Arms: k damage a second
+  creatures      0-10 s: references  before   after |  10-40 s: references  before   after | 0-40 s | stands with the major ready
+    5                 15       400     482 (x1.205) |          153      1053    1002 (x0.951) | x0.979 | 75 of 82
+    8                nan       470     579 (x1.231) |          703      1207    1104 (x0.915) | x0.951 | 12 of 13
+   11                494       687     837 (x1.218) |         1409      1564    1477 (x0.944) | x0.979 | 92 of 102
+   17*               887       764     930 (x1.218) |         1467      2009    1897 (x0.944) | x0.975 | 92 of 102
+
+Druid-Feral: k damage a second
+  creatures      0-10 s: references  before   after |  10-40 s: references  before   after | 0-40 s | stands with the major ready
+    5                nan       262     290 (x1.106) |          nan       930     913 (x0.981) | x0.992 | 60 of 82
+    8                nan       391     432 (x1.103) |          464       846     830 (x0.981) | x0.997 | 3 of 13
+   11                nan       531     586 (x1.105) |          nan      1090    1069 (x0.981) | x0.998 | 66 of 102
+   17*              1163       500     552 (x1.105) |         2542      1774    1740 (x0.981) | x0.992 | 66 of 102
+
+Rogue-Outlaw: k damage a second
+  creatures      0-10 s: references  before   after |  10-40 s: references  before   after | 0-40 s | stands with the major ready
+    5                nan       376     334 (x0.888) |          nan       743     816 (x1.099) | x1.068 | 64 of 82
+    8                nan       366     329 (x0.900) |          549       667     701 (x1.051) | x1.028 | 4 of 13
+   11                nan       378     337 (x0.892) |          nan       572     622 (x1.086) | x1.051 | 70 of 102
+   17*              1313       718     640 (x0.892) |         1173      1417    1538 (x1.086) | x1.058 | 70 of 102
+
+* before = our 5-7 cell x (17 / 6)^0.62; ratios of 11 and 17 from all stands

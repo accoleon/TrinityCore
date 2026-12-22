@@ -1,0 +1,15 @@
+ta not at the Sentinel after 900 s, 14 deaths | walk: 29 s | 16: 11 s | 17: 135 s | 18: 49 s | 19: 248 s (recovery 240), 7 deaths | 20: 428 s (recovery 240), 7 deaths
+tb not at the Sentinel after 900 s, 9 deaths | walk: 36 s | 16: 106 s | 17: 64 s | 18: 95 s | 19: 108 s | 20: 209 s | 21: 281 s (recovery 179), 9 deaths
+tc not at the Sentinel after 900 s, 3 deaths | walk: 30 s | 16: 77 s | 17: 62 s | 18: 62 s | 19: 74 s | 20: 595 s (recovery 480), 3 deaths
+td not at the Sentinel after 900 s, 6 deaths | walk: 33 s | 16: 24 s | 17: 147 s | 18: 68 s | 19: 66 s | 20: 359 s | 21: 203 s (recovery 140), 6 deaths
+te not at the Sentinel after 900 s, 4 deaths | walk: 30 s | 16: 19 s | 17: 141 s | 18: 76 s | 19: 67 s | 20: 397 s (recovery 165), 2 deaths | 21: 170 s (recovery 52), 2 deaths
+tf not at the Sentinel after 900 s, 3 deaths | walk: 35 s | 16: 122 s | 17: 68 s | 18: 64 s | 19: 73 s | 20: 303 s (recovery 240), 3 deaths | 21: 236 s
+
+route pull | reference +24 s | ours median (min-max, parties) | deaths
+walk | 12 | 32 (29-36, 6) | 0
+16 | 54 | 50 (11-122, 6) | 0
+17 | 77 | 101 (62-147, 6) | 0
+18 | 5 | 66 (49-95, 6) | 0
+19 | 4 | 73 (66-248, 6) | 7
+20 | 129 | 378 (209-595, 6) | 15
+21 | 130 | 219 (170-281, 4) | 17

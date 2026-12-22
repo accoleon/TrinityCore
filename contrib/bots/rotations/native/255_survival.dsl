@@ -24,6 +24,8 @@ include _kits/kick.dsl 147362 18
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 109304 10
 include _kits/defend_hp.dsl 109304 10 45
+# Tranquilizing Shot 19801 on an enraged enemy: it removes the enrage.
+include _kits/soothe_enrage.dsl 19801
 # 136 Mend Pet on the pet at half health in combat
 when knows(136) and in_combat and has_pet and pet_hp_pct <= 50 and not find_pet_aura(136) and ready(136) -> cast 136
 # step 2: 982 Revive Pet

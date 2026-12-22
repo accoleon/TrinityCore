@@ -1,0 +1,11 @@
+ia kill 257 s 1:- 2:HTT/p 3:Rally/p 4:- 5:SLT/p 6:- 7:- | at no bellow HTT/r@176 | first death Resto 242 s | deaths 1
+ib kill 241 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p [Arms] | at no bellow - | first death Arms 211 s | deaths 1
+ic kill 262 s 1:- 2:HTT/p 3:Rally/p 4:- 5:SLT/p 6:HTT/p 7:- | at no bellow - | first death - | deaths 0
+id kill 257 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p 7:- | at no bellow - | first death - | deaths 0
+ie wipe 240 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p | at no bellow - | first death Resto 221 s | deaths 5
+if kill 269 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p [Feral] 7:- [Resto Arms] | at no bellow - | first death Feral 222 s | deaths 3
+ig kill 249 s 1:- 2:HTT/p 3:SLT/p 4:- 5:HTT/p 6:Rally/p | at no bellow - | first death - | deaths 0
+ih wipe 180 s 1:- 2:HTT/p 3:- 4:Rally/p 5:- | at no bellow - | first death Outlaw 36 s | deaths 1
+8 pulls 6 kills [241, 249, 257, 257, 262, 269] s
+bellow: raid cooldown / a death within 9 s / reached  2: 8/0/8 3: 7/0/8 4: 1/0/8 5: 7/0/8 6: 6/2/7 7: 0/1/4
+{'by p': 29, 'off a bellow r': 1, 'kill': 6, 'wipe': 2}

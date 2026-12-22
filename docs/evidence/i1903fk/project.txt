@@ -1,0 +1,50 @@
+landed a creature-second: {'yearling': '38k', 'tender': '34k', 'gatherer': '84k', 'matriarch': '135k', 'boss': '234k'}
+
+1. model check, 55 s: the tank dead / the median lowest health of the living and dead; recorded beside it
+   boss alone, i1903dj: 1% / 52%   recorded 0 of 15 / 52%
+   two Yearlings, i1903dj: 1% / 47%   recorded 0 of 12 / 55%
+   two Yearlings and the Matriarch with Mother's Wrath kept, i1903dd: 44% / 5%   recorded 6 of 11 / 36%
+   the same with the Wrath removed in 3 s: 25% / 20%   recorded not recorded
+
+2. our party, 0.97M/s on one creature, damage n^a, a quarter of it on the struck creature; seconds the pack lives, the boss lives; tank dead before the pack and before 100 s
+   'merged': 1.70M health, hits at 1.0; healer ours / the reference's by missing health / ours with Mother's Wrath left on the Matriarch 60 s
+   a=0.4 boss alone                 boss struck: pack 0 s, boss 204 s, 0.97M/s, tank dead by 100 s 0% / 0% / 0% []
+   a=0.4 two Yearlings (i1903dj)    boss struck: pack 18 s, boss 208 s, 1.06M/s, tank dead by 100 s 0% / 0% / 0% [yearl18 yearl18]
+                                    carried struck first: pack 13 s, boss 212 s, 1.03M/s, tank dead by 100 s 0% / 0% / 0% [yearl9 yearl13]
+   a=0.4 14                         boss struck: pack 72 s, boss 218 s, 1.28M/s, tank dead by 100 s 0% / 0% / 10% [yearl21 yearl21 matri72]
+                                    carried struck first: pack 48 s, boss 230 s, 1.17M/s, tank dead by 100 s 0% / 0% / 4% [yearl9 yearl14 matri48]
+   a=0.4 13                         boss struck: pack 85 s, boss 224 s, 1.57M/s, tank dead by 100 s 0% / 0% / 0% [tende78 gathe85 gathe85]
+                                    carried struck first: pack 66 s, boss 246 s, 1.36M/s, tank dead by 100 s 0% / 0% / 0% [tende34 gathe56 gathe66]
+   a=0.4 13+14                      boss struck: pack 111 s, boss 230 s, 1.91M/s, tank dead by 100 s 11% / 0% / 54% [yearl29 yearl29 tende94 gathe102 gathe102 matri111]
+                                    carried struck first: pack 88 s, boss 264 s, 1.64M/s, tank dead by 100 s 4% / 0% / 41% [yearl9 yearl15 tende44 gathe65 gathe77 matri88]
+   a=0.4 13 (its +3)                boss struck: pack 118 s, boss 231 s, 2.11M/s, tank dead by 100 s 18% / 0% / 18% [tende108 tende108 gathe118 gathe118 gathe118 gathe118]
+                                    carried struck first: pack 97 s, boss 274 s, 1.88M/s, tank dead by 100 s 7% / 0% / 7% [tende32 tende56 gathe75 gathe87 gathe94 gathe97]
+   a=0.4 13 (its +3)+14             boss struck: pack 142 s, boss 233 s, 2.30M/s, tank dead by 100 s 72% / 6% / 93% [yearl36 yearl36 tende122 tende122 gathe133 gathe133 gathe133 gathe133 matri142]
+                                    carried struck first: pack 115 s, boss 290 s, 2.11M/s, tank dead by 100 s 51% / 3% / 87% [yearl8 yearl15 tende44 tende64 gathe83 gathe96 gathe104 gathe108 matri115]
+   a=0.4 the +24 reference's pack   boss struck: pack 132 s, boss 233 s, 2.19M/s, tank dead by 100 s 62% / 4% / 90% [yearl34 yearl34 tende112 gathe124 gathe124 gathe124 gathe124 matri132]
+                                    carried struck first: pack 107 s, boss 282 s, 1.98M/s, tank dead by 100 s 40% / 2% / 81% [yearl8 yearl15 tende44 gathe68 gathe84 gathe94 gathe100 matri107]
+   a=0.5 boss alone                 boss struck: pack 0 s, boss 204 s, 0.97M/s, tank dead by 100 s 0% / 0% / 0% []
+   a=0.5 two Yearlings (i1903dj)    boss struck: pack 16 s, boss 206 s, 1.08M/s, tank dead by 100 s 0% / 0% / 0% [yearl16 yearl16]
+                                    carried struck first: pack 12 s, boss 211 s, 1.04M/s, tank dead by 100 s 0% / 0% / 0% [yearl8 yearl12]
+   a=0.5 14                         boss struck: pack 66 s, boss 212 s, 1.34M/s, tank dead by 100 s 0% / 0% / 10% [yearl18 yearl18 matri66]
+                                    carried struck first: pack 44 s, boss 226 s, 1.20M/s, tank dead by 100 s 0% / 0% / 5% [yearl8 yearl12 matri44]
+   a=0.5 13                         boss struck: pack 74 s, boss 214 s, 1.67M/s, tank dead by 100 s 0% / 0% / 0% [tende68 gathe74 gathe74]
+                                    carried struck first: pack 59 s, boss 238 s, 1.43M/s, tank dead by 100 s 0% / 0% / 0% [tende29 gathe49 gathe59]
+   a=0.5 13+14                      boss struck: pack 94 s, boss 214 s, 2.12M/s, tank dead by 100 s 8% / 0% / 50% [yearl24 yearl24 tende79 gathe86 gathe86 matri94]
+                                    carried struck first: pack 76 s, boss 252 s, 1.75M/s, tank dead by 100 s 3% / 0% / 37% [yearl8 yearl12 tende37 gathe56 gathe66 matri76]
+   a=0.5 13 (its +3)                boss struck: pack 98 s, boss 210 s, 2.49M/s, tank dead by 100 s 16% / 0% / 16% [tende89 tende89 gathe98 gathe98 gathe98 gathe98]
+                                    carried struck first: pack 82 s, boss 260 s, 2.03M/s, tank dead by 100 s 5% / 0% / 4% [tende27 tende46 gathe63 gathe74 gathe80 gathe82]
+   a=0.5 13 (its +3)+14             boss struck: pack 116 s, boss 208 s, 2.83M/s, tank dead by 100 s 71% / 5% / 93% [yearl28 yearl28 tende98 tende98 gathe108 gathe108 gathe108 gathe108 matri116]
+                                    carried struck first: pack 96 s, boss 270 s, 2.37M/s, tank dead by 100 s 40% / 2% / 83% [yearl7 yearl12 tende36 tende52 gathe68 gathe78 gathe86 gathe90 matri96]
+   a=0.5 the +24 reference's pack   boss struck: pack 110 s, boss 210 s, 2.64M/s, tank dead by 100 s 58% / 3% / 88% [yearl27 yearl27 tende92 gathe102 gathe102 gathe102 gathe102 matri110]
+                                    carried struck first: pack 90 s, boss 265 s, 2.17M/s, tank dead by 100 s 28% / 1% / 75% [yearl7 yearl12 tende36 gathe56 gathe70 gathe78 gathe84 matri90]
+
+3. by key level, a = 0.5, the boss struck: hits and health 10% a level; tank dead by 100 s, healer ours / the reference's
+   boss alone                 +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/0  +21 0/0/0  +22 0/0/0  +23 0/0/0  +24 0/0/0
+   two Yearlings (i1903dj)    +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/0  +21 0/0/0  +22 0/0/0  +23 0/0/0  +24 0/0/0
+   14                         +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/0  +21 0/0/0  +22 0/0/1  +23 0/0/3  +24 0/0/9
+   13                         +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/0  +21 0/0/0  +22 0/0/0  +23 0/0/0  +24 1/0/0
+   13+14                      +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/0  +21 0/0/2  +22 0/0/8  +23 1/0/22  +24 8/0/47
+   13 (its +3)                +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/0  +21 0/0/0  +22 0/0/0  +23 2/0/4  +24 15/1/18
+   13 (its +3)+14             +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/3  +21 2/0/16  +22 8/0/43  +23 40/0/71  +24 72/8/93
+   the +24 reference's pack   +14 0/0/0  +15 0/0/0  +16 0/0/0  +17 0/0/0  +18 0/0/0  +19 0/0/0  +20 0/0/3  +21 0/0/14  +22 6/0/35  +23 24/1/66  +24 58/2/88

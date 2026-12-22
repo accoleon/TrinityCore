@@ -1,0 +1,54 @@
+   0.0 Viadokhb stage.atboss 
+ 126.7 Saedragliahb recovery.start dead=1
+ 126.7 Tuflashorhb recovery.point why=corpse x=4268.8 y=-5220.1
+ 126.7 Tuflashorhb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=False revival_threat=0
+ 127.7 Saedragliahb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=False revival_threat=0
+ 128.7 Kukokarnhb wipe.wipe dead=3 encounter=True
+ 128.7 Kukokarnhb recovery.point why=wipe x=4244.0 y=-5225.9
+ 128.7 Tretrarreihb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=True revival_threat=0
+ 160.4 Kukokarnhb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=True revival_threat=0
+ 199.0 Saedragliahb recovery.call call=release dead_ms=71343 last_death_ms=0 encounter=False all_dead=True wipe=True revival_threat=0
+ 199.0 Tretrarreihb recovery.call call=release dead_ms=70337 last_death_ms=0 encounter=False all_dead=True wipe=True revival_threat=0
+ 199.0 Tuflashorhb recovery.call call=release dead_ms=72349 last_death_ms=0 encounter=False all_dead=True wipe=True revival_threat=0
+ 199.0 Kukokarnhb recovery.call call=release dead_ms=38618 last_death_ms=0 encounter=False all_dead=True wipe=True revival_threat=0
+ 199.0 Viadokhb recovery.call call=release dead_ms=0 last_death_ms=0 encounter=False all_dead=True wipe=True revival_threat=0
+ 202.6 Kukokarnhb recovery.wipe_hold waits_for=members_down since_wipe_s=73.9 regroup_yd=359.8 x=4411.0 y=-4920.3
+ 202.6 Viadokhb recovery.wipe_hold waits_for=members_down since_wipe_s=73.9 regroup_yd=359.9 x=4410.7 y=-4919.9
+ 203.1 Tuflashorhb recovery.wipe_hold waits_for=members_down since_wipe_s=74.4 regroup_yd=361.6 x=4412.4 y=-4919.0
+ 203.5 Saedragliahb recovery.resume_state seconds=76.9 state=gather
+ 203.6 Tuflashorhb recovery.wipe_hold_end waited_for=members_down encounter=False seconds=0.5 since_wipe_s=74.9
+ 203.6 Kukokarnhb recovery.wipe_hold_end waited_for=members_down encounter=False seconds=1.0 since_wipe_s=74.9
+ 203.6 Viadokhb recovery.wipe_hold_end waited_for=members_down encounter=False seconds=1.0 since_wipe_s=74.9
+ 251.6 Tuflashorhb recovery.arrived seconds=48.6
+ 251.8 Saedragliahb recovery.arrived seconds=48.3
+ 255.9 Tretrarreihb recovery.arrived seconds=52.4
+ 258.0 Viadokhb recovery.arrived seconds=55.4
+ 258.8 Kukokarnhb recovery.arrived seconds=56.3
+ 258.9 Saedragliahb recovery.resume_state seconds=132.3 state=go
+ 258.9 Saedragliahb recovery.resume wipe=True seconds=132.3 x=4244.0 y=-5225.9
+ 258.9 Saedragliahb wipe.recover seconds=130.3
+ 307.7 Tretrarreihb recovery.start dead=1
+ 307.7 Saedragliahb recovery.point why=corpse x=4264.1 y=-5261.9
+ 307.7 Saedragliahb recovery.call call=wait_battle_res dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=False revival_threat=0
+ 309.2 Saedragliahb recovery.resume_state seconds=1.5 state=wait
+ 313.3 Saedragliahb wipe.wipe dead=2 encounter=True
+ 313.3 Saedragliahb recovery.point why=wipe x=4247.4 y=-5232.9
+ 313.3 Tretrarreihb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=True revival_threat=0
+ 313.3 Tuflashorhb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=True revival_threat=0
+ 323.3 Saedragliahb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=True revival_threat=0
+ 350.0 Viadokhb recovery.call call=wait_encounter_end dead_ms=0 last_death_ms=0 encounter=True all_dead=False wipe=True revival_threat=0
+ 357.5 Saedragliahb recovery.call call=release dead_ms=34202 last_death_ms=7536 encounter=False all_dead=False wipe=True revival_threat=0
+ 357.5 Tretrarreihb recovery.call call=release dead_ms=44265 last_death_ms=7536 encounter=False all_dead=False wipe=True revival_threat=0
+ 357.5 Tuflashorhb recovery.call call=release dead_ms=44265 last_death_ms=7536 encounter=False all_dead=False wipe=True revival_threat=0
+ 357.5 Viadokhb recovery.call call=release dead_ms=7536 last_death_ms=7536 encounter=False all_dead=False wipe=True revival_threat=0
+ 361.3 Viadokhb recovery.wipe_hold waits_for=members_down since_wipe_s=48.0 regroup_yd=310.0 x=4341.5 y=-4937.5
+ 361.8 Tretrarreihb recovery.wipe_hold waits_for=members_down since_wipe_s=48.6 regroup_yd=308.9 x=4342.0 y=-4938.8
+ 361.8 Tuflashorhb recovery.wipe_hold waits_for=members_down since_wipe_s=48.6 regroup_yd=311.1 x=4344.4 y=-4937.3
+ 362.3 Saedragliahb recovery.resume_state seconds=54.6 state=gather
+ 362.3 Tretrarreihb recovery.wipe_hold_end waited_for=members_down encounter=False seconds=0.5 since_wipe_s=49.1
+ 362.3 Tuflashorhb recovery.wipe_hold_end waited_for=members_down encounter=False seconds=0.5 since_wipe_s=49.1
+ 362.3 Viadokhb recovery.wipe_hold_end waited_for=members_down encounter=False seconds=1.0 since_wipe_s=49.1
+ 403.5 Tuflashorhb recovery.arrived seconds=41.7
+ 404.7 Saedragliahb recovery.arrived seconds=42.4
+ 405.1 Tretrarreihb recovery.arrived seconds=43.3
+ 405.7 Viadokhb recovery.arrived seconds=44.4

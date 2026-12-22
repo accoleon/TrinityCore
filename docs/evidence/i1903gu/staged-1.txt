@@ -1,0 +1,125 @@
+13.1 cast by 68, tank 8 yd, nearest Viadoku 8
+17.3 cast by 68, tank 5 yd, nearest Viadoku 5
+17.5   interrupted of 68 by 95
+24.9 cast by 68, tank 12 yd, nearest Saedragliaxu 1
+25.2   interrupted of 68 by 98
+30.2 cast by 68, tank 4 yd, nearest Tuflashoru 4
+31.5   interrupted of 68 by 97
+36.5 cast by 68, tank 3 yd, nearest Viadoku 3
+37.7   interrupted of 68 by 95
+42.7 cast by 68, tank 5 yd, nearest Viadoku 5
+44.2   interrupted of 68 by 96
+45.1 stand stack_immobile 245567 3 yd
+48.2 cast by 68, tank 3 yd, nearest Viadoku 3
+48.5   interrupted of 68 by 97
+50.7 stand stack_caster 245855 9 yd
+50.7 stand stack_blocked 245855 9 yd
+53.5 cast by 68, tank 5 yd, nearest Saedragliaxu 3
+54.9   interrupted of 68 by 95
+59.9 cast by 68, tank 3 yd, nearest Tretrarreisu 3
+60.3   interrupted of 68 by 98
+65.3 cast by 68, tank 4 yd, nearest Viadoku 4
+65.4   interrupted of 68 by 97
+67.6 stand stack_immobile 245567 8 yd
+70.4 cast by 68, tank 3 yd, nearest Viadoku 3
+71.8   interrupted of 68 by 99
+77.8 cast by 68, tank 3 yd, nearest Kukokarnu 1
+78.7   interrupted of 68 by 95
+83.7 cast by 68, tank 3 yd, nearest Kukokarnu 3
+85.1   interrupted of 68 by 98
+90.1 cast by 68, tank 6 yd, nearest Tretrarreisu 2
+90.8   interrupted of 68 by 99
+94.5 stand stack_immobile 245567 6 yd
+95.2 stand stack_immobile 245567 1 yd
+96.8 cast by 68, tank 6 yd, nearest Tretrarreisu 6
+97.1   interrupted of 68 by 97
+102.2 DEATH Combat/death/died 99 {"cause": "creature", "env_type": 0, "killer_entry": 245855, "killer_guid": "Creature-0-1-2825-0-245855-000000003D", "killer_name": "Spirit of Hunger", "killer_
+102.2 DEATH Combat/death/held 99 {"rule": "Carrier", "reason": "because 'Tuflashoru' carries resurrection 50769 and stands 2.3 yd away (Bot.CorpseRecovery.RezReachYards = 150)", "held_ms": 0, "
+103.9 DEATH Combat/death/resurrection_answer 99 {"what": "accepted", "resurrecter": "Tuflashoru", "resurrecter_guid": "Player-1-00000061", "battle_res": true}
+103.9 DEATH Combat/death/revived 99 {"how": "resurrected_by_player", "dead_ms": 1677, "offset_yd": 0, "step": -1, "deaths_at_step": 0, "offset_tried": 0, "offset_not_clear": 0, "offset_no_floor": 
+193.8 cast by 173, tank 5 yd, nearest Viadoku 5
+197.4 cast by 173, tank 11 yd, nearest Viadoku 11
+197.7 ORDER Tuflashoru issued target 173 
+197.7 ORDER Tuflashoru accepted target 173 
+197.9   interrupted of 173 by 97
+198.2 ORDER Tuflashoru fired target 173 
+198.2 ORDER Tuflashoru landed target 173 other_order
+198.2 ORDER Saedragliaxu issued target 173 
+198.2 ORDER Saedragliaxu accepted target 173 
+200.2 ORDER Saedragliaxu fired target 173 
+201.6 cast by 225, tank 27 yd, nearest Viadoku 28
+202.8 ORDER Tuflashoru issued target 225 
+202.8 ORDER Tuflashoru accepted target 225 
+202.9 cast by 173, tank 42 yd, nearest Saedragliaxu 4
+203.0   interrupted of 173 by 98
+203.3 ORDER Tuflashoru missed target 225 no_outcome
+204.4 cast by 225, tank 27 yd, nearest Viadoku 28
+207.8 ORDER Tuflashoru issued target 225 
+207.8 ORDER Tuflashoru accepted target 225 
+208.0 cast by 173, tank 26 yd, nearest Saedragliaxu 4
+208.0   interrupted of 173 by 99
+208.3 stand stack_immobile 245567 3 yd
+208.3 ORDER Saedragliaxu landed target 173 other_order
+208.3 ORDER Tuflashoru missed target 225 no_outcome
+208.3 ORDER Tuflashoru issued target 173 
+208.3 ORDER Tuflashoru accepted target 173 
+208.5 cast by 225, tank 25 yd, nearest Viadoku 25
+208.8 ORDER Tuflashoru missed target 173 no_outcome
+208.8 ORDER Tuflashoru issued target 225 
+208.8 ORDER Tuflashoru accepted target 225 
+210.8 ORDER Tuflashoru fired target 225 
+214.0 cast by 173, tank 6 yd, nearest Viadoku 6
+214.3   interrupted of 173 by 95
+215.0 cast by 225, tank 25 yd, nearest Tuflashoru 4
+216.3   interrupted of 225 by 97
+216.4 ORDER Tuflashoru landed target 225 other_order
+216.4 ORDER Tretrarreisu issued target 225 
+216.4 ORDER Tretrarreisu accepted target 225 
+217.4 ORDER Tretrarreisu fired target 225 
+219.3 cast by 173, tank 5 yd, nearest Saedragliaxu 1
+220.5   interrupted of 173 by 96
+221.3 cast by 225, tank 8 yd, nearest Tuflashoru 3
+221.4   interrupted of 225 by 98
+221.4 ORDER Tretrarreisu landed target 225 other_order
+221.4 ORDER Saedragliaxu issued target 225 
+221.4 ORDER Saedragliaxu accepted target 225 
+221.9 ORDER Saedragliaxu fired target 225 
+222.9 ORDER Saedragliaxu landed target 225 target_gone
+224.5 cast by 173, tank 4 yd, nearest Kukokarnu 3
+224.9   interrupted of 173 by 99
+226.4 cast by 225, tank 1 yd, nearest Kukokarnu 1
+227.7 cast by 225, tank 1 yd, nearest Kukokarnu 1
+229.3   interrupted of 225 by 95
+230.9 cast by 173, tank 3 yd, nearest Kukokarnu 1
+231.4   interrupted of 173 by 97
+232.9 stand stack_immobile 245567 13 yd
+234.3 cast by 225, tank 3 yd, nearest Kukokarnu 1
+235.6   interrupted of 225 by 98
+236.4 cast by 173, tank 4 yd, nearest Viadoku 4
+240.6 cast by 225, tank 3 yd, nearest Kukokarnu 3
+242.1 cast by 173, tank 6 yd, nearest Kukokarnu 4
+244.9 stand stack_immobile 245567 7 yd
+245.8 cast by 225, tank 3 yd, nearest Kukokarnu 3
+245.8 cast by 173, tank 3 yd, nearest Tretrarreisu 3
+247.1   interrupted of 225 by 95
+247.1   interrupted of 173 by 97
+252.1 cast by 225, tank 3 yd, nearest Saedragliaxu 3
+252.1 cast by 173, tank 3 yd, nearest Saedragliaxu 3
+252.3   interrupted of 173 by 98
+253.4   interrupted of 225 by 99
+256.9 stand stack_immobile 245567 12 yd
+257.3 cast by 173, tank 5 yd, nearest Tretrarreisu 5
+258.5   interrupted of 173 by 96
+259.4 cast by 225, tank 5 yd, nearest Saedragliaxu 3
+262.5 cast by 173, tank 4 yd, nearest Kukokarnu 3
+262.5   interrupted of 173 by 95
+263.8 stand stack_immobile 245567 9 yd
+264.3 cast by 225, tank 8 yd, nearest Tretrarreisu 3
+265.7   interrupted of 225 by 97
+266.1 stand stack_immobile 245567 3 yd
+267.5 cast by 173, tank 5 yd, nearest Viadoku 5
+268.1   interrupted of 173 by 98
+269.9 DEATH Combat/death/died 97 {"cause": "creature", "env_type": 0, "killer_entry": 245855, "killer_guid": "Creature-0-1-2825-0-245855-00000000BC", "killer_name": "Spirit of Hunger", "killer_
+269.9 DEATH Combat/death/held 97 {"rule": "Carrier", "reason": "because 'Viadoku' carries resurrection 115178 and stands 2.8 yd away (Bot.CorpseRecovery.RezReachYards = 150)", "held_ms": 0, "ho
+270.7 cast by 225, tank 5 yd, nearest Saedragliaxu 3
+271.9   interrupted of 225 by 99

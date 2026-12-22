@@ -1,0 +1,30 @@
+== ua: stands [15.1, 92.3], read to 122 s; chains begun again within 1 s 0; deaths []
+      8.3 chain 12 seq 1 takes 10 (gather_max, ceiling 17, beside 0) chance 20% of 25%, kill 114 | 2:37.5/inf/2%+ 4:51.0/inf/6%+ 7p:91.0/inf/13%+ 10p:113.5/inf/20%+ 
+          overlapped: creatures mean 0.0, fight 75 s, damage/projected mean 0.00; lowest health tank 83%, others 42%; deaths 0
+     86.0 chain 12 seq 2 takes 10 (full, ceiling 10, beside 1) chance 25% of 25%, kill 111 | 3:60.0/inf/7%+ 6:74.5/inf/10%+ 11:111.0/inf/25%+ 
+          wipe: creatures mean 9.5, fight 71 s, damage/projected mean 0.91; lowest health tank 53%, others 24%; deaths 0
+          members Saedragliaua:d:inf:0:70.4 Tretrarreiua:d:inf:43:inf Tuflashorua:d:inf:75:inf Kukokarnua:h:inf:48:inf Viadokua:t:inf:24:inf 
+== ub: stands [14.8, 135.1], read to 165 s; chains begun again within 1 s 0; deaths [(160.0, 'Kuko')]
+      8.3 chain 12 seq 1 takes 10 (gather_max, ceiling 17, beside 0) chance 20% of 25%, kill 114 | 2:37.5/inf/2%+ 4:51.0/inf/6%+ 7p:91.0/inf/13%+ 10p:114.0/inf/20%+ 
+          overlapped: creatures mean 0.0, fight 100 s, damage/projected mean 0.00; lowest health tank 47%, others 21%; deaths 0
+    111.3 chain 12 seq 2 takes 9 (full, ceiling 9, beside 2) chance 20% of 25%, kill 102 | 3:42.0/inf/4%+ 6:58.5/inf/5%+ 11:102.0/inf/20%+ 
+          wipe: creatures mean 10.4, fight 83 s, damage/projected mean 0.51; lowest health tank 61%, others 0%; deaths 1
+          members Saedragliaub:d:inf:31:inf Tretrarreiub:d:inf:64:inf Tuflashorub:d:inf:42:inf Kukokarnub:h:inf:0:48.2 Viadokub:t:inf:26:inf 
+== uc: stands [14.9, 95.9], read to 126 s; chains begun again within 1 s 0; deaths []
+      8.1 chain 12 seq 1 takes 10 (gather_max, ceiling 17, beside 0) chance 20% of 25%, kill 114 | 2:37.5/inf/2%+ 4:51.0/inf/6%+ 7p:91.0/inf/13%+ 10p:113.5/inf/20%+ 
+          kill: creatures mean 7.4, fight 76 s, damage/projected mean 1.50; lowest health tank 36%, others 45%; deaths 0
+          members Saedragliauc:d:inf:47:inf Tretrarreiuc:d:inf:72:inf Tuflashoruc:d:inf:69:inf Kukokarnuc:h:inf:87:inf Viadokuc:t:inf:81:inf 
+== ud: stands [18.7], read to 189 s; chains begun again within 1 s 0; deaths []
+      8.5 chain 12 seq 1 takes 10 (gather_max, ceiling 17, beside 0) chance 20% of 25%, kill 114 | 2:37.5/inf/2%+ 4:51.0/inf/6%+ 7p:91.0/inf/13%+ 10p:113.5/inf/20%+ 
+          kill: creatures mean 8.0, fight 81 s, damage/projected mean 1.41; lowest health tank 47%, others 43%; deaths 0
+          members Saedragliaud:d:inf:75:inf Tretrarreiud:d:inf:66:inf Tuflashorud:d:inf:74:inf Kukokarnud:h:inf:61:inf Viadokud:t:inf:64:inf 
+== ue: stands [18.9, 108.6], read to 139 s; chains begun again within 1 s 0; deaths []
+      8.6 chain 12 seq 1 takes 10 (gather_max, ceiling 17, beside 0) chance 20% of 25%, kill 114 | 2:37.5/inf/2%+ 4:51.0/inf/6%+ 7p:91.0/inf/13%+ 10p:113.5/inf/20%+ 
+          kill: creatures mean 8.7, fight 87 s, damage/projected mean 1.30; lowest health tank 55%, others 25%; deaths 0
+          members Saedragliaue:d:inf:35:inf Tretrarreiue:d:inf:69:inf Tuflashorue:d:inf:52:inf Kukokarnue:h:inf:55:inf Viadokue:t:inf:63:inf 
+== uf: stands [15.9, 119.9], read to 150 s; chains begun again within 1 s 0; deaths []
+      8.6 chain 12 seq 1 takes 10 (gather_max, ceiling 17, beside 0) chance 20% of 25%, kill 114 | 2:37.5/inf/2%+ 4:51.0/inf/6%+ 7p:91.0/inf/13%+ 10p:114.0/inf/20%+ 
+          kill: creatures mean 7.6, fight 87 s, damage/projected mean 1.30; lowest health tank 46%, others 36%; deaths 0
+          members Saedragliauf:d:inf:46:inf Tretrarreiuf:d:inf:76:inf Tuflashoruf:d:inf:74:inf Kukokarnuf:h:inf:64:inf Viadokuf:t:inf:71:inf 
+first gathers: 6, creatures [10, 10, 10, 10, 10, 10], chance mean 20% (sum 1.2 deaths expected), gathers with a death 0; lowest health median/worst: tank 47/36, others 39/21
+later gathers: 2, creatures [9, 10], chance mean 23% (sum 0.5 deaths expected), gathers with a death 1; lowest health median/worst: tank 57/53, others 12/0

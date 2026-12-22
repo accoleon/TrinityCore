@@ -1,0 +1,32 @@
+== run3.pkl
+   {'p': 'ub', 'join': 55.3, 'others': 9, 'life': 85.85, 'party': 2.56, 'one': 0.2, 'area': 0.32, 'effigies': 4, 'two': 1, 'finished': 5, 'deaths': 0}
+   {'p': 'ue', 'join': 59.68, 'others': 5, 'life': 74.51, 'party': 2.28, 'one': 0.26, 'area': 0.34, 'effigies': 3, 'two': 0, 'finished': 1, 'deaths': 0}
+   {'p': 'uc', 'join': 59.07, 'others': 9, 'life': 78.96, 'party': 2.82, 'one': 0.26, 'area': 0.32, 'effigies': 3, 'two': 1, 'finished': 4, 'deaths': 0}
+   {'p': 'ua', 'join': 60.05, 'others': 8, 'life': 76.85, 'party': 2.85, 'one': 0.23, 'area': 0.35, 'effigies': 3, 'two': 1, 'finished': 3, 'deaths': 0}
+   {'p': 'ud', 'join': 54.01, 'others': 8, 'life': 68.7, 'party': 2.79, 'one': 0.3, 'area': 0.35, 'effigies': 3, 'two': 0, 'finished': 3, 'deaths': 0}
+   {'p': 'uf', 'join': 55.57, 'others': 7, 'life': 132.88, 'party': 1.57, 'one': 0.1, 'area': 0.26, 'effigies': 6, 'two': 2, 'finished': 12, 'deaths': 4}
+   median: joins 57 s, others 8.0, life 77.9 s, party 2.68, on it one 0.24 + area 0.33 | worst life 133 | Effigies 22, second cast 5 (0.83 a stand), deaths 4, 6 stands
+== w1.pkl
+   {'p': 'ha', 'join': 73.79, 'others': 8, 'life': 72.98, 'party': 2.12, 'one': 0.39, 'area': 0.23, 'effigies': 3, 'two': 0, 'finished': 1, 'deaths': 0}
+   {'p': 'hb', 'join': 66.86, 'others': 5, 'life': 73.25, 'party': 2.17, 'one': 0.26, 'area': 0.34, 'effigies': 3, 'two': 0, 'finished': 2, 'deaths': 0}
+   {'p': 'hc', 'join': 63.15, 'others': 5, 'life': 79.49, 'party': 2.05, 'one': 0.22, 'area': 0.33, 'effigies': 3, 'two': 1, 'finished': 3, 'deaths': 0}
+   {'p': 'hd', 'join': 63.55, 'others': 5, 'life': 94.42, 'party': 1.79, 'one': 0.27, 'area': 0.25, 'effigies': 4, 'two': 1, 'finished': 4, 'deaths': 0}
+   {'p': 'he', 'join': 63.47, 'others': 7, 'life': 73.88, 'party': 2.32, 'one': 0.22, 'area': 0.39, 'effigies': 3, 'two': 0, 'finished': 1, 'deaths': 0}
+   {'p': 'hf', 'join': 64.46, 'others': 5, 'life': 83.46, 'party': 2.33, 'one': 0.17, 'area': 0.38, 'effigies': 3, 'two': 0, 'finished': 0, 'deaths': 0}
+   median: joins 64 s, others 5.0, life 76.7 s, party 2.14, on it one 0.24 + area 0.33 | worst life 94 | Effigies 19, second cast 2 (0.33 a stand), deaths 0, 6 stands
+== w2.pkl
+   {'p': 'ia', 'join': 85.81, 'others': 9, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 3, 'two': 0, 'finished': 3, 'deaths': 0}
+   {'p': 'ib', 'join': 73.15, 'others': 9, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 3, 'two': 0, 'finished': 2, 'deaths': 1}
+   {'p': 'ic', 'join': 77.0, 'others': 9, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 2, 'two': 1, 'finished': 3, 'deaths': 0}
+   {'p': 'id', 'join': 70.05, 'others': 4, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 2, 'two': 1, 'finished': 3, 'deaths': 0}
+   {'p': 'ie', 'join': 74.31, 'others': 10, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 1, 'two': 1, 'finished': 2, 'deaths': 0}
+   {'p': 'if', 'join': 64.23, 'others': 4, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 1, 'two': 0, 'finished': 1, 'deaths': 0}
+   median: joins 74 s, others 9.0, life -1.0 s, party -1.00, on it one -1.00 + area -1.00 | worst life -1 | Effigies 12, second cast 3 (0.50 a stand), deaths 1, 6 stands
+   jf no Spirit fought
+== w3.pkl
+   {'p': 'ja', 'join': 69.61, 'others': 6, 'life': 83.51, 'party': 2.06, 'one': 0.21, 'area': 0.32, 'effigies': 4, 'two': 0, 'finished': 3, 'deaths': 0}
+   {'p': 'jb', 'join': 65.6, 'others': 5, 'life': 83.17, 'party': 1.92, 'one': 0.2, 'area': 0.33, 'effigies': 4, 'two': 1, 'finished': 4, 'deaths': 1}
+   {'p': 'jc', 'join': 69.83, 'others': 3, 'life': 66.48, 'party': 2.63, 'one': 0.29, 'area': 0.37, 'effigies': 3, 'two': 1, 'finished': 3, 'deaths': 1}
+   {'p': 'jd', 'join': 65.11, 'others': 4, 'life': 62.05, 'party': 2.32, 'one': 0.32, 'area': 0.38, 'effigies': 3, 'two': 0, 'finished': 0, 'deaths': 0}
+   {'p': 'je', 'join': 52.32, 'others': 6, 'life': None, 'party': None, 'one': None, 'area': None, 'effigies': 3, 'two': 1, 'finished': 3, 'deaths': 0}
+   median: joins 66 s, others 5.0, life 74.8 s, party 2.19, on it one 0.25 + area 0.35 | worst life 84 | Effigies 17, second cast 3 (0.60 a stand), deaths 2, 5 stands

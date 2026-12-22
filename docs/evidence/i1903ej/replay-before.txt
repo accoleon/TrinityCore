@@ -1,0 +1,40 @@
+targets 3-6, rows before
+reference cast       n ours:          Cleave        Execute      Overpower  Mortal Strike   Execute paid  Heroic Strike           Slam        nothing   (% of the row)
+Cleave             293                    77             23              0              0              0              0              0              0
+Execute            251                     0            100              0              0              0              0              0              0
+Overpower          233                    32             17             51              0              0              0              0              0
+Mortal Strike      185                    41             21             31              3              5              0              0              0
+Execute paid        34                    65              0             35              0              0              0              0              0
+Heroic Strike       43                    58             26             16              0              0              0              0              0
+Slam                22                    64             14             14              0              0              0              0              9
+equal choices 601 of 1061 (57%)
+choices in these states, reference / ours: Cleave 293/435, Execute 251/411, Overpower 233/198, Mortal Strike 185/6, Execute paid 34/9, Heroic Strike 43/0, Slam 22/0, nothing 0/2
+state at the cast     n  %:        Sudden Death up          Cleave ready       Overpower ready   Mortal Strike ready  a creature below 35%      Heroic Strike up           Rage at 130
+Cleave             293                         23                   100                    88                    61                    68                    48                    44
+Execute            251                        100                    57                    92                    61                    76                    19                    41
+Overpower          233                         17                    39                   100                    52                    64                    11                    25
+Mortal Strike      185                         21                    50                    86                   100                    77                    17                    50
+Execute paid        34                          0                    65                    97                    41                   100                    24                    24
+Heroic Strike       43                         26                    79                    91                    30                    86                   100                    26
+Slam                22                         14                    64                    64                    27                    77                     0                     5
+
+targets 7-99, rows before
+reference cast       n ours:          Cleave        Execute      Overpower  Mortal Strike   Execute paid  Heroic Strike           Slam        nothing   (% of the row)
+Cleave             565                    72             28              0              0              0              0              0              0
+Execute            425                     0            100              0              0              0              0              0              0
+Overpower          372                    19             27             54              0              0              0              0              0
+Mortal Strike      185                    23             22             47              3              5              0              0              0
+Execute paid        63                    27              0             60              0             13              0              0              0
+Heroic Strike       12                    33             17             42              0              8              0              0              0
+Slam                27                    15             19             44              0              7              0              0             15
+equal choices 1049 of 1649 (64%)
+choices in these states, reference / ours: Cleave 565/548, Execute 425/727, Overpower 372/344, Mortal Strike 185/5, Execute paid 63/21, Heroic Strike 12/0, Slam 27/0, nothing 0/4
+state at the cast     n  %:        Sudden Death up          Cleave ready       Overpower ready   Mortal Strike ready  a creature below 35%      Heroic Strike up           Rage at 130
+Cleave             565                         28                   100                    89                    73                    72                    50                    57
+Execute            425                        100                    47                    91                    77                    72                    17                    43
+Overpower          372                         27                    26                   100                    72                    71                    12                    38
+Mortal Strike      185                         22                    30                    82                   100                    73                    18                    54
+Execute paid        63                          0                    27                    86                    70                   100                    24                    46
+Heroic Strike       12                         17                    50                    92                    25                    67                   100                    25
+Slam                27                         19                    19                    70                    19                    63                     0                    33
+

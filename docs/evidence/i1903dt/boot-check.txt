@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_02_chara
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM bot_gather_incoming WHERE key_level=24 
+PASS  3  db  1337000 == 1337000  SELECT other_spike FROM bot_gather_incoming WHERE entry=2458
+PASS  4  log  2 >= 1  World initialized|worldserver-daemon\) ready
+PASS  5  log  0 == 0  ASSERTION|Unknown column|\[1054\]
+PASS  6  log  0 == 0  bot_gather_incoming
+check: 6 passed, 0 failed

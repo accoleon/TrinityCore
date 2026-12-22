@@ -1,0 +1,18 @@
+$ python3 focus.py
+26582959       1-2 alive 0.04 of combat; largest/mean health 2.28 | rank, health over mean, share on the highest: Feral 0.55 1.15 0.16  Brewma 0.68 1.38 0.42  Outlaw 0.65 1.41 0.40  Arms 0.56 1.15 0.26
+27596246       1-2 alive 0.05 of combat; largest/mean health 2.02 | rank, health over mean, share on the highest: Arms 0.64 1.24 0.37
+27681167       1-2 alive 0.06 of combat; largest/mean health 2.00 | rank, health over mean, share on the highest: Arms 0.65 1.27 0.27
+27700909       1-2 alive 0.13 of combat; largest/mean health 1.90 | rank, health over mean, share on the highest: Arms 0.51 1.03 0.24
+22980036       1-2 alive 0.12 of combat; largest/mean health 1.88 | rank, health over mean, share on the highest: Arms 0.55 1.15 0.21
+24884139       1-2 alive 0.14 of combat; largest/mean health 1.88 | rank, health over mean, share on the highest: 
+26135323       1-2 alive 0.04 of combat; largest/mean health 1.83 | rank, health over mean, share on the highest: Arms 0.55 1.06 0.19
+ours dd5       1-2 alive 0.34 of combat; largest/mean health 1.68 | rank, health over mean, share on the highest: Feral 0.49 1.00 0.17  Brewma 0.36 0.82 0.07  Outlaw 0.58 1.12 0.32  Arms 0.51 1.05 0.26
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903eu/focus.py", line 53, in <module>
+    go("ours " + k, L.ours(k))
+                    ~~~~~~^^^
+  File "/tmp/ea1/rd20/i1903eu/pack_lib.py", line 64, in ours
+    o = mpc.Ours(str(RT / "evidence" / ARCH[key])); out = []
+                                       ~~~~^^^^^
+KeyError: 'df3'
+exit 1

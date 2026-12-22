@@ -1,0 +1,16 @@
+        dj role {'F': False} 200k |  86 g eff   76 raw  234 died t  1 h  0 d  1% low  3.4% |   6 g eff   76 raw  226 died t  0 h  0 d  1% low  3.6% | - |  92 g eff   76 raw  234 died t  1 h  0 d  1% low  3.4%
+        dj role {'F': False} 300k |  85 g eff  116 raw  262 died t  8 h  0 d  9% low 10.3% |   8 g eff  112 raw  254 died t  3 h  0 d  4% low  8.1% | - |  93 g eff  116 raw  261 died t  8 h  0 d  9% low 10.2%
+        dj role {'F': False} 400k |  84 g eff  146 raw  267 died t 28 h  2 d 27% low 19.2% |   8 g eff  142 raw  270 died t  6 h  1 d 11% low 12.8% | - |  92 g eff  146 raw  267 died t 26 h  1 d 25% low 18.8%
+        dj role {'F': False} 500k |  80 g eff  160 raw  258 died t 46 h  3 d 36% low 25.5% |   7 g eff  169 raw  282 died t  7 h  2 d 15% low 19.5% | - |  87 g eff  161 raw  260 died t 43 h  3 d 35% low 25.2%
+      base role  200k |  86 g eff   82 raw  260 died t  1 h  0 d  0% low  2.6% |   6 g eff   79 raw  244 died t  0 h  0 d  1% low  3.1% | - |  92 g eff   82 raw  259 died t  1 h  0 d  0% low  2.6%
+      base role  300k |  85 g eff  126 raw  297 died t  5 h  0 d  3% low  8.0% |   8 g eff  120 raw  282 died t  2 h  0 d  2% low  7.3% | - |  93 g eff  126 raw  296 died t  5 h  0 d  3% low  8.0%
+      base role  400k |  84 g eff  163 raw  305 died t 22 h  2 d 17% low 16.6% |   8 g eff  152 raw  300 died t  6 h  0 d  8% low 12.8% | - |  92 g eff  162 raw  305 died t 21 h  2 d 16% low 16.3%
+      base role  500k |  80 g eff  180 raw  295 died t 42 h  4 d 31% low 23.6% |   7 g eff  185 raw  319 died t  4 h  1 d 11% low 19.8% | - |  87 g eff  181 raw  296 died t 39 h  4 d 29% low 23.4%
+        ns role  200k |  86 g eff   82 raw  261 died t  1 h  0 d  0% low  2.4% |   6 g eff   80 raw  247 died t  0 h  0 d  0% low  2.7% | - |  92 g eff   82 raw  260 died t  1 h  0 d  0% low  2.4%
+        ns role  300k |  85 g eff  127 raw  299 died t  5 h  0 d  3% low  7.5% |   8 g eff  121 raw  285 died t  2 h  0 d  2% low  6.5% | - |  93 g eff  127 raw  298 died t  4 h  0 d  2% low  7.5%
+        ns role  400k |  84 g eff  165 raw  309 died t 22 h  2 d 15% low 15.7% |   8 g eff  158 raw  309 died t  5 h  0 d  7% low 10.8% | - |  92 g eff  165 raw  309 died t 20 h  2 d 14% low 15.4%
+        ns role  500k |  80 g eff  183 raw  300 died t 42 h  4 d 28% low 22.6% |   7 g eff  190 raw  328 died t  4 h  1 d  6% low 16.9% | - |  87 g eff  184 raw  302 died t 39 h  4 d 27% low 22.2%
+the same fights with and without the change: a member dies only before / only after
+300 33 / 14 of 2232
+400 101 / 43 of 2208
+500 114 / 57 of 2088

@@ -16,7 +16,9 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotFloor.h"
 #include "BotGatherKit.h"
+#include "BotWayOrders.h"
 
 namespace
 {
@@ -71,12 +73,15 @@ namespace
     /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more, at most once per
     /// GATHER_DASH_SPACING_MS either way; no charge is kept for the walk back (the reference rolls none there: Tiger's Lust
     /// and the Shaman's Wind Rush Totem carry it). A speed spell waits for the pack: two or more creatures attacking it
-    /// within GATHER_PACK_YD, or the walk back.
+    /// within GATHER_PACK_YD, or the walk back; a draw with less than GATHER_SPEED_KEEP_SEC left keeps it for the walk back,
+    /// where the whole pack is behind the tank.
     constexpr float GATHER_HEELS_YD = 8.0f;
     constexpr float GATHER_LONG_LEG_YD = 20.0f;
+    constexpr float GATHER_DRAW_YD = 17.0f;   // a tank's ranged ability (Keg Smash 15 yd) and the creature's reach
     constexpr uint32 GATHER_DASH_SPACING_MS = 3000;
     constexpr float GATHER_PACK_YD = 12.0f;
     constexpr uint32 GATHER_PACK_MIN = 2;
+    constexpr float GATHER_SPEED_KEEP_SEC = 10.0f;
     constexpr int32 GATHER_KEEP_FOR_REGROUP = 0;
     constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
     constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
@@ -99,7 +104,7 @@ namespace
         { 106898, WalkAbilityKind::GroupSpeed,      15.0f, 0.0f,  106898, 0,     true,  "Stampeding Roar", WalkUse::Melee, false, FORMS_CAT_BEAR },
         { 190784, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  0,      0,     false, "Divine Steed",    WalkUse::Melee },
         { 2983,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  2983,   0,     false, "Sprint",          WalkUse::Melee },
-        { 58875,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  58875,  0,     false, "Spirit Walk",     WalkUse::Melee },
+        { 58875,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  58875,  0,     false, "Spirit Walk" },
         { 252216, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  252216, 0,     true,  "Tiger Dash",      WalkUse::Melee, false, FORMS_CAT },
         { 1850,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  1850,   0,     true,  "Dash",            WalkUse::Melee, false, FORMS_CAT },
         { 48265,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  48265,  0,     false, "Death's Advance", WalkUse::Melee },
@@ -274,7 +279,7 @@ void BotAI::UpdateFightWalk(uint32 now)
         bool const whyFresh = _walkWhyMs && getMSTimeDiff(_walkWhyMs, now) <= 1500;
         _fightWalk.Why = chaseGen ? std::string("chase") : whyFresh ? _walkWhy : std::string("move");
         _fightWalk.Chase = chaseGen || _fightWalk.Why.compare(0, 5, "chase") == 0;
-        _fightWalk.Urgent = _fightWalk.Why == "sweep_outrun";
+        _fightWalk.Urgent = _fightWalk.Why == "sweep_outrun" || _fightWalk.Why == "cone_escape";
         if (!_walkSkipMs || getMSTimeDiff(_walkSkipMs, now) > 1500)
             ResetWalkNotes();
         bool const tank = sBotLfgMgr->IsPartyTank(me);
@@ -440,7 +445,23 @@ void BotAI::EndFightWalk(uint32 now, char const* how)
         unusedWhy, calls, owed, maxYd, noAsk, uint32(walk.NoAskGen));
 }
 
-uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urgent, Unit* target)
+bool BotAI::PaceAbilityKind(uint32 spell, bool& jump, bool& group)
+{
+    uint8 const row = WalkAbilityRowOf(spell);
+    if (row >= WALK_ABILITY_COUNT || WalkAbilities[row].Kind == WalkAbilityKind::TargetCharge)
+        return false;
+    jump = WalkAbilities[row].Kind == WalkAbilityKind::ForwardTeleport || WalkAbilities[row].Kind == WalkAbilityKind::PointLeap;
+    group = WalkAbilities[row].Kind == WalkAbilityKind::GroupSpeed;
+    return true;
+}
+
+bool BotAI::UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z)
+{
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    return ai && ai->UseWalkAbility(x, y, z, "travel", false, nullptr, spell) != 0;
+}
+
+uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urgent, Unit* target, uint32 only)
 {
     BotPerf::Scope const perf(BotPerf::Id::WalkAbility);
     NoteWalkWhy(why);
@@ -472,9 +493,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     // boss through the raid. Another bot closes only on an enemy already in the fight.
     // A tank's gather walk (`BotPullApproachOrders`) is a walk to a point ahead of the creatures it drew.
     bool const gather = tank && !target && !strcmp(why, "gather");
+    // A gather tagger's walk to its creature starts before the party's fight reaches it.
+    bool const tag = !tank && !target && !strcmp(why, "tag");
     if (char const* const gate = target ? (tank ? nullptr : !me->IsInCombat() ? "bot_out_of_combat"
             : !target->IsInCombat() ? "victim_out_of_combat" : nullptr)
-        : gather ? nullptr : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
+        : gather || tag || only ? nullptr : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
     {
         NoteWalkGate(gate);
         return 0;
@@ -569,7 +592,9 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     {
         WalkAbility const& row = WalkAbilities[i];
         pace = "";
-        if (!WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather))
+        // A walk between two pulls spends the one row the controller names, by its form alone.
+        if (only ? row.Spell != only || (row.Forms && !(row.Forms & (uint64(1) << me->GetShapeshiftForm())))
+            : !WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather))
         {
             NoteWalkSkip(i, "not_applicable", yd);
             continue;
@@ -598,14 +623,14 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         {
             BotGatherKit::Pace decided = BotGatherKit::Pace::Hold;
             if (row.Kind == WalkAbilityKind::SelfSpeed)
-                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN);
+                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN, _gatherDrawLeftSec, GATHER_SPEED_KEEP_SEC);
             else if (gatherDrawn)
             {
                 SpellInfo const* const charged = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
                 int32 const charges = charged && charged->ChargeCategoryId && me->GetSpellHistory()->GetMaxCharges(charged->ChargeCategoryId) > 0
                     ? me->GetSpellHistory()->GetCharges(charged->ChargeCategoryId) : -1;
                 decided = BotGatherKit::DashPace(heels, yd, _gatherDashMs ? getMSTimeDiff(_gatherDashMs, now) : 0, charges, regroup,
-                    GATHER_LONG_LEG_YD, GATHER_DASH_SPACING_MS, GATHER_KEEP_FOR_REGROUP);
+                    BotGatherKit::LongLegYd(_gatherLastLeg, GATHER_LONG_LEG_YD, row.RangeYd, GATHER_DRAW_YD), GATHER_DASH_SPACING_MS, GATHER_KEEP_FOR_REGROUP);
             }
             else
                 decided = BotGatherKit::Pace::Regroup;   // out of combat: the charge keep above paces it
@@ -680,7 +705,9 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 : dist < info->GetMinRange(false) ? "range_near" : !me->IsWithinLOSInMap(target) ? "los"
                 : !me->IsValidAttackTarget(target) ? "invalid_target"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
-                : nullptr;
+                : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
+                : BotHazard::LandsInCastArea(me, landX, landY) ? "landing_hazard"
+                : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled" : nullptr;
             if (refusedCharge)
             {
                 NoteWalkSkip(i, refusedCharge, yd);
@@ -729,12 +756,18 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 refused = "landing_no_go";
             else if (EncounterSpotHazardAhead(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, lx, ly, 3000))
                 refused = "landing_hazard";
+            else if (BotHazard::ChargeMeetsWanderer(me, lx, ly))
+                refused = "wanderer";
+            else if (BotWayOrders::Wakes(me, lx, ly, lz))
+                refused = "wakes_unpulled";
             else
             {
                 PathGenerator path(me);
                 path.CalculatePath(lx, ly, lz, false);
                 if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || path.GetPathLength() > reach * 1.3f + 2.0f)
                     refused = "landing_path";
+                else if (BotFloor::StepRefused(me, lx, ly, lz))
+                    refused = "landing_floor";
             }
         }
         if (refused)
@@ -742,7 +775,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, refused, yd);
             _walkAbilityMs = now ? now : 1;
             BotEvent("Combat", "encounter", "move_ability").Bot(me).UInt("spell", row.Spell).Str("name", row.Name)
-                .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd).Str("result", refused).Emit();
+                .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd).Str("result", refused)
+                .Real("land_x", lx).Real("land_y", ly).Real("land_z", lz).Emit();
             continue;
         }
         _walkAbilityMs = now ? now : 1;
@@ -788,6 +822,7 @@ namespace
     constexpr float STAMPEDING_ROAR_YD = 15.0f;   // 106898's radius (EffectRadiusIndex 18)
     constexpr float WIND_RUSH_TOTEM_RANGE_YD = 40.0f;
     constexpr float WIND_RUSH_TOTEM_AHEAD_YD = 6.0f;
+    constexpr float WIND_RUSH_TOTEM_AHEAD_MAX_YD = 18.0f;
     constexpr float GATHER_SPEED_MIN_WALK_YD = 15.0f;
     constexpr uint32 GATHER_PARTY_SPEED_RETRY_MS = 1000;
 
@@ -835,11 +870,12 @@ namespace
                 }
                 continue;
             }
-            if (!member || member->GetClass() != CLASS_SHAMAN || !tank->IsWithinDistInMap(member, WIND_RUSH_TOTEM_RANGE_YD)
+            if (!member || member->GetClass() != CLASS_SHAMAN || tank->GetExactDist2d(member) > WIND_RUSH_TOTEM_RANGE_YD + WIND_RUSH_TOTEM_AHEAD_MAX_YD - 2.0f
                 || tank->GetExactDist2d(member) < GATHER_SPEED_MIN_WALK_YD || !PartySpeedCaster(tank, member, WIND_RUSH_TOTEM))
                 continue;
             float const angle = tank->GetAbsoluteAngle(member);
-            float const ahead = WIND_RUSH_TOTEM_AHEAD_YD;
+            // A tank beyond the totem's range has it put as far ahead as the shaman reaches.
+            float const ahead = std::max(WIND_RUSH_TOTEM_AHEAD_YD, tank->GetExactDist2d(member) - WIND_RUSH_TOTEM_RANGE_YD + 2.0f);
             float const tx = tank->GetPositionX() + std::cos(angle) * ahead;
             float const ty = tank->GetPositionY() + std::sin(angle) * ahead;
             float const tz = EncounterSpotFloor(tank, tx, ty);
@@ -857,7 +893,13 @@ namespace
     }
 }
 
-bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup)
+void BotAI::UseTagWalkAbility(Player* bot, float x, float y, float z)
+{
+    if (BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr)
+        ai->UseWalkAbility(x, y, z, "tag", false, nullptr);
+}
+
+bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg)
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
     if (!ai || !sBotLfgMgr->IsPartyTank(bot))
@@ -871,6 +913,8 @@ bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool re
     if (bot->GetExactDist2d(x, y) < FIGHT_WALK_MIN_YD)
         return false;
     ai->_gatherRegroup = regroup;
+    ai->_gatherDrawLeftSec = drawLeftSec;
+    ai->_gatherLastLeg = lastLeg;
     uint8 const used = ai->UseWalkAbility(x, y, z, "gather", false, nullptr);
     ai->_gatherRegroup = false;
     return used == 2;
@@ -883,6 +927,33 @@ bool BotAI::UsePullWalkAbility(Player* bot, Unit* target)
         || bot->GetExactDist2d(target) - target->GetCombatReach() < FIGHT_WALK_MIN_YD)
         return false;
     return ai->UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull", false, target) == 2;
+}
+
+BotAI::WandererWay BotAI::WalkPastWanderers(float& x, float& y) const
+{
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    if (!BotHazard::WalkMeetsWanderer(me, hazards, x, y))
+        return WandererWay::Clear;
+    float const yards = me->GetExactDist2d(x, y);
+    float const bearing = me->GetAbsoluteAngle(x, y);
+    // The first leg of a way round, the nearest bearing and the longer leg first.
+    for (float const off : { 0.5f, 0.85f, 1.2f, 1.6f })
+        for (float const leg : { 9.0f, 5.0f })
+            for (float const side : { 1.0f, -1.0f })
+            {
+                if (leg > yards + 3.0f)
+                    continue;
+                float const wx = me->GetPositionX() + std::cos(bearing + side * off) * leg;
+                float const wy = me->GetPositionY() + std::sin(bearing + side * off) * leg;
+                if (BotHazard::WalkMeetsWanderer(me, hazards, wx, wy)
+                    || EncounterSpotHazardAhead(me, hazards, nullptr, wx, wy, 1000)
+                    || !me->IsWithinLOS(wx, wy, EncounterSpotFloor(me, wx, wy) + 2.0f))
+                    continue;
+                x = wx;
+                y = wy;
+                return WandererWay::Round;
+            }
+    return WandererWay::Blocked;
 }
 
 void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool hazards)
@@ -905,6 +976,39 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
             && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen)
             me->StopMoving();
         return;
+    }
+    // Past the wandering creatures on the way, or a wait until they have gone by. A walk back into the arena goes on: what
+    // lies outside it hurts all the while.
+    if (hazards && owner != MoveOwner::Cover)
+    {
+        constexpr uint32 WandererWaitMaxMs = 3000;
+        float wx = tx;
+        float wy = ty;
+        WandererWay const way = WalkPastWanderers(wx, wy);
+        if (way != WandererWay::Blocked)
+            _wandererWaitMs = 0;
+        else if (!_wandererWaitMs)
+            _wandererWaitMs = now ? now : 1;
+        bool const waits = way == WandererWay::Blocked && owner != MoveOwner::Arena && getMSTimeDiff(_wandererWaitMs, now) < WandererWaitMaxMs;
+        if (way != WandererWay::Clear && (!_wandererWaitLogMs || getMSTimeDiff(_wandererWaitLogMs, now) >= 1000))
+        {
+            _wandererWaitLogMs = now ? now : 1;
+            BotEvent("Combat", "encounter", "wanderer").Bot(me).Str("why", why).Str("way", way == WandererWay::Round ? "round" : waits ? "wait" : "through")
+                .Real("dest_x", tx).Real("dest_y", ty).Real("way_x", wx).Real("way_y", wy).Emit();
+        }
+        if (waits)
+        {
+            if (me->isMoving() && _encounterMoveGen
+                && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen)
+                me->StopMoving();
+            return;
+        }
+        if (way == WandererWay::Round)
+        {
+            tx = wx;
+            ty = wy;
+            z = EncounterSpotFloor(me, tx, ty);
+        }
     }
     bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
     // A move of this layer still under way is not re-issued at once; one another layer replaced (a chase) is.

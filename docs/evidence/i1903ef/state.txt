@@ -1,0 +1,25 @@
+left 66
+-- state at first tick
+  full state                                     n  1308 dead    7 0.5% | left   0
+  low                                            n     6 dead    0 0.0% | left   0
+  low+other dmg                                  n    22 dead    9 40.9% | left   3
+  no tick                                        n    36 dead    2 5.6% | left   0
+  noAV                                           n   263 dead   14 5.3% | left   4
+  noAV+low                                       n     5 dead    5 100.0% | left   5
+  noAV+low+other dmg                             n     4 dead    3 75.0% | left   2
+  noAV+other dmg                                 n    11 dead    3 27.3% | left   3
+  other dmg                                      n    70 dead   16 22.9% | left   9
+  stack                                          n   172 dead   26 15.1% | left  15
+  stack+low                                      n     8 dead    1 12.5% | left   1
+  stack+low+other dmg                            n     5 dead    4 80.0% | left   4
+  stack+noAV                                     n    62 dead   18 29.0% | left  11
+  stack+noAV+low                                 n     6 dead    5 83.3% | left   4
+  stack+noAV+other dmg                           n     3 dead    3 100.0% | left   3
+  stack+other dmg                                n    11 dead    5 45.5% | left   2
+Counter({'stack': 15, 'stack+noAV': 11, 'other dmg': 9, 'noAV+low': 5, 'stack+low+other dmg': 4, 'noAV': 4, 'stack+noAV+low': 4, 'stack+noAV+other dmg': 3, 'noAV+other dmg': 3, 'low+other dmg': 3, 'noAV+low+other dmg': 2, 'stack+other dmg': 2, 'stack+low': 1})
+-- healer
+  healer casts                                   n  1974 dead  112 5.7% | left  62
+  no healer cast in 15 s                         n    18 dead    9 50.0% | left   4
+-- distance to the healer
+  dist>40                                        n    50 dead   23 46.0% | left  13
+  ok                                             n  1942 dead   98 5.0% | left  53

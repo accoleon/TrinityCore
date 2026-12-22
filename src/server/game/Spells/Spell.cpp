@@ -2878,6 +2878,7 @@ void Spell::TargetInfo::DoTargetSpellHit(Spell* spell, SpellEffectInfo const& sp
     // Reset damage/healing counter
     spell->m_damage = Damage;
     spell->m_healing = Healing;
+    spell->m_healthLeech = HealthLeech;
 
     if (unit->IsAlive() != IsAlive && !spell->m_spellInfo->HasAttribute(SPELL_ATTR9_FORCE_CORPSE_TARGET))
         return;
@@ -2891,6 +2892,7 @@ void Spell::TargetInfo::DoTargetSpellHit(Spell* spell, SpellEffectInfo const& sp
     // scripts can modify damage/healing for current target, save them
     Damage = spell->m_damage;
     Healing = spell->m_healing;
+    HealthLeech = spell->m_healthLeech;
 }
 
 void Spell::TargetInfo::DoDamageAndTriggers(Spell* spell)
@@ -2992,6 +2994,7 @@ void Spell::TargetInfo::DoDamageAndTriggers(Spell* spell)
                 caster->SetLastDamagedTargetGuid(spell->unitTarget->GetGUID());
 
                 // Add bonuses and fill damageInfo struct
+                int32 const rawDamage = spell->m_damage;
                 caster->CalculateSpellDamageTaken(&damageInfo, spell->m_damage, spell->m_spellInfo, spell->m_attackType, IsCrit, MissCondition == SPELL_MISS_BLOCK, spell);
                 Unit::DealDamageMods(damageInfo.attacker, damageInfo.target, damageInfo.damage, &damageInfo.absorb);
 
@@ -3009,11 +3012,26 @@ void Spell::TargetInfo::DoDamageAndTriggers(Spell* spell)
                     TC_LOG_INFO("server.worldserver", "GCDiag as-damage 31935: {} damage {} aura85416 {}", caster->GetName(), damageInfo.damage, caster->HasAura(85416)); // GCDiag
 
                 sBotHealPredict->SetHitSpell(spell);
+                uint64 const healthBefore = spell->unitTarget->GetHealth();
                 caster->DealSpellDamage(&damageInfo, true);
                 sBotHealPredict->SetHitSpell(nullptr);
 
                 // Send log damage message to client
                 caster->SendSpellNonMeleeDamageLog(&damageInfo);
+
+                // A health leech heals for the health the hit removed: what the target absorbs or does not have heals nothing
+                if (HealthLeech > 0.0f && rawDamage > 0 && caster->IsAlive())
+                {
+                    int32 healthGain = int32(float(std::min<uint64>(damageInfo.damage, healthBefore)) * HealthLeech / float(rawDamage));
+                    if (healthGain > 0)
+                    {
+                        SpellEffectInfo const& leech = *std::ranges::find(spell->m_spellInfo->GetEffects(), SPELL_EFFECT_HEALTH_LEECH, &SpellEffectInfo::Effect);
+                        healthGain = caster->SpellHealingBonusDone(caster, spell->m_spellInfo, healthGain, HEAL, leech, 1, spell);
+                        healthGain = caster->SpellHealingBonusTaken(caster, spell->m_spellInfo, healthGain, HEAL);
+                        HealInfo leechHeal(caster, caster, healthGain, spell->m_spellInfo, spell->m_spellSchoolMask);
+                        caster->HealBySpell(leechHeal);
+                    }
+                }
             }
 
             // Do triggers for unit
@@ -3358,24 +3376,11 @@ void Spell::DoSpellEffectHit(Unit* unit, SpellEffectInfo const& spellEffectInfo,
                             // Haste modifies duration of channeled spells
                             if (m_spellInfo->IsChanneled())
                                 caster->ModSpellDurationTime(m_spellInfo, hitInfo.AuraDuration, this);
-                            else if (m_spellInfo->HasAttribute(SPELL_ATTR8_HASTE_AFFECTS_DURATION))
-                            {
-                                int32 origDuration = hitInfo.AuraDuration;
-                                hitInfo.AuraDuration = 0;
-                                for (AuraEffect const* auraEff : hitInfo.HitAura->GetAuraEffects())
-                                    if (int32 period = auraEff->GetPeriod())  // period is hastened by UNIT_MOD_CAST_SPEED
-                                        hitInfo.AuraDuration = std::max(std::max(origDuration / period, 1) * period, hitInfo.AuraDuration);
+                            else
+                                hitInfo.AuraDuration = hitInfo.HitAura->CalcHastedDuration(hitInfo.AuraDuration, caster->ToUnit());
 
-                                // if there is no periodic effect
-                                if (!hitInfo.AuraDuration)
-                                    hitInfo.AuraDuration = int32(origDuration * m_originalCaster->m_unitData->ModCastingSpeed);
-                            }
-
-                            if (refresh && m_spellInfo->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION))
-                            {
-                                int32 newDuration = hitInfo.AuraDuration + hitInfo.HitAura->GetDuration();
-                                hitInfo.AuraDuration = std::min(newDuration, CalculatePct(hitInfo.AuraDuration, 130));
-                            }
+                            if (refresh)
+                                hitInfo.AuraDuration = hitInfo.HitAura->CalcRefreshedDuration(hitInfo.AuraDuration);
                         }
                     }
                     else
@@ -5981,14 +5986,12 @@ SpellCastResult Spell::CheckCast(bool strict, int32* param1 /*= nullptr*/, int32
             //can cast triggered (by aura only?) spells while have this flag
             if (!(_triggeredCastFlags & TRIGGERED_IGNORE_CASTER_AURASTATE))
             {
-                // These two auras check SpellFamilyName defined by db2 class data instead of current spell SpellFamilyName
-                if (playerCaster->HasAuraType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES)
-                    && !m_spellInfo->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT)
-                    && !m_spellInfo->HasEffect(SPELL_EFFECT_ATTACK)
-                    && !m_spellInfo->HasAttribute(SPELL_ATTR12_IGNORE_CASTING_DISABLED)
-                    && !playerCaster->HasAuraTypeWithFamilyFlags(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES, sChrClassesStore.AssertEntry(playerCaster->GetClass())->SpellClassSet, m_spellInfo->SpellFamilyFlags))
-                        return SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW;
+                // The lock is on the player's own casts: a spell another one triggers (a strike of Bladestorm, the Mortal Strike
+                // Unhinged adds to it) goes through, also one whose only trigger flag hides its cast error (the Sudden Death buff).
+                if (!(_triggeredCastFlags & (TRIGGERED_IS_TRIGGERED_MASK | TRIGGERED_DONT_REPORT_CAST_ERROR)) && playerCaster->IsCastingDisabledFor(m_spellInfo))
+                    return SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW;
 
+                // This aura checks SpellFamilyName defined by db2 class data instead of current spell SpellFamilyName
                 if (playerCaster->HasAuraType(SPELL_AURA_DISABLE_ATTACKING_EXCEPT_ABILITIES))
                 {
                     if (!playerCaster->HasAuraTypeWithFamilyFlags(SPELL_AURA_DISABLE_ATTACKING_EXCEPT_ABILITIES, sChrClassesStore.AssertEntry(playerCaster->GetClass())->SpellClassSet, m_spellInfo->SpellFamilyFlags))
@@ -6344,10 +6347,12 @@ SpellCastResult Spell::CheckCast(bool strict, int32* param1 /*= nullptr*/, int32
     }
 
     // Triggered spells also have range check
-    /// @todo determine if there is some flag to enable/disable the check
-    castResult = CheckRange(strict);
-    if (castResult != SPELL_CAST_OK)
-        return castResult;
+    if (!(_triggeredCastFlags & TRIGGERED_IGNORE_RANGE))
+    {
+        castResult = CheckRange(strict);
+        if (castResult != SPELL_CAST_OK)
+            return castResult;
+    }
 
     if (!(_triggeredCastFlags & TRIGGERED_IGNORE_POWER_COST))
     {

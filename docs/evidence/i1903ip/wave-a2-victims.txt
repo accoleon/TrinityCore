@@ -1,0 +1,31 @@
+ref to Spirit 0..31: {'tank': 5.1, 'healer': 0.2, 'Feral': 10.8, 'Arms': 12.7, 'Outlaw': 11.3} all: {'tank': 26.2, 'healer': 3.7, 'Feral': 78.0, 'Arms': 56.3, 'Outlaw': 57.5}
+na to Spirit 0..31: {'tank': 1.7, 'healer': 0.4, 'Feral': 4.6, 'Arms': 7.9, 'Outlaw': 5.1} all: {'tank': 25.6, 'healer': 2.6, 'Feral': 34.4, 'Arms': 50.2, 'Outlaw': 36.5}
+    tank Gatherer 24s it is in melee reach at the gather's stand, over a target out of reach | Matriarch 2s it is in melee reach at the gather's stand, over a target out of reach | Spirit 1s it summons kill-first creatures, at the gather's stand; tank threat 20 | Spirit 1s it summons kill-first creatures, at the gather's stand; tank threat 18
+    Feral Spirit 13s the controller's focus order 69 | Tender 7s the controller's guard order 62 | Striker 6s chain_gather | Effigy 3s the controller's focus order 82
+    Arms Spirit 20s the controller's focus order 64 | Striker 4s chain_gather | Effigy 3s the controller's focus order 80 | Spirit 2s the controller's focus order 87
+    Outlaw Spirit 21s the controller's focus order 63 | Striker 6s chain_gather | Effigy 3s the controller's focus order 79 | Spirit 2s the controller's focus order 86
+nb to Spirit 0..31: {'tank': 1.7, 'healer': 0.3, 'Feral': 3.0, 'Arms': 0.0, 'Outlaw': 4.2} all: {'tank': 28.8, 'healer': 4.4, 'Feral': 27.1, 'Arms': 0.1, 'Outlaw': 38.7}
+    tank Tender 12s it is hitting the tank but slipping (another member holds 97% of the t | Yearling 7s it is in melee reach at the gather's stand, over a target out of reach | Spirit 3s it summons kill-first creatures, at the gather's stand; tank threat 42 | Spirit 3s it summons kill-first creatures, at the gather's stand; tank threat 15
+    Feral Spirit 12s the controller's focus order 77 | Spirit 6s chain_gather | Tender 6s the controller's escort order 69 | Effigy 3s the controller's focus order 75
+    Arms Tender 31s the controller's escort order 40
+    Outlaw Spirit 12s the controller's focus order 76 | Effigy 9s the controller's focus order 70 | Tender 6s the controller's escort order 62 | Effigy 1s the controller's focus order 84
+nc to Spirit 0..31: {'tank': 1.7, 'healer': 0.1, 'Feral': 3.4, 'Arms': 6.1, 'Outlaw': 6.0} all: {'tank': 28.8, 'healer': 2.9, 'Feral': 37.3, 'Arms': 48.3, 'Outlaw': 48.0}
+    tank Gatherer 11s it carries the party's Skull mark; tank threat 16781620 of top 1678162 | Yearling 11s it is in melee reach at the gather's stand, over a target out of reach | Spirit 3s it is hitting the party healer 'Kukokarnnc' (loose); tank threat 2466  | Striker 2s it is in melee reach at the gather's stand, over a target out of reach
+    Feral Spirit 17s the controller's focus order 77 | Spirit 8s the controller's focus order 58 | Effigy 4s the controller's focus order 67 | Striker 1s chain_gather
+    Arms Spirit 17s the controller's focus order 76 | Effigy 4s the controller's focus order 66 | Spirit 3s the controller's focus order 62 | Spirit 3s the controller's focus order 57
+    Outlaw Spirit 16s the controller's focus order 78 | Spirit 6s the controller's focus order 60 | Effigy 4s the controller's focus order 65 | Tender 3s the controller's escort order 46
+nd to Spirit 0..31: {'tank': 1.8, 'healer': 0.2, 'Feral': 6.1, 'Arms': 4.2, 'Outlaw': 3.4} all: {'tank': 23.6, 'healer': 2.3, 'Feral': 53.8, 'Arms': 28.4, 'Outlaw': 27.1}
+    tank Spirit 8s it summons kill-first creatures, at the gather's stand; tank threat 58 | Spirit 6s it summons kill-first creatures, at the gather's stand; tank threat 17 | Yearling 4s it is in melee reach at the gather's stand, over a target out of reach | Gatherer 4s it is in melee reach at the gather's stand, over a target out of reach
+    Feral Spirit 18s chain_gather | Matriarch 7s chain_gather | Tender 5s the controller's escort order 62 | Striker 1s chain_gather
+    Arms Spirit 20s chain_gather | Striker 6s chain_gather | Tender 5s the controller's escort order 77 | Gatherer 0s chain_gather
+    Outlaw Spirit 17s chain_gather | Tender 6s the controller's escort order 69 | Striker 5s chain_gather | Matriarch 3s chain_gather
+ne to Spirit 0..31: {'tank': 1.7, 'healer': 0.0, 'Feral': 4.2, 'Arms': 0.1, 'Outlaw': 3.8} all: {'tank': 30.8, 'healer': 0.7, 'Feral': 38.9, 'Arms': 0.9, 'Outlaw': 39.7}
+    tank Spirit 16s it summons kill-first creatures, at the gather's stand; tank threat 23 | Yearling 6s it is in melee reach at the gather's stand, over a target out of reach | Gatherer 3s it is in melee reach at the gather's stand, over a target out of reach | Spirit 2s it summons kill-first creatures, at the gather's stand; tank threat 74
+    Feral Spirit 12s the controller's focus order 92 | Effigy 8s the controller's focus order 77 | Tender 3s the controller's escort order 75 | Tender 2s chain_gather
+    Arms Effigy 20s chain_gather | Spirit 6s the controller's focus order 91 | Tender 2s chain_gather | Matriarch 1s chain_gather
+    Outlaw Spirit 12s the controller's focus order 90 | Effigy 11s the controller's focus order 76 | Striker 4s chain_gather | Tender 1s the controller's escort order 72
+nf to Spirit 0..31: {'tank': 1.8, 'healer': 0.4, 'Feral': 10.2, 'Arms': 6.3, 'Outlaw': 7.0} all: {'tank': 27.7, 'healer': 4.6, 'Feral': 79.9, 'Arms': 41.0, 'Outlaw': 48.5}
+    tank Spirit 20s it summons kill-first creatures, at the gather's stand; tank threat 38 | Yearling 3s it is in melee reach at the gather's stand, over a target out of reach | Spirit 3s it summons kill-first creatures, at the gather's stand; tank threat 25 | Spirit 2s it summons kill-first creatures, at the gather's stand; tank threat 99
+    Feral Spirit 21s the controller's focus order 72 | Effigy 5s the controller's focus order 65 | Effigy 2s the controller's focus order 83 | Spirit 2s chain_gather
+    Arms Spirit 20s the controller's focus order 70 | Tender 7s the controller's escort order 59 | Effigy 3s the controller's focus order 78 | Spirit 1s chain_gather
+    Outlaw Spirit 20s the controller's focus order 71 | Effigy 5s the controller's focus order 64 | Effigy 3s the controller's focus order 80 | Spirit 3s chain_gather

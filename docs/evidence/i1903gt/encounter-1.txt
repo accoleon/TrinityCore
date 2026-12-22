@@ -1,0 +1,358 @@
+encounter 1: Sentinel of Winter (3208), Mythic+, map 2825, kill, 3:25 (205.3 s), group 5, started 2026-12-21 19:47:04 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tretrarreixg  Warrior-Arms        dps     339.1  bot  43642093  212572    30.1     75.1      60.2       1
+Tuflashorxg   Druid-Feral         dps     335.8  bot  39136216  190625    27.0     85.3      63.4       0
+Saedragliaxg  Rogue-Outlaw        dps     338.9  bot  33193628  161680    22.9     82.9      62.2       0
+Viadokxg      Monk-Brewmaster     tank    335.8  bot  22718205  110656    15.7     87.7      62.0       0
+Kukokarnxg    Shaman-Restoration  healer  338.4  bot   6286909   30622     4.3     83.3      58.7       0
+
+Healing done
+player        spec                role     ilvl    amount     hps  share%  overheal%
+Kukokarnxg    Shaman-Restoration  healer  338.4  28971081  141112    66.9       53.9
+Viadokxg      Monk-Brewmaster     tank    335.8   7489090   36478    17.3       69.0
+Tuflashorxg   Druid-Feral         dps     335.8   2544939   12396     5.9       58.1
+Tretrarreixg  Warrior-Arms        dps     339.1   2296364   11185     5.3       47.7
+Saedragliaxg  Rogue-Outlaw        dps     338.9   2013040    9805     4.6        8.9
+
+Damage taken by player
+player        role      amount  absorbed   dtps  deaths
+Viadokxg      tank    16503896  10473521  80387       0
+Tretrarreixg  dps     11266270   1117105  54876       1
+Kukokarnxg    healer   8670188   1286637  42231       0
+Saedragliaxg  dps      8306197   1543600  40458       0
+Tuflashorxg   dps      6247575   1477461  30431       0
+
+Damage taken by ability (top 10)
+  spell  ability          attacker                amount  share%  absorbed  hits  max_hit  victims
+1235658  Frozen Tempest   Sentinel of Winter    15570837    30.5   6135764   135   172535        5
+1235549  Glacial Torment  Sentinel of Winter    13850132    27.2    489022    54   344821        4
+1263597  Rime Detonation  Sentinel of Winter     7127928    14.0   2349807    14   666404        5
+      0  Melee            Sentinel of Winter     7034735    13.8   5048492     8   596013        1
+1235641  Raging Squall    Raging Squall          3842801     7.5    706989     7   705589        4
+ 124255  Stagger          player                 2307261     4.5    505637   247    32647        1
+1263590  Rimeshatter      Sentinel of Winter      805723     1.6    299791     4   229831        3
+      0  Melee            Fractured Shivercore    454709     0.9    362822     3    38159        1
+
+Spells (top 10 per player)
+player        kind    source    spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokxg      damage           100780  Tiger Palm              6053537    26.6    41   39.0  147647     41
+Viadokxg      damage           205523  Blackout Kick           2110550     9.3    49   36.7   43072     47
+Viadokxg      damage           452333  Overwhelming Force      2007245     8.8    87    0.0   23072
+Viadokxg      damage           121253  Keg Smash               1975797     8.7    40   55.0   49395     36
+Viadokxg      damage           450763  Aspect of Harmony       1817104     8.0   100    0.0   18171
+Viadokxg      damage          1271011  Harmonic Surge          1417220     6.2    32   43.8   44288
+Viadokxg      damage          1292919  Coalescence             1244979     5.5   172    0.0    7238
+Viadokxg      damage           115181  Breath of Fire           901913     4.0    38   39.5   23735     37
+Viadokxg      damage                0  Melee                    764885     3.4    69   26.1   11085
+Viadokxg      damage          1265133  Empty Barrel             634653     2.8    12   25.0   52888
+Kukokarnxg    damage           378597  Acid Rain               3552516    56.5   160   43.1   22203
+Kukokarnxg    damage           285452  Lava Burst              1516574    24.1    14   85.7  108327
+Kukokarnxg    damage           188389  Flame Shock              517906     8.2    86   38.4    6022
+Kukokarnxg    damage           188443  Chain Lightning          475488     7.6     8   25.0   59436      4
+Kukokarnxg    damage          1310209  Void Eruption            109286     1.7    18   44.4    6071
+Kukokarnxg    damage           188196  Lightning Bolt            66040     1.1     1    0.0   66040      2
+Kukokarnxg    damage          1286970  Rune of Unleashed Fire    29109     0.5     4    0.0    7277
+Kukokarnxg    damage          1287663  Rune of Lingering         10528     0.2    28    0.0     376
+Kukokarnxg    damage                0  Melee                      9462     0.2    22   36.4     430
+Kukokarnxg    absorb          1307578  Soulcoil Barrier        4353023    15.0   111    0.0   39216
+Tuflashorxg   damage             1079  Rip                     6172714    15.8   179   44.7   34484     20
+Tuflashorxg   damage             5221  Shred                   4803195    12.3    56   67.9   85771     56
+Tuflashorxg   damage           441591  Ravage                  4647264    11.9    18   55.6  258181     18
+Tuflashorxg   damage           155722  Rake                    4104339    10.5   132   56.1   31093
+Tuflashorxg   damage          1271863  Unseen Slash            3417146     8.7    93   34.4   36744
+Tuflashorxg   damage            22568  Ferocious Bite          3315800     8.5    21   38.1  157895     21
+Tuflashorxg   damage                0  Melee                   3204624     8.2   252   41.3   12717
+Tuflashorxg   damage           441812  Dreadful Wound          1576694     4.0    60   41.7   26278
+Tuflashorxg   damage          1244079  Frantic Frenzy          1467798     3.8    49   53.1   29955
+Tuflashorxg   damage           285381  Primal Wrath            1185259     3.0    26   46.2   45587     15
+Tretrarreixg  damage           260798  Execute                 7868666    18.0    47   83.0  167418
+Tretrarreixg  damage            12294  Mortal Strike           6911816    15.8    55   50.9  125669     51
+Tretrarreixg  damage           445579  Slayer's Strike         4396881    10.1    42   52.4  104688
+Tretrarreixg  damage            50622  Bladestorm              3934770     9.0    79   38.0   49807
+Tretrarreixg  damage           446005  Reap the Storm          3727468     8.5    34   47.1  109631
+Tretrarreixg  damage             7384  Overpower               3214906     7.4    19   68.4  169206     17
+Tretrarreixg  damage                0  Melee                   2786514     6.4    93   35.5   29963
+Tretrarreixg  damage          1306624  Perfected Guillotine    2607528     6.0    21   52.4  124168
+Tretrarreixg  damage           262115  Deep Wounds             2130862     4.9   194   41.2   10984
+Tretrarreixg  damage          1269383  Heroic Strike           1956256     4.5    11   63.6  177841     10
+Saedragliaxg  damage                0  Melee                   4193101    12.6   344   47.1   12189
+Saedragliaxg  damage           315341  Between the Eyes        3214198     9.7    33   33.3   97400     33
+Saedragliaxg  damage            57842  Killing Spree           3055749     9.2    45   46.7   67906
+Saedragliaxg  damage             2098  Dispatch                3039146     9.2    38   47.4   79978     38
+Saedragliaxg  damage            86392  Main Gauche             3025208     9.1   113   31.9   26772
+Saedragliaxg  damage            57841  Killing Spree           2980500     9.0    45   46.7   66233
+Saedragliaxg  damage           185763  Pistol Shot             2120356     6.4    83   66.3   25546     29
+Saedragliaxg  damage          1306624  Perfected Guillotine    2082417     6.3    19   15.8  109601
+Saedragliaxg  damage           441144  Unseen Blade            1554628     4.7    40   25.0   38866
+Saedragliaxg  damage          1265918  Scoundrel Strike        1316187     4.0    46   26.1   28613
+
+Deaths
+t     player          spell  ability        killer
+1:45  Tretrarreixg  1235641  Raging Squall  Raging Squall
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:02  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+0:06  cooldown  1241059.0  Viadokxg (tank) Celestial Infusion
+0:10  cooldown   102543.0  Tuflashorxg (dps) Incarnation: Avatar of Ashamane
+0:10  cooldown  1297761.0  Tuflashorxg (dps) Voracious Heart of Ula'tek
+0:11  cooldown  1295132.0  Saedragliaxg (dps) Liquid Luster
+0:11  cooldown  1236616.0  Viadokxg (tank) Light's Potential
+0:12  cooldown   108271.0  Kukokarnxg (healer) Astral Shift
+0:19  cooldown   132578.0  Viadokxg (tank) Invoke Niuzao, the Black Ox
+0:20  cooldown   107574.0  Tretrarreixg (dps) Avatar
+0:27  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+0:29  cooldown    13750.0  Saedragliaxg (dps) Adrenaline Rush
+0:29  cooldown     2983.0  Saedragliaxg (dps) Sprint
+0:30  cooldown    51690.0  Saedragliaxg (dps) Killing Spree
+0:45  cooldown  1241059.0  Viadokxg (tank) Celestial Infusion
+0:47  cooldown  1291894.0  Kukokarnxg (healer) Soulcoiler Ritual Vessel
+0:52  cooldown  1295132.0  Kukokarnxg (healer) Liquid Luster
+0:53  cooldown  1295132.0  Tretrarreixg (dps) Liquid Luster
+0:53  cooldown  1236994.0  Tuflashorxg (dps) Potion of Recklessness
+0:53  cooldown   118038.0  Tretrarreixg (dps) Die by the Sword
+0:53  cooldown    61336.0  Tuflashorxg (dps) Survival Instincts
+0:53  cooldown   115203.0  Viadokxg (tank) Fortifying Brew
+1:02  cooldown  1297761.0  Viadokxg (tank) Voracious Heart of Ula'tek
+1:06  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+1:16  cooldown    13750.0  Saedragliaxg (dps) Adrenaline Rush
+1:16  cooldown    51690.0  Saedragliaxg (dps) Killing Spree
+1:22  cooldown   107574.0  Tretrarreixg (dps) Avatar
+1:28  cooldown  1241059.0  Viadokxg (tank) Celestial Infusion
+1:30  cooldown  1277933.0  Saedragliaxg (dps) Preparation
+1:31  cooldown    13750.0  Saedragliaxg (dps) Adrenaline Rush
+1:31  cooldown    51690.0  Saedragliaxg (dps) Killing Spree
+1:32  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+1:32  cooldown     2983.0  Saedragliaxg (dps) Sprint
+1:33  cooldown   106898.0  Tuflashorxg (dps) Stampeding Roar
+1:40  cooldown   102543.0  Tuflashorxg (dps) Incarnation: Avatar of Ashamane
+1:41  cooldown  1297761.0  Tuflashorxg (dps) Voracious Heart of Ula'tek
+1:47  cooldown    20484.0  Tuflashorxg (dps) Rebirth
+1:47  cooldown  1261867.0  Tuflashorxg (dps) Heart of the Wild
+1:52  cooldown    98008.0  Kukokarnxg (healer) Spirit Link Totem
+1:58  cooldown   108271.0  Kukokarnxg (healer) Astral Shift
+2:02  cooldown  1295247.0  Saedragliaxg (dps) Concentrated Silvermoon Health Potion
+2:02  cooldown   108280.0  Kukokarnxg (healer) Healing Tide Totem
+2:04  cooldown    79206.0  Kukokarnxg (healer) Spiritwalker's Grace
+2:11  cooldown  1241059.0  Viadokxg (tank) Celestial Infusion
+2:11  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+2:12  cooldown    13750.0  Saedragliaxg (dps) Adrenaline Rush
+2:13  cooldown    51690.0  Saedragliaxg (dps) Killing Spree
+2:20  cooldown   132578.0  Viadokxg (tank) Invoke Niuzao, the Black Ox
+2:21  cooldown   107574.0  Tretrarreixg (dps) Avatar
+2:26  cooldown   381989.0  Saedragliaxg (dps) Keep It Rolling
+2:26  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+2:27  cooldown   115399.0  Viadokxg (tank) Black Ox Brew
+2:29  cooldown  1241059.0  Viadokxg (tank) Celestial Infusion
+2:32  cooldown  1297761.0  Viadokxg (tank) Voracious Heart of Ula'tek
+2:35  cooldown     2983.0  Saedragliaxg (dps) Sprint
+2:40  cooldown     5277.0  Saedragliaxg (dps) Evasion
+2:42  cooldown   322109.0  Viadokxg (tank) Touch of Death
+2:46  cooldown     2094.0  Saedragliaxg (dps) Blind
+2:52  cooldown  1241059.0  Viadokxg (tank) Celestial Infusion
+2:53  cooldown    13750.0  Saedragliaxg (dps) Adrenaline Rush
+2:54  cooldown    51690.0  Saedragliaxg (dps) Killing Spree
+2:54  cooldown  1291894.0  Kukokarnxg (healer) Soulcoiler Ritual Vessel
+2:55  cooldown    97462.0  Tretrarreixg (dps) Rallying Cry
+3:00  cooldown   118038.0  Tretrarreixg (dps) Die by the Sword
+3:11  cooldown   102543.0  Tuflashorxg (dps) Incarnation: Avatar of Ashamane
+3:11  cooldown  1297761.0  Tuflashorxg (dps) Voracious Heart of Ula'tek
+3:18  cooldown   446035.0  Tretrarreixg (dps) Bladestorm
+3:23  cooldown   107574.0  Tretrarreixg (dps) Avatar
+
+Encounter note counts
+key        n
+cooldown  67
+
+Targets
+ entry  name                  max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     121777864    121771529   121771529       121771529     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+246409  Zul'jarra                1621630       841672      841672               0       0.0       1.0       0
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                  unit    first_s  death_s  life_s
+244759  Fractured Shivercore  1          29.3  47.9       18.6
+244759  Fractured Shivercore  2          30.2  35.4        5.2
+244759  Fractured Shivercore  3          93.2  99.7        6.5
+244759  Fractured Shivercore  4         100.6  114.1      13.5
+244759  Fractured Shivercore  5         155.4  167.2      11.8
+244759  Fractured Shivercore  6         163.2  179.4      16.2
+244759  Fractured Shivercore  median           0 alive    12.7
+244100  Sentinel of Winter    1           0.0  205.3     205.3
+244100  Sentinel of Winter    median           0 alive   205.3
+
+check: health lost over the targets 145818723, damage_all 145818723, damage_players 144977051; player damage rows (amount only, absorbs and overkill excluded) 144977051
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235829  Winter's Shroud           15           11       0.7     11                1.0        0       0  Kukokarnxg (Shaman-Restoration) 3, Saedragliaxg (Rogue-Outlaw) 3, Tuflashorxg (Druid-Feral) 3, Tretrarreixg (Warrior-Arms) 1, Viadokxg (Monk-Brewmaster) 1
+1235656  Frozen Tempest             3            0       0.0      0                           0       0
+   1966  Feint                      0            0                0                           0       0
+   5277  Evasion                    0            0                0                           0       0
+  20484  Rebirth                    0            0                0                           0       0
+  22812  Barkskin                   0            0                0                           0       0
+  31224  Cloak of Shadows           0            0                0                           0       0
+  61336  Survival Instincts         0            0                0                           0       0
+  77130  Purify Spirit              0            0                0                           0       0
+  97462  Rallying Cry               0            0                0                           0       0
+  98008  Spirit Link Totem          0            0                0                           0       0
+ 108271  Astral Shift               0            0                0                           0       0
+ 108280  Healing Tide Totem         0            0                0                           0       0
+ 115203  Fortifying Brew            0            0                0                           0       0
+ 118038  Die by the Sword           0            0                0                           0       0
+1235623  Raging Squall              0            0                0                           0       0
+1235783  Shattering Frostspike      0            0                0                           0       0
+1263585  Rimeshatter                0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                issued  refused     expired  reassigned  landed  missed
+1235829  Winter's Shroud            19  range 2           0           2      11       0
+1235656  Frozen Tempest             32  0                 0           0      28       1
+   1966  Feint                       4  cooldown 3        0           0       6       0
+   5277  Evasion                     1  cooldown 1        0           1       1       0
+  20484  Rebirth                     1  0                 0           0       1       0
+  22812  Barkskin                    2  cooldown 2        0           0       0       0
+  31224  Cloak of Shadows            2  cooldown 2        0           2       0       0
+  61336  Survival Instincts          1  0                 0           0       1       0
+  77130  Purify Spirit               6  cooldown 1        0           0       7       0
+  97462  Rallying Cry                1  0                 0           0       0       1
+  98008  Spirit Link Totem           2  cooldown 1        0           0       0       1
+ 108271  Astral Shift                1  cooldown 1        0           0       1       0
+ 108280  Healing Tide Totem          1  0                 0           0       1       0
+ 115203  Fortifying Brew             1  0                 0           0       1       0
+ 118038  Die by the Sword            2  cooldown 1        0           0       1       0
+1235623  Raging Squall               4  0                 0           0       0       0
+1235783  Shattering Frostspike       3  0                 0           0       0       0
+1263585  Rimeshatter                 4  0                 0           0       3       1
+
+Interrupts against the reference (Warcraft Logs, Mythic+ keystone 2, 5 runs pooled; compare the rates, not the counts: the bots run Normal and the reference is a Mythic+ run)
+  spell  ability                fraction  ref_fraction  kicks/interrupted  ref_kicks/interrupted  ref_begun
+1235829  Winter's Shroud             0.7           0.6                1.0                    1.0         14
+1235656  Frozen Tempest              0.0           0.0                                                    4
+   1966  Feint
+   5277  Evasion
+  20484  Rebirth
+  22812  Barkskin
+  31224  Cloak of Shadows
+  61336  Survival Instincts
+  77130  Purify Spirit
+  97462  Rallying Cry
+  98008  Spirit Link Totem
+ 108271  Astral Shift
+ 108280  Healing Tide Totem
+ 115203  Fortifying Brew
+ 118038  Die by the Sword
+1235623  Raging Squall                             0.0                                                    5
+1235783  Shattering Frostspike                     0.0                                                    5
+1263585  Rimeshatter
+reference interrupts per kicker spec: Rogue-Subtlety 2, DemonHunter-Vengeance 1, Paladin-Retribution 1, Druid-Guardian 1, DeathKnight-Frost 1, Druid-Balance 1, Mage-Arcane 1, Warrior-Protection 1
+reference kick casts that did not land: 0.42
+
+Reference kill: Warcraft Logs LGJvDXd9Y24gfBR7#4 (/home/accoleon/wowmidnight/docs/reference/wcl/3208-dungeon-mythic-plus-sentinel-of-winter.json)
+kill time 205.3 s against the reference 48.7 s, band 48.7 - 60.9 s (x1.25): too slow
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability          source                                    match       k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+1235549  1235549    Glacial Torment  Sentinel of Winter                        id         67.5     16.9   3.99  high                                                          54        15        4  3
+1        1          Melee            Fractured Shivercore, Sentinel of Winter  id         36.5     13.3   2.74  high                                                          11        11        1  1
+         1309786    Refraction       Mage-Arcane                               ref only    0.0      1.8   0.00  missing (review: missing or weak mechanic, or positioning)     0        15        0  1
+1263590  1263590    Rimeshatter      Sentinel of Winter                        id          3.9      1.5   2.56  high                                                           4         2        3  2
+1235658             Frozen Tempest   Sentinel of Winter                        ours only  75.8      0.0         high                                                         135         0        5
+1263597             Rime Detonation  Sentinel of Winter                        ours only  34.7      0.0         high                                                          14         0        5
+1235641             Raging Squall    Raging Squall                             ours only  18.7      0.0         high                                                           7         0        4
+124255              Stagger          player                                    ours only  11.2      0.0         high                                                         247         0        1
+total 248.4 k/s against the reference 33.6 k/s: ratio 7.39 high (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1235548 Glacial Torment: n 1; the damage row of the same name: 1235549
+  1235623 Raging Squall: n 1; the damage row of the same name: 1235641
+  1235783 Shattering Frostspike: n 1
+  1234314 Snowdrift: n 2
+
+Raid damage done 706.2 k/s against the reference 483.3 k/s: ratio 1.46
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                  units      M  ref_M  ratio  flag
+244100  Sentinel of Winter        1  121.8   21.8   5.58  high
+244759  Fractured Shivercore      6   23.2    1.7  13.37  high
+246409  Zul'jarra                 1    0.0    0.0         ok
+
+Spawns: the reference file has no `spawns` (tools/wcl-ref/wcl-ref rebuild --online writes it)
+
+Damage by target per phase, ours (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                      M    k/s
+    1  Fight  0:00-3:25  244100  Sentinel of Winter    121.8  593.2
+    1  Fight  0:00-3:25  244759  Fractured Shivercore   23.2  113.0
+
+Damage by target per phase against the reference: the reference file has no `damage_done.phases` (tools/wcl-ref/wcl-ref rebuild --online writes it)
+
+Enemy unit lifetimes against the reference: the reference file has no `adds` (tools/wcl-ref/wcl-ref rebuild --online writes it)
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                n    k/s  ref_n  ref_k/s  ratio  flag
+Warrior-Arms        1  212.6      0                  n/a
+Druid-Feral         1  190.6      0                  n/a
+Rogue-Outlaw        1  161.7      0                  n/a
+Monk-Brewmaster     1  110.7      0                  n/a
+Shaman-Restoration  1   30.6      0                  n/a
+reference specs absent from the pull: DemonHunter-Devourer, DemonHunter-Vengeance, Druid-Restoration, Mage-Arcane, Paladin-Retribution
+
+Raid totals against the reference (k/s: ours over 205.3 s, the reference over 48.7 s)
+metric    k/s  ref_k/s  ratio  flag
+DPS     706.2    483.3   1.46  high (review)
+HPS     211.0     64.9   3.25  high (review)
+DTPS    248.4     33.6   7.39  high
+median item level: ours 338.4, reference 297.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role    n  ref_n    dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio  flags
+tank    1      1  110.7     70.5   1.57   36.5     44.5   0.82   80.4      14.0   5.73  dps high (review), dtps high
+healer  1      1   30.6     12.3   2.49  141.1     19.6   7.18   42.2      11.3   3.74  dps high (review), hps high (review), dtps high
+dps     3      3  564.9    400.5   1.41   33.4      0.8  42.21  125.8       8.3  15.16  dps high (review), hps high (review), dtps high
+
+Per spec: players and median k/s per player
+spec                   role    n  ref_n    dps  ref_dps  ratio    hps  ref_hps  ratio  dtps  ref_dtps  ratio
+DemonHunter-Vengeance  tank    0      1            70.5                   44.5                   14.0
+Monk-Brewmaster        tank    1      0  110.7                   36.5                  80.4
+Druid-Restoration      healer  0      1            12.3                   19.6                   11.3
+Shaman-Restoration     healer  1      0   30.6                  141.1                  42.2
+DemonHunter-Devourer   dps     0      1            50.9                    0.7                    0.8
+Druid-Feral            dps     1      0  190.6                   12.4                  30.4
+Mage-Arcane            dps     0      1           109.3                    0.0                    6.1
+Paladin-Retribution    dps     0      1           240.3                    0.1                    1.3
+Rogue-Outlaw           dps     1      0  161.7                    9.8                  40.5
+Warrior-Arms           dps     1      0  212.6                   11.2                  54.9
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players; /min = casts per player per minute of the fight (ours 205 s, the reference 49 s); a spell another cast triggers is not a cast
+spec                   n  ref_n  ours                                                                                                                                                                                                                                                                                                                 reference                                                                                              ratio per minute
+DemonHunter-Vengeance  0      1  -                                                                                                                                                                                                                                                                                                                    Metamorphosis 3 (3.69/min), Sigil of Spite 1 (1.23/min)                                                -
+Monk-Brewmaster        1      0  Celestial Infusion 6 (1.75/min), Leg Sweep 3 (0.88/min), Invoke Niuzao, the Black Ox 2 (0.58/min), Voracious Heart of Ula'tek 2 (0.58/min), Black Ox Brew 1 (0.29/min), Fortifying Brew 1 (0.29/min), Light's Potential 1 (0.29/min), Touch of Death 1 (0.29/min)                                                    -                                                                                                      Celestial Infusion  high (review), Leg Sweep  high (review), Invoke Niuzao, the Black Ox  high (review), Voracious Heart of Ula'tek  high (review), Black Ox Brew  high (review), Fortifying Brew  high (review), Light's Potential  high (review), Touch of Death  high (review)
+Druid-Restoration      0      1  -                                                                                                                                                                                                                                                                                                                    Berserking 1 (1.23/min), Convoke the Spirits 1 (1.23/min), Stampeding Roar 1 (1.23/min)                -
+Shaman-Restoration     1      0  Nature's Swiftness 4 (1.17/min), Spirit Walk 3 (0.88/min), Astral Shift 2 (0.58/min), Soulcoiler Ritual Vessel 2 (0.58/min), Healing Tide Totem 1 (0.29/min), Liquid Luster 1 (0.29/min), Spirit Link Totem 1 (0.29/min), Spiritwalker's Grace 1 (0.29/min)                                                          -                                                                                                      Nature's Swiftness  high (review), Spirit Walk  high (review), Astral Shift  high (review), Soulcoiler Ritual Vessel  high (review), Healing Tide Totem  high (review), Liquid Luster  high (review), Spirit Link Totem  high (review), Spiritwalker's Grace  high (review)
+DemonHunter-Devourer   0      1  -                                                                                                                                                                                                                                                                                                                    Soul Immolation 3 (3.69/min)                                                                           -
+Druid-Feral            1      0  Barkskin 3 (0.88/min), Incarnation: Avatar of Ashamane 3 (0.88/min), Voracious Heart of Ula'tek 3 (0.88/min), Heart of the Wild 1 (0.29/min), Potion of Recklessness 1 (0.29/min), Rebirth 1 (0.29/min), Stampeding Roar 1 (0.29/min), Survival Instincts 1 (0.29/min)                                               -                                                                                                      Barkskin  high (review), Incarnation: Avatar of Ashamane  high (review), Voracious Heart of Ula'tek  high (review), Heart of the Wild  high (review), Potion of Recklessness  high (review), Rebirth  high (review), Stampeding Roar  high (review), Survival Instincts  high (review)
+Mage-Arcane            0      1  -                                                                                                                                                                                                                                                                                                                    Arcane Surge 1 (1.23/min), Berserking 1 (1.23/min), Mirror Image 1 (1.23/min), Time Warp 1 (1.23/min)  -
+Paladin-Retribution    0      1  -                                                                                                                                                                                                                                                                                                                    Avenging Wrath 1 (1.23/min), Divine Toll 1 (1.23/min), Execution Sentence 1 (1.23/min)                 -
+Rogue-Outlaw           1      0  Blade Rush 11 (3.21/min), Adrenaline Rush 5 (1.46/min), Killing Spree 5 (1.46/min), Sprint 3 (0.88/min), Thistle Tea 3 (0.88/min), Blind 1 (0.29/min), Concentrated Silvermoon Health Potion 1 (0.29/min), Evasion 1 (0.29/min), Keep It Rolling 1 (0.29/min), Liquid Luster 1 (0.29/min), Preparation 1 (0.29/min)  -                                                                                                      Blade Rush  high (review), Adrenaline Rush  high (review), Killing Spree  high (review), Sprint  high (review), Thistle Tea  high (review), Blind  high (review), Concentrated Silvermoon Health Potion  high (review), Evasion  high (review), Keep It Rolling  high (review), Liquid Luster  high (review), Preparation  high (review)
+Warrior-Arms           1      0  Bladestorm 7 (2.05/min), Avatar 4 (1.17/min), Die by the Sword 2 (0.58/min), Liquid Luster 1 (0.29/min), Rallying Cry 1 (0.29/min)                                                                                                                                                                                   -                                                                                                      Bladestorm  high (review), Avatar  high (review), Die by the Sword  high (review), Liquid Luster  high (review), Rallying Cry  high (review)
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                   n  times
+1235548  Glacial Torment        1  6.6
+1235623  Raging Squall          1  15.5
+1235783  Shattering Frostspike  1  26.4
+1234314  Snowdrift              2  31.8, 33.7
+
+Boss cast timing against the reference (no boss cast lines of this pull in /home/accoleon/wowmidnight-runtime/stacks/active/i1903gt/logs/worldserver/Server.log: the boss's casts are not in the event log; the script logs them to Server.log, which holds the current server run only)
+Below: our stage notes beside the reference phases, then the timed boss-script notes.
+no phases in either
+no encounter notes besides cooldowns
+
+review: 8 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (1 ability, 2 raid, 5 role); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903gt encounter 1 --json)

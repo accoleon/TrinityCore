@@ -18,7 +18,10 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_H
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
+#include "BotEnrageRules.h"
+#include "BotGatherCasts.h"
 #include "BotInstanceController.h"
+#include "BotRaidBuffs.h"
 #include "BotRotationDsl.h"
 #include "BotTimeline.h"
 #include "Define.h"
@@ -290,8 +293,8 @@ struct BotRotationState
     uint32 NextSwapMs = 0;                     // was `_nextSwapMs`
     uint8 SkipLogLevel = 0;                    // was `_skipLogLevel`
     std::set<uint32> SkipLogged;               // was `_skipLogged`
-    /// The last raid-buff cast per spell: the cast's game-time milliseconds and the count of members that lacked the buff then.
-    std::unordered_map<uint32, std::pair<uint32, uint32>> RaidBuffCasts;
+    /// The last raid-buff cast per spell (`BotRaidBuffs::RepeatWaitMs`).
+    std::unordered_map<uint32, BotRaidBuffs::Repeat> RaidBuffCasts;
     /// A refused cast (bot, spell, gate) logs once per REFUSAL_LOG_BUCKET_MS bucket: a gate that holds a spell for
     /// most of a fight stays visible in the log without a line per tick. One bucket per key (bounded).
     struct RefusalLogLimiter
@@ -485,6 +488,10 @@ public:
     /// refreshes an aura on \a target; for a bot caster the record lets `VerifyPendingCasts` read a scripted cast
     /// (Renewing Mist 115151 -> 119611) by the aura its triggered spell applied.
     void NoteTriggeredAura(WorldObject* caster, ObjectGuid originalCastId, Unit const* target, uint32 auraSpellId);
+    /// The same-named periodic damage aura a script's triggered cast applied with \a castSpellId's cast as its original cast (Thrash
+    /// 106830 -> 405233), as `NoteTriggeredAura` saw it on any bot; 0 when none was seen. The spell data walk of
+    /// `dot_still_running` falls back to it.
+    uint32 LearnedDotAura(uint32 castSpellId) const;
     /// Called from `BotAI::NoteHealDone` for a direct heal a bot's own spell landed on any unit; the record lets
     /// `VerifyPendingCasts` verify an area heal cast on the bot itself (Restoral 388615) when the bot is at full health.
     void NoteHealLanded(Player* bot, uint32 spellId, Unit const* target);
@@ -901,6 +908,24 @@ public:
 
     /// The enemy cast \a bot is assigned to kick and has not kicked yet, or null.
     Unit* AssignedKickCaster(Player* bot) const;
+    /// How long ago the controller gave \a bot its kick order on \a caster, in ms (0: no accepted order).
+    uint32 KickOrderAgeMs(Player* bot, Unit const* caster) const;
+    /// The enemies of \a bot's party cast about as fast as its interrupts come back (`BotKickBoard::InterruptsShort`).
+    bool InterruptsShort(Player* bot) const;
+    /// \a creature is one of the casters that start more casts than \a bot's party can interrupt and stop (`BotKickBoard::Overrun`): the
+    /// damage dealers strike it before the creatures that do not cast.
+    bool OverrunCaster(Player* bot, Unit const* creature) const;
+    /// What the living \a members answer casts with: their interrupts and their known stuns, incapacitates and fears, each with its
+    /// cooldown, what is left of it and its hold. \a tank uses its stops from a gather's stand on.
+    BotGatherProjection::CastAnswer PartyCastAnswer(std::vector<Player*> const& members, Player const* tank) const;
+    /// The interruptible casts \a creature's SmartAI timers repeat, with what a finished one is expected to do to \a members: its damage
+    /// (learned, else from the spell data), the maximum health it gives back to each ally, the control it takes.
+    std::vector<BotGatherProjection::EnemyCast> InterruptibleCasts(Creature const* creature, std::vector<Player*> const& members, Player const* tank) const;
+    /// Whether \a spell is one of `InterruptibleCasts` of \a creature: its damage is no part of the creature's rates (`BotGatherCapacity::NoteIncoming`).
+    static bool IsInterruptibleCast(Creature const* creature, uint32 spell);
+    /// During a Mythic Keystone's countdown: \a bot uses a damage potion when a `use_item damage_potion` rule of its
+    /// rotation holds (the rotations that drink before the key gate one on `keystone_start_ms`). `true` when it drank.
+    bool UsePreStartPotion(Player* bot);
 
     /// How the kick assignment treats \a asker for \a cast on \a victim: 0 = not governed (legacy own-victim path),
     /// 1 = \a asker is the assigned kicker, 2 = another bot's cast to kick or no assignment yet.
@@ -937,10 +962,9 @@ public:
     static std::vector<uint32> GuardCasts(Creature const* creature);
     /// The controller's tick after the kick plan: the open casts of \a needs no kick order covers are given to a member's
     /// stun, incapacitate or fear (`BotKickBoard::StopOrder`): a single-target stop for one cast, an area stop for two or
-    /// more (walking to the spot for affix casts). A cast a kicker of its party can still take (its interrupt back before the
-    /// cast's last window, \a kickers) waits for the stop's own last window. Requires the controller's lock.
-    void PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs,
-        std::vector<BotKickPlan::Kicker> const& kickers);
+    /// more (walking to the spot for affix casts). A cast whose ordered kicker will not kick in time counts as open. A stop waits for
+    /// the last window of a cast no kick takes; the kick orders on the casts it takes are cancelled. Requires the controller's lock.
+    void PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot);
     /// The executor of \a bot's stop order: walks to its spot, casts it, or drops it. True while it holds the bot.
     bool ExecuteStopOrder(Player* bot, uint32 nowMs);
     /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).
@@ -961,11 +985,35 @@ public:
     BotTimeline::View TimelineViewOf(Unit* member, BotTimeline::ExternalClaim const* extra = nullptr, BotTimeline::ListPtr* listOut = nullptr, BotTimeline::View* afterOut = nullptr) const;
     /// Members of \a anchor's party projected deadly (after the claimed externals).
     uint32 TimelineDeadlyCount(Unit* anchor) const;
+    /// Milliseconds until the next hit on \a bot's party that takes \a pct percent or more of the maximum health of two or
+    /// more members other than its tanks (`BotTimeline::PartyHitMs`), -1 with none on the party's timeline.
+    int32 PartyHitMs(Player* bot, float pct) const;
     /// A party healer other than \a bot is alive on its map and online.
     bool HasOtherPartyHealer(Player* bot) const;
     /// A group cooldown is claimed for this window, or a party healer still has the first call at it. \a spell is the
     /// row's cooldown (0: any of the bot's group cooldowns).
     bool GroupCooldownBlocked(Player* bot, uint32 spell = 0) const;
+    /// \a bot's own defensive \a spell is kept for its party's next raid damage window (the controller's upcoming windows):
+    /// the window starts more than the plan's lead from now and before the defensive's cooldown would end if cast now, the
+    /// bot is no tank, and it is above 35 percent health, its projected health too, and not projected deadly.
+    bool DefensiveHeldForWindow(Player* bot, uint32 spell) const;
+    /// What the enemy periodic damage on \a bot of \a dispelType (0: any) takes until each aura ends or the dispel plan expects it
+    /// gone, % of its maximum health, and the lowest health % it is left with, the party's healing counted.
+    struct AuraLoss { float LossPct = 0.0f; float LowestPct = 100.0f; };
+    AuraLoss AuraLossOf(Player* bot, uint32 dispelType = 0) const;
+    /// Whether a known hit, or the periodic damage already on \a member, takes health from it: low health alone kills nobody.
+    bool LossAhead(Player* member) const;
+    /// Milliseconds until the next raid damage window of a boss \a bot's party fights lands (the pending boss events the
+    /// raid cooldown plan reads; the event is gone once its cast began), -1 with none pending. A window that lands in the
+    /// pull's opening reads -1: the party meets it at full health with its personal defensives ready.
+    int32 RaidDamageMs(Player* bot) const;
+    /// Milliseconds until the next boss cast at \a bot as its victim lands with \a pct percent of its maximum health or more, before its
+    /// absorbs, Stagger and passing reductions; -1 with none known.
+    int32 TankHitMs(Player* bot, float pct) const;
+    /// Milliseconds until the next burst of throws at random members that an engaged boss of \a bot's party declares
+    /// (`BotCooldownBoard::ThrowWindows`) and whose hit can be reflected, -1 with none. The windows hold the throws still to come: inside a
+    /// burst it is the time to its next throw while two or more are left; with one left it is the time to the next burst.
+    int32 ReflectableThrowMs(Player* bot) const;
     /// The cast hooks: a successful cast of a row that reads the new gates takes the claim and emits the event.
     void OnTimelineExternalCast(Player* healer, Unit* target, SpellInfo const* info, bool reservationRow);
     void OnTimelineDefensiveCast(Player* bot, SpellInfo const* info);
@@ -978,6 +1026,12 @@ public:
     /// one order per window (`BotCooldownPlan::PlanCooldowns`) and logs every state change (`Group.controller.order`,
     /// kind group_cooldown). Requires the controller's lock.
     void PlanCooldownOrders(BotInstanceController& controller, Map* map);
+    /// The hits still to come on \a member's party as \a member will take them, by their time: the bursts of throws at random members up
+    /// to the next raid damage window (its mean share of them) and that window. Each counts the member's standing reductions, its own
+    /// defensive the whole-fight plan gives it and the share its shields and Stagger leave its health, the window the raid cooldown
+    /// planned for it. \a healPctPerSec: the healing it receives a second while the whole party is hurt, % of its maximum health. Empty
+    /// with no window known. Requires the controller's lock.
+    std::vector<BotSoakPlan::PartyHit> ComingHits(BotInstanceController& controller, Player* member, float& healPctPerSec) const;
     /// The executor, every engaged tick: \a bot accepts its issued group cooldown order or refuses it with the reason,
     /// and refuses an accepted one it can no longer cast or its row has not cast in time.
     void RunCooldownOrders(Player* bot);
@@ -1077,6 +1131,15 @@ public:
     bool DispelClaimed(Player* bot, Unit const* member);
     /// The accepted, unfired dispel order \a bot holds: its spell and the bearer (0 and null: none).
     std::pair<uint32, Unit*> AssignedDispel(Player* bot) const;
+    /// The enrage a creature of \a entry gives the creatures round it when it dies (its SmartAI's cast on death).
+    std::vector<BotEnrageRules::DeathEnrage> DeathEnrages(uint32 entry) const;
+    /// What the living \a members take an enrage off with (`enrage_target` rows).
+    std::vector<BotEnrageRules::Remover> EnrageRemovers(std::vector<Player*> const& members) const;
+    /// The enemy \a bot's \a spell takes the enrage off now, as the party's removals are shared out (`BotEnrageRules::Assign`); null: none is
+    /// its own, or the deaths near an enraged enemy are worth the wait.
+    Unit* EnrageTarget(Player* bot, uint32 spell) const;
+    /// \a spell takes enrages off and the fight needs it for one: no stop order spends it.
+    bool KeptForEnrage(Player* bot, uint32 spell) const;
     /// The cast site: \a bot's dispel cast \a info at \a target (SPELL_CAST_OK). Fires its order, or records an own
     /// cast. Returns the order id (0: no controller).
     uint64 FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info);
@@ -1088,6 +1151,9 @@ public:
 
     /// The `skipped_for_external` trace of the `self_deadly` gate.
     void NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view);
+    /// Whether the self defensive \a spell lowers the hit that makes \a bot's projection deadly: false when its effects are
+    /// all read and none works on that hit's school and kind (a dodge chance against a magic leech).
+    bool DefensiveAnswers(Player* bot, uint32 spell) const;
 
 private:
     void PlanBattleResOrders(BotInstanceController& controller, Map* map);
@@ -1151,6 +1217,8 @@ private:
     /// A rotation reads `leaving` from the quest controller's target layer (the target block's
     /// own source answers it from the same state); `caught` and `reach` are the target block's only.
     int64 BotFactOf(Player* bot, BotRotationDsl::BotFact fact) const override;
+    /// An enemy's `distance` from the bot; `pack` and `is_objective` are the target block's only.
+    int64 ElementFactOf(Player* bot, Unit* unit, BotRotationDsl::ElementFact fact) const override;
 
 public:
     /// The DSL's engine facts, for the target layer's own source to delegate to.
@@ -1190,6 +1258,8 @@ public:
         float EventsLossPct = 0.0f;         // the events on the health scale: (casts + swings + arriving swings + periodic) x
                                             // the health share + the member's own Stagger ticks
         float LossPct = 0.0f;
+        float RandomHitPct = 0.0f;          // the hardest hit within the look-ahead at random members, in full if it falls on this one
+                                            // (health scale): one that kills it projects 0
         float CastPct = 0.0f;               // cast bars + predicted casts within the look-ahead (before absorbs)
         float ArrivingPct = 0.0f;           // the swings of the attackers still walking in, from their arrival (before absorbs)
         float ArrivingSwings = 0.0f;
@@ -1214,9 +1284,19 @@ public:
     /// \a lookAheadMs: the look-ahead (0 = `Bot.Heal.PredictMs`); \a listCasts: \a out receives each cast (the heal line).
     float ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out = nullptr, uint32 lookAheadMs = 0,
         bool listCasts = true) const;
+    /// The hardest single hit of a cast at random members landing on \a member within \a horizonMs if it is drawn, % of its maximum
+    /// health before absorbs (the timeline's predicted casts split over the members); 0 with none.
+    float RandomHitPct(Unit* member, uint32 horizonMs) const;
     /// The party gate `party_incoming_pct(ms)`: the sum over \a bot's alive party members on its map of each one's projected
     /// health loss within \a lookAheadMs (`HealProjection::LossPct`, % of that member's maximum health).
     float PartyIncomingPct(Player const* bot, uint32 lookAheadMs) const;
+    /// The party gate `party_taken_pct(ms)`: the sum over \a bot's alive party members within 40 yards of the damage each one took
+    /// in the last \a windowMs, the absorbed part included (`DamageTakenHistory`, % of that member's maximum health).
+    float PartyTakenPct(Player const* bot, uint32 windowMs) const;
+    /// The health \a member really lost in the last 5 s (`BotHealPredict::Window`; absorbs and Stagger left out), percent of its maximum.
+    static float LostPct(Player const* member);
+    /// The party gate `party_lost_pct`: the sum of `LostPct` over \a bot's living party members on its map.
+    float PartyLostPct(Player const* bot) const;
     /// The party gate `pack_arrivals(ms)`: the creatures attacking a member of \a bot's party from out of their reach that
     /// arrive within \a withinMs (the timeline's melee streams, `BotTimeline::Entry::ArriveMs`).
     uint32 PackArrivals(Player const* bot, uint32 withinMs) const;

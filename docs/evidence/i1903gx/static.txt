@@ -1,0 +1,23 @@
+exit 0
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+exit 0
+check-engine: arity declared on 64 of 221 gate(s)
+check-engine: /home/accoleon/wowmidnight/stacks/active/i1903gx/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+exit 0
+check-engine: arity declared on 64 of 221 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903gx/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4319 literal spell id(s), 3318 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+ok    compile_dsl.py --verify-migrations
+exit 0
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+ok    dslview expands _kits includes
+exit 0
+exit 0
+$ docker exec wow-i1903gx-builder nice -n 19 bash /src/tests/run-offline-tests.sh /tmp/i1903gx-t
+All tests passed (748135 assertions in 633 test cases)

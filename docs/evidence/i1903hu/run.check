@@ -1,0 +1,5 @@
+log "Missing name" == 0
+log "FATAL" == 0
+log "ASSERT" == 0
+db "select count(*) from characters where name regexp '^(Viado|Kukok|Tufla|Tretr|Saedr).*[uv][a-f]$'" == 0
+db "select count(*) from bot_gather_incoming where key_level=24 and weight_s>60" >= 6

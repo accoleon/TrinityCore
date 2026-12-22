@@ -1,0 +1,22 @@
+types: {1235635: {'summon': 260, 'damage': 11}, 1235795: {'summon': 102, 'damage': 2}, 1235641: {'damage': 9}, 1263590: {'damage': 105}, 1263597: {'damage': 20, 'applydebuff': 19, 'removedebuff': 19}, 1234314: {'cast': 79}}
++14 nearest player at the cast's begin to each core: ['Paladin 14.9', 'Mage 6.5', 'Rogue 10.4', 'Druid 14.3', 'Druid 2.9', 'Druid 16.0']
++15 nearest player at the cast's begin to each core: ['Druid 16.3', 'Priest 8.4', 'DemonHu 13.3']
++16 nearest player at the cast's begin to each core: ['Hunter 6.7', 'Druid 16.1', 'Druid 12.2', 'Hunter 9.4']
++17 nearest player at the cast's begin to each core: ['Shaman 12.3', 'Warrior 15.8', 'DeathKn 15.5']
++18 nearest player at the cast's begin to each core: ['DemonHu 16.1', 'Rogue 9.1', 'DemonHu 10.9', 'Rogue 14.8', 'Paladin 16.3']
++19 nearest player at the cast's begin to each core: ['Paladin 8.7', 'Shaman 2.3', 'Druid 7.9', 'DemonHu 10.3', 'Rogue 3.5', 'DemonHu 11.8']
++20 nearest player at the cast's begin to each core: ['Rogue 12.3', 'DemonHu 11.9', 'DemonHu 9.1', 'Paladin 13.1', 'Rogue 7.9', 'Paladin 12.4', 'DemonHu 14.5']
++21 nearest player at the cast's begin to each core: ['Rogue 12.6', 'Paladin 12.8', 'Rogue 9.0', 'Shaman 14.1', 'Warrior 7.5', 'Shaman 6.4']
++22 nearest player at the cast's begin to each core: ['Warrior 6.2', 'DemonHu 8.9', 'Rogue 7.2', 'Warrior 9.1', 'Warrior 6.9', 'DemonHu 8.8']
++23 nearest player at the cast's begin to each core: ['Warrior 4.8', 'Shaman 9.3', 'Paladin 4.9', 'Rogue 10.5', 'Rogue 4.9', 'Paladin 9.4']
++24 nearest player at the cast's begin to each core: ['Rogue 4.8', 'Druid 10.8', 'Monk 5.7', 'Shaman 2.5', 'Druid 3.2', 'Warrior 9.1', 'Shaman 4.6', 'Rogue 9.0']
++25 nearest player at the cast's begin to each core: ['Rogue 15.5', 'Shaman 8.2', 'Shaman 10.3', 'Rogue 15.1', 'DeathKn 12.1', 'Shaman 11.0', 'Shaman 7.4', 'Warrior 14.5']
+offset -3.0 s from the cast's end: nearest player to the core median 9.4 p25 7.4 p75 13.1 n 68, within 1 yd 0
+offset -2.5 s from the cast's end: nearest player to the core median 10.1 p25 7.2 p75 12.7 n 68, within 1 yd 0
+offset -2.0 s from the cast's end: nearest player to the core median 9.9 p25 7.5 p75 13.7 n 68, within 1 yd 0
+offset -1.5 s from the cast's end: nearest player to the core median 10.3 p25 7.2 p75 13.3 n 68, within 1 yd 0
+offset -1.0 s from the cast's end: nearest player to the core median 10.3 p25 8.1 p75 12.9 n 68, within 1 yd 0
+offset -0.5 s from the cast's end: nearest player to the core median 9.9 p25 7.5 p75 12.2 n 68, within 1 yd 0
+offset +0.0 s from the cast's end: nearest player to the core median 9.2 p25 7.2 p75 11.9 n 68, within 1 yd 0
+offset +0.5 s from the cast's end: nearest player to the core median 8.9 p25 7.2 p75 11.8 n 68, within 1 yd 0
+Snowdrift entered at yd from its core: [0.7, 0.8, 1.0, 1.7, 1.7, 2.3, 2.6, 2.9, 3.1, 3.1, 3.2, 3.2, 3.2, 3.3, 3.3, 3.4, 3.4, 3.4, 3.5, 3.5, 3.5, 3.5, 3.5, 3.6, 3.6, 3.6, 3.6, 3.6, 3.7, 3.7, 3.7, 3.7, 3.7, 3.7, 3.8, 3.8, 3.8, 3.8, 3.8, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.1, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.3, 4.3, 4.3, 4.3, 4.3, 4.4, 4.4, 4.4, 4.4, 4.4, 4.4, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.6, 4.6, 4.6, 4.6, 4.6, 4.7, 4.7, 4.7, 4.7, 4.7, 4.9, 4.9, 5.0, 5.0, 6.2, 8.0, 9.4, 10.5, 11.3, 11.9, 12.9, 14.1, 14.3, 14.7, 14.8, 15.7, 16.1, 16.1, 16.5, 17.2, 17.7, 17.9, 18.0, 18.2, 18.6, 19.0, 19.8, 19.9, 20.0, 20.4, 20.4, 20.7, 21.0, 21.1, 22.3, 22.9, 23.9, 24.3, 25.0, 25.6, 25.7, 26.2, 26.5, 26.8, 27.3, 27.5, 28.1, 28.2, 28.6, 28.9, 29.0, 29.5, 29.5, 29.6, 29.8, 29.8, 29.9, 30.0, 30.0, 30.1, 30.2, 30.2, 30.5, 31.1, 31.3, 31.5, 31.8, 31.8, 31.9, 31.9, 31.9, 32.3, 32.4, 32.8, 33.0, 33.1, 33.8, 34.0, 34.0, 34.1, 35.7, 38.9, 39.7, 40.3, 42.7, 43.9]

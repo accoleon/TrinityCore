@@ -1,0 +1,406 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_GATE_RULES_H
+#define TRINITYCORE_BOT_GATE_RULES_H
+
+#include "Define.h"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <vector>
+
+/// The decisions of the dungeon gate lane (`BotGateOrders`) on plain values, so they are tested offline.
+namespace BotGateRules
+{
+    /// Where a gate stands: given up, its world state reached, or short of it (the gate holds its boss's step).
+    enum class Stand : uint8 { GivenUp, Reached, Short };
+    constexpr Stand StandOf(bool gaveUp, int32 have, int32 needed)
+    {
+        return gaveUp ? Stand::GivenUp : have >= needed ? Stand::Reached : Stand::Short;
+    }
+
+    /// The gate's clocks run while the gate leads the walk. After \a gapMs without an evaluation (a fight, the route's pull)
+    /// they move on by the gap from \a shiftMs on; from \a repickMs on a \a chosen spawn is dropped too, unless the last use
+    /// still settles.
+    struct GapStep
+    {
+        bool Shift = false;
+        bool Repick = false;
+    };
+    constexpr GapStep GapStepOf(uint32 gapMs, uint32 shiftMs, uint32 repickMs, bool chosen, bool settled)
+    {
+        bool const shift = gapMs >= shiftMs;
+        return { shift, shift && gapMs >= repickMs && chosen && settled };
+    }
+
+    /// The stall clock of the walk to the chosen spawn: it restarts on another spawn and on each yard gained, and the spawn is
+    /// given up once it ran \a boundMs.
+    enum class Stall : uint8 { Restart, Waits, GiveUp };
+    constexpr Stall StallOf(bool sameSpawn, bool clockRuns, float yd, float bestYd, uint32 clockMs, uint32 boundMs)
+    {
+        if (!sameSpawn || !clockRuns || yd < bestYd - 1.0f)
+            return Stall::Restart;
+        return clockMs >= boundMs ? Stall::GiveUp : Stall::Waits;
+    }
+
+    /// A member that may use the spawn. \a Walking: it was just sent walking to a held use.
+    struct Candidate
+    {
+        float Yd = 0.0f;
+        bool Puller = false;
+        bool Walking = false;
+    };
+
+    /// The index of the member that uses the spawn, `candidates.size()` for none: the nearest, the first among equals. A
+    /// \a held use roots its user for a channel: a member already walking to it is not asked again, and the puller takes it
+    /// only when no other member can and none is on its way.
+    inline std::size_t PickUser(std::vector<Candidate> const& candidates, bool held)
+    {
+        std::size_t const none = candidates.size();
+        std::size_t user = none;
+        std::size_t puller = none;
+        bool otherWalking = false;
+        for (std::size_t i = 0; i < candidates.size(); ++i)
+        {
+            Candidate const& candidate = candidates[i];
+            if (held && candidate.Walking)
+            {
+                otherWalking = otherWalking || !candidate.Puller;
+                continue;
+            }
+            if (held && candidate.Puller)
+            {
+                puller = i;
+                continue;
+            }
+            if (user == none || candidate.Yd < candidates[user].Yd)
+                user = i;
+        }
+        return user == none && !otherWalking ? puller : user;
+    }
+
+    /// How long a spawn given up for the \a times-th time is set aside before it is open again: \a stepMs longer each time, at most
+    /// \a maxMs.
+    constexpr uint32 AsideMs(uint32 times, uint32 stepMs, uint32 maxMs)
+    {
+        return times >= maxMs / stepMs ? maxMs : times * stepMs;
+    }
+
+    /// What a gate does that finds no spawn to use, or runs out of time: it waits until \a boundMs, then tries its spawns again
+    /// while \a unused ones are left that it still needs, and fails without any.
+    enum class Out : uint8 { Waits, Again, Fails };
+    constexpr Out OutOf(uint32 waitedMs, uint32 boundMs, uint32 unused)
+    {
+        return waitedMs <= boundMs ? Out::Waits : unused ? Out::Again : Out::Fails;
+    }
+
+    /// A spawn is given up after a refusal that will not change (\a fatal), or \a maxFails refusals.
+    constexpr bool GivesUpSpawn(bool fatal, uint32 fails, uint32 maxFails)
+    {
+        return fatal || fails >= maxFails;
+    }
+
+    /// What became of an executed use: open while its member channels or, without an effect yet, until \a settleMs passed;
+    /// then landed when it had an \a effect (the world state rose or the spawn is spent), else missed.
+    enum class UseEnd : uint8 { Open, Landed, Missed };
+    constexpr UseEnd UseEndOf(bool effect, bool channelling, uint32 sinceMs, uint32 settleMs)
+    {
+        if (channelling)
+            return UseEnd::Open;
+        if (effect)
+            return UseEnd::Landed;
+        return sinceMs < settleMs ? UseEnd::Open : UseEnd::Missed;
+    }
+
+    // ---- the uses shared out among the members ----
+
+    /// What a use does for its gate (`bot_dungeon_gate_stage`): it gathers one of what a world state counts, or spends one of
+    /// them; `Any` has no row, and only the puller's spawn is used.
+    enum class Part : uint8 { Any, Gathers, Spends };
+
+    /// How many more spawns of a part are to be used: \a counted is the part's world state, \a needed its full value,
+    /// \a spent the part's spawns already used and \a open the uses under way. A spending use needs something gathered.
+    constexpr uint32 SpawnsWanted(Part part, int32 counted, int32 needed, uint32 spent, uint32 open)
+    {
+        if (part == Part::Any)
+            return 1;
+        int32 const left = part == Part::Gathers ? needed - counted - int32(open)
+            : (counted < needed ? counted : needed) - int32(spent) - int32(open);
+        return left > 0 ? uint32(left) : 0;
+    }
+
+    /// A member, for whether it may hold a use of its own.
+    struct MemberState
+    {
+        bool RealPlayer = false;
+        bool Alive = true;
+        bool Fighting = false;          // it fights more than what is left of the pack before
+        bool Controlled = false;        // stunned, feared, confused, ...
+        bool Busy = false;              // a link hop, a boon's use, a gather's tag
+    };
+    enum class Loss : uint8 { None, NotOrdered, Dead, Fighting, Controlled, Busy };
+    /// Why \a member may not hold a use, `None` when it may. It is asked before the order and on each tick of it.
+    constexpr Loss LossOf(MemberState const& member)
+    {
+        return member.RealPlayer ? Loss::NotOrdered : !member.Alive ? Loss::Dead : member.Controlled ? Loss::Controlled
+            : member.Fighting ? Loss::Fighting : member.Busy ? Loss::Busy : Loss::None;
+    }
+
+    /// A member without a use. \a Rank: 0 a damage dealer, 1 the one the guide's boon needs, 2 the healer.
+    struct Helper
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        uint8 Rank = 0;
+    };
+    /// An unspent spawn nobody goes to. \a Clear, by helper: the way there wakes nothing.
+    struct Site
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        Part Of = Part::Gathers;
+        std::vector<bool> Clear;
+        float MaxDetourYd = 0.0f;       // no longer detour to this spawn (0: `ShareOut`'s own bound)
+    };
+    struct Errand
+    {
+        std::size_t Helper = 0;
+        std::size_t Site = 0;
+        float DetourYd = 0.0f;
+    };
+
+    /// The yards a member at (\a x, \a y) walks more than its party when it goes to \a site first and then to the rally point.
+    inline float DetourOf(float x, float y, Site const& site, float rallyX, float rallyY)
+    {
+        return std::hypot(site.X - x, site.Y - y) + std::hypot(rallyX - site.X, rallyY - site.Y) - std::hypot(rallyX - x, rallyY - y);
+    }
+
+    /// Whether the gate leads the party's walk: the puller walks for the gate's spawns (\a walked) and none of the route's pulls
+    /// is \a left before its boss. With pulls left the walk goes to the next of them, and the uses are errands beside it.
+    constexpr bool GateLeads(bool walked, std::size_t left)
+    {
+        return walked && !left;
+    }
+
+    /// The yards an errand may walk more than its party while the route's pulls lead. A spawn whose guard is up (\a guarded) has
+    /// the longer bound \a guardYd: a guard that is not held or beaten to it takes what the spawn gives. While a gather is drawn
+    /// (\a drawing) every spawn has the short one: the member is due at the stand.
+    constexpr float DetourBound(bool drawing, bool guarded, float routeYd, float guardYd)
+    {
+        return guarded && !drawing ? guardYd : routeYd;
+    }
+
+    /// Whether a member on its way to a use turns back to its party while the route's pulls lead: during a draw once the way over
+    /// the spawn is more than \a routeYd longer than its way to the stand (\a detourYd), and in the fight itself unless it is
+    /// within \a atYd of the spawn (\a leftYd).
+    constexpr bool TurnsBack(bool drawing, bool fights, float detourYd, float routeYd, float leftYd, float atYd)
+    {
+        return drawing ? detourYd > routeYd : fights && leftYd > atYd;
+    }
+
+    /// Whether a use that calls a creature (\a calls) is given now: once the gate \a leads the walk nothing is left to wait for, and
+    /// before that when the projected fight with the creature in it \a fits the party. Any other use is given at its own timing.
+    constexpr bool CallsNow(bool calls, bool leads, bool fits)
+    {
+        return !calls || leads || fits;
+    }
+
+    /// What is done about the creature at a spawn (its guard) before the use: nothing, it is held under a crowd control first, it
+    /// is fought with the pack, or the use waits.
+    enum class GuardStep : uint8 { Use, Hold, Fight, Wait };
+    /// \a up: the guard lives and fights nobody of the party. \a held: its control stands. \a canHold: a member can hold it. With
+    /// nobody to hold it, the use is given as one that calls a creature is (`CallsNow`).
+    constexpr GuardStep GuardStepOf(bool up, bool held, bool canHold, bool leads, bool fits)
+    {
+        return !up || held ? GuardStep::Use : canHold ? GuardStep::Hold : CallsNow(true, leads, fits) ? GuardStep::Fight : GuardStep::Wait;
+    }
+
+    /// How long a guard's control must last: the walk of \a yd to the spawn, the use, and the way out of its reach.
+    constexpr uint32 GuardHoldMs(float yd, float yardsPerSec, uint32 useMs, uint32 leaveMs)
+    {
+        return uint32(yd / (yardsPerSec > 1.0f ? yardsPerSec : 1.0f) * 1000.0f) + useMs + leaveMs;
+    }
+
+    /// The second a called creature joins the party's fight: its user walks \a toYd to the spawn, uses it for \a useSec and
+    /// brings the creature \a backYd to the party.
+    constexpr double CalledArriveSec(double toYd, double useSec, double backYd, double yardsPerSec)
+    {
+        return (toYd + backYd) / (yardsPerSec > 1.0 ? yardsPerSec : 1.0) + useSec;
+    }
+
+    /// What a spawn's use wakes: nothing, a creature the route leaves out, or the pack carried into the gate's boss (the two
+    /// can stand together: the carried pack decides).
+    enum class Wakes : uint8 { Nothing, OffRoute, Carried };
+
+    /// The puller's order over the spawns, the lowest first. It gathers before it spends: the members spend while it leads on. A
+    /// spawn the carried pack stands at comes last, because its use would fight that pack away from its boss; the pack's own
+    /// gather frees it. A creature off the route beside a gathering spawn is no rank of its own: its fight is part of the trip
+    /// (`Quickest`), as are the fights on a longer way to a free spawn. A use without a stage has no trip and leaves it for later.
+    constexpr uint8 PickRank(Part part, Wakes wakes)
+    {
+        if (wakes == Wakes::Carried)
+            return 3;
+        if (part == Part::Spends)
+            return 2;
+        return part == Part::Any && wakes == Wakes::OffRoute ? 1 : 0;
+    }
+
+    /// The puller's trip over a gathering spawn to the place the gathered is spent at: its yards, and the seconds the party fights
+    /// what the ways and the spawn wake.
+    struct Trip
+    {
+        float Yd = 0.0f;
+        double FightSec = 0.0;
+        double Sec(double yardsPerSec) const { return Yd / (yardsPerSec > 1.0 ? yardsPerSec : 1.0) + FightSec; }
+    };
+
+    /// The index of the trip that takes the fewest seconds, the first among equals (`trips.size()` for none).
+    inline std::size_t Quickest(std::vector<Trip> const& trips, double yardsPerSec)
+    {
+        std::size_t best = trips.size();
+        for (std::size_t i = 0; i < trips.size(); ++i)
+            if (best == trips.size() || trips[i].Sec(yardsPerSec) < trips[best].Sec(yardsPerSec))
+                best = i;
+        return best;
+    }
+
+    /// The fights of the creatures at \a places: those within \a linkYd of one another, over any number of steps, are one fight. Each
+    /// is the indices of its creatures.
+    template <typename Place>
+    std::vector<std::vector<std::size_t>> Fights(std::vector<Place> const& places, float linkYd)
+    {
+        std::vector<std::vector<std::size_t>> fights;
+        std::vector<bool> placed(places.size());
+        for (std::size_t first = 0; first < places.size(); ++first)
+        {
+            if (placed[first])
+                continue;
+            placed[first] = true;
+            std::vector<std::size_t> fight{ first };
+            for (std::size_t k = 0; k < fight.size(); ++k)
+                for (std::size_t i = 0; i < places.size(); ++i)
+                    if (!placed[i] && std::hypot(places[i].X - places[fight[k]].X, places[i].Y - places[fight[k]].Y) <= linkYd)
+                    {
+                        placed[i] = true;
+                        fight.push_back(i);
+                    }
+            fights.push_back(std::move(fight));
+        }
+        return fights;
+    }
+
+    /// The spawns the puller chooses from: those of the lowest rank.
+    inline std::vector<std::size_t> LowestRanked(std::vector<uint8> const& ranks)
+    {
+        std::vector<std::size_t> out;
+        if (ranks.empty())
+            return out;
+        uint8 const lowest = *std::min_element(ranks.begin(), ranks.end());
+        for (std::size_t i = 0; i < ranks.size(); ++i)
+            if (ranks[i] == lowest)
+                out.push_back(i);
+        return out;
+    }
+
+    /// Whether the gathering uses still wanted need a fight of their own before the gate's boss: neither the \a free spawns nor the
+    /// \a carried ones (freed by the carried pack's gather) are enough. The spending uses wait for it: the members fight.
+    constexpr bool FightAhead(uint32 gathers, uint32 free, uint32 carried)
+    {
+        return gathers > free + carried;
+    }
+
+    /// Whether a member is free for a use: it fights nothing but what is left of the last pack, or the puller holds the pack
+    /// carried into the gate's boss (\a carries) and no creature attacks the member.
+    constexpr bool FreeInFight(bool fights, bool carries, bool attacked)
+    {
+        return !fights || (carries && !attacked);
+    }
+
+    /// Whether the pack carried into the gate's boss is gathered before the gate opens: \a gathers more gathering uses are
+    /// wanted, the way to none of the spawns left is \a clear, and the pack stands \a beside as many (they are used while the puller draws it
+    /// off them); with nothing left to gather the boss wakes as soon as the uses are spent.
+    constexpr bool GathersPack(uint32 gathers, uint32 clear, uint32 beside)
+    {
+        return !gathers || (!clear && beside >= gathers);
+    }
+
+    /// Shares the spawns out, one for each helper: the damage dealers first, then the next rank; within a rank the pair with
+    /// the shortest way over the spawn to the rally point, the nearer spawn among equals. At most \a gathers and \a spends
+    /// spawns of each part, and no detour over \a maxDetourYd (0: no bound).
+    inline std::vector<Errand> ShareOut(std::vector<Helper> const& helpers, std::vector<Site> const& sites, float rallyX, float rallyY,
+        uint32 gathers, uint32 spends, float maxDetourYd)
+    {
+        std::vector<Errand> errands;
+        std::vector<bool> busy(helpers.size()), taken(sites.size());
+        for (uint8 rank = 0; rank <= 2; ++rank)
+            while (true)
+            {
+                bool found = false;
+                Errand best;
+                float bestTrip = 0.0f, bestYd = 0.0f;
+                for (std::size_t h = 0; h < helpers.size(); ++h)
+                {
+                    if (busy[h] || helpers[h].Rank != rank)
+                        continue;
+                    for (std::size_t i = 0; i < sites.size(); ++i)
+                    {
+                        Site const& site = sites[i];
+                        if (taken[i] || !(site.Of == Part::Gathers ? gathers : site.Of == Part::Spends ? spends : 0)
+                            || h >= site.Clear.size() || !site.Clear[h])
+                            continue;
+                        float const detour = DetourOf(helpers[h].X, helpers[h].Y, site, rallyX, rallyY);
+                        float const bound = site.MaxDetourYd > 0.0f ? site.MaxDetourYd : maxDetourYd;
+                        if (bound > 0.0f && detour > bound)
+                            continue;
+                        float const yd = std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y);
+                        float const trip = yd + std::hypot(rallyX - site.X, rallyY - site.Y);
+                        if (found && (trip > bestTrip + 0.5f || (trip > bestTrip - 0.5f && yd >= bestYd)))
+                            continue;
+                        found = true;
+                        best = { h, i, detour };
+                        bestTrip = trip;
+                        bestYd = yd;
+                    }
+                }
+                if (!found)
+                    break;
+                busy[best.Helper] = true;
+                taken[best.Site] = true;
+                --(sites[best.Site].Of == Part::Gathers ? gathers : spends);
+                errands.push_back(best);
+            }
+        return errands;
+    }
+
+    /// \a threats with every reach shorter by \a yd.
+    template <typename Threat>
+    std::vector<Threat> Without(std::vector<Threat> threats, float yd)
+    {
+        for (Threat& threat : threats)
+            threat.Radius = std::max(0.0f, threat.Radius - yd);
+        return threats;
+    }
+
+    /// How long a use of its own may take: twice the walk of \a yd at \a yardsPerSec, and \a useMs.
+    constexpr uint32 ErrandBoundMs(float yd, float yardsPerSec, uint32 useMs)
+    {
+        return uint32(yd / (yardsPerSec > 1.0f ? yardsPerSec : 1.0f) * 2000.0f) + useMs;
+    }
+}
+
+#endif // TRINITYCORE_BOT_GATE_RULES_H

@@ -1,0 +1,410 @@
+== pr3 Arms
+Arms k a second: reference 1741, the reference on our pack size 1440, ours 925; size explains 37% of the gap
+  50622 Bladestorm           ref  358 at our size  281 ours  113 left  169 | strikes 0.38 base a hit 1.31 (falls with creatures) crit 1.02
+ 446005 Reap the Storm       ref  368 at our size  281 ours  167 left  113 | strikes 0.62 base a hit 1.25 (falls with creatures) crit 1.00
+ 260798 Execute              ref  117 at our size  114 ours   55 left   59 | strikes 0.49 base a hit 1.00 (falls with creatures) crit 1.00
+ 445579 Slayer's Strike      ref   61 at our size   61 ours   28 left   33 | strikes 0.46 base a hit 1.04 (falls with creatures) crit 0.90
+   1464 Slam                 ref   40 at our size   34 ours    2 left   32 | strikes 0.10 base a hit 0.68 (falls with creatures) crit 0.94
+ 315961 Dreadnaught          ref  153 at our size  153 ours  122 left   32 | strikes 0.16 base a hit 1.88 (falls with creatures) crit 1.01
+1300660 Concussive Slam      ref   59 at our size   50 ours   27 left   22 | strikes 0.53 base a hit 1.19 (falls with creatures) crit 1.03
+   7384 Overpower            ref   69 at our size   64 ours   49 left   15 | strikes 0.64 base a hit 1.21 (falls with creatures) crit 1.00
+    845 Cleave               ref  192 at our size  155 ours  144 left   11 | strikes 0.78 base a hit 1.44 (falls with creatures) crit 1.03
+      0 Melee                ref   24 at our size   24 ours   16 left    8 | strikes 0.69 base a hit 0.93 (falls with creatures) crit 1.04
+  12294 Mortal Strike        ref   42 at our size   42 ours   35 left    7 | strikes 0.36 base a hit 1.23 (falls with creatures) crit 1.06
+ 388539 Rend                 ref   62 at our size   32 ours   28 left    4 | strikes 0.79 base a hit 0.86 (falls with creatures) crit 1.01
+1269383 Heroic Strike        ref   72 at our size   66 ours   63 left    3 | strikes 1.20 base a hit 0.83 (falls with creatures) crit 0.97
+ 167105 Colossus Smash       ref   15 at our size   12 ours   10 left    2 | strikes 0.79 base a hit 1.29 (falls with creatures) crit 0.99
+ 262115 Deep Wounds          ref   35 at our size   21 ours   19 left    2 | strikes 0.76 base a hit 0.90 (falls with creatures) crit 1.00
+1310088 Acidbrood Scourge    ref   15 at our size   11 ours    9 left    2 | strikes 1.04 base a hit 1.10 (falls with creatures) crit 1.00
+1306639 Venomfang Burst      ref   13 at our size   10 ours    8 left    1 | strikes 1.25 base a hit 0.91 (falls with creatures) crit 1.00
+1310209 Void Eruption        ref   12 at our size   10 ours   10 left    0 | strikes 0.97 base a hit 1.29 (falls with creatures) crit 0.99
+1306624 Perfected Guillotine ref   32 at our size   16 ours   17 left   -1 | strikes 1.54 base a hit 0.73 (falls with creatures) crit 0.86
+Arms                       | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  50622 Bladestorm         |  358  113 |  42.0  15.9 | 14.2  8.8 |  24.6  32.2 | 0.44 0.47 | - - 23 24 // 50 28 29 -
+ 446005 Reap the Storm     |  368  167 |  18.0  11.1 | 14.8  8.6 |  56.9  71.3 | 0.44 0.44 | - - 50 58 // 49 70 62 45
+ 260798 Execute            |  117   55 |  19.5   9.6 |  2.0  1.9 | 102.0 101.6 | 0.65 0.66 | 71 - - - // 78 - - -
+    845 Cleave             |  192  144 |  19.5  15.1 | 12.3  8.0 |  31.8  45.9 | 0.44 0.48 | - - 29 29 // 36 42 36 23
+   1464 Slam               |   40    2 |  12.0   1.2 |  2.0  1.7 |  60.5  41.4 | 0.56 0.47 | 44 - - - // 30 - - -
+ 388539 Rend               |   62   28 | 100.5  79.8 |  4.7  3.0 |   5.3   4.6 | 0.47 0.48 | 4.9 5.2 - - // 4.1 4.0 3.7 3.6
+ 445579 Slayer's Strike    |   61   28 |  30.0  13.9 |  1.0  1.0 |  82.6  86.2 | 0.50 0.35 | 84 - - - // 76 - - -
+1300660 Concussive Slam    |   59   27 |  19.5  10.2 | 12.3  8.7 |   9.4  11.2 | 0.54 0.59 | - - 7.1 9.6 // 9.8 10 9.1 6.6
+ 315961 Dreadnaught        |  153  122 |  88.5  13.8 |  2.9  7.5 |  22.3  42.1 | 0.57 0.59 | 19 - 24 21 // 39 33 27 25
+   7384 Overpower          |   69   49 |  12.0   7.6 |  2.0  1.9 |  97.9 118.8 | 0.62 0.63 | 57 - - - // 80 - - -
+ 262115 Deep Wounds        |   35   19 | 147.0 111.1 |  1.6  1.3 |   6.0   5.4 | 0.46 0.45 | 4.1 - - - // 4.1 - - -
+1306624 Perfected Guilloti |   32   17 |   6.0   9.2 |  2.0  1.0 | 103.6  75.7 | 0.62 0.41 | - - - - // 67 - - -
+1269383 Heroic Strike      |   72   63 |   7.5   9.0 |  2.0  1.8 | 160.4 133.8 | 0.70 0.64 | - - - - // 106 - - -
+      0 Melee              |   24   16 |  37.5  25.8 |  1.0  1.0 |  28.2  26.2 | 0.36 0.41 | 29 - - - // 25 - - -
+  12294 Mortal Strike      |   42   35 |  21.0   7.6 |  1.0  1.8 |  80.9  99.8 | 0.43 0.52 | 68 - - - // 89 - - -
+1310088 Acidbrood Scourge  |   15    9 |   6.0   6.2 | 14.0  7.9 |   7.3   8.1 | 0.39 0.39 | - - 7.9 6.1 // 7.0 8.0 8.5 8.2
+ 167105 Colossus Smash     |   15   10 |   3.0   2.4 | 12.0  8.2 |  16.9  21.9 | 0.46 0.44 | - - 16 - // 24 22 19 -
+1306639 Venomfang Burst    |   13    8 |  10.5  13.1 | 14.6  8.5 |   3.4   3.1 | 0.42 0.42 | - - 3.4 3.3 // 2.8 3.1 3.2 2.9
+1310209 Void Eruption      |   12   10 |   7.5   7.2 | 14.4  9.0 |   4.8   6.2 | 0.42 0.40 | - - 4.6 4.3 // 5.4 6.0 6.4 5.5
+sum 1741 925
+ref  presses 39  idle beyond a cooldown 0.5 s in 1 gaps  bladestorm/killing spree 3
+ta   presses 28  idle beyond a cooldown 6.5 s in 7 gaps  bladestorm/killing spree 2
+tb   presses 27  idle beyond a cooldown 9.0 s in 8 gaps  bladestorm/killing spree 2
+tc   presses 35  idle beyond a cooldown 2.8 s in 3 gaps  bladestorm/killing spree 2
+td   presses 24  idle beyond a cooldown 7.1 s in 6 gaps  bladestorm/killing spree 1
+te   presses 29  idle beyond a cooldown 3.9 s in 4 gaps  bladestorm/killing spree 2
+tf   presses 2  idle beyond a cooldown 37.7 s in 2 gaps  bladestorm/killing spree 0
+ua   presses 31  idle beyond a cooldown 6.9 s in 7 gaps  bladestorm/killing spree 1
+ub   presses 30  idle beyond a cooldown 6.4 s in 5 gaps  bladestorm/killing spree 2
+uc   presses 32  idle beyond a cooldown 7.1 s in 6 gaps  bladestorm/killing spree 1
+ud   presses 35  idle beyond a cooldown 4.7 s in 4 gaps  bladestorm/killing spree 2
+ue   presses 38  idle beyond a cooldown 3.9 s in 4 gaps  bladestorm/killing spree 1
+uf   presses 32  idle beyond a cooldown 7.9 s in 8 gaps  bladestorm/killing spree 1
+ours median presses 30 idle 6.7
+== hc Arms
+Arms k a second: reference 1741, the reference on our pack size 1224, ours 894; size explains 61% of the gap
+  50622 Bladestorm           ref  358 at our size  217 ours   77 left  139 | strikes 0.35 base a hit 1.35 (falls with creatures) crit 1.02
+ 446005 Reap the Storm       ref  368 at our size  198 ours  141 left   58 | strikes 0.71 base a hit 1.34 (falls with creatures) crit 1.01
+ 315961 Dreadnaught          ref  153 at our size  153 ours  107 left   46 | strikes 0.22 base a hit 2.01 (falls with creatures) crit 0.99
+ 260798 Execute              ref  117 at our size  106 ours   60 left   46 | strikes 0.61 base a hit 0.96 (falls with creatures) crit 1.00
+   1464 Slam                 ref   40 at our size   33 ours    4 left   28 | strikes 0.13 base a hit 0.97 (falls with creatures) crit 1.07
+ 445579 Slayer's Strike      ref   61 at our size   61 ours   36 left   25 | strikes 0.57 base a hit 1.01 (falls with creatures) crit 1.00
+1300660 Concussive Slam      ref   59 at our size   41 ours   29 left   12 | strikes 0.66 base a hit 1.49 (falls with creatures) crit 1.02
+    845 Cleave               ref  192 at our size  130 ours  125 left    6 | strikes 0.80 base a hit 1.74 (falls with creatures) crit 1.01
+      0 Melee                ref   24 at our size   24 ours   19 left    5 | strikes 0.84 base a hit 0.90 (falls with creatures) crit 1.03
+ 388539 Rend                 ref   62 at our size   21 ours   19 left    2 | strikes 0.70 base a hit 0.88 (falls with creatures) crit 1.00
+1310088 Acidbrood Scourge    ref   15 at our size    8 ours    7 left    1 | strikes 1.03 base a hit 1.10 (falls with creatures) crit 1.01
+ 167105 Colossus Smash       ref   15 at our size    8 ours    8 left    1 | strikes 0.81 base a hit 1.36 (falls with creatures) crit 1.02
+1306639 Venomfang Burst      ref   13 at our size    7 ours    8 left   -1 | strikes 1.64 base a hit 0.91 (falls with creatures) crit 1.01
+1310209 Void Eruption        ref   12 at our size    6 ours    7 left   -1 | strikes 1.20 base a hit 1.28 (falls with creatures) crit 1.03
+ 262115 Deep Wounds          ref   35 at our size   20 ours   21 left   -1 | strikes 0.72 base a hit 1.04 (falls with creatures) crit 1.02
+  12294 Mortal Strike        ref   42 at our size   42 ours   48 left   -6 | strikes 0.50 base a hit 1.25 (falls with creatures) crit 1.06
+1306624 Perfected Guillotine ref   32 at our size   16 ours   23 left   -7 | strikes 1.97 base a hit 0.80 (falls with creatures) crit 0.85
+   7384 Overpower            ref   69 at our size   61 ours   69 left   -8 | strikes 0.97 base a hit 1.23 (falls with creatures) crit 0.98
+1269383 Heroic Strike        ref   72 at our size   67 ours   81 left  -14 | strikes 1.51 base a hit 0.86 (falls with creatures) crit 0.95
+Arms                       | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  50622 Bladestorm         |  358   77 |  42.0  14.5 | 14.2  6.5 |  24.6  33.1 | 0.44 0.47 | - - 23 24 // 29 30 26 -
+ 446005 Reap the Storm     |  368  141 |  18.0  12.8 | 14.8  5.9 |  56.9  76.2 | 0.44 0.45 | - - 50 58 // 65 72 53 -
+    845 Cleave             |  192  125 |  19.5  15.7 | 12.3  5.7 |  31.8  55.2 | 0.44 0.46 | - - 29 29 // 49 48 32 -
+ 260798 Execute            |  117   60 |  19.5  11.8 |  2.0  1.8 | 102.0  97.8 | 0.65 0.65 | 71 - - - // 71 - - -
+ 315961 Dreadnaught        |  153  107 |  88.5  19.4 |  2.9  4.4 |  22.3  44.9 | 0.57 0.56 | 19 - 24 21 // 35 29 20 -
+ 388539 Rend               |   62   19 | 100.5  70.8 |  4.7  2.3 |   5.3   4.7 | 0.47 0.48 | 4.9 5.2 - - // 4.1 3.7 2.7 -
+   1464 Slam               |   40    4 |  12.0   1.6 |  2.0  1.6 |  60.5  58.5 | 0.56 0.68 | 44 - - - // 42 - - -
+1300660 Concussive Slam    |   59   29 |  19.5  12.9 | 12.3  5.9 |   9.4  14.0 | 0.54 0.57 | - - 7.1 9.6 // 13 13 8.2 -
+ 445579 Slayer's Strike    |   61   36 |  30.0  17.2 |  1.0  1.0 |  82.6  83.6 | 0.50 0.49 | 84 - - - // 77 - - -
+ 262115 Deep Wounds        |   35   21 | 147.0 105.5 |  1.6  1.3 |   6.0   6.2 | 0.46 0.49 | 4.1 - - - // 5.1 - - -
+1306624 Perfected Guilloti |   32   23 |   6.0  11.8 |  2.0  1.0 | 103.6  83.3 | 0.62 0.38 | - - - - // 73 - - -
+1310088 Acidbrood Scourge  |   15    7 |   6.0   6.2 | 14.0  5.9 |   7.3   8.1 | 0.39 0.41 | - - 7.9 6.1 // 7.6 7.8 7.2 -
+ 167105 Colossus Smash     |   15    8 |   3.0   2.4 | 12.0  5.4 |  16.9  23.0 | 0.46 0.49 | - - 16 - // 24 20 23 -
+1310209 Void Eruption      |   12    7 |   7.5   9.0 | 14.4  5.3 |   4.8   6.2 | 0.42 0.45 | - - 4.6 4.3 // 6.0 6.1 5.4 -
+      0 Melee              |   24   19 |  37.5  31.4 |  1.0  1.0 |  28.2  25.3 | 0.36 0.41 | 29 - - - // 24 - - -
+1306639 Venomfang Burst    |   13    8 |  10.5  17.2 | 14.6  6.0 |   3.4   3.1 | 0.42 0.44 | - - 3.4 3.3 // 3.1 3.1 2.7 -
+   7384 Overpower          |   69   69 |  12.0  11.6 |  2.0  1.8 |  97.9 120.2 | 0.62 0.59 | 57 - - - // 89 - - -
+  12294 Mortal Strike      |   42   48 |  21.0  10.6 |  1.0  1.7 |  80.9 101.5 | 0.43 0.51 | 68 - - - // 78 - - -
+1269383 Heroic Strike      |   72   81 |   7.5  11.3 |  2.0  1.9 | 160.4 137.9 | 0.70 0.61 | - - - - // 115 - - -
+sum 1741 894
+ref  presses 39  idle beyond a cooldown 0.5 s in 1 gaps  bladestorm/killing spree 3
+1ja  presses 33  idle beyond a cooldown 4.4 s in 4 gaps  bladestorm/killing spree 2
+1jb  presses 42  idle beyond a cooldown 2.4 s in 3 gaps  bladestorm/killing spree 0
+1jc  presses 39  idle beyond a cooldown 3.2 s in 3 gaps  bladestorm/killing spree 1
+1jd  presses 39  idle beyond a cooldown 4.1 s in 5 gaps  bladestorm/killing spree 0
+1je  presses 35  idle beyond a cooldown 2.4 s in 3 gaps  bladestorm/killing spree 1
+1jf  presses 38  idle beyond a cooldown 2.8 s in 2 gaps  bladestorm/killing spree 0
+2ja  presses 31  idle beyond a cooldown 2.1 s in 1 gaps  bladestorm/killing spree 1
+2jb  presses 27  idle beyond a cooldown 3.6 s in 4 gaps  bladestorm/killing spree 2
+2jc  presses 23  idle beyond a cooldown 9.1 s in 5 gaps  bladestorm/killing spree 1
+2jd  presses 37  idle beyond a cooldown 2.4 s in 3 gaps  bladestorm/killing spree 1
+2je  presses 14  idle beyond a cooldown 20.7 s in 5 gaps  bladestorm/killing spree 1
+2jf  presses 42  idle beyond a cooldown 0.6 s in 1 gaps  bladestorm/killing spree 0
+3ja  presses 38  idle beyond a cooldown 3.2 s in 3 gaps  bladestorm/killing spree 1
+3jb  presses 30  idle beyond a cooldown 5.7 s in 5 gaps  bladestorm/killing spree 2
+3jc  presses 36  idle beyond a cooldown 5.7 s in 5 gaps  bladestorm/killing spree 2
+3jd  presses 38  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+3je  presses 37  idle beyond a cooldown 2.7 s in 3 gaps  bladestorm/killing spree 1
+3jf  presses 37  idle beyond a cooldown 3.3 s in 4 gaps  bladestorm/killing spree 1
+ours median presses 37 idle 3.2
+== w1 Arms
+Arms k a second: reference 1741, the reference on our pack size 1237, ours 1052; size explains 73% of the gap
+  50622 Bladestorm           ref  358 at our size  222 ours   81 left  142 | strikes 0.33 base a hit 1.42 (falls with creatures) crit 1.01
+ 260798 Execute              ref  117 at our size  104 ours   68 left   37 | strikes 0.58 base a hit 1.10 (falls with creatures) crit 1.06
+   1464 Slam                 ref   40 at our size   38 ours    5 left   33 | strikes 0.17 base a hit 0.79 (falls with creatures) crit 0.98
+ 315961 Dreadnaught          ref  153 at our size  153 ours  124 left   30 | strikes 0.23 base a hit 2.14 (falls with creatures) crit 0.99
+ 445579 Slayer's Strike      ref   61 at our size   61 ours   41 left   20 | strikes 0.60 base a hit 1.05 (falls with creatures) crit 1.02
+ 446005 Reap the Storm       ref  368 at our size  204 ours  194 left   10 | strikes 0.88 base a hit 1.43 (falls with creatures) crit 1.02
+1300660 Concussive Slam      ref   59 at our size   41 ours   36 left    5 | strikes 0.78 base a hit 1.58 (falls with creatures) crit 1.02
+1310088 Acidbrood Scourge    ref   15 at our size    9 ours    7 left    2 | strikes 0.83 base a hit 1.12 (falls with creatures) crit 1.04
+      0 Melee                ref   24 at our size   24 ours   22 left    2 | strikes 0.93 base a hit 0.92 (falls with creatures) crit 1.06
+ 388539 Rend                 ref   62 at our size   24 ours   23 left    2 | strikes 0.76 base a hit 0.93 (falls with creatures) crit 1.01
+ 167105 Colossus Smash       ref   15 at our size    9 ours    9 left    0 | strikes 0.92 base a hit 1.32 (falls with creatures) crit 0.95
+1310209 Void Eruption        ref   12 at our size    7 ours    7 left    0 | strikes 1.00 base a hit 1.27 (falls with creatures) crit 1.01
+1306639 Venomfang Burst      ref   13 at our size    7 ours    7 left   -0 | strikes 1.55 base a hit 0.90 (falls with creatures) crit 1.04
+ 262115 Deep Wounds          ref   35 at our size   19 ours   20 left   -1 | strikes 0.66 base a hit 1.02 (falls with creatures) crit 1.02
+  12294 Mortal Strike        ref   42 at our size   42 ours   48 left   -6 | strikes 0.45 base a hit 1.41 (falls with creatures) crit 1.08
+1306624 Perfected Guillotine ref   32 at our size   16 ours   28 left  -12 | strikes 1.92 base a hit 0.97 (falls with creatures) crit 0.90
+   7384 Overpower            ref   69 at our size   60 ours   72 left  -12 | strikes 1.04 base a hit 1.24 (falls with creatures) crit 0.95
+1269383 Heroic Strike        ref   72 at our size   63 ours   86 left  -23 | strikes 1.77 base a hit 0.89 (falls with creatures) crit 0.88
+    845 Cleave               ref  192 at our size  131 ours  172 left  -41 | strikes 0.94 base a hit 1.97 (falls with creatures) crit 1.05
+Arms                       | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  50622 Bladestorm         |  358   81 |  42.0  14.0 | 14.2  6.6 |  24.6  34.9 | 0.44 0.46 | - - 23 24 // 27 29 - -
+ 446005 Reap the Storm     |  368  194 |  18.0  15.8 | 14.8  6.0 |  56.9  81.2 | 0.44 0.47 | - - 50 58 // 68 66 - -
+ 260798 Execute            |  117   68 |  19.5  11.2 |  2.0  1.8 | 102.0 112.1 | 0.65 0.75 | 71 - - - // 75 - - -
+ 388539 Rend               |   62   23 | 100.5  76.2 |  4.7  2.4 |   5.3   5.0 | 0.47 0.48 | 4.9 5.2 - - // 4.2 4.5 - -
+   1464 Slam               |   40    5 |  12.0   2.0 |  2.0  1.9 |  60.5  47.6 | 0.56 0.53 | 44 - - - // 42 - - -
+ 315961 Dreadnaught        |  153  124 |  88.5  20.8 |  2.9  4.5 |  22.3  47.7 | 0.57 0.56 | 19 - 24 21 // 35 36 - -
+1300660 Concussive Slam    |   59   36 |  19.5  15.2 | 12.3  5.9 |   9.4  14.8 | 0.54 0.57 | - - 7.1 9.6 // 14 12 - -
+    845 Cleave             |  192  172 |  19.5  18.2 | 12.3  5.7 |  31.8  62.6 | 0.44 0.50 | - - 29 29 // 59 47 - -
+ 445579 Slayer's Strike    |   61   41 |  30.0  18.0 |  1.0  1.0 |  82.6  87.1 | 0.50 0.53 | 84 - - - // 74 - - -
+ 262115 Deep Wounds        |   35   20 | 147.0  97.5 |  1.6  1.3 |   6.0   6.1 | 0.46 0.48 | 4.1 - - - // 4.4 - - -
+1310088 Acidbrood Scourge  |   15    7 |   6.0   5.0 | 14.0  6.5 |   7.3   8.2 | 0.39 0.45 | - - 7.9 6.1 // 9.1 7.8 - -
+ 167105 Colossus Smash     |   15    9 |   3.0   2.8 | 12.0  6.1 |  16.9  22.4 | 0.46 0.39 | - - 16 - // 21 21 - -
+1310209 Void Eruption      |   12    7 |   7.5   7.5 | 14.4  5.9 |   4.8   6.1 | 0.42 0.43 | - - 4.6 4.3 // 5.4 6.0 - -
+1306639 Venomfang Burst    |   13    7 |  10.5  16.2 | 14.6  6.0 |   3.4   3.1 | 0.42 0.47 | - - 3.4 3.3 // 3.1 2.9 - -
+1306624 Perfected Guilloti |   32   28 |   6.0  11.5 |  2.0  1.0 | 103.6 100.1 | 0.62 0.46 | - - - - // 109 - - -
+      0 Melee              |   24   22 |  37.5  35.0 |  1.0  1.0 |  28.2  26.0 | 0.36 0.44 | 29 - - - // 25 - - -
+   7384 Overpower          |   69   72 |  12.0  12.5 |  2.0  1.7 |  97.9 121.3 | 0.62 0.54 | 57 - - - // 91 - - -
+  12294 Mortal Strike      |   42   48 |  21.0   9.5 |  1.0  1.6 |  80.9 113.9 | 0.43 0.54 | 68 - - - // 77 - - -
+1269383 Heroic Strike      |   72   86 |   7.5  13.2 |  2.0  1.8 | 160.4 142.7 | 0.70 0.49 | - - - - // 117 - - -
+sum 1741 1052
+ref  presses 39  idle beyond a cooldown 0.5 s in 1 gaps  bladestorm/killing spree 3
+1ja  presses 37  idle beyond a cooldown 6.5 s in 5 gaps  bladestorm/killing spree 1
+1jb  presses 38  idle beyond a cooldown 3.6 s in 5 gaps  bladestorm/killing spree 1
+1jc  presses 39  idle beyond a cooldown 1.3 s in 2 gaps  bladestorm/killing spree 1
+1jd  presses 36  idle beyond a cooldown 1.7 s in 2 gaps  bladestorm/killing spree 2
+1je  presses 29  idle beyond a cooldown 10.5 s in 8 gaps  bladestorm/killing spree 1
+1jf  presses 40  idle beyond a cooldown 1.7 s in 2 gaps  bladestorm/killing spree 1
+ours median presses 38 idle 2.7
+== w2 Arms
+Arms k a second: reference 1741, the reference on our pack size 1265, ours 1104; size explains 75% of the gap
+  50622 Bladestorm           ref  358 at our size  225 ours  167 left   58 | strikes 0.62 base a hit 1.54 (falls with creatures) crit 1.03
+ 315961 Dreadnaught          ref  153 at our size  153 ours  111 left   43 | strikes 0.21 base a hit 1.85 (falls with creatures) crit 1.05
+ 260798 Execute              ref  117 at our size  104 ours   76 left   28 | strikes 0.68 base a hit 1.04 (falls with creatures) crit 1.08
+ 446005 Reap the Storm       ref  368 at our size  220 ours  195 left   25 | strikes 0.81 base a hit 1.39 (falls with creatures) crit 1.06
+    845 Cleave               ref  192 at our size  138 ours  124 left   14 | strikes 0.76 base a hit 1.61 (falls with creatures) crit 1.05
+ 445579 Slayer's Strike      ref   61 at our size   61 ours   52 left    9 | strikes 0.74 base a hit 1.04 (falls with creatures) crit 1.06
+1269383 Heroic Strike        ref   72 at our size   60 ours   52 left    8 | strikes 1.03 base a hit 0.85 (falls with creatures) crit 1.00
+   1464 Slam                 ref   40 at our size   33 ours   26 left    7 | strikes 0.73 base a hit 1.07 (falls with creatures) crit 1.03
+1300660 Concussive Slam      ref   59 at our size   44 ours   41 left    3 | strikes 0.85 base a hit 1.40 (falls with creatures) crit 1.06
+      0 Melee                ref   24 at our size   24 ours   21 left    3 | strikes 0.91 base a hit 0.92 (falls with creatures) crit 1.05
+ 388539 Rend                 ref   62 at our size   26 ours   24 left    2 | strikes 0.76 base a hit 0.90 (falls with creatures) crit 1.03
+1310088 Acidbrood Scourge    ref   15 at our size    9 ours    8 left    0 | strikes 1.12 base a hit 1.13 (falls with creatures) crit 1.01
+ 167105 Colossus Smash       ref   15 at our size   10 ours   10 left   -0 | strikes 0.92 base a hit 1.35 (falls with creatures) crit 1.03
+   7384 Overpower            ref   69 at our size   61 ours   62 left   -1 | strikes 0.96 base a hit 1.13 (falls with creatures) crit 0.95
+1310209 Void Eruption        ref   12 at our size    7 ours    9 left   -1 | strikes 1.20 base a hit 1.29 (falls with creatures) crit 1.04
+1306639 Venomfang Burst      ref   13 at our size    8 ours   10 left   -2 | strikes 1.88 base a hit 0.94 (falls with creatures) crit 1.01
+ 262115 Deep Wounds          ref   35 at our size   21 ours   24 left   -4 | strikes 0.77 base a hit 1.13 (falls with creatures) crit 1.04
+1306624 Perfected Guillotine ref   32 at our size   16 ours   20 left   -5 | strikes 1.71 base a hit 0.77 (falls with creatures) crit 0.92
+  12294 Mortal Strike        ref   42 at our size   42 ours   68 left  -26 | strikes 0.73 base a hit 1.26 (falls with creatures) crit 1.01
+Arms                       | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  50622 Bladestorm         |  358  167 |  42.0  26.0 | 14.2  6.7 |  24.6  37.9 | 0.44 0.49 | - - 23 24 // 39 33 - -
+ 446005 Reap the Storm     |  368  195 |  18.0  14.5 | 14.8  6.5 |  56.9  79.1 | 0.44 0.53 | - - 50 58 // 62 70 45 -
+    845 Cleave             |  192  124 |  19.5  14.8 | 12.3  6.4 |  31.8  51.0 | 0.44 0.51 | - - 29 29 // 40 46 24 -
+ 315961 Dreadnaught        |  153  111 |  88.5  19.0 |  2.9  4.9 |  22.3  41.3 | 0.57 0.65 | 19 - 24 21 // 33 33 32 -
+ 260798 Execute            |  117   76 |  19.5  13.2 |  2.0  1.8 | 102.0 105.7 | 0.65 0.79 | 71 - - - // 82 - - -
+ 388539 Rend               |   62   24 | 100.5  76.0 |  4.7  2.6 |   5.3   4.8 | 0.47 0.52 | 4.9 5.2 - - // 4.1 4.2 - -
+1269383 Heroic Strike      |   72   52 |   7.5   7.8 |  2.0  1.7 | 160.4 136.5 | 0.70 0.69 | - - - - // 119 - - -
+1300660 Concussive Slam    |   59   41 |  19.5  16.5 | 12.3  6.8 |   9.4  13.2 | 0.54 0.62 | - - 7.1 9.6 // 15 12 7.3 -
+   1464 Slam               |   40   26 |  12.0   8.8 |  2.0  1.7 |  60.5  64.9 | 0.56 0.60 | 44 - - - // 59 - - -
+1306624 Perfected Guilloti |   32   20 |   6.0  10.2 |  2.0  1.0 | 103.6  79.9 | 0.62 0.49 | - - - - // 81 - - -
+ 262115 Deep Wounds        |   35   24 | 147.0 113.0 |  1.6  1.2 |   6.0   6.8 | 0.46 0.51 | 4.1 - - - // 5.2 - - -
+ 445579 Slayer's Strike    |   61   52 |  30.0  22.2 |  1.0  1.0 |  82.6  85.6 | 0.50 0.58 | 84 - - - // 75 - - -
+   7384 Overpower          |   69   62 |  12.0  11.5 |  2.0  1.8 |  97.9 110.2 | 0.62 0.54 | 57 - - - // 86 - - -
+1310088 Acidbrood Scourge  |   15    8 |   6.0   6.8 | 14.0  6.4 |   7.3   8.3 | 0.39 0.40 | - - 7.9 6.1 // 7.6 8.2 - -
+ 167105 Colossus Smash     |   15   10 |   3.0   2.8 | 12.0  6.5 |  16.9  22.8 | 0.46 0.51 | - - 16 - // 23 21 - -
+1310209 Void Eruption      |   12    9 |   7.5   9.0 | 14.4  6.2 |   4.8   6.2 | 0.42 0.47 | - - 4.6 4.3 // 6.1 6.1 - -
+      0 Melee              |   24   21 |  37.5  34.0 |  1.0  1.0 |  28.2  25.9 | 0.36 0.43 | 29 - - - // 25 - - -
+1306639 Venomfang Burst    |   13   10 |  10.5  19.8 | 14.6  6.6 |   3.4   3.2 | 0.42 0.43 | - - 3.4 3.3 // 2.9 3.2 3.6 -
+  12294 Mortal Strike      |   42   68 |  21.0  15.2 |  1.0  1.7 |  80.9 101.7 | 0.43 0.44 | 68 - - - // 79 - - -
+sum 1741 1104
+ref  presses 39  idle beyond a cooldown 0.5 s in 1 gaps  bladestorm/killing spree 3
+2ka  presses 35  idle beyond a cooldown 1.3 s in 2 gaps  bladestorm/killing spree 3
+2kb  presses 33  idle beyond a cooldown 2.6 s in 2 gaps  bladestorm/killing spree 2
+2kc  presses 36  idle beyond a cooldown 2.8 s in 3 gaps  bladestorm/killing spree 3
+2kd  presses 36  idle beyond a cooldown 2.2 s in 3 gaps  bladestorm/killing spree 2
+2ke  presses 39  idle beyond a cooldown 1.7 s in 2 gaps  bladestorm/killing spree 2
+2kf  presses 36  idle beyond a cooldown 0.5 s in 1 gaps  bladestorm/killing spree 3
+ours median presses 36 idle 1.9
+== pr3 Outlaw
+Outlaw k a second: reference 1624, the reference on our pack size 1408, ours 820; size explains 27% of the gap
+  22482 Blade Flurry         ref  935 at our size  811 ours  486 left  325 | strikes 0.63 base a hit 0.95 (falls with creatures) crit 1.00
+ 429951 Blade Flurry         ref  108 at our size   99 ours   38 left   61 | strikes 0.60 base a hit 0.84 (falls with creatures) crit 0.84
+ 271881 Blade Rush           ref  143 at our size  110 ours   52 left   57 | strikes 0.75 base a hit 0.95 (falls with creatures) crit 0.87
+ 315341 Between the Eyes     ref   59 at our size   59 ours   27 left   32 | strikes 0.64 base a hit 0.89 (falls with creatures) crit 0.80
+      0 Melee                ref   51 at our size   51 ours   28 left   23 | strikes 0.47 base a hit 1.23 (falls with creatures) crit 0.92
+  57842 Killing Spree        ref   38 at our size   38 ours   20 left   19 | strikes 0.88 base a hit 0.57 (falls with creatures) crit 0.89
+  57841 Killing Spree        ref   38 at our size   38 ours   20 left   18 | strikes 0.88 base a hit 0.58 (falls with creatures) crit 0.96
+  86392 Main Gauche          ref   47 at our size   42 ours   28 left   14 | strikes 0.92 base a hit 0.84 (falls with creatures) crit 0.87
+ 315585 Instant Poison       ref   51 at our size   30 ours   19 left   10 | strikes 0.61 base a hit 0.71 (falls with creatures) crit 0.92
+1310209 Void Eruption        ref   23 at our size   18 ours    8 left   10 | strikes 0.48 base a hit 1.31 (falls with creatures) crit 0.90
+   2098 Dispatch             ref   23 at our size   23 ours   16 left    7 | strikes 1.15 base a hit 0.82 (falls with creatures) crit 0.77
+1306639 Venomfang Burst      ref   19 at our size   16 ours   11 left    5 | strikes 0.87 base a hit 1.07 (falls with creatures) crit 0.86
+ 441144 Unseen Blade         ref   11 at our size   11 ours   10 left    1 | strikes 1.10 base a hit 0.85 (falls with creatures) crit 0.97
+1306624 Perfected Guillotine ref   33 at our size   19 ours   19 left   -0 | strikes 1.38 base a hit 0.79 (falls with creatures) crit 0.94
+Outlaw                     | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  22482 Blade Flurry       |  935  486 | 385.5 243.9 |  7.0  6.0 |  20.9  19.8 | 0.00 0.00 | 9.9 13 - - // 16 14 8.6 -
+ 271881 Blade Rush         |  143   52 |   6.0   4.5 | 14.0  8.2 |  64.9  61.6 | 0.59 0.38 | - - 74 64 // 64 62 66 41
+ 429951 Blade Flurry       |  108   38 |  10.5   6.2 |  8.0  6.7 |  46.8  39.3 | 0.64 0.38 | - 48 - - // 35 40 - -
+ 315585 Instant Poison     |   51   19 | 330.0 202.2 |  3.0  2.8 |   2.0   1.4 | 0.53 0.41 | 1.9 2.1 - - // 1.4 1.4 - -
+ 315341 Between the Eyes   |   59   27 |  18.0  11.5 |  1.0  1.0 | 112.8 100.2 | 0.75 0.39 | - - - - // 92 - - -
+      0 Melee              |   51   28 | 223.5 105.0 |  1.0  1.1 |   8.0   9.9 | 0.57 0.45 | 4.9 - - - // 11 - - -
+  57842 Killing Spree      |   38   20 |  24.0  21.0 |  1.0  1.1 |  67.2  38.6 | 0.50 0.34 | 81 - - - // 39 - - -
+  86392 Main Gauche        |   47   28 |  49.5  45.4 |  1.3  1.2 |  27.5  23.2 | 0.56 0.36 | 26 - - - // 22 - - -
+  57841 Killing Spree      |   38   20 |  24.0  21.0 |  1.0  1.1 |  66.1  38.5 | 0.44 0.39 | 79 - - - // 38 - - -
+1310209 Void Eruption      |   23    8 |  10.5   5.0 | 13.0  7.9 |   6.3   8.3 | 0.56 0.40 | - - 6.2 5.1 // 7.1 6.9 7.5 7.6
+1306624 Perfected Guilloti |   33   19 |   6.0   8.2 |  1.8  1.0 | 119.0  94.6 | 0.57 0.47 | - - - - // 81 - - -
+1306639 Venomfang Burst    |   19   11 |  15.0  13.0 | 12.0  8.4 |   4.0   4.2 | 0.58 0.37 | - - 3.5 - // 3.5 3.5 3.8 3.2
+   2098 Dispatch           |   23   16 |   7.5   8.6 |  1.0  1.0 |  97.9  80.7 | 0.80 0.39 | - - - - // 77 - - -
+ 193315 Sinister Strike    |    6    3 |  10.5   7.2 |  1.0  1.0 |  21.2  14.6 | 0.57 0.45 | - - - - // 14 - - -
+ 441144 Unseen Blade       |   11   10 |  10.5  11.5 |  1.0  1.0 |  43.9  37.3 | 0.43 0.38 | - - - - // 36 - - -
+1265918 Scoundrel Strike   |    8    7 |   9.0  10.6 |  1.0  1.0 |  32.1  28.6 | 0.67 0.46 | - - - - // 29 - - -
+ 185763 Pistol Shot        |    7    9 |   9.0  16.9 |  1.0  1.0 |  23.2  19.3 | 0.83 0.70 | - - - - // 17 - - -
+sum 1624 820
+ref  presses 42  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+ta   presses 35  idle beyond a cooldown 6.7 s in 4 gaps  bladestorm/killing spree 2
+tb   presses 34  idle beyond a cooldown 8.6 s in 4 gaps  bladestorm/killing spree 2
+tc   presses 36  idle beyond a cooldown 9.2 s in 3 gaps  bladestorm/killing spree 2
+td   presses 27  idle beyond a cooldown 13.8 s in 4 gaps  bladestorm/killing spree 2
+te   presses 29  idle beyond a cooldown 10.7 s in 5 gaps  bladestorm/killing spree 2
+tf   presses 41  idle beyond a cooldown 3.0 s in 3 gaps  bladestorm/killing spree 2
+ua   presses 38  idle beyond a cooldown 6.2 s in 4 gaps  bladestorm/killing spree 2
+ub   presses 30  idle beyond a cooldown 13.3 s in 4 gaps  bladestorm/killing spree 2
+uc   presses 40  idle beyond a cooldown 2.8 s in 2 gaps  bladestorm/killing spree 2
+ud   presses 39  idle beyond a cooldown 5.3 s in 2 gaps  bladestorm/killing spree 2
+ue   presses 38  idle beyond a cooldown 5.6 s in 5 gaps  bladestorm/killing spree 2
+uf   presses 41  idle beyond a cooldown 2.2 s in 1 gaps  bladestorm/killing spree 2
+ours median presses 37 idle 6.5
+== hc Outlaw
+Outlaw k a second: reference 1624, the reference on our pack size 1161, ours 815; size explains 57% of the gap
+  22482 Blade Flurry         ref  935 at our size  604 ours  461 left  143 | strikes 0.90 base a hit 0.85 (falls with creatures) crit 1.00
+ 429951 Blade Flurry         ref  108 at our size   89 ours   36 left   54 | strikes 0.67 base a hit 0.82 (falls with creatures) crit 0.87
+ 271881 Blade Rush           ref  143 at our size   89 ours   46 left   43 | strikes 1.00 base a hit 0.94 (falls with creatures) crit 0.87
+ 315341 Between the Eyes     ref   59 at our size   59 ours   27 left   32 | strikes 0.70 base a hit 0.83 (falls with creatures) crit 0.78
+  57842 Killing Spree        ref   38 at our size   38 ours   23 left   16 | strikes 0.94 base a hit 0.58 (falls with creatures) crit 0.93
+  57841 Killing Spree        ref   38 at our size   38 ours   22 left   15 | strikes 0.94 base a hit 0.59 (falls with creatures) crit 0.97
+ 315585 Instant Poison       ref   51 at our size   31 ours   19 left   12 | strikes 0.76 base a hit 0.68 (falls with creatures) crit 0.91
+      0 Melee                ref   51 at our size   51 ours   40 left   11 | strikes 0.70 base a hit 1.16 (falls with creatures) crit 0.94
+  86392 Main Gauche          ref   47 at our size   40 ours   30 left   10 | strikes 0.99 base a hit 0.84 (falls with creatures) crit 0.90
+1310209 Void Eruption        ref   23 at our size   13 ours    7 left    6 | strikes 0.64 base a hit 1.21 (falls with creatures) crit 0.88
+   2098 Dispatch             ref   23 at our size   23 ours   19 left    4 | strikes 1.43 base a hit 0.76 (falls with creatures) crit 0.78
+ 441144 Unseen Blade         ref   11 at our size   11 ours    9 left    2 | strikes 1.11 base a hit 0.80 (falls with creatures) crit 0.93
+1306639 Venomfang Burst      ref   19 at our size   11 ours   10 left    1 | strikes 1.09 base a hit 1.06 (falls with creatures) crit 0.89
+ 185763 Pistol Shot          ref    7 at our size    7 ours   10 left   -4 | strikes 2.22 base a hit 0.80 (falls with creatures) crit 0.90
+1306624 Perfected Guillotine ref   33 at our size   19 ours   26 left   -6 | strikes 2.03 base a hit 0.74 (falls with creatures) crit 0.90
+Outlaw                     | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  22482 Blade Flurry       |  935  461 | 385.5 346.4 |  7.0  4.5 |  20.9  17.8 | 0.00 0.00 | 9.9 13 - - // 14 11 9.2 -
+ 271881 Blade Rush         |  143   46 |   6.0   6.0 | 14.0  5.4 |  64.9  60.8 | 0.59 0.38 | - - 74 64 // 60 66 51 -
+ 429951 Blade Flurry       |  108   36 |  10.5   7.1 |  8.0  5.5 |  46.8  38.2 | 0.64 0.43 | - 48 - - // 38 39 - -
+ 315341 Between the Eyes   |   59   27 |  18.0  12.6 |  1.0  1.0 | 112.8  93.6 | 0.75 0.36 | - - - - // 94 - - -
+ 315585 Instant Poison     |   51   19 | 330.0 251.7 |  3.0  2.4 |   2.0   1.4 | 0.53 0.39 | 1.9 2.1 - - // 1.4 1.2 - -
+  86392 Main Gauche        |   47   30 |  49.5  49.2 |  1.3  1.1 |  27.5  23.1 | 0.56 0.40 | 26 - - - // 23 - - -
+  57842 Killing Spree      |   38   23 |  24.0  22.5 |  1.0  1.1 |  67.2  39.2 | 0.50 0.40 | 81 - - - // 40 - - -
+1310209 Void Eruption      |   23    7 |  10.5   6.8 | 13.0  5.8 |   6.3   7.7 | 0.56 0.37 | - - 6.2 5.1 // 6.6 6.7 6.8 -
+  57841 Killing Spree      |   38   22 |  24.0  22.7 |  1.0  1.1 |  66.1  39.0 | 0.44 0.40 | 79 - - - // 40 - - -
+      0 Melee              |   51   40 | 223.5 156.2 |  1.0  1.1 |   8.0   9.3 | 0.57 0.47 | 4.9 - - - // 5.7 - - -
+1306639 Venomfang Burst    |   19   10 |  15.0  16.4 | 12.0  5.8 |   4.0   4.2 | 0.58 0.41 | - - 3.5 - // 3.4 3.5 3.3 -
+1306624 Perfected Guilloti |   33   26 |   6.0  12.2 |  1.8  1.0 | 119.0  88.2 | 0.57 0.41 | - - - - // 73 - - -
+   2098 Dispatch           |   23   19 |   7.5  10.8 |  1.0  1.0 |  97.9  74.5 | 0.80 0.40 | - - - - // 73 - - -
+ 193315 Sinister Strike    |    6    3 |  10.5   9.6 |  1.0  1.0 |  21.2  13.2 | 0.57 0.43 | - - - - // 13 - - -
+ 441144 Unseen Blade       |   11    9 |  10.5  11.7 |  1.0  1.0 |  43.9  34.9 | 0.43 0.34 | - - - - // 34 - - -
+1265918 Scoundrel Strike   |    8    8 |   9.0  13.1 |  1.0  1.0 |  32.1  27.0 | 0.67 0.41 | - - - - // 26 - - -
+ 185763 Pistol Shot        |    7   10 |   9.0  20.0 |  1.0  1.0 |  23.2  18.7 | 0.83 0.66 | - - - - // 18 - - -
+sum 1624 815
+ref  presses 42  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+1ja  presses 42  idle beyond a cooldown 1.4 s in 2 gaps  bladestorm/killing spree 2
+1jb  presses 43  idle beyond a cooldown 1.6 s in 2 gaps  bladestorm/killing spree 3
+1jc  presses 35  idle beyond a cooldown 6.6 s in 2 gaps  bladestorm/killing spree 2
+1jd  presses 39  idle beyond a cooldown 4.5 s in 2 gaps  bladestorm/killing spree 2
+1je  presses 40  idle beyond a cooldown 4.9 s in 3 gaps  bladestorm/killing spree 2
+1jf  presses 41  idle beyond a cooldown 2.9 s in 2 gaps  bladestorm/killing spree 2
+2ja  presses 41  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 1
+2jb  presses 42  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 1
+2jc  presses 39  idle beyond a cooldown 3.7 s in 3 gaps  bladestorm/killing spree 1
+2jd  presses 40  idle beyond a cooldown 3.5 s in 3 gaps  bladestorm/killing spree 2
+2je  presses 31  idle beyond a cooldown 9.5 s in 2 gaps  bladestorm/killing spree 1
+2jf  presses 44  idle beyond a cooldown 1.4 s in 2 gaps  bladestorm/killing spree 2
+3ja  presses 44  idle beyond a cooldown 0.6 s in 1 gaps  bladestorm/killing spree 2
+3jb  presses 46  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+3jc  presses 41  idle beyond a cooldown 3.5 s in 2 gaps  bladestorm/killing spree 2
+3jd  presses 44  idle beyond a cooldown 1.8 s in 2 gaps  bladestorm/killing spree 2
+3je  presses 44  idle beyond a cooldown 0.9 s in 1 gaps  bladestorm/killing spree 3
+3jf  presses 46  idle beyond a cooldown 0.0 s in 0 gaps  bladestorm/killing spree 2
+ours median presses 42 idle 1.7
+== w1 Outlaw
+Outlaw k a second: reference 1624, the reference on our pack size 1181, ours 869; size explains 59% of the gap
+  22482 Blade Flurry         ref  935 at our size  625 ours  494 left  131 | strikes 0.93 base a hit 0.85 (falls with creatures) crit 1.00
+ 429951 Blade Flurry         ref  108 at our size   87 ours   37 left   50 | strikes 0.71 base a hit 0.82 (falls with creatures) crit 0.88
+ 271881 Blade Rush           ref  143 at our size   90 ours   51 left   39 | strikes 1.00 base a hit 1.02 (falls with creatures) crit 0.87
+ 315341 Between the Eyes     ref   59 at our size   59 ours   28 left   31 | strikes 0.78 base a hit 0.81 (falls with creatures) crit 0.72
+  57842 Killing Spree        ref   38 at our size   38 ours   21 left   17 | strikes 1.03 base a hit 0.53 (falls with creatures) crit 0.87
+  57841 Killing Spree        ref   38 at our size   38 ours   23 left   14 | strikes 1.05 base a hit 0.54 (falls with creatures) crit 1.01
+ 315585 Instant Poison       ref   51 at our size   32 ours   21 left   12 | strikes 0.78 base a hit 0.71 (falls with creatures) crit 0.92
+  86392 Main Gauche          ref   47 at our size   40 ours   32 left    8 | strikes 1.11 base a hit 0.79 (falls with creatures) crit 0.92
+      0 Melee                ref   51 at our size   51 ours   44 left    6 | strikes 0.75 base a hit 1.18 (falls with creatures) crit 0.96
+1310209 Void Eruption        ref   23 at our size   13 ours    7 left    6 | strikes 0.50 base a hit 1.43 (falls with creatures) crit 0.96
+1306639 Venomfang Burst      ref   19 at our size   11 ours   10 left    2 | strikes 1.02 base a hit 1.07 (falls with creatures) crit 0.90
+ 441144 Unseen Blade         ref   11 at our size   11 ours   10 left    1 | strikes 1.17 base a hit 0.82 (falls with creatures) crit 0.97
+   2098 Dispatch             ref   23 at our size   23 ours   23 left    0 | strikes 1.60 base a hit 0.83 (falls with creatures) crit 0.80
+1306624 Perfected Guillotine ref   33 at our size   19 ours   27 left   -8 | strikes 1.75 base a hit 0.88 (falls with creatures) crit 0.92
+Outlaw                     | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  22482 Blade Flurry       |  935  494 | 385.5 359.8 |  7.0  4.6 |  20.9  17.7 | 0.00 0.00 | 9.9 13 - - // 14 10 - -
+ 271881 Blade Rush         |  143   51 |   6.0   6.0 | 14.0  5.5 |  64.9  66.4 | 0.59 0.38 | - - 74 64 // 55 67 - -
+ 429951 Blade Flurry       |  108   37 |  10.5   7.5 |  8.0  5.2 |  46.8  38.6 | 0.64 0.45 | - 48 - - // 42 38 - -
+ 315341 Between the Eyes   |   59   28 |  18.0  14.0 |  1.0  1.0 | 112.8  91.1 | 0.75 0.27 | - - - - // 85 - - -
+ 315585 Instant Poison     |   51   21 | 330.0 257.0 |  3.0  2.4 |   2.0   1.4 | 0.53 0.40 | 1.9 2.1 - - // 1.4 1.4 - -
+  57842 Killing Spree      |   38   21 |  24.0  24.8 |  1.0  1.1 |  67.2  35.8 | 0.50 0.30 | 81 - - - // 35 - - -
+1310209 Void Eruption      |   23    7 |  10.5   5.2 | 13.0  5.7 |   6.3   9.1 | 0.56 0.49 | - - 6.2 5.1 // 7.6 7.2 - -
+  86392 Main Gauche        |   47   32 |  49.5  54.8 |  1.3  1.1 |  27.5  21.7 | 0.56 0.43 | 26 - - - // 21 - - -
+  57841 Killing Spree      |   38   23 |  24.0  25.2 |  1.0  1.1 |  66.1  36.0 | 0.44 0.45 | 79 - - - // 36 - - -
+1306639 Venomfang Burst    |   19   10 |  15.0  15.2 | 12.0  5.9 |   4.0   4.2 | 0.58 0.42 | - - 3.5 - // 3.3 3.5 - -
+      0 Melee              |   51   44 | 223.5 166.8 |  1.0  1.1 |   8.0   9.5 | 0.57 0.50 | 4.9 - - - // 9.4 - - -
+1306624 Perfected Guilloti |   33   27 |   6.0  10.5 |  1.8  1.0 | 119.0 105.1 | 0.57 0.45 | - - - - // 89 - - -
+ 193315 Sinister Strike    |    6    3 |  10.5   8.2 |  1.0  1.0 |  21.2  14.7 | 0.57 0.52 | - - - - // 16 - - -
+ 441144 Unseen Blade       |   11   10 |  10.5  12.2 |  1.0  1.0 |  43.9  36.2 | 0.43 0.39 | - - - - // 36 - - -
+   2098 Dispatch           |   23   23 |   7.5  12.0 |  1.0  1.0 |  97.9  81.1 | 0.80 0.44 | - - - - // 83 - - -
+1265918 Scoundrel Strike   |    8   10 |   9.0  14.5 |  1.0  1.0 |  32.1  28.7 | 0.67 0.40 | - - - - // 29 - - -
+ 185763 Pistol Shot        |    7    9 |   9.0  16.5 |  1.0  1.0 |  23.2  20.4 | 0.83 0.61 | - - - - // 21 - - -
+sum 1624 869
+ref  presses 42  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+1ja  presses 41  idle beyond a cooldown 3.5 s in 3 gaps  bladestorm/killing spree 2
+1jb  presses 45  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+1jc  presses 44  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+1jd  presses 42  idle beyond a cooldown 2.9 s in 3 gaps  bladestorm/killing spree 2
+1je  presses 40  idle beyond a cooldown 4.1 s in 5 gaps  bladestorm/killing spree 2
+1jf  presses 39  idle beyond a cooldown 5.1 s in 3 gaps  bladestorm/killing spree 2
+ours median presses 42 idle 3.2
+== w2 Outlaw
+Outlaw k a second: reference 1624, the reference on our pack size 1264, ours 944; size explains 53% of the gap
+  22482 Blade Flurry         ref  935 at our size  684 ours  554 left  130 | strikes 1.01 base a hit 0.80 (falls with creatures) crit 1.00
+ 429951 Blade Flurry         ref  108 at our size   95 ours   40 left   55 | strikes 0.69 base a hit 0.83 (falls with creatures) crit 0.83
+ 271881 Blade Rush           ref  143 at our size   95 ours   48 left   47 | strikes 0.92 base a hit 0.99 (falls with creatures) crit 0.83
+ 315341 Between the Eyes     ref   59 at our size   59 ours   32 left   27 | strikes 0.79 base a hit 0.87 (falls with creatures) crit 0.76
+  57842 Killing Spree        ref   38 at our size   38 ours   22 left   17 | strikes 1.02 base a hit 0.54 (falls with creatures) crit 0.89
+  57841 Killing Spree        ref   38 at our size   38 ours   23 left   15 | strikes 1.03 base a hit 0.55 (falls with creatures) crit 0.97
+ 315585 Instant Poison       ref   51 at our size   39 ours   24 left   14 | strikes 0.88 base a hit 0.71 (falls with creatures) crit 0.89
+  86392 Main Gauche          ref   47 at our size   41 ours   35 left    6 | strikes 1.17 base a hit 0.86 (falls with creatures) crit 0.86
+1310209 Void Eruption        ref   23 at our size   14 ours   10 left    4 | strikes 0.74 base a hit 1.34 (falls with creatures) crit 0.89
+   2098 Dispatch             ref   23 at our size   23 ours   20 left    3 | strikes 1.57 base a hit 0.77 (falls with creatures) crit 0.73
+ 441144 Unseen Blade         ref   11 at our size   11 ours    8 left    3 | strikes 0.90 base a hit 0.86 (falls with creatures) crit 0.98
+      0 Melee                ref   51 at our size   51 ours   49 left    2 | strikes 0.85 base a hit 1.18 (falls with creatures) crit 0.93
+1306639 Venomfang Burst      ref   19 at our size   13 ours   13 left    1 | strikes 1.18 base a hit 1.06 (falls with creatures) crit 0.89
+ 185763 Pistol Shot          ref    7 at our size    7 ours   10 left   -4 | strikes 2.33 base a hit 0.81 (falls with creatures) crit 0.84
+1306624 Perfected Guillotine ref   33 at our size   19 ours   29 left  -10 | strikes 1.92 base a hit 0.89 (falls with creatures) crit 0.89
+Outlaw                     | dps k ref ours | strikes/min | creatures | base hit k | crit | non-crit hit by creatures, ref // ours
+  22482 Blade Flurry       |  935  554 | 385.5 390.2 |  7.0  5.1 |  20.9  16.7 | 0.00 0.00 | 9.9 13 - - // 14 9.1 - -
+ 271881 Blade Rush         |  143   48 |   6.0   5.5 | 14.0  6.1 |  64.9  64.0 | 0.59 0.32 | - - 74 64 // 50 65 47 -
+ 429951 Blade Flurry       |  108   40 |  10.5   7.2 |  8.0  6.1 |  46.8  38.8 | 0.64 0.37 | - 48 - - // 35 39 - -
+ 315341 Between the Eyes   |   59   32 |  18.0  14.2 |  1.0  1.0 | 112.8  98.6 | 0.75 0.33 | - - - - // 93 - - -
+ 315585 Instant Poison     |   51   24 | 330.0 289.0 |  3.0  2.6 |   2.0   1.4 | 0.53 0.37 | 1.9 2.1 - - // 1.4 1.3 - -
+  57842 Killing Spree      |   38   22 |  24.0  24.5 |  1.0  1.1 |  67.2  36.5 | 0.50 0.34 | 81 - - - // 35 - - -
+  57841 Killing Spree      |   38   23 |  24.0  24.8 |  1.0  1.1 |  66.1  36.3 | 0.44 0.40 | 79 - - - // 34 - - -
+1310209 Void Eruption      |   23   10 |  10.5   7.8 | 13.0  6.4 |   6.3   8.5 | 0.56 0.39 | - - 6.2 5.1 // 6.7 7.2 - -
+  86392 Main Gauche        |   47   35 |  49.5  58.0 |  1.3  1.1 |  27.5  23.8 | 0.56 0.33 | 26 - - - // 23 - - -
+1306639 Venomfang Burst    |   19   13 |  15.0  17.8 | 12.0  6.8 |   4.0   4.2 | 0.58 0.41 | - - 3.5 - // 3.6 3.6 3.5 -
+1306624 Perfected Guilloti |   33   29 |   6.0  11.5 |  1.8  1.0 | 119.0 106.3 | 0.57 0.39 | - - - - // 100 - - -
+ 193315 Sinister Strike    |    6    3 |  10.5   9.2 |  1.0  1.0 |  21.2  14.3 | 0.57 0.35 | - - - - // 14 - - -
+   2098 Dispatch           |   23   20 |   7.5  11.8 |  1.0  1.0 |  97.9  75.8 | 0.80 0.32 | - - - - // 74 - - -
+ 441144 Unseen Blade       |   11    8 |  10.5   9.5 |  1.0  1.0 |  43.9  37.8 | 0.43 0.39 | - - - - // 38 - - -
+      0 Melee              |   51   49 | 223.5 191.0 |  1.0  1.1 |   8.0   9.4 | 0.57 0.46 | 4.9 - - - // 5.6 - - -
+1265918 Scoundrel Strike   |    8   10 |   9.0  13.2 |  1.0  1.0 |  32.1  28.2 | 0.67 0.53 | - - - - // 27 - - -
+ 185763 Pistol Shot        |    7   10 |   9.0  21.0 |  1.0  1.0 |  23.2  18.9 | 0.83 0.54 | - - - - // 19 - - -
+sum 1624 944
+ref  presses 42  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+2ka  presses 42  idle beyond a cooldown 3.9 s in 2 gaps  bladestorm/killing spree 2
+2kb  presses 44  idle beyond a cooldown 2.0 s in 2 gaps  bladestorm/killing spree 2
+2kc  presses 38  idle beyond a cooldown 5.6 s in 5 gaps  bladestorm/killing spree 2
+2kd  presses 45  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+2ke  presses 41  idle beyond a cooldown 4.1 s in 2 gaps  bladestorm/killing spree 2
+2kf  presses 44  idle beyond a cooldown 0.8 s in 1 gaps  bladestorm/killing spree 2
+ours median presses 43 idle 2.9

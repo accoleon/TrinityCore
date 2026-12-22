@@ -98,3 +98,35 @@ TEST_CASE("The projected loss is the larger of the rate and the events on the he
     // a share out of range is clamped
     CHECK(ProjectedLossPct(0.0f, 50.0f, 1.5f, 0.0f, 1.0f, 0.0f) == Approx(50.0f));
 }
+
+TEST_CASE("A cast at several different random members lands on each with its share of the members in range", "[BotHealProjectMath]")
+{
+    // three different members of five: each expects three fifths of a hit; one target: a fifth
+    CHECK(RandomTargetShare(3, 5) == Approx(0.6f));
+    CHECK(RandomTargetShare(1, 5) == Approx(0.2f));
+    // no member is hit twice by one cast: with two left alive both are hit once
+    CHECK(RandomTargetShare(3, 2) == Approx(1.0f));
+    CHECK(RandomTargetShare(0, 4) == Approx(0.25f));
+    CHECK(RandomTargetShare(3, 0) == Approx(0.0f));
+}
+
+TEST_CASE("A hit at random members kills the member it takes whole", "[BotHealProjectMath]")
+{
+    CHECK(NextHitKills(43.0f, 60.0f));
+    CHECK(NextHitKills(60.0f, 60.0f));
+    CHECK_FALSE(NextHitKills(80.0f, 60.0f));
+    CHECK_FALSE(NextHitKills(0.0f, 0.0f));
+}
+
+TEST_CASE("A cone strikes the units inside its angle", "[BotHealProjectMath]")
+{
+    float const deg = 3.14159265f / 180.0f;
+    CHECK(BotHealProjectMath::InCone(120.0f * deg, 0.0f));
+    CHECK(BotHealProjectMath::InCone(120.0f * deg, 59.0f * deg));
+    CHECK(BotHealProjectMath::InCone(120.0f * deg, -59.0f * deg));
+    CHECK_FALSE(BotHealProjectMath::InCone(120.0f * deg, 61.0f * deg));
+    CHECK_FALSE(BotHealProjectMath::InCone(120.0f * deg, 180.0f * deg));
+    CHECK(BotHealProjectMath::InCone(120.0f * deg, 350.0f * deg));       // ten degrees off, the long way round
+    CHECK_FALSE(BotHealProjectMath::InCone(120.0f * deg, -200.0f * deg));
+    CHECK(BotHealProjectMath::InCone(0.0f, 180.0f * deg));               // no angle: the radius alone decides
+}

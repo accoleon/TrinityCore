@@ -1,0 +1,6 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_13_characters_den_of_nalorakk_berry_striker.sql','2026_12_21_14_characters_bot_gather_incoming_spike_fights.sql','2026_12_21_15_characters_bot_gather_incoming_drop.sql')" == 3
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 AND key_level=24 AND source<>'learned' AND other_drop=924000 AND other_spike=1268000" == 1
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry IN (241816,245752) AND key_level=24 AND source<>'learned' AND other_drop=518000" == 2
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE spike_stack<>0.17" == 0
+db characters "SELECT COUNT(*) FROM bot_gather_incoming l JOIN bot_gather_incoming s ON s.entry=l.entry AND s.key_level=24 AND s.source<>'learned' AND s.other_drop>=0 WHERE l.source='learned' AND l.other_drop<0" == 0
+log Server.log "Missing name|Unknown column|SQL error|\[1054\]" == 0

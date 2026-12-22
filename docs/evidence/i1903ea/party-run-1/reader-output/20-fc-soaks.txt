@@ -1,0 +1,9 @@
+$ (cd docs/evidence/i1903fc; python3 ours_soaks.py r20.sqlite:50)
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903fc/ours_soaks.py", line 33, in <module>
+    print("five alive: soaker", dict(who), "| seconds from the first order to the touch: median %.1f, 95th percentile %.1f, longest %.1f" % (st.median(age), sorted(age)[int(.95 * len(age))], max(age)), "| soaker then", dict(stacks))
+                                                                                                                                             ~~~~~~~~~^^^^^
+  File "/home/accoleon/.local/share/uv/python/cpython-3.15.2-linux-x86_64-gnu/lib/python3.15/statistics.py", line 344, in median
+    raise StatisticsError("no median for empty data")
+statistics.StatisticsError: no median for empty data
+exit 1

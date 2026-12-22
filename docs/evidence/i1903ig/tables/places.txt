@@ -1,0 +1,89 @@
+=== /tmp/ig/hy.sqlite 3
+yb kill 265 s, first death 213
+yf kill 258 s, first death -
+yd kill 250 s, first death 238
+ya kill 263 s, first death -
+yc kill 250 s, first death 242
+ye kill 257 s, first death 215
+yg kill 275 s, first death 254
+yh kill 261 s, first death -
+8 first pulls, 1943 s until the first death; a minute:
+    Astral Shift False: 9 (0.28)
+    Astral Shift True: 8 (0.25)
+    Barkskin False: 12 (0.37)
+    Cloak of Shadows False: 8 (0.25)
+    Die by the Sword False: 11 (0.34)
+    Evasion False: 8 (0.25)
+    Evasion True: 2 (0.06)
+    Feint False: 76 (2.35)
+    Feint True: 28 (0.86)
+    Fortifying Brew False: 14 (0.43)
+    Fortifying Brew True: 6 (0.19)
+    Survival Instincts False: 2 (0.06)
+  heal Chain Heal: 326 (10.07)
+  heal Healing Wave: 218 (6.73)
+  heal Riptide: 295 (9.11)
+  heal Unleash Life: 61 (1.88)
+  own defensive by_ability=False: 140 (4.32)
+  own defensive by_ability=True: 44 (1.36)
+  planned predicted hit: 612 (18.90)
+=== /tmp/ig/hy.sqlite 4
+zc kill 264 s, first death 239
+za kill 265 s, first death 237
+zf wipe 286 s, first death 217
+zd wipe 251 s, first death 118
+ze kill 264 s, first death 214
+zb kill 252 s, first death 241
+zg kill 258 s, first death 244
+zh wipe 288 s, first death 118
+8 first pulls, 1627 s until the first death; a minute:
+    Astral Shift False: 10 (0.37)
+    Astral Shift True: 6 (0.22)
+    Barkskin False: 14 (0.52)
+    Cloak of Shadows False: 7 (0.26)
+    Cloak of Shadows True: 1 (0.04)
+    Die by the Sword False: 10 (0.37)
+    Die by the Sword True: 1 (0.04)
+    Evasion False: 10 (0.37)
+    Feint False: 67 (2.47)
+    Feint True: 24 (0.89)
+    Fortifying Brew False: 14 (0.52)
+    Survival Instincts False: 3 (0.11)
+    Survival Instincts True: 1 (0.04)
+  heal Chain Heal: 295 (10.88)
+  heal Healing Wave: 161 (5.94)
+  heal Riptide: 244 (9.00)
+  heal Unleash Life: 50 (1.84)
+  own defensive by_ability=False: 135 (4.98)
+  own defensive by_ability=True: 33 (1.22)
+  planned predicted hit: 513 (18.92)
+=== /tmp/ig/wave.sqlite 5
+gf wipe 243 s, first death 215
+gb kill 247 s, first death 241
+ga kill 254 s, first death -
+ge kill 252 s, first death 237
+gd kill 262 s, first death 216
+gg wipe 248 s, first death 102
+gc wipe 292 s, first death 212
+gh wipe 290 s, first death 213
+8 first pulls, 1690 s until the first death; a minute:
+    Astral Shift False: 4 (0.14)
+    Astral Shift True: 11 (0.39)
+    Barkskin False: 8 (0.28)
+    Barkskin True: 2 (0.07)
+    Cloak of Shadows False: 7 (0.25)
+    Die by the Sword False: 5 (0.18)
+    Evasion False: 11 (0.39)
+    Feint False: 66 (2.34)
+    Feint True: 27 (0.96)
+    Fortifying Brew False: 9 (0.32)
+    Fortifying Brew True: 7 (0.25)
+    Survival Instincts False: 2 (0.07)
+    Survival Instincts True: 2 (0.07)
+  heal Chain Heal: 260 (9.23)
+  heal Healing Wave: 185 (6.57)
+  heal Riptide: 259 (9.20)
+  heal Unleash Life: 63 (2.24)
+  own defensive by_ability=False: 112 (3.98)
+  own defensive by_ability=True: 49 (1.74)
+  planned predicted hit: 636 (22.58)

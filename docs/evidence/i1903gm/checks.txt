@@ -1,0 +1,41 @@
+== bot-state-teardown slice/i1903gk
+PASS  trinitycore slice/i1903gk: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== bot-state-teardown slice/i1903gm
+PASS  trinitycore slice/i1903gm: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== wow-sql-migration check
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== bot-event-log-schema slice/i1903gk
+PASS  trinitycore slice/i1918e vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1918f vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+== bot-event-log-schema slice/i1903gm
+PASS  trinitycore slice/i1918e vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1918f vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+== stale boss event casts
+== boot
+error: stack i1903gm runs 3a91263d04f0+ but its tree is faeb1f4e739d
+       the deploy dir was seeded from the HOST build (stack.sh new), so this stack is
+       running other code than its tree holds - build it before driving it:
+         ./dev-loop.sh --stack i1903gm        (or: wow_stack op=build slice=i1903gm)
+1	crash
+0	ASSERT
+0	omnium
+0	Void Eruption
+0	spell_item_void_eruption
+0	call_the_swarm
+52	does not exist
+4666	.
+== boot at faeb1f4e739
+rev ok: i1903gm runs faeb1f4e739d (its tree HEAD)
+TrinityCore rev. faeb1f4e739d 2026-12-21 18:33:15 -0800 (slice/i1903gm branch) (Linux, x86_64, Release, Static)
+Online players: 3 (max: 4)
+Active connections: 3 (max: 4) Queued connections: 0 (max: 0)
+Server uptime: 3 Minutes 38 Seconds.
+0	ASSERT
+0	omnium
+0	spell_item_midnight

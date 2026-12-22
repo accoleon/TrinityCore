@@ -193,10 +193,16 @@ public:
     static BotStagePlan ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
         std::vector<std::string>& errors, std::vector<std::string>& warnings, IncludeReader const& readInclude);
 
-    /// `.bots atboss <member>`: the member's party, in its instance, is put at the next boss's pull point with the trash
-    /// on the way there killed (`ClearPathTrash` with no cleared boss: the path from the entrance to the next boss) and
-    /// the guided run started at that boss's order. World thread. False with `reply` naming why.
-    bool StageAtNextBoss(class Player* leader, std::string& reply) const;
+    /// `.bots atboss`: the member's party, in its instance, is put at the pull point of its next boss with the trash on the
+    /// way there killed (`ClearPathTrash`) and the guided run started at that boss's order. With \a target (a DungeonEncounter
+    /// id) the bosses before it are killed first (`ClearEncounters`, a stage file's `cleared`), a running keystone's too.
+    /// \a data: the instance script's `SetData(first, n)` for n = 1..second, before the path is cleared, or after the bosses
+    /// killed for the target. World thread. False with `reply` naming why.
+    bool StageAtBoss(class Player* leader, uint32 target, Optional<std::pair<uint32, uint32>> data, std::string& reply) const;
+    /// Puts \a leader's party at the end of a boss fight, a running keystone's too: \a encounter (a DungeonEncounter id) and the
+    /// bosses before it are killed with the route pulls up to it, the party stands ready at its place, and the guided run goes
+    /// on with the guide's next order. The way to the next boss keeps its creatures.
+    bool StageAfterBoss(class Player* leader, uint32 encounter, std::string& reply) const;
 
     /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
@@ -315,7 +321,12 @@ private:
     bool StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs);
     /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
     /// Then clears the trash on the way to the next boss (`ClearPathTrash`) and sets the lane's placement.
-    void ClearEncounters(Lane& lane, BotStageAction const& action, class Player* leader, std::string& reply) const;
+    /// Without \a pathTrash the way stays as it is and the party's place is the last cleared boss's.
+    void ClearEncounters(Lane& lane, BotStageAction const& action, class Player* leader, std::string& reply, bool pathTrash = true) const;
+    /// Raises the dead of \a members and ends their fights and casts; returns how many it raised.
+    static uint32 RaiseParty(std::vector<class Player*> const& members);
+    /// Fills \a members (health, mana, cooldowns) and teleports them to the lane's place.
+    static void PlaceParty(Lane const& lane, std::vector<class Player*> const& members, uint32 mapId);
     /// After the cleared bosses died: kills every hostile non-encounter creature within aggro reach of the navmesh path
     /// from the group's respawn point (`Player::GetDungeonEntrance`) through the cleared bosses' spawns to the next boss
     /// the group fights (`PickNextBoss`), with its formation and linked-respawn partners, and places the lane at that

@@ -20,6 +20,7 @@
 #include "BotDispelPlanner.h"
 #include "BotExternalPlanner.h"
 #include "BotOrderBoard.h"
+#include <algorithm>
 #include <set>
 
 namespace
@@ -201,6 +202,67 @@ TEST_CASE("Dispel planner: a skipped application (bot_dispel_skip) and a dead be
     snapshot = Raid25();
     snapshot.Members[0].Alive = false;
     REQUIRE(Plan(fixture, snapshot).empty());
+}
+
+TEST_CASE("Dispel planner: an aura that lowers maximum health does not wait for a healer that cannot answer it", "[botdispel]")
+{
+    auto const party = [](bool lowersHealth)
+    {
+        BotDispelPlan::Snapshot snapshot;
+        snapshot.NowMs = Now;
+        snapshot.Parties = { Raid };
+        snapshot.Members = { MemberOf(Bearer, "bearer", 1), MemberOf(Bearer2, "bearer2", 1), MemberOf(HealerA, "healera", 1), MemberOf(Dps, "dps", 1) };
+        snapshot.Agents = { Healer(HealerA, "healera", 1, NaturesCure, MagicCurse, { Bearer, Bearer2 }), Healer(Dps, "dps", 1, 2782, MagicCurse, { Bearer, Bearer2 }) };
+        snapshot.Agents[1].Healer = false;
+        snapshot.Applications = { Rend(Bearer, BotDispelPlan::TYPE_CURSE), Rend(Bearer2, BotDispelPlan::TYPE_CURSE) };
+        for (BotDispelPlan::Application& application : snapshot.Applications)
+            application.LowersHealth = lowersHealth;
+        return snapshot;
+    };
+    // The healer takes the first bearer, the other dispeller the second at once; another aura's second bearer waits.
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, party(true));
+        REQUIRE(orders.size() == 2);
+        CHECK(orders[0].Bot == HealerA);
+        CHECK(orders[0].Target == Bearer);
+        CHECK(orders[1].Bot == Dps);
+        CHECK(orders[1].Target == Bearer2);
+    }
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, party(false));
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == HealerA);
+    }
+    // One bearer the healer can answer stays the healer's; with its spell on cooldown the other dispeller takes it.
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = party(true);
+        snapshot.Applications.pop_back();
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == HealerA);
+    }
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = party(true);
+        snapshot.Applications.pop_back();
+        snapshot.Agents[0].Spells[0].ReadyInMs = 4000;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == Dps);
+    }
+    // The bearer with more stacks is first, whatever the order they came in.
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = party(true);
+        snapshot.Applications[1].Stacks = 3;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 2);
+        CHECK(orders[0].Target == Bearer2);
+        CHECK(orders[0].Bot == HealerA);
+    }
 }
 
 TEST_CASE("Dispel planner: no healer able, the nearest other dispeller, then the bearer itself", "[botdispel]")
@@ -547,4 +609,185 @@ TEST_CASE("Dispel reads: an improved cure's 0-point dispel effect counts only wi
     REQUIRE(BotDispelPlan::CureEffectValue(88423, 0.0, has) == 100.0);
     // A spell that is not an improved cure is left at its value.
     REQUIRE(BotDispelPlan::CureEffectValue(2782, 0.0, has) == 0.0);
+}
+
+TEST_CASE("Dispel planner: a group cure is ordered with two bearers in its radius, beside the single cures", "[botdispel]")
+{
+    constexpr uint32 PoisonCleansingTotem = 383013;
+    constexpr uint32 Detox = 218164;
+    constexpr uint32 PoisonOnly = 1u << BotDispelPlan::TYPE_POISON;
+    BotDispelPlan::Config const config;
+    REQUIRE(BotDispelPlan::FindGroupCure(PoisonCleansingTotem));
+    REQUIRE(BotDispelPlan::FindGroupCure(PoisonCleansingTotem)->Cure == 383015);
+    REQUIRE(!BotDispelPlan::FindGroupCure(Detox));
+
+    auto const poisoned = [&](std::vector<ObjectGuid> const& bearers, float healerDistance)
+    {
+        BotDispelPlan::Snapshot snapshot = Raid25();
+        snapshot.Members.push_back(MemberOf(Bearer2, "bearer2", 1));
+        snapshot.Members.push_back(MemberOf(Dps, "dps", 1));
+        snapshot.Applications.clear();
+        for (ObjectGuid const& bearer : bearers)
+            snapshot.Applications.push_back(Rend(bearer, BotDispelPlan::TYPE_POISON));
+        // The healer's only Poison answer is the totem; the damage dealer has a single cure.
+        BotDispelPlan::Agent healer = Healer(HealerA, "healera", 1, 77130, MagicOnly, { Bearer, Bearer2 }, healerDistance);
+        healer.Spells.push_back({ PoisonCleansingTotem, PoisonOnly, 0, 30.0f });
+        BotDispelPlan::Agent dps = Healer(Dps, "dps", 1, Detox, PoisonOnly, { Bearer, Bearer2 }, 10.0f);
+        dps.Healer = false;
+        snapshot.Agents = { healer, dps };
+        return snapshot;
+    };
+
+    // Two bearers in the radius: the totem and one single cure in the same plan. The totem does not make the healer the owner.
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = poisoned({ Bearer, Bearer2 }, 20.0f);
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 2);
+        REQUIRE(orders[0].Bot == HealerA);
+        REQUIRE(orders[0].Spell == PoisonCleansingTotem);
+        REQUIRE(orders[0].Target == Bearer);
+        REQUIRE(orders[1].Bot == Dps);
+        REQUIRE(orders[1].Spell == Detox);
+        REQUIRE(orders[1].Target == Bearer2);
+
+        // Cast: the order is done, and its bearer is free for a single cure.
+        uint64 const id = Only(fixture).Id;
+        REQUIRE(fixture.Orders.Ack(id, BotOrder::Reason::None, Now + 20));
+        REQUIRE(fixture.Lane.Fire(HealerA, "healera", Raid, Bearer, "bearer", PoisonCleansingTotem, Now + 50) == id);
+        REQUIRE(fixture.Lane.Find(id)->State == BotOrder::OrderState::Landed);
+        REQUIRE(!fixture.Lane.OpenOrderOn(Bearer, Now + 60, config.OutcomeMs));
+    }
+    // One bearer: the single cure alone, at once.
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, poisoned({ Bearer }, 20.0f));
+        REQUIRE(orders.size() == 1);
+        REQUIRE(orders[0].Spell == Detox);
+    }
+    // The bearers are out of the totem's radius, or it is on cooldown.
+    {
+        Fixture fixture;
+        for (BotOrder::Order const& order : Plan(fixture, poisoned({ Bearer, Bearer2 }, 35.0f)))
+            REQUIRE(order.Spell == Detox);
+        Fixture cooling;
+        BotDispelPlan::Snapshot snapshot = poisoned({ Bearer, Bearer2 }, 20.0f);
+        snapshot.Agents[0].Spells[1].ReadyInMs = 5000;
+        for (BotOrder::Order const& order : Plan(cooling, snapshot))
+            REQUIRE(order.Spell == Detox);
+    }
+}
+
+TEST_CASE("A dispel takes harmful auras off a friend and beneficial ones off an enemy", "[BotDispelPlan]")
+{
+    // positive, passive, friendly
+    REQUIRE(BotDispelPlan::DispelOffers(false, false, true));    // a curse on a member
+    REQUIRE(!BotDispelPlan::DispelOffers(true, false, true));    // a member's own buff
+    REQUIRE(BotDispelPlan::DispelOffers(true, false, false));    // an enemy's enrage
+    REQUIRE(!BotDispelPlan::DispelOffers(false, false, false));  // the party's debuff on an enemy
+    REQUIRE(!BotDispelPlan::DispelOffers(true, true, false));    // an enemy's passive aura
+    REQUIRE(!BotDispelPlan::DispelOffers(false, true, true));
+}
+
+namespace
+{
+    /// Glacial Torment 1235549 on three members of a party of five, one healer with one Purify Spirit (8 s).
+    BotDispelPlan::Snapshot Torments(uint32 nowMs = Now)
+    {
+        BotDispelPlan::Snapshot snapshot;
+        snapshot.NowMs = nowMs;
+        snapshot.Parties = { Raid };
+        snapshot.Members = { MemberOf(HealerA, "healera", 1), MemberOf(Dps, "dps", 1), MemberOf(Bearer, "bearer", 1), MemberOf(Bearer2, "bearer2", 1) };
+        snapshot.Agents = { Healer(HealerA, "healera", 1, NaturesCure, MagicCurse, { Dps, Bearer, Bearer2 }) };
+        snapshot.Agents[0].Spells[0].RecoveryMs = 8000;
+        for (auto const& [guid, left] : { std::pair(Dps, -150.0f), std::pair(Bearer, -260.0f), std::pair(Bearer2, -200.0f) })
+        {
+            snapshot.Applications.push_back(Rend(guid));
+            snapshot.Applications.back().RemainingMs = 16000;
+            snapshot.Applications.back().LeftPct = left;
+            snapshot.Applications.back().LossPct = 100.0f - left;
+        }
+        return snapshot;
+    }
+
+    BotDispelPlan::Need const& NeedOf(std::vector<BotDispelPlan::Need> const& needs, ObjectGuid bearer)
+    {
+        return *std::find_if(needs.begin(), needs.end(), [&](BotDispelPlan::Need const& need) { return need.Bearer == bearer; });
+    }
+}
+
+TEST_CASE("Dispel planner: the member an aura leaves the least health is cured first, the rest get their expected time", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    Fixture fixture;
+    BotDispelPlan::Snapshot const snapshot = Torments();
+    std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+    std::vector<BotOrder::Order> const orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Target == Bearer);
+    BotDispelPlan::ProjectRemovals(snapshot, fixture.Lane, config, orders, needs);
+    CHECK(NeedOf(needs, Bearer).RemovedMs == Now + 700);
+    CHECK(NeedOf(needs, Bearer2).RemovedMs == Now + 9400);
+    // The third would be reached after its 16 s: nobody removes it.
+    CHECK(NeedOf(needs, Dps).RemovedMs == 0);
+}
+
+TEST_CASE("Dispel planner: the bearer the aura costs most at the coming hits is cured first, one that still collects it last", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications[0].HitRisk = 5.0f;
+    snapshot.Applications[1].HitRisk = 3.0f;
+    auto const cured = [&]
+    {
+        std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+        return BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+    };
+    REQUIRE(cured().size() == 1);
+    CHECK(cured()[0].Target == Dps);
+    snapshot.Applications[0].Gathers = true;
+    REQUIRE(cured().size() == 1);
+    CHECK(cured()[0].Target == Bearer);
+    for (BotDispelPlan::Application& application : snapshot.Applications)
+        application.Gathers = true;
+    CHECK(cured().empty());
+}
+
+TEST_CASE("Dispel planner: a light aura waits for the heavy ones, light ones keep their age order", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications[1].LossPct = 10.0f;
+    snapshot.Applications[1].LeftPct = 5.0f;
+    std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+    std::vector<BotOrder::Order> const orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Target == Bearer2);
+}
+
+TEST_CASE("Dispel planner: a bearer whose own cure is ready is left to it for a moment, then cured as the others", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications[1].SelfCure = true;
+    std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+    std::vector<BotOrder::Order> orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Target == Bearer2);
+    BotDispelPlan::ProjectRemovals(snapshot, fixture.Lane, config, orders, needs);
+    // Its row counts the whole loss: the healer is not expected on it.
+    CHECK(NeedOf(needs, Bearer).RemovedMs == 0);
+    CHECK(NeedOf(needs, Dps).RemovedMs == Now + 9400);
+    // Not cured by itself within `SelfCureMs`: the healer's, first again.
+    for (BotDispelPlan::Need& need : needs)
+        need.SinceMs = Now;
+    fixture.Lane.Commit(snapshot, {}, needs);
+    snapshot.NowMs = Now + config.SelfCureMs;
+    needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+    orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Target == Bearer);
 }

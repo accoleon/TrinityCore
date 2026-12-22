@@ -1,0 +1,12 @@
+run2w1 events by part [(('floor', 1554), 1559573), (('floor', 548), 9212), (('small', 0), 2784), (('off', 0), 894)]
+run2w1 stays >=2s 8 members 6 seconds 75
+run2w1 stays >=5s 4 members 3 seconds 62
+run2w1 stays >=15s 2 members 2 seconds 48
+run2w1 stays >=30s 1 members 1 seconds 30
+run2w1 stays >=60s 0 members 0 seconds 0
+run2w1 by last mover [('steer:follow_stop', 2, 37), ('UpdateCombatHazardAvoidance', 2, 25)]
+run2w1 by place [((4310, -5180, 100), 3, 55), ((4290, -5040, 100), 1, 7)]
+run2w1 Tretrarreiud cls 1 start 1797907362070 s 30.2 (4309,-5182,101) ->(4310,-5182,101) steer:follow_stop {'small': 1346} part 1607 12
+run2w1 Tuflashorte cls 11 start 1797907433112 s 18.0 (4309,-5181,101) ->(4311,-5181,101) UpdateCombatHazardAvoidance {'small': 419} part 1607 12
+run2w1 Tretrarreiue cls 1 start 1797906852609 s 6.9 (4292,-5034,99) ->(4291,-5038,99) UpdateCombatHazardAvoidance {'small': 258} part 1611 2
+run2w1 Tuflashorte cls 11 start 1797907426629 s 6.3 (4309,-5182,101) ->(4309,-5182,101) steer:follow_stop {'small': 141} part 1607 12

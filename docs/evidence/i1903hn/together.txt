@@ -1,0 +1,31 @@
+# reference 26582959: its log starts 9 to 10 s before the keystone timer (countdown); stand 31.0 in the log, 90% of the pack within 8 yd at 39.8
+# w1
+na: turn back 15.0 stand 15.4 together 27.1 | 4 yd in 0.4 s = 9.9 yd/s | cast s before the turn back {106898: 6.4} | daze or slow []
+nb: turn back 15.0 stand 15.6 together 31.3 | 9 yd in 0.6 s = 14.9 yd/s | cast s before the turn back {106898: 6.4} | daze or slow []
+nc: turn back 15.0 stand 15.7 together 26.5 | 10 yd in 0.7 s = 13.7 yd/s | cast s before the turn back {106898: 6.4} | daze or slow []
+nd: turn back 16.1 stand 18.2 together 32.8 | 22 yd in 2.1 s = 10.3 yd/s | cast s before the turn back {106898: 7.5} | daze or slow []
+ne: turn back 14.2 stand 14.5 together 26.5 | 3 yd in 0.3 s = 10.5 yd/s | cast s before the turn back {106898: 6.0} | daze or slow []
+nf: turn back 14.7 stand 15.0 together 26.7 | 3 yd in 0.3 s = 10.2 yd/s | cast s before the turn back {106898: 6.3} | daze or slow []
+w1.pkl median together 26.917
+# w2
+oa: turn back 15.5 stand 17.4 together 26.6 | 21 yd in 1.9 s = 11.0 yd/s | cast s before the turn back {106898: 7.3} | daze or slow []
+ob: turn back 15.2 stand 17.0 together 27.7 | 20 yd in 1.8 s = 10.9 yd/s | cast s before the turn back {106898: 7.1} | daze or slow []
+oc: turn back 14.4 stand 14.6 together 25.2 | 2 yd in 0.2 s = 11.2 yd/s | cast s before the turn back {106898: 5.9} | daze or slow []
+od: turn back 14.7 stand 15.1 together 24.1 | 5 yd in 0.4 s = 10.4 yd/s | cast s before the turn back {106898: 6.4} | daze or slow []
+oe: turn back 15.2 stand 15.5 together 28.3 | 3 yd in 0.3 s = 8.9 yd/s | cast s before the turn back {106898: 6.7} | daze or slow []
+of: turn back 14.9 stand 15.3 together 27.3 | 4 yd in 0.4 s = 10.2 yd/s | cast s before the turn back {106898: 6.5} | daze or slow []
+w2.pkl median together 26.953
+# hf
+ga: turn back 30.3 stand 35.0 together 42.9 | 42 yd in 4.7 s = 8.9 yd/s | cast s before the turn back {106898: 14.7, "Tiger's Lust": 2.6} | daze or slow []
+gb: turn back 30.4 stand 37.7 together 43.8 | 26 yd in 5.0 s = 5.3 yd/s | cast s before the turn back {106898: 14.9, "Tiger's Lust": 4.9} | daze or slow []
+gc: turn back 33.3 stand 40.9 together 57.6 | 30 yd in 4.9 s = 6.1 yd/s | cast s before the turn back {106898: 16.8, "Tiger's Lust": 5.1} | daze or slow []
+gd: turn back 30.4 stand 34.1 together 43.6 | 36 yd in 3.8 s = 9.5 yd/s | cast s before the turn back {106898: 14.8, "Tiger's Lust": 2.2} | daze or slow []
+hf.pkl median together 43.681
+# gz6
+pe: turn back 32.9 stand 46.2 together 71.4 | 40 yd in 4.9 s = 8.3 yd/s | cast s before the turn back {106898: 17.6, "Tiger's Lust": 4.0} | daze or slow []
+pf: turn back 31.3 stand 39.4 together 53.6 | 66 yd in 5.0 s = 13.2 yd/s | cast s before the turn back {106898: 13.6} | daze or slow []
+gz6.pkl median together 62.500499999999995
+# gz7
+pe: turn back 44.4 stand 60.9 together 108.3 | 34 yd in 5.0 s = 6.8 yd/s | cast s before the turn back {106898: 29.0, "Tiger's Lust": 19.0} | daze or slow []
+pf no stand
+gz7.pkl median together 108.27

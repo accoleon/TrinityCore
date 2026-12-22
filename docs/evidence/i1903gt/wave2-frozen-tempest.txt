@@ -1,0 +1,27 @@
+[]
+== ya 7 storms with orders, 0 hits outside
+   [('Kuko', 0.0), ('Saed', 0.7), ('Viad', 0.8), ('Tret', 0.9), ('Tufl', 1.1), ('Viad', 3.7), ('Kuko', 3.7), ('Tufl', 3.7), ('Tret', 3.7), ('Saed', 3.7)] hits {}
+   [('Kuko', 0.0), ('Saed', 3.5), ('Kuko', 3.7), ('Tret', 3.7), ('Tufl', 3.8), ('Viad', 3.9), ('Viad', 6.7), ('Kuko', 6.7), ('Tufl', 6.7), ('Tret', 6.7)] hits {}
+   [('Saed', 0.0), ('Tufl', 0.6), ('Kuko', 0.8), ('Kuko', 1.6), ('Tufl', 1.9), ('Saed', 1.9), ('Viad', 2.7), ('Viad', 5.6), ('Kuko', 5.6), ('Tufl', 5.6)] hits {}
+   [('Kuko', 0.0), ('Kuko', 0.5), ('Tufl', 0.5), ('Viad', 1.9), ('Viad', 4.5), ('Kuko', 4.5), ('Tufl', 4.5)] hits {}
+   [('Kuko', 0.0), ('Viad', 3.9), ('Kuko', 4.3), ('Viad', 6.7), ('Kuko', 6.7)] hits {}
+   [('Kuko', 0.0), ('Saed', 2.8), ('Tret', 3.1), ('Tufl', 3.4), ('Saed', 3.4), ('Viad', 4.2), ('Tret', 4.3), ('Kuko', 4.7), ('Viad', 7.2), ('Kuko', 7.2)] hits {}
+   [('Saed', 0.0), ('Tufl', 0.5), ('Tret', 0.5), ('Kuko', 3.2), ('Tret', 3.8), ('Saed', 4.2), ('Kuko', 4.5), ('Tufl', 4.5), ('Viad', 4.6), ('Viad', 7.7)] hits {}
+== yb 0 storms with orders, 0 hits outside
+== yc 2 storms with orders, 3 hits outside
+   [('Kuko', 0.0), ('Saed', 2.5), ('Tufl', 2.7), ('Kuko', 2.8), ('Tret', 2.9), ('Viad', 3.0), ('Viad', 5.8), ('Kuko', 5.8), ('Tufl', 5.8), ('Tret', 5.8)] hits {}
+   [('Kuko', 0.0), ('Kuko', 0.4), ('Viad', 0.5), ('Tret', 0.6), ('Tufl', 0.9), ('Viad', 4.2), ('Kuko', 4.2), ('Tufl', 4.2), ('Tret', 4.2)] hits {'Kuko': 3}
+== yd 0 storms with orders, 0 hits outside
+== ye 3 storms with orders, 0 hits outside
+   [('Kuko', 0.0), ('Tret', 2.1), ('Saed', 2.6), ('Tufl', 3.1), ('Kuko', 3.5), ('Tret', 3.9), ('Tufl', 4.0), ('Saed', 4.0), ('Viad', 4.6), ('Viad', 7.5)] hits {}
+   [('Saed', 0.0), ('Tret', 1.0), ('Tufl', 1.1), ('Kuko', 2.5), ('Tret', 2.5), ('Tufl', 2.8), ('Saed', 3.0), ('Viad', 3.3), ('Viad', 6.6), ('Kuko', 6.6)] hits {}
+   [('Kuko', 0.0), ('Saed', 1.8), ('Viad', 2.7), ('Kuko', 2.9), ('Viad', 5.2), ('Kuko', 5.2), ('Saed', 5.2)] hits {}
+== yf 0 storms with orders, 0 hits outside
+== yg 0 storms with orders, 0 hits outside
+== yh 5 storms with orders, 0 hits outside
+   [('Kuko', 0.0), ('Kuko', 3.1), ('Tret', 3.2), ('Viad', 3.3), ('Tufl', 3.3), ('Saed', 3.6), ('Viad', 6.2), ('Kuko', 6.2), ('Tufl', 6.2), ('Tret', 6.2)] hits {}
+   [('Tret', 0.0), ('Tufl', 0.5), ('Saed', 0.9), ('Viad', 1.0), ('Kuko', 1.4), ('Viad', 4.0), ('Kuko', 4.0), ('Tufl', 4.0), ('Tret', 4.0), ('Saed', 4.0)] hits {}
+   [('Kuko', 0.0), ('Saed', 0.6), ('Tret', 1.0), ('Saed', 2.1), ('Tret', 2.3), ('Kuko', 2.6), ('Viad', 3.0), ('Tufl', 3.0), ('Viad', 6.0), ('Kuko', 6.0)] hits {}
+   [('Tret', 0.0), ('Saed', 2.4), ('Tufl', 4.9), ('Tufl', 5.9), ('Kuko', 6.3), ('Viad', 7.4), ('Viad', 9.9)] hits {}
+   [('Kuko', 0.0), ('Saed', 0.4), ('Kuko', 3.8), ('Saed', 3.8), ('Viad', 5.0)] hits {}
+{'storms': 17, 'member hits': 3, 'members hit': 1}

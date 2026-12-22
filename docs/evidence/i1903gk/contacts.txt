@@ -1,0 +1,255 @@
+
+== tb death 336.9; Curious Yearling first contact 331.9
+  engaged -16.0 Viadoktb 11000611 Tank
+   dmg 0.0 Outlaw 429951 21551
+   dmg 0.0 Outlaw 315585 1173
+   dmg 1.2 Feral 1310209 12494
+   Tank path [(-8.8, 4192, -5074), (-7.6, 4194, -5065), (-6.1, 4180, -5076), (-3.6, 4158, -5096), (-1.0, 4136, -5112), (0.3, 4130, -5116)]
+      claims [(0.0, 'stand')]
+   Resto path [(-8.8, 4202, -5083), (-6.6, 4202, -5083), (-4.6, 4195, -5085), (-2.7, 4185, -5087), (-1.1, 4190, -5078)]
+      claims []
+   Feral path [(-8.2, 4210, -5081), (-5.1, 4203, -5078), (-4.0, 4196, -5071), (-2.6, 4188, -5068), (-0.9, 4176, -5080), (0.0, 4170, -5086)]
+      claims []
+   Arms path [(-6.5, 4212, -5081), (-5.0, 4189, -5062), (-3.9, 4186, -5070), (-2.9, 4179, -5078), (-1.6, 4170, -5086), (0.1, 4161, -5093)]
+      claims []
+   Outlaw path [(-8.2, 4202, -5083), (-5.4, 4201, -5082), (-4.0, 4186, -5061), (-2.6, 4186, -5069), (-0.6, 4176, -5081)]
+      claims []
+     -8.0 Tank pull/chain {'result': 'draw', 'chain': 21, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000505, 'leg': 3, 'spell': 115546, 'distance': 6.2437639236450195, 'wait_yd': 16.618616104125977, 'tank_hp_pct': 100, 'seconds': 16.335}
+     -8.0 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000529, 'order': 4, 'distance': 10.75147533416748, 'seconds': 16.418}
+     -6.9 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'order': 6, 'distance': 91.88345336914062, 'seconds': 17.425}
+     -6.9 Tank pull/chain {'result': 'ring', 'chain': 21, 'leg': 6, 'near': 4, 'walk_yd': 91.07513427734375, 'tank_hp_pct': 83.89517211914062, 'seconds': 17.435}
+     -4.9 Arms pull/open_refused {'kind': 'rotation_area', 'role': 'melee', 'refused': 2, 'pull_n': 3, 'spell': 107570, 'radius': 12, 'target': 'Territorial Matriarch', 'entry': 241808, 'spawn_id': 11000505, 'target_guid': 'Creature-0-1-2825-0-241808-0000000098', 'target_yd': 14.481109619140625, 'tank_yd': 18.988792419433594, 'in_combat': True}
+     -1.8 Arms pull/open_refused {'kind': 'rotation_area', 'role': 'melee', 'refused': 24, 'pull_n': 3, 'spell': 845, 'radius': 10, 'target': 'Curious Yearling', 'entry': 241809, 'spawn_id': 11000611, 'target_guid': 'Creature-0-1-2825-0-241809-00000000D8', 'target_yd': 16.736928939819336, 'tank_yd': 52.689212799072266, 'in_combat': True}
+     -0.0 Tank pull/chain {'result': 'draw', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'leg': 6, 'spell': 115546, 'distance': 7.803868770599365, 'wait_yd': 24.08834457397461, 'tank_hp_pct': 91.38545227050781, 'seconds': 24.348}
+     -0.0 Tank pull/chain {'result': 'stand', 'chain': 21, 'kind': 'tank', 'members_yd': 8.91109848022461, 'wait_x': 4137.8662109375, 'wait_y': -5110.88671875, 'fighting': 13, 'tank_hp_pct': 91.38545227050781, 'seconds': 24.349}
+     -0.0 Tank pull/chain {'result': 'collapse_begin', 'chain': 21, 'fighting': 13, 'near': 1, 'far_yd': 72.2204818725586, 'far_entry': 241814, 'tank_hp_pct': 91.38545227050781, 'seconds': 24.349}
+
+== tc death 667.5; Keen-Eyed Striker first contact 658.9
+  engaged -0.1 Tuflashortc 11000585 Tank
+   dmg 0.0 Outlaw 1286970 7438
+   dmg 0.0 Outlaw 1310209 13279
+   dmg 0.04 Feral 0 5816
+   dmg 0.04 Feral 1310088 16660
+   dmg 0.04 Feral 1310209 5887
+   dmg 0.07 Feral 1286970 6862
+   dmg 1.0 Outlaw 1287663 376
+   dmg 1.0 Outlaw 1306635 2613
+   dmg 1.08 Feral 1287663 376
+  engaged 8.6 Viadoktc 11000585 Tank
+   Tank path [(-8.5, 4169, -5069), (-6.5, 4178, -5058), (-4.5, 4186, -5046), (-0.5, 4204, -5023), (-0.1, 4207, -5020), (-0.1, 4207, -5020)]
+      claims []
+   Resto path [(-8.5, 4164, -5077), (-6.8, 4172, -5066), (-5.1, 4178, -5058), (-3.3, 4187, -5046), (-1.2, 4194, -5034), (0.1, 4201, -5027)]
+      claims []
+   Feral path [(-7.3, 4248, -5210), (-5.6, 4243, -5196), (-4.0, 4236, -5182), (-2.4, 4227, -5169), (-0.7, 4225, -5153), (0.3, 4224, -5146)]
+      claims []
+   Arms path [(-2.7, 4241, -5196), (-1.3, 4243, -5204), (-0.2, 4242, -5211), (-0.2, 4242, -5211)]
+      claims []
+   Outlaw path [(-8.3, 4239, -5194), (-2.8, 4243, -5205), (-1.8, 4242, -5199), (-0.9, 4241, -5194), (-0.1, 4239, -5188), (0.2, 4238, -5186)]
+      claims []
+     -11.0 Tank lead/regroup {'result': 'gathered', 'near': 2, 'members': 5, 'radius': 12}
+     -9.3 Feral gate/use {'result': 'used', 'boss': 241812, 'use_type': 'creature', 'use_entry': 245821, 'spawn': 12190012, 'summary': "spellclicked creature 245821 'Food Offering' (spell 0)", 'errand': True}
+     -8.9 Tank pull/route_skip {'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000550, 'yd': 29.999713897705078}
+     -8.5 Tank pull/route_skip {'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000547, 'yd': 29.992250442504883}
+     -8.1 Tank pull/route_skip {'entry': 241816, 'name': 'Keen-Eyed Striker', 'spawn_id': 11000549, 'yd': 29.96800994873047}
+     -5.4 Tank pull/route_skip {'entry': 245855, 'name': 'Spirit of Hunger', 'spawn_id': 11000541, 'yd': 29.976640701293945}
+     -5.1 Outlaw gate/use {'result': 'used', 'boss': 241812, 'use_type': 'creature', 'use_entry': 245821, 'spawn': 12190014, 'summary': "spellclicked creature 245821 'Food Offering' (spell 0)", 'errand': True}
+     -0.2 Arms gate/use {'result': 'used', 'boss': 241812, 'use_type': 'creature', 'use_entry': 245821, 'spawn': 12190015, 'summary': "spellclicked creature 245821 'Food Offering' (spell 0)", 'errand': True}
+     -0.1 Tank pull/pull {'result': 'held', 'why': 'engaged', 'picker': 'engaged', 'range': 60, 'engaged': 3, 'puller_hp_pct': 100, 'refused': {'route_skip': 2545}}
+
+== td death 243.5; Spirit of Hunger first contact 242.2
+   dmg 0.0 Arms 1306639 2616
+  engaged 0.0 Tretrarreitd 11000518 Tank
+   dmg 1.0 Arms 1306635 1968
+   Tank path [(-8.9, 4264, -5060), (-5.7, 4231, -5065), (-3.9, 4206, -5066), (-2.4, 4198, -5068), (-1.2, 4196, -5062)]
+      claims [(-1.0, 'kick')]
+   Resto path [(-9.0, 4292, -5080), (-8.1, 4284, -5077), (-5.8, 4265, -5062), (-3.7, 4252, -5059), (-1.4, 4239, -5064), (0.1, 4229, -5065)]
+      claims []
+   Feral path [(-8.9, 4283, -5077), (-8.1, 4281, -5076), (-7.1, 4273, -5072), (-5.0, 4259, -5058), (-1.9, 4233, -5064), (-0.9, 4224, -5066)]
+      claims []
+   Arms path [(-9.0, 4283, -5077), (-7.6, 4279, -5075), (-5.6, 4269, -5065), (-3.0, 4252, -5059), (-0.2, 4235, -5064), (0.2, 4232, -5064)]
+      claims []
+   Outlaw path [(-8.7, 4283, -5077), (-7.7, 4279, -5076), (-4.0, 4258, -5058), (0.2, 4229, -5065), (0.2, 4229, -5065), (0.3, 4229, -5065)]
+      claims []
+     -3.9 Tank pull/leftover {'result': 'fight_long', 'pull_n': 6, 'creatures': 1, 'seconds': 10.084, 'tank_hp_pct': 92.24890899658203}
+     -3.5 Tank pull/chain {'result': 'ring', 'chain': 21, 'leg': 1, 'near': 1, 'walk_yd': 95.9325942993164, 'tank_hp_pct': 92.24890899658203, 'seconds': 10.376}
+     -3.2 Tank pull/chain {'result': 'defer', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'leg': 1, 'members': 2, 'tried': 'side -1 blocked by Curious Yearling; side 1 blocked by Curious Yearling', 'seconds': 10.681}
+     -3.1 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000525, 'order': 1, 'distance': 8.261442184448242, 'seconds': 10.783}
+     -2.4 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000529, 'order': 3, 'distance': 11.237919807434082, 'seconds': 11.407}
+     -1.5 Tank pull/approach {'result': 'blocked', 'when': 'leg_start', 'pull_n': 6, 'leg': 5, 'legs': 7, 'head_entry': 241809, 'head': 'Curious Yearling', 'head_spawn': 11000608, 'from_x': 4194.927734375, 'from_y': -5062.08642578125, 'head_yd': 97.91617584228516, 'threats': 18, 'on_way_entry': 245855, 'on_way': 'Spirit of Hunger', 'on_way_spawn': 11000565,
+     -1.5 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000608, 'order': 5, 'distance': 98.5070571899414, 'hold': True, 'seconds': 12.353}
+     -1.4 Tank pull/secure {'result': 'begin', 'pull_n': 6, 'leg': 5, 'unheld': 2, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'tank_hp_pct': 90.19278717041016}
+     -1.3 Tank pull/secure {'result': 'held', 'pull_n': 6, 'leg': 5, 'seconds': 0.011, 'gather_seconds': 0.011, 'tank_hp_pct': 90.19278717041016}
+
+== td death 720.8; Keen-Eyed Striker first contact 716.6
+   dmg 0.0 Feral 1310088 8263
+   dmg 0.0 Feral 1310209 13152
+  engaged 0.0 Tuflashortd 11000580 Tank
+   dmg 0.01 Outlaw 1310209 6451
+   dmg 0.19 Arms 1310088 15795
+   dmg 0.19 Arms 1310209 5693
+   dmg 0.3 Feral 1310088 17537
+   Tank path [(-7.2, 4261, -5154), (-2.3, 4267, -5119), (0.0, 4269, -5107), (0.0, 4269, -5107), (0.0, 4269, -5107)]
+      claims []
+   Resto path [(-8.8, 4257, -5178), (-6.1, 4260, -5160), (-3.1, 4264, -5139), (0.0, 4267, -5118), (0.1, 4267, -5118), (0.2, 4267, -5118)]
+      claims []
+   Feral path [(-8.4, 4187, -5174), (-4.1, 4188, -5173), (-3.3, 4193, -5169), (-2.6, 4198, -5165), (0.0, 4215, -5152), (0.1, 4215, -5151)]
+      claims []
+   Arms path [(-8.8, 4258, -5176), (-6.0, 4261, -5156), (-1.7, 4266, -5126), (0.0, 4267, -5118), (0.2, 4259, -5121)]
+      claims []
+   Outlaw path [(-8.7, 4259, -5175), (-5.1, 4262, -5149), (-1.8, 4266, -5126), (0.0, 4267, -5117), (0.0, 4267, -5117), (0.2, 4265, -5117)]
+      claims []
+     -9.4 Feral boon/use {'result': 'form', 'boss': 241812, 'use_type': 'creature', 'use_entry': 257419, 'spawn': 11000612, 'aura': 1271545, 'order_id': 325, 'form_spell': 5487}
+     -8.4 Feral boon/use {'result': 'used', 'boss': 241812, 'use_type': 'creature', 'use_entry': 257419, 'spawn': 11000612, 'aura': 1271545, 'order_id': 325, 'tries': 1, 'summary': "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+     -2.3 Tank lead/regroup {'result': 'strung_out', 'near': 3, 'members': 5, 'radius': 12, 'straggler': 'Kukokarntd', 'straggler_yd': 12.003497123718262}
+     -2.3 Tank lead/regroup {'result': 'holding', 'hold': 'walk', 'near': 3, 'members': 5, 'radius': 12, 'why': "'Kukokarntd' is 12 yd back", 'timeout_s': 45, 'straggler_motion': 8, 'straggler_x': 4264.92529296875, 'straggler_y': -5134.005859375, 'straggler_z': 98.78068542480469}
+     -2.3 Tank lead/regroup {'result': 'gathered', 'near': 4, 'members': 5, 'radius': 12}
+     0.0 Tank pull/pull {'result': 'held', 'why': 'engaged', 'picker': 'engaged', 'range': 60, 'engaged': 3, 'puller_hp_pct': 100, 'refused': {}}
+     0.2 Tank lead/regroup {'result': 'strung_out', 'near': 3, 'members': 5, 'radius': 12, 'straggler': 'Tretrarreitd', 'straggler_yd': 12.315363883972168, 'in_combat': True}
+
+== te death 398.6; Territorial Matriarch first contact 398.4
+   dmg 0.0 Feral 1286970 7338
+   dmg 0.0 Feral 1310088 8394
+   dmg 0.0 Feral 1310209 6295
+   dmg 0.0 Feral 0 6344
+  engaged 0.0 Tuflashorte 11000619 Tank
+   dmg 1.01 Feral 1287663 376
+   dmg 1.05 Tank 1286970 8394
+   Tank path [(-8.5, 4213, -5078), (-5.4, 4213, -5078), (-5.3, 4213, -5078), (-3.3, 4208, -5077), (0.0, 4182, -5073), (0.2, 4178, -5075)]
+      claims []
+   Resto path [(-9.0, 4215, -5073), (-7.7, 4215, -5073), (-5.8, 4215, -5073), (-4.2, 4213, -5084), (-1.2, 4193, -5109), (0.2, 4184, -5122)]
+      claims []
+   Feral path [(-7.3, 4217, -5075), (0.0, 4165, -5149), (0.0, 4165, -5149), (0.0, 4165, -5149), (0.2, 4164, -5151)]
+      claims []
+   Arms path [(-5.0, 4215, -5074), (-3.4, 4210, -5088), (-1.6, 4202, -5082), (0.1, 4191, -5099), (0.2, 4190, -5100)]
+      claims []
+   Outlaw path [(-5.0, 4216, -5076), (-5.0, 4216, -5076), (-5.0, 4216, -5076), (-5.0, 4216, -5076), (-0.1, 4150, -5105), (0.2, 4146, -5107)]
+      claims [(-5.0, 'boon')]
+     -5.0 Outlaw gate/errand {'boss': 241812, 'use_entry': 245716, 'spawn': 11000492, 'yd': 99.86238098144531, 'detour_yd': 38.67833709716797, 'puller_yd': 4.752321720123291, 'gathers_left': 4, 'spends_left': 1}
+     -4.8 Tank lead/sight {'member': 'Tretrarreite', 'eyes_meet': True, 'yd': 2.5355238914489746, 'tank_x': 4211.36474609375, 'tank_y': -5079.5537109375, 'tank_z': 89.13597106933594, 'eye_z': 91.48469543457031, 'tank_eye_z': 91.16725158691406}
+     -4.3 Tank lead/regroup {'result': 'strung_out', 'near': 3, 'members': 5, 'radius': 12, 'straggler': 'Tuflashorte', 'straggler_yd': 12.164322853088379}
+     0.0 Tank lead/regroup {'result': 'strung_out', 'near': 1, 'members': 5, 'radius': 12, 'straggler': 'Tuflashorte', 'straggler_yd': 75.68184661865234, 'in_combat': True}
+     0.0 Tank pull/chain {'result': 'pack_drawn', 'why': 'joined', 'chain': 21, 'members': 3, 'not_joined': 2, 'seconds': 5.37}
+     0.0 Tank pull/approach {'result': 'blocked_straight', 'when': 'leg_start', 'pull_n': 7, 'leg': 2, 'legs': 4, 'head_entry': 241814, 'head': 'Earthwhisper Tender', 'head_spawn': 11000600, 'from_x': 4181.77880859375, 'from_y': -5072.8583984375, 'head_yd': 43.576908111572266, 'threats': 7, 'on_way_entry': 241813, 'on_way': 'Thornclaw Gatherer', 'on_way_sp
+     0.0 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241814, 'name': 'Earthwhisper Tender', 'spawn_id': 11000600, 'order': 2, 'distance': 43.71542739868164, 'seconds': 5.37}
+     0.3 Tank pull/approach {'result': 'detour', 'when': 'walking', 'pull_n': 7, 'leg': 2, 'legs': 4, 'head_entry': 241814, 'head': 'Earthwhisper Tender', 'head_spawn': 11000600, 'from_x': 4175.8125, 'from_y': -5077.00244140625, 'head_yd': 38.18968200683594, 'threats': 7, 'on_way_entry': 241813, 'on_way': 'Thornclaw Gatherer', 'on_way_spawn': 11000594, 'on
+     0.3 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241814, 'name': 'Earthwhisper Tender', 'spawn_id': 11000600, 'order': 2, 'distance': 38.28742599487305, 'waypoints_n': 6, 'seconds': 5.677}
+
+== ua death 300.5; Thornclaw Gatherer first contact 289.9
+  engaged -0.8 Tretrarreiua 11000529 Tank
+   dmg 0.0 Arms 315961 32077
+   dmg 0.8 Arms 0 38043
+   dmg 0.82 Arms 260798 132536
+   dmg 0.82 Arms 446005 47515
+   Tank path [(-8.9, 4235, -5064), (-7.7, 4222, -5066), (-5.3, 4210, -5078), (-3.0, 4201, -5072), (-1.3, 4201, -5072), (0.2, 4195, -5076)]
+      claims []
+   Resto path [(-8.1, 4251, -5059), (-7.0, 4244, -5063), (-5.3, 4228, -5065), (-3.1, 4221, -5066), (-1.8, 4221, -5066), (-0.1, 4221, -5066)]
+      claims []
+   Feral path [(-7.5, 4248, -5061), (-7.0, 4243, -5063), (-3.9, 4223, -5074), (-2.4, 4219, -5068), (-0.4, 4213, -5066)]
+      claims [(-7.0, 'boon')]
+   Arms path [(-6.3, 4244, -5063), (-2.3, 4218, -5066), (-1.9, 4207, -5066), (-1.5, 4205, -5065), (-0.4, 4205, -5065)]
+      claims []
+   Outlaw path [(-5.0, 4236, -5064), (-2.4, 4221, -5066), (-1.9, 4217, -5066), (-0.9, 4217, -5066), (-0.1, 4214, -5065)]
+      claims []
+     -3.8 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000505, 'order': 3, 'distance': 10.842448234558105, 'seconds': 12.389}
+     -2.4 Tank pull/approach {'result': 'blocked_straight', 'when': 'leg_start', 'pull_n': 5, 'leg': 4, 'legs': 7, 'head_entry': 241813, 'head': 'Thornclaw Gatherer', 'head_spawn': 11000529, 'from_x': 4201.00634765625, 'from_y': -5071.51611328125, 'head_yd': 15.556394577026367, 'threats': 19, 'on_way_entry': 241808, 'on_way': 'Territorial Matriarch', 'on_wa
+     -2.4 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000529, 'order': 4, 'distance': 15.562251091003418, 'seconds': 13.825}
+     -2.3 Arms pull/open_refused {'kind': 'rotation_area', 'role': 'melee', 'refused': 2, 'pull_n': 5, 'spell': 845, 'radius': 10, 'target': 'Curious Yearling', 'entry': 241809, 'spawn_id': 11000530, 'target_guid': 'Creature-0-1-2825-0-241809-00000000AA', 'target_yd': 14.916366577148438, 'tank_yd': 3.393815517425537, 'in_combat': True}
+     -2.0 Tank lead/sight {'member': 'Tuflashorua', 'eyes_meet': True, 'yd': 11.929876327514648, 'tank_x': 4201.00634765625, 'tank_y': -5071.51611328125, 'tank_z': 88.99089050292969, 'eye_z': 87.15374755859375, 'tank_eye_z': 91.02217102050781}
+     -0.9 Tank pull/approach {'result': 'detour', 'when': 'leg_start', 'pull_n': 5, 'leg': 6, 'legs': 7, 'head_entry': 241813, 'head': 'Thornclaw Gatherer', 'head_spawn': 11000622, 'from_x': 4201.00634765625, 'from_y': -5071.51611328125, 'head_yd': 90.96280670166016, 'threats': 20, 'on_way_entry': 245855, 'on_way': 'Spirit of Hunger', 'on_way_spawn': 110005
+     -0.9 Tank pull/chain {'result': 'target', 'chain': 21, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'order': 6, 'distance': 91.74689483642578, 'waypoints_n': 3, 'seconds': 15.31}
+     -0.1 Tank pull/secure {'result': 'held', 'pull_n': 5, 'leg': 6, 'seconds': 3.713, 'gather_seconds': 3.713, 'tank_hp_pct': 95.02529907226562}
+     -0.1 Tank pull/chain {'result': 'ring', 'chain': 21, 'leg': 6, 'near': 2, 'walk_yd': 39.38806915283203, 'tank_hp_pct': 95.02529907226562, 'seconds': 16.043}
+
+== ub death 38.7; Territorial Matriarch first contact 33.9
+  engaged -8.0 Viadokub 11000542 Tank
+   dmg 0.0 Arms 1310088 6760
+   dmg 0.0 Arms 1310209 5070
+   dmg 0.03 Feral 1310088 7771
+   dmg 0.04 Feral 1310209 5828
+   Tank path [(-9.0, 4310, -5071), (-7.7, 4309, -5081), (-5.7, 4293, -5071), (-3.8, 4268, -5052), (-1.0, 4279, -5032), (0.2, 4273, -5036)]
+      claims []
+   Resto path [(-8.7, 4335, -4997), (-6.9, 4331, -5009), (-5.4, 4329, -5018), (-4.1, 4335, -5011), (-2.2, 4334, -5008), (0.1, 4326, -5014)]
+      claims [(-5.5, 'hazard'), (-4.5, 'hazard'), (-2.3, 'hazard'), (-1.5, 'hazard'), (0.1, 'hazard')]
+   Feral path [(-7.5, 4331, -5010), (-1.5, 4330, -5024), (-0.2, 4320, -5030), (0.0, 4315, -5031), (0.0, 4315, -5031)]
+      claims [(-7.5, 'boon')]
+   Arms path [(-6.5, 4329, -5015), (-5.4, 4326, -5022), (-4.9, 4322, -5021), (0.0, 4314, -5031), (0.0, 4314, -5031), (0.0, 4314, -5031)]
+      claims [(-5.5, 'hazard')]
+   Outlaw path [(-2.8, 4293, -4989), (-1.7, 4286, -4993), (-1.7, 4286, -4993), (-1.2, 4283, -4999), (-0.7, 4279, -5005), (0.3, 4279, -5013)]
+      claims []
+     -1.7 Outlaw pull/chain {'result': 'tag_cast', 'chain': 12, 'spell': 185763, 'entry': 241813, 'spawn_id': 11000513, 'distance': 25.99648094177246, 'hp_pct': 99.85353088378906, 'seconds': 16.066}
+     -1.7 Outlaw pull/chain {'result': 'tagged', 'chain': 12, 'entry': 241813, 'name': 'Thornclaw Gatherer', 'spawn_id': 11000513, 'distance': 25.99648094177246, 'seconds': 16.077}
+     -1.7 Outlaw pull/chain {'result': 'tag', 'chain': 12, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000506, 'distance': 62.1977653503418, 'seconds': 16.077}
+     -1.7 Tank pull/chain {'result': 'target', 'chain': 12, 'entry': 241814, 'name': 'Earthwhisper Tender', 'spawn_id': 11000528, 'order': 5, 'distance': 32.6079216003418, 'seconds': 16.09}
+     -1.6 Tank pull/chain {'result': 'stand_turn', 'chain': 12, 'tank_yd': 30.523937225341797, 'own_left': 2, 'tank_hp_pct': 93.45978546142578, 'seconds': 16.167}
+     -1.0 Tank pull/chain {'result': 'target', 'chain': 12, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000506, 'order': 6, 'distance': 27.30807113647461, 'seconds': 16.823}
+     0.0 Tank pull/chain {'result': 'draw', 'chain': 12, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000506, 'leg': 6, 'spell': 115546, 'distance': 19.194543838500977, 'wait_yd': 30.539581298828125, 'tank_hp_pct': 94.72930145263672, 'seconds': 17.829}
+     0.0 Tank pull/chain {'result': 'regroup', 'chain': 12, 'wait_yd': 30.539581298828125, 'wait_x': 4303, 'wait_y': -5033, 'waypoints_n': 1, 'way_found': True, 'seconds': 17.83}
+     0.1 Outlaw pull/chain {'result': 'tag_late', 'chain': 12, 'creatures': 1, 'tank_yd': 22.782238006591797, 'stand_s': -1, 'seconds': 17.893}
+
+== uc death 637.1; Spirit of Hunger first contact 637.0
+   dmg 0.0 Arms 1286970 6335
+   dmg 0.0 Arms 1310209 5435
+  engaged 0.0 Saedragliauc 11000565 Tank
+   dmg 0.01 Outlaw 0 8945
+   dmg 0.01 Outlaw 86392 31542
+   dmg 0.01 Outlaw 1286970 7703
+   dmg 0.01 Outlaw 1310209 6687
+  engaged 0.1 Viadokuc 11000565 Tank
+   dmg 0.13 Tank 1286970 8055
+   dmg 0.81 Arms 0 19209
+   dmg 0.82 Arms 126664 1347
+   dmg 1.0 Arms 1287663 376
+   dmg 1.0 Outlaw 1287663 376
+   dmg 1.0 Arms 1306635 1043
+   dmg 1.0 Outlaw 1306635 2442
+   dmg 1.02 Arms 1306624 43165
+   dmg 1.13 Tank 1287663 376
+   dmg 1.13 Tank 1310088 6100
+   Tank path [(-9.0, 4142, -5056), (-8.0, 4144, -5057), (-5.6, 4148, -5059), (-3.5, 4148, -5059), (0.0, 4158, -5063), (0.1, 4158, -5063)]
+      claims []
+   Resto path [(-8.9, 4144, -5051), (-7.3, 4142, -5054), (-6.8, 4142, -5055), (-3.6, 4144, -5058), (-1.1, 4153, -5060), (0.1, 4153, -5060)]
+      claims [(-7.6, 'hazard'), (-7.3, 'hazard'), (-7.1, 'hazard'), (-6.8, 'hazard')]
+   Feral path [(-6.8, 4156, -5085), (-6.2, 4160, -5090), (-5.7, 4164, -5094), (-5.7, 4164, -5094), (-2.8, 4150, -5068), (-2.6, 4149, -5066)]
+      claims [(-2.6, 'boon')]
+   Arms path [(-8.7, 4143, -5061), (-2.7, 4143, -5061), (-2.2, 4145, -5065), (-0.0, 4150, -5060), (0.0, 4150, -5060), (0.1, 4151, -5061)]
+      claims [(-2.7, 'boon')]
+   Outlaw path [(-5.3, 4166, -5095), (-2.7, 4180, -5113), (0.0, 4165, -5077), (0.0, 4165, -5077), (0.1, 4164, -5076), (0.2, 4164, -5076)]
+      claims []
+     -3.4 Tank lead/regroup {'result': 'gathered', 'near': 4, 'members': 5, 'radius': 12}
+     -3.0 Tank pull/patrol_pass {'result': 'goes', 'walk': 'gate', 'waited_ms': 11341, 'to_yd': 76.20069885253906}
+     -2.7 Arms gate/errand {'boss': 241812, 'use_entry': 245821, 'spawn': 12190015, 'yd': 185.27960205078125, 'detour_yd': 6.1707305908203125, 'leads': True, 'puller_yd': 8.082500457763672, 'gathers_left': 3, 'spends_left': 2}
+     -2.6 Tank boon/pick {'boss': 241812, 'use_entry': 257419, 'spawn': 11000612, 'aura': 1271545, 'lacking': 5, 'usable': 1, 'at': 'fetch', 'walker': 'Tuflashoruc', 'yd': 116.3902587890625}
+     -1.6 Tank lead/regroup {'result': 'strung_out', 'near': 3, 'members': 5, 'radius': 12, 'straggler': 'Saedragliauc', 'straggler_yd': 36.761619567871094}
+     0.0 Tank lead/regroup {'result': 'strung_out', 'near': 3, 'members': 5, 'radius': 12, 'straggler': 'Saedragliauc', 'straggler_yd': 12.963874816894531, 'in_combat': True}
+     0.0 Tank pull/pull {'result': 'pulling', 'picker': 'engaged', 'entry': 245855, 'name': 'Spirit of Hunger', 'pack': 1, 'linked': 1, 'linked_puller_pool': 1, 'pull_n': 8, 'target_x': 4164.9404296875, 'target_y': -5079.58056640625, 'target_yd': 14.546327590942383, 'tank_hp_pct': 100, 'gather_worst_yd': 24.776735305786133, 'gather_worst': 'Tuflashoruc
+     0.0 Tank pull/hold_spot {'result': 'clear', 'pull_n': 8, 'spot_x': 4158.0390625, 'spot_y': -5062.98974609375, 'spot_z': 89.90809631347656, 'candidates': 8, 'tried': 1, 'head_yd': 18.046327590942383, 'until_sec': 61.444759368896484, 'nearest_entry': 241809, 'nearest_name': 'Curious Yearling', 'nearest_spawn': 11000550, 'nearest_yd': 22.423906326293945, 
+     0.1 Tank lead/regroup {'result': 'gathered', 'near': 4, 'members': 5, 'radius': 12, 'pack_engaged': True, 'in_combat': True}
+
+== ue death 348.7; Territorial Matriarch first contact 347.7
+   dmg 0.0 Outlaw 1310209 6451
+   dmg 0.0 Feral 1310088 7850
+   dmg 0.0 Feral 1310209 5887
+  engaged 0.0 Viadokue 11000505 Tank
+   dmg 0.06 Arms 1310088 15628
+   dmg 0.06 Arms 1310209 11721
+   dmg 0.66 Arms 52174 3163
+   dmg 1.01 Arms 445579 49870
+   Tank path [(-7.8, 4270, -5069), (-5.2, 4256, -5057), (-2.8, 4241, -5063), (0.0, 4223, -5065), (0.0, 4223, -5065), (0.1, 4222, -5066)]
+      claims []
+   Resto path [(-9.0, 4279, -5077), (-7.5, 4275, -5076), (-4.5, 4262, -5060), (-2.2, 4249, -5061), (0.1, 4238, -5064), (0.3, 4238, -5064)]
+      claims []
+   Feral path [(-8.8, 4277, -5084), (-4.8, 4261, -5059), (-3.0, 4252, -5059), (0.0, 4233, -5065), (0.0, 4233, -5065), (0.0, 4233, -5065)]
+      claims []
+   Arms path [(-8.9, 4277, -5085), (-5.5, 4267, -5064), (-3.0, 4252, -5059), (0.0, 4235, -5064), (0.1, 4233, -5064), (0.1, 4233, -5064)]
+      claims []
+   Outlaw path [(-8.6, 4278, -5083), (-4.3, 4260, -5058), (-3.0, 4252, -5060), (-0.0, 4234, -5064), (0.0, 4234, -5064), (0.2, 4230, -5065)]
+      claims []
+     -10.1 Tank pull/pull {'result': 'pulling', 'picker': 'route', 'entry': 241809, 'name': 'Curious Yearling', 'pack': 5, 'linked': 5, 'linked_puller_pool': 3, 'pull_n': 5, 'target_x': 4199.8701171875, 'target_y': -5065.16015625, 'target_yd': 77.59075164794922, 'tank_hp_pct': 100, 'gather_worst_yd': 5.269685745239258, 'gather_worst': 'Kukokarnue', 'gath
+     -10.1 Tank pull/hold_spot {'result': 'clear', 'pull_n': 5, 'spot_x': 4278.2294921875, 'spot_y': -5083.35888671875, 'spot_z': 99.1429214477539, 'candidates': 3, 'tried': 1, 'head_yd': 81.09075164794922, 'watched': 1, 'until_sec': 95.94488525390625, 'nearest_entry': 245855, 'nearest_name': 'Spirit of Hunger', 'nearest_spawn': 11000518, 'nearest_yd': 26.624
+     -10.1 Tank pull/chain {'result': 'nothing_to_gather', 'chain': 21, 'spawns': 5, 'living': 5, 'pack': 5, 'tank_hp_pct': 100}
+     -10.1 Tank pull/approach {'result': 'detour', 'when': 'plan', 'pull_n': 5, 'legs': 1, 'head_entry': 241809, 'head': 'Curious Yearling', 'head_spawn': 11000530, 'from_x': 4278.2294921875, 'from_y': -5083.35888671875, 'head_yd': 80.4449234008789, 'threats': 7, 'on_way_entry': 245855, 'on_way': 'Spirit of Hunger', 'on_way_spawn': 11000518, 'on_way_radius':
+     -10.1 Tank pull/walk_plan {'result': 'planned', 'pull_n': 5, 'head_spawn': 11000530, 'chain': 21, 'legs': 1, 'order': '11000530', 'detours': 1, 'route': True, 'threats': 7, 'asked_ms': 3}
+     -5.2 Tank pull/walk_plan {'result': 'ended', 'why': 'opened', 'pull_n': 5, 'legs': 1}
+     -3.2 Tank lead/sight {'member': 'Kukokarnue', 'eyes_meet': True, 'yd': 7.959966659545898, 'tank_x': 4243.5908203125, 'tank_y': -5062.5859375, 'tank_z': 98.2874755859375, 'eye_z': 99.81354522705078, 'tank_eye_z': 100.31875610351562}
+     -1.6 Tank lead/regroup {'result': 'strung_out', 'near': 4, 'members': 5, 'radius': 12, 'straggler': 'Kukokarnue', 'straggler_yd': 12.009031295776367, 'in_combat': True}
+     0.0 Tank pull/hold_spot {'result': 'dropped', 'pull_n': 5, 'spot_x': 4278.2294921875, 'spot_y': -5083.35888671875, 'spot_yd': 59.45490264892578, 'target': 'Curious Yearling', 'entry': 241809, 'nearest_entry': 241816, 'nearest_name': 'Keen-Eyed Striker', 'nearest_spawn': 11000540, 'nearest_yd': 38.424598693847656, 'margin_yd': 27.524599075317383}

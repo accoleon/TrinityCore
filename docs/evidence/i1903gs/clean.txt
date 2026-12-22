@@ -1,0 +1,31 @@
+ua (34, 70) {'Restoration': [70.4], 'Feral': [71.5], 'Arms': [266.5], 'Outlaw': [1078.0], 'Brewmaster': [1194.1]}
+ub (35, 40.4) {'Arms': [3.7], 'Restoration': [30.2], 'Feral': [40.4], 'Outlaw': [44.6], 'Brewmaster': [69.2]}
+uc (39, 63.1) {'Restoration': [46.3], 'Feral': [63.9], 'Arms': [63.1], 'Brewmaster': [71.9], 'Outlaw': [80.5]}
+ud (45, 70) {'Outlaw': [40.1], 'Feral': [660.1]}
+ue (36, 39.9) {'Feral': [39.9], 'Arms': [74.4], 'Outlaw': [39.9], 'Restoration': [81.1], 'Brewmaster': [89.3]}
+uf None 
+== Arms living clean seconds 247 {'harm': '76.5%', 'lag': '2.8%', 'other:Battle Shout': '0.6%'}
+     23.7 s  9.6%  a walk out of an area (target out of reach: yes)   [('ua', 17.5, 0.6, 'Overpower', 'Cleave'), ('ua', 18.9, 1.3, 'Cleave', 'Execute'), ('ua', 28.8, 2.2, 'Cleave', 'Cleave'), ('ua', 35.6, 0.3, 'Execute', 'Cleave'), ('uc', 9.0, 1.4, 'Cleave', 'Cleave')]
+     13.5 s  5.5%  other   [('ua', 5.5, 0.4, 'Overpower', 'Cleave'), ('ua', 6.7, 0.4, 'Cleave', 'Colossus Smash'), ('ua', 7.9, 0.4, 'Colossus Smash', 'Bladestorm'), ('ua', 15.3, 0.6, 'Execute', 'Cleave'), ('ua', 31.7, 1.7, 'Cleave', 'Cleave')]
+      3.4 s  1.4%  a walk out of an area (target out of reach: no)   [('uc', 27.3, 0.8, 'Execute', 'Cleave'), ('ud', 29.0, 0.8, 'Overpower', 'Cleave'), ('ud', 40.5, 0.8, 'Cleave', 'Battle Shout'), ('ue', 4.5, 0.3, 'Overpower', 'Cleave'), ('ue', 12.2, 0.7, 'Cleave', 'Execute')]
+      2.3 s  0.9%  round a cooldown: Rallying Cry   [('uc', 48.3, 1.3, 'Mortal Strike', 'Battle Shout'), ('ud', 21.7, 1.0, 'Execute', 'Cleave')]
+      2.1 s  0.8%  new target   [('ue', 1.5, 2.1, 'Cleave', 'Overpower')]
+      0.4 s  0.2%  round a cooldown: Avatar   [('uc', 2.8, 0.4, 'Execute', 'Colossus Smash')]
+      0.4 s  0.2%  kick   [('ua', 4.3, 0.4, 'Overpower', 'Overpower')]
+== Feral living clean seconds 283 {'harm': '69.5%', 'other:Bear Form': '5.8%', 'other:Soothe': '3.4%', 'other:Cat Form': '2.8%', 'lag': '2.6%', 'other:Remove Corruption': '1.1%', 'other:Mark of the Wild': '1.0%', 'other:Heart of the Wild': '0.6%'}
+      9.7 s  3.4%  a walk out of an area (target out of reach: yes)   [('ua', 14.4, 4.8, 'Cat Form', 'Primal Wrath'), ('ua', 69.3, 0.3, 'Rake', 'Remove Corruption'), ('uc', 30.9, 1.8, 'Rake', 'Ravage'), ('ud', 57.1, 1.4, 'Frantic Frenzy', 'Remove Corruption'), ('ue', 29.9, 1.3, 'Swipe', 'Primal Wrath')]
+      5.7 s  2.0%  a walk out of an area (target out of reach: no)   [('ua', 32.9, 3.9, 'Cat Form', 'Primal Wrath'), ('ua', 63.1, 0.4, 'Swipe', 'Rake'), ('ua', 64.5, 0.8, 'Rake', 'Primal Wrath'), ('ud', 19.5, 0.6, 'Swipe', 'Bear Form')]
+      4.2 s  1.5%  other   [('ua', 25.1, 1.4, 'Ferocious Bite', 'Ferocious Bite'), ('uc', 51.4, 1.3, 'Rake', 'Bear Form'), ('ud', 18.2, 0.5, 'Primal Wrath', 'Swipe'), ('ud', 54.8, 0.4, 'Bear Form', 'Rake'), ('ud', 67.8, 0.3, 'Remove Corruption', 'Rake')]
+      3.9 s  1.4%  battle resurrection   [('ub', 4.2, 1.7, 'Rake', 'Rake'), ('uc', 46.6, 1.3, 'Rake', 'Bear Form'), ('ud', 40.2, 0.9, 'Swipe', 'Bear Form')]
+      3.9 s  1.4%  new target   [('ub', 24.3, 1.2, 'Ravage', 'Ferocious Bite'), ('ud', 59.5, 0.5, 'Remove Corruption', 'Ferocious Bite'), ('ue', 1.5, 2.1, 'Cat Form', 'Rake')]
+      3.0 s  1.1%  round a cooldown: Incarnation: Avatar of Ashamane   [('ua', 6.7, 0.9, 'Rake', 'Frantic Frenzy'), ('ud', 4.3, 2.2, 'Swipe', 'Frantic Frenzy')]
+      2.9 s  1.0%  no power   [('ua', 5.3, 0.4, 'Ferocious Bite', 'Rake'), ('uc', 2.4, 2.5, 'Rake', 'Frantic Frenzy')]
+== Outlaw living clean seconds 253 {'harm': '68.2%', 'other:Roll the Bones': '2.9%', 'lag': '2.0%', 'other:Crimson Vial': '1.2%', 'other:Blind': '0.6%'}
+     34.7 s 13.7%  a walk out of an area (target out of reach: yes)   [('ua', 28.5, 3.0, 'Dispatch', 'Sinister Strike'), ('ua', 53.7, 5.0, 'Blade Rush', 'Between the Eyes'), ('ua', 65.5, 2.8, 'Sinister Strike', 'Crimson Vial'), ('ub', 19.3, 2.0, 'Pistol Shot', 'Shiv'), ('ub', 23.0, 0.4, 'Coup de Grace', 'Between the Eyes')]
+      4.1 s  1.6%  round a cooldown: Preparation/Blade Rush   [('ua', 10.2, 1.0, 'Blade Rush', 'Blade Rush'), ('ub', 9.3, 1.0, 'Between the Eyes', 'Blade Rush'), ('uc', 7.5, 1.0, 'Between the Eyes', 'Blade Rush'), ('ud', 11.7, 1.0, 'Between the Eyes', 'Blade Rush')]
+      2.9 s  1.1%  walk to a new target   [('ue', 18.6, 2.9, 'Pistol Shot', 'Coup de Grace')]
+      2.9 s  1.1%  target out of reach   [('ub', 2.5, 0.4, 'Sinister Strike', 'Blade Flurry'), ('ub', 3.7, 2.0, 'Blade Flurry', 'Sinister Strike'), ('ub', 37.5, 0.4, 'Between the Eyes', 'Blade Rush')]
+      1.0 s  0.4%  a walk out of an area (target out of reach: no)   [('ub', 13.8, 0.6, 'Blind', 'Roll the Bones'), ('ue', 13.1, 0.4, 'Blind', 'Sinister Strike')]
+      0.8 s  0.3%  round a cooldown: Adrenaline Rush/Killing Spree   [('ue', 3.2, 0.8, 'Blade Flurry', 'Killing Spree')]
+      0.4 s  0.1%  round a cooldown: Adrenaline Rush   [('ud', 20.9, 0.4, 'Crimson Vial', 'Coup de Grace')]
+      0.3 s  0.1%  other   [('uc', 26.7, 0.3, 'Blade Flurry', 'Between the Eyes')]

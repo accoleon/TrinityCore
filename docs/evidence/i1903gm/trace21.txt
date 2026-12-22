@@ -1,0 +1,191 @@
+
+== tb 328 summoned 35 s, life 180 (not killed), members within 60 yd at each finish [3, 4, 3, 2, 2, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; deaths (s after summon) [(15, 'Feral'), (24, 'Arms'), (27, 'Outlaw'), (52, 'Resto'), (65, 'Tank'), (71, 'Feral'), (94, 'Feral'), (120, 'Feral'), (120, 'Tank')]
+   tank stack rows [(26, 'stack_immobile', 245567, 15), (26, 'stack_blocked', 245567, 15), (27, 'stack_immobile', 245567, 3)] | chain [(1, 'regroup'), (7, 'stand'), (7, 'collapse_begin'), (15, 'collapse_bound'), (15, 'gathered')]
+   +1s T 8yd | F 34yd guard:Tender | A 105yd focus:Spirit | O 29yd focus:Spirit | R 113yd | creatures 11 Effigies besides 0 Spirits 1
+   +9s T 53yd | F 30yd focus:Spirit | A 58yd focus:Spirit | O 27yd guard:Tender | R 113yd | creatures 17 Effigies besides 0 Spirits 1
+   +17s T 54yd | F dead | A 49yd focus:Spirit | O 50yd focus:Spirit | R 115yd | creatures 17 Effigies besides 0 Spirits 1
+   +25s T 45yd | F 112yd | A dead | O 53yd guard:Tender | R 105yd | creatures 17 Effigies besides 0 Spirits 1
+   +33s T 40yd | F 78yd THIS | A 145yd | O 147yd | R 39yd | creatures 17 Effigies besides 1 Spirits 1
+   +41s T 40yd | F 78yd THIS | A 145yd | O 147yd | R 8yd | creatures 17 Effigies besides 1 Spirits 1
+   +49s T 40yd | F 78yd THIS | A 145yd | O 147yd | R 12yd | creatures 17 Effigies besides 1 Spirits 1
+   +57s T 41yd | F 78yd | A 145yd | O 147yd | R 145yd | creatures 17 Effigies besides 2 Spirits 1
+
+== tb 335 summoned 61 s, life 180 (not killed), members within 60 yd at each finish [1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; deaths (s after summon) [(-11, 'Feral'), (-2, 'Arms'), (1, 'Outlaw'), (26, 'Resto'), (39, 'Tank'), (45, 'Feral'), (68, 'Feral'), (94, 'Feral'), (94, 'Tank')]
+   tank stack rows [(1, 'stack_immobile', 245567, 3)] | chain []
+   +1s T 3yd | F 127yd | A dead | O 2yd guard:Tender | R 127yd | creatures 17 Effigies besides 1 Spirits 1
+   +9s T 5yd | F 118yd focus:Eff | A 185yd | O 187yd | R 67yd | creatures 17 Effigies besides 1 Spirits 1
+   +17s T 5yd | F 118yd focus:Eff | A 185yd | O 187yd | R 45yd | creatures 17 Effigies besides 1 Spirits 1
+   +25s T 5yd | F 118yd focus:Eff | A 185yd | O 187yd | R 35yd | creatures 17 Effigies besides 1 Spirits 1
+   +33s T 6yd | F 118yd | A 185yd | O 187yd | R 185yd | creatures 17 Effigies besides 2 Spirits 1
+   +41s T dead | F 118yd | A 149yd | O 187yd | R 176yd | creatures 15 Effigies besides 2 Spirits 1
+   +49s T 188yd | F dead | A 182yd | O 187yd | R 181yd | creatures 15 Effigies besides 2 Spirits 1
+   +57s T 179yd | F 185yd | A 173yd | O 187yd | R 181yd | creatures 15 Effigies besides 2 Spirits 1
+
+== tb 341 summoned 88 s, life 179 (not killed), members within 60 yd at each finish [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; deaths (s after summon) [(-1, 'Resto'), (12, 'Tank'), (19, 'Feral'), (41, 'Feral'), (67, 'Feral'), (67, 'Tank'), (68, 'Arms'), (110, 'Arms'), (110, 'Outlaw')]
+   tank stack rows [] | chain []
+   +0s T 4yd | F 114yd | A 180yd | O 183yd | R dead | creatures 17 Effigies besides 2 Spirits 1
+   +8s T 3yd | F 114yd | A 180yd | O 183yd | R 181yd | creatures 15 Effigies besides 2 Spirits 1
+   +16s T 183yd | F 114yd | A 149yd | O 183yd | R 165yd | creatures 15 Effigies besides 2 Spirits 1
+   +24s T 183yd | F 181yd | A 178yd | O 183yd | R 177yd | creatures 15 Effigies besides 2 Spirits 1
+   +32s T 163yd | F 181yd focus:Spirit | A 131yd focus:Spirit | O 183yd focus:Spirit | R 175yd | creatures 15 Effigies besides 2 Spirits 1
+   +40s T 163yd | F 180yd focus:Spirit | A 161yd focus:Spirit | O 183yd focus:Spirit | R 164yd | creatures 15 Effigies besides 2 Spirits 1
+   +48s T 163yd | F 164yd focus:Spirit | A 130yd guard:Tender | O 183yd focus:Spirit | R 164yd | creatures 15 Effigies besides 2 Spirits 1
+   +56s T 151yd | F 164yd focus:Eff | A 130yd guard:Tender | O 165yd focus:Eff | R 164yd | creatures 14 Effigies besides 4 Spirits 1
+
+== tb 351 summoned 140 s, life 22, members within 60 yd at each finish [5, 5, 5]; deaths (s after summon) [(-11, 'Feral'), (15, 'Feral'), (15, 'Tank'), (15, 'Arms')]
+   tank stack rows [] | chain []
+   +1s T 3yd | F 3yd focus:Spirit | A 39yd guard:Tender | O 16yd focus:Spirit | R 12yd | creatures 15 Effigies besides 4 Spirits 1
+   +9s T 31yd | F 2yd focus:Eff | A 33yd guard:Tender | O 29yd focus:Eff | R 18yd | creatures 14 Effigies besides 4 Spirits 1
+   +17s T dead | F dead | A dead | O 33yd guard:Tender | R 18yd | creatures 13 Effigies besides 3 Spirits 1
+
+== tb 493 summoned 324 s, life 142, members within 60 yd at each finish [4, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]; deaths (s after summon) [(13, 'Arms'), (18, 'Resto')]
+   tank stack rows [(15, 'stack_immobile', 245567, 3), (26, 'stack_end', 245567, 6), (39, 'stack_immobile', 245567, 4), (39, 'stack_spot', 245567, 4), (58, 'stack_end', 245567, 4), (66, 'stack_immobile', 245567, 13), (92, 'stack_immobile', 245567, 5)] | chain [(1, 'ring'), (8, 'stand'), (8, 'collapse_begin'), (16, 'collapse_bound'), (16, 'gathered')]
+   +0s T 11yd | F 12yd focus:Spirit | A 19yd focus:Spirit | O 13yd focus:Spirit | R 13yd | creatures 5 Effigies besides 0 Spirits 1
+   +8s T 87yd | F 40yd focus:Spirit | A 50yd focus:Spirit | O 33yd guard:Tender | R 12yd | creatures 11 Effigies besides 0 Spirits 1
+   +16s T 89yd | F 90yd guard:Tender | A dead | O 89yd guard:Tender | R 15yd | creatures 14 Effigies besides 1 Spirits 2
+   +24s T 90yd | F 90yd guard:Tender | A dead | O 87yd focus:Eff | R dead | creatures 14 Effigies besides 1 Spirits 2
+   +32s T 96yd | F 95yd guard:Tender | A dead | O 48yd guard:Tender | R dead | creatures 14 Effigies besides 0 Spirits 2
+   +40s T 92yd | F 91yd guard:Tender | A dead | O 46yd guard:Tender | R dead | creatures 14 Effigies besides 1 Spirits 2
+   +48s T 93yd | F 91yd guard:Tender | A dead | O 65yd guard:Tender | R dead | creatures 10 Effigies besides 1 Spirits 2
+   +56s T 93yd | F 91yd guard:Tender | A dead | O 86yd guard:Tender | R dead | creatures 8 Effigies besides 1 Spirits 2
+
+== tc 391 summoned 300 s, life 63 (not killed), members within 60 yd at each finish [5, 5, 5, 4, 3, 1, 0, 0, 1, 1]; deaths (s after summon) [(11, 'Resto'), (23, 'Arms'), (28, 'Outlaw'), (59, 'Resto'), (63, 'Tank')]
+   tank stack rows [(27, 'stack_immobile', 245567, 3)] | chain [(7, 'stop'), (7, 'stand'), (7, 'collapse_begin'), (12, 'collapsed'), (12, 'tank_health')]
+   +0s T 12yd | F 21yd focus:Spirit | A 41yd focus:Spirit | O 39yd guard:Tender | R 29yd | creatures 14 Effigies besides 0 Spirits 2
+   +8s T 43yd | F 35yd guard:Tender | A 33yd guard:Tender | O 30yd guard:Tender | R 6yd | creatures 18 Effigies besides 1 Spirits 2
+   +16s T 52yd | F 48yd guard:Tender | A 47yd guard:Tender | O 39yd guard:Tender | R 47yd | creatures 18 Effigies besides 1 Spirits 2
+   +24s T 52yd | F 49yd guard:Tender | A dead | O 42yd guard:Tender | R 49yd | creatures 18 Effigies besides 1 Spirits 2
+   +32s T 56yd | F 56yd | A 217yd | O 238yd | R 55yd | creatures 15 Effigies besides 3 Spirits 2
+   +40s T 63yd | F 62yd | A 217yd | O 238yd | R 56yd | creatures 12 Effigies besides 3 Spirits 2
+   +48s T 66yd | F 62yd | A 217yd | O 238yd | R 63yd | creatures 12 Effigies besides 3 Spirits 2
+   +56s T 57yd | F 68yd focus:Eff | A 217yd | O 238yd | R 68yd | creatures 12 Effigies besides 5 Spirits 2
+
+== tc 393 summoned 305 s, life 57 (not killed), members within 60 yd at each finish [4, 3, 3, 0, 0, 0, 0, 0, 0]; deaths (s after summon) [(6, 'Resto'), (18, 'Arms'), (23, 'Outlaw'), (54, 'Resto'), (58, 'Tank')]
+   tank stack rows [(22, 'stack_immobile', 245567, 3)] | chain [(3, 'stop'), (3, 'stand'), (3, 'collapse_begin'), (7, 'collapsed'), (7, 'tank_health')]
+   +0s T 51yd | F 19yd guard:Tender | A 18yd focus:Spirit | O 23yd guard:Tender | R 9yd | creatures 15 Effigies besides 1 Spirits 2
+   +8s T 61yd | F 52yd guard:Tender | A 54yd guard:Tender | O 50yd guard:Tender | R 48yd | creatures 18 Effigies besides 1 Spirits 2
+   +16s T 62yd | F 52yd guard:Tender | A 59yd guard:Tender | O 51yd guard:Tender | R 60yd | creatures 18 Effigies besides 1 Spirits 2
+   +24s T 68yd | F 66yd guard:Tender | A dead | O dead | R 66yd | creatures 16 Effigies besides 2 Spirits 2
+   +32s T 74yd | F 73yd | A 228yd | O 249yd | R 68yd | creatures 13 Effigies besides 3 Spirits 2
+   +40s T 77yd | F 73yd | A 228yd | O 249yd | R 76yd | creatures 12 Effigies besides 3 Spirits 2
+   +48s T 78yd | F 82yd | A 228yd | O 249yd | R 80yd | creatures 12 Effigies besides 4 Spirits 2
+
+== tc 398 summoned 326 s, life 41 (not killed), members within 60 yd at each finish [3, 3, 3, 3, 3, 0]; deaths (s after summon) [(-3, 'Arms'), (2, 'Outlaw'), (33, 'Resto'), (37, 'Tank'), (38, 'Feral')]
+   tank stack rows [(1, 'stack_immobile', 245567, 3)] | chain []
+   +0s T 4yd | F 8yd guard:Tender | A dead | O 11yd guard:Tender | R 9yd | creatures 16 Effigies besides 2 Spirits 2
+   +8s T 2yd | F 9yd | A 163yd | O 184yd | R 2yd | creatures 15 Effigies besides 3 Spirits 2
+   +16s T 11yd | F 11yd | A 163yd | O 184yd | R 9yd | creatures 12 Effigies besides 3 Spirits 2
+   +24s T 12yd | F 10yd | A 163yd | O 184yd | R 13yd | creatures 12 Effigies besides 3 Spirits 2
+   +32s T 2yd | F 16yd focus:Eff | A 163yd | O 184yd | R 15yd | creatures 12 Effigies besides 4 Spirits 2
+
+== tc 400 summoned 331 s, life 26, members within 60 yd at each finish [3, 3, 3]; deaths (s after summon) [(-9, 'Arms'), (-3, 'Outlaw')]
+   tank stack rows [] | chain []
+   +0s T 3yd | F 3yd guard:Tender | A dead | O dead | R 3yd | creatures 16 Effigies besides 3 Spirits 2
+   +8s T 6yd | F 4yd | A 159yd | O 180yd | R 14yd | creatures 12 Effigies besides 3 Spirits 2
+   +16s T 8yd | F 5yd | A 159yd | O 180yd | R 15yd | creatures 12 Effigies besides 3 Spirits 2
+   +24s T 3yd | F 10yd | A 159yd | O 180yd | R 14yd | creatures 12 Effigies besides 4 Spirits 2
+
+== tc 408 summoned 377 s, life 87, members within 60 yd at each finish [0, 3, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5]; deaths (s after summon) [(-15, 'Tank'), (-14, 'Feral'), (6, 'Outlaw'), (57, 'Outlaw')]
+   tank stack rows [] | chain []
+   +1s T 79yd | F 79yd | A 71yd | O 78yd | R 79yd | creatures 12 Effigies besides 0 Spirits 2
+   +9s T 78yd | F 79yd focus:Spirit | A 66yd focus:Spirit | O dead | R 82yd | creatures 12 Effigies besides 0 Spirits 2
+   +17s T 62yd | F 16yd guard:Tender | A 53yd guard:Tender | O 2yd guard:Tender | R 68yd | creatures 12 Effigies besides 0 Spirits 2
+   +25s T 41yd | F 42yd guard:Tender | A 55yd guard:Tender | O 33yd guard:Tender | R 45yd | creatures 12 Effigies besides 1 Spirits 2
+   +33s T 39yd | F 44yd guard:Tender | A 43yd guard:Tender | O 35yd guard:Tender | R 41yd | creatures 12 Effigies besides 1 Spirits 2
+   +41s T 37yd | F 38yd guard:Tender | A 38yd guard:Tender | O 33yd guard:Tender | R 31yd | creatures 12 Effigies besides 0 Spirits 2
+   +49s T 38yd | F 33yd guard:Tender | A 32yd guard:Tender | O 32yd guard:Tender | R 31yd | creatures 12 Effigies besides 0 Spirits 2
+   +57s T 39yd | F 32yd guard:Tender | A 40yd guard:Tender | O 30yd guard:Tender | R 34yd | creatures 12 Effigies besides 1 Spirits 2
+
+== td 384 summoned 248 s, life 77, members within 60 yd at each finish [5, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2]; deaths (s after summon) [(-4, 'Arms'), (70, 'Tank'), (75, 'Arms'), (75, 'Feral')]
+   tank stack rows [(5, 'stack_immobile', 245567, 2), (13, 'stack_end', 245567, 5), (13, 'stack_immobile', 245567, 3), (19, 'stack_end', 245567, 6), (25, 'stack_immobile', 245567, 11), (33, 'stack_end', 245567, 4), (33, 'stack_immobile', 245567, 3)] | chain [(-1, 'stand'), (-1, 'collapse_begin'), (7, 'collapse_bound'), (7, 'gathered')]
+   +0s T 50yd | F 13yd guard:Tender | A 15yd focus:Spirit | O 25yd focus:Spirit | R 15yd | creatures 8 Effigies besides 0 Spirits 1
+   +8s T 52yd | F 47yd guard:Tender | A 44yd focus:Eff | O 65yd guard:Tender | R 43yd | creatures 11 Effigies besides 1 Spirits 3
+   +16s T 52yd | F 52yd guard:Tender | A 51yd focus:Eff | O 64yd guard:Tender | R 50yd | creatures 11 Effigies besides 1 Spirits 3
+   +24s T 56yd | F 54yd guard:Tender | A 52yd focus:Spirit | O 59yd guard:Tender | R 50yd | creatures 8 Effigies besides 0 Spirits 3
+   +32s T 50yd | F 53yd guard:Tender | A 55yd focus:Eff | O 56yd guard:Tender | R 55yd | creatures 8 Effigies besides 2 Spirits 3
+   +40s T 51yd | F 53yd guard:Tender | A 52yd focus:Eff | O 55yd guard:Tender | R 55yd | creatures 8 Effigies besides 1 Spirits 3
+   +48s T 49yd | F 47yd focus:Spirit | A 45yd focus:Spirit | O 47yd guard:Tender | R 47yd | creatures 7 Effigies besides 0 Spirits 3
+   +56s T 40yd | F 45yd focus:Spirit | A 40yd focus:Spirit | O 46yd focus:Spirit | R 40yd | creatures 6 Effigies besides 0 Spirits 3
+
+== td 408 summoned 325 s, life 21, members within 60 yd at each finish [1, 1, 1]; deaths (s after summon) [(-7, 'Tank'), (-3, 'Arms'), (-2, 'Feral'), (1, 'Resto')]
+   tank stack rows [] | chain []
+   +1s T dead | F dead | A dead | O 16yd THIS | R 19yd | creatures 3 Effigies besides 0 Spirits 3
+   +9s T 202yd | F 206yd | A 203yd | O 1yd THIS | R 204yd | creatures 3 Effigies besides 1 Spirits 3
+   +17s T 202yd | F 206yd | A 203yd | O 1yd THIS | R 208yd | creatures 3 Effigies besides 2 Spirits 3
+
+== td 409 summoned 329 s, life 29, members within 60 yd at each finish [1, 1, 1, 1]; deaths (s after summon) [(-11, 'Tank'), (-6, 'Arms'), (-6, 'Feral'), (-2, 'Resto')]
+   tank stack rows [] | chain []
+   +0s T 198yd | F dead | A dead | O 10yd focus:Eff | R dead | creatures 3 Effigies besides 1 Spirits 3
+   +8s T 198yd | F 201yd | A 199yd | O 14yd focus:Eff | R 200yd | creatures 3 Effigies besides 2 Spirits 3
+   +16s T 198yd | F 201yd | A 199yd | O 14yd focus:Eff | R 203yd | creatures 3 Effigies besides 2 Spirits 3
+   +24s T 198yd | F 201yd | A 199yd | O 3yd THIS | R 203yd | creatures 3 Effigies besides 1 Spirits 3
+
+== td 410 summoned 335 s, life 39, members within 60 yd at each finish [1, 1, 1, 1, 1, 1]; deaths (s after summon) [(-12, 'Arms'), (-12, 'Feral'), (-9, 'Resto')]
+   tank stack rows [] | chain []
+   +1s T 165yd | F 169yd | A 166yd | O 41yd focus:Eff | R 167yd | creatures 3 Effigies besides 2 Spirits 3
+   +9s T 165yd | F 169yd | A 166yd | O 41yd focus:Eff | R 170yd | creatures 3 Effigies besides 2 Spirits 3
+   +17s T 165yd | F 169yd | A 166yd | O 35yd focus:Eff | R 170yd | creatures 3 Effigies besides 1 Spirits 3
+   +25s T 147yd | F 169yd focus:Spirit | A 109yd focus:Spirit | O 28yd THIS | R 160yd | creatures 3 Effigies besides 1 Spirits 3
+   +33s T 134yd | F 150yd focus:Eff | A 147yd focus:Eff | O 3yd THIS | R 140yd | creatures 3 Effigies besides 1 Spirits 3
+
+== te 398 summoned 403 s, life 25, members within 60 yd at each finish [4, 4, 4]; deaths (s after summon) [(-4, 'Feral')]
+   tank stack rows [(3, 'stack_immobile', 245567, 19), (25, 'stack_spot', 245567, 9)] | chain [(2, 'stand'), (2, 'collapse_begin'), (10, 'collapse_bound'), (10, 'gathered')]
+   +1s T 3yd | F dead | A 17yd THIS | O 28yd THIS | R 34yd | creatures 10 Effigies besides 0 Spirits 0
+   +9s T 5yd | F dead | A 7yd guard:Tender | O 6yd THIS | R 28yd | creatures 9 Effigies besides 0 Spirits 0
+   +17s T 5yd | F dead | A 26yd guard:Tender | O 10yd guard:Tender | R 6yd | creatures 9 Effigies besides 0 Spirits 0
+
+== ua 384 summoned 328 s, life 23, members within 60 yd at each finish [4, 4, 4]; deaths (s after summon) []
+   tank stack rows [(3, 'stack_immobile', 245567, 1), (3, 'stack_spot', 245567, 1), (20, 'stack_spot', 245567, 8)] | chain []
+   +0s T 3yd | F 5yd guard:Tender | A dead | O 3yd guard:Tender | R 6yd | creatures 13 Effigies besides 0 Spirits 1
+   +8s T 2yd | F 8yd guard:Tender | A dead | O 3yd guard:Tender | R 2yd | creatures 13 Effigies besides 0 Spirits 1
+   +16s T 6yd | F 6yd guard:Tender | A dead | O 5yd guard:Tender | R 7yd | creatures 12 Effigies besides 0 Spirits 1
+
+== uc 340 summoned 115 s, life 180 (not killed), members within 60 yd at each finish [3, 2, 0, 0, 0, 0, 0, 0, 0, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]; deaths (s after summon) [(-13, 'Arms'), (-12, 'Feral'), (-4, 'Tank'), (5, 'Outlaw'), (8, 'Feral'), (15, 'Tank'), (16, 'Arms'), (20, 'Feral')]
+   tank stack rows [] | chain []
+   +0s T dead | F 58yd focus:Spirit | A 50yd focus:Spirit | O 10yd focus:Spirit | R 99yd | creatures 9 Effigies besides 0 Spirits 1
+   +8s T 54yd | F 14yd THIS | A 39yd THIS | O dead | R 99yd | creatures 9 Effigies besides 0 Spirits 1
+   +16s T dead | F 98yd | A dead | O 99yd | R 93yd | creatures 8 Effigies besides 0 Spirits 1
+   +24s T 76yd | F dead | A 82yd focus:Spirit | O 81yd focus:Spirit | R 80yd | creatures 8 Effigies besides 0 Spirits 1
+   +32s T 77yd | F 76yd focus:Eff | A 76yd focus:Eff | O 76yd focus:Eff | R 78yd | creatures 6 Effigies besides 1 Spirits 1
+   +40s T 73yd | F 77yd focus:Spirit | A 77yd focus:Spirit | O 77yd focus:Spirit | R 78yd | creatures 4 Effigies besides 0 Spirits 1
+   +48s T 73yd | F 79yd focus:Spirit | A 79yd focus:Spirit | O 79yd focus:Spirit | R 78yd | creatures 1 Effigies besides 0 Spirits 1
+   +56s T 73yd | F 76yd focus:Eff | A 77yd focus:Eff | O 77yd focus:Eff | R 78yd | creatures 0 Effigies besides 1 Spirits 0
+
+== ue 336 summoned 61 s, life 22, members within 60 yd at each finish [5, 5, 3]; deaths (s after summon) [(15, 'Feral'), (15, 'Outlaw')]
+   tank stack rows [(2, 'stack_spot', 245567, 4), (3, 'stack_spot', 245567, 5), (4, 'stack_blocked', 245567, 10), (5, 'stack_immobile', 245567, 10), (5, 'stack_blocked', 245567, 10), (6, 'stack_immobile', 245567, 10), (6, 'stack_blocked', 245567, 10)] | chain []
+   +1s T 2yd | F 4yd THIS | A 5yd guard:Tender | O 4yd THIS | R 3yd | creatures 14 Effigies besides 0 Spirits 1
+   +9s T 10yd | F 12yd THIS | A 11yd guard:Tender | O 12yd THIS | R 11yd | creatures 13 Effigies besides 0 Spirits 1
+   +17s T 10yd | F dead | A 9yd guard:Tender | O dead | R 16yd | creatures 13 Effigies besides 0 Spirits 1
+
+== ue 340 summoned 88 s, life 180 (not killed), members within 60 yd at each finish [3, 3, 3, 2, 1, 0, 0, 0, 3, 2, 2, 1, 1]; deaths (s after summon) [(-12, 'Feral'), (-12, 'Outlaw'), (23, 'Arms'), (29, 'Resto'), (30, 'Outlaw'), (30, 'Arms'), (31, 'Feral'), (35, 'Arms'), (35, 'Feral')]
+   tank stack rows [(2, 'stack_spot', 245567, 4), (12, 'stack_blocked', 245567, 9), (13, 'stack_immobile', 245567, 11), (13, 'stack_blocked', 245567, 11), (14, 'stack_immobile', 245567, 11), (14, 'stack_blocked', 245567, 11), (15, 'stack_immobile', 245567, 11)] | chain []
+   +0s T 5yd | F dead | A 4yd guard:Tender | O dead | R 18yd | creatures 13 Effigies besides 0 Spirits 1
+   +8s T 4yd | F dead | A 5yd guard:Tender | O dead | R 7yd | creatures 13 Effigies besides 0 Spirits 1
+   +16s T 8yd | F dead | A 8yd guard:Tender | O dead | R 19yd | creatures 13 Effigies besides 0 Spirits 1
+   +24s T 15yd | F dead | A dead | O dead | R 19yd | creatures 13 Effigies besides 0 Spirits 1
+   +32s T 15yd | F dead | A dead | O dead | R dead | creatures 13 Effigies besides 1 Spirits 1
+   +40s T dead | F dead | A 90yd | O 89yd | R 90yd | creatures 13 Effigies besides 1 Spirits 1
+   +48s T 77yd | F 82yd focus:Spirit | A 83yd | O 69yd focus:Spirit | R 90yd | creatures 13 Effigies besides 1 Spirits 1
+   +56s T 44yd | F 63yd focus:Spirit | A 42yd focus:Eff | O 42yd guard:Tender | R 77yd | creatures 13 Effigies besides 2 Spirits 1
+
+== ue 345 summoned 113 s, life 161, members within 60 yd at each finish [1, 0, 0, 2, 3, 2, 3, 3, 1]; deaths (s after summon) [(-3, 'Arms'), (4, 'Resto'), (4, 'Outlaw'), (5, 'Arms'), (5, 'Feral'), (9, 'Arms'), (9, 'Feral'), (11, 'Outlaw'), (12, 'Tank')]
+   tank stack rows [(154, 'stack_immobile', 245567, 27)] | chain [(160, 'nothing_to_gather')]
+   +1s T 12yd | F 77yd | A 79yd | O dead | R 32yd | creatures 13 Effigies besides 1 Spirits 1
+   +9s T 12yd | F 75yd THIS | A 76yd focus:Spirit | O 76yd guard:Tender | R dead | creatures 13 Effigies besides 1 Spirits 1
+   +17s T dead | F dead | A dead | O dead | R 78yd | creatures 13 Effigies besides 1 Spirits 1
+   +25s T 51yd | F 63yd focus:Spirit | A 63yd | O 64yd guard:Tender | R 71yd | creatures 13 Effigies besides 1 Spirits 1
+   +33s T 35yd | F dead | A 11yd THIS | O 33yd guard:Tender | R 56yd | creatures 13 Effigies besides 2 Spirits 1
+   +41s T 35yd | F 45yd guard:Tender | A dead | O 70yd focus:Spirit | R 79yd | creatures 13 Effigies besides 2 Spirits 1
+   +49s T dead | F dead | A 59yd THIS | O 40yd guard:Tender | R 59yd | creatures 13 Effigies besides 2 Spirits 1
+   +57s T 62yd | F dead | A dead | O 48yd guard:Tender | R dead | creatures 13 Effigies besides 3 Spirits 1
+
+== ue 346 summoned 139 s, life 49, members within 60 yd at each finish [3, 4, 5, 4, 3, 5, 5]; deaths (s after summon) [(-15, 'Outlaw'), (-14, 'Tank'), (-11, 'Feral'), (-11, 'Arms'), (-9, 'Outlaw'), (6, 'Feral'), (8, 'Resto'), (9, 'Outlaw'), (14, 'Arms')]
+   tank stack rows [] | chain []
+   +0s T 15yd | F 6yd focus:Spirit | A 6yd | O 2yd guard:Tender | R 9yd | creatures 13 Effigies besides 2 Spirits 1
+   +8s T 31yd | F dead | A 63yd focus:Eff | O 33yd guard:Tender | R 14yd | creatures 13 Effigies besides 2 Spirits 1
+   +16s T 34yd | F 30yd guard:Tender | A dead | O 21yd focus:Spirit | R 25yd | creatures 13 Effigies besides 2 Spirits 1
+   +24s T dead | F dead | A 12yd focus:Eff | O 22yd guard:Tender | R 7yd | creatures 13 Effigies besides 2 Spirits 1
+   +32s T 7yd | F 22yd focus:Eff | A dead | O 9yd guard:Tender | R dead | creatures 13 Effigies besides 3 Spirits 1
+   +40s T 11yd | F 5yd focus:Eff | A 1yd focus:Eff | O 24yd focus:Eff | R 25yd | creatures 12 Effigies besides 3 Spirits 1
+   +48s T 16yd | F 6yd focus:Spirit | A 4yd THIS | O 4yd THIS | R 25yd | creatures 12 Effigies besides 2 Spirits 1
+{('+20', 'casts'): 181, ('+20', 'found none'): 95, ('+20', 'found one'): 28, ('+20', 'found 2+'): 58, ('+24', 'casts'): 64, ('+24', 'found none'): 12, ('+24', 'found one'): 5, ('+24', 'found 2+'): 47}

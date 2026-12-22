@@ -1,0 +1,43 @@
+== tc
+282 {} hp Ta100% Re100% Fe100% Ar100% Ou100% dmg/s 8 k heal/s 0 k; taken k/s {}
+288 {'Gatherer': 1, 'Tender': 1} hp Ta100% Re100% Fe100% Ar100% Ou100% dmg/s 241 k heal/s 71 k; taken k/s {'melee/o': 89, 'Rotten Supplies/o': 47, 'melee/T': 0}
+294 {'Gatherer': 3, 'Tender': 2, 'Yearling': 5, 'Matriarch': 1, 'Hunger': 1} hp Ta100% Re95% Fe100% Ar100% Ou100% dmg/s 69 k heal/s 175 k; taken k/s {'Earth Bolt/o': 134, 'melee/o': 87, 'Rotten Supplies/o': 46, 'Earth Bolt/T': 21, 'melee/T': 21}
+300 {'Gatherer': 3, 'Tender': 3, 'Yearling': 5, 'Matriarch': 1, 'Hunger': 2} hp Ta91% Re94% Fe100% Ar100% Ou100% dmg/s 200 k heal/s 122 k; taken k/s {'Feast of Misery/o': 179, 'Rotten Supplies/o': 72, 'melee/o': 63, 'Earth Bolt/o': 52, 'melee/T': 28}
+306 {'Gatherer': 3, 'Tender': 3, 'Yearling': 6, 'Matriarch': 2, 'Hunger': 2} hp Ta83% Re72% Fe45% Ar49% Ou94% dmg/s 1547 k heal/s 242 k; taken k/s {'Feast of Misery/o': 601, 'melee/T': 282, 'Earth Bolt/o': 80, 'Rotten Supplies/o': 59, 'Feast of Misery/T': 54}
+312 {'Gatherer': 4, 'Tender': 4, 'Yearling': 6, 'Matriarch': 2, 'Hunger': 2} hp Ta93% Re0%X Fe33% Ar47% Ou67% dmg/s 2451 k heal/s 173 k; taken k/s {'Feast of Misery/o': 171, 'melee/T': 99, 'Rotten Supplies/o': 61, 'Stagger/T': 48}
+318 {'Gatherer': 4, 'Tender': 4, 'Yearling': 6, 'Matriarch': 2, 'Hunger': 2} hp Ta99% Re67% Fe39% Ar73% Ou100% dmg/s 4291 k heal/s 181 k; taken k/s {'melee/T': 190, 'Earth Bolt/o': 103, 'Rotten Supplies/o': 84, 'Stagger/T': 68}
+324 {'Gatherer': 4, 'Tender': 4, 'Yearling': 6, 'Matriarch': 2, 'Hunger': 2} hp Ta98% Re100% Fe100% Ar0%X Ou93% dmg/s 2864 k heal/s 179 k; taken k/s {'melee/T': 124, 'Earth Bolt/o': 123, 'Rotten Supplies/o': 87, 'Stagger/T': 28}
+   265.6 pull/capacity {'result': 'ahead'}
+   275.4 pull/capacity {'result': 'decide', 'chain': 21, 'chosen': 17, 'beside': 0, 'route_pulls': '10.0,11.0,11.1,12.0', 'forced': False, 'proj_kill_s': 94.5}
+   275.6 pull/capacity {'result': 'ahead'}
+   315.9 pull/capacity {'result': 'ahead'}
+  first contacts by 5 s: [((250, 'Striker'), 1), ((280, 'Gatherer'), 1), ((280, 'Tender'), 1), ((285, 'Treehopper'), 1), ((285, 'Yearling'), 1), ((290, 'Gatherer'), 2), ((290, 'Hunger'), 1), ((290, 'Matriarch'), 1), ((290, 'Tender'), 1), ((290, 'Yearling'), 4), ((295, 'Hunger'), 1), ((295, 'Tender'), 1), ((300, 'Effigy'), 2), ((300, 'Snake'), 1), ((305, 'Gatherer'), 1), ((305, 'Matriarch'), 1), ((305, 'Tender'), 1), ((305, 'Yearling'), 1), ((325, 'Effigy'), 1)]
+  cds: [(270, 'Resto', "Nature's Swiftness"), (301, 'Resto', 'Spirit Link Totem'), (312, 'Arms', 'Rallying Cry')]
+  deaths [(310.6, 'Resto'), (322.2, 'Arms'), (327.6, 'Outlaw')]
+== td
+240 {'Striker': 1, 'Yearling': 2, 'Matriarch': 1} hp Ta94% Re100% Fe100% Ar100% Ou100% dmg/s 160 k heal/s 76 k; taken k/s {'melee/o': 174, 'melee/T': 94, 'Stagger/T': 52, 'Razor Dive/o': 50}
+246 {'Striker': 1, 'Yearling': 2, 'Matriarch': 1, 'Tender': 1, 'Gatherer': 1, 'Hunger': 1} hp Ta79% Re100% Fe97% Ar21% Ou100% dmg/s 504 k heal/s 153 k; taken k/s {'Stagger/T': 28, 'Earth Bolt/T': 13, 'melee/T': 0}
+252 {'Striker': 1, 'Yearling': 2, 'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 1} hp Ta98% Re100% Fe100% Ar100% Ou100% dmg/s 1983 k heal/s 309 k; taken k/s {'Feast of Misery/o': 460, 'melee/T': 107, 'Feast of Misery/T': 87, 'Stagger/T': 35, 'Earth Bolt/T': 35}
+258 {'Striker': 1, 'Yearling': 2, 'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta82% Re79% Fe95% Ar46% Ou92% dmg/s 2300 k heal/s 269 k; taken k/s {'Feast of Misery/o': 248, 'melee/T': 137, 'Stagger/T': 76, 'Razor Dive/o': 50, 'Feast of Misery/T': 35}
+264 {'Striker': 1, 'Yearling': 2, 'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta82% Re100% Fe100% Ar79% Ou100% dmg/s 2781 k heal/s 288 k; taken k/s {'Feast of Misery/o': 298, 'melee/T': 158, 'Stagger/T': 129, 'Razor Dive/o': 120, 'Feast of Misery/T': 46}
+270 {'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta77% Re68% Fe76% Ar53% Ou100% dmg/s 3824 k heal/s 288 k; taken k/s {'melee/T': 160, 'Stagger/T': 108, 'Feast of Misery/o': 78, 'Razor Dive/o': 59, 'Feast of Misery/T': 8}
+276 {'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta96% Re100% Fe100% Ar100% Ou100% dmg/s 2902 k heal/s 237 k; taken k/s {'Feast of Misery/o': 445, 'Feast of Misery/T': 50, 'melee/T': 49, 'Stagger/T': 36, 'melee/o': 22}
+282 {'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta69% Re100% Fe48% Ar81% Ou27% dmg/s 3297 k heal/s 527 k; taken k/s {'Feast of Misery/o': 603, 'melee/T': 93, 'Feast of Misery/T': 55, 'Stagger/T': 31, 'Rotten Supplies/o': 22}
+288 {'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta100% Re100% Fe100% Ar100% Ou100% dmg/s 2542 k heal/s 125 k; taken k/s {'Feast of Misery/o': 135, 'melee/T': 108, 'Rotten Supplies/o': 57, 'Stagger/T': 28, 'Feast of Misery/T': 16}
+294 {'Matriarch': 1, 'Tender': 2, 'Gatherer': 2, 'Hunger': 3} hp Ta97% Re100% Fe95% Ar100% Ou75% dmg/s 4194 k heal/s 185 k; taken k/s {'Feast of Misery/o': 266, 'melee/T': 54, 'Stagger/T': 48, 'Feast of Misery/T': 30, 'Rotten Supplies/o': 28}
+300 {'Matriarch': 1, 'Gatherer': 2, 'Hunger': 3} hp Ta99% Re100% Fe100% Ar100% Ou100% dmg/s 2462 k heal/s 125 k; taken k/s {'Feast of Misery/o': 92, 'melee/T': 82, 'Stagger/T': 77, 'Rotten Supplies/o': 25, 'Feast of Misery/T': 5}
+306 {'Matriarch': 1, 'Gatherer': 2, 'Hunger': 3} hp Ta93% Re95% Fe89% Ar91% Ou87% dmg/s 1813 k heal/s 373 k; taken k/s {'Feast of Misery/o': 796, 'Feast of Misery/T': 78, 'melee/T': 61, 'Stagger/T': 36}
+312 {'Matriarch': 1, 'Gatherer': 2, 'Hunger': 3} hp Ta96% Re66% Fe62% Ar66% Ou34% dmg/s 2001 k heal/s 204 k; taken k/s {'Stagger/T': 70, 'melee/T': 52, 'Rotten Supplies/o': 22}
+318 {'Hunger': 3} hp Ta88% Re100% Fe100% Ar100% Ou100% dmg/s 592 k heal/s 265 k; taken k/s {'Feast of Misery/o': 463, 'melee/o': 201, 'melee/T': 65}
+324 {'Hunger': 3} hp Ta0%X Re72% Fe0%X Ar0%X Ou68% dmg/s 240 k heal/s 30 k; taken k/s {'melee/o': 191}
+   216.8 pull/capacity {'result': 'ahead'}
+   228.3 pull/capacity {'result': 'decide', 'chain': 21, 'chosen': 13, 'beside': 1, 'route_pulls': '10.0,11.0,11.1', 'forced': False, 'proj_kill_s': 81}
+   267.1 pull/capacity {'result': 'ahead'}
+   272.1 pull/capacity {'result': 'ahead'}
+   277.1 pull/capacity {'result': 'ahead'}
+   292.4 pull/capacity {'result': 'ahead'}
+   297.4 pull/capacity {'result': 'ahead'}
+   329.7 pull/capacity {'result': 'ahead'}
+  first contacts by 5 s: [((180, 'Effigy'), 1), ((210, 'Striker'), 1), ((235, 'Yearling'), 2), ((240, 'Gatherer'), 1), ((240, 'Hunger'), 1), ((240, 'Matriarch'), 1), ((240, 'Snake'), 1), ((240, 'Tender'), 1), ((245, 'Effigy'), 1), ((245, 'Gatherer'), 1), ((245, 'Snake'), 1), ((250, 'Effigy'), 1), ((250, 'Snake'), 1), ((250, 'Tender'), 1), ((255, 'Hunger'), 2), ((255, 'Snake'), 1), ((260, 'Effigy'), 1), ((270, 'Effigy'), 1), ((275, 'Effigy'), 1), ((280, 'Effigy'), 1), ((295, 'Effigy'), 1), ((295, 'Treehopper'), 1), ((300, 'Effigy'), 1), ((305, 'Effigy'), 1), ((325, 'Effigy'), 1)]
+  cds: [(214, 'Resto', "Nature's Swiftness"), (276, 'Resto', "Nature's Swiftness"), (277, 'Resto', 'Healing Tide Totem'), (304, 'Resto', 'Spirit Link Totem'), (190, 'Arms', 'Rallying Cry')]
+  deaths [(243.5, 'Arms'), (318.1, 'Tank'), (322.7, 'Arms'), (322.8, 'Feral'), (326.6, 'Resto')]

@@ -1,0 +1,19 @@
+Chain Heal {'n': 135, 'worse': 23, 'near death': 7}
+Healing Surge {'n': 196, 'worse': 12, 'near death': 9}
+Unleash Life {'n': 96, 'worse': 3}
+Riptide {'n': 370, 'worse': 58, 'near death': 19}
+chosen role > worst role Counter({'t>d': 32, 'd>d': 21, 'd>t': 14, 'h>d': 11, 'd>h': 9, 'h>t': 6, 't>h': 3})
+('dn', 39, 'Riptide', 'Viado', 't>d', [100, 51, 77], 'Tretr', [100, 4, 96])
+('dn', 11, 'Chain Heal', 'Kukok', 'h>d', [84, 86, 0], 'Tretr', [100, 58, 42])
+('dn', 23, 'Chain Heal', 'Viado', 't>d', [91, 75, 41], 'Tretr', [70, 55, 74])
+('dn', 4, 'Riptide', 'Tufla', 'd>d', [100, 100, 33], 'Tretr', [100, 49, 51])
+('dj', 27, 'Chain Heal', 'Viado', 't>d', [100, 92, 26], 'Saedr', [85, 53, 32])
+('dj', 70, 'Riptide', 'Viado', 't>h', [77, 64, 73], 'Kukok', [83, 41, 42])
+('dj', 83, 'Riptide', 'Saedr', 'd>t', [74, 68, 39], 'Viado', [32, 16, 115])
+('dj', 121, 'Chain Heal', 'Viado', 't>d', [50, 17, 117], 'Tufla', [13, 0, 89])
+('dj', 16, 'Riptide', 'Viado', 't>d', [99, 90, 20], 'Tufla', [82, 58, 59])
+('dj', 38, 'Riptide', 'Tufla', 'd>d', [72, 56, 28], 'Tretr', [64, 0, 78])
+('dj', 57, 'Chain Heal', 'Viado', 't>d', [92, 91, 44], 'Tretr', [65, 50, 42])
+('dj', 22, 'Riptide', 'Viado', 't>d', [92, 66, 47], 'Tretr', [68, 9, 67])
+('dj', 33, 'Chain Heal', 'Viado', 't>d', [92, 77, 59], 'Tretr', [32, 15, 35])
+('dj', 52, 'Chain Heal', 'Viado', 't>d', [99, 92, 33], 'Tufla', [100, 54, 59])

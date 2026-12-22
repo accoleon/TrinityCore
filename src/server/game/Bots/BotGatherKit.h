@@ -87,15 +87,25 @@ namespace BotGatherKit
         return Pace::Hold;
     }
 
+    /// The leg a dash of \a dashYd is long enough for: \a longLegYd with another pack to walk on to, else the dash and
+    /// \a drawYd more, so that the walk's last pack is still drawn from range and the puller turns back short of it.
+    constexpr float LongLegYd(bool lastLeg, float longLegYd, float dashYd, float drawYd)
+    {
+        return lastLeg && dashYd + drawYd > longLegYd ? dashYd + drawYd : longLegYd;
+    }
+
     /// A speed spell on the gather walk: with creatures drawn (\a drawn) once \a pack of them attack the tank within the
-    /// pack distance (\a packMin or more), or on the walk back; never on the walk to the first pack.
-    inline Pace SpeedPace(bool drawn, unsigned pack, bool regroup, unsigned packMin = 2)
+    /// pack distance (\a packMin or more), or on the walk back; never on the walk to the first pack. With \a drawLeftSec, the
+    /// draw still ahead, under \a keepSec it waits for the walk back.
+    inline Pace SpeedPace(bool drawn, unsigned pack, bool regroup, unsigned packMin = 2, float drawLeftSec = 60.0f, float keepSec = 10.0f)
     {
         if (!drawn)
             return Pace::Hold;
         if (regroup)
             return Pace::Regroup;
-        return pack >= packMin ? Pace::Pack : Pace::Hold;
+        if (pack < packMin)
+            return Pace::Hold;
+        return drawLeftSec < keepSec ? Pace::KeepCharge : Pace::Pack;
     }
 
     inline char const* PaceName(Pace pace)

@@ -1,0 +1,20 @@
+== ha
+  first refused -2.9 {"strategy": "native", "spell": "205523", "result": "unmapped result", "result_id": 172, "site": "BotRotationMgrDsl.cpp:1604", "line": 234, "target": "Frostfang", "target_friendly": false}
+  results Counter({'172': 12})
+    -4.9 1241059 Viadokha 16000;    -4.9 450711 Viadokha 10000;    -4.9 1270990 Viadokha 30000;
+  hits -5.1:Mauler/melee/0 -4.6:Mauler/melee/8 -4.6:Determ/1241464/5 -4.5:Frostf/melee/0 -4.5:Frostf/melee/4 -4.2:Revena/melee/0 -4.2:Rumble/melee/0 -3.7:Rumble/1296519/2 -3.1:Mauler/melee/0 -2.9:Determ/1240280/18 -2.6:Mauler/melee/8 -2.6:Determ/1241464/5 -2.5:Frostf/melee/4 -2.5:Frostf/1265400/8 -2.5:Frostf/melee/4 -2.2:Revena/melee/5 -2.2:Rumble/melee/5 -1.7:Rumble/1296519/3 -1.1:Mauler/melee/8 -0.9:Determ/melee/0 -0.6:Mauler/melee/9 -0.5:Frostf/melee/4 -0.5:Frostf/melee/5 -0.2:Revena/melee/6 -0.2:Rumble/melee/6 0.0:Squall/1252825/4
+== hd
+  first refused -1.6 {"strategy": "native", "spell": "121253", "result": "unmapped result", "result_id": 172, "site": "BotRotationMgrDsl.cpp:1604", "line": 247, "target": "Glacial Tomb", "target_friendly": false}
+  results Counter({'172': 3})
+    -5.6 215479 Viadokhd 5000;    -3.6 228563 Viadokhd 15000;
+  hits -5.3:Mauler/melee/0 -5.1:Determ/1241464/0 -4.7:Rumble/melee/0 -4.2:Mauler/melee/0 -4.1:Mauler/melee/4 -4.0:Frostf/melee/0 -4.0:Frostf/melee/2 -4.0:Frostf/melee/2 -4.0:Frostf/1265400/4 -4.0:Revena/melee/0 -3.7:Mauler/melee/4 -3.7:Rumble/1296519/2 -3.3:Mauler/melee/0 -3.1:Determ/1241464/2 -2.7:Rumble/melee/0 -2.3:Determ/1240280/10 -2.2:Mauler/melee/5 -2.1:Mauler/melee/5 -2.0:Frostf/melee/2 -2.0:Frostf/melee/2 -2.0:Frostf/melee/2 -2.0:Revena/melee/3 -1.7:Mauler/melee/4 -1.7:Rumble/1296519/2 -1.3:Mauler/melee/6 -1.1:Determ/1241464/4 -0.7:Rumble/melee/4 -0.3:Determ/melee/21 -0.2:Mauler/melee/12 -0.1:Mauler/melee/11 -0.0:Frostf/melee/5
+== he
+  first refused -2.6 {"strategy": "native", "spell": "115181", "result": "unmapped result", "result_id": 172, "site": "BotRotationMgrDsl.cpp:1604", "line": 241, "target": "Frigid Mauler", "target_friendly": false}
+  results Counter({'172': 13})
+    -5.6 215479 Viadokhe 5000;    -4.6 228563 Viadokhe 15000;
+  hits -5.5:Rumble/1296519/3 -5.4:Determ/1241464/5 -5.1:Mauler/melee/0 -4.7:Mauler/melee/0 -4.6:Frostf/melee/0 -4.6:Frostf/melee/3 -4.5:Frostf/melee/0 -4.0:Rumble/melee/4 -3.9:Mauler/melee/0 -3.9:Mauler/melee/5 -3.9:Revena/melee/0 -3.5:Rumble/1296519/1 -3.4:Determ/1241464/3 -3.4:Determ/1240280/12 -3.1:Mauler/melee/6 -2.7:Mauler/melee/7 -2.6:Frostf/melee/4 -2.6:Frostf/melee/4 -2.6:Frostf/1265400/9 -2.5:Frostf/melee/4 -2.5:Frostf/1265400/9 -2.0:Rumble/melee/5 -1.9:Mauler/melee/6 -1.9:Mauler/melee/6 -1.9:Revena/melee/5 -1.5:Rumble/1296519/0 -1.4:Determ/melee/0 -1.1:Mauler/melee/0 -0.7:Mauler/melee/6 -0.6:Frostf/melee/3 -0.6:Frostf/melee/3 -0.5:Frostf/melee/6 -0.5:Frostf/1265400/10 -0.0:Rumble/melee/8
+== hh
+  first refused -3.8 {"strategy": "native", "spell": "205523", "result": "unmapped result", "result_id": 172, "site": "BotRotationMgrDsl.cpp:1604", "line": 234, "target": "Frostfang", "target_friendly": false}
+  results Counter({'172': 10})
+    -5.8 1270990 Viadokhh 30000;
+  hits -5.2:Rumble/melee/0 -5.0:Frostf/melee/1 -5.0:Frostf/1265400/3 -4.8:Mauler/melee/0 -4.7:Revena/melee/0 -4.0:Mauler/melee/3 -3.9:Determ/1240280/7 -3.9:Frostf/melee/2 -3.8:Rumble/1296519/1 -3.7:Determ/1241464/2 -3.2:Rumble/melee/2 -3.0:Frostf/melee/2 -2.8:Mauler/melee/8 -2.7:Revena/melee/7 -2.0:Mauler/melee/7 -1.9:Determ/melee/13 -1.9:Frostf/melee/4 -1.8:Rumble/1296519/2 -1.7:Determ/1241464/5 -1.2:Rumble/melee/0 -1.0:Frostf/melee/0 -0.8:Mauler/melee/16 -0.7:Revena/melee/12 -0.0:Mauler/melee/14

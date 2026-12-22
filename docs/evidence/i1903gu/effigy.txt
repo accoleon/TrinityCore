@@ -1,0 +1,45 @@
+  refs                     first   0-  8 yd n   7 life   8.2 | within 8:  7 of  7 after 0 s | within 5:  7 after 0 s, walk 0 yd
+  refs                     first   8- 15 yd n  15 life   9.7 | within 8: 12 of 15 after 1.0 s | within 5: 12 after 2.0 s, walk 10.3 yd
+  ours +20, tank alive     first   0-  8 yd n  56 life   5.2 | within 8: 56 of 56 after 0.0 s | within 5: 54 after 0.0 s, walk 0.0 yd
+  ours +20, tank alive     first   8- 15 yd n  15 life   7.7 | within 8: 11 of 15 after 1 s | within 5: 11 after 2 s, walk 7.7 yd
+  ours +20, tank alive     first  15- 30 yd n   5 life   7.7 | within 8:  0 of  5 after None s | within 5:  0 after None s, walk None yd
+  ours +20, tank alive     first  30-200 yd n  10 life  13.9 | within 8:  2 of 10 after 10.5 s | within 5:  1 after 7 s, walk 44.4 yd
+  ours +24, tank alive     first   0-  8 yd n  81 life   6.7 | within 8: 81 of 81 after 0 s | within 5: 80 after 0.0 s, walk 0.0 yd
+  ours +24, tank alive     first   8- 15 yd n   7 life   9.6 | within 8:  5 of  7 after 2 s | within 5:  5 after 3 s, walk 10.0 yd
+  ours +24, tank alive     first  15- 30 yd n   1 life  46.8 | within 8:  1 of  1 after 29 s | within 5:  0 after None s, walk None yd
+  ours +24, tank alive     first  30-200 yd n   3 life  19.2 | within 8:  1 of  3 after 4 s | within 5:  1 after 5 s, walk 76.6 yd
+with the tank or three members dead: 2
+
+ours, tank alive, over 8 yd for 6 s or more:
+ta 330 at 39 life 15 killed casts 2 yd [21, 21, 21, 21, 18, 16] [(-1, 'stack_immobile', 22), (-1, 'stack_blocked', 22), (1, 'stack_immobile', 5), (1, 'stack_spot', 5), (1, 'stack_blocked', 5), (2, 'stack_immobile', 5), (2, 'stack_spot', 5), (2, 'stack_blocked', 5)] {'gap': 22, 'stepping': 4, 'tight': 3}
+ta 337 at 65 life 13 killed casts 1 yd [13, 17, 7, 3, 6] [(0, 'stack_immobile', 16), (0, 'stack_spot', 16), (0, 'ground_step', 0), (0, 'ground_step', 0), (2, 'ground_step', 0), (3, 'ground_step', 0), (4, 'ground_step', 0)] {'stepping': 21, 'gap': 4}
+tb 335 at 61 life 51 NOT killed casts 29 yd [14, 15, 15, 15, 15, 15, 15, 15, 15, 13, 17, 16, 16, 16] [(0, 'stack_immobile', 15), (0, 'stack_blocked', 15), (1, 'stack_immobile', 3)] {'stepping': 1, 'compact': 1}
+tb 328 at 69 life 31 NOT killed casts 29 yd [40, 40, 40, 40, 40, 40, 40, 43, 41, 41, 41] [] {}
+tb 345 at 137 life 15 killed casts 2 yd [37, 37, 31, 10, 8] [] {}
+tb 351 at 141 life 21 killed casts 3 yd [3, 13, 31, 31, 34, 34, 20] [] {}
+tb 493 at 454 life 11 killed casts 22 yd [112, 102, 89, 57] [] {}
+tb 511 at 477 life 10 killed casts 1 yd [49, 28, 11, 2] [(2, 'stack_immobile', 30), (7, 'stack_immobile', 5)] {}
+tc 391 at 304 life 13 NOT killed casts 10 yd [42, 55, 57, 62, 65] [] {'no_window': 6, 'stepping': 14, 'gap': 5}
+tc 398 at 326 life 40 NOT killed casts 5 yd [8, 6, 6, 6, 9, 9, 13, 14, 13, 14, 8, 6, 6, 6] [(0, 'ground_step', 0), (0, 'stack_immobile', 3)] {'gap': 1, 'stepping': 3}
+tc 400 at 331 life 26 killed casts 3 yd [3, 6, 6, 6, 8, 8, 8, 10, 2] [] {}
+tc 404 at 350 life 13 NOT killed casts 1 yd [2, 3, 8, 9, 9] [] {}
+tc 408 at 377 life 87 killed casts 13 yd [79, 79, 79, 77, 62, 62, 61, 45, 41, 38, 39, 39, 39, 38] [] {}
+td 384 at 248 life 77 killed casts 12 yd [58, 58, 61, 58, 62, 60, 62, 62, 62, 58, 55, 58, 58, 58] [(5, 'stack_immobile', 2), (12, 'ground_step', 0), (13, 'stack_end', 5), (13, 'stack_immobile', 3), (19, 'stack_end', 6), (25, 'stack_immobile', 11), (32, 'stack_end', 4), (32, 'stack_immobile', 3)] {'no_pack': 6, 'stepping': 43, 'gap': 19, 'tight': 41, 'stack': 2}
+td 389 at 260 life 7 killed casts 0 yd [8, 13, 14] [(0, 'ground_step', 0), (1, 'stack_end', 5), (1, 'stack_immobile', 3)] {'stepping': 7, 'gap': 6}
+td 397 at 279 life 7 killed casts 0 yd [16, 13, 13] [(2, 'stack_end', 4), (2, 'stack_immobile', 3)] {'gap': 1, 'stepping': 2, 'tight': 9}
+td 408 at 328 life 18 killed casts 3 yd [202, 202, 202, 202, 202, 202, 202] [] {}
+td 409 at 350 life 8 killed casts 4 yd [198, 198, 198] [] {}
+td 410 at 358 life 15 killed casts 6 yd [147, 136, 132, 134, 134, 134] [] {}
+td 418 at 361 life 11 killed casts 1 yd [11, 17, 16, 16] [] {}
+te 407 at 328 life 8 killed casts 0 yd [16, 22, 18] [(1, 'stack_immobile', 3), (4, 'stack_end', 6), (4, 'stack_immobile', 7), (4, 'stack_spot', 7)] {'stepping': 9, 'gap': 3, 'tight': 1, 'busy': 2}
+te 398 at 408 life 20 killed casts 3 yd [23, 14, 16, 17, 16, 11, 16] [(-2, 'stack_immobile', 19), (19, 'ground_step', 0), (20, 'stack_spot', 9)] {'stepping': 24, 'gap': 14, 'compact': 1}
+te 425 at 428 life 9 killed casts 1 yd [9, 10, 10] [(-1, 'ground_step', 0), (0, 'stack_spot', 9), (0, 'stack_end', 7), (1, 'stack_immobile', 3)] {'stepping': 1, 'tight': 15}
+tf 368 at 217 life 8 killed casts 1 yd [8, 13, 14] [(-2, 'ground_step', 0), (2, 'stack_immobile', 3), (8, 'ground_step', 0)] {'stepping': 10, 'gap': 6}
+ua 381 at 304 life 17 killed casts 2 yd [12, 16, 17, 17, 17, 16] [(2, 'stack_immobile', 3)] {'stepping': 19, 'gap': 10, 'tight': 2, 'compact': 1}
+ua 390 at 353 life 15 killed casts 2 yd [7, 11, 13, 13, 13] [(-3, 'ground_step', 0), (-2, 'stack_end', 9), (0, 'stack_immobile', 9), (0, 'stack_spot', 9), (2, 'ground_step', 0), (3, 'stack_spot', 7)] {'stepping': 6, 'gap': 3}
+ub 336 at 90 life 180 NOT killed casts 2 yd [3, 3, 3, 3, 3, 3, 3, 122, 122, 116, 94, 86, 85, 85] [] {}
+uc 340 at 115 life 65 NOT killed casts 29 yd [101, 87, 65, 44, 29, 29, 29, 91, 75, 77, 77, 77, 73, 73] [] {}
+ue 336 at 62 life 21 killed casts 3 yd [15, 21, 23, 23, 23, 26, 24, 22] [(-1, 'stack_immobile', 15), (-1, 'stack_spot', 15), (-1, 'ground_step', 0), (0, 'ground_step', 0), (1, 'ground_step', 0), (1, 'stack_spot', 4), (1, 'ground_step', 0), (2, 'stack_spot', 5)] {'stepping': 15, 'late': 22, 'ground': 1, 'stack_cross': 1, 'ground_none': 1}
+ue 340 at 88 life 179 NOT killed casts 12 yd [14, 9, 9, 6, 4, 4, 2, 2, 12, 12, 12, 12, 12, 12] [(0, 'stack_immobile', 15), (0, 'stack_spot', 15), (2, 'stack_spot', 4), (11, 'ground_step', 0), (12, 'stack_blocked', 9), (13, 'stack_immobile', 11), (13, 'stack_blocked', 11), (14, 'stack_immobile', 11)] {'stepping': 10, 'gap': 4, 'tight': 7}
+ue 346 at 141 life 47 killed casts 7 yd [29, 31, 31, 31, 34, 34, 34, 34, 34, 15, 7, 7, 11, 11] [] {}
+uf 491 at 840 life 8 killed casts 1 yd [61, 49, 27] [] {}

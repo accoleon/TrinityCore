@@ -1,0 +1,97 @@
+--- a/dungeon_guides/den-of-nalorakk.guide	2026-12-21 15:22:10.196877061 -0800
++++ b/dungeon_guides/den-of-nalorakk.guide	2026-12-21 15:22:10.196877061 -0800
+@@ -42,7 +42,7 @@
+ kill_first 272074 | Volatile Totem (Loa Speaker Nanea 1309925): Volatile Flames on the party until destroyed; retail 0-3 s
+ kill_first 248666 | Magma Totem (Ruthless Totemcaller 1246820, Bonded Beasttamer 1246847): retail 1.4-3.7 s
+ kill_first 246591 | Glacial Tomb (Avatar of Determination 1241463): encases a member until destroyed; retail 1.7-6.4 s
+-kill_first 244759 | Fractured Shivercore (Sentinel of Winter 1235783): Winter's Shroud every 8 s until killed; retail 5-16 s
++kill_first 244759 | Fractured Shivercore (Sentinel of Winter 1235783): Winter's Shroud (4 s cast) back to back until killed; retail 5-16 s
+ 
+ # The dream trash pulls before the Hoardmonger.
+ pull 11 spawn 11000579,11000585,11000580,11000593,11000567,11000551,11000557,11000562,11000564,11000592,11000591,11000553,11000558,11000566 | reference pull 1: Curious Yearling x2, Earthwhisper Tender x3, Keen-Eyed Striker x3, Spirit of Hunger x1, Territorial Matriarch x1, Thornclaw Gatherer x4; 14 spawns, centre (4284, -5161), span 138 yd, link 60 yd
+@@ -119,11 +119,11 @@
+ pull 72 spawn 12195052,12195056,12195057,12195058 | reference pull 7: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1;  4 spawns, centre (4424, -5518), span 31 yd, link 40 yd
+ pull 81 spawn 12195072,12195071,12195075,12195074,12195083,12195082,12195081,12195080,12195084,12195086,12195085,12195077,12195078 | reference pull 8: Avatar of Determination x1, Frigid Mauler x4, Frostfang x4, Glacial Revenant x2, Terra Rumbler x2; 13 spawns, centre (4510, -5373), span 102 yd, link 40 yd
+ 
+-# route (Mythic Keystone) before kill 244100 (Sentinel of Winter): 412 forces
++# route (Mythic Keystone) before kill 244100 (Sentinel of Winter): 367 forces
+ route keystone 15 spawn 11000591 | reference first hit 326-326 s, 7 forces: Earthwhisper Tender x1
+-route keystone 16 spawn 12195014,12195089,12195090,12195017,12195015,12195009,12195016,12195013,12195020,12195021,12195019,12195003,12195012,12195004,12195007,12195005,12195006,12195000,12195001,12195002,12195010,12195008,12195011 | reference first hit 520-530 s and 8 linked, 94 forces: Curious Yearling x8, Earthwhisper Tender x4, Keen-Eyed Striker x1, Territorial Matriarch x3, Thornclaw Gatherer x7
++route keystone 16 spawn 12195014,12195089,12195090,12195017,12195015,12195009,12195016,12195013,12195020,12195021,12195019,12195012,12195010,12195008,12195011 | reference first hit 520-530 s, 67 forces: Curious Yearling x4, Earthwhisper Tender x2, Keen-Eyed Striker x1, Territorial Matriarch x2, Thornclaw Gatherer x6
+ route keystone 17 spawn 12195027,12195028 | reference first hit 574-574 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+-route keystone 18 spawn 12195047,12195049,12195048,12195041,12195042,12195034,12195031,12195032,12195033,12195035,12195043 | reference first hit 651-653 s and 5 linked, 41 forces: Curious Yearling x4, Frostfang x5, Territorial Matriarch x2
++route keystone 18 spawn 12195041,12195042,12195043,12195047,12195049,12195048 | reference first hit 651-653 s, 23 forces: Curious Yearling x2, Frostfang x3, Territorial Matriarch x1
+ route keystone 19 spawn 12195050,12195051 | reference first hit 656-656 s, 10 forces: Frostfang x2
+ route keystone 20 spawn 12195052,12195057,12195056,12195058,12195065,12195059,12195061,12195060,12195091,12195092 | reference first hit 660-680 s, 93 forces: Avatar of Determination x1, Frigid Mauler x4, Frostfang x3, Glacial Revenant x1, Terra Rumbler x1
+ # The reference's second Bloodlust (679.7 s, after Sated ends) is on this Avatar of Determination pull; its third, at
+@@ -132,10 +132,12 @@
+ route keystone 21 spawn 12195071,12195072,12195077,12195078,12195085,12195086,12195084,12195087 | reference first hit 789-796 s, 120 forces: Avatar of Determination x1, Frigid Mauler x2, Frostfang x2, Glacial Revenant x1, Terra Rumbler x1, The Winter Squall x1
+ route keystone 22 spawn 12195082,12195080,12195083,12195081,12195079 | reference first hit 896-899 s, 33 forces: Frigid Mauler x2, Frostfang x3
+ kill 244100 4587.81 -5210.61 2514 | Sentinel of Winter
+-tip EVERYONE Raging Squall tornadoes wander the arena. Stack up to gather them in one place, then rotate around the room to stay out of their path.
+-tip EVERYONE Move out of the Shattering Frostspike circles; the creatures they spawn leave a snowdrift on death that slows anyone standing in it.
+-tip DAMAGE Kill the Fractured Shivercores quickly and interrupt their Winter's Shroud casts.
+-tip HEALER Glacial Torment is a damage-over-time that the group should dispel; heal the players you cannot dispel. Frozen Tempest and Raging Winter deal steady damage to everyone.
++tip EVERYONE Raging Squall lands where each player stands when the 3 second cast begins, and leaves a wandering tornado there. Stack up before the cast, then walk out of the spot together.
++tip EVERYONE Shattering Frostspike lands 15 yards to the left and the right of the boss and leaves a Fractured Shivercore at each point. A dead Shivercore leaves a Snowdrift, and a Rimeshatter circle within 10 yards of it.
++tip EVERYONE One player stands in each Rimeshatter circle when it ends after 6 seconds; an empty one becomes Rime Detonation, which damages and roots the whole party.
++tip EVERYONE Stand within 10 yards of the boss during Frozen Tempest; a Snowdrift there holds you in place against the wind. Stay out of the blizzard at the arena's edge.
++tip DAMAGE Kill the Fractured Shivercores quickly and interrupt their Winter's Shroud casts: each core casts again as soon as the last cast ends.
++tip HEALER Glacial Torment is a damage-over-time that the group should dispel; heal the players you cannot dispel. Frozen Tempest hits everyone each second for 8 seconds; keep a cooldown for it.
+ 
+ # The snow Ethereal Pyre (gameobject 616428, gossip menu 40088 option 0) returns the party to the hub.
+ use gameobject 616428 gossip 40088 0 from 4583.8 -5181.0 52.2 to 4486.4 -4911.8 13.4 radius 6 | snow Ethereal Pyre, meditate to HubArrival
+@@ -161,10 +163,10 @@
+ # route (Mythic Keystone) before kill 246404 (Nalorakk): 214 forces
+ route keystone 23 spawn 11000468,11000452,11000493 | g67, 19 forces: Ruthless Totemcaller x1, Stormbound Mystic x2
+ route keystone 24 spawn 11000483 | g68 alone (references: first hit 1175 s at +24, 1321 s at +25), 25 forces: Grizzled Warbringer x1
+-route keystone 25 spawn 11000645,11000643,11000644,11000642 | g69 (engaged in 17 of 24 runs), 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+-route keystone 26 spawn 11000470,12197004,12197005,12197006,12197007,11000481,11000482,11000486 | g71 and g72 in one pull (both references), 85 forces: Stormbound Mystic x2, Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Grizzled Warbringer x2
+-route keystone 27 spawn 12190001 | 35 forces: Loa Speaker Nanea x1
+-route keystone 28 spawn 11000460,12197000,12197001,12197002,12197003 | g70 after Nanea (both references: 1403 s at +24, 1597 s at +25), 29 forces: Stormbound Mystic x1, Bonded Beasttamer x2, Loyal Saberfang x2
++route keystone 25 spawn 11000645,11000643,11000644,11000642 | g69 (engaged in 19 of 24 runs), 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
++route keystone 26 spawn 11000460,12197000,12197001,12197002,12197003 | g70, across the causeway (pulled before g71 in the 19 references from +2 to +20; +21 to +25 fight it after Nanea, the +24 party passing it under Shroud of Concealment), 29 forces: Stormbound Mystic x1, Bonded Beasttamer x2, Loyal Saberfang x2
++route keystone 27 spawn 11000470,12197004,12197005,12197006,12197007,11000481,11000482,11000486 | g71 and g72 in one pull (both references), 85 forces: Stormbound Mystic x2, Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Grizzled Warbringer x2
++route keystone 28 spawn 12190001 | 35 forces: Loa Speaker Nanea x1
+ kill 246404 4998.93 -4852.36 2513 | Nalorakk
+ tip EVERYONE Echoing Maul marks three players for 4 seconds; when a mark ends an Echo of Nalorakk appears where the marked player stands and strikes everyone within 8 yards. Carry the mark away from allies and drop it beside the earlier Echoes.
+ tip EVERYONE Stay out of the Echoes' reach: each standing Echo strikes around itself at every later Echoing Maul, and touching one brings Spectral Slash.
+@@ -178,10 +180,30 @@
+ encounter 3207 | The Hoardmonger
+   boss 241812 | The Hoardmonger
+   soak 241812 1234740 radius 2 soakers 1 prefer_low 1234846 areatrigger | Rotten Mushroom: one member touches each mushroom before it bursts (Putrid Burst)
++  tanks each_boss | the party tank holds The Hoardmonger
++  tank_at 241812 4253 -5249 from 100 to 90 | the Bone Pile is the nearest pile at 90 percent
++  tank_at 241812 4258 -5237 from 90 to 70 | the Meat Pile is the nearest unused pile at 70 percent, so the Mushroom Pile is the last
+   raid_cooldown 1234681 from 0 to 10000 | Ravenous Bellow: a 3 s cast, the hit on the whole party and 10 s of bleed; the +24 reference answers the second one with Rallying Cry and Healing Tide Totem
+   raid_cooldown 1235125 from 0 to 10000 | Hearty Bellow: the Meat Pile's bellow, the same hit and bleed; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
+ end
+ 
++# Sentinel of Winter's encounter policy, from the 24 logged runs of docs/evidence/i1903dv. The party tank keeps the boss; the
++# Shivercores are the damage dealers' first targets while they live.
++encounter 3208 | Sentinel of Winter
++  boss 244100 | Sentinel of Winter
++  priority 244759 | Fractured Shivercore
++  soak 244100 1263585 radius 5 soakers 1 areatrigger | Rimeshatter: one member stands in the circle when it ends, else Rime Detonation hits and roots the party
++  soak 244100 1235656 radius 10 soakers 5 at_caster | Frozen Tempest: the party walks into the eye round the boss during the 4 s cast
++  soak 244100 1235656 radius 10 soakers 5 areatrigger | Frozen Tempest: the party stands in the eye for the 8 s of the storm
++  hazard 1235623 cast_spots 1235635 | Raging Squall: an impact where each member stood when the cast began
++  arena 4582 -5210 radius 29 | the floor inside the blizzard's edge (Blizzard's Wrath 1236289 past it)
++  tanks each_boss | the party tank holds the Sentinel
++  tank_at 244100 4606 -5189 from 100 to 0 before 1235623 lead 13000 | Raging Squall on the east floor: its impacts and Snowdrifts stay off the north wall
++  tank_at 244100 4566 -5182.5 from 100 to 0 before 1235783 lead 10000 | Shattering Frostspike at the north wall, facing west along it: one Shivercore lands beside the boss, the other 15 yd south
++  tank_at 244100 4572 -5196.5 from 100 to 0 | between the two Shivercores, off the wall, through Rimeshatter and Frozen Tempest
++  raid_cooldown 1235656 from 0 to 8000 | Frozen Tempest: nine hits on the whole party in the 8 s after the 4 s cast
++end
++
+ # Nalorakk's encounter policy. Mythic and Mythic Keystone: Overwhelming Onslaught sends Zul'jarra behind the tank, where she
+ # raises Defensive Stance; the whole party stands behind her (on the side away from Nalorakk) for the 7 s cast and its three
+ # hits, the tank closest on the line so Nalorakk stops short of her. Forceful Slam then lands where she stands: the tank
+@@ -190,6 +212,7 @@
+   boss 246404 | Nalorakk
+   tanks each_boss | the party tank holds Nalorakk and soaks Forceful Slam
+   cover 246409 from 246404 during 1297792 stand 7 tank 2 arc 35deg | Overwhelming Onslaught: stand behind Zul'jarra's Defensive Stance
++  raid_cooldown 1297792 from 7000 to 11000 | Overwhelming Onslaught: three hits on the whole party, 8, 9 and 10 s after the 7 s cast begins; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
+   tank_soak 246404 1297797 | Forceful Slam lands on Zul'jarra: the tank stands in it
+   arena 4992 -4850 radius 45 | Nalorakk's floor: the tank holds the boss with this centre behind it while Zul'jarra's cover is due, so her leap, the slams and the party's slots stay on the floor
+ end

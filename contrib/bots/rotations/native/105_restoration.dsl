@@ -22,6 +22,7 @@ include _shared/leaving_druid.dsl
 # than named here, and `role == tank` is the same test the deleted switch used.
 include _kits/taunt_peel.dsl
 include _kits/kick.dsl 106839 26
+include _kits/defend_periodic.dsl 22812
 # step 1: 22812 Barkskin
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 22812 10
@@ -61,6 +62,9 @@ include _kits/dispel_assigned.dsl 88423
 # The healer's dispel (Nature's Cure) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(88423) and ready(88423) and in_combat and dispel_target -> cast 88423 dispel_target
+# Soothe 2908 on an enraged enemy: it removes the enrage (Mother's Wrath 1238053 gives a Territorial Matriarch 50 percent damage
+# a stack).
+include _kits/soothe_enrage_healer.dsl 2908 2908
 # Item 1130: Swiftmend first on a member projected at or below 45 percent (instant, the largest single heal at level 22).
 when knows(18562) and ready(18562) -> cast 18562 first(party_members, hp_pct <= 45 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438)))
 # With Lifetreading 1217941 (it replaces the Efflorescence button) Efflorescence grows beneath the Lifebloom target, so

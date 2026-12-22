@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotNavLinks.h"
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
 #include "BotIds.h"
@@ -414,64 +415,57 @@ float BotTravelMgr::WalkBestInUse(BotWalkGauge const& gauge, WalkProgress const&
     return p.PathLeft >= 0.0f ? gauge.BestPath : gauge.BestD3;
 }
 
-bool BotTravelMgr::GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const
+std::size_t BotTravelMgr::PickHopObject(std::vector<HopObject> const& found, uint64 spawnId, float botYd, float rangeYd, bool atSource)
 {
-    if (!bot || !bot->GetMap())
-        return false;
-
-    std::list<GameObject*> gameObjects;
-    bot->GetGameObjectListWithEntryInGrid(gameObjects, entry, PORTAL_SEARCH_RANGE_YD);
-
-    GameObject* nearest = nullptr;
-    float best = 0.0f;
-    for (GameObject* go : gameObjects)
+    std::size_t pick = found.size();
+    for (std::size_t i = 0; i < found.size(); ++i)
     {
-        if (!go || !go->isSpawned())
-            continue;
-
-        float const distance = go->GetDistance(bot);
-        if (!nearest || distance < best)
-        {
-            nearest = go;
-            best = distance;
-        }
+        if (spawnId && found[i].SpawnId == spawnId)
+            return i;
+        if (!spawnId && (pick == found.size() || found[i].SrcYd < found[pick].SrcYd))
+            pick = i;
     }
-
-    if (!nearest)
-        return false;
-
-    pos = WorldLocation(bot->GetMapId(), nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
-    return true;
+    return pick < found.size() && (atSource || botYd + found[pick].SrcYd <= rangeYd) ? pick : found.size();
 }
 
-bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason)
+namespace
 {
+    /// The object of \a live the hop uses (`BotTravelMgr::PickHopObject`), null for none.
+    template <class Object>
+    Object* HopObjectOf(Player const* bot, BotTravelMgr::PlanHop const& hop, std::vector<Object*> const& live)
+    {
+        // A source whose height is unknown is compared in 2D.
+        auto const srcYd = [&hop](WorldObject const* object) { return hop.HasSrcZ ? object->GetExactDist(hop.Src) : object->GetExactDist2d(hop.Src); };
+        std::vector<BotTravelMgr::HopObject> found;
+        for (Object* const object : live)
+            found.push_back({ object->GetSpawnId(), srcYd(object) });
+        std::size_t const pick = BotTravelMgr::PickHopObject(found, hop.SpawnId, srcYd(bot), PORTAL_SEARCH_RANGE_YD,
+            BotTravelMgr::InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ));
+        return pick < live.size() ? live[pick] : nullptr;
+    }
+}
+
+GameObject* BotTravelMgr::FindHopGameObject(Player* bot, PlanHop const& hop) const
+{
+    std::list<GameObject*> found;
+    bot->GetGameObjectListWithEntryInGrid(found, hop.RefId, PORTAL_SEARCH_RANGE_YD);
+    std::vector<GameObject*> live;
+    for (GameObject* const candidate : found)
+        if (candidate && candidate->isSpawned() && candidate->InSamePhase(bot))
+            live.push_back(candidate);
+    return HopObjectOf(bot, hop, live);
+}
+
+bool BotTravelMgr::UsePortal(Player* bot, PlanHop const& hop, std::string& summary, HopFailReason& reason)
+{
+    uint32 const entry = hop.RefId;
     summary.clear();
     reason = HopFailReason::BotState;
 
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
 
-    // The live spawn of the portal entry, nearest the bot. The grid search is
-    // phase-filtered by the core, so a portal the bot cannot see is not found.
-    std::list<GameObject*> gameObjects;
-    bot->GetGameObjectListWithEntryInGrid(gameObjects, entry, PORTAL_SEARCH_RANGE_YD);
-
-    GameObject* portal = nullptr;
-    float nearest = 0.0f;
-    for (GameObject* go : gameObjects)
-    {
-        if (!go || !go->isSpawned())
-            continue;
-
-        float const distance = go->GetDistance(bot);
-        if (!portal || distance < nearest)
-        {
-            portal = go;
-            nearest = distance;
-        }
-    }
-
+    GameObject* const portal = FindHopGameObject(bot, hop);
     if (!portal)
     {
         summary = "no spawned portal (entry " + std::to_string(entry) + ") within "
@@ -1326,7 +1320,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         std::string tried;
         float best = std::numeric_limits<float>::max();
         float bx = 0.0f, by = 0.0f, bz = 0.0f;
-        for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(map->GetId()))
+        for (BotNavLinks::Link const& link : BotNavLinks::Copy(map->GetId()))
         {
             if (link.Kind != "drop")
                 continue;
@@ -2630,7 +2624,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
     // every cast. Combat is bot state: the hop is tried again once the fight is over.
     auto prepareAction = [&](char const* what) -> bool
     {
-        if (bot->IsInCombat())
+        if (bot->IsInCombat() && !hop.InCombat)
         {
             fail(HopFailReason::Combat, std::string("the bot is in combat at the ") + what);
             return false;
@@ -2691,16 +2685,16 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
     {
         std::list<Creature*> found;
         bot->GetCreatureListWithEntryInGrid(found, entry, PORTAL_SEARCH_RANGE_YD);
-        Creature* target = nullptr;
-        float best = 0.0f;
+        std::vector<Creature*> live;
         anyDead = false;
         for (Creature* c : found)
         {
-            if (!c->IsAlive()) { anyDead = true; continue; }
-            float const d = c->GetDistance(hop.Src);
-            if (!target || d < best) { target = c; best = d; }
+            if (c->IsAlive())
+                live.push_back(c);
+            else if (!hop.SpawnId || c->GetSpawnId() == hop.SpawnId)
+                anyDead = true;
         }
-        return target;
+        return HopObjectOf(bot, hop, live);
     };
     // Walk to the hop's creature (kinds 2, 4, 11). nullptr + Walk/Failed outcome when it is not usable yet.
     auto reachCreature = [&](HopOutcome& out) -> Creature*
@@ -2820,7 +2814,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 break;
             auto portalVerdict = [&]() -> HopOutcome
             {
-                if (UsePortal(bot, hop.RefId, summary, reason))
+                if (UsePortal(bot, hop, summary, reason))
                     return HopOutcome::Executed;
                 if (reason == HopFailReason::NoSpawnedObject)
                     if (SpawnData const* row = FindSpawnRowNear(sObjectMgr->GetAllGameObjectData(), hop.RefId, hop.Src, PORTAL_SEARCH_RANGE_YD))
@@ -2833,14 +2827,12 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             WorldLocation target = hop.Src;
             bool haveLive = false;
             if (HorizontalDistance(bot, hop.Src) <= PORTAL_SEARCH_RANGE_YD)
-            {
-                WorldLocation live;
-                if (GetLivePortalPosition(bot, hop.RefId, live))
+                if (GameObject const* const live = FindHopGameObject(bot, hop))
                 {
-                    target = live;
+                    // The object's row can sit beside the edge's coordinate: the walk goes to the object the map holds.
+                    target = WorldLocation(bot->GetMapId(), live->GetPosition());
                     haveLive = true;
                 }
-            }
             // Close to the source and the grid holds no such object: UsePortal names it (no spawned object). Walking on
             // to the edge's exact coordinate would chase a NULL src_z (z = 0) under the map.
             if (!haveLive && InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ))
@@ -2867,6 +2859,8 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 return fail(HopFailReason::NoClickSpell, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' has no npc_spellclick_spells row");
             if (!prepareAction("spellclick"))
                 return HopOutcome::Failed;
+            std::string const clicked = "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' (spawn " + std::to_string(target->GetSpawnId()) + ")";
+            bool const offered = target->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
             // Unit::HandleSpellClick's loop, with its verdict kept: the void overload swallows it.
             bool fit = false, handled = false;
             for (auto const& [entry, info] : clicks)
@@ -2883,10 +2877,13 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             if (target->IsAIEnabled())
                 target->AI()->OnSpellClick(bot, handled);
             if (!fit)
-                return fail(HopFailReason::SpellclickRefused, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "': no spellclick row fits the bot (requirements or conditions)");
-            if (!handled && !bot->IsBeingTeleported())
-                return fail(HopFailReason::CastResult, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "': the spellclick cast was refused");
-            summary = "spellclicked creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' (spell " + std::to_string(hop.SpellId) + ")";
+                return fail(HopFailReason::SpellclickRefused, clicked + ": no spellclick row fits the bot (requirements or conditions)");
+            // The cast is not the only effect of a click: a creature's script can take the click itself (`OnSpellClick`) while
+            // the row's spell has no valid target on a creature, and withdraws the spellclick then.
+            bool const taken = offered && !target->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+            if (!handled && !taken && !bot->IsBeingTeleported())
+                return fail(HopFailReason::CastResult, clicked + ": the spellclick cast was refused");
+            summary = "spellclicked " + clicked + (handled ? "" : ", taken by its script");
             return HopOutcome::Executed;
         }
         case 3:     // walk into an areatrigger
@@ -3011,21 +3008,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 // A gameobject's gossip (the Den of Nalorakk Ethereal Pyre). The spawned object nearest the hop's
                 // source; the bot walks into use range of it, `Use` opens its gossip menu, the option is selected by the
                 // gameobject's guid.
-                GameObject* go = nullptr;
-                float best = 0.0f;
-                std::list<GameObject*> found;
-                bot->GetGameObjectListWithEntryInGrid(found, hop.RefId, PORTAL_SEARCH_RANGE_YD);
-                for (GameObject* candidate : found)
-                {
-                    if (!candidate || !candidate->isSpawned() || !candidate->InSamePhase(bot))
-                        continue;
-                    float const d = candidate->GetDistance(hop.Src);
-                    if (!go || d < best)
-                    {
-                        go = candidate;
-                        best = d;
-                    }
-                }
+                GameObject* const go = FindHopGameObject(bot, hop);
                 if (!go)
                 {
                     if (!InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ))

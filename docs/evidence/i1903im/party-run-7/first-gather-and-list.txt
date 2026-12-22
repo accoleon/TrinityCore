@@ -1,0 +1,93 @@
+reference 26582959, 0-40 s after its first stand: {'party': ('6.48 M/s', '15.1 struck'), 'Brew': ('0.75 M/s', '15.0 struck'), 'Feral': ('2.24 M/s', '14.3 struck'), 'Arms': ('1.74 M/s', '14.6 struck'), 'Outlaw': ('1.62 M/s', '13.9 struck'), 'Resto': ('0.12 M/s', '12.1 struck')}
+
+## first gather
+| party | chosen+beside (reason) | fought (of chosen) | candidates | stand s after key | pack within 8 yd after stand | party M/s | struck | share raw / at equal count | Feral | Arms | Outlaw | Brew | HT/SL first s | Rallying s | dead 60 s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| va | 10+0 (gather_max) | 11 (10) | 2:29.0/inf/0%+ 4p:56.5/inf/0%+ 7p:59.0/inf/2%+ 10p:78.0/inf/6%+ | 16.0 | 13.2 | 3.69 | 9.6 | 0.57/0.85 | 0.52/0.79 | 0.62/0.98 | 0.47/0.73 | 0.74/1.20 | 66.7 | None | 0 |
+| vb | 10+0 (gather_max) | 12 (10) | 2:29.0/inf/0%+ 4p:60.0/inf/0%+ 7p:60.5/inf/2%+ 10p:78.0/inf/5%+ | 17.0 | 11.9 | 4.69 | 10.0 | 0.72/1.03 | 0.67/1.03 | 0.76/1.15 | 0.71/1.03 | 0.73/1.15 | None | None | 0 |
+| vc | 10+0 (gather_max) | 11 (10) | 2:29.0/inf/0%+ 5p:58.0/inf/1%+ 7p:59.0/inf/2%+ 10p:77.5/inf/5%+ | 17.4 | 11.5 | 3.82 | 9.5 | 0.59/0.88 | 0.53/0.82 | 0.54/0.85 | 0.67/1.03 | 0.62/1.01 | None | None | 0 |
+| vd | 10+0 (gather_max) | 9 (9) | 2:29.0/inf/0%+ 5p:58.0/inf/1%+ 7p:59.0/inf/2%+ 10p:77.5/inf/5%+ | 14.4 | 14.2 | 3.49 | 7.3 | 0.54/1.01 | 0.50/0.94 | 0.46/0.89 | 0.60/1.12 | 0.57/1.12 | None | None | 0 |
+| ve | 10+0 (gather_max) | 11 (10) | 2:29.0/inf/0%+ 5p:58.0/inf/1%+ 7p:58.5/inf/2%+ 10p:77.5/inf/5%+ | 15.6 | 17.0 | 3.93 | 9.6 | 0.61/0.89 | 0.52/0.74 | 0.71/1.12 | 0.57/0.86 | 0.63/1.04 | None | 48.2 | 2 |
+| vf | 10+0 (gather_max) | 9 (9) | 2:29.0/inf/0%+ 4p:59.0/inf/0%+ 7p:59.0/inf/2%+ 10p:78.0/inf/5%+ | 18.4 | 10.2 | 3.48 | 6.7 | 0.54/1.08 | 0.49/0.98 | 0.55/1.14 | 0.50/1.04 | 0.61/1.26 | None | None | 0 |
+| wa | 10+0 (gather_max) | 11 (10) | 3p:66.0/inf/1%+ 5p:76.0/inf/5%+ 7p:90.0/inf/10%+ 10p:111.5/inf/17%+ | 17.5 | 11.3 | 3.39 | 7.6 | 0.52/0.95 | 0.57/0.97 | 0.49/0.89 | 0.42/0.73 | 0.65/1.18 | 47.7 | None | 0 |
+| wb | 10+0 (gather_max) | 9 (9) | 2p:70.5/inf/1%+ 5p:73.0/inf/5%+ 7p:90.5/inf/10%+ 10p:112.0/inf/18%+ | 16.1 | 14.7 | 3.16 | 7.8 | 0.49/0.87 | 0.54/0.92 | 0.61/1.12 | 0.20/0.56 | 0.60/1.12 | 42.9 | None | 0 |
+| wc | 10+0 (gather_max) | 13 (10) | 2p:70.5/inf/1%+ 5p:76.0/inf/5%+ 7p:90.5/inf/10%+ 10p:112.0/inf/18%+ | 16.5 | 14.8 | 4.12 | 9.9 | 0.64/0.91 | 0.59/0.85 | 0.70/1.09 | 0.58/0.88 | 0.68/1.09 | 50.2 | None | 0 |
+| wd | 10+0 (gather_max) | 13 (10) | 3p:71.5/inf/1%+ 5p:76.0/inf/5%+ 7p:90.5/inf/10%+ 10p:111.5/inf/17%+ | 17.4 | 15.3 | 4.17 | 9.2 | 0.64/0.98 | 0.66/0.96 | 0.71/1.12 | 0.48/0.75 | 0.73/1.17 | 56.1 | 67.7 | 0 |
+| we | 10+0 (gather_max) | 13 (10) | 3p:70.5/inf/1%+ 5p:76.0/inf/5%+ 7p:90.5/inf/10%+ 10p:112.0/inf/18%+ | 15.2 | 17.2 | 4.11 | 9.6 | 0.63/0.94 | 0.55/0.80 | 0.68/1.06 | 0.68/1.01 | 0.66/1.05 | 38.5 | 60.1 | 0 |
+| wf | 10+0 (gather_max) | 14 (10) | 2p:70.5/inf/1%+ 5p:74.0/inf/5%+ 7p:90.5/inf/10%+ 10p:112.0/inf/18%+ | 17.2 | 13.3 | 3.80 | 10.0 | 0.59/0.84 | 0.50/0.73 | 0.52/0.81 | 0.71/1.02 | 0.71/1.12 | 17.7 | 38.0 | 0 |
+
+### medians by arm
++20 chosen 10 fought 11 stand s 16.5 within 8 yd 12.5 party M/s 3.76 struck 9.5 | share raw/equal: party 0.58/0.95 Brew 0.63/1.14 Feral 0.52/0.88 Arms 0.59/1.05 Outlaw 0.59/1.03 Resto 1.07/1.58 | HT/SL 66.7 RC 48.2 (n=1)
++24 chosen 10 fought 13 stand s 16.8 within 8 yd 14.8 party M/s 3.96 struck 9.4 | share raw/equal: party 0.61/0.92 Brew 0.67/1.12 Feral 0.56/0.88 Arms 0.65/1.07 Outlaw 0.53/0.82 Resto 0.91/1.39 | HT/SL 45.3 RC 60.1 (n=3)
+
+## every stand, 40 s window, by creatures struck by the party (median share raw / at equal count)
+ struck 7-10: 34 gathers; party 0.44/0.73 Brew 0.60/0.98 Feral 0.39/0.58 Arms 0.46/0.82 Outlaw 0.46/0.77 Resto 0.65/1.17
+ struck 10-99: 17 gathers; party 0.55/0.65 Brew 0.66/0.81 Feral 0.46/0.54 Arms 0.58/0.73 Outlaw 0.53/0.68 Resto 0.69/0.99
+ Feral at 7+ struck by the Feral: 43 gathers, struck 8.9, share raw 0.45, at equal count 0.56
+
+## group cooldowns, first three stands
+one of HT/SL ready at stand+60: 12 of 12
+ first HT/SL after a stand: n 24 s 31.8 lost 181 lowest 67 | 15-45 s 10 within 5 s 4 | lowest <=80 20
+ second in the same window: gaps [53.9, 51.8, 50.4] under 20 s 0 ; under 45 s with fewer than 2 at 40% 0
+ deaths with HT or SL ready and 150% lost: 6 [('ve', 0, 55, 'Outlaw', ['HT', 'SL'], 331), ('ve', 0, 57, 'Feral', ['HT', 'SL'], 360), ('wd', 1, 40, 'Feral', ['HT', 'SL'], 211), ('wd', 1, 41, 'Resto', ['HT', 'SL'], 233), ('wd', 1, 55, 'Arms', ['HT', 'SL'], 187), ('we', 2, 59, 'Outlaw', ['SL'], 422)]
+ first gather Rallying Cry pressed in 4 of 12
+
+## hi
+ open_refused role:spell {'healer:108287': 7, 'tank:121253': 11, 'tank:115181': 12, 'melee:1822': 15, 'melee:845': 26, 'melee:441591': 8, 'melee:446035': 3, 'melee:106785': 4, 'melee:107570': 1, 'healer:188443': 14, 'healer:444995': 1, 'melee:22568': 1, 'melee:None': 1}
+ area_hit [('vb', 2342, 'tank', 450763, 'Fractured Shivercore'), ('vd', 1860, 'tank', 1301418, 'Fractured Shivercore'), ('vd', 2115, 'tank', 1301418, 'Fractured Shivercore'), ('vd', 2115, 'tank', 1301418, 'Fractured Shivercore'), ('wd', 357, 'melee', 1306624, 'Spirit of Hunger'), ('wd', 361, 'melee', 1306639, 'Starvation Effigy'), ('we', 638, 'tank', 1301418, 'Starvation Effigy'), ('we', 638, 'tank', 196733, 'Starvation Effigy'), ('we', 639, 'melee', 126664, 'Keen-Eyed Striker'), ('we', 640, 'melee', 1306624, 'Keen-Eyed Striker')]
+  rake 2124 of 2892
+  swipe0 18 of 1936
+## hj
+ bladestorm casts from first stand {'va': [15.3], 'vb': [8.4, 21.7], 'vc': [11.8, 33.9], 'vd': [10.4, 28.9], 've': [11.0, 24.1, 38.1], 'vf': [11.2, 33.5], 'wa': [11.0, 35.2], 'wb': [15.0, 29.4], 'wc': [16.0, 28.3], 'wd': [12.6, 27.6], 'we': [11.2, 21.2, 36.6], 'wf': [16.6, 36.5]}
+ first within 10 s: 1 ; 2+ in 40 s: 11 of 12
+  va {'a': 739, 'res': 'kill', 'dur': 160, 'arms_kdps': 280, 'upg_min': 9.4, 'heroic_min': 9.4, 'ms_min': 9.4, 'totem_in': 3, 'bellows': 4, 'bonespike': {}} bellows6+ []
+  vb {'a': 720, 'res': 'kill', 'dur': 166, 'arms_kdps': 278, 'upg_min': 9.05, 'heroic_min': 9.1, 'ms_min': 10.5, 'totem_in': 2, 'bellows': 4, 'bonespike': {}} bellows6+ []
+  vc {'a': 753, 'res': 'kill', 'dur': 191, 'arms_kdps': 233, 'upg_min': 7.24, 'heroic_min': 6.9, 'ms_min': 8.8, 'totem_in': 2, 'bellows': 5, 'bonespike': {'Brew': 1}} bellows6+ []
+  vd {'a': 553, 'res': 'kill', 'dur': 174, 'arms_kdps': 257, 'upg_min': 9.31, 'heroic_min': 9.3, 'ms_min': 9.3, 'totem_in': 3, 'bellows': 5, 'bonespike': {'Brew': 1}} bellows6+ []
+  ve {'a': 695, 'res': 'kill', 'dur': 178, 'arms_kdps': 239, 'upg_min': 9.46, 'heroic_min': 9.5, 'ms_min': 10.1, 'totem_in': 3, 'bellows': 5, 'bonespike': {'Brew': 1}} bellows6+ []
+  vf {'a': 613, 'res': 'kill', 'dur': 165, 'arms_kdps': 281, 'upg_min': 9.07, 'heroic_min': 9.1, 'ms_min': 10.2, 'totem_in': 2, 'bellows': 4, 'bonespike': {}} bellows6+ []
+  wa {'a': 919, 'res': 'kill', 'dur': 253, 'arms_kdps': 256, 'upg_min': 8.78, 'heroic_min': 8.5, 'ms_min': 9.7, 'totem_in': 4, 'bellows': 7, 'bonespike': {}} bellows6+ [(6, 1, 5, ['RC']), (7, 3, 5, [])]
+  wb {'a': 1135, 'res': 'kill', 'dur': 248, 'arms_kdps': 248, 'upg_min': 7.73, 'heroic_min': 7.7, 'ms_min': 9.9, 'totem_in': 2, 'bellows': 6, 'bonespike': {}} bellows6+ [(6, 1, 5, ['HT'])]
+  wc {'a': 1084, 'res': 'kill', 'dur': 248, 'arms_kdps': 257, 'upg_min': 8.24, 'heroic_min': 8.2, 'ms_min': 10.2, 'totem_in': 5, 'bellows': 6, 'bonespike': {'Brew': 1}} bellows6+ [(6, 1, 5, ['HT'])]
+  wd {'a': 1333, 'res': 'kill', 'dur': 249, 'arms_kdps': 253, 'upg_min': 8.44, 'heroic_min': 8.2, 'ms_min': 9.9, 'totem_in': 2, 'bellows': 6, 'bonespike': {}} bellows6+ [(6, 1, 5, ['HT'])]
+  we {'a': 1474, 'res': 'wipe', 'dur': 302, 'arms_kdps': 224, 'upg_min': 8.73, 'heroic_min': 8.5, 'ms_min': 8.7, 'totem_in': 6, 'bellows': 8, 'bonespike': {'Brew': 1}} bellows6+ [(6, 1, 5, ['HT']), (7, 2, 4, ['RC']), (8, 0, 4, [])]
+  we {'a': 2047, 'res': 'wipe', 'dur': 256, 'arms_kdps': 248, 'upg_min': 10.08, 'heroic_min': 9.8, 'ms_min': 10.1, 'totem_in': 3, 'bellows': 7, 'bonespike': {}} bellows6+ [(6, 1, 5, ['RC']), (7, 2, 5, [])]
+  wf {'a': 1098, 'res': 'kill', 'dur': 249, 'arms_kdps': 270, 'upg_min': 9.9, 'heroic_min': 9.9, 'ms_min': 9.2, 'totem_in': 2, 'bellows': 6, 'bonespike': {}} bellows6+ [(6, 1, 5, ['RC'])]
+ Hoardmonger medians: Arms kdps 256 MS/min 9.9 Heroic/min 9.1 upgrades/min 9.05
+ totem casts -1.2..+2 s of bellows 2+: 39 over 60 bellows
+ bellow 6: 7 pulls; own defensive fired by members (of alive) [(1, 5), (1, 5), (1, 5), (1, 5), (1, 5), (1, 5), (1, 5)] with a raid cooldown 7
+ bellow 7: 3 pulls; own defensive fired by members (of alive) [(3, 5), (2, 4), (2, 5)] with a raid cooldown 1
+ Bonespike 1235129 hits by member over pulls {'Brew': 5}
+## hl
+  va {'first': (15.2, 244941), 'done': 732, 'turned': [(456, 'Arms'), (536, 'Outlaw'), (586, 'Outlaw')], 'bush244941': 15.2, 'e245750': False, 'errands_pre': [(8.4, 'Feral', 244941, 24), (12.4, 'Arms', 244941, 27)]} spirit dead 108.2 feasts by stand+40 []
+  vb {'first': (15.2, 244941), 'done': 714, 'turned': [(570, 'Outlaw'), (614, 'Arms')], 'bush244941': 15.2, 'e245750': False, 'errands_pre': [(8.9, 'Feral', 244941, 24), (12.4, 'Arms', 244941, 26)]} spirit dead 107.3 feasts by stand+40 []
+  vc {'first': (15.5, 244941), 'done': 747, 'turned': [(287, 'Outlaw'), (287, 'Arms')], 'bush244941': 15.5, 'e245750': False, 'errands_pre': [(8.6, 'Arms', 244941, 23), (10.1, 'Feral', 244941, 23), (12.6, 'Arms', 244941, 29)]} spirit dead 137.7 feasts by stand+40 []
+  vd {'first': (15.5, 244941), 'done': 547, 'turned': [], 'bush244941': 15.5, 'e245750': False, 'errands_pre': [(8.7, 'Feral', 244941, 25), (12.7, 'Arms', 244941, 30)]} spirit dead 149.4 feasts by stand+40 []
+  ve {'first': (13.4, 244941), 'done': 689, 'turned': [], 'bush244941': 13.4, 'e245750': False, 'errands_pre': [(8.6, 'Feral', 244941, 34)]} spirit dead 153.3 feasts by stand+40 []
+  vf {'first': (15.9, 244941), 'done': 605, 'turned': [], 'bush244941': 15.9, 'e245750': False, 'errands_pre': [(8.8, 'Arms', 244941, 23), (9.8, 'Feral', 244941, 22), (12.3, 'Arms', 244941, 28)]} spirit dead 116.7 feasts by stand+40 []
+  wa {'first': (321.2, 245638), 'done': 913, 'turned': [], 'bush244941': None, 'e245750': False, 'errands_pre': []} spirit dead 208.3 feasts by stand+40 []
+  wb {'first': (409.3, 245638), 'done': 1129, 'turned': [], 'bush244941': None, 'e245750': False, 'errands_pre': []} spirit dead 269.9 feasts by stand+40 []
+  wc {'first': (251.1, 245638), 'done': 1077, 'turned': [], 'bush244941': None, 'e245750': False, 'errands_pre': []} spirit dead 128.5 feasts by stand+40 []
+  wd {'first': (509.6, 245638), 'done': 1327, 'turned': [(309, 'Arms'), (716, 'Outlaw')], 'bush244941': None, 'e245750': False, 'errands_pre': []} spirit dead 129.4 feasts by stand+40 []
+  we {'first': (964.5, 245638), 'done': 1468, 'turned': [(279, 'Arms'), (476, 'Arms'), (1181, 'Feral')], 'bush244941': None, 'e245750': False, 'errands_pre': []} spirit dead 124.2 feasts by stand+40 []
+  wf {'first': (367.2, 245716), 'done': 1091, 'turned': [(368, 'Arms'), (635, 'Outlaw')], 'bush244941': None, 'e245750': False, 'errands_pre': []} spirit dead 144.7 feasts by stand+40 []
+## hn
+ tank hop s {'va': 3.5, 'vb': 3.5, 'vc': 3.4, 'vd': 3.5, 've': 3.3, 'vf': 3.4, 'wa': 3.7, 'wb': 3.5, 'wc': 3.5, 'wd': 3.4, 'we': 3.5, 'wf': 3.5}
+ chains of 9+: 63 planned tags {'5': 12, '0': 40, 'None': 11} tag rows {'tag': 43, 'tag_cast': 43, 'tagged': 31, 'tag_done': 12} tagger died within 30 s 0
+   va {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [5.0, 9.0, 10.0, 11.0], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   vb {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.7, 8.2, 9.2], 'res': {'tag': 3, 'tag_cast': 3, 'tagged': 2, 'tag_done': 1}, 'tagger_died': False}
+   vc {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.8, 8.3, 9.3], 'res': {'tag': 3, 'tag_cast': 3, 'tagged': 2, 'tag_done': 1}, 'tagger_died': False}
+   vd {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.7, 8.3, 9.3, 10.3], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   ve {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.9, 8.5, 9.5, 10.5], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   vf {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [5.0, 8.5, 9.5, 10.5], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   wa {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.9, 8.3], 'res': {'tag': 2, 'tag_cast': 2, 'tagged': 1, 'tag_done': 1}, 'tagger_died': False}
+   wb {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.9, 8.8, 9.8, 10.8], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   wc {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.9, 9.2, 10.2], 'res': {'tag': 3, 'tag_cast': 3, 'tagged': 2, 'tag_done': 1}, 'tagger_died': False}
+   wd {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.8, 8.3, 9.3, 10.3], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   we {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.9, 9.3, 10.3, 11.3], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+   wf {'t': 8, 'pack': 9, 'tags': 5, 'tagger': 'Outlaw', 'casts': [4.9, 8.4, 9.4, 10.4], 'res': {'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}, 'tagger_died': False}
+ walk back (first gather): speed 4.7 Tiger's Lust in it {}
+## hr/hk
+ begin again within 1 s {}
+ way.round {'back': 47, 'walks_on': 12, 'round': 148, 'clear': 321, 'trail': 168, 'hold': 170, 'errand': 6, 'too_long': 18, 'gave_up': 44, 'into': 15, 'moved': 22, 'target_gone': 5}
+ gate.called {'va': [(0, 'fits')], 'vb': [(0, 'fits')], 'vc': [(0, 'fits')], 'vd': [(0, 'fits')], 've': [(0, 'fits')], 'vf': [(0, 'fits')], 'wa': [(0, 'fits'), (9, 'waits')], 'wb': [(0, 'fits'), (8, 'waits')], 'wc': [(0, 'fits'), (9, 'waits')], 'wd': [(0, 'fits'), (8, 'waits')], 'we': [(0, 'fits'), (9, 'waits')], 'wf': [(0, 'fits'), (9, 'waits')]}

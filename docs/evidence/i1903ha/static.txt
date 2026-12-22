@@ -1,0 +1,182 @@
+$ python3 /home/accoleon/wowmidnight/stacks/active/i1903ha/tree/contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903ha/tree/sql/updates/characters/master)
+exit 0
+$ python3 /home/accoleon/wowmidnight/stacks/active/i1903ha/tree/contrib/bots/rotation-dsl/dslcheck.py
+exit 0
+$ python3 /home/accoleon/wowmidnight/stacks/active/i1903ha/tree/contrib/bots/rotation-dsl/dslcheck.py --check-engine
+check-engine: arity declared on 64 of 221 gate(s)
+check-engine: /home/accoleon/wowmidnight/stacks/active/i1903ha/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4325 literal spell id(s), 3322 class-checked; findings: no-owner 13
+exit 0
+$ python3 tools/tests/rotation-dsl-tree.py
+check-engine: arity declared on 57 of 206 gate(s)
+check-engine: /home/accoleon/wowmidnight/trinitycore/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4104 literal spell id(s), 3172 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+exit 0
+$ python3 tools/tests/dslcheck-pool.py
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+$ python3 tools/tests/dslcheck-siblings.py
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+$ python3 tools/tests/dslview-kits.py
+ok    dslview expands _kits includes
+exit 0
+$ python3 /home/accoleon/wowmidnight/stacks/active/i1903ha/tree/contrib/bots/rotation-dsl/compile_dsl.py --check-spells
+_shared/leaving_death_knight.dsl:9: no-owner 108194: no class skill line, specialization, mastery or talent owns it
+native/105_restoration.dsl:130: no-owner 106785: no class skill line, specialization, mastery or talent owns it
+native/1468_preservation.dsl:91: no-owner 367226: no class skill line, specialization, mastery or talent owns it
+native/253_beast_mastery.dsl:41: no-owner 321530: no class skill line, specialization, mastery or talent owns it
+native/254_marksmanship.dsl:25: no-owner 1264949: no class skill line, specialization, mastery or talent owns it
+native/254_marksmanship.dsl:39: no-owner 2643: no class skill line, specialization, mastery or talent owns it
+native/257_holy.dsl:69: no-owner 204883: no class skill line, specialization, mastery or talent owns it
+native/260_outlaw.dsl:67: no-owner 1224098: no class skill line, specialization, mastery or talent owns it
+native/260_outlaw.dsl:68: no-owner 1224098: no class skill line, specialization, mastery or talent owns it
+native/577_havoc.dsl:38: no-owner 452487: no class skill line, specialization, mastery or talent owns it
+native/577_havoc.dsl:39: no-owner 452497: no class skill line, specialization, mastery or talent owns it
+native/71_arms.dsl:81: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+native/71_arms.dsl:119: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+check-spells: 4325 literal spell id(s), 3322 class-checked; findings: no-owner 13
+exit 0
+$ tools/tests/bot-state-teardown.py --ref slice/i1903ha
+PASS  trinitycore slice/i1903ha: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+exit 0
+$ tools/tests/bot-event-log-schema.py --ref slice/i1903ha
+PASS  fixture: a new column without a bump fails (the tables/indexes in src/server/game/Bots/BotEventLog.cpp changed but BotEventLog::SCHEMA_VERSION is still 3 - bump it in src/server/game/Bots/BotEventLog.h)
+PASS  fixture: a new column with a bump passes (schema changed, SCHEMA_VERSION 3 -> 4)
+PASS  fixture: an index change without a bump fails (the tables/indexes in src/server/game/Bots/BotEventLog.cpp changed but BotEventLog::SCHEMA_VERSION is still 3 - bump it in src/server/game/Bots/BotEventLog.h)
+PASS  fixture: a column added through BOT_TOTALS_COLS without a bump fails (the tables/indexes in src/server/game/Bots/BotEventLog.cpp changed but BotEventLog::SCHEMA_VERSION is still 3 - bump it in src/server/game/Bots/BotEventLog.h)
+PASS  fixture: a column added through BOT_TOTALS_COLS with a bump passes (schema changed, SCHEMA_VERSION 3 -> 4)
+PASS  fixture: an UPDATE-only macro (BOT_TOTALS_SET) change passes (schema unchanged (v3))
+PASS  fixture: a comment/whitespace change passes (schema unchanged (v3))
+PASS  fixture: a bump alone passes (schema unchanged (v4))
+PASS  fixture: no SCHEMA_SQL fails (never a silent pass) (unreadable: no SCHEMA_SQL initializer in src/server/game/Bots/BotEventLog.cpp (fix this guard's parser, never skip it))
+PASS  fixture: two SCHEMA_VERSION definitions fail (unreadable: src/server/game/Bots/BotEventLog.h: expected one 'SCHEMA_VERSION = N;', found 2 (fix this guard's parser, never skip it))
+PASS  fixture: a side without BotEventLog passes (BotEventLog absent on one side - nothing to compare)
+NOTE  bots vs bundle: bundle absent - pair skipped
+PASS  fixture repo: pairs() verdicts {'working tree vs HEAD': False, 'slice/bumped vs merge-base with bots': True, 'slice/unbumped vs merge-base with bots': False}
+PASS  trinitycore working tree vs HEAD: schema unchanged (v8)
+PASS  trinitycore bots vs bundle e35382bde3: schema unchanged (v8)
+PASS  trinitycore slice/i1903bd vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dp vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dq vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dr vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ds vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dt vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903du vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dv vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dw vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dx vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903dy vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ea vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903eb vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ec vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ed vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ee vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ef vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903eg vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903eh vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ei vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ej vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ek vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903el vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903em vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903en vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903eo vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ep vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903eq vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903er vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903es vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903et vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903eu vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ev vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ew vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ex vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ey vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ez vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fa vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fb vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fc vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fd vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fe vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ff vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fg vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fh vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fi vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fj vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fk vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fl vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fm vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fn vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fo vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fp vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fq vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fr vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fs vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ft vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fu vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fv vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fw vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fx vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fy vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903fz vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ga vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gb vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gc vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gd vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gf vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gh vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gi vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gj vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gk vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gl vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gm vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gn vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903go vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gp vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gq vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gr vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gs vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gt vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gu vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gv vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gw vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gx vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gy vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903gz vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903ha vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903hb vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903m vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903q vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918a vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918b vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918c vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918d vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918g vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+exit 0
+$ SRC=tree tools/tests/rotation-dsl-tree.py
+check-engine: arity declared on 64 of 221 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903ha/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4325 literal spell id(s), 3322 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+exit 0
+$ SRC=tree tools/tests/dslcheck-pool.py
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+$ SRC=tree tools/tests/dslcheck-siblings.py
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+$ SRC=tree tools/tests/dslview-kits.py
+ok    dslview expands _kits includes
+exit 0

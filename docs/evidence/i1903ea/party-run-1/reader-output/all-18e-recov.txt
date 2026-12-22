@@ -1,0 +1,15 @@
+way back, s from the death to standing up: battle_res n=26 median 2.2 max 52, res n=49 median 9.2 max 103, entrance n=166 median 6.4 max 187
+no wipe: 32 recoveries, 22 resumed, 3 by the 240 s bound, relocated 0 in 0
+   release  n= 32 median   64.2 max 173
+   arrived  n=  6 median  140.0 max 208
+   resume   n= 22 median   90.9 max 256
+   pull     n= 21 median  100.6 max 265
+wipe: 22 recoveries, 21 resumed, 6 by the 240 s bound, relocated 11 in 1
+   wiped    n= 22 median   38.4 max 161
+   release  n= 22 median  119.8 max 250
+   hold     n= 11 median  182.1 max 212
+   arrived  n= 18 median  178.4 max 225
+   resume   n= 21 median  212.6 max 330
+   pull     n= 20 median  215.2 max 365
+   resume with a relocation: n=1 median 212.6
+   resume without: n=20 median 207.0

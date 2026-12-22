@@ -1,0 +1,19 @@
+Console checks (readers/checks.py and single `bots cast` / `bots aura` lines), one staged bot a spell
+Rewind         Tenqa: 8 hits of 5% (45909, later 45980), the first 5220 ms before the cast: 7 count, 321718. Tick 57909; 321718 x 0.9 / 5 = 57909
+               a player who took nothing: tick 3966 = 0.4 x 3305 x 3
+Desperate P.   Tenqd: maximum 955460 -> 1196175, heal 238865 = 25.0% of 955460
+Vampiric Blood Tenqe: maximum 1489200 -> 1938320, health 595680 -> 1042440: +446760 = 30.0% of 1489200
+Fortifying Brew Tenbrew: 120954 effects 0=265784 1=-20; 451299 absorb 225243 = 12% of 1594704 x 1.1770 (versatility 17.70)
+               Tenmist: 120954 effects 0=220410 1=-30, no 451299; the Stagger was not hit by a real swing
+Vampiric Embr. Tenqd: 24 heals on the injured priest, 1148913 of 2876800 counted damage = 0.399 (0.400)
+Fire Breath    Tenqb, before the rank fix: rank 2 hit 133856 at a tick of 8847; after: 50228 at a tick of 8255 (3 ticks 24765 + first hit 25463;
+               rank 1 alone 20815 to 28907)
+Ray of Frost   Tenqg: 8 ticks 290 ms apart, 35553 (36069 before the target's reduction)
+Living Bomb    Tenfira: the first explosion hits 4 dummies, the bombed one with it; the 3 it spread to explode 1.47 s later, on 4 each, and spread no further
+Tranquility    Tenqi: 21017 to 23272 a target, 10.1992 x 3187 = 32505 reduced beyond 5 targets, not doubled
+Flow of Chi    Tenbrew at 100 / 60 / 20% health: 450574 (5) / 450572 (-5) / 450571 (10)
+
+Offline tests: 745070 assertions in 536 cases pass, 2 cases new
+Boot against the merge's own boot: failed Validate() 52 -> 47, effect mismatches 98 -> 87, none new; no new DBErrors line; no "Missing name"
+wow-sql-migration check: verdict ok; updates row 2026_12_21_24_world_player_spell_scripts_client_data.sql RELEASED
+compile_dsl.py --verify-migrations: all 54 rows; --check-spells: 13 no-owner, as before; dslcheck.py --check-engine agrees

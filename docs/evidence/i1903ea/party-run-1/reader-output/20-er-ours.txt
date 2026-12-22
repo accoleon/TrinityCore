@@ -1,0 +1,6 @@
+$ (cd docs/evidence/i1903er; python3 ours.py r20.sqlite)
+== r20.sqlite
+Bladestorm                 casts  233 ticks [(10, 163), (9, 16), (8, 15), (7, 12), (3, 11), (6, 6)] period p50 472 span p50 4162 span/period p50 8.98
+Spinning Crane Kick (BrM)  casts   18 ticks [(4, 15), (3, 2), (6, 1)] period p50 480 span p50 1443 span/period p50 3.00
+Killing Spree              casts  258 ticks [(8, 191), (7, 28), (3, 11), (4, 11), (5, 10), (6, 5)] period p50 312 span p50 2150 span/period p50 6.97
+exit 0

@@ -540,6 +540,11 @@ void ThreatManager::TauntUpdate()
 
     // taunt aura update also re-evaluates all suppressed states (retail behavior)
     EvaluateSuppressed(true);
+
+    // the owner turns to its taunter at once: the next threat update is up to THREAT_UPDATE_INTERVAL away, long enough
+    // for another swing at the member the taunt was cast for
+    if (!_myThreatListEntries.empty())
+        UpdateVictim();
 }
 
 void ThreatManager::ResetAllThreat()

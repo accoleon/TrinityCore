@@ -34,8 +34,8 @@ class Unit;
 /// beside one (its pull would wake the carried pack), and the route pulls deferred behind the carry because the walk to
 /// them has no way round a waiting creature (they wait until the boss fights the party or dies). The decision is the
 /// run's `Carry` state: the pickers walk past a waiting creature (`BotDungeonMgr::RouteWalksPast` reads `Waits`), the pull
-/// walk (`BotPullApproachOrders`) gathers the carried pulls as one pull once the boss is ready (`ReadyBoss`), and the
-/// members hold their damage on a carried creature the gather drags while it is still far from the boss (`HoldsDamage`).
+/// walk (`BotPullApproachOrders`) gathers the carried pulls as one pull once the boss is ready (`ReadyBoss`) and fights them
+/// at a stand before the boss; the puller pulls the boss with the ones still alive (`BotPrepOrders::UpdateLeftover`).
 /// A waiting creature that fights the party before its boss is ready is named (`pull carry woken`).
 class TC_GAME_API BotCarryOrders
 {
@@ -51,9 +51,8 @@ public:
     static bool HoldsBoss(BotDungeonMgr::Run const& run, Creature const* boss);
     /// The boss of \a entry while the lane decided it can be pulled, null when it waits.
     static Creature* ReadyBoss(Player* tank, BotDungeonMgr::Run const& run, uint32 entry);
-    /// Whether \a bot holds its damage on \a creature: a creature the carry gather drags to its boss, still farther than the
-    /// hold distance from the boss and not attacking \a bot.
-    static bool HoldsDamage(Player* bot, Unit* creature);
+    /// The carry gather of \a run ended with no creature drawn: its boss has no carry, its route pulls are ordinary pulls.
+    static void NothingDrawn(BotDungeonMgr::Run& run, Player* tank);
     /// A member's own walk of \a bot to (\a x, \a y, \a z) (a run back to the party, a nav-link approach) whose navmesh path
     /// passes within the aggro reach of a creature waiting for its carry boss: where to walk first in (\a wx, \a wy, \a wz)
     /// (the path point before the reach, then a rim waypoint round it; where the member stands when no way round is clear),
@@ -63,6 +62,9 @@ public:
     /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
     /// carry (it waits until that boss fights the party or dies). False when the head is on no route pull or is carried.
     static bool Defer(BotDungeonMgr::Run& run, Player* tank, Creature* head, Creature* blocker);
+    /// The party resumes after a death or a wipe: a carry boss that stands alive out of combat has reset, so its carry is
+    /// open again, and the marks of the lost attempt (the hold's clock, the opened gather, the woken creatures) go.
+    static void NoteResume(BotDungeonMgr::Run& run, Player* voice);
 };
 
 #endif // TRINITYCORE_BOT_CARRY_ORDERS_H

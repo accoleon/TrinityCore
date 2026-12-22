@@ -25,6 +25,7 @@
 #include "CellImpl.h"
 #include "GameTime.h"
 #include "GridNotifiers.h"
+#include "Group.h"
 #include "Map.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
@@ -242,6 +243,9 @@ class spell_warr_anger_management_proc : public AuraScript
 
         for (int32 spellId : spellIds)
             GetTarget()->GetSpellHistory()->ModifyCooldown(spellId, cooldownMod);
+
+        TC_LOG_DEBUG("spells.warrior", "Anger Management 152278: {} spell {} spent {} rage, cooldowns {} ms", GetTarget()->GetName(),
+            eventInfo.GetSpellInfo()->Id, rageCost, cooldownMod.count());
     }
 
     void OnProcArms(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
@@ -1818,8 +1822,14 @@ class spell_warr_rallying_cry : public SpellScript
 
     void HandleScript(SpellEffIndex /*effIndex*/)
     {
+        // Outside a raid the spell's own amount counts EFFECT_1 percent more; a talent's addition (Battlefield Commander) does not
+        SpellEffectValue healthPct = GetEffectValue();
+        Group const* group = GetCaster()->ToPlayer()->GetGroup();
+        if (!group || !group->isRaidGroup())
+            healthPct += CalculatePct(GetEffectInfo(EFFECT_0).CalcBaseValue(nullptr, nullptr, 0, -1), GetEffectInfo(EFFECT_1).CalcValue());
+
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
-        args.AddSpellMod(SPELLVALUE_BASE_POINT0, SpellEffectValue(GetHitUnit()->CountPctFromMaxHealth(GetEffectValue())));
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(SpellEffectValue(GetHitUnit()->GetMaxHealth()), healthPct));
 
         GetCaster()->CastSpell(GetHitUnit(), SPELL_WARRIOR_RALLYING_CRY, args);
     }
@@ -2177,11 +2187,16 @@ class spell_warr_ignore_pain : public AuraScript
     {
         canBeRecalculated = false;
         Player const* player = GetUnitOwner()->ToPlayer();
+        // the amount holds what is left of the last cast (AuraEffect::CalculateAmount)
+        SpellEffectValue const fresh = amount - std::max<SpellEffectValue>(aurEff->GetAmount(), 0);
         if (!player || player->GetPrimarySpecialization() != ChrSpecialization::WarriorProtection)
+        {
+            amount = fresh;
             return;
+        }
 
         SpellEffectValue const cap = SpellEffectValue(GetUnitOwner()->CountPctFromMaxHealth(float(GetEffectInfo(EFFECT_3).CalcValue())));
-        amount = std::min(amount + std::max<SpellEffectValue>(aurEff->GetAmount(), 0), std::max(cap, amount));
+        amount = std::min(amount, std::max(cap, fresh));
     }
 
     void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount) const
@@ -3011,22 +3026,30 @@ class spell_warr_protection_12_1_class_set_ravager : public SpellScript
     }
 };
 
-// 1269314 - Master of Warfare: a single-target melee ability the warrior uses (not a triggered strike; the Execute damage
-// 260798 counts) upgrades Slam to Heroic Strike (1269391) by chance, never while the upgrade is up. The chance is not in the
-// spell data (ProcChance 101): SimulationCraft's midnight warrior module rolls it as a pseudo-random distribution averaging
-// 15% (prd::find_constant(0.15): 3.22% times the attempts since the last upgrade).
+// 1269314 - Master of Warfare: a single-target melee ability the warrior uses (of the triggered strikes only the Execute damage
+// 260798 and Unhinged's Mortal Strikes 12294 count) upgrades Slam to Heroic Strike (1269391) by chance, never while the upgrade
+// is up. One use rolls once, on its own target: a second enemy it strikes (Sweeping Strikes) does not roll. The chance is not in
+// the spell data (ProcChance 101): Warcraft Logs shows a pseudo-random distribution averaging 20% a use (5.57% times the uses
+// since the last upgrade).
 class spell_warr_master_of_warfare : public AuraScript
 {
     static constexpr uint32 UPGRADE = 1269391;
     static constexpr uint32 EXECUTE_DAMAGE = 260798;
-    static constexpr float CHANCE_STEP = 3.22f;
+    static constexpr uint32 MORTAL_STRIKE = 12294;
+    static constexpr float CHANCE_STEP = 5.57f;
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Spell const* procSpell = eventInfo.GetProcSpell();
         if (!procSpell || GetTarget()->HasAura(UPGRADE))
             return false;
-        if (procSpell->IsTriggered() && procSpell->GetSpellInfo()->Id != EXECUTE_DAMAGE)
+        uint32 const procId = procSpell->GetSpellInfo()->Id;
+        if (procSpell->IsTriggered() && procId != EXECUTE_DAMAGE && procId != MORTAL_STRIKE)
+            return false;
+        // Cleave and Colossus Smash strike an area.
+        if (procSpell->GetSpellInfo()->IsAffectingArea())
+            return false;
+        if (Unit const* const aimed = procSpell->m_targets.GetUnitTarget(); aimed && aimed != eventInfo.GetActionTarget())
             return false;
         ++_attempts;
         if (!roll_chance(std::min(100.0f, CHANCE_STEP * _attempts)))
@@ -3197,11 +3220,20 @@ class spell_warr_slayers_dominance : public AuraScript
         return ValidateSpellInfo({ SPELL_WARRIOR_SLAYERS_STRIKE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
-    // The target of a Slayer's Strike rolled on \a target: it when it stands in melee reach, else (a Cleave target past
-    // melee reach) the warrior's victim in melee reach, else the nearest enemy attacking the warrior in melee reach, else none.
-    static Unit* StrikeTarget(Unit* actor, Unit* target)
+    static bool IsCleave(ProcEventInfo const& eventInfo)
     {
-        if (target && actor->IsWithinMeleeRange(target))
+        Spell const* const procSpell = eventInfo.GetProcSpell();
+        return procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
+    }
+
+    // The target of a Slayer's Strike rolled on \a target: a Cleave target wherever the Cleave reached it, any other when it
+    // stands in melee reach, else the warrior's victim in melee reach, else the nearest enemy attacking the warrior in melee
+    // reach, else none.
+    static Unit* StrikeTarget(Unit* actor, Unit* target, bool cleave)
+    {
+        if (cleave)
+            return target && target->IsAlive() ? target : nullptr;
+        if (target && target->IsAlive() && actor->IsWithinMeleeRange(target))
             return target;
         Unit* const victim = actor->GetVictim();
         if (victim && victim != target && victim->IsAlive() && actor->IsValidAttackTarget(victim) && actor->IsWithinMeleeRange(victim))
@@ -3222,20 +3254,13 @@ class spell_warr_slayers_dominance : public AuraScript
         Unit* actor = eventInfo.GetActor();
         Unit* target = eventInfo.GetActionTarget();
         Spell const* procSpell = eventInfo.GetProcSpell();
-        bool const cleave = procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
+        bool const cleave = IsCleave(eventInfo);
         if (!actor || !target || target == actor || (!cleave && target != actor->GetVictim()))
             return false;
-        // Slayer's Strike is a melee-range strike (RangeIndex 2) the core refuses past melee reach. A victim the ability reached
-        // from range does not roll. A Cleave target past melee reach (Cleave's cone reaches 8 yd) still rolls, as every Cleave
-        // target does in SimulationCraft's cleave_t, and its strike goes to an enemy in melee reach (`StrikeTarget`); with
-        // no such enemy it does not roll, or its success would start the proc cooldown with a strike that cannot land.
-        if (!StrikeTarget(actor, target))
-        {
-            if (cleave)
-                TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave on {} out of melee reach ({:.1f} yd, reach {:.1f}), no enemy in reach",
-                    actor->GetName(), target->GetName(), actor->GetExactDist(target), actor->GetMeleeRange(target));
+        // A victim another ability reached from range does not roll: Slayer's Strike is a melee-range strike (RangeIndex 2).
+        // Every Cleave target rolls and is struck where the Cleave reached it (its cone reaches 8 yd), as in Warcraft Logs.
+        if (!StrikeTarget(actor, target, cleave))
             return false;
-        }
 
         // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
         // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again. The Arms abilities
@@ -3265,13 +3290,12 @@ class spell_warr_slayers_dominance : public AuraScript
         PreventDefaultAction();
 
         Unit* caster = eventInfo.GetActor();
-        // The strike lands through Bladestorm, whose SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES refuses a triggered spell
-        // outside its ability list unless the cast ignores the caster's aura state.
-        Unit* const strikeTarget = StrikeTarget(caster, eventInfo.GetActionTarget());
+        bool const cleave = IsCleave(eventInfo);
+        Unit* const strikeTarget = StrikeTarget(caster, eventInfo.GetActionTarget(), cleave);
         if (!strikeTarget)
             return;
         SpellCastResult const result = caster->CastSpell(strikeTarget, SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE,
+            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK | (cleave ? TRIGGERED_IGNORE_RANGE : TRIGGERED_NONE)),
             .TriggeringSpell = eventInfo.GetProcSpell()
         });
         if (result != SPELL_CAST_OK)
@@ -3528,39 +3552,43 @@ class spell_warr_recklessness_rampaging_berserker : public AuraScript
 };
 
 // 446035 / 227847 - Bladestorm: Imminent Demise 444769 ("Using Sudden Death accelerates your next Bladestorm, striking 1 additional
-// time (max $445606u). Bladestorm's total duration is unchanged.") Each 445606 stack adds one strike of 50622; the extra strikes are
-// spread evenly over the channel, and the stacks are spent.
+// time (max $445606u). Bladestorm's total duration is unchanged.") Each 445606 stack adds one strike and is spent; the strikes keep an
+// even period over the duration.
 class spell_warr_bladestorm_imminent_demise : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_IMMINENT_DEMISE_BUFF, SPELL_WARRIOR_BLADESTORM_PERIODIC_WHIRLWIND });
+        return ValidateSpellInfo({ SPELL_WARRIOR_IMMINENT_DEMISE_BUFF }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } })
+            && spellInfo->GetEffect(EFFECT_0).ApplyAuraPeriod > 0 && spellInfo->GetMaxDuration() > 0;
     }
 
-    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    int32 BaseStrikes() const
     {
-        Unit* warrior = GetTarget();
-        Aura const* demise = warrior->GetAura(SPELL_WARRIOR_IMMINENT_DEMISE_BUFF);
-        if (!demise)
-            return;
-        uint32 const extra = demise->GetStackAmount();
-        warrior->RemoveAurasDueToSpell(SPELL_WARRIOR_IMMINENT_DEMISE_BUFF);
-        int32 const duration = GetAura()->GetMaxDuration();
-        if (!extra || duration <= 0)
-            return;
-        uint32 const bladestorm = GetId();
-        for (uint32 i = 0; i < extra; ++i)
-            warrior->m_Events.AddEventAtOffset([warrior, bladestorm]()
-            {
-                if (warrior->HasAura(bladestorm, warrior->GetGUID()))
-                    warrior->CastSpell(warrior, SPELL_WARRIOR_BLADESTORM_PERIODIC_WHIRLWIND, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-            }, Milliseconds(duration * (2 * i + 1) / (2 * extra)));
+        return std::max<int32>(1, GetSpellInfo()->GetMaxDuration() / GetSpellInfo()->GetEffect(EFFECT_0).ApplyAuraPeriod);
+    }
+
+    // Runs before the core hastes the period.
+    void CalcPeriodic(AuraEffect const* /*aurEff*/, bool& /*isPeriodic*/, int32& amplitude)
+    {
+        if (!_extra)
+            _extra = GetUnitOwner()->GetAuraCount(SPELL_WARRIOR_IMMINENT_DEMISE_BUFF);
+        amplitude = amplitude * BaseStrikes() / (BaseStrikes() + int32(*_extra));
+    }
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_WARRIOR_IMMINENT_DEMISE_BUFF);
+        TC_LOG_DEBUG("spells.warrior", "Bladestorm: {} strikes every {} ms for {} ms ({} from Imminent Demise)", GetTarget()->GetName(),
+            aurEff->GetPeriod(), GetMaxDuration(), _extra.value_or(0));
     }
 
     void Register() override
     {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_warr_bladestorm_imminent_demise::CalcPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
         AfterEffectApply += AuraEffectApplyFn(spell_warr_bladestorm_imminent_demise::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
+
+    Optional<uint32> _extra;
 };
 
 // 446035 / 227847 - Bladestorm: the strike count Unhinged 386628 reads ("Every $s1 strikes of Bladestorm, you automatically cast a
@@ -3813,15 +3841,20 @@ struct FervorOfBattleSlam
 };
 
 // 845 - Cleave: Fervor of Battle 202316 - "If Cleave or Whirlwind hits $s1 or more targets you also Slam your primary target.
-// This Slam deals $s2% additional damage."
+// This Slam deals $s2% additional damage." While Master of Warfare 1269391 upgrades Slam, that Slam is Heroic Strike 1269383
+// and spends the upgrade (a triggered cast does not proc its charge). The Slam strikes the primary target wherever the
+// Cleave struck it (its cone reaches 8 yd), as in Warcraft Logs; a primary target the Cleave missed leaves it to the nearest enemy struck.
 class spell_warr_fervor_of_battle : public SpellScript
 {
     static constexpr uint32 SPELL_WARRIOR_FERVOR_OF_BATTLE = 202316;
     static constexpr uint32 SPELL_WARRIOR_SLAM = 1464;
+    static constexpr uint32 SPELL_WARRIOR_HEROIC_STRIKE = 1269383;
+    static constexpr uint32 SPELL_WARRIOR_SLAM_UPGRADE = 1269391;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_WARRIOR_FERVOR_OF_BATTLE, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_WARRIOR_SLAM });
+        return ValidateSpellEffect({ { SPELL_WARRIOR_FERVOR_OF_BATTLE, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_WARRIOR_SLAM, SPELL_WARRIOR_HEROIC_STRIKE, SPELL_WARRIOR_SLAM_UPGRADE });
     }
 
     bool Load() override
@@ -3832,6 +3865,17 @@ class spell_warr_fervor_of_battle : public SpellScript
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
         ++_hits;
+        Unit* const warrior = GetCaster();
+        Unit* const struck = GetHitUnit();
+        if (!struck)
+            return;
+        _struck.insert(struck->GetGUID());
+        float const yd = warrior->GetExactDist(struck);
+        if (_nearest.IsEmpty() || yd < _nearestYd)
+        {
+            _nearest = struck->GetGUID();
+            _nearestYd = yd;
+        }
     }
 
     void HandleAfterCast() const
@@ -3845,16 +3889,22 @@ class spell_warr_fervor_of_battle : public SpellScript
         Unit* target = GetExplTargetUnit();
         if (!target || !target->IsAlive() || !warrior->IsValidAttackTarget(target))
             target = warrior->GetVictim();
-        if (!target || !target->IsAlive() || !warrior->IsWithinMeleeRange(target) || !warrior->IsValidAttackTarget(target))
+        if (!target || !target->IsAlive() || !_struck.contains(target->GetGUID()))
+            target = ObjectAccessor::GetUnit(*warrior, _nearest);
+        if (!target || !target->IsAlive() || !warrior->IsValidAttackTarget(target))
             return;
 
-        warrior->CastSpell(target, SPELL_WARRIOR_SLAM, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
+        bool const upgraded = warrior->HasAura(SPELL_WARRIOR_SLAM_UPGRADE);
+        uint32 const slam = upgraded ? SPELL_WARRIOR_HEROIC_STRIKE : SPELL_WARRIOR_SLAM;
+        warrior->CastSpell(target, slam, CastSpellExtraArgsInit{
+            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_RANGE),
             .TriggeringSpell = GetSpell(),
             .CustomArg = FervorOfBattleSlam{ .DamagePct = damagePct->GetAmountAsInt() }
         });
-        TC_LOG_DEBUG("spells.warrior", "Fervor of Battle: {} Cleave hit {} targets -> Slam at {} (+{}%)", warrior->GetName(), _hits,
-            target->GetName(), damagePct->GetAmountAsInt());
+        if (upgraded)
+            warrior->RemoveAurasDueToSpell(SPELL_WARRIOR_SLAM_UPGRADE);
+        TC_LOG_DEBUG("spells.warrior", "Fervor of Battle: {} Cleave hit {} targets -> {} at {} (+{}%)", warrior->GetName(), _hits,
+            slam, target->GetName(), damagePct->GetAmountAsInt());
     }
 
     void Register() override
@@ -3863,6 +3913,9 @@ class spell_warr_fervor_of_battle : public SpellScript
         AfterCast += SpellCastFn(spell_warr_fervor_of_battle::HandleAfterCast);
     }
 
+    GuidSet _struck;
+    ObjectGuid _nearest;
+    float _nearestYd = 0.0f;
     int32 _hits = 0;
 };
 
@@ -3908,7 +3961,7 @@ class spell_warr_cleave_reap_the_storm : public SpellScript
     int32 _hits = 0;
 };
 
-// 1464 - Slam: the Fervor of Battle Slam's damage bonus.
+// 1464 - Slam, 1269383 - Heroic Strike: the Fervor of Battle Slam's damage bonus.
 class spell_warr_fervor_of_battle_slam : public SpellScript
 {
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const

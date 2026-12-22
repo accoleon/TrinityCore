@@ -24,6 +24,8 @@
 namespace lfg
 {
 
+struct LfgProposal;
+
 enum LfgCompatibility
 {
     LFG_COMPATIBILITY_PENDING,

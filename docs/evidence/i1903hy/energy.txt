@@ -1,0 +1,34 @@
+ref n/min 48.7 energy med 90 q10,q90 54.0 120.0 capped 17% gap med 1.00 gaps>1.4: 10.9 s/min {'1.03-1.3': 0.4, '1.3-1.7': 0.9, '1.7-2.5': 2.7, '2.5+': 6.8}
+    Shred 23.0 energy med 87    Rake 4.6 energy med 91    Ferocious Bite 7.6 energy med 99    Ravage 8.7 energy med 88    Rip 3.0 energy med 99.0
+pa n/min 49.7 energy med 99 q10,q90 51.8 202.0 capped 35% gap med 1.01 gaps>1.4: 11.2 s/min {'1.03-1.3': 0.5, '1.3-1.7': 1.8, '1.7-2.5': 3.9, '2.5+': 5.0}
+    Shred 18.4 energy med 88.0    Rake 6.1 energy med 108.0    Ferocious Bite 7.1 energy med 96.5    Ravage 4.1 energy med 97.0    Rip 3.0 energy med 106.0
+pf n/min 47.2 energy med 110.0 q10,q90 69.6 169.0 capped 43% gap med 1.01 gaps>1.4: 13.3 s/min {'1.03-1.3': 0.4, '1.3-1.7': 1.5, '1.7-2.5': 2.9, '2.5+': 8.5}
+    Shred 17.7 energy med 107    Rake 5.2 energy med 107.0    Ferocious Bite 5.2 energy med 113.0    Ravage 5.2 energy med 119.5    Rip 2.6 energy med 104.0
+pd n/min 49.2 energy med 94.5 q10,q90 42.0 120.0 capped 24% gap med 1.01 gaps>1.4: 10.9 s/min {'1.03-1.3': 0.4, '1.3-1.7': 1.5, '1.7-2.5': 2.8, '2.5+': 6.3}
+    Shred 18.9 energy med 75    Rake 5.1 energy med 120.0    Ferocious Bite 6.6 energy med 104    Ravage 5.6 energy med 101    Rip 3.0 energy med 101.0
+pb n/min 46.2 energy med 93.0 q10,q90 41.1 120.0 capped 30% gap med 1.01 gaps>1.4: 13.4 s/min {'1.03-1.3': 0.7, '1.3-1.7': 1.4, '1.7-2.5': 2.4, '2.5+': 9.0}
+    Shred 17.4 energy med 80.0    Rake 5.1 energy med 94.0    Ferocious Bite 4.1 energy med 79.0    Ravage 5.6 energy med 106    Rip 3.0 energy med 106.0
+pc n/min 47.1 energy med 100.0 q10,q90 47.3 280.0 capped 30% gap med 1.01 gaps>1.4: 15.1 s/min {'1.03-1.3': 0.6, '1.3-1.7': 1.5, '1.7-2.5': 0.0, '2.5+': 12.9}
+    Shred 9.4 energy med 88.5    Rake 7.8 energy med 107    Ferocious Bite 10.9 energy med 109    Ravage 3.1 energy med 93.0    Rip 4.7 energy med 96
+pe n/min 48.2 energy med 105.0 q10,q90 40.0 210.0 capped 32% gap med 1.01 gaps>1.4: 12.0 s/min {'1.03-1.3': 0.3, '1.3-1.7': 2.5, '1.7-2.5': 3.7, '2.5+': 5.5}
+    Shred 17.4 energy med 91.0    Rake 4.6 energy med 120    Ferocious Bite 7.6 energy med 109    Ravage 5.1 energy med 105.5    Rip 3.0 energy med 110.5
+ph n/min 49.9 energy med 97.0 q10,q90 41.0 190.0 capped 27% gap med 1.00 gaps>1.4: 9.2 s/min {'1.03-1.3': 0.8, '1.3-1.7': 2.0, '1.7-2.5': 1.2, '2.5+': 5.2}
+    Shred 17.0 energy med 80.5    Rake 4.5 energy med 94.5    Ferocious Bite 10.2 energy med 108.0    Ravage 3.4 energy med 91.5    Rip 2.8 energy med 103
+pg n/min 51.7 energy med 89.0 q10,q90 47.9 120.0 capped 17% gap med 1.01 gaps>1.4: 9.0 s/min {'1.03-1.3': 0.5, '1.3-1.7': 2.3, '1.7-2.5': 2.5, '2.5+': 3.7}
+    Shred 19.8 energy med 85.0    Rake 5.3 energy med 110.0    Ferocious Bite 9.2 energy med 99.0    Ravage 4.6 energy med 84    Rip 2.6 energy med 80.0
+qe n/min 47.5 energy med 103 q10,q90 52.0 190.0 capped 33% gap med 1.01 gaps>1.4: 13.6 s/min {'1.03-1.3': 0.5, '1.3-1.7': 2.4, '1.7-2.5': 3.7, '2.5+': 6.9}
+    Shred 18.0 energy med 98.0    Rake 6.0 energy med 105.5    Ferocious Bite 4.2 energy med 105    Ravage 6.0 energy med 115.0    Rip 3.0 energy med 111
+qb n/min 45.8 energy med 100 q10,q90 46.8 120.0 capped 25% gap med 1.01 gaps>1.4: 15.1 s/min {'1.03-1.3': 0.5, '1.3-1.7': 1.2, '1.7-2.5': 1.7, '2.5+': 11.8}
+    Shred 18.6 energy med 96    Rake 5.1 energy med 109.5    Ferocious Bite 7.7 energy med 92.5    Ravage 3.2 energy med 120    Rip 3.2 energy med 95
+qa n/min 46.4 energy med 104.5 q10,q90 55.5 120.0 capped 32% gap med 1.01 gaps>1.4: 15.1 s/min {'1.03-1.3': 0.5, '1.3-1.7': 0.9, '1.7-2.5': 3.4, '2.5+': 10.3}
+    Shred 15.0 energy med 91.5    Rake 5.6 energy med 108    Ferocious Bite 8.1 energy med 107    Ravage 3.7 energy med 120.0    Rip 3.1 energy med 99
+qd n/min 45.1 energy med 85.5 q10,q90 53.0 120.0 capped 23% gap med 1.01 gaps>1.4: 14.8 s/min {'1.03-1.3': 0.4, '1.3-1.7': 1.8, '1.7-2.5': 0.7, '2.5+': 11.9}
+    Shred 16.0 energy med 79    Rake 5.7 energy med 120    Ferocious Bite 5.1 energy med 86.5    Ravage 6.4 energy med 85.5    Rip 2.5 energy med 77.0
+qc n/min 46.7 energy med 108 q10,q90 44.4 120.0 capped 36% gap med 1.01 gaps>1.4: 14.1 s/min {'1.03-1.3': 0.5, '1.3-1.7': 1.6, '1.7-2.5': 2.7, '2.5+': 9.3}
+    Shred 17.9 energy med 94    Rake 5.1 energy med 115.0    Ferocious Bite 6.6 energy med 111    Ravage 4.6 energy med 114    Rip 2.5 energy med 111
+qf n/min 45.1 energy med 96.5 q10,q90 40.9 123.0 capped 32% gap med 1.00 gaps>1.4: 14.8 s/min {'1.03-1.3': 0.5, '1.3-1.7': 0.9, '1.7-2.5': 1.5, '2.5+': 11.9}
+    Shred 15.3 energy med 81.5    Rake 4.6 energy med 100    Ferocious Bite 9.2 energy med 119.5    Ravage 4.1 energy med 94.0    Rip 3.0 energy med 88.5
+qh n/min 48.7 energy med 105 q10,q90 52.2 120.0 capped 33% gap med 1.01 gaps>1.4: 12.0 s/min {'1.03-1.3': 0.7, '1.3-1.7': 1.6, '1.7-2.5': 1.8, '2.5+': 7.9}
+    Shred 17.4 energy med 98.0    Rake 5.6 energy med 114    Ferocious Bite 7.6 energy med 105    Ravage 4.6 energy med 120    Rip 3.0 energy med 108.0
+qg n/min 44.1 energy med 78 q10,q90 25.0 120.0 capped 26% gap med 1.01 gaps>1.4: 15.3 s/min {'1.03-1.3': 0.0, '1.3-1.7': 2.2, '1.7-2.5': 6.8, '2.5+': 6.3}
+    Shred 17.9 energy med 75    Rake 4.8 energy med 95    Ferocious Bite 6.5 energy med 120.0    Ravage 4.8 energy med 52    Rip 3.2 energy med 59.5

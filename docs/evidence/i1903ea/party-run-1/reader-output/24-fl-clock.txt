@@ -1,0 +1,4 @@
+$ (cd docs/evidence/i1903fl; python3 after_clock.py ours r24.sqlite 50 --level 24)
+| run | part | begins s | s | nobody fights | fight | 1 alive s / M a s | 2 | 3-4 | 5-7 | 8+ | damage M |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+exit 0

@@ -413,6 +413,22 @@ public:
         /// prisoners line the corridor the guide's first step walks through.
         /// 0 pulls nothing on the way.
         float WalkClearRange = 0.0f; // Bot.Dungeon.WalkClearRange
+        /// In a keystone run the tank walks to the next pull once the rest of the pack dies within this many seconds
+        /// (`BotDungeonPrepRules::LeavesLeftover`). 0: only once every creature is dead.
+        float WalkOnLeftoverSeconds = 0.0f; // Bot.Dungeon.WalkOnLeftoverSeconds
+        /// In a keystone run the tank brings the next route pull to the fight while it stands within this many yards of it and
+        /// the two together are projected to be survived (`BotGatherCapacity::FitsBeside`). 0: one pull after another.
+        float OverlapPullYards = 0.0f; // Bot.Dungeon.OverlapPullYards
+        /// In a keystone run a gather holds at most this many creatures, the ones still fought counted by the share of
+        /// their health; its first pull is always taken. 0: no bound. A run's own value (`.bots dungeon gathermax`) wins.
+        uint32 GatherMaxCreatures = 0; // Bot.Dungeon.GatherMaxCreatures
+        /// Whether the fights move the entries' damage rows (`bot_gather_incoming`). false: they stay as loaded, so waves of parties compare.
+        bool GatherLearn = true; // Bot.Dungeon.GatherLearn
+        /// A keystone run's route follows its enemy forces (`BotForcesOrders`): a pack off the route is added when the forces fall
+        /// short.
+        bool KeystoneForces = false; // Bot.Dungeon.KeystoneForces
+        /// With `KeystoneForces`: a pack of the route is left standing when the forces are too many.
+        bool ForcesLeaveOut = false; // Bot.Dungeon.ForcesLeaveOut
         /// --- the wipe cascade ----------------------------------
         ///
         /// The reference's own tuning, ported as defaults (its wipe pair is hardcoded):

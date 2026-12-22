@@ -1,0 +1,35 @@
+fitted walk speed 5.3 yd/s; fitted seconds +20 {'bush': 23, 'spirit': 44, 'pack': 88, 'mana': 23, 'last': 25, 'cast': 5} +24 {'bush': 32, 'spirit': 67, 'pack': 63, 'mana': 12, 'last': 24, 'cast': 3}
+
+the model on the recorded stops, without deaths, other creatures and stands: party, recorded, model, difference
+ta fit   322 326 +4
+tb fit   343 340 -3
+tc fit   261 248 -13
+td judge 313 342 +29
+te judge 279 289 +10
+tf judge 224 280 +56
+ua fit   283 285 +2
+ub fit   338 340 +2
+uc fit   301 300 -1
+ud judge 420 361 -59
+ue judge 296 282 -14
+uf judge 356 335 -21
+judging parties: mean absolute difference 31 s, largest 59
+
+recorded seconds and the new rules: party | recorded | bush at the start: fast - slow | bush late: fast - slow
+fast: the carried pack goes into the boss and nothing else happens; slow: the pack is fought in front of the boss and the party's recorded deaths, other fights and stands stay
+ta fit   | 323 | 142 - 231 (saves 92 to 181) | 227 - 316 (saves 7 to 96)
+tb fit   | 353 | 163 - 261 (saves 92 to 190) | 248 - 346 (saves 7 to 105)
+tc fit   | 621 | 204 - 652 (saves -31 to 417) | 290 - 738 (saves -117 to 331)
+td judge | 379 | 165 - 319 (saves 60 to 214) | 250 - 404 (saves -25 to 129)
+te judge | 426 | 163 - 398 (saves 28 to 263) | 249 - 484 (saves -58 to 177)
+tf judge | 289 | 153 - 306 (saves -17 to 136) | 238 - 391 (saves -102 to 51)
+ua fit   | 379 | 174 - 333 (saves 46 to 205) | 268 - 427 (saves -48 to 111)
+ub fit   | 420 | 177 - 322 (saves 98 to 243) | 271 - 416 (saves 4 to 149)
+uc fit   | 390 | 175 - 327 (saves 63 to 215) | 269 - 421 (saves -31 to 121)
+ud judge | 747 | 171 - 561 (saves 186 to 576) | 265 - 655 (saves 92 to 482)
+ue judge | 460 | 164 - 391 (saves 69 to 296) | 258 - 485 (saves -25 to 202)
+uf judge | 572 | 187 - 466 (saves 106 to 385) | 281 - 560 (saves 12 to 291)
+bush at the start | fit | saved, slow bound: -31 to 98, median 77 | fast bound: 181 to 417, median 210
+bush late | fit | saved, slow bound: -117 to 7, median -14 | fast bound: 96 to 331, median 116
+bush at the start | judge | saved, slow bound: -17 to 186, median 65 | fast bound: 136 to 576, median 279
+bush late | judge | saved, slow bound: -102 to 92, median -25 | fast bound: 51 to 482, median 190

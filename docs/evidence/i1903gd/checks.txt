@@ -1,0 +1,57 @@
+Build and boot: running revision ok: i1903gd runs 4f665dd0dcbd (later commits are evidence).
+
+$ observe i1903gd check docs/evidence/i1903gd/rows.check
+check: 5 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903fs/rows.check
+check: 3 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903fj/boot.check
+check: 4 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903fc/boot.check
+check: 4 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/fifteenth-round.check
+check: 5 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/fourteenth-round.check
+check: 7 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/thirteenth-round.check
+check: 12 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/twelfth-round.check
+check: 7 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/tenth-round.check
+check: 5 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/ninth-round.check
+check: 6 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903ea/sixth-round.check
+FAIL  8  db  0 >= 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+check: 8 passed, 1 failed
+$ observe i1903gd check docs/evidence/i1903ev/boot.check
+check: 3 passed, 0 failed
+$ observe i1903gd check docs/evidence/i1903dp/passives.check
+check: 9 passed, 0 failed
+
+offline tests
+All tests passed (738456 assertions in 546 test cases)
+
+SQL check
+world files=905 applied=905 pending=0 newest=2026_12_21_21_world_spell_proc_stacks_and_charges.sql
+characters files=362 applied=362 pending=0 newest=2026_12_21_10_characters_bot_walk_pace.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903gd/tree/sql/updates/characters/master)
+check-spells: 4272 literal spell id(s), 3286 class-checked; findings: no-owner 13
+rotation-dsl-tree exit 0
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+dslcheck-pool exit 0
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+dslcheck-siblings exit 0
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+dslview-kits exit 0
+ok    dslview expands _kits includes
+PASS  trinitycore slice/i1903gd: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+PASS  trinitycore slice/i1903gd vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+$ dberrors.sh <merged tree, first boot> <this tree, last boot>
+lines: 4673 / 4660; kinds only in the second: 0

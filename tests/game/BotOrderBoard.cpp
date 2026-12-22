@@ -421,3 +421,65 @@ TEST_CASE("Order board: a tactic stun order is never withheld because of a kick 
     REQUIRE(plan[0].Bot == Stunner);
     REQUIRE(plan[0].Party == Party);
 }
+
+TEST_CASE("BotOrder: a preparation order makes no bot busy for another kind", "[bots][orderboard]")
+{
+    BotOrder::Board board;
+    BotOrder::Order order;
+    order.Kind = BotOrder::OrderKind::Prep;
+    order.Bot = Tank;
+    order.Party = Party;
+    order.Prep.Step = BotOrder::PrepStep::Hold;
+    order.Prep.Detail = "conjure";
+    BotOrder::Order& issued = board.Issue(order, Now);
+    REQUIRE(issued.State == BotOrder::OrderState::Issued);
+    REQUIRE(board.Ack(issued.Id, BotOrder::Reason::None, Now));
+    REQUIRE_FALSE(BotOrder::BusyForOtherKind(board, Tank, BotOrder::OrderKind::GroupCooldown));
+    REQUIRE(std::string(BotOrder::KindName(order.Kind)) == "prep");
+    REQUIRE(std::string(BotOrder::PrepStepName(order.Prep.Step)) == "hold");
+}
+
+TEST_CASE("BotOrder: a crossing order makes no bot busy for another kind", "[bots][orderboard]")
+{
+    BotOrder::Board board;
+    BotOrder::Order order;
+    order.Kind = BotOrder::OrderKind::Cross;
+    order.Bot = Tank;
+    order.Party = Party;
+    order.Cross.Step = BotOrder::CrossStep::Hop;
+    BotOrder::Order& issued = board.Issue(order, Now);
+    REQUIRE(board.Ack(issued.Id, BotOrder::Reason::None, Now));
+    REQUIRE_FALSE(BotOrder::BusyForOtherKind(board, Tank, BotOrder::OrderKind::GroupCooldown));
+    REQUIRE(std::string(BotOrder::KindName(order.Kind)) == "cross");
+    REQUIRE(std::string(BotOrder::CrossStepName(order.Cross.Step)) == "hop");
+}
+
+TEST_CASE("BotOrder: a dungeon gate order makes no bot busy for another kind", "[bots][orderboard]")
+{
+    BotOrder::Board board;
+    BotOrder::Order order;
+    order.Kind = BotOrder::OrderKind::Gate;
+    order.Bot = Tank;
+    order.Party = Party;
+    order.Gate.Step = BotOrder::GateStep::Use;
+    BotOrder::Order& issued = board.Issue(order, Now);
+    REQUIRE(board.Ack(issued.Id, BotOrder::Reason::None, Now));
+    REQUIRE_FALSE(BotOrder::BusyForOtherKind(board, Tank, BotOrder::OrderKind::GroupCooldown));
+    REQUIRE(std::string(BotOrder::KindName(order.Kind)) == "gate");
+    REQUIRE(std::string(BotOrder::GateStepName(order.Gate.Step)) == "use");
+}
+
+TEST_CASE("BotOrder: a pull chain order makes no bot busy for another kind", "[bots][orderboard]")
+{
+    BotOrder::Board board;
+    BotOrder::Order order;
+    order.Kind = BotOrder::OrderKind::PullChain;
+    order.Bot = Tank;
+    order.Party = Party;
+    order.Chain.Step = BotOrder::ChainStep::Tag;
+    BotOrder::Order& issued = board.Issue(order, Now);
+    REQUIRE(board.Ack(issued.Id, BotOrder::Reason::None, Now));
+    REQUIRE_FALSE(BotOrder::BusyForOtherKind(board, Tank, BotOrder::OrderKind::GroupCooldown));
+    REQUIRE(std::string(BotOrder::KindName(order.Kind)) == "pull_chain");
+    REQUIRE(std::string(BotOrder::ChainStepName(order.Chain.Step)) == "tag");
+}

@@ -1,0 +1,233 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_PULL_CHAIN_RULES_H
+#define TRINITYCORE_BOT_PULL_CHAIN_RULES_H
+
+#include "Define.h"
+#include <algorithm>
+#include <limits>
+
+/// The pull chain lane's decisions on plain values (`BotPullChainOrders`): where the members wait while the puller draws,
+/// what the tagger does next, whom the gather moves, and when an order of the lane is over.
+namespace BotPullChainRules
+{
+    /// The gather's trail: a point every 3 yd of the tank's walk; the members wait at the newest point at least 12 yd
+    /// behind the tank, re-chosen every 500 ms.
+    constexpr float TRAIL_STEP_YD = 3.0f;
+    constexpr float TRAIL_BACK_YD = 12.0f;
+    constexpr uint32 WAIT_PICK_MS = 500;
+    /// The bound of a chained gather, and of a carry gather (the draws and the walk to the stand before the boss); the members stay the
+    /// gather's this much longer.
+    constexpr uint32 GATHER_MS = 45000;
+    constexpr uint32 CARRY_GATHER_MS = 90000;
+    constexpr uint32 GATHER_GRACE_MS = 5000;
+    /// The members' wait radius round a chained pull's wait point.
+    constexpr float MEMBER_YD = 6.0f;
+    /// The members walk up the gather's trail in steps of 8 yd.
+    constexpr float WALK_STEP_YD = 8.0f;
+    /// The members keep their wait point while the tank stands within this of it and the point stays clear: they stand
+    /// (a healer casts) while the tank draws nearby, and walk up the trail only when it leaves their reach.
+    constexpr float WAIT_KEEP_YD = 24.0f;
+    /// A creature fighting the party within this of the wait point is in the members' fight: the melee members walk to it
+    /// and fight it while the tank draws the next legs (the tank fights within `WAIT_KEEP_YD` of the point).
+    constexpr float FIGHT_YD = 26.0f;
+    /// The gather's stand at the puller: the members stand at a trail point this far behind it (a healer in reach, the melee
+    /// members a step from the pack the puller holds).
+    constexpr float STAND_BACK_YD = 8.0f;
+    /// The wait point is the stand's spot when it lies within this of it.
+    constexpr float SAME_SPOT_YD = 0.5f;
+    /// A creature this near the tank is on it.
+    constexpr float COMPACT_NEAR_YD = 5.0f;
+    /// A coming creature farther than this is still walking in: the stand's steps do not wait for it.
+    constexpr float STRAGGLER_YD = 15.0f;
+
+    /// Whether the tank's compacting step draws in a coming creature \a yd away. One that reaches the tank with its swing
+    /// (\a reaches) stops there: a large creature stands farther than `COMPACT_NEAR_YD`, and steps away from it only lead the
+    /// tank off its damage dealers.
+    constexpr bool Straggles(float yd, bool reaches) { return yd > COMPACT_NEAR_YD && yd <= STRAGGLER_YD && !reaches; }
+    /// A tagger gives a tag creature up when it has walked to it this long without drawing it.
+    constexpr uint32 TAG_MS = 15000;
+    /// A tagger with a ranged tag stands this far inside the spell's range of the tag creature to cast it.
+    constexpr float TAG_RANGE_MARGIN_YD = 4.0f;
+    /// A ranged tagger the creatures it drew already attack tags the next pack while its health is at least this.
+    constexpr float TAG_ATTACKED_HP_PCT = 50.0f;
+
+    /// Where a run's chained pull stands.
+    struct Phase
+    {
+        bool Gathering = false;     // the puller draws the packs or brings them to the stand
+        bool Fighting = false;      // the party fights the gathered pack
+        bool Wipe = false;
+        bool Ending = false;
+    };
+
+    /// The gather is under way in a run that goes on.
+    constexpr bool Draws(Phase const& phase) { return phase.Gathering && !phase.Wipe && !phase.Ending; }
+    /// The chain is gathered or fought in a run that goes on.
+    constexpr bool Lasts(Phase const& phase) { return (phase.Gathering || phase.Fighting) && !phase.Wipe && !phase.Ending; }
+    /// A member other than the tank damages the pack's healthiest creature first.
+    constexpr bool Focuses(Phase const& phase, bool tank, bool packEmpty) { return Lasts(phase) && !tank && !packEmpty; }
+    /// The pack stacks on the tank: from the stand's start (\a standAtMs, 0: not reached) to the fight's end.
+    constexpr bool Stacks(Phase const& phase, uint32 standAtMs) { return standAtMs && Lasts(phase); }
+    /// The gathered pack is the party's fight once the gather ends.
+    constexpr bool FightsAfter(Phase const& phase, bool tankAlive) { return !phase.Wipe && !phase.Ending && tankAlive; }
+
+    /// The gather moves the member: not the tank, a pack is committed, and the gather is within its bound and the grace after it.
+    constexpr bool OwnsMember(Phase const& phase, bool tank, bool packEmpty, uint32 sinceMs, bool carry)
+    {
+        return Draws(phase) && !tank && !packEmpty && sinceMs <= (carry ? CARRY_GATHER_MS : GATHER_MS) + GATHER_GRACE_MS;
+    }
+
+    // ---- the wait point ---------------------------------------------------------------------------------------------
+
+    /// The members' stop point keeps this far from the nearest creature of the gather that does not fight yet: its notice radius
+    /// and the members' wait radius.
+    constexpr float STOP_CLEAR_YD = 20.0f + MEMBER_YD;
+    /// The gather's stop point is the pull's hold spot, else the place the tank begins from: a hold spot at the pack itself is a
+    /// place to fight, and members sent there before the pack is drawn walk into it alone. Yards to the nearest undrawn creature.
+    constexpr bool StopsAtHoldSpot(float spotPackYd, float tankPackYd) { return spotPackYd >= STOP_CLEAR_YD || spotPackYd >= tankPackYd; }
+    /// Until the tank's trail has its first point the members wait at the stop point; a `Party` stand has its own point.
+    constexpr bool WaitsAtStop(bool partyStand, bool trailEmpty) { return !partyStand && trailEmpty; }
+    constexpr bool AddsTrailPoint(float lastPointYd) { return lastPointYd >= TRAIL_STEP_YD; }
+    /// The wait point is looked at again (\a waitMs 0: never yet).
+    constexpr bool PicksWait(uint32 waitMs, uint32 sinceMs) { return !waitMs || sinceMs >= WAIT_PICK_MS; }
+    /// The tank is near enough to the wait point for the members to keep it, if it stands clear.
+    constexpr bool WaitInReach(float tankYd) { return tankYd <= WAIT_KEEP_YD; }
+
+    /// The newest of the trail's points from \a first on that lies at least \a backYd from the tank and stands clear;
+    /// \a count when none does. \a clear is asked only of points far enough back.
+    template<typename YardsOf, typename ClearOf>
+    constexpr uint32 NewestClear(uint32 count, uint32 first, float backYd, YardsOf&& yardsOf, ClearOf&& clear)
+    {
+        for (uint32 i = count; i-- > first;)
+            if (yardsOf(i) >= backYd && clear(i))
+                return i;
+        return count;
+    }
+
+    /// A member nearer the stand than the shared wait point by more than its radius left for the stand: it does not turn back.
+    constexpr bool StaysAhead(float standYd, float waitStandYd) { return standYd + MEMBER_YD < waitStandYd; }
+    /// A member on its way to the stand stops this far outside the reach of a creature the puller has still to draw.
+    constexpr float UNDRAWN_KEEP_YD = 8.0f;
+    constexpr bool StopsShort(float creatureYd, float reachYd) { return creatureYd <= reachYd + UNDRAWN_KEEP_YD; }
+    /// The members already wait at the stand's spot.
+    constexpr bool AtStandSpot(float waitToStandYd) { return waitToStandYd < SAME_SPOT_YD; }
+
+    /// The trail point a member walks to next on its way to the wait point \a waitIdx: from the point nearest it, the first
+    /// one a step away; \a count: the wait point itself (no trail, the trail's end is in reach, or the member, \a waitYd from
+    /// the wait point, is nearer it than that end is, \a endToWaitYd: a `Party` stand's spot lies off the trail).
+    template<typename YardsOf>
+    constexpr uint32 NextTrailPoint(uint32 count, uint32 waitIdx, float waitYd, float endToWaitYd, YardsOf&& yardsOf)
+    {
+        if (!count || waitYd < endToWaitYd)
+            return count;
+        uint32 const last = std::min(waitIdx, count - 1);
+        uint32 k = 0;
+        float best = std::numeric_limits<float>::max();
+        for (uint32 i = 0; i <= last; ++i)
+            if (float const yd = yardsOf(i); yd < best)
+            {
+                best = yd;
+                k = i;
+            }
+        while (k < last && yardsOf(k) < WALK_STEP_YD)
+            ++k;
+        return k == last && yardsOf(k) < WALK_STEP_YD ? count : k;
+    }
+
+    constexpr bool AtWait(float waitYd) { return waitYd <= MEMBER_YD; }
+    constexpr bool InMembersFight(float creatureToWaitYd) { return creatureToWaitYd <= FIGHT_YD; }
+    /// A melee member's fight inside the members' reach places it; the tagger walks to the stand first.
+    constexpr bool FightPlaces(bool tagger, float waitYd) { return !tagger || AtWait(waitYd); }
+
+    /// What the wait asks of the member's feet: walk to the point, stop following or chasing, or nothing.
+    enum class WaitMove : uint8 { Walk, Settle, Stand };
+    constexpr WaitMove WaitMoveOf(float waitYd, bool chasesOrFollows)
+    {
+        return !AtWait(waitYd) ? WaitMove::Walk : chasesOrFollows ? WaitMove::Settle : WaitMove::Stand;
+    }
+
+    // ---- the tagger -------------------------------------------------------------------------------------------------
+
+    /// The tagger is away from the stand with the packs it tagged.
+    constexpr bool TagsAway(Phase const& phase, bool tagger, float waitYd) { return Draws(phase) && tagger && !AtWait(waitYd); }
+
+    /// `Handback`: the creatures it drew attack the tagger, so the packs left go back to the puller. `Start`: a new tag
+    /// creature. `GiveUp`: the creature did not join in time.
+    enum class TagCall : uint8 { Handback, Start, GiveUp, GoOn };
+
+    /// \a same: the tag creature is the one it walks to already, for \a sinceMs. \a tagged: it walked to another before.
+    constexpr TagCall TagCallOf(bool same, bool tagged, bool attacked, bool ranged, float healthPct, uint32 sinceMs)
+    {
+        if (same)
+            return sinceMs >= TAG_MS ? TagCall::GiveUp : TagCall::GoOn;
+        return tagged && attacked && (!ranged || healthPct < TAG_ATTACKED_HP_PCT) ? TagCall::Handback : TagCall::Start;
+    }
+
+    /// The guide's tag creatures go with the place of its stand: a stand moved farther than this has none.
+    constexpr float TAGS_KEEP_YD = 30.0f;
+    constexpr bool KeepsTags(float standMovedYd) { return standMovedYd <= TAGS_KEEP_YD; }
+    /// Once the puller walks back, a tag still goes ahead when the tagger brings its pack to the stand no later than this
+    /// after the puller.
+    constexpr float TAG_LATE_SEC = 5.0f;
+    /// Once the stand began, a tag the tagger already walks to is still cast when it stands in range within this.
+    constexpr float TAG_LANDS_SEC = 2.0f;
+    constexpr bool TagLands(float toTagYd, float speed) { return toTagYd <= TAG_LANDS_SEC * std::max(1.0f, speed); }
+    /// \a toTagYd: the tagger's walk to where it casts; \a tagStandYd: from the creature to the stand; \a pullerStandYd: the
+    /// puller's way left to the stand. Speeds in yards a second.
+    constexpr bool TagsLate(float toTagYd, float tagStandYd, float speed, float pullerStandYd, float pullerSpeed)
+    {
+        return (toTagYd + tagStandYd) / std::max(1.0f, speed) <= pullerStandYd / std::max(1.0f, pullerSpeed) + TAG_LATE_SEC;
+    }
+
+    constexpr float TagRange(float spellRangeYd) { return std::max(5.0f, spellRangeYd - TAG_RANGE_MARGIN_YD); }
+    /// The walk to the tag creature is given again when none is under way or the creature is new.
+    constexpr bool WalksToTag(bool walking, bool started) { return !walking || started; }
+
+    // ---- the pack at the gather's end -------------------------------------------------------------------------------
+
+    /// A living creature of the chain that never joined leaves the pack; a later pull takes it.
+    constexpr bool LeavesPack(bool alive, bool fights) { return alive && !fights; }
+    /// A living creature that attacks a member joins it.
+    constexpr bool JoinsPack(bool playerControlled, bool alive, bool known) { return !playerControlled && alive && !known; }
+
+    // ---- the orders -------------------------------------------------------------------------------------------------
+
+    enum class Order : uint8 { Tag, Wait, Stack };
+    /// `Done`: the member did what it was told; `Over`: the chain no longer needs it.
+    enum class OrderEnd : uint8 { Open, Done, Over };
+
+    /// How an order of the gather that began with it (\a sameChain) stands. \a tagStands: the tagger still goes for the
+    /// order's creature; \a tagJoined: that creature fights the party or is dead; \a atWait: the member stood at its wait point.
+    constexpr OrderEnd EndOf(Order order, Phase const& phase, bool sameChain, uint32 standAtMs, bool tagStands, bool tagJoined, bool atWait)
+    {
+        bool const goesOn = sameChain && !phase.Wipe && !phase.Ending;
+        switch (order)
+        {
+            case Order::Tag:
+                return goesOn && phase.Gathering && tagStands ? OrderEnd::Open : tagJoined ? OrderEnd::Done : OrderEnd::Over;
+            case Order::Wait:
+                return goesOn && phase.Gathering ? OrderEnd::Open : goesOn && atWait ? OrderEnd::Done : OrderEnd::Over;
+            case Order::Stack:
+                return goesOn && Stacks(phase, standAtMs) ? OrderEnd::Open : goesOn ? OrderEnd::Done : OrderEnd::Over;
+        }
+        return OrderEnd::Over;
+    }
+}
+
+#endif // TRINITYCORE_BOT_PULL_CHAIN_RULES_H

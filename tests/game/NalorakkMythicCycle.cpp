@@ -84,3 +84,16 @@ TEST_CASE("Nalorakk Mythic cycle: the energy bar is full at Fury", "[NalorakkMyt
         last = e;
     }
 }
+
+TEST_CASE("Nalorakk Mythic cycle: the Onslaught hits still to come", "[NalorakkMythicCycle]")
+{
+    // The aura is up: three hits, the first a second later.
+    REQUIRE(OnslaughtHitsLeft(3000ms).Count == OnslaughtHits);
+    REQUIRE(OnslaughtHitsLeft(3000ms).Next == 1000ms);
+    REQUIRE(OnslaughtHitsLeft(2400ms).Count == 3);
+    REQUIRE(OnslaughtHitsLeft(2400ms).Next == 400ms);
+    REQUIRE(OnslaughtHitsLeft(2000ms).Count == 2);
+    REQUIRE(OnslaughtHitsLeft(1ms).Count == 1);
+    REQUIRE(OnslaughtHitsLeft(1ms).Next == 1ms);
+    REQUIRE(OnslaughtHitsLeft(0ms).Count == 0);
+}

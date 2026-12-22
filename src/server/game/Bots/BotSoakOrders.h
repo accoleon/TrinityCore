@@ -23,7 +23,10 @@
 #include <vector>
 
 class BotInstanceController;
+class Creature;
 class Map;
+class Player;
+class Spell;
 class WorldObject;
 
 /// The world side of the soak lane (`BotSoakPlan`): the controller's snapshot and plan, and the cast's landing.
@@ -32,6 +35,13 @@ namespace BotSoakOrders
     /// The controller's tick: the soak casts of the runs' engaged encounters (`bot_encounter_soak`), the members, the
     /// lane's sweep, the plan and its commit, and the `Group.controller.order` rows of the changes.
     void Plan(BotInstanceController& controller, Map* map);
+
+    /// \a caster's cast in progress of \a spellId, from its generic or its channel slot; null when it casts something else.
+    Spell const* SoakCastOf(Creature const* caster, uint32 spellId);
+
+    /// Whether the area of \a spellId is a circle the whole party of \a bot stands in (a soak rule of its encounter with a
+    /// soaker for every living member): no hazard to it.
+    bool IsWholePartyCircle(Player const* bot, uint32 spellId);
 
     /// Whether \a spellId is the cast of a soak rule of any encounter (an areatrigger rule's spell is not: its circles land
     /// through `NoteCastLanded` from the areatrigger's script).

@@ -1,0 +1,112 @@
+$ (cd docs/evidence/i1903cz; python3 capacity2.py r24.sqlite 50)
+## Decisions (Group.pull.capacity result=decide) and their outcomes
+
+Candidates: `n:kill/survival` with the weakest member's role (t/h/d) and pass (+/-). Members: `name:role:projected survival:lowest health %:death s` (from the decision's first creature fighting).
+
+| party | key | seq | t key s | route pulls | chosen/ceiling | reason | candidates | proj kill (draw) s | outcome | fight s | draw s | proj damage | damage | members |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 1 | 18 | 1.0,2.0,3.0,4.0,5.0,6.0,8.0,8.1 | 16/17 | capacity | 2:42.0/inf+ 4:54.0/inf+ 6:76.5/inf+ 9:98.0/inf+ 14:126.5/inf+ 16:142.0/inf+ 17:166.5/54.5d- | 142 (51) | open | nan | nan | 7.39M | nanM | Saedragliaua:d:105k:inf Tretrarreiua:d:105k:inf Tuflashorua:d:105k:inf Kukokarnua:h:105k:inf Viadokua:t:362k:inf |
+| ua | 24 | 2 | 141 | 1.0,4.0 | 5/5 | full | 2:102.0/inf+ 5:122.5/inf+ | 122 (13) | kill | 79 | 12 | 0.91M | 1.24M | Saedragliaua:d:inf:36:inf Tretrarreiua:d:inf:58:inf Viadokua:t:inf:36:inf |
+| ua | 24 | 3 | 274 | 10.0,11.0,11.1 | 13/18 | capacity | 5:63.5/inf+ 10:74.0/inf+ 13:97.0/inf+ 17:167.0/23.5d- | 97 (23) | kill | 173 | 26 | 4.79M | 1.45M | Saedragliaua:d:inf:18:inf Tretrarreiua:d:inf:0:19.4 Tuflashorua:d:inf:47:inf Kukokarnua:h:inf:49:inf Viadokua:t:inf:34:inf |
+| ua | 24 | 4 | 562 | 12.0 | 4/5 | forced | 4:81.5/0.0d- 5:92.5/0.0d- | 82 (16) | kill | 76 | 31 | 1.84M | 1.54M | Saedragliaua:d:0.0:88:inf Tretrarreiua:d:0.0:53:inf Tuflashorua:d:0.0:77:inf Kukokarnua:h:0.0:73:inf Viadokua:t:inf:91:inf |
+| ub | 24 | 1 | 16 | 1.0,2.0,3.0,4.0,5.0,6.0,8.0,8.1 | 16/17 | capacity | 2:42.0/inf+ 4:54.0/inf+ 6:76.5/inf+ 9:98.0/inf+ 14:126.5/inf+ 16:142.0/inf+ 17:168.0/55.0d- | 142 (51) | wipe | 233 | 26 | 7.39M | 1.99M | Saedragliaub:d:inf:0:61.4 Tretrarreiub:d:inf:0:20.1 Tuflashorub:d:inf:0:56.4 Kukokarnub:h:inf:0:46.3 Viadokub:t:inf:4:inf |
+| ub | 24 | 2 | 320 | 10.0 | 5/18 | forced | 6:90.0/0.0d- 11:101.5/0.0d- | 90 (17) | kill | 53 | 6 | 1.76M | 1.79M | Saedragliaub:d:0.0:100:inf Tretrarreiub:d:0.0:31:inf Tuflashorub:d:0.0:99:inf Kukokarnub:h:0.0:96:inf Viadokub:t:inf:78:inf |
+| ub | 24 | 3 | 378 | 11.0 | 3/13 | forced | 3:91.5/0.0d- 8:107.0/0.0d- | 92 (15) | kill | 76 | 9 | 1.29M | 1.22M | Saedragliaub:d:0.0:44:inf Tretrarreiub:d:0.0:45:inf Tuflashorub:d:0.0:37:inf Kukokarnub:h:0.0:42:inf Viadokub:t:inf:73:inf |
+| ub | 24 | 4 | 471 | 11.0 | 5/10 | capacity | 5:45.5/inf+ 9:91.0/10.5d- | 46 (13) | kill | 39 | 1 | 2.45M | 1.44M | Saedragliaub:d:inf:99:inf Tretrarreiub:d:inf:99:inf Tuflashorub:d:inf:94:inf Kukokarnub:h:inf:100:inf Viadokub:t:inf:92:inf |
+| ub | 24 | 5 | 516 | 12.0 | 4/5 | forced | 4:79.0/0.0d- 5:93.0/0.0d- | 79 (11) | kill | 58 | 10 | 1.74M | 1.79M | Saedragliaub:d:0.0:100:inf Tretrarreiub:d:0.0:28:inf Tuflashorub:d:0.0:50:inf Kukokarnub:h:0.0:83:inf Viadokub:t:inf:93:inf |
+| uc | 24 | 1 | 18 | 1.0,2.0,3.0,4.0,5.0,6.0,8.0,8.1 | 16/17 | capacity | 2:42.0/inf+ 4:54.0/inf+ 6:76.5/inf+ 9:98.0/inf+ 14:126.5/inf+ 16:141.0/inf+ 17:170.0/56.5d- | 141 (50) | kill | 140 | 22 | 7.39M | 2.50M | Saedragliauc:d:inf:0:98.6 Tretrarreiuc:d:inf:0:81.5 Tuflashoruc:d:inf:0:81.5 Kukokarnuc:h:inf:0:64.2 Viadokuc:t:inf:27:inf |
+| uc | 24 | 2 | 340 | 10.0 | 5/18 | forced | 5:77.0/0.0d- 10:83.5/0.0d- | 77 (16) | kill | 58 | 7 | 2.25M | 1.64M | Saedragliauc:d:0.0:99:inf Tretrarreiuc:d:0.0:81:inf Tuflashoruc:d:0.0:100:inf Kukokarnuc:h:0.0:100:inf Viadokuc:t:inf:88:inf |
+| uc | 24 | 3 | 406 | 11.0 | 3/13 | forced | 3:72.5/0.0d- 8:83.0/0.0d- | 72 (14) | kill | 74 | 8 | 1.69M | 1.25M | Saedragliauc:d:0.0:58:inf Tretrarreiuc:d:0.0:85:inf Tuflashoruc:d:0.0:56:inf Kukokarnuc:h:0.0:56:inf Viadokuc:t:inf:88:inf |
+| uc | 24 | 4 | 487 | 11.0 | 5/10 | capacity | 5:41.0/inf+ 9:77.0/10.5d- | 41 (13) | kill | 39 | 3 | 2.95M | 1.46M | Saedragliauc:d:inf:100:inf Tretrarreiuc:d:inf:79:inf Tuflashoruc:d:inf:77:inf Kukokarnuc:h:inf:100:inf Viadokuc:t:inf:93:inf |
+| uc | 24 | 5 | 529 | 12.0 | 1/5 | forced | 1:44.0/0.0d- 4:69.5/0.0d- | 44 (11) | overlapped | 33 | nan | 0.84M | nanM | Saedragliauc:d:3k:0.0 Tretrarreiuc:d:17k:0.0 Tuflashoruc:d:4k:0.0 Kukokarnuc:h:6k:0.0 Viadokuc:t:25k:inf |
+| uc | 24 | 6 | 562 | 12.0,268435454.0 | 4/4 | full | 4:61.0/inf+ 5:75.0/inf+ | 75 (12) | reset | 65 | -1 | 2.06M | 1.17M | Saedragliauc:d:inf:81:inf Tretrarreiuc:d:inf:61:inf Tuflashoruc:d:inf:99:inf Kukokarnuc:h:inf:77:inf Viadokuc:t:inf:76:inf |
+| ud | 24 | 1 | 18 | 1.0,2.0,3.0,4.0,5.0,6.0,8.0,8.1 | 16/17 | capacity | 2:42.0/inf+ 4:54.0/inf+ 6:76.5/inf+ 9:98.0/inf+ 14:126.5/inf+ 16:142.0/inf+ 17:167.0/54.5d- | 142 (51) | kill | 119 | 31 | 7.39M | 2.93M | Saedragliaud:d:inf:0:63.6 Tretrarreiud:d:inf:39:inf Tuflashorud:d:inf:35:inf Kukokarnud:h:inf:24:inf Viadokud:t:inf:16:inf |
+| ud | 24 | 2 | 184 | 10.0 | 5/18 | forced | 6:75.5/0.0d- 11:81.0/0.0d- | 76 (19) | kill | 67 | 6 | 2.81M | 1.42M | Saedragliaud:d:0.0:81:inf Tretrarreiud:d:0.0:45:inf Tuflashorud:d:0.0:99:inf Kukokarnud:h:0.0:90:inf Viadokud:t:inf:85:inf |
+| ud | 24 | 3 | 286 | 11.0 | 3/13 | forced | 3:77.5/0.0d- 8:85.0/0.0d- | 78 (16) | kill | 71 | 4 | 1.61M | 1.31M | Saedragliaud:d:0.0:72:inf Tretrarreiud:d:0.0:69:inf Tuflashorud:d:0.0:54:inf Kukokarnud:h:0.0:67:inf Viadokud:t:inf:81:inf |
+| ud | 24 | 4 | 371 | 11.0 | 5/10 | capacity | 5:42.5/inf+ 9:79.5/10.5d- | 42 (13) | kill | 42 | 3 | 2.86M | 1.36M | Saedragliaud:d:inf:99:inf Tretrarreiud:d:inf:99:inf Tuflashorud:d:inf:60:inf Kukokarnud:h:inf:100:inf Viadokud:t:inf:98:inf |
+| ud | 24 | 5 | 419 | 12.0 | 4/5 | forced | 4:67.0/0.0d- 5:76.5/0.0d- | 67 (12) | kill | 56 | 5 | 2.50M | 1.85M | Saedragliaud:d:0.0:100:inf Tretrarreiud:d:0.0:77:inf Tuflashorud:d:0.0:77:inf Kukokarnud:h:0.0:81:inf Viadokud:t:inf:90:inf |
+| ue | 24 | 1 | 15 | 1.0,2.0,3.0,4.0,5.0,6.0,8.0,8.1 | 16/17 | capacity | 2:42.0/inf+ 4:54.0/inf+ 6:76.5/inf+ 9:98.0/inf+ 14:126.5/inf+ 16:141.5/inf+ 17:171.5/57.0d- | 142 (51) | wipe | 237 | 27 | 7.39M | 1.71M | Saedragliaue:d:inf:0:58.6 Tretrarreiue:d:inf:0:92.8 Tuflashorue:d:inf:0:57.5 Kukokarnue:h:inf:0:98.9 Viadokue:t:inf:11:inf |
+| ue | 24 | 2 | 338 | 10.0 | 5/18 | forced | 5:85.0/0.0d- 10:96.0/0.0d- | 85 (18) | kill | 83 | 7 | 2.24M | 1.15M | Saedragliaue:d:0.0:99:inf Tretrarreiue:d:0.0:0:6.0 Tuflashorue:d:0.0:74:inf Kukokarnue:h:0.0:82:inf Viadokue:t:inf:87:inf |
+| ue | 24 | 3 | 441 | 11.0 | 5/13 | capacity | 5:48.0/inf+ 8:92.5/6.0d- | 48 (15) | kill | 43 | 7 | 2.42M | 1.32M | Saedragliaue:d:inf:99:inf Tretrarreiue:d:inf:99:inf Tuflashorue:d:inf:79:inf Kukokarnue:h:inf:99:inf Viadokue:t:inf:78:inf |
+| ue | 24 | 4 | 491 | 11.0 | 3/8 | forced | 3:79.0/0.0d- 4:86.5/0.0d- | 79 (13) | kill | 81 | 7 | 1.50M | 1.15M | Saedragliaue:d:0.0:53:inf Tretrarreiue:d:0.0:54:inf Tuflashorue:d:0.0:45:inf Kukokarnue:h:0.0:46:inf Viadokue:t:inf:79:inf |
+| ue | 24 | 5 | 578 | 12.0 | 4/5 | capacity | 4:74.0/inf+ 5:87.5/8.0d- | 74 (12) | kill | 63 | 8 | 2.19M | 1.63M | Saedragliaue:d:inf:100:inf Tretrarreiue:d:inf:93:inf Tuflashorue:d:inf:77:inf Kukokarnue:h:inf:88:inf Viadokue:t:inf:91:inf |
+| uf | 24 | 1 | 16 | 1.0,2.0 | 4/17 | capacity | 2:42.0/inf+ 4:54.0/inf+ 6:71.0/15.5d- | 54 (13) | kill | 74 | 14 | 3.22M | 1.46M | Saedragliauf:d:inf:62:inf Tretrarreiuf:d:inf:29:inf Tuflashoruf:d:inf:60:inf Kukokarnuf:h:inf:48:inf Viadokuf:t:inf:80:inf |
+| uf | 24 | 2 | 138 | 3.0,8.0 | 2/10 | forced | 2:51.5/0.0d- 5:66.5/0.0d- | 52 (13) | kill | 45 | 2 | 1.51M | 1.14M | Saedragliauf:d:0.0:99:inf Tretrarreiuf:d:0.0:96:inf Tuflashoruf:d:0.0:72:inf Kukokarnuf:h:0.0:99:inf Viadokuf:t:inf:82:inf |
+| uf | 24 | 3 | 188 | 4.0 | 3/8 | forced | 3:48.5/0.0d- 8:72.5/0.0d- | 48 (11) | kill | 39 | 3 | 1.62M | 1.13M | Saedragliauf:d:0.0:99:inf Tretrarreiuf:d:0.0:100:inf Tuflashoruf:d:0.0:99:inf Kukokarnuf:h:0.0:100:inf Viadokuf:t:inf:79:inf |
+| uf | 24 | 4 | 325 | 10.0 | 5/18 | forced | 5:68.5/0.0d- 10:85.0/0.0d- | 68 (9) | open | nan | nan | 2.20M | nanM | Saedragliauf:d:4k:0.0 Tretrarreiuf:d:7k:0.0 Tuflashoruf:d:12k:0.0 Kukokarnuf:h:5k:0.0 Viadokuf:t:117k:inf |
+| uf | 24 | 5 | 326 | 10.0 | 5/18 | forced | 5:68.0/0.0d- 10:84.5/0.0d- | 68 (9) | kill | 96 | 6 | 2.20M | 1.00M | Saedragliauf:d:0.0:64:inf Tretrarreiuf:d:0.0:60:inf Tuflashoruf:d:0.0:38:inf Kukokarnuf:h:0.0:48:inf Viadokuf:t:inf:64:inf |
+| uf | 24 | 6 | 468 | 11.0 | 5/13 | capacity | 5:45.0/inf+ 8:89.5/6.0d- | 45 (9) | overlapped | 3 | nan | 2.00M | nanM | Saedragliauf:d:1k:inf Tretrarreiuf:d:2k:inf Tuflashoruf:d:4k:inf Kukokarnuf:h:4k:inf Viadokuf:t:100k:inf |
+| uf | 24 | 7 | 485 | 12.0 | 4/8 | capacity | 9:82.0/inf+ 12:128.0/0.0d- | 82 (9) | kill | 280 | 12 | 2.74M | 0.56M | Saedragliauf:d:inf:35:inf Tretrarreiuf:d:inf:0:70.8 Tuflashoruf:d:inf:0:23.5 Kukokarnuf:h:inf:44:inf Viadokuf:t:inf:63:inf |
+| uf | 24 | 8 | 830 | 11.0 | 3/4 | forced | 3:73.0/0.0d- 4:96.5/0.0d- | 73 (9) | open | nan | nan | 1.73M | nanM | Saedragliauf:d:23k:0.0 Tretrarreiuf:d:148k:0.0 Tuflashoruf:d:127k:0.0 Kukokarnuf:h:63k:0.0 Viadokuf:t:78k:inf |
+| uf | 24 | 9 | 938 | 11.0 | 3/4 | forced | 3:73.5/0.0d- 4:97.0/0.0d- | 74 (9) | kill | 70 | 7 | 1.77M | 1.31M | Saedragliauf:d:0.0:80:inf Tretrarreiuf:d:0.0:73:inf Tuflashoruf:d:0.0:56:inf Kukokarnuf:h:0.0:49:inf Viadokuf:t:inf:89:inf |
+
+## Per party: wipes and where, route pull at 30 min, bosses
+
+| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | bosses killed (key s) | first decision -> outcome | forced decisions | stands moved / dropped |
+|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 3 | 1186@12 1531@12 1780@12 | 12 | 562 | - | 16/17 -> open | 1 | 0 / 0 |
+| ub | 24 | 3 | 80@1 1150@12 1374@12 | 12 | 511 | - | 16/17 -> wipe 233 s | 3 | 0 / 0 |
+| uc | 24 | 3 | 103@1 1215@12 1381@12 | 12 | 561 | - | 16/17 -> kill 140 s | 3 | 0 / 0 |
+| ud | 24 | 2 | 1319@13 1564@13 | 13 | 680 | - | 16/17 -> kill 119 s | 3 | 0 / 0 |
+| ue | 24 | 3 | 111@1 1216@13 1637@13 | 13 | 1091 | - | 16/17 -> wipe 237 s | 2 | 0 / 0 |
+| uf | 24 | 1 | 1469@11 | 11 | 938 | - | 4/17 -> kill 74 s | 6 | 1 / 0 |
+
+Wipes by route pull: +24 rp 1: 3, +24 rp 11: 1, +24 rp 12: 7, +24 rp 13: 4
+
+## Deaths of +24 members inside 30 min, by role
+
+| role | deaths |
+|---|---|
+| Feral | 36 |
+| Arms | 33 |
+| Outlaw | 24 |
+| healer (Restoration) | 22 |
+| tank (Brewmaster) | 13 |
+
+| killer | dead role | deaths |
+|---|---|---|
+| The Hoardmonger | Arms | 17 |
+| The Hoardmonger | Feral | 14 |
+| The Hoardmonger | healer (Restoration) | 12 |
+| The Hoardmonger | Outlaw | 11 |
+| Thornclaw Gatherer | Feral | 9 |
+| Thornclaw Gatherer | Arms | 8 |
+| The Hoardmonger | tank (Brewmaster) | 8 |
+| Thornclaw Gatherer | Outlaw | 7 |
+| Spirit of Hunger | Feral | 6 |
+| Thornclaw Gatherer | healer (Restoration) | 5 |
+| Keen-Eyed Striker | Arms | 4 |
+| Keen-Eyed Striker | Feral | 4 |
+| Keen-Eyed Striker | healer (Restoration) | 3 |
+| Keen-Eyed Striker | Outlaw | 3 |
+| Territorial Matriarch | tank (Brewmaster) | 3 |
+
+## Projected against measured survival per member (closed decisions)
+
+A member counts as `died` when it died inside the decision's fight; `proj < kill x1.5` is a member the projection named short.
+
+| key | outcome | role | members | died | projected survival median (s) | died with projection inf | died with projection < kill x1.5 | lowest health % median (alive) |
+|---|---|---|---|---|---|---|---|---|
+| 24 | kill | d | 77 | 8 | 0.0 | 7 | 1 | 77 |
+| 24 | kill | h | 25 | 1 | 0.0 | 1 | 0 | 81.5 |
+| 24 | kill | t | 26 | 0 | inf | 0 | 0 | 81.5 |
+| 24 | reset | d | 3 | 0 | inf | 0 | 0 | 81 |
+| 24 | reset | h | 1 | 0 | inf | 0 | 0 | 77 |
+| 24 | reset | t | 1 | 0 | inf | 0 | 0 | 76 |
+| 24 | wipe | d | 6 | 6 | inf | 6 | 0 | - |
+| 24 | wipe | h | 2 | 2 | inf | 2 | 0 | - |
+| 24 | wipe | t | 2 | 0 | inf | 0 | 0 | 7.5 |
+
+## Projection error (measured / projected), closed decisions
+
+| key | outcome | n | damage ratio median (min-max) | kill time ratio median (min-max) | draw measured median s | draw projected median s |
+|---|---|---|---|---|---|---|
+Traceback (most recent call last):
+  File "/tmp/ea1/rd24/i1903cz/capacity2.py", line 200, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/ea1/rd24/i1903cz/capacity2.py", line 165, in main
+    e[0].append(o["damage"] / d["proj_damage"])
+                ~^^^^^^^^^^
+KeyError: 'damage'
+exit 1

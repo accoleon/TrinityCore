@@ -1,0 +1,112 @@
+== xj patrol (4165,-5078) victim F
+  T   0.3s (4191,-5065)  29.1 yd to patrol; at -3.1s (4192,-5063)  last damage.done
+  H   0.1s (4193,-5072)  28.6 yd to patrol; at -3.0s (4193,-5072)  last heal.projection
+  O  -0.0s (4189,-5065)  27.3 yd to patrol; at -3.0s (4189,-5065)  last damage.done
+  A   0.1s (4186,-5072)  21.7 yd to patrol; at -3.1s (4188,-5072)  last spacing.party_sight
+  F   0.2s (4165,-5085)   6.6 yd to patrol; at -3.2s (4165,-5085)  last damage.taken
+  -55 eng 11000594 by T | -55 eng 11000601 by T | -55 chain21 ring (0,0) | -54 chain21 draw_failed (0,0) | -54 chain21 draw_failed (0,0) | -54 eng 11000600 by O | -54 eng 11000603 by O | -47 chain21 target (0,0) | -47 eng 11000608 by T | -47 eng 11000611 by T | -47 eng 11000613 by T | -47 eng 11000618 by T | -47 eng 11000619 by T | -46 chain21 draw (0,0) | -46 eng 11000620 by T | -46 eng 11000622 by T | -46 eng 11000625 by T | -46 chain21 target (0,0) | -41 eng 0 by O | -40 eng 11000525 by T | -40 chain21 stand (4191,-5075) | -40 chain21 collapse_begin (0,0) | -32 chain21 collapse_bound (0,0) | -32 chain21 gathered (0,0) | -15 eng 0 by A | 0 eng 11000565 by F
+== xc patrol (4166,-5129) victim T
+  T   0.1s (4166,-5148)  18.9 yd to patrol; at -3.1s (4166,-5149)  last damage.taken
+  H   0.2s (4168,-5139)  10.7 yd to patrol; at -3.0s (4178,-5121)  last rotation.cast_unverified
+  O   0.2s (4164,-5142)  13.2 yd to patrol; at -4.0s (4164,-5146)  last metrics.aura
+  A   0.1s (4167,-5143)  13.8 yd to patrol; at -4.2s (4167,-5145)  last rotation.cast
+  F   0.2s (4164,-5142)  13.0 yd to patrol; at -3.5s (4164,-5143)  last rotation.cast
+  -67 pull route pack 11000619,11000608,11000618,11000613,11000611 at (4165,-5153) | -67 hold_spot clear (4165,-5153) patrols 1 | -67 chain21 nothing_to_gather (4212,-5059) | -46 hold_spot kept_far (4165,-5153) patrols None | -46 eng 11000608 by T | -46 eng 11000611 by T | -46 eng 11000613 by T | -46 eng 11000618 by T | -46 eng 11000619 by T | -45 hold_spot returning (4165,-5153) patrols None | -0 pull route pack 11000565 at (4166,-5128) | -0 hold_spot clear (4166,-5149) patrols 0 | 0 eng 11000565 by T
+== xd patrol (4166,-5129) victim H
+  T   0.2s (4169,-5139)  10.6 yd to patrol; at -3.1s (4169,-5141)  last heal.done
+  H   0.2s (4189,-5115)  26.7 yd to patrol; at -3.1s (4189,-5115)  last heal.done
+  O   0.3s (4166,-5148)  18.7 yd to patrol; at -3.1s (4166,-5147)  last facing.melee_side_facing
+  A   0.1s (4166,-5147)  18.2 yd to patrol; at -3.0s (4166,-5147)  last rotation.cast_verified
+  F   0.1s (4166,-5147)  17.9 yd to patrol; at -3.1s (4166,-5147)  last rotation.cast_verified
+  -84 eng 0 by F | -81 hold_spot dropped (4302,-5102) patrols None | -56 pull route pack 11000619,11000618,11000608,11000611,11000613 at (4165,-5153) | -56 hold_spot clear (4165,-5153) patrols 1 | -56 chain21 nothing_to_gather (4224,-5058) | -37 hold_spot kept_far (4165,-5153) patrols None | -37 eng 11000608 by T | -37 eng 11000611 by T | -37 eng 11000613 by T | -37 eng 11000618 by T | -37 eng 11000619 by T | 0 eng 11000565 by H
+== xa patrol (4165,-5079) victim H
+  T   0.1s (4150,-5079)  15.6 yd to patrol; at -3.0s (4149,-5085)  last rotation.cast
+  H   0.2s (4139,-5090)  28.3 yd to patrol; at -3.6s (4143,-5110)  last heal.done
+  O   0.3s (4143,-5073)  23.7 yd to patrol; at -3.0s (4147,-5089)  last damage.done
+  A   0.2s (4147,-5078)  18.3 yd to patrol; at -3.1s (4147,-5089)  last rotation.cast_verified
+  F   0.2s (4150,-5081)  15.4 yd to patrol; at -3.0s (4144,-5090)  last damage.done
+  -88 hold_spot returning (4134,-5115) patrols None | -88 eng 11000608 by T | -88 eng 11000611 by T | -88 eng 11000613 by T | -88 eng 11000618 by T | -88 eng 11000619 by T | -37 pull route pack 11000603,11000594,11000601,11000600 at (4139,-5078) | -37 hold_spot clear (4144,-5129) patrols 1 | -37 chain21 nothing_to_gather (4144,-5129) | -33 hold_spot dropped (4144,-5129) patrols None | -33 eng 11000603 by T | -33 eng 11000594 by T | -33 eng 11000600 by T | -33 eng 11000601 by T | 0 eng 11000565 by H
+== xf patrol (4163,-5110) victim A
+  T   0.3s (4169,-5101)  11.1 yd to patrol; at -4.2s (4140,-5111)  last controller.order
+  H   0.2s (4158,-5105)   7.3 yd to patrol; at -3.7s (4133,-5114)  last heal.cast
+  O   0.3s (4163,-5110)   0.2 yd to patrol; at -3.4s (4136,-5113)  last controller.order
+  A   0.3s (4159,-5106)   5.7 yd to patrol; at -3.3s (4135,-5113)  last controller.order
+  F   0.3s (4160,-5108)   3.5 yd to patrol; at -3.6s (4134,-5114)  last rotation.cast
+  0 eng 11000565 by A | 0 pull engaged pack 11000565 at (4163,-5110) | 0 hold_spot clear (4169,-5101) patrols 0
+== xg patrol (4163,-5106) victim T
+  T   0.2s (4159,-5105)   3.7 yd to patrol; at -4.3s (4129,-5115)  last heal.done
+  H   0.1s (4147,-5108)  15.4 yd to patrol; at -3.3s (4127,-5117)  last cooldown.cast
+  O   0.2s (4150,-5108)  12.7 yd to patrol; at -3.3s (4127,-5116)  last target.threat_hold
+  A   0.1s (4151,-5108)  11.7 yd to patrol; at -3.3s (4126,-5117)  last controller.order
+  F   0.1s (4151,-5108)  12.3 yd to patrol; at -3.6s (4124,-5118)  last rotation.cast_unverified
+  -88 eng 11000594 by T | -88 eng 11000600 by T | -88 eng 11000601 by T | -88 eng 11000603 by T | 0 eng 11000565 by T | 0 pull engaged pack 11000565 at (4163,-5106) | 0 hold_spot clear (4158,-5105) patrols 0
+== xe patrol (4162,-5106) victim T
+  T   0.3s (4157,-5106)   5.5 yd to patrol; at -3.6s (4130,-5115)  last controller.order
+  H   0.1s (4143,-5110)  19.3 yd to patrol; at -3.1s (4126,-5118)  last heal.cast
+  O   0.3s (4149,-5108)  13.3 yd to patrol; at -3.1s (4125,-5117)  last controller.order
+  A   0.3s (4152,-5108)  10.8 yd to patrol; at -3.1s (4123,-5113)  last controller.order
+  F   0.3s (4148,-5109)  14.1 yd to patrol; at -3.1s (4123,-5118)  last controller.order
+  -86 hold_spot kept_far (4146,-5072) patrols None | -86 hold_spot returning (4146,-5072) patrols None | -86 eng 11000594 by T | -86 eng 11000600 by T | -86 eng 11000601 by T | -86 eng 11000603 by T | 0 eng 11000565 by T | 0 pull engaged pack 11000565 at (4162,-5106) | 0 hold_spot clear (4154,-5106) patrols 0
+== yj patrol (4163,-5091) victim T
+  T   0.2s (4151,-5096)  13.8 yd to patrol; at -3.1s (4149,-5097)  last controller.order
+  H   0.2s (4146,-5102)  20.2 yd to patrol; at -3.0s (4146,-5102)  last heal.done
+  O   0.2s (4153,-5098)  13.0 yd to patrol; at -3.3s (4150,-5091)  last controller.order
+  A   0.2s (4146,-5099)  19.1 yd to patrol; at -3.3s (4151,-5091)  last controller.order
+  F   0.2s (4151,-5092)  12.4 yd to patrol; at -3.3s (4151,-5090)  last controller.order
+  -53 chain21 target (0,0) | -53 eng 11000600 by T | -53 eng 11000603 by T | -52 chain21 target (0,0) | -52 chain21 target (0,0) | -50 chain21 target (0,0) | -50 eng 11000505 by T | -50 eng 11000529 by T | -50 eng 11000535 by T | -47 chain21 skip (0,0) | -47 chain21 target (0,0) | -47 chain21 target (0,0) | -44 chain21 draw (0,0) | -44 eng 11000620 by T | -44 eng 11000622 by T | -44 eng 11000625 by T | -44 chain21 stand (4144,-5100) | -44 chain21 collapse_begin (0,0) | -39 eng 0 by H | -36 chain21 collapse_bound (0,0) | -36 chain21 gathered (0,0) | -15 eng 0 by A | -11 hold_spot dropped (4325,-5031) patrols None | -0 pull route pack 11000565 at (4163,-5091) | -0 hold_spot clear (4149,-5097) patrols 0 | 0 eng 11000565 by T
+== ye patrol (4163,-5103) victim A
+  T   0.2s (4159,-5093)  10.9 yd to patrol; at -3.3s (4177,-5075)  last target.mark
+  H   0.3s (4181,-5074)  34.4 yd to patrol; at -3.1s (4194,-5065)  last heal.done
+  O   0.3s (4158,-5094)  10.2 yd to patrol; at -3.5s (4192,-5058)  last rotation.cast
+  A   0.1s (4160,-5099)   4.4 yd to patrol; at -3.2s (4193,-5058)  last facing.controller_end
+  F   0.3s (4161,-5091)  11.7 yd to patrol; at -3.7s (4185,-5064)  last pull.patrol_stand
+  -83 pull route pack 11000530,11000525,11000505,11000529,11000535 at (4200,-5065) | -83 hold_spot clear (4304,-5099) patrols 0 | -82 chain21 nothing_to_gather (4304,-5099) | -69 hold_spot dropped (4304,-5099) patrols None | -69 eng 11000525 by T | -69 eng 11000529 by T | -69 eng 11000530 by T | -69 eng 11000535 by T | -69 eng 11000505 by T | -7 pull route pack 11000622,11000620,11000625 at (4125,-5121) | -7 hold_spot clear (4125,-5121) patrols 2 | -7 chain21 nothing_to_gather (4194,-5052) | -2 eng 11000620 by T | -2 eng 11000622 by T | -2 eng 11000625 by T | -2 hold_spot kept_far (4125,-5121) patrols None | -2 hold_spot returning (4125,-5121) patrols None | 0 eng 11000565 by A
+== ya patrol (4169,-5131) victim T
+  T   0.2s (4174,-5134)   6.0 yd to patrol; at -3.8s (4194,-5108)  last facing.pack_turn
+  H   0.2s (4188,-5116)  24.8 yd to patrol; at -3.5s (4201,-5100)  last heal.done
+  O   0.0s (4181,-5125)  14.0 yd to patrol; at -3.5s (4199,-5102)  last steer.leg
+  A   0.1s (4166,-5147)  16.2 yd to patrol; at -3.2s (4198,-5103)  last damage.done
+  F  -0.1s (4182,-5123)  15.6 yd to patrol; at -3.2s (4198,-5103)  last rotation.cast_verified
+  -75 eng 0 by O | -50 eng 0 by A | -25 eng 0 by F | -12 pull route pack 11000619,11000618,11000608,11000611,11000613 at (4165,-5153) | -12 hold_spot clear (4165,-5153) patrols 1 | -12 chain21 nothing_to_gather (4226,-5063) | -1 hold_spot kept_far (4165,-5153) patrols None | -1 eng 11000608 by T | -1 eng 11000611 by T | -1 eng 11000613 by T | -1 eng 11000618 by T | -1 eng 11000619 by T | 0 eng 11000565 by T | 0 hold_spot returning (4165,-5153) patrols None
+== yb patrol (4168,-5131) victim H
+  T   0.3s (4168,-5141)   9.9 yd to patrol; at -3.3s (4168,-5143)  last heal.done
+  H  -0.0s (4183,-5113)  23.6 yd to patrol; at -3.4s (4183,-5113)  last damage.done
+  O   0.0s (4167,-5145)  13.5 yd to patrol; at -3.4s (4167,-5145)  last rotation.cast_verified
+  A   0.1s (4167,-5145)  14.2 yd to patrol; at -3.3s (4167,-5146)  last damage.done
+  F   0.2s (4167,-5143)  11.9 yd to patrol; at -3.4s (4167,-5145)  last rotation.cast_verified
+  -88 hold_spot dropped (4303,-5103) patrols None | -88 eng 11000505 by T | -88 eng 11000525 by T | -88 eng 11000529 by T | -88 eng 11000530 by T | -88 eng 11000535 by T | -25 pull route pack 11000619,11000608,11000618,11000613,11000611 at (4165,-5153) | -25 hold_spot clear (4165,-5153) patrols 1 | -25 chain21 nothing_to_gather (4212,-5060) | -14 hold_spot kept_far (4165,-5153) patrols None | -14 eng 11000608 by T | -14 eng 11000611 by T | -14 eng 11000613 by T | -14 eng 11000618 by T | -14 eng 11000619 by T | 0 eng 11000565 by H
+== yh patrol (4162,-5102) victim T
+  T   0.3s (4158,-5099)   5.0 yd to patrol; at -3.0s (4175,-5084)  last heal.done
+  H   0.3s (4178,-5081)  26.6 yd to patrol; at -3.1s (4194,-5065)  last damage.done
+  O   0.2s (4166,-5093)   9.6 yd to patrol; at -3.5s (4194,-5067)  last rotation.cast
+  A   0.2s (4174,-5086)  19.8 yd to patrol; at -3.5s (4195,-5065)  last rotation.cast
+  F   0.2s (4173,-5086)  19.5 yd to patrol; at -3.2s (4192,-5068)  last damage.done
+  -86 pull route pack 11000530,11000525,11000505,11000529,11000535 at (4200,-5065) | -86 hold_spot clear (4304,-5100) patrols 0 | -86 chain21 nothing_to_gather (4304,-5100) | -73 hold_spot dropped (4304,-5100) patrols None | -73 eng 11000505 by T | -73 eng 11000525 by T | -73 eng 11000530 by T | -73 eng 11000529 by O | -73 eng 11000535 by O | -8 pull route pack 11000622,11000620,11000625 at (4125,-5121) | -8 hold_spot clear (4125,-5121) patrols 2 | -8 chain21 nothing_to_gather (4201,-5059) | 0 hold_spot dropped (4125,-5121) patrols None | 0 eng 11000565 by T | 0 pull engaged pack 11000565 at (4162,-5102) | 0 hold_spot clear (4157,-5098) patrols 1
+== yi patrol (4165,-5082) victim T
+  T   0.3s (4166,-5088)   6.2 yd to patrol; at -5.1s (4193,-5064)  last spacing.out_of_melee
+  H   0.3s (4176,-5082)  10.8 yd to patrol; at -3.4s (4193,-5065)  last heal.done
+  O   0.3s (4172,-5086)   8.0 yd to patrol; at -3.4s (4192,-5065)  last rotation.cast_verified
+  A   0.3s (4174,-5083)   9.5 yd to patrol; at -3.1s (4191,-5066)  last rotation.cast_verified
+  F   0.2s (4174,-5082)   9.3 yd to patrol; at -3.1s (4191,-5067)  last rotation.cast
+  -81 hold_spot dropped (4318,-5048) patrols None | -81 eng 11000505 by T | -81 eng 11000525 by T | -81 eng 11000529 by T | -81 eng 11000530 by T | -81 eng 11000535 by T | -16 pull route pack 11000622,11000620,11000625 at (4125,-5121) | -16 hold_spot clear (4125,-5121) patrols 2 | -16 chain21 nothing_to_gather (4197,-5060) | 0 hold_spot dropped (4125,-5121) patrols None | 0 eng 11000565 by T | 0 pull engaged pack 11000565 at (4165,-5082) | 0 hold_spot clear (4167,-5090) patrols 1
+== yg patrol (4167,-5130) victim T
+  T   0.3s (4166,-5148)  17.9 yd to patrol; at -3.0s (4166,-5148)  last rotation.cast_verified
+  H   0.2s (4182,-5114)  21.5 yd to patrol; at -3.2s (4182,-5114)  last rotation.cast_verified
+  O   0.1s (4163,-5145)  15.2 yd to patrol; at -3.2s (4175,-5143)  last spacing.posture
+  A   0.3s (4163,-5141)  11.9 yd to patrol; at -3.1s (4170,-5142)  last damage.done
+  F   0.3s (4163,-5143)  13.5 yd to patrol; at -3.1s (4173,-5142)  last damage.done
+  -50 pull route pack 11000619,11000608,11000618,11000613,11000611 at (4165,-5153) | -50 hold_spot clear (4165,-5153) patrols 1 | -50 chain21 nothing_to_gather (4207,-5061) | -38 hold_spot kept_far (4165,-5153) patrols None | -38 eng 11000608 by T | -38 eng 11000611 by T | -38 eng 11000613 by T | -38 eng 11000618 by T | -38 eng 11000619 by T | -37 hold_spot returning (4165,-5153) patrols None | 0 eng 11000565 by T
+== yd patrol (4177,-5138) victim O
+  T   0.3s (4166,-5149)  15.4 yd to patrol; at -3.1s (4166,-5149)  last heal.done
+  H   0.3s (4180,-5115)  23.4 yd to patrol; at -3.1s (4180,-5115)  last rotation.cast_verified
+  O   0.3s (4164,-5147)  15.7 yd to patrol; at -3.1s (4164,-5147)  last rotation.cast_verified
+  A   0.3s (4164,-5146)  15.1 yd to patrol; at -3.1s (4164,-5145)  last facing.controller_end
+  F   0.3s (4169,-5149)  13.0 yd to patrol; at -3.1s (4165,-5147)  last rotation.cast
+  -89 eng 11000505 by T | -89 eng 11000529 by T | -89 eng 11000535 by T | -33 pull route pack 11000619,11000608,11000618,11000613,11000611 at (4165,-5153) | -33 hold_spot clear (4165,-5153) patrols 1 | -32 chain21 nothing_to_gather (4208,-5067) | -11 hold_spot kept_far (4165,-5153) patrols None | -11 eng 11000608 by T | -11 eng 11000611 by T | -11 eng 11000613 by T | -11 eng 11000618 by T | -11 eng 11000619 by T | -9 hold_spot returning (4165,-5153) patrols None | 0 eng 11000565 by O
+== ye patrol (4162,-5105) victim T
+  T   0.3s (4156,-5106)   6.2 yd to patrol; at -3.2s (4132,-5115)  last heal.done
+  H   0.3s (4143,-5111)  19.6 yd to patrol; at -3.7s (4126,-5119)  last heal.done
+  O   0.2s (4146,-5110)  16.3 yd to patrol; at -3.2s (4126,-5119)  last controller.order
+  A   0.3s (4151,-5109)  11.5 yd to patrol; at -8.0s (4124,-5119)  last rotation.cast
+  F   0.3s (4148,-5110)  14.9 yd to patrol; at -8.0s (4125,-5118)  last rotation.cast
+  0 eng 11000565 by T | 0 pull engaged pack 11000565 at (4162,-5105) | 0 hold_spot clear (4154,-5107) patrols 0

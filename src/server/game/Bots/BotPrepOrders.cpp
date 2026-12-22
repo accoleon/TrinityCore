@@ -1,0 +1,1420 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotPrepOrders.h"
+#include "BotCarryOrders.h"
+#include "BotCarryRules.h"
+#include "BotCrossOrders.h"
+#include "BotPatrolOrders.h"
+#include "BotDungeonMgrInternal.h"
+#include "BotDungeonPrepRules.h"
+#include "BotGateOrders.h"
+#include "InstanceScript.h"
+#include "BotKeystoneOrders.h"
+#include "BotOrderEmit.h"
+#include "BotPullApproachOrders.h"
+#include "BotPullerOrders.h"
+#include "BotRaidBuffs.h"
+#include "BotWayRules.h"
+
+namespace
+{
+    using BotDungeonPrepRules::Hold;
+    using BotDungeonPrepRules::TakeStep;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::PrepStep;
+    using BotOrder::Reason;
+
+    /// The conjure search radius (Refreshment Table / Soulwell place detection and take). It
+    /// is an object search, not the party's spacing: a member within the gather radius of the anchor on one side
+    /// stands up to twice that from a table a placer put down on the other, so it keeps the 30 yd it always had.
+    constexpr float BOT_DUNGEON_CONJURE_RADIUS = 30.0f;
+    /// The walk and the interaction of one member are dropped after this long.
+    constexpr uint32 BOT_DUNGEON_ENTRY_QUEST_WALK_MS = 25000;
+    /// The party's first-pull hold for the members that still owe an entry quest.
+    constexpr uint32 BOT_DUNGEON_ENTRY_QUEST_HOLD_MS = 30000;
+    /// How often a member out of combat looks for a carried flask whose aura it lacks.
+    constexpr uint32 BOT_DUNGEON_FLASK_CHECK_MS = 5000;
+    /// A member that drinks carries at least this many drinks into a run, topped up to the stack.
+    constexpr uint32 BOT_DUNGEON_DRINK_LOW = 5;
+    constexpr uint32 BOT_DUNGEON_DRINK_STACK = 20;
+
+    /// The party objects a run's placers put down, and the item
+    /// each one gives - the mage's Refreshment Table (190336 in a group -> 167145
+    /// -> GO 233282, Data0 167143 = Conjured Mana Bun 113509) and the warlock's
+    /// Soulwell (29893 -> GO 303148, Data0 34130 -> Healthstone 5512).
+    struct ConjureObject
+    {
+        uint32 GoEntry;
+        uint32 Item;
+        uint32 PlaceSpell;
+        char const* Name;
+    };
+
+    constexpr ConjureObject CONJURE_OBJECTS[] =
+    {
+        { 233282, 113509, BotIds::CONJURE_REFRESHMENT_SPELL, "Refreshment Table" },
+        { 303148, BotIds::HEALTHSTONE_ITEM, BotIds::CREATE_SOULWELL_SPELL, "Soulwell" },
+    };
+
+    constexpr uint32 CONJURE_TAKE_WALK_MS = 20000;  // a walk that never arrives is dropped
+    constexpr uint32 CONJURE_TAKE_WAIT_MS = 4000;   // after the use, how long the item may take
+    constexpr uint32 CONJURE_TAKE_RETRY_MS = 10000; // a walk that ran out is tried again after this
+
+    /// A hold order no longer asked for this long is closed; a closed record stays on the board this long.
+    constexpr uint32 HOLD_ASK_GAP_MS = 5000;
+    constexpr uint32 KEEP_MS = 60000;
+
+    /// The fight's creatures are sampled this often for what is left of the pack, each needs this many samples of its
+    /// health loss, and a leftover alive this long after the puller left is the party's fight again.
+    constexpr uint32 LEFTOVER_SAMPLE_MS = 500;
+    constexpr uint32 LEFTOVER_SAMPLES = 4;
+    constexpr uint32 LEFTOVER_MAX_MS = 10000;
+    /// The next pull is asked for beside a fight every OVERLAP_ASK_MS, among OVERLAP_LOOKAHEAD route pulls. Once the puller left
+    /// for it the pull opens within OVERLAP_PICK_MS and fights within OVERLAP_MAX_MS (a gather's own bound is shorter), else the
+    /// creatures left are the party's fight again, and nothing is asked for OVERLAP_RETRY_MS.
+    constexpr uint32 OVERLAP_ASK_MS = 1000;
+    constexpr std::size_t OVERLAP_LOOKAHEAD = 2;
+    constexpr uint32 OVERLAP_PICK_MS = 4000;
+    /// A boss brought to a fight opens after the walk to it as well, at the yards a second of a run.
+    constexpr float OVERLAP_WALK_YD_S = 7.0f;
+    /// How long a leftover may outlive the seconds it was projected to die in.
+    constexpr uint32 LEFTOVER_SLACK_MS = 6000;
+    constexpr uint32 OVERLAP_MAX_MS = 45000;
+    constexpr uint32 OVERLAP_RETRY_MS = 10000;
+
+    /// How long the puller waits between pulls for its healers' `ready` (a Conjured Mana Bun takes a healer
+    /// from a quarter of its mana to full in about 20 s).
+    constexpr uint32 BOT_DUNGEON_HEALER_HOLD_MS = 45000;
+
+    constexpr char const* HOLD_HEALERS = "healers";
+    constexpr char const* HOLD_CONJURE = "conjure";
+    constexpr char const* HOLD_ENTRY_QUEST = "entry_quest";
+
+    ConjureObject const* FindConjureObject(uint32 goEntry)
+    {
+        for (ConjureObject const& object : CONJURE_OBJECTS)
+            if (object.GoEntry == goEntry)
+                return &object;
+        return nullptr;
+    }
+}
+
+Order* BotPrepOrders::OpenOf(BotOrder::Board& board, ObjectGuid bot, PrepStep step, std::string_view hold)
+{
+    for (Order const& order : std::as_const(board).Of(OrderKind::Prep))
+        if (order.Bot == bot && order.Prep.Step == step && BotOrder::IsOpen(order.State) && (hold.empty() || order.Prep.Detail == hold))
+            return board.Find(order.Id);
+    return nullptr;
+}
+
+Order& BotPrepOrders::Issue(BotOrder::Board& board, Player* bot, ObjectGuid party, PrepStep step, uint32 now, Order order)
+{
+    order.Kind = OrderKind::Prep;
+    order.Bot = bot->GetGUID();
+    order.BotName = bot->GetName();
+    order.Party = party;
+    order.Prep.Step = step;
+    Order& issued = board.Issue(std::move(order), now);
+    board.SetState(issued, OrderState::Accepted, Reason::None, now);
+    return issued;
+}
+
+void BotPrepOrders::Close(BotOrder::Board& board, ObjectGuid bot, PrepStep step, OrderState state, Reason why, uint32 now)
+{
+    if (Order* const order = OpenOf(board, bot, step))
+        board.SetState(*order, state, why, now);
+}
+
+BotPrepOrders::Party& BotPrepOrders::PartyOf(BotInstanceController& controller, Run const& run)
+{
+    return controller.PrepState().Parties[run.Group];
+}
+
+void BotPrepOrders::Plan(BotInstanceController& controller, InstanceMap* map)
+{
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller.OrderBoard();
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+        if (Run* const run = controller.FindRun(groupGuid); run && run->MapId == map->GetId())
+            UpdateLeftover(controller, map, *run, now);
+    std::vector<std::pair<uint64, Reason>> over;
+    for (Order const& order : std::as_const(board).Of(OrderKind::Prep))
+    {
+        if (!BotOrder::IsOpen(order.State))
+            continue;
+        if (!controller.FindRun(order.Party))
+            over.emplace_back(order.Id, Reason::WindowClosed);
+        else if (order.Prep.Step == PrepStep::Spot)
+        {
+            // A spot stands for its countdown and the grace after it.
+            PrePullState const& prePull = controller.PrepState().Parties[order.Party].PrePull;
+            if (!prePull.EndMs || int32(now - prePull.EndMs) > int32(PREPULL_SPOT_GRACE_MS))
+                over.emplace_back(order.Id, order.Prep.UsedMs ? Reason::None : Reason::Deadline);
+        }
+        else if (order.Prep.Step == PrepStep::Hold && BotOrder::Diff(now, order.Prep.AskedMs) > int64(HOLD_ASK_GAP_MS))
+            over.emplace_back(order.Id, Reason::NeedGone);
+    }
+    for (auto const& [id, why] : over)
+        if (Order* const order = board.Find(id))
+            board.SetState(*order, why == Reason::None ? OrderState::Landed : why == Reason::Deadline ? OrderState::Expired
+                : OrderState::Cancelled, why, now);
+    board.EraseIf([now](Order const& order)
+    {
+        return order.Kind == OrderKind::Prep && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
+    });
+    BotOrder::EmitChanges(board, map);
+}
+
+uint32 BotPrepOrders::LootStandMs(Run const& run, Player* bot)
+{
+    bool fighting = false;
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMapId() == run.MapId
+                && member->IsAlive() && FightsBesidesLeftover(run, member))
+                fighting = true;
+    return BotDungeonPrepRules::LootStandMs(run.PullRoute.KeyLevel != 0, fighting,
+        uint32(std::clamp(sBotConfig->Dungeon.LootSeconds, 0, 300)) * 1000u);
+}
+
+bool BotPrepOrders::FightsBesidesLeftover(Run const& run, Player const* member)
+{
+    if (!member->IsInCombat() || run.Pull.Leftover.empty())
+        return member->IsInCombat();
+    for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+        if (Unit const* const other = reference->GetOther(member); other && other->IsAlive() && !run.Pull.Leftover.count(guid))
+            return true;
+    return false;
+}
+
+bool BotPrepOrders::FightsForErrand(Run const& run, Player const* member)
+{
+    return run.Pull.OverlapPull ? member->IsInCombat() : FightsBesidesLeftover(run, member);
+}
+
+namespace
+{
+    /// Whether the \a tank can pull \a boss now: no script and no carry holds it.
+    template <typename Run>
+    bool BossPullable(Player* tank, Run const& run, Creature* boss)
+    {
+        InstanceScript const* const script = boss->GetInstanceScript();
+        return boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+            && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss) && !BotCarryOrders::HoldsBoss(run, boss)
+            && !(script && script->GetBotBossAttackableInMs(boss));
+    }
+}
+
+bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting)
+{
+    uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
+    double bossRate = 0.0, packRate = 0.0;
+    if (!BotGatherCapacity::TankIncoming(boss->GetEntry(), key, bossRate))
+        return false;
+    for (Creature const* const creature : fighting)
+        if (double rate = 0.0, others = 0.0; BotGatherCapacity::TankIncoming(creature->GetEntry(), key, rate, &others))
+        {
+            packRate += rate;
+            if (!BotCarryRules::HitsTankOnly(rate, others))
+                return false;
+        }
+    double const health = double(tank->GetMaxHealth());
+    if (BotCarryRules::TankHolds(packRate, bossRate, health))
+        return true;
+    if (PartyOf(controller, run).OverlapTooHeavy.insert(boss->GetGUID()).second)
+        RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "too_heavy").UInt("boss", boss->GetEntry())
+            .UInt("key_level", key).UInt("creatures", uint32(fighting.size())).Real("pack_rate", packRate).Real("boss_rate", bossRate)
+            .Real("load_share", BotCarryRules::TankLoad(packRate, bossRate, health)).Emit();
+    return false;
+}
+
+float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tank, Run& run)
+{
+    BotDungeonRoute::Route const* const route = BotPullerOrders::RunRoute(tank, run);
+    InstanceScript const* const script = tank->GetInstanceScript();
+    if (!route || !run.Guide || !script)
+        return 0.0f;
+    uint32 startMs = 0;
+    for (BotDungeonRoute::Pull const& pull : route->Pulls)
+        for (uint64 const spawn : pull.Spawns)
+        {
+            auto const range = tank->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+            for (auto it = range.first; it != range.second; ++it)
+                if (Creature const* const boss = it->second; boss && boss->IsInWorld() && boss->IsAlive() && !boss->IsInCombat()
+                    && tank->GetExactDist2d(boss) <= sBotConfig->Dungeon.OverlapPullYards)
+                    startMs = std::max(startMs, script->GetBotBossAttackableInMs(boss));
+        }
+    if (!startMs)
+        return 0.0f;
+    std::vector<std::vector<Creature*>> creatures;
+    return BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures).empty() ? startMs / 1000.0f : 0.0f;
+}
+
+BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& controller, Player* tank, Run& run,
+    std::vector<Creature*> const& fighting, BotDungeonPrepRules::Leftover const& left)
+{
+    BesideAnswer answer;
+    auto const refuse = [&answer](uint32 number, char const* why)
+    {
+        answer.Why += Trinity::StringFormat("{}{}:{}", answer.Why.empty() ? "" : ",", number, why);
+    };
+    BotDungeonRoute::Route const* const route = BotPullerOrders::RunRoute(tank, run);
+    if (!route || !run.Guide)
+        return answer;
+    std::vector<std::vector<Creature*>> pullCreatures;
+    std::vector<std::size_t> pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pullCreatures);
+    float const linkYd = std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
+    std::vector<Creature*> waiting;
+    std::vector<BotDungeonPrepRules::Waiting> spots;
+    for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
+        if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && !creature->IsCritter()
+            && IsFightableHostile(tank, creature))
+        {
+            waiting.push_back(creature);
+            spots.push_back({ creature->GetPositionX(), creature->GetPositionY(), reinterpret_cast<std::uintptr_t>(creature->GetFormation()) });
+        }
+
+    // A carried pull the party already fights is the fight, not a pull before its boss.
+    for (std::size_t k = pending.size(); k-- > 0;)
+        if (BotCarryRules::Fought(BotDungeonRoute::CarriedInto(route->Pulls[pending[k]], run.PullRoute.KeyLevel) != 0,
+            uint32(std::count_if(pullCreatures[k].begin(), pullCreatures[k].end(), [&](Creature* const creature)
+                { return std::find(waiting.begin(), waiting.end(), creature) != waiting.end(); }))))
+        {
+            pending.erase(pending.begin() + k);
+            pullCreatures.erase(pullCreatures.begin() + k);
+        }
+
+    std::vector<Creature*> pack;
+    // Whether the straight way to \a to wakes none of the waiting creatures but those that come along.
+    auto const wayClear = [&](Creature const* to, std::vector<bool> const& comes)
+    {
+        std::vector<BotDungeonRoute::Threat> threats;
+        for (std::size_t i = 0; i < waiting.size(); ++i)
+            if (!comes[i])
+                threats.push_back({ waiting[i]->GetPositionX(), waiting[i]->GetPositionY(), AggroRadius(waiting[i], tank) + BotWayRules::MARGIN_YD, 1 });
+        return !BotDungeonRoute::ApproachCost(tank->GetPositionX(), tank->GetPositionY(), to->GetPositionX(), to->GetPositionY(), threats);
+    };
+    // The party lives through the creatures it fights alone and the tank holds the boss with them (\a bossWhy: what refused it).
+    char const* bossWhy = "";
+    auto const bossFits = [&](Creature* const candidate)
+    {
+        bossWhy = !left.HealersReady ? "boss_healer" : !BossPullable(tank, run, candidate) ? "boss_closed"
+            : !BossHolds(controller, tank, run, candidate, fighting) ? "boss_load"
+            : !BotGatherCapacity::FitsBeside(controller, tank, run, {}, fighting, answer.KillSec) ? "boss_projection" : "";
+        return !*bossWhy;
+    };
+
+    // No route pull is left before the guide's kill: its boss itself may come.
+    if (pending.empty())
+    {
+        BotGuideStep const* const step = sBotDungeonMgr->CurrentGuideStep(run);
+        if (!step || step->Action != BotGuideAction::Kill || BotGateOrders::Pending(controller, tank, run, *step))
+        {
+            refuse(0, "none_left");
+            return answer;
+        }
+        for (uint32 const entry : step->NpcEntries())
+        {
+            Creature* const candidate = tank->FindNearestCreature(entry, sBotConfig->Dungeon.OverlapPullYards);
+            if (!candidate || !IsEncounterBoss(candidate))
+                continue;
+            std::size_t const seed = std::size_t(std::find(waiting.begin(), waiting.end(), candidate) - waiting.begin());
+            std::vector<bool> comes(waiting.size());
+            for (std::size_t const i : BotDungeonPrepRules::ComesWith(spots, seed, linkYd))
+                comes[i] = true;
+            if (seed == waiting.size() || !wayClear(candidate, comes) || BotPatrolOrders::WalkMeets(tank, run, candidate->GetPositionX(), candidate->GetPositionY())
+                || BotShelterOrders::WindMeets(tank, candidate) || !bossFits(candidate))
+            {
+                refuse(Run::PullState::OVERLAP_BOSS, *bossWhy ? bossWhy : "boss_way");
+                return answer;
+            }
+            answer.Yd = tank->GetExactDist2d(candidate);
+            answer.Creatures = uint32(std::count(comes.begin(), comes.end(), true));
+            answer.Boss = candidate->GetGUID();
+            answer.Pull = Run::PullState::OVERLAP_BOSS;
+            return answer;
+        }
+        refuse(0, "none_left");
+        return answer;
+    }
+
+    Creature* packBoss = nullptr;
+    auto const next = [&](std::size_t k)
+    {
+        BotDungeonRoute::Pull const& pull = route->Pulls[pending[k]];
+        BotDungeonPrepRules::NextPull out;
+        out.Carried = BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) != 0;
+        std::size_t seed = waiting.size();
+        for (std::size_t i = 0; i < waiting.size(); ++i)
+            if (std::find(pullCreatures[k].begin(), pullCreatures[k].end(), waiting[i]) != pullCreatures[k].end()
+                && (seed == waiting.size() || tank->GetExactDist2d(waiting[i]) < tank->GetExactDist2d(waiting[seed])))
+                seed = i;
+        out.Living = seed < waiting.size();
+        if (!out.Living || out.Carried)
+        {
+            refuse(pull.Number, out.Carried ? "carried" : "none_waits");
+            return out;
+        }
+        pack.clear();
+        packBoss = nullptr;
+        std::vector<bool> comes(waiting.size());
+        for (std::size_t const i : BotDungeonPrepRules::ComesWith(spots, seed, linkYd))
+        {
+            pack.push_back(waiting[i]);
+            comes[i] = true;
+            if (IsEncounterBoss(waiting[i]))
+                packBoss = waiting[i];
+        }
+        out.Boss = packBoss != nullptr;
+        out.Yd = answer.Yd = tank->GetExactDist2d(pack.front());
+        if (out.Yd > sBotConfig->Dungeon.OverlapPullYards)
+        {
+            refuse(pull.Number, "far");
+            return out;
+        }
+        // A boss comes only as the next pull, never before a pack that waits.
+        out.BossHolds = packBoss && !k && bossFits(packBoss);
+        if (packBoss && !out.BossHolds)
+        {
+            refuse(pull.Number, *bossWhy ? bossWhy : "boss");
+            return out;
+        }
+        out.PatrolMeets = BotPatrolOrders::WalkMeets(tank, run, pack.front()->GetPositionX(), pack.front()->GetPositionY());
+        if (k)
+            out.WayClear = wayClear(pack.front(), comes);
+        if (out.PatrolMeets || !out.WayClear)
+            refuse(pull.Number, out.PatrolMeets ? "patrol" : "way");
+        return out;
+    };
+    std::size_t const count = std::min<std::size_t>(pending.size(), OVERLAP_LOOKAHEAD);
+    float fightingHealth = 0.0f;
+    for (Creature const* const creature : fighting)
+        fightingHealth += creature->GetHealthPct() / 100.0f;
+    std::size_t const pick = BotDungeonPrepRules::PickBeside(count, sBotConfig->Dungeon.OverlapPullYards, next, [&](std::size_t k)
+    {
+        answer.Creatures = uint32(pack.size());
+        char const* why = nullptr;
+        if (BotShelterOrders::WindMeets(tank, pack.front()))
+            why = "wind";
+        else if (packBoss)
+            return true;
+        else if (!BotDungeonPrepRules::OverlapSizeHolds(fightingHealth, pack.size()))
+            why = "too_many";
+        else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec))
+            why = "projection";
+        else if (!BotDungeonPrepRules::HealerLasts(left.HealerManaPct, answer.KillSec))
+            why = "healer_mana";
+        if (why)
+            refuse(route->Pulls[pending[k]].Number, why);
+        return !why;
+    });
+    if (pick < count)
+    {
+        answer.Pull = route->Pulls[pending[pick]].Number;
+        if (packBoss)
+            answer.Boss = packBoss->GetGUID();
+    }
+    return answer;
+}
+
+void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)
+{
+    float const withinSec = sBotConfig->Dungeon.WalkOnLeftoverSeconds;
+    Party& party = PartyOf(controller, run);
+    Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+    Group* const group = tank ? tank->GetGroup() : nullptr;
+
+    auto const over = [&](char const* result)
+    {
+        if (tank)
+            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", result).UInt("pull_n", run.Pulls)
+                .UInt("creatures", run.Pull.Leftover.size()).UInt("route_pull", run.Pull.OverlapPull)
+                .Real("seconds", getMSTimeDiff(run.Pull.LeftoverSinceMs, now) / 1000.0)
+                .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+        run.Pull.Leftover.clear();
+        run.Pull.LeftoverSinceMs = 0;
+        run.Pull.OverlapPull = 0;
+        run.Pull.OverlapBoss.Clear();
+    };
+    // The creatures the party still fights and the pull brought to them are one pack: it is cleared when both are dead.
+    auto const join = [&]()
+    {
+        for (ObjectGuid const& guid : BotDungeonPrepRules::JoinsPack(run.Pack, run.Pull.Leftover, [map](ObjectGuid const& other)
+            { Creature const* const creature = map->GetCreature(other); return creature && creature->IsAlive(); }))
+        {
+            run.Pack.push_back(guid);
+            run.PackAlive[guid] = true;
+            run.Pull.PackHealth[guid] = map->GetCreature(guid)->GetHealth();
+        }
+    };
+    if (!run.Pull.Leftover.empty())
+    {
+        if (!tank || !tank->IsAlive() || run.Wipe || run.Ending || run.Recovery.Active)
+            over("fight_death");
+        else if (std::none_of(run.Pull.Leftover.begin(), run.Pull.Leftover.end(), [map](ObjectGuid const& guid)
+            { Creature const* const creature = map->GetCreature(guid); return creature && creature->IsAlive(); }))
+            over("dead");
+        else if (run.Pull.OverlapPull)
+        {
+            using BotDungeonPrepRules::Overlap;
+            bool const committed = run.Pulls > run.Pull.OverlapPulls && !run.Pack.empty() && !run.Pull.PackClearedLogged;
+            bool const drawing = run.Chain.ChainGathering || run.Pull.Walk != Run::PullState::WalkPlanState::None;
+            bool const fights = std::any_of(run.Pack.begin(), run.Pack.end(), [&](ObjectGuid const& guid)
+                { return !run.Pull.Leftover.count(guid) && BotDungeonMgr::FightsParty(map->GetCreature(guid), group); });
+            switch (BotDungeonPrepRules::OverlapOf(committed, drawing, committed && fights, getMSTimeDiff(run.Pull.LeftoverSinceMs, now),
+                run.Pull.OverlapPickMs, OVERLAP_MAX_MS))
+            {
+                case Overlap::Goes:
+                    break;
+                case Overlap::Joined:
+                    join();
+                    // The creatures left are carried into the boss: the members strike it and they die to the cleave.
+                    if (!run.Pull.OverlapBoss.IsEmpty())
+                    {
+                        run.Carry.Boss = run.Pull.OverlapBoss;
+                        run.Carry.Carried = run.Pull.Leftover;
+                        run.Carry.PulledMs = now ? now : 1;
+                    }
+                    over("joined");
+                    break;
+                case Overlap::NoPull:
+                    party.OverlapRetryMs = now ? now : 1;
+                    over("no_pull");
+                    break;
+                case Overlap::Long:
+                    party.OverlapRetryMs = now ? now : 1;
+                    if (committed)
+                        join();
+                    over("overlap_long");
+                    break;
+            }
+        }
+        else if (getMSTimeDiff(run.Pull.LeftoverSinceMs, now) >= party.LeftoverMaxMs)
+            over("fight_long");
+        return;
+    }
+
+    float const overlapYd = sBotConfig->Dungeon.OverlapPullYards;
+    if ((withinSec <= 0.0f && overlapYd <= 0.0f) || !run.PullRoute.KeyLevel || !run.Guided || run.Wipe || run.Ending || run.Entry || run.Recovery.Active
+        || run.Pack.empty() || run.Pull.PackClearedLogged || run.Chain.ChainGathering
+        || run.Pull.Walk != Run::PullState::WalkPlanState::None || !tank || !tank->IsAlive() || !group)
+    {
+        party.Fighting.clear();
+        party.FightingMs = 0;
+        // Ends the last reason's time.
+        if (!party.OverlapWhy.empty() && tank)
+            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", "not_asked").UInt("pull_n", run.Pulls).Emit();
+        party.OverlapWhy.clear();
+        return;
+    }
+    uint32 const sinceMs = party.FightingMs ? getMSTimeDiff(party.FightingMs, now) : 0;
+    if (party.FightingMs && sinceMs < LEFTOVER_SAMPLE_MS)
+        return;
+    party.FightingMs = now ? now : 1;
+
+    BotDungeonPrepRules::Leftover left;
+    std::set<Creature*> fighting;
+    BotRaidBuffs::Castable const castable = BotRaidBuffs::CastableBy(group, map);
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMap() != map)
+            continue;
+        if (!member->IsAlive())
+        {
+            left.Dead = true;
+            continue;
+        }
+        if (member == tank)
+            left.TankPct = member->GetHealthPct();
+        else
+            left.LowestPct = std::min(left.LowestPct, member->GetHealthPct());
+        if (!IsRealPlayer(member) && sBotRotationMgr->IsPartyHealer(member))
+        {
+            left.HealersReady = left.HealersReady && sBotRotationMgr->IsReadyForCombat(member);
+            left.HealerManaPct = std::min(left.HealerManaPct, member->GetPowerPct(POWER_MANA));
+        }
+        left.RealPlayer = left.RealPlayer || IsRealPlayer(member);
+        std::string names;
+        left.BuffsMissing += BotRaidBuffs::Missing(castable, member, names);
+        for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+            if (Creature* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive()
+                && !creature->IsControlledByPlayer() && IsFightableHostile(member, creature))
+                fighting.insert(creature);
+    }
+    for (ObjectGuid const& guid : run.Pack)
+        if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive() && !fighting.count(creature)
+            && IsFightableHostile(tank, creature))
+            ++left.NotFighting;
+
+    std::map<ObjectGuid, Party::LeftoverSample> samples;
+    double healthSum = 0.0, deathSec = 0.0;
+    for (Creature* const creature : fighting)
+    {
+        ++left.Creatures;
+        left.OffTank += creature->GetVictim() == tank ? 0 : 1;
+        left.Boss = left.Boss || IsEncounterBoss(creature);
+        Party::LeftoverSample sample;
+        sample.Health = creature->GetHealth();
+        healthSum += double(sample.Health);
+        if (auto const it = party.Fighting.find(creature->GetGUID()); it != party.Fighting.end())
+        {
+            double const lost = it->second.Health > sample.Health ? double(it->second.Health - sample.Health) : 0.0;
+            sample.Rate = BotDungeonPrepRules::SmoothedRate(it->second.Rate, it->second.Samples == 0, lost, sinceMs);
+            sample.Samples = it->second.Samples + 1;
+        }
+        if (sample.Samples < LEFTOVER_SAMPLES || sample.Rate <= 0.0)
+            deathSec = -1.0;
+        else if (deathSec >= 0.0)
+            deathSec = std::max(deathSec, double(sample.Health) / sample.Rate);
+        samples.emplace(creature->GetGUID(), sample);
+    }
+    left.DeathSec = deathSec;
+    party.Fighting = std::move(samples);
+    BesideAnswer answer;
+    // A boss that turns on the party by a script starts while the last creatures die.
+    float const walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run)) : withinSec;
+    if (!BotDungeonPrepRules::LeavesLeftover(left, walkOnSec))
+    {
+        if (overlapYd <= 0.0f || (party.OverlapRetryMs && getMSTimeDiff(party.OverlapRetryMs, now) < OVERLAP_RETRY_MS)
+            || (party.OverlapAskMs && getMSTimeDiff(party.OverlapAskMs, now) < OVERLAP_ASK_MS)
+            || BotShelterOrders::PartySeeks(tank) || BotCrossOrders::IsCrossing(tank))
+            return;
+        // A row at each change of what keeps the next pull from the fight.
+        auto const refused = [&](std::string why)
+        {
+            if (why == party.OverlapWhy)
+                return;
+            party.OverlapWhy = std::move(why);
+            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", party.OverlapWhy).UInt("pull_n", run.Pulls)
+                .UInt("creatures", left.Creatures).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd).Real("proj_kill_s", answer.KillSec)
+                .Real("proj_survival_s", answer.SurvSec).Real("healer_mana_pct", left.HealerManaPct).Real("tank_hp_pct", left.TankPct)
+                .Real("lowest_hp_pct", left.LowestPct).UInt("off_tank", left.OffTank).UInt("not_fighting", left.NotFighting).Emit();
+        };
+        uint32 const foughtMs = run.Pull.PackStartedMs ? getMSTimeDiff(run.Pull.PackStartedMs, now) : 0;
+        if (!BotDungeonPrepRules::AsksOverlap(left, foughtMs))
+        {
+            refused(BotDungeonPrepRules::OverlapBars(left, foughtMs));
+            return;
+        }
+        party.OverlapAskMs = now ? now : 1;
+        party.OverlapRetryMs = 0;
+        answer = NextBeside(controller, tank, run, std::vector<Creature*>(fighting.begin(), fighting.end()), left);
+        if (!answer.Pull)
+        {
+            refused(answer.Why);
+            return;
+        }
+        if (BotPullApproachOrders::JailerKeeps(tank, answer.Yd))
+        {
+            refused("jailer");
+            return;
+        }
+    }
+    party.OverlapWhy.clear();
+
+    for (Creature* const creature : fighting)
+        run.Pull.Leftover.insert(creature->GetGUID());
+    run.Pull.LeftoverSinceMs = now ? now : 1;
+    run.Pull.OverlapPull = answer.Pull;
+    run.Pull.OverlapBoss = answer.Boss;
+    run.Pull.OverlapPickMs = OVERLAP_PICK_MS + (answer.Boss.IsEmpty() ? 0 : uint32(answer.Yd / OVERLAP_WALK_YD_S * 1000.0f));
+    party.LeftoverMaxMs = std::max(LEFTOVER_MAX_MS, uint32(walkOnSec * 1000.0f) + LEFTOVER_SLACK_MS);
+    run.Pull.OverlapPulls = run.Pulls;
+    party.Fighting.clear();
+    party.FightingMs = 0;
+    RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
+        .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
+        .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct)
+        .UInt("creatures", left.Creatures).Real("health", healthSum).Real("death_s", left.DeathSec)
+        .Real("tank_hp_pct", left.TankPct).Real("lowest_hp_pct", left.LowestPct).Emit();
+}
+
+void BotPrepOrders::GiveHold(BotInstanceController& controller, Player* tank, Run const& run, char const* hold, uint32 now)
+{
+    BotOrder::Board& board = controller.OrderBoard();
+    if (Order* const open = OpenOf(board, tank->GetGUID(), PrepStep::Hold, hold))
+    {
+        open->Prep.AskedMs = now;
+        return;
+    }
+    Order fresh;
+    fresh.Prep.Detail = hold;
+    fresh.Prep.AskedMs = now;
+    Issue(board, tank, run.Group, PrepStep::Hold, now, std::move(fresh));
+}
+
+void BotPrepOrders::EndHold(BotInstanceController& controller, Player* tank, char const* hold, bool spent, uint32 now)
+{
+    BotOrder::Board& board = controller.OrderBoard();
+    if (Order* const open = OpenOf(board, tank->GetGUID(), PrepStep::Hold, hold))
+        board.SetState(*open, spent ? OrderState::Expired : OrderState::Landed, spent ? Reason::Deadline : Reason::None, now);
+}
+
+bool BotPrepOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    if (UpdateEntryQuests(controller, bot, run, now, movementOverridden))
+        return true;
+    SupplyConsumables(controller, bot, run, now);
+    return BotPerf::Timed(BotPerf::Id::DungeonConjure, [&]
+    {
+        RecordPlacements(controller, bot, run);
+        return UpdateTake(controller, bot, run, now, movementOverridden);
+    });
+}
+
+void BotPrepOrders::SupplyConsumables(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
+{
+    Party& party = PartyOf(controller, run);
+    // A member that drinks for mana comes stocked with drinks for its level, as a player buys water before a dungeon:
+    // its first tick on the map out of combat tops up a short stack once.
+    if (!bot->IsInCombat() && bot->IsAlive() && party.DrinkChecked.insert(bot->GetGUID()).second
+        && (sBotRotationMgr->IsPartyHealer(bot) || bot->GetPowerType() == POWER_MANA))
+        BotConsumables::SupplyDrinks(bot, BOT_DUNGEON_DRINK_LOW, BOT_DUNGEON_DRINK_STACK);
+
+    // A carried flask goes on out of combat before a pull, as a player drinks one in the raid; at a keystone start only
+    // once the party buffs are out.
+    if (!bot->IsInCombat() && !BotKeystoneOrders::HoldsConsumables(run, bot->GetMap()))
+    {
+        uint32& flaskCheck = party.FlaskCheckMs[bot->GetGUID()];
+        if (!flaskCheck || getMSTimeDiff(flaskCheck, now) >= BOT_DUNGEON_FLASK_CHECK_MS)
+        {
+            flaskCheck = now ? now : 1;
+            BotConsumables::UsePrePullConsumables(bot);
+        }
+    }
+}
+
+void BotPrepOrders::RecordPlacements(BotInstanceController& controller, Player* bot, Run& run)
+{
+    // Only the run's first gather: once the first pull is open (and through a wipe regroup or the ending) nothing is
+    // recorded any more.
+    Group* const group = bot->GetGroup();
+    if (run.Pulls || run.Wipe || run.Ending || !group || !bot->IsAlive())
+        return;
+
+    Party& party = PartyOf(controller, run);
+    for (ConjureObject const& object : CONJURE_OBJECTS)
+    {
+        std::list<GameObject*> found;
+        bot->GetGameObjectListWithEntryInGrid(found, object.GoEntry, BOT_DUNGEON_CONJURE_RADIUS);
+        for (GameObject* const go : found)
+        {
+            ObjectGuid const owner = go->GetOwnerGUID();
+            if (owner.IsEmpty() || party.ConjurePlaced.count(owner))
+                continue;
+
+            Player* placer = nullptr;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member->GetGUID() == owner && member->IsInWorld() && member->GetMapId() == run.MapId)
+                    placer = member;
+            }
+            if (!placer)
+                continue;
+
+            Placement& placed = party.ConjurePlaced[owner];
+            placed.Object = go->GetGUID();
+            placed.Entry = object.GoEntry;
+            placed.Item = object.Item;
+            placed.PlacerName = placer->GetName();
+
+            RunRow("run", "conjure", placer, run.Group, run.InstanceId).Str("result", "placed").Str("object", object.Name)
+                .UInt("go", object.GoEntry).UInt("item", object.Item).Emit();
+            sBotDungeonMgr->Announce(run, "Table", placed.PlacerName + " placed " + object.Name, 4);
+        }
+    }
+}
+
+bool BotPrepOrders::UpdateTake(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    ObjectGuid const guid = bot->GetGUID();
+    BotOrder::Board& board = controller.OrderBoard();
+
+    // Only the run's first gather, out of combat; once the tank has left the gather, no take runs or starts: the follower
+    // follows.
+    if (run.Pulls || run.Wipe || run.Ending || !bot->GetGroup() || !bot->IsAlive() || bot->IsInCombat() || TankLeftGather(bot, run))
+    {
+        Close(board, guid, PrepStep::Take, OrderState::Cancelled, Reason::WindowClosed, now);
+        return false;
+    }
+
+    Party& party = PartyOf(controller, run);
+    Order* take = OpenOf(board, guid, PrepStep::Take);
+    if (!take)
+    {
+        for (std::pair<ObjectGuid const, Placement> const& entry : party.ConjurePlaced)
+        {
+            Placement const& placed = entry.second;
+            std::pair<ObjectGuid, ObjectGuid> const key(guid, placed.Object);
+            if (party.ConjureTaken.count(key))
+                continue;
+
+            std::map<std::pair<ObjectGuid, ObjectGuid>, uint32>::const_iterator const retry = party.ConjureRetryMs.find(key);
+            if (retry != party.ConjureRetryMs.end() && getMSTimeDiff(retry->second, now) < CONJURE_TAKE_RETRY_MS)
+                continue;
+
+            GameObject* const go = bot->GetMap()->GetGameObject(placed.Object);
+            if (!go || !go->isSpawned() || bot->GetDistance(go) > BOT_DUNGEON_CONJURE_RADIUS)
+                continue;
+
+            // A member that already carries the object's item has nothing to take.
+            if (bot->GetItemCount(placed.Item) > 0)
+                continue;
+
+            Order fresh;
+            fresh.Target = placed.Object;
+            fresh.TargetEntry = placed.Entry;
+            fresh.Prep.Item = placed.Item;
+            fresh.Prep.Baseline = bot->GetItemCount(placed.Item);
+            fresh.Prep.Detail = placed.PlacerName;
+            take = &Issue(board, bot, run.Group, PrepStep::Take, now, std::move(fresh));
+            break;
+        }
+
+        if (!take)
+            return false;
+    }
+
+    std::pair<ObjectGuid, ObjectGuid> const key(guid, take->Target);
+    GameObject* const go = bot->GetMap()->GetGameObject(take->Target);
+    if (!go || !go->isSpawned())
+    {
+        board.SetState(*take, OrderState::Cancelled, Reason::TargetGone, now);
+        return false;
+    }
+
+    bool const used = take->Prep.UsedMs != 0;
+    uint32 const count = used ? bot->GetItemCount(take->Prep.Item) : 0;
+    switch (BotDungeonPrepRules::TakeStepOf(used, getMSTimeDiff(used ? take->Prep.UsedMs : take->IssuedMs, now), count,
+        take->Prep.Baseline, CONJURE_TAKE_WALK_MS, CONJURE_TAKE_WAIT_MS))
+    {
+        case TakeStep::WalkTimedOut:
+            party.ConjureRetryMs[key] = now;
+            board.SetState(*take, OrderState::Expired, Reason::Deadline, now);
+            return false;
+        case TakeStep::Took:
+            RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "took").UInt("item", take->Prep.Item)
+                .UInt("count", count - take->Prep.Baseline).UInt("go", take->TargetEntry).Str("owner", take->Prep.Detail).Emit();
+            party.ConjureTaken.insert(key);
+            party.ConjureRetryMs.erase(key);
+            board.SetState(*take, OrderState::Landed, Reason::None, now);
+            return false;
+        case TakeStep::NoItem:
+            // The use gave nothing: stand down, so the bounded hold - not this member - decides when the run moves on.
+            RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "no_item").UInt("item", take->Prep.Item)
+                .UInt("go", take->TargetEntry).Str("owner", take->Prep.Detail).UInt("spell", go->GetGOInfo()->spellCaster.spell)
+                .UInt("retry_s", CONJURE_TAKE_RETRY_MS / 1000).Emit();
+            // A use that gave nothing is not tried again at this gather (a retry walks the healers back to the Refreshment
+            // Table while the tank uses the hub's Ethereal Pyre).
+            // Nor is another placed object that gives the same item: its use fails the same way (a Guardian druid in Bear
+            // Form gets no Conjured Mana Bun from any of a raid's Refreshment Tables), and the conjure hold would wait
+            // its bound out on the walks to each one.
+            party.ConjureTaken.insert(key);
+            for (std::pair<ObjectGuid const, Placement> const& entry : party.ConjurePlaced)
+                if (entry.second.Item == take->Prep.Item)
+                    party.ConjureTaken.insert(std::make_pair(guid, entry.second.Object));
+            board.SetState(*take, OrderState::Missed, Reason::NoOutcome, now);
+            return false;
+        case TakeStep::Wait:
+            return true;
+        case TakeStep::Walk:
+            break;
+    }
+
+    if (!bot->IsWithinDistInMap(go, INTERACTION_DISTANCE - 1.0f))
+    {
+        if (movementOverridden)
+            return false;
+
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+        {
+            // The leg MovePoint would run (the same PathGenerator query) is walked by the client's
+            // ground rules first; a refused leg is not launched - the take waits out CONJURE_TAKE_WALK_MS.
+            PathGenerator walkPath(bot);
+            walkPath.CalculatePath(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), false);
+            BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
+            if (walkMode != BotWalkValidator::Mode::Off && BotWalkValidator::AppliesTo(bot)
+                && !(walkPath.GetPathType() & PATHFIND_NOPATH))
+            {
+                BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, walkPath.GetPath());
+                if (!verdict.Ok())
+                {
+                    BotEvent("Group", "run", "conjure").Bot(bot).Str("result", "walk_checked")
+                        .Str("verdict", walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would_refuse").UInt("go", go->GetEntry())
+                        .Real("go_x", go->GetPositionX()).Real("go_y", go->GetPositionY()).Real("go_z", go->GetPositionZ())
+                        .Str("why", BotWalkValidator::ReasonName(verdict.Why)).UInt("segment", verdict.Segment)
+                        .Real("at_x", verdict.X).Real("at_y", verdict.Y).Real("ground_z", verdict.GroundZ).Real("line_z", verdict.LineZ).Emit();
+                    if (walkMode == BotWalkValidator::Mode::Enforce)
+                        return true;
+                }
+            }
+            if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_conjure"))
+                bot->GetMotionMaster()->MovePoint(0, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        }
+        return true;
+    }
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+    }
+
+    if (bot->IsNonMeleeSpellCast(false))
+        return true;
+
+    take->Prep.UsedMs = now ? now : 1;
+    board.SetState(*take, OrderState::Fired, Reason::None, now);
+    go->Use(bot);
+    return true;
+}
+
+bool BotPrepOrders::TankLeftGather(Player const* bot, Run const& run)
+{
+    if (!bot || run.Tank.IsEmpty() || run.Tank == bot->GetGUID())
+        return false;
+    Player const* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
+    if (!tank || !tank->IsInWorld())
+        return false;
+    if (tank->GetMap() != bot->GetMap())
+        return true;
+    float const radius = std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius);
+    if (bot->GetExactDist2d(tank) > radius)
+        return true;
+    return BotCrossOrders::IsAtLink(tank);
+}
+
+std::vector<std::string> BotPrepOrders::ConjurePending(Player* bot, Run const& run, Party const& party)
+{
+    std::vector<std::string> pending;
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return pending;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+
+        // A placer that has not placed: alive, on the map, knows a place spell.
+        if (!party.ConjurePlaced.count(member->GetGUID()))
+            for (ConjureObject const& object : CONJURE_OBJECTS)
+                if (member->HasSpell(object.PlaceSpell))
+                {
+                    pending.push_back(Trinity::StringFormat("'{}' has not placed its {}", member->GetName(), object.Name));
+                    break;
+                }
+
+        // A gathered member that has not taken from a placed object.
+        for (std::pair<ObjectGuid const, Placement> const& entry : party.ConjurePlaced)
+        {
+            Placement const& placed = entry.second;
+            if (party.ConjureTaken.count(std::make_pair(member->GetGUID(), placed.Object)))
+                continue;
+
+            GameObject* const go = member->GetMap()->GetGameObject(placed.Object);
+            if (!go || !go->isSpawned() || member->GetDistance(go) > BOT_DUNGEON_CONJURE_RADIUS)
+                continue;
+
+            if (member->GetItemCount(placed.Item) > 0)
+                continue;
+
+            ConjureObject const* const object = FindConjureObject(placed.Entry);
+            pending.push_back(Trinity::StringFormat("'{}' has not taken item {} from '{}''s {}", member->GetName(),
+                placed.Item, placed.PlacerName, object ? object->Name : "object"));
+        }
+    }
+
+    return pending;
+}
+
+bool BotPrepOrders::FirstGatherHolds(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
+{
+    return !run.Pulls && (ConjureHolds(controller, tank, run, now, movementOverridden)
+        || EntryQuestHolds(controller, tank, run, now, movementOverridden));
+}
+
+bool BotPrepOrders::ConjureHolds(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
+{
+    Party& party = PartyOf(controller, run);
+    if (run.Pulls || run.Wipe || run.Entry || party.ConjureTimedOut)
+        return false;
+
+    std::vector<std::string> const pending = ConjurePending(tank, run, party);
+    uint32 const boundMs = uint32(std::max(0, sBotConfig->Dungeon.ConjureHoldSeconds)) * 1000u;
+    if (!pending.empty() && boundMs && !party.ConjureHoldSinceMs)
+        party.ConjureHoldSinceMs = now ? now : 1;
+
+    switch (BotDungeonPrepRules::BoundedHold(!pending.empty(), party.ConjureHoldSinceMs ? getMSTimeDiff(party.ConjureHoldSinceMs, now) : 0, boundMs))
+    {
+        case Hold::None:
+            EndHold(controller, tank, HOLD_CONJURE, false, now);
+            return false;
+        case Hold::Holds:
+            GiveHold(controller, tank, run, HOLD_CONJURE, now);
+            BotDungeonMgr::KeepGuideClocks(run, now);
+            sBotDungeonMgr->HoldAnchor(tank, movementOverridden);
+            return true;
+        case Hold::Spent:
+            break;
+    }
+
+    party.ConjureTimedOut = true;
+    EndHold(controller, tank, HOLD_CONJURE, true, now);
+    std::string who;
+    for (std::string const& line : pending)
+        who += (who.empty() ? "" : "; ") + line;
+    RunRow("run", "conjure", tank, run.Group, run.InstanceId).Str("result", "waited").UInt("seconds", boundMs / 1000)
+        .Str("pending", who).Emit();
+    return false;
+}
+
+Creature* BotPrepOrders::PendingEntryQuest(Player* member, Run const& run, uint32& outQuest)
+{
+    outQuest = 0;
+    if (!member || !member->IsInWorld() || !member->IsAlive() || member->GetMapId() != run.MapId)
+        return nullptr;
+
+    auto const& entryQuests = sBotDungeonMgr->_entryQuests;
+    auto const rows = entryQuests.find(run.MapId);
+    if (rows == entryQuests.end())
+        return nullptr;
+
+    for (auto const& row : rows->second)
+    {
+        if (member->GetQuestStatus(row.QuestId) == QUEST_STATUS_REWARDED || member->IsQuestRewarded(row.QuestId))
+            continue;
+        if (!sObjectMgr->GetQuestTemplate(row.QuestId))
+            continue;
+        Creature* const giver = member->FindNearestCreature(row.GiverEntry, BOT_DUNGEON_ENTRY_QUEST_RADIUS, true);
+        if (!giver)
+            continue;
+        outQuest = row.QuestId;
+        return giver;
+    }
+    return nullptr;
+}
+
+bool BotPrepOrders::UpdateEntryQuests(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    ObjectGuid const guid = bot->GetGUID();
+    BotOrder::Board& board = controller.OrderBoard();
+    Party& party = PartyOf(controller, run);
+
+    if (run.Pulls || run.Wipe || run.Ending || run.Entry || sBotDungeonMgr->_entryQuests.empty() || bot->IsInCombat()
+        || party.EntryQuestDone.count(guid))
+    {
+        Close(board, guid, PrepStep::Quest, OrderState::Cancelled, Reason::WindowClosed, now);
+        return false;
+    }
+
+    uint32 questId = 0;
+    Creature* const giver = PendingEntryQuest(bot, run, questId);
+    Order* order = OpenOf(board, guid, PrepStep::Quest);
+    if (!giver)
+    {
+        party.EntryQuestDone.insert(guid);
+        if (order)
+        {
+            RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "done")
+                .Real("seconds", getMSTimeDiff(order->IssuedMs, now) / 1000.0).Emit();
+            board.SetState(*order, OrderState::Landed, Reason::None, now);
+        }
+        return false;
+    }
+
+    if (!order)
+    {
+        Order fresh;
+        fresh.Target = giver->GetGUID();
+        fresh.TargetEntry = giver->GetEntry();
+        fresh.Prep.Item = questId;
+        order = &Issue(board, bot, run.Group, PrepStep::Quest, now, std::move(fresh));
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "walk").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("distance", bot->GetDistance(giver)).Emit();
+    }
+
+    if (getMSTimeDiff(order->IssuedMs, now) >= BOT_DUNGEON_ENTRY_QUEST_WALK_MS)
+    {
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "timeout").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("distance", bot->GetDistance(giver)).Emit();
+        party.EntryQuestDone.insert(guid);
+        board.SetState(*order, OrderState::Expired, Reason::Deadline, now);
+        return false;
+    }
+
+    return CarryOutQuest(bot, run, giver, questId, order->IssuedMs, now, movementOverridden);
+}
+
+bool BotPrepOrders::CarryOutQuest(Player* bot, Run const& run, Creature* giver, uint32 questId, uint32 sinceMs, uint32 now, bool movementOverridden)
+{
+    if (!bot->IsWithinDistInMap(giver, INTERACTION_DISTANCE - 1.0f))
+    {
+        if (movementOverridden)
+            return false;
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+            if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_entry_quest"))
+                bot->GetMotionMaster()->MovePoint(0, giver->GetPositionX(), giver->GetPositionY(), giver->GetPositionZ());
+        return true;
+    }
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+    }
+
+    QuestStatus const before = bot->GetQuestStatus(questId);
+    QuestStatus const after = BotQuestMgr::TakeQuestFromGiver(bot, giver, questId);
+    if (before == QUEST_STATUS_NONE && after != QUEST_STATUS_NONE)
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "accepted").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("seconds", getMSTimeDiff(sinceMs, now) / 1000.0).Emit();
+    if (after == QUEST_STATUS_REWARDED)
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "turned_in").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("seconds", getMSTimeDiff(sinceMs, now) / 1000.0).Emit();
+    return true;
+}
+
+bool BotPrepOrders::EntryQuestHolds(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
+{
+    Party& party = PartyOf(controller, run);
+    if (run.Pulls || run.Wipe || run.Entry || party.EntryQuestTimedOut || sBotDungeonMgr->_entryQuests.empty())
+        return false;
+
+    Group* const group = tank->GetGroup();
+    if (!group)
+        return false;
+
+    std::string pending;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        uint32 questId = 0;
+        if (!member || party.EntryQuestDone.count(member->GetGUID()) || !PendingEntryQuest(member, run, questId))
+            continue;
+        pending += (pending.empty() ? "" : "; ") + member->GetName();
+    }
+
+    if (!pending.empty() && !party.EntryQuestHoldSinceMs)
+        party.EntryQuestHoldSinceMs = now ? now : 1;
+
+    switch (BotDungeonPrepRules::BoundedHold(!pending.empty(), party.EntryQuestHoldSinceMs ? getMSTimeDiff(party.EntryQuestHoldSinceMs, now) : 0,
+        BOT_DUNGEON_ENTRY_QUEST_HOLD_MS))
+    {
+        case Hold::None:
+            EndHold(controller, tank, HOLD_ENTRY_QUEST, false, now);
+            return false;
+        case Hold::Holds:
+            GiveHold(controller, tank, run, HOLD_ENTRY_QUEST, now);
+            BotDungeonMgr::KeepGuideClocks(run, now);
+            sBotDungeonMgr->HoldAnchor(tank, movementOverridden);
+            return true;
+        case Hold::Spent:
+            break;
+    }
+
+    party.EntryQuestTimedOut = true;
+    EndHold(controller, tank, HOLD_ENTRY_QUEST, true, now);
+    RunRow("run", "entry_quest", tank, run.Group, run.InstanceId).Str("result", "waited")
+        .UInt("seconds", BOT_DUNGEON_ENTRY_QUEST_HOLD_MS / 1000).Str("pending", pending).Emit();
+    return false;
+}
+
+bool BotPrepOrders::IsFirstGather(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return false;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return false;
+
+    Run const& run = *entry;
+    return run.MapId == bot->GetMapId() && !run.Pulls && !run.Wipe && !run.Ending
+        && !PartyOf(*entry.Controller(), run).ConjurePlaced.count(bot->GetGUID());
+}
+
+bool BotPrepOrders::OwnsMovement(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
+        return false;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return false;
+
+    Run const& run = *entry;
+    BotOrder::Board& board = entry.Controller()->OrderBoard();
+    if (OpenOf(board, bot->GetGUID(), PrepStep::Quest))
+        return !run.Pulls && !run.Wipe && !run.Ending;
+
+    // A take ends when the tank leaves the gather (`UpdateTake` closes it on the member's next update).
+    if (OpenOf(board, bot->GetGUID(), PrepStep::Take))
+        return !TankLeftGather(bot, run);
+
+    // A placer that still owes its object stands still for the cast.
+    if (run.MapId != bot->GetMapId() || run.Pulls || run.Wipe || run.Ending)
+        return false;
+    Party const& party = PartyOf(*entry.Controller(), run);
+    if (party.ConjureTimedOut || party.ConjurePlaced.count(bot->GetGUID()))
+        return false;
+
+    return bot->HasSpell(BotIds::CONJURE_REFRESHMENT_SPELL) || bot->HasSpell(BotIds::CREATE_SOULWELL_SPELL);
+}
+
+float BotPrepOrders::HealerManaFloor(Player* bot, Run const& run, std::string& outName)
+{
+    float floor = 100.0f;
+    outName.clear();
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return floor;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive()
+            || !sBotRotationMgr->IsPartyHealer(member) || member->GetMaxPower(POWER_MANA) <= 0)
+            continue;
+        float const pct = member->GetPowerPct(POWER_MANA);
+        if (pct < floor)
+        {
+            floor = pct;
+            outName = member->GetName();
+        }
+    }
+    return floor;
+}
+
+bool BotPrepOrders::HealerRegainsNoMana(Player const* healer)
+{
+    if (!healer || healer->GetMaxPower(POWER_MANA) <= 0)
+        return false;
+    return BotDungeonPrepRules::HealerRegainsNoMana(healer->GetPowerPct(POWER_MANA), healer->GetHealthPct(),
+        sBotQuestMgr->IsDrinking(healer), BotConsumables::Count(healer, BotConsumables::Category::Drink));
+}
+
+bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    Party& party = PartyOf(controller, run);
+    if (run.Wipe || run.Entry || run.Ending || party.HealerHoldSpentPull == run.Pulls)
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    // A hold cut off before an ask saw the fight starts its clock again; `HealerHoldSpentPull` stands.
+    if (party.HealerHoldAskedMs && BotDungeonPrepRules::HoldLapsed(party.HealerHoldSinceMs != 0,
+        getMSTimeDiff(party.HealerHoldAskedMs, now), HOLD_ASK_GAP_MS))
+        party.HealerHoldSinceMs = 0;
+    party.HealerHoldAskedMs = now ? now : 1;
+
+    // Only between fights: any member in combat (a pack still on the party, a patrol) ends the question.
+    std::vector<Player*> waiting;
+    std::vector<Player*> dry;
+    std::size_t healers = 0;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+        if (member->IsInCombat())
+        {
+            if (party.HealerHoldSinceMs)
+                EndHold(controller, bot, HOLD_HEALERS, false, now);
+            party.HealerHoldSinceMs = 0;
+            return false;
+        }
+        if (IsRealPlayer(member) || !sBotRotationMgr->IsPartyHealer(member))
+            continue;
+        ++healers;
+        if (!sBotRotationMgr->IsReadyForCombat(member))
+        {
+            // A healer short on mana that carries no drink and is not drinking does not regain it in a hold: the
+            // party pulls, as players do with a healer who has nothing to drink.
+            if (HealerRegainsNoMana(member))
+            {
+                dry.push_back(member);
+                continue;
+            }
+            waiting.push_back(member);
+        }
+    }
+    if (!dry.empty() && party.HealerDryLoggedPull != run.Pulls)
+    {
+        party.HealerDryLoggedPull = run.Pulls;
+        std::string who;
+        for (Player* const member : dry)
+            who += Trinity::StringFormat("{}{} {:.0f}% mana", who.empty() ? "" : ", ", member->GetName(), member->GetPowerPct(POWER_MANA));
+        RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "not_held").Str("why", "no_drink")
+            .UInt("pull_n", run.Pulls).Str("healers", who).Emit();
+    }
+
+    // A raid's healers cover one another: the raid waits only while most of them are not ready, a party for each.
+    if (!BotDungeonPrepRules::HealersKeepWaiting(group->isRaidGroup(), waiting.size(), healers))
+        waiting.clear();
+    std::size_t const lowMana = waiting.size();
+
+    // A member lacking a raid buff (`BotRaidBuffs`) that a bot in the group can cast holds the pull until it is recast, as
+    // after a wipe.
+    BotRaidBuffs::Castable const castable = BotRaidBuffs::CastableBy(group, bot->GetMap());
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+        std::string names;
+        if (BotRaidBuffs::Missing(castable, member, names) && std::find(waiting.begin(), waiting.end(), member) == waiting.end())
+            waiting.push_back(member);
+    }
+
+    auto const describe = [&waiting]()
+    {
+        std::string who;
+        for (Player* const member : waiting)
+            who += Trinity::StringFormat("{}{} {:.0f}% mana {:.0f}% health", who.empty() ? "" : ", ", member->GetName(),
+                member->GetPowerPct(POWER_MANA), member->GetHealthPct());
+        return who;
+    };
+
+    if (waiting.empty())
+    {
+        if (party.HealerHoldSinceMs)
+        {
+            EndHold(controller, bot, HOLD_HEALERS, false, now);
+            RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "ready").UInt("pull_n", run.Pulls)
+                .Real("seconds", getMSTimeDiff(party.HealerHoldSinceMs, now) / 1000.0).Emit();
+            if (party.HealerAnnouncedPull == run.Pulls && !party.HealerAnnounceEnded)
+            {
+                sBotDungeonMgr->Announce(run, "Waiting", "ready", 3, true);
+                party.HealerAnnounceEnded = true;
+            }
+            party.HealerHoldSinceMs = 0;
+        }
+        return false;
+    }
+
+    if (!party.HealerHoldSinceMs)
+    {
+        std::string drinking;
+        for (std::size_t i = 0; i < waiting.size() && i < 3; ++i)
+        {
+            // A healer past its `ready` row is waited on for whichever of mana and health is lower.
+            Player* const member = waiting[i];
+            float const mana = member->GetPowerPct(POWER_MANA);
+            float const health = member->GetHealthPct();
+            if (i >= lowMana)
+                drinking += Trinity::StringFormat("{}{} needs a buff", i ? ", " : "", member->GetName());
+            else if (mana <= health)
+                drinking += Trinity::StringFormat("{}{} low on mana ({:.0f}%)", i ? ", " : "", member->GetName(), mana);
+            else
+                drinking += Trinity::StringFormat("{}{} low on health ({:.0f}%)", i ? ", " : "", member->GetName(), health);
+        }
+        if (waiting.size() > 3)
+            drinking += Trinity::StringFormat(" (+{} more)", waiting.size() - 3);
+        if (party.HealerAnnouncedPull != run.Pulls)
+        {
+            sBotDungeonMgr->Announce(run, "Waiting", std::move(drinking), 3, true);
+            party.HealerAnnouncedPull = run.Pulls;
+            party.HealerAnnounceEnded = false;
+        }
+        party.HealerHoldSinceMs = now ? now : 1;
+        RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").UInt("pull_n", run.Pulls)
+            .UInt("healers", waiting.size()).Str("waiting", describe()).Emit();
+    }
+
+    if (BotDungeonPrepRules::BoundedHold(true, getMSTimeDiff(party.HealerHoldSinceMs, now), BOT_DUNGEON_HEALER_HOLD_MS) == Hold::Holds)
+    {
+        GiveHold(controller, bot, run, HOLD_HEALERS, now);
+        BotDungeonMgr::KeepGuideClocks(run, now);
+        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        return true;
+    }
+
+    EndHold(controller, bot, HOLD_HEALERS, true, now);
+    RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls)
+        .UInt("seconds", BOT_DUNGEON_HEALER_HOLD_MS / 1000).Str("waiting", describe()).Emit();
+    if (party.HealerAnnouncedPull == run.Pulls && !party.HealerAnnounceEnded)
+    {
+        sBotDungeonMgr->Announce(run, "Waiting", "pulling anyway", 3, true);
+        party.HealerAnnounceEnded = true;
+    }
+    party.HealerHoldSinceMs = 0;
+    party.HealerHoldSpentPull = run.Pulls;
+    return false;
+}
+
+bool BotPrepOrders::ReopenHolds(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
+{
+    Party& party = PartyOf(controller, run);
+    if (!party.HealerHoldReopen)
+        return false;
+    if (HealersHold(controller, tank, run, now, movementOverridden))
+        return true;
+    party.HealerHoldReopen = false;
+    return false;
+}
+
+void BotPrepOrders::NoteResume(BotInstanceController& controller, Player const* voice, Run& run)
+{
+    Party& party = PartyOf(controller, run);
+    // A boss the pre-pull phase ran for that stands alive, hostile and out of combat at the resume: the attempt ended
+    // without a kill (a wipe, the boss's reset). Its pre-pull starts afresh, and a pull still committed to it is let go,
+    // so that the next tick picks the boss again - a re-open of the committed pack has no pre-pull phase.
+    if (Creature* const boss = ObjectAccessor::GetCreature(*voice, party.PrePull.Done);
+        boss && boss->IsAlive() && !boss->IsInCombat() && !boss->IsFriendlyTo(voice))
+    {
+        if (std::find(run.Pack.begin(), run.Pack.end(), boss->GetGUID()) != run.Pack.end())
+        {
+            run.Pack.clear();
+            run.PackAlive.clear();
+            run.Pull = {};
+        }
+        party.PrePull = {};
+    }
+    // Creatures the puller left a fight to (`UpdateLeftover`) are the party's fight again, and no pull is brought to them.
+    run.Pull.Leftover.clear();
+    run.Pull.LeftoverSinceMs = 0;
+    run.Pull.OverlapPull = 0;
+    run.Pull.OverlapPulls = 0;
+    run.Pull.OverlapBoss.Clear();
+    run.Pull.OverlapPickMs = 0;
+    party.OverlapTooHeavy.clear();
+    party.Fighting.clear();
+    party.FightingMs = 0;
+    party.OverlapAskMs = 0;
+    party.OverlapRetryMs = 0;
+    party.HealerHoldSinceMs = 0;
+    party.HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+    party.HealerHoldReopen = !run.Pack.empty();
+}
+
+bool BotPrepOrders::HealersHolding(BotInstanceController& controller, Run const& run)
+{
+    return PartyOf(controller, run).HealerHoldSinceMs != 0;
+}
+
+bool BotPrepOrders::HealersGaveUp(BotInstanceController& controller, Run const& run)
+{
+    return PartyOf(controller, run).HealerHoldSpentPull + 1 == run.Pulls;
+}

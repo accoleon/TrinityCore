@@ -1,0 +1,62 @@
+references: enemies within 9.5 yd of the cast's target
+[('26582959', 24), ('27351116', 17), ('22770889', 7)]
+ 0 enemies n    4 Shred  0%  Swipe 100%  Rake  0%  Primal Wrath  0%  Rip  0%  Ferocious Bite  0%  Ravage  0%
+ 1 enemies n  831 Shred 47%  Swipe  3%  Rake 14%  Primal Wrath  0%  Rip  8%  Ferocious Bite 16%  Ravage 13%
+ 2 enemies n  198 Shred 33%  Swipe 16%  Rake 16%  Primal Wrath  5%  Rip  4%  Ferocious Bite 18%  Ravage  9%
+ 3 enemies n  159 Shred 16%  Swipe 31%  Rake 16%  Primal Wrath 13%  Rip  1%  Ferocious Bite 11%  Ravage 13%
+ 4 enemies n  159 Shred 10%  Swipe 33%  Rake 15%  Primal Wrath 13%  Rip  0%  Ferocious Bite 14%  Ravage 14%
+ 5 enemies n  107 Shred  9%  Swipe 36%  Rake 12%  Primal Wrath 17%  Rip  0%  Ferocious Bite 16%  Ravage 10%
+ 6 enemies n   72 Shred 15%  Swipe 35%  Rake 11%  Primal Wrath 14%  Rip  0%  Ferocious Bite 17%  Ravage  8%
+ 7 enemies n  113 Shred 13%  Swipe 29%  Rake  8%  Primal Wrath 12%  Rip  0%  Ferocious Bite 21%  Ravage 16%
+ 8 enemies n  114 Shred  6%  Swipe 43%  Rake 10%  Primal Wrath 15%  Rip  0%  Ferocious Bite 16%  Ravage 11%
+ 9 enemies n  122 Shred  1%  Swipe 34%  Rake 20%  Primal Wrath 13%  Rip  0%  Ferocious Bite 22%  Ravage 10%
+10 enemies n   89 Shred  0%  Swipe 45%  Rake 18%  Primal Wrath 10%  Rip  0%  Ferocious Bite 15%  Ravage 12%
+11 enemies n   73 Shred  1%  Swipe 30%  Rake 22%  Primal Wrath 10%  Rip  0%  Ferocious Bite 19%  Ravage 18%
+12 enemies n  253 Shred  0%  Swipe 28%  Rake 18%  Primal Wrath 15%  Rip  0%  Ferocious Bite 26%  Ravage 14%
+references: damage a cast
+26582959 [(1822, 'Rake'), (155722, 'Rake'), (1079, 'Rip'), (441591, 'Ravage'), (391710, 'Rampant Ferocity'), (1263908, 'Unseen Swipe'), (22568, 'Ferocious Bite'), (106785, 'Swipe'), (163505, 'Rake'), (5221, 'Shred')]
+ bucket 1 share of damage {'Rake': '12%', 'Swipe': '0%', 'Unseen Swipe': '0%', 'Shred': '12%', 'Rip': '16%', 'Rampant Ferocity': '0%', 'Ferocious Bite': '11%', 'Ravage': '13%', 'Dreadful Wound': '5%', 'Frantic Frenzy': '4%', 'Tear': '3%'} raked alive at a Rake / Swipe 1.0 0
+     damage a cast (k): Swipe 0 Rake 311 Shred 65; casts {'Swipe': 0, 'Rake': 24, 'Shred': 119, 'Ferocious Bite': 41, 'Ravage': 37, 'Primal Wrath': 1} 26582959
+ bucket 2 share of damage {'Rake': '14%', 'Swipe': '1%', 'Unseen Swipe': '0%', 'Shred': '11%', 'Rip': '14%', 'Rampant Ferocity': '6%', 'Ferocious Bite': '10%', 'Ravage': '9%', 'Dreadful Wound': '4%', 'Frantic Frenzy': '7%', 'Tear': '2%'} raked alive at a Rake / Swipe 1 2.0
+     damage a cast (k): Swipe 65 Rake 350 Shred 66; casts {'Swipe': 6, 'Rake': 15, 'Shred': 66, 'Ferocious Bite': 22, 'Ravage': 15, 'Primal Wrath': 2} 26582959
+ bucket 3-5 share of damage {'Rake': '12%', 'Swipe': '5%', 'Unseen Swipe': '4%', 'Shred': '4%', 'Rip': '21%', 'Rampant Ferocity': '10%', 'Ferocious Bite': '5%', 'Ravage': '9%', 'Dreadful Wound': '7%', 'Frantic Frenzy': '4%', 'Tear': '5%'} raked alive at a Rake / Swipe 2 2
+     damage a cast (k): Swipe 115 Rake 486 Shred 61; casts {'Swipe': 37, 'Rake': 19, 'Shred': 51, 'Ferocious Bite': 21, 'Ravage': 20, 'Primal Wrath': 17} 26582959
+ bucket 6-9 share of damage {'Rake': '7%', 'Swipe': '5%', 'Unseen Swipe': '7%', 'Shred': '1%', 'Rip': '23%', 'Rampant Ferocity': '15%', 'Ferocious Bite': '5%', 'Ravage': '7%', 'Dreadful Wound': '9%', 'Frantic Frenzy': '7%', 'Tear': '5%'} raked alive at a Rake / Swipe 2 2
+     damage a cast (k): Swipe 192 Rake 456 Shred 77; casts {'Swipe': 95, 'Rake': 51, 'Shred': 38, 'Ferocious Bite': 75, 'Ravage': 49, 'Primal Wrath': 50} 26582959
+ bucket 10+ share of damage {'Rake': '6%', 'Swipe': '6%', 'Unseen Swipe': '6%', 'Shred': '0%', 'Rip': '25%', 'Rampant Ferocity': '15%', 'Ferocious Bite': '3%', 'Ravage': '7%', 'Dreadful Wound': '10%', 'Frantic Frenzy': '10%', 'Tear': '6%'} raked alive at a Rake / Swipe 4 4.0
+     damage a cast (k): Swipe 349 Rake 509 Shred 86; casts {'Swipe': 84, 'Rake': 59, 'Shred': 1, 'Ferocious Bite': 69, 'Ravage': 40, 'Primal Wrath': 35} 26582959
+27351116 [(106785, 'Swipe'), (1079, 'Rip'), (1822, 'Rake'), (1263908, 'Unseen Swipe'), (155722, 'Rake'), (441591, 'Ravage'), (391710, 'Rampant Ferocity'), (22568, 'Ferocious Bite'), (5221, 'Shred'), (163505, 'Rake')]
+ bucket 1 share of damage {'Rake': '12%', 'Swipe': '0%', 'Unseen Swipe': '0%', 'Shred': '14%', 'Rip': '16%', 'Rampant Ferocity': '0%', 'Ferocious Bite': '9%', 'Ravage': '10%', 'Dreadful Wound': '5%', 'Frantic Frenzy': '4%', 'Tear': '4%'} raked alive at a Rake / Swipe 1.0 0
+     damage a cast (k): Swipe 0 Rake 178 Shred 67; casts {'Swipe': 0, 'Rake': 42, 'Shred': 126, 'Ferocious Bite': 40, 'Ravage': 33, 'Primal Wrath': 0} 27351116
+ bucket 2 share of damage {'Rake': '14%', 'Swipe': '2%', 'Unseen Swipe': '0%', 'Shred': '9%', 'Rip': '16%', 'Rampant Ferocity': '6%', 'Ferocious Bite': '8%', 'Ravage': '6%', 'Dreadful Wound': '9%', 'Frantic Frenzy': '4%', 'Tear': '3%'} raked alive at a Rake / Swipe 1.0 2
+     damage a cast (k): Swipe 65 Rake 211 Shred 71; casts {'Swipe': 7, 'Rake': 12, 'Shred': 23, 'Ferocious Bite': 14, 'Ravage': 7, 'Primal Wrath': 2} 27351116
+ bucket 3-5 share of damage {'Rake': '11%', 'Swipe': '8%', 'Unseen Swipe': '7%', 'Shred': '1%', 'Rip': '17%', 'Rampant Ferocity': '13%', 'Ferocious Bite': '5%', 'Ravage': '8%', 'Dreadful Wound': '7%', 'Frantic Frenzy': '7%', 'Tear': '3%'} raked alive at a Rake / Swipe 2 3.0
+     damage a cast (k): Swipe 139 Rake 286 Shred 45; casts {'Swipe': 38, 'Rake': 27, 'Shred': 11, 'Ferocious Bite': 21, 'Ravage': 18, 'Primal Wrath': 13} 27351116
+ bucket 6-9 share of damage {'Rake': '6%', 'Swipe': '8%', 'Unseen Swipe': '8%', 'Shred': '0%', 'Rip': '21%', 'Rampant Ferocity': '16%', 'Ferocious Bite': '4%', 'Ravage': '8%', 'Dreadful Wound': '8%', 'Frantic Frenzy': '11%', 'Tear': '4%'} raked alive at a Rake / Swipe 2 2
+     damage a cast (k): Swipe 225 Rake 445 Shred 23; casts {'Swipe': 31, 'Rake': 11, 'Shred': 1, 'Ferocious Bite': 18, 'Ravage': 13, 'Primal Wrath': 9} 27351116
+ bucket 10+ share of damage {'Rake': '6%', 'Swipe': '7%', 'Unseen Swipe': '7%', 'Shred': '0%', 'Rip': '24%', 'Rampant Ferocity': '13%', 'Ferocious Bite': '2%', 'Ravage': '7%', 'Dreadful Wound': '8%', 'Frantic Frenzy': '12%', 'Tear': '5%'} raked alive at a Rake / Swipe 2.0 3
+     damage a cast (k): Swipe 280 Rake 322 Shred 48; casts {'Swipe': 45, 'Rake': 30, 'Shred': 3, 'Ferocious Bite': 22, 'Ravage': 16, 'Primal Wrath': 18} 27351116
+ours 24 1 [(5221, '15%'), (1079, '14%'), (441591, '13%'), ('melee', '10%'), (155722, '9%'), (22568, '9%'), (1271863, '8%'), (441812, '5%'), (1244079, '5%'), (391356, '3%'), (1271636, '2%'), (1822, '2%')] casts [(5221, 707), (441591, 204), (22568, 195), (1822, 183), (1079, 128), (5217, 77), (1243807, 49), (5487, 35)] per cast Swipe 0 Rake 210 Shred 74 k
+ours 24 2 [(1079, '16%'), (155722, '12%'), (441591, '9%'), (106785, '9%'), (1244079, '8%'), ('melee', '8%'), (1271863, '7%'), (441812, '6%'), (285381, '5%'), (391710, '5%'), (391356, '4%'), (22568, '3%')] casts [(106785, 172), (1822, 76), (285381, 72), (441591, 43), (22568, 27), (5217, 21), (5221, 19), (5487, 18)] per cast Swipe 61 Rake 219 Shred 91 k
+ours 24 3-5 [(1079, '16%'), (391710, '13%'), (155722, '12%'), (106785, '8%'), (441591, '8%'), (1244079, '7%'), (285381, '6%'), (441812, '6%'), (1263908, '5%'), (22568, '5%'), ('melee', '4%'), (391356, '4%')] casts [(106785, 406), (1822, 250), (285381, 216), (22568, 144), (441591, 118), (5217, 54), (106839, 42), (1243807, 32)] per cast Swipe 118 Rake 307 Shred 51 k
+ours 24 6-9 [(1079, '20%'), (155722, '15%'), (391710, '11%'), (1244079, '9%'), (285381, '8%'), (441812, '7%'), (1263908, '6%'), (391356, '5%'), (106785, '4%'), (22568, '4%'), (441591, '4%'), ('melee', '3%')] casts [(1822, 73), (106785, 63), (285381, 46), (22568, 30), (5487, 20), (441591, 14), (5217, 12), (106839, 11)] per cast Swipe 114 Rake 363 Shred 46 k
+ours 24 10+ [(1079, '25%'), (1244079, '12%'), (391710, '10%'), (285381, '9%'), (155722, '9%'), (441812, '7%'), (391356, '7%'), (1263908, '6%'), (441591, '5%'), (22568, '2%'), (106785, '2%'), ('melee', '2%')] casts [(1822, 113), (285381, 65), (22568, 54), (106785, 44), (5487, 39), (768, 26), (441591, 25), (1126, 23)] per cast Swipe 238 Rake 390 Shred 67 k
+ours 20 1 [(1079, '15%'), (5221, '14%'), (441591, '10%'), (22568, '10%'), ('melee', '10%'), (155722, '10%'), (1271863, '9%'), (1244079, '5%'), (441812, '5%'), (391356, '3%'), (1271636, '3%'), (1822, '2%')] casts [(5221, 634), (22568, 220), (1822, 183), (441591, 152), (1079, 127), (5217, 67), (5487, 64), (1243807, 46)] per cast Swipe 8 Rake 209 Shred 73 k
+ours 20 2 [(1079, '15%'), (155722, '11%'), (441591, '10%'), (106785, '9%'), (391710, '7%'), ('melee', '7%'), (1244079, '6%'), (22568, '6%'), (1271863, '6%'), (285381, '5%'), (441812, '4%'), (391356, '4%')] casts [(106785, 147), (1822, 69), (285381, 67), (441591, 38), (22568, 38), (5217, 27), (22812, 14), (5221, 13)] per cast Swipe 64 Rake 206 Shred 110 k
+ours 20 3-5 [(1079, '16%'), (155722, '12%'), (391710, '11%'), (106785, '8%'), (1244079, '8%'), (441591, '8%'), (441812, '7%'), (285381, '6%'), ('melee', '4%'), (1263908, '4%'), (391356, '4%'), (22568, '4%')] casts [(106785, 311), (1822, 191), (285381, 165), (22568, 95), (441591, 91), (5217, 42), (768, 30), (1243807, 29)] per cast Swipe 118 Rake 324 Shred 82 k
+ours 20 6-9 [(1079, '18%'), (391710, '15%'), (155722, '12%'), (1244079, '8%'), (441812, '7%'), (1263908, '7%'), (285381, '6%'), (441591, '5%'), (22568, '5%'), (391356, '4%'), (106785, '3%'), ('melee', '3%')] casts [(1822, 148), (106785, 81), (22568, 78), (285381, 76), (441591, 33), (5217, 23), (5487, 16), (22812, 16)] per cast Swipe 140 Rake 333 Shred 39 k
+ours 20 10+ [(1079, '22%'), (1244079, '11%'), (391710, '11%'), (285381, '10%'), (155722, '9%'), (441812, '7%'), (1263908, '7%'), (391356, '5%'), (441591, '5%'), (22568, '3%'), (106785, '3%'), ('melee', '2%')] casts [(1822, 202), (285381, 123), (22568, 92), (106785, 82), (441591, 46), (5217, 30), (106839, 30), (768, 30)] per cast Swipe 203 Rake 326 Shred 65 k
+ours: enemies the party hits within a second
+ 0 enemies n   11 Shred 82%  Swipe  9%  Rake  9%  PrimalWrath  0%  Rip  0%  Bite  0%
+ 1 enemies n 2331 Shred 56%  Swipe  0%  Rake 15%  PrimalWrath  0%  Rip 11%  Bite 18%
+ 2 enemies n  722 Shred  7%  Swipe 43%  Rake 20%  PrimalWrath 19%  Rip  2%  Bite 10%
+ 3 enemies n  724 Shred  1%  Swipe 43%  Rake 21%  PrimalWrath 20%  Rip  0%  Bite 15%
+ 4 enemies n  696 Shred  1%  Swipe 40%  Rake 24%  PrimalWrath 22%  Rip  0%  Bite 12%
+ 5 enemies n  389 Shred  3%  Swipe 34%  Rake 31%  PrimalWrath 22%  Rip  0%  Bite 11%
+ 6 enemies n  215 Shred  2%  Swipe 31%  Rake 32%  PrimalWrath 20%  Rip  0%  Bite 14%
+ 7 enemies n  176 Shred  2%  Swipe 21%  Rake 36%  PrimalWrath 23%  Rip  1%  Bite 17%
+ 8 enemies n  111 Shred  0%  Swipe 18%  Rake 40%  PrimalWrath 16%  Rip  2%  Bite 24%
+ 9 enemies n  102 Shred  0%  Swipe 21%  Rake 41%  PrimalWrath 20%  Rip  0%  Bite 19%
+10 enemies n   88 Shred  0%  Swipe 16%  Rake 42%  PrimalWrath 19%  Rip  0%  Bite 23%
+11 enemies n   80 Shred  0%  Swipe 16%  Rake 41%  PrimalWrath 34%  Rip  1%  Bite  8%
+12 enemies n  646 Shred  2%  Swipe 16%  Rake 39%  PrimalWrath 23%  Rip  1%  Bite 19%

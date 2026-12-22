@@ -37,6 +37,22 @@ namespace BotSoakPlan
         return 0;
     }
 
+    bool Lane::Gathers(ObjectGuid bot, uint32 aura, uint32 nowMs) const
+    {
+        return std::any_of(_state.Gatherers.begin(), _state.Gatherers.end(), [&](Gathering const& entry)
+        {
+            return entry.Bot == bot && entry.Aura == aura && After(entry.UntilMs + GatherGraceMs, nowMs);
+        });
+    }
+
+    TouchAura const* Member::TouchOf(uint32 aura) const
+    {
+        for (TouchAura const& touch : Touches)
+            if (touch.Aura == aura)
+                return &touch;
+        return nullptr;
+    }
+
     Cast const* Snapshot::FindCast(ObjectGuid caster, ObjectGuid castId) const
     {
         for (Cast const& cast : Casts)
@@ -54,7 +70,32 @@ namespace BotSoakPlan
         return std::min<uint32>(hits, uint32(cast.RuleSoakers) + 1);
     }
 
+    uint32 WalkInMs(Member const& member, Cast const& cast, Config const& config)
+    {
+        float const yards = std::max(0.0f, std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius * config.WholeStandShare);
+        return config.ReactionMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * TravelSlack) * 1000.0f);
+    }
+
     // ---- Lane --------------------------------------------------------------------------------------------------------
+
+    ObjectGuid Lane::ProjectionKey(ObjectGuid caster, uint32 spell, uint32 landMs, ObjectGuid fresh)
+    {
+        for (Projection& projection : _state.Projections)
+            if (projection.Caster == caster && projection.Spell == spell)
+            {
+                if (std::abs(Diff(landMs, projection.LandMs)) >= int64(SameProjectionMs))
+                    projection.Key = fresh;
+                projection.LandMs = landMs;
+                return projection.Key;
+            }
+        _state.Projections.push_back({ caster, spell, fresh, landMs });
+        return fresh;
+    }
+
+    void Lane::EndProjection(ObjectGuid caster, uint32 spell)
+    {
+        std::erase_if(_state.Projections, [&](Projection const& projection) { return projection.Caster == caster && projection.Spell == spell; });
+    }
 
     Order* Lane::Find(uint64 id)
     {
@@ -141,6 +182,27 @@ namespace BotSoakPlan
         return result;
     }
 
+    bool KeptOut(Cast const& cast, Cast const& whole, uint32 alive, Config const& config)
+    {
+        if (&cast == &whole || !WholeParty(whole, alive) || whole.Party != cast.Party || cast.RuleSoakers >= alive)
+            return false;
+        // A soaker's stand is within this share of its circle's radius of the centre.
+        constexpr float StandShare = 0.4f;
+        if (std::hypot(cast.X - whole.X, cast.Y - whole.Y) + StandShare * cast.Radius <= whole.Radius)
+            return false;
+        // A circle that lands early enough to walk back into the whole party's before that one begins is soaked first.
+        float const backYd = std::max(0.0f, std::hypot(cast.X - whole.X, cast.Y - whole.Y) - whole.Radius);
+        int32 const backMs = int32(config.ReactionMs) + int32(backYd / 7.0f * 1000.0f);
+        return whole.Standing || cast.RemainingMs + backMs > whole.RemainingMs;
+    }
+
+    bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const alive = uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
+            [&cast](Member const& member) { return member.Party == cast.Party && member.Alive; }));
+        return std::any_of(snapshot.Casts.begin(), snapshot.Casts.end(), [&](Cast const& whole) { return KeptOut(cast, whole, alive, config); });
+    }
+
     void Lane::Sweep(Snapshot const& snapshot, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
@@ -161,7 +223,13 @@ namespace BotSoakPlan
                     _board.SetState(*order, OrderState::Missed, Reason::Dead, now);
                 continue;
             }
-            if (!snapshot.FindCast(order->Soak.Caster, order->Soak.CastId))
+            Cast const* const current = snapshot.FindCast(order->Soak.Caster, order->Soak.CastId);
+            if (current && KeptOut(*current, snapshot, config))
+            {
+                _board.SetState(*order, OrderState::Cancelled, Reason::NeedGone, now);
+                continue;
+            }
+            if (!current)
             {
                 // The cast is no longer being cast and its hit was not reported: it stopped before its end, or it ended
                 // and nothing reported the hit.
@@ -172,6 +240,9 @@ namespace BotSoakPlan
                     _board.SetState(*order, OrderState::Expired, Reason::NoOutcome, now);
                 continue;
             }
+            // The schedule moves with what the caster does before it.
+            if (current->Projected)
+                order->Soak.LandMs = now + uint32(std::max(current->RemainingMs, 0));
             if (order->State == OrderState::Issued && Diff(now, order->IssuedMs) > int64(config.AckTimeoutMs))
                 _board.SetState(*order, OrderState::Refused, Reason::Unknown, now);
         }
@@ -241,8 +312,12 @@ namespace BotSoakPlan
         _state.Parties = snapshot.Parties;
         for (Cast const& cast : snapshot.Casts)
         {
-            if (FindTracked(cast.Caster, cast.CastId))
+            if (Tracked* const known = FindTracked(cast.Caster, cast.CastId))
+            {
+                if (cast.Projected)
+                    known->LandMs = snapshot.NowMs + uint32(std::max(cast.RemainingMs, 0));
                 continue;
+            }
             Tracked tracked;
             tracked.Party = cast.Party;
             tracked.Caster = cast.Caster;
@@ -270,8 +345,8 @@ namespace BotSoakPlan
 
         /// How well \a member reaches the circle of \a cast before it lands: 0 = not at all, 1 = only at its full run speed
         /// (or, in a cast's first plan, within `MaxWalkYd`), 2 = at `TravelSlack` of its run speed, with time to spare.
-        /// A healer is never walked beyond `MaxWalkYd`.
-        int ReachTier(Member const& member, Cast const& cast, float distance, Config const& config, bool replacement)
+        /// A healer is never walked beyond `MaxWalkYd`, but into a circle for the whole party.
+        int ReachTier(Member const& member, Cast const& cast, float distance, Config const& config, bool replacement, bool whole = false)
         {
             if (distance <= cast.Radius)
                 return 2;
@@ -280,7 +355,7 @@ namespace BotSoakPlan
             float const runSeconds = float(std::max<int32>(cast.RemainingMs - int32(config.ReactionMs), 0)) / 1000.0f;
             float const reach = member.RunSpeed * runSeconds;
             bool const runReaches = distance <= cast.Radius + reach;
-            if (member.Healer && distance > config.MaxWalkYd)
+            if (member.Healer && !whole && distance > config.MaxWalkYd)
                 return 0;
             if (distance <= cast.Radius + reach * TravelSlack)
                 return 2;
@@ -313,7 +388,157 @@ namespace BotSoakPlan
         }
     }
 
-    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config)
+    float TouchCost(Member const& member, uint32 aura, float distance, Config const& config)
+    {
+        float const health = std::max(member.HealthPct / 100.0f, 0.1f);
+        return float(member.StacksOf(aura) + 1) / (health * health) + distance * config.WalkCost
+            + (member.Tank || member.Healer ? 0.0f : config.DamageDealerCost);
+    }
+
+    std::vector<float> LowestAtHits(Member const& member, uint32 aura, std::optional<uint32> touchMs)
+    {
+        constexpr uint32 StepMs = 250;
+        std::vector<float> out(member.Hits.size(), member.HealthPct);
+        TouchAura const* const touch = member.TouchOf(aura);
+        float const tickPerMs = touch && touch->PeriodMs ? touch->TickPct / float(touch->PeriodMs) : 0.0f;
+        uint32 const stacks = touch ? touch->Stacks : 0;
+        uint32 const leftMs = touch ? touch->LeftMs : 0;
+        uint32 const durationMs = touch ? touch->DurationMs : 0;
+        uint32 endMs = 0;
+        for (PartyHit const& hit : member.Hits)
+            endMs = std::max(endMs, hit.InMs + std::max(hit.SpanMs, StepMs));
+        std::vector<bool> landed(member.Hits.size(), false);
+        float health = member.HealthPct;
+        for (uint32 ms = 0; ms < endMs; ms += StepMs)
+        {
+            uint32 ticking = ms < leftMs ? stacks : 0;
+            if (touchMs && ms >= *touchMs)
+                ticking = ms < *touchMs + durationMs ? (leftMs > *touchMs ? stacks : 0) + 1 : 0;
+            float perMs = member.HealPctPerSec / 1000.0f - tickPerMs * float(ticking);
+            auto const lands = [&](PartyHit const& hit) { return ms >= hit.InMs && ms < hit.InMs + std::max(hit.SpanMs, StepMs); };
+            for (PartyHit const& hit : member.Hits)
+                if (lands(hit))
+                    perMs -= hit.LossPct / float(std::max(hit.SpanMs, StepMs));
+            if (touch && touch->InitialTick && !stacks && touchMs && ms >= *touchMs && ms < *touchMs + StepMs)
+                perMs -= touch->TickPct / float(StepMs);
+            health = std::min(100.0f, health + perMs * float(StepMs));
+            for (std::size_t i = 0; i < member.Hits.size(); ++i)
+                if (lands(member.Hits[i]))
+                {
+                    out[i] = landed[i] ? std::min(out[i], health) : health;
+                    landed[i] = true;
+                }
+        }
+        return out;
+    }
+
+    float LowestAtHit(Member const& member, uint32 aura, std::optional<uint32> touchMs)
+    {
+        std::vector<float> const lowest = LowestAtHits(member, aura, touchMs);
+        return lowest.empty() ? member.HealthPct : *std::min_element(lowest.begin(), lowest.end());
+    }
+
+    /// What the health lost between two courses of the same hits weighs.
+    static float RiskBetween(std::vector<float> const& with, std::vector<float> const& without, Config const& config)
+    {
+        float risk = 0.0f;
+        for (std::size_t i = 0; i < with.size(); ++i)
+            risk += config.RiskCost * std::max(without[i] - with[i], 0.0f) / std::max(with[i], config.RiskFloorPct);
+        return risk;
+    }
+
+    float TouchRisk(Member const& member, uint32 aura, uint32 touchMs, Config const& config)
+    {
+        TouchAura const* const touch = member.TouchOf(aura);
+        if (!touch || touch->TickPct <= 0.0f || member.Hits.empty())
+            return 0.0f;
+        return RiskBetween(LowestAtHits(member, aura, touchMs), LowestAtHits(member, aura, std::nullopt), config);
+    }
+
+    float CarryRisk(Member const& member, uint32 aura, Config const& config)
+    {
+        TouchAura const* const touch = member.TouchOf(aura);
+        if (!touch || !touch->Stacks || touch->TickPct <= 0.0f || member.Hits.empty())
+            return 0.0f;
+        Member clean = member;
+        clean.Touches.clear();
+        return RiskBetween(LowestAtHits(member, aura, std::nullopt), LowestAtHits(clean, aura, std::nullopt), config);
+    }
+
+    uint32 BestTouchMs(Member const& member, Cast const& cast, Config const& config, float& risk)
+    {
+        uint32 best = WalkMs(member, cast);
+        risk = TouchRisk(member, cast.PreferLowAura, best, config);
+        for (PartyHit const& hit : member.Hits)
+        {
+            uint32 const overMs = hit.InMs + hit.SpanMs;
+            if (overMs <= best || int64(overMs) + int64(config.ReactionMs + config.LateMs) > int64(cast.RemainingMs))
+                continue;
+            if (float const later = TouchRisk(member, cast.PreferLowAura, overMs, config); later < risk)
+            {
+                best = overMs;
+                risk = later;
+            }
+        }
+        return best;
+    }
+
+    uint32 WalkMs(Member const& member, Cast const& cast)
+    {
+        float const yards = std::max(std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius, 0.0f);
+        return uint32(yards / std::max(member.RunSpeed, 1.0f) * 1000.0f);
+    }
+
+    std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config)
+    {
+        std::vector<TankStep> out;
+        float x = tank.X, y = tank.Y, ms = 0.0f;
+        float const speed = std::max(tank.RunSpeed * config.TankSoakPace, 0.1f);
+        auto const walkMs = [&](Cast const& cast)
+        {
+            return std::max(std::hypot(cast.X - x, cast.Y - y) - cast.Radius, 0.0f) / speed * 1000.0f;
+        };
+        auto const go = [&](Cast const& cast, float arrive)
+        {
+            ms = arrive;
+            x = cast.X;
+            y = cast.Y;
+        };
+        if (walkingTo)
+            go(*walkingTo, walkMs(*walkingTo));
+        uint32 stacks = walkingTo ? 1 : 0;
+        while (!casts.empty())
+        {
+            Cast const* next = nullptr;
+            float nextMs = 0.0f;
+            for (Cast const* const cast : casts)
+            {
+                float const walk = walkMs(*cast);
+                if (ms + float(config.TankSoakTurnMs) + walk + float(config.TankSoakSpareMs) > float(cast->RemainingMs)
+                    || tank.StacksOf(cast->PreferLowAura) + stacks >= config.TankSoakStacks)
+                    continue;
+                if (!next || walk < nextMs || (walk == nextMs && cast->Caster < next->Caster))
+                {
+                    next = cast;
+                    nextMs = walk;
+                }
+            }
+            if (!next)
+                break;
+            go(*next, ms + float(config.TankSoakTurnMs) + nextMs);
+            out.push_back({ next, uint32(ms) });
+            ++stacks;
+            std::erase(casts, next);
+        }
+        return out;
+    }
+
+    bool TankKeeps(TankStep const& step, Member const* other, Config const& config)
+    {
+        return !other || int64(step.ArriveMs) + int64(WalkMs(*other, *step.Circle)) + int64(config.ReactionMs) <= int64(step.Circle->RemainingMs);
+    }
+
+    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Gathering>* gathering)
     {
         std::vector<Order> out;
         uint32 const now = snapshot.NowMs;
@@ -332,6 +557,57 @@ namespace BotSoakPlan
             return a->RemainingMs != b->RemainingMs ? a->RemainingMs < b->RemainingMs : a->Caster < b->Caster;
         });
 
+        // A small party's touch circles: the tank's way through them. The first is its next order, the rest wait for it a moment.
+        auto const smallTouch = [&](Cast const& cast)
+        {
+            return cast.AtCaster && cast.PreferLowAura && uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
+                [&cast](Member const& member) { return member.Party == cast.Party; })) <= config.TankSoakMembers;
+        };
+        auto const underImpact = [&config](Cast const& cast) { return cast.UnderImpact && cast.RemainingMs > int32(config.ImpactHoldMs); };
+        std::vector<std::pair<TankStep, Member const*>> tankNext;
+        std::vector<std::pair<TankStep, Member const*>> tankLater;
+        for (Member const& tank : snapshot.Members)
+        {
+            if (!tank.Tank || !tank.Bot || !tank.Alive || !tank.CanMove || tank.HealthPct < config.TankSoakHealthPct)
+                continue;
+            Order const* const held = lane.OpenOrderOf(tank.Guid);
+            Cast const* const walkingTo = held ? snapshot.FindCast(held->Soak.Caster, held->Soak.CastId) : nullptr;
+            std::vector<Cast const*> free;
+            for (Cast const* const cast : casts)
+            {
+                if (cast->Party != tank.Party || !smallTouch(*cast) || underImpact(*cast))
+                    continue;
+                auto orders = lane.Orders();
+                bool const taken = std::any_of(orders.begin(), orders.end(), [&](Order const& order)
+                {
+                    return order.Soak.Caster == cast->Caster && order.Soak.CastId == cast->CastId && (IsOpen(order.State) || order.Bot == tank.Guid);
+                });
+                if (!taken)
+                    free.push_back(cast);
+            }
+            std::vector<TankStep> const way = TankCircles(tank, walkingTo, std::move(free), config);
+            if (gathering && (walkingTo || !way.empty()))
+            {
+                Cast const& last = way.empty() ? *walkingTo : *way.back().Circle;
+                if (smallTouch(last))
+                    gathering->push_back({ tank.Guid, last.PreferLowAura, now + (way.empty() ? WalkMs(tank, last) : way.back().ArriveMs) });
+            }
+            for (TankStep const& step : way)
+            {
+                if (!held && std::none_of(tankNext.begin(), tankNext.end(), [&](auto const& next) { return next.second == &tank; }))
+                    tankNext.emplace_back(step, &tank);
+                else
+                    tankLater.emplace_back(step, &tank);
+            }
+        }
+
+        if (gathering)
+            for (Member const& member : snapshot.Members)
+                if (Order const* const held = lane.OpenOrderOf(member.Guid); held && member.Alive
+                    && std::none_of(gathering->begin(), gathering->end(), [&](Gathering const& entry) { return entry.Bot == member.Guid; }))
+                    if (Cast const* const cast = snapshot.FindCast(held->Soak.Caster, held->Soak.CastId); cast && smallTouch(*cast))
+                        gathering->push_back({ member.Guid, cast->PreferLowAura, now + WalkMs(member, *cast) });
+
         for (Cast const* const castPtr : casts)
         {
             Cast const& cast = *castPtr;
@@ -342,14 +618,15 @@ namespace BotSoakPlan
             for (Tracked const& tracked : lane.Casts())
                 if (tracked.Caster == cast.Caster && tracked.CastId == cast.CastId && tracked.Resolved)
                     resolved = true;
-            if (resolved)
+            if (resolved || KeptOut(cast, snapshot, config))
                 continue;
 
             uint32 alive = 0;
             for (Member const& member : snapshot.Members)
                 if (member.Party == cast.Party && member.Alive)
                     ++alive;
-            uint32 const planned = HitsFor(cast, alive, config);
+            bool const whole = WholeParty(cast, alive);
+            uint32 const planned = whole ? alive : HitsFor(cast, alive, config);
 
             // The orders this cast holds: open ones count toward the plan; failed ones are replaced once each and keep
             // their bot out of it.
@@ -399,7 +676,8 @@ namespace BotSoakPlan
                 }
 
             // The candidates: living members that reach the circle in time: those with time to spare first, a tank last.
-            struct Candidate { int Tier; float Distance; Member const* Who; };
+            struct Candidate { int Tier; float Distance; Member const* Who; float Cost; uint32 WaitMs; };
+            bool const touch = smallTouch(cast);
             std::vector<Candidate> candidates;
             for (Member const& member : snapshot.Members)
             {
@@ -413,20 +691,26 @@ namespace BotSoakPlan
                         ++present;
                     continue;
                 }
-                if (member.Tank && distance <= cast.Radius)
+                if (member.Tank && !whole && distance <= cast.Radius)
                 {
-                    // A tank keeps its spot: one already in the circle is a hit the plan counts on.
+                    // A tank keeps its spot: one already in the circle is a hit the plan counts on. In a circle for the whole
+                    // party it is ordered like the others: its own escapes and stands would take it out while the circle counts.
                     ++present;
                     continue;
                 }
                 if (std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
                     || std::find(failedBots.begin(), failedBots.end(), member.Guid) != failedBots.end())
                     continue;
-                int const tier = ReachTier(member, cast, distance, config, known);
+                if (whole && !cast.Standing && cast.RemainingMs > int32(WalkInMs(member, cast, config) + config.WholeSlackMs))
+                    continue;
+                int const tier = ReachTier(member, cast, distance, config, known, whole);
                 if (!tier)
                     continue;
                 // A tank outside the circle is a last resort and only where it can run there in time.
-                candidates.push_back({ member.Tank ? 0 : tier, distance, &member });
+                float risk = 0.0f;
+                uint32 const touchMs = touch ? BestTouchMs(member, cast, config, risk) : 0;
+                candidates.push_back({ member.Tank ? 0 : tier, distance, &member,
+                    touch ? TouchCost(member, cast.PreferLowAura, distance, config) + risk : 0.0f, touch ? touchMs - WalkMs(member, cast) : 0 });
             }
             auto const isPlanned = [&cast](Member const* member)
             {
@@ -439,7 +723,12 @@ namespace BotSoakPlan
                 bool const aPlanned = isPlanned(a.Who), bPlanned = isPlanned(b.Who);
                 if (aPlanned != bPlanned)
                     return aPlanned;
-                if (cast.PreferLowAura)
+                if (touch)
+                {
+                    if (a.Cost != b.Cost)
+                        return a.Cost < b.Cost;
+                }
+                else if (cast.PreferLowAura)
                 {
                     uint32 const aStacks = a.Who->StacksOf(cast.PreferLowAura), bStacks = b.Who->StacksOf(cast.PreferLowAura);
                     if (aStacks != bStacks)
@@ -448,6 +737,25 @@ namespace BotSoakPlan
                 return a.Distance != b.Distance ? a.Distance < b.Distance : a.Who->Guid < b.Who->Guid;
             });
 
+            // The best of the others stands first: the tank is the last tier.
+            Member const* const other = !candidates.empty() && !candidates.front().Who->Tank ? candidates.front().Who : nullptr;
+            auto const isCast = [castPtr](auto const& entry) { return entry.first.Circle == castPtr; };
+            if (auto const next = std::find_if(tankNext.begin(), tankNext.end(), isCast); next != tankNext.end())
+            {
+                auto const tank = std::find_if(candidates.begin(), candidates.end(), [&](Candidate const& candidate) { return candidate.Who == next->second; });
+                if (tank != candidates.end())
+                {
+                    tank->WaitMs = 0;
+                    std::rotate(candidates.begin(), tank, tank + 1);
+                }
+            }
+            else if (auto const later = std::find_if(tankLater.begin(), tankLater.end(), isCast); later != tankLater.end()
+                && (later->second->Hits.empty() ? cast.AgeMs < config.TankSoakHoldMs : TankKeeps(later->first, other, config)))
+                continue;
+            // The member it costs least steps on it later: nobody goes yet.
+            if (touch && !open && !candidates.empty() && candidates.front().WaitMs)
+                continue;
+
             uint32 const have = open + present;
             if (have >= planned)
                 continue;
@@ -455,7 +763,7 @@ namespace BotSoakPlan
             if (known && cast.RemainingMs < int32(config.LateMs))
                 continue;
             // An areatrigger circle under impacts still landing waits for them while it has time.
-            if (open == 0 && failedBots.empty() && cast.UnderImpact && cast.RemainingMs > int32(config.ImpactHoldMs))
+            if (open == 0 && failedBots.empty() && underImpact(cast))
                 continue;
             uint32 rank = openSoakers;
             std::size_t next = 0;
@@ -464,6 +772,12 @@ namespace BotSoakPlan
                 float const distance = candidates[next].Distance;
                 Member const* const member = candidates[next].Who;
                 Order order = MakeOrder(*member, cast, planned, uint8(std::min<uint32>(++rank, 255)), false, distance, now);
+                if (touch && !member->Hits.empty())
+                {
+                    order.Soak.HitInMs = member->Hits.back().InMs;
+                    order.Soak.HitLossPct = member->Hits.back().LossPct;
+                    order.Soak.LowestPct = LowestAtHit(*member, cast.PreferLowAura, WalkMs(*member, cast));
+                }
                 if (!toReplace.empty())
                 {
                     order.Replaces = toReplace.front()->Id;

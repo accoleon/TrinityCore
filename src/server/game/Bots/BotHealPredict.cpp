@@ -19,8 +19,10 @@
 #include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
+#include "BotTakenDamage.h"
 #include "BotGatherCapacity.h"
 #include "BotLfgMgr.h"
+#include "ChallengeModeRun.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
 #include "Log.h"
@@ -46,6 +48,14 @@ namespace
     // average stops being the plain mean (each new hit then weighs 1/20).
     constexpr uint32 LEARNED_FLUSH_MS = 60 * IN_MILLISECONDS;
     constexpr uint32 LEARNED_WINDOW_HITS = 20;
+
+    // Whether the keystone's damage factor of the attacker is the one its hit was dealt at. Challenger's Might goes with the
+    // creature's death, while a hit in flight keeps the factor of its launch.
+    bool FactorKnown(Unit const* attacker)
+    {
+        InstanceMap const* const map = attacker->GetMap()->ToInstanceMap();
+        return attacker->IsAlive() || !map || !map->GetChallengeModeRun();
+    }
 }
 
 BotHealPredict* BotHealPredict::instance()
@@ -94,14 +104,20 @@ void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed
 void BotHealPredict::OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount)
 {
     if (!IsIncomingEnabled() || !attacker || !victim || !spell || !amount || !attacker->IsCreature()
-        || attacker->IsControlledByPlayer() || !victim->IsPlayer() || !attacker->GetMap())
+        || attacker->IsControlledByPlayer() || !victim->IsPlayer() || !attacker->GetMap() || !FactorKnown(attacker))
         return;
 
+    double const unreduced = BotTakenRule::Unreduced(double(amount),
+        BotTakenDamage::ShareNow(victim, attacker, BotTakenDamage::KindOf(spell, SPELL_DIRECT_DAMAGE)));
+    if (unreduced <= 0.0)
+        return;
+    BotLearnedDamage const hit = BotLearnedDamage::FromHit(unreduced, ChallengeModeRun::GetDamageFactor(attacker),
+        ChallengeModeRun::IsDamageScaled(spell, false));
     LearnedKey const key(attacker->GetEntry(), spell->Id, uint8(attacker->GetMap()->GetDifficultyID()));
     std::unique_lock<std::shared_mutex> lock(_learnedLock);
     LearnedRow& row = _learned[key];
     ++row.Hits;
-    row.Average += (double(amount) - row.Average) / double(std::min(row.Hits, LEARNED_WINDOW_HITS));
+    row.Average.Average(hit, double(std::min(row.Hits, LEARNED_WINDOW_HITS)));
     row.Dirty = true;
 }
 
@@ -239,7 +255,10 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
     if (!IsIncomingEnabled() || !attacker || !victim || !amount || !attacker->IsCreature() || attacker->IsControlledByPlayer()
         || !victim->IsPlayer() || !attacker->GetMap())
         return;
-    BotGatherCapacity::NoteIncoming(attacker, victim, amount);
+    BotGatherCapacity::NoteIncoming(attacker, victim, amount, !spell ? 0 : damageType == SPELL_DIRECT_DAMAGE && tlHitSpell
+        && tlHitSpell->GetSpellInfo() == spell ? RootOf(tlHitSpell) : spell->Id);
+    if (!FactorKnown(attacker))
+        return;
 
     // The spell this damage is credited to: 0 = a melee swing.
     uint32 credit = 0;
@@ -263,6 +282,12 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
     else
         return;
 
+    double const unreduced = BotTakenRule::Unreduced(double(amount), BotTakenDamage::ShareNow(victim, attacker,
+        BotTakenDamage::KindOf(damageType == DIRECT_DAMAGE ? nullptr : spell, DamageEffectType(damageType))));
+    if (unreduced <= 0.0)
+        return;
+    BotLearnedDamage const hit = BotLearnedDamage::FromHit(unreduced, ChallengeModeRun::GetDamageFactor(attacker),
+        ChallengeModeRun::IsDamageScaled(spell, damageType == DOT));
     uint32 const now = GameTime::GetGameTimeMS();
     uint8 const difficulty = uint8(attacker->GetMap()->GetDifficultyID());
     // A melee swing as the victim took it, per victim role (`LandedSwingDamage`).
@@ -271,7 +296,7 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
         std::lock_guard<std::mutex> lock(_swingLock);
         SwingRow& row = _swings[{ attacker->GetEntry(), difficulty, sBotLfgMgr->IsPartyTank(victim->ToPlayer()) }];
         ++row.DamageHits;
-        row.Damage += amount;
+        row.Damage += hit.Total;
     }
     if (!buildsUp)
     {
@@ -285,6 +310,9 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
         single.FirstMs = single.LastMs = now;
         single.Hits = 1;
         single.Damage = amount;
+        single.Unreduced = unreduced;
+        single.Learned = hit;
+        single.HitSpell = spell ? spell->Id : 0;
         std::unique_lock<std::shared_mutex> lock(_learnedLock);
         CloseInstance(single);
         return;
@@ -312,6 +340,14 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
     instance.LastMs = now;
     ++instance.Hits;
     instance.Damage += amount;
+    instance.Unreduced += unreduced;
+    instance.Learned += hit;
+    if (unreduced > instance.HardestHit)
+    {
+        instance.HardestHit = unreduced;
+        instance.HitSpell = spell->Id;
+        instance.HitPeriodic = damageType == DOT;
+    }
 }
 
 void BotHealPredict::CloseInstance(CastInstance const& instance)
@@ -322,14 +358,18 @@ void BotHealPredict::CloseInstance(CastInstance const& instance)
     double const weight = double(std::min(row.Casts, LEARNED_WINDOW_HITS));
     // A periodic cast lasts to the end of its last period.
     double const duration = double(instance.LastMs - instance.FirstMs) + (instance.Hits > 1 ? double(instance.PeriodMs) : 0.0);
-    row.CastDamage += (double(instance.Damage) - row.CastDamage) / weight;
+    row.CastDamage.Average(instance.Learned, weight);
     row.CastHits += (double(instance.Hits) - row.CastHits) / weight;
     row.CastMs += (duration - row.CastMs) / weight;
+    row.HitSpell = instance.HitSpell;
+    row.HitPeriodic = instance.HitPeriodic;
     row.Dirty = true;
     if (instance.SpellId)       // a melee swing is a cast of one hit: not an event per swing
     BotEvent("Combat", "heal", "learn_cast").By("framework").UInt("entry", instance.Entry).UInt("caster_guid", instance.CasterGuid)
-        .UInt("victim_guid", instance.VictimGuid).UInt("spell", instance.SpellId).UInt("total", instance.Damage).UInt("hits", instance.Hits)
-        .Real("duration_ms", duration).UInt("first_ms", instance.FirstMs).UInt("casts", row.Casts).Real("avg_cast_damage", row.CastDamage).Emit();
+        .UInt("victim_guid", instance.VictimGuid).UInt("spell", instance.SpellId).UInt("total", instance.Damage)
+        .Real("unreduced", instance.Unreduced).UInt("hits", instance.Hits)
+        .Real("duration_ms", duration).UInt("first_ms", instance.FirstMs).UInt("casts", row.Casts).Real("avg_cast_damage", row.CastDamage.Total)
+        .Real("avg_cast_scaled", row.CastDamage.Scaled).Emit();
 }
 
 void BotHealPredict::SweepCasts()
@@ -373,13 +413,13 @@ void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int3
     ++row.Total;
 }
 
-bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, float& average) const
+bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, double factor, float& average) const
 {
     std::lock_guard<std::mutex> lock(_swingLock);
     auto const itr = _swings.find({ entry, difficulty, victimTank });
     if (itr == _swings.end() || itr->second.DamageHits < 10)
         return false;
-    average = float(double(itr->second.Damage) / double(itr->second.DamageHits));
+    average = float(itr->second.Damage / double(itr->second.DamageHits) * factor);
     return true;
 }
 
@@ -433,26 +473,38 @@ float BotHealPredict::LandedShare(uint32 entry, uint8 difficulty, bool victimTan
     return float(itr->second.Landed) / float(itr->second.Total);
 }
 
-bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const
+bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& total, float& hits, float& durationMs,
+    uint32& casts) const
 {
     std::shared_lock<std::shared_mutex> lock(_learnedLock);
     auto const itr = _learned.find(LearnedKey(entry, spellId, difficulty));
     if (itr == _learned.end() || !itr->second.Casts)
         return false;
-    total = float(itr->second.CastDamage);
+    total = float(itr->second.CastDamage.At(factor));
     hits = float(itr->second.CastHits);
     durationMs = float(itr->second.CastMs);
     casts = itr->second.Casts;
     return true;
 }
 
-bool BotHealPredict::Learned(uint32 entry, uint32 spellId, uint8 difficulty, float& average, uint32& hits) const
+bool BotHealPredict::LearnedCastHit(uint32 entry, uint32 spellId, uint8 difficulty, uint32& hitSpell, bool& periodic) const
+{
+    std::shared_lock<std::shared_mutex> lock(_learnedLock);
+    auto const itr = _learned.find(LearnedKey(entry, spellId, difficulty));
+    if (itr == _learned.end() || !itr->second.HitSpell)
+        return false;
+    hitSpell = itr->second.HitSpell;
+    periodic = itr->second.HitPeriodic;
+    return true;
+}
+
+bool BotHealPredict::Learned(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& average, uint32& hits) const
 {
     std::shared_lock<std::shared_mutex> lock(_learnedLock);
     auto const itr = _learned.find(LearnedKey(entry, spellId, difficulty));
     if (itr == _learned.end() || !itr->second.Hits)
         return false;
-    average = float(itr->second.Average);
+    average = float(itr->second.Average.At(factor));
     hits = itr->second.Hits;
     return true;
 }
@@ -463,15 +515,16 @@ void BotHealPredict::LoadLearned()
     {
         std::unique_lock<std::shared_mutex> lock(_learnedLock);
         _learned.clear();
-        if (QueryResult result = CharacterDatabase.Query("SELECT entry, spell_id, difficulty, avg_damage, hits, avg_cast_damage, avg_cast_hits, avg_cast_ms, casts FROM bot_enemy_spell_damage"))
+        if (QueryResult result = CharacterDatabase.Query("SELECT entry, spell_id, difficulty, avg_damage, hits, avg_cast_damage, avg_cast_hits, avg_cast_ms, casts, "
+            "avg_scaled, avg_cast_scaled FROM bot_enemy_spell_damage"))
         {
             do
             {
                 Field* const fields = result->Fetch();
                 LearnedRow& row = _learned[LearnedKey(fields[0].GetUInt32(), fields[1].GetUInt32(), fields[2].GetUInt8())];
-                row.Average = fields[3].GetDouble();
+                row.Average = { fields[3].GetDouble(), fields[9].GetDouble() };
                 row.Hits = fields[4].GetUInt32();
-                row.CastDamage = fields[5].GetDouble();
+                row.CastDamage = { fields[5].GetDouble(), fields[10].GetDouble() };
                 row.CastHits = fields[6].GetDouble();
                 row.CastMs = fields[7].GetDouble();
                 row.Casts = fields[8].GetUInt32();
@@ -558,12 +611,13 @@ void BotHealPredict::FlushLearned(bool direct)
     CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
     for (auto const& [key, row] : dirty)
         trans->Append(Trinity::StringFormat(
-            "INSERT INTO bot_enemy_spell_damage (entry, spell_id, difficulty, avg_damage, hits, avg_cast_damage, avg_cast_hits, avg_cast_ms, casts) "
-            "VALUES ({}, {}, {}, {:.2f}, {}, {:.2f}, {:.3f}, {:.1f}, {}) "
+            "INSERT INTO bot_enemy_spell_damage (entry, spell_id, difficulty, avg_damage, hits, avg_cast_damage, avg_cast_hits, avg_cast_ms, casts, "
+            "avg_scaled, avg_cast_scaled) VALUES ({}, {}, {}, {:.2f}, {}, {:.2f}, {:.3f}, {:.1f}, {}, {:.2f}, {:.2f}) "
             "ON DUPLICATE KEY UPDATE avg_damage = VALUES(avg_damage), hits = VALUES(hits), avg_cast_damage = VALUES(avg_cast_damage), "
-            "avg_cast_hits = VALUES(avg_cast_hits), avg_cast_ms = VALUES(avg_cast_ms), casts = VALUES(casts)",
-            std::get<0>(key), std::get<1>(key), uint32(std::get<2>(key)), row.Average, row.Hits, row.CastDamage, row.CastHits, row.CastMs,
-            row.Casts).c_str());
+            "avg_cast_hits = VALUES(avg_cast_hits), avg_cast_ms = VALUES(avg_cast_ms), casts = VALUES(casts), "
+            "avg_scaled = VALUES(avg_scaled), avg_cast_scaled = VALUES(avg_cast_scaled)",
+            std::get<0>(key), std::get<1>(key), uint32(std::get<2>(key)), row.Average.Total, row.Hits, row.CastDamage.Total, row.CastHits,
+            row.CastMs, row.Casts, row.Average.Scaled, row.CastDamage.Scaled).c_str());
     if (direct)
         CharacterDatabase.DirectCommitTransaction(trans);
     else

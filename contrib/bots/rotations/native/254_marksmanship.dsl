@@ -17,6 +17,8 @@ include _kits/kick.dsl 147362 18
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 109304 10
 include _kits/defend_hp.dsl 109304 10 45
+# Tranquilizing Shot 19801 on an enraged enemy: it removes the enrage.
+include _kits/soothe_enrage.dsl 19801
 # step 2: 288613 Trueshot
 include _kits/buff.dsl 288613 10
 # the Moonlight Chakram override 1264949 while its aura 1264946 is up (Trueshot or Takedown); the Trueshot rule above never matches while 288613 is up.

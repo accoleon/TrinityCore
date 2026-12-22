@@ -1,0 +1,13 @@
+# tests target built in the slice's builder with -include gamePCH.h (five test files name types only that header brings in)
+pch /src/src/server/game/PrecompiledHeaders/gamePCH.h
+build 0
+bin /build/.dev-loop-tests/bin/Release/bin/tests
+Randomness seeded to: 2314759820
+rotation files parsed: strategy rows 54, shared 16, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (717034 assertions in 333 test cases)
+
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+check-engine: arity declared on 58 of 207 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903ej/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4119 literal spell id(s), 3183 class-checked; findings: no-owner 13

@@ -1,0 +1,28 @@
+
++20: route pull 12 dead, s (10-90%) | nobody fights | 1-2 alive | creatures a second | expected deaths | mana at the end
+no overlap at all                    243 (202-294) | 44 | 21 | 7.6 | 1.8 | 81%
+merged rules (95% mana, 80 yd)       224 (202-275) | 42 | 21 | 7.7 | 1.8 | 80%
++ mana for the fight                 220 (196-258) | 31 | 21 | 7.7 | 1.8 | 79%
++ mana for the fight, no walk projected 220 (196-258) | 31 | 21 | 7.7 | 1.8 | 79%
++ the hold between pulls too         220 (196-258) | 31 | 21 | 7.7 | 1.8 | 79%
++ 120 yd                             221 (194-270) | 31 | 2 | 7.5 | 1.8 | 82%
++ at most 14 creatures' health       224 (200-271) | 31 | 20 | 7.4 | 1.8 | 79%
++ at most 11                         224 (197-271) | 31 | 20 | 7.4 | 1.8 | 79%
++ at most 8                          224 (198-261) | 31 | 20 | 7.5 | 1.8 | 79%
+this branch (11, 80 yd)              220 (196-258) | 31 | 21 | 7.7 | 1.8 | 79%
++ at most 11, 80 yd, no walk projected 220 (196-258) | 31 | 21 | 7.7 | 1.8 | 79%
++ at most 11, 100 yd                 224 (197-271) | 31 | 20 | 7.4 | 1.8 | 79%
+
++24: route pull 12 dead, s (10-90%) | nobody fights | 1-2 alive | creatures a second | expected deaths | mana at the end
+no overlap at all                    430 (382-532) | 84 | 36 | 4.8 | 1.5 | 89%
+merged rules (95% mana, 80 yd)       392 (319-474) | 62 | 2 | 6.5 | 2.0 | 72%
++ mana for the fight                 352 (302-412) | 32 | 2 | 6.8 | 2.0 | 61%
++ mana for the fight, no walk projected 353 (302-412) | 32 | 2 | 6.8 | 2.0 | 61%
++ the hold between pulls too         352 (302-412) | 32 | 2 | 6.8 | 2.0 | 59%
++ 120 yd                             360 (310-430) | 34 | 4 | 6.9 | 2.1 | 60%
++ at most 14 creatures' health       360 (314-430) | 34 | 4 | 6.9 | 2.2 | 59%
++ at most 11                         362 (292-446) | 34 | 4 | 6.8 | 2.1 | 60%
++ at most 8                          355 (302-426) | 32 | 8 | 6.8 | 2.0 | 60%
+this branch (11, 80 yd)              352 (292-424) | 32 | 2 | 6.8 | 2.0 | 60%
++ at most 11, 80 yd, no walk projected 352 (292-424) | 32 | 2 | 6.8 | 2.0 | 60%
++ at most 11, 100 yd                 362 (292-446) | 34 | 4 | 6.8 | 2.1 | 60%

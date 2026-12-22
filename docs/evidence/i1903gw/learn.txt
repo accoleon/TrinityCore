@@ -1,0 +1,6 @@
+as it is (haste and cooldowns taught to the curve) all [0.376, 0.438] bias 1.08 50 | +24 [0.22, 0.275] bias 0.90 23 | +24, 8+ chosen [0.257, 0.251] bias 1.14 11 | +24, under 8 [0.191, 0.302] bias 0.81 12
+no learning                                        all [0.392, 0.397] bias 0.90 50 | +24 [0.284, 0.228] bias 0.80 23 | +24, 8+ chosen [0.114, 0.202] bias 0.84 11 | +24, under 8 [0.317, 0.278] bias 0.74 12
+normalised                                         all [0.383, 0.446] bias 0.93 50 | +24 [0.29, 0.309] bias 0.83 23 | +24, 8+ chosen [0.11, 0.278] bias 0.93 11 | +24, under 8 [0.324, 0.325] bias 0.70 12
+normalised, cooldowns +50%                         all [0.364, 0.432] bias 0.93 50 | +24 [0.275, 0.289] bias 0.84 23 | +24, 8+ chosen [0.123, 0.245] bias 0.94 11 | +24, under 8 [0.304, 0.335] bias 0.70 12
+normalised, +50%, seed curve 2.0 n^.45             all [0.329, 0.399] bias 0.97 50 | +24 [0.186, 0.216] bias 0.87 23 | +24, 8+ chosen [0.103, 0.208] bias 0.95 11 | +24, under 8 [0.201, 0.184] bias 0.84 12
+seed curve 2.0 n^.45, +50%, no learning            all [0.347, 0.363] bias 0.96 50 | +24 [0.195, 0.162] bias 0.86 23 | +24, 8+ chosen [0.107, 0.172] bias 0.87 11 | +24, under 8 [0.215, 0.137] bias 0.85 12

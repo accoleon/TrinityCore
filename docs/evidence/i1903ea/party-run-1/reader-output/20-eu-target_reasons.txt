@@ -1,0 +1,10 @@
+$ python3 target_reasons.py
+dd5 {'controller order': 0.496, 'chain': 0.311, 'pack_most_health': 0.123, "it carries the party's Skull mark": 0.037, "the anchor's victim": 0.027, "a party member's victim": 0.004, 'it is attacking a party member': 0.004, 'it is attacking the anchor': 0.0, 'it is attacking the bot itself': 0.0} 3390 s
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903eu/target_reasons.py", line 7, in <module>
+    ps = L.ours(k); con = sqlite3.connect(f"file:{ps[0].path}?mode=ro&immutable=1", uri=True); c = Counter()
+  File "/tmp/ea1/rd20/i1903eu/pack_lib.py", line 64, in ours
+    o = mpc.Ours(str(RT / "evidence" / ARCH[key])); out = []
+                                       ~~~~^^^^^
+KeyError: 'df3'
+exit 1

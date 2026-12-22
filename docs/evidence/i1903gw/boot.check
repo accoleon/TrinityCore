@@ -1,0 +1,4 @@
+log Server.log "Missing name|Unknown column|SQL error|\[1054\]" == 0
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 AND key_level=24 AND source<>'learned' AND other_drop=924000 AND other_spike=1268000" == 1
+db characters "SELECT COUNT(*) FROM bot_dungeon_kill_first WHERE entry=245567" >= 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=245855 AND source_type=0 AND event_type=0 AND action_type=11 AND action_param1=1238760 AND event_param1=3500 AND event_param3=24000" == 1

@@ -1,0 +1,252 @@
+encounter 10: The Hoardmonger (3207), Mythic+, map 2825, wipe, 2:00 (120.6 s), group 5, started 2026-12-21 17:33:10 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tretrarreiue  Warrior-Arms        dps     339.1  bot  57296990  475095    36.2     68.7      70.1       1
+Viadokue      Monk-Brewmaster     tank    335.8  bot  38232380  317015    24.1     88.7      76.6       1
+Tuflashorue   Druid-Feral         dps     335.8  bot  30765237  255099    19.4     83.2      76.6       1
+Saedragliaue  Rogue-Outlaw        dps     338.9  bot  28426444  235707    17.9     68.4      56.7       1
+Kukokarnue    Shaman-Restoration  healer  338.4  bot   3738283   30997     2.4     82.9      54.2       2
+
+Healing done
+player        spec                role     ilvl    amount     hps  share%  overheal%
+Viadokue      Monk-Brewmaster     tank    335.8  30335996  251540    40.1       43.2
+Kukokarnue    Shaman-Restoration  healer  338.4  30330459  251494    40.1       26.3
+Tuflashorue   Druid-Feral         dps     335.8   6658209   55209     8.8        4.4
+Tretrarreiue  Warrior-Arms        dps     339.1   5308363   44016     7.0       17.7
+Saedragliaue  Rogue-Outlaw        dps     338.9   3010339   24961     4.0        8.9
+
+Damage taken by player
+player        role      amount  absorbed    dtps  deaths
+Viadokue      tank    80869525  54359845  670554       1
+Kukokarnue    healer  12855741    641727  106597       2
+Tretrarreiue  dps     12785064    672909  106011       1
+Tuflashorue   dps     12271747   1442012  101755       1
+Saedragliaue  dps      8563555    994507   71007       1
+
+Damage taken by ability (top 10)
+  spell  ability           attacker                 amount  share%  absorbed  hits  max_hit  victims
+1234681  Ravenous Bellow   The Hoardmonger        33419124    26.2   6269233   161  1080092        5
+      0  Melee             Thornclaw Gatherer     17101072    13.4  13483985    33   170248        1
+      0  Melee             Territorial Matriarch  16038182    12.6  12876475    18   294287        1
+1234734  Spoiled Supplies  The Hoardmonger        12761586    10.0   3017157    24   674425        5
+ 124255  Stagger           player                 10843154     8.5   2588941   220   122323        1
+      0  Melee             The Hoardmonger        10477004     8.2   8297710    13   377662        1
+      0  Melee             Earthwhisper Tender     9126475     7.2   6787704    17   294903        1
+1297701  Rotten Ground     Thornclaw Gatherer      4318280     3.4   1042885    10   490784        5
+1234846  Toxic Spores      The Hoardmonger         3285057     2.6    753760    32   133156        5
+1297699  Rotten Supplies   Thornclaw Gatherer      3086349     2.4    456392    14   274449        4
+
+Spells (top 10 per player)
+player        kind    source        spell  name                    amount  share%  hits  crit%     avg  casts
+Viadokue      damage              1271011  Harmonic Surge         4734502    12.4    82   39.0   57738
+Viadokue      damage               121253  Keg Smash              4530710    11.9   157   40.1   28858     28
+Viadokue      damage               452333  Overwhelming Force     4207242    11.0   179    0.0   23504
+Viadokue      damage              1265133  Empty Barrel           3099479     8.1    49   57.1   63255
+Viadokue      damage               450763  Aspect of Harmony      2981641     7.8   483    0.0    6173
+Viadokue      damage               205523  Blackout Kick          2654166     6.9    54   40.7   49151     19
+Viadokue      damage               196733  Special Delivery       2526525     6.6   191   41.4   13228
+Viadokue      damage              1292919  Coalescence            2483547     6.5   516    0.0    4813
+Viadokue      damage               100780  Tiger Palm             2475570     6.5    15   20.0  165038     15
+Viadokue      damage              1301418  Aflame                 2263728     5.9   756   42.6    2994
+Kukokarnue    damage               378597  Acid Rain              3078814    82.4   146   34.9   21088
+Kukokarnue    damage               188443  Chain Lightning         403731    10.8     6   33.3   67288      2
+Kukokarnue    damage              1310209  Void Eruption           255471     6.8    48   22.9    5322
+Kukokarnue    damage                    0  Melee                      267     0.0     1    0.0     267
+Kukokarnue    heal                  77472  Healing Wave           6622777    21.8    31   41.9  213638     31
+Kukokarnue    heal                  61295  Riptide                3297809    10.9   184   50.5   17923     23
+Kukokarnue    heal                   1064  Chain Heal             3009898     9.9    52   36.5   57883     14
+Kukokarnue    absorb              1307578  Soulcoil Barrier       2576822     8.5    37    0.0   69644
+Kukokarnue    heal                 382311  Ancestral Awakening    2420765     8.0    23    0.0  105251
+Kukokarnue    heal    pet 256196  1267745  Stormstream Totem      1474366     4.9    92   42.4   16026
+Tuflashorue   damage                 1079  Rip                    5097494    16.6   186   40.3   27406     29
+Tuflashorue   damage               155722  Rake                   4799383    15.6   216   43.1   22219
+Tuflashorue   damage               285381  Primal Wrath           4121097    13.4    89   40.4   46304     21
+Tuflashorue   damage              1244079  Frantic Frenzy         3043747     9.9   127   30.7   23967
+Tuflashorue   damage               106785  Swipe                  2288329     7.4    69   56.5   33164     31
+Tuflashorue   damage              1263908  Unseen Swipe           1902683     6.2    55   43.6   34594
+Tuflashorue   damage                    0  Melee                  1841943     6.0   141   48.2   13063
+Tuflashorue   damage               391356  Tear                   1747355     5.7    93   39.8   18789
+Tuflashorue   damage               441591  Ravage                 1555739     5.1     7   57.1  222248      5
+Tuflashorue   damage               391710  Rampant Ferocity        987617     3.2    13   46.2   75971
+Tretrarreiue  damage               446005  Reap the Storm        10801463    18.9    95   49.5  113700
+Tretrarreiue  damage                  845  Cleave                 7039211    12.3    92   44.6   76513     29
+Tretrarreiue  damage                50622  Bladestorm             5930904    10.4   121   43.0   49016
+Tretrarreiue  damage              1269383  Heroic Strike          4238616     7.4    21   52.4  201839      1
+Tretrarreiue  damage                 7384  Overpower              4072035     7.1    23   60.9  177045     15
+Tretrarreiue  damage               260798  Execute                3820282     6.7    24   62.5  159178
+Tretrarreiue  damage                12294  Mortal Strike          3636505     6.3    34   44.1  106956     23
+Tretrarreiue  damage               315961  Dreadnaught            3427780     6.0    63   54.0   54409
+Tretrarreiue  damage               445579  Slayer's Strike        2933321     5.1    25   40.0  117333
+Tretrarreiue  damage               388539  Rend                   2118508     3.7   316   52.5    6704
+Saedragliaue  damage                22482  Blade Flurry           5390614    19.0   327    0.0   16485
+Saedragliaue  damage               271881  Blade Rush             3040485    10.7    37   32.4   82175
+Saedragliaue  damage                    0  Melee                  2470665     8.7   183   49.7   13501
+Saedragliaue  damage               315341  Between the Eyes       2255488     7.9    19   36.8  118710     19
+Saedragliaue  damage                86392  Main Gauche            2063707     7.3    61   54.1   33831
+Saedragliaue  damage                57842  Killing Spree          1752762     6.2    27   44.4   64917
+Saedragliaue  damage                57841  Killing Spree          1743777     6.1    27   40.7   64584
+Saedragliaue  damage              1306624  Perfected Guillotine   1471189     5.2    12   66.7  122599
+Saedragliaue  damage               441144  Unseen Blade           1073094     3.8    22   40.9   48777
+Saedragliaue  damage               429951  Blade Flurry            907975     3.2    20   35.0   45399
+
+Deaths
+t     player          spell  ability           killer
+0:21  Kukokarnue    1241214  Earth Bolt        Earthwhisper Tender
+1:35  Saedragliaue  1234681  Ravenous Bellow   The Hoardmonger
+1:41  Tuflashorue   1235129  Bonespike Slam    The Hoardmonger
+1:54  Kukokarnue    1234734  Spoiled Supplies  The Hoardmonger
+1:59  Tretrarreiue  1234846  Toxic Spores      The Hoardmonger
+2:00  Viadokue      1235405  Bonespiked        The Hoardmonger
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliaue (dps) Sprint
+0:00  cooldown  1297761.0  Viadokue (tank) Voracious Heart of Ula'tek
+0:00  cooldown   381989.0  Saedragliaue (dps) Keep It Rolling
+0:01  cooldown  1291894.0  Kukokarnue (healer) Soulcoiler Ritual Vessel
+0:02  cooldown     2825.0  Kukokarnue (healer) Bloodlust
+0:03  cooldown  1295132.0  Tretrarreiue (dps) Liquid Luster
+0:03  cooldown  1236994.0  Tuflashorue (dps) Potion of Recklessness
+0:03  cooldown  1236616.0  Viadokue (tank) Light's Potential
+0:03  cooldown  1295132.0  Saedragliaue (dps) Liquid Luster
+0:03  cooldown  1295132.0  Kukokarnue (healer) Liquid Luster
+0:03  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+0:04  cooldown    97462.0  Tretrarreiue (dps) Rallying Cry
+0:08  cooldown    13750.0  Saedragliaue (dps) Adrenaline Rush
+0:08  cooldown    51690.0  Saedragliaue (dps) Killing Spree
+0:08  cooldown   107574.0  Tretrarreiue (dps) Avatar
+0:09  cooldown   118038.0  Tretrarreiue (dps) Die by the Sword
+0:10  cooldown   446035.0  Tretrarreiue (dps) Bladestorm
+0:13  cooldown  1277933.0  Saedragliaue (dps) Preparation
+0:16  cooldown   108280.0  Kukokarnue (healer) Healing Tide Totem
+0:16  cooldown   102543.0  Tuflashorue (dps) Incarnation: Avatar of Ashamane
+0:17  cooldown    51690.0  Saedragliaue (dps) Killing Spree
+0:19  cooldown   115399.0  Viadokue (tank) Black Ox Brew
+0:20  cooldown   115203.0  Viadokue (tank) Fortifying Brew
+0:20  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+0:23  cooldown    20484.0  Tuflashorue (dps) Rebirth
+0:23  cooldown  1295247.0  Kukokarnue (healer) Concentrated Silvermoon Health Potion
+0:23  cooldown    13750.0  Saedragliaue (dps) Adrenaline Rush
+0:23  cooldown  1297761.0  Tuflashorue (dps) Voracious Heart of Ula'tek
+0:25  cooldown    79206.0  Kukokarnue (healer) Spiritwalker's Grace
+0:27  cooldown     2094.0  Saedragliaue (dps) Blind
+0:36  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+0:36  cooldown   383013.0  Kukokarnue (healer) Poison Cleansing Totem
+0:38  cooldown    31224.0  Saedragliaue (dps) Cloak of Shadows
+0:47  cooldown   446035.0  Tretrarreiue (dps) Bladestorm
+0:49  cooldown  1295247.0  Tuflashorue (dps) Concentrated Silvermoon Health Potion
+0:50  cooldown  1295247.0  Viadokue (tank) Concentrated Silvermoon Health Potion
+0:51  cooldown  1261867.0  Tuflashorue (dps) Heart of the Wild
+0:51  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+0:52  cooldown   132578.0  Viadokue (tank) Invoke Niuzao, the Black Ox
+0:58  cooldown  1295247.0  Saedragliaue (dps) Concentrated Silvermoon Health Potion
+0:59  cooldown   115399.0  Viadokue (tank) Black Ox Brew
+1:01  cooldown     5277.0  Saedragliaue (dps) Evasion
+1:04  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+1:08  cooldown    13750.0  Saedragliaue (dps) Adrenaline Rush
+1:09  cooldown    51690.0  Saedragliaue (dps) Killing Spree
+1:09  cooldown   446035.0  Tretrarreiue (dps) Bladestorm
+1:14  cooldown     2983.0  Saedragliaue (dps) Sprint
+1:15  cooldown   107574.0  Tretrarreiue (dps) Avatar
+1:15  cooldown    98008.0  Kukokarnue (healer) Spirit Link Totem
+1:17  cooldown  1295247.0  Tretrarreiue (dps) Concentrated Silvermoon Health Potion
+1:18  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+1:29  cooldown    61336.0  Tuflashorue (dps) Survival Instincts
+1:29  cooldown   115399.0  Viadokue (tank) Black Ox Brew
+1:30  cooldown  1297761.0  Viadokue (tank) Voracious Heart of Ula'tek
+1:30  cooldown   108271.0  Kukokarnue (healer) Astral Shift
+1:31  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+1:36  cooldown   446035.0  Tretrarreiue (dps) Bladestorm
+1:40  cooldown   115203.0  Viadokue (tank) Fortifying Brew
+1:44  cooldown  1241059.0  Viadokue (tank) Celestial Infusion
+1:57  cooldown   118038.0  Tretrarreiue (dps) Die by the Sword
+
+Encounter note counts
+key        n
+cooldown  60
+
+Targets
+ entry  name                   max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger         198195520     54001840    54001840        52547326      97.3       1.0       0
+241808  Territorial Matriarch    31255288     22247544    22247538        22247538     100.0       1.0       0
+241813  Thornclaw Gatherer       27178510     19740518    19740515        19740515     100.0       1.0       0
+241814  Earthwhisper Tender      24460658     17486395    17486394        17486394     100.0       1.0       0
+241814  Earthwhisper Tender      24460658     17031815    17091547        17091547     100.0       1.0       0
+241813  Thornclaw Gatherer       27178510     16458010    16458004        16458004     100.0       1.0       0
+241809  Curious Yearling          6522849      6495031     6495031         6495031     100.0       1.0       1
+241809  Curious Yearling          6522849      6392979     6392979         6392979     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                      M    k/s
+    1  Fight  0:00-2:00  241812  The Hoardmonger        52.5  435.7
+    1  Fight  0:00-2:00  241813  Thornclaw Gatherer     36.2  300.2
+    1  Fight  0:00-2:00  241814  Earthwhisper Tender    34.6  286.7
+    1  Fight  0:00-2:00  241808  Territorial Matriarch  22.2  184.5
+    1  Fight  0:00-2:00  241809  Curious Yearling       12.9  106.9
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                   unit    first_s  death_s  life_s
+241809  Curious Yearling       1           0.2  26.5     26.3
+241809  Curious Yearling       2           0.9  45.7     44.8
+241809  Curious Yearling       median           0 alive  35.5
+241813  Thornclaw Gatherer     1           0.9  alive    119.7
+241813  Thornclaw Gatherer     2           0.9  alive    119.7
+241813  Thornclaw Gatherer     median           2 alive  -
+241814  Earthwhisper Tender    1           0.0  alive    120.6
+241814  Earthwhisper Tender    2          22.7  alive    97.9
+241814  Earthwhisper Tender    median           2 alive  -
+241808  Territorial Matriarch  1           0.9  alive    119.7
+241808  Territorial Matriarch  median           1 alive  -
+241812  The Hoardmonger        1           0.1  alive    120.5
+241812  The Hoardmonger        median           1 alive  -
+
+check: health lost over the targets 159854132, damage_all 159913848, damage_players 158459334; player damage rows (amount only, absorbs and overkill excluded) 158459334
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                 begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1241214  Earth Bolt                 28           19       0.7     18                0.9        0       0  Tuflashorue (Druid-Feral) 5, Saedragliaue (Rogue-Outlaw) 4, Kukokarnue (Shaman-Restoration) 3, Tretrarreiue (Warrior-Arms) 3, Viadokue (Monk-Brewmaster) 3
+1297696  Healing Breeze              7            4       0.6      4                1.0        0       0  Tretrarreiue (Warrior-Arms) 3, Saedragliaue (Rogue-Outlaw) 1
+1234681  Ravenous Bellow             3            0       0.0      0                           0       0
+1235129  Bonespike Slam              2            0       0.0      0                           0       0
+1234021  Earthshatter Slam           1            0       0.0      0                           0       0
+   1966  Feint                       0            0                0                           0       0
+   2782  Remove Corruption           0            0                0                           0       0
+   2825  Bloodlust                   0            0                0                           0       0
+   5277  Evasion                     0            0                0                           0       0
+  20484  Rebirth                     0            0                0                           0       0
+  22812  Barkskin                    0            0                0                           0       0
+  31224  Cloak of Shadows            0            0                0                           0       0
+  61336  Survival Instincts          0            0                0                           0       0
+  97462  Rallying Cry                0            0                0                           0       0
+  98008  Spirit Link Totem           0            0                0                           0       0
+ 108271  Astral Shift                0            0                0                           0       0
+ 108280  Healing Tide Totem          0            0                0                           0       0
+ 115203  Fortifying Brew             0            0                0                           0       0
+ 118038  Die by the Sword            0            0                0                           0       0
+ 218164  Detox                       0            0                0                           0       0
+ 383013  Poison Cleansing Totem      0            0                0                           0       0
+1234740  Rotten Mushroom             0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                 issued  refused     expired  reassigned  landed  missed
+1241214  Earth Bolt                  21  range 1           0           2      19       0
+1297696  Healing Breeze               7  0                 0           0       4       0
+   1966  Feint                        9  cooldown 9        0           0       3       0
+   2782  Remove Corruption            3  0                 0           0       3       0
+   2825  Bloodlust                    0  0                 0           0       1       0
+   5277  Evasion                      2  cooldown 2        0           2       1       0
+  20484  Rebirth                      1  0                 0           0       1       0
+  22812  Barkskin                     1  cooldown 1        0           0       1       0
+  31224  Cloak of Shadows             0  0                 0           0       1       0
+  61336  Survival Instincts           1  cooldown 1        0           0       1       0
+  97462  Rallying Cry                 1  0                 0           0       0       1
+  98008  Spirit Link Totem            4  cooldown 2        0           0       0       1
+ 108271  Astral Shift                 0  0                 0           0       1       0
+ 108280  Healing Tide Totem           2  0                 0           0       1       0
+ 115203  Fortifying Brew              4  cooldown 3        0           1       2       0
+ 118038  Die by the Sword             0  0                 0           0       2       0
+ 218164  Detox                        5  0                 0           0       4       0
+ 383013  Poison Cleansing Totem       1  0                 0           0       1       0
+1234740  Rotten Mushroom             15  dead 1            0           0      12       1
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903ea encounter 10 --json)

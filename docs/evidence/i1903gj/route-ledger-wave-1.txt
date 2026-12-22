@@ -1,0 +1,14 @@
+wa not at the Sentinel after 900 s, 6 deaths | walk: 13 s | 15: 62 s | 16: 163 s | 17: 36 s | 18: 86 s | 19: 74 s | 20: 196 s | 21: 270 s (recovery 211), 6 deaths
+wb not at the Sentinel after 900 s, 5 deaths | walk: 11 s | 15: 117 s | 16: 143 s | 17: 47 s | 18: 69 s | 19: 95 s | 20: 418 s (recovery 172), 5 deaths
+wc not at the Sentinel after 900 s, 6 deaths | walk: 8 s | 15: 142 s (recovery 55), 1 deaths | 16: 43 s | 17: 114 s | 18: 92 s | 19: 74 s | 20: 427 s (recovery 188), 5 deaths
+wd not at the Sentinel after 900 s, 8 deaths | walk: 12 s | 15: 100 s (recovery 48), 2 deaths | 16: 310 s (recovery 131) | 17: 79 s | 18: 65 s | 19: 61 s | 20: 273 s (recovery 232), 6 deaths
+
+route pull | reference +24 s | ours median (min-max, parties) | deaths
+walk | 12 | 12 (8-13, 4) | 0
+15 | 194 | 109 (62-142, 4) | 3
+16 | 54 | 153 (43-310, 4) | 0
+17 | 77 | 63 (36-114, 4) | 0
+18 | 5 | 78 (65-92, 4) | 0
+19 | 4 | 74 (61-95, 4) | 0
+20 | 129 | 345 (196-427, 4) | 16
+21 | 130 | 270 (270-270, 1) | 6

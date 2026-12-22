@@ -1,0 +1,7 @@
+PASS  1  db  27 == 27  SELECT COUNT(DISTINCT pull) FROM bot_dungeon_route_pull WHER
+PASS  2  db  101 == 101  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=282
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE spawn_id I
+PASS  4  log  1 == 1  Loaded 22 bot walk abilities \(0 refused\)
+PASS  5  log  0 == 0  Missing name
+PASS  6  log  47 == 47  did not pass Validate
+check: 6 passed, 0 failed

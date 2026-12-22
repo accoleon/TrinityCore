@@ -1,0 +1,18 @@
+$ python3 heroic.py
+26582959   {'1-2': {'Slam': 0.0, 'Heroic Strike': 6.0, 'Cleave': 0.0, 'Mortal Strike': 12.0, 'Overpower': 0.0, 'Execute': 18.0}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 9.7, 'Mortal Strike': 1.9, 'Overpower': 7.7, 'Execute': 11.6}, '7+': {'Slam': 0.6, 'Heroic Strike': 0.3, 'Cleave': 15.2, 'Mortal Strike': 12.7, 'Overpower': 9.9, 'Execute': 14.2}} {'1-2': 10, '3-6': 31, '7+': 194}
+27596246   {'1-2': {'Slam': 0.0, 'Heroic Strike': 5.5, 'Cleave': 0.0, 'Mortal Strike': 5.5, 'Overpower': 10.9, 'Execute': 10.9}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 4.8, 'Mortal Strike': 9.7, 'Overpower': 2.9, 'Execute': 5.8}, '7+': {'Slam': 0.0, 'Heroic Strike': 0.4, 'Cleave': 12.6, 'Mortal Strike': 15.8, 'Overpower': 8.9, 'Execute': 10.9}} {'1-2': 11, '3-6': 62, '7+': 148}
+27681167   {'1-2': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 10.9, 'Mortal Strike': 16.4, 'Overpower': 5.5, 'Execute': 5.5}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 6.4, 'Mortal Strike': 5.4, 'Overpower': 5.4, 'Execute': 4.3}, '7+': {'Slam': 0.9, 'Heroic Strike': 0.5, 'Cleave': 15.0, 'Mortal Strike': 13.6, 'Overpower': 11.2, 'Execute': 10.8}} {'1-2': 11, '3-6': 56, '7+': 128}
+27700909   {'1-2': {'Slam': 0.0, 'Heroic Strike': 4.0, 'Cleave': 0.0, 'Mortal Strike': 18.0, 'Overpower': 4.0, 'Execute': 20.0}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.5, 'Cleave': 4.2, 'Mortal Strike': 4.8, 'Overpower': 2.1, 'Execute': 5.3}, '7+': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 14.7, 'Mortal Strike': 19.5, 'Overpower': 8.4, 'Execute': 9.8}} {'1-2': 30, '3-6': 113, '7+': 86}
+22980036   {'1-2': {'Slam': 0.0, 'Heroic Strike': 4.8, 'Cleave': 4.8, 'Mortal Strike': 4.8, 'Overpower': 7.2, 'Execute': 7.2}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 7.6, 'Mortal Strike': 4.8, 'Overpower': 6.7, 'Execute': 5.7}, '7+': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 12.7, 'Mortal Strike': 18.6, 'Overpower': 8.0, 'Execute': 14.9}} {'1-2': 25, '3-6': 63, '7+': 113}
+24884139   {'1-2': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 0.0, 'Mortal Strike': 0.0, 'Overpower': 0.0, 'Execute': 0.0}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 0.0, 'Mortal Strike': 0.0, 'Overpower': 0.0, 'Execute': 0.0}, '7+': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 0.0, 'Mortal Strike': 0.0, 'Overpower': 0.0, 'Execute': 0.0}} {'1-2': 25, '3-6': 36, '7+': 115}
+26135323   {'1-2': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 0.0, 'Mortal Strike': 7.5, 'Overpower': 0.0, 'Execute': 0.0}, '3-6': {'Slam': 0.0, 'Heroic Strike': 0.0, 'Cleave': 8.4, 'Mortal Strike': 0.0, 'Overpower': 4.8, 'Execute': 10.8}, '7+': {'Slam': 0.5, 'Heroic Strike': 0.5, 'Cleave': 12.0, 'Mortal Strike': 15.0, 'Overpower': 7.0, 'Execute': 10.0}} {'1-2': 8, '3-6': 50, '7+': 120}
+dd5        {'1-2': {'Slam': 0.9, 'Heroic Strike': 3.9, 'Cleave': 4.7, 'Mortal Strike': 9.1, 'Overpower': 5.0, 'Execute': 17.1}, '3-6': {'Slam': 0.3, 'Heroic Strike': 0.3, 'Cleave': 12.1, 'Mortal Strike': 3.2, 'Overpower': 7.8, 'Execute': 8.6}, '7+': {'Slam': 1.0, 'Heroic Strike': 0.1, 'Cleave': 13.0, 'Mortal Strike': 2.1, 'Overpower': 6.2, 'Execute': 8.0}} {'3-6': 797, '1-2': 689, '7+': 543}
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903eu/heroic.py", line 16, in <module>
+    for k in ("dd5", "df3", "dg6", "dj"): row(k, L.ours(k))
+                                                 ~~~~~~^^^
+  File "/tmp/ea1/rd20/i1903eu/pack_lib.py", line 64, in ours
+    o = mpc.Ours(str(RT / "evidence" / ARCH[key])); out = []
+                                       ~~~~^^^^^
+KeyError: 'df3'
+exit 1

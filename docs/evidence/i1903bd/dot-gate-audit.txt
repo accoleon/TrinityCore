@@ -1,0 +1,49 @@
+    gate   before    after  name / rows
+     585        0        0  Smite: 256_discipline.dsl:132
+     589      589      589  Shadow Word: Pain: 256_discipline.dsl:122, 257_holy.dsl:81, 257_holy.dsl:92
+     883        0        0  Call Pet 1: 253_beast_mastery.dsl:35, 255_survival.dsl:32
+     982        0        0  Revive Pet: 253_beast_mastery.dsl:33, 255_survival.dsl:30
+    1079     1079     1079  Rip: 105_restoration.dsl:114
+    1126        0        0  Mark of the Wild: 102_balance.dsl:32, 103_feral.dsl:27, 105_restoration.dsl:112
+    1449        0        0  Arcane Explosion: 100008_mage_baseline.dsl:33
+    1459        0        0  Arcane Intellect: 62_arcane.dsl:55, 63_fire.dsl:47, 64_frost.dsl:52
+*   1822        0   155722  Rake: 105_restoration.dsl:122
+    1943     1943     1943  Rupture: 259_assassination.dsl:43
+    2643        0        0  Multi-Shot: 254_marksmanship.dsl:37
+    5176        0        0  Wrath: 105_restoration.dsl:135
+    5221        0        0  Shred: 105_restoration.dsl:124
+    6673        0        0  Battle Shout: 71_arms.dsl:34
+    8092        0        0  Mind Blast: 256_discipline.dsl:126
+   21562        0        0  Power Word: Fortitude: 256_discipline.dsl:115, 257_holy.dsl:84, 258_shadow.dsl:36
+   22568        0        0  Ferocious Bite: 105_restoration.dsl:116
+   32379        0        0  Shadow Word: Death: 256_discipline.dsl:130
+   33757        0        0  Windfury Weapon: 263_enhancement.dsl:45
+   51505        0        0  Lava Burst: 264_restoration.dsl:136
+  105174        0        0  Hand of Gul'dan: 266_demonology.dsl:64
+  106785        0        0  Swipe: 105_restoration.dsl:120
+  106830        0        0  Thrash: 105_restoration.dsl:118
+  114050        0        0  Ascendance: 262_elemental.dsl:58
+  132157        0        0  Holy Nova: 256_discipline.dsl:140
+  188196        0        0  Lightning Bolt: 264_restoration.dsl:138
+  188389   188389   188389  Flame Shock: 264_restoration.dsl:134
+  188443        0        0  Chain Lightning: 264_restoration.dsl:131
+  194223        0        0  Celestial Alignment: 102_balance.dsl:47
+  196819        0        0  Eviscerate: 259_assassination.dsl:39
+  197626        0        0  Starsurge: 105_restoration.dsl:131
+  197628        0        0  Starfire: 105_restoration.dsl:133
+  202770        0        0  Fury of Elune: 102_balance.dsl:50
+  257620        0        0  Multi-Shot: 254_marksmanship.dsl:29
+  258920        0        0  Immolation Aura: 1480_devourer.dsl:67
+  265187        0        0  Summon Demonic Tyrant: 266_demonology.dsl:51
+  280719        0        0  Secret Technique: 261_subtlety.dsl:41
+  315496        0        0  Slice and Dice: 259_assassination.dsl:41
+  318038        0        0  Flametongue Weapon: 262_elemental.dsl:48, 263_enhancement.dsl:48
+  375087        0        0  Dragonrage: 1467_devastation.dsl:36
+  391528        0        0  Convoke the Spirits: 102_balance.dsl:57
+  444995        0        0  Surging Totem: 263_enhancement.dsl:51
+  462854        0        0  Skyfury: 262_elemental.dsl:40, 263_enhancement.dsl:37, 264_restoration.dsl:63
+ 1217605        0        0  Void Metamorphosis: 1480_devourer.dsl:43
+ 1233346        0        0  Solar Eclipse: 102_balance.dsl:56
+ 1245412        0        0  Voidblade: 1480_devourer.dsl:62
+ 1264359        0        0  Wild Thrash: 253_beast_mastery.dsl:41
+47 gate ids, 1 resolve differently

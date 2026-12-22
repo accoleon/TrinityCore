@@ -16,8 +16,10 @@
  */
 
 #include "BotConsumables.h"
+#include "BotEncounterBoss.h"
 #include "BotAIInternal.h"
 #include "BotTankFacing.h"
+#include "BotReachTarget.h"
 
 namespace
 {
@@ -1054,7 +1056,8 @@ Unit* BotAI::TankPackTarget(Unit* target)
     if (!target || !me->IsInCombat() || !sBotConfig->Combat.TankFrontArc || !me->GetMap()->IsDungeon() || !sBotLfgMgr->IsPartyTank(me))
         return target;
     Creature const* const creature = target->ToCreature();
-    if (!creature || creature->IsDungeonBoss() || creature->isWorldBoss() || target->GetVictim() != me || !target->IsWithinMeleeRange(me))
+    if (!creature || target->GetVictim() != me || !target->IsWithinMeleeRange(me) || creature->isWorldBoss()
+        || BotDungeonDetail::IsEncounterBoss(creature))
         return target;
     std::vector<Unit*> inReach;
     std::vector<float> bearings;
@@ -1077,7 +1080,7 @@ Unit* BotAI::TankPackTarget(Unit* target)
     for (Unit* unit : inReach)
     {
         Creature const* const other = unit->ToCreature();
-        if (unit == target || !other || other->IsDungeonBoss() || other->isWorldBoss())
+        if (unit == target || !other || other->isWorldBoss() || BotDungeonDetail::IsEncounterBoss(other))
             continue;
         if (uint32 const count = front(unit); count > bestFront)
         {
@@ -1315,6 +1318,63 @@ void BotAI::NoteSwingResult(Unit* attacker, uint8 attType, int32 err)
         ++ep.OffHand;
     if (angleDeg > ep.MaxAngleDeg)
         ep.MaxAngleDeg = angleDeg;
+}
+
+Unit* BotAI::ReachTarget(Unit* attacker)
+{
+    constexpr uint32 BOT_REACH_TARGET_MS = 100;
+    BotAI* const ai = BotAIOfPlayerUnit(attacker);
+    if (!ai)
+        return nullptr;
+    Player* const bot = ai->me;
+    Unit* const victim = bot->GetVictim();
+    Group const* const group = bot->GetGroup();
+    if (!victim || !group || !bot->IsInCombat() || !bot->GetMap()->IsDungeon() || bot->IsWithinMeleeRange(victim)
+        || ResolveCombatPosture(bot) != CombatPosture::Melee || sBotLfgMgr->IsPartyTank(bot))
+        return nullptr;
+    // The escort of a distant caster keeps its interrupt for that caster.
+    if (ai->EscortsCaster(victim->GetGUID()))
+        return nullptr;
+    if (InstanceScript const* const script = bot->GetInstanceScript(); script && script->IsEncounterInProgress())
+        return nullptr;
+
+    uint32 const now = getMSTime();
+    ObjectGuid const last = ai->_reachVictim == victim->GetGUID() ? ai->_reachTarget : ObjectGuid::Empty;
+    if (ai->_reachMs && ai->_reachVictim == victim->GetGUID() && getMSTimeDiff(ai->_reachMs, now) < BOT_REACH_TARGET_MS)
+    {
+        Unit* const kept = last.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*bot, last);
+        return kept && kept->IsAlive() && bot->IsWithinMeleeRange(kept) ? kept : nullptr;
+    }
+
+    std::vector<Unit*> units;
+    float const range = 15.0f;
+    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, range);
+    Trinity::UnitListSearcher searcher(bot, units, check);
+    Cell::VisitAllObjects(bot, searcher, range);
+    std::erase_if(units, [bot, victim](Unit const* unit)
+    {
+        return unit == victim || !unit->IsCreature() || !bot->IsWithinMeleeRange(unit) || !bot->IsValidAttackTarget(unit);
+    });
+    std::vector<BotReachTarget::Enemy> enemies;
+    enemies.reserve(units.size());
+    for (Unit* const unit : units)
+    {
+        Player* const holder = unit->GetVictim() ? unit->GetVictim()->ToPlayer() : nullptr;
+        enemies.push_back({ unit->GetHealth(),
+            holder && (holder == bot || sBotLfgMgr->IsPartyTank(holder)) && BotDungeonMgr::FightsParty(unit, group)
+                && !unit->HasBreakableByDamageCrowdControlAura(),
+            bot->IsWithinBoundaryRadius(unit) || bot->HasInArc(2 * float(M_PI) / 3, unit), unit->GetGUID() == last });
+    }
+    int const pick = BotReachTarget::Pick(enemies);
+    Unit* const target = pick >= 0 ? units[pick] : nullptr;
+    if (target && target->GetGUID() != last)
+        BotEvent("Combat", "target", "reach").Bot(bot).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Str("victim", victim->GetName()).UInt("victim_entry", victim->GetEntry()).Real("victim_yd", bot->GetDistance(victim))
+            .UInt("in_reach", units.size()).Bool("hazard_escape", ai->IsHazardEscaping()).Emit();
+    ai->_reachVictim = victim->GetGUID();
+    ai->_reachTarget = target ? target->GetGUID() : ObjectGuid::Empty;
+    ai->_reachMs = now;
+    return target;
 }
 
 void BotAI::EndSwingFacing(char const* outcome)

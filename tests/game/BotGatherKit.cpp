@@ -104,3 +104,21 @@ TEST_CASE("Gather kit: the front count of enemies_in_front leaves the pack behin
         { -30.0f * Deg, 6.0f, 1.0f, false }, { 5.0f * Deg, 12.0f, 1.0f, false } };
     REQUIRE(BotPackFacing::Struck(0.0f, front, cone) == 3);
 }
+
+TEST_CASE("BotGatherKit: the speed spell of a draw that ends soon waits for the walk back", "[bots][gather]")
+{
+    REQUIRE(BotGatherKit::SpeedPace(true, 3, false, 2, 5.0f, 10.0f) == BotGatherKit::Pace::KeepCharge);
+    REQUIRE(BotGatherKit::SpeedPace(true, 3, false, 2, 20.0f, 10.0f) == BotGatherKit::Pace::Pack);
+    REQUIRE(BotGatherKit::SpeedPace(true, 1, false, 2, 20.0f, 10.0f) == BotGatherKit::Pace::Hold);
+    REQUIRE(BotGatherKit::SpeedPace(true, 0, true, 2, 0.0f, 10.0f) == BotGatherKit::Pace::Regroup);
+}
+
+TEST_CASE("BotGatherKit: no dash into the pack the walk turns back at", "[bots][gather]")
+{
+    float const last = BotGatherKit::LongLegYd(true, 20.0f, 15.0f, 17.0f);
+    REQUIRE(BotGatherKit::LongLegYd(false, 20.0f, 15.0f, 17.0f) == 20.0f);
+    REQUIRE(last == 32.0f);
+    REQUIRE(BotGatherKit::DashPace(0, 22.0f, 0, 1, false, last) == BotGatherKit::Pace::Hold);
+    REQUIRE(BotGatherKit::DashPace(0, 35.0f, 0, 1, false, last) == BotGatherKit::Pace::LongLeg);
+    REQUIRE(BotGatherKit::DashPace(1, 22.0f, 0, 1, false, last) == BotGatherKit::Pace::Heels);
+}

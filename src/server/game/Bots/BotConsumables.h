@@ -33,7 +33,7 @@ struct ItemTemplate;
 /// one-shot use with its fall-through reasons.
 namespace BotConsumables
 {
-    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, DamagePotion, WellFed, AugmentRune, Count };
+    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, DamagePotion, WellFed, AugmentRune, WeaponOil, Count };
 
     char const* Name(Category category);
     bool ParseCategory(std::string_view text, Category& out);
@@ -47,12 +47,20 @@ namespace BotConsumables
 
     enum class UseResult : uint8 { Used, Empty, Cooldown, AuraUp, Failed };
 
-    /// Use the strongest usable item of \a category on \a bot (dismounts first). On Used, \a itemEntry and
+    /// Which carried item of a category `Use` takes: one whose on-use spell is \a Prefer before the others, one whose
+    /// spell is \a Avoid after them, the strongest within each. 0 names no spell.
+    struct Choice
+    {
+        uint32 Prefer = 0;
+        uint32 Avoid = 0;
+    };
+
+    /// Use the strongest usable item of \a category on \a bot (dismounts first), ordered by \a choice. On Used, \a itemEntry and
     /// \a spellId name what was cast. Logs `consumable used` when the cast started, a rate-limited `consumable failed`
     /// with the cast result when it did not (Failed), and a rate-limited `consumable none`. A damage potion waits while
     /// the bot casts or channels (Cooldown): its use would cancel the cast in flight; any use waits while an aura
-    /// disables casting except class abilities (Bladestorm).
-    UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId);
+    /// disables casting except class abilities (Bladestorm). No damage potion is used while another one's buff is up.
+    UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId, Choice choice = {});
 
     /// Use the first ready on-use effect of the bot's equipped trinkets (the rotation DSL's `use_trinket`): an
     /// instant on-use spell with no loss-of-control removal (the PvP medallion) and no cast time (a quest drum).
@@ -69,12 +77,13 @@ namespace BotConsumables
     /// aura at a time, as the game keeps it). Returns true when one was used.
     bool UsePrePullFlask(Player* bot);
 
-    /// Before a pull, out of combat inside an instance: use the first of a carried augment rune, a Well Fed dish and a
-    /// flask whose buff the bot lacks (a rune by its own aura, a dish by any Well Fed aura, one whose first effect names Become Well Fed 1219179). Returns true
-    /// when one was used.
+    /// Before a pull, out of combat inside an instance: use the first of a carried augment rune, a weapon oil or stone, a
+    /// Well Fed dish and a flask whose buff the bot lacks (a rune by its own aura, a dish by any Well Fed aura, one whose
+    /// first effect names Become Well Fed 1219179; an oil by an equipped weapon it fits that has no temporary enchant, so a
+    /// shaman's imbue stays). Returns true when one was used.
     bool UsePrePullConsumables(Player* bot);
 
-    /// The carried augment rune, Well Fed dish and flask whose buff \a bot lacks (the test `UsePrePullConsumables`
+    /// The carried augment rune, weapon oil, Well Fed dish and flask whose buff \a bot lacks (the test `UsePrePullConsumables`
     /// uses), their category names appended to \a names. A dish being eaten counts as missing until its Well Fed lands.
     uint32 PrePullBuffsMissing(Player* bot, std::string& names);
 

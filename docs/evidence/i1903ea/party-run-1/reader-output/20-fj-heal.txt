@@ -1,0 +1,7 @@
+$ python3 heal_model.py /tmp/ea1/ours20.pkl
+/tmp/ea1/ours20.pkl
+  other times          another member more hurt    17 (7083 s)   92 (370 s)   88 (476 s)  104 (277 s)  168 (54 s)  328 (5 s)
+  other times          the most hurt                0 (0 s)  129 (120 s)  146 (150 s)  147 (206 s)  242 (101 s)  364 (27 s)
+  4 s before a bellow  another member more hurt    56 (396 s)   99 (17 s)   99 (18 s)  179 (4 s)    0 (0 s)    0 (0 s)
+  4 s before a bellow  the most hurt                0 (0 s)   90 (9 s)  100 (8 s)  198 (9 s)  547 (0 s)    0 (0 s)
+exit 0

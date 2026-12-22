@@ -1,0 +1,28 @@
+== i1903df run 3 (Tiger's Fury 15 s)
+SimC, potion free                          value 1.1886  uses {'tf': 240, 'inc': 87, 'tr': 87, 'pot': 33}  Incarnations in Tiger's Fury 87/87
+SimC, potion free, trinket current         value 1.1877  uses {'tf': 240, 'inc': 87, 'tr': 89, 'pot': 33}  Incarnations in Tiger's Fury 87/87
+trinket in Inc only                        value 1.1884  uses {'tf': 241, 'inc': 89, 'tr': 89, 'pot': 33}  Incarnations in Tiger's Fury 65/89
+current                                    value 1.1884  uses {'tf': 241, 'inc': 89, 'tr': 89, 'pot': 33}  Incarnations in Tiger's Fury 65/89
+SimC (Inc only in TF, hold 10)             value 1.1892  uses {'tf': 240, 'inc': 87, 'tr': 87, 'pot': 28}  Incarnations in Tiger's Fury 87/87
+hold 10, Inc waits TF<=10                  value 1.1855  uses {'tf': 240, 'inc': 87, 'tr': 87, 'pot': 28}  Incarnations in Tiger's Fury 85/87
+hold 15, Inc waits<=10                     value 1.1853  uses {'tf': 240, 'inc': 87, 'tr': 87, 'pot': 28}  Incarnations in Tiger's Fury 86/87
+hold 20, waits<=10                         value 1.1843  uses {'tf': 239, 'inc': 87, 'tr': 87, 'pot': 28}  Incarnations in Tiger's Fury 87/87
+no hold, Inc waits<=10                     value 1.1860  uses {'tf': 241, 'inc': 87, 'tr': 87, 'pot': 28}  Incarnations in Tiger's Fury 85/87
+no hold, no wait, trinket+potion in Inc    value 1.1886  uses {'tf': 241, 'inc': 89, 'tr': 89, 'pot': 28}  Incarnations in Tiger's Fury 65/89
+same, trinket free >60                     value 1.1886  uses {'tf': 241, 'inc': 89, 'tr': 89, 'pot': 28}  Incarnations in Tiger's Fury 65/89
+hold 10 waits<=5                           value 1.1872  uses {'tf': 240, 'inc': 89, 'tr': 89, 'pot': 28}  Incarnations in Tiger's Fury 78/89
+hold 10 waits<=5 potion free               value 1.1870  uses {'tf': 240, 'inc': 89, 'tr': 89, 'pot': 33}  Incarnations in Tiger's Fury 78/89
+== i1903dg run 6 (Tiger's Fury 15 s)
+SimC, potion free                          value 1.1941  uses {'tf': 178, 'inc': 67, 'tr': 67, 'pot': 33}  Incarnations in Tiger's Fury 67/67
+SimC, potion free, trinket current         value 1.1946  uses {'tf': 178, 'inc': 67, 'tr': 68, 'pot': 33}  Incarnations in Tiger's Fury 67/67
+trinket in Inc only                        value 1.1957  uses {'tf': 178, 'inc': 68, 'tr': 68, 'pot': 33}  Incarnations in Tiger's Fury 60/68
+current                                    value 1.1957  uses {'tf': 178, 'inc': 68, 'tr': 68, 'pot': 33}  Incarnations in Tiger's Fury 60/68
+SimC (Inc only in TF, hold 10)             value 1.1917  uses {'tf': 178, 'inc': 67, 'tr': 67, 'pot': 23}  Incarnations in Tiger's Fury 67/67
+hold 10, Inc waits TF<=10                  value 1.1915  uses {'tf': 177, 'inc': 67, 'tr': 67, 'pot': 22}  Incarnations in Tiger's Fury 66/67
+hold 15, Inc waits<=10                     value 1.1915  uses {'tf': 177, 'inc': 67, 'tr': 67, 'pot': 22}  Incarnations in Tiger's Fury 66/67
+hold 20, waits<=10                         value 1.1918  uses {'tf': 177, 'inc': 67, 'tr': 67, 'pot': 22}  Incarnations in Tiger's Fury 67/67
+no hold, Inc waits<=10                     value 1.1915  uses {'tf': 178, 'inc': 67, 'tr': 67, 'pot': 22}  Incarnations in Tiger's Fury 66/67
+no hold, no wait, trinket+potion in Inc    value 1.1929  uses {'tf': 178, 'inc': 68, 'tr': 68, 'pot': 23}  Incarnations in Tiger's Fury 60/68
+same, trinket free >60                     value 1.1929  uses {'tf': 178, 'inc': 68, 'tr': 68, 'pot': 23}  Incarnations in Tiger's Fury 60/68
+hold 10 waits<=5                           value 1.1923  uses {'tf': 177, 'inc': 68, 'tr': 68, 'pot': 23}  Incarnations in Tiger's Fury 65/68
+hold 10 waits<=5 potion free               value 1.1951  uses {'tf': 177, 'inc': 68, 'tr': 68, 'pot': 33}  Incarnations in Tiger's Fury 65/68

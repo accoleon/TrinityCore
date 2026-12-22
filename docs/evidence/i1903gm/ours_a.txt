@@ -1,0 +1,92 @@
++20: creatures 336, swings 5675, on others 126 (2%), before the tank hit it 76; tank distance median 30; first hit by {'Tank': 175, 'Feral': 45, 'Outlaw': 44, 'Arms': 43, 'Resto': 29}; tank later by median 0.0 p90 3.3 s; never hit by the tank 42
++24: creatures 345, swings 7342, on others 111 (2%), before the tank hit it 61; tank distance median 14; first hit by {'Tank': 153, 'Arms': 80, 'Outlaw': 44, 'Resto': 17, 'Feral': 51}; tank later by median 0.0 p90 2.5 s; never hit by the tank 45
+episodes 139 tank alive 129 tank had hit it 44
+Counter({'engaged on member <2 s before': 32, 'errand return': 18, 'engaged on tank <2 s before': 12, 'engaged on tank >2 s before': 12, 'engaged on member >2 s before': 6, 'no engage row': 5})
+chain phase Counter({'gathered': 22, 'nothing_to_gather': 17, 'regroup': 9, 'tank_health': 9, 'collapse_begin': 8, 'pack_drawn': 5, 'ring': 4, 'tag_late': 4, 'stand_turn': 3, 'skip': 1, 'tag_done': 1, 'stand_plan': 1, 'defer': 1})
+first hit before the swing Counter({'Arms': 23, 'Feral': 22, 'Outlaw': 21, 'nobody': 9, 'Resto': 7, 'Tank': 3})
+in pack Counter({False: 42, True: 38, None: 5})
+ta 277.4 Curious Yearling on Resto tank 14 yd eng (1.1, 'Viad', True, 11000613) first ('Feral', 0.1, 1310088) chain ('regroup', 1.1) err [] swings 10 s 2
+ta 277.6 Curious Yearling on Resto tank 15 yd eng (1.3, 'Viad', True, 11000611) first ('Feral', -0.1, 1310088) chain ('regroup', 1.3) err [] swings 10 s 2
+ta 277.9 Curious Yearling on Resto tank 15 yd eng (1.5, 'Viad', True, 11000618) first ('Feral', -0.3, 1310088) chain ('regroup', 1.5) err [] swings 10 s 2
+tb 36.4 Curious Yearling on Outlaw tank 43 yd eng (-0.0, 'Saed', True, 12197020) first ('Feral', 0.1, 1310088) chain ('stand_turn', 7.3) err [] swings 10 s 1
+tb 36.5 Territorial Matriarch on Outlaw tank 43 yd eng (0.1, 'Saed', True, 11000542) first ('Outlaw', 0.0, 0) chain ('regroup', 0.0) err [] swings 10 s 1
+tb 137.9 Starvation Effigy on Arms tank 41 yd eng None first ('Arms', -0.6, 1310209) chain ('gathered', 87.7) err [] swings 10 s 1
+tb 327.8 Thornclaw Gatherer on Feral tank 40 yd eng (2.9, 'Viad', True, 11000529) first ('Outlaw', -1.6, 1310209) chain ('ring', 2.8) err [9.0] swings 10 s 3
+tb 334.2 Thornclaw Gatherer on Arms tank 25 yd eng (9.3, 'Viad', True, 11000529) first ('Outlaw', -7.9, 1310209) chain ('collapse_begin', 2.3) err [] swings 10 s 2
+tb 334.9 Curious Yearling on Arms tank 25 yd eng (19.1, 'Viad', True, 11000611) first ('Outlaw', -3.0, 429951) chain ('collapse_begin', 3.1) err [] swings 10 s 2
+tb 334.9 Curious Yearling on Arms tank 25 yd eng (19.1, 'Viad', True, 11000613) first ('Outlaw', -3.0, 429951) chain ('collapse_begin', 3.1) err [] swings 10 s 2
+tb 334.9 Curious Yearling on Arms tank 25 yd eng (19.1, 'Viad', True, 11000618) first ('Outlaw', -3.0, 429951) chain ('collapse_begin', 3.1) err [] swings 10 s 2
+tb 337.3 Spirit of Hunger on Resto tank 67 yd eng (18.8, 'Kuko', False, 11000518) first ('Resto', -18.8, 378597) chain ('collapse_begin', 5.4) err [] swings 10 s 3
+tb 363.1 Starvation Effigy on Feral tank 4 yd eng (-0.0, 'Tufl', False, 0) first ('Tank', 0.2, 1301418) chain ('gathered', 23.2) err [] swings 10 s 1
+tb 470.6 Spirit of Hunger on Arms tank 50 yd eng (0.2, 'Tret', False, 11000565) first ('Arms', 0.2, 845) chain ('gathered', 130.7) err [] swings 10 s 3
+tc 164.7 Thornclaw Gatherer on Feral tank 30 yd eng (2.5, 'Viad', False, 11000508) first ('Outlaw', -2.5, 1310209) chain ('regroup', 0.6) err [11.5, 11.0] swings 10 s 1
+tc 289.1 Curious Yearling on Feral tank 33 yd eng (7.0, 'Viad', True, 11000530) first ('Feral', -1.0, 1286970) chain ('pack_drawn', 6.8) err [2.5] swings 10 s 5
+tc 291.3 Thornclaw Gatherer on Resto tank 39 yd eng (7.6, 'Viad', True, 11000603) first ('Tank', 0.0, 1286970) chain ('pack_drawn', 9.0) err [] swings 10 s 1
+tc 299.0 Spirit of Hunger on Resto tank 30 yd eng (0.1, 'Kuko', False, 11000565) first ('Resto', 0.3, 0) chain ('ring', 6.7) err [] swings 10 s 2
+tc 331.8 Starvation Effigy on Resto tank 3 yd eng None first ('Resto', -0.7, 378597) chain ('tank_health', 20.0) err [] swings 10 s 1
+tc 401.4 Starvation Effigy on Resto tank 7 yd eng None first ('Outlaw', -0.8, 22482) chain ('tank_health', 89.5) err [] swings 10 s 1
+tc 658.9 Keen-Eyed Striker on Feral tank 127 yd eng (0.1, 'Tufl', False, 11000585) first ('Outlaw', -0.0, 1286970) chain ('tank_health', 347.1) err [9.3] swings 10 s 3
+tc 667.0 Keen-Eyed Striker on Feral tank 121 yd eng (8.1, 'Tufl', False, 11000585) first ('Outlaw', -8.1, 1286970) chain ('tank_health', 355.1) err [17.4] swings 10 s 1
+tc 659.4 Keen-Eyed Striker on Feral tank 127 yd eng (0.6, 'Tufl', False, 11000580) first ('Outlaw', -0.5, 1310209) chain ('tank_health', 347.6) err [9.8] swings 10 s 5
+tc 659.4 Keen-Eyed Striker on Feral tank 127 yd eng (0.6, 'Tufl', False, 11000579) first ('Outlaw', -0.5, 1310209) chain ('tank_health', 347.6) err [9.8] swings 10 s 3
+tc 665.5 Keen-Eyed Striker on Feral tank 121 yd eng (6.7, 'Tufl', False, 11000579) first ('Outlaw', -6.6, 1310209) chain ('tank_health', 353.7) err [15.9] swings 10 s 3
+td 243.5 Spirit of Hunger on Arms tank 42 yd eng (1.3, 'Tret', False, 11000518) first ('Arms', -1.3, 1306639) chain ('skip', 0.3) err [] swings 10 s 1
+td 361.1 Starvation Effigy on Resto tank 13 yd eng None first ('Resto', -0.0, 0) chain ('gathered', 106.6) err [] swings 10 s 1
+td 569.9 Thornclaw Gatherer on Feral tank 7 yd eng (1.9, 'Viad', False, 11000562) first ('Arms', -1.9, 1310088) chain ('gathered', 113.4) err [] swings 10 s 2
+td 663.8 Curious Yearling on Arms tank 5 yd eng (2.3, 'Viad', False, 11000557) first ('Resto', -0.8, 378597) chain ('gathered', 207.3) err [] swings 10 s 1
+td 716.7 Keen-Eyed Striker on Feral tank 70 yd eng (0.1, 'Tufl', False, 11000580) first ('Feral', -0.1, 1310088) chain ('gathered', 260.2) err [9.5, 8.5] swings 10 s 5
+td 716.8 Keen-Eyed Striker on Feral tank 68 yd eng (0.2, 'Tufl', False, 11000585) first ('Feral', -0.2, 1310088) chain ('gathered', 260.3) err [9.6, 8.6] swings 10 s 5
+td 716.9 Keen-Eyed Striker on Feral tank 67 yd eng (0.3, 'Tufl', False, 11000579) first ('Feral', -0.3, 1286970) chain ('gathered', 260.4) err [9.8, 8.7] swings 10 s 3
+te 80.5 Thornclaw Gatherer on Arms tank 85 yd eng (7.1, 'Viad', True, 11000473) first ('Arms', -1.8, 1310088) chain ('tag_done', 8.9) err [] swings 10 s 4
+te 303.1 Starvation Effigy on Resto tank 5 yd eng (-0.0, 'Kuko', False, 0) first ('Tank', 0.1, 115181) chain ('collapse_begin', 0.2) err [] swings 10 s 1
+te 398.4 Territorial Matriarch on Feral tank 78 yd eng (-0.0, 'Tufl', True, 11000619) first ('Feral', 0.0, 1286970) chain ('stand_plan', 5.3) err [] swings 10 s 1
+te 398.6 Curious Yearling on Feral tank 80 yd eng (0.2, 'Tufl', True, 11000613) first ('Feral', -0.2, 1310088) chain ('pack_drawn', 0.2) err [] swings 10 s 3
+te 398.6 Curious Yearling on Feral tank 80 yd eng (0.2, 'Tufl', True, 11000608) first ('Feral', -0.2, 1310088) chain ('pack_drawn', 0.2) err [] swings 10 s 3
+te 400.7 Curious Yearling on Resto tank 65 yd eng (2.3, 'Tufl', True, 11000618) first ('Feral', -2.3, 1310088) chain ('regroup', 0.7) err [] swings 10 s 2
+te 400.8 Curious Yearling on Resto tank 66 yd eng (2.4, 'Tufl', True, 11000611) first ('Feral', -2.4, 1310088) chain ('regroup', 0.8) err [] swings 10 s 2
+te 627.8 Thornclaw Gatherer on Arms tank 6 yd eng (1.2, 'Viad', False, 11000564) first ('Arms', -1.0, 1310209) chain ('gathered', 214.3) err [] swings 10 s 1
+te 751.4 Keen-Eyed Striker on Feral tank 29 yd eng (-0.0, 'Tufl', False, 11000585) first ('Feral', 0.0, 1286970) chain ('gathered', 337.9) err [] swings 10 s 1
+te 751.6 Keen-Eyed Striker on Feral tank 30 yd eng (0.2, 'Tufl', False, 11000580) first ('Feral', -0.2, 1310088) chain ('gathered', 338.1) err [] swings 10 s 1
+te 751.8 Keen-Eyed Striker on Feral tank 30 yd eng (0.4, 'Tufl', False, 11000579) first ('Feral', -0.4, 1310088) chain ('gathered', 338.3) err [] swings 10 s 1
+tf 32.7 Thornclaw Gatherer on Resto tank 44 yd eng (2.5, 'Kuko', False, 11000508) first ('Resto', -2.5, 1310209) chain ('regroup', 0.5) err [] swings 10 s 2
+tf 217.7 Starvation Effigy on Feral tank 8 yd eng (0.6, 'Tufl', False, 0) first ('Outlaw', -0.4, 1310209) chain ('collapse_begin', 6.0) err [12.5] swings 10 s 1
+ua 33.8 Earthwhisper Tender on Arms tank 8 yd eng (2.1, 'Viad', True, 11000528) first ('Arms', -1.3, 1310209) chain ('tag_late', 1.3) err [] swings 10 s 1
+ua 71.6 Starvation Effigy on Outlaw tank 5 yd eng (0.7, 'Saed', False, 0) first ('Resto', -0.4, 1310209) chain ('tank_health', 31.1) err [] swings 10 s 1
+ua 120.8 Starvation Effigy on Outlaw tank 7 yd eng (-0.0, 'Saed', False, 0) first ('Outlaw', 0.4, 0) chain ('tank_health', 80.3) err [] swings 10 s 1
+ua 288.2 Territorial Matriarch on Arms tank 8 yd eng (0.8, 'Tret', True, 11000505) first ('Arms', -0.8, 1310209) chain ('defer', 6.5) err [] swings 10 s 1
+ua 289.9 Thornclaw Gatherer on Arms tank 10 yd eng (0.9, 'Tret', True, 11000529) first ('Arms', -0.1, 315961) chain ('ring', 0.2) err [] swings 10 s 5
+ua 293.0 Earthwhisper Tender on Arms tank 41 yd eng (4.0, 'Tret', True, 11000535) first ('Arms', -0.0, 845) chain ('ring', 3.3) err [] swings 10 s 1
+ua 304.0 Starvation Effigy on Outlaw tank 6 yd eng (0.4, 'Saed', False, 0) first ('Outlaw', -0.2, 1306639) chain ('collapse_begin', 6.3) err [] swings 10 s 1
+ua 327.9 Starvation Effigy on Feral tank 7 yd eng (0.1, 'Tufl', False, 0) first ('Outlaw', 0.2, 271881) chain ('gathered', 22.2) err [] swings 10 s 1
+ua 405.5 Starvation Effigy on Feral tank 6 yd eng (-0.0, 'Tufl', False, 0) first ('Tank', 0.0, 387621) chain ('gathered', 99.8) err [] swings 10 s 1
+ua 460.5 Spirit of Hunger on Feral tank 27 yd eng (-0.0, 'Tufl', False, 11000565) first ('Feral', -0.2, 1286970) chain ('gathered', 154.8) err [] swings 10 s 1
+ua 769.6 Thornclaw Gatherer on Arms tank 8 yd eng (1.0, 'Viad', False, 11000564) first ('Arms', -1.0, 1310088) chain ('nothing_to_gather', 207.9) err [] swings 10 s 1
+ua 769.6 Thornclaw Gatherer on Arms tank 8 yd eng (1.0, 'Viad', False, 11000562) first ('Arms', -1.0, 1310088) chain ('nothing_to_gather', 207.9) err [] swings 10 s 1
+ub 32.9 Thornclaw Gatherer on Outlaw tank 27 yd eng (0.7, 'Saed', True, 11000510) first ('Outlaw', -0.7, 1310209) chain ('stand_turn', 0.6) err [] swings 10 s 1
+ub 34.5 Curious Yearling on Arms tank 48 yd eng (8.6, 'Viad', True, 11000543) first ('Arms', -0.6, 1310088) chain ('tag_late', 0.5) err [] swings 10 s 5
+ub 34.6 Keen-Eyed Striker on Arms tank 49 yd eng (8.7, 'Viad', True, 11000533) first ('Arms', -0.7, 1310088) chain ('tag_late', 0.6) err [] swings 10 s 4
+ub 34.7 Keen-Eyed Striker on Feral tank 49 yd eng (8.8, 'Viad', True, 11000514) first ('Arms', -0.8, 1310088) chain ('tag_late', 0.7) err [6.3] swings 10 s 5
+ub 520.5 Thornclaw Gatherer on Arms tank 14 yd eng (1.9, 'Viad', True, 11000594) first ('Arms', -1.4, 1310209) chain ('nothing_to_gather', 4.1) err [] swings 10 s 2
+ub 521.7 Earthwhisper Tender on Arms tank 12 yd eng (3.1, 'Viad', True, 11000601) first ('Arms', -2.6, 1310209) chain ('nothing_to_gather', 5.3) err [] swings 10 s 1
+ub 597.5 Spirit of Hunger on Arms tank 29 yd eng (-0.0, 'Tret', False, 11000565) first ('Arms', 0.0, 0) chain ('nothing_to_gather', 81.0) err [8.1] swings 10 s 1
+uc 115.3 Starvation Effigy on Outlaw tank 109 yd eng None first ('Outlaw', 0.0, 0) chain ('gathered', 71.9) err [] swings 10 s 1
+uc 490.6 Territorial Matriarch on Arms tank 9 yd eng (2.8, 'Viad', True, 11000619) first ('Arms', -2.0, 1310088) chain ('nothing_to_gather', 3.2) err [8.9] swings 10 s 1
+uc 490.6 Curious Yearling on Arms tank 9 yd eng (2.8, 'Viad', True, 11000611) first ('Arms', -2.0, 1310088) chain ('nothing_to_gather', 3.2) err [8.9] swings 10 s 1
+uc 637.1 Spirit of Hunger on Outlaw tank 14 yd eng (0.1, 'Saed', False, 11000565) first ('Arms', -0.1, 1286970) chain ('gathered', 58.5) err [] swings 10 s 1
+uc 692.8 Starvation Effigy on Feral tank 5 yd eng (-0.0, 'Tufl', False, 0) first ('Tank', 0.0, 1301418) chain ('gathered', 114.2) err [] swings 10 s 1
+ud 34.9 Thornclaw Gatherer on Outlaw tank 67 yd eng (0.7, 'Saed', True, 11000510) first ('Outlaw', -0.7, 1310209) chain ('pack_drawn', 0.1) err [] swings 10 s 1
+ud 202.0 Earthwhisper Tender on Arms tank 27 yd eng (1.2, 'Tufl', True, 11000535) first ('Feral', -1.2, 1310209) chain ('nothing_to_gather', 18.1) err [] swings 10 s 3
+ud 373.0 Curious Yearling on Feral tank 23 yd eng (1.8, 'Viad', True, 11000613) first ('Feral', -1.5, 1310209) chain ('nothing_to_gather', 2.0) err [] swings 10 s 1
+ud 373.1 Curious Yearling on Feral tank 24 yd eng (1.9, 'Viad', True, 11000611) first ('Feral', -1.6, 1310209) chain ('nothing_to_gather', 2.1) err [] swings 10 s 1
+ud 373.2 Curious Yearling on Feral tank 21 yd eng (2.0, 'Viad', True, 11000618) first ('Feral', -1.7, 1310209) chain ('nothing_to_gather', 2.2) err [] swings 10 s 2
+ud 1027.2 Curious Yearling on Arms tank 7 yd eng (0.7, 'Tret', False, 11000537) first ('Arms', -0.7, 1310088) chain ('gathered', 317.1) err [] swings 10 s 1
+ud 1027.2 Curious Yearling on Arms tank 7 yd eng (0.7, 'Tret', False, 11000501) first ('Arms', -0.7, 1310088) chain ('gathered', 317.1) err [] swings 10 s 1
+ue 32.2 Thornclaw Gatherer on Outlaw tank 37 yd eng (0.7, 'Saed', True, 11000510) first ('Outlaw', -0.7, 1310209) chain ('stand_turn', 0.6) err [] swings 10 s 2
+ue 348.7 Territorial Matriarch on Arms tank 14 yd eng (1.0, 'Viad', True, 11000505) first ('Outlaw', -1.0, 1310209) chain ('nothing_to_gather', 11.1) err [] swings 10 s 1
+ue 552.4 Starvation Effigy on Arms tank 4 yd eng (0.1, 'Tret', False, 0) first ('Outlaw', -0.1, 22482) chain ('nothing_to_gather', 61.8) err [] swings 10 s 1
+ue 644.9 Spirit of Hunger on Feral tank 33 yd eng (0.1, 'Tufl', False, 11000565) first ('Feral', -0.1, 1271636) chain ('nothing_to_gather', 66.6) err [] swings 10 s 1
+uf 22.2 Thornclaw Gatherer on Resto tank 33 yd eng (3.9, 'Viad', True, 11000485) first ('Outlaw', 1.4, 429951) chain ('regroup', 1.0) err [] swings 10 s 2
+uf 38.5 Thornclaw Gatherer on Arms tank 13 yd eng (2.1, 'Kuko', False, 11000508) first ('Arms', -0.4, 845) chain ('gathered', 6.8) err [] swings 10 s 1
+uf 343.2 Spirit of Hunger on Resto tank 63 yd eng (0.2, 'Kuko', False, 11000518) first ('Resto', -0.2, 378597) chain ('nothing_to_gather', 16.9) err [] swings 10 s 1
+uf 833.5 Spirit of Hunger on Feral tank 111 yd eng (0.1, 'Tufl', False, 11000565) first ('Feral', -0.1, 1286970) chain ('nothing_to_gather', 3.0) err [8.1, 7.0] swings 10 s 3
+uf 840.0 Starvation Effigy on Feral tank 68 yd eng (0.6, 'Tufl', False, 0) first ('Feral', -0.2, 285381) chain ('nothing_to_gather', 9.5) err [14.5, 13.5] swings 10 s 1

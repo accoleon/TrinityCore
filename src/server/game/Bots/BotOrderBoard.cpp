@@ -40,8 +40,16 @@ namespace BotOrder
             case OrderKind::Lust:          return "lust";
             case OrderKind::Keystone:      return "keystone";
             case OrderKind::Boon:          return "boon";
+            case OrderKind::Gate:          return "gate";
             case OrderKind::PullWalk:      return "pull_walk";
             case OrderKind::Recovery:      return "recovery";
+            case OrderKind::Prep:          return "prep";
+            case OrderKind::Shelter:       return "shelter";
+            case OrderKind::Cross:         return "cross";
+            case OrderKind::Hold:          return "hold";
+            case OrderKind::Pull:          return "pull";
+            case OrderKind::Forces:        return "forces";
+            case OrderKind::PullChain:     return "pull_chain";
         }
         return "unknown";
     }
@@ -70,6 +78,49 @@ namespace BotOrder
             case RecoveryStep::Dead:    return "dead";
             case RecoveryStep::RunBack: return "run_back";
             case RecoveryStep::Regroup: return "regroup";
+        }
+        return "unknown";
+    }
+
+    char const* PrepStepName(PrepStep step)
+    {
+        switch (step)
+        {
+            case PrepStep::Quest: return "quest";
+            case PrepStep::Take:  return "take";
+            case PrepStep::Hold:  return "hold";
+            case PrepStep::Spot:  return "spot";
+        }
+        return "unknown";
+    }
+
+    char const* GateStepName(GateStep step)
+    {
+        switch (step)
+        {
+            case GateStep::Walk: return "walk";
+            case GateStep::Use:  return "use";
+        }
+        return "unknown";
+    }
+
+    char const* CrossStepName(CrossStep step)
+    {
+        switch (step)
+        {
+            case CrossStep::Approach: return "approach";
+            case CrossStep::Hop:      return "hop";
+        }
+        return "unknown";
+    }
+
+    char const* ChainStepName(ChainStep step)
+    {
+        switch (step)
+        {
+            case ChainStep::Tag:   return "tag";
+            case ChainStep::Wait:  return "wait";
+            case ChainStep::Stack: return "stack";
         }
         return "unknown";
     }
@@ -109,6 +160,7 @@ namespace BotOrder
             case TankRole::Taunt: return "taunt";
             case TankRole::Soak:  return "soak";
             case TankRole::Home:  return "home";
+            case TankRole::At:    return "at";
         }
         return "unknown";
     }
@@ -193,6 +245,7 @@ namespace BotOrder
             case TargetRole::Add:   return "add";
             case TargetRole::Hold:  return "hold";
             case TargetRole::Guard: return "guard";
+            case TargetRole::Escort: return "escort";
         }
         return "unknown";
     }
@@ -303,9 +356,12 @@ namespace BotOrder
         for (Order const& order : board.All())
             if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
                 && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack
+                && order.Kind != OrderKind::Gate
                 && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != OrderKind::Defensive
                 && order.Kind != OrderKind::Keystone && order.Kind != OrderKind::Boon && order.Kind != OrderKind::PullWalk
-                && order.Kind != OrderKind::Recovery
+                && order.Kind != OrderKind::Recovery && order.Kind != OrderKind::Prep && order.Kind != OrderKind::Shelter
+                && order.Kind != OrderKind::Cross && order.Kind != OrderKind::Hold && order.Kind != OrderKind::Pull
+                && order.Kind != OrderKind::Forces && order.Kind != OrderKind::PullChain
                 && order.Kind != own
                 && IsUnfired(order.State))
                 return true;

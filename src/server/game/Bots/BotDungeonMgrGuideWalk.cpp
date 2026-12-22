@@ -15,8 +15,16 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotPullerOrders.h"
 #include "BotCarryOrders.h"
+#include "BotDungeonPrepRules.h"
+#include "BotInstanceController.h"
+#include "BotOrderEmit.h"
+#include "BotPrepOrders.h"
+#include "BotRecoveryOrders.h"
+#include "PathGenerator.h"
 
 namespace
 {
@@ -169,11 +177,11 @@ namespace
     /// it unfinished (`GetBossState != DONE`) - the cheap "encounter-directed"
     /// preference of the spawn-anchor fill. A creature that is not
     /// a dungeon boss, a map with no instance script (map 34 has none), or a boss
-    /// whose script does not map it to an encounter answers false: the anchor is
+    /// whose AI is not mapped to an encounter answers false: the anchor is
     /// then just another creature, which is correct.
     bool IsUnfinishedEncounterBoss(InstanceScript* script, Creature* creature)
     {
-        if (!script || !creature || !creature->IsDungeonBoss())
+        if (!script || !creature)
             return false;
 
         DungeonEncounterEntry const* const encounter = script->GetBossDungeonEncounter(creature);
@@ -359,6 +367,25 @@ void BotDungeonMgr::ApplyStagedGuideStart(Player* bot, Run& run)
     RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "guide_staged_start").Str("guide", run.Guide->Key)
         .UInt("from", run.Walk.GuideOrder).UInt("to", start.Order).UInt("path_idx", start.PathIdx).Emit();
     uint32 const now = getMSTime();
+    // The pull and the recovery the staging cut short: their pack, gather, carry and regroup point lie back on the route.
+    run.Pack.clear();
+    run.PackAlive.clear();
+    run.Trail.clear();
+    run.Pull = {};
+    run.Chain = {};
+    run.Carry = {};
+    BotRecoveryOrders::Reset(run);
+    if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForBot(bot->GetGUID()))
+    {
+        BotOrder::Board& board = controller->OrderBoard();
+        uint32 const at = GameTime::GetGameTimeMS();
+        for (BotOrder::OrderKind const kind : { BotOrder::OrderKind::Recovery, BotOrder::OrderKind::PullWalk })
+            for (BotOrder::Order& order : board.Of(kind))
+                if (order.Party == run.Group && BotOrder::IsOpen(order.State))
+                    board.SetState(order, BotOrder::OrderState::Cancelled, BotOrder::Reason::NeedGone, at);
+        BotOrder::EmitChanges(board, bot->GetMap());
+        BotPrepOrders::ForgetRecoveries(*controller, run);
+    }
     run.Walk.GuideOrder = start.Order;
     run.Walk.GuideInPlaceMs = 0;
     run.Walk.GuideMoveLogOrder = UINT32_MAX;
@@ -578,6 +605,17 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     run.Walk.GuideMoveLogOrder = UINT32_MAX;
     run.Walk.GuideMoveTarget = nullptr;
     // The new order's give-up clocks start when the run first acts on it.
+    run.Walk.GuideClockOrder = UINT32_MAX;
+}
+
+void BotDungeonMgr::ReturnToGuideOrder(Player* bot, Run& run, uint32 order, char const* why)
+{
+    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "guide_return").Str("reason", why)
+        .UInt("from", run.Walk.GuideOrder).UInt("to", order).Emit();
+    run.Walk.GuideOrder = order;
+    run.Walk.GuideInPlaceMs = 0;
+    run.Walk.GuideMoveLogOrder = UINT32_MAX;
+    run.Walk.GuideMoveTarget = nullptr;
     run.Walk.GuideClockOrder = UINT32_MAX;
 }
 
@@ -812,6 +850,28 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
             if (BotTravelMgr::InReach(bot, later.WorldX, later.WorldY, lz, BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS, lhz))
                 passedTo = j;
         }
+        // On a route run a fight that ended past the waypoint leaves it behind although the puller stands on none: the walk
+        // goes on to the next one. Asked once, on the first walk tick after the fight.
+        if (gap && passedTo == UINT32_MAX && BotPullerOrders::RunRoute(bot, run))
+            for (uint32 j = count - 1; j > run.Walk.GuidePathIdx; --j)
+            {
+                BotGuideStep const& before = (*path)[j - 1];
+                BotGuideStep const& next = (*path)[j];
+                if (before.InstanceMap != run.MapId || next.InstanceMap != run.MapId)
+                    continue;
+                float const legYd = std::hypot(next.WorldX - before.WorldX, next.WorldY - before.WorldY);
+                float const yd = bot->GetExactDist2d(next.WorldX, next.WorldY);
+                float nz = 0.0f;
+                if (yd > legYd || !GuideStepZ(bot, run, next, nz))
+                    continue;
+                PathGenerator walked(bot);
+                if (!walked.CalculatePath(next.WorldX, next.WorldY, nz, false)
+                    || (walked.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_BLANK))
+                    || !BotDungeonPrepRules::WaypointBehind(yd, walked.GetPathLength(), legYd))
+                    continue;
+                passedTo = j;
+                break;
+            }
         // A waypoint the walk clear has not cleared round is not skipped: a fight that dragged the puller on past it
         // leaves what stands in sight of it unpulled. The puller walks back to it and the walk clear picks it there;
         // the waypoint's own arrival still advances the path, so a creature the walk clear refuses holds nothing.
@@ -896,12 +956,13 @@ Creature* BotDungeonMgr::WaypointWalkClearTrash(Player* bot, Run& run, BotGuideS
         Creature* const creature = unit->ToCreature();
         if (!IsFightableHostile(bot, creature) || creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE)
             || IsEncounterBoss(creature) || BotAI::HoldsUnreachable(bot, creature->GetGUID())
-            || run.Pick.RangedPullDone.count(creature->GetGUID()) || run.Pick.PullSkip.count(creature->GetGUID()))
+            || BotPullerOrders::PassesOver(bot, creature->GetGUID())
+            || BotPullerOrders::RouteWalksPast(bot, run, creature))
             continue;
         float const yd = creature->GetExactDist2d(point.WorldX, point.WorldY);
         if (yd > bestYd || std::fabs(creature->GetPositionZ() - wz) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
             continue;
-        if (NearUnengagedBoss(bot, creature) || !creature->IsWithinLOS(point.WorldX, point.WorldY, wz))
+        if (BotPullerOrders::NearUnengagedBoss(bot, creature) || !creature->IsWithinLOS(point.WorldX, point.WorldY, wz))
             continue;
         best = creature;
         bestYd = yd;
@@ -1058,7 +1119,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
 {
     // A hop in flight owns the tick - the walk must not emit a
     // point move over the hop's spline.
-    if (IsCrossing(bot))
+    if (BotCrossOrders::IsCrossing(bot))
         return true;
 
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
@@ -1133,13 +1194,13 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     // traversal hop instead of leaving the party lip-stuck on the step. The probe
     // only ever happens from inside a mouth, and only NOPATH/INCOMPLETE commits -
     // otherwise the walk below is untouched.
-    if (TryNavLinkCross(bot, target.WorldX, target.WorldY, destZ, "guide"))
+    if (BotCrossOrders::TryCross(bot, target.WorldX, target.WorldY, destZ, "guide"))
         return true;
 
     // Outside every mouth, a walk that stops short goes to the near mouth of a link whose far side ends
     // nearer the point (Shadowfang Keep's loft: the walk to Lord Walden stopped 10-12 yd short, 101 legs, 18 yd from
     // the loft ramp's mouth).
-    if (TryNavLinkApproach(bot, target.WorldX, target.WorldY, destZ, "guide"))
+    if (BotCrossOrders::TryApproach(bot, target.WorldX, target.WorldY, destZ, "guide"))
     {
         run.Walk.GuideMoveTarget = nullptr;
         return true;
@@ -1206,11 +1267,11 @@ void BotDungeonMgr::RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePo
         .Real("d2", m.D2).Real("dz", m.Dz).Bool("same_floor", m.SameFloor).Emit();
 }
 
-bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
+bool BotDungeonMgr::AdvanceRoute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
 {
     // A hop in flight owns the tick - the route must not emit a
     // point move over the hop's spline.
-    if (IsCrossing(bot))
+    if (BotCrossOrders::IsCrossing(bot))
         return true;
 
     // The next anchor: the authored route's next
@@ -1474,13 +1535,13 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
 
     // The party's hold, before the walk: a real player who cannot follow stops
     // the march where it stands, exactly as it does before `WalkToGuideStep`.
-    switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/true, movementOverridden))
+    switch (BotPrepOrders::PartyHolds(controller, bot, run, now, /*beforeWalk=*/true, movementOverridden))
     {
-        case PartyHoldDecision::Advance:
+        case BotPrepOrders::Decision::Advance:
             break;
-        case PartyHoldDecision::Hold:
+        case BotPrepOrders::Decision::Hold:
             return true;
-        case PartyHoldDecision::Left:
+        case BotPrepOrders::Decision::Left:
             leftRun = true;
             return true;
     }
@@ -1514,12 +1575,12 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     // whose on-mesh path to it is NOPATH/INCOMPLETE commits the authored hop. The
     // far mouth is the route anchor beyond the split (the SFK stairs), so the
     // route then continues on the far side.
-    if (TryNavLinkCross(bot, anchorX, anchorY, destZ, "route"))
+    if (BotCrossOrders::TryCross(bot, anchorX, anchorY, destZ, "route"))
         return true;
 
     // Outside every mouth, an anchor on another navmesh island (the next boss beyond a bridge) is walked over
     // the chain of links that joins the two islands.
-    if (TryNavLinkApproach(bot, anchorX, anchorY, destZ, "route"))
+    if (BotCrossOrders::TryApproach(bot, anchorX, anchorY, destZ, "route"))
     {
         run.Route.RouteMoveKeySet = false;
         return true;
@@ -1627,4 +1688,155 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
                 .Str("role", role).Str("text", tip.Tip).Str("mechanism", GuideTipMechanism(tip.Tip)).Emit();
         }
     }
+}
+
+// A between-fights hold (conjure, entry quest, healer ready) keeps the party standing by choice: the guide step it
+// holds is not a walk that got nowhere nor a target that stayed absent, so both of the step's give-up clocks
+// (`Bot.Dungeon.GuideWalkTimeoutSeconds`) restart while it holds, as the recovery lane (`BotRecoveryOrders`) and the leash hold do.
+void BotDungeonMgr::KeepGuideClocks(Run& run, uint32 now)
+{
+    if (!run.Guided)
+        return;
+    run.Walk.GuideStepMs = now;
+    run.Walk.GuideProgressMs = now;
+}
+
+bool BotDungeonMgr::NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry) const
+{
+    BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+    if (!run || !run->Guided || !run->Pull.NextBossKnown)
+        return false;
+    bossEntry = run->Pull.NextBossEntry;
+    distanceYd = run->Pull.NextBossHasPoint && bot->GetMapId() == run->MapId
+        ? bot->GetExactDist2d(run->Pull.NextBossX, run->Pull.NextBossY) : 0.0f;
+    return true;
+}
+
+BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 now)
+{
+    BotGuideStep const* step = CurrentGuideStep(run);
+    uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
+
+    // Several rows can be disposed of in one tick (a row the party already
+    // stands on whose arrive-hold has run out, a row whose point cannot be
+    // reached), so the selection loops - bounded, so a broken guide can never
+    // chase the run down its whole length in a single tick.
+    for (uint32 guard = 0; step && guard < 8; ++guard)
+    {
+        // Entering an order starts its give-up clocks, and says the rows of
+        // the order the run can never satisfy (the guide's own quest
+        // interactions) once - skipped as done, named, not waited on.
+        if (run.Walk.GuideClockOrder != step->Order)
+        {
+            for (BotGuideStep const& row : run.Guide->Steps)
+                if (row.Order == step->Order && IsUncompletableGuideStep(row) && !run.Walk.GuideOnlyFalse.count(row.StepId))
+                    LogSkippedGuideRow(bot, run, row);
+
+            run.Walk.GuideClockOrder = step->Order;
+            run.Walk.GuideStepMs = now;
+            run.Walk.GuideProgressMs = now;
+            run.Walk.GuideBestDistance = 0.0f;
+
+            // The step's point height is resolved (and its Guide.step.point_z row written) when the run
+            // enters the order, also for a step already done on entry (a boss the walk-clear pulled earlier).
+            if (step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+            {
+                float entryZ = 0.0f;
+                GuideStepZ(bot, run, *step, entryZ);
+            }
+        }
+
+        // The orders of a compiled guide are its
+        // instructions, and an instruction whose point is not in *this*
+        // instance cannot be followed - the party would be walked across the
+        // map to a coordinate that belongs to another one (or to a
+        // pre-instance placeholder resolved onto the wrong map). It is named
+        // and stepped over exactly like the un-satisfiable rows above, and
+        // *before* the step is announced or walked, so it never becomes what
+        // the party marches to and never becomes the point the target search
+        // probes from. Whole orders are stepped over together: a compiled
+        // order's actionable rows and its tactics all carry the one `|goto`
+        // the compiler resolved, so a row outside the instance speaks for its
+        // order.
+        float outOfInstanceYards = 0.0f;
+        if (!GuideStepInsideInstance(run, *step, outOfInstanceYards))
+        {
+            LogOutOfInstanceGuideRow(bot, run, *step, outOfInstanceYards);
+            AdvanceGuide(bot, run);
+            step = CurrentGuideStep(run);
+            continue;
+        }
+
+        // Say the step *before* asking whether it is already done: an order
+        // the run arrives at already satisfied (the kill happened while the
+        // cursor sat on an earlier order) is still the guide's next
+        // instruction, and would otherwise be finished silently (a duplicated
+        // `kill Lord Overheat` order whose objective is complete announces itself like every other order).
+        AnnounceGuideStep(run, *step, bot);
+
+        DungeonEncounterEntry const* doneEncounter = nullptr;
+        if (GuideStepDone(bot, run, *step, now, doneEncounter))
+        {
+            auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
+            doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
+            // An order linked to an instance boss is done by that encounter reaching DONE.
+            if (doneEncounter)
+                doneRow.UInt("encounter", doneEncounter->ID).Str("encounter_name", doneEncounter->Name[LOCALE_enUS]).Str("by", "encounter");
+            doneRow.Emit();
+
+            AdvanceGuide(bot, run);
+            step = CurrentGuideStep(run);
+            continue;
+        }
+
+        // An order whose bosses this instance holds out of reach (a raid finder wing's instance holds only the
+        // wing's bosses; a gated boss) is not walked to: it is named and stepped over.
+        {
+            uint32 lockedBoss = 0;
+            if (GuideOrderEncounterLocked(bot, run, *step, lockedBoss))
+            {
+                DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                    .Str("reason", "encounter_not_engageable").UInt("boss", lockedBoss).Str("then", "skipped").Emit();
+                AdvanceGuide(bot, run);
+                step = CurrentGuideStep(run);
+                continue;
+            }
+        }
+
+        // The bounded give-ups: a point the party cannot
+        // get any closer to, and a row with no point at all (a target-only
+        // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
+        // progress. Named, and the cursor moves on - a guide row may never
+        // hold the run for ever.
+        {
+            // A linked order's boss in progress is the party's progress.
+            InstanceScript* linkedScript = nullptr;
+            uint32 linkedBoss = 0;
+            if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+            {
+                run.Walk.GuideProgressMs = now;
+                run.Walk.GuideStepMs = now;
+            }
+        }
+
+        if (walkTimeoutMs && run.Walk.GuideStepMs)
+        {
+            bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
+            uint32 const idleSince = noPoint ? run.Walk.GuideStepMs : run.Walk.GuideProgressMs;
+
+            if (idleSince && now - idleSince >= walkTimeoutMs)
+            {
+                DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                    .Str("reason", noPoint ? "no_point_target_absent" : "no_progress")
+                    .Real("idle_s", (now - idleSince) / 1000.0).Str("then", "gave_up").Emit();
+
+                AdvanceGuide(bot, run);
+                step = CurrentGuideStep(run);
+                continue;
+            }
+        }
+        return step;
+    }
+
+    return nullptr;
 }

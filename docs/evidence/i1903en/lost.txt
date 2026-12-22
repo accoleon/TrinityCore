@@ -1,0 +1,32 @@
+combat s 66192
+  4034 6.1% a member farther than 40 yd
+  3124 4.7% healer back from a death, not yet within 40 yd
+  1192 1.8% healer lies dead
+
+a member farther than 40 yd, seconds | of them that member below 80%
+ 1640   90 healer stands, member stands
+  986  171 gather, the healer follows
+  526   56 member chases its enemy
+  353   93 healer walks to a spot or its stop
+  193   23 member escapes a hazard
+  149   13 healer follows
+  114   16 healer escapes a hazard
+   73   16 member walks to a spot
+
+idle seconds | with a member below 80%  total 7426 1324
+  2849    547 stands: no row cast
+  1692    271 walks: other
+  1085    122 walks: move
+  1075    321 walks: hazard escape
+   264     10 stands: refused SPELL_FAILED_LINE_OF_SIGHT
+   180      2 stands: cast bar cancelled
+   138     12 stands: refused SPELL_FAILED_OUT_OF_RANGE
+    57     24 stands: gate gcd
+    42      0 stands: gate out_of_sight
+    15      0 stands: gate out_of_range
+    12     11 walks: soak
+     8      0 walks: chase
+     5      4 stands: refused SPELL_FAILED_NO_POWER
+     3      0 stands: refused unmapped result
+     0      0 walks: cover
+healer deaths 146

@@ -1,0 +1,70 @@
+## reference +24, 10 kills
+bellow 1 members but the tank   n  40 | health before 100.0% (min  75.2) of max   1046k | unmitigated   1245k mitigated 48.3% absorbed mean  167k | lost   528k | after mitigation   646k | before, 20 s: Spoiled Supplies    0k hits 0.00, all    64k | die 0
+bellow 1 tank                   n  10 | health before 100.0% (min  92.0) of max   2415k | unmitigated   1116k mitigated 29.3% absorbed mean  396k | lost   273k | after mitigation   769k | before, 20 s: Spoiled Supplies    0k hits 0.00, all   953k | die 0
+bellow 2 members but the tank   n  40 | health before 100.0% (min  87.5) of max   1082k | unmitigated   1260k mitigated 32.7% absorbed mean  266k | lost   509k | after mitigation   850k | before, 20 s: Spoiled Supplies  812k hits 1.55, all   840k | die 0
+bellow 2 tank                   n  10 | health before  89.5% (min  75.5) of max   2265k | unmitigated   1102k mitigated 36.2% absorbed mean  402k | lost   156k | after mitigation   784k | before, 20 s: Spoiled Supplies  728k hits 1.70, all  3718k | die 0
+bellow 3 members but the tank   n   4 | health before 100.0% (min 100.0) of max   1101k | unmitigated   1246k mitigated 35.0% absorbed mean   34k | lost   760k | after mitigation   818k | before, 20 s: Spoiled Supplies  803k hits 1.50, all  1052k | die 0
+bellow 3 tank                   n   1 | health before 100.0% (min 100.0) of max   2455k | unmitigated    936k mitigated 52.2% absorbed mean  182k | lost   265k | after mitigation   448k | before, 20 s: Spoiled Supplies 1270k hits 3.00, all  1477k | die 0
+
+second bellow, by source of the health lost in the 20 s before (mean per member but the tank):
+    651.8k  The Hoardmonger: Spoiled Supplies
+     79.8k  Thornclaw Gatherer: Rotten Supplies
+     62.1k  The Hoardmonger: Toxic Spores
+     31.5k  The Hoardmonger: Bonespiked
+      8.1k  Thornclaw Gatherer: Rotten Ground
+      6.6k  坦克不许动: Blessing of Sacrifice
+      0.3k  Guthrume: Rune of Void-Tainted Shell
+      0.1k  弋江水: Rune of Void-Tainted Shell
+      0.0k  小奈电下: Seriously Sharp Seashell
+
+second bellow, each member:
+  JGXt7TkQ#24              Druid#104                   46.9s hp     0k/    0k (  0.0%) raw   965k after   451k abs  451k spoiled 1309k before  3680k  
+  JGXt7TkQ#24              Paladin#4                   46.9s hp   920k/  920k (100.0%) raw  1283k after   911k abs  393k spoiled    0k before   228k  
+  JGXt7TkQ#24              Rogue#5                     46.9s hp   908k/  908k (100.0%) raw  1181k after   421k abs  238k spoiled  871k before   815k  
+  JGXt7TkQ#24              Warrior#2                   46.9s hp   953k/  953k (100.0%) raw  1275k after  1005k abs  645k spoiled    0k before     0k  
+  JGXt7TkQ#24              Shaman#3                    46.9s hp   894k/ 1002k ( 89.1%) raw  1278k after  1017k abs  372k spoiled 1439k before  1503k  
+  Rq8vjW6T#1               Monk#1                      50.4s hp  1559k/ 1714k ( 90.9%) raw  1282k after   939k abs  392k spoiled 1013k before  5379k  
+  Rq8vjW6T#1               Shaman#3                    50.4s hp  1341k/ 1341k (100.0%) raw  1274k after   950k abs  161k spoiled 1127k before  1351k  
+  Rq8vjW6T#1               Druid#2                     50.4s hp  1218k/ 1218k (100.0%) raw  1225k after   430k abs  169k spoiled 1209k before  1058k  
+  Rq8vjW6T#1               Rogue#5                     50.4s hp  1229k/ 1229k (100.0%) raw  1184k after   549k abs  275k spoiled  918k before  1038k  
+  Rq8vjW6T#1               Warrior#4                   50.4s hp  1286k/ 1286k (100.0%) raw  1262k after   847k abs  393k spoiled    0k before   132k  
+  GmjDn46r#46              Rogue#1                     49.5s hp   908k/  908k (100.0%) raw  1188k after   460k abs  312k spoiled 1650k before  1292k  
+  GmjDn46r#46              DeathKnight#6               49.5s hp  2214k/ 2214k (100.0%) raw  1284k after   797k abs  557k spoiled  550k before  3596k  
+  GmjDn46r#46              Shaman#981                  49.5s hp  1046k/ 1046k (100.0%) raw  1267k after   803k abs  486k spoiled 1307k before   819k  
+  GmjDn46r#46              Warrior#1041                49.5s hp  1000k/ 1000k (100.0%) raw  1262k after  1029k abs  398k spoiled    0k before     0k  
+  GmjDn46r#46              Paladin#4                   49.5s hp   961k/  961k (100.0%) raw  1281k after   737k abs  327k spoiled  638k before   782k  
+  KhbZy8Rv#17              Rogue#12                    49.2s hp   906k/  906k (100.0%) raw  1168k after   505k abs    0k spoiled  860k before   843k  
+  KhbZy8Rv#17              Shaman#8                    49.2s hp  1046k/ 1046k (100.0%) raw  1282k after   843k abs  431k spoiled  915k before  1389k  
+  KhbZy8Rv#17              DeathKnight#2               49.2s hp  1686k/ 1752k ( 96.3%) raw  1276k after   835k abs   44k spoiled  494k before  1429k  
+  KhbZy8Rv#17              Paladin#10                  49.2s hp   964k/  964k (100.0%) raw  1259k after   851k abs   21k spoiled 1195k before  1286k  
+  KhbZy8Rv#17              Warrior#11                  49.2s hp   997k/  997k (100.0%) raw  1252k after   800k abs  460k spoiled  585k before   806k  
+  yPzJCYb8#14              DeathKnight#3               48.0s hp  1041k/ 1190k ( 87.5%) raw  1271k after  1041k abs  610k spoiled  584k before   619k  
+  yPzJCYb8#14              Warrior#4                   48.0s hp  1099k/ 1099k (100.0%) raw  1239k after   849k abs  488k spoiled    0k before   724k  
+  yPzJCYb8#14              Druid#1                     48.0s hp  1850k/ 2450k ( 75.5%) raw   932k after   470k abs  414k spoiled 1293k before  3843k  
+  yPzJCYb8#14              Shaman#2                    48.0s hp  1148k/ 1148k (100.0%) raw  1262k after   999k abs  418k spoiled  533k before   675k  
+  yPzJCYb8#14              Rogue#5                     48.0s hp  1000k/ 1000k (100.0%) raw  1180k after   560k abs  313k spoiled 1425k before  1352k  
+  8BqC96DT#1               Rogue#5                     49.6s hp   993k/  993k (100.0%) raw  1195k after   416k abs  257k spoiled  643k before   862k  
+  8BqC96DT#1               Paladin#3                   49.6s hp  1102k/ 1102k (100.0%) raw  1254k after  1033k abs  443k spoiled 1347k before  1321k  
+  8BqC96DT#1               Shaman#1                    49.6s hp  1107k/ 1107k (100.0%) raw  1234k after   949k abs  436k spoiled 1148k before  1412k  
+  8BqC96DT#1               Warrior#2                   49.6s hp  1102k/ 1102k (100.0%) raw  1248k after  1012k abs  458k spoiled    0k before   287k  
+  8BqC96DT#1               Druid#4                     49.6s hp  2185k/ 2481k ( 88.1%) raw   935k after   301k abs  230k spoiled  501k before  5909k  
+  mQPWyT92#44              Priest#842                  49.1s hp  1004k/ 1004k (100.0%) raw  1268k after   885k abs  241k spoiled 1264k before   583k  
+  mQPWyT92#44              Warrior#2                   49.1s hp  1052k/ 1052k (100.0%) raw  1231k after   612k abs  232k spoiled  713k before   416k  
+  mQPWyT92#44              DeathKnight#192             49.1s hp     0k/    0k (  0.0%) raw  1238k after   878k abs  878k spoiled  540k before  3934k  
+  mQPWyT92#44              Shaman#607                  49.1s hp  1263k/ 1263k (100.0%) raw  1287k after  1072k abs  528k spoiled 1084k before   334k  
+  mQPWyT92#44              Rogue#194                   49.1s hp   955k/  955k (100.0%) raw  1200k after   513k abs  262k spoiled 1073k before  1081k  
+  CX2H3Bza#6               DemonHunter#1               47.9s hp  1061k/ 1061k (100.0%) raw  1279k after   666k abs  272k spoiled 1395k before  1110k  
+  CX2H3Bza#6               Shaman#3                    47.9s hp  1107k/ 1107k (100.0%) raw  1240k after   976k abs   13k spoiled  580k before   488k  
+  CX2H3Bza#6               Druid#27                    47.9s hp  1866k/ 2315k ( 80.6%) raw   939k after   770k abs    0k spoiled  260k before  2269k  
+  CX2H3Bza#6               Warrior#9                   47.9s hp  1099k/ 1099k (100.0%) raw  1275k after   686k abs    0k spoiled  517k before   782k  
+  CX2H3Bza#6               Rogue#8                     47.9s hp  1000k/ 1000k (100.0%) raw  1221k after   556k abs  100k spoiled  977k before   939k  
+  XFpByWGc#18              Shaman#5                    48.6s hp  1343k/ 1343k (100.0%) raw  1274k after   943k abs   13k spoiled  960k before  1052k  
+  XFpByWGc#18              DeathKnight#3               48.6s hp  2931k/ 2931k (100.0%) raw  1262k after   928k abs  872k spoiled  500k before  5123k  
+  XFpByWGc#18              Paladin#1                   48.6s hp  1290k/ 1290k (100.0%) raw  1280k after  1002k abs    0k spoiled  572k before   650k  
+  XFpByWGc#18              Warrior#2                   48.6s hp  1284k/ 1284k (100.0%) raw  1242k after   958k abs   13k spoiled  984k before  1178k  
+  XFpByWGc#18              Rogue#4                     48.6s hp  1171k/ 1171k (100.0%) raw  1197k after   614k abs   79k spoiled  790k before   645k  
+  Hdtf12BZ#2               Shaman#6                    47.9s hp  1263k/ 1346k ( 93.8%) raw  1277k after   961k abs   97k spoiled 1112k before  1796k  
+  Hdtf12BZ#2               Rogue#2                     47.9s hp  1064k/ 1064k (100.0%) raw  1208k after   522k abs  106k spoiled  987k before   896k  
+  Hdtf12BZ#2               Warrior#1                   47.9s hp  1169k/ 1169k (100.0%) raw  1274k after   851k abs  141k spoiled 1066k before  1066k  
+  Hdtf12BZ#2               Paladin#4                   47.9s hp  1172k/ 1172k (100.0%) raw  1284k after   934k abs   30k spoiled    0k before     0k  
+  Hdtf12BZ#2               Druid#3                     47.9s hp  2215k/ 2518k ( 88.0%) raw   936k after   445k abs  185k spoiled  824k before  2021k  

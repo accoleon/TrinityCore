@@ -1,0 +1,17 @@
+# What the seventeenth merge round adds, read from the booted server.
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_23_world_den_of_nalorakk_berry_striker.sql','2026_12_21_24_world_player_spell_scripts_client_data.sql')" == 2
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_13_characters_den_of_nalorakk_berry_striker.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_dungeon_gate_stage WHERE map_id=2825 AND use_entry=244941 AND guard_entry=245752 AND calls_entry=0" >= 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=245752 AND ScriptName='npc_den_of_nalorakk_berry_striker'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_evo_rewind','spell_pri_desperate_prayer','spell_warl_shadowburn_aura','spell_monk_mantra_of_tenacity_chi_cocoon','spell_pal_golden_path_target_selector')" == 5
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=37759 AND IsCustom=0 AND Shape=4" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%when knows(378081) and ready(378081) and in_combat and group_members < 10 and not has_aura(378081)%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=268 AND rotation LIKE '%tank_hit_ms(90)%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=1468 AND rotation LIKE '%party_taken_pct(5000) >= 260%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%when knows(33697) and ready(33697)%-> cast 33697 self%'" == 1
+# The held-back damage block of i1903gd is not loaded, and the rows it would remove are.
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%has_aura(77762) and count(party_members, alive and (projected_hp_pct < 70%'" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5%'" == 1
+log "did not pass Validate" == 47
+log "Missing name" == 0
+log "ASSERTION FAILED|Segmentation" == 0

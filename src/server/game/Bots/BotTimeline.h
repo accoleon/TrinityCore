@@ -18,9 +18,11 @@
 #ifndef TRINITYCORE_BOT_TIMELINE_H
 #define TRINITYCORE_BOT_TIMELINE_H
 
+#include "BotTakenCurve.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <atomic>
+#include <cmath>
 #include <functional>
 #include <map>
 #include <memory>
@@ -80,8 +82,12 @@ public:
         uint32 SplitOver = 1;           // a random pick: the members the damage is split over
         uint32 ImpactMs = 0;            // ms from the list's build to the first hit on the member
         uint32 TickStartMs = 0;         // ms from the build to the first periodic tick (the impact plus a periodic-only cast's first period)
-        float HitDamage = 0.0f;         // the direct hit, share/chance/halving applied (term)
+        uint32 LaunchMs = 0;            // ms from the build to the cast's end, when its hit takes the member's reductions (a swing: to it)
+        float HitDamage = 0.0f;         // the direct hit, share/chance/halving applied (term), with the member's reductions at LaunchMs
+        float HitUnreduced = 0.0f;      // the same before the member's passing damage taken auras (`BotTakenRule`)
         float Total = 0.0f;             // the cast's whole damage on the member (periodic ticks and triggered hits included)
+        float TotalUnreduced = 0.0f;    // the same before the member's passing damage taken auras
+        BotTakenCurve Taken;            // the share those auras leave of the cast's hits, from the build on
         float Hits = 1.0f;              // hits per cast
         uint32 DurationMs = 0;          // from the first hit to the end of the last tick's period
         bool Halved = false;            // a party interrupt is ready for it
@@ -90,6 +96,22 @@ public:
         bool Deadly = false;            // this entry's damage takes the member's projection below the floor
         bool DeadlyIfUnkicked = false;  // the same walked with the entry's full, unhalved damage
         bool OnAura = false;            // a channel in progress whose ticks are already the member's aura (counted from the aura)
+        uint32 LeaveMs = 0;             // ms the member needs to walk out of the cast's cone; 0: no cone, or it cannot walk
+
+        uint32 HitCount() const { return Hits < 1.5f ? 1 : uint32(std::lround(Hits)); }
+        uint32 HitIntervalMs() const { return DurationMs / HitCount(); }
+        /// The \a k-th hit of the cast (`Total` is their sum), with the reductions that stand as it is taken.
+        float HitAt(uint32 k) const
+        {
+            uint32 const hits = HitCount();
+            return TotalUnreduced / float(hits) * Taken.At(hits == 1 ? LaunchMs : TickStartMs + k * HitIntervalMs());
+        }
+        void SumHits()
+        {
+            Total = 0.0f;
+            for (uint32 k = 0; k < HitCount(); ++k)
+                Total += HitAt(k);
+        }
     };
 
     struct Entry
@@ -122,6 +144,8 @@ public:
         std::string KickReason;         // why that rank
         uint32 PeriodMs = 0;            // a periodic effect's tick period
         uint32 IntervalMs = 0;          // a melee stream: the attack time
+        uint32 SchoolMask = 127;        // the schools of its hits (a periodic trigger's: the triggered hit's)
+        bool AreaHit = false;           // its hits are lowered by area damage avoidance (Feint); a leech cast at each member is not
         std::vector<Target> Targets;
     };
 
@@ -157,6 +181,7 @@ public:
         bool Deadly = false;
         std::vector<uint32> Drivers;    // the entry indexes that cross the floor
         std::vector<PathEvent> Events;  // the path in time order
+        std::vector<uint32> Passing;    // the spells of the damage taken auras the path's amounts count already
     };
 
     struct List
@@ -213,10 +238,24 @@ public:
         uint32 TakenMs = 0;
         uint32 ReleaseMs = 0;           // the hit's landing plus a margin
         uint32 EffectEndMs = 0;         // absolute: the external's aura ends
-        float ReducePct = 0.0f;         // damage taken reduced by (0..1)
+        float ReducePct = 0.0f;         // damage taken of every school reduced by (0..1)
+        float ReducePhysicalPct = 0.0f; // of physical damage only
+        float ReduceMagicPct = 0.0f;    // of the magic schools only
+        float ResistMagicPct = 0.0f;    // of the magic schools, by a chance to resist
+        float ReduceAreaPct = 0.0f;     // of an area hit
+        float AvoidMeleePct = 0.0f;     // of the melee swings avoided (a dodge or parry chance)
         float SplitPct = 0.0f;          // damage redirected to the caster (0..1)
         float Absorb = 0.0f;            // absorb amount
         float RescuePct = 0.0f;         // a death is turned into this share of the maximum health (0..1)
+
+        std::vector<uint32> Auras;      // the spells whose auras reduce the damage taken
+
+        /// Whether the protection's auras stood on the member as the list was built: its amounts count their reductions.
+        bool CountedIn(Member const& member) const;
+        /// The share (0..1) of a hit of \a entry the protection takes away; a null entry (an aura's tick with no entry)
+        /// counts the reduction of every school only. \a counted: the hit's amount has the damage taken auras off already, so
+        /// only the resisted, avoided and redirected parts are left.
+        float ReductionOf(Entry const* entry, bool counted = false) const;
     };
     /// One group cooldown claimed for a window.
     struct GroupClaim
@@ -237,6 +276,7 @@ public:
         bool Present = false;
         bool Deadly = false;            // deadly with no external claim counted
         bool DeadlyClaimed = false;     // deadly after the claimed externals
+        bool DeadlyStaying = false;     // the same without the cones the member still has the time to walk out of
         float LowestPct = 0.0f;
         float ClaimedLowestPct = 0.0f;
         int32 Driver = -1;              // the entry that crosses the floor (no claims counted)
@@ -250,9 +290,15 @@ public:
     View Evaluate(List const& list, uint32 memberIndex, uint32 nowMs, std::function<bool(uint32)> const& kicked,
         std::vector<ExternalClaim> const& claims) const;
 
+    /// Milliseconds from \a nowMs to the first damage of the next ability in \a list that takes at least \a pct percent of
+    /// the maximum health of two or more members other than \a tanks over its whole cast, before their passing reductions; 0 while
+    /// its ticks run, -1 with none on the list (`HorizonMs` bounds how far ahead a cast is seen). Melee swings and a random
+    /// pick split over the members do not count.
+    static int32 PartyHitMs(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs);
+
     /// Claims on \a member (all of the party's when empty), stale ones dropped.
     std::vector<ExternalClaim> ClaimsFor(ObjectGuid party, uint64 mapKey, ObjectGuid member, uint32 nowMs) const;
-    /// False when a claim of that (caster, spell, target) already stands.
+    /// False when a claim of that (caster, spell, target) already stands; a member's own defensives stand beside each other.
     bool TakeExternal(ExternalClaim claim);
     bool TakeGroup(GroupClaim claim);
     bool GroupClaimed(ObjectGuid party, uint64 mapKey, uint32 nowMs) const;

@@ -1,0 +1,96 @@
+deaths                                                         16/13/13/20/22/17
+fq,ex leftover results                                         walk_on 25 (3/3/7/4/5/3); dead 21 (2/3/5/4/4/3); fight_long 4 (1/0/2/0/1/0); overlap 4 (0/2/0/0/2/0); joined 4 (0/2/0/0/2/0)
+fq overlap with route_pull >= 17                               0/1/0/0/1/0
+fq walk_on within 8.7 s (Nanea)                                none
+ex deaths within 30 s of an overlap row / of joined            0 / 2
+fq walks: move_ability why=travel, by result                   ok 234 (38/46/34/27/36/53); landing_los 21 (7/1/1/1/3/8); landing_hazard 11 (0/10/0/0/0/1); landing_path 6 (1/2/1/2/0/0)
+   travel move_ability ok by role                              Roll 61 (9/13/9/6/9/15); Ghost Wolf 60 (9/8/13/7/12/11); Heroic Leap 47 (8/10/7/5/7/10); Tiger Dash 37 (6/8/2/7/4/10); Spirit Walk 16 (3/2/2/1/3/5); Sprint 12 (3/4/1/1/1/2); Stampeding Roar 1 (0/1/0/0/0/0)
+fq pull.add within 5 s of a travel dash                        0
+fn stop_order spells                                           107570 44 (8/8/5/8/7/8); 2094 27 (6/6/3/4/5/3); 115078 20 (2/4/1/5/2/6); 408 17 (3/4/3/3/0/4); 46968 16 (2/3/2/5/1/3); 99 10 (2/3/0/2/0/3); 119381 10 (2/2/0/3/1/2); 192058 8 (1/2/1/2/0/2)
+fn kicks_freed total                                           28
+fn interrupts_short                                            True 53 (5/11/10/8/9/10); False 44 (3/10/10/5/7/9)
+fv casters_overrun true, casters                               3 30 (3/3/5/4/8/7); 2 5 (1/0/0/2/2/0); 4 1 (0/0/0/0/0/1)
+kick orders by state                                           {'issued': 746, 'accepted': 735, 'refused': 89, 'fired': 521, 'landed': 521, 'cancelled': 136}
+   expired/cancelled reasons                                   [('other_order', 63), ('not_cast', 46), ('range', 31), ('cooldown', 27), ('deadline', 15), ('caster_dead', 15), ('cast_ended', 12), ('stunned', 8)]
+eh Pummel 6552 refused 215                                     0
+ed Bloodlust: key s, route pull, at                            {'ta': [(67, 7, 'schedule'), (722, 11, 'schedule'), (1389, 16, 'schedule')], 'tb': [(59, 7, 'schedule'), (862, 0, 'schedule'), (1524, 21, 'schedule')], 'tc': [(67, 7, 'schedule'), (1371, 16, 'schedule')], 'td': [(59, 7, 'schedule'), (662, 13, 'schedule'), (1285, 18, 'schedule'), (1928, 21, 'schedule')], 'te': [(64, 7, 'schedule'), (730, 0, 'schedule'), (1330, 20, 'schedule'), (1343, 20, 'schedule'), (2045, 0, 'schedule')], 'tf': [(61, 7, 'schedule'), (710, 0, 'schedule'), (1314, 0, 'schedule'), (2012, 21, 'schedule')]}
+items used: arms Concentrated Silvermoon Health Potion         42 54 54 56 61 133 479 779 913 1140 1301 1596 1655 1947 2151 (n 15)
+items used: arms Flask of the Blood Knights                    -31 -26 -26 -21 -21 -21 (n 6)
+items used: arms Hearty Royal Roast                            -51 -46 -46 -41 -41 -41 (n 6)
+items used: arms Liquid Luster                                 -3 -3 -3 -3 -3 -3 44 47 50 51 55 57 350 353 364 372 385 394 662 679 694 713 730 863 (n 24)
+items used: arms Thalassian Phoenix Oil                        -56 -51 -51 -46 -46 -46 (n 6)
+items used: arms Void-Touched Augment Rune                     -61 -56 -56 -51 -51 -51 (n 6)
+items used: feral Concentrated Silvermoon Health Potion        50 53 58 104 223 300 479 483 777 784 1022 1298 1324 1431 1654 1843 (n 16)
+items used: feral Flask of the Magisters                       -21 -21 -21 -16 -16 -16 (n 6)
+items used: feral Hearty Royal Roast                           -41 -41 -41 -36 -36 -36 (n 6)
+items used: feral Potion of Recklessness                       44 47 50 51 53 268 350 351 364 385 395 665 679 695 714 730 863 1081 (n 18)
+items used: feral Thalassian Phoenix Oil                       -51 -51 -46 -46 -46 -41 (n 6)
+items used: feral Void-Touched Augment Rune                    -56 -56 -51 -51 -51 -46 (n 6)
+items used: heal Concentrated Silvermoon Health Potion         66 70 74 75 79 103 477 484 779 952 1036 1039 1136 1209 1301 1457 1659 1692 (n 18)
+items used: heal Flask of Thalassian Resistance                -26 -26 -26 -21 -21 -16 (n 6)
+items used: heal Hearty Royal Roast                            -46 -46 -46 -41 -41 -36 (n 6)
+items used: heal Liquid Luster                                 -3 -3 -3 -3 -3 -3 44 47 50 51 53 55 351 351 364 382 394 396 662 679 695 710 730 863 (n 24)
+items used: heal Void-Touched Augment Rune                     -56 -56 -51 -51 -51 -51 (n 6)
+items used: outlaw Concentrated Silvermoon Health Potion       84 92 101 101 121 479 485 979 1064 1337 1656 1664 1733 1945 (n 14)
+items used: outlaw Flask of Thalassian Resistance              -26 -21 -21 -16 -16 -16 (n 6)
+items used: outlaw Hearty Royal Roast                          -46 -41 -41 -36 -36 -36 (n 6)
+items used: outlaw Liquid Luster                               44 47 51 57 58 153 351 364 372 385 394 454 662 694 714 730 863 1270 (n 18)
+items used: outlaw Thalassian Phoenix Oil                      -56 -51 -51 -51 -46 -46 -46 -46 -46 -41 -41 -41 (n 12)
+items used: outlaw Void-Touched Augment Rune                   -61 -56 -56 -51 -51 -51 (n 6)
+items used: tank Concentrated Silvermoon Health Potion         89 121 250 269 502 1430 1484 (n 7)
+items used: tank Flask of Thalassian Resistance                -36 -31 -31 -26 -26 -26 (n 6)
+items used: tank Hearty Royal Roast                            -56 -51 -51 -46 -46 -46 (n 6)
+items used: tank Light's Potential                             44 47 51 51 53 55 351 351 358 371 384 393 651 679 693 711 730 863 963 964 993 1011 1082 1270 (n 24)
+items used: tank Liquid Luster                                 -3 -3 -3 -3 -3 -3 (n 6)
+items used: tank Refulgent Whetstone                           -61 -56 -56 -51 -51 -51 (n 6)
+gate use                                                       used 72 (12/12/12/12/12/12)
+ep errands by member                                           errand 54 (11/7/10/11/8/7)
+gate picks                                                     pick 60 (11/9/12/9/8/11)
+gate done/failed                                               open 6 (1/1/1/1/1/1); done 6 (1/1/1/1/1/1)
+ep errands by role                                             {'arms': 22, 'feral': 10, 'outlaw': 19, 'heal': 3}
+fu gate.called                                                 none
+boon use                                                       form 12 (2/2/2/2/2/2); used 12 (2/2/2/2/2/2)
+ff patrol_pass                                                 none
+ff,fu patrol_pass waited s                                     -
+parties that engage spawn 11000565                             5
+parties that engage spawn 11000593                             6
+parties that engage spawn 11000504                             6
+parties that engage spawn 11000553                             0
+parties that engage spawn 11000558                             0
+parties that engage spawn 11000566                             0
+fu rows with beside_head / stand_patrol_none                   115 / 0
+decide chain 12: chosen (beside)                               ta:17(0) tb:17(0) tc:17(0) td:17(0) te:17(0) tf:17(0)
+decide chain 21: chosen (beside)                               td:17(0) te:18(0) tb:18(0) tf:18(0) ta:13(1) tc:13(0) tc:8(0) ta:9(0) tc:5(1)
+decide chain 51: chosen (beside)                               te:22(0) tb:22(0) td:22(0) tf:22(0) tc:15(0) ta:22(0)
+decide chain 61: chosen (beside)                               te:16(2) tb:14(0) td:14(0) tf:16(0) ta:16(0) tc:16(2)
+decide chain 62: chosen (beside)                               te:5(0) tb:2(0) td:5(0) tf:5(0) tc:5(0) ta:5(0)
+decide chain 72: chosen (beside)                               te:10(0) tb:9(0) td:10(0) tf:10(0) tc:10(0) ta:10(0)
+decide chain 81: chosen (beside)                               te:7(0) tb:7(0) tb:7(0) tf:8(0) te:7(5) tc:7(0) td:7(0) tf:5(0) tf:7(0)
+fi outcome rows; of 8+                                         45; 32
+   an outcome row                                              {'result': 'outcome', 'chain': 12, 'seq': 1, 'outcome': 'wipe', 'chosen': 17, 'ceiling': 17, 'alive': 17, 'fight_s': 77.92, 'draw_s': 35.59, 'proj_kill_s': 118.5, 'proj_draw_s': 66.87387657165527, 'proj_survival_s': -1, 'members': 'Saedragliatc:d:inf:0:31.5 Tretrarreitc:d:inf:0:46.7 Tuflashortc:d:inf:0:40.6 Kukokarntc:h:inf:0:64.8 Viadoktc:t:inf:34:inf ', 'inflow': 179597.15377397856, 'proj_inflow': 670669.3531862576, 'damage': 530088.3598562628, 'proj_damage': 7667236.19183591, 'creatures_mean': 16.87837837837838, 'tank_min_pct': 34.11493682861328, 'scale': 0.7}
+fi party_heal_limit, curve (last)                              ('-0.0 (-0.0-325.3, n 100)', '1:1.18/120 2:2.00/119 3:3.20/120 4:3.35/100 5:2.90/120 6:7.47/4 7:5.38/31 8:7.74/8 9:6.47/11 10:5.07/90 11:7.16/14 12:7.37/23 13:6.67/56 14:8.99/7 15:4.01/5 16:6.76/12 17:6.06/33 18:6.24/9 19:3.66/24 20:13.97/6 ')
+fk,ff carry results                                            woken 33 (7/7/4/4/4/7); boss_waits 7 (1/1/1/1/2/1); neighbour_waits 6 (1/1/1/1/1/1); boss_done 6 (1/1/1/1/1/1); boss_ready 4 (1/1/0/0/1/1); boss_opening 3 (0/0/1/1/1/0); gather 3 (0/0/1/1/1/0); boss_pull_failed 3 (0/0/1/1/1/0)
+cooldown_plan what                                             none
+ey cooldown_plan driver                                        none
+ew,ey cooldown_plan driver/what                                []
+ey defensive_hit driver                                        1238687 199 (46/28/70/36/8/11); 1234681 150 (25/25/25/25/25/25); 1235129 123 (20/19/20/20/24/20); 1240280 110 (2/20/17/17/24/30); 1241214 62 (8/10/5/20/5/14); 1234734 53 (9/9/8/7/9/11); 1235125 26 (6/5/2/4/8/1); 1234021 22 (4/4/5/5/0/4); 1235656 20 (0/10/0/0/0/10); 1297699 7 (5/1/0/0/0/1); 1296518 4 (1/0/1/1/0/1); 1239860 3 (0/1/0/0/1/1)
+   defensive_hit died / of them no_defensive false             (53, 17)
+ft defensive orders by spell                                   1966 142 (17/25/22/25/26/27); 61336 85 (12/15/16/11/14/17); 31224 41 (4/8/5/8/8/8); 115203 36 (6/5/12/5/3/5); 5277 34 (4/8/5/5/7/5); 22812 31 (3/5/7/5/7/4); 108271 25 (3/4/5/4/3/6); 118038 14 (1/6/2/3/1/1)
+fp burst_schedule                                              hold 3 (0/3/0/0/0/0)
+fp threat_hold                                                 resume_under_line 807 (133/135/141/135/101/162); hold_ceiling 804 (138/139/139/133/94/161); hold_no_threat 286 (40/60/33/47/62/44); resume_window_over 85 (13/9/15/19/15/14); resume_holding_enemy 1 (1/0/0/0/0/0)
+eu,fi assist rows naming most health / lethal                  {'chain_most_health': 571, 'pack_most_health': 177}
+stand_focus                                                    None 402 (77/64/76/59/65/61)
+fe tank_at rows                                                tank_at 117 (10/36/10/11/7/43)
+casts verified/unverified                                      Soothe 0/52; Shiv 33/0; Fortifying Brew 0/32; Rallying Cry 0/38; Frenzied Regeneration 23/0; Bear Form 170/1; Barkskin 124/0; Survival Instincts 52/0; Cloak of Shadows 32/0; Feint 377/0; Evasion 40/0; Die by the Sword 82/0; Spell Reflection 214/0; Astral Shift 74/0; Spirit Link Totem 0/54; Healing Tide Totem 66/0; Ascendance 0/0; Touch of Death 74/0; Leg Sweep 86/22; Rebirth 0/0; Convoke 0/0; Nature's Swiftness 105/32; Unleash Life 270/0; Avatar 157/0; Incarnation 112/0; Adrenaline Rush 245/0; Bladestorm 0/0; Lava Burst 0/257
+dispels cast by spell                                          77130 127 (17/22/16/24/22/26); 2782 102 (26/12/17/20/15/12); 218164 42 (8/7/6/7/6/8)
+dispels ended why                                              dispel 309 (52/49/49/54/51/54); death 43 (11/5/9/9/3/6); expire 29 (5/6/4/6/3/5); other 4 (0/1/1/1/0/1)
+ef age of a dispelled curse s                                  9.8 (0.0-157.9, n 123)
+i1918e recovery calls                                          release 61 (10/8/10/10/13/10); wait_revival_clear 45 (8/7/8/7/8/7); wait_res 29 (4/4/4/4/7/6); wait_battle_res 16 (3/3/3/4/1/2); wait_encounter_end 3 (0/2/0/0/0/1)
+i1918e revived how                                             dungeon_entrance 65 (10/7/10/10/16/12); resurrected_by_player 20 (3/3/0/7/3/4); offset 15 (3/3/3/3/3/0)
+i1918e relocated why                                           none
+i1918e wipe_hold_end since_wipe_s                              90.0 (19.3-90.0, n 55)
+deaths within 15 s of the same member's revival                1/0/0/1/0/0 of 101
+shelter.target                                                 picked 575 (25/86/71/95/141/157); wait 22 (0/5/0/0/5/12)
+prepull                                                        started 8 (1/2/1/1/1/2); pull 7 (1/2/1/1/1/1)
+fa,healer_hold                                                 held 70 (9/13/8/7/12/21); ready 56 (7/12/7/6/8/16)
+fm learn_cast unreduced > total / all                          4775 / 5082

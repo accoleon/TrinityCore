@@ -1,0 +1,430 @@
+party | pulls 1-9 | pulls 10-12 | p12 to Hoardmonger | Hoardmonger | pulls 16-17 | pulls 18-20 | p20 to Sentinel | Sentinel | after | total   (seconds each block takes; 0 = not reached)
+va 20 | 182 | 156 | 400 | 160 | 145 | 484 | 275 | 0 | 0 | 1802 1802
+vb 20 | 134 | 150 | 435 | 166 | 135 | 316 | 693 | 471 | 0 | 2500 2500
+vc 20 | 170 | 232 | 351 | 191 | 131 | 348 | 337 | 230 | 484 | 2474 2474
+vd 20 | 183 | 158 | 212 | 174 | 124 | 372 | 329 | 757 | 0 | 2309 2309
+ve 20 | 178 | 179 | 338 | 177 | 136 | 294 | 642 | 214 | 314 | 2472 2472
+vf 20 | 153 | 151 | 308 | 166 | 138 | 290 | 306 | 929 | 0 | 2441 2441
+wa 24 | 254 | 228 | 437 | 252 | 203 | 475 | 651 | 0 | 0 | 2500 2500
+wb 24 | 341 | 207 | 587 | 248 | 156 | 481 | 480 | 0 | 0 | 2500 2500
+wc 24 | 224 | 200 | 659 | 248 | 181 | 436 | 545 | 0 | 0 | 2493 2493
+wd 24 | 273 | 414 | 646 | 249 | 165 | 591 | 101 | 0 | 0 | 2439 2439
+we 24 | 236 | 717 | 521 | 843 | 0 | 0 | 0 | 0 | 0 | 2317 2317
+wf 24 | 214 | 212 | 671 | 249 | 459 | 644 | 5 | 0 | 0 | 2454 2454
+ref 24 | 149 | 70 | 51 | 237 | 128 | 139 | 145 | 224 | 503 | 1646 1646
+
++20 pulls 1-9: 6 parties; median | best (vb) | reference
+  seconds                     174 | 134 | 149
+    fight                     140 | 115 | 129
+    walk                      5 | 5 | 20
+    stand                     5 | 5 | 0
+    healer                    6 | 5 | 0
+    regroup                   4 | 4 | 0
+    patrol                    0 | 0 | 0
+    dead, top-up              0 | 0 | 0
+  damage, M                   290 | 305 | 532
+  damage a second of fight, M 2.09 | 2.65 | 4.12
+    s with 1-1 alive          27 | 19 | 0
+    s with 2-2 alive          8 | 2 | 1
+    s with 3-4 alive          30 | 30 | 5
+    s with 5-7 alive          30 | 25 | 11
+    s with 8-11 alive         38 | 28 | 16
+    s with 12-99 alive        0 | 11 | 96
+    M/s with 1-1 alive        0.66 | 0.93 | 0.00
+    M/s with 2-2 alive        0.47 | 0.96 | 0.04
+    M/s with 3-4 alive        1.92 | 2.01 | 0.42
+    M/s with 5-7 alive        2.37 | 1.59 | 1.11
+    M/s with 8-11 alive       3.87 | 4.53 | 2.42
+    M/s with 12-99 alive      0.00 | 5.30 | 4.99
+    tail                      9 | 3 | 0
+    1-2 alive, no more before 27 | 18 | 1
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  20 | 12 | 12
+
++20 pulls 10-12: 6 parties; median | best (vb) | reference
+  seconds                     157 | 150 | 70
+    fight                     130 | 131 | 70
+    offering walk             2 | 6 | 0
+    offering stand            0 | 0 | 0
+    walk                      12 | 6 | 0
+    stand                     8 | 2 | 0
+    healer                    2 | 5 | 0
+    regroup                   0 | 0 | 0
+    dead, top-up              0 | 0 | 0
+  damage, M                   261 | 277 | 202
+  damage a second of fight, M 1.92 | 2.11 | 2.88
+    s with 1-1 alive          6 | 2 | 1
+    s with 2-2 alive          8 | 3 | 5
+    s with 3-4 alive          72 | 31 | 4
+    s with 5-7 alive          17 | 64 | 7
+    s with 8-11 alive         16 | 31 | 52
+    s with 12-99 alive        0 | 0 | 1
+    M/s with 1-1 alive        0.73 | 0.84 | 0.45
+    M/s with 2-2 alive        1.28 | 2.16 | 0.83
+    M/s with 3-4 alive        1.96 | 1.53 | 1.47
+    M/s with 5-7 alive        2.16 | 2.61 | 1.99
+    M/s with 8-11 alive       2.23 | 1.75 | 3.34
+    M/s with 12-99 alive      0.00 | 0.00 | 3.95
+    tail                      18 | 4 | 6
+    1-2 alive, no more before 1 | 1 | 0
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  12 | 16 | 0
+
++20 p12 to Hoardmonger: 6 parties; median | best (vd) | reference
+  seconds                     344 | 212 | 51
+    fight                     200 | 106 | 35
+    offering walk             18 | 4 | 0
+    offering stand            23 | 15 | 0
+    walk                      20 | 20 | 16
+    stand                     42 | 53 | 0
+    healer                    14 | 5 | 0
+    regroup                   4 | 4 | 0
+    prepull                   4 | 5 | 0
+    dead, top-up              0 | 0 | 0
+  damage, M                   284 | 183 | 32
+  damage a second of fight, M 1.38 | 1.73 | 0.93
+    s with 1-1 alive          93 | 36 | 0
+    s with 2-2 alive          19 | 1 | 1
+    s with 3-4 alive          24 | 2 | 2
+    s with 5-7 alive          24 | 45 | 5
+    s with 8-11 alive         28 | 22 | 27
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.71 | 0.45 | 0.00
+    M/s with 2-2 alive        1.31 | 1.64 | 0.06
+    M/s with 3-4 alive        1.27 | 2.16 | 0.02
+    M/s with 5-7 alive        2.07 | 2.51 | 0.15
+    M/s with 8-11 alive       2.46 | 2.18 | 1.17
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      22 | 15 | 0
+    1-2 alive, no more before 92 | 22 | 1
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  30 | 21 | 21
+
++20 Hoardmonger: 6 parties; median | best (va) | reference
+  seconds                     170 | 160 | 237
+    fight                     170 | 160 | 237
+  damage, M                   133 | 133 | 366
+  damage a second of fight, M 0.78 | 0.83 | 1.54
+    s with 1-1 alive          170 | 160 | 116
+    s with 2-2 alive          0 | 0 | 41
+    s with 3-4 alive          0 | 0 | 8
+    s with 5-7 alive          0 | 0 | 64
+    s with 8-11 alive         0 | 0 | 8
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.78 | 0.83 | 0.81
+    M/s with 2-2 alive        0.00 | 0.00 | 1.36
+    M/s with 3-4 alive        0.00 | 0.00 | 1.20
+    M/s with 5-7 alive        0.00 | 0.00 | 2.73
+    M/s with 8-11 alive       0.00 | 0.00 | 3.88
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      0 | 0 | 157
+    1-2 alive, no more before 170 | 160 | 0
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  0 | 0 | 0
+
++20 pulls 16-17: 6 parties; median | best (vd) | reference
+  seconds                     136 | 124 | 128
+    fight                     106 | 87 | 117
+    walk                      16 | 16 | 11
+    stand                     3 | 3 | 0
+    healer                    13 | 18 | 0
+  damage, M                   293 | 255 | 375
+  damage a second of fight, M 2.85 | 2.93 | 3.21
+    s with 1-1 alive          4 | 4 | 2
+    s with 2-2 alive          6 | 7 | 0
+    s with 3-4 alive          4 | 4 | 16
+    s with 5-7 alive          6 | 8 | 7
+    s with 8-11 alive         57 | 42 | 51
+    s with 12-99 alive        23 | 22 | 41
+    M/s with 1-1 alive        0.86 | 0.59 | 0.84
+    M/s with 2-2 alive        0.57 | 0.62 | 0.00
+    M/s with 3-4 alive        1.64 | 1.35 | 1.22
+    M/s with 5-7 alive        1.57 | 1.03 | 1.16
+    M/s with 8-11 alive       3.10 | 3.21 | 3.73
+    M/s with 12-99 alive      4.29 | 4.52 | 3.80
+    tail                      7 | 6 | 0
+    1-2 alive, no more before 4 | 5 | 2
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  10 | 16 | 8
+
++20 pulls 18-20: 6 parties; median | best (vf) | reference
+  seconds                     332 | 290 | 139
+    fight                     284 | 246 | 129
+    walk                      26 | 26 | 10
+    stand                     4 | 2 | 0
+    healer                    4 | 8 | 0
+    regroup                   10 | 8 | 0
+    dead, top-up              0 | 0 | 0
+  damage, M                   420 | 391 | 492
+  damage a second of fight, M 1.50 | 1.59 | 3.81
+    s with 1-1 alive          55 | 44 | 10
+    s with 2-2 alive          46 | 36 | 0
+    s with 3-4 alive          82 | 73 | 4
+    s with 5-7 alive          27 | 27 | 13
+    s with 8-11 alive         60 | 66 | 20
+    s with 12-99 alive        0 | 0 | 82
+    M/s with 1-1 alive        0.65 | 0.63 | 0.37
+    M/s with 2-2 alive        1.14 | 1.15 | 0.00
+    M/s with 3-4 alive        1.50 | 1.60 | 1.24
+    M/s with 5-7 alive        1.85 | 1.63 | 2.25
+    M/s with 8-11 alive       2.47 | 2.44 | 1.33
+    M/s with 12-99 alive      0.00 | 0.00 | 5.21
+    tail                      76 | 74 | 5
+    1-2 alive, no more before 11 | 6 | 5
+    nobody deals damage       0 | 0 | 4
+    1-3 of the 4 deal damage  34 | 44 | 6
+
++20 p20 to Sentinel: 5 parties; median | best (vf) | reference
+  seconds                     337 | 306 | 145
+    fight                     195 | 177 | 132
+    walk                      22 | 19 | 13
+    stand                     48 | 39 | 0
+    healer                    35 | 45 | 0
+    regroup                   0 | 0 | 0
+    prepull                   4 | 4 | 0
+    patrol                    2 | 0 | 0
+    dead, top-up              0 | 22 | 0
+    wipe                      0 | 0 | 0
+  damage, M                   299 | 220 | 276
+  damage a second of fight, M 1.23 | 1.24 | 2.09
+    s with 1-1 alive          31 | 13 | 7
+    s with 2-2 alive          80 | 88 | 11
+    s with 3-4 alive          46 | 33 | 27
+    s with 5-7 alive          37 | 16 | 53
+    s with 8-11 alive         32 | 27 | 34
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.57 | 0.61 | 0.48
+    M/s with 2-2 alive        0.85 | 0.85 | 0.41
+    M/s with 3-4 alive        1.24 | 0.70 | 1.39
+    M/s with 5-7 alive        1.31 | 2.49 | 2.26
+    M/s with 8-11 alive       1.58 | 2.76 | 3.28
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      51 | 62 | 16
+    1-2 alive, no more before 39 | 39 | 2
+    nobody deals damage       0 | 0 | 1
+    1-3 of the 4 deal damage  51 | 32 | 14
+
++20 Sentinel: 2 parties; median | best (ve) | reference
+  seconds                     222 | 214 | 224
+    fight                     222 | 214 | 224
+  damage, M                   146 | 144 | 382
+  damage a second of fight, M 0.66 | 0.67 | 1.71
+    s with 1-1 alive          222 | 214 | 116
+    s with 2-2 alive          0 | 0 | 11
+    s with 3-4 alive          0 | 0 | 22
+    s with 5-7 alive          0 | 0 | 75
+    s with 8-11 alive         0 | 0 | 0
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.66 | 0.67 | 0.93
+    M/s with 2-2 alive        0.00 | 0.00 | 2.46
+    M/s with 3-4 alive        0.00 | 0.00 | 1.72
+    M/s with 5-7 alive        0.00 | 0.00 | 2.78
+    M/s with 8-11 alive       0.00 | 0.00 | 0.00
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      0 | 0 | 127
+    1-2 alive, no more before 222 | 214 | 0
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  38 | 68 | 0
+
++20 after: 2 parties; median | best (ve) | reference
+  seconds                     399 | 314 | 503
+    fight                     301 | 251 | 444
+    walk                      21 | 15 | 59
+    stand                     4 | 3 | 0
+    healer                    12 | 14 | 0
+    regroup                   12 | 13 | 0
+    dead, top-up              9 | 18 | 0
+    wipe                      40 | 0 | 0
+  damage, M                   422 | 402 | 615
+  damage a second of fight, M 1.43 | 1.60 | 1.38
+    s with 1-1 alive          96 | 68 | 128
+    s with 2-2 alive          32 | 11 | 98
+    s with 3-4 alive          78 | 83 | 79
+    s with 5-7 alive          58 | 44 | 74
+    s with 8-11 alive         39 | 45 | 65
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.67 | 0.76 | 0.69
+    M/s with 2-2 alive        1.27 | 1.27 | 0.97
+    M/s with 3-4 alive        1.76 | 1.74 | 1.10
+    M/s with 5-7 alive        1.87 | 1.93 | 1.98
+    M/s with 8-11 alive       1.93 | 2.37 | 3.05
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      39 | 37 | 204
+    1-2 alive, no more before 88 | 42 | 22
+    nobody deals damage       0 | 0 | 2
+    1-3 of the 4 deal damage  34 | 8 | 24
+
++24 pulls 1-9: 6 parties; median | best (wf) | reference
+  seconds                     245 | 214 | 149
+    fight                     206 | 186 | 129
+    walk                      10 | 7 | 20
+    stand                     8 | 7 | 0
+    healer                    8 | 8 | 0
+    regroup                   7 | 6 | 0
+    patrol                    0 | 0 | 0
+    dead, top-up              0 | 0 | 0
+    wipe                      0 | 0 | 0
+  damage, M                   428 | 428 | 532
+  damage a second of fight, M 2.06 | 2.30 | 4.12
+    s with 1-1 alive          64 | 44 | 0
+    s with 2-2 alive          10 | 25 | 1
+    s with 3-4 alive          38 | 22 | 5
+    s with 5-7 alive          35 | 32 | 11
+    s with 8-11 alive         56 | 63 | 16
+    s with 12-99 alive        0 | 0 | 96
+    M/s with 1-1 alive        0.79 | 0.64 | 0.00
+    M/s with 2-2 alive        0.97 | 1.15 | 0.04
+    M/s with 3-4 alive        1.73 | 2.06 | 0.42
+    M/s with 5-7 alive        2.00 | 2.53 | 1.11
+    M/s with 8-11 alive       4.16 | 3.88 | 2.42
+    M/s with 12-99 alive      0.00 | 0.00 | 4.99
+    tail                      40 | 35 | 0
+    1-2 alive, no more before 31 | 34 | 1
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  12 | 13 | 12
+
++24 pulls 10-12: 6 parties; median | best (wc) | reference
+  seconds                     220 | 200 | 70
+    fight                     197 | 173 | 70
+    offering walk             0 | 12 | 0
+    offering stand            0 | 6 | 0
+    walk                      10 | 8 | 0
+    stand                     3 | 0 | 0
+    healer                    4 | 1 | 0
+    regroup                   0 | 0 | 0
+    patrol                    0 | 0 | 0
+    dead, top-up              0 | 0 | 0
+    wipe                      0 | 0 | 0
+  damage, M                   397 | 370 | 202
+  damage a second of fight, M 2.00 | 2.14 | 2.88
+    s with 1-1 alive          34 | 29 | 1
+    s with 2-2 alive          16 | 5 | 5
+    s with 3-4 alive          116 | 37 | 4
+    s with 5-7 alive          46 | 73 | 7
+    s with 8-11 alive         24 | 29 | 52
+    s with 12-99 alive        0 | 0 | 1
+    M/s with 1-1 alive        0.68 | 0.56 | 0.45
+    M/s with 2-2 alive        1.26 | 1.28 | 0.83
+    M/s with 3-4 alive        2.05 | 2.29 | 1.47
+    M/s with 5-7 alive        2.34 | 2.71 | 1.99
+    M/s with 8-11 alive       2.49 | 2.22 | 3.34
+    M/s with 12-99 alive      0.00 | 0.00 | 3.95
+    tail                      28 | 23 | 6
+    1-2 alive, no more before 6 | 11 | 0
+    nobody deals damage       0 | 8 | 0
+    1-3 of the 4 deal damage  11 | 10 | 0
+
++24 p12 to Hoardmonger: 6 parties; median | best (wa) | reference
+  seconds                     616 | 437 | 51
+    fight                     382 | 271 | 35
+    offering walk             18 | 23 | 0
+    offering stand            17 | 46 | 0
+    walk                      23 | 16 | 16
+    stand                     53 | 26 | 0
+    healer                    32 | 31 | 0
+    regroup                   13 | 19 | 0
+    prepull                   5 | 5 | 0
+    patrol                    0 | 0 | 0
+    dead, top-up              8 | 0 | 0
+    wipe                      0 | 0 | 0
+  damage, M                   498 | 420 | 32
+  damage a second of fight, M 1.34 | 1.55 | 0.93
+    s with 1-1 alive          134 | 125 | 0
+    s with 2-2 alive          56 | 51 | 1
+    s with 3-4 alive          118 | 26 | 2
+    s with 5-7 alive          24 | 26 | 5
+    s with 8-11 alive         0 | 43 | 27
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.81 | 0.92 | 0.00
+    M/s with 2-2 alive        1.38 | 1.40 | 0.06
+    M/s with 3-4 alive        1.57 | 1.02 | 0.02
+    M/s with 5-7 alive        1.91 | 2.99 | 0.15
+    M/s with 8-11 alive       0.00 | 3.02 | 1.17
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      92 | 27 | 0
+    1-2 alive, no more before 116 | 149 | 1
+    nobody deals damage       1 | 0 | 0
+    1-3 of the 4 deal damage  62 | 39 | 21
+
++24 Hoardmonger: 5 parties; median | best (wb) | reference
+  seconds                     249 | 248 | 237
+    fight                     249 | 248 | 237
+  damage, M                   194 | 193 | 366
+  damage a second of fight, M 0.78 | 0.78 | 1.54
+    s with 1-1 alive          249 | 248 | 116
+    s with 2-2 alive          0 | 0 | 41
+    s with 3-4 alive          0 | 0 | 8
+    s with 5-7 alive          0 | 0 | 64
+    s with 8-11 alive         0 | 0 | 8
+    s with 12-99 alive        0 | 0 | 0
+    M/s with 1-1 alive        0.78 | 0.78 | 0.81
+    M/s with 2-2 alive        0.00 | 0.00 | 1.36
+    M/s with 3-4 alive        0.00 | 0.00 | 1.20
+    M/s with 5-7 alive        0.00 | 0.00 | 2.73
+    M/s with 8-11 alive       0.00 | 0.00 | 3.88
+    M/s with 12-99 alive      0.00 | 0.00 | 0.00
+    tail                      0 | 0 | 157
+    1-2 alive, no more before 249 | 248 | 0
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  0 | 0 | 0
+
++24 pulls 16-17: 5 parties; median | best (wb) | reference
+  seconds                     181 | 156 | 128
+    fight                     140 | 121 | 117
+    walk                      15 | 13 | 11
+    stand                     4 | 6 | 0
+    healer                    16 | 16 | 0
+    dead, top-up              0 | 0 | 0
+    wipe                      0 | 0 | 0
+  damage, M                   425 | 374 | 375
+  damage a second of fight, M 3.09 | 3.09 | 3.21
+    s with 1-1 alive          2 | 2 | 2
+    s with 2-2 alive          12 | 24 | 0
+    s with 3-4 alive          6 | 4 | 16
+    s with 5-7 alive          17 | 9 | 7
+    s with 8-11 alive         78 | 56 | 51
+    s with 12-99 alive        21 | 26 | 41
+    M/s with 1-1 alive        0.40 | 0.40 | 0.84
+    M/s with 2-2 alive        1.13 | 1.26 | 0.00
+    M/s with 3-4 alive        1.90 | 1.90 | 1.22
+    M/s with 5-7 alive        1.48 | 1.34 | 1.16
+    M/s with 8-11 alive       3.46 | 3.68 | 3.73
+    M/s with 12-99 alive      4.38 | 4.51 | 3.80
+    tail                      9 | 19 | 0
+    1-2 alive, no more before 7 | 7 | 2
+    nobody deals damage       0 | 0 | 0
+    1-3 of the 4 deal damage  8 | 8 | 8
+
++24 pulls 18-20: 5 parties; median | best (wc) | reference
+  seconds                     481 | 436 | 139
+    fight                     432 | 390 | 129
+    walk                      25 | 23 | 10
+    stand                     4 | 3 | 0
+    healer                    7 | 7 | 0
+    regroup                   8 | 13 | 0
+    dead, top-up              0 | 0 | 0
+    wipe                      0 | 0 | 0
+  damage, M                   627 | 620 | 492
+  damage a second of fight, M 1.48 | 1.59 | 3.81
+    s with 1-1 alive          82 | 82 | 10
+    s with 2-2 alive          75 | 53 | 0
+    s with 3-4 alive          162 | 136 | 4
+    s with 5-7 alive          68 | 93 | 13
+    s with 8-11 alive         26 | 26 | 20
+    s with 12-99 alive        0 | 0 | 82
+    M/s with 1-1 alive        0.69 | 0.68 | 0.37
+    M/s with 2-2 alive        0.99 | 1.27 | 0.00
+    M/s with 3-4 alive        1.50 | 1.68 | 1.24
+    M/s with 5-7 alive        2.24 | 2.27 | 2.25
+    M/s with 8-11 alive       1.42 | 2.23 | 1.33
+    M/s with 12-99 alive      0.00 | 0.00 | 5.21
+    tail                      83 | 68 | 5
+    1-2 alive, no more before 67 | 67 | 5
+    nobody deals damage       0 | 0 | 4
+    1-3 of the 4 deal damage  27 | 27 | 6
+
++24 p20 to Sentinel: no party finished it
+
++24 Sentinel: no party finished it
+
++24 after: no party finished it

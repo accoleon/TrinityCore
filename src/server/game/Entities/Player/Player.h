@@ -30,6 +30,7 @@
 #include "ItemDefines.h"
 #include "ItemEnchantmentMgr.h"
 #include "ItemPackets.h"
+#include "LeechRules.h"
 #include "MapReference.h"
 #include "MirrorTimer.h"
 #include "PetDefines.h"
@@ -2327,10 +2328,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void UpdateAllRatings();
         void UpdateMastery();
         void UpdateVersatilityDamageDone();
-        // Leech: the percent of damage and healing done that heals the player (rating plus SPELL_AURA_MOD_LEECH)
+        // Leech: the percent of damage and of healing on others that heals the player (rating plus SPELL_AURA_MOD_LEECH)
         float GetLeechPct() const;
         void UpdateLeech();
-        void HandleLeech(uint32 amount, SpellInfo const* source);
+        void HandleLeech(uint32 amount);
+        void PulseLeech(uint32 diff);
         void UpdateHealingDonePercentMod();
         bool CanUseMastery() const;
 
@@ -3007,14 +3009,14 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         /// The *dungeon entrance* of the map this player stands on, or nothing when it
         /// cannot be resolved. The point a party comes in through, not the map's graveyard:
-        /// first, for a member of a dungeon finder group whose run is on this map, the run's
+        /// first, in a dungeon that is no raid, the checkpoint its instance script set
+        /// (`InstanceScript::GetEntranceLocation`, a `world_safe_locs` id); then, for a member of
+        /// a dungeon finder group whose run is on this map, the run's
         /// own port-in point (`LFGDungeonData` x/y/z/o, the target `LFGMgr::TeleportPlayer`
         /// sends the group to: `lfg_dungeon_template`, else the map's entrance areatrigger),
         /// so a raid finder wing revives at the wing's start and not at the raid's front door;
         /// then the areatrigger that teleports into the map (`areatrigger_teleport`'s port
-        /// location); then the instance lock's own entrance (`GetInstanceEntrance`). The
-        /// instance script's `GetEntranceLocation()` is not consulted: it is a
-        /// `world_safe_locs` id that nothing in this tree's scripts sets. Nothing on a
+        /// location); then the instance lock's own entrance (`GetInstanceEntrance`). Nothing on a
         /// non-dungeon map.
         Optional<TeleportLocation> GetDungeonEntrance() const;
 
@@ -3334,6 +3336,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         GuidList WhisperList;
         TimePoint m_regenInterruptTimestamp;
         uint32 m_regenTimerCount;
+        LeechRules::Pulse m_leechPulse;
         float m_healthFraction;
         std::array<float, MAX_POWERS_PER_CLASS> m_powerFraction;
         uint32 m_contestedPvPTimer;

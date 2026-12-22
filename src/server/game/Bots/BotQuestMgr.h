@@ -26,6 +26,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include "QuestDef.h"
 #include <atomic>
 #include <functional>
 #include <map>

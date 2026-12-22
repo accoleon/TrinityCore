@@ -22,6 +22,7 @@
 #include "BotCarryOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotKeystoneOrders.h"
+#include "BotPaceOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
@@ -70,10 +71,22 @@ namespace
     constexpr uint32 BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS = 500;
     // The run's preparation lanes: the keystone start and the guide boons.
     constexpr uint32 BOT_INSTANCE_KEYSTONE_PLAN_INTERVAL_MS = 200;
+    constexpr uint32 BOT_INSTANCE_PACE_PLAN_INTERVAL_MS = 500;
     constexpr uint32 BOT_INSTANCE_BOON_PLAN_INTERVAL_MS = 250;
+    /// How often the dungeon gate lane ends its uses and drops its records (it decides on the puller's tick).
+    constexpr uint32 BOT_INSTANCE_GATE_PLAN_INTERVAL_MS = 500;
+    constexpr uint32 BOT_INSTANCE_HOLD_PLAN_INTERVAL_MS = 200;
+    constexpr uint32 BOT_INSTANCE_FORCES_PLAN_INTERVAL_MS = 1000;
     constexpr uint32 BOT_INSTANCE_PULL_WALK_PLAN_INTERVAL_MS = 100;
+    constexpr uint32 BOT_INSTANCE_PULL_CHAIN_PLAN_INTERVAL_MS = 200;
     // The recovery lane: a corpse's call, the run-back and the regroup move at walking pace.
     constexpr uint32 BOT_INSTANCE_RECOVERY_PLAN_INTERVAL_MS = 500;
+    /// How often the preparation lane closes and drops its records (its decisions are made on the members' ticks).
+    constexpr uint32 BOT_INSTANCE_PREP_PLAN_INTERVAL_MS = 500;
+    /// How often the crossing lane drops its closed records (it decides on the members' ticks).
+    constexpr uint32 BOT_INSTANCE_CROSS_PLAN_INTERVAL_MS = 500;
+    // The shelter lane: the hazard's phase and the members' spots.
+    constexpr uint32 BOT_INSTANCE_SHELTER_PLAN_INTERVAL_MS = 100;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -333,6 +346,8 @@ ObjectGuid BotInstanceController::RemoveMember(ObjectGuid bot)
     if (member == BotRun.end())
         return ObjectGuid::Empty;
 
+    // The bot's crossing ends with its place: a hop left behind would hold its follow in every later run.
+    BotCrossOrders::Forget(*this, bot);
     ObjectGuid const group = member->second;
     BotRun.erase(member);
     Registry().UnindexBot(bot, _instanceId);
@@ -355,7 +370,11 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
     // The group's run is keyed by the group, not the instance: a group whose run lives on another instance's
     // controller (the party moved) takes its run, its members' places included, with it.
     std::optional<Run> moved;
-    std::vector<ObjectGuid> movedMembers;
+    std::optional<BotPrepOrders::Party> movedPrep;
+    std::optional<BotGateOrders::Party> movedGate;
+    std::optional<BotPullerOrders::Party> movedPuller;
+    std::optional<BotCrossOrders::Party> movedCross;
+    std::vector<std::pair<ObjectGuid, BotCrossOrders::Member>> movedMembers;
     if (std::shared_ptr<BotInstanceController> const other = registry.FindForGroup(groupGuid);
         other && other->_instanceId != instanceId)
     {
@@ -367,12 +386,20 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
             {
                 moved.emplace(std::move(run->second));
                 other->Runs.erase(run);
+                if (auto prep = other->_prepState.Parties.extract(groupGuid))
+                    movedPrep.emplace(std::move(prep.mapped()));
+                if (auto gate = other->_gateState.Parties.extract(groupGuid))
+                    movedGate.emplace(std::move(gate.mapped()));
+                if (auto puller = other->_pullerState.Parties.extract(groupGuid))
+                    movedPuller.emplace(std::move(puller.mapped()));
+                if (auto cross = other->_crossState.Parties.extract(groupGuid))
+                    movedCross.emplace(std::move(cross.mapped()));
                 registry.UnindexGroup(groupGuid, other->_instanceId);
                 for (std::map<ObjectGuid, ObjectGuid>::iterator member = other->BotRun.begin(); member != other->BotRun.end();)
                 {
                     if (member->second == groupGuid)
                     {
-                        movedMembers.push_back(member->first);
+                        movedMembers.emplace_back(member->first, BotCrossOrders::Take(*other, member->first));
                         registry.UnindexBot(member->first, other->_instanceId);
                         member = other->BotRun.erase(member);
                     }
@@ -413,9 +440,20 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
     if (moved)
     {
         controller->Runs.emplace(groupGuid, std::move(*moved));
+        if (movedPrep)
+            controller->_prepState.Parties.insert_or_assign(groupGuid, std::move(*movedPrep));
+        if (movedGate)
+            controller->_gateState.Parties.insert_or_assign(groupGuid, std::move(*movedGate));
+        if (movedPuller)
+            controller->_pullerState.Parties.insert_or_assign(groupGuid, std::move(*movedPuller));
+        if (movedCross)
+            controller->_crossState.Parties.insert_or_assign(groupGuid, *movedCross);
         registry.IndexGroup(groupGuid, instanceId);
-        for (ObjectGuid const& member : movedMembers)
+        for (auto& [member, crossing] : movedMembers)
+        {
             controller->AddMember(member, groupGuid);
+            controller->_crossState.Members.insert_or_assign(member, std::move(crossing));
+        }
     }
 
     std::map<ObjectGuid, Run>::iterator it = controller->Runs.find(groupGuid);
@@ -434,10 +472,6 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
 
 void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
 {
-    // Before the membership early return on purpose: a member `EndRun` has already dropped still needs its nav
-    // state dropped, and its later `LeaveRun` (if any) finds nothing to do. This is the call that reaches it.
-    sBotDungeonMgr->ClearNavState(guid);
-
     std::shared_ptr<BotInstanceController> const controller = Registry().FindForBot(guid);
     if (!controller)
         return;
@@ -506,9 +540,8 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
     {
         if (it->second == groupGuid)
         {
-            // The run ends under its members: each one keeps its place only until here, so drop their nav state
-            // with it (a hop in flight when the run ended would otherwise outlive the run).
-            sBotDungeonMgr->ClearNavState(it->first);
+            // The run ends under its members: a hop in flight ends with it.
+            BotCrossOrders::Forget(*this, it->first);
             registry.UnindexBot(it->first, _instanceId);
             it = BotRun.erase(it);
         }
@@ -517,6 +550,13 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
     }
 
     Runs.erase(groupGuid);
+    _prepState.Parties.erase(groupGuid);
+    _gateState.Parties.erase(groupGuid);
+    _pullerState.Parties.erase(groupGuid);
+    _forcesState.Parties.erase(groupGuid);
+    _crossState.Parties.erase(groupGuid);
+    _resourceBoard.Lust.Schedules.erase(groupGuid);
+    _resourceBoard.Lust.KeystonePulls.erase(groupGuid);
     registry.UnindexGroup(groupGuid, _instanceId);
 
     // A group a stage file formed is the stage's only until its run ends.
@@ -637,11 +677,34 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         _keystoneLastPlanMs = now;
         BotKeystoneOrders::Plan(*this, map);
     }
+    if (map && getMSTimeDiff(_paceLastPlanMs, now) >= BOT_INSTANCE_PACE_PLAN_INTERVAL_MS)
+    {
+        _paceLastPlanMs = now;
+        BotPaceOrders::Plan(*this, map);
+    }
     if (map && getMSTimeDiff(_boonLastPlanMs, now) >= BOT_INSTANCE_BOON_PLAN_INTERVAL_MS)
     {
         _boonLastPlanMs = now;
         BotBoonOrders::Plan(*this, map);
     }
+    if (map && getMSTimeDiff(_holdState.LastPlanMs, now) >= BOT_INSTANCE_HOLD_PLAN_INTERVAL_MS)
+    {
+        _holdState.LastPlanMs = now;
+        BotHoldOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_gateState.LastPlanMs, now) >= BOT_INSTANCE_GATE_PLAN_INTERVAL_MS)
+    {
+        _gateState.LastPlanMs = now;
+        BotGateOrders::Plan(*this, map);
+    }
+    // The enemy forces lane settles the run's route before the pulls are planned from it.
+    if (map && getMSTimeDiff(_forcesState.LastPlanMs, now) >= BOT_INSTANCE_FORCES_PLAN_INTERVAL_MS)
+    {
+        _forcesState.LastPlanMs = now;
+        BotForcesOrders::Plan(*this, map);
+    }
+    if (map)
+        BotPullerOrders::Plan(*this, map);
     // The carry lane decides what waits for a carry boss before the pull walk plans round it (it throttles itself).
     if (map)
         BotCarryOrders::Plan(*this, map);
@@ -653,10 +716,30 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         _pullWalkLastPlanMs = now;
         BotPullApproachOrders::Plan(*this, map);
     }
+    if (map && getMSTimeDiff(_pullChainState.LastPlanMs, now) >= BOT_INSTANCE_PULL_CHAIN_PLAN_INTERVAL_MS)
+    {
+        _pullChainState.LastPlanMs = now;
+        BotPullChainOrders::Plan(*this, map);
+    }
     if (map && getMSTimeDiff(_recoveryLastPlanMs, now) >= BOT_INSTANCE_RECOVERY_PLAN_INTERVAL_MS)
     {
         _recoveryLastPlanMs = now;
         BotRecoveryOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_prepState.LastPlanMs, now) >= BOT_INSTANCE_PREP_PLAN_INTERVAL_MS)
+    {
+        _prepState.LastPlanMs = now;
+        BotPrepOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_shelterState.LastPlanMs, now) >= BOT_INSTANCE_SHELTER_PLAN_INTERVAL_MS)
+    {
+        _shelterState.LastPlanMs = now;
+        BotShelterOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_crossState.LastPlanMs, now) >= BOT_INSTANCE_CROSS_PLAN_INTERVAL_MS)
+    {
+        _crossState.LastPlanMs = now;
+        BotCrossOrders::Plan(*this, map);
     }
     if (map)
         UpdateChat(map, now);
@@ -952,9 +1035,9 @@ std::size_t BotInstanceRegistry::CountBot(ObjectGuid bot) const
     return _botInstance.count(bot);
 }
 
-std::size_t BotInstanceController::CountBotState(ObjectGuid /*guid*/, std::size_t& kept) const
+std::size_t BotInstanceController::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     std::lock_guard<std::recursive_mutex> lock(_mutex);
     kept = _chatParties.size();
-    return 0;
+    return _crossState.Members.count(guid);
 }

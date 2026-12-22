@@ -1,0 +1,51 @@
+k a second, bins of 10 s; lowest health seen at a hit (percent) tank/others
+   s  alive          tank  stagger tick        others     staggered   absorb tank absorb others     self tank   self others      ext tank    ext others        healer      overheal low t/o
+  20    8.8            81            35            46           121             0             4             8             3            21             0            21             6 56/76
+  30   17.5           292           105           325           927           118            91           241           186            79           114           288            67 55/23
+  40   17.2           418           130           671          1275           127           125           285           546            41           148           469           122 56/20
+  50   13.8           608           267           272          1614           214            43           506           254            96            47           343           143 24/39
+  60   12.7           456           206           373           733             6            31           310           159           134           221           400           353 58/64
+  70   13.0           402           162           434           778            80            15           283           189            75           239           401           111 46/49
+  80   13.0           466           208           417           973           172             7           370           256            81            98           266            24 38/35
+  90   11.8           630           285           479          1165            82             7           391           259           100           222           370            89 20/38
+ 100    7.0           394           236           531           530            75            10           331           285            86           203           411            33 30/24
+ 110    5.3            83            83           160             0             0            33            52            77            11           161           168            33 84/40
+ 120   14.1           262            98            43           709            76             6           200            41           111            45           155            61 15/77
+ 130   16.3           451           211           440           767            41            56           295           304            51           116           242            15 36/46
+ 140   14.6           572           251           111          1564           240             6           394            86           126            45           180            91 44/56
+ 150    9.6           407           262            18           399             5             6           230            18           103             1           121           132 51/82
+ 160    9.3           392           151           465           718           215           177           295           299           159           258           467            64 48/8
+ 170    9.1           546           197            45           922             9             8           227            59           279            33           249           144 50/70
+ 180   10.0           324           114           415           471            13            14           232           161            97           140           278            78 61/37
+ 190    8.8           394           145           212           756            65             1           234           156            87           152           280           106 56/40
+ 200    6.1           304           156            23           571           104             1           193            34           152             1           174            77 40/78
+ 210    2.0           219           141            25           256            40             0           181             7            25            18            26            43 61/76
+ 220    0.0            20            20             0             0             0             0             2             0             9             0             9             4 100/100
+ 230    2.0             0             0             0             0             0             0             0             0             3             0             3             1 100/100
+       mean           359           161           256           709            78            30           245           157            90           105           248            83
+first stand 60-149 s external healing mean 238 k; best windows {5: 478, 10: 420, 20: 343, 40: 308}
+second 115-219 s external healing mean 215 k; best windows {5: 574, 10: 488, 20: 365, 40: 301}
+
+ext on tank: 90k a second
+  Healing Wave 77472 13.3; Chain Heal 1064 13.1; Healing Stream Totem 52042 10.5; Earth Shield 379 8.9; Healing Tide 114942 6.8; Riptide 61295 6.7; Healing Rain 73921 5.4; Spirit Link 98021 4.0; Earthliving Weapon 382024 3.7; Stormstream Totem 1267745 3.5; Unleash Life 73685 3.2; Wild Growth 48438 2.7; Ancestral Awakening 382311 2.5; Tidewaters 462425 1.8
+
+self on tank: 245k a second
+  Celestial Fortune 216521 57.3; Vital Flame 1263408 50.9; Gai Plin's Imperial Brew 383701 50.8; Leech 143924 31.7; Gift of the Ox 124507 27.8; Refreshing Drink 1265145 14.2; Chi Transfer 1272454 5.3; Concentrated Silvermoon Health Potion 1295247 2.9; Chi Burst 130654 1.8; Harmonic Surge 1271045 1.5; Rune of Self-Mending 1287908 0.4; Expel Harm 322101 0.3
+
+ext on others: 105k a second
+  Refreshing Drink 1265145 16.6; Chain Heal 1064 16.0; Healing Wave 77472 14.2; Healing Stream Totem 52042 10.6; Healing Rain 73921 7.0; Riptide 61295 6.3; Healing Tide 114942 5.7; Stormstream Totem 1267745 5.2; Stormswell 1268684 3.4; Chi Burst 130654 3.2; Ancestral Awakening 382311 3.1; Earthliving Weapon 382024 2.8; Harmonic Surge 1271045 2.5; Unleash Life 73685 1.9
+
+self on others: 157k a second
+  Leech 143924 46.3; Fueled by Violence 383104 19.1; Healing Wave 77472 12.0; Chain Heal 1064 10.8; Riptide 61295 9.5; Healing Stream Totem 52042 7.5; Ancestral Awakening 382311 6.7; Healing Rain 73921 5.6; Stormstream Totem 1267745 4.2; Nature's Guardian 31616 4.1; Death Drive 445630 3.5; Healing Tide 114942 3.2; Earth Shield 379 3.2; Frenzied Regeneration 22842 3.1
+
+absorb on others: 30k a second
+  Soulcoil Barrier 1307578 15.2; Condensation 1300642 6.3; Matted Fur 385787 2.8; Danger Sense 1267220 2.5; Wind Barrier 457387 1.8; Defensive Stance 386208 1.3
+
+absorb on tank: 78k a second
+  Celestial Infusion 1241059 37.7; Elixir of Determination 455179 27.7; Condensation 1300642 5.0; Soulcoil Barrier 1307578 4.9; Yu'lon's Grace 414143 2.9
+
+lost by tank: 359k a second
+  Monksea: Stagger 124255 161.0; Thornclaw Gatherer: Melee 1 71.4; Territorial Matriarch: Melee 1 60.0; Keen-Eyed Striker: Melee 1 22.6; Spirit of Hunger: Melee 1 13.0; Earthwhisper Tender: Melee 1 11.8; Curious Yearling: Melee 1 8.3; Spirit of Hunger: Feast of Misery 1238725 7.2; Thornclaw Gatherer: Rotten Ground 1297701 2.0; Earthwhisper Tender: Earth Bolt 1241214 1.6; Environment: Falling 3 0.0
+
+lost by others: 256k a second
+  Keen-Eyed Striker: Razor Dive 1238439 131.7; Spirit of Hunger: Feast of Misery 1238725 64.0; Thornclaw Gatherer: Rotten Supplies 1297699 47.9; Thornclaw Gatherer: Rotten Ground 1297701 12.5; Starvation Effigy: Insatiable Hunger 1238801 0.0

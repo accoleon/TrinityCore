@@ -1,0 +1,40 @@
+before +20: 70 decisions after the first; forced 15 -> 0, at 0 s 13 -> 0; creatures chosen 475 -> 800 of 824; second gather (recorded -> replayed of ceiling) ta:5->18/18 tc:2->15/15 td:2->15/15 te:14->16/16 tb:13->18/18 tf:13->18/18
+before +24: 28 decisions after the first; forced 18 -> 3, at 0 s 18 -> 0; creatures chosen 121 -> 209 of 303; second gather (recorded -> replayed of ceiling) ua:5->5/5 ud:5->17/18 uf:2->10/10 ub:5->8/18 uc:5->13/18 ue:5->8/18
+now +20: 70 decisions after the first; forced 15 -> 0, at 0 s 13 -> 0; creatures chosen 475 -> 800 of 824; second gather (recorded -> replayed of ceiling) ta:5->18/18 tc:2->15/15 td:2->15/15 te:14->16/16 tb:13->18/18 tf:13->18/18
+now +24: 28 decisions after the first; forced 18 -> 1, at 0 s 18 -> 0; creatures chosen 121 -> 230 of 303; second gather (recorded -> replayed of ceiling) ua:5->5/5 ud:5->13/18 uf:2->10/10 ub:5->13/18 uc:5->13/18 ue:5->13/18
+learned drops at the end, k: {'Matriarch +20': 222, 'Matriarch +24': 379, 'Yearling +20': 130, 'Yearling +24': 133, 'Gatherer +20': 390, 'Gatherer +24': 533, 'Tender +20': 360, 'Tender +24': 464, 'Striker +20': 384, 'Striker +24': 499, 'berry Striker +20': 326, 'berry Striker +24': 486, 'Spirit +20': 552, 'Spirit +24': 808}
++24 (and what died in the 120 s after the recorded choice): party, second, recorded, before, now, of; a Spirit in the gather now
+   ua     18 s  recorded 16  before 16  now  9  of 17; -; deaths 2; now 2:38.0/-1.0 4:54.0/-1.0 6:76.5/-1.0 9:98.0/-1.0 14:126.5/39.5
+   ub     16 s  recorded 16  before 16  now  9  of 17; -; deaths 10; now 2:38.0/-1.0 4:54.0/-1.0 6:76.5/-1.0 9:98.0/-1.0 14:126.5/39.5
+   uc     18 s  recorded 16  before 16  now  9  of 17; -; deaths 10; now 2:38.0/-1.0 4:54.0/-1.0 6:76.5/-1.0 9:98.0/-1.0 14:126.5/39.5
+   ua    141 s  recorded  5  before  5  now  5  of 5; -; deaths 0; now 2:99.0/-1.0 5:124.0/-1.0
+   ud     18 s  recorded 16  before 16  now  9  of 17; -; deaths 1; now 2:38.0/-1.0 4:54.0/-1.0 6:76.5/-1.0 9:98.0/-1.0 14:126.5/39.5
+   ue     15 s  recorded 16  before 16  now  9  of 17; -; deaths 14; now 2:38.0/-1.0 4:54.0/-1.0 6:76.5/-1.0 9:98.0/-1.0 14:126.5/39.5
+   uf     16 s  recorded  4  before 16  now 14  of 17; -; deaths 0; now 2:38.0/-1.0 4:54.0/-1.0 6:76.5/-1.0 9:98.0/-1.0 14:126.5/-1.0 16:143.0/47.5
+   ua    274 s  recorded 13  before 13  now 13  of 18; Spirit; deaths 1; now 5:53.5/-1.0 8:82.5/-1.0 13:94.5/-1.0 17:138.0/41.0
+   ud    184 s  recorded  5  before 17  now 13  of 18; Spirit; deaths 0; now 5:68.0/-1.0 8:87.0/-1.0 13:96.5/-1.0 17:142.0/46.5
+   uf    138 s  recorded  2  before 10  now 10  of 10; -; deaths 1; now 2:58.5/-1.0 5:75.0/-1.0 10:102.0/-1.0
+   ub    320 s  recorded  5  before  8  now 13  of 18; Spirit; deaths 0; now 5:83.0/-1.0 8:117.0/-1.0 13:130.0/-1.0 17:241.5/46.5
+   uf    188 s  recorded  3  before  8  now  8  of 8; -; deaths 1; now 3:48.5/-1.0 8:84.5/-1.0
+   ud    286 s  recorded  3  before  8  now  8  of 13; Spirit; deaths 0; now 3:79.0/-1.0 8:81.0/-1.0 12:111.5/49.0
+   ub    378 s  recorded  3  before  3 forced  now  8  of 13; Spirit; deaths 0; now 3:93.5/-1.0 8:101.0/-1.0 12:142.5/49.0
+   uc    340 s  recorded  5  before 13  now 13  of 18; Spirit; deaths 0; now 5:69.0/-1.0 8:93.5/-1.0 13:103.0/-1.0 17:160.0/46.5
+   uc    406 s  recorded  3  before  8  now  8  of 13; Spirit; deaths 0; now 3:74.5/-1.0 8:78.0/-1.0 12:107.5/49.0
+   ud    371 s  recorded  5  before  9  now 10  of 10; Spirit; deaths 0; now 5:42.5/-1.0 9:71.0/-1.0 10:93.5/-1.0
+   ue    338 s  recorded  5  before  8  now 13  of 18; Spirit; deaths 1; now 5:77.0/-1.0 8:110.5/-1.0 13:125.0/-1.0 17:238.5/46.5
+   ub    471 s  recorded  5  before  9  now  9  of 10; -; deaths 0; now 5:45.5/-1.0 9:83.0/-1.0 10:110.5/18.0
+   uf    325 s  recorded  5  before 13  now 13  of 18; Spirit; deaths 0; now 5:62.5/-1.0 8:96.5/-1.0 13:110.0/-1.0 17:184.0/46.5
+   uf    326 s  recorded  5  before 13  now 13  of 18; Spirit; deaths 0; now 5:62.0/-1.0 8:96.5/-1.0 13:110.0/-1.0 17:184.0/46.5
+   ud    419 s  recorded  4  before  5  now  5  of 5; Spirit; deaths 0; now 4:61.0/-1.0 5:76.5/-1.0
+   ua    562 s  recorded  4  before  5  now  5  of 5; Spirit; deaths 0; now 4:74.5/-1.0 5:88.5/-1.0
+   ub    516 s  recorded  4  before  5  now  5  of 5; Spirit; deaths 0; now 4:74.0/-1.0 5:95.0/-1.0
+   uc    487 s  recorded  5  before 10  now 10  of 10; Spirit; deaths 0; now 5:41.0/-1.0 9:69.0/-1.0 10:91.5/-1.0
+   ue    441 s  recorded  5  before  3 forced  now  8  of 13; Spirit; deaths 0; now 3:72.5/-1.0 8:86.5/-1.0 12:127.5/48.5
+   uc    529 s  recorded  1  before  5  now  5  of 5; Spirit; deaths 1; now 4:61.5/-1.0 5:79.5/-1.0
+   uc    562 s  recorded  4  before  5  now  5  of 5; Spirit; deaths 1; now 4:64.5/-1.0 5:79.5/-1.0
+   ue    491 s  recorded  3  before  3  now  3  of 8; Spirit; deaths 0; now 3:81.0/-1.0 7:112.0/42.5
+   uf    468 s  recorded  5  before  8  now 12  of 13; Spirit; deaths 2; now 3:75.5/-1.0 8:89.0/-1.0 12:130.0/-1.0 13:161.5/28.5
+   uf    485 s  recorded  4  before  4  now  4  of 13; -; deaths 2; now 4:70.0/-1.0 7:109.0/46.5
+   ue    578 s  recorded  4  before  5  now  5  of 5; Spirit; deaths 0; now 4:69.0/-1.0 5:88.0/-1.0
+   uf    830 s  recorded  3  before  3 forced  now  3 forced  of 4; Spirit; deaths 1; now 3:77.5/6.0 4:102.5/6.0
+   uf    938 s  recorded  3  before  3  now  3  of 4; Spirit; deaths 0; now 3:76.0/-1.0 4:101.5/17.0

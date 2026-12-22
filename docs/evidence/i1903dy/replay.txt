@@ -1,0 +1,12 @@
+i1903dd, df, dn
+  as logged                                                  spikes 1956 deaths 119 -> 119  lowest health median 0.42 p10 0.12  {}
+  Spell Reflection at each Feast                             spikes 1956 deaths 119 -> 107  lowest health median 0.47 p10 0.17  {'reflect': 467}
+  Soulcoiler Ritual Vessel ahead of a Feast, 120 s cooldown  spikes 1956 deaths 119 -> 100  lowest health median 0.47 p10 0.16  {}
+  one own defensive per Feast when ready                     spikes 1956 deaths 119 -> 81  lowest health median 0.58 p10 0.21  {'Druid': 288, 'Shaman': 173, 'Rogue': 391, 'Warrior': 159}
+  all three                                                  spikes 1956 deaths 119 -> 66  lowest health median 0.66 p10 0.29  {'Druid': 288, 'Shaman': 173, 'reflect': 467, 'Rogue': 391, 'Warrior': 159}
+i1903dn (the current projection)
+  as logged                                                  spikes 112 deaths 7 -> 7  lowest health median 0.43 p10 0.16  {}
+  Spell Reflection at each Feast                             spikes 112 deaths 7 -> 7  lowest health median 0.48 p10 0.19  {'reflect': 26}
+  Soulcoiler Ritual Vessel ahead of a Feast, 120 s cooldown  spikes 112 deaths 7 -> 5  lowest health median 0.48 p10 0.2  {}
+  one own defensive per Feast when ready                     spikes 112 deaths 7 -> 5  lowest health median 0.59 p10 0.21  {'Warrior': 11, 'Shaman': 11, 'Druid': 13, 'Rogue': 17}
+  all three                                                  spikes 112 deaths 7 -> 4  lowest health median 0.65 p10 0.3  {'reflect': 26, 'Warrior': 11, 'Shaman': 11, 'Druid': 13, 'Rogue': 17}

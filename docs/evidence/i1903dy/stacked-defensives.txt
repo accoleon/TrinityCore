@@ -1,0 +1,17 @@
+dd3                      n   94 ticks 5 raw 0.9 abs 0.0 (mean 0.02) Feast loss 0.84 other loss 0.0 (mean 0.09 p90 0.35) healed 0.55 (mean 0.58) hp0 0.93 (p10 0.69) min 0.38 (p10 0.0) maxhp 0.85 dead 0.181
+dd5                      n  890 ticks 5 raw 1.0 abs 0.0 (mean 0.01) Feast loss 0.98 other loss 0.0 (mean 0.02 p90 0.0) healed 0.66 (mean 0.64) hp0 1.0 (p10 0.85) min 0.43 (p10 0.15) maxhp 0.91 dead 0.049
+df2                      n  511 ticks 5 raw 0.99 abs 0.0 (mean 0.01) Feast loss 0.97 other loss 0.0 (mean 0.01 p90 0.0) healed 0.67 (mean 0.66) hp0 1.0 (p10 0.85) min 0.41 (p10 0.15) maxhp 0.86 dead 0.043
+df3                      n  381 ticks 5 raw 0.97 abs 0.0 (mean 0.02) Feast loss 0.94 other loss 0.0 (mean 0.02 p90 0.0) healed 0.67 (mean 0.65) hp0 1.0 (p10 0.77) min 0.42 (p10 0.12) maxhp 0.86 dead 0.081
+dn3                      n  116 ticks 5 raw 0.96 abs 0.0 (mean 0.03) Feast loss 0.91 other loss 0.0 (mean 0.07 p90 0.21) healed 0.62 (mean 0.61) hp0 1.0 (p10 0.85) min 0.45 (p10 0.12) maxhp 0.85 dead 0.06
+('dd', 'df')
+  Monk [('none', 554, 12)]
+  Druid [('none', 245, 25), ('Bark', 115, 3), ('SI+', 60, 0), ('Bark+', 55, 0), ('Bark|SI+', 6, 0), ('Bark|SI', 4, 0), ('SI', 4, 0)]
+  Shaman [('none', 348, 19), ('Astral', 107, 2), ('Astral+', 55, 0)]
+  Warrior [('none', 298, 25), ('DbtS', 112, 4), ('DbtS+', 32, 0), ('Reflect', 8, 2), ('DbtS|Reflect', 3, 1)]
+  Rogue [('Feint+', 209, 20), ('none', 97, 4), ('Cloak|Evasion', 40, 0), ('Evasion', 19, 0), ('Cloak+', 13, 0), ('Cloak+|Evasion+', 13, 0), ('Feint', 9, 7), ('Evasion|Feint+', 8, 1), ('Cloak', 6, 0), ('Evasion+', 3, 0), ('Cloak|Evasion|Feint', 2, 0), ('Cloak+|Evasion+|Feint+', 2, 0)]
+('dn',)
+  Monk [('none', 31, 1)]
+  Warrior [('none', 24, 3), ('DbtS', 2, 0)]
+  Shaman [('none', 24, 1), ('Astral', 5, 0), ('Astral+', 3, 0)]
+  Druid [('none', 14, 1), ('Bark', 9, 1), ('SI', 6, 0)]
+  Rogue [('Feint', 11, 0), ('Feint|Feint+', 5, 0), ('Cloak|Evasion|Feint', 3, 0), ('Feint+', 3, 0), ('none', 2, 1), ('Cloak|Evasion', 1, 0), ('Evasion|Feint|Feint+', 1, 0), ('Cloak|Evasion|Feint|Feint+', 1, 0), ('Evasion', 1, 0), ('Evasion|Feint', 1, 0)]

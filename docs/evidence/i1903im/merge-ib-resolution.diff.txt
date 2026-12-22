@@ -1,0 +1,148 @@
+b7450d53de1 Merge slice/i1903ib: melee members stay in reach of the pack round pools (item 1903)
+
+diff --cc src/server/game/Bots/BotAIHazard.cpp
+index 55318024467,38fa83ac9e6..9996b2929fb
+--- a/src/server/game/Bots/BotAIHazard.cpp
++++ b/src/server/game/Bots/BotAIHazard.cpp
+@@@ -446,12 -445,22 +446,29 @@@ bool BotAI::UpdateBreath(uint32 now
+  
+  namespace
+  {
+ +    /// The area round a creature that its running cast lands in (a `bot_hazard_spell_area` cast row): it hits once, when the
+ +    /// cast ends.
+ +    bool IsCastArea(BotHazard::Hazard const& hazard)
+ +    {
+ +        return hazard.TriggerSpellId && !hazard.Frontal && !hazard.HasPoint && hazard.Source && hazard.Source->ToCreature();
+ +    }
+++
++     /// Whether \a bot is a member of a dungeon party other than its tank.
++     bool PartyMemberNotTank(Player* bot)
++     {
++         return !sBotLfgMgr->IsPartyTank(bot) && bot->GetMap()->IsDungeon()
++             && bot->GetGroup() && !bot->GetGroup()->isRaidGroup();
++     }
++ 
++     /// The melee reach of \a bot round every living creature it fights.
++     std::vector<BotHazard::ReachDisk> PackReach(Player* bot)
++     {
++         std::vector<BotHazard::ReachDisk> pack;
++         for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
++             if (Unit const* const enemy = ref->GetOther(bot); enemy && enemy->IsAlive() && bot->IsValidAttackTarget(enemy))
++                 pack.push_back({ enemy->GetPositionX(), enemy->GetPositionY(), bot->GetMeleeRange(enemy) - BOT_HAZARD_PACK_REACH_SLACK_YD });
++         return pack;
++     }
+  }
+  
+  bool BotAI::UpdateCombatHazardAvoidance()
+@@@ -839,7 -847,7 +858,7 @@@
+              for (BotHazard::Hazard const& hazard : candidates)
+              {
+                  if (hazard.SameAs(_hazardSource, _hazardSpot)
+-                     && (IsCastArea(hazard) || BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_RELEASE_MARGIN)))
+ -                    && BotHazard::StillThreatens(me, hazard, _hazardSpotClearance > 0.0f ? BotHazard::CLOSE_RELEASE_MARGIN : BotHazard::COMBAT_RELEASE_MARGIN))
+++                    && (IsCastArea(hazard) || BotHazard::StillThreatens(me, hazard, _hazardSpotClearance > 0.0f ? BotHazard::CLOSE_RELEASE_MARGIN : BotHazard::COMBAT_RELEASE_MARGIN)))
+                  {
+                      candidate = &hazard;
+                      break;
+diff --cc tests/game/BotHazardEscape.cpp
+index 01e7d028d7a,3e3d7b9a5bc..b359500ba35
+--- a/tests/game/BotHazardEscape.cpp
++++ b/tests/game/BotHazardEscape.cpp
+@@@ -164,22 -164,59 +164,75 @@@ TEST_CASE("Escape chooser: a melee bot 
+      }
+  }
+  
+ +TEST_CASE("Escape chooser: the victim's own cast area leaves no spot in melee, and one past its edge without the hold", "[bothazard]")
+ +{
+ +    EscapeQuery query;
+ +    query.BotX = 4.0f;
+ +    query.HasVictim = true;
+ +    query.HoldLimit = 5.5f;
+ +    query.Shapes.push_back(Ground(0.0f, 0.0f, 12.0f));
+ +    REQUIRE(ChooseEscapeSpot(query).Safe.empty());
+ +
+ +    query.HasVictim = false;
+ +    EscapeChoice const choice = ChooseEscapeSpot(query);
+ +    REQUIRE_FALSE(choice.Safe.empty());
+ +    CHECK(std::hypot(choice.Safe.front().X, choice.Safe.front().Y) > 12.0f + COMBAT_SPOT_CLEARANCE);
+ +    CHECK(choice.Safe.front().Travel < 14.0f);
+ +}
+ +
++ TEST_CASE("Reach spots: a pool under the victim is left to a spot in its reach, close to the pool's edge", "[bothazard]")
++ {
++     // A pool that reaches 4 yd, 0.3 yd beside the victim; the melee reach is 5.7 yd. No spot in reach lies 2 yd past the edge.
++     EscapeQuery query;
++     query.BotX = 2.0f;
++     query.HasVictim = true;
++     query.HoldLimit = 5.7f;
++     query.Shapes.push_back(Ground(0.3f, 0.0f, 4.0f));
++     CHECK(ChooseEscapeSpot(query).Safe.empty());
++ 
++     std::vector<ReachSpot> const spots = ChooseReachSpots(query, {});
++     REQUIRE_FALSE(spots.empty());
++     for (ReachSpot const& spot : spots)
++     {
++         CHECK(spot.OfVictim);
++         CHECK(spot.Spot.VictimYd <= 5.7f);
++         // Outside the edge an escape starts at and the one this escape ends at.
++         CHECK(std::hypot(spot.Spot.X - 0.3f, spot.Spot.Y) > 4.0f + CLOSE_RELEASE_MARGIN);
++     }
++     static_assert(COMBAT_TRIGGER_MARGIN < CLOSE_RELEASE_MARGIN);
++     static_assert(CLOSE_RELEASE_MARGIN < CLOSE_SPOT_CLEARANCE);
++ }
++ 
++ TEST_CASE("Reach spots: another creature of the pack when no spot is in the victim's reach, and never through a second pool first", "[bothazard]")
++ {
++     // Pools all round the victim: only the creature 9 yd away has clear ground in reach.
++     EscapeQuery query;
++     query.BotX = 2.0f;
++     query.HasVictim = true;
++     query.HoldLimit = 5.5f;
++     query.Shapes.push_back(Ground(0.0f, 0.0f, 4.0f));
++     query.Shapes.push_back(Ground(-5.0f, 0.0f, 4.0f));
++     query.Shapes.push_back(Ground(0.0f, 5.0f, 4.0f));
++     query.Shapes.push_back(Ground(0.0f, -5.0f, 4.0f));
++     CHECK(ChooseReachSpots(query, {}).empty());
++     std::vector<ReachSpot> const spots = ChooseReachSpots(query, { { 9.0f, 0.0f, 5.0f } });
++     REQUIRE_FALSE(spots.empty());
++     CHECK_FALSE(spots.front().OfVictim);
++     CHECK(std::hypot(spots.front().Spot.X - 9.0f, spots.front().Spot.Y) <= 5.0f);
++ 
++     // One pool under the bot, one on the victim's far side: the victim's near spot comes before the creature's.
++     EscapeQuery open;
++     open.BotX = 3.0f;
++     open.HasVictim = true;
++     open.HoldLimit = 5.5f;
++     open.Shapes.push_back(Ground(3.0f, 0.0f, 4.0f));
++     open.Shapes.push_back(Ground(-6.0f, 0.0f, 4.0f));
++     std::vector<ReachSpot> const near = ChooseReachSpots(open, { { 3.0f, 9.0f, 5.0f } });
++     REQUIRE_FALSE(near.empty());
++     CHECK(near.front().OfVictim);
++     CHECK(EscapeWalkOutOfGround(open, near.front().Spot.X, near.front().Spot.Y));
++ }
++ 
+  TEST_CASE("Escape chooser: a chosen spot is not inside by the radius + 1 trigger rule", "[bothazard]")
+  {
+      // The distance metric: `Worst` measures WorldObject::GetDistance, centre distance less both combat
+diff --cc tests/game/BotPullChainRules.cpp
+index 317ab8922f0,f607ee86cc3..1df7bf0be98
+--- a/tests/game/BotPullChainRules.cpp
++++ b/tests/game/BotPullChainRules.cpp
+@@@ -188,6 -176,15 +188,17 @@@ TEST_CASE("BotPullChainRules: the tags 
+      REQUIRE(TagsLate(25.0f, 45.0f, 11.9f, 30.0f, 11.9f));
+      REQUIRE_FALSE(TagsLate(45.0f, 55.0f, 7.0f, 30.0f, 11.9f));
+      REQUIRE_FALSE(TagsLate(25.0f, 45.0f, 7.0f, 0.0f, 7.0f));    // the stand began
+ +    REQUIRE(TagLands(10.0f, 7.0f));
+ +    REQUIRE_FALSE(TagLands(25.0f, 7.0f));
+  }
++ 
++ TEST_CASE("BotPullChainRules: a member past the trail's end walks on to a stand's spot off the trail", "[bots][pullchain]")
++ {
++     // The trail's end lies 47 yards from the spot. A member turned aside by a pool 27 yards from the spot is past it.
++     REQUIRE(Next({ 55.0f, 40.0f, 22.0f }, 2, 27.0f, 47.0f) == 3);
++     // Before the end it still walks up the trail, and the last point is the way when the member is behind it.
++     REQUIRE(Next({ 12.0f, 30.0f, 48.0f }, 2, 95.0f, 47.0f) == 0);
++     REQUIRE(Next({ 40.0f, 25.0f, 12.0f }, 2, 59.0f, 47.0f) == 2);
++     // A wait point on the trail keeps the trail's order.
++     REQUIRE(Next({ 40.0f, 25.0f, 12.0f }, 2, 12.0f, 0.0f) == 2);
++ }

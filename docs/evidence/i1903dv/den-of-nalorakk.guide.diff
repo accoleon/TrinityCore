@@ -1,0 +1,48 @@
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -42,7 +42,7 @@
+ kill_first 272074 | Volatile Totem (Loa Speaker Nanea 1309925): Volatile Flames on the party until destroyed; retail 0-3 s
+ kill_first 248666 | Magma Totem (Ruthless Totemcaller 1246820, Bonded Beasttamer 1246847): retail 1.4-3.7 s
+ kill_first 246591 | Glacial Tomb (Avatar of Determination 1241463): encases a member until destroyed; retail 1.7-6.4 s
+-kill_first 244759 | Fractured Shivercore (Sentinel of Winter 1235783): Winter's Shroud every 8 s until killed; retail 5-16 s
++kill_first 244759 | Fractured Shivercore (Sentinel of Winter 1235783): Winter's Shroud (4 s cast) back to back until killed; retail 5-16 s
+ 
+ # The dream trash pulls before the Hoardmonger.
+ pull 11 spawn 11000579,11000585,11000580,11000593,11000567,11000551,11000557,11000562,11000564,11000592,11000591,11000553,11000558,11000566 | reference pull 1: Curious Yearling x2, Earthwhisper Tender x3, Keen-Eyed Striker x3, Spirit of Hunger x1, Territorial Matriarch x1, Thornclaw Gatherer x4; 14 spawns, centre (4284, -5161), span 138 yd, link 60 yd
+@@ -132,10 +132,12 @@
+ route keystone 21 spawn 12195071,12195072,12195077,12195078,12195085,12195086,12195084,12195087 | reference first hit 789-796 s, 120 forces: Avatar of Determination x1, Frigid Mauler x2, Frostfang x2, Glacial Revenant x1, Terra Rumbler x1, The Winter Squall x1
+ route keystone 22 spawn 12195082,12195080,12195083,12195081,12195079 | reference first hit 896-899 s, 33 forces: Frigid Mauler x2, Frostfang x3
+ kill 244100 4587.81 -5210.61 2514 | Sentinel of Winter
+-tip EVERYONE Raging Squall tornadoes wander the arena. Stack up to gather them in one place, then rotate around the room to stay out of their path.
+-tip EVERYONE Move out of the Shattering Frostspike circles; the creatures they spawn leave a snowdrift on death that slows anyone standing in it.
+-tip DAMAGE Kill the Fractured Shivercores quickly and interrupt their Winter's Shroud casts.
+-tip HEALER Glacial Torment is a damage-over-time that the group should dispel; heal the players you cannot dispel. Frozen Tempest and Raging Winter deal steady damage to everyone.
++tip EVERYONE Raging Squall lands where each player stands when the 3 second cast begins, and leaves a wandering tornado there. Stack up before the cast, then walk out of the spot together.
++tip EVERYONE Shattering Frostspike lands 15 yards to the left and the right of the boss and leaves a Fractured Shivercore at each point. A dead Shivercore leaves a Snowdrift, and a Rimeshatter circle within 10 yards of it.
++tip EVERYONE One player stands in each Rimeshatter circle when it ends after 6 seconds; an empty one becomes Rime Detonation, which damages and roots the whole party.
++tip EVERYONE Stand within 10 yards of the boss during Frozen Tempest; a Snowdrift there holds you in place against the wind. Stay out of the blizzard at the arena's edge.
++tip DAMAGE Kill the Fractured Shivercores quickly and interrupt their Winter's Shroud casts: each core casts again as soon as the last cast ends.
++tip HEALER Glacial Torment is a damage-over-time that the group should dispel; heal the players you cannot dispel. Frozen Tempest hits everyone each second for 8 seconds; keep a cooldown for it.
+ 
+ # The snow Ethereal Pyre (gameobject 616428, gossip menu 40088 option 0) returns the party to the hub.
+ use gameobject 616428 gossip 40088 0 from 4583.8 -5181.0 52.2 to 4486.4 -4911.8 13.4 radius 6 | snow Ethereal Pyre, meditate to HubArrival
+@@ -182,6 +184,19 @@
+   raid_cooldown 1235125 from 0 to 10000 | Hearty Bellow: the Meat Pile's bellow, the same hit and bleed; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
+ end
+ 
++# Sentinel of Winter's encounter policy, from the 24 logged runs of docs/evidence/i1903dv. The party tank keeps the boss; the
++# Shivercores are the damage dealers' first targets while they live.
++encounter 3208 | Sentinel of Winter
++  boss 244100 | Sentinel of Winter
++  priority 244759 | Fractured Shivercore
++  soak 244100 1263585 radius 5 soakers 1 areatrigger | Rimeshatter: one member stands in the circle when it ends, else Rime Detonation hits and roots the party
++  soak 244100 1235656 radius 10 soakers 5 at_caster | Frozen Tempest: the party walks into the eye round the boss during the 4 s cast
++  soak 244100 1235656 radius 10 soakers 5 areatrigger | Frozen Tempest: the party stands in the eye for the 8 s of the storm
++  hazard 1235623 cast_spots 1235635 | Raging Squall: an impact where each member stood when the cast began
++  arena 4582 -5210 radius 29 | the floor inside the blizzard's edge (Blizzard's Wrath 1236289 past it)
++  raid_cooldown 1235656 from 0 to 8000 | Frozen Tempest: nine hits on the whole party in the 8 s after the 4 s cast
++end
++
+ # Nalorakk's encounter policy. Mythic and Mythic Keystone: Overwhelming Onslaught sends Zul'jarra behind the tank, where she
+ # raises Defensive Stance; the whole party stands behind her (on the side away from Nalorakk) for the 7 s cast and its three
+ # hits, the tank closest on the line so Nalorakk stops short of her. Forceful Slam then lands where she stands: the tank

@@ -1,0 +1,5 @@
+$ (cd docs/evidence/i1903fg; python3 effect.py r20.sqlite 50)
+Restoration minutes (first to last heal or hit) 248
+{'cast 61295': 1430, 'cast 73685': 312, 'cast 77472': 595, 'cast 1064': 1143}
+{'windows': 312, 'buffed CH/HW': 36} first spender {None: 275, 1064: 27, 77472: 9, 61295: 1}
+exit 0

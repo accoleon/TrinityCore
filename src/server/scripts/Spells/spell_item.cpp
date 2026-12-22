@@ -39,6 +39,7 @@
 #include "Player.h"
 #include "Random.h"
 #include "SkillDiscovery.h"
+#include "soulcoil_spirits.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellHistory.h"
@@ -5108,16 +5109,19 @@ namespace ItemRoleMult
         return 1.0f;
     }
 
-    // The enemy an item proc strikes: the proc's target when the wearer may attack it, else the wearer's victim or
-    // selected enemy (a healing spell's proc).
+    // The enemy an item proc strikes: the proc's target when the wearer may attack it; for a healing spell's proc the wearer's
+    // victim or selected enemy, when it already fights the wearer. Any other spell on the wearer itself strikes none.
     Unit* Enemy(Unit* wearer, ProcEventInfo const& eventInfo)
     {
         if (Unit* target = eventInfo.GetActionTarget(); target && target != wearer && wearer->IsValidAttackTarget(target))
             return target;
-        if (Unit* victim = wearer->GetVictim(); victim && wearer->IsValidAttackTarget(victim))
+        if (!eventInfo.GetHealInfo())
+            return nullptr;
+        if (Unit* victim = wearer->GetVictim(); victim && wearer->IsValidAttackTarget(victim) && victim->IsInCombatWith(wearer))
             return victim;
         if (Player* player = wearer->ToPlayer())
-            if (Unit* selected = ObjectAccessor::GetUnit(*player, player->GetTarget()); selected && player->IsValidAttackTarget(selected))
+            if (Unit* selected = ObjectAccessor::GetUnit(*player, player->GetTarget()); selected && player->IsValidAttackTarget(selected)
+                && selected->IsInCombatWith(wearer))
                 return selected;
         return nullptr;
     }
@@ -5433,32 +5437,145 @@ class spell_item_tattered_amani_war_banner : public AuraScript
     }
 };
 
-// 1291894 - Soulcoiler Ritual Vessel: each periodic tick sacrifices one Soulcoiler Cultist spirit, giving one ally within 50
-// yards the Soulcoil Barrier 1307578 (absorbing up to the equip aura's (1291885) effect 0 amount).
-class spell_item_soulcoiler_ritual_vessel : public AuraScript
+// Soulcoiler Ritual Vessel 1291894 and its Soulcoil Barrier 1307578.
+// The equip aura 1291885 of Soulcoiler Ritual Vessel holds the damage one barrier prevents (effect 0, times
+// $<healingrolemult>: 1 for a healer, 0.66 for every other specialization).
+namespace SoulcoilerRitualVessel
 {
-    static constexpr uint32 SPELL_VESSEL_EQUIP = 1291885;
-    static constexpr uint32 SPELL_SOULCOIL_BARRIER = 1307578;
+    constexpr uint32 SPELL_VESSEL_EQUIP = 1291885;
+    constexpr uint32 SPELL_VESSEL_USE = 1291894;
+    constexpr uint32 SPELL_SOULCOIL_BARRIER = 1307578;
 
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    // a spirit walks this long before it is sacrificed, those of a use and that of an ally's death alike
+    constexpr Milliseconds SpiritWalk = 1600ms;
+
+    void SacrificeSpirit(Unit* wearer, std::shared_ptr<SoulcoilSpirits::Served> served)
     {
-        return ValidateSpellEffect({ { SPELL_VESSEL_EQUIP, EFFECT_0 }, { SPELL_SOULCOIL_BARRIER, EFFECT_1 } });
+        wearer->m_Events.AddEventAtOffset([wearer, served = std::move(served)]()
+        {
+            if (!wearer->IsAlive())
+                return;
+
+            int32 absorb = OnUseTrinkets::EquipAmount(wearer, SPELL_VESSEL_EQUIP, EFFECT_0);
+            if (!absorb)
+                return;
+
+            if (Player const* player = wearer->ToPlayer())
+                if (ChrSpecializationEntry const* spec = player->GetPrimarySpecializationEntry())
+                    if (spec->GetRole() != ChrSpecializationRole::Healer)
+                        absorb = int32(absorb * 0.66f);
+
+            wearer->CastSpell(wearer, SPELL_SOULCOIL_BARRIER, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, absorb)
+                .SetCustomArg(served));
+        }, SpiritWalk);
+    }
+}
+
+// 1291885 - Soulcoiler Ritual Vessel (equip): effect 2 is a raid area aura with a spell_proc row for the bearer's death. An
+// ally's death takes effect 1's seconds off the use's cooldown and sacrifices one spirit at once.
+class spell_item_soulcoiler_ritual_vessel_equip : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } })
+            && ValidateSpellInfo({ SoulcoilerRitualVessel::SPELL_VESSEL_USE, SoulcoilerRitualVessel::SPELL_SOULCOIL_BARRIER });
     }
 
-    void HandlePeriodic(AuraEffect const* aurEff)
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
     {
         PreventDefaultAction();
-        Unit* caster = GetTarget();
-        int32 const absorb = OnUseTrinkets::EquipAmount(caster, SPELL_VESSEL_EQUIP, EFFECT_0);
-        if (!absorb)
+        Unit* wearer = GetCaster();
+        if (!wearer || wearer == GetTarget() || !wearer->IsAlive())
             return;
-        caster->CastSpell(caster, SPELL_SOULCOIL_BARRIER, CastSpellExtraArgs(aurEff)
-            .AddSpellMod(SPELLVALUE_BASE_POINT0, absorb).AddSpellMod(SPELLVALUE_MAX_TARGETS, 1));
+
+        wearer->GetSpellHistory()->ModifyCooldown(SoulcoilerRitualVessel::SPELL_VESSEL_USE,
+            -Seconds(int64(GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer))));
+        SoulcoilerRitualVessel::SacrificeSpirit(wearer, std::make_shared<SoulcoilSpirits::Served>());
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_soulcoiler_ritual_vessel_equip::HandleProc, EFFECT_2, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1291894 - Soulcoiler Ritual Vessel: each periodic tick sacrifices one Soulcoiler Cultist spirit.
+class spell_item_soulcoiler_ritual_vessel : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SoulcoilerRitualVessel::SPELL_VESSEL_EQUIP, EFFECT_0 }, { SoulcoilerRitualVessel::SPELL_SOULCOIL_BARRIER, EFFECT_1 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        SoulcoilerRitualVessel::SacrificeSpirit(GetTarget(), _served);
     }
 
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_soulcoiler_ritual_vessel::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+
+    // the members this use has shielded, shared by its five spirits
+    std::shared_ptr<SoulcoilSpirits::Served> _served = std::make_shared<SoulcoilSpirits::Served>();
+};
+
+// 1307578 - Soulcoil Barrier: one ally of the group within the radius that no other spirit of the same use has shielded, so
+// the five spirits of a use shield five members, also when an earlier barrier is already used up.
+class spell_item_soulcoil_barrier : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        targets.remove_if([&](WorldObject* target)
+        {
+            Player* player = target->ToPlayer();
+            // the sight check Spell::CheckEffectTarget runs on the pick: a member that fails it would lose the spirit
+            return !player || !player->IsAlive() || (player != caster && (!player->IsInRaidWith(caster) || !player->IsWithinLOS(caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)));
+        });
+        if (targets.empty())
+            return;
+
+        std::vector<uint64> allies;
+        for (WorldObject* target : targets)
+            allies.push_back(target->GetGUID().GetCounter());
+
+        std::shared_ptr<SoulcoilSpirits::Served> const* use = std::any_cast<std::shared_ptr<SoulcoilSpirits::Served>>(&GetSpell()->m_customArg);
+        if (use && *use)
+            allies = SoulcoilSpirits::Candidates(allies, **use);
+
+        uint64 const pick = Trinity::Containers::SelectRandomContainerElement(allies);
+        targets.remove_if([pick](WorldObject* target) { return target->GetGUID().GetCounter() != pick; });
+        if (use && *use)
+            (*use)->insert(pick);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_item_soulcoil_barrier::FilterTargets, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ALLY);
+    }
+};
+
+// 1307578 - Soulcoil Barrier: absorbs effect 1's percent of each hit until effect 0's amount is used up.
+class spell_item_soulcoil_barrier_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        if (AuraEffect const* percent = GetEffect(EFFECT_1))
+            absorbAmount = std::min(uint32(std::max(aurEff->GetAmountAsInt(), 0)), CalculatePct(dmgInfo.GetDamage(), percent->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_item_soulcoil_barrier_aura::Absorb, EFFECT_0);
     }
 };
 
@@ -6068,7 +6185,9 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_font_of_venomous_rage);
     RegisterSpellScript(spell_item_voracious_heart_of_ulatek);
     RegisterSpellScript(spell_item_tattered_amani_war_banner);
+    RegisterSpellScript(spell_item_soulcoiler_ritual_vessel_equip);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);
+    RegisterSpellAndAuraScriptPair(spell_item_soulcoil_barrier, spell_item_soulcoil_barrier_aura);
     RegisterSpellScript(spell_item_latent_purifier_heal);
     RegisterSpellScript(spell_item_arcanoweave_lining);
     RegisterSpellScript(spell_item_zuljins_guillotine_technique);

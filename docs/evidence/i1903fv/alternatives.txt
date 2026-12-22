@@ -1,0 +1,22 @@
+before                                       route pull 12 dead 370 (294-452)  The Hoardmonger pulled 600, by 638 s 69%
+smaller only: casts counted, health order    route pull 12 dead 381 (315-438)  The Hoardmonger pulled 609, by 638 s 67%
+at most two Tenders, no other rule           route pull 12 dead 392 (318-463)  The Hoardmonger pulled 624, by 638 s 58%
+at most two Tenders, struck by health        route pull 12 dead 394 (318-464)  The Hoardmonger pulled 626, by 638 s 57%
+this branch: casters first while overrun     route pull 12 dead 353 (302-412)  The Hoardmonger pulled 584, by 638 s 79%
+  with the tank's stops on the walk too      route pull 12 dead 350 (299-413)  The Hoardmonger pulled 582, by 638 s 80%
+  without any stop                           route pull 12 dead 359 (302-442)  The Hoardmonger pulled 594, by 638 s 74%
+  with one interrupt fewer                   route pull 12 dead 350 (306-424)  The Hoardmonger pulled 586, by 638 s 79%
+the 17 creatures of route pulls 10-12, and with Tenders left out (median party, 245k): kill s, first member's end, casts finished
+  +20 health order  17 creatures, 4 Tenders: 97 s, all live, 34.9 finished
+  +20 health order  16 creatures, 3 Tenders: 76 s, all live, 13.8 finished
+  +20 health order  15 creatures, 2 Tenders: 74 s, all live, 2.2 finished
+  +20 casters first 17 creatures, 4 Tenders: 89 s, all live, 14.1 finished
+  +20 casters first 16 creatures, 3 Tenders: 82 s, all live, 2.7 finished
+  +20 casters first 15 creatures, 2 Tenders: 74 s, all live, 2.2 finished
+  +24 health order  17 creatures, 4 Tenders: 148 s, one ends at 36 s, 56.1 finished
+  +24 health order  16 creatures, 3 Tenders: 112 s, one ends at 42 s, 23.2 finished
+  +24 health order  15 creatures, 2 Tenders: 108 s, all live, 3.3 finished
+  +24 casters first 17 creatures, 4 Tenders: 149 s, one ends at 36 s, 37.9 finished
+  +24 casters first 16 creatures, 3 Tenders: 118 s, one ends at 42 s, 14.0 finished
+  +24 casters first 15 creatures, 2 Tenders: 108 s, all live, 3.3 finished
+  a Tender left for later, alone: 30 s

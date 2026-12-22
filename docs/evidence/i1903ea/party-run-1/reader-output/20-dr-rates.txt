@@ -1,0 +1,48 @@
+$ python3 rates_by_targets.py --ref 26582959 --ours r20.sqlite:50 --level 20 --window run
+
+== Rogue-Outlaw: seconds with 1-2 / 3-6 / 7+ targets: reference [11, 29, 180], ours [2052, 1378, 864]
+   casts per minute              1-2   ref  ours    3-6   ref  ours    7-99  ref  ours   interval p10/p50 ref | ours
+   between the eyes                    5.5  11.3          6.2  10.7         13.0  10.3   1.0/3.4 | 0.8/3.0
+   dispatch                            5.5  10.1         10.3  10.1         10.0   9.8   1.7/3.6 | 1.6/3.4
+   sinister strike                    10.9  10.8         20.7   9.3         10.7   8.8   0.8/2.8 | 1.0/4.8
+   pistol shot                        16.4   8.1          2.1   6.8         11.7   6.2   0.3/1.0 | 2.0/6.2
+   blade flurry                        0.0   1.7          4.1   6.8          9.0   6.7   4.9/6.6 | 5.6/9.1
+   blade rush                          0.0   3.0          2.1   5.0          6.0   5.0   7.4/10.1 | 5.7/13.9
+   feint                               0.0   2.6          0.0   2.6          1.0   3.7   - | 6.0/11.9
+   coup de grace                       0.0   2.3          2.1   2.5          2.7   2.6   14.4/21.7 | 10.4/20.8
+   roll the bones                      5.5   2.6          0.0   2.4          0.7   2.3   - | 7.9/12.2
+   killing spree                       0.0   1.9          0.0   1.9          2.0   2.3   14.1/20.9 | 3.0/12.4
+   adrenaline rush                     0.0   1.8          0.0   1.9          2.0   2.3   14.3/14.3 | 0.7/16.3
+   tricks of the trade                 5.5   1.2          0.0   1.2          0.0   0.9   - | -
+   sprint                              0.0   1.0          4.1   1.0          3.7   0.7   11.2/13.5 | -
+   kick                                0.0   0.3          2.1   0.7          3.0   1.9   15.3/16.2 | 15.1/17.0
+   keep it rolling                     0.0   0.6          0.0   0.4          1.0   0.5   - | -
+   shiv                                0.0   0.1          0.0   0.2          0.7   0.6   - | -
+   blind                               0.0   0.0          0.0   0.0          0.0   0.6   - | -
+   kidney shot                         0.0   0.0          0.0   0.0          0.3   0.6   - | -
+   grappling hook                      0.0   0.0          2.1   0.0          0.3   0.0   7.4/8.4 | -
+   stealth                             5.5   0.0          0.0   0.0          0.0   0.0   8.2/8.2 | -
+
+== Warrior-Arms: seconds with 1-2 / 3-6 / 7+ targets: reference [15, 25, 176], ours [1895, 1360, 806]
+   casts per minute              1-2   ref  ours    3-6   ref  ours    7-99  ref  ours   interval p10/p50 ref | ours
+   execute                             8.0  14.4         14.4  10.4         16.0   9.8   1.0/3.4 | 1.0/2.9
+   cleave                              0.0   4.6         16.8  13.8         16.0  14.4   2.4/3.4 | 2.8/3.7
+   overpower                           0.0   5.3          7.2   8.2         11.2   6.2   1.1/4.1 | 1.0/3.4
+   mortal strike                       8.0   8.8          7.2   4.1         13.3   1.9   0.7/1.0 | 3.9/5.5
+   colossus smash                      0.0   1.9          0.0   2.3          2.0   2.0   29.0/29.0 | 24.5/27.8
+   charge                              0.0   1.6          4.8   2.6          0.0   1.9   0.4/0.4 | 2.2/14.8
+   bladestorm                          0.0   1.7          0.0   1.9          2.4   2.6   10.3/19.9 | 12.1/20.5
+   heroic strike                       4.0   3.6          0.0   0.4          0.3   0.0   - | 3.2/5.8
+   spell reflection                    0.0   1.6          2.4   1.4          2.0   2.3   22.5/24.3 | 22.6/25.3
+   battle stance                       0.0   1.1          0.0   1.4          1.0   3.1   - | 8.9/19.3
+   sweeping strikes                    4.0   0.9          2.4   2.2          1.4   1.5   - | 23.0/26.3
+   avatar                              0.0   1.4          0.0   1.3          1.0   1.4   - | 0.4/0.6
+   defensive stance                    0.0   1.1          2.4   0.9          0.0   2.2   - | 8.8/17.9
+   slam                                0.0   1.3          0.0   0.5          0.7   0.6   - | 1.1/3.5
+   heroic leap                         0.0   0.8          0.0   0.7          0.7   1.0   - | -
+   pummel                              0.0   0.1          0.0   0.8          3.8   2.2   13.5/14.2 | 14.3/16.0
+   die by the sword                    0.0   0.6          0.0   0.7          0.7   0.4   - | 0.7/0.7
+   impending victory                   0.0   0.3          2.4   0.1          0.0   0.6   - | 17.6/17.6
+   rallying cry                        0.0   0.2          0.0   0.2          0.3   0.5   - | -
+   storm bolt                          0.0   0.0          0.0   0.2          0.3   1.0   - | 28.3/29.0
+exit 0

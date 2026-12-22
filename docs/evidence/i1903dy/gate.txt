@@ -1,0 +1,18 @@
+df (1966, 'elsewhere') uses 49 loss in 3 s % median 0 p90 53 own>=35 and two others>=35: 1
+df (1966, 'feast') uses 129 loss in 3 s % median 37 p90 59 own>=35 and two others>=35: 49
+df (22812, 'elsewhere') uses 23 loss in 3 s % median 0 p90 58 own>=35 and two others>=35: 0
+df (22812, 'feast') uses 78 loss in 3 s % median 45 p90 48 own>=35 and two others>=35: 35
+df (61336, 'elsewhere') uses 15 loss in 3 s % median 0 p90 21 own>=35 and two others>=35: 0
+df (61336, 'feast') uses 45 loss in 3 s % median 13 p90 21 own>=35 and two others>=35: 1
+df (118038, 'elsewhere') uses 27 loss in 3 s % median 0 p90 50 own>=35 and two others>=35: 0
+df (118038, 'feast') uses 69 loss in 3 s % median 51 p90 54 own>=35 and two others>=35: 36
+df Feast, 1.5 s before its first tick: loss in 3 s median 41 p10 0
+dn (1966, 'elsewhere') uses 89 loss in 3 s % median 0 p90 40 own>=35 and two others>=35: 1
+dn (1966, 'feast') uses 35 loss in 3 s % median 19 p90 42 own>=35 and two others>=35: 6
+dn (22812, 'elsewhere') uses 32 loss in 3 s % median 0 p90 41 own>=35 and two others>=35: 0
+dn (22812, 'feast') uses 9 loss in 3 s % median 27 p90 45 own>=35 and two others>=35: 2
+dn (61336, 'elsewhere') uses 9 loss in 3 s % median 0 p90 56 own>=35 and two others>=35: 0
+dn (61336, 'feast') uses 6 loss in 3 s % median 14 p90 21 own>=35 and two others>=35: 0
+dn (118038, 'elsewhere') uses 28 loss in 3 s % median 0 p90 46 own>=35 and two others>=35: 0
+dn (118038, 'feast') uses 1 loss in 3 s % median 0 p90 0 own>=35 and two others>=35: 0
+dn Feast, 1.5 s before its first tick: loss in 3 s median 39 p10 0

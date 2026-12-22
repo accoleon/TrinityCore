@@ -1,0 +1,50 @@
+38 (('Chain Heal', 'Player'),)
+5 (('Celestial Fortune', 'Player'), ('Chain Heal', 'Player'), ('Vital Flame', 'Player'))
+5 (('Chain Heal', 'Player'), ('Healing Tide', 'Pet'))
+4 (('Chain Heal', 'Player'), ('Healing Rain', 'Player'))
+4 (('Riptide', 'Player'),)
+4 (('Celestial Fortune', 'Player'), ('Healing Wave', 'Player'), ('Vital Flame', 'Player'))
+4 (('Healing Wave', 'Player'),)
+3 (('Healing Rain', 'Player'), ('Healing Wave', 'Player'))
+3 (('Chain Heal', 'Player'), ('Leech', 'Player'))
+1 (('Celestial Fortune', 'Player'), ('Riptide', 'Player'), ('Vital Flame', 'Player'))
+1 (('Chain Heal', 'Player'), ('Healing Rain', 'Player'), ('Tidewaters', 'Player'))
+1 (('Celestial Fortune', 'Player'), ('Chain Heal', 'Player'), ('Healing Rain', 'Player'), ('Tidewaters', 'Player'), ('Vital Flame', 'Player'))
+1 (('Chain Heal', 'Player'), ('Death Drive', 'Player'), ('Fueled by Violence', 'Player'))
+1 (('Chain Heal', 'Player'), ('Vital Flame', 'Player'))
+1 (('Healing Rain', 'Player'), ('Healing Wave', 'Player'), ('Leech', 'Player'), ('Tidewaters', 'Player'))
+1 (('Healing Wave', 'Player'), ('Riptide', 'Player'))
+1 (('Chain Heal', 'Player'), ('Healing Rain', 'Player'), ('Leech', 'Player'), ('Tidewaters', 'Player'))
+1 (('Celestial Fortune', 'Player'), ('Chain Heal', 'Player'), ('Leech', 'Player'), ('Tidewaters', 'Player'), ('Vital Flame', 'Player'))
+1 (('Celestial Fortune', 'Player'), ('Chain Heal', 'Player'), ('Riptide', 'Player'), ('Vital Flame', 'Player'))
+1 (('Celestial Fortune', 'Player'), ("Gai Plin's Imperial Brew", 'Player'), ('Gift of the Ox', 'Player'), ('Riptide', 'Player'), ('Vital Flame', 'Player'))
+Monk-Brewmaster uptime 0-270 0.3 intervals [(29.8, 43.4), (49.6, 116.4)] last refresh to removal [10.0, 54.4]
+Druid-Feral uptime 0-270 0.37 intervals [(35.9, 116.4), (126.3, 147.0)] last refresh to removal [54.4, 10.0]
+Shaman-Restoration uptime 0-270 0.39 intervals [(32.2, 116.4), (126.3, 148.0)] last refresh to removal [54.4, 10.0]
+Warrior-Arms uptime 0-270 0.41 intervals [(32.3, 123.0), (126.3, 147.0)] last refresh to removal [61.0, 10.0]
+Rogue-Outlaw uptime 0-270 0.33 intervals [(32.3, 120.3)] last refresh to removal [58.3]
+feast first ticks [39.1, 133.8, 161.2, 186.7]
+-- 39.1 [(-10.5, 'Wind Rush Totem', '-'), (-9.3, 'Riptide', 'Monk-Brewmaster'), (-8.0, "Nature's Swiftness", '-'), (-7.4, 'Astral Shift', '-'), (-6.9, 'Stormstream Totem', '-'), (-6.9, 'Chain Heal', 'Shaman-Restoration'), (-5.7, 'Chain Heal', 'Shaman-Restoration'), (-4.8, 'Bloodlust', '-'), (-3.2, 'Chain Heal', 'Shaman-Restoration'), (-2.9, 'Soulcoiler Ritual Vessel', '-'), (-0.5, 'Surging Totem', '-'), (0.3, 'Unleash Life', 'Shaman-Restoration'), (1.4, 'Riptide', 'Shaman-Restoration'), (2.9, "Spiritwalker's Grace", '-'), (3.2, 'Healing Wave', 'Shaman-Restoration'), (4.7, 'Healing Wave', 'Shaman-Restoration'), (4.8, 'Purify Spirit', 'Shaman-Restoration')]
+    Monk-Brewmaster [(-9.2, 'appl'), (-6.8, 'refr'), (-5.7, 'refr'), (4.3, 'remo')]
+    Druid-Feral [(-3.2, 'appl'), (1.4, 'refr')]
+    Shaman-Restoration [(-6.8, 'appl'), (-5.7, 'refr'), (-3.2, 'refr'), (1.4, 'refr'), (3.2, 'refr'), (4.7, 'refr')]
+    Warrior-Arms [(-6.8, 'appl'), (-5.7, 'refr'), (-3.2, 'refr'), (3.2, 'refr')]
+    Rogue-Outlaw [(-11.0, 'remo'), (-6.8, 'appl'), (-5.7, 'refr'), (-3.2, 'refr')]
+-- 133.8 [(-11.3, 'Totemic Projection', '-'), (-11.1, 'Surging Totem', '-'), (-9.7, 'Riptide', 'Monk-Brewmaster'), (-7.5, 'Chain Heal', 'Monk-Brewmaster'), (-5.2, 'Healing Wave', 'Monk-Brewmaster'), (-3.4, 'Wind Shear', '-'), (-0.9, 'Harpoon', '-'), (-0.9, 'Flame Shock', '-'), (-0.9, 'Flame Shock', '-'), (0.7, 'Healing Stream Totem', '-'), (0.7, 'Chain Heal', 'Rogue-Outlaw'), (1.7, 'Unleash Life', 'Shaman-Restoration'), (2.6, 'Totemic Projection', '-'), (3.2, 'Healing Stream Totem', '-'), (3.2, 'Chain Heal', 'Shaman-Restoration'), (4.2, 'Riptide', 'Shaman-Restoration')]
+    Monk-Brewmaster [(-9.6, 'appl'), (-7.5, 'refr'), (-5.2, 'refr'), (0.7, 'refr'), (3.2, 'refr')]
+    Druid-Feral [(-7.5, 'appl'), (-5.1, 'refr'), (0.7, 'refr'), (3.2, 'refr')]
+    Shaman-Restoration [(-7.5, 'appl'), (0.7, 'refr'), (3.2, 'refr'), (4.2, 'refr')]
+    Warrior-Arms [(-10.8, 'remo'), (-7.5, 'appl'), (0.7, 'refr'), (3.2, 'refr')]
+    Rogue-Outlaw [(-7.5, 'appl'), (0.7, 'refr'), (3.2, 'refr')]
+-- 161.2 [(-10.6, 'Chain Heal', 'Monk-Brewmaster'), (-10.2, 'Riptide', 'Monk-Brewmaster'), (-7.5, 'Healing Wave', 'Monk-Brewmaster'), (-5.5, 'Healing Wave', 'Monk-Brewmaster'), (-3.7, 'Soulcoiler Ritual Vessel', '-'), (-1.2, 'Totemic Projection', '-'), (-0.9, 'Healing Stream Totem', '-'), (-0.9, 'Chain Heal', 'Monk-Brewmaster'), (2.2, 'Purify Spirit', 'Warrior-Arms'), (2.7, "Nature's Swiftness", '-'), (3.5, 'Stormstream Totem', '-'), (3.6, 'Chain Heal', 'Monk-Brewmaster'), (4.4, "Spiritwalker's Grace", '-'), (4.7, 'Spirit Link Totem', '-'), (4.7, 'Chain Heal', 'Warrior-Arms')]
+    Monk-Brewmaster [(-10.6, 'refr'), (-10.2, 'refr'), (-7.5, 'refr'), (-5.5, 'refr')]
+    Druid-Feral [(-10.6, 'appl')]
+    Shaman-Restoration [(-10.6, 'appl')]
+    Warrior-Arms [(-10.6, 'appl'), (-7.5, 'refr')]
+    Rogue-Outlaw [(-10.6, 'refr')]
+-- 186.7 [(-11.3, 'Healing Wave', 'Monk-Brewmaster'), (-11.3, 'Purify Spirit', 'Monk-Brewmaster'), (-11.0, 'Wind Shear', '-'), (-9.9, 'Surging Totem', '-'), (-9.0, 'Healing Stream Totem', '-'), (-9.0, 'Chain Heal', 'Monk-Brewmaster'), (-8.0, 'Unleash Life', 'Monk-Brewmaster'), (-5.7, 'Healing Wave', 'Monk-Brewmaster'), (-3.2, 'Chain Heal', 'Monk-Brewmaster'), (-3.2, 'Riptide', 'Druid-Feral'), (-0.4, 'Healing Stream Totem', '-'), (-0.4, 'Chain Heal', 'Shaman-Restoration'), (2.1, 'Healing Wave', 'Shaman-Restoration'), (2.1, 'Blood Fury', '-'), (2.2, 'Healing Tide Totem', '-'), (2.2, 'Chain Heal', 'Druid-Feral')]
+    Monk-Brewmaster []
+    Druid-Feral []
+    Shaman-Restoration []
+    Warrior-Arms []
+    Rogue-Outlaw []

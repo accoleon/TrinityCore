@@ -1,0 +1,35 @@
+$ (cd docs/evidence/i1903ft; python3 deaths.py r24.sqlite:50)
+15 pulls that ended in a wipe; deaths of the four: first {'Outlaw': 2, 'Feral': 5, 'Resto': 1, 'Arms': 7}, all {'Outlaw': 12, 'Feral': 15, 'Resto': 16, 'Arms': 19}
+== Resto: first death 1; killing hit {'1241214': 1}
+   last 10 s, share of maximum health a first death: 1241214 122%, Ravenous Bellow 94%
+   Astral Shift: {'on cooldown': 1}
+   maximum health median 1146k
+   damage taken up to the party's first death 91k/s: Ravenous Bellow 50, Spoiled Supplies 21, Hearty Bellow 10, Toxic Spores 5, Putrid Burst 2, 1241214 1, Bonespiked 1
+   own effective healing 71.7k/s: 77472 17.4, 1064 12.4, 31616 7.5, 114942 6.1, 52042 4.1, 61295 4.1, 1267745 3.4, 379 2.7
+== Feral: first death 5; killing hit {'Hearty Bellow': 2, 'Ravenous Bellow': 2, 'Spoiled Supplies': 1}
+   last 10 s, share of maximum health a first death: Hearty Bellow 63%, Spoiled Supplies 27%, Ravenous Bellow 22%, Toxic Spores 21%, Putrid Burst 9%, Bonespiked 3%
+   Survival Instincts: {'on cooldown': 4, 'ready': 1}
+   Barkskin: {'on cooldown': 5}
+   Bear Form: {'used in the last 10 s': 3, 'ready': 2}
+   Frenzied Regeneration: {'on cooldown': 4, 'ready': 1}
+   maximum health median 1237k
+   damage taken up to the party's first death 93k/s: Ravenous Bellow 52, Spoiled Supplies 20, Hearty Bellow 11, Toxic Spores 5, Putrid Burst 3, Bonespiked 2
+   own effective healing 32.7k/s: 22842 10.6, 48438 7.2, 143924 4.8, 474683 4.5, 1295247 3.4, 441688 1.5, 1287908 0.5, 1263002 0.1
+== Arms: first death 7; killing hit {'Hearty Bellow': 4, 'Bonespiked': 1, 'Ravenous Bellow': 1, 'Spoiled Supplies': 1}
+   last 10 s, share of maximum health a first death: Hearty Bellow 63%, Spoiled Supplies 44%, Putrid Burst 22%, Ravenous Bellow 15%, Bonespiked 13%, Toxic Spores 8%
+   Die by the Sword: {'on cooldown': 7}
+   Rallying Cry: {'on cooldown': 7}
+   Defensive Stance: {'used in the last 10 s': 3, 'ready': 4}
+   maximum health median 1100k
+   damage taken up to the party's first death 91k/s: Ravenous Bellow 48, Spoiled Supplies 22, Hearty Bellow 11, Toxic Spores 4, Putrid Burst 3, Bonespiked 2, 1297701 0
+   own effective healing 26.7k/s: 202166 7.8, 383104 4.9, 143924 4.7, 1295247 4.0, 444770 1.9, 382551 1.4, 458245 1.2, 202147 0.5
+== Outlaw: first death 2; killing hit {'Hearty Bellow': 1, 'Bonespiked': 1}
+   last 10 s, share of maximum health a first death: Hearty Bellow 64%, Spoiled Supplies 60%, Bonespiked 43%, Toxic Spores 18%
+   Cloak of Shadows: {'on cooldown': 2}
+   Evasion: {'on cooldown': 2}
+   Feint: {'used in the last 10 s': 2}
+   Crimson Vial: {'on cooldown': 2}
+   maximum health median 1051k
+   damage taken up to the party's first death 62k/s: Ravenous Bellow 24, Spoiled Supplies 21, Hearty Bellow 6, Toxic Spores 6, Putrid Burst 3, Bonespiked 2, 1297701 0
+   own effective healing 15.9k/s: 143924 6.3, 185311 5.0, 1295247 2.5, 426605 1.7, 1287908 0.4
+exit 0

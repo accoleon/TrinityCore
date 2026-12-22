@@ -1,0 +1,127 @@
+# without RoundConfig::Walks (the refused ones of 108)
+vf 4280,-5069                +1 to   16 yd:   88 yd, 4 legs, refused whole 1
+vf 4280,-5069                +1 to   28 yd:   76 yd, 4 legs, refused whole 1
+pull 10                      +2 to   16 yd:  113 yd, 7 legs, refused whole 1
+pull 10                      +2 to   28 yd:  100 yd, 7 legs, refused whole 1
+
+# with it
+vd 4313,-5103                +2 to   16 yd:  135 yd, 6 legs, refused 0, search 558 us
+vd 4313,-5103                +2 to   28 yd:  123 yd, 6 legs, refused 0, search 411 us
+vd 4313,-5103                +1 to   16 yd:  135 yd, 6 legs, refused 0, search 453 us
+vd 4313,-5103                +1 to   28 yd:  122 yd, 6 legs, refused 0, search 415 us
+vf 4286,-5065                +2 to   16 yd:   88 yd, 5 legs, refused 0, search 204 us
+vf 4286,-5065                +2 to   28 yd:   75 yd, 6 legs, refused 0, search 120 us
+vf 4286,-5065                +1 to   16 yd:   88 yd, 5 legs, refused 0, search 204 us
+vf 4286,-5065                +1 to   28 yd:   75 yd, 6 legs, refused 0, search 108 us
+vf 4280,-5069                +2 to   16 yd:   88 yd, 5 legs, refused 0, search 118 us
+vf 4280,-5069                +2 to   28 yd:   76 yd, 5 legs, refused 0, search 101 us
+vf 4280,-5069                +1 to   16 yd:   88 yd, 5 legs, refused 0, search 194 us
+vf 4280,-5069                +1 to   28 yd:   76 yd, 5 legs, refused 0, search 128 us
+pull 1                       +2 to   16 yd: no way
+pull 1                       +2 to   28 yd: no way
+pull 1                       +1 to   16 yd: no way
+pull 1                       +1 to   28 yd: no way
+pull 2                       +2 to   16 yd:   61 yd, 3 legs, refused 0, search 62 us
+pull 2                       +2 to   28 yd:   50 yd, 2 legs, refused 0, search 69 us
+pull 2                       +1 to   16 yd:   61 yd, 3 legs, refused 0, search 88 us
+pull 2                       +1 to   28 yd:   50 yd, 2 legs, refused 0, search 44 us
+pull 3                       +2 to   16 yd:   41 yd, 4 legs, refused 0, search 23 us
+pull 3                       +2 to   28 yd:   29 yd, 3 legs, refused 0, search 15 us
+pull 3                       +1 to   16 yd:   41 yd, 4 legs, refused 0, search 22 us
+pull 3                       +1 to   28 yd:   29 yd, 3 legs, refused 0, search 25 us
+pull 4                       +2 to   16 yd:   44 yd, 4 legs, refused 0, search 25 us
+pull 4                       +2 to   28 yd:   31 yd, 3 legs, refused 0, search 24 us
+pull 4                       +1 to   16 yd:   44 yd, 3 legs, refused 0, search 45 us
+pull 4                       +1 to   28 yd:   31 yd, 3 legs, refused 0, search 24 us
+pull 5                       +2 to   16 yd:   73 yd, 2 legs, refused 0, search 80 us
+pull 5                       +2 to   28 yd:   59 yd, 2 legs, refused 0, search 42 us
+pull 5                       +1 to   16 yd:   72 yd, 2 legs, refused 0, search 51 us
+pull 5                       +1 to   28 yd:   58 yd, 3 legs, refused 0, search 37 us
+pull 6                       +2 to   16 yd:   62 yd, 2 legs, refused 0, search 69 us
+pull 6                       +2 to   28 yd:   50 yd, 1 legs, refused 0, search 54 us
+pull 6                       +1 to   16 yd:   62 yd, 2 legs, refused 0, search 53 us
+pull 6                       +1 to   28 yd:   50 yd, 1 legs, refused 0, search 36 us
+pull 7                       +2 to   16 yd:   50 yd, 3 legs, refused 0, search 31 us
+pull 7                       +2 to   28 yd:   39 yd, 2 legs, refused 0, search 47 us
+pull 7                       +1 to   16 yd:   50 yd, 3 legs, refused 0, search 58 us
+pull 7                       +1 to   28 yd:   37 yd, 2 legs, refused 0, search 35 us
+pull 8                       +2 to   16 yd:   30 yd, 1 legs, refused 0, search 17 us
+pull 8                       +2 to   28 yd:   16 yd, 1 legs, refused 0, search 12 us
+pull 8                       +1 to   16 yd:   30 yd, 1 legs, refused 0, search 17 us
+pull 8                       +1 to   28 yd:   16 yd, 1 legs, refused 0, search 9 us
+pull 9                       +2 to   16 yd:   30 yd, 1 legs, refused 0, search 15 us
+pull 9                       +2 to   28 yd:   17 yd, 1 legs, refused 0, search 13 us
+pull 9                       +1 to   16 yd:   30 yd, 1 legs, refused 0, search 20 us
+pull 9                       +1 to   28 yd:   17 yd, 1 legs, refused 0, search 13 us
+pull 10                      +2 to   16 yd:  113 yd, 8 legs, refused 0, search 420 us
+pull 10                      +2 to   28 yd:  100 yd, 8 legs, refused 0, search 287 us
+pull 10                      +1 to   16 yd:  112 yd, 7 legs, refused 0, search 409 us
+pull 10                      +1 to   28 yd:   99 yd, 7 legs, refused 0, search 378 us
+pull 11                      +2 to   16 yd:   76 yd, 1 legs, refused 0, search 63 us
+pull 11                      +2 to   28 yd:   64 yd, 1 legs, refused 0, search 61 us
+pull 11                      +1 to   16 yd:   76 yd, 1 legs, refused 0, search 62 us
+pull 11                      +1 to   28 yd:   64 yd, 1 legs, refused 0, search 82 us
+pull 12                      +2 to   16 yd:   51 yd, 1 legs, refused 0, search 51 us
+pull 12                      +2 to   28 yd:   39 yd, 1 legs, refused 0, search 41 us
+pull 12                      +1 to   16 yd:   51 yd, 1 legs, refused 0, search 31 us
+pull 12                      +1 to   28 yd:   39 yd, 1 legs, refused 0, search 25 us
+pull 13                      +2 to   16 yd:  210 yd, 5 legs, refused 0, search 1045 us
+pull 13                      +2 to   28 yd:  198 yd, 4 legs, refused 0, search 932 us
+pull 13                      +1 to   16 yd:  206 yd, 6 legs, refused 0, search 803 us
+pull 13                      +1 to   28 yd:  195 yd, 5 legs, refused 0, search 748 us
+pull 14                      +2 to   16 yd:   36 yd, 2 legs, refused 0, search 31 us
+pull 14                      +2 to   28 yd:   21 yd, 1 legs, refused 0, search 14 us
+pull 14                      +1 to   16 yd:   36 yd, 2 legs, refused 0, search 40 us
+pull 14                      +1 to   28 yd:   21 yd, 1 legs, refused 0, search 14 us
+pull 15                      +2 to   16 yd:   38 yd, 2 legs, refused 0, search 26 us
+pull 15                      +2 to   28 yd:   26 yd, 2 legs, refused 0, search 29 us
+pull 15                      +1 to   16 yd:   38 yd, 2 legs, refused 0, search 27 us
+pull 15                      +1 to   28 yd:   26 yd, 2 legs, refused 0, search 34 us
+pull 16                      +2 to   16 yd:  281 yd, 9 legs, refused 0, search 490 us
+pull 16                      +2 to   28 yd:  268 yd, 9 legs, refused 0, search 453 us
+pull 16                      +1 to   16 yd:  280 yd, 9 legs, refused 0, search 632 us
+pull 16                      +1 to   28 yd:  267 yd, 9 legs, refused 0, search 604 us
+pull 17                      +2 to   16 yd:   11 yd, 1 legs, refused 0, search 6 us
+pull 17                      +2 to   28 yd:    0 yd, 0 legs, refused 0, search 1 us
+pull 17                      +1 to   16 yd:   11 yd, 1 legs, refused 0, search 8 us
+pull 17                      +1 to   28 yd:    0 yd, 0 legs, refused 0, search 2 us
+pull 18                      +2 to   16 yd: no way
+pull 18                      +2 to   28 yd: no way
+pull 18                      +1 to   16 yd: no way
+pull 18                      +1 to   28 yd: no way
+pull 19                      +2 to   16 yd:   52 yd, 1 legs, refused 0, search 71 us
+pull 19                      +2 to   28 yd:   40 yd, 1 legs, refused 0, search 57 us
+pull 19                      +1 to   16 yd:   52 yd, 1 legs, refused 0, search 47 us
+pull 19                      +1 to   28 yd:   40 yd, 1 legs, refused 0, search 36 us
+pull 20                      +2 to   16 yd:   48 yd, 1 legs, refused 0, search 37 us
+pull 20                      +2 to   28 yd:   35 yd, 1 legs, refused 0, search 19 us
+pull 20                      +1 to   16 yd:   48 yd, 1 legs, refused 0, search 55 us
+pull 20                      +1 to   28 yd:   35 yd, 1 legs, refused 0, search 29 us
+pull 21                      +2 to   16 yd:   98 yd, 2 legs, refused 0, search 123 us
+pull 21                      +2 to   28 yd:   86 yd, 2 legs, refused 0, search 73 us
+pull 21                      +1 to   16 yd:   98 yd, 2 legs, refused 0, search 126 us
+pull 21                      +1 to   28 yd:   86 yd, 2 legs, refused 0, search 118 us
+pull 23                      +2 to   16 yd: no way
+pull 23                      +2 to   28 yd: no way
+pull 23                      +1 to   16 yd: no way
+pull 23                      +1 to   28 yd: no way
+pull 24                      +2 to   16 yd:   39 yd, 1 legs, refused 0, search 15 us
+pull 24                      +2 to   28 yd:   27 yd, 1 legs, refused 0, search 17 us
+pull 24                      +1 to   16 yd:   39 yd, 1 legs, refused 0, search 15 us
+pull 24                      +1 to   28 yd:   27 yd, 1 legs, refused 0, search 18 us
+pull 25                      +2 to   16 yd:   55 yd, 1 legs, refused 0, search 41 us
+pull 25                      +2 to   28 yd:   42 yd, 1 legs, refused 0, search 39 us
+pull 25                      +1 to   16 yd:   55 yd, 1 legs, refused 0, search 41 us
+pull 25                      +1 to   28 yd:   42 yd, 1 legs, refused 0, search 27 us
+pull 26                      +2 to   16 yd:   59 yd, 1 legs, refused 0, search 75 us
+pull 26                      +2 to   28 yd:   47 yd, 1 legs, refused 0, search 33 us
+pull 26                      +1 to   16 yd:   59 yd, 1 legs, refused 0, search 69 us
+pull 26                      +1 to   28 yd:   47 yd, 1 legs, refused 0, search 34 us
+pull 27                      +2 to   16 yd:   24 yd, 1 legs, refused 0, search 8 us
+pull 27                      +2 to   28 yd:   12 yd, 1 legs, refused 0, search 3 us
+pull 27                      +1 to   16 yd:   24 yd, 1 legs, refused 0, search 8 us
+pull 27                      +1 to   28 yd:   12 yd, 1 legs, refused 0, search 5 us
+pull 28                      +2 to   16 yd:  100 yd, 1 legs, refused 0, search 146 us
+pull 28                      +2 to   28 yd:   88 yd, 1 legs, refused 0, search 77 us
+pull 28                      +1 to   16 yd:  100 yd, 1 legs, refused 0, search 100 us
+pull 28                      +1 to   28 yd:   88 yd, 1 legs, refused 0, search 87 us

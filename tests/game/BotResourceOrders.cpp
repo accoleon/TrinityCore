@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotResourcePlanner.h"
+#include <map>
 
 namespace
 {
@@ -480,4 +481,279 @@ TEST_CASE("Lust orders: ack timeout, deadline, the pull's end, and a lust no ord
     PlanL(h, LustSnapshot(Pull + 1000, LustParty(false, Healer, Bloodlust)));
     CHECK(h.Lane.Find(open)->State == OrderState::Cancelled);
     CHECK(h.Lane.Find(open)->Why == Reason::WindowClosed);
+}
+
+namespace
+{
+    constexpr uint32 Short = 1;         // back 15 s after its use
+    constexpr uint32 Middle = 2;        // 60 s
+    constexpr uint32 Long = 3;          // 180 s
+
+    std::vector<BotDefensivePlan::Defensive> OwnDefensives(uint32 shortReadyIn, uint32 middleReadyIn, uint32 longReadyIn)
+    {
+        return { { Short, shortReadyIn, 6000, 15000, 0 }, { Middle, middleReadyIn, 8000, 60000, 0 }, { Long, longReadyIn, 6000, 180000, 0 } };
+    }
+
+    BotDefensivePlan::HoldInput HoldAt(uint32 now, float health, bool danger)
+    {
+        BotDefensivePlan::HoldInput in;
+        in.NowMs = now;
+        in.Health = health;
+        in.MaxHealth = 100.0f;
+        in.HealPerSec = 10.0f;
+        in.Danger = danger;
+        return in;
+    }
+}
+
+TEST_CASE("Fight plan: each defensive as often as the fight holds, the latest way to place it, one defensive a burst", "[botdefensive]")
+{
+    // Six bursts 40.1 s apart, 1 minute and 3 minutes of cooldown.
+    std::vector<BotDefensivePlan::BurstWindow> bursts;
+    for (uint32 turn = 0; turn < 6; ++turn)
+        bursts.push_back({ Now + 30000 + turn * 40100, Now + 34400 + turn * 40100 });
+    std::vector<BotDefensivePlan::Defensive> const both = { { Long, 0, 6000, 180000, 0 }, { Middle, 0, 8000, 60000, 0 } };
+    auto const turnsOf = [&](std::vector<BotDefensivePlan::FightUse> const& uses, uint32 spell)
+    {
+        std::vector<uint32> turns;
+        for (BotDefensivePlan::FightUse const& use : uses)
+            if (use.Spell == spell)
+                turns.push_back((use.StartMs - Now - 30000) / 40100 + 1);
+        return turns;
+    };
+    auto const uses = BotDefensivePlan::PlanFight(bursts, both, Now, 2000);
+    CHECK(turnsOf(uses, Middle) == std::vector<uint32>{ 2, 4, 6 });
+    CHECK(turnsOf(uses, Long) == std::vector<uint32>{ 5 });
+    CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, { { 9, 0, 12000, 120000, 0 } }, Now, 2000), 9) == std::vector<uint32>{ 3, 6 });
+
+    // One that is not back for a burst is not placed there.
+    CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, { { Middle, 100000, 8000, 60000, 0 } }, Now, 2000), Middle) == std::vector<uint32>{ 4, 6 });
+
+    // Kept while a cast now would leave it recovering at its next burst; free once that burst is due, or when it is back by then.
+    CHECK(BotDefensivePlan::KeptForFight(Middle, uses, Now + 30000, 2000));
+    CHECK(!BotDefensivePlan::KeptForFight(Middle, uses, Now + 68500, 2000));
+    CHECK(!BotDefensivePlan::KeptForFight(Middle, uses, Now + 5000, 2000));
+    CHECK(BotDefensivePlan::KeptForFight(Long, uses, Now + 30000, 2000));
+    CHECK(!BotDefensivePlan::KeptForFight(Short, uses, Now + 30000, 2000));
+    CHECK(BotDefensivePlan::PlanFight({}, both, Now, 2000).empty());
+}
+
+TEST_CASE("Tank hits: a hit whose cast started is kept until it lands, once", "[botdefensive]")
+{
+    ObjectGuid const tank = Guid(1);
+    std::vector<BotDefensivePlan::TankHit> const before = { { tank, Now + 2000, 5, 77, Now - 500, 300.0f, true }, { tank, Now + 9000, 6, 78, Now + 7000, 300.0f, true },
+        { tank, Now - 100, 7, 79, Now - 2600, 300.0f, true } };
+    // The event left its timer: its next turn alone is pending, the started cast is kept. One that has not started was cancelled, one landed is gone.
+    std::vector<BotDefensivePlan::TankHit> hits = { { tank, Now + 27000, 5, 77, Now + 24500, 300.0f, true } };
+    BotDefensivePlan::KeepLandingHits(hits, before, Now, 5000);
+    REQUIRE(hits.size() == 2);
+    CHECK(hits[1].LandMs == Now + 2000);
+    // An overdue event still pending is the same hit, landing later.
+    std::vector<BotDefensivePlan::TankHit> overdue = { { tank, Now + 2500, 5, 77, Now, 300.0f, true } };
+    BotDefensivePlan::KeepLandingHits(overdue, before, Now, 5000);
+    CHECK(overdue.size() == 1);
+}
+
+TEST_CASE("Tank hits: the next one on the member of at least that damage", "[botdefensive]")
+{
+    std::vector<BotDefensivePlan::TankHit> const hits = { { Guid(1), Now + 20000, 5, 77, Now + 17500, 300.0f, true }, { Guid(1), Now + 4000, 6, 78, Now + 4000, 50.0f, true },
+        { Guid(2), Now + 1000, 5, 79, Now, 300.0f, true }, { Guid(1), Now + 45000, 5, 77, Now + 42500, 300.0f, true }, { Guid(1), Now - 1, 5, 77, Now - 2500, 300.0f, true } };
+    CHECK(BotDefensivePlan::NextTankHitMs(hits, Guid(1), 90.0f, Now) == 20000);
+    CHECK(BotDefensivePlan::NextTankHitMs(hits, Guid(1), 40.0f, Now) == 4000);
+    CHECK(BotDefensivePlan::NextTankHitMs(hits, Guid(1), 301.0f, Now) == -1);
+    CHECK(BotDefensivePlan::NextTankHitMs({}, Guid(1), 1.0f, Now) == -1);
+}
+
+TEST_CASE("Defensive hold: a defensive that would not be back for the next heavy window is kept for it", "[botdefensive]")
+{
+    std::vector<BotDefensivePlan::DamageWindow> const windows = { { Now + 11000, Now + 21000, 150.0f, false } };
+    auto const defensives = OwnDefensives(0, 0, 0);
+    CHECK(BotDefensivePlan::HeldForWindow(Short, defensives, windows, HoldAt(Now, 60.0f, false)));
+    CHECK(BotDefensivePlan::HeldForWindow(Long, defensives, windows, HoldAt(Now, 60.0f, false)));
+    // Back in time: free now.
+    std::vector<BotDefensivePlan::DamageWindow> const later = { { Now + 20000, Now + 30000, 150.0f, false } };
+    CHECK(!BotDefensivePlan::HeldForWindow(Short, defensives, later, HoldAt(Now, 60.0f, false)));
+    CHECK(BotDefensivePlan::HeldForWindow(Middle, defensives, later, HoldAt(Now, 60.0f, false)));
+    // A window that leaves the member healthy holds nothing, nor does a fight with no window.
+    std::vector<BotDefensivePlan::DamageWindow> const light = { { Now + 11000, Now + 21000, 20.0f, false } };
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, light, HoldAt(Now, 60.0f, false)));
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, {}, HoldAt(Now, 60.0f, true)));
+}
+
+TEST_CASE("Defensive hold: one defensive answers a window, the soonest back first", "[botdefensive]")
+{
+    // The first window runs, met at full health, and the next is 40 s ahead.
+    std::vector<BotDefensivePlan::DamageWindow> const windows = { { Now - 1500, Now + 8500, 150.0f, true }, { Now + 40000, Now + 50000, 150.0f, false } };
+    auto defensives = OwnDefensives(0, 0, 0);
+    CHECK(!BotDefensivePlan::HeldForWindow(Short, defensives, windows, HoldAt(Now, 100.0f, true)));
+    CHECK(BotDefensivePlan::HeldForWindow(Middle, defensives, windows, HoldAt(Now, 100.0f, true)));
+    CHECK(BotDefensivePlan::HeldForWindow(Long, defensives, windows, HoldAt(Now, 100.0f, true)));
+    // One stands: the others are kept, until the member would die now.
+    defensives[0].ReadyInMs = 15000;
+    defensives[0].StandsUntilMs = Now + 6000;
+    CHECK(BotDefensivePlan::HeldForWindow(Middle, defensives, windows, HoldAt(Now, 30.0f, true)));
+    CHECK(!BotDefensivePlan::HeldForWindow(Middle, defensives, windows, HoldAt(Now, 25.0f, true)));
+    // The only one the member has is spent when it is in danger.
+    std::vector<BotDefensivePlan::Defensive> const single = { { Long, 0, 6000, 180000, 0 } };
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, single, windows, HoldAt(Now, 100.0f, true)));
+}
+
+TEST_CASE("Defensive hold: in danger the last defensive is kept for a larger window the member lives to see", "[botdefensive]")
+{
+    // The short one recovers; a hit that takes 40 is on its way and the next window, 16 s ahead, takes 110.
+    auto const defensives = OwnDefensives(9000, 20000, 0);
+    std::vector<BotDefensivePlan::DamageWindow> windows = { { Now + 16000, Now + 26000, 110.0f, false } };
+    BotDefensivePlan::HoldInput in = HoldAt(Now, 70.0f, true);
+    in.PresentLowest = 30.0f;
+    CHECK(BotDefensivePlan::HeldForWindow(Long, defensives, windows, in));
+    // The damage on its way would kill it: spent now.
+    in.PresentLowest = 20.0f;
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, windows, in));
+    in.PresentLowest = 0.0f;
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, windows, in));
+    // Back by the window: spent now.
+    in.PresentLowest = 30.0f;
+    windows[0] = { Now + 190000, Now + 200000, 110.0f, false };
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, windows, in));
+    // The window takes no more than the damage on its way: spent now.
+    in.HealPerSec = 0.0f;
+    windows[0] = { Now + 16000, Now + 26000, 39.0f, false };
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, windows, in));
+    // No later window: spent now.
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, {}, in));
+}
+
+TEST_CASE("Defensive hold: a window whose cast began is the current one, not the next", "[botdefensive]")
+{
+    std::vector<BotDefensivePlan::DamageWindow> const windows = { { Now - 1500, Now + 8500, 150.0f, false }, { Now + 40000, Now + 50000, 150.0f, false } };
+    auto const defensives = OwnDefensives(9000, 20000, 0);
+    CHECK(!BotDefensivePlan::HeldForWindow(Long, defensives, windows, HoldAt(Now, 100.0f, false)));
+    // Once it ended, the next holds.
+    CHECK(BotDefensivePlan::HeldForWindow(Long, defensives, windows, HoldAt(Now + 9000, 100.0f, false)));
+}
+
+TEST_CASE("Defensive orders: a hit with no defensive ready says so after it landed", "[botdefensive]")
+{
+    DefFixture f;
+    BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 2000);
+    snapshot.Members[0].Defensives = { { IceBlock, 30000, 10000, 240000, 0 } };
+    CHECK(PlanDef(f, snapshot).empty());
+    snapshot.NowMs = Now + 2500;
+    snapshot.Members[0].Hits.clear();
+    PlanDef(f, snapshot);
+    REQUIRE(f.Lane.Needs().size() == 1);
+    CHECK(f.Lane.Needs()[0].NoDefensive);
+}
+
+TEST_CASE("Defensive orders: one defensive a hit over a fight of repeated heavy hits", "[botdefensive]")
+{
+    struct Known { uint32 Spell; uint32 DurationMs; uint32 RecoveryMs; };
+    // The orders of one member for hits at 10, 50, 91 and 131 s, each predicted from 6 s ahead, fired when due.
+    auto const ordersOf = [](std::vector<Known> const& known)
+    {
+        DefFixture f;
+        std::map<uint32, uint32> readyAt, standsUntil;
+        std::vector<uint32> spells;
+        for (uint32 const land : { Now + 10000, Now + 50000, Now + 91000, Now + 131000 })
+        {
+            uint32 spell = 0, orders = 0;
+            for (uint32 now = land - 6000; now <= land + 3000; now += 100)
+            {
+                BotDefensivePlan::Snapshot snapshot = DefSnapshot(now, land);
+                if (now >= land)
+                    snapshot.Members[0].Hits.clear();
+                snapshot.Members[0].Defensives.clear();
+                for (Known const& one : known)
+                    snapshot.Members[0].Defensives.push_back({ one.Spell, readyAt[one.Spell] > now ? readyAt[one.Spell] - now : 0,
+                        one.DurationMs, one.RecoveryMs, standsUntil[one.Spell] > now ? standsUntil[one.Spell] : 0 });
+                for (BotDefensivePlan::Order const& order : PlanDef(f, snapshot))
+                {
+                    spell = order.Spell;
+                    ++orders;
+                    f.Orders.Ack(f.Orders.All().back().Id, Reason::None, now);
+                }
+                if (BotDefensivePlan::Order const* const order = f.Lane.AcceptedOrderOf(Mage); order && now >= order->Defense.FireAtMs)
+                    for (Known const& one : known)
+                        if (one.Spell == order->Spell)
+                        {
+                            readyAt[one.Spell] = now + one.RecoveryMs;
+                            standsUntil[one.Spell] = now + one.DurationMs;
+                            f.Lane.Fire(Mage, "Mage", Raid, one.Spell, true, now);
+                            break;
+                        }
+            }
+            CHECK(orders <= 1);
+            spells.push_back(spell);
+        }
+        return spells;
+    };
+    using Spells = std::vector<uint32>;
+    CHECK(ordersOf({ { 22812, 8000, 60000 }, { 61336, 6000, 180000 } }) == Spells{ 22812, 61336, 22812, 0 });
+    CHECK(ordersOf({ { 1966, 6000, 15000 }, { 31224, 5000, 120000 }, { 5277, 10000, 120000 } }) == Spells{ 1966, 1966, 1966, 1966 });
+    CHECK(ordersOf({ { 118038, 8000, 120000 } }) == Spells{ 118038, 0, 0, 118038 });
+    CHECK(ordersOf({ { 108271, 12000, 120000 } }) == Spells{ 108271, 0, 0, 108271 });
+}
+
+TEST_CASE("A ready defensive fires at its moment and after it, one still recovering does not", "[Bots]")
+{
+    CHECK(BotDefensivePlan::ReadyByFire(0, Now + 1500, Now));
+    CHECK(BotDefensivePlan::ReadyByFire(0, Now, Now));
+    CHECK(BotDefensivePlan::ReadyByFire(0, Now - 17, Now));
+    CHECK(BotDefensivePlan::ReadyByFire(1500, Now + 1500, Now));
+    CHECK_FALSE(BotDefensivePlan::ReadyByFire(1501, Now + 1500, Now));
+    CHECK_FALSE(BotDefensivePlan::ReadyByFire(1, Now - 17, Now));
+}
+
+TEST_CASE("Fight plan: the party's raid damage windows come before the bursts", "[botdefensive]")
+{
+    // Seven raid damage windows and six bursts between them, 40.1 s apart; two minutes, one minute, and one that lowers no party-wide hit.
+    std::vector<BotDefensivePlan::BurstWindow> raid, bursts;
+    for (uint32 turn = 0; turn < 7; ++turn)
+        raid.push_back({ Now + 9000 + turn * 40100, Now + 19000 + turn * 40100 });
+    for (uint32 turn = 0; turn < 6; ++turn)
+        bursts.push_back({ Now + 31700 + turn * 40100, Now + 36100 + turn * 40100 });
+    std::vector<BotDefensivePlan::Defensive> const own = { { Long, 0, 8000, 120000, 0, 0.3f }, { Middle, 0, 8000, 60000, 0, 0.2f }, { Short, 0, 8000, 90000, 0, 0.0f } };
+    auto const startsOf = [](std::vector<BotDefensivePlan::FightUse> const& uses, uint32 spell)
+    {
+        std::vector<uint32> starts;
+        for (BotDefensivePlan::FightUse const& use : uses)
+            if (use.Spell == spell)
+                starts.push_back(use.StartMs - Now);
+        return starts;
+    };
+    auto const uses = BotDefensivePlan::PlanFight(bursts, own, Now, 2000, raid);
+    CHECK(startsOf(uses, Long) == std::vector<uint32>{ 9000, 129300, 249600 });
+    // The last burst comes more than a minute after its last raid damage window.
+    CHECK(startsOf(uses, Middle) == std::vector<uint32>{ 49100, 169400, 232200 });
+    for (uint32 start : startsOf(uses, Short))
+        CHECK((start - 31700) % 40100 == 0);
+    CHECK_FALSE(startsOf(uses, Short).empty());
+
+    // A member with a form for those windows: the one minute one on the first, the long one on the second and each time it is back, the
+    // rest of the one minute one's uses on the bursts, once the first has landed too.
+    auto const formed = BotDefensivePlan::PlanFight(bursts, own, Now, 2000, raid, true, Now + 9000);
+    CHECK(startsOf(formed, Middle) == std::vector<uint32>{ 9000, 71800, 152000, 232200 });
+    CHECK(startsOf(formed, Long) == std::vector<uint32>{ 49100, 169400 });
+    std::vector<BotDefensivePlan::Defensive> later = own;
+    later[1].ReadyInMs = 58500;
+    for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight(bursts, later, Now + 10000, 2000, raid, true, 0))
+        if (use.Spell == Middle)
+            CHECK((use.StartMs - Now - 31700) % 40100 == 0);
+
+    // One stands over the next window: no other is spent on it.
+    std::vector<BotDefensivePlan::Defensive> standing = own;
+    standing[0].ReadyInMs = 118000;
+    standing[0].StandsUntilMs = Now + 10000;
+    for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight({}, standing, Now, 2000, raid))
+        CHECK(use.StartMs != Now + 9000);
+}
+
+TEST_CASE("Burst windows: the time to the next burst", "[botdefensive]")
+{
+    std::vector<BotDefensivePlan::BurstWindow> const bursts = { { 50000, 54400 }, { 10000, 14400 } };
+    CHECK(BotDefensivePlan::NextBurstMs(bursts, 4000) == 6000);
+    CHECK(BotDefensivePlan::NextBurstMs(bursts, 12000) == 0);
+    CHECK(BotDefensivePlan::NextBurstMs(bursts, 14401) == 35599);
+    CHECK(BotDefensivePlan::NextBurstMs(bursts, 54401) == -1);
+    CHECK(BotDefensivePlan::NextBurstMs({}, 0) == -1);
 }

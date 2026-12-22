@@ -13,6 +13,9 @@ include _shared/leaving_warrior.dsl
 
 # Item 1033: Rallying Cry when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 97462
+# Rallying Cry is a raid cooldown the controller plans into an encounter's raid damage windows (the warrior is an agent of the plan).
+include _kits/group_cd_assigned.dsl 97462
+include _kits/group_cd_raid.dsl 97462 70 5
 # 1. Before the pull: Defensive Stance 386208 (lasts until cancelled; on self, its effects all target the
 #    caster), then Battle Shout 6673.
 when knows(386208) and not has_aura(386208) and ready(386208) -> cast 386208 self

@@ -16,7 +16,11 @@
  */
 
 #include "BotAIInternal.h"
-#include "BotCarryOrders.h"
+#include "ChallengeModeRun.h"
+#include "BotEncounterBoss.h"
+#include "BotGatherCapacity.h"
+#include "BotPullApproachOrders.h"
+#include "BotStandOpener.h"
 
 namespace
 {
@@ -221,7 +225,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     int8 underAttack = -1;
     auto idleWhileHit = [&](Unit* unit)
     {
-        if (!unit || ThreatVictimOf(unit) || BotEncounter::IsPriorityAddInCombat(unit))
+        if (!unit || !BotAssistRules::LeavesIdle(IdleViewOf(unit), true))
             return false;
         if (underAttack < 0)
             underAttack = PartyMemberUnderAttack(me, unit) ? 1 : 0;
@@ -432,6 +436,24 @@ BotAI::AssistPick BotAI::ResolveMemberPrison()
         }
     }
     return pick;
+}
+
+BotAssistRules::IdleView BotAI::IdleViewOf(Unit* unit) const
+{
+    BotAssistRules::IdleView view;
+    Creature* const creature = unit ? unit->ToCreature() : nullptr;
+    view.HasVictim = ThreatVictimOf(unit) != nullptr;
+    view.PriorityAdd = BotEncounter::IsPriorityAddInCombat(unit);
+    view.Ordered = unit && _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID()
+        && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold;
+    if (!creature || !creature->IsAlive())
+        return view;
+    view.KillFirst = BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry());
+    view.InCombat = creature->IsInCombat();
+    if (TempSummon const* const summon = view.KillFirst ? creature->ToTempSummon() : nullptr)
+        if (Player const* const summoner = ObjectAccessor::GetPlayer(*me, summon->GetSummonerGUID()))
+            view.HoldsMember = summoner == me || (me->GetGroup() && summoner->GetGroup() == me->GetGroup());
+    return view;
 }
 
 Unit* BotAI::ThreatVictimOf(Unit* mob)
@@ -687,11 +709,11 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
     }
 
     // At a chained gather's stand (`PullGatherPhase` 2: the plan holds the tank where the pack closes on it; `PullStandMs`:
-    // the chain fights on there) a creature out of its melee reach is not its target while one in reach fights the party. A far target turns the tank's back on
+    // the chain fights on there), or with its pack brought to an immobile creature, a creature out of its melee reach is not its target while one in reach fights the party. A far target turns the tank's back on
     // the pack it brought (a player dodges, parries and blocks nothing from behind), and the creatures on the members at
     // the stand come into its reach as it holds there. The current target in reach keeps it unless one in reach is loose
     // on the healer; else the one loose on the healer, then one loose on another member, then the nearest.
-    if (sBotDungeonMgr->PullGatherPhase(me) == 2 || sBotDungeonMgr->PullStandMs(me))
+    if (sBotDungeonMgr->PullGatherPhase(me) == 2 || sBotDungeonMgr->PullStandMs(me) || BotPullApproachOrders::StackHolds(me))
     {
         bool const curInReach = cur && me->IsWithinMeleeRange(cur->Mob);
         TankThreatEntry const* best = nullptr;
@@ -699,10 +721,22 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         {
             return entry.Hold == TankHold::Loose ? (entry.OnHealer ? 2 : 1) : 0;
         };
+        TankThreatEntry const* summoner = nullptr;
         for (TankThreatEntry const& entry : view)
-            if (me->IsWithinMeleeRange(entry.Mob)
-                && (!best || rank(entry) > rank(*best) || (rank(entry) == rank(*best) && entry.Distance < best->Distance)))
+        {
+            if (!me->IsWithinMeleeRange(entry.Mob))
+                continue;
+            if (!best || rank(entry) > rank(*best) || (rank(entry) == rank(*best) && entry.Distance < best->Distance))
                 best = &entry;
+            if (Creature const* const creature = entry.Mob->ToCreature(); creature && !summoner && BotPullApproachOrders::SummonsKillFirst(creature))
+                summoner = &entry;
+        }
+        // The enemy the damage dealers strike first (`BotPriorityEnemy`) is the tank's too: its area abilities hold the rest.
+        if (summoner && rank(*best) < 2)
+        {
+            take(*summoner, summoner->Hold == TankHold::Loose ? summoner->LooseOn : me, "it summons kill-first creatures, at the gather's stand");
+            return pick;
+        }
         if (curInReach && (!best || rank(*best) < 2 || rank(*cur) == 2))
         {
             take(*cur, cur->Hold == TankHold::Loose ? cur->LooseOn : me, "it is in melee reach at the gather's stand");
@@ -949,7 +983,8 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
     // Nor on an add that holds its ground (a Spawn of Vexhul spitting from the venom): taking it from the tank turns no
     // blow on anyone out of its reach, and the raid kills it without minding its threat.
     if (Creature* const creature = target->ToCreature())
-        if (HoldsItsGround(creature) && !creature->IsDungeonBoss() && !creature->isWorldBoss() && !creature->IsWithinMeleeRange(me))
+        if (HoldsItsGround(creature) && !creature->isWorldBoss() && !BotDungeonDetail::IsEncounterBoss(creature)
+            && !creature->IsWithinMeleeRange(me))
         {
             _assistThreatHold = false;
             return false;
@@ -1008,7 +1043,9 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
     // An engaged encounter's boss and its priority adds (the Echoes of Jawae, the Restless Amani) are the raid's kill
     // targets, each held by its own tank or by nobody: the pack rules - the wait for the tank's first hit and the share
     // over several enemies at once - do not hold a damage dealer off them. The single-target ceiling still does.
-    bool encounterKill = readable && BotEncounter::IsPriorityAddInCombat(target);
+    // So is a kill-first creature that attacks nobody: no threat of the party's turns it on anyone.
+    bool encounterKill = readable && (BotEncounter::IsPriorityAddInCombat(target)
+        || (!target->GetVictim() && BotAssistRules::KilledWhileIdle(IdleViewOf(target))));
     if (!encounterKill && readable)
         if (BotEncounter::Policy const* const encounter = BotEncounter::ActivePolicy(me))
             if (Creature const* const creature = target->ToCreature())
@@ -1269,8 +1306,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     // A non-tank lets go of a target that targets nobody while another creature of the
     // party's fight is hitting a member (`ResolvePartyAssistTarget` passes it over the same way). The
     // tank's own rule is its threat view's (an idle target is `TankHold::Idle` there).
-    if (target && !isTank && !ThreatVictimOf(target) && !BotEncounter::IsPriorityAddInCombat(target)
-        && PartyMemberUnderAttack(me, target))
+    if (target && !isTank && BotAssistRules::LeavesIdle(IdleViewOf(target), true) && PartyMemberUnderAttack(me, target))
     {
         StopPartyAssist("it targets nobody while another creature is hitting a party member");
         target = nullptr;
@@ -1287,9 +1323,9 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
-    // In a chained pull a damage dealer takes the lowest-health creature fighting the party when it needs a target, and
-    // the marks do not move it off it.
-    bool const chainFocus = !isTank && sBotDungeonMgr->ChainPullFocus(me);
+    // In a chained pull a damage dealer takes the creature with the most health fighting the party when it needs a target or
+    // its own has fallen far below it (`ChainHealthSwitch`), and the marks do not move it off it.
+    bool const chainFocus = !isTank && BotPullChainOrders::PullFocus(me);
     auto const chainUsable = [&](Unit* unit)
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
@@ -1304,21 +1340,43 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
                 stacked->GetName(), stacked->GetEntry()).c_str());
             target = nullptr;
         }
+    // While a fight the puller left for the next pull still runs, a member is not moved off it for the pull's creatures.
+    bool const leftover = BotPullChainOrders::LeftoverRuns(me);
+    if (chainFocus && !leftover && !ordered && !sBotRotationMgr->IsPartyHealer(me))
+        if (Unit* const largest = target ? ChainFocusPick(chainUsable) : nullptr; largest && ChainHealthSwitch(target, largest))
+        {
+            StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) has far more health left", largest->GetName(), largest->GetEntry()).c_str());
+            target = nullptr;
+        }
     if (chainFocus && !target && !ordered)
     {
-        Unit* const low = ChainFocusPick(chainUsable);
-        if (low)
+        Unit* const largest = ChainFocusPick(chainUsable);
+        if (largest)
         {
-            target = low;
+            target = largest;
             _assistTarget = target->GetGUID();
             _assistTargetSinceMs = getMSTime();
             BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "chain_pull")
-                .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "chain_lowest_health").Emit();
+                .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "chain_most_health").Emit();
         }
     }
 
+    Player const* const packTank = chainFocus || leftover || ordered ? nullptr : PackFocusTank();
+    if (Unit* const largest = packTank ? PackFocusPick(packTank, chainUsable) : nullptr; largest && largest != target
+        && (!target || ChainHealthSwitch(target, largest)
+            || target->GetExactDist2d(packTank) - target->GetCombatReach() > ChainStackLeaveYards))
+    {
+        if (target)
+            StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) stands on the tank with more health left", largest->GetName(), largest->GetEntry()).c_str());
+        target = largest;
+        _assistTarget = target->GetGUID();
+        _assistTargetSinceMs = getMSTime();
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", packTank->GetName())
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "pack_most_health").Emit();
+    }
+
     // A non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
-    if (!target || isTank || (!chainFocus && !AssistMarkList().empty()) || (ordered && ordered != target))
+    if (!target || isTank || (!chainFocus && !packTank && !AssistMarkList().empty()) || (ordered && ordered != target))
     {
         AssistPick const pick = ResolvePartyAssistTarget(anchor, target);
         if (!target && !pick.Target)
@@ -1360,7 +1418,7 @@ void BotAI::UpdateChainGatherAssist()
         return;
     }
     // The tagger brings the packs it tagged to the stand before it fights them.
-    if (sBotDungeonMgr->ChainTagging(me))
+    if (BotPullChainOrders::Tagging(me))
     {
         StopAssistAttack();
         return;
@@ -1372,8 +1430,11 @@ void BotAI::UpdateChainGatherAssist()
     // tagger holds its damage on what the puller drew until the pack reaches the stand: it fights only a creature that
     // attacks a member other than the puller. The tagger fights what it tagged and the healer is left alone, as the
     // reference party's Outlaw hits the gather from its tags on.
-    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !sBotDungeonMgr->IsChainTagger(me)
+    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me)
         && !sBotRotationMgr->IsPartyHealer(me);
+    // At the stand (`PullGatherPhase` 2) a melee member waits on the stack for the creatures still running to the puller: a
+    // chase out to one spends its gap closers and area strikes away from the pack.
+    bool const closing = posture == CombatPosture::Melee && sBotDungeonMgr->PullGatherPhase(me) == 2;
     auto const usable = [&](Unit* unit) -> bool
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
@@ -1386,7 +1447,14 @@ void BotAI::UpdateChainGatherAssist()
             if (!attacked || sBotLfgMgr->IsPartyTank(attacked))
                 return false;
         }
-        if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) && !sBotDungeonMgr->ChainFightReach(me, creature)
+        if (closing && !me->IsWithinMeleeRange(creature))
+        {
+            Player const* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
+            if (attacked && BotStandOpener::WaitsForCreature(sBotLfgMgr->IsPartyTank(attacked), creature->isMoving(),
+                creature->GetExactDist2d(attacked) - creature->GetCombatReach(), ChainStackLeaveYards))
+                return false;
+        }
+        if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) && !BotPullChainOrders::FightReach(me, creature)
                                             : me->GetDistance(creature) > reach)
             return false;
         if (!me->IsWithinLOSInMap(creature))
@@ -1404,6 +1472,14 @@ void BotAI::UpdateChainGatherAssist()
     {
         StopPartyAssist(Trinity::StringFormat("it stands outside the stack on the tank; '{}' (entry {}) is in it",
             stacked->GetName(), stacked->GetEntry()).c_str());
+        target = nullptr;
+    }
+    // From the stand on the summoner is struck as soon as it is in reach, whatever the member strikes.
+    if (Unit* const pick = target && sBotDungeonMgr->PullGatherPhase(me) == 2 ? ChainFocusPick(usable) : nullptr;
+        pick && pick != target && pick->ToCreature() && BotPullApproachOrders::SummonsKillFirst(pick->ToCreature())
+        && StrikeRank(pick, group) > StrikeRank(target, group))
+    {
+        StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) summons kill-first creatures and is in reach", pick->GetName(), pick->GetEntry()).c_str());
         target = nullptr;
     }
 
@@ -1437,12 +1513,6 @@ void BotAI::UpdateChainGatherAssist()
         StopAssistAttack();
         return;
     }
-    // A carried pack is dragged to its boss unhurt: the members hit it once it nears the boss.
-    if (BotCarryOrders::HoldsDamage(me, target))
-    {
-        StopAssistAttack();
-        return;
-    }
 
     if (me->GetVictim() != target)
     {
@@ -1454,8 +1524,16 @@ void BotAI::UpdateChainGatherAssist()
     }
     FaceForAction(me, target);
     // A melee member walks to the party's fight within the wait point's fight reach and takes its place there.
-    if (posture == CombatPosture::Melee && sBotDungeonMgr->ChainFightReach(me, target))
+    if (posture == CombatPosture::Melee && BotPullChainOrders::FightReach(me, target))
         UpdateCombatPosture(target, ResolveInstanceTank(target));
+}
+
+uint32 BotAI::StrikeRank(Unit const* creature, Group const* group) const
+{
+    // The creature that summons kill-first creatures goes first, as the controller's focus order has it (`BotPriorityEnemy`).
+    if (Creature const* const summoner = creature->ToCreature(); summoner && BotPullApproachOrders::SummonsKillFirst(summoner))
+        return 3;
+    return BotGatherCapacity::TakesWholePool(creature, group) ? 2 : sBotRotationMgr->OverrunCaster(me, creature) ? 1 : 0;
 }
 
 Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
@@ -1466,13 +1544,14 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
     // From the stand on the pack stacks on the tank: a creature in that stack (within a melee cleave's reach of the tank)
     // goes before one outside it, so the melee strike from the stack and their cleaves reach the pack.
     Position stack;
-    bool const stacked = sBotDungeonMgr->ChainStackAnchor(me, stack);
+    bool const stacked = BotPullChainOrders::StackAnchor(me, stack);
     auto const outside = [&](Unit const* unit)
     {
         return stacked && unit->GetExactDist2d(stack) - unit->GetCombatReach() > ChainStackYards;
     };
     Unit* best = nullptr;
     bool bestOutside = false;
+    uint32 bestRank = 0;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -1483,12 +1562,71 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
             if (!attacker)
                 continue;
             bool const out = outside(attacker);
-            if (best && (out > bestOutside || (out == bestOutside && attacker->GetHealth() >= best->GetHealth())))
+            uint32 const rank = StrikeRank(attacker, group);
+            if (best && (out > bestOutside || (out == bestOutside && (rank < bestRank || (rank == bestRank && attacker->GetHealth() <= best->GetHealth())))))
                 continue;
             if (!usable(attacker))
                 continue;
             best = attacker;
             bestOutside = out;
+            bestRank = rank;
+        }
+    }
+    return best;
+}
+
+bool BotAI::ChainHealthSwitch(Unit const* target, Unit const* pick) const
+{
+    if (pick == target || getMSTimeDiff(_assistTargetSinceMs, getMSTime()) < ChainFocusHoldMs)
+        return false;
+    uint32 const targetRank = StrikeRank(target, me->GetGroup());
+    if (uint32 const pickRank = StrikeRank(pick, me->GetGroup()); pickRank != targetRank)
+        return pickRank > targetRank;
+    return double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio;
+}
+
+Player* BotAI::PackFocusTank() const
+{
+    Group const* const group = me->GetGroup();
+    InstanceMap const* const instance = group && me->GetMap() ? me->GetMap()->ToInstanceMap() : nullptr;
+    ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+    if (!challenge || challenge->GetState() != ChallengeModeRunState::Running || sBotLfgMgr->IsPartyTank(me)
+        || sBotRotationMgr->IsPartyHealer(me))
+        return nullptr;
+    if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
+        return nullptr;
+    Player* tank = nullptr;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !sBotMgr->IsDrivenBot(member->GetGUID()))
+            return nullptr;
+        if (!tank && member->IsAlive() && member->GetMap() == me->GetMap() && sBotLfgMgr->IsPartyTank(member))
+            tank = member;
+    }
+    return tank;
+}
+
+Unit* BotAI::PackFocusPick(Player const* tank, std::function<bool(Unit*)> const& usable) const
+{
+    Unit* best = nullptr;
+    uint32 bestRank = 0;
+    for (GroupReference const& reference : me->GetGroup()->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member->GetMap() != me->GetMap())
+            continue;
+        for (Unit* const attacker : member->getAttackers())
+        {
+            if (!attacker || attacker->GetExactDist2d(tank) - attacker->GetCombatReach() > ChainStackYards)
+                continue;
+            uint32 const rank = StrikeRank(attacker, me->GetGroup());
+            if (best && (rank < bestRank || (rank == bestRank && attacker->GetHealth() <= best->GetHealth())))
+                continue;
+            if (!usable(attacker))
+                continue;
+            best = attacker;
+            bestRank = rank;
         }
     }
     return best;
@@ -1497,7 +1635,7 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
 Unit* BotAI::ChainStackSwitch(Unit* target, std::function<bool(Unit*)> const& usable) const
 {
     Position stack;
-    if (!target || !sBotDungeonMgr->ChainStackAnchor(me, stack)
+    if (!target || !BotPullChainOrders::StackAnchor(me, stack)
         || target->GetExactDist2d(stack) - target->GetCombatReach() <= ChainStackLeaveYards)
         return nullptr;
     Unit* const pick = ChainFocusPick(usable);

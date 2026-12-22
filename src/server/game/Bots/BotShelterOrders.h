@@ -1,0 +1,134 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_SHELTER_ORDERS_H
+#define TRINITYCORE_BOT_SHELTER_ORDERS_H
+
+#include "BotDungeonMgr.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+
+class BotInstanceController;
+class InstanceMap;
+class Player;
+class Unit;
+
+/// The shelter lane of the instance controller: an instance hazard with shelters the instance script reports
+/// (`InstanceScript::GetBotShelterState`). The controller decides when a run's party seeks shelter (the hazard's warning,
+/// its blowing, or the tank's walk to its nearest shelter before the warning) and gives each member in the hazard's area
+/// one shelter order (`BotOrder::ShelterFields`): the spot it stands on until the hazard has passed. The member walks there
+/// and holds (`Execute`); while it fights, its posture keeps it on the spot (`TankSpot`, `MemberSpot`).
+/// The shelter outranks a member's recovery order (a run-back, a regroup): the walk back goes on in the next calm. A member
+/// outside the hazard's area does not walk into it while the hazard is on or would come before it stands in a shelter.
+///
+/// Avoiding a ground hazard outranks shelter (`BotShelterPlan`): each plan checks every member's spot and its walk against
+/// the hazards round it. A spot or walk a hazard takes is replaced by a hazard-free part of the same shelter, else another
+/// shelter, else a wait outside the hazard. The hazard escape of a member with such an order walks to the order's own goal
+/// (`EscapeGoal`), so one decision moves it.
+class TC_GAME_API BotShelterOrders
+{
+public:
+    /// One member in the current seek. Its spot is in its open shelter order.
+    struct Member
+    {
+        bool None = false;          // no shelter is reachable: the member follows as usual
+        bool HoldLogged = false;    // the member's row as the hazard starts is written
+    };
+
+    /// One member's wait at the edge of the hazard's area (`Execute`).
+    struct Entry
+    {
+        uint32 EvalMs = 0;          // when it was last decided, getMSTime()
+        bool Hold = false;
+        uint32 OpenSinceMs = 0;     // since when it waits for the party to enter the empty area (`BotShelterPlan::OpensArea`)
+        float X = 0.0f;             // where its walk led
+        float Y = 0.0f;
+    };
+
+    /// One run's shelter phase.
+    struct Party
+    {
+        bool Active = false;        // the hazard's cycle runs
+        /// On from the moment the members are moved into shelter until the hazard has passed.
+        bool Seek = false;
+        uint32 SeekCycle = 0;       // the hazard cycle the seek belongs to
+        uint32 SeekSinceMs = 0;
+        uint32 LeadMs = 0;          // how long before the hazard the seek starts, from the walks to the nearest shelter
+        uint32 LeadEvalMs = 0;
+        uint32 LastPhase = 0xFF;
+        uint32 AreaId = 0;          // the hazard's area
+        std::map<ObjectGuid, Member> Members;   // bot-state: owner Party - cleared with each seek
+        std::map<ObjectGuid, Entry> Entries;    // bot-state: owner Party - dropped with the party's run
+        /// The tank's last decision on leaving its shelter in the calm (`LeaveHolds`).
+        uint32 GateEvalMs = 0;
+        bool GateHold = false;
+        bool GatePull = false;
+        ObjectGuid GateTarget;
+        uint32 GateLogMs = 0;
+        int32 GateLogged = -1;
+    };
+
+    /// The lane's state on one instance, by the run's group. A party's entry is dropped with its run.
+    struct State
+    {
+        std::map<ObjectGuid, Party> Parties;    // bot-state: owner State - by group, dropped when its run ends
+        uint32 LastPlanMs = 0;                  // when the controller last planned, getMSTime()
+    };
+
+    /// The controller's tick: every run of the instance.
+    static void Plan(BotInstanceController& controller, InstanceMap* map);
+    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held, \a bot alive): carries out its open shelter order.
+    /// True when the order owns the member's movement for the tick (a member fighting a target is left to its posture).
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+
+    /// Whether the hazard's cycle runs for \a bot's run.
+    static bool Active(Player* bot);
+    /// Whether \a bot's run is in its shelter seek.
+    static bool PartySeeks(Player* bot);
+    /// Whether \a bot's run is in its shelter seek and \a bot stands in the hazard's area.
+    static bool Seeking(Player* bot);
+    /// Whether \a bot is walking into its shelter or holding there. The follow layer (`BotAI::UpdateInstanceParty`) and the
+    /// spacing step-aside yield while this holds; the party assist does not.
+    static bool OwnsMovement(Player* bot);
+    /// Whether the hazard is on, or starts before \a bot could still wait and reach its shelter in time: its walk then goes on into
+    /// a pack nobody has pulled.
+    static bool EntersNow(Player* bot);
+    /// The shelter spot of the run's tank (or the waypoint of its walk there) while the party seeks shelter, false otherwise.
+    static bool TankSpot(Player* tank, float& x, float& y, float& z);
+    /// The shelter spot of \a member, a non-tank member, while it fights \a target: true with the spot when the member
+    /// stands there (every ranged member and healer; a melee member whose target stands outside the shelter or in a ground
+    /// hazard). False leaves the member's posture in charge.
+    static bool MemberSpot(Player* member, Unit* target, float& x, float& y, float& z);
+    /// The goal of \a bot's open shelter order for its hazard escape: its spot, or the waypoint round a hazard on the way
+    /// there. False with no order, while it waits outside a hazard with no spot, and for a member its posture moves
+    /// (`MemberSpot` on \a victim).
+    static bool EscapeGoal(Player* bot, Unit* victim, float& x, float& y, float& z);
+    /// The area effect the shelter of \a bot's open order consists of (`BotShelterEllipse::Effect`): no hazard to it. Empty
+    /// with no order and for a shelter of plain ground.
+    static ObjectGuid ShelterEffect(Player* bot);
+    /// The tank's calm-time gate: true while the tank stands on a shelter and leaving it now - the guide walk to the
+    /// next shelter along the path, or a pull of \a pullTarget and the walk on to the shelter nearest it - would not end before the next
+    /// hazard starts. Writes a throttled `Dungeon.shelter.leave` row with the time budget.
+    static bool LeaveHolds(Player* bot, uint32 now, Unit* pullTarget);
+    /// Whether the hazard would meet the tank on its way to \a target and on to the shelter nearest it, from wherever it stands:
+    /// the pull brought to a fight waits for the next calm. False without a hazard cycle in the tank's area.
+    /// \a stayMs: how long the tank stands at the target before the walk on.
+    static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0);
+};
+
+#endif // TRINITYCORE_BOT_SHELTER_ORDERS_H

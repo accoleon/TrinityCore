@@ -13,6 +13,9 @@ include _shared/leaving_warrior.dsl
 
 # Item 1033: Rallying Cry when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 97462
+# Rallying Cry is a raid cooldown the controller plans into an encounter's raid damage windows (the warrior is an agent of the plan).
+include _kits/group_cd_assigned.dsl 97462
+include _kits/group_cd_raid.dsl 97462 70 5
 # step 0: 6552 Pummel
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
@@ -30,6 +33,7 @@ when victim and knows(100) and target_distance > 8 and target_distance <= 25 and
 # walking close the gap there.
 when victim and knows(6544) and not boss_fight and target_distance > 25 and target_distance <= 40 and ready(6544) -> cast 6544 victim
 include _kits/kick.dsl 6552 7
+include _kits/defend_periodic.dsl 184364
 # step 1: 184364 Enraged Regeneration
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 184364 10

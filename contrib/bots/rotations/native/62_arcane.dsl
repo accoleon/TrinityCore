@@ -47,6 +47,7 @@ include _kits/gather_self.dsl 190336
 include _kits/kick.dsl 2139 7
 # The controller's dispel order (BotDispelPlan) names Remove Curse 475 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 475
+include _kits/defend_periodic.dsl 45438
 # step 1: 45438 Ice Block
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 45438 10

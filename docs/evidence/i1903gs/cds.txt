@@ -1,0 +1,75 @@
+== REF
+   ('first stand', 'Arms', 'Avatar') n 5 after s [6.8, 9.7, 5.7, 4.7, 9.0] enemies 17.5
+   ('first stand', 'Arms', 'Bladestorm') n 5 after s [9.4, 10.5, 7.9, 7.4, 11.2] enemies 17.2
+   ('first stand', 'Arms', 'Colossus Smash') n 5 after s [6.3, 9.7, 5.8, 4.5, 8.6] enemies 17.5
+   ('first stand', 'Arms', 'Liquid Luster') n 5 after s [1.4, 8.3, 5.1, 3.6, 1.3] enemies 16.7
+   ('first stand', 'Brewmaster', "Light's Potential") n 1 after s [7.3] enemies 16.3
+   ('first stand', 'Brewmaster', "Voracious Heart of Ula'tek") n 1 after s [3.8] enemies 13.8
+   ('first stand', 'Brewmaster', 'Invoke Niuzao, the Black Ox') n 1 after s [4.1] enemies 14.5
+   ('first stand', 'Elemental', 'Heroism') n 3 after s [8.3, 6.7, 11.3] enemies 16.9
+   ('first stand', 'Feral', "Tiger's Fury") n 1 after s [10.0] enemies 17.2
+   ('first stand', 'Feral', "Voracious Heart of Ula'tek") n 1 after s [10.0] enemies 17.2
+   ('first stand', 'Feral', 'Frantic Frenzy') n 1 after s [11.4] enemies 17.6
+   ('first stand', 'Feral', 'Incarnation: Avatar of Ashamane') n 1 after s [10.0] enemies 17.2
+   ('first stand', 'Feral', 'Potion of Recklessness') n 1 after s [10.0] enemies 17.2
+   ('first stand', 'Outlaw', 'Adrenaline Rush') n 1 after s [6.9] enemies 15.8
+   ('first stand', 'Outlaw', 'Killing Spree') n 1 after s [7.3] enemies 16.3
+   ('first stand', 'Outlaw', 'Liquid Luster') n 1 after s [6.7] enemies 15.8
+   ('first stand', 'Restoration', "Light's Potential") n 1 after s [8.5] enemies 15.4
+   ('first stand', 'Restoration', 'Blood Fury') n 1 after s [33.8] enemies 12.8
+   ('first stand', 'Restoration', 'Bloodlust') n 2 after s [8.3, 4.7] enemies 16.7
+   ('first stand', 'Restoration', 'Heroism') n 1 after s [5.5] enemies 17.7
+   ('first stand', 'Restoration', 'Liquid Luster') n 2 after s [7.9, 29.1] enemies 15.4
+   ('later stands', 'Arms', 'Avatar') n 15 after s [8.4, 9.2, 39.0, 8.1, 2.5, 14.6, 2.9, 14.5, 30.0, 5.8] enemies 15.2
+   ('later stands', 'Arms', 'Bladestorm') n 16 after s [13.6, 12.2, 41.5, 10.8, 10.5, 7.6, 15.1, 9.4, 16.8, 31.1] enemies 15.5
+   ('later stands', 'Arms', 'Colossus Smash') n 16 after s [7.9, 8.6, 38.4, 7.5, 9.5, 2.7, 14.2, 2.9, 14.5, 30.0] enemies 15.4
+   ('later stands', 'Arms', 'Liquid Luster') n 3 after s [13.8, 5.1, 50.4] enemies 17
+   ('later stands', 'Arms', 'Potion of Recklessness') n 1 after s [37.0] enemies 21.3
+   ('later stands', 'Brewmaster', "Light's Potential") n 1 after s [12.1] enemies 17.1
+   ('later stands', 'Brewmaster', "Voracious Heart of Ula'tek") n 3 after s [7.9, 18.4, 11.7] enemies 15.5
+   ('later stands', 'Brewmaster', 'Invoke Niuzao, the Black Ox') n 2 after s [9.8, 11.8] enemies 15.9
+   ('later stands', 'Elemental', 'Heroism') n 2 after s [33.4, 52.6] enemies 19.6
+   ('later stands', 'Feral', "Tiger's Fury") n 3 after s [9.6, 5.1, 14.1] enemies 15.8
+   ('later stands', 'Feral', "Voracious Heart of Ula'tek") n 3 after s [8.8, 22.5, 14.1] enemies 15.7
+   ('later stands', 'Feral', 'Frantic Frenzy') n 3 after s [10.2, 5.5, 22.6] enemies 15.9
+   ('later stands', 'Feral', 'Incarnation: Avatar of Ashamane') n 3 after s [8.8, 22.5, 14.1] enemies 15.7
+   ('later stands', 'Feral', 'Potion of Recklessness') n 1 after s [14.1] enemies 17.2
+   ('later stands', 'Outlaw', 'Adrenaline Rush') n 3 after s [6.1, 17.0, 0.7] enemies 14.8
+   ('later stands', 'Outlaw', 'Killing Spree') n 3 after s [10.5, 18.2, 1.8] enemies 14.3
+   ('later stands', 'Outlaw', 'Liquid Luster') n 1 after s [13.7] enemies 17
+   ('later stands', 'Restoration', "Light's Potential") n 1 after s [7.0] enemies 16
+   ('later stands', 'Restoration', 'Blood Fury') n 1 after s [56.0] enemies 18.7
+   ('later stands', 'Restoration', 'Bloodlust') n 2 after s [9.7, 27.5] enemies 17.3
+   ('later stands', 'Restoration', 'Heroism') n 1 after s [35.0] enemies 21.2
+   ('later stands', 'Restoration', 'Liquid Luster') n 2 after s [3.2, 26.5] enemies 15.1
+== OURS
+   ('first stand', 'Arms', 'Avatar') n 5 after s [6.8, 13.3, 3.2, 6.2, 6.1] enemies 14.5
+   ('first stand', 'Arms', 'Bladestorm') n 5 after s [8.6, 9.9, 4.6, 7.1, 8.3] enemies 15
+   ('first stand', 'Arms', 'Colossus Smash') n 5 after s [7.6, 9.0, 4.3, 6.2, 7.4] enemies 15
+   ('first stand', 'Arms', 'potion Liquid Luster') n 5 after s [4.5, 5.9, 0.3, 1.6, 4.2] enemies 13.5
+   ('first stand', 'Brewmaster', "potion Light's Potential") n 5 after s [4.7, 5.3, 0.2, 1.6, 4.0] enemies 13.5
+   ('first stand', 'Brewmaster', "trinket Voracious Heart of Ula'tek") n 5 after s [-1.5, 4.6, -3.7, -2.6, 3.6] enemies 12.3
+   ('first stand', 'Brewmaster', 'Invoke Niuzao, the Black Ox') n 5 after s [-0.8, 5.1, -3.2, -2.1, 4.1] enemies 12.3
+   ('first stand', 'Feral', "Tiger's Fury") n 5 after s [6.8, 6.6, 3.1, 6.0, 6.1] enemies 15
+   ('first stand', 'Feral', "trinket Voracious Heart of Ula'tek") n 5 after s [6.9, 6.7, 3.2, 6.1, 6.2] enemies 15
+   ('first stand', 'Feral', 'Frantic Frenzy') n 5 after s [7.9, 10.5, 5.2, 6.8, 8.0] enemies 14.9
+   ('first stand', 'Feral', 'Incarnation: Avatar of Ashamane') n 5 after s [7.0, 6.8, 3.3, 6.2, 6.3] enemies 15
+   ('first stand', 'Feral', 'potion Potion of Recklessness') n 5 after s [4.7, 6.1, 0.2, 1.5, 4.2] enemies 13.5
+   ('first stand', 'Outlaw', 'Adrenaline Rush') n 5 after s [7.6, 6.4, 5.6, 6.0, 4.1] enemies 15
+   ('first stand', 'Outlaw', 'Killing Spree') n 5 after s [7.9, 7.0, 6.0, 6.2, 4.3] enemies 15
+   ('first stand', 'Outlaw', 'potion Liquid Luster') n 5 after s [4.6, 5.3, 0.4, 1.6, 4.2] enemies 13.5
+   ('first stand', 'Restoration', 'potion Liquid Luster') n 5 after s [4.7, 5.2, 0.3, 1.6, 4.2] enemies 13.5
+   ('first stand', 'Restoration', 'trinket Soulcoiler Ritual Vessel') n 5 after s [-5.0, -2.6, -2.1, 75.4, -7.1] enemies 8.7
+   ('later stands', 'Brewmaster', "potion Light's Potential") n 1 after s [40.8] enemies 13.4
+   ('later stands', 'Brewmaster', "trinket Voracious Heart of Ula'tek") n 1 after s [9.1] enemies 13.1
+   ('later stands', 'Brewmaster', 'Invoke Niuzao, the Black Ox') n 1 after s [0.3] enemies 10.8
+   ('later stands', 'Feral', "Tiger's Fury") n 1 after s [8.0] enemies 13.1
+   ('later stands', 'Feral', "trinket Voracious Heart of Ula'tek") n 1 after s [38.2] enemies 13.7
+   ('later stands', 'Feral', 'Frantic Frenzy') n 1 after s [8.2] enemies 13.1
+   ('later stands', 'Feral', 'Incarnation: Avatar of Ashamane') n 1 after s [38.3] enemies 13.7
+   ('later stands', 'Feral', 'potion Potion of Recklessness') n 1 after s [40.8] enemies 13.4
+   ('later stands', 'Outlaw', 'Adrenaline Rush') n 1 after s [8.1] enemies 13.1
+   ('later stands', 'Outlaw', 'Killing Spree') n 1 after s [-9.0] enemies 6.4
+   ('later stands', 'Outlaw', 'potion Liquid Luster') n 1 after s [40.7] enemies 13.4
+   ('later stands', 'Restoration', 'potion Liquid Luster') n 1 after s [44.6] enemies 12.5
+   ('later stands', 'Restoration', 'trinket Soulcoiler Ritual Vessel') n 1 after s [-7.2] enemies 7.5

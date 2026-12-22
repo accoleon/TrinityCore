@@ -1,0 +1,12 @@
+$ prov2.py
+Counter({'no single creature': 850, 'on the tank already or taken before its first swing': 418, 'first swing after: the same member': 105, '  then: tank': 94, 'first swing after: tank': 68, '  then: none': 9, 'no swing after': 4, 'first swing after: another': 3, '  then: not tank': 2})
+ms from the Provoke to the swing on the same member [8, 20, 20, 28, 30, 34, 40, 48, 59, 70, 74, 89, 89, 99, 100, 100, 109, 110, 120, 120, 120, 121, 121, 130, 138, 139, 150, 150, 160, 161, 163, 171, 190, 190, 191, 201, 210, 221, 242, 269, 278, 280, 298, 299, 306, 311, 349, 352, 362, 367, 370, 400, 402, 404, 421, 442, 443, 452, 460, 471, 471, 482, 510, 511, 512, 523, 532, 541, 552, 558, 569, 570, 580, 590, 591, 592, 602, 605, 615, 631, 633, 653, 662, 670, 676, 701, 728, 730, 734, 741, 742, 743, 763, 763, 792, 792, 795, 801, 813, 844, 877, 881, 882, 884, 1136]
+$ prov3.py (last line: death number -> times of the swings)
+hits inside 1 s after Provoke: {5: [1797868071125], 8: [1797868093762], 10: [1797868110570], 100: [1797874771583], 114: [1797872575161], 127: [1797874860133], 128: [1797874860133], 141: [1797875667302], 146: [1797883760568]}
+$ swings.py
+parties 156 Counter({'no Provoke': 104, 'within 1.1 s after Provoke on that entry': 64, 'Provoke on another entry in the last 8 s': 51, 'tank dead': 45, 'Provoke on it within 2.5 s after': 23})
+Counter({('no Provoke', 'first swing'): 67, ('within 1.1 s after Provoke on that entry', 'first swing'): 56, ('Provoke on another entry in the last 8 s', 'first swing'): 42, ('no Provoke', 'later'): 37, ('Provoke on it within 2.5 s after', 'first swing'): 13, ('Provoke on it within 2.5 s after', 'later'): 10, ('Provoke on another entry in the last 8 s', 'later'): 9, ('within 1.1 s after Provoke on that entry', 'later'): 8})
+Counter({'Curious Yearling': 87, 'Thornclaw Gatherer': 59, 'Spirit of Hunger': 49, 'Keen-Eyed Striker': 19, 'Earthwhisper Tender': 18, 'Territorial Matriarch': 10})
+$ reftaunt.py
+Counter({'taunt before its first swing; first swing: taunter': 73, 'taunt before its first swing; first swing: none': 27, 'held already': 25, 'on another before; first swing after: taunter': 4})
+[(1.71, True), (1.87, True), (2.38, True), (2.4, True)]

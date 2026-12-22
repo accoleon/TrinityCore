@@ -1,0 +1,74 @@
+our schedule: bellows land [8.9, 49.0, 89.2, 129.2, 169.3, 209.4] Spoiled Supplies [30.25, 70.35, 110.45, 150.55, 190.65, 230.75] piles [22.65, 72.5, 142.95]
+
+== 26582959, its own damage events, casts and healing (the model check: it lived)
+   a member lost in 602 of 1000, first death median 217 s; first deaths by member {'Resto': 592, 'Feral': 6, 'Arms': 4, 'Outlaw': 0}
+   by window 0-10 s 0, 10-52 s 0, 52-97 s 0, 97-137 s 8, 137-177 s 15, 177-217 s 481, 217-240 s 98
+   most frequent deaths Resto logged 217 s: 482, Feral logged 227 s: 128, Feral logged 226 s: 103, Arms logged 224 s: 88, Arms logged 222 s: 84
+   median health of the living 0.2 s after each bellow: 10 s Resto 57% Feral 48% Arms 44% Outlaw 45%; 52 s Resto 44% Feral 80% Arms 67% Outlaw 79%; 97 s Resto 34% Feral 40% Arms 43% Outlaw 64%; 137 s Resto 37% Feral 51% Arms 56% Outlaw 56%; 177 s Resto 62% Feral 39% Arms 42% Outlaw 52%; 217 s Resto 13% Feral 35% Arms 38% Outlaw 59%
+
+== 26582959, its casts and healing, the targets drawn
+   a member lost in 586 of 1000, first death median 164 s; first deaths by member {'Resto': 394, 'Feral': 185, 'Arms': 14, 'Outlaw': 0}
+   by window 0-10 s 0, 10-52 s 11, 52-97 s 25, 97-137 s 113, 137-177 s 312, 177-217 s 125, 217-240 s 0
+   most frequent deaths Feral supply 164 s: 113, Resto supply 164 s: 101, Resto supply 204 s: 79, Resto spore 164 s: 62, Resto supply 124 s: 61
+   median health of the living 0.2 s after each bellow: 10 s Resto 56% Feral 71% Arms 46% Outlaw 48%; 52 s Resto 39% Feral 62% Arms 45% Outlaw 57%; 97 s Resto 29% Feral 35% Arms 74% Outlaw 47%; 137 s Resto 26% Feral 38% Arms 45% Outlaw 47%; 177 s Resto 56% Feral 35% Arms 33% Outlaw 46%; 217 s Resto 26% Feral 36% Arms 34% Outlaw 45%
+
+== ours before: no Bear Form, a last defensive spent under 35%, Spell Reflection spent on the bellow
+   a member lost in 1000 of 1000, first death median 80 s; first deaths by member {'Resto': 83, 'Feral': 880, 'Arms': 42, 'Outlaw': 7}
+   by window 0-9 s 0, 9-49 s 41, 49-89 s 466, 89-129 s 279, 129-169 s 205, 169-209 s 8, 209-240 s 1
+   most frequent deaths Feral supply 76 s: 181, Feral supply 116 s: 94, Feral bellow 129 s: 83, Feral bellow 130 s: 76, Resto supply 157 s: 67
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 22% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 37% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 39% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 8% Arms 45% Outlaw 46%; 170 s Resto 25% Feral 28% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 6% Arms 33% Outlaw 46%
+
+== ours, the last defensive kept above 25%
+   a member lost in 1000 of 1000, first death median 78 s; first deaths by member {'Resto': 82, 'Feral': 884, 'Arms': 40, 'Outlaw': 7}
+   by window 0-9 s 0, 9-49 s 81, 49-89 s 444, 89-129 s 269, 129-169 s 198, 169-209 s 7, 209-240 s 1
+   most frequent deaths Feral supply 76 s: 174, Feral supply 116 s: 91, Feral bellow 129 s: 78, Feral bellow 130 s: 74, Resto supply 157 s: 67
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 23% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 37% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 39% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 8% Arms 45% Outlaw 46%; 170 s Resto 25% Feral 28% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 6% Arms 33% Outlaw 46%
+
+== ours, and Bear Form with Frenzied Regeneration at the bellows
+   a member lost in 995 of 1000, first death median 79 s; first deaths by member {'Resto': 114, 'Feral': 827, 'Arms': 59, 'Outlaw': 15}
+   by window 0-9 s 0, 9-49 s 81, 49-89 s 434, 89-129 s 212, 129-169 s 230, 169-209 s 38, 209-240 s 0
+   most frequent deaths Feral supply 76 s: 176, Feral supply 116 s: 99, Feral supply 157 s: 85, Resto supply 157 s: 67, Feral supply 74 s: 57
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 47% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 57% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 59% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 37% Arms 45% Outlaw 46%; 170 s Resto 25% Feral 28% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 37% Arms 33% Outlaw 46%
+
+== ours, and Bear Form at Spoiled Supplies with nothing else ready
+   a member lost in 992 of 1000, first death median 116 s; first deaths by member {'Resto': 156, 'Feral': 752, 'Arms': 83, 'Outlaw': 22}
+   by window 0-9 s 0, 9-49 s 81, 49-89 s 313, 89-129 s 209, 129-169 s 325, 169-209 s 61, 209-240 s 3
+   most frequent deaths Feral supply 76 s: 124, Feral supply 116 s: 103, Feral supply 157 s: 88, Feral spore 157 s: 75, Resto supply 157 s: 67
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 47% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 56% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 58% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 36% Arms 45% Outlaw 46%; 170 s Resto 25% Feral 27% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 34% Arms 33% Outlaw 46%
+
+== ours, and Bear Form at Spoiled Supplies ahead of Survival Instincts
+   a member lost in 987 of 1000, first death median 138 s; first deaths by member {'Resto': 184, 'Feral': 667, 'Arms': 121, 'Outlaw': 28}
+   by window 0-9 s 0, 9-49 s 119, 49-89 s 153, 89-129 s 182, 129-169 s 422, 169-209 s 101, 209-240 s 10
+   most frequent deaths Feral spore 157 s: 91, Feral supply 157 s: 76, Feral supply 116 s: 73, Resto supply 157 s: 67, Feral spore 36 s: 58
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 62% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 55% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 56% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 35% Arms 45% Outlaw 46%; 170 s Resto 25% Feral 27% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 34% Arms 33% Outlaw 46%
+
+== ours, and the tank on two of five mushrooms (the rules of this branch)
+   a member lost in 852 of 1000, first death median 157 s; first deaths by member {'Resto': 236, 'Feral': 510, 'Arms': 107, 'Outlaw': 9}
+   by window 0-9 s 0, 9-49 s 64, 49-89 s 100, 89-129 s 137, 129-169 s 311, 169-209 s 144, 209-240 s 96
+   most frequent deaths Feral supply 157 s: 72, Feral supply 116 s: 69, Feral spore 157 s: 65, Resto supply 157 s: 51, Resto supply 197 s: 33
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 62% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 55% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 56% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 35% Arms 44% Outlaw 46%; 170 s Resto 25% Feral 27% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 34% Arms 33% Outlaw 46%
+
+== tried and rejected: the same with Spell Reflection on the first throw at the Arms instead of a later one
+   a member lost in 899 of 1000, first death median 157 s; first deaths by member {'Resto': 216, 'Feral': 461, 'Arms': 231, 'Outlaw': 7}
+   by window 0-9 s 0, 9-49 s 86, 49-89 s 115, 89-129 s 158, 129-169 s 317, 169-209 s 147, 209-240 s 76
+   most frequent deaths Feral supply 157 s: 72, Feral supply 116 s: 69, Feral spore 157 s: 65, Resto supply 157 s: 51, Arms supply 197 s: 45
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 62% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 55% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 56% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 35% Arms 44% Outlaw 46%; 170 s Resto 25% Feral 27% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 34% Arms 33% Outlaw 46%
+
+== this branch's rules, 1.25 ticks a mushroom as in the reference
+   a member lost in 653 of 1000, first death median 157 s; first deaths by member {'Resto': 240, 'Feral': 366, 'Arms': 53, 'Outlaw': 0}
+   by window 0-9 s 0, 9-49 s 30, 49-89 s 59, 89-129 s 98, 129-169 s 201, 169-209 s 138, 209-240 s 127
+   most frequent deaths Feral supply 116 s: 67, Feral supply 157 s: 57, Resto supply 157 s: 47, Feral spore 157 s: 29, Resto supply 197 s: 26
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 45% Outlaw 47%; 49 s Resto 38% Feral 62% Arms 43% Outlaw 55%; 89 s Resto 35% Feral 55% Arms 42% Outlaw 54%; 89 s Resto 37% Feral 56% Arms 43% Outlaw 55%; 129 s Resto 56% Feral 35% Arms 45% Outlaw 46%; 170 s Resto 25% Feral 27% Arms 33% Outlaw 46%; 210 s Resto 25% Feral 35% Arms 33% Outlaw 46%
+
+== this branch's rules, 1.25 ticks and the reference's healing
+   a member lost in 328 of 1000, first death median 157 s; first deaths by member {'Resto': 82, 'Feral': 222, 'Arms': 24, 'Outlaw': 0}
+   by window 0-9 s 0, 9-49 s 26, 49-89 s 35, 89-129 s 51, 129-169 s 110, 169-209 s 48, 209-240 s 58
+   most frequent deaths Feral supply 157 s: 55, Feral supply 116 s: 41, Feral spore 157 s: 24, Feral supply 36 s: 20, Feral spore 237 s: 20
+   median health of the living 0.2 s after each bellow: 9 s Resto 56% Feral 72% Arms 46% Outlaw 47%; 49 s Resto 40% Feral 62% Arms 44% Outlaw 55%; 89 s Resto 36% Feral 55% Arms 43% Outlaw 54%; 89 s Resto 39% Feral 57% Arms 44% Outlaw 56%; 129 s Resto 56% Feral 37% Arms 46% Outlaw 47%; 170 s Resto 27% Feral 29% Arms 36% Outlaw 47%; 210 s Resto 26% Feral 36% Arms 35% Outlaw 47%
+
+casts of this branch's rules (replays that make them, by time):
+   Barkskin {10: 1000, 90: 888, 170: 479}
+   Survival Instincts {50: 947}
+   Die by the Sword {10: 1000, 130: 921}
+   Astral Shift {10: 1000, 130: 907}
+   Bear Form {30: 608, 35: 100, 70: 561, 75: 197, 90: 888, 110: 498, 115: 143, 130: 760, 150: 424, 155: 181, 190: 241, 195: 70, 210: 338, 230: 135, 235: 64}

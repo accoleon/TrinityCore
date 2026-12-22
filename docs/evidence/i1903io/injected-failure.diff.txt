@@ -1,0 +1,73 @@
+diff --git a/src/server/game/Bots/BotGateOrders.cpp b/src/server/game/Bots/BotGateOrders.cpp
+index 081bc25c3d4..dfe254d3d98 100644
+--- a/src/server/game/Bots/BotGateOrders.cpp
++++ b/src/server/game/Bots/BotGateOrders.cpp
+@@ -56,8 +56,8 @@ namespace
+     constexpr uint32 GATE_STALL_MS = 120000;
+     constexpr uint32 GATE_MAX_FAILS = 5;
+     // A spawn given up is open again after this for each time it was given up, at most the second time.
+-    constexpr uint32 GATE_ASIDE_MS = 30000;
+-    constexpr uint32 GATE_ASIDE_MAX_MS = 180000;
++    constexpr uint32 GATE_ASIDE_MS = 900000;   // INJECTED
++    constexpr uint32 GATE_ASIDE_MAX_MS = 900000;   // INJECTED
+     // How often a gate given up is looked at for an unused spawn.
+     constexpr uint32 GATE_LOOK_MS = 10000;
+     // The gate's clocks run while the gate leads the walk. A gap this long between two evaluations (the party fought, or
+@@ -143,6 +143,17 @@ namespace
+         return !live || !live->isSpawned() || live->HasFlag(GO_FLAG_NOT_SELECTABLE);
+     }
+ 
++    bool InjectedRefusal(uint32 instance, uint32 now)   // INJECTED
++    {
++        static std::mutex lock;
++        static std::map<uint32, uint32> first;
++        std::lock_guard<std::mutex> guard(lock);
++        uint32& at = first[instance];
++        if (!at)
++            at = now;
++        return getMSTimeDiff(at, now) < 60000;
++    }
++
+     char const* UseTypeName(uint8 useType)
+     {
+         return useType == 1 ? "gameobject" : "creature";
+@@ -515,6 +526,8 @@ void BotGateOrders::TakeUpAgain(BotInstanceController& controller, Player* pulle
+     Party const* const known = FindParty(controller, run);
+     if (!known || known->GaveUp.empty() || (known->LookMs && getMSTimeDiff(known->LookMs, now) < GATE_LOOK_MS) || puller->IsInCombat())
+         return;
++    if (getMSTimeDiff(known->LookMs, now) < 80000)   // INJECTED
++        return;
+     Party& party = PartyOf(controller, run);
+     party.LookMs = now ? now : 1;
+     Map* const map = puller->GetMap();
+@@ -1056,6 +1069,8 @@ bool BotGateOrders::Decide(BotInstanceController& controller, Player* puller, Ru
+             return giveUp("timeout");
+         again("timeout", unused);
+     }
++    if ((run.InstanceId & 1) && !party.LookMs && party.Uses >= 3)   // INJECTED
++        return giveUp("injected");
+     // The members choose before the puller: it takes what they leave.
+     if (!party.Chosen && getMSTimeDiff(party.ShareMs, now) >= GATE_SHARE_MS)
+         ShareErrands(controller, party, puller, run, *gate, now, true);
+@@ -1098,6 +1113,8 @@ bool BotGateOrders::Decide(BotInstanceController& controller, Player* puller, Ru
+             return giveUp("no_spawn_left");
+         if (uint32 const waitedMs = getMSTimeDiff(party.WaitMs, now); waitedMs > GATE_WAIT_MS)
+         {
++            if ((run.InstanceId & 1) && !party.LookMs)   // INJECTED
++                return giveUp("injected_wait");
+             uint32 const unused = OpenUnused(controller, party, run, *gate, map);
+             if (BotGateRules::OutOf(waitedMs, GATE_WAIT_MS, unused) == BotGateRules::Out::Fails)
+                 return giveUp("no_spawn_left");
+@@ -1326,6 +1343,12 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
+     BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
+     BotTravelMgr::HopOutcome outcome = BotTravelMgr::HopOutcome::Failed;
+     Creature* const live = sp.Type == 2 ? map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK) : nullptr;
++    if (use.Entry == 245716 && InjectedRefusal(run.InstanceId, now) && user->GetExactDist2d(sp.X, sp.Y) <= 12.0f)   // INJECTED
++    {
++        reason = BotTravelMgr::HopFailReason::CastResult;
++        summary = "INJECTED refusal";
++    }
++    else
+     // While the member is in combat and free for the use (`FreeForUse`), the click is the core's spellclick on the creature (the
+     // travel hop's use refuses any fight).
+     if (user->IsInCombat() && FreeForUse(run, user) && live && !use.HasGossip)

@@ -36,6 +36,27 @@ namespace BotRaidBuffs
         { 6673, 6673, "Battle Shout" }, { 1126, 1126, "Mark of the Wild" }, { 462854, 462854, "Skyfury" } };
     using Castable = std::array<bool, std::size(ALL)>;
 
+    /// A raid buff's last cast: its game-time milliseconds, the members in reach that lacked the buff then, and the casts in
+    /// a row before it that left the same count without it.
+    struct Repeat { uint32 Ms = 0; uint32 Lacking = 0; uint32 Unchanged = 0; };
+
+    /// The wait before a raid buff is cast again while \a lacking members in reach lack it. A cast in the moment a member
+    /// comes back to life does not reach it, so the first repeat comes after a few seconds; every repeat that leaves the
+    /// same members without the buff waits longer, up to a minute (a member the buff cannot land on).
+    constexpr uint32 RepeatWaitMs(Repeat const& last, uint32 lacking)
+    {
+        if (last.Lacking != lacking || last.Unchanged == 0)
+            return 3000;
+        return last.Unchanged == 1 ? 10000 : 60000;
+    }
+
+    /// The book after a cast at \a nowMs with \a lacking members in reach without the buff, \a sinceMs after the last one.
+    constexpr Repeat RepeatNoted(Repeat const& last, uint32 lacking, uint32 sinceMs, uint32 nowMs)
+    {
+        bool const same = last.Ms && last.Lacking == lacking && sinceMs <= 2 * RepeatWaitMs(last, lacking);
+        return { nowMs ? nowMs : 1, lacking, same ? last.Unchanged + 1 : 0 };
+    }
+
     /// The raid buffs a bot member of \a group alive on \a map can cast.
     TC_GAME_API Castable CastableBy(Group const* group, Map const* map);
     /// The castable raid buffs \a member lacks, their names appended to \a names.

@@ -1,0 +1,72 @@
+patrol 11000565: lap 87.3 s with its pauses; a stand keeps 33 yd from a patrol's walk
+
+## Walks across its path, over every second of its lap (real contact: 7.5 yd of a member; tail 26 yd as recorded)
+| walk | no wait | i1903ff's wait (8 yd, tail 12) | this rule (10.5 yd, real tail) | mean wait | longest |
+|---|---|---|---|---|---|
+| route pull 10 to 11 (4194,-5065)-(4125,-5121) | 28% | 3% | 0% | 3.2 s | 19 s |
+| to 11's formation (4226,-5063)-(4165,-5153) | 22% | 3% | 0% | 1.8 s | 12 s |
+| after 12 to Salmon Pool 11000458 | 22% | 3% | 0% | 1.9 s | 13 s |
+
+## The stand at the formation 11000608 (patrol within 18 yd of the tank: the area damage reaches it), over every second of its lap
+the tank kept, of its spot (4165,-5153): xc [4165.5, -5148.9] 4 yd short, joined at 46 s, xd [4169.1, -5140.9] 13 yd short, joined at 37 s, yb [4168.2, -5143.0] 10 yd short, joined at 14 s, yd [4166.0, -5149.2] 4 yd short, joined at 11 s, yg [4166.5, -5147.7] 5 yd short, joined at 38 s
+| fight | recorded places | a stand 20 yd clear | this rule, 33 yd clear | stand moved for | by | none free |
+|---|---|---|---|---|---|---|
+| 30 s | 75% | 75% | 0% | 83% of the seconds | 5-20 yd | 0 |
+| 45 s | 92% | 92% | 0% | 100% of the seconds | 5-20 yd | 0 |
+| 60 s | 100% | 100% | 0% | 100% of the seconds | 20-20 yd | 0 |
+| 90 s | 100% | 100% | 0% | 100% of the seconds | 20-20 yd | 0 |
+
+## Every route pull's packs against every patrol outside the pull (fight of 60 and 120 s after 6 s, over the patrol's lap)
+| route pull | pack head | patrol | nearest yd of its path | stands moved, 60 s | 120 s | moved yd | none free |
+|---|---|---|---|---|---|---|---|
+| 2 | 11000485 241813 +0 | 11000504 Spirit of Hunger (route pull 7) | 23.9 | 82% | 100% | 10-10 | 0 of 60 |
+| 2 | 11000473 241813 +0 | 11000504 Spirit of Hunger (route pull 7) | 30.7 | 67% | 100% | 5-5 | 0 of 60 |
+| 3 | 11000520 241813 +0 | 11000504 Spirit of Hunger (route pull 7) | 11.7 | 100% | 100% | 25-25 | 0 of 60 |
+| 5 | 11000542 241808 +4 | 11000504 Spirit of Hunger (route pull 7) | 18.1 | 95% | 100% | 20-20 | 0 of 60 |
+| 6 | 11000508 241813 +0 | 11000504 Spirit of Hunger (route pull 7) | 19.7 | 100% | 100% | 15-15 | 0 of 60 |
+| 8 | 11000528 241814 +0 | 11000504 Spirit of Hunger (route pull 7) | 10.8 | 100% | 100% | 25-25 | 0 of 60 |
+| 8 | 11000500 241816 +0 | 11000504 Spirit of Hunger (route pull 7) | 10.9 | 100% | 100% | 25-25 | 0 of 60 |
+| 9 | 11000545 241816 +0 | 11000504 Spirit of Hunger (route pull 7) | 20.4 | 100% | 100% | 15-15 | 0 of 60 |
+| 11 | 11000618 241809 +4 | 11000565 Spirit of Hunger | 20.3 | 100% | 100% | 15-15 | 0 of 60 |
+| 12 | 11000594 241813 +3 | 11000565 Spirit of Hunger | 20.7 | 100% | 100% | 15-15 | 0 of 60 |
+| 20 | 12195065 241869 +0 | 12195069 241876 | 11.8 | 100% | 100% | 25-25 | 0 of 60 |
+| 21 | 12195071 241872 +1 | 12195069 241876 | 12.2 | 100% | 100% | 25-25 | 0 of 60 |
+the guide's Party stand of chain 12 (4303,-5033) while 11000504 is left out of the gather: nearest 9.8 yd, moved for 100%, by 25-25 yd, none free 0
+
+## The projection of the moved stands' fights: the walk to the stand takes the moved yards longer (median +24 party; healing 204k, 245k, 290k)
+| fight | healing | stand kept, no patrol | stand moved 10 yd | stand kept, the patrol joins at 15 s |
+|---|---|---|---|---|
+| 11's formation | 204k | 42 s, all live | 44 s, all live | 71 s, all live |
+| 11's formation | 245k | 42 s, all live | 44 s, all live | 71 s, all live |
+| 11's formation | 290k | 42 s, all live | 44 s, all live | 71 s, all live |
+| route pull 11 | 204k | 80 s, all live | 81 s, all live | 91 s, all live |
+| route pull 11 | 245k | 80 s, all live | 81 s, all live | 91 s, all live |
+| route pull 11 | 290k | 80 s, all live | 81 s, all live | 91 s, all live |
+| route pull 12 | 204k | 63 s, all live | 64 s, all live | 79 s, all live |
+| route pull 12 | 245k | 63 s, all live | 64 s, all live | 79 s, all live |
+| route pull 12 | 290k | 63 s, all live | 64 s, all live | 79 s, all live |
+| route pulls 10-12 | 204k | 122 s, all live | 123 s, all live | 130 s, a dealer or the healer at 27 s |
+| route pulls 10-12 | 245k | 122 s, all live | 123 s, all live | 130 s, all live |
+| route pulls 10-12 | 290k | 122 s, all live | 123 s, all live | 130 s, all live |
+
+## The Berry Bush in the first gathers (Striker of 24.5M health in reach after the seconds given)
+| fight | healing | without | Striker at 13 s | at 30 s |
+|---|---|---|---|---|
+| route pulls 1-3 (5) | 204k | 82 s, all live | 82 s, all live | 86 s, all live |
+| route pulls 1-3 (5) | 245k | 82 s, all live | 82 s, all live | 86 s, all live |
+| route pulls 1-3 (5) | 290k | 82 s, all live | 82 s, all live | 86 s, all live |
+| 1-6 (14) | 204k | 131 s, all live | 131 s, all live | 131 s, tank at 114 s |
+| 1-6 (14) | 245k | 131 s, all live | 131 s, all live | 131 s, all live |
+| 1-6 (14) | 290k | 131 s, all live | 131 s, all live | 131 s, all live |
+| 1-8 (17) | 204k | 165 s, a dealer or the healer at 56 s | 165 s, a dealer or the healer at 54 s | 165 s, a dealer or the healer at 54 s |
+| 1-8 (17) | 245k | 165 s, a dealer or the healer at 58 s | 165 s, a dealer or the healer at 58 s | 165 s, a dealer or the healer at 58 s |
+| 1-8 (17) | 290k | 165 s, a dealer or the healer at 58 s | 165 s, a dealer or the healer at 58 s | 165 s, a dealer or the healer at 58 s |
+| the Striker alone | 245k | - | 26 s, all live | - |
+
+## Unplanned engagements of 18 parties and the second of The Hoardmonger's pull
+| rule | a party engages it | of 18, median (10th-90th) | waits s | The Hoardmonger's pull s | by 638 s |
+|---|---|---|---|---|---|
+| before i1903ff | 62% | 11 (9-14) | 0.0 | 634 (590-688) | 54% |
+| i1903ff | 39% | 7 (4-10) | 2.2 | 630 (586-684) | 58% |
+| this branch | 0% | 0 (0-0) | 4.3 | 622 (585-674) | 66% |
+the second starts from i1903ea's 619 (551-709), drawn as a triangle, plus 8-50 s for an engagement (the projection's rows above), the waits and the longer walk

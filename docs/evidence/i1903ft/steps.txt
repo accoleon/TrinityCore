@@ -1,0 +1,8 @@
+first = who dies first; up to each bellow = first deaths
+  model check: the kill's damage and casts, fix False          lost  110 (116, 101, 114); Resto 110 Feral 28 Arms 59 Outlaw 1; first 110 1 0 0; up to each bellow, after the last 0 0 0 1 15 50 44
+  the kill's casts, targets drawn, fix False                   lost  438 (427, 437, 450); Resto 291 Feral 337 Arms 233 Outlaw 0; first 254 188 1 0; up to each bellow, after the last 0 30 13 50 254 90 0
+  model check: the kill's damage and casts, fix True           lost  110 (116, 101, 114); Resto 110 Feral 9 Arms 59 Outlaw 1; first 110 1 0 0; up to each bellow, after the last 0 0 0 1 15 50 44
+  the kill's casts, targets drawn, fix True                    lost  308 (302, 303, 319); Resto 254 Feral 131 Arms 126 Outlaw 0; first 241 68 1 0; up to each bellow, after the last 0 4 12 31 167 93 1
+  ours, i1903fj                                                lost  441 (443, 435, 444); Resto 164 Feral 356 Arms 222 Outlaw 49; first 130 234 80 4; up to each bellow, after the last 0 37 58 64 92 129 61
+  ours, the members' talents                                   lost  307 (303, 310, 309); Resto 127 Feral 218 Arms 145 Outlaw 30; first 107 139 61 5; up to each bellow, after the last 0 24 35 47 45 103 53
+  ours, and the healing without 458724                         lost  361 (360, 363, 360); Resto 160 Feral 270 Arms 179 Outlaw 43; first 132 162 66 7; up to each bellow, after the last 0 26 46 57 57 117 58

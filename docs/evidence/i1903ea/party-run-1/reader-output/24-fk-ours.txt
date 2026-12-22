@@ -1,0 +1,33 @@
+$ (cd docs/evidence/i1903fk; python3 ours.py r24.sqlite:50)
+pull 5 ua 212 s boss 47% carried 1: matriarch -40..-38+ | tank landed boss 0.16 pack 0.00 M/s low 40% | first deaths [('Outla', 95), ('Feral', 116), ('Resto', 156), ('Arms', 169), ('Brew', 212)]
+    Arms   [0..10] 166k boss 100% | [10..40] 172k boss 100% | [40..70] 182k boss 100%
+    Feral  [0..10] 152k boss 100% | [10..40] 140k boss 100% | [40..70] 265k boss 100%
+    Outlaw [0..10] 157k boss 100% | [10..40] 229k boss 100% | [40..70] 203k boss 100%
+    Resto  [0..10] 15k boss 100% | [10..40] 25k boss 100% | [40..70] 22k boss 100%
+    Brew   [0..10] 85k boss 100% | [10..40] 75k boss 100% | [40..70] 101k boss 100%
+pull 8 uc 212 s boss 34% carried 4: tender -40..-40+, gatherer -40..-37+, tender -40..-37+, gatherer -40..-34+ | tank landed boss 0.17 pack 0.00 M/s low 40% | first deaths [('Feral', 100), ('Arms', 173), ('Outla', 199), ('Resto', 199), ('Brew', 212)]
+    Arms   [0..10] 315k boss 100% | [10..40] 328k boss 100% | [40..70] 301k boss 100%
+    Feral  [0..10] 232k boss 100% | [10..40] 220k boss 100% | [40..70] 244k boss 100%
+    Outlaw [0..10] 130k boss 100% | [10..40] 235k boss 100% | [40..70] 233k boss 100%
+    Resto  [0..10] 15k boss 100% | [10..40] 20k boss 100% | [40..70] 23k boss 100%
+    Brew   [0..10] 119k boss 100% | [10..40] 88k boss 100% | [40..70] 50k boss 100%
+pull 10 ue 121 s boss 73% carried 7: yearling -7..26+, yearling -7..46+, tender -8..121, tender -8..121, gatherer -8..121, gatherer -7..121, matriarch -7..121 | tank landed boss 0.14 pack 0.43 M/s low 11% | first deaths [('Resto', 22), ('Outla', 95), ('Feral', 102), ('Arms', 120), ('Brew', 121)]
+    Arms   [0..10] 192k boss 57% | [10..40] 377k boss 33% | [40..70] 542k boss 11%
+    Feral  [0..10] 75k boss 78% | [10..40] 402k boss 42% | [40..70] 374k boss 35%
+    Outlaw [0..10] 251k boss 86% | [10..40] 332k boss 49% | [40..70] 189k boss 77%
+    Resto  [0..10] 42k boss 15% | [10..40] 39k boss 21% | [40..70] 41k boss 26%
+    Brew   [0..10] 184k boss 60% | [10..40] 390k boss 15% | [40..70] 241k boss 12%
+pull 17 ue 184 s boss 38% carried 4: tender -40..-34+, tender -40..-30+, gatherer -40..-19+, gatherer -40..-19+ | tank landed boss 0.14 pack 0.00 M/s low 50% | first deaths [('Arms', 129), ('Resto', 171), ('Feral', 172), ('Outla', 184)]
+    Arms   [0..10] 82k boss 100% | [10..40] 201k boss 100% | [40..70] 224k boss 100%
+    Feral  [0..10] 176k boss 100% | [10..40] 140k boss 100% | [40..70] 135k boss 100%
+    Outlaw [0..10] 134k boss 100% | [10..40] 187k boss 100% | [40..70] 191k boss 100%
+    Resto  [0..10] 15k boss 100% | [10..40] 32k boss 100% | [40..70] 15k boss 100%
+    Brew   [0..10] 74k boss 100% | [10..40] 67k boss 100% | [40..70] 51k boss 100%
+
+median over pulls the member lived through the window: carried two or more / fewer
+  Arms   [0..10] 192k boss 100% n3 / 166k boss 100% n1 | [10..40] 328k boss 100% n3 / 172k boss 100% n1 | [40..70] 301k boss 100% n3 / 182k boss 100% n1
+  Feral  [0..10] 176k boss 100% n3 / 152k boss 100% n1 | [10..40] 220k boss 100% n3 / 140k boss 100% n1 | [40..70] 244k boss 100% n3 / 265k boss 100% n1
+  Outlaw [0..10] 134k boss 100% n3 / 157k boss 100% n1 | [10..40] 235k boss 100% n3 / 229k boss 100% n1 | [40..70] 191k boss 100% n3 / 203k boss 100% n1
+  Resto  [0..10] 15k boss 100% n3 / 15k boss 100% n1 | [10..40] 32k boss 100% n2 / 25k boss 100% n1 | [40..70] 23k boss 100% n2 / 22k boss 100% n1
+  Brew   [0..10] 119k boss 100% n3 / 85k boss 100% n1 | [10..40] 88k boss 100% n3 / 75k boss 100% n1 | [40..70] 51k boss 100% n3 / 101k boss 100% n1
+exit 0

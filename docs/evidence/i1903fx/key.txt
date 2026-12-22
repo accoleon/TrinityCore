@@ -1,0 +1,24 @@
+means
+| part | old simulation | merged strike | + one walk | + offerings | + packs out |
+|---|---|---|---|---|---|
+| route pulls 1-12 | 381 | 303 | 303 | 303 | 303 |
+| to The Hoardmonger | 232 | 232 | 232 | 153 | 153 |
+| The Hoardmonger | 252 | 252 | 252 | 252 | 252 |
+| walk to route pull 16 | 14 | 14 | 0 | 0 | 0 |
+| route pulls 16-21 | 543 | 466 | 466 | 466 | 405 |
+| to Sentinel of Winter | 31 | 31 | 31 | 31 | 31 |
+| Sentinel of Winter | 230 | 230 | 230 | 230 | 230 |
+| to route pull 23 | 27 | 27 | 20 | 20 | 20 |
+| route pulls 23-27 | 312 | 259 | 259 | 259 | 259 |
+| to Nanea | 21 | 21 | 21 | 21 | 21 |
+| Nanea | 80 | 80 | 80 | 80 | 80 |
+| to Nalorakk | 31 | 31 | 31 | 31 | 31 |
+| Nalorakk | 230 | 230 | 230 | 230 | 230 |
+| key, mean | 2383 | 2175 | 2154 | 2075 | 2014 |
+| key, median (10-90%) | 2368 (2179-2612) | 2173 (1957-2383) | 2153 (1937-2365) | 2074 (1859-2293) | 1983 (1841-2211) |
+| inside 1921 s, no death | 0% | 3% | 7% | 18% | 26% |
+packs out, the same draws: -61 s mean (3 standard error), 197 of 200 faster
+damage at 5 or more creatures +10%: -50 s; route pulls 1-12 -17, route pulls 16-21 -20, route pulls 23-27 -13
++20%: -89 s; route pulls 1-12 -29, route pulls 16-21 -36, route pulls 23-27 -24
++30%: -120 s; route pulls 1-12 -39, route pulls 16-21 -49, route pulls 23-27 -32
+every gather and overlap accepted: -175 s; route pulls 1-12 -59, route pulls 16-21 -50, route pulls 23-27 -66

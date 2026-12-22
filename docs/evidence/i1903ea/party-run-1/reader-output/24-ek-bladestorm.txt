@@ -1,0 +1,28 @@
+$ (cd docs/evidence/i1903ek; python3 bladestorm.py r24.sqlite)
+seconds in Bladestorm: reference 111, ours 189
+spell                        ref in/min out/min | ours in/min out/min
+Deep Wounds                    102.7   109.6 |    48.4    46.4
+Rend                            83.3    83.2 |    24.5    28.5
+Venomfang                       56.8    64.9 |    34.0    43.5
+Venomfang Burst                 52.5    42.8 |     0.0    11.0
+Rune of Lingering               51.4    56.0 |    50.3    45.9
+Melee                           23.3    30.4 |    33.4    29.2
+Void Eruption                   13.0    20.4 |     0.0     9.7
+Acidbrood Scourge               10.3    15.5 |     0.0     8.0
+Slayer's Strike                  9.7    16.1 |     7.6    13.2
+Rune of Unleashed Fire           8.7     9.1 |     0.0    11.5
+Mortal Strike                    8.1    24.9 |    13.4    19.7
+Perfected Guillotine             3.8     8.0 |     0.0     5.8
+Dreadnaught                      0.0    25.8 |     0.0     4.3
+Slam                             0.0     9.0 |     1.0     4.9
+Execute                          0.0    24.6 |     0.0     8.8
+Bladestorm                       0.0    85.0 |     0.0    22.8
+Heroic Strike                    0.0    12.9 |     6.0     5.1
+Concussive Slam                  0.0    30.8 |     0.0    11.1
+Colossus Smash                   0.0     7.8 |     0.0     4.8
+Reap the Storm                   0.0    37.4 |     0.0     9.8
+Charge                           0.0     2.5 |     0.0     2.9
+Impending Victory                0.0     0.0 |     2.9     1.7
+Overpower                        0.0    14.6 |     8.0    11.1
+Cleave                           0.0    33.8 |     3.2     9.7
+exit 0

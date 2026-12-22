@@ -1,0 +1,29 @@
+ row   link  kind   asker     result    why  n
+-----  ----  ----  --------  ---------  ---  --
+cross   413  use   follow    crossed         38
+cross   413  use   follow    hop             38
+cross   413  use   nopath    crossed          9
+cross   413  use   nopath    hop              9
+cross   413  use   run_back  crossed         11
+cross   413  use   run_back  hop             12
+cross   413  use   run_back  timed_out        1
+  row     link   asker     result         why        n
+--------  ----  --------  --------  ---------------  --
+approach   413            released  near_anchor       3
+approach   413  chase     walking                     2
+approach   413  follow    released  own_path_normal   2
+approach   413  follow    walking                     4
+approach   413  gate      walking                     9
+approach   413  nopath    crossing                    9
+approach   413  run_back  crossing                   10
+approach   413  run_back  released  own_path_normal   3
+approach   413  run_back  walking                    12
+approach   414  follow    released  own_path_normal   2
+approach   414  follow    walking                     7
+approach   414  run_back  released  own_path_normal   1
+row  link  n
+---  ----  --
+use   413  59
+  row     started  ended
+--------  -------  -----
+hop ends       59     59

@@ -1,0 +1,68 @@
+[[ 48.  93. 111. 146. 217. 318.]
+ [ 56. 139. 266. 146. 217. 318.]]
+window 0.5 cv one member 1.33 hurt 1.29 party total 1.02 corr between members 0.4
+window 1.0 cv one member 0.93 hurt 0.87 party total 0.73 corr between members 0.44
+window 2.0 cv one member 0.69 hurt 0.64 party total 0.56 corr between members 0.5
+window 4.0 cv one member 0.53 hurt 0.51 party total 0.43 corr between members 0.54
+window 8.0 cv one member 0.41 hurt 0.41 party total 0.35 corr between members 0.56
+autocorr 1s [np.float64(0.09), np.float64(0.12), np.float64(0.1), np.float64(0.0), np.float64(0.01)]
+old table rmse [0.146 0.11  0.113 0.1  ] bias [-0.017 -0.022 -0.017 -0.023] dead [[inf inf inf inf]]
+   cv 0.2 lost 289 {'Resto': 289, 'Feral': 0, 'Arms': 0, 'Outlaw': 0} when [  0   0   0   0   0 289]
+   cv 0.45 lost 473 {'Resto': 463, 'Feral': 12, 'Arms': 8, 'Outlaw': 1} when [  1   0  18   0  23 442]
+   cv 0.7 lost 727 {'Resto': 605, 'Feral': 156, 'Arms': 174, 'Outlaw': 30} when [ 74  12 302  17 166 394]
+   cv 0.9 lost 924 {'Resto': 762, 'Feral': 376, 'Arms': 428, 'Outlaw': 128} when [276  70 605 116 323 304]
+    9.5 before log [1.   0.74 1.   1.  ] model [0.96 0.8  0.96 0.92] after log [0.55 0.56 0.4  0.51] model [0.58 0.4  0.45 0.44]
+    51.7 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.66 1.   0.74 0.87] model [0.53 0.86 0.74 0.86]
+    96.5 before log [1. 1. 1. 1.] model [0.99 1.   1.   1.  ] after log [0.78 0.44 0.4  0.7 ] model [0.35 0.32 0.42 0.62]
+    136.7 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.36 0.76 0.53 0.53] model [0.4  0.65 0.57 0.58]
+    176.8 before log [0.78 0.98 1.   1.  ] model [1. 1. 1. 1.] after log [0.81 0.5  0.68 0.86] model [0.65 0.5  0.42 0.56]
+    216.8 before log [1. 1. 1. 1.] model [0.81 1.   1.   1.  ] after log [0.73 0.52 0.37 0.59] model [0.56 0.49 0.43 0.62]
+new rmse [0.143 0.104 0.109 0.093] bias [ 0.006 -0.006 -0.001 -0.009] dead [[inf inf inf inf]]
+   cv 0.2 lost 1 {'Resto': 1, 'Feral': 0, 'Arms': 0, 'Outlaw': 0} when [0 0 0 0 0 1]
+   cv 0.45 lost 79 {'Resto': 75, 'Feral': 3, 'Arms': 2, 'Outlaw': 0} when [ 0  0  4  0 13 63]
+   cv 0.7 lost 376 {'Resto': 274, 'Feral': 68, 'Arms': 77, 'Outlaw': 13} when [ 29   6 135   5 101 156]
+   cv 0.9 lost 764 {'Resto': 508, 'Feral': 248, 'Arms': 285, 'Outlaw': 75} when [157  42 396  77 248 196]
+    9.5 before log [1.   0.74 1.   1.  ] model [1.   0.89 1.   1.  ] after log [0.55 0.56 0.4  0.51] model [0.6  0.48 0.48 0.51]
+    51.7 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.66 1.   0.74 0.87] model [0.54 0.88 0.74 0.87]
+    96.5 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.78 0.44 0.4  0.7 ] model [0.36 0.33 0.42 0.62]
+    136.7 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.36 0.76 0.53 0.53] model [0.42 0.65 0.58 0.58]
+    176.8 before log [0.78 0.98 1.   1.  ] model [1. 1. 1. 1.] after log [0.81 0.5  0.68 0.86] model [0.66 0.51 0.45 0.57]
+    216.8 before log [1. 1. 1. 1.] model [0.95 1.   1.   1.  ] after log [0.73 0.52 0.37 0.59] model [0.7  0.5  0.44 0.62]
+new, no pre phase rmse [0.145 0.105 0.11  0.093] bias [ 0.003 -0.007 -0.002 -0.01 ] dead [[inf inf inf inf]]
+   cv 0.2 lost 160 {'Resto': 160, 'Feral': 0, 'Arms': 0, 'Outlaw': 0} when [  0   0   0   0   0 160]
+   cv 0.45 lost 364 {'Resto': 361, 'Feral': 3, 'Arms': 2, 'Outlaw': 0} when [  0   0   4   0  13 349]
+   cv 0.7 lost 578 {'Resto': 502, 'Feral': 72, 'Arms': 79, 'Outlaw': 15} when [ 35   6 149   6 102 370]
+   cv 0.9 lost 845 {'Resto': 672, 'Feral': 253, 'Arms': 293, 'Outlaw': 82} when [174  42 425  78 245 336]
+    9.5 before log [1.   0.74 1.   1.  ] model [0.99 0.81 0.99 0.96] after log [0.55 0.56 0.4  0.51] model [0.6  0.42 0.48 0.48]
+    51.7 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.66 1.   0.74 0.87] model [0.54 0.87 0.74 0.86]
+    96.5 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.78 0.44 0.4  0.7 ] model [0.36 0.33 0.42 0.62]
+    136.7 before log [1. 1. 1. 1.] model [1. 1. 1. 1.] after log [0.36 0.76 0.53 0.53] model [0.42 0.65 0.58 0.58]
+    176.8 before log [0.78 0.98 1.   1.  ] model [1. 1. 1. 1.] after log [0.81 0.5  0.68 0.86] model [0.66 0.51 0.45 0.57]
+    216.8 before log [1. 1. 1. 1.] model [0.85 1.   1.   1.  ] after log [0.73 0.52 0.37 0.59] model [0.6  0.5  0.44 0.62]
+--- calibration of the swings: share of member-seconds whose logged health lies in the replays 10-90% band (80 is right), and lost
+1.0 0.2 (30, np.float64(0.07), 0)
+1.0 0.3 (38, np.float64(0.1), 0)
+1.0 0.45 (50, np.float64(0.15), 22)
+1.0 0.6 (63, np.float64(0.2), 57)
+1.0 0.8 (77, np.float64(0.28), 245)
+2.0 0.2 (34, np.float64(0.09), 0)
+2.0 0.3 (45, np.float64(0.13), 10)
+2.0 0.45 (62, np.float64(0.19), 55)
+2.0 0.6 (75, np.float64(0.27), 215)
+2.0 0.8 (91, np.float64(0.54), 560)
+4.0 0.2 (39, np.float64(0.11), 0)
+4.0 0.3 (54, np.float64(0.16), 55)
+4.0 0.45 (73, np.float64(0.26), 245)
+4.0 0.6 (89, np.float64(0.56), 582)
+4.0 0.8 (94, np.float64(0.76), 930)
+{1297699: 'Rotten Supplies', 1235405: 'Bonespiked', 1234734: 'Spoiled Supplies', 1235125: 'Hearty Bellow', 1234681: 'Ravenous Bellow', 1234846: 'Toxic Spores'}
+ahead 0.0 [  49.   97.  114.  146.  214.  272. 3570.] [488. 130. 152. 131.  32.  14.   0.] [1.0, 0.64, 0.64, 0.59, 0.56, 0.47, 0.6]
+     (520, {'Shaman-Restoration': 520, 'Druid-Feral': 0, 'Warrior-Arms': 0, 'Rogue-Outlaw': 0}, 'band', 66, 'rmse', np.float64(0.174), array([  1,   0,   0,   0,   9,   0, 510]))
+ahead 1.0 [ 43.  79. 105. 128. 176. 212. 347.] [438. 104. 131. 154.  80.  32.   9.] [1.0, 0.68, 0.58, 0.62, 0.49, 0.49, 0.51]
+     (171, {'Shaman-Restoration': 167, 'Druid-Feral': 2, 'Warrior-Arms': 2, 'Rogue-Outlaw': 0}, 'band', 68, 'rmse', np.float64(0.115), array([  2,   0,   3,   0,  54,   0, 112]))
+ahead 2.0 [ 44.  75. 108. 119. 122. 168. 261.] [415.  89.  92. 138. 120.  65.  30.] [0.91, 0.67, 0.62, 0.64, 0.55, 0.5, 0.46]
+     (295, {'Shaman-Restoration': 281, 'Druid-Feral': 12, 'Warrior-Arms': 8, 'Rogue-Outlaw': 0}, 'band', 71, 'rmse', np.float64(0.126), array([  7,   0,  18,   0, 174,   0, 102]))
+ahead 3.0 [ 44.  75. 109. 112. 109. 140. 195.] [394.  81.  80.  97. 115. 111.  69.] [0.93, 0.68, 0.65, 0.65, 0.65, 0.51, 0.53]
+     (707, {'Shaman-Restoration': 514, 'Druid-Feral': 255, 'Warrior-Arms': 177, 'Rogue-Outlaw': 16}, 'band', 76, 'rmse', np.float64(0.189), array([ 68,   0, 388,  10, 267,   4, 217]))
+ahead 4.0 [ 43.  77. 104. 122.  97. 112. 178.] [376.  77.  75.  75.  98. 120. 128.] [0.93, 0.69, 0.66, 0.64, 0.73, 0.59, 0.54]
+     (882, {'Shaman-Restoration': 710, 'Druid-Feral': 386, 'Warrior-Arms': 347, 'Rogue-Outlaw': 35}, 'band', 72, 'rmse', np.float64(0.274), array([163,   2, 645,  31, 478,   2, 146]))

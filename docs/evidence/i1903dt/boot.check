@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_02_characters_bot_gather_incoming_spike.sql'" == 1
+db "SELECT COUNT(*) FROM bot_gather_incoming WHERE key_level=24 AND other_spike>0" == 12
+db "SELECT other_spike FROM bot_gather_incoming WHERE entry=245855 AND key_level=24 LIMIT 1" == 1337000
+log Server.log "World initialized|worldserver-daemon\) ready" >= 1
+log Server.log "ASSERTION|Unknown column|\[1054\]" == 0
+log DBErrors.log "bot_gather_incoming" == 0

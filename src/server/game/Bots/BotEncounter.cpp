@@ -352,6 +352,20 @@ uint32 LoadPolicies(bool reload)
         } while (result->NextRow());
     }
 
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_TANK_ATS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_tank_at"))
+            {
+                p->TankAts.push_back({ f[1].GetUInt32(), f[2].GetFloat(), f[3].GetFloat(), f[4].GetFloat(), f[5].GetFloat(), f[6].GetUInt32(),
+                    f[7].GetUInt32() });
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
     if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_STAND_PAIRS)))
     {
         do
@@ -438,6 +452,9 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
         lines.push_back(Trinity::StringFormat("  tank_soak caster={} spell={} share={} gap_ms={}", rule.CasterEntry, rule.CastSpell,
             DumpFloat(rule.Share), rule.GapMs));
     lines.push_back(Trinity::StringFormat("  still_home {}", DumpList(policy.StillHomes)));
+    for (BotTankAt::Rule const& rule : policy.TankAts)
+        lines.push_back(Trinity::StringFormat("  tank_at boss={} x={} y={} from={} to={} cast={} lead_ms={}", rule.BossEntry, DumpFloat(rule.X),
+            DumpFloat(rule.Y), DumpFloat(rule.FromPct), DumpFloat(rule.ToPct), rule.CastSpell, rule.LeadMs));
     if (policy.StandPair.BossA)
         lines.push_back(Trinity::StringFormat("  stand between {} {} gap={}", policy.StandPair.BossA, policy.StandPair.BossB,
             DumpFloat(policy.StandPair.GapYd)));
@@ -683,7 +700,7 @@ bool IsWalkOutCast(Policy const& policy, uint32 creatureEntry, uint32 spellId)
     });
 }
 
-bool RaidCooldownWindow(Player const* bot)
+bool RaidCooldownWindow(Player const* bot, uint32 leadMs)
 {
     Policy const* const policy = ActivePolicy(bot);
     if (!policy || policy->RaidCooldowns.empty())
@@ -694,6 +711,12 @@ bool RaidCooldownWindow(Player const* bot)
             if (uint32 const last = sBotHealPredict->LastCastMs(boss, rule.CastSpell))
                 if (now - last >= rule.FromMs && now - last <= rule.ToMs)
                     return true;
+    if (leadMs)
+        for (Creature const* boss : EngagedBosses(bot, *policy))
+            if (Spell const* const cast = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                for (RaidCooldownRule const& rule : policy->RaidCooldowns)
+                    if (cast->GetSpellInfo()->Id == rule.CastSpell && uint32(std::max(0, cast->GetTimer())) + rule.FromMs <= leadMs)
+                        return true;
     return false;
 }
 
@@ -795,9 +818,14 @@ namespace
     }
 
     /// A walk of `bot` to (x, y) round the ground hazards of the fight: an end inside one moves to its edge on the bot's
-    /// side, and a straight line that crosses one goes round the first it crosses. True when rewritten.
-    bool HazardDetour(Player* bot, Policy const* policy, float& x, float& y)
+    /// side, and a straight line that crosses one goes round the first it crosses. True when rewritten. `reachOnly`: the
+    /// still creatures' reaches (`bot_hazard_creature_reach`) alone.
+    bool HazardDetour(Player* bot, Policy const* policy, float& x, float& y, bool reachOnly)
     {
+        auto routed = [policy, reachOnly](BotHazard::Hazard const& hazard)
+        {
+            return RoutedHazard(hazard, policy) && (!reachOnly || hazard.ReachEntry);
+        };
         std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
         if (hazards.empty())
             return false;
@@ -805,12 +833,12 @@ namespace
         float const fromY = bot->GetPositionY();
         auto grown = [bot](BotHazard::Hazard const& hazard)
         {
-            return hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + 1.0f;
+            return hazard.Radius + bot->GetCombatReach() + hazard.SourceReach() + 1.0f;
         };
         bool rewritten = false;
         for (BotHazard::Hazard const& hazard : hazards)
         {
-            if (!RoutedHazard(hazard, policy))
+            if (!routed(hazard))
                 continue;
             float cx = 0.0f;
             float cy = 0.0f;
@@ -844,7 +872,7 @@ namespace
         std::vector<Disk> inside;
         for (BotHazard::Hazard const& hazard : hazards)
         {
-            if (!RoutedHazard(hazard, policy))
+            if (!routed(hazard))
                 continue;
             Disk disk{ 0.0f, 0.0f, grown(hazard) };
             BotHazard::GetCentre(hazard, disk.X, disk.Y);
@@ -996,7 +1024,9 @@ namespace
         float const dx = x - arena.X;
         float const dy = y - arena.Y;
         float const yd = std::hypot(dx, dy);
-        if (yd <= arena.Radius)
+        // A spot the guide places the tank at (`tank_at`) is floor, past the rim too.
+        constexpr float TankSpotYd = 2.0f;
+        if (yd <= arena.Radius || BotTankAt::SpotNear(policy->TankAts, x, y, TankSpotYd))
             return false;
         x = arena.X + dx / yd * arena.Radius;
         y = arena.Y + dy / yd * arena.Radius;
@@ -1405,8 +1435,22 @@ namespace
 bool NoGoDetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
 {
     NoGo noGo;
-    if (!bot || !ActiveNoGo(bot, noGo))
+    if (!bot)
         return false;
+    if (!ActiveNoGo(bot, noGo))
+    {
+        // An encounter with no no-go disk: a walk goes round the creatures that strike a player who touches them.
+        Policy const* const policy = hazards ? ActivePolicy(bot) : nullptr;
+        float wx = x;
+        float wy = y;
+        float wz = z;
+        if (!policy || !HazardDetour(bot, policy, wx, wy, true) || !WaypointFloor(bot, wx, wy, wz))
+            return false;
+        x = wx;
+        y = wy;
+        z = wz;
+        return true;
+    }
     float const clearance = bot->GetCombatReach() + 1.0f;
     float const rim = noGo.Radius + clearance;
     float const botYd = std::hypot(bot->GetPositionX() - noGo.X, bot->GetPositionY() - noGo.Y);
@@ -1489,7 +1533,7 @@ bool NoGoDetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
         y = wy;
         rewritten = true;
     }
-    else if (hazards && HazardDetour(bot, noGo.Rule, x, y))
+    else if (hazards && HazardDetour(bot, noGo.Rule, x, y, false))
         rewritten = true;
     return rewritten && settle(false);
 }

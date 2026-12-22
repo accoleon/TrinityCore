@@ -1,0 +1,9 @@
+lap 77 s
+route pull 12 to Salmon Pool 11000458      met  36% of starts, with the rule  11%; mean wait 2.8 s, longest 20 s
+Barrel 11000492 to Salmon Pool 11000458    met  46% of starts, with the rule   1%; mean wait 5.2 s, longest 20 s
+Barrel 11000492 to Barrel 11000453         met  62% of starts, with the rule  38%; mean wait 2.8 s, longest 20 s
+route pull 10 to route pull 11             met  50% of starts, with the rule  26%; mean wait 2.8 s, longest 20 s
+route pull 12 to Barrel 11000469           met   0% of starts, with the rule   0%; mean wait 0.0 s, longest 0 s
+fight of 30 s at route pull 11 east: joined  76% of starts, with the wait  54%; mean wait 8.5 s
+fight of 45 s at route pull 11 east: joined  96% of starts, with the wait  74%; mean wait 8.5 s
+fight of 60 s at route pull 11 east: joined 100% of starts, with the wait 100%; mean wait 8.5 s

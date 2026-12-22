@@ -1,0 +1,6 @@
+log Server.log "did not pass Validate" == 52
+log Server.log "Missing name" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%aura_lowest_pct <= 25 and not defensive_held -> cast 118038%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%knows(441689) and knows(22842)%'" == 1
+db characters "SELECT COUNT(*) FROM characters WHERE name = 'Tuflashor'" == 0

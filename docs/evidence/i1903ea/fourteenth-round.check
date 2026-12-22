@@ -1,0 +1,7 @@
+log Server.log "did not pass Validate" == 52
+log Server.log "Missing name" == 0
+log Server.log "unknown gate|Unknown column" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND (LENGTH(rotation) - LENGTH(REPLACE(rotation, '-> cast 73685 lowest_hp', ''))) / LENGTH('-> cast 73685 lowest_hp') = 1" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND LOCATE('cast 5394 self', rotation) < LOCATE('cast 1064 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct', rotation) AND LOCATE('cast 73685 lowest_hp', rotation) < LOCATE('cast 8004 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct', rotation)" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=103 AND LOCATE('has_aura(768) and not has_aura(22842)', rotation) > 0 AND LOCATE('aura_lowest_pct <= 25 and not defensive_held -> cast 22812', rotation) > 0" == 1

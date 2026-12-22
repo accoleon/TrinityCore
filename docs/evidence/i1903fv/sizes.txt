@@ -1,0 +1,54 @@
++15, healing 204k
+  before                                     178 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 66 s
+  casts counted, most health struck first    183 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 71 s
+  this branch: casters struck first          184 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 72 s
+  and the tank's stops on the walk           184 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 72 s
+  no stops at all                            189 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 77 s
++15, healing 245k
+  before                                     178 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 66 s
+  casts counted, most health struck first    183 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 71 s
+  this branch: casters struck first          184 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 72 s
+  and the tank's stops on the walk           184 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 72 s
+  no stops at all                            189 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 77 s
++15, healing 290k
+  before                                     178 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 66 s
+  casts counted, most health struck first    183 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 71 s
+  this branch: casters struck first          184 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 72 s
+  and the tank's stops on the walk           184 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 72 s
+  no stops at all                            189 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 112 s | 10-12: 10+11+11+12 = 17 in 77 s
++20, healing 204k
+  before                                     249 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 130 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 89 s
+  casts counted, most health struck first    274 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 113 s
+  this branch: casters struck first          269 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 108 s
+  and the tank's stops on the walk           269 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 108 s
+  no stops at all                            274 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 113 s
++20, healing 245k
+  before                                     249 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 130 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 89 s
+  casts counted, most health struck first    274 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 113 s
+  this branch: casters struck first          269 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 108 s
+  and the tank's stops on the walk           269 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 108 s
+  no stops at all                            274 s  1-9: 1+2+2+3+4+5+6+7+8+8 = 17 in 132 s, 9 = 1 in 29 s | 10-12: 10+11+11+12 = 17 in 113 s
++20, healing 290k
+  before                                     227 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 138 s | 10-12: 10+11+11+12 = 17 in 89 s
+  casts counted, most health struck first    252 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 139 s | 10-12: 10+11+11+12 = 17 in 113 s
+  this branch: casters struck first          247 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 139 s | 10-12: 10+11+11+12 = 17 in 108 s
+  and the tank's stops on the walk           247 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 139 s | 10-12: 10+11+11+12 = 17 in 108 s
+  no stops at all                            252 s  1-9: 1+2+2+3+4+5+6+7+8+8+9 = 18 in 139 s | 10-12: 10+11+11+12 = 17 in 113 s
++24, healing 204k
+  before                                     358 s  1-9: 1+2+2+7p = 5 in 90 s, 3+4+5+6+8+8 = 12 in 108 s, 9 = 1 in 38 s | 10-12: 10+11+11+12 = 17 in 122 s
+  casts counted, most health struck first    412 s  1-9: 1+2+2+7p = 5 in 90 s, 3+4+5+6+8+8 = 12 in 110 s, 9 = 1 in 38 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  this branch: casters struck first          412 s  1-9: 1+2+2+7p = 5 in 90 s, 3+4+5+6+8+8 = 12 in 110 s, 9 = 1 in 38 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  and the tank's stops on the walk           412 s  1-9: 1+2+2+7p = 5 in 90 s, 3+4+5+6+8+8 = 12 in 110 s, 9 = 1 in 38 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  no stops at all                            440 s  1-9: 1+2+2+7p = 5 in 90 s, 3+4+5+6+8+8 = 12 in 110 s, 9 = 1 in 38 s | 10-12: 10+11+11 = 13 in 123 s, 12 = 4 in 78 s
++24, healing 245k
+  before                                     321 s  1-9: 1+2+2+3+8+7p = 7 in 99 s, 4+5+6+8+9 = 11 in 100 s | 10-12: 10+11+11+12 = 17 in 122 s
+  casts counted, most health struck first    374 s  1-9: 1+2+2+3+8+7p = 7 in 99 s, 4+5+6+8+9 = 11 in 102 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  this branch: casters struck first          374 s  1-9: 1+2+2+3+8+7p = 7 in 99 s, 4+5+6+8+9 = 11 in 102 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  and the tank's stops on the walk           374 s  1-9: 1+2+2+3+8+7p = 7 in 99 s, 4+5+6+8+9 = 11 in 102 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  no stops at all                            402 s  1-9: 1+2+2+3+8+7p = 7 in 99 s, 4+5+6+8+9 = 11 in 102 s | 10-12: 10+11+11 = 13 in 123 s, 12 = 4 in 78 s
++24, healing 290k
+  before                                     324 s  1-9: 1+2+2+3+4+8+7p = 10 in 119 s, 5+6+8+9 = 8 in 82 s | 10-12: 10+11+11+12 = 17 in 122 s
+  casts counted, most health struck first    377 s  1-9: 1+2+2+3+4+8+7p = 10 in 119 s, 5+6+8+9 = 8 in 84 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  this branch: casters struck first          377 s  1-9: 1+2+2+3+4+8+7p = 10 in 119 s, 5+6+8+9 = 8 in 84 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  and the tank's stops on the walk           377 s  1-9: 1+2+2+3+4+8+7p = 10 in 119 s, 5+6+8+9 = 8 in 84 s | 10-12: 10+11+11 = 13 in 108 s, 12 = 4 in 66 s
+  no stops at all                            405 s  1-9: 1+2+2+3+4+8+7p = 10 in 119 s, 5+6+8+9 = 8 in 84 s | 10-12: 10+11+11 = 13 in 123 s, 12 = 4 in 78 s

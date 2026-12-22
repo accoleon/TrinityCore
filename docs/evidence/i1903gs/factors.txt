@@ -1,0 +1,123 @@
+== crowd
+== Arms crowd seconds: +24 315 all refs 1459 ours 627
+   dps      +24  1156.05  refs  1038.72  ours  1000.34   ours/+24 0.87  ours/refs 0.96
+   live     +24     1.00  refs     1.00  ours     0.85   ours/+24 0.85  ours/refs 0.85
+   reach    +24     1.00  refs     0.98  ours     0.94   ours/+24 0.94  ours/refs 0.95
+   casts    +24    46.24  refs    44.84  ours    44.70   ours/+24 0.97  ours/refs 1.00
+   hpc      +24    51.01  refs    49.52  ours    45.60   ours/+24 0.89  ours/refs 0.92
+   perhit   +24    29.50  refs    28.50  ours    37.07   ours/+24 1.26  ours/refs 1.30
+   enemies  +24    13.56  refs    13.88  ours    13.13   ours/+24 0.97  ours/refs 0.95
+   dmgcast  +24  1504.77  refs  1411.08  ours  1690.61   ours/+24 1.12  ours/refs 1.20
+   per party: 27596246 1024k l1.00 r0.99 c40 26582959 1156k l1.00 r1.00 c46 27681167 1010k l1.00 r0.96 c48 27700909 1008k l1.00 r0.98 c47 22980036 972k l1.00 r1.00 c45 ua 651k l0.38 r1.00 c45 ub 929k l0.91 r0.88 c46 uc 1383k l0.93 r0.95 c47 ud 1694k l1.00 r0.99 c48 ue 777k l0.89 r0.95 c41
+== Feral crowd seconds: +24 315 all refs 315 ours 627
+   dps      +24  1602.33  refs  1602.33  ours   747.38   ours/+24 0.47  ours/refs 0.47
+   live     +24     1.00  refs     1.00  ours     0.85   ours/+24 0.85  ours/refs 0.85
+   reach    +24     0.99  refs     0.99  ours     0.87   ours/+24 0.88  ours/refs 0.88
+   casts    +24    57.88  refs    57.88  ours    57.93   ours/+24 1.00  ours/refs 1.00
+   hpc      +24    49.88  refs    49.88  ours    35.19   ours/+24 0.71  ours/refs 0.71
+   perhit   +24    33.73  refs    33.73  ours    29.72   ours/+24 0.88  ours/refs 0.88
+   enemies  +24    13.56  refs    13.56  ours    13.13   ours/+24 0.97  ours/refs 0.97
+   dmgcast  +24  1682.44  refs  1682.44  ours  1046.00   ours/+24 0.62  ours/refs 0.62
+   per party: 26582959 1602k l1.00 r0.99 c58 ua 566k l1.00 r0.90 c47 ub 680k l0.87 r0.77 c62 uc 1150k l0.89 r0.89 c59 ud 1342k l1.00 r1.00 c56 ue 480k l0.70 r0.87 c62
+== Outlaw crowd seconds: +24 315 all refs 315 ours 627
+   dps      +24  1074.96  refs  1074.96  ours   641.95   ours/+24 0.60  ours/refs 0.60
+   live     +24     1.00  refs     1.00  ours     0.87   ours/+24 0.87  ours/refs 0.87
+   reach    +24     1.00  refs     1.00  ours     0.87   ours/+24 0.87  ours/refs 0.87
+   casts    +24    59.81  refs    59.81  ours    55.37   ours/+24 0.93  ours/refs 0.93
+   hpc      +24    62.55  refs    62.55  ours    51.49   ours/+24 0.82  ours/refs 0.82
+   perhit   +24    17.24  refs    17.24  ours    17.68   ours/+24 1.03  ours/refs 1.03
+   enemies  +24    13.56  refs    13.56  ours    13.13   ours/+24 0.97  ours/refs 0.97
+   dmgcast  +24  1078.39  refs  1078.39  ours   910.64   ours/+24 0.84  ours/refs 0.84
+   per party: 26582959 1075k l1.00 r1.00 c60 ua 848k l1.00 r0.96 c62 ub 445k l0.90 r0.72 c50 uc 1059k l0.98 r0.90 c62 ud 1029k l0.99 r1.00 c62 ue 404k l0.71 r0.91 c48
+== Brewmaster crowd seconds: +24 315 all refs 315 ours 627
+   dps      +24   582.82  refs   582.82  ours   585.08   ours/+24 1.00  ours/refs 1.00
+   live     +24     1.00  refs     1.00  ours     0.97   ours/+24 0.97  ours/refs 0.97
+   reach    +24     1.00  refs     1.00  ours     0.98   ours/+24 0.98  ours/refs 0.98
+   casts    +24    51.81  refs    51.81  ours    52.93   ours/+24 1.02  ours/refs 1.02
+   hpc      +24    72.28  refs    72.28  ours    78.00   ours/+24 1.08  ours/refs 1.08
+   perhit   +24     9.34  refs     9.34  ours     8.98   ours/+24 0.96  ours/refs 0.96
+   enemies  +24    13.56  refs    13.56  ours    13.13   ours/+24 0.97  ours/refs 0.97
+   dmgcast  +24   674.96  refs   674.96  ours   700.09   ours/+24 1.04  ours/refs 1.04
+   per party: 26582959 583k l1.00 r1.00 c52 ua 576k l1.00 r1.00 c53 ub 589k l0.97 r0.96 c53 uc 569k l0.98 r0.94 c54 ud 639k l1.00 r1.00 c52 ue 571k l0.93 r1.00 c53
+== first34
+== Arms first34 seconds: +24 34 all refs 170 ours 170
+   dps      +24  1537.21  refs  1316.66  ours  1355.17   ours/+24 0.88  ours/refs 1.03
+   live     +24     1.00  refs     1.00  ours     0.99   ours/+24 0.99  ours/refs 0.99
+   reach    +24     0.97  refs     0.99  ours     1.00   ours/+24 1.03  ours/refs 1.01
+   casts    +24    52.73  refs    51.43  ours    45.36   ours/+24 0.86  ours/refs 0.88
+   hpc      +24    49.69  refs    49.05  ours    49.46   ours/+24 1.00  ours/refs 1.01
+   perhit   +24    36.27  refs    31.69  ours    36.67   ours/+24 1.01  ours/refs 1.16
+   enemies  +24    14.44  refs    14.62  ours    13.32   ours/+24 0.92  ours/refs 0.91
+   dmgcast  +24  1802.24  refs  1554.39  ours  1814.01   ours/+24 1.01  ours/refs 1.17
+   per party: 27596246 1595k l1.00 r1.00 c48 26582959 1537k l1.00 r0.97 c53 27681167 1120k l1.00 r1.00 c55 27700909 1165k l1.00 r1.00 c46 22980036 1165k l1.00 r0.97 c56 ua 1487k l1.00 r1.00 c42 ub 1012k l0.94 r1.00 c47 uc 1783k l1.00 r1.00 c51 ud 1666k l1.00 r1.00 c51 ue 828k l1.00 r1.00 c35
+== Feral first34 seconds: +24 34 all refs 34 ours 170
+   dps      +24  2226.25  refs  2226.25  ours  1562.70   ours/+24 0.70  ours/refs 0.70
+   live     +24     1.00  refs     1.00  ours     1.00   ours/+24 1.00  ours/refs 1.00
+   reach    +24     0.85  refs     0.85  ours     0.96   ours/+24 1.12  ours/refs 1.12
+   casts    +24    62.07  refs    62.07  ours    56.32   ours/+24 0.91  ours/refs 0.91
+   hpc      +24    58.97  refs    58.97  ours    42.63   ours/+24 0.72  ours/refs 0.72
+   perhit   +24    42.79  refs    42.79  ours    40.73   ours/+24 0.95  ours/refs 0.95
+   enemies  +24    14.44  refs    14.44  ours    13.32   ours/+24 0.92  ours/refs 0.92
+   dmgcast  +24  2523.08  refs  2523.08  ours  1736.34   ours/+24 0.69  ours/refs 0.69
+   per party: 26582959 2226k l1.00 r0.85 c62 ua 1023k l1.00 r0.91 c50 ub 1683k l1.00 r0.94 c60 uc 1922k l1.00 r1.00 c55 ud 1579k l1.00 r1.00 c56 ue 1606k l1.00 r0.94 c60
+== Outlaw first34 seconds: +24 34 all refs 34 ours 170
+   dps      +24  1652.85  refs  1652.85  ours  1023.63   ours/+24 0.62  ours/refs 0.62
+   live     +24     1.00  refs     1.00  ours     1.00   ours/+24 1.00  ours/refs 1.00
+   reach    +24     1.00  refs     1.00  ours     0.94   ours/+24 0.94  ours/refs 0.94
+   casts    +24    60.00  refs    60.00  ours    55.47   ours/+24 0.92  ours/refs 0.92
+   hpc      +24    71.76  refs    71.76  ours    61.56   ours/+24 0.86  ours/refs 0.86
+   perhit   +24    23.03  refs    23.03  ours    19.23   ours/+24 0.83  ours/refs 0.83
+   enemies  +24    14.44  refs    14.44  ours    13.32   ours/+24 0.92  ours/refs 0.92
+   dmgcast  +24  1652.85  refs  1652.85  ours  1183.79   ours/+24 0.72  ours/refs 0.72
+   per party: 26582959 1653k l1.00 r1.00 c60 ua 962k l1.00 r0.79 c62 ub 952k l1.00 r1.00 c56 uc 1129k l1.00 r0.91 c56 ud 1327k l1.00 r1.00 c60 ue 748k l1.00 r0.97 c44
+== Brewmaster first34 seconds: +24 34 all refs 34 ours 170
+   dps      +24   743.90  refs   743.90  ours   671.52   ours/+24 0.90  ours/refs 0.90
+   live     +24     1.00  refs     1.00  ours     1.00   ours/+24 1.00  ours/refs 1.00
+   reach    +24     1.00  refs     1.00  ours     0.99   ours/+24 0.99  ours/refs 0.99
+   casts    +24    52.94  refs    52.94  ours    51.48   ours/+24 0.97  ours/refs 0.97
+   hpc      +24    71.03  refs    71.03  ours    73.60   ours/+24 1.04  ours/refs 1.04
+   perhit   +24    11.87  refs    11.87  ours    10.70   ours/+24 0.90  ours/refs 0.90
+   enemies  +24    14.44  refs    14.44  ours    13.32   ours/+24 0.92  ours/refs 0.92
+   dmgcast  +24   843.09  refs   843.09  ours   787.30   ours/+24 0.93  ours/refs 0.93
+   per party: 26582959 744k l1.00 r1.00 c53 ua 540k l1.00 r1.00 c53 ub 668k l1.00 r0.97 c51 uc 703k l1.00 r1.00 c51 ud 736k l1.00 r1.00 c51 ue 710k l1.00 r1.00 c51
+== first60
+== Arms first60 seconds: +24 60 all refs 300 ours 300
+   dps      +24  1440.31  refs  1237.97  ours  1431.17   ours/+24 0.99  ours/refs 1.16
+   live     +24     1.00  refs     1.00  ours     0.97   ours/+24 0.97  ours/refs 0.97
+   reach    +24     0.98  refs     0.99  ours     0.98   ours/+24 0.99  ours/refs 0.98
+   casts    +24    53.90  refs    50.54  ours    46.32   ours/+24 0.86  ours/refs 0.92
+   hpc      +24    48.09  refs    48.04  ours    49.58   ours/+24 1.03  ours/refs 1.03
+   perhit   +24    33.90  refs    30.80  ours    39.36   ours/+24 1.16  ours/refs 1.28
+   enemies  +24    13.77  refs    13.54  ours    12.92   ours/+24 0.94  ours/refs 0.95
+   dmgcast  +24  1630.54  refs  1479.65  ours  1951.60   ours/+24 1.20  ours/refs 1.32
+   per party: 27596246 1399k l1.00 r1.00 c47 26582959 1440k l1.00 r0.98 c54 27681167 1125k l1.00 r1.00 c52 27700909 1076k l1.00 r1.00 c47 22980036 1148k l1.00 r0.98 c53 ua 1781k l1.00 r1.00 c48 ub 1077k l0.87 r0.88 c48 uc 1821k l1.00 r1.00 c49 ud 1583k l1.00 r0.98 c49 ue 894k l1.00 r1.00 c38
+== Feral first60 seconds: +24 60 all refs 60 ours 300
+   dps      +24  1911.50  refs  1911.50  ours  1172.08   ours/+24 0.61  ours/refs 0.61
+   live     +24     1.00  refs     1.00  ours     0.90   ours/+24 0.90  ours/refs 0.90
+   reach    +24     0.92  refs     0.92  ours     0.93   ours/+24 1.02  ours/refs 1.02
+   casts    +24    61.09  refs    61.09  ours    56.41   ours/+24 0.92  ours/refs 0.92
+   hpc      +24    55.34  refs    55.34  ours    41.85   ours/+24 0.76  ours/refs 0.76
+   perhit   +24    37.01  refs    37.01  ours    35.60   ours/+24 0.96  ours/refs 0.96
+   enemies  +24    13.77  refs    13.77  ours    12.92   ours/+24 0.94  ours/refs 0.94
+   dmgcast  +24  2048.04  refs  2048.04  ours  1489.93   ours/+24 0.73  ours/refs 0.73
+   per party: 26582959 1912k l1.00 r0.92 c61 ua 830k l1.00 r0.95 c52 ub 1101k l0.82 r0.78 c63 uc 1542k l1.00 r0.98 c55 ud 1417k l1.00 r1.00 c55 ue 971k l0.67 r0.93 c62
+== Outlaw first60 seconds: +24 60 all refs 60 ours 300
+   dps      +24  1329.08  refs  1329.08  ours   796.64   ours/+24 0.60  ours/refs 0.60
+   live     +24     1.00  refs     1.00  ours     0.91   ours/+24 0.91  ours/refs 0.91
+   reach    +24     1.00  refs     1.00  ours     0.92   ours/+24 0.92  ours/refs 0.92
+   casts    +24    60.00  refs    60.00  ours    54.50   ours/+24 0.91  ours/refs 0.91
+   hpc      +24    67.48  refs    67.48  ours    57.13   ours/+24 0.85  ours/refs 0.85
+   perhit   +24    19.69  refs    19.69  ours    18.35   ours/+24 0.93  ours/refs 0.93
+   enemies  +24    13.77  refs    13.77  ours    12.92   ours/+24 0.94  ours/refs 0.94
+   dmgcast  +24  1329.08  refs  1329.08  ours  1048.21   ours/+24 0.79  ours/refs 0.79
+   per party: 26582959 1329k l1.00 r1.00 c60 ua 747k l1.00 r0.87 c57 ub 646k l0.90 r0.83 c52 uc 1184k l1.00 r0.95 c59 ud 970k l0.98 r1.00 c60 ue 436k l0.67 r0.95 c39
+== Brewmaster first60 seconds: +24 60 all refs 60 ours 300
+   dps      +24   646.28  refs   646.28  ours   632.16   ours/+24 0.98  ours/refs 0.98
+   live     +24     1.00  refs     1.00  ours     1.00   ours/+24 1.00  ours/refs 1.00
+   reach    +24     1.00  refs     1.00  ours     1.00   ours/+24 1.00  ours/refs 1.00
+   casts    +24    52.00  refs    52.00  ours    51.97   ours/+24 1.00  ours/refs 1.00
+   hpc      +24    72.04  refs    72.04  ours    76.36   ours/+24 1.06  ours/refs 1.06
+   perhit   +24    10.35  refs    10.35  ours     9.59   ours/+24 0.93  ours/refs 0.93
+   enemies  +24    13.77  refs    13.77  ours    12.92   ours/+24 0.94  ours/refs 0.94
+   dmgcast  +24   745.71  refs   745.71  ours   732.23   ours/+24 0.98  ours/refs 0.98
+   per party: 26582959 646k l1.00 r1.00 c52 ua 506k l1.00 r1.00 c53 ub 655k l1.00 r0.98 c51 uc 681k l1.00 r1.00 c53 ud 656k l1.00 r1.00 c51 ue 664k l1.00 r1.00 c52

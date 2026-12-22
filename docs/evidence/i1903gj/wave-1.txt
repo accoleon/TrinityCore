@@ -1,0 +1,223 @@
+== wa afterboss 957 s since; Viad at (4488.21728515625, -5389.28564453125)
+   died  685.7 Tret (4470,-5395) {'source': 'Avatar of Determination', 'spell': 1240280}
+   died  685.7 Saed (4485,-5393) {'source': 'Avatar of Determination', 'spell': 1240280}
+   died  696.3 Tret (4476,-5394) {'source': 'Glacial Revenant', 'spell': 1239871}
+   died  708.9 Tufl (4471,-5395) {'source': 'Glacial Revenant', 'spell': 1239871}
+   died  720.4 Kuko (4466,-5396) {'source': 'Terra Rumbler', 'spell': 1296519}
+   died  723.8 Viad (4465,-5394) {'source': 'Glacial Revenant', 'spell': 0}
+    686.0 Tufl recovery.start {'dead': 2}
+    686.0 Tret recovery.point {'why': 'corpse', 'x': 4470.4, 'y': -5394.6}
+    696.5 Tufl wipe.wipe {'result': 'detected', 'dead': 2}
+    696.5 Tufl recovery.point {'why': 'wipe', 'x': 4499.0, 'y': -5510.4}
+    786.5 Tret recovery.wipe_hold_end {'seconds': 83.4}
+    786.5 Saed recovery.wipe_hold_end {'seconds': 83.4}
+    786.5 Viad recovery.wipe_hold_end {'seconds': 56.8}
+    786.5 Kuko recovery.wipe_hold_end {'seconds': 59.8}
+    786.5 Tufl recovery.wipe_hold_end {'seconds': 71.4}
+    844.9 Viad shelter.entry {'ms_until_wind': 0, 'result': 'hold', 'why': 'wind_first', 'path_yd': 111.2}
+    845.9 Viad shelter.entry {'ms_until_wind': 38792, 'result': 'enter', 'why': 'in_time', 'path_yd': 111.2}
+    897.0 Saed recovery.resume {'seconds': 211.0, 'wipe': True, 'bound': False, 'x': 4499.0, 'y': -5510.4}
+    897.0 Saed wipe.recover {'result': 'regrouped', 'seconds': 200.5}
+   holds {(False, 'fighting'): 7, (False, 'no_shelter'): 2, (True, ''): 39, (False, 'too_far'): 1}
+== wb afterboss 956 s since; Viad at (4489.46630859375, -5344.9013671875)
+   died  510.2 Viad (4500,-5533) {'source': 'Frostfang', 'spell': 1265400}
+   died  510.7 Tufl (4499,-5534) {'source': 'Frigid Mauler', 'spell': 0}
+   died  516.5 Tret (4468,-5532) {'source': 'Glacial Revenant', 'spell': 0}
+   died  523.6 Kuko (4439,-5533) {'source': 'Frostfang', 'spell': 1265400}
+   died  599.6 Saed (4406,-5580) {'source': 'The Winter Squall', 'spell': 1252825}
+   died  952.6 Viad (4485,-5349) {'source': 'Frigid Mauler', 'spell': 0}
+    510.7 Viad recovery.point {'why': 'corpse', 'x': 4499.9, 'y': -5533.4}
+    510.7 Saed recovery.start {'dead': 2}
+    516.7 Saed wipe.wipe {'result': 'detected', 'dead': 3}
+    516.7 Saed recovery.point {'why': 'wipe', 'x': 4419.9, 'y': -5553.3}
+    603.5 Viad recovery.wipe_hold_end {'seconds': 79.7}
+    603.5 Kuko recovery.wipe_hold_end {'seconds': 76.2}
+    603.5 Tufl recovery.wipe_hold_end {'seconds': 83.2}
+    603.5 Tret recovery.wipe_hold_end {'seconds': 82.7}
+    683.1 Saed recovery.resume {'seconds': 172.4, 'wipe': True, 'bound': False, 'x': 4419.9, 'y': -5553.3}
+    683.1 Saed wipe.recover {'result': 'regrouped', 'seconds': 166.3}
+    952.6 Viad recovery.point {'why': 'corpse', 'x': 4485.0, 'y': -5348.5}
+    952.6 Saed recovery.start {'dead': 1}
+   holds {(False, 'fighting'): 6, (False, 'no_shelter'): 3, (True, ''): 38, (False, 'too_far'): 2}
+== wc afterboss 955 s since; Viad at (4440.7431640625, -5500.400390625)
+   died   56.2 Tufl (4219,-5149) {'source': 'Keen-Eyed Striker', 'spell': 0}
+   died  503.4 Viad (4465,-5488) {'source': 'Frigid Mauler', 'spell': 0}
+   died  512.5 Tret (4426,-5504) {'source': 'Avatar of Determination', 'spell': 0}
+   died  513.5 Tufl (4423,-5505) {'source': 'Glacial Revenant', 'spell': 0}
+   died  515.3 Kuko (4423,-5507) {'source': 'Frigid Mauler', 'spell': 0}
+   died  515.5 Saed (4428,-5506) {'source': 'Glacial Revenant', 'spell': 0}
+     56.4 Tufl recovery.point {'why': 'corpse', 'x': 4219.4, 'y': -5149.0}
+     56.4 Saed recovery.start {'dead': 1}
+    111.2 Saed recovery.resume {'seconds': 54.8, 'wipe': False, 'bound': False, 'x': 4219.4, 'y': -5149.0}
+    503.5 Viad recovery.point {'why': 'corpse', 'x': 4465.5, 'y': -5488.4}
+    503.5 Saed recovery.start {'dead': 1}
+    513.6 Saed wipe.wipe {'result': 'detected', 'dead': 3}
+    513.6 Saed recovery.point {'why': 'wipe', 'x': 4418.4, 'y': -5559.0}
+    603.6 Tret recovery.wipe_hold_end {'seconds': 84.5}
+    603.6 Saed recovery.wipe_hold_end {'seconds': 82.0}
+    603.6 Viad recovery.wipe_hold_end {'seconds': 85.5}
+    603.6 Kuko recovery.wipe_hold_end {'seconds': 74.9}
+    603.6 Tufl recovery.wipe_hold_end {'seconds': 84.5}
+    661.3 Viad shelter.entry {'ms_until_wind': 987, 'result': 'hold', 'why': 'wind_first', 'path_yd': 110.5}
+    663.3 Tret shelter.entry {'ms_until_wind': 0, 'result': 'hold', 'why': 'wind_first', 'path_yd': 97.7}
+    664.3 Kuko shelter.entry {'ms_until_wind': 0, 'result': 'hold', 'why': 'wind_first', 'path_yd': 109.9}
+    672.3 Tret shelter.entry {'ms_until_wind': 39937, 'result': 'enter', 'why': 'in_time', 'path_yd': 97.7}
+    672.3 Viad shelter.entry {'ms_until_wind': 39937, 'result': 'enter', 'why': 'in_time', 'path_yd': 110.5}
+    672.3 Kuko shelter.entry {'ms_until_wind': 39937, 'result': 'enter', 'why': 'in_time', 'path_yd': 109.9}
+    691.4 Saed recovery.resume {'seconds': 187.9, 'wipe': True, 'bound': False, 'x': 4418.4, 'y': -5559.0}
+    691.4 Saed wipe.recover {'result': 'regrouped', 'seconds': 177.9}
+   holds {(False, 'fighting'): 8, (False, 'no_shelter'): 1, (True, ''): 29, (False, 'too_far'): 3}
+== wd afterboss 953 s since; Viad at (4424.4267578125, -5507.13916015625)
+   died   65.2 Tufl (4215,-5148) {'source': 'Keen-Eyed Striker', 'spell': 0}
+   died  102.7 Tret (4222,-5150) {'source': 'Keen-Eyed Striker', 'spell': 0}
+   died  650.3 Kuko (4474,-5529) {'source': 'Avatar of Determination', 'spell': 1240280}
+   died  652.2 Viad (4482,-5530) {'source': 'Terra Rumbler', 'spell': 0}
+   died  652.8 Tufl (4481,-5528) {'source': 'Frigid Mauler', 'spell': 0}
+   died  653.9 Saed (4478,-5529) {'source': 'Terra Rumbler', 'spell': 1296519}
+   died  654.1 Tret (4475,-5525) {'source': 'Glacial Revenant', 'spell': 0}
+   died  811.0 Saed (4416,-5577) {'source': 'The Winter Squall', 'spell': 1252825}
+     65.2 Tufl recovery.point {'why': 'corpse', 'x': 4215.5, 'y': -5148.4}
+     65.2 Saed recovery.start {'dead': 1}
+    244.2 Saed recovery.resume {'seconds': 178.9, 'wipe': False, 'bound': False, 'x': 4215.5, 'y': -5148.4}
+    650.6 Kuko recovery.point {'why': 'corpse', 'x': 4473.9, 'y': -5528.6}
+    650.6 Saed recovery.start {'dead': 1}
+    653.1 Saed wipe.wipe {'result': 'detected', 'dead': 3}
+    653.1 Saed recovery.point {'why': 'wipe', 'x': 4418.0, 'y': -5556.0}
+    743.1 Kuko recovery.wipe_hold_end {'seconds': 83.5}
+    743.1 Tufl recovery.wipe_hold_end {'seconds': 83.0}
+    743.1 Tret recovery.wipe_hold_end {'seconds': 82.0}
+    743.1 Saed recovery.wipe_hold_end {'seconds': 85.5}
+    743.1 Viad recovery.wipe_hold_end {'seconds': 84.0}
+    882.1 Saed recovery.resume {'seconds': 231.5, 'wipe': True, 'bound': False, 'x': 4418.0, 'y': -5556.0}
+    882.1 Saed wipe.recover {'result': 'regrouped', 'seconds': 229.0}
+   holds {(False, 'fighting'): 1, (False, 'too_far'): 6, (True, ''): 19, (False, 'no_shelter'): 3}
+== we atboss 886 s since; Viad at (10349.599609375, -6357.2900390625)
+   died  110.9 Tret (4601,-5205) {'source': 'Raging Squall', 'spell': 1235641}
+   died  114.9 Tret (4594,-5198) {'source': 'Raging Squall', 'spell': 1235641}
+   died  141.5 Saed (4601,-5207) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  142.5 Tufl (4586,-5199) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  142.5 Kuko (4591,-5207) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  164.0 Viad (4585,-5199) {'source': 'Sentinel of Winter', 'spell': 1235635}
+   died  440.7 Tret (4603,-5190) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  444.5 Tufl (4599,-5191) {'source': 'Raging Squall', 'spell': 1235641}
+   died  448.7 Kuko (4587,-5208) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  448.8 Saed (4599,-5189) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  453.8 Viad (4572,-5195) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  675.3 Tufl (4594,-5186) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  681.6 Tret (4599,-5195) {'source': 'Raging Squall', 'spell': 1235641}
+   died  686.6 Saed (4601,-5188) {'source': 'Raging Squall', 'spell': 1235641}
+    111.0 Tret recovery.point {'why': 'corpse', 'x': 4601.3, 'y': -5205.1}
+    111.0 Saed recovery.start {'dead': 1}
+    142.7 Viad wipe.wipe {'result': 'detected', 'dead': 4}
+    142.7 Viad recovery.point {'why': 'wipe', 'x': 4574.0, 'y': -5229.8}
+    351.5 Saed recovery.resume {'seconds': 240.5, 'wipe': True, 'bound': True, 'x': 4574.0, 'y': -5229.8}
+    351.5 Saed wipe.recover {'result': 'regrouped', 'seconds': 208.8}
+    441.0 Tret recovery.point {'why': 'corpse', 'x': 4602.8, 'y': -5189.7}
+    441.0 Saed recovery.start {'dead': 1}
+    449.1 Viad wipe.wipe {'result': 'detected', 'dead': 4}
+    449.1 Viad recovery.point {'why': 'wipe', 'x': 4574.0, 'y': -5229.8}
+    644.5 Saed recovery.resume {'seconds': 203.5, 'wipe': True, 'bound': False, 'x': 4574.0, 'y': -5229.8}
+    644.5 Saed wipe.recover {'result': 'regrouped', 'seconds': 195.5}
+    675.7 Tufl recovery.point {'why': 'corpse', 'x': 4594.0, 'y': -5185.8}
+    675.7 Saed recovery.start {'dead': 1}
+    686.8 Kuko wipe.wipe {'result': 'detected', 'dead': 3}
+    686.8 Kuko wipe.recover {'result': 'stood_down', 'why': 'the run stood down on its wipe policy: 3 of 5 member(s) are dead on map 2825 and 3 wipe(s) of the run, over Bot.Dungeon.WipeMaxRecoveries = 2 - the run ends instead of regrouping again'}
+   holds {}
+   encounter 1 Sentinel of Winter 21.75 142.213 wipe
+   encounter 5 Sentinel of Winter 401.539 52.274 wipe
+   encounter 8 Sentinel of Winter 644.594 42.42 wipe
+== wf atboss 884 s since; Viad at (10350.421875, -6358.66259765625)
+   died  144.7 Tufl (4581,-5183) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  192.2 Tret (4580,-5189) {'source': 'Raging Squall', 'spell': 1235641}
+   died  273.8 Kuko (4589,-5222) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  329.2 Saed (4579,-5205) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  353.5 Viad (4583,-5182) {'source': 'Sentinel of Winter', 'spell': 1235635}
+   died  491.7 Tufl (4573,-5231) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  503.7 Tret (4563,-5244) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  543.8 Saed (4571,-5234) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  665.2 Tret (4574,-5224) {'source': 'Sentinel of Winter', 'spell': 1235635}
+   died  667.7 Tret (4560,-5214) {'source': 'Sentinel of Winter', 'spell': 1263597}
+   died  703.8 Tufl (4586,-5218) {'source': 'Sentinel of Winter', 'spell': 1235658}
+   died  705.8 Saed (4577,-5228) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  707.8 Kuko (4586,-5199) {'source': 'Sentinel of Winter', 'spell': 1235658}
+   died  713.8 Viad (4585,-5206) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  823.3 Tufl (4574,-5193) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  835.3 Kuko (4549,-5261) {'source': 'Sentinel of Winter', 'spell': 1236289}
+   died  835.8 Tret (4550,-5260) {'source': 'Sentinel of Winter', 'spell': 1236289}
+   died  839.9 Viad (4553,-5242) {'source': 'Fractured Shivercore', 'spell': 1235829}
+    145.0 Tufl recovery.point {'why': 'corpse', 'x': 4580.4, 'y': -5185.4}
+    145.0 Saed recovery.start {'dead': 1}
+    273.9 Saed wipe.wipe {'result': 'detected', 'dead': 3}
+    273.9 Saed recovery.point {'why': 'wipe', 'x': 4574.3, 'y': -5229.5}
+    353.5 Tufl recovery.wipe_hold_end {'seconds': 22.3}
+    492.1 Saed recovery.bound {'dead': 1, 'seconds': 347.1}
+    504.2 Saed recovery.bound {'dead': 1, 'seconds': 359.2}
+    543.8 Tret recovery.bound {'dead': 1, 'seconds': 398.9}
+    665.6 Saed recovery.bound {'dead': 1, 'seconds': 520.6}
+    668.1 Saed recovery.bound {'dead': 1, 'seconds': 523.1}
+    703.8 Saed recovery.bound {'dead': 1, 'seconds': 558.8}
+    713.9 Saed recovery.bound {'dead': 1, 'seconds': 568.9}
+    823.3 Saed recovery.bound {'dead': 1, 'seconds': 678.3}
+    835.4 Saed recovery.bound {'dead': 1, 'seconds': 690.4}
+    874.1 Saed wipe.recover {'result': 'stood_down', 'why': 'the run stood down on its wipe policy: 0 of 5 member(s) are dead on map 2825 and 600 s in the wipe, past Bot.Dungeon.WipeRecoverySeconds = 600 - the run ends instead of regrouping again'}
+   holds {}
+   encounter 2 Sentinel of Winter 21.956 331.528 wipe
+   encounter 7 Sentinel of Winter 586.06 127.689 wipe
+   encounter 10 Sentinel of Winter 824.75 15.197 wipe
+== wg atboss 883 s since; Viad at (4485.31201171875, -5429.462890625)
+   died  107.1 Saed (4597,-5206) {'source': 'Raging Squall', 'spell': 1235641}
+   died  180.7 Saed (4581,-5189) {'source': 'Raging Squall', 'spell': 1235641}
+   died  227.9 Kuko (4581,-5193) {'source': 'Sentinel of Winter', 'spell': 1235635}
+   died  227.9 Tufl (4579,-5199) {'source': 'Sentinel of Winter', 'spell': 1235635}
+   died  233.9 Tret (4580,-5190) {'source': 'Sentinel of Winter', 'spell': 1235549}
+   died  268.9 Viad (4580,-5187) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  441.4 Tufl (4221,-5146) {'source': 'Keen-Eyed Striker', 'spell': 0}
+    107.5 Tret recovery.start {'dead': 1}
+    107.5 Saed recovery.point {'why': 'corpse', 'x': 4596.9, 'y': -5206.1}
+    228.2 Tret wipe.wipe {'result': 'detected', 'dead': 3}
+    228.2 Tret recovery.point {'why': 'wipe', 'x': 4578.6, 'y': -5227.5}
+    347.5 Saed recovery.resume {'seconds': 240.0, 'wipe': True, 'bound': True, 'x': 4578.6, 'y': -5227.5}
+    347.5 Saed wipe.recover {'result': 'regrouped', 'seconds': 119.3}
+    441.6 Tufl recovery.point {'why': 'corpse', 'x': 4221.0, 'y': -5145.9}
+    441.6 Saed recovery.start {'dead': 1}
+    681.9 Saed recovery.resume {'seconds': 240.3, 'wipe': False, 'bound': True, 'x': 4221.0, 'y': -5145.9}
+   holds {}
+   encounter 3 Sentinel of Winter 22.592 246.341 wipe
+== wh atboss 882 s since; Viad at (10348.705078125, -6358.61669921875)
+   died  144.9 Tufl (4570,-5193) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  145.9 Tret (4572,-5183) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  207.0 Kuko (4577,-5195) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  220.5 Saed (4567,-5195) {'source': 'Sentinel of Winter', 'spell': 1235549}
+   died  255.4 Viad (4586,-5182) {'source': 'Raging Squall', 'spell': 1235641}
+   died  514.4 Tret (4577,-5183) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  518.1 Saed (4576,-5186) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  526.4 Kuko (4594,-5193) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  542.4 Viad (4579,-5200) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  814.6 Saed (4591,-5187) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  823.5 Tret (4590,-5180) {'source': 'Sentinel of Winter', 'spell': 1297749}
+   died  826.6 Kuko (4571,-5187) {'source': 'Fractured Shivercore', 'spell': 1235829}
+   died  839.9 Viad (10349,-6359) {'source': '', 'spell': 1297749}
+    145.0 Tufl recovery.point {'why': 'corpse', 'x': 4569.7, 'y': -5193.2}
+    145.0 Saed recovery.start {'dead': 1}
+    207.4 Saed wipe.wipe {'result': 'detected', 'dead': 3}
+    207.4 Saed recovery.point {'why': 'wipe', 'x': 4575.7, 'y': -5232.3}
+    385.1 Saed recovery.resume {'seconds': 240.1, 'wipe': True, 'bound': True, 'x': 4575.7, 'y': -5232.3}
+    385.1 Saed wipe.recover {'result': 'regrouped', 'seconds': 177.7}
+    514.7 Tret recovery.point {'why': 'corpse', 'x': 4577.4, 'y': -5183.4}
+    514.7 Saed recovery.start {'dead': 1}
+    526.8 Tufl wipe.wipe {'result': 'detected', 'dead': 3}
+    526.8 Tufl recovery.point {'why': 'wipe', 'x': 4459.3, 'y': -5482.7}
+    562.5 Saed recovery.wipe_hold_end {'seconds': 13.6}
+    562.5 Tret recovery.wipe_hold_end {'seconds': 14.1}
+    562.5 Kuko recovery.wipe_hold_end {'seconds': 14.6}
+    562.5 Viad recovery.wipe_hold_end {'seconds': 15.1}
+    712.4 Saed recovery.resume {'seconds': 197.7, 'wipe': True, 'bound': False, 'x': 4459.3, 'y': -5482.7}
+    712.4 Saed wipe.recover {'result': 'regrouped', 'seconds': 185.6}
+    814.8 Tret recovery.start {'dead': 1}
+    814.8 Saed recovery.point {'why': 'corpse', 'x': 4591.2, 'y': -5186.6}
+    826.8 Tufl wipe.wipe {'result': 'detected', 'dead': 3}
+    826.8 Tufl wipe.recover {'result': 'stood_down', 'why': 'the run stood down on its wipe policy: 3 of 5 member(s) are dead on map 2825 and 3 wipe(s) of the run, over Bot.Dungeon.WipeMaxRecoveries = 2 - the run ends instead of regrouping again'}
+   holds {}
+   encounter 4 Sentinel of Winter 23.165 232.214 wipe
+   encounter 6 Sentinel of Winter 473.641 68.756 wipe
+   encounter 9 Sentinel of Winter 766.892 59.962 wipe

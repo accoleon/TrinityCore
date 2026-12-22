@@ -1,0 +1,84 @@
+== ua: rows to 250 s
+      8.3 decide seq 1: 10 + 0 beside, chance 20% of 25%, kill 114, gather_max
+     85.9 overlap: route pull 4, 3 creatures beside 1, tank 100%, others from 100%
+     86.0 outcome seq 1: overlapped after 75 s, alive 1
+     86.0 decide seq 2: 10 + 1 beside, chance 25% of 25%, kill 111, full
+    131.2 DEATH Viad by Territorial Matriarch spell 0 normal: 366k of 1464k, damage 511k
+    133.2 DEATH Tufl by Keen-Eyed Striker spell 0 normal: 244k of 1101k, damage 645k
+    141.2 DEATH Tret by Territorial Matriarch spell 0 normal: 817k of 1099k, damage 2508k
+    141.2 DEATH Kuko by Territorial Matriarch spell 0 normal: 910k of 1146k, damage 2265k
+    145.1 DEATH Tufl by Territorial Matriarch spell 0 normal: 909k of 1173k, damage 2167k
+    153.1 DEATH Saed by Territorial Matriarch spell 0 normal: 615k of 956k, damage 2163k
+    160.5 outcome seq 2: wipe after 71 s, alive 6
+== ub: rows to 235 s
+      8.3 decide seq 1: 10 + 0 beside, chance 20% of 25%, kill 114, gather_max
+    111.3 overlap: route pull 4, 3 creatures beside 2, tank 84%, others from 75%
+    111.3 outcome seq 1: overlapped after 100 s, alive 2
+    111.3 decide seq 2: 9 + 2 beside, chance 20% of 25%, kill 102, full
+    160.0 DEATH Kuko by Keen-Eyed Striker spell 1238439 normal: 147k of 1041k, damage 235k
+    171.5 DEATH Viad by Territorial Matriarch spell 0 normal: 213k of 805k, damage 534k
+    175.3 DEATH Tret by Territorial Matriarch spell 0 normal: 987k of 1000k, damage 2562k
+    176.9 DEATH Tufl by Keen-Eyed Striker spell 0 normal: 407k of 823k, damage 416k
+    177.0 DEATH Kuko by Thornclaw Gatherer spell 0 normal: 349k of 572k, damage 493k
+    178.4 DEATH Saed by Territorial Matriarch spell 0 crit: 576k of 669k, damage 4001k
+    195.5 outcome seq 2: wipe after 83 s, alive 5
+== uc: rows to 210 s
+      8.1 decide seq 1: 10 + 0 beside, chance 20% of 25%, kill 114, gather_max
+     86.8 outcome seq 1: kill after 76 s, alive 0
+     91.3 overlap: route pull 5, 5 creatures beside 4, tank 100%, others from 100%
+    206.5 decide seq 2: 10 + 0 beside, chance 7% of 25%, kill 68, gather_max
+== ud: rows to 193 s
+      8.5 decide seq 1: 10 + 0 beside, chance 20% of 25%, kill 114, gather_max
+     92.6 outcome seq 1: kill after 81 s, alive 0
+== ue: rows to 168 s
+      8.6 decide seq 1: 10 + 0 beside, chance 20% of 25%, kill 114, gather_max
+     99.3 outcome seq 1: kill after 87 s, alive 0
+    104.4 overlap: route pull 5, 5 creatures beside 1, tank 100%, others from 88%
+== uf: rows to 162 s
+      8.6 decide seq 1: 10 + 0 beside, chance 20% of 25%, kill 114, gather_max
+     99.3 outcome seq 1: kill after 87 s, alive 0
+    113.2 overlap: route pull 5, 5 creatures beside 1, tank 84%, others from 89%
+
+wave 2
+== va: rows to 303 s
+      8.2 decide seq 1: 10 + 0 beside, chance 19% of 25%, kill 114, capacity
+     75.8 outcome seq 1: kill after 64 s, alive 0
+     81.2 overlap: route pull 5, 5 creatures beside 3, tank 98%, others from 71%
+    221.0 decide seq 2: 13 + 0 beside, chance 22% of 25%, kill 102, capacity
+    253.5 DEATH Tret by Earthwhisper Tender spell 0 crit: 774k of 935k, damage 1172k
+    259.7 DEATH Tufl by Spirit of Hunger spell 1238725 normal: 167k of 909k, damage 232k
+    278.2 DEATH Kuko by Spirit of Hunger spell 1238725 normal: 177k of 1041k, damage 215k
+    280.3 DEATH Tret by Thornclaw Gatherer spell 1297699 normal: 215k of 998k, damage 278k
+    284.6 DEATH Viad by Thornclaw Gatherer spell 0 normal: 40k of 377k, damage 114k
+    285.3 DEATH Saed by Spirit of Hunger spell 0 crit: 236k of 793k, damage 1730k
+== vb: rows to 282 s
+      8.5 decide seq 1: 10 + 0 beside, chance 19% of 25%, kill 114, capacity
+     64.1 outcome seq 1: reset after 52 s, alive 3
+     66.0 decide seq 2: 9 + 0 beside, chance 23% of 25%, kill 98, capacity
+    164.8 outcome seq 2: kill after 94 s, alive 0
+    217.3 decide seq 3: 13 + 0 beside, chance 23% of 25%, kill 102, capacity
+== vc: rows to 264 s
+      8.2 decide seq 1: 10 + 0 beside, chance 19% of 25%, kill 114, capacity
+    118.3 outcome seq 1: kill after 107 s, alive 0
+    238.3 decide seq 2: 13 + 0 beside, chance 24% of 25%, kill 110, capacity
+    244.9 DEATH Tret by Keen-Eyed Striker spell 1238439 normal: 181k of 998k, damage 195k
+== vd: rows to 243 s
+      8.2 decide seq 1: 10 + 0 beside, chance 19% of 25%, kill 114, capacity
+     89.0 outcome seq 1: kill after 78 s, alive 0
+     94.0 overlap: route pull 6, 2 creatures beside 2, tank 100%, others from 100%
+     94.1 decide seq 2: 7 + 2 beside, chance 18% of 25%, kill 87, full
+    171.4 outcome seq 2: kill after 71 s, alive 0
+    223.4 decide seq 3: 13 + 0 beside, chance 25% of 25%, kill 107, capacity
+    237.2 DEATH Tret by Thornclaw Gatherer spell 0 normal: 291k of 999k, damage 448k
+== ve: rows to 229 s
+      8.8 decide seq 1: 10 + 0 beside, chance 19% of 25%, kill 114, capacity
+     98.1 overlap: route pull 4, 2 creatures beside 1, tank 98%, others from 68%
+     98.1 outcome seq 1: overlapped after 86 s, alive 1
+     98.1 decide seq 2: 7 + 1 beside, chance 13% of 25%, kill 77, full
+    172.1 outcome seq 2: kill after 70 s, alive 0
+    220.1 decide seq 3: 10 + 0 beside, chance 11% of 25%, kill 74, capacity
+== vf: rows to 214 s
+      8.2 decide seq 1: 10 + 0 beside, chance 19% of 25%, kill 114, capacity
+     14.4 DEATH Saed by Thornclaw Gatherer spell 0 crit: 955k of 955k, damage 1082k
+    149.7 outcome seq 1: reset after 139 s, alive 4
+    157.9 decide seq 2: 9 + 0 beside, chance 17% of 25%, kill 102, capacity

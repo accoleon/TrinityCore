@@ -26,6 +26,7 @@
 #include "CreatureAI.h"
 #include "CreatureAISelector.h"
 #include "CreatureGroups.h"
+#include "CreatureMeleeRoll.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "Formulas.h"
@@ -930,8 +931,9 @@ void Creature::Heartbeat()
 {
     Unit::Heartbeat();
 
-    // Creatures with CREATURE_STATIC_FLAG_2_FORCE_PARTY_MEMBERS_INTO_COMBAT periodically force party members into combat
-    ForcePartyMembersIntoCombat();
+    // Creatures with CREATURE_STATIC_FLAG_2_FORCE_PARTY_MEMBERS_INTO_COMBAT periodically force party members into combat, except
+    // those beyond the map's visibility range: a member that released to the instance's entrance would hold a fight nobody is left in
+    ForcePartyMembersIntoCombat(GetMap()->GetVisibilityRange());
 
     // creatures should only attack surroundings initially after heartbeat has passed or until attacked
     if (!_aggroGracePeriodExpired)
@@ -1663,8 +1665,7 @@ void Creature::UpdateLevelDependantStats()
     // damage
     float basedamage = GetBaseDamageForLevel(level);
 
-    float weaponBaseMinDamage = basedamage;
-    float weaponBaseMaxDamage = basedamage * 1.5f;
+    auto [weaponBaseMinDamage, weaponBaseMaxDamage] = CreatureMeleeRoll::GetWeaponDamage(basedamage);
 
     SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, weaponBaseMinDamage);
     SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, weaponBaseMaxDamage);
@@ -4002,7 +4003,7 @@ void Creature::AtDisengage()
     }
 }
 
-void Creature::ForcePartyMembersIntoCombat()
+void Creature::ForcePartyMembersIntoCombat(float range)
 {
     if (!_staticFlags.HasFlag(CREATURE_STATIC_FLAG_2_FORCE_RAID_COMBAT) || !IsEngaged())
         return;
@@ -4027,6 +4028,9 @@ void Creature::ForcePartyMembersIntoCombat()
         {
             Player* player = ref.GetSource();
             if (!player->IsInMap(this) || player->IsGameMaster())
+                continue;
+
+            if (range > 0.0f && !player->IsWithinDist(this, range))
                 continue;
 
             EngageWithTarget(player);

@@ -1,0 +1,16 @@
+--- a/src/server/game/Bots/BotPullChainOrders.cpp	2026-12-21 20:39:30.969845165 -0800
++++ b/src/server/game/Bots/BotPullChainOrders.cpp	2026-12-21 20:39:30.980423916 -0800
+@@ -484,8 +484,11 @@
+         if (yd > range)
+         {
+             float const angle = target->GetAbsoluteAngle(bot);
+-            x += std::cos(angle) * (range - 1.0f);
+-            y += std::sin(angle) * (range - 1.0f);
++            // The range counts the height between the two: the point is nearer on the ground by it.
++            float const dz = bot->GetPositionZ() - target->GetPositionZ();
++            float const flat = std::sqrt(std::max(0.0f, (range - 1.0f) * (range - 1.0f) - dz * dz));
++            x += std::cos(angle) * flat;
++            y += std::sin(angle) * flat;
+             bot->UpdateAllowedPositionZ(x, y, z);
+         }
+     }

@@ -1,0 +1,56 @@
+== ta: window 879 s, pull 5 dead 130, Hoardmonger engaged None, deaths []
+  pull.chain {'begin': 4, 'collapse_begin': 4, 'collapse_bound': 2, 'collapsed': 2, 'draw': 4, 'gathered': 4, 'nothing_to_gather': 2, 'pack_drawn': 1, 'party_approach': 6, 'regroup': 3, 'ring': 2, 'ring_failed': 1, 'stand': 4, 'stand_clear': 2, 'stand_kept': 1, 'stand_moved': 1, 'stand_patrol_none': 1, 'stand_plan': 3, 'tag': 4, 'tag_cast': 4, 'tag_done': 1, 'tagged': 3, 'target': 15}
+  begin [(8, 9), (59, 8), (227, 8), (349, 7)] stands [(17, 7), (68, 8), (239, 8), (376, 10)]
+  gate.use 4 (with spawn 4) [(16, 244941, 11000478, 'used'), (241, 245716, 11000492, 'used'), (297, 245716, 11000469, 'used'), (448, 245716, 11000453, 'used')]
+  pull.carry []
+== tb: window 802 s, pull 5 dead 121, Hoardmonger engaged None, deaths []
+  pull.chain {'begin': 5, 'collapse_begin': 5, 'collapse_bound': 2, 'collapsed': 2, 'draw': 7, 'draw_failed': 5, 'gathered': 4, 'pack_drawn': 4, 'party_approach': 17, 'regroup': 4, 'ring': 2, 'stand': 5, 'stand_clear': 3, 'stand_in_ground': 1, 'stand_kept': 1, 'stand_moved': 1, 'stand_patrol': 1, 'stand_patrol_none': 1, 'stand_plan': 4, 'tag': 4, 'tag_cast': 4, 'tag_done': 1, 'tagged': 3, 'target': 16}
+  begin [(8, 9), (61, 8), (159, 10), (279, 7), (361, 7)] stands [(18, 8), (73, 8), (187, 10), (283, 7), (379, 7)]
+  gate.use 1 (with spawn 1) [(16, 244941, 11000478, 'used')]
+  pull.carry []
+== tc: window 857 s, pull 5 dead 192, Hoardmonger engaged None, deaths [332, 333, 335, 395, 414, 420]
+  pull.chain {'begin': 2, 'collapse_begin': 2, 'collapse_bound': 1, 'collapsed': 1, 'draw': 2, 'draw_failed': 8, 'gathered': 2, 'nothing_to_gather': 1, 'pack_drawn': 1, 'party_approach': 23, 'regroup': 2, 'ring': 1, 'stand': 2, 'stand_clear': 2, 'stand_moved': 1, 'stand_patrol': 1, 'stand_patrol_none': 1, 'stand_plan': 2, 'tag': 4, 'tag_cast': 4, 'tag_done': 1, 'tagged': 3, 'target': 5}
+  begin [(8, 9), (229, 10)] stands [(17, 7), (264, 10)]
+  gate.use 1 (with spawn 1) [(247, 245638, 11000458, 'used')]
+  pull.carry []
+== td: window 784 s, pull 5 dead 169, Hoardmonger engaged None, deaths [288, 312, 316, 321, 330, 332]
+  pull.chain {'begin': 3, 'collapse_begin': 3, 'collapse_bound': 2, 'collapsed': 1, 'draw': 3, 'draw_failed': 7, 'gathered': 3, 'pack_drawn': 1, 'party_approach': 22, 'regroup': 3, 'ring': 2, 'stand': 3, 'stand_clear': 3, 'stand_in_ground': 1, 'stand_kept': 1, 'stand_moved': 1, 'stand_patrol': 1, 'stand_patrol_none': 1, 'stand_plan': 3, 'tag': 3, 'tag_cast': 3, 'tag_done': 1, 'tagged': 2, 'target': 7}
+  begin [(8, 9), (94, 6), (226, 10)] stands [(17, 7), (101, 6), (260, 10)]
+  gate.use 0 (with spawn 0) []
+  pull.carry []
+== te: window 837 s, pull 5 dead 124, Hoardmonger engaged 651, deaths []
+  pull.chain {'begin': 4, 'collapse_begin': 4, 'collapse_bound': 2, 'collapsed': 2, 'draw': 6, 'draw_failed': 9, 'gathered': 4, 'nothing_to_gather': 2, 'pack_drawn': 1, 'party_approach': 25, 'regroup': 3, 'ring': 2, 'ring_failed': 3, 'stand': 4, 'stand_clear': 3, 'stand_kept': 1, 'stand_moved': 1, 'stand_patrol_none': 1, 'stand_plan': 4, 'tag': 4, 'tag_cast': 4, 'tag_done': 1, 'tagged': 3, 'target': 16}
+  begin [(8, 9), (59, 8), (225, 9), (524, 6)] stands [(16, 6), (71, 8), (233, 8), (571, 6)]
+  gate.use 12 (with spawn 12) [(14, 244941, 11000478, 'used'), (229, 245638, 11000458, 'used'), (315, 245716, 11000492, 'used'), (356, 245716, 11000469, 'used')]
+  pull.carry [(523, 'boss_opening'), (524, 'stand'), (524, 'gather'), (651, 'boss_done')]
+== tf: window 754 s, pull 5 dead 126, Hoardmonger engaged None, deaths [208]
+  pull.chain {'begin': 4, 'collapse_begin': 4, 'collapse_bound': 1, 'collapsed': 3, 'draw': 6, 'draw_failed': 5, 'gathered': 4, 'pack_drawn': 3, 'party_approach': 26, 'regroup': 3, 'ring': 1, 'stand': 4, 'stand_clear': 3, 'stand_in_ground': 2, 'stand_kept': 1, 'stand_moved': 1, 'stand_patrol': 1, 'stand_patrol_none': 1, 'stand_plan': 4, 'tag': 3, 'tag_cast': 3, 'tag_done': 1, 'tagged': 2, 'target': 21}
+  begin [(8, 9), (72, 7), (160, 10), (448, 7)] stands [(18, 9), (77, 6), (206, 10), (451, 7)]
+  gate.use 6 (with spawn 6) [(17, 244941, 11000478, 'used'), (602, 245716, 11000492, 'used'), (604, 245716, 11000469, 'used'), (617, 245821, 12190015, 'used')]
+  pull.carry []
+== tg: window 827 s, pull 5 dead None, Hoardmonger engaged 112, deaths [274]
+  pull.chain {'begin': 8, 'collapse_begin': 7, 'collapse_bound': 2, 'collapsed': 6, 'defer': 1, 'draw': 7, 'draw_failed': 12, 'gathered': 7, 'nothing_to_gather': 2, 'pack_drawn': 1, 'party_approach': 8, 'regroup': 2, 'ring': 3, 'ring_failed': 8, 'skip': 2, 'stand': 8, 'stand_clear': 1, 'stand_in_ground': 1, 'stand_moved': 1, 'stand_patrol_none': 1, 'stand_plan': 7, 'stop': 1, 'tag': 3, 'tag_cast': 3, 'tag_done': 1, 'tagged': 2, 'tank_health': 1, 'target': 21}
+  begin [(8, 9), (389, 9), (458, 14), (459, 14), (631, 10), (652, 10), (683, 9), (812, 9)] stands [(18, 9), (408, 9), (459, 8), (460, 14), (646, 5), (657, 10), (685, 9), (823, 9)]
+  gate.use 7 (with spawn 7) [(14, 244941, 11000478, 'used'), (82, 245821, 12190013, 'used'), (82, 245821, 12190012, 'used'), (82, 245821, 12190015, 'used')]
+  pull.carry [(82, 'boss_waits'), (106, 'boss_ready'), (112, 'boss_done')]
+== th: window 749 s, pull 5 dead None, Hoardmonger engaged 213, deaths [467]
+  pull.chain {'begin': 2, 'collapse_begin': 2, 'collapsed': 2, 'draw': 2, 'gathered': 2, 'nothing_to_gather': 1, 'ring': 1, 'ring_failed': 1, 'stand': 2, 'stand_plan': 2, 'target': 6}
+  begin [(491, 9), (579, 14)] stands [(514, 9), (581, 14)]
+  gate.use 6 (with spawn 6) [(5, 245821, 12190013, 'used'), (8, 245821, 12190014, 'used'), (11, 245821, 12190011, 'used'), (14, 245821, 12190012, 'used')]
+  pull.carry [(5, 'boss_waits'), (207, 'boss_ready'), (213, 'boss_done')]
+hit_in_ms: 379 rows {'controller.order': 379}
+    controller.order tg {"order_id": 107, "kind": "soak", "bot": "Viadoktg", "party": 4, "target_guid": 63, "target_entry": 241812, "spell": 1234740, "spell_name": "Rotten Mushroom", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 63, "cast_id": 63, "role": "soaker", "rank": 1, "planned": 1, "radius": 2, "distance": 16.27861976623535, "land_in_ms": 11979, "hit_in_ms": 17683, "hit_loss_pct": 43.7504997253418, "lowest_pct": 100}
+    controller.order tg {"order_id": 107, "kind": "soak", "bot": "Viadoktg", "party": 4, "target_guid": 63, "target_entry": 241812, "spell": 1234740, "spell_name": "Rotten Mushroom", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 63, "cast_id": 63, "role": "soaker", "rank": 1, "planned": 1, "radius": 2, "distance": 16.27861976623535, "land_in_ms": 11971, "hit_in_ms": 17683, "hit_loss_pct": 43.7504997253418, "lowest_pct": 100}
+    controller.order tg {"order_id": 108, "kind": "soak", "bot": "Saedragliatg", "party": 4, "target_guid": 64, "target_entry": 241812, "spell": 1234740, "spell_name": "Rotten Mushroom", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 64, "cast_id": 64, "role": "soaker", "rank": 1, "planned": 1, "radius": 2, "distance": 46.045265197753906, "land_in_ms": 11557, "hit_in_ms": 16166, "hit_loss_pct": 80.3600082397461, "lowest_pct": 96.88518524169922}
+group_ready: 30 rows {'pull.capacity': 30}
+    pull.capacity ta {"group": "Party-0-000000000001", "instance_id": 1, "result": "decide", "chain": 12, "seq": 1, "key_level": 20, "candidates": "2:29.0/inf/0%+ 4p:58.0/inf/0%+ 7p:59.0/inf/1%+ 10p:78.0/inf/4%+ ", "chosen": 10, "beside": 0, "ceiling": 17, "gather_max": 10, "pulls_taken": 5, "pulls_total": 9, "route_pulls": "1.0,2.0,3.0,4.0,8.1", "reason": "gather_max", "forced": false, "proj_kill_s": 78, "proj_summoned": 2, "proj_draw_s": 33.45989418029785, "proj_survival_s": -1, "proj_death_chance": 0.03546429128570183, "max_death_chance": 0.25, "weakest": "", "members": "Saedragliata:d:59k:inf:0% Tretrarreita:d
+    pull.capacity tc {"group": "Party-0-000000000002", "instance_id": 2, "result": "decide", "chain": 12, "seq": 1, "key_level": 24, "candidates": "2p:70.5/inf/0%+ 5p:76.0/inf/2%+ 7p:90.5/inf/6%+ 10p:111.5/inf/11%+ ", "chosen": 10, "beside": 0, "ceiling": 17, "gather_max": 10, "pulls_taken": 5, "pulls_total": 9, "route_pulls": "1.0,2.0,3.0,4.0,8.1", "reason": "gather_max", "forced": false, "proj_kill_s": 111.5, "proj_summoned": 1, "proj_draw_s": 33.45989418029785, "proj_survival_s": -1, "proj_death_chance": 0.11227718346186855, "max_death_chance": 0.25, "weakest": "", "members": "Saedragliatc:d:86k:inf:0% Tretrarr
+    pull.capacity te {"group": "Party-0-000000000003", "instance_id": 3, "result": "decide", "chain": 12, "seq": 1, "key_level": 20, "candidates": "2:29.0/inf/0%+ 5p:56.5/inf/0%+ 7p:59.0/inf/1%+ 10p:77.5/inf/4%+ ", "chosen": 10, "beside": 0, "ceiling": 17, "gather_max": 10, "pulls_taken": 5, "pulls_total": 9, "route_pulls": "1.0,2.0,3.0,4.0,8.1", "reason": "gather_max", "forced": false, "proj_kill_s": 77.5, "proj_summoned": 2, "proj_draw_s": 33.45989418029785, "proj_survival_s": -1, "proj_death_chance": 0.036800139973275914, "max_death_chance": 0.25, "weakest": "", "members": "Saedragliate:d:59k:inf:0% Tretrarreit
+enraged_s: 169 rows {'pull.capacity': 169}
+    pull.capacity te {"group": "Party-0-000000000003", "instance_id": 3, "result": "incoming", "entry": 241808, "key_level": 20, "creature_s": 36, "enraged_s": 36, "tank_dps": 151115.88888888888, "other_dps": 0, "row_tank_dps": 90536.76476485362, "row_other_dps": 0, "other_spike": 0, "row_other_spike": 0, "row_spike_fights": 11, "row_weight_s": 56}
+    pull.capacity te {"group": "Party-0-000000000003", "instance_id": 3, "result": "incoming", "entry": 241809, "key_level": 20, "creature_s": 33, "enraged_s": 33, "tank_dps": 12252.757575757576, "other_dps": 0, "row_tank_dps": 24279.4387245862, "row_other_dps": 0, "other_spike": 0, "row_other_spike": 0, "row_spike_fights": 11, "row_weight_s": 53}
+    pull.capacity te {"group": "Party-0-000000000003", "instance_id": 3, "result": "incoming", "entry": 241813, "key_level": 20, "creature_s": 175, "enraged_s": 175, "tank_dps": 31922.788571428573, "other_dps": 8572.908571428572, "row_tank_dps": 57265.429598212446, "row_other_dps": 11890.758516455742, "other_spike": 191701, "row_other_spike": 276972.47667509044, "row_spike_fights": 11, "row_weight_s": 195}
+timer pull_way: calls 84, longest 1130 us, total 36150 us
+timer gather_choose: calls 37, longest 6692 us, total 41625 us
+timer cooldown_plan: calls 51266, longest 5571 us, total 12546262 us
+timer member_wait: calls 216242, longest 2306 us, total 1236797 us

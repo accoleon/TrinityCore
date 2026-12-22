@@ -1,0 +1,21 @@
+version 2 spec 103
+nodes {82229: ('2908', {'ID': '100705', 'TraitNodeID': '82229', 'TraitNodeEntryID': '103307', 'Index': '100', '_id': '100705'}), 82241: ('2782', {'ID': '100718', 'TraitNodeID': '82241', 'TraitNodeEntryID': '103320', 'Index': '100', '_id': '100718'})}
+tree {'793'} 282
+2908 node 82229 taken bought 1 rank None choice 0 {'ID': '100705', 'TraitNodeID': '82229', 'TraitNodeEntryID': '103307', 'Index': '100', '_id': '100705'}
+2782 node 82241 taken bought 1 rank None choice None {'ID': '100718', 'TraitNodeID': '82241', 'TraitNodeEntryID': '103320', 'Index': '100', '_id': '100718'}
+bits left 1 0
+version 2 spec 260
+nodes {90740: ('5938', {'ID': '110027', 'TraitNodeID': '90740', 'TraitNodeEntryID': '112630', 'Index': '100', '_id': '110027'}), 90697: ('31224', {'ID': '109982', 'TraitNodeID': '90697', 'TraitNodeEntryID': '112585', 'Index': '100', '_id': '109982'})}
+tree {'852'} 206
+31224 node 90697 taken bought 1 rank None choice None {'ID': '109982', 'TraitNodeID': '90697', 'TraitNodeEntryID': '112585', 'Index': '100', '_id': '109982'}
+5938 node 90740 taken bought 1 rank None choice None {'ID': '110027', 'TraitNodeID': '90740', 'TraitNodeEntryID': '112630', 'Index': '100', '_id': '110027'}
+bits left 0 0
+version 2 spec 268
+nodes {101141: ('450432', {'ID': '122362', 'TraitNodeID': '101141', 'TraitNodeEntryID': '124931', 'Index': '100', '_id': '122362'}), 80688: ('115078', {'ID': '98904', 'TraitNodeID': '80688', 'TraitNodeEntryID': '101506', 'Index': '100', '_id': '98904'}), 101142: ('115078', {'ID': '122363', 'TraitNodeID': '101142', 'TraitNodeEntryID': '124932', 'Index': '100', '_id': '122363'}), 80681: ('388813', {'ID': '98896', 'TraitNodeID': '80681', 'TraitNodeEntryID': '101497', 'Index': '200', '_id': '98896'}), 101174: ('388813', {'ID': '122401', 'TraitNodeID': '101174', 'TraitNodeEntryID': '124969', 'Index': '200', '_id': '122401'})}
+tree {'1000', '781'} 465
+388813 node 80681 NOT taken bought None rank None choice None {'ID': '98896', 'TraitNodeID': '80681', 'TraitNodeEntryID': '101497', 'Index': '200', '_id': '98896'}
+115078 node 80688 taken bought 1 rank None choice None {'ID': '98904', 'TraitNodeID': '80688', 'TraitNodeEntryID': '101506', 'Index': '100', '_id': '98904'}
+450432 node 101141 NOT taken bought None rank None choice None {'ID': '122362', 'TraitNodeID': '101141', 'TraitNodeEntryID': '124931', 'Index': '100', '_id': '122362'}
+115078 node 101142 NOT taken bought None rank None choice None {'ID': '122363', 'TraitNodeID': '101142', 'TraitNodeEntryID': '124932', 'Index': '100', '_id': '122363'}
+388813 node 101174 NOT taken bought None rank None choice None {'ID': '122401', 'TraitNodeID': '101174', 'TraitNodeEntryID': '124969', 'Index': '200', '_id': '122401'}
+bits left -208 0

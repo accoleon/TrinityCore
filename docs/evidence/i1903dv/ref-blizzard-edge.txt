@@ -1,0 +1,58 @@
+samples in 48 out 16444
+in: [(4565.1, -5179.0, 24), (4565.1, -5178.9, 24), (4565.1, -5178.8, 24), (4565.1, -5178.8, 24), (4565.1, -5178.6, 24), (4565.1, -5178.6, 24), (4565.5, -5177.6, 24), (4565.6, -5178.1, 24), (4565.9, -5177.8, 24), (4567.4, -5178.2, 24), (4567.7, -5178.1, 23), (4567.8, -5178.1, 24), (4568.2, -5178.7, 24), (4568.6, -5237.3, 15), (4568.6, -5237.3, 15), (4568.6, -5237.2, 15), (4568.8, -5177.5, 24), (4568.9, -5178.3, 24), (4568.9, -5178.2, 24), (4570.9, -5178.3, 24), (4570.9, -5178.3, 24), (4571.2, -5178.4, 24), (4573.1, -5178.3, 24), (4574.0, -5178.1, 24), (4574.8, -5177.9, 19), (4574.8, -5177.9, 19), (4574.8, -5177.9, 19), (4574.8, -5177.9, 19), (4575.0, -5177.9, 24), (4575.0, -5177.9, 24), (4575.0, -5177.9, 24), (4575.8, -5177.4, 23), (4575.9, -5177.6, 24), (4575.9, -5177.6, 24), (4576.1, -5177.3, 23), (4576.3, -5177.5, 24), (4576.8, -5178.1, 23), (4577.2, -5178.2, 22), (4577.3, -5178.1, 22), (4578.1, -5176.2, 22), (4596.7, -5178.6, 16), (4596.9, -5178.6, 16), (4601.4, -5174.8, 16), (4601.4, -5174.8, 16), (4601.8, -5180.2, 16), (4601.9, -5179.8, 16), (4601.9, -5179.8, 16), (4602.7, -5180.2, 16)]
+out extremes x (4488.9, -4912.0) (4620.0, -5205.4) y (4591.6, -5247.7) (4509.7, -4908.6)
+best circles (weighted error, centre, radius): [(0.5722441173061319, (4584.5, -5213.0), 35.5), (0.5907905413237511, (4585.0, -5213.0), 35.5), (0.6116552683435725, (4584.5, -5212.5), 35.0), (0.6162918743479773, (4584.0, -5213.5), 35.5), (0.620928480352382, (4584.5, -5213.5), 35.5), (0.6232467833545845, (4583.5, -5213.5), 35.5)]
+in the aura inside the circle: [((4568.64, -5237.3, 15, 56.65), 29.0), ((4568.64, -5237.3, 15, 56.89), 29.0), ((4568.6, -5237.16, 15, 57.1), 28.9)]
+out of the aura beyond it: [(4488.9, -4912.0, 20, 315.8), (4507.4, -4909.1, 20, 313.5), (4509.7, -4908.6, 20, 313.5), (4544.1, -5203.5, 23, 41.5), (4544.5, -5203.4, 23, 41.1), (4544.7, -5203.4, 23, 41.0), (4544.9, -5203.3, 23, 40.8), (4544.9, -5203.3, 23, 40.7), (4547.6, -5196.2, 23, 40.6), (4546.3, -5200.1, 23, 40.3), (4558.4, -5182.3, 22, 40.3), (4558.8, -5182.1, 22, 40.2), (4560.8, -5180.9, 24, 40.0), (4545.3, -5206.9, 15, 39.7), (4550.0, -5193.2, 23, 39.7)]
+  bearing   0: farthest without 31.8, nearest with -
+  bearing  15: farthest without 36.3, nearest with -
+  bearing  30: farthest without 37.2, nearest with -
+  bearing  45: farthest without 38.6, nearest with -
+  bearing  60: farthest without 36.6, nearest with 37.1
+  bearing  75: farthest without 33.4, nearest with 36.5
+  bearing  90: farthest without 34.6, nearest with -
+  bearing 105: farthest without 315.8, nearest with 35.5
+  bearing 120: farthest without 39.9, nearest with 38.0
+  bearing 135: farthest without 40.3, nearest with -
+  bearing 150: farthest without 40.5, nearest with -
+  bearing 165: farthest without 41.5, nearest with -
+  bearing 180: farthest without 38.9, nearest with -
+  bearing 195: farthest without 35.1, nearest with -
+  bearing 210: farthest without 31.8, nearest with -
+  bearing 225: farthest without 27.9, nearest with -
+  bearing 240: farthest without 28.5, nearest with 28.9
+  bearing 255: farthest without 26.5, nearest with -
+  bearing 270: farthest without 31.3, nearest with -
+  bearing 285: farthest without 35.4, nearest with -
+  bearing 300: farthest without 39.2, nearest with -
+  bearing 315: farthest without 39.1, nearest with -
+  bearing 330: farthest without 33.9, nearest with -
+  bearing 345: farthest without 32.7, nearest with -
+per 3 yd of world x: out-of-aura y extremes (south, north) with sample counts; in-aura y north min / south max
+  x 4542: out south [-5203.5, -5203.4, -5203.4] north [-5203.4, -5203.4, -5203.3] n 4 | in north from -, south to -
+  x 4545: out south [-5211.4, -5209.4, -5208.5] north [-5200.1, -5199.9, -5196.2] n 19 | in north from -, south to -
+  x 4548: out south [-5220.1, -5216.2, -5214.3] north [-5199.9, -5199.5, -5193.2] n 25 | in north from -, south to -
+  x 4551: out south [-5218.6, -5218.2, -5215.4] north [-5199.4, -5197.4, -5193.6] n 39 | in north from -, south to -
+  x 4554: out south [-5228.8, -5222.5, -5220.8] north [-5198.4, -5195.1, -5190.7] n 154 | in north from -, south to -
+  x 4557: out south [-5231.0, -5228.3, -5226.0] north [-5184.8, -5182.3, -5182.1] n 272 | in north from -, south to -
+  x 4560: out south [-5230.7, -5230.6, -5228.9] north [-5182.3, -5182.3, -5180.9] n 265 | in north from -, south to -
+  x 4563: out south [-5230.4, -5227.4, -5227.1] north [-5180.0, -5179.8, -5179.7] n 387 | in north from -5179.01, south to -
+  x 4566: out south [-5236.8, -5236.5, -5234.8] north [-5180.5, -5180.2, -5180.2] n 661 | in north from -5178.71, south to -5237.16
+  x 4569: out south [-5236.5, -5235.0, -5234.9] north [-5180.0, -5179.8, -5179.5] n 804 | in north from -5178.35, south to -
+  x 4572: out south [-5236.6, -5236.3, -5236.3] north [-5180.0, -5179.9, -5179.9] n 966 | in north from -5178.28, south to -
+  x 4575: out south [-5234.2, -5234.1, -5233.8] north [-5179.7, -5179.5, -5179.3] n 779 | in north from -5178.24, south to -
+  x 4578: out south [-5238.8, -5238.7, -5238.6] north [-5179.6, -5179.6, -5179.6] n 702 | in north from -5176.25, south to -
+  x 4581: out south [-5239.8, -5239.7, -5239.5] north [-5181.1, -5180.8, -5180.5] n 576 | in north from -, south to -
+  x 4584: out south [-5244.2, -5243.6, -5238.9] north [-5179.0, -5178.9, -5178.4] n 535 | in north from -, south to -
+  x 4587: out south [-5244.2, -5235.5, -5234.8] north [-5181.0, -5181.0, -5181.0] n 378 | in north from -, south to -
+  x 4590: out south [-5247.7, -5247.4, -5247.2] north [-5182.3, -5181.8, -5180.8] n 323 | in north from -, south to -
+  x 4593: out south [-5246.4, -5246.2, -5246.1] north [-5183.1, -5182.0, -5181.4] n 288 | in north from -, south to -
+  x 4596: out south [-5245.6, -5245.2, -5244.8] north [-5181.5, -5181.1, -5179.8] n 386 | in north from -5178.6, south to -
+  x 4599: out south [-5241.3, -5240.7, -5240.6] north [-5180.8, -5180.7, -5180.4] n 317 | in north from -5180.18, south to -
+  x 4602: out south [-5240.8, -5235.7, -5234.1] north [-5183.0, -5182.3, -5180.9] n 228 | in north from -5180.21, south to -
+  x 4605: out south [-5242.8, -5240.7, -5235.7] north [-5184.5, -5183.0, -5182.9] n 278 | in north from -, south to -
+  x 4608: out south [-5244.1, -5244.0, -5236.5] north [-5187.6, -5186.7, -5185.8] n 169 | in north from -, south to -
+  x 4611: out south [-5236.9, -5236.8, -5236.6] north [-5192.4, -5191.8, -5189.4] n 52 | in north from -, south to -
+  x 4614: out south [-5237.2, -5220.1, -5211.1] north [-5192.2, -5192.1, -5188.1] n 13 | in north from -, south to -
+  x 4617: out south [-5204.8, -5204.7, -5195.5] north [-5204.8, -5204.7, -5195.5] n 3 | in north from -, south to -
+  x 4620: out south [-5205.4] north [-5205.4] n 1 | in north from -, south to -

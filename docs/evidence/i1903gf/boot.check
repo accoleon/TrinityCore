@@ -1,0 +1,4 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_14_characters_bot_gather_incoming_spike_fights.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE source='learned' AND spike_fights=0" == 0
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=241816 AND key_level=24 AND other_spike=1071000 AND spike_fights=10 AND spike_stack=0.17 AND source<>'learned'" == 1
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 AND key_level=24 AND other_spike=1268000 AND spike_stack=0.17 AND source<>'learned'" == 1

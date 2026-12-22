@@ -24,6 +24,7 @@
 #include "Log.h"
 #include "StringFormat.h"
 #include <algorithm>
+#include <limits>
 
 namespace
 {
@@ -280,6 +281,58 @@ void BotTimeline::Publish(ListPtr list)
 
 // ---- the consumers' view of the projection, the party claims and the follow-ups. ----
 
+bool BotTimeline::ExternalClaim::CountedIn(Member const& member) const
+{
+    return std::any_of(Auras.begin(), Auras.end(), [&](uint32 aura)
+    {
+        return std::find(member.Passing.begin(), member.Passing.end(), aura) != member.Passing.end();
+    });
+}
+
+float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /*= false*/) const
+{
+    float kept = counted ? 1.0f : 1.0f - ReducePct;
+    if (entry)
+    {
+        bool const physical = !entry->SpellId || entry->SchoolMask == SPELL_SCHOOL_MASK_NORMAL;
+        if (!counted)
+            kept *= 1.0f - (physical ? ReducePhysicalPct : ReduceMagicPct);
+        if (!physical)
+            kept *= 1.0f - ResistMagicPct;
+        if (!entry->SpellId)
+            kept *= 1.0f - AvoidMeleePct;
+        if (entry->AreaHit && !counted)
+            kept *= 1.0f - ReduceAreaPct;
+    }
+    return std::clamp(1.0f - kept + SplitPct, 0.0f, 1.0f);
+}
+
+int32 BotTimeline::PartyHitMs(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs)
+{
+    int32 const age = int32(nowMs - list.BuiltMs);
+    int32 next = -1;
+    for (Entry const& entry : list.Entries)
+    {
+        if (!entry.SpellId)
+            continue;
+        uint32 members = 0;
+        int32 first = std::numeric_limits<int32>::max();
+        for (Target const& target : entry.Targets)
+        {
+            if (target.SplitOver > 1 || std::find(tanks.begin(), tanks.end(), target.Member) != tanks.end())
+                continue;
+            auto const member = std::find_if(list.Members.begin(), list.Members.end(), [&](Member const& of) { return of.Guid == target.Member; });
+            if (member == list.Members.end() || target.TotalUnreduced * 100.0f < pct * float(std::max<uint64>(1, member->MaxHealth)))
+                continue;
+            ++members;
+            first = std::min(first, target.OnAura ? 0 : std::max(0, int32(target.HitDamage > 0.0f ? target.ImpactMs : target.TickStartMs) - age));
+        }
+        if (members >= 2 && (next < 0 || first < next))
+            next = first;
+    }
+    return next;
+}
+
 BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, uint32 nowMs, std::function<bool(uint32)> const& kicked,
     std::vector<ExternalClaim> const& claims) const
 {
@@ -303,7 +356,16 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
             cached = kicked && kicked(uint32(index)) ? 1 : 0;
         return cached == 1;
     };
-    auto const walk = [&](bool useClaims, int32& crossing, bool honourKicks = true)
+    // A cone the member still has the time to walk out of; before the cast begins nobody walks, so its whole length counts.
+    auto const leaves = [&](PathEvent const& ev)
+    {
+        if (ev.Entry < 0)
+            return false;
+        Entry const& entry = list.Entries[uint32(ev.Entry)];
+        uint32 const leaveMs = entry.Targets[ev.TargetIndex].LeaveMs;
+        return leaveMs && entry.LandMs >= std::max(entry.DueMs, ageMs) + leaveMs;
+    };
+    auto const walk = [&](bool useClaims, int32& crossing, bool honourKicks = true, bool leaving = false)
     {
         float health = float(member.Health);
         float lowest = health;
@@ -328,13 +390,13 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
                     Entry const& entry = list.Entries[uint32(ev.Entry)];
                     if (entry.Targets[ev.TargetIndex].Halved)
                         amount *= 2.0f;
-                    if (honourKicks && isKicked(ev.Entry))
+                    if ((honourKicks && isKicked(ev.Entry)) || (leaving && leaves(ev)))
                         amount = 0.0f;
                 }
                 if (useClaims)
                     for (ExternalClaim const& claim : claims)
                         if (claim.EffectEndMs + 0u >= list.BuiltMs + ev.Ms)
-                            amount *= std::max(0.0f, 1.0f - claim.ReducePct - claim.SplitPct);
+                            amount *= 1.0f - claim.ReductionOf(ev.Entry >= 0 ? &list.Entries[uint32(ev.Entry)] : nullptr, claim.CountedIn(member));
                 float const absorbed = std::min(shield, amount);
                 shield -= absorbed;
                 health -= amount - absorbed;
@@ -378,6 +440,12 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
         view.ClaimedLowestPct = claimedLowest * 100.0f / maxHealth;
         view.DeadlyClaimed = claimedLowest < floorAbs;
     }
+    view.DeadlyStaying = view.DeadlyClaimed;
+    if (view.DeadlyClaimed && std::any_of(member.Events.begin(), member.Events.end(), [&](PathEvent const& ev) { return ev.Kind == 0 && leaves(ev); }))
+    {
+        int32 ignored = -1;
+        view.DeadlyStaying = walk(true, ignored, true, true) < floorAbs;
+    }
     if (view.Driver >= 0)
     {
         Entry const& driver = list.Entries[uint32(view.Driver)];
@@ -393,7 +461,6 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
         view.DriverAlonePct = alone * 100.0f / maxHealth;
         view.ByAbility = driver.SpellId != 0 && (driver.Boss || float(member.Health) - alone < floorAbs);
     }
-    (void)ageMs;
     return view;
 }
 
@@ -412,7 +479,7 @@ bool BotTimeline::TakeExternal(ExternalClaim claim)
     BotBoardRef<Board> const board = BoardOf(claim.MapKey);
     for (ExternalClaim const& other : board->ExternalClaims)
         if (other.Party == claim.Party && other.MapKey == claim.MapKey && other.Caster == claim.Caster && other.Spell == claim.Spell
-            && other.Target == claim.Target)
+            && other.Target == claim.Target && (claim.Healer != claim.Target || other.ExternalSpell == claim.ExternalSpell))
             return false;
     claim.Id = _nextClaimId++;
     board->ExternalClaims.push_back(std::move(claim));

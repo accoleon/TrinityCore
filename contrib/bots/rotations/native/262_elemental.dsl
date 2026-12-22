@@ -30,8 +30,11 @@ when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_p
 include _kits/kick.dsl 57994 12
 # The controller's dispel order (BotDispelPlan) names Cleanse Spirit 51886 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 51886
+# Poison Cleansing Totem 383013: the same order names it with two or more members poisoned within 30 yd (`BotDispelPlan::GroupCures`).
+include _kits/dispel_assigned.dsl 383013
 # An encounter's walking add (it walks to where it must not arrive): slowed, rooted or stunned before the damage.
 when knows(196840) and ready(196840) and in_combat and victim and victim_walking_add and not victim_slowed and not target_aura(196840) -> cast 196840 victim
+include _kits/defend_periodic.dsl 108271
 # step 1: 108271 Astral Shift
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 108271 42

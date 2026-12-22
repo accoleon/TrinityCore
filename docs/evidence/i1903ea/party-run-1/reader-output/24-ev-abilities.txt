@@ -1,0 +1,13 @@
+$ (cd docs/evidence/i1903ev; python3 ours_abilities.py r24.sqlite:50)
+Melee             melee     n  1175 orig med    631k by spec Brew 1175 (631k)
+Ravenous Bellow   periodic  n  1608 orig med    154k by spec Brew 344 (163k), Resto 344 (167k), Feral 302 (187k), Arms 313 (140k), Outlaw 305 (85k)
+Ravenous Bellow   spell     n   171 orig med    923k by spec Brew 35 (942k), Resto 35 (914k), Feral 33 (1024k), Arms 33 (974k), Outlaw 35 (478k)
+Spoiled Supplies  spell     n   509 orig med    549k by spec Brew 136 (526k), Resto 115 (569k), Feral 66 (596k), Arms 82 (664k), Outlaw 110 (480k)
+Toxic Spores      periodic  n   726 orig med    113k by spec Brew 194 (109k), Resto 172 (113k), Feral 88 (122k), Arms 82 (132k), Outlaw 190 (112k)
+Toxic Spores      spell     n    16 orig med      0k by spec Arms 16 (0k)
+Hearty Bellow     periodic  n   956 orig med    158k by spec Brew 292 (158k), Resto 225 (171k), Feral 103 (141k), Arms 125 (149k), Outlaw 211 (90k)
+Hearty Bellow     spell     n   124 orig med    950k by spec Brew 34 (914k), Resto 28 (964k), Feral 15 (1072k), Arms 20 (983k), Outlaw 27 (485k)
+Bonespike Slam    spell     n     2 orig med   2170k by spec Feral 1 (2694k), Resto 1 (1646k)
+Bonespiked        periodic  n   457 orig med    112k by spec Brew 256 (111k), Feral 48 (127k), Arms 52 (135k), Outlaw 81 (102k), Resto 20 (132k)
+Putrid Burst      spell     n    59 orig med    782k by spec Brew 28 (776k), Resto 11 (738k), Feral 6 (870k), Arms 6 (817k), Outlaw 8 (889k)
+exit 0

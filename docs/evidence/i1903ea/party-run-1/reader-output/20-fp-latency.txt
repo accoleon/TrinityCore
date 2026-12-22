@@ -1,0 +1,37 @@
+$ python3 latency.py
+ours, most alive 0-15 s 5-7: 2 stands; pack on the tank   6.8 (2.5, 11.0) s; the chain's own collapse row  26.0 (-4.9, 56.8) s
+  Warrior-Arms   stand to first 3+  -0.7 (-1.2, -0.1) | pack to first 3+  -7.4 (-12.2, -2.7) | stand to major - | pack to major - | no major in 20 s 1/2
+  Druid-Feral    stand to first 3+  -3.2 (-6.4, 0.1) | pack to first 3+  -9.9 (-10.9, -8.9) | stand to major   7.3 (1.5, 13.1) | pack to major   0.5 (-1.0, 2.1) | no major in 20 s 0/2
+  Rogue-Outlaw   stand to first 3+  -3.1 (-6.5, 0.3) | pack to first 3+  -9.9 (-10.8, -9.0) | stand to major - | pack to major - | no major in 20 s 1/2
+ours, most alive 0-15 s 8-99: 9 stands; pack on the tank   7.7 (4.9, 11.4) s; the chain's own collapse row   8.0 (8.0, 8.1) s
+  Warrior-Arms   stand to first 3+   1.7 (-3.8, 4.4) | pack to first 3+  -6.6 (-10.7, -2.6) | stand to major   5.1 (2.4, 8.3) | pack to major  -1.1 (-3.4, -0.9) | no major in 20 s 3/8
+  Druid-Feral    stand to first 3+  -1.1 (-4.8, 1.8) | pack to first 3+  -8.0 (-12.4, -6.6) | stand to major   5.6 (3.9, 13.8) | pack to major   1.7 (-0.9, 6.8) | no major in 20 s 3/8
+  Rogue-Outlaw   stand to first 3+   1.0 (-5.6, 5.6) | pack to first 3+  -7.7 (-12.9, -2.5) | stand to major   6.5 (2.3, 8.1) | pack to major  -1.2 (-1.5, -0.8) | no major in 20 s 2/9
+
+dealer's distance to the tank, yd, median at s from the stand
+  +24  Warrior-Arms        -10:47 -6:77 -3:28 -1:29 0:37 1:52 2:34 3:8 5:4 8:4
+  +24  Druid-Feral         -10:71 -6:39 -3:54 -1:45 0:43 1:50 2:43 3:6 5:6 8:5
+  +24  Rogue-Outlaw        -10:43 -6:31 -3:38 -1:45 0:50 1:51 2:34 3:10 5:4 8:5
+  +24  Shaman-Restoration  -10:48 -6:83 -3:65 -1:45 0:33 1:41 2:26 3:9 5:12 8:19
+  refs Warrior-Arms        -10:33 -6:17 -3:36 -1:24 0:19 1:26 2:19 3:7 5:4 8:5
+  refs Druid-Feral         -10:71 -6:39 -3:54 -1:45 0:43 1:50 2:43 3:6 5:6 8:5
+  refs Rogue-Outlaw        -10:43 -6:31 -3:38 -1:45 0:50 1:51 2:34 3:10 5:4 8:5
+  refs Shaman-Restoration  -10:44 -6:75 -3:32 -1:18 0:16 1:19 2:19 3:11 5:4 8:8
+  ours Warrior-Arms        -10:38 -6:35 -3:40 -1:26 0:17 1:13 2:10 3:9 5:9 8:8
+  ours Druid-Feral         -10:35 -6:38 -3:29 -1:29 0:18 1:12 2:10 3:9 5:11 8:9
+  ours Rogue-Outlaw        -10:35 -6:34 -3:23 -1:25 0:19 1:17 2:18 3:17 5:14 8:12
+  ours Shaman-Restoration  -10:34 -6:39 -3:48 -1:24 0:17 1:18 2:18 3:17 5:19 8:12
+
+threat holds in 0-10 s, ours: stands with one, by kind (dealer-stands)
+  Warrior-Arms  {'hold_ceiling': 7, 'resume_under_line': 6}; seconds held of the first 10: mean 0.77, stands above 2 s 2/11
+  Druid-Feral   {'hold_ceiling': 7, 'resume_under_line': 7}; seconds held of the first 10: mean 1.20, stands above 2 s 3/11
+  Rogue-Outlaw  {}; seconds held of the first 10: mean 0.00, stands above 2 s 0/11
+
+majors spent before the stand and not back at it: seconds before the stand, creatures alive in that second
+  refs Warrior-Arms  1/15: at - s before; in the last 10/20/30 s: 0/0/1
+  ours Warrior-Arms  5/11: at  25.7 (21.3, 43.4) s before; in the last 10/20/30 s: 0/1/3
+  refs Druid-Feral   1/3: at - s before; in the last 10/20/30 s: 0/0/0
+  ours Druid-Feral   6/11: at  68.4 (45.1, 78.4) s before; in the last 10/20/30 s: 0/0/0
+  refs Rogue-Outlaw  1/3: at - s before; in the last 10/20/30 s: 0/0/0
+  ours Rogue-Outlaw  6/11: at  40.5 (34.4, 46.3) s before; in the last 10/20/30 s: 0/0/1
+exit 0

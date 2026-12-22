@@ -1,0 +1,23 @@
+run2 events by part [(('floor', 1554), 2152417), (('small', 0), 13297), (('floor', 548), 8935), (('off', 0), 1259)]
+run2 stays >=2s 20 members 13 seconds 359
+run2 stays >=5s 15 members 11 seconds 345
+run2 stays >=15s 8 members 8 seconds 283
+run2 stays >=30s 4 members 4 seconds 186
+run2 stays >=60s 1 members 1 seconds 74
+run2 by last mover [('UpdateCombatHazardAvoidance', 6, 189), ('steer:follow_stop', 5, 79), ('kick_step_in', 3, 41), ('stand_step', 1, 36)]
+run2 by place [((4290, -5040, 100), 4, 138), ((4310, -5180, 100), 5, 134), ((4300, -5190, 105), 1, 27), ((4300, -5190, 100), 2, 18), ((4250, -5260, 115), 1, 12), ((4290, -5030, 100), 1, 9), ((4240, -5550, 70), 1, 6)]
+run2 Tretrarreiuc cls 1 start 1797908007208 s 73.6 (4292,-5038,99) ->(4291,-5038,99) UpdateCombatHazardAvoidance {'small': 790} part 1611 2
+run2 Tretrarreitb cls 1 start 1797908430710 s 40.3 (4309,-5182,101) ->(4310,-5182,101) UpdateCombatHazardAvoidance {'small': 347} part 1607 12
+run2 Tretrarreiue cls 1 start 1797908691894 s 36.9 (4308,-5182,101) ->(4312,-5184,101) UpdateCombatHazardAvoidance {'small': 1216} part 1607 12
+run2 Viadokub cls 10 start 1797907973237 s 35.7 (4293,-5033,99) ->(4293,-5036,100) stand_step {'small': 6481} part 1611 2
+run2 Saedragliatd cls 4 start 1797908510680 s 29.5 (4309,-5182,101) ->(4307,-5183,101) steer:follow_stop {'small': 912} part 1607 12
+run2 Tuflashoruf cls 11 start 1797908965401 s 27.3 (4311,-5182,101) ->(4297,-5187,103) kick_step_in {'small': 1241, 'off': 9} part 1607 12
+run2 Saedragliauf cls 4 start 1797908350217 s 20.4 (4289,-5035,99) ->(4290,-5036,99) UpdateCombatHazardAvoidance {'small': 218} part 1611 2
+run2 Tretrarreitc cls 1 start 1797908681398 s 19.5 (4308,-5182,101) ->(4309,-5182,101) steer:follow_stop {'small': 478} part 1607 12
+run2 Tretrarreiuf cls 1 start 1797908956823 s 12.1 (4309,-5183,101) ->(4303,-5186,101) steer:follow_stop {'small': 349} part 1607 12
+run2 Tretrarreitf cls 1 start 1797909041470 s 12.0 (4251,-5260,115) ->(4251,-5260,115) steer:follow_stop {'off': 1} part 0 None
+run2 Tuflashoruf cls 11 start 1797908349826 s 9.2 (4290,-5035,99) ->(4290,-5035,99) UpdateCombatHazardAvoidance {'small': 212} part 1611 2
+run2 Tretrarreitf cls 1 start 1797908534222 s 8.1 (4311,-5182,101) ->(4309,-5182,101) kick_step_in {'small': 166} part 1607 12
+run2 Tretrarreiuf cls 1 start 1797908350961 s 8.1 (4289,-5036,99) ->(4290,-5035,99) UpdateCombatHazardAvoidance {'small': 180} part 1611 2
+run2 Tretrarreitd cls 1 start 1797909119912 s 6.2 (4239,-5546,68) ->(4239,-5546,68) steer:follow_stop {'off': 1} part 0 None
+run2 Tretrarreitc cls 1 start 1797908701216 s 6.1 (4309,-5182,101) ->(4303,-5187,101) kick_step_in {'small': 183} part 1607 12

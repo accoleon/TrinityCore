@@ -1,0 +1,71 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotStandOpener.h"
+
+TEST_CASE("Stand opener: the pack counts as stacked round the puller or the member's target", "[botstandopener]")
+{
+    using BotStandOpener::Stacked;
+    CHECK(Stacked(10, 6, 0, 60.0f));
+    CHECK_FALSE(Stacked(10, 5, 5, 60.0f));
+    // The cluster the member strikes, away from the puller.
+    CHECK(Stacked(10, 2, 7, 70.0f));
+    // The two counts are not added: they may be the same creatures.
+    CHECK_FALSE(Stacked(10, 4, 4, 70.0f));
+    CHECK_FALSE(Stacked(10, 6, 6, 70.0f));
+    CHECK(Stacked(0, 0, 0, 70.0f));
+}
+
+TEST_CASE("Stand opener: a melee member waits for a creature that runs to the puller", "[botstandopener]")
+{
+    using BotStandOpener::WaitsForCreature;
+    CHECK(WaitsForCreature(true, true, 20.0f, 12.0f));
+    CHECK_FALSE(WaitsForCreature(true, true, 12.0f, 12.0f));
+    // One that stands off (a caster) is walked to, and one that attacks another member is fought where it is.
+    CHECK_FALSE(WaitsForCreature(true, false, 20.0f, 12.0f));
+    CHECK_FALSE(WaitsForCreature(false, true, 20.0f, 12.0f));
+}
+
+TEST_CASE("Stand opener: a major cooldown waits for a far larger stand seconds away", "[botstandopener]")
+{
+    using BotStandOpener::BurstWaits;
+    CHECK(BurstWaits({ 0.0, 2, false }, { 25.0, 9, false }));
+    CHECK(BurstWaits({ 0.0, 1, false }, { 30.0, 5, true }));
+    // Too far away, too few creatures, or not enough more than now.
+    CHECK_FALSE(BurstWaits({ 0.0, 2, false }, { 31.0, 9, false }));
+    CHECK_FALSE(BurstWaits({ 0.0, 1, false }, { 20.0, 4, false }));
+    CHECK_FALSE(BurstWaits({ 0.0, 5, false }, { 20.0, 9, false }));
+    // A boss fight now takes its cooldowns; no fight now holds nothing.
+    CHECK_FALSE(BurstWaits({ 0.0, 1, true }, { 20.0, 9, false }));
+    CHECK_FALSE(BurstWaits({ 0.0, 0, false }, { 20.0, 9, false }));
+}
+
+TEST_CASE("Stand opener: a member opens on a pack creature once the tank has it", "[botstandopener]")
+{
+    using BotStandOpener::WaitsForTank;
+    // Flagged for the fight by the puller's choice, not reached yet.
+    CHECK(WaitsForTank(false, false, false, 30.0f, 0.0f));
+    // Running after a tank that walked past it without a hit.
+    CHECK(WaitsForTank(true, true, true, 25.0f, 0.0f));
+    // The tank has struck it, or it is in the tank's reach.
+    CHECK_FALSE(WaitsForTank(true, true, true, 25.0f, 2.0f));
+    CHECK_FALSE(WaitsForTank(true, true, true, 6.0f, 0.0f));
+    // A caster standing off, and a creature on another member, are fought where they are.
+    CHECK_FALSE(WaitsForTank(true, true, false, 25.0f, 0.0f));
+    CHECK_FALSE(WaitsForTank(true, false, true, 25.0f, 0.0f));
+}

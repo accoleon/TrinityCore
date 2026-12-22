@@ -1,0 +1,160 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotLustSchedule.h"
+
+using namespace BotLustSchedule;
+
+namespace
+{
+    Config const C;
+
+    Party P(uint32 taken = 0, double pace = 1.0)
+    {
+        Party party;
+        party.Damage = 800000.0;
+        party.Taken = taken;
+        party.Pace = pace;
+        return party;
+    }
+
+    Pull Pack(uint32 number, uint32 gather, std::size_t creatures, bool forced = false)
+    {
+        Pull pull;
+        pull.Number = number;
+        pull.Gather = gather;
+        pull.Health.assign(creatures, 26e6);
+        pull.WalkYd = 40.0;
+        pull.Forced = forced;
+        return pull;
+    }
+
+    Pull Boss(uint32 entry, double health = 180e6)
+    {
+        Pull pull;
+        pull.Number = entry;
+        pull.Health = { health };
+        pull.WalkYd = 100.0;
+        pull.Boss = true;
+        return pull;
+    }
+
+    Fight Now(std::size_t creatures, double health = 26e6, bool boss = false)
+    {
+        std::vector<double> const pack(creatures, health);
+        Fight fight;
+        fight.Creatures = uint32(creatures);
+        fight.Boss = boss;
+        fight.Sec = KillSec(pack, P(), C);
+        fight.Worth = Worth(pack, P(), boss, false, false, C);
+        return fight;
+    }
+}
+
+TEST_CASE("BotLustSchedule: a fight's worth grows with its creatures and its length", "[BotLustSchedule]")
+{
+    CHECK(Worth({ 26e6, 26e6, 26e6, 26e6 }, P(), false, false, false, C) > Worth({ 26e6, 26e6 }, P(), false, false, false, C));
+    CHECK(Worth({ 1e6, 1e6, 1e6, 1e6 }, P(), false, false, false, C) < Worth({ 26e6, 26e6 }, P(), false, false, false, C));
+    CHECK(Worth({ 180e6 }, P(), true, false, false, C) == Catch::Approx(1.0 + C.BossWorth));
+    CHECK(KillSec({ 8e6 }, P(), C) == Catch::Approx(10.0));
+    CHECK(KillSec({}, P(), C) == 0.0);
+}
+
+TEST_CASE("BotLustSchedule: the first gather takes the haste when the next one worth it stands after the exhaustion", "[BotLustSchedule]")
+{
+    std::vector<Fight> const later = Fights({ Boss(1), Pack(10, 2, 23), Boss(2) }, P(), 100.0, C);
+    CHECK(Decide(Now(17), later, 0.0, C).Cast);
+}
+
+TEST_CASE("BotLustSchedule: a small pull leaves the haste to a far larger one close ahead", "[BotLustSchedule]")
+{
+    Fight const now = Now(2);
+    std::vector<Fight> const later = Fights({ Pack(2, 5, 18) }, P(), now.Sec, C);
+    Decision const held = Decide(now, later, 0.0, C);
+    CHECK_FALSE(held.Cast);
+    CHECK(held.NextPull == 2);
+    CHECK(held.NextInSec > now.Sec);
+    CHECK(Decide(now, {}, 0.0, C).Cast);
+}
+
+TEST_CASE("BotLustSchedule: a slow party casts now where a fast one holds", "[BotLustSchedule]")
+{
+    Fight const now = Now(2);
+    std::vector<Pull> const ahead{ Pack(2, 0, 1), Pack(3, 0, 1), Pack(4, 5, 7) };
+    CHECK_FALSE(Decide(now, Fights(ahead, P(), now.Sec, C), 0.0, C).Cast);
+    CHECK(Decide(now, Fights(ahead, P(0, 5.0), now.Sec, C), 0.0, C).Cast);
+    CHECK(PaceOf(600.0, 1000.0, 800.0, C) == Catch::Approx(3.0));
+    CHECK(PaceOf(10.0, 1000.0, 1000.0, C) == Catch::Approx(1.0));
+    CHECK(PaceOf(6000.0, 1000.0, 900.0, C) == Catch::Approx(C.MaxPace));
+}
+
+TEST_CASE("BotLustSchedule: an exhausted party never casts and names the fight after it", "[BotLustSchedule]")
+{
+    std::vector<Fight> const later = Fights({ Pack(2, 0, 4), Boss(1), Boss(2) }, P(), 60.0, C);
+    Decision const decision = Decide(Now(17), later, 200.0, C);
+    CHECK_FALSE(decision.Cast);
+    CHECK(decision.NextInSec >= 200.0);
+}
+
+TEST_CASE("BotLustSchedule: a trimmed gather is fought in parts of the size the party takes", "[BotLustSchedule]")
+{
+    std::vector<Pull> const gather{ Pack(1, 7, 2), Pack(2, 7, 2), Pack(3, 7, 5), Pack(4, 7, 6, true) };
+    CHECK(Fights(gather, P(), 0.0, C).size() == 1);
+    std::vector<Fight> const parts = Fights(gather, P(4), 0.0, C);
+    REQUIRE(parts.size() == 4);
+    CHECK(parts.front().Creatures == 4);
+    CHECK(parts.back().Creatures == 6);
+    CHECK(parts.back().Pull == 4);
+}
+
+TEST_CASE("BotLustSchedule: a boss of unknown health lasts and counts as a boss", "[BotLustSchedule]")
+{
+    std::vector<Fight> const fights = Fights({ Boss(9, 0.0) }, P(), 0.0, C);
+    REQUIRE(fights.size() == 1);
+    CHECK(fights.front().Sec == Catch::Approx(C.BossFightSec));
+    CHECK(fights.front().Worth == Catch::Approx(1.0 + C.BossWorth));
+}
+
+TEST_CASE("BotLustSchedule: the potion waits only for a haste it would not be back for", "[BotLustSchedule]")
+{
+    CHECK(PotionWaits(1.5, 100.0, 5.0, C));
+    CHECK_FALSE(PotionWaits(1.5, 301.0, 5.0, C));
+    CHECK_FALSE(PotionWaits(5.0, 250.0, 5.0, C));
+    CHECK_FALSE(PotionWaits(1.5, -1.0, 0.0, C));
+}
+
+TEST_CASE("BotLustSchedule: the boss the party fights takes a ready haste, not the fights behind it", "[BotLustSchedule]")
+{
+    // A slow party at a boss of 200 million health, three packs and the next boss behind it.
+    Party const party = P(0, 3.0);
+    std::vector<Pull> const behind = { Pack(16, 0, 3), Pack(20, 0, 5), Pack(21, 0, 4), Boss(2) };
+    Fight const now = Now(1, 200e6, true);
+    REQUIRE(now.Worth == Catch::Approx(1.0 + C.BossWorth));
+    Decision const cast = Decide(now, Fights(behind, party, now.Sec, C), 0.0, C);
+    CHECK(cast.Cast);
+    CHECK(cast.NextPull != 1);
+
+    // The same fight with its boss taken for one more creature, and for a boss still ahead: the haste waits for the boss at hand.
+    std::vector<Pull> missed = behind;
+    missed.insert(missed.begin(), Boss(1, 200e6));
+    Fight const creature = Now(1, 200e6, false);
+    Decision const held = Decide(creature, Fights(missed, party, creature.Sec, C), 0.0, C);
+    CHECK_FALSE(held.Cast);
+    CHECK(held.NextPull == 1);
+}

@@ -38,10 +38,12 @@
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellAuraEffects.h"
+#include "BrewmasterHealRules.h"
 #include <unordered_set>
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "StaggerRules.h"
 #include "Timer.h"
 #include <array>
 #include <deque>
@@ -67,10 +69,11 @@ enum MonkSpells
     SPELL_MONK_MEDITATIVE_FOCUS                         = 1271105,
     SPELL_MONK_GAI_PLINS_IMPERIAL_BREW                  = 383700,
     SPELL_MONK_GAI_PLINS_IMPERIAL_BREW_HEAL             = 383701,
+    SPELL_MONK_OXEN_FORTITUDE                           = 1242197,
+    SPELL_MONK_TOUCH_OF_DEATH_STAGGER                   = 325095,
     SPELL_MONK_VITAL_FLAME_HEAL                         = 1263408,
     SPELL_MONK_CELESTIAL_FORTUNE                        = 216519,
     SPELL_MONK_CELESTIAL_FORTUNE_HEAL                   = 216521,
-    SPELL_MONK_HIGH_TOLERANCE                           = 196737,
     SPELL_MONK_ZEN_STATE                                = 1241136,
     SPELL_MONK_ASPECT_OF_HARMONY                        = 450508,
     SPELL_MONK_ASPECT_OF_HARMONY_ACCUMULATOR            = 450521,
@@ -114,6 +117,9 @@ enum MonkSpells
     SPELL_MONK_FLOW_OF_CHI_HEALING                      = 450571,
     SPELL_MONK_MANTRA_OF_PURITY_ABSORB                  = 451253,
     SPELL_MONK_BREWMASTER_MONK                          = 137023,
+    SPELL_MONK_MISTWEAVER_MONK                          = 137024,
+    SPELL_MONK_MANTRA_OF_TENACITY                       = 451029,
+    SPELL_MONK_MANTRA_OF_TENACITY_CHI_COCOON            = 451299,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
     SPELL_MONK_BURST_OF_LIFE_HEAL                       = 399230,
     SPELL_MONK_CALMING_COALESCENCE                      = 388218,
@@ -137,6 +143,8 @@ enum MonkSpells
     SPELL_MONK_BREWMASTER_BLACKOUT_KICK                 = 205523,
     SPELL_MONK_ONE_WITH_THE_WIND                        = 454484,
     SPELL_MONK_FORTIFYING_BREW                          = 115203,
+    SPELL_MONK_FORTIFYING_BREW_AURA                     = 120954,
+    SPELL_MONK_FORTIFYING_BREW_TALENT                   = 388917,
     SPELL_MONK_JADE_WALK                                = 450552,
     SPELL_MONK_MISTS_OF_LIFE                            = 388548,
     SPELL_MONK_MORTAL_WOUNDS                            = 115804,
@@ -813,6 +821,36 @@ void AddNewStagger(Unit* unit, uint32 staggerSpellId, SpellEffectValue staggerAm
     unit->CastSpell(unit, staggerSpellId, CastSpellExtraArgs(SPELLVALUE_BASE_POINT1, staggerAmount).SetTriggerFlags(TRIGGERED_FULL_MASK));
 }
 
+// Puts more damage into the unit's stagger pool: refreshes the Light/Moderate/Heavy aura or picks another one for the new total.
+void AddAndRefreshStagger(Unit* target, float amount)
+{
+    Aura* auraStagger = FindExistingStaggerEffect(target);
+    if (!auraStagger)
+    {
+        AddNewStagger(target, GetStaggerSpellId(target, amount), amount);
+        return;
+    }
+
+    AuraEffect* effStaggerRemaining = auraStagger->GetEffect(AuraStaggerEffectTotal);
+    if (!effStaggerRemaining)
+        return;
+
+    SpellEffectValue newAmount = effStaggerRemaining->GetAmount() + amount;
+    uint32 spellId = GetStaggerSpellId(target, newAmount);
+    if (spellId == effStaggerRemaining->GetSpellInfo()->Id)
+    {
+        auraStagger->RefreshDuration();
+        effStaggerRemaining->ChangeAmount(newAmount, false, true /* reapply */);
+    }
+    else
+    {
+        // amount changed the stagger type so we need to change the stagger amount (e.g. from medium to light)
+        StaggerPoolHandledScope handled;
+        target->RemoveAura(auraStagger);
+        AddNewStagger(target, spellId, newAmount);
+    }
+}
+
 // Sets the remaining stagger to newTotal and picks the Light/Moderate/Heavy aura for it.
 // The drain keeps running across a tier change: the new aura gets the old one's remaining duration and
 // the damage per tick (tickAmount when given, else the damage aura's current amount).
@@ -870,31 +908,27 @@ class spell_monk_stagger : public AuraScript
         return ValidateSpellInfo({ SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY });
     }
 
-    void AbsorbNormal(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& /*absorbAmount*/)
+    void AbsorbPhysical(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& /*absorbAmount*/)
     {
-        Absorb(dmgInfo, 1.0f);
+        Absorb(dmgInfo);
     }
 
     void AbsorbMagic(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& /*absorbAmount*/)
     {
-        AuraEffect const* effect = GetEffect(EFFECT_4);
-        if (!effect)
+        // A hit of a mixed school reaches both absorb effects; AbsorbPhysical takes it
+        if (dmgInfo.GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL)
+        {
+            PreventDefaultAction();
             return;
+        }
 
-        Absorb(dmgInfo, effect->GetAmount() / 100.0);
+        Absorb(dmgInfo);
     }
 
-    void Absorb(DamageInfo& dmgInfo, float multiplier)
+    void Absorb(DamageInfo& dmgInfo)
     {
         // Prevent default action (which would remove the aura)
         PreventDefaultAction();
-
-        // Breath of Fire 123725 EFFECT_1: an enemy burning from this monk's Breath of Fire deals that percent less damage to
-        // the monk. The aura type (269) is SPELL_AURA_MOD_IGNORE_TARGET_RESIST in this core, so the reduction is applied here.
-        if (Unit* attacker = dmgInfo.GetAttacker(); attacker && attacker != GetTarget())
-            if (AuraEffect const* burning = attacker->GetAuraEffect(SPELL_MONK_BREATH_OF_FIRE_DOT, EFFECT_1, GetTarget()->GetGUID()))
-                if (burning->GetAmount() < 0.0)
-                    dmgInfo.ModifyDamage(-int32(CalculatePct(SpellEffectValue(dmgInfo.GetDamage()), -burning->GetAmount())));
 
         // make sure damage doesn't come from stagger damage spell SPELL_MONK_STAGGER_DAMAGE_AURA
         if (SpellInfo const* dmgSpellInfo = dmgInfo.GetSpellInfo())
@@ -902,27 +936,28 @@ class spell_monk_stagger : public AuraScript
                 return;
 
         AuraEffect const* effect = GetEffect(AuraStaggerEffectTick);
-        if (!effect)
+        AuraEffect const* unarmored = GetEffect(EFFECT_4);
+        if (!effect || !unarmored)
             return;
 
         Unit* target = GetTarget();
-        float agility = target->GetStat(STAT_AGILITY);
-        float base = CalculatePct(agility, float(effect->GetAmount()));
-        // High Tolerance 196737 EFFECT_0 (a dummy aura): Stagger is that percent more effective
-        if (AuraEffect const* highTolerance = target->GetAuraEffect(SPELL_MONK_HIGH_TOLERANCE, EFFECT_0))
-            AddPct(base, highTolerance->GetAmount());
-        // Zen State 1241136 EFFECT_0 (a dummy aura): up to that percent more effective, by missing health
-        if (AuraEffect const* zenState = target->GetAuraEffect(SPELL_MONK_ZEN_STATE, EFFECT_0))
-            AddPct(base, zenState->GetAmount() * (100.0f - target->GetHealthPct()) / 100.0f);
-        float K = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::ArmorConstant, target->GetLevel(), -2, 0, Classes(target->GetClass()), 0);
+        Unit const* hitBy = dmgInfo.GetAttacker();
 
-        float newAmount = (base / (base + K));
-        newAmount *= multiplier;
+        // Shuffle 215479 and High Tolerance 196737 raise EFFECT_0 through their spell modifiers (High Tolerance's own
+        // EFFECT_0 is the tooltip's number)
+        StaggerRules::Hit hit;
+        hit.Agility = target->GetStat(STAT_AGILITY);
+        hit.RatingPct = effect->GetAmount();
+        hit.ArmorConstant = Unit::GetArmorConstantOf(hitBy, hitBy ? hitBy->GetLevelForTarget(target) : target->GetLevel());
+        hit.ZenState = target->HasAura(SPELL_MONK_ZEN_STATE);
+        hit.MissingHealth = 1.0 - target->GetHealthPct() / 100.0;
+        hit.ReducedByArmor = Unit::IsDamageReducedByArmor(dmgInfo.GetSchoolMask(), dmgInfo.GetSpellInfo());
+        hit.UnarmoredPct = unarmored->GetAmount();
+        double const share = StaggerRules::Share(hit);
 
-        // Absorb X percentage of the damage
-        float absorbAmount = float(dmgInfo.GetDamage()) * newAmount;
-        TC_LOG_TRACE("spells.monk", "Stagger 115069: {} agility {} effect 0 {} (Shuffle {}) K {} -> staggers {:.1f}% of {} damage",
-            target->GetName(), agility, effect->GetAmount(), target->HasAura(SPELL_MONK_SHUFFLE), K, newAmount * 100.0f, dmgInfo.GetDamage());
+        float absorbAmount = float(dmgInfo.GetDamage() * share);
+        TC_LOG_TRACE("spells.monk", "Stagger 115069: {} agility {} effect 0 {} (Shuffle {}) armor constant {} missing health {:.3f} reduced by armor {} -> staggers {:.1f}% of {} damage",
+            target->GetName(), hit.Agility, hit.RatingPct, target->HasAura(SPELL_MONK_SHUFFLE), hit.ArmorConstant, hit.MissingHealth, hit.ReducedByArmor, share * 100.0, dmgInfo.GetDamage());
         if (absorbAmount > 0)
         {
             dmgInfo.AbsorbDamage(absorbAmount);
@@ -950,43 +985,14 @@ class spell_monk_stagger : public AuraScript
 
             // Cast stagger and make it tick on each tick
             if (absorbAmount > 0)
-                AddAndRefreshStagger(absorbAmount);
+                AddAndRefreshStagger(target, absorbAmount);
         }
     }
 
     void Register() override
     {
-        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_stagger::AbsorbNormal, EFFECT_1);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_stagger::AbsorbPhysical, EFFECT_1);
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_stagger::AbsorbMagic, EFFECT_2);
-    }
-
-private:
-    void AddAndRefreshStagger(float amount) const
-    {
-        Unit* target = GetTarget();
-        if (Aura* auraStagger = FindExistingStaggerEffect(target))
-        {
-            AuraEffect* effStaggerRemaining = auraStagger->GetEffect(AuraStaggerEffectTotal);
-            if (!effStaggerRemaining)
-                return;
-
-            SpellEffectValue newAmount = effStaggerRemaining->GetAmount() + amount;
-            uint32 spellId = GetStaggerSpellId(target, newAmount);
-            if (spellId == effStaggerRemaining->GetSpellInfo()->Id)
-            {
-                auraStagger->RefreshDuration();
-                effStaggerRemaining->ChangeAmount(newAmount, false, true /* reapply */);
-            }
-            else
-            {
-                // amount changed the stagger type so we need to change the stagger amount (e.g. from medium to light)
-                StaggerPoolHandledScope handled;
-                GetTarget()->RemoveAura(auraStagger);
-                AddNewStagger(target, spellId, newAmount);
-            }
-        }
-        else
-            AddNewStagger(target, GetStaggerSpellId(target, amount), amount);
     }
 };
 
@@ -1219,11 +1225,15 @@ void ApplyResidualPeriodic(Unit* caster, Unit* target, uint32 spellId, SpellEffe
         return;
     SpellInfo const* info = sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE);
     int32 const period = info->GetEffect(EFFECT_0).ApplyAuraPeriod;
-    int32 const ticks = period > 0 ? std::max<int32>(1, info->GetMaxDuration() / period) : 1;
+    int32 ticks = period > 0 ? std::max<int32>(1, info->GetMaxDuration() / period) : 1;
     SpellEffectValue remaining = 0.0;
     if (!info->HasAttribute(SPELL_ATTR10_ROLLING_PERIODIC))
         if (AuraEffect const* running = target->GetAuraEffect(spellId, EFFECT_0, caster->GetGUID()))
+        {
             remaining = running->GetAmount() * running->GetRemainingTicks();
+            // a refresh keeps the running tick and runs the whole duration from it
+            ++ticks;
+        }
     int32 const perTick = int32((amount + remaining) / ticks);
     if (perTick <= 0)
         return;
@@ -1398,7 +1408,26 @@ class spell_monk_purifying_brew : public SpellScript
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
-            && ValidateSpellInfo({ SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY, SPELL_MONK_STAGGER_DAMAGE_AURA });
+            && ValidateSpellInfo({ SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY, SPELL_MONK_STAGGER_DAMAGE_AURA,
+                SPELL_MONK_OXEN_FORTITUDE });
+    }
+
+    // Oxen Fortitude 1242197: the monk heals its own Niuzao for all the damage the brew clears (exact in the Warcraft Logs
+    // reference; the client data holds no size). The monk's Leech counts this heal, overhealing included.
+    static void HealNiuzao(Unit* monk, SpellEffectValue cleared)
+    {
+        static constexpr uint32 NiuzaoEntry = 73967;
+        SpellInfo const* oxenFortitude = sSpellMgr->AssertSpellInfo(SPELL_MONK_OXEN_FORTITUDE, DIFFICULTY_NONE);
+        std::list<TempSummon*> niuzaos;
+        monk->GetAllMinionsByEntry(niuzaos, NiuzaoEntry);
+        for (TempSummon* niuzao : niuzaos)
+        {
+            if (!niuzao->IsAlive())
+                continue;
+            HealInfo heal(monk, niuzao, uint32(cleared), oxenFortitude, oxenFortitude->GetSchoolMask());
+            monk->HealBySpell(heal);
+            TC_LOG_DEBUG("spells.monk", "Oxen Fortitude 1242197: {} heals Niuzao for {:.0f}", monk->GetName(), cleared);
+        }
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/) const
@@ -1438,6 +1467,8 @@ class spell_monk_purifying_brew : public SpellScript
         if (AuraEffect const* gaiPlin = caster->GetAuraEffect(SPELL_MONK_GAI_PLINS_IMPERIAL_BREW, EFFECT_0))
             if (int32 heal = int32(CalculatePct(cleared, gaiPlin->GetAmount())); heal > 0)
                 CastSelfHealWithProcs(caster, SPELL_MONK_GAI_PLINS_IMPERIAL_BREW_HEAL, heal);
+
+        HealNiuzao(caster, cleared);
 
         Aura const* after = FindExistingStaggerEffect(caster);
         TC_LOG_DEBUG("spells.monk", "Purifying Brew 119582: {} cleared {:.0f} ({}% of the pool, minimum {}% of max health {}): pool {:.0f} -> {:.0f}, tick {:.0f} -> {:.0f}, stagger {} -> {}",
@@ -1845,7 +1876,8 @@ class spell_monk_celestial_infusion : public AuraScript
     }
 };
 
-// 1262659 - Vital Flame: heals EFFECT_0 percent of the Fire or Nature damage the monk's spells deal
+// 1262659 - Vital Flame: heals EFFECT_0 percent of the Fire or Nature damage the monk's own spells deal. The damage of its items
+// and runes, and Purified Spirit 450820, heal nothing in the Warcraft Logs reference.
 class spell_monk_vital_flame : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1856,7 +1888,15 @@ class spell_monk_vital_flame : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
         DamageInfo const* damage = eventInfo.GetDamageInfo();
-        return damage && damage->GetDamage() > 0 && (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_NATURE));
+        if (!damage)
+            return false;
+        SpellInfo const* spell = damage->GetSpellInfo();
+        BrewmasterHealRules::FlameHit hit;
+        hit.FireOrNature = (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_NATURE)) != 0;
+        hit.MonkSpell = spell && spell->SpellFamilyName == SPELLFAMILY_MONK;
+        hit.PurifiedSpirit = spell && spell->Id == SPELL_MONK_PURIFIED_SPIRIT_DAMAGE;
+        hit.Damage = damage->GetDamage();
+        return BrewmasterHealRules::VitalFlameHeals(hit);
     }
 
     // A damage spell cast with TRIGGERED_DISALLOW_PROC_EVENTS (Aflame, Dragonfire Brew, Harmonic Surge) marks the monk
@@ -2095,6 +2135,28 @@ class spell_monk_celestial_brew_master_of_harmony : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_monk_celestial_brew_master_of_harmony::HandleAfterCast);
+    }
+};
+
+// 116670 - Vivify, 399491 - Sheilun's Gift: Vivacious Vivification 392883 heals EFFECT_1 percent more
+class spell_monk_vivacious_vivification_heal : public SpellScript
+{
+    static constexpr uint32 VivaciousVivification = 392883;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { VivaciousVivification, EFFECT_1 } });
+    }
+
+    void CalcBonus(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* vivacious = GetCaster()->GetAuraEffect(VivaciousVivification, EFFECT_1))
+            AddPct(pctMod, vivacious->GetAmount());
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_monk_vivacious_vivification_heal::CalcBonus);
     }
 };
 
@@ -2468,6 +2530,143 @@ class spell_monk_gift_of_the_ox : public AuraScript
     }
 };
 
+// 400629 - Spirit of the Ox (spell_proc: Blackout Kick, at the talent's own procs per minute): a Healing Sphere
+class spell_monk_spirit_of_the_ox : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL });
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        SpawnHealingSpheres(GetTarget(), 1);
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_monk_spirit_of_the_ox::HandleProc);
+    }
+};
+
+// 115203 - Fortifying Brew
+class spell_monk_fortifying_brew : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_FORTIFYING_BREW_AURA });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_MONK_FORTIFYING_BREW_AURA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_fortifying_brew::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 120954 - Fortifying Brew: health and damage taken are 115203's two amounts (Ironshell Brew 388814 modifies them there) and need
+// the talent 388917. The Stagger amount, EFFECT_4, comes from Fortifying Brew: Determination 322960 by spell label.
+class spell_monk_fortifying_brew_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_FORTIFYING_BREW_TALENT })
+            && ValidateSpellEffect({ { SPELL_MONK_FORTIFYING_BREW, EFFECT_1 } });
+    }
+
+    static SpellEffectValue BrewValue(Unit* monk, SpellEffIndex effIndex)
+    {
+        return monk->HasAura(SPELL_MONK_FORTIFYING_BREW_TALENT)
+            ? sSpellMgr->AssertSpellInfo(SPELL_MONK_FORTIFYING_BREW, DIFFICULTY_NONE)->GetEffect(effIndex).CalcValue(monk) : 0.0;
+    }
+
+    void CalcHealth(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = false;
+        Unit* monk = GetUnitOwner();
+        amount = CalculatePct(SpellEffectValue(monk->GetMaxHealth()), BrewValue(monk, EFFECT_0));
+    }
+
+    void CalcDamageTaken(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount = BrewValue(GetUnitOwner(), EFFECT_1);
+    }
+
+    // Mantra of Tenacity 451029: "Fortifying Brew applies a Chi Cocoon" for a Brewmaster, "grants $s1% Stagger" for a Mistweaver
+    void HandleMantraOfTenacity(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* monk = GetTarget();
+        if (monk->HasAura(SPELL_MONK_MANTRA_OF_TENACITY) && monk->HasAura(SPELL_MONK_BREWMASTER_MONK))
+            monk->CastSpell(monk, SPELL_MONK_MANTRA_OF_TENACITY_CHI_COCOON, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringAura = aurEff
+            });
+    }
+
+    // The absorb has no amount of its own: it holds for the whole aura and staggers for a Mistweaver
+    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        PreventDefaultAction();
+        absorbAmount = 0;
+
+        Unit* monk = GetTarget();
+        AuraEffect const* mantra = monk->GetAuraEffect(SPELL_MONK_MANTRA_OF_TENACITY, EFFECT_0);
+        if (!mantra || !monk->HasAura(SPELL_MONK_MISTWEAVER_MONK))
+            return;
+
+        if (SpellInfo const* spellInfo = dmgInfo.GetSpellInfo())
+            if (spellInfo->Id == SPELL_MONK_STAGGER_DAMAGE_AURA)
+                return;
+
+        uint32 const staggered = uint32(CalculatePct(SpellEffectValue(dmgInfo.GetDamage()), mantra->GetAmount()));
+        if (!staggered)
+            return;
+
+        dmgInfo.AbsorbDamage(staggered);
+        BotAI::NoteAbsorbPart(monk, aurEff->GetId(), staggered);
+        AddAndRefreshStagger(monk, float(staggered));
+        TC_LOG_DEBUG("spells.monk", "Mantra of Tenacity 451029: {} staggers {}, {} left of the hit", monk->GetName(), staggered, dmgInfo.GetDamage());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_fortifying_brew_aura::CalcHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_fortifying_brew_aura::CalcDamageTaken, EFFECT_1, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_fortifying_brew_aura::HandleMantraOfTenacity, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_fortifying_brew_aura::Absorb, EFFECT_6);
+    }
+};
+
+// 451299 - Chi Cocoon (Mantra of Tenacity): $s2% of the monk's maximum health, raised by versatility
+class spell_monk_mantra_of_tenacity_chi_cocoon : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = false;
+        Unit* monk = GetUnitOwner();
+        amount = CalculatePct(SpellEffectValue(monk->GetMaxHealth()), GetEffectInfo(EFFECT_1).CalcValue(monk));
+        if (Player const* player = monk->ToPlayer())
+            AddPct(amount, player->GetRatingBonusValue(CR_VERSATILITY_HEALING_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_mantra_of_tenacity_chi_cocoon::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
 // 1241059 - Celestial Infusion, 322507 - Celestial Brew, 115203 - Fortifying Brew: Bring Me Another 1265141 taps a fresh keg
 // on the cast, a Refreshing Drink 1265140 on the monk and nearby allies (the spell's own area and target cap) and an Empty
 // Barrel 1265307 (SimulationCraft's bring_me_another_3 callback).
@@ -2494,6 +2693,34 @@ class spell_monk_bring_me_another_drink : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_monk_bring_me_another_drink::HandleAfterCast);
+    }
+};
+
+// 1265129 - Bring Me Another: "Drinking a Brew has a $H% chance to leave you with an Empty Barrel". The client data procs it on
+// every successful cast; only the Brews count (SimulationCraft's bring_me_another_1 callback).
+class spell_monk_bring_me_another_barrel : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        switch (spellInfo->Id)
+        {
+            case SPELL_MONK_PURIFYING_BREW:
+            case SPELL_MONK_CELESTIAL_BREW:
+            case SPELL_MONK_CELESTIAL_INFUSION:
+            case SPELL_MONK_FORTIFYING_BREW:
+            case SPELL_MONK_BLACK_OX_BREW:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_bring_me_another_barrel::CheckProc);
     }
 };
 
@@ -6320,7 +6547,8 @@ class spell_monk_whirling_dragon_punch_enabler : public SpellScript
 // 322113 - Improved Touch of Death
 // Touch of Death 322109 needs its target to carry the notification aura 1221044 (SpellAuraRestrictions TargetAuraSpell), which
 // the server keeps on an enemy the monk may finish: one with less health than the monk's maximum health, or (this talent's
-// EFFECT_0) at or below 15% health. The talent's dummy effect ticks every 500 ms and marks the monk's current target.
+// EFFECT_0) at or below 15% health. The talent's dummy effect ticks every 500 ms and marks the monk's current target, and every
+// other enemy fighting the monk within melee range that Touch of Death would kill.
 class spell_monk_improved_touch_of_death : public AuraScript
 {
     static constexpr uint32 TouchOfDeathNotification = 1221044;
@@ -6342,12 +6570,21 @@ class spell_monk_improved_touch_of_death : public AuraScript
         Unit* target = monk->GetVictim();
         if (!target)
             target = ObjectAccessor::GetUnit(*monk, monk->GetTarget());
-        if (!target || !target->IsAlive() || !monk->IsValidAttackTarget(target))
-            return;
+        if (target && target->IsAlive() && monk->IsValidAttackTarget(target)
+            && (target->GetHealth() < monk->GetMaxHealth() || target->HealthBelowPct(aurEff->GetAmountAsInt() + 1)))
+            Mark(monk, target);
 
-        if (target->GetHealth() >= monk->GetMaxHealth() && !target->HealthBelowPct(aurEff->GetAmountAsInt() + 1))
-            return;
+        std::vector<Unit*> killable;
+        for (auto const& entry : monk->GetThreatManager().GetThreatenedByMeList())
+            if (Unit* enemy = entry.second->GetOwner(); enemy && enemy != target && enemy->IsAlive() && enemy->GetHealth() < monk->GetMaxHealth()
+                && monk->IsWithinMeleeRange(enemy) && monk->IsValidAttackTarget(enemy))
+                killable.push_back(enemy);
+        for (Unit* enemy : killable)
+            Mark(monk, enemy);
+    }
 
+    static void Mark(Unit* monk, Unit* target)
+    {
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.AddSpellMod(SPELLVALUE_DURATION, 1000);
         monk->CastSpell(target, TouchOfDeathNotification, args);
@@ -6392,10 +6629,32 @@ class spell_monk_touch_of_death : public SpellScript
         caster->HealBySpell(heal);
     }
 
+    void HandleStagger()
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_MONK_TOUCH_OF_DEATH_STAGGER))
+            return;
+        Aura* stagger = FindExistingStaggerEffect(caster);
+        AuraEffect const* totalEffect = stagger ? stagger->GetEffect(AuraStaggerEffectTotal) : nullptr;
+        if (!totalEffect || totalEffect->GetAmount() <= 0.0)
+            return;
+        SpellEffectValue const total = totalEffect->GetAmount();
+        SpellEffectValue const left = BrewmasterHealRules::PoolAfterTouchOfDeath(total, GetHitDamage());
+        if (left >= total)
+            return;
+        SpellEffectValue tick = 0.0;
+        if (AuraEffect const* damageEffect = caster->GetAuraEffect(SPELL_MONK_STAGGER_DAMAGE_AURA, AuraStaggerEffectTick))
+            tick = damageEffect->GetAmount();
+        SetStaggerPool(caster, stagger, left, tick * left / total);
+        BotAI::NoteStaggerCleared(caster, SPELL_MONK_TOUCH_OF_DEATH_STAGGER, total - left, total, left);
+        TC_LOG_DEBUG("spells.monk", "Touch of Death 325095: {} dealt {}, Stagger pool {:.0f} -> {:.0f}", caster->GetName(), GetHitDamage(), total, left);
+    }
+
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_monk_touch_of_death::CalcTouchDamage);
         AfterHit += SpellHitFn(spell_monk_touch_of_death::HandleChiTransfer);
+        AfterHit += SpellHitFn(spell_monk_touch_of_death::HandleStagger);
     }
 };
 
@@ -7120,6 +7379,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_aspect_of_harmony_spender);
     RegisterSpellScript(spell_monk_residual_single_target);
     RegisterSpellScript(spell_monk_celestial_brew_master_of_harmony);
+    RegisterSpellScript(spell_monk_vivacious_vivification_heal);
     RegisterSpellScript(spell_monk_vivify_harmonic_surge);
     RegisterSpellScript(spell_monk_harmonic_surge_damage);
     RegisterSpellScript(spell_monk_harmonic_surge_heal);
@@ -7130,6 +7390,11 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_anvil_and_stave);
     RegisterSpellAndAuraScriptPair(spell_monk_elixir_of_determination, spell_monk_elixir_of_determination_aura);
     RegisterSpellScript(spell_monk_gift_of_the_ox);
+    RegisterSpellScript(spell_monk_spirit_of_the_ox);
+    RegisterSpellScript(spell_monk_bring_me_another_barrel);
+    RegisterSpellScript(spell_monk_fortifying_brew);
+    RegisterSpellScript(spell_monk_fortifying_brew_aura);
+    RegisterSpellScript(spell_monk_mantra_of_tenacity_chi_cocoon);
     RegisterSpellScript(spell_monk_bring_me_another_drink);
     RegisterSpellScript(spell_monk_empty_barrel_keg_reset);
     RegisterSpellScript(spell_monk_refreshing_drink);

@@ -1,0 +1,3 @@
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=71 AND rotation LIKE '%projected_loss_pct(800) >= 10%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%cast 185311 self%' AND rotation LIKE '%projected_loss_pct(1200) >= 10%'" == 1
+log Server.log "Validate\(\)|validate" == 52

@@ -1,0 +1,17 @@
+$ bot-state-teardown
+PASS  trinitycore slice/i1903hv: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918g vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check
+world files=912 applied=912 pending=0 newest=2026_12_21_28_world_bonespike_height.sql
+characters files=367 applied=367 pending=0 newest=2026_12_21_15_characters_bot_gather_incoming_drop.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ unit tests
+All tests passed (748632 assertions in 703 test cases)
+$ boot of 7b13f2757ac: Missing name 0, FATAL 0, ASSERT 0

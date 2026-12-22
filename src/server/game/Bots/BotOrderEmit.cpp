@@ -54,7 +54,7 @@ namespace BotOrder
                 case OrderKind::Kick:
                     event.UInt("caster_guid", order.Target.GetCounter()).UInt("caster_entry", order.TargetEntry)
                         .UInt("cast_id", order.Kick.CastId.GetCounter()).UInt("kick_spell", order.Kick.KickSpell)
-                        .UInt("rank", order.Kick.Priority).UInt("ordinal", order.Kick.Ordinal).Bool("step_in", order.Kick.StepIn)
+                        .UInt("rank", order.Kick.Priority).Real("cost", order.Kick.Cost).UInt("ordinal", order.Kick.Ordinal).Bool("step_in", order.Kick.StepIn)
                         .Int("due_in_ms", Diff(order.Kick.DueMs, order.StateMs)).Int("end_in_ms", Diff(order.Kick.EndMs, order.StateMs));
                     break;
                 case OrderKind::Tactic:
@@ -86,6 +86,8 @@ namespace BotOrder
                         .Str("role", order.Soak.Marked ? "marked" : "soaker").UInt("rank", order.Soak.Rank)
                         .UInt("planned", order.Soak.Planned).Real("radius", order.Soak.Radius)
                         .Real("distance", order.Soak.DistanceYd).Int("land_in_ms", Diff(order.Soak.LandMs, order.StateMs));
+                    if (order.Soak.HitLossPct > 0.0f)
+                        event.UInt("hit_in_ms", order.Soak.HitInMs).Real("hit_loss_pct", order.Soak.HitLossPct).Real("lowest_pct", order.Soak.LowestPct);
                     break;
                 case OrderKind::WalkOut:
                 case OrderKind::Stand:
@@ -159,6 +161,33 @@ namespace BotOrder
                         .UInt("try", order.Boon.Try).UInt("lacking", order.Boon.Lacking)
                         .Real("spot_x", order.Boon.X).Real("spot_y", order.Boon.Y);
                     break;
+                case OrderKind::Gate:
+                    event.Str("step", GateStepName(order.Gate.Step)).UInt("boss", order.Gate.BossEntry)
+                        .Str("use_type", order.Gate.UseType == 1 ? "gameobject" : "creature")
+                        .UInt("spawn", order.Gate.SpawnKey & 0xFFFFFFFFFFFFFFull).UInt("world_state", order.Gate.WsId)
+                        .Real("spot_x", order.Gate.X).Real("spot_y", order.Gate.Y).Int("age_ms", Diff(order.StateMs, order.IssuedMs))
+                        .Bool("errand", order.Gate.Errand);
+                    break;
+                case OrderKind::Hold:
+                    event.Str("asker", order.Hold.Asker).UInt("need_ms", order.Hold.NeedMs).UInt("bound_ms", order.Hold.BoundMs)
+                        .Int("left_ms", order.Hold.UntilMs ? Diff(order.Hold.UntilMs, order.StateMs) : 0)
+                        .Real("spot_x", order.Hold.X).Real("spot_y", order.Hold.Y).Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
+                case OrderKind::Pull:
+                    event.Str("picker", order.Pull.Picker).UInt("pull_n", order.Pull.PullN).UInt("pack", order.Pull.Pack)
+                        .UInt("route_pull", order.Pull.RoutePull).Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
+                case OrderKind::Forces:
+                    event.UInt("route_pull", order.Forces.Pull).UInt("into", order.Forces.Into).UInt("before", order.Forces.Before)
+                        .UInt("boss", order.Forces.Boss).UInt("forces", order.Forces.Forces).UInt("creatures", order.Forces.Creatures)
+                        .UInt("missing", order.Forces.Missing).Real("way_s", order.Forces.WaySec).Real("fight_s", order.Forces.FightSec)
+                        .Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
+                case OrderKind::PullChain:
+                    event.Str("step", ChainStepName(order.Chain.Step)).UInt("chain", order.Chain.ChainId)
+                        .Real("spot_x", order.Chain.X).Real("spot_y", order.Chain.Y).Bool("at_point", order.Chain.AtPoint)
+                        .Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
                 case OrderKind::PullWalk:
                     event.UInt("pull_n", order.Walk.PullN).UInt("leg", order.Walk.Leg).UInt("legs", order.Walk.Legs)
                         .UInt("waypoints_n", order.Walk.Waypoints.size()).UInt("reached", order.Walk.Next)
@@ -169,6 +198,23 @@ namespace BotOrder
                         .Real("spot_x", order.Recovery.X).Real("spot_y", order.Recovery.Y).Real("spot_z", order.Recovery.Z)
                         .UInt("route_at", order.Recovery.RouteAt).UInt("route_goal", order.Recovery.RouteGoal)
                         .UInt("route_points", order.Recovery.RouteSize).Str("detail", order.Recovery.Detail);
+                    break;
+                case OrderKind::Prep:
+                    event.Str("step", PrepStepName(order.Prep.Step)).Str("detail", order.Prep.Detail).UInt("item", order.Prep.Item)
+                        .Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
+                case OrderKind::Shelter:
+                    event.Int("shelter", order.Shelter.Index).UInt("place", order.Shelter.Place).UInt("cycle", order.Shelter.Cycle)
+                        .Str("via", order.Shelter.Via).Real("spot_x", order.Shelter.X).Real("spot_y", order.Shelter.Y)
+                        .Real("spot_z", order.Shelter.Z).Real("path_yd", order.Shelter.PathYd).UInt("eta_ms", order.Shelter.EtaMs)
+                        .Bool("arrived", order.Shelter.Arrived).Bool("wait", order.Shelter.Wait).Bool("round", order.Shelter.HasLeg);
+                    break;
+                case OrderKind::Cross:
+                    event.Str("step", CrossStepName(order.Cross.Step)).UInt("link", order.Cross.LinkId).Str("link_kind", order.Cross.LinkKind)
+                        .Str("asker", order.Cross.Asker).UInt("use_entry", order.TargetEntry)
+                        .Real("near_x", order.Cross.NearX).Real("near_y", order.Cross.NearY).Real("near_z", order.Cross.NearZ)
+                        .Real("far_x", order.Cross.FarX).Real("far_y", order.Cross.FarY).Real("far_z", order.Cross.FarZ)
+                        .Bool("chain", order.Cross.Chain).Int("age_ms", Diff(order.StateMs, order.IssuedMs));
                     break;
             }
             event.Emit();

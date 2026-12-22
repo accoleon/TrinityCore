@@ -1,0 +1,24 @@
+
+Feral (references at attack power 3983), k damage a second: reference lower quarter / median curve [spread] / upper quarter | ours, median curve [spread] | ours / reference
+  0-10 s: reference exponent 1.31 over 168 windows of 24 fights; ours 0.82 over 139
+     5 creatures:   158 /   247 [215-355] /   396 |   421 [388-445] | 1.71
+     8 creatures:   292 /   457 [419-538] /   732 |   618 [575-737] | 1.35
+    11 creatures:   442 /   692 [646-786] /  1109 |   801 [716-1095] | 1.16
+    17 creatures:   780 /  1222 [1062-1489] /  1959 |  1143 [981-1887] (beyond our largest, 13) | 0.94
+  10-40 s: reference exponent 0.86 over 159 windows of 24 fights; ours 0.93 over 83
+     5 creatures:   459 /   576 [532-624] /   690 |   584 [548-635] | 1.01
+     8 creatures:   688 /   863 [823-886] /  1035 |   903 [843-960] | 1.05
+    11 creatures:   905 /  1136 [1067-1174] /  1362 |  1213 [1083-1317] | 1.07
+    17 creatures:  1318 /  1654 [1508-1773] /  1982 |  1816 [1520-2095] (beyond our largest, 15) | 1.10
+
+Outlaw (references at attack power 3902), k damage a second: reference lower quarter / median curve [spread] / upper quarter | ours, median curve [spread] | ours / reference
+  0-10 s: reference exponent 0.41 over 167 windows of 22 fights; ours -0.04 over 148
+     5 creatures:   327 /   461 [406-511] /   629 |   428 [400-459] | 0.93
+     8 creatures:   396 /   559 [522-610] /   763 |   420 [400-544] | 0.75
+    11 creatures:   452 /   638 [602-707] /   870 |   415 [365-628] | 0.65
+    17 creatures:   541 /   763 [709-935] /  1041 |   408 [326-783] (beyond our largest, 16) | 0.53
+  10-40 s: reference exponent 0.38 over 160 windows of 22 fights; ours 0.53 over 89
+     5 creatures:   480 /   586 [553-637] /   693 |   534 [499-558] | 0.91
+     8 creatures:   573 /   700 [672-730] /   827 |   686 [631-763] | 0.98
+    11 creatures:   646 /   788 [766-809] /   931 |   813 [750-983] | 1.03
+    17 creatures:   760 /   928 [893-970] /  1097 |  1026 [890-1388] (beyond our largest, 15) | 1.11

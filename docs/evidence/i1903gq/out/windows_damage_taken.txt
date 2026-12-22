@@ -1,0 +1,24 @@
+log +25        n  17 shields 0.25 max hp | barrier on the member 35%: 0.39 there, 0.18 without | window begins within 22 s of a use 41%
+log +24        n  13 shields 0.19 max hp | barrier on the member 46%: 0.39 there, 0.02 without | window begins within 22 s of a use 54%
+log +23        n  15 shields 0.22 max hp | barrier on the member 40%: 0.47 there, 0.04 without | window begins within 22 s of a use 53%
+log +22        n  13 shields 0.10 max hp | barrier on the member 23%: 0.15 there, 0.08 without | window begins within 22 s of a use 23%
+log +21        n  16 shields 0.22 max hp | barrier on the member 25%: 0.50 there, 0.13 without | window begins within 22 s of a use 25%
+logs 23-25     n  45 shields 0.22 max hp | barrier on the member 40%: 0.42 there, 0.09 without | window begins within 22 s of a use 49%
+logs 21-25     n  74 shields 0.20 max hp | barrier on the member 34%: 0.40 there, 0.10 without | window begins within 22 s of a use 39%
+ours +24       n 124 shields 0.13 max hp | barrier on the member 23%: 0.43 there, 0.04 without | window begins within 22 s of a use 32%
+ours +20       n 135 shields 0.11 max hp | barrier on the member 28%: 0.29 there, 0.04 without | window begins within 22 s of a use 38%
+L DeathKnight- n   7 shields 0.38 max hp | barrier on the member 29%: 0.50 there, 0.33 without | window begins within 22 s of a use 29%
+L DemonHunter- n   3 shields 0.11 max hp | barrier on the member 0%: 0.00 there, 0.11 without | window begins within 22 s of a use 0%
+L Druid-Feral  n   2 shields 0.22 max hp | barrier on the member 50%: 0.45 there, 0.00 without | window begins within 22 s of a use 50%
+L Paladin-Holy n   5 shields 0.33 max hp | barrier on the member 60%: 0.49 there, 0.10 without | window begins within 22 s of a use 60%
+L Rogue-Outlaw n   1 shields 0.46 max hp | barrier on the member 100%: 0.46 there, 0.00 without | window begins within 22 s of a use 100%
+L Rogue-Subtle n  10 shields 0.27 max hp | barrier on the member 30%: 0.43 there, 0.20 without | window begins within 22 s of a use 30%
+L Shaman-Eleme n   9 shields 0.17 max hp | barrier on the member 22%: 0.46 there, 0.09 without | window begins within 22 s of a use 33%
+L Shaman-Resto n  13 shields 0.13 max hp | barrier on the member 38%: 0.28 there, 0.04 without | window begins within 22 s of a use 46%
+L Warrior-Arms n  24 shields 0.14 max hp | barrier on the member 33%: 0.37 there, 0.02 without | window begins within 22 s of a use 42%
+O Arms         n  26 shields 0.19 max hp | barrier on the member 19%: 0.63 there, 0.08 without | window begins within 22 s of a use 46%
+O Feral        n  36 shields 0.09 max hp | barrier on the member 19%: 0.33 there, 0.04 without | window begins within 22 s of a use 28%
+O Outlaw       n  27 shields 0.15 max hp | barrier on the member 19%: 0.59 there, 0.05 without | window begins within 22 s of a use 26%
+O Resto        n  35 shields 0.12 max hp | barrier on the member 31%: 0.33 there, 0.02 without | window begins within 22 s of a use 31%
+logs 21-25 barrier up [('Soulcoil Barrier', 6077), ('Holy Bulwark+Soulcoil Barrier', 905), ('Frost Shield+Soulcoil Barrier', 864), ('Saved by the Light+Soulcoil Barrier', 671), ('Exhilarating Execution+Beacon of the Savior+Soulcoil Barrier', 315), ('Exhilarating Execution+Soulcoil Barrier', 299), ('Rune of Void-Tainted Shell+Soulcoil Barrier', 258), ('Beacon of the Savior+Soulcoil Barrier', 237), ('none', 215), ('Rune of Void-Tainted Shell', 109), ('Holy Bulwark+Beacon of the Savior+Soulcoil Barrier', 95), ('Wind Barrier+Rune of Void-Tainted Shell', 76)]
+logs 21-25 no barrier [('Anti-Magic Shell+Frost Shield', 824), ('Frost Shield', 806), ('none', 684), ('Exhilarating Execution', 504), ('Saved by the Light', 343), ('Exhilarating Execution+Holy Bulwark', 286), ('Beacon of the Savior', 281), ('Anti-Magic Shell', 246), ('Wind Barrier', 243), ('Deflecting Dance', 231), ('Holy Bulwark', 142), ('Rune of Void-Tainted Shell', 120)]

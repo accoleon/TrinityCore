@@ -253,6 +253,11 @@ class TC_GAME_API Aura
         void SetDuration(int32 duration, bool withMods = false);
         void RefreshDuration(bool withMods = false);
         void RefreshTimers(bool resetPeriodicTimer);
+        /// \a duration under the caster's haste when SPELL_ATTR8_HASTE_AFFECTS_DURATION scales it: the tick count stays and the
+        /// length shrinks with the period. A channel's duration is hasted by WorldObject::ModSpellDurationTime instead.
+        int32 CalcHastedDuration(int32 duration, Unit const* caster) const;
+        /// \a newDuration as the last refresh leaves it: extended by the time the aura had left, or started at the next tick.
+        int32 CalcRefreshedDuration(int32 newDuration) const;
         bool IsExpired() const { return !GetDuration() && !m_dropEvent; }
         bool IsPermanent() const { return GetMaxDuration() == -1; }
 
@@ -439,6 +444,7 @@ class TC_GAME_API Aura
 
         int32 m_maxDuration;                                // Max aura duration
         int32 m_duration;                                   // Current time
+        int32 m_durationBeforeRefresh = 0;
         Trinity::Containers::FlatSet<AuraStackDropInfo> m_stackDropTimes;
         TimePoint m_lastAddedStackDrop;                     // drop time of the stacks added last (SetLastStackDuration moves them)
         std::vector<SpellPowerEntry const*> m_periodicCosts;// Periodic costs

@@ -37,9 +37,11 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "BotDefensiveAura.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
 #include <array>
+#include <limits>
 
 using namespace BotRotationDetail;
 
@@ -49,7 +51,7 @@ namespace
     /// healers' external rows: Pain Suppression, Ironbark, Life Cocoon, Blessing of Sacrifice, Guardian Spirit, Time
     /// Dilation, Blessing of Protection, Blessing of Spellwarding.
     constexpr std::array<uint32, 8> BOT_EXTERNAL_AURAS = { 33206, 102342, 116849, 6940, 47788, 357170, 1022, 204018 };
-    /// The tank walls whose aura, cast by the tank on itself, covers it, beside the spells of its own `self_deadly` rows:
+    /// The tank walls whose aura (`BotDefensiveAura::Of`), cast by the tank on itself, covers it, beside the spells of its own `self_deadly` rows:
     /// Shield Wall, Last Stand, Survival Instincts, Barkskin, Guardian of Ancient Kings, Ardent Defender, Icebound
     /// Fortitude, Vampiric Blood, Fortifying Brew, Metamorphosis, Fiery Brand.
     constexpr std::array<uint32, 11> BOT_TANK_WALLS = { 871, 12975, 61336, 22812, 86659, 31850, 48792, 55233, 115203, 187827, 204021 };
@@ -117,7 +119,7 @@ namespace
         Cover cover;
         auto const consider = [&](uint32 spell, bool own)
         {
-            for (auto [itr, end] = member->GetAppliedAuras().equal_range(spell); itr != end; ++itr)
+            for (auto [itr, end] = member->GetAppliedAuras().equal_range(BotDefensiveAura::Of(spell)); itr != end; ++itr)
             {
                 Aura const* const aura = itr->second->GetBase();
                 if (own && aura->GetCasterGUID() != member->GetGUID())
@@ -157,7 +159,7 @@ namespace
     {
         if (!info)
             return BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
-        uint32 recovery = std::max<uint32>(info->RecoveryTime, info->CategoryRecoveryTime);
+        uint32 recovery = BotRotationDetail::ModifiedCooldownMs(info, bot);
         if (info->ChargeCategoryId)
             if (int32 const charge = bot->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId); charge > 0)
                 recovery = std::max<uint32>(recovery, uint32(charge));
@@ -195,6 +197,27 @@ namespace BotRotationDetail
     uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs)
     {
         return CoverOf(member, false, {}, {}, nowMs).EndMs;
+    }
+
+    uint32 ModifiedCooldownMs(SpellInfo const* info, Player const* bot)
+    {
+        int32 cooldown = int32(info->RecoveryTime), category = int32(info->CategoryRecoveryTime);
+        if (cooldown > 0)
+            bot->ApplySpellMod(info, SpellModOp::Cooldown, cooldown);
+        if (category > 0 && !info->HasAttribute(SPELL_ATTR6_NO_CATEGORY_COOLDOWN_MODS))
+            bot->ApplySpellMod(info, SpellModOp::Cooldown, category);
+        return uint32(std::max({ cooldown, category, 0 }));
+    }
+
+    uint32 ReadyInMs(Player const* player, SpellInfo const* info)
+    {
+        SpellHistory const* const history = player->GetSpellHistory();
+        if (history->IsReady(info))
+            return 0;
+        int64 left = std::chrono::duration_cast<Milliseconds>(history->GetRemainingCooldown(info)).count();
+        if (info->ChargeCategoryId)
+            left = std::max<int64>(left, std::chrono::duration_cast<Milliseconds>(history->GetNextChargeRemaining(info->ChargeCategoryId)).count());
+        return uint32(std::clamp<int64>(left, 1, std::numeric_limits<int32>::max()));
     }
 
     uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot) { return RecoveryMsOf(info, bot); }
@@ -275,9 +298,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     external.Spell = row.Spell;
                     external.SelfOk = row.SelfOk;
                     external.RecoveryMs = RecoveryMsOf(info, member);
-                    if (!member->GetSpellHistory()->IsReady(info))
-                        external.ReadyInMs = uint32(std::max<int64>(1,
-                            std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+                    external.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
                     reach = std::max(reach, ReachOf(info, member));
                     agent.Externals.push_back(external);
                 }
@@ -326,7 +347,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     if (!member.AskedMs)
                         if (auto const hits = controller.CooldownBoard().TankHits.find(groupGuid); hits != controller.CooldownBoard().TankHits.end())
                             for (BotCooldownBoard::TankHit const& hit : hits->second)
-                                if (hit.Member == member.Guid && !BotExternalPlan::After(hit.LandMs, now + 2000) && !BotExternalPlan::After(now, hit.LandMs + 500))
+                                if (hit.AskExternal && hit.Member == member.Guid && !BotExternalPlan::After(hit.LandMs, now + 2000) && !BotExternalPlan::After(now, hit.LandMs + 500))
                                     member.AskedMs = now;
                 }
                 snapshot.Members.push_back(std::move(member));
@@ -499,8 +520,7 @@ void BotRotationMgr::ExternalsOf(Player* member, std::vector<std::tuple<uint32, 
         if (!info || !member->HasSpell(row.Spell))
             continue;
         uint32 readyIn = 0;
-        if (!member->GetSpellHistory()->IsReady(info))
-            readyIn = uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+        readyIn = BotRotationDetail::ReadyInMs(member, info);
         out.emplace_back(row.Spell, RecoveryMsOf(info, member), readyIn);
     }
 }

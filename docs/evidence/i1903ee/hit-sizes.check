@@ -1,0 +1,5 @@
+# rows of the hit-size migration, Mythic (23) and Mythic Keystone (8)
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE DifficultyID IN (8,23) AND ((Entry IN (241808,244889,245855) AND ABS(DamageModifier-4)<0.001) OR (Entry IN (241813,241814,241816,245752,241876,241911,245190,245143) AND ABS(DamageModifier-2.4)<0.001) OR (Entry IN (241812,241869,244100) AND ABS(DamageModifier-5.6)<0.001) OR (Entry=241809 AND ABS(DamageModifier-1.2)<0.001) OR (Entry=241872 AND ABS(DamageModifier-3.2)<0.001) OR (Entry=241874 AND ABS(DamageModifier-1.6)<0.001) OR (Entry IN (245139,245148) AND ABS(DamageModifier-2)<0.001) OR (Entry=245146 AND ABS(DamageModifier-2.8)<0.001) OR (Entry=246404 AND ABS(DamageModifier-6.4)<0.001))" == 42
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=241812 AND BaseAttackTime=2000 AND flags_extra & 0x800" == 1
+db world "SELECT COUNT(*) FROM spell_custom_attr WHERE entry IN (1234681,1235125,1235405,1246957) AND attributes & 0x8000" == 4
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_15_world_den_of_nalorakk_hit_sizes.sql' AND state='RELEASED'" == 1

@@ -1,0 +1,11 @@
+$ (cd docs/evidence/i1903eg; python3 split.py r20.sqlite 50)
+| party | ends | span s | in combat | wipe | key start | walk to pack | patrol in way | pull stands | loot window | dead | top-up | healer hold | incense | offering walk | offering click | regroup | no decision | pulls | yd walked |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ta | boss | 691 | 0.73 | 0 | 16 | 35 | 0 | 0 | 4 | 0 | 0 | 24 | 0 | 90 | 19 | 0 | 0 | 9 | 296 |
+| tb | boss | 947 | 0.76 | 37 | 16 | 31 | 0 | 0 | 4 | 0 | 3 | 13 | 8 | 96 | 23 | 0 | 0 | 9 | 260 |
+| tc | boss | 1093 | 0.75 | 45 | 18 | 34 | 9 | 4 | 4 | 7 | 6 | 35 | 39 | 42 | 31 | 1 | 0 | 12 | 298 |
+| td | boss | 869 | 0.72 | 24 | 19 | 63 | 0 | 16 | 3 | 0 | 3 | 79 | 19 | 17 | 3 | 0 | 0 | 13 | 433 |
+| te | boss | 910 | 0.72 | 0 | 18 | 22 | 0 | 0 | 8 | 3 | 27 | 108 | 3 | 48 | 20 | 0 | 0 | 12 | 241 |
+| tf | boss | 615 | 0.75 | 0 | 19 | 21 | 0 | 2 | 7 | 1 | 9 | 45 | 0 | 50 | 1 | 0 | 0 | 10 | 157 |
+| mean | | 854 | 0.74 | 18 | 18 | 34 | 2 | 4 | 5 | 2 | 8 | 51 | 12 | 57 | 16 | 0 | 0 | 11 | 281 |
+exit 0

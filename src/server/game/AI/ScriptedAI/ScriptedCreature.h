@@ -327,6 +327,16 @@ struct TC_GAME_API ScriptedCastTimeline
                                         // lands SpellId's cast time after Due, and Kind names its targets
         bool HeldByCasts = false;       // Due counts ticks the script runs only while it is not casting (an EventMap
                                         // behind a casting check): every cast before it pushes it back by its length
+        bool DuringCasts = false;       // the script starts it while the creature casts or channels (a throw of its own channel's
+                                        // tick): neither the cast in progress nor the casts before it hold it
+        ObjectGuid Unit;                // the one unit the hit lands on when the script already knows it (a mark's bearer): Kind is not read
+        uint32 Hits = 1;                // the hits, the first FirstHit after the cast ends, then one every HitInterval
+        Milliseconds FirstHit = 0ms;
+        Milliseconds HitInterval = 0ms;
+        float DamageShare = 1.0f;       // the share of the hit left by what the script gives the players before it lands
+                                        // (a barrier): read with the hit's spell data, not with its learned damage
+        uint32 Targets = 1;             // Kind Random: how many different players the cast hits at once
+        Milliseconds Every = 0ms;       // the cast comes back this long after Due, for as long as the creature lives (0: not known)
     };
     virtual void GetUpcomingCasts(std::vector<UpcomingCast>& out) const = 0;
     virtual ~ScriptedCastTimeline() = default;

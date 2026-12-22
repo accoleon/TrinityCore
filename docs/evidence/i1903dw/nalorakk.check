@@ -1,0 +1,6 @@
+# Nine Mythic pulls of den-nalorakk-mythic-nine.stage, one pull each. Not run.
+# Nine pulls: 18 slashes is the 2-per-pull limit of README.md.
+log "Spectral Slash 1255577 on" <= 18
+log "Demoralizing Scream 1262253" == 0
+log "Fury of the War God channel ends \(last Echo resolved" >= 9
+log "[1-9][0-9]* still charging" == 0

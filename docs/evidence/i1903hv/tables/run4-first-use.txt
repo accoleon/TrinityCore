@@ -1,0 +1,24 @@
+wa off 1 kill | last kill 48 s before; wipe to pull - | mana [] tank hp [100] | first use {'Incarn': 0, 'Avatar': 1, 'Bladestorm': 4, 'AR': 5, 'KSpree': 6, 'HTT': 48, '1277933': 48, 'Niuzao': 61, 'BlackOx': 77, 'Rally': 101, 'ToD': 244}
+     trinkets 0-40 s [0, 0] | damage potions [('Bre', 24)] | heal potions [('Res', 56), ('Arm', 77), ('Fer', 98), ('Out', 98)] | stands 0-60 s {'cone_stand': 6}
+wb on 1 wipe | last kill 13 s before; wipe to pull - | mana [] tank hp [100] | first use {'Niuzao': 0, 'AR': 2, 'KSpree': 3, 'Incarn': 8, 'BlackOx': 10, 'Avatar': 19, 'Bladestorm': 19, 'KIR': 39, 'HTT': 47, 'Rally': 100, '1277933': 130}
+     trinkets 0-40 s [1, 9] | damage potions [('Bre', 172)] | heal potions [('Fer', 36), ('Res', 89), ('Arm', 98), ('Out', 210), ('Bre', 247)] | stands 0-60 s {'cone_stand': 8}
+wb on 2 wipe | last kill 48 s before; wipe to pull 169 | mana [] tank hp [100] | first use {'Incarn': 0, 'Niuzao': 0, 'AR': 0, 'Bladestorm': 4, 'BlackOx': 6, 'KSpree': 9, 'Avatar': 27, 'HTT': 59, 'KIR': 72, '1277933': 108, 'Rally': 170}
+     trinkets 0-40 s [0, 0, 1] | damage potions [] | heal potions [('Arm', 58), ('Fer', 59), ('Out', 232), ('Bre', 234)] | stands 0-60 s {'cone_stand': 5}
+wb on 3 wipe | last kill 369 s before; wipe to pull 79 | mana [] tank hp [100] | first use {'Niuzao': 0, 'AR': 0, 'Incarn': 0, 'Avatar': 1, 'KSpree': 1, '1277933': 4, 'Bladestorm': 4, 'BlackOx': 6, 'HTT': 48, 'Rally': 79, 'KIR': 101}
+     trinkets 0-40 s [1, 1] | damage potions [] | heal potions [] | stands 0-60 s {'cone_stand': 5}
+wc off 1 kill | last kill 38 s before; wipe to pull - | mana [] tank hp [100] | first use {'Avatar': 1, 'Incarn': 4, 'BlackOx': 7, 'HTT': 7, 'Bladestorm': 18, 'AR': 32, 'KSpree': 32, 'Niuzao': 36, '1277933': 162, 'Rally': 208, 'ToD': 230}
+     trinkets 0-40 s [4, 4] | damage potions [('Bre', 75)] | heal potions [('Fer', 95), ('Arm', 114), ('Res', 129), ('Out', 211)] | stands 0-60 s {'cone_stand': 6}
+wd on 1 wipe | last kill 75 s before; wipe to pull - | mana [] tank hp [100] | first use {'Niuzao': 0, 'AR': 0, 'Incarn': 0, 'Avatar': 1, 'KSpree': 1, 'BlackOx': 4, 'Bladestorm': 4, 'KIR': 46, 'HTT': 48, 'Rally': 99, '1277933': 107, 'ToD': 228}
+     trinkets 0-40 s [1, 1] | damage potions [('Res', 0), ('Bre', 238)] | heal potions [('Res', 89), ('Fer', 117), ('Arm', 195), ('Out', 211), ('Bre', 250)] | stands 0-60 s {'cone_stand': 6}
+wd on 2 wipe | last kill 50 s before; wipe to pull 172 | mana [] tank hp [100] | first use {'Niuzao': 0, 'AR': 0, 'Incarn': 0, 'Avatar': 1, 'KSpree': 1, 'BlackOx': 4, 'Bladestorm': 4, 'HTT': 48, 'Rally': 97, '1277933': 113, 'KIR': 184}
+     trinkets 0-40 s [1, 1] | damage potions [] | heal potions [('Fer', 157), ('Out', 213), ('Bre', 247)] | stands 0-60 s {'cone_stand': 6}
+wd on 3 wipe | last kill 387 s before; wipe to pull 87 | mana [] tank hp [100] | first use {'AR': 0, 'Niuzao': 0, 'Incarn': 0, 'Avatar': 1, 'KSpree': 1, '1277933': 3, 'Bladestorm': 4, 'BlackOx': 14, 'HTT': 49, 'Rally': 96, 'KIR': 188}
+     trinkets 0-40 s [0, 1, 1] | damage potions [] | heal potions [] | stands 0-60 s {'cone_stand': 5}
+we off 1 kill | last kill 49 s before; wipe to pull - | mana [] tank hp [100] | first use {'AR': 0, 'Incarn': 0, 'KSpree': 1, 'Avatar': 1, 'Bladestorm': 4, 'BlackOx': 4, 'HTT': 47, '1277933': 50, 'Niuzao': 58, 'Rally': 99, 'KIR': 105, 'ToD': 261}
+     trinkets 0-40 s [1] | damage potions [('Bre', 47)] | heal potions [('Res', 74), ('Fer', 98), ('Arm', 250), ('Bre', 251), ('Out', 252)] | stands 0-60 s {'cone_stand': 4}
+wf on 1 wipe | last kill 47 s before; wipe to pull - | mana [] tank hp [100] | first use {'Niuzao': 2, 'Avatar': 3, 'HTT': 7, 'Bladestorm': 10, 'AR': 12, 'KSpree': 12, 'KIR': 23, 'Incarn': 30, 'BlackOx': 75, 'Rally': 90, '1277933': 126}
+     trinkets 0-40 s [31] | damage potions [('Bre', 89)] | heal potions [('Fer', 90), ('Out', 238), ('Res', 238), ('Bre', 288)] | stands 0-60 s {'cone_stand': 8}
+wf on 2 wipe | last kill 415 s before; wipe to pull 78 | mana [] tank hp [100] | first use {'AR': 0, 'Niuzao': 0, 'Incarn': 1, 'Avatar': 1, 'KSpree': 1, '1277933': 4, 'Bladestorm': 4, 'KIR': 31, 'HTT': 48, 'BlackOx': 73, 'Rally': 211, 'ToD': 230}
+     trinkets 0-40 s [0, 1, 1] | damage potions [] | heal potions [('Res', 36), ('Fer', 99), ('Arm', 253)] | stands 0-60 s {'cone_stand': 5}
+wf on 3 wipe | last kill 780 s before; wipe to pull 76 | mana [] tank hp [100] | first use {'Niuzao': 0, 'AR': 0, 'Incarn': 1, 'Avatar': 1, 'KSpree': 1, 'BlackOx': 3, '1277933': 4, 'Bladestorm': 4, 'HTT': 48, 'Rally': 100, 'KIR': 153, 'ToD': 244}
+     trinkets 0-40 s [1, 1] | damage potions [] | heal potions [('Fer', 116), ('Arm', 211), ('Out', 235)] | stands 0-60 s {'cone_stand': 6}

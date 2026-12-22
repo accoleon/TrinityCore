@@ -1,0 +1,11 @@
+ref all Tender {'int->next begin': (538, 5.17, 5.65, 6.19), 'begin->next begin': (538, 6.09, 7.28, 7.64)}
+   kicked at 0 0.5 n 25 median begin->next 6.07
+   kicked at 0.5 1 n 143 median begin->next 6.08
+   kicked at 1 1.5 n 162 median begin->next 7.28
+   kicked at 1.5 2.5 n 185 median begin->next 7.3
+ours Tender {'int->next begin': (1673, 5.0, 5.01, 5.01), 'begin->next begin': (1673, 5.07, 5.17, 6.08)}
+   kicked at 0 0.5 n 1381 median begin->next 5.14
+   kicked at 0.5 1 n 91 median begin->next 5.79
+   kicked at 1 1.5 n 76 median begin->next 6.28
+   kicked at 1.5 2.5 n 103 median begin->next 6.84
+another kickable cast begins within 1 s: ref+18 (515, 58, 0.11) ours (2436, 220, 0.09)

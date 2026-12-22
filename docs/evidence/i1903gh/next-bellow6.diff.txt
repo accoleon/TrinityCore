@@ -1,0 +1,145 @@
+diff --git a/src/server/game/Bots/BotCooldownPlanner.cpp b/src/server/game/Bots/BotCooldownPlanner.cpp
+index ae001ee6b18..a332fe6d787 100644
+--- a/src/server/game/Bots/BotCooldownPlanner.cpp
++++ b/src/server/game/Bots/BotCooldownPlanner.cpp
+@@ -371,6 +371,15 @@ namespace BotCooldownPlan
+         return std::nullopt;
+     }
+ 
++    bool AnsweredByPlan(std::vector<PlanEntry> const& sequence, uint32 startMs, uint32 sameEventMs)
++    {
++        return std::any_of(sequence.begin(), sequence.end(), [&](PlanEntry const& entry)
++        {
++            return entry.Status != PlanStatus::Replanned && entry.Status != PlanStatus::Cancelled
++                && std::abs(Diff(entry.Row.StartMs, startMs)) <= int64(sameEventMs);
++        });
++    }
++
+     bool ReactiveHeld(std::vector<std::pair<uint32, uint32>> const& fresh, float lowPct, float dieNowPct, uint32 nowMs)
+     {
+         return lowPct > dieNowPct && std::any_of(fresh.begin(), fresh.end(), [&](std::pair<uint32, uint32> const& span) { return After(span.second, nowMs); });
+diff --git a/src/server/game/Bots/BotCooldownPlanner.h b/src/server/game/Bots/BotCooldownPlanner.h
+index 5e1c52eb750..248c3100cb5 100644
+--- a/src/server/game/Bots/BotCooldownPlanner.h
++++ b/src/server/game/Bots/BotCooldownPlanner.h
+@@ -309,6 +309,11 @@ namespace BotCooldownPlan
+     /// row's order is due (`StartMs - leadMs`). A cooldown the bot holds no planned row of is free.
+     bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
+ 
++    /// Whether an open window at \a startMs is an event a row of the plan answers, or has answered: a row
++    /// within \a sameEventMs of it, whatever its spell. A boss that takes one of several spells for an event may cast another one than
++    /// the plan read.
++    bool AnsweredByPlan(std::vector<PlanEntry> const& sequence, uint32 startMs, uint32 sameEventMs);
++
+     /// A raid cooldown cast this long after its window's start still serves it: the hit has landed, what follows it has not.
+     constexpr uint32 ServeLateMs = 1000;
+ 
+diff --git a/src/server/game/Bots/BotRotationMgr.h b/src/server/game/Bots/BotRotationMgr.h
+index e7db23b06ff..1777dc7b65a 100644
+--- a/src/server/game/Bots/BotRotationMgr.h
++++ b/src/server/game/Bots/BotRotationMgr.h
+@@ -1000,6 +1000,8 @@ public:
+     /// gone, % of its maximum health, and the lowest health % it is left with, the party's healing counted.
+     struct AuraLoss { float LossPct = 0.0f; float LowestPct = 100.0f; };
+     AuraLoss AuraLossOf(Player* bot, uint32 dispelType = 0) const;
++    /// Whether a known hit, or the periodic damage already on \a member, takes health from it: low health alone kills nobody.
++    bool LossAhead(Player* member) const;
+     /// Milliseconds until the next raid damage window of a boss \a bot's party fights lands (the pending boss events the
+     /// raid cooldown plan reads; the event is gone once its cast began), -1 with none pending. A window that lands in the
+     /// pull's opening reads -1: the party meets it at full health with its personal defensives ready.
+diff --git a/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp b/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp
+index 36af5c4aa6e..352e7c71197 100644
+--- a/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp
++++ b/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp
+@@ -189,11 +189,12 @@ namespace
+         return chosen ? players[*chosen] : anchor;
+     }
+ 
+-    /// Whether a living member of \a group stands at or under `BOT_COOLDOWN_DIE_NOW_PCT`.
++    /// Whether a living member of \a group stands at or under `BOT_COOLDOWN_DIE_NOW_PCT` with a loss ahead of it.
+     bool MemberDiesNow(Group const* group)
+     {
+         for (GroupReference const& reference : group->GetMembers())
+-            if (Player const* const member = reference.GetSource(); member && member->IsAlive() && member->GetHealthPct() <= BOT_COOLDOWN_DIE_NOW_PCT)
++            if (Player* const member = reference.GetSource(); member && member->IsAlive() && member->GetHealthPct() <= BOT_COOLDOWN_DIE_NOW_PCT
++                && sBotRotationMgr->LossAhead(member))
+                 return true;
+         return false;
+     }
+@@ -633,12 +634,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map*
+                 {
+                     // A window the sequence plan holds is answered by its planned order.
+                     auto const& sequence = cooldowns.Sequence[groupGuid];
+-                    if (std::any_of(sequence.begin(), sequence.end(), [&](BotCooldownPlan::PlanEntry const& entry)
+-                        {
+-                            return entry.Status != BotCooldownPlan::PlanStatus::Replanned && entry.Status != BotCooldownPlan::PlanStatus::Cancelled
+-                                && entry.Row.DriverSpell == open.CastSpell
+-                                && std::abs(BotCooldownPlan::Diff(entry.Row.StartMs, open.StartMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
+-                        }))
++                    if (BotCooldownPlan::AnsweredByPlan(sequence, open.StartMs, BOT_COOLDOWN_PLAN_SAME_EVENT_MS))
+                         continue;
+                     // A window met at full health takes no raid cooldown.
+                     if (auto const spans = cooldowns.FreshSpans.find(groupGuid); spans != cooldowns.FreshSpans.end()
+@@ -680,7 +676,10 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map*
+                         pct += member->GetHealthPct();
+                         hp += float(member->GetHealth());
+                         max += float(member->GetMaxHealth());
+-                        health.LowPct = std::min(health.LowPct, member->GetHealthPct());
++                        // A member at or under the floor with nothing to come does not die now.
++                        float const lowPct = member->GetHealthPct();
++                        health.LowPct = std::min(health.LowPct, lowPct > BOT_COOLDOWN_DIE_NOW_PCT || LossAhead(member) ? lowPct
++                            : BOT_COOLDOWN_DIE_NOW_PCT + 1.0f);
+                     }
+                 if (alive)
+                 {
+@@ -1317,6 +1316,15 @@ void BotRotationMgr::RunCooldownOrders(Player* bot)
+         ai->SetGroupCooldownOrder(holdSpell);
+ }
+ 
++bool BotRotationMgr::LossAhead(Player* member) const
++{
++    float const nowPct = member->GetHealthPct();
++    if (AuraLossOf(member).LowestPct + 1.0f < nowPct)
++        return true;
++    BotTimeline::View const view = TimelineViewOf(member);
++    return view.Present && view.LowestPct + 1.0f < nowPct;
++}
++
+ bool BotRotationMgr::DefensiveHeldForWindow(Player* bot, uint32 spell) const
+ {
+     if (!spell || !bot->IsInCombat())
+@@ -1373,9 +1381,7 @@ bool BotRotationMgr::DefensiveHeldForWindow(Player* bot, uint32 spell) const
+     // expected throw, so a projection alone does not spend it on a member with more than half its health. Low health with no
+     // hit or periodic loss ahead of it is the healer's to raise, not the defensive's to guard.
+     float const dieNow = in.DieNowPct / 100.0f * in.MaxHealth;
+-    float const nowPct = bot->GetHealthPct();
+-    bool const lossAhead = auraPct + 1.0f < nowPct || (view.Present && view.LowestPct + 1.0f < nowPct);
+-    if ((!lossAhead || (in.Health > dieNow && (in.PresentLowest > dieNow || in.Health > 0.5f * in.MaxHealth)))
++    if ((!LossAhead(bot) || (in.Health > dieNow && (in.PresentLowest > dieNow || in.Health > 0.5f * in.MaxHealth)))
+         && BotDefensivePlan::KeptForFight(spell, FightPlanOf(bot, throws, turns, defensives, now), now, in.LeadMs))
+         return true;
+     return BotDefensivePlan::HeldForWindow(spell, defensives, std::move(windows), in);
+diff --git a/tests/game/BotCooldownSequence.cpp b/tests/game/BotCooldownSequence.cpp
+index 736a6423b56..49563d61c0d 100644
+--- a/tests/game/BotCooldownSequence.cpp
++++ b/tests/game/BotCooldownSequence.cpp
+@@ -635,3 +635,19 @@ TEST_CASE("Only the pull's first window is met at full health", "[botcooldownpla
+     CHECK(windows[1].Fresh);
+     CHECK_FALSE(windows[0].Fresh);
+ }
++
++TEST_CASE("An open window is answered by the plan's row of the same moment, whichever spell the boss took", "[botcooldownplan]")
++{
++    auto entry = [](uint32 startMs, BotCooldownPlan::PlanStatus status)
++    {
++        BotCooldownPlan::PlanEntry planned;
++        planned.Row.StartMs = startMs;
++        planned.Status = status;
++        return planned;
++    };
++    CHECK(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Planned) }, 89200, 5000));
++    CHECK(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Fired) }, 90100, 5000));      // served: no second one
++    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Fired) }, 129300, 5000));
++    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({ entry(89200, BotCooldownPlan::PlanStatus::Cancelled) }, 89200, 5000));
++    CHECK_FALSE(BotCooldownPlan::AnsweredByPlan({}, 89200, 5000));
++}

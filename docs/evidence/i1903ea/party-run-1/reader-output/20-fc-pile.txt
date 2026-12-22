@@ -1,0 +1,5 @@
+$ (cd docs/evidence/i1903fc; python3 pile_margin.py r20.sqlite:50)
+from the slam spot: first bone by 1.4 yd, second meat by 0.7 yd
+first pile, 10-40 s: 180 seconds of living tanks; bone 65%, meat 35% ; margin under 3 yd 54%
+second pile, 40-100 s: 360 seconds of living tanks; meat 68%, mushroom 32% ; margin under 3 yd 52%
+exit 0

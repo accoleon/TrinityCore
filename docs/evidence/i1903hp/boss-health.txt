@@ -1,0 +1,8 @@
+waves run 5
+{60: 'median 75.3 of 8 (72-79)', 120: 'median 53.1 of 7 (50-56)', 160: 'median 37.9 of 6 (35-42)', 200: 'median 23.3 of 6 (22-28)'}
+waves run 7
+{60: 'median 76.2 of 8 (71-78)', 120: 'median 54.0 of 7 (50-57)', 160: 'median 39.0 of 6 (35-42)', 200: 'median 26.9 of 4 (24-28)'}
+w3 run 4
+{60: 'median 75.3 of 8 (72-78)', 120: 'median 53.0 of 8 (50-55)', 160: 'median 38.9 of 7 (36-40)', 200: 'median 23.1 of 7 (21-26)'}
+w4 run 5
+{60: 'median 73.9 of 8 (70-78)', 120: 'median 51.0 of 8 (48-55)', 160: 'median 36.6 of 7 (36-40)', 200: 'median 21.3 of 7 (19-26)'}

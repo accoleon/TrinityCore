@@ -1,0 +1,6 @@
+$ python3 /tmp/ea1/rd20/i1903en/readers/party.py new
+new: 6 parties, combat 10553 s, of them the healer dead or not back yet 449 s (4.3%)
+trash: 8583 s | tank med 12 | farthest med 18 p90 42 | >35 15.0% | >40 11.0% | one below 80% >40 16.9% | busy 0.795
+boss: 1521 s | tank med 17 | farthest med 23 p90 36 | >35 10.7% | >40 6.0% | one below 80% >40 11.5% | busy 0.849
+use link hops timed out: {} | healer stand moves: {'trash out_of_range': 153, 'trash reach_margin': 44, 'boss reach_margin': 17, 'boss out_of_range': 22, 'trash lost_sight': 13, 'trash crowded': 4}
+exit 0

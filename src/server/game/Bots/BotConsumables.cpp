@@ -22,6 +22,7 @@
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "CreatureData.h"
+#include "DB2Stores.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "ObjectGuid.h"
@@ -92,6 +93,7 @@ char const* Name(Category category)
         case Category::DamagePotion: return "damage_potion";
         case Category::WellFed:     return "well_fed";
         case Category::AugmentRune: return "augment_rune";
+        case Category::WeaponOil:   return "weapon_oil";
         default:                    return "?";
     }
 }
@@ -127,6 +129,10 @@ uint32 Classify(ItemTemplate const* proto)
     SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
     if (!spell)
         return 0;
+
+    // A weapon oil or stone puts a temporary enchant on an equipped weapon, used before a pull.
+    if (spell->HasEffect(SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY))
+        return BIT(Category::WeaponOil);
 
     // A flask (consumable subclass 3) is a timed self buff of its own spell, used before a pull.
     if (proto->GetSubClass() == ITEM_SUBCLASS_FLASK)
@@ -206,6 +212,27 @@ uint32 Classify(ItemTemplate const* proto)
     return mask;
 }
 
+namespace
+{
+    // The first equipped weapon without a temporary enchant that \a oil (a SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY spell) fits.
+    Item* WeaponToOil(Player const* bot, SpellInfo const* oil)
+    {
+        for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
+        {
+            Item* const weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            if (!weapon || weapon->GetTemplate()->GetClass() != ITEM_CLASS_WEAPON || weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)
+                || !weapon->IsFitToSpellRequirements(oil))
+                continue;
+            for (SpellEffectInfo const& effect : oil->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY))
+                    if (SpellItemEnchantmentEntry const* const enchant = sSpellItemEnchantmentStore.LookupEntry(effect.MiscValue);
+                        enchant && int32(weapon->GetItemLevel(bot)) >= enchant->MinItemLevel)
+                        return weapon;
+        }
+        return nullptr;
+    }
+}
+
 uint64 Strength(ItemTemplate const* proto)
 {
     if (!proto)
@@ -231,14 +258,28 @@ uint32 Count(Player const* bot, Category category)
     return count;
 }
 
-UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId)
+namespace
+{
+    // Whether a damage potion's buff is on \a bot, whichever potion it was.
+    bool DamagePotionUp(Player const* bot)
+    {
+        for (auto const& [spellId, application] : bot->GetAppliedAuras())
+            if (uint32 const item = application->GetBase()->GetCastItemId())
+                if (Classify(sObjectMgr->GetItemTemplate(item)) & BIT(Category::DamagePotion))
+                    return true;
+        return false;
+    }
+}
+
+UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId, Choice choice)
 {
     // A damage potion's use would cancel the cast or channel in flight; it goes in between two casts.
     if (category == Category::DamagePotion && bot->IsNonMeleeSpellCast(false, false, true))
         return UseResult::Cooldown;
 
     Item* best = nullptr;
-    uint64 bestRank = 0;
+    std::pair<uint8, uint64> bestRank;
+    bool const potionUp = category == Category::DamagePotion && DamagePotionUp(bot);
     bool anyCooldown = false;
     bool anyAura = false;
     bool anySeat = false;
@@ -266,12 +307,12 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
             anyCooldown = true;
             return ItemSearchCallbackResult::Continue;
         }
-        if (bot->HasAura(spell))
+        if (category == Category::WeaponOil ? !WeaponToOil(bot, spellInfo) : potionUp || bot->HasAura(spell))
         {
             anyAura = true;
             return ItemSearchCallbackResult::Continue;
         }
-        uint64 const rank = Strength(proto);
+        std::pair<uint8, uint64> const rank(spell == choice.Prefer ? 2 : spell == choice.Avoid ? 0 : 1, Strength(proto));
         if (!best || rank > bestRank)
         {
             best = item;
@@ -311,7 +352,10 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     Spell* const cast = new Spell(bot, useInfo, TRIGGERED_NONE);
     cast->m_fromClient = true;
     cast->m_CastItem = best;
-    SpellCastResult const result = cast->prepare(SpellCastTargets());
+    SpellCastTargets targets;
+    if (category == Category::WeaponOil)
+        targets.SetItemTarget(WeaponToOil(bot, useInfo));
+    SpellCastResult const result = cast->prepare(targets);
     if (result != SPELL_CAST_OK)
     {
         if (FailedDue(bot, category))
@@ -464,7 +508,9 @@ namespace
             if (!proto || !(Classify(proto) & BIT(category)) || bot->CanUseItem(proto) != EQUIP_ERR_OK)
                 return ItemSearchCallbackResult::Continue;
             carries = true;
-            if (category == Category::WellFed ? HasWellFedAura(bot) : bot->HasAura(UseSpell(proto)))
+            uint32 const spell = UseSpell(proto);
+            if (category == Category::WeaponOil ? !WeaponToOil(bot, sSpellMgr->AssertSpellInfo(spell, DIFFICULTY_NONE))
+                : category == Category::WellFed ? HasWellFedAura(bot) : bot->HasAura(spell))
                 buffed = true;
             return ItemSearchCallbackResult::Continue;
         });
@@ -481,7 +527,7 @@ bool UsePrePullConsumables(Player* bot)
     for (AuraEffect const* eating : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
         if (eating->GetSpellEffectInfo().TriggerSpell == 1219179)
             return false;
-    for (Category category : { Category::AugmentRune, Category::WellFed, Category::Flask })
+    for (Category category : { Category::AugmentRune, Category::WeaponOil, Category::WellFed, Category::Flask })
     {
         bool buffed = false;
         if (!Carries(bot, category, buffed) || buffed)
@@ -499,7 +545,7 @@ uint32 PrePullBuffsMissing(Player* bot, std::string& names)
     if (!bot)
         return 0;
     uint32 missing = 0;
-    for (Category category : { Category::AugmentRune, Category::WellFed, Category::Flask })
+    for (Category category : { Category::AugmentRune, Category::WeaponOil, Category::WellFed, Category::Flask })
     {
         bool buffed = false;
         if (!Carries(bot, category, buffed) || buffed)

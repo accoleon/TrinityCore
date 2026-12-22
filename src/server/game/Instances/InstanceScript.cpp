@@ -43,6 +43,7 @@
 #include "ScriptReloadMgr.h"
 #include "SmartEnum.h"
 #include "SpellMgr.h"
+#include "TemporarySummon.h"
 #include "World.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
@@ -880,7 +881,15 @@ bool InstanceScript::IsEncounterBoss(Creature const* creature) const
 
 bool InstanceScript::IsBossMinion(Creature const* creature) const
 {
-    return minions.contains(creature->GetEntry());
+    if (minions.contains(creature->GetEntry()))
+        return true;
+
+    TempSummon const* summon = creature->ToTempSummon();
+    if (!summon || !summon->GetSummonerGUID().IsCreature())
+        return false;
+
+    Creature const* summoner = instance->GetCreature(summon->GetSummonerGUID());
+    return summoner && IsEncounterBoss(summoner);
 }
 
 bool InstanceScript::CheckAchievementCriteriaMeet(uint32 criteria_id, Player const* /*source*/, Unit const* /*target*/ /*= nullptr*/, uint32 /*miscvalue1*/ /*= 0*/)

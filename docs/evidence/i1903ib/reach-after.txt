@@ -1,0 +1,30 @@
+melee samples 1518, out of reach 293 (19%)
+state [('no escape before', 117), ('cleared under 2 s ago', 91), ('cleared 2 s and more ago', 43), ('escape open from Rotten Ground', 41), ('escape open from spot_blocked', 1)]
+yards to the nearest creature [(5, 87), (10, 73), (15, 43), (20, 26), (25, 20), (30, 44)]
+spots within 5 yd of the pack at the tank, clear of every pool [('free spot in reach', 284), ('share of spots free 100%+', 111), ('share of spots free 0%+', 64), ('share of spots free 75%+', 60), ('share of spots free 25%+', 48), ('share of spots free 50%+', 10), ('none', 9)]
+escape rows from Rotten Ground 314: chosen [('ring', 299), ('straight', 15)], victim_yd of the spot median 5.9, beyond the member's limit 19%
+out of reach by seconds from the stand {0: '72%', 5: '31%', 10: '14%', 15: '7%', 20: '5%', 25: '15%', 30: '1%', 35: '7%', 40: '27%'}
+in reach: casts/s 1.18, damage M/s 1.23
+out of reach: casts/s 0.72, damage M/s 0.26
+from 10 s: state [('cleared under 2 s ago', 70), ('escape open from Rotten Ground', 32), ('cleared 2 s and more ago', 30), ('escape open from spot_blocked', 1), ('no escape before', 0)]
+from 10 s, by the pools lying within 8 yd of the pack's centre (4: 4 and more)
+  0: 96 samples, out of reach 8%, casts/s 1.15, damage M/s 1.55
+  1: 249 samples, out of reach 14%, casts/s 1.03, damage M/s 1.25
+  2: 216 samples, out of reach 2%, casts/s 1.15, damage M/s 1.42
+  3: 399 samples, out of reach 6%, casts/s 1.16, damage M/s 1.19
+  4: 240 samples, out of reach 26%, casts/s 1.05, damage M/s 1.18
+melee samples 1531, out of reach 328 (21%)
+state [('no escape before', 125), ('cleared under 2 s ago', 85), ('cleared 2 s and more ago', 72), ('escape open from Rotten Ground', 46)]
+yards to the nearest creature [(5, 58), (10, 76), (15, 48), (20, 33), (25, 48), (30, 65)]
+spots within 5 yd of the pack at the tank, clear of every pool [('free spot in reach', 323), ('share of spots free 100%+', 123), ('share of spots free 50%+', 67), ('share of spots free 25%+', 56), ('share of spots free 0%+', 56), ('share of spots free 75%+', 26), ('none', 5)]
+escape rows from Rotten Ground 276: chosen [('ring', 268), ('straight', 8)], victim_yd of the spot median 6.5, beyond the member's limit 28%
+out of reach by seconds from the stand {0: '74%', 5: '40%', 10: '17%', 15: '10%', 20: '17%', 25: '8%', 30: '0%', 35: '7%', 40: '23%'}
+in reach: casts/s 1.14, damage M/s 1.23
+out of reach: casts/s 0.73, damage M/s 0.23
+from 10 s: state [('cleared 2 s and more ago', 60), ('cleared under 2 s ago', 47), ('escape open from Rotten Ground', 33), ('no escape before', 0)]
+from 10 s, by the pools lying within 8 yd of the pack's centre (4: 4 and more)
+  0: 60 samples, out of reach 0%, casts/s 1.17, damage M/s 1.54
+  1: 102 samples, out of reach 21%, casts/s 0.84, damage M/s 1.24
+  2: 457 samples, out of reach 13%, casts/s 1.05, damage M/s 1.19
+  3: 363 samples, out of reach 8%, casts/s 1.07, damage M/s 1.21
+  4: 216 samples, out of reach 13%, casts/s 1.13, damage M/s 1.33

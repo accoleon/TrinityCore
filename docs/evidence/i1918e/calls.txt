@@ -1,0 +1,16 @@
+('no wipe', 'wait_battle_res', 'charge', 'resurrected_by_player') n 13 stood up med 2.0 fight left med 60.8
+('no wipe', 'wait_res', 'charge', 'dungeon_entrance') n 27 stood up med 95.9 fight left med 102.7
+('no wipe', 'wait_res', 'charge', 'never') n 3 stood up med 0 fight left med 0
+('no wipe', 'wait_res', 'charge', 'offset') n 3 stood up med 6.5 fight left med 0
+('no wipe', 'wait_res', 'charge', 'resurrected_by_player') n 51 stood up med 68.1 fight left med 58.6
+('no wipe', 'wait_res', 'none', 'dungeon_entrance') n 5 stood up med 96.5 fight left med 56.4
+('no wipe', 'wait_res', 'none', 'never') n 4 stood up med 0.0 fight left med 0.0
+('no wipe', 'wait_res', 'none', 'resurrected_by_player') n 4 stood up med 64.3 fight left med 55.0
+('wipe later', 'wait_battle_res', 'charge', 'dungeon_entrance') n 2 stood up med 40.6 fight left med 19.9
+('wipe later', 'wait_battle_res', 'charge', 'resurrected_by_player') n 5 stood up med 2.6 fight left med 59.9
+('wipe later', 'wait_res', 'charge', 'dungeon_entrance') n 16 stood up med 56.0 fight left med 155.2
+('wipe later', 'wait_res', 'none', 'dungeon_entrance') n 2 stood up med 46.6 fight left med 444.7
+('wipe within 30 s', 'wait_battle_res', 'charge', 'dungeon_entrance') n 11 stood up med 8.0 fight left med 0
+('wipe within 30 s', 'wait_battle_res', 'charge', 'resurrected_by_player') n 19 stood up med 2.3 fight left med 126.8
+('wipe within 30 s', 'wait_res', 'charge', 'dungeon_entrance') n 41 stood up med 15.9 fight left med 160.2
+('wipe within 30 s', 'wait_res', 'none', 'dungeon_entrance') n 13 stood up med 8.7 fight left med 93.6

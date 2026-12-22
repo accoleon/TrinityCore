@@ -1,0 +1,61 @@
+$ (cd docs/evidence/i1903dd; python3 segments.py r24.sqlite 50)
+
+## key start to route pull 12 (seconds per party)
+
+| party | key | span s | fight | draw | walk | wait:healer_hold | wait:regroup | wait:gate_use | wait:patrol | wait:pull_held | wait:after_gate_failed | wait:other |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 561 | 497 | 27 | 5 | 7 | 3 | 0 | 0 | 0 | 0 | 22 |
+| ub | 24 | 510 | 458 | 25 | 10 | 0 | 0 | 1 | 0 | 0 | 0 | 16 |
+| uc | 24 | 523 | 341 | 39 | 7 | 2 | 3 | 0 | 0 | 0 | 0 | 131 |
+| ud | 24 | 410 | 334 | 29 | 9 | 3 | 0 | 0 | 0 | 0 | 0 | 35 |
+| ue | 24 | 578 | 487 | 39 | 9 | 9 | 5 | 0 | 0 | 0 | 0 | 29 |
+| uf | 24 | 484 | 408 | 28 | 11 | 13 | 2 | 0 | 0 | 0 | 0 | 22 |
+| +24 median | 24 | 516 | 433 | 28 | 9 | 5 | 2 | 0 | 0 | 0 | 0 | 26 |
+
+## route pull 12 to The Hoardmonger engaged (seconds per party)
+
+| party | key | span s | fight | draw | walk | wait:healer_hold | wait:regroup | wait:gate_use | wait:patrol | wait:pull_held | wait:after_gate_failed | wait:other |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 456 | 228 | 16 | 54 | 2 | 80 | 18 | 0 | 0 | 0 | 58 |
+| ub | 24 | 486 | 295 | 7 | 52 | 6 | 5 | 26 | 0 | 0 | 0 | 95 |
+| uc | 24 | 494 | 371 | 10 | 47 | 4 | 1 | 18 | 0 | 0 | 0 | 43 |
+| ud | 24 | 811 | 544 | 41 | 62 | 3 | 50 | 17 | 3 | 0 | 0 | 91 |
+| ue | 24 | 524 | 379 | 34 | 32 | 29 | 1 | 13 | 0 | 0 | 0 | 36 |
+| uf | 24 | 856 | 597 | 26 | 53 | 25 | 2 | 23 | 0 | 0 | 0 | 130 |
+| +24 median | 24 | 509 | 375 | 21 | 52 | 5 | 4 | 18 | 0 | 0 | 0 | 74 |
+
+## key start to 1800 s (seconds per party)
+
+| party | key | span s | fight | draw | walk | wait:healer_hold | wait:regroup | wait:gate_use | wait:patrol | wait:pull_held | wait:after_gate_failed | wait:other |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 1800 | 1289 | 111 | 123 | 9 | 104 | 18 | 0 | 0 | 0 | 146 |
+| ub | 24 | 1800 | 1115 | 49 | 91 | 6 | 14 | 27 | 0 | 0 | 0 | 498 |
+| uc | 24 | 1800 | 1042 | 69 | 82 | 6 | 4 | 18 | 0 | 0 | 0 | 579 |
+| ud | 24 | 1800 | 1290 | 134 | 111 | 6 | 50 | 17 | 3 | 0 | 0 | 189 |
+| ue | 24 | 1800 | 1275 | 89 | 69 | 38 | 6 | 13 | 0 | 0 | 0 | 310 |
+| uf | 24 | 1800 | 1358 | 83 | 111 | 38 | 13 | 23 | 0 | 0 | 0 | 174 |
+| +24 median | 24 | 1800 | 1282 | 86 | 101 | 8 | 14 | 18 | 0 | 0 | 0 | 250 |
+
+## Route pull starts (s from key start)
+
+| party | key | 1 | 3 | 4 | 5 | 9 | 10 | 11 | 12 | 13 | gate failed |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 18 | - | - | - | 232 | 268 | - | 562 | - | - |
+| ub | 24 | 16 | - | 260 | - | 281 | 320 | 373 | 511 | - | - |
+| uc | 24 | 18 | - | - | - | 298 | 333 | 398 | 524 | - | - |
+| ud | 24 | 18 | - | - | - | 155 | 184 | 262 | 410 | 680 | - |
+| ue | 24 | 15 | - | 264 | - | 285 | 330 | 441 | 578 | 1091 | - |
+| uf | 24 | 16 | 138 | 188 | 224 | 292 | 325 | 458 | 485 | - | - |
+| +24 median (parties reaching) | 24 | 17 (6) | 138 (1) | 260 (3) | 224 (1) | 283 (6) | 322 (6) | 398 (5) | 517 (6) | 885 (2) | |
+
+## The offering gate and The Hoardmonger (s from key start)
+
+| party | key | route pull 12 | gate first use | uses | spawns given up (stalled) | gate done | gate failed | Hoardmonger engaged | route pull 12 -> engaged s |
+|---|---|---|---|---|---|---|---|---|---|
+| ua | 24 | 562 | 285 | 12 | 0 | 1010 | - | 1017 | 455 |
+| ub | 24 | 511 | 461 | 12 | 0 | 988 | - | 996 | 485 |
+| uc | 24 | 524 | 481 | 12 | 0 | 1009 | - | 1017 | 493 |
+| ud | 24 | 410 | 366 | 12 | 0 | 1169 | - | 1221 | 811 |
+| ue | 24 | 578 | 445 | 12 | 0 | 1091 | - | 1102 | 524 |
+| uf | 24 | 485 | 450 | 12 | 0 | 1332 | - | 1340 | 855 |
+exit 0

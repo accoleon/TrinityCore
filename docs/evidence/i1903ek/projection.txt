@@ -1,0 +1,26 @@
+Feral        -14.8k/s  Unseen Slash carried once
+Feral         +4.8k/s  Frantic Frenzy fractional remainder (upper bound: to the reference's tick)
+Feral         +3.5k/s  Rake from stealth in Incarnation (estimate)
+Arms          +4.8k/s  Deep Wounds fractional remainder and Bladestorm applications (rolling.txt: 1.77 -> 2.63, ticks 930 -> 997)
+Arms          +3.5k/s  item procs and Perfected Guillotine during Bladestorm (estimate)
+Brewmaster   -11.0k/s  Empty Barrel from Brews only (10.7 -> 3.5 a minute)
+Brewmaster    -5.2k/s  Keg Smash resets that go with it (14.9 -> 10.1 a minute, no filler counted)
+Brewmaster    +2.0k/s  Invoke Niuzao (estimate)
+
+before: Brewmaster 149, Feral 206, Arms 224, Outlaw 210, Restoration 21; party 810k/s
+  The Hoardmonger      reference 237 s (12.3% of 1921 s)  projected 237 s (12.3%)
+  Sentinel of Winter   reference 224 s (11.7% of 1921 s)  projected 223 s (11.6%)
+  Nalorakk             reference 223 s (11.6% of 1921 s)  projected 223 s (11.6%)
+  all three            reference 684 s (35.6%)  projected 683 s (35.6%)
+
+after: Brewmaster 135, Feral 200, Arms 232, Outlaw 210, Restoration 21; party 798k/s
+  The Hoardmonger      reference 237 s (12.3% of 1921 s)  projected 241 s (12.6%)
+  Sentinel of Winter   reference 224 s (11.7% of 1921 s)  projected 227 s (11.8%)
+  Nalorakk             reference 223 s (11.6% of 1921 s)  projected 227 s (11.8%)
+  all three            reference 684 s (35.6%)  projected 695 s (36.2%)
+
+after, Outlaw at the reference's rate (i1903dr's changes, unmeasured): Brewmaster 135, Feral 200, Arms 232, Outlaw 229, Restoration 21; party 817k/s
+  The Hoardmonger      reference 237 s (12.3% of 1921 s)  projected 236 s (12.3%)
+  Sentinel of Winter   reference 224 s (11.7% of 1921 s)  projected 222 s (11.6%)
+  Nalorakk             reference 223 s (11.6% of 1921 s)  projected 222 s (11.6%)
+  all three            reference 684 s (35.6%)  projected 680 s (35.4%)

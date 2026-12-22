@@ -1,0 +1,8 @@
+PASS  2  db  1 == 1  SELECT INSTR(rotation,'cast 12294 victim') < INSTR(rotation,
+PASS  3  db  4 == 4  SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (4
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=50622
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_21_07_world
+PASS  6  log  0 == 0  spell_warr_.*(did not|not be added)
+PASS  7  log  0 == 0  [Rr]otation.*71.*(parse|refus|unknown)
+PASS  8  log  0 == 0  446035|227847|50622|spell_warr_(bladestorm|slayers|sudden|ex
+check: 7 passed, 0 failed

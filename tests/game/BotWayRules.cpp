@@ -1,0 +1,121 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotWayRules.h"
+
+namespace
+{
+    using namespace BotWayRules;
+
+    auto const Always = [](Body const&, BotPatrolRules::TrackPoint const&, Step const&) { return true; };
+
+    Body Standing(uint64 id, float x, float y, float radius)
+    {
+        return { id, radius, { { x, y, 0.0f, 0.0f } } };
+    }
+
+    /// The Spirit of Hunger 245855, spawn 11000518, of the second gather in Den of Nalorakk, and the way from the first gate's spawn.
+    Body const Spirit = Standing(11000518, 4253.9f, -5072.6f, 10.5f);
+}
+
+TEST_CASE("Way: a walk meets the creature it comes near and no other", "[botway]")
+{
+    std::vector<Step> const way{ { 4281.0f, -5084.0f, 0.0f }, { 4219.0f, -5063.0f, 0.0f } };
+    std::vector<Body> const bodies{ Standing(1, 4270.0f, -5120.0f, 10.5f), Spirit };
+    Meeting const meeting = FirstMeeting(way, 7.0f, bodies, Always);
+    REQUIRE(meeting.Body == 1);
+    CHECK(std::hypot(meeting.Member.X - 4253.9f, meeting.Member.Y + 5072.6f) < 10.5f);
+    // The tank's way, 13 yd off it.
+    CHECK(FirstMeeting({ { 4280.0f, -5060.0f, 0.0f }, { 4240.0f, -5059.0f, 0.0f } }, 7.0f, bodies, Always).Body < 0);
+    // On another floor, or out of its sight.
+    CHECK(FirstMeeting({ { 4281.0f, -5084.0f, 20.0f }, { 4219.0f, -5063.0f, 20.0f } }, 7.0f, bodies, Always).Body < 0);
+    CHECK(FirstMeeting(way, 7.0f, bodies, [](auto const&, auto const&, auto const&) { return false; }).Body < 0);
+}
+
+TEST_CASE("Way: a creature far along the walk does not count yet", "[botway]")
+{
+    std::vector<Body> const bodies{ Standing(1, 95.0f, 0.0f, 11.7f) };
+    CHECK(FirstMeeting({ { 0.0f, 0.0f, 0.0f }, { 100.0f, 0.0f, 0.0f } }, 7.0f, bodies, Always).Body < 0);
+    CHECK(FirstMeeting({ { 60.0f, 0.0f, 0.0f }, { 100.0f, 0.0f, 0.0f } }, 7.0f, bodies, Always).Body == 0);
+}
+
+TEST_CASE("Way: a member within the radius already may leave and not come nearer", "[botway]")
+{
+    std::vector<Body> const bodies{ Standing(1, 0.0f, 0.0f, 10.0f) };
+    CHECK(FirstMeeting({ { 8.0f, 0.0f, 0.0f }, { 30.0f, 0.0f, 0.0f } }, 7.0f, bodies, Always).Body < 0);
+    CHECK(FirstMeeting({ { 8.0f, 0.0f, 0.0f }, { -30.0f, 0.0f, 0.0f } }, 7.0f, bodies, Always).Body == 0);
+    // The way round starts from where it stands.
+    std::vector<Step> const through{ { 8.0f, 0.0f, 0.0f }, { -30.0f, 0.0f, 0.0f } };
+    auto const points = RoundPoints(through, { { 0.0f, 0.0f, 10.0f, 1 } }, {}, 2.0f);
+    REQUIRE(!points.empty());
+    CHECK(std::hypot(points[0].first, points[0].second) > 7.0f);
+}
+
+TEST_CASE("Way: a patrol counts where it is when the member comes there", "[botway]")
+{
+    // It walks across the way 28 yd ahead: at 7 yd a second the member is there in 4 seconds.
+    std::vector<Step> const way{ { 0.0f, 0.0f, 0.0f }, { 60.0f, 0.0f, 0.0f } };
+    Body const meets{ 1, 10.0f, { { 28.0f, 20.0f, 0.0f, 0.0f }, { 28.0f, -20.0f, 8.0f, 0.0f } } };
+    CHECK(FirstMeeting(way, 7.0f, { meets }, Always).Body == 0);
+    // By then this one is past, though it stands on the way now.
+    Body const gone{ 2, 10.0f, { { 28.0f, 0.0f, 0.0f, 0.0f }, { 28.0f, -40.0f, 4.0f, 0.0f } } };
+    CHECK(FirstMeeting(way, 7.0f, { gone }, Always).Body < 0);
+    // And this one is not here yet, though it stands far off now.
+    Body const comes{ 3, 10.0f, { { 40.0f, 60.0f, 0.0f, 0.0f }, { 40.0f, 0.0f, 6.0f, 0.0f } } };
+    CHECK(FirstMeeting(way, 7.0f, { comes }, Always).Body == 0);
+}
+
+TEST_CASE("Way: the points round lead past the creature on a clear side", "[botway]")
+{
+    std::vector<Step> const way{ { 4281.0f, -5084.0f, 0.0f }, { 4219.0f, -5063.0f, 0.0f } };
+    std::vector<BotPullApproach::Threat> const met{ { 4253.9f, -5072.6f, 10.5f, 11000518 } };
+    auto const both = RoundPoints(way, met, {}, 2.0f);
+    REQUIRE(both.size() == 2);
+    for (auto const& p : both)
+        CHECK(std::hypot(p.first - 4253.9f, p.second + 5072.6f) > 10.5f);
+    // Another pack on the south side leaves the north one.
+    auto const one = RoundPoints(way, met, { { 4252.0f, -5092.0f, 10.5f, 2 } }, 2.0f);
+    REQUIRE(one.size() == 1);
+    CHECK(one[0].second > -5076.0f);
+    // No way round when the walk ends beside it, or both sides are taken.
+    CHECK(RoundPoints({ way[0], { 4256.0f, -5074.0f, 0.0f } }, met, {}, 2.0f).empty());
+    CHECK(RoundPoints(way, met, { { 4252.0f, -5092.0f, 10.5f, 2 }, { 4256.0f, -5053.0f, 10.5f, 3 } }, 2.0f).empty());
+}
+
+TEST_CASE("Way: creatures that stand together are gone round as one", "[botway]")
+{
+    auto const joined = BotPullApproach::Joined({ { 0.0f, 0.0f, 10.0f, 1 }, { 8.0f, 0.0f, 10.0f, 2 }, { 60.0f, 0.0f, 10.0f, 3 } });
+    REQUIRE(joined.size() == 2);
+    CHECK(joined[0].X == Catch::Approx(4.0f));
+    CHECK(joined[0].Radius == Catch::Approx(14.0f));
+    auto const points = RoundPoints({ { -40.0f, 1.0f, 0.0f }, { 45.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 10.0f, 1 }, { 8.0f, 0.0f, 10.0f, 2 } }, {}, 2.0f);
+    REQUIRE(!points.empty());
+    CHECK(std::hypot(points[0].first - 4.0f, points[0].second) > 14.0f);
+}
+
+TEST_CASE("Way: a place to stand is free of a patrol that walks on into it", "[botway]")
+{
+    // A patrol 14 yd away comes at 2.5 yd/s; its radius is 11.5 yd.
+    Body const patrol{ 11000565, 11.5f, { { 14.0f, 0.0f, 0.0f, 0.0f }, { -16.0f, 0.0f, 12.0f, 0.0f } } };
+    CHECK(PatrolReaches({ patrol }, { 0.0f, 0.0f, 0.0f }, 8.0f));
+    CHECK_FALSE(PatrolReaches({ patrol }, { 0.0f, 0.0f, 0.0f }, 0.5f));
+    CHECK_FALSE(PatrolReaches({ patrol }, { 0.0f, 12.0f, 0.0f }, 8.0f));
+    CHECK_FALSE(PatrolReaches({ patrol }, { 0.0f, 0.0f, 20.0f }, 8.0f));
+    // A creature that stands is the walk's matter.
+    CHECK_FALSE(PatrolReaches({ Standing(1, 4.0f, 0.0f, 10.0f) }, { 0.0f, 0.0f, 0.0f }, 8.0f));
+}

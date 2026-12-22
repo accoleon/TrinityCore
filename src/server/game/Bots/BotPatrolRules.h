@@ -1,0 +1,258 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_PATROL_RULES_H
+#define TRINITYCORE_BOT_PATROL_RULES_H
+
+#include "Define.h"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <initializer_list>
+#include <vector>
+
+/// The decisions of the patrol lane (`BotPatrolOrders`) on plain values, so they are tested offline.
+namespace BotPatrolRules
+{
+    struct Point
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+    };
+    /// Where a patrol will be \a Sec seconds from now.
+    struct TrackPoint
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Sec = 0.0f;
+        float Z = 0.0f;
+    };
+
+    /// The patrol's place on its \a track at \a sec (its last point after the track's end), its height with it.
+    inline TrackPoint PlaceAt(std::vector<TrackPoint> const& track, float sec)
+    {
+        for (std::size_t i = 1; i < track.size(); ++i)
+            if (sec < track[i].Sec)
+            {
+                TrackPoint const& a = track[i - 1];
+                TrackPoint const& b = track[i];
+                float const f = b.Sec > a.Sec ? std::clamp((sec - a.Sec) / (b.Sec - a.Sec), 0.0f, 1.0f) : 1.0f;
+                return { a.X + f * (b.X - a.X), a.Y + f * (b.Y - a.Y), sec, a.Z + f * (b.Z - a.Z) };
+            }
+        return track.empty() ? TrackPoint() : TrackPoint{ track.back().X, track.back().Y, sec, track.back().Z };
+    }
+    inline Point At(std::vector<TrackPoint> const& track, float sec)
+    {
+        TrackPoint const at = PlaceAt(track, sec);
+        return { at.X, at.Y };
+    }
+
+    /// The point \a yd along \a way (its first point before the start, its last after the end).
+    inline Point Along(std::vector<Point> const& way, float yd)
+    {
+        for (std::size_t i = 1; i < way.size(); ++i)
+        {
+            float const len = std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
+            if (yd < len)
+            {
+                float const f = std::max(0.0f, yd) / len;
+                return { way[i - 1].X + f * (way[i].X - way[i - 1].X), way[i - 1].Y + f * (way[i].Y - way[i - 1].Y) };
+            }
+            yd -= len;
+        }
+        return way.empty() ? Point() : way.back();
+    }
+
+    inline float LengthOf(std::vector<Point> const& way)
+    {
+        float yd = 0.0f;
+        for (std::size_t i = 1; i < way.size(); ++i)
+            yd += std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
+        return yd;
+    }
+
+    /// Whether a party that stands \a delaySec and then walks \a way at \a speed, its last member \a tailYd behind the first,
+    /// comes within \a reach of the patrol before the last one arrives.
+    inline bool Meets(std::vector<Point> const& way, float speed, float tailYd, std::vector<TrackPoint> const& track, float reach, float delaySec)
+    {
+        constexpr float STEP_SEC = 0.5f;
+        if (way.empty() || track.empty() || speed <= 0.0f)
+            return false;
+        float const endSec = delaySec + (LengthOf(way) + tailYd) / speed;
+        for (float sec = 0.0f; sec <= endSec; sec += STEP_SEC)
+        {
+            Point const patrol = At(track, sec);
+            float const yd = (sec - delaySec) * speed;
+            for (float const behind : { 0.0f, tailYd * 0.5f, tailYd })
+            {
+                Point const p = Along(way, yd - behind);
+                if (std::hypot(p.X - patrol.X, p.Y - patrol.Y) <= reach)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /// How many seconds the party waits where it stands so that its walk does not meet the patrol: 0 when it does not meet it
+    /// now, the shortest wait up to \a maxSec that avoids it, -1 when none does (the walk then goes on: a wait gains nothing).
+    inline int32 WalkDelay(std::vector<Point> const& way, float speed, float tailYd, std::vector<TrackPoint> const& track, float reach, uint32 maxSec)
+    {
+        for (uint32 sec = 0; sec <= maxSec; ++sec)
+            if (!Meets(way, speed, tailYd, track, reach, float(sec)))
+                return int32(sec);
+        return -1;
+    }
+
+    // ---- the stand of a fight ----
+
+    /// How near a patrol that is no part of the pull may come to a fight's stand, in yards from the stand: the members stand
+    /// round it within \a spreadYd, and the patrol sees one of them at \a aggroYd (centre to centre); the tank stops up to
+    /// \a shortYd short of the stand once the pack is on it, and the party's area damage reaches \a areaYd round it. \a marginYd more.
+    constexpr float StandReach(float aggroYd, float spreadYd, float shortYd, float areaYd, float marginYd)
+    {
+        return marginYd + std::max(spreadYd + aggroYd, shortYd + areaYd);
+    }
+
+    /// Whether a creature walks far enough on \a track to come to a stand: one that stays within \a yd of where it is now is judged
+    /// as a standing creature is.
+    inline bool Roams(std::vector<TrackPoint> const& track, float yd)
+    {
+        return std::any_of(track.begin(), track.end(), [&](TrackPoint const& point)
+        {
+            return std::hypot(point.X - track.front().X, point.Y - track.front().Y) > yd;
+        });
+    }
+
+    /// Whether a patrol now at \a at is watched for a fight at \a place that the tank, at \a tank, still walks to: it is within
+    /// \a searchYd of either. The walk to a gather's stand is longer than the search.
+    inline bool Watched(Point at, Point tank, Point place, float searchYd)
+    {
+        return std::min(std::hypot(at.X - tank.X, at.Y - tank.Y), std::hypot(at.X - place.X, at.Y - place.Y)) <= searchYd;
+    }
+
+    /// The first second from \a fromSec to \a toSec at which the patrol on \a track stands within \a reach of (\a x, \a y) and
+    /// \a sees(its place); -1 when none.
+    template <class Sees>
+    float FirstReach(std::vector<TrackPoint> const& track, float x, float y, float reach, float fromSec, float toSec, Sees&& sees)
+    {
+        constexpr float STEP_SEC = 2.0f;
+        if (track.empty())
+            return -1.0f;
+        for (float sec = std::max(0.0f, fromSec); sec <= toSec; sec += STEP_SEC)
+        {
+            TrackPoint const at = PlaceAt(track, sec);
+            if (std::hypot(at.X - x, at.Y - y) <= reach && sees(at))
+                return sec;
+        }
+        return -1.0f;
+    }
+
+    /// How likely a patrol comes to a gather, and the second of the gather (from the contact with its first pack) it does.
+    struct Coming
+    {
+        float Chance = 0.0f;
+        float Sec = 0.0f;
+    };
+
+    /// A party's course to its fight: \a Way from the tank's place over the packs to the stand, each point's `Sec` the yards walked to it;
+    /// the first pack at \a LeadYd; the last member \a TailYd behind the tank; the fight \a FightSec long from the first contact.
+    struct GatherCourse
+    {
+        std::vector<TrackPoint> Way;
+        float LeadYd = 0.0f;
+        float TailYd = 0.0f;
+        float FightSec = 0.0f;
+
+        void Add(float x, float y, float z)
+        {
+            Way.push_back({ x, y, Way.empty() ? 0.0f : Way.back().Sec + std::hypot(x - Way.back().X, y - Way.back().Y), z });
+        }
+        float Yards() const { return Way.empty() ? 0.0f : Way.back().Sec; }
+    };
+
+    /// The chance that the patrol on \a track meets the party on its \a course: the share of the \a paces (yards a second; how fast a tank gathers
+    /// is not known before) at which it comes within \a walkReach of a member on the way, or within \a standReach of the stand before the
+    /// fight ends, and \a sees(its place, the party's).
+    template <class Sees>
+    Coming Comes(GatherCourse const& course, std::vector<TrackPoint> const& track, float walkReach, float standReach, std::initializer_list<float> paces, Sees&& sees)
+    {
+        constexpr float STEP_SEC = 1.0f;
+        constexpr int32 TAIL_POINTS = 4;
+        Coming out;
+        if (course.Way.empty() || track.empty() || !paces.size())
+            return out;
+        float const yards = course.Yards();
+        uint32 met = 0;
+        float sum = 0.0f;
+        for (float const pace : paces)
+        {
+            float const lead = course.LeadYd / pace;
+            float const end = std::max(lead + course.FightSec, yards / pace);
+            bool comes = false;
+            for (float sec = 0.0f; sec <= end && !comes; sec += STEP_SEC)
+            {
+                TrackPoint const patrol = PlaceAt(track, sec);
+                auto const near = [&](TrackPoint const& at, float reach) { return std::hypot(at.X - patrol.X, at.Y - patrol.Y) <= reach && sees(patrol, at); };
+                float const head = sec * pace;
+                comes = head >= yards && near(course.Way.back(), standReach);
+                for (int32 k = 0; k <= TAIL_POINTS && !comes; ++k)
+                    if (float const at = head - course.TailYd * float(k) / float(TAIL_POINTS); at >= 0.0f && at <= yards)
+                        comes = near(PlaceAt(course.Way, at), walkReach);
+                if (comes)
+                    sum += std::max(0.0f, sec - lead);
+            }
+            met += comes ? 1 : 0;
+        }
+        out.Chance = float(met) / float(paces.size());
+        out.Sec = met ? sum / float(met) : 0.0f;
+        return out;
+    }
+
+    /// The chance that a creature that stands \a yd from a fight's stand is woken by it: certain inside its aggro radius \a aggroYd, none where
+    /// neither a member \a spreadYd from the stand is noticed nor one's area damage of \a areaYd reaches, falling evenly between.
+    inline float WakeChance(float yd, float aggroYd, float spreadYd, float areaYd)
+    {
+        float const none = spreadYd + std::max(aggroYd, areaYd);
+        return none <= aggroYd ? (yd <= aggroYd ? 1.0f : 0.0f) : std::clamp((none - yd) / (none - aggroYd), 0.0f, 1.0f);
+    }
+
+    /// The stand among \a reachedSec, the second a patrol first reaches each one (-1: none does while the fight lasts), listed
+    /// the preferred first: the first no patrol reaches, else the one reached last, the first of equals. The vector's size
+    /// for an empty list.
+    inline std::size_t PickStand(std::vector<float> const& reachedSec)
+    {
+        std::size_t best = reachedSec.size();
+        for (std::size_t i = 0; i < reachedSec.size(); ++i)
+        {
+            if (reachedSec[i] < 0.0f)
+                return i;
+            if (best == reachedSec.size() || reachedSec[i] > reachedSec[best])
+                best = i;
+        }
+        return best;
+    }
+
+    /// Whether the wait for a patrol that reaches the planned fight ends: it walks away and is back only after \a needMs. On a
+    /// \a keystone clock also once it turned away while the pull waited for it (its way back is never longer than then), or
+    /// when it is back no sooner than half of that.
+    constexpr bool WaitEnds(bool away, uint32 returnMs, uint32 needMs, bool waitedForIt, bool keystone)
+    {
+        return away && (returnMs >= needMs || (keystone && (waitedForIt || returnMs >= needMs / 2)));
+    }
+}
+
+#endif // TRINITYCORE_BOT_PATROL_RULES_H

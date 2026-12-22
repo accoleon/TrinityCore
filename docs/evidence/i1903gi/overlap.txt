@@ -1,0 +1,65 @@
+
++20
+nothing false 289
+     145 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('tb', 681, [('next is carried into the boss', 14)], [('next is carried into the boss', 14)])
+      56 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('tc', 263, [('farther than 80 yd', (10, 82)), ('farther than 80 yd', (11, 136))], [('farther than 80 yd', (10, 82)), ('farther than 80 yd', (11, 136))])
+      47 s  as read: no route pull left | one creature's spike: no route pull left | e.g. ('tb', 911, None, None)
+      40 s  as read: fits | one creature's spike: fits | e.g. ('td', 167, (9, 1, 33, 6, 34.5), (9, 1, 33, 6, 34.5))
+       1 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: fits | e.g. ('tf', 136, [('the projection ends a member', (9, 1, 4, 0.0, 'd')), ('farther than 80 yd', (10, 123))], (9, 1, 39, 4, 37.5))
+only mana 877
+     486 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('tc', 928, [('next is carried into the boss', 13)], [('next is carried into the boss', 13)])
+     159 s  as read: fits | one creature's spike: fits | e.g. ('tf', 52, (5, 5, 80, 11, 61.5), (5, 5, 80, 11, 61.5))
+      94 s  as read: no route pull left | one creature's spike: no route pull left | e.g. ('tc', 1042, None, None)
+      85 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('te', 103, [('farther than 80 yd', (5, 102)), ('farther than 80 yd', (7, 91))], [('farther than 80 yd', (5, 102)), ('farther than 80 yd', (7, 91))])
+      28 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: fits | e.g. ('td', 198, [('the projection ends a member', (9, 1, 4, 0.0, 'd')), ('farther than 80 yd', (10, 113))], (9, 1, 36, 4, 31.0))
+      24 s  as read: farther than 80 yd + the projection ends a member | one creature's spike: fits | e.g. ('te', 371, [('farther than 80 yd', (11, 87)), ('the projection ends a member', (12, 4, 3, 0.0, 'd'))], (12, 4, 69, 3, 45.5))
+       1 s  as read: the projection ends a member | one creature's spike: fits | e.g. ('tf', 96, [('the projection ends a member', (5, 5, 3, 0.0, 'd')), ('the projection ends a member', (9, 1, 3, 0.0, 'd'))], (5, 5, 53, 3, 50.5))
+only forced 107
+      66 s  as read: fits | one creature's spike: fits | e.g. ('td', 72, (3, 2, 58, 2, 44.0), (3, 2, 58, 2, 40.0))
+      28 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: fits | e.g. ('td', 38, [('the projection ends a member', (2, 1, 2, 43.0, 'd')), ('farther than 80 yd', (3, 82))], (2, 1, 71, 2, 36.5))
+      11 s  as read: farther than 80 yd + the projection ends a member | one creature's spike: fits | e.g. ('ta', 186, [('farther than 80 yd', (11, 91)), ('the projection ends a member', (12, 4, 5, 42.5, 'd'))], (12, 4, 49, 5, 57.0))
+       2 s  as read: the projection ends a member | one creature's spike: fits | e.g. ('tc', 27, [('the projection ends a member', (2, 1, 2, 0.0, 'd')), ('the projection ends a member', (3, 2, 2, 0.0, 'd'))], (2, 1, 63, 2, 40.5))
+only other 92
+      63 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('ta', 469, [('next is carried into the boss', 14)], [('next is carried into the boss', 14)])
+      19 s  as read: fits | one creature's spike: fits | e.g. ('td', 162, (9, 1, 38, 7, 38.0), (9, 1, 38, 7, 38.0))
+       8 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('td', 222, [('farther than 80 yd', (10, 103)), ('farther than 80 yd', (11, 153))], [('farther than 80 yd', (10, 103)), ('farther than 80 yd', (11, 153))])
+       2 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: the projection ends a member + farther than 80 yd | e.g. ('td', 166, [('the projection ends a member', (9, 1, 6, 0.0, 'd')), ('farther than 80 yd', (10, 115))], [('the projection ends a member', (9, 1, 6, 0.0, 'd')), ('farther than 80 yd', (10, 115))])
+
++24
+nothing false 342
+     117 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('ud', 528, [('next is carried into the boss', 13)], [('next is carried into the boss', 13)])
+      77 s  as read: no route pull left | one creature's spike: no route pull left | e.g. ('ud', 1052, None, None)
+      54 s  as read: the projection ends a member + next is carried into the boss | one creature's spike: fits | e.g. ('uc', 515, [('the projection ends a member', (12, 4, 1, 0.0, 'd')), ('next is carried into the boss', 13)], (12, 4, 59, 1, 64.0))
+      35 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('ud', 176, [('farther than 80 yd', (10, 108)), ('farther than 80 yd', (11, 169))], [('farther than 80 yd', (10, 108)), ('farther than 80 yd', (11, 169))])
+      28 s  as read: the projection ends a member | one creature's spike: fits | e.g. ('ue', 457, [('the projection ends a member', (11, 3, 5, 0.0, 'd')), ('the projection ends a member', (12, 4, 5, 0.0, 'd'))], (11, 3, 45, 5, 82.5))
+      15 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: fits | e.g. ('ub', 311, [('the projection ends a member', (10, 5, 1, 0.0, 'd')), ('farther than 80 yd', (11, 148))], (10, 5, 75, 1, 81.0))
+       9 s  as read: fits | one creature's spike: fits | e.g. ('ue', 482, (12, 4, 72, 1, 81.5), (12, 4, 72, 1, 76.5))
+       7 s  as read: the projection ends a member + next is carried into the boss | one creature's spike: the projection ends a member + next is carried into the boss | e.g. ('uf', 503, [('the projection ends a member', (11, 3, 9, 32.0, 'd')), ('next is carried into the boss', 13)], [('the projection ends a member', (11, 3, 9, 38.5, 'd')), ('next is carried into the boss', 13)])
+only mana 885
+     489 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('ud', 543, [('next is carried into the boss', 13)], [('next is carried into the boss', 13)])
+     175 s  as read: no route pull left | one creature's spike: no route pull left | e.g. ('uc', 949, None, None)
+      75 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('uc', 317, [('farther than 80 yd', (10, 84)), ('farther than 80 yd', (11, 136))], [('farther than 80 yd', (10, 84)), ('farther than 80 yd', (11, 136))])
+      45 s  as read: the projection ends a member + next is carried into the boss | one creature's spike: fits | e.g. ('uc', 498, [('the projection ends a member', (12, 4, 5, 0.0, 'd')), ('next is carried into the boss', 13)], (12, 4, 59, 5, 64.0))
+      31 s  as read: fits | one creature's spike: fits | e.g. ('uf', 55, (4, 3, 61, 6, 70.5), (3, 2, 41, 6, 55.5))
+      20 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: fits | e.g. ('ub', 302, [('the projection ends a member', (10, 5, 1, 0.0, 'd')), ('farther than 80 yd', (11, 148))], (10, 5, 75, 1, 80.5))
+      18 s  as read: the projection ends a member | one creature's spike: the projection ends a member | e.g. ('ud', 57, [('the projection ends a member', (7, 1, 16, 5.0, 'd')), ('the projection ends a member', (9, 1, 16, 95.0, 'd'))], [('the projection ends a member', (7, 1, 16, 5.0, 'd')), ('the projection ends a member', (9, 1, 16, 95.0, 'd'))])
+      17 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: the projection ends a member + farther than 80 yd | e.g. ('uc', 79, [('the projection ends a member', (9, 1, 12, 0.0, 'd')), ('farther than 80 yd', (10, 93))], [('the projection ends a member', (9, 1, 12, 0.0, 'd')), ('farther than 80 yd', (10, 93))])
+      13 s  as read: the projection ends a member | one creature's spike: fits | e.g. ('ue', 462, [('the projection ends a member', (11, 3, 5, 0.0, 'd')), ('the projection ends a member', (12, 4, 5, 9.5, 'd'))], (11, 3, 45, 5, 82.0))
+       2 s  as read: the projection ends a member + next is carried into the boss | one creature's spike: the projection ends a member + next is carried into the boss | e.g. ('uf', 508, [('the projection ends a member', (11, 3, 9, 32.0, 'd')), ('next is carried into the boss', 13)], [('the projection ends a member', (11, 3, 9, 38.5, 'd')), ('next is carried into the boss', 13)])
+only forced 273
+     108 s  as read: farther than 80 yd + the projection ends a member | one creature's spike: fits | e.g. ('uc', 394, [('farther than 80 yd', (11, 91)), ('the projection ends a member', (12, 4, 1, 0.0, 'd'))], (12, 4, 48, 1, 70.0))
+      95 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('ud', 453, [('next is carried into the boss', 13)], [('next is carried into the boss', 13)])
+      34 s  as read: the projection ends a member | one creature's spike: fits | e.g. ('uf', 157, [('the projection ends a member', (4, 3, 2, 0.0, 'd')), ('the projection ends a member', (5, 5, 2, 0.0, 'd'))], (4, 3, 34, 2, 45.5))
+      24 s  as read: fits | one creature's spike: fits | e.g. ('uf', 211, (5, 5, 70, 1, 70.5), (5, 5, 70, 1, 58.0))
+       6 s  as read: no route pull left | one creature's spike: no route pull left | e.g. ('uf', 1273, None, None)
+       4 s  as read: the projection ends a member + next is carried into the boss | one creature's spike: the projection ends a member + next is carried into the boss | e.g. ('ue', 498, [('the projection ends a member', (12, 4, 3, 0.0, 'd')), ('next is carried into the boss', 13)], [('the projection ends a member', (12, 4, 3, 34.5, 'd')), ('next is carried into the boss', 13)])
+       1 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('ud', 201, [('farther than 80 yd', (11, 108)), ('farther than 80 yd', (12, 82))], [('farther than 80 yd', (11, 108)), ('farther than 80 yd', (12, 82))])
+       1 s  as read: farther than 80 yd + the projection ends a member | one creature's spike: farther than 80 yd + the projection ends a member | e.g. ('uf', 343, [('farther than 80 yd', (11, 95)), ('the projection ends a member', (12, 4, 6, 0.0, 'd'))], [('farther than 80 yd', (11, 95)), ('the projection ends a member', (12, 4, 6, 32.0, 'd'))])
+only other 95
+      53 s  as read: next is carried into the boss | one creature's spike: next is carried into the boss | e.g. ('ud', 589, [('next is carried into the boss', 13)], [('next is carried into the boss', 13)])
+      27 s  as read: no route pull left | one creature's spike: no route pull left | e.g. ('ud', 1033, None, None)
+       6 s  as read: the projection ends a member | one creature's spike: fits | e.g. ('uf', 233, [('the projection ends a member', (9, 1, 5, 0.0, 'd')), ('the projection ends a member', (10, 5, 5, 0.0, 'd'))], (9, 1, 36, 5, 54.0))
+       4 s  as read: farther than 80 yd | one creature's spike: farther than 80 yd | e.g. ('ud', 166, [('farther than 80 yd', (10, 108)), ('farther than 80 yd', (11, 169))], [('farther than 80 yd', (10, 108)), ('farther than 80 yd', (11, 169))])
+       2 s  as read: the projection ends a member + next is carried into the boss | one creature's spike: fits | e.g. ('ud', 377, [('the projection ends a member', (12, 4, 5, 0.0, 'd')), ('next is carried into the boss', 13)], (12, 4, 54, 5, 66.5))
+       2 s  as read: fits | one creature's spike: fits | e.g. ('uf', 36, (4, 3, 53, 5, 87.0), (3, 2, 25, 5, 75.5))
+       1 s  as read: the projection ends a member + farther than 80 yd | one creature's spike: fits | e.g. ('ub', 291, [('the projection ends a member', (10, 5, 1, 0.0, 'd')), ('farther than 80 yd', (11, 137))], (10, 5, 75, 1, 81.0))

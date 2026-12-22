@@ -1,0 +1,202 @@
+ya 897 - 1138 240 s why {} | no damage [(1102, 36)]
+      900 Saed (4570, -5198) resume_state {"state": "wait", "seconds": 2.511, "buffs_missing": 3, "lacking": "Saedragliaya: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1082 Saed (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 330.9398193359375, "pack_resetting": true}
+      1099 Saed (4252, -5284) wipe_hold_end {"seconds": 17.524, "since_wipe_s": 56.955}
+      1106 Saed (4248, -5341) resume_state {"state": "gather", "seconds": 209.081, "buffs_missing": 7, "lacking": "Saedragliaya: Skyfury; Tretrarreiya: Skyfury; Tuflashorya: Battle Shout/Skyfury; Kukokarnya: Battle Shout/Skyfury; Viadokya: Skyfury", "bound": false}
+      1138 Saed (4233, -5576) resume_state {"state": "go", "seconds": 240.491, "buffs_missing": 0, "lacking": "", "bound": true}
+yb 450 - 706 256 s why {} | no damage [(527, 98), (630, 39)]
+      491 Tufl (4252, -5284) wipe_hold {"x": 4251.9677734375, "y": -5284.23828125, "regroup_yd": 314.3648681640625, "pack_resetting": true}
+      492 Tret (4252, -5286) wipe_hold {"x": 4251.7841796875, "y": -5285.59814453125, "regroup_yd": 313.3232421875, "pack_resetting": true}
+      492 Saed (4252, -5287) resume_state {"state": "wait", "seconds": 42.322, "buffs_missing": 6, "lacking": "Saedragliayb: Battle Shout/Mark of the Wild/Skyfury; Tretrarreiyb: Mark of the Wild/Skyfury; Tuflashoryb: Skyfury", "bound": false}
+      492 Saed (4252, -5287) wipe_hold {"x": 4251.5654296875, "y": -5287.21484375, "regroup_yd": 312.08819580078125, "pack_resetting": true}
+      510 Kuko (4252, -5287) wipe_hold {"x": 4251.66015625, "y": -5286.51416015625, "regroup_yd": 312.623046875, "pack_resetting": true}
+      521 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 314.5475158691406, "pack_resetting": true}
+      549 Tufl (4252, -5284) wipe_hold_end {"seconds": 58.033, "since_wipe_s": 62.566}
+      549 Tret (4252, -5286) wipe_hold_end {"seconds": 57.53, "since_wipe_s": 62.566}
+      549 Saed (4252, -5287) wipe_hold_end {"seconds": 57.036, "since_wipe_s": 62.576}
+      551 Tufl (4249, -5300) wipe_hold {"x": 4249.43896484375, "y": -5299.90625, "regroup_yd": 302.771240234375, "pack_resetting": true}
+      551 Tret (4250, -5300) wipe_hold {"x": 4249.53759765625, "y": -5299.91064453125, "regroup_yd": 302.7113952636719, "pack_resetting": true}
+      551 Saed (4249, -5303) wipe_hold {"x": 4249.27587890625, "y": -5302.92724609375, "regroup_yd": 300.38360595703125, "pack_resetting": true}
+      577 Kuko (4252, -5290) wipe_hold_end {"seconds": 66.872, "since_wipe_s": 90.003}
+      577 Tufl (4249, -5300) wipe_hold_end {"seconds": 25.449, "since_wipe_s": 90.003}
+      577 Tret (4250, -5300) wipe_hold_end {"seconds": 25.449, "since_wipe_s": 90.003}
+      577 Saed (4249, -5303) wipe_hold_end {"seconds": 25.44, "since_wipe_s": 90.003}
+      601 Viad (4252, -5284) quiet_fight {"holder": "Frigid Mauler", "holder_entry": 241872, "holder_x": 4296.2666015625, "holder_y": -5287.466796875, "holder_yd": 44.40214538574219}
+      601 Saed (4225, -5478) resume_state {"state": "gather", "seconds": 151.294, "buffs_missing": 0, "lacking": "", "bound": false}
+      601 Viad (4252, -5284) wipe_hold_end {"seconds": 79.676, "since_wipe_s": 114.513}
+      602 Saed (4223, -5481) resume_state {"state": "wait", "seconds": 151.797, "buffs_missing": 0, "lacking": "", "bound": false}
+      606 Saed (4229, -5516) resume_state {"state": "gather", "seconds": 156.326, "buffs_missing": 0, "lacking": "", "bound": false}
+      637 Kuko (4421, -5556) arrived {"seconds": 127.414, "route_goal": 206}
+      649 Tufl (4417, -5555) arrived {"seconds": 158.153, "route_goal": 206}
+      649 Saed (4417, -5555) arrived {"seconds": 157.287, "route_goal": 206}
+      651 Tret (4417, -5555) arrived {"seconds": 158.919, "route_goal": 206}
+      669 Saed (4413, -5539) resume_state {"state": "wait", "seconds": 219.29, "buffs_missing": 0, "lacking": "", "bound": false}
+      706 Saed (4352, -5590) resume_state {"state": "go", "seconds": 255.897, "buffs_missing": 0, "lacking": "", "bound": true}
+yb 727 - 838 110 s why {} | no damage [(819, 18)]
+      828 Saed (4426, -5507) resume_state {"state": "gather", "seconds": 100.777, "buffs_missing": 2, "lacking": "Tretrarreiyb: Battle Shout/Skyfury", "bound": false}
+      838 Saed (4407, -5526) resume_state {"state": "go", "seconds": 110.346, "buffs_missing": 0, "lacking": "", "bound": false}
+yb 965 - 1061 96 s why {} | no damage [(1032, 28)]
+      967 Saed (4523, -5499) resume_state {"state": "wait", "seconds": 2.012, "buffs_missing": 3, "lacking": "Tretrarreiyb: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1050 Saed (4524, -5500) resume_state {"state": "gather", "seconds": 85.072, "buffs_missing": 4, "lacking": "Tuflashoryb: Battle Shout; Viadokyb: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1052 Saed (4524, -5500) resume_state {"state": "top_up", "seconds": 87.081, "buffs_missing": 4, "lacking": "Tuflashoryb: Battle Shout; Viadokyb: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1061 Saed (4524, -5500) resume_state {"state": "go", "seconds": 96.129, "buffs_missing": 0, "lacking": "", "bound": false}
+yc 557 - 782 225 s why {} | no damage [(603, 147), (755, 27)]
+      558 Saed (4492, -5544) resume_state {"state": "wait", "seconds": 1.507, "buffs_missing": 3, "lacking": "Saedragliayc: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      605 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 310.1189270019531, "pack_resetting": true}
+      606 Tufl (4254, -5281) wipe_hold {"x": 4254.1201171875, "y": -5280.92578125, "regroup_yd": 311.3791198730469, "pack_resetting": true}
+      606 Tret (4252, -5285) wipe_hold {"x": 4252.48291015625, "y": -5284.9072265625, "regroup_yd": 309.1025390625, "pack_resetting": true}
+      609 Kuko (4254, -5284) wipe_hold {"x": 4253.953125, "y": -5284.13232421875, "regroup_yd": 308.867919921875, "pack_resetting": true}
+      610 Saed (4254, -5283) resume_state {"state": "gather", "seconds": 53.03, "buffs_missing": 8, "lacking": "Saedragliayc: Battle Shout/Mark of the Wild/Skyfury; Tretrarreiyc: Skyfury; Tuflashoryc: Skyfury; Kukokarnyc: Mark of the Wild/Skyfury; Viadokyc: Skyfury", "bound": false}
+      610 Saed (4254, -5283) wipe_hold {"x": 4254.15966796875, "y": -5282.58447265625, "regroup_yd": 310.004638671875, "pack_resetting": true}
+      689 Viad (4252, -5284) wipe_hold_end {"seconds": 84.461, "since_wipe_s": 90.004}
+      689 Kuko (4254, -5284) wipe_hold_end {"seconds": 80.442, "since_wipe_s": 90.004}
+      689 Tufl (4254, -5281) wipe_hold_end {"seconds": 83.454, "since_wipe_s": 90.004}
+      689 Tret (4252, -5285) wipe_hold_end {"seconds": 83.453, "since_wipe_s": 90.003}
+      689 Saed (4254, -5283) wipe_hold_end {"seconds": 79.44, "since_wipe_s": 90.003}
+      763 Saed (4431, -5542) arrived {"seconds": 152.873, "route_goal": 318}
+      776 Tufl (4429, -5541) arrived {"seconds": 169.644, "route_goal": 318}
+      778 Tret (4429, -5541) arrived {"seconds": 171.667, "route_goal": 318}
+      778 Viad (4429, -5541) arrived {"seconds": 172.774, "route_goal": 318}
+      779 Kuko (4429, -5541) arrived {"seconds": 169.55, "route_goal": 318}
+      779 Saed (4434, -5535) resume_state {"state": "top_up", "seconds": 221.6, "buffs_missing": 0, "lacking": "", "bound": false}
+      782 Saed (4434, -5535) resume_state {"state": "go", "seconds": 225.122, "buffs_missing": 0, "lacking": "", "bound": false}
+yc 855 - 1035 180 s why {} | no damage [(952, 84)]
+      952 Saed (4426, -5507) resume_state {"state": "gather", "seconds": 96.665, "buffs_missing": 2, "lacking": "Tuflashoryc: Battle Shout/Skyfury", "bound": false}
+      1035 Saed (4497, -5533) resume_state {"state": "go", "seconds": 180.238, "buffs_missing": 0, "lacking": "", "bound": false}
+yd 291 - 531 240 s why {} | no damage []
+      438 Tufl (4325, -5634) arrived {"seconds": 52.477, "route_goal": 149}
+      452 Saed (4388, -5594) resume_state {"state": "wait", "seconds": 161.388, "buffs_missing": 6, "lacking": "Saedragliayd: Battle Shout/Mark of the Wild/Skyfury; Tretrarreiyd: Mark of the Wild/Skyfury; Tuflashoryd: Battle Shout", "bound": false}
+      480 Tret (4325, -5634) arrived {"seconds": 50.42, "route_goal": 149}
+      524 Saed (4415, -5582) resume_state {"state": "gather", "seconds": 233.002, "buffs_missing": 0, "lacking": "", "bound": false}
+      531 Saed (4405, -5591) resume_state {"state": "go", "seconds": 240.04, "buffs_missing": 0, "lacking": "", "bound": true}
+yd 786 - 1080 294 s why {} | no damage []
+      807 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 271.4414367675781, "pack_resetting": true}
+      807 Saed (4498, -5352) resume_state {"state": "wait", "seconds": 21.105, "buffs_missing": 4, "lacking": "Tretrarreiyd: Mark of the Wild/Skyfury; Tuflashoryd: Skyfury; Viadokyd: Skyfury", "bound": false}
+      807 Tufl (4254, -5286) wipe_hold {"x": 4254.39111328125, "y": -5285.52099609375, "regroup_yd": 268.6338806152344, "pack_resetting": true}
+      807 Tret (4252, -5284) wipe_hold {"x": 4252.21484375, "y": -5284.0458984375, "regroup_yd": 271.2291564941406, "pack_resetting": true}
+      822 Kuko (4254, -5283) wipe_hold {"x": 4253.97607421875, "y": -5283.28369140625, "regroup_yd": 269.99310302734375, "pack_resetting": true}
+      1080 Tret (4301, -5274) wipe_hold_end {"seconds": 273.11, "since_wipe_s": 277.138}
+      1080 Tufl (4309, -5268) wipe_hold_end {"seconds": 273.112, "since_wipe_s": 277.14}
+      1080 Kuko (4301, -5270) wipe_hold_end {"seconds": 258.412, "since_wipe_s": 277.141}
+      1080 Viad (4302, -5273) wipe_hold_end {"seconds": 273.618, "since_wipe_s": 277.143}
+      1080 Saed (4307, -5273) resume_state {"state": "go", "seconds": 294.314, "buffs_missing": 1, "lacking": "Saedragliayd: Battle Shout", "bound": true}
+yd 1332 - 1405 73 s why {} | no damage [(1374, 31)]
+      1334 Saed (4475, -5399) resume_state {"state": "wait", "seconds": 2.017, "buffs_missing": 3, "lacking": "Saedragliayd: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1379 Saed (4472, -5396) resume_state {"state": "top_up", "seconds": 47.417, "buffs_missing": 1, "lacking": "Kukokarnyd: Skyfury", "bound": false}
+      1405 Saed (4472, -5395) resume_state {"state": "go", "seconds": 72.852, "buffs_missing": 1, "lacking": "Kukokarnyd: Skyfury", "bound": false}
+ye 458 - 548 90 s why {} | no damage [(527, 22)]
+      460 Saed (4416, -5510) resume_state {"state": "wait", "seconds": 2.015, "buffs_missing": 2, "lacking": "Tretrarreiye: Mark of the Wild/Skyfury", "bound": false}
+      527 Saed (4409, -5526) resume_state {"state": "gather", "seconds": 69.117, "buffs_missing": 0, "lacking": "", "bound": false}
+      548 Saed (4432, -5503) resume_state {"state": "go", "seconds": 90.221, "buffs_missing": 0, "lacking": "", "bound": false}
+ye 627 - 868 240 s why {} | no damage [(639, 147), (792, 75)]
+      639 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 302.7230529785156, "pack_resetting": true}
+      639 Tufl (4254, -5282) wipe_hold {"x": 4253.52685546875, "y": -5282.42919921875, "regroup_yd": 302.8446960449219, "pack_resetting": true}
+      640 Tret (4255, -5284) wipe_hold {"x": 4255.396484375, "y": -5284.1201171875, "regroup_yd": 300.3372497558594, "pack_resetting": true}
+      640 Kuko (4253, -5284) wipe_hold {"x": 4252.5029296875, "y": -5283.51513671875, "regroup_yd": 302.7372741699219, "pack_resetting": true}
+      641 Saed (4253, -5285) resume_state {"state": "wait", "seconds": 13.526, "buffs_missing": 10, "lacking": "Saedragliaye: Battle Shout/Mark of the Wild/Skyfury; Tretrarreiye: Mark of the Wild/Skyfury; Tuflashorye: Skyfury; Kukokarnye: Battle Shout/Mark of the Wild/Skyfury; Viadokye: Skyfury", "bound": false}
+      641 Saed (4253, -5285) wipe_hold {"x": 4252.59033203125, "y": -5285.03271484375, "regroup_yd": 301.56591796875, "pack_resetting": true}
+      651 Saed (4253, -5285) resume_state {"state": "gather", "seconds": 23.613, "buffs_missing": 0, "lacking": "", "bound": false}
+      723 Saed (4253, -5285) wipe_hold_end {"seconds": 82.452, "since_wipe_s": 90.008}
+      723 Viad (4252, -5284) wipe_hold_end {"seconds": 84.973, "since_wipe_s": 90.008}
+      723 Kuko (4253, -5284) wipe_hold_end {"seconds": 83.456, "since_wipe_s": 90.008}
+      723 Tufl (4254, -5282) wipe_hold_end {"seconds": 84.467, "since_wipe_s": 90.008}
+      723 Tret (4255, -5284) wipe_hold_end {"seconds": 83.965, "since_wipe_s": 90.008}
+      815 Tufl (4453, -5512) arrived {"seconds": 176.283, "route_goal": 202}
+      819 Viad (4453, -5513) arrived {"seconds": 180.453, "route_goal": 202}
+      819 Tret (4453, -5513) arrived {"seconds": 179.496, "route_goal": 202}
+      820 Kuko (4453, -5513) arrived {"seconds": 180.262, "route_goal": 202}
+      868 Saed (4413, -5562) resume_state {"state": "go", "seconds": 240.209, "buffs_missing": 3, "lacking": "Saedragliaye: Battle Shout/Mark of the Wild/Skyfury", "bound": true}
+yf 463 - 527 64 s why {} | no damage []
+      465 Saed (4417, -5578) resume_state {"state": "wait", "seconds": 2.012, "buffs_missing": 2, "lacking": "Tretrarreiyf: Mark of the Wild/Skyfury", "bound": false}
+      524 Saed (4418, -5578) resume_state {"state": "top_up", "seconds": 60.547, "buffs_missing": 0, "lacking": "", "bound": false}
+      527 Saed (4418, -5578) resume_state {"state": "go", "seconds": 63.565, "buffs_missing": 0, "lacking": "", "bound": false}
+yf 566 - 806 240 s why {} | no damage [(598, 53), (716, 59), (779, 27)]
+      581 Tret (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 317.4384765625, "pack_resetting": true}
+      584 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 317.4384765625, "pack_resetting": true}
+      584 Tufl (4253, -5285) wipe_hold {"x": 4253.40576171875, "y": -5284.6298828125, "regroup_yd": 316.1574401855469, "pack_resetting": true}
+      591 Kuko (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 317.4384765625, "pack_resetting": true}
+      594 Saed (4252, -5284) resume_state {"state": "wait", "seconds": 27.887, "buffs_missing": 3, "lacking": "Saedragliayf: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      594 Saed (4252, -5284) wipe_hold {"x": 4252.30517578125, "y": -5284.09814453125, "regroup_yd": 317.1927795410156, "pack_resetting": true}
+      612 Tufl (4255, -5287) quiet_fight {"holder": "Avatar of Determination", "holder_entry": 241869, "holder_x": 4462.93310546875, "holder_y": -5370.93115234375, "holder_yd": 224.6881103515625}
+      708 Tret (4307, -5276) wipe_hold_end {"seconds": 127.284, "since_wipe_s": 130.809}
+      708 Tufl (4309, -5275) wipe_hold_end {"seconds": 123.767, "since_wipe_s": 130.817}
+      708 Kuko (4299, -5264) wipe_hold_end {"seconds": 117.247, "since_wipe_s": 130.824}
+      708 Viad (4303, -5272) wipe_hold_end {"seconds": 124.282, "since_wipe_s": 130.826}
+      708 Saed (4306, -5275) wipe_hold_end {"seconds": 114.234, "since_wipe_s": 130.828}
+      708 Saed (4307, -5277) resume_state {"state": "gather", "seconds": 142.557, "buffs_missing": 0, "lacking": "", "bound": false}
+      728 Tufl (4309, -5275) relocated {"why": "no_walk", "route_at": 128, "yd": 74.9463882446289, "x": 4309.4501953125, "y": -5275.2138671875, "stalled_ms": 20008}
+      731 Saed (4296, -5292) relocated {"why": "no_walk", "route_at": 128, "yd": 59.02099609375, "x": 4296.2666015625, "y": -5291.7333984375, "stalled_ms": 20005}
+      744 Tret (4296, -5292) relocated {"why": "no_walk", "route_at": 130, "yd": 63.94684982299805, "x": 4296.2666015625, "y": -5291.7333984375, "stalled_ms": 20008}
+      786 Tufl (4420, -5560) arrived {"seconds": 201.515, "route_goal": 215}
+      799 Saed (4417, -5559) arrived {"seconds": 205.35, "route_goal": 215}
+      801 Viad (4417, -5559) arrived {"seconds": 217.123, "route_goal": 215}
+      802 Kuko (4417, -5559) arrived {"seconds": 210.908, "route_goal": 215}
+      806 Saed (4421, -5552) resume_state {"state": "go", "seconds": 240.23, "buffs_missing": 0, "lacking": "", "bound": true}
+yf 884 - 1098 214 s why {} | no damage [(956, 105), (1065, 33)]
+      925 Tret (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 330.6564636230469, "pack_resetting": true}
+      928 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 330.6564636230469, "pack_resetting": true}
+      928 Tufl (4254, -5284) wipe_hold {"x": 4254.34130859375, "y": -5283.79296875, "regroup_yd": 329.2823181152344, "pack_resetting": true}
+      930 Saed (4460, -5457) resume_state {"state": "wait", "seconds": 45.39, "buffs_missing": 7, "lacking": "Tretrarreiyf: Skyfury; Tuflashoryf: Battle Shout/Skyfury; Kukokarnyf: Battle Shout/Mark of the Wild/Skyfury; Viadokyf: Skyfury", "bound": false}
+      930 Kuko (4252, -5283) wipe_hold {"x": 4252.46630859375, "y": -5283.478515625, "regroup_yd": 330.7443542480469, "pack_resetting": true}
+      954 Saed (4252, -5284) wipe_hold {"x": 4252.1728515625, "y": -5284.36328125, "regroup_yd": 330.2694091796875, "pack_resetting": true}
+      994 Saed (4256, -5286) resume_state {"state": "gather", "seconds": 109.833, "buffs_missing": 0, "lacking": "", "bound": false}
+      1011 Saed (4256, -5286) wipe_hold_end {"seconds": 56.711, "since_wipe_s": 90.004}
+      1011 Viad (4252, -5284) wipe_hold_end {"seconds": 83.357, "since_wipe_s": 90.005}
+      1011 Kuko (4253, -5278) wipe_hold_end {"seconds": 81.344, "since_wipe_s": 90.004}
+      1011 Tufl (4254, -5279) wipe_hold_end {"seconds": 82.851, "since_wipe_s": 90.004}
+      1011 Tret (4254, -5281) wipe_hold_end {"seconds": 86.475, "since_wipe_s": 90.004}
+      1076 Tufl (4461, -5536) arrived {"seconds": 148.303, "route_goal": 221}
+      1092 Saed (4461, -5536) arrived {"seconds": 137.346, "route_goal": 221}
+      1094 Tret (4461, -5536) arrived {"seconds": 169.439, "route_goal": 221}
+      1094 Viad (4461, -5536) arrived {"seconds": 166.428, "route_goal": 221}
+      1098 Saed (4469, -5533) resume_state {"state": "go", "seconds": 214.103, "buffs_missing": 0, "lacking": "", "bound": false}
+yg 345 - 579 234 s why {} | no damage []
+      441 Saed (4426, -5576) resume_state {"state": "wait", "seconds": 96.721, "buffs_missing": 3, "lacking": "Tretrarreiyg: Skyfury; Tuflashoryg: Battle Shout/Skyfury", "bound": false}
+      566 Saed (4418, -5579) resume_state {"state": "gather", "seconds": 221.095, "buffs_missing": 0, "lacking": "", "bound": false}
+      568 Saed (4402, -5585) resume_state {"state": "top_up", "seconds": 223.107, "buffs_missing": 0, "lacking": "", "bound": false}
+      573 Tufl (4402, -5585) arrived {"seconds": 131.76, "route_goal": 152}
+      573 Tret (4402, -5585) arrived {"seconds": 133.438, "route_goal": 152}
+      579 Saed (4402, -5585) resume_state {"state": "go", "seconds": 234.447, "buffs_missing": 0, "lacking": "", "bound": false}
+yg 792 - 1033 240 s why {} | no damage [(910, 123)]
+      920 Saed (4252, -5288) resume_state {"state": "gather", "seconds": 127.468, "buffs_missing": 5, "lacking": "Saedragliayg: Battle Shout/Mark of the Wild/Skyfury; Tuflashoryg: Battle Shout/Skyfury", "bound": false}
+      984 Tufl (4451, -5465) arrived {"seconds": 96.741, "route_goal": 207}
+      1033 Saed (4450, -5471) resume_state {"state": "go", "seconds": 240.322, "buffs_missing": 0, "lacking": "", "bound": true}
+yg 1113 - 1353 240 s why {} | no damage [(1159, 26), (1211, 63), (1281, 72)]
+      1115 Saed (4530, -5376) resume_state {"state": "wait", "seconds": 2.518, "buffs_missing": 3, "lacking": "Kukokarnyg: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1129 Kuko (4252, -5287) wipe_hold {"x": 4251.62060546875, "y": -5286.806640625, "regroup_yd": 264.2244567871094, "pack_resetting": true}
+      1129 Tufl (4252, -5285) wipe_hold {"x": 4251.9033203125, "y": -5284.71484375, "regroup_yd": 265.10040283203125, "pack_resetting": true}
+      1132 Saed (4252, -5288) wipe_hold {"x": 4251.51171875, "y": -5287.61376953125, "regroup_yd": 263.890380859375, "pack_resetting": true}
+      1146 Tret (4252, -5286) wipe_hold {"x": 4251.72509765625, "y": -5286.0341796875, "regroup_yd": 264.5462646484375, "pack_resetting": true}
+      1152 Viad (4252, -5284) wipe_hold {"x": 4252, "y": -5284, "regroup_yd": 265.4025573730469, "pack_resetting": true}
+      1201 Saed (4250, -5288) resume_state {"state": "gather", "seconds": 88.261, "buffs_missing": 0, "lacking": "", "bound": false}
+      1215 Tret (4262, -5290) wipe_hold_end {"seconds": 68.374, "since_wipe_s": 90.006}
+      1215 Saed (4250, -5288) wipe_hold_end {"seconds": 82.457, "since_wipe_s": 90.006}
+      1215 Tufl (4258, -5289) wipe_hold_end {"seconds": 85.478, "since_wipe_s": 90.008}
+      1215 Viad (4259, -5289) wipe_hold_end {"seconds": 62.345, "since_wipe_s": 90.01}
+      1215 Kuko (4251, -5289) wipe_hold_end {"seconds": 85.48, "since_wipe_s": 90.01}
+      1235 Tufl (4258, -5289) relocated {"why": "no_walk", "route_at": 89, "yd": 25.729938507080078, "x": 4257.84130859375, "y": -5288.603515625, "stalled_ms": 20006}
+      1235 Tret (4258, -5289) relocated {"why": "no_walk", "route_at": 89, "yd": 25.68049430847168, "x": 4257.708984375, "y": -5288.568359375, "stalled_ms": 20003}
+      1312 Tufl (4472, -5434) arrived {"seconds": 182.546, "route_goal": 228}
+      1338 Viad (4472, -5434) arrived {"seconds": 185.491, "route_goal": 228}
+      1339 Kuko (4473, -5434) arrived {"seconds": 209.53, "route_goal": 228}
+      1346 Tret (4472, -5434) arrived {"seconds": 199.731, "route_goal": 228}
+      1353 Saed (4413, -5585) resume_state {"state": "go", "seconds": 240.129, "buffs_missing": 3, "lacking": "Saedragliayg: Battle Shout/Mark of the Wild/Skyfury", "bound": true}
+yh 357 - 451 95 s why {} | no damage []
+      446 Saed (4426, -5575) resume_state {"state": "top_up", "seconds": 89.177, "buffs_missing": 0, "lacking": "", "bound": false}
+      451 Saed (4426, -5575) resume_state {"state": "go", "seconds": 94.709, "buffs_missing": 0, "lacking": "", "bound": false}
+yh 980 - 1175 195 s why {} | no damage [(1033, 143)]
+      983 Saed (4582, -5195) resume_state {"state": "wait", "seconds": 2.511, "buffs_missing": 1, "lacking": "Tretrarreiyh: Skyfury", "bound": false}
+      1040 Saed (4251, -5287) resume_state {"state": "gather", "seconds": 59.349, "buffs_missing": 3, "lacking": "Saedragliayh: Battle Shout/Mark of the Wild; Tretrarreiyh: Mark of the Wild", "bound": false}
+      1157 Tufl (4573, -5232) arrived {"seconds": 118.668, "route_goal": 250}
+      1158 Saed (4573, -5232) arrived {"seconds": 118.336, "route_goal": 250}
+      1168 Viad (4573, -5232) arrived {"seconds": 130.044, "route_goal": 250}
+      1169 Tret (4573, -5232) arrived {"seconds": 129.915, "route_goal": 250}
+      1175 Saed (4578, -5225) resume_state {"state": "go", "seconds": 195.032, "buffs_missing": 0, "lacking": "", "bound": false}
+yh 1222 - 1384 162 s why {} | no damage [(1241, 143)]
+      1224 Saed (4603, -5190) resume_state {"state": "wait", "seconds": 1.505, "buffs_missing": 3, "lacking": "Tretrarreiyh: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+      1249 Saed (4253, -5287) resume_state {"state": "gather", "seconds": 26.657, "buffs_missing": 3, "lacking": "Saedragliayh: Battle Shout/Mark of the Wild; Tretrarreiyh: Mark of the Wild", "bound": false}
+      1367 Tufl (4573, -5232) arrived {"seconds": 118.664, "route_goal": 250}
+      1367 Saed (4573, -5232) arrived {"seconds": 118.351, "route_goal": 250}
+      1377 Viad (4573, -5232) arrived {"seconds": 130.046, "route_goal": 250}
+      1378 Tret (4573, -5232) arrived {"seconds": 129.934, "route_goal": 250}
+      1384 Saed (4578, -5225) resume_state {"state": "go", "seconds": 162.128, "buffs_missing": 0, "lacking": "", "bound": false}

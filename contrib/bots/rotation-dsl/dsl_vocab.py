@@ -66,9 +66,12 @@ GATES: dict[str, tuple[str, int]] = {
     # Milliseconds since the stand of the run's chained gather with a guide stand began, while that chain gathers or fights
     # (at least 1), 0 otherwise (BotDungeonMgr::PullStandMs).
     "stand_ms": ("int", 0),
-    # The run's chained gather's pack stands stacked on its puller: (yards, percent) of the creatures fighting the party;
+    # The run's chained gather's pack stands stacked: (yards, percent) of the creatures fighting the party round its puller or the bot's own target;
     # false while the gather is drawn, true outside one and once the stand ended (BotDungeonMgr::PullPackStacked).
     "pack_stacked": ("bool", 2),
+    # The enemies of the bot's party cast about as fast as its interrupts come back: stuns are kept for the controller's stop
+    # orders (BotRotationMgr::InterruptsShort).
+    "interrupts_short": ("bool", 0),
     "has_pet": ("bool", 0),
     # Item 344: the body reads `Args[0]` as a core `DispelType` and narrows the scan to it
     # (`HasDebuffOfType(bot, type)`) - the family filters its own *harmful* auras by type, so a bare
@@ -93,6 +96,7 @@ GATES: dict[str, tuple[str, int]] = {
     "has_aura": ("bool", 1),
     "has_my_aura": ("bool", 1),   # inside a quantifier: the element carries the aura cast by the bot itself; (id, ms): with more than ms left
     "aura_stacks": ("int", 1),
+    "aura_charges": ("int", 1),               # the charges left on the bot's own aura (Opportunity 195627)
     "effect_value": ("int", 2),         # (spell, effect index): the effect's amount as the bot would cast it now (SpellEffectInfo::CalcValue with the bot as caster); 0 for an unknown spell or index
     "find_aura": ("bool", 1),
     "has_mechanic": ("bool", 1),
@@ -124,9 +128,8 @@ GATES: dict[str, tuple[str, int]] = {
     "victim_slowed": ("bool", 0),
     # The victim's stun diminishing level (0 none).
     "victim_stun_dr": ("int", 0),
-    # Item 344, the target half: `Args[0]` filters the victim's harmful auras by `DispelType`
-    # (`target_dispellable(9)` is the Soothe/Tranquilizing Shot enrage check of 102/103/104/105 -
-    # without the filter it fired on any dispellable debuff, spending the rule on a non-enrage).
+    # The victim carries an aura of `DispelType` `Args[0]` the bot's dispel takes off: a beneficial one on an enemy
+    # (`target_dispellable(9)`: an enrage, for Soothe, Shiv or Tranquilizing Shot), a harmful one on a friend.
     "target_dispellable": ("bool", 1),
     "interruptible_caster": ("ptr", 0),
     # Item 344: the body reads `Args[0]` (in-pvp, prefer an enemy healer) and defaults the range, so
@@ -241,8 +244,12 @@ GATES.update({
     "find_pet_aura":               ("bool", 1),
     "pet_can_bloodlust":           ("bool", 0),
     "lust_caster":                 ("bool", 0),   # this bot is its group's raid haste caster (one per group, none while a member is exhausted)
+    "potion_waits_for_lust":       ("bool", 0),   # the party plans its raid haste for a fight the damage potion would not be back for
+    "burst_waits_for_stand":       ("bool", 0),   # the party stands in a small trash fight with a far larger one seconds away: a major cooldown waits for it
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
     "keystone_running":            ("bool", 0),   # the bot's map runs a Mythic Keystone (its challenge mode past the countdown)
+    "keystone_start_ms":           ("int", 0),    # the time left of a Mythic Keystone's countdown before the timer starts, 0 outside it
+    "encounter_in_progress":       ("bool", 0),   # the bot's instance has an encounter boss's fight in progress
     "boss_reserve":                ("bool", 1),   # arg = spell id; the spell is held for the next boss: out of a boss fight in an instance, a raid haste spell while a boss is left, another spell while the next boss is nearer than its cooldown (no guided run: every non-boss fight)
     "prepull_opener":              ("bool", 1),   # arg = spell id; the run's boss pre-pull countdown is on and the spell, started now, lands at the openers' moment
     "pet_aura_remaining":          ("int",  1),   # local://voidspark266-undeclared-names.txt - arg = spell id; find_pet_aura(id)->remaining.count() (ShouldBarbedShot / ShouldWildThrash)
@@ -285,6 +292,10 @@ GATES.update({
     "assigned_dispel":             ("bool", 0),
     "assigned_dispel_spell":       ("int",  0),
     "assigned_dispel_target":      ("ptr",  0),
+    # The enemy the spell `Args[0]` takes the enrage off now: the party's removals shared out, held while deaths near it add stacks.
+    "enrage_target":               ("ptr",  1),
+    # Another living member of the party within 40 yd knows the spell.
+    "party_knows":                 ("bool", 1),
     # The instance controller's group cooldown order the bot holds (accepted, unfired): its spell.
     "assigned_group_cooldown_spell": ("int", 0),
     "dispel_target":               ("ptr",  0),
@@ -317,23 +328,47 @@ GATES.update({
     "is_harmful":                  ("bool", 0),
     "dispel_type":                 ("int",  0),   # local://voidspark266-undeclared-names.txt - the element aura's own dispel class (`GetSpellInfo()->Dispel`)
     "dispellable":                 ("bool", 1),
+    # a `party_members` element carries a harmful aura of dispel type N, dispellable now, that deals periodic damage
+    "dispellable_dot":             ("bool", 1),
     # item 995: a `party_members` element's predicted incoming damage within N ms (% of its max health)
     "incoming_pct":                ("int",  1),
     # item 1033 phase C: the survival projection's consumers (`Bot.Timeline.ExternalReserve|PredictedDefensive|GroupCooldown`;
     # each reads false/0 with its key at 0). `deadly`/`deadly_by_ability`/`external_claimed` are `party_members` element fields.
     "self_deadly":                 ("bool", 0),   # the bot's own projection is deadly (after the claimed externals)
     "target_external_claimed":     ("bool", 0),   # a party external or defensive already claims the step target's predicted hit
-    "group_cooldown_claimed":      ("bool", 0),   # a group cooldown stands for this window, or a party healer still has the first call
+    # a group cooldown stands for this window, or a party healer still has the first call; in a dungeon party out of a boss fight also
+    # until the damage has landed, and for the bot's next cooldown 45 s after its last one unless two members are at 40 % or less
+    "group_cooldown_claimed":      ("bool", 0),
+    "defensive_held":              ("bool", 0),   # the rule's own defensive is kept for the party's next raid damage window
+    # what the enemy periodic damage on the bot of dispel type N (0: any) takes until it ends or is expected dispelled (% of its
+    # maximum health), and the lowest health % all of it leaves the bot
+    "aura_loss_pct":               ("int",  1),
+    "aura_lowest_pct":             ("int",  0),
     "deadly_count":                ("int",  0),   # party members projected deadly within the horizon
     # the sum over the party's members of each one's projected health loss within N ms (% of that member's maximum health:
     # casts, swings in reach and of the attackers walking in, periodic damage on the member, on the health scale)
     "party_incoming_pct":          ("int",  1),
+    # the sum over the party's members within 40 yards of the damage each one took in the last N ms, the absorbed part
+    # included (% of that member's maximum health; the core keeps 10 s)
+    "party_taken_pct":             ("int",  1),
+    # the health the party's members really lost in the last 5 s, absorbs and Stagger left out (% of each one's maximum, summed)
+    "party_lost_pct":              ("int",  0),
+    # ms until the first damage of the next ability that takes N % or more of the maximum health of two members other than the
+    # tank (a cast in progress or one its caster's timer starts within Bot.Timeline.HorizonMs); 0 while it ticks, -1 with none
+    "party_hit_ms":                ("int",  1),
     # the attackers on a party member, out of their reach, that arrive within N ms
     "pack_arrivals":               ("int",  1),
     # a `party_members` element's projected health and its projected health loss within N ms (BotRotationMgr::ProjectedHealthPct)
     "projected_hp_pct":            ("int",  0),
     "projected_loss_pct":          ("int",  1),
     "group_cooldown_members":      ("int",  0),   # Bot.Timeline.GroupCooldownMembers (99 with the key off)
+    # Milliseconds until the engaged boss's next raid damage window lands; -1: none pending, or it lands in the pull's first 20 s
+    "raid_damage_ms":              ("int", 0),
+    # ms until the next boss cast at the bot as its victim lands with N % of its maximum health or more (before its own absorbs,
+    # Stagger and reductions), over the boss's pending events and declared casts; -1 with none known
+    "tank_hit_ms":                 ("int", 1),
+    # ms until an engaged boss's next burst of two or more throws at random members whose spell can be reflected, over the throws still to come; -1 with none
+    "reflectable_throw_ms":        ("int", 0),
     "raid_cooldown_window":        ("bool", 0),   # an encounter raid damage event's window (BotEncounter::RaidCooldownWindow)
     "deadly":                      ("bool", 0),
     "deadly_by_ability":           ("bool", 0),
@@ -363,7 +398,7 @@ ELEMENT_FIELDS: frozenset[str] = frozenset((
     "hp", "max_hp", "hp_pct", "guid", "alive", "mana",
     "is_self", "is_harmful", "role", "is_casting",
     # the element's aura / cast
-    "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable",
+    "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable", "dispellable_dot",
     # item 810: a target block's candidate (the target layer's source answers them)
     "distance", "pack", "is_objective", "incoming_pct",
     # a party member's projection

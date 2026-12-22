@@ -40,7 +40,7 @@ from dsl_common import parser, tree_root  # noqa: E402
 # Gates whose first argument is a spell id, split by what the check asks of it.
 CAST_GATES = frozenset(("knows", "ready", "affordable"))   # a spell the bot casts: class-checked
 AURA_GATES = frozenset((
-    "has_aura", "has_my_aura", "aura_stacks", "find_aura", "enemy_without_my_aura", "boss_missing_my_aura",
+    "has_aura", "has_my_aura", "aura_stacks", "aura_charges", "find_aura", "enemy_without_my_aura", "boss_missing_my_aura",
     "self_aura_remaining", "self_aura_amount_hp_pct", "target_aura", "target_aura_stacks", "target_aura_remaining", "own_aura_up",
     "weapon_imbued", "poison_class_up", "heal_not_needed", "dot_still_running", "effect_value"))
 ACTION_VERBS = frozenset(("cast", "cast_at"))

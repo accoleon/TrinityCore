@@ -1,0 +1,31 @@
+ref to Spirit 0..31: {'tank': 5.1, 'healer': 0.2, 'Feral': 10.8, 'Arms': 12.7, 'Outlaw': 11.3} all: {'tank': 26.2, 'healer': 3.7, 'Feral': 78.0, 'Arms': 56.3, 'Outlaw': 57.5}
+ka to Spirit 0..31: {'tank': 1.9, 'healer': 0.2, 'Feral': 4.4, 'Arms': 2.2, 'Outlaw': 3.3} all: {'tank': 27.1, 'healer': 3.5, 'Feral': 64.6, 'Arms': 34.9, 'Outlaw': 41.5}
+    tank Spirit 9s it summons kill-first creatures, at the gather's stand; tank threat 65 | Spirit 7s it summons kill-first creatures, at the gather's stand; tank threat 17 | Gatherer 6s it is in melee reach at the gather's stand, over a target out of reach | Matriarch 4s it is in melee reach at the gather's stand, over a target out of reach
+    Feral Striker 17s chain_gather | Spirit 5s the controller's focus order 85 | Spirit 4s chain_gather | Tender 3s chain_gather
+    Arms Gatherer 24s chain_gather | Spirit 5s the controller's focus order 84 | Spirit 1s chain_gather | Striker 0s chain_gather
+    Outlaw Tender 19s the controller's escort order 74 | Spirit 6s the controller's focus order 83 | Matriarch 5s chain_gather | Striker 1s chain_gather
+kb to Spirit 0..31: {'tank': 1.1, 'healer': 0.1, 'Feral': 3.4, 'Arms': 1.8, 'Outlaw': 4.1} all: {'tank': 28.0, 'healer': 1.4, 'Feral': 60.5, 'Arms': 15.5, 'Outlaw': 37.2}
+    tank Gatherer 8s it carries the party's Skull mark; tank threat 14108472 of top 1410847 | Gatherer 6s it is in melee reach at the gather's stand, over a target out of reach | Spirit 5s it is hitting the tank but slipping (another member holds 137% of the  | Striker 5s it is in melee reach at the gather's stand, over a target out of reach
+    Feral Gatherer 10s chain_gather | Spirit 8s the controller's focus order 82 | Effigy 7s the controller's focus order 74 | Spirit 4s the controller's focus order 68
+    Arms Spirit 8s the controller's focus order 81 | Effigy 7s the controller's focus order 73 | Tender 6s the controller's escort order 48 | Striker 4s chain_gather
+    Outlaw Spirit 8s the controller's focus order 80 | Tender 7s the controller's escort order 59 | Effigy 6s the controller's focus order 77 | Spirit 4s the controller's focus order 70
+kc to Spirit 0..31: {'tank': 1.1, 'healer': 0.1, 'Feral': 5.9, 'Arms': 5.8, 'Outlaw': 5.6} all: {'tank': 23.4, 'healer': 2.4, 'Feral': 72.0, 'Arms': 44.4, 'Outlaw': 46.2}
+    tank Striker 23s it is in melee reach at the gather's stand, over a target out of reach | Spirit 2s it summons kill-first creatures, at the gather's stand; tank threat 16 | Spirit 2s it summons kill-first creatures, at the gather's stand; tank threat 82 | Gatherer 2s it is in melee reach at the gather's stand, over a target out of reach
+    Feral Spirit 17s the controller's focus order 81 | Effigy 6s the controller's focus order 70 | Gatherer 3s chain_gather | Spirit 3s the controller's focus order 66
+    Arms Spirit 15s the controller's focus order 80 | Spirit 4s the controller's focus order 65 | Tender 4s the controller's escort order 71 | Gatherer 4s chain_gather
+    Outlaw Spirit 15s the controller's focus order 79 | Effigy 6s the controller's focus order 69 | Striker 3s chain_gather | Spirit 3s the controller's focus order 64
+kd to Spirit 0..31: {'tank': 2.2, 'healer': 0.2, 'Feral': 3.6, 'Arms': 5.6, 'Outlaw': 4.6} all: {'tank': 30.3, 'healer': 2.0, 'Feral': 52.3, 'Arms': 48.4, 'Outlaw': 41.5}
+    tank Matriarch 14s it is hitting the tank but slipping (another member holds 90% of the t | Yearling 4s it is in melee reach at the gather's stand, over a target out of reach | Matriarch 3s it is in melee reach at the gather's stand, over a target out of reach | Spirit 3s it summons kill-first creatures, at the gather's stand; tank threat 27
+    Feral Spirit 17s the controller's focus order 73 | Effigy 6s the controller's focus order 64 | Spirit 4s chain_gather | Effigy 4s the controller's focus order 83
+    Arms Spirit 17s the controller's focus order 72 | Spirit 4s chain_gather | Tender 4s the controller's escort order 61 | Effigy 4s the controller's focus order 82
+    Outlaw Spirit 17s the controller's focus order 74 | Effigy 6s the controller's focus order 63 | Tender 3s the controller's escort order 47 | Effigy 3s the controller's focus order 84
+ke to Spirit 0..31: {'tank': 1.8, 'healer': 0.2, 'Feral': 0.4, 'Arms': 0.0, 'Outlaw': 2.7} all: {'tank': 28.5, 'healer': 3.2, 'Feral': 7.3, 'Arms': 0.8, 'Outlaw': 28.1}
+    tank Spirit 16s it summons kill-first creatures, at the gather's stand; tank threat 22 | Matriarch 5s it is in melee reach at the gather's stand, over a target out of reach | Gatherer 3s it is in melee reach at the gather's stand, over a target out of reach | Yearling 3s it is in melee reach at the gather's stand, over a target out of reach
+    Feral Spirit 15s chain_gather | Tender 9s the controller's escort order 67 | Effigy 3s the controller's focus order 77 | Matriarch 2s chain_gather
+    Arms Spirit 29s chain_gather | Matriarch 2s chain_gather | Gatherer 0s chain_gather
+    Outlaw Matriarch 11s chain_gather | Spirit 9s chain_gather | Tender 5s the controller's escort order 56 | Effigy 3s the controller's focus order 83
+kf to Spirit 0..31: {'tank': 2.2, 'healer': 0.2, 'Feral': 4.9, 'Arms': 3.7, 'Outlaw': 3.7} all: {'tank': 29.4, 'healer': 2.9, 'Feral': 35.0, 'Arms': 38.3, 'Outlaw': 35.6}
+    tank Spirit 21s it summons kill-first creatures, at the gather's stand; tank threat 62 | Gatherer 2s it is in melee reach at the gather's stand, over a target out of reach | Matriarch 1s it is in melee reach at the gather's stand, over a target out of reach | Gatherer 1s it is hitting party member 'Tretrarreikf' (loose); tank threat 540760 
+    Feral Spirit 16s chain_most_health | Gatherer 11s chain_gather | Effigy 4s the controller's focus order 64
+    Arms Spirit 12s the controller's focus order 75 | Effigy 11s the controller's focus order 63 | Spirit 3s the controller's focus order 87 | Spirit 2s the controller's focus order 58
+    Outlaw Spirit 11s the controller's focus order 74 | Effigy 11s the controller's focus order 62 | Effigy 4s the controller's focus order 82 | Spirit 2s the controller's focus order 57

@@ -1,0 +1,11 @@
+## reference +24: damage (health lost + absorbed) per member but the tank, k, by window; 40 member-pulls
+   20 s before {'Spoiled Supplies': 812, 'Rotten Supplies': 119, 'Toxic Spores': 94, 'Bonespiked': 46, 'Rotten Ground': 10, 'Blessing of Sacrifice': 9, 'Rune of Void-Tainted Shell': 1}
+   hit {'Ravenous Bellow': 794, 'Seriously Sharp Seashell': 0}
+   bleed 0.4-10.5 s {'Ravenous Bellow': 1570, 'Rotten Supplies': 100, 'Rotten Ground': 13, 'Bonespiked': 3, 'Rune of Void-Tainted Shell': 3, 'Seriously Sharp Seashell': 0}
+   Toxic Spores applications per pull (all members) in 28-61 s: 5.6 | members but the tank with a Toxic Spores tick in the bleed: 0/40 | tick after mitigation, median k 113 | ticks per member-pull 28-61 s 0.9
+## ours, dj waves 4 and 5 (applications counted as tick series): damage (health lost + absorbed) per member but the tank, k, by window; 53 member-pulls
+   20 s before {'Spoiled Supplies': 654, 'Toxic Spores': 531, 'Putrid Burst': 16}
+   hit {'Ravenous Bellow': 1027}
+   bleed 0.4-10.5 s {'Ravenous Bellow': 1286}
+   Toxic Spores applications per pull (all members) in 28-61 s: 3.4 | members but the tank with a Toxic Spores tick in the bleed: 0/53 | tick after mitigation, median k 119 | ticks per member-pull 28-61 s 4.3
+points used: 25 (12 live requests, 50 cached; 651.17 of 1000 spent this hour, resets in 1190 s)

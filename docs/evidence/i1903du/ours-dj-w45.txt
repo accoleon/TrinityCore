@@ -1,0 +1,83 @@
+## ours dj5.db run 8 9: first pulls 16
+bellow 1 members but the tank   n  64 | health before 100.0% (min 100.0) of max   1100k | unmitigated    431k mitigated  0.0% absorbed mean   84k | lost   366k | after mitigation   431k | before, 20 s: Spoiled Supplies    0k hits 0.00, all     0k | die 0
+bellow 1 tank                   n  16 | health before  99.9% (min  99.2) of max   1465k | unmitigated    970k mitigated  5.0% absorbed mean  799k | lost   128k | after mitigation   922k | before, 20 s: Spoiled Supplies    0k hits 0.00, all   763k | die 0
+bellow 2 members but the tank   n  53 | health before 100.0% (min  90.3) of max   1232k | unmitigated   1061k mitigated  0.0% absorbed mean   18k | lost  1053k | after mitigation  1053k | before, 20 s: Spoiled Supplies  654k hits 1.13, all  1162k | die 2
+bellow 2 tank                   n  16 | health before  96.0% (min  69.3) of max   1657k | unmitigated    980k mitigated  5.0% absorbed mean  736k | lost   219k | after mitigation   938k | before, 20 s: Spoiled Supplies 1038k hits 2.00, all  2691k | die 0
+bellow 3 members but the tank   n  16 | health before 100.0% (min  92.2) of max   1145k | unmitigated   1074k mitigated  0.0% absorbed mean   57k | lost  1032k | after mitigation  1054k | before, 20 s: Spoiled Supplies 1008k hits 1.94, all  1763k | die 2
+bellow 3 tank                   n  10 | health before  96.6% (min  51.1) of max   1399k | unmitigated    975k mitigated  5.0% absorbed mean  785k | lost   140k | after mitigation   926k | before, 20 s: Spoiled Supplies 1006k hits 1.90, all  2406k | die 0
+
+second bellow, by source of the health lost in the 20 s before (mean per member but the tank):
+    641.9k  The Hoardmonger: 1234734
+    504.7k  The Hoardmonger: 1234846
+     15.3k  The Hoardmonger: 1245593
+
+second bellow, each member:
+  r8se                     Viadokse                    50.2s hp  1549k/ 1657k ( 93.5%) raw   988k after   988k abs  747k spoiled 1619k before  5479k  
+  r8se                     Kukokarnse                  50.2s hp  1166k/ 1166k (100.0%) raw  1063k after  1063k abs    0k spoiled  983k before   983k  
+  r8se                     Tuflashorse                 50.2s hp  1409k/ 1517k ( 92.9%) raw  1075k after  1075k abs    0k spoiled  580k before   580k  
+  r8se                     Tretrarreise                50.2s hp  1245k/ 1245k (100.0%) raw  1047k after  1047k abs   13k spoiled  636k before  1636k  
+  r8se                     Saedragliase                50.2s hp  1188k/ 1188k (100.0%) raw  1042k after  1042k abs  208k spoiled    0k before   579k  
+  r8sb                     Tretrarreisb                50.2s hp  1244k/ 1244k (100.0%) raw  1116k after  1116k abs    0k spoiled    0k before   502k  
+  r8sb                     Saedragliasb                50.2s hp  1188k/ 1188k (100.0%) raw  1023k after  1023k abs   13k spoiled 1181k before  1417k  
+  r8sb                     Viadoksb                    50.2s hp  1645k/ 1660k ( 99.1%) raw   964k after   916k abs  762k spoiled  535k before  2009k  
+  r8sb                     Kukokarnsb                  50.2s hp  1297k/ 1297k (100.0%) raw  1076k after  1076k abs    0k spoiled  537k before  1207k  
+  r8sb                     Tuflashorsb                 50.2s hp  1379k/ 1379k (100.0%) raw  1100k after  1100k abs   13k spoiled 1171k before  1171k  
+  r8sf                     Tuflashorsf                 50.2s hp  1410k/ 1519k ( 92.8%) raw  1091k after  1091k abs    0k spoiled  580k before  1399k  
+  r8sf                     Tretrarreisf                50.2s hp  1244k/ 1244k (100.0%) raw  1025k after  1025k abs    0k spoiled 1258k before  2041k  
+  r8sf                     Saedragliasf                50.2s hp  1190k/ 1190k (100.0%) raw   978k after   978k abs    0k spoiled    0k before   536k  
+  r8sf                     Viadoksf                    50.2s hp  1615k/ 1658k ( 97.4%) raw   950k after   950k abs  771k spoiled  955k before  2369k  
+  r8sf                     Kukokarnsf                  50.2s hp  1180k/ 1180k (100.0%) raw  1080k after  1080k abs    0k spoiled 1047k before  1473k  
+  r8sh                     Viadoksh                    50.2s hp  1016k/ 1467k ( 69.3%) raw   921k after   921k abs  707k spoiled    0k before  3174k  
+  r8sh                     Kukokarnsh                  50.2s hp   939k/ 1041k ( 90.3%) raw  1071k after  1005k abs    0k spoiled  564k before  1938k DEAD 
+  r8si                     Viadoksi                    50.2s hp  1554k/ 1658k ( 93.7%) raw   992k after   942k abs  713k spoiled 1514k before  3341k  
+  r8si                     Kukokarnsi                  50.2s hp  1168k/ 1168k (100.0%) raw  1032k after  1032k abs    0k spoiled  285k before   271k  
+  r8si                     Tuflashorsi                 50.2s hp  1389k/ 1517k ( 91.6%) raw  1039k after  1039k abs    0k spoiled 1172k before  2000k  
+  r8si                     Tretrarreisi                50.2s hp  1244k/ 1244k (100.0%) raw  1036k after  1036k abs   14k spoiled 1212k before  1588k  
+  r8si                     Saedragliasi                50.2s hp  1189k/ 1189k (100.0%) raw  1011k after  1011k abs   14k spoiled  620k before  1423k  
+  r8sa                     Kukokarnsa                  50.2s hp  1179k/ 1179k (100.0%) raw   924k after   924k abs   69k spoiled  576k before   576k  
+  r8sa                     Tuflashorsa                 50.2s hp  1379k/ 1379k (100.0%) raw  1042k after  1042k abs    0k spoiled 1191k before  2959k  
+  r8sa                     Tretrarreisa                50.2s hp  1245k/ 1245k (100.0%) raw  1085k after  1085k abs   13k spoiled  660k before  1179k  
+  r8sa                     Saedragliasa                50.2s hp  1189k/ 1189k (100.0%) raw   981k after   981k abs   13k spoiled  562k before   933k  
+  r8sa                     Viadoksa                    50.2s hp  1660k/ 1660k (100.0%) raw   983k after   934k abs  710k spoiled 1119k before  1544k  
+  r8sc                     Kukokarnsc                  50.2s hp  1146k/ 1146k (100.0%) raw  1053k after  1053k abs    0k spoiled  538k before   910k  
+  r8sc                     Tuflashorsc                 50.2s hp  1362k/ 1362k (100.0%) raw  1088k after  1088k abs    0k spoiled 1220k before  1707k  
+  r8sc                     Tretrarreisc                50.2s hp  1232k/ 1232k (100.0%) raw  1061k after  1061k abs    0k spoiled  617k before  1353k  
+  r8sc                     Viadoksc                    50.2s hp  1639k/ 1639k (100.0%) raw   996k after   946k abs  783k spoiled  520k before   704k  
+  r8sg                     Kukokarnsg                  50.2s hp  1297k/ 1297k (100.0%) raw  1132k after  1132k abs    0k spoiled  563k before  1546k  
+  r8sg                     Tretrarreisg                50.2s hp  1244k/ 1245k (100.0%) raw  1106k after  1106k abs    0k spoiled 1321k before  2252k  
+  r8sg                     Saedragliasg                50.2s hp  1188k/ 1188k (100.0%) raw   467k after   467k abs    0k spoiled  609k before   609k  
+  r8sg                     Viadoksg                    50.2s hp  1658k/ 1658k (100.0%) raw   970k after   921k abs  763k spoiled 1489k before  1414k  
+  r8sg                     Tuflashorsg                 50.2s hp  1407k/ 1517k ( 92.8%) raw  1095k after  1095k abs    0k spoiled    0k before   475k  
+  r8sd                     Kukokarnsd                  50.2s hp  1146k/ 1146k (100.0%) raw  1052k after  1052k abs   13k spoiled 1010k before  1538k  
+  r8sd                     Tuflashorsd                 50.2s hp  1209k/ 1316k ( 91.8%) raw  1078k after  1078k abs    0k spoiled  658k before  1036k  
+  r8sd                     Viadoksd                    50.2s hp  1464k/ 1464k (100.0%) raw   903k after   858k abs  704k spoiled  512k before  1654k  
+  r8sd                     Saedragliasd                50.2s hp  1050k/ 1050k (100.0%) raw  1002k after  1002k abs    0k spoiled 1043k before  1373k  
+  r9tc                     Kukokarntc                  50.2s hp  1146k/ 1146k (100.0%) raw  1086k after  1086k abs    0k spoiled 1119k before  1504k  
+  r9tc                     Tretrarreitc                50.2s hp  1099k/ 1099k (100.0%) raw  1039k after  1039k abs   13k spoiled 1033k before  1292k  
+  r9tc                     Saedragliatc                50.2s hp  1051k/ 1051k (100.0%) raw   517k after   517k abs   14k spoiled  571k before   886k  
+  r9tc                     Viadoktc                    50.2s hp  1385k/ 1465k ( 94.6%) raw  1017k after  1017k abs  770k spoiled 1033k before  3433k  
+  r9tc                     Tuflashortc                 50.2s hp  1207k/ 1319k ( 91.5%) raw  1117k after  1117k abs    0k spoiled    0k before   768k  
+  r9th                     Kukokarnth                  50.2s hp  1117k/ 1147k ( 97.4%) raw  1110k after  1110k abs    0k spoiled  564k before  1371k  
+  r9th                     Tuflashorth                 50.2s hp  1201k/ 1317k ( 91.2%) raw  1158k after  1158k abs    0k spoiled    0k before   462k  
+  r9th                     Tretrarreith                50.2s hp  1075k/  998k (107.6%) raw  1123k after  1099k abs    0k spoiled 1313k before  1438k DEAD 
+  r9th                     Saedragliath                50.2s hp  1050k/ 1050k (100.0%) raw  1019k after  1019k abs  204k spoiled 1205k before  1722k  
+  r9th                     Viadokth                    50.2s hp  1369k/ 1464k ( 93.5%) raw   970k after   970k abs  734k spoiled 1092k before  2641k  
+  r9ti                     Viadokti                    50.2s hp  1405k/ 1658k ( 84.8%) raw   965k after   916k abs  695k spoiled  535k before  2859k  
+  r9ti                     Kukokarnti                  50.2s hp  1188k/ 1298k ( 91.5%) raw  1065k after  1065k abs    0k spoiled 1129k before  1806k  
+  r9ti                     Tuflashorti                 50.2s hp  1379k/ 1379k (100.0%) raw  1076k after  1076k abs    0k spoiled 1189k before  1803k  
+  r9ti                     Tretrarreiti                50.2s hp  1244k/ 1244k (100.0%) raw  1095k after  1095k abs    0k spoiled    0k before   516k  
+  r9ti                     Saedragliati                50.2s hp  1190k/ 1190k (100.0%) raw  1032k after  1032k abs  206k spoiled 1229k before  1576k  
+  r9tf                     Kukokarntf                  50.2s hp  1147k/ 1147k (100.0%) raw  1046k after  1046k abs   69k spoiled    0k before     0k  
+  r9tf                     Tuflashortf                 50.2s hp  1388k/ 1499k ( 92.6%) raw  1119k after  1119k abs   13k spoiled    0k before     0k  
+  r9tf                     Tretrarreitf                50.2s hp  1232k/ 1232k (100.0%) raw  1119k after  1119k abs   13k spoiled    0k before     0k  
+  r9tf                     Saedragliatf                50.2s hp  1176k/ 1176k (100.0%) raw   464k after   464k abs   13k spoiled    0k before     0k  
+  r9tf                     Viadoktf                    50.2s hp  1658k/ 1658k (100.0%) raw  1018k after   967k abs  755k spoiled    0k before  2234k  
+  r9tg                     Viadoktg                    49.0s hp   964k/ 1333k ( 72.3%) raw   982k after   933k abs  715k spoiled 2602k before  4465k  
+  r9tb                     Kukokarntb                  50.2s hp  1298k/ 1298k (100.0%) raw  1087k after  1087k abs    0k spoiled  539k before  1203k  
+  r9tb                     Tuflashortb                 50.2s hp  1406k/ 1517k ( 92.7%) raw  1106k after  1106k abs    0k spoiled    0k before   501k  
+  r9tb                     Tretrarreitb                50.2s hp  1243k/ 1243k (100.0%) raw  1034k after  1034k abs   13k spoiled  664k before  1186k  
+  r9tb                     Saedragliatb                50.2s hp  1189k/ 1189k (100.0%) raw  1049k after  1049k abs    0k spoiled    0k before   792k  
+  r9tb                     Viadoktb                    50.2s hp  1654k/ 1660k ( 99.6%) raw  1026k after   975k abs  741k spoiled 2544k before  3436k  
+  r9te                     Viadokte                    49.9s hp  1385k/ 1465k ( 94.6%) raw   978k after   929k abs  704k spoiled  543k before  2302k  
+  r9te                     Kukokarnte                  49.9s hp  1068k/ 1147k ( 93.1%) raw  1012k after  1012k abs    0k spoiled  570k before  1334k  
+  r9te                     Saedragliate                49.9s hp  1051k/ 1051k (100.0%) raw   962k after   962k abs    0k spoiled 1153k before  2232k  

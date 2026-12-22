@@ -1,0 +1,7 @@
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=103 AND rotation LIKE '%cast 2908%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%cast 5938%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=268 AND rotation LIKE '%deadly_by_ability%'" == 1
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 AND spike_from_s BETWEEN 0.1 AND 9.8" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_08_characters_bot_gather_incoming_spike_from.sql'" == 1
+log Server.log "unknown gate|Unknown column|\[1054\]" == 0
+log Server.log "Missing name" == 0

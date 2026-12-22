@@ -1,0 +1,23 @@
+decide 1797910235729 {'seq': 1, 'chosen': 6, 'beside': 0, 'ceiling': 17, 'gather_max': 6, 'candidates': '2:31.0/inf+ 4:38.0/inf+ 6:50.0/inf+ ', 'reason': 'gather_max', 'route_pulls': '1.0,2.0,3.0,8.1'}
+decide 1797910301361 {'seq': 2, 'chosen': 3, 'beside': 1, 'ceiling': 8, 'gather_max': 6, 'candidates': '4:43.0/inf+ ', 'reason': 'gather_max', 'route_pulls': '4.0'}
+priority_enemy rows 5 [(1797910252719, 241816, 60), (1797910271875, 241814, 68), (1797910284483, 245855, 61), (1797910314960, 245855, 61), (1797910360065, 241808, 71)]
+hit 1797910246276 guid 120 4333.1 -5003.2 announced +ms [10] standing pool first seen +ms [1498]
+hit 1797910248189 guid 119 4331.5 -5014.4 announced +ms [11] standing pool first seen +ms [1013]
+hit 1797910251301 guid 121 4310.0 -5032.1 announced +ms [10] standing pool first seen +ms [1015]
+hit 1797910254999 guid 118 4318.8 -5031.4 announced +ms [9] standing pool first seen +ms [1017]
+hit 1797910256108 guid 119 4317.6 -5037.3 announced +ms [9] standing pool first seen +ms [1020]
+hit 1797910260274 guid 120 4311.9 -5041.3 announced +ms [8] standing pool first seen +ms [1534]
+hit 1797910264206 guid 120 4321.7 -5044.5 announced +ms [25] standing pool first seen +ms []
+hit 1797910265251 guid 121 4317.9 -5024.5 announced +ms [] standing pool first seen +ms [1017]
+hit 1797910268789 guid 118 4326.7 -5021.9 announced +ms [20] standing pool first seen +ms []
+hit 1797910272098 guid 119 4311.5 -5025.7 announced +ms [] standing pool first seen +ms [1015]
+hit 1797910273192 guid 118 4313.0 -5017.6 announced +ms [] standing pool first seen +ms [1040]
+hit 1797910277854 guid 118 4304.4 -5015.5 announced +ms [11] standing pool first seen +ms [1594]
+hit 1797910282307 guid 120 4304.1 -5023.5 announced +ms [] standing pool first seen +ms [1018]
+hit 1797910283306 guid 121 4302.8 -5023.3 announced +ms [404] standing pool first seen +ms [1015]
+hit 1797910286468 guid 119 4300.4 -5028.8 announced +ms [14] standing pool first seen +ms [1016]
+hit 1797910289142 guid 119 4295.3 -5035.6 announced +ms [11] standing pool first seen +ms []
+hit 1797910291329 guid 119 4294.3 -5025.3 announced +ms [] standing pool first seen +ms [1010]
+hits 17 announced (n,min,median,max ms) (12, 8, 11, 404) standing (14, 1010, 1017, 1594)
+Rotten Ground ticks 10 member half-seconds with two or more 1
+deaths 0

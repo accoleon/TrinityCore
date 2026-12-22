@@ -1,0 +1,3 @@
+BOTPERF floor_step bots=6 window_s=60 calls=1005 acted=0 total_us=3874 mean_us=3.855 p50_us=2 p95_us=16 p99_us=128 max_us=181 core_pct=0.0065
+BOTPERF floor_leave bots=6 window_s=60 calls=595 acted=0 total_us=16885 mean_us=28.379 p50_us=32 p95_us=128 p99_us=256 max_us=930 core_pct=0.0281
+BOTPERF floor_step bots=6 window_s=60 calls=7966 acted=0 total_us=34577 mean_us=4.341 p50_us=4 p95_us=16 p99_us=32 max_us=220 core_pct=0.0576

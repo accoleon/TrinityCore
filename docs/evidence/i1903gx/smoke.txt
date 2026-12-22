@@ -1,0 +1,30 @@
+0.0 pull route {'result': 'active', 'difficulty': 8, 'pulls': 27, 'spawns': 107, 'carry': False}
+0.0 pull carry {'result': 'off', 'carry': False, 'key_level': 20}
+0.1 forces reading {'have': 0, 'need': 729, 'pulls': 768, 'bosses': 0, 'planned': 768, 'short': 0, 'surplus': 39, 'route_pull': 0, 'added': 0, 'left_out': 0, 'given_up': ''}
+28.2 pull capacity {'result': 'decide', 'chain': 12, 'seq': 1, 'key_level': 20, 'chosen': 17, 'beside': 0, 'ceiling': 17, 'gather_max': 0, 'pulls_taken': 9, 'pulls_total': 9, 'route_pulls': '1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1', 'reason': 'full', 'forced': False, 'proj_kill_s': 119, 'proj_draw_s': 67.38135814666748, 'proj_survival_s': -1, 'weakest': '', 'proj_inflow': 670669.3531862576, 'proj_damage': 7667236.19183591, 'd1': 721939.724891, 'damage_mult': 1.4, 'aoe_exp': 0.6, 'tank_reach': 0.28, 'other_reach': 1, 'party_heal': 201535.07596319998, 'heal_need': 0, 'tank_self': 0.65, 'other_self': 0.45, 'tank_own': 1, 'other_own': 1, 'oom_s': 5188.188983255656, 'scale': 1, 'rows_known': 17, 'rows_unknown': 0, 'lust': True, 'burst_ready': 1, 'seed_damage': 'Saedragliagx:81k/spec Tretrarreigx:153k/spec Tuflashorgx:161k/spec Kukokarngx:51k/spec Viadokgx:67k/role ', 'plan': 'none', 'patrols': '', 'casts_begun': 9, 'casts_finished': 0.8999999999999999, 'casts_healed': 2734482.278000001}
+85.1 kill 241809 Curious Yearling 11000543
+88.9 kill 241809 Curious Yearling 11000522
+88.9 kill 241809 Curious Yearling 12197020
+90.4 died Keen-Eyed Striker
+104.6 kill 241816 Keen-Eyed Striker 11000500
+110.4 kill 241814 Earthwhisper Tender 11000528
+117.1 died Spirit of Hunger
+125.6 kill 245855 Spirit of Hunger 11000504
+127.2 kill 241816 Keen-Eyed Striker 11000514
+128.0 kill 241813 Thornclaw Gatherer 11000513
+128.0 kill 241816 Keen-Eyed Striker 11000533
+128.0 kill 241816 Keen-Eyed Striker 11000545
+128.6 kill 241813 Thornclaw Gatherer 11000508
+130.7 kill 241813 Thornclaw Gatherer 11000510
+131.0 kill 241808 Territorial Matriarch 11000542
+131.4 kill 241813 Thornclaw Gatherer 11000485
+131.5 kill 241813 Thornclaw Gatherer 11000473
+133.5 kill 241813 Thornclaw Gatherer 11000520
+135.4 pull capacity {'result': 'outcome', 'chain': 12, 'seq': 1, 'outcome': 'reset', 'chosen': 17, 'ceiling': 17, 'alive': 2, 'fight_s': 104.479, 'draw_s': 37.186, 'proj_kill_s': 119, 'proj_draw_s': 67.38135814666748, 'proj_survival_s': -1, 'inflow': 175090.88919917343, 'proj_inflow': 670669.3531862576, 'damage': 2323903.3968548705, 'proj_damage': 7667236.19183591, 'creatures_mean': 11.628571428571428, 'tank_min_pct': 28.35868263244629, 'scale': 1}
+209.1 kill 241809 Curious Yearling 11000506
+222.0 kill 241808 Territorial Matriarch 11000527
+248.8 died Earthwhisper Tender
+258.4 died Earthwhisper Tender
+272.5 died Earthwhisper Tender
+276.0 died Spirit of Hunger
+290.6 died Earthwhisper Tender

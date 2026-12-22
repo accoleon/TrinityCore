@@ -1,0 +1,18 @@
+
+Feral: 24 reference fights; keys [21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 23, 23, 23, 23, 23, 23, 23, 23]; attack power median 3983 (scaled to 3983); item level 335 (328-339)
+  stands: references 168, ours 139
+   0-10 s,  5- 7 alive: references n= 60 from 14 fights, alive  6.2, quarters   222   337   636 | ours n=121 alive  5.0,   327   431   601 | ours/ref median 1.28
+   0-10 s,  8-12 alive: references n= 74 from 15 fights, alive  9.1, quarters   353   545   847 | ours n= 15 alive  8.5,   487   661   972 | ours/ref median 1.21
+   0-10 s, 13-99 alive: references n= 31 from 13 fights, alive 15.7, quarters   648  1253  1765 | ours n=  1 alive 12.9,   900   900   900 | ours/ref median 0.72
+  10-40 s,  5- 7 alive: references n= 46 from 15 fights, alive  6.3, quarters   545   720   862 | ours n= 44 alive  5.9,   550   816   991 | ours/ref median 1.13
+  10-40 s,  8-12 alive: references n= 60 from 14 fights, alive  9.2, quarters   735   960  1189 | ours n=  9 alive  8.4,   590   888  1034 | ours/ref median 0.92
+  10-40 s, 13-99 alive: references n= 51 from 15 fights, alive 15.4, quarters  1172  1446  2006 | ours n=  6 alive 13.2,  1026  1158  1467 | ours/ref median 0.80
+
+Outlaw: 22 reference fights; keys [21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 23, 23, 23, 23, 23, 23, 23]; attack power median 3902 (scaled to 3902); item level 333 (327-339)
+  stands: references 167, ours 148
+   0-10 s,  5- 7 alive: references n= 65 from 15 fights, alive  6.3, quarters   349   490   730 | ours n=131 alive  5.0,   304   428   642 | ours/ref median 0.87
+   0-10 s,  8-12 alive: references n= 74 from 13 fights, alive  9.3, quarters   462   666   830 | ours n= 11 alive  8.4,   227   409   590 | ours/ref median 0.61
+   0-10 s, 13-99 alive: references n= 26 from 10 fights, alive 14.5, quarters   518   728   912 | ours n=  2 alive 15.1,   870  1042  1215 | ours/ref median 1.43
+  10-40 s,  5- 7 alive: references n= 41 from 15 fights, alive  6.7, quarters   518   645   770 | ours n= 46 alive  5.7,   477   615   685 | ours/ref median 0.95
+  10-40 s,  8-12 alive: references n= 68 from 15 fights, alive  9.7, quarters   607   761   917 | ours n= 19 alive  8.6,   640   744   844 | ours/ref median 0.98
+  10-40 s, 13-99 alive: references n= 49 from 15 fights, alive 15.5, quarters   729   899  1139 | ours n=  3 alive 13.8,   526   722   770 | ours/ref median 0.80

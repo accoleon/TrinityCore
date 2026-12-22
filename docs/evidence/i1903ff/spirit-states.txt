@@ -1,0 +1,84 @@
+## merged, reach 13 yd: 2238 states, 0 to the gather; picks the pool 23, wakes the Spirit on the way to another spawn 0
+   pool: 4 used, picks 11000498: 3 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 21044, 498: 13858, 479: 30829, 480: 17898}
+   pool: 5 used, picks 11000498: 20 states, e.g. used (492, 469, 458, 478, 453) from (4164, -5155), costs {498: 13858, 479: 24406, 480: 17898}
+## merged, reach 16 yd: 2238 states, 0 to the gather; picks the pool 29, wakes the Spirit on the way to another spawn 0
+   pool: 4 used, picks 11000498: 5 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 21044, 498: 13858, 479: 46029, 480: 31756}
+   pool: 5 used, picks 11000498: 24 states, e.g. used (492, 469, 458, 478, 453) from (4164, -5155), costs {498: 13858, 479: 38842, 480: 31756}
+## merged, reach 18.5 yd: 2238 states, 0 to the gather; picks the pool 32, wakes the Spirit on the way to another spawn 0
+   pool: 4 used, picks 11000498: 6 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 31536, 498: 19013, 479: 51184, 480: 31756}
+   pool: 5 used, picks 11000498: 26 states, e.g. used (492, 469, 458, 478, 453) from (4164, -5155), costs {498: 19013, 479: 43997, 480: 31756}
+## merged, reach 23.5 yd: 2238 states, 0 to the gather; picks the pool 23, wakes the Spirit on the way to another spawn 0
+   pool: 4 used, picks 11000498: 3 states, e.g. used (458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 17984, 480: 45795}
+   pool: 5 used, picks 11000498: 20 states, e.g. used (492, 469, 458, 478, 480) from (4124, -5115), costs {453: 44761, 498: 33448, 479: 51184}
+## merged, reach 26 yd: 2238 states, 0 to the gather; picks the pool 28, wakes the Spirit on the way to another spawn 0
+   pool: 4 used, picks 11000498: 4 states, e.g. used (458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 18166, 480: 45795}
+   pool: 5 used, picks 11000498: 24 states, e.g. used (492, 469, 458, 478, 480) from (4124, -5115), costs {453: 44761, 498: 37393, 479: 51184}
+## new, reach 13 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 18
+   way: 4 used, picks 11000469: 2 states, e.g. used (458, 478, 453, 480) from (4309, -5179), costs {492: 37393, 469: 33448, 498: 13858, 479: 6422}
+   way: 5 used, picks 11000453: 10 states, e.g. used (492, 469, 458, 478, 480) from (4124, -5115), costs {453: 44579, 498: 28112, 479: 35034}
+   way: 5 used, picks 11000469: 4 states, e.g. used (492, 458, 478, 453, 480) from (4309, -5179), costs {469: 33448, 498: 13858, 479: 6422}
+   way: 5 used, picks 11000492: 2 states, e.g. used (469, 458, 478, 453, 480) from (4309, -5179), costs {492: 37393, 498: 13858, 479: 6422}
+## new, reach 16 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 22
+   way: 4 used, picks 11000453: 2 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 21044, 498: 13858, 479: 46029, 480: 31756}
+   way: 4 used, picks 11000469: 2 states, e.g. used (458, 478, 453, 480) from (4309, -5179), costs {492: 37575, 469: 37393, 498: 13858, 479: 6422}
+   way: 5 used, picks 11000453: 12 states, e.g. used (492, 469, 458, 478, 479) from (4164, -5155), costs {453: 21044, 498: 13858, 480: 31756}
+   way: 5 used, picks 11000469: 4 states, e.g. used (492, 458, 478, 453, 480) from (4309, -5179), costs {469: 37393, 498: 13858, 479: 6422}
+   way: 5 used, picks 11000492: 2 states, e.g. used (469, 458, 478, 453, 480) from (4309, -5179), costs {492: 37575, 498: 13858, 479: 6422}
+## new, reach 18.5 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 22
+   way: 4 used, picks 11000453: 2 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 31536, 498: 19013, 479: 51184, 480: 31756}
+   way: 4 used, picks 11000492: 2 states, e.g. used (458, 478, 453, 480) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 14040, 479: 6422}
+   way: 5 used, picks 11000453: 12 states, e.g. used (492, 469, 458, 478, 479) from (4164, -5155), costs {453: 31536, 498: 19013, 480: 31756}
+   way: 5 used, picks 11000469: 2 states, e.g. used (492, 458, 478, 453, 480) from (4309, -5179), costs {469: 37575, 498: 14040, 479: 6422}
+   way: 5 used, picks 11000492: 4 states, e.g. used (469, 458, 478, 453, 480) from (4309, -5179), costs {492: 37575, 498: 14040, 479: 6422}
+## new, reach 23.5 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 36
+   way: 3 used, picks 11000492: 2 states, e.g. used (458, 478, 453) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 17984, 479: 6422, 480: 45795}
+   way: 4 used, picks 11000469: 2 states, e.g. used (492, 458, 478, 453) from (4309, -5179), costs {469: 37575, 498: 17984, 479: 6422, 480: 45795}
+   way: 4 used, picks 11000492: 6 states, e.g. used (469, 458, 478, 453) from (4309, -5179), costs {492: 37575, 498: 17984, 479: 6422, 480: 45795}
+   way: 5 used, picks 11000453: 14 states, e.g. used (492, 469, 458, 478, 480) from (4124, -5115), costs {453: 44761, 498: 33448, 479: 51184}
+   way: 5 used, picks 11000469: 4 states, e.g. used (492, 458, 478, 453, 479) from (4309, -5179), costs {469: 37575, 498: 17984, 480: 45795}
+   way: 5 used, picks 11000492: 8 states, e.g. used (469, 458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 498: 17984, 480: 45795}
+## new, reach 26 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 70
+   way: 3 used, picks 11000492: 2 states, e.g. used (458, 478, 453) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 18166, 479: 6422, 480: 45795}
+   way: 4 used, picks 11000453: 14 states, e.g. used (492, 469, 458, 478) from (4124, -5115), costs {453: 44761, 498: 37393, 479: 51184, 480: 31756}
+   way: 4 used, picks 11000469: 2 states, e.g. used (492, 458, 478, 453) from (4309, -5179), costs {469: 37575, 498: 18166, 479: 6422, 480: 45795}
+   way: 4 used, picks 11000492: 8 states, e.g. used (469, 458, 478, 453) from (4309, -5179), costs {492: 37575, 498: 18166, 479: 6422, 480: 45795}
+   way: 5 used, picks 11000453: 28 states, e.g. used (492, 469, 458, 478, 479) from (4124, -5115), costs {453: 44761, 498: 37393, 480: 31756}
+   way: 5 used, picks 11000469: 6 states, e.g. used (492, 458, 478, 453, 479) from (4309, -5179), costs {469: 37575, 498: 18166, 480: 45795}
+   way: 5 used, picks 11000492: 10 states, e.g. used (469, 458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 498: 18166, 480: 45795}
+## new, guide, reach 13 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 4
+   way: 5 used, picks 11000453: 2 states, e.g. used (492, 469, 458, 478, 480) from (4164, -5155), costs {453: 21044, 498: 13858, 479: 30829}
+   way: 5 used, picks 11000469: 2 states, e.g. used (458, 478, 453, 479, 480) from (4309, -5179), costs {492: 37393, 469: 33448, 498: 13858}
+## new, guide, reach 16 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 12
+   way: 4 used, picks 11000453: 2 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 21044, 498: 13858, 479: 46029, 480: 31756}
+   way: 5 used, picks 11000453: 8 states, e.g. used (492, 469, 458, 478, 479) from (4164, -5155), costs {453: 21044, 498: 13858, 480: 31756}
+   way: 5 used, picks 11000469: 2 states, e.g. used (458, 478, 453, 479, 480) from (4309, -5179), costs {492: 37575, 469: 37393, 498: 13858}
+## new, guide, reach 18.5 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 14
+   way: 4 used, picks 11000453: 2 states, e.g. used (492, 469, 458, 478) from (4164, -5155), costs {453: 31536, 498: 19013, 479: 51184, 480: 31756}
+   way: 5 used, picks 11000453: 10 states, e.g. used (492, 469, 458, 478, 479) from (4164, -5155), costs {453: 31536, 498: 19013, 480: 31756}
+   way: 5 used, picks 11000492: 2 states, e.g. used (458, 478, 453, 479, 480) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 14040}
+## new, guide, reach 23.5 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 20
+   way: 4 used, picks 11000492: 2 states, e.g. used (458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 17984, 480: 45795}
+   way: 5 used, picks 11000453: 10 states, e.g. used (492, 469, 458, 478, 480) from (4124, -5115), costs {453: 44761, 498: 33448, 479: 51184}
+   way: 5 used, picks 11000469: 2 states, e.g. used (492, 458, 478, 453, 479) from (4309, -5179), costs {469: 37575, 498: 17984, 480: 45795}
+   way: 5 used, picks 11000492: 6 states, e.g. used (469, 458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 498: 17984, 480: 45795}
+## new, guide, reach 26 yd: 2238 states, 0 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 60
+   way: 4 used, picks 11000453: 10 states, e.g. used (492, 469, 458, 478) from (4124, -5115), costs {453: 44761, 498: 37393, 479: 51184, 480: 31756}
+   way: 4 used, picks 11000492: 4 states, e.g. used (458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 18166, 480: 45795}
+   way: 5 used, picks 11000453: 24 states, e.g. used (492, 469, 458, 478, 479) from (4124, -5115), costs {453: 44761, 498: 37393, 480: 31756}
+   way: 5 used, picks 11000469: 4 states, e.g. used (492, 458, 478, 453, 479) from (4309, -5179), costs {469: 37575, 498: 18166, 480: 45795}
+   way: 5 used, picks 11000479: 10 states, e.g. used (492, 469, 458, 478, 453) from (4124, -5115), costs {498: 37393, 479: 43997, 480: 31756}
+   way: 5 used, picks 11000492: 8 states, e.g. used (469, 458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 498: 18166, 480: 45795}
+## new, guide, gather, reach 13 yd: 2238 states, 136 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 2
+   way: 5 used, picks 11000469: 2 states, e.g. used (458, 478, 453, 479, 480) from (4309, -5179), costs {492: 37393, 469: 33448, 498: 13858}
+## new, guide, gather, reach 16 yd: 2238 states, 149 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 2
+   way: 5 used, picks 11000469: 2 states, e.g. used (458, 478, 453, 479, 480) from (4309, -5179), costs {492: 37575, 469: 37393, 498: 13858}
+## new, guide, gather, reach 18.5 yd: 2238 states, 167 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 2
+   way: 5 used, picks 11000492: 2 states, e.g. used (458, 478, 453, 479, 480) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 14040}
+## new, guide, gather, reach 23.5 yd: 2238 states, 192 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 10
+   way: 4 used, picks 11000492: 2 states, e.g. used (458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 17984, 480: 45795}
+   way: 5 used, picks 11000469: 2 states, e.g. used (492, 458, 478, 453, 479) from (4309, -5179), costs {469: 37575, 498: 17984, 480: 45795}
+   way: 5 used, picks 11000492: 6 states, e.g. used (469, 458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 498: 17984, 480: 45795}
+## new, guide, gather, reach 26 yd: 2238 states, 198 to the gather; picks the pool 0, wakes the Spirit on the way to another spawn 16
+   way: 4 used, picks 11000492: 4 states, e.g. used (458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 469: 37575, 498: 18166, 480: 45795}
+   way: 5 used, picks 11000469: 4 states, e.g. used (492, 458, 478, 453, 479) from (4309, -5179), costs {469: 37575, 498: 18166, 480: 45795}
+   way: 5 used, picks 11000492: 8 states, e.g. used (469, 458, 478, 453, 479) from (4309, -5179), costs {492: 37575, 498: 18166, 480: 45795}

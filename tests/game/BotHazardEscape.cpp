@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotHazardMgr.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace BotHazard;
@@ -161,6 +162,75 @@ TEST_CASE("Escape chooser: a melee bot gets a spot inside the melee band", "[bot
         CHECK(spot.VictimYd <= 5.5f);
         CHECK(std::hypot(spot.X - 4.0f, spot.Y) > 3.0f + COMBAT_SPOT_CLEARANCE);
     }
+}
+
+TEST_CASE("Escape chooser: the victim's own cast area leaves no spot in melee, and one past its edge without the hold", "[bothazard]")
+{
+    EscapeQuery query;
+    query.BotX = 4.0f;
+    query.HasVictim = true;
+    query.HoldLimit = 5.5f;
+    query.Shapes.push_back(Ground(0.0f, 0.0f, 12.0f));
+    REQUIRE(ChooseEscapeSpot(query).Safe.empty());
+
+    query.HasVictim = false;
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    CHECK(std::hypot(choice.Safe.front().X, choice.Safe.front().Y) > 12.0f + COMBAT_SPOT_CLEARANCE);
+    CHECK(choice.Safe.front().Travel < 14.0f);
+}
+
+TEST_CASE("Reach spots: a pool under the victim is left to a spot in its reach, close to the pool's edge", "[bothazard]")
+{
+    // A pool that reaches 4 yd, 0.3 yd beside the victim; the melee reach is 5.7 yd. No spot in reach lies 2 yd past the edge.
+    EscapeQuery query;
+    query.BotX = 2.0f;
+    query.HasVictim = true;
+    query.HoldLimit = 5.7f;
+    query.Shapes.push_back(Ground(0.3f, 0.0f, 4.0f));
+    CHECK(ChooseEscapeSpot(query).Safe.empty());
+
+    std::vector<ReachSpot> const spots = ChooseReachSpots(query, {});
+    REQUIRE_FALSE(spots.empty());
+    for (ReachSpot const& spot : spots)
+    {
+        CHECK(spot.OfVictim);
+        CHECK(spot.Spot.VictimYd <= 5.7f);
+        // Outside the edge an escape starts at and the one this escape ends at.
+        CHECK(std::hypot(spot.Spot.X - 0.3f, spot.Spot.Y) > 4.0f + CLOSE_RELEASE_MARGIN);
+    }
+    static_assert(COMBAT_TRIGGER_MARGIN < CLOSE_RELEASE_MARGIN);
+    static_assert(CLOSE_RELEASE_MARGIN < CLOSE_SPOT_CLEARANCE);
+}
+
+TEST_CASE("Reach spots: another creature of the pack when no spot is in the victim's reach, and never through a second pool first", "[bothazard]")
+{
+    // Pools all round the victim: only the creature 9 yd away has clear ground in reach.
+    EscapeQuery query;
+    query.BotX = 2.0f;
+    query.HasVictim = true;
+    query.HoldLimit = 5.5f;
+    query.Shapes.push_back(Ground(0.0f, 0.0f, 4.0f));
+    query.Shapes.push_back(Ground(-5.0f, 0.0f, 4.0f));
+    query.Shapes.push_back(Ground(0.0f, 5.0f, 4.0f));
+    query.Shapes.push_back(Ground(0.0f, -5.0f, 4.0f));
+    CHECK(ChooseReachSpots(query, {}).empty());
+    std::vector<ReachSpot> const spots = ChooseReachSpots(query, { { 9.0f, 0.0f, 5.0f } });
+    REQUIRE_FALSE(spots.empty());
+    CHECK_FALSE(spots.front().OfVictim);
+    CHECK(std::hypot(spots.front().Spot.X - 9.0f, spots.front().Spot.Y) <= 5.0f);
+
+    // One pool under the bot, one on the victim's far side: the victim's near spot comes before the creature's.
+    EscapeQuery open;
+    open.BotX = 3.0f;
+    open.HasVictim = true;
+    open.HoldLimit = 5.5f;
+    open.Shapes.push_back(Ground(3.0f, 0.0f, 4.0f));
+    open.Shapes.push_back(Ground(-6.0f, 0.0f, 4.0f));
+    std::vector<ReachSpot> const near = ChooseReachSpots(open, { { 3.0f, 9.0f, 5.0f } });
+    REQUIRE_FALSE(near.empty());
+    CHECK(near.front().OfVictim);
+    CHECK(EscapeWalkOutOfGround(open, near.front().Spot.X, near.front().Spot.Y));
 }
 
 TEST_CASE("Escape chooser: a chosen spot is not inside by the radius + 1 trigger rule", "[bothazard]")
@@ -390,31 +460,305 @@ TEST_CASE("Sweep escape: a box beam standing at its start is left sideways behin
     CHECK((fast.Place == SweepPlace::Caught || !fast.RunSpeedClear));
 }
 
-TEST_CASE("Least-bad score: a still creature's reach counts less than an area landing on everyone in it", "[bothazard]")
+TEST_CASE("Least-bad score: a still creature's reach is a whole shape and overlapping reaches add up", "[bothazard]")
 {
     BotHazard::EscapeQuery query;
     query.Clearance = 0.0f;
-    BotHazard::EscapeShape impact;
-    impact.X = 0.0f;
-    impact.Y = 0.0f;
-    impact.Radius = 6.0f;
-    BotHazard::EscapeShape reach;
-    reach.X = 10.0f;
-    reach.Y = 0.0f;
-    reach.Radius = 6.0f;
-    reach.Weight = BotHazard::REACH_SHAPE_WEIGHT;
-    query.Shapes = { impact, reach };
+    BotHazard::EscapeShape reachA;
+    reachA.X = 0.0f;
+    reachA.Y = 0.0f;
+    reachA.Radius = 6.0f;
+    reachA.Weight = BotHazard::REACH_SHAPE_WEIGHT;
+    BotHazard::EscapeShape reachB = reachA;
+    reachB.X = 8.0f;
+    query.Shapes = { reachA, reachB };
 
-    float const inImpact = BotHazard::ScoreSpotDepth(query, -2.0f, 0.0f);
-    float const inReach = BotHazard::ScoreSpotDepth(query, 12.0f, 0.0f);
-    float const inBoth = BotHazard::ScoreSpotDepth(query, 5.0f, 0.0f);
+    float const one = BotHazard::ScoreSpotDepth(query, -4.0f, 0.0f);
+    float const both = BotHazard::ScoreSpotDepth(query, 4.0f, 0.0f);
     float const clear = BotHazard::ScoreSpotDepth(query, 0.0f, 20.0f);
     REQUIRE(clear == 0.0f);
-    REQUIRE(inReach < inImpact);
-    REQUIRE(inImpact < inBoth);
+    REQUIRE(one >= 1000.0f);
+    REQUIRE(both >= 2000.0f);
+    REQUIRE(one < both);
+}
 
-    // Equal weights keep the shape count first, as before.
-    query.Shapes[1].Weight = 1.0f;
-    REQUIRE(BotHazard::ScoreSpotDepth(query, 12.0f, 0.0f) >= 1000.0f);
-    REQUIRE(BotHazard::ScoreSpotDepth(query, 5.0f, 0.0f) >= 2000.0f);
+TEST_CASE("Escape rings reach out far enough to leave a field of reaches", "[bothazard]")
+{
+    BotHazard::EscapeQuery query;
+    query.Clearance = 2.0f;
+    // A bot at the origin with no victim, inside a field of reaches 6 yd wide reaching 24 yd out on every side.
+    for (float const x : { -12.0f, 0.0f, 12.0f })
+        for (float const y : { -12.0f, 0.0f, 12.0f })
+        {
+            BotHazard::EscapeShape shape;
+            shape.X = x;
+            shape.Y = y;
+            shape.Radius = 12.0f;
+            shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
+            query.Shapes.push_back(shape);
+        }
+    BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    for (BotHazard::EscapeSpot const& spot : choice.Safe)
+        REQUIRE(BotHazard::IsEscapeSpotSafe(query, spot.X, spot.Y));
+}
+
+namespace
+{
+    /// Nine still creatures on a 28 yd arena, the bot by the boss and one of them 3.4 yd from it; each is a shape of
+    /// \a radius between the centres.
+    BotHazard::EscapeQuery StillField(float radius)
+    {
+        BotHazard::EscapeQuery query;
+        query.Clearance = BotHazard::COMBAT_SPOT_CLEARANCE;
+        query.BotX = 5010.9f;
+        query.BotY = -4847.7f;
+        query.HasArena = true;
+        query.ArenaX = 4996.0f;
+        query.ArenaY = -4849.0f;
+        query.ArenaRadius = 28.0f;
+        for (auto const& [x, y] : std::initializer_list<std::pair<float, float>>{ { 5020.7f, -4860.7f }, { 4991.1f, -4846.5f },
+            { 5013.2f, -4830.7f }, { 4999.6f, -4829.2f }, { 5006.7f, -4870.7f }, { 5014.2f, -4847.5f }, { 4983.3f, -4837.0f },
+            { 4978.2f, -4869.3f }, { 4970.1f, -4850.3f } })
+        {
+            BotHazard::EscapeShape shape;
+            shape.X = x;
+            shape.Y = y;
+            shape.Radius = radius;
+            query.Shapes.push_back(shape);
+        }
+        return query;
+    }
+}
+
+TEST_CASE("A field of still creatures leaves a short way out of the touched one", "[bothazard]")
+{
+    BotHazard::EscapeQuery query = StillField(3.0f);
+    // In reach of the hazard escape's own margin, not of a spot's clearance.
+    REQUIRE_FALSE(BotHazard::IsEscapeSpotSafe(query, query.BotX, query.BotY));
+    // The melee reach of the boss holds the way out.
+    query.HasVictim = true;
+    query.VictimX = 5006.5f;
+    query.VictimY = -4848.7f;
+    query.HoldLimit = 9.0f;
+    BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    CHECK(choice.Safe.front().Travel <= 8.0f);
+    CHECK(BotHazard::IsEscapeSpotSafe(query, choice.Safe.front().X, choice.Safe.front().Y));
+}
+
+TEST_CASE("The cast areas of nine still creatures, measured from their centres, leave a spot in the arena", "[bothazard]")
+{
+    BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(StillField(9.5f));
+    REQUIRE_FALSE(choice.Safe.empty());
+    // With the creatures' own combat reach added the same field has fewer.
+    CHECK(BotHazard::ChooseEscapeSpot(StillField(13.5f)).Safe.size() < choice.Safe.size());
+}
+
+TEST_CASE("Escape budget: the far side of an impact is not in time, the near edge is", "[bothazard]")
+{
+    // Forceful Slam 1.5 s before it lands, a melee member at the circle's edge: 17.6 yd to the spot behind the boss, 3 yd back out.
+    float const budget = EscapeBudgetYd(7.0f, 1475, 250);
+    CHECK(budget > 3.0f);
+    CHECK(budget < 17.6f);
+    // At the cast's start (5 s) the same far spot is in time.
+    CHECK(EscapeBudgetYd(7.0f, 5000, 250) > 17.6f);
+    CHECK(EscapeBudgetYd(7.0f, 200, 250) == 0.0f);
+}
+
+TEST_CASE("A member breaks another's prison in a cast area until its walk out needs the time left", "[bothazard]")
+{
+    // Pulverize: 4 s, 12 yd out at 7 yd/s.
+    CHECK(StaysForPrison(4000, 12.0f, 7.0f));
+    CHECK(StaysForPrison(2600, 12.0f, 7.0f));
+    CHECK_FALSE(StaysForPrison(2400, 12.0f, 7.0f));
+    CHECK_FALSE(StaysForPrison(4000, 24.0f, 7.0f));     // the way out leads round
+    CHECK_FALSE(StaysForPrison(0, 0.0f, 7.0f));
+}
+
+TEST_CASE("A front arc hits a member inside the caster's body whatever its bearing", "[BotHazardEscape]")
+{
+    float const half = float(M_PI) / 4.0f;
+    // behind the caster, 1.9 yd from its centre: inside the 2 yd body
+    CHECK(FrontArcHits(float(M_PI), half, 1.9f, 2.0f));
+    // behind it at melee range: outside the arc
+    CHECK_FALSE(FrontArcHits(float(M_PI), half, 4.0f, 2.0f));
+    CHECK(FrontArcHits(-half + 0.01f, half, 10.0f, 2.0f));
+    CHECK_FALSE(FrontArcHits(half + 0.01f, half, 10.0f, 2.0f));
+}
+
+TEST_CASE("Charge blocks: a First blocker takes the spot that covers the most, and nobody waits beyond full coverage", "[bothazard]")
+{
+    CreatureChargeRow row;
+    row.InterceptRange = 3.0f;
+    row.TargetReach = 3.0f;
+    auto guid = [](uint64 low) { ObjectGuid g; g.SetRawValue(1, low); return g; };
+    auto blockersAt = [&](bool first)
+    {
+        std::vector<ChargeBlocker> blockers(5);
+        for (uint32 i = 0; i < blockers.size(); ++i)
+        {
+            blockers[i].Guid = guid(i + 1);
+            blockers[i].X = i ? 4.0f : -12.0f;      // the first one stands furthest from the field's side
+            blockers[i].Y = float(i);
+            blockers[i].Speed = 7.0f;
+        }
+        blockers[0].First = first;
+        return blockers;
+    };
+
+    // Two still creatures close together on one side of the target, one apart from them.
+    ChargeWaitQuery query;
+    query.Row = &row;
+    query.Reach = 2.0f;
+    query.Field = { { 30.0f, 0.0f }, { 30.0f, 3.0f }, { -5.0f, 30.0f } };
+    std::vector<ChargeAssignment> const plain = PlanChargeWaits(query, blockersAt(false));
+    std::vector<ChargeAssignment> const first = PlanChargeWaits(query, blockersAt(true));
+    CHECK(first.size() < plain.size());
+    auto const tank = std::find_if(first.begin(), first.end(), [&](ChargeAssignment const& a) { return a.Blocker == guid(1); });
+    REQUIRE(tank != first.end());
+    CHECK(tank->X > 0.0f);          // on the pair's side
+    CHECK(tank->Covers == 2);
+
+    std::vector<ChargeRunner> runners(2);
+    for (uint32 i = 0; i < runners.size(); ++i)
+    {
+        runners[i].Guid = guid(100 + i);
+        runners[i].Row = &row;
+        runners[i].X = 40.0f;
+        runners[i].Y = 3.0f * i;
+        runners[i].Speed = 8.0f;
+        runners[i].Reach = 2.0f;
+    }
+    std::vector<ChargeAssignment> const blocks = PlanChargeBlocks(runners, blockersAt(true));
+    REQUIRE_FALSE(blocks.empty());
+    CHECK(blocks.front().Blocker == guid(1));
+}
+
+TEST_CASE("Moving hazard: a wandering creature counts for a bot in its way, not for one beside or behind it", "[bothazard]")
+{
+    TravelLine const line = TravelTo(0.0f, 0.0f, 20.0f, 0.0f);
+    REQUIRE(line.Moving);
+    float const speed = 7.0f;
+    float const width = 2.5f + 1.5f + COMBAT_TRIGGER_MARGIN;
+    // 7 yd/s for 1.5 s: 10.5 yd ahead and the width past it.
+    CHECK(OnTravelLine(line, speed, 12.0f, 0.0f, width, MOVING_CREATURE_AHEAD_MS));
+    CHECK_FALSE(OnTravelLine(line, speed, 16.0f, 0.0f, width, MOVING_CREATURE_AHEAD_MS));
+    CHECK_FALSE(OnTravelLine(line, speed, 8.0f, 5.5f, width, MOVING_CREATURE_AHEAD_MS));
+    CHECK_FALSE(OnTravelLine(line, speed, -6.0f, 0.0f, width, MOVING_CREATURE_AHEAD_MS));
+    // A path that ends short of the bot does not reach it.
+    CHECK_FALSE(OnTravelLine(TravelTo(0.0f, 0.0f, 4.0f, 0.0f), speed, 12.0f, 0.0f, width, MOVING_CREATURE_AHEAD_MS));
+    // One that has arrived covers no line.
+    CHECK_FALSE(TravelTo(0.0f, 0.0f, 0.3f, 0.0f).Moving);
+}
+
+TEST_CASE("Moving hazard: a walk meets a wandering creature on its way, not one that has gone by", "[bothazard]")
+{
+    float const width = 5.0f;
+    TravelLine const still;
+    // It stands across the straight walk, or 8 yd beside it.
+    CHECK(WalkMeets(still, 0.0f, 10.0f, 1.0f, 0.0f, 0.0f, 20.0f, 0.0f, 7.0f, width));
+    CHECK_FALSE(WalkMeets(still, 0.0f, 10.0f, 8.0f, 0.0f, 0.0f, 20.0f, 0.0f, 7.0f, width));
+    // It comes into the walk at 2.5 yd/s, or leaves it.
+    CHECK(WalkMeets(TravelTo(10.0f, 7.5f, 10.0f, 0.0f), 2.5f, 10.0f, 7.5f, 0.0f, 0.0f, 20.0f, 0.0f, 7.0f, width));
+    CHECK_FALSE(WalkMeets(TravelTo(10.0f, 4.0f, 10.0f, 20.0f), 2.5f, 10.0f, 4.0f, 0.0f, 0.0f, 20.0f, 0.0f, 7.0f, width));
+    // A walk out of its reach does not meet it, a walk through it does.
+    CHECK_FALSE(WalkMeets(still, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 12.0f, 0.0f, 7.0f, width));
+    CHECK(WalkMeets(still, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, -12.0f, 0.0f, 7.0f, width));
+    // No walk meets nothing.
+    CHECK_FALSE(WalkMeets(still, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 7.0f, width));
+}
+
+TEST_CASE("Hazards: a walk and an impact still to land", "[bothazard]")
+{
+    // Impact at the origin, 5.5 yd, in 1 s; the walk runs along x at 7 yd/s.
+    REQUIRE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 1.0f, -10.0f, 0.0f, 10.0f, 0.0f, 7.0f));
+    // It is through before the landing, or comes there after it.
+    REQUIRE_FALSE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 3.0f, -10.0f, 0.0f, 10.0f, 0.0f, 7.0f));
+    REQUIRE_FALSE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 0.3f, -10.0f, 0.0f, 10.0f, 0.0f, 7.0f));
+    // A walk that ends in it.
+    REQUIRE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 5.0f, -10.0f, 0.0f, 0.0f, 0.0f, 7.0f));
+    // From inside: a way out is none, a way across it is.
+    REQUIRE_FALSE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 0.1f, -4.0f, 0.0f, -12.0f, 0.0f, 7.0f));
+    REQUIRE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 0.3f, -5.0f, 0.0f, 12.0f, 0.0f, 7.0f));
+}
+
+TEST_CASE("The way out of a front arc is square to its side edge and nearer the caster", "[Bots]")
+{
+    float const half = float(M_PI) / 3.0f;
+    // In the middle of a 120 degree arc at 31 yd: 15.5 yd along the edge, not 31 yd out beside it.
+    BotHazard::ConeExit exit = BotHazard::NearestConeExit(31.0f, 0.0f, half, 5.0f);
+    CHECK(std::fabs(exit.Along - 15.5f) < 0.01f);
+    CHECK(exit.Across == 5.0f);
+    // Near the edge it is a step aside; close to the caster it keeps clear of its body.
+    CHECK(BotHazard::NearestConeExit(10.0f, half, half, 5.0f).Along == 10.0f);
+    CHECK(BotHazard::NearestConeExit(6.0f, 0.0f, half, 5.0f).Along == BotHazard::CONE_MIN_DISTANCE);
+}
+
+TEST_CASE("PreferSpotsInReach: an escape that gives up its victim stays with the pack", "[BotHazard]")
+{
+    EscapeQuery query;
+    query.Clearance = COMBAT_SPOT_CLEARANCE;
+    query.Shapes.push_back({ .X = 0.0f, .Y = 0.0f, .Radius = 4.5f });
+    auto const near = [](EscapeSpot const& spot) { return std::hypot(spot.X - 10.0f, spot.Y) <= 4.0f; };
+
+    EscapeChoice choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    float const nearest = choice.Safe.front().Travel;
+    size_t const count = choice.Safe.size();
+    std::vector<ReachDisk> const pack = { { 10.0f, 0.0f, 4.0f } };
+
+    SECTION("a spot in reach of a creature comes first")
+    {
+        PreferSpotsInReach(query, choice.Safe, pack, 4.0f);
+        CHECK(choice.Safe.size() == count);
+        CHECK(near(choice.Safe.front()));
+        CHECK(choice.Safe.front().Travel <= nearest + 4.0f);
+        CHECK(IsEscapeSpotSafe(query, choice.Safe.front().X, choice.Safe.front().Y));
+    }
+    SECTION("not one farther than the extra walk")
+    {
+        PreferSpotsInReach(query, choice.Safe, { { 25.0f, 0.0f, 4.0f } }, 4.0f);
+        CHECK(choice.Safe.front().Travel == nearest);
+    }
+    SECTION("not one behind another pool")
+    {
+        query.Shapes.push_back({ .X = 6.5f, .Y = 0.0f, .Radius = 2.0f });
+        choice = ChooseEscapeSpot(query);
+        PreferSpotsInReach(query, choice.Safe, pack, 4.0f);
+        CHECK(EscapeWalkOutOfGround(query, choice.Safe.front().X, choice.Safe.front().Y));
+    }
+    SECTION("no pack keeps the order")
+    {
+        PreferSpotsInReach(query, choice.Safe, {}, 4.0f);
+        CHECK(choice.Safe.front().Travel == nearest);
+    }
+}
+
+TEST_CASE("Bot hazard escape: the spots asked first lie on every side", "[BotHazard]")
+{
+    // The six nearest spots lie side by side along a drop; the next ones are behind the bot.
+    std::vector<BotHazard::EscapeSpot> spots;
+    for (float const x : { 0.0f, 2.0f, 4.0f, 6.0f, 8.0f, 10.0f })
+    {
+        BotHazard::EscapeSpot spot;
+        spot.X = x;
+        spot.Y = 10.0f;
+        spots.push_back(spot);
+    }
+    BotHazard::EscapeSpot behind;
+    behind.Y = -12.0f;
+    spots.push_back(behind);
+
+    BotHazard::SpreadSpots(spots, 6.0f);
+    REQUIRE(spots.size() == 7);
+    REQUIRE(spots[0].X == 0.0f);        // the best one stays the first
+    REQUIRE(spots[1].X == 6.0f);
+    REQUIRE(spots[2].Y == -12.0f);
+    REQUIRE(spots[3].X == 2.0f);        // the neighbours follow in their order
+    REQUIRE(spots[6].X == 10.0f);
+
+    std::vector<BotHazard::EscapeSpot> none;
+    BotHazard::SpreadSpots(none, 6.0f);
+    REQUIRE(none.empty());
 }

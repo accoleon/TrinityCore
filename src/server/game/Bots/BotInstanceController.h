@@ -23,13 +23,21 @@
 #include "BotGatherCapacity.h"
 #include "BotDispelPlanner.h"
 #include "BotExternalPlanner.h"
+#include "BotForcesOrders.h"
 #include "BotKickPlanner.h"
 #include "BotOrderChat.h"
 #include "BotOrderBoard.h"
 #include "BotPatrolOrders.h"
+#include "BotPrepOrders.h"
+#include "BotCrossOrders.h"
+#include "BotGateOrders.h"
+#include "BotHoldOrders.h"
+#include "BotPullerOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotPositionPlanner.h"
 #include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
+#include "BotShelterOrders.h"
 #include "BotSoakPlanner.h"
 #include "BotTankOrders.h"
 #include "BotTacticPlanner.h"
@@ -162,6 +170,14 @@ struct BotKickBoard
     /// Keyed by bot guid.
     std::map<ObjectGuid, StopOrder> Stops;                           // bot-state: owner BotKickBoard
 
+    /// Keyed by party: the creatures whose interruptible cast the kick plan has seen open, each with when it last did
+    /// (getMSTime()); a dead one or one that has not cast for `BOT_KICK_CASTER_FORGET_MS` is dropped, all with the fight's end.
+    std::map<ObjectGuid, std::map<ObjectGuid, uint32>> Casters;      // bot-state: owner BotKickBoard
+    /// The parties whose enemies cast about as fast as their interrupts come back (`BotKickPlan::InterruptsShort`).
+    std::set<ObjectGuid> InterruptsShort;                            // bot-state: owner BotKickBoard
+    /// The parties whose casters start more casts than all their interrupts and stops take (`BotGatherProjection::Overruns`).
+    std::set<ObjectGuid> Overrun;                                    // bot-state: owner BotKickBoard
+
     /// Drop \a guid's per-bot entries (rank, step-in, engage clock, stop).
     void EraseBot(ObjectGuid guid)
     {
@@ -194,13 +210,78 @@ struct BotCooldownBoard
     /// Keyed by party: the pull's sequence plan of the upcoming raid damage windows (`BotCooldownPlan::PlanSequence`).
     std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Sequence;    // bot-state: owner BotCooldownBoard
     uint32 NextPlanEntry = 0;
-    /// Keyed by party: the upcoming boss hits on one member (a tank hit) the external lane answers ahead: the member,
-    /// when the hit lands and the boss cast.
-    struct TankHit { ObjectGuid Member; uint32 LandMs = 0; uint32 Spell = 0; uint64 Key = 0; };
+    /// Keyed by party: the upcoming boss hits on one member (a tank hit), each kept until it lands: the external lane
+    /// answers them ahead, and a tank's rotation times its short mitigation to them (`tank_hit_ms`).
+    using TankHit = BotDefensivePlan::TankHit;
     std::map<ObjectGuid, std::vector<TankHit>> TankHits;                        // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, std::vector<uint64>> TankHitsLogged;                   // bot-state: owner BotCooldownBoard
     /// Keyed by party: the boss events (window key, due) the last sequence plan considered.
     std::map<ObjectGuid, std::vector<std::pair<uint64, uint32>>> Considered;    // bot-state: owner BotCooldownBoard
+    /// One upcoming raid damage window of the last plan (game time): its expected damage on one member, and whether the
+    /// party meets it at full health before any raid damage window of the pull landed (`Fresh`: no raid cooldown planned
+    /// into it, the raid cooldowns and personal defensives are held through it).
+    /// `DueMs`: its boss event; `LandMs`: its first hit; a window whose event ran is kept to its end.
+    struct UpcomingSpan
+    {
+        uint32 StartMs = 0;
+        uint32 EndMs = 0;
+        float Weight = 0.0f;
+        bool Fresh = false;
+        uint32 DueMs = 0;
+        uint32 LandMs = 0;
+        uint32 Spell = 0;
+        ObjectGuid Caster;
+        /// The window's damage before any member's passing reductions (`Weight` is it on the member it was weighed on), the
+        /// spell whose hits deal it and how long they land.
+        float Unreduced = 0.0f;
+        uint32 HitSpell = 0;
+        uint32 HitsMs = 0;
+        bool First = false;             // `RaidTurns`: the pull's first raid damage window, still to land
+    };
+    /// Keyed by party: the upcoming raid damage windows of the last plan, for the personal defensives held for them
+    /// (`defensive_held`), the defensive orders for their hits and the raid cooldowns held through a fresh window.
+    std::map<ObjectGuid, std::vector<UpcomingSpan>> UpcomingSpans;                 // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the raid damage windows still to land and their later turns to the bosses' projected death, for the members'
+    /// whole-fight defensive plan (`BotDefensivePlan::PlanFight`).
+    std::map<ObjectGuid, std::vector<UpcomingSpan>> RaidTurns;                     // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the bursts of throws at random members the engaged bosses declare, to the bosses' projected death, for the
+    /// members' whole-fight defensive plan (`BotDefensivePlan::PlanFight`).
+    struct ThrowWindow
+    {
+        BotDefensivePlan::BurstWindow Burst;
+        ObjectGuid Caster;
+        uint32 Spell = 0;
+        float Unreduced = 0.0f;         // every throw of it on one member, before its reductions
+        uint32 HitSpell = 0;
+        uint32 Targets = 0;             // the members each throw is aimed at
+    };
+    /// Keyed by party: the last throw of a burst under way, no burst any more.
+    std::map<ObjectGuid, std::vector<ThrowWindow>> LastThrows;                     // bot-state: owner BotCooldownBoard
+    std::map<ObjectGuid, std::vector<ThrowWindow>> ThrowWindows;                   // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the healing one living member receives a second, its own included (the party's learned healing, `BotGatherCapacity`).
+    std::map<ObjectGuid, float> HealPerMemberSec;                                  // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the windows met at full health (start, end; game time), kept to their end after their boss event ran.
+    std::map<ObjectGuid, std::vector<std::pair<uint32, uint32>>> FreshSpans;      // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the first hit of the pull's first raid damage window (game time; 0: none seen yet).
+    std::map<ObjectGuid, uint32> FirstWindowMs;                                    // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the living members' mean health percent when the sequence was last planned.
+    std::map<ObjectGuid, float> PlanHealthPct;                                     // bot-state: owner BotCooldownBoard
+    /// One boss event that leads to a raid damage window: when it was due and how often it comes back, its last window, and
+    /// its boss's health when it was first seen (game time).
+    struct WindowEvent
+    {
+        BotCooldownPlan::EventRepeat Repeat;
+        BotCooldownPlan::UpcomingWindow Last;
+        UpcomingSpan LastSpan;
+        ObjectGuid Boss;
+        uint64 BossHealth = 0;
+        uint32 SinceMs = 0;
+    };
+    /// Keyed by party, then by the event (`UpcomingWindow::Key`).
+    std::map<ObjectGuid, std::map<uint64, WindowEvent>> WindowEvents;              // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the plan's rows of the windows the boss has not scheduled yet (`UpcomingWindow::Expected`). They hold
+    /// their cooldowns; a window gets its order from the plan made once the boss schedules it.
+    std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Later;           // bot-state: owner BotCooldownBoard
 };
 
 /// The external coordination of one instance: the lane's state (`BotExternalPlan`). Written by `BotRotationMgr`
@@ -364,7 +445,7 @@ struct BotPullPlanBoard
 /// picks the copy and holds its lock. A controller's boards are dropped with it; its timeline fights still open
 /// are handed to the process-wide copy then, so the world thread's sweep still closes them.
 ///
-/// Lock order: controller -> BotCombatMetrics::_mutex -> BotDungeonMgr::_navMutex. The registry's mutex is a
+/// Lock order: controller -> BotCombatMetrics::_mutex -> BotDungeonMgr::_guideTablesMutex. The registry's mutex is a
 /// leaf: it may be taken while a controller is held, and nothing is locked while it is held. A thread that
 /// holds one controller only try-locks another (`Lock`), so two map workers never wait on each other's
 /// controller; a board lookup that cannot take its controller uses the process-wide copy. The process-wide
@@ -376,7 +457,8 @@ public:
     using Run = BotDungeonMgr::Run;
 
     BotInstanceController(uint32 instanceId, uint32 mapId);
-    /// The chat view's party entries, which outlive a bot's logout until their run ends; no per-bot state is held here.
+    /// The bot's record in the crossing lane; \a kept: the chat view's party entries, which outlive a bot's logout until their
+    /// run ends.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
     ~BotInstanceController();
 
@@ -463,7 +545,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the carry decisions (`BotCarryOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`) and the death and wipe recovery's orders (`BotRecoveryOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the dungeon gates' orders (`BotGateOrders::Plan`) and the crowd control holds' orders (`BotHoldOrders::Plan`) and the pull orders (`BotPullerOrders::Plan`) and the enemy forces' orders (`BotForcesOrders::Plan`) and the carry decisions (`BotCarryOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`) and the pull chain's orders (`BotPullChainOrders::Plan`) and the death and wipe recovery's orders (`BotRecoveryOrders::Plan`) and the preparation's orders (`BotPrepOrders::Plan`) and the shelter orders (`BotShelterOrders::Plan`) and the nav-link crossings' orders (`BotCrossOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -492,10 +574,27 @@ public:
     BotTargetBoard& TargetBoard() { return _targetBoard; }
     BotPullPlanBoard& PullPlanBoard() { return _pullPlanBoard; }
     BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
+    /// The dungeon gate lane's state (`BotGateOrders`): each run's gate; its orders are on the order board.
+    BotGateOrders::State& GateState() { return _gateState; }
+    /// The hold lane's state (`BotHoldOrders`); its orders are on the order board.
+    BotHoldOrders::State& HoldState() { return _holdState; }
+    /// The puller lane's state (`BotPullerOrders`): each run's pick; its orders are on the order board.
+    BotPullerOrders::State& PullerState() { return _pullerState; }
+    /// The pull chain lane's state (`BotPullChainOrders`); its orders are on the order board, the chain itself is `Run::Chain`.
+    BotPullChainOrders::State& PullChainState() { return _pullChainState; }
+    /// The enemy forces lane's state (`BotForcesOrders`): each run's reading and changes to its route; its orders are on the order board.
+    BotForcesOrders::State& ForcesState() { return _forcesState; }
     /// The tank lane's state (`BotTankOrders`); its orders are on the order board.
     BotTankOrders::State& TankState() { return _tankState; }
     /// The patrol lane's state (`BotPatrolOrders`): each member's stand off a patrol's path, per run.
     BotPatrolOrders::State& PatrolState() { return _patrolState; }
+    /// The preparation lane's state (`BotPrepOrders`): each run's first gather; its orders are on the order board.
+    BotPrepOrders::State& PrepState() { return _prepState; }
+    /// The shelter lane's state (`BotShelterOrders`), per run; its orders are on the order board.
+    BotShelterOrders::State& ShelterState() { return _shelterState; }
+    /// The nav-link crossing lane's state (`BotCrossOrders`): each member's hop, approach and link cooldowns, and each run's use
+    /// link; its orders are on the order board.
+    BotCrossOrders::State& CrossState() { return _crossState; }
     BotResourceBoard& ResourceBoard() { return _resourceBoard; }
     BotBattleResPlan::Lane BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard.BattleRes); }
     BotDefensivePlan::Lane DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard.Defensive); }
@@ -562,13 +661,22 @@ private:
     BotPositionBoard _positionBoard;
     BotTargetBoard _targetBoard;
     BotPullPlanBoard _pullPlanBoard;
+    BotGateOrders::State _gateState;
+    BotHoldOrders::State _holdState;
+    BotPullerOrders::State _pullerState;
+    BotPullChainOrders::State _pullChainState;
+    BotForcesOrders::State _forcesState;
     BotTankOrders::State _tankState;
     BotPatrolOrders::State _patrolState;
+    BotPrepOrders::State _prepState;
+    BotShelterOrders::State _shelterState;
     BotResourceBoard _resourceBoard;
     BotGatherCapacity::Board _gatherCapacity;
     BotOrder::Board _orderBoard;
+    BotCrossOrders::State _crossState;
     // When the keystone lane (`BotKeystoneOrders`) and the boon lane (`BotBoonOrders`) last planned, getMSTime().
     uint32 _keystoneLastPlanMs = 0;
+    uint32 _paceLastPlanMs = 0;
     uint32 _boonLastPlanMs = 0;
     uint32 _pullWalkLastPlanMs = 0;
     // When the recovery lane (`BotRecoveryOrders`) last planned, getMSTime().

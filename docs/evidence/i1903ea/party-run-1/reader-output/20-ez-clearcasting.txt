@@ -1,0 +1,10 @@
+$ (cd docs/evidence/i1903ez; python3 clearcasting.py r20.sqlite)
+Traceback (most recent call last):
+  File "/tmp/ea1/rd20/i1903ez/clearcasting.py", line 42, in <module>
+    report("ours " + runs, [w[:2] for w in W], seen)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ea1/rd20/i1903ez/clearcasting.py", line 24, in report
+    rng = random.Random(1); sw = sum(len(w[0]) for w in windows); cs = sum(len(w[1]) for w in windows); print(f"\n{name}: {sw} auto-attacks, {cs} Shred + Swipe, free {seen} ({seen / sw:.3f} an auto-attack)")
+                                                                                                                                                                               ~~~~~^~~~
+ZeroDivisionError: division by zero
+exit 1

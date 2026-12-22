@@ -16,6 +16,8 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotCrossOrders.h"
+#include "BotFloor.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotTankFacing.h"
@@ -908,7 +910,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         float sx = 0.0f, sy = 0.0f, sz = 0.0f;
         // The sight pull's point, the member's shelter spot while the party shelters from an instance hazard, or a spot
         // beside the tank while the member stands where an un-engaged patrol walks in soon.
-        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz) || sBotDungeonMgr->ShelterSpot(me, target, sx, sy, sz)
+        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz) || BotShelterOrders::MemberSpot(me, target, sx, sy, sz)
             || BotPatrolOrders::StandSpot(me, sx, sy, sz))
         {
             _meleeChaseGenerator = nullptr;
@@ -930,6 +932,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             return;
         }
     }
+
+    // The tank keeps the boss where it holds it.
+    if (!isTank && UpdateThrowStand(target, posture))
+        return;
 
     if (posture == CombatPosture::Melee)
     {
@@ -966,6 +972,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             return;
         // An encounter with a cover rule and an arena: the tank holds the boss from the arena centre's side.
         if (!stepping && isTank && UpdateTankCoverHold(target))
+            return;
+        // A guide spot for the boss: the tank stands there and the boss follows.
+        if (!stepping && isTank && UpdateTankAtOrder())
             return;
         // A pair stand order: the spot whose melee reaches both bosses.
         if (!stepping && UpdateEncounterPairStand(target))
@@ -1041,7 +1050,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 }
             }
             // In a dungeon run a melee damage dealer's spot round its target stays out of the lasting ground areas there
-            // (area triggers, persistent area auras, announced impacts: Rotten Ground in a stacked pack): a spot in one is
+            // (area triggers, persistent area auras, announced impacts: Rotten Ground in a stacked pack) and out of the
+            // reaches and cast areas of the creatures a data row names (an Echo of Nalorakk by the boss): a spot in one is
             // turned round the target to the nearest angle out of every one, off the target's front unless the target
             // fights this bot. The combat hazard escape walks the bot out of an area it stands in; this keeps the chase
             // from walking it back in.
@@ -1053,13 +1063,19 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 std::vector<std::pair<std::pair<float, float>, float>> grounds;
                 for (BotHazard::Hazard const& hazard : hazards)
                 {
-                    if (!hazard.Source || hazard.Frontal || (!hazard.HasPoint && hazard.Source->ToUnit()))
+                    bool const rowCreature = hazard.IsDataRow() && !hazard.HasPoint && hazard.Source != target;
+                    if (!hazard.Source || hazard.Frontal || (!hazard.HasPoint && hazard.Source->ToUnit() && !rowCreature))
                         continue;
                     float cx = 0.0f;
                     float cy = 0.0f;
                     BotHazard::GetCentre(hazard, cx, cy);
-                    grounds.push_back({ { cx, cy }, hazard.Radius + me->GetCombatReach() + 0.5f });
+                    // Past the distance the hazard escape starts at, so the chase's end does not start one.
+                    grounds.push_back({ { cx, cy }, hazard.Radius + me->GetCombatReach()
+                        + (rowCreature ? hazard.SourceReach() + BotHazard::COMBAT_TRIGGER_MARGIN + 0.5f : 0.5f) });
                 }
+                // The walk to a spot that a wandering creature or a pending impact would meet is as good as a spot in its reach.
+                bool const wanderers = !inReach && std::any_of(hazards.begin(), hazards.end(),
+                    [](BotHazard::Hazard const& hazard) { return hazard.Wanders || hazard.StrikesAtMs; });
                 if (!grounds.empty())
                 {
                     // The chase's own stand (contact) first, then the edge of melee reach (a stacked pack's grounds cover
@@ -1077,10 +1093,12 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     auto const spotInGround = [&](float rel)
                     {
                         float const abs = target->GetOrientation() + rel;
-                        return inGround(target->GetPositionX() + std::cos(abs) * reachYd, target->GetPositionY() + std::sin(abs) * reachYd);
+                        float const spotX = target->GetPositionX() + std::cos(abs) * reachYd;
+                        float const spotY = target->GetPositionY() + std::sin(abs) * reachYd;
+                        return inGround(spotX, spotY) || (wanderers && BotHazard::WalkMeetsWanderer(me, hazards, spotX, spotY, target));
                     };
                     float const from = wantBehind ? wantAngle : target->GetRelativeAngle(me);
-                    bool const stuckIn = wantBehind ? spotInGround(from) : inGround(me->GetPositionX(), me->GetPositionY());
+                    bool const stuckIn = wantBehind || wanderers ? spotInGround(from) : inGround(me->GetPositionX(), me->GetPositionY());
                     if (stuckIn)
                     {
                         bool const frontOkay = targetVictim == me;
@@ -1125,6 +1143,26 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                                     .Real("from_deg", from * 180.0f / float(M_PI)).Real("to_deg", found * 180.0f / float(M_PI))
                                     .Real("ring_yd", reachYd).Bool("in_reach", inReach).Emit();
                             }
+                        }
+                        else if (wanderers && !inGround(me->GetPositionX(), me->GetPositionY()))
+                        {
+                            // Every spot at the target lies past a wandering creature: the bot waits where it stands until it has gone by.
+                            MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                            // The chase, or its leg round the ground areas (`UpdateMeleeGroundWalk`), would walk on into it.
+                            if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))
+                            {
+                                motion->MoveIdle();
+                                me->StopMoving();
+                                _meleeChaseGenerator = nullptr;
+                                _meleeGroundWalkMs = 0;
+                            }
+                            if (getMSTimeDiff(_meleeGroundTurnLogMs, now) >= 1000)
+                            {
+                                _meleeGroundTurnLogMs = now ? now : 1;
+                                BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "wander_wait").Str("target", target->GetName())
+                                    .UInt("entry", target->GetEntry()).Real("target_yd", me->GetExactDist2d(target)).Emit();
+                            }
+                            return;
                         }
                     }
                 }
@@ -1188,8 +1226,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // approach is driven from here every tick, ahead of the chase it replaces. ChaseFallsShort is cached 2 s, the
             // crossing's mouth gate and re-probe and the approach's probe cadence bound the rest.
             if (!inReach && ChaseFallsShort(target)
-                && (sBotDungeonMgr->TryNavLinkCross(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase")
-                    || (_chaseApproachHeld = sBotDungeonMgr->TryNavLinkApproach(me, target->GetPositionX(), target->GetPositionY(),
+                && (BotCrossOrders::TryCross(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase")
+                    || (_chaseApproachHeld = BotCrossOrders::TryApproach(me, target->GetPositionX(), target->GetPositionY(),
                         target->GetPositionZ(), "chase", target->GetGUID()))))
             {
                 _meleeChaseGenerator = nullptr;
@@ -1198,13 +1236,22 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             if (_chaseApproachHeld)
             {
                 _chaseApproachHeld = false;
-                sBotDungeonMgr->ReleaseChaseApproach(me, inReach ? "in_reach" : "chase_reaches");
+                BotCrossOrders::ReleaseChaseApproach(me, inReach ? "in_reach" : "chase_reaches");
             }
             // A walk to the victim of 10 yd or more spends a ready gap closer, leap or speed spell on the way
             // (`UseWalkAbility`); a charge or leap lands the bot at the victim and the chase goes on from there.
             if (!inReach && std::max(me->GetExactDist2d(target) - target->GetCombatReach(), SplineLeftYd(me)) >= 10.0f
                 && MayMove(MoveOwner::Assist, "posture_chase"))
                 UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase", false, target);
+            // The way to the spot goes round the lasting ground areas on it: the chase walks a straight line.
+            if ((!inReach || (wantBehind && !ChaseAngle(wantAngle, wantTolerance).IsAngleOkay(target->GetRelativeAngle(me))))
+                && MayMove(MoveOwner::Assist, "posture_chase")
+                && UpdateMeleeGroundWalk(target, wantBehind ? target->GetOrientation() + wantAngle : target->GetAbsoluteAngle(me)))
+            {
+                _meleeChaseGenerator = nullptr;
+                return;
+            }
+            _meleeGroundWalkMs = 0;
             // The installed angled chase stands out of melee reach: its spot may be off the navmesh or its path may end short
             // (the behind spot of an Echo of Jawae at the floor's edge), so the chase computes no move and the bot casts from
             // where it stands. Another spot round the target that the navmesh reaches is taken instead.
@@ -1515,6 +1562,11 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
         if (!me->IsImmuneToEnvironmentalDamage() && SpotInHarmfulLiquid(cx, cy, cz))
         {
             ++liquidRefused;
+            continue;
+        }
+        if (BotFloor::StepRefused(me, cx, cy, cz))
+        {
+            ++ledgeRefused;
             continue;
         }
         found = true;

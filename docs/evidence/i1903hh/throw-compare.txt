@@ -1,0 +1,27 @@
+## five references +21 to +25
+all: member-bellows 85, with a Bonespiked hit in 3 s 4; from the boss 4.8 yd, thrown 9.3; in the slam's cone before 34, after 19, straight throw line's end 9; the hit ones before 4, after 3
+tank: member-bellows 17, with a Bonespiked hit in 3 s 2; from the boss 5.3 yd, thrown 15.0; in the slam's cone before 7, after 3, straight throw line's end 2; the hit ones before 2, after 1
+healer: member-bellows 17, with a Bonespiked hit in 3 s 0; from the boss 6.0 yd, thrown 17.8; in the slam's cone before 6, after 1, straight throw line's end 1; the hit ones before 0, after 0
+melee: member-bellows 34, with a Bonespiked hit in 3 s 1; from the boss 4.5 yd, thrown 4.7; in the slam's cone before 14, after 10, straight throw line's end 5; the hit ones before 1, after 1
+melee-Arms: member-bellows 17, with a Bonespiked hit in 3 s 1; from the boss 4.9 yd, thrown 2.7; in the slam's cone before 7, after 5, straight throw line's end 1; the hit ones before 1, after 1
+boss at the bellow to the slam spot, yd: [(4, 3), (3, 2), (19, 2), (29, 2), (1, 1), (11, 1), (24, 1), (8, 1)]
+slam axis, degrees: [-141, -100, -92, -91, -91, -61, 12, 27, 29, 52, 75, 90, 99, 117, 126, 140, 158]
+whole throw line in the cone: 8 hit 1 | start in, line's end out: 26 hit 3 | start out: 51 hit 0
+## 2
+all: member-bellows 162, with a Bonespiked hit in 3 s 38; from the boss 6.5 yd, thrown 19.8; in the slam's cone before 79, after 38, straight throw line's end 25; the hit ones before 38, after 23
+tank: member-bellows 36, with a Bonespiked hit in 3 s 13; from the boss 6.9 yd, thrown 20.0; in the slam's cone before 18, after 10, straight throw line's end 9; the hit ones before 13, after 10
+healer: member-bellows 34, with a Bonespiked hit in 3 s 6; from the boss 20.6 yd, thrown 21.9; in the slam's cone before 13, after 5, straight throw line's end 3; the hit ones before 6, after 3
+melee: member-bellows 59, with a Bonespiked hit in 3 s 10; from the boss 5.9 yd, thrown 19.8; in the slam's cone before 30, after 11, straight throw line's end 8; the hit ones before 10, after 3
+melee-Arms: member-bellows 33, with a Bonespiked hit in 3 s 9; from the boss 4.9 yd, thrown 4.8; in the slam's cone before 18, after 12, straight throw line's end 5; the hit ones before 9, after 7
+boss at the bellow to the slam spot, yd: [(0, 22), (25, 7), (26, 7)]
+slam axis, degrees: [-175, -170, -168, -163, -158, -131, -128, -65, -60, -12, -3, 13, 15, 19, 20, 24, 25, 25, 26, 38, 39, 42, 51, 54, 57, 57, 58, 62, 119, 133, 155, 160, 163, 167, 175, 177]
+whole throw line in the cone: 25 hit 19 | start in, line's end out: 54 hit 19 | start out: 83 hit 0
+## 3
+all: member-bellows 178, with a Bonespiked hit in 3 s 43; from the boss 6.4 yd, thrown 19.4; in the slam's cone before 82, after 42, straight throw line's end 37; the hit ones before 42, after 29
+tank: member-bellows 39, with a Bonespiked hit in 3 s 9; from the boss 6.9 yd, thrown 19.9; in the slam's cone before 17, after 10, straight throw line's end 10; the hit ones before 8, after 8
+healer: member-bellows 39, with a Bonespiked hit in 3 s 10; from the boss 11.3 yd, thrown 19.6; in the slam's cone before 13, after 3, straight throw line's end 4; the hit ones before 10, after 3
+melee: member-bellows 68, with a Bonespiked hit in 3 s 17; from the boss 5.3 yd, thrown 19.5; in the slam's cone before 35, after 18, straight throw line's end 15; the hit ones before 17, after 13
+melee-Arms: member-bellows 32, with a Bonespiked hit in 3 s 7; from the boss 5.0 yd, thrown 7.9; in the slam's cone before 17, after 11, straight throw line's end 8; the hit ones before 7, after 5
+boss at the bellow to the slam spot, yd: [(0, 27), (26, 7), (25, 4), (28, 1)]
+slam axis, degrees: [-177, -173, -170, -167, -155, -153, -145, -133, -126, -89, -82, 14, 16, 21, 23, 24, 25, 25, 51, 52, 54, 55, 58, 58, 61, 62, 64, 78, 97, 104, 107, 113, 117, 138, 158, 170, 171, 171, 173]
+whole throw line in the cone: 36 hit 29 | start in, line's end out: 46 hit 13 | start out: 96 hit 1

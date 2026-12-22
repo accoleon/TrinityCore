@@ -1,0 +1,83 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#include "tc_catch2.h"
+#include "BotPriorityEnemy.h"
+
+namespace
+{
+    using namespace BotPriorityEnemy;
+
+    // Rows of `bot_gather_incoming` at level 24, on members of 1.2M health.
+    Enemy Of(double health, double tank, double others, bool caster = false, bool overrun = false, double x = 0.0)
+    {
+        return { health, Harm(tank, others, 1.2e6), caster, overrun, x, 0.0 };
+    }
+    Enemy Spirit(double health = 40.7e6) { return Of(health, 163490, 153689); }
+    Enemy Tender(bool overrun = false) { return Of(24e6, 49563, 0, true, overrun); }
+    Enemy Matriarch(double health = 31e6) { return Of(health, 165629, 0); }
+    Enemy Gatherer(double x = 0.0) { return Of(27e6, 87965, 17949, false, false, x); }
+}
+
+TEST_CASE("Priority enemy: what a second of its life costs decides, not its casts or its health alone", "[botpriority]")
+{
+    REQUIRE(Pick({ Tender(), Spirit(), Matriarch(), Gatherer() }, -1) == 1);
+    REQUIRE(Pick({ Tender(true), Spirit(), Matriarch() }, -1) == 1);
+    // Still the Spirit at a third of its health.
+    REQUIRE(Pick({ Tender(), Spirit(13e6), Matriarch(), Gatherer() }, -1) == 1);
+    // Equal harm: the one with the most health, which holds the party at the stand.
+    REQUIRE(Pick({ Matriarch(10e6), Matriarch(30e6), Matriarch(20e6) }, -1) == 1);
+    // More casts than the party answers: a caster before the plain creatures.
+    REQUIRE(Pick({ Matriarch(), Tender(true), Gatherer() }, -1) == 1);
+}
+
+TEST_CASE("Priority enemy: the cleave from beside it counts", "[botpriority]")
+{
+    // Two alike, the first alone at the stack's edge.
+    REQUIRE(Pick({ Gatherer(-9.0), Gatherer(0.0), Gatherer(2.0), Gatherer(4.0) }, -1) != 0);
+}
+
+TEST_CASE("Priority enemy: held until another is worth far more, none below three enemies", "[botpriority]")
+{
+    REQUIRE(Pick({ Matriarch(25e6), Matriarch(31e6), Gatherer() }, 0) == 0);
+    REQUIRE(Pick({ Matriarch(), Spirit(), Gatherer() }, 0) == 1);
+    REQUIRE(Pick({ Matriarch(), Spirit() }, -1) == -1);
+    REQUIRE(Pick({}, -1) == -1);
+}
+
+TEST_CASE("Priority enemy: one that summons kill-first creatures comes before every other", "[botpriority]")
+{
+    Enemy summoner = Spirit(10e6);
+    summoner.Summons = true;
+    // Whatever is held, and however little health it has left.
+    REQUIRE(Pick({ Matriarch(), Tender(true), summoner, Gatherer() }, 1) == 2);
+    // Two of them: the one struck now is kept.
+    Enemy other = Spirit();
+    other.Summons = true;
+    REQUIRE(Pick({ Matriarch(), summoner, other }, 1) == 1);
+}
+
+TEST_CASE("Priority enemy: the fewest dealers that close a gap", "[botpriority]")
+{
+    REQUIRE(Missing(4e6, 400e3, 13.0) == 0.0);
+    REQUIRE(Missing(4e6, 200e3, 10.0) == 200e3);
+    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 0.0).empty());
+    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 95.0) == std::vector<std::size_t>{ 1 });
+    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 190.0) == std::vector<std::size_t>{ 2, 0 });
+    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 1000.0).size() == 3);
+}

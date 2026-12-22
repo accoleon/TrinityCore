@@ -1,0 +1,21 @@
+orders on Effigies [(('issued', '', 'focus'), 3782), (('accepted', '', 'focus'), 2721), (('fired', '', 'focus'), 2602), (('landed', 'target_gone', 'focus'), 2149), (('refused', 'range', 'focus'), 1070), (('landed', 'need_gone', 'focus'), 222), (('landed', 'other_order', 'focus'), 170), (('missed', 'no_outcome', 'focus'), 78), (('landed', 'dead', 'focus'), 52), (('refused', 'target_dead', 'focus'), 21), (('refused', 'dead', 'focus'), 8)]
+
+seconds of life, all
+  party dead (0-1 alive)                          10310   46%  damage/s      32k  casts finished 1195, with 2+ living members within 60 yd 0
+  near, all alive, ordered                         3616   16%  damage/s     526k  casts finished 256, with 2+ living members within 60 yd 256
+  nobody within 10 yd, not ordered                 2908   13%  damage/s      11k  casts finished 351, with 2+ living members within 60 yd 284
+  near, member(s) dead, ordered                    2282   10%  damage/s     355k  casts finished 239, with 2+ living members within 60 yd 228
+  near, member(s) dead, not ordered                1357    6%  damage/s     110k  casts finished 182, with 2+ living members within 60 yd 155
+  no damage dealer alive                           1153    5%  damage/s      69k  casts finished 168, with 2+ living members within 60 yd 162
+  near, all alive, not ordered                      529    2%  damage/s     178k  casts finished 92, with 2+ living members within 60 yd 92
+  nobody within 10 yd, ordered                       35    0%  damage/s      77k  casts finished 5, with 2+ living members within 60 yd 5
+seconds past 10 s of life
+  party dead (0-1 alive)                           9384   65%  damage/s      25k
+  nobody within 10 yd, not ordered                 2710   19%  damage/s      10k
+  no damage dealer alive                            943    7%  damage/s      55k
+  near, member(s) dead, not ordered                 778    5%  damage/s      77k
+  near, member(s) dead, ordered                     406    3%  damage/s     207k
+  near, all alive, not ordered                      139    1%  damage/s      78k
+  near, all alive, ordered                           97    1%  damage/s     262k
+  nobody within 10 yd, ordered                       34    0%  damage/s      79k
+what the dealers were ordered to in the not-ordered seconds past 10 s [(245855, 1451), (241814, 1322), ('no order at all', 992), (245567, 747), (241812, 10)]

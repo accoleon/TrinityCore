@@ -1,0 +1,38 @@
+DBErrors.log DBErrors.log.2026-12-22_00-07-01 DBErrors.log.2026-12-22_00-08-18 Server.log Server.log.2026-12-22_00-07-01 Server.log.2026-12-22_00-08-18 
+== DBErrors new lines against the merge's own boot
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-184168-0000000611
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-187060-000000051E
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-187788-0000000613
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-189895-000000061F
+== failed Validate(): base, now
+53
+52
+19d18
+< `spell_mage_prismatic_barrier`
+== sql check
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== updates row
+2026_12_21_21_world_defensive_cooldowns.sql	RELEASED
+== teardown
+PASS  trinitycore slice/i1903fr: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== schema
+bot-event-log-schema: ok (0 failing)
+== verify-migrations
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+== check-spells
+native/71_arms.dsl:109: no-owner 262161: no class skill line, specialization, mastery or talent owns it
+check-spells: 4230 literal spell id(s), 3254 class-checked; findings: no-owner 13
+== dslcheck --check-engine
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903fr/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4230 literal spell id(s), 3254 class-checked; findings: no-owner 13
+== rotation-dsl-tree
+ok    compile_dsl.py --verify-migrations
+== dslcheck-pool
+ok    compile_dsl round-trips the `pool` tail
+== dslcheck-siblings
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+== dslview-kits
+ok    dslview expands _kits includes

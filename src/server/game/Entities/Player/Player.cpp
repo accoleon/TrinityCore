@@ -1030,6 +1030,8 @@ void Player::Update(uint32 p_time)
         RegenerateAll();
     }
 
+    PulseLeech(p_time);
+
     if (m_deathState == JUST_DIED)
         KillPlayer();
 
@@ -2193,7 +2195,7 @@ void Player::SetXP(uint32 xp)
     int32 playerLevelDelta = 0;
 
     // If XP < 50%, player should see scaling creature with -1 level except for level max
-    if (GetLevel() < MAX_LEVEL && xp < uint32(*m_activePlayerData->NextLevelXP / 2))
+    if (GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && xp < uint32(*m_activePlayerData->NextLevelXP / 2))
         playerLevelDelta = -1;
 
     SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::ScalingPlayerLevelDelta), playerLevelDelta);
@@ -5508,6 +5510,9 @@ void Player::UpdateRating(CombatRating cr)
             break;
         }
         case CR_AVOIDANCE:
+            // read by Unit::CalculateAOEAvoidance
+            SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::Avoidance), GetRatingBonusValue(CR_AVOIDANCE));
+            break;
         case CR_STURDINESS:
         case CR_UNUSED_7:
             break;
@@ -21205,7 +21210,20 @@ Optional<TeleportLocation> Player::GetDungeonEntrance() const
     if (!map || !map->IsDungeon())
         return {};
 
-    // 1. A dungeon finder run on this map: the point `LFGMgr::TeleportPlayer` put the group at. A raid finder
+    auto const fromSafeLoc = [](WorldSafeLocsEntry const* entrance) -> TeleportLocation
+    {
+        return { .Location = entrance->Loc, .TransportGuid = entrance->TransportSpawnId
+            ? ObjectGuid::Create<HighGuid::Transport>(*entrance->TransportSpawnId) : ObjectGuid::Empty };
+    };
+
+    // 1. A dungeon's checkpoint: the entrance its instance script set. A raid keeps the finder's wing start first.
+    if (!map->IsRaid())
+        if (InstanceScript const* const script = const_cast<Player*>(this)->GetInstanceScript())
+            if (WorldSafeLocsEntry const* const checkpoint = sObjectMgr->GetWorldSafeLoc(script->GetEntranceLocation()))
+                if (checkpoint->Loc.GetMapId() == map->GetId())
+                    return fromSafeLoc(checkpoint);
+
+    // 2. A dungeon finder run on this map: the point `LFGMgr::TeleportPlayer` put the group at. A raid finder
     //    wing starts deep inside its raid (wing 3316 of map 3004 at lfg_dungeon_template (471.9, -1.9, 510.2),
     //    while the map's entrance areatrigger lands at the raid's front door ~520 yd away).
     if (Group const* const group = GetGroup(); group && group->isLFGGroup())
@@ -21213,20 +21231,14 @@ Optional<TeleportLocation> Player::GetDungeonEntrance() const
             if (dungeon->map == map->GetId() && (dungeon->x != 0.0f || dungeon->y != 0.0f || dungeon->z != 0.0f))
                 return TeleportLocation{ .Location = WorldLocation(dungeon->map, dungeon->x, dungeon->y, dungeon->z, dungeon->o) };
 
-    auto const fromSafeLoc = [](WorldSafeLocsEntry const* entrance) -> TeleportLocation
-    {
-        return { .Location = entrance->Loc, .TransportGuid = entrance->TransportSpawnId
-            ? ObjectGuid::Create<HighGuid::Transport>(*entrance->TransportSpawnId) : ObjectGuid::Empty };
-    };
-
-    // 2. The areatrigger that teleports into this map: its port location is the
+    // 3. The areatrigger that teleports into this map: its port location is the
     //    point a party lands at when it enters. For map 34 (The Stockade) it resolves
     //    to `world_safe_locs` 3599, "Stormwind Jail Entrance Target" (56.7, 0.6, -19.3).
     if (WorldSafeLocsEntry const* const entrance = sObjectMgr->GetMapEntranceTrigger(map->GetId()))
         if (entrance->Loc.GetMapId() == map->GetId())
             return fromSafeLoc(entrance);
 
-    // 3. The instance lock's own entrance (`EntranceWorldSafeLocId`), which the
+    // 4. The instance lock's own entrance (`EntranceWorldSafeLocId`), which the
     //    core's release path already prefers when a script sets one.
     if (WorldSafeLocsEntry const* const entrance = const_cast<Player*>(this)->GetInstanceEntrance(map->GetId()))
         return fromSafeLoc(entrance);

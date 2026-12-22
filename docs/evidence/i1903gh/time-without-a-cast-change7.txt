@@ -1,0 +1,28 @@
+Tretr seconds 1504 lost 180 per min 7.2
+   nothing 116
+   ('out_of_range', '12294', 223) 20
+   ('out_of_range', '163201 (-> 281000)', 224) 15
+   ('out_of_range', '7384', 226) 8
+   ('out_of_range', '1464 (-> 1269383)', 225) 7
+   ('out_of_range', '202168', 160) 7
+   ('out_of_range', '12294', 222) 4
+   ('out_of_range', '163201 (-> 281000)', 217) 2
+   ('out_of_range', '1464', 232) 1
+  by seconds after a bellow [(0, 18), (5, 2), (10, 16), (15, 16), (20, 17), (25, 36), (30, 30), (35, 47)]
+Tufla seconds 1367 lost 157 per min 6.9
+   nothing 66
+   ('out_of_range', '5221', 206) 33
+   ('out_of_range', '22568 (-> 441591)', 188) 23
+   ('out_of_range', '1079', 184) 19
+   ('out_of_range', '1822', 193) 10
+   ('out_of_range', '22568', 188) 6
+  by seconds after a bellow [(0, 32), (5, 15), (10, 27), (15, 14), (20, 11), (25, 10), (30, 34), (35, 15)]
+Saedr seconds 1600 lost 95 per min 3.6
+   ('out_of_range', '2098', 188) 42
+   ('out_of_range', '193315', 201) 32
+   ('out_of_range', '2098 (-> 441776)', 188) 12
+   ('out_of_range', '185763', 198) 4
+   ('out_of_range', '2098', 185) 3
+   ('out_of_range', '2098 (-> 441776)', 185) 2
+   nothing 1
+  by seconds after a bellow [(0, 23), (5, 6), (10, 26), (15, 8), (25, 1), (30, 20), (35, 10)]

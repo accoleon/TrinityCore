@@ -1,0 +1,40 @@
++25 27596246: bone at 88% from (4246, -5241) bo 33/me 34/mu 35; meat at 69% from (4256, -5240) me 28/mu 44; mushroom at 39% from (4246, -5239) mu 34
++24 26582959: bone at 89% from (4246, -5241) bo 33/me 34/mu 35; meat at 70% from (4253, -5245) me 34/mu 42; mushroom at 40% from (4247, -5236) mu 34
++23 27681167: meat at 89% from (4260, -5240) bo 28/me 27/mu 48; bone at 69% from (4246, -5241) bo 33/mu 35; mushroom at 40% from (4244, -5246) mu 34
++22 27700909: bone at 90% from (4263, -5248) bo 19/me 34/mu 52; meat at 69% from (4250, -5234) me 26/mu 37; mushroom at 39% from (4240, -5248) mu 30
++21 22980036: bone at 89% from (4254, -5245) bo 25/me 34/mu 43; meat at 68% from (4246, -5241) me 34/mu 35; mushroom at 39% from (4250, -5242) mu 38
++19 24884139: bone at 89% from (4260, -5251) bo 17/me 38/mu 50; meat at 70% from (4257, -5233) me 21/mu 45; mushroom at 36% from (4246, -5235) mu 33
++18 26135323: bone at 90% from (4253, -5244) bo 26/me 34/mu 41; meat at 69% from (4247, -5235) me 30/mu 34; mushroom at 40% from (4246, -5241) mu 35
++17 27351116: bone at 89% from (4249, -5247) bo 26/me 38/mu 38; meat at 69% from (4253, -5230) me 21/mu 41; mushroom at 40% from (4251, -5240) mu 39
++16 27294038: bone at 88% from (4257, -5255) bo 15/me 42/mu 48; meat at 66% from (4260, -5229) me 17/mu 49; mushroom at 39% from (4219, -5233) mu 7
++15 26772604: bone at 89% from (4246, -5241) bo 33/me 34/mu 35; meat at 70% from (4263, -5245) me 31/mu 51; mushroom at 40% from (4228, -5232) mu 16
++14 26150616: bone at 88% from (4257, -5258) bo 13/me 45/mu 50; meat at 70% from (4247, -5244) me 36/mu 36; mushroom at 38% from (4246, -5241) mu 35
+orders: {'+21 or more bone, meat, mushroom': 4, '+21 or more meat, bone, mushroom': 1, '+14 to +20 bone, meat, mushroom': 6} | the pile was the nearest unused one: {True: 33}
+ours pull 27 115 s, boss 74%: bone 27.2
+ours pull 28 203 s, boss 62%: bone 37.6; meat 92.9
+ours pull 29 166 s, boss 66%: bone 25.5; meat 105.9
+ours pull 30 85 s, boss 85%: bone 25.7
+ours pull 31 127 s, boss 77%: bone 29.7
+ours pull 32 165 s, boss 53%: bone 24.6; meat 81.2
+ours pull 33 114 s, boss 78%: bone 24.2
+ours pull 34 58 s, boss 77%: pull ended 24.5
+ours pull 35 108 s, boss 75%: bone 37.6
+ours pull 36 84 s, boss 74%: bone 24.2
+ours pull 37 81 s, boss 77%: bone 25.9
+ours pull 38 54 s, boss 77%: pull ended 24.2
+ours pull 39 40 s, boss 82%: pull ended 24.2
+ours pull 40 87 s, boss 79%: bone 25.8
+ours pull 41 154 s, boss 75%: bone 37.6
+ours pull 42 125 s, boss 73%: bone 37.6
+ours pull 43 166 s, boss 65%: bone 30.2; meat 105.9
+ours pull 44 83 s, boss 89%: pull ended 59.1
+ours pull 45 154 s, boss 74%: bone 24.2
+ours pull 46 114 s, boss 77%: bone 24.2
+ours pull 47 127 s, boss 68%: bone 24.2; pull ended 95.4
+ours pull 48 118 s, boss 75%: bone 19.4
+ours pull 49 131 s, boss 71%: bone 24.2
+ours pull 50 95 s, boss 79%: bone 24.2
+ours pull 51 83 s, boss 84%: mushroom 37.7
+ours pull 52 27 s, boss 87%: bone 18.8
+ours pull 53 9 s, boss 95%: 
+our orders: {'bone': 16, 'bone, meat': 4, 'pull ended': 4, 'bone, pull ended': 1, 'mushroom': 1, '': 1}

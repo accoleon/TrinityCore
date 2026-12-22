@@ -1,0 +1,4 @@
+50 channels; touches {('healer', 'level 20+'): 43, ('dealer', 'level 20+'): 44, ('tank', 'level 20+'): 77, ('dealer', 'below'): 72, ('healer', 'below'): 29, ('tank', 'below'): 44}
+tank: touches a channel and member [(0, 8), (1, 14), (2, 6), (3, 6), (4, 8), (5, 6), (7, 1), (8, 1)]; health at the touch median 94%, lowest tenth 76%; yards from its place at the cast 50/90% 20 33
+healer: touches a channel and member [(0, 15), (1, 14), (2, 18), (3, 6), (4, 1)]; health at the touch median 85%, lowest tenth 63%; yards from its place at the cast 50/90% 22 31
+dealer: touches a channel and member [(0, 73), (1, 41), (2, 23), (3, 7), (4, 2)]; health at the touch median 94%, lowest tenth 71%; yards from its place at the cast 50/90% 17 34

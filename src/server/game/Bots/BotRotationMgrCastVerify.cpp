@@ -18,6 +18,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
+#include "BotDefensiveAura.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -67,6 +68,7 @@
 #include <algorithm>
 #include <limits>
 #include <cmath>
+#include <cstring>
 #include <mutex>
 #include <map>
 #include <unordered_map>
@@ -291,6 +293,21 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
         triggerCastId, triggeredAuraOnly });
 }
 
+namespace
+{
+    // Cast spell id -> the periodic damage aura its script's triggered cast applied; written once per pair, read by
+    // every rotation thread.
+    std::mutex LearnedDotAuraLock;
+    std::unordered_map<uint32, uint32> LearnedDotAuras;
+}
+
+uint32 BotRotationMgr::LearnedDotAura(uint32 castSpellId) const
+{
+    std::lock_guard<std::mutex> lock(LearnedDotAuraLock);
+    auto const it = LearnedDotAuras.find(castSpellId);
+    return it != LearnedDotAuras.end() ? it->second : 0;
+}
+
 void BotRotationMgr::NoteTriggeredAura(WorldObject* caster, ObjectGuid originalCastId, Unit const* target, uint32 auraSpellId)
 {
     // Called for every aura a triggered spell applies; a non-bot pays the two tests below.
@@ -299,6 +316,25 @@ void BotRotationMgr::NoteTriggeredAura(WorldObject* caster, ObjectGuid originalC
     Player* const bot = caster->ToPlayer();
     if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
         return;
+
+    // The cast id carries the original cast's spell id: a periodic damage aura of the same name a different spell's
+    // cast led to is that cast's damage over time on the target (Thrash 106830 -> 405233). A differently named one is
+    // a side effect (Mortal Strike's Deep Wounds, Rip's Tear) and does not stand for the cast.
+    uint32 const castSpellId = originalCastId.GetEntry();
+    SpellInfo const* const castInfo = castSpellId && castSpellId != auraSpellId ? sSpellMgr->GetSpellInfo(castSpellId, DIFFICULTY_NONE) : nullptr;
+    if (castInfo)
+        if (SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(auraSpellId, DIFFICULTY_NONE))
+            if ((auraInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || auraInfo->HasAura(SPELL_AURA_PERIODIC_LEECH)
+                || auraInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+                && castInfo->SpellName && auraInfo->SpellName && std::strcmp(castInfo->SpellName->Str[DEFAULT_LOCALE], auraInfo->SpellName->Str[DEFAULT_LOCALE]) == 0)
+            {
+                std::lock_guard<std::mutex> lock(LearnedDotAuraLock);
+                auto const [it, inserted] = LearnedDotAuras.try_emplace(castSpellId, auraSpellId);
+                if (inserted)
+                    TC_LOG_DEBUG("bots.rotation", "dot_still_running: cast {} leaves periodic aura {} (triggered cast seen on {})",
+                        castSpellId, auraSpellId, bot->GetName());
+            }
+
     BotRotationState* const state = FindState(bot);
     if (!state)
         return;
@@ -704,7 +740,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         }
 
         uint64 const healthAfter = target->GetHealth();
-        bool const auraLanded = target->HasAura(pending.SpellId);
+        bool const auraLanded = target->HasAura(BotDefensiveAura::Of(pending.SpellId));
         bool const healthMoved = pending.Positive ? healthAfter > pending.HealthBefore : healthAfter < pending.HealthBefore;
 
         // An area heal cast on the bot itself reads the caster's own health; at full health that moves

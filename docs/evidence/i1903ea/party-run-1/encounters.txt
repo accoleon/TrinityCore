@@ -1,0 +1,28 @@
+id  start                     map  encounter                  difficulty  result  duration  players  raid_dps
+ 1  2026-12-21 17:22:51 PST  2825  The Hoardmonger (3207)     Mythic+     kill    3:09      5/0        709881
+ 2  2026-12-21 17:25:18 PST  2825  The Hoardmonger (3207)     Mythic+     kill    2:52      5/0        782622
+ 3  2026-12-21 17:28:19 PST  2825  The Hoardmonger (3207)     Mythic+     kill    3:01      5/0        746091
+ 4  2026-12-21 17:28:26 PST  2825  The Hoardmonger (3207)     Mythic+     kill    2:59      5/0        749174
+ 5  2026-12-21 17:28:46 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    3:31      5/0        493081
+ 6  2026-12-21 17:29:19 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:57      5/0        631359
+ 7  2026-12-21 17:29:50 PST  2825  The Hoardmonger (3207)     Mythic+     kill    3:00      5/0        746126
+ 8  2026-12-21 17:30:31 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    3:31      5/0        613856
+ 9  2026-12-21 17:31:21 PST  2825  The Hoardmonger (3207)     Mythic+     kill    3:00      5/0        744965
+10  2026-12-21 17:33:10 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:00      5/0       1313914
+11  2026-12-21 17:33:23 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    4:48      5/0        425746
+12  2026-12-21 17:33:28 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:09      5/0        735075
+13  2026-12-21 17:34:33 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:45      5/0        463820
+14  2026-12-21 17:35:02 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    1:33      5/0        647612
+15  2026-12-21 17:37:37 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:47      5/0        526881
+16  2026-12-21 17:38:21 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:49      5/0        517580
+17  2026-12-21 17:39:01 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    3:04      5/0        662449
+18  2026-12-21 17:39:35 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    1:54      5/0        492792
+19  2026-12-21 17:41:53 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    4:06      5/0        544253
+20  2026-12-21 17:42:14 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:11      5/0        537317
+21  2026-12-21 17:44:08 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe    3:19      5/0        419308
+22  2026-12-21 17:47:27 PST  2825  The Hoardmonger (3207)     Mythic+     wipe    2:49      5/0        637024
+23  2026-12-21 17:50:08 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe    5:10      5/0        466043
+24  2026-12-21 17:50:59 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe    2:22      5/0        769786
+25  2026-12-21 17:51:06 PST  2825  Sentinel of Winter (3208)  Mythic+     wipe    2:17      5/0        545405
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1903ea encounter <id>

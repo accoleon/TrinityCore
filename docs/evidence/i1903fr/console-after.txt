@@ -1,0 +1,14 @@
+Console reads on the fixed builds (.bots cast <bot> <spell> self [health], .bots aura <bot> <aura>)
+cast 115203 on Viadok: result 0 | before: Viadok hp 665480/1330960 | after: Viadok hp 931672/1597152
+aura 120954 effects 0=266192 1=-20 2=15 3=0 4=0 5=20 6=0
+16 s later: health 1330960 | aura 120954: absent
+cast 97462 on Quorbk: result 0 | before: Quorbk hp 372392/930980 | after: Quorbk hp 530658/1089246
+aura 97463 effects 0=158266.6 1=0
+cast 389539 on Quoraw: result 0 | before: Quoraw hp 541896/1354740 | after: Quoraw hp 623179/1560389
+aura 389539 Sentinel: present stacks 15 remaining 10724ms | effects ... 10=15 11=-30
+aura 389539 Sentinel: present stacks 10 remaining 1440ms | effects ... 10=10 11=-20
+cast 51052 on Quorab: result 0 | aura 145629 Anti-Magic Zone: present remaining 5702ms | effects 0=-15 1=100 2=0
+aura 235450 effects 0=293612.3496139526 1=30 2=-20 3=-25 4=0   (Quoraq, maximum health 855320)
+aura 235313 effects 0=271262.0004386902 1=30 2=0 3=0           (Quorar, maximum health 828000)
+aura 11426 effects 0=328764.47905760765 1=35 2=-10 3=0         (Quoras, maximum health 872140)
+aura 209426 effects 0=-1 1=15                                  (Quorae)

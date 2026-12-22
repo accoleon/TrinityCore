@@ -1,0 +1,44 @@
+
+la encounter 13: 294 s, boss 0 percent at the end | {'HealingTide': [-120, 59, 210], 'SpiritLink': [-100, 88, 289], 'RallyingCry': [-86, 174]}
+
+lb encounter 14: 370 s, boss 7 percent at the end | {'RallyingCry': [-106, 90], 'SpiritLink': [-77, 211], 'HealingTide': [-64, 52, 180, 331]}
+   202.8 s Tuflashorlb    boss  29  Toxic Spores 1234846 741k, Spoiled Supplies 1234734 640k
+   252.1 s Tretrarreilb   boss  17  Hearty Bellow 1021k, Toxic Spores 1234846 572k
+   293.1 s Saedraglialb   boss  11  Hearty Bellow 1141k
+   359.7 s Kukokarnlb     boss   8  Spoiled Supplies 1234734 1720k, Toxic Spores 1234846 105k
+   369.9 s Viadoklb       boss   7  1245593 3353k, Toxic Spores 1234846 927k, 124255 151k
+
+lc encounter 15: 327 s, boss 19 percent at the end | {'HealingTide': [-72, 89, 215], 'SpiritLink': [-55, 127], 'RallyingCry': [299]}
+    98.2 s Tretrarreilc   boss  64  Hearty Bellow 898k, 1235405 241k
+   236.6 s Tuflashorlc    boss  28  Spoiled Supplies 1234734 1878k, Toxic Spores 1234846 124k
+   292.7 s Kukokarnlc     boss  21  Hearty Bellow 1419k
+   292.7 s Saedraglialc   boss  21  Hearty Bellow 1393k, Toxic Spores 1234846 560k
+   327.4 s Viadoklc       boss  19  1245593 3187k, Toxic Spores 1234846 431k, 124255 382k
+
+le encounter 16: 207 s, boss 38 percent at the end | {'HealingTide': [-45, 47], 'SpiritLink': [88], 'RallyingCry': [100]}
+    98.9 s Tuflashorle    boss  63  Hearty Bellow 1148k, 1235405 266k
+   170.4 s Kukokarnle     boss  41  Hearty Bellow 1131k, 1235405 518k, Toxic Spores 1234846 333k
+   175.4 s Saedragliale   boss  40  Hearty Bellow 505k, 1235405 276k, Toxic Spores 1234846 91k
+   176.4 s Tretrarreile   boss  40  Hearty Bellow 1004k
+   207.1 s Viadokle       boss  38  1245593 1480k, Toxic Spores 1234846 820k, 124255 272k
+
+lh encounter 17: 267 s, boss 0 percent at the end | {'RallyingCry': [-84, 248], 'SpiritLink': [-60, 129], 'HealingTide': [-53, 87, 209]}
+
+ld encounter 18: 287 s, boss 10 percent at the end | {'RallyingCry': [-181, -79, 138], 'SpiritLink': [-150, 88], 'HealingTide': [-105, 49, 172]}
+   209.5 s Tuflashorld    boss  24  Hearty Bellow 1137k
+   250.0 s Kukokarnld     boss  13  Hearty Bellow 988k, Toxic Spores 1234846 889k
+   250.1 s Tretrarreild   boss  13  Toxic Spores 1234846 1213k, Hearty Bellow 784k
+   253.6 s Saedragliald   boss  12  Hearty Bellow 1437k
+   287.3 s Viadokld       boss  10  1245593 2264k, Toxic Spores 1234846 723k, 124255 303k
+
+lf encounter 19: 241 s, boss 9 percent at the end | {'SpiritLink': [-196, 92], 'HealingTide': [-148, 51, 181], 'RallyingCry': [-124, 212]}
+   241.3 s Saedraglialf   boss   9  Spoiled Supplies 1234734 1049k, Toxic Spores 1234846 103k
+
+lg encounter 20: 209 s, boss 34 percent at the end | {'HealingTide': [-171, 8, 129], 'SpiritLink': [-161, 48], 'RallyingCry': [-144, 58]}
+   116.3 s Tuflashorlg    boss  57  Spoiled Supplies 1234734 1817k
+   175.4 s Kukokarnlg     boss  41  Hearty Bellow 1907k
+   194.3 s Tretrarreilg   boss  35  Spoiled Supplies 1234734 1366k
+   197.3 s Saedraglialg   boss  35  Spoiled Supplies 1234734 1372k, Toxic Spores 1234846 77k
+   209.3 s Viadoklg       boss  34  1245593 3946k, Toxic Spores 1234846 762k, 124255 243k
+
+pulls 8; median length 277.0 s; first death: median 159.5 s, boss 43.0 percent; first deaths by most damage in 6 s: {'Toxic Spores 1234846': 1, 'Hearty Bellow': 3, 'Spoiled Supplies 1234734': 2}

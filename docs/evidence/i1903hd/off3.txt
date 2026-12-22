@@ -1,0 +1,20 @@
+run3 events by part [(('floor', 1554), 2253662), (('floor', 548), 10852), (('small', 0), 8614), (('off', 0), 2304)]
+run3 stays >=2s 13 members 10 seconds 6628
+run3 stays >=5s 12 members 9 seconds 6626
+run3 stays >=15s 9 members 6 seconds 6609
+run3 stays >=30s 6 members 5 seconds 6553
+run3 stays >=60s 5 members 5 seconds 6518
+run3 by last mover [('steer:chase_short:floor_exit_walk', 2, 2572), ('stand_step', 1, 1342), ('steer:hazard', 2, 1334), ('UpdateCombatHazardAvoidance', 4, 1305), ('steer:follow_stop', 3, 73)]
+run3 by place [((4190, -5220, 115), 3, 3860), ((4200, -5220, 110), 3, 1367), ((4190, -5230, 110), 1, 1342), ((4200, -5220, 115), 1, 23), ((4150, -5170, 105), 1, 18), ((4290, -5040, 100), 1, 6), ((4230, -5460, 80), 1, 6), ((4320, -5180, 100), 1, 6)]
+run3 Viadoktc cls 10 start 1797911257499 s 1342.2 (4155,-5172,106) ->(4188,-5227,111) stand_step {'off': 15, 'small': 5260} part 0 None
+run3 Kukokarntc cls 7 start 1797911298712 s 1315.9 (4155,-5173,108) ->(4198,-5218,112) steer:hazard {'small': 970} part 3288 4
+run3 Tuflashortc cls 11 start 1797911312128 s 1287.3 (4150,-5173,107) ->(4189,-5224,114) UpdateCombatHazardAvoidance {'off': 23, 'small': 562} part 0 None
+run3 Saedragliatc cls 4 start 1797911312518 s 1286.7 (4151,-5174,108) ->(4186,-5224,114) steer:chase_short:floor_exit_walk {'off': 18, 'small': 617} part 0 None
+run3 Tretrarreitc cls 1 start 1797911314084 s 1285.6 (4151,-5173,107) ->(4189,-5224,114) steer:chase_short:floor_exit_walk {'off': 15, 'small': 430} part 0 None
+run3 Tuflashortc cls 11 start 1797912600200 s 35.5 (4197,-5219,112) ->(4197,-5219,112) steer:follow_stop {'small': 2} part 3282 31
+run3 Saedragliatc cls 4 start 1797912599959 s 22.8 (4196,-5220,113) ->(4196,-5220,113) steer:follow_stop {'small': 1} part 3282 31
+run3 Viadoktf cls 10 start 1797911559122 s 17.6 (4148,-5172,104) ->(4148,-5172,106) steer:hazard {'off': 998} part 0 None
+run3 Tretrarreitc cls 1 start 1797912600574 s 15.1 (4198,-5217,112) ->(4201,-5216,111) steer:follow_stop {'small': 3} part 3282 31
+run3 Tuflashoruc cls 11 start 1797911146155 s 5.9 (4291,-5033,99) ->(4290,-5037,99) UpdateCombatHazardAvoidance {'small': 275} part 1611 2
+run3 Tretrarreitb cls 1 start 1797912399426 s 5.8 (4228,-5463,78) ->(4228,-5463,78) UpdateCombatHazardAvoidance {'off': 2} part 0 None
+run3 Saedragliatb cls 4 start 1797911816281 s 5.5 (4312,-5182,101) ->(4317,-5182,102) UpdateCombatHazardAvoidance {'small': 130} part 1607 12

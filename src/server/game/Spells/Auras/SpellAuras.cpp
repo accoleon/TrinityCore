@@ -30,6 +30,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
+#include "PeriodicTickMath.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
@@ -859,6 +860,7 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
         }
     }
 
+    int32 const durationBefore = m_duration;
     Update(diff, caster);
 
     if (m_updateTargetMapInterval <= int32(diff))
@@ -867,8 +869,10 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
         m_updateTargetMapInterval -= diff;
 
     // update aura effects
+    uint32 const effectDiff = PeriodicTickMath::EffectiveDiff(IsPermanent() && durationBefore <= 0 ? -1 : durationBefore, diff);
+    bool const ranOut = durationBefore > 0 && IsExpired();
     for (AuraEffect* effect : GetAuraEffects())
-        effect->Update(diff, caster);
+        effect->Update(effectDiff, caster, ranOut);
 
     // remove spellmods after effects update
     if (modSpell)
@@ -1007,11 +1011,7 @@ void Aura::RefreshDuration(bool withMods)
     Unit* caster = GetCaster();
     if (withMods && caster)
     {
-        int32 duration = m_spellInfo->GetMaxDuration();
-        // Calculate duration of periodics affected by haste.
-        if (m_spellInfo->HasAttribute(SPELL_ATTR8_HASTE_AFFECTS_DURATION))
-            duration = int32(duration * caster->m_unitData->ModCastingSpeed);
-
+        int32 const duration = CalcHastedDuration(m_spellInfo->GetMaxDuration(), caster);
         SetMaxDuration(duration);
         SetDuration(duration);
     }
@@ -1028,6 +1028,7 @@ void Aura::RefreshDuration(bool withMods)
 
 void Aura::RefreshTimers(bool resetPeriodicTimer)
 {
+    m_durationBeforeRefresh = m_duration;
     m_maxDuration = CalcMaxDuration();
 
     // Pandemic Mechanic
@@ -1041,7 +1042,52 @@ void Aura::RefreshTimers(bool resetPeriodicTimer)
 
     Unit* caster = GetCaster();
     for (AuraEffect* aurEff : GetAuraEffects())
-        aurEff->CalculatePeriodic(caster, resetPeriodicTimer, false);
+        aurEff->CalculatePeriodic(caster, resetPeriodicTimer && !aurEff->IsRefreshedFromNextTick(), false);
+
+    int32 duration = CalcHastedDuration(m_maxDuration, caster);
+    // the extension by the time left belongs to a cast (Spell::DoSpellEffectHit), not to every added stack
+    if (!m_spellInfo->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION))
+        duration = CalcRefreshedDuration(duration);
+    if (duration != m_maxDuration)
+    {
+        SetMaxDuration(duration);
+        SetDuration(duration);
+    }
+}
+
+int32 Aura::CalcHastedDuration(int32 duration, Unit const* caster) const
+{
+    if (duration <= 0 || !caster || m_spellInfo->IsChanneled() || !m_spellInfo->HasAttribute(SPELL_ATTR8_HASTE_AFFECTS_DURATION))
+        return duration;
+
+    bool const meleeHaste = m_spellInfo->HasAttribute(SPELL_ATTR8_MELEE_HASTE_AFFECTS_PERIODIC);
+    int32 hastedDuration = 0;
+    if (meleeHaste || m_spellInfo->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))
+        for (AuraEffect const* aurEff : GetAuraEffects())
+            if (aurEff->GetPeriod() > 0 && aurEff->GetUnhastedPeriod() > 0)
+                hastedDuration = std::max(hastedDuration, PeriodicTickMath::HastedDuration(duration, aurEff->GetUnhastedPeriod(), aurEff->GetPeriod()));
+
+    // no periodic effect, or one whose period haste does not change
+    if (!hastedDuration)
+        hastedDuration = int32(duration * (meleeHaste ? float(caster->m_unitData->ModHaste) : float(caster->m_unitData->ModCastingSpeed)));
+
+    return hastedDuration;
+}
+
+int32 Aura::CalcRefreshedDuration(int32 newDuration) const
+{
+    if (newDuration <= 0)
+        return newDuration;
+
+    if (m_spellInfo->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION))
+        return PeriodicTickMath::PandemicDuration(newDuration, m_durationBeforeRefresh);
+
+    int32 toNextTick = 0;
+    for (AuraEffect const* aurEff : GetAuraEffects())
+        if (aurEff->IsRefreshedFromNextTick())
+            toNextTick = std::max(toNextTick, aurEff->GetPeriod() - aurEff->GetPeriodicTimer());
+
+    return newDuration + toNextTick;
 }
 
 void Aura::AddStackDropTime(TimePoint dropTime, int32 stacks)

@@ -398,6 +398,8 @@ namespace BotDefensivePlan
                 found->LastMs = now;
                 found->LandMs = hit.LandMs;
                 found->ProjectedPct = hit.ProjectedPct;
+                if (hit.Planned)
+                    found->Planned = hit.Planned;
             }
         for (Need& need : _state.Needs)
         {
@@ -518,6 +520,158 @@ namespace BotDefensivePlan
         return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
     }
 
+    std::vector<FightUse> PlanFight(std::vector<BurstWindow> windows, std::vector<Defensive> const& defensives, uint32 nowMs, uint32 leadMs,
+        std::vector<BurstWindow> raid, bool form, uint32 firstMs)
+    {
+        auto const past = [&](BurstWindow const& window)
+        {
+            return !After(window.StartMs, nowMs) || std::any_of(defensives.begin(), defensives.end(), [&](Defensive const& defensive)
+            {
+                return defensive.StandsUntilMs && !After(window.StartMs, defensive.StandsUntilMs);
+            });
+        };
+        std::erase_if(windows, past);
+        std::erase_if(raid, past);
+        std::vector<FightUse> uses;
+        auto const place = [&](Defensive const& defensive, BurstWindow const& window)
+        {
+            if (std::any_of(uses.begin(), uses.end(), [&](FightUse const& use)
+                {
+                    return use.StartMs == window.StartMs
+                        || (use.Spell == defensive.Spell && std::abs(Diff(use.StartMs, window.StartMs)) < int64(defensive.RecoveryMs));
+                }))
+                return;
+            if (!After(nowMs + defensive.ReadyInMs, After(window.StartMs, nowMs + leadMs) ? window.StartMs - leadMs : nowMs))
+                uses.push_back({ defensive.Spell, window.StartMs, defensive.RecoveryMs });
+        };
+        std::vector<Defensive> order = defensives;
+        std::erase_if(order, [](Defensive const& defensive) { return !defensive.RecoveryMs; });
+
+        std::stable_sort(raid.begin(), raid.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
+        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs > b.RecoveryMs; });
+        std::erase_if(raid, [&](BurstWindow const& window)
+        {
+            if (!form || !firstMs || window.StartMs != firstMs)
+                return false;
+            for (auto defensive = order.rbegin(); defensive != order.rend(); ++defensive)
+                if (std::size_t const before = uses.size(); defensive->Share > 0.0f)
+                    if (place(*defensive, window); uses.size() != before)
+                        return true;
+            return false;
+        });
+        bool placed = false;
+        for (Defensive const& defensive : order)
+            if (defensive.Share > 0.0f && !(form && placed))
+            {
+                placed = true;
+                for (BurstWindow const& window : raid)
+                    place(defensive, window);
+            }
+
+        std::stable_sort(windows.begin(), windows.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(a.StartMs, b.StartMs); });
+        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs < b.RecoveryMs; });
+        for (Defensive const& defensive : order)
+            for (BurstWindow const& window : windows)
+                place(defensive, window);
+        std::stable_sort(uses.begin(), uses.end(), [](FightUse const& a, FightUse const& b) { return After(b.StartMs, a.StartMs); });
+        return uses;
+    }
+
+    void KeepLandingHits(std::vector<TankHit>& hits, std::vector<TankHit> const& before, uint32 nowMs, uint32 sameEventMs)
+    {
+        constexpr uint32 StartSlackMs = 500;    // the boss's timer and the plan's clock tick apart
+        std::size_t const fresh = hits.size();
+        for (TankHit const& hit : before)
+        {
+            if (After(hit.DueMs, nowMs + StartSlackMs) || !After(hit.LandMs, nowMs))
+                continue;
+            if (std::none_of(hits.begin(), hits.begin() + fresh, [&](TankHit const& other)
+                { return other.Key == hit.Key && std::abs(Diff(other.LandMs, hit.LandMs)) <= int64(sameEventMs); }))
+                hits.push_back(hit);
+        }
+    }
+
+    int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs)
+    {
+        int64 next = -1;
+        for (TankHit const& hit : hits)
+            if (int64 const inMs = Diff(hit.LandMs, nowMs); hit.Member == member && hit.Damage >= leastDamage && inMs >= 0 && (next < 0 || inMs < next))
+                next = inMs;
+        return int32(next);
+    }
+
+    int32 NextBurstMs(std::vector<BurstWindow> const& bursts, uint32 nowMs)
+    {
+        int64 next = -1;
+        for (BurstWindow const& burst : bursts)
+            if (int64 const inMs = std::max<int64>(0, Diff(burst.StartMs, nowMs)); Diff(burst.EndMs, nowMs) >= 0 && (next < 0 || inMs < next))
+                next = inMs;
+        return int32(next);
+    }
+
+    bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs)
+    {
+        for (FightUse const& use : uses)
+            if (use.Spell == spell && After(use.StartMs, nowMs))
+                return After(use.StartMs, nowMs + leadMs) && After(nowMs + use.RecoveryMs, use.StartMs);
+        return false;
+    }
+
+    bool HeldForWindow(uint32 spell, std::vector<Defensive> const& defensives, std::vector<DamageWindow> windows, HoldInput const& in)
+    {
+        std::erase_if(windows, [&](DamageWindow const& window) { return !After(window.EndMs, in.NowMs); });
+        auto const own = std::find_if(defensives.begin(), defensives.end(), [&](Defensive const& defensive) { return defensive.Spell == spell; });
+        if (windows.empty() || own == defensives.end() || !own->RecoveryMs || in.Health <= in.DieNowPct / 100.0f * in.MaxHealth)
+            return false;
+
+        bool const otherFirst = std::any_of(defensives.begin(), defensives.end(), [&](Defensive const& other)
+        {
+            if (other.Spell == spell)
+                return false;
+            return (other.StandsUntilMs && After(other.StandsUntilMs, in.NowMs))
+                || (!other.ReadyInMs && (other.RecoveryMs < own->RecoveryMs || (other.RecoveryMs == own->RecoveryMs && other.Spell < spell)));
+        });
+        if (in.Danger && otherFirst)
+            return true;
+        if (in.Danger && in.PresentLowest <= in.DieNowPct / 100.0f * in.MaxHealth)
+            return false;
+        float const presentLoss = in.Danger ? std::max(0.0f, in.Health - in.PresentLowest) : 0.0f;
+
+        std::stable_sort(windows.begin(), windows.end(), [](DamageWindow const& a, DamageWindow const& b) { return After(b.StartMs, a.StartMs); });
+        // The member's health walked over the windows: the healing between them up to its maximum, less each window's damage.
+        float health = in.Health;
+        uint32 at = in.NowMs;
+        for (DamageWindow const& window : windows)
+        {
+            if (After(window.StartMs, at))
+            {
+                health = std::min(in.MaxHealth, health + in.HealPerSec * float(Diff(window.StartMs, at)) / 1000.0f);
+                at = window.StartMs;
+            }
+            float const after = health - window.Weight;
+            health = std::max(0.0f, after);
+            if (window.Fresh || after >= in.FloorPct / 100.0f * in.MaxHealth)
+                continue;
+            if (!After(window.StartMs, in.NowMs + in.LeadMs))
+                return otherFirst;
+            if (in.Danger && window.Weight <= presentLoss)
+                continue;
+            return After(in.NowMs + own->RecoveryMs, window.StartMs);
+        }
+        if (in.Danger)
+            return false;
+        // Through a window met at full health that is due or running the member's order answers the hit, not its rows.
+        return std::any_of(windows.begin(), windows.end(), [&](DamageWindow const& window)
+        {
+            return window.Fresh && !After(window.StartMs, in.NowMs + in.LeadMs);
+        });
+    }
+
+    bool ReadyByFire(uint32 readyInMs, uint32 fireAtMs, uint32 nowMs)
+    {
+        return int64(readyInMs) <= std::max<int64>(0, Diff(fireAtMs, nowMs));
+    }
+
     std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config)
     {
         std::vector<Order> out;
@@ -529,10 +683,10 @@ namespace BotDefensivePlan
 
         for (Need& need : lane.Needs())
         {
-            need.NoDefensive = false;
-            need.OwnStanding = false;
             if (!After(need.LandMs, now) || Diff(now, need.LastMs) > int64(config.NeedHoldMs) || ordered.count(need.Member))
                 continue;
+            need.NoDefensive = false;
+            need.OwnStanding = false;
             if (Order const* const last = need.Order ? lane.Board().Find(need.Order) : nullptr)
                 if (!IsFailed(last->State) && last->State != OrderState::Cancelled)
                     continue;
@@ -560,6 +714,8 @@ namespace BotDefensivePlan
                     break;
                 }
                 if (refused.count(defensive.Spell))
+                    continue;
+                if (need.Planned ? defensive.Spell != need.Planned : KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
                     continue;
                 uint32 lead = config.LeadMs;
                 if (defensive.DurationMs && defensive.DurationMs < lead + 500)

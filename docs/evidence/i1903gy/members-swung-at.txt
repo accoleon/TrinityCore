@@ -1,0 +1,40 @@
+p50 ua 1 creatures on members 1 {'member_proc': 1} engaged 11 tank never hit by e 0
+p50 ua 2 creatures on members 0 {} engaged 5 tank never hit by e 0
+p50 ub 1 creatures on members 5 {'member_proc': 4, 'member_first_then_tank': 1} engaged 16 tank never hit by e 0
+p50 ub 2 creatures on members 1 {'member_first_then_tank': 1} engaged 5 tank never hit by e 0
+p50 uc 1 creatures on members 0 {} engaged 17 tank never hit by e 0
+p50 uc 2 creatures on members 0 {} engaged 5 tank never hit by e 0
+p50 ud 1 creatures on members 1 {'member_proc': 1} engaged 16 tank never hit by e 0
+p50 ud 2 creatures on members 1 {'member_proc': 1} engaged 5 tank never hit by e 0
+p50 ue 1 creatures on members 1 {'member_proc': 1} engaged 16 tank never hit by e 0
+p50 ue 2 creatures on members 1 {'member_proc': 1} engaged 5 tank never hit by e 0
+p50 uf 1 creatures on members 2 {'unhit(heal/aggro)': 1, 'member_spell': 1} engaged 7 tank never hit by e 0
+p50 uf 2 creatures on members 0 {} engaged 2 tank never hit by e 0
+p5 ua 1 creatures on members 2 {'member_proc': 2} engaged 16 tank never hit by e 0
+p5 ua 2 creatures on members 0 {} engaged 6 tank never hit by e 0
+p5 ub 1 creatures on members 5 {'member_proc': 5} engaged 16 tank never hit by e 0
+p5 ub 2 creatures on members 0 {} engaged 4 tank never hit by e 0
+p5 uc 1 creatures on members 3 {'unhit(heal/aggro)': 1, 'tank_hit_first': 1, 'member_proc': 1} engaged 17 tank never hit by e 1
+p5 uc 2 creatures on members 2 {'member_proc': 1, 'member_first_then_tank': 1} engaged 7 tank never hit by e 0
+p5 ud 1 creatures on members 0 {} engaged 16 tank never hit by e 0
+p5 ud 2 creatures on members 1 {'member_first_then_tank': 1} engaged 14 tank never hit by e 0
+p5 ue 1 creatures on members 1 {'member_spell': 1} engaged 17 tank never hit by e 0
+p5 ue 2 creatures on members 1 {'unhit(heal/aggro)': 1} engaged 5 tank never hit by e 0
+p5 uf 1 creatures on members 2 {'member_proc': 2} engaged 16 tank never hit by e 0
+p5 uf 2 creatures on members 1 {'member_spell': 1} engaged 10 tank never hit by e 1
+p6 ua 1 creatures on members 0 {} engaged 18 tank never hit by e 1
+p6 ua 2 creatures on members 3 {'member_spell': 3} engaged 7 tank never hit by e 0
+p6 ub 1 creatures on members 3 {'member_proc': 1, 'member_first_then_tank': 2} engaged 18 tank never hit by e 0
+p6 ub 2 creatures on members 1 {'member_spell': 1} engaged 6 tank never hit by e 0
+p6 uc 1 creatures on members 1 {'member_proc': 1} engaged 16 tank never hit by e 0
+p6 uc 2 creatures on members 0 {} engaged 3 tank never hit by e 0
+p6 ud 1 creatures on members 4 {'member_proc': 4} engaged 16 tank never hit by e 0
+p6 ud 2 creatures on members 0 {} engaged 4 tank never hit by e 0
+p6 ue 1 creatures on members 1 {'member_proc': 1} engaged 17 tank never hit by e 0
+p6 ue 2 creatures on members 0 {} engaged 4 tank never hit by e 0
+p6 uf 1 creatures on members 7 {'member_proc': 3, 'member_spell': 4} engaged 16 tank never hit by e 0
+p6 uf 2 creatures on members 0 {} engaged 8 tank never hit by e 0
+c1 sa 1 creatures on members 1 {'member_proc': 1} engaged 17 tank never hit by e 1
+c2 sb 1 creatures on members 4 {'member_proc': 4} engaged 16 tank never hit by e 0
+c3 sc 1 creatures on members 0 {} engaged 12 tank never hit by e 0
+[((1, 'member_first_then_tank'), 3), ((1, 'member_proc'), 32), ((1, 'member_spell'), 6), ((1, 'tank_hit_first'), 1), ((1, 'unhit(heal/aggro)'), 2), ((2, 'member_first_then_tank'), 3), ((2, 'member_proc'), 3), ((2, 'member_spell'), 5), ((2, 'unhit(heal/aggro)'), 1)]

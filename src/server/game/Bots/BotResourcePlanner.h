@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -77,7 +78,7 @@ namespace BotBattleResPlan
         uint32 DiedMs = 0;
         bool InHazard = false;          // the corpse lies in a lasting hazard (a harmful liquid, a ground effect)
         bool Requested = false;         // a resurrect request is pending on it
-        bool Needed = true;             // a battle res is planned for it (in a keystone run's trash fight: a tank or healer)
+        bool Needed = true;             // a battle res is planned for it (the party has a battle res window open)
     };
 
     struct Snapshot
@@ -192,6 +193,7 @@ namespace BotDefensivePlan
         uint32 DurationMs = 0;          // its aura's length (0: none in its data)
         uint32 RecoveryMs = 0;          // its cooldown
         uint32 StandsUntilMs = 0;       // its aura stands on the member until then (0: not standing)
+        float Share = 0.0f;             // the share of a party-wide hit its aura takes away
     };
 
     /// One predicted hit on a member.
@@ -201,7 +203,60 @@ namespace BotDefensivePlan
         uint32 Spell = 0;
         uint32 LandMs = 0;
         float ProjectedPct = 100.0f;    // the member's projected lowest health with no defensive
+        uint32 Planned = 0;             // the defensive the whole-fight plan gives this hit (0: none)
     };
+
+    /// A burst that nothing without a cooldown answers: several throws in a row at members the script draws at random.
+    struct BurstWindow
+    {
+        uint32 StartMs = 0;             // its first hit
+        uint32 EndMs = 0;               // its last hit
+    };
+
+    /// One use of the member's own defensives in its whole-fight plan.
+    struct FightUse
+    {
+        uint32 Spell = 0;
+        uint32 StartMs = 0;             // its window's first hit
+        uint32 RecoveryMs = 0;
+    };
+
+    /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
+    /// defensive reaches has its own. The party's \a raid damage windows come before the bursts: they hit every member, a burst
+    /// only the members the script draws. A defensive that lowers a party-wide hit (`Defensive::Share`) is placed on them from the
+    /// first one on, the longest cooldown first, each time it is back. What is left is placed on the bursts, the one that comes back
+    /// soonest first, from the last burst back, every use at least its cooldown from its others and none before it is ready: as many
+    /// uses as the fight holds, and of the ways to place them the latest, when the healer has the fewest cooldowns left.
+    /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
+    /// then answers the pull's first raid window (\a firstMs; 0: it has landed), its longest the ones after it each time it is back, and
+    /// the others are free for the bursts.
+    std::vector<FightUse> PlanFight(std::vector<BurstWindow> windows, std::vector<Defensive> const& defensives, uint32 nowMs, uint32 leadMs,
+        std::vector<BurstWindow> raid = {}, bool form = false, uint32 firstMs = 0);
+
+    /// Whether casting \a spell now would leave it recovering at a window of \a uses: false once that window is \a leadMs away.
+    bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs);
+
+    /// One hit a boss cast deals its victim (game time).
+    struct TankHit
+    {
+        ObjectGuid Member;
+        uint32 LandMs = 0;
+        uint32 Spell = 0;
+        uint64 Key = 0;                 // the boss event it comes from
+        uint32 DueMs = 0;               // its cast starts
+        float Damage = 0.0f;            // its damage on the member before absorbs, Stagger and passing reductions
+        bool AskExternal = true;        // the external lane asks for an external ahead of it
+    };
+
+    /// Adds to \a hits those of \a before whose cast has started and that have not landed: a boss event leaves its timer when the
+    /// cast starts. One of the same event due within \a sameEventMs of it is the same hit.
+    void KeepLandingHits(std::vector<TankHit>& hits, std::vector<TankHit> const& before, uint32 nowMs, uint32 sameEventMs);
+
+    /// Milliseconds until the next hit of \a hits on \a member that deals \a leastDamage or more; -1 with none.
+    int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs);
+
+    /// Milliseconds until the next of \a bursts begins, 0 while one runs, -1 with none left.
+    int32 NextBurstMs(std::vector<BurstWindow> const& bursts, uint32 nowMs);
 
     struct Member
     {
@@ -213,6 +268,7 @@ namespace BotDefensivePlan
         uint32 CoveredUntilMs = 0;      // an external's aura stands, or an external order is open on it, until then (0: none)
         std::vector<Defensive> Defensives;
         std::vector<Hit> Hits;
+        std::vector<FightUse> Fight;    // its whole-fight plan: a defensive kept for a later window answers no other hit
     };
 
     struct Snapshot
@@ -251,6 +307,7 @@ namespace BotDefensivePlan
         uint32 CoveredUntilMs = 0;      // an external covered the member when last seen
         bool OwnStanding = false;       // a defensive of the member's own already stood over the landing
         bool NoDefensive = false;       // the last plan found no defensive ready by the hit
+        uint32 Planned = 0;             // `Hit::Planned`
         uint64 Order = 0;               // the last order given for it
         uint32 Orders = 0;              // the orders given for it
         float LowestPct = 100.0f;       // the member's lowest health from the first prediction to the watch's end
@@ -295,6 +352,40 @@ namespace BotDefensivePlan
         BotOrder::Board& _board;
         State& _state;
     };
+
+    /// One raid damage window of the party: what it is expected to deal one member, and whether the party meets it at full
+    /// health before any window of the pull landed.
+    struct DamageWindow
+    {
+        uint32 StartMs = 0;
+        uint32 EndMs = 0;
+        float Weight = 0.0f;
+        bool Fresh = false;
+    };
+
+    /// The member's own state for `HeldForWindow`.
+    struct HoldInput
+    {
+        uint32 NowMs = 0;
+        float Health = 0.0f;
+        float MaxHealth = 1.0f;
+        float HealPerSec = 0.0f;        // the healing it receives a second
+        bool Danger = false;            // low, or projected to die, now
+        float PresentLowest = 0.0f;     // the lowest health the damage on its way now is projected to leave it
+        uint32 LeadMs = 2000;           // a window starting within this is answered now
+        float FloorPct = 35.0f;         // a window it ends under this without a defensive needs one
+        float DieNowPct = 25.0f;        // at or under this health every ready defensive may be spent
+    };
+
+    /// Whether the member keeps its defensive \a spell for a raid damage window of its party rather than cast it now. One
+    /// defensive answers one moment: another of its own that stands, or one that is ready and comes back sooner, goes first.
+    /// In danger the last one ready is spent, unless the member is projected to outlive the damage on its way (more than
+    /// `DieNowPct` of its health left) and a later window that finds the defensive still recovering takes more than that
+    /// damage does and leaves the member under `FloorPct`. False with no window known.
+    bool HeldForWindow(uint32 spell, std::vector<Defensive> const& defensives, std::vector<DamageWindow> windows, HoldInput const& in);
+
+    /// Whether a defensive ready in \a readyInMs can be cast at \a fireAtMs, or now once that moment is reached.
+    bool ReadyByFire(uint32 readyInMs, uint32 fireAtMs, uint32 nowMs);
 
     /// The new orders: one per hit that lands later than now, that no external covers, no defensive of the member stands
     /// over and no open order serves, to the member itself with the defensive ready by the fire time that comes back
@@ -376,10 +467,29 @@ namespace BotLustPlan
         uint32 Spell = 0;
     };
 
+    /// What `BotLustOrders` keeps of one party's schedule (`BotLustSchedule`) between its evaluations.
+    struct ScheduleState
+    {
+        uint32 EvalMs = 0;
+        uint32 FightMs = 0;             // the party last seen fighting
+        uint32 JoinedMs = 0;            // the last creature that joined the fight
+        std::set<ObjectGuid> Fighting;   // bot-state: owner ScheduleState
+        uint32 Taken = 0;               // the creatures of a chained gather the party takes (0: whole gathers)
+        double RouteSec = 0.0;          // the route's projected time at the first evaluation, made at RouteMs
+        uint32 RouteMs = 0;
+        double HeldWorth = 0.0;         // the most the held fight was worth (0: not held)
+        bool Hold = false;
+        bool PotionWaits = false;
+        bool BurstWaits = false;        // the damage dealers keep their major cooldowns for the next stand
+        uint32 LoggedAnswer = UINT32_MAX;
+        uint32 LoggedNext = 0;
+    };
+
     struct State
     {
         std::vector<std::pair<ObjectGuid, uint32>> OwnRecorded;     // bot-state: owner State - (party, pull) whose lust has a record
-        std::map<ObjectGuid, KeystonePull> KeystonePulls;           // bot-state: owner BotRotationMgr::PlanLustOrders - per party, its keystone trash pull
+        std::map<ObjectGuid, KeystonePull> KeystonePulls;           // bot-state: owner State - per party, its keystone trash pull (BotRotationMgr::PlanLustOrders)
+        std::map<ObjectGuid, ScheduleState> Schedules;             // bot-state: owner State - per party (BotLustOrders)
     };
 
     class Lane

@@ -1,0 +1,18 @@
+$ docker exec -u 1000 wow-i1903ig-builder nice -n 19 bash /src/tests/run-offline-tests.sh /build/tests-ig   (new directory, head 4fb9f2a0602)
+All tests passed (749406 assertions in 721 test cases)
+
+$ SRC=<tree> python3 tools/tests/{rotation-dsl-tree,dslcheck-pool,dslcheck-siblings,dslview-kits}.py
+ok    dslcheck.py --check-engine
+ok    compile_dsl.py --verify-migrations
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+ok    dslview expands _kits includes
+$ python3 tools/tests/bot-state-teardown.py --ref slice/i1903ig
+PASS  trinitycore slice/i1903ig: 0 finding(s)
+$ python3 tools/tests/bot-event-log-schema.py
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check --tree --stack i1903ig
+verdict: ok
+$ ./dev-loop.sh --stack i1903ig
+running revision ok: i1903ig runs 4fb9f2a06025 (its tree HEAD)      (0 "Missing name" lines in Server.log)

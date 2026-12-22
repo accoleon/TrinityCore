@@ -1,0 +1,273 @@
+encounter 23: Sentinel of Winter (3208), Mythic+, map 2825, wipe, 5:10 (310.8 s), group 5, started 2026-12-21 17:50:08 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Saedragliatf  Rogue-Outlaw        dps     338.9  bot  42915399  138095    29.6     68.5      54.3       2
+Tuflashortf   Druid-Feral         dps     335.8  bot  38544215  124029    26.6     69.4      55.0       1
+Viadoktf      Monk-Brewmaster     tank    335.8  bot  37422831  120421    25.8     88.8      63.3       1
+Tretrarreitf  Warrior-Arms        dps     339.1  bot  17032719   54809    11.8     23.4      19.3       1
+Kukokarntf    Shaman-Restoration  healer  338.4  bot   8915471   28689     6.2     64.3      47.5       1
+
+Healing done
+player        spec                role     ilvl    amount     hps  share%  overheal%
+Kukokarntf    Shaman-Restoration  healer  338.4  34150282  109890    54.3       54.4
+Viadoktf      Monk-Brewmaster     tank    335.8  18413899   59253    29.3       55.5
+Tuflashortf   Druid-Feral         dps     335.8   6165313   19839     9.8       54.1
+Saedragliatf  Rogue-Outlaw        dps     338.9   3676495   11830     5.9        8.6
+Tretrarreitf  Warrior-Arms        dps     339.1    439093    1413     0.7       69.1
+
+Damage taken by player
+player        role      amount  absorbed    dtps  deaths
+Viadoktf      tank    39291966  24953333  126435       1
+Tuflashortf   dps     17036079   2860302   54819       1
+Saedragliatf  dps     13752383   2045392   44253       2
+Kukokarntf    healer  12225365   1690400   39339       1
+Tretrarreitf  dps      3283470    409782   10566       1
+
+Damage taken by ability (top 10)
+  spell  ability          attacker                amount  share%  absorbed  hits  max_hit  victims
+1235658  Frozen Tempest   Sentinel of Winter    19506814    22.8   7948006   147   222092        5
+1235549  Glacial Torment  Sentinel of Winter    14069232    16.4   1712916    57   306994        4
+1235641  Raging Squall    Raging Squall         13633594    15.9   3140214    22   720539        5
+      0  Melee            Sentinel of Winter    12215238    14.3   8617757    14   530690        1
+1235829  Winter's Shroud  Fractured Shivercore   8213226     9.6   3960089    18   459498        4
+1297749  Frozen Tempest   Sentinel of Winter     6766671     7.9   2746271    11   701565        4
+ 124255  Stagger          player                 4785712     5.6   1596201   432    56674        1
+1263597  Rime Detonation  Sentinel of Winter     2440761     2.9    465016     4   637216        4
+1263590  Rimeshatter      Sentinel of Winter     1406332     1.6    351253     6   251827        3
+      0  Melee            Fractured Shivercore   1260940     1.5    977687     8    63898        1
+
+Spells (top 10 per player)
+player        kind    source    spell  name                     amount  share%  hits  crit%     avg  casts
+Viadoktf      damage           100780  Tiger Palm              9526015    25.5    64   45.3  148844     65
+Viadoktf      damage           205523  Blackout Kick           3594570     9.6    85   40.0   42289     71
+Viadoktf      damage           450763  Aspect of Harmony       3509066     9.4   263    0.0   13342
+Viadoktf      damage           452333  Overwhelming Force      3261005     8.7   142    0.0   22965
+Viadoktf      damage          1271011  Harmonic Surge          2986346     8.0    80   40.0   37329
+Viadoktf      damage           121253  Keg Smash               2790390     7.5    63   42.9   44292     54
+Viadoktf      damage          1292919  Coalescence             1567217     4.2   247    0.0    6345
+Viadoktf      damage          1265133  Empty Barrel            1328587     3.6    24   33.3   55358
+Viadoktf      damage           115181  Breath of Fire          1290595     3.4    59   30.5   21874     54
+Viadoktf      damage                0  Melee                   1262570     3.4    97   47.4   13016
+Kukokarntf    damage           378597  Acid Rain               4952292    55.5   239   40.6   20721
+Kukokarntf    damage           188443  Chain Lightning         1997931    22.4    32   34.4   62435     14
+Kukokarntf    damage           285452  Lava Burst               997136    11.2     9  100.0  110793
+Kukokarntf    damage           188389  Flame Shock              589166     6.6   106   35.8    5558
+Kukokarntf    damage          1310209  Void Eruption            179451     2.0    32   37.5    5608
+Kukokarntf    damage           188196  Lightning Bolt           136554     1.5     1  100.0  136554      1
+Kukokarntf    damage          1286970  Rune of Unleashed Fire    42051     0.5     6    0.0    7008
+Kukokarntf    damage          1287663  Rune of Lingering         17672     0.2    47    0.0     376
+Kukokarntf    damage                0  Melee                      3218     0.0     9   22.2     358
+Kukokarntf    absorb          1307578  Soulcoil Barrier        6142365    18.0   176    0.0   34900
+Tuflashortf   damage             1079  Rip                     5684937    14.7   200   39.5   28425     32
+Tuflashortf   damage           155722  Rake                    4865628    12.6   187   56.1   26019
+Tuflashortf   damage           441591  Ravage                  3132248     8.1    16   43.8  195766     14
+Tuflashortf   damage             5221  Shred                   3078503     8.0    42   59.5   73298     42
+Tuflashortf   damage            22568  Ferocious Bite          2850795     7.4    17   41.2  167694     17
+Tuflashortf   damage                0  Melee                   2835887     7.4   235   40.9   12068
+Tuflashortf   damage          1271863  Unseen Slash            2619176     6.8    77   31.2   34015
+Tuflashortf   damage          1244079  Frantic Frenzy          2465361     6.4    95   40.0   25951
+Tuflashortf   damage           285381  Primal Wrath            2186544     5.7    52   46.2   42049     29
+Tuflashortf   damage           106785  Swipe                   1723104     4.5    63   54.0   27351     47
+Tretrarreitf  damage           260798  Execute                 2830401    16.6    16   81.2  176900
+Tretrarreitf  damage            12294  Mortal Strike           2643679    15.5    21   57.1  125889     20
+Tretrarreitf  damage           446005  Reap the Storm          1541543     9.1    13   46.2  118580
+Tretrarreitf  damage             7384  Overpower               1494583     8.8    11   36.4  135871      9
+Tretrarreitf  damage          1269383  Heroic Strike           1137015     6.7     8   62.5  142127      8
+Tretrarreitf  damage                0  Melee                   1122795     6.6    41   14.6   27385
+Tretrarreitf  damage           445579  Slayer's Strike         1110605     6.5    13   23.1   85431
+Tretrarreitf  damage              845  Cleave                  1098712     6.5    16   50.0   68670     12
+Tretrarreitf  damage           262115  Deep Wounds              943846     5.5    85   48.2   11104
+Tretrarreitf  damage            50622  Bladestorm               925202     5.4    21   47.6   44057
+Saedragliatf  damage                0  Melee                   4788324    11.2   417   46.0   11483
+Saedragliatf  damage           315341  Between the Eyes        4655739    10.8    43   44.2  108273     44
+Saedragliatf  damage            86392  Main Gauche             4025522     9.4   152   34.9   26484
+Saedragliatf  damage            57842  Killing Spree           3839192     8.9    71   36.6   54073
+Saedragliatf  damage            57841  Killing Spree           3731562     8.7    71   35.2   52557
+Saedragliatf  damage             2098  Dispatch                3683978     8.6    47   38.3   78383     47
+Saedragliatf  damage            22482  Blade Flurry            3140753     7.3   166    0.0   18920
+Saedragliatf  damage           185763  Pistol Shot             2411547     5.6    99   60.6   24359     33
+Saedragliatf  damage          1306624  Perfected Guillotine    2230615     5.2    18   38.9  123923
+Saedragliatf  damage          1265918  Scoundrel Strike        1703077     4.0    55   40.0   30965
+
+Deaths
+t     player          spell  ability          killer
+1:19  Saedragliatf  1235635  Raging Squall    Sentinel of Winter
+1:19  Tretrarreitf  1235641  Raging Squall    Raging Squall
+4:06  Kukokarntf    1235658  Frozen Tempest   Sentinel of Winter
+4:11  Tuflashortf   1235658  Frozen Tempest   Sentinel of Winter
+4:22  Saedragliatf  1235549  Glacial Torment  Sentinel of Winter
+5:10  Viadoktf      1297749  Frozen Tempest   Sentinel of Winter
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliatf (dps) Sprint
+0:00  cooldown  1297761.0  Viadoktf (tank) Voracious Heart of Ula'tek
+0:00  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+0:00  cooldown   132578.0  Viadoktf (tank) Invoke Niuzao, the Black Ox
+0:00  cooldown   107574.0  Tretrarreitf (dps) Avatar
+0:00  cooldown   102543.0  Tuflashortf (dps) Incarnation: Avatar of Ashamane
+0:01  cooldown  1297761.0  Tuflashortf (dps) Voracious Heart of Ula'tek
+0:01  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+0:03  cooldown  1277933.0  Saedragliatf (dps) Preparation
+0:03  cooldown   446035.0  Tretrarreitf (dps) Bladestorm
+0:04  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+0:04  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+0:08  cooldown   118038.0  Tretrarreitf (dps) Die by the Sword
+0:08  cooldown  1261867.0  Tuflashortf (dps) Heart of the Wild
+0:08  cooldown    31224.0  Saedragliatf (dps) Cloak of Shadows
+0:15  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+0:19  cooldown   106898.0  Tuflashortf (dps) Stampeding Roar
+0:20  cooldown     5277.0  Saedragliatf (dps) Evasion
+0:23  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+0:31  cooldown    61336.0  Tuflashortf (dps) Survival Instincts
+0:39  cooldown   115399.0  Viadoktf (tank) Black Ox Brew
+0:40  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+0:40  cooldown   108271.0  Kukokarntf (healer) Astral Shift
+0:41  cooldown     2094.0  Saedragliatf (dps) Blind
+0:46  cooldown  1291894.0  Kukokarntf (healer) Soulcoiler Ritual Vessel
+0:52  cooldown   446035.0  Tretrarreitf (dps) Bladestorm
+0:57  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+0:58  cooldown   107574.0  Tretrarreitf (dps) Avatar
+1:00  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+1:02  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+1:16  cooldown     2983.0  Saedragliatf (dps) Sprint
+1:17  cooldown    79206.0  Kukokarntf (healer) Spiritwalker's Grace
+1:17  cooldown  1295247.0  Tuflashortf (dps) Concentrated Silvermoon Health Potion
+1:20  cooldown    20484.0  Tuflashortf (dps) Rebirth
+1:20  cooldown  1295247.0  Saedragliatf (dps) Concentrated Silvermoon Health Potion
+1:30  cooldown  1297761.0  Viadoktf (tank) Voracious Heart of Ula'tek
+1:31  cooldown   102543.0  Tuflashortf (dps) Incarnation: Avatar of Ashamane
+1:31  cooldown  1297761.0  Tuflashortf (dps) Voracious Heart of Ula'tek
+1:31  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+1:49  cooldown  1291894.0  Kukokarntf (healer) Soulcoiler Ritual Vessel
+1:49  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+1:50  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+1:53  cooldown    98008.0  Kukokarntf (healer) Spirit Link Totem
+1:54  cooldown   108280.0  Kukokarntf (healer) Healing Tide Totem
+2:01  cooldown   132578.0  Viadoktf (tank) Invoke Niuzao, the Black Ox
+2:10  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+2:14  cooldown  1261867.0  Tuflashortf (dps) Heart of the Wild
+2:20  cooldown     2983.0  Saedragliatf (dps) Sprint
+2:34  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+2:35  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+2:35  cooldown   106898.0  Tuflashortf (dps) Stampeding Roar
+2:52  cooldown     2094.0  Saedragliatf (dps) Blind
+2:52  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+3:00  cooldown  1297761.0  Viadoktf (tank) Voracious Heart of Ula'tek
+3:01  cooldown   102543.0  Tuflashortf (dps) Incarnation: Avatar of Ashamane
+3:01  cooldown  1297761.0  Tuflashortf (dps) Voracious Heart of Ula'tek
+3:01  cooldown   108271.0  Kukokarntf (healer) Astral Shift
+3:15  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+3:16  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+3:23  cooldown     5277.0  Saedragliatf (dps) Evasion
+3:27  cooldown     2983.0  Saedragliatf (dps) Sprint
+3:37  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+3:53  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+3:54  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+3:56  cooldown  1291894.0  Kukokarntf (healer) Soulcoiler Ritual Vessel
+3:57  cooldown    79206.0  Kukokarntf (healer) Spiritwalker's Grace
+3:59  cooldown   115399.0  Viadoktf (tank) Black Ox Brew
+4:00  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+4:02  cooldown   132578.0  Viadoktf (tank) Invoke Niuzao, the Black Ox
+4:03  cooldown  1277933.0  Saedragliatf (dps) Preparation
+4:03  cooldown    61336.0  Tuflashortf (dps) Survival Instincts
+4:04  cooldown    51690.0  Saedragliatf (dps) Killing Spree
+4:05  cooldown   108280.0  Kukokarntf (healer) Healing Tide Totem
+4:06  cooldown   115203.0  Viadoktf (tank) Fortifying Brew
+4:06  cooldown    31224.0  Saedragliatf (dps) Cloak of Shadows
+4:09  cooldown    13750.0  Saedragliatf (dps) Adrenaline Rush
+4:19  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+4:30  cooldown  1297761.0  Viadoktf (tank) Voracious Heart of Ula'tek
+4:41  cooldown   107574.0  Tretrarreitf (dps) Avatar
+4:42  cooldown   446035.0  Tretrarreitf (dps) Bladestorm
+4:45  cooldown   322109.0  Viadoktf (tank) Touch of Death
+4:55  cooldown   115399.0  Viadoktf (tank) Black Ox Brew
+4:55  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+5:07  cooldown  1295247.0  Viadoktf (tank) Concentrated Silvermoon Health Potion
+5:07  cooldown  1241059.0  Viadoktf (tank) Celestial Infusion
+
+Encounter note counts
+key        n
+cooldown  85
+
+Targets
+ entry  name                  max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     121777864    105384934   105384934       105384934     100.0       1.0       0
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+244759  Fractured Shivercore     3867587      3867587     3867587         3867587     100.0       1.0       1
+246409  Zul'jarra                1621630       812817      812817               0       0.0       1.0       0
+244759  Fractured Shivercore     3867587       610484      610479          610479     100.0       1.0       0
+244759  Fractured Shivercore     3867587       159356      159352          159352     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                      M    k/s
+    1  Fight  0:00-5:10  244100  Sentinel of Winter    105.4  339.1
+    1  Fight  0:00-5:10  244759  Fractured Shivercore   39.4  126.9
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                  unit    first_s  death_s  life_s
+244759  Fractured Shivercore  1          19.4  29.2     9.9
+244759  Fractured Shivercore  2          19.6  39.0     19.3
+244759  Fractured Shivercore  3          29.2  49.4     20.2
+244759  Fractured Shivercore  4          29.6  53.2     23.6
+244759  Fractured Shivercore  5          92.7  121.3    28.7
+244759  Fractured Shivercore  6          93.3  102.4    9.0
+244759  Fractured Shivercore  7         155.5  191.3    35.8
+244759  Fractured Shivercore  8         156.5  167.3    10.8
+244759  Fractured Shivercore  9         218.7  255.5    36.8
+244759  Fractured Shivercore  10        219.4  233.7    14.3
+244759  Fractured Shivercore  11        291.5  alive    19.3
+244759  Fractured Shivercore  12        304.7  alive    6.1
+244759  Fractured Shivercore  median           2 alive  19.8
+244100  Sentinel of Winter    1           0.0  alive    310.8
+244100  Sentinel of Winter    median           1 alive  -
+
+check: health lost over the targets 145643461, damage_all 145643452, damage_players 144830635; player damage rows (amount only, absorbs and overkill excluded) 144830635
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235829  Winter's Shroud           33           24       0.7     24                1.0        0       0  Tuflashortf (Druid-Feral) 7, Saedragliatf (Rogue-Outlaw) 6, Kukokarntf (Shaman-Restoration) 5, Viadoktf (Monk-Brewmaster) 4, Tretrarreitf (Warrior-Arms) 2
+1235656  Frozen Tempest             4            0       0.0      0                           0       0
+   1966  Feint                      0            0                0                           0       0
+   5277  Evasion                    0            0                0                           0       0
+  20484  Rebirth                    0            0                0                           0       0
+  22812  Barkskin                   0            0                0                           0       0
+  31224  Cloak of Shadows           0            0                0                           0       0
+  61336  Survival Instincts         0            0                0                           0       0
+  77130  Purify Spirit              0            0                0                           0       0
+  98008  Spirit Link Totem          0            0                0                           0       0
+ 108271  Astral Shift               0            0                0                           0       0
+ 108280  Healing Tide Totem         0            0                0                           0       0
+ 115203  Fortifying Brew            0            0                0                           0       0
+1235623  Raging Squall              0            0                0                           0       0
+1235783  Shattering Frostspike      0            0                0                           0       0
+1263585  Rimeshatter                0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                issued  refused     expired  reassigned  landed  missed
+1235829  Winter's Shroud            38  range 4           0           5      23       0
+1235656  Frozen Tempest             15  0                 0           0      13       2
+   1966  Feint                       4  cooldown 3        0           0       6       0
+   5277  Evasion                     1  cooldown 1        0           1       1       0
+  20484  Rebirth                     1  0                 0           0       1       0
+  22812  Barkskin                    0  0                 0           0       2       0
+  31224  Cloak of Shadows            1  cooldown 1        0           1       1       0
+  61336  Survival Instincts          4  cooldown 4        0           0       0       0
+  77130  Purify Spirit               9  busy 2            0           0       8       0
+  98008  Spirit Link Totem           2  cooldown 2        0           0       0       0
+ 108271  Astral Shift                1  cooldown 1        0           0       0       0
+ 108280  Healing Tide Totem          2  0                 0           0       2       0
+ 115203  Fortifying Brew             1  cooldown 1        0           0       1       0
+1235623  Raging Squall               5  0                 0           0       0       0
+1235783  Shattering Frostspike       5  0                 0           0       0       0
+1263585  Rimeshatter                 8  range 1           0           0       6       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903ea encounter 23 --json)

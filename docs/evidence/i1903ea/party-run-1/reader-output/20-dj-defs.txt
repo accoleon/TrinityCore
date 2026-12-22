@@ -1,0 +1,162 @@
+$ (cd docs/evidence/i1903dj; python3 defs.py r20.sqlite 50)
+## party ta encounter 1 kill 189.9 s; bellows at [9, 50]; deaths 1, bellow deaths per bellow {}
+    16.6 Saedragliata   Feint
+    16.6 Tretrarreita   Die by the Sword
+    16.7 Viadokta       Fortifying Brew
+    17.7 Kukokarnta     Spirit Link Totem
+    18.7 Kukokarnta     Healing Tide Totem
+    19.3 Kukokarnta     Astral Shift
+    20.6 Tuflashorta    Barkskin
+    50.6 Tuflashorta    Survival Instincts
+    50.8 Saedragliata   Feint
+    74.4 Saedragliata   Feint
+    87.2 Tuflashorta    Barkskin
+    88.5 Saedragliata   Feint
+    94.5 Saedragliata   Feint
+   101.1 Saedragliata   Cloak of Shadows
+   124.5 Tretrarreita   Rallying Cry
+   128.5 Saedragliata   Feint
+   129.3 Kukokarnta     Astral Shift
+   131.4 Tretrarreita   Die by the Sword
+   139.3 Kukokarnta     Healing Tide Totem
+   152.5 Saedragliata   Feint
+   168.7 Saedragliata   Feint
+   169.6 Tuflashorta    Barkskin
+   174.7 Saedragliata   Feint
+   176.3 Viadokta       Fortifying Brew
+   181.4 Saedragliata   Evasion
+## party tf encounter 2 kill 172.9 s; bellows at [9]; deaths 0, bellow deaths per bellow {}
+     8.2 Saedragliatf   Feint
+     9.0 Tuflashortf    Barkskin
+    14.2 Saedragliatf   Feint
+    17.5 Kukokarntf     Spirit Link Totem
+    18.5 Kukokarntf     Healing Tide Totem
+    22.5 Viadoktf       Fortifying Brew
+    23.0 Tuflashortf    Survival Instincts
+    51.5 Saedragliatf   Feint
+    51.8 Kukokarntf     Astral Shift
+    72.3 Saedragliatf   Feint
+    84.9 Tretrarreitf   Rallying Cry
+    88.3 Tuflashortf    Barkskin
+    89.5 Tretrarreitf   Die by the Sword
+    94.1 Saedragliatf   Feint
+   114.2 Saedragliatf   Feint
+   128.7 Saedragliatf   Feint
+   134.8 Saedragliatf   Feint
+   139.2 Kukokarntf     Healing Tide Totem
+   140.6 Viadoktf       Fortifying Brew
+   141.2 Saedragliatf   Evasion
+   154.2 Tuflashortf    Barkskin
+   168.6 Saedragliatf   Feint
+## party tb encounter 3 kill 181.3 s; bellows at [9, 49]; deaths 1, bellow deaths per bellow {}
+     8.3 Saedragliatb   Feint
+    16.1 Kukokarntb     Spirit Link Totem
+    17.1 Kukokarntb     Healing Tide Totem
+    21.1 Viadoktb       Fortifying Brew
+    23.7 Tuflashortb    Barkskin
+    36.1 Tretrarreitb   Die by the Sword
+    36.4 Saedragliatb   Feint
+    48.3 Saedragliatb   Feint
+    48.5 Kukokarntb     Astral Shift
+    49.0 Tuflashortb    Survival Instincts
+    54.3 Saedragliatb   Feint
+    61.1 Saedragliatb   Evasion
+    84.4 Tretrarreitb   Rallying Cry
+    86.3 Tuflashortb    Barkskin
+    87.9 Saedragliatb   Feint
+    93.9 Saedragliatb   Feint
+   101.1 Saedragliatb   Cloak of Shadows
+   112.6 Saedragliatb   Feint
+   128.6 Saedragliatb   Feint
+   134.6 Saedragliatb   Feint
+   137.9 Kukokarntb     Healing Tide Totem
+   141.0 Viadoktb       Fortifying Brew
+   154.0 Tretrarreitb   Die by the Sword
+   154.2 Saedragliatb   Feint
+   168.4 Tuflashortb    Barkskin
+   168.7 Saedragliatb   Feint
+   171.8 Kukokarntb     Astral Shift
+## party td encounter 4 kill 179.2 s; bellows at [9, 49]; deaths 0, bellow deaths per bellow {}
+     8.2 Saedragliatd   Feint
+     9.6 Tuflashortd    Barkskin
+    15.8 Viadoktd       Fortifying Brew
+    16.5 Kukokarntd     Spirit Link Totem
+    16.7 Kukokarntd     Astral Shift
+    17.5 Kukokarntd     Healing Tide Totem
+    24.1 Tuflashortd    Survival Instincts
+    44.3 Tretrarreitd   Rallying Cry
+    48.3 Saedragliatd   Feint
+    54.4 Saedragliatd   Feint
+    60.9 Saedragliatd   Evasion
+    86.3 Tuflashortd    Barkskin
+    89.3 Saedragliatd   Feint
+    95.7 Saedragliatd   Feint
+   101.4 Saedragliatd   Cloak of Shadows
+   112.7 Saedragliatd   Feint
+   121.1 Saedragliatd   Feint
+   134.7 Saedragliatd   Feint
+   137.7 Kukokarntd     Healing Tide Totem
+   139.5 Tretrarreitd   Die by the Sword
+   154.9 Tuflashortd    Barkskin
+   168.6 Saedragliatd   Feint
+   170.4 Kukokarntd     Astral Shift
+   174.6 Saedragliatd   Feint
+   176.4 Viadoktd       Fortifying Brew
+## party ua encounter 5 wipe 211.5 s; bellows at []; deaths 6, bellow deaths per bellow {}
+## party ub encounter 6 wipe 177.9 s; bellows at []; deaths 5, bellow deaths per bellow {}
+## party te encounter 7 kill 180.7 s; bellows at [9, 49]; deaths 0, bellow deaths per bellow {}
+     4.9 Tretrarreite   Rallying Cry
+     8.3 Saedragliate   Feint
+    15.8 Viadokte       Fortifying Brew
+    15.9 Tretrarreite   Die by the Sword
+    17.2 Kukokarnte     Healing Tide Totem
+    20.0 Kukokarnte     Astral Shift
+    20.9 Tuflashorte    Barkskin
+    36.4 Saedragliate   Feint
+    48.3 Saedragliate   Feint
+    54.4 Saedragliate   Feint
+    63.0 Saedragliate   Evasion
+    63.4 Tuflashorte    Survival Instincts
+    87.3 Tuflashorte    Barkskin
+    88.4 Saedragliate   Feint
+    94.5 Saedragliate   Feint
+   101.0 Saedragliate   Cloak of Shadows
+   124.4 Kukokarnte     Spirit Link Totem
+   128.5 Saedragliate   Feint
+   130.5 Kukokarnte     Astral Shift
+   132.3 Tretrarreite   Die by the Sword
+   134.6 Saedragliate   Feint
+   136.3 Viadokte       Fortifying Brew
+   154.5 Tuflashorte    Barkskin
+   165.7 Kukokarnte     Healing Tide Totem
+   169.4 Saedragliate   Feint
+   175.7 Saedragliate   Feint
+## party uc encounter 8 wipe 211.7 s; bellows at []; deaths 5, bellow deaths per bellow {}
+## party tc encounter 9 kill 180.3 s; bellows at [9, 49]; deaths 0, bellow deaths per bellow {}
+     4.7 Tretrarreitc   Rallying Cry
+     8.1 Saedragliatc   Feint
+     9.4 Tuflashortc    Barkskin
+    15.9 Tretrarreitc   Die by the Sword
+    16.4 Kukokarntc     Healing Tide Totem
+    19.9 Kukokarntc     Astral Shift
+    20.5 Viadoktc       Fortifying Brew
+    44.5 Tuflashortc    Survival Instincts
+    44.6 Saedragliatc   Feint
+    45.2 Kukokarntc     Spirit Link Totem
+    50.3 Saedragliatc   Feint
+    71.9 Tuflashortc    Barkskin
+    84.9 Saedragliatc   Feint
+    90.8 Saedragliatc   Feint
+   118.0 Saedragliatc   Feint
+   126.1 Saedragliatc   Feint
+   130.8 Kukokarntc     Astral Shift
+   131.8 Saedragliatc   Evasion
+   132.1 Tuflashortc    Barkskin
+   136.9 Kukokarntc     Healing Tide Totem
+   155.7 Tretrarreitc   Die by the Sword
+   170.1 Saedragliatc   Feint
+   176.1 Saedragliatc   Feint
+## party ue encounter 10 wipe 120.6 s; bellows at []; deaths 6, bellow deaths per bellow {-1: 1}
+## party ud encounter 13 wipe 165.9 s; bellows at []; deaths 5, bellow deaths per bellow {}
+## party uf encounter 15 wipe 167.7 s; bellows at []; deaths 6, bellow deaths per bellow {}
+exit 0

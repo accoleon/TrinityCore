@@ -40,6 +40,12 @@
 /// healers. An order a bot refuses, does not acknowledge or does not fire is given to the next candidate while the
 /// need holds; a bot that failed the need is not asked again for `RetryHoldMs`.
 ///
+/// The needs are served by stacks that lower maximum health, then the bearers whose auras' own damage takes `HeavyLossPct` or more
+/// until they end, the one it leaves the least health first, then by age. A bearer whose own cure is ready (`Application::SelfCure`)
+/// is left to it for `SelfCureMs`. `ProjectRemovals` gives each need the time the plan expects it gone; a need with none runs
+/// its full time, and the bearer's defensive rows count that loss (`BotAuraLoss.h`). A bearer that still collects the aura
+/// (`Application::Gathers`) gets no single cure before it is done: one cure takes every stack. It counts for a group cure.
+///
 /// Nothing here reads the world: the instance controller builds a `Snapshot` on the instance map's worker, the planner
 /// is a function of it and the board, the executor (each bot's tick) acknowledges and the `assigned_dispel` rows fire,
 /// and the dispel effect reports the outcome. Times are `GameTime::GetGameTimeMS()` milliseconds.
@@ -63,12 +69,21 @@ namespace BotDispelPlan
     constexpr uint8 TYPE_DISEASE = 3;
     constexpr uint8 TYPE_POISON = 4;
 
+    /// Whether a dispel takes off an aura of its type, as `Unit::GetDispellableAuraList` offers them: the harmful ones of a
+    /// friend, the beneficial ones (an enrage among them) of an enemy, never a passive one.
+    constexpr bool DispelOffers(bool positive, bool passive, bool friendly)
+    {
+        return !passive && positive != friendly;
+    }
+
     /// One dispel spell a bot's `assigned_dispel` rows cast.
     struct Dispeller
     {
         uint32 Spell = 0;
         uint32 TypeMask = 0;            // 1 << DispelType for every type it removes (the spell's own effects, its caster's mods applied)
         uint32 ReadyInMs = 0;           // 0: ready now
+        float GroupRadiusYd = 0.0f;     // above 0: a group cure (`GroupCures`), and how far its pulses reach
+        uint32 RecoveryMs = 0;          // its cooldown once cast
     };
 
     /// One member a bot's dispel reaches now (range and line of sight), and how far it is.
@@ -113,6 +128,13 @@ namespace BotDispelPlan
         bool Held = false;              // a carried aura whose walk-out hold has not released (`BotEncounter::DispelHeld`), or the bearer holds one of its type
         bool Skip = false;              // a `bot_dispel_skip` aura of its type stands on the bearer
         int32 RemainingMs = 0;
+        uint8 Stacks = 1;
+        bool LowersHealth = false;      // it lowers the bearer's maximum health
+        float LossPct = 0.0f;           // what its ticks take until it ends, % of the bearer's maximum health
+        float LeftPct = 100.0f;         // the bearer's health now less that loss
+        float HitRisk = 0.0f;           // what the aura costs the bearer at the hits known to come (`BotSoakPlan::CarryRisk`)
+        bool Gathers = false;           // the bearer still collects more of it (`BotSoakPlan::Lane::Gathers`), healthy enough to bear them
+        bool SelfCure = false;          // the bearer has a cure of its own ready for it (`SelfCures`), not held for a window
     };
 
     struct Snapshot
@@ -135,8 +157,13 @@ namespace BotDispelPlan
         uint32 OutcomeMs = 1500;        // a fired order with no outcome this long: missed{no_outcome}
         uint32 RetryHoldMs = 2000;      // a bot whose order for a need was refused or expired is not asked for it again this long
         uint32 GraceMs = 600;           // the rows' own walk leaves a need this long for the planner to order
-        uint32 HealerFirstMs = 15000;   // a need a healer of the bearer's party can dispel waits this long for it before a non-healer takes it
+        uint32 HealerFirstMs = 15000;   // a need a healer of the bearer's party can dispel waits this long for it before a non-healer takes it (one that lowers maximum health only while the healer can answer it now)
         uint32 KeepMs = 60000;          // a closed record stays this long
+        float HeavyLossPct = 20.0f;     // a need whose aura takes this much until it ends goes before the lighter ones
+        float SelfCureLossPct = 60.0f;  // the loss the bearer's own cure is spent on (the `aura_loss_pct` of its row)
+        uint32 SelfCureMs = 600;        // ... and how long it has for it; within `GraceMs`, so the rows' own walk waits too
+        uint32 LandMs = 700;            // an order's expected time from the plan to the aura's end
+        uint32 GroupBearers = 2;        // a group cure is ordered with this many bearers of its type in reach
     };
 
     /// One open need on the board: an application, when it was first seen and whether the last plan found a bot for it.
@@ -149,6 +176,13 @@ namespace BotDispelPlan
         uint8 Type = 0;
         uint32 SinceMs = 0;
         bool NoCandidate = false;
+        uint8 HealthStacks = 0;         // the stacks of an aura that lowers the bearer's maximum health, 0 for another aura
+        float LossPct = 0.0f;           // `Application::LossPct`
+        float LeftPct = 100.0f;
+        float HitRisk = 0.0f;
+        bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
+        bool Gathers = false;           // `Application::Gathers`: no cure yet, one takes every stack at the end
+        uint32 RemovedMs = 0;           // when the plan expects it dispelled (0: nobody will before it ends)
     };
 
     /// The dispel lane's own state: the needs the last plan kept and the parties it covered.
@@ -219,8 +253,48 @@ namespace BotDispelPlan
     std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config);
 
     /// The new orders: for each need with no open order on its bearer, one order to the best candidate (see the
-    /// namespace). \a needs receives the needs with their no-candidate mark.
+    /// namespace). A ready group cure goes first: with `Config::GroupBearers` bearers of its type in reach its caster is
+    /// ordered to it, named on the bearer waiting longest, and the single cures go on for the other bearers. A group cure is
+    /// never a single cure's candidate and does not make its healer the need's owner. \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanDispels(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
+
+    /// Sets each need's `RemovedMs`: the open orders of \a lane and \a orders land in `LandMs`, the rest wait for the healer (with no
+    /// healer that cures the type, any member) whose cure is back first, in the order the needs are served.
+    void ProjectRemovals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& orders, std::vector<Need>& needs);
+
+    /// A class cure of the bot's own debuffs that no dispel effect in its data shows: its immunity ends them.
+    struct SelfCure
+    {
+        uint32 Spell;
+        uint8 Type;
+    };
+
+    inline constexpr SelfCure SelfCures[] =
+    {
+        { 31224, TYPE_MAGIC },          // Cloak of Shadows (35729: immune to every magic school)
+    };
+
+    /// A group cure: a spell whose own data has no dispel effect, because the totem it summons casts the cure on one member
+    /// after another. \a Cure is the dispel each pulse casts: it gives the types and what the dispel reads ask.
+    struct GroupCure
+    {
+        uint32 Spell;
+        uint32 Cure;
+        float Radius;                   // yards from the caster the pulses reach
+    };
+
+    inline constexpr GroupCure GroupCures[] =
+    {
+        { 383013, 383015, 30.0f },      // Poison Cleansing Totem: all Poison effects of one member every 1.5 s for 6 s
+    };
+
+    inline constexpr GroupCure const* FindGroupCure(uint32 spell)
+    {
+        for (GroupCure const& entry : GroupCures)
+            if (entry.Spell == spell)
+                return &entry;
+        return nullptr;
+    }
 
     /// A healer's cure whose extra types are dispel effects with no points, completed by an "Improved" talent that is a
     /// dummy aura with no data link to the cure: the class spell script gives those effects the cure's full value while

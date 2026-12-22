@@ -1,0 +1,31 @@
+Healing Wave 77472 heals inside Ascendance: 20 of 21 critical; outside: 82 of 165
+Healing Wave copies landing with a larger heal: 45, median 0.41 of it (critical hits divided by 2.15)
+Riptide 61295: 151 casts, 28 extra Riptides; casts from one extra to the next: {5: 20, 6: 6, 7: 1}
+  Ascendance start 0 ms after an extra Riptide, [31] ms after a Riptide cast
+  Ascendance start -19 ms after an extra Riptide, [0] ms after a Riptide cast
+  Ascendance start -10 ms after an extra Riptide, [0] ms after a Riptide cast
+  Ascendance start 0 ms after an extra Riptide, [22] ms after a Riptide cast
+Earth Shield 379: 130 of 298 critical
+Earthliving 382024: 1318 of 3163 critical
+Tidewaters 462425: 61 of 152 critical
+Ancestral Awakening 382311: 0 of 161 critical
+Spouting Spirits 462384: 5 of 21 critical
+Earth Shield 379 median heal by target health percent, without / with Earthliving on the target:
+  90-100: 12278 (n 4) / 15862 (n 55)
+  75-90: 18311 (n 29) / 20262 (n 82)
+  50-75: 24679 (n 21) / 29205 (n 65)
+  0-50: 34869 (n 11) / 41145 (n 31)
+Critical heal over the normal heal of the same target within 2.5 s, target at full health:
+  Healing Rain 73921: median 2.194 (n 573)
+  Earthliving 382024: median 2.196 (n 364)
+  Riptide 61295: median 2.196 (n 43)
+
+Healing Tide Totem 108280 pulses (seconds after the cast; target, heal in hundreds, C critical, health percent before):
+cast 188.9 asc?
+   0.02 [('Rogu', 382, '', 100), ('Monk', 1466, 'C', 71), ('pet', 837, 'C', 100), ('Warr', 1230, 'C', 59), ('Drui', 1346, 'C', 45), ('Sham', 1347, 'C', 71)]
+   1.75 [('Rogu', 374, '', 100), ('Monk', 1241, 'C', 87), ('Drui', 489, '', 74), ('Sham', 1326, 'C', 66), ('Warr', 539, '', 63)]
+   3.47 [('Drui', 438, '', 86), ('Monk', 1383, 'C', 69), ('Sham', 641, '', 63), ('Warr', 1019, 'C', 83), ('Rogu', 369, '', 100)]
+   5.2 [('Drui', 857, 'C', 100), ('Warr', 865, 'C', 100), ('Monk', 569, '', 80), ('Sham', 492, '', 89), ('Rogu', 814, 'C', 100)]
+   6.92 [('Warr', 385, '', 100), ('Monk', 593, '', 74), ('Drui', 389, '', 100), ('Sham', 452, '', 98), ('Rogu', 484, '', 76)]
+   8.65 [('Rogu', 831, 'C', 97), ('Monk', 1519, 'C', 56), ('Sham', 1003, 'C', 100), ('Drui', 879, 'C', 100), ('Warr', 525, '', 69)]
+   10.03 [('Warr', 307, '', 100), ('Sham', 353, '', 100), ('Drui', 371, '', 83), ('Rogu', 300, '', 100), ('Monk', 420, '', 84)]

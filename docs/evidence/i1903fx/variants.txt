@@ -1,0 +1,20 @@
+route pulls 1-12
+as merged                                                                    291 (248-379)
+  every gather and overlap accepted (no survival limit)                      238 (212-278)
+  healing 365k a second free (the reference's best 20 s)                     266 (227-318)
+  damage at 2 and more creatures +15%                                        253 (219-306)
+route pulls 16-21
+as merged                                                                    460 (386-546)
+  no survival limit                                                          360 (330-452)
+  healing 365k                                                               457 (352-529)
+  with route pull 22, killed alone or overlapped                             525 (446-636)
+route pulls 23-27
+as merged                                                                    260 (206-306)
+  without 25 (747 forces)                                                    250 (189-292)
+  without 23 (749 forces)                                                    246 (200-298)
+  without 24 (743 forces)                                                    261 (232-320)
+  without 23, 25 (22 needed: 761)                                            246 (186-285)
+  without 23, 24, 25 (22 needed: 736)                                        192 (132-222)
+  27 alone, 26 with Nalorakk (22 needed: 736)                                171 (120-201)
+  23-25 and 27, 26 with Nalorakk (768)                                       247 (191-292)
+  23, 24, 27; 26 with Nalorakk, without 25 (747)                             230 (175-270)

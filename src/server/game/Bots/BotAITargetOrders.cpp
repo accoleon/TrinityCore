@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotFloor.h"
 #include "BotPullApproachOrders.h"
 #include "SpellMgr.h"
 #include "SpellInfo.h"
@@ -26,15 +27,23 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotGatherCapacity.h"
+#include "BotCasterEscort.h"
+#include "BotDungeonMgrInternal.h"
 #include "BotOutputModel.h"
+#include "BotPriorityEnemy.h"
 #include "BotRotationMgr.h"
+#include "BotShelterOrders.h"
 #include "BotTargetPlanner.h"
+#include "ChallengeModeRun.h"
 #include "Creature.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "SmartScriptMgr.h"
+#include "Spell.h"
 #include "SpellAuraDefines.h"
 #include "TemporarySummon.h"
 #include "Timer.h"
@@ -42,6 +51,7 @@
 #include <list>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <unordered_map>
 
 namespace
@@ -55,8 +65,12 @@ namespace
     /// pack's cleave targets instead of walking to it.
     constexpr float StandPackYards = 10.0f;
     /// At a chained gather's stand a kill-first creature farther than this from the tank (beyond its body) is outside the
-    /// stacked pack's cleave: the summoner of kill-first creatures (Spirit of Hunger) is the damage dealers' priority before it.
+    /// stacked pack's cleave: the summoner of kill-first creatures (Spirit of Hunger) is the damage dealers' priority before it,
+    /// unless the health its casts take is worth the walk (`BotTargetPlan::WorthWalk`).
     constexpr float StandCleaveYards = 8.0f;
+    /// A guard caster this close to the stand's priority enemy (beyond its body) is in interrupt reach of the dealers striking that one:
+    /// it needs no dealer of its own.
+    constexpr float GuardBesidePriorityYards = 5.0f;
     /// A stand's guard caster outside its pack gets the tagger's guard only within this of the pack.
     constexpr float StandFarGuardYards = 20.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
@@ -69,10 +83,163 @@ namespace
         return std::find(list.begin(), list.end(), entry) != list.end();
     }
 
+    /// Whether \a caster casts something \a member can interrupt: now, or one of its heals or crowd controls (`GuardCasts`).
+    bool Interruptible(Creature* caster, Player* member)
+    {
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+            if (Spell const* const spell = caster->GetCurrentSpell(CurrentSpellTypes(i)); spell && spell->m_spellInfo->CanBeInterrupted(member, caster))
+                return true;
+        for (uint32 const id : BotRotationMgr::GuardCasts(caster))
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(id, caster->GetMap()->GetDifficultyID()); info && info->CanBeInterrupted(member, caster))
+                return true;
+        return false;
+    }
+
+    /// The aggro areas of the living creatures in no fight round \a caster, a walking escort's margin wider; a patrol's also
+    /// where it walks in the next `BotCasterEscort::PATROL_SEC`.
+    std::vector<BotCasterEscort::Disk> UnpulledRound(Player* member, Unit const* caster)
+    {
+        std::vector<BotCasterEscort::Disk> disks;
+        for (auto const& [spawnId, creature] : caster->GetMap()->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
+                && creature->GetExactDist2d(caster) <= 2.0f * BotCasterEscort::MAX_WALK_YD && std::fabs(creature->GetPositionZ() - caster->GetPositionZ()) <= 15.0f
+                && member->IsValidAttackTarget(creature) && creature->IsHostileTo(member))
+            {
+                float const radius = creature->GetAttackDistance(member) + creature->GetCombatReach() + member->GetCombatReach()
+                    + BotCasterEscort::WAY_MARGIN_YD;
+                disks.push_back({ creature->GetPositionX(), creature->GetPositionY(), radius });
+                if (uint32 const path = BotDungeonDetail::PatrolPathOf(creature))
+                    for (BotPatrolRules::TrackPoint const& at : BotDungeonDetail::PatrolTrackOf(creature, path, BotCasterEscort::PATROL_SEC))
+                        disks.push_back({ at.X, at.Y, radius });
+            }
+        return disks;
+    }
+
     int32 IndexOf(std::vector<uint32> const& list, uint32 entry)
     {
         auto const itr = std::find(list.begin(), list.end(), entry);
         return itr == list.end() ? -1 : int32(itr - list.begin());
+    }
+
+    /// The cast a creature repeats that lowers the maximum health of the players round it (Starvation Effigy's Insatiable Hunger):
+    /// the share a finished cast takes, the time between two, and how many stay on a member at once.
+    struct RepeatedLoss
+    {
+        float LossPct = 0.0f;
+        float PeriodSec = 0.0f;
+        uint32 MaxStacks = 1;
+        uint32 Spell = 0;
+        float FirstSec = 0.0f;      // from its engage to the first cast's end
+    };
+
+    /// \a creature's repeated maximum health loss from its SmartAI casts; none: 0. Read once per entry.
+    RepeatedLoss RepeatedLossOf(Creature const* creature)
+    {
+        static std::mutex lock;
+        static std::unordered_map<uint32, RepeatedLoss> byEntry;
+        std::lock_guard<std::mutex> guard(lock);
+        auto const [known, fresh] = byEntry.try_emplace(creature->GetEntry());
+        if (!fresh)
+            return known->second;
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+        {
+            if (holder.event.type != SMART_EVENT_UPDATE_IC || holder.action.type != SMART_ACTION_CAST || !holder.action.cast.spell)
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE);
+            if (!info)
+                continue;
+            float const periodSec = float(std::max<uint32>(info->CalcCastTime(), holder.event.minMaxRepeat.repeatMin)) / 1000.0f;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                if (!effect.IsAura(SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT) && !effect.IsAura(SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT2))
+                    continue;
+                float const lossPct = -float(effect.CalcBaseValue(creature, nullptr, 0, -1));
+                if (lossPct <= known->second.LossPct || periodSec <= 0.0f)
+                    continue;
+                uint32 const held = info->GetMaxDuration() > 0 ? uint32(float(info->GetMaxDuration()) / 1000.0f / periodSec) : 1;
+                known->second = { lossPct, periodSec, std::clamp<uint32>(held, 1, std::max<uint32>(info->StackAmount, 1)), info->Id,
+                    float(holder.event.minMaxRepeat.min + info->CalcCastTime()) / 1000.0f };
+            }
+        }
+        return known->second;
+    }
+
+    /// The damage a second on the tank and on the others of a creature whose entry has no row (`BotGatherCapacity::TankIncoming`), at
+    /// level 24: about what the common trash of the rows deals.
+    constexpr double UnknownTankPerSec = 80000.0;
+    constexpr double UnknownOthersPerSec = 5000.0;
+    constexpr uint32 UnknownKeyLevel = 24;
+
+    /// The member of \a members that \a prison holds: a creature the member itself summoned while it is rooted (Glacial Tomb 246591).
+    Player* PrisonerOf(Creature const* prison, std::vector<Player*> const& members)
+    {
+        TempSummon const* const summon = prison->ToTempSummon();
+        for (Player* const member : members)
+            if (summon && summon->GetSummonerGUID() == member->GetGUID() && !prison->IsControlledByPlayer() && member->IsAlive()
+                && (member->HasAuraType(SPELL_AURA_MOD_ROOT) || member->HasAuraType(SPELL_AURA_MOD_ROOT_2)))
+                return member;
+        return nullptr;
+    }
+
+    /// The stand's priority enemy among the creatures stacked on \a tank (`BotPriorityEnemy::Pick`), \a held the one struck now; \a stack
+    /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there, while a boss fights, and in a party with a
+    /// real player outside a summoner's fight (\a always), whose marks choose the target.
+    Creature* PriorityEnemyOf(Player* tank, std::vector<Player*> const& members, ObjectGuid held, bool always, std::vector<uint32> const& killFirst,
+        std::vector<Creature*>& stack)
+    {
+        InstanceMap const* const instance = tank->GetMap()->ToInstanceMap();
+        ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+        bool const keystone = challenge && challenge->GetState() == ChallengeModeRunState::Running;
+        if (!always && (!keystone || std::any_of(members.begin(), members.end(), [](Player* member) { return !sBotMgr->IsDrivenBot(member->GetGUID()); })))
+            return nullptr;
+        for (Player* const member : members)
+        {
+            if (!member->IsAlive())
+                continue;
+            for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+            {
+                Creature* const creature = reference->GetOther(member)->ToCreature();
+                if (!creature || !creature->IsAlive() || creature->GetMap() != tank->GetMap() || creature->IsControlledByPlayer())
+                    continue;
+                if (BotDungeonDetail::IsEncounterBoss(creature))
+                    return nullptr;
+                if (tank->GetExactDist2d(creature) - creature->GetCombatReach() <= StandCleaveYards && !Contains(killFirst, creature->GetEntry())
+                    && tank->IsValidAttackTarget(creature) && !creature->HasBreakableByDamageCrowdControlAura()
+                    && !creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL) && std::find(stack.begin(), stack.end(), creature) == stack.end())
+                    stack.push_back(creature);
+            }
+        }
+        uint32 const key = std::max<uint32>(keystone ? challenge->GetLevel() : 2, 2);
+        double const unknown = double(ChallengeModeRun::GetLevelMultiplier(key)) / double(ChallengeModeRun::GetLevelMultiplier(UnknownKeyLevel));
+        double health = 0.0;
+        uint32 others = 0;
+        for (Player* const member : members)
+            if (member != tank && member->IsAlive())
+            {
+                health += double(member->GetMaxHealth());
+                ++others;
+            }
+        if (!others)
+            return nullptr;
+        std::vector<BotPriorityEnemy::Enemy> enemies;
+        int at = -1;
+        for (Creature* const creature : stack)
+        {
+            double tankPerSec = UnknownTankPerSec * unknown, othersPerSec = UnknownOthersPerSec * unknown;
+            double rowTank = 0.0, rowOthers = 0.0;
+            if (BotGatherCapacity::TankIncoming(creature->GetEntry(), key, rowTank, &rowOthers))
+            {
+                tankPerSec = rowTank;
+                othersPerSec = rowOthers;
+            }
+            if (creature->GetGUID() == held)
+                at = int(enemies.size());
+            enemies.push_back({ double(creature->GetHealth()), BotPriorityEnemy::Harm(tankPerSec, othersPerSec, health / double(others)),
+                !sBotRotationMgr->InterruptibleCasts(creature, members, tank).empty(), sBotRotationMgr->OverrunCaster(tank, creature),
+                creature->GetPositionX(), creature->GetPositionY(), BotPullApproachOrders::SummonsKillFirst(creature) });
+        }
+        int const pick = BotPriorityEnemy::Pick(enemies, at);
+        return pick < 0 ? nullptr : stack[pick];
     }
 
     BotAI* AiOf(Player* player)
@@ -582,6 +749,15 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             }
         if (!reader)
             continue;
+        // A creature counts within the search of any living member: a member revived at the entrance, or away on an errand,
+        // is not the place the party fights at.
+        auto const nearParty = [&](Creature const* creature)
+        {
+            for (Player* const member : members)
+                if (member->IsAlive() && member->GetExactDist(creature) <= TargetPlanSearchYards)
+                    return true;
+            return false;
+        };
         Creature* boss = nullptr;
         BotEncounter::Policy const* policy = BotEncounter::ActivePolicy(reader, &boss);
         if (!policy || !boss)
@@ -590,8 +766,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             boss = nullptr;
         }
         // A carry (`route ... into BOSS`): the boss the party pulled with carried route creatures alive and those creatures,
-        // while both fight the party. With no encounter policy the boss fight plans them: the carried creatures are the
-        // priority adds (after the kill-first creatures, in the guide's carry kill order), the boss keeps the melee dealers' cleave.
+        // while both fight the party. The dealers strike the boss and its orders' adds; the carried creatures die to that cleave
+        // (`BotTargetPlan::UnitKind::Carried`), with an encounter policy or without one.
         std::vector<Creature*> carried;
         Creature* carryBoss = nullptr;
         if (BotInstanceController::Run const* const run = controller.FindRun(groupGuid); run && !run->Carry.Boss.IsEmpty())
@@ -628,6 +804,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         // caster, and a guard given only once no member stands next to it arrives after its cast began. A creature a carry
         // holds is left to it.
         std::vector<Creature*> guards;
+        std::map<Creature*, uint8> stragglers;  // the casters that stand off from the tank, and how many escorts each is given
         Creature* farGuard = nullptr;
         ObjectGuid farGuardHandler;
         if (!policy && !carryBoss)
@@ -654,6 +831,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             // the tagger's alone: the other melee stay on the stack, where a far caster's neighbours would turn on them.
             bool farGuardHeld = false;
             float farGuardYd = 0.0f;
+            Player* fightTank = nullptr;
+            for (Player* const member : members)
+                if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+                    fightTank = member;
             for (Player* const member : members)
             {
                 if (!member->IsAlive())
@@ -661,14 +842,28 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                 {
                     Creature* const caster = reference->GetOther(member)->ToCreature();
-                    if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || caster->IsDungeonBoss()
+                    if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || BotDungeonDetail::IsEncounterBoss(caster)
                         || std::find(guards.begin(), guards.end(), caster) != guards.end() || !reader->IsValidAttackTarget(caster)
-                        || reader->GetExactDist(caster) > TargetPlanSearchYards)
+                        || !nearParty(caster))
                         continue;
                     if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
                         continue;
                     float const standYd = standPack ? standPack->GetExactDist2d(caster) - caster->GetCombatReach() : -1.0f;
                     bool const offStand = standPack && standYd > StandPackYards;
+                    // A caster that stands off from the tank walks only while its school is locked: kickers go to it and bring it in
+                    // (`BotCasterEscort`), while the tank gathers and at the stand.
+                    if (fightTank && !stragglers.count(caster))
+                    {
+                        bool const held = guardLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Escort);
+                        float const tankYd = fightTank->GetExactDist2d(caster) - caster->GetCombatReach();
+                        if (BotCasterEscort::Straggles(held, tankYd, !caster->isMoving()) && (held || Interruptible(caster, reader)))
+                            stragglers[caster] = BotCasterEscort::Escorts(tankYd);
+                    }
+                    if (stragglers.count(caster))
+                        continue;
+                    // While the tank draws a gather nobody is sent to guard a caster: the drawn creatures round it turn on the member.
+                    if (sBotDungeonMgr->PullGatherPhase(member) == 1)
+                        continue;
                     std::vector<uint32> const casts = BotRotationMgr::GuardCasts(caster);
                     if (std::none_of(casts.begin(), casts.end(), [&](uint32 spell)
                         {
@@ -726,7 +921,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (Player* const member : members)
                     if (member->GetGUID() == guardRun->Chain.Tagger && member->IsAlive())
                         tagger = member;
-                if (tagger && !sBotDungeonMgr->ChainTagging(tagger) && farGuardYd <= StandFarGuardYards)
+                if (tagger && !BotPullChainOrders::Tagging(tagger) && farGuardYd <= StandFarGuardYards)
                     farGuardHandler = tagger->GetGUID();
                 else
                     farGuard = nullptr;
@@ -751,12 +946,55 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                     if (Creature* const creature = reference->GetOther(member)->ToCreature(); creature && creature->IsAlive()
                         && creature->GetMap() == map && !creature->IsControlledByPlayer() && reader->IsValidAttackTarget(creature)
-                        && reader->GetExactDist(creature) <= TargetPlanSearchYards
+                        && nearParty(creature)
                         && std::find(summoners.begin(), summoners.end(), creature) == summoners.end()
                         && BotPullApproachOrders::SummonsKillFirst(creature))
                         summoners.push_back(creature);
             }
-        if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty())
+        // The stand's priority enemy, from the stand on: while the tank draws a gather the members strike what the wait point allows, and a
+        // fight left over from the last pull keeps its targets.
+        Creature* priorityEnemy = nullptr;
+        std::vector<Creature*> stack;
+        BotTargetPlan::Lane standLane = controller.TargetLane();
+        if (BotInstanceController::Run const* const standRun = controller.FindRun(groupGuid); !policy && !carryBoss
+            && !(standRun && standRun->Chain.ChainGathering && !standRun->Chain.StandAtMs)
+            && std::none_of(members.begin(), members.end(), [](Player* member) { return BotPullChainOrders::LeftoverRuns(member); }))
+            for (Player* const member : members)
+                if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+                {
+                    priorityEnemy = PriorityEnemyOf(member, members, standLane.PriorityOf(groupGuid), !summoners.empty(), killFirst, stack);
+                    break;
+                }
+        if (ObjectGuid const next = priorityEnemy ? priorityEnemy->GetGUID() : ObjectGuid::Empty; next != standLane.PriorityOf(groupGuid))
+        {
+            standLane.SetPriority(groupGuid, next);
+            if (priorityEnemy)
+                BotEvent("Group", "controller", "priority_enemy").By("framework").UInt("party", groupGuid.GetCounter())
+                    .UInt("entry", priorityEnemy->GetEntry()).UInt("guid", priorityEnemy->GetGUID().GetCounter())
+                    .Real("health_pct", priorityEnemy->GetHealthPct()).UInt("stack", uint32(stack.size())).UInt("instance_id", map->GetInstanceId()).Emit();
+        }
+        // The median health a creature of the stack loses a second beside the priority enemy: the party's area damage on one.
+        float areaPerSec = 0.0f;
+        if (priorityEnemy)
+        {
+            std::vector<float> losses;
+            for (Creature* const creature : stack)
+                if (BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
+                    creature != priorityEnemy && watched.AtMs != watched.SinceMs)
+                    losses.push_back(watched.LossPerSec);
+            if (!losses.empty())
+            {
+                std::nth_element(losses.begin(), losses.begin() + losses.size() / 2, losses.end());
+                areaPerSec = losses[losses.size() / 2];
+            }
+            std::erase_if(guards, [&](Creature const* caster)
+            {
+                return caster == priorityEnemy || priorityEnemy->GetExactDist2d(caster) - caster->GetCombatReach() <= GuardBesidePriorityYards;
+            });
+        }
+        for (auto const& [caster, escorts] : stragglers)
+            guards.push_back(caster);
+        if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty() && !priorityEnemy)
             continue;
 
         BotTargetPlan::Party party;
@@ -764,6 +1002,16 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         party.Encounter = policy ? policy->DungeonEncounterId : 0;
         party.AddShield = policy && policy->BossShieldAura != 0;
         party.Trash = !policy && !carryBoss;
+        party.HasPriority = priorityEnemy != nullptr;
+        if (party.Trash)
+        {
+            std::set<ObjectGuid> fighting;
+            for (Player* const member : members)
+                for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+                    if (Unit const* const other = reference->GetOther(member); other->IsAlive())
+                        fighting.insert(guid);
+            party.Fighting = uint32(fighting.size());
+        }
         std::vector<Unit*> units;
         auto const addEnemy = [&](Creature* creature, BotTargetPlan::UnitKind kind, int32 rank)
         {
@@ -796,6 +1044,19 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             party.Enemies.push_back(std::move(enemy));
             units.push_back(creature);
         };
+        auto const addCarried = [&]()
+        {
+            for (std::size_t i = 0; i < carried.size(); ++i)
+            {
+                addEnemy(carried[i], BotTargetPlan::UnitKind::Carried, int32(i));
+                BotTargetPlan::Enemy& enemy = party.Enemies.back();
+                if (enemy.Guid != carried[i]->GetGUID() || enemy.Kind != BotTargetPlan::UnitKind::Carried || carried[i]->isMoving())
+                    continue;
+                for (uint32 const spell : BotRotationMgr::GuardCasts(carried[i]))
+                    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, map->GetDifficultyID()); info && info->CanBeInterrupted(reader, carried[i]))
+                        enemy.GuardCaster = true;
+            }
+        };
         if (!policy)
         {
             // A kill-first creature is the party's while it fights a member, or a member summoned it (a prison on it).
@@ -811,19 +1072,55 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             // summoner, then the kill-first creatures away from the stack.
             Player* standTank = nullptr;
             uint32 killFirstNear = 0, killFirstAway = 0;
-            if (!summoners.empty())
+            if (!summoners.empty() || priorityEnemy)
                 for (Player* const member : members)
                     if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
                         standTank = member;
             for (std::size_t rank = 0; rank < killFirst.size(); ++rank)
             {
-                std::list<Creature*> found;
-                reader->GetCreatureListWithEntryInGrid(found, killFirst[rank], TargetPlanSearchYards);
+                std::set<Creature*> found;
+                for (Player* const member : members)
+                    if (member->IsAlive())
+                    {
+                        std::list<Creature*> round;
+                        member->GetCreatureListWithEntryInGrid(round, killFirst[rank], TargetPlanSearchYards);
+                        found.insert(round.begin(), round.end());
+                    }
                 for (Creature* const creature : found)
                     if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
                     {
-                        bool const away = standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > StandCleaveYards;
-                        addEnemy(creature, BotTargetPlan::UnitKind::Priority, away ? int32(killFirst.size() + 1 + rank) : int32(rank));
+                        Player* const held = PrisonerOf(creature, members);
+                        if (held)
+                            BotPullApproachOrders::NoteJailer(held, creature);
+                        bool const away = !held && standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > StandCleaveYards;
+                        int32 const shared = away ? int32(killFirst.size() + 1 + rank) : int32(rank);
+                        addEnemy(creature, BotTargetPlan::UnitKind::Priority, held ? BotTargetPlan::PrisonRank(
+                            sBotLfgMgr->IsPartyTank(held), BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer, shared) : shared);
+                        if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); enemy.Guid == creature->GetGUID())
+                        {
+                            RepeatedLoss const loss = RepeatedLossOf(creature);
+                            enemy.CastLossPct = loss.LossPct;
+                            enemy.CastPeriodSec = loss.PeriodSec;
+                            enemy.CastMaxStacks = loss.MaxStacks;
+                            // Its cast under way; between two casts, or before the first, half of the first one's delay is left.
+                            Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                            enemy.NextCastSec = cast && cast->GetSpellInfo()->Id == loss.Spell ? float(cast->GetTimer()) / 1000.0f
+                                : (loss.PeriodSec + loss.FirstSec) / 2.0f;
+                            enemy.Away = away;
+                            enemy.Prison = held != nullptr;
+                            if (priorityEnemy && !away && loss.LossPct > 0.0f)
+                            {
+                                // Its first cast ends `FirstSec` after it came: until then the one after it is the second.
+                                BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
+                                bool const first = float(snapshot.NowMs - watched.SinceMs) / 1000.0f < loss.FirstSec;
+                                enemy.SecondCastSec = std::max(0.1f, enemy.NextCastSec + (first ? loss.PeriodSec : 0.0f));
+                                enemy.AreaPerSec = areaPerSec;
+                                if (watched.AtMs != watched.SinceMs)
+                                    enemy.OwnPerSec = watched.LossPerSec;
+                            }
+                            if (away)
+                                enemy.StackArrivalSec = BotPullApproachOrders::StackArrivalSec(controller, standTank, creature, StandCleaveYards);
+                        }
                         (away ? killFirstAway : killFirstNear) += 1;
                     }
             }
@@ -846,11 +1143,18 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         .UInt("kill_first_away", killFirstAway).Bool("tank", standTank != nullptr).UInt("instance_id", map->GetInstanceId()).Emit();
                 }
             }
-            for (Creature* const summoner : summoners)
+            // The priority enemy stands in for the summoners, which it is chosen among with the rest of the stack.
+            if (priorityEnemy)
+                addEnemy(priorityEnemy, BotTargetPlan::UnitKind::Priority, int32(killFirst.size()));
+            else for (Creature* const summoner : summoners)
                 addEnemy(summoner, BotTargetPlan::UnitKind::Priority, int32(killFirst.size()));
             for (Creature* const caster : guards)
             {
                 addEnemy(caster, BotTargetPlan::UnitKind::Guard, 0);
+                if (auto const straggler = stragglers.find(caster); straggler != stragglers.end())
+                    for (BotTargetPlan::Enemy& enemy : party.Enemies)
+                        if (enemy.Guid == caster->GetGUID())
+                            enemy.Escorts = straggler->second;
                 if (caster == farGuard && !farGuardHandler.IsEmpty())
                     for (BotTargetPlan::Enemy& enemy : party.Enemies)
                         if (enemy.Guid == caster->GetGUID())
@@ -859,8 +1163,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             if (carryBoss)
             {
                 addEnemy(carryBoss, BotTargetPlan::UnitKind::Boss, 0);
-                for (std::size_t i = 0; i < carried.size(); ++i)
-                    addEnemy(carried[i], BotTargetPlan::UnitKind::Priority, int32(killFirst.size() + i));
+                addCarried();
             }
             if (party.Enemies.empty())
                 continue;
@@ -886,7 +1189,24 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 addEnemy(add, walking ? BotTargetPlan::UnitKind::Walking : BotTargetPlan::UnitKind::Priority, IndexOf(policy->PriorityAdds, entry));
             }
         }
+        // After the encounter's own units: a carried creature that is one of them keeps that kind.
+        if (policy)
+            addCarried();
 
+        // The creatures nobody has pulled round a target away from the stack: a member's way out to it goes past none of them.
+        std::optional<std::vector<BotCasterEscort::Disk>> unpulled;
+        auto const wayClear = [&](Player const* member, Unit const* unit)
+        {
+            if (!unpulled)
+                unpulled = UnpulledRound(reader, unit);
+            return BotCasterEscort::WayClear(member->GetPositionX(), member->GetPositionY(), unit->GetPositionX(), unit->GetPositionY(), *unpulled);
+        };
+        // The targets of trash a member walks out to: a guard caster and a kill-first creature away from the stack.
+        std::set<ObjectGuid> walkedTo;
+        if (party.Trash)
+            for (BotTargetPlan::Enemy const& enemy : party.Enemies)
+                if (enemy.Kind == BotTargetPlan::UnitKind::Guard || (enemy.Kind == BotTargetPlan::UnitKind::Priority && enemy.Away))
+                    walkedTo.insert(enemy.Guid);
         for (Player* const member : members)
         {
             if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
@@ -919,19 +1239,32 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             dealer.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
                 && !member->HasUnitFlag(UNIT_FLAG_PACIFIED);
             dealer.Ranged = ResolveCombatPosture(member) == CombatPosture::Ranged;
+            dealer.Rooted = member->HasUnitState(UNIT_STATE_ROOT);
             {
                 uint32 cooldownLeftMs = 0;
                 uint32 cooldownMs = 0;
                 dealer.Kicks = sBotRotationMgr->KickSpellOf(member, cooldownLeftMs, cooldownMs) != nullptr;
+                dealer.KickLeftMs = cooldownLeftMs;
             }
             dealer.RatePerSec = ai->FightDamageRate();
             float const reachYd = dealer.Ranged ? PostureReach(member, CombatPosture::Ranged) - 1.0f : 5.0f;
             if (dealer.Alive)
                 for (Unit* const unit : units)
                 {
-                    if (!ai->IsAssistTargetInReach(unit))
-                        continue;
                     float const yd = member->GetExactDist(unit);
+                    if (Creature* const creature = unit->ToCreature(); creature && stragglers.count(creature))
+                    {
+                        // No leash: the caster stands behind because nobody interrupts it.
+                        bool const held = ai->EscortsCaster(creature->GetGUID());
+                        if (!ai->IsAssistTargetInReach(unit, false) || BotPullChainOrders::Tagging(member)
+                            || member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT)
+                            || (!held && (yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) || !wayClear(member, unit))))
+                            continue;
+                    }
+                    else if (!ai->IsAssistTargetInReach(unit))
+                        continue;
+                    else if (walkedTo.count(unit->GetGUID()) && yd - unit->GetCombatReach() > reachYd && !wayClear(member, unit))
+                        continue;
                     dealer.Reaches.push_back({ unit->GetGUID(), yd, yd - unit->GetCombatReach() <= reachYd });
                 }
             party.Dealers.push_back(std::move(dealer));
@@ -951,6 +1284,22 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
     std::vector<BotOrder::Order> const plan = BotTargetPlan::Plan(snapshot, lane, config);
     lane.Commit(snapshot, plan, config);
     BotOrder::EmitChanges(controller.OrderBoard(), map);
+}
+
+bool BotAI::StrikesPrison() const
+{
+    Group const* const group = me->GetGroup();
+    CombatPosture const posture = ResolveCombatPosture(me);
+    if (!group || !_targetOrder.Accepted || posture == CombatPosture::Healer || sBotLfgMgr->IsPartyTank(me))
+        return false;
+    Creature const* const prison = ObjectAccessor::GetCreature(*me, _targetOrder.Target);
+    if (!prison || !prison->IsAlive() || (posture == CombatPosture::Melee && !me->IsWithinMeleeRange(prison)))
+        return false;
+    std::vector<Player*> members;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != me && member->IsInMap(me))
+            members.push_back(member);
+    return PrisonerOf(prison, members) != nullptr;
 }
 
 Unit* BotAI::RunTargetOrder()
@@ -993,6 +1342,7 @@ Unit* BotAI::RunTargetOrder()
 
     Unit* const target = ObjectAccessor::GetUnit(*me, _targetOrder.Target);
     bool const hold = BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold;
+    bool const escort = BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Escort;
     using Reason = BotOrder::Reason;
     Reason refusal = Reason::None;
     if (BotOrder::IsUnfired(state))
@@ -1005,7 +1355,9 @@ Unit* BotAI::RunTargetOrder()
             refusal = Reason::Pacified;
         else if (!target || !target->IsAlive())
             refusal = Reason::TargetDead;
-        else if (!hold && !IsAssistTargetInReach(target))
+        else if (escort && me->GetHealthPct() < BotCasterEscort::STAY_HEALTH_PCT)
+            refusal = Reason::Busy;
+        else if (!hold && !IsAssistTargetInReach(target, !escort))
         {
             auto const blocked = _sightBlocked.find(target->GetGUID());
             refusal = blocked != _sightBlocked.end() ? Reason::LineOfSight : Reason::Range;
@@ -1035,4 +1387,82 @@ Unit* BotAI::RunTargetOrder()
     }
     _targetOrder.Accepted = true;
     return hold ? nullptr : target;
+}
+
+bool BotAI::EscortsCaster(ObjectGuid caster) const
+{
+    return _targetOrder.Accepted && _targetOrder.Target == caster && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Escort;
+}
+
+bool BotAI::UpdateCasterEscort()
+{
+    if (!me->IsAlive() || !_targetOrder.Accepted || !EscortsCaster(_targetOrder.Target) || BotShelterOrders::OwnsMovement(me)
+        || BotPullChainOrders::Tagging(me))
+        return false;
+    Unit* const caster = ObjectAccessor::GetUnit(*me, _targetOrder.Target);
+    if (!caster || !caster->IsAlive() || !me->IsValidAttackTarget(caster))
+        return false;
+    if (_assistTarget != caster->GetGUID())
+    {
+        StopPartyAssist("it brings a caster into the stack");
+        _assistTarget = caster->GetGUID();
+        _assistTargetSinceMs = getMSTime();
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "escort").Str("target", caster->GetName())
+            .UInt("entry", caster->GetEntry()).Str("reason", Trinity::StringFormat("the controller's escort order {}", _targetOrder.Id)).Emit();
+    }
+
+    float reach = 5.0f;
+    uint32 cooldownLeftMs = 0, cooldownMs = 0;
+    if (SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(me, cooldownLeftMs, cooldownMs))
+        reach = kick->GetMaxRange(false, me);
+    bool const melee = reach <= 8.0f || ResolveCombatPosture(me) == CombatPosture::Melee;
+    float const standYd = melee ? me->GetMeleeRange(caster) - 1.0f : me->GetCombatReach() + caster->GetCombatReach() + reach - 3.0f;
+
+    if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(me);
+    if (InGhostWolf(me))
+        LeaveGhostWolf(me);
+    // The caster is its victim before it strikes: the interrupt's rule reads the victim. It strikes once the tank has.
+    bool const strike = sBotDungeonMgr->OpenAllowed(me, caster, "escort")
+        && !AssistHoldsForThreat(caster, nullptr);
+    if (me->GetExactDist2d(caster) <= standYd + 10.0f)
+    {
+        me->Attack(caster, strike && melee && !StealthHoldsMelee(me, caster));
+        if (!me->IsInCombatWith(caster))
+            me->SetInCombatWith(caster);
+    }
+
+    Player* const tank = ResolveInstanceTank(caster);
+    bool const lead = tank && BotCasterEscort::Next(caster->GetVictim() == me, caster->IsNonMeleeSpellCast(false)) == BotCasterEscort::Step::Lead;
+    Position goal = caster->GetPosition();
+    float stopYd = standYd;
+    if (lead)
+    {
+        goal = tank->GetPosition();
+        stopYd = 4.0f;
+    }
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (me->GetExactDist2d(goal) > stopYd || (!lead && !me->IsWithinLOSInMap(caster)))
+    {
+        bool const walking = me->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+        if ((!walking || _escortGoal.GetExactDist2d(goal) > 2.0f) && !me->IsMovementPreventedByCasting() && MayMoveBot(me, MoveOwner::Kick, "escort"))
+        {
+            float const angle = goal.GetAbsoluteAngle(me);
+            float const yd = std::max(0.5f, stopYd - 0.5f);
+            float const x = goal.GetPositionX() + yd * std::cos(angle), y = goal.GetPositionY() + yd * std::sin(angle);
+            float z = goal.GetPositionZ();
+            me->UpdateAllowedPositionZ(x, y, z);
+            if (!BotFloor::StepRefused(me, x, y, z))
+                motion->MovePoint(0, x, y, z);
+            _escortGoal = goal;
+        }
+        return true;
+    }
+    if (me->isMoving() && MayMoveBot(me, MoveOwner::Kick, "escort"))
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    FaceForAction(me, caster);
+    return true;
 }

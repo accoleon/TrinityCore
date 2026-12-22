@@ -1,0 +1,7 @@
+PASS  1  db  3 == 3  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_13_c
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry=245855 
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM bot_gather_incoming WHERE entry IN (241
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM bot_gather_incoming WHERE spike_stack<>
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_gather_incoming l JOIN bot_gather_i
+PASS  6  log  0 == 0  Missing name|Unknown column|SQL error|\[1054\]
+check: 6 passed, 0 failed

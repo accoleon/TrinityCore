@@ -1,0 +1,73 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotTankAt.h"
+
+using namespace BotTankAt;
+
+namespace
+{
+    constexpr uint32 BOSS = 244100;
+    constexpr uint32 SQUALL = 1235623;
+    constexpr uint32 FROSTSPIKE = 1235783;
+
+    std::vector<Rule> const Cycle =
+    {
+        { BOSS, 1.0f, 0.0f, 100.0f, 0.0f, SQUALL, 13000 },
+        { BOSS, 2.0f, 0.0f, 100.0f, 0.0f, FROSTSPIKE, 10000 },
+        { BOSS, 3.0f, 0.0f, 100.0f, 0.0f, 0, 0 }
+    };
+
+    float At(std::vector<CastDue> const& due)
+    {
+        Rule const* const rule = Pick(Cycle, BOSS, 50.0f, due);
+        return rule ? rule->X : 0.0f;
+    }
+}
+
+TEST_CASE("BotTankAt::Pick keeps a spot to its health band", "[BotTankAt]")
+{
+    std::vector<Rule> const rules = { { BOSS, 1.0f, 0.0f, 100.0f, 90.0f, 0, 0 }, { BOSS, 2.0f, 0.0f, 90.0f, 70.0f, 0, 0 } };
+    REQUIRE(Pick(rules, BOSS, 100.0f, {}) == &rules[0]);
+    CHECK(Pick(rules, BOSS, 90.1f, {}) == &rules[0]);
+    CHECK(Pick(rules, BOSS, 90.0f, {}) == &rules[1]);
+    CHECK(Pick(rules, BOSS, 70.0f, {}) == nullptr);
+    CHECK(Pick(rules, 1, 95.0f, {}) == nullptr);
+    CHECK(Pick({}, BOSS, 95.0f, {}) == nullptr);
+}
+
+TEST_CASE("BotTankAt::Pick follows the boss's casts through a cycle", "[BotTankAt]")
+{
+    CHECK(At({ { SQUALL, 13000 }, { FROSTSPIKE, 25200 } }) == 1.0f);     // the pull
+    CHECK(At({ { SQUALL, 0 }, { FROSTSPIKE, 11000 } }) == 1.0f);         // the Squall is cast
+    CHECK(At({ { FROSTSPIKE, 9200 } }) == 2.0f);                         // after it
+    CHECK(At({ { FROSTSPIKE, 0 } }) == 2.0f);                            // the Frostspike is cast
+    CHECK(At({}) == 3.0f);                                               // no Squall is due
+    CHECK(At({ { SQUALL, 25500 }, { FROSTSPIKE, 37700 } }) == 3.0f);     // the storm has scheduled the next cycle
+}
+
+TEST_CASE("BotTankAt::ReadsCasts and SpotNear", "[BotTankAt]")
+{
+    CHECK(ReadsCasts(Cycle, BOSS));
+    CHECK_FALSE(ReadsCasts(Cycle, 1));
+    CHECK_FALSE(ReadsCasts({ Cycle[2] }, BOSS));
+    CHECK(SpotNear(Cycle, 2.4f, 0.0f, 1.0f) == &Cycle[1]);
+    CHECK(SpotNear(Cycle, 2.4f, 3.0f, 2.0f) == nullptr);
+    CHECK(SpotNear({}, 0.0f, 0.0f, 100.0f) == nullptr);
+}

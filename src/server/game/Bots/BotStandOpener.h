@@ -1,0 +1,88 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_STAND_OPENER_H
+#define TRINITYCORE_BOT_STAND_OPENER_H
+
+#include "Define.h"
+#include <algorithm>
+
+/// How the damage dealers open on a gathered pack: when it counts as stacked, which of its creatures a melee member waits
+/// for at the stand, and when a major cooldown is kept for the next stand. Plain numbers in, no world read:
+/// `BotPullApproachOrders::PackStacked`, `BotAI::UpdateChainGatherAssist` and `BotLustOrders` fill them.
+namespace BotStandOpener
+{
+    /// How long after a carry gather's boss was pulled the carried pack is waited for.
+    inline constexpr uint32 CARRY_CLOSE_MS = 8000;
+
+    /// Whether at least \a pct percent of the \a fighting creatures stand together: \a nearTank within the cleave's yards of
+    /// the puller or \a nearVictim within them of the asking member's own target (where its cleave lands). No creature
+    /// fighting: nothing to wait for.
+    inline bool Stacked(uint32 fighting, uint32 nearTank, uint32 nearVictim, float pct)
+    {
+        return !fighting || float(std::max(nearTank, nearVictim)) * 100.0f >= pct * float(fighting);
+    }
+
+    /// Whether a melee member at the stand waits for a creature instead of walking out to it: it runs to the puller
+    /// (\a attacksTank, \a moving) and is still \a yd yards (its own reach taken off) from it, beyond \a stackYd.
+    inline bool WaitsForCreature(bool attacksTank, bool moving, float yd, float stackYd)
+    {
+        return attacksTank && moving && yd > stackYd;
+    }
+
+    /// The tank's threat on a creature, percent of the creature's maximum health, from which the tank has struck it (aggro by
+    /// proximity and a taunt on a fresh creature leave none).
+    inline constexpr float TANK_STRUCK_PCT = 0.5f;
+    /// A creature this near the tank (yards, its reach taken off) is in the tank's next area hits.
+    inline constexpr float TANK_REACH_YD = 12.0f;
+
+    inline bool Struck(float tankThreatPct)
+    {
+        return tankThreatPct >= TANK_STRUCK_PCT;
+    }
+
+    /// Whether a member other than the tank waits before it opens on a pack creature: it is only flagged for the fight (the puller
+    /// chose it and has not reached it, \a engaged false), or it runs after the tank (\a attacksTank, \a moving), \a tankYd
+    /// yards behind, and the tank has not struck it (\a tankThreatPct): the first hit would turn it on the member.
+    inline bool WaitsForTank(bool engaged, bool attacksTank, bool moving, float tankYd, float tankThreatPct)
+    {
+        return !engaged || (attacksTank && moving && tankYd > TANK_REACH_YD && !Struck(tankThreatPct));
+    }
+
+    /// The fight now or the next one, as the major cooldowns' hold reads it: its stand \a InSec from now.
+    struct Stand
+    {
+        double InSec = 0.0;
+        uint32 Creatures = 0;
+        bool Boss = false;
+    };
+
+    /// A major is kept for a stand at most this many seconds away with at least this many creatures and this many times the
+    /// creatures left now. A longer wait costs more fight time than the larger stand gives back.
+    inline constexpr double BURST_WAIT_SEC = 30.0;
+    inline constexpr uint32 BURST_WAIT_CREATURES = 5;
+    inline constexpr double BURST_WAIT_RATIO = 2.0;
+
+    /// Whether the damage dealers keep a ready major cooldown out of the fight \a now for the stand \a next.
+    inline bool BurstWaits(Stand const& now, Stand const& next)
+    {
+        return !now.Boss && now.Creatures && next.Creatures >= BURST_WAIT_CREATURES && next.InSec <= BURST_WAIT_SEC
+            && double(next.Creatures) >= BURST_WAIT_RATIO * double(now.Creatures);
+    }
+}
+
+#endif // TRINITYCORE_BOT_STAND_OPENER_H

@@ -24,10 +24,13 @@ include _kits/group_cd.dsl 374227
 include _kits/kick.dsl 351338 10
 # The controller's dispel order (BotDispelPlan) names Expunge 365585 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 365585
+include _kits/defend_periodic.dsl 363916
 # step 1: 363916 Obsidian Scales
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 363916 60
 include _kits/defend_hp.dsl 363916 60 35
+# Oppressing Roar 372048 with Overawe 374346 (a 30 yd cone ahead of the evoker): it removes an enrage from each enemy in it.
+when in_combat and knows(374346) and knows(372048) and ready(372048) and victim and target_dispellable(9) and target_distance <= 25 -> cast 372048 victim
 # step 2: 364342 Blessing of the Bronze
 # Blessing of the Bronze: the cast 364342 is not an aura; the evoker's own buff is 381748, so the gate reads it
 # (the 364342 aura gate never held and recast it on every cooldown).

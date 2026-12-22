@@ -29,8 +29,10 @@ class Player;
 /// member uses for a party aura before the step's boss. The controller decides, per tick, whether the party needs the boon
 /// of its current guide step before its next pull (a living member lacks the aura, or holds it under the refresh time; a
 /// usable spawn and a member able to use it are left) and which spawn: the decision is the run's `Gates.Boon*` state, which
-/// the puller reads (`BotDungeonMgr::BoonOf`) to walk the party to the spawn before the route's next pull. Once the
-/// puller stands by the spawn, the controller picks the user (a member that meets the use now, else one that knows the
+/// the puller reads (`BotDungeonMgr::BoonOf`) to walk the party to the spawn before the route's next pull. A run on a route
+/// is not walked to a spawn away from the puller: one member fetches the boon alone (`Gates.BoonFetch`) while the puller goes
+/// on, through its pulls and fights, and follows after; neither the walk nor a pull waits for it. Otherwise, once the
+/// puller is as near as its user's walk, form and cast take, the controller picks the user (a member that meets the use now, else one that knows the
 /// boon's form spell; the nearer among equals) and gives it a boon order (`BotOrder::BoonFields`): walk to the spawn,
 /// take the form, use it. The order lands when every living member carries the aura; a use that gives nothing is tried
 /// again, and a spawn is given up after its tries or its stall.
@@ -41,10 +43,12 @@ public:
     static void Plan(BotInstanceController& controller, InstanceMap* map);
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
     /// while the order owns the bot's movement.
-    /// Whether \a bot carries out a boon order at a gather's stand, in or out of the fight: its walk to the spawn, the form
+    /// Whether \a bot carries out a boon order at a gather's stand (in or out of the fight) or fetches a boon alone (until something fights it): its walk to the spawn, the form
     /// and the use's cast. The party layer gives it the bot's movement (`MoveOwner::Boon`) and the rotation holds meanwhile.
     static bool HoldsBot(Player const* bot);
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    /// Whether \a run follows a keystone route (`BotDungeonMgr::RunRoute`), read from its puller.
+    static bool OnRoute(Player* puller, BotDungeonMgr::Run& run);
 };
 
 #endif // TRINITYCORE_BOT_BOON_ORDERS_H

@@ -1,0 +1,93 @@
+type ability name | caster | duration period(aura type) duration%period | attributes | runs short share fit
+damage 1287663 Rune of Lingering | Player | 8000 1000(3) [0] |  | 6817 18 0% 1000 1.07 [1.06 1.08] 1.00
+damage 1306635 Venomfang | Player | 6000 1000(3) [0] |  | 2919 362 12% 1000 0.98 [0.50 1.02] 0.38
+damage 262115 Deep Wounds | Player | 6000 1000(3) [0] | ROLLING | 822 31 4% 1000 1.03 [0.89 1.06] 0.89
+damage 391356 Tear | Player | 8000 2000(3) [0] |  | 780 0 0% 1601 -
+damage 55078 Blood Plague | Pet | 24000 3000(53) [0] | PANDEMIC | 640 578 90% 2546 1.00 [0.99 1.01] 0.41
+damage 1270065 Vicious Brambles | Player | 12000 2000(3) [0] | ROLLING | 508 0 0% 1999 -
+damage 164812 Moonfire | Player | 18000 2000(3) [0] | SPELLHASTE,PANDEMIC | 501 444 89% 1432 1.01 [0.92 1.09] 0.45
+heal 382024 Earthliving Weapon | Player | 6000 2000(8) [0] | SPELLHASTE,PANDEMIC | 467 444 95% 1726 1.00 [0.93 1.07] 0.26
+heal 1287665 Rune of Lingering | Player | 8000 1000(8) [0] |  | 438 0 0% 1000 -
+damage 469882 Refining Fire | Player | 5000 1000(3) [0] | ROLLING,PANDEMIC | 434 0 0% 999 -
+damage 1287955 Rune of Void-Tainted Shell | Player | 10000 1000(3) [0] |  | 429 2 0% 1001 1.06 [1.06 1.07] 1.00
+damage 426593 Goremaw's Bite | Player | 14000 2000(3) [0] | SPELLHASTE | 398 371 93% 1560 1.01 [0.97 1.05] 0.52
+damage 1238439 Razor Dive | NPC | 10000 1000(3) [0] | INITIAL | 382 10 3% 1000 1.02 [1.00 1.05] 0.65
+damage 458169 Hyperpyrexia | Player | 4000 1000(3) [0] | ROLLING | 373 3 1% 1001 1.10 [1.08 1.10] 1.00
+damage 188389 Flame Shock | Player | 18000 2000(3) [0] | SPELLHASTE,PANDEMIC | 333 216 65% 1595 1.00 [0.79 1.35] 0.45
+damage 390181 Soulscar | Player | 6000 2000(3) [0] | ROLLING | 325 0 0% 2001 -
+damage 459560 Laceration | Player | 6000 1000(3) [0] | ROLLING | 317 1 0% 1001 1.09 [1.09 1.09] 1.00
+damage 1292919 Coalescence | Player | 8000 1000(3) [0] | ROLLING | 314 4 1% 999 1.12 [1.07 1.20] 1.00
+heal 52042 Healing Stream Totem | Pet | 0  [] |  | 279 63 23% 1509 0.91 [0.69 1.51] 0.35
+damage 450763 Aspect of Harmony | Player | 8000 1000(3) [0] | ROLLING | 276 1 0% 1000 1.06 [1.06 1.06] 1.00
+damage 1235125 Hearty Bellow | NPC | 10000 1000(3) [0] |  | 260 5 2% 1002 1.07 [1.07 1.07] 1.00
+damage 431414 Sun Sear | Player | 4000 1000(3) [0] | INITIAL,SPELLHASTE | 231 202 87% 740 0.99 [0.84 1.05] 0.37
+damage 155722 Rake | Player | 15000 3000(3) [0] | SPELLHASTE,PANDEMIC | 222 204 92% 1818 0.99 [0.74 1.08] 0.37
+damage 1244079 Frantic Frenzy | Player | 6000 2000(3) [0] | SPELLHASTE,ROLLING | 218 208 95% 1097 1.01 [0.85 1.07] 0.37
+heal 61295 Riptide | Player | 18000 3000(8) [0] | SPELLHASTE,PANDEMIC | 217 182 84% 2591 1.00 [0.92 1.09] 0.66
+damage 1270292 Lunar Beam | Player | 8000 1000(3) [0] |  | 207 1 0% 1000 1.05 [1.05 1.05] 1.00
+heal 1267745 Stormstream Totem | Pet | 0  [] |  | 203 51 25% 1484 0.91 [0.85 1.10] 0.36
+heal 1265145 Refreshing Drink | Player | 8000 1000(8) [0] |  | 189 0 0% 1000 -
+damage 471999 Rend Flesh | Pet | 10000 1000(3) [0] | SPELLHASTE | 183 169 92% 793 1.02 [0.97 1.35] 0.51
+damage 1079 Rip | Player | 4000 2000(3) [0] | SPELLHASTE,PANDEMIC | 172 164 95% 1207 0.99 [0.76 1.14] 0.43
+damage 441812 Dreadful Wound | Player | 6000 2000(3) [0] | PANDEMIC | 172 149 87% 2000 1.00 [0.55 1.11] 0.50
+damage 1234681 Ravenous Bellow | NPC | 10000 1000(3) [0] |  | 160 0 0% 998 -
+damage 370969 The Hunt | Player | 6000 2000(3) [0] | SPELLHASTE | 157 152 97% 1258 1.01 [0.95 1.10] 0.56
+damage 321538 Bloodshed | Pet | 12000 1000(3) [0] |  | 156 8 5% 999 1.07 [1.06 1.09] 1.00
+damage 192090 Thrash | Player | 15000 3000(3) [0] | SPELLHASTE,PANDEMIC | 153 139 91% 2252 1.00 [0.81 1.34] 0.43
+damage 1292299 Seriously Sharp Seashell | Player | 12000 1000(3) 1000(23) [0, 0] |  | 149 2 1% 999 1.05 [1.05 1.06] 1.00
+damage 1256676 Catastrophe | Player | 8000 2000(3) [0] | ROLLING | 149 0 0% 2002 -
+damage 1253836 Sanctified Armaments | Player | 6000 1000(3) [0] | ROLLING | 143 1 1% 999 1.07 [1.07 1.07] 1.00
+damage 1297091 Withering Grasp | Pet | 3000 1000(3) [0] | ROLLING | 137 0 0% 1000 -
+damage 1234846 Toxic Spores | NPC | 12000 2000(3) [0] | INITIAL | 127 39 31% 1999 1.00 [0.99 1.01] 0.55
+damage 388539 Rend | Player | 15000 3000(3) [0] | SPELLHASTE,PANDEMIC | 120 103 86% 2252 1.00 [0.83 1.26] 0.59
+damage 1280213 Fungal Growth | Player | 10000 2000(3) [0] | ROLLING | 112 0 0% 1999 -
+damage 1309786 Refraction | Player | -1 1000(3) [999] |  | 111 0 0% 1000 -
+damage 403695 Truth's Wake | Player | 9000 3000(3) [0] | SPELLHASTE,PANDEMIC | 108 101 94% 2204 0.99 [0.53 1.02] 0.61
+damage 1309964 Harsh Winter | NPC | -1 2000(3) [1999] |  | 107 0 0% 2000 -
+damage 191587 Virulent Plague | Player | 24000 3000(3) [0] |  | 86 2 2% 1462 0.75 [0.54 0.95] 0.31
+damage 387846 Fel Armor | Player | -1 500(3) [499] | PANDEMIC | 83 6 7% 500 1.07 [1.06 1.07] 1.00
+damage 327093 Pestilence | Player | 6000 1000(3) [0] |  | 76 44 58% 996 0.93 [0.52 1.05] 0.42
+damage 1245654 Burning Blades | Player | 6000 2000(3) [0] | ROLLING | 75 0 0% 1998 -
+damage 1235549 Glacial Torment | NPC | 16000 2000(3) [0] | INITIAL | 69 1 1% 2002 31.47 [31.47 31.47] 1.00
+damage 155158 Meteor Burn | Player | 4000 500(3) [0] | INITIAL,PANDEMIC | 68 0 0% 505 -
+damage 1252825 Harsh Winds | Player | -1 1000(3) [999] |  | 67 0 0% 999 -
+damage 14914 Holy Fire | Player | 7000 1000(3) [0] | SPELLHASTE,PANDEMIC | 67 65 97% 845 0.97 [0.53 1.02] 0.32
+damage 431380 Dawnlight | Player | 8000 2000(3) [0] | INITIAL,SPELLHASTE | 60 58 97% 1476 1.01 [0.97 1.08] 0.41
+damage 124255 Stagger | Player | -1 500(3) [499] | PANDEMIC | 59 4 7% 499 1.07 [1.06 1.18] 1.00
+heal 48438 Wild Growth | Player | 7000 1000(8) [0] | SPELLHASTE,PANDEMIC | 58 54 93% 609 0.89 [0.86 0.91] 0.51
+damage 1252389 Prismatic Focusing Iris | Player | 4000 1000(3) [0] |  | 57 0 0% 998 -
+heal 8936 Regrowth | Player | 6000 2000(8) [0] | SPELLHASTE,PANDEMIC | 54 50 93% 1433 1.04 [0.98 1.12] 0.25
+damage 439531 Bloodseeker Vines | Player | 6000 2000(3) [0] |  | 53 24 45% 2001 1.01 [0.99 1.03] 0.43
+damage 1241464 Glacial Tomb | NPC | -1 2000(3) [1999] |  | 49 2 4% 1999 9.36 [8.51 10.21] 1.03
+damage 1271863 Unseen Slash | Player | 6000 2000(3) [0] | ROLLING | 49 0 0% 1602 -
+heal 22842 Frenzied Regeneration | Player | 3000 1000(20) [0] | INITIAL | 47 0 0% 1001 -
+damage 217200 Barbed Shot | Player | 12000 2000(3) [0] | INITIAL,ROLLING | 46 12 26% 1998 1.05 [0.99 1.70] 0.52
+damage 269576 Master Marksman | Player | 6000 2000(3) [0] | ROLLING | 45 0 0% 1998 -
+damage 274838 Feral Frenzy | Player | 6000 2000(3) [0] | SPELLHASTE,ROLLING | 44 42 95% 1450 0.98 [0.91 1.03] 0.25
+damage 118297 Immolate | Pet | 21000 3000(3) [0] | SPELLHASTE,PANDEMIC | 44 41 93% 2083 1.01 [1.00 1.95] 0.53
+heal 77489 Echo of Light | Player | 4000 2000(8) [0] | ROLLING | 42 0 0% 2000 -
+damage 1246168 The Hunt | Player | 6000 2000(3) [0] | SPELLHASTE | 41 39 95% 1384 0.99 [0.94 1.08] 0.34
+damage 123725 Breath of Fire | Player | 12000 2000(3) [0] | PANDEMIC | 39 15 38% 2000 0.93 [0.52 1.01] 0.42
+damage 212431 Explosive Shot | Player | 3000 1000(3) [0] | ROLLING | 39 0 0% 1000 -
+damage 589 Shadow Word: Pain | Player | 16000 2000(3) [0] | SPELLHASTE,PANDEMIC | 38 33 87% 1180 1.00 [0.95 1.02] 0.68
+damage 1263250 Astral Smolder | Player | 8000 2000(3) [0] | ROLLING | 37 0 0% 1995 -
+heal 431415 Sun Sear | Player | 4000 1000(8) [0] | INITIAL,SPELLHASTE | 36 32 89% 828 1.00 [0.98 1.02] 0.77
+damage 267997 Bile Spit | Pet | 10000 2000(3) [0] |  | 36 0 0% 2002 -
+heal 425206 Boundless Moonlight | Player | 0  [] |  | 35 0 0% 1002 -
+damage 453177 Burning Blades | Player | 6000 2000(3) [0] | ROLLING | 35 0 0% 2002 -
+damage 1262887 Ignite | Player | 9000 1000(3) 1000(226) [0, 0] | ROLLING | 34 0 0% 998 -
+damage 450820 Purified Spirit | Player | 8000 2000(3) [0] |  | 30 0 0% 1998 -
+damage 453286 Set Fire to the Pain | Player | 6000 1000(3) [0] | ROLLING | 28 0 0% 1001 -
+damage 55095 Frost Fever | Player | 24000 3000(3) [0] | PANDEMIC | 27 16 59% 1713 0.94 [0.64 1.07] 0.60
+heal 439530 Symbiotic Blooms | Player | 6000 2000(8) [0] |  | 25 13 52% 1999 0.84 [0.49 1.01] 0.21
+damage 1297701 Rotten Ground | NPC | -1 1000(3) [999] |  | 23 0 0% 995 -
+damage 1300690 Bloody Rebuke | Player | 12000 3000(3) [0] | PANDEMIC | 23 14 61% 3000 0.67 [0.51 1.01] 0.50
+damage 468655 Frostfire Bolt | Player | 8000 1000(3) [0] | SPELLHASTE | 21 20 95% 758 0.97 [0.92 1.08] 0.28
+damage 164815 Sunfire | Player | 18000 2000(3) [0] | SPELLHASTE,PANDEMIC | 17 15 88% 1131 1.00 [0.94 1.15] 0.41
+damage 1240996 Dread Plague | Player | 24000 3000(3) [0] |  | 16 0 0% 1460 -
+damage 383346 Expurgation | Player | 9000 3000(3) [0] | SPELLHASTE,ROLLING,PANDEMIC | 16 9 56% 2228 0.99 [0.89 1.00] 0.09
+damage 391191 Burning Wound | Player | 15000 3000(3) [0] | PANDEMIC | 16 3 19% 2996 0.90 [0.76 1.03] 0.60
+damage 155625 Moonfire | Player | 18000 2000(3) [0] | SPELLHASTE,PANDEMIC | 15 13 87% 1335 1.01 [0.97 1.02] 0.33
+heal 139 Renew | Player | 15000 3000(8) [0] | INITIAL,SPELLHASTE,PANDEMIC | 13 9 69% 2190 1.01 [0.97 1.03] 0.41
+damage 111400 Burning Rush | Player | -1 1000(89) [999] | PANDEMIC | 13 0 0% 999 -
+heal 426605 Slice and Dice | Player | -1 3000(20) [2999] |  | 12 0 0% 3000 -

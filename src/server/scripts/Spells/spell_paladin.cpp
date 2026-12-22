@@ -1946,7 +1946,7 @@ class spell_pal_golden_path : public AuraScript
     }
 };
 
-// 377129 - Golden Path
+// 377129 - Golden Path: "heals you and $377128s2 allies within it"
 class spell_pal_golden_path_target_selector : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4005,6 +4005,29 @@ class spell_pal_glory_of_the_vanguard : public AuraScript
     {
         OnEffectProc += AuraEffectProcFn(spell_pal_glory_of_the_vanguard::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_glory_of_the_vanguard::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 389539 - Sentinel: 15 stacks of maximum health and damage reduction, one lost a second once EFFECT_13 ms have passed
+class spell_pal_sentinel : public AuraScript
+{
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        SetStackAmount(uint8(GetSpellInfo()->StackAmount));
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        if (AuraEffect const* delay = GetEffect(EFFECT_13))
+            if (SpellEffectValue(aurEff->GetTickNumber()) * aurEff->GetPeriod() > delay->GetAmount() && GetStackAmount() > 1)
+                ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_sentinel::HandleApply, EFFECT_11, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_sentinel::HandlePeriodic, EFFECT_9, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
     }
 };
 
@@ -6448,6 +6471,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_glory_of_the_vanguard_blaze);
     RegisterSpellScript(spell_pal_sanctification_buff);
     RegisterSpellScript(spell_pal_selfless_healer);
+    RegisterSpellScript(spell_pal_sentinel);
     RegisterSpellScript(spell_pal_shield_of_the_righteous);
     RegisterSpellScript(spell_pal_holy_shield_of_the_righteous);
     RegisterSpellScript(spell_pal_shield_of_vengeance);

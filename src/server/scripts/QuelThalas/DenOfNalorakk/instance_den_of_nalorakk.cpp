@@ -129,6 +129,10 @@ constexpr uint32 WINDS_PERIOD_MS = 50000;
 constexpr uint32 WINDS_BEGIN_MS  = 4000;
 constexpr uint32 WINDS_END_MS    = 14000;
 constexpr uint32 WINDS_TICK_MS   = 250;
+// Reported as Nalorakk's time to attackable while Nanea's intro runs: longer than any pre-pull countdown.
+constexpr uint32 INTRO_WAIT_MS   = 60000;
+// The length of Nanea's intro lines, from a member's arrival to her first attack.
+constexpr uint32 NANEA_INTRO_MS  = 10200;
 
 // A shelter is the union of the ellipses of one order; each ellipse's area equals that of the part of the patch it
 // covers. The patches are the bright brown leaf-and-dirt ground (texture 12zam_grass03, FileDataID 5888025) of the
@@ -154,6 +158,10 @@ constexpr ShelterPatch ShelterPatches[] =
     { 4488.1f, -5344.6f,  3.6f,  3.5f, 7 },
     { 4539.8f, -5375.1f, 16.9f,  6.5f, 8 }
 };
+
+// The Winter Squall's Harsh Winter ring (areatrigger 44242, created by SPELL_HARSH_WINTER) is a shelter while it fights.
+constexpr float HARSH_WINTER_RADIUS = 10.0f;
+constexpr uint32 HARSH_WINTER_ORDER = 9;              // after the last patch of the path
 
 bool IsOnShelter(Position const& pos)
 {
@@ -372,6 +380,8 @@ public:
                     return _nalorakkTrial;
                 case DATA_URNS_DONE:
                     return _urnsDone;
+                case DATA_OFFERINGS_HELD:
+                    return _offeringsGathered > _urnsPlaced.size() ? _offeringsGathered - uint32(_urnsPlaced.size()) : 0;
                 default:
                     return 0;
             }
@@ -425,11 +435,12 @@ public:
             }
         }
 
-        // Offerings Acquired 6/6: the six Food Offering urns appear (a manual spawn group). Done again for an instance
-        // loaded at 6/6 with the urns not done, which gets a fresh set (urn progress is not persisted).
+        // The first offering: the six Food Offering urns appear (a manual spawn group). Each takes one gathered offering, so
+        // they are filled while the last offerings are still gathered. Done again for an instance loaded with offerings and
+        // the urns not done, which gets a fresh set (urn progress is not persisted).
         void ArmUrns(char const* why)
         {
-            if (_urnsDone || _offeringsGathered < OFFERINGS_REQUIRED || _urnsArmed)
+            if (_urnsDone || !_offeringsGathered || _urnsArmed)
                 return;
 
             _urnsArmed = true;
@@ -524,6 +535,8 @@ public:
             TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: offering from spawn {} gathered, Offerings Acquired: {}/{} (world state {})",
                 spawnId, count, uint32(OFFERINGS_REQUIRED), uint32(WORLD_STATE_OFFERINGS_ACQUIRED));
 
+            ArmUrns("offering gathered");
+
             Creature* hoardmonger = GetCreature(DATA_THE_HOARDMONGER);
             Creature* nanea = instance->GetCreature(_naneaWing);
             Unit* creator = nanea ? static_cast<Unit*>(nanea) : static_cast<Unit*>(hoardmonger);
@@ -542,7 +555,6 @@ public:
                 TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Offerings Acquired 6/6 - The Hoardmonger {} stays asleep and immune until the urns are eaten (immune to players {})",
                     hoardmonger->GetGUID().ToString(), hoardmonger->IsImmuneToPC() ? 1 : 0);
             }
-            ArmUrns("offerings 6/6");
             if (creator)
                 StartDenOfNalorakkConversation(CONVERSATION_NANEA_HOARDMONGER, creator, creator->GetPosition(), { nullptr });
         }
@@ -588,6 +600,7 @@ public:
                         if (Conversation* conversation = StartDenOfNalorakkConversation(CONVERSATION_NALORAKK_ARENA, zuljarra, zuljarra->GetPosition(), { zuljarra, nanea, nalorakk }))
                             if (Milliseconds const* start = conversation->GetLineStartTime(LOCALE_enUS, 85317))
                                 hostileAfter = *start;
+                    _naneaHostileAt = GameTime::GetGameTimeMS() + uint32(hostileAfter.count());
                     // She turns on the party once her line (85316) is said.
                     if (nanea)
                         nanea->m_Events.AddEventAtOffset([this]() { SetNalorakkTrial(TRIAL_NANEA_FIGHT); }, hostileAfter);
@@ -603,6 +616,7 @@ public:
                     if (nanea && nalorakk)
                         if (Conversation* conversation = StartDenOfNalorakkConversation(CONVERSATION_NANEA_DEFEATED, nalorakk, nanea->GetPosition(), { nanea, nalorakk }))
                             attackableAfter = conversation->GetLastLineEndTime(LOCALE_enUS);
+                    _nalorakkAttackableAt = GameTime::GetGameTimeMS() + uint32(attackableAfter.count());
                     if (nalorakk)
                         nalorakk->m_Events.AddEventAtOffset([nalorakk]()
                         {
@@ -634,16 +648,17 @@ public:
         // Harsh Winds and Sheltered by each player's position.
         void UpdateHarshWinds(uint32 elapsed)
         {
-            bool anyInArea = false;
+            Player* entered = nullptr;
             for (MapReference const& ref : instance->GetPlayers())
             {
                 Player* player = ref.GetSource();
                 if (player && player->IsInWorld() && player->GetAreaId() == AREA_ENDURING_WINTER)
                 {
-                    anyInArea = true;
+                    entered = player;
                     break;
                 }
             }
+            bool anyInArea = entered != nullptr;
 
             if (!_windsRunning)
             {
@@ -662,6 +677,13 @@ public:
                 _windsEmoted = false;
                 TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player entered Enduring Winter, instance {}, cycle {})",
                     GameTime::GetGameTimeMS(), instance->GetInstanceId(), _windsCycle);
+                // Nanea warns of the winds as the first player enters Enduring Winter.
+                if (!_windsWarned)
+                {
+                    _windsWarned = true;
+                    Creature* nanea = instance->GetCreature(_naneaWing);
+                    StartDenOfNalorakkConversation(CONVERSATION_NANEA_WINDS, nanea ? static_cast<Unit*>(nanea) : entered, entered->GetPosition(), { nullptr });
+                }
             }
             else
             {
@@ -705,6 +727,7 @@ public:
                 {
                     _windEligibleMs.clear();
                     _windExposedMs.clear();
+                    _windRingLogged.clear();
                     TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds begin (instance {}, cycle {})", GameTime::GetGameTimeMS(),
                         instance->GetInstanceId(), _windsCycle);
                     _windVisuals.clear();
@@ -725,28 +748,57 @@ public:
 
                 bool inArea = player->GetAreaId() == AREA_ENDURING_WINTER;
                 bool sheltered = inArea && IsOnShelter(*player);
+                // Inside The Winter Squall's Harsh Winter ring its aura stands in for the wind.
+                bool inRing = inArea && player->HasAura(SPELL_HARSH_WINTER_DAMAGE);
+                bool windReaches = windBlowing && inArea && !sheltered && !inRing && player->IsAlive();
+                if (windBlowing && inRing && _windRingLogged.insert(player->GetGUID()).second)
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} stands in the Harsh Winter ring: no Harsh Winds 1252825 (instance {}, cycle {})",
+                        GameTime::GetGameTimeMS(), player->GetName(), instance->GetInstanceId(), _windsCycle);
+
                 SetPlayerAura(player, SPELL_SHELTERED, sheltered, nullptr);
-                SetPlayerAura(player, SPELL_HARSH_WINDS, windBlowing && inArea && !sheltered && player->IsAlive(), squall);
+                SetPlayerAura(player, SPELL_HARSH_WINDS, windReaches, squall);
                 UpdateWindVisual(player, inArea);
 
-                // The wind's account: the time each alive player in the area stood in it, and how much of it out of
-                // shelter.
+                // The wind's account: the time each alive player in the area stood in it, and how much of it the wind
+                // reached the player.
                 if (windBlowing && inArea && player->IsAlive())
                 {
                     _windEligibleMs[player->GetName()] += elapsed;
-                    if (!sheltered)
+                    if (windReaches)
                         _windExposedMs[player->GetName()] += elapsed;
                 }
             }
+        }
+
+        uint32 GetBotBossAttackableInMs(Creature const* boss) const override
+        {
+            // Nanea turns on the party at the end of her intro, which a member's arrival starts.
+            if (boss->GetGUID() == _naneaArena)
+            {
+                if (_nalorakkTrial == TRIAL_NOT_STARTED)
+                    return NANEA_INTRO_MS;
+                int32 const start = _nalorakkTrial == TRIAL_INTRO ? int32(_naneaHostileAt - GameTime::GetGameTimeMS()) : 0;
+                return start > 0 ? uint32(start) : 0;
+            }
+            if (boss->GetEntry() != BOSS_NALORAKK)
+                return 0;
+            // Nanea's intro: she fights first.
+            if (_nalorakkTrial == TRIAL_INTRO)
+                return INTRO_WAIT_MS;
+            if (!_nalorakkAttackableAt)
+                return 0;
+            int32 const left = int32(_nalorakkAttackableAt - GameTime::GetGameTimeMS());
+            return left > 0 ? uint32(left) : 0;
         }
 
         // The cycle's clock and the shelter patches, read by the bot framework: the same constants and patches the
         // cycle itself applies Harsh Winds and Sheltered by.
         bool GetBotShelterState(BotShelterState& out) const override
         {
-            if (_windsEnded || !_windsRunning)
+            if (_windsEnded)
                 return false;
 
+            out.running = _windsRunning;
             out.areaId = AREA_ENDURING_WINTER;
             out.windMs = WINDS_END_MS - WINDS_BEGIN_MS;
             out.periodMs = WINDS_PERIOD_MS;
@@ -780,6 +832,17 @@ public:
                 ellipse.RadiusY = patch.ry;
                 ellipse.Order = patch.order;
             }
+            if (Creature const* squall = instance->GetCreature(_squall))
+                if (AreaTrigger const* ring = squall->IsAlive() && squall->IsInCombat() ? squall->GetAreaTrigger(SPELL_HARSH_WINTER) : nullptr)
+                {
+                    BotShelterEllipse& ellipse = out.shelters.emplace_back();
+                    ellipse.X = squall->GetPositionX();
+                    ellipse.Y = squall->GetPositionY();
+                    ellipse.RadiusX = HARSH_WINTER_RADIUS;
+                    ellipse.RadiusY = HARSH_WINTER_RADIUS;
+                    ellipse.Order = HARSH_WINTER_ORDER;
+                    ellipse.Effect = ring->GetGUID();
+                }
             return true;
         }
 
@@ -902,6 +965,12 @@ public:
                 instance->GetInstanceId());
         }
 
+        // A Magma Totem's health and damage follow the keystone level alone; the trial's Volatile Totem takes Fortified.
+        bool IsUnaffectedByKeystoneAffixes(Creature const* creature) const override
+        {
+            return creature->GetEntry() == NPC_MAGMA_TOTEM;
+        }
+
         void OnUnitDeath(Unit* unit) override
         {
             Creature* creature = unit->ToCreature();
@@ -946,6 +1015,8 @@ public:
         PersistentInstanceScriptValue<uint32> _offeringsGathered;
         PersistentInstanceScriptValue<uint32> _caveDoorOpen;
         PersistentInstanceScriptValue<uint32> _nalorakkTrial;
+        uint32 _naneaHostileAt = 0;         // game time ms Nanea's intro ends at
+        uint32 _nalorakkAttackableAt = 0;   // game time ms Nalorakk's defeated-trial conversation ends at
         PersistentInstanceScriptValue<uint32> _dreamEntered;
         PersistentInstanceScriptValue<uint32> _pyreClicked;
         PersistentInstanceScriptValue<uint32> _urnsDone;
@@ -972,6 +1043,8 @@ public:
             Position LastLogged;
         };
         std::map<ObjectGuid, WindVisual> _windVisuals;
+        std::set<ObjectGuid> _windRingLogged;           // players the current wind skips inside the Harsh Winter ring
+        bool _windsWarned = false;
         bool _windsRunning = false;
         bool _windsEmoted = false;
         bool _windBlowing = false;

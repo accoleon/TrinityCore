@@ -20,6 +20,7 @@
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
 #include "BotEventLog.h"
+#include "BotLfgMgr.h"
 #include "BotPerf.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
@@ -99,7 +100,11 @@ namespace
         return angle;
     }
 
-    /// Whether `object` sits inside the hazard's front arc. A ground hazard
+    // A target this much outside the caster's body still counts as inside it: melee members and the caster shift during the cast.
+    constexpr float ARC_BODY_MARGIN = 0.5f;
+
+    /// Whether `object` sits inside the hazard's front arc, or inside the caster's body, where an arc hits whatever the
+    /// bearing. A ground hazard
     /// (`Frontal` false) is directionless and counts everywhere.
     bool IsInsideHazard(WorldObject const* object, BotHazard::Hazard const& hazard)
     {
@@ -121,7 +126,9 @@ namespace
             delta -= float(2.0 * M_PI);
         while (delta < -float(M_PI))
             delta += float(2.0 * M_PI);
-        return std::fabs(delta) <= hazard.HalfAngle;
+        Unit const* const unit = object->ToUnit();
+        float const bodyRadius = std::max(unit ? unit->GetBoundingRadius() : 0.0f, float(MIN_MELEE_REACH)) + ARC_BODY_MARGIN;
+        return BotHazard::FrontArcHits(delta, hazard.HalfAngle, object->GetExactDist2d(hazard.Source), bodyRadius);
     }
 }
 
@@ -372,6 +379,33 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTriggerHarm(AreaTrigger* ar
     return AreaTriggerVerdict::Hazard;
 }
 
+AreaTrigger const* BotHazard::GetFightArea(Player const* bot)
+{
+    Unit const* fought = bot->GetVictim();
+    if (!fought)
+        if (Group const* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member->IsInMap(bot) && sBotLfgMgr->IsPartyTank(member))
+                {
+                    fought = member->GetVictim();
+                    break;
+                }
+    if (!fought || !fought->IsAlive() || !fought->IsInMap(bot))
+        return nullptr;
+
+    for (AreaTrigger const* const area : fought->GetInsideAreaTriggers())
+        for (AuraType const type : { SPELL_AURA_INTERFERE_ENEMY_TARGETING, SPELL_AURA_INTERFERE_ALL_TARGETING })
+            for (AuraEffect const* const effect : fought->GetAuraEffectsByType(type))
+            {
+                // An aura that interferes with enemies' targeting only does not refuse its caster's friends.
+                Unit const* const caster = effect->GetCaster();
+                if (effect->GetCasterGUID() == area->GetCasterGuid()
+                    && (type == SPELL_AURA_INTERFERE_ALL_TARGETING || !caster || !bot->IsFriendlyTo(caster)))
+                    return area;
+            }
+    return nullptr;
+}
+
 bool BotHazard::GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngle)
 {
     if (!caster)
@@ -440,7 +474,7 @@ void BotHazard::LoadCreatureRows()
 {
     g_creatureReach.clear();
     g_creatureCharge.clear();
-    if (QueryResult result = CharacterDatabase.Query("SELECT entry, reach, still_only FROM bot_hazard_creature_reach"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT entry, reach, still_only, from_centre FROM bot_hazard_creature_reach"))
     {
         do
         {
@@ -449,6 +483,7 @@ void BotHazard::LoadCreatureRows()
             row.Entry = fields[0].GetUInt32();
             row.Reach = fields[1].GetFloat();
             row.StillOnly = fields[2].GetUInt8() != 0;
+            row.FromCentre = fields[3].GetUInt8() != 0;
             if (row.Reach <= 0.0f)
             {
                 TC_LOG_ERROR("bots", "bot_hazard_creature_reach: entry {} has reach {}, row skipped", row.Entry, row.Reach);
@@ -503,6 +538,11 @@ void BotHazard::LoadCreatureRows()
         uint32(g_creatureCharge.size()), uint32(g_bossArena.size()));
     BotEvent("Debug", "startup", "hazard_creature_load").By("framework").UInt("reach_rows", uint32(g_creatureReach.size()))
         .UInt("charge_rows", uint32(g_creatureCharge.size())).Emit();
+}
+
+float BotHazard::CreatureReachRow::CentreYd(Unit const* creature, Unit const* bot) const
+{
+    return Reach + bot->GetCombatReach() + (FromCentre ? 0.0f : creature->GetCombatReach());
 }
 
 BotHazard::CreatureReachRow const* BotHazard::GetCreatureReach(uint32 entry)
@@ -560,11 +600,14 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQu
     // ones; when every bearing is covered, the next blockers double the largest groups.
     std::vector<bool> covered(bearings.size(), false);
     std::vector<std::pair<float, uint32>> waits;   // (bearing, covers)
+    bool const hasFirst = std::any_of(blockers.begin(), blockers.end(), [](ChargeBlocker const& blocker) { return blocker.First; });
     while (waits.size() < blockers.size())
     {
         int32 best = -1;
         uint32 bestCount = 0;
         bool const allCovered = std::all_of(covered.begin(), covered.end(), [](bool c) { return c; });
+        if (allCovered && hasFirst)
+            break;
         for (uint32 i = 0; i < bearings.size(); ++i)
         {
             uint32 count = 0;
@@ -622,18 +665,18 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQu
         return bestScore < std::numeric_limits<float>::max();
     };
 
-    // Blockers to spots: repeatedly the closest free pair.
+    // Blockers to spots: a `First` blocker to the first spot, which covers the most; then repeatedly the closest free pair.
     std::vector<bool> takenBlocker(blockers.size(), false);
     std::vector<bool> takenWait(waits.size(), false);
-    for (uint32 n = 0; n < std::min(blockers.size(), waits.size()); ++n)
+    for (uint32 n = 0; n < std::min(blockers.size(), waits.size()) + (hasFirst ? 1 : 0); ++n)
     {
         int32 bestB = -1, bestW = -1;
         float bestYd = std::numeric_limits<float>::max(), bestX = 0.0f, bestY = 0.0f;
         for (uint32 b = 0; b < blockers.size(); ++b)
         {
-            if (takenBlocker[b])
+            if (takenBlocker[b] || (hasFirst && n == 0 && !blockers[b].First))
                 continue;
-            for (uint32 w = 0; w < waits.size(); ++w)
+            for (uint32 w = 0; w < (hasFirst && n == 0 ? 1 : waits.size()); ++w)
             {
                 float x = 0.0f, y = 0.0f;
                 if (takenWait[w] || !spotFor(waits[w].first, blockers[b], x, y))
@@ -650,7 +693,11 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQu
             }
         }
         if (bestB < 0)
+        {
+            if (hasFirst && n == 0)
+                continue;
             break;
+        }
         takenBlocker[bestB] = true;
         takenWait[bestW] = true;
         ChargeAssignment assignment;
@@ -785,6 +832,7 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector
             return -1.0f;
         return entry / runner.Speed;
     };
+    bool firstPass = true;      // the `First` blockers, then the others
     for (;;)
     {
         int32 bestBlocker = -1;
@@ -793,7 +841,7 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector
         std::pair<float, float> bestSpot;
         for (uint32 b = 0; b < blockers.size(); ++b)
         {
-            if (taken[b])
+            if (taken[b] || blockers[b].First != firstPass)
                 continue;
             ChargeBlocker const& blocker = blockers[b];
             if (blocker.Speed <= 0.0f)
@@ -821,7 +869,12 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector
             }
         }
         if (bestBlocker < 0 || !bestCount)
-            break;
+        {
+            if (!firstPass)
+                break;
+            firstPass = false;
+            continue;
+        }
 
         auto const [x, y] = bestSpot;
         int32 first = -1;
@@ -1117,14 +1170,17 @@ namespace
         uint32 SpellId = 0;             // a spell-area cast row: the area spell
         uint32 TriggerSpellId = 0;      // ... and the cast in progress
         uint32 ReachEntry = 0;          // a creature reach row
+        bool Wanders = false;           // a reach row that counts while the creature moves, and it is after nobody
         uint32 AuraSpellId = 0;         // a periodic-trigger aura on the creature: the aura
         uint32 AuraTriggerSpellId = 0;  // ... and the harmful spell it fires
         bool HasPoint = false;          // a cast_spots row: the area lands at (X, Y), not around Source
         float X = 0.0f;
         float Y = 0.0f;
         uint32 Spot = 0;
+        bool FromCentre = false;        // Hazard::FromCentre
         ObjectGuid Exempt;              // a pending impact's own target: no hazard for it
         int64 LandsAtMs = 0;            // a pending impact: when it lands
+        int64 StrikesAtMs = 0;          // Hazard::StrikesAtMs
         bool HasToward = false;         // ... and the point its escape goes toward
         float TowardX = 0.0f;
         float TowardY = 0.0f;
@@ -1338,7 +1394,15 @@ namespace
             uint32 harmfulSpellId = 0;
             BotHazard::AreaTriggerVerdict const verdict = BotHazard::ClassifyAreaTriggerHarm(areaTrigger, reference, radius, harmfulSpellId);
             if (verdict == BotHazard::AreaTriggerVerdict::Hazard || verdict == BotHazard::AreaTriggerVerdict::ScriptedHazard)
+            {
+                // A cylinder or a disk holds a unit's own position (`AreaTrigger::SearchUnitInCylinder`), a sphere its body too:
+                // every reader adds the bot's combat reach to the radius, so a player's reach comes off here.
+                AreaTriggerCreateProperties const* const properties = areaTrigger->GetCreateProperties();
+                if (properties && (std::holds_alternative<AreaTriggerShapeInfo::Cylinder>(properties->Shape.Data)
+                    || std::holds_alternative<AreaTriggerShapeInfo::Disk>(properties->Shape.Data)))
+                    radius = std::max(0.1f, radius - DEFAULT_PLAYER_COMBAT_REACH);
                 scan.Triggers.push_back({ areaTrigger, radius, harmfulSpellId });
+            }
         }
 
         // 3) Creatures carrying a harmful periodic-trigger aura (a fire that is a creature rather than a
@@ -1380,8 +1444,13 @@ namespace
             if (!g_castAreas.empty())
                 if (Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL))
                     if (auto const row = g_castAreas.find(cast->GetSpellInfo()->Id); row != g_castAreas.end())
-                        scan.Creatures.push_back({ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
-                            row->second.AreaSpellId, row->second.TriggerSpellId });
+                    {
+                        SharedCreatureHazard hazard{ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
+                            row->second.AreaSpellId, row->second.TriggerSpellId };
+                        // The area's target search adds the target's combat reach to the radius, never the caster's.
+                        hazard.FromCentre = true;
+                        scan.Creatures.push_back(hazard);
+                    }
 
             // A cast that ends in a line from the caster toward the cast's target (a `bot_hazard_spell_area` cast_line row):
             // a front shape along that bearing for as long as the cast is in progress.
@@ -1413,7 +1482,12 @@ namespace
             if (!g_creatureReach.empty())
                 if (auto const row = g_creatureReach.find(creature->GetEntry()); row != g_creatureReach.end())
                     if (!row->second.StillOnly || creature->movespline->Finalized())
-                        scan.Creatures.push_back({ creature, row->second.Reach, 0, 0, row->second.Entry });
+                    {
+                        SharedCreatureHazard hazard{ creature, row->second.Reach, 0, 0, row->second.Entry };
+                        hazard.FromCentre = row->second.FromCentre;
+                        hazard.Wanders = !row->second.StillOnly && !creature->GetVictim();
+                        scan.Creatures.push_back(hazard);
+                    }
 
             float coneRadius = 0.0f;
             float halfAngle = 0.0f;
@@ -1437,6 +1511,8 @@ namespace
                 Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
                 if (!caster)
                     continue;
+                Spell const* const cast = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                int64 const strikesAtMs = cast && cast->m_castId == entry.CastId ? now + std::max(cast->GetTimer(), 0) : 0;
                 for (SpotCast::Point const& point : entry.Points)
                     if (centre->GetExactDist2d(point.X, point.Y) <= range + entry.Radius)
                     {
@@ -1445,6 +1521,7 @@ namespace
                         hazard.X = point.X;
                         hazard.Y = point.Y;
                         hazard.Spot = point.Spot;
+                        hazard.StrikesAtMs = strikesAtMs;
                         scan.Creatures.push_back(hazard);
                     }
             }
@@ -1494,6 +1571,7 @@ namespace
                 hazard.Spot = entry.Spot;
                 hazard.Exempt = entry.Exempt;
                 hazard.LandsAtMs = entry.LandsAtMs;
+                hazard.StrikesAtMs = entry.LandsAtMs;
                 hazard.HasToward = entry.HasToward;
                 hazard.TowardX = entry.TowardX;
                 hazard.TowardY = entry.TowardY;
@@ -1527,6 +1605,25 @@ namespace
         hazard.MoveLeftYd = left;
     }
 
+    /// A creature with a reach row that wanders: its line of travel to its spline's end, so a bot steps out of its way before
+    /// it arrives. One with a victim comes for that victim wherever it stands.
+    void SetWanderPath(WorldObject const* source, BotHazard::Hazard& hazard)
+    {
+        Creature const* const creature = source ? source->ToCreature() : nullptr;
+        if (!creature || creature->GetVictim() || creature->movespline->Finalized())
+            return;
+        G3D::Vector3 const& end = creature->movespline->FinalDestination();
+        BotHazard::TravelLine const line = BotHazard::TravelTo(creature->GetPositionX(), creature->GetPositionY(), end.x, end.y);
+        if (!line.Moving)
+            return;
+        hazard.Moving = true;
+        hazard.MoveDirX = line.DirX;
+        hazard.MoveDirY = line.DirY;
+        hazard.MoveLeftYd = line.LeftYd;
+        hazard.MoveSpeed = creature->movespline->Velocity();
+        hazard.AheadMs = BotHazard::MOVING_CREATURE_AHEAD_MS;
+    }
+
     /// `outsideTriggers` keeps a trigger the bot is not inside, flagged, as a shape to avoid.
     void ApplyToBot(Player* bot, SharedScan const& scan, float range, bool outsideTriggers, std::vector<BotHazard::Hazard>& hazards)
     {
@@ -1540,9 +1637,10 @@ namespace
             if (near(hazard.Source))
                 hazards.push_back(hazard);
 
+        AreaTrigger const* const fightArea = scan.Triggers.empty() ? nullptr : BotHazard::GetFightArea(bot);
         for (SharedTrigger const& trigger : scan.Triggers)
         {
-            if (!near(trigger.Trigger))
+            if (!near(trigger.Trigger) || trigger.Trigger == fightArea)
                 continue;
 
             // An area trigger attached to a unit (an aura's areatrigger) moves with it. Its bearer cannot step out
@@ -1580,10 +1678,15 @@ namespace
                 hazard.PointX = creature.X;
                 hazard.PointY = creature.Y;
                 hazard.Spot = creature.Spot;
+                hazard.FromCentre = creature.FromCentre;
                 hazard.LandsAtMs = creature.LandsAtMs;
+                hazard.StrikesAtMs = creature.StrikesAtMs;
                 hazard.HasToward = creature.HasToward;
                 hazard.TowardX = creature.TowardX;
                 hazard.TowardY = creature.TowardY;
+                hazard.Wanders = creature.Wanders;
+                if (hazard.Wanders)
+                    SetWanderPath(creature.Source, hazard);
                 hazards.push_back(hazard);
             }
 
@@ -1733,6 +1836,12 @@ bool BotHazard::Hazard::SameAs(ObjectGuid const& source, uint32 spot) const
     return Source && Source->GetGUID() == source && Spot == spot;
 }
 
+float BotHazard::Hazard::SourceReach() const
+{
+    Unit const* const unit = Source && !HasPoint && !FromCentre ? Source->ToUnit() : nullptr;
+    return unit ? unit->GetCombatReach() : 0.0f;
+}
+
 void BotHazard::GetCentre(Hazard const& hazard, float& x, float& y)
 {
     if (hazard.HasPoint || !hazard.Source)
@@ -1745,10 +1854,46 @@ void BotHazard::GetCentre(Hazard const& hazard, float& x, float& y)
     y = hazard.Source->GetPositionY();
 }
 
+BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazard)
+{
+    BotHazard::EscapeShape shape;
+    BotHazard::GetCentre(hazard, shape.X, shape.Y);
+    // A front arc hits a target within its radius plus the target's own combat reach of the caster's centre
+    // (`WorldObjectSpellConeTargetCheck` -> `WorldObject::IsInRange2d`): the caster's reach is not counted.
+    shape.Radius = hazard.Radius + bot->GetCombatReach() + (hazard.Frontal ? 0.0f : hazard.SourceReach());
+    shape.Frontal = hazard.Frontal;
+    shape.HalfAngle = hazard.HalfAngle;
+    shape.Facing = hazard.Facing;
+    if (hazard.ReachEntry)
+        shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
+    if (hazard.HalfWidth > 0.0f)
+    {
+        // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.
+        shape.HalfWidth = hazard.HalfWidth + bot->GetCombatReach();
+        shape.Radius = hazard.Radius + bot->GetCombatReach();
+    }
+    else if (hazard.Moving)
+    {
+        // A moving effect covers the ground ahead of it: a line from just behind it to where it is in
+        // MOVING_PATH_HORIZON_MS, as wide as it is, so no spot is chosen in its way.
+        float const width = hazard.Radius + bot->GetCombatReach();
+        float const ahead = std::min(hazard.MoveLeftYd, hazard.MoveSpeed * float(BotHazard::MOVING_PATH_HORIZON_MS) / 1000.0f);
+        shape.X -= hazard.MoveDirX * width;
+        shape.Y -= hazard.MoveDirY * width;
+        shape.Frontal = true;
+        shape.Facing = std::atan2(hazard.MoveDirY, hazard.MoveDirX);
+        shape.HalfWidth = width;
+        shape.Radius = ahead + 2.0f * width;
+    }
+    return shape;
+}
+
 float BotHazard::GetHazardDistance(Player* bot, Hazard const& hazard)
 {
     if (hazard.HasPoint)
         return std::max(0.0f, bot->GetExactDist2d(hazard.PointX, hazard.PointY) - bot->GetCombatReach());
+    if (hazard.FromCentre)
+        return std::max(0.0f, bot->GetExactDist2d(hazard.Source) - bot->GetCombatReach());
     return bot->GetDistance(hazard.Source);
 }
 
@@ -1764,7 +1909,8 @@ BotHazard::Hazard const* BotHazard::Worst(Player* bot, std::vector<Hazard> const
 
         // A front arc keeps its own reach (MARGIN) whatever tighter margin a ground effect gets.
         float const distance = GetHazardDistance(bot, hazard);
-        if (distance > hazard.Radius + (hazard.Frontal ? std::max(margin, MARGIN) : margin))
+        if (distance > hazard.Radius + (hazard.Frontal ? std::max(margin, MARGIN) : margin)
+            && !(hazard.AheadMs && InMovingPath(hazard, bot->GetPositionX(), bot->GetPositionY(), bot->GetCombatReach() + margin, hazard.AheadMs)))
             continue;
 
         float const thisClearance = distance - hazard.Radius;
@@ -1790,7 +1936,8 @@ bool BotHazard::StillThreatens(Player* bot, Hazard const& hazard, float margin)
 
     // A moving effect the bot stepped out of the front of reaches it again: the manoeuvre lasts while the bot is in its way.
     if (hazard.Moving)
-        return InMovingPath(hazard, bot->GetPositionX(), bot->GetPositionY(), bot->GetCombatReach() + margin, MOVING_PATH_HORIZON_MS);
+        return InMovingPath(hazard, bot->GetPositionX(), bot->GetPositionY(), bot->GetCombatReach() + margin,
+            hazard.AheadMs ? hazard.AheadMs + MOVING_CREATURE_KEEP_MS : MOVING_PATH_HORIZON_MS);
 
     return GetHazardDistance(bot, hazard) <= hazard.Radius + margin;
 }
@@ -1801,11 +1948,62 @@ bool BotHazard::InMovingPath(Hazard const& hazard, float x, float y, float reach
         return false;
     float const dx = x - hazard.Source->GetPositionX();
     float const dy = y - hazard.Source->GetPositionY();
-    float const along = dx * hazard.MoveDirX + dy * hazard.MoveDirY;
-    float const across = -dx * hazard.MoveDirY + dy * hazard.MoveDirX;
-    float const width = hazard.Radius + reach;
-    float const ahead = std::min(hazard.MoveLeftYd, hazard.MoveSpeed * float(horizonMs) / 1000.0f);
-    return along >= -width && along <= ahead + width && std::fabs(across) <= width;
+    return OnTravelLine({ true, hazard.MoveDirX, hazard.MoveDirY, hazard.MoveLeftYd }, hazard.MoveSpeed, dx, dy, hazard.Radius + reach, horizonMs);
+}
+
+bool BotHazard::WalkMeetsWanderer(Player const* bot, std::vector<Hazard> const& hazards, float x, float y, WorldObject const* except, float speed)
+{
+    for (Hazard const& hazard : hazards)
+        if (hazard.Wanders && hazard.Source && hazard.Source != except
+            && WalkMeets({ hazard.Moving, hazard.MoveDirX, hazard.MoveDirY, hazard.MoveLeftYd }, hazard.MoveSpeed,
+                hazard.Source->GetPositionX(), hazard.Source->GetPositionY(), bot->GetPositionX(), bot->GetPositionY(), x, y,
+                speed > 0.0f ? speed : bot->GetSpeed(MOVE_RUN), hazard.Radius + bot->GetCombatReach() + COMBAT_TRIGGER_MARGIN))
+            return true;
+    int64 const now = int64(GameTime::GetGameTimeMS());
+    for (Hazard const& hazard : hazards)
+        if (hazard.StrikesAtMs > now && hazard.HasPoint && !hazard.HasToward && !hazard.Frontal && hazard.HalfWidth <= 0.0f
+            && WalkMeetsImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach(), float(hazard.StrikesAtMs - now) / 1000.0f,
+                bot->GetPositionX(), bot->GetPositionY(), x, y, speed > 0.0f ? speed : bot->GetSpeed(MOVE_RUN)))
+            return true;
+    return false;
+}
+
+bool BotHazard::WalkMeetsImpact(float centreX, float centreY, float radius, float landsInSec, float fromX, float fromY, float toX, float toY, float speed)
+{
+    // A bot inside it is held to no more than not going deeper: every way out starts there.
+    constexpr float DeeperYd = 0.5f;
+    float const walkYd = std::hypot(toX - fromX, toY - fromY);
+    float const share = walkYd > 0.01f ? std::min(1.0f, speed * landsInSec / walkYd) : 1.0f;
+    float const atLanding = std::hypot(fromX + (toX - fromX) * share - centreX, fromY + (toY - fromY) * share - centreY);
+    return atLanding < radius && atLanding < std::hypot(fromX - centreX, fromY - centreY) - DeeperYd;
+}
+
+bool BotHazard::ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except)
+{
+    constexpr float ChargeSpeedYd = 25.0f;
+    return bot->IsInCombat() && WalkMeetsWanderer(bot, CollectShared(bot, SEARCH_RANGE), x, y, except, ChargeSpeedYd);
+}
+
+bool BotHazard::IsCastArea(Hazard const& hazard)
+{
+    return hazard.TriggerSpellId && !hazard.Frontal && !hazard.HasPoint && hazard.Source && hazard.Source->ToCreature();
+}
+
+bool BotHazard::LandsInCastArea(Player* bot, float x, float y)
+{
+    if (!bot->IsInCombat())
+        return false;
+    for (Hazard const& hazard : CollectShared(bot, SEARCH_RANGE))
+    {
+        if (!IsCastArea(hazard))
+            continue;
+        float centreX = 0.0f;
+        float centreY = 0.0f;
+        GetCentre(hazard, centreX, centreY);
+        if (std::hypot(x - centreX, y - centreY) < hazard.Radius + bot->GetCombatReach() + hazard.SourceReach() + COMBAT_TRIGGER_MARGIN)
+            return true;
+    }
+    return false;
 }
 
 bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y)
@@ -1820,10 +2018,9 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
     float dy = bot->GetPositionY() - sourceY;
     float distance = std::sqrt(dx * dx + dy * dy);
 
-    // A front arc: slide around the caster to the near edge of the arc, at the
-    // distance the bot already stands at. Staying inside the radius is safe -
-    // only the angle is dangerous - so this repositions beside or behind the
-    // caster instead of kiting out of the fight.
+    // A front arc: walk square to the arc's near side edge and just past it. Staying inside the radius is safe -
+    // only the angle is dangerous - so this repositions beside the caster, nearer to it, instead of
+    // kiting out of the fight.
     // A line: step sideways out of it, to the nearer side, CONE_MIN_DISTANCE past its edge.
     if (hazard.Frontal && hazard.HalfWidth > 0.0f)
     {
@@ -1851,11 +2048,11 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
             delta += float(2.0 * M_PI);
 
         float const side = delta >= 0.0f ? 1.0f : -1.0f;
-        float const escapeAngle = hazard.Facing + side * (hazard.HalfAngle + CONE_MARGIN);
-        float const escapeDistance = std::max(distance, CONE_MIN_DISTANCE);
+        float const edge = hazard.Facing + side * hazard.HalfAngle;
+        ConeExit const exit = NearestConeExit(distance, std::fabs(delta), hazard.HalfAngle, margin + 1.0f);
 
-        x = sourceX + std::cos(escapeAngle) * escapeDistance;
-        y = sourceY + std::sin(escapeAngle) * escapeDistance;
+        x = sourceX + std::cos(edge) * exit.Along - std::sin(edge) * side * exit.Across;
+        y = sourceY + std::sin(edge) * exit.Along + std::cos(edge) * side * exit.Across;
         return true;
     }
 
@@ -1894,6 +2091,7 @@ char const* BotHazard::GetEscapeKindName(EscapeKind kind)
         case EscapeKind::Straight: return "straight";
         case EscapeKind::Cone: return "cone";
         case EscapeKind::Ring: return "ring";
+        case EscapeKind::Shelter: return "shelter";
         default: break;
     }
     return "refused";
@@ -1964,6 +2162,9 @@ bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
 
 bool BotHazard::KeepsEscapePosture(EscapeQuery const& query, float x, float y)
 {
+    if (query.HasPreferDisk && std::hypot(x - query.PreferDiskX, y - query.PreferDiskY) > query.PreferDiskRadius)
+        return false;
+
     if (!query.HasVictim)
         return true;
 
@@ -2030,7 +2231,7 @@ std::vector<BotHazard::EscapeSpot> BotHazard::ChooseLeastBadSpots(EscapeQuery co
         ranked.push_back({ { score, spot.Travel }, spot });
     };
 
-    for (float const radius : { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f })
+    for (float const radius : { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f, 21.0f, 24.0f, 27.0f, 30.0f })
         for (uint32 i = 0; i < RING_ANGLES; ++i)
         {
             float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
@@ -2145,11 +2346,11 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
     }
     else
     {
-        // Out to 21 yd: a creature reach row is a 10 yd reach plus both combat reaches and the clearance.
-        radii = { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f, 21.0f };
-        if (query.TowardImpact)
-            for (float radius = 24.0f; radius <= TOWARD_IMPACT_RING_YD; radius += 3.0f)
-                radii.push_back(radius);
+        // Out to 33 yd: a field of still creatures casting their areas at once can leave no spot nearer. An impact with a
+        // point to go toward has its own reach.
+        float const outerYd = query.TowardImpact ? TOWARD_IMPACT_RING_YD : 33.0f;
+        for (float radius = 3.0f; radius <= outerYd; radius += 3.0f)
+            radii.push_back(radius);
     }
 
     for (float const radius : radii)
@@ -2163,6 +2364,95 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
     for (auto const& entry : ranked)
         choice.Safe.push_back(entry.second);
     return choice;
+}
+
+std::vector<BotHazard::ReachSpot> BotHazard::ChooseReachSpots(EscapeQuery const& query, std::vector<ReachDisk> const& pack)
+{
+    std::vector<std::pair<float, ReachSpot>> ranked;
+    auto const add = [&](EscapeQuery const& of, bool ofVictim)
+    {
+        for (EscapeSpot spot : ChooseEscapeSpot(of).Safe)
+        {
+            spot.VictimYd = query.HasVictim ? std::hypot(spot.X - query.VictimX, spot.Y - query.VictimY) : 0.0f;
+            float const rank = (WalkCrossesOtherShape(of, spot.X, spot.Y) ? 1000.0f : 0.0f) + (ofVictim ? 0.0f : 100.0f) + spot.Travel;
+            ranked.push_back({ rank, ReachSpot{ spot, ofVictim } });
+        }
+    };
+
+    EscapeQuery close = query;
+    close.Clearance = CLOSE_SPOT_CLEARANCE;
+    close.HasPrimary = false;
+    if (close.HasVictim)
+        add(close, true);
+    close.HasVictim = true;
+    close.HasPreferArc = false;
+    close.PreferMin = 0.0f;
+    for (ReachDisk const& disk : pack)
+    {
+        close.VictimX = disk.X;
+        close.VictimY = disk.Y;
+        close.HoldLimit = disk.Radius;
+        add(close, false);
+    }
+
+    std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
+    std::vector<ReachSpot> spots;
+    spots.reserve(ranked.size());
+    for (auto const& entry : ranked)
+        spots.push_back(entry.second);
+    return spots;
+}
+
+bool BotHazard::IsLastingGround(Hazard const& hazard)
+{
+    return hazard.Source && !hazard.Frontal && hazard.HalfWidth <= 0.0f
+        && (hazard.HasPoint ? hazard.LandsAtMs != 0 : hazard.Source->IsAreaTrigger() || hazard.Source->IsDynObject());
+}
+
+bool BotHazard::GroundAt(Player const* bot, std::vector<Hazard> const& hazards, float x, float y)
+{
+    return std::any_of(hazards.begin(), hazards.end(), [&](Hazard const& hazard)
+    {
+        if (!IsLastingGround(hazard))
+            return false;
+        float centreX = 0.0f;
+        float centreY = 0.0f;
+        GetCentre(hazard, centreX, centreY);
+        return std::hypot(x - centreX, y - centreY) <= hazard.Radius + bot->GetCombatReach();
+    });
+}
+
+void BotHazard::PreferSpotsInReach(EscapeQuery const& query, std::vector<EscapeSpot>& spots, std::vector<ReachDisk> const& pack, float extraYd)
+{
+    if (spots.empty() || pack.empty())
+        return;
+    float nearest = spots.front().Travel;
+    for (EscapeSpot const& spot : spots)
+        nearest = std::min(nearest, spot.Travel);
+    std::stable_partition(spots.begin(), spots.end(), [&](EscapeSpot const& spot)
+    {
+        return spot.Travel <= nearest + extraYd && std::any_of(pack.begin(), pack.end(), [&](ReachDisk const& disk)
+        {
+            return std::hypot(spot.X - disk.X, spot.Y - disk.Y) <= disk.Radius;
+        }) && EscapeWalkOutOfGround(query, spot.X, spot.Y);
+    });
+}
+
+void BotHazard::SpreadSpots(std::vector<EscapeSpot>& spots, float apartYd)
+{
+    std::vector<EscapeSpot> spread;
+    std::vector<EscapeSpot> beside;
+    spread.reserve(spots.size());
+    for (EscapeSpot const& spot : spots)
+    {
+        bool const apart = std::none_of(spread.begin(), spread.end(), [&](EscapeSpot const& other)
+        {
+            return std::hypot(spot.X - other.X, spot.Y - other.Y) < apartYd;
+        });
+        (apart ? spread : beside).push_back(spot);
+    }
+    spread.insert(spread.end(), beside.begin(), beside.end());
+    spots = std::move(spread);
 }
 
 std::string BotHazard::GetSourceName(Hazard const& hazard)

@@ -19,22 +19,153 @@
 #define TRINITYCORE_BOT_RECOVERY_RULES_H
 
 #include "Define.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <deque>
 #include <initializer_list>
 #include <vector>
 
 /// The death and wipe recovery decisions of a dungeon run (`BotRecoveryOrders`), on plain values so they are tested
-/// offline: a dead member's release or wait, the cleared route the party walked, the run-back along it, the regroup
+/// offline: the wipe latch, a dead member's release or wait, the cleared route the party walked, the run-back along it, the regroup
 /// point and the resume test.
 namespace BotRecoveryRules
 {
+    /// Milliseconds from \a from to \a to on the server's wrapping millisecond clock.
+    constexpr uint32 Since(uint32 from, uint32 to) { return to - from; }
+
+    /// Drops the deaths older than \a windowMs at \a nowMs (0 stands for 1: a stamp is never 0); no window keeps them all.
+    inline void PruneDeaths(std::deque<uint32>& deaths, uint32 nowMs, int32 windowSeconds)
+    {
+        if (windowSeconds <= 0)
+            return;
+        uint32 const windowMs = uint32(windowSeconds) * 1000u;
+        while (!deaths.empty() && Since(deaths.front(), nowMs ? nowMs : 1) > windowMs)
+            deaths.pop_front();
+    }
+
+    /// Whether the party is wiped: \a wipeDeaths members (half a raid when that is more) are dead now, or died inside the
+    /// window. A party of fewer than three never latches.
+    constexpr bool Wiped(uint32 members, uint32 deadNow, uint32 windowDeaths, int32 wipeDeaths)
+    {
+        if (wipeDeaths <= 0 || members < 3)
+            return false;
+        uint32 const half = members / 2;
+        uint32 const threshold = members > 5 && half > uint32(wipeDeaths) ? half : uint32(wipeDeaths);
+        return deadNow >= threshold || windowDeaths >= threshold;
+    }
+
+    /// Whether a wiped run ends: too long in the wipe, or too many wipes (a bound of 0 is none).
+    enum class WipeEnd : uint8 { Recovers, OutOfTime, OutOfWipes };
+    constexpr WipeEnd WipeEndOf(uint32 inWipeMs, uint32 wipes, int32 recoverySeconds, int32 maxRecoveries)
+    {
+        if (maxRecoveries > 0 && wipes > uint32(maxRecoveries))
+            return WipeEnd::OutOfWipes;
+        return recoverySeconds > 0 && inWipeMs >= uint32(recoverySeconds) * 1000u ? WipeEnd::OutOfTime : WipeEnd::Recovers;
+    }
+
+    /// Whether the recovery owns a member's movement and target: a wipe in a boss encounter disengages every member; else a
+    /// member with a run-back or regroup order, while it does not fight. \a fights is the recovery's own test, not the combat
+    /// flag: a far summon that keeps the flag up leaves the member with nothing to fight.
+    constexpr bool OwnsMember(bool wipe, bool encounter, bool ordered, bool fights)
+    {
+        return (wipe && encounter) || (ordered && !fights);
+    }
+
+    /// A creature of the wiped fight as a run-back sees it.
+    struct WipedCreature
+    {
+        bool Alive = false;
+        bool InCombat = false;
+        bool Evading = false;           // it walks home
+        bool Moving = false;
+        bool MemberNear = false;        // a living member stands within its reach
+        bool Updated = true;            // a player stands near enough that the map updates it
+    };
+
+    /// Whether the map updates a creature whose nearest player is \a playerYd away (negative: none): only what stands within the map's
+    /// visibility range \a rangeYd of a player moves. One on its way home farther off stands still, evading, until a player comes near.
+    constexpr bool MapUpdates(float playerYd, float rangeYd) { return playerYd >= 0.0f && playerYd <= rangeYd; }
+
+    /// Whether the creature still has to go home before the party runs back. One that stands in combat with no living member
+    /// near does not: its combat is with members it cannot come to (a summon that never moves), and no wait ends it. Neither does one
+    /// the map does not update: it walks on only when the party comes nearer, and is home before the party is there.
+    constexpr bool StillResets(WipedCreature const& c)
+    {
+        return c.Alive && c.Updated && (c.Evading || (c.InCombat && (c.Moving || c.MemberNear)));
+    }
+
+    /// A creature of the fight this near the revival point is on a member the moment it stands up.
+    constexpr float REVIVAL_FIGHT_YD = 50.0f;
+
+    /// Whether a creature \a pointYd from the revival point endangers a member that stands up there: a living member still fights it,
+    /// at any distance (a member that stands up joins that fight, and the creature turns to it when the last fighter dies); it still
+    /// fights or walks home within REVIVAL_FIGHT_YD; or it stands where its aggro radius \a aggroYd reaches the point. A pack that
+    /// went home does not.
+    constexpr bool ThreatensRevival(WipedCreature const& c, float pointYd, float aggroYd)
+    {
+        if (!c.Alive)
+            return false;
+        bool const fought = c.InCombat && !c.Evading && c.MemberNear;
+        return fought || (pointYd <= REVIVAL_FIGHT_YD && StillResets(c)) || (!c.Evading && pointYd <= aggroYd);
+    }
+
+    /// A member's attacker is a fight of the recovery's when it stands within \a reachYd, or comes from within twice that. One
+    /// farther off that holds the member in combat (a boss whose combat pulse took in a member at the entrance) is none: there is
+    /// nothing to fight there.
+    constexpr bool AttackerFights(float yd, bool moves, float reachYd) { return yd <= reachYd || (moves && yd <= 2.0f * reachYd); }
+
+    /// What a wipe's run-back waits for at the place the member stood up.
+    enum class RunBackWait : uint8 { None, MembersFight, PackResets, EncounterEnds, MembersDown };
+    inline char const* RunBackWaitName(RunBackWait wait)
+    {
+        switch (wait)
+        {
+            case RunBackWait::None:          return "none";
+            case RunBackWait::MembersFight:  return "members_fight";
+            case RunBackWait::PackResets:    return "pack_resets";
+            case RunBackWait::EncounterEnds: return "encounter_ends";
+            case RunBackWait::MembersDown:   return "members_down";
+        }
+        return "?";
+    }
+
+    struct RunBackView
+    {
+        bool Encounter = false;         // a boss encounter of the instance is still in progress
+        bool PackResets = false;        // a creature `StillResets`
+        bool MembersFight = false;      // a living member fights
+        bool MembersDown = false;       // a member has not stood up yet
+        uint32 SinceWipeMs = 0;
+    };
+
+    struct RunBackBounds
+    {
+        uint32 FightMs = 45000;         // a lone tank can hold a trash pack for minutes: the others then come back together
+        uint32 ResetMs = 90000;
+        uint32 EncounterMs = 180000;    // a boss that never goes home does not hold the party for good
+        uint32 DownMs = 90000;
+    };
+
+    /// Whether a wiped party's members wait where they stood up before they run back, each reason up to its own bound from the
+    /// wipe's call. The members run back together: one by one each walks alone into what is still fighting.
+    constexpr RunBackWait WaitBeforeRunBack(RunBackView const& view, RunBackBounds const& bounds = {})
+    {
+        if (view.Encounter && view.SinceWipeMs < bounds.EncounterMs)
+            return RunBackWait::EncounterEnds;
+        if (view.PackResets && view.SinceWipeMs < bounds.ResetMs)
+            return RunBackWait::PackResets;
+        if (view.MembersFight && view.SinceWipeMs < bounds.FightMs)
+            return RunBackWait::MembersFight;
+        return view.MembersDown && view.SinceWipeMs < bounds.DownMs ? RunBackWait::MembersDown : RunBackWait::None;
+    }
+
     /// What a dead member does: wait for a battle resurrection (an encounter is in progress and a living member holds
     /// one ready with a charge left), wait for a resurrection after the fight (a living carrier of a resurrection is in
     /// reach), wait as a corpse for the boss encounter to end (a kill, or the boss's reset once nobody on the map is left
-    /// alive), or release to the instance's entrance and run back.
-    enum class DeathCall : uint8 { WaitBattleRes, WaitRes, Release, WaitEncounterEnd };
+    /// alive), wait for the wiped fight to end and its creatures to leave the revival point, or release to the instance's entrance and run back.
+    enum class DeathCall : uint8 { WaitBattleRes, WaitRes, Release, WaitEncounterEnd, WaitRevivalClear };
     inline char const* DeathCallName(DeathCall call)
     {
         switch (call)
@@ -43,6 +174,7 @@ namespace BotRecoveryRules
             case DeathCall::WaitRes:          return "wait_res";
             case DeathCall::Release:          return "release";
             case DeathCall::WaitEncounterEnd: return "wait_encounter_end";
+            case DeathCall::WaitRevivalClear: return "wait_revival_clear";
         }
         return "?";
     }
@@ -53,20 +185,24 @@ namespace BotRecoveryRules
         bool AllDead = false;           // no living member of the party is on the map
         bool Encounter = false;         // a boss encounter of the instance is in progress
         bool Keystone = false;          // a keystone run's shared battle resurrection charges apply (the whole dungeon)
-        bool TankOrHealer = false;      // the dead member is the run's tank or a healer
         uint32 Charges = 0;             // the instance's battle resurrection charges
         bool BattleResReady = false;    // a living member carries a battle resurrection off cooldown
         bool Carrier = false;           // a living member in reach carries a resurrection
         bool PartyInCombat = false;     // a living member is in combat
         uint32 DeadMs = 0;              // how long the member has been dead
+        bool RevivalThreatened = false; // a creature `ThreatensRevival`
+        uint32 LastDeathMs = 0;         // how long ago the last of the party's dead died: the same for each of them
         uint32 OutOfCombatMs = 0;       // how long the living party has been out of combat (0 while in combat)
+        float RunBackSec = -1.0f;       // the way back from the release point to the corpse (< 0: not known)
     };
 
     struct DeathConfig
     {
         uint32 ResWaitMs = 90000;       // a carrier's wait is bounded by this from the death
         uint32 ResAfterCombatMs = 20000; // and by this from the end of the fight (the carrier raises out of combat)
-        uint32 EncounterHoldMs = 180000; // a corpse waits for a boss encounter's end at most this long from the death
+        uint32 EncounterHoldMs = 180000; // a corpse waits for a boss encounter's end at most this long from the death (a wipe: the party's last)
+        uint32 RevivalHoldMs = 45000;   // a wipe's corpses wait for a clear revival point at most this long from the party's last death
+        float FightRunBackSec = 30.0f;  // a keystone fight's corpse with no battle resurrection releases for a way back this short
     };
 
     /// The dead member's call. In a boss encounter the corpse stays a corpse until the encounter ends: a dungeon boss's
@@ -75,24 +211,33 @@ namespace BotRecoveryRules
     /// it. Before a wipe a ready battle resurrection with a charge is waited for instead. Once the last living member
     /// dies (or disengages) the boss resets, the encounter ends and the corpses release together; a corpse dead longer
     /// than `EncounterHoldMs` in an encounter releases (a carrier's resurrection after the fight is still waited for).
-    /// Out of an encounter a wipe (the latch, or nobody left standing) releases everyone together, and a carrier is waited
-    /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a tank or healer
-    /// that dies in a trash fight waits for the battle resurrection while a charge and a ready one are there (the
-    /// dungeon's shared charges are spent on the roles a pull cannot finish without).
+    /// Out of an encounter a wipe (the latch, or nobody left standing) releases everyone together once no
+    /// creature `ThreatensRevival`, at the latest `RevivalHoldMs` after the party's last death, and a carrier is waited
+    /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a member of any
+    /// role that dies in a trash fight waits up to `ResWaitMs` for the battle resurrection while a charge and a ready one are
+    /// there (the plan raises tank, healer, damage dealer in that order); with none, it releases when the way back from the
+    /// checkpoint is short enough to rejoin the fight (`FightRunBackSec`).
     inline DeathCall DecideDeath(DeathView const& view, DeathConfig const& config = {})
     {
         if (view.Encounter)
         {
             if (!view.Wipe && !view.AllDead && view.BattleResReady && view.Charges > 0)
                 return DeathCall::WaitBattleRes;
-            if (view.DeadMs < config.EncounterHoldMs)
+            // A wiped party's corpses are held together, from its last death: one released before the others stands at the
+            // entrance in the fight, and the boss turns to it.
+            if ((view.Wipe || view.AllDead ? view.LastDeathMs : view.DeadMs) < config.EncounterHoldMs)
                 return DeathCall::WaitEncounterEnd;
             return view.Carrier && !view.Wipe && !view.AllDead ? DeathCall::WaitRes : DeathCall::Release;
         }
         if (view.Wipe || view.AllDead)
-            return DeathCall::Release;
-        if (view.Keystone && view.TankOrHealer && view.PartyInCombat && view.BattleResReady && view.Charges > 0)
-            return DeathCall::WaitBattleRes;
+            return view.RevivalThreatened && view.LastDeathMs < config.RevivalHoldMs ? DeathCall::WaitRevivalClear : DeathCall::Release;
+        if (view.Keystone && view.PartyInCombat)
+        {
+            if (view.BattleResReady && view.Charges > 0 && view.DeadMs < config.ResWaitMs)
+                return DeathCall::WaitBattleRes;
+            if (view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec)
+                return DeathCall::Release;
+        }
         if (!view.Carrier)
             return DeathCall::Release;
         if (view.DeadMs >= config.ResWaitMs)
@@ -229,23 +374,99 @@ namespace BotRecoveryRules
         return route.size();
     }
 
-    /// The route index a regroup after a wipe stands at: \a backYd of walked route before \a wipeIndex (the point
-    /// nearest the wiped pull), so the party re-forms out of the pack's reach, not on top of it.
-    inline std::size_t SafeIndexBefore(std::vector<Point> const& route, std::size_t wipeIndex, float backYd)
+    /// A nav link's two mouths and its radius.
+    struct LinkEnds
+    {
+        Point A;
+        Point B;
+        float Radius = 0.0f;
+        bool Bidirectional = false;
+    };
+
+    /// Whether one of \a links joins \a near to \a far: a mouth within its radius and a hop's reach of each. A hop of the
+    /// route that no link joins is a gap in the record (the leader charged or leapt): it is walked.
+    inline bool LinkJoins(std::vector<LinkEnds> const& links, Point const& near, Point const& far, float slackYd = ROUTE_HOP_YD)
+    {
+        auto const at = [slackYd](Point const& p, Point const& mouth, float radius) { return Dist(p, mouth[0], mouth[1], mouth[2]) <= radius + slackYd; };
+        for (LinkEnds const& link : links)
+            if ((at(near, link.A, link.Radius) && at(far, link.B, link.Radius))
+                || (link.Bidirectional && at(near, link.B, link.Radius) && at(far, link.A, link.Radius)))
+                return true;
+        return false;
+    }
+
+    /// The walked yards of the route between two of its points, a hop counting \a hopYd.
+    inline float RouteYards(std::vector<Point> const& route, std::size_t from, std::size_t to, float hopYd)
+    {
+        if (from >= route.size() || to >= route.size())
+            return -1.0f;
+        float yards = 0.0f;
+        while (from != to)
+        {
+            std::size_t const next = RouteStep(from, to);
+            yards += RouteHop(route, from, next) ? hopYd : Dist(route[from], route[next][0], route[next][1], route[next][2]);
+            from = next;
+        }
+        return yards;
+    }
+
+    /// A spot the regroup keeps clear of: the creature's reach round it, on its own floor.
+    struct Danger
+    {
+        Point At;
+        float ReachYd = 0.0f;
+    };
+
+    /// The regroup point after a wipe: the last route point toward \a goal that the walk from \a from (where the released
+    /// members stand up) reaches without entering a danger; \a from itself when the next point is in one. \a blocker is the
+    /// index of the danger that stopped it, or dangers.size(). Dangers on the way before \a from do not count: nobody
+    /// walks there.
+    inline std::size_t ClearGoal(std::vector<Point> const& route, std::size_t from, std::size_t goal, std::vector<Danger> const& dangers,
+        float floorYd, std::size_t& blocker)
+    {
+        blocker = dangers.size();
+        if (route.empty())
+            return 0;
+        from = std::min(from, route.size() - 1);
+        goal = std::min(goal, route.size() - 1);
+        auto const blockedBy = [&](std::size_t i)
+        {
+            for (std::size_t n = 0; n < dangers.size(); ++n)
+            {
+                float const dx = route[i][0] - dangers[n].At[0];
+                float const dy = route[i][1] - dangers[n].At[1];
+                if (std::fabs(route[i][2] - dangers[n].At[2]) <= floorYd && dx * dx + dy * dy <= dangers[n].ReachYd * dangers[n].ReachYd)
+                    return n;
+            }
+            return dangers.size();
+        };
+        std::size_t at = from;
+        blocker = blockedBy(at);
+        while (blocker == dangers.size() && at != goal)
+        {
+            std::size_t const next = RouteStep(at, goal);
+            blocker = blockedBy(next);
+            if (blocker == dangers.size())
+                at = next;
+        }
+        return at;
+    }
+
+    /// The route index a regroup after a wipe stands at: \a backYd of walked route from \a wipeIndex (the point nearest the
+    /// wiped pull) back toward \a from (where the released members stand up), so the party re-forms out of the pack's reach,
+    /// not on top of it.
+    inline std::size_t SafeIndexBefore(std::vector<Point> const& route, std::size_t wipeIndex, float backYd, std::size_t from = 0)
     {
         if (route.empty())
             return 0;
-        if (wipeIndex >= route.size())
-            wipeIndex = route.size() - 1;
+        std::size_t i = std::min(wipeIndex, route.size() - 1);
+        from = std::min(from, route.size() - 1);
         float walked = 0.0f;
-        std::size_t i = wipeIndex;
-        while (i > 0 && walked < backYd)
+        while (i != from && walked < backYd)
         {
-            float const dx = route[i][0] - route[i - 1][0];
-            float const dy = route[i][1] - route[i - 1][1];
-            float const dz = route[i][2] - route[i - 1][2];
-            walked += std::sqrt(dx * dx + dy * dy + dz * dz);
-            --i;
+            std::size_t const next = RouteStep(i, from);
+            walked += Dist(route[i], route[next][0], route[next][1], route[next][2]);
+            i = next;
         }
         return i;
     }

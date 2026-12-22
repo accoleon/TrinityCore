@@ -1,0 +1,224 @@
+encounter 7: The Hoardmonger (3207), Mythic+, map 2825, kill, 3:00 (180.7 s), group 5, started 2026-12-21 17:29:50 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tretrarreite  Warrior-Arms        dps     339.1  bot  42046926  232712    31.2     79.0      66.1       0
+Saedragliate  Rogue-Outlaw        dps     338.9  bot  38210885  211481    28.3     90.7      68.4       0
+Tuflashorte   Druid-Feral         dps     335.8  bot  32934937  182281    24.4     90.1      64.8       0
+Viadokte      Monk-Brewmaster     tank    335.8  bot  17922138   99192    13.3     78.2      58.1       0
+Kukokarnte    Shaman-Restoration  healer  338.4  bot   3696664   20460     2.7     89.4      61.8       0
+
+Healing done
+player        spec                role     ilvl    amount     hps  share%  overheal%
+Kukokarnte    Shaman-Restoration  healer  338.4  37967506  210134    58.0       41.8
+Viadokte      Monk-Brewmaster     tank    335.8  13485355   74636    20.6       49.1
+Tuflashorte   Druid-Feral         dps     335.8   8156359   45142    12.5       30.2
+Tretrarreite  Warrior-Arms        dps     339.1   2941846   16282     4.5       37.0
+Saedragliate  Rogue-Outlaw        dps     338.9   2914046   16128     4.5        3.0
+
+Damage taken by player
+player        role      amount  absorbed    dtps  deaths
+Viadokte      tank    27997202  17252951  154953       0
+Tuflashorte   dps     14431428   1709955   79872       0
+Tretrarreite  dps     13679497    888228   75710       0
+Kukokarnte    healer  12110522   1345444   67027       0
+Saedragliate  dps      9259649   1362884   51248       0
+
+Damage taken by ability (top 10)
+  spell  ability           attacker           amount  share%  absorbed  hits  max_hit  victims
+1235125  Hearty Bellow     The Hoardmonger  22560898    29.1   3728660   165   750565        5
+1234681  Ravenous Bellow   The Hoardmonger  16384530    21.1   3935493   110   649213        5
+1234734  Spoiled Supplies  The Hoardmonger  13442432    17.3   2844332    35   472714        5
+      0  Melee             The Hoardmonger  10333995    13.3   7916073    19   529057        1
+1234846  Toxic Spores      The Hoardmonger   6495005     8.4   1490685    69   179907        5
+ 124255  Stagger           player            3852931     5.0   1032357   307    39602        1
+1245593  Putrid Burst      The Hoardmonger   2636653     3.4   1408653     5   388349        5
+1235405  Bonespiked        The Hoardmonger   1771854     2.3    203209    23    94226        5
+
+Spells (top 10 per player)
+player        kind    source    spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokte      damage           100780  Tiger Palm              4576793    25.5    31   38.7  147638     31
+Viadokte      damage           450763  Aspect of Harmony       1558642     8.7    87    0.0   17915
+Viadokte      damage           452333  Overwhelming Force      1477968     8.2    62    0.0   23838
+Viadokte      damage           121253  Keg Smash               1473820     8.2    33   24.2   44661     33
+Viadokte      damage           205523  Blackout Kick           1335178     7.4    31   32.3   43070     31
+Viadokte      damage          1271011  Harmonic Surge          1051587     5.9    21   52.4   50076
+Viadokte      damage          1292919  Coalescence              985143     5.5   140    0.0    7037
+Viadokte      damage          1265133  Empty Barrel             877099     4.9     9   88.9   97455
+Viadokte      damage           115181  Breath of Fire           728406     4.1    27   40.7   26978     27
+Viadokte      damage                0  Melee                    630783     3.5    46   43.5   13713
+Kukokarnte    damage           378597  Acid Rain               1811959    49.0    84   39.3   21571
+Kukokarnte    damage           285452  Lava Burst               931919    25.2     8  100.0  116490
+Kukokarnte    damage           188389  Flame Shock              455532    12.3    70   47.1    6508
+Kukokarnte    damage           188196  Lightning Bolt           355488     9.6     3   66.7  118496      3
+Kukokarnte    damage          1310209  Void Eruption            131386     3.6    22   40.9    5972
+Kukokarnte    damage          1286970  Rune of Unleashed Fire     7372     0.2     1    0.0    7372
+Kukokarnte    damage          1287663  Rune of Lingering          3008     0.1     8    0.0     376
+Kukokarnte    heal               1064  Chain Heal              7670257    20.2   218   40.8   35185     53
+Kukokarnte    absorb          1307578  Soulcoil Barrier        4308367    11.3    90    0.0   47871
+Kukokarnte    heal              61295  Riptide                 3765843     9.9   242   39.3   15561     34
+Tuflashorte   damage             1079  Rip                     5298753    16.1   148   41.2   35802     10
+Tuflashorte   damage             5221  Shred                   4542920    13.8    64   48.4   70983     64
+Tuflashorte   damage           441591  Ravage                  3681768    11.2    14   50.0  262983     14
+Tuflashorte   damage            22568  Ferocious Bite          3298586    10.0    22   31.8  149936     22
+Tuflashorte   damage           155722  Rake                    3141854     9.5    99   46.5   31736
+Tuflashorte   damage                0  Melee                   3123890     9.5   238   40.8   13126
+Tuflashorte   damage          1271863  Unseen Slash            2944914     8.9    77   27.3   38246
+Tuflashorte   damage          1244079  Frantic Frenzy          1415887     4.3    42   38.1   33712
+Tuflashorte   damage           441812  Dreadful Wound          1412480     4.3    52   32.7   27163
+Tuflashorte   damage           391356  Tear                    1000767     3.0    40   50.0   25019
+Tretrarreite  damage            12294  Mortal Strike           8352130    19.9    58   51.7  144002     58
+Tretrarreite  damage           260798  Execute                 5727843    13.6    45   46.7  127285
+Tretrarreite  damage           445579  Slayer's Strike         4588498    10.9    35   51.4  131100
+Tretrarreite  damage            50622  Bladestorm              3685160     8.8    60   51.7   61419
+Tretrarreite  damage             7384  Overpower               3484238     8.3    20   70.0  174212     20
+Tretrarreite  damage                0  Melee                   3115684     7.4    91   46.2   34238
+Tretrarreite  damage           446005  Reap the Storm          2998748     7.1    27   40.7  111065
+Tretrarreite  damage          1269383  Heroic Strike           2797880     6.7    13   84.6  215222     13
+Tretrarreite  damage           262115  Deep Wounds             2681507     6.4   177   48.6   15150
+Tretrarreite  damage          1306624  Perfected Guillotine    1798504     4.3    15   33.3  119900
+Saedragliate  damage           315341  Between the Eyes        5114720    13.4    44   31.8  116244     44
+Saedragliate  damage                0  Melee                   4820474    12.6   370   47.8   13028
+Saedragliate  damage            86392  Main Gauche             3867976    10.1   124   41.9   31193
+Saedragliate  damage            57841  Killing Spree           3771192     9.9    47   53.2   80238
+Saedragliate  damage            57842  Killing Spree           3444936     9.0    47   40.4   73297
+Saedragliate  damage             2098  Dispatch                2947243     7.7    35   25.7   84207     35
+Saedragliate  damage           185763  Pistol Shot             2585108     6.8    87   63.2   29714     29
+Saedragliate  damage           441144  Unseen Blade            2133539     5.6    38   55.3   56146
+Saedragliate  damage          1306624  Perfected Guillotine    1767165     4.6    12   41.7  147264
+Saedragliate  damage          1265918  Scoundrel Strike        1626081     4.3    43   39.5   37816
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliate (dps) Sprint
+0:00  cooldown  1297761.0  Viadokte (tank) Voracious Heart of Ula'tek
+0:00  cooldown   102543.0  Tuflashorte (dps) Incarnation: Avatar of Ashamane
+0:00  cooldown  1297761.0  Tuflashorte (dps) Voracious Heart of Ula'tek
+0:01  cooldown  1291894.0  Kukokarnte (healer) Soulcoiler Ritual Vessel
+0:03  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+0:04  cooldown    97462.0  Tretrarreite (dps) Rallying Cry
+0:10  cooldown   446035.0  Tretrarreite (dps) Bladestorm
+0:11  cooldown  1261867.0  Tuflashorte (dps) Heart of the Wild
+0:15  cooldown   115203.0  Viadokte (tank) Fortifying Brew
+0:15  cooldown   118038.0  Tretrarreite (dps) Die by the Sword
+0:17  cooldown  1236994.0  Tuflashorte (dps) Potion of Recklessness
+0:17  cooldown   108280.0  Kukokarnte (healer) Healing Tide Totem
+0:19  cooldown   108271.0  Kukokarnte (healer) Astral Shift
+0:25  cooldown    13750.0  Saedragliate (dps) Adrenaline Rush
+0:26  cooldown    51690.0  Saedragliate (dps) Killing Spree
+0:30  cooldown   381989.0  Saedragliate (dps) Keep It Rolling
+0:40  cooldown   107574.0  Tretrarreite (dps) Avatar
+0:41  cooldown   383013.0  Kukokarnte (healer) Poison Cleansing Totem
+0:45  cooldown   446035.0  Tretrarreite (dps) Bladestorm
+0:52  cooldown    13750.0  Saedragliate (dps) Adrenaline Rush
+0:53  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+0:53  cooldown    51690.0  Saedragliate (dps) Killing Spree
+0:59  cooldown   106898.0  Tuflashorte (dps) Stampeding Roar
+1:02  cooldown     5277.0  Saedragliate (dps) Evasion
+1:03  cooldown    61336.0  Tuflashorte (dps) Survival Instincts
+1:08  cooldown   446035.0  Tretrarreite (dps) Bladestorm
+1:09  cooldown   115399.0  Viadokte (tank) Black Ox Brew
+1:09  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+1:23  cooldown    13750.0  Saedragliate (dps) Adrenaline Rush
+1:23  cooldown    51690.0  Saedragliate (dps) Killing Spree
+1:25  cooldown   132578.0  Viadokte (tank) Invoke Niuzao, the Black Ox
+1:26  cooldown   381989.0  Saedragliate (dps) Keep It Rolling
+1:29  cooldown    79206.0  Kukokarnte (healer) Spiritwalker's Grace
+1:29  cooldown     2983.0  Saedragliate (dps) Sprint
+1:30  cooldown  1297761.0  Viadokte (tank) Voracious Heart of Ula'tek
+1:30  cooldown   102543.0  Tuflashorte (dps) Incarnation: Avatar of Ashamane
+1:31  cooldown  1297761.0  Tuflashorte (dps) Voracious Heart of Ula'tek
+1:35  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+1:36  cooldown   446035.0  Tretrarreite (dps) Bladestorm
+1:41  cooldown    31224.0  Saedragliate (dps) Cloak of Shadows
+1:41  cooldown   107574.0  Tretrarreite (dps) Avatar
+1:53  cooldown    13750.0  Saedragliate (dps) Adrenaline Rush
+1:53  cooldown    51690.0  Saedragliate (dps) Killing Spree
+1:56  cooldown   446035.0  Tretrarreite (dps) Bladestorm
+2:02  cooldown  1291894.0  Kukokarnte (healer) Soulcoiler Ritual Vessel
+2:04  cooldown    98008.0  Kukokarnte (healer) Spirit Link Totem
+2:09  cooldown   115399.0  Viadokte (tank) Black Ox Brew
+2:10  cooldown   108271.0  Kukokarnte (healer) Astral Shift
+2:11  cooldown  1261867.0  Tuflashorte (dps) Heart of the Wild
+2:12  cooldown   118038.0  Tretrarreite (dps) Die by the Sword
+2:12  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+2:16  cooldown   115203.0  Viadokte (tank) Fortifying Brew
+2:23  cooldown  1236616.0  Viadokte (tank) Light's Potential
+2:29  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+2:30  cooldown   107574.0  Tretrarreite (dps) Avatar
+2:31  cooldown   322109.0  Viadokte (tank) Touch of Death
+2:32  cooldown    13750.0  Saedragliate (dps) Adrenaline Rush
+2:33  cooldown    51690.0  Saedragliate (dps) Killing Spree
+2:34  cooldown   381989.0  Saedragliate (dps) Keep It Rolling
+2:37  cooldown     2983.0  Saedragliate (dps) Sprint
+2:37  cooldown   383013.0  Kukokarnte (healer) Poison Cleansing Totem
+2:45  cooldown   108280.0  Kukokarnte (healer) Healing Tide Totem
+2:48  cooldown   446035.0  Tretrarreite (dps) Bladestorm
+2:51  cooldown  1241059.0  Viadokte (tank) Celestial Infusion
+2:52  cooldown  1295247.0  Tuflashorte (dps) Concentrated Silvermoon Health Potion
+2:56  cooldown    13750.0  Saedragliate (dps) Adrenaline Rush
+2:57  cooldown    51690.0  Saedragliate (dps) Killing Spree
+3:00  cooldown  1297761.0  Viadokte (tank) Voracious Heart of Ula'tek
+
+Encounter note counts
+key        n
+cooldown  69
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger   135308752    135301232   135301232       134811550      99.6       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M    k/s
+    1  Fight  0:00-3:00  241812  The Hoardmonger  134.8  746.2
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  180.7     180.7
+241812  The Hoardmonger  median           0 alive   180.7
+
+check: health lost over the targets 135301232, damage_all 135301232, damage_players 134811550; player damage rows (amount only, absorbs and overkill excluded) 134811550
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                 begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235129  Bonespike Slam              4            0       0.0      0                           0       0
+1235125  Hearty Bellow               3            0       0.0      0                           0       0
+1234681  Ravenous Bellow             2            0       0.0      0                           0       0
+1234021  Earthshatter Slam           1            0       0.0      0                           0       0
+   1966  Feint                       0            0                0                           0       0
+   2782  Remove Corruption           0            0                0                           0       0
+   5277  Evasion                     0            0                0                           0       0
+  22812  Barkskin                    0            0                0                           0       0
+  31224  Cloak of Shadows            0            0                0                           0       0
+  61336  Survival Instincts          0            0                0                           0       0
+  97462  Rallying Cry                0            0                0                           0       0
+  98008  Spirit Link Totem           0            0                0                           0       0
+ 108271  Astral Shift                0            0                0                           0       0
+ 108280  Healing Tide Totem          0            0                0                           0       0
+ 115203  Fortifying Brew             0            0                0                           0       0
+ 118038  Die by the Sword            0            0                0                           0       0
+ 218164  Detox                       0            0                0                           0       0
+ 383013  Poison Cleansing Totem      0            0                0                           0       0
+1234740  Rotten Mushroom             0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                 issued  refused      expired  reassigned  landed  missed
+   1966  Feint                       14  cooldown 13        0           0       2       0
+   2782  Remove Corruption            9  0                  0           0       9       0
+   5277  Evasion                      4  cooldown 4         0           4       1       0
+  22812  Barkskin                     4  cooldown 4         0           1       1       0
+  31224  Cloak of Shadows             6  cooldown 6         0           6       1       0
+  61336  Survival Instincts           5  cooldown 5         0           0       0       0
+  97462  Rallying Cry                 1  0                  0           0       0       1
+  98008  Spirit Link Totem            3  cooldown 2         0           0       0       1
+ 108271  Astral Shift                 2  cooldown 2         0           0       0       0
+ 108280  Healing Tide Totem           2  0                  0           0       2       0
+ 115203  Fortifying Brew              1  cooldown 1         0           0       2       0
+ 118038  Die by the Sword             1  cooldown 1         0           0       0       0
+ 218164  Detox                        7  range 1            0           0       6       0
+ 383013  Poison Cleansing Totem       2  0                  0           0       2       0
+1234740  Rotten Mushroom             30  range 1            0           0      26       3
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903ea encounter 7 --json)

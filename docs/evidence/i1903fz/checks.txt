@@ -1,0 +1,33 @@
+$ ./stack.sh status i1903fz
+wow-i1903fz-worldserver  Up About a minute
+  binary   : TrinityCore rev. 6aae98fc529e+ 2026-12-21 17:09:54 -0800 (slice/i1903fz branch) (Linux, x86_64, Release, Static)
+$ observe i1903fz check --since-boot i1903fj/boot.check
+check: 4 passed, 0 failed
+$ observe i1903fz check --since-boot i1903fc/boot.check
+check: 4 passed, 0 failed
+$ observe i1903fz check --since-boot i1903ea/ninth-round.check
+check: 6 passed, 0 failed
+$ observe i1903fz check --since-boot i1903ea/sixth-round.check
+check: 9 passed, 0 failed
+$ observe i1903fz check --since-boot i1903ev/boot.check
+check: 3 passed, 0 failed
+$ wow-sql-migration check
+world files=905 applied=905 pending=0 newest=2026_12_21_21_world_spell_proc_stacks_and_charges.sql
+characters files=361 applied=361 pending=0 newest=2026_12_21_09_characters_bot_gather_incoming_spike_winter.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ compile_dsl.py --verify-migrations / --check-spells; dslcheck.py --check-engine; tools/tests
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903fz/tree/sql/updates/characters/master)
+check-spells: 4265 literal spell id(s), 3273 class-checked; findings: no-owner 13
+check-spells: 4265 literal spell id(s), 3273 class-checked; findings: no-owner 13
+rotation-dsl-tree exit 0
+dslcheck-pool exit 0
+dslcheck-siblings exit 0
+dslview-kits exit 0
+$ bot-state-teardown.py --ref slice/i1903fz
+PASS  trinitycore slice/i1903fz: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema.py
+PASS  trinitycore slice/i1903fz vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)

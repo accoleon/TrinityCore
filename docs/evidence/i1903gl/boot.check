@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241813 AND source_type=0 AND id=0 AND action_param1=1297699 AND target_type=2 AND event_param1=5000 AND event_param2=9500" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241813 AND source_type=0" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=1297699 AND ScriptName='spell_den_of_nalorakk_rotten_supplies') OR (spell_id=1297700 AND ScriptName='spell_den_of_nalorakk_rotten_ground')" == 2
+db world "SELECT stack_rule FROM spell_group_stack_rules g JOIN spell_group s ON s.id=g.group_id WHERE s.spell_id=1297701" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_01_world_den_of_nalorakk_rotten_supplies_not_tank.sql'" == 1
+log Server.log "did not pass Validate|failed Validate" == 52
+log Server.log "spell_den_of_nalorakk_rotten" == 0
+log DBErrors.log "1297699|1297700|1297701|241813" == 0
+log Server.log "Missing name" == 0

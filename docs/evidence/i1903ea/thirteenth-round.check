@@ -1,0 +1,12 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_09_characters_bot_gather_incoming_spike_winter.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_gather_incoming WHERE key_level=24 AND other_spike>0" == 12
+db characters "SELECT other_spike FROM bot_gather_incoming WHERE entry=245146 AND key_level=24 LIMIT 1" == 1012000
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%not has_aura(73685)%'" == 1
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND pull=22" == 0
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND pull=13" == 3
+db characters "SELECT COUNT(*) FROM bot_dungeon_carry_kill WHERE map_id=2825 AND comment LIKE 'the order for a dealer%'" == 2
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=73685" == 1
+log Server.log "did not pass Validate" == 52
+log Server.log "Missing name" == 0
+log Server.log "unknown gate|Unknown column" == 0

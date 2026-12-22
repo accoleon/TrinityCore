@@ -1383,24 +1383,10 @@ void Spell::EffectHealthLeech()
 
     float healMultiplier = effectInfo->CalcValueMultiplier(unitCaster, this);
 
+    // The hit is resolved, and its absorbs used, once: with the target's other damage in TargetInfo::DoDamageAndTriggers,
+    // which heals the caster from what the hit removed
     m_damage += damage;
-
-    DamageInfo damageInfo(unitCaster, unitTarget, damage, m_spellInfo, m_spellInfo->GetSchoolMask(), SPELL_DIRECT_DAMAGE, BASE_ATTACK);
-    Unit::CalcAbsorbResist(damageInfo);
-    uint32 const absorb = damageInfo.GetAbsorb();
-    damage -= absorb;
-
-    // get max possible damage, don't count overkill for heal
-    int32 healthGain = int32(-unitTarget->GetHealthGain(-damage) * healMultiplier);
-
-    if (unitCaster && unitCaster->IsAlive())
-    {
-        healthGain = unitCaster->SpellHealingBonusDone(unitCaster, m_spellInfo, healthGain, HEAL, *effectInfo, 1, this);
-        healthGain = unitCaster->SpellHealingBonusTaken(unitCaster, m_spellInfo, healthGain, HEAL);
-
-        HealInfo healInfo(unitCaster, unitCaster, healthGain, m_spellInfo, m_spellSchoolMask);
-        unitCaster->HealBySpell(healInfo);
-    }
+    m_healthLeech += float(damage) * healMultiplier;
 }
 
 void Spell::DoCreateItem(uint32 itemId, ItemContext context /*= ItemContext::NONE*/, std::vector<int32> const* bonusListIDs /*= nullptr*/)

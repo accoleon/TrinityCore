@@ -95,6 +95,7 @@ enum WarlockSpells
     SPELL_WARLOCK_SEED_OF_CORRUPTION_DAMAGE         = 27285,
     SPELL_WARLOCK_SEED_OF_CORRUPTION_GENERIC        = 32865,
     SPELL_WARLOCK_SHADOWBOLT_VOLLEY_AREA            = 453176,
+    SPELL_WARLOCK_SHADOWBURN                        = 17877,
     SPELL_WARLOCK_SHADOWBURN_ENERGIZE               = 245731,
     SPELL_WARLOCK_SHADOW_BOLT_ENERGIZE              = 194192,
     SPELL_WARLOCK_SHADOWFLAME                       = 37378,
@@ -580,32 +581,6 @@ class spell_warl_chaos_bolt : public SpellScript
     {
         OnEffectHitTarget += SpellEffectFn(spell_warl_chaos_bolt::HandleDummy, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnCalcCritChance += SpellOnCalcCritChanceFn(spell_warl_chaos_bolt::CalcCritChance);
-    }
-};
-
-// 77220 - Mastery: Chaotic Energies
-class spell_warl_chaotic_energies : public AuraScript
-{
-    void HandleAbsorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
-    {
-        AuraEffect const* effect1 = GetEffect(EFFECT_1);
-        if (!effect1 || !GetTargetApplication()->HasEffect(EFFECT_1))
-        {
-            PreventDefaultAction();
-            return;
-        }
-
-        // You take ${$s2/3}% reduced damage
-        float damageReductionPct = effect1->GetAmount() / 3;
-        // plus a random amount of up to ${$s2/3}% additional reduced damage
-        damageReductionPct += frand(0.0f, damageReductionPct);
-
-        absorbAmount = CalculatePct(dmgInfo.GetDamage(), damageReductionPct);
-    }
-
-    void Register() override
-    {
-        OnEffectAbsorb += AuraEffectAbsorbFn(spell_warl_chaotic_energies::HandleAbsorb, EFFECT_2);
     }
 };
 
@@ -3109,22 +3084,7 @@ class spell_warl_shadowburn : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_WARLOCK_SHADOWBURN_ENERGIZE })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
-    }
-
-    void HandleEnergize() const
-    {
-        if (GetHitUnit()->IsAlive())
-            return;
-
-        // killing target with current spell doesn't apply the aura (apply/remove scripts don't execute)
-        // but we can use the fact that it still gets created and immediately marked as removed to detect that case
-        Aura* hitAura = GetHitAura(false, true);
-        if (!hitAura || !hitAura->IsRemoved())
-            return;
-
-        TryEnergize(Object::ToPlayer(GetCaster()), GetHitUnit(), GetSpellInfo(), GetSpell(), nullptr);
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
     }
 
     void CalcCritChance(Unit const* victim, float& critChance) const
@@ -3135,43 +3095,39 @@ class spell_warl_shadowburn : public SpellScript
 
     void Register() override
     {
-        AfterHit += SpellHitFn(spell_warl_shadowburn::HandleEnergize);
         OnCalcCritChance += SpellOnCalcCritChanceFn(spell_warl_shadowburn::CalcCritChance);
-    }
-
-public:
-    static void TryEnergize(Player* caster, Unit const* target, SpellInfo const* spellInfo,
-        Spell const* triggeringSpell, AuraEffect const* triggeringAura)
-    {
-        if (!caster)
-            return;
-
-        if (caster->isHonorOrXPTarget(target))
-        {
-            caster->CastSpell(caster, SPELL_WARLOCK_SHADOWBURN_ENERGIZE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-                .TriggeringSpell = triggeringSpell,
-                .TriggeringAura = triggeringAura
-            });
-
-            caster->GetSpellHistory()->RestoreCharge(spellInfo->ChargeCategoryId);
-        }
     }
 };
 
+// 1311913 - Shadowburn: "If the target dies and yields experience or honor, Shadowburn restores ${$245731s1/10} Soul Shard and refunds a charge."
+// 17877 applies it before its damage, so the hit that kills counts too.
 class spell_warl_shadowburn_aura : public AuraScript
 {
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_SHADOWBURN, SPELL_WARLOCK_SHADOWBURN_ENERGIZE });
+    }
+
     void RemoveEffect(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
     {
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEATH)
             return;
 
-        spell_warl_shadowburn::TryEnergize(Object::ToPlayer(GetCaster()), GetTarget(), GetSpellInfo(), nullptr, aurEff);
+        Player* caster = Object::ToPlayer(GetCaster());
+        if (!caster || !caster->isHonorOrXPTarget(GetTarget()))
+            return;
+
+        caster->CastSpell(caster, SPELL_WARLOCK_SHADOWBURN_ENERGIZE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringAura = aurEff
+        });
+        caster->GetSpellHistory()->RestoreCharge(sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_SHADOWBURN, DIFFICULTY_NONE)->ChargeCategoryId);
+        TC_LOG_DEBUG("spells.warlock", "Shadowburn 1311913: {} killed {}, one shard and a charge back", caster->GetName(), GetTarget()->GetName());
     }
 
     void Register() override
     {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_shadowburn_aura::RemoveEffect, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_shadowburn_aura::RemoveEffect, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -4480,7 +4436,6 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_channel_demonfire_periodic);
     RegisterSpellScript(spell_warl_channel_demonfire_selector);
     RegisterSpellScript(spell_warl_chaos_bolt);
-    RegisterSpellScript(spell_warl_chaotic_energies);
     RegisterSpellScript(spell_warl_conflagrate);
     RegisterSpellScript(spell_warl_create_healthstone);
     RegisterSpellScript(spell_warl_cull_the_weak);
@@ -4536,7 +4491,8 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_seed_of_corruption);
     RegisterSpellAndAuraScriptPair(spell_warl_seed_of_corruption_dummy, spell_warl_seed_of_corruption_dummy_aura);
     RegisterSpellScript(spell_warl_seed_of_corruption_generic);
-    RegisterSpellAndAuraScriptPair(spell_warl_shadowburn, spell_warl_shadowburn_aura);
+    RegisterSpellScript(spell_warl_shadowburn);
+    RegisterSpellScript(spell_warl_shadowburn_aura);
     RegisterSpellScript(spell_warl_shadow_bolt);
     RegisterSpellScript(spell_warl_shadow_invocation);
     RegisterSpellScript(spell_warl_shard_instability);

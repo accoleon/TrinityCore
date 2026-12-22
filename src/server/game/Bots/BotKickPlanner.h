@@ -83,6 +83,8 @@ namespace BotKickPlan
         uint32 StartMs = 0;
         uint32 EndMs = 0;
         uint8 Danger = 5;
+        float Cost = 0.0f;              // what the cast costs the party when it completes, in members' full healths (`CastCost`)
+        bool Channel = false;           // it acts from its start
         ObjectGuid Planned;             // the kicker the pull plan assigned to this cast (`BotPullPlan`): asked first when it can kick
         bool Timer = false;             // predicted from the caster's SmartAI event timers, which its other casts hold back
     };
@@ -109,6 +111,7 @@ namespace BotKickPlan
     struct Config
     {
         uint32 MinRemainingMs = 350;    // a kick with less of the cast left lands after it
+        uint32 ReadyMarginMs = 300;     // an interrupt on cooldown is back this long before the cast's last window (the kicker's ticks)
         uint32 MissGraceMs = 150;       // a fired kick's cast still running this long after it: missed
         uint32 AckTimeoutMs = 400;      // an order not acknowledged within this (two bot ticks): refused{unknown}
         uint32 StepInMinLeftMs = 350;   // a step-in kicker arrives with at least this much of the cast left
@@ -117,6 +120,11 @@ namespace BotKickPlan
         uint32 PredictLeadMs = 800;     // a SmartAI timer's cast is ordered this long before its due time (plus a step-in's walk)
         uint32 PredictHoldMs = 8000;    // a predicted order follows its cast's moving due time for this long after its issue
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
+        uint32 StallMs = 700;           // an unfired order in reach with its interrupt ready and less than this left: its bot does not kick,
+        uint32 StallAgeMs = 500;        // unless the order is younger than this: its bot is still reading the cast
+        uint32 FreshMs = 450;           // what a fresh order needs of the cast: the bot's reaction, its tick and the last window
+        uint8 MaxHandOvers = 3;         // a cast's order changes hands this often while its kicker cannot kick
+        uint32 HealerHandOverMs = 1400; // the healer takes over a damage cast only with less than this left
         uint8 HealerMaxDanger = 3;      // the healer is asked only for casts of this danger or worse (heal, control, deadly)
         uint8 HealerFallbackDanger = 4; // a cast of this danger (a damage cast) goes to the healer in range only when no other
                                         // kicker reaches it or has its interrupt back in time
@@ -163,7 +171,8 @@ namespace BotKickPlan
         /// kickers that are gone, casters a tactic stun covers; binds predicted orders to the casts that opened and moves
         /// an unbound one to its cast's due time the timeline reads now; drops old closed records.
         void Sweep(Snapshot const& snapshot, Config const& config);
-        /// Adds the planner's new orders (ids, ordinals and the issue time are given here).
+        /// Adds the planner's new orders (ids, ordinals and the issue time are given here); an unfired order one replaces is
+        /// cancelled.
         void Commit(std::vector<Order> orders, uint32 nowMs);
         /// Drops every kick record and the lane's state (the pending changes stay in the board's stream).
         void Clear();
@@ -173,7 +182,50 @@ namespace BotKickPlan
         State& _state;
     };
 
-    /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
+    /// What an enemy cast that completes costs the party, in members' full healths.
+    struct CastCostTerms
+    {
+        double DamageHealths = 0.0;     // its damage on each member over that member's maximum health, summed
+        uint32 Deaths = 0;              // the members it is projected to kill
+        double Healed = 0.0;            // the health it gives back to the party's enemies
+        double PartyDps = 0.0;          // the party's damage a second on those enemies
+        double LossPerSec = 0.0;        // the health the party loses a second, in members' full healths
+        bool Controls = false;          // it takes a member's control away
+        bool UnknownDamage = false;     // it hurts, and no projection of it exists yet
+    };
+    /// The damage as it is, one more member per projected death, and healing as the time the party needs to deal it again at the
+    /// health it loses meanwhile. A term whose rates are not measured yet counts a fixed small amount.
+    float CastCost(CastCostTerms const& terms);
+
+    /// How long an assigned kicker in reach waits after the cast's start: a caster starts its next cast a fixed time after the
+    /// interrupt, so a kick late in the cast bar leaves fewer casts to stop. No wait for a channel (it acts from its start), nor
+    /// for a kicker on the move, whose reach does not last; the wait ends early enough that a kick that does not come
+    /// (`Config::StallMs`) leaves the time to give the cast to another kicker.
+    uint32 KickHoldMs(uint32 castMs, bool channel, bool moving);
+
+    /// Whether \a casters living casters start casts about as fast as the interrupts with the cooldowns \a cooldownsMs come back:
+    /// stuns are then kept for casts.
+    bool InterruptsShort(uint32 casters, std::vector<uint32> const& cooldownsMs);
+
+    /// Whether \a order's kicker can kick its open cast now: alive, in reach, its interrupt back, and the cast not so far that a
+    /// kicker that could kick would have (`Config::StallMs`, `Config::StallAgeMs`).
+    bool CanKickNow(Snapshot const& snapshot, Order const& order, Config const& config);
+
+    /// Whether \a order's kicker still kicks its open cast in time: as `CanKickNow`, or once its interrupt is back and its walk done.
+    bool KicksInTime(Snapshot const& snapshot, Order const& order, Config const& config);
+
+    /// One open cast a stun, incapacitate or fear would stop; \a Held: an interrupt that will be in time is ordered on it.
+    struct StopCast
+    {
+        float Cost = 0.0f;
+        bool Held = false;
+    };
+    /// What a stop on \a covers is worth in members' full healths, 0 when it is not used: it takes a cast no interrupt takes, and
+    /// an area stop two casts or more (one of them alone must cost a member's health). The held casts it takes along give
+    /// their interrupts back, which counts for a part of their cost.
+    float StopWorth(std::vector<StopCast> const& covers, bool area);
+
+    /// The new orders for the needs no open order covers. Needs are taken by cost, then by danger, then by end; each goes to the
     /// kicker of its group that stands in range (of those, a non-healer before the healer, then the shortest interrupt reach,
     /// so a ranged interrupt is kept for the casters out of melee, then the fewest kicks fired or landed in the lane's records,
     /// then rank order; the healer only for casts of `HealerMaxDanger` or worse), else the first melee step-in in rank
@@ -183,7 +235,9 @@ namespace BotKickPlan
     /// (`Need::Timer`) is ordered once its due time is within PredictLeadMs (plus the shortest step-in walk when no kicker
     /// stands in range); before that its kicker is held for it, so the lower casts planned in the same pass do not spend it. The kicker the pull plan assigned
     /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
-    /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order.
+    /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order. An open cast whose order's kicker cannot kick now
+    /// (`CanKickNow`) is handed to a member that can. A kicker held for a predicted cast is free for an open one that costs as much and
+    /// is as dangerous.
     /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
     /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned).
     struct Unassigned

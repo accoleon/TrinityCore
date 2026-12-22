@@ -1,0 +1,13 @@
+# The migration is applied, its scripts are bound and none was refused, and no proc row is reported.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_17_world_talent_procs_limited_to_their_source.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id,ScriptName) IN ((441845,'spell_dru_strike_for_the_heart'),(1261867,'spell_dru_heart_of_the_wild'),(377842,'spell_dru_ursine_vigor'),(391881,'spell_dru_apex_predators_craving'),(315496,'spell_rog_slice_and_dice_recuperator'),(441346,'spell_rog_thousand_cuts'),(5221,'spell_dru_fluid_form'),(1822,'spell_dru_fluid_form'),(106839,'spell_dru_fluid_form'),(33917,'spell_dru_fluid_form'))" == 10
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (377842,441845,449645,391881,256170,441346,391271,382946,382549)" == 9
+db world "SELECT HitMask FROM spell_proc WHERE SpellId=391271" == 4096
+db world "SELECT HitMask FROM spell_proc WHERE SpellId=382946" == 2
+db world "SELECT SpellFamilyName FROM spell_proc WHERE SpellId=382549" == 0
+log Server.log "did not pass Validate.. function of script `(spell_dru_strike_for_the_heart|spell_dru_heart_of_the_wild|spell_dru_fluid_form|spell_dru_ursine_vigor|spell_dru_apex_predators_craving|spell_dru_wild_growth|spell_rog_slice_and_dice_recuperator|spell_rog_thousand_cuts|spell_monk_stagger)" == 0
+log Server.log "Validated [0-9]+ scripts" >= 1
+log DBErrors.log "(377842|441845|449645|391881|256170|441346|391271|382946|382549|1261867|315496)[^0-9].*(spell_proc|Script)" == 0
+log DBErrors.log "spell_(dru_strike_for_the_heart|dru_heart_of_the_wild|dru_ursine_vigor|dru_apex_predators_craving|rog_slice_and_dice_recuperator|rog_thousand_cuts)" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=103 AND rotation LIKE '%cast 1261867 self%'" == 1
+log Server.log "[Rr]otation.*103.*(parse|refus|unknown)" == 0

@@ -39,6 +39,7 @@
 #include "OutdoorPvPMgr.h"
 #include "Pet.h"
 #include "PhasingHandler.h"
+#include "PeriodicTickMath.h"
 #include "Player.h"
 #include "ReputationMgr.h"
 #include "ScriptMgr.h"
@@ -342,7 +343,7 @@ NonDefaultConstructible<pAuraEffectHandler> AuraEffectHandler[TOTAL_AURAS]=
     &AuraEffect::HandleSetVignette,                               //266 SPELL_AURA_SET_VIGNETTE
     &AuraEffect::HandleNoImmediateEffect,                         //267 SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL         implemented in Unit::IsImmunedToSpellEffect
     &AuraEffect::HandleModArmorPctFromStat,                       //268 SPELL_AURA_MOD_ARMOR_PCT_FROM_STAT              also implemented in Player::UpdateArmor()
-    &AuraEffect::HandleNoImmediateEffect,                         //269 SPELL_AURA_MOD_IGNORE_TARGET_RESIST implemented in Unit::CalcAbsorbResist and CalcArmorReducedDamage
+    &AuraEffect::HandleNoImmediateEffect,                         //269 SPELL_AURA_MOD_DAMAGE_DONE_TO_CASTER implemented in Unit::SpellDamageBonusTaken and Unit::MeleeDamageBonusTaken
     &AuraEffect::HandleNoImmediateEffect,                         //270 SPELL_AURA_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER    implemented in Unit::SpellDamageBonusTaken and Unit::MeleeDamageBonusTaken
     &AuraEffect::HandleNoImmediateEffect,                         //271 SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER    implemented in Unit::SpellDamageBonusTaken and Unit::MeleeDamageBonusTaken
     &AuraEffect::HandleNULL,                                      //272 SPELL_AURA_MOD_BLOCK_VALUE_PCT
@@ -820,10 +821,9 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
 
             amount = caster->SpellAbsorbBonusDone(unitOwner, m_spellInfo, amount, m_effectInfo, 1, this);
             amount = unitOwner->SpellAbsorbBonusTaken(caster, m_spellInfo, amount);
-            // A player's absorb as applied, with the spell modifiers that name it, so a per-shield gap reads as the
-            // modifier that is missing.
-            if (sBotCombatMetrics->IsSpellHitsEnabled() && caster->IsPlayer())
-                sBotCombatMetrics->OnSpellHit(caster, unitOwner, GetId(), uint32(std::max<SpellEffectValue>(amount, 0)), 0, 0, 0, false, "absorb_apply");
+            // reapplied: what is left of the absorb is added to the new one (Blood Shield, Frost Shield, Soulcoil Barrier)
+            if (GetSpellEffectInfo().EffectAttributes.HasFlag(SpellEffectAttributes::AuraPointsStack) && !m_spellInfo->StackAmount)
+                amount += std::max<SpellEffectValue>(_amount, 0);
             break;
         case SPELL_AURA_MANA_SHIELD:
             m_canBeRecalculated = false;
@@ -874,17 +874,23 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
                 continue;
             rolling = true;
             rollingSelf = rollingSelf || aurEff == this;
-            rollingRemaining += aurEff->GetEstimatedAmount().value_or(aurEff->GetAmount()) * static_cast<float>(aurEff->GetRemainingTicks());
+            rollingRemaining += aurEff->GetEstimatedAmount().value_or(aurEff->GetAmount()) * aurEff->GetRemainingTicksWithShare();
             remainingMs = std::max(remainingMs, aurEff->GetBase()->GetDuration());
         }
         rollingRemainingMs = remainingMs;
 
         if (rolling)
         {
-            int32 const newDuration = std::max(GetBase()->CalcMaxDuration(caster), _period);
+            int32 const newDuration = std::max(GetBase()->CalcHastedDuration(GetBase()->CalcMaxDuration(caster), caster), _period);
             int32 extensionMs = 0;
             if (GetSpellInfo()->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION))
                 extensionMs = std::min(std::max(remainingMs, 0), int32(CalculatePct(newDuration, 30)));
+            // A refresh that keeps the running period adds its elapsed part, or the whole kept tick when the new duration starts
+            // at that tick.
+            if (rollingSelf && IsRefreshedFromNextTick())
+                extensionMs = _period;
+            else if (rollingSelf && GetSpellInfo()->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION))
+                extensionMs += _periodicTimer;
             rollingExtraTicks = float(extensionMs) / float(_period);
             rollingNewTicks = float(newDuration + extensionMs) / float(_period);
 
@@ -894,6 +900,10 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
     }
 
     GetBase()->CallScriptEffectCalcAmountHandlers(this, amount, m_canBeRecalculated);
+    // A player's absorb as applied, its aura script's part included, with the spell modifiers that name it, so a per-shield
+    // gap reads as the modifier that is missing.
+    if (GetAuraType() == SPELL_AURA_SCHOOL_ABSORB && sBotCombatMetrics->IsSpellHitsEnabled() && caster && caster->IsPlayer() && unitOwner)
+        sBotCombatMetrics->OnSpellHit(caster, unitOwner, GetId(), uint32(std::max<SpellEffectValue>(amount, 0)), 0, 0, 0, false, "absorb_apply");
     if (!GetSpellEffectInfo().EffectAttributes.HasFlag(SpellEffectAttributes::SuppressPointsStacking))
         amount *= GetBase()->GetStackAmount();
 
@@ -1001,15 +1011,50 @@ SpellEffectValue AuraEffect::CalculateEstimatedfTotalPeriodicAmount(Unit const* 
 
 uint32 AuraEffect::GetTotalTicks() const
 {
-    uint32 totalTicks = 0;
-    if (_period && !GetBase()->IsPermanent())
+    if (!_period || GetBase()->IsPermanent())
+        return 0;
+
+    return _ticksDone + GetRemainingTicks();
+}
+
+uint32 AuraEffect::GetRemainingTicks() const
+{
+    if (GetBase()->IsPermanent())
+        return 0;
+
+    return PeriodicTickMath::FullTicksLeft(_periodicTimer, _period, GetBase()->GetDuration());
+}
+
+float AuraEffect::GetRemainingTicksWithShare() const
+{
+    float ticks = float(GetRemainingTicks());
+    if (HasPartialLastTick())
+        ticks += PeriodicTickMath::LastTickShare(_periodicTimer, _period, GetBase()->GetDuration());
+
+    return ticks;
+}
+
+bool AuraEffect::HasPartialLastTick() const
+{
+    switch (GetAuraType())
     {
-        totalTicks = static_cast<uint32>(GetBase()->GetMaxDuration() / _period);
-        if (m_spellInfo->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD))
-            ++totalTicks;
+        case SPELL_AURA_PERIODIC_DAMAGE:
+        case SPELL_AURA_PERIODIC_HEAL:
+        case SPELL_AURA_PERIODIC_LEECH:
+            break;
+        default:
+            return false;
     }
 
-    return totalTicks;
+    return _period > 0 && GetBase()->GetType() == UNIT_AURA_TYPE && !GetBase()->IsPermanent()
+        && GetSpellEffectInfo().IsEffect(SPELL_EFFECT_APPLY_AURA) && !m_spellInfo->IsChanneled();
+}
+
+bool AuraEffect::IsRefreshedFromNextTick() const
+{
+    return HasPartialLastTick() && m_spellInfo->StackAmount < 2
+        && !m_spellInfo->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION)
+        && !m_spellInfo->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD);
 }
 
 void AuraEffect::SetPeriodic(bool isPeriodic)
@@ -1070,6 +1115,8 @@ void AuraEffect::CalculatePeriodic(Unit* caster, bool resetPeriodicTimer /*= tru
         // Apply periodic time mod
         if (modOwner)
             modOwner->ApplySpellMod(GetSpellInfo(), SpellModOp::Period, _period);
+
+        _unhastedPeriod = _period;
 
         if (caster)
         {
@@ -1320,32 +1367,44 @@ void AuraEffect::ApplySpellMod(Unit* target, bool apply, AuraEffect const* trigg
     }
 }
 
-void AuraEffect::Update(uint32 diff, Unit* caster)
+void AuraEffect::Tick(Unit* caster)
+{
+    ++_ticksDone;
+
+    GetBase()->CallScriptEffectUpdatePeriodicHandlers(this);
+
+    std::vector<AuraApplication*> effectApplications;
+    GetApplicationList(effectApplications);
+
+    // tick on targets of effects
+    for (AuraApplication* aurApp : effectApplications)
+        PeriodicTick(aurApp, caster);
+}
+
+void AuraEffect::Update(uint32 diff, Unit* caster, bool ranOut)
 {
     if (!m_isPeriodic || (GetBase()->GetDuration() < 0 && !GetBase()->IsPassive() && !GetBase()->IsPermanent()))
         return;
-
-    uint32 totalTicks = GetTotalTicks();
 
     _periodicTimer += diff;
     while (_periodicTimer >= _period)
     {
         _periodicTimer -= _period;
-
-        if (!GetBase()->IsPermanent() && (_ticksDone + 1) > totalTicks)
-            break;
-
-        ++_ticksDone;
-
-        GetBase()->CallScriptEffectUpdatePeriodicHandlers(this);
-
-        std::vector<AuraApplication*> effectApplications;
-        GetApplicationList(effectApplications);
-
-        // tick on targets of effects
-        for (AuraApplication* aurApp : effectApplications)
-            PeriodicTick(aurApp, caster);
+        Tick(caster);
     }
+
+    // a script may have refreshed or removed the aura on its last whole tick
+    if (!ranOut || !GetBase()->IsExpired() || GetBase()->IsRemoved() || !HasPartialLastTick())
+        return;
+
+    float const share = PeriodicTickMath::TickShare(_periodicTimer, _period);
+    if (share <= 0.0f)
+        return;
+
+    _periodicTimer = 0;
+    _tickShare = share;
+    Tick(caster);
+    _tickShare = 1.0f;
 }
 
 float AuraEffect::GetCritChanceFor(Unit const* caster, Unit const* target) const
@@ -6034,6 +6093,8 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
             break;
     }
 
+    damage = uint32(damage * _tickShare);
+
     bool crit = roll_chance(GetCritChanceFor(caster, target));
     if (crit)
         damage = Unit::SpellCriticalDamageBonus(caster, m_spellInfo, damage, target);
@@ -6126,6 +6187,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
         damage = caster->SpellDamageBonusDone(target, GetSpellInfo(), damage, DOT, GetSpellEffectInfo(), stackAmountForBonuses, nullptr, this);
     damage = uint32(std::max<SpellEffectValue>(SpellEffectValue(damage) + _rollingPeriodicAmount, 0));
     damage = target->SpellDamageBonusTaken(caster, GetSpellInfo(), damage, DOT);
+    damage = uint32(damage * _tickShare);
 
     bool crit = roll_chance(GetCritChanceFor(caster, target));
     if (crit)
@@ -6265,6 +6327,7 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
 
     damage = uint32(std::max<SpellEffectValue>(SpellEffectValue(damage) + _rollingPeriodicAmount, 0));
     damage = target->SpellHealingBonusTaken(caster, GetSpellInfo(), damage, DOT);
+    damage = uint32(damage * _tickShare);
 
     bool crit = roll_chance(GetCritChanceFor(caster, target));
     if (crit)

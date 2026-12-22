@@ -1,0 +1,7 @@
+$ (cd docs/evidence/i1903dp; python3 fight-check.py r20.sqlite)
+PASS Healing Tide Totem 108280: 93 casts, 1542 heals of 114942
+PASS Earth Shield 379: 982 critical of 2504 heals
+PASS Earthliving 382024: 9392 critical of 23940 heals
+PASS Spouting Spirits 462384: 66 critical of 179 heals
+PASS Tidewaters 462425: 909 critical of 2305 heals
+exit 0

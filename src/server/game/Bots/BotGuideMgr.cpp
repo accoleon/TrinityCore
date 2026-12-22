@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "BotConfig.h"
 #include "BotGuideMgr.h"
+#include "BotNavLinks.h"
 #include "BotSteer.h"
 #include "BotMgr.h"
 #include "BotGuideCondition.h"
@@ -2671,9 +2672,9 @@ namespace
     bool FindWalkableFloor(Player* bot, G3D::Vector3 const& origin, float x, float y, std::vector<float> const& floors, float& floorZ)
     {
         constexpr float LINK_CONSIDER_YD = 80.0f;
-        std::vector<BotDungeonMgr::NavLink> links;
+        std::vector<BotNavLinks::Link> links;
         if (!bot->GetMap()->Instanceable())
-            for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(bot->GetMapId()))
+            for (BotNavLinks::Link const& link : BotNavLinks::Copy(bot->GetMapId()))
                 if (link.Kind == "walk" || link.Kind == "drop")
                     links.push_back(link);
 
@@ -2684,7 +2685,7 @@ namespace
             float len = WalkLength(bot, origin, target);
             if (!std::isfinite(len))
             {
-                for (BotDungeonMgr::NavLink const& link : links)
+                for (BotNavLinks::Link const& link : links)
                 {
                     G3D::Vector3 const a(link.Ax, link.Ay, link.Az), b(link.Bx, link.By, link.Bz);
                     auto viaLink = [&](G3D::Vector3 const& nearMouth, G3D::Vector3 const& farMouth)

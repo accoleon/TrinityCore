@@ -31,6 +31,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <vector>
 
 #ifndef BOT_ROTATIONS_DIR
 #error "BOT_ROTATIONS_DIR must name contrib/bots/rotations"
@@ -215,4 +216,25 @@ TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]
     CHECK(rotations.InterruptIndexMismatch + shared.InterruptIndexMismatch + targeting.InterruptIndexMismatch == 0);
     // Most native rows carry a kick (their own or the shared kit's).
     CHECK(rotations.Kicking >= 20);
+}
+
+TEST_CASE("The party healer's Nature's Swiftness opens the heals for an endangered member", "[BotRotationDsl]")
+{
+    fs::path const root(BOT_ROTATIONS_DIR);
+    std::istringstream rows(RotationText(root, root / "native" / "264_restoration.dsl", nullptr));
+    std::string const endangered = "projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20)";
+    std::vector<std::string> order;
+    for (std::string row; std::getline(rows, row);)
+        if (row.rfind("when ", 0) == 0 && row.find("dispellable_dot") == std::string::npos && row.find(endangered) != std::string::npos)
+        {
+            std::istringstream action(row.substr(row.rfind("-> cast ") + 8));
+            std::string spell;
+            action >> spell;
+            order.push_back(spell);
+            INFO(row);
+            // Only Healing Wave may take it: every other heal of these rows waits while it is up.
+            if (spell != "8004")
+                CHECK(row.find("not has_aura(378081)") != std::string::npos);
+        }
+    CHECK(order == std::vector<std::string>{ "378081", "5394", "61295", "73685", "1064", "8004" });
 }

@@ -1,0 +1,201 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotGroundWalk.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <queue>
+
+namespace BotGroundWalk
+{
+    float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
+    {
+        float const length = std::hypot(bx - ax, by - ay);
+        if (length <= 0.0f)
+            return 0.0f;
+        float const ux = (bx - ax) / length;
+        float const uy = (by - ay) / length;
+        // The stretch of the line each disk covers; stretches that overlap count once.
+        std::vector<std::pair<float, float>> covered;
+        for (Disk const& disk : disks)
+        {
+            float const along = (disk.X - ax) * ux + (disk.Y - ay) * uy;
+            float const across = (disk.Y - ay) * ux - (disk.X - ax) * uy;
+            float const halfSq = disk.Radius * disk.Radius - across * across;
+            if (halfSq <= 0.0f)
+                continue;
+            float const half = std::sqrt(halfSq);
+            float const from = std::max(0.0f, along - half);
+            float const to = std::min(length, along + half);
+            if (to > from)
+                covered.emplace_back(from, to);
+        }
+        std::sort(covered.begin(), covered.end());
+        float inside = 0.0f;
+        float end = 0.0f;
+        for (auto const& [from, to] : covered)
+        {
+            inside += std::max(0.0f, to - std::max(from, end));
+            end = std::max(end, to);
+        }
+        return inside;
+    }
+
+    Step NextStep(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, Config const& config)
+    {
+        Step step;
+        step.X = toX;
+        step.Y = toY;
+        step.WayYd = std::hypot(toX - fromX, toY - fromY);
+        step.StraightInsideYd = InsideYards(fromX, fromY, toX, toY, disks);
+        step.InsideYd = step.StraightInsideYd;
+        if (step.StraightInsideYd <= 0.0f || step.WayYd > config.MaxWalkYd || config.CellYd <= 0.0f)
+            return step;
+
+        // The grid has the walker on a node; the end is joined to the node nearest to it.
+        float const minX = std::min(fromX, toX) - config.MarginYd;
+        float const minY = std::min(fromY, toY) - config.MarginYd;
+        int32 const startCol = int32(std::ceil((fromX - minX) / config.CellYd));
+        int32 const startRow = int32(std::ceil((fromY - minY) / config.CellYd));
+        int32 const cols = startCol + int32(std::ceil((std::max(fromX, toX) + config.MarginYd - fromX) / config.CellYd)) + 1;
+        int32 const rows = startRow + int32(std::ceil((std::max(fromY, toY) + config.MarginYd - fromY) / config.CellYd)) + 1;
+        auto const xOf = [&](int32 node) { return fromX + float(node % cols - startCol) * config.CellYd; };
+        auto const yOf = [&](int32 node) { return fromY + float(node / cols - startRow) * config.CellYd; };
+        auto const costOf = [&](float ax, float ay, float bx, float by)
+        {
+            return std::hypot(bx - ax, by - ay) + config.InsideCostYd * InsideYards(ax, ay, bx, by, disks);
+        };
+
+        int32 const start = startRow * cols + startCol;
+        int32 const goal = (startRow + int32(std::lround((toY - fromY) / config.CellYd))) * cols + startCol
+            + int32(std::lround((toX - fromX) / config.CellYd));
+        std::vector<float> cost(std::size_t(cols) * rows, std::numeric_limits<float>::max());
+        std::vector<int32> parent(cost.size(), -1);
+        using Entry = std::pair<float, int32>;
+        std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
+        cost[start] = 0.0f;
+        open.emplace(std::hypot(xOf(goal) - fromX, yOf(goal) - fromY), start);
+        while (!open.empty())
+        {
+            auto const [estimate, node] = open.top();
+            open.pop();
+            if (node == goal)
+                break;
+            float const nx = xOf(node);
+            float const ny = yOf(node);
+            if (estimate > cost[node] + std::hypot(xOf(goal) - nx, yOf(goal) - ny) + 0.01f)
+                continue;
+            for (int32 dRow = -1; dRow <= 1; ++dRow)
+                for (int32 dCol = -1; dCol <= 1; ++dCol)
+                {
+                    int32 const col = node % cols + dCol;
+                    int32 const row = node / cols + dRow;
+                    if ((!dRow && !dCol) || col < 0 || row < 0 || col >= cols || row >= rows)
+                        continue;
+                    int32 const next = row * cols + col;
+                    float const total = cost[node] + costOf(nx, ny, xOf(next), yOf(next));
+                    if (total >= cost[next])
+                        continue;
+                    cost[next] = total;
+                    parent[next] = node;
+                    open.emplace(total + std::hypot(xOf(goal) - xOf(next), yOf(goal) - yOf(next)), next);
+                }
+        }
+        if (parent[goal] < 0)
+            return step;
+
+        std::vector<std::pair<float, float>> way{ { toX, toY } };
+        for (int32 node = goal; node >= 0; node = parent[node])
+            if (node != goal || node == start)
+                way.emplace_back(xOf(node), yOf(node));
+        std::reverse(way.begin(), way.end());
+
+        // The corners of the grid's way are cut: each leg goes to the farthest point the straight line reaches as cheaply.
+        std::vector<float> along(way.size(), 0.0f);
+        for (std::size_t i = 1; i < way.size(); ++i)
+            along[i] = along[i - 1] + costOf(way[i - 1].first, way[i - 1].second, way[i].first, way[i].second);
+        float length = 0.0f;
+        float inside = 0.0f;
+        std::size_t first = 0;
+        for (std::size_t at = 0; at + 1 < way.size();)
+        {
+            std::size_t next = at + 1;
+            for (std::size_t i = way.size() - 1; i > next; --i)
+                if (costOf(way[at].first, way[at].second, way[i].first, way[i].second) <= along[i] - along[at] + 0.05f)
+                {
+                    next = i;
+                    break;
+                }
+            if (!first)
+                first = next;
+            length += std::hypot(way[next].first - way[at].first, way[next].second - way[at].second);
+            inside += InsideYards(way[at].first, way[at].second, way[next].first, way[next].second, disks);
+            at = next;
+        }
+        if (length + config.InsideCostYd * inside >= step.WayYd + config.InsideCostYd * step.StraightInsideYd - 0.05f)
+            return step;
+        step.X = way[first].first;
+        step.Y = way[first].second;
+        step.Around = first + 1 < way.size();
+        step.WayYd = length;
+        step.InsideYd = inside;
+        return step;
+    }
+
+    float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config)
+    {
+        float const yd = std::hypot(x - knock.X, y - knock.Y);
+        if (yd <= 0.0f || knock.Yd <= 0.0f)
+            return 0.0f;
+        float const ux = (x - knock.X) / yd, uy = (y - knock.Y) / yd;
+        float const low = std::min(config.LowYd, knock.Yd / 2.0f);
+        float const endX = x + ux * knock.Yd, endY = y + uy * knock.Yd;
+        return InsideYards(x, y, x + ux * low, y + uy * low, disks) + InsideYards(endX - ux * low, endY - uy * low, endX, endY, disks);
+    }
+
+    std::vector<ThrowSpot> ThrowSpots(Throw const& knock, float fromX, float fromY, float minYd, float maxYd,
+        std::vector<Disk> const& disks, Config const& walk, ThrowConfig const& config)
+    {
+        std::vector<ThrowSpot> spots;
+        float const here = ThrowLowYards(knock, fromX, fromY, disks, config);
+        if (here <= 0.0f)
+            return spots;
+        constexpr int32 Bearings = 36;
+        constexpr float RingYd = 1.5f;
+        for (float yd = minYd; yd <= maxYd; yd += RingYd)
+            for (int32 step = 0; step < Bearings; ++step)
+            {
+                float const angle = float(step) * 2.0f * float(M_PI) / float(Bearings);
+                ThrowSpot spot;
+                spot.X = knock.X + std::cos(angle) * yd;
+                spot.Y = knock.Y + std::sin(angle) * yd;
+                float const way = std::hypot(spot.X - fromX, spot.Y - fromY);
+                if (way > config.MaxWalkYd)
+                    continue;
+                spot.LowYd = ThrowLowYards(knock, spot.X, spot.Y, disks, config);
+                if (spot.LowYd >= here)
+                    continue;
+                float const whole = InsideYards(spot.X, spot.Y, spot.X + std::cos(angle) * knock.Yd, spot.Y + std::sin(angle) * knock.Yd, disks);
+                spot.Cost = way + walk.InsideCostYd * InsideYards(fromX, fromY, spot.X, spot.Y, disks) + config.LowCostYd * spot.LowYd
+                    + config.HighCostYd * whole;
+                spots.push_back(spot);
+            }
+        std::sort(spots.begin(), spots.end(), [](ThrowSpot const& a, ThrowSpot const& b) { return a.Cost < b.Cost; });
+        return spots;
+    }
+}

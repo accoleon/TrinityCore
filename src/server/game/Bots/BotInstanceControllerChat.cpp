@@ -125,8 +125,16 @@ namespace
             case OrderKind::Lust:           return "Lust";
             case OrderKind::Keystone:       return "Key";
             case OrderKind::Boon:           return "Boon";
+            case OrderKind::Gate:           return "Gate";
             case OrderKind::PullWalk:       return "Pull walk";
             case OrderKind::Recovery:       return "Recovery";
+            case OrderKind::Prep:           return "Prep";
+            case OrderKind::Shelter:        return "Shelter";
+            case OrderKind::Cross:          return "Cross";
+            case OrderKind::Hold:           return "Hold";
+            case OrderKind::Pull:           return "Pull";
+            case OrderKind::Forces:         return "Enemy forces";
+            case OrderKind::PullChain:      return "Pull chain";
         }
         return "Order";
     }
@@ -287,6 +295,7 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
                     item.Topic = change.Tank.BossName + "'s impact";
                     break;
                 case BotOrder::TankRole::Home:
+                case BotOrder::TankRole::At:
                     item.Joiner = "at";
                     item.Topic = change.Tank.BossName + "'s spot";
                     break;
@@ -322,10 +331,23 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
         case OrderKind::Keystone:
             // The keystone start's own announcements carry it (holder, drinking, key in); a member's order is no line.
             return std::nullopt;
+        case OrderKind::Pull:
+        case OrderKind::Forces:
         case OrderKind::PullWalk:
+        case OrderKind::PullChain:
             // The pull's own announcement carries it.
+        case OrderKind::Gate:
+            // The party sees the gate's walk and uses.
+        case OrderKind::Prep:
+            // The run's announcements carry the preparation (a placed object, who the party waits for, the pull).
         case OrderKind::Recovery:
             // The run's own announcements carry the recovery (wipe, run back, regroup, resume); a member's order is no line.
+        case OrderKind::Shelter:
+            // The hazard's own warning emote carries it.
+        case OrderKind::Hold:
+            // The party sees the control on the creature.
+        case OrderKind::Cross:
+            // The party sees the walk and the hop.
             return std::nullopt;
         case OrderKind::Boon:
             if (std::string const use = CreatureName(change.TargetEntry); !use.empty())

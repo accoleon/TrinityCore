@@ -1,0 +1,39 @@
+merged rules healing 153k route pulls 1-9: 389 s
+    1+7p: 3 creatures, 74 s forced [2p:74/45d- 3p:78/45d-]
+    2+2: 2 creatures, 56 s  [1:44/inf+ 2:56/inf+ 4:71/0d-]
+    3+8: 2 creatures, 54 s forced [2:54/0d- 5:67/0d-]
+    4: 3 creatures, 48 s  [3:48/inf+ 8:74/2d-]
+    5: 5 creatures, 64 s forced [5:64/4d- 7:76/0d-]
+    6+8: 2 creatures, 54 s  [2:54/inf+ 3:62/0d-]
+    9: 1 creatures, 39 s  [1:39/inf+]
+merged rules healing 153k route pulls 10-12: 216 s
+    10+11: 10 creatures, 74 s  [5:67/inf+ 10:74/inf+ 13:88/0d-]
+    11: 3 creatures, 73 s forced [3:73/0d- 7:85/0d-]
+    12: 4 creatures, 70 s  [4:70/inf+]
+merged rules healing 204k route pulls 1-9: 350 s
+    1+7p: 3 creatures, 74 s forced [2p:74/45d- 3p:78/45d-]
+    2+2: 2 creatures, 56 s  [1:44/inf+ 2:56/inf+ 4:71/0d-]
+    3+8: 2 creatures, 54 s forced [2:54/0d- 5:67/0d-]
+    4+5: 8 creatures, 74 s  [3:48/inf+ 8:74/inf+ 10:80/0d-]
+    6+8: 2 creatures, 54 s  [2:54/inf+ 3:62/0d-]
+    9: 1 creatures, 39 s  [1:39/inf+]
+merged rules healing 204k route pulls 10-12: 216 s
+    10+11: 10 creatures, 74 s  [5:67/inf+ 10:74/inf+ 13:88/0d-]
+    11: 3 creatures, 73 s forced [3:73/0d- 7:85/0d-]
+    12: 4 creatures, 70 s  [4:70/inf+]
+this branch healing 204k route pulls 1-9: 230 s
+    1+2+2+7p: 5 creatures, 84 s  [2p:72/inf+ 3p:78/inf+ 4p:84/inf+ 6p:99/52d-]
+    3+4+5+6+8+8: 12 creatures, 108 s  [2:50/inf+ 5:68/inf+ 10:93/inf+ 12:108/inf+ 13:117/128d-]
+    9: 1 creatures, 38 s  [1:38/inf+]
+this branch healing 204k route pulls 10-12: 121 s
+    10+11+11+12: 17 creatures, 121 s  [5:61/inf+ 10:73/inf+ 13:104/inf+ 17:121/inf+]
+this branch healing 245k route pulls 1-9: 199 s
+    1+2+2+3+8+7p: 7 creatures, 99 s  [2p:72/inf+ 3p:78/inf+ 4p:84/inf+ 6p:99/inf+ 9p:119/72d-]
+    4+5+6+8+9: 11 creatures, 100 s  [3:46/inf+ 8:70/inf+ 10:90/inf+ 11:100/inf+]
+this branch healing 245k route pulls 10-12: 121 s
+    10+11+11+12: 17 creatures, 121 s  [5:61/inf+ 10:73/inf+ 13:104/inf+ 17:121/inf+]
+this branch healing 290k route pulls 1-9: 201 s
+    1+2+2+3+4+8+7p: 10 creatures, 119 s  [2p:72/inf+ 3p:78/inf+ 4p:84/inf+ 6p:99/inf+ 9p:119/inf+ 14p:137/50d-]
+    5+6+8+9: 8 creatures, 82 s  [5:60/inf+ 7:73/inf+ 8:82/inf+]
+this branch healing 290k route pulls 10-12: 121 s
+    10+11+11+12: 17 creatures, 121 s  [5:61/inf+ 10:73/inf+ 13:104/inf+ 17:121/inf+]

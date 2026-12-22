@@ -1,0 +1,12 @@
+rate while ordered, all alive, k/s: median 551 n 542 ; share of the new rule's walks taken as blocked 0.0
+log   Effigies 904  life med 6.7 p75 9.9 p90 46.8 | finished casts each, 2+ alive 1.34 | casts in the 25 s before a Feast: 0 57%  1 27%  2 6%  3+ 11%  (Feasts 818)
+fit   Effigies 904  life med 7.6 p75 11.2 p90 999.0 | finished casts each, 2+ alive 1.53 | casts in the 25 s before a Feast: 0 50%  1 31%  2 7%  3+ 12%  (Feasts 818)
+sql   Effigies 904  life med 7.6 p75 11.1 p90 999.0 | finished casts each, 2+ alive 1.12 | casts in the 25 s before a Feast: 0 68%  1 17%  2 4%  3+ 11%  (Feasts 818)
+ring  Effigies 904  life med 48.5 p75 87.1 p90 999.0 | finished casts each, 2+ alive 5.64 | casts in the 25 s before a Feast: 0 36%  1 7%  2 2%  3+ 55%  (Feasts 818)
+new   Effigies 904  life med 9.1 p75 12.2 p90 33.1 | finished casts each, 2+ alive 1.05 | casts in the 25 s before a Feast: 0 53%  1 35%  2 6%  3+ 6%  (Feasts 818)
+rate while ordered, all alive, k/s: median 551 n 542 ; share of the new rule's walks taken as blocked 0.15
+new   Effigies 904  life med 9.1 p75 12.1 p90 32.3 | finished casts each, 2+ alive 1.03 | casts in the 25 s before a Feast: 0 54%  1 34%  2 6%  3+ 6%  (Feasts 818)
+rate while ordered, all alive, k/s: median 551 n 542 ; share of the new rule's walks taken as blocked 0.4
+new   Effigies 904  life med 8.9 p75 12.0 p90 31.9 | finished casts each, 2+ alive 1.01 | casts in the 25 s before a Feast: 0 56%  1 33%  2 6%  3+ 5%  (Feasts 818)
+rate while ordered, all alive, k/s: median 551 n 542 ; share of the new rule's walks taken as blocked 0.83
+new   Effigies 904  life med 8.7 p75 11.9 p90 30.9 | finished casts each, 2+ alive 0.96 | casts in the 25 s before a Feast: 0 59%  1 30%  2 6%  3+ 5%  (Feasts 818)

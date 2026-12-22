@@ -17,12 +17,17 @@
 
 
 #include "BotCarryOrders.h"
+#include "BotCarryRules.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
 #include "BotEventLog.h"
+#include "BotGateOrders.h"
+#include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
 #include "BotPullApproach.h"
+#include "BotPullerOrders.h"
 #include "BotSteer.h"
+#include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
 #include "Map.h"
@@ -42,19 +47,21 @@ namespace
 
     /// How often the lane decides; how far from the puller a carry boss is looked for (the carried pulls stand within the
     /// route range of it); how near a carried creature another creature stands to wait with it (a pull of it wakes the
-    /// carried pack: their aggro and assist reach); how near its boss a dragged carried creature comes before the damage
-    /// dealers hit it (the Mythic+ logs: the carried pack takes no damage on the walk, the first hits land 2-8 s before the
-    /// boss pull).
+    /// carried pack: their aggro and assist reach).
     constexpr uint32 CARRY_PLAN_MS = 500;
     constexpr float CARRY_BOSS_SEARCH_YD = 250.0f;
     constexpr float CARRY_NEIGHBOUR_YD = 10.0f;
-    constexpr float CARRY_HOLD_YD = 30.0f;
     /// How long a ready boss is held for its carry gather before the puller may pull it alone.
     constexpr uint32 CARRY_BOSS_HOLD_MS = 60000;
+    /// The tank this near a held boss is at it: the hold's bound runs.
+    constexpr float CARRY_AT_BOSS_YD = 60.0f;
     /// A member's own walk keeps this far past a waiting creature's aggro radius; a rim waypoint this near the member is
     /// passed for the next one.
-    constexpr float CARRY_ROUND_MARGIN_YD = 5.0f;
+    constexpr float CARRY_ROUND_MARGIN_YD = BotWayRules::MARGIN_YD;
     constexpr float CARRY_ROUND_REACHED_YD = 3.0f;
+    /// A member farther than this from the tank walks alone; creatures are read this far past the walk's ends.
+    constexpr float LONE_WALK_YD = 25.0f;
+    constexpr float LONE_WALK_SEARCH_YD = 40.0f;
     /// A waiting creature more than this above or below a stretch of the walk stands on another floor.
     constexpr float CARRY_ROUND_FLOOR_YD = 10.0f;
     /// A member's last round answer is kept this long while it and its walk's target moved no farther than this.
@@ -97,7 +104,24 @@ namespace
         return best;
     }
 
-    void Decide(Run& run, Player* tank, Map* map, BotDungeonRoute::Route const* route)
+    /// Whether the pack carried into the gated \a boss is gathered now, its gate still short: the uses left need the pack drawn
+    /// off them, and the party is projected to live through the pack alone (`BotGatherCapacity::FitsBeside`). Whether the tank holds
+    /// what is left of it beside the boss is asked when the boss can be pulled (`BotPrepOrders::UpdateLeftover`).
+    bool Opens(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route)
+    {
+        if (!boss || !boss->IsAlive() || boss->IsInCombat() || !BotGateOrders::GathersPack(controller, tank, run, boss->GetEntry()))
+            return false;
+        std::vector<Creature*> pack;
+        for (BotDungeonRoute::Pull const& pull : route->Pulls)
+            if (BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) == boss->GetEntry())
+                ForSpawns(tank->GetMap(), pull.Spawns, [&](Creature* creature) { pack.push_back(creature); });
+        double killSec = -1.0;
+        // The pack is fought before the boss.
+        Position const at = boss->GetPosition();
+        return !pack.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, {}, pack, killSec, &at);
+    }
+
+    void Decide(BotInstanceController& controller, Run& run, Player* tank, Map* map, BotDungeonRoute::Route const* route)
     {
         Run::CarryState& carry = run.Carry;
         uint32 const key = run.PullRoute.KeyLevel;
@@ -106,10 +130,16 @@ namespace
             for (BotDungeonRoute::Pull const& pull : route->Pulls)
                 if (uint32 const into = BotDungeonRoute::CarriedInto(pull, key))
                     bosses.insert(into);
+        if (!run.CarryAllowed && route && !carry.OffNamed)
+        {
+            carry.OffNamed = true;
+            RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "off").Bool("carry", false).UInt("key_level", key).Emit();
+        }
         if (!route || bosses.empty())
         {
             carry.Waiting.clear();
             carry.Deferred.clear();
+            carry.Opening.clear();
             return;
         }
         Group* const group = tank->GetGroup();
@@ -127,18 +157,25 @@ namespace
             if (boss && (!boss->IsAlive() || BotDungeonMgr::FightsParty(boss, group)))
             {
                 carry.Done.insert(entry);
+                carry.Opening.erase(entry);
                 carry.Ready[entry] = ObjectGuid::Empty;
                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "boss_done").UInt("boss", entry)
                     .Bool("alive", boss->IsAlive()).UInt("key_level", key).Emit();
                 continue;
             }
-            bool const ready = boss && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+            bool const pullable = boss && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
                 && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss);
+            // Once its pack is gathered for the gate's last uses the boss stays ready until it can be pulled; a wipe ends it.
+            if (pullable || !boss || run.Wipe)
+                carry.Opening.erase(entry);
+            else if (!run.Wipe && !carry.Opening.count(entry) && Opens(controller, run, tank, boss, route))
+                carry.Opening.insert(entry);
+            bool const ready = pullable || carry.Opening.count(entry);
             auto const it = carry.Ready.find(entry);
             bool const wasReady = it != carry.Ready.end() && !it->second.IsEmpty();
             if (it == carry.Ready.end() || wasReady != ready)
-                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", ready ? "boss_ready" : "boss_waits").UInt("boss", entry)
-                    .Bool("found", boss != nullptr).Bool("immune", boss && boss->IsImmuneToPC()).Bool("in_combat", boss && boss->IsInCombat())
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", pullable ? "boss_ready" : ready ? "boss_opening" : "boss_waits").UInt("boss", entry)
+                    .Bool("carry", true).Bool("found", boss != nullptr).Bool("immune", boss && boss->IsImmuneToPC()).Bool("in_combat", boss && boss->IsInCombat())
                     .UInt("key_level", key).Real("yd", boss ? tank->GetExactDist(boss) : -1.0f).Emit();
             carry.Ready[entry] = ready ? boss->GetGUID() : ObjectGuid::Empty;
             if (!ready)
@@ -223,10 +260,24 @@ namespace
                     ForSpawns(map, pull.Spawns, [&](Creature* creature) { living = living || !BotDungeonMgr::FightsParty(creature, group); });
             if (!living)
                 continue;
-            bool const ready = !carry.Ready[entry].IsEmpty();
-            if (ready && !carry.ReadyHeldMs.count(entry))
+            // The bound runs from when the carry is the party's next pull, or the tank stands at the boss: a boss that can be
+            // pulled all along is ready pulls before its carry comes.
+            Creature const* const boss = carry.Ready[entry].IsEmpty() || carry.Opening.count(entry) ? nullptr
+                : ObjectAccessor::GetCreature(*tank, carry.Ready[entry]);
+            bool const counts = boss && (carry.ReadyHeldMs.count(entry) || tank->GetExactDist2d(boss) <= CARRY_AT_BOSS_YD
+                || BotDungeonRoute::CarryIsNext(*route, entry, key, [&](uint64 spawn)
+                {
+                    bool alive = false;
+                    ForSpawns(map, { spawn }, [&](Creature* creature)
+                    {
+                        alive = alive || (!BotDungeonMgr::FightsParty(creature, group) && !carry.Waiting.count(creature->GetGUID())
+                            && !BotAI::HoldsUnreachable(tank, creature->GetGUID()));
+                    });
+                    return alive;
+                }));
+            if (counts && !carry.ReadyHeldMs.count(entry))
                 carry.ReadyHeldMs[entry] = now ? now : 1;
-            if (ready && getMSTimeDiff(carry.ReadyHeldMs[entry], now) >= CARRY_BOSS_HOLD_MS)
+            if (counts && getMSTimeDiff(carry.ReadyHeldMs[entry], now) >= CARRY_BOSS_HOLD_MS)
             {
                 if (carry.ReadyHeldMs[entry] != 0xFFFFFFFF)
                     RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "boss_hold_bound").UInt("boss", entry)
@@ -236,22 +287,6 @@ namespace
             }
             carry.HeldBosses.insert(entry);
         }
-    }
-
-    /// The carried creatures the gather drags that the members do not hit yet: farther than `CARRY_HOLD_YD` from the boss.
-    void DecideHolds(Run& run, Player* tank)
-    {
-        Run::CarryState& carry = run.Carry;
-        carry.HeldDamage.clear();
-        if (!run.Chain.ChainGathering || run.Pull.WalkCarryBoss.IsEmpty() || run.Wipe || run.Ending)
-            return;
-        Creature const* const boss = ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss);
-        if (!boss)
-            return;
-        for (ObjectGuid const& guid : carry.Carried)
-            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
-                && creature->GetExactDist2d(boss) > CARRY_HOLD_YD)
-                carry.HeldDamage.insert(guid);
     }
 }
 
@@ -267,11 +302,10 @@ void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
         if (!tank || !tank->IsInWorld())
             continue;
-        DecideHolds(run, tank);
         if (run.Carry.PlanMs && getMSTimeDiff(run.Carry.PlanMs, now) < CARRY_PLAN_MS)
             continue;
         run.Carry.PlanMs = now ? now : 1;
-        Decide(run, tank, map, sBotDungeonMgr->RunRoute(tank, run));
+        Decide(controller, run, tank, map, BotPullerOrders::RunRoute(tank, run));
     }
 }
 
@@ -301,14 +335,15 @@ Creature* BotCarryOrders::ReadyBoss(Player* tank, Run const& run, uint32 entry)
     return boss && boss->IsAlive() && !boss->IsInCombat() ? boss : nullptr;
 }
 
-bool BotCarryOrders::HoldsDamage(Player* bot, Unit* creature)
+void BotCarryOrders::NothingDrawn(Run& run, Player* tank)
 {
-    if (!bot || !creature || !bot->GetMap() || !bot->GetMap()->IsDungeon())
-        return false;
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry || entry->MapId != bot->GetMapId())
-        return false;
-    return entry->Carry.HeldDamage.count(creature->GetGUID()) && creature->GetVictim() != bot;
+    uint32 const entry = run.Pull.WalkCarryBoss.GetEntry();
+    run.Carry.Done.insert(entry);
+    run.Carry.Opening.erase(entry);
+    run.Carry.HeldBosses.erase(entry);
+    run.Carry.Ready[entry] = ObjectGuid::Empty;
+    RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "nothing_drawn").UInt("boss", entry)
+        .UInt("key_level", run.PullRoute.KeyLevel).UInt("legs", run.Pull.WalkLegs.size()).Emit();
 }
 
 bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blocker)
@@ -331,12 +366,28 @@ bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blo
     return true;
 }
 
+namespace
+{
+    /// Whether \a bot walks without the tank: a living member out of the fight, farther than `LONE_WALK_YD` from the living tank
+    /// of a keystone run on its pull route.
+    bool WalksAlone(Player* bot, BotInstanceController::Run& run)
+    {
+        if (run.Tank.IsEmpty() || run.Tank == bot->GetGUID() || !bot->IsAlive() || bot->IsInCombat() || !run.PullRoute.KeyLevel)
+            return false;
+        Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+        return tank && tank->IsAlive() && tank->GetExactDist2d(bot) > LONE_WALK_YD;
+    }
+}
+
 bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz, char const* caller)
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry || entry->MapId != bot->GetMapId() || entry->Carry.Waiting.empty())
+    if (!entry || entry->MapId != bot->GetMapId())
+        return false;
+    bool const alone = WalksAlone(bot, *entry);
+    if (entry->Carry.Waiting.empty() && !alone)
         return false;
 
     // The last answer per member is kept while the member and its target stay put: the callers ask every update while a
@@ -374,6 +425,25 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !creature->IsInCombat())
             waiters.push_back({ { creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
                 creature->GetSpawnId() }, creature->GetPositionZ() });
+    // A member on its own way (an errand's way out and back) goes round every creature nobody has pulled yet: where it stands
+    // and where its walk ends.
+    if (alone)
+        for (auto const& [spawnId, creature] : bot->GetMap()->GetCreatureBySpawnIdStore())
+        {
+            if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || entry->Carry.Waiting.count(creature->GetGUID())
+                || !creature->HasReactState(REACT_AGGRESSIVE) || !IsFightableHostile(bot, creature)
+                || creature->GetExactDist2d((bot->GetPositionX() + x) / 2.0f, (bot->GetPositionY() + y) / 2.0f)
+                    > bot->GetExactDist2d(x, y) / 2.0f + LONE_WALK_SEARCH_YD)
+                continue;
+            bool const moves = creature->isMoving() && !creature->movespline->Finalized();
+            float const radius = AggroRadius(creature, bot) + (moves ? BotWayRules::PATROL_MARGIN_YD : CARRY_ROUND_MARGIN_YD);
+            waiters.push_back({ { creature->GetPositionX(), creature->GetPositionY(), radius, spawnId }, creature->GetPositionZ() });
+            if (moves)
+            {
+                G3D::Vector3 const end = creature->movespline->FinalDestination();
+                waiters.push_back({ { end.x, end.y, radius, spawnId }, end.z });
+            }
+        }
     std::vector<BotPullApproach::Threat> threats;
     for (Waiter const& w : waiters)
         threats.push_back(w.Disk);
@@ -452,34 +522,27 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         ++exit;
     // Disks that overlap are gone round as one (a pack's creatures stand a few yards apart: a rim point of one lies in the
     // next and every side reads blocked): the smallest disk holding both, until none overlap.
-    std::vector<BotPullApproach::Threat> merged = threats;
-    for (bool again = true; again;)
+    // A member alone reads every creature of the floor: only the disks its path enters are joined, the others stay apart (joined
+    // with their neighbours they would cover the dungeon).
+    std::vector<BotPullApproach::Threat> merged = threats, apart;
+    if (alone)
     {
-        again = false;
-        for (std::size_t i = 0; i < merged.size() && !again; ++i)
-            for (std::size_t j = i + 1; j < merged.size() && !again; ++j)
-            {
-                BotPullApproach::Threat const a = merged[i], b = merged[j];
-                float const d = std::hypot(b.X - a.X, b.Y - a.Y);
-                if (d >= a.Radius + b.Radius)
-                    continue;
-                BotPullApproach::Threat both = a.Radius >= d + b.Radius ? a : b.Radius >= d + a.Radius ? b : a;
-                if (a.Radius < d + b.Radius && b.Radius < d + a.Radius)
-                {
-                    float const r = (d + a.Radius + b.Radius) / 2.0f;
-                    float const f = d > 0.0f ? (r - a.Radius) / d : 0.0f;
-                    both.X = a.X + (b.X - a.X) * f;
-                    both.Y = a.Y + (b.Y - a.Y) * f;
-                    both.Radius = r;
-                }
-                merged[i] = both;
-                merged.erase(merged.begin() + j);
-                again = true;
-            }
+        auto const entered = [&](BotPullApproach::Threat const& disk)
+        {
+            for (std::size_t i = 0; i + 1 < points.size(); ++i)
+                if (BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, { disk }) >= 0)
+                    return true;
+            return false;
+        };
+        merged.clear();
+        for (BotPullApproach::Threat const& disk : threats)
+            (entered(disk) ? merged : apart).push_back(disk);
     }
+    merged = BotPullApproach::Joined(std::move(merged));
     while (exit + 1 < points.size() && std::any_of(merged.begin(), merged.end(), [&](BotPullApproach::Threat const& t)
         { return std::hypot(points[exit].x - t.X, points[exit].y - t.Y) <= t.Radius; }))
         ++exit;
+    merged.insert(merged.end(), apart.begin(), apart.end());
     for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(from, { points[exit].x, points[exit].y }, merged))
     {
         if (plan.Blocked || plan.Waypoints.empty())
@@ -512,4 +575,24 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     wz = bot->GetPositionZ();
     row("hold", uint32(points.size()), enter);
     return keep(true);
+}
+
+void BotCarryOrders::NoteResume(Run& run, Player* voice)
+{
+    Run::CarryState& carry = run.Carry;
+    for (auto it = carry.Done.begin(); it != carry.Done.end();)
+    {
+        Creature const* const boss = voice->FindNearestCreature(*it, CARRY_BOSS_SEARCH_YD, true);
+        if (boss && !boss->IsInCombat())
+            it = carry.Done.erase(it);
+        else
+            ++it;
+    }
+    carry.Opening.clear();
+    carry.ReadyHeldMs.clear();
+    carry.HeldBosses.clear();
+    carry.Woken.clear();
+    carry.Boss.Clear();
+    carry.Carried.clear();
+    carry.PulledMs = 0;
 }

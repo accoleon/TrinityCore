@@ -1,0 +1,44 @@
+build and boot
+rev ok: i1903fs runs f441b91e510c (its tree HEAD)
+wow-i1903fs-worldserver ready again after 62s
+$ observe i1903fs check docs/evidence/i1903fs/rows.check
+check: 3 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903fj/boot.check
+check: 4 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903fc/boot.check
+check: 4 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903ea/twelfth-round.check
+check: 7 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903ea/tenth-round.check
+check: 5 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903ea/ninth-round.check
+check: 6 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903ea/sixth-round.check
+check: 9 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903ev/boot.check
+check: 3 passed, 0 failed
+$ observe i1903fs check docs/evidence/i1903dp/passives.check
+check: 9 passed, 0 failed
+
+offline tests
+All tests passed (738231 assertions in 516 test cases)
+
+SQL check
+world files=905 applied=905 pending=0 newest=2026_12_21_21_world_spell_proc_stacks_and_charges.sql
+characters files=360 applied=360 pending=0 newest=2026_12_21_08_characters_bot_gather_incoming_spike_from.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row
+check-spells: 4241 literal spell id(s), 3259 class-checked; findings: no-owner 13
+check-engine: arity declared on 60 of 214 gate(s)
+rotation-dsl-tree exit 0
+dslcheck-pool exit 0
+dslcheck-siblings exit 0
+dslview-kits exit 0
+PASS  trinitycore slice/i1903fs: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+PASS  trinitycore slice/i1903fs vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+$ dberrors.sh <i1903fj DBErrors.log> <i1903fs DBErrors.log>
+lines: 4668 / 4659; kinds only in the second: 0

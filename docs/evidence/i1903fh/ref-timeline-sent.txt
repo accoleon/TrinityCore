@@ -1,0 +1,274 @@
+
+=== sent +21: 184.2 s, party DeathKnight*, Paladin+, Rogue, Shaman, Warrior
+  Frigid Mauler           1309919 begincast 3.7 5.0 28.0 30.5 53.6 58.4
+  Terra Rumbler           1296518 cast      5.0
+  Sentinel of Winter      1235548 begincast 7.0 70.2 133.7
+  Sentinel of Winter      1235548 cast      8.0 71.2 134.7
+  Sentinel of Winter      1235623 begincast 13.1 76.3 139.4
+  Sentinel of Winter      1235623 cast      16.1 79.3 142.4
+  Sentinel of Winter      1235783 begincast 25.2 88.4 151.5
+  Sentinel of Winter      1235783 cast      28.2 91.4 154.5
+  Fractured Shivercore    1235829 begincast 31.3 31.3 39.8 40.2 47.1 55.6 94.4 94.4 100.5 103.3 110.2 157.6 157.6 164.9 166.9 170.9 173.4
+  Fractured Shivercore    1234314 cast      42.2 56.4 106.2 112.8 171.0 177.9
+  Sentinel of Winter      1235656 begincast 50.7 113.9 177.0
+  Sentinel of Winter      1235656 cast      54.7 117.9 181.0
+  Sentinel of Winter      1297749 cast      55.9 57.2 62.7 117.9 118.6 119.1 119.9
+  Sentinel of Winter      1236289 cast      62.0
+  Snow Orb Stalker        1253083 cast      187.6
+  boss max health 134M
+  10 s bins, M a second: party on boss | on others | unmitigated tank | after reduction tank | unmitigated 4 others | after reduction | healing+absorbs | boss health at bin end
+     0    0.79    2.32    0.74    0.19    0.35    0.27    0.42    94%
+    10    1.05    2.34    1.02    0.23    0.04    0.03    0.35    86%
+    20    0.64    1.76    0.83    0.22    0.00    0.00    0.16    82%
+    30    0.51    1.83    1.03    0.26    0.00    0.00    0.32    78%
+    40    0.77    1.83    0.55    0.17    0.03    0.02    0.19    72%
+    50    0.55    0.68    0.52    0.18    0.76    0.52    0.53    68%
+    60    0.64    0.19    0.48    0.17    0.29    0.19    0.46    63%
+    70    0.54    0.13    0.38    0.09    0.15    0.12    0.23    59%
+    80    0.63    0.00    0.35    0.08    0.00    0.00    0.08    54%
+    90    0.64    0.36    0.17    0.04    0.00    0.00    0.04    50%
+   100    1.24    0.35    0.17    0.03    0.00    0.00    0.03    40%
+   110    0.79    0.13    0.27    0.10    0.30    0.20    0.23    35%
+   120    0.44    0.00    0.13    0.08    0.53    0.29    0.44    31%
+   130    0.74    0.00    0.00    0.00    0.23    0.17    0.17    26%
+   140    0.86    0.00    0.00    0.00    0.08    0.06    0.06    19%
+   150    0.68    0.14    0.17    0.04    0.00    0.00    0.04    14%
+   160    0.62    0.37    0.52    0.13    0.00    0.00    0.14    10%
+   170    0.80    0.34    0.51    0.11    0.04    0.03    0.14     4%
+   180    0.49    0.00    0.17    0.12    0.53    0.40    0.51     0%
+  mean    0.73    0.69    0.44    0.12    0.18    0.13    0.25
+  DeathKnight* Anti-Magic Shell       116
+  DeathKnight* Dancing Rune Weapon    1 99
+  DeathKnight* Vampiric Blood         28 58 124 170
+  Paladin+     Aura Mastery           119
+  Paladin+     Blessing of Sacrifice  137
+  Rogue        Feint                  54 121
+  Shaman       Astral Shift           57
+  Warrior      Avatar                 5 80 136
+  Warrior      Colossus Smash         4 37 72 107 136 162
+  Warrior      Spell Reflection       137
+
+=== sent +22: 179.8 s, party DemonHunter, Druid*, Rogue, Shaman+, Warrior
+  Frigid Mauler           1309919 begincast 2.1 3.3 27.7 28.9 53.1 56.8 58.0
+  Terra Rumbler           1296518 cast      4.2 22.4 40.6 58.8
+  Sentinel of Winter      1235548 begincast 7.0 68.8 132.0
+  Sentinel of Winter      1235548 cast      8.0 69.9 133.0
+  Sentinel of Winter      1235623 begincast 13.1 74.9 138.0
+  Sentinel of Winter      1235623 cast      16.1 77.9 141.0
+  Sentinel of Winter      1236289 cast      20.7 103.7 105.4 151.9
+  Sentinel of Winter      1235783 begincast 25.2 87.0 150.1
+  Sentinel of Winter      1235783 cast      28.2 90.0 153.1
+  Fractured Shivercore    1235829 begincast 31.3 31.3 37.0 39.8 45.9 93.1 93.1 99.4 156.2 156.2 162.7 163.6 171.5
+  Fractured Shivercore    1234314 cast      40.1 53.6 100.0 107.4 169.7
+  Sentinel of Winter      1235656 begincast 49.5 112.6 175.2
+  Sentinel of Winter      1235656 cast      53.5 116.6
+  Sentinel of Winter      1297749 cast      55.7 60.3
+  Snow Orb Stalker        1253083 cast      179.6
+  boss max health 147M
+  10 s bins, M a second: party on boss | on others | unmitigated tank | after reduction tank | unmitigated 4 others | after reduction | healing+absorbs | boss health at bin end
+     0    0.98    3.21    1.73    0.23    0.32    0.23    0.53    93%
+    10    1.34    2.82    0.92    0.16    0.47    0.38    0.55    84%
+    20    0.80    2.08    1.41    0.31    0.32    0.26    0.57    79%
+    30    0.89    2.37    1.18    0.14    0.32    0.23    0.36    73%
+    40    0.92    1.83    1.85    0.25    0.25    0.19    0.37    67%
+    50    0.45    0.80    0.86    0.30    0.87    0.62    0.85    63%
+    60    0.70    0.64    1.02    0.30    0.58    0.36    0.68    59%
+    70    0.77    0.12    0.29    0.04    0.39    0.26    0.41    53%
+    80    0.51    0.00    0.43    0.05    0.13    0.07    0.14    50%
+    90    0.86    0.62    0.57    0.20    0.00    0.00    0.20    44%
+   100    1.21    0.32    0.43    0.08    0.16    0.11    0.20    36%
+   110    0.84    0.00    0.26    0.11    0.39    0.27    0.29    30%
+   120    0.83    0.00    0.38    0.13    0.48    0.34    0.56    25%
+   130    0.78    0.00    0.43    0.08    0.26    0.22    0.27    19%
+   140    0.71    0.00    0.14    0.03    0.04    0.04    0.09    15%
+   150    0.87    0.17    0.29    0.06    0.00    0.00    0.05     9%
+   160    0.69    0.39    0.57    0.11    0.00    0.00    0.12     4%
+   170    0.58    0.09    0.46    0.12    0.00    0.00    0.11     0%
+  mean    0.82    0.86    0.74    0.15    0.28    0.20    0.35
+  DemonHunter  Blur                   60 76
+  Druid*       Barkskin               -3 32 73
+  Druid*       Bear Form              95
+  Druid*       Frenzied Regeneration  26 56 59 98 116 127 163 172
+  Druid*       Survival Instincts     52
+  Rogue        Feint                  51 59 133
+  Shaman+      Healing Tide Totem     56
+  Warrior      Avatar                 3 67 126
+  Warrior      Colossus Smash         2 34 67 98 126 155
+  Warrior      Die by the Sword       115
+  Warrior      Spell Reflection       71 130
+
+=== sent +23: 200.3 s, party Druid*, Paladin+, Rogue, Shaman, Warrior
+  Terra Rumbler           1296518 cast      5.8 24.0 43.4 61.6 79.8
+  Sentinel of Winter      1235548 begincast 7.0 70.1 133.2 196.4
+  Sentinel of Winter      1235548 cast      8.0 71.1 134.2 197.4
+  Frigid Mauler           1309919 begincast 13.1 21.6 37.3 48.2 64.0
+  Sentinel of Winter      1235623 begincast 13.1 76.2 139.3
+  Sentinel of Winter      1235623 cast      16.1 79.2 142.3
+  Sentinel of Winter      1236289 cast      20.1 83.1 145.7 147.7
+  Sentinel of Winter      1235783 begincast 25.2 88.3 151.4
+  Sentinel of Winter      1235783 cast      28.2 91.3 154.4
+  Fractured Shivercore    1235829 begincast 31.2 31.2 38.5 39.6 94.4 94.4 100.4 157.5 157.5 163.6 166.6 174.5
+  Fractured Shivercore    1234314 cast      40.2 46.5 100.5 102.5 166.4 176.1
+  Sentinel of Winter      1235656 begincast 50.7 113.8 176.9
+  Sentinel of Winter      1235656 cast      54.7 117.8 180.9
+  Sentinel of Winter      1297749 cast      181.0
+  Snow Orb Stalker        1253083 cast      201.7
+  boss max health 162M
+  10 s bins, M a second: party on boss | on others | unmitigated tank | after reduction tank | unmitigated 4 others | after reduction | healing+absorbs | boss health at bin end
+     0    0.97    2.89    2.24    0.31    0.40    0.31    0.64    94%
+    10    1.35    2.94    1.04    0.13    0.10    0.08    0.27    86%
+    20    0.83    1.78    1.72    0.36    0.21    0.15    0.48    81%
+    30    0.67    2.61    2.33    0.24    0.35    0.25    0.47    76%
+    40    0.57    1.99    1.50    0.24    0.36    0.25    0.46    73%
+    50    0.75    1.59    1.56    0.29    0.86    0.54    0.81    68%
+    60    0.51    0.68    1.64    0.30    0.60    0.40    0.74    65%
+    70    0.73    0.49    0.76    0.13    0.49    0.35    0.48    61%
+    80    0.46    0.26    0.69    0.17    0.35    0.26    0.35    58%
+    90    0.91    1.02    0.48    0.11    0.14    0.10    0.36    52%
+   100    1.43    0.20    0.52    0.13    0.04    0.03    0.15    43%
+   110    0.94    0.00    0.06    0.04    0.32    0.21    0.21    38%
+   120    0.55    0.00    0.28    0.11    0.64    0.45    0.61    34%
+   130    0.79    0.00    0.32    0.06    0.14    0.11    0.15    29%
+   140    0.72    0.00    0.46    0.08    0.00    0.00    0.10    25%
+   150    0.77    0.31    0.31    0.04    0.00    0.00    0.04    20%
+   160    0.67    0.52    0.00    0.00    0.00    0.00    0.00    16%
+   170    0.52    0.20    0.48    0.08    0.04    0.03    0.11    13%
+   180    0.89    0.00    0.38    0.26    0.96    0.61    0.79     7%
+   190    1.16    0.00    0.46    0.09    0.18    0.16    0.28     0%
+   200    0.03    0.00    0.00    0.00    0.00    0.00    0.04     0%
+  mean    0.81    0.87    0.86    0.16    0.31    0.21    0.38
+  Druid*       Barkskin               27 73 146
+  Druid*       Frenzied Regeneration  -6 20 26 39 51 64 81 98 180
+  Paladin+     Divine Protection      54 118 182
+  Rogue        Cloak of Shadows       9 136
+  Rogue        Feint                  182 200
+  Shaman       Astral Shift           54
+  Warrior      Avatar                 28 93 157
+  Warrior      Colossus Smash         2 36 69 100 129 157 183
+  Warrior      Die by the Sword       73
+  Warrior      Spell Reflection       56 115 184
+
+=== sent +24: 222.5 s, party Druid, Monk*, Rogue, Shaman+, Warrior
+  Sentinel of Winter      1235548 begincast 7.0 69.3 132.5 195.6
+  Sentinel of Winter      1235548 cast      8.0 70.3 133.5 196.6
+  Terra Rumbler           1296518 cast      8.2 26.8 45.0 63.2 88.7
+  Frigid Mauler           1309919 begincast 11.8 13.1 40.2 40.2 65.7 68.1 92.4 93.6
+  Sentinel of Winter      1235623 begincast 13.1 75.4 138.5 201.7
+  Sentinel of Winter      1235623 cast      16.1 78.4 141.5 204.7
+  Sentinel of Winter      1236289 cast      22.1 82.6 145.4 145.9 207.7 210.8
+  Sentinel of Winter      1235783 begincast 24.4 87.5 150.7 213.8
+  Sentinel of Winter      1235783 cast      27.4 90.5 153.7 216.8
+  Fractured Shivercore    1235829 begincast 30.0 30.0 38.6 39.8 49.6 58.4 93.6 93.6 102.1 102.1 106.0 156.7 156.8 165.3 165.3 172.6 219.9 219.9
+  Fractured Shivercore    1234314 cast      42.4 58.8 103.8 108.8 169.0 175.0
+  Frigid Mauler           1309919 cast      43.7
+  Sentinel of Winter      1235656 begincast 49.9 113.0 176.2
+  Sentinel of Winter      1235656 cast      53.9 117.0 180.2
+  Sentinel of Winter      1297749 cast      61.6 61.8
+  Snow Orb Stalker        1253083 cast      224.0
+  boss max health 178M
+  10 s bins, M a second: party on boss | on others | unmitigated tank | after reduction tank | unmitigated 4 others | after reduction | healing+absorbs | boss health at bin end
+     0    0.73    1.68    1.69    0.94    0.46    0.34    1.62    96%
+    10    0.99    2.56    0.91    0.50    0.73    0.44    1.13    90%
+    20    0.65    1.44    0.90    0.50    0.23    0.20    0.74    87%
+    30    0.67    2.53    1.88    1.02    0.38    0.30    1.50    83%
+    40    0.69    2.17    1.79    0.96    0.28    0.21    1.44    79%
+    50    0.50    1.68    1.55    0.84    1.19    0.70    1.49    76%
+    60    0.88    2.39    1.27    0.53    0.54    0.35    1.31    71%
+    70    0.94    1.51    0.28    0.14    0.28    0.22    0.48    66%
+    80    0.74    0.92    0.90    0.51    0.00    0.00    0.64    62%
+    90    0.73    1.15    0.70    0.39    0.38    0.27    0.73    58%
+   100    1.18    1.10    0.23    0.13    0.12    0.08    0.28    51%
+   110    0.88    0.00    0.37    0.22    0.35    0.22    0.50    46%
+   120    0.83    0.00    0.41    0.25    0.70    0.43    0.69    42%
+   130    0.77    0.00    0.00    0.00    0.31    0.23    0.29    37%
+   140    0.77    0.00    0.76    0.45    0.05    0.03    0.52    33%
+   150    0.76    0.24    0.46    0.25    0.00    0.00    0.31    29%
+   160    0.73    0.71    0.45    0.25    0.00    0.00    0.35    25%
+   170    0.82    0.18    0.23    0.13    0.05    0.03    0.17    20%
+   180    0.77    0.00    0.31    0.22    1.04    0.66    0.80    16%
+   190    1.00    0.00    0.46    0.25    0.15    0.12    0.51    10%
+   200    0.80    0.00    0.15    0.11    0.00    0.00    0.16     6%
+   210    0.79    0.05    0.53    0.29    0.00    0.00    0.38     1%
+   220    0.20    0.08    0.00    0.00    0.00    0.00    0.05     0%
+  mean    0.80    0.92    0.73    0.40    0.33    0.22    0.72
+  Druid        Barkskin               7 119 180
+  Druid        Frenzied Regeneration  -10 58
+  Druid        Incarnation            6 97 187
+  Monk*        Celestial Infusion     3 31 41 83 100 122 155 185 217
+  Monk*        Fortifying Brew        60
+  Monk*        Niuzao                 9 132
+  Rogue        Adrenaline Rush        -5 28 59 97 128 144 175 206
+  Rogue        Cloak of Shadows       9 134
+  Rogue        Crimson Vial           -2 62
+  Rogue        Evasion                54
+  Rogue        Feint                  53 62 116 180
+  Rogue        Killing Spree          -4 29 61 99 128 146 176 206
+  Shaman+      Astral Shift           54
+  Shaman+      Healing Tide Totem     12
+  Warrior      Avatar                 3 70 135 190
+  Warrior      Colossus Smash         3 37 70 106 135 163 189 215
+  Warrior      Defensive Stance       57
+  Warrior      Die by the Sword       12 135
+  Warrior      Rallying Cry           140
+  Warrior      Spell Reflection       8 54 118 181
+
+=== sent +25: 240.9 s, party DeathKnight, Druid*, Rogue, Shaman+, Warrior
+  Terra Rumbler           1296518 cast      0.9 19.1 37.3 55.5 73.7 94.3 112.5
+  Frigid Mauler           1309919 begincast 5.4 8.7 8.9 32.1 34.5 58.7 60.0 85.4
+  Sentinel of Winter      1235548 begincast 7.0 70.0 133.1 196.2
+  Sentinel of Winter      1235548 cast      8.0 71.0 134.1 197.2
+  Sentinel of Winter      1235623 begincast 13.0 76.1 139.2 202.4
+  Sentinel of Winter      1235623 cast      16.1 79.1 142.2 205.4
+  Sentinel of Winter      1235783 begincast 25.2 88.2 151.3 214.5
+  Sentinel of Winter      1235783 cast      28.2 91.2 154.3 217.5
+  Fractured Shivercore    1235829 begincast 31.3 31.3 38.5 39.2 45.7 53.1 94.3 94.3 102.8 111.2 157.3 157.3 164.6 164.6 169.6 176.8 184.1 219.8 219.8 227.1 227.1 231.1
+  Fractured Shivercore    1234314 cast      40.8 55.6 99.6 112.9 166.1 184.3 232.6
+  Sentinel of Winter      1235656 begincast 50.7 113.7 176.8 239.2
+  Sentinel of Winter      1235656 cast      54.7 117.7 180.8
+  Environment              145629 cast      55.0 55.0 55.0 55.0 55.0 63.0 63.0 63.0 63.0
+  Sentinel of Winter      1297749 cast      58.2 186.5
+  Fractured Shivercore    1235829 cast      231.1
+  Snow Orb Stalker        1253083 cast      242.0
+  boss max health 196M
+  10 s bins, M a second: party on boss | on others | unmitigated tank | after reduction tank | unmitigated 4 others | after reduction | healing+absorbs | boss health at bin end
+     0    1.20    3.11    1.63    0.21    0.51    0.38    0.51    94%
+    10    1.71    3.58    1.41    0.23    0.29    0.23    0.55    85%
+    20    0.95    2.51    1.69    0.27    0.42    0.30    0.43    80%
+    30    0.39    2.10    2.00    0.38    0.09    0.06    0.44    78%
+    40    0.52    2.18    1.66    0.18    0.47    0.34    0.55    76%
+    50    0.63    2.23    1.78    0.32    1.11    0.67    0.95    72%
+    60    0.60    1.15    2.29    0.39    0.81    0.55    1.04    69%
+    70    0.65    0.90    0.99    0.19    0.49    0.36    0.43    66%
+    80    0.57    0.49    0.68    0.13    0.43    0.32    0.57    63%
+    90    1.10    1.41    0.89    0.13    0.34    0.25    0.43    58%
+   100    1.06    0.93    0.84    0.11    0.05    0.03    0.13    52%
+   110    0.91    0.65    0.62    0.21    0.79    0.58    0.56    48%
+   120    0.66    0.34    0.52    0.19    0.94    0.58    1.21    44%
+   130    0.77    0.00    0.19    0.05    0.17    0.14    0.18    40%
+   140    0.70    0.00    0.38    0.10    0.00    0.00    0.10    37%
+   150    0.68    0.29    0.38    0.05    0.00    0.00    0.05    33%
+   160    0.51    0.38    0.57    0.10    0.00    0.00    0.10    31%
+   170    0.48    0.37    0.19    0.03    0.05    0.03    0.06    28%
+   180    0.82    0.20    0.40    0.25    1.16    0.81    0.98    24%
+   190    0.92    0.00    0.76    0.10    0.29    0.24    0.29    19%
+   200    1.20    0.00    0.37    0.07    0.17    0.11    0.28    13%
+   210    0.88    0.03    0.57    0.11    0.00    0.00    0.13     9%
+   220    0.89    0.46    0.57    0.10    0.00    0.00    0.05     4%
+   230    0.74    0.14    0.85    0.21    0.39    0.30    0.57     0%
+   240    0.09    0.00    0.00    0.00    0.00    0.00    0.00     0%
+  mean    0.81    0.97    0.92    0.17    0.37    0.26    0.44
+  DeathKnight  Anti-Magic Shell       53 116 180
+  DeathKnight  Anti-Magic Zone        55
+  Druid*       Barkskin               40 83 148 186
+  Druid*       Bear Form              149
+  Druid*       Frenzied Regeneration  31 40 58 68 91 120 125 189 214 232
+  Druid*       Survival Instincts     59
+  Rogue        Cloak of Shadows       72
+  Rogue        Feint                  -6 8 51 110 119 131 181 197
+  Shaman+      Healing Tide Totem     63
+  Shaman+      Spirit Link Totem      122
+  Warrior      Avatar                 11 81 157 218
+  Warrior      Colossus Smash         9 47 80 113 156 187 218
+  Warrior      Die by the Sword       72 200
+  Warrior      Rallying Cry           53
+  Warrior      Spell Reflection       55 117 180

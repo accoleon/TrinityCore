@@ -26,6 +26,7 @@
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
+#include "BotLustOrders.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPullPlan.h"
@@ -46,6 +47,7 @@
 #include "ChallengeModeRun.h"
 #include "Creature.h"
 #include "CombatManager.h"
+#include "BotDefensiveAura.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
 #include <set>
@@ -102,13 +104,15 @@ namespace
         return false;
     }
 
-    /// One area cast of the pull plan due within the timeline's horizon, with its learned damage on one member.
+    /// One area cast of the pull plan due within the timeline's horizon, with its learned damage on one member before that
+    /// member's passing reductions.
     struct PlannedAreaHit
     {
         ObjectGuid Caster;
         uint32 Spell = 0;
         uint32 LandMs = 0;              // game time
         float Damage = 0.0f;
+        BotTakenDamage::HitKind Kind;
     };
 
     /// The pull plan's declared boss casts (`BotPullPlan`) of \a party that land within \a horizonMs: an area cast (an effect
@@ -124,6 +128,9 @@ namespace
         BotPullPlanBoard::Party const& pull = found->second;
         uint32 const msNow = getMSTime();
         Difficulty const difficulty = map->GetDifficultyID();
+        // The boss's factor serves its minions' casts too: the keystone scales their damage alike.
+        Creature const* const boss = map->GetCreature(pull.Boss);
+        double const damageFactor = boss ? ChallengeModeRun::GetDamageFactor(boss) : 1.0;
         for (BotPullPlan::Entry const& entry : pull.Plan.Entries)
         {
             if (entry.Kind != BotPullPlan::EntryKind::Cast || !entry.Spell || entry.ActualMs >= 0)
@@ -138,22 +145,17 @@ namespace
             uint32 const casterEntry = entry.CasterEntry ? entry.CasterEntry : pull.BossEntry;
             float damage = 0.0f, hits = 0.0f, durationMs = 0.0f;
             uint32 casts = 0, hitCount = 0;
-            if (!sBotHealPredict->LearnedCast(casterEntry, entry.Spell, uint8(difficulty), damage, hits, durationMs, casts))
-                if (!sBotHealPredict->Learned(casterEntry, entry.Spell, uint8(difficulty), damage, hitCount))
+            if (!sBotHealPredict->LearnedCast(casterEntry, entry.Spell, uint8(difficulty), damageFactor, damage, hits, durationMs, casts))
+                if (!sBotHealPredict->Learned(casterEntry, entry.Spell, uint8(difficulty), damageFactor, damage, hitCount))
                     continue;
             if (damage <= 0.0f)
                 continue;
-            out.push_back({ pull.Boss, entry.Spell, gameNow + uint32(inMs), damage });
+            out.push_back({ pull.Boss, entry.Spell, gameNow + uint32(inMs), damage, LearnedCastKind(casterEntry, entry.Spell, difficulty) });
         }
         return out;
     }
 
-    uint32 RemainingMs(Player* player, SpellInfo const* info)
-    {
-        if (player->GetSpellHistory()->IsReady(info))
-            return 0;
-        return uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count()));
-    }
+    uint32 RemainingMs(Player const* player, SpellInfo const* info) { return BotRotationDetail::ReadyInMs(player, info); }
 
     /// The raid haste spells a lust order casts (Bloodlust, Heroism, Time Warp, Fury of the Aspects), and the auras they and
     /// the hunter pet's Primal Rage leave on the raid.
@@ -204,8 +206,8 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     InstanceMap* const instance = map->ToInstanceMap();
     InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
     bool const encounter = script && script->IsEncounterInProgress();
-    // A keystone run's charges are the whole dungeon's: a tank or healer that dies in a trash fight is raised in it, as
-    // retail groups do; the damage dealers wait for the resurrection after the fight.
+    // A keystone run's charges are the whole dungeon's: a member that dies in a trash fight is raised in it, as
+    // retail groups do; the plan's order is tank, healer, damage dealer.
     bool const keystone = script && script->IsKeystoneCombatResurrection();
     snapshot.Encounter = encounter;
     snapshot.Charges = script ? script->GetCombatResurrectionCharges() : 0;
@@ -247,7 +249,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 auto const since = lane.Own().DeadSince.find(entry.Guid);
                 entry.DiedMs = since != lane.Own().DeadSince.end() ? since->second : now;
                 entry.Requested = member->IsResurrectRequested();
-                entry.Needed = encounter || entry.Role == BotOrder::MemberRole::Tank || entry.Role == BotOrder::MemberRole::Healer;
+                entry.Needed = window;
                 uint32 hazardSpell = 0;
                 entry.InHazard = window && CorpseInHazard(member, hazardSpell);
                 if (entry.InHazard)
@@ -308,6 +310,29 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     }
 }
 
+std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Player const* member, std::vector<uint32> const& spells, uint32 nowMs)
+{
+    std::vector<BotDefensivePlan::Defensive> out;
+    for (uint32 spell : spells)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!info || !member->HasSpell(spell))
+            continue;
+        BotDefensivePlan::Defensive defensive;
+        defensive.Spell = spell;
+        defensive.ReadyInMs = RemainingMs(member, info);
+        SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
+        int32 const duration = (auraInfo ? auraInfo : info)->GetMaxDuration();
+        defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
+        defensive.RecoveryMs = SpellRecoveryMs(info, member);
+        defensive.Share = DefensiveShare(spell);
+        if (Aura const* const aura = member->GetAura(BotDefensiveAura::Of(spell), member->GetGUID()))
+            defensive.StandsUntilMs = nowMs + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);
+        out.push_back(defensive);
+    }
+    return out;
+}
+
 void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map* map)
 {
     BotDefensivePlan::Lane lane = controller.DefensiveLane();
@@ -329,6 +354,18 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
+            std::vector<BotCooldownBoard::UpcomingSpan> spans;
+            if (auto const found = controller.CooldownBoard().UpcomingSpans.find(groupGuid); found != controller.CooldownBoard().UpcomingSpans.end())
+                spans = found->second;
+            std::vector<BotCooldownBoard::ThrowWindow> throws;
+            if (auto const found = controller.CooldownBoard().ThrowWindows.find(groupGuid); found != controller.CooldownBoard().ThrowWindows.end())
+                throws = found->second;
+            std::vector<BotCooldownBoard::UpcomingSpan> turns;
+            if (auto const found = controller.CooldownBoard().RaidTurns.find(groupGuid); found != controller.CooldownBoard().RaidTurns.end())
+                turns = found->second;
+            float healPerSec = 0.0f;
+            if (auto const heal = controller.CooldownBoard().HealPerMemberSec.find(groupGuid); heal != controller.CooldownBoard().HealPerMemberSec.end())
+                healPerSec = heal->second;
             std::vector<PlannedAreaHit> const planned = PlannedAreaHits(controller, groupGuid, map, now, sBotTimeline->HorizonMs());
             for (Player* const player : members)
             {
@@ -346,24 +383,18 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 member.HealthPct = player->GetHealthPct();
                 if (member.Alive)
                 {
-                    for (uint32 spell : spells)
-                    {
-                        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
-                        if (!info || !player->HasSpell(spell))
-                            continue;
-                        BotDefensivePlan::Defensive defensive;
-                        defensive.Spell = spell;
-                        defensive.ReadyInMs = RemainingMs(player, info);
-                        int32 const duration = info->GetMaxDuration();
-                        defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
-                        defensive.RecoveryMs = SpellRecoveryMs(info, player);
-                        if (Aura const* const aura = player->GetAura(spell, player->GetGUID()))
-                            defensive.StandsUntilMs = now + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);
-                        member.Defensives.push_back(defensive);
-                    }
+                    member.Defensives = OwnDefensivesOf(player, spells, now);
                     member.CoveredUntilMs = ExternalAuraEndMs(player, now);
                     if (controller.ExternalLane().OpenOrderOn(member.Guid, now, externalConfig.OutcomeMs))
                         member.CoveredUntilMs = std::max(member.CoveredUntilMs, now + BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS);
+
+                    // The raid damage windows and the bursts of throws at random members its whole-fight plan gives a defensive.
+                    if (!sBotLfgMgr->IsPartyTank(player))
+                        member.Fight = FightPlanOf(player, throws, turns, member.Defensives, now);
+                    for (BotDefensivePlan::FightUse const& use : member.Fight)
+                        for (BotCooldownBoard::ThrowWindow const& window : throws)
+                            if (window.Burst.StartMs == use.StartMs && BotOrder::Diff(use.StartMs, now) <= int64(sBotTimeline->HorizonMs()))
+                                member.Hits.push_back({ window.Caster, window.Spell, use.StartMs, 0.0f, use.Spell });
 
                     // The predicted hit: the timeline ability that takes the member's projection below the floor once the
                     // claimed externals are walked in, at its first landing on the member.
@@ -391,8 +422,25 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                     float const maxHealth = float(std::max<uint64>(1, player->GetMaxHealth()));
                     float const floor = maxHealth * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
                     for (PlannedAreaHit const& hit : planned)
-                        if (float(player->GetHealth()) - hit.Damage < floor)
-                            member.Hits.push_back({ hit.Caster, hit.Spell, hit.LandMs, (float(player->GetHealth()) - hit.Damage) * 100.0f / maxHealth });
+                    {
+                        Creature const* const boss = map->GetCreature(hit.Caster);
+                        float const damage = boss ? hit.Damage * BotTakenDamage::CurveOf(player, boss, hit.Kind).At(hit.LandMs - now) : hit.Damage;
+                        if (float(player->GetHealth()) - damage < floor)
+                            member.Hits.push_back({ hit.Caster, hit.Spell, hit.LandMs, (float(player->GetHealth()) - damage) * 100.0f / maxHealth });
+                    }
+                    // The party's raid damage windows: one whose whole damage (its hit and what follows it) takes the member below
+                    // the floor, at its first hit.
+                    for (BotCooldownBoard::UpcomingSpan const& span : spans)
+                    {
+                        int64 const inMs = BotOrder::Diff(span.LandMs, now);
+                        if (inMs <= 0 || inMs > int64(sBotTimeline->HorizonMs()))
+                            continue;
+                        float const after = std::min(maxHealth, float(player->GetHealth()) + healPerSec * float(inMs) / 1000.0f) - SpanDamageOn(player, span, now);
+                        if (after >= floor)
+                            continue;
+                        auto const use = std::find_if(member.Fight.begin(), member.Fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == span.LandMs; });
+                        member.Hits.push_back({ span.Caster, span.Spell, span.LandMs, after * 100.0f / maxHealth, use != member.Fight.end() ? use->Spell : 0 });
+                    }
                 }
                 snapshot.Members.push_back(std::move(member));
             }
@@ -548,7 +596,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
             refusal = Reason::Dead;
         else if (!info || !bot->HasSpell(order.Spell))
             refusal = Reason::NotKnown;
-        else if (int64(RemainingMs(bot, info)) > BotOrder::Diff(order.FireAtMs, now))
+        else if (!BotDefensivePlan::ReadyByFire(RemainingMs(bot, info), order.FireAtMs, now))
             refusal = Reason::Cooldown;
         if (order.State == BotOrder::OrderState::Issued || refusal != Reason::None)
             answers.emplace_back(order.Id, refusal);
@@ -652,14 +700,14 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
         }
     };
 
-    // The trash of a running Mythic Keystone: a party out of a boss pull lusts once a creature of a route pull the guide's
-    // `lust` lines name is in its pull (the one of most maximum health among them), by the member with a lust spell ready
-    // within the order's reach of that creature, the pull plan's moment after it qualifies. No member may be sated.
+    // A party instance outside a boss pull's plan: the party lusts in the fight its schedule (`BotLustOrders`) gives the
+    // raid haste, cast by the member with a lust spell ready within the order's reach of the fight's largest creature, the
+    // pull plan's moment after the answer. A keystone counts once it runs. No member may be sated.
     std::map<ObjectGuid, BotLustPlan::KeystonePull>& pulls = controller.ResourceBoard().Lust.KeystonePulls;
     std::set<ObjectGuid> trashParties;
     InstanceMap const* const instance = map->ToInstanceMap();
     ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
-    if (challenge && challenge->GetState() == ChallengeModeRunState::Running)
+    if (instance && !instance->IsRaid() && (!challenge || challenge->GetState() == ChallengeModeRunState::Running))
     {
         std::set<ObjectGuid> groups;
         for (MapReference const& reference : map->GetPlayers())
@@ -668,15 +716,16 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                     groups.insert(group->GetGUID());
         for (ObjectGuid const& groupGuid : groups)
         {
-            auto const planned = controller.PullPlanBoard().Parties.find(groupGuid);
-            if (planned != controller.PullPlanBoard().Parties.end() && planned->second.Has && planned->second.Engaged)
-            {
-                pulls.erase(groupGuid);
-                continue;
-            }
             Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
             if (!group)
                 continue;
+            auto const planned = controller.PullPlanBoard().Parties.find(groupGuid);
+            if (planned != controller.PullPlanBoard().Parties.end() && planned->second.Has && planned->second.Engaged)
+            {
+                BotLustOrders::Update(controller, map, group, true, snapshot.NowMs);
+                pulls.erase(groupGuid);
+                continue;
+            }
             std::vector<Player*> const members = MembersOn(group, map);
             bool const engaged = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && member->IsInCombat(); });
             if (!engaged)
@@ -688,62 +737,17 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
             BotLustPlan::KeystonePull& pull = it->second;
             if (fresh)
                 pull.PullMs = snapshot.NowMs;
-            // A chained gather with a guide stand that holds a `lust` route pull lusts at the stand's start (the reference
-            // lusts 3.3 s after its first stand): the route pull's creatures joining the fight during the gather do not
-            // qualify it before the stand, and at the stand every creature fighting the party may be the order's victim.
-            BotInstanceController::Run const* const run = controller.FindRun(groupGuid);
-            bool const standGather = run && run->MapId == map->GetId() && run->Chain.StandKind != BotDungeonMgr::ChainStandKind::None
-                && (run->Chain.ChainGathering || run->Chain.ChainFighting);
-            uint32 standPull = 0;
-            if (standGather)
-                for (std::vector<ObjectGuid> const* guids : { &run->Chain.ChainOrder, &run->Pack })
-                    for (ObjectGuid const& guid : *guids)
-                        if (Creature const* const creature = ObjectAccessor::GetCreature(*members.front(), guid); creature && !standPull)
-                            standPull = BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
-            // The guide's chain holds the `lust` route pull even when the gather took only part of it (the capacity lane
-            // trims a chain to the packs the party can kill, and a trimmed gather that leaves the stand's own pack out is
-            // fought where the puller stops, a stand of no kind): that chain's first stand is still the reference's lust
-            // moment. A stand of no kind sets no `StandAtMs`: it starts when the puller stops for the pack to close on it,
-            // and holds while the party fights the gathered pack.
-            bool const chainGather = run && run->MapId == map->GetId() && run->Chain.ChainId
-                && (run->Chain.ChainGathering || run->Chain.ChainFighting);
-            if (chainGather && !standPull)
-                for (uint64 const spawn : sBotDungeonMgr->PullChainSpawns(run->MapId, run->Chain.ChainId))
-                    if ((standPull = BotInstanceController::KeystoneLustPull(map->GetId(), spawn)))
-                        break;
-            // A pull the gather gate takes `forced` (its projection says the party cannot outlast it) is a lust pull too, at
-            // its stand's start when it is a chained gather: the lust is planned for the pull the party is least able to survive.
-            std::set<ObjectGuid> const* forcedCreatures = nullptr;
-            bool const forced = BotGatherCapacity::ForcedFight(controller, groupGuid, &forcedCreatures);
-            bool const standWait = standPull || (forced && chainGather);
-            bool const atStand = standWait && (run->Chain.StandAtMs || run->Pull.WalkCollapseMs
-                || (run->Chain.StandKind == BotDungeonMgr::ChainStandKind::None && run->Chain.ChainFighting));
-            if (pull.Victim.IsEmpty() && (!standWait || atStand))
+            // A fight that outlasts its lust (or an order nobody cast) is asked again once the haste is off the party.
+            if (!pull.Victim.IsEmpty() && snapshot.NowMs - pull.PullMs > pull.QualifiedMs + BotPullPlan::LustMomentMs + BotPullPlan::LustWindowMs
+                && std::none_of(members.begin(), members.end(), [](Player const* member)
+                    { return std::any_of(std::begin(BOT_LUST_AURAS), std::end(BOT_LUST_AURAS), [member](uint32 aura) { return member->HasAura(aura); }); }))
             {
-                Creature const* victim = nullptr;
-                uint32 victimPull = 0;
-                for (Player* const member : members)
-                    for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
-                    {
-                        Unit* const other = reference->GetOther(member);
-                        Creature const* const creature = other ? other->ToCreature() : nullptr;
-                        if (!creature || !creature->IsAlive() || creature->IsDungeonBoss() || creature->isWorldBoss())
-                            continue;
-                        bool const forcedOne = forced && forcedCreatures && forcedCreatures->count(creature->GetGUID());
-                        uint32 routePull = atStand && standPull ? standPull : BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
-                        if (forcedOne && !routePull)
-                            if (BotDungeonRoute::Route const* const route = run ? run->PullRoute.Route.get() : nullptr)
-                                if (BotDungeonRoute::Pull const* const routed = route->PullOfSpawn(creature->GetSpawnId()))
-                                    routePull = routed->Number;
-                        if ((!routePull && !forcedOne) || (atStand && run->Chain.StandPos.GetExactDist2d(creature) > BOT_LUST_REACH_YD / 2.0f
-                            && run->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party))
-                            continue;
-                        if (!victim || creature->GetMaxHealth() > victim->GetMaxHealth())
-                        {
-                            victim = creature;
-                            victimPull = routePull;
-                        }
-                    }
+                pull = BotLustPlan::KeystonePull();
+                pull.PullMs = snapshot.NowMs;
+            }
+            Creature const* const victim = BotLustOrders::Update(controller, map, group, false, snapshot.NowMs);
+            if (pull.Victim.IsEmpty())
+            {
                 bool const sated = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && IsSated(member); });
                 if (victim && !sated)
                 {
@@ -773,10 +777,14 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         pull.Bot = caster->GetGUID();
                         pull.BotName = caster->GetName();
                         pull.Spell = casterSpell;
+                        BotInstanceController::Run const* const run = controller.FindRun(groupGuid);
+                        BotDungeonRoute::Route const* const route = run ? run->PullRoute.Route.get() : nullptr;
+                        BotDungeonRoute::Pull const* const routed = route ? route->PullOfSpawn(victim->GetSpawnId()) : nullptr;
+                        uint32 const standMs = run ? run->Chain.StandAtMs : 0;
                         BotEvent("Combat", "controller", "keystone_lust").Bot(caster).By("framework").UInt("party", groupGuid.GetCounter()).UInt("spell", casterSpell).UInt("victim_entry", pull.VictimEntry)
-                            .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", victimPull).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs)
-                            .Str("at", forced ? (atStand ? "forced_stand" : "forced") : atStand ? "stand" : "route_pull")
-                            .Int("from_stand_ms", atStand && run->Chain.StandAtMs ? BotOrder::Diff(snapshot.NowMs, run->Chain.StandAtMs) : 0).Emit();
+                            .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", routed ? routed->Number : 0).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs)
+                            .Str("at", BotGatherCapacity::ForcedFight(controller, groupGuid) ? "forced" : "schedule")
+                            .Int("from_stand_ms", standMs ? BotOrder::Diff(snapshot.NowMs, standMs) : 0).Emit();
                     }
                 }
             }
@@ -814,8 +822,10 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
         party.Engaged = plan.Engaged;
         party.PullMs = plan.PullMs;
         // The plan's lust entry still to cast: the last one planned (an entry lost to a death or a refusal stays before it).
+        // None while the party's schedule keeps the haste for a later fight.
+        bool const held = !map->IsRaid() && BotLustOrders::Holds(controller, partyGuid);
         for (BotPullPlan::Entry const& entry : plan.Plan.Entries)
-            if (entry.Kind == BotPullPlan::EntryKind::Lust && entry.ActualMs < 0)
+            if (!held && entry.Kind == BotPullPlan::EntryKind::Lust && entry.ActualMs < 0)
             {
                 party.EntryId = entry.Id;
                 party.EntryAtMs = entry.AtMs;
@@ -921,6 +931,8 @@ bool BotRotationMgr::LustOrderHolds(Player* bot) const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return false;
+    if (bot->IsInCombat() && !bot->GetMap()->IsRaid() && BotLustOrders::Holds(*controller, group->GetGUID()))
+        return true;
     auto const found = controller->PullPlanBoard().Parties.find(group->GetGUID());
     if (found == controller->PullPlanBoard().Parties.end() || !found->second.Has)
         return false;

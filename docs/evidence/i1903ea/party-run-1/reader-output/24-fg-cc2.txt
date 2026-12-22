@@ -1,0 +1,8 @@
+$ (cd docs/evidence/i1903fg; python3 cc2.py r24.sqlite)
+{(106785, 0): 1651, (106785, 1): 812, (5221, 0): 675, (5221, 1): 413}
+Traceback (most recent call last):
+  File "/tmp/ea1/rd24/i1903fg/cc2.py", line 28, in <module>
+    m=sum(x*y for x,y in zip(d,w))/sum(w); sd=math.sqrt(sum(y*(x-m)**2 for x,y in zip(d,w))/sum(w)/max(1,len(d)-1))
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+exit 1

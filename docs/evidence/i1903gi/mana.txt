@@ -1,0 +1,10 @@
++20 lowest [(0.13, 'tc'), (0.47, 'tb'), (0.61, 'tf'), (0.62, 'td'), (0.63, 'ta'), (0.64, 'te')]
+  0 creatures: 316 s, mana +1.13% a second
+  1-2 creatures: 1078 s, mana -0.10% a second
+  3-7 creatures: 1221 s, mana -0.23% a second
+  8+ creatures: 748 s, mana -0.21% a second
++24 lowest [(0.17, 'uc'), (0.2, 'ua'), (0.37, 'ud'), (0.41, 'uf'), (0.48, 'ue'), (0.64, 'ub')]
+  0 creatures: 376 s, mana +0.67% a second
+  1-2 creatures: 1971 s, mana -0.11% a second
+  3-7 creatures: 1768 s, mana -0.17% a second
+  8+ creatures: 711 s, mana -0.32% a second

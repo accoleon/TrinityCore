@@ -17,18 +17,27 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotHazardMgr.h"
+#include "BotSoakOrders.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "InstanceScript.h"
+#include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "Spell.h"
+#include "SpellAuraEffects.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
 #include "TaskScheduler.h"
 #include "den_of_nalorakk.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
 
 namespace SentinelOfWinter
 {
@@ -45,7 +54,12 @@ enum Spells
     SPELL_SNOWDRIFT                 = 1234314, // creates areatrigger 37676
     SPELL_SNOWDRIFT_AURA            = 1235841,
     SPELL_FROZEN_TEMPEST            = 1235656,
-    SPELL_FROZEN_TEMPEST_OUTSIDE    = 1297749
+    SPELL_FROZEN_TEMPEST_HIT        = 1235658, // one tick's damage on every player
+    SPELL_FROZEN_TEMPEST_OUTSIDE    = 1297749,
+    SPELL_RIMESHATTER               = 1263585, // creates areatrigger 40313 (6 s)
+    SPELL_RIMESHATTER_HIT           = 1263590, // damage in the circle when it ends
+    SPELL_RIME_DETONATION           = 1263597, // damage and root on every player, when the circle ends with nobody in it
+    SPELL_BLIZZARDS_WRATH           = 1236289  // periodic damage to a player in the blizzard round the arena
 };
 
 enum Creatures
@@ -63,24 +77,82 @@ enum Events
     EVENT_TEMPEST_END
 };
 
-// Opening timers from the LittleWigs/DBM timers (7/13/25/50 s). The cadence after that is not sniffed: the same
-// sequence repeats after each Frozen Tempest (4 s cast + 8 s aura), so one cycle is 62 s.
+// One cycle, from the engage and again 12.5 s after each Frozen Tempest starts casting: 63.1 s in all.
 constexpr Milliseconds TIMER_GLACIAL_TORMENT       = 7s;
 constexpr Milliseconds TIMER_RAGING_SQUALL         = 13s;
-constexpr Milliseconds TIMER_SHATTERING_FROSTSPIKE = 25s;
-constexpr Milliseconds TIMER_FROZEN_TEMPEST        = 50s;
+constexpr Milliseconds TIMER_SHATTERING_FROSTSPIKE = 25200ms;
+constexpr Milliseconds TIMER_FROZEN_TEMPEST        = 50600ms;
 constexpr Milliseconds TEMPEST_CAST_AND_AURA       = 12s;
+constexpr Milliseconds TEMPEST_TO_NEXT_CYCLE       = 12500ms;
 constexpr Milliseconds CAST_RETRY                  = 500ms;
 
 constexpr float EYE_RADIUS = 10.0f;         // areatrigger 40573 (37817 on the other difficulties)
 constexpr float TEMPEST_KNOCKBACK_XY = 4.0f;
 constexpr float TEMPEST_KNOCKBACK_Z  = 2.0f;
+
+// The two Fractured Shivercores land 15 yd from the boss at right angles to its facing, 1 s after Shattering Frostspike.
+constexpr float FROSTSPIKE_DISTANCE = 15.0f;
+constexpr float FROSTSPIKE_RADIUS = 4.0f;
+constexpr Milliseconds FROSTSPIKE_DELAY = 1s;
+constexpr float FROSTSPIKE_EDGE_SLACK = 1.5f;   // how far past the blizzard's edge an icicle still lands
+
+constexpr float RAGING_SQUALL_TOUCH = 4.0f;     // centre to centre
+
+constexpr float RIMESHATTER_RADIUS = 5.0f;      // areatrigger 40313
+constexpr float RIMESHATTER_SPREAD = 10.0f;     // from the dead core
+
+constexpr Milliseconds SHROUD_FIRST = 2s;
+constexpr Milliseconds SHROUD_RETRY = 1200ms;   // after a cast the school lockout of an interrupt refused
+
+constexpr float BLIZZARD_REACH = 70.0f;         // players this far from the boss are checked against the edge
+constexpr uint32 BLIZZARD_CHECK_MS = 250;
+
+// The inner edge of the blizzard round the arena (Blizzard's Wrath starts past it), clockwise from the west.
+constexpr std::array<std::pair<float, float>, 23> BlizzardEdge =
+{{
+    { 4542.0f, -5203.5f }, { 4545.0f, -5196.0f }, { 4548.0f, -5193.0f }, { 4554.0f, -5190.7f }, { 4557.0f, -5182.5f },
+    { 4563.0f, -5179.3f }, { 4570.0f, -5179.0f }, { 4584.0f, -5178.4f }, { 4599.0f, -5178.3f }, { 4602.0f, -5180.4f },
+    { 4605.0f, -5183.0f }, { 4611.0f, -5189.4f }, { 4617.0f, -5195.5f }, { 4620.0f, -5205.4f }, { 4614.0f, -5237.0f },
+    { 4608.0f, -5244.0f }, { 4590.0f, -5247.7f }, { 4584.0f, -5244.0f }, { 4578.0f, -5238.8f }, { 4566.0f, -5236.8f },
+    { 4554.0f, -5228.8f }, { 4548.0f, -5220.0f }, { 4543.0f, -5212.0f }
+}};
+
+/// Whether \a pos is on the arena side of the blizzard's edge, or at most \a slackYd past it.
+bool IsInArena(Position const& pos, float slackYd = 0.0f)
+{
+    float const x = pos.GetPositionX();
+    float const y = pos.GetPositionY();
+    bool inside = false;
+    float edgeYd = std::numeric_limits<float>::max();
+    for (std::size_t i = 0, j = BlizzardEdge.size() - 1; i < BlizzardEdge.size(); j = i++)
+    {
+        auto const& [ax, ay] = BlizzardEdge[i];
+        auto const& [bx, by] = BlizzardEdge[j];
+        if ((ay > y) != (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax)
+            inside = !inside;
+        float const dx = bx - ax;
+        float const dy = by - ay;
+        float const t = std::clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0.0f, 1.0f);
+        edgeYd = std::min(edgeYd, std::hypot(x - (ax + t * dx), y - (ay + t * dy)));
+    }
+    return inside || edgeYd <= slackYd;
+}
+
+/// The point \a distance yards from \a center at \a angle (absolute), on the ground.
+Position GroundPoint(WorldObject const* center, Position const& from, float distance, float angle)
+{
+    Position pos = from;
+    pos.m_positionX += distance * std::cos(angle);
+    pos.m_positionY += distance * std::sin(angle);
+    center->UpdateGroundPositionZ(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
+    return pos;
+}
 }
 
 using namespace SentinelOfWinter;
 
 // 244100 - Sentinel of Winter
-struct boss_sentinel_of_winter : public BossAI
+struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
 {
     boss_sentinel_of_winter(Creature* creature) : BossAI(creature, DATA_SENTINEL_OF_WINTER) { }
 
@@ -88,7 +160,26 @@ struct boss_sentinel_of_winter : public BossAI
     {
         _Reset();
         _pendingSpell = 0;
+        _blizzardTimer = 0;
         me->SetControlled(false, UNIT_STATE_ROOT);
+        me->SetCanMelee(true);
+    }
+
+    // The hits a running Frozen Tempest still deals, for the bot healer's predictor: its aura is on the boss, and the cast that
+    // led to it is over.
+    void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
+    {
+        AuraEffect const* const storm = me->GetAuraEffect(SPELL_FROZEN_TEMPEST, EFFECT_0);
+        if (!storm || !storm->GetRemainingTicks())
+            return;
+        Milliseconds const period(std::max<int32>(1, storm->GetPeriod()));
+        UpcomingCast hit;
+        hit.SpellId = SPELL_FROZEN_TEMPEST_HIT;
+        hit.Kind = Target::Aoe;
+        hit.Hits = storm->GetRemainingTicks();
+        hit.HitInterval = period;
+        hit.FirstHit = std::max(0ms, Milliseconds(storm->GetBase()->GetDuration()) - period * int64(hit.Hits - 1));
+        out.push_back(hit);
     }
 
     void ScheduleCycle(Milliseconds offset)
@@ -110,7 +201,9 @@ struct boss_sentinel_of_winter : public BossAI
     {
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_GLACIAL_TORMENT_DOT);
+        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_BLIZZARDS_WRATH);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
+        summons.DespawnAll();
         _EnterEvadeMode();
         _DespawnAtEvade();
     }
@@ -120,6 +213,7 @@ struct boss_sentinel_of_winter : public BossAI
         _JustDied();
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_GLACIAL_TORMENT_DOT);
+        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_BLIZZARDS_WRATH);
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_SNOWDRIFT_AURA);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
     }
@@ -179,6 +273,34 @@ struct boss_sentinel_of_winter : public BossAI
         LogLine(Trinity::StringFormat("spell failed {} | {}", spell->Id, DescribeState()));
     }
 
+    // Blizzard's Wrath is a matter of where a player stands: past the edge it runs, back inside it ends.
+    void UpdateBlizzard(uint32 diff)
+    {
+        _blizzardTimer += diff;
+        if (_blizzardTimer < BLIZZARD_CHECK_MS)
+            return;
+        _blizzardTimer = 0;
+
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player* player = ref.GetSource();
+            if (!player || !player->IsInWorld())
+                continue;
+
+            bool const outside = player->IsAlive() && !player->IsGameMaster() && player->IsInCombatWith(me)
+                && me->GetExactDist2d(player) <= BLIZZARD_REACH && !IsInArena(*player);
+            if (outside == player->HasAura(SPELL_BLIZZARDS_WRATH))
+                continue;
+
+            if (outside)
+                me->CastSpell(player, SPELL_BLIZZARDS_WRATH, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            else
+                player->RemoveAurasDueToSpell(SPELL_BLIZZARDS_WRATH);
+            LogLine(Trinity::StringFormat("Blizzard's Wrath {} {} at {:.1f} {:.1f}", outside ? "starts on" : "ends on", player->GetName(),
+                player->GetPositionX(), player->GetPositionY()));
+        }
+    }
+
     void JustSummoned(Creature* summon) override
     {
         BossAI::JustSummoned(summon);
@@ -192,6 +314,7 @@ struct boss_sentinel_of_winter : public BossAI
             return;
 
         events.Update(diff);
+        UpdateBlizzard(diff);
 
         // Spell::update cancels a cast without OnSpellFailed (Spell::cancel, not Unit::InterruptSpell): a cast that
         // started and is gone without OnSpellCast was cancelled.
@@ -218,17 +341,22 @@ struct boss_sentinel_of_winter : public BossAI
                     CastEvent(eventId, "Shattering Frostspike", SPELL_SHATTERING_FROSTSPIKE, DoCastAOE(SPELL_SHATTERING_FROSTSPIKE));
                     break;
                 case EVENT_FROZEN_TEMPEST:
-                    // The boss holds still at the centre of the eye while the storm lasts; the next cycle starts
+                    // The boss holds still at the centre of the eye and does not swing while the storm lasts; the next cycle starts
                     // from the storm, so a refused Frozen Tempest schedules neither.
                     if (!CastEvent(eventId, "Frozen Tempest", SPELL_FROZEN_TEMPEST, DoCastAOE(SPELL_FROZEN_TEMPEST)))
                         break;
                     me->SetControlled(true, UNIT_STATE_ROOT);
+                    me->SetCanMelee(false);
                     events.ScheduleEvent(EVENT_TEMPEST_END, TEMPEST_CAST_AND_AURA);
-                    ScheduleCycle(TEMPEST_CAST_AND_AURA);
+                    ScheduleCycle(TEMPEST_TO_NEXT_CYCLE);
                     break;
                 case EVENT_TEMPEST_END:
                     me->SetControlled(false, UNIT_STATE_ROOT);
+                    me->SetCanMelee(true);
                     instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
+                    // The storm clears the floor: the Snowdrifts, and the Rimeshatter circles without their hit.
+                    me->RemoveAreaTrigger(SPELL_SNOWDRIFT);
+                    me->RemoveAreaTrigger(SPELL_RIMESHATTER);
                     break;
                 default:
                     break;
@@ -243,6 +371,7 @@ struct boss_sentinel_of_winter : public BossAI
 
 private:
     uint32 _pendingSpell = 0;
+    uint32 _blizzardTimer = 0;
 };
 
 // 244696 - Raging Squall: wanders the arena and hits players it touches
@@ -261,9 +390,11 @@ struct npc_sentinel_raging_squall : public ScriptedAI
         _scheduler.Schedule(500ms, [this](TaskContext task)
         {
             std::list<Player*> players;
-            me->GetPlayerListInGrid(players, 4.0f);
+            me->GetPlayerListInGrid(players, RAGING_SQUALL_TOUCH);
             for (Player* player : players)
             {
+                if (me->GetExactDist2d(player) > RAGING_SQUALL_TOUCH)
+                    continue;
                 uint32& nextHit = _nextHit[player->GetGUID()];
                 if (nextHit > GameTime::GetGameTimeMS())
                     continue;
@@ -284,7 +415,8 @@ private:
     std::unordered_map<ObjectGuid, uint32> _nextHit;
 };
 
-// 244759 - Fractured Shivercore: casts Winter's Shroud until killed, leaves a Snowdrift
+// 244759 - Fractured Shivercore: casts Winter's Shroud back to back until killed; its death leaves a Snowdrift and a
+// Rimeshatter circle
 struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCastTimeline
 {
     npc_sentinel_fractured_shivercore(Creature* creature) : ScriptedAI(creature) { SetCombatMovement(false); }
@@ -292,55 +424,69 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
     void IsSummonedBy(WorldObject* summoner) override
     {
         _summonerGuid = summoner->GetGUID();
+        _nextShroudMs = GameTime::GetGameTimeMS() + SHROUD_FIRST.count();
         me->SetFaction(16);
         DoZoneInCombat();
     }
 
-    void JustEngagedWith(Unit* /*who*/) override
-    {
-        _nextShroudMs = GameTime::GetGameTimeMS() + 1000;
-        _scheduler.Schedule(1s, [this](TaskContext task)
-        {
-            SpellCastResult const result = DoCastAOE(SPELL_WINTERS_SHROUD);
-            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {}: Winter's Shroud {} result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_WINTERS_SHROUD), uint32(result));
-            _nextShroudMs = GameTime::GetGameTimeMS() + 8000;
-            task.Repeat(8s);
-        });
-    }
-
-    // The next Winter's Shroud, for the bot healer's predictor (the cast time is tracked where the
-    // private TaskScheduler repeats it).
+    // The next Winter's Shroud, for the bot healer's predictor.
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {
-        if (!_nextShroudMs)
+        if (!_nextShroudMs || !me->IsAlive())
             return;
         uint32 const now = GameTime::GetGameTimeMS();
+        Milliseconds due(_nextShroudMs > now ? _nextShroudMs - now : 0);
+        if (Spell const* current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            due = std::max(due, Milliseconds(current->GetRemainingCastTime()));
+        due = std::max(due, duration_cast<Milliseconds>(me->GetSpellHistory()->GetRemainingSchoolLockout(SPELL_SCHOOL_MASK_FROST)));
         UpcomingCast cast;
         cast.SpellId = SPELL_WINTERS_SHROUD;
-        cast.Due = Milliseconds(_nextShroudMs > now ? _nextShroudMs - now : 0);
+        cast.Due = due;
         cast.Kind = Target::Aoe;
         out.push_back(cast);
     }
 
     void JustDied(Unit* /*killer*/) override
     {
-        _scheduler.CancelAll();
         _nextShroudMs = 0;
-        // The boss is the caster, so the Snowdrift outlives this corpse.
-        if (Unit* summoner = ObjectAccessor::GetUnit(*me, _summonerGuid))
-            summoner->CastSpell(me->GetPosition(), SPELL_SNOWDRIFT, TRIGGERED_FULL_MASK);
-    }
-
-    void UpdateAI(uint32 diff) override
-    {
-        if (!UpdateVictim())
+        // The boss is the caster, so the Snowdrift and the circle outlive this corpse.
+        Unit* summoner = ObjectAccessor::GetUnit(*me, _summonerGuid);
+        if (!summoner || !summoner->IsAlive() || !summoner->IsInCombat())
             return;
 
-        _scheduler.Update(diff);
+        summoner->CastSpell(me->GetPosition(), SPELL_SNOWDRIFT, TRIGGERED_FULL_MASK);
+
+        Position spot = me->GetPosition();
+        for (uint32 attempt = 0; attempt < 10; ++attempt)
+        {
+            Position const candidate = GroundPoint(me, me->GetPosition(), RIMESHATTER_SPREAD * std::sqrt(rand_norm()), frand(0.0f, 2.0f * float(M_PI)));
+            if (!IsInArena(candidate))
+                continue;
+            spot = candidate;
+            break;
+        }
+        SpellCastResult const result = summoner->CastSpell(spot, SPELL_RIMESHATTER, TRIGGERED_FULL_MASK);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {} died: Rimeshatter {} at {:.1f} {:.1f}, {:.1f} yd from it, result {}",
+            GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_RIMESHATTER), spot.GetPositionX(),
+            spot.GetPositionY(), me->GetExactDist2d(spot), uint32(result));
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (!UpdateVictim() || !_nextShroudMs || me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        uint32 const now = GameTime::GetGameTimeMS();
+        if (now < _nextShroudMs)
+            return;
+
+        SpellCastResult const result = DoCastAOE(SPELL_WINTERS_SHROUD);
+        _nextShroudMs = result == SPELL_CAST_OK ? now : now + SHROUD_RETRY.count();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {}: Winter's Shroud {} result {}", now, me->GetInstanceId(),
+            me->GetGUID().ToString(), uint32(SPELL_WINTERS_SHROUD), uint32(result));
     }
 
 private:
-    TaskScheduler _scheduler;
     ObjectGuid _summonerGuid;
     uint32 _nextShroudMs = 0;
 };
@@ -355,8 +501,12 @@ class spell_sentinel_glacial_torment : public SpellScript
         return ValidateSpellInfo({ SPELL_GLACIAL_TORMENT_DOT });
     }
 
-    void LogTargets(std::list<WorldObject*>& targets)
+    // The creature's current target is never picked while anyone else can be.
+    void SelectTargets(std::list<WorldObject*>& targets)
     {
+        if (Unit const* victim = GetCaster()->GetVictim(); victim && targets.size() > 1)
+            targets.remove_if([victim](WorldObject const* target) { return target == victim; });
+
         std::string names;
         for (WorldObject const* target : targets)
             names += (names.empty() ? "" : ",") + target->GetName();
@@ -373,12 +523,12 @@ class spell_sentinel_glacial_torment : public SpellScript
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sentinel_glacial_torment::LogTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sentinel_glacial_torment::SelectTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_sentinel_glacial_torment::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
-// 1235623 - Raging Squall: the impact lands on a random player
+// 1235623 - Raging Squall: one impact lands where each player stood when the cast began
 class spell_sentinel_raging_squall : public SpellScript
 {
     PrepareSpellScript(spell_sentinel_raging_squall);
@@ -388,26 +538,34 @@ class spell_sentinel_raging_squall : public SpellScript
         return ValidateSpellInfo({ SPELL_RAGING_SQUALL_IMPACT });
     }
 
+    void OnPrecast() override
+    {
+        for (ThreatReference const* ref : GetCaster()->GetThreatManager().GetUnsortedThreatList())
+            if (Unit const* victim = ref->GetVictim())
+                if (victim->IsPlayer() && victim->IsAlive())
+                    _spots.push_back(victim->GetPosition());
+    }
+
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
-        Creature* caster = GetCaster()->ToCreature();
-        if (!caster || !caster->IsAIEnabled())
-            return;
-
-        Unit* target = caster->AI()->SelectTarget(SelectTargetMethod::Random, 0, 0.0f, true);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Raging Squall impact {} at {}", GameTime::GetGameTimeMS(),
-            caster->GetGUID().ToString(), caster->GetInstanceId(), uint32(SPELL_RAGING_SQUALL_IMPACT), target ? target->GetName() : std::string("no target"));
-        if (target)
-            caster->CastSpell(target->GetPosition(), SPELL_RAGING_SQUALL_IMPACT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        Unit* caster = GetCaster();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Raging Squall {} impacts {}", GameTime::GetGameTimeMS(),
+            caster->GetGUID().ToString(), caster->GetInstanceId(), _spots.size(), uint32(SPELL_RAGING_SQUALL_IMPACT));
+        for (Position const& spot : _spots)
+            caster->CastSpell(spot, SPELL_RAGING_SQUALL_IMPACT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        _spots.clear();
     }
 
     void Register() override
     {
         OnEffectLaunch += SpellEffectFn(spell_sentinel_raging_squall::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
+
+private:
+    std::vector<Position> _spots;
 };
 
-// 1235783 - Shattering Frostspike: effects 0 and 1 are the two icicles, each on a different random player
+// 1235783 - Shattering Frostspike: effects 0 and 1 are the two icicles, one on each side of the boss
 class spell_sentinel_shattering_frostspike : public SpellScript
 {
     PrepareSpellScript(spell_sentinel_shattering_frostspike);
@@ -417,23 +575,30 @@ class spell_sentinel_shattering_frostspike : public SpellScript
         return ValidateSpellInfo({ SPELL_FROSTSPIKE_IMPACT });
     }
 
-    void HandleDummy(SpellEffIndex /*effIndex*/)
+    void HandleDummy(SpellEffIndex effIndex)
     {
-        Creature* caster = GetCaster()->ToCreature();
-        if (!caster || !caster->IsAIEnabled())
-            return;
-
-        Unit* target = caster->AI()->SelectTarget(SelectTargetMethod::Random, 0,
-            [this](Unit* unit) { return unit->IsPlayer() && unit->GetGUID() != _firstTarget; });
-        if (!target)
-            target = caster->AI()->SelectTarget(SelectTargetMethod::Random, 0, 0.0f, true);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Shattering Frostspike impact {} at {}", GameTime::GetGameTimeMS(),
-            caster->GetGUID().ToString(), caster->GetInstanceId(), uint32(SPELL_FROSTSPIKE_IMPACT), target ? target->GetName() : std::string("no target"));
-        if (!target)
-            return;
-
-        _firstTarget = target->GetGUID();
-        caster->CastSpell(target->GetPosition(), SPELL_FROSTSPIKE_IMPACT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        Unit* caster = GetCaster();
+        float const angle = caster->GetOrientation() + (effIndex == EFFECT_0 ? 0.5f : -0.5f) * float(M_PI);
+        // A point past the arena is pulled in toward the boss by quarters.
+        Position spot = caster->GetPosition();
+        for (float share : { 1.0f, 0.75f, 0.5f, 0.25f })
+        {
+            Position const candidate = GroundPoint(caster, caster->GetPosition(), FROSTSPIKE_DISTANCE * share, angle);
+            if (!IsInArena(candidate, FROSTSPIKE_EDGE_SLACK))
+                continue;
+            spot = candidate;
+            break;
+        }
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Shattering Frostspike impact {} at {:.1f} {:.1f}, {:.1f} yd from the boss", GameTime::GetGameTimeMS(),
+            caster->GetGUID().ToString(), caster->GetInstanceId(), uint32(SPELL_FROSTSPIKE_IMPACT), spot.GetPositionX(), spot.GetPositionY(),
+            caster->GetExactDist2d(spot));
+        BotHazard::NotePendingImpact(caster, spot.GetPositionX(), spot.GetPositionY(), FROSTSPIKE_RADIUS, SPELL_FROSTSPIKE_IMPACT,
+            uint32(FROSTSPIKE_DELAY.count()));
+        caster->m_Events.AddEventAtOffset([caster, spot]()
+        {
+            if (caster->IsAlive() && caster->IsInCombat())
+                caster->CastSpell(spot, SPELL_FROSTSPIKE_IMPACT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        }, FROSTSPIKE_DELAY);
     }
 
     void Register() override
@@ -441,10 +606,18 @@ class spell_sentinel_shattering_frostspike : public SpellScript
         OnEffectLaunch += SpellEffectFn(spell_sentinel_shattering_frostspike::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
         OnEffectLaunch += SpellEffectFn(spell_sentinel_shattering_frostspike::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
     }
-
-private:
-    ObjectGuid _firstTarget;
 };
+
+/// The Frozen Tempest's areatrigger \a at ends: the bots ordered to stand in the eye are told who stood in it.
+void NoteTempestEnd(AreaTrigger* at)
+{
+    std::vector<ObjectGuid> inEye;
+    for (MapReference const& ref : at->GetMap()->GetPlayers())
+        if (Player const* player = ref.GetSource())
+            if (player->IsInWorld() && player->IsAlive() && player->GetExactDist2d(at) <= EYE_RADIUS)
+                inEye.push_back(player->GetGUID());
+    BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_FROZEN_TEMPEST, inEye);
+}
 
 // areatrigger 40573 (Normal) / 37817: the eye of the Frozen Tempest. A player outside it takes Frozen Tempest's
 // periodic frost damage (1297749); the aura ends on re-entering.
@@ -465,6 +638,11 @@ struct at_sentinel_tempest_eye : AreaTriggerAI
 
         if (Unit* caster = at->GetCaster())
             caster->CastSpell(unit, SPELL_FROZEN_TEMPEST_OUTSIDE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void OnRemove() override
+    {
+        NoteTempestEnd(at);
     }
 };
 
@@ -491,8 +669,13 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
             if (!player || !player->IsAlive())
                 continue;
 
+            // A player the eye's areatrigger holds (its radius and the player's own reach) is inside: the eye takes the aura
+            // off only as he enters, so one given to a player it holds already would stay on him to the storm's end.
             float dist = player->GetExactDist2d(caster);
-            if (dist > EYE_RADIUS && !player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE))
+            bool const outside = dist > EYE_RADIUS + player->GetCombatReach();
+            if (!outside)
+                player->RemoveAurasDueToSpell(SPELL_FROZEN_TEMPEST_OUTSIDE);
+            else if (!player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE))
                 caster->CastSpell(player, SPELL_FROZEN_TEMPEST_OUTSIDE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
 
             bool held = player->HasAura(SPELL_SNOWDRIFT_AURA);
@@ -507,6 +690,7 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
 
     void OnRemove() override
     {
+        NoteTempestEnd(at);
         // 1297749 has no duration of its own: it ends with the storm, whichever of the storm's last tick and the
         // boss's EVENT_TEMPEST_END comes later.
         if (InstanceScript* instance = at->GetInstanceScript())
@@ -524,7 +708,8 @@ struct at_sentinel_snowdrift : AreaTriggerAI
 
     void OnCreate(Spell const* /*creatingSpell*/) override
     {
-        // 1234314 has no duration of its own: the drift lasts while the boss fights.
+        // 1234314 has no duration of its own: the drift lasts until the next Frozen Tempest
+        // ends or the fight does.
         at->SetDuration(-1);
         TC_LOG_DEBUG("spells.cast", "Snowdrift (areatrigger 37676) created at {:.1f} {:.1f} {:.1f}", at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
     }
@@ -554,6 +739,35 @@ struct at_sentinel_snowdrift : AreaTriggerAI
     }
 };
 
+// areatrigger 40313 (created by 1263585): Rimeshatter. When its 6 s end it hits the players inside; with nobody inside it
+// bursts over every player instead (Rime Detonation).
+struct at_sentinel_rimeshatter : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnRemove() override
+    {
+        // Removed before its time (the Frozen Tempest's end, the fight's end): it lands nothing.
+        Unit* caster = at->GetCaster();
+        if (!caster || !caster->IsAlive() || !caster->IsInCombat() || int32(at->GetTimeSinceCreated()) + 500 < at->GetTotalDuration())
+            return;
+
+        std::vector<ObjectGuid> soakers;
+        for (MapReference const& ref : at->GetMap()->GetPlayers())
+            if (Player const* player = ref.GetSource())
+                if (player->IsInWorld() && player->IsAlive() && player->GetExactDist2d(at) <= RIMESHATTER_RADIUS + player->GetCombatReach())
+                    soakers.push_back(player->GetGUID());
+
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Rimeshatter at {:.1f} {:.1f} ends with {} players inside{}",
+            GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetInstanceId(), at->GetPositionX(), at->GetPositionY(), soakers.size(),
+            soakers.empty() ? ": Rime Detonation 1263597" : "");
+        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_RIMESHATTER, soakers);
+        caster->CastSpell(at->GetPosition(), SPELL_RIMESHATTER_HIT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (soakers.empty())
+            caster->CastSpell(at->GetPosition(), SPELL_RIME_DETONATION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+};
+
 void AddSC_boss_sentinel_of_winter()
 {
     RegisterDenOfNalorakkCreatureAI(boss_sentinel_of_winter);
@@ -567,4 +781,5 @@ void AddSC_boss_sentinel_of_winter()
     RegisterAreaTriggerAI(at_sentinel_tempest_eye);
     RegisterAreaTriggerAI(at_sentinel_tempest_storm);
     RegisterAreaTriggerAI(at_sentinel_snowdrift);
+    RegisterAreaTriggerAI(at_sentinel_rimeshatter);
 }

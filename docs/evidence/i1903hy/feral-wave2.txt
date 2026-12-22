@@ -1,0 +1,24 @@
+zc  239 s   202k, reference  226k; finishers a minute 16.8, reference 22.2
+za  237 s   203k, reference  227k; finishers a minute 17.0, reference 22.3
+zf  217 s   200k, reference  231k; finishers a minute 15.8, reference 23.0
+zd  118 s   229k, reference  236k; finishers a minute 17.9, reference 25.0
+ze  214 s   216k, reference  231k; finishers a minute 17.1, reference 23.0
+zb  241 s   206k, reference  226k; finishers a minute 17.2, reference 22.2
+zg  244 s   179k, reference  226k; finishers a minute 15.5, reference 22.2
+zh  118 s   187k, reference  236k; finishers a minute 15.3, reference 25.0
+all  202k, reference 229k
+global cooldowns a minute from 120 s: {'Shred': 20.1, 'Ferocious Bite': 7.1, 'Rake': 5.2, 'Ravage': 5.1, 'Remove Corruption': 3.5, 'Rip': 2.9, 'Bear Form': 2.2, 'Frenzied Regeneration': 1.3, 'Frantic Frenzy': 1.2, 'Cat Form': 0.7} sum 49.3; lost in gaps 10.0 s a minute
+reference: {'Shred': 23.5, 'Ravage': 8.7, 'Ferocious Bite': 7.7, 'Rake': 4.6, 'Rip': 3.1, 'Remove Corruption': 1.5, 'Bear Form': 1.5, 'Frenzied Regeneration': 1.5, 'Frantic Frenzy': 1.0, 'Regrowth': 0.5} sum 53.6; lost in gaps 5.2 s a minute
+bellows taken in Bear Form 29, Skull Bash within 4 s after 22 (median 0.4 s); next damaging ability after a median 1.5 s
+  zc bellow 5 at 171: Bear -16.5, Bear -1.0, FR +0.1, Skull +0.4
+  zc bellow 6 at 211: Bark -15.1, Bear -0.6, Skull +0.4, Bear +0.5, SI +0.7, FR +2.8
+  za bellow 5 at 169: Bear -0.9, Skull +0.3, Bear +0.4, FR +1.6
+  za bellow 6 at 210: Bear -0.7, FR +0.4, Skull +0.6
+  zf bellow 5 at 169: Bear -14.5, Bear -11.9, FR -9.8, Bear -0.4, Skull +0.4
+  zf bellow 6 at 210: Bear -15.9, FR -12.5, Bark -11.3  first death
+  ze bellow 5 at 169: Bear -0.9, FR +0.4, Skull +0.6
+  ze bellow 6 at 210: Bark -15.0, Bear -0.4, Skull +0.4, Bear +0.7, FR +1.9, SI +2.3  first death
+  zb bellow 5 at 172: Bear -0.7, Skull +0.3, FR +3.1
+  zb bellow 6 at 212: Bark -15.1, Bear -1.2, FR +0.0, Skull +0.4
+  zg bellow 5 at 176: Bear -0.4, Skull +0.4, FR +1.3
+  zg bellow 6 at 217: Bear -0.6, Bark +0.2, Skull +0.4

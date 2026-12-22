@@ -1,0 +1,9 @@
+PASS  trinitycore slice/i1903hk: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+PASS  trinitycore slice/i1903hk vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+verdict: ok
+0	Missing name
+0	ASSERT
+
+All tests passed (748381 assertions in 669 test cases)

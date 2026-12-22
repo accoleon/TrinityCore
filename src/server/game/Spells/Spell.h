@@ -866,6 +866,7 @@ class TC_GAME_API Spell
         // Damage and healing in effects need just calculate
         int32 m_damage;           // Damage  in effects count here
         int32 m_healing;          // Healing in effects count here
+        float m_healthLeech = 0.0f; // the part of m_damage that heals the caster (SPELL_EFFECT_HEALTH_LEECH), times the effect's multiplier
 
         // ******************************************
         // Spell trigger system
@@ -904,6 +905,7 @@ class TC_GAME_API Spell
             uint64 TimeDelay = 0ULL;
             int32 Damage = 0;
             int32 Healing = 0;
+            float HealthLeech = 0.0f;
             bool Positive = true;
 
             SpellMissInfo MissCondition = SPELL_MISS_NONE;

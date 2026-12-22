@@ -1,0 +1,16 @@
+        ns role  300k |  85 g eff  127 raw  299 died t  4 h  0 d  2% low  7.4% |   8 g eff  122 raw  285 died t  3 h  0 d  2% low  6.8% | - |  93 g eff  127 raw  298 died t  4 h  0 d  2% low  7.4%
+        ns role  400k |  84 g eff  166 raw  310 died t 21 h  2 d 15% low 15.8% |   8 g eff  158 raw  308 died t  4 h  0 d  9% low 11.5% | - |  92 g eff  165 raw  310 died t 20 h  2 d 14% low 15.6%
+        ns role {'ulall': 1} 300k |  85 g eff  129 raw  309 died t  4 h  0 d  2% low  7.0% |   8 g eff  124 raw  293 died t  3 h  0 d  2% low  6.3% | - |  93 g eff  129 raw  308 died t  4 h  0 d  2% low  6.9%
+        ns role {'ulall': 1} 400k |  84 g eff  170 raw  322 died t 19 h  1 d 14% low 15.1% |   8 g eff  161 raw  319 died t  4 h  0 d  7% low 11.4% | - |  92 g eff  169 raw  322 died t 17 h  1 d 13% low 14.9%
+        ns role {'amp': 0.85} 300k |  85 g eff  120 raw  257 died t  6 h  0 d  3% low  9.2% |   8 g eff  115 raw  245 died t  2 h  0 d  2% low  7.9% | - |  93 g eff  119 raw  257 died t  5 h  0 d  3% low  9.1%
+        ns role {'amp': 0.85} 400k |  84 g eff  151 raw  261 died t 24 h  3 d 19% low 18.8% |   8 g eff  146 raw  263 died t  5 h  0 d 10% low 13.7% | - |  92 g eff  151 raw  261 died t 22 h  3 d 18% low 18.4%
+        ns role {'idle': 0} 300k |  85 g eff  130 raw  313 died t  4 h  0 d  2% low  6.7% |   8 g eff  126 raw  304 died t  2 h  0 d  1% low  5.3% | - |  93 g eff  129 raw  313 died t  4 h  0 d  2% low  6.6%
+        ns role {'idle': 0} 400k |  84 g eff  170 raw  326 died t 19 h  1 d 14% low 14.5% |   8 g eff  164 raw  330 died t  4 h  0 d  7% low  9.8% | - |  92 g eff  170 raw  327 died t 17 h  1 d 13% low 14.2%
+        ns role {'nodisp': 1} 300k |  85 g eff  129 raw  305 died t  4 h  0 d  2% low  7.0% |   8 g eff  125 raw  296 died t  3 h  0 d  2% low  6.4% | - |  93 g eff  129 raw  304 died t  4 h  0 d  2% low  7.0%
+        ns role {'nodisp': 1} 400k |  84 g eff  167 raw  315 died t 22 h  2 d 14% low 15.3% |   8 g eff  161 raw  321 died t  4 h  0 d  9% low 10.4% | - |  92 g eff  167 raw  316 died t 20 h  2 d 13% low 15.0%
+      base role {'amp': 0.85} 300k |  85 g eff  119 raw  256 died t  6 h  0 d  4% low  9.8% |   8 g eff  112 raw  241 died t  3 h  0 d  4% low  9.1% | - |  93 g eff  118 raw  255 died t  6 h  0 d  4% low  9.8%
+      base role {'amp': 0.85} 400k |  84 g eff  149 raw  258 died t 24 h  4 d 21% low 19.3% |   8 g eff  141 raw  256 died t  5 h  0 d 11% low 15.0% | - |  92 g eff  149 raw  258 died t 22 h  3 d 20% low 19.0%
+      base role {'F': False} 300k |  85 g eff  117 raw  260 died t  7 h  1 d  4% low  9.6% |   8 g eff  112 raw  252 died t  4 h  0 d  4% low  8.4% | - |  93 g eff  117 raw  260 died t  7 h  0 d  4% low  9.5%
+      base role {'F': False} 400k |  84 g eff  149 raw  265 died t 24 h  2 d 22% low 18.8% |   8 g eff  142 raw  268 died t  5 h  0 d 10% low 15.7% | - |  92 g eff  149 raw  265 died t 22 h  2 d 21% low 18.6%
+        dj role {'F': False} 300k |  85 g eff  116 raw  262 died t  8 h  1 d  9% low 10.2% |   8 g eff  113 raw  257 died t  4 h  0 d  3% low  8.3% | - |  93 g eff  116 raw  262 died t  8 h  0 d  8% low 10.1%
+        dj role {'F': False} 400k |  84 g eff  146 raw  267 died t 27 h  1 d 27% low 19.1% |   8 g eff  143 raw  272 died t  6 h  1 d 12% low 13.7% | - |  92 g eff  146 raw  268 died t 26 h  1 d 25% low 18.7%

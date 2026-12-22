@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotGateOrders.h"
 #include "StringConvert.h"
 #include "Util.h"
 
@@ -147,107 +148,9 @@ uint32 BotDungeonMgr::TakeEntryQuestsAtEntrance(Player* member, std::string& mis
     return rewarded;
 }
 
-void BotDungeonMgr::LoadNavLinks(bool reload)
+void BotDungeonMgr::LoadDungeonBoons(bool reload)
 {
-    // Build into a fresh table and swap it in: one swap, no
-    // window where the table is empty, so a `.bots navlinks reload` can never be
-    // observed half-done by a crossing on the same world tick.
-    std::map<uint32, std::vector<NavLink>> fresh;
-
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_NAV_LINKS);
-    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
-    {
-        do
-        {
-            Field* const fields = result->Fetch();
-
-            NavLink link;
-            link.Id = fields[0].GetUInt32();
-            link.MapId = fields[1].GetUInt32();
-            link.Ax = fields[2].GetFloat();
-            link.Ay = fields[3].GetFloat();
-            link.Az = fields[4].GetFloat();
-            link.Bx = fields[5].GetFloat();
-            link.By = fields[6].GetFloat();
-            link.Bz = fields[7].GetFloat();
-            link.Radius = fields[8].GetFloat();
-            link.Bidirectional = fields[9].GetUInt8() != 0;
-            link.Kind = fields[10].IsNull() ? std::string() : fields[10].GetString();
-            // Kind `use` names the object to use (gameobject | creature) and, optionally, its gossip option.
-            if (!fields[11].IsNull() && !fields[12].IsNull())
-            {
-                std::string const useType = fields[11].GetString();
-                link.UseType = useType == "gameobject" ? 1 : useType == "creature" ? 2 : 0;
-                link.UseEntry = fields[12].GetUInt32();
-                link.HasGossip = !fields[13].IsNull() && !fields[14].IsNull();
-                link.GossipMenu = fields[13].IsNull() ? 0 : fields[13].GetUInt32();
-                link.GossipOption = fields[14].IsNull() ? 0 : fields[14].GetUInt32();
-            }
-            if (link.Kind == "use" && !link.UseType)
-                continue;       // a use link that names nothing to use cannot be crossed
-
-            // Map 0 (Eastern Kingdoms) is a map like any other; only a mouth without a radius is skipped.
-            if (link.Radius <= 0.0f)
-                continue;
-
-            fresh[link.MapId].push_back(std::move(link));
-        } while (result->NextRow());
-    }
-
-    uint32 count = 0;
-    for (std::pair<uint32 const, std::vector<NavLink>> const& map : fresh)
-        count += uint32(map.second.size());
-
-    {
-        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-        _navLinks.swap(fresh);
-    }
-
-    {
-        BotEvent ev("Debug", "startup", "navlinks");
-        ev.Str("phase", reload ? "reload" : "startup").UInt("links", count).UInt("maps", _navLinks.size());
-        ev.By(reload ? "gm" : "framework");
-        ev.Emit();
-    }
-}
-
-void BotDungeonMgr::LoadDungeonGates(bool reload)
-{
-    std::map<uint32, std::vector<DungeonGate>> fresh;
-    uint32 rows = 0;
-    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_GATES)))
-    {
-        do
-        {
-            Field* const fields = result->Fetch();
-            uint32 const mapId = fields[0].GetUInt32();
-            uint32 const boss = fields[1].GetUInt32();
-            std::string const type = fields[2].GetString();
-            GateUse use;
-            use.UseType = type == "gameobject" ? 1 : type == "creature" ? 2 : 0;
-            use.Entry = fields[3].GetUInt32();
-            use.HasGossip = !fields[4].IsNull() && !fields[5].IsNull();
-            use.GossipMenu = fields[4].IsNull() ? 0 : fields[4].GetUInt32();
-            use.GossipOption = fields[5].IsNull() ? 0 : fields[5].GetUInt32();
-            if (!use.UseType || !use.Entry)
-                continue;
-
-            std::vector<DungeonGate>& gates = fresh[mapId];
-            auto it = std::find_if(gates.begin(), gates.end(), [boss](DungeonGate const& g) { return g.BossEntry == boss; });
-            if (it == gates.end())
-            {
-                DungeonGate gate;
-                gate.MapId = mapId;
-                gate.BossEntry = boss;
-                gate.WsId = fields[6].GetUInt32();
-                gate.WsValue = fields[7].GetInt32();
-                gates.push_back(std::move(gate));
-                it = gates.end() - 1;
-            }
-            it->Uses.push_back(use);
-            ++rows;
-        } while (result->NextRow());
-    }
+    uint32 const rows = BotGateOrders::LoadTable();
 
     std::map<uint32, std::vector<DungeonBoon>> freshBoons;
     uint32 boonRows = 0;
@@ -273,8 +176,7 @@ void BotDungeonMgr::LoadDungeonGates(bool reload)
     }
 
     {
-        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-        _gates.swap(fresh);
+        std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
         _boons.swap(freshBoons);
     }
     BotEvent("Debug", "startup", "dungeon_gates").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
@@ -303,7 +205,7 @@ void BotDungeonMgr::LoadPullChains(bool reload)
     }
 
     {
-        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
         _pullChainOf.swap(freshOf);
         _pullChains.swap(fresh);
     }
@@ -338,7 +240,7 @@ void BotDungeonMgr::LoadChainStands(bool reload)
         } while (result->NextRow());
     }
     {
-        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
         _chainStands.swap(fresh);
     }
     BotEvent("Debug", "startup", "chain_stands").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
@@ -347,7 +249,7 @@ void BotDungeonMgr::LoadChainStands(bool reload)
 
 BotDungeonMgr::ChainStand BotDungeonMgr::ChainStandOf(uint32 mapId, uint32 chain) const
 {
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
     if (auto const of = _chainStands.find(mapId); of != _chainStands.end())
         if (auto const it = of->second.find(chain); it != of->second.end())
             return it->second;
@@ -356,55 +258,79 @@ BotDungeonMgr::ChainStand BotDungeonMgr::ChainStandOf(uint32 mapId, uint32 chain
 
 std::vector<uint64> BotDungeonMgr::PullChainSpawns(uint32 mapId, uint32 chain) const
 {
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
     if (auto const of = _pullChains.find(mapId); of != _pullChains.end())
         if (auto const it = of->second.find(chain); it != of->second.end())
             return it->second;
     return {};
 }
 
-std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 mapId) const
+uint32 BotDungeonMgr::PullChainOf(uint32 mapId, uint64 spawnId) const
 {
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    auto const it = _gates.find(mapId);
-    return it == _gates.end() ? std::vector<DungeonGate>() : it->second;
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+    if (auto const of = _pullChainOf.find(mapId); of != _pullChainOf.end())
+        if (auto const it = of->second.find(spawnId); it != of->second.end())
+            return it->second;
+    return 0;
 }
 
 std::vector<BotDungeonMgr::DungeonBoon> BotDungeonMgr::CopyDungeonBoons(uint32 mapId) const
 {
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
     auto const it = _boons.find(mapId);
     return it == _boons.end() ? std::vector<DungeonBoon>() : it->second;
 }
 
-std::vector<uint32> BotDungeonMgr::GetGateMaps() const
+void BotDungeonMgr::LoadRoutes(bool reload)
 {
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    std::vector<uint32> maps;
-    for (auto const& m : _gates)
-        maps.push_back(m.first);
-    return maps;
+    std::vector<BotDungeonRoute::Row> rows;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            BotDungeonRoute::Row row;
+            row.MapId = fields[0].GetUInt32();
+            row.Difficulty = fields[1].GetUInt32();
+            row.Pull = fields[2].GetUInt32();
+            row.Ordinal = fields[3].GetUInt32();
+            row.SpawnId = fields[4].GetUInt64();
+            row.BossEntry = fields[5].GetUInt32();
+            row.IntoBoss = fields[6].GetUInt32();
+            row.KeyMin = fields[7].GetUInt32();
+            row.KeyMax = fields[8].GetUInt32();
+            rows.push_back(row);
+        } while (result->NextRow());
+    }
+
+    uint32 const read = uint32(rows.size());
+    uint32 dropped = 0;
+    BotDungeonRoute::Routes fresh = BotDungeonRoute::Build(std::move(rows), &dropped);
+    uint32 const routes = uint32(fresh.size());
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+        _routes.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "route_pulls").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", read).UInt("dropped", dropped).UInt("routes", routes).Emit();
 }
 
-std::vector<BotDungeonMgr::NavLink> const& BotDungeonMgr::GetNavLinks(uint32 mapId) const
+std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 bossEntry)
 {
-    static std::vector<NavLink> const empty;
-    std::map<uint32, std::vector<NavLink>>::const_iterator const it = _navLinks.find(mapId);
-    return it == _navLinks.end() ? empty : it->second;
+    std::vector<uint64> spawns;
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+    auto const it = _routes.find({ mapId, difficulty });
+    if (it == _routes.end() || !it->second)
+        return spawns;
+    for (BotDungeonRoute::Pull const& pull : it->second->Pulls)
+        if (pull.BossEntry == bossEntry)
+            spawns.insert(spawns.end(), pull.Spawns.begin(), pull.Spawns.end());
+    return spawns;
 }
 
-std::vector<BotDungeonMgr::NavLink> BotDungeonMgr::CopyNavLinks(uint32 mapId) const
+std::shared_ptr<BotDungeonRoute::Route const> BotDungeonMgr::RouteOf(uint32 mapId, uint32 difficulty) const
 {
-    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    std::map<uint32, std::vector<NavLink>>::const_iterator const it = _navLinks.find(mapId);
-    return it == _navLinks.end() ? std::vector<NavLink>() : it->second;
-}
-
-std::vector<uint32> BotDungeonMgr::GetNavLinkMaps() const
-{
-    std::vector<uint32> maps;
-    maps.reserve(_navLinks.size());
-    for (std::pair<uint32 const, std::vector<NavLink>> const& map : _navLinks)
-        maps.push_back(map.first);
-    return maps;
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+    auto const it = _routes.find({ mapId, difficulty });
+    return it != _routes.end() ? it->second : nullptr;
 }

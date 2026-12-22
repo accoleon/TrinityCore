@@ -1,0 +1,11 @@
+reach tank 0.38 others 0.90; own healing over the server's curve: tank 1.09 others 0.66 (share of the loss 0.68, 0.61); max health {'t1': 1465, 'd5': 1050, 'd4': 1099, 'h3': 1146, 'd2': 1001}
+first stand 18 creatures, first hits [21, 21, 21, 21, 24, 26, 26, 26, 27, 27, 27, 27, 27, 27, 28, 28, 29, 69]
+both 33 creatures
+route pulls 1-9    old   kill 90 s: 153k member ends at 6 s; 204k member ends at 6 s; 245k member ends at 6 s; 308k member ends at 6 s; 365k member ends at 6 s
+route pulls 1-9    new   kill 91 s: 153k member ends at 9 s; 204k member ends at 10 s; 245k member ends at 12 s; 308k tank ends at 110 s; 365k lives (end pools 100%)
+route pulls 1-9    m1.25 kill 91 s: 153k member ends at 9 s; 204k member ends at 10 s; 245k member ends at 12 s; 308k tank ends at 100 s; 365k lives (end pools 100%)
+route pulls 1-9    m1.0  kill 91 s: 153k member ends at 9 s; 204k member ends at 10 s; 245k member ends at 12 s; 308k tank ends at 90 s; 365k lives (end pools 100%)
+and 10-12 joining  old   kill 120 s: 153k member ends at 6 s; 204k member ends at 6 s; 245k member ends at 6 s; 308k member ends at 6 s; 365k member ends at 6 s
+and 10-12 joining  new   kill 115 s: 153k member ends at 9 s; 204k member ends at 10 s; 245k member ends at 12 s; 308k tank ends at 94 s; 365k tank ends at 94 s
+and 10-12 joining  m1.25 kill 115 s: 153k member ends at 9 s; 204k member ends at 10 s; 245k member ends at 12 s; 308k tank ends at 94 s; 365k tank ends at 94 s
+and 10-12 joining  m1.0  kill 115 s: 153k member ends at 9 s; 204k member ends at 10 s; 245k member ends at 12 s; 308k tank ends at 90 s; 365k lives (end pools 100%)

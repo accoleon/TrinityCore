@@ -1,0 +1,17 @@
+  29  1 dead, touched
+  54  2 dead, touched
+   4  3 dead, burst
+  48  3 dead, touched
+   6  4 dead, burst
+  40  4 dead, touched
+  12  5 dead, burst
+  32  5 dead, touched
+   1  6 dead, burst
+   1  five alive, burst
+  96  five alive, touched
+  10  no order given (no living soaker, or outside a pull), burst
+  13  no order given (no living soaker, or outside a pull), touched
+five alive: soaker {'Arms': 22, 'Outlaw': 26, 'Resto': 14, 'Feral': 33, 'Brew': 1} | seconds from the first order to the touch: median 0.6, 95th percentile 4.0, longest 14.9 | soaker then {'already poisoned': 1, 'clean': 95}
+most touched by one member in a channel: [(1, 10), (2, 13), (3, 4)] members sharing it [(1, 5), (2, 8), (3, 8), (4, 6)]
+MISS with five alive (38, 31.3, [('Viadoksh', 'issued', '', 6825, 15.105189323425293), ('Viadoksh', 'accepted', '', 6815, 15.105189323425293), ('Viadoksh', 'refused', 'range', 1085, 15.105189323425293), ('Tuflashorsi', 'issued', '', 11950, 5.526114463806152), ('Tuflashorsi', 'accepted', '', 11940, 5.526114463806152), ('Tuflashorsi', 'landed', '', 11649, 5.526114463806152)])
+Toxic Spores ended by {'dispel': 193, 'expire': 24, 'other': 31} median age 3.7 s

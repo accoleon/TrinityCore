@@ -1,0 +1,56 @@
+| | qa | qb | qc | qd | median |
+|---|---|---|---|---|---|
+| window s | 203.5 | 177.8 | 202.2 | 204.5 | 202.85 |
+| pull 5 dead | yes | yes | yes | yes |  |
+| creatures engaged | 20 | 20 | 20 | 20 | 20 |
+| woken outside the plan | 3 | 3 | 3 | 3 | 3 |
+| gathers: creatures at begin | 9 | 9 6 | 9 | 9 |  |
+| gathers: fighting at stand | 6 | 8 6 | 7 | 9 |  |
+| stands at key s | 16 | 17 110 | 17 | 19 |  |
+| gather seconds to stand | 7 | 9 8 | 9 | 10 |  |
+| pull.chain skip | 0 | 0 | 0 | 0 | 0 |
+| pull.chain defer | 0 | 0 | 0 | 0 | 0 |
+| pull.chain stop | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 1 | 0 | 0 | 0 | 0 |
+| pull.chain stand_moved | 1 | 1 | 1 | 1 | 1 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 1 | 0 | 1 | 1 | 1 |
+| way.round round | 0 | 0 | 0 | 0 | 0 |
+| way.round trail | 0 | 0 | 0 | 0 | 0 |
+| way.round hold | 0 | 0 | 0 | 0 | 0 |
+| way.round gave_up | 0 | 0 | 0 | 0 | 0 |
+| move_refused rows | 12 | 13 | 7 | 11 | 11.5 |
+| patrol_stand no_spot | 53 | 33 | 56 | 53 | 53 |
+| deaths | 0 | 0 | 0 | 0 | 0 |
+
+woken outside the plan: by whom and how
+  member came near: 7
+  member spell: 3
+  tank came near: 2
+  spells: {'spell 1306639': 2, 'spell 1310209': 1}
+  creatures: 4 Thornclaw Gatherer 11000508, 4 Earthwhisper Tender 11000528, 4 Spirit of Hunger 11000504
+    qa 20s Thornclaw Gatherer 11000508 member came near
+    qa 22s Earthwhisper Tender 11000528 member came near
+    qa 64s Spirit of Hunger 11000504 member came near
+    qb 24s Thornclaw Gatherer 11000508 member spell 1306639
+    qb 24s Earthwhisper Tender 11000528 member spell 1306639
+    qb 69s Spirit of Hunger 11000504 tank came near
+    qc 19s Thornclaw Gatherer 11000508 member came near
+    qc 20s Earthwhisper Tender 11000528 member came near
+    qc 64s Spirit of Hunger 11000504 member spell 1310209
+    qd 20s Thornclaw Gatherer 11000508 member came near
+    qd 20s Earthwhisper Tender 11000528 member came near
+    qd 57s Spirit of Hunger 11000504 tank came near
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=0
+  standing, outside the plan: n=0
+  walking: n=7 median 15.8 quartiles 12.8-21.7 max 22.6
+  by 4 yd band: {}
+    qa 13.7 Thornclaw Gatherer 11000508 member outside walks
+    qb 15.8 Spirit of Hunger 11000504 tank outside walks
+    qc 21.7 Thornclaw Gatherer 11000473 tank in pack walks
+    qc 11.9 Thornclaw Gatherer 11000508 member outside walks
+    qd 22.6 Thornclaw Gatherer 11000473 tank in pack walks
+    qd 12.8 Thornclaw Gatherer 11000508 member outside walks
+    qd 15.9 Spirit of Hunger 11000504 tank outside walks

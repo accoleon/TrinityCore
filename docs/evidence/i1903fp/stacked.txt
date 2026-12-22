@@ -1,0 +1,74 @@
+mean share within 8 yd of the tank | mean largest cluster share, by s from the stand        -2         0         1         2         3         4         5         6         7         8        10        12
++24 +25 +23 +22 +21, 8+ creatures    n   8                                     0.07|0.38 0.12|0.42 0.25|0.46 0.36|0.44 0.41|0.54 0.56|0.63 0.65|0.75 0.72|0.81 0.70|0.85 0.82|0.90 0.85|0.92 0.93|0.96
+ours 5-7                             n  82                                     0.03|0.50 0.04|0.51 0.07|0.52 0.24|0.54 0.34|0.56 0.44|0.62 0.49|0.64 0.56|0.70 0.63|0.75 0.67|0.81 0.79|0.93 0.86|0.96
+ours 8+                              n  20                                     0.15|0.49 0.12|0.51 0.18|0.48 0.28|0.56 0.32|0.60 0.38|0.63 0.43|0.66 0.46|0.71 0.56|0.82 0.67|0.85 0.73|0.90 0.81|0.92
+
+at the first Avatar / Incarnation / Adrenaline Rush: s, share within 8 yd of the tank, largest cluster share (references each; ours median)
+  +24 +25 +23 +22 +21, 8  Warrior-Arms   n 7  4.7:0.69/0.69 of 16 7.8:0.94/0.94 of 18 4.7:0.67/0.78 of 18 4.7:0.65/0.65 of 17 1.1:0.50/0.75 of 4 4.0:0.56/0.72 of 18 5.6:0.75/0.92 of 12
+  +24 +25 +23 +22 +21, 8  Druid-Feral    n 2  5.0:0.71/0.71 of 17 6.8:0.88/0.88 of 16
+  +24 +25 +23 +22 +21, 8  Rogue-Outlaw   n 2  1.9:0.64/0.64 of 14 4.1:0.47/0.53 of 15
+  ours 5-7                Warrior-Arms   n 73  8.1 s 0.75 / 0.75 of 5
+  ours 5-7                Druid-Feral    n 58  8.3 s 0.71 / 0.75 of 4
+  ours 5-7                Rogue-Outlaw   n 61  0.5 s 0.00 / 0.50 of 4
+  ours 8+                 Warrior-Arms   n 15  8.2 s 0.80 / 0.90 of 10
+  ours 8+                 Druid-Feral    n 5  7.8:0.89/0.89 of 9 9.4:0.89/0.89 of 9 8.4:0.50/0.92 of 12 8.7:0.85/0.92 of 13 7.4:0.80/0.90 of 10
+  ours 8+                 Rogue-Outlaw   n 6  0.2:0.10/0.50 of 10 0.1:0.10/0.50 of 10 5.3:0.30/0.40 of 10 6.8:0.40/0.50 of 10 0.0:0.20/0.50 of 10 14.3:0.85/0.85 of 13
+
+ours: the first second the largest cluster holds 70% against the first with 70% within 8 yd of the tank; the creatures out of the 8 yd in between, by entry and kind
+  ours 5-7: cluster   5.5 (3.0, 8.0) n 82 | tank   7.0 (5.0, 9.5) n 82 of 82; median creature then 11 yd from the tank; [(('241813', 'c'), 479), (('241809', 'c'), 377), (('241814', 'c'), 68), (('241808', 'c'), 32), (('241813', 'h'), 32), (('245855', 'c'), 27), (('245567', 'i'), 20), (('241816', 'c'), 19)]
+  ours 8+: cluster   3.8 (2.5, 6.5) n 20 | tank   7.8 (4.6, 9.0) n 20 of 20; median creature then 11 yd from the tank; [(('241809', 'c'), 302), (('241808', 'c'), 141), (('241816', 'c'), 89), (('241813', 'c'), 43), (('241814', 'c'), 29), (('241814', 'o'), 23), (('245567', 'i'), 18), (('241809', 'h'), 9)]
+
+ i1903dd run 5 xd chain 21 tank and the creatures' yards by second
+     1.0 tank (4210,-5066) step loose anchor  gate gap: 241809c:1 241809c:8 241808c:10 241813c:16 241814c:19
+     2.0 tank (4210,-5066) step loose anchor  gate gap: 241809c:1 241809c:3 241808c:5 241813c:10 241814c:15
+     3.0 tank (4212,-5066) step loose anchor  gate gap: 241809c:3 241809c:4 241808c:5 241813c:6 241814c:16 245855c:32
+     4.0 tank (4214,-5068) step compact anchor  gate stepping: 241809h:5 241809h:6 241813h:7 241808h:7 241814c:16 245855c:23
+     5.0 tank (4214,-5070) step compact anchor  gate stepping: 241809h:7 241809h:7 241813h:8 241808h:8 241814c:13 245855c:15
+     6.0 tank (4213,-5072) step compact anchor  gate stepping: 241809h:8 241809h:8 241808h:9 241813h:9 241814c:10 245855c:14
+     7.0 tank (4213,-5072) step loose anchor immobile gate stack_busy: 241809c:5 241809c:5 241808c:6 241813c:6 241814c:7 245855c:14 245567i:14
+     8.0 tank (4215,-5071) step stack anchor immobile gate stack_gap: 241813c:3 241809c:4 241809c:5 241814c:5 241808c:6 245855c:12 245567i:13
+     9.0 tank (4219,-5071) step stack anchor immobile gate stepping: 245855c:3 241813c:5 241809c:5 241809c:5 241808c:7 241814c:9 245567i:9
+    10.0 tank (4221,-5069) step stack anchor immobile gate stepping: 245855c:1 241813c:4 241809c:5 241809c:5 245567i:6 241808c:6 241814c:7
+    11.0 tank (4224,-5067) step loose anchor immobile gate gap: 245567i:3 245855c:4 241809c:4 241813c:4 241809c:5 241814c:5 241808c:6
+    12.0 tank (4225,-5067) step compact anchor immobile gate stepping: 245567i:1 241814c:3 241813c:4 241809c:4 241809c:4 245855c:5 241808c:6
+    13.0 tank (4226,-5067) step loose anchor immobile gate busy: 245567i:1 241814c:3 241809c:4 241809c:4 241813c:4 241808c:5 245855c:5
+    14.0 tank (4227,-5066) step loose anchor  gate gap: 241813c:3 241809c:4 241809c:4 241808c:5 241814c:5 245855c:7
+
+ i1903dd run 5 xc chain 12 tank and the creatures' yards by second
+    -2.0 tank (4301,-4998) step  anchor  gate : 241813c:28 241813c:37 241813c:37 241813c:37
+    -1.0 tank (4309,-5018) step  anchor  gate : 241813c:28 241813c:33 241813c:36 241813c:40
+     0.0 tank (4312,-5029) step  anchor  gate : 241813c:27 241813c:37 241813c:39 241813c:42
+     1.0 tank (4311,-5030) step  anchor  gate no_pack: 241813c:16 241813c:36 241813c:37 241813c:39
+     2.0 tank (4310,-5030) step loose anchor  gate gap: 241813c:5 241813c:28 241813c:36 241813c:37
+     3.0 tank (4310,-5031) step loose anchor  gate gap: 241813c:4 241813c:22 241813c:38 241813c:38
+     4.0 tank (4310,-5033) step loose anchor  gate gap: 241813c:3 241813c:16 241813c:36 241813c:40
+     5.0 tank (4307,-5035) step loose anchor  gate gap: 241813c:5 241813c:10 241813c:31 241813c:37
+     6.0 tank (4307,-5037) step loose anchor  gate gap: 241813c:4 241813c:7 241813c:26 241813c:32
+     7.0 tank (4307,-5038) step loose anchor  gate gap: 241813c:5 241813c:5 241813c:22 241813c:28
+     8.0 tank (4308,-5040) step loose anchor  gate gap: 241813c:4 241813c:4 241813c:17 241813c:23
+     9.0 tank (4310,-5041) step ground anchor  gate stepping: 241813h:5 241813h:6 241813c:9 241813c:12 241814c:12 241813c:18
+    10.0 tank (4312,-5041) step compact anchor  gate stepping: 241813c:5 241814c:6 241813c:6 241813h:6 241813h:8 241813c:12
+    11.0 tank (4314,-5041) step compact anchor  gate stepping: 241813c:4 241813c:4 241814c:5 241813c:6 241813h:8 241813h:9
+    12.0 tank (4316,-5040) step compact anchor  gate stepping: 241813c:4 241813c:4 241814c:4 241813c:5 241813c:7 241813c:8
+    13.0 tank (4317,-5039) step compact anchor  gate stepping: 241814c:4 241813c:4 241813c:4 241813c:4 241813c:4 241813c:5
+    14.0 tank (4318,-5039) step hold anchor  gate tight: 241813c:3 241813c:3 241813c:4 241813c:4 241813c:4 241814c:4
+
+ i1903dd run 5 xh chain 12 tank and the creatures' yards by second
+    -3.0 tank (4330,-5003) step  anchor  gate : 241813c:10 241813c:12 241813c:53
+    -2.0 tank (4326,-5010) step  anchor  gate : 241813c:12 241813c:16 241813c:47 241813c:55
+    -1.0 tank (4321,-5020) step  anchor  gate : 241813c:15 241813c:26 241813c:39 241813c:46
+     0.0 tank (4316,-5029) step  anchor  gate : 241813c:15 241813c:37 241813c:38 241813c:42
+     1.0 tank (4314,-5032) step  anchor  gate no_pack: 241813h:16 241813c:35 241813c:38 241813c:39
+     2.0 tank (4316,-5029) step compact anchor  gate stepping: 241813c:6 241813c:26 241813c:32 241813c:36
+     3.0 tank (4316,-5031) step loose anchor  gate gap: 241813c:4 241813c:21 241813c:25 241813c:35
+     4.0 tank (4316,-5033) step loose anchor  gate gap: 241813c:4 241813c:16 241813c:19 241813c:28
+     5.0 tank (4315,-5035) step loose anchor  gate gap: 241813c:4 241813c:12 241813c:13 241813c:22
+     6.0 tank (4315,-5037) step loose anchor  gate gap: 241813c:5 241813c:7 241813c:11 241813c:16
+     7.0 tank (4315,-5038) step loose anchor  gate gap: 241813c:4 241813c:4 241813c:8 241813c:11
+     8.0 tank (4312,-5041) step ground anchor  gate stepping: 241813c:4 241813c:5 241813c:7 241813c:7
+     9.0 tank (4309,-5040) step compact anchor  gate stepping: 241813c:3 241813c:4 241813c:4 241813c:5
+    10.0 tank (4308,-5038) step ground anchor  gate stepping: 241813c:4 241813c:4 241813c:5 241813c:5
+    11.0 tank (4305,-5033) step compact anchor  gate stepping: 241813c:5 241813c:5 241813c:5 241813c:5 241814c:13
+    12.0 tank (4306,-5031) step compact anchor  gate stepping: 241813h:4 241813h:4 241813h:4 241813h:4 241814c:5
+    13.0 tank (4307,-5030) step compact anchor  gate stepping: 241813h:5 241813h:5 241813h:5 241813h:5 241814c:6 241813c:20
+    14.0 tank (4308,-5029) step compact anchor  gate stepping: 241814c:5 241813h:6 241813h:6 241813h:6 241813h:6 241813c:15

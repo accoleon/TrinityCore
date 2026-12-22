@@ -26,7 +26,10 @@
 #include "BotOrderEmit.h"
 #include "BotPullPlanOrders.h"
 #include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
+#include "BotHealPredict.h"
 #include "BotSoakPlanner.h"
+#include "BotTankOrders.h"
 #include "Creature.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -37,14 +40,20 @@
 #include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "Timer.h"
+#include <algorithm>
 #include <cmath>
+#include <limits>
 #include <list>
+#include <map>
 
 namespace
 {
     /// How far from a member of the party a soak caster is looked for.
     constexpr float BOT_SOAK_SEARCH_YD = 150.0f;
+    /// A cast for the whole party is looked for this far ahead in its caster's schedule: the longest walk into a circle.
+    constexpr uint32 BOT_SOAK_PROJECT_MS = 10000;
 }
 
 namespace BotSoakOrders
@@ -55,6 +64,7 @@ namespace BotSoakOrders
         BotSoakPlan::Config const config;
         BotSoakPlan::Snapshot snapshot;
         snapshot.NowMs = getMSTime();
+        std::map<ObjectGuid, ObjectGuid> touchCasters;  // the creature that made each areatrigger circle
 
         for (ObjectGuid const& groupGuid : controller.RunGroups())
         {
@@ -98,6 +108,7 @@ namespace BotSoakOrders
                 member.X = player->GetPositionX();
                 member.Y = player->GetPositionY();
                 member.RunSpeed = player->GetSpeed(MOVE_RUN);
+                member.HealthPct = player->GetHealthPct();
                 for (BotEncounter::SoakRule const& rule : policy->Soaks)
                     if (rule.PreferLowAura && member.StacksOf(rule.PreferLowAura) == 0)
                     {
@@ -128,14 +139,17 @@ namespace BotSoakOrders
                             BotSoakPlan::Cast cast;
                             cast.Party = groupGuid;
                             cast.Caster = areaTrigger->GetGUID();
+                            touchCasters[cast.Caster] = caster->GetGUID();
                             cast.CasterEntry = caster->GetEntry();
                             cast.CastId = areaTrigger->GetGUID();
                             cast.Spell = rule.CastSpell;
                             cast.Radius = rule.Radius;
                             cast.RuleSoakers = rule.Soakers;
                             cast.AtCaster = true;
+                            cast.Standing = true;
                             cast.PreferLowAura = rule.PreferLowAura;
                             cast.RemainingMs = areaTrigger->GetDuration();
+                            cast.AgeMs = areaTrigger->GetTimeSinceCreated();
                             cast.X = areaTrigger->GetPositionX();
                             cast.Y = areaTrigger->GetPositionY();
                             for (BotHazard::PendingImpactInfo const& impact : BotHazard::PendingImpactsOf(map->GetId(), map->GetInstanceId(), 0))
@@ -145,19 +159,40 @@ namespace BotSoakOrders
                         }
                         continue;
                     }
-                    Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-                    if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
-                        continue;
                     BotSoakPlan::Cast cast;
                     cast.Party = groupGuid;
                     cast.Caster = caster->GetGUID();
                     cast.CasterEntry = caster->GetEntry();
-                    cast.CastId = spell->m_castId;
                     cast.Spell = rule.CastSpell;
                     cast.Radius = rule.Radius;
                     cast.RuleSoakers = rule.Soakers;
                     cast.AtCaster = rule.AtCaster;
                     cast.PreferLowAura = rule.PreferLowAura;
+                    Spell const* const spell = SoakCastOf(caster, rule.CastSpell);
+                    if (!spell)
+                    {
+                        // A circle for the whole party is known before its cast: whoever stands too far off to walk in during
+                        // the cast sets out ahead of it.
+                        uint32 const alive = uint32(std::count_if(members.begin(), members.end(), [](Player const* member) { return member->IsAlive(); }));
+                        SpellInfo const* const info = BotSoakPlan::WholeParty(cast, alive) ? sSpellMgr->GetSpellInfo(rule.CastSpell, map->GetDifficultyID()) : nullptr;
+                        uint32 dueMs = std::numeric_limits<uint32>::max();
+                        if (info)
+                            for (BotTankAt::CastDue const& due : BotTankOrders::CastsDue(caster))
+                                if (due.Spell == rule.CastSpell)
+                                    dueMs = std::min(dueMs, due.InMs);
+                        if (dueMs > BOT_SOAK_PROJECT_MS)
+                            continue;
+                        cast.Projected = true;
+                        cast.RemainingMs = int32(dueMs + info->CalcCastTime());
+                        cast.CastId = lane.ProjectionKey(cast.Caster, cast.Spell, snapshot.NowMs + uint32(cast.RemainingMs),
+                            ObjectGuid::Create<HighGuid::Cast>(SPELL_CAST_SOURCE_NORMAL, map->GetId(), rule.CastSpell, map->GenerateLowGuid<HighGuid::Cast>()));
+                        cast.X = caster->GetPositionX();
+                        cast.Y = caster->GetPositionY();
+                        snapshot.Casts.push_back(cast);
+                        continue;
+                    }
+                    lane.EndProjection(cast.Caster, cast.Spell);
+                    cast.CastId = spell->m_castId;
                     cast.RemainingMs = spell->GetRemainingCastTime();
                     cast.Planned = BotPullPlanOrders::PlannedSoakers(controller, groupGuid, rule.CastSpell, caster->GetEntry(), snapshot.NowMs);
                     if (rule.AtCaster)
@@ -180,10 +215,72 @@ namespace BotSoakOrders
             }
         }
 
+        // A small party's touch circles: what a touch does to each member, and the hit on the whole party it may still tick into.
+        for (BotSoakPlan::Cast const& cast : snapshot.Casts)
+        {
+            Creature* const caster = cast.Standing && cast.PreferLowAura ? map->GetCreature(touchCasters[cast.Caster]) : nullptr;
+            SpellInfo const* const touch = caster ? sSpellMgr->GetSpellInfo(cast.PreferLowAura, map->GetDifficultyID()) : nullptr;
+            if (!touch || std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
+                [&cast](BotSoakPlan::Member const& member) { return member.Party == cast.Party; }) > config.TankSoakMembers)
+                continue;
+            for (BotSoakPlan::Member& member : snapshot.Members)
+            {
+                if (member.Party != cast.Party || !member.Alive || member.TouchOf(cast.PreferLowAura))
+                    continue;
+                Player* const player = ObjectAccessor::GetPlayer(map, member.Guid);
+                if (!player)
+                    continue;
+                if (member.Touches.empty())
+                    member.Hits = sBotRotationMgr->ComingHits(controller, player, member.HealPctPerSec);
+                BotSoakPlan::TouchAura aura;
+                aura.Aura = cast.PreferLowAura;
+                aura.Stacks = member.StacksOf(cast.PreferLowAura);
+                aura.DurationMs = uint32(std::max(touch->GetMaxDuration(), 0));
+                aura.InitialTick = touch->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD);
+                float const maxHealth = float(std::max<uint64>(1, player->GetMaxHealth()));
+                auto const [physical, other] = BotRotationDetail::HealthSharesOf(sBotHealPredict->Read(member.Guid), maxHealth);
+                aura.TickPct = BotRotationDetail::AuraTickDamage(caster, touch, player, aura.PeriodMs) * 100.0f / maxHealth
+                    * (touch->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL ? physical : other);
+                auto const [first, last] = player->GetAppliedAuras().equal_range(cast.PreferLowAura);
+                for (auto it = first; it != last; ++it)
+                    aura.LeftMs = std::max(aura.LeftMs, uint32(std::max(it->second->GetBase()->GetDuration(), 0)));
+                member.Touches.push_back(aura);
+            }
+        }
+
         lane.Sweep(snapshot, config);
-        std::vector<BotSoakPlan::Order> orders = BotSoakPlan::PlanSoaks(snapshot, lane, config);
+        std::vector<BotSoakPlan::Gathering> gathering;
+        std::vector<BotSoakPlan::Order> orders = BotSoakPlan::PlanSoaks(snapshot, lane, config, &gathering);
+        lane.SetGathering(std::move(gathering));
         lane.Commit(snapshot, std::move(orders));
         BotOrder::EmitChanges(controller.OrderBoard(), map);
+    }
+
+    Spell const* SoakCastOf(Creature const* caster, uint32 spellId)
+    {
+        // A channelled spell with a cast time holds the channel slot during that cast too (`Spell::GetCurrentContainer`).
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            if (Spell const* const spell = caster->GetCurrentSpell(slot); spell && spell->GetSpellInfo()->Id == spellId
+                && (slot == CURRENT_GENERIC_SPELL || spell->getState() == SPELL_STATE_PREPARING))
+                return spell;
+        return nullptr;
+    }
+
+    bool IsWholePartyCircle(Player const* bot, uint32 spellId)
+    {
+        if (!spellId)
+            return false;
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot);
+        Group const* const group = bot->GetGroup();
+        if (!policy || policy->Soaks.empty() || !group)
+            return false;
+        uint32 alive = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource())
+                if (member->IsAlive() && member->IsInMap(bot))
+                    ++alive;
+        return std::any_of(policy->Soaks.begin(), policy->Soaks.end(), [&](BotEncounter::SoakRule const& rule)
+            { return rule.CastSpell == spellId && (rule.AtCaster || rule.AtAreaTrigger) && rule.Soakers > 1 && rule.Soakers >= alive; });
     }
 
     bool IsSoakCast(uint32 spellId)
@@ -193,6 +290,19 @@ namespace BotSoakOrders
                 if (rule.CastSpell == spellId && !rule.AtAreaTrigger)
                     return true;
         return false;
+    }
+
+    namespace
+    {
+        /// The radius of the soak rule of \a spellId round its caster \a casterEntry; 0 when no rule is.
+        float CasterCircleRadius(uint32 casterEntry, uint32 spellId)
+        {
+            for (BotEncounter::Policy const& policy : BotEncounter::Policies())
+                for (BotEncounter::SoakRule const& rule : policy.Soaks)
+                    if (rule.CasterEntry == casterEntry && rule.CastSpell == spellId && rule.AtCaster)
+                        return rule.Radius;
+            return 0.0f;
+        }
     }
 
     void NoteCastLanded(WorldObject* caster, ObjectGuid castId, uint32 spellId, std::vector<ObjectGuid> const& hit)
@@ -205,7 +315,19 @@ namespace BotSoakOrders
         BotSoakPlan::Lane lane = controller->SoakLane();
         if (!lane.Tracks(caster->GetGUID(), castId))
             return;
-        BotSoakPlan::LandResult const result = lane.Land(caster->GetGUID(), castId, hit, getMSTime());
+        // A cast that only creates its area (an areatrigger round the caster) selects nobody: the players standing in the
+        // rule's circle at its end are the ones it landed on.
+        std::vector<ObjectGuid> standing;
+        if (Unit const* const source = caster->ToUnit(); source && hit.empty())
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, caster->GetMap()->GetDifficultyID());
+                info && info->HasEffect(SPELL_EFFECT_CREATE_AREATRIGGER))
+                if (float const radius = CasterCircleRadius(source->GetEntry(), spellId))
+                    for (MapReference const& reference : caster->GetMap()->GetPlayers())
+                        if (Player const* const player = reference.GetSource())
+                            if (player->IsAlive() && player->GetExactDist2d(caster) <= radius)
+                                standing.push_back(player->GetGUID());
+        std::vector<ObjectGuid> const& landedOn = standing.empty() ? hit : standing;
+        BotSoakPlan::LandResult const result = lane.Land(caster->GetGUID(), castId, landedOn, getMSTime());
         BotOrder::EmitChanges(controller->OrderBoard(), caster->GetMap());
         if (!result.Tracked)
             return;
@@ -214,6 +336,6 @@ namespace BotSoakOrders
             .UInt("caster_entry", unit && unit->IsCreature() ? unit->GetEntry() : 0).UInt("cast_id", castId.GetCounter())
             .UInt("spell", spellId).UInt("planned", result.Planned).UInt("ordered", result.Ordered)
             .UInt("landed", result.Landed).UInt("missed", result.Missed).UInt("unordered", result.Unordered)
-            .UInt("hits", uint32(hit.size())).Emit();
+            .UInt("hits", uint32(landedOn.size())).Emit();
     }
 }

@@ -1,0 +1,54 @@
+log +25 17 {'barrier on': '6 (35%)', 'cooldown (20-100 s after a use)': '6 (35%)', 'not used yet': '4 (24%)', 'use running, none on the member': '1 (6%)'}
+log +24 13 {'barrier on': '6 (46%)', 'cooldown (20-100 s after a use)': '5 (38%)', 'not used yet': '1 (8%)', 'use running, none on the member': '1 (8%)'}
+log +23 15 {'cooldown (20-100 s after a use)': '7 (47%)', 'barrier on': '6 (40%)', 'use running, none on the member': '2 (13%)'}
+logs 23-25 45 {'barrier on': '18 (40%)', 'cooldown (20-100 s after a use)': '18 (40%)', 'not used yet': '5 (11%)', 'use running, none on the member': '4 (9%)'}
+ua 20 {'cooldown (20-100 s after a use)': '17 (85%)', 'barrier on': '3 (15%)'}
+ub 28 {'cooldown (20-100 s after a use)': '21 (75%)', 'barrier on': '6 (21%)', 'use running, none on the member': '1 (4%)'}
+uc 17 {'cooldown (20-100 s after a use)': '10 (59%)', 'barrier on': '4 (24%)', 'use running, none on the member': '3 (18%)'}
+ud 11 {'cooldown (20-100 s after a use)': '10 (91%)', 'barrier on': '1 (9%)'}
+ue 42 {'cooldown (20-100 s after a use)': '18 (43%)', 'barrier on': '13 (31%)', 'use running, none on the member': '11 (26%)'}
+uf 6 {'cooldown (20-100 s after a use)': '5 (83%)', 'barrier on': '1 (17%)'}
+ta 14 {'cooldown (20-100 s after a use)': '14 (100%)'}
+tb 42 {'cooldown (20-100 s after a use)': '18 (43%)', 'barrier on': '15 (36%)', 'use running, none on the member': '9 (21%)'}
+tc 29 {'cooldown (20-100 s after a use)': '17 (59%)', 'barrier on': '7 (24%)', 'use running, none on the member': '5 (17%)'}
+td 15 {'cooldown (20-100 s after a use)': '12 (80%)', 'barrier on': '2 (13%)', 'use running, none on the member': '1 (7%)'}
+te 15 {'barrier on': '8 (53%)', 'late cooldown 100-120': '4 (27%)', 'cooldown (20-100 s after a use)': '3 (20%)'}
+tf 20 {'cooldown (20-100 s after a use)': '14 (70%)', 'barrier on': '6 (30%)'}
+ours +24 124 {'cooldown (20-100 s after a use)': '81 (65%)', 'barrier on': '28 (23%)', 'use running, none on the member': '15 (12%)'}
+ours +20 135 {'cooldown (20-100 s after a use)': '78 (58%)', 'barrier on': '38 (28%)', 'use running, none on the member': '15 (11%)', 'late cooldown 100-120': '4 (3%)'}
+member not covered in a running use:
+ub Feral 45 12.3 shields 0.01
+uc Arms 146 13.4 shields 0.01
+uc Feral 146 13.4 shields 0.01
+uc Outlaw 146 13.4 shields 0.05
+ue Resto 45 15.8 shields 0.0
+ue Resto 233 12.1 shields 0.0
+ue Outlaw 144 16.0 shields 0.0
+ue Feral 127 -1.3 shields 0.0
+ue Feral 143 14.5 shields 0.01
+ue Arms 34 4.8 shields 0.06
+ue Arms 42 13.0 shields 0.11
+ue Arms 97 8.3 shields 0.18
+ue Arms 144 16.0 shields 0.08
+ue Arms 167 6.3 shields 0.18
+ue Arms 224 2.7 shields 0.0
+tb Resto 175 15.5 shields 0.0
+tb Arms 175 15.4 shields 0.0
+tb Arms 210 8.9 shields 0.1
+tb Arms 218 16.5 shields 0.01
+tb Feral 44 16.2 shields 0.0
+tb Feral 128 -1.2 shields 0.01
+tb Feral 135 5.5 shields 0.0
+tb Outlaw 43 15.2 shields 0.0
+tb Outlaw 176 17.1 shields 0.0
+tc Feral 306 15.3 shields 0.0
+tc Outlaw 432 -2.4 shields 0.17
+tc Arms 306 15.3 shields 0.02
+tc Resto 305 14.4 shields 0.01
+tc Resto 350 -0.5 shields 0.0
+td Outlaw 291 6.0 shields 0.08
+refs:
+25 Warrior-Arms 71 9.7 shields 0.0
+24 Shaman-Restoration 46 9.7 shields 0.04
+23 Shaman-Elemental 44 10.2 shields 0.09
+23 Warrior-Arms 52 17.7 shields 0.03

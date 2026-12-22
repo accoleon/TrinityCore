@@ -49,7 +49,8 @@ enum DenOfNalorakkDataTypes
     DATA_URNS_DONE,                // Get/SetData: the six Food Offering urns are eaten and The Hoardmonger is awake (persistent)
     DATA_URNS_ARM,                 // SetData: spawn the six Food Offering urns (offerings 6/6, urns not done)
     DATA_URN_PLACED,               // SetGuidData: a player placed an offering in the urn (guid)
-    DATA_URN_EATEN                 // SetGuidData: an Avatar of Starvation finished eating at the urn (guid)
+    DATA_URN_EATEN,                // SetGuidData: an Avatar of Starvation finished eating at the urn (guid)
+    DATA_OFFERINGS_HELD            // GetData: offerings gathered and not placed in an urn yet
 };
 
 enum NalorakkTrialState : uint32
@@ -69,7 +70,7 @@ enum DenOfNalorakkCreatureIds
 
     NPC_LOA_SPEAKER_NANEA    = 244889,
     NPC_ZULJARRA_DN          = 246409,
-    NPC_KEEN_EYED_STRIKER    = 245752,
+    NPC_MAGMA_TOTEM          = 248666, // a Ruthless Totemcaller's
     NPC_BERRY_BUSH_A         = 244941,
     NPC_BERRY_BUSH_B         = 245750,
     NPC_BARREL_OF_APPLES     = 245716,
@@ -130,6 +131,9 @@ enum DenOfNalorakkMisc
     AREA_ENDURING_WINTER           = 16390,
     SPELL_HARSH_WINDS              = 1252825,
     SPELL_SHELTERED                = 1233904,
+    SPELL_HARSH_WINTER             = 1309947, // on The Winter Squall while it fights: areatrigger 44242, the ring round it
+    SPELL_HARSH_WINTER_DAMAGE      = 1309964, // The Winter Squall's Harsh Winter on the players inside its ring: periodic Frost every 2 s
+    CONVERSATION_NANEA_WINDS       = 921924, // 85555
     AREATRIGGER_WIND_VISUAL        = 99158601, // custom areatrigger_create_properties: SpellForVisuals Wind Visual 1233875
     SAY_HARSH_WINDS_FORM           = 0       // creature_text group of The Winter Squall: the raid boss emote
 };

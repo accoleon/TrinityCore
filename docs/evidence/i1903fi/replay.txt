@@ -1,0 +1,25 @@
+old   153k all: clean 521/755, 1-2 deaths 20/92, lost 14/91  1-4: clean 339/446, 1-2 deaths 13/30, lost 12/33  5-7: clean 180/276, 1-2 deaths 5/53, lost 1/21  8+: clean 2/33, 1-2 deaths 2/9, lost 1/37
+old   204k all: clean 525/755, 1-2 deaths 20/92, lost 17/91  1-4: clean 339/446, 1-2 deaths 13/30, lost 12/33  5-7: clean 181/276, 1-2 deaths 5/53, lost 1/21  8+: clean 5/33, 1-2 deaths 2/9, lost 4/37
+new   204k all: clean 725/755, 1-2 deaths 69/92, lost 43/91  1-4: clean 424/446, 1-2 deaths 19/30, lost 21/33  5-7: clean 269/276, 1-2 deaths 44/53, lost 11/21  8+: clean 32/33, 1-2 deaths 6/9, lost 11/37
+new   245k all: clean 737/755, 1-2 deaths 76/92, lost 51/91  1-4: clean 432/446, 1-2 deaths 24/30, lost 23/33  5-7: clean 272/276, 1-2 deaths 46/53, lost 15/21  8+: clean 33/33, 1-2 deaths 6/9, lost 13/37
+new   290k all: clean 747/755, 1-2 deaths 84/92, lost 56/91  1-4: clean 440/446, 1-2 deaths 28/30, lost 25/33  5-7: clean 274/276, 1-2 deaths 49/53, lost 16/21  8+: clean 33/33, 1-2 deaths 7/9, lost 15/37
+m1.25 204k all: clean 725/755, 1-2 deaths 69/92, lost 43/91  1-4: clean 425/446, 1-2 deaths 19/30, lost 21/33  5-7: clean 268/276, 1-2 deaths 44/53, lost 11/21  8+: clean 32/33, 1-2 deaths 6/9, lost 11/37
+m1.25 245k all: clean 737/755, 1-2 deaths 77/92, lost 51/91  1-4: clean 432/446, 1-2 deaths 25/30, lost 23/33  5-7: clean 272/276, 1-2 deaths 46/53, lost 15/21  8+: clean 33/33, 1-2 deaths 6/9, lost 13/37
+m1.25 290k all: clean 747/755, 1-2 deaths 85/92, lost 56/91  1-4: clean 440/446, 1-2 deaths 29/30, lost 25/33  5-7: clean 274/276, 1-2 deaths 49/53, lost 16/21  8+: clean 33/33, 1-2 deaths 7/9, lost 15/37
+m1.0  204k all: clean 725/755, 1-2 deaths 68/92, lost 42/91  1-4: clean 425/446, 1-2 deaths 19/30, lost 21/33  5-7: clean 268/276, 1-2 deaths 43/53, lost 9/21  8+: clean 32/33, 1-2 deaths 6/9, lost 12/37
+m1.0  245k all: clean 737/755, 1-2 deaths 77/92, lost 52/91  1-4: clean 432/446, 1-2 deaths 25/30, lost 23/33  5-7: clean 272/276, 1-2 deaths 46/53, lost 15/21  8+: clean 33/33, 1-2 deaths 6/9, lost 14/37
+m1.0  290k all: clean 747/755, 1-2 deaths 86/92, lost 57/91  1-4: clean 440/446, 1-2 deaths 29/30, lost 25/33  5-7: clean 274/276, 1-2 deaths 50/53, lost 16/21  8+: clean 33/33, 1-2 deaths 7/9, lost 16/37
+this branch at 245k, 8 and more creatures, by archive (allowed / fought):
+   dd {'clean': '2/2', 'lost': '3/6', '1-2 deaths': '1/1'}
+   df {'clean': '4/4', 'lost': '2/4', '1-2 deaths': '2/2'}
+   dn {'clean': '4/4'}
+   de {'lost': '4/15', '1-2 deaths': '1/3', 'clean': '11/11'}
+   dg {'clean': '9/9', 'lost': '4/10', '1-2 deaths': '0/1'}
+   dj {'lost': '0/2', 'clean': '3/3', '1-2 deaths': '2/2'}
+allowed gathers: how often they were lost, and their mean seconds
+   1-4: 13/382 = 3%, 50 s
+   1-4 with a Spirit: 10/97 = 10%, 79 s
+   5-7: 1/188 = 1%, 54 s
+   5-7 with a Spirit: 14/145 = 10%, 80 s
+   8+: 10/46 = 22%, 85 s
+   8+ with a Spirit: 3/6 = 50%, 78 s

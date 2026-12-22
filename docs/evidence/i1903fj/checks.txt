@@ -1,0 +1,72 @@
+build: 0c8cd84a3c4f07a7dbc58d99a7468014e232fbb8
+wow-i1903fj-worldserver ready again after 51s
+running revision ok: i1903fj runs 0c8cd84a3c4f+ (its tree HEAD)
+$ docker exec -u 1000 wow-i1903fj-builder bash /src/tests/run-offline-tests.sh /build/offline-tests | tail -2
+rotation files parsed: strategy rows 54, shared 17, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+All tests passed (738042 assertions in 477 test cases)
+
+
+$ tools/observe/observe i1903fj check stacks/active/i1903fj/tree/docs/evidence/i1903fj/boot.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id =
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id =
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name =
+PASS  4  log  53 == 53  failed Validate|did not pass Validate
+check: 4 passed, 0 failed
+
+$ tools/observe/observe i1903fj check stacks/active/i1903fj/tree/docs/evidence/i1903fc/boot.check | tail -1
+check: 4 passed, 0 failed
+
+$ tools/observe/observe i1903fj check stacks/active/i1903fj/tree/docs/evidence/i1903ea/ninth-round.check | tail -1
+check: 6 passed, 0 failed
+
+$ tools/observe/observe i1903fj check stacks/active/i1903fj/tree/docs/evidence/i1903ea/sixth-round.check | tail -1
+check: 9 passed, 0 failed
+
+$ tools/observe/observe i1903fj check stacks/active/i1903fj/tree/docs/evidence/i1903ev/boot.check | tail -1
+check: 3 passed, 0 failed
+
+$ tools/sql-migration/wow-sql-migration check --tree stacks/active/i1903fj/tree --stack i1903fj
+world files=904 applied=904 pending=0 newest=2026_12_21_20_world_feral_clearcasting_one_stack_a_cast.sql
+characters files=359 applied=359 pending=0 newest=2026_12_21_07_characters_bot_enemy_spell_damage_keystone.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+
+$ python3 stacks/active/i1903fj/tree/contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations | tail -1
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903fj/tree/sql/updates/characters/master)
+
+$ python3 stacks/active/i1903fj/tree/contrib/bots/rotation-dsl/compile_dsl.py --check-spells | tail -1
+check-spells: 4238 literal spell id(s), 3256 class-checked; findings: no-owner 13
+
+$ python3 stacks/active/i1903fj/tree/contrib/bots/rotation-dsl/dslcheck.py --check-engine | head -1
+check-engine: arity declared on 60 of 214 gate(s)
+
+$ python3 tools/tests/rotation-dsl-tree.py > /dev/null; echo exit $?
+exit 0
+
+$ python3 tools/tests/dslcheck-pool.py > /dev/null; echo exit $?
+exit 0
+
+$ python3 tools/tests/dslcheck-siblings.py > /dev/null; echo exit $?
+exit 0
+
+$ python3 tools/tests/dslview-kits.py > /dev/null; echo exit $?
+exit 0
+
+$ python3 tools/tests/bot-state-teardown.py --ref slice/i1903fj | tail -2
+PASS  trinitycore slice/i1903fj: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+
+$ env -u SRC python3 tools/tests/bot-event-log-schema.py --ref slice/i1903fj | rg 'i1903fj|failing'
+PASS  trinitycore slice/i1903fj vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+
+DBErrors.log lines (this boot; i1903ea's last boot)
+4668
+4679
+lines not in i1903ea's, load-path lines aside: 0
+Missing name lines: 0
+$ tools/observe/observe i1903fj db "SELECT name,state,timestamp FROM updates WHERE name LIKE '2026_12_18_01_characters_bot_rotation%'"
+name	state	timestamp
+2026_12_18_01_characters_bot_rotation_generated.sql	RELEASED	2026-12-21 23:37:41
+

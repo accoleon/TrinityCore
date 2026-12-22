@@ -1,0 +1,26 @@
+include library/the-venomous-abyss/heroic/evoker-preservation.p50.stage
+include library/the-venomous-abyss/heroic/evoker-devastation.p50.stage
+include library/the-venomous-abyss/heroic/priest-holy.p50.stage
+include library/the-venomous-abyss/heroic/priest-shadow.p50.stage
+include library/the-venomous-abyss/heroic/deathknight-blood.p50.stage
+include library/the-venomous-abyss/heroic/warlock-destruction.p50.stage
+include library/the-venomous-abyss/heroic/mage-frost.p50.stage
+include library/the-venomous-abyss/heroic/druid-guardian.p50.stage
+include library/the-venomous-abyss/heroic/druid-restoration.p50.stage
+include library/the-venomous-abyss/heroic/paladin-protection.p50.stage
+
+defaults
+  level 90
+  goal none
+  at Dornogal
+
+bot Tenqa dracthyr male evoker preservation from evoker_preservation_p50
+bot Tenqb dracthyr male evoker devastation from evoker_devastation_p50
+bot Tenqc human male priest holy from priest_holy_p50
+bot Tenqd human male priest shadow from priest_shadow_p50
+bot Tenqe orc male deathknight blood from deathknight_blood_p50
+bot Tenqf human male warlock destruction from warlock_destruction_p50
+bot Tenqg human male mage frost from mage_frost_p50
+bot Tenqh nightelf male druid guardian from druid_guardian_p50
+bot Tenqi nightelf male druid restoration from druid_restoration_p50
+bot Tenqj human male paladin protection from paladin_protection_p50

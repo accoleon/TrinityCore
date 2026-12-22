@@ -17,12 +17,14 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotHazardMgr.h"
 #include "Containers.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "GameTime.h"
 #include "GameObjectAI.h"
 #include "GridDefines.h"
+#include "InstanceScenario.h"
 #include "InstanceScript.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -35,6 +37,7 @@
 #include "ScriptedGossip.h"
 #include "SmartAI.h"
 #include "SpellAuraEffects.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
 #include "StringFormat.h"
@@ -42,7 +45,11 @@
 #include "ThreatManager.h"
 #include "Vehicle.h"
 #include "den_of_nalorakk.h"
+#include "rotten_supplies_target.h"
 #include <algorithm>
+#include <any>
+#include <optional>
+#include <unordered_map>
 
 namespace DenOfNalorakkTraversalScripts
 {
@@ -80,7 +87,8 @@ bool IsBarrelOfApplesGameObject(uint32 entry)
 }
 
 // 244941, 245750 Berry Bush; 245716 Barrel of Apples; 245638, 245698 Salmon Pool - the dream's offerings (spellclick).
-// Each spawn counts once toward 'Offerings Acquired: x/6'. The berry bush calls down a Keen-Eyed Striker.
+// Each spawn counts once toward 'Offerings Acquired: x/6'. The Keen-Eyed Striker above the first Berry Bush comes for its
+// berries by itself (npc_den_of_nalorakk_berry_striker): the use calls nothing.
 // A Barrel of Apples creature stands inside a Barrel of Apples gameobject, which is what the client interacts with
 // (the creature is untargetable by the client): the gameobject's open (go_den_of_nalorakk_barrel_of_apples) gathers
 // the creature's offering, so the offering is counted by the creature's spawn whichever of the two was used.
@@ -118,20 +126,174 @@ struct npc_den_of_nalorakk_offering : public ScriptedAI
                     barrel->SetFlag(GO_FLAG_NOT_SELECTABLE);
         }
 
-        if (me->GetEntry() == NPC_BERRY_BUSH_A || me->GetEntry() == NPC_BERRY_BUSH_B)
-        {
-            me->TextEmote("An eagle descends down to nearby berries!", nullptr, true);
-            Position pos = me->GetNearPosition(6.0f, float(M_PI) / 2.0f);
-            pos.m_positionZ += 8.0f;
-            if (Creature* eagle = me->SummonCreature(NPC_KEEN_EYED_STRIKER, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 60s))
-                eagle->AI()->AttackStart(player);
-        }
-
         if (InstanceScript* instance = me->GetInstanceScript())
             instance->SetData(DATA_OFFERING, uint32(me->GetSpawnId()));
     }
 
+    /// The offering is gone and nobody gets it (the Striker's Scavenge). False when it was taken before.
+    bool Steal(Creature const* thief)
+    {
+        if (!me->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+            return false;
+
+        me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        me->RemoveAurasDueToSpell(SPELL_LOOTABLE_OFFERING_VISUAL);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} steals the offering of {} {} (spawn {})", thief->GetName(), me->GetName(),
+            me->GetEntry(), me->GetSpawnId());
+        return true;
+    }
+
     void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// 245752 - Keen-Eyed Striker on its perch above the Berry Bush. As soon as a player is near the bush (the pyre the party wakes
+// at is) it glides down to it, casts Scavenge once and, when nothing stops the cast, steals the offering. Until that cast has
+// ended it answers no attack and starts none; a crowd control only delays it. Then it is a creature like the others, with its
+// SmartAI rows (Razor Dive), at the bush.
+struct npc_den_of_nalorakk_berry_striker : public SmartAI
+{
+    npc_den_of_nalorakk_berry_striker(Creature* creature) : SmartAI(creature) { }
+
+    static constexpr uint32 SPELL_SCAVENGE = 1239394;       // 3 s, interruptible
+    static constexpr uint32 POINT_BUSH = 1;
+    static constexpr float PLAYER_NEAR_BUSH = 60.0f;        // the wing pyre is 58 yd from the bush
+    static constexpr float BUSH_SEARCH = 60.0f;
+    static constexpr float LANDS_BESIDE_BUSH = 3.0f;
+    static constexpr float GLIDE_SECONDS = 8.0f;
+    static constexpr uint32 WATCH_INTERVAL = 500;
+    static constexpr uint32 SETTLE = 800;                   // from the landing to the cast
+
+    enum class Phase : uint8 { Perched, Gliding, Landed, Scavenging, Free };
+
+    void JustAppeared() override
+    {
+        SmartAI::JustAppeared();
+        _phase = Phase::Perched;
+        _timer = 0;
+        me->SetDisableGravity(true);
+        me->SetReactState(REACT_PASSIVE);
+    }
+
+    void AttackStart(Unit* who) override
+    {
+        if (_phase == Phase::Free)
+            SmartAI::AttackStart(who);
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        if (_phase == Phase::Free)
+        {
+            SmartAI::EnterEvadeMode(why);
+            return;
+        }
+        // Its attackers are gone: it keeps to the berries.
+        me->CombatStop(true);
+        EngagementOver();
+    }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        SmartAI::MovementInform(type, id);
+        if (type != POINT_MOTION_TYPE || id != POINT_BUSH || _phase != Phase::Gliding)
+            return;
+        me->SetDisableGravity(false);
+        _phase = Phase::Landed;
+        _timer = SETTLE;
+    }
+
+    void OnSpellCast(SpellInfo const* spellInfo) override
+    {
+        SmartAI::OnSpellCast(spellInfo);
+        if (spellInfo->Id != SPELL_SCAVENGE || _phase != Phase::Scavenging)
+            return;
+        if (Creature* bush = Bush())
+            if (npc_den_of_nalorakk_offering* offering = dynamic_cast<npc_den_of_nalorakk_offering*>(bush->AI()))
+                offering->Steal(me);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (_phase == Phase::Free)
+        {
+            SmartAI::UpdateAI(diff);
+            return;
+        }
+        if (!me->IsAlive())
+            return;
+
+        _timer = _timer > diff ? _timer - diff : 0;
+        if (_timer || me->HasUnitState(UNIT_STATE_LOST_CONTROL))
+            return;
+
+        switch (_phase)
+        {
+            case Phase::Perched:
+                _timer = WATCH_INTERVAL;
+                if (Creature* bush = Bush())
+                    if (me->IsEngaged() || PlayerNear(bush))
+                        Glide(bush);
+                break;
+            case Phase::Landed:
+                if (me->HasUnitState(UNIT_STATE_CASTING))
+                    break;
+                if (DoCastSelf(SPELL_SCAVENGE) == SPELL_CAST_OK)
+                    _phase = Phase::Scavenging;
+                else
+                    _timer = WATCH_INTERVAL;    // silenced or pushed: it tries again
+                break;
+            case Phase::Scavenging:
+                if (!me->HasUnitState(UNIT_STATE_CASTING))
+                    Free();
+                break;
+            default:
+                break;
+        }
+    }
+
+private:
+    Creature* Bush() const
+    {
+        Creature* bush = me->FindNearestCreature(NPC_BERRY_BUSH_A, BUSH_SEARCH);
+        return bush ? bush : me->FindNearestCreature(NPC_BERRY_BUSH_B, BUSH_SEARCH);
+    }
+
+    static bool PlayerNear(Creature const* bush)
+    {
+        for (MapReference const& ref : bush->GetMap()->GetPlayers())
+            if (Player const* player = ref.GetSource())
+                if (player->IsAlive() && !player->IsGameMaster() && player->GetExactDist2d(bush) <= PLAYER_NEAR_BUSH)
+                    return true;
+        return false;
+    }
+
+    void Glide(Creature* bush)
+    {
+        _phase = Phase::Gliding;
+        me->TextEmote("|T1929247:20|t An eagle descends down to |cFFFF0000|Hspell:1239394|h[Scavenge]|h|r nearby berries!", nullptr, true);
+        float const angle = bush->GetAbsoluteAngle(me);
+        Position spot = bush->GetPosition();
+        spot.m_positionX += LANDS_BESIDE_BUSH * std::cos(angle);
+        spot.m_positionY += LANDS_BESIDE_BUSH * std::sin(angle);
+        spot.m_positionZ = bush->GetMapHeight(spot.m_positionX, spot.m_positionY, spot.m_positionZ + 2.0f);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Keen-Eyed Striker {} leaves its perch for Berry Bush {} ({:.1f} yd)",
+            me->GetSpawnId(), bush->GetSpawnId(), me->GetExactDist(&spot));
+        me->SetHomePosition(spot.m_positionX, spot.m_positionY, spot.m_positionZ, me->GetOrientation());
+        me->GetMotionMaster()->MovePoint(POINT_BUSH, spot, false, {}, me->GetExactDist(&spot) / GLIDE_SECONDS);
+    }
+
+    void Free()
+    {
+        _phase = Phase::Free;
+        me->SetReactState(REACT_AGGRESSIVE);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Keen-Eyed Striker {} is done with the berries, engaged {}", me->GetSpawnId(), me->IsEngaged() ? 1 : 0);
+        if (me->IsEngaged())
+            if (Unit* attacker = me->GetThreatManager().GetAnyTarget())
+                SmartAI::AttackStart(attacker);
+    }
+
+    Phase _phase = Phase::Perched;
+    uint32 _timer = 0;
 };
 
 // 613253, 613254, 613256, 613262 - Barrel of Apples (goober, lock 4281). The client's right-click casts Gather Apples
@@ -272,9 +434,15 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         DoCastSelf(SPELL_GRAVELY_WOUNDED, true);
         DoCastSelf(SPELL_NANEA_HEAL, true);
         me->SetImmuneToPC(true);
+        // Friendly before the combat ends: the blow that beats her still runs its course and would start it again.
+        me->SetFaction(FACTION_FRIENDLY);
         me->CombatStop(true);
         me->GetThreatManager().ClearAllThreat();
         summons.DespawnAll();
+        // She is beaten, not killed, and counts as Enemy Forces (criteria 117123).
+        if (InstanceMap* map = me->GetMap()->ToInstanceMap())
+            if (InstanceScenario* scenario = map->GetInstanceScenario())
+                scenario->UpdateCriteria(CriteriaType::KillCreature, me->GetEntry(), 1, 0, me, me->SelectNearestPlayer(100.0f));
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} beaten: Gravely Wounded {} Heal {}, health {}%",
             me->GetGUID().ToString(), me->HasAura(SPELL_GRAVELY_WOUNDED) ? 1 : 0, uint32(SPELL_NANEA_HEAL), uint32(me->GetHealthPct()));
         if (InstanceScript* instance = me->GetInstanceScript())
@@ -466,8 +634,8 @@ struct npc_den_of_nalorakk_volatile_totem : public ScriptedAI
     void UpdateAI(uint32 /*diff*/) override { }
 };
 
-// 245821 - Food Offering: the six urns before The Hoardmonger (a manual spawn group the instance spawns at Offerings Acquired
-// 6/6). The urn waits with the Food Offering aura (the yellow look); the spellclick casts Placing Offering 1239490 (2 s) and
+// 245821 - Food Offering: the six urns before The Hoardmonger (a manual spawn group the instance spawns with the first
+// offering). The urn waits with the Food Offering aura (the yellow look); the spellclick casts Placing Offering 1239490 (2 s) and
 // the cast's completion (spell_den_of_nalorakk_placing_offering) fills it: the waiting look and the spellclick go, and the
 // instance sends an Avatar of Starvation to eat from it.
 struct npc_den_of_nalorakk_food_offering : public ScriptedAI
@@ -487,14 +655,15 @@ struct npc_den_of_nalorakk_food_offering : public ScriptedAI
 
     void Place(Player* player)
     {
-        if (!me->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+        InstanceScript* instance = me->GetInstanceScript();
+        if (!me->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || (instance && !instance->GetData(DATA_OFFERINGS_HELD)))
             return;
 
         me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
         me->RemoveAurasDueToSpell(SPELL_FOOD_OFFERING_WAITING);
         _clickers.clear();
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} places an offering in urn {} (spawn {})", player->GetName(), me->GetGUID().ToString(), me->GetSpawnId());
-        if (InstanceScript* instance = me->GetInstanceScript())
+        if (instance)
             instance->SetGuidData(DATA_URN_PLACED, me->GetGUID());
     }
 
@@ -504,9 +673,15 @@ private:
     GuidSet _clickers;
 };
 
-// 1239490 - Placing Offering: the cast ends on the urn the player clicked.
+// 1239490 - Placing Offering: the cast ends on the urn the player clicked. It is refused while the party holds no offering.
 class spell_den_of_nalorakk_placing_offering : public SpellScript
 {
+    SpellCastResult CheckOffering()
+    {
+        InstanceScript const* const instance = GetCaster()->GetInstanceScript();
+        return !instance || instance->GetData(DATA_OFFERINGS_HELD) ? SPELL_CAST_OK : SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW;
+    }
+
     void HandleBeforeCast()
     {
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} starts Placing Offering ({} ms)", GetCaster()->GetName(), GetSpell()->GetCastTime());
@@ -537,6 +712,7 @@ class spell_den_of_nalorakk_placing_offering : public SpellScript
 
     void Register() override
     {
+        OnCheckCast += SpellCheckCastFn(spell_den_of_nalorakk_placing_offering::CheckOffering);
         BeforeCast += SpellCastFn(spell_den_of_nalorakk_placing_offering::HandleBeforeCast);
         AfterCast += SpellCastFn(spell_den_of_nalorakk_placing_offering::HandleAfterCast);
     }
@@ -580,10 +756,10 @@ enum
 {
     SPELL_GLACIAL_TOMB_AURA         = 1241464, // periodic Frost, linked summon 1241468 (Glacial Tomb 246591), root
     SPELL_GLACIAL_TOMB_SUMMON       = 1241468, // summon Glacial Tomb 246591, SummonProperties 64
+    SPELL_PULVERIZE                 = 1240280, // 12 yd around the Avatar, 4 s cast, spell category 1152 with Glacial Tomb 1241463
     NPC_GLACIAL_TOMB                = 246591,
     SPELL_CRYO_SURGE_DAMAGE         = 1239871, // UNIT_DEST_AREA_ENEMY, 4 yd
     SPELL_SNOWDRIFT_SLOW            = 1266193, // 40% slow, immune to forced movement
-    SPELL_HARSH_WINTER_DAMAGE       = 1309964, // periodic Frost every 2 s
     SPELL_HARSH_WINTER_CLOUD        = 1309951, // interfere enemy/all targeting: no targeting into or out of the cloud
     SPELL_POISON_SPEAR_MISSILE      = 1247028, // TRIGGER_MISSILE (0.5 s delay, SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) -> 1247030
     SPELL_POISON_SPEAR_DAMAGE       = 1247030, // UNIT_DEST_AREA_ENEMY, 4 yd
@@ -595,11 +771,13 @@ using namespace DenOfNalorakkStretchTrash;
 
 // 1241463 - Glacial Tomb (Avatar of Determination): the dummy hit on each player in 60 yd encases them in Glacial Tomb
 // 1241464, cast by the Avatar.
+// The Avatar begins Pulverize 3.66 to 4.07 s after Glacial Tomb has landed in every logged pair; the category recovery the two
+// spells share is 3 s and would let it begin earlier, before the players are broken out.
 class spell_den_of_nalorakk_glacial_tomb : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_GLACIAL_TOMB_AURA });
+        return ValidateSpellInfo({ SPELL_GLACIAL_TOMB_AURA, SPELL_PULVERIZE });
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/)
@@ -614,9 +792,15 @@ class spell_den_of_nalorakk_glacial_tomb : public SpellScript
             uint32(SPELL_GLACIAL_TOMB_AURA), target->HasAura(SPELL_GLACIAL_TOMB_AURA, caster->GetGUID()));
     }
 
+    void DelayPulverize() const
+    {
+        GetCaster()->GetSpellHistory()->AddCooldown(SPELL_PULVERIZE, 0, randtime(3660ms, 4070ms));
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_glacial_tomb::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_den_of_nalorakk_glacial_tomb::DelayPulverize);
     }
 };
 
@@ -1186,8 +1370,137 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
     void Register() override { }
 };
 
+namespace DenOfNalorakkRottenSupplies
+{
+enum
+{
+    SPELL_ROTTEN_GROUND    = 1297700,    // the pool, areatrigger 43133
+    SPELL_ROTTEN_GROUND_DOT = 1297701,   // on the players inside, every second
+    NPC_THORNCLAW_GATHERER = 241813,
+    STORED_VICTIM_ID       = 1297699     // the Gatherer's SmartScript stored-target list (its previous victim) and counter (that throw's game time, ms)
+};
+
+constexpr float ThrowRange = 60.0f;
+constexpr Milliseconds GroundDelay = 1s;
+constexpr float GroundRadius = 2.5f;     // the area trigger's own; it reaches a player its combat reach farther, which the escape adds
+}
+
+// 1297699 - Rotten Supplies (Thornclaw Gatherer 241813)
+// The throw goes to a player other than the Gatherer's victim, alive, within 60 yd and sight, on its threat list or not,
+// drawn with the weights of RottenSuppliesTarget: a player another Gatherer threw at in the last 15 s is seldom picked, the
+// Gatherer's own previous victim twice as often. The throws are kept in the Gatherers' SmartScripts, so they die with the
+// creatures. With no such player the SmartAI pick (the victim) stands. The pick is logged at DEBUG on scripts.nalorakk.
+// The hit leaves Rotten Ground where the player stood, 1 s later: the player can be out of it before it opens.
+class spell_den_of_nalorakk_rotten_supplies : public SpellScript
+{
+    void OnPrecast() override
+    {
+        using namespace DenOfNalorakkRottenSupplies;
+
+        Creature* const gatherer = GetCaster()->ToCreature();
+        SmartAI* const smart = gatherer ? dynamic_cast<SmartAI*>(gatherer->AI()) : nullptr;
+        if (!smart)
+            return;
+
+        uint32 const now = GameTime::GetGameTimeMS();
+        ObjectGuid previous;
+        std::unordered_map<ObjectGuid, uint32> sinceOther;
+        std::list<Creature*> gatherers;
+        gatherer->GetCreatureListWithEntryInGrid(gatherers, NPC_THORNCLAW_GATHERER, 100.0f);
+        for (Creature* other : gatherers)
+        {
+            SmartAI* const otherSmart = dynamic_cast<SmartAI*>(other->AI());
+            ObjectVector const* const stored = otherSmart ? otherSmart->GetScript()->GetStoredTargetVector(STORED_VICTIM_ID, *other) : nullptr;
+            if (!stored || stored->empty())
+                continue;
+
+            ObjectGuid const victim = stored->front()->GetGUID();
+            if (other == gatherer)
+            {
+                previous = victim;
+                continue;
+            }
+
+            uint32 const since = now - otherSmart->GetScript()->GetCounterValue(STORED_VICTIM_ID);
+            auto const [itr, isNew] = sinceOther.try_emplace(victim, since);
+            if (!isNew)
+                itr->second = std::min(itr->second, since);
+        }
+
+        Unit* const top = gatherer->GetVictim();
+        std::vector<Player*> candidates;
+        std::vector<double> weights;
+        for (MapReference const& ref : gatherer->GetMap()->GetPlayers())
+        {
+            Player* const player = ref.GetSource();
+            if (!player || player == top || !player->IsAlive() || !gatherer->IsValidAttackTarget(player)
+                || !gatherer->IsWithinDistInMap(player, ThrowRange) || !gatherer->IsWithinLOSInMap(player))
+                continue;
+
+            auto const itr = sinceOther.find(player->GetGUID());
+            candidates.push_back(player);
+            weights.push_back(RottenSuppliesTarget::Weight(player->GetGUID() == previous, itr != sinceOther.end() ? std::optional(itr->second) : std::nullopt));
+        }
+
+        Unit* picked = GetSpell()->m_targets.GetUnitTarget();
+        if (!candidates.empty())
+        {
+            picked = *Trinity::Containers::SelectRandomWeightedContainerElement(candidates, weights);
+            GetSpell()->m_targets.SetUnitTarget(picked);
+        }
+
+        if (!picked)
+            return;
+
+        smart->GetScript()->StoreTargetList({ picked }, STORED_VICTIM_ID);
+        smart->GetScript()->StoreCounter(STORED_VICTIM_ID, now, 1);
+        TC_LOG_DEBUG("scripts.nalorakk", "[{}] i{} Thornclaw Gatherer {}: Rotten Supplies at {} ({} candidates, {} of them the victims of others)", now,
+            gatherer->GetInstanceId(), gatherer->GetGUID().ToString(), picked->GetName(), candidates.size(), std::ranges::count_if(candidates,
+                [&](Player const* player) { return sinceOther.contains(player->GetGUID()); }));
+    }
+
+    void HandleAfterHit()
+    {
+        Creature* const gatherer = GetCaster()->ToCreature();
+        Unit const* const victim = GetHitUnit();
+        if (!gatherer || !victim)
+            return;
+
+        // Bots leave the spot at the hit, as a player who sees the throw land does.
+        BotHazard::NotePendingImpact(gatherer, victim->GetPositionX(), victim->GetPositionY(), DenOfNalorakkRottenSupplies::GroundRadius,
+            DenOfNalorakkRottenSupplies::SPELL_ROTTEN_GROUND_DOT, uint32(DenOfNalorakkRottenSupplies::GroundDelay.count()));
+        gatherer->m_Events.AddEventAtOffset([gatherer, where = victim->GetPosition()]
+        {
+            if (gatherer->IsAlive())
+                gatherer->CastSpell(gatherer, DenOfNalorakkRottenSupplies::SPELL_ROTTEN_GROUND, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(where));
+        }, DenOfNalorakkRottenSupplies::GroundDelay);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_den_of_nalorakk_rotten_supplies::HandleAfterHit);
+    }
+};
+
+// 1297700 - Rotten Ground: the pool opens at the position the Rotten Supplies script hands over
+class spell_den_of_nalorakk_rotten_ground : public SpellScript
+{
+    void SetDest(SpellDestination& dest)
+    {
+        if (Position const* where = std::any_cast<Position>(&GetSpell()->m_customArg))
+            dest.Relocate(*where);
+    }
+
+    void Register() override
+    {
+        OnDestinationTargetSelect += SpellDestinationTargetSelectFn(spell_den_of_nalorakk_rotten_ground::SetDest, EFFECT_0, TARGET_DEST_TARGET_ANY);
+    }
+};
+
 void AddSC_den_of_nalorakk()
 {
+    RegisterSpellScript(spell_den_of_nalorakk_rotten_supplies);
+    RegisterSpellScript(spell_den_of_nalorakk_rotten_ground);
     RegisterSpellScript(spell_den_of_nalorakk_burn_incense);
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
@@ -1204,6 +1517,7 @@ void AddSC_den_of_nalorakk()
     RegisterGameObjectAI(go_den_of_nalorakk_ethereal_pyre);
     RegisterGameObjectAI(go_den_of_nalorakk_barrel_of_apples);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_offering);
+    RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_berry_striker);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_loa_speaker_nanea);
     RegisterSpellScript(spell_den_of_nalorakk_earthquake);
     RegisterAreaTriggerAI(at_den_of_nalorakk_earthquake);

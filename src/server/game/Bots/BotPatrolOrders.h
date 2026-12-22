@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_PATROL_ORDERS_H
 
 #include "BotDungeonMgr.h"
+#include "BotPatrolRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <array>
@@ -30,20 +31,25 @@ class Creature;
 class Player;
 
 /// A waypoint patrol whose path comes within its aggro reach of a fight's point: `ReturnMs` the estimated walk until it is in
-/// reach (0 when in reach now), `PathYd` its distance from the point.
+/// reach (0 when in reach now), `PathYd` its distance from the point. For a gather (`Joiners`) also a creature that stands beside the
+/// stand; `Chance` how likely it comes, `Together` the number shared by those that come as one (a pack answers its member's call).
 struct PatrolJoin
 {
     Creature* Patrol = nullptr;
     uint32 ReturnMs = 0;
     float PathYd = 0.0f;
+    float Chance = 1.0f;
+    uint32 Together = 0;
 };
 
 /// The patrol lane of the instance controller: waypoint patrols (alive, hostile, not fighting, aggressive, on a path) whose
-/// walk reaches a fight. Three readers use it:
+/// walk reaches a fight. Its readers:
+///   * the stand of a keystone pull (`WatchOf`, `ReachedAt`): the hold spot and a gather's stand are chosen where no patrol that
+///     is no part of the pull comes near while the fight is projected to last;
 ///   * the hold spot's draw test (`DrawPatrols`, `DrawCrossedBy`): a spot whose line from the pack's head crosses a patrol's
 ///     path within its aggro reach is refused (`BotDungeonMgr::PickHoldSpot`);
-///   * the gather capacity lane (`Joiners`): a patrol that reaches the pack's centre before the projected kill joins the
-///     candidate's projection;
+///   * the gather capacity lane (`Joiners`): a patrol that meets the party on its walk over the packs or at the stand before the
+///     projected kill, and a creature that stands beside the stand, join the candidate's projection with their chance;
 ///   * the members' stand (`StandSpot`): a fighting non-tank member standing where a patrol's walk reaches within the
 ///     horizon moves beside the tank (`Group.pull.patrol_stand`), called by the melee posture (`BotAI::UpdateCombatPosture`).
 class TC_GAME_API BotPatrolOrders
@@ -59,8 +65,16 @@ public:
         uint32 UntilMs = 0;
         uint32 TestedMs = 0;
     };
+    /// The puller's walk between two fights that holds for a patrol: since when, and the last answer.
+    struct Pass
+    {
+        uint32 SinceMs = 0;
+        uint32 AskedMs = 0;
+        bool Holds = false;
+    };
     struct State
     {
+        std::map<ObjectGuid, Pass> Passes;   // bot-state: owner State - group -> its puller's walk
         std::map<ObjectGuid, std::map<ObjectGuid, Stand>> Stands;   // bot-state: owner State - group -> member -> its stand
     };
 
@@ -74,15 +88,44 @@ public:
     /// The patrol of \a patrols whose aggro reach the line from \a head to \a spot comes within; null when none.
     static Creature* DrawCrossedBy(Player* bot, Creature* head, std::vector<PatrolJoin> const& patrols,
         std::array<float, 3> const& spot);
-    /// The patrols that join a fight at \a pack's centre before its projected end (\a fightSec; < 0: not killed, every one
-    /// joins): their path reaches the centre with the party's spread and their walk until it is in reach is shorter. A creature
-    /// of the pack, of the run's committed pack or of a route pull is no joiner (a route pull's patrol counts in its own pull).
-    static std::vector<PatrolJoin> Joiners(Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
-        double fightSec);
+    /// The patrols that are no part of a pull, each with its walk from now on and how near it may come to the pull's stand
+    /// (`BotPatrolRules::StandReach`), watched from the stand's start to its projected end (seconds from now).
+    struct StandWatch
+    {
+        struct Walker
+        {
+            Creature* Patrol = nullptr;
+            std::vector<BotPatrolRules::TrackPoint> Track;
+            float Reach = 0.0f;
+        };
+        std::vector<Walker> Walkers;
+        float FromSec = 0.0f;
+        float ToSec = 0.0f;
+    };
+    /// The watch of a stand of \a tank's party at \a place or near it from \a fromSec on for a fight of \a fightSec (<= 0: not
+    /// known), \a pulled true for the pull's own creatures.
+    static StandWatch WatchOf(Player* tank, Position const& place, std::function<bool(Creature const*)> const& pulled, float fromSec, double fightSec);
+    /// The first second of \a watch at which a patrol comes too near a stand at (\a x, \a y, \a z) in sight of it, that patrol
+    /// in \a by; -1 when none does.
+    static float ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by = nullptr);
+    /// The creatures that are no part of \a pack and may join its fight before the projected end (\a fightSec; < 0: not killed), with their
+    /// chance: a waypoint patrol that meets the party on its walk or at the stand (`BotPatrolRules::Comes`), and a creature that stands
+    /// beside the stand, with those it calls (`BotPatrolRules::WakeChance`). The fight is at \a stand, without one where the last of
+    /// \a pack stands, moved to a free spot near it when a patrol comes there (`BotPullApproachOrders::ClearStandSpot`). \a walks: the tank
+    /// walks from where it is over the packs now; false: the fight is a later one, only its own place counts.
+    static std::vector<PatrolJoin> Joiners(Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
+        double fightSec, bool walks = true);
     /// The spot of \a member, a fighting non-tank member of a run, while it stands where an un-engaged patrol's path comes
     /// within its aggro reach in the next horizon: a point beside the tank that the patrol's walk does not reach. False leaves
     /// the member's posture in charge.
     static bool StandSpot(Player* member, float& x, float& y, float& z);
+    /// Whether \a puller, on a walk out of combat to (\a x, \a y, \a z), stands still this tick: a waypoint patrol the
+    /// keystone route does not pull would meet the party on the way, and a wait of at most `PASS_MAX_MS` lets it walk by
+    /// (`BotPatrolRules::WalkDelay`). False without a keystone route.
+    static bool WalkHolds(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, float x, float y, float z,
+        char const* walk);
+    /// Whether a patrol the route does not pull meets \a puller on the straight way to (\a x, \a y) if it leaves now.
+    static bool WalkMeets(Player* puller, BotDungeonMgr::Run const& run, float x, float y);
 };
 
 #endif // TRINITYCORE_BOT_PATROL_ORDERS_H

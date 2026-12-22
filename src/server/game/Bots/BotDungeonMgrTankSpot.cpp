@@ -15,9 +15,10 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCrossOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
-#include "BotTankOrders.h"
+#include "BotPullChainOrders.h"
 
 namespace
 {
@@ -25,7 +26,7 @@ namespace
     /// pack: the pull waits for the party rather than leaving it behind (the
     /// same shape as the quest layer's `Bot.Assist.Leash`, but this one holds the
     /// puller *before* the fight instead of dropping a target after it).
-    /// 12 yd, every member in line of sight of the tank (`PartyGathered`). At 30 yd a Shadowfang Keep
+    /// 12 yd, every member in line of sight of the tank (`BotPrepOrders::PartyGathered`). At 30 yd a Shadowfang Keep
     /// pull opened with the healer 34-38 yd from the tank once it walked in, and the tank died out of its reach.
     /// How long the tank holds against one unsafe target that does not come closer.
     constexpr uint32 BOT_DUNGEON_UNSAFE_HOLD_MS = 15000;
@@ -136,10 +137,10 @@ bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target, bool* gateChase)
 
 bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Player* tank, Run& run, Unit* target, bool* gateChase)
 {
-    if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
+    if (!tank->IsAlive() || run.Wipe || run.Ending || BotCrossOrders::IsCrossing(tank))
         return false;
     // The chained pull's gather moves the tank (the pull-walk orders, `BotPullApproachOrders`).
-    if (run.Chain.ChainGathering)
+    if (BotPullChainOrders::MovesTank(run))
         return true;
     if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || tank->GetVehicle())
         return false;
@@ -148,14 +149,13 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
     // out of one walks into the next, and the melee members round the pack stand in them. The tank steps the pack out of
     // the pile, as the reference Brewmaster moves its stack 10 yd at +13-18 s; the pack follows it and the melee follow
     // the pack.
-    // Within the stand lane's window the lane steps the tank out of ground itself (`BotPullApproachOrders::StandTakesGround`).
-    if (run.Chain.ChainFighting && !BotPullApproachOrders::StandTakesGround(tank) && BotTankOrders::GroundStepper::Step(controller, tank, run))
+    if (BotPullChainOrders::StepsOffGround(controller, tank, run))
         return true;
 
     // While the party shelters from an instance hazard the tank fights from its shelter spot: the pack comes to it.
     {
         float sx = 0.0f, sy = 0.0f, sz = 0.0f;
-        if (ShelterTankSpot(tank, run, sx, sy, sz))
+        if (BotShelterOrders::TankSpot(tank, sx, sy, sz))
         {
             MotionMaster* const motion = tank->GetMotionMaster();
             MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);

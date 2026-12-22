@@ -1,0 +1,59 @@
+run 5 now 1797932937470
+Party-0-000000000001 + 20 t+587
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.12 ready 1.00 group 1.00 kill 130 ta
+    137 outcome #1 kill fight 125 Saedragliata:d:inf:67:inf Tretrarreita:d:inf:0:24.1 Tuflashorta:d:inf:43:inf Kukokarnta:h:inf:58:inf Viadokta:t:inf:41:inf 
+    182 decide #2 pulls 10.0,11.0 chosen 11 beside 0 chance 0.11 ready 0.33 group 1.00 kill 77 ta
+    271 outcome #2 kill fight 80 Saedragliata:d:inf:80:inf Tretrarreita:d:inf:76:inf Tuflashorta:d:inf:52:inf Kukokarnta:h:inf:58:inf Viadokta:t:inf:82:inf 
+    272 decide #3 pulls 11.0,12.0 chosen 7 beside 0 chance 0.09 ready 0.33 group 1.00 kill 88 ta
+    345 outcome #3 kill fight 70 Saedragliata:d:inf:78:inf Tretrarreita:d:inf:77:inf Tuflashorta:d:inf:71:inf Kukokarnta:h:inf:75:inf Viadokta:t:inf:83:inf 
+Party-0-000000000002 + 20 t+566
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.12 ready 1.00 group 1.00 kill 128 tb
+    131 outcome #1 kill fight 120 Saedragliatb:d:inf:56:inf Tretrarreitb:d:inf:0:27.1 Tuflashortb:d:inf:39:inf Kukokarntb:h:inf:31:inf Viadoktb:t:inf:46:inf 
+    199 decide #2 pulls 10.0,11.0 chosen 11 beside 0 chance 0.10 ready 0.33 group 1.00 kill 76 tb
+    297 outcome #2 kill fight 87 Saedragliatb:d:inf:86:inf Tretrarreitb:d:inf:85:inf Tuflashortb:d:inf:82:inf Kukokarntb:h:inf:62:inf Viadoktb:t:inf:62:inf 
+    300 decide #3 pulls 11.0,12.0 chosen 7 beside 0 chance 0.06 ready 0.67 group 1.00 kill 87 tb
+    357 outcome #3 kill fight 57 Saedragliatb:d:inf:86:inf Tretrarreitb:d:inf:80:inf Tuflashortb:d:inf:78:inf Kukokarntb:h:inf:83:inf Viadoktb:t:inf:73:inf 
+Party-0-000000000003 + 20 t+551
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.12 ready 1.00 group 1.00 kill 126 tc
+     93 outcome #1 kill fight 82 Saedragliatc:d:inf:64:inf Tretrarreitc:d:inf:63:inf Tuflashortc:d:inf:45:inf Kukokarntc:h:inf:42:inf Viadoktc:t:inf:56:inf 
+    133 decide #2 pulls 10.0,11.0 chosen 10 beside 1 chance 0.11 ready 0.33 group 0.33 kill 71 tc
+    220 outcome #2 overlapped fight 75 None
+    220 decide #3 pulls 11.0,12.0 chosen 7 beside 2 chance 0.10 ready 0.33 group 0.67 kill 80 tc
+    319 outcome #3 kill fight 97 Saedragliatc:d:inf:58:inf Tretrarreitc:d:inf:50:inf Tuflashortc:d:inf:47:inf Kukokarntc:h:inf:76:inf Viadoktc:t:inf:75:inf 
+Party-0-000000000004 + 20 t+534
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 chosen 17 beside 0 chance 0.12 ready 1.00 group 1.00 kill 127 td
+     99 outcome #1 kill fight 88 Saedragliatd:d:inf:58:inf Tretrarreitd:d:inf:5:inf Tuflashortd:d:inf:54:inf Kukokarntd:h:inf:54:inf Viadoktd:t:inf:42:inf 
+    139 decide #2 pulls 10.0,11.0,11.1 chosen 13 beside 0 chance 0.16 ready 0.67 group 0.67 kill 90 td
+    202 outcome #2 wipe fight 51 Saedragliatd:d:inf:67:inf Tretrarreitd:d:inf:0:38.0 Tuflashortd:d:inf:0:33.3 Kukokarntd:h:inf:44:inf Viadoktd:t:inf:64:inf 
+    355 decide #3 pulls 11.0,11.1 chosen 8 beside 1 chance 0.06 ready 0.33 group 1.00 kill 68 td
+    416 outcome #3 kill fight 56 Saedragliatd:d:inf:85:inf Tretrarreitd:d:inf:85:inf Tuflashortd:d:inf:72:inf Kukokarntd:h:inf:74:inf Viadoktd:t:inf:67:inf 
+Party-0-000000000005 + 24 t+518
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,8.1 chosen 15 beside 0 chance 0.19 ready 1.00 group 1.00 kill 142 ua
+    170 outcome #1 kill fight 158 Saedragliaua:d:inf:42:inf Tretrarreiua:d:inf:30:inf Tuflashorua:d:inf:62:inf Kukokarnua:h:inf:40:inf Viadokua:t:inf:59:inf 
+    219 decide #2 pulls 10.0,11.0 chosen 10 beside 0 chance 0.14 ready 0.67 group 1.00 kill 120 ua
+    335 outcome #2 overlapped fight 107 None
+    335 decide #3 pulls 11.0 chosen 3 beside 4 chance 0.11 ready 1.00 group 0.33 kill 94 ua
+    442 outcome #3 kill fight 107 Saedragliaua:d:inf:74:inf Tretrarreiua:d:inf:51:inf Tuflashorua:d:inf:49:inf Kukokarnua:h:inf:45:inf Viadokua:t:inf:75:inf 
+    453 decide #4 pulls 12.0,12.1 chosen 4 beside 0 chance 0.09 ready 0.33 group 0.67 kill 98 ua
+    514 outcome #4 kill fight 61 Saedragliaua:d:inf:99:inf Tretrarreiua:d:inf:77:inf Tuflashorua:d:inf:99:inf Kukokarnua:h:inf:72:inf Viadokua:t:inf:82:inf 
+Party-0-000000000006 + 24 t+500
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,8.1 chosen 15 beside 0 chance 0.19 ready 1.00 group 1.00 kill 142 ub
+    157 outcome #1 kill fight 146 Saedragliaub:d:inf:0:11.1 Tretrarreiub:d:inf:41:inf Tuflashorub:d:inf:0:116.3 Kukokarnub:h:inf:0:84.7 Viadokub:t:inf:17:inf 
+    251 decide #2 pulls 10.0,11.0 chosen 11 beside 0 chance 0.20 ready 0.33 group 1.00 kill 96 ub
+    366 outcome #2 kill fight 105 Saedragliaub:d:inf:62:inf Tretrarreiub:d:inf:62:inf Tuflashorub:d:inf:61:inf Kukokarnub:h:inf:74:inf Viadokub:t:inf:42:inf 
+    371 decide #3 pulls 11.0,12.0 chosen 7 beside 0 chance 0.10 ready 1.00 group 0.67 kill 109 ub
+Party-0-000000000007 + 24 t+491
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,8.1 chosen 15 beside 0 chance 0.20 ready 1.00 group 1.00 kill 142 uc
+    155 outcome #1 kill fight 142 Saedragliauc:d:inf:45:inf Tretrarreiuc:d:inf:34:inf Tuflashoruc:d:inf:0:96.7 Kukokarnuc:h:inf:0:71.5 Viadokuc:t:inf:26:inf 
+    245 decide #2 pulls 10.0,11.0 chosen 10 beside 0 chance 0.15 ready 0.33 group 1.00 kill 98 uc
+    353 outcome #2 kill fight 96 Saedragliauc:d:inf:67:inf Tretrarreiuc:d:inf:55:inf Tuflashoruc:d:inf:8:inf Kukokarnuc:h:inf:74:inf Viadokuc:t:inf:68:inf 
+    358 decide #3 pulls 11.0 chosen 3 beside 1 chance 0.07 ready 0.33 group 0.33 kill 84 uc
+    423 outcome #3 kill fight 65 Saedragliauc:d:inf:62:inf Tretrarreiuc:d:inf:68:inf Tuflashoruc:d:inf:62:inf Kukokarnuc:h:inf:46:inf Viadokuc:t:inf:72:inf 
+    437 decide #4 pulls 12.0,12.1 chosen 4 beside 0 chance 0.04 ready 0.33 group 1.00 kill 74 uc
+Party-0-000000000008 + 24 t+477
+      8 decide #1 pulls 1.0,2.0,3.0,4.0,5.0,8.1 chosen 15 beside 0 chance 0.19 ready 1.00 group 1.00 kill 142 ud
+    116 outcome #1 kill fight 104 Saedragliaud:d:inf:41:inf Tretrarreiud:d:inf:59:inf Tuflashorud:d:inf:47:inf Kukokarnud:h:inf:40:inf Viadokud:t:inf:44:inf 
+    179 decide #2 pulls 10.0 chosen 5 beside 0 chance 0.06 ready 0.33 group 0.67 kill 66 ud
+    265 outcome #2 kill fight 71 Saedragliaud:d:inf:58:inf Tretrarreiud:d:inf:65:inf Tuflashorud:d:inf:71:inf Kukokarnud:h:inf:55:inf Viadokud:t:inf:73:inf 
+    269 decide #3 pulls 11.0,11.1 chosen 9 beside 0 chance 0.20 ready 0.33 group 0.33 kill 94 ud
+    361 outcome #3 kill fight 84 Saedragliaud:d:inf:30:inf Tretrarreiud:d:inf:27:inf Tuflashorud:d:inf:45:inf Kukokarnud:h:inf:44:inf Viadokud:t:inf:52:inf 

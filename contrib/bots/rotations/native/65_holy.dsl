@@ -25,6 +25,7 @@ when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 # than named here, and `role == tank` is the same test the deleted switch used.
 include _kits/taunt_peel.dsl
 include _kits/kick.dsl 96231 27
+include _kits/defend_periodic.dsl 498
 # step 1: 498 Divine Protection
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 498 26

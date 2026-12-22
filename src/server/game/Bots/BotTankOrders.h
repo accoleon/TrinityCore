@@ -20,14 +20,17 @@
 
 #include "BotDungeonMgr.h"
 #include "BotOrderBoard.h"
+#include "BotTankAt.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
 #include <map>
 #include <optional>
 #include <set>
+#include <vector>
 
 class BotInstanceController;
+class Creature;
 class Map;
 
 /// The tank lane of the instance's order board: which party tank holds which boss of an encounter whose policy says
@@ -49,6 +52,10 @@ class Map;
 /// `BotAI::ResolveTankThreatPick`).
 namespace BotTankOrders
 {
+    /// When \a boss begins its casts: 0 for the one it casts now, the due times its EventMap gives through `bot_boss_event_cast`
+    /// and the casts its script declares (`ScriptedCastTimeline`).
+    std::vector<BotTankAt::CastDue> CastsDue(Creature* boss);
+
     /// The tank's step out of a pile of ground areas while it holds a gathered pack (`GroundStepper`): the chain it belongs
     /// to, the spot while the step runs, and the last step's start.
     struct GroundStepState
@@ -85,7 +92,11 @@ namespace BotTankOrders
         uint32 GroundSteps = 0;         // steps out of a lasting ground area
         uint32 GroundNoneMs = 0;        // the last `ground_none` row
         std::map<ObjectGuid, uint32> StillSince;   // bot-state: owner StandStepState - a creature standing still since
-        std::set<ObjectGuid> AnchorsDone;          // bot-state: owner StandStepState - creatures a stack point was picked on
+        std::map<ObjectGuid, uint32> AnchorRetryMs; // bot-state: owner StandStepState - creatures a stack point was picked on: when it
+                                                   // may be picked on them again (0: never)
+        uint32 StackNoneMs = 0;         // the last tick no step led to the stack point
+        std::set<std::pair<ObjectGuid, ObjectGuid>> Between; // bot-state: owner StandStepState - anchor and second immobile creature
+                                                             // the stack point was put between
     };
 
     /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.

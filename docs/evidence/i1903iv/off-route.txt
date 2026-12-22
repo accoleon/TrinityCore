@@ -1,0 +1,41 @@
+va 20 to 1802 s only off-route alive 246 {'other': 0, 'way to 13: Strikers 579-585': 12, 'offerings: Spirit 518': 46, 'offerings: Spirit 541': 46, 'offerings: Spirit 565': 45, 'offerings: Matriarchs 519 532': 40, 'way to 18: pack 031-035': 36, 'offerings: Strikers 540, 549': 21}
+vb 20 to 2029 s only off-route alive 369 {'other': 94, 'way to 13: Strikers 579-585': 53, 'offerings: Spirit 518': 50, 'offerings: Spirit 565': 47, 'offerings: Spirit 541': 42, 'way to 18: pack 031-035': 39, 'offerings: Matriarchs 519 532': 38, 'way to 18: pack 022-024': 32, 'offerings: Strikers 540, 549': 25}
+vc 20 to 1760 s only off-route alive 280 {'other': 54, 'offerings: Spirit 518': 1, 'offerings: Spirit 541': 51, 'offerings: Spirit 565': 47, 'way to 18: pack 031-035': 42, 'offerings: Matriarchs 519 532': 36, 'way to 13: Strikers 579-585': 35, 'way to 18: pack 022-024': 30, 'way to 18: 039 040': 1, 'offerings: Strikers 540, 549': 14}
+vd 20 to 1552 s only off-route alive 122 {'offerings: Spirit 565': 14, 'offerings: Spirit 593': 15, 'other': 29, 'way to 18: pack 022-024': 33, 'way to 18: pack 031-035': 32}
+ve 20 to 1944 s only off-route alive 279 {'other': 69, 'offerings: Spirit 565': 16, 'way to 13: Strikers 579-585': 7, 'way to 18: pack 031-035': 45, 'offerings: Matriarchs 519 532': 43, 'offerings: Spirit 518': 40, 'offerings: Spirit 541': 38, 'way to 18: pack 022-024': 32, 'offerings: Strikers 540, 549': 21}
+vf 20 to 1512 s only off-route alive 155 {'way to 13: Strikers 579-585': 10, 'offerings: Spirit 518': 41, 'offerings: Spirit 593': 41, 'other': 34, 'way to 18: pack 031-035': 30}
+wa 24 to 2500 s only off-route alive 521 {'other': 221, 'offerings: Spirit 565': 31, 'way to 13: Strikers 579-585': 6, 'offerings: Spirit 541': 53, 'way to 18: pack 031-035': 52, 'offerings: Spirit 593': 48, 'offerings: Matriarchs 519 532': 47, 'way to 18: pack 022-024': 41, 'offerings: Strikers 540, 549': 35}
+wb 24 to 2500 s only off-route alive 436 {'other': 81, 'way to 13: Strikers 579-585': 86, 'offerings: Spirit 565': 78, 'way to 18: pack 031-035': 72, 'offerings: Spirit 518': 61, 'offerings: pack at 479': 53, 'offerings: Matriarchs 519 532': 47, 'way to 18: pack 022-024': 39, 'offerings: Strikers 540, 549': 31}
+wc 24 to 2493 s only off-route alive 291 {'way to 13: Strikers 579-585': 47, 'other': 70, 'offerings: Spirit 593': 9, 'way to 18: pack 031-035': 55, 'offerings: Spirit 541': 51, 'offerings: Matriarchs 519 532': 46, 'way to 18: pack 022-024': 43, 'offerings: Strikers 540, 549': 10}
+wd 24 to 2439 s only off-route alive 505 {'offerings: Spirit 518': 89, 'way to 13: Strikers 579-585': 69, 'offerings: Spirit 541': 68, 'way to 18: 039 040': 8, 'offerings: Spirit 565': 56, 'other': 0, 'offerings: Spirit 593': 55, 'offerings: Matriarchs 519 532': 53, 'way to 18: pack 031-035': 50, 'way to 18: pack 022-024': 36, 'offerings: Strikers 540, 549': 34}
+we 24 to 2317 s only off-route alive 521 {'other': 172, 'way to 13: Strikers 579-585': 87, 'offerings: Spirit 593': 72, 'offerings: Spirit 541': 66, 'offerings: Matriarchs 519 532': 49, 'offerings: pack at 479': 42, 'offerings: Strikers 540, 549': 33}
+wf 24 to 2454 s only off-route alive 462 {'offerings: Spirit 541': 66, 'offerings: Spirit 518': 60, 'offerings: Matriarchs 519 532': 59, 'offerings: pack at 479': 54, 'offerings: Spirit 593': 53, 'way to 13: Strikers 579-585': 48, 'way to 18: pack 031-035': 42, 'way to 18: pack 022-024': 42, 'offerings: Strikers 540, 549': 38}
+
++20: seconds with only that group alive: parties, sum over the six
+  all                               6 parties 1451 s
+  other                             5 parties 275 s
+  way to 18: pack 031-035           6 parties 224 s
+  offerings: Spirit 518             5 parties 178 s
+  offerings: Spirit 541             4 parties 177 s
+  offerings: Spirit 565             5 parties 169 s
+  offerings: Matriarchs 519 532     4 parties 157 s
+  way to 18: pack 022-024           4 parties 127 s
+  way to 13: Strikers 579-585       5 parties 117 s
+  offerings: Strikers 540, 549      4 parties 81 s
+  offerings: Spirit 593             2 parties 56 s
+  way to 18: 039 040                1 parties 1 s
+
++24: seconds with only that group alive: parties, sum over the six
+  all                               6 parties 2736 s
+  other                             4 parties 544 s
+  way to 13: Strikers 579-585       6 parties 343 s
+  offerings: Spirit 541             5 parties 304 s
+  offerings: Matriarchs 519 532     6 parties 301 s
+  way to 18: pack 031-035           5 parties 271 s
+  offerings: Spirit 593             5 parties 237 s
+  offerings: Spirit 518             3 parties 210 s
+  way to 18: pack 022-024           5 parties 201 s
+  offerings: Strikers 540, 549      6 parties 181 s
+  offerings: Spirit 565             3 parties 165 s
+  offerings: pack at 479            3 parties 149 s
+  way to 18: 039 040                1 parties 8 s

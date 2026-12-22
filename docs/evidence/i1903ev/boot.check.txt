@@ -1,0 +1,4 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=7
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  3  log  53 == 53  Validate\(\)|validate
+check: 3 passed, 0 failed

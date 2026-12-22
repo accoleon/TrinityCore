@@ -22,10 +22,14 @@ include _kits/dispel_assigned.dsl 218164
 # An encounter's walking add (it walks to where it must not arrive): slowed, rooted or stunned before the damage.
 when knows(116095) and ready(116095) and in_combat and victim and victim_walking_add and not victim_slowed and not target_aura(116095) -> cast 116095 victim
 when knows(119381) and ready(119381) and in_combat and victim and victim_walking_add and victim_stun_dr == 0 and enemies_within(6) >= 1 -> cast 119381 self
-# step 1: 115203 Fortifying Brew
+include _kits/defend_periodic_aura.dsl 115203 120954
+# step 1: 115203 Fortifying Brew (its aura is 120954)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-include _kits/defend_deadly.dsl 115203 28
+include _kits/defend_deadly_aura.dsl 115203 28 120954
 include _kits/defend_hp.dsl 115203 28 35
+# Paralysis 115078 with Pressure Points 450432 on an enraged enemy: it removes the enrage (the incapacitate ends at the next
+# damage).
+include _kits/soothe_enrage_talent.dsl 115078 450432
 # Single-target priority after SimulationCraft's midnight Windwalker list (default_st). Chi is power(12); energy is power(3).
 # Mastery: Combo Strikes rewards an ability that is not a repeat of the previous one, so each generator and spender skips a
 # repeat of last_cast_spell_id. Tiger Palm costs 50 energy and gives 2 chi.

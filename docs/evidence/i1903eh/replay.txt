@@ -1,0 +1,37 @@
+reach (yd) {'Kuko': 31.7, 'Saed': 6, 'Viad': 6, 'Tret': 6, 'Tufl': 12.8} kicks {'Kuko': 131, 'Saed': 369, 'Viad': 560, 'Tret': 395, 'Tufl': 418}
+Earth Bolt at 7+ targets: begun 547, archive completed 59, replay completed 31 (new stops 31, lost 3)
+     LOST: no interrupt left 3
+     NEW: handed to a member whose interrupt is ready 3
+     NEW: ordered kick that did not fire 28
+     completed 28
+     kicked as archived 438
+     kicked by another member 16
+     kicked later by the same member 2
+     stopped otherwise / died 29
+Earth Bolt at <7 targets: begun 1642, archive completed 202, replay completed 164 (new stops 75, lost 37)
+     LOST: no interrupt left 37
+     NEW: handed to a member whose interrupt is ready 15
+     NEW: ordered kick that did not fire 60
+     completed 127
+     kicked as archived 1136
+     kicked by another member 53
+     kicked later by the same member 12
+     stopped otherwise / died 202
+Healing Breeze at 7+ targets: begun 53, archive completed 11, replay completed 8 (new stops 4, lost 1)
+     LOST: no interrupt left 1
+     NEW: ordered kick that did not fire 3
+     NEW: step-in to a heal 1
+     completed 7
+     kicked as archived 38
+     kicked later by the same member 1
+     stopped otherwise / died 2
+Healing Breeze at <7 targets: begun 194, archive completed 37, replay completed 24 (new stops 16, lost 3)
+     LOST: no interrupt left 3
+     NEW: handed to a member whose interrupt is ready 2
+     NEW: ordered kick that did not fire 7
+     NEW: step-in to a heal 7
+     completed 21
+     kicked as archived 125
+     kicked by another member 7
+     kicked later by the same member 1
+     stopped otherwise / died 21

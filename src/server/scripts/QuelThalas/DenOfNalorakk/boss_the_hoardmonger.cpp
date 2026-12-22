@@ -21,6 +21,7 @@
 #include "BotSoakOrders.h"
 #include "InstanceScript.h"
 #include "ObjectAccessor.h"
+#include "PathGenerator.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "SpellAuraEffects.h"
@@ -57,8 +58,7 @@ enum HoardmongerCreatures
 
 enum HoardmongerEvents
 {
-    EVENT_ENERGY_TICK = 1,
-    EVENT_RAVENOUS_BELLOW,
+    EVENT_RAVENOUS_BELLOW = 2,
     EVENT_EARTHSHATTER_SLAM
 };
 
@@ -91,16 +91,40 @@ static constexpr Milliseconds PositionTraceInterval = 2s;
 // Health percentages at which Resourceful Measures is cast (DB2 spell 1309912 points 90/70/40).
 static constexpr std::array<float, 3> MeasuresHealthPct = { 90.0f, 70.0f, 40.0f };
 
-// Cadence from the Mythic+ Warcraft Logs fights (docs/reference/den-of-nalorakk-behavior.md): the bellow, the slam and
-// Spoiled Supplies each repeat every 40 s (median 40.1 s), the length of one energy cycle (0 -> 100 energy in 40 s,
-// Spoiled Supplies at 100); the bellow's cast starts at 6.5 s, the slam's at 17.9 s.
-static constexpr Milliseconds BellowOpening = 6s;
-static constexpr Milliseconds SlamOpening = 18s;
-static constexpr Milliseconds AbilityRepeat = 40s;
-static constexpr Milliseconds EnergyStep = 400ms;
-// The bar fills with time, casts and pile walks included (the Mythic+ repeat is 40.0-40.5 s); the pull starts it at 28,
-// so the first Spoiled Supplies comes 28.8 s in (Mythic+ logs: 27.9/29.2/30.4 s, min/median/p90).
-static constexpr uint32 EnergyOpening = 28;
+// One energy cycle from the Mythic+ Warcraft Logs fights: Spoiled Supplies at a full bar starts it, the bellow's cast begins
+// 15.8 s and the slam's cast 27.5 s after it, the next Spoiled Supplies comes at 40.1 s. An ability that waits (a cast, a pile)
+// comes late and leaves the cycle where it is; Spoiled Supplies that waits starts the next cycle late, and the bellow and the
+// slam move with it. The pull starts the bar part full: the first bellow begins 6 s and the first Spoiled Supplies comes 30.3 s in.
+static constexpr Milliseconds CycleLength = 40100ms;
+static constexpr Milliseconds CycleOpening = 9800ms;
+static constexpr Milliseconds BellowAt = 15800ms;
+static constexpr Milliseconds SlamAt = 27500ms;
+// After Resourceful Measures the boss begins nothing for this long (the next cast begins 3.5 s after the pile cast began, at
+// the earliest).
+static constexpr Milliseconds MeasuresRecovery = 2500ms;
+
+// Spoiled Supplies ticks six times, 1100 ms apart; the first, third and fifth tick each throw at three different players
+// (the Mythic+ logs: up to three hits 1.1, 3.3 and 5.5 s after the cast, never two of a wave on one player).
+static constexpr Milliseconds SuppliesTick = 1100ms;
+static constexpr uint32 SuppliesTicks = 6;
+static constexpr uint32 SuppliesWaveTargets = 3;
+// The boss stays where it cast Spoiled Supplies for 10 s, past the channel's end, wherever its target walks (its positions in the
+// Mythic+ logs). It strikes a target that stands in reach meanwhile.
+static constexpr Milliseconds SuppliesStand = 10s;
+static constexpr bool IsSuppliesWaveTick(uint32 tick) { return tick % 2 == 1; }
+
+// The Rotten Mushrooms fall anywhere in the room, evenly over a disk round its middle (the slam spot), wherever the party and the
+// boss stand: in the logs a touch lies 7, 18 and 29 yd from it (10, 50 and 90 percent of them) and as far from it with the boss 21 yd off.
+static constexpr float MushroomRoomRadius = 31.0f;
+static constexpr uint32 MushroomSpotTries = 6;
+
+// Bonespike Slam's spikes stand all over the slam's 120 degree cone, about 5.5 yd apart and out to 34 yd: every Bonespiked hit in the
+// logs lies in it. They stand on rings, each spike moved by up to BonespikeJitter along the ring and across it.
+static constexpr float BonespikeHalfCone = float(M_PI) / 3.0f;
+static constexpr float BonespikeFirstRing = 3.5f;
+static constexpr float BonespikeSpacing = 5.5f;
+static constexpr uint32 BonespikeRings = 6;
+static constexpr float BonespikeJitter = 1.6f;
 
 // 241812 - The Hoardmonger
 struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
@@ -127,9 +151,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
         me->SetPower(POWER_ENERGY, 0);
-        _energy = 0;
-        _energyMs = 0;
-        _suppliesDue = false;
+        _cycleMs = 0;
+        _recoveryMs = 0;
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         _measuresCrossed = 0;
         _measuresStarted = 0;
@@ -138,6 +161,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         _slamLeap = false;
         _slamLanded = false;
         _holdMs = 0;
+        _standMs = 0;
         _traceMs = 0;
         _usedPiles.clear();
         _bellowSpell = SPELL_RAVENOUS_BELLOW;
@@ -179,12 +203,11 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         BossAI::JustEngagedWith(who);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_ENGAGE, me, 1);
 
-        _energy = EnergyOpening;
-        _energyMs = 0;
-        _suppliesDue = false;
-        me->SetPower(POWER_ENERGY, _energy);
-        events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, BellowOpening);
-        events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamOpening);
+        _cycleMs = uint32(CycleOpening.count());
+        _recoveryMs = 0;
+        ShowEnergy();
+        events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, BellowAt - CycleOpening);
+        events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamAt - LeapMaxTime - CycleOpening);
     }
 
     void EnterEvadeMode(EvadeReason /*why*/) override
@@ -234,6 +257,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: leaps to {} {:.1f} yd from ({:.1f}, {:.1f}) in {} ms",
             GameTime::GetGameTimeMS(), me->GetGUID().ToString(), me->GetInstanceId(), what, distance, me->GetPositionX(), me->GetPositionY(),
             time.count());
+        _standMs = 0;
         me->GetMotionMaster()->Clear();
         me->GetMotionMaster()->MoveJump(pointId, dest, time);
         return dest;
@@ -257,12 +281,28 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         bool const inReach = victim && me->IsWithinMeleeRange(victim);
         if (inReach || diff >= _holdMs || !victim)
         {
+            // AttackStart starts no movement at a target already attacked (HoldAfterLanding attacks it).
             _holdMs = 0;
             if (victim)
-                AttackStart(victim);
+                me->StartDefaultCombatMovement(victim);
             return;
         }
         _holdMs -= diff;
+    }
+
+    // After Spoiled Supplies: no chase until the stand is over, or a leap ended it.
+    void UpdateStand(uint32 diff)
+    {
+        if (!_standMs)
+            return;
+        if (diff < _standMs)
+        {
+            _standMs -= diff;
+            return;
+        }
+        _standMs = 0;
+        if (Unit* victim = me->GetVictim())
+            me->StartDefaultCombatMovement(victim);
     }
 
     void TracePosition(uint32 diff)
@@ -288,18 +328,54 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->StopMoving();
     }
 
-    // Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy) EnergySteps less the
-    // part of the current step already run; a full bar waits only for the cast in progress.
+    // The time from now to \a at of the next cycle; the next Spoiled Supplies sets it again.
+    Milliseconds UntilNextCycle(Milliseconds at) const { return at + CycleLength - Milliseconds(_cycleMs); }
+
+    // Whether a pile holds the boss: the leap to it, the cast there and the pause after it.
+    bool HeldByPile() const { return _movingToPile || _recoveryMs; }
+
+    // Spoiled Supplies comes at the end of the cycle; a full bar waits only for the cast in progress or a pile. Its damage is
+    // the throws': each wave still to come is declared, of the channel running and of the next cast.
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {
         if (!me->IsEngaged())
             return;
         UpcomingCast cast;
         cast.SpellId = SPELL_SPOILED_SUPPLIES;
-        int32 const dueMs = _suppliesDue ? 0 : int32(EnergyStep.count()) * int32(ENERGY_MAX - _energy) - int32(_energyMs);
-        cast.Due = Milliseconds(std::max<int32>(0, dueMs));
+        cast.Due = std::max<Milliseconds>(CycleLength - Milliseconds(_cycleMs), Milliseconds(_recoveryMs));
         cast.Kind = Target::Self;
         out.push_back(cast);
+
+        // The slam's event starts the leap to the slam spot; the cast begins when the leap's time is over.
+        if (_slamLeap || events.HasEventScheduled(EVENT_EARTHSHATTER_SLAM))
+        {
+            UpcomingCast slam;
+            slam.SpellId = _slamSpell;
+            slam.Due = LeapMaxTime + (_slamLeap ? -Milliseconds(_moveTimer) : events.GetTimeUntilEvent(EVENT_EARTHSHATTER_SLAM));
+            slam.Due = std::max<Milliseconds>(0ms, slam.Due);
+            slam.Kind = Target::Victim;
+            out.push_back(slam);
+        }
+
+        auto const declareWaves = [&out](uint32 ticksDone, Milliseconds nextTick)
+        {
+            for (uint32 tick = ticksDone + 1; tick <= SuppliesTicks; ++tick, nextTick += SuppliesTick)
+            {
+                if (!IsSuppliesWaveTick(tick))
+                    continue;
+                UpcomingCast wave;
+                wave.SpellId = SPELL_SPOILED_SUPPLIES_THROW;
+                wave.Due = std::max<Milliseconds>(0ms, nextTick);
+                wave.Kind = Target::Random;
+                wave.Targets = SuppliesWaveTargets;
+                wave.Every = CycleLength;
+                wave.DuringCasts = true;
+                out.push_back(wave);
+            }
+        };
+        declareWaves(0, cast.Due + SuppliesTick);
+        if (AuraEffect const* running = me->GetAuraEffect(SPELL_SPOILED_SUPPLIES, EFFECT_0))
+            declareWaves(running->GetTickNumber(), Milliseconds(running->GetPeriod() - running->GetPeriodicTimer()));
     }
 
     // A refused cast (a stun) is tried again on the next update; only the cast that starts is logged.
@@ -309,28 +385,27 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         if (result != SPELL_CAST_OK)
             return;
         LogEventCast("Spoiled Supplies", SPELL_SPOILED_SUPPLIES, result);
-        _suppliesDue = false;
-        _energy = 0;
-        me->SetPower(POWER_ENERGY, 0);
+        _cycleMs = 0;
+        _holdMs = 0;
+        _standMs = uint32(SuppliesStand.count());
+        me->GetMotionMaster()->Clear();
+        me->StopMoving();
+        ShowEnergy();
+        events.RescheduleEvent(EVENT_RAVENOUS_BELLOW, BellowAt);
+        events.RescheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamAt - LeapMaxTime);
     }
 
-    // The energy count advances with time, whatever the boss is doing.
-    void UpdateEnergy(uint32 diff)
+    void ShowEnergy()
     {
-        if (_suppliesDue)
-            return;
-        _energyMs += diff;
-        while (_energyMs >= uint32(EnergyStep.count()) && !_suppliesDue)
-        {
-            _energyMs -= uint32(EnergyStep.count());
-            if (++_energy >= ENERGY_MAX)
-            {
-                _energy = ENERGY_MAX;
-                _energyMs = 0;
-                _suppliesDue = true;
-            }
-        }
-        me->SetPower(POWER_ENERGY, _energy);
+        me->SetPower(POWER_ENERGY, int32(_cycleMs * ENERGY_MAX / uint32(CycleLength.count())));
+    }
+
+    // The cycle advances with time, whatever the boss is doing, up to a full bar.
+    void UpdateCycle(uint32 diff)
+    {
+        _cycleMs = std::min<uint32>(_cycleMs + diff, uint32(CycleLength.count()));
+        ShowEnergy();
+        _recoveryMs -= std::min(_recoveryMs, diff);
     }
 
     // Each ability event's SpellCastResult with the boss's stun state, at INFO on scripts.nalorakk.
@@ -407,7 +482,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
         TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger is empowered by pile {}: bellow {}, slam {}", _lastPileEntry, _bellowSpell, _slamSpell);
 
-        // The empowered ability keeps its 40 s cycle (the logs' empowered slam and bellow come on the cycle, not after the pile).
+        // The empowered ability keeps its place in the cycle (the logs' empowered slam and bellow come on the cycle, not after the pile).
+        _recoveryMs = uint32(MeasuresRecovery.count());
         HoldAfterLanding();
     }
 
@@ -449,11 +525,12 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         if (!UpdateVictim())
             return;
 
-        UpdateEnergy(diff);
+        UpdateCycle(diff);
+        events.Update(diff);
         TracePosition(diff);
 
-        // Spoiled Supplies is instant: a full bar casts it whenever no other cast runs, a walk to a pile included.
-        if (_suppliesDue && !me->HasUnitState(UNIT_STATE_CASTING))
+        // Spoiled Supplies is instant: a full bar casts it once no other cast, no leap and no pile holds the boss.
+        if (_cycleMs >= uint32(CycleLength.count()) && !HeldByPile() && !_slamLeap && !me->HasUnitState(UNIT_STATE_CASTING))
             CastSpoiledSupplies();
 
         if (_movingToPile)
@@ -467,11 +544,11 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             return;
         }
 
-        // The slam is cast from the slam spot: the leap lands first.
+        // The slam is cast from the slam spot at its moment in the cycle: the leap lands first.
         if (_slamLeap)
         {
             _moveTimer += diff;
-            if (!_slamLanded && _moveTimer <= 5000)
+            if (_moveTimer < uint32(LeapMaxTime.count()) || (!_slamLanded && _moveTimer <= 5000))
                 return;
             if (me->HasUnitState(UNIT_STATE_CASTING))
                 return;
@@ -481,7 +558,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         }
 
         UpdateHold(diff);
-        events.Update(diff);
+        UpdateStand(diff);
 
         if (me->HasUnitState(UNIT_STATE_CASTING))
             return;
@@ -489,25 +566,26 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         if (_measuresStarted < _measuresCrossed && StartResourcefulMeasures())
             return;
 
+        if (_recoveryMs)
+            return;
+
         switch (events.ExecuteEvent())
         {
             case EVENT_RAVENOUS_BELLOW:
                 TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
                 LogEventCast("Bellow", _bellowSpell, DoCastSelf(_bellowSpell));
-                events.Repeat(AbilityRepeat);
+                events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, UntilNextCycle(BellowAt));
                 break;
             case EVENT_EARTHSHATTER_SLAM:
-                events.Repeat(AbilityRepeat);
-                if (me->GetExactDist2d(SlamSpot) > LeapMinDistance)
+                events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, UntilNextCycle(SlamAt - LeapMaxTime));
+                _slamLeap = true;
+                _slamLanded = me->GetExactDist2d(SlamSpot) <= LeapMinDistance;
+                _moveTimer = 0;
+                if (!_slamLanded)
                 {
-                    _slamLeap = true;
-                    _slamLanded = false;
-                    _moveTimer = 0;
                     _holdMs = 0;
                     LeapTo(POINT_SLAM_SPOT, SlamSpot, "the slam spot");
-                    return;
                 }
-                CastSlam();
                 return;
             default:
                 break;
@@ -524,9 +602,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     }
 
 private:
-    uint32 _energy = 0;
-    uint32 _energyMs = 0;
-    bool _suppliesDue = false;
+    uint32 _cycleMs = 0;            // since the last Spoiled Supplies
+    uint32 _recoveryMs = 0;         // of the pause after a pile
     uint32 _measuresCrossed = 0;
     uint32 _measuresStarted = 0;
     bool _movingToPile = false;
@@ -536,6 +613,7 @@ private:
     bool _slamLeap = false;
     bool _slamLanded = false;
     uint32 _holdMs = 0;
+    uint32 _standMs = 0;            // left of the stand after Spoiled Supplies
     uint32 _traceMs = 0;
     Position _pilePos;
     uint32 _lastPileEntry = 0;
@@ -545,9 +623,9 @@ private:
 };
 
 // 1234233 - Spoiled Supplies
-// The periodic-trigger effect names no spell: each of the six ticks (1100 ms) throws Spoiled Supplies at random players, two on
-// an odd tick and one on an even tick (nine hits a channel, the Mythic+ logs' 1.3-1.5, 2.0-2.4, 3.5-3.7, 3.9-4.5, 5.7-5.9 and
-// 6.1-7.1 s after the cast), and a Rotten Mushroom at a spot near a random player on every tick, two with Overflowing Supplies
+// The periodic-trigger effect names no spell: every other of the six ticks (1100 ms) throws Spoiled Supplies at three different
+// random players (nine hits a channel; a throw flies at 20 yd/s, so the far players of a wave are hit after the near ones),
+// and every tick throws a Rotten Mushroom at a random spot of the room, two with Overflowing Supplies
 // (the logs' Toxic Spores applications: 6 a channel, 12 once the Mushroom Pile empowered the boss).
 class spell_hoardmonger_spoiled_supplies : public AuraScript
 {
@@ -564,11 +642,9 @@ class spell_hoardmonger_spoiled_supplies : public AuraScript
         if (!boss || !boss->IsAIEnabled())
             return;
 
-        bool const oddTick = aurEff->GetTickNumber() & 1;
         std::list<Unit*> targets;
-        boss->AI()->SelectTargetList(targets, oddTick ? 2 : 1, SelectTargetMethod::Random, 0, 100.0f, true, true);
-        if (targets.empty())
-            return;
+        if (IsSuppliesWaveTick(aurEff->GetTickNumber()))
+            boss->AI()->SelectTargetList(targets, SuppliesWaveTargets, SelectTargetMethod::Random, 0, 100.0f, true, true);
 
         for (Unit* const target : targets)
             boss->CastSpell(target, SPELL_SPOILED_SUPPLIES_THROW, CastSpellExtraArgsInit{
@@ -579,22 +655,34 @@ class spell_hoardmonger_spoiled_supplies : public AuraScript
         uint32 const mushrooms = boss->HasAura(SPELL_OVERFLOWING_SUPPLIES) ? 2 : 1;
         for (uint32 i = 0; i < mushrooms; ++i)
         {
-            // The mushroom lands 6-12 yd from a random player, not under it: a player has to walk onto it.
-            Unit* spot = boss->AI()->SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true, true);
-            if (spot)
-            {
-                float angle = frand(0.0f, 2.0f * float(M_PI));
-                float distance = frand(6.0f, 12.0f);
-                float x = spot->GetPositionX() + distance * std::cos(angle);
-                float y = spot->GetPositionY() + distance * std::sin(angle);
-                float z = spot->GetPositionZ();
-                boss->UpdateGroundPositionZ(x, y, z);
-                boss->CastSpell(Position(x, y, z), SPELL_ROTTEN_MUSHROOM, CastSpellExtraArgsInit{
-                    .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-                    .TriggeringAura = aurEff
-                });
-            }
+            Position spot;
+            if (!FindMushroomSpot(boss, spot))
+                continue;
+            boss->CastSpell(spot, SPELL_ROTTEN_MUSHROOM, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringAura = aurEff
+            });
         }
+    }
+
+    // A spot of the room a player can walk to; false when none of the draws is one.
+    static bool FindMushroomSpot(Creature* boss, Position& spot)
+    {
+        for (uint32 i = 0; i < MushroomSpotTries; ++i)
+        {
+            float const angle = frand(0.0f, 2.0f * float(M_PI));
+            float const distance = MushroomRoomRadius * std::sqrt(frand(0.0f, 1.0f));
+            float const x = SlamSpot.GetPositionX() + distance * std::cos(angle);
+            float const y = SlamSpot.GetPositionY() + distance * std::sin(angle);
+            float z = SlamSpot.GetPositionZ() + 2.0f;
+            boss->UpdateGroundPositionZ(x, y, z);
+            PathGenerator path(boss);
+            if (!path.CalculatePath(x, y, z) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_FARFROMPOLY)))
+                continue;
+            spot.Relocate(x, y, z);
+            return true;
+        }
+        return false;
     }
 
     void Register() override
@@ -626,7 +714,7 @@ class spell_hoardmonger_putrid_burst : public SpellScript
     }
 };
 
-// 1235129 - Bonespike Slam: the dummy effect plants Bonespike areatriggers along the cone.
+// 1235129 - Bonespike Slam: the dummy effect plants Bonespike areatriggers all over the cone.
 class spell_hoardmonger_bonespike_slam : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -637,19 +725,28 @@ class spell_hoardmonger_bonespike_slam : public SpellScript
     void HandleSpikes(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
-        TC_LOG_DEBUG("spells.cast.hoardmonger", "Bonespike Slam plants Bonespike areatriggers (1235192) along the cone");
-        for (float distance : { 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 26.0f })
+        uint32 planted = 0;
+        for (uint32 ring = 0; ring < BonespikeRings; ++ring)
         {
-            for (float angle : { -0.35f, 0.0f, 0.35f })
+            float const ringRadius = BonespikeFirstRing + BonespikeSpacing * float(ring);
+            uint32 const spikes = std::max<uint32>(1, uint32(std::lround(2.0f * BonespikeHalfCone * ringRadius / BonespikeSpacing)));
+            for (uint32 i = 0; i < spikes; ++i)
             {
+                float const distance = ringRadius + frand(-BonespikeJitter, BonespikeJitter);
+                float const angle = std::clamp(BonespikeHalfCone * (2.0f * (float(i) + 0.5f) / float(spikes) - 1.0f)
+                    + frand(-BonespikeJitter, BonespikeJitter) / ringRadius, -BonespikeHalfCone, BonespikeHalfCone);
                 Position pos = caster->GetPosition();
                 pos.RelocateOffset(Position(distance * std::cos(angle), distance * std::sin(angle), 0.0f, 0.0f));
+                pos.m_positionZ += 2.0f;
+                caster->UpdateGroundPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
                 caster->CastSpell(pos, SPELL_BONESPIKE, CastSpellExtraArgsInit{
                     .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
                     .TriggeringSpell = GetSpell()
                 });
+                ++planted;
             }
         }
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "Bonespike Slam plants {} Bonespike areatriggers (1235192) in the cone", planted);
     }
 
     void Register() override

@@ -1,0 +1,10 @@
+$ (cd docs/evidence/i1903ev; python3 throws_ours.py r20.sqlite:50)
+ta 1 alive 5 hits 9 {'Arms': 3, 'Feral': 1, 'Brew': 3, 'Outlaw': 1, 'Resto': 1} [(31.7, ['Arms', 'Feral']), (32.3, ['Brew']), (33.9, ['Arms', 'Outlaw']), (34.5, ['Brew']), (36.2, ['Arms']), (36.7, ['Brew']), (37.1, ['Resto'])]
+tf 2 alive 5 hits 9 {'Feral': 1, 'Outlaw': 1, 'Resto': 3, 'Brew': 2, 'Arms': 2} [(31.7, ['Feral', 'Outlaw', 'Resto']), (33.9, ['Brew', 'Arms']), (34.3, ['Resto']), (36.1, ['Brew', 'Arms']), (36.4, ['Resto'])]
+tb 3 alive 5 hits 9 {'Feral': 1, 'Outlaw': 3, 'Resto': 3, 'Arms': 2} [(31.7, ['Feral', 'Outlaw', 'Resto']), (33.9, ['Arms', 'Outlaw', 'Resto']), (36.1, ['Arms', 'Outlaw', 'Resto'])]
+td 4 alive 5 hits 9 {'Brew': 2, 'Arms': 2, 'Resto': 2, 'Outlaw': 2, 'Feral': 1} [(31.7, ['Brew', 'Arms']), (31.9, ['Resto']), (33.9, ['Brew', 'Outlaw', 'Arms']), (36.1, ['Feral', 'Outlaw', 'Resto'])]
+te 7 alive 5 hits 9 {'Arms': 2, 'Outlaw': 2, 'Resto': 3, 'Feral': 1, 'Brew': 1} [(31.7, ['Arms', 'Outlaw']), (32.8, ['Resto']), (33.9, ['Feral', 'Arms']), (35.0, ['Resto']), (36.1, ['Outlaw']), (36.7, ['Brew']), (37.2, ['Resto'])]
+tc 9 alive 5 hits 9 {'Feral': 2, 'Arms': 3, 'Brew': 2, 'Outlaw': 1, 'Resto': 1} [(31.7, ['Feral', 'Arms']), (32.3, ['Brew']), (33.9, ['Feral', 'Arms', 'Brew']), (36.1, ['Outlaw', 'Arms']), (37.1, ['Resto'])]
+hits per instant (alive, hits): [((5, 1), 33), ((5, 2), 24), ((5, 3), 45)]
+alive 5 channels 24 hits median 9.0 mean 9 max 9
+exit 0

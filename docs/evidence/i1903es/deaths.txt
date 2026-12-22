@@ -1,0 +1,163 @@
+| cause | deaths (first/back/later) | left, merged hit sizes | + taunt at once, no stand row | + healing potion |
+|---|---|---|---|---|
+| Feast of Misery | 28 (2/1/25) | 16 (1/0/15) | 15 (1/0/14) | 8 (0/0/8) |
+| boss: Ravenous Bellow | 25 (1/0/24) | 2 (0/0/2) | 2 (0/0/2) | 1 (0/0/1) |
+| tank dead, its creatures on the healer | 22 (0/2/20) | 22 (0/2/20) | 20 (0/2/18) | 19 (0/2/17) |
+| creature melee, tank alive | 22 (12/2/8) | 12 (4/2/6) | 7 (3/2/2) | 5 (2/1/2) |
+| boss: Spoiled Supplies | 16 (1/0/15) | 5 (0/0/5) | 4 (0/0/4) | 1 (0/0/1) |
+| boss melee, tank alive | 12 (0/0/12) | 8 (0/0/8) | 7 (0/0/7) | 6 (0/0/6) |
+| Razor Dive | 11 (1/0/10) | 11 (1/0/10) | 11 (1/0/10) | 8 (0/0/8) |
+| Rotten Ground | 5 (2/0/3) | 5 (2/0/3) | 3 (1/0/2) | 0 (0/0/0) |
+| Earth Bolt | 2 (0/0/2) | 2 (0/0/2) | 2 (0/0/2) | 1 (0/0/1) |
+| boss: Toxic Spores | 1 (0/0/1) | 0 (0/0/0) | 0 (0/0/0) | 0 (0/0/0) |
+| boss: Bonespike Slam | 1 (0/0/1) | 1 (0/0/1) | 1 (0/0/1) | 1 (0/0/1) |
+| boss: Hearty Bellow | 1 (0/0/1) | 0 (0/0/0) | 0 (0/0/0) | 0 (0/0/0) |
+| total | 146 (19/5/122) | 84 (8/4/72) | 72 (6/4/62) | 50 (2/3/45) |
+
+n	set	run	party	class	cause	left_sizes	left_rows	left_potion
+1	dd	3	wb	later	tank dead, its creatures on the healer	1	1	1
+2	dd	3	wc	later	Razor Dive	1	1	1
+3	dd	3	wc	back	tank dead, its creatures on the healer	1	1	1
+4	dd	3	wd	later	tank dead, its creatures on the healer	1	1	1
+5	dd	3	wf	first	creature melee, tank alive	0	0	0
+6	dd	3	wf	back	Feast of Misery	0	0	0
+7	dd	3	wg	first	Rotten Ground	1	1	0
+8	dd	3	wg	back	creature melee, tank alive	1	1	0
+9	dd	3	wg	first	creature melee, tank alive	1	1	1
+10	dd	3	wh	later	creature melee, tank alive	1	0	0
+11	dd	3	wh	later	Feast of Misery	1	1	1
+12	dd	3	wh	later	Razor Dive	1	1	1
+13	dd	3	wi	later	Rotten Ground	1	0	0
+14	dd	5	xa	later	boss: Ravenous Bellow	0	0	0
+15	dd	5	xa	later	boss: Spoiled Supplies	0	0	0
+16	dd	5	xa	later	boss melee, tank alive	1	1	1
+17	dd	5	xa	later	boss: Ravenous Bellow	0	0	0
+18	dd	5	xa	later	boss melee, tank alive	1	1	0
+19	dd	5	xa	later	boss melee, tank alive	0	0	0
+20	dd	5	xb	later	boss: Ravenous Bellow	0	0	0
+21	dd	5	xb	later	boss melee, tank alive	1	1	1
+22	dd	5	xb	later	boss: Spoiled Supplies	0	0	0
+23	dd	5	xb	later	boss: Ravenous Bellow	0	0	0
+24	dd	5	xb	later	boss: Spoiled Supplies	0	0	0
+25	dd	5	xd	later	boss: Toxic Spores	0	0	0
+26	dd	5	xd	later	boss melee, tank alive	1	1	1
+27	dd	5	xd	later	boss: Ravenous Bellow	0	0	0
+28	dd	5	xc	later	Feast of Misery	1	1	1
+29	dd	5	xc	later	creature melee, tank alive	0	0	0
+30	dd	5	xc	first	boss: Ravenous Bellow	0	0	0
+31	dd	5	xe	later	Razor Dive	1	1	1
+32	dd	5	xe	later	Razor Dive	1	1	1
+33	dd	5	xe	later	tank dead, its creatures on the healer	1	1	0
+34	dd	5	xe	later	boss: Ravenous Bellow	0	0	0
+35	dd	5	xf	later	tank dead, its creatures on the healer	1	0	0
+36	dd	5	xf	later	boss: Spoiled Supplies	0	0	0
+37	dd	5	xf	later	boss: Spoiled Supplies	1	0	0
+38	dd	5	xf	later	boss: Ravenous Bellow	0	0	0
+39	dd	5	xf	later	boss: Ravenous Bellow	0	0	0
+40	dd	5	xg	later	tank dead, its creatures on the healer	1	1	1
+41	dd	5	xg	later	tank dead, its creatures on the healer	1	1	1
+42	dd	5	xh	later	boss: Spoiled Supplies	1	1	0
+43	dd	5	xh	later	boss: Ravenous Bellow	0	0	0
+44	dd	5	xh	later	boss melee, tank alive	0	0	0
+45	dd	5	xh	later	boss: Spoiled Supplies	0	0	0
+46	dd	5	xi	later	boss: Ravenous Bellow	0	0	0
+47	dd	5	xi	later	boss melee, tank alive	1	1	1
+48	dd	5	xi	later	boss melee, tank alive	1	1	1
+49	dd	5	ya	later	tank dead, its creatures on the healer	1	1	1
+50	dd	5	ya	later	boss: Bonespike Slam	1	1	1
+51	dd	5	ya	later	boss: Spoiled Supplies	0	1	1
+52	dd	5	ya	later	boss: Ravenous Bellow	0	0	0
+53	dd	5	ya	later	boss: Ravenous Bellow	0	0	0
+54	dd	5	yb	later	boss: Ravenous Bellow	1	1	0
+55	dd	5	yb	later	boss: Spoiled Supplies	0	0	0
+56	dd	5	yc	later	boss: Spoiled Supplies	1	1	0
+57	dd	5	yc	later	boss: Ravenous Bellow	0	0	0
+58	dd	5	yc	later	boss: Spoiled Supplies	0	0	0
+59	dd	5	yc	later	boss: Ravenous Bellow	0	0	0
+60	dd	5	yc	later	boss: Ravenous Bellow	0	0	0
+61	dd	5	yc	later	boss: Ravenous Bellow	0	0	0
+62	dd	5	yd	later	Feast of Misery	1	1	1
+63	dd	5	yd	later	Feast of Misery	1	1	0
+64	dd	5	yd	later	tank dead, its creatures on the healer	1	1	1
+65	dd	5	ye	later	Feast of Misery	0	0	0
+66	dd	5	ye	later	boss: Spoiled Supplies	0	0	0
+67	dd	5	yf	later	Rotten Ground	1	1	0
+68	dd	5	yf	later	boss: Ravenous Bellow	0	0	0
+69	dd	5	yf	later	boss melee, tank alive	0	0	0
+70	dd	5	yf	later	boss: Spoiled Supplies	1	0	0
+71	dd	5	yf	later	boss: Hearty Bellow	0	0	0
+72	dd	5	yf	later	boss: Spoiled Supplies	1	1	0
+73	dd	5	yg	later	boss: Ravenous Bellow	1	1	1
+74	dd	5	yg	later	Feast of Misery	1	1	0
+75	dd	5	yg	later	boss: Spoiled Supplies	0	0	0
+76	dd	5	yg	later	Feast of Misery	0	0	0
+77	dd	5	yh	first	creature melee, tank alive	1	0	0
+78	dd	5	yh	later	tank dead, its creatures on the healer	1	1	1
+79	dd	5	yh	later	boss: Ravenous Bellow	0	0	0
+80	dd	5	yh	later	boss melee, tank alive	1	0	0
+81	dd	5	yh	first	boss: Spoiled Supplies	0	0	0
+82	dd	5	yi	later	boss: Ravenous Bellow	0	0	0
+83	dd	5	yi	later	boss melee, tank alive	0	0	0
+84	dd	5	yi	later	boss: Ravenous Bellow	0	0	0
+85	dd	5	yi	later	boss: Ravenous Bellow	0	0	0
+86	dd	5	yi	later	boss: Ravenous Bellow	0	0	0
+87	dd	5	yi	later	boss melee, tank alive	1	1	1
+88	df	2	wb	later	tank dead, its creatures on the healer	1	1	1
+89	df	2	wb	later	tank dead, its creatures on the healer	1	1	1
+90	df	2	wb	later	Feast of Misery	0	0	0
+91	df	2	wb	later	tank dead, its creatures on the healer	1	1	1
+92	df	2	wc	later	creature melee, tank alive	1	0	0
+93	df	2	we	later	tank dead, its creatures on the healer	1	1	1
+94	df	2	wg	first	Rotten Ground	1	0	0
+95	df	2	wg	later	Earth Bolt	1	1	1
+96	df	2	wg	later	Feast of Misery	1	1	1
+97	df	2	wh	later	tank dead, its creatures on the healer	1	1	1
+98	df	2	wi	later	tank dead, its creatures on the healer	1	1	1
+99	df	2	wi	later	Feast of Misery	1	1	1
+100	df	3	xe	first	creature melee, tank alive	0	0	0
+101	df	3	xe	later	Feast of Misery	1	1	0
+102	df	3	xd	later	tank dead, its creatures on the healer	1	1	1
+103	df	3	xf	later	Feast of Misery	0	0	0
+104	df	3	xf	back	tank dead, its creatures on the healer	1	1	1
+105	df	3	xi	later	Feast of Misery	0	0	0
+106	dg	2	wi	first	Razor Dive	1	1	0
+107	dg	2	wi	later	Razor Dive	1	1	1
+108	dg	2	wf	first	creature melee, tank alive	0	0	0
+109	dg	2	wf	later	Razor Dive	1	1	1
+110	dg	2	wh	later	Feast of Misery	1	1	1
+111	dg	2	wa	later	Razor Dive	1	1	1
+112	dg	2	wg	first	Feast of Misery	0	0	0
+113	dg	3	xc	later	Feast of Misery	0	0	0
+114	dg	3	xg	first	creature melee, tank alive	0	0	0
+115	dg	3	xi	later	creature melee, tank alive	0	0	0
+116	dg	3	xf	first	Feast of Misery	1	1	0
+117	dg	3	xf	later	Feast of Misery	0	0	0
+118	dg	5	kb	first	creature melee, tank alive	0	0	0
+119	dg	5	kb	later	Feast of Misery	1	1	0
+120	dg	5	kb	later	Earth Bolt	1	1	0
+121	dg	5	kc	later	tank dead, its creatures on the healer	1	1	1
+122	dg	5	ke	later	Feast of Misery	1	1	1
+123	dg	5	kd	later	Feast of Misery	0	0	0
+124	dg	5	kd	later	Feast of Misery	1	1	0
+125	dg	5	kd	later	Razor Dive	1	1	1
+126	dg	5	ki	later	Feast of Misery	1	1	0
+127	dg	5	mg	first	creature melee, tank alive	1	1	1
+128	dg	5	mg	back	creature melee, tank alive	1	1	1
+129	dg	5	mf	later	Feast of Misery	1	1	1
+130	dg	6	nb	later	tank dead, its creatures on the healer	1	1	1
+131	dg	6	nh	later	Rotten Ground	1	1	0
+132	dg	6	nd	later	Razor Dive	1	1	0
+133	dg	6	nd	later	tank dead, its creatures on the healer	1	0	0
+134	dg	6	ng	later	Feast of Misery	0	0	0
+135	dg	6	ng	later	creature melee, tank alive	1	1	1
+136	dg	6	ng	later	creature melee, tank alive	1	0	0
+137	dg	6	nf	first	creature melee, tank alive	1	1	0
+138	dg	6	pa	later	tank dead, its creatures on the healer	1	1	1
+139	dg	6	pi	later	Razor Dive	1	1	0
+140	dg	6	pi	later	Feast of Misery	0	0	0
+141	dg	6	pi	first	creature melee, tank alive	0	0	0
+142	dg	6	pb	first	creature melee, tank alive	0	0	0
+143	dn	3	nc	later	creature melee, tank alive	1	1	1
+144	dn	3	nc	later	creature melee, tank alive	1	0	0
+145	dn	3	nh	later	Feast of Misery	1	0	0
+146	dn	3	ni	first	creature melee, tank alive	0	0	0

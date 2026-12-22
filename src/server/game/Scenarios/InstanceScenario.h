@@ -38,6 +38,7 @@ class TC_GAME_API InstanceScenario : public Scenario
 
     protected:
         std::string GetOwnerInfo() const override;
+        void OnCriteriaProgressChanged(Criteria const* criteria, uint64 changeValue, ProgressType progressType, CriteriaProgress const& progress) override;
         void SendPacket(WorldPacket const* data) const override;
 
     private:

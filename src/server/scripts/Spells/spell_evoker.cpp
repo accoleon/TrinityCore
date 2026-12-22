@@ -227,33 +227,6 @@ class spell_evo_burnout : public AuraScript
     }
 };
 
-// 373834 - Call of Ysera (attached to 361195 - Verdant Embrace (Green))
-class spell_evo_call_of_ysera : public SpellScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_EVOKER_CALL_OF_YSERA_TALENT, SPELL_EVOKER_CALL_OF_YSERA });
-    }
-
-    bool Load() override
-    {
-        return GetCaster()->HasAura(SPELL_EVOKER_CALL_OF_YSERA_TALENT);
-    }
-
-    void HandleCallOfYsera() const
-    {
-        GetCaster()->CastSpell(GetCaster(), SPELL_EVOKER_CALL_OF_YSERA, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
-        });
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_evo_call_of_ysera::HandleCallOfYsera);
-    }
-};
-
 static constexpr std::array<uint32, 2> CausalityAffectedEmpowerSpells = { SPELL_EVOKER_ETERNITY_SURGE, SPELL_EVOKER_FIRE_BREATH };
 
 // Called by 356995 - Disintegrate (Blue)
@@ -408,27 +381,38 @@ public:
 };
 
 // 369299 Essence Burst (Preservation) - the buff
-// One Combat.proc.essence_burst row per removal for a bot: `consumed` when the cast it discounted dropped its one
-// charge (spell_proc 369299, PROC_ATTR_REQ_SPELLMOD), `expired` at the end of its 15 s, else the remove mode.
+// One Combat.proc.essence_burst row for a bot per stack a discounted cast spends (`consumed`: spell_proc 369299 drops one of up
+// to two stacks, PROC_ATTR_USE_STACKS_FOR_CHARGES) and per removal without a cast (`expired` at the end of its 15 s, else `removed`).
 class spell_evo_preservation_essence_burst_buff : public AuraScript
 {
-    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    void HandleConsumed(ProcEventInfo& /*eventInfo*/) const
     {
-        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
-        Unit* flameTarget = removeMode == AURA_REMOVE_BY_DEFAULT ? SetBonusFlameTarget(GetTarget()) : nullptr;
+        Unit* flameTarget = SetBonusFlameTarget(GetTarget());
         if (flameTarget)
             GetTarget()->CastSpell(flameTarget, SPELL_EVOKER_LIVING_FLAME, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK
             });
 
+        Report("consumed", AURA_REMOVE_BY_DEFAULT);
         Player* bot = GetTarget()->ToPlayer();
-        if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession())
-            return;
-        char const* what = removeMode == AURA_REMOVE_BY_DEFAULT ? "consumed" : removeMode == AURA_REMOVE_BY_EXPIRE ? "expired" : "removed";
-        BotEvent("Combat", "proc", "essence_burst").Bot(bot).Str("what", what).UInt("buff", GetId()).UInt("remove_mode", uint32(removeMode)).Emit();
-        if (flameTarget)
+        if (flameTarget && bot && bot->GetSession() && bot->GetSession()->IsBotSession())
             BotEvent("Combat", "proc", "set_bonus").Bot(bot).UInt("set_spell", SPELL_EVOKER_PRESERVATION_SET_2PC)
                 .UInt("spell", SPELL_EVOKER_LIVING_FLAME).Str("target", flameTarget->GetName()).Emit();
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        // the last stack's spend removes the aura in the default mode and is reported by HandleConsumed
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        if (removeMode != AURA_REMOVE_BY_DEFAULT)
+            Report(removeMode == AURA_REMOVE_BY_EXPIRE ? "expired" : "removed", removeMode);
+    }
+
+    void Report(char const* what, AuraRemoveMode removeMode) const
+    {
+        Player* bot = GetTarget()->ToPlayer();
+        if (bot && bot->GetSession() && bot->GetSession()->IsBotSession())
+            BotEvent("Combat", "proc", "essence_burst").Bot(bot).Str("what", what).UInt("buff", GetId()).UInt("remove_mode", uint32(removeMode)).Emit();
     }
 
     // The Preservation 12.1 class set 2pc: consuming Essence Burst sends a Living Flame at the evoker's target, or at the
@@ -459,6 +443,7 @@ class spell_evo_preservation_essence_burst_buff : public AuraScript
 
     void Register() override
     {
+        OnProc += AuraProcFn(spell_evo_preservation_essence_burst_buff::HandleConsumed);
         AfterEffectRemove += AuraEffectRemoveFn(spell_evo_preservation_essence_burst_buff::AfterRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
     }
 };
@@ -1192,30 +1177,34 @@ class spell_evo_fire_breath_damage : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } })
-            && spellInfo->GetEffect(EFFECT_2).IsAura(SPELL_AURA_MOD_SILENCE); // validate we are removing the correct effect
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && spellInfo->GetEffect(EFFECT_1).IsAura(SPELL_AURA_PERIODIC_DAMAGE);
     }
 
-    void AddBonusUpfrontDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& flatMod, float& /*pctMod*/) const
+    // Each rank above the first deals three periodic ticks at once.
+    void AddBonusUpfrontDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& flatMod, float& pctMod) const
     {
         spell_evo_fire_breath::data const* params = std::any_cast<spell_evo_fire_breath::data>(&GetSpell()->m_customArg);
-        if (!params)
+        if (!params || params->EmpowerLevel <= 1)
             return;
 
         // damage is done after aura is applied, grab periodic amount
-        if (AuraEffect const* fireBreath = victim->GetAuraEffect(GetSpellInfo()->Id, EFFECT_1, GetCaster()->GetGUID()))
-            flatMod += fireBreath->GetEstimatedAmount().value_or(fireBreath->GetAmount()) * (params->EmpowerLevel - 1) * 3;
-    }
+        AuraEffect const* fireBreath = victim->GetAuraEffect(GetSpellInfo()->Id, EFFECT_1, GetCaster()->GetGUID());
+        if (!fireBreath || !fireBreath->GetEstimatedAmount())
+            return;
 
-    void RemoveUnusedEffect(std::list<WorldObject*>& targets) const
-    {
-        targets.clear();
+        // The estimated tick holds the caster's modifiers already; the flat part is multiplied by them after this hook.
+        float modifiers = 1.0f;
+        if (Player* modOwner = GetCaster()->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetSpellInfo(), SpellModOp::HealingAndDamage, modifiers);
+        modifiers *= pctMod;
+        if (modifiers > 0.0f)
+            flatMod += int32(*fireBreath->GetEstimatedAmount() * (params->EmpowerLevel - 1) * 3 / modifiers);
     }
 
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_evo_fire_breath_damage::AddBonusUpfrontDamage);
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_fire_breath_damage::RemoveUnusedEffect, EFFECT_2, TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY);
     }
 };
 
@@ -1645,25 +1634,10 @@ class spell_evo_panacea : public SpellScript
 // 381773 - Permeating Chill
 class spell_evo_permeating_chill : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_EVOKER_PERMEATING_CHILL_TALENT });
-    }
-
-    bool CheckProc(ProcEventInfo& procInfo)
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& procInfo)
     {
         SpellInfo const* spellInfo = procInfo.GetSpellInfo();
-        if (!spellInfo)
-            return false;
-
-        if (!spellInfo->HasLabel(SPELL_LABEL_EVOKER_BLUE))
-            return false;
-
-        if (!procInfo.GetActor()->HasAura(SPELL_EVOKER_PERMEATING_CHILL_TALENT))
-            if (!spellInfo->IsAffected(SPELLFAMILY_EVOKER, { 0x40, 0, 0, 0 })) // disintegrate
-                return false;
-
-        return true;
+        return spellInfo && spellInfo->HasLabel(SPELL_LABEL_EVOKER_BLUE);
     }
 
     void Register() override
@@ -1720,6 +1694,47 @@ class spell_evo_ruby_embers : public SpellScript
     }
 };
 
+// 363534 - Rewind
+// Each tick heals an equal share of $s3% of the damage the ally took in the last $s2 seconds, "always at least" the spell power part.
+// The logs count a hit's absorbed part with it and leave out a hit that took no health.
+class spell_evo_rewind : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } }) && spellInfo->GetEffect(EFFECT_0).ApplyAuraPeriod;
+    }
+
+    // The extra initial tick comes on top of one for each period
+    uint32 GetTickCount() const
+    {
+        return GetSpellInfo()->GetMaxDuration() / GetEffectInfo(EFFECT_0).ApplyAuraPeriod + 1;
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& /*amount*/, bool& /*canBeRecalculated*/)
+    {
+        if (_damageTaken)
+            return;
+
+        _damageTaken = GetUnitOwner()->GetDamageTakenHistory().Sum(GameTime::Now(), Seconds(GetEffectInfo(EFFECT_1).CalcValueAsInt(GetCaster())));
+    }
+
+    void CalculateHealing(AuraEffect const* /*aurEff*/, Unit const* victim, int32& healing, int32& flatMod, float& /*pctMod*/) const
+    {
+        double const minimum = double(healing) + flatMod;
+        healing = int32(RewindRules::TickHeal(double(_damageTaken.value_or(0)), GetEffectInfo(EFFECT_2).CalcValue(GetCaster()), GetTickCount(), minimum));
+        flatMod = 0;
+        TC_LOG_DEBUG("spells.evoker", "Rewind 363534: {} took {} damage, tick {} (minimum {}) before the bonus outside a raid", victim->GetName(), _damageTaken.value_or(0), healing, minimum);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_evo_rewind::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_evo_rewind::CalculateHealing, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    Optional<uint64> _damageTaken;
+};
+
 // 357209 Fire Breath (Red)
 class spell_evo_scouring_flame : public SpellScript
 {
@@ -1734,16 +1749,9 @@ class spell_evo_scouring_flame : public SpellScript
             targets.clear();
     }
 
-    void CalcDispelCount(SpellEffIndex /*effIndex*/)
-    {
-        if (spell_evo_fire_breath::data const* params = std::any_cast<spell_evo_fire_breath::data>(&GetSpell()->m_customArg))
-            SetEffectValue(params->EmpowerLevel);
-    }
-
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_scouring_flame::HandleScouringFlame, EFFECT_3, TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY);
-        OnEffectHitTarget += SpellEffectFn(spell_evo_scouring_flame::CalcDispelCount, EFFECT_3, SPELL_EFFECT_DISPEL);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_scouring_flame::HandleScouringFlame, EFFECT_5, TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY);
     }
 };
 
@@ -1959,7 +1967,6 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_azure_strike);
     RegisterSpellScript(spell_evo_blessing_of_the_bronze);
     RegisterSpellScript(spell_evo_burnout);
-    RegisterSpellScript(spell_evo_call_of_ysera);
     RegisterSpellScript(spell_evo_causality_disintegrate);
     RegisterSpellScript(spell_evo_causality_pyre);
     RegisterSpellScript(spell_evo_charged_blast);
@@ -1997,6 +2004,7 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_permeating_chill);
     RegisterSpellScript(spell_evo_pyre);
     RegisterSpellScript(spell_evo_ruby_embers);
+    RegisterSpellScript(spell_evo_rewind);
     RegisterSpellScript(spell_evo_scouring_flame);
     RegisterSpellScript(spell_evo_snapfire);
     RegisterSpellScript(spell_evo_snapfire_bonus_damage);

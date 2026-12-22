@@ -174,6 +174,11 @@ int64 BotRotationMgr::BotFactOf(Player* bot, BotRotationDsl::BotFact fact) const
     return 0;
 }
 
+int64 BotRotationMgr::ElementFactOf(Player* bot, Unit* unit, BotRotationDsl::ElementFact fact) const
+{
+    return fact == BotRotationDsl::ElementFact::Distance && bot && unit ? int64(bot->GetDistance(unit)) : 0;
+}
+
 // The `TargetSource` seam for `untaunted_enemy(range)`, so the gate body reaches
 // the same peel scan `TargetKind::Untaunted` resolves through.
 Unit* BotRotationMgr::PeelTargetFiltered(Player* bot, float range) const
@@ -203,14 +208,32 @@ namespace
 
 namespace BotRotationDetail
 {
-    // The interrupt window of \a bot for \a caster's cast: the whole cast while the bot holds the instance controller's
-    // kick order on it (the order keeps every other kicker off the cast, so the kick does not wait for the rank window's
-    // last moments, in which a hazard or a knockback can carry the kicker out of reach), else the rank window.
+    constexpr uint32 BOT_KICK_REACTION_MS = 250;
+
+    // The interrupt window of \a bot for \a caster's cast: while the bot holds the instance controller's kick order on it
+    // (the order keeps every other kicker off the cast), the cast past its hold (`BotKickPlan::KickHoldMs`), which ends long
+    // before the rank window's last moments, in which a hazard or a knockback can carry the kicker out of reach; else the
+    // rank window.
     int64 KickWindowFor(Player* bot, Unit* caster, uint8& rank, bool& scheduled)
     {
         int64 const window = InterruptWindowMs(bot, rank, scheduled);
         if (caster && sBotRotationMgr->AssignedKickCaster(bot) == caster)
+        {
+            for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+                if (Spell const* const spell = caster->GetCurrentSpell(CurrentSpellTypes(i)))
+                    if (spell->m_spellInfo && spell->m_spellInfo->CanBeInterrupted(bot, caster))
+                    {
+                        uint32 const castMs = uint32(std::max<int32>(0, spell->GetCastTime()));
+                        // An order given in the middle of a cast is carried out after the time a player takes to read it.
+                        uint32 const age = sBotRotationMgr->KickOrderAgeMs(bot, caster);
+                        if (age && age < BOT_KICK_REACTION_MS)
+                            return 0;
+                        uint32 const hold = BotKickPlan::KickHoldMs(castMs, spell->getState() == SPELL_STATE_CHANNELING, bot->isMoving());
+                        if (hold)
+                            return int64(castMs - hold);
+                    }
             return std::numeric_limits<int32>::max();
+        }
         return window;
     }
 

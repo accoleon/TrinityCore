@@ -1,0 +1,1511 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotGateOrders.h"
+#include "BotCarryOrders.h"
+#include "BotCrossOrders.h"
+#include "BotDungeonMgrInternal.h"
+#include "BotDungeonPrepRules.h"
+#include "BotGateRules.h"
+#include "BotHoldOrders.h"
+#include "BotOfferingOrders.h"
+#include "BotGatherCapacity.h"
+#include "BotKeystoneOrders.h"
+#include "BotOrderEmit.h"
+#include "BotPatrolOrders.h"
+#include "BotPrepOrders.h"
+#include "BotPullerOrders.h"
+#include "BotWayOrders.h"
+#include "BotWayRules.h"
+#include "ConditionMgr.h"
+#include <shared_mutex>
+
+namespace
+{
+    using BotGateRules::Part;
+    using BotGateRules::Stall;
+    using BotGateRules::Stand;
+    using BotGateRules::UseEnd;
+    using BotOrder::GateStep;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+
+    // How close the puller stands to a spawn before a member uses it, how long a gate may hold its step, and the failed
+    // uses after which a spawn is given up.
+    constexpr float GATE_ARRIVE_YARDS = 8.0f;
+    constexpr uint32 GATE_MAX_MS = 900000;
+    constexpr uint32 GATE_SETTLE_MS = 3500;   // a click's cast (Den of Nalorakk's Placing Offering, 2 s) ends before the next use
+    // A spawn the puller gets no nearer than a yard to in this long (the approach to a use link ended without a crossing,
+    // or the walk cannot reach it) is given up, so the march never walks at an unreachable target for ever.
+    constexpr uint32 GATE_STALL_MS = 120000;
+    constexpr uint32 GATE_MAX_FAILS = 5;
+    // A spawn given up is open again after the first time, longer by it with each time it was given up, and at most after the second.
+    constexpr uint32 GATE_ASIDE_MS = 30000;
+    constexpr uint32 GATE_ASIDE_MAX_MS = 180000;
+    // How often a gate given up is looked at for an unused spawn.
+    constexpr uint32 GATE_LOOK_MS = 10000;
+    // The gate's clocks run while the gate leads the walk. A gap this long between two evaluations (the party fought, or
+    // the route's pull came first) moves the clocks on by the gap; a gap of the second length also drops the chosen
+    // spawn, so the next is chosen from where the party stands now.
+    constexpr uint32 GATE_GAP_MS = 2000;
+    constexpr uint32 GATE_REPICK_GAP_MS = 15000;
+    // A held use: a member sent walking to the spawn holds its feet for the walk and is not asked again for this long, so
+    // the members already in reach start their channels meanwhile.
+    constexpr uint32 GATE_HELD_WALK_MS = 3000;
+    constexpr uint32 GATE_MOVE_MS = 2000;     // the puller's walk is issued again after this
+    constexpr uint32 GATE_TRY_MS = 250;
+    /// An order no longer asked for this long is closed; a closed record stays on the board this long.
+    constexpr uint32 ASK_GAP_MS = 5000;
+    constexpr uint32 KEEP_MS = 60000;
+
+    // The errands: shared out this often; the way off the party's own during the route's pulls (the +24 reference's Berry Bush
+    // is 18 yd off its way to the first gather); a use that calls a creature only this near the puller, and the healer
+    // gathers only this near it; the time a use itself may take; a wait with nothing to use before the gate is given up.
+    constexpr uint32 GATE_SHARE_MS = 500;
+    constexpr float GATE_ROUTE_DETOUR_YD = 40.0f;
+    constexpr float GATE_WAKES_YD = 60.0f;
+    // The way to a guarded spawn and back from a party that near.
+    constexpr float GATE_GUARD_DETOUR_YD = 2.0f * GATE_WAKES_YD;
+    constexpr uint32 GATE_ERRAND_USE_MS = 15000;
+    // The seconds a use that calls a creature takes before the creature comes (the Berry Bush's cast).
+    constexpr double GATE_CALL_USE_SEC = 3.0;
+    // A guard stands or comes down within this of its spawn (the Berry Bush's perch is 25 yd off); its control is up this long
+    // after it was asked (the walk from the draw's reach and the guard's own way), and outlasts the use by the second time.
+    constexpr float GATE_GUARD_YD = 40.0f;
+    constexpr uint32 GATE_GUARD_BOUND_MS = 20000;
+    constexpr uint32 GATE_GUARD_LEAVE_MS = 5000;
+    constexpr uint32 GATE_WAIT_MS = 60000;
+    constexpr uint32 GATE_ERRAND_WALK_MS = 3000;
+    constexpr float GATE_CLICK_YARDS = 2.0f;
+
+    /// Whether \a member's own cast, channel or aura (Bladestorm) refuses its other casts now: a click made meanwhile fails.
+    bool HeldByOwnSpell(Player const* member)
+    {
+        return member->HasUnitState(UNIT_STATE_CASTING) || member->HasAuraType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES);
+    }
+
+    constexpr uint64 SPAWN_ID_MASK = 0xFFFFFFFFFFFFFFull;
+
+    std::shared_mutex GatesLock;
+    std::map<uint32, std::vector<BotGateOrders::Gate>> GatesByMap;   // guarded by GatesLock
+
+    /// The gate of \a gates whose boss \a step kills, or null.
+    BotGateOrders::Gate const* GateOf(std::vector<BotGateOrders::Gate> const& gates, BotGuideStep const& step)
+    {
+        if (gates.empty())
+            return nullptr;
+        std::vector<uint32> const entries = step.NpcEntries();
+        for (BotGateOrders::Gate const& gate : gates)
+            if (gate.BossEntry == step.NpcId || std::find(entries.begin(), entries.end(), gate.BossEntry) != entries.end())
+                return &gate;
+        return nullptr;
+    }
+
+    /// The channelled click spell of a gate's creature use, 0 for none. A channelled use is held: every member that does not
+    /// heal keeps a channel up at the same spawn until the world state is reached (a ritual many players feed at once), where
+    /// any other use is spent by one member.
+    uint32 HeldClickSpell(BotGateOrders::GateUse const& use)
+    {
+        if (use.UseType != 2)
+            return 0;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(use.Entry))
+            if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE))
+                if (spell->IsChanneled())
+                    return info.spellId;
+        return 0;
+    }
+
+    /// Whether the spawn of an executed use is spent: gone, or no longer to be clicked.
+    bool SpawnSpent(Map* map, uint64 key)
+    {
+        if ((key >> 56) == 2)
+        {
+            Creature const* const live = map->GetCreatureBySpawnId(key & SPAWN_ID_MASK);
+            return !live || !live->IsAlive() || !live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        }
+        GameObject const* const live = map->GetGameObjectBySpawnId(key & SPAWN_ID_MASK);
+        return !live || !live->isSpawned() || live->HasFlag(GO_FLAG_NOT_SELECTABLE);
+    }
+
+    char const* UseTypeName(uint8 useType)
+    {
+        return useType == 1 ? "gameobject" : "creature";
+    }
+}
+
+// ---- the table --------------------------------------------------------------------------------------------------------
+
+uint32 BotGateOrders::LoadTable()
+{
+    std::map<uint32, std::vector<Gate>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_GATES)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const boss = fields[1].GetUInt32();
+            std::string const type = fields[2].GetString();
+            GateUse use;
+            use.UseType = type == "gameobject" ? 1 : type == "creature" ? 2 : 0;
+            use.Entry = fields[3].GetUInt32();
+            use.HasGossip = !fields[4].IsNull() && !fields[5].IsNull();
+            use.GossipMenu = fields[4].IsNull() ? 0 : fields[4].GetUInt32();
+            use.GossipOption = fields[5].IsNull() ? 0 : fields[5].GetUInt32();
+            if (!use.UseType || !use.Entry)
+                continue;
+
+            std::vector<Gate>& gates = fresh[mapId];
+            auto it = std::find_if(gates.begin(), gates.end(), [boss](Gate const& gate) { return gate.BossEntry == boss; });
+            if (it == gates.end())
+            {
+                Gate gate;
+                gate.BossEntry = boss;
+                gate.WsId = fields[6].GetUInt32();
+                gate.WsValue = fields[7].GetInt32();
+                gates.push_back(std::move(gate));
+                it = gates.end() - 1;
+            }
+            it->Uses.push_back(use);
+            ++rows;
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_GATE_STAGES)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const boss = fields[1].GetUInt32();
+            uint8 const useType = fields[2].GetString() == "gameobject" ? 1 : 2;
+            uint32 const entry = fields[3].GetUInt32();
+            auto const gates = fresh.find(fields[0].GetUInt32());
+            if (gates == fresh.end())
+                continue;
+            for (Gate& gate : gates->second)
+                for (GateUse& use : gate.Uses)
+                    if (gate.BossEntry == boss && use.UseType == useType && use.Entry == entry)
+                    {
+                        use.Part = fields[4].GetString() == "gathers" ? Part::Gathers : Part::Spends;
+                        use.PartWs = fields[5].GetUInt32();
+                        use.PartNeeded = fields[6].GetInt32();
+                        use.Wakes = fields[7].GetUInt8() != 0;
+                        use.CallsEntry = fields[8].GetUInt32();
+                        use.GuardEntry = fields[9].GetUInt32();
+                    }
+        } while (result->NextRow());
+    }
+
+    std::unique_lock<std::shared_mutex> guard(GatesLock);
+    GatesByMap.swap(fresh);
+    return rows;
+}
+
+std::vector<BotGateOrders::Gate> BotGateOrders::GatesOf(uint32 mapId)
+{
+    std::shared_lock<std::shared_mutex> guard(GatesLock);
+    auto const it = GatesByMap.find(mapId);
+    return it == GatesByMap.end() ? std::vector<Gate>() : it->second;
+}
+
+std::vector<uint32> BotGateOrders::GateMaps()
+{
+    std::shared_lock<std::shared_mutex> guard(GatesLock);
+    std::vector<uint32> maps;
+    for (auto const& [mapId, gates] : GatesByMap)
+        maps.push_back(mapId);
+    return maps;
+}
+
+// ---- the lane's state and orders --------------------------------------------------------------------------------------
+
+BotGateOrders::Party& BotGateOrders::PartyOf(BotInstanceController& controller, Run const& run)
+{
+    return controller.GateState().Parties[run.Group];
+}
+
+BotGateOrders::Party const* BotGateOrders::FindParty(BotInstanceController& controller, Run const& run)
+{
+    std::map<ObjectGuid, Party> const& parties = controller.GateState().Parties;
+    auto const it = parties.find(run.Group);
+    return it == parties.end() ? nullptr : &it->second;
+}
+
+uint64 BotGateOrders::Issue(BotOrder::Board& board, Player* bot, Run const& run, GateStep step, Target const& target, uint32 spell, uint32 now)
+{
+    Order order;
+    order.Kind = OrderKind::Gate;
+    order.Bot = bot->GetGUID();
+    order.BotName = bot->GetName();
+    order.Party = run.Group;
+    order.TargetEntry = target.Spawn.Entry;
+    order.Spell = spell;
+    order.Gate.Step = step;
+    order.Gate.BossEntry = target.Of.BossEntry;
+    order.Gate.UseType = target.Spawn.Type;
+    order.Gate.SpawnKey = target.Spawn.Key;
+    order.Gate.X = target.Spawn.X;
+    order.Gate.Y = target.Spawn.Y;
+    order.Gate.Z = target.Spawn.Z;
+    order.Gate.WsId = target.Of.WsId;
+    order.Gate.AskedMs = now;
+    order.Gate.Staged = step == GateStep::Use && target.Of.Uses[target.Spawn.UseIdx].Part != Part::Any;
+    order.Gate.Alone = step == GateStep::Use && (!spell || order.Gate.Staged);
+    Order& issued = board.Issue(std::move(order), now);
+    board.SetState(issued, OrderState::Accepted, Reason::None, now);
+    return issued.Id;
+}
+
+void BotGateOrders::CloseWalk(BotOrder::Board& board, ObjectGuid party, OrderState state, Reason why, uint32 now)
+{
+    for (Order& order : board.Of(OrderKind::Gate))
+        if (order.Party == party && order.Gate.Step == GateStep::Walk && BotOrder::IsOpen(order.State))
+            board.SetState(order, state, why, now);
+}
+
+void BotGateOrders::CloseUses(BotOrder::Board& board, ObjectGuid party, Reason why, uint32 now)
+{
+    for (Order& order : board.Of(OrderKind::Gate))
+        if (order.Party == party && order.Gate.Step == GateStep::Use && BotOrder::IsUnfired(order.State))
+            board.SetState(order, OrderState::Cancelled, why, now);
+}
+
+void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
+{
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller.OrderBoard();
+
+    // The errands of the runs whose gate is short, during the route's pulls too.
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Run* const run = controller.FindRun(groupGuid);
+        if (!run || map->GetId() != run->MapId)
+            continue;
+        Player* const puller = ObjectAccessor::GetPlayer(map, run->Tank);
+        if (puller && puller->IsAlive() && !run->Wipe && !run->Ending)
+            TakeUpAgain(controller, puller, *run, now);
+        BotGuideStep const* const step = run->Guided ? sBotDungeonMgr->CurrentGuideStep(*run) : nullptr;
+        std::vector<Gate> const gates = GatesOf(run->MapId);
+        Gate const* const gate = step && step->Action == BotGuideAction::Kill ? GateOf(gates, *step) : nullptr;
+        if (!gate || !puller || !puller->IsAlive() || run->Wipe || run->Ending || BotKeystoneOrders::Starting(*run)
+            || !Pending(controller, puller, *run, *step))
+        {
+            CloseUses(board, run->Group, Reason::NeedGone, now);
+            continue;
+        }
+        Party& party = PartyOf(controller, *run);
+        if (party.ShareMs && getMSTimeDiff(party.ShareMs, now) < GATE_SHARE_MS)
+            continue;
+        if (party.BuiltBoss != gate->BossEntry)
+            BuildSpawns(party, *gate, puller, *run);
+        ShareErrands(controller, party, puller, *run, *gate, now, party.EvalMs && getMSTimeDiff(party.EvalMs, now) < GATE_GAP_MS);
+    }
+
+    for (Order& order : board.Of(OrderKind::Gate))
+    {
+        if (!BotOrder::IsOpen(order.State))
+            continue;
+        if (!controller.FindRun(order.Party))
+            board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
+        else if (order.State == OrderState::Fired)
+        {
+            Player const* const user = ObjectAccessor::GetPlayer(map, order.Bot);
+            bool channelling = order.Spell && user && user->HasAura(order.Spell);
+            bool const effect = WorldStateMgr::GetValue(int32(order.Gate.WsId), map) > order.Gate.WsBefore || SpawnSpent(map, order.Gate.SpawnKey);
+            // One member's channel has nothing left to give once the spawn is spent.
+            if (channelling && order.Gate.Alone && effect)
+            {
+                if (Player* const caster = ObjectAccessor::GetPlayer(map, order.Bot))
+                {
+                    caster->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                    caster->RemoveAurasDueToSpell(order.Spell);
+                }
+                channelling = false;
+            }
+            UseEnd const end = BotGateRules::UseEndOf(effect, channelling, getMSTimeDiff(order.StateMs, now), GATE_SETTLE_MS);
+            if (end == UseEnd::Landed)
+                board.SetState(order, OrderState::Landed, Reason::None, now);
+            else if (end == UseEnd::Missed)
+            {
+                board.SetState(order, OrderState::Missed, Reason::NoOutcome, now);
+                // A cast that broke spent nothing: the spawn is free again, after its last try later.
+                if (order.Gate.Staged)
+                {
+                    Party& party = PartyOf(controller, *controller.FindRun(order.Party));
+                    party.Spent.erase(order.Gate.SpawnKey);
+                    if (BotGateRules::GivesUpSpawn(false, ++party.Fails[order.Gate.SpawnKey], GATE_MAX_FAILS))
+                        SetAside(party, order.Gate.SpawnKey, now);
+                }
+            }
+        }
+        else if (order.Gate.Errand)
+        {
+            Player* const member = ObjectAccessor::GetPlayer(map, order.Bot);
+            BotGateRules::Loss const loss = member ? BotGateRules::LossOf(StateOf(controller, *controller.FindRun(order.Party), member))
+                : BotGateRules::Loss::NotOrdered;
+            if (loss != BotGateRules::Loss::None)
+                board.SetState(order, OrderState::Cancelled, loss == BotGateRules::Loss::Dead ? Reason::Dead
+                    : loss == BotGateRules::Loss::Controlled ? Reason::Stunned : Reason::Busy, now);
+            else if (getMSTimeDiff(order.Gate.AskedMs, now) > order.Gate.BoundMs)
+            {
+                board.SetState(order, OrderState::Expired, Reason::Deadline, now);
+                Party& party = PartyOf(controller, *controller.FindRun(order.Party));
+                // The members did not get there in time: the spawn itself can still be used, by the puller.
+                if (BotGateRules::GivesUpSpawn(false, ++party.ErrandFails[order.Gate.SpawnKey], GATE_MAX_FAILS))
+                    party.NoErrand.insert(order.Gate.SpawnKey);
+            }
+        }
+        else if (BotOrder::Diff(now, order.Gate.AskedMs) > int64(ASK_GAP_MS))
+            board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+    }
+    board.EraseIf([now](Order const& order)
+    {
+        return order.Kind == OrderKind::Gate && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
+    });
+    BotOrder::EmitChanges(board, map);
+}
+
+bool BotGateOrders::HeldAtUse(BotInstanceController& controller, Run const& run, Player const* member)
+{
+    Party const* const party = FindParty(controller, run);
+    if (!party)
+        return false;
+    auto const held = party->HeldUsers.find(member->GetGUID());
+    return held != party->HeldUsers.end() && member->HasAura(held->second);
+}
+
+uint64 BotGateOrders::ErrandOf(BotInstanceController& controller, Run const& run, Player const* member)
+{
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
+        if (order.Bot == member->GetGUID() && order.Party == run.Group && order.Gate.Errand && BotOrder::IsOpen(order.State))
+            return order.Gate.SpawnKey;
+    return 0;
+}
+
+bool BotGateOrders::OnErrand(BotInstanceController& controller, Run const& run, Player const* member)
+{
+    return ErrandOf(controller, run, member) != 0;
+}
+
+bool BotGateOrders::HoldsBot(Player const* bot)
+{
+    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return false;
+    for (Order const& order : std::as_const(controller->OrderBoard()).Of(OrderKind::Gate))
+        if (order.Bot == bot->GetGUID() && order.Gate.Alone && BotOrder::IsOpen(order.State)
+            && (order.State == OrderState::Fired ? bot->HasUnitState(UNIT_STATE_CASTING) : order.Gate.Errand))
+            return true;
+    return false;
+}
+
+// ---- the decision -----------------------------------------------------------------------------------------------------
+
+bool BotGateOrders::Pending(BotInstanceController& controller, Player* puller, Run const& run, BotGuideStep const& step)
+{
+    if (step.Action != BotGuideAction::Kill || !run.Guided || !puller->GetMap())
+        return false;
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    Gate const* const gate = GateOf(gates, step);
+    if (!gate)
+        return false;
+    Party const* const party = FindParty(controller, run);
+    return BotGateRules::StandOf(party && party->GaveUp.count(gate->BossEntry),
+        WorldStateMgr::GetValue(int32(gate->WsId), puller->GetMap()), gate->WsValue) == Stand::Short;
+}
+
+void BotGateOrders::BuildSpawns(Party& party, Gate const& gate, Player* puller, Run const& run)
+{
+    uint32 const mapId = run.MapId;
+    int32 const have = WorldStateMgr::GetValue(int32(gate.WsId), puller->GetMap());
+    party.BuiltBoss = gate.BossEntry;
+    party.LastWs = have;
+    party.Spawns.clear();
+    for (uint32 i = 0; i < gate.Uses.size(); ++i)
+    {
+        GateUse const& use = gate.Uses[i];
+        if (use.UseType == 2)
+        {
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+                if (data.id == use.Entry && data.mapId == mapId)
+                    party.Spawns.push_back({ (uint64(2) << 56) | spawnId, 2, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+        }
+        else
+        {
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+                if (data.id == use.Entry && data.mapId == mapId)
+                    party.Spawns.push_back({ (uint64(1) << 56) | spawnId, 1, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+        }
+    }
+    RunRow("gate", "open", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("world_state", gate.WsId)
+        .Int("value", have).Int("needed", gate.WsValue).UInt("spawns", party.Spawns.size()).Emit();
+}
+
+Creature* BotGateOrders::GuardOf(GateUse const& use, GateSpawn const& spawn, Map* map, Group const* group)
+{
+    if (!use.GuardEntry)
+        return nullptr;
+    for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+        if (creature && creature->GetEntry() == use.GuardEntry && creature->IsInWorld() && creature->IsAlive()
+            && creature->GetExactDist2d(spawn.X, spawn.Y) <= GATE_GUARD_YD && !BotDungeonMgr::FightsParty(creature, group))
+            return creature;
+    return nullptr;
+}
+
+void BotGateOrders::SetAside(Party& party, uint64 key, uint32 now)
+{
+    Party::Aside& aside = party.SetAside[key];
+    aside.SinceMs = now;
+    ++aside.Times;
+    party.Fails.erase(key);
+    if (party.Chosen == key)
+    {
+        party.Chosen = 0;
+        party.BestMs = 0;
+    }
+}
+
+bool BotGateOrders::IsAside(Party const& party, uint64 key, uint32 now)
+{
+    auto const aside = party.SetAside.find(key);
+    return aside != party.SetAside.end()
+        && getMSTimeDiff(aside->second.SinceMs, now) < BotGateRules::AsideMs(aside->second.Times, GATE_ASIDE_MS, GATE_ASIDE_MAX_MS);
+}
+
+uint32 BotGateOrders::OpenUnused(BotInstanceController& controller, Party& party, Run const& run, Gate const& gate, Map* map)
+{
+    party.SetAside.clear();
+    party.Fails.clear();
+    party.ErrandFails.clear();
+    party.NoErrand.clear();
+    // A creature that still offers its click was not used, whatever became of the cast.
+    std::erase_if(party.Spent, [map](uint64 key) { return (key >> 56) == 2 && !SpawnSpent(map, key); });
+    Wanted const wanted = WantedOf(controller, party, run, gate, map, false);
+    return uint32(std::count_if(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp)
+        { return !wanted.Taken.count(sp.Key) && wanted.Of(gate.Uses[sp.UseIdx].Part) && Usable(party, gate, sp, map); }));
+}
+
+void BotGateOrders::TakeUpAgain(BotInstanceController& controller, Player* puller, Run& run, uint32 now)
+{
+    Party const* const known = FindParty(controller, run);
+    if (!known || known->GaveUp.empty() || (known->LookMs && getMSTimeDiff(known->LookMs, now) < GATE_LOOK_MS) || puller->IsInCombat())
+        return;
+    Party& party = PartyOf(controller, run);
+    party.LookMs = now ? now : 1;
+    Map* const map = puller->GetMap();
+    for (Gate const& gate : GatesOf(run.MapId))
+    {
+        auto const gaveUp = party.GaveUp.find(gate.BossEntry);
+        if (gaveUp == party.GaveUp.end() || party.BuiltBoss != gate.BossEntry
+            || WorldStateMgr::GetValue(int32(gate.WsId), map) >= gate.WsValue)
+            continue;
+        uint32 const unused = OpenUnused(controller, party, run, gate, map);
+        if (!unused)
+            continue;
+        uint32 const order = gaveUp->second;
+        party.GaveUp.erase(gaveUp);
+        party.StartMs = party.EvalMs = party.WaitMs = 0;
+        if (run.Walk.GuideOrder > order)
+            sBotDungeonMgr->ReturnToGuideOrder(puller, run, order, "gate");
+        RunRow("gate", "again", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("unused", unused)
+            .Str("reason", "unused_spawn").Emit();
+        return;
+    }
+}
+
+bool BotGateOrders::Usable(Party const& party, Gate const& gate, GateSpawn const& sp, Map* map)
+{
+    if (party.Spent.count(sp.Key) || IsAside(party, sp.Key, getMSTime()))
+        return false;
+    if (sp.Type != 2)
+        return true;
+    // A use in a manual spawn group the instance script has not spawned yet (Den of Nalorakk's Food Offering urns appear with
+    // the first offering) is not a candidate.
+    if (SpawnGroupTemplateData const* group = sObjectMgr->GetSpawnGroupData(SPAWN_TYPE_CREATURE, sp.Key & SPAWN_ID_MASK))
+        if ((group->flags & SPAWNGROUP_FLAG_MANUAL_SPAWN) && !(group->flags & SPAWNGROUP_FLAG_SYSTEM) && !map->IsSpawnGroupActive(group->groupId))
+            return false;
+    Creature const* const live = map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK);
+    if (!live)
+        return gate.Uses[sp.UseIdx].Part == Part::Any || !map->IsGridLoaded(sp.X, sp.Y);
+    // A spellclick use that has lost its spellclick flag is spent (Den of Nalorakk's Salmon Pool gives its offering once): a
+    // held use would otherwise keep the gate on it until the stall clock gives it up.
+    return live->IsAlive() && (gate.Uses[sp.UseIdx].HasGossip || live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK));
+}
+
+BotGateOrders::Wanted BotGateOrders::WantedOf(BotInstanceController& controller, Party const& party, Run const& run, Gate const& gate,
+    Map* map, bool chosen)
+{
+    Wanted wanted;
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
+        if (order.Party == run.Group && order.Gate.Step == GateStep::Use && order.Gate.Alone && BotOrder::IsOpen(order.State))
+            wanted.Taken.insert(order.Gate.SpawnKey);
+    for (Part const part : { Part::Gathers, Part::Spends })
+    {
+        GateUse const* stage = nullptr;
+        uint32 open = 0, spent = 0;
+        for (GateSpawn const& sp : party.Spawns)
+        {
+            if (gate.Uses[sp.UseIdx].Part != part)
+                continue;
+            stage = &gate.Uses[sp.UseIdx];
+            if (wanted.Taken.count(sp.Key) || (chosen && sp.Key == party.Chosen))
+                ++open;
+            else if (part == Part::Spends && !Usable(party, gate, sp, map)
+                && (party.Spent.count(sp.Key) || !map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK) || SpawnSpent(map, sp.Key)))
+            {
+                // An urn that never stood is not a used one.
+                SpawnGroupTemplateData const* const group = sObjectMgr->GetSpawnGroupData(SPAWN_TYPE_CREATURE, sp.Key & SPAWN_ID_MASK);
+                if (!group || !(group->flags & SPAWNGROUP_FLAG_MANUAL_SPAWN) || map->IsSpawnGroupActive(group->groupId))
+                    ++spent;
+            }
+        }
+        if (stage)
+            (part == Part::Gathers ? wanted.Gathers : wanted.Spends) = BotGateRules::SpawnsWanted(part,
+                WorldStateMgr::GetValue(int32(stage->PartWs), map), stage->PartNeeded, spent, open);
+    }
+    return wanted;
+}
+
+bool BotGateOrders::GathersPack(BotInstanceController& controller, Player* puller, Run const& run, uint32 bossEntry)
+{
+    Party const* const party = FindParty(controller, run);
+    Map* const map = puller->GetMap();
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    auto const gate = std::find_if(gates.begin(), gates.end(), [bossEntry](Gate const& of) { return of.BossEntry == bossEntry; });
+    if (gate == gates.end() || !party || party->BuiltBoss != bossEntry || std::none_of(gate->Uses.begin(), gate->Uses.end(),
+        [](GateUse const& use) { return use.Part == Part::Gathers; })
+        || BotGateRules::StandOf(party->GaveUp.count(bossEntry), WorldStateMgr::GetValue(int32(gate->WsId), map), gate->WsValue) != Stand::Short)
+        return false;
+    Wanted const wanted = WantedOf(controller, *party, run, *gate, map, false);
+    std::vector<BotDungeonRoute::Threat> const threats = BotOfferingOrders::Threats(puller, run, nullptr, false);
+    uint32 clear = 0, beside = 0;
+    for (GateSpawn const& sp : party->Spawns)
+    {
+        if (gate->Uses[sp.UseIdx].Part != Part::Gathers || wanted.Taken.count(sp.Key) || !Usable(*party, *gate, sp, map))
+            continue;
+        bool const wakes = BotDungeonRoute::ApproachCost(puller->GetPositionX(), puller->GetPositionY(), sp.X, sp.Y, threats) != 0;
+        bool carried = false;
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && !creature->IsCritter()
+                && creature->GetExactDist2d(sp.X, sp.Y) <= AggroRadius(creature, puller) && IsFightableHostile(puller, creature))
+                carried = carried || BotCarryOrders::IntoOf(run, creature) == bossEntry;
+        clear += wakes ? 0 : 1;
+        beside += carried ? 1 : 0;
+    }
+    return BotGateRules::GathersPack(wanted.Gathers, clear, beside);
+}
+
+bool BotGateOrders::FightsAhead(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
+{
+    Map* const map = puller->GetMap();
+    Wanted const wanted = WantedOf(controller, party, run, gate, map, false);
+    std::vector<GateSpawn const*> open;
+    for (GateSpawn const& sp : party.Spawns)
+        if (gate.Uses[sp.UseIdx].Part == Part::Gathers && !wanted.Taken.count(sp.Key) && Usable(party, gate, sp, map))
+            open.push_back(&sp);
+    // A spawn whose way wakes a creature needs a fight as one a creature stands at does.
+    std::vector<BotDungeonRoute::Threat> const threats = BotOfferingOrders::Threats(puller, run, nullptr, false);
+    std::vector<BotGateRules::Wakes> const wakes = BotOfferingOrders::WakesOf(puller, run, BotPullerOrders::RunRoute(puller, run), open);
+    uint32 free = 0, carried = 0, fought = 0;
+    for (std::size_t i = 0; i < open.size(); ++i)
+        ++(wakes[i] == BotGateRules::Wakes::Carried ? carried : wakes[i] == BotGateRules::Wakes::OffRoute
+            || BotDungeonRoute::ApproachCost(puller->GetPositionX(), puller->GetPositionY(), open[i]->X, open[i]->Y, threats) ? fought : free);
+    return fought && BotGateRules::FightAhead(wanted.Gathers, free, carried);
+}
+
+std::vector<Position> BotGateOrders::PullsLeft(BotInstanceController& controller, Player* puller, Run& run, Gate const& gate)
+{
+    std::vector<Position> left;
+    BotDungeonRoute::Route const* const route = BotPullerOrders::RunRoute(puller, run);
+    if (!route || !run.Guide)
+        return left;
+    std::vector<std::vector<Creature*>> creatures;
+    std::vector<std::size_t> const pending = BotPullerOrders::PendingRoutePulls(controller, puller, run, *route, creatures);
+    for (std::size_t k = 0; k < pending.size(); ++k)
+    {
+        BotDungeonRoute::Pull const& pull = route->Pulls[pending[k]];
+        if (pull.Added || pull.BossEntry != gate.BossEntry || BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) == gate.BossEntry || creatures[k].empty())
+            continue;
+        auto const nearest = std::min_element(creatures[k].begin(), creatures[k].end(), [puller](Creature const* a, Creature const* b)
+            { return puller->GetExactDist2d(a) < puller->GetExactDist2d(b); });
+        left.push_back((*nearest)->GetPosition());
+    }
+    return left;
+}
+
+bool BotGateOrders::FreeForUse(Run const& run, Player const* member)
+{
+    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty(), !member->getAttackers().empty());
+}
+
+BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controller, Run const& run, Player* member)
+{
+    BotGateRules::MemberState state;
+    state.RealPlayer = BotIds::IsRealPlayer(member) || !controller.HasMember(member->GetGUID());
+    state.Alive = member->IsAlive();
+    state.Fighting = !FreeForUse(run, member);
+    state.Controlled = member->HasUnitState(UNIT_STATE_LOST_CONTROL);
+    state.Busy = BotCrossOrders::IsCrossing(member) || member->GetVehicle()
+        || (run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID());
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Boon))
+        if (order.Bot == member->GetGUID() && BotOrder::IsOpen(order.State))
+            state.Busy = true;
+    return state;
+}
+
+void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party, Player* puller, Run& run, Gate const& gate, uint32 now, bool leads)
+{
+    party.ShareMs = now ? now : 1;
+    if (std::none_of(gate.Uses.begin(), gate.Uses.end(), [](GateUse const& use) { return use.Part != Part::Any; }))
+        return;
+    BotOrder::Board& board = controller.OrderBoard();
+    Map* const map = puller->GetMap();
+    Group* const group = puller->GetGroup();
+    if (!group)
+        return;
+
+    // A guard is held or fought with the pack, by its own rule below: the way to its spawn is judged without it.
+    std::set<ObjectGuid> guards;
+    for (GateSpawn const& sp : party.Spawns)
+        if (Creature const* const guard = GuardOf(gate.Uses[sp.UseIdx], sp, map, group))
+            guards.insert(guard->GetGUID());
+    std::optional<std::vector<BotDungeonRoute::Threat>> known;
+    auto const threats = [&]() -> std::vector<BotDungeonRoute::Threat> const&
+    {
+        if (!known)
+            known = BotOfferingOrders::Threats(puller, run, nullptr, false, guards);
+        return *known;
+    };
+
+    // Between the route's pulls and while a gather is drawn; not in the fight itself.
+    bool const pullerFights = BotPrepOrders::FightsForErrand(run, puller);
+    // The pack carried into the gate's boss is on its way: the uses left are spent while the puller holds it.
+    bool const carries = run.Carry.Opening.count(gate.BossEntry) != 0;
+    bool const drawing = run.Chain.ChainGathering;
+    std::vector<Position> const pullsLeft = carries ? std::vector<Position>() : PullsLeft(controller, puller, run, gate);
+    bool const walked = leads;
+    leads = BotGateRules::GateLeads(walked, pullsLeft.size()) || carries;
+    // The route's pull has taken the puller from the spawn it walked to: that one is the members' too.
+    if (!walked && now >= party.SettleMs)
+    {
+        party.Chosen = 0;
+        party.BestMs = 0;
+    }
+
+    // The rally point: the spending spawns while the gate leads, the gather's stand or the puller while the route does, and the
+    // next pull of the route while the party walks to it.
+    float rallyX = puller->GetPositionX(), rallyY = puller->GetPositionY();
+    std::optional<std::pair<float, float>> const spendsAt = SpendsAt(party, gate);
+    if (leads)
+    {
+        if (spendsAt)
+        {
+            rallyX = spendsAt->first;
+            rallyY = spendsAt->second;
+        }
+    }
+    else if (drawing && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
+    {
+        rallyX = run.Chain.StandPos.GetPositionX();
+        rallyY = run.Chain.StandPos.GetPositionY();
+    }
+    else if (walked && !drawing && !pullerFights)
+    {
+        rallyX = pullsLeft.front().GetPositionX();
+        rallyY = pullsLeft.front().GetPositionY();
+    }
+
+    // The route's gather is drawn or fought: a member that is not as good as at its spawn turns back.
+    if (!leads && (drawing || pullerFights))
+        for (Order& order : board.Of(OrderKind::Gate))
+            if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
+                if (Player* const member = ObjectAccessor::GetPlayer(map, order.Bot))
+                {
+                    BotGateRules::Site site;
+                    site.X = order.Gate.X;
+                    site.Y = order.Gate.Y;
+                    float const detourYd = BotGateRules::DetourOf(member->GetPositionX(), member->GetPositionY(), site, rallyX, rallyY);
+                    float const leftYd = member->GetExactDist2d(order.Gate.X, order.Gate.Y);
+                    if (!BotGateRules::TurnsBack(drawing, pullerFights, detourYd, GATE_ROUTE_DETOUR_YD, leftYd, GATE_ARRIVE_YARDS))
+                        continue;
+                    board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+                    if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
+                        ai->ReleaseMove(MoveOwner::Run, "dungeon_gate_errand");
+                    RunRow("gate", "turned_back", member, run.Group, run.InstanceId).UInt("boss", gate.BossEntry)
+                        .UInt("spawn", order.Gate.SpawnKey & SPAWN_ID_MASK).Real("yd", leftYd).Real("detour_yd", detourYd)
+                        .Real("puller_yd", member->GetExactDist2d(puller)).Bool("drawing", drawing).Emit();
+                }
+
+    // An errand whose way wakes a creature by now (a patrol) ends before the member gets there. It is asked without the margin
+    // the errand was given with: a way that only just clears a creature would end and be given again every other tick. A member the
+    // way lane walks (`BotWayOrders`) is led round what the straight line from its place crosses, so it is not asked meanwhile.
+    for (Order& order : board.Of(OrderKind::Gate))
+        if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
+            if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot))
+                if (BotDungeonRoute::ApproachCost(member->GetPositionX(), member->GetPositionY(), order.Gate.X, order.Gate.Y,
+                    BotGateRules::Without(threats(), BotWayRules::MARGIN_YD)))
+                    board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
+
+    if (pullerFights && !drawing && !carries)
+        return;
+    // The puller draws that pack and uses nothing: the spawn it chose before is the members' too.
+    if (carries)
+    {
+        party.Chosen = 0;
+        party.BestMs = 0;
+    }
+    Wanted wanted = WantedOf(controller, party, run, gate, map, true);
+    if (leads && !carries && wanted.Spends && FightsAhead(controller, party, puller, run, gate))
+        wanted.Spends = 0;
+    if (!wanted.Gathers && !wanted.Spends)
+        return;
+
+    std::vector<uint32> forms;
+    if (run.Gates.BoonLacking || run.Gates.BoonActive)
+        forms.push_back(run.Gates.BoonPick.FormSpell);
+    std::vector<Player*> members;
+    std::vector<BotGateRules::Helper> helpers;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member == puller || !member->IsInWorld() || member->GetMap() != map || OnErrand(controller, run, member)
+            || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None
+            || HeldByOwnSpell(member))
+            continue;
+        bool const healer = sBotRotationMgr->IsPartyHealer(member);
+        if (healer && pullerFights)
+            continue;
+        members.push_back(member);
+        helpers.push_back({ member->GetPositionX(), member->GetPositionY(),
+            uint8(healer ? 2 : !forms.empty() && forms.front() && member->HasSpell(forms.front()) ? 1 : 0) });
+    }
+    if (helpers.empty())
+        return;
+
+    // A guard is held by the member that uses its spawn: one of the free ones.
+    std::set<ObjectGuid> notFree;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && std::find(members.begin(), members.end(), member) == members.end())
+            notFree.insert(member->GetGUID());
+
+    struct Hold { Creature* Guard = nullptr; BotHoldOrders::Choice Who; uint32 NeedMs = 0; };
+    std::vector<Hold> holds;
+    std::vector<GateSpawn const*> spawns;
+    std::vector<BotGateRules::Site> sites;
+    for (GateSpawn const& sp : party.Spawns)
+    {
+        GateUse const& use = gate.Uses[sp.UseIdx];
+        if (use.Part == Part::Any || sp.Key == party.Chosen || party.NoErrand.count(sp.Key) || wanted.Taken.count(sp.Key) || !wanted.Of(use.Part) || !Usable(party, gate, sp, map))
+            continue;
+        float const pullerYd = std::hypot(sp.X - puller->GetPositionX(), sp.Y - puller->GetPositionY());
+        if (use.Wakes && std::min(pullerYd, std::hypot(sp.X - rallyX, sp.Y - rallyY)) > GATE_WAKES_YD)
+            continue;
+        Hold hold;
+        Creature* const guard = hold.Guard = GuardOf(use, sp, map, group);
+        std::optional<BotHoldOrders::Choice> who;
+        bool held = false;
+        if (hold.Guard)
+        {
+            hold.NeedMs = BotGateRules::GuardHoldMs(hold.Guard->GetExactDist2d(sp.X, sp.Y), puller->GetSpeed(MOVE_RUN),
+                uint32(GATE_CALL_USE_SEC * 1000.0), GATE_GUARD_LEAVE_MS);
+            held = BotHoldOrders::StandOf(controller, run, hold.Guard, hold.NeedMs) == BotHoldRules::Stand::Held;
+            if (!held)
+                who = BotHoldOrders::Choose(controller, run, hold.Guard, hold.NeedMs, GATE_GUARD_BOUND_MS, notFree, now);
+            if (who)
+                hold.Who = *who;
+            else
+                hold.Guard = nullptr;
+        }
+        // The creature that joins the fight with this use: the one it calls, or a guard nobody can hold.
+        uint32 const joins = use.CallsEntry ? use.CallsEntry : guard && !who && !held ? use.GuardEntry : 0;
+        // A use that calls a creature follows the projection: the fight under way or being drawn, with that creature in it, is one
+        // the party lives through at the health and healing it has now.
+        bool fits = leads;
+        if (joins && !leads)
+        {
+            float toYd = std::numeric_limits<float>::max();
+            for (BotGateRules::Helper const& helper : helpers)
+                toYd = std::min(toYd, float(std::hypot(sp.X - helper.X, sp.Y - helper.Y)));
+            double const arriveSec = BotGateRules::CalledArriveSec(toYd, GATE_CALL_USE_SEC, std::hypot(sp.X - rallyX, sp.Y - rallyY), puller->GetSpeed(MOVE_RUN));
+            double killSec = -1.0, survSec = -1.0;
+            fits = BotGatherCapacity::FitsCalled(controller, puller, run, joins, arriveSec, now, killSec, survSec);
+            if (party.CallFits != int8(fits))
+            {
+                party.CallFits = int8(fits);
+                RunRow("gate", "called", puller, run.Group, run.InstanceId).Str("result", fits ? "fits" : "waits").UInt("use_entry", sp.Entry)
+                    .UInt("spawn", sp.Key & SPAWN_ID_MASK).UInt("calls_entry", joins).Real("arrive_s", arriveSec).Real("proj_kill_s", killSec)
+                    .Real("proj_survival_s", survSec).Bool("drawing", run.Chain.ChainGathering).Real("puller_yd", pullerYd).Emit();
+            }
+        }
+        if (!BotGateRules::CallsNow(use.CallsEntry != 0, leads, fits)
+            || BotGateRules::GuardStepOf(guard != nullptr, held, who.has_value(), leads, fits) == BotGateRules::GuardStep::Wait)
+            continue;
+        BotGateRules::Site site;
+        site.MaxDetourYd = leads ? 0.0f : BotGateRules::DetourBound(run.Chain.ChainGathering, guard != nullptr, GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD);
+        site.X = sp.X;
+        site.Y = sp.Y;
+        site.Of = use.Part;
+        for (BotGateRules::Helper const& helper : helpers)
+            site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
+                && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
+                && !BotDungeonRoute::ApproachCost(helper.X, helper.Y, sp.X, sp.Y, threats())
+                && (!BotDungeonRoute::ApproachCost(sp.X, sp.Y, rallyX, rallyY, threats())
+                    || !BotDungeonRoute::ApproachCost(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats())));
+        if (hold.Guard)
+            for (std::size_t h = 0; h < members.size(); ++h)
+                if (members[h]->GetGUID() != hold.Who.Member)
+                    site.Clear[h] = false;
+        spawns.push_back(&sp);
+        sites.push_back(std::move(site));
+        holds.push_back(std::move(hold));
+    }
+    // The member that can hold a guard goes to that spawn and to no other.
+    for (std::size_t i = 0; i < sites.size(); ++i)
+        if (holds[i].Guard)
+            for (std::size_t h = 0; h < members.size(); ++h)
+                if (sites[i].Clear[h])
+                    for (std::size_t j = 0; j < sites.size(); ++j)
+                        if (j != i && !holds[j].Guard)
+                            sites[j].Clear[h] = false;
+
+    // An errand is walked: a member goes to no spawn it reaches only over a link, but crosses with its party first.
+    std::vector<BotGateRules::Errand> errands;
+    for (bool settled = false; !settled;)
+    {
+        settled = true;
+        errands = BotGateRules::ShareOut(helpers, sites, rallyX, rallyY, wanted.Gathers, wanted.Spends, leads ? 0.0f : GATE_ROUTE_DETOUR_YD);
+        for (BotGateRules::Errand const& errand : errands)
+            if (GateSpawn const& sp = *spawns[errand.Site]; BotCrossOrders::NeedsLink(members[errand.Helper], sp.X, sp.Y, sp.Z))
+            {
+                sites[errand.Site].Clear[errand.Helper] = false;
+                settled = false;
+            }
+    }
+    for (BotGateRules::Errand const& errand : errands)
+    {
+        Player* const member = members[errand.Helper];
+        GateSpawn const& sp = *spawns[errand.Site];
+        float const yd = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
+        Target target;
+        target.Of = gate;
+        target.Spawn = sp;
+        if (Order* const order = board.Find(Issue(board, member, run, GateStep::Use, target, HeldClickSpell(gate.Uses[sp.UseIdx]), now)))
+        {
+            order->Gate.Errand = true;
+            order->Gate.Held = holds[errand.Site].Guard != nullptr;
+            order->Gate.BoundMs = BotGateRules::ErrandBoundMs(yd, member->GetSpeed(MOVE_RUN), GATE_ERRAND_USE_MS)
+                + (order->Gate.Held ? GATE_GUARD_BOUND_MS : 0);
+            run.Gates.Away[member->GetGUID()] = now;
+        }
+        if (Hold const& hold = holds[errand.Site]; hold.Guard)
+            BotHoldOrders::Issue(controller, run, hold.Who, hold.Guard, hold.NeedMs, GATE_GUARD_BOUND_MS, sp.X, sp.Y, sp.Z, "gate", now);
+        RunRow("gate", "errand", member, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("use_entry", sp.Entry)
+            .UInt("spawn", sp.Key & SPAWN_ID_MASK).Real("yd", yd).Real("detour_yd", errand.DetourYd).Bool("leads", leads)
+            .Real("puller_yd", member->GetExactDist2d(puller)).UInt("gathers_left", wanted.Gathers).UInt("spends_left", wanted.Spends)
+            .UInt("hold_spell", holds[errand.Site].Guard ? holds[errand.Site].Who.Spell : 0).Emit();
+    }
+}
+
+std::optional<std::pair<float, float>> BotGateOrders::SpendsAt(Party const& party, Gate const& gate)
+{
+    float x = 0.0f, y = 0.0f;
+    uint32 n = 0;
+    for (GateSpawn const& sp : party.Spawns)
+        if (gate.Uses[sp.UseIdx].Part == Part::Spends)
+        {
+            x += sp.X;
+            y += sp.Y;
+            ++n;
+        }
+    if (!n)
+        return std::nullopt;
+    return std::pair(x / n, y / n);
+}
+
+BotGateOrders::GateSpawn const* BotGateOrders::ErrandOnWay(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
+{
+    std::set<uint64> errands;
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
+        if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsOpen(order.State))
+            errands.insert(order.Gate.SpawnKey);
+    if (errands.empty() || PullsLeft(controller, puller, run, gate).empty())
+        return nullptr;
+    GateSpawn const* nearest = nullptr;
+    for (GateSpawn const& sp : party.Spawns)
+        if (errands.count(sp.Key) && (!nearest || puller->GetExactDist2d(sp.X, sp.Y) < puller->GetExactDist2d(nearest->X, nearest->Y)))
+            nearest = &sp;
+    return nearest;
+}
+
+BotGateOrders::GateSpawn const* BotGateOrders::ChooseSpawn(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
+{
+    Map* const map = puller->GetMap();
+    Wanted const wanted = WantedOf(controller, party, run, gate, map, false);
+    std::vector<GateSpawn const*> open;
+    for (GateSpawn const& sp : party.Spawns)
+    {
+        if (wanted.Taken.count(sp.Key) || !wanted.Of(gate.Uses[sp.UseIdx].Part) || !Usable(party, gate, sp, map))
+            continue;
+        if (sp.Key == party.Chosen)
+            return &sp;
+        open.push_back(&sp);
+    }
+    if (open.empty())
+        return nullptr;
+
+    std::vector<Part> parts;
+    for (GateSpawn const* const sp : open)
+        parts.push_back(gate.Uses[sp->UseIdx].Part);
+    BotOfferingOrders::Choice const choice = BotOfferingOrders::Pick(puller, run, BotPullerOrders::RunRoute(puller, run), open, parts, SpendsAt(party, gate));
+    GateSpawn const* const pick = open[choice.Index];
+    RunRow("gate", "pick", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("use_entry", pick->Entry)
+        .UInt("spawn", pick->Key & SPAWN_ID_MASK).UInt("cost", choice.Cost)
+        .Real("yd", std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY()))
+        .UInt("nearest_spawn", open[choice.Nearest]->Key & SPAWN_ID_MASK).UInt("nearest_cost", choice.NearestCost)
+        .UInt("candidates", open.size()).UInt("threats", choice.Threats).Str("costs", choice.Costs).Str("trips", choice.Trips).Emit();
+    return pick;
+}
+
+bool BotGateOrders::Decide(BotInstanceController& controller, Player* puller, Run& run, BotGuideStep const& step, uint32 now, Target& out)
+{
+    if (step.Action != BotGuideAction::Kill || !run.Guided)
+        return false;
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    Gate const* const gate = GateOf(gates, step);
+    Map* const map = puller->GetMap();
+    if (!gate || !map)
+        return false;
+
+    Party& party = PartyOf(controller, run);
+    BotOrder::Board& board = controller.OrderBoard();
+    int32 const have = WorldStateMgr::GetValue(int32(gate->WsId), map);
+    switch (BotGateRules::StandOf(party.GaveUp.count(gate->BossEntry), have, gate->WsValue))
+    {
+        case Stand::GivenUp:
+            return false;
+        case Stand::Reached:
+            if (party.DoneLogged.insert(gate->BossEntry).second)
+                RunRow("gate", "done", puller, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
+                    .Int("value", have).Int("needed", gate->WsValue).UInt("uses", party.Uses)
+                    .Real("s", party.StartMs ? getMSTimeDiff(party.StartMs, now) / 1000.0 : 0.0).Emit();
+            CloseWalk(board, run.Group, OrderState::Cancelled, Reason::NeedGone, now);
+            CloseUses(board, run.Group, Reason::NeedGone, now);
+            return false;
+        case Stand::Short:
+            break;
+    }
+
+    auto const giveUp = [&](char const* why)
+    {
+        party.GaveUp[gate->BossEntry] = step.Order;
+        party.LookMs = now ? now : 1;
+        RunRow("gate", "failed", puller, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
+            .Int("value", have).Int("needed", gate->WsValue).UInt("uses", party.Uses).Str("reason", why).Emit();
+        CloseWalk(board, run.Group, OrderState::Expired, Reason::Deadline, now);
+        CloseUses(board, run.Group, Reason::Deadline, now);
+        return false;
+    };
+
+    // Another round over the spawns nobody used.
+    auto const again = [&](char const* why, uint32 unused)
+    {
+        party.StartMs = party.WaitMs = now ? now : 1;
+        party.Chosen = 0;
+        party.BestMs = 0;
+        RunRow("gate", "again", puller, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("unused", unused).Str("reason", why).Emit();
+    };
+
+    if (!party.StartMs)
+        party.StartMs = now ? now : 1;
+    else if (party.EvalMs)
+    {
+        uint32 const gap = getMSTimeDiff(party.EvalMs, now);
+        BotGateRules::GapStep const moved = BotGateRules::GapStepOf(gap, GATE_GAP_MS, GATE_REPICK_GAP_MS, party.Chosen != 0, now >= party.SettleMs);
+        if (moved.Shift)
+        {
+            party.StartMs += gap;
+            if (party.BestMs)
+                party.BestMs += gap;
+        }
+        if (moved.Repick)
+        {
+            party.Chosen = 0;
+            party.BestMs = 0;
+        }
+    }
+    party.EvalMs = now ? now : 1;
+    if (party.BuiltBoss != gate->BossEntry)
+        BuildSpawns(party, *gate, puller, run);
+    if (uint32 const ranMs = getMSTimeDiff(party.StartMs, now); ranMs > GATE_MAX_MS)
+    {
+        uint32 const unused = OpenUnused(controller, party, run, *gate, map);
+        if (BotGateRules::OutOf(ranMs, GATE_MAX_MS, unused) == BotGateRules::Out::Fails)
+            return giveUp("timeout");
+        again("timeout", unused);
+    }
+    // The members choose before the puller: it takes what they leave.
+    if (!party.Chosen && getMSTimeDiff(party.ShareMs, now) >= GATE_SHARE_MS)
+        ShareErrands(controller, party, puller, run, *gate, now, true);
+
+    // While a member goes to a spawn on the way to the route's next pull, the puller walks that way and uses nothing.
+    if (GateSpawn const* const beside = ErrandOnWay(controller, party, puller, run, *gate))
+    {
+        party.Chosen = 0;
+        party.BestMs = 0;
+        party.WaitMs = 0;
+        run.Walk.GuideProgressMs = now;
+        run.Walk.GuideStepMs = now;
+        out.Of = *gate;
+        out.Spawn = *beside;
+        out.Arrived = puller->GetExactDist2d(beside->X, beside->Y) <= GATE_ARRIVE_YARDS;
+        out.Wait = true;
+        return true;
+    }
+
+    GateSpawn const* const pick = ChooseSpawn(controller, party, puller, run, *gate);
+    if (!pick)
+    {
+        // Nothing left for the puller: it leads the party to the nearest spending spawn and waits there while the errands and
+        // the instance's script finish.
+        GateSpawn const* rally = nullptr;
+        for (GateSpawn const& sp : party.Spawns)
+            if (gate->Uses[sp.UseIdx].Part == Part::Spends
+                && (!rally || puller->GetExactDist2d(sp.X, sp.Y) < puller->GetExactDist2d(rally->X, rally->Y)))
+                rally = &sp;
+        // Without spending spawns the puller waits at the nearest one that is set aside.
+        if (!rally)
+            for (GateSpawn const& sp : party.Spawns)
+                if (IsAside(party, sp.Key, now) && (!rally || puller->GetExactDist2d(sp.X, sp.Y) < puller->GetExactDist2d(rally->X, rally->Y)))
+                    rally = &sp;
+        bool const errands = !WantedOf(controller, party, run, *gate, map, false).Taken.empty();
+        bool const there = rally && puller->GetExactDist2d(rally->X, rally->Y) <= GATE_ARRIVE_YARDS;
+        if (!party.WaitMs || errands || !there)
+            party.WaitMs = now ? now : 1;
+        if (!rally)
+            return giveUp("no_spawn_left");
+        if (uint32 const waitedMs = getMSTimeDiff(party.WaitMs, now); waitedMs > GATE_WAIT_MS)
+        {
+            uint32 const unused = OpenUnused(controller, party, run, *gate, map);
+            if (BotGateRules::OutOf(waitedMs, GATE_WAIT_MS, unused) == BotGateRules::Out::Fails)
+                return giveUp("no_spawn_left");
+            again("no_spawn_left", unused);
+        }
+        party.Chosen = 0;
+        party.BestMs = 0;
+        run.Walk.GuideProgressMs = now;
+        run.Walk.GuideStepMs = now;
+        out.Of = *gate;
+        out.Spawn = *rally;
+        out.Arrived = there;
+        out.Wait = true;
+        return true;
+    }
+    party.WaitMs = 0;
+
+    bool const same = party.Chosen == pick->Key;
+    // A puller crossing a pyre (or walking to its mouth) makes no yard toward a spawn on the far side: the stall clock
+    // is refreshed, not spent, while a use link is being approached or crossed.
+    bool const pyreWork = BotCrossOrders::IsCrossing(puller) || BotCrossOrders::IsApproaching(puller);
+    // A held use stands still at its spawn: the world state's rise is its progress.
+    bool const rose = have > party.LastWs;
+    if (rose)
+        party.LastWs = have;
+    if ((pyreWork || rose) && same && party.BestMs)
+        party.BestMs = now ? now : 1;
+
+    float const yd = std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY());
+    switch (BotGateRules::StallOf(same, party.BestMs != 0, yd, party.BestYd, getMSTimeDiff(party.BestMs, now), GATE_STALL_MS))
+    {
+        case Stall::Restart:
+            party.BestYd = yd;
+            party.BestMs = now ? now : 1;
+            break;
+        case Stall::Waits:
+            break;
+        case Stall::GiveUp:
+            SetAside(party, pick->Key, now);
+            RunRow("gate", "use", puller, run.Group, run.InstanceId).Str("result", "gave_up").Str("reason", "stalled")
+                .UInt("boss", gate->BossEntry).UInt("use_entry", pick->Entry).UInt("spawn", pick->Key & SPAWN_ID_MASK)
+                .Real("best_yd", party.BestYd).Emit();
+            CloseWalk(board, run.Group, OrderState::Expired, Reason::Deadline, now);
+            return Decide(controller, puller, run, step, now, out);
+    }
+    party.Chosen = pick->Key;
+    // The gate holds the guide step: its give-up clocks do not run while the gate works.
+    run.Walk.GuideProgressMs = now;
+    run.Walk.GuideStepMs = now;
+    out.Of = *gate;
+    out.Spawn = *pick;
+    out.Arrived = yd <= GATE_ARRIVE_YARDS;
+    return true;
+}
+
+// ---- the acts ---------------------------------------------------------------------------------------------------------
+
+bool BotGateOrders::CarryOut(BotInstanceController& controller, Player* puller, Run& run, Target const& target, uint32 now, bool movementOverridden)
+{
+    Party& party = PartyOf(controller, run);
+    BotOrder::Board& board = controller.OrderBoard();
+    for (Order& order : board.Of(OrderKind::Gate))
+        if (order.Party == run.Group && order.Gate.Step == GateStep::Walk && BotOrder::IsOpen(order.State))
+        {
+            if (order.Bot != puller->GetGUID() || order.Gate.SpawnKey != target.Spawn.Key)
+                board.SetState(order, OrderState::Cancelled, Reason::OtherOrder, now);
+            else
+                order.Gate.AskedMs = now;
+        }
+
+    if (BotCrossOrders::IsCrossing(puller))
+        return true;
+    if (now < party.SettleMs)
+    {
+        // The click's cast (Placing Offering) breaks on movement: the user stands until it ends.
+        if (!movementOverridden && !BotPrepOrders::FightsForErrand(run, puller) && puller->HasUnitState(UNIT_STATE_CASTING))
+        {
+            puller->GetMotionMaster()->MoveIdle();
+            puller->StopMoving();
+        }
+        return true;
+    }
+
+    if (!target.Arrived)
+    {
+        CarryOutWalk(controller, party, puller, run, target, now, movementOverridden);
+        return true;
+    }
+
+    // Arrived: the puller stands, the member nearest the spawn uses it.
+    CloseWalk(board, run.Group, OrderState::Landed, Reason::None, now);
+    sBotDungeonMgr->HoldAnchor(puller, movementOverridden);
+    if (target.Wait)
+        return true;
+    if (party.TryMs && getMSTimeDiff(party.TryMs, now) < GATE_TRY_MS)
+        return true;
+    party.TryMs = now ? now : 1;
+
+    uint32 const heldSpell = HeldClickSpell(target.Of.Uses[target.Spawn.UseIdx]);
+    if (Player* const user = ChooseUser(controller, party, puller, run, target.Spawn,
+        target.Of.Uses[target.Spawn.UseIdx].Part == Part::Any ? heldSpell : 0, now))
+        CarryOutUse(controller, party, user, run, target, heldSpell, now, movementOverridden);
+    return true;
+}
+
+void BotGateOrders::CarryOutWalk(BotInstanceController& controller, Party& party, Player* puller, Run const& run, Target const& target,
+    uint32 now, bool movementOverridden)
+{
+    BotOrder::Board& board = controller.OrderBoard();
+    bool ordered = false;
+    for (Order const& order : std::as_const(board).Of(OrderKind::Gate))
+        if (order.Party == run.Group && order.Gate.Step == GateStep::Walk && BotOrder::IsOpen(order.State))
+            ordered = true;
+    if (!ordered)
+        Issue(board, puller, run, GateStep::Walk, target, 0, now);
+
+    if (movementOverridden)
+        return;
+    GateSpawn const& sp = target.Spawn;
+    if (BotCrossOrders::TryCross(puller, sp.X, sp.Y, sp.Z, "gate"))
+        return;
+    if (BotCrossOrders::TryApproach(puller, sp.X, sp.Y, sp.Z, "gate"))
+        return;
+    if (BotPatrolOrders::WalkHolds(controller, puller, run, sp.X, sp.Y, sp.Z, "gate"))
+    {
+        sBotDungeonMgr->HoldAnchor(puller, movementOverridden);
+        party.MoveMs = 0;
+        return;
+    }
+    if (!DungeonMoveNeedsIssue(puller) && party.MoveMs && getMSTimeDiff(party.MoveMs, now) < GATE_MOVE_MS)
+        return;
+    party.MoveMs = now ? now : 1;
+    if (!BotAI::MayMoveBot(puller, MoveOwner::Run, "dungeon_gate"))
+        return;
+    // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
+    float wx = sp.X, wy = sp.Y, wz = sp.Z;
+    BotCarryOrders::WaypointRound(puller, sp.X, sp.Y, sp.Z, wx, wy, wz, "dungeon_gate");
+    BotSteer::MoveTo(puller, wx, wy, wz, "dungeon_gate");
+}
+
+Player* BotGateOrders::ChooseUser(BotInstanceController& controller, Party const& party, Player* puller, Run const& run, GateSpawn const& spawn, uint32 heldSpell, uint32 now)
+{
+    Group* const group = puller->GetGroup();
+    if (!group)
+        return nullptr;
+    std::vector<Player*> members;
+    std::vector<BotGateRules::Candidate> candidates;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != puller->GetMapId() || !member->IsAlive() || BotCrossOrders::IsCrossing(member))
+            continue;
+        if (!BotRunRef::OfBot(member->GetGUID()).Member() || BotIds::IsRealPlayer(member) || OnErrand(controller, run, member))
+            continue;
+        // A member that casts (an earlier use's click among them) is not taken from it.
+        if (!heldSpell && member->HasUnitState(UNIT_STATE_CASTING))
+            continue;
+        // A held use: the healers heal the channellers, and a member already channelling holds its channel.
+        if (heldSpell && (sBotRotationMgr->IsPartyHealer(member) || BotPrepOrders::FightsForErrand(run, member)
+            || member->HasAura(heldSpell)
+            || member->GetCurrentSpell(CURRENT_CHANNELED_SPELL)))
+            continue;
+        auto const walked = party.HeldWalkMs.find(member->GetGUID());
+        members.push_back(member);
+        candidates.push_back({ std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY()),
+            member->GetGUID() == run.Tank,
+            walked != party.HeldWalkMs.end() && getMSTimeDiff(walked->second, now) < GATE_HELD_WALK_MS });
+    }
+    std::size_t const user = BotGateRules::PickUser(candidates, heldSpell != 0);
+    return user < members.size() ? members[user] : nullptr;
+}
+
+void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party, Player* user, Run const& run, Target const& target,
+    uint32 heldSpell, uint32 now, bool movementOverridden)
+{
+    GateSpawn const& sp = target.Spawn;
+    GateUse const& use = target.Of.Uses[sp.UseIdx];
+    Map* const map = user->GetMap();
+    // A channel is held by the whole party only where the use has no stage: one that gathers is one member's.
+    bool const held = heldSpell && use.Part == Part::Any;
+    int32 const wsBefore = WorldStateMgr::GetValue(int32(target.Of.WsId), map);
+
+    // One open use at a time beside the errands; a held use has one for each member that channels.
+    BotOrder::Board& board = controller.OrderBoard();
+    uint64 orderId = 0;
+    for (Order& order : board.Of(OrderKind::Gate))
+    {
+        if (order.Party != run.Group || order.Gate.Step != GateStep::Use || !BotOrder::IsUnfired(order.State))
+            continue;
+        if (order.Bot == user->GetGUID() && order.Gate.SpawnKey == sp.Key)
+            orderId = order.Id;
+        else if (!held && !order.Gate.Errand)
+            board.SetState(order, OrderState::Cancelled, Reason::OtherOrder, now);
+    }
+    if (!orderId)
+        orderId = Issue(board, user, run, GateStep::Use, target, heldSpell, now);
+    bool errand = false;
+    if (Order* const order = board.Find(orderId))
+    {
+        errand = order->Gate.Errand;
+        if (!errand)
+            order->Gate.AskedMs = now;
+        order->Gate.WsBefore = wsBefore;
+    }
+    // The click's scripts may add orders: the record is looked up again after it.
+    auto const close = [&](OrderState state, Reason why)
+    {
+        if (Order* const order = board.Find(orderId))
+            board.SetState(*order, state, why, now);
+    };
+
+    BotTravelMgr::PlanHop plan;
+    plan.Kind = use.HasGossip ? 4 : (use.UseType == 1 ? 1 : 2);
+    plan.HasSrc = true;
+    plan.Src = WorldLocation(run.MapId, sp.X, sp.Y, sp.Z, 0.0f);
+    plan.RefType = use.UseType == 1 ? 2 : 1;
+    plan.RefId = use.Entry;
+    plan.SpawnId = sp.Key & SPAWN_ID_MASK;
+    plan.HasGossip = use.HasGossip;
+    plan.GossipMenuId = use.GossipMenu;
+    plan.GossipOptionId = use.GossipOption;
+    plan.Title = "dungeon gate use";
+    WorldLocation walkTo;
+    float walkArrive = 0.0f;
+    std::string summary;
+    BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
+    BotTravelMgr::HopOutcome outcome = BotTravelMgr::HopOutcome::Failed;
+    Creature* const live = sp.Type == 2 ? map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK) : nullptr;
+    // While the member is in combat and free for the use (`FreeForUse`), the click is the core's spellclick on the creature (the
+    // travel hop's use refuses any fight).
+    if (user->IsInCombat() && FreeForUse(run, user) && live && !use.HasGossip)
+    {
+        if (user->GetExactDist2d(live) > GATE_CLICK_YARDS)
+        {
+            outcome = BotTravelMgr::HopOutcome::Walk;
+            walkTo = WorldLocation(run.MapId, live->GetPosition());
+        }
+        else if (user->isMoving())
+        {
+            user->StopMoving();
+            return;
+        }
+        else
+        {
+            bool handled = false;
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(live->GetEntry()))
+                if (info.IsFitToRequirements(user, live) && sConditionMgr->IsObjectMeetingSpellClickConditions(live->GetEntry(), info.spellId, user, live))
+                    handled = live->HandleSpellClick(user, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
+            if (live->IsAIEnabled())
+                live->AI()->OnSpellClick(user, handled);
+            summary = "spellclicked in combat";
+            reason = BotTravelMgr::HopFailReason::CastResult;
+            if (handled)
+                outcome = BotTravelMgr::HopOutcome::Executed;
+        }
+    }
+    else if (live && !held && user->GetExactDist2d(live) > GATE_ARRIVE_YARDS)
+    {
+        // The member walks to the creature of its own spawn before the travel hop, which finds that spawn only within its search
+        // range of the member.
+        outcome = BotTravelMgr::HopOutcome::Walk;
+        walkTo = WorldLocation(run.MapId, live->GetPosition());
+    }
+    else
+        outcome = sBotTravelMgr->ExecutePlanHop(user, plan, walkTo, walkArrive, summary, reason);
+    if (outcome == BotTravelMgr::HopOutcome::Wait)
+        return;
+    // A use is judged by its effect: the world state rose, or the creature lost its spellclick flag. A refused
+    // spellclick whose script still gathered (Barrel of Apples) is a use.
+    if (outcome != BotTravelMgr::HopOutcome::Walk && outcome != BotTravelMgr::HopOutcome::Executed)
+    {
+        bool effect = WorldStateMgr::GetValue(int32(target.Of.WsId), map) > wsBefore;
+        if (!effect && sp.Type == 2)
+            if (Creature* const clicked = map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK))
+                effect = !clicked->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        if (effect)
+            outcome = BotTravelMgr::HopOutcome::Executed;
+    }
+    auto const row = [&](char const* result)
+    {
+        BotEvent ev = RunRow("gate", "use", user, run.Group, run.InstanceId);
+        ev.Str("result", result).UInt("boss", target.Of.BossEntry).Str("use_type", UseTypeName(use.UseType))
+            .UInt("use_entry", use.Entry).UInt("spawn", sp.Key & SPAWN_ID_MASK).Real("x", sp.X).Real("y", sp.Y).Real("z", sp.Z)
+            .Str("summary", summary);
+        return ev;
+    };
+    if (outcome == BotTravelMgr::HopOutcome::Walk)
+    {
+        if (!FreeForUse(run, user) || (errand && movementOverridden))
+            return;
+        if (errand)
+        {
+            if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()))
+                ai->ClaimMove(MoveOwner::Run, "dungeon_gate_errand", getMSTime() + GATE_ERRAND_WALK_MS);
+        }
+        else if (held)
+        {
+            // The member's follow would take it back to its place in the formation: the walk holds its feet.
+            party.HeldWalkMs[user->GetGUID()] = now ? now : 1;
+            if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()))
+                ai->ClaimMove(MoveOwner::Run, "dungeon_gate_held_use", getMSTime() + GATE_HELD_WALK_MS);
+        }
+        else if (!DungeonMoveNeedsIssue(user))
+            return;
+        float wx = walkTo.GetPositionX(), wy = walkTo.GetPositionY(), wz = walkTo.GetPositionZ();
+        BotCarryOrders::WaypointRound(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), wx, wy, wz, "dungeon_gate_use");
+        BotSteer::MoveTo(user, wx, wy, wz, "dungeon_gate_use");
+    }
+    else if (outcome == BotTravelMgr::HopOutcome::Executed)
+    {
+        ++party.Uses;
+        party.UsedMs = now ? now : 1;
+        // A held use stays the gate's spawn: the next member starts its own channel on the next try.
+        if (held)
+            party.HeldUsers[user->GetGUID()] = heldSpell;
+        else
+        {
+            party.Spent.insert(sp.Key);
+            if (party.Chosen == sp.Key)
+                party.Chosen = 0;
+            // Another member stands for its cast by its own order (`Execute`): only the puller's own cast holds the puller.
+            if (user->GetGUID() == run.Tank)
+                party.SettleMs = now + GATE_SETTLE_MS;
+        }
+        row("used").UInt("held_spell", heldSpell).Bool("errand", errand).Emit();
+        close(OrderState::Fired, Reason::None);
+    }
+    else
+    {
+        // A refusal in the fight, or while the member's own spell refuses its casts, is not one of the spawn's.
+        uint32 fails = party.Fails[sp.Key];
+        if (reason != BotTravelMgr::HopFailReason::Combat && !HeldByOwnSpell(user))
+            fails = ++party.Fails[sp.Key];
+        if (BotGateRules::GivesUpSpawn(BotTravelMgr::IsDeterministic(reason), fails, GATE_MAX_FAILS))
+        {
+            SetAside(party, sp.Key, now);
+            row("gave_up").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("fails", fails).Emit();
+            close(OrderState::Missed, Reason::NoOutcome);
+        }
+        else if (fails == 1)
+            row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).Emit();
+    }
+}
+
+bool BotGateOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    BotOrder::Board& board = controller.OrderBoard();
+    Order* order = nullptr;
+    for (Order const& view : std::as_const(board).Of(OrderKind::Gate))
+        if (view.Bot == bot->GetGUID() && view.Party == run.Group && view.Gate.Alone && BotOrder::IsOpen(view.State)
+            && (view.Gate.Errand || view.State == OrderState::Fired))
+            order = board.Find(view.Id);
+    if (!order || bot->GetGUID() == run.Tank)
+        return false;
+
+    // The click's cast breaks on movement: the user stands until it ends.
+    if (order->State == OrderState::Fired)
+    {
+        if (!bot->HasUnitState(UNIT_STATE_CASTING) || movementOverridden)
+            return false;
+        if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+            ai->ClaimMove(MoveOwner::Run, "dungeon_gate_cast", getMSTime() + 1000);
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+        return true;
+    }
+
+    if (BotGateRules::LossOf(StateOf(controller, run, bot)) != BotGateRules::Loss::None)
+        return false;
+    if (order->Gate.TryMs && getMSTimeDiff(order->Gate.TryMs, now) < GATE_TRY_MS)
+        return true;
+    order->Gate.TryMs = now ? now : 1;
+
+    Party& party = PartyOf(controller, run);
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    auto const gate = std::find_if(gates.begin(), gates.end(), [&](Gate const& g) { return g.BossEntry == order->Gate.BossEntry; });
+    auto const spawn = std::find_if(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp) { return sp.Key == order->Gate.SpawnKey; });
+    if (gate == gates.end() || spawn == party.Spawns.end() || spawn->UseIdx >= gate->Uses.size() || !Usable(party, *gate, *spawn, bot->GetMap()))
+    {
+        board.SetState(*order, OrderState::Cancelled, Reason::TargetGone, now);
+        return false;
+    }
+    // The guard's control stands before the use; when it is over the uses are shared out again.
+    if (order->Gate.Held)
+        if (Creature const* const guard = GuardOf(gate->Uses[spawn->UseIdx], *spawn, bot->GetMap(), bot->GetGroup()))
+        {
+            float const yd = bot->GetExactDist2d(spawn->X, spawn->Y);
+            switch (BotHoldOrders::StandOf(controller, run, guard, BotGateRules::GuardHoldMs(yd, bot->GetSpeed(MOVE_RUN),
+                uint32(GATE_CALL_USE_SEC * 1000.0), 0)))
+            {
+                case BotHoldRules::Stand::Coming:
+                    return true;
+                case BotHoldRules::Stand::Over:
+                    board.SetState(*order, OrderState::Cancelled, Reason::NeedGone, now);
+                    return false;
+                case BotHoldRules::Stand::Held:
+                    break;
+            }
+        }
+    Target target;
+    target.Of = *gate;
+    target.Spawn = *spawn;
+    CarryOutUse(controller, party, bot, run, target, order->Spell, now, movementOverridden);
+    return true;
+}

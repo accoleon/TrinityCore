@@ -24,6 +24,8 @@ include _kits/kick.dsl 147362 18
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 109304 10
 include _kits/defend_hp.dsl 109304 10 45
+# Tranquilizing Shot 19801 on an enraged enemy: it removes the enrage.
+include _kits/soothe_enrage.dsl 19801
 # Survival of the Fittest 264735 (damage taken reduced for 6 s): on the bot's own deadly projection, and in a raid on the encounter's
 # raid damage event (raid_cooldown_window).
 when knows(264735) and ready(264735) and in_combat and not has_aura(264735) and (self_deadly or (group_members >= 10 and raid_cooldown_window)) -> cast 264735 self

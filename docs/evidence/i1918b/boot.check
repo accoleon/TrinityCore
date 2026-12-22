@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_11_world_den_of_nalorakk_enduring_winter_line.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_21_05_characters_bot_hazard_spell_area_pulverize.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_hazard_spell_area WHERE trigger_spell_id=1240280 AND trigger_kind='cast' AND area_spell_id=1240280" == 1
+db world "SELECT COUNT(*) FROM conversation_template c JOIN conversation_line_template l ON l.Id=c.FirstLineId WHERE c.Id=921924 AND l.Id=85555" == 1
+log DBErrors.log "921924|85555|1240280|bot_hazard_spell_area" == 0

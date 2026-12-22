@@ -132,15 +132,22 @@ namespace BotPerf
         DungeonEnsureRun,       // BotDungeonMgr::UpdateBot: BotInstanceController::EnsureRun (the controller lock)
         DungeonSyncRun,         // BotDungeonMgr::SyncRun (the run's membership / alive / death book)
         DungeonGuide,           // BotDungeonMgr::ResolveGuide + SeedGuideFromBosses + ApplyStagedGuideStart
-        DungeonCross,           // BotDungeonMgr::UpdateTankless + UpdateCross
-        DungeonStallProbe,      // BotDungeonMgr::UpdateStallProbe
+        DungeonCross,           // BotDungeonMgr::UpdateTankless + BotCrossOrders::Execute
+        DungeonStallProbe,      // BotCrossOrders::StallProbe
         DungeonWipe,            // BotRecoveryOrders::Execute (a member's run-back or regroup)
+        FloorStep,              // BotFloor::StepRefused, the floor test of a small step
+        FloorLeave,             // BotFloorOrders::Execute, a member's floor sample (inside dungeon_cross's tick)
+        PullWay,                // one search of the puller's way over the floor (RoundLeg of BotPullApproachOrders); count = searches
+        MemberWay,              // BotWayOrders::Owns, a member's walk tested against the creatures nobody has pulled; count = tests
+        MemberWait,             // BotPullChainOrders::MemberWaitOf, where one member of a gather waits now; count = members asked for
+        GatherChoose,           // BotGatherCapacity::Choose, one gather's size choice with the patrols and creatures that may join
+        CooldownPlan,           // BotRotationMgr::PlanCooldownOrders, one controller tick's group cooldown plan
         DungeonCompletion,      // BotDungeonMgr::UpdateCompletion
         DungeonPack,            // BotDungeonMgr::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
         DungeonCreditKillBook,  // BotDungeonMgr::CreditKillBook
         DungeonTail,            // BotDungeonMgr::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
-        DungeonConjure,         // BotDungeonMgr::UpdateConjure (inside dungeon_tail)
-        DungeonCohesion,        // BotDungeonMgr::LogPartyCohesion (inside dungeon_tail)
+        DungeonConjure,         // the party objects of BotPrepOrders::Execute (inside dungeon_tail)
+        DungeonCohesion,        // BotPrepOrders::LogCohesion (inside dungeon_tail)
         DungeonPuller,          // BotDungeonMgr::UpdatePuller (the tank's tick)
         DungeonPickNextPack,    // BotDungeonMgr::PickNextPack, one call; acted = it returned a head
         DungeonHeadReach,       // PickNextPack's path test, one head; acted = the answer was reused (Run::HeadReachCache)
@@ -195,7 +202,7 @@ namespace BotPerf
         MapUpdateBattleground,  // Map::Update of one battleground or arena map, pooled
         MapUpdateOther,         // Map::Update of an open-world map that found no free MapSlots entry
         HazardScan,             // BotHazard::ScanWorld, one shared or solo hazard scan of the world round a bot (CollectShared)
-        DungeonPartyGathered,   // BotDungeonMgr::PartyGathered, one call; acted = a member's sight was answered from the run's per-tick sight memo
+        DungeonPartyGathered,   // BotPrepOrders::PartyGathered, one call; acted = a member's sight was answered from the run's per-tick sight memo
         RotationKickSpell,      // BotRotationMgr::KickSpellOf / ReadyKickSpell, one walk of the rotation's interrupt rules
         CreatureMoveCaps,       // Creature::UpdateMovementCapabilities, one call (map threads); acted = the creature was falling and its floor height was read
         UnitAuraUpdate,         // Unit::_UpdateSpells' owned-aura loop of one player (map threads); acted = at least one aura took the full update

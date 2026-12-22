@@ -1,0 +1,6 @@
+projected 261 damage before the 40 percent in 12 s: med 0.96 p25 0.28 p75 1.47; first 3 s med 0.46; under 0.3 of max: 66; health med 0.81; died in it 11
+deadly 207 damage before the 40 percent in 12 s: med 1.00 p25 0.80 p75 1.54; first 3 s med 0.56; under 0.3 of max: 2; health med 1.00; died in it 2
+stand 104 damage before the 40 percent in 12 s: med 0.21 p25 0.14 p75 0.56; first 3 s med 0.00; under 0.3 of max: 56; health med 1.00; died in it 0
+hp<=35 1 damage before the 40 percent in 12 s: med 0.00 p25 0.00 p75 0.00; first 3 s med 0.00; under 0.3 of max: 1; health med 0.17; died in it 0
+Counter({('projected', 'cd'): 53, ('deadly', 'cd'): 49, ('stand', 'cd'): 27, ('projected', 'up'): 11, ('ready', 'cd'): 4, ('deadly', 'up'): 2})
+{('first', 'stand', True): 6, ('first', 'stand', False): 4, ('first', 'projected', True): 2, ('first', 'deadly', False): 3, ('first', 'projected', False): 4}

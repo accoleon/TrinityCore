@@ -1,0 +1,61 @@
+## Pulls of The Hoardmonger (encounter, party, result, duration s, deaths, boss health at the end %)
+  40 tc  inst    3 wipe     87.4 deaths   6 boss  79.4%
+  41 th  inst    8 wipe    154.3 deaths   6 boss  75.5%
+  42 ti  inst    9 wipe    125.2 deaths   5 boss  73.2%
+  43 tf  inst    6 wipe    166.3 deaths   6 boss  64.8%
+  44 tg  inst    7 wipe     83.1 deaths   5 boss  88.9%
+  45 tc  inst    3 wipe    154.3 deaths   5 boss  74.3%
+  46 ti  inst    9 wipe    114.3 deaths   6 boss  77.0%
+  47 tg  inst    7 wipe    127.4 deaths   5 boss  68.1%
+  48 th  inst    8 wipe    117.8 deaths   5 boss  74.6%
+  49 tb  inst    2 wipe    131.1 deaths   5 boss  71.1%
+  50 tf  inst    6 wipe     94.8 deaths   4 boss  79.1%
+  51 te  inst    5 wipe     83.0 deaths   5 boss  83.5%
+  52 ti  inst    9 wipe     27.0 deaths   0 boss  87.0%
+  53 tc  inst    3 wipe      9.0 deaths   0 boss  95.3%
+
+pulls 14, kills 0 [], wipes 14
+duration median 117.8 s, max 166.3 s; open > 300 s: 0
+
+## Deaths by spell (all pulls)
+   1234734 Spoiled Supplies     25
+   1234681 Ravenous Bellow      22
+   1245593 Putrid Burst         5
+   1234846 Toxic Spores         5
+   1234021 Earthshatter Slam    4
+   1235125 Hearty Bellow        1
+         0 melee                1
+
+## Deaths per party (all pulls)
+  tb 5
+  tc 11
+  te 5
+  tf 10
+  tg 10
+  th 11
+  ti 11
+
+## Damage taken from The Hoardmonger per hit (amount + absorbed), all pulls
+   1234681 Ravenous Bellow      hits  1275 per hit     202539 max 1158199
+         0 melee                hits   181 per hit    1390553 max 880468
+   1234734 Spoiled Supplies     hits   263 per hit     543162 max 709488
+   1234846 Toxic Spores         hits   322 per hit     141999 max 368970
+   1245593 Putrid Burst         hits    25 per hit     795341 max 754032
+   1235405 Bonespiked           hits   156 per hit      81788 max 104153
+   1234021 Earthshatter Slam    hits     4 per hit    1006020 max 1197069
+   1235125 Hearty Bellow        hits    14 per hit     272580 max 1014181
+
+## Boss casts that started (Server.log, result 0)
+   1234681 38
+   1234233 35
+   1235129 23
+   1234021 13
+   1235125 1
+
+## Wipe recovery: death calls (Group.recovery call) in the window
+  release              wipe 1 encounter 0: 50
+  wait_encounter_end   wipe 1 encounter 1: 31
+  wait_encounter_end   wipe 0 encounter 1: 17
+  wait_battle_res      wipe 0 encounter 1: 6
+  wait_res             wipe 0 encounter 0: 2
+  release              wipe 0 encounter 0: 1

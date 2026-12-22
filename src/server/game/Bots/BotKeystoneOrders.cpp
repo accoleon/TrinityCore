@@ -23,10 +23,13 @@
 #include "BotGroupEvent.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
+#include "BotNavLinks.h"
 #include "BotOrderEmit.h"
+#include "BotPullApproachOrders.h"
 #include "BotQuestMgr.h"
 #include "BotRaidBuffs.h"
 #include "BotRotationMgr.h"
+#include "BotSteer.h"
 #include "ChallengeModeRun.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
@@ -40,6 +43,7 @@
 #include "MythicPlusMgr.h"
 #include "MythicPlusPackets.h"
 #include "ObjectAccessor.h"
+#include "PathGenerator.h"
 #include "PartyPackets.h"
 #include "Player.h"
 #include "SpellAuras.h"
@@ -867,6 +871,54 @@ void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map
     });
 }
 
+namespace
+{
+    /// The start's walk during the challenge mode's own countdown, where the way out of the start area is a use link's object:
+    /// toward it as far as a player party gets before the timer runs (\a START_WALK_YD from the Font: the start area's edge in
+    /// the +24 reference of Den of Nalorakk). True while \a bot walks.
+    constexpr float START_WALK_YD = 44.0f;
+    constexpr float START_LINK_YD = 90.0f;
+    constexpr float START_SPREAD_YD = 1.5f;
+
+    bool StartWalk(Player* bot, Run const& run)
+    {
+        GameObject* const font = bot->GetMap()->GetGameObject(run.Keystone.KeyFont);
+        if (!font || !bot->IsAlive() || bot->IsInCombat())
+            return false;
+        // Its walk is under way, or it stands at the edge.
+        if (bot->GetExactDist2d(font) >= START_WALK_YD - 3.0f)
+            return false;
+        if (bot->isMoving() && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+            return true;
+        BotNavLinks::Link const* exit = nullptr;
+        std::shared_ptr<BotNavLinks::Links const> const links = BotNavLinks::Of(bot->GetMapId());
+        for (BotNavLinks::Link const& link : *links)
+            if (link.UseType && font->GetExactDist(link.Ax, link.Ay, link.Az) <= START_LINK_YD
+                && (!exit || font->GetExactDist(link.Ax, link.Ay, link.Az) < font->GetExactDist(exit->Ax, exit->Ay, exit->Az)))
+                exit = &link;
+        if (!exit)
+            return false;
+        PathGenerator path(bot);
+        if (!path.CalculatePath(exit->Ax, exit->Ay, exit->Az, false) || path.GetPathType() != PATHFIND_NORMAL)
+            return false;
+        BotDungeonPrepRules::Point2 const start{ font->GetPositionX(), font->GetPositionY() };
+        std::vector<BotDungeonPrepRules::Point2> way;
+        for (G3D::Vector3 const& point : path.GetPath())
+            way.push_back({ point.x, point.y });
+        BotDungeonPrepRules::Point2 const edge = BotDungeonPrepRules::EdgeOnWay(way, start, START_WALK_YD);
+        // The members stand beside each other across the way, not on one point.
+        uint32 const place = uint32(bot->GetGUID().GetCounter() % 5);
+        float const across = std::atan2(exit->Ay - edge.Y, exit->Ax - edge.X) + float(M_PI) / 2.0f;
+        float const side = (float(place) - 2.0f) * START_SPREAD_YD;
+        float x = edge.X + std::cos(across) * side, y = edge.Y + std::sin(across) * side, z = bot->GetPositionZ();
+        bot->UpdateGroundPositionZ(x, y, z);
+        if (BotPullApproachOrders::WalkGuard(bot, x, y, z) || !BotAI::MayMoveBot(bot, MoveOwner::Run, "keystone_start"))
+            return false;
+        BotSteer::MoveTo(bot, x, y, z, "keystone_start");
+        return true;
+    }
+}
+
 bool BotKeystoneOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     if (run.Keystone.KeyPhase == KEYSTONE_NONE || run.Keystone.KeyPhase == KEYSTONE_DONE || run.Keystone.KeyPhase == KEYSTONE_SKIPPED)
@@ -889,9 +941,13 @@ bool BotKeystoneOrders::Execute(BotInstanceController& controller, Player* bot, 
         return refusal == Reason::None;
     };
 
-    // The challenge mode's own countdown: every member stands at the start.
+    // The challenge mode's own countdown: every member stands at the start; a rotation may drink its damage potion in it.
     if (run.Keystone.KeyPhase == KEYSTONE_INSERTED)
     {
+        if (bot->IsAlive() && !bot->IsInCombat())
+            sBotRotationMgr->UsePreStartPotion(bot);
+        if (!movementOverridden && StartWalk(bot, run))
+            return true;
         sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
         return true;
     }

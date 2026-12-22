@@ -1,0 +1,16 @@
+diff --git a/dungeon_guides/den-of-nalorakk.guide b/dungeon_guides/den-of-nalorakk.guide
+index 87dc4c6..9fa4b8b 100644
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -130,7 +130,10 @@ route keystone 20 spawn 12195052,12195057,12195056,12195058,12195065,12195059,12
+ # 1436.4 s, is Nalorakk's pull plan.
+ lust route 20 | Avatar of Determination: the reference Bloodlust at 679.7 s
+ route keystone 21 spawn 12195071,12195072,12195077,12195078,12195085,12195086,12195084,12195087 | reference first hit 789-796 s, 120 forces: Avatar of Determination x1, Frigid Mauler x2, Frostfang x2, Glacial Revenant x1, Terra Rumbler x1, The Winter Squall x1
+-route keystone 22 spawn 12195082,12195080,12195083,12195081,12195079 | reference first hit 896-899 s, 33 forces: Frigid Mauler x2, Frostfang x3
++# Route pull 22 is carried into Sentinel of Winter's pull at +19 to +23, as the +19 to +25 references do: its creatures hit only the
++# tank and die to the cleave on the boss, saving 33-57 s. Not at +24: there our party has no margin for a creature that hits all
++# five beside it (docs/evidence/i1903fo).
++route keystone 22 spawn 12195082,12195080,12195083,12195081,12195079 into 244100 keys 19-23 | reference first hit 896-899 s, 33 forces: Frigid Mauler x2, Frostfang x3
+ kill 244100 4587.81 -5210.61 2514 | Sentinel of Winter
+ tip EVERYONE Raging Squall lands where each player stands when the 3 second cast begins, and leaves a wandering tornado there. Stack up before the cast, then walk out of the spot together.
+ tip EVERYONE Shattering Frostspike lands 15 yards to the left and the right of the boss and leaves a Fractured Shivercore at each point. A dead Shivercore leaves a Snowdrift, and a Rimeshatter circle within 10 yards of it.

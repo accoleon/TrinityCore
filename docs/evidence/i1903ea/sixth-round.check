@@ -1,0 +1,10 @@
+# The migrations of the sixth merge round are applied and what they replace is gone.
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_21_17_world_talent_procs_limited_to_their_source.sql','2026_12_21_18_world_monk_bring_me_another_brews.sql','2026_12_21_19_world_den_of_nalorakk_starvation_effigy_timers.sql')" == 3
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dru_unseen_slash_bleed'" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dru_frantic_frenzy' AND spell_id=1243807" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_monk_bring_me_another_barrel' AND spell_id=1265129" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=245567 AND source_type=0 AND id=0 AND action_param1=1238801 AND event_param1=2000 AND event_param3=6000 AND event_param4=6200" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id IN (264,268) AND rotation LIKE '%use_item damage_potion 1295132%'" >= 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0)) and group_members < 10%'" >= 1
+log DBErrors.log "spell_dru_unseen_slash_bleed|spell_monk_bring_me_another_barrel" == 0
+log Server.log "did not pass Validate.. function of script `(spell_monk_bring_me_another_barrel|spell_dru_unseen_attack)" == 0

@@ -1,0 +1,19 @@
+$ tests/run-offline-tests.sh /tmp/iq-tests (in the builder)
+===============================================================================
+All tests passed (749671 assertions in 743 test cases)
+
+$ bot-state-teardown.py --ref slice/i1903iq
+PASS  trinitycore slice/i1903iq: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema.py (slice/i1903iq)
+PASS  trinitycore slice/i1903iq vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ boot: Missing name / FATAL / ASSERT
+0	Missing name
+0	FATAL
+0	ASSERT
+rev ok: i1903iq runs ec9160f790c7 (its tree HEAD)

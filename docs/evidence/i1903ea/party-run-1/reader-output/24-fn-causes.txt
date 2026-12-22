@@ -1,0 +1,24 @@
+$ python3 causes.py
+finished casts                                          all     Earth Bolt Healing Breeze  1-6 creatures   7+ creatures      Tenders 1      Tenders 2      Tenders 3
+                                                        100             87             13             65             35             17             83              0
+ordered, not carried out in time                        40%            40%            38%            55%            11%            18%            45%             0%
+three or more members dead or over 60 yd away            15%            11%            38%             2%            40%            53%             7%             0%
+only the healer's in reach, not ordered                 15%            16%             8%            18%             9%             6%            17%             0%
+ready, out of reach                                     14%            15%             8%            11%            20%             6%            16%             0%
+ready and in reach, not ordered                         11%            11%             8%            11%            11%            12%            11%             0%
+ready, a step-in away, not ordered                       5%             6%             0%             3%             9%             6%             5%             0%
+  of these: stop ready in reach                         31%            32%            23%            29%            34%            41%            29%             0%
+  of these: outside 15 yd of every living melee            37%            36%            46%            20%            69%            53%            34%             0%
+interrupts ready before the cast's end, by Tenders alive {1: {0: 1, 1: 2, 2: 3, 3: 4, 4: 3, 5: 4}, 2: {0: 1, 1: 13, 2: 23, 3: 16, 4: 8, 5: 22}}
+the controller's own reasons (kick_unassigned) [('out_of_reach', 167), ('cooldown', 131), ('dead', 72), ('conflict', 28), ('tried', 24), ('healer_kept', 3)]
+what the interrupts on cooldown had stopped [('Earth Bolt', 90), ('Healing Breeze', 23)]
+-- ready, a step-in away, not ordered: 5; nearest living member 20 yd; last order states []; unassigned [('out_of_reach', 14), ('cooldown', 7), ('conflict', 2), ('dead', 2)]; since key start median 576 s; sets {'pr': 5}
+-- three or more members dead or over 60 yd away: 15; nearest living member 33 yd; last order states []; unassigned [('out_of_reach', 46), ('dead', 17), ('cooldown', 10), ('healer_kept', 2)]; since key start median 124 s; sets {'pr': 15}
+-- only the healer's in reach, not ordered: 15; nearest living member 3 yd; last order states []; unassigned [('cooldown', 37), ('dead', 18), ('out_of_reach', 17), ('conflict', 3)]; since key start median 608 s; sets {'pr': 15}
+-- ordered, not carried out in time: 40; nearest living member 4 yd; last order states [(('refused', 'range'), 26), (('refused', 'deadline'), 14), (('cancelled', 'other_order'), 8), (('refused', 'dead'), 1), (('cancelled', 'cast_ended'), 1)]; unassigned [('cooldown', 44), ('out_of_reach', 38), ('tried', 24), ('dead', 22), ('conflict', 12)]; since key start median 696 s; sets {'pr': 40}
+-- ready and in reach, not ordered: 11; nearest living member 3 yd; last order states [(('cancelled', 'other_order'), 2)]; unassigned [('cooldown', 20), ('conflict', 9), ('dead', 8), ('out_of_reach', 3)]; since key start median 564 s; sets {'pr': 11}
+-- ready, out of reach: 14; nearest living member 26 yd; last order states []; unassigned [('out_of_reach', 49), ('cooldown', 13), ('dead', 5), ('conflict', 2), ('healer_kept', 1)]; since key start median 696 s; sets {'pr': 14}
+casts with two members' kicks fired 0 of 569 ; casts with a kick and a control within the cast 20
+stopped by: [('Viad', 133), ('Tret', 106), ('Saed', 95), ('Tufl', 76), ('Kuko', 38), ('-', 21)]
+seconds into the cast, quartiles [0.86, 1.25, 1.33]
+exit 0

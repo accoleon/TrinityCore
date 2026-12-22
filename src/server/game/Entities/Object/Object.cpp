@@ -1876,7 +1876,11 @@ void WorldObject::ModSpellDurationTime(SpellInfo const* spellInfo, int32& durati
     if (!unitCaster)
         return;
 
-    if (!(spellInfo->HasAttribute(SPELL_ATTR0_IS_ABILITY) || spellInfo->HasAttribute(SPELL_ATTR0_IS_TRADESKILL) || spellInfo->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS)) &&
+    // The haste attribute that let a channel in here applies to abilities as well (Spinning Crane Kick 322729, Killing Spree 51690).
+    bool const hastedAbilityChannel = spellInfo->IsChanneled() && spellInfo->HasAttribute(SPELL_ATTR0_IS_ABILITY)
+        && spellInfo->HasAttribute(SPELL_ATTR8_HASTE_AFFECTS_DURATION);
+
+    if (!((spellInfo->HasAttribute(SPELL_ATTR0_IS_ABILITY) && !hastedAbilityChannel) || spellInfo->HasAttribute(SPELL_ATTR0_IS_TRADESKILL) || spellInfo->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS)) &&
         ((GetTypeId() == TYPEID_PLAYER && spellInfo->SpellFamilyName) || GetTypeId() == TYPEID_UNIT))
         duration = int32(float(duration) * unitCaster->m_unitData->ModCastingSpeed);
     else if (spellInfo->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT) && !spellInfo->HasAttribute(SPELL_ATTR2_AUTO_REPEAT))
@@ -1935,6 +1939,11 @@ SpellMissInfo WorldObject::MagicSpellHitResult(Unit* victim, SpellInfo const* sp
         }
         else
             modHitChance = 97 - levelBasedHitDiff;
+
+        // A creature's magic spell has no base chance to miss a player of its level or below; the player's own auras still
+        // resist it (Cloak of Shadows)
+        if (GetTypeId() == TYPEID_UNIT && !ToUnit()->IsControlledByPlayer() && victim->GetTypeId() == TYPEID_PLAYER && leveldif <= 0)
+            modHitChance = 100;
 
         // Spellmod from SpellModOp::HitChance
         if (Player* modOwner = GetSpellModOwner())

@@ -1,0 +1,5 @@
+$ (cd docs/evidence/i1903ek; python3 rolling.py r24.sqlite:50)
+side        ticks measured k | whole, no storm  whole fraction | k per unit at: whole-no-storm, fraction
+reference     656       9.92 |            2.40   2.61     3.77 | 4.14 2.63   replayed ticks 644 -> 653
+ours         1526       7.82 |            2.02   2.22     2.96 | 3.87 2.64   replayed ticks 1472 -> 1510
+exit 0

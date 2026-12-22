@@ -1,0 +1,8 @@
+run9 vb +20 pull 20: first tombs 8 s, dealers [27, 30, 33] yd, drawn after [], tank hit False, wipe None
+run9 ve +20 pull 20: first tombs 9 s, dealers [52, 83, 87] yd, drawn after [], tank hit True, wipe None
+run9 wa +24 pull 21: first tombs 11 s, dealers [20, 21, 23] yd, drawn after [], tank hit True, wipe 26
+run9 wb +24 pull 20: first tombs 11 s, dealers [12, 12, 12] yd, drawn after [], tank hit False, wipe None
+run9 wb +24 pull 21: first tombs 12 s, dealers [11, 11, 12] yd, drawn after [], tank hit False, wipe None
+run9 wc +24 pull 20: first tombs 10 s, dealers [23, 25, 28] yd, drawn after [], tank hit True, wipe 62
+run9 wf +24 pull 20: first tombs 10 s, dealers [12, 13, 13] yd, drawn after [], tank hit False, wipe None
+run9 {'20 20 far': 2, '20 20 near': 4, '20 21 near': 6, '20 far n': 5, '20 far tank hit': 2, '20 far wipe': 1, '20 near n': 7, '20 near tank hit': 1, '20 near wipe': 1, '21 far n': 2, '21 far tank hit': 1, '21 far wipe': 1, '21 near n': 9, '21 near tank hit': 0, '21 near wipe': 3, '24 20 far': 3, '24 20 near': 3, '24 21 far': 2, '24 21 near': 3}
