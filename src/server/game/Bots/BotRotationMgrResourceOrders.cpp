@@ -368,6 +368,7 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
         defensive.Share = DefensiveShare(spell);
+        defensive.SpellHits = AnswersSpellHits(auraInfo ? auraInfo : info);
         if (Aura const* const aura = member->GetAura(BotDefensiveAura::Of(spell), member->GetGUID()))
             defensive.StandsUntilMs = nowMs + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);
         out.push_back(defensive);

@@ -1457,11 +1457,9 @@ private:
     /// `target_hp_pct <= N` gate - a heal on a unit that is not hurt is the
     /// overheal the band exists to prevent), anyone already the target of a heal
     /// in flight (the reference's anti-overheal gate), and anyone out of
-    /// the bot's heal reach (`HealRange`). Among what is left the highest urgency score wins:
-    /// `rolePriority + (100 - health%)`, where the role
-    /// priority is 100 for the tank (`BotLfgMgr::IsPartyTank`), 90 for a real
-    /// player, 80 for a healer and 50 otherwise; ties keep the first member the
-    /// group walk reached. The bot itself is a party member like any other.
+    /// the bot's heal reach (`HealRange`). Among what is left the highest urgency score wins
+    /// (`BotHealProjectMath::HealUrgency`: the projected missing health, a share of what is missing now, and a few points for the tank, a
+    /// real player and the healer); ties keep the first member the group walk reached. The bot itself is a party member like any other.
     HealPick ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const;
 
     /// The enemy a `untaunted`-targeted rule is cast on: an

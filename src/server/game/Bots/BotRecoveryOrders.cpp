@@ -1145,9 +1145,14 @@ void BotRecoveryOrders::NoteRoster(Run& run, uint32 members, uint32 dead)
     run.WipeWatch.DeadOnMap = dead;
 }
 
-void BotRecoveryOrders::NoteDeath(Run& run, uint32 now)
+void BotRecoveryOrders::NoteRaised(Run& run, ObjectGuid const& member)
 {
-    run.WipeWatch.DeathTimes.push_back(now ? now : 1);
+    BotRecoveryRules::ForgetDeaths(run.WipeWatch.DeathTimes, member);
+}
+
+void BotRecoveryOrders::NoteDeath(Run& run, ObjectGuid const& member, uint32 now)
+{
+    run.WipeWatch.DeathTimes.push_back({ now ? now : 1, member });
     BotRecoveryRules::PruneDeaths(run.WipeWatch.DeathTimes, now, sBotConfig->Dungeon.WipeWindowSeconds);
 }
 

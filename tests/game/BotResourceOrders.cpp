@@ -584,6 +584,12 @@ TEST_CASE("Fight plan: each defensive as often as the fight holds, the latest wa
     unsure[3].Chance = 0.0f;
     CHECK(turnsOf(BotDefensivePlan::PlanFight(unsure, { { Middle, 0, 8000, 60000, 0 } }, Now, 2000), Middle) == std::vector<uint32>{ 1, 3, 5 });
 
+    // One that only avoids area damage or melee swings is no answer to a throw while another is ready: it gets what is left.
+    std::vector<BotDefensivePlan::Defensive> mixed = { { 9, 0, 6000, 15000, 0 }, { Middle, 0, 8000, 60000, 0 } };
+    mixed.front().SpellHits = false;
+    CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, mixed, Now, 2000), Middle) == std::vector<uint32>{ 2, 4, 6 });
+    CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, mixed, Now, 2000), 9) == std::vector<uint32>{ 1, 3, 5 });
+
     // One that is not back for a burst is not placed there.
     CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, { { Middle, 100000, 8000, 60000, 0 } }, Now, 2000), Middle) == std::vector<uint32>{ 4, 6 });
 

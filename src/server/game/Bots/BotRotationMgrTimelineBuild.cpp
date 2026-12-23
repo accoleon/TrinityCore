@@ -662,7 +662,8 @@ namespace
                 bool learned = false;
                 // The amounts are kept before the member's passing reductions; each hit takes those that stand when it is taken.
                 float const scriptShare = ScriptShareLeft(member, info, damageShare, landMs);
-                float const raw = UnreducedHitDamage(enemy, info, member, spell, learned, false, damageSplit) * scriptShare;
+                float const strike = UnreducedHitDamage(enemy, info, member, spell, learned, false, damageSplit);
+                float const raw = strike * scriptShare;
                 float const factor = share * (chance < 100 ? float(chance) / 100.0f : 1.0f);
                 target.Halved = predict && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
                 float const half = target.Halved ? 0.5f : 1.0f;
@@ -682,6 +683,12 @@ namespace
                     if (channelRemainingMs && duration > 0.0f)
                     {
                         float const fraction = std::clamp(float(channelRemainingMs) / duration, 0.0f, 1.0f);
+                        // The strike of a channel in progress has landed: its ticks are left.
+                        if (hasHit && periodMs && hits >= 1.5f)
+                        {
+                            total = std::max(0.0f, total - strike);
+                            hits -= 1.0f;
+                        }
                         total *= fraction;
                         hits = std::max(1.0f, hits * fraction);
                         duration = float(channelRemainingMs);
@@ -691,6 +698,8 @@ namespace
                     target.DurationMs = uint32(duration);
                     target.LearnedCast = true;
                     uint32 const interval = uint32(duration / target.Hits);
+                    if (hasHit && periodMs && !channelRemainingMs)
+                        target.StrikeUnreduced = target.HitUnreduced;
                     target.TickStartMs = channelRemainingMs ? interval : target.ImpactMs + (hasHit ? 0 : interval);
                 }
                 else if (periodMs)
@@ -723,6 +732,8 @@ namespace
                         ticks = std::max(ticks, count);
                     }
                     target.TotalUnreduced = (raw + periodicTotal) * factor * half;
+                    if (hasHit)
+                        target.StrikeUnreduced = target.HitUnreduced;
                     target.Hits = std::max(1.0f, float(ticks) + (raw > 0.0f ? 1.0f : 0.0f));
                     target.DurationMs = ticks * periodMs;
                     target.TickStartMs = channelRemainingMs ? periodMs : target.ImpactMs + (hasHit ? 0 : periodMs);

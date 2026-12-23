@@ -25,6 +25,7 @@
 #include "BotPullApproach.h"
 #include "BotPullChain.h"
 #include "BotPullJail.h"
+#include "BotRecoveryRules.h"
 #include "BotRunTick.h"
 #include "BotTravelMgr.h"
 #include "BotWayRules.h"
@@ -860,10 +861,9 @@ private:
         {
             uint32 MembersOnMap = 0;
             uint32 DeadOnMap = 0;
-            /// The timestamps (ms) of the run's deaths that fall inside the wipe
-            /// window (`Bot.Dungeon.WipeWindowSeconds`) - the windowed death rate. Appended on every death transition and
-            /// pruned to the window, so its size is the deaths inside it.
-            std::deque<uint32> DeathTimes;
+            /// The run's deaths inside the wipe window (`Bot.Dungeon.WipeWindowSeconds`) of members not raised since: appended on
+            /// every death, dropped when the member lives again and pruned to the window.
+            std::deque<BotRecoveryRules::Death> DeathTimes;
             uint32 WipeSinceMs = 0;
             /// The fight is lost before the deaths close the latch (`BotAfterTankOrders`): the latch closes at the next look.
             bool Called = false;

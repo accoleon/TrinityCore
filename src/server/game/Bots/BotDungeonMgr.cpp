@@ -751,7 +751,7 @@ void BotDungeonMgr::SyncRun(BotInstanceController& controller, Player* bot, Run&
         if (wasAlive && !alive)
         {
             ++run.Deaths;
-            BotRecoveryOrders::NoteDeath(run, now);
+            BotRecoveryOrders::NoteDeath(run, member->GetGUID(), now);
             BotPrepOrders::NoteMemberAlive(controller, run, member->GetGUID(), false, now);
             // The death's own position is on the line: the whole
             // item is about a party dying at the *same* two coordinates over and
@@ -765,6 +765,7 @@ void BotDungeonMgr::SyncRun(BotInstanceController& controller, Player* bot, Run&
             // the death transition is logged, the recovery line is
             // `BotAI::HandleCorpseRecovery`'s own. The run may pull again once the
             // last recovering member is up.
+            BotRecoveryOrders::NoteRaised(run, member->GetGUID());
             BotPrepOrders::NoteMemberAlive(controller, run, member->GetGUID(), true, now);
             BotEvent("Group", "run", "sync").Bot(member).Str("result", "alive_again").Str("group", run.Group.ToString()).Emit();
         }

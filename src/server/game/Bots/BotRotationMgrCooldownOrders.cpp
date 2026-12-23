@@ -618,6 +618,22 @@ float BotRotationDetail::DefensiveShare(uint32 spell)
     return std::clamp(share, 0.0f, 1.0f);
 }
 
+bool BotRotationDetail::AnswersSpellHits(SpellInfo const* info)
+{
+    bool narrow = false;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+    {
+        if (effect.IsAura(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE) || effect.IsAura(SPELL_AURA_MOD_CREATURE_AOE_DAMAGE_AVOIDANCE)
+            || effect.IsAura(SPELL_AURA_MOD_DODGE_PERCENT) || effect.IsAura(SPELL_AURA_MOD_PARRY_PERCENT))
+            narrow = true;
+        else if (effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
+            || effect.IsAura(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE)
+            || (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0 && (effect.MiscValue & SPELL_SCHOOL_MASK_MAGIC)))
+            return true;
+    }
+    return !narrow;
+}
+
 namespace
 {
     /// The living \a agents' mean absorb now and the mean share their best own defensive takes from a window of \a lengthMs starting

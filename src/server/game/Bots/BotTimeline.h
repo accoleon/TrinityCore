@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_TIMELINE_H
 #define TRINITYCORE_BOT_TIMELINE_H
 
+#include "BotHealProjectMath.h"
 #include "BotTakenCurve.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -88,6 +89,7 @@ public:
         float Total = 0.0f;             // the cast's whole damage on the member (periodic ticks and triggered hits included)
         float TotalUnreduced = 0.0f;    // the same before the member's passing damage taken auras
         BotTakenCurve Taken;            // the share those auras leave of the cast's hits, from the build on
+        float StrikeUnreduced = 0.0f;   // the first hit of several when the cast strikes before it ticks (0: every hit is the same)
         float Hits = 1.0f;              // hits per cast
         uint32 DurationMs = 0;          // from the first hit to the end of the last tick's period
         bool Halved = false;            // a party interrupt is ready for it
@@ -104,7 +106,7 @@ public:
         float HitAt(uint32 k) const
         {
             uint32 const hits = HitCount();
-            return TotalUnreduced / float(hits) * Taken.At(hits == 1 ? LaunchMs : TickStartMs + k * HitIntervalMs());
+            return BotHealProjectMath::HitOfCast(TotalUnreduced, StrikeUnreduced, hits, k) * Taken.At(hits == 1 ? LaunchMs : TickStartMs + k * HitIntervalMs());
         }
         void SumHits()
         {

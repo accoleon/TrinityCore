@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_RECOVERY_RULES_H
 
 #include "Define.h"
+#include "ObjectGuid.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -35,18 +36,31 @@ namespace BotRecoveryRules
     /// Milliseconds from \a from to \a to on the server's wrapping millisecond clock.
     constexpr uint32 Since(uint32 from, uint32 to) { return to - from; }
 
+    /// One death inside the wipe window.
+    struct Death
+    {
+        uint32 AtMs = 0;
+        ObjectGuid Member;
+    };
+
+    /// A member that lives again fights on: its deaths no longer count towards a wipe.
+    inline void ForgetDeaths(std::deque<Death>& deaths, ObjectGuid const& member)
+    {
+        std::erase_if(deaths, [&](Death const& death) { return death.Member == member; });
+    }
+
     /// Drops the deaths older than \a windowMs at \a nowMs (0 stands for 1: a stamp is never 0); no window keeps them all.
-    inline void PruneDeaths(std::deque<uint32>& deaths, uint32 nowMs, int32 windowSeconds)
+    inline void PruneDeaths(std::deque<Death>& deaths, uint32 nowMs, int32 windowSeconds)
     {
         if (windowSeconds <= 0)
             return;
         uint32 const windowMs = uint32(windowSeconds) * 1000u;
-        while (!deaths.empty() && Since(deaths.front(), nowMs ? nowMs : 1) > windowMs)
+        while (!deaths.empty() && Since(deaths.front().AtMs, nowMs ? nowMs : 1) > windowMs)
             deaths.pop_front();
     }
 
     /// Whether the party is wiped: \a wipeDeaths members (half a raid when that is more) are dead now, or died inside the
-    /// window. A party of fewer than three never latches.
+    /// window and were not raised. A party of fewer than three never latches.
     constexpr bool Wiped(uint32 members, uint32 deadNow, uint32 windowDeaths, int32 wipeDeaths)
     {
         if (wipeDeaths <= 0 || members < 3)

@@ -52,7 +52,9 @@ public:
     static bool Owns(Player* bot);
     /// The run's roster on its map this tick, and a member's death: the wipe latch's book (`BotDungeonMgr::SyncRun`).
     static void NoteRoster(BotDungeonMgr::Run& run, uint32 members, uint32 dead);
-    static void NoteDeath(BotDungeonMgr::Run& run, uint32 now);
+    static void NoteDeath(BotDungeonMgr::Run& run, ObjectGuid const& member, uint32 now);
+    /// \a member lives again: its deaths leave the wipe window.
+    static void NoteRaised(BotDungeonMgr::Run& run, ObjectGuid const& member);
     /// Ends the run's wipe and recovery without a resume (a staged start moved the party); the cleared route stays.
     static void Reset(BotDungeonMgr::Run& run);
 

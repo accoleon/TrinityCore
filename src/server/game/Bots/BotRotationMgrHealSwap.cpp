@@ -30,6 +30,7 @@
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
+#include "BotHealProjectMath.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -172,39 +173,35 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             return;
         }
 
-        // The member with the highest urgency score wins, so a
-        // tank at 70% does not outrank a damage dealer at 15%. The role priority is what the
-        // position is worth - 100 tank, 90 a real player, 80 a healer, 50 the
-        // rest - and `(100 - health%)` is how hurt the member is. A tie keeps the
-        // first member the group walk reached (strict `>`), so the loop order
-        // stays deterministic.
-        uint8 rolePriority;
+        // The member with the highest urgency score (`BotHealProjectMath::HealUrgency`) wins; a tie keeps the first member the
+        // group walk reached (strict `>`), so the loop order stays deterministic.
+        float rolePoints;
         char const* why;
         if (sBotLfgMgr->IsPartyTank(member))
         {
-            rolePriority = 100;
+            rolePoints = BotHealProjectMath::HEAL_TANK_POINTS;
             why = "it is the party's tank";
         }
         else if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
         {
-            rolePriority = 90;
+            rolePoints = BotHealProjectMath::HEAL_PLAYER_POINTS;
             why = "it is a player";
         }
         else if (IsPartyHealer(member))
         {
-            rolePriority = 80;
+            rolePoints = BotHealProjectMath::HEAL_HEALER_POINTS;
             why = "it is a healer";
         }
         else
         {
-            rolePriority = 50;
+            rolePoints = 0.0f;
             why = "it has the highest urgency score";
         }
 
         // The pick by the health now alone (the selection without the projection), for the log.
         if (hurtNow)
         {
-            float const nowScore = float(rolePriority) + (100.0f - nowPct);
+            float const nowScore = BotHealProjectMath::HealUrgency(nowPct, nowPct, rolePoints);
             if (!pick.NowPick || nowScore > bestNowScore)
             {
                 pick.NowPick = member;
@@ -222,7 +219,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
 
         ++pick.Candidates;
 
-        float const score = float(rolePriority) + (100.0f - projectedPct);
+        float const score = BotHealProjectMath::HealUrgency(projectedPct, nowPct, rolePoints);
         if (!pick.Target || score > bestScore)
         {
             pick.Target = member;

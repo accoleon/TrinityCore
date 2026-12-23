@@ -134,6 +134,13 @@ TEST_CASE("Taken curve: several hits take the reductions one by one", "[BotTaken
     CHECK(std::abs(target.HitAt(0) - 60.0f) < 0.01f);
     CHECK(std::abs(target.HitAt(2) - 100.0f) < 0.01f);
     CHECK(std::abs(target.Total - 320.0f) < 0.01f);
+    // A strike ahead of the ticks: it takes the reduction that stands as it lands.
+    target.StrikeUnreduced = 250.0f;
+    target.SumHits();
+    CHECK(std::abs(target.HitAt(0) - 150.0f) < 0.01f);
+    CHECK(std::abs(target.HitAt(1) - 30.0f) < 0.01f);
+    CHECK(std::abs(target.HitAt(3) - 50.0f) < 0.01f);
+    CHECK(std::abs(target.Total - 280.0f) < 0.01f);
     // One hit takes them as its cast ends, whatever its flight.
     target.Hits = 1.0f;
     target.LaunchMs = 2900;

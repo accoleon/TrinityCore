@@ -594,7 +594,10 @@ namespace BotDefensivePlan
             }
 
         std::stable_sort(windows.begin(), windows.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
-        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs < b.RecoveryMs; });
+        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b)
+        {
+            return a.SpellHits != b.SpellHits ? a.SpellHits : a.RecoveryMs < b.RecoveryMs;
+        });
         for (Defensive const& defensive : order)
         {
             std::vector<BurstWindow> open;

@@ -145,6 +145,30 @@ namespace BotHealProjectMath
         return distance > radius || speed <= 0.0f ? 0 : LEAVE_REACTION_MS + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);
     }
 
+    /// The \a k-th of a cast's \a hits, which deal \a total together: a first hit of \a strike (0: every hit is the same), then
+    /// equal shares of what is left.
+    inline float HitOfCast(float total, float strike, uint32 hits, uint32 k)
+    {
+        if (hits < 2 || strike <= 0.0f)
+            return total / float(std::max<uint32>(1, hits));
+        float const first = std::min(strike, total);
+        return k ? (total - first) / float(hits - 1) : first;
+    }
+
+    /// The points of missing health a tank, a real player and a healer count above a damage dealer in a healer's choice: their own losses
+    /// are in their projections, so the role only settles a near tie.
+    constexpr float HEAL_TANK_POINTS = 5.0f;
+    constexpr float HEAL_PLAYER_POINTS = 5.0f;
+    constexpr float HEAL_HEALER_POINTS = 5.0f;
+    /// The share of the health missing now beside the projected one: of two members projected dead, the lower one is healed first.
+    constexpr float HEAL_NOW_SHARE = 0.5f;
+
+    /// How urgent a heal on a member is, higher first: its projected missing health, a share of what it misses now and \a rolePoints.
+    inline float HealUrgency(float projectedPct, float nowPct, float rolePoints)
+    {
+        return 100.0f - projectedPct + (100.0f - nowPct) * HEAL_NOW_SHARE + rolePoints;
+    }
+
     /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.
     inline bool NextHitKills(float nowPct, float hitPct)
     {

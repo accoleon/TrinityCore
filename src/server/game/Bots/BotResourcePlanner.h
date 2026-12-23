@@ -203,6 +203,7 @@ namespace BotDefensivePlan
         uint32 RecoveryMs = 0;          // its cooldown
         uint32 StandsUntilMs = 0;       // its aura stands on the member until then (0: not standing)
         float Share = 0.0f;             // the share of a party-wide hit its aura takes away
+        bool SpellHits = true;          // its aura answers a spell aimed at the member (not only area hits or melee swings)
     };
 
     /// One predicted hit on a member.
@@ -236,8 +237,8 @@ namespace BotDefensivePlan
     /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
     /// defensive reaches has its own. The party's \a raid damage windows come before the bursts: they hit every member, a burst
     /// only the members the script draws. A defensive that lowers a party-wide hit (`Defensive::Share`) is placed on them from the
-    /// first one on, the longest cooldown first, each time it is back; those no raid cooldown answers (`BurstWindow::Served`) come before the others. What is left is placed on the bursts, the one that comes back
-    /// soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
+    /// first one on, the longest cooldown first, each time it is back; those no raid cooldown answers (`BurstWindow::Served`) come before the others. What is left is placed on the bursts, those that answer
+    /// an aimed spell (`Defensive::SpellHits`) before the others and the one that comes back soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
     /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
     /// then answers the pull's first raid window (\a firstMs; 0: it has landed), its longest the ones after it each time it is back, and

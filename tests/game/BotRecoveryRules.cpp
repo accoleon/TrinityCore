@@ -330,12 +330,17 @@ TEST_CASE("BotRecoveryRules: the wipe latch", "[bots][recovery]")
     REQUIRE(!Wiped(20, 9, 0, 3));       // a raid: half of it
     REQUIRE(Wiped(20, 10, 0, 3));
 
-    std::deque<uint32> deaths{ 1000, 20000, 31000 };
+    ObjectGuid const first = ObjectGuid::Create<HighGuid::Player>(1);
+    ObjectGuid const second = ObjectGuid::Create<HighGuid::Player>(2);
+    std::deque<Death> deaths{ { 1000, first }, { 20000, first }, { 31000, second } };
     PruneDeaths(deaths, 31001, 30);
     REQUIRE(deaths.size() == 2);
     PruneDeaths(deaths, 900000, 0);
     REQUIRE(deaths.size() == 2);
-    deaths = { 0xFFFFFF00u };           // the clock wrapped 5.3 s ago
+    ForgetDeaths(deaths, first);        // raised: only the other member's death counts
+    REQUIRE(deaths.size() == 1);
+    REQUIRE(deaths.front().Member == second);
+    deaths = { { 0xFFFFFF00u, first } };    // the clock wrapped 5.3 s ago
     PruneDeaths(deaths, 5000, 30);
     REQUIRE(deaths.size() == 1);
 

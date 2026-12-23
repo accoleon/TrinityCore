@@ -1,0 +1,66 @@
+log ('Hearty', 'Outlaw', False) 47 0.82
+log ('Hearty', 'Outlaw', True) 41 0.46
+log ('Hearty', 'Subtlety', False) 131 0.79
+log ('Hearty', 'Subtlety', True) 125 0.43
+log ('Ravenous', 'Outlaw', False) 26 0.82
+log ('Ravenous', 'Outlaw', True) 18 0.47
+log ('Ravenous', 'Subtlety', False) 88 0.77
+log ('Ravenous', 'Subtlety', True) 66 0.44
+log ('Spores', 'Outlaw', False) 1 0.81
+log ('Spores', 'Outlaw', True) 3 0.53
+log ('Spores', 'Subtlety', False) 31 0.88
+log ('Spores', 'Subtlety', True) 11 0.69
+log ('Supplies', 'Outlaw', False) 1 0.82
+log ('Supplies', 'Outlaw', True) 15 0.66
+log ('Supplies', 'Subtlety', False) 6 0.80
+log ('Supplies', 'Subtlety', True) 68 0.69
+('Arms', 'Hearty') all 0.75 n 344 | Stoneform 0.62(5) Die by the Sword 0.70(58) Liquid Luster 0.71(22) Spirit Link Totem 0.76(31) Beacon of the Savior 0.84(4) Defensive Stance 0.87(82) 1303186 0.90(47)
+('Arms', 'Ravenous') all 0.70 n 198 | Beacon of the Savior 0.75(4) Sacred Weapon 0.76(13) Die by the Sword 0.76(67) Spell Reflection 0.76(6) Spell Reflection 0.76(6) Soulcoil Barrier 0.80(20) 1303186 0.87(22)
+('Arms', 'Spores') all 0.87 n 45 | Defensive Stance 0.87(13) Liquid Luster 0.88(4) Elemental Resistance 1.00(30) Victorious 1.00(6) Venomcursed Ascendance 1.04(12)
+('Arms', 'Supplies') all 0.72 n 38 | Victorious 0.97(5) Spell Reflection 0.98(26) Elemental Resistance 0.98(24) Venomcursed Ascendance 1.01(20)
+('Elemental', 'Hearty') all 0.71 n 47 | Beacon of the Savior 0.59(9) Astral Shift 0.61(14) Sacred Weapon 0.64(15) Stoneform 0.97(4) Blessing of Sacrifice 1.00(11) Saved by the Light 1.00(30) Venomcursed Ascendance 1.00(17)
+('Elemental', 'Ravenous') all 0.53 n 22 | Holy Bulwark 0.87(6) Astral Shift 0.89(11) Holy Bulwark 0.89(11) Sacred Weapon 0.89(11) Saved by the Light 0.89(13) Ascendance 1.30(9)
+('Elemental', 'Spores') all 0.80 n 20 | Beacon of the Savior 0.90(4) Holy Bulwark 0.96(4) Saved by the Light 1.00(7) Sacred Weapon 1.00(10)
+('Elemental', 'Supplies') all 0.73 n 10 | Holy Bulwark 0.98(4) Beacon of the Savior 1.00(5) Sacred Weapon 1.00(5) Saved by the Light 1.08(4)
+('Feral', 'Hearty') all 0.85 n 88 | Survival Instincts 0.40(6) Spirit Link Totem 0.86(7) Venomcursed Ascendance 0.96(40) Bear Form 0.97(13) Ursine Vigor 0.98(26) Soulcoil Barrier 1.00(13)
+('Feral', 'Ravenous') all 0.62 n 44 | Survival Instincts 0.57(6) Barkskin 1.00(22) Venomcursed Ascendance 1.00(18) Rallying Cry 1.41(22)
+('Feral', 'Supplies') all 0.79 n 18 | Barkskin 0.73(8) Matted Fur 0.75(4) Venomcursed Ascendance 0.75(8)
+('Havoc', 'Hearty') all 0.55 n 66 | Spirit Link Totem 0.85(13) Blur 0.99(39) Immolation Aura 1.00(27) 1303186 1.00(33) Thrill of the Fight 1.00(38) Deflecting Dance 1.00(17) Incorruptible Spirit 1.53(21)
+('Havoc', 'Ravenous') all 0.83 n 44 | Venomcursed Ascendance 0.63(12) Blur 0.64(20) 1303186 0.98(22) Deflecting Dance 1.00(10) Thrill of the Fight 1.01(23) Incorruptible Spirit 1.01(22) Demon Muzzle 1.01(18)
+('Havoc', 'Spores') all 0.73 n 38 | Blur 0.65(5) Venomcursed Ascendance 0.98(10) Deflecting Dance 1.00(7) First In, Last Out 1.00(10) Immolation Aura 1.00(12) Incorruptible Spirit 1.00(15) 1303186 1.01(18)
+('Havoc', 'Supplies') all 0.74 n 15 | Immolation Aura 1.00(4) Elemental Resistance 1.00(10) 1303186 1.00(10)
+('Holy', 'Hearty') all 0.58 n 36 | Venomcursed Ascendance 0.87(4) Beacon of the Savior 0.93(6) Divine Protection 0.94(19) Rune of the Versatile Warrior 0.98(7) Masterwork: Bulwark 0.99(22) Sacred Weapon 1.00(15) Saved by the Light 1.00(13)
+('Holy', 'Ravenous') all 0.59 n 22 | Divine Protection 0.94(8) Holy Bulwark 0.95(7) Beacon of the Savior 0.96(4) Masterwork: Bulwark 0.96(11) Venomcursed Ascendance 0.96(11) Holy Bulwark 0.96(12) Saved by the Light 0.99(9)
+('Holy', 'Spores') all 0.81 n 16 | Beacon of the Savior 0.91(5) Holy Bulwark 1.00(9) Saved by the Light 1.00(8) Rune of the Versatile Warrior 1.02(4) Holy Bulwark 1.02(8) Masterwork: Bulwark 1.06(7)
+('Holy', 'Supplies') all 0.82 n 12 | Beacon of the Savior 0.92(4) Faith's Armor 1.00(5) Holy Bulwark 1.00(7) Masterwork: Bulwark 1.00(5) Holy Bulwark 1.03(6)
+('Outlaw', 'Hearty') all 0.67 n 88 | Spirit Link Totem 0.56(6) Liquid Luster 0.61(16) Stoneform 0.62(4) Feint 0.68(41) Soulcoil Barrier 0.69(16) Venomcursed Ascendance 1.15(31)
+('Outlaw', 'Ravenous') all 0.82 n 44 | Feint 0.57(18) Rallying Cry 0.99(22) Venomcursed Ascendance 1.00(23)
+('Outlaw', 'Spores') all 0.59 n 4 | 
+('Outlaw', 'Supplies') all 0.66 n 16 | Venomcursed Ascendance 0.97(6)
+('Restoration', 'Hearty') all 0.75 n 297 | Astral Shift 0.61(70) Rallying Cry 0.63(21) Spirit Link Totem 0.83(27) Stoneform 0.90(6) Blessing of Sacrifice 0.90(4) Liquid Luster 0.91(41) Wind Barrier 0.95(17)
+('Restoration', 'Ravenous') all 0.76 n 176 | Astral Shift 0.62(33) Liquid Luster 0.83(5) Rallying Cry 0.98(22) Soulcoil Barrier 0.99(14) Venomcursed Ascendance 1.00(89) Wind Barrier 1.01(8) Rune of the Versatile Warrior 1.01(27)
+('Restoration', 'Spores') all 0.70 n 86 | Astral Shift 0.59(20) Liquid Luster 0.86(14) Spirit Wolf 0.96(21) Venomcursed Ascendance 1.02(24) Wind Barrier 1.06(5)
+('Restoration', 'Supplies') all 0.73 n 73 | Liquid Luster 0.88(8) Rune of the Versatile Warrior 0.97(17) Wind Barrier 1.01(20) Venomcursed Ascendance 1.01(32)
+('Retribution', 'Hearty') all 0.52 n 11 | Divine Protection 0.99(7)
+('Retribution', 'Ravenous') all 0.69 n 33 | Divine Protection 0.77(16) Venomcursed Ascendance 1.00(17) Soulcoil Barrier 1.02(15)
+('Retribution', 'Spores') all 0.85 n 11 | Rune of Void-Tainted Shell 1.00(7)
+('Retribution', 'Supplies') all 0.85 n 9 | Elemental Resistance 1.00(6)
+('Subtlety', 'Hearty') all 0.56 n 256 | Stoneform 0.67(17) Sacred Weapon 0.70(10) Spirit Link Totem 0.71(23) Evasion 0.72(39) Exhilarating Execution 0.74(19) Beacon of the Savior 0.75(8) Feint 0.76(125)
+('Subtlety', 'Ravenous') all 0.62 n 154 | Beacon of the Savior 0.52(5) Exhilarating Execution 0.71(17) Feint 0.71(66) Soulcoil Barrier 0.79(37) Evasion 0.91(29) Sacred Weapon 0.91(11) Saved by the Light 0.91(13)
+('Subtlety', 'Spores') all 0.86 n 42 | Feint 0.80(11) Fade to Nothing 0.93(11) Venomcursed Ascendance 0.94(21) Exhilarating Execution 0.98(6) Saved by the Light 0.98(15) Ancestral Vigor 1.01(24) Elemental Resistance 1.01(21)
+('Subtlety', 'Supplies') all 0.69 n 74 | Holy Bulwark 0.92(6) Holy Bulwark 0.92(6) Saved by the Light 0.92(6) Fade to Nothing 0.93(30) Venomcursed Ascendance 0.99(33) Exhilarating Execution 1.00(40) Elemental Resistance 1.00(46)
+('ours a', 'Hearty', False) 53 61393
+('ours a', 'Hearty', True) 46 52601
+('ours a', 'Ravenous', False) 37 59380
+('ours a', 'Ravenous', True) 18 58632
+('ours a', 'Spores', False) 32 156685
+('ours a', 'Spores', True) 4 167457
+('ours a', 'Supplies', False) 19 329482
+('ours b', 'Hearty', False) 140 128904
+('ours b', 'Hearty', True) 66 83857
+('ours b', 'Ravenous', False) 75 83501
+('ours b', 'Ravenous', True) 57 78456
+('ours b', 'Spores', False) 46 127122
+('ours b', 'Spores', True) 11 96859
+('ours b', 'Supplies', False) 56 465270
+('ours b', 'Supplies', True) 3 436884

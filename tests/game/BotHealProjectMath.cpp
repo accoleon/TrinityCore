@@ -110,6 +110,32 @@ TEST_CASE("A cast at several different random members lands on each with its sha
     CHECK(RandomTargetShare(3, 0) == Approx(0.0f));
 }
 
+TEST_CASE("A cast that strikes before it ticks deals its strike first", "[BotHealProjectMath]")
+{
+    // a strike of 90 and ten ticks of 15
+    CHECK(HitOfCast(240.0f, 90.0f, 11, 0) == Approx(90.0f));
+    CHECK(HitOfCast(240.0f, 90.0f, 11, 1) == Approx(15.0f));
+    CHECK(HitOfCast(240.0f, 90.0f, 11, 10) == Approx(15.0f));
+    // no strike: equal hits
+    CHECK(HitOfCast(240.0f, 0.0f, 4, 0) == Approx(60.0f));
+    CHECK(HitOfCast(240.0f, 0.0f, 4, 3) == Approx(60.0f));
+    // one hit is the whole cast, and a strike never deals more than it
+    CHECK(HitOfCast(240.0f, 90.0f, 1, 0) == Approx(240.0f));
+    CHECK(HitOfCast(80.0f, 90.0f, 3, 0) == Approx(80.0f));
+    CHECK(HitOfCast(80.0f, 90.0f, 3, 1) == Approx(0.0f));
+}
+
+TEST_CASE("A heal goes to the member that misses the most, the role settling a near tie", "[BotHealProjectMath]")
+{
+    // a damage dealer projected at 20 percent comes before a tank at 45
+    CHECK(HealUrgency(20.0f, 60.0f, 0.0f) > HealUrgency(45.0f, 60.0f, HEAL_TANK_POINTS));
+    // alike, the tank and the healer come first
+    CHECK(HealUrgency(45.0f, 60.0f, HEAL_TANK_POINTS) > HealUrgency(45.0f, 60.0f, 0.0f));
+    CHECK(HealUrgency(45.0f, 60.0f, HEAL_HEALER_POINTS) > HealUrgency(45.0f, 60.0f, 0.0f));
+    // both projected dead: the one at 28 percent before the healer at 88
+    CHECK(HealUrgency(0.0f, 28.0f, 0.0f) > HealUrgency(0.0f, 88.0f, HEAL_HEALER_POINTS));
+}
+
 TEST_CASE("A hit at random members kills the member it takes whole", "[BotHealProjectMath]")
 {
     CHECK(NextHitKills(43.0f, 60.0f));
