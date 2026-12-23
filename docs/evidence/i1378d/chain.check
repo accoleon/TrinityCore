@@ -5,6 +5,6 @@ db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USIN
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING (guid) WHERE c.name IN ('Preyar','Preymag','Preyhun') AND r.quest=93043" == 3
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING (guid) WHERE c.name IN ('Preyar','Preymag','Preyhun') AND r.quest=93086" == 3
 db "SELECT COUNT(*) FROM character_queststatus s JOIN characters c USING (guid) WHERE c.name IN ('Preyar','Preymag','Preyhun') AND s.quest=92177 AND s.status=3" == 3
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_92_world_prey_unlock_quests.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_94_world_prey_unlock_quests.sql'" == 1
 db auth "SELECT COUNT(*) FROM battlenet_account_player_data_element WHERE playerDataElementAccountId=188 AND int64Value=1" >= 1
 log DBErrors.log "go_prey_unlock|npc_prey_captured|998378[0-9][0-9].*(602732|584|587078)" == 0

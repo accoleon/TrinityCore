@@ -150,7 +150,7 @@ void AddSC_quel_thalas_prey_unlock()
 {
     using namespace Scripts::QuelThalas::PreyUnlock;
 
+    new player_prey_unlock();
     RegisterGameObjectAI(go_prey_unlock_object);
     RegisterCreatureAI(npc_prey_captured_gnarldin);
-    new player_prey_unlock();
 }
