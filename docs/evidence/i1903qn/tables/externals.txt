@@ -1,0 +1,20 @@
+qf ba kill 4:6940>Teth/0 171:6940>Goug/0
+qf bb wipe 19:633>Teth/0 48:6940>Gelv/0 88:1022>Goug/1235125
+qf bb kill 9:633>Gelv/0 84:6940>Goug/0 130:633>Brae/0 206:6940>Goug/0
+qf bc kill 4:1022>Brae/0 4:6940>Gelv/0 125:6940>Teth/0 246:6940>Gelv/0
+qf bd wipe 8:6940>Teth/0 165:6940>Gelv/1235125
+qf bd wipe 4:6940>Gelv/0 124:6940>Gelv/0
+no ba kill 3:6940>Gelv/1234681 4:1022>Brae/1234681 125:6940>Gelv/1235125 217:633>Gelv/0 245:6940>Teth/0
+no bb kill 3:6940>Gelv/1234681 15:1022>Teth/0 124:6940>Gelv/0 244:6940>Goug/1235125
+no bc kill 4:1022>Teth/0 30:6940>Gelv/1234734 151:6940>Goug/1234734 251:633>Brae/0
+no bd wipe 4:1022>Gelv/1234681 74:6940>Goug/0 194:6940>Teth/0
+no bd wipe 70:6940>Gelv/1234734 72:633>Goug/1234734 191:6940>Gelv/1234734
+no bd wipe 3:6940>Gelv/0 4:1022>Teth/0 49:633>Gelv/0 124:6940>Goug/0
+po ba wipe 7:6940>Gelv/1234681 127:6940>Teth/1235125
+po ba wipe 8:6940>Goug/0 8:1022>Gelv/1234681
+po bb kill 49:633>Teth/0 91:6940>Gelv/0 213:6940>Gelv/0
+po bc wipe 89:6940>Teth/1235125 158:633>Teth/1234734 234:6940>Kedr/1234734
+po bc wipe 7:6940>Gelv/1234681 8:1022>Goug/1234681 36:633>Teth/0 128:6940>Gelv/1234681
+po bd wipe
+po bd wipe 7:6940>Gelv/1238687 9:1022>Goug/1238687
+po bd wipe 10:633>Brae/1238687

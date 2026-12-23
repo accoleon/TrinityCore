@@ -722,11 +722,11 @@ namespace BotDefensivePlan
         }
     }
 
-    int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs)
+    int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs, bool magic)
     {
         int64 next = -1;
         for (TankHit const& hit : hits)
-            if (int64 const inMs = Diff(hit.LandMs, nowMs); hit.Member == member && hit.Damage >= leastDamage && inMs >= 0 && (next < 0 || inMs < next))
+            if (int64 const inMs = Diff(hit.LandMs, nowMs); hit.Member == member && hit.Damage >= leastDamage && (!magic || hit.Magic) && inMs >= 0 && (next < 0 || inMs < next))
                 next = inMs;
         return int32(next);
     }
@@ -850,6 +850,66 @@ namespace BotDefensivePlan
         return int64(readyInMs) <= std::max<int64>(0, Diff(fireAtMs, nowMs));
     }
 
+    bool PullForward(Snapshot const& snapshot, Lane& lane, Need& need, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        if (need.ProjectedPct > 0.0f || need.Planned || (need.CoveredUntilMs && !need.ThroughCover && !After(need.LandMs, need.CoveredUntilMs)))
+            return false;
+        Member const* const member = snapshot.FindMember(need.Member);
+        if (!member || !member->Alive)
+            return false;
+        Order* order = nullptr;
+        for (Order const& view : lane.Orders())
+            if (view.Bot == need.Member && view.Why != Reason::Own && IsUnfired(view.State))
+                order = lane.Find(view.Id);
+        if (!order || !After(order->Defense.LandMs, need.LandMs))
+            return false;
+        auto const defensive = std::find_if(member->Defensives.begin(), member->Defensives.end(), [&](Defensive const& own) { return own.Spell == order->Spell; });
+        uint32 const fireAt = After(need.LandMs - config.LeadMs, now) ? need.LandMs - config.LeadMs : now;
+        if (defensive == member->Defensives.end() || defensive->StandsUntilMs || !ReadyByFire(defensive->ReadyInMs, fireAt, now)
+            || After(fireAt + config.MinLeadMs, need.LandMs))
+            return false;
+        for (Need& other : lane.Needs())
+            if (other.Order == order->Id)
+                other.Order = 0;
+        need.Order = order->Id;
+        ++need.Orders;
+        order->Defense.Caster = need.Caster;
+        order->Defense.DriverSpell = need.Spell;
+        order->Defense.LandMs = need.LandMs;
+        order->Defense.DeadlineMs = need.LandMs;
+        order->Defense.FireAtMs = fireAt;
+        order->Defense.ProjectedPct = need.ProjectedPct;
+        return true;
+    }
+
+    bool BreaksOwnCast(uint32 castLeftMs, uint32 landMs, uint32 nowMs, uint32 minLeadMs)
+    {
+        return Diff(landMs, nowMs) > 0 && Diff(landMs, nowMs) < int64(castLeftMs) + int64(minLeadMs);
+    }
+
+    std::vector<GuardUse> PlanGuards(std::vector<BurstWindow> bursts, std::vector<GuardHolder> const& holders, uint32 nowMs, uint32 leadMs)
+    {
+        std::vector<GuardUse> out;
+        for (GuardHolder const& holder : holders)
+            for (FightUse const& use : PlanFight(bursts, { holder.Guard }, nowMs, leadMs))
+            {
+                auto const burst = std::find_if(bursts.begin(), bursts.end(), [&](BurstWindow const& window) { return window.StartMs == use.StartMs; });
+                out.push_back({ holder.Bot, use, burst->EndMs });
+                bursts.erase(burst);
+            }
+        return out;
+    }
+
+    bool GuardKept(std::vector<GuardUse> const& guards, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs)
+    {
+        std::vector<FightUse> own;
+        for (GuardUse const& guard : guards)
+            if (guard.Bot == bot)
+                own.push_back(guard.Use);
+        return KeptForFight(spell, own, nowMs, leadMs);
+    }
+
     std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config)
     {
         std::vector<Order> out;
@@ -861,8 +921,13 @@ namespace BotDefensivePlan
 
         for (Need& need : lane.Needs())
         {
-            if (!After(need.LandMs, now) || Diff(now, need.LastMs) > int64(config.NeedHoldMs) || ordered.count(need.Member))
+            if (!After(need.LandMs, now) || Diff(now, need.LastMs) > int64(config.NeedHoldMs))
                 continue;
+            if (ordered.count(need.Member))
+            {
+                PullForward(snapshot, lane, need, config);
+                continue;
+            }
             need.NoDefensive = false;
             need.NoneWhy.clear();
             need.OwnStanding = false;

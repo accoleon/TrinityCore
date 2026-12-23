@@ -362,6 +362,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         return _movingToPile || _slamLeap || _recoveryMs > uint32(recoveryLeft.count()) || me->HasUnitState(UNIT_STATE_CASTING);
     }
 
+    uint32 GetEventSpell(uint32 eventId) const override { return eventId == EVENT_RAVENOUS_BELLOW ? _bellowSpell : 0; }
+
     // Spoiled Supplies comes at the end of the cycle; past it, it waits only for the cast in progress or a pile. Its damage is
     // the throws': each wave still to come is declared, of the channel running and of the next cast.
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override

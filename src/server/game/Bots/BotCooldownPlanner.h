@@ -117,6 +117,7 @@ namespace BotCooldownPlan
         uint32 FireTimeoutMs = 2500;    // an accepted order its row has not cast this long: the executor refuses it{busy}
         uint32 OutcomeMs = 2500;        // a fired order with no aura or heal on a party member this long: missed{no_outcome}
         uint32 KeepMs = 60000;          // a closed record stays this long
+        uint32 LeastLeftMs = 1000;      // a projection's window that closes sooner gets no new order: it is over before the cast
     };
 
     /// The group cooldown lane's own state: the windows and parties of the last plan, and the windows it found no
@@ -224,6 +225,18 @@ namespace BotCooldownPlan
     std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs, bool slack = false);
 
     constexpr uint32 MaxExpectedRepeats = 12;
+
+    /// One cast row of a boss event: its spell, its place in the event and whether the event casts it itself (its follow-up hits are not).
+    struct EventCast
+    {
+        uint32 Spell = 0;
+        uint8 Site = 0;
+        bool Own = true;
+    };
+
+    /// The row (its index) of the cast that opens a boss event: the first own one at the lowest site, and of several spells the script
+    /// takes one of there the \a declared one (0: not declared). None with no own row.
+    std::optional<std::size_t> OpeningCast(std::vector<EventCast> const& casts, uint32 declared);
 
     /// One spell of a boss event that leads to a raid damage window, and what the learned damage store holds for it.
     struct WindowSpell
@@ -459,7 +472,8 @@ namespace BotCooldownPlan
 
     /// The new orders: for each open window that no order serves and no group cooldown's effect covers, one order to the
     /// best candidate - a party member whose rotation casts a group cooldown for the window's kind, ready now, holding no
-    /// other open order and not failed on this window before. A cooldown the sequence plan holds for later (`Held`) ranks last. Healers rank first; among a rank the cooldown that comes
+    /// other open order and not failed on this window before. A projection that no longer holds (its window closes within
+    /// `Config::LeastLeftMs`) gets none. A cooldown the sequence plan holds for later (`Held`) ranks last. Healers rank first; among a rank the cooldown that comes
     /// back soonest is spent, so the longer ones are kept for the next window; then the member ordered least recently.
     /// A member holding an unfired tactic or external order is busy (`BotOrder::BusyForOtherKind`). The member the pull plan
     /// assigned to the window (`Window::Planned`) ranks before every other candidate.

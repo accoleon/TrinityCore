@@ -1,0 +1,31 @@
+ref taken
+== log +24 254 s
+  Blood    1234734: 3.1/min avg 500k (27%) 25.6k/s | 1234681: 5.2/min avg 220k (16%) 19.1k/s | 1235125: 10.9/min avg 242k (17%) 43.8k/s | 1234846: 7.8/min avg 119k (8%) 15.5k/s | 1235405: 3.5/min avg 95k (8%) 5.6k/s | 1: 60.0/min avg 169k (8%) 169.2k/s all 278.8k/s
+  Holy     1234734: 2.8/min avg 603k (63%) 28.5k/s | 1234681: 5.2/min avg 184k (19%) 16.0k/s | 1235125: 8.5/min avg 201k (20%) 28.5k/s | 1234846: 3.8/min avg 188k (19%) 11.9k/s all 85.5k/s
+  Arms     1234734: 0.5/min avg 507k (51%) 4.0k/s | 1234681: 5.2/min avg 192k (19%) 16.6k/s | 1235125: 10.9/min avg 226k (22%) 40.9k/s | 1235405: 1.2/min avg 130k (13%) 2.6k/s all 65.3k/s
+  Element  1234734: 2.4/min avg 529k (51%) 20.8k/s | 1234681: 5.2/min avg 178k (17%) 15.4k/s | 1235125: 10.9/min avg 217k (20%) 39.3k/s | 1234846: 4.5/min avg 141k (14%) 10.5k/s | 1235405: 0.2/min avg 130k (12%) 0.5k/s all 89.5k/s
+  Subtlet  1234734: 3.1/min avg 487k (53%) 24.9k/s | 1234681: 5.2/min avg 135k (15%) 11.7k/s | 1235125: 10.9/min avg 152k (16%) 27.6k/s | 1234846: 4.3/min avg 112k (12%) 8.0k/s | 1235405: 1.7/min avg 101k (11%) 2.8k/s all 74.9k/s
+== kill until the first death
+  Blood    1234734: 2.0/min avg 500k (28%) 16.5k/s | 1234681: 6.5/min avg 206k (10%) 22.2k/s | 1235125: 10.5/min avg 225k (10%) 39.4k/s | 1234846: 7.2/min avg 249k (14%) 29.8k/s | 1235129: 0.1/min avg 943k (39%) 2.3k/s | 1235405: 0.4/min avg 119k (6%) 0.7k/s | 1: 26.5/min avg 178k (9%) 78.8k/s all 189.6k/s
+  Holy     1234734: 2.7/min avg 594k (61%) 26.8k/s | 1234681: 5.7/min avg 195k (20%) 18.6k/s | 1235125: 9.0/min avg 184k (19%) 27.6k/s | 1234846: 2.6/min avg 130k (13%) 5.7k/s | 1235405: 0.4/min avg 129k (13%) 0.8k/s all 82.7k/s
+  Arms     1234734: 2.7/min avg 247k (25%) 11.2k/s | 1234681: 6.5/min avg 180k (18%) 19.3k/s | 1235125: 10.5/min avg 186k (18%) 32.4k/s | 1234846: 2.1/min avg 167k (17%) 5.9k/s | 1235405: 0.6/min avg 126k (13%) 1.2k/s all 70.1k/s
+  Element  1234734: 2.2/min avg 544k (51%) 19.9k/s | 1234681: 6.5/min avg 180k (16%) 19.4k/s | 1235125: 9.0/min avg 229k (21%) 34.4k/s | 1234846: 3.0/min avg 128k (12%) 6.4k/s all 80.1k/s
+  Subtlet  1234734: 2.7/min avg 375k (41%) 17.0k/s | 1234681: 6.5/min avg 124k (13%) 13.4k/s | 1235125: 10.5/min avg 126k (14%) 22.1k/s | 1234846: 4.0/min avg 120k (13%) 7.9k/s | 1235405: 0.1/min avg 96k (11%) 0.2k/s all 60.6k/s
+== wipe until the first death
+  Blood    1234734: 2.0/min avg 295k (15%) 9.8k/s | 1234681: 13.5/min avg 212k (12%) 47.7k/s | 1235125: 0.8/min avg 883k (40%) 11.7k/s | 1234846: 4.8/min avg 116k (6%) 9.2k/s | 1235405: 0.8/min avg 117k (7%) 1.6k/s | 1: 26.6/min avg 157k (8%) 69.7k/s all 149.6k/s
+  Holy     1234734: 2.0/min avg 579k (60%) 19.2k/s | 1234681: 9.5/min avg 217k (22%) 34.5k/s | 1235125: 0.8/min avg 326k (29%) 4.3k/s | 1234846: 0.8/min avg 103k (11%) 1.4k/s all 63.2k/s
+  Arms     1234734: 1.2/min avg 190k (19%) 3.8k/s | 1234681: 13.5/min avg 190k (19%) 42.7k/s | 1235125: 0.8/min avg 784k (73%) 10.4k/s | 1234846: 2.8/min avg 113k (11%) 5.3k/s | 1235405: 0.4/min avg 112k (11%) 0.7k/s all 62.8k/s
+  Element  1234734: 2.8/min avg 543k (47%) 25.2k/s | 1234681: 13.5/min avg 179k (16%) 40.4k/s | 1235125: 0.8/min avg 822k (79%) 10.9k/s | 1234846: 1.6/min avg 113k (9%) 3.0k/s | 1235405: 0.4/min avg 124k (12%) 0.8k/s all 80.2k/s
+  Subtlet  1234734: 2.8/min avg 425k (47%) 19.7k/s | 1234681: 13.5/min avg 150k (16%) 33.8k/s | 1235125: 0.8/min avg 465k (47%) 6.2k/s | 1234846: 1.6/min avg 112k (12%) 3.0k/s all 62.6k/s
+== no until the first death
+  Blood    1234734: 2.9/min avg 413k (23%) 19.9k/s | 1234681: 6.8/min avg 196k (10%) 22.3k/s | 1235125: 9.9/min avg 226k (10%) 37.3k/s | 1234846: 5.5/min avg 110k (6%) 10.0k/s | 1235405: 0.4/min avg 107k (6%) 0.7k/s | 1: 26.0/min avg 179k (9%) 77.5k/s all 167.9k/s
+  Holy     1234734: 2.5/min avg 504k (52%) 20.9k/s | 1234681: 5.8/min avg 190k (20%) 18.3k/s | 1235125: 9.9/min avg 210k (21%) 34.6k/s | 1234846: 3.6/min avg 119k (12%) 7.2k/s | 1235405: 0.4/min avg 121k (13%) 0.7k/s all 84.0k/s
+  Arms     1234734: 2.6/min avg 263k (26%) 11.4k/s | 1234681: 6.3/min avg 179k (18%) 18.8k/s | 1235125: 9.9/min avg 199k (19%) 32.9k/s | 1234846: 1.7/min avg 153k (15%) 4.2k/s | 1235405: 0.8/min avg 114k (11%) 1.5k/s all 68.8k/s
+  Element  1234734: 2.5/min avg 587k (54%) 24.3k/s | 1234681: 6.7/min avg 199k (18%) 22.1k/s | 1235125: 9.9/min avg 231k (21%) 38.3k/s | 1234846: 3.1/min avg 123k (11%) 6.2k/s | 1235405: 0.1/min avg 79k (6%) 0.1k/s all 91.1k/s
+  Subtlet  1234734: 2.1/min avg 362k (40%) 12.8k/s | 1234681: 5.6/min avg 110k (12%) 10.3k/s | 1235125: 9.7/min avg 139k (15%) 22.5k/s | 1234846: 3.1/min avg 129k (14%) 6.5k/s | 1235405: 0.1/min avg 94k (10%) 0.1k/s all 52.2k/s
+== po until the first death
+  Blood    1234734: 2.8/min avg 480k (27%) 22.8k/s | 1234681: 9.2/min avg 205k (11%) 31.4k/s | 1235125: 7.2/min avg 220k (12%) 26.3k/s | 1234846: 3.9/min avg 108k (6%) 6.9k/s | 1235405: 0.7/min avg 107k (6%) 1.3k/s | 1: 26.2/min avg 169k (9%) 74.0k/s all 162.7k/s
+  Holy     1234734: 2.7/min avg 577k (60%) 25.6k/s | 1234681: 6.4/min avg 193k (20%) 20.7k/s | 1235125: 6.3/min avg 199k (20%) 21.0k/s | 1234846: 5.2/min avg 125k (13%) 10.9k/s | 1235405: 0.2/min avg 101k (10%) 0.3k/s all 80.8k/s
+  Arms     1234734: 2.5/min avg 592k (59%) 24.5k/s | 1234681: 9.2/min avg 187k (19%) 28.6k/s | 1235125: 7.2/min avg 207k (20%) 25.0k/s | 1234846: 0.6/min avg 65k (7%) 0.6k/s | 1235405: 0.2/min avg 130k (13%) 0.4k/s all 79.0k/s
+  Element  1234734: 2.7/min avg 562k (53%) 24.9k/s | 1234681: 7.3/min avg 213k (20%) 26.1k/s | 1235125: 7.2/min avg 217k (19%) 26.2k/s | 1234846: 3.2/min avg 115k (11%) 6.2k/s | 1235405: 0.1/min avg 115k (9%) 0.2k/s all 83.5k/s
+  Subtlet  1234734: 2.5/min avg 427k (47%) 17.6k/s | 1234681: 9.2/min avg 145k (16%) 22.1k/s | 1235125: 7.2/min avg 165k (18%) 19.7k/s | 1234846: 1.7/min avg 113k (12%) 3.1k/s | 1235405: 0.4/min avg 104k (11%) 0.6k/s all 63.2k/s

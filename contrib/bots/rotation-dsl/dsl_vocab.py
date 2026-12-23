@@ -393,6 +393,7 @@ GATES.update({
     # ms until the next boss cast at the bot as its victim lands with N % of its maximum health or more (before its own absorbs,
     # Stagger and reductions), over the boss's pending events and declared casts; -1 with none known
     "tank_hit_ms":                 ("int", 1),
+    "magic_tank_hit_ms":           ("int", 1),
     # ms until an engaged boss's next burst of two or more throws at random members whose spell can be reflected, over the throws still to come; -1 with none
     "reflectable_throw_ms":        ("int", 0),
     # ms until an enemy's single-target damage cast aimed at the bot ends that its Spell Reflection turns back (the party does not

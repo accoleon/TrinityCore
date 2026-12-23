@@ -720,6 +720,19 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
         result = bot->CastSpell(bot, due->Spell);
+        // A cast of its own that outlasts the wait for the hit is broken for it.
+        if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
+        {
+            uint32 castLeftMs = 0;
+            for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell const* const current = bot->GetCurrentSpell(slot))
+                    castLeftMs = std::max(castLeftMs, uint32(std::max<int32>(0, current->GetTimer())));
+            if (castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, due->DeadlineMs, now, BotDefensivePlan::Config().MinLeadMs))
+            {
+                bot->InterruptNonMeleeSpells(false);
+                result = bot->CastSpell(bot, due->Spell);
+            }
+        }
     }
     if (result == SPELL_CAST_OK)
     {

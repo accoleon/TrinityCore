@@ -852,6 +852,7 @@ namespace
         // (`BossAI::UpdateAI` returns while the boss is casting), so each event starts at the later of its own
         // due time and the end of the casts before it.
         uint32 freeAtMs = busyMs;
+        ScriptedCastTimeline const* const declared = dynamic_cast<ScriptedCastTimeline const*>(creature->AI());
         for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
         {
             if (!events.IsPhaseActive(pending.Phase))
@@ -860,7 +861,8 @@ namespace
             if (!casts)
                 continue;
             uint32 const startMs = std::max<uint32>(uint32(pending.Due.count()), freeAtMs);
-            // One alternative per cast call (site): the one this creature cast last, else the lowest spell id.
+            // One alternative per cast call (site): the one the script declares, else the one this creature cast last, else the lowest spell id.
+            uint32 const chosen = declared ? declared->GetEventSpell(pending.Id) : 0;
             struct Kept
             {
                 BotHealPredict::BossCast const* Cast = nullptr;
@@ -869,7 +871,7 @@ namespace
             std::vector<Kept> kept;
             for (BotHealPredict::BossCast const& boss : *casts)
             {
-                uint32 const last = sBotHealPredict->LastCastMs(creature, boss.SpellId);
+                uint32 const last = chosen && boss.SpellId == chosen ? std::numeric_limits<uint32>::max() : sBotHealPredict->LastCastMs(creature, boss.SpellId);
                 auto const site = std::find_if(kept.begin(), kept.end(), [&boss](Kept const& k) { return k.Cast->Site == boss.Site; });
                 if (site == kept.end())
                     kept.push_back({ &boss, last });

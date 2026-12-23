@@ -278,6 +278,16 @@ struct BotCooldownBoard
     /// Keyed by party: the last throw of a burst under way, no burst any more.
     std::map<ObjectGuid, std::vector<ThrowWindow>> LastThrows;                     // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, std::vector<ThrowWindow>> ThrowWindows;                   // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the cooldowns against magic planned on those bursts (`BotDefensivePlan::PlanGuards`), and the ones whose order is out,
+    /// each kept until its burst is over.
+    struct GuardOrder
+    {
+        uint64 Key = 0;                 // its order's window
+        BotDefensivePlan::GuardUse Guard;
+        uint32 DriverSpell = 0;
+    };
+    std::map<ObjectGuid, std::vector<BotDefensivePlan::GuardUse>> Guards;          // bot-state: owner BotCooldownBoard
+    std::map<ObjectGuid, std::vector<GuardOrder>> GuardOrders;                     // bot-state: owner BotCooldownBoard
     /// Keyed by party: when the last throw of the burst under way has landed (game time; 0: none under way).
     std::map<ObjectGuid, uint32> BurstUntilMs;                                     // bot-state: owner BotCooldownBoard
     /// Keyed by party: the healing one living member receives a second, its own included (the party's learned healing, `BotGatherCapacity`).

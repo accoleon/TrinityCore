@@ -163,7 +163,7 @@ namespace BotRotationDsl
         // Milliseconds to the next raid damage window of an engaged boss (BotRotationMgr::RaidDamageMs)
         G_RaidDamageMs, G_KeystoneStartMs,
         // Milliseconds to the next heavy boss cast at the bot as its victim (BotRotationMgr::TankHitMs)
-        G_TankHitMs,
+        G_TankHitMs, G_MagicTankHitMs,
         // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)
         G_ReflectableThrowMs,
         // Milliseconds to the end of an enemy cast left to the bot's Spell Reflection (BotRotationMgr::ReflectableCastMs)

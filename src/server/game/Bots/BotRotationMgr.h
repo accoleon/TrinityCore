@@ -1051,7 +1051,7 @@ public:
     int32 RaidDamageMs(Player* bot) const;
     /// Milliseconds until the next boss cast at \a bot as its victim lands with \a pct percent of its maximum health or more, before its
     /// absorbs, Stagger and passing reductions; -1 with none known.
-    int32 TankHitMs(Player* bot, float pct) const;
+    int32 TankHitMs(Player* bot, float pct, bool magic = false) const;
     /// Milliseconds until the next burst of throws at random members that an engaged boss of \a bot's party declares
     /// (`BotCooldownBoard::ThrowWindows`) and whose hit can be reflected, -1 with none. The windows hold the throws still to come: inside a
     /// burst it is the time to its next throw while two or more are left; with one left it is the time to the next burst.

@@ -1385,3 +1385,42 @@ TEST_CASE("A raid damage window of physical hits beside a deadly physical one le
         CHECK(lane.OpenOnlyPhysical(Raid) == (share == 0.0f));
     }
 }
+
+TEST_CASE("The cast that opens a boss event is the one its script declares, of several at the same site", "[botcooldownplan]")
+{
+    constexpr uint32 Ravenous = 1234681, Hearty = 1235125;
+    std::vector<BotCooldownPlan::EventCast> const bellow = { { Ravenous, 0 }, { Hearty, 0 } };
+    CHECK(BotCooldownPlan::OpeningCast(bellow, 0) == 0u);
+    CHECK(BotCooldownPlan::OpeningCast(bellow, Ravenous) == 0u);
+    CHECK(BotCooldownPlan::OpeningCast(bellow, Hearty) == 1u);
+    // A declared spell of a later site, or a follow-up hit, does not open the event.
+    CHECK(BotCooldownPlan::OpeningCast({ { 1, 0, false }, { 2, 2 }, { 3, 1 } }, 2) == 2u);
+    CHECK(!BotCooldownPlan::OpeningCast({ { 1, 0, false } }, 1));
+}
+
+TEST_CASE("A projection that no longer holds gets no group cooldown order", "[botcooldownplan]")
+{
+    auto const orders = [](uint32 leftMs, bool strike)
+    {
+        BotCooldownPlan::Snapshot snapshot;
+        snapshot.NowMs = Now;
+        BotCooldownPlan::Window deadly;
+        deadly.Key = 1;
+        deadly.Party = Raid;
+        deadly.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+        deadly.StartMs = Now - 1800;
+        deadly.EndMs = Now + leftMs;
+        deadly.Strike = strike;
+        snapshot.Windows = { deadly };
+        snapshot.Agents = { Healer(1, "A", Tranquility, 180000) };
+        snapshot.Agents[0].Cooldowns[0].Deadly = true;
+        BotOrder::Board board;
+        BotCooldownPlan::State state;
+        BotCooldownPlan::Lane const lane(board, state);
+        std::vector<std::pair<ObjectGuid, uint64>> none;
+        return BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none).size();
+    };
+    CHECK(orders(1500, false) == 1);
+    CHECK(orders(800, false) == 0);
+    CHECK(orders(800, true) == 1);
+}

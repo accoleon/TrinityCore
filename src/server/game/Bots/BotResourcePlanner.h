@@ -256,6 +256,32 @@ namespace BotDefensivePlan
     /// Whether casting \a spell now would leave it recovering at a window of \a uses: false once that window is \a leadMs away.
     bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs);
 
+    /// A member and its cooldown that guards the party from magic alone (Anti-Magic Zone).
+    struct GuardHolder
+    {
+        ObjectGuid Bot;
+        Defensive Guard;
+    };
+
+    /// One such cooldown given to one burst of throws.
+    struct GuardUse
+    {
+        ObjectGuid Bot;
+        FightUse Use;
+        uint32 EndMs = 0;               // the burst's last hit
+    };
+
+    /// The cooldowns against magic over the \a bursts of magic throws the fight still has, placed as a member's own defensives are
+    /// (`PlanFight`): each on as many bursts as it is back for, one a burst.
+    std::vector<GuardUse> PlanGuards(std::vector<BurstWindow> bursts, std::vector<GuardHolder> const& holders, uint32 nowMs, uint32 leadMs);
+
+    /// Whether \a bot's \a spell waits for a burst of \a guards it would not be back for.
+    bool GuardKept(std::vector<GuardUse> const& guards, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
+
+    /// Whether a due defensive breaks the bot's own cast: \a castLeftMs of it are left, and the hit lands before the defensive could
+    /// follow it by \a minLeadMs.
+    bool BreaksOwnCast(uint32 castLeftMs, uint32 landMs, uint32 nowMs, uint32 minLeadMs);
+
     /// One hit a boss cast deals its victim (game time).
     struct TankHit
     {
@@ -266,14 +292,16 @@ namespace BotDefensivePlan
         uint32 DueMs = 0;               // its cast starts
         float Damage = 0.0f;            // its damage on the member before absorbs, Stagger and passing reductions
         bool AskExternal = true;        // the external lane asks for an external ahead of it
+        bool Magic = false;             // its hit is not physical
     };
 
     /// Adds to \a hits those of \a before whose cast has started and that have not landed: a boss event leaves its timer when the
     /// cast starts. One of the same event due within \a sameEventMs of it is the same hit.
     void KeepLandingHits(std::vector<TankHit>& hits, std::vector<TankHit> const& before, uint32 nowMs, uint32 sameEventMs);
 
-    /// Milliseconds until the next hit of \a hits on \a member that deals \a leastDamage or more; -1 with none.
-    int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs);
+    /// Milliseconds until the next hit of \a hits (with \a magic: of those that are not physical) on \a member that deals
+    /// \a leastDamage or more; -1 with none.
+    int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs, bool magic = false);
 
     /// One hit a boss script declares ahead of time that lands on players it picks at random.
     struct DeclaredHit
@@ -447,6 +475,10 @@ namespace BotDefensivePlan
     /// over and no open order serves, to the member itself with the defensive ready by the fire time that comes back
     /// soonest (a spell refused on this hit before is skipped).
     std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config);
+
+    /// Moves the unfired order of \a need's member, issued for a later hit, to this nearer one that kills it: a member holds one order at a
+    /// time. Only with its defensive ready by then, and not for a hit the whole-fight plan gives a defensive.
+    bool PullForward(Snapshot const& snapshot, Lane& lane, Need& need, Config const& config);
 }
 
 /// The lust lane of the instance's order board: the raid's Bloodlust (or Heroism, Time Warp, Fury of the Aspects) cast by

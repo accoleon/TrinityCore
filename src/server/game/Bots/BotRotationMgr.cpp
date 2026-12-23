@@ -1276,6 +1276,8 @@ namespace BotRotationDsl
         // Milliseconds until the next boss cast at the bot as its victim lands with N percent of its maximum health or more, before its
         // own absorbs, Stagger and reductions; -1 with none known (`BotRotationMgr::TankHitMs`).
         { "tank_hit_ms",             G_TankHitMs,            false, 1 },
+        // The same of the hits that are not physical.
+        { "magic_tank_hit_ms",       G_MagicTankHitMs,       false, 1 },
         // Milliseconds until an engaged boss's next burst of two or more throws at random members whose spell can be reflected,
         // counted over the throws still to come, -1 with none declared (`BotRotationMgr::ReflectableThrowMs`).
         { "reflectable_throw_ms",    G_ReflectableThrowMs,   false },
@@ -3541,8 +3543,9 @@ namespace BotRotationDsl
                 case G_RaidCooldownWindow:
                     return Value::Num(BotEncounter::RaidCooldownWindow(bot, BotRotationDetail::BOT_RAID_WINDOW_LEAD_MS) ? 1 : 0);
                 case G_TankHitMs:
+                case G_MagicTankHitMs:
                     return Value::Num(node.Args.empty() ? -1
-                        : int64(sBotRotationMgr->TankHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
+                        : int64(sBotRotationMgr->TankHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)), node.Gate == G_MagicTankHitMs)));
                 case G_EnrageSurgeMs:
                     return Value::Num(node.Args.empty() ? -1
                         : int64(sBotRotationMgr->EnrageSurgeMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));

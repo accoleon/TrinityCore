@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 #include "BotResourcePlanner.h"
 #include <map>
+#include <set>
 
 namespace
 {
@@ -955,4 +956,92 @@ TEST_CASE("Battle res orders: a cast cut short is ordered again from the same ra
     CHECK(f.Lane.Find(first)->State == OrderState::Missed);
     REQUIRE(orders.size() == 1);
     CHECK(orders[0].Bot == DruidDps);
+}
+
+TEST_CASE("Defensive orders: the order for a later hit moves to a nearer one that kills", "[botdefensive]")
+{
+    DefFixture f;
+    BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 5100);
+    snapshot.Members[0].Defensives = { { Barrier, 0, 8000, 42000, 0 } };
+    REQUIRE(PlanDef(f, snapshot).size() == 1);
+    uint64 const id = f.Orders.All().back().Id;
+    CHECK(f.Orders.Ack(id, Reason::None, Now + 100));
+
+    // The throw before it kills now: the order fires for that one, and the later hit no longer predicted does not take it back.
+    snapshot.NowMs = Now + 1000;
+    snapshot.Members[0].Hits = { { Boss, Venom, Now + 2900, -33.0f } };
+    CHECK(PlanDef(f, snapshot).empty());
+    CHECK(f.Lane.Find(id)->Defense.LandMs == Now + 2900);
+    CHECK(f.Lane.Find(id)->Defense.FireAtMs == Now + 2900 - f.Config.LeadMs);
+    snapshot.NowMs = Now + 1400;
+    snapshot.Members[0].Hits.clear();
+    PlanDef(f, snapshot);
+    CHECK(f.Lane.Find(id)->State == OrderState::Accepted);
+}
+
+TEST_CASE("Defensive orders: the order stays with its hit when the nearer one does not kill or the defensive is not back", "[botdefensive]")
+{
+    auto const landAfter = [](float projectedPct, uint32 readyInMs)
+    {
+        DefFixture f;
+        BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 5100);
+        snapshot.Members[0].Defensives = { { Barrier, 0, 8000, 42000, 0 } };
+        PlanDef(f, snapshot);
+        snapshot.NowMs = Now + 100;
+        snapshot.Members[0].Defensives[0].ReadyInMs = readyInMs;
+        snapshot.Members[0].Hits.push_back({ Boss, Venom, Now + 2900, projectedPct });
+        PlanDef(f, snapshot);
+        return f.Orders.All().back().Defense.LandMs;
+    };
+    CHECK(landAfter(-5.0f, 0) == Now + 2900);
+    CHECK(landAfter(4.0f, 0) == Now + 5100);
+    CHECK(landAfter(-5.0f, 3000) == Now + 5100);
+}
+
+TEST_CASE("Defensive orders: a due defensive breaks the bot's own cast only when that outlasts the hit", "[botdefensive]")
+{
+    CHECK(BotDefensivePlan::BreaksOwnCast(5000, Now + 1500, Now, 300));
+    CHECK(BotDefensivePlan::BreaksOwnCast(1300, Now + 1500, Now, 300));
+    CHECK(!BotDefensivePlan::BreaksOwnCast(1000, Now + 1500, Now, 300));
+    CHECK(!BotDefensivePlan::BreaksOwnCast(5000, Now - 1, Now, 300));
+}
+
+TEST_CASE("Tank hits: a cooldown against magic asks for the hits that are not physical", "[botdefensive]")
+{
+    std::vector<BotDefensivePlan::TankHit> const hits = { { Guid(1), Now + 4000, 5, 77, Now, 300.0f, true, false }, { Guid(1), Now + 9000, 6, 78, Now, 300.0f, true, true } };
+    CHECK(BotDefensivePlan::NextTankHitMs(hits, Guid(1), 90.0f, Now) == 4000);
+    CHECK(BotDefensivePlan::NextTankHitMs(hits, Guid(1), 90.0f, Now, true) == 9000);
+    CHECK(BotDefensivePlan::NextTankHitMs({ hits[0] }, Guid(1), 90.0f, Now, true) == -1);
+}
+
+TEST_CASE("Guards: a cooldown against magic goes on as many bursts of throws as it is back for", "[botdefensive]")
+{
+    constexpr uint32 Zone = 51052;
+    std::vector<BotDefensivePlan::BurstWindow> bursts;
+    for (uint32 at = 32000; at <= 232000; at += 40000)
+        bursts.push_back({ Now + at, Now + at + 4400 });
+    BotDefensivePlan::GuardHolder const one{ Guid(12), { .Spell = Zone, .DurationMs = 6000, .RecoveryMs = 120000 } };
+    std::vector<BotDefensivePlan::GuardUse> const guards = BotDefensivePlan::PlanGuards(bursts, { one }, Now, 1000);
+    REQUIRE(guards.size() == 2);
+    CHECK(guards[1].Use.StartMs - guards[0].Use.StartMs >= 120000);
+    CHECK(guards[0].EndMs == guards[0].Use.StartMs + 4400);
+    // It is kept for the first of them, and free once that is due.
+    CHECK(BotDefensivePlan::GuardKept(guards, Guid(12), Zone, guards[0].Use.StartMs - 20000, 1000));
+    CHECK(!BotDefensivePlan::GuardKept(guards, Guid(12), Zone, guards[0].Use.StartMs - 1000, 1000));
+    CHECK(!BotDefensivePlan::GuardKept(guards, Guid(13), Zone, Now, 1000));
+
+    // A second holder takes other bursts.
+    BotDefensivePlan::GuardHolder two = one;
+    two.Bot = Guid(13);
+    std::vector<BotDefensivePlan::GuardUse> const both = BotDefensivePlan::PlanGuards(bursts, { one, two }, Now, 1000);
+    std::set<uint32> starts;
+    for (BotDefensivePlan::GuardUse const& guard : both)
+        starts.insert(guard.Use.StartMs);
+    CHECK(both.size() == 4);
+    CHECK(starts.size() == both.size());
+    // One that is not back in time for a burst leaves it.
+    BotDefensivePlan::GuardHolder late = one;
+    late.Guard.ReadyInMs = 60000;
+    for (BotDefensivePlan::GuardUse const& guard : BotDefensivePlan::PlanGuards(bursts, { late }, Now, 1000))
+        CHECK(guard.Use.StartMs >= Now + 61000);
 }

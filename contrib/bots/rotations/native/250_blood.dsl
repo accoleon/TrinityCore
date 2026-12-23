@@ -19,6 +19,8 @@ include _shared/leaving_death_knight.dsl
 
 # Item 1033: Anti-Magic Zone when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 51052
+# ... and when the instance controller orders it for a burst of magic throws at the party.
+include _kits/group_cd_assigned.dsl 51052
 # 2. Taunts: own target, off target (Dark Command 56222 is the class taunt), Death Grip 49576 while the
 #    taunt is down, Gorefiend's Grasp 108199 on three loose enemies.
 include _kits/taunt_loose.dsl
@@ -50,7 +52,9 @@ when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) an
 when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
 # Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) and Lichborne 49039 (leech) nearly on cooldown while the pack is on the tank, Death Pact 48743
 # at half health: the logged +24 player casts them 18, 18 and 7 times in 30 minutes, at 60-100, 64-100 and 32-65 percent health.
-when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and not has_aura(48707) and ready(48707) -> cast 48707
+# A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.
+when in_combat and knows(48707) and magic_tank_hit_ms(50) >= 0 and magic_tank_hit_ms(50) <= 3000 and not has_aura(48707) and ready(48707) -> cast 48707
+when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and magic_tank_hit_ms(50) < 0 and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
 when victim and knows(49998) and self_hp_pct <= 60 and ready(49998) and affordable(49998) -> cast 49998 victim

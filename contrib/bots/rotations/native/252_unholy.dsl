@@ -34,6 +34,8 @@ include _shared/leaving_death_knight.dsl
 
 # Item 1033: Anti-Magic Zone when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 51052
+# ... and when the instance controller orders it for a burst of magic throws at the party.
+include _kits/group_cd_assigned.dsl 51052
 # Taunt (a tank Death Knight only) and Mind Freeze 47528.
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather

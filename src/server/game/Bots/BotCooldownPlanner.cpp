@@ -282,7 +282,7 @@ namespace BotCooldownPlan
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
-    std::vector<Order> PlanCooldowns(Snapshot const& snapshot, Lane const& lane, Config const& /*config*/,
+    std::vector<Order> PlanCooldowns(Snapshot const& snapshot, Lane const& lane, Config const& config,
         std::vector<std::pair<ObjectGuid, uint64>>& noCandidate)
     {
         std::vector<Order> out;
@@ -312,6 +312,8 @@ namespace BotCooldownPlan
             if (std::find(served.begin(), served.end(), window->Party) != served.end())
                 continue;
             if (lane.EffectRunning(window->Party, snapshot.NowMs, window->Overwhelmed))
+                continue;
+            if (window->Kind == WindowKind::GroupDeadly && !window->Strike && Diff(window->EndMs, snapshot.NowMs) < int64(config.LeastLeftMs))
                 continue;
 
             // Who failed this window before (refused, expired, cancelled) is not asked again; the last failed order is the
@@ -399,6 +401,16 @@ namespace BotCooldownPlan
             out.push_back(std::move(order));
         }
         return out;
+    }
+
+    std::optional<std::size_t> OpeningCast(std::vector<EventCast> const& casts, uint32 declared)
+    {
+        std::optional<std::size_t> found;
+        for (std::size_t i = 0; i < casts.size(); ++i)
+            if (casts[i].Own && (!found || casts[i].Site < casts[*found].Site
+                || (casts[i].Site == casts[*found].Site && declared && casts[i].Spell == declared)))
+                found = i;
+        return found;
     }
 
     float WindowDamage(std::vector<WindowSpell> const& spells, uint32 windowMs)

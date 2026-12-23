@@ -63,6 +63,8 @@ namespace
     /// group cooldown is ordered this long before it lands.
     constexpr float BOT_COOLDOWN_STRIKE_PCT = 80.0f;
     constexpr uint32 BOT_COOLDOWN_STRIKE_LEAD_MS = 1000;
+    /// A cooldown against magic is ordered this long before a burst's first throw: its few seconds then reach the last one.
+    constexpr uint32 BOT_COOLDOWN_GUARD_LEAD_MS = 1000;
     /// With no member within reach of an engaged boss, the party's members are searched again this often.
     constexpr uint32 BOT_COOLDOWN_POLICY_SCAN_MS = 500;
     /// The recovery a cooldown with none in its spell data is ranked by.
@@ -326,7 +328,7 @@ namespace
                         SpellInfo const* const hit = cast.HitSpellId ? sSpellMgr->GetSpellInfo(cast.HitSpellId, difficulty) : info;
                         float const damage = hit ? UnreducedHitDamage(boss, hit, victim->ToPlayer(), nullptr, learned) : 0.0f;
                         tankHits.push_back({ victim->GetGUID(), land, cast.SpellId, key, due,
-                            BotCooldownPlan::DeclaredDamage(damage, cast.DamageShare, cast.Hits), true });
+                            BotCooldownPlan::DeclaredDamage(damage, cast.DamageShare, cast.Hits), true, (hit ? hit : info)->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL });
                     }
                 continue;
             }
@@ -489,6 +491,7 @@ namespace
                 continue;
             std::string const script = boss->GetScriptName();
             EventMap const& events = ai->GetBossEvents();
+            ScriptedCastTimeline const* const declared = dynamic_cast<ScriptedCastTimeline const*>(boss->AI());
             Difficulty const difficulty = boss->GetMap()->GetDifficultyID();
             double const damageFactor = ChallengeModeRun::GetDamageFactor(boss);
             for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
@@ -498,18 +501,15 @@ namespace
                 auto const* const casts = sBotHealPredict->BossEventCasts(script, pending.Id);
                 if (!casts)
                     continue;
-                uint32 castSpell = 0;
-                uint8 castSite = 0;
-                BotHealPredict::BossTarget castTarget = BotHealPredict::BossTarget::Other;
+                std::vector<BotCooldownPlan::EventCast> eventCasts;
                 for (BotHealPredict::BossCast const& cast : *casts)
-                    if (cast.Target != BotHealPredict::BossTarget::Other && (!castSpell || cast.Site < castSite))
-                    {
-                        castSpell = cast.SpellId;
-                        castSite = cast.Site;
-                        castTarget = cast.Target;
-                    }
-                if (!castSpell)
+                    eventCasts.push_back({ cast.SpellId, cast.Site, cast.Target != BotHealPredict::BossTarget::Other });
+                std::optional<std::size_t> const opening = BotCooldownPlan::OpeningCast(eventCasts, declared ? declared->GetEventSpell(pending.Id) : 0);
+                if (!opening)
                     continue;
+                uint32 const castSpell = (*casts)[*opening].SpellId;
+                uint8 const castSite = (*casts)[*opening].Site;
+                BotHealPredict::BossTarget const castTarget = (*casts)[*opening].Target;
                 // The follow-up hits: the `other` rows after the cast row.
                 std::vector<uint32> hits;
                 for (BotHealPredict::BossCast const& cast : *casts)
@@ -543,7 +543,8 @@ namespace
                             if (counted.insert(hit).second)
                                 damage += SpellDataDamage(boss, victim->ToPlayer(), hit, difficulty);
                         // An external is asked for a cast with follow-up hits; a plain one is for the tank's own mitigation.
-                        tankHits.push_back({ victim->GetGUID(), land, castSpell, key, due, damage, !hits.empty() });
+                        tankHits.push_back({ victim->GetGUID(), land, castSpell, key, due, damage, !hits.empty(),
+                            info && info->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL });
                     }
                     continue;
                 }
@@ -794,6 +795,107 @@ namespace
             cover += best;
         }
         return fights.empty() ? 0.0f : cover / float(fights.size());
+    }
+}
+
+namespace
+{
+    /// The cooldowns against magic alone (Anti-Magic Zone) on the bursts of magic throws that kill a member every throw hits: planned over
+    /// the fight, ordered as the burst begins, and kept from any other use that would leave them recovering then.
+    void PlanPartyGuards(BotCooldownBoard& cooldowns, BotCooldownPlan::Lane const& lane, Map* map, ObjectGuid party, float meanMax, uint32 now,
+        BotCooldownPlan::Snapshot& snapshot, std::vector<BotCooldownPlan::Order>& planned)
+    {
+        std::vector<BotDefensivePlan::BurstWindow> bursts;
+        std::map<uint32, uint32> drivers;       // a burst's start -> its cast
+        for (BotCooldownBoard::ThrowWindow const& window : cooldowns.ThrowWindows[party])
+            if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(window.HitSpell, map->GetDifficultyID());
+                hit && hit->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL && meanMax > 0.0f && window.Unreduced >= meanMax)
+            {
+                bursts.push_back(window.Burst);
+                drivers[window.Burst.StartMs] = window.Spell;
+            }
+
+        std::vector<BotCooldownBoard::GuardOrder>& orders = cooldowns.GuardOrders[party];
+        std::erase_if(orders, [&](BotCooldownBoard::GuardOrder const& guard)
+        {
+            return !BotCooldownPlan::After(guard.Guard.EndMs, now);
+        });
+        // The throws left of a burst whose guard is out are that guard's.
+        std::erase_if(bursts, [&](BotDefensivePlan::BurstWindow const& burst)
+        {
+            return std::any_of(orders.begin(), orders.end(), [&](BotCooldownBoard::GuardOrder const& guard)
+                { return !BotCooldownPlan::After(burst.StartMs, guard.Guard.EndMs); });
+        });
+
+        std::vector<BotDefensivePlan::GuardHolder> holders;
+        for (BotCooldownPlan::Agent const& agent : snapshot.Agents)
+            if (agent.Party == party && agent.Alive)
+                for (BotCooldownPlan::Cooldown const& cooldown : agent.Cooldowns)
+                    if (cooldown.MagicOnly)
+                        holders.push_back({ agent.Bot, { .Spell = cooldown.Spell, .ReadyInMs = cooldown.ReadyInMs, .DurationMs = cooldown.EffectMs, .RecoveryMs = cooldown.RecoveryMs } });
+        std::vector<BotDefensivePlan::GuardUse>& guards = cooldowns.Guards[party];
+        guards = BotDefensivePlan::PlanGuards(std::move(bursts), holders, now, BOT_COOLDOWN_GUARD_LEAD_MS);
+
+        for (BotCooldownPlan::Agent& agent : snapshot.Agents)
+        {
+            if (agent.Party != party)
+                continue;
+            for (BotCooldownPlan::Cooldown& cooldown : agent.Cooldowns)
+            {
+                if (!cooldown.MagicOnly || cooldown.ReadyInMs)
+                    continue;
+                auto const due = std::find_if(guards.begin(), guards.end(), [&](BotDefensivePlan::GuardUse const& guard)
+                {
+                    return guard.Bot == agent.Bot && guard.Use.Spell == cooldown.Spell && !BotCooldownPlan::After(guard.Use.StartMs, now + BOT_COOLDOWN_GUARD_LEAD_MS);
+                });
+                if (due == guards.end())
+                {
+                    cooldown.Reserved = cooldown.Reserved || BotDefensivePlan::GuardKept(guards, agent.Bot, cooldown.Spell, now, BOT_COOLDOWN_GUARD_LEAD_MS);
+                    continue;
+                }
+                cooldown.Reserved = true;
+                if (!agent.CanAct || std::any_of(lane.Orders().begin(), lane.Orders().end(), [&](BotCooldownPlan::Order const& order)
+                    { return order.Bot == agent.Bot && order.Why != BotCooldownPlan::Reason::Own && BotCooldownPlan::IsUnfired(order.State); }))
+                    continue;
+                BotCooldownBoard::GuardOrder guard{ (uint64(1) << 61) | (uint64(map->GetInstanceId()) << 32) | ++cooldowns.NextPlanEntry, *due, drivers[due->Use.StartMs] };
+                BotCooldownPlan::Order order;
+                order.Kind = BotCooldownPlan::OrderKind::GroupCooldown;
+                order.Party = party;
+                order.Bot = agent.Bot;
+                order.BotName = agent.Name;
+                order.Spell = cooldown.Spell;
+                order.Cooldown.EffectMs = cooldown.EffectMs;
+                order.Cooldown.WindowKey = guard.Key;
+                order.Cooldown.Window = BotCooldownPlan::WindowKind::RaidCooldown;
+                order.Cooldown.DriverSpell = guard.DriverSpell;
+                order.Cooldown.WindowStartMs = due->Use.StartMs;
+                order.Cooldown.WindowEndMs = due->EndMs;
+                planned.push_back(std::move(order));
+                orders.push_back(guard);
+                BotEvent("Group", "controller", "cooldown_plan").By("framework").UInt("instance", map->GetInstanceId())
+                    .UInt("party", party.GetCounter()).Str("what", "guard_issued").UInt("driver", guard.DriverSpell)
+                    .Int("eta_ms", BotCooldownPlan::Diff(due->Use.StartMs, now)).Int("length_ms", BotCooldownPlan::Diff(due->EndMs, due->Use.StartMs))
+                    .Str("bot", agent.Name).UInt("bot_guid", agent.Bot.GetCounter()).UInt("spell", cooldown.Spell).Emit();
+            }
+        }
+        // Its window stays open for its order while that is open or was cast; one that failed leaves the burst to the members' own defensives.
+        for (BotCooldownBoard::GuardOrder const& guard : orders)
+        {
+            bool failed = false;
+            for (BotCooldownPlan::Order const& order : lane.Orders())
+                if (order.Cooldown.WindowKey == guard.Key && !order.Cooldown.FiredMs && !BotCooldownPlan::IsOpen(order.State))
+                    failed = true;
+            if (failed)
+                continue;
+            BotCooldownPlan::Window window;
+            window.Key = guard.Key;
+            window.Party = party;
+            window.Kind = BotCooldownPlan::WindowKind::RaidCooldown;
+            window.DriverSpell = guard.DriverSpell;
+            window.StartMs = guard.Guard.Use.StartMs - BOT_COOLDOWN_GUARD_LEAD_MS;
+            window.EndMs = guard.Guard.EndMs;
+            snapshot.Windows.push_back(window);
+        }
     }
 }
 
@@ -1058,6 +1160,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             cooldowns.Considered.erase(party);
             cooldowns.UpcomingSpans.erase(party);
             cooldowns.ThrowWindows.erase(party);
+            cooldowns.Guards.erase(party);
+            cooldowns.GuardOrders.erase(party);
             cooldowns.LastThrows.erase(party);
             cooldowns.BurstUntilMs.erase(party);
             cooldowns.RaidTurns.erase(party);
@@ -1248,6 +1352,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     continue;
                 }
                 entry.DueMs = seen.DueMs;
+                entry.Row.DriverSpell = seen.Window.DriverSpell;
                 entry.Row.StartMs = seen.Window.StartMs;
                 entry.Row.EndMs = seen.Window.EndMs;
             }
@@ -1608,6 +1713,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         {
             return !LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.EndMs, now);
         });
+        PlanPartyGuards(cooldowns, board, map, party, health.MeanMax, now, snapshot, planned);
     }
 
     board.Sweep(snapshot, config);
@@ -1915,6 +2021,10 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
         if (BotCooldownPlan::Order const* const order = board.AcceptedOrderOf(bot->GetGUID()))
             return spell && order->Spell != spell;
         uint32 const now = GameTime::GetGameTimeMS();
+        // One planned on a later burst of throws waits for it.
+        if (auto const guards = controller->CooldownBoard().Guards.find(party); spell && guards != controller->CooldownBoard().Guards.end()
+            && BotDefensivePlan::GuardKept(guards->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_GUARD_LEAD_MS))
+            return true;
         // A gather's group cooldown answers health being lost, and the bot's next one is left for later in the fight.
         if (pressure && (!BotCooldownPlan::DamageLanded(*pressure) || BotCooldownPlan::KeptInReserve(board, bot->GetGUID(), *pressure, now)))
             return true;
@@ -2028,7 +2138,7 @@ void BotRotationMgr::RaidCooldownsOf(Player* member, std::vector<std::tuple<uint
     }
 }
 
-int32 BotRotationMgr::TankHitMs(Player* bot, float pct) const
+int32 BotRotationMgr::TankHitMs(Player* bot, float pct, bool magic) const
 {
     Group const* const group = bot->GetGroup();
     if (!group || !bot->IsInCombat())
@@ -2039,7 +2149,7 @@ int32 BotRotationMgr::TankHitMs(Player* bot, float pct) const
     auto const& hits = controller->CooldownBoard().TankHits;
     auto const found = hits.find(group->GetGUID());
     return found == hits.end() ? -1
-        : BotDefensivePlan::NextTankHitMs(found->second, bot->GetGUID(), pct / 100.0f * float(bot->GetMaxHealth()), GameTime::GetGameTimeMS());
+        : BotDefensivePlan::NextTankHitMs(found->second, bot->GetGUID(), pct / 100.0f * float(bot->GetMaxHealth()), GameTime::GetGameTimeMS(), magic);
 }
 
 int32 BotRotationMgr::ReflectableThrowMs(Player* bot) const

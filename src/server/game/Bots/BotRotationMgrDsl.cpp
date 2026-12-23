@@ -86,6 +86,7 @@
 #define BOT_ROTATION_SITE __FILE_NAME__ ":" BOT_ROTATION_STR(__LINE__)
 
 #include "BotRotationMgrInternal.h"
+#include "BotZoneSpot.h"
 
 using namespace BotRotationDetail;
 
@@ -431,6 +432,41 @@ namespace BotRotationDetail
         }
     }
 } // namespace BotRotationDetail
+
+namespace
+{
+    /// Where \a bot places a group cooldown that protects the members inside an area on the ground (`BotZoneSpot`); none for any other
+    /// spell, or with no spot in its range and sight.
+    std::optional<Position> PartyZoneSpot(Player* bot, SpellInfo const* info)
+    {
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) && (effect.TargetA.GetTarget() == TARGET_UNIT_DEST_AREA_ALLY || effect.TargetB.GetTarget() == TARGET_UNIT_DEST_AREA_ALLY))
+                radius = std::max({ radius, effect.CalcRadius(bot, SpellTargetIndex::TargetA).Max, effect.CalcRadius(bot, SpellTargetIndex::TargetB).Max });
+        Group const* const group = bot->GetGroup();
+        if (radius <= 0.0f || !group)
+            return std::nullopt;
+        std::vector<BotZoneSpot::Member> members;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsAlive() && member->IsInMap(bot))
+                members.push_back({ { member->GetPositionX(), member->GetPositionY() }, sBotRotationMgr->IsPartyHealer(member) ? BotZoneSpot::HealerWorth
+                    : sBotLfgMgr->IsPartyTank(member) ? BotZoneSpot::TankWorth : 1.0f });
+        float const range = info->GetMaxRange(true, bot);
+        std::vector<BotZoneSpot::Spot> spots;
+        std::vector<float> heights;
+        for (BotZoneSpot::Spot const& spot : BotZoneSpot::Candidates(members, radius))
+        {
+            float z = bot->GetPositionZ();
+            bot->UpdateAllowedPositionZ(spot.X, spot.Y, z);
+            if (bot->GetExactDist2d(spot.X, spot.Y) > range || !bot->IsWithinLOS(spot.X, spot.Y, z + bot->GetCollisionHeight()))
+                continue;
+            spots.push_back(spot);
+            heights.push_back(z);
+        }
+        std::optional<std::size_t> const best = BotZoneSpot::Best(spots, members, radius);
+        return best ? std::optional<Position>(Position(spots[*best].X, spots[*best].Y, heights[*best])) : std::nullopt;
+    }
+}
 
 bool BotRotationMgr::UsePreStartPotion(Player* bot)
 {
@@ -1369,10 +1405,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
         if (castId != spellId && debug)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
-        // `ally_link` names a spot, not a member: the spell lands there.
+        // `ally_link` names a spot, not a member: the spell lands there. So does a group cooldown that is an area on the ground.
         std::optional<Position> linkSpot;
         if (action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
             linkSpot = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx);
+        else if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
+            linkSpot = PartyZoneSpot(bot, castInfo);
         SpellCastResult const result = linkSpot ? bot->CastSpell(*linkSpot, castId, CastSpellExtraArgs(castFlags)) : castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));

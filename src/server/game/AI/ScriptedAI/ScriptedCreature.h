@@ -341,6 +341,8 @@ struct TC_GAME_API ScriptedCastTimeline
                                         // where it stands before that says nothing about the cover
     };
     virtual void GetUpcomingCasts(std::vector<UpcomingCast>& out) const = 0;
+    /// The spell the BossAI's event \a eventId casts as things stand, where the script takes one of several (0: not declared).
+    virtual uint32 GetEventSpell(uint32 /*eventId*/) const { return 0; }
     virtual ~ScriptedCastTimeline() = default;
 };
 
