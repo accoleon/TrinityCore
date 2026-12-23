@@ -1,0 +1,6 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_44_world
+PASS  2  db  15 == 15  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99870101 AN
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM creature_template WHERE entry IN (21523
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM creature_template_difficulty WHERE Entr
+PASS  5  log  0 == 0  215236|218658|998701(0[1-9]|1[0-5])
+check: 5 passed, 0 failed

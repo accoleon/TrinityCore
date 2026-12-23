@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_81_world_memorial_site_kobold_spawns.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99870101 AND 99870115 AND map=2552 AND id IN (215236,218658) AND PhaseId=0 AND MovementType=0 AND spawntimesecs=300" == 15
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (215236,218658) AND faction=14 AND unit_flags2=2048 AND BaseAttackTime=2000" == 2
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (215236,218658) AND DifficultyID=0 AND ContentTuningID=2677" == 2
+log DBErrors.log "215236|218658|998701(0[1-9]|1[0-5])" == 0

@@ -1,0 +1,52 @@
+id	PST	subsystem	feature	type	payload
+1271	04:19:37	Guide	quest	staged	{"quest":78744,"verb":"add","status":3}
+1286	04:19:37	Guide	step	open	{"step":560,"zygor_step":342,"action":"kill","quest_id":78744,"objective":4,"npc_id":215236,"npc_name":"Candlelit Desecrator","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2552,"step_x":2786.719970703125,"step_y":-3676.080078125,"alive_within_reach":[{"entry":
+1291	04:19:38	Combat	target	attack	{"name":"Candlelit Desecrator","entry":215236,"guid":"Creature-0-1-2552-0-215236-0000000054","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":86.13333129882812,"objective":true}
+1331	04:19:39	Guide	quest	objective	{"step":560,"quest":78744,"objective":446888,"objective_type":0,"object":215236,"from":0,"to":1,"required":13}
+1333	04:19:39	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-0000000055","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":85.71829223632812,"objective":true}
+1394	04:19:44	Guide	quest	objective	{"step":560,"quest":78744,"objective":447237,"objective_type":0,"object":218658,"from":0,"to":1,"required":8}
+1396	04:19:44	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-0000000056","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":65.04862213134766,"objective":true}
+1419	04:19:45	Guide	quest	objective	{"step":560,"quest":78744,"objective":447237,"objective_type":0,"object":218658,"from":1,"to":2,"required":8}
+1421	04:19:45	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-0000000057","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":65.5699234008789,"objective":true}
+1434	04:19:47	Guide	quest	objective	{"step":560,"quest":78744,"objective":447237,"objective_type":0,"object":218658,"from":2,"to":3,"required":8}
+1436	04:19:47	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-0000000058","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":63.91378402709961,"objective":true}
+1443	04:19:48	Guide	quest	objective	{"step":560,"quest":78744,"objective":447237,"objective_type":0,"object":218658,"from":3,"to":4,"required":8}
+1513	04:19:51	Combat	target	attack	{"name":"Candlelit Desecrator","entry":215236,"guid":"Creature-0-1-2552-0-215236-0000000053","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":80.98646545410156,"objective":true}
+1543	04:19:55	Guide	quest	objective	{"step":560,"quest":78744,"objective":446888,"objective_type":0,"object":215236,"from":1,"to":2,"required":13}
+1545	04:19:55	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-0000000059","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":76.830078125,"objective":true}
+1559	04:19:57	Guide	quest	objective	{"step":560,"quest":78744,"objective":447237,"objective_type":0,"object":218658,"from":4,"to":5,"required":8}
+1617	04:20:07	Combat	target	attack	{"name":"Candlelit Desecrator","entry":215236,"guid":"Creature-0-1-2552-0-215236-0000000050","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":100,"objective":true}
+1639	04:20:09	Guide	quest	objective	{"step":560,"quest":78744,"objective":446888,"objective_type":0,"object":215236,"from":2,"to":3,"required":13}
+1641	04:20:09	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-000000005E","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":99.61302947998047,"objective":true}
+1702	04:20:14	Guide	quest	objective	{"step":560,"quest":78744,"objective":447237,"objective_type":0,"object":218658,"from":5,"to":6,"required":8}
+1703	04:20:14	Guide	step	bound	{"step":560,"kind":"complete","quest":78744,"objective":4,"action":"kill","group_first":560,"group_end":560}
+1704	04:20:14	Guide	step	done	{"step":560,"zygor_step":342,"ms":36726}
+1706	04:20:14	Guide	step	open	{"step":561,"zygor_step":343,"action":"talk","quest_id":0,"objective":-1,"npc_id":213687,"npc_name":"Urtago","gameobject_id":0,"item_id":0,"from_step":560,"step_map":2552,"step_x":2771.909912109375,"step_y":-3610.280029296875}
+1722	04:20:15	Combat	target	area	{"situation":"grab_and_go","step":560,"ms":37968,"yards":75.52095794677734,"kills":9,"ended_by":"situation"}
+1727	04:20:16	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-000000005D","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":89.5699234008789,"objective":false}
+1749	04:20:19	Guide	step	hold	{"step":561,"kind":"target_layer","held_ms":2764,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+1768	04:20:23	Guide	step	done	{"step":561,"zygor_step":343,"ms":8555}
+1769	04:20:23	Guide	step	open	{"step":562,"zygor_step":343,"action":"turnin","quest_id":78744,"objective":-1,"npc_id":0,"npc_name":"Honor Their Memories","gameobject_id":0,"item_id":0,"from_step":561,"step_map":2552,"step_x":2771.909912109375,"step_y":-3610.280029296875}
+1781	04:20:33	Guide	step	open	{"step":559,"zygor_step":341,"action":"click","quest_id":78744,"objective":3,"npc_id":0,"npc_name":"","gameobject_id":413924,"item_id":0,"from_step":562,"step_map":2552,"step_x":2808.3701171875,"step_y":-3680.35009765625}
+1800	04:20:35	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-000000005B","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":100,"objective":false}
+1807	04:20:37	Combat	target	attack	{"name":"Candlelit Desecrator","entry":215236,"guid":"Creature-0-1-2552-0-215236-0000000051","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":100,"objective":false}
+1834	04:20:38	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-000000005A","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":99.69523620605469,"objective":false}
+1875	04:20:44	Combat	target	attack	{"name":"Candlelit Pebblemaker","entry":218658,"guid":"Creature-0-1-2552-0-218658-000000005B","level":80,"level_for_bot":76,"bot_level":77,"bot_hp":80.96440887451172,"objective":false}
+1914	04:21:05	Guide	step	hold	{"step":559,"kind":"target_layer","held_ms":29746,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":2}
+1926	04:21:08	Guide	quest	objective	{"step":559,"quest":78744,"objective":445029,"objective_type":2,"object":413924,"from":0,"to":1,"required":1}
+1927	04:21:08	Guide	quest	objectives_done	{"step":559,"quest":78744}
+1928	04:21:08	Guide	step	bound	{"step":559,"kind":"complete","quest":78744,"objective":3,"action":"click","group_first":559,"group_end":559}
+1929	04:21:08	Guide	step	done	{"step":559,"zygor_step":341,"ms":35318}
+1930	04:21:08	Guide	step	bound	{"step":560,"kind":"complete","quest":78744,"objective":4,"action":"kill","group_first":560,"group_end":560}
+1932	04:21:08	Guide	step	open	{"step":561,"zygor_step":343,"action":"talk","quest_id":0,"objective":-1,"npc_id":213687,"npc_name":"Urtago","gameobject_id":0,"item_id":0,"from_step":559,"step_map":2552,"step_x":2771.909912109375,"step_y":-3610.280029296875}
+1941	04:21:09	Combat	target	area	{"situation":"approach","step":559,"ms":33530,"yards":40.31771469116211,"kills":3,"ended_by":"situation"}
+1955	04:21:19	Guide	step	done	{"step":561,"zygor_step":343,"ms":10328}
+1956	04:21:19	Guide	step	open	{"step":562,"zygor_step":343,"action":"turnin","quest_id":78744,"objective":-1,"npc_id":0,"npc_name":"Honor Their Memories","gameobject_id":0,"item_id":0,"from_step":561,"step_map":2552,"step_x":2771.909912109375,"step_y":-3610.280029296875}
+1957	04:21:19	Guide	quest	turned_in	{"step":562,"quest":78744,"quest_level":73,"to":"npc","entry":213687,"xp":3950,"reward_item":0}
+1958	04:21:19	Guide	step	done	{"step":562,"zygor_step":343,"ms":2}
+1959	04:21:19	Guide	step	open	{"step":563,"zygor_step":343,"action":"accept","quest_id":78745,"objective":-1,"npc_id":0,"npc_name":"You No Take Plunder!","gameobject_id":0,"item_id":0,"from_step":562,"step_map":2552,"step_x":2771.909912109375,"step_y":-3610.280029296875}
+1960	04:21:19	Guide	quest	accepted	{"step":563,"quest":78745,"quest_level":73,"from":"npc","entry":213687,"giver_guid":"Creature-0-1-2552-0-213687-000000004B"}
+1961	04:21:19	Guide	step	done	{"step":563,"zygor_step":343,"ms":0}
+1962	04:21:20	Guide	step	open	{"step":564,"zygor_step":343,"action":"accept","quest_id":78746,"objective":-1,"npc_id":0,"npc_name":"Laws Apply to All","gameobject_id":0,"item_id":0,"from_step":563,"step_map":2552,"step_x":2771.909912109375,"step_y":-3610.280029296875}
+1963	04:21:20	Guide	quest	accepted	{"step":564,"quest":78746,"quest_level":73,"from":"npc","entry":213687,"giver_guid":"Creature-0-1-2552-0-213687-000000004B"}
+1964	04:21:20	Guide	step	done	{"step":564,"zygor_step":343,"ms":1}
