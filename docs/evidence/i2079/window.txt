@@ -1,0 +1,67 @@
+window starts after event 7986
+7987 12:22:11 step open zygor 247 click 544143 bar 0 
+8114 12:22:18 use 544143 used
+8116 12:22:19 objective 461904 544143 0 -> 1 bar 15
+8118 12:22:19 step done zygor 247   bar 15 count 15
+8119 12:22:19 cursor skipped 420 1
+8120 12:22:19 step open zygor 248 talk  bar 15 
+8218 12:22:29 mechanic_skip 86624 458711 None
+8219 12:22:29 problem 86624 None mechanic_skip
+8222 12:22:30 step done zygor 248   bar 15 
+8223 12:22:30 cursor skipped 421 1
+8224 12:22:30 step open zygor 249 click 505577 bar 15 
+8283 12:22:32 use 505577 used
+8285 12:22:32 objective 459996 505577 0 -> 1 bar 25
+8287 12:22:32 step done zygor 249   bar 25 count 25
+8288 12:22:32 cursor skipped 422 1
+8289 12:22:32 step open zygor 250 click 527094 bar 25 
+8483 12:22:47 use 527094 used
+8485 12:22:48 objective 459994 527094 0 -> 1 bar 40
+8487 12:22:48 step done zygor 250   bar 40 count 40
+8489 12:22:48 cursor skipped 424 2
+8490 12:22:48 step open zygor 252 click 527099 bar 40 
+8509 12:22:50 use 527099 used
+8511 12:22:50 objective 459997 527099 0 -> 1 bar 50
+8513 12:22:50 step done zygor 252   bar 50 count 50
+8514 12:22:50 cursor skipped 425 1
+8515 12:22:50 step open zygor 253 click 527030 bar 50 
+8541 12:22:55 use 527030 used
+8546 12:22:55 objective 459935 527030 0 -> 1 bar 65
+8548 12:22:55 step done zygor 253   bar 65 count 65
+8549 12:22:55 cursor skipped 426 1
+8550 12:22:55 step open zygor 254 click 544139 bar 65 
+8630 12:23:04 use 544139 used
+8632 12:23:04 objective 459999 544139 0 -> 1 bar 75
+8634 12:23:04 step done zygor 254   bar 75 count 75
+8636 12:23:04 cursor skipped 428 2
+8637 12:23:04 step open zygor 256 click 544144 bar 75 
+8664 12:23:07 use 544144 used
+8666 12:23:07 objective 461905 544144 0 -> 1 bar 90
+8668 12:23:07 step done zygor 256   bar 90 count 90
+8669 12:23:07 cursor skipped 429 1
+8670 12:23:07 step open zygor 257 click 527101 bar 90 
+8736 12:23:15 use 527101 used
+8739 12:23:16 objective 460000 527101 0 -> 1 bar 100
+8741 12:23:16 step done zygor 257   bar 100 count 100
+8743 12:23:16 cursor skipped 431 2
+8744 12:23:16 step open zygor 259 talk  bar 100 
+8825 12:23:26 mechanic_skip 86624 458712 None
+8826 12:23:26 problem 86624 None mechanic_skip
+8829 12:23:26 step done zygor 259   bar 100 
+8830 12:23:26 cursor skipped 433 2
+8831 12:23:26 step open zygor 260 click 547449 bar 100 
+8832 12:23:26 use 547449 used
+8837 12:23:26 objectives_done 86624 None None
+8839 12:23:26 step done zygor 260   bar 100 
+8840 12:23:26 cursor skipped 434 1
+8841 12:23:26 step open zygor 261 talk  bar 100 
+8942 12:23:36 step done zygor 261   bar 100 
+8946 12:23:36 step open zygor 261 turnin  bar 100 
+8948 12:23:36 step done zygor 261   bar 100 
+8951 12:23:36 step open zygor 262 talk  bar 100 
+8952 12:23:36 step done zygor 262   bar 100 
+8953 12:23:37 cursor skipped 438 1
+8954 12:23:37 step open zygor 262 accept  bar 100 
+8956 12:23:37 step done zygor 262   bar 100 
+8957 12:23:37 step open zygor 263 objective  bar 100 
+objective_unhandled|0
