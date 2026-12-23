@@ -3344,6 +3344,21 @@ namespace
     /// A navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
     /// that runs the hop's one island test.
     constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
+
+    /// A point no walk can stand at: geometry holds it at its own height, the navmesh floor under it lies more than
+    /// FLOOR_YD below, and no polygon lies within FLOOR_YD of its height (a beam, a shelf). An imprecise z over open
+    /// floor has no geometry at its height and is not one.
+    bool PointHeldAloft(Player const* bot, float x, float y, float z)
+    {
+        constexpr float ALOFT_BOX_YD = 1.0f;
+        constexpr float ALOFT_SEARCH_YD = 30.0f;
+        constexpr float ALOFT_HOLD_YD = 1.0f;
+        float const floor = BotSteer::NavFloorZ(bot->GetMap(), bot->GetPhaseShift(), x, y, z, ALOFT_BOX_YD, ALOFT_SEARCH_YD);
+        if (std::isnan(floor) || z - floor <= BotTravelMgr::FLOOR_YD)
+            return false;
+        float const held = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z + 0.5f, true, 100.0f);
+        return held > INVALID_HEIGHT && std::fabs(held - z) <= ALOFT_HOLD_YD;
+    }
     /// A walk hop's path is scanned for harmful liquid over its first ROUTED_LIQUID_SCAN_YD, at the hop's open
     /// and again within ROUTED_LIQUID_NEAR_YD of its point (the liquid round a point far away lies past the first scan);
     /// at most ROUTED_LIQUID_FLIGHTS crossings are flown per hop.
@@ -4492,7 +4507,7 @@ struct BotTravelMgr::RoutedTripRun
     // The hop's one blocked-walk test: may this bot fly the hop (a walk hop, flight-capable here, the step not walked only),
     // and is the point off the bot's navmesh island - searched from the bot (the stall's own search when given, else
     // ISLAND_QUICK_NODES), and, when that is not decisive (out of nodes, an unloaded tile), from the point toward the
-    // bot. Off the island, or a walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen on this
+    // bot. Off the island, a point held aloft (PointHeldAloft), or a walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen on this
     // hop (FlyBlocked 1 at the stall, \a stalled), makes the flight pending (FlyBlocked 2); anything else marks the hop
     // checked (1). Travel.executor.walk_blocked is its row. A `|walk` row bars the early signals only: its stall is
     // flown before the island recovery takes the bot away (a point the walk never reached, as any other stall).
@@ -4511,12 +4526,13 @@ struct BotTravelMgr::RoutedTripRun
             revRan = true;
             off = rev.R.OffIsland();
         }
-        bool const fly = off || stalled;
+        bool const aloft = !off && PointHeldAloft(bot, x, y, z);
+        bool const fly = off || aloft || stalled;
         BotEvent ev("Travel", "executor", "walk_blocked");
         ev.Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
             .Str("signal", signal).Real("d2", d2).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Str("island_from_bot", IslandVerdict(fwd.R)).Int("searched_from_bot", fwd.R.Searched).UInt("us_from_bot", fwd.Us)
-            .Bool("fly", fly);
+            .Bool("aloft", aloft).Bool("fly", fly);
         if (revRan)
             ev.Str("island_from_point", IslandVerdict(rev.R)).Int("searched_from_point", rev.R.Searched).UInt("us_from_point", rev.Us);
         ev.Emit();
@@ -4525,8 +4541,10 @@ struct BotTravelMgr::RoutedTripRun
         trip.FlyBlocked = 2;
         trip.FlyBlockedMs = now;
         trip.MountMs = 0;
-        trip.FlyBlockedOffIsland = off;
-        trip.FlyBlockedWhy = off
+        trip.FlyBlockedOffIsland = off || aloft;
+        trip.FlyBlockedWhy = aloft
+            ? fmt::format("{}: the point is held above the navmesh floor under it", signal)
+            : off
             ? fmt::format("{}: the point is off the bot's navmesh island (searched from the {}: {} nodes)", signal,
                 fwd.R.OffIsland() ? "bot" : "point", fwd.R.OffIsland() ? fwd.R.Searched : rev.R.Searched)
             : fmt::format("{}: the walk made no progress for {} s (island from the bot {}{}{})", signal, ROUTED_WALK_STALL_MS / IN_MILLISECONDS,

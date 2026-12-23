@@ -31,6 +31,7 @@
 #include "BotPerf.h"
 #include "BotRotationMgr.h"
 #include "BotRouter.h"
+#include "BotSteer.h"
 #include "BotVendorMgr.h"
 #include "Config.h"
 #include "Creature.h"
@@ -82,6 +83,21 @@ namespace
 {
     // How near a `click` row's object the approach chose ends the row's walk to its guide point.
     constexpr float BOT_CLICK_PICK_TRIP_END_YD = 60.0f;
+
+    /// True when a flight-capable \a bot outside \a go's interaction box cannot walk into it: the navmesh floor at the
+    /// object's x, y lies below the object and the box does not reach down to it. False when no floor is found.
+    bool WalkCannotReachClick(Player const* bot, GameObject const* go)
+    {
+        constexpr float FLOOR_BOX_YD = 1.0f;
+        constexpr float FLOOR_SEARCH_YD = 30.0f;
+        if (go->IsWithinDistInMap(bot) || !BotTravelMgr::CanFlyByTravel(bot))
+            return false;
+        float const floor = BotSteer::NavFloorZ(go->GetMap(), bot->GetPhaseShift(), go->GetPositionX(), go->GetPositionY(),
+            go->GetPositionZ(), FLOOR_BOX_YD, FLOOR_SEARCH_YD);
+        if (std::isnan(floor) || floor >= go->GetPositionZ())
+            return false;
+        return !go->IsAtInteractDistance(Position(go->GetPositionX(), go->GetPositionY(), floor), go->GetInteractionDistance());
+    }
 
     // How many already-satisfied steps the cursor may seek past in one tick. A
     // route the bot has finished is skipped in a few ticks instead of a walk to
@@ -2013,12 +2029,14 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
         }
     // A `click` row whose object the approach lane planner already chose ends the step's walk to the guide point: the
     // click walks to that object by the lane the target layer clears. A guide point between scattered objects is
-    // otherwise walked back to after every fight, away from the object the click would use.
+    // otherwise walked back to after every fight, away from the object the click would use. A pick only a flight
+    // reaches keeps the trip, which flies to it.
     if (step.Action == BotGuideAction::Click && state.Trip.Mode && !state.Trip.ForRoute && !state.CrossMapActive
         && state.Trip.HopIndex < state.Trip.Hops.size() && state.Trip.Hops[state.Trip.HopIndex].Kind == "walk")
         if (ObjectGuid const planned = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); planned.IsGameObject())
             if (GameObject const* pick = ObjectAccessor::GetGameObject(*bot, planned); pick && pick->isSpawned()
-                && !pick->IsInvisibleDueToDespawn(bot) && bot->GetDistance(pick) <= BOT_CLICK_PICK_TRIP_END_YD)
+                && !pick->IsInvisibleDueToDespawn(bot) && bot->GetDistance(pick) <= BOT_CLICK_PICK_TRIP_END_YD
+                && !WalkCannotReachClick(bot, pick))
             {
                 CloseTripEvent(bot, state, "arrived", Trinity::StringFormat("click object {} (entry {}) chosen by the approach at {:.1f} yd",
                     pick->GetName(), pick->GetEntry(), bot->GetDistance(pick)));

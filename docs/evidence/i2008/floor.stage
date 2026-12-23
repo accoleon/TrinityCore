@@ -1,0 +1,5 @@
+# One bot on the keg points, to load the map and read the floor there.
+bot Floorer human warrior fury
+  level 78
+  goal none
+  at 2552 2708 -4728 75

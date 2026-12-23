@@ -1,0 +1,13 @@
+# Two solo flight-capable level 78 warriors at the first fuse row of the quest's guide rows.
+defaults
+  level 78
+  goal questing
+  gear provision dps
+  skill 762 300/300
+  spells 376777
+  at 2552 2687.8 -4771.3 87.7
+  quest 78541 held
+  quest 78542 held
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 411
+
+bot Fusea,Fuseb human warrior fury

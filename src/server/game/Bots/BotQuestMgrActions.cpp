@@ -9812,6 +9812,11 @@ static bool GameObjectObjectiveFull(Player* bot, uint32 questId, uint32 entry)
     return false;
 }
 
+namespace
+{
+    constexpr float BOT_CLICK_IN_RANGE_SEARCH_YD = 30.0f;   // past every click object's interaction box
+}
+
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 {
     // DoClick re-enters itself once per substitution (several ids, same-name alias, sibling objective, ready object);
@@ -10103,6 +10108,20 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             go = held;
         else
             state.ClickLootStep = UINT32_MAX;
+    }
+
+    // An object of the step's entry the bot already stands in range of is clicked from there, before any other is
+    // walked to (a fuse on a beam the bot has landed on). A used object's state for the bot is not ready, so it is
+    // not taken again.
+    if (!go)
+    {
+        std::list<GameObject*> near;
+        bot->GetGameObjectListWithEntryInGrid(near, step.GameObjectId, BOT_CLICK_IN_RANGE_SEARCH_YD);
+        for (GameObject* each : near)
+            if (each->IsWithinDistInMap(bot) && each->isSpawned() && !each->IsInvisibleDueToDespawn(bot)
+                && each->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, each) && !lootSpent(each)
+                && each->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY && (!go || bot->GetDistance(each) < bot->GetDistance(go)))
+                go = each;
     }
 
     // The approach lane planner's pick among the step's objects (the one with the cheapest way in, the one whose way
