@@ -183,8 +183,9 @@ namespace BotDungeonPrepRules
     constexpr bool HealerTakesBoss(float manaPct) { return manaPct >= BOSS_HEALER_MANA_PCT; }
 
     /// Whether \a brought creatures may join a fight with \a living ones. A creature strikes as hard with
-    /// little health as with all of it, so each counts whole. Members die in larger fights that the projection expects them to live through.
-    constexpr std::size_t OVERLAP_MAX_CREATURES = 11;
+    /// little health as with all of it, so each counts whole. Up to this many the projection judges the fight as it judges a gather
+    /// of that size with nothing beside it; more were not fought.
+    constexpr std::size_t OVERLAP_MAX_CREATURES = 22;
     constexpr bool OverlapSizeHolds(std::size_t living, std::size_t brought)
     {
         return living + brought <= OVERLAP_MAX_CREATURES;

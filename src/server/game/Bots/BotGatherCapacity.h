@@ -127,6 +127,7 @@ public:
         double TankPctSum = 0.0;
         float TankMinPct = 100.0f;
         bool TankDied = false;
+        bool Boss = false;              // an encounter's boss fought in it
         double HealSum = 0.0;           // healing the members received from one another
         BotGatherProjection::HealingSeen Healing;
         uint32 Tick = 0;

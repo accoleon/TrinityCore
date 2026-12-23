@@ -18,6 +18,7 @@
 #include "BotGatherCapacity.h"
 #include "BotTankTools.h"
 #include "BotGatherProjection.h"
+#include "BotGatherSet.h"
 #include "BotPatrolOrders.h"
 #include "BotDungeonPrepRules.h"
 #include "BotDungeonMgrInternal.h"
@@ -29,6 +30,7 @@
 #include "BotPerf.h"
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
+#include "BotWayRules.h"
 #include "ChallengeModeRun.h"
 #include "CharacterDatabase.h"
 #include "Creature.h"
@@ -153,6 +155,8 @@ namespace
     constexpr uint32 FORECAST_STALE_MS = 15000;
     // Packs per route pull a candidate tells apart, and the key of the spawns off the route.
     constexpr uint32 UNIT_SLOTS = 16;
+    // `Target::Pack` of the creatures that fight the party already.
+    constexpr uint32 FIGHTING_PACK = 0xFFFFFFFFu;
     constexpr uint32 MAX_ROUTE_PULL = 0xFFFFFFFFu / UNIT_SLOTS - 1;
 
     // ---- the entry rows (every party's) and the per-victim tally of the damage taken by source entry ----
@@ -858,6 +862,7 @@ namespace
         {
             targets.push_back(MakeTarget(creature, tank, members, key, drawn, otherPerTank, seedPerHealth));
             targets.back().Drawn = false;
+            targets.back().Pack = FIGHTING_PACK;
             MarkFighting(targets.back());
         }
         // The plan of a gather brought to a fight may take it where that fight is, so the patrols are asked for with the fight's creatures first.
@@ -980,6 +985,7 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     {
         targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
         targets.back().ArriveSec = walkSec;
+        targets.back().Pack = 1;
     }
     // The haste is not counted: the gather's own choice decides about it.
     std::vector<PatrolJoin> joined;
@@ -1011,6 +1017,7 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     {
         targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
         targets.back().Drawn = false;
+        targets.back().Pack = FIGHTING_PACK;
         if (!ahead)
             MarkFighting(targets.back());
     }
@@ -1340,10 +1347,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                     return true;
         return false;
     };
-    auto const closure = [&](std::size_t p)
+    auto const closed = [&](std::set<uint32> taken)
     {
-        std::set<uint32> taken(base);
-        taken.insert(order.begin(), order.begin() + p);
         for (bool grew = true; grew;)
         {
             grew = false;
@@ -1355,6 +1360,12 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 }
         }
         return taken;
+    };
+    auto const closure = [&](std::size_t p)
+    {
+        std::set<uint32> taken(base);
+        taken.insert(order.begin(), order.begin() + p);
+        return closed(std::move(taken));
     };
 
     uint32 ceiling = 0;
@@ -1372,34 +1383,31 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     std::vector<Decision::Expected> chosenExpected;
     uint32 const gatherMax = !run.PullRoute.KeyLevel ? 0 : run.GatherMax ? *run.GatherMax : sBotConfig->Dungeon.GatherMaxCreatures;
     float const tagYd = BotTankTools::GatherTag(tank).RangeYd;
-    // Why the first candidate past the chosen one was not taken, and its packs.
+    // Why the last candidate was not taken.
     std::string refusal;
     bool bounded = false;
-    for (std::size_t p = 0; p <= order.size(); ++p)
+    // Whether the party takes the packs \a taken: the largest candidate it takes so far is the chosen one, \a first in any case.
+    auto const ask = [&](std::set<uint32> const& taken, bool first, bool subset)
     {
-        std::set<uint32> const taken = closure(p);
-        if (taken == lastSet)
-            continue;
-        lastSet = taken;
         std::vector<Target> targets;
         std::vector<Creature*> takenCreatures;
         for (uint32 const number : taken)
             for (Creature* const creature : byPull[number])
             {
                 targets.push_back(MakeTarget(creature, tank, members, keyLevel, fit, otherPerTank, seedPerHealth));
+                targets.back().Pack = number + 1;
                 takenCreatures.push_back(creature);
             }
-        bool const first = takesFirst && chosenSet.empty();
         if (!beside.empty() && !first && !BotDungeonPrepRules::OverlapSizeHolds(beside.size(), takenCreatures.size()))
         {
             refusal = "overlap_size";
-            break;
+            return false;
         }
         if (!first && !BotDungeonPrepRules::GatherSizeHolds(besideHealth, takenCreatures.size(), gatherMax))
         {
             bounded = true;
             refusal = "gather_max";
-            break;
+            return false;
         }
         // The tank walks from pack to pack in route order and draws each from its ability's range: the pack fights from that second.
         Model drawn = fit;
@@ -1443,7 +1451,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         {
             bounded = true;
             refusal = "gather_max";
-            break;
+            return false;
         }
         bool const pass = proj.Killed && proj.Min < 0.0;
         char a[16], b[16];
@@ -1461,15 +1469,76 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             for (PatrolJoin const& join : joined)
                 chosenExpected.push_back({ join.Patrol->GetGUID(), join.Chance, join.ReturnMs / 1000.0f, join.Together });
             creaturesAt = uint32(takenCreatures.size() + likely);
-            reason = first && !pass ? "forced" : taken.size() == order.size() ? "full" : "capacity";
+            reason = first && !pass ? "forced" : taken.size() == order.size() ? "full" : subset ? "subset" : "capacity";
         }
         if (!pass && !first)
         {
             char const role = proj.Members.empty() ? '-' : std::max_element(proj.Members.begin(), proj.Members.end(), [](MemberProj const& x, MemberProj const& y) { return x.Chance < y.Chance; })->Role;
             refusal = proj.Killed ? Trinity::StringFormat("chance_{}%_over_{}%_{}", std::lround(proj.Chance * 100.0), std::lround(drawn.MaxChance * drawn.Scale * 100.0),
                 role == 't' ? "tank" : role == 'h' ? "healer" : "damage") : std::string("not_killed");
-            break;
+            return false;
         }
+        return pass;
+    };
+    for (std::size_t p = 0; p <= order.size(); ++p)
+    {
+        std::set<uint32> const taken = closure(p);
+        if (taken == lastSet)
+            continue;
+        lastSet = taken;
+        bool const first = takesFirst && chosenSet.empty();
+        if (!ask(taken, first, false) && !first)
+            break;
+    }
+    // A larger set may fit without one pack of the refused candidate: that pack is left for its own pull. The bound of the run holds for any set.
+    if (!refusal.empty() && !bounded && (chosenPass || chosenSet.empty()))
+    {
+        std::string const refusedFor = refusal;
+        auto const keysOf = [&](BotGatherSet::Packs const& packs)
+        {
+            std::set<uint32> keys;
+            for (std::size_t const i : packs)
+                keys.insert(order[i]);
+            return keys;
+        };
+        auto const packsOf = [&](std::set<uint32> const& keys)
+        {
+            BotGatherSet::Packs packs;
+            for (std::size_t i = 0; i < order.size(); ++i)
+                if (keys.count(order[i]))
+                    packs.insert(i);
+            return packs;
+        };
+        BotGatherSet::Question question;
+        for (uint32 const key : order)
+        {
+            double worth = 0.0;
+            for (Creature const* const creature : byPull[key])
+                worth += double(creature->GetHealth());
+            question.Worth.push_back(worth);
+        }
+        question.Close = [&](BotGatherSet::Packs const& packs) { return packsOf(closed(keysOf(packs))); };
+        question.Walkable = [&](BotGatherSet::Packs const& packs)
+        {
+            std::vector<BotDungeonRoute::Threat> threats;
+            for (std::size_t i = 0; i < order.size(); ++i)
+                if (!packs.count(i))
+                    for (Creature const* const creature : byPull[order[i]])
+                        threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, tank) + BotWayRules::MARGIN_YD });
+            WorldObject const* from = tank;
+            for (std::size_t const i : packs)
+            {
+                Creature const* const to = byPull[order[i]].front();
+                if (BotDungeonRoute::ApproachCost(from->GetPositionX(), from->GetPositionY(), to->GetPositionX(), to->GetPositionY(), threats))
+                    return false;
+                from = to;
+            }
+            return true;
+        };
+        question.Fits = [&](BotGatherSet::Packs const& packs) { return ask(keysOf(packs), false, true); };
+        BotGatherSet::Best(question, packsOf(base), packsOf(chosenSet), packsOf(lastSet));
+        refusal = refusedFor;
+        bounded = false;
     }
     // The packs left: those of the candidate that failed with its reason, the ones behind it in the route's order as such.
     std::ostringstream refused;
@@ -1638,7 +1707,8 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
         }
         if (tankProj > 0.0 && tankLost > 0.0)
             fit.Tank.Reach = Blend(fit.Tank.Reach, fit.TankReachWeight, std::clamp(tankLost / tankProj, 0.02, 3.0), seconds, MAX_REACH_SEC);
-        if (otherProj > 0.0 && otherLost > 0.0)
+        // A boss's blows on the members beside the tank are known and answered one by one: what of them reaches a member says nothing of a pack's.
+        if (!s.Boss && otherProj > 0.0 && otherLost > 0.0)
             fit.OtherReach = Blend(fit.OtherReach, fit.OtherReachWeight, std::clamp(otherLost / otherProj, 0.02, 3.0), seconds, MAX_REACH_SEC);
         // Each non-tank member's share of the non-tank incoming.
         if (otherRaw > 0.0)
@@ -1697,7 +1767,7 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
                         "INSERT INTO bot_gather_tank (spec, key_level, source, raw_share, reach, heal_taken, heal_dealt, heal_health, spread, weight_s) VALUES ({}, {}, 'learned', {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.1f}) AS n "
                         "ON DUPLICATE KEY UPDATE source = n.source, reach = n.reach, heal_taken = n.heal_taken, weight_s = n.weight_s",
                         fit.TankSpec, keyLevel, row->Kit.Raw, row->Kit.Reach, row->Kit.HealTaken, row->Kit.HealDealt, row->Kit.HealHealth, row->Kit.Spread, row->Weight).c_str());
-            if (healer && SpecOf(healer) == fit.HealerSpec && otherProj > 0.0 && otherLost > 0.0)
+            if (healer && SpecOf(healer) == fit.HealerSpec && !s.Boss && otherProj > 0.0 && otherLost > 0.0)
                 if (std::optional<HealerRow> const row = MoveRow(healerRows, fit.HealerSpec, keyLevel, [&](HealerRow& stored)
                 {
                     double weight = stored.Weight;
@@ -1887,6 +1957,7 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
     {
         s.LastHealth.emplace(creature->GetGUID(), creature->GetHealth());
         maxSum += double(creature->GetMaxHealth());
+        s.Boss = s.Boss || IsEncounterBoss(creature);
         if (d.Creatures.count(creature->GetGUID()))
             ++decisionFighting;
         if (!tankDead && creature->GetExactDist2d(tank) <= STACK_YD + creature->GetCombatReach())
@@ -2227,6 +2298,7 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
             for (Creature* const creature : pack)
             {
                 targets.push_back(MakeTarget(creature, tank, members, keyLevel, fit, SEED_OTHER_PER_TANK, 0.0));
+                targets.back().Pack = 1;
                 x += creature->GetPositionX() / float(pack.size());
                 y += creature->GetPositionY() / float(pack.size());
             }

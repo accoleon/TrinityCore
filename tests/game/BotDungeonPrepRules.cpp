@@ -271,8 +271,8 @@ TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a figh
     REQUIRE_FALSE(HealerLasts(100.0f, -1.0));
 
     // Each creature that lives counts whole, whatever its health.
-    REQUIRE(OverlapSizeHolds(6, 5));
-    REQUIRE_FALSE(OverlapSizeHolds(7, 5));
+    REQUIRE(OverlapSizeHolds(2, 20));
+    REQUIRE_FALSE(OverlapSizeHolds(3, 20));
 }
 
 TEST_CASE("BotDungeonPrepRules: a healer that lasts the next pull does not hold it", "[bots][dungeonprep]")

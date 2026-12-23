@@ -49,9 +49,6 @@ namespace BotGatherProjection
     // The damage of a finished cast counts as a rate over this time, the need the healing answers and the spike line read.
     constexpr double CAST_LOSS_SEC = 5.0;
 
-    // The part of a finished heal that lands on the creatures in the fight: the others are out of its radius or die before its last tick.
-    constexpr double HEAL_LANDS = 0.55;
-
     /// One interruptible cast a creature repeats.
     struct EnemyCast
     {
@@ -185,11 +182,12 @@ namespace BotGatherProjection
             _tankLoss += weight * cast.TankDamage / CAST_LOSS_SEC;
             _otherLoss += weight * cast.OtherDamage / CAST_LOSS_SEC;
             _controlLeft += weight * cast.ControlSec;
+            // It reaches every creature in the fight; what they do not miss is lost.
             if (cast.HealShare > 0.0)
                 for (auto& creature : creatures)
                     if (creature.Health > 0.0 && creature.ArriveSec <= t && creature.MaxHealth > creature.Health)
                     {
-                        double const gain = std::min(creature.MaxHealth - creature.Health, weight * HEAL_LANDS * cast.HealShare * creature.MaxHealth);
+                        double const gain = std::min(creature.MaxHealth - creature.Health, weight * cast.HealShare * creature.MaxHealth);
                         creature.Health += gain;
                         _count.Healed += gain;
                     }

@@ -45,26 +45,26 @@ namespace BotGatherProjection
     // answered on average (healing beyond the loss is overhealing), so a member's chance a second is DEATHS times the mean square of the share
     // of its health it loses beyond its healing over 5 s (`BeyondSquared`): the loss the healing misses, and the scatter of the blows round
     // their mean, each creature's on its own. A pool below POOL_FLOOR of its maximum counts as POOL_FLOOR of it. Fitted by maximum likelihood
-    // to the first deaths of recorded gathers of two groups; a haste, a major or a group cooldown that is ready took nothing more from the
-    // chance than the faster kill does.
-    constexpr double OTHER_DEATHS = 14.0;
-    constexpr double TANK_DEATHS = 1.6;
+    // to the first deaths of recorded gathers of parties that answer the hits they see with defensives and externals; a haste, a major or a
+    // group cooldown that is ready took nothing more from the chance than the faster kill does.
+    constexpr double OTHER_DEATHS = 8.0;
+    constexpr double TANK_DEATHS = 1.0;
     constexpr double POOL_FLOOR = 0.5;
     // Of the scatter of a boss's blows, the part that counts for the members beside the tank. A pack's members strike each on its own, so their
     // blows meet on one member; a boss is one creature: what it throws at the members takes a known part of their health and is healed before its
-    // next cast. Fitted by maximum likelihood to the first deaths of recorded boss pulls of two groups, at the constants above.
-    constexpr double BOSS_SCATTER = 0.40;
+    // next cast. Its square times OTHER_DEATHS is what was fitted to the first deaths of recorded boss pulls.
+    constexpr double BOSS_SCATTER = 0.53;
     // The projected healing is a mean, so an empty projected pool is not a death; a pool this many maximums below empty is: the members
     // cannot be healed through the fight.
     constexpr double POOL_DEFICIT = 1.0;
     // Casts that strike every member at once and land together leave the healer no one to choose: a member keeps its health and what it is
     // healed meanwhile, together this many maximums.
     constexpr double PARTY_SPIKE_POOLS = 1.5;
-    // The party takes a fight while the chance of a death over all of it stays under this: with it as many recorded gathers are called right as
-    // with any lower limit down to 0.3, and gathers with this chance are what the parties did fight.
-    constexpr double MAX_DEATH_CHANCE = 0.40;
+    // The party takes a fight while the chance of a death over all of it stays under this. A death costs about twice what a split gather does,
+    // and the chance is still called too low for the largest gathers of high keys.
+    constexpr double MAX_DEATH_CHANCE = 0.25;
     // A pull brought to a fight has less to gain: it saves the last creatures' seconds, which a wipe costs several times over.
-    constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.32;
+    constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.20;
     // The share of the stand's loss the tank takes from the creatures it draws until the stand: they run after it, and its
     // Stagger pays out later.
     constexpr double DRAW_TANK_SHARE = 0.35;
@@ -117,6 +117,7 @@ namespace BotGatherProjection
         double StackBonus = 0.0;                            // of its damage, a stack
         double PartySpike = 0.0;
         bool Boss = false;                                  // its blows scatter by BOSS_SCATTER on the members beside the tank
+        uint32 Pack = 0;                                    // the creatures of one pack stand together and are pulled together (0: on its own)
         bool Stays = false;                                 // the projected fight ends without it: a boss fought on after the creatures beside it are dead
 
         double Enraged() const { return 1.0 + Stacks * StackBonus; }
@@ -426,12 +427,15 @@ namespace BotGatherProjection
 
     /// Whether two of \a targets whose casts strike every member at once stand in the fight together, and their two spikes take
     /// PARTY_SPIKE_POOLS times \a pool (the least maximum health of a member other than the tank). The one there first is gone when the party,
-    /// with \a d1 damage a second on it alone, has it dead before the other arrives.
+    /// with \a d1 damage a second on it alone, has it dead before the other arrives. Two of one `Target::Pack` meet in every pull that takes them,
+    /// so no choice of the gather parts them: the projection of the healing decides about their pack.
     inline bool PartySpikesMeet(std::vector<Target> const& targets, double pool, double d1)
     {
         for (std::size_t i = 0; i < targets.size(); ++i)
             for (std::size_t j = i + 1; j < targets.size(); ++j)
             {
+                if (targets[i].Pack && targets[i].Pack == targets[j].Pack)
+                    continue;
                 if (targets[i].PartySpike <= 0.0 || targets[j].PartySpike <= 0.0 || targets[i].PartySpike + targets[j].PartySpike < PARTY_SPIKE_POOLS * pool)
                     continue;
                 bool const inOrder = targets[i].ArriveSec <= targets[j].ArriveSec;

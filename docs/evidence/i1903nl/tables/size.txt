@@ -1,0 +1,23 @@
+Blood others lost over rows: old 0.62, new 0.65; tank lost 0.20 raw 0.53
+Brewmaster others lost over rows: old 0.69, new 0.73; tank lost 0.33 raw 1.78
+new rows, 1.0 and 8.0                        T 1.00 O 8.00 | 224 gathers 18 with a death, expected 22.0 | Brier 0.0655 | loglik -85.1
+base                                         T 1.60 O 14.00 | 224 gathers 18 with a death, expected 41.4 | Brier 0.0819 | loglik -96.0
++20 at most 0-4 alive at once         26 fights  1 with a death | expected base   1.9 new   1.0
++20 at most 5-7 alive at once         41 fights  1 with a death | expected base   6.5 new   3.0
++20 at most 8-11 alive at once        51 fights  5 with a death | expected base   7.7 new   4.1
++20 at most 12-15 alive at once       19 fights  0 with a death | expected base   4.0 new   2.0
++20 at most 16-39 alive at once       15 fights  1 with a death | expected base   4.0 new   2.0
++20 brought to a fight                59 fights  3 with a death | expected base   8.2 new   4.3
++20 brought, 10 and more at once      28 fights  2 with a death | expected base   5.3 new   2.9
++24 at most 0-4 alive at once         22 fights  1 with a death | expected base   3.3 new   1.7
++24 at most 5-7 alive at once         21 fights  3 with a death | expected base   4.2 new   2.2
++24 at most 8-11 alive at once        23 fights  2 with a death | expected base   5.9 new   3.4
++24 at most 12-15 alive at once        5 fights  3 with a death | expected base   3.2 new   2.1
++24 at most 16-39 alive at once        1 fights  1 with a death | expected base   0.7 new   0.5
++24 brought to a fight                23 fights  1 with a death | expected base   4.5 new   2.3
++24 brought, 10 and more at once       8 fights  1 with a death | expected base   2.2 new   1.3
+chance 0.0-0.1: base 93 gathers expected 2.3 seen 1 | new 140 expected 4.5 seen 3
+chance 0.1-0.2: base 42 gathers expected 6.1 seen 2 | new 54 expected 8.0 seen 6
+chance 0.2-0.3: base 34 gathers expected 8.5 seen 2 | new 18 expected 4.2 seen 4
+chance 0.3-0.4: base 26 gathers expected 8.8 seen 4 | new 5 expected 1.7 seen 2
+chance 0.4-1.0: base 29 gathers expected 15.8 seen 9 | new 7 expected 3.5 seen 3

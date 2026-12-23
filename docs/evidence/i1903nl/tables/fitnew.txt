@@ -1,0 +1,18 @@
+Blood others lost over rows: old 0.62, new 0.65; tank lost 0.20 raw 0.53
+Brewmaster others lost over rows: old 0.69, new 0.73; tank lost 0.33 raw 1.78
+old rows, base rates                         T 1.60 O 14.00 | 224 gathers 18 with a death, expected 41.4 | Brier 0.0819 | loglik -96.0
+old rows, fitted on both                     T 0.70 O 5.00 | 224 gathers 18 with a death, expected 18.1 | Brier 0.0641 | loglik -83.4
+old rows, fitted on mj, tried on nb          T 0.50 O 6.50 | 118 gathers 9 with a death, expected 11.8 | Brier 0.0619 | loglik -29.1
+old rows, base rates on nb                   T 1.60 O 14.00 | 118 gathers 9 with a death, expected 23.3 | Brier 0.0817 | loglik -36.9
+old rows, fitted on nb, tried on mj          T 0.90 O 3.75 | 106 gathers 9 with a death, expected 6.6 | Brier 0.0697 | loglik -56.5
+old rows, base rates on mj                   T 1.60 O 14.00 | 106 gathers 9 with a death, expected 18.1 | Brier 0.0821 | loglik -59.1
+new rows, base rates                         T 1.60 O 14.00 | 224 gathers 18 with a death, expected 34.6 | Brier 0.0746 | loglik -91.6
+new rows, fitted on both                     T 0.80 O 6.25 | 224 gathers 18 with a death, expected 17.8 | Brier 0.0651 | loglik -84.6
+new rows, fitted on mj, tried on nb          T 0.60 O 9.25 | 118 gathers 9 with a death, expected 13.6 | Brier 0.0618 | loglik -29.6
+new rows, base rates on nb                   T 1.60 O 14.00 | 118 gathers 9 with a death, expected 20.9 | Brier 0.0726 | loglik -33.9
+new rows, fitted on nb, tried on mj          T 0.90 O 4.50 | 106 gathers 9 with a death, expected 5.5 | Brier 0.0734 | loglik -58.0
+new rows, base rates on mj                   T 1.60 O 14.00 | 106 gathers 9 with a death, expected 13.7 | Brier 0.0767 | loglik -57.7
+Blood +20 new                                T 0.80 O 6.25 | 101 gathers 7 with a death, expected 6.5 | Brier 0.0595 | loglik -23.7
+Blood +24 new                                T 0.80 O 6.25 | 72 gathers 10 with a death, expected 8.1 | Brier 0.1021 | loglik -55.4
+Brewmaster +20 new                           T 0.80 O 6.25 | 51 gathers 1 with a death, expected 3.1 | Brier 0.0237 | loglik -5.5
+95 % of the others rate 3.75 10.25 of the tank 0.3 1.8

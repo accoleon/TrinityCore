@@ -26,7 +26,7 @@ namespace
     Target Gatherer(double arrive = 0.0) { return { 27.3e6, 241813, 88e3, 18e3, 418e3, arrive }; }
     Target Matriarch(double arrive = 0.0) { return { 31.3e6, 241808, 165.6e3, 0.0, 0.0, arrive }; }
     Target Yearling(double arrive = 0.0) { return { 6.5e6, 241809, 37.5e3, 0.0, 0.0, arrive }; }
-    Target Striker(double arrive = 0.0) { return { 24.5e6, 241816, 78e3, 80e3, 1071e3, arrive }; }
+    Target Striker(double arrive = 0.0) { return { 24.5e6, 241816, 78e3, 55e3, 1071e3, arrive }; }
     Target Tender(double arrive = 0.0) { return { 24.7e6, 241814, 49.6e3, 1.2e3, 313e3, arrive }; }
     Target Spirit(double arrive = 0.0) { return { 40.8e6, 245855, 163.5e3, 153.7e3, 1268e3, arrive }; }
 
@@ -673,6 +673,17 @@ TEST_CASE("BotGatherProjection: finished heals lengthen the kill, up to the crea
     SimResult const open = Simulate(fight, targets);
     CHECK(open.Casts.Healed > answered.Casts.Healed);
     CHECK(open.KillSec > answered.KillSec);
+    // A finished heal gives its share to every creature in the fight, and no more than it misses.
+    std::vector<Target> hurt = { Casting(12.0e6), Gatherer(), Gatherer() };
+    hurt[1].MaxHealth = hurt[2].MaxHealth = Gatherer().Health;
+    hurt[1].Health = 0.5 * hurt[1].MaxHealth;
+    hurt[2].Health = 0.9 * hurt[2].MaxHealth;
+    double const before = hurt[1].Health;
+    CastClock heals({}, 0.0);
+    for (double t = 0.0; heals.Count().Healed == 0.0 && t < 30.0; t += SIM_STEP_SEC)
+        heals.Step(t, SIM_STEP_SEC, hurt);
+    CHECK(hurt[1].Health - before == Catch::Approx(0.2 * hurt[1].MaxHealth));
+    CHECK(hurt[2].Health == Catch::Approx(hurt[2].MaxHealth));
     // At full health nothing is given back.
     std::vector<Target> full(1, Casting());
     CastClock clock({}, 0.0);
@@ -839,6 +850,11 @@ TEST_CASE("BotGatherProjection: two creatures whose casts strike every member do
     CHECK(PartySpikesMeet({ spirit(0.0), Gatherer(), spirit(10.0) }, pool, 1.0e6));
     // The order of the creatures in the set does not count, only who is there first.
     CHECK(PartySpikesMeet({ spirit(10.0), spirit(0.0) }, pool, 1.0e6));
+    // Two of one pack meet however they are pulled; one of another pack does not have to.
+    auto const packed = [&](double arrive, uint32 pack) { Target target = spirit(arrive); target.Pack = pack; return target; };
+    CHECK_FALSE(PartySpikesMeet({ packed(0.0, 3), packed(0.0, 3) }, pool, 1.0e6));
+    CHECK(PartySpikesMeet({ packed(0.0, 3), packed(0.0, 3), packed(10.0, 4) }, pool, 1.0e6));
+    CHECK(PartySpikesMeet({ packed(0.0, 3), packed(10.0, 4) }, pool, 1.0e6));
     // The first is dead before the second arrives.
     CHECK_FALSE(PartySpikesMeet({ spirit(0.0, 5.0e6), spirit(10.0) }, pool, 1.0e6));
     CHECK_FALSE(PartySpikesMeet({ spirit(10.0), spirit(0.0, 5.0e6) }, pool, 1.0e6));
