@@ -1,0 +1,9 @@
+defaults
+  level 78
+  gear provision dps normal
+  goal questing
+
+bot Dornemitterb human warlock affliction
+  at 2552 3969.0 -2173.7 417.5
+  .bots quest Dornemitterb add 83087
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 509

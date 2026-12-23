@@ -54,7 +54,9 @@ EMITTER_DISPLAY = 76100              # the Titan Orb model of gameobject 382063
 EMITTER_POS = (3815.76, -2423.26, 562.5)    # Zygor `goto Isle of Dorn 47.81,23.27` (quest 83087)
 PROTOCOL_POS = (3816.2, -2428.63, 563.234, 1.47872)     # LoreWalker's 222946 row
 EMITTER_QUEST = 83087
-EMITTER_SPELL = 457580              # the Titan Emitter button: kill credit 226842 "Use the Titan Emitter"
+# The Titan Emitter button: kill credit 226842 "Use the Titan Emitter". Also the goober's spell (cast by the object, no
+# effect), which tells the bots that using the object credits 226842.
+EMITTER_SPELL = 457580
 
 SPAWN_COLS = ["guid", "id", "map", "zoneId", "areaId", "spawnDifficulties", "phaseUseFlags", "PhaseId", "PhaseGroup",
               "terrainSwapMap", "position_x", "position_y", "position_z", "orientation", "spawntimesecs",
@@ -182,9 +184,9 @@ def main():
     px, py, pz, po = PROTOCOL_POS
     out += ["", "-- Titan Emitter (quest 83087): using it casts the emitter's spell (the use credit) and summons Manifested Protocol.",
             f"DELETE FROM `gameobject_template` WHERE `entry` = {EMITTER_GO};",
-            "INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data1`, `Data3`, `Data10`, `Data23`, `AIName`, "
+            "INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data1`, `Data3`, `Data10`, `AIName`, "
             "`VerifiedBuild`) VALUES",
-            f"({EMITTER_GO}, 10, {EMITTER_DISPLAY}, 'Titan Emitter', 1, {EMITTER_QUEST}, 3000, {EMITTER_SPELL}, 1, "
+            f"({EMITTER_GO}, 10, {EMITTER_DISPLAY}, 'Titan Emitter', 1, {EMITTER_QUEST}, 3000, {EMITTER_SPELL}, "
             "'SmartGameObjectAI', 0);",
             f"DELETE FROM `gameobject` WHERE `guid` = {base};",
             "INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, "
@@ -192,10 +194,10 @@ def main():
             f"({base}, {EMITTER_GO}, 2552, '0', {EMITTER_POS[0]}, {EMITTER_POS[1]}, {EMITTER_POS[2]}, 1, 120, 255, 1);",
             f"DELETE FROM `smart_scripts` WHERE `source_type` = 1 AND `entryorguid` = {EMITTER_GO};",
             insert("smart_scripts", [
-                smart(EMITTER_GO, 1, 0, 0, 64, 1, 0, 67, [1, 3000, 3000, 0, 0, 100], 1,
-                      "Titan Emitter - On Use - Create Timed Event (the emitter's cast is not attacked)"),
-                smart(EMITTER_GO, 1, 1, 0, 59, 1, 0, 12, [SUMMONED, 4, 120000], 8,
-                      "Titan Emitter - On Timed Event - Summon Manifested Protocol", (px, py, pz, po))], SMART_COLS),
+                smart(EMITTER_GO, 1, 0, 1, 64, 1, 0, 134, [EMITTER_SPELL, 2], 7,
+                      "Titan Emitter - On Use - Invoker Cast (triggered: the use is not interrupted)"),
+                smart(EMITTER_GO, 1, 1, 0, 61, 0, 0, 12, [SUMMONED, 4, 120000], 8,
+                      "Titan Emitter - Link - Summon Manifested Protocol", (px, py, pz, po))], SMART_COLS),
             f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = {EMITTER_GO};",
             "INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, "
             "`ConditionTypeOrReference`, `ConditionValue1`, `Comment`) VALUES",
