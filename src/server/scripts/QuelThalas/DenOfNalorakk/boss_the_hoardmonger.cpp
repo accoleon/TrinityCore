@@ -28,6 +28,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "den_of_nalorakk.h"
+#include "enemy_recast.h"
 #include "GameTime.h"
 #include "Log.h"
 
@@ -93,17 +94,27 @@ static constexpr Milliseconds PositionTraceInterval = 2s;
 // Health percentages at which Resourceful Measures is cast (DB2 spell 1309912 points 90/70/40).
 static constexpr std::array<float, 3> MeasuresHealthPct = { 90.0f, 70.0f, 40.0f };
 
-// One energy cycle from the Mythic+ Warcraft Logs fights: Spoiled Supplies at a full bar starts it, the bellow's cast begins
-// 15.8 s and the slam's cast 27.5 s after it, the next Spoiled Supplies comes at 40.1 s. An ability that waits (a cast, a pile)
-// comes late and leaves the cycle where it is; Spoiled Supplies that waits starts the next cycle late, and the bellow and the
-// slam move with it. The pull starts the bar part full: the first bellow begins 6 s and the first Spoiled Supplies comes 30.3 s in.
+// One cycle from the Mythic+ Warcraft Logs fights: Spoiled Supplies starts it, the bellow's cast begins 15.8 s and the slam's cast
+// 27.5 s after it, the next Spoiled Supplies comes at 40.1 s. An ability that waits (a cast, a pile) comes late and leaves the cycle
+// where it is; Spoiled Supplies that waits starts the next cycle late, and the bellow and the slam move with it. The pull starts
+// inside a cycle: the first bellow begins 6 s and the first Spoiled Supplies comes 30.3 s in. The energy bar stays empty all fight.
 static constexpr Milliseconds CycleLength = 40100ms;
 static constexpr Milliseconds CycleOpening = 9800ms;
 static constexpr Milliseconds BellowAt = 15800ms;
 static constexpr Milliseconds SlamAt = 27500ms;
-// After Resourceful Measures the boss begins nothing for this long (the next cast begins 3.5 s after the pile cast began, at
-// the earliest).
-static constexpr Milliseconds MeasuresRecovery = 2500ms;
+// An ability that comes due while a cast, a leap or a pile holds the boss is looked at again this long after, as often as it takes: in
+// the logs a held Spoiled Supplies, bellow or slam comes one to four of these steps after its place in the cycle.
+static constexpr Milliseconds RetryStep = Milliseconds(DenOfNalorakkRecast::STEP_MS);
+// The boss looks for a crossed health mark as often, and at once when a cast ends. The pile's cast begins MeasuresLead after the look
+// that found it, the leap included; he stands and does not strike from the look on.
+static constexpr Milliseconds MeasuresLead = 1300ms;
+// No pile until this long after Spoiled Supplies: a mark crossed before then has its pile's cast 12.25 s after the Supplies.
+static constexpr Milliseconds MeasuresAfterSupplies = 10950ms;
+// After Resourceful Measures the boss begins nothing for this long: the next cast begins 3.55 s after the pile's cast began, at the
+// earliest. The leap to the slam spot may start in the last LeapInRecovery of it, the first swing comes in the last SwingInRecovery.
+static constexpr Milliseconds MeasuresRecovery = 2550ms;
+static constexpr Milliseconds LeapInRecovery = 900ms;
+static constexpr Milliseconds SwingInRecovery = 150ms;
 
 // Spoiled Supplies ticks six times, 1100 ms apart; the first, third and fifth tick each throw at three different players
 // (the Mythic+ logs: up to three hits 1.1, 3.3 and 5.5 s after the cast, never two of a wave on one player).
@@ -111,8 +122,9 @@ static constexpr Milliseconds SuppliesTick = 1100ms;
 static constexpr uint32 SuppliesTicks = 6;
 static constexpr uint32 SuppliesWaveTargets = 3;
 // The boss stays where it cast Spoiled Supplies for 10 s, past the channel's end, wherever its target walks (its positions in the
-// Mythic+ logs). It strikes a target that stands in reach meanwhile.
+// Mythic+ logs). It strikes nobody for the first SuppliesNoSwing of them, a target in reach or not.
 static constexpr Milliseconds SuppliesStand = 10s;
+static constexpr Milliseconds SuppliesNoSwing = 9710ms;
 static constexpr bool IsSuppliesWaveTick(uint32 tick) { return tick % 2 == 1; }
 
 // The Rotten Mushrooms fall anywhere in the room, evenly over a disk round its middle (the slam spot), wherever the party and the
@@ -155,6 +167,11 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->SetPower(POWER_ENERGY, 0);
         _cycleMs = 0;
         _recoveryMs = 0;
+        _suppliesWaitMs = 0;
+        _pileLookMs = 0;
+        _leapWaitMs = 0;
+        me->SetCanMelee(true);
+        _swings = Swings::Held;
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         _measuresCrossed = 0;
         _measuresStarted = 0;
@@ -207,7 +224,6 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
         _cycleMs = uint32(CycleOpening.count());
         _recoveryMs = 0;
-        ShowEnergy();
         events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, BellowAt - CycleOpening);
         events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamAt - LeapMaxTime - CycleOpening);
     }
@@ -247,6 +263,12 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             _slamLanded = true;
     }
 
+    // How long the leap from here to \a spot takes.
+    Milliseconds LeapTime(Position const& spot) const
+    {
+        return std::clamp(Milliseconds(int64(me->GetExactDist2d(spot) * LeapMsPerYard)), LeapMinTime, LeapMaxTime);
+    }
+
     // A leap of about a second to a fixed spot (a pile, the slam spot), with its INFO line.
     Position LeapTo(uint32 pointId, Position const& spot, char const* what)
     {
@@ -255,7 +277,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->UpdateGroundPositionZ(dest.GetPositionX(), dest.GetPositionY(), z);
         dest.m_positionZ = z;
         float const distance = me->GetExactDist2d(dest);
-        Milliseconds const time = std::clamp(Milliseconds(int64(distance * LeapMsPerYard)), LeapMinTime, LeapMaxTime);
+        Milliseconds const time = LeapTime(dest);
         TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: leaps to {} {:.1f} yd from ({:.1f}, {:.1f}) in {} ms",
             GameTime::GetGameTimeMS(), me->GetGUID().ToString(), me->GetInstanceId(), what, distance, me->GetPositionX(), me->GetPositionY(),
             time.count());
@@ -333,10 +355,14 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     // The time from now to \a at of the next cycle; the next Spoiled Supplies sets it again.
     Milliseconds UntilNextCycle(Milliseconds at) const { return at + CycleLength - Milliseconds(_cycleMs); }
 
-    // Whether a pile holds the boss: the leap to it, the cast there and the pause after it.
-    bool HeldByPile() const { return _movingToPile || _recoveryMs; }
+    // Whether nothing can begin now: a cast, a leap to the slam spot or a pile, with the leap to it and the pause after it down to
+    // \a recoveryLeft of its end.
+    bool IsBusy(Milliseconds recoveryLeft = 0ms) const
+    {
+        return _movingToPile || _slamLeap || _recoveryMs > uint32(recoveryLeft.count()) || me->HasUnitState(UNIT_STATE_CASTING);
+    }
 
-    // Spoiled Supplies comes at the end of the cycle; a full bar waits only for the cast in progress or a pile. Its damage is
+    // Spoiled Supplies comes at the end of the cycle; past it, it waits only for the cast in progress or a pile. Its damage is
     // the throws': each wave still to come is declared, of the channel running and of the next cast.
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {
@@ -344,7 +370,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             return;
         UpcomingCast cast;
         cast.SpellId = SPELL_SPOILED_SUPPLIES;
-        cast.Due = std::max<Milliseconds>(CycleLength - Milliseconds(_cycleMs), Milliseconds(_recoveryMs));
+        cast.Due = std::max({ CycleLength - Milliseconds(_cycleMs), Milliseconds(_recoveryMs), Milliseconds(_suppliesWaitMs) });
         cast.Kind = Target::Self;
         out.push_back(cast);
 
@@ -380,6 +406,19 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             declareWaves(running->GetTickNumber(), Milliseconds(running->GetPeriod() - running->GetPeriodicTimer()));
     }
 
+    void UpdateSpoiledSupplies(uint32 diff)
+    {
+        if (_cycleMs < uint32(CycleLength.count()))
+            return;
+        _suppliesWaitMs -= std::min(_suppliesWaitMs, diff);
+        if (_suppliesWaitMs)
+            return;
+        if (IsBusy())
+            _suppliesWaitMs = uint32(RetryStep.count());
+        else
+            CastSpoiledSupplies();
+    }
+
     // A refused cast (a stun) is tried again on the next update; only the cast that starts is logged.
     void CastSpoiledSupplies()
     {
@@ -392,21 +431,14 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         _standMs = uint32(SuppliesStand.count());
         me->GetMotionMaster()->Clear();
         me->StopMoving();
-        ShowEnergy();
         events.RescheduleEvent(EVENT_RAVENOUS_BELLOW, BellowAt);
         events.RescheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamAt - LeapMaxTime);
     }
 
-    void ShowEnergy()
-    {
-        me->SetPower(POWER_ENERGY, int32(_cycleMs * ENERGY_MAX / uint32(CycleLength.count())));
-    }
-
-    // The cycle advances with time, whatever the boss is doing, up to a full bar.
+    // The cycle advances with time, whatever the boss is doing, up to its length.
     void UpdateCycle(uint32 diff)
     {
         _cycleMs = std::min<uint32>(_cycleMs + diff, uint32(CycleLength.count()));
-        ShowEnergy();
         _recoveryMs -= std::min(_recoveryMs, diff);
     }
 
@@ -439,6 +471,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         uint32 const spellId = MeasuresSpell(_lastPileEntry);
         SpellCastResult result = DoCastSelf(spellId);
         TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures ({}) at pile {} ({}% health): result {}", spellId, _lastPileEntry, me->GetHealthPct(), uint32(result));
+        LogEventCast("Resourceful Measures", spellId, result);
         if (result == SPELL_CAST_OK)
         {
             _movingToPile = false;
@@ -506,7 +539,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         HoldAfterLanding();
     }
 
-    bool StartResourcefulMeasures()
+    void StartResourcefulMeasures()
     {
         Creature* best = nullptr;
         for (uint32 entry : { NPC_BONE_PILE, NPC_MEAT_PILE, NPC_MUSHROOM_PILE })
@@ -519,9 +552,9 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         }
         ++_measuresStarted;
         if (!best)
-            return false;
+            return;
 
-        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger walks to pile {} ({} yd) at {}% health", best->GetEntry(), me->GetExactDist(best), me->GetHealthPct());
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger turns to pile {} ({} yd) at {}% health", best->GetEntry(), me->GetExactDist(best), me->GetHealthPct());
         _usedPiles.insert(best->GetEntry());
         _lastPileEntry = best->GetEntry();
         _movingToPile = true;
@@ -535,8 +568,126 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             default: _pilePos = MushroomPileSpot; break;
         }
         _holdMs = 0;
-        _pilePos = LeapTo(POINT_PILE, _pilePos, best->GetEntry() == NPC_BONE_PILE ? "the Bone Pile" : best->GetEntry() == NPC_MEAT_PILE ? "the Meat Pile" : "the Mushroom Pile");
-        return true;
+        _standMs = 0;
+        _leapWaitMs = uint32((MeasuresLead - LeapTime(_pilePos)).count());
+        me->GetMotionMaster()->Clear();
+        me->StopMoving();
+    }
+
+    // The look for a crossed health mark.
+    void UpdatePileLook(uint32 diff)
+    {
+        // A held look comes at once when its hold ends.
+        if (IsBusy() || _cycleMs < uint32(MeasuresAfterSupplies.count()))
+        {
+            _pileLookMs = 0;
+            return;
+        }
+        _pileLookMs -= std::min(_pileLookMs, diff);
+        if (_pileLookMs)
+            return;
+        _pileLookMs = uint32(RetryStep.count());
+        if (_measuresStarted < _measuresCrossed)
+            StartResourcefulMeasures();
+    }
+
+    // The way to the pile: the wait before the leap, the leap, the cast on landing.
+    void UpdatePile(uint32 diff)
+    {
+        if (_leapWaitMs)
+        {
+            _leapWaitMs -= std::min(_leapWaitMs, diff);
+            if (!_leapWaitMs)
+                _pilePos = LeapTo(POINT_PILE, _pilePos, _lastPileEntry == NPC_BONE_PILE ? "the Bone Pile" : _lastPileEntry == NPC_MEAT_PILE ? "the Meat Pile" : "the Mushroom Pile");
+            return;
+        }
+        // A leap that does not land still ends in the cast after 20 s.
+        _moveTimer += diff;
+        if (!_atPile && (me->GetExactDist2d(_pilePos) < LeapMinDistance || _moveTimer > 20000))
+            ArriveAtPile();
+        else if (_atPile && !me->isMoving() && !me->HasUnitState(UNIT_STATE_CASTING))
+            CastResourcefulMeasures();
+    }
+
+    // The slam is cast from the slam spot at its moment in the cycle: he fights on until the leap that lands him there in time.
+    void UpdateSlamLeap(uint32 diff)
+    {
+        _moveTimer += diff;
+        if (_leapWaitMs)
+        {
+            _leapWaitMs -= std::min(_leapWaitMs, diff);
+            if (!_leapWaitMs && me->GetExactDist2d(SlamSpot) <= LeapMinDistance)
+                _slamLanded = true;
+            else if (!_leapWaitMs)
+            {
+                _holdMs = 0;
+                LeapTo(POINT_SLAM_SPOT, SlamSpot, "the slam spot");
+            }
+            return;
+        }
+        if (_moveTimer < uint32(LeapMaxTime.count()) || (!_slamLanded && _moveTimer <= 5000))
+            return;
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        _slamLeap = false;
+        CastSlam();
+    }
+
+    // The bellow and the slam, each at its place in the cycle.
+    void UpdateAbilities()
+    {
+        while (uint32 const eventId = events.ExecuteEvent())
+        {
+            if (IsBusy(eventId == EVENT_EARTHSHATTER_SLAM ? LeapInRecovery : 0ms))
+            {
+                events.ScheduleEvent(eventId, RetryStep);
+                continue;
+            }
+            switch (eventId)
+            {
+                case EVENT_RAVENOUS_BELLOW:
+                    TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
+                    LogEventCast("Bellow", _bellowSpell, DoCastSelf(_bellowSpell));
+                    events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, UntilNextCycle(BellowAt));
+                    break;
+                case EVENT_EARTHSHATTER_SLAM:
+                    events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, UntilNextCycle(SlamAt - LeapMaxTime));
+                    _slamLeap = true;
+                    _slamLanded = false;
+                    _moveTimer = 0;
+                    _leapWaitMs = std::max<uint32>(1, uint32((LeapMaxTime - LeapTime(SlamSpot)).count()));
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    // His hands swing half a swing apart. After a bellow, a slam or the Supplies' channel the off hand strikes first, half a swing after
+    // its end; after a hold (Spoiled Supplies, a pile) the main hand strikes at once.
+    void UpdateSwings()
+    {
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+        {
+            _swings = Swings::AfterCast;
+            return;
+        }
+        bool const held = _movingToPile || _recoveryMs > uint32(SwingInRecovery.count()) || _cycleMs < uint32(SuppliesNoSwing.count());
+        if (held)
+        {
+            if (_swings != Swings::Held)
+                me->SetCanMelee(false);
+            _swings = Swings::Held;
+            return;
+        }
+        if (_swings == Swings::Running)
+            return;
+        me->SetCanMelee(true);
+        me->resetAttackTimer(BASE_ATTACK);
+        me->setAttackTimer(OFF_ATTACK, me->getAttackTimer(BASE_ATTACK) / 2);
+        if (_swings == Swings::Held)
+            me->setAttackTimer(BASE_ATTACK, 0);
+        _swings = Swings::Running;
     }
 
     void UpdateAI(uint32 diff) override
@@ -548,69 +699,20 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         events.Update(diff);
         TracePosition(diff);
 
-        // Spoiled Supplies is instant: a full bar casts it once no other cast, no leap and no pile holds the boss.
-        if (_cycleMs >= uint32(CycleLength.count()) && !HeldByPile() && !_slamLeap && !me->HasUnitState(UNIT_STATE_CASTING))
-            CastSpoiledSupplies();
+        UpdatePileLook(diff);
+        UpdateSpoiledSupplies(diff);
+        UpdateAbilities();
+        UpdateSwings();
 
         if (_movingToPile)
+            UpdatePile(diff);
+        else if (_slamLeap)
+            UpdateSlamLeap(diff);
+        else
         {
-            // A leap that does not land still ends in the cast after 20 s.
-            _moveTimer += diff;
-            if (!_atPile && (me->GetExactDist2d(_pilePos) < LeapMinDistance || _moveTimer > 20000))
-                ArriveAtPile();
-            else if (_atPile && !me->isMoving() && !me->HasUnitState(UNIT_STATE_CASTING))
-                CastResourcefulMeasures();
-            return;
+            UpdateHold(diff);
+            UpdateStand(diff);
         }
-
-        // The slam is cast from the slam spot at its moment in the cycle: the leap lands first.
-        if (_slamLeap)
-        {
-            _moveTimer += diff;
-            if (_moveTimer < uint32(LeapMaxTime.count()) || (!_slamLanded && _moveTimer <= 5000))
-                return;
-            if (me->HasUnitState(UNIT_STATE_CASTING))
-                return;
-            _slamLeap = false;
-            CastSlam();
-            return;
-        }
-
-        UpdateHold(diff);
-        UpdateStand(diff);
-
-        if (me->HasUnitState(UNIT_STATE_CASTING))
-            return;
-
-        if (_measuresStarted < _measuresCrossed && StartResourcefulMeasures())
-            return;
-
-        if (_recoveryMs)
-            return;
-
-        switch (events.ExecuteEvent())
-        {
-            case EVENT_RAVENOUS_BELLOW:
-                TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
-                LogEventCast("Bellow", _bellowSpell, DoCastSelf(_bellowSpell));
-                events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, UntilNextCycle(BellowAt));
-                break;
-            case EVENT_EARTHSHATTER_SLAM:
-                events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, UntilNextCycle(SlamAt - LeapMaxTime));
-                _slamLeap = true;
-                _slamLanded = me->GetExactDist2d(SlamSpot) <= LeapMinDistance;
-                _moveTimer = 0;
-                if (!_slamLanded)
-                {
-                    _holdMs = 0;
-                    LeapTo(POINT_SLAM_SPOT, SlamSpot, "the slam spot");
-                }
-                return;
-            default:
-                break;
-        }
-
-        DoMeleeAttackIfReady();
     }
 
     void CastSlam()
@@ -621,8 +723,19 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     }
 
 private:
+    enum class Swings : uint8
+    {
+        Running,
+        AfterCast,
+        Held
+    };
+
     uint32 _cycleMs = 0;            // since the last Spoiled Supplies
     uint32 _recoveryMs = 0;         // of the pause after a pile
+    uint32 _suppliesWaitMs = 0;     // until a held Spoiled Supplies is looked at again
+    uint32 _pileLookMs = 0;         // until the next look for a crossed health mark
+    uint32 _leapWaitMs = 0;         // until the leap to a pile or to the slam spot starts
+    Swings _swings = Swings::Held;
     uint32 _measuresCrossed = 0;
     uint32 _measuresStarted = 0;
     bool _movingToPile = false;

@@ -25,7 +25,7 @@
 
 // Nalorakk's Mythic and Mythic Keystone cast cycle (docs/reference/wcl/12825-dungeon-mythic-plus-den-of-nalorakk.json,
 // docs/reference/den-of-nalorakk-behavior.md): a fixed 65 s cycle of cast starts, the first Echoing Maul 5 s after the
-// pull. No energy gates it; the energy bar is derived from it (full at Fury of the War God).
+// pull. No energy gates it: the bar (EnergyAt) is full five seconds before Fury of the War God.
 namespace NalorakkMythicCycle
 {
 enum class Cast : uint8
@@ -89,18 +89,16 @@ constexpr HitsLeft OnslaughtHitsLeft(Milliseconds auraLeft)
     return { count, auraLeft - OnslaughtHitInterval * int64(count - 1) };
 }
 
-constexpr Milliseconds FuryOffset = Steps[StepsPerCycle - 1].Offset;
+// The energy bar \a sinceEmpty: it fills in 48 s and stays full until Fury of the War God's channel ends, which empties it. The first
+// filling starts a second after the pull.
+constexpr Milliseconds EnergyFillTime = 48000ms;
+constexpr Milliseconds EnergyFirstFill = 1000ms;
 
-// The energy bar at \a sincePull: it fills at a constant rate over the cycle and is 100 at each Fury of the War God
-// (0 just after). The first Fury comes 54 s after the pull, so the bar starts the pull part-filled.
-constexpr int32 EnergyAt(Milliseconds sincePull, int32 maxEnergy = 100)
+constexpr int32 EnergyAt(Milliseconds sinceEmpty, int32 maxEnergy = 100)
 {
-    int64 const period = Period.count();
-    // Time since the last Fury (the one before the pull counts as 65 s before the first).
-    int64 sinceFury = (sincePull - FirstCycleStart - FuryOffset).count() % period;
-    if (sinceFury < 0)
-        sinceFury += period;
-    return int32(sinceFury * maxEnergy / period);
+    if (sinceEmpty <= 0ms)
+        return 0;
+    return sinceEmpty >= EnergyFillTime ? maxEnergy : int32(sinceEmpty * maxEnergy / EnergyFillTime);
 }
 
 // Echoing Maul's hit strikes the members whose centre is within this of the area's: in the logged kills none of the 34 members

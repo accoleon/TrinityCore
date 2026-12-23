@@ -474,7 +474,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         _mythicNext = 0;
         if (_mythic)
         {
-            me->SetPower(POWER_ENERGY, NalorakkMythicCycle::EnergyAt(0ms, MAX_ENERGY));
+            me->SetPower(POWER_ENERGY, 0);
+            _energyFrom = NalorakkMythicCycle::EnergyFirstFill;
             TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Mythic cycle (difficulty {}), energy {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(me->GetMap()->GetDifficultyID()), me->GetPower(POWER_ENERGY));
             return;
         }
@@ -482,14 +483,14 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         events.ScheduleEvent(EVENT_ENERGY, ENERGY_TICK);
     }
 
-    // The Mythic cycle: the energy bar follows it, and the next step starts at its time once no cast holds Nalorakk
+    // The Mythic cycle: the energy bar fills beside it, and the next step starts at its time once no cast holds Nalorakk
     // (a late step starts late; the steps after it keep the cycle's times). A step that cannot start within
     // MYTHIC_STEP_GIVE_UP of its time is skipped.
     void MythicTick()
     {
         using namespace NalorakkMythicCycle;
         if (!_furyActive)
-            me->SetPower(POWER_ENERGY, EnergyAt(_sincePull, MAX_ENERGY));
+            me->SetPower(POWER_ENERGY, EnergyAt(_sincePull - _energyFrom, MAX_ENERGY));
         // The third Echoing Maul on waits for the end of a Fury with 12 Echoes; the steps after it keep the cycle's times.
         if (_furyActive || me->HasUnitState(UNIT_STATE_CASTING))
             return;
@@ -1016,8 +1017,9 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             _furyActive = false;
             _furyQueue.clear();
             _lastFuryEndMs = GameTime::GetGameTimeMS();
-            // The bar empties with the channel; the next cycle starts from 0 (Mythic: it follows the cycle).
-            me->SetPower(POWER_ENERGY, _mythic ? NalorakkMythicCycle::EnergyAt(_sincePull, MAX_ENERGY) : 0);
+            // The bar empties with the channel and fills again from 0.
+            me->SetPower(POWER_ENERGY, 0);
+            _energyFrom = _sincePull;
             _cycleStep = 0;
         }
         me->RemoveAurasDueToSpell(SPELL_FURY_OF_THE_WAR_GOD);
@@ -1176,6 +1178,7 @@ private:
     bool _mythic = false;
     bool _holding = false;             // rooted and not swinging (UpdateHold)
     Milliseconds _sincePull = 0ms;      // Mythic: the fight's time, the cycle's clock
+    Milliseconds _energyFrom = 0ms;     // Mythic: the fight's time the energy bar fills from
     uint32 _mythicNext = 0;            // Mythic: the next NalorakkMythicCycle step
     uint32 _barrierSentMs = 0;         // Zul'jarra was sent to raise it for the running Onslaught (0: not)
     ObjectGuid _barrierZuljarra;

@@ -1,0 +1,36 @@
+Nalorakk 246404 (encounter 3209): ten logged kills at +22 to +25 against the guide's rows and our four +20 pulls of i1903no run 3 (3 kills, the fourth still open when the archive ends).
+That archive holds no Nalorakk pull at +24: the +24 parties did not reach him.
+Sources: tables/nalorakk-plan.txt (each cast: health, place, distances, cooldowns), tables/nalorakk-tank.txt (place by health band), readers/ours_nalorakk.py, readers/ours_nalorakk_party3.py. World x, y.
+
+1. WHERE HE STANDS. Seven of ten logs take him to the north-east wall in the first seconds and walk him back over the floor; three (26968381, the reference, 26976463, 27177711) start on the west side and walk east.
+   health | boss, logs of the first kind (median) | the guide's tank_at | our boss
+   100-90 | (5011,-4831) | tank (5004.5,-4837.5) | (5009,-4847) (5009,-4847) (5010,-4847) (5015,-4846)
+   78-62  | (5001,-4839) | tank (4999.5,-4842.5) | the same place in all four pulls
+   62-45  | (4996,-4846) | tank (4995,-4847) | (5006,-4846) (5003,-4843) (5010,-4847) (5015,-4846)
+   25-0   | (4985,-4853) | tank (4985,-4857) | (4989,-4846) (4989,-4838) (4996,-4844) (5015,-4846)
+   His spawn is (5016,-4846). From the first cast to the last he ends 17 to 50 yd away in the logs, 20 and 22 yd in two of our pulls, 14 in one and 0 in the fourth.
+2. WHY: two causes, both read in the code and the archive.
+   a. The spots of the guide are 6.4 to 7.1 yd apart. A tank with a cover rule counts as arrived 8 yd from its spot (BotAITankStand.cpp UpdateTankAtOrder `arrivedYd`, BotAICover.cpp UpdateTankCoverHold
+      `SPOT_NEAR_YD`), so the next spot never moves it; it moves when a second or third step is past. The three parties whose tank_at was recorded have one stand row each, at the pull.
+   b. The first spot is 14 yd from his spawn. A tank that stops short of it still has him in reach (10.9 yd), and he stands where he spawned.
+   Proposed, code: arrive within 3 yd of the spot while no cast that needs the cover is due, and keep 8 yd only from the Onslaught's cast on.
+   Proposed, guide (tank places; the logs' tank stands 6 to 9 yd from him on the side of the floor's middle). The first line leads him to the wall, the second takes the tank round him:
+     tank_at 246404 5014 -4822 from 100 to 97
+     tank_at 246404 5005 -4838 from 97 to 78
+     tank_at 246404 4994 -4847 from 78 to 62
+     tank_at 246404 4990 -4852 from 62 to 45
+     tank_at 246404 4982 -4855 from 45 to 25
+     tank_at 246404 4975 -4860 from 25 to 0
+   The first point has not been checked against the navmesh.
+3. ECHOES. A kill at +24 has nine marks before 62 % and leaves them along the wall he has left. Ours drop on both sides of a boss that stands still (fourth pull: x 4985 to 5022, y -4825 to -4869), so the
+   Onslaught's throw has fewer clear lanes later in the fight.
+4. ONSLAUGHT. The logs stand 6 to 14 yd from him, all five, behind Zul'jarra; the guide's cover row says the same. No difference.
+5. COOLDOWNS. The guide has one row, on every Onslaught. In the ten logs a healer's raid cooldown (Healing Tide, Spirit Link, Aura Mastery) falls on 8 of 73 Onslaughts, 5 of 69 Slams, 2 of 75 Mauls and 2 of 30 Furies;
+   Rallying Cry on 5 Mauls and 1 Onslaught, the Mauls from 136 s on. Nobody answers every Onslaught. The reference uses Aura Mastery once, at the Maul at 96 s
+   and 61 %, and Avenging Wrath at the Onslaughts at 14, 104 and 209 s.
+   Proposed: a Rallying Cry row on Echoing Maul 1242860 below 45 %; the Onslaught row kept for the healer.
+6. OWN DEFENSIVES. The reference's Rogue has Feint 1 to 2 s after the cast bar on 5 of 8 Mauls, and again 1 to 6 s before the Onslaught's hits; the Death Knight has Vampiric Blood on Slams and Onslaughts, with
+   Anti-Magic Shell on two Slams; the Warrior Die by the Sword on two Mauls; the Shaman Astral Shift on two. The guide has no row; the bots do it from the mark (i1903jc).
+7. LUST. Two logs use it at the first Onslaught (14 s), one 8 s into it; seven do not use it in this fight. The guide has no row for this boss.
+8. THE GUIDE'S HEALER TIP names Forceful Roar, which the Mythic cycle does not cast. The tip should name Echoing Maul and the Onslaught.
+9. FURY. In the logs the Echoes hit several members (the tank 0.8 to 5.0 a minute); our tank takes nearly all of them (6 a minute). At +24 that is a tank risk the logs do not take.

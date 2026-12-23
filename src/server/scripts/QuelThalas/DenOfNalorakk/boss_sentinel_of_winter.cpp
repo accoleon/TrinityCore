@@ -87,6 +87,11 @@ constexpr Milliseconds TEMPEST_CAST_AND_AURA       = 12s;
 constexpr Milliseconds TEMPEST_TO_NEXT_CYCLE       = 12500ms;
 constexpr Milliseconds CAST_RETRY                  = 500ms;
 
+// The energy bar gains 2.6 a second from the engage and from the end of each Frozen Tempest, which empties it; full after 39 s, it
+// stays full until the storm is over.
+constexpr int32 ENERGY_MAX                         = 100;
+constexpr float ENERGY_PER_SECOND                  = 2.6f;
+
 constexpr float EYE_RADIUS = 10.0f;         // areatrigger 40573 (37817 on the other difficulties)
 constexpr float TEMPEST_KNOCKBACK_XY = 4.0f;
 constexpr float TEMPEST_KNOCKBACK_Z  = 2.0f;
@@ -162,6 +167,11 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
         _Reset();
         _pendingSpell = 0;
         _blizzardTimer = 0;
+        _energyMs = 0;
+        me->SetPowerType(POWER_ENERGY);
+        me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
+        me->SetPower(POWER_ENERGY, 0);
+        me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         me->SetControlled(false, UNIT_STATE_ROOT);
         me->SetCanMelee(true);
     }
@@ -316,6 +326,8 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
 
         events.Update(diff);
         UpdateBlizzard(diff);
+        _energyMs += diff;
+        me->SetPower(POWER_ENERGY, std::min(ENERGY_MAX, int32(float(_energyMs / IN_MILLISECONDS) * ENERGY_PER_SECOND)));
 
         // Spell::update cancels a cast without OnSpellFailed (Spell::cancel, not Unit::InterruptSpell): a cast that
         // started and is gone without OnSpellCast was cancelled.
@@ -352,6 +364,7 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
                     ScheduleCycle(TEMPEST_TO_NEXT_CYCLE);
                     break;
                 case EVENT_TEMPEST_END:
+                    _energyMs = 0;
                     me->SetControlled(false, UNIT_STATE_ROOT);
                     me->SetCanMelee(true);
                     instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
@@ -373,6 +386,7 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
 private:
     uint32 _pendingSpell = 0;
     uint32 _blizzardTimer = 0;
+    uint32 _energyMs = 0;           // since the energy bar was last empty
 };
 
 // 244696 - Raging Squall: drifts about the spot it landed on for the 90 s of its summon and hits players it touches

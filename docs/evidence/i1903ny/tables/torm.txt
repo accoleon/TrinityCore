@@ -1,0 +1,21 @@
+Blood.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Rogue': 4, 'Shaman': 3, 'Warrior': 3, 'Paladin': 2}) dur [0.8, 1.1, 0.7, 9.0, 0.8, 1.0, 1.5, 0.3, 1.8, 1.5, 0.4, 0.7]
+   squall hits []
+    {(1234681, 'Ravenous Bellow'): 10, (1234846, 'Toxic Spores'): 27, (1235405, 'Bonespiked'): 22, (1235125, 'Hearty Bellow'): 24, (1235549, 'Glacial Torment'): 12, (1297749, 'Frozen Tempest'): 6, (1242869, 'Echoing Maul'): 24, (1297792, 'Overwhelming Onslaught'): 8, (1297796, 'Stunned'): 7, (1243273, 'Fury of the War God'): 3}
+BrM-1.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Druid': 4, 'Rogue': 4, 'Warrior': 3, 'Shaman': 1}) dur [16.0, 9.4, 1.0, 0.5, 0.8, 1.6, 1.3, 0.6, 9.5, 0.5, 0.6, 1.2]
+   squall hits []
+    {(1234681, 'Ravenous Bellow'): 10, (1234846, 'Toxic Spores'): 20, (1235405, 'Bonespiked'): 27, (1235125, 'Hearty Bellow'): 20, (1235549, 'Glacial Torment'): 12, (1236289, "Blizzard's Wrath"): 6, (1297749, 'Frozen Tempest'): 2, (1242869, 'Echoing Maul'): 21, (1255577, 'Spectral Slash'): 1, (1297792, 'Overwhelming Onslaught'): 7, (1297796, 'Stunned'): 7, (1243273, 'Fury of the War God'): 3}
+BrM-2.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Shaman': 4, 'Rogue': 3, 'Warrior': 3, 'Druid': 2}) dur [0.5, 1.7, 9.9, 0.6, 9.1, 1.0, 1.3, 16.0, 9.4, 1.0, 1.4, 13.8]
+   squall hits []
+    {(1234681, 'Ravenous Bellow'): 10, (1234846, 'Toxic Spores'): 21, (1235125, 'Hearty Bellow'): 20, (1235405, 'Bonespiked'): 12, (1235549, 'Glacial Torment'): 12, (1242869, 'Echoing Maul'): 24, (1297792, 'Overwhelming Onslaught'): 8, (1297796, 'Stunned'): 7, (1255577, 'Spectral Slash'): 1, (1243273, 'Fury of the War God'): 3}
+Gua-1.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Shaman': 4, 'DemonHunter': 4, 'Warrior': 3, 'Rogue': 1}) dur [0.4, 13.1, 2.5, 16.0, 1.1, 9.5, 0.7, 16.0, 0.8, 1.4, 1.4, 1.4]
+   squall hits []
+    {(1234681, 'Ravenous Bellow'): 10, (1234846, 'Toxic Spores'): 17, (1235405, 'Bonespiked'): 26, (1235125, 'Hearty Bellow'): 19, (1235549, 'Glacial Torment'): 12, (1297749, 'Frozen Tempest'): 2, (1236289, "Blizzard's Wrath"): 1, (1242869, 'Echoing Maul'): 24, (1297792, 'Overwhelming Onslaught'): 7, (1297796, 'Stunned'): 7, (1243273, 'Fury of the War God'): 3}
+Gua-2.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Warrior': 4, 'Rogue': 3, 'DeathKnight': 3, 'Shaman': 2}) dur [1.4, 0.5, 1.3, 1.0, 1.4, 9.6, 1.2, 0.5, 1.4, 1.4, 1.5, 1.9]
+   squall hits []
+    {(1234681, 'Ravenous Bellow'): 10, (1234846, 'Toxic Spores'): 18, (1235405, 'Bonespiked'): 27, (1235125, 'Hearty Bellow'): 20, (1235549, 'Glacial Torment'): 12, (1297749, 'Frozen Tempest'): 3, (1242869, 'Echoing Maul'): 24, (1297792, 'Overwhelming Onslaught'): 7, (1297796, 'Stunned'): 7, (1243273, 'Fury of the War God'): 3}
+Gua-3.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Rogue': 4, 'Shaman': 4, 'DemonHunter': 3, 'Warrior': 1}) dur [0.4, 0.6, 1.2, 0.7, 11.9, 1.1, 1.1, 16.0, 0.9, 8.7, 1.1, 8.7]
+   squall hits [(4965868, 'Shaman')]
+    {(1234681, 'Ravenous Bellow'): 10, (1234846, 'Toxic Spores'): 20, (1235405, 'Bonespiked'): 15, (1235125, 'Hearty Bellow'): 19, (1235549, 'Glacial Torment'): 12, (1236289, "Blizzard's Wrath"): 2, (1297749, 'Frozen Tempest'): 1, (1242869, 'Echoing Maul'): 24, (1297792, 'Overwhelming Onslaught'): 7, (1297796, 'Stunned'): 7, (1243273, 'Fury of the War God'): 3}
+Gua-4.pkl casts 4 per cast [3, 3, 3, 3] who Counter({'Paladin': 4, 'Shaman': 3, 'Warrior': 3, 'Rogue': 2}) dur [0.9, 0.5, 0.6, 10.5, 2.0, 16.0, 9.7, 1.7, 1.0, 9.5, 0.3, 0.8]
+   squall hits []
+    {(1234681, 'Ravenous Bellow'): 19, (1234846, 'Toxic Spores'): 24, (1235405, 'Bonespiked'): 18, (1235125, 'Hearty Bellow'): 9, (1235549, 'Glacial Torment'): 12, (1297749, 'Frozen Tempest'): 2, (1242869, 'Echoing Maul'): 24, (1297792, 'Overwhelming Onslaught'): 7, (1297796, 'Stunned'): 7, (1243273, 'Fury of the War God'): 3}

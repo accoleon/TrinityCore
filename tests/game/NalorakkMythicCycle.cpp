@@ -64,20 +64,16 @@ TEST_CASE("Nalorakk Mythic cycle: 65 s period, no Forceful Roar", "[NalorakkMyth
     REQUIRE(furies == 3);
 }
 
-TEST_CASE("Nalorakk Mythic cycle: the energy bar is full at Fury", "[NalorakkMythicCycle]")
+TEST_CASE("Nalorakk Mythic cycle: the energy bar is full before Fury", "[NalorakkMythicCycle]")
 {
-    for (uint32 cycle = 0; cycle < 4; ++cycle)
-    {
-        Milliseconds const fury = DueAt(cycle * StepsPerCycle + StepsPerCycle - 1);
-        REQUIRE(EnergyAt(fury - 1ms) == 99);
-        REQUIRE(EnergyAt(fury) == 0);
-        REQUIRE(EnergyAt(fury + 32500ms) == 50);
-    }
-    // The pull starts part-filled: the first Fury is 54 s in, 11 s short of a full cycle.
-    REQUIRE(EnergyAt(0ms) == 16);
-    // Monotonic between Furies.
-    int32 last = EnergyAt(DueAt(StepsPerCycle - 1));
-    for (Milliseconds t = DueAt(StepsPerCycle - 1) + 100ms; t < DueAt(2 * StepsPerCycle - 1); t += 100ms)
+    // The logs: 100 at 49 s of the pull, five seconds before the first Fury, and 48 s after each channel's end.
+    REQUIRE(EnergyAt(0ms) == 0);
+    REQUIRE(EnergyAt(48999ms - EnergyFirstFill) == 99);
+    REQUIRE(EnergyAt(49000ms - EnergyFirstFill) == 100);
+    REQUIRE(EnergyAt(DueAt(StepsPerCycle - 1) - EnergyFirstFill) == 100);
+    REQUIRE(EnergyAt(24000ms) == 50);
+    int32 last = 0;
+    for (Milliseconds t = -1000ms; t < 60000ms; t += 100ms)
     {
         int32 const e = EnergyAt(t);
         REQUIRE(e >= last);

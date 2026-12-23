@@ -1,0 +1,50 @@
+Den of Nalorakk's bosses against the stored logs at +18 to +25 (13 runs with boss pulls; readers/), seconds.
+before = build 88ea960363c; after = read in the one-boss test (tables/hoardmonger-one-boss.txt), T, or from the script, S. No party was run on the new build.
+ability | logs (range) | before | after | verdict
+
+THE HOARDMONGER 241812
+health | 198.08M at +24; 122.88M at +19 | 198.20M; 135.31M at +20 (= +19 x 1.1) | same | ok
+first bellow | 5.0-8.0, median 6.9 | 6.0 | 6.0 S | ok
+bellow to Spoiled Supplies / cycle | 24.3 / 40.1 | 24.3 / 40.1 | same (slam to Supplies 12.6 T) | ok
+slam, one place in the cycle | 17.4-18 first | 17.5-17.7 | same | ok: Earthshatter until the Bone Pile is eaten. 5 of 13 logs begin with Earthshatter too and have the first Bonespike at 58.7-98.9; comparison tool judges the names apart
+Bone Pile before the first slam | he crosses 90 % at 13.6-22.9 | about 21 at +20 | same | bots' opening damage
+pile cast after a crossed mark | 1.3-2.6 | 1.1 | 1.3-2.5: 1.30 T | script, corrected
+pile cast when the mark is crossed at or after Spoiled Supplies | 12.2-12.3 after it (8 of 8 cases in 7 logs) | 7.8-7.9 | 12.17 T | script, corrected
+Resourceful Measures interval | follows the health marks; no fixed interval | 49 | follows the health marks | not a timing: kill speed (ours 187 s against 254 s at +20)
+next cast after a pile | 3.5-3.6 at the earliest, then steps of 1.214 from its due time, to 4.75 | 3.5 always, slam 4.6 | bellow 3.63, 3.63, Supplies 3.71 T | script, corrected
+Spoiled Supplies hits a cast | 9, or 8 with an Arms Warrior's Spell Reflection | 9 / 8 | same | ok; who is hit is random, one log is not a target
+Bonespiked | applied at the touch, 82 % of the runs one tick; 12-27 applications a kill | at the touch, 81 % one tick; 1-15 applications | same | script ok; bots walk round the spikes
+Toxic Spores | in range | in range | same | ok
+Putrid Burst 1245593 | 0 | only with few members alive | same | bots
+no swing after Spoiled Supplies | first swing 9.7-10.95 in 15 of 37 casts at +24, later in the rest, none earlier | from 7.0 | 9.72 T | script, corrected
+hands | half a swing (1 s) apart; off hand first, 1.0 after a cast's end, main hand 2.0 | both hands together, 2.0-2.5 after | off hand 1.0, main hand 2.0 T | script, corrected
+swings before the slam | up to the leap, which ends as the cast begins | none in the last 1.1 | until the leap S | script, corrected
+swings a minute / size | 24.5-28.8 / 1 | 24.6-27.2 / 0.98-1.01 | fewer after the Supplies, S | ok
+energy bar | 0 of 100 all fight (5 of 5 logs) | filled over the cycle | 0 S | script, corrected
+Blessing of Sacrifice 6940 | the Paladin's redirect | same | same | comparison tool
+Mother's Wrath 1238053 | cast by Curious Yearling 241809, trash pulled into the boss | - | - | not the boss's; comparison tool
+
+SENTINEL OF WINTER 244100
+health | 178.4M at +24; Shivercore 5.66M at +24, 3.51M at +19 | 178.4M; 5.66M, 3.87M at +20 | same | ok
+Torment / Squall / Frostspike / Tempest, cycle | 7-10 / 13-18 / 25-30 / 51-57 by the pull, 63.1 | 7.0 / 13.0 / 25.2 / 50.6, 63.1 | same | ok
+Glacial Torment targets | 3 of 5 (28 of 28 casts) | 3 | same | ok; how long it stays is the dispels
+Winter's Shroud | 2.0-4.0 a core, gaps 6.1 / 7.3 / 8.5; cores live 8.9-15.9 at +18 to +22, 12-33 at +24 | 1.5-2.0 a core at +20, 2.6 at +24, same gaps; cores live 7.9-11.5, 13.6-14.3 | same | cast clock ok; the count follows the core's life, and the reference (3.2) is at the long end
+Raging Squall 1235641 | 1 hit in 13 logs | the tank in 3 of 6 pulls, one dealer | same | bots walk into the tornado
+Snowdrift 1234314 | one at each core's death, cleared by Frozen Tempest | same | same | ok
+swings a minute | 15.7-20.2 | 17.0-17.9 | same | ok
+energy bar | 0 at the pull, +2.6 a second, 100 at 38.5-39, stays until the Tempest ends (62.6), 0 and again | none | as logged S | script, corrected
+
+NALORAKK 246404
+health | 183.37M at +24, 113.75M at +19 | 125.26M at +20 (= +19 x 1.1) | same | ok
+Maul 5 / 30, Onslaught 13 / 38, Slam 23 / 48, Fury 54, next Maul 70, third cycle's 135 | the same from the first Maul; first Maul 3.5-7.0 | 5 / 30, 13 / 38, 23 / 48, 54, 70, 135.5-135.9 | same | ok
+Echoing Maul count 117 against 18 | an Echo's own cast 1242976 has no cast bar in the logs | counted | - | comparison tool: 18 against 18 with it left out
+Forceful Slam interval 25 against 32.5 | gaps 25 and 40 in turn | the same | - | comparison tool: the median of two alternating gaps; 32.5 against 32.5 over two gaps
+Fury of the War God | 9.1-11.2 with 6 Echoes, 15.3-17.2 with 12 | not timed; it ends at the third cycle's Maul, 135.5-135.9 against 135.0-138.2 | same | ok
+swings a minute | 2.0-4.7 | 3.1-3.8 | same | ok
+Echoing Fury | spread over the members, the tank 0.8-5.0 a minute | the tank 6 a minute | same | bots' plan: the tank blocks the Echoes
+Spectral Slash | in 3 of 13 logs | 2 members | same | bots
+energy bar | from 1 s after the pull, 100 after 48.0 s (49.0), full until the Fury's channel ends, then again (7 of 7 logs) | 16 at the pull, full and emptied at the Fury's start, 65 s | as logged S | script, corrected
+
+DAMAGE AT +20: the tool holds a +20 pull to the +24 reference's sizes. Four levels are 1.1^4 = 1.464, and ours / expected was 0.64-0.74 on every unavoidable hit.
+With the level taken out: Hearty Bellow 0.94-1.08, Frozen Tempest 0.81-1.18, Onslaught 0.84-1.02, melee 0.94 / 0.96 / 1.09 (tables/accept-20-patched-tool.txt).
+The acceptance over the same archive goes from 56 pass / 66 fail to 79 / 40 at +20 and from 57 / 32 to 58 / 28 at +24 with mplus-compare.patch.txt, before any script change.
