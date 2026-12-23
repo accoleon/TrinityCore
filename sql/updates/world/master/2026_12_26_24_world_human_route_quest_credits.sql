@@ -166,6 +166,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 INSERT IGNORE INTO `creature_template` (`entry`, `name`, `faction`, `npcflag`, `unit_class`, `unit_flags`, `unit_flags2`, `type`, `flags_extra`, `VerifiedBuild`) VALUES
 (218046, 'Elemental Salve applied to Mountain Giant', 35, 0, 1, 0, 2048, 7, 128, 0),
 (233300, 'Mountain Giant woken up', 35, 0, 1, 0, 2048, 7, 128, 0);
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (218046, 233300);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+(218046, 0, 11686, 1, 1, 0), (233300, 0, 11686, 1, 1, 0);
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 1, `AIName` = 'SmartAI' WHERE `entry` = 217509;
 DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 217509;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
