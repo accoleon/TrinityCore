@@ -481,7 +481,6 @@ BotPrepOrders::Decision BotPrepOrders::PartyHolds(BotInstanceController& control
 
 bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* anchor, Run const& run, uint32 now, char const* hold)
 {
-    using BotDungeonPrepRules::FarStep;
     GatherState& gather = PartyOf(controller, run).Gather;
     uint32 const boundMs = uint32(std::max(0, sBotConfig->Dungeon.GatherTimeoutSeconds)) * 1000u;
     Group* const group = anchor->GetGroup();
@@ -518,16 +517,7 @@ bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* an
             far.NeedsLink = overYd >= 0.0f || BotCrossOrders::NeedsLink(member, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ());
             far.ComesMs = uint32((overYd >= 0.0f ? overYd : yd) / std::max(1.0f, member->GetSpeed(MOVE_RUN)) * 1000.0f);
         }
-        FarStep const step = BotDungeonPrepRules::FarStepOf(far.HeldMs, boundMs, far.NeedsLink, far.ComesMs);
-        if (step == FarStep::Wait)
-            continue;
-        if (step == FarStep::BringOn && !anchor->IsInCombat())
-            if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()); ai && ai->RegroupUnstick(anchor, far.HeldMs, hold))
-            {
-                gather.Far.erase(member->GetGUID());
-                continue;
-            }
-        if (far.HeldMs < boundMs)
+        if (!BotDungeonPrepRules::FarWaitSpent(far.HeldMs, boundMs))
             continue;
         spent = true;
         if (!far.Told)

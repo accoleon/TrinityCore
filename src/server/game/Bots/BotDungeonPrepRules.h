@@ -492,17 +492,11 @@ namespace BotDungeonPrepRules
         return !startMs && uint32(hitMs) <= standMs ? BoonCast::Stand : BoonCast::Fight;
     }
 
-    /// How a party's wait for one member far behind goes on. All its waits (the walk's, the pull's, a passage's) share one bound:
-    /// \a heldMs of \a boundMs (0: none) are spent. A member that only a link brings to the party (\a needsLink) is put beside it at once when its
-    /// way takes longer than what is left of the bound (\a comesMs), any other is waited for up to the bound and then left to catch up.
-    enum class FarStep : uint8 { Wait, BringOn, GoOn };
-    constexpr FarStep FarStepOf(uint32 heldMs, uint32 boundMs, bool needsLink, uint32 comesMs)
+    /// Whether a party's wait for one member far behind is over: all its waits (the walk's, the pull's, a passage's) share one bound, and
+    /// \a heldMs of \a boundMs (0: none) are spent. The party goes on and the member catches up on foot.
+    constexpr bool FarWaitSpent(uint32 heldMs, uint32 boundMs)
     {
-        constexpr uint32 SettleMs = 3000;
-        bool const spent = boundMs && heldMs >= boundMs;
-        if (needsLink && heldMs >= SettleMs && (spent || (boundMs && comesMs > boundMs - heldMs)))
-            return FarStep::BringOn;
-        return spent ? FarStep::GoOn : FarStep::Wait;
+        return boundMs && heldMs >= boundMs;
     }
     /// A member farther than this from the anchor is far behind.
     inline constexpr float FAR_BEHIND_YD = 60.0f;

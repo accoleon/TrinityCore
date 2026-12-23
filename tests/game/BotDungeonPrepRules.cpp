@@ -389,18 +389,12 @@ TEST_CASE("BotDungeonPrepRules: a boon's cast begins where no hit lands in it", 
 
 TEST_CASE("BotDungeonPrepRules: all the waits for a member far behind share one bound", "[bots][dungeonprep]")
 {
-    using BotDungeonPrepRules::FarStep;
-    using BotDungeonPrepRules::FarStepOf;
-    REQUIRE(FarStepOf(0, 45000, false, 60000) == FarStep::Wait);
-    REQUIRE(FarStepOf(44000, 45000, false, 60000) == FarStep::Wait);
-    REQUIRE(FarStepOf(45000, 45000, false, 60000) == FarStep::GoOn);
-    // Only a link brings it back: at once when it would not come within the bound, else it is waited for.
-    REQUIRE(FarStepOf(1000, 45000, true, 90000) == FarStep::Wait);
-    REQUIRE(FarStepOf(3000, 45000, true, 90000) == FarStep::BringOn);
-    REQUIRE(FarStepOf(3000, 45000, true, 20000) == FarStep::Wait);
-    REQUIRE(FarStepOf(30000, 45000, true, 20000) == FarStep::BringOn);
+    using BotDungeonPrepRules::FarWaitSpent;
+    REQUIRE_FALSE(FarWaitSpent(0, 45000));
+    REQUIRE_FALSE(FarWaitSpent(44000, 45000));
+    REQUIRE(FarWaitSpent(45000, 45000));
     // No bound: the party waits.
-    REQUIRE(FarStepOf(90000, 0, true, 90000) == FarStep::Wait);
+    REQUIRE_FALSE(FarWaitSpent(90000, 0));
 }
 
 TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")
