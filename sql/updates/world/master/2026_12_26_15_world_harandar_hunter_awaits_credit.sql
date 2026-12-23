@@ -11,5 +11,5 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceId` = 0 AND `SourceEntry` IN (-99482443, -99402029);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(22, 1, -99482443, 0, 0, 47, 0, 86836, 8, 0, '', 0, 0, 0, '', 'Orweyna - arrival credit only on quest 86836'),
-(22, 1, -99402029, 0, 0, 47, 0, 86836, 8, 0, '', 0, 0, 0, '', 'Orweyna - talk credit only on quest 86836');
+(22, 1, -99482443, 0, 0, 47, 0, 86836, 8, 0, '', 0, 0, 0, '', 'Orweyna - arrival credit only while the quest is incomplete'),
+(22, 1, -99402029, 0, 0, 47, 0, 86836, 8, 0, '', 0, 0, 0, '', 'Orweyna - talk credit only while the quest is incomplete');
