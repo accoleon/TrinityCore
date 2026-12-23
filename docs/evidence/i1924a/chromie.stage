@@ -1,0 +1,7 @@
+template Quester
+  gear provision dps normal
+  goal questing
+  at 0 -8196.3 745.3 76.5
+
+bots 20 dwarf female priest shadow 20 from Quester
+bots 10 gnome male mage arcane 25 from Quester

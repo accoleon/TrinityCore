@@ -1,0 +1,73 @@
+== 1. trips to map 0 within 6 yd of (-8309, 336) with to_z < 120 (expected 0)
+n
+-
+0
+== 2. Zygor-guide bots
+  name    in_place     used_at      uses  credit     after_pos     wrathion  turned_in  step1_s
+--------  --------  --------------  ----  ------  ---------------  --------  ---------  -------
+Aibhlin          1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.1
+Ailbhe           1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Alfie            1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Cappy            1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Carling          1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Fidelma          1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.1
+Gam              1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.1
+Jaque            1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Jayhugh          1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Kasha            1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Kathryn          1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.1
+Plahow           1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Rathnait         1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Roe              1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.0
+Tetra            1  -8196,745,76.5     1       1  -8330,320,155.4         1          1  2.1
+== 2 counts
+zygor_bots  in_place  used  credited  wrathion  turned_in
+----------  --------  ----  --------  --------  ---------
+        15        15    15        15        15         15
+== 3. island_recovery / hop_failed / bot_stopped (all bots, window)
+src      what      n
+----  ----------  ---
+trip  arrived     203
+trip  cleared       3
+trip  teleported    7
+        k          map  n
+-----------------  ---  --
+Guide.step.failed    0  15
+ name            k          map       pos                                                                                                       payload
+-------  -----------------  ---  -------------  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Hehm     Guide.step.failed    0  -8310,336,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":5,"zygor_step":3,"action":"turnin","quest_id":65436,"reason":"objective_no_credit","detail":"objective total 0 unchanged after
+Socket   Guide.step.failed    0  -8311,335,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Thermo   Guide.step.failed    0  -8310,334,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Manny    Guide.step.failed    0  -8310,337,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Yap      Guide.step.failed    0  -8309,334,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Frazle   Guide.step.failed    0  -8309,334,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Airleas  Guide.step.failed    0  -8308,335,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Leitis   Guide.step.failed    0  -8310,335,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Beppi    Guide.step.failed    0  -8310,338,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Fhanta   Guide.step.failed    0  -8310,335,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Gudrune  Guide.step.failed    0  -8309,337,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Siusan   Guide.step.failed    0  -8308,335,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Misty    Guide.step.failed    0  -8312,338,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Hola     Guide.step.failed    0  -8311,335,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+Drenn    Guide.step.failed    0  -8310,336,155  {"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","step":8,"zygor_step":4,"action":"kill","quest_id":66577,"reason":"objective_no_credit","detail":"objective total 0 after 240000 ms i
+== 4. RestedXP-guide bots: trips to (-8308.8, 336.3, 155.4)
+restedxp_bots  opened  arrived
+-------------  ------  -------
+           15      15       15
+ name    outcome  n   s
+-------  -------  -  ----
+Airleas  arrived  1  21.7
+Beppi    arrived  1  21.5
+Drenn    arrived  1  21.6
+Fhanta   arrived  1  21.6
+Frazle   arrived  1  21.7
+Gudrune  arrived  1  21.5
+Hehm     arrived  1  21.9
+Hola     arrived  1  21.8
+Leitis   arrived  1  21.6
+Manny    arrived  1  21.5
+Misty    arrived  1  21.6
+Siusan   arrived  1  21.7
+Socket   arrived  1  21.5
+Thermo   arrived  1  21.6
+Yap      arrived  1  21.6
