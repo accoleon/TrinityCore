@@ -38,6 +38,11 @@ namespace
     // How long a creature the bot hits may stay unharmed while fighting no one before the bot gives up on its entry.
     constexpr uint32 BOT_UNHARMED_GIVE_UP_MS = 10000;
 
+    // The no-path total (`BotTargetState::NoPath`): the most one tick adds, and the unbroken time with a path
+    // that starts it over (longer than the moment between an engage and the first chase tick).
+    constexpr uint32 BOT_NO_PATH_MAX_TICK_MS = 1000;
+    constexpr uint32 BOT_NO_PATH_RESET_MS = 2000;
+
     using BotRotationDsl::Element;
     using BotRotationDsl::ElementFact;
     using BotRotationDsl::BotFact;
@@ -1984,6 +1989,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     {
         state.Excluded.clear();
         state.ExcludedEntries.clear();
+        state.NoPath.clear();
         state.ExcludedStep = hints.Step;
     }
     TargetFacts facts(bot, hints, caught, state.Leaving, state, now);
@@ -2362,6 +2368,55 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         Creature* const t = decision.Target;
         bool const hitting = bot->getAttackers().count(t)
             || (bot->GetDistance(t) <= facts.Reach() + 2.0f && bot->IsWithinLOSInMap(t));
+
+        // The pick is dropped for the rest of the step as one the bot cannot reach.
+        auto const dropUnreachable = [&](uint32 ms, float walk)
+        {
+            state.Excluded.insert(t->GetGUID());
+            state.NoPath.erase(t->GetGUID());
+            BotEvent("Combat", "target", "unreachable").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("name", t->GetName())
+                .UInt("entry", t->GetEntry()).UInt("spawn", t->GetSpawnId()).UInt("ms", ms)
+                .Real("closest_yd", std::isfinite(state.UnhitBestDistance) ? state.UnhitBestDistance : -1.0f)
+                .Real("walk_yd", std::isfinite(walk) ? walk : -1.0f).Real("distance", bot->GetDistance(t)).Emit();
+            state.UnhitTarget.Clear();
+            state.NoPathTickTarget.Clear();
+            state.Target.Clear();
+            state.TargetRule = 0;
+            state.TargetPickMs = 0;
+            state.TargetIsObjective = false;
+            state.LastFullDecisionMs = 0;
+            return Decide(bot, state, hints);
+        };
+
+        // The no-path total counts while the creature is the bot's attacker, and nothing on the first tick of
+        // an engage. An excluded creature still attacking is not counted again.
+        uint32 const tickMs = state.NoPathTickTarget == t->GetGUID() ? std::min(now - state.NoPathTickMs, BOT_NO_PATH_MAX_TICK_MS) : 0;
+        state.NoPathTickTarget = t->GetGUID();
+        state.NoPathTickMs = now;
+        if (!state.Excluded.count(t->GetGUID()))
+        {
+            auto const tracked = state.NoPath.find(t->GetGUID());
+            if (!bot->getAttackers().count(t))
+            {
+                if (tracked != state.NoPath.end())
+                    tracked->second.ClearMs = 0;
+            }
+            else if (t->CanNotReachTarget())
+            {
+                BotTargetState::NoPathEntry& entry = state.NoPath[t->GetGUID()];
+                entry.ClearMs = 0;
+                entry.NoPathMs += tickMs;
+                if (entry.NoPathMs && entry.NoPathMs >= uint32(std::max(0, sBotConfig->Target.UnreachableMs)))
+                    return dropUnreachable(entry.NoPathMs, WalkDistance(bot, t, state, now));
+            }
+            else if (tracked != state.NoPath.end())
+            {
+                tracked->second.ClearMs = tickMs ? tracked->second.ClearMs + tickMs : 0;
+                if (tracked->second.ClearMs >= BOT_NO_PATH_RESET_MS)
+                    state.NoPath.erase(tracked);
+            }
+        }
+
         if (state.UnhitTarget != t->GetGUID())
         {
             state.UnhitTarget = t->GetGUID();
@@ -2382,20 +2437,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             state.UnhitBestDistance = walk;
         }
         else if (now - state.UnhitSinceMs >= uint32(std::max(0, sBotConfig->Target.UnreachableMs)))
-        {
-            state.Excluded.insert(t->GetGUID());
-            BotEvent("Combat", "target", "unreachable").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("name", t->GetName())
-                .UInt("entry", t->GetEntry()).UInt("spawn", t->GetSpawnId()).UInt("ms", now - state.UnhitSinceMs)
-                .Real("closest_yd", std::isfinite(state.UnhitBestDistance) ? state.UnhitBestDistance : -1.0f)
-                .Real("walk_yd", std::isfinite(walk) ? walk : -1.0f).Real("distance", bot->GetDistance(t)).Emit();
-            state.UnhitTarget.Clear();
-            state.Target.Clear();
-            state.TargetRule = 0;
-            state.TargetPickMs = 0;
-            state.TargetIsObjective = false;
-            state.LastFullDecisionMs = 0;
-            return Decide(bot, state, hints);
-        }
+            return dropUnreachable(now - state.UnhitSinceMs, walk);
 
         // Hit but unharmed: a creature that is not fighting anyone and whose health never falls below its lowest
         // seen (it drops each fight and heals back out of combat, or it is immune) is given up with its whole entry.
@@ -2425,6 +2467,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     }
     else if (!state.UnhitTarget.IsEmpty())
     {
+        state.NoPathTickTarget.Clear();
         Creature* const t = ObjectAccessor::GetCreature(*bot, state.UnhitTarget);
         if (!t || !t->IsAlive())
             state.UnhitTarget.Clear();

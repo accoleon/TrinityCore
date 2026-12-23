@@ -1,0 +1,15 @@
+# Two ungrouped bots on the kill objective of the quest, at two spots around creatures whose chase has no path.
+# Objective counts in StorageIndex order (the objective without a storage slot sorts first): 4/7 kills,
+# the second objective done, the others open.
+defaults
+  level 67
+  gear provision
+  quest 66249 held 0/1 4/7 1/1 0/7 0/7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 94
+  goal questing
+
+bot Skyone Human Male Warrior Fury 67
+  at 2444 -1454.3 -1020.35 1157
+
+bot Skytwo Human Male Warrior Fury 67
+  at 2444 -1429.16 -1041.63 1048.97
