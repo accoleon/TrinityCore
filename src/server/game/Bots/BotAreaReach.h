@@ -43,8 +43,9 @@ namespace BotAreaReach
         return yd <= radiusYd + reachYd + marginYd;
     }
 
-    /// A member holds its attacks for a proc's strike this long at most: a patrol crosses the strike's circle in about that time.
-    inline constexpr uint32 PROC_HOLD_MS = 10000;
+    /// A member holds its attacks for a proc's strike this long at most: a creature that walks by is on its way out of the strike's circle by
+    /// then, and one that stands there costs the member no more than two casts.
+    inline constexpr uint32 PROC_HOLD_MS = 3000;
     /// A strike asked about again after this long with no creature in it is a new hold.
     inline constexpr uint32 PROC_HOLD_GAP_MS = 3000;
 
