@@ -107,7 +107,7 @@ struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool R
     /// The leg waits for a walk to the point its climb is clear from (TryFlyTo's launch point, LaunchWalk).
     bool Launch = false;
     float LaunchX = 0, LaunchY = 0, LaunchZ = 0;
-    uint32 LaunchNoneMs = 0;    // when the last search for a launch point to this target found none, 0 never
+    uint32 GateNoneMs = 0;      // when the last FindFlightGate search for this target found none, 0 never
     /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
     bool InteractLanding = false; };
 /// The creatures a trip's step interacts with (the nearest of them to the trip's target is the one landed beside): the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
@@ -446,7 +446,7 @@ public:
     /// (LandNearNpc), instead of at the nearest clear point the target is walked in from.
     bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr, BotFlightInteract const* interact = nullptr);
     /// The walk that comes before the bot's leg to (x, y): the place it stands in has a roof, and the leg is flown from the
-    /// open place at (\a lx, \a ly, \a lz) (FindLaunchPoint). False when no such walk is pending.
+    /// open place at (\a lx, \a ly, \a lz) (FindFlightGate). False when no such walk is pending.
     bool LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const;
     /// The bot stands on the ground at the end of a finished leg to (x, y) that landed beside the step's NPC.
     bool AtInteractLanding(Player* bot, float x, float y);
@@ -505,13 +505,17 @@ public:
     /// The map's grids around the target are loaded first. TryFlyTo and the `.bots flyplan` dry run use it.
     /// \a reject (when set) refuses a candidate point (x, y, ground z) besides those rules (a threat's reach over it);
     /// \a walkRequired false drops the walk-to-target rule and the navmesh flood: the nearest open-sky navmesh point.
-    /// \a dropLinks false leaves out the one-way links onto the target's navmesh (a search for a way out of a place).
+    /// \a wayOut: the search is for a way out of (x, y, z) - the walk goes from there to the point, not from the point to it -
+    /// and leaves out the one-way links onto the target's navmesh.
     bool CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
         std::string& why, std::function<bool(float, float, float)> const& reject = nullptr, bool walkRequired = true,
-        bool dropLinks = true) const;
-    /// The nearest open-sky point on the bot's walkable ground (CutBackToOpenSky around the bot) from which the flight to
-    /// (x, y, z) is clear. False (with \a why) when none is found within the search's plan budget.
-    bool FindLaunchPoint(Player* bot, float x, float y, float z, G3D::Vector3& launch, std::string& why) const;
+        bool wayOut = false) const;
+    /// The nearest open-sky point \a point that is joined to the covered place \a covered by a walk (CutBackToOpenSky) and to
+    /// \a other by a clear flight: \a wayOut - the bot walks from \a covered to it and flies to \a other (a launch point), else
+    /// it flies from \a other to it and walks to \a covered (a landing). False (with \a why) when none is found within the
+    /// search's plan budget.
+    bool FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D::Vector3 const& other, bool wayOut, G3D::Vector3& point,
+        std::string& why) const;
     /// The threats (BotAggroMap::IsThreat, one evading home included) more than Bot.Questing.MaxTargetLevelDelta levels above the bot
     /// (BotAggroMap::IsAboveLevel) within \a radius of (x, y), the map's grids there loaded first. None when the delta is
     /// negative (the check is off).

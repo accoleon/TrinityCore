@@ -1349,7 +1349,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanCoveredFlight(Map* map, PhaseShift co
 }
 
 bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
-    std::string& why, std::function<bool(float, float, float)> const& reject, bool walkRequired, bool dropLinks) const
+    std::string& why, std::function<bool(float, float, float)> const& reject, bool walkRequired, bool wayOut) const
 {
     // A candidate has open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing
     // above it up to OPEN_SKY_YD: no roof, no arch, no overhang, no rib of a skeleton), is no building's interior
@@ -1402,7 +1402,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     auto linkMouth = [&]() -> bool
     {
         static thread_local bool inLink = false;
-        if (!walkRequired || !dropLinks || inLink || map->Instanceable())
+        if (!walkRequired || wayOut || inLink || map->Instanceable())
             return false;
         std::string tried;
         float best = std::numeric_limits<float>::max();
@@ -1501,7 +1501,10 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         }
         ++calls;
         PathGenerator walk(bot);
-        walk.CalculatePath(px, py, top, x, y, z, false);
+        if (wayOut)
+            walk.CalculatePath(x, y, z, px, py, top, false);
+        else
+            walk.CalculatePath(px, py, top, x, y, z, false);
         uint32 const type = uint32(walk.GetPathType());
         bool const capped = type == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
         if (type != PATHFIND_NORMAL && !capped)
@@ -1527,8 +1530,10 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // The walk out from under the cover: the navmesh is flooded from the target's own polygon by walk cost (Detour's
     // Dijkstra search, up to FLOOD_YD around the target and FLOOD_POLYS polygons), and the landing is the cheapest polygon
     // whose centroid has open sky: the top-down surface there is that polygon's floor (within FLOOD_FLOOR_YD), a clear line
-    // from it up OPEN_SKY_YD, no building's interior and no no-fly area. The flood itself is the walk to the target, so no
-    // path is built. Under an overhang or inside a throne room the top-down surface over the radial lines is the rock
+    // from it up OPEN_SKY_YD, no building's interior and no no-fly area. The flood itself is the walk, so no path is built;
+    // but the navmesh has one-way steps (a drop into a pool), so a landing also needs the target on the navmesh reached from
+    // it: a second flood, up to FLOOD_POLYS polygons, that ends without the target's polygon has walked a closed piece, and
+    // none of its polygons is a landing. Under an overhang or inside a throne room the top-down surface over the radial lines is the rock
     // above, while the floor leads out to open sky past them. A flood that ends below its caps without one has walked the
     // whole piece of navmesh the target stands on: the target is cut off and no landing walks to it.
     // A flood that stops at its caps without one (a cavern under a mountain, whose mouth lies farther than FLOOD_YD of walk
@@ -1552,6 +1557,25 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 break;
             startRef = 0;
         }
+        std::unordered_set<dtPolyRef> closed;
+        auto const leadsBack = [&](dtNavMeshQuery const* q, float px, float py, float pz) -> bool
+        {
+            // From the polygon the landing stands on: beside a shelf's edge that is the one under the shelf's.
+            constexpr float ANY_YD = 100000.0f;
+            float const landing[3] = { py, pz, px }, box[3] = { 1.5f, 2.0f, 1.5f };
+            dtPolyRef ref = 0;
+            float at[3] = { 0.0f, 0.0f, 0.0f };
+            if (dtStatusFailed(q->findNearestPoly(landing, box, &filter, &ref, at)) || !ref || closed.contains(ref))
+                return false;
+            std::array<dtPolyRef, FLOOD_POLYS> reached;
+            int count = 0;
+            dtStatus const status = q->findPolysAroundCircle(ref, at, ANY_YD, &filter, reached.data(), nullptr, nullptr, &count, FLOOD_POLYS);
+            if (dtStatusFailed(status) || count >= FLOOD_POLYS || dtStatusDetail(status, DT_BUFFER_TOO_SMALL)
+                || dtStatusDetail(status, DT_OUT_OF_NODES) || std::find(reached.begin(), reached.begin() + count, startRef) != reached.begin() + count)
+                return true;
+            closed.insert(reached.begin(), reached.begin() + count);
+            return false;
+        };
         // One flood over \a radius and \a maxPolys on \a q: true with the landing in ex/ey/ez and \a why; \a capped tells
         // whether it stopped at its caps; its tally goes to floodTally.
         auto flood = [&](dtNavMeshQuery const* q, float radius, int maxPolys, bool& capped) -> bool
@@ -1569,7 +1593,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             float reach = 0.0f;
             for (int i = 0; i < count; ++i)
                 reach = std::max(reach, cost[i]);
-            uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0, fRejected = 0;
+            uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0, fRejected = 0, fClosed = 0;
             dtNavMesh const* const mesh = q->getAttachedNavMesh();
             int found = -1;
             float fx = 0.0f, fy = 0.0f, fz = 0.0f;
@@ -1610,7 +1634,12 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                     ++fNoFly;
                     continue;
                 }
-                if (reject && reject(px, py, top))
+                if (!wayOut && !leadsBack(q, px, py, top))
+                {
+                    ++fClosed;
+                    continue;
+                }
+                if (reject && reject(px, py, wayOut ? floor : top))
                 {
                     ++fRejected;
                     continue;
@@ -1618,13 +1647,13 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 found = i;
                 fx = px;
                 fy = py;
-                fz = top;
+                fz = wayOut ? floor : top;
                 break;
             }
             long long const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count();
             floodTally = fmt::format("{}flood {} polygons{} within {:.0f} yd, walk reach {:.0f} yd, covered {}, roofed {}, indoor {}, "
-                "no-fly {}, rejected {}, {} us", floodTally.empty() ? "" : floodTally + "; wide ", count, capped ? " (capped)" : "", radius,
-                reach, fCovered, fRoofed, fIndoor, fNoFly, fRejected, us);
+                "no-fly {}, no way back {}, rejected {}, {} us", floodTally.empty() ? "" : floodTally + "; wide ", count, capped ? " (capped)" : "", radius,
+                reach, fCovered, fRoofed, fIndoor, fNoFly, fClosed, fRejected, us);
             if (found < 0)
                 return false;
             ex = fx;
@@ -1919,13 +1948,13 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
     return uint32(hits.size());
 }
 
-bool BotTravelMgr::FindLaunchPoint(Player* bot, float x, float y, float z, G3D::Vector3& launch, std::string& why) const
+bool BotTravelMgr::FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D::Vector3 const& other, bool wayOut, G3D::Vector3& point,
+    std::string& why) const
 {
     // Each candidate is a whole flight plan; a refused one speaks for the ground around it.
     constexpr uint32 PLANS = 8;
     constexpr float SPACING_YD = 25.0f;
     uint32 const started = getMSTime();
-    G3D::Vector3 const target(x, y, z);
     std::vector<G3D::Vector3> refused;
     std::string last;
     auto const blocked = [&](float px, float py, float pz)
@@ -1933,7 +1962,9 @@ bool BotTravelMgr::FindLaunchPoint(Player* bot, float x, float y, float z, G3D::
         G3D::Vector3 const p(px, py, pz);
         if (refused.size() >= PLANS || std::ranges::any_of(refused, [&](G3D::Vector3 const& r) { return (r - p).length() < SPACING_YD; }))
             return true;
-        FlightPlan const plan = PlanFlightLine(bot, x, y, z, /*covered*/ true, &p);
+        G3D::Vector3 const& from = wayOut ? p : other;
+        G3D::Vector3 const& to = wayOut ? other : p;
+        FlightPlan const plan = PlanFlightLine(bot, to.x, to.y, to.z, /*covered*/ true, &from);
         if (plan.Ok)
             return false;
         refused.push_back(p);
@@ -1941,8 +1972,8 @@ bool BotTravelMgr::FindLaunchPoint(Player* bot, float x, float y, float z, G3D::
         return true;
     };
     std::string cut;
-    bool const found = CutBackToOpenSky(bot, target, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), launch.x, launch.y,
-        launch.z, cut, blocked, /*walkRequired*/ true, /*dropLinks*/ false);
+    bool const found = CutBackToOpenSky(bot, other, covered.x, covered.y, covered.z, point.x, point.y, point.z, cut, blocked,
+        /*walkRequired*/ true, wayOut);
     why = fmt::format("{} ({} places refused{}{}, {} ms)", cut, refused.size(), last.empty() ? "" : ", the last: ", last,
         getMSTimeDiff(started, getMSTime()));
     return found;
@@ -2045,9 +2076,9 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     if (bot->IsInCombat())
         return false;
 
-    uint32 const launchNoneMs = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f ? leg.LaunchNoneMs : 0;
+    uint32 const gateNoneMs = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f ? leg.GateNoneMs : 0;
     leg = BotTravelState::FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
-    leg.LaunchNoneMs = launchNoneMs;
+    leg.GateNoneMs = gateNoneMs;
 
     float const minDist = sBotConfig->Travel.Flight.MinDistance;
     float const dist2d = bot->GetExactDist2d(x, y);
@@ -2105,21 +2136,25 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         return false;
     };
 
+    // A FindFlightGate search that finds nothing plans many flights: it is not run again for this target for a while.
+    auto gateSearchHeld = [&]()
+    {
+        constexpr uint32 GATE_NONE_RETRY_MS = 120000;
+        return leg.GateNoneMs && getMSTimeDiff(leg.GateNoneMs, getMSTime()) < GATE_NONE_RETRY_MS;
+    };
     // A refused leg whose start has a roof over it is flown from the nearest open place the bot walks to, when the walk
     // there and the flight beat the ride (a blocked walk has no ride to beat).
     auto refuseOrLaunch = [&](FlightPlan const& refusedPlan, float tx, float ty, float tz, MountCapabilityEntry const* capability,
         std::string const& why)
     {
-        // A search that finds nothing plans flights from many places: it is not run again for this target for a while.
-        constexpr uint32 LAUNCH_NONE_RETRY_MS = 120000;
         if (!refusedPlan.StartCovered || launchDone || !capability || !(capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING)
-            || (leg.LaunchNoneMs && getMSTimeDiff(leg.LaunchNoneMs, getMSTime()) < LAUNCH_NONE_RETRY_MS))
+            || gateSearchHeld())
             return refuse(why.c_str());
         G3D::Vector3 launch;
         std::string launchWhy;
-        if (!FindLaunchPoint(bot, tx, ty, tz, launch, launchWhy))
+        if (!FindFlightGate(bot, G3D::Vector3(fromX, fromY, fromZ), G3D::Vector3(tx, ty, tz), /*wayOut*/ true, launch, launchWhy))
         {
-            leg.LaunchNoneMs = std::max<uint32>(getMSTime(), 1);
+            leg.GateNoneMs = std::max<uint32>(getMSTime(), 1);
             return refuse(fmt::format("{}; no launch point: {}", why, launchWhy).c_str());
         }
         float const walkYd = Distance3D(bot, launch.x, launch.y, launch.z);
@@ -2182,6 +2217,25 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             return refuse(fmt::format("{}; its open-sky point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
                 plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ, /*covered*/ true);
+        // The nearest open-sky point may lie where no clear flight comes down: the next one that has one.
+        if (!plan.Ok && !plan.StartCovered && !gateSearchHeld())
+        {
+            G3D::Vector3 landing;
+            std::string landingWhy;
+            if (FindFlightGate(bot, G3D::Vector3(x, y, z), here, /*wayOut*/ false, landing, landingWhy))
+            {
+                if (FlightPlan other = PlanFlightLine(bot, landing.x, landing.y, landing.z, /*covered*/ true); other.Ok)
+                {
+                    plan = std::move(other);
+                    endX = landing.x;
+                    endY = landing.y;
+                    endZ = landing.z;
+                }
+            }
+            else
+                leg.GateNoneMs = std::max<uint32>(getMSTime(), 1);
+            why = landingWhy;
+        }
         if (!plan.Ok)
             return refuseOrLaunch(plan, endX, endY, endZ, cap,
                 fmt::format("to the open-sky point ({:.1f}, {:.1f}, {:.1f}): {}; {}", endX, endY, endZ, plan.Refusal, why));

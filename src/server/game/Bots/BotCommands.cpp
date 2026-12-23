@@ -4599,7 +4599,7 @@ public:
         {
             G3D::Vector3 launch;
             std::string why;
-            bool const found = sBotTravelMgr->FindLaunchPoint(bot, x, y, z, launch, why);
+            bool const found = sBotTravelMgr->FindFlightGate(bot, from, G3D::Vector3(x, y, z), /*wayOut*/ true, launch, why);
             handler->SendSysMessage(found ? Trinity::StringFormat("flyplan launch: ({:.1f},{:.1f},{:.1f}): {}", launch.x, launch.y, launch.z, why)
                 : Trinity::StringFormat("flyplan launch: none: {}", why));
         }
@@ -4614,7 +4614,15 @@ public:
                 handler->SendSysMessage(Trinity::StringFormat("flyplan open_sky: none ({}): {}", plan.TargetIndoors ? "indoors" : "covered", why));
                 return true;
             }
-            BotTravelMgr::FlightPlan const cut = sBotTravelMgr->PlanFlightLine(bot, ex, ey, ez, /*covered*/ true, &from);
+            BotTravelMgr::FlightPlan cut = sBotTravelMgr->PlanFlightLine(bot, ex, ey, ez, /*covered*/ true, &from);
+            G3D::Vector3 landing;
+            if (!cut.Ok && !cut.StartCovered && sBotTravelMgr->FindFlightGate(bot, G3D::Vector3(x, y, z), from, /*wayOut*/ false, landing, why))
+            {
+                ex = landing.x;
+                ey = landing.y;
+                ez = landing.z;
+                cut = sBotTravelMgr->PlanFlightLine(bot, ex, ey, ez, /*covered*/ true, &from);
+            }
             std::string cutPts;
             for (G3D::Vector3 const& p : cut.Path)
                 cutPts += Trinity::StringFormat("{}({:.1f},{:.1f},{:.1f})", cutPts.empty() ? "" : " ", p.x, p.y, p.z);
