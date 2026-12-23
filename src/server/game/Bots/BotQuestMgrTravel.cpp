@@ -2389,19 +2389,42 @@ namespace BotQuestDetail
         return index;
     }
 
-    /// Credit entry -> the (spellclick creature entry, click spell) pairs whose spell carries a
-    /// SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming that entry (Vision of Sailor's Memory 139645: its own
-    /// click spell 274244 credits it). Such a creature is summoned by a script, so it has no spawn. Built once from
-    /// the creature templates with UNIT_NPC_FLAG_SPELLCLICK and the npc_spellclick_spells rows.
+    /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives that credit: the spell
+    /// carries a SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming the entry, or the clicked creature's own SmartAI
+    /// credits an entry other than the creature's on the click (SMART_EVENT_ON_SPELLCLICK) or on being hit
+    /// (SMART_EVENT_SPELLHIT) by the click spell or a spell its TRIGGER_SPELL/FORCE_CAST/FORCE_CAST_2 effects cast, two
+    /// levels deep, from that row or along its link chain. Built once from the creature templates with
+    /// UNIT_NPC_FLAG_SPELLCLICK and the npc_spellclick_spells rows.
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex()
     {
         static std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const index = []
         {
             std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> built;
+            auto const add = [&built](uint32 credit, uint32 entry, uint32 spellId)
+            {
+                auto& list = built[credit];
+                std::pair<uint32, uint32> const source(entry, spellId);
+                if (std::find(list.begin(), list.end(), source) == list.end())
+                    list.push_back(source);
+            };
+            auto const castSpells = [](auto&& self, uint32 spellId, uint32 depth, std::vector<uint32>& spells) -> void
+            {
+                spells.push_back(spellId);
+                SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                if (!spellInfo || depth >= 2)
+                    return;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    if (effect.TriggerSpell && effect.TriggerSpell != spellId
+                        && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST)
+                            || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2)))
+                        self(self, effect.TriggerSpell, depth + 1, spells);
+            };
             for (auto const& [entry, creatureTemplate] : sObjectMgr->GetCreatureTemplates())
             {
                 if (!(creatureTemplate.npcflag & UNIT_NPC_FLAG_SPELLCLICK))
                     continue;
+                SmartAIEventList const events = creatureTemplate.AIName == "SmartAI"
+                    ? sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE) : SmartAIEventList();
                 for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
                 {
                     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE);
@@ -2409,12 +2432,19 @@ namespace BotQuestDetail
                         continue;
                     for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                         if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0)
-                        {
-                            auto& list = built[uint32(effect.MiscValue)];
-                            std::pair<uint32, uint32> const source(entry, info.spellId);
-                            if (std::find(list.begin(), list.end(), source) == list.end())
-                                list.push_back(source);
-                        }
+                            add(uint32(effect.MiscValue), entry, info.spellId);
+                    if (events.empty())
+                        continue;
+                    std::vector<uint32> spells;
+                    castSpells(castSpells, info.spellId, 0, spells);
+                    std::vector<uint32> credits;
+                    for (SmartScriptHolder const& holder : events)
+                        if (holder.event.type == SMART_EVENT_ON_SPELLCLICK || (holder.event.type == SMART_EVENT_SPELLHIT
+                                && std::find(spells.begin(), spells.end(), holder.event.spellHit.spell) != spells.end()))
+                            AppendSaiLinkCredits(events, holder, credits);
+                    for (uint32 credit : credits)
+                        if (credit != entry)
+                            add(credit, entry, info.spellId);
                 }
             }
             return built;

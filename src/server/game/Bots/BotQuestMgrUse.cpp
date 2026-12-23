@@ -5446,6 +5446,23 @@ namespace BotWorldIndex
 
 namespace BotQuestDetail
 {
+    /// Appends to \a credits the SMART_ACTION_CALL_KILLEDMONSTER entries of the row \a start and of the rows along its
+    /// link chain, without repeats.
+    void AppendSaiLinkCredits(SmartAIEventList const& events, SmartScriptHolder const& start, std::vector<uint32>& credits)
+    {
+        SmartScriptHolder const* row = &start;
+        for (uint32 hop = 0; row && hop < 8; ++hop)
+        {
+            if (row->action.type == SMART_ACTION_CALL_KILLEDMONSTER && row->action.killedMonster.creature
+                && std::find(credits.begin(), credits.end(), row->action.killedMonster.creature) == credits.end())
+                credits.push_back(row->action.killedMonster.creature);
+            uint32 const link = row->link;
+            auto const next = link ? std::find_if(events.begin(), events.end(),
+                [link](SmartScriptHolder const& e) { return e.event_id == link; }) : events.end();
+            row = next == events.end() ? nullptr : &*next;
+        }
+    }
+
     /// The credit entries a spell gives through the creatures it hits: the creatures its effects' implicit-target
     /// conditions name (SpellConditionCreatureEntries) whose SmartAI has a SMART_EVENT_SPELLHIT row for the spell
     /// ending in SMART_ACTION_CALL_KILLEDMONSTER, directly or through its link chain. A goober whose use spell is a
@@ -5466,17 +5483,7 @@ namespace BotQuestDetail
             {
                 if (holder.event.type != SMART_EVENT_SPELLHIT || (holder.event.spellHit.spell && holder.event.spellHit.spell != spellId))
                     continue;
-                SmartScriptHolder const* row = &holder;
-                for (uint32 hop = 0; row && hop < 8; ++hop)
-                {
-                    if (row->action.type == SMART_ACTION_CALL_KILLEDMONSTER && row->action.killedMonster.creature
-                        && std::find(credits.begin(), credits.end(), row->action.killedMonster.creature) == credits.end())
-                        credits.push_back(row->action.killedMonster.creature);
-                    uint32 const link = row->link;
-                    auto next = link ? std::find_if(events.begin(), events.end(),
-                        [link](SmartScriptHolder const& e) { return e.event_id == link; }) : events.end();
-                    row = next == events.end() ? nullptr : &*next;
-                }
+                AppendSaiLinkCredits(events, holder, credits);
             }
         }
         return credits;

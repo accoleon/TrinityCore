@@ -5573,10 +5573,12 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
         return false;
 
     // The creature the bot sees (CanSeeOrDetect drops another player's private summon: clicking it would despawn
-    // that player's vision) with a spell click row that fits the bot and whose spell's kill-credit effect names one
-    // of the open objectives' creatures (the rule MonsterObjectiveIsUndeliverable's GetSpellClickCreditIndex applies).
-    // A click whose spell credits nothing (a quest vehicle's ride) is not this path's, even on the objective's entry.
+    // that player's vision) with a spell click row that fits the bot and whose click credits one of the open
+    // objectives' creatures: by the spell's kill-credit effect, or as GetSpellClickCreditIndex names that creature and
+    // spell (its own SmartAI gives the credit). A click that credits nothing (a quest vehicle's ride) is not this
+    // path's, even on the objective's entry.
     auto const& spellCredits = GetSpellCreditIndex();
+    auto const& clickCredits = GetSpellClickCreditIndex();
     std::list<Creature*> nearby;
     bot->GetCreatureListWithOptionsInGrid(nearby, BOT_NPC_SEARCH_RANGE, FindCreatureOptions());
     Creature* best = nullptr;
@@ -5599,6 +5601,9 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
                 // name the quest) and seating no one, is credited by its click spell's script.
                 else if (uint32(objective->ObjectID) == c->GetEntry() && !c->GetVehicleKit()
                     && sConditionMgr->SpellClickEventConditionsNameQuest(c->GetEntry(), info.spellId, step.QuestId))
+                    credits = true;
+                else if (auto const click = clickCredits.find(uint32(objective->ObjectID)); click != clickCredits.end()
+                    && std::ranges::find(click->second, std::pair<uint32, uint32>(c->GetEntry(), info.spellId)) != click->second.end())
                     credits = true;
             }
         }

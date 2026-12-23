@@ -2402,8 +2402,9 @@ private:
     /// option does - a teleport - is the next rows' state). A quest's row is CreditNpcGossipObjective's. False - the row is
     /// then recorded and advanced like any `talk` - when the NPC is not in range or the menu does not offer the option.
     bool PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step);
-    /// An objective step of a quest with an open MONSTER objective that a script-summoned, spell-clickable
-    /// creature the bot sees credits (Vision of Sailor's Memory 139645): walk to it and click it. True while it walks/clicks.
+    /// An objective step of a quest with an open MONSTER objective that the click of a spell-clickable creature the bot
+    /// sees credits, by the click spell's effect or script or by the creature's own SmartAI (GetSpellClickCreditIndex):
+    /// walk to it and click it. True while it walks/clicks.
     bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);
     /// The nearest creature of \a entries the bot sees that offers it a spell click (a fitting `npc_spellclick_spells`
     /// row whose conditions hold): walk to it and click it as a client's right-click does, holding still through the

@@ -27,6 +27,7 @@
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
 #include "GossipDef.h"
+#include "SmartScriptMgr.h"
 
 /// One DiagStep call site inside a BotQuestMgr member, timed as quest_diag_step. The reason and detail arguments are
 /// built only while Bot.Questing.Debug is on: DiagStep writes nothing otherwise.
@@ -212,6 +213,9 @@ namespace BotQuestDetail
     bool SpellCreditsEntry(uint32 spellId, uint32 entry, uint32 depth = 0);
     bool SpawnedGameObjectSpellCredits(uint32 entry);
     std::vector<uint32> SpellTargetSaiCreditEntries(uint32 spellId);
+    /// Appends to \a credits the SMART_ACTION_CALL_KILLEDMONSTER entries of the SmartAI row \a start and of the rows
+    /// along its link chain.
+    void AppendSaiLinkCredits(SmartAIEventList const& events, SmartScriptHolder const& start, std::vector<uint32>& credits);
     std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId);
     bool GameObjectIsScripted(GameObject* go);
     bool IsOppositeFactionPortal(Player* bot, GameObject* go);
@@ -278,12 +282,14 @@ namespace BotQuestDetail
     };
     SpellHitCreditSources const& ItemSpellHitCreditSources(uint32 itemId, uint32 creditEntry);
     std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex();
+    /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives it: by the spell's
+    /// kill-credit effect, or by the clicked creature's own SmartAI on the click or on the spell's hit.
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
     /// True when a spell click gives \a creditEntry's credit and no other creature's death does.
     bool SpellClickIsTheCredit(uint32 creditEntry);
 
-    /// True when a spell click of creature \a clickNpc carries a kill-credit effect naming \a creditEntry
-    /// (Lockeye 189052's click 383054 credits 194140 although 194140 has a spawn).
+    /// True when a spell click of creature \a clickNpc gives \a creditEntry's credit (GetSpellClickCreditIndex), whether
+    /// or not that entry has a spawn.
     bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry);
 
     /// True when the spell click NPC \a clickNpc can credit the spawnless objective creature \a creditEntry: its click
