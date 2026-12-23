@@ -79,6 +79,7 @@ EndScriptData */
 #include "GridNotifiers.h"
 #include "Item.h"
 #include "LFGMgr.h"
+#include "Loot.h"
 #include "MapManager.h"
 #include "MoveSpline.h"
 #include "Map.h"
@@ -2049,7 +2050,8 @@ public:
     }
 
     // .bots open <bot> <gameobject entry> - the bot clicks the nearest spawned gameobject of that entry
-    // within 30 yd as a client does (BotLootMgr::OpenGameObject: its lock spell, else Use) and takes the loot.
+    // within 30 yd as a client does (BotLootMgr::OpenGameObject: its lock spell, else Use) and takes the loot. A creature entry loots the
+    // nearest corpse of it instead.
     static bool HandleBotsOpenCommand(ChatHandler* handler, std::string_view botName, uint32 entry)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
@@ -2060,9 +2062,20 @@ public:
             return false;
         }
         GameObject* go = bot->FindNearestGameObject(entry, 30.0f, true);
+        if (Creature* corpse = go ? nullptr : bot->FindNearestCreature(entry, 30.0f, false))
+        {
+            std::string items;
+            if (Loot const* loot = corpse->GetLootForPlayer(bot))
+                for (LootItem const& item : loot->items)
+                    items += Trinity::StringFormat(" {}{}x{}", item.type == LootItemType::TrackingQuest ? "quest " : "", item.itemid, item.count);
+            bool const took = sBotLootMgr->LootCreature(bot, corpse);
+            TC_LOG_INFO("bots", "Bot '{}' open: corpse of '{}' (entry {}):{} -> took {}", bot->GetName(), corpse->GetName(), entry, items, took ? 1 : 0);
+            handler->SendSysMessage(Trinity::StringFormat("open corpse of '{}' entry {}:{} -> took {}", corpse->GetName(), entry, items, took ? 1 : 0));
+            return true;
+        }
         if (!go)
         {
-            handler->SendSysMessage(Trinity::StringFormat("No spawned gameobject {} within 30 yd of '{}'.", entry, bot->GetName()));
+            handler->SendSysMessage(Trinity::StringFormat("No spawned gameobject and no corpse {} within 30 yd of '{}'.", entry, bot->GetName()));
             handler->SetSentErrorMessage(true);
             return false;
         }
