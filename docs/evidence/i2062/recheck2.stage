@@ -1,0 +1,14 @@
+# Rxgalen and Rxkendal were staged on a Horde-ordered step number; these two start on the loaded Alliance route's rows.
+defaults
+  gear provision dps
+  goal questing
+
+bot Rxmarek human male paladin retribution 30
+  at 870 4405.5 903.7 104.6
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 186
+
+bot Rxnorin human male paladin retribution 35
+  quests rewarded 25297 25303
+  quest 25298 held
+  at 1 5163.7 -2067.1 1281.0
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 71

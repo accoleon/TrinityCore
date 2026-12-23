@@ -1,0 +1,63 @@
+defaults
+  gear provision dps
+  goal questing
+
+bot Rxaldo human male paladin retribution 35
+  quest 25325 held
+  at 1 5608.2 -3133.8 1590.8
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 37
+
+bot Rxbram human male paladin retribution 20
+  quest 26512 held
+  at 0 -9195.1 -2389.4 96.2
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Redridge Mountains (7-70)" step 27
+
+bot Rxcorin human male paladin retribution 75
+  quest 78759 held
+  at 2552 2403.1 -4013.2 42.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 407
+
+bot Rxdunan human male paladin retribution 75
+  quest 79105 held
+  at 2731 2260.3 -1454.7 2036.0
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 44
+
+bot Rxelric human male paladin retribution 30
+  quest 27600 held
+  at 0 -10025.7 -4414.8 -1.0
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Swamp of Sorrows (15-70)" step 23
+
+bot Rxfabian human male paladin retribution 35
+  at 0 3146.7 -3520.7 156.7
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Eastern Plaguelands (15-70)" step 155
+
+bot Rxgalen human male paladin retribution 30
+  at 870 4405.5 903.7 104.6
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 189
+
+bot Rxhobart human male paladin retribution 30
+  quest 30943 held
+  at 870 4442.5 406.7 16.9
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 193
+
+bot Rxivor human male paladin retribution 30
+  quests rewarded 27956 27957 27963
+  quest 27964 held
+  at 0 -6771.4 -1573.0 193.7
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Searing Gorge (15-70)" step 18
+
+bot Rxjarvis human male paladin retribution 35
+  quest 27529 held
+  at 0 3091.4 -3182.4 142.1
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Eastern Plaguelands (15-70)" step 162
+
+bot Rxkendal human male paladin retribution 35
+  quests rewarded 25297 25303
+  quest 25298 held
+  at 1 5163.7 -2067.1 1281.0
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 66
+
+bot Rxlucan human male paladin retribution 83
+  quest 86737 held
+  at 0 8541.9 -4620.1 33.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 3
