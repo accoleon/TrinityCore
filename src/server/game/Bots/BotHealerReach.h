@@ -81,6 +81,27 @@ namespace BotHealerReach
         return first;
     }
 
+    /// A melee healer thrown out of melee reach stands and casts from the first member below the one health until all are above the other.
+    constexpr float STAND_BELOW_PCT = 65.0f;
+    constexpr float STAND_UNTIL_PCT = 80.0f;
+
+    /// Whether a melee healer out of its target's reach heals from where it stands before it walks back: a member it reaches and sees is
+    /// hurt, and no member of its fight that it does not reach is. While it walks it casts instants only. \a standing: it stands so already.
+    inline bool StandsToHeal(std::vector<Member> const& members, float healRange, bool standing)
+    {
+        bool hurt = false;
+        for (Member const& member : members)
+        {
+            if (member.HealthPct >= (standing ? STAND_UNTIL_PCT : STAND_BELOW_PCT))
+                continue;
+            if (member.Yd <= healRange && member.Sees)
+                hurt = true;
+            else if (Counts(member))
+                return false;
+        }
+        return hurt;
+    }
+
     /// Whether a ranged member or healer of an instance group stands no nearer to its target than the ranged band's inner edge.
     /// A party's does not: its healer's reach is measured to the members, who stand at the target or on its far side, and a
     /// damage dealer walks out to the band again, its cast cancelled, each time the boss or a mechanic brings it inside. What

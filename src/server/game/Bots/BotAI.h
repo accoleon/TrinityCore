@@ -1766,6 +1766,7 @@ private:
     float _meleeChaseAngle = float(M_PI);
     /// The last `ground_turn` posture line (one a second).
     uint32 _meleeGroundTurnLogMs = 0;
+    bool _standsToHeal = false;             // a melee healer out of reach heals from where it stands (`StandsToHeal`)
     uint32 _meleeGroundWalkMs = 0;          // when the last leg round the ground areas was issued; 0: none runs
     uint32 _meleeGroundWalkLogMs = 0;
     /// The installed angled chase stands at the edge of melee reach (a ground turn found no spot next to the target).
@@ -1859,6 +1860,9 @@ private:
     /// angle, the front arc last for a non-tank; with none, to the dry edge nearest the target, and a non-tank takes another
     /// enemy of the fight that stands dry. Re-tested when the target moves or turns and every second.
     /// @return true while the dry spot owns the bot's movement.
+    /// Whether this melee healer, out of \a target's reach (a knockback), heals the hurt members from where it stands before it walks
+    /// back (`BotHealerReach::StandsToHeal`): walking, it casts instants only.
+    bool StandsToHeal(Unit* target, bool inReach);
     bool UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank);
     /// Whether a unit standing at (x, y, z) is in contact with a liquid that hurts the bot.
     bool SpotInHarmfulLiquid(float x, float y, float z) const;

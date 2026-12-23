@@ -380,3 +380,126 @@ TEST_CASE("External orders: replay of stored projections", "[.][externalreplay]"
             << '\t' << (orders.empty() ? 0 : endMs - (at - 200)) << '\t' << (orders.empty() ? 0 : int(orders[0].External.Answers)) << '\n';
     }
 }
+
+namespace
+{
+    constexpr uint32 PhysicalSchool = 1;
+
+    External WindowExternal(uint32 spell, uint32 recoveryMs, uint32 schools, bool redirects, uint32 readyInMs = 0)
+    {
+        External external;
+        external.Spell = spell;
+        external.RecoveryMs = recoveryMs;
+        external.ReadyInMs = readyInMs;
+        external.DurationMs = 10000;
+        external.SchoolMask = schools;
+        external.Redirects = redirects;
+        external.SelfOk = !redirects;
+        return external;
+    }
+
+    RaidTurn TurnAt(uint32 inMs, std::vector<ObjectGuid> const& members)
+    {
+        RaidTurn turn;
+        turn.LandMs = Now + inMs;
+        turn.SchoolMask = PhysicalSchool;
+        for (ObjectGuid const& member : members)
+            turn.Members.push_back({ member, false });
+        return turn;
+    }
+
+    Agent PaladinWith(std::vector<External> externals)
+    {
+        Agent agent;
+        agent.Bot = Paladin;
+        agent.Party = Party;
+        agent.Externals = std::move(externals);
+        agent.InReach = { Paladin, Hurt, Other };
+        return agent;
+    }
+}
+
+TEST_CASE("Raid damage windows: the externals go to the members nothing of their own answers", "[BotExternalOrders]")
+{
+    std::vector<Agent> const agents = { PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true), WindowExternal(Protection, 240000, PhysicalSchool, false) }) };
+    std::vector<RaidUse> const uses = PlanRaidTurns(agents, { TurnAt(40000, {}), TurnAt(80000, { Hurt, Other }), TurnAt(120000, { Other }), TurnAt(200000, { Hurt }) }, Now, 500);
+    REQUIRE(uses.size() == 3);
+    CHECK(uses[0].LandMs == Now + 80000);
+    CHECK(uses[0].Spell == Sacrifice);
+    CHECK(uses[1].LandMs == Now + 120000);
+    CHECK(uses[1].Spell == Protection);
+    CHECK(uses[1].Target == Other);
+    CHECK(uses[2].LandMs == Now + 200000);
+    CHECK(uses[2].Spell == Sacrifice);
+    // two open members of one window get one each
+    std::vector<RaidUse> const both = PlanRaidTurns(agents, { TurnAt(80000, { Hurt, Other }) }, Now, 500);
+    REQUIRE(both.size() == 2);
+    CHECK(both[0].Target != both[1].Target);
+    CHECK(uses[0].FireMs + 1500 == uses[0].LandMs);
+    // the Sacrifice is kept for the window at 80 s and free again once a cast now is back for it
+    CHECK(KeptForTurn(uses, Paladin, Sacrifice, Now) == Now + 80000);
+    CHECK(KeptForTurn(uses, Hurt, Sacrifice, Now) == 0);
+    CHECK(KeptForTurn({ { Paladin, Sacrifice, Hurt, Now + 200000, 120000, Now + 198500 } }, Paladin, Sacrifice, Now) == 0);
+}
+
+TEST_CASE("Raid damage windows: an external that does not answer the hit or would hurt its caster is not planned", "[BotExternalOrders]")
+{
+    // the caster has nothing of its own in that window: it does not take another member's damage
+    CHECK(PlanRaidTurns({ PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) }, { TurnAt(40000, { Paladin, Hurt }) }, Now, 500).empty());
+    // immune to magic, a physical hit
+    CHECK(PlanRaidTurns({ PaladinWith({ WindowExternal(204018, 240000, 126, false) }) }, { TurnAt(40000, { Hurt }) }, Now, 500).empty());
+    // not back in time
+    CHECK(PlanRaidTurns({ PaladinWith({ WindowExternal(Protection, 240000, PhysicalSchool, false, 60000) }) }, { TurnAt(40000, { Hurt }) }, Now, 500).empty());
+    // as many windows as the cooldown allows, of those the latest
+    std::vector<RaidUse> const uses = PlanRaidTurns({ PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) },
+        { TurnAt(40000, { Hurt }), TurnAt(80000, { Hurt }), TurnAt(120000, { Hurt }), TurnAt(200000, { Hurt }) }, Now, 500);
+    REQUIRE(uses.size() == 2);
+    CHECK(uses[0].LandMs == Now + 80000);
+    CHECK(uses[1].LandMs == Now + 200000);
+    // a member that strikes takes one that pacifies it last
+    External pacifies = WindowExternal(Protection, 240000, PhysicalSchool, false);
+    pacifies.Pacifies = true;
+    RaidTurn turn = TurnAt(40000, { Hurt, Other });
+    turn.Members[0].Strikes = true;
+    std::vector<RaidUse> const one = PlanRaidTurns({ PaladinWith({ pacifies }) }, { turn }, Now, 500);
+    REQUIRE(one.size() == 1);
+    CHECK(one[0].Target == Other);
+}
+
+TEST_CASE("Raid damage windows: the pull's first one and a kept external", "[BotExternalOrders]")
+{
+    Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Party };
+    External protection = WindowExternal(Protection, 240000, PhysicalSchool, false);
+    protection.Effects.push_back({ Hurt, 100.0f, true, false });
+    snapshot.Agents = { PaladinWith({ protection }) };
+    Member hurt;
+    hurt.Guid = Hurt;
+    hurt.Party = Party;
+    hurt.Deadly = true;
+    hurt.ProjectedPct = 5.0f;
+    hurt.CrossMs = Now + 5800;
+    hurt.FirstHit = true;
+    snapshot.Members = { hurt };
+    CHECK(Fight().Tick(snapshot).empty());
+    snapshot.Members[0].HealthPct = 60.0f;
+    CHECK(Fight().Tick(snapshot).size() == 1);
+
+    snapshot.Members[0].FirstHit = false;
+    snapshot.Agents[0].Externals[0].KeptForMs = Now + 40000;
+    Fight kept;
+    CHECK(kept.Tick(snapshot).empty());
+    CHECK(kept.Needs[0].Why == Wait::Kept);
+    CHECK_FALSE(kept.Needs[0].NoCandidate);
+    // a member that falls now gets it, and so does the member it is planned for
+    snapshot.Members[0].CrossMs = Now + 900;
+    CHECK(Fight().Tick(snapshot).size() == 1);
+    snapshot.Members[0].CrossMs = Now + 5800;
+    snapshot.Members[0].Deadly = false;
+    snapshot.Members[0].PlannedBot = Paladin;
+    snapshot.Members[0].PlannedSpell = Protection;
+    std::vector<Order> const orders = Fight().Tick(snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == Protection);
+}

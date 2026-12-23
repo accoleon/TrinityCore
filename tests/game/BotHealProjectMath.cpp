@@ -167,3 +167,12 @@ TEST_CASE("A cone strikes the units inside its angle", "[BotHealProjectMath]")
     CHECK_FALSE(BotHealProjectMath::InCone(120.0f * deg, -200.0f * deg));
     CHECK(BotHealProjectMath::InCone(0.0f, 180.0f * deg));               // no angle: the radius alone decides
 }
+
+TEST_CASE("The hits certain to land count whole, the others by how such forecasts scored", "[BotHealProjectMath]")
+{
+    CHECK(ScaledHitsPct(70.0f, 70.0f, 0.2f) == Catch::Approx(70.0f));
+    CHECK(ScaledHitsPct(70.0f, 0.0f, 0.2f) == Catch::Approx(14.0f));
+    CHECK(ScaledHitsPct(80.0f, 60.0f, 1.5f) == Catch::Approx(90.0f));
+    // the shields a tank holds may leave less than the certain part
+    CHECK(ScaledHitsPct(30.0f, 60.0f, 0.2f) == Catch::Approx(30.0f));
+}

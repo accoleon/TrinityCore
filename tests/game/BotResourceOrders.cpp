@@ -804,14 +804,19 @@ TEST_CASE("Fight plan: the party's raid damage windows come before the bursts", 
         if (use.Spell == Middle)
             CHECK((use.StartMs - Now - 31700) % 40100 == 0);
 
-    // The fifth window has no raid cooldown: each long one goes there first, then to the others it is back for.
+    // As many windows as the cooldown allows, the pull's first only where that costs no other; of the ways to that, the one with the window
+    // no raid cooldown answers.
     std::vector<BotDefensivePlan::BurstWindow> open = raid;
-    for (uint32 turn = 0; turn < 7; ++turn)
+    open[0].First = true;
+    for (uint32 turn = 1; turn < 7; ++turn)
         open[turn].Served = turn != 4;
-    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, own, Now, 2000, open), Long) == std::vector<uint32>{ 9000, 169400 });
+    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, own, Now, 2000, open), Long) == std::vector<uint32>{ 49100, 169400 });
+    open[4].Served = true;
+    open[3].Served = false;
+    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, own, Now, 2000, open), Long) == std::vector<uint32>{ 9000, 129300, 249600 });
     std::vector<BotDefensivePlan::Defensive> three = own;
     three[0].RecoveryMs = 180000;
-    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, three, Now, 2000, open, true, Now + 9000), Long) == std::vector<uint32>{ 169400 });
+    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, three, Now, 2000, open, true, Now + 9000), Long) == std::vector<uint32>{ 49100, 249600 });
 
     // One stands over the next window: no other is spent on it.
     std::vector<BotDefensivePlan::Defensive> standing = own;
@@ -826,7 +831,7 @@ TEST_CASE("Fight plan: raid windows a little closer together than the cooldown",
     constexpr uint32 Shield = 30, Wall = 31;
     std::vector<BotDefensivePlan::BurstWindow> raid;
     for (uint32 turn = 0; turn < 5; ++turn)
-        raid.push_back({ Now + 20000 + turn * 40200, Now + 30000 + turn * 40200, 1.0f, turn == 0 });
+        raid.push_back({ Now + 20000 + turn * 40200, Now + 30000 + turn * 40200, 1.0f, false, turn == 0 });
     BotDefensivePlan::Defensive const wall{ Wall, 0, 8000, 42000, 0, 0.2f };
     auto const usesOf = [](std::vector<BotDefensivePlan::FightUse> const& uses, uint32 spell)
     {

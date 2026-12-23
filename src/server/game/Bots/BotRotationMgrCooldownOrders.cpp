@@ -598,7 +598,7 @@ std::vector<BotDefensivePlan::FightUse> BotRotationDetail::FightPlanOf(Player* m
     for (BotCooldownBoard::UpcomingSpan const& span : raid)
         if (SpanDamageOn(member, span, nowMs) >= maxHealth)
         {
-            raidWindows.push_back({ .StartMs = span.LandMs, .EndMs = span.LandMs + span.HitsMs, .Served = span.Served || span.First });
+            raidWindows.push_back({ .StartMs = span.LandMs, .EndMs = span.LandMs + span.HitsMs, .Served = span.Served, .First = span.First });
             if (span.First)
                 firstMs = span.LandMs;
         }

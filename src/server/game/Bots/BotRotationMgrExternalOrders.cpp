@@ -66,6 +66,11 @@ namespace
     constexpr float BOT_EXTERNAL_HEAL_MISSING_PCT = 50.0f;
     constexpr float BOT_EXTERNAL_HEAL_MARGIN_PCT = 5.0f;
 
+    /// A member falls to the first raid damage window when it falls no more than this before its first hit.
+    constexpr uint32 BOT_EXTERNAL_FIRST_SLACK_MS = 500;
+    /// An external is back for a raid damage window when it is ready this long before the first hit.
+    constexpr uint32 BOT_EXTERNAL_READY_LEAD_MS = 500;
+
     struct ExternalRow
     {
         uint32 Spell = 0;
@@ -181,6 +186,61 @@ namespace
             if (int32 const charge = bot->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId); charge > 0)
                 recovery = std::max<uint32>(recovery, uint32(charge));
         return recovery > BOT_EXTERNAL_GCD_MS ? recovery : BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
+    }
+
+    /// The schools of the hits \a info's aura on the member lowers or stops.
+    uint32 AnsweredSchools(SpellInfo const* info)
+    {
+        uint32 schools = 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
+                || (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0))
+                schools |= uint32(effect.MiscValue);
+        return schools;
+    }
+
+    /// The raid damage windows of \a party still to come after the pull's first, each with the members but the tank that neither their
+    /// whole-fight plan nor a defensive or external standing through it answers.
+    std::vector<BotExternalPlan::RaidTurn> RaidTurnsOf(BotInstanceController& controller, ObjectGuid party, std::vector<Player*> const& members, uint32 nowMs)
+    {
+        std::vector<BotExternalPlan::RaidTurn> out;
+        auto const& board = controller.CooldownBoard();
+        auto const turns = board.RaidTurns.find(party);
+        if (turns == board.RaidTurns.end() || turns->second.empty())
+            return out;
+        std::vector<BotCooldownBoard::ThrowWindow> throws;
+        if (auto const found = board.ThrowWindows.find(party); found != board.ThrowWindows.end())
+            throws = found->second;
+        std::vector<BotCooldownBoard::UpcomingSpan const*> spans;
+        for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
+        {
+            SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell ? span.HitSpell : span.Spell, DIFFICULTY_NONE);
+            if (span.First || !hit || !BotExternalPlan::After(span.LandMs, nowMs))
+                continue;
+            BotExternalPlan::RaidTurn turn;
+            turn.LandMs = span.LandMs;
+            turn.SchoolMask = hit->GetSchoolMask();
+            out.push_back(std::move(turn));
+            spans.push_back(&span);
+        }
+        for (Player* const member : members)
+        {
+            BotRotationDsl::Program const* const program = ProgramOf(member);
+            if (!program || !member->IsAlive() || sBotLfgMgr->IsPartyTank(member))
+                continue;
+            std::vector<BotDefensivePlan::Defensive> const defensives = OwnDefensivesOf(member, WallSpellsOf(*program), nowMs);
+            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns->second, defensives, nowMs);
+            uint32 standsMs = ExternalAuraEndMs(member, nowMs);
+            for (BotDefensivePlan::Defensive const& defensive : defensives)
+                if (defensive.StandsUntilMs && (!standsMs || BotExternalPlan::After(defensive.StandsUntilMs, standsMs)))
+                    standsMs = defensive.StandsUntilMs;
+            for (std::size_t i = 0; i < out.size(); ++i)
+                if ((!standsMs || BotExternalPlan::After(out[i].LandMs, standsMs))
+                    && std::none_of(fight.begin(), fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == out[i].LandMs; })
+                    && SpanDamageOn(member, *spans[i], nowMs) >= float(member->GetMaxHealth()))
+                    out[i].Members.push_back({ member->GetGUID(), BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee && !sBotRotationMgr->IsPartyHealer(member) });
+        }
+        return out;
     }
 
     BotExternalPlan::Reason ExternalOrderRefusal(Player* bot, uint32 spell, Unit* target)
@@ -396,6 +456,10 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         if (TargetBars(info, target))
                             external.Barred.push_back(target->GetGUID());
                     external.RecoveryMs = RecoveryMsOf(info, member);
+                    external.DurationMs = uint32(std::max<int32>(info->GetMaxDuration(), 0));
+                    external.SchoolMask = AnsweredSchools(info);
+                    external.Redirects = info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT);
+                    external.Pacifies = info->HasAura(SPELL_AURA_MOD_PACIFY) || info->HasAura(SPELL_AURA_MOD_PACIFY_SILENCE);
                     external.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
                     reach = std::max(reach, ReachOf(info, member));
                     agent.Externals.push_back(external);
@@ -409,6 +473,23 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     projector = member;
                 snapshot.Agents.push_back(std::move(agent));
             }
+            // The raid damage windows still to come: the members nothing of their own answers get the healers' externals, which are kept for them.
+            std::vector<BotExternalPlan::Agent> partyAgents;
+            for (BotExternalPlan::Agent const& agent : snapshot.Agents)
+                if (agent.Party == groupGuid)
+                    partyAgents.push_back(agent);
+            std::vector<BotExternalPlan::RaidUse> raidUses;
+            if (!partyAgents.empty())
+                raidUses = BotExternalPlan::PlanRaidTurns(partyAgents, RaidTurnsOf(controller, groupGuid, members, now), now, BOT_EXTERNAL_READY_LEAD_MS);
+            for (BotExternalPlan::Agent& agent : snapshot.Agents)
+                if (agent.Party == groupGuid)
+                    for (BotExternalPlan::External& external : agent.Externals)
+                        external.KeptForMs = BotExternalPlan::KeptForTurn(raidUses, agent.Bot, external.Spell, now);
+            uint32 firstLandMs = 0;
+            if (auto const turns = controller.CooldownBoard().RaidTurns.find(groupGuid); turns != controller.CooldownBoard().RaidTurns.end())
+                for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
+                    if (span.First)
+                        firstLandMs = span.LandMs;
             for (BotOrder::Order const& order : controller.CooldownLane().Orders())
                 if (order.Party == groupGuid && order.Why != BotExternalPlan::Reason::Own && BotOrder::IsUnfired(order.State))
                 {
@@ -461,6 +542,14 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                                 member.WallReady = true;
                         }
                     member.AskedMs = board.AskedMs(member.Guid, now, config.AskHoldMs, &member.AskedBy);
+                    member.FirstHit = firstLandMs && !member.Tank && member.CrossMs && !BotExternalPlan::After(firstLandMs, member.CrossMs + BOT_EXTERNAL_FIRST_SLACK_MS);
+                    for (BotExternalPlan::RaidUse const& use : raidUses)
+                        if (use.Target == member.Guid && !BotExternalPlan::After(use.FireMs, now) && BotExternalPlan::After(use.LandMs, now))
+                        {
+                            member.PlannedBot = use.Bot;
+                            member.PlannedSpell = use.Spell;
+                            break;
+                        }
                     // A boss hit planned on this member (the cooldown lane's upcoming tank hits) lands soon: it is asked for
                     // ahead, so the external stands when the hit lands.
                     if (!member.AskedMs)

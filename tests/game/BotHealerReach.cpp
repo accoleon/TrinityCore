@@ -91,3 +91,19 @@ TEST_CASE("Healer reach: a gather's stand is kept while the tank steps round its
     CHECK(StackLeaveYd(6.0f, 40.0f, false) == 6.0f);
     CHECK(StackLeaveYd(40.0f, 40.0f, false) == 40.0f);
 }
+
+TEST_CASE("Healer reach: a melee healer thrown out of reach heals from where it stands", "[bothealerreach]")
+{
+    Member const hurt{ .Yd = 20.0f, .HealthPct = 45.0f };
+    Member const well{ .Yd = 10.0f, .HealthPct = 95.0f };
+    CHECK(StandsToHeal({ hurt, well }, 40.0f, false));
+    CHECK_FALSE(StandsToHeal({ well }, 40.0f, false));
+    // it stays until all are well above the health it began at
+    Member const mending{ .Yd = 20.0f, .HealthPct = 75.0f };
+    CHECK_FALSE(StandsToHeal({ mending, well }, 40.0f, false));
+    CHECK(StandsToHeal({ mending, well }, 40.0f, true));
+    // a hurt member it does not reach or see is walked to; one far away is not of its fight
+    CHECK_FALSE(StandsToHeal({ hurt, { .Yd = 45.0f, .HealthPct = 30.0f } }, 40.0f, false));
+    CHECK_FALSE(StandsToHeal({ hurt, { .Yd = 15.0f, .Sees = false, .HealthPct = 30.0f } }, 40.0f, false));
+    CHECK(StandsToHeal({ hurt, { .Yd = 90.0f, .HealthPct = 30.0f } }, 40.0f, false));
+}

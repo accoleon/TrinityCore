@@ -197,6 +197,15 @@ namespace BotHealProjectMath
         return std::max(rateLossPct, physicalRawPct * std::clamp(physicalShare, 0.0f, 1.0f) + otherRawPct * std::clamp(otherShare, 0.0f, 1.0f)
             + deferredPct);
     }
+
+    /// The loss to the hits due (\a hitsPct, on the health scale) with \a scale, how such forecasts of the member scored against what landed.
+    /// The score holds the hits that do not come (a creature that turns away, a kick, a throw at someone else): the part certain to
+    /// land on the member (\a surePct, an area cast of a boss that nothing stops) counts whole.
+    inline float ScaledHitsPct(float hitsPct, float surePct, float scale)
+    {
+        float const sure = std::clamp(surePct, 0.0f, std::max(0.0f, hitsPct));
+        return sure + (hitsPct - sure) * scale;
+    }
 }
 
 #endif

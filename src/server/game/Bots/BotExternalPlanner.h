@@ -63,8 +63,9 @@ namespace BotExternalPlan
         bool CasterFalls = false;       // the damage it hands its caster takes the caster below the floor
     };
 
-    /// Why a need has no order yet: something cheaper answers the hit in time, or its caster would die of it.
-    enum class Wait : uint8 { None, Own, Heal, Group, Caster };
+    /// Why a need has no order yet: something cheaper answers the hit in time, its caster would die of it, the party meets the hit at full
+    /// health and outlives it (the pull's first raid damage window), or every external that could is kept for a later raid damage window.
+    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept };
     char const* WaitName(Wait wait);
 
     /// One external a healer's rotation casts from its external rows.
@@ -78,6 +79,11 @@ namespace BotExternalPlan
         bool FullHeal = false;          // it heals to full: only for a member already low that it keeps alive
         std::vector<Effect> Effects;    // on the members a hit kills; a member with none was not weighed
         std::vector<ObjectGuid> Barred; // the members an aura keeps it off (Forbearance)
+        uint32 DurationMs = 0;          // its aura's length
+        uint32 SchoolMask = 0;          // the schools of the hits its aura lowers or stops (0: it answers no raid damage window)
+        bool Redirects = false;         // its caster takes the damage it takes off the member
+        bool Pacifies = false;          // the member cannot strike under it
+        uint32 KeptForMs = 0;           // `RaidUse`: the raid damage window it is kept for (0: free)
 
         Effect const* On(ObjectGuid target) const;
     };
@@ -116,6 +122,9 @@ namespace BotExternalPlan
         uint32 CoverEndMs = 0;          // an external's aura or the tank's own wall stands until then (0: none)
         uint32 CoverSpell = 0;
         ObjectGuid CoverCaster;
+        bool FirstHit = false;          // the hit is the pull's first raid damage window, met at full health
+        ObjectGuid PlannedBot;          // the healer and the external the whole-fight plan gives it for a raid damage window due now
+        uint32 PlannedSpell = 0;
         uint32 AskedMs = 0;             // the last time an external row asked for it (0: none within the ask hold)
         ObjectGuid AskedBy;
     };
@@ -143,6 +152,7 @@ namespace BotExternalPlan
         uint32 WallGraceMs = 1000;      // a deadly tank with its own wall ready gets no external for this long
         uint32 LateMs = 1000;           // nothing is waited for this long before the member falls: the external goes out
         uint32 HealLeadMs = 2000;       // a heal is waited for up to this long before it
+        float FirstHitPct = 75.0f;      // the pull's first raid damage window is met without an external by a member at this health or more
         float FullHealPct = 40.0f;      // a heal to full is for a member at this health or less
         float AskedOwnPct = 35.0f;      // above it a tank an external row asked for spends its own ready wall first
         uint32 KeepMs = 60000;          // a closed record stays this long
@@ -229,6 +239,42 @@ namespace BotExternalPlan
     /// leave it under \a endPct ends without the damage. One that falls either way has no more to lose.
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
 
+    /// One raid damage window still to come, and the members nothing of their own answers in it.
+    struct RaidTurn
+    {
+        struct Open
+        {
+            ObjectGuid Member;
+            bool Strikes = false;       // it fights with weapon strikes: an external that pacifies it comes last
+        };
+        uint32 LandMs = 0;
+        uint32 SchoolMask = 0;          // the schools of its hits
+        std::vector<Open> Members;
+    };
+
+    /// An external for a raid damage window is cast this long before its first hit.
+    constexpr uint32 RaidUseLeadMs = 1500;
+
+    /// One external given to one member for one raid damage window.
+    struct RaidUse
+    {
+        ObjectGuid Bot;
+        uint32 Spell = 0;
+        ObjectGuid Target;
+        uint32 LandMs = 0;
+        uint32 RecoveryMs = 0;
+        uint32 FireMs = 0;              // when it is cast
+    };
+
+    /// The healers' externals over the raid damage windows still to come (\a turns): each external, the shortest cooldown first (it has the most uses to place), on the windows
+    /// where a member has no defensive of its own, as many as its cooldown allows and of those the latest, when the healer has the least mana
+    /// left; one a member and window. A raid cooldown in a window does not replace one: it takes a small share. An external that hands the damage to its caster is not given in a window its caster has nothing for, and
+    /// a heal to full is not planned. A member that strikes takes one that pacifies it after the others.
+    std::vector<RaidUse> PlanRaidTurns(std::vector<Agent> const& agents, std::vector<RaidTurn> turns, uint32 nowMs, uint32 leadMs);
+
+    /// The window \a bot's \a spell cast now would not be back for (its landing; 0: none).
+    uint32 KeptForTurn(std::vector<RaidUse> const& uses, ObjectGuid bot, uint32 spell, uint32 nowMs);
+
     /// What \a need of \a member is left to: its own defensive, a heal or the group cooldown ordered for its party, each only while it may still
     /// answer the hit with time left for the external after it.
     Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config);
@@ -244,7 +290,8 @@ namespace BotExternalPlan
     /// one that comes back soonest, so the longer ones are kept for the next need; then the healer ordered least recently. Of several needs one
     /// an external answers goes first. A need is left to what `WaitsFor` names, and to nobody while the only external would kill its caster (`Need::Why`). A deadly tank with its own wall
     /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
-    /// (`BotOrder::BusyForOtherKind`). The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
+    /// (`BotOrder::BusyForOtherKind`). An external kept for a raid damage window (`External::KeptForMs`) goes only to a member that falls within
+    /// `LateMs`, or to a tank asked for at `AskedOwnPct` or less. The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
     /// \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
 }

@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotCrossOrders.h"
 #include "BotFloor.h"
+#include "BotHealerReach.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotTankFacing.h"
@@ -616,6 +617,27 @@ bool BotAI::SpotInHarmfulLiquid(float x, float y, float z) const
 {
     BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(me, x, y, z);
     return liquid.Contact && liquid.Harmful;
+}
+
+bool BotAI::StandsToHeal(Unit* target, bool inReach)
+{
+    bool const standing = _standsToHeal;
+    _standsToHeal = false;
+    Group const* const group = me->GetGroup();
+    if (inReach || !group || !me->IsInCombat() || !IsMeleeHealer(me))
+        return false;
+    float const healRange = sBotRotationMgr->HealRange(me);
+    if (me->GetExactDist(target) > healRange)
+        return false;
+    std::vector<BotHealerReach::Member> members;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == me->GetMap())
+            members.push_back({ .Yd = me->GetExactDist(member), .Sees = member == me || me->IsWithinLOSInMap(member), .HealthPct = member->GetHealthPct() });
+    _standsToHeal = BotHealerReach::StandsToHeal(members, healRange, standing);
+    if (_standsToHeal != standing)
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _standsToHeal ? "heal_stand" : "heal_stand_end").Str("target", target->GetName())
+            .UInt("entry", target->GetEntry()).Real("distance", me->GetExactDist(target)).Emit();
+    return _standsToHeal;
 }
 
 bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
@@ -1239,6 +1261,18 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     wantAngle = _meleeFallback.Angle;
                     wantTolerance = _meleeFallback.Tolerance;
                 }
+            }
+            if (StandsToHeal(target, inReach))
+            {
+                MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))
+                {
+                    motion->MoveIdle();
+                    me->StopMoving();
+                    _meleeChaseGenerator = nullptr;
+                    _meleeGroundWalkMs = 0;
+                }
+                return;
             }
             // In a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii. So do
             // the ends of the chase's moves and the spot it stands on; a refusal hands the bot's movement for this target

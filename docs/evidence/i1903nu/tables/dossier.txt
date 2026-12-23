@@ -1,0 +1,839 @@
+
+##### 1 ba enc5 t=249.6 ARMS dies  (pull 255s kill); others dead: []
+ -13.0      proj now 94 -> 90 loss 5 due 5 rand 0 cast 0 per 13 rate 0 la 2500 scale 0.46
+ -11.9  C used damage_potion Liquid Luster 
+ -11.8      proj now 96 -> 99 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.37
+ -11.6 HIT 1235405 per orig 124k dmg 124k rem 12% abs 0% mult 1.00 -> hp 85%
+ -11.3    heal ARMS 444770 5% (over 0)
+ -11.1  * HEAL casts 85673 -> ELE
+ -10.9  * ARMS casts 100 -> The Hoardmonger
+ -10.9  * ARMS casts 281000 -> The Hoardmonger
+ -10.9  D 1234734 proj -8 own False cov False none '118038:not_ready(42582)'  0
+ -10.6      proj now 94 -> 95 loss 13 due 0 rand 0 cast 0 per 0 rate 13 la 2500 scale 0.40
+  -9.9  * HEAL casts 85673 -> SUB
+  -9.9 HIT 1234846 per orig 129k dmg 129k rem 13% abs 0% mult 1.00 -> hp 82%
+  -9.7 HIT 1235405 per orig 111k dmg 111k rem 11% abs 0% mult 1.00 -> hp 73%
+  -9.5 HIT 1235405 per orig 111k dmg 111k rem 11% abs 0% mult 1.00 -> hp 62%
+  -9.4      proj now 62 -> 40 loss 33 due 6 rand 0 cast 0 per 22 rate 33 la 2500 scale 0.29
+  -9.0  * ARMS casts 386208 -> ARMS
+  -9.0  * ARMS casts 1269383 -> The Hoardmonger
+  -8.8  C none damage_potion  cooldown
+  -8.8  * HEAL casts 85673 -> HEAL
+  -8.3      proj now 66 -> 50 loss 26 due 5 rand 0 cast 0 per 22 rate 26 la 2500 scale 0.22
+  -7.9 HIT 1234846 per orig 109k dmg 109k rem 11% abs 0% mult 1.00 -> hp 55%
+  -7.9    heal HEAL 25914 22% (over 0)
+  -7.1      proj now 80 -> 71 loss 30 due 5 rand 0 cast 0 per 22 rate 30 la 2500 scale 0.21
+  -6.9  * ARMS casts 281000 -> The Hoardmonger
+  -6.5    heal HEAL 1310389 9% (over 0)
+  -6.2  * HEAL casts 275773 -> The Hoardmonger
+  -5.9      proj now 91 -> 90 loss 23 due 11 rand 0 cast 0 per 42 rate 23 la 2500 scale 0.27
+  -5.9 HIT 1234846 per orig 210k dmg 155k rem 16% abs 5% mult 1.00 -> hp 75%
+  -5.9  * ARMS casts 12294 -> The Hoardmonger
+  -5.3  * HEAL casts 1022 -> ELE
+  -4.9  * ARMS casts 7384 -> The Hoardmonger
+  -4.8      proj now 77 -> 85 loss 14 due 6 rand 0 cast 0 per 21 rate 14 la 2500 scale 0.34
+  -4.5  * HEAL casts 6940 -> SUB
+  -3.9 HIT 1234846 per orig 210k dmg 178k rem 18% abs 3% mult 1.00 -> hp 63%
+  -3.9  * ARMS casts 281000 -> The Hoardmonger
+  -3.8  W external heal 1235125 proj -17 in 3832
+  -3.6      proj now 65 -> 64 loss 23 due 7 rand 0 cast 0 per 22 rate 23 la 2500 scale 0.39
+  -2.9  * ARMS casts 281000 -> The Hoardmonger
+  -2.4      proj now 66 -> 32 loss 44 due 44 rand 0 cast 83 per 45 rate 17 la 2500 scale 0.43
+  -1.9  W external group_cooldown 1235125 proj -33 in 1914
+  -1.9 HIT 1234846 per orig 222k dmg 189k rem 19% abs 3% mult 1.00 -> hp 51%
+  -1.8  * ARMS casts 12294 -> The Hoardmonger
+  -1.4  * HEAL casts 19750 -> HEAL
+  -1.4  * HEAL casts 85673 -> ELE
+  -1.2      proj now 52 -> 11 loss 49 due 49 rand 0 cast 99 per 22 rate 20 la 2500 scale 0.47
+  -0.9  G HEAL Aura Mastery
+  -0.6  * ARMS casts 281000 -> The Hoardmonger
+  -0.6  * HEAL casts 31821 -> HEAL
+  -0.1      proj now 54 -> 0 loss 61 due 61 rand 0 cast 103 per 40 rate 19 la 2500 scale 0.50
+   0.0 HIT 1235125 spe orig 763k dmg 648k rem 54% abs 11% mult 1.00 -> hp 0% KILL
+
+##### 2 bb enc6 t=209.5 HEAL dies  (pull 278s kill); others dead: []
+ -13.0      proj now 90 -> 100 loss 12 due 12 rand 0 cast 0 per 12 rate 11 la 2500 scale 0.97
+ -12.6  * HEAL casts 82326 -> HEAL
+ -11.8      proj now 90 -> 100 loss 7 due 0 rand 0 cast 0 per 0 rate 7 la 2500 scale 0.92
+ -11.5 HIT 1234846 per orig 120k dmg 120k rem 12% abs 0% mult 1.00 -> hp 78%
+ -11.5  * HEAL casts 82326 -> TANK
+ -11.1  * HEAL casts 85673 -> SUB
+ -11.0  D 1234734 proj 6 own False cov False none '498:kept 642:kept'  0
+ -10.6      proj now 78 -> 100 loss 12 due 0 rand 0 cast 0 per 0 rate 12 la 2500 scale 0.85
+ -10.2    heal HEAL 469435 8% (over 0)
+  -9.4      proj now 86 -> 79 loss 11 due 0 rand 0 cast 0 per 0 rate 11 la 2500 scale 0.81
+  -8.4  * HEAL casts 19750 -> TANK
+  -8.3      proj now 89 -> 88 loss 7 due 0 rand 0 cast 0 per 0 rate 7 la 2500 scale 0.78
+  -7.5 HIT 1234846 per orig 126k dmg 126k rem 13% abs 0% mult 1.00 -> hp 76%
+  -7.3  * HEAL casts 19750 -> ARMS
+  -7.3  * HEAL casts 85673 -> ELE
+  -7.1      proj now 76 -> 69 loss 13 due 10 rand 0 cast 0 per 13 rate 13 la 2500 scale 0.77
+  -5.9      proj now 76 -> 62 loss 20 due 20 rand 0 cast 0 per 26 rate 7 la 2500 scale 0.77
+  -5.8  * HEAL casts 1241413 -> The Hoardmonger
+  -5.5 HIT 1234846 per orig 124k dmg 124k rem 13% abs 0% mult 1.00 -> hp 63%
+  -4.8      proj now 63 -> 51 loss 14 due 10 rand 0 cast 0 per 13 rate 14 la 2500 scale 0.77
+  -3.7      proj now 63 -> 43 loss 20 due 20 rand 0 cast 0 per 26 rate 14 la 2500 scale 0.78
+  -3.5 HIT 1234846 per orig 123k dmg 123k rem 13% abs 0% mult 1.00 -> hp 50%
+  -3.5    heal HEAL 25914 24% (over 0)
+  -2.5      proj now 75 -> 0 loss 92 due 92 rand 0 cast 102 per 13 rate 13 la 2500 scale 0.80
+  -2.0  * HEAL casts 85673 -> ARMS
+  -2.0  W external group_cooldown 1235125 proj -30 in 1964
+  -1.5 HIT 1234846 per orig 124k dmg 124k rem 13% abs 0% mult 1.00 -> hp 62%
+  -1.3      proj now 62 -> 0 loss 107 due 107 rand 0 cast 120 per 13 rate 21 la 2500 scale 0.81
+  -1.1  G HEAL Aura Mastery
+  -0.8  * HEAL casts 31821 -> HEAL
+  -0.1      proj now 62 -> 0 loss 112 due 112 rand 0 cast 126 per 12 rate 13 la 2500 scale 0.82
+  -0.0 HIT 1235125 spe orig 803k dmg 803k rem 62% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 3 bb enc6 t=213.5 ARMS dies  (pull 278s kill); others dead: [(210, 'HEAL')]
+ -12.4 HIT 1234846 per orig 194k dmg 181k rem 18% abs 1% mult 1.00 -> hp 77%
+ -12.4  * HEAL casts 19750 -> TANK
+ -12.4  * ARMS casts 281000 -> The Hoardmonger
+ -12.3      proj now 77 -> 82 loss 32 due 32 rand 0 cast 0 per 22 rate 23 la 2500 scale 1.50
+ -11.9    heal HEAL 53652 6% (over 0)
+ -11.3  * HEAL casts 19750 -> ARMS
+ -11.3  * HEAL casts 85673 -> ELE
+ -11.3  * ARMS casts 281000 -> The Hoardmonger
+ -11.1      proj now 88 -> 85 loss 29 due 29 rand 0 cast 0 per 20 rate 15 la 2500 scale 1.50
+ -10.4 HIT 1234846 per orig 200k dmg 155k rem 16% abs 4% mult 1.00 -> hp 73%
+  -9.9  * ARMS casts 12294 -> The Hoardmonger
+  -9.9      proj now 74 -> 69 loss 27 due 27 rand 0 cast 0 per 22 rate 23 la 2500 scale 1.39
+  -9.8  W external own_defensive 1235125 proj -31 in 5846
+  -9.8  * HEAL casts 1241413 -> The Hoardmonger
+  -8.8  * ARMS casts 281000 -> The Hoardmonger
+  -8.8      proj now 75 -> 51 loss 48 due 48 rand 0 cast 0 per 44 rate 18 la 2500 scale 1.28
+  -8.4 HIT 1234846 per orig 222k dmg 187k rem 19% abs 4% mult 1.00 -> hp 59%
+  -7.7  * ARMS casts 281000 -> The Hoardmonger
+  -7.6      proj now 60 -> 47 loss 22 due 22 rand 0 cast 0 per 22 rate 18 la 2500 scale 1.20
+  -7.5    heal HEAL 53652 6% (over 0)
+  -6.6  * ARMS casts 7384 -> The Hoardmonger
+  -6.5      proj now 68 -> 0 loss 119 due 119 rand 0 cast 79 per 44 rate 17 la 2500 scale 1.18
+  -6.4 HIT 1234846 per orig 222k dmg 186k rem 19% abs 4% mult 1.00 -> hp 51%
+  -6.3    heal HEAL 85673 27% (over 0)
+  -6.1    heal HEAL 447246 5% (over 0)
+  -6.1  W external heal 1235125 proj -2 in 2064
+  -6.0  * HEAL casts 85673 -> ARMS
+  -6.0  W external group_cooldown 1235125 proj -2 in 1964
+  -5.5  * ARMS casts 167105 -> The Hoardmonger
+  -5.3      proj now 84 -> 33 loss 77 due 77 rand 0 cast 65 per 16 rate 20 la 2500 scale 1.13
+  -5.1  G HEAL Aura Mastery
+  -4.8  W external heal 1235125 proj 8 in 3831
+  -4.8  * HEAL casts 31821 -> HEAL
+  -4.4 HIT 1234846 per orig 141k dmg 138k rem 14% abs 0% mult 1.00 -> hp 71%
+  -4.3  * ARMS casts 1269383 -> The Hoardmonger
+  -4.1      proj now 72 -> 17 loss 81 due 81 rand 0 cast 68 per 14 rate 27 la 2500 scale 1.11
+  -4.0 HIT 1235125 spe orig 535k dmg 452k rem 45% abs 8% mult 1.00 -> hp 27%
+  -4.0  C none healthstone  empty
+  -4.0  C none heal_potion  cooldown
+  -3.0      proj now 31 -> 13 loss 43 due 43 rand 0 cast 0 per 48 rate 40 la 2500 scale 1.02
+  -3.0 HIT 1235125 per orig 106k dmg 106k rem 11% abs 0% mult 1.00 -> hp 20%
+  -2.9  * ARMS casts 446035 -> The Hoardmonger
+  -2.8  C none damage_potion  cooldown
+  -2.4 HIT 1234846 per orig 164k dmg 164k rem 16% abs 0% mult 1.00 -> hp 4%
+  -2.4 HIT 1234846 per orig 2k dmg 2k rem 0% abs 0% mult 1.00 -> hp 4%
+  -2.1    heal ARMS 458245 5% (over 0)
+  -2.0 HIT 1235125 per orig 106k dmg 106k rem 11% abs 0% mult 1.00 -> hp 2%
+  -1.9      proj now 2 -> 0 loss 53 due 19 rand 0 cast 0 per 21 rate 53 la 2500 scale 1.03
+  -1.8  D 1235125 proj 4 own False cov False none '' landed 118038
+  -1.8  D 1234681 proj -75 own True cov False none ''  0
+  -1.1    heal ARMS 458245 5% (over 0)
+  -1.0 HIT 1235125 per orig 90k dmg 78k rem 8% abs 1% mult 1.00 -> hp 1%
+  -0.1    heal ARMS 458245 5% (over 0)
+   0.0 HIT 1235125 per orig 100k dmg 96k rem 6% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 4 bb enc6 t=237.2 SUB dies  (pull 278s kill); others dead: [(210, 'HEAL'), (214, 'ARMS')]
+ -13.0      proj now 55 -> 60 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.61
+ -12.8    heal HEAL 53652 6% (over 0)
+ -12.5  * HEAL casts 85673 -> ELE
+ -12.0  * SUB casts 53 -> The Hoardmonger
+ -11.8      proj now 66 -> 75 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.59
+ -11.6  * SUB casts 1224098 -> TANK
+ -10.6      proj now 70 -> 82 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.57
+ -10.4  * SUB casts 53 -> The Hoardmonger
+ -10.3  C none damage_potion  cooldown
+ -10.2  * SUB casts 121471 -> SUB
+ -10.0  * HEAL casts 275773 -> The Hoardmonger
+  -9.8  * SUB casts 185313 -> SUB
+  -9.4      proj now 71 -> 81 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.55
+  -9.4  * SUB casts 280719 -> The Hoardmonger
+  -9.0  * HEAL casts 415091 -> The Hoardmonger
+  -8.8    heal SUB 428486 6% (over 0)
+  -8.4  * SUB casts 441776 -> The Hoardmonger
+  -8.3      proj now 81 -> 94 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.51
+  -8.0    heal SUB 143924 11% (over 0)
+  -7.8  * HEAL casts 415091 -> The Hoardmonger
+  -7.2  * SUB casts 426591 -> The Hoardmonger
+  -7.1      proj now 99 -> 100 loss 14 due 14 rand 48 cast 32 per 0 rate 0 la 2500 scale 0.49
+  -6.6  * HEAL casts 415091 -> The Hoardmonger
+  -6.2  * SUB casts 196819 -> The Hoardmonger
+  -5.9      proj now 100 -> 100 loss 11 due 11 rand 39 cast 26 per 0 rate 0 la 2500 scale 0.46
+  -5.4  * HEAL casts 415091 -> The Hoardmonger
+  -5.2  * SUB casts 185438 -> The Hoardmonger
+  -4.7      proj now 100 -> 100 loss 9 due 9 rand 39 cast 26 per 0 rate 0 la 2500 scale 0.39
+  -4.2  * SUB casts 196819 -> The Hoardmonger
+  -3.6      proj now 100 -> 100 loss 7 due 7 rand 39 cast 26 per 0 rate 0 la 2500 scale 0.31
+  -3.3  D 1234734 proj 0 own False cov False none '' landed 1966
+  -3.2  * SUB casts 196819 -> The Hoardmonger
+  -2.8 HIT 1234734 spe orig 441k dmg 184k rem 20% abs 28% mult 1.00 -> hp 80%
+  -2.4      proj now 80 -> 71 loss 11 due 3 rand 21 cast 30 per 0 rate 11 la 2500 scale 0.25
+  -2.2  * SUB casts 185438 -> The Hoardmonger
+  -2.0 HIT 1234846 per orig 103k dmg 81k rem 9% abs 2% mult 1.00 -> hp 77%
+  -1.2      proj now 77 -> 65 loss 15 due 8 rand 22 cast 27 per 25 rate 15 la 2500 scale 0.32
+  -1.2  * SUB casts 185313 -> SUB
+  -1.1    heal HEAL 53652 5% (over 0)
+  -0.8  * HEAL casts 85673 -> ELE
+  -0.6 HIT 1234734 spe orig 481k dmg 481k rem 53% abs 0% mult 1.00 -> hp 30%
+  -0.1      proj now 30 -> 0 loss 45 due 24 rand 0 cast 0 per 76 rate 45 la 2500 scale 0.44
+   0.0 HIT 1234846 per orig 345k dmg 342k rem 30% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 5 bb enc6 t=277.1 ARMS dies  (pull 278s kill); others dead: [(210, 'HEAL'), (214, 'ARMS'), (237, 'SUB')]
+ -13.0  * ARMS casts 446035 -> The Hoardmonger
+ -12.4      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.74
+ -11.4  * HEAL casts 19750 -> TANK
+ -11.3      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.74
+ -10.3  * HEAL casts 19750 -> TANK
+ -10.3  * HEAL casts 415091 -> The Hoardmonger
+ -10.1      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.74
+  -9.0      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.74
+  -8.7  * ARMS casts 281000 -> The Hoardmonger
+  -8.3  * HEAL casts 415091 -> The Hoardmonger
+  -7.8  * ARMS casts 281000 -> The Hoardmonger
+  -7.8      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.74
+  -6.9  * ARMS casts 1269383 -> The Hoardmonger
+  -6.6      proj now 100 -> 63 loss 37 due 37 rand 60 cast 47 per 0 rate 0 la 2500 scale 0.81
+  -6.3  W external group_cooldown 1234734 proj -40 in 3647
+  -6.0  C none damage_potion  cooldown
+  -5.9  * ARMS casts 12294 -> The Hoardmonger
+  -5.5      proj now 100 -> 58 loss 42 due 42 rand 60 cast 47 per 0 rate 0 la 2500 scale 0.94
+  -5.0  * ARMS casts 23920 -> ARMS
+  -4.8  * ARMS casts 7384 -> The Hoardmonger
+  -4.3      proj now 100 -> 63 loss 37 due 37 rand 48 cast 37 per 0 rate 0 la 2500 scale 1.02
+  -3.7  * ARMS casts 281000 -> The Hoardmonger
+  -3.3  * HEAL casts 19750 -> HEAL
+  -3.2      proj now 100 -> 71 loss 29 due 29 rand 48 cast 37 per 0 rate 0 la 2500 scale 0.80
+  -2.7  * ARMS casts 281000 -> The Hoardmonger
+  -2.6 HIT 1234734 spe orig 563k dmg 563k rem 56% abs 0% mult 1.00 -> hp 44%
+  -2.2  * HEAL casts 19750 -> HEAL
+  -2.2  * HEAL casts 85673 -> ELE
+  -2.0      proj now 46 -> 0 loss 27 due 27 rand 50 cast 37 per 0 rate 0 la 2500 scale 0.73
+  -1.9    heal ARMS 202166 30% (over 0)
+  -1.6  * ARMS casts 202168 -> The Hoardmonger
+  -0.9      proj now 78 -> 93 loss 30 due 30 rand 50 cast 37 per 0 rate 0 la 2500 scale 0.80
+  -0.6  D 1234734 proj -40 own False cov False none '118038:not_ready(43190)'  0
+  -0.3 HIT 1234734 spe orig 568k dmg 568k rem 57% abs 0% mult 1.00 -> hp 22%
+  -0.3  C none healthstone  empty
+  -0.3  C none heal_potion  cooldown
+   0.0 HIT 1234846 per orig 142k dmg 142k rem 14% abs 0% mult 1.00 -> hp 8%
+   0.0 HIT 1235405 per orig 144k dmg 144k rem 8% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 6 bb enc6 t=277.5 ELE dies  (pull 278s kill); others dead: [(210, 'HEAL'), (214, 'ARMS'), (237, 'SUB'), (277, 'ARMS')]
+ -12.9      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.86
+ -12.8  * ELE casts 117014 -> The Hoardmonger
+ -11.9  * HEAL casts 19750 -> TANK
+ -11.7      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.89
+ -10.7  * HEAL casts 19750 -> TANK
+ -10.7  * HEAL casts 415091 -> The Hoardmonger
+ -10.6      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.90
+ -10.1  * ELE casts 117014 -> The Hoardmonger
+  -9.4      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.90
+  -8.8  * HEAL casts 415091 -> The Hoardmonger
+  -8.3      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.90
+  -7.8  * ELE casts 117014 -> The Hoardmonger
+  -7.8  * ELE casts 470057 -> The Hoardmonger
+  -7.1      proj now 100 -> 68 loss 32 due 32 rand 44 cast 42 per 0 rate 0 la 2500 scale 0.96
+  -6.7  W external group_cooldown 1234734 proj -24 in 5847
+  -5.9      proj now 100 -> 64 loss 36 due 36 rand 44 cast 42 per 0 rate 0 la 2500 scale 1.09
+  -4.8  * ELE casts 188196 -> The Hoardmonger
+  -4.8      proj now 100 -> 60 loss 40 due 40 rand 44 cast 42 per 0 rate 0 la 2500 scale 1.23
+  -3.8  * HEAL casts 19750 -> HEAL
+  -3.6      proj now 100 -> 68 loss 32 due 32 rand 44 cast 42 per 0 rate 0 la 2500 scale 0.99
+  -3.5  C none damage_potion  cooldown
+  -3.1 HIT 1234734 spe orig 593k dmg 572k rem 54% abs 2% mult 1.00 -> hp 46%
+  -2.6  * HEAL casts 19750 -> HEAL
+  -2.6  * HEAL casts 85673 -> ELE
+  -2.5      proj now 46 -> 0 loss 39 due 39 rand 54 cast 42 per 0 rate 0 la 2500 scale 0.97
+  -2.2  * ELE casts 188196 -> The Hoardmonger
+  -2.1    heal HEAL 25914 9% (over 0)
+  -1.3      proj now 55 -> 31 loss 36 due 36 rand 47 cast 36 per 0 rate 0 la 2500 scale 1.03
+  -1.2 HIT 1234846 per orig 107k dmg 92k rem 9% abs 1% mult 1.00 -> hp 46%
+  -1.0    heal HEAL 25914 10% (over 0)
+  -0.9  * ELE casts 470057 -> The Hoardmonger
+  -0.2      proj now 57 -> 52 loss 22 due 22 rand 0 cast 0 per 23 rate 8 la 2500 scale 1.00
+   0.0 HIT 1234734 spe orig 615k dmg 612k rem 57% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 7 bc enc7 t=212.5 ELE dies  (pull 264s kill); others dead: []
+ -12.5      proj now 100 -> 100 loss 9 due 0 rand 0 cast 0 per 0 rate 9 la 2500 scale 0.98
+ -11.7  * HEAL casts 19750 -> ELE
+ -11.7  * HEAL casts 275773 -> The Hoardmonger
+ -11.4      proj now 100 -> 100 loss 7 due 0 rand 0 cast 0 per 0 rate 7 la 2500 scale 0.93
+ -10.9  * HEAL casts 415091 -> The Hoardmonger
+ -10.8  * ELE casts 117014 -> The Hoardmonger
+ -10.2      proj now 100 -> 100 loss 6 due 0 rand 0 cast 0 per 0 rate 6 la 2500 scale 0.92
+  -8.8      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.92
+  -7.9  * ELE casts 188196 -> The Hoardmonger
+  -7.8  * HEAL casts 82326 -> SUB
+  -7.8      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.92
+  -7.3  * HEAL casts 415091 -> The Hoardmonger
+  -6.7  * ELE casts 188196 -> The Hoardmonger
+  -6.7  * ELE casts 470057 -> The Hoardmonger
+  -6.6      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.92
+  -5.5      proj now 100 -> 21 loss 79 due 79 rand 0 cast 93 per 0 rate 0 la 2500 scale 0.92
+  -4.9  W external group_cooldown 1235125 proj -10 in 1915
+  -4.4  * ELE casts 188196 -> The Hoardmonger
+  -4.3      proj now 100 -> 6 loss 94 due 94 rand 0 cast 110 per 0 rate 0 la 2500 scale 0.92
+  -4.2  G HEAL Aura Mastery
+  -3.5  * HEAL casts 19750 -> ARMS
+  -3.5  * HEAL casts 31821 -> HEAL
+  -3.1      proj now 100 -> 0 loss 115 due 115 rand 0 cast 115 per 0 rate 0 la 2500 scale 1.00
+  -3.0    heal ELE 31616 40% (over 0)
+  -3.0 HIT 1235125 spe orig 952k dmg 952k rem 91% abs 0% mult 1.00 -> hp 49%
+  -2.2  * ELE casts 188196 -> The Hoardmonger
+  -2.2  * ELE casts 79206 -> ELE
+  -2.0 HIT 1235125 per orig 190k dmg 190k rem 18% abs 0% mult 1.00 -> hp 30%
+  -2.0      proj now 30 -> 0 loss 45 due 36 rand 0 cast 0 per 36 rate 45 la 2500 scale 1.00
+  -1.5  C none healthstone  empty
+  -1.5  C none heal_potion  cooldown
+  -1.2  * HEAL casts 19750 -> HEAL
+  -1.0 HIT 1235125 per orig 190k dmg 190k rem 18% abs 0% mult 1.00 -> hp 12%
+  -1.0  D 1235125 proj -0 own False cov False none '108271:not_ready(8482) 198103:not_ready(19491)'  0
+  -1.0  D 1234681 proj -118 own False cov False none '108271:not_ready(8482) 198103:not_ready(19491)'  0
+  -0.8      proj now 12 -> 0 loss 42 due 36 rand 0 cast 0 per 36 rate 42 la 2500 scale 1.00
+  -0.4  * HEAL casts 85673 -> ARMS
+  -0.3  C none damage_potion  cooldown
+   0.0 HIT 1235125 per orig 191k dmg 191k rem 12% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 8 bd enc8 t=215.8 ELE dies  (pull 288s wipe); others dead: []
+ -12.2  * ELE casts 188196 -> The Hoardmonger
+ -12.2  * ELE casts 470057 -> The Hoardmonger
+ -12.1  * HEAL casts 82326 -> ELE
+ -12.1      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.50
+ -11.6  * HEAL casts 415091 -> The Hoardmonger
+ -10.9      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.50
+  -9.8      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.50
+  -8.9  * ELE casts 188196 -> The Hoardmonger
+  -8.6      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.50
+  -8.0  W external group_cooldown 1235125 proj -4 in 1997
+  -7.4      proj now 100 -> 0 loss 163 due 163 rand 0 cast 111 per 0 rate 0 la 2500 scale 1.50
+  -7.3  G HEAL Aura Mastery
+  -6.8  * ELE casts 117014 -> The Hoardmonger
+  -6.6  * HEAL casts 19750 -> HEAL
+  -6.6  * HEAL casts 31821 -> HEAL
+  -6.3      proj now 100 -> 0 loss 170 due 170 rand 0 cast 117 per 0 rate 0 la 2500 scale 1.50
+  -6.0 HIT 1235125 spe orig 939k dmg 939k rem 90% abs 0% mult 1.00 -> hp 10%
+  -6.0  C none healthstone  empty
+  -6.0  C none heal_potion  cooldown
+  -5.1      proj now 13 -> 0 loss 55 due 55 rand 0 cast 0 per 40 rate 0 la 2500 scale 1.38
+  -5.0 HIT 1235125 per orig 140k dmg 126k rem 12% abs 1% mult 1.00 -> hp 1%
+  -5.0  * ELE casts 188196 -> The Hoardmonger
+  -5.0    heal HEAL 85673 49% (over 0)
+  -4.3  * HEAL casts 85673 -> ELE
+  -4.0 HIT 1235125 per orig 155k dmg 151k rem 14% abs 0% mult 1.00 -> hp 37%
+  -3.9      proj now 37 -> 64 loss 38 due 38 rand 0 cast 0 per 30 rate 32 la 2500 scale 1.31
+  -3.9  D 1234681 proj -118 own False cov False none '108271:not_ready(9517) 198103:not_ready(18584)'  0
+  -3.9  D 1235125 proj -1 own False cov False none '108271:not_ready(9517) 198103:not_ready(18584)'  0
+  -3.8  * ELE casts 470057 -> The Hoardmonger
+  -3.7    heal HEAL 447246 4% (over 0)
+  -3.0 HIT 1235125 per orig 172k dmg 169k rem 16% abs 0% mult 1.00 -> hp 28%
+  -2.9  C none damage_potion  cooldown
+  -2.8      proj now 28 -> 38 loss 37 due 37 rand 0 cast 0 per 33 rate 33 la 2500 scale 1.15
+  -2.4    heal HEAL 447250 3% (over 0)
+  -2.0 HIT 1235125 per orig 170k dmg 170k rem 16% abs 0% mult 1.00 -> hp 15%
+  -1.6      proj now 15 -> 13 loss 38 due 38 rand 0 cast 0 per 33 rate 34 la 2500 scale 1.19
+  -1.0 HIT 1235125 per orig 172k dmg 172k rem 16% abs 0% mult 1.00 -> hp 0%
+  -0.4      proj now 0 -> 0 loss 57 due 57 rand 0 cast 0 per 49 rate 38 la 2500 scale 1.19
+   0.0 HIT 1235125 per orig 172k dmg 172k rem 0% abs 0% mult 1.00 -> hp 0% KILL
+   0.0  * HEAL casts 85673 -> HEAL
+
+##### 9 bd enc8 t=237.4 HEAL dies  (pull 288s wipe); others dead: [(216, 'ELE')]
+ -12.9      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.86
+ -12.1  * HEAL casts 19750 -> ARMS
+ -12.1  * HEAL casts 275773 -> The Hoardmonger
+ -11.7      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.86
+ -11.2  * HEAL casts 415091 -> The Hoardmonger
+ -10.5      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.86
+ -10.0  * HEAL casts 415091 -> The Hoardmonger
+  -9.3      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.86
+  -8.2      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.86
+  -7.0      proj now 100 -> 67 loss 33 due 33 rand 62 cast 38 per 0 rate 0 la 2500 scale 0.89
+  -6.4  * HEAL casts 275773 -> The Hoardmonger
+  -5.8      proj now 100 -> 62 loss 38 due 38 rand 63 cast 38 per 0 rate 0 la 2500 scale 1.00
+  -5.4  * HEAL casts 415091 -> The Hoardmonger
+  -5.0 HIT 1234734 spe orig 605k dmg 584k rem 61% abs 2% mult 1.00 -> hp 39%
+  -4.7      proj now 39 -> 0 loss 36 due 36 rand 60 cast 37 per 0 rate 0 la 2500 scale 1.00
+  -4.6    heal HEAL 25914 10% (over 0)
+  -3.5      proj now 49 -> 0 loss 36 due 36 rand 60 cast 37 per 0 rate 0 la 2500 scale 1.00
+  -3.4  W external heal 1234734 proj -20 in 2776
+  -2.8 HIT 1234734 spe orig 597k dmg 431k rem 45% abs 17% mult 1.00 -> hp 8%
+  -2.8  C none healthstone  empty
+  -2.4      proj now 8 -> 0 loss 47 due 47 rand 52 cast 37 per 0 rate 43 la 2500 scale 1.50
+  -2.3    heal HEAL 85673 45% (over 0)
+  -2.3    heal HEAL 447246 4% (over 0)
+  -2.3    heal HEAL 85222 3% (over 0)
+  -1.9  * HEAL casts 85673 -> HEAL
+  -1.3      proj now 65 -> 67 loss 45 due 45 rand 52 cast 37 per 0 rate 30 la 2500 scale 1.45
+  -0.8  * HEAL casts 85673 -> ARMS
+  -0.8 HIT 1234846 per orig 122k dmg 99k rem 10% abs 2% mult 1.00 -> hp 58%
+  -0.7  D 1234734 proj -35 own False cov False none '498:not_ready(16331) 642:not_ready(6887)'  0
+  -0.1      proj now 58 -> 67 loss 28 due 14 rand 0 cast 0 per 13 rate 28 la 2500 scale 1.36
+   0.0 HIT 1234734 spe orig 635k dmg 635k rem 58% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 10 bd enc8 t=247.0 SUB dies  (pull 288s wipe); others dead: [(216, 'ELE'), (237, 'HEAL')]
+ -12.7  * SUB casts 53 -> The Hoardmonger
+ -12.7  D 1234734 proj 0 own False cov False none '' landed 1966
+ -12.0      proj now 100 -> 95 loss 5 due 5 rand 43 cast 26 per 0 rate 0 la 2500 scale 0.20
+ -11.5  * HEAL casts 85673 -> HEAL
+ -11.3  * SUB casts 185313 -> SUB
+ -10.8      proj now 100 -> 95 loss 5 due 5 rand 43 cast 26 per 0 rate 0 la 2500 scale 0.20
+ -10.3  * HEAL casts 85673 -> ARMS
+ -10.0 HIT 1234846 per orig 112k dmg 77k rem 8% abs 4% mult 1.00 -> hp 92%
+  -9.7      proj now 92 -> 91 loss 2 due 2 rand 0 cast 0 per 13 rate 0 la 2500 scale 0.20
+  -9.6  * SUB casts 114014 -> The Hoardmonger
+  -9.4    heal HEAL 447250 3% (over 0)
+  -8.7  * SUB casts 114014 -> The Hoardmonger
+  -8.0 HIT 1234846 per orig 236k dmg 235k rem 26% abs 0% mult 1.00 -> hp 71%
+  -7.3  * SUB casts 280719 -> The Hoardmonger
+  -6.3  W external own_defensive 0 proj -6 in 4325
+  -6.1    heal SUB 143924 3% (over 0)
+  -6.0 HIT 1234846 per orig 234k dmg 232k rem 25% abs 0% mult 1.00 -> hp 53%
+  -5.4  * SUB casts 114014 -> The Hoardmonger
+  -4.9  * SUB casts 185311 -> SUB
+  -4.2    heal SUB 185311 5% (over 0)
+  -4.1  * SUB casts 196819 -> The Hoardmonger
+  -4.0 HIT 1234846 per orig 350k dmg 348k rem 38% abs 0% mult 1.00 -> hp 22%
+  -4.0  C none healthstone  empty
+  -4.0  C none heal_potion  cooldown
+  -3.7  * SUB casts 1966 -> SUB
+  -3.2    heal SUB 185311 5% (over 0)
+  -3.1  * SUB casts 196819 -> The Hoardmonger
+  -2.2    heal SUB 185311 5% (over 0)
+  -2.1  * SUB casts 53 -> The Hoardmonger
+  -2.0 HIT 1234846 per orig 312k dmg 308k rem 34% abs 0% mult 1.00 -> hp 6%
+  -1.2    heal SUB 185311 5% (over 0)
+  -1.0  * SUB casts 441776 -> The Hoardmonger
+   0.0 HIT 1234846 per orig 312k dmg 308k rem 16% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 11 bd enc8 t=249.9 ARMS dies  (pull 288s wipe); others dead: [(216, 'ELE'), (237, 'HEAL'), (247, 'SUB')]
+ -12.9    heal HEAL 447246 8% (over 0)
+ -12.5      proj now 100 -> 100 loss 24 due 0 rand 0 cast 0 per 0 rate 24 la 2500 scale 0.96
+ -12.4  * ARMS casts 100 -> The Hoardmonger
+ -12.4  * ARMS casts 281000 -> The Hoardmonger
+ -11.4  * ARMS casts 446035 -> The Hoardmonger
+ -11.2 HIT 1234846 per orig 116k dmg 116k rem 12% abs 0% mult 1.00 -> hp 88%
+ -10.9  D 1234734 proj 9 own False cov False none '118038:not_ready(82941)'  0
+ -10.8  * ARMS casts 386208 -> ARMS
+  -9.2  C none damage_potion  cooldown
+  -9.2 HIT 1234846 per orig 189k dmg 189k rem 19% abs 0% mult 1.00 -> hp 74%
+  -7.2 HIT 1234846 per orig 189k dmg 189k rem 19% abs 0% mult 1.00 -> hp 59%
+  -7.0    heal ARMS 444770 5% (over 0)
+  -6.7  * ARMS casts 281000 -> The Hoardmonger
+  -5.8  * ARMS casts 12294 -> The Hoardmonger
+  -5.2 HIT 1234846 per orig 189k dmg 189k rem 19% abs 0% mult 1.00 -> hp 54%
+  -4.9  * ARMS casts 1269383 -> The Hoardmonger
+  -3.9  * ARMS casts 281000 -> The Hoardmonger
+  -3.2 HIT 1234846 per orig 234k dmg 199k rem 20% abs 4% mult 1.00 -> hp 36%
+  -3.0  * ARMS casts 281000 -> The Hoardmonger
+  -2.3    heal ARMS 202166 30% (over 0)
+  -2.0  * ARMS casts 202168 -> The Hoardmonger
+  -1.2 HIT 1234846 per orig 234k dmg 199k rem 20% abs 4% mult 1.00 -> hp 51%
+  -1.0  * ARMS casts 1269383 -> The Hoardmonger
+  -0.0 HIT 1235125 spe orig 802k dmg 682k rem 54% abs 12% mult 1.00 -> hp 0% KILL
+
+##### 12 bd enc8 t=254.9 ELE dies  (pull 288s wipe); others dead: [(216, 'ELE'), (237, 'HEAL'), (247, 'SUB'), (250, 'ARMS')]
+ -12.7    heal ELE 8004 19% (over 0)
+ -11.9  * ELE casts 8004 -> ELE
+ -11.7    heal ELE 8004 9% (over 0)
+ -11.7  C none damage_potion  cooldown
+ -11.2 HIT 1234846 per orig 75k dmg 75k rem 6% abs 0% mult 1.00 -> hp 40%
+ -10.9  * ELE casts 8004 -> ELE
+ -10.3    heal ELE 8004 19% (over 0)
+ -10.2  W external heal 1235125 proj -9 in 5238
+  -9.5  * ELE casts 8004 -> ELE
+  -9.2 HIT 1234846 per orig 75k dmg 75k rem 6% abs 0% mult 1.00 -> hp 52%
+  -7.6  * ELE casts 117014 -> The Hoardmonger
+  -7.2 HIT 1234846 per orig 75k dmg 75k rem 6% abs 0% mult 1.00 -> hp 47%
+  -5.4    heal ELE 8004 18% (over 0)
+  -5.2 HIT 1234846 per orig 75k dmg 75k rem 6% abs 0% mult 1.00 -> hp 59%
+  -5.0 HIT 1235125 spe orig 603k dmg 603k rem 49% abs 0% mult 1.00 -> hp 9%
+  -5.0  C none heal_potion  cooldown
+  -4.5  * ELE casts 188196 -> The Hoardmonger
+  -4.5  * ELE casts 8004 -> ELE
+  -4.0 HIT 1235125 per orig 109k dmg 109k rem 9% abs 0% mult 1.00 -> hp 0%
+  -3.5    heal ELE 31616 40% (over 0)
+  -3.2  C none mana_potion  empty
+  -3.0 HIT 1235125 per orig 109k dmg 109k rem 9% abs 0% mult 1.00 -> hp 31%
+  -3.0  D 1235125 proj -13 own True cov False none ''  0
+  -3.0  D 1234681 proj -122 own True cov False none ''  0
+  -2.0 HIT 1235125 per orig 182k dmg 182k rem 15% abs 0% mult 1.00 -> hp 16%
+  -1.0 HIT 1235125 per orig 192k dmg 192k rem 16% abs 0% mult 1.00 -> hp 0%
+  -0.8    heal ELE 8004 7% (over 0)
+  -0.7  * ELE casts 443454 -> ELE
+   0.0 HIT 1235125 per orig 192k dmg 192k rem 9% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 13 bd enc8 t=287.6 TANK dies  (pull 288s wipe); others dead: [(216, 'ELE'), (237, 'HEAL'), (247, 'SUB'), (250, 'ARMS'), (255, 'ELE')]
+ -12.3  * TANK casts 195292 -> The Hoardmonger
+ -12.3 HIT 1234734 spe orig 577k dmg 574k rem 32% abs 0% mult 1.00 -> hp 24%
+ -12.2  C none healthstone  empty
+ -12.0    heal TANK 48743 50% (over 0)
+ -10.8  D 1234734 proj -2 own False cov False none '48792:not_ready(70234) 55233:not_ready(38217) 49028:not_ready(12157)'  0
+ -10.7  * TANK casts 50842 -> The Hoardmonger
+ -10.6 HIT 1234734 spe orig 493k dmg 479k rem 27% abs 1% mult 1.00 -> hp 47%
+ -10.0    heal TANK 45470 19% (over 0)
+  -9.7  * TANK casts 48707 -> TANK
+  -9.7  * TANK casts 49998 -> The Hoardmonger
+  -9.3    heal TANK 326808 8% (over 0)
+  -8.6  * TANK casts 43265 -> TANK
+  -8.3    heal TANK 326808 8% (over 0)
+  -8.2  D 1234734 proj -2 own False cov False none '48792:not_ready(65795) 55233:not_ready(33778) 49028:not_ready(7718)'  0
+  -7.3    heal TANK 326808 8% (over 0)
+  -6.3    heal TANK 326808 8% (over 0)
+  -6.2  * TANK casts 195292 -> The Hoardmonger
+  -4.9  * TANK casts 50842 -> The Hoardmonger
+  -3.9 HIT 0 mel orig 536k dmg 158k rem 9% abs 21% mult 1.00 -> hp 91%
+  -3.7  * TANK casts 433895 -> The Hoardmonger
+  -3.7 HIT 0 mel orig 276k dmg 267k rem 15% abs 1% mult 1.00 -> hp 76%
+  -3.3 HIT 1245593 spe orig 778k dmg 25k rem 1% abs 42% mult 1.00 -> hp 76%
+  -3.1  W external own_defensive 1235125 proj -6 in 5472
+  -2.7  W external heal 1235125 proj -7 in 5068
+  -2.6  * TANK casts 49028 -> TANK
+  -2.3 HIT 1234846 per orig 104k dmg 104k rem 6% abs 0% mult 1.00 -> hp 70%
+  -2.2 HIT 1245593 spe orig 731k dmg 729k rem 40% abs 0% mult 1.00 -> hp 30%
+  -1.9    heal TANK 45470 20% (over 0)
+  -1.6  * TANK casts 49998 -> The Hoardmonger
+  -1.5  W external heal 1235125 proj -21 in 3926
+  -1.2 HIT 0 mel orig 256k dmg 0k rem 0% abs 14% mult 1.00 -> hp 50%
+  -1.1 HIT 1245593 spe orig 726k dmg 726k rem 40% abs 0% mult 1.00 -> hp 12%
+  -1.1 HIT 1245593 spe orig 726k dmg 467k rem 12% abs 14% mult 1.00 -> hp 12% KILL
+  -0.9  C used heal_potion Concentrated Silvermoon Health Potion 
+  -0.9  C none heal_potion  cooldown
+  -0.9    heal TANK 45470 35% (over 0)
+  -0.6  * TANK casts 49998 -> The Hoardmonger
+  -0.3 HIT 1234846 per orig 206k dmg 200k rem 11% abs 0% mult 1.00 -> hp 36%
+   0.0 HIT 1245593 spe orig 726k dmg 726k rem 40% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 14 bd enc9 t=94.2 HEAL dies  (pull 244s wipe); others dead: []
+ -12.9      proj now 100 -> 100 loss 27 due 0 rand 0 cast 0 per 0 rate 27 la 2500 scale 1.35
+ -11.7      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.35
+ -10.7  * HEAL casts 19750 -> SUB
+ -10.6      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.35
+  -9.4      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.35
+  -8.4  * HEAL casts 19750 -> ELE
+  -8.2      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.35
+  -7.2  * HEAL casts 19750 -> TANK
+  -7.2  * HEAL casts 415091 -> The Hoardmonger
+  -7.1      proj now 100 -> 0 loss 129 due 129 rand 0 cast 103 per 0 rate 0 la 2500 scale 1.35
+  -6.9  W external group_cooldown 1235125 proj -1 in 1946
+  -6.3  G ARMS Rallying Cry
+  -5.9      proj now 100 -> 0 loss 130 due 130 rand 0 cast 104 per 0 rate 0 la 2500 scale 1.35
+  -5.0 HIT 1235125 spe orig 937k dmg 913k rem 81% abs 2% mult 1.00 -> hp 19%
+  -5.0  C none heal_potion  cooldown
+  -4.9  * HEAL casts 19750 -> TANK
+  -4.9  * HEAL casts 85673 -> HEAL
+  -4.8      proj now 19 -> 0 loss 36 due 36 rand 0 cast 0 per 28 rate 0 la 2500 scale 1.31
+  -4.0 HIT 1235125 per orig 147k dmg 120k rem 11% abs 2% mult 1.00 -> hp 8%
+  -3.6      proj now 8 -> 0 loss 26 due 26 rand 0 cast 0 per 22 rate 19 la 2500 scale 1.22
+  -3.2    heal HEAL 25914 10% (over 0)
+  -3.0 HIT 1235125 per orig 123k dmg 110k rem 10% abs 1% mult 1.00 -> hp 12%
+  -2.9  D 1234681 proj -122 own False cov False none '498:not_ready(22925) 642:not_ready(151109)'  0
+  -2.9  D 1235125 proj -2 own False cov False none '498:not_ready(22925) 642:not_ready(151109)'  0
+  -2.4      proj now 12 -> 0 loss 40 due 40 rand 0 cast 0 per 37 rate 20 la 2500 scale 1.16
+  -2.4  C none damage_potion  cooldown
+  -2.1    heal HEAL 25914 10% (over 0)
+  -2.0 HIT 1235125 per orig 137k dmg 106k rem 9% abs 3% mult 1.00 -> hp 13%
+  -1.3      proj now 13 -> 0 loss 37 due 37 rand 0 cast 0 per 37 rate 20 la 2500 scale 1.10
+  -1.0 HIT 1235125 per orig 137k dmg 137k rem 12% abs 0% mult 1.00 -> hp 1%
+  -0.1      proj now 5 -> 0 loss 33 due 33 rand 0 cast 0 per 36 rate 23 la 2500 scale 1.05
+   0.0 HIT 1235125 per orig 136k dmg 105k rem 5% abs 3% mult 1.00 -> hp 0% KILL
+
+##### 15 bd enc9 t=209.5 ELE dies  (pull 244s wipe); others dead: [(94, 'HEAL')]
+ -13.0      proj now 60 -> 40 loss 61 due 0 rand 0 cast 0 per 0 rate 61 la 2500 scale 1.44
+ -12.6 HIT 1234846 per orig 69k dmg 55k rem 5% abs 1% mult 1.00 -> hp 55%
+ -12.6    heal HEAL 25914 19% (over 0)
+ -12.6    heal HEAL 447246 8% (over 0)
+ -11.8      proj now 83 -> 100 loss 35 due 0 rand 0 cast 0 per 0 rate 35 la 2500 scale 1.43
+ -11.3  * ELE casts 188196 -> The Hoardmonger
+ -10.9  D 1234734 proj -17 own True cov False none '' refused 108271
+ -10.6      proj now 83 -> 90 loss 33 due 0 rand 0 cast 0 per 0 rate 33 la 2500 scale 1.41
+ -10.3 HIT 1234846 per orig 77k dmg 77k rem 7% abs 0% mult 1.00 -> hp 76%
+  -9.6  * HEAL casts 19750 -> SUB
+  -9.4      proj now 76 -> 94 loss 10 due 10 rand 0 cast 0 per 7 rate 7 la 2500 scale 1.49
+  -8.3 HIT 1234846 per orig 77k dmg 77k rem 7% abs 0% mult 1.00 -> hp 69%
+  -8.3      proj now 69 -> 73 loss 10 due 10 rand 0 cast 0 per 7 rate 10 la 2500 scale 1.50
+  -7.3  * HEAL casts 19750 -> TANK
+  -7.3  * HEAL casts 85673 -> HEAL
+  -7.1      proj now 71 -> 63 loss 9 due 9 rand 0 cast 0 per 6 rate 7 la 2500 scale 1.50
+  -6.6    heal HEAL 1310389 7% (over 0)
+  -6.3 HIT 1234846 per orig 66k dmg 31k rem 3% abs 3% mult 1.00 -> hp 76%
+  -6.3  * HEAL casts 275773 -> The Hoardmonger
+  -6.0      proj now 76 -> 72 loss 10 due 9 rand 0 cast 0 per 7 rate 10 la 2500 scale 1.50
+  -5.7  * ELE casts 117014 -> The Hoardmonger
+  -4.8      proj now 76 -> 61 loss 21 due 21 rand 0 cast 0 per 19 rate 5 la 2500 scale 1.50
+  -4.3 HIT 1234846 per orig 72k dmg 71k rem 7% abs 0% mult 1.00 -> hp 69%
+  -3.6      proj now 69 -> 61 loss 14 due 14 rand 0 cast 0 per 12 rate 9 la 2500 scale 1.49
+  -2.5  * ELE casts 188196 -> The Hoardmonger
+  -2.5      proj now 69 -> 0 loss 111 due 111 rand 0 cast 82 per 21 rate 5 la 2500 scale 1.48
+  -2.3 HIT 1234846 per orig 109k dmg 94k rem 9% abs 1% mult 1.00 -> hp 60%
+  -2.1    heal HEAL 53652 10% (over 0)
+  -1.8  * HEAL casts 85673 -> TANK
+  -1.3      proj now 78 -> 0 loss 157 due 157 rand 0 cast 107 per 12 rate 8 la 2500 scale 1.46
+  -1.0    heal HEAL 53652 10% (over 0)
+  -0.3 HIT 1234846 per orig 121k dmg 118k rem 10% abs 0% mult 1.00 -> hp 78%
+  -0.2  * ELE casts 117014 -> The Hoardmonger
+  -0.1      proj now 78 -> 0 loss 160 due 160 rand 0 cast 108 per 10 rate 12 la 2500 scale 1.45
+   0.0 HIT 1235125 spe orig 971k dmg 970k rem 90% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 16 bd enc9 t=210.5 HEAL dies  (pull 244s wipe); others dead: [(94, 'HEAL'), (210, 'ELE')]
+ -12.8      proj now 82 -> 100 loss 4 due 0 rand 0 cast 0 per 0 rate 4 la 2500 scale 0.80
+ -12.4    heal HEAL 469435 4% (over 0)
+ -11.9  D 1234734 proj -11 own False cov False none '498:not_ready(25347) 642:not_ready(45820)'  0
+ -11.7 HIT 1234846 per orig 126k dmg 102k rem 11% abs 2% mult 1.00 -> hp 75%
+ -11.6      proj now 75 -> 69 loss 9 due 7 rand 0 cast 0 per 13 rate 9 la 2500 scale 0.70
+ -10.6  * HEAL casts 19750 -> SUB
+ -10.4      proj now 75 -> 67 loss 10 due 7 rand 0 cast 0 per 13 rate 10 la 2500 scale 0.68
+  -9.7 HIT 1234846 per orig 126k dmg 102k rem 11% abs 2% mult 1.00 -> hp 66%
+  -9.3      proj now 66 -> 58 loss 11 due 7 rand 0 cast 0 per 13 rate 11 la 2500 scale 0.65
+  -8.9    heal HEAL 85673 20% (over 0)
+  -8.9    heal HEAL 447246 8% (over 0)
+  -8.3  * HEAL casts 19750 -> TANK
+  -8.3  * HEAL casts 85673 -> HEAL
+  -8.1      proj now 94 -> 94 loss 17 due 17 rand 0 cast 0 per 26 rate 11 la 2500 scale 0.81
+  -7.7 HIT 1234846 per orig 127k dmg 104k rem 11% abs 2% mult 1.00 -> hp 84%
+  -7.3  * HEAL casts 275773 -> The Hoardmonger
+  -7.0      proj now 85 -> 90 loss 12 due 9 rand 0 cast 0 per 13 rate 12 la 2500 scale 0.83
+  -5.8      proj now 84 -> 83 loss 18 due 18 rand 0 cast 0 per 26 rate 11 la 2500 scale 0.84
+  -5.7 HIT 1234846 per orig 127k dmg 104k rem 11% abs 2% mult 1.00 -> hp 74%
+  -4.6      proj now 74 -> 77 loss 11 due 9 rand 0 cast 0 per 13 rate 11 la 2500 scale 0.85
+  -4.2  W external heal 1235125 proj -10 in 3179
+  -3.5      proj now 74 -> 3 loss 72 due 72 rand 0 cast 103 per 0 rate 12 la 2500 scale 0.85
+  -2.8  * HEAL casts 85673 -> TANK
+  -2.3      proj now 79 -> 0 loss 82 due 82 rand 0 cast 122 per 0 rate 6 la 2500 scale 0.82
+  -1.9    heal HEAL 19750 21% (over 23)
+  -1.1      proj now 100 -> 20 loss 94 due 94 rand 0 cast 141 per 0 rate 5 la 2500 scale 0.81
+  -1.0 HIT 1235125 spe orig 877k dmg 854k rem 89% abs 2% mult 1.00 -> hp 11%
+  -0.9  C none healthstone  empty
+  -0.9  C none heal_potion  empty
+  -0.8  G HEAL Aura Mastery
+  -0.1  * HEAL casts 19750 -> HEAL
+  -0.1  * HEAL casts 31821 -> HEAL
+   0.0 HIT 1235125 per orig 125k dmg 125k rem 11% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 17 bd enc9 t=215.5 SUB dies  (pull 244s wipe); others dead: [(94, 'HEAL'), (210, 'ELE'), (211, 'HEAL')]
+ -12.7  * SUB casts 196819 -> The Hoardmonger
+ -12.3  * HEAL casts 275773 -> The Hoardmonger
+ -12.0      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.29
+ -11.7  W external own_defensive 1235125 proj 7 in 5733
+ -11.7  * SUB casts 53 -> The Hoardmonger
+ -10.8      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.29
+ -10.7  * SUB casts 196819 -> The Hoardmonger
+  -9.7  * SUB casts 53 -> The Hoardmonger
+  -9.7      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.29
+  -8.7  * SUB casts 53 -> The Hoardmonger
+  -8.5      proj now 100 -> 0 loss 113 due 113 rand 0 cast 99 per 0 rate 0 la 2500 scale 1.29
+  -7.8  * HEAL casts 85673 -> TANK
+  -7.7  * SUB casts 196819 -> The Hoardmonger
+  -7.3      proj now 100 -> 36 loss 64 due 64 rand 0 cast 56 per 0 rate 0 la 2500 scale 1.29
+  -6.5  * SUB casts 53 -> The Hoardmonger
+  -6.1      proj now 100 -> 26 loss 74 due 74 rand 0 cast 65 per 0 rate 0 la 2500 scale 1.29
+  -6.0 HIT 1235125 spe orig 451k dmg 392k rem 43% abs 6% mult 1.00 -> hp 57%
+  -5.8  G HEAL Aura Mastery
+  -5.2  * HEAL casts 19750 -> HEAL
+  -5.2  * HEAL casts 31821 -> HEAL
+  -5.0 HIT 1235125 per orig 83k dmg 80k rem 9% abs 0% mult 1.00 -> hp 50%
+  -4.4  * SUB casts 114014 -> The Hoardmonger
+  -4.0 HIT 1235125 per orig 83k dmg 80k rem 9% abs 0% mult 1.00 -> hp 41%
+  -4.0  D 1234681 proj -98 own False cov False none '' landed 1966
+  -3.9  * SUB casts 196819 -> The Hoardmonger
+  -3.8  D 1235125 proj 6 own True cov False none ''  0
+  -3.0 HIT 1235125 per orig 83k dmg 83k rem 9% abs 0% mult 1.00 -> hp 33%
+  -3.0  C none heal_potion  cooldown
+  -2.3  * SUB casts 53 -> The Hoardmonger
+  -2.0 HIT 1235125 per orig 82k dmg 62k rem 7% abs 2% mult 1.00 -> hp 29%
+  -1.1  * SUB casts 5277 -> SUB
+  -1.0 HIT 1235125 per orig 136k dmg 133k rem 15% abs 0% mult 1.00 -> hp 14%
+  -0.7  * SUB casts 53 -> The Hoardmonger
+   0.0 HIT 1235125 per orig 136k dmg 136k rem 15% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 18 bd enc9 t=216.5 ARMS dies  (pull 244s wipe); others dead: [(94, 'HEAL'), (210, 'ELE'), (211, 'HEAL'), (216, 'SUB')]
+ -13.0      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.20
+ -12.3  * ARMS casts 7384 -> The Hoardmonger
+ -11.8      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.20
+ -11.2  * ARMS casts 281000 -> The Hoardmonger
+ -10.6      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 0.20
+  -9.5      proj now 100 -> 82 loss 18 due 18 rand 0 cast 100 per 0 rate 0 la 2500 scale 0.20
+  -9.3  * ARMS casts 12294 -> The Hoardmonger
+  -8.8  * HEAL casts 85673 -> TANK
+  -8.3      proj now 100 -> 78 loss 22 due 22 rand 0 cast 118 per 0 rate 0 la 2500 scale 0.20
+  -8.1  * ARMS casts 386208 -> ARMS
+  -7.9  * ARMS casts 167105 -> The Hoardmonger
+  -7.1      proj now 100 -> 79 loss 21 due 21 rand 0 cast 115 per 0 rate 0 la 2500 scale 0.20
+  -7.0 HIT 1235125 spe orig 807k dmg 686k rem 69% abs 12% mult 1.00 -> hp 31%
+  -7.0  W external group_cooldown 1235125 proj -0 in 1012
+  -6.8  C none healthstone  empty
+  -6.8  C none heal_potion  empty
+  -6.8  G HEAL Aura Mastery
+  -6.7  * ARMS casts 1269383 -> The Hoardmonger
+  -6.1  * HEAL casts 19750 -> HEAL
+  -6.1  * HEAL casts 31821 -> HEAL
+  -6.0 HIT 1235125 per orig 132k dmg 132k rem 13% abs 0% mult 1.00 -> hp 26%
+  -5.9    heal ARMS 202166 30% (over 0)
+  -5.6  * ARMS casts 202168 -> The Hoardmonger
+  -5.1  C none damage_potion  cooldown
+  -5.0 HIT 1235125 per orig 146k dmg 146k rem 15% abs 0% mult 1.00 -> hp 42%
+  -5.0  D 1234681 proj -113 own False cov False none '118038:not_ready(25850)'  0
+  -4.9    heal ARMS 444770 4% (over 0)
+  -4.8  D 1235125 proj -0 own False cov False none '118038:not_ready(25850)'  0
+  -4.6  * ARMS casts 281000 -> The Hoardmonger
+  -4.0 HIT 1235125 per orig 146k dmg 146k rem 15% abs 0% mult 1.00 -> hp 34%
+  -3.5  * ARMS casts 281000 -> The Hoardmonger
+  -3.0 HIT 1235125 per orig 146k dmg 146k rem 15% abs 0% mult 1.00 -> hp 26%
+  -2.4  * ARMS casts 12294 -> The Hoardmonger
+  -2.0 HIT 1235125 per orig 152k dmg 152k rem 15% abs 0% mult 1.00 -> hp 18%
+  -1.6    heal ARMS 458245 3% (over 0)
+  -1.3  * ARMS casts 281000 -> The Hoardmonger
+  -1.0 HIT 1235125 per orig 152k dmg 152k rem 15% abs 0% mult 1.00 -> hp 8%
+  -0.6    heal ARMS 458245 5% (over 0)
+   0.0 HIT 1235125 per orig 152k dmg 152k rem 14% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 19 bd enc9 t=244.3 TANK dies  (pull 244s wipe); others dead: [(94, 'HEAL'), (210, 'ELE'), (211, 'HEAL'), (216, 'SUB'), (217, 'ARMS')]
+ -12.9  * TANK casts 206930 -> The Hoardmonger
+ -12.1 HIT 1234734 spe orig 484k dmg 151k rem 9% abs 19% mult 1.00 -> hp 91%
+ -11.9  * TANK casts 49998 -> The Hoardmonger
+ -11.0 HIT 1234846 per orig 96k dmg 94k rem 5% abs 0% mult 1.00 -> hp 89%
+ -11.0  * TANK casts 50842 -> The Hoardmonger
+ -10.0  * TANK casts 50842 -> The Hoardmonger
+  -9.9 HIT 1234734 spe orig 460k dmg 441k rem 25% abs 1% mult 1.00 -> hp 64%
+  -9.0  * TANK casts 206930 -> The Hoardmonger
+  -9.0 HIT 1234846 per orig 96k dmg 93k rem 5% abs 0% mult 1.00 -> hp 61%
+  -7.4 HIT 1234734 spe orig 461k dmg 461k rem 26% abs 0% mult 1.00 -> hp 35%
+  -7.3  * TANK casts 195292 -> The Hoardmonger
+  -7.0 HIT 1234846 per orig 191k dmg 187k rem 11% abs 0% mult 1.00 -> hp 24%
+  -5.0 HIT 1234846 per orig 312k dmg 203k rem 12% abs 6% mult 1.00 -> hp 14%
+  -5.0  C none heal_potion  cooldown
+  -3.1  C none damage_potion  cooldown
+  -3.0 HIT 1234846 per orig 416k dmg 266k rem 15% abs 9% mult 1.00 -> hp 15% KILL
+  -2.1  C none healthstone  empty
+  -1.6  * TANK casts 50842 -> The Hoardmonger
+  -1.4 HIT 0 mel orig 628k dmg 0k rem 0% abs 36% mult 1.00 -> hp 15%
+  -1.2 HIT 0 mel orig 309k dmg 122k rem 7% abs 11% mult 1.00 -> hp 8%
+  -1.0 HIT 1234846 per orig 553k dmg 355k rem 8% abs 11% mult 1.00 -> hp 8% KILL
+  -0.7  * TANK casts 49998 -> The Hoardmonger
+
+##### 20 bd enc14 t=176.4 ELE dies  (pull 219s wipe); others dead: []
+ -12.3  * ELE casts 117014 -> The Hoardmonger
+ -12.3  * ELE casts 470057 -> The Hoardmonger
+ -12.2      proj now 97 -> 98 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.25
+ -11.8  * HEAL casts 415091 -> The Hoardmonger
+ -11.1      proj now 97 -> 98 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.25
+ -10.4  * HEAL casts 275773 -> The Hoardmonger
+  -9.9      proj now 100 -> 100 loss 0 due 0 rand 0 cast 0 per 0 rate 0 la 2500 scale 1.25
+  -9.0  * ELE casts 117014 -> The Hoardmonger
+  -8.7      proj now 100 -> 0 loss 117 due 117 rand 0 cast 95 per 0 rate 0 la 2500 scale 1.25
+  -7.9  * HEAL casts 19750 -> HEAL
+  -7.6      proj now 100 -> 0 loss 137 due 137 rand 0 cast 112 per 0 rate 0 la 2500 scale 1.25
+  -7.0    heal ELE 31616 40% (over 0)
+  -7.0 HIT 1235125 spe orig 1022k dmg 1022k rem 98% abs 0% mult 1.00 -> hp 42%
+  -7.0  C none heal_potion  empty
+  -6.8  * HEAL casts 85673 -> HEAL
+  -6.5  * ELE casts 117014 -> The Hoardmonger
+  -6.4      proj now 42 -> 2 loss 62 due 62 rand 0 cast 0 per 51 rate 50 la 2500 scale 1.23
+  -6.0 HIT 1235125 per orig 176k dmg 176k rem 17% abs 0% mult 1.00 -> hp 25%
+  -6.0  C none healthstone  empty
+  -5.2      proj now 25 -> 0 loss 63 due 59 rand 0 cast 0 per 51 rate 63 la 2500 scale 1.17
+  -5.1    heal HEAL 19750 18% (over 0)
+  -5.0 HIT 1235125 per orig 176k dmg 176k rem 17% abs 0% mult 1.00 -> hp 27%
+  -4.9  D 1234681 proj -139 own False cov False none '108271:not_ready(35167) 198103:not_ready(58527)'  0
+  -4.9  D 1235125 proj -12 own False cov False none '108271:not_ready(35167) 198103:not_ready(58527)'  0
+  -4.7  * ELE casts 470057 -> The Hoardmonger
+  -4.5  * HEAL casts 19750 -> HEAL
+  -4.1      proj now 27 -> 0 loss 70 due 57 rand 0 cast 0 per 51 rate 70 la 2500 scale 1.13
+  -4.0 HIT 1235125 per orig 176k dmg 176k rem 17% abs 0% mult 1.00 -> hp 10%
+  -4.0    heal HEAL 25914 8% (over 0)
+  -3.3  * HEAL casts 19750 -> ELE
+  -3.0 HIT 1235125 per orig 176k dmg 176k rem 17% abs 0% mult 1.00 -> hp 3%
+  -3.0      proj now 3 -> 0 loss 85 due 36 rand 0 cast 0 per 34 rate 85 la 2500 scale 1.06
+  -2.8    heal HEAL 85673 38% (over 0)
+  -2.5  * HEAL casts 85673 -> ELE
+  -2.3    heal HEAL 447246 3% (over 0)
+  -2.0 HIT 1235125 per orig 176k dmg 176k rem 17% abs 0% mult 1.00 -> hp 28%
+  -1.8      proj now 28 -> 20 loss 46 due 32 rand 0 cast 0 per 34 rate 46 la 2500 scale 0.95
+  -1.7  * HEAL casts 498 -> HEAL
+  -1.0 HIT 1235125 per orig 175k dmg 175k rem 17% abs 0% mult 1.00 -> hp 11%
+  -1.0  * ELE casts 188196 -> The Hoardmonger
+  -0.6      proj now 11 -> 4 loss 45 due 30 rand 0 cast 0 per 34 rate 45 la 2500 scale 0.91
+   0.0 HIT 1235125 per orig 175k dmg 175k rem 12% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 21 bd enc14 t=210.6 HEAL dies  (pull 219s wipe); others dead: [(176, 'ELE')]
+ -12.9 HIT 1234846 per orig 123k dmg 100k rem 10% abs 2% mult 1.00 -> hp 49%
+ -12.0      proj now 49 -> 24 loss 39 due 0 rand 0 cast 0 per 0 rate 39 la 2500 scale 0.66
+ -12.0 HIT 1234846 per orig 123k dmg 123k rem 13% abs 0% mult 1.00 -> hp 37%
+ -12.0    heal HEAL 25914 23% (over 0)
+ -11.9  D 1234734 proj -33 own False cov False none '498:not_ready(23697) 642:not_ready(50367)'  0
+ -11.0      proj now 60 -> 40 loss 45 due 7 rand 0 cast 0 per 13 rate 45 la 2500 scale 0.70
+ -10.6  * HEAL casts 85673 -> SUB
+ -10.0 HIT 1234846 per orig 123k dmg 100k rem 10% abs 2% mult 1.00 -> hp 50%
+  -9.9      proj now 50 -> 28 loss 49 due 6 rand 0 cast 0 per 11 rate 49 la 2500 scale 0.69
+  -8.8      proj now 54 -> 64 loss 18 due 6 rand 0 cast 0 per 11 rate 18 la 2500 scale 0.68
+  -8.7    heal HEAL 53652 11% (over 0)
+  -8.7    heal HEAL 85673 7% (over 0)
+  -8.7    heal HEAL 447246 4% (over 0)
+  -8.4  * HEAL casts 85673 -> ARMS
+  -8.0 HIT 1234846 per orig 103k dmg 67k rem 7% abs 4% mult 1.00 -> hp 71%
+  -7.7      proj now 71 -> 82 loss 16 due 11 rand 0 cast 0 per 12 rate 16 la 2500 scale 1.05
+  -6.7      proj now 71 -> 76 loss 9 due 9 rand 0 cast 0 per 12 rate 9 la 2500 scale 1.04
+  -6.4    heal HEAL 1310389 26% (over 0)
+  -6.1  * HEAL casts 275773 -> The Hoardmonger
+  -6.0 HIT 1234846 per orig 117k dmg 92k rem 10% abs 3% mult 1.00 -> hp 87%
+  -5.9  W external heal 1235125 proj 3 in 4904
+  -5.6      proj now 87 -> 100 loss 14 due 9 rand 0 cast 0 per 11 rate 14 la 2500 scale 1.03
+  -5.2  * HEAL casts 415091 -> The Hoardmonger
+  -4.5      proj now 91 -> 100 loss 17 due 17 rand 0 cast 0 per 22 rate 8 la 2500 scale 1.03
+  -4.0 HIT 1234846 per orig 107k dmg 70k rem 7% abs 4% mult 1.00 -> hp 85%
+  -3.2    heal HEAL 469435 3% (over 0)
+  -3.2    heal HEAL 53652 9% (over 0)
+  -3.2      proj now 97 -> 40 loss 80 due 80 rand 0 cast 96 per 12 rate 9 la 2500 scale 1.03
+  -2.1      proj now 100 -> 23 loss 101 due 101 rand 0 cast 112 per 24 rate 9 la 2500 scale 1.02
+  -2.1  * HEAL casts 82326 -> TANK
+  -2.0 HIT 1234846 per orig 116k dmg 90k rem 9% abs 3% mult 1.00 -> hp 91%
+  -2.0    heal HEAL 85673 9% (over 17)
+  -1.4  * HEAL casts 19750 -> TANK
+  -1.4  * HEAL casts 85673 -> HEAL
+  -1.0 HIT 1235125 spe orig 797k dmg 771k rem 80% abs 3% mult 1.00 -> hp 20%
+  -1.0      proj now 20 -> 0 loss 49 due 39 rand 0 cast 0 per 42 rate 49 la 2500 scale 1.02
+  -1.0  C none heal_potion  empty
+  -0.0 HIT 1235125 per orig 133k dmg 133k rem 14% abs 0% mult 1.00 -> hp 6%
+   0.0 HIT 1234846 per orig 107k dmg 103k rem 6% abs 0% mult 1.00 -> hp 0% KILL
+
+##### 22 bd enc14 t=218.5 ARMS dies  (pull 219s wipe); others dead: [(176, 'ELE'), (211, 'HEAL')]
+ -12.4      proj now 100 -> 100 loss 18 due 0 rand 0 cast 0 per 0 rate 18 la 2500 scale 0.80
+ -11.9  * ARMS casts 281000 -> The Hoardmonger
+ -11.1      proj now 100 -> 49 loss 64 due 64 rand 0 cast 99 per 0 rate 0 la 2500 scale 0.80
+ -10.7  * ARMS casts 7384 -> The Hoardmonger
+ -10.1  * ARMS casts 386208 -> ARMS
+ -10.1      proj now 100 -> 48 loss 64 due 64 rand 0 cast 99 per 0 rate 0 la 2500 scale 0.80
+ -10.1  * HEAL casts 82326 -> TANK
+  -9.6  * ARMS casts 1269383 -> The Hoardmonger
+  -9.3  * HEAL casts 19750 -> TANK
+  -9.3  * HEAL casts 85673 -> HEAL
+  -9.0 HIT 1235125 spe orig 847k dmg 696k rem 70% abs 15% mult 1.00 -> hp 30%
+  -9.0    heal HEAL 1305921 63% (over 0)
+  -8.9      proj now 95 -> 93 loss 35 due 19 rand 0 cast 0 per 29 rate 35 la 2500 scale 0.80
+  -8.0 HIT 1235125 per orig 145k dmg 145k rem 15% abs 0% mult 1.00 -> hp 82%
+  -7.6  * ARMS casts 281000 -> The Hoardmonger
+  -7.5  C none damage_potion  cooldown
+  -7.0 HIT 1235125 per orig 145k dmg 145k rem 15% abs 0% mult 1.00 -> hp 71%
+  -6.9  D 1234681 proj -113 own False cov False none '118038:not_ready(25959)'  0
+  -6.9  D 1235125 proj -11 own False cov False none '118038:not_ready(25959)'  0
+  -6.4  * ARMS casts 12294 -> The Hoardmonger
+  -6.0 HIT 1235125 per orig 146k dmg 146k rem 15% abs 0% mult 1.00 -> hp 58%
+  -5.2  * ARMS casts 281000 -> The Hoardmonger
+  -5.0 HIT 1235125 per orig 145k dmg 145k rem 14% abs 0% mult 1.00 -> hp 45%
+  -4.0 HIT 1235125 per orig 145k dmg 145k rem 14% abs 0% mult 1.00 -> hp 33%
+  -4.0  * ARMS casts 167105 -> The Hoardmonger
+  -3.0 HIT 1235125 per orig 145k dmg 145k rem 14% abs 0% mult 1.00 -> hp 23%
+  -2.8  * ARMS casts 446035 -> The Hoardmonger
+  -2.7    heal ARMS 458245 3% (over 0)
+  -2.0 HIT 1235125 per orig 145k dmg 145k rem 14% abs 0% mult 1.00 -> hp 16%
+  -1.8  C none heal_potion  empty
+  -1.7    heal ARMS 458245 3% (over 0)
+  -1.0 HIT 1235125 per orig 151k dmg 151k rem 15% abs 0% mult 1.00 -> hp 7%
+  -0.7    heal ARMS 458245 5% (over 0)
+   0.0 HIT 1235125 per orig 151k dmg 151k rem 13% abs 0% mult 1.00 -> hp 0% KILL

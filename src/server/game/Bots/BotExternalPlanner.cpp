@@ -17,6 +17,7 @@
 
 #include "BotExternalPlanner.h"
 #include <algorithm>
+#include <optional>
 
 namespace BotExternalPlan
 {
@@ -48,6 +49,8 @@ namespace BotExternalPlan
             case Wait::Heal:   return "heal";
             case Wait::Group:  return "group_cooldown";
             case Wait::Caster: return "caster_falls";
+            case Wait::First:  return "first_window";
+            case Wait::Kept:   return "kept_for_window";
             default:           return "";
         }
     }
@@ -273,6 +276,71 @@ namespace BotExternalPlan
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
+    std::vector<RaidUse> PlanRaidTurns(std::vector<Agent> const& agents, std::vector<RaidTurn> turns, uint32 nowMs, uint32 leadMs)
+    {
+        struct Item { Agent const* Holder; External const* Spell; };
+        std::vector<Item> items;
+        for (Agent const& agent : agents)
+            if (agent.Alive)
+                for (External const& external : agent.Externals)
+                    if (external.SchoolMask && external.RecoveryMs && !external.FullHeal)
+                        items.push_back({ &agent, &external });
+        std::stable_sort(turns.begin(), turns.end(), [](RaidTurn const& a, RaidTurn const& b) { return After(b.LandMs, a.LandMs); });
+        std::stable_sort(items.begin(), items.end(), [](Item const& a, Item const& b) { return a.Spell->RecoveryMs < b.Spell->RecoveryMs; });
+
+        // Who has nothing in a window, as the turns come: an external given to a member does not cover the healer's own need.
+        std::vector<RaidTurn> const open = turns;
+        std::vector<RaidUse> uses;
+        for (Item const& item : items)
+        {
+            Agent const& agent = *item.Holder;
+            External const& external = *item.Spell;
+            auto const memberFor = [&](std::size_t i) -> RaidTurn::Open const*
+            {
+                RaidTurn const& turn = turns[i];
+                if (!(external.SchoolMask & turn.SchoolMask))
+                    return nullptr;
+                if (external.Redirects && std::any_of(open[i].Members.begin(), open[i].Members.end(), [&](RaidTurn::Open const& member) { return member.Member == agent.Bot; }))
+                    return nullptr;
+                RaidTurn::Open const* best = nullptr;
+                for (RaidTurn::Open const& member : turn.Members)
+                {
+                    if (member.Member == agent.Bot && !external.SelfOk)
+                        continue;
+                    if (!best || (external.Pacifies && best->Strikes && !member.Strikes))
+                        best = &member;
+                }
+                return best;
+            };
+            // From the last window back: every use at least the cooldown before the one after it, none before the external is ready.
+            std::optional<uint32> before;
+            for (std::size_t i = turns.size(); i--;)
+            {
+                uint32 const landMs = turns[i].LandMs;
+                if (!After(landMs, nowMs) || After(nowMs + external.ReadyInMs, After(landMs, nowMs + leadMs) ? landMs - leadMs : nowMs)
+                    || (before && Diff(*before, landMs) < int64(external.RecoveryMs)))
+                    continue;
+                RaidTurn::Open const* const member = memberFor(i);
+                if (!member)
+                    continue;
+                ObjectGuid const target = member->Member;
+                uses.push_back({ agent.Bot, external.Spell, target, landMs, external.RecoveryMs, landMs - RaidUseLeadMs });
+                std::erase_if(turns[i].Members, [&](RaidTurn::Open const& other) { return other.Member == target; });
+                before = landMs;
+            }
+        }
+        std::stable_sort(uses.begin(), uses.end(), [](RaidUse const& a, RaidUse const& b) { return After(b.FireMs, a.FireMs); });
+        return uses;
+    }
+
+    uint32 KeptForTurn(std::vector<RaidUse> const& uses, ObjectGuid bot, uint32 spell, uint32 nowMs)
+    {
+        for (RaidUse const& use : uses)
+            if (use.Bot == bot && use.Spell == spell && After(use.LandMs, nowMs) && After(nowMs + use.RecoveryMs, use.FireMs))
+                return use.LandMs;
+        return 0;
+    }
+
     std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
@@ -282,7 +350,7 @@ namespace BotExternalPlan
             if (!member.Alive || Answered(member, now))
                 continue;
             Need const* const previous = lane.NeedOf(member.Guid);
-            bool const asked = member.AskedMs != 0;
+            bool const asked = member.AskedMs != 0 || member.PlannedSpell;
             if (member.Deadly || asked)
             {
                 Need need;
@@ -309,6 +377,10 @@ namespace BotExternalPlan
     Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
+        if (member.PlannedSpell)
+            return Wait::None;
+        if (member.FirstHit && member.HealthPct >= config.FirstHitPct)
+            return Wait::First;
         // The tank's wall row fires on the same projection.
         if (member.Tank && member.DeadlyAny && member.WallReady && Diff(now, need.SinceMs) < int64(config.WallGraceMs))
             return Wait::Own;
@@ -385,6 +457,10 @@ namespace BotExternalPlan
                     ++attempt;
                 }
 
+            // A member that falls now takes an external kept for a raid damage window too.
+            bool const falls = need->Kind == NeedKind::Asked ? member->HealthPct <= config.AskedOwnPct
+                : member->CrossMs && Diff(member->CrossMs, now) <= int64(config.LateMs);
+            bool kept = false;
             struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
             bool casterFalls = false;
@@ -405,14 +481,20 @@ namespace BotExternalPlan
                     if (external.ReadyInMs || (!external.SelfOk && agent.Bot == need->Target) || (!external.TankOk && member->Tank)
                         || std::find(external.Barred.begin(), external.Barred.end(), need->Target) != external.Barred.end())
                         continue;
+                    bool const planned = member->PlannedSpell == external.Spell && member->PlannedBot == agent.Bot;
+                    if (external.KeptForMs && !planned && !falls)
+                    {
+                        kept = true;
+                        continue;
+                    }
                     Effect const* const effect = external.On(need->Target);
-                    bool const answers = effect && effect->Answers;
+                    bool const answers = planned || (effect && effect->Answers);
                     if (external.FullHeal && (!answers || member->HealthPct > config.FullHealPct))
                         continue;
                     // One that takes nothing off the hit (a school it does not cover) is kept.
                     if (effect && !answers && effect->AfterPct <= member->ProjectedPct + 1.0f)
                         continue;
-                    if (effect && effect->CasterFalls)
+                    if (!planned && effect && effect->CasterFalls)
                     {
                         casterFalls = true;
                         continue;
@@ -433,8 +515,8 @@ namespace BotExternalPlan
             }
             if (picks.empty())
             {
-                need->NoCandidate = !casterFalls;
-                need->Why = casterFalls ? Wait::Caster : Wait::None;
+                need->NoCandidate = !casterFalls && !kept;
+                need->Why = casterFalls ? Wait::Caster : kept ? Wait::Kept : Wait::None;
                 continue;
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)

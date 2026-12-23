@@ -560,8 +560,8 @@ namespace BotDefensivePlan
             return fire;
         }
 
-        /// The windows of \a raid (in time order) the \a defensive answers, as bits: the most no raid cooldown answers, then the most of the
-        /// others, and of those the ones it is back from soonest.
+        /// The windows of \a raid (in time order) the \a defensive answers, as bits: the most after the pull's first, of those the most no raid
+        /// cooldown answers, then the pull's first too, and of those the ones it is back from soonest.
         uint64 RaidTurnsOf(std::vector<BurstWindow> const& raid, Defensive const& defensive, uint32 nowMs, uint32 leadMs)
         {
             struct Way { int32 Worth = 0; int64 BackMs = 0; uint64 Turns = 0; };
@@ -571,7 +571,7 @@ namespace BotDefensivePlan
                 std::vector<Way> longer;
                 for (Way const& way : ways)
                     if (std::optional<int64> const fire = EarliestFireMs(defensive, way.BackMs, Diff(raid[i].StartMs, nowMs), leadMs))
-                        longer.push_back({ way.Worth + (raid[i].Served ? 1 : 64), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
+                        longer.push_back({ way.Worth + (raid[i].First ? 1 : raid[i].Served ? 256 : 258), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
                 for (Way const& way : longer)
                     if (std::none_of(ways.begin(), ways.end(), [&](Way const& other) { return other.Worth >= way.Worth && other.BackMs <= way.BackMs; }))
                     {

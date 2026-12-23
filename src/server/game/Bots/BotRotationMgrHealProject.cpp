@@ -1136,6 +1136,33 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
     return total;
 }
 
+float BotRotationMgr::SureCastPct(Unit* member, uint32 horizonMs) const
+{
+    if (!member || !member->IsAlive() || !member->IsPlayer() || !sBotTimeline->IsEnabled())
+        return 0.0f;
+    BotTimeline::ListPtr const list = AcquireTimeline(member);
+    if (!list)
+        return 0.0f;
+    uint32 const age = GameTime::GetGameTimeMS() - list->BuiltMs;
+    bool const periodic = sBotTimeline->PeriodicCounting();
+    bool const predict = sBotHealPredict->IsIncomingEnabled();
+    float total = 0.0f;
+    for (BotTimeline::Entry const& entry : list->Entries)
+    {
+        if (!entry.SpellId || !entry.Boss || entry.Interruptible || entry.Chance < 100 || (!predict && !IsCastBarSource(entry)))
+            continue;
+        for (BotTimeline::Target const& target : entry.Targets)
+        {
+            if (target.Member != member->GetGUID())
+                continue;
+            if (!target.OnAura && !target.LeaveMs && target.SplitOver <= 1 && target.Share >= 1.0f)
+                total += TimelineDamageWithin(entry, target, age, horizonMs, periodic);
+            break;
+        }
+    }
+    return total * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
+}
+
 float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out,
     uint32 sumWithinMs) const
 {
@@ -1631,7 +1658,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
 
     float projected;
     float damageRate = 0.0f, healRate = 0.0f, rateLoss = 0.0f, eventsLoss = 0.0f, loss = 0.0f;
-    float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f, hitsScale = 1.0f, randomHitPct = 0.0f;
+    float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f, hitsScale = 1.0f, surePct = 0.0f, randomHitPct = 0.0f;
     float ownShieldPct = 0.0f, ownHealPct = 0.0f;
     uint32 ownHealSpell = 0;
     if (!predict)
@@ -1686,7 +1713,8 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
             hitsScale = std::clamp(hitsScale, 0.2f, 1.5f);
         else
             hitsScale = 1.0f;
-        eventsLoss = hitsPct * hitsScale + staggerPct;
+        surePct = SureCastPct(member, lookAheadMs) * std::clamp(shareOther, 0.0f, 1.0f);
+        eventsLoss = BotHealProjectMath::ScaledHitsPct(hitsPct, surePct, hitsScale) + staggerPct;
         loss = std::max(rateLoss, eventsLoss);
         float healGain = healRate * lookAheadS;
         if (tank)
@@ -1735,6 +1763,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         out->HealthShareOther = shareOther;
         out->StaggerLeft = staggerLeft;
         out->HitsScale = hitsScale;
+        out->SurePct = surePct;
         out->PeriodicPhysicalPct = periodicPhysicalPct;
         out->LookAheadMs = lookAheadMs;
     }
@@ -1843,7 +1872,7 @@ void BotRotationMgr::LogPartyProjection(Player* bot) const
             .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
             .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct)
             .Real("own_shield_pct", p.OwnShieldPct).UInt("own_heal_spell", p.OwnHealSpell).Real("own_heal_pct", p.OwnHealPct).Real("cast_pct", p.CastPct)
-            .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft).Real("hits_scale", p.HitsScale)
+            .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft).Real("hits_scale", p.HitsScale).Real("sure_pct", p.SurePct)
             .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).UInt("look_ahead_ms", p.LookAheadMs)
             .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Str("periodic", p.PeriodicText).Emit();
     };

@@ -1328,6 +1328,7 @@ public:
         float HealthShareOther = 1.0f;      // the same of its other hits (magic): the casts and the non-physical periodic damage
         float StaggerLeft = 1.0f;           // the Stagger ticks' scale: the member's scored forecasts, else the Purifying Brew it has coming
         float HitsScale = 1.0f;             // the hits' scale: how the member's forecasts of them scored (`BotHealPredict::ForecastScale`)
+        float SurePct = 0.0f;             // the part of the hits certain to land, on the health scale: `HitsScale` is not applied to it
         uint32 LookAheadMs = 0;
         std::string PeriodicText;           // each periodic aura counted: spell, caster entry, amount x ticks, next tick
     };
@@ -1370,6 +1371,10 @@ public:
     /// lead time while the projection counts its own look-ahead.
     float IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out = nullptr,
         uint32 sumWithinMs = std::numeric_limits<uint32>::max()) const;
+
+    /// The part of `IncomingCastPct` that is certain to land on \a member: the casts of a boss that hit it whatever the party does (no
+    /// kick, no draw among several members, no cone it walks out of, no chance below 100), before absorbs.
+    float SureCastPct(Unit* member, uint32 horizonMs) const;
 
 private:
     /// The per-call computation (the enemy set and `CollectPredictedCasts` per reader),
