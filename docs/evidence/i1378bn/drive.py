@@ -5,6 +5,7 @@ ROOT = '/home/accoleon/wowmidnight/'
 SLICE = sys.argv[1]
 MAPS = {1: 0, 2: 0, 3: 2694, 4: 2771, 5: 0}
 SEE_LINE_SECONDS = 10
+TABLE = '8547 -4923 25.6'
 
 
 def console(line):
@@ -18,17 +19,20 @@ def say(*what):
 
 hunts = [spec.split(':') for spec in sys.argv[1 + 1:]]
 for bot, quest, zone in hunts:
-    out = console(f'bots prey {bot} table')
-    if 'at the Hunt Table' not in out:
-        sys.exit(f'{bot}: {out[-200:]}')
+    if f'quest {quest} stage' in console(f'bots prey {bot} status'):
+        continue
+    console(f'bots teleport {bot} {TABLE} 0')      # the client closes the table's map from farther away
+    time.sleep(3)
     for _ in range(3):      # the offers are recomputed once a minute
         console(f'prey offer {quest} {zone}')
+        console(f'bots prey {bot} table')
         out = console(f'bots prey {bot} accept {quest}')
         if 'accepted' in out:
             break
     else:
         sys.exit(f'{bot}: {out[-200:]}')
     say(bot, 'accepted', quest)
+subprocess.run([ROOT + 'client.sh', SLICE, 'key', 'Escape'], capture_output=True, cwd=ROOT)      # the table's map covers the speaker
 time.sleep(SEE_LINE_SECONDS)
 for bot, quest, zone in hunts:
     status = console(f'bots prey {bot} status')
