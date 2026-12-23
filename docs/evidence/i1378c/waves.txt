@@ -195,4 +195,26 @@ Lowb	goal questing	won after 51.2 s, 100 % to 49 % health	steps out ("avoiding")
 246510	bot (4850.3, -4032.5, 39.1)	at (4858.3, -4032.5) the ground is 27.5, 11.6 yd below the bot's walkway: line of sight blocked
 246511	bot (5884.5, -5011.0, 179.3)	at (5892.5, -5011.0) the GM fell through the floor, "Z: 2.9021301" when the command ran: the creature stood 176 yd below
 Spawned 4 yd east of the same three bots (same specializations) all three attacked 5 s later: 07:19:55, 07:20:06, 07:20:17
-Landed: Mass Mind Flay 1253677 67 ticks (438K) on Mordril's two bots, Arcane Devour's 1256693 8 hits (651K) on Neydra's two bots
+Landed: Mass Mind Flay 1253677 9 ticks on Mordril's two bots (Lowc 4 for 43,648, Lowd 5 for 0), Arcane Devour's 1256693 8 hits (651K) on Neydra's two bots
+
+# Ambushes in real hunts (build 1e74008ecb5, prey-ambush-1378.stage at item level 295, hunts played by docs/evidence/i1378a/drive_hunt.py)
+## Huntheal, quest 91119, ambusher 247358: Murderous Lunge 1256749, Vampiric Puncture 1256640; flight, trail, Riposte; no cast after the flight
+INFO Prey hunt: Huntheal is ambushed by 247358 (combat), level 90, health 778152
+DEBUGSmartScript::ProcessAction:: SMART_ACTION_CAST:: Creature-0-1-0-0-247358-0000000253 casts spell 1256749 on target Player-1-00000068 with castflags 0 result 0
+DEBUGSmartScript::ProcessAction:: SMART_ACTION_CAST:: Creature-0-1-0-0-247358-0000000253 casts spell 1256640 on target Player-1-00000068 with castflags 0 result 0
+DEBUGSmartScript::ProcessAction:: SMART_ACTION_CAST:: Creature-0-1-0-0-247358-0000000253 casts spell 1256749 on target Player-1-00000068 with castflags 0 result 0
+DEBUGSmartScript::ProcessAction:: SMART_ACTION_CAST:: Creature-0-1-0-0-247358-0000000253 casts spell 1256640 on target Player-1-00000068 with castflags 0 result 0
+INFO Prey hunt: the ambusher of Huntheal flees at 50.0% health
+INFO Prey hunt: Huntheal progress 38/100 (ambush survived)
+INFO Prey hunt: Huntheal found the wounded prey, open to a Riposte
+INFO Prey hunt: Huntheal progress 48/100 (riposte)
+## Huntbrew, quest 91114, ambusher 247353: progress was full when it fled, so the hunt went on to the crystal
+INFO Prey hunt: Huntbrew is ambushed by 247353 (combat), level 90, health 778152
+DEBUGSmartScript::ProcessAction:: SMART_ACTION_CAST:: Creature-0-1-0-0-247353-00000002B6 casts spell 1255885 on target Player-1-00000069 with castflags 0 result 0
+DEBUGSmartScript::ProcessAction:: SMART_ACTION_CAST:: Creature-0-1-0-0-247353-00000002B6 casts spell 1255701 on target Creature-0-1-0-0-247353-00000002B6 with castflags 0 result 0
+INFO Prey hunt: Huntbrew progress 92/100 (coalescing anguish)
+INFO Prey hunt: the ambusher of Huntbrew flees at 50.0% health
+INFO Prey hunt: Huntbrew progress 100/100 (ambush survived)
+## Texts heard by the client (Andra, grouped with Huntbrew; CHAT_MSG_MONSTER_* through .wth eval)
+08:00:29 Consul Nebulor: I will devour you!
+08:00:40 Consul Nebulor: I'll feast on you. Just wait.

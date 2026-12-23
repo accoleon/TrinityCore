@@ -9,6 +9,8 @@
 | `$RUNTIME_ROOT/evidence/i1378c/wave4/Server.log.zst` | f41c2b004cbc70558ca0673db6acbae6 | server logs of wave 4 with the SmartAI cast and talk lines |
 | `$RUNTIME_ROOT/evidence/i1378c/wave4/well-radius6.png` | 87b3d02aa6e950f67dfd1d58014badb7 | client: Gravity Well at server radius 6, a character 5 yd from the centre |
 | `$RUNTIME_ROOT/evidence/i1378c/wave4/well-radius3.png` | bdf1a839c472086b42cb436690c64874 | the same at server radius 3 |
+| `$RUNTIME_ROOT/evidence/i1378c/ambush/Server.log.zst` | a144cc70e1f1a2218038f209bc8a7954 | server log of the hunts with an ambush |
+| `$RUNTIME_ROOT/evidence/i1378c/ambush/bots-events.sqlite.zst` | aeb6581fcb7ca1eabcafa1a5536f8bfd | bot events of the hunts with an ambush |
 | `$RUNTIME_ROOT/evidence/i1378c/ocr.tar.zst` | 3bf40eea2f0ce4ec732735d895263496 | text recognition of the videos and the reading scripts |
 
 The source videos are under `$RUNTIME_ROOT/evidence/i1378c/media/`, named by video id.
