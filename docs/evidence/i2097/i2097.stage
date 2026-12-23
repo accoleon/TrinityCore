@@ -1,0 +1,13 @@
+defaults
+  level 84
+  gear provision dps normal
+  goal questing
+  quests rewarded 86858
+  quest 86859 held
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)" step 82
+
+bot Mirel gnome female mage frost
+  at 2694 -574.36 -1337.17 693.9
+
+bot Aldric human male paladin retribution
+  at 2694 -526.9 -1200 701.5

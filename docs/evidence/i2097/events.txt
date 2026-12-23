@@ -1,0 +1,65 @@
+1962|Mirel|22:42:55|Guide.quest.staged|-4983.4|877.7|274.3|{"quest":86859,"verb":"add","status":3}
+1994|Aldric|22:42:55|Guide.quest.staged|-8914.6|-133.9|80.5|{"quest":86859,"verb":"add","status":3}
+2002|Mirel|22:42:55|Guide.cursor.staged|-574.4|-1337.2|693.9|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":153,"step_order":82,"cleared_stop":false,"restage":false}
+2006|Aldric|22:42:55|Guide.cursor.staged|-526.9|-1200.0|701.5|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":153,"step_order":82,"cleared_stop":false,"restage":false}
+2007|Aldric|22:42:55|Guide.step.open|-526.9|-1200.0|701.5|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":153,"zygor_step":82,"action":"collect","quest_id":86859,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":238651,"from_step":-1,"step_map":2694,"step_x":-574.3569946289062,"step_y":-1337.1700439453125}
+2016|Mirel|22:42:55|Guide.step.open|-574.4|-1337.2|693.9|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":153,"zygor_step":82,"action":"collect","quest_id":86859,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":238651,"from_step":-1,"step_map":2694,"step_x":-574.3569946289062,"step_y":-1337.1700439453125}
+2084|Mirel|22:43:01|Guide.step.hold|-574.4|-1337.2|693.9|{"step":153,"kind":"target_layer","held_ms":5063,"uncharged_ms":5063,"step_uncharged_ms":5063,"interact_charged_ms":36}
+2093|Mirel|22:43:01|Guide.step.hold|-573.1|-1338.1|694.6|{"step":153,"kind":"target_layer","held_ms":251,"uncharged_ms":251,"step_uncharged_ms":5314,"interact_charged_ms":287}
+2181|Mirel|22:43:14|Guide.step.hold|-571.9|-1339.1|695.1|{"step":153,"kind":"target_layer","held_ms":12675,"uncharged_ms":12675,"step_uncharged_ms":17989,"interact_charged_ms":538}
+2200|Mirel|22:43:16|Guide.interact.use|-561.0|-1347.8|696.9|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-0000000004","gameobject":508709,"quest":0,"result":"report_use"}
+2201|Mirel|22:43:16|Items.loot.looted|-561.0|-1347.8|696.9|{"from":"gameobject","entry":508709,"guid":4,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2202|Mirel|22:43:16|Guide.quest.objective|-559.6|-1348.9|697.1|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":0,"to":1,"required":5}
+2203|Mirel|22:43:16|Items.loot.skip|-559.6|-1348.9|697.1|{"why":"despawned_for_bot","entry":508709,"guid":4}
+2241|Mirel|22:43:28|Guide.step.hold|-537.4|-1357.5|698.6|{"step":153,"kind":"target_layer","held_ms":2024,"uncharged_ms":2024,"step_uncharged_ms":20013,"interact_charged_ms":2785}
+2243|Mirel|22:43:30|Guide.interact.use|-525.1|-1364.2|697.9|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-000000000D","gameobject":508709,"quest":0,"result":"report_use"}
+2244|Mirel|22:43:30|Items.loot.looted|-525.1|-1364.2|697.9|{"from":"gameobject","entry":508709,"guid":13,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2245|Mirel|22:43:30|Guide.quest.objective|-523.6|-1365.0|697.7|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":1,"to":2,"required":5}
+2246|Mirel|22:43:30|Items.loot.skip|-523.6|-1365.0|697.7|{"why":"despawned_for_bot","entry":508709,"guid":13}
+2267|Mirel|22:43:38|Guide.interact.use|-474.7|-1337.5|699.5|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-000000000C","gameobject":508709,"quest":0,"result":"report_use"}
+2268|Mirel|22:43:38|Items.loot.looted|-474.7|-1337.5|699.5|{"from":"gameobject","entry":508709,"guid":12,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2269|Mirel|22:43:38|Guide.quest.objective|-473.3|-1336.8|700.3|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":2,"to":3,"required":5}
+2270|Mirel|22:43:38|Items.loot.skip|-473.3|-1336.8|700.3|{"why":"despawned_for_bot","entry":508709,"guid":12}
+2281|Mirel|22:43:45|Guide.interact.use|-495.6|-1301.7|696.7|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-000000000B","gameobject":508709,"quest":0,"result":"report_use"}
+2282|Mirel|22:43:45|Items.loot.looted|-495.6|-1301.7|696.7|{"from":"gameobject","entry":508709,"guid":11,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2284|Mirel|22:43:45|Guide.quest.objective|-496.1|-1299.9|696.6|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":3,"to":4,"required":5}
+2285|Mirel|22:43:45|Items.loot.skip|-496.1|-1299.9|696.6|{"why":"despawned_for_bot","entry":508709,"guid":11}
+2350|Mirel|22:43:56|Guide.step.hold|-573.0|-1255.5|697.2|{"step":153,"kind":"target_layer","held_ms":4283,"uncharged_ms":4283,"step_uncharged_ms":24296,"interact_charged_ms":7071}
+2351|Mirel|22:43:56|Guide.interact.use|-573.0|-1255.5|697.2|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-0000000001","gameobject":508709,"quest":0,"result":"report_use"}
+2352|Mirel|22:43:56|Items.loot.looted|-573.0|-1255.5|697.2|{"from":"gameobject","entry":508709,"guid":1,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2353|Mirel|22:43:56|Guide.quest.objective|-573.0|-1255.5|697.2|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":4,"to":5,"required":5}
+2354|Mirel|22:43:56|Guide.quest.objectives_done|-573.0|-1255.5|697.2|{"step":153,"quest":86859}
+2355|Mirel|22:43:56|Guide.step.done|-573.0|-1255.5|697.2|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":153,"zygor_step":82,"ms":60935}
+2356|Mirel|22:43:56|Guide.step.bound|-573.0|-1255.5|697.2|{"step":154,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","quest":86860,"objective":2,"action":"kill","group_first":154,"group_end":156}
+2357|Mirel|22:43:56|Guide.cursor.skipped|-573.0|-1255.5|697.2|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","n":4,"now_at":157,"steps":278}
+2358|Mirel|22:43:56|Guide.step.open|-573.0|-1255.5|697.2|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":157,"zygor_step":84,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":153,"step_map":2694,"step_x":-380.0119934082031,"step_y":-1207.6700439453125}
+2396|Aldric|22:44:28|Guide.step.hold|-568.7|-1320.6|696.4|{"step":153,"kind":"target_layer","held_ms":81805,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+2414|Aldric|22:44:30|Guide.interact.use|-558.9|-1349.0|697.1|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-0000000004","gameobject":508709,"quest":0,"result":"report_use"}
+2415|Aldric|22:44:30|Items.loot.looted|-558.9|-1349.0|697.1|{"from":"gameobject","entry":508709,"guid":4,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2416|Aldric|22:44:31|Guide.quest.objective|-557.2|-1350.8|697.3|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":0,"to":1,"required":5}
+2417|Aldric|22:44:31|Items.loot.skip|-557.2|-1350.8|697.3|{"why":"despawned_for_bot","entry":508709,"guid":4}
+2420|Aldric|22:44:35|Guide.interact.use|-526.2|-1364.1|698.1|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-000000000D","gameobject":508709,"quest":0,"result":"report_use"}
+2421|Aldric|22:44:35|Items.loot.looted|-526.2|-1364.1|698.1|{"from":"gameobject","entry":508709,"guid":13,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2422|Aldric|22:44:35|Guide.quest.objective|-524.4|-1364.8|697.8|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":1,"to":2,"required":5}
+2423|Aldric|22:44:35|Items.loot.skip|-524.4|-1364.8|697.8|{"why":"despawned_for_bot","entry":508709,"guid":13}
+2487|Aldric|22:44:43|Guide.interact.use|-545.7|-1415.6|708.9|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-0000000006","gameobject":508709,"quest":0,"result":"report_use"}
+2488|Aldric|22:44:43|Items.loot.looted|-545.7|-1415.6|708.9|{"from":"gameobject","entry":508709,"guid":6,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2490|Aldric|22:44:43|Guide.quest.objective|-546.4|-1417.3|709.2|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":2,"to":3,"required":5}
+2491|Aldric|22:44:43|Items.loot.skip|-546.4|-1417.3|709.2|{"why":"despawned_for_bot","entry":508709,"guid":6}
+2519|Aldric|22:44:48|Guide.interact.use|-594.4|-1369.2|696.7|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-0000000005","gameobject":508709,"quest":0,"result":"report_use"}
+2520|Aldric|22:44:48|Items.loot.looted|-594.4|-1369.2|696.7|{"from":"gameobject","entry":508709,"guid":5,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2521|Aldric|22:44:48|Guide.quest.objective|-596.9|-1366.6|696.5|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":3,"to":4,"required":5}
+2566|Aldric|22:44:50|Guide.step.hold|-581.9|-1381.0|697.3|{"step":153,"kind":"target_layer","held_ms":1762,"uncharged_ms":1762,"step_uncharged_ms":1762,"interact_charged_ms":0}
+2567|Aldric|22:44:50|Items.loot.skip|-581.9|-1381.0|697.3|{"why":"despawned_for_bot","entry":508709,"guid":5}
+2625|Mirel|22:44:54|Travel.executor.walk_blocked|-618.7|-1226.9|725.9|{"trip_no":2,"hop":1,"signal":"stall","d2":239.43093872070312,"dst_x":-380.0119934082031,"dst_y":-1207.6700439453125,"dst_z":4436.4453125,"island_from_bot":"unloaded_edge","searched_from_bot":55884,"us_from_bot":109187,"aloft":false,"fly":true,"island_from_point":"unloaded_edge","searched_from_point":2079,"us_from_point":1907}
+2628|Mirel|22:44:54|Travel.executor.fly_blocked|-618.7|-1226.9|725.9|{"trip_no":2,"hop":1,"outcome":"refused","walk_blocked":"stall: the walk made no progress for 45 s (island from the bot unloaded_edge, from the point unloaded_edge)","d2":239.43093872070312,"dst_x":-380.0119934082031,"dst_y":-1207.6700439453125,"dst_z":4436.4453125,"mounted":true,"in_combat":false,"detail":"TryFlyTo did not launch (Travel.flight.leg result=refused names the check)"}
+2631|Mirel|22:44:54|Pool.park.parked|-618.7|-1226.9|725.9|{"kind":"stop","stop_kind":"route","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":157,"reason":"hop_failed","detail":"from map 2694 (-619, -1227, 726) to map 2694 (-380, -1208): walk hop 1/1 'walk' to (-380, -1208, 4436) made no progress for 45 s (3727 yd left, path)","quest_id":0,"attempts":1}
+2632|Mirel|22:44:54|Guide.step.failed|-618.7|-1226.9|725.9|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":157,"quest_id":0,"reason":"hop_failed","detail":"from map 2694 (-619, -1227, 726) to map 2694 (-380, -1208): walk hop 1/1 'walk' to (-380, -1208, 4436) made no progress for 45 s (3727 yd left, path)","then":"stop"}
+2735|Aldric|22:45:02|Guide.interact.use|-654.6|-1337.6|699.1|{"step":153,"entry":508709,"guid":"GameObject-0-1-2694-0-508709-0000000003","gameobject":508709,"quest":0,"result":"report_use"}
+2736|Aldric|22:45:02|Items.loot.looted|-654.6|-1337.6|699.1|{"from":"gameobject","entry":508709,"guid":3,"name":"Aln Mushroom","quest":86859,"item":238651,"via":"loot_view"}
+2737|Aldric|22:45:02|Guide.quest.objective|-656.3|-1336.7|699.3|{"step":153,"quest":86859,"objective":459611,"objective_type":1,"object":238651,"from":4,"to":5,"required":5}
+2738|Aldric|22:45:02|Guide.quest.objectives_done|-656.3|-1336.7|699.3|{"step":153,"quest":86859}
+2739|Aldric|22:45:02|Guide.step.done|-656.3|-1336.7|699.3|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":153,"zygor_step":82,"ms":126327}
+2740|Aldric|22:45:02|Guide.step.bound|-656.3|-1336.7|699.3|{"step":154,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","quest":86860,"objective":2,"action":"kill","group_first":154,"group_end":156}
+2741|Aldric|22:45:02|Guide.cursor.skipped|-656.3|-1336.7|699.3|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","n":4,"now_at":157,"steps":278}
+2742|Aldric|22:45:02|Guide.step.open|-656.3|-1336.7|699.3|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":157,"zygor_step":84,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":153,"step_map":2694,"step_x":-380.0119934082031,"step_y":-1207.6700439453125}
