@@ -1,0 +1,24 @@
+# Two ungrouped bots on the Eversong Woods (Full Zone) guide: one on guide step 242, one on guide step 272.
+
+bot Lumenhald human male paladin retribution
+  level 81
+  gear provision dps normal
+  goal questing
+  at 0 6607.76 -4422.07 91.05
+  .bots quest Lumenhald reward 86621
+  .bots quest Lumenhald remove 86623
+  .bots quest Lumenhald remove 86624
+  .bots guide stage Lumenhald 242 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
+
+bot Aldreth human female mage frost
+  level 81
+  gear provision dps normal
+  goal questing
+  at 0 6607.76 -4422.07 91.05
+  .bots quest Aldreth reward 86621
+  .bots quest Aldreth reward 86623
+  .bots quest Aldreth reward 86624
+  .bots quest Aldreth reward 90907
+  .bots quest Aldreth reward 86622
+  .bots quest Aldreth remove 86626
+  .bots guide stage Aldreth 272 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
