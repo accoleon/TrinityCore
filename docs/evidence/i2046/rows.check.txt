@@ -1,0 +1,12 @@
+PASS  2  db  3 == 3  SELECT COUNT(*) FROM updates WHERE name LIKE '2026\_12\_25\_
+PASS  4  db  9 == 9  SELECT COUNT(DISTINCT id) FROM creature WHERE id IN (236168,
+PASS  5  db  8 == 8  SELECT COUNT(*) FROM creature_template WHERE entry IN (23616
+PASS  6  db  9 == 9  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  8  db  9 == 9  SELECT COUNT(*) FROM creature WHERE id IN (236602,236659,236
+PASS  9  db  5 == 5  SELECT COUNT(*) FROM gameobject WHERE id IN (568036,568842,5
+PASS  11  db  11 == 11  SELECT COUNT(DISTINCT GossipOptionID) FROM gossip_menu_optio
+PASS  12  db  17 == 17  SELECT COUNT(DISTINCT action_param1) FROM smart_scripts WHER
+PASS  13  db  2 == 2  SELECT COUNT(*) FROM creature_queststarter WHERE (id, quest)
+PASS  14  db  2 == 2  SELECT COUNT(*) FROM areatrigger a JOIN areatrigger_create_p
+PASS  15  db  2 == 2  SELECT COUNT(*) FROM quest_objectives_completion_effect WHER
+check: 11 passed, 0 failed

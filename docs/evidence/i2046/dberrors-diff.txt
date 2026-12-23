@@ -1,0 +1,14 @@
+< [aggregated] quest_relation_creature: 111 occurrence(s), 111 distinct, samples: Table `creature_queststarter` has creature entry (23904) for quest 11242, but npcflag does not include UNIT_NPC_FLAG_QUESTGIVER | Table `creature_qu
+> [aggregated] quest_relation_creature: 115 occurrence(s), 115 distinct, samples: Table `creature_queststarter` has creature entry (23904) for quest 11242, but npcflag does not include UNIT_NPC_FLAG_QUESTGIVER | Table `creature_qu
+< [ERROR]: [1213] Deadlock found when trying to get lock; try restarting transaction
+> SmartAIMgr: Entry 236140 SourceType 0 Event 100 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 236140 (SpellId: 1250237 effect: 0)
+> SmartAIMgr: Entry 236659 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 252125 (SpellId: 1235138 effect: 1)
+> SmartAIMgr: Entry 240216 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 240934 (SpellId: 1226771 effect: 0)
+> SmartAIMgr: Entry 245646 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 245643 (SpellId: 1239056 effect: 0)
+> SmartAIMgr: Entry 245664 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 245672 (SpellId: 1239102 effect: 0)
+> SmartAIMgr: Entry 252208 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 245872 (SpellId: 1239635 effect: 0)
+> SmartAIMgr: Entry 252208 SourceType 0 Event 2 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 252204 (SpellId: 1255269 effect: 0)
+< SQL(p): INSERT INTO character_player_data_element (characterGuid, playerDataElementCharacterId, floatValue, int64Value) VALUES (72, 142, NULL, 15)
+< SQL(p): INSERT INTO character_player_data_element (characterGuid, playerDataElementCharacterId, floatValue, int64Value) VALUES (72, 289, NULL, 10)
+< Table 'gameobject_loot_template': 5715 reference(s) by Gameobject to 4781 distinct loot id(s) that do not exist (sample ids: 55, 799, 2216, 2882, 3215)
+> Table 'gameobject_loot_template': 5713 reference(s) by Gameobject to 4779 distinct loot id(s) that do not exist (sample ids: 55, 799, 2216, 2882, 3215)
