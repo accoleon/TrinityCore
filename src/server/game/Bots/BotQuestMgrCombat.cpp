@@ -400,8 +400,42 @@ uint32 BotQuestMgr::TargetHintKey(State& state, BotGuideStep const* step) const
     return first;
 }
 
+void BotQuestMgr::BuildGoalHints(State& state) const
+{
+    GoalWork const& work = *state.Goal;
+    BotTargetHints& hints = state.LayerHints;
+    hints = BotTargetHints();
+    hints.Step = work.Key;
+    hints.Entries = work.Entries;
+    if (work.Point)
+    {
+        hints.ObjectiveLeg = true;
+        hints.GrabAndGo = true;
+        hints.HasPoint = true;
+        hints.X = work.Point->GetPositionX();
+        hints.Y = work.Point->GetPositionY();
+        hints.Z = work.Point->GetPositionZ();
+    }
+    else if (work.Grind)
+    {
+        hints.Grinding = true;
+        hints.GrindX = work.Grind->GetPositionX();
+        hints.GrindY = work.Grind->GetPositionY();
+        hints.GrindRadius = std::max(10.0f, sBotConfig->Questing.GrindRadius);
+    }
+    hints.HasHeading = state.HasMoveTarget || hints.HasPoint;
+    hints.HeadingX = state.HasMoveTarget ? state.MoveX : hints.X;
+    hints.HeadingY = state.HasMoveTarget ? state.MoveY : hints.Y;
+}
+
 void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const* step)
 {
+    if (state.Goal)
+    {
+        BuildGoalHints(state);
+        return;
+    }
+
     BotTargetHints& hints = state.LayerHints;
     uint32 const cursor = TargetHintKey(state, step);
     if (hints.Step != cursor)

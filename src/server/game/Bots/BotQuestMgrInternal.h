@@ -464,7 +464,8 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
     void Stop(char const* reason, std::string const& detail) override { _mgr.StopForRoute(_bot, _state, reason, detail); }
     bool FindExitObject(WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) override
     {
-        return _state.ExitObjectStep != _state.Step && _mgr.FindTeleportObjectExit(_bot, dest, exit, landing);
+        // the exit object is walked to and used by the guide step's tick, which a goal without a route does not run
+        return !_state.GoalTravelling && _state.ExitObjectStep != _state.Step && _mgr.FindTeleportObjectExit(_bot, dest, exit, landing);
     }
     void TakeExitObject(GameObject const* exit) override
     {

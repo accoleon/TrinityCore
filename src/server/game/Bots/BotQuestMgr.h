@@ -233,6 +233,31 @@ public:
     enum class CrossMapTravel : uint8 { Arrived, Travelling, Failed };
     CrossMapTravel TravelToMap(Player* bot, WorldLocation const& dest);
 
+    /// What a goal without a guide route (BotPreyMgr) works on: the target layer's hints, in place of a guide step's.
+    struct GoalWork
+    {
+        uint32 Key = 0;                     // the creatures the layer gave up on stay excluded until it changes
+        std::vector<uint32> Entries;        // the creatures the goal wants dead
+        Optional<Position> Point;           // the one thing to reach and use: nothing is pulled on the way
+        Optional<Position> Grind;           // no thing to reach: ordinary enemies around this point are fought
+    };
+
+    /// The quest tick's layers for a goal without a guide route, in the quest tick's order: rest, jump and hazard holds, the
+    /// action throttle (\a nextActionMs: when the next call is due), a cast under way, the retreat, the fights, the loot. Drops a guide
+    /// route a former goal left. True when a layer owns the tick; the goal acts on false only.
+    bool UpdateGoalLayers(Player* bot, GoalWork const& work, uint32* nextActionMs);
+    /// The way to \a dest for such a goal, on this map or another: a routed trip, then the last yards walked. Call it every
+    /// action tick until it stops returning Travelling. A trip that cannot be made returns Failed and never stops the bot.
+    CrossMapTravel GoalTravel(Player* bot, WorldLocation const& dest, float arrivalYd, std::string& failure);
+    /// Drops the goal's trip.
+    void StopGoalTravel(Player* bot, char const* why);
+    /// Walks to a point near the bot, never flies. True once within \a arrivalYd of it, on its floor.
+    bool GoalWalk(Player* bot, Position const& pos, float arrivalYd);
+    /// Rests in place until the bot is ready for combat with at least \a healthPct of its health. False when ready, or when it cannot rest here.
+    bool GoalRest(Player* bot, uint8 healthPct);
+    /// Takes \a questId off the quest log as a client's abandon does.
+    bool GoalDropQuest(Player* bot, uint32 questId, std::string const& why) { return AbandonLogQuest(bot, questId, why); }
+
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     /// \a endedBy: what the bot's open segment ends as (`logout` | `shutdown`).
     void StopBot(ObjectGuid guid, char const* endedBy = "logout");
@@ -1289,6 +1314,12 @@ private:
     /// by BotQuestMgrCombat.cpp.
     struct CombatState
     {
+        // Set while UpdateGoalLayers runs: what a goal without a guide route works on.
+        GoalWork const* Goal = nullptr;
+        // Set while GoalTravel runs: StopForRoute leaves its reason in GoalTravelFailure and stops nothing.
+        bool GoalTravelling = false;
+        std::string GoalTravelFailure;
+
         ObjectGuid AttackTarget;
         // The target layer's memory, the hints the step gives it, and the corpses its
         // kills left to loot (with the time each died).
@@ -2823,6 +2854,9 @@ private:
     /// Refresh the hints the layer reads (the step's kind, its hunt point, the heading,
     /// the sticky kills and the grind area); the objective entries are the step's own to set.
     void BuildTargetHints(Player* bot, State& state, BotGuideStep const* step);
+    void BuildGoalHints(State& state) const;
+    /// A cast under way holds the tick, and keeps the rest window that it belongs to open.
+    bool HoldForCast(Player* bot, State& state, uint32 now);
     /// The step takes one thing and leaves (the target layer's grab_and_go situation).
     bool IsGrabAndGoStep(State& state, BotGuideStep const& step);
 

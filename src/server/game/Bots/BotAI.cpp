@@ -569,6 +569,19 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
+    // The Prey goal owns its own hunts, from the Hunt Table to the turn-in; its clock is the quest controller's.
+    if (goal == BotGoal::Prey && !inInstance)
+    {
+        if (slowDue || EngagedThisTick(now) || (_preyNextActionMs && int32(now - _preyNextActionMs) >= 0))
+        {
+            BotCastSiteScope const castSite(BotCastSite::Quest);
+            _preyNextActionMs = 0;
+            sBotPreyMgr->UpdateBot(me, &_preyNextActionMs);
+        }
+        StopFollow();
+        return;
+    }
+
     if (goal == BotGoal::Questing || inInstance)
     {
         // The quest controller runs every tick in a fight (its target layer) or under a movement claim, on the slow

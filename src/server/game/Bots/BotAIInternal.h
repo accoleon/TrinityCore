@@ -35,6 +35,7 @@
 #include "BotPerf.h"
 #include "BotSteer.h"
 #include "BotArchaeologyMgr.h"
+#include "BotPreyMgr.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotDungeonMgr.h"

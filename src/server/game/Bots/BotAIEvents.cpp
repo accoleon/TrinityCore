@@ -147,6 +147,7 @@ void BotAI::NoteKill(Player* bot, Unit* attacker)
         return;
     ai->FillKill(ai->_evKill, bot, attacker);
     sBotQuestMgr->NoteBotKilled(bot, attacker);
+    sBotPreyMgr->NoteBotKilled(bot, attacker);
 }
 
 /// Spirit of Redemption absorbs a lethal hit and the death comes 15 s later from the aura ending, with no

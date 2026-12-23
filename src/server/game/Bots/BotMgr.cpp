@@ -123,6 +123,9 @@ namespace
         { "Archaeology",
             [](BotTeardownContext const& ctx) { sBotArchaeologyMgr->StopBot(ctx.Guid); },
             [](ObjectGuid guid, std::size_t& kept) { return sBotArchaeologyMgr->CountBotState(guid, kept); } },
+        { "Prey",
+            [](BotTeardownContext const& ctx) { sBotPreyMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotPreyMgr->CountBotState(guid, kept); } },
         { "Lfg",
             [](BotTeardownContext const& ctx) { sBotLfgMgr->StopBot(ctx.Guid, ctx.Shutdown); },
             [](ObjectGuid guid, std::size_t& kept) { return sBotLfgMgr->CountBotState(guid, kept); } },
@@ -274,6 +277,7 @@ char const* GetBotGoalName(BotGoal goal)
         case BotGoal::PvPing:     return "pvping";
         case BotGoal::Questing:   return "questing";
         case BotGoal::Archaeology: return "archaeology";
+        case BotGoal::Prey:       return "prey";
         case BotGoal::None:
         default:                  return "none";
     }
@@ -298,6 +302,8 @@ Optional<BotGoal> ParseBotGoal(std::string_view text)
         return BotGoal::Questing;
     if (goal == "archaeology" || goal == "arch")
         return BotGoal::Archaeology;
+    if (goal == "prey")
+        return BotGoal::Prey;
     return {};
 }
 
@@ -1466,7 +1472,7 @@ BotGoal BotMgr::GetStoredBotGoal(ObjectGuid guid)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
     stmt->setUInt64(0, guid.GetCounter());
     if (PreparedQueryResult result = BotPerf::Timed(BotPerf::Id::SyncBotLogin, [&] { return CharacterDatabase.Query(stmt); }))
-        if (uint8 const raw = (*result)[0].GetUInt8(); raw <= uint8(BotGoal::Archaeology))
+        if (uint8 const raw = (*result)[0].GetUInt8(); raw <= uint8(MAX_BOT_GOAL))
             return BotGoal(raw);
 
     CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid);
@@ -1585,7 +1591,7 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         uint8 const raw = (*result)[0].GetUInt8();
-        if (raw <= uint8(BotGoal::Archaeology))
+        if (raw <= uint8(MAX_BOT_GOAL))
         {
             std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
             _botGoals[guid] = BotGoal(raw);
@@ -1647,7 +1653,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.GuideKey = std::move(guideKey);
     cursor.Step = fields[1].GetUInt32();
     uint8 const rawGoal = fields[2].GetUInt8();
-    cursor.Goal = rawGoal <= uint8(BotGoal::Archaeology) ? BotGoal(rawGoal) : BotGoal::None;
+    cursor.Goal = rawGoal <= uint8(MAX_BOT_GOAL) ? BotGoal(rawGoal) : BotGoal::None;
     cursor.StepAttempts = fields[3].GetUInt8();
     cursor.FailStep = fields[5].IsNull() ? UINT32_MAX : fields[5].GetUInt32();
     cursor.StepPlayedS = fields[4].GetUInt32();

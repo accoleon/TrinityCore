@@ -45,6 +45,7 @@
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotPoolMgr.h"
+#include "BotPreyMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTargetMgr.h"

@@ -1492,6 +1492,62 @@ bool BotQuestMgr::TickHazards(QuestTick& tick)
     return false;
 }
 
+// A cast under way: the tick waits it out, and a rest window it belongs to stays held.
+bool BotQuestMgr::HoldForCast(Player* bot, State& state, uint32 now)
+{
+    if (!bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+
+    // The Recuperate cast itself is "casting" - it must keep the hold fresh,
+    // or the gate (which this return precedes) goes stale 750 ms into the rest.
+    // A `rest mana` window compares mana (100 without a pool), any other health.
+    float const restResource = state.RestLastMana
+        ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct();
+    // A `rest ready` window stays held while the bot is not ready, or still channels / sits
+    // (the rotation's cancel_channel rule needs `resting` true to stand it up).
+    bool const restHeld = state.RestReady
+        ? (!sBotRotationMgr->IsReadyForCombat(bot) || RestAuraUp(bot))
+        : restResource < state.RestLine;
+    if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat() && restHeld)
+    {
+        state.RestHeldMs = now;
+        return true;
+    }
+    state.RestExit = "casting";
+    return true;
+}
+
+// The quest tick's layers for a goal without a guide route: the stages that read no guide step, then the fight layer.
+bool BotQuestMgr::UpdateGoalLayers(Player* bot, GoalWork const& work, uint32* nextActionMs)
+{
+    uint32 const now = getMSTime();
+    State& state = StateFor(bot->GetGUID());
+    if (state.Route)
+    {
+        if (state.CursorDirty)
+            SaveRouteCursor(bot, state);
+        state.Route = nullptr;
+        state.Step = 0;
+        state.Started = false;      // a return to questing resumes the saved cursor
+        state.HasMoveTarget = false;
+    }
+
+    QuestTick tick{ bot, state, now, nextActionMs };
+    if (TickTeleportAndTrace(tick) || TickForcedRest(tick) || TickTripClockAndAlive(tick) || TickMovieOrFlight(tick)
+        || TickThrottle(tick) || TickHazards(tick) || HoldForCast(bot, state, now))
+        return true;
+
+    state.RestExit = "goal action";
+    sBotTargetMgr->Sample(bot, state.Layer);
+    if (!state.Layer.Leaving && RetreatFromFight(bot, state))
+        return true;
+
+    state.Goal = &work;
+    bool const held = RunTargetLayer(bot, state, nullptr);
+    state.Goal = nullptr;
+    return held;
+}
+
 // A possessed unit, a held pull, a bobber, a cast in flight, the vendor's summon.
 bool BotQuestMgr::TickChannelHolds(QuestTick& tick)
 {
@@ -1520,26 +1576,8 @@ bool BotQuestMgr::TickChannelHolds(QuestTick& tick)
     // controller: a spell with the Movement interrupt flag - the hearthstone the
     // travel executor starts, and the guide's quest-item use - is cancelled the moment the caster starts moving, so the walk below
     // has to wait the cast out (at most 10 s for the hearthstone).
-    if (bot->HasUnitState(UNIT_STATE_CASTING))
-    {
-        // The Recuperate cast itself is "casting" - it must keep the hold fresh,
-        // or the gate (which this return precedes) goes stale 750 ms into the rest.
-        // A `rest mana` window compares mana (100 without a pool), any other health.
-        float const restResource = state.RestLastMana
-            ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct();
-        // A `rest ready` window stays held while the bot is not ready, or still channels / sits
-        // (the rotation's cancel_channel rule needs `resting` true to stand it up).
-        bool const restHeld = state.RestReady
-            ? (!sBotRotationMgr->IsReadyForCombat(bot) || RestAuraUp(bot))
-            : restResource < state.RestLine;
-        if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat() && restHeld)
-        {
-            state.RestHeldMs = now;
-            return true;
-        }
-        state.RestExit = "casting";
+    if (HoldForCast(bot, state, now))
         return true;
-    }
     // The critical vendor trip's yak summon owns the bot until its vendor is seated or the trip ends: the target
     // layer's approach lane and the step's travel and action, which dismount a walking bot, wait for it.
     if (sBotVendorMgr->IsSummoning(bot) && sBotVendorMgr->Update(bot))

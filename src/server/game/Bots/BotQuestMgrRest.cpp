@@ -452,3 +452,12 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
              : Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
     return true;
 }
+
+bool BotQuestMgr::GoalRest(Player* bot, uint8 healthPct)
+{
+    State& state = StateFor(bot->GetGUID());
+    if (bot->GetHealthPct() >= float(healthPct) && sBotRotationMgr->IsReadyForCombat(bot) && !RestAuraUp(bot))
+        return false;
+
+    return RestInPlace(bot, state, healthPct, /*mana*/ false, /*ready*/ bot->GetHealthPct() >= float(healthPct));
+}

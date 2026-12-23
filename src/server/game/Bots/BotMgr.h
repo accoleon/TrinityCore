@@ -57,8 +57,13 @@ enum class BotGoal : uint8
     // (`character_bot_goal.goal`) keep their meaning.
     Questing,
     // The Archaeology dig loop (travel, survey, dig, loot, solve).
-    Archaeology
+    Archaeology,
+    // Whole Prey hunts (BotPreyMgr): the Hunt Table, the zone, the crystal, the target, the turn-in, the next hunt.
+    Prey
 };
+
+/// The last value of `BotGoal`: a persisted goal above it is not a goal.
+constexpr BotGoal MAX_BOT_GOAL = BotGoal::Prey;
 
 /// Human-readable, lower-case name of a goal (e.g. "leveling"). Used by the
 /// `state goal` chat reply and the `.bots list` output.

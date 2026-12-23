@@ -4689,6 +4689,13 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     if (!bot || state.Halted)
         return;
 
+    if (state.GoalTravelling)
+    {
+        ClearTravelPlan(state);
+        state.GoalTravelFailure = Trinity::StringFormat("{}: {}", reason, detail);
+        return;
+    }
+
     ClearTravelPlan(state);
     CloseAttemptEvent(state, "route_stop", reason);
     StopCombat(bot, state);
@@ -5721,6 +5728,64 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     }
     TravelHost host(*this, bot, state);
     sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
+}
+
+BotQuestMgr::CrossMapTravel BotQuestMgr::GoalTravel(Player* bot, WorldLocation const& dest, float arrivalYd, std::string& failure)
+{
+    State& state = StateFor(bot->GetGUID());
+    state.GoalTravelling = true;
+    state.GoalTravelFailure.clear();
+    CrossMapTravel const result = [&]
+    {
+        if (state.Trip.Mode && (state.Trip.Dest.GetMapId() != dest.GetMapId() || state.Trip.Dest.GetExactDist2d(dest) > 1.0f))
+            StopGoalTravel(bot, "new_destination");
+
+        if (state.Trip.Mode && UpdateTravelPlan(bot, state) && state.GoalTravelFailure.empty())
+            return CrossMapTravel::Travelling;
+        if (!state.GoalTravelFailure.empty())
+            return CrossMapTravel::Failed;
+        if (bot->IsBeingTeleported() || !bot->m_taxi.empty() || bot->GetTransport())
+            return CrossMapTravel::Travelling;
+
+        if (bot->GetMapId() == dest.GetMapId() && bot->GetExactDist(dest) < ROUTED_TRIP_MIN_YD)
+            return MoveToArriving(bot, state, dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), arrivalYd, /*allowFly*/ false,
+                "goal", nullptr, BotArriveMetric::Horizontal) == BotMoveOutcome::Arrived ? CrossMapTravel::Arrived : CrossMapTravel::Travelling;
+        if (bot->GetMapId() == dest.GetMapId() && BotTravelMgr::InReach(bot, dest, arrivalYd))
+            return CrossMapTravel::Arrived;
+
+        BotRouterResult const r = PlanRoute(bot, state, dest);
+        if (!r.Found || r.Hops.empty())
+        {
+            state.GoalTravelFailure = Trinity::StringFormat("no_route: from map {} {} to map {} {}", bot->GetMapId(), bot->GetPosition().ToString(),
+                dest.GetMapId(), dest.GetPosition().ToString());
+            return CrossMapTravel::Failed;
+        }
+        // the once-per-step ways off a navmesh island are open again for each trip
+        state.IslandRecoverStep = UINT32_MAX;
+        TravelHost host(*this, bot, state);
+        sBotTravelMgr->StartTrip(bot, state.Trip, host, "goal", dest, 0, std::string(), false, r, /*forRoute*/ false);
+        return CrossMapTravel::Travelling;
+    }();
+    state.GoalTravelling = false;
+    failure = state.GoalTravelFailure;
+    return result;
+}
+
+void BotQuestMgr::StopGoalTravel(Player* bot, char const* why)
+{
+    State& state = StateFor(bot->GetGUID());
+    if (state.Trip.EvTripOpen || state.Trip.Mode)
+    {
+        CloseTripEvent(bot, state, "goal_ended", why);
+        ClearTravelPlan(state);
+    }
+    state.HasMoveTarget = false;
+}
+
+bool BotQuestMgr::GoalWalk(Player* bot, Position const& pos, float arrivalYd)
+{
+    return MoveToArriving(bot, StateFor(bot->GetGUID()), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), arrivalYd, /*allowFly*/ false,
+        "goal", nullptr, BotArriveMetric::Horizontal) == BotMoveOutcome::Arrived;
 }
 
 std::set<uint32> BotQuestMgr::RemainingRouteQuestIds(State const& state) const

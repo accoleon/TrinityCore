@@ -2360,6 +2360,8 @@ private:
     /// When the quest controller's next action is due (its own throttle, reported by `BotQuestMgr::UpdateBot`;
     /// 0: none pending), so the quest layer between slow ticks still acts on the controller's cadence.
     uint32 _questNextActionMs = 0;
+    /// The same for the Prey goal's controller.
+    uint32 _preyNextActionMs = 0;
     /// The goal reads (`GetBotGoal`, `ConsumeGoalChange`, `HoldsRouteInInstance`, the assist keys), refreshed on a
     /// slow tick and on any map or instance change.
     struct GoalReads
