@@ -2408,6 +2408,33 @@ namespace
     {
         return GetSaiCreditIndex().contains(entry);
     }
+
+    /// A spawned creature's SmartAI summons \a entry for a player who comes near it (an out of combat line of sight
+    /// event, or an event linked to one). A summon behind any other event does not count: a bot may never set it off.
+    /// Built once from the scripts and cached for the process lifetime.
+    bool SaiSummonsCreatureOnApproach(uint32 entry)
+    {
+        static std::unordered_set<uint32> const summoned = []
+        {
+            std::unordered_set<uint32> built;
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, []
+                {
+                    return WorldDatabase.Query("SELECT s.action_param1, s.entryorguid FROM smart_scripts s "
+                        "WHERE s.source_type = 0 AND s.action_type = 12 AND (s.event_type = 10 OR (s.event_type = 61 AND EXISTS "
+                        "(SELECT 1 FROM smart_scripts p WHERE p.source_type = 0 AND p.entryorguid = s.entryorguid "
+                        "AND p.link = s.id AND p.event_type = 10)))");
+                }))
+                do
+                {
+                    Field* fields = result->Fetch();
+                    int64 const source = fields[1].GetInt64();
+                    if (source < 0 ? sObjectMgr->GetCreatureData(ObjectGuid::LowType(-source)) != nullptr : CreatureEntryIsSpawned(uint32(source)))
+                        built.insert(fields[0].GetUInt32());
+                } while (result->NextRow());
+            return built;
+        }();
+        return summoned.contains(entry);
+    }
 }
 
 namespace BotQuestDetail
@@ -2799,6 +2826,7 @@ namespace BotQuestDetail
             return false;
 
         return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
+            && !SaiSummonsCreatureOnApproach(entry)            // The bot's arrival summons it
             && !SummoningTalkNpc(objective)                    // A talk of the same quest summons it
             && !GetSpellClickCreditIndex().contains(entry)     // A script-summoned creature the bot spell-clicks
             && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use casts a spell that credits it
