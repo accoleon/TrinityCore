@@ -1,0 +1,6 @@
+# Client state at the end of the client check of 86840 and 86841 (quest window open at Alonsus Faol).
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86840)}' 'results[0].a' == true
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86841)}' 'results[0].a' == true
+expect 'eval return {q=GetQuestID(),n=UnitName("npc")}' 'results[0].q' == 86842
+expect 'eval return {q=GetQuestID(),n=UnitName("npc")}' 'results[0].n' == 'Alonsus Faol'
+expect 'eval local r={} for i=1,#WTHX do local e=WTHX[i] if e[2]=="CHAT_MSG_MONSTER_SAY" then r[#r+1]=e[4]..": "..e[3]:sub(1,60) end end return r' '#' >= 1

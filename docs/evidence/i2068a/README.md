@@ -29,3 +29,17 @@ fabGYFqAbd4 (86840), IrgSGAlH_3k (86841), MUyoADEA8j0 (86842-86844, end cut), lk
 ## Seen on retail, not built
 Arator walks beside the player in 86841 and fights beside the player on map 2857. Tyrosus has two gossip options (texts 290553, 293577).
 Line 85654 ("I forgot that statue was here") is said between Uther's kit and Lena's stein.
+
+## Client check of 86840 and 86841
+Stage `arator-client.stage`, `arator-client.test` (run-test exit 0), `arator-client.check` (`arator-client-check.txt`, 5 passed), WTH replies
+`arator-client-wth.txt`, frames and logs in RAW-WINDOWS.md.
+- The Scourge is visible while 86840 is in progress, and no Scourge nameplate stands on a spawn point once it is rewarded. The bar reaches
+  100% as objective 462372 counts 23 of 23.
+- Every conversation of both quests prints its lines in the client under the speaker's name; the talking head shows the text, and its
+  portrait frames the speaker's body instead of the face (`UiCameraID` 0).
+- The Sanctum's floor is at 47.05 (stein, crystal, hammer) and 51.66 (book, healing kit). The relics lie on it; retail lays each on a stone
+  table, whose model is not known and which is not spawned. The server's height data agrees with the client at these spots.
+- Objective 459949 (241255) is sequenced after 466180 (254057), so the chapel door's areatrigger gives 254057 on the way out.
+- Lord Maxwell Tyrosus and Alonsus Faol offer 86842 without a prerequisite, so before 86841 as well as after it.
+- A self-bot's login does not keep the stage's guide: the route is set again with `.bots goal <bot> questing` and `.bots guide stage`.
+- The level 20 warrior's phase shift lists no phase and it takes no damage; the nearest Scourge spawn is 66 yd from it.

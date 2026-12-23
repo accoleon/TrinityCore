@@ -1,0 +1,6 @@
+# Client check of 86840 and 86841 (character Ilhpal).
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Ilhpal' AND r.quest IN (86840,86841)" == 2
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99475570 AND 99475572 AND ABS(position_z-47.05)<0.01" == 3
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99475573 AND 99475574 AND ABS(position_z-51.66)<0.01" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=12 AND entryorguid=99880010 AND action_param1=254057" == 1
+log DBErrors.log "2377(31|39)|26903|994020[789]|9947557|9988001[012]|98(2921|292[3-6]|4675|4833|4783|102[789]|103[01]|9835|9837)|254057" == 0

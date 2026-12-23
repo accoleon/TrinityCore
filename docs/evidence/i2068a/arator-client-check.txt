@@ -1,0 +1,6 @@
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99475570 
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99475573 
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE source_type=12 AND 
+PASS  6  log  0 == 0  2377(31|39)|26903|994020[789]|9947557|9988001[012]|98(2921|2
+check: 5 passed, 0 failed
