@@ -164,11 +164,11 @@ namespace
     /// pad's aura teleports within its 1 s period).
     constexpr uint32 NOWAY_ARRIVAL_WAIT_MS = 15000;
 
-    // Paid gossip interaction (CreditGossipObjective). The NPC is looked for
-    // around the objective step's own guide point, which is what makes the match
-    // specific: the guide's step is "talk to the homeless around this area", and a
-    // priced gossip option anywhere else on the map (towns have a few: pet healers,
-    // talent masters, the Darkmoon Faire) is not this quest's interaction.
+    // Paid gossip interaction (CreditGossipObjective). The NPC is one near the
+    // objective step's own guide point whose SmartAI credits an open objective: the
+    // guide's step is "talk to the homeless around this area", and a priced gossip
+    // option of another kind (towns have a few: pet healers, talent masters, the
+    // Darkmoon Faire) is not this quest's interaction.
     constexpr float BOT_PAID_GOSSIP_RANGE = 60.0f;
 
     // One paid attempt per this interval. The credit is a chance per attempt and
@@ -183,10 +183,9 @@ namespace
     // answer to it is still on its way (the Death Knight Initiate 28406 turns hostile and attacks 5 s after the duel pick).
     constexpr uint32 BOT_STEP_GOSSIP_ANSWER_MS = 7000;
 
-    // Give the step up after this many paid attempts that credited nothing: a
-    // priced option that is not the quest's interaction at all (a false match)
-    // must not spend the whole step budget in copper. A refused bribe is one
-    // attempt in five, so twelve leaves four clues far inside the budget.
+    // Give the step up after this many paid attempts that credited nothing: an
+    // interaction that never credits must not spend the whole step budget in
+    // copper. A paid gossip pick that credits starts the count again.
     constexpr uint32 BOT_PAID_GOSSIP_MAX_ATTEMPTS = 12;
 
     // GossipObjectiveCreature: hellos at the row's own objective creature are one per this interval, and the row stops
@@ -1457,15 +1456,26 @@ namespace
         return false;
     }
 
-    /// The nearest creature the bot can open a gossip window on that has a priced
-    /// option - the NPC a paid objective belongs to. The priced option itself is
-    /// re-read from the menu the bot is actually offered before it is selected, so
-    /// this search only has to be close enough; nullptr when none stands within
-    /// BOT_PAID_GOSSIP_RANGE.
-    Creature* FindPaidGossipNpc(Player* bot)
+    /// The creature nearest the bot that has a priced gossip option and whose SmartAI credits one of \a entries - the
+    /// NPC a paid objective belongs to. It stands within BOT_PAID_GOSSIP_RANGE (2d) of the step's point \a x, \a y; the
+    /// bot stands within that range of the point too, so the search around the bot is twice as wide. The priced option
+    /// itself is re-read from the menu the bot is actually offered before it is selected. nullptr when none.
+    Creature* FindPaidGossipNpc(Player* bot, std::vector<uint32> const& entries, float x, float y)
     {
         std::list<Creature*> creatures;
-        bot->GetCreatureListWithOptionsInGrid(creatures, BOT_PAID_GOSSIP_RANGE, FindCreatureOptions());
+        bot->GetCreatureListWithOptionsInGrid(creatures, 2.0f * BOT_PAID_GOSSIP_RANGE, FindCreatureOptions());
+
+        auto const& index = GetSaiCreditIndex();
+        auto const creditsEntry = [&](Creature const* creature)
+        {
+            for (uint32 const entry : entries)
+                if (auto const itr = index.find(entry); itr != index.end())
+                    for (auto const& [sourceType, entryOrGuid] : itr->second)
+                        if (sourceType == SMART_SCRIPT_TYPE_CREATURE
+                            && (entryOrGuid == int32(creature->GetEntry()) || entryOrGuid == -int32(creature->GetSpawnId())))
+                            return true;
+            return false;
+        };
 
         Creature* nearest = nullptr;
         float nearestDistance = 0.0f;
@@ -1473,7 +1483,8 @@ namespace
         {
             if (!creature->IsAlive() || !creature->IsGossip())
                 continue;
-            if (!CreatureHasPricedGossipOption(bot, creature))
+            if (creature->GetExactDist2d(x, y) > BOT_PAID_GOSSIP_RANGE || !creditsEntry(creature)
+                || !CreatureHasPricedGossipOption(bot, creature))
                 continue;
 
             float const distance = bot->GetDistance(creature);
@@ -4317,22 +4328,23 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     // Only for an objective the world cannot deliver by killing: a MONSTER row
     // whose creature entry has no spawn anywhere is a credit placeholder (see
     // GetSpawnlessMonsterObjectives).
-    if (GetSpawnlessMonsterObjectives(bot, step.QuestId).empty())
+    std::vector<uint32> const spawnless = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+    if (spawnless.empty())
         return false;
 
     // The paid interaction belongs to the step's own guide point, so wait for the
-    // step's own walk to get there first: that is what keeps the search below from
-    // matching a priced gossip option in some town on the other side of the map.
+    // step's own walk to bring the bot near it first. The walk from the point to an
+    // NPC and on to the next one stays within the same range.
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
-    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_PAID_GOSSIP_RANGE)
         return false;
 
-    Creature* npc = FindPaidGossipNpc(bot);
+    Creature* npc = FindPaidGossipNpc(bot, spawnless, x, y);
     if (!npc)
     {
-        BOT_QUEST_DIAG(bot, state, "no gossip NPC with a priced option within "
+        BOT_QUEST_DIAG(bot, state, "no crediting gossip NPC with a priced option within "
             + std::to_string(uint32(BOT_PAID_GOSSIP_RANGE)) + " yd of the objective point for quest "
             + std::to_string(step.QuestId));
         return false;
@@ -4412,9 +4424,12 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
             + ", " + std::to_string(cost) + " copper) and quest " + std::to_string(step.QuestId)
             + " credited nothing (attempt " + std::to_string(state.PaidGossipAttempts) + "/"
             + std::to_string(BOT_PAID_GOSSIP_MAX_ATTEMPTS) + ")");
+        InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "not_credited").Str("kind", "pay").Str("name", npc->GetName())
+            .UInt("copper", cost).UInt("total_from", before).UInt("total_to", before).Emit();
         return true;
     }
 
+    state.PaidGossipAttempts = 0;
     InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "paid").Str("kind", "pay").Str("name", npc->GetName())
         .UInt("copper", cost).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
     return true;
@@ -6992,6 +7007,15 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The row's own objective is a credit entry nothing spawns or gives a kill for: a priced gossip option credits it,
+        // and the quest's other such objectives with it, so it is paid for before the row's own count ends the row.
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1 && !bot->IsInCombat())
+            if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
+                if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex))
+                    if (own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && !CreatureEntryIsSpawned(uint32(own->ObjectID))
+                        && GetKillCreditCreatures(uint32(own->ObjectID)).empty() && CreditGossipObjective(bot, state, step))
+                        return;
 
         // The row's own objective (Zygor's 1-based `|q q/n`) is full while the quest's others are not: the row is done
         // (14382: "kill Captain Anson |q 14382/1" on one ship, then a second catapult to Captain Morris |q 14382/2 on the

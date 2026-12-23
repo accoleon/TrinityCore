@@ -2220,10 +2220,13 @@ private:
     /// the data's business; a bribe that credits nothing is retried, because the
     /// quest is explicitly a chance per attempt.
     ///
+    /// Only an NPC whose SmartAI credits one of the open objectives is paid, and both the
+    /// bot and the NPC stay near the step's guide point.
+    ///
     /// @return true while the bot is handling the objective (walking to the NPC, or
     /// crediting it), false when \a step's quest has no spawn-less MONSTER
-    /// objective, the bot is not at the step's guide point, or no gossip NPC with a
-    /// priced option stands there - so the caller carries on with the step.
+    /// objective, the bot is away from the step's guide point, or no such NPC with a
+    /// priced option stands near it - so the caller carries on with the step.
     bool CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step);
 
     /// An `objective` row whose own MONSTER objective names a friendly gossip creature that its own SmartAI credits
