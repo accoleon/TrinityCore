@@ -162,6 +162,8 @@ namespace BotRotationDsl
         G_RaidCooldownWindow,
         // Milliseconds to the next raid damage window of an engaged boss (BotRotationMgr::RaidDamageMs)
         G_RaidDamageMs, G_KeystoneStartMs,
+        // The bot's trinket that shields every member waits for a later raid damage window (BotRotationMgr::TrinketHeld)
+        G_TrinketHeld,
         // Milliseconds to the next heavy boss cast at the bot as its victim (BotRotationMgr::TankHitMs)
         G_TankHitMs, G_MagicTankHitMs,
         // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)

@@ -560,8 +560,8 @@ namespace BotDefensivePlan
             return fire;
         }
 
-        /// The windows of \a raid (in time order) the \a defensive answers, as bits: the most after the pull's first, of those the most no raid
-        /// cooldown answers, then the pull's first too, and of those the ones it is back from soonest.
+        /// The windows of \a raid (in time order) the \a defensive answers, as bits: the most after the pull's first, one with a shield on every
+        /// member counted half, of those the most no raid cooldown answers, then the pull's first too, and of those the ones it is back from soonest.
         uint64 RaidTurnsOf(std::vector<BurstWindow> const& raid, Defensive const& defensive, uint32 nowMs, uint32 leadMs)
         {
             struct Way { int32 Worth = 0; int64 BackMs = 0; uint64 Turns = 0; };
@@ -571,7 +571,7 @@ namespace BotDefensivePlan
                 std::vector<Way> longer;
                 for (Way const& way : ways)
                     if (std::optional<int64> const fire = EarliestFireMs(defensive, way.BackMs, Diff(raid[i].StartMs, nowMs), leadMs))
-                        longer.push_back({ way.Worth + (raid[i].First ? 1 : raid[i].Served ? 256 : 258), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
+                        longer.push_back({ way.Worth + (raid[i].First ? 1 : raid[i].Shielded ? 128 : raid[i].Served ? 256 : 258), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
                 for (Way const& way : longer)
                     if (std::none_of(ways.begin(), ways.end(), [&](Way const& other) { return other.Worth >= way.Worth && other.BackMs <= way.BackMs; }))
                     {
@@ -618,7 +618,11 @@ namespace BotDefensivePlan
             });
         };
         std::erase_if(windows, past);
-        std::erase_if(raid, past);
+        std::erase_if(raid, [&](BurstWindow const& window)
+        {
+            return !After(window.StartMs, nowMs) || std::any_of(defensives.begin(), defensives.end(), [&](Defensive const& defensive)
+                { return !defensive.MoreHealth && defensive.StandsUntilMs && !After(window.StartMs, defensive.StandsUntilMs); });
+        });
         std::vector<FightUse> uses;
         auto const fits = [&](Defensive const& defensive, BurstWindow const& window)
         {
@@ -654,13 +658,14 @@ namespace BotDefensivePlan
         std::erase_if(order, [](Defensive const& defensive) { return !defensive.RecoveryMs; });
 
         std::stable_sort(raid.begin(), raid.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
-        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs > b.RecoveryMs; });
+        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b)
+            { return a.MoreHealth != b.MoreHealth ? b.MoreHealth : a.RecoveryMs > b.RecoveryMs; });
         std::erase_if(raid, [&](BurstWindow const& window)
         {
             if (!form || !firstMs || window.StartMs != firstMs)
                 return false;
             for (auto defensive = order.rbegin(); defensive != order.rend(); ++defensive)
-                if (defensive->Share > 0.0f && placeRaid(*defensive, { window }))
+                if (defensive->Share > 0.0f && !defensive->MoreHealth && placeRaid(*defensive, { window }))
                     return true;
             return false;
         });
@@ -951,7 +956,7 @@ namespace BotDefensivePlan
             uint32 bestFireAt = 0;
             for (Defensive const& defensive : member->Defensives)
             {
-                if (defensive.StandsUntilMs && !After(need.LandMs, defensive.StandsUntilMs))
+                if (!defensive.MoreHealth && defensive.StandsUntilMs && !After(need.LandMs, defensive.StandsUntilMs))
                 {
                     need.OwnStanding = true;
                     best = nullptr;

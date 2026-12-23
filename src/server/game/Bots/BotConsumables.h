@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_CONSUMABLES_H
 
 #include "Define.h"
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -68,6 +69,16 @@ namespace BotConsumables
     /// range or sight. On Used, \a itemEntry and \a spellId name what was cast. Logs `Items.trinket.used` /
     /// `Items.trinket.failed` with the cast result.
     UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId);
+
+    /// An equipped trinket whose use shields every member of a party (Soulcoiler Ritual Vessel 1291894: five barriers, each takes half
+    /// of a hit): its spell, when it is ready and its cooldown.
+    struct PartyShield
+    {
+        uint32 Spell = 0;
+        uint32 ReadyInMs = 0;
+        uint32 RecoveryMs = 0;
+    };
+    std::optional<PartyShield> PartyShieldTrinket(Player const* bot);
 
     /// How many usable items of \a category \a bot carries (stack counts summed), walking the
     /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.

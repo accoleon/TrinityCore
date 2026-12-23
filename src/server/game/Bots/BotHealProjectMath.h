@@ -223,6 +223,20 @@ namespace BotHealProjectMath
         return hitPct > 0.0f && hitPct >= nowPct;
     }
 
+    /// A hit that kills a member from less than its full health is healed up to for this long before it lands.
+    constexpr uint32 OPEN_HIT_HEAL_MS = 8000;
+    /// The health at which a member meets such a hit.
+    constexpr float OPEN_HIT_HEALTH_PCT = 95.0f;
+
+    /// The health a heal choice ranks a member at \a nowPct by when a hit that nothing answers and that it only outlives near full
+    /// health lands on it in \a inMs: 40 at the most, the lower the less it has, unless \a projectedPct is lower.
+    inline float RankedBeforeOpenHit(float nowPct, float projectedPct, int64 inMs)
+    {
+        if (inMs <= 0 || inMs > int64(OPEN_HIT_HEAL_MS) || nowPct >= OPEN_HIT_HEALTH_PCT)
+            return projectedPct;
+        return std::min(projectedPct, 36.0f + 0.04f * nowPct);
+    }
+
     /// The projected loss over the look-ahead, % of the member's maximum health: the larger of the window's damage rate
     /// (already health applied) and the events due on the health scale - the physical events (\a physicalRawPct before
     /// absorbs: swings, bleeds) times their share, the others (casts, magic ticks) times theirs, plus the Stagger ticks

@@ -1049,6 +1049,9 @@ public:
     /// raid cooldown plan reads; the event is gone once its cast began), -1 with none pending. A window that lands in the
     /// pull's opening reads -1: the party meets it at full health with its personal defensives ready.
     int32 RaidDamageMs(Player* bot) const;
+    /// The gate `trinket_held`: the trinket of \a bot that shields every member is planned for a later raid damage window, which it would
+    /// not be back for (`BotCooldownBoard::PartyShields`).
+    bool TrinketHeld(Player* bot) const;
     /// Milliseconds until the next boss cast at \a bot as its victim lands with \a pct percent of its maximum health or more, before its
     /// absorbs, Stagger and passing reductions; -1 with none known.
     int32 TankHitMs(Player* bot, float pct, bool magic = false) const;

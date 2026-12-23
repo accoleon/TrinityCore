@@ -21,6 +21,7 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -65,7 +66,7 @@ namespace BotExternalPlan
 
     /// Why a need has no order yet: something cheaper answers the hit in time, its caster would die of it, the party meets the hit at full
     /// health and outlives it (the pull's first raid damage window), or every external that could is kept for a later raid damage window.
-    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept };
+    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept, Busy };
     char const* WaitName(Wait wait);
 
     /// One external a healer's rotation casts from its external rows.
@@ -246,6 +247,7 @@ namespace BotExternalPlan
         {
             ObjectGuid Member;
             bool Strikes = false;       // it fights with weapon strikes: an external that pacifies it comes last
+            bool Guarded = false;       // a shield of the whole party or more health of its own is planned there: it comes after the members with nothing
         };
         uint32 LandMs = 0;
         uint32 SchoolMask = 0;          // the schools of its hits
@@ -268,9 +270,12 @@ namespace BotExternalPlan
 
     /// The healers' externals over the raid damage windows still to come (\a turns): each external, the shortest cooldown first (it has the most uses to place), on the windows
     /// where a member has no defensive of its own, as many as its cooldown allows and of those the latest, when the healer has the least mana
-    /// left; one a member and window. A raid cooldown in a window does not replace one: it takes a small share. An external that hands the damage to its caster is not given in a window its caster has nothing for, and
+    /// left; one a member and window, and the windows where one has nothing at all before those of the `Open::Guarded`. A raid cooldown in a window does not replace one: it takes a small share. An external that hands the damage to its caster is not given in a window its caster has nothing for, and
     /// a heal to full is not planned. A member that strikes takes one that pacifies it after the others.
     std::vector<RaidUse> PlanRaidTurns(std::vector<Agent> const& agents, std::vector<RaidTurn> turns, uint32 nowMs, uint32 leadMs);
+
+    /// The members nothing is planned for in the first of \a turns, neither a defensive or a shield nor one of \a uses, and when it lands.
+    std::map<ObjectGuid, uint32> OpenAtNext(std::vector<RaidTurn> const& turns, std::vector<RaidUse> const& uses);
 
     /// The window \a bot's \a spell cast now would not be back for (its landing; 0: none).
     uint32 KeptForTurn(std::vector<RaidUse> const& uses, ObjectGuid bot, uint32 spell, uint32 nowMs);

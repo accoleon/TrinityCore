@@ -200,7 +200,8 @@ namespace
     }
 
     /// The raid damage windows of \a party still to come after the pull's first, each with the members but the tank that neither their
-    /// whole-fight plan nor a defensive or external standing through it answers.
+    /// whole-fight plan nor a defensive or external standing through it answers. One that only more health or the shield of a trinket
+    /// is planned for is `Guarded`.
     std::vector<BotExternalPlan::RaidTurn> RaidTurnsOf(BotInstanceController& controller, ObjectGuid party, std::vector<Player*> const& members, uint32 nowMs)
     {
         std::vector<BotExternalPlan::RaidTurn> out;
@@ -231,14 +232,24 @@ namespace
             std::vector<BotDefensivePlan::Defensive> const defensives = OwnDefensivesOf(member, WallSpellsOf(*program), nowMs);
             std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns->second, defensives, nowMs);
             uint32 standsMs = ExternalAuraEndMs(member, nowMs);
+            uint32 healthMs = 0;        // more health stands until then
             for (BotDefensivePlan::Defensive const& defensive : defensives)
-                if (defensive.StandsUntilMs && (!standsMs || BotExternalPlan::After(defensive.StandsUntilMs, standsMs)))
+                if (defensive.MoreHealth)
+                    healthMs = defensive.StandsUntilMs;
+                else if (defensive.StandsUntilMs && (!standsMs || BotExternalPlan::After(defensive.StandsUntilMs, standsMs)))
                     standsMs = defensive.StandsUntilMs;
             for (std::size_t i = 0; i < out.size(); ++i)
-                if ((!standsMs || BotExternalPlan::After(out[i].LandMs, standsMs))
-                    && std::none_of(fight.begin(), fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == out[i].LandMs; })
-                    && SpanDamageOn(member, *spans[i], nowMs) >= float(member->GetMaxHealth()))
-                    out[i].Members.push_back({ member->GetGUID(), BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee && !sBotRotationMgr->IsPartyHealer(member) });
+            {
+                if ((standsMs && !BotExternalPlan::After(out[i].LandMs, standsMs)) || SpanDamageOn(member, *spans[i], nowMs) < float(member->GetMaxHealth()))
+                    continue;
+                auto const use = std::find_if(fight.begin(), fight.end(), [&](BotDefensivePlan::FightUse const& planned) { return planned.StartMs == out[i].LandMs; });
+                bool const moreHealth = use != fight.end() && std::any_of(defensives.begin(), defensives.end(),
+                    [&](BotDefensivePlan::Defensive const& defensive) { return defensive.Spell == use->Spell && defensive.MoreHealth; });
+                if (use != fight.end() && !moreHealth)
+                    continue;
+                out[i].Members.push_back({ member->GetGUID(), BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee && !sBotRotationMgr->IsPartyHealer(member),
+                    spans[i]->Shielded || moreHealth || (healthMs && !BotExternalPlan::After(out[i].LandMs, healthMs)) });
+            }
         }
         return out;
     }
@@ -479,8 +490,10 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                 if (agent.Party == groupGuid)
                     partyAgents.push_back(agent);
             std::vector<BotExternalPlan::RaidUse> raidUses;
+            std::vector<BotExternalPlan::RaidTurn> const raidTurns = RaidTurnsOf(controller, groupGuid, members, now);
             if (!partyAgents.empty())
-                raidUses = BotExternalPlan::PlanRaidTurns(partyAgents, RaidTurnsOf(controller, groupGuid, members, now), now, BOT_EXTERNAL_READY_LEAD_MS);
+                raidUses = BotExternalPlan::PlanRaidTurns(partyAgents, raidTurns, now, BOT_EXTERNAL_READY_LEAD_MS);
+            controller.CooldownBoard().OpenHits[groupGuid] = BotExternalPlan::OpenAtNext(raidTurns, raidUses);
             for (BotExternalPlan::Agent& agent : snapshot.Agents)
                 if (agent.Party == groupGuid)
                     for (BotExternalPlan::External& external : agent.Externals)
@@ -542,7 +555,9 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                                 member.WallReady = true;
                         }
                     member.AskedMs = board.AskedMs(member.Guid, now, config.AskHoldMs, &member.AskedBy);
-                    member.FirstHit = firstLandMs && !member.Tank && member.CrossMs && !BotExternalPlan::After(firstLandMs, member.CrossMs + BOT_EXTERNAL_FIRST_SLACK_MS);
+                    // A member an external row asked for that nothing is projected to kill waits for that window as well.
+                    member.FirstHit = firstLandMs && !member.Tank && (member.CrossMs ? !BotExternalPlan::After(firstLandMs, member.CrossMs + BOT_EXTERNAL_FIRST_SLACK_MS)
+                        : BotExternalPlan::After(firstLandMs, now));
                     for (BotExternalPlan::RaidUse const& use : raidUses)
                         if (use.Target == member.Guid && !BotExternalPlan::After(use.FireMs, now) && BotExternalPlan::After(use.LandMs, now))
                         {

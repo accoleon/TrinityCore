@@ -33,6 +33,21 @@ namespace BotDefensiveAura
             default: return spell;
         }
     }
+
+    /// The aura that gives its caster more health beside a defensive that takes nothing off a hit, and the talent it comes with.
+    struct HealthAura
+    {
+        uint32 Aura = 0;
+        uint32 Talent = 0;
+    };
+    inline constexpr HealthAura HealthOf(uint32 spell)
+    {
+        switch (spell)
+        {
+            case 198103: return { 381755, 1279819 };    // Earth Elemental, Primordial Bond
+            default: return { };
+        }
+    }
 }
 
 #endif

@@ -1424,3 +1424,41 @@ TEST_CASE("A projection that no longer holds gets no group cooldown order", "[bo
     CHECK(orders(800, false) == 0);
     CHECK(orders(800, true) == 1);
 }
+
+TEST_CASE("Sequence plan: a window most members have nothing in keeps its cooldown from two the members answer themselves", "[botcooldownplan]")
+{
+    using namespace BotCooldownPlan;
+    // Seven windows 40.1 s apart, one cooldown back after three minutes. The members answer all but the sixth themselves.
+    auto const servedOf = [](float sixth, uint32 readyInMs = 0)
+    {
+        std::vector<UpcomingWindow> windows;
+        for (uint32 turn = 1; turn < 8; ++turn)
+        {
+            UpcomingWindow window;
+            window.Key = turn;
+            window.Party = Guid(900);
+            window.StartMs = 100000 + turn * 40100;
+            window.EndMs = window.StartMs + 10000;
+            window.Weight = 2290000.0f;
+            window.Projected = 1140000.0f;
+            window.Cover = turn == 6 ? sixth : 0.5f;
+            window.Expected = turn > 1;
+            windows.push_back(window);
+        }
+        Agent agent;
+        agent.Bot = Guid(1);
+        agent.Name = "warrior";
+        agent.Party = Guid(900);
+        agent.Cooldowns.push_back({ 97462, readyInMs, 180000, 10000, true, true });
+        std::set<uint64> served;
+        for (PlanRow const& row : PlanSequence(windows, { agent }, 100000, 2000))
+            served.insert(row.WindowKey);
+        return served;
+    };
+    CHECK(servedOf(0.125f) == std::set<uint64>{ 1, 6 });
+    // with every window answered alike: the earliest, and again when it is back
+    CHECK(servedOf(0.5f) == std::set<uint64>{ 1, 6 });
+    // back only for the second window: that one and the seventh would be two, the sixth alone is worth more
+    CHECK(servedOf(0.125f, 70000) == std::set<uint64>{ 6 });
+    CHECK(servedOf(0.5f, 70000) == std::set<uint64>{ 2, 7 });
+}

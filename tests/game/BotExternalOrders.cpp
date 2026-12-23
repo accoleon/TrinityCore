@@ -528,3 +528,55 @@ TEST_CASE("Raid damage windows: the pull's first one and a kept external", "[Bot
     REQUIRE(orders.size() == 1);
     CHECK(orders[0].Spell == Protection);
 }
+
+TEST_CASE("Raid damage windows: a member with nothing goes before one behind a shield of the whole party", "[BotExternalOrders]")
+{
+    auto const guarded = [](uint32 inMs, std::vector<ObjectGuid> const& members)
+    {
+        RaidTurn turn = TurnAt(inMs, members);
+        for (RaidTurn::Open& member : turn.Members)
+            member.Guarded = true;
+        return turn;
+    };
+    std::vector<Agent> const agents = { PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) };
+    // the latest windows are shielded: the two between them get it
+    std::vector<RaidUse> const uses = PlanRaidTurns(agents, { guarded(40000, { Hurt }), TurnAt(80000, { Hurt }), guarded(160000, { Hurt }), TurnAt(200000, { Hurt }), guarded(240000, { Hurt }) }, Now, 500);
+    REQUIRE(uses.size() == 2);
+    CHECK(uses[0].LandMs == Now + 80000);
+    CHECK(uses[1].LandMs == Now + 200000);
+    // with nothing else to answer the shielded one gets it, also from a caster behind the same shield
+    CHECK(PlanRaidTurns(agents, { guarded(40000, { Paladin, Hurt }) }, Now, 500).size() == 1);
+    // the guarded use keeps the cooldown from the open one
+    CHECK(PlanRaidTurns(agents, { guarded(40000, { Hurt }), TurnAt(80000, { Hurt }) }, Now, 500).size() == 1);
+}
+
+TEST_CASE("Raid damage windows: the members nothing is planned for in the next one", "[BotExternalOrders]")
+{
+    RaidTurn next = TurnAt(40000, { Paladin, Hurt, Other });
+    next.Members[0].Guarded = true;
+    std::map<ObjectGuid, uint32> const open = OpenAtNext({ TurnAt(80000, { Paladin }), next }, { { Paladin, Protection, Hurt, Now + 40000, 240000, Now + 38500 } });
+    REQUIRE(open.size() == 1);
+    CHECK(open.at(Other) == Now + 40000);
+    CHECK(OpenAtNext({}, {}).empty());
+}
+
+TEST_CASE("External orders: a healer busy with another order keeps its external for its own turn", "[botexternal]")
+{
+    std::vector<External> const externals = { ReadyExternal(Sacrifice, 120000, { { Hurt, 24.0f, true, false } }) };
+    auto const busy = [&](uint32 inMs)
+    {
+        Fight fight;
+        Order dispel;
+        dispel.Kind = BotOrder::OrderKind::Dispel;
+        dispel.Party = Party;
+        dispel.Bot = Paladin;
+        dispel.Target = Other;
+        dispel.Spell = 4987;
+        fight.Orders.Issue(std::move(dispel), Now);
+        CHECK(fight.Tick(With({ Falling(Hurt, inMs, -8.0f) }, externals)).empty());
+        return std::pair(fight.Needs[0].Why, fight.Needs[0].NoCandidate);
+    };
+    CHECK(busy(5000) == std::pair(Wait::Busy, false));
+    // the member falls now: the row's own cast may answer it
+    CHECK(busy(1000).second);
+}

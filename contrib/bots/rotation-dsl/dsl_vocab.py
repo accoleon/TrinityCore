@@ -390,6 +390,7 @@ GATES.update({
     "group_cooldown_members":      ("int",  0),   # Bot.Timeline.GroupCooldownMembers (99 with the key off)
     # Milliseconds until the engaged boss's next raid damage window lands; -1: none pending, or it lands in the pull's first 20 s
     "raid_damage_ms":              ("int", 0),
+    "trinket_held":                ("bool", 0),   # the bot's trinket that shields every member is planned for a later raid damage window it would not be back for
     # ms until the next boss cast at the bot as its victim lands with N % of its maximum health or more (before its own absorbs,
     # Stagger and reductions), over the boss's pending events and declared casts; -1 with none known
     "tank_hit_ms":                 ("int", 1),

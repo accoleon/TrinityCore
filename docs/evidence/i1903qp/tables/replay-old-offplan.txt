@@ -1,0 +1,103 @@
+qf_bb#5
+  Holy  1:Vessel 2:Bubble 3:DivProt+Rally 4:Vessel+AM 5:(dead) 6:(dead) 7:(dead) 8:(dead)
+  Elem  1:Vessel 2:Astral[DIED hp66 leaves+11%] 3:EarthEle+Sac+Rally 4:Vessel+AM 5:(dead) 6:(dead) 7:(dead) 8:(dead)
+  Arms  1:Vessel 2:DbtS 3:Rally 4:Vessel+AM 5:DbtS 6:(dead) 7:(dead) 8:(dead)
+  Subt  1:Vessel 2:Feint 3:Feint+Rally 4:Vessel+Feint+AM 5:Feint 6:(dead) 7:(dead) 8:(dead)
+qf_ba#6
+  Holy  1:Vessel+DivProt 2:Bubble+AM 3:DivProt+Rally 4:Vessel 5:DivProt 6:- 7:Vessel+DivProt+AM
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Sac+Rally 4:Vessel 5:Astral 6:- 7:Vessel+Sac+AM
+  Arms  1:Vessel 2:DbtS+AM 3:Rally 4:Vessel 5:DbtS 6:- 7:Vessel+BoP+AM
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:- 6:Feint 7:Vessel+Feint+AM
+qf_bd#7
+  Holy  1:Vessel 2:DivProt+AM 3:Rally+Bubble 4:Vessel+DivProt 5:- 6:(dead)
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally+Sac[DIED hp92 leaves+45%] 4:Vessel 5:Astral 6:-
+  Arms  1:Vessel 2:DbtS+AM 3:Rally 4:Vessel 5:DbtS 6:-
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:Feint
+qf_bc#8
+  Holy  1:Vessel+DivProt 2:Bubble+AM 3:DivProt+Rally 4:Vessel 5:- 6:- 7:Vessel+DivProt+AM
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Sac+Rally 4:Vessel 5:Astral 6:- 7:Vessel+Sac+AM
+  Arms  1:Vessel 2:DbtS+AM 3:Rally 4:Vessel 5:DbtS 6:- 7:Vessel+BoP+AM
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:Feint 7:Vessel+Feint+AM
+qf_bd#9
+  Holy  1:Vessel+DivProt 2:Bubble+AM 3:Rally 4:Vessel[DIED hp100 leaves+54%]
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally 4:Vessel
+  Arms  1:Vessel 2:DbtS+AM 3:Rally 4:Vessel
+  Subt  1:Vessel+Feint 2:(dead) 3:(dead) 4:(dead)
+qf_bb#10
+  Holy  1:Vessel 2:DivProt+AM 3:Rally 4:Vessel+DivProt 5:Bubble 6:DivProt 7:Vessel+BoP+AM 8:DivProt+Rally
+  Elem  1:Vessel 2:AM+Astral 3:Rally 4:Vessel 5:Astral 6:Sac 7:Vessel+AM 8:EarthEle+Rally
+  Arms  1:Vessel 2:AM+DbtS 3:Rally 4:Vessel 5:DbtS 6:- 7:Vessel+AM 8:Rally+DbtS
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:Feint 7:Vessel+Feint+AM 8:Feint+Rally
+po_bb#7
+  Holy  1:Vessel 2:Bubble 3:AM 4:Vessel+DivProt 5:- 6:DivProt 7:Vessel+BoP+Rally
+  Elem  1:Vessel 2:Astral 3:AM 4:Vessel 5:Astral 6:Sac[DIED hp92 leaves+28%] 7:Vessel+Rally[DIED hp100 leaves+61%]
+  Arms  1:Vessel 2:DbtS 3:AM 4:Vessel 5:DbtS 6:- 7:Vessel+Rally
+  Subt  1:Vessel+Feint 2:Feint 3:Feint+AM 4:Vessel+Feint 5:Feint 6:Feint 7:Vessel+Feint+Rally
+po_bd#8
+  Holy  1:Vessel[DIED hp44 leaves-2%]
+  Elem  1:Vessel
+  Arms  1:Vessel
+  Subt  1:Vessel
+po_bc#9
+  Holy  1:Vessel 2:DivProt+AM 3:Rally 4:Vessel+Bubble[DIED hp100 leaves+100%] 5:- 6:- 7:(dead) 8:(dead)
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally 4:Vessel+Sac[DIED hp100 leaves+68%] 5:(dead) 6:(dead) 7:(dead) 8:(dead)
+  Arms  1:Vessel 2:AM 3:DbtS+Rally 4:Vessel 5:- 6:(dead) 7:(dead) 8:(dead)
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:(dead) 7:(dead) 8:(dead)
+po_bd#10
+  Holy  1:Vessel 2:Rally
+  Elem  1:Vessel 2:Astral+Rally
+  Arms  1:Vessel 2:DbtS+Rally
+  Subt  1:Vessel+Feint 2:Feint+Rally
+po_ba#11
+  Holy  1:Vessel+DivProt 2:Bubble 3:- 4:Vessel+AM 5:DivProt 6:(dead)
+  Elem  1:Vessel 2:Astral 3:- 4:Vessel+AM 5:Astral 6:Rally
+  Arms  1:Vessel 2:DbtS 3:- 4:Vessel+AM 5:DbtS 6:Rally
+  Subt  1:Vessel+Feint 2:Feint 3:Feint 4:Vessel+Feint+AM 5:Feint 6:(dead)
+po_bd#13
+  Holy  1:Vessel
+  Elem  1:Vessel
+  Arms  1:Vessel
+  Subt  1:Vessel+Feint
+po_ba#14
+  Holy  1:Vessel+DivProt 2:AM 3:(dead)
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally
+  Arms  1:Vessel 2:DbtS+AM 3:Rally
+  Subt  1:Vessel+Feint 2:(dead) 3:(dead)
+po_bc#15
+  Holy  1:Vessel+DivProt 2:Bubble+AM 3:Rally 4:Vessel 5:- 6:-
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally 4:(dead) 5:(dead) 6:(dead)
+  Arms  1:Vessel 2:DbtS+AM 3:Rally 4:Vessel 5:DbtS 6:-
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:-[DIED hp100 leaves-5%]
+no_ba#5
+  Holy  1:Vessel 2:Bubble+AM 3:DivProt+Rally 4:Vessel 5:- 6:- 7:Vessel+DivProt+AM
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally 4:Vessel 5:Astral 6:- 7:Vessel+BoP+AM
+  Arms  1:Vessel 2:Sac+AM 3:DbtS+Rally 4:Vessel 5:- 6:DbtS 7:Vessel+AM[DIED hp54 leaves+15%]
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:Feint 7:Vessel+Feint+AM
+no_bb#6
+  Holy  1:Vessel+DivProt 2:Rally 3:AM 4:Vessel 5:DivProt 6:-[DIED hp62 leaves-29%] 7:Vessel+Bubble+Rally
+  Elem  1:Vessel 2:Astral+Rally 3:EarthEle+AM 4:Vessel 5:Astral 6:- 7:Vessel+BoP+Rally
+  Arms  1:Vessel 2:Rally 3:DbtS+AM 4:Vessel 5:Sac 6:DbtS[DIED hp72 leaves+15%] 7:Vessel+Rally
+  Subt  1:Vessel+Feint 2:Feint+Rally 3:Feint+AM 4:Vessel+Feint 5:Feint 6:Feint 7:(dead)
+no_bc#7
+  Holy  1:Vessel+DivProt 2:Bubble+Rally 3:AM 4:Vessel 5:DivProt 6:- 7:Vessel+DivProt+Rally
+  Elem  1:Vessel 2:Astral+Rally 3:EarthEle+AM 4:Vessel 5:Astral 6:-[DIED hp100 leaves+9%] 7:Vessel+Sac+Rally
+  Arms  1:Vessel 2:DbtS+Rally 3:AM 4:Vessel 5:DbtS 6:- 7:Vessel+BoP+Rally
+  Subt  1:Vessel+Feint 2:Feint+Rally 3:Feint+AM 4:Vessel+Feint 5:Feint 6:Feint 7:Vessel+Feint+Rally
+no_bd#8
+  Holy  1:Vessel+DivProt 2:AM 3:Rally 4:Vessel+DivProt 5:- 6:DivProt 7:(dead)
+  Elem  1:Vessel 2:Astral+AM 3:EarthEle+Rally 4:Vessel+Sac 5:Astral 6:-[DIED hp100 leaves+9%] 7:Vessel+BoP+AM
+  Arms  1:Vessel 2:AM 3:DbtS+Rally 4:Vessel 5:- 6:DbtS 7:Vessel+AM
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:Feint 7:(dead)
+no_bd#9
+  Holy  1:Vessel+DivProt 2:AM 3:Rally[DIED hp100 leaves+23%] 4:Vessel 5:DivProt 6:-[DIED hp100 leaves+9%]
+  Elem  1:Vessel 2:AM 3:EarthEle+Rally 4:Vessel+Astral 5:Sac 6:-[DIED hp90 leaves-1%]
+  Arms  1:Vessel 2:DbtS+AM 3:Rally 4:Vessel 5:DbtS 6:-
+  Subt  1:Vessel+Feint 2:Feint+AM 3:Feint+Rally 4:Vessel+Feint 5:Feint 6:Feint
+no_bd#14
+  Holy  1:Vessel+DivProt 2:Rally 3:AM 4:Vessel 5:DivProt 6:-
+  Elem  1:Vessel 2:Astral+Rally 3:AM 4:Vessel 5:Astral[DIED hp100 leaves+45%] 6:(dead)
+  Arms  1:Vessel 2:DbtS+Rally 3:AM 4:Vessel 5:DbtS 6:-
+  Subt  1:Vessel+Feint 2:Feint+Rally 3:Feint+AM 4:Vessel+Feint 5:Feint 6:Feint
+members alive at a bellow with nothing but Aura Mastery, of all, per bellow: recorded 1:12/80 2:29/70 3:23/65 4:16/62 5:29/56 6:28/48 7:7/29 8:0/4
+  replay 1:0/80 2:6/70 3:12/65 4:0/62 5:11/56 6:27/48 7:0/29 8:0/4
+the counted deaths 18: with cover 12, left with more than one tick (15%) at the recorded health 9; bare 56 of 414

@@ -777,7 +777,9 @@ namespace BotCooldownPlan
                 give(*choice.For, *choice.Holder, *choice.Spell, choice.FireMs);
             return true;
         };
-        // One window without a raid cooldown rather than two.
+        // What a window takes past the members' projected health.
+        auto const shortOf = [&](UpcomingWindow const& window) { return std::max(0.0f, -leaves(window)); };
+        // One window without a raid cooldown rather than two, unless it is worse than the two together.
         auto const trade = [&]
         {
             for (std::size_t first = 0; first < order.size(); ++first)
@@ -788,7 +790,7 @@ namespace BotCooldownPlan
                     if (a.Party != b.Party || hasRow(a) || hasRow(b) || overlapsHeld(a) || overlapsHeld(b))
                         continue;
                     for (std::size_t least = order.size(); least-- > 0;)
-                        if (order[least]->Party == a.Party && hasRow(*order[least]) && reassign({ &a, &b }, order[least]))
+                        if (order[least]->Party == a.Party && hasRow(*order[least]) && shortOf(*order[least]) <= shortOf(a) + shortOf(b) && reassign({ &a, &b }, order[least]))
                             return true;
                 }
             return false;

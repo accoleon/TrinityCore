@@ -372,6 +372,15 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
         defensive.Share = DefensiveShare(spell);
+        if (BotDefensiveAura::HealthAura const health = BotDefensiveAura::HealthOf(spell); health.Aura && member->HasSpell(health.Talent))
+            if (SpellInfo const* const more = sSpellMgr->GetSpellInfo(health.Aura, DIFFICULTY_NONE))
+                for (SpellEffectInfo const& effect : more->GetEffects())
+                    if (effect.IsAura(SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT) && effect.CalcValue() > 0)
+                    {
+                        // A hit takes the smaller share of the larger maximum.
+                        defensive.Share = float(effect.CalcValue()) / float(100 + effect.CalcValue());
+                        defensive.MoreHealth = true;
+                    }
         defensive.SpellHits = AnswersSpellHits(auraInfo ? auraInfo : info);
         if (Aura const* const aura = member->GetAura(BotDefensiveAura::Of(spell), member->GetGUID()))
             defensive.StandsUntilMs = nowMs + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);

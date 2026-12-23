@@ -173,6 +173,18 @@ TEST_CASE("A hit at random members kills the member it takes whole", "[BotHealPr
     CHECK_FALSE(NextHitKills(0.0f, 0.0f));
 }
 
+TEST_CASE("A member that a hit nothing answers would kill is healed up before it lands", "[BotHealProjectMath]")
+{
+    // the hurt one goes before a member projected at 60, the more hurt one first, a member about to fall before both
+    CHECK(RankedBeforeOpenHit(66.0f, 90.0f, 5000) < 60.0f);
+    CHECK(RankedBeforeOpenHit(44.0f, 90.0f, 5000) < RankedBeforeOpenHit(66.0f, 90.0f, 5000));
+    CHECK(RankedBeforeOpenHit(66.0f, 20.0f, 5000) == 20.0f);
+    // high enough already, too far ahead, landed
+    CHECK(RankedBeforeOpenHit(95.0f, 90.0f, 5000) == 90.0f);
+    CHECK(RankedBeforeOpenHit(66.0f, 90.0f, 9000) == 90.0f);
+    CHECK(RankedBeforeOpenHit(66.0f, 90.0f, 0) == 90.0f);
+}
+
 TEST_CASE("A cone strikes the units inside its angle", "[BotHealProjectMath]")
 {
     float const deg = 3.14159265f / 180.0f;

@@ -204,6 +204,7 @@ namespace BotDefensivePlan
         uint32 StandsUntilMs = 0;       // its aura stands on the member until then (0: not standing)
         float Share = 0.0f;             // the share of a party-wide hit its aura takes away
         bool SpellHits = true;          // its aura answers a spell aimed at the member (not only area hits or melee swings)
+        bool MoreHealth = false;        // it gives health and takes nothing off a hit (`Share`: what that is worth): another defensive goes beside it
     };
 
     /// One predicted hit on a member.
@@ -226,6 +227,7 @@ namespace BotDefensivePlan
         float Chance = 1.0f;            // that the fight still lasts then (`BotCooldownPlan::TurnChance`)
         bool Served = false;            // a raid window that a raid cooldown answers
         bool First = false;             // the pull's first raid window, met at full health
+        bool Shielded = false;          // a raid window that a shield on every member is planned for: a defensive of its own is worth less there
     };
 
     /// One use of the member's own defensives in its whole-fight plan.
@@ -239,10 +241,11 @@ namespace BotDefensivePlan
     };
 
     /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
-    /// defensive reaches has its own. The party's \a raid damage windows come before the bursts: they hit every member, a burst
+    /// defensive reaches has its own. One that only gives health (`Defensive::MoreHealth`) is placed on the raid windows the others leave,
+    /// and a raid window it stands over still takes another. The party's \a raid damage windows come before the bursts: they hit every member, a burst
     /// only the members the script draws. A defensive that lowers a party-wide hit (`Defensive::Share`) is placed on them from the
     /// first one on, the longest cooldown first, each time it is back: on as many as it can, of those on the ones no raid cooldown answers
-    /// (`BurstWindow::Served`: it takes a small share), and on the pull's first (`BurstWindow::First`) only where that costs no other. What is left is placed on the bursts, those that answer
+    /// (`BurstWindow::Served`: it takes a small share), a window every member is shielded in (`BurstWindow::Shielded`) for half of another, and on the pull's first (`BurstWindow::First`) only where that costs no other. What is left is placed on the bursts, those that answer
     /// an aimed spell (`Defensive::SpellHits`) before the others and the one that comes back soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
     /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
     /// Windows a little closer together than a cooldown share it too: a use on a raid window may be fired earlier, up to 5 s and as long as its

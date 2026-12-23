@@ -1767,6 +1767,13 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         randomHitPct = RandomHitPct(member, lookAheadMs) * std::clamp(shareOther, 0.0f, 1.0f);
         if (BotHealProjectMath::NextHitKills(nowPct, randomHitPct))
             projected = 0.0f;
+        // A raid damage window that nothing answers for the member: it is healed up before it lands.
+        if (scoredLookAhead && nowPct < BotHealProjectMath::OPEN_HIT_HEALTH_PCT)
+            if (Player const* const player = member->ToPlayer(); player && player->GetGroup())
+                if (BotControllerRef const controller = BotControllerRef::OfObject(player))
+                    if (auto const open = controller->CooldownBoard().OpenHits.find(player->GetGroup()->GetGUID()); open != controller->CooldownBoard().OpenHits.end())
+                        if (auto const hit = open->second.find(player->GetGUID()); hit != open->second.end())
+                            projected = BotHealProjectMath::RankedBeforeOpenHit(nowPct, projected, BotOrder::Diff(hit->second, GameTime::GetGameTimeMS()));
     }
 
     if (out)

@@ -1045,3 +1045,80 @@ TEST_CASE("Guards: a cooldown against magic goes on as many bursts of throws as 
     for (BotDefensivePlan::GuardUse const& guard : BotDefensivePlan::PlanGuards(bursts, { late }, Now, 1000))
         CHECK(guard.Use.StartMs >= Now + 61000);
 }
+
+TEST_CASE("Fight plan: more health goes on the raid windows the other defensives leave", "[botdefensive]")
+{
+    constexpr uint32 Shift = 108271, Elemental = 198103;
+    std::vector<BotDefensivePlan::BurstWindow> raid;
+    for (uint32 turn = 0; turn < 7; ++turn)
+        raid.push_back({ Now + 9000 + turn * 40100, Now + 19000 + turn * 40100, 1.0f, false, turn == 0 });
+    std::vector<BotDefensivePlan::Defensive> own = { { Shift, 0, 12000, 120000, 0, 0.4f }, { Elemental, 0, 30000, 180000, 0, 0.13f, true, true } };
+    auto const startsOf = [&](std::vector<BotDefensivePlan::BurstWindow> const& windows, uint32 spell)
+    {
+        std::vector<uint32> starts;
+        for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight({}, own, Now, 500, windows))
+            if (use.Spell == spell)
+                starts.push_back((use.StartMs - Now - 9000) / 40100 + 1);
+        return starts;
+    };
+    CHECK(startsOf(raid, Shift) == std::vector<uint32>{ 1, 4, 7 });
+    std::vector<uint32> const more = startsOf(raid, Elemental);
+    REQUIRE_FALSE(more.empty());
+    for (uint32 turn : more)
+        CHECK((turn != 1 && turn != 4 && turn != 7));
+
+    // the windows a trinket shields every member in come after the ones with nothing
+    std::vector<BotDefensivePlan::BurstWindow> shielded = raid;
+    shielded[1].Shielded = shielded[4].Shielded = true;
+    for (uint32 turn : startsOf(shielded, Elemental))
+        CHECK((turn == 3 || turn == 6));
+
+    // standing, it leaves the next window to another defensive; one that lowers the hit does not
+    own[1].StandsUntilMs = Now + 20000;
+    own[1].ReadyInMs = 170000;
+    CHECK(startsOf(raid, Shift).front() == 1);
+    own[1].MoreHealth = false;
+    CHECK(startsOf(raid, Shift).front() != 1);
+}
+
+TEST_CASE("Defensive orders: more health standing over the hit leaves room for the member's defensive", "[botdefensive]")
+{
+    BotDefensivePlan::Member member;
+    member.Guid = DpsA;
+    member.Party = Raid;
+    member.Defensives = { { 198103, 170000, 30000, 180000, Now + 20000, 0.13f, true, true }, { 108271, 0, 12000, 120000, 0, 0.4f } };
+    member.Hits = { { Boss, 1234681, Now + 1500, -20.0f } };
+    BotDefensivePlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    auto const ordered = [&]
+    {
+        BotOrder::Board board;
+        BotDefensivePlan::State state;
+        BotDefensivePlan::Lane lane{ board, state };
+        snapshot.Members = { member };
+        lane.Sweep(snapshot, {});
+        std::vector<BotOrder::Order> const orders = BotDefensivePlan::PlanDefensives(snapshot, lane, {});
+        return orders.empty() ? 0u : orders[0].Spell;
+    };
+    CHECK(ordered() == 108271);
+    member.Defensives[0].MoreHealth = false;
+    CHECK(ordered() == 0);
+}
+
+TEST_CASE("Guards: a trinket that shields every member goes on the raid windows where the most have nothing", "[botdefensive]")
+{
+    // Two of four members have nothing of their own at the second, third, fifth and sixth window, all have theirs at the others; two minutes less
+    // the time it may be used ahead.
+    std::vector<BotDefensivePlan::BurstWindow> windows;
+    for (uint32 turn : { 2, 3, 5, 6 })
+        windows.push_back({ Now + 9000 + (turn - 1) * 40100, Now + 19000 + (turn - 1) * 40100, turn == 2 || turn == 5 ? 0.75f : 0.5f });
+    BotDefensivePlan::GuardHolder const trinket{ Healer, { .Spell = 1291894, .RecoveryMs = 114500 } };
+    std::vector<BotDefensivePlan::GuardUse> const uses = BotDefensivePlan::PlanGuards(windows, { trinket }, Now, 2500);
+    REQUIRE(uses.size() == 2);
+    std::set<uint32> starts = { uses[0].Use.StartMs, uses[1].Use.StartMs };
+    CHECK(starts == std::set<uint32>{ windows[0].StartMs, windows[2].StartMs });
+    // held at the pull's first window, free from 8 s before its own
+    CHECK(BotDefensivePlan::GuardKept(uses, Healer, 1291894, Now + 1000, 8000));
+    CHECK_FALSE(BotDefensivePlan::GuardKept(uses, Healer, 1291894, windows[0].StartMs - 8000, 8000));
+}

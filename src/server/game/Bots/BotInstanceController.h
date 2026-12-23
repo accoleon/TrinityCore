@@ -257,6 +257,7 @@ struct BotCooldownBoard
         uint32 HitsMs = 0;
         bool First = false;             // `RaidTurns`: the pull's first raid damage window, still to land
         bool Served = false;            // `RaidTurns`: the sequence plan gives it a raid cooldown
+        bool Shielded = false;          // `RaidTurns`: a trinket that shields every member is planned for it (`PartyShields`)
     };
     /// Keyed by party: the upcoming raid damage windows of the last plan, for the personal defensives held for them
     /// (`defensive_held`), the defensive orders for their hits and the raid cooldowns held through a fresh window.
@@ -288,6 +289,12 @@ struct BotCooldownBoard
     };
     std::map<ObjectGuid, std::vector<BotDefensivePlan::GuardUse>> Guards;          // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, std::vector<GuardOrder>> GuardOrders;                     // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the raid damage windows the healers' trinkets that shield every member are planned for
+    /// (`BotConsumables::PartyShieldTrinket`), one used for a window kept until that has landed.
+    std::map<ObjectGuid, std::vector<BotDefensivePlan::GuardUse>> PartyShields;    // bot-state: owner BotCooldownBoard
+    /// Keyed by party, then by member: the first hit of the next raid damage window of the party that kills the member and that no
+    /// defensive, shield or external is planned for (game time).
+    std::map<ObjectGuid, std::map<ObjectGuid, uint32>> OpenHits;                   // bot-state: owner BotCooldownBoard
     /// Keyed by party: when the last throw of the burst under way has landed (game time; 0: none under way).
     std::map<ObjectGuid, uint32> BurstUntilMs;                                     // bot-state: owner BotCooldownBoard
     /// Keyed by party: the healing one living member receives a second, its own included (the party's learned healing, `BotGatherCapacity`).

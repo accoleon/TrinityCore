@@ -1273,6 +1273,8 @@ namespace BotRotationDsl
         // Milliseconds until the engaged boss's next raid damage window lands, -1 with none pending or in the pull's opening
         // (`BotRotationMgr::RaidDamageMs`).
         { "raid_damage_ms",          G_RaidDamageMs,         false },
+        // The bot's trinket that shields every member is planned for a later raid damage window (`BotRotationMgr::TrinketHeld`).
+        { "trinket_held",            G_TrinketHeld,          false },
         // Milliseconds until the next boss cast at the bot as its victim lands with N percent of its maximum health or more, before its
         // own absorbs, Stagger and reductions; -1 with none known (`BotRotationMgr::TankHitMs`).
         { "tank_hit_ms",             G_TankHitMs,            false, 1 },
@@ -3588,6 +3590,8 @@ namespace BotRotationDsl
                     return Value::Num(sBotRotationMgr->ReflectableCastMs(bot));
                 case G_RaidDamageMs:
                     return Value::Num(sBotRotationMgr->RaidDamageMs(bot));
+                case G_TrinketHeld:
+                    return Value::Num(sBotRotationMgr->TrinketHeld(bot) ? 1 : 0);
                 case G_ElemIncomingPct:
                     return Value::Num(element && element->Unit ? IncomingPctGate(bot, element->Unit, node, ctx, element) : 0);
                 // Yards to the rule's own target, 0 when it has none (`min_range`).

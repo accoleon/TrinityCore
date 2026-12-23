@@ -375,6 +375,28 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     return UseResult::Used;
 }
 
+std::optional<PartyShield> PartyShieldTrinket(Player const* bot)
+{
+    constexpr uint32 SPELL_SOULCOILER_RITUAL_VESSEL = 1291894;
+    for (uint8 slot : { uint8(EQUIPMENT_SLOT_TRINKET1), uint8(EQUIPMENT_SLOT_TRINKET2) })
+    {
+        Item const* const item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!item || item->IsBroken() || UseSpell(item->GetTemplate()) != SPELL_SOULCOILER_RITUAL_VESSEL)
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(SPELL_SOULCOILER_RITUAL_VESSEL, DIFFICULTY_NONE);
+        if (!info)
+            continue;
+        PartyShield shield{ info->Id, 0, std::max(info->RecoveryTime, info->CategoryRecoveryTime) };
+        for (ItemEffectEntry const* const effect : item->GetTemplate()->Effects)
+            if (effect && effect->SpellID == int32(info->Id))
+                shield.RecoveryMs = uint32(std::max({ int32(shield.RecoveryMs), int32(effect->CoolDownMSec), int32(effect->CategoryCoolDownMSec) }));
+        if (!bot->GetSpellHistory()->IsReady(info, item->GetEntry()))
+            shield.ReadyInMs = uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(bot->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+        return shield;
+    }
+    return std::nullopt;
+}
+
 UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId)
 {
     // A hunter's Auto Shot is an auto-repeat cast the whole fight; it does not hold the trinket.

@@ -51,6 +51,7 @@ namespace BotExternalPlan
             case Wait::Caster: return "caster_falls";
             case Wait::First:  return "first_window";
             case Wait::Kept:   return "kept_for_window";
+            case Wait::Busy:   return "caster_busy";
             default:           return "";
         }
     }
@@ -295,42 +296,55 @@ namespace BotExternalPlan
         {
             Agent const& agent = *item.Holder;
             External const& external = *item.Spell;
-            auto const memberFor = [&](std::size_t i) -> RaidTurn::Open const*
+            auto const memberFor = [&](std::size_t i, bool guarded) -> RaidTurn::Open const*
             {
                 RaidTurn const& turn = turns[i];
                 if (!(external.SchoolMask & turn.SchoolMask))
                     return nullptr;
-                if (external.Redirects && std::any_of(open[i].Members.begin(), open[i].Members.end(), [&](RaidTurn::Open const& member) { return member.Member == agent.Bot; }))
+                if (external.Redirects && std::any_of(open[i].Members.begin(), open[i].Members.end(), [&](RaidTurn::Open const& member) { return member.Member == agent.Bot && !member.Guarded; }))
                     return nullptr;
                 RaidTurn::Open const* best = nullptr;
                 for (RaidTurn::Open const& member : turn.Members)
                 {
-                    if (member.Member == agent.Bot && !external.SelfOk)
+                    if (member.Guarded != guarded || (member.Member == agent.Bot && !external.SelfOk))
                         continue;
                     if (!best || (external.Pacifies && best->Strikes && !member.Strikes))
                         best = &member;
                 }
                 return best;
             };
-            // From the last window back: every use at least the cooldown before the one after it, none before the external is ready.
-            std::optional<uint32> before;
-            for (std::size_t i = turns.size(); i--;)
-            {
-                uint32 const landMs = turns[i].LandMs;
-                if (!After(landMs, nowMs) || After(nowMs + external.ReadyInMs, After(landMs, nowMs + leadMs) ? landMs - leadMs : nowMs)
-                    || (before && Diff(*before, landMs) < int64(external.RecoveryMs)))
-                    continue;
-                RaidTurn::Open const* const member = memberFor(i);
-                if (!member)
-                    continue;
-                ObjectGuid const target = member->Member;
-                uses.push_back({ agent.Bot, external.Spell, target, landMs, external.RecoveryMs, landMs - RaidUseLeadMs });
-                std::erase_if(turns[i].Members, [&](RaidTurn::Open const& other) { return other.Member == target; });
-                before = landMs;
-            }
+            // From the last window back: every use at least the cooldown from its others, none before the external is ready.
+            std::vector<uint32> placed;
+            for (bool const guarded : { false, true })
+                for (std::size_t i = turns.size(); i--;)
+                {
+                    uint32 const landMs = turns[i].LandMs;
+                    if (!After(landMs, nowMs) || After(nowMs + external.ReadyInMs, After(landMs, nowMs + leadMs) ? landMs - leadMs : nowMs)
+                        || std::any_of(placed.begin(), placed.end(), [&](uint32 other) { return std::abs(Diff(other, landMs)) < int64(external.RecoveryMs); }))
+                        continue;
+                    RaidTurn::Open const* const member = memberFor(i, guarded);
+                    if (!member)
+                        continue;
+                    ObjectGuid const target = member->Member;
+                    uses.push_back({ agent.Bot, external.Spell, target, landMs, external.RecoveryMs, landMs - RaidUseLeadMs });
+                    std::erase_if(turns[i].Members, [&](RaidTurn::Open const& other) { return other.Member == target; });
+                    placed.push_back(landMs);
+                }
         }
         std::stable_sort(uses.begin(), uses.end(), [](RaidUse const& a, RaidUse const& b) { return After(b.FireMs, a.FireMs); });
         return uses;
+    }
+
+    std::map<ObjectGuid, uint32> OpenAtNext(std::vector<RaidTurn> const& turns, std::vector<RaidUse> const& uses)
+    {
+        std::map<ObjectGuid, uint32> open;
+        auto const next = std::min_element(turns.begin(), turns.end(), [](RaidTurn const& a, RaidTurn const& b) { return After(b.LandMs, a.LandMs); });
+        if (next == turns.end())
+            return open;
+        for (RaidTurn::Open const& member : next->Members)
+            if (!member.Guarded && std::none_of(uses.begin(), uses.end(), [&](RaidUse const& use) { return use.Target == member.Member && use.LandMs == next->LandMs; }))
+                open[member.Member] = next->LandMs;
+        return open;
     }
 
     uint32 KeptForTurn(std::vector<RaidUse> const& uses, ObjectGuid bot, uint32 spell, uint32 nowMs)
@@ -467,16 +481,22 @@ namespace BotExternalPlan
             struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
             bool casterFalls = false;
+            bool occupied = false;
             for (Agent const& agent : snapshot.Agents)
             {
                 if (agent.Party != need->Party || !agent.Alive || !agent.CanAct)
                     continue;
+                if (std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
+                    || std::find(agent.InReach.begin(), agent.InReach.end(), need->Target) == agent.InReach.end())
+                    continue;
+                // One that finishes another order first still has its external for the member.
                 if (std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
-                    || std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
                     || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::External))
+                {
+                    occupied |= std::any_of(agent.Externals.begin(), agent.Externals.end(), [&](External const& external)
+                        { return !external.ReadyInMs && (external.SelfOk || agent.Bot != need->Target) && (external.TankOk || !member->Tank); });
                     continue;
-                if (std::find(agent.InReach.begin(), agent.InReach.end(), need->Target) == agent.InReach.end())
-                    continue;
+                }
                 External const* best = nullptr;
                 bool bestAnswers = false;
                 for (External const& external : agent.Externals)
@@ -518,8 +538,8 @@ namespace BotExternalPlan
             }
             if (picks.empty())
             {
-                need->NoCandidate = !casterFalls && !kept;
-                need->Why = casterFalls ? Wait::Caster : kept ? Wait::Kept : Wait::None;
+                need->NoCandidate = !casterFalls && !kept && (!occupied || falls);
+                need->Why = casterFalls ? Wait::Caster : kept ? Wait::Kept : occupied ? Wait::Busy : Wait::None;
                 continue;
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)
