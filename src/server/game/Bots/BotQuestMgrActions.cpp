@@ -4204,21 +4204,40 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
 
     if (!go)
     {
-        std::list<GameObject*> candidates;
-        bot->GetGameObjectListWithEntryInGrid(candidates, goEntry, BOT_GAMEOBJECT_SEARCH_RANGE);
         bool anySpent = false;
-        for (GameObject* candidate : candidates)
+        auto const pickNearest = [&](uint32 entry)
         {
-            if (!candidate->isSpawned() || !bot->InSamePhase(candidate))
-                continue;
-            if (spentForBot(candidate))
+            std::list<GameObject*> candidates;
+            bot->GetGameObjectListWithEntryInGrid(candidates, entry, BOT_GAMEOBJECT_SEARCH_RANGE);
+            for (GameObject* candidate : candidates)
             {
-                anySpent = true;
-                continue;
+                if (!candidate->isSpawned() || !bot->InSamePhase(candidate))
+                    continue;
+                if (spentForBot(candidate))
+                {
+                    anySpent = true;
+                    continue;
+                }
+                if (!go || bot->GetDistance(candidate) < bot->GetDistance(go))
+                    go = candidate;
             }
-            if (!go || bot->GetDistance(candidate) < bot->GetDistance(go))
-                go = candidate;
-        }
+        };
+        pickNearest(goEntry);
+        // A progress bar fills from any of its parts: with every object of one part spent for this bot, the next open
+        // GAMEOBJECT part's object is used.
+        if (!go && anySpent && !goEntryHint)
+            for (QuestObjective const& part : quest->GetObjectives())
+            {
+                if (part.Type != QUEST_OBJECTIVE_GAMEOBJECT || !(part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR)
+                    || part.ObjectID <= 0 || uint32(part.ObjectID) == goEntry || bot->GetQuestObjectiveData(part) >= part.Amount)
+                    continue;
+                pickNearest(uint32(part.ObjectID));
+                if (go)
+                {
+                    goEntry = go->GetEntry();
+                    break;
+                }
+            }
         if (!go && anySpent)
         {
             BOT_QUEST_DIAG(bot, state, "every gameobject " + std::to_string(goEntry) + " within "
@@ -6695,6 +6714,9 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     if (state.ClickCreditUntilMs && int32(state.ClickCreditUntilMs - getMSTime()) > 0
         && GetQuestObjectiveTotal(bot, questId) == state.ClickCreditTotal)
         return true;
+    // A click whose cast credited the quest starts the count of attempts anew: the cap bounds clicks in vain.
+    if (state.ClickCreditUntilMs && GetQuestObjectiveTotal(bot, questId) != state.ClickCreditTotal)
+        state.PaidGossipAttempts = 0;
     state.ClickCreditUntilMs = 0;
     auto usedClick = [&state](Creature const* c) { return std::ranges::find(state.UsedClicks, c->GetGUID()) != state.UsedClicks.end(); };
     // A spell click the creature offers this bot: its flag, its click row's user type and the row's conditions.
@@ -6822,6 +6844,21 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     bool const npcSubmerged = spellClick && submerged(npc);
     bool const overSubmerged = npcSubmerged && bot->GetPositionZ() > npc->GetPositionZ()
         && bot->GetExactDist2d(npc) <= BOT_INTERACT_RANGE;
+    // A click spell of melee range is cast only within the core's melee range, measured between the centres and shorter
+    // than the interaction range between two small units; the yard kept off it is for a creature that walks on.
+    constexpr float MELEE_CLICK_MARGIN_YD = 1.0f;
+    bool meleeClick = false;
+    if (spellClick && !npcSubmerged)
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(npc->GetEntry()))
+            if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE))
+                meleeClick |= (info.castFlags & NPC_CLICK_CAST_CASTER_CLICKER) && !(info.castFlags & NPC_CLICK_CAST_TARGET_CLICKER)
+                    && spell->RangeEntry && (spell->RangeEntry->Flags & SPELL_RANGE_MELEE);
+    if (meleeClick && bot->GetDistance(npc) <= BOT_INTERACT_RANGE
+        && bot->GetExactDist(npc) > bot->GetMeleeRange(npc) - MELEE_CLICK_MARGIN_YD)
+    {
+        MoveToArriving(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        return true;
+    }
     if (!overSubmerged && bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
         BOT_QUEST_DIAG(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
