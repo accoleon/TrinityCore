@@ -1,0 +1,31 @@
+quest	credited	source	seconds	note
+27851	yes	chest loot 206391	209	turned in
+27964	no	-	-	not reached: bot stopped on the accept of 27957 (reward_rejected) at guide step 8
+27600	no	-	-	not reached: guide step 23 objective row without objective index gave up after 180 s (objective_no_credit)
+27529	no	-	-	not reached: bot stopped on the accept of item-started quest 27551 (no_starter)
+25298	no	-	-	not reached: the guide does 25303 before the Twilight Servitor talk (zygor step 71)
+25303	yes	gossip hello 39730/39736/39737/39738	16	turned in; second bot (Qxedwin) credited it the same way
+27704	yes	client areatrigger	52	turned in
+25325	no	-	-	SmartAI action 15 skipped at load on areatrigger 99463007
+26512	no	-	-	SmartAI action 15 skipped at load on areatrigger 99463008
+50002	yes	server areatrigger 99463001	226	turned in
+30459	yes	object loot 210759	651	7 of 12 at the end
+30943	no	-	-	not reached: bot stopped on the accept of 30945 (step_timeout)
+38647	yes	chest loot 242449	107	turned in
+42622	yes	chest loot 250903/250904/250905	148	turned in
+40219	yes	object use 250916	323	1 of 3 at the end
+48008	yes	object use 273212	18	turned in
+48557	yes	object use 280578	130	turned in
+49435	yes	object use 278357/278809/278359/278361	130	objectives done at 821 s
+48352	yes	Harbor Seaweed loot 273270	134	turned in
+78543	yes	object use 424439	3	turned in
+80213	yes	kill and loot 224372	94	turned in
+80216	yes	kills 224842-224846	123	progress counters only; quest not complete
+80217	partial	225221 by kill; 225214 and 225441 by mechanic_skip	310	turned in
+79105	partial	kills (222517, 214911, 222518)	5	progress bar not full (objective_unhandled at 167 s)
+79176	no	-	-	talk row at Bevrusi made no purchase; objective_no_credit after 450 s
+86737	partial	Rommath gossip 236583	97	Fairbreeze (239973) not reached
+28826	yes	accept from npc 45226	6	accept succeeded; its talk objective 50054 (not changed here) came by mechanic_skip
+26934	not staged	-	-	Horde-only
+26930	not staged	-	-	Horde-only; 27704 staged instead
+70148	not staged	-	-	AllowableRaces 98304, no human

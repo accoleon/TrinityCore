@@ -1,0 +1,13 @@
+defaults
+  gear provision dps
+  goal questing
+
+bot Qxcedric human male paladin retribution 30
+  quest 27600 held
+  at 0 -10025.7 -4414.8 -1.0
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Swamp of Sorrows (15-70)" step 23
+
+bot Qxvarian human male paladin retribution 75
+  quest 80216 held
+  at 2552 3733.5 -3869.9 105.6
+  route "RestedXP War Within Loremaster\a) Brotherhood in the Skolzgal Wood" step 29

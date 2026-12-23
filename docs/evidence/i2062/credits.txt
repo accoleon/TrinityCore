@@ -1,0 +1,107 @@
+## Qxaldric 27851
+  20:48:06 +209s quest.objective {"objective": 267497, "object": 62516, "to": 1, "required": 5}  <- loot.looted entry=206391
+  20:48:19 +223s quest.objectives_done {}
+  20:48:36 +239s quest.turned_in {"to": "npc"}
+## Qxberrin 27964
+  no event on this quest
+## Qxcedric 27600
+  20:50:03 +272s quest.problem {"reason": "objective_no_credit"}
+## Qxdorian 27529
+  no event on this quest
+## Qxedwin 25298
+  no event on this quest
+## Qxfalric 25303
+  20:44:53 +16s quest.objective {"objective": 251745, "object": 39727, "to": 1, "required": 1}  <- interact.talk entry=39730 credited gossip_hello_proxy
+  20:45:05 +28s quest.objective {"objective": 251743, "object": 39741, "to": 1, "required": 1}  <- interact.talk entry=39737 credited gossip_hello_proxy
+  20:45:15 +38s quest.objective {"objective": 251744, "object": 39739, "to": 1, "required": 1}  <- interact.talk entry=39736 credited gossip_hello_proxy
+  20:45:26 +49s quest.objective {"objective": 251746, "object": 39740, "to": 1, "required": 1}  <- interact.talk entry=39738 credited gossip_hello_proxy
+  20:45:26 +49s quest.objectives_done {}
+  20:45:26 +49s quest.turned_in {"to": "gameobject"}
+## Qxgarrett 27704
+  20:45:29 +52s quest.objective {"objective": 252075, "object": -1, "to": 1, "required": 0}  <- loot.looted entry=5261
+  20:45:29 +52s quest.objectives_done {}
+  20:48:54 +258s quest.turned_in {"to": "self"}
+## Qxhaldor 25325
+  20:54:03 +566s quest.problem {"reason": "objective_no_credit"}
+## Qxisen 26512
+  20:46:52 +135s quest.problem {"reason": "objective_no_credit"}
+## Qxjoren 50002
+  20:48:23 +226s quest.objective {"objective": 296064, "object": 132725, "to": 1, "required": 1}  <- loot.looted entry=123868
+  20:48:23 +226s quest.objectives_done {}
+  20:48:24 +227s quest.turned_in {"to": "npc"}
+## Qxkelvan 30459
+  20:55:28 +651s quest.objective {"objective": 252921, "object": 79806, "to": 1, "required": 12}  <- loot.looted entry=210759
+## Qxlorin 30943
+  no event on this quest
+## Qxmaelis 38647
+  20:46:24 +107s quest.objective {"objective": 278270, "object": 127005, "to": 1, "required": 5}  <- loot.looted entry=242449
+  20:47:11 +154s quest.objectives_done {}
+  20:47:13 +156s quest.turned_in {"to": "npc"}
+## Qxnorbert 42622
+  20:47:06 +148s quest.objective {"objective": 284475, "object": 138199, "to": 1, "required": 4}  <- loot.looted entry=250903
+  20:47:28 +171s quest.objective {"objective": 284476, "object": 138198, "to": 1, "required": 4}  <- loot.looted entry=250904
+  20:52:49 +492s quest.objective {"objective": 284477, "object": 138197, "to": 1, "required": 4}  <- loot.looted entry=250905
+  20:53:46 +548s quest.objectives_done {}
+  20:54:13 +576s quest.turned_in {"to": "npc"}
+## Qxorsin 40219
+  20:50:01 +323s quest.objective {"objective": 284489, "object": 250916, "to": 1, "required": 1}  <- interact.use entry=250916 report_use
+## Qxperrin 48008
+  20:44:56 +18s quest.objective {"objective": 294317, "object": 273212, "to": 1, "required": 5}  <- interact.use entry=273212 report_use
+  20:50:02 +325s quest.objectives_done {}
+  20:51:57 +439s quest.turned_in {"to": "npc"}
+## Qxquillan 48557
+  20:46:48 +130s quest.objective {"objective": 296026, "object": 280578, "to": 1, "required": 4}  <- interact.use entry=280578 report_use
+  20:47:46 +188s quest.objectives_done {}
+  20:47:57 +199s quest.turned_in {"to": "npc"}
+## Qxroderic 49435
+  20:46:48 +130s quest.objective {"objective": 294585, "object": 278357, "to": 1, "required": 1}  <- interact.use entry=278357 report_use
+  20:47:46 +188s quest.objective {"objective": 294587, "object": 278809, "to": 1, "required": 1}  <- interact.use entry=278809 report_use
+  20:56:46 +728s quest.objective {"objective": 294589, "object": 278359, "to": 1, "required": 1}  <- interact.use entry=278359 report_use
+  20:58:19 +821s quest.objective {"objective": 295160, "object": 278361, "to": 1, "required": 1}  <- interact.use entry=278361 report_use
+  20:58:19 +821s quest.objectives_done {}
+## Qxstellan 48352
+  20:46:52 +134s quest.objective {"objective": 291961, "object": 152401, "to": 1, "required": 8}  <- loot.looted entry=273270
+  20:50:14 +336s quest.objectives_done {}
+  20:50:49 +371s quest.turned_in {"to": "npc"}
+## Qxtorvin 78543
+  20:44:41 +3s quest.objective {"objective": 447201, "object": 424439, "to": 1, "required": 1}  <- interact.use entry=424439 report_use
+  20:46:18 +100s quest.objective {"objective": 446528, "object": 217317, "to": 1, "required": 1}  <- interact.use entry=424439 report_use
+  20:46:18 +100s quest.objectives_done {}
+  20:46:22 +104s quest.turned_in {"to": "npc"}
+## Qxulric 80213
+  20:46:12 +94s quest.objective {"objective": 450224, "object": 224372, "to": 1, "required": 6}  <- 
+  20:46:12 +94s quest.objective {"objective": 450225, "object": 224118, "to": 1, "required": 1}  <- loot.looted entry=224372
+  20:46:41 +123s quest.objectives_done {}
+  20:46:49 +131s quest.turned_in {"to": "npc"}
+## Qxvarian 80216
+  20:47:34 +123s quest.objective {"objective": 450438, "object": 224844, "to": 1, "required": 50}  <- 
+  20:48:22 +171s quest.objective {"objective": 450439, "object": 224845, "to": 1, "required": 20}  <- 
+  20:49:19 +228s quest.objective {"objective": 450440, "object": 224846, "to": 1, "required": 20}  <- 
+  20:49:19 +228s quest.objective {"objective": 450442, "object": 224842, "to": 1, "required": 20}  <- 
+  20:49:25 +234s quest.objective {"objective": 450441, "object": 224843, "to": 1, "required": 13}  <- 
+  20:57:34 +723s quest.problem {"reason": "objective_unhandled"}
+## Qxwendel 80217
+  20:47:12 +154s quest.mechanic_skip {"objective": 450546, "creature": 225214, "to": 1, "required": 1}
+  20:47:12 +154s quest.problem {"reason": "mechanic_skip"}
+  20:47:12 +154s quest.objective {"objective": 450546, "object": 225214, "to": 1, "required": 1}  <- 
+  20:49:48 +310s quest.objective {"objective": 450547, "object": 225221, "to": 2, "required": 2}  <- 
+  20:50:49 +371s quest.mechanic_skip {"objective": 450594, "creature": 225441, "to": 1, "required": 1}
+  20:50:49 +371s quest.objective {"objective": 450594, "object": 225441, "to": 1, "required": 1}  <- 
+  20:50:49 +371s quest.objectives_done {}
+  20:51:06 +388s quest.turned_in {"to": "npc"}
+## Qxxander 79105
+  20:44:43 +5s quest.objective {"objective": 449204, "object": 222517, "to": 1, "required": 100}  <- 
+  20:44:43 +5s quest.objective {"objective": 449206, "object": 222518, "to": 1, "required": 13}  <- 
+  20:45:10 +32s quest.objective {"objective": 449205, "object": 214911, "to": 1, "required": 25}  <- 
+  20:47:25 +167s quest.problem {"reason": "objective_unhandled"}
+## Qxyorick 79176
+  20:52:34 +475s quest.problem {"reason": "objective_no_credit"}
+## Qxzeran 86737
+  20:46:15 +97s quest.objective {"objective": 459145, "object": 236583, "to": 1, "required": 1}  <- interact.talk entry=236583 credited objective_gossip
+## Qxanselm 28826
+  20:44:44 +6s quest.accepted {}
+  20:44:44 +6s quest.mechanic_skip {"objective": 267528, "creature": 50054, "to": 1, "required": 1}
+  20:44:44 +6s quest.problem {"reason": "mechanic_skip"}
+  20:44:45 +6s quest.objective {"objective": 267528, "object": 50054, "to": 1, "required": 1}  <- 
+  20:44:45 +6s quest.objectives_done {}
+  20:44:45 +7s quest.turned_in {"to": "npc"}

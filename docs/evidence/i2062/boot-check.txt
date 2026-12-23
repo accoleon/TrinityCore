@@ -1,0 +1,22 @@
+name	state	hash	timestamp
+2026_12_26_20_world_human_route_quest_chests.sql	RELEASED	A77C622C7CCF5AC35A2D3CA2A878626D35F445B2	2026-12-23 20:40:49
+2026_12_26_21_world_human_route_quest_objects.sql	RELEASED	D65523AE52FC45C9BFE88FC5604475D88C4C2268	2026-12-23 20:40:49
+2026_12_26_22_world_human_route_quest_creatures.sql	RELEASED	3DF1AADECFE599C3C639836404C589DBE1EB43ED	2026-12-23 20:40:49
+2026_12_26_23_world_human_route_quest_map_point_spawns.sql	RELEASED	985006E175E1C83218CE534ACDC2C3A20459ED10	2026-12-23 20:40:49
+2026_12_26_24_world_human_route_quest_credits.sql	RELEASED	869F495F1FC3EDAACF5597284C39BBB0E1ADEEF0	2026-12-23 20:40:49
+t	n
+gameobject	392
+creature	190
+areatrigger	8
+rows in the five files: gameobject 392, creature 190, areatrigger 8
+DBErrors.log lines naming the guid ranges, areatriggers or the gossip-credit entries:
+SmartAIMgr: Entry 236583 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 236583 (SpellId: 1230543 effect: 0)
+SmartAIMgr: Entry 39644 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 39719 (SpellId: 74260 effect: 0)
+SmartAIMgr: Entry 39730 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 39727 (SpellId: 74287 effect: 1)
+SmartAIMgr: Entry 39736 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 39739 (SpellId: 74290 effect: 1)
+SmartAIMgr: Entry 39737 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 39741 (SpellId: 74288 effect: 1)
+SmartAIMgr: Entry 39738 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 39740 (SpellId: 74292 effect: 2)
+SmartAIMgr: Entry 99463004 SourceType 12 Event 0 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 223398 (SpellId: 469163 effect: 0)
+SmartAIMgr: Entry 99463006 SourceType 12 Event 0 Action 33 uses non-existent Creature entry 233300, skipped.
+SmartAIMgr: Unused action_type(15), event_type(46), Entry 99463007 SourceType 12 Event 0, skipped.
+SmartAIMgr: Unused action_type(15), event_type(46), Entry 99463008 SourceType 12 Event 0, skipped.

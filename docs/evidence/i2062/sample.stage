@@ -1,0 +1,128 @@
+defaults
+  gear provision dps
+  goal questing
+
+bot QxAldric human male paladin retribution 30
+  quest 27851 held
+  at 0 -10519.8 -3335.1 21.7
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Swamp of Sorrows (15-70)" step 69
+
+bot QxBerrin human male paladin retribution 30
+  quest 27964 held
+  at 0 -6837.3 -1399.6 168.8
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Searing Gorge (15-70)" step 8
+
+bot QxDorian human male paladin retribution 35
+  quest 27529 held
+  at 0 2978.4 -2801.0 110.3
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Eastern Plaguelands (15-70)" step 155
+
+bot QxEdwin human male paladin retribution 35
+  quest 25298 held
+  at 1 5083.2 -2101.7 1281.0
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 61
+
+bot QxFalric human male paladin retribution 35
+  quest 25303 held
+  at 1 5079.4 -2051.0 1271.9
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 64
+
+bot QxGarrett human male paladin retribution 30
+  quest 27704 held
+  at 0 -10355.1 -3896.2 -99.5
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Swamp of Sorrows (15-70)" step 45
+
+bot QxHaldor human male paladin retribution 35
+  quest 25325 held
+  at 1 5608.2 -3133.8 1590.8
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 37
+
+bot QxIsen human male paladin retribution 20
+  quest 26512 held
+  at 0 -9195.1 -2389.4 96.2
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Redridge Mountains (7-70)" step 26
+
+bot QxJoren human male paladin retribution 30
+  quest 50002 held
+  at 1643 571.0 819.3 9.6
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 176
+
+bot QxKelvan human male paladin retribution 30
+  quest 30459 held
+  at 870 1885.3 536.9 490.2
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 16
+
+bot QxLorin human male paladin retribution 30
+  quest 30943 held
+  at 870 4549.6 414.2 19.1
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 186
+
+bot QxMaelis human male paladin retribution 30
+  quest 38647 held
+  at 1220 2678.6 7412.4 7.1
+  route "Leveling Guides\Legion (10-70)\Val'sharah" step 162
+
+bot QxNorbert human male paladin retribution 30
+  quest 42622 held
+  at 1220 4107.8 4398.7 768.2
+  route "Leveling Guides\Legion (10-70)\Highmountain" step 86
+
+bot QxOrsin human male paladin retribution 30
+  quest 40219 held
+  at 1220 3474.7 4328.4 703.5
+  route "Leveling Guides\Legion (10-70)\Highmountain" step 100
+
+bot QxPerrin human male paladin retribution 30
+  quest 48008 held
+  at 1643 878.2 2155.7 2.0
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 244
+
+bot QxQuillan human male paladin retribution 30
+  quest 48557 held
+  at 1643 1476.5 92.3 35.4
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 54
+
+bot QxRoderic human male paladin retribution 30
+  quest 49435 held
+  at 1643 1453.5 1811.5 259.6
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 206
+
+bot QxStellan human male paladin retribution 30
+  quest 48352 held
+  at 1643 896.2 1927.1 -22.8
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 227
+
+bot QxTorvin human male paladin retribution 75
+  quest 78543 held
+  at 2552 2729.7 -4733.9 69.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 422
+
+bot QxUlric human male paladin retribution 75
+  quest 80213 held
+  at 2552 3513.2 -3393.4 189.0
+  route "RestedXP War Within Loremaster\a) Brotherhood in the Skolzgal Wood" step 25
+
+bot QxWendel human male paladin retribution 75
+  quest 80217 held
+  at 2552 3801.6 -3851.0 155.8
+  route "RestedXP War Within Loremaster\a) Brotherhood in the Skolzgal Wood" step 34
+
+bot QxXander human male paladin retribution 75
+  quest 79105 held
+  at 2731 2260.3 -1454.7 2036.0
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 44
+
+bot QxYorick human male paladin retribution 75
+  quest 79176 held
+  at 2552 2630.3 -2613.2 219.6
+  route "Leveling Guides\Allied Races\Earthen Race Unlock" step 103
+
+bot QxZeran human male paladin retribution 83
+  quest 86737 held
+  at 0 8541.9 -4620.1 33.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 3
+
+bot QxAnselm human male paladin retribution 35
+  at 0 -8258.3 476.0 116.3
+  route "Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70)" step 1
+
