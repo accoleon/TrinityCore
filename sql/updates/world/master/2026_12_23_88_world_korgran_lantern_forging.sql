@@ -48,4 +48,6 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (@KORGRAN, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Korgran - On link - Close gossip'),
 (@KORGRAN, 0, 2, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 1, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Korgran - On link - Ask for the ore');
 
-UPDATE `gameobject_template` SET `ScriptName` = 'go_isle_of_dorn_forging_material' WHERE `entry` IN (@GOBJ_ORE, @GOBJ_CORE);
+-- A goober that neither despawns nor takes damage immunity into account has no respawn delay, which ends its
+-- per-player used state on the next update: Data11 (noDamageImmune) keeps the spawn's respawn time as that delay.
+UPDATE `gameobject_template` SET `ScriptName` = 'go_isle_of_dorn_forging_material', `Data11` = 1 WHERE `entry` IN (@GOBJ_ORE, @GOBJ_CORE);
