@@ -3500,7 +3500,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     // distance kept for the readers of these rows.
     BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, x, y, z, now, state.QuestWalkGauge);
     float const d2 = prog.M.D2;
-    bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
+    bool const held = bot->IsInCombat() || BotTravelMgr::WaitsOutCast(bot);
     auto emit = [&](char const* change, char const* why)
     {
         BotEvent ev("Travel", "quest_walk", "watchdog");
