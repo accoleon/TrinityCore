@@ -1,0 +1,6 @@
+$ tools/tidy/tidy gate --base 6c23968bd80 --tip slice/i1903rk --jobs 8 --max-tus 30
+tidy: 6 changed header(s) are included by 113 other .cpp file(s)
+tidy: capped: 25 of 113 including .cpp file(s) analyzed (--max-tus 30)
+tidy: base 6c23968bd800: 30 TU(s), 0 cached
+tidy: tip 28aecb7a0db6: 30 TU(s), 0 cached
+tidy: 30 of 30 TU(s) compared in 276 s: 0 new, 16 existing, 0 suppressed

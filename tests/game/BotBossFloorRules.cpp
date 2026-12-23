@@ -91,3 +91,30 @@ TEST_CASE("Boss floor rules: when the puller begins the boss", "[botbossfloor]")
     // The last one arrives as the wait runs out.
     CHECK(AnswerOf(true, true, 0, WAIT_MS) == Answer::Begins);
 }
+
+TEST_CASE("Boss floor rules: a boss is begun from the puller's opener to its fight", "[botbossfloor]")
+{
+    CHECK_FALSE(Begun(-1, false));
+    CHECK(Begun(0, false));
+    // The opener's flight, 0.7 to 0.8 s, and the longest one waited for.
+    CHECK(Begun(800, false));
+    CHECK(Begun(int(BEGUN_MS) - 1, false));
+    CHECK_FALSE(Begun(int(BEGUN_MS), false));
+    CHECK_FALSE(Begun(800, true));
+}
+
+TEST_CASE("Boss floor rules: a melee member strikes from the floor or not at all", "[botbossfloor]")
+{
+    // A creature on the floor, and one a step outside it that the member reaches from the rim.
+    CHECK(StruckFromFloor(0.0f, 5.8f));
+    CHECK(StruckFromFloor(4.8f, 5.8f));
+    CHECK_FALSE(StruckFromFloor(5.0f, 5.8f));
+    // The casters of the carried pack as the boss is begun: 21 and 37 yd past the blizzard's edge.
+    CHECK_FALSE(StruckFromFloor(OutYd(Arena, { 4547.5f, -5258.5f }), 6.3f));
+    CHECK_FALSE(StruckFromFloor(OutYd(Arena, { 4545.5f, -5265.5f }), 6.3f));
+    // Pack creatures that came in to the puller at its place.
+    CHECK(StruckFromFloor(OutYd(Arena, { 4567.0f, -5224.7f }), 6.3f));
+    // A creature on the floor is struck however short the reach is.
+    CHECK(StruckFromFloor(0.0f, 0.0f));
+    CHECK_FALSE(StruckFromFloor(0.5f, 1.0f));
+}

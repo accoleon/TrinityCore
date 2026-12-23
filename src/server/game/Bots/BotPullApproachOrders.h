@@ -104,8 +104,8 @@ public:
     /// Whether \a tank is on its way to a boss it brings to the party's fight (`Run::PullState::OverlapBoss`): its assist and its stand
     /// leave its movement and its target to that walk.
     static bool DrawsBoss(Player* tank);
-    /// Whether \a tank is on its way out of a fight whose last creatures the others kill: to a boss it brings (`DrawsBoss`) or on the
-    /// guide's walk (`BotPrepOrders::UpdateLeftover`). Its assist does not take it back.
+    /// Whether \a tank is on its way out of a fight whose last creatures the others kill: to a boss it brings (`DrawsBoss`), on to the
+    /// floor of a boss it has begun (`BotBossFloorOrders::GoesIn`), or on the guide's walk (`BotPrepOrders::UpdateLeftover`). Its assist does not take it back.
     static bool LeavesFight(Player* tank);
     /// The tank's melee posture asks the stand lane first (`Stand` on the run \a tank pulls for): true while it owns the
     /// tank's movement.

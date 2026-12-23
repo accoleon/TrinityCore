@@ -27,6 +27,7 @@
 
 class Creature;
 class Player;
+class Unit;
 class WorldObject;
 
 /// The boss floor lane of the instance controller: a boss whose fight hurts every player outside its floor
@@ -59,9 +60,20 @@ public:
     static Position const* GatherPlace(Run const& run);
     /// Whether a melee member of the gather in progress may be led to \a creature: not off the floor it is to stand on.
     static bool FightsOnFloor(Run const& run, Creature const* creature);
-    /// Whether \a bot, a member other than the tank, holds its \a place on the floor outside a gather: while the puller asks for the boss or
-    /// walks to it, until the boss fights.
+    /// Whether \a bot, a member other than the tank, holds its \a place on the floor outside a gather: while the puller asks for the boss,
+    /// walks to it, or its opener is on the way, until the boss fights.
     static bool Holds(Player* bot, Run const& run, Position& place);
+
+    /// The puller's opener on \a boss is cast: until the boss fights the members hold their place and the puller goes on to it (`GoesIn`).
+    static void Begin(Run& run, ObjectGuid boss, uint32 now);
+    /// Whether \a boss was begun and its fight has not started: it is no boss to ask for again.
+    static bool Begun(Run const& run, Creature const* boss);
+    /// Whether \a tank, its opener on the boss cast, goes on to the members' place on the floor: turning back to the pack it brings would
+    /// have the boss's fight begin with it outside. The walk is given here.
+    static bool GoesIn(Player* tank);
+    /// Whether \a target, a creature of the pack fought beside the boss, stands where the melee member \a bot cannot strike it from the floor,
+    /// while the party begins that boss or fights it: the creature comes in to the puller, the member does not go out to it.
+    static bool OutOfFloor(Player* bot, Unit const* target);
 
 private:
     static bool Find(Player* tank, Run const& run, Creature const* boss, BotBossFloorRules::Floor const& floor, Position const& stand,

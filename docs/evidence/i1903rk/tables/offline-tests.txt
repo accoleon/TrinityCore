@@ -1,0 +1,6 @@
+$ docker exec -u 1000 wow-i1903rk-builder nice -n 19 bash /src/tests/run-offline-tests.sh /build/tests-rk-2   (28aecb7a0db)
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (762761 assertions in 1300 test cases)
+
+rc 0

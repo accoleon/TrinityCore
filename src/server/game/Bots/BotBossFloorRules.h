@@ -80,6 +80,15 @@ namespace BotBossFloorRules
     /// The seconds until the puller \a yd from the boss begins it from \a rangeYd.
     constexpr float BeginSec(float yd, float rangeYd, float speed) { return yd > rangeYd ? (yd - rangeYd) / (speed > 1.0f ? speed : 1.0f) : 0.0f; }
 
+    /// The boss answers the puller's opener within this long: it is in the air, and the boss not in a fight yet.
+    constexpr unsigned BEGUN_MS = 3000;
+    /// Whether the party has begun a boss that does not fight yet: \a begunMs since the opener was cast (negative: none was).
+    constexpr bool Begun(int begunMs, bool fights) { return !fights && begunMs >= 0 && begunMs < int(BEGUN_MS); }
+
+    /// Whether a melee member reaches a creature \a outYd outside the floor from a spot on it, \a meleeYd being its reach to that creature;
+    /// a yard of it is left for the creature's next step.
+    constexpr bool StruckFromFloor(float outYd, float meleeYd) { return outYd <= 0.0f || outYd <= meleeYd - 1.0f; }
+
     /// Members leave for the floor so long before the puller would be at the stand with them: a cast or a step aside on the way does not
     /// cost them the arrival.
     constexpr float LEAD_SEC = 1.0f;

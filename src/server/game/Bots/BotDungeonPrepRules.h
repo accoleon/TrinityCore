@@ -125,22 +125,16 @@ namespace BotDungeonPrepRules
     inline constexpr uint32 OVERLAP_FIGHT_MS = 5000;
 
     /// The seconds a fight's last creatures may live on while the puller walks to a boss that turns on the party by a script
-    /// once a member comes near: \a withinSec, or \a startSec less BOSS_START_MARGIN_S when that is longer, so that they are dead as
-    /// the boss attacks. 0 = no such boss.
+    /// once a member comes near: \a withinSec, or \a startSec less BOSS_START_MARGIN_S when that is longer. The walk to the boss is not
+    /// counted: the party strikes less while the creatures follow the puller, and what is left dies in that time instead of beside the boss.
+    /// 0 = no such boss.
     constexpr float BOSS_START_MARGIN_S = 1.5f;
     constexpr float WalkOnSec(float withinSec, float startSec)
     {
         return withinSec > 0.0f && startSec - BOSS_START_MARGIN_S > withinSec ? startSec - BOSS_START_MARGIN_S : withinSec;
     }
 
-    /// The time until such a boss attacks is \a startSec after the puller has walked \a walkSec to it: the walk counts when only the last
-    /// WALK_LAST creatures are left, which the others kill without the puller.
     constexpr uint32 WALK_LAST = 3;
-    constexpr float BossStartsInSec(float startSec, float walkSec, uint32 creatures)
-    {
-        return startSec > 0.0f && creatures <= WALK_LAST ? startSec + walkSec : startSec;
-    }
-
     /// The seconds the last WALK_LAST creatures of a fight may live on while the puller walks to a pull too far to be brought to it: its
     /// walk of \a walkSec, at most FAR_WALK_ON_S, by which it is out of the healer's reach.
     constexpr float FAR_WALK_ON_S = 8.0f;

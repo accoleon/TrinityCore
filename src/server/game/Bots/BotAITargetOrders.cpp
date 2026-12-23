@@ -36,6 +36,7 @@
 #include "BotGatherCapacity.h"
 #include "BotCasterEscort.h"
 #include "BotBoonOrders.h"
+#include "BotBossFloorOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotOutputModel.h"
 #include "BotPriorityEnemy.h"
@@ -1641,7 +1642,7 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
 bool BotAI::UpdateOrderedWalk()
 {
     Creature* const target = me->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) ? OrderedWeakener() : nullptr;
-    if (!target || !me->IsValidAttackTarget(target) || CarriesNoDamageMark(target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
+    if (!target || !me->IsValidAttackTarget(target) || CarriesNoDamageMark(target) || BotBossFloorOrders::OutOfFloor(me, target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
         || me->HasUnitState(UNIT_STATE_ROOT))
         return false;
     if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
@@ -1729,7 +1730,7 @@ bool BotAI::UpdateCasterEscort()
         || BotPullChainOrders::Tagging(me))
         return false;
     Unit* const caster = ObjectAccessor::GetUnit(*me, _targetOrder.Target);
-    if (!caster || !caster->IsAlive() || !me->IsValidAttackTarget(caster))
+    if (!caster || !caster->IsAlive() || !me->IsValidAttackTarget(caster) || BotBossFloorOrders::OutOfFloor(me, caster))
         return false;
     // An open cast of another enemy it is ordered to kick goes first: its walk there and its kick keep the feet (`ExecuteKickOrders`).
     if (Unit const* const kicked = sBotRotationMgr->AssignedKickCaster(me); kicked && kicked != caster)

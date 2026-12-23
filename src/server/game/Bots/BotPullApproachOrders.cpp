@@ -2431,7 +2431,7 @@ bool BotPullApproachOrders::DrawsBoss(Player* tank)
 
 bool BotPullApproachOrders::LeavesFight(Player* tank)
 {
-    if (DrawsBoss(tank))
+    if (DrawsBoss(tank) || BotBossFloorOrders::GoesIn(tank))
         return true;
     BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
     if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending || entry->Pull.Leftover.empty()
@@ -2497,6 +2497,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         if (walk != BossWalk::Goes)
         {
             run.Pull.OverlapHeld = walk == BossWalk::Opened ? "opened" : walk == BossWalk::Met ? "met" : "health";
+            if (walk == BossWalk::Opened)
+                BotBossFloorOrders::Begin(run, run.Pull.OverlapBoss, now);
             return EndPlan(board, tank, run, now, run.Pull.OverlapHeld.c_str(), walk == BossWalk::Opened ? OrderState::Landed : OrderState::Cancelled,
                 Reason::None, nullptr);
         }
@@ -3940,7 +3942,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     // the gathered pack (`StandWindow`), and in any trash fight with an immobile kill-first creature (`AnchorFight`).
     if (!tank->IsAlive())
         return false;
-    if (DrawsBoss(tank))
+    if (DrawsBoss(tank) || BotBossFloorOrders::GoesIn(tank))
     {
         if (auto const kept = controller.TankState().StandStep.find(tank->GetGUID()); kept != controller.TankState().StandStep.end())
             kept->second.Stepping = false;

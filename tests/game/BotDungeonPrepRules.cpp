@@ -531,10 +531,18 @@ TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a
     REQUIRE(WalkOnSec(4.0f, 10.2f) > 8.6f);
     REQUIRE(WalkOnSec(4.0f, 10.2f) < 8.8f);
     REQUIRE(WalkOnSec(0.0f, 10.2f) == 0.0f);
-    // Loa Speaker Nanea 94 yd ahead: the walk to her counts for the last three creatures only.
-    REQUIRE(BossStartsInSec(10.2f, 13.4f, 3) > 23.5f);
-    REQUIRE(BossStartsInSec(10.2f, 13.4f, 4) == 10.2f);
-    REQUIRE(BossStartsInSec(0.0f, 13.4f, 1) == 0.0f);
+    // Loa Speaker Nanea, 111 yd ahead, attacks 10.2 s after a member is within 50 yd of her place. The last creatures of the pull before live up to
+    // twice as long as the damage they take as the puller leaves says: they are dead by then.
+    float const attacksSec = (111.0f - 50.0f) / 7.0f + 10.2f;
+    REQUIRE(2.0f * WalkOnSec(4.0f, 10.2f) < attacksSec);
+    Leftover last;
+    last.Creatures = 2;
+    last.DeathSec = 8.0;
+    last.HealersReady = true;
+    REQUIRE_FALSE(LeavesLeftover(last, WalkOnSec(4.0f, 0.0f)));
+    REQUIRE(LeavesLeftover(last, WalkOnSec(4.0f, 10.2f)));
+    last.DeathSec = 9.0;
+    REQUIRE_FALSE(LeavesLeftover(last, WalkOnSec(4.0f, 10.2f)));
 }
 
 TEST_CASE("BotDungeonPrepRules: the pack that comes with a pull", "[bots][dungeonprep]")

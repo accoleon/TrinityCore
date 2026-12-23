@@ -739,6 +739,7 @@ private:
                 uint32 SinceMs = 0;             // the party goes to the place for the boss's pull since then
                 uint32 AskedMs = 0;             // the puller last asked for the boss (0: not in this wait)
                 uint32 SpentMs = 0;             // the wait ran out, or no place was found, then
+                uint32 BegunMs = 0;             // the puller's opener on the boss was cast then
                 std::string_view Named;         // the result of the last row
             };
             FloorState Floor;

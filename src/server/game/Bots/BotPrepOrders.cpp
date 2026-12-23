@@ -231,7 +231,7 @@ namespace
     bool BossPullable(Player* tank, Run const& run, Creature* boss)
     {
         InstanceScript const* const script = boss->GetInstanceScript();
-        return boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+        return boss->IsAlive() && !boss->IsInCombat() && !BotBossFloorOrders::Begun(run, boss) && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
             && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss) && !BotCarryOrders::HoldsBoss(run, boss)
             && !(script && script->GetBotBossAttackableInMs(boss));
     }
@@ -277,14 +277,14 @@ bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, R
     return false;
 }
 
-float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tank, Run& run, uint32 creatures)
+float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tank, Run& run)
 {
     BotDungeonRoute::Route const* const route = BotPullerOrders::RunRoute(tank, run);
     InstanceScript const* const script = tank->GetInstanceScript();
     if (!route || !run.Guide || !script)
         return 0.0f;
     uint32 startMs = 0;
-    float yd = 0.0f;
+    bool encounter = false;
     for (BotDungeonRoute::Pull const& pull : route->Pulls)
         for (uint64 const spawn : pull.Spawns)
         {
@@ -295,14 +295,14 @@ float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tan
                     if (uint32 const inMs = script->GetBotBossAttackableInMs(boss); inMs > startMs)
                     {
                         startMs = inMs;
-                        yd = tank->GetExactDist2d(boss);
+                        encounter = IsEncounterBoss(boss);
                     }
         }
     if (!startMs)
         return 0.0f;
+    // The pull the party fights is none before it. An encounter boss may be brought to that fight (`NextBeside`): it is not walked to meanwhile.
     std::vector<std::vector<Creature*>> pending;
-    return BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pending).empty()
-        ? BotDungeonPrepRules::BossStartsInSec(startMs / 1000.0f, yd / OVERLAP_WALK_YD_S, creatures) : 0.0f;
+    return BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pending, /*waiting=*/!encounter).empty() ? startMs / 1000.0f : 0.0f;
 }
 
 BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& controller, Player* tank, Run& run,
@@ -391,7 +391,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             return answer;
         }
         // A creature that starts its fight once a member comes to it is the next one: the puller walks to it while the last creatures die.
-        if (BossStartSec(controller, tank, run, left.Creatures) > 0.0f)
+        if (BossStartSec(controller, tank, run) > 0.0f)
         {
             refuse(0, "opener");
             return answer;
@@ -717,7 +717,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     party.Fighting = std::move(samples);
     BesideAnswer answer;
     // A boss that turns on the party by a script starts while the last creatures die.
-    float walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run, left.Creatures)) : withinSec;
+    float walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run)) : withinSec;
     if (!BotDungeonPrepRules::LeavesLeftover(left, walkOnSec))
     {
         if (overlapYd <= 0.0f || (party.OverlapAskMs && getMSTimeDiff(party.OverlapAskMs, now) < OVERLAP_ASK_MS))

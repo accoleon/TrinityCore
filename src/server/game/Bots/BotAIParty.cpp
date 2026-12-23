@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
+#include "BotBossFloorOrders.h"
 #include "BotCrossOrders.h"
 #include "BotFloor.h"
 #include "BotGateOrders.h"
@@ -791,6 +792,10 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
     // Nor a unit on a ledge over (or a floor under) the boss's that no walkable way joins to the boss's floor: the chase
     // to it climbs a slope the navmesh does not walk, and the way back to the boss detours round the ledge.
     if (ResolveCombatPosture(me) == CombatPosture::Melee && EncounterUnitOffBossFloor(target))
+        return false;
+
+    // Nor does a melee member leave a floor whose boss hurts everybody outside it: a creature of the pack fought beside that boss comes in.
+    if (ResolveCombatPosture(me) == CombatPosture::Melee && BotBossFloorOrders::OutOfFloor(me, target))
         return false;
 
     // So is a victim it left out of sight for another enemy, for a while.

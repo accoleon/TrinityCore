@@ -16,10 +16,12 @@
  */
 
 #include "BotBossFloorOrders.h"
+#include "BotAI.h"
 #include "BotCarryRules.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
+#include "BotInstanceController.h"
 #include "BotPaceOrders.h"
 #include "BotSteer.h"
 #include "BotTankTools.h"
@@ -28,6 +30,8 @@
 #include "Group.h"
 #include "InstanceScript.h"
 #include "Map.h"
+#include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellInfo.h"
@@ -60,6 +64,14 @@ namespace
                 if (effect.ApplyAuraPeriod && (!firstMs || effect.ApplyAuraPeriod < firstMs))
                     firstMs = effect.ApplyAuraPeriod;
         return float(firstMs) / 1000.0f;
+    }
+
+    /// Whether the puller asks for the \a boss of the floor's state, walks to it, or its opener is on the way.
+    bool BeginsBoss(Run const& run, Creature const* boss)
+    {
+        Run::CarryState::FloorState const& state = run.Carry.Floor;
+        return run.Pull.OverlapBoss == state.Boss || (state.AskedMs && getMSTimeDiff(state.AskedMs, getMSTime()) < KEEP_MS)
+            || BotBossFloorOrders::Begun(run, boss);
     }
 }
 
@@ -242,11 +254,61 @@ bool BotBossFloorOrders::Holds(Player* bot, Run const& run, Position& place)
     Run::CarryState::FloorState const& state = run.Carry.Floor;
     if (state.Boss.IsEmpty() || !state.HasPlace || run.Wipe || run.Ending || run.Tank == bot->GetGUID())
         return false;
-    if (run.Pull.OverlapBoss != state.Boss && (!state.AskedMs || getMSTimeDiff(state.AskedMs, getMSTime()) >= KEEP_MS))
-        return false;
     Creature const* const boss = ObjectAccessor::GetCreature(*bot, state.Boss);
-    if (!boss || !boss->IsAlive() || boss->IsInCombat())
+    if (!boss || !boss->IsAlive() || boss->IsInCombat() || !BeginsBoss(run, boss))
         return false;
     place = state.Place;
     return true;
+}
+
+void BotBossFloorOrders::Begin(Run& run, ObjectGuid boss, uint32 now)
+{
+    if (!boss.IsEmpty() && run.Carry.Floor.Boss == boss)
+        run.Carry.Floor.BegunMs = now ? now : 1;
+}
+
+bool BotBossFloorOrders::Begun(Run const& run, Creature const* boss)
+{
+    Run::CarryState::FloorState const& state = run.Carry.Floor;
+    return boss && state.Boss == boss->GetGUID()
+        && Rules::Begun(state.BegunMs ? int(getMSTimeDiff(state.BegunMs, getMSTime())) : -1, boss->IsInCombat());
+}
+
+bool BotBossFloorOrders::GoesIn(Player* tank)
+{
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending)
+        return false;
+    Run::CarryState::FloorState const& state = entry->Carry.Floor;
+    if (!state.HasPlace || !state.BegunMs || !tank->IsAlive())
+        return false;
+    Creature const* const boss = ObjectAccessor::GetCreature(*tank, state.Boss);
+    if (!boss || !boss->IsAlive() || !Begun(*entry, boss) || !BotEncounter::HurtingArena(boss))
+        return false;
+    constexpr float ArrivedYd = 2.0f;
+    MotionMaster* const motion = tank->GetMotionMaster();
+    bool const walks = tank->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
+        && !tank->movespline->Finalized()
+        && std::hypot(tank->movespline->FinalDestination().x - state.Place.GetPositionX(), tank->movespline->FinalDestination().y - state.Place.GetPositionY()) <= ArrivedYd;
+    if (!walks && tank->GetExactDist2d(state.Place) > ArrivedYd && BotAI::MayMoveBot(tank, MoveOwner::Run, "boss_floor"))
+        motion->MovePoint(0, state.Place.GetPositionX(), state.Place.GetPositionY(), state.Place.GetPositionZ(), true);
+    return true;
+}
+
+bool BotBossFloorOrders::OutOfFloor(Player* bot, Unit const* target)
+{
+    Creature const* const creature = target ? target->ToCreature() : nullptr;
+    if (!creature || BotDungeonDetail::IsEncounterBoss(creature) || BotEncounter::IsPriorityAddInCombat(creature))
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->Tank == bot->GetGUID() || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending)
+        return false;
+    Run::CarryState::FloorState const& state = entry->Carry.Floor;
+    if (state.Boss.IsEmpty() || !state.HasPlace)
+        return false;
+    Creature const* const boss = ObjectAccessor::GetCreature(*bot, state.Boss);
+    if (!boss || !boss->IsAlive() || (!boss->IsInCombat() && !BeginsBoss(*entry, boss)))
+        return false;
+    BotEncounter::ArenaRule const* const arena = BotEncounter::HurtingArena(boss);
+    return arena && !Rules::StruckFromFloor(Rules::OutYd(FloorOf(*arena), { creature->GetPositionX(), creature->GetPositionY() }), bot->GetMeleeRange(creature));
 }
