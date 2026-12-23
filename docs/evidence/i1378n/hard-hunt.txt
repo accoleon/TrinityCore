@@ -1,0 +1,93 @@
+02:51:39 stage 1 0/100 ambushed 0 combat 0 hp 100 | Trap 17, Trap 96, Trap 104
+    widget {"results":[{"shown":1,"state":0,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey's location is hidden.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+    shot 20261223-025141-h-widget0.png
+    shot 20261223-025154-h-Trap-before.png
+    shot 20261223-025156-h-Trap-using.png
+    shot 20261223-025159-h-Trap-after.png
+    buffs {"results":[[[465,"Devotion Aura",0],[404464,"Flight Style: Skyriding",0],[1241102,"On the Hunt",0],[1297318,"Prey: Torments",0]]]}
+02:52:03 stage 1 5/100 ambushed 0 combat 0 hp 100 | Trap 62, Trap 85, Trap 113
+    widget {"results":[{"shown":1,"state":0,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey's location is hidden.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:52:17 stage 1 10/100 ambushed 1 combat 1 hp 100 | Ambusher 4, Trap 34, Trap 144
+    shot 20261223-025218-h-ambush-warning.png
+    buffs {"err":"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by '*** ForceTaint_Strong ***'\nLua Taint: *** ForceTaint_Strong ***"}
+    widget {"results":[{"shown":1,"state":0,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey's location is hidden.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+    shot 20261223-025225-h-fight-Ambusher.png
+    buffs {"err":"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by '*** ForceTaint_Strong ***'\nLua Taint: *** ForceTaint_Strong ***"}
+02:52:34 stage 1 10/100 ambushed 1 combat 1 hp 100 | Ambusher 4, Trap 34, Trap 50, Trap 144
+02:52:41 stage 1 10/100 ambushed 1 combat 1 hp 100 | Ambusher 4, Trap 34, Trap 50, Trap 144
+02:52:48 stage 1 10/100 ambushed 1 combat 1 hp 100 | Ambusher 4, Trap 34, Trap 50, Trap 144
+02:52:56 stage 1 20/100 ambushed 0 combat 0 hp 100 | Remnant 4, AmbushTrail 22, Trap 34, Trap 50, Trap 144
+    widget {"results":[{"shown":1,"state":0,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey's location is hidden.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+    shot 20261223-025304-h-ambush-trail.png
+02:53:06 stage 1 20/100 ambushed 0 combat 0 hp 100 | WoundedPrey 0, Trap 13, Remnant 23, Trap 72, Trap 139
+    shot 20261223-025314-h-WoundedPrey-before.png
+    shot 20261223-025315-h-WoundedPrey-using.png
+    shot 20261223-025318-h-WoundedPrey-after.png
+    buffs {"results":[[[465,"Devotion Aura",0],[404464,"Flight Style: Skyriding",0],[1241102,"On the Hunt",0],[1297318,"Prey: Torments",0],[456779,"Will of the Dawn",0],[1245570,"Torment",2]]]}
+02:53:20 stage 1 25/100 ambushed 0 combat 0 hp 100 | Trap 14, Remnant 23, Trap 72, Trap 136
+    widget {"results":[{"shown":1,"state":0,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey's location is hidden.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+    shot 20261223-025327-h-Remnant-before.png
+    shot 20261223-025328-h-Remnant-using.png
+    shot 20261223-025331-h-Remnant-after.png
+    buffs {"results":[[[465,"Devotion Aura",0],[404464,"Flight Style: Skyriding",0],[1241102,"On the Hunt",0],[1297318,"Prey: Torments",0],[456779,"Will of the Dawn",0],[1245570,"Torment",3]]]}
+02:53:33 stage 1 30/100 ambushed 0 combat 0 hp 100 | Trap 37, Trap 49, Trap 138
+    widget {"results":[{"shown":1,"state":0,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey's location is hidden.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:53:46 stage 1 35/100 ambushed 0 combat 0 hp 100 | Trap 84, Trap 138
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+    shot 20261223-025347-h-widget1.png
+02:53:58 stage 1 40/100 ambushed 0 combat 0 hp 100 | Trap 65, Trap 160
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:54:11 stage 1 45/100 ambushed 0 combat 0 hp 100 | Trap 86
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:54:23 stage 1 50/100 ambushed 0 combat 0 hp 100 | Remnant 3, Trap 51, Trap 59
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:54:35 stage 1 55/100 ambushed 0 combat 0 hp 100 | Remnant 56, Trap 75
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:54:47 stage 1 60/100 ambushed 0 combat 0 hp 100 | Remnant 57, Trap 124
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:54:59 stage 1 65/100 ambushed 0 combat 0 hp 100 | Trap 53, Remnant 101, Trap 116
+    widget {"results":[{"shown":1,"state":1,"tip":"|cnHIGHLIGHT_FONT_COLOR:You draw closer to your prey.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:55:11 stage 1 70/100 ambushed 0 combat 0 hp 100 | Remnant 54, Trap 91, Trap 164
+    widget {"results":[{"shown":1,"state":2,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey is nearly revealed.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+    shot 20261223-025513-h-widget2.png
+02:55:24 stage 1 75/100 ambushed 0 combat 0 hp 100 | Remnant 69, Trap 76, Trap 138
+    widget {"results":[{"shown":1,"state":2,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey is nearly revealed.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:55:36 stage 1 80/100 ambushed 0 combat 0 hp 100 | Remnant 38, Trap 119, Trap 161
+    widget {"results":[{"shown":1,"state":2,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey is nearly revealed.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:55:48 stage 1 85/100 ambushed 0 combat 0 hp 100 | Trap 143, Remnant 146
+    widget {"results":[{"shown":1,"state":2,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey is nearly revealed.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:56:01 stage 1 90/100 ambushed 0 combat 0 hp 100 | Remnant 15, Trap 114
+    widget {"results":[{"shown":1,"state":2,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey is nearly revealed.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:56:13 stage 1 95/100 ambushed 1 combat 1 hp 100 | Ambusher 3, Trap 43, Remnant 118, CoalescingAnguish 171
+    widget {"results":[{"shown":1,"state":2,"tip":"|cnHIGHLIGHT_FONT_COLOR:Your prey is nearly revealed.|r |nComplete Prey activities, World Quests, rares, and treasures in this zone to lure them out of hiding."}]}
+02:56:20 stage 1 95/100 ambushed 1 combat 1 hp 100 | Ambusher 3, Trap 43, Remnant 118, CoalescingAnguish 171
+02:56:27 stage 1 95/100 ambushed 1 combat 1 hp 100 | Ambusher 3, Trap 43, Trap 58, Remnant 118, CoalescingAnguish 171
+02:56:33 stage 1 95/100 ambushed 1 combat 1 hp 100 | Ambusher 3, Trap 43, Trap 58, Remnant 118, CoalescingAnguish 171
+02:56:39 stage 1 95/100 ambushed 1 combat 1 hp 100 | Ambusher 3, Trap 43, Trap 58, Remnant 118, CoalescingAnguish 171
+02:56:45 stage 2 100/100 ambushed 0 combat 0 hp 100 | Crystal 111
+    widget {"results":[{"shown":1,"state":3,"tip":"|cnHIGHLIGHT_FONT_COLOR:Ready for a final confrontation with your prey.|r |nOpen map to view their location."}]}
+    shot 20261223-025646-h-widget3.png
+seen Ambush,AmbushTrail,Remnant,Trap,WoundedPrey,fightAmbusher,widget0,widget1,widget2,widget3
+02:57:55 stage 2 100/100 ambushed 0 combat 0 hp 100 | Crystal 3
+    widget {"results":[{"shown":1,"state":3,"tip":"|cnHIGHLIGHT_FONT_COLOR:Ready for a final confrontation with your prey.|r |nOpen map to view their location."}]}
+    shot 20261223-025757-h3-widget3.png
+    shot 20261223-025800-h3-Crystal-before.png
+    shot 20261223-025801-h3-Crystal-using.png
+    shot 20261223-025805-h3-Crystal-after.png
+    buffs {"err":"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by '*** ForceTaint_Strong ***'\nLua Taint: *** ForceTaint_Strong ***"}
+02:58:08 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+    shot 20261223-025812-h3-fight-Target.png
+    buffs {"err":"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by '*** ForceTaint_Strong ***'\nLua Taint: *** ForceTaint_Strong ***"}
+02:58:19 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:58:26 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:58:33 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:58:41 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:58:48 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:58:55 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:59:02 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:59:08 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:59:14 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:59:20 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+02:59:26 stage 3 100/100 ambushed 0 combat 0 hp 100 | 
+    widget {"results":[{"shown":1,"state":3,"tip":"|cnHIGHLIGHT_FONT_COLOR:Ready for a final confrontation with your prey.|r |nOpen map to view their location."}]}
+seen Crystal,fightTarget,widget3

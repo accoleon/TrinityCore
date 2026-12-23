@@ -669,7 +669,12 @@ void PreyHuntMgr::OnObjectUsed(Player* player, Creature* creature, uint32 spellI
             creature->DespawnOrUnsummon();
             player->KilledMonsterCredit(CREDIT_TRAP_DISARMED);
             if (roll_chance(GetValues(*hunt->Target).DisarmedTrapChance))
-                player->AddItem(ITEM_DISARMED_TRAP, 1);
+            {
+                // a hunter who carries the most traps allowed gets no more, without an inventory complaint
+                ItemPosCountVec dest;
+                if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, ITEM_DISARMED_TRAP, 1) == EQUIP_ERR_OK)
+                    player->AddItem(ITEM_DISARMED_TRAP, 1);
+            }
             if (roll_chance(DISARMED_TRAP_REMNANT_CHANCE))
                 SpawnRemnant(player, *hunt, object.Pos);
             AddProgress(player, *hunt, Activity::TrapDisarmed);
