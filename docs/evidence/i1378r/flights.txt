@@ -1,0 +1,77 @@
+Harawar 05:52:46 flight.leg walk_to_launch  to -481 1265 1419 from -267 -445 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too high, +300: first leg: vmap obstacle on the climb
+Haramag 05:52:47 flight.leg walk_to_launch  to 1667 563 1751 from -268 -446 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too high, +300: too high, -300: too high, +500: too hi
+Harahun 05:52:49 flight.leg walk_to_launch  to -794 956 1245 from -265 -445 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: first leg: vmap obstacle on the climb, -150: too high, +300: first leg
+Flyorg 05:52:51 flight.leg launched open to 100 -4700 29 from 1570 -4400 16 ms  
+Harapal 05:52:51 flight.leg walk_to_launch  to 1072 501 1327 from -268 -444 934 ms  to the open-sky point (1145.7, 510.5, 1322.6): vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too hig
+Flysilv 05:52:52 flight.leg launched open to 7600 -6000 377 from 8628 -4921 19 ms  
+Flystorm 05:52:53 flight.leg launched covered_exit to -10200 1000 35 from -8835 490 110 ms  exit (-8845.5, 461.9, 111.6) heading 250 at 30 yd; middle cruise
+Nighthunb 05:52:58 table.accepted   to 0 0 0 from 0 0 0 ms  
+Nighthunb 05:52:58 hunt.start   to 0 0 0 from 0 0 0 ms  
+Hardwarb 05:52:58 table.accepted   to 0 0 0 from 0 0 0 ms  
+Hardwarb 05:52:58 hunt.start   to 0 0 0 from 0 0 0 ms  
+Nightpalb 05:52:59 table.accepted   to 0 0 0 from 0 0 0 ms  
+Nightpalb 05:52:59 hunt.start   to 0 0 0 from 0 0 0 ms  
+Hardhunb 05:53:00 table.accepted   to 0 0 0 from 0 0 0 ms  
+Hardhunb 05:53:00 hunt.start   to 0 0 0 from 0 0 0 ms  
+Harawar 05:53:03 flight.leg launched open to -481 1265 1419 from -130 -291 902 ms  under the models on the line; over them: terrain on the line too high (ground up to 1912 at (-241, 203), 493 yd over the leg's higher end at 1419)
+Harahun 05:53:05 flight.leg launched approach to -794 956 1245 from -130 -291 902 ms  direct: vmap obstacle on the descent; approach 25 yd out at heading 208 deg, 15 yd up (-816.1, 944.2, 1260.0)
+Flyinn 05:53:06 flight.leg launched open to -10560 1000 42 from -9477 68 56 ms  
+Harapal 05:53:08 flight.leg launched runout_approach to 1072 501 1327 from -130 -291 902 ms  direct: vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: first leg: vmap obstacle on the climb, -150: second l
+Hardwarb 05:53:09 flight.leg launched runout to 8501 -4372 -7 from 8583 -4880 20 ms  direct: vmap obstacle on the climb; run-out 30 yd at heading 324 deg to (8607.5, -4897.1, 59.9)
+Nightpalb 05:53:09 flight.leg launched runout to 8501 -4372 -7 from 8584 -4879 20 ms  direct: vmap obstacle on the climb; run-out 30 yd at heading 324 deg to (8608.4, -4896.9, 59.9)
+Nighthunb 05:53:10 flight.leg launched runout to 8501 -4372 -7 from 8584 -4879 20 ms  direct: vmap obstacle on the climb; run-out 30 yd at heading 324 deg to (8608.7, -4896.8, 59.9)
+Hardhunb 05:53:11 flight.leg launched runout to 8501 -4372 -7 from 8584 -4880 20 ms  direct: vmap obstacle on the climb; run-out 30 yd at heading 324 deg to (8608.3, -4897.0, 59.9)
+Haramag 05:53:13 flight.leg launched open to 1667 563 1751 from -224 -542 904 ms  under the models on the line; over them: terrain on the line too high (ground up to 2266 at (341, -212), 515 yd over the leg's higher end at 1751)
+Flyorg 05:53:28 flight.leg landed  to 100 -4700 29 from 0 0 0 ms  
+Flyorg 05:53:28 moveto.result arrived  to 100 -4700 29 from 100 -4700 29 ms 36593 
+Hardwarb 05:53:28 flight.leg landed  to 8501 -4372 -7 from 0 0 0 ms  
+Nightpalb 05:53:28 flight.leg landed  to 8501 -4372 -7 from 0 0 0 ms  
+Nighthunb 05:53:29 flight.leg landed  to 8501 -4372 -7 from 0 0 0 ms  
+Flystorm 05:53:29 flight.leg landed  to -10200 1000 35 from 0 0 0 ms  
+Flystorm 05:53:29 moveto.result arrived  to -10200 1000 35 from -10200 1000 35 ms 35984 
+Hardhunb 05:53:30 flight.leg landed  to 8501 -4372 -7 from 0 0 0 ms  
+Flysilv 05:53:32 flight.leg landed  to 7600 -6000 377 from 0 0 0 ms  
+Flysilv 05:53:32 moveto.result arrived  to 7600 -6000 377 from 7600 -6000 377 ms 39677 
+Hardwarb 05:53:33 flight.leg walk_to_launch  to 1667 563 1751 from -267 -445 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too high, +300: too high, -300: too high, +500: too h
+Nightpalb 05:53:33 flight.leg walk_to_launch  to -481 1265 1419 from -267 -445 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too high, +300: first leg: vmap obstacle on the cli
+Nighthunb 05:53:34 flight.leg walk_to_launch  to -481 1265 1419 from -267 -445 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too high, +300: first leg: vmap obstacle on the cli
+Hardhunb 05:53:35 flight.leg walk_to_launch  to 1667 563 1751 from -267 -445 934 ms  vmap obstacle on the climb; detour: no waypoint gives two clear legs (+150: too high, -150: too high, +300: too high, -300: too high, +500: too h
+Flyinn 05:53:40 flight.leg landed  to -10560 1000 42 from 0 0 0 ms  
+Flyinn 05:53:40 moveto.result arrived  to -10560 1000 42 from -10560 1000 42 ms 45180 
+Harahun 05:53:42 flight.leg landed  to -794 956 1245 from 0 0 0 ms  
+Harahun 05:53:42 moveto.result arrived  to -794 956 1245 from -794 956 1245 ms 53504 
+Harawar 05:53:46 flight.leg landed  to -481 1265 1419 from 0 0 0 ms  
+Harawar 05:53:46 moveto.result arrived  to -481 1265 1419 from -481 1265 1419 ms 59805 
+Harapal 05:53:48 flight.leg landed  to 1072 501 1327 from 0 0 0 ms  
+Harapal 05:53:48 moveto.result arrived  to 1072 501 1327 from 1072 501 1327 ms 58544 
+Nightpalb 05:53:50 flight.leg launched detour to -481 1265 1419 from -127 -291 901 ms  direct: vmap obstacle on the climb; waypoint 800 yd left of the block at (-1019.8, 25.8, 1377.0)
+Nighthunb 05:53:50 flight.leg launched detour to -481 1265 1419 from -127 -291 901 ms  direct: vmap obstacle on the climb; waypoint 800 yd left of the block at (-1019.7, 25.8, 1377.0)
+Hardwarb 05:53:58 flight.leg launched open to 1667 563 1751 from -225 -542 904 ms  under the models on the line; over them: terrain on the line too high (ground up to 2266 at (340, -212), 515 yd over the leg's higher end at 1751)
+Hardhunb 05:54:00 flight.leg launched open to 1667 563 1751 from -225 -542 904 ms  under the models on the line; over them: terrain on the line too high (ground up to 2266 at (341, -212), 515 yd over the leg's higher end at 1751)
+Haramag 05:54:13 flight.leg landed  to 1667 563 1751 from 0 0 0 ms  
+Haramag 05:54:13 moveto.result arrived  to 1667 563 1751 from 1667 563 1751 ms 85881 
+Nightpalb 05:54:47 flight.leg landed  to -481 1265 1419 from 0 0 0 ms  
+Nighthunb 05:54:48 flight.leg landed  to -481 1265 1419 from 0 0 0 ms  
+Hardwarb 05:54:59 flight.leg landed  to 1667 563 1751 from 0 0 0 ms  
+Hardhunb 05:55:01 flight.leg landed  to 1667 563 1751 from 0 0 0 ms  
+Nightpalb 05:57:52 fight.start   to 0 0 0 from 0 0 0 ms  
+Hardwarb 05:57:59 fight.start   to 0 0 0 from 0 0 0 ms  
+Nighthunb 05:58:03 fight.start   to 0 0 0 from 0 0 0 ms  
+Hardwarb 05:58:11 hunt.end done  to 0 0 0 from 0 0 0 ms 312702 
+Hardwarb 05:58:13 flight.leg launched approach to -274 -463 934 from 1668 563 1751 ms  direct: vmap obstacle on the descent; approach 25 yd out at heading 301 deg, 15 yd up (-181.9, -582.6, 920.9)
+Hardwarb 05:58:21 flight.leg landed  to -195 -561 906 from 0 0 0 ms  
+Hardwarb 05:58:23 flight.leg launched detour to -274 -463 934 from 1640 530 1744 ms  direct: vmap obstacle on the climb; waypoint 800 yd right of the block at (-52.0, 619.6, 1225.5)
+Nightpalb 05:58:27 hunt.end done  to 0 0 0 from 0 0 0 ms 328578 
+Nightpalb 05:58:39 flight.leg launched open to -274 -463 934 from -505 1279 1415 ms  under the models on the line; over them: terrain on the line too high (ground up to 1928 at (-249, 219), 513 yd over the leg's higher end at 1415
+Nighthunb 05:59:19 hunt.end done  to 0 0 0 from 0 0 0 ms 380872 
+Nightpalb 05:59:22 flight.leg landed  to -125 -298 899 from 0 0 0 ms  
+Hardhunb 05:59:29 fight.start   to 0 0 0 from 0 0 0 ms  
+Nighthunb 05:59:31 flight.leg launched detour to -274 -463 934 from -708 1379 1399 ms  direct: terrain on the climb; waypoint 150 yd left of the block at (-147.3, 223.6, 1209.0)
+Hardwarb 05:59:36 flight.leg landed  to -125 -298 899 from 0 0 0 ms  
+Nightpalb 05:59:44 flight.leg launched open to 8549 -4929 25 from 8485 -4362 -7 ms  
+Hardwarb 05:59:59 flight.leg launched open to 8549 -4929 25 from 8486 -4362 -7 ms  
+Nightpalb 06:00:02 flight.leg landed  to 8545 -4889 45 from 0 0 0 ms  
+Hardwarb 06:00:16 flight.leg landed  to 8545 -4889 45 from 0 0 0 ms  
+Nightpalb 06:00:18 table.no_offer   to 0 0 0 from 0 0 0 ms  
+Hardhunb 06:00:21 hunt.end done  to 0 0 0 from 0 0 0 ms 441202 
+Nighthunb 06:00:26 flight.leg landed  to -125 -298 899 from 0 0 0 ms  

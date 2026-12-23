@@ -1,0 +1,20 @@
+INFO Prey hunt: Nightpalb revealed its target, crystal at X: -481 Y: 1265 Z: 1419 O: 0
+INFO Prey hunt: Nightpalb used the crystal, target 246943 comes in 3 s
+INFO Prey hunt: Hardwarb revealed its target, crystal at X: 1667 Y: 563 Z: 1751 O: 0
+INFO Prey hunt: Nighthunb revealed its target, crystal at X: -481 Y: 1265 Z: 1419 O: 0
+INFO Prey hunt: Hardwarb used the crystal, target 246438 comes in 3 s
+INFO Prey hunt: Nighthunb used the crystal, target 246943 comes in 3 s
+INFO Prey hunt: Hardwarb killed its target 246438
+INFO Prey hunt: Hardwarb turned in quest 91210, the hunt's state is reset
+INFO Prey hunt: Nightpalb killed its target 246943
+INFO Prey hunt: Nightpalb turned in quest 91229, the hunt's state is reset
+INFO Prey hunt: Hardhunb revealed its target, crystal at X: 1667 Y: 563 Z: 1751 O: 0
+INFO Prey hunt: Nighthunb killed its target 246943
+INFO Prey hunt: Nighthunb turned in quest 91229, the hunt's state is reset
+INFO Prey hunt: Hardhunb used the crystal, target 246438 comes in 3 s
+INFO Prey hunt: Hardhunb killed its target 246438
+INFO Prey hunt: Hardhunb turned in quest 91210, the hunt's state is reset
+Hardwarb end {"result":"done","quest":91210,"hunt":1,"resumed":false,"ms":312702,"deaths":0,"timeouts":0,"fights_lost":0,"progress":100,"to_zone_ms":120722,"hunting_ms":170382,"to_crystal_ms":3236,"rest_ms":252,"challenge_ms":6306,"fight_ms":11554,"turn_in_ms":250}
+Nightpalb end {"result":"done","quest":91229,"hunt":1,"resumed":false,"ms":328578,"deaths":0,"timeouts":0,"fights_lost":0,"progress":100,"to_zone_ms":108252,"hunting_ms":177040,"to_crystal_ms":1216,"rest_ms":254,"challenge_ms":6622,"fight_ms":35194,"turn_in_ms":0}
+Nighthunb end {"result":"done","quest":91229,"hunt":1,"resumed":false,"ms":380872,"deaths":0,"timeouts":0,"fights_lost":0,"progress":100,"to_zone_ms":109668,"hunting_ms":186238,"to_crystal_ms":2726,"rest_ms":260,"challenge_ms":6554,"fight_ms":75426,"turn_in_ms":0}
+Hardhunb end {"result":"done","quest":91210,"hunt":1,"resumed":false,"ms":441202,"deaths":0,"timeouts":0,"fights_lost":0,"progress":100,"to_zone_ms":121332,"hunting_ms":254004,"to_crystal_ms":7346,"rest_ms":252,"challenge_ms":6486,"fight_ms":51782,"turn_in_ms":0}
