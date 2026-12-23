@@ -2503,14 +2503,23 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
         return HuntRotation::Off;
 
     // A living target in reach: the rows act on it; every point may hold targets again.
-    if (std::ranges::any_of(CreaturesOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE),
-        [&](Creature const* creature)
-        {
-            return creature->IsAlive() && !SpellClickIsSpent(state, creature->GetGUID()) && !SpellClickIsClosed(bot, creature);
-        }))
+    Creature const* reached = nullptr;
+    for (Creature const* creature : CreaturesOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE))
+        if (creature->IsAlive() && !SpellClickIsSpent(state, creature->GetGUID()) && !SpellClickIsClosed(bot, creature)
+            && (!reached || bot->GetExactDist(creature) < bot->GetExactDist(reached)))
+            reached = creature;
+    if (reached)
     {
         std::fill(state.HuntEmpty.begin(), state.HuntEmpty.end(), false);
         state.HuntAllEmptyLogged = false;
+        // A creature to spell-click that the click search did not take from here (out of the bot's sight): the bot walks
+        // up to it and not back to the row's own point.
+        if (reached->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && !bot->IsValidAttackTarget(reached)
+            && bot->GetDistance(reached) > BOT_APPROACH_RANGE)
+        {
+            WalkToTarget(bot, state, reached->GetPositionX(), reached->GetPositionY(), reached->GetPositionZ());
+            return HuntRotation::Walking;
+        }
         return HuntRotation::TargetInReach;
     }
 
@@ -2648,9 +2657,12 @@ bool BotQuestMgr::SpellClickIsSpent(State const& state, ObjectGuid const& guid)
 
 bool BotQuestMgr::SpellClickIsClosed(Player const* bot, Creature const* creature)
 {
-    if (!creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || creature->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP) || bot->IsValidAttackTarget(creature))
+    auto const clicks = sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry());
+    if (clicks.begin() == clicks.end() || creature->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP) || bot->IsValidAttackTarget(creature))
         return false;
-    for (auto const& [entry, click] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+    if (!creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+        return true;
+    for (auto const& [entry, click] : clicks)
         if (click.IsFitToRequirements(bot, creature)
             && sConditionMgr->IsObjectMeetingSpellClickConditions(creature->GetEntry(), click.spellId, bot, creature))
             return false;
@@ -2745,8 +2757,10 @@ bool BotQuestMgr::FightBoundOpenObjective(Player* bot, State& state, BotGuideSte
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
             || IsGuideQuestObjectiveDone(bot, step.QuestId, objective))
             continue;
+        // The target layer engages what is near the bot; from farther off the bot walks to the spawn first.
+        constexpr float OBJECTIVE_ENGAGE_YD = 60.0f;
         std::vector<uint32> const& entries = GetKillCreditCreatures(uint32(objective.ObjectID));
-        if (std::ranges::any_of(CreaturesOfEntries(bot, entries, BOT_NPC_SEARCH_RANGE),
+        if (std::ranges::any_of(CreaturesOfEntries(bot, entries, OBJECTIVE_ENGAGE_YD),
             [bot](Creature const* creature) { return creature->IsAlive() && bot->IsValidAttackTarget(creature); }))
         {
             HandObjectivesToLayer(bot, state, entries, step.QuestId, 0);
@@ -2764,6 +2778,7 @@ bool BotQuestMgr::FightBoundOpenObjective(Player* bot, State& state, BotGuideSte
 
 void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)
 {
+    constexpr uint32 BOUND_TALK_DIRECT_PAUSE_MS = 3000;
     uint32 const now = getMSTime();
     uint32 const questId = step.QuestId;
 
@@ -2783,7 +2798,10 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         busy = "in combat";
     else if (bot->HasUnitState(UNIT_STATE_CASTING))
         busy = "casting";
-    else if (state.LastObjectiveCreditMs && getMSTimeDiff(state.LastObjectiveCreditMs, now) < BOUND_TALK_CREDIT_QUIET_MS)
+    // A talk whose credit was the interaction itself starts nothing: the next one follows after a short pause.
+    else if (state.LastObjectiveCreditMs && getMSTimeDiff(state.LastObjectiveCreditMs, now) < (state.BoundTalkDirectMs
+        && getMSTimeDiff(state.BoundTalkDirectMs, state.LastObjectiveCreditMs) < IN_MILLISECONDS
+            ? BOUND_TALK_DIRECT_PAUSE_MS : BOUND_TALK_CREDIT_QUIET_MS))
         busy = "credited within the quiet window";
 
     if (!bot->GetVehicle() && FightBoundOpenObjective(bot, state, step))
@@ -2945,6 +2963,7 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                 bot->KilledMonsterCredit(step.NpcId, npc->GetGUID());
                 // The quiet window starts here even if the credit lands a tick later.
                 state.LastObjectiveCreditMs = now;
+                state.BoundTalkDirectMs = now;
                 return;
             }
         }

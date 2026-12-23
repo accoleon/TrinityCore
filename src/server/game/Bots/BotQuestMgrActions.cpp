@@ -4134,6 +4134,13 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         || go->GetGoType() == GAMEOBJECT_TYPE_GOOBER
         || go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER;
 
+    // The object's spell may have a cast time, which a step would interrupt: it is used from a standstill.
+    if (faithful && bot->isMoving())
+    {
+        bot->StopMoving();
+        return true;
+    }
+
     int32 const before = GetQuestObjectiveTotal(bot, questId);
 
     if (faithful)

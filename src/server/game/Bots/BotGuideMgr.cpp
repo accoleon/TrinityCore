@@ -2587,6 +2587,17 @@ namespace
         return false;
     }
 
+    constexpr float SKY_SHELL_YD = 1000.0f;
+
+    /// Drops the floors more than SKY_SHELL_YD above \a botZ when a lower one is left: a cavern map's top surfaces are
+    /// the shell of its sky, far above everything a player stands on.
+    void DropSkyShell(std::vector<FloorProbe>& all, float botZ)
+    {
+        auto const isShell = [botZ](FloorProbe const& f) { return f.Z - botZ > SKY_SHELL_YD; };
+        if (!std::ranges::all_of(all, isShell))
+            std::erase_if(all, isShell);
+    }
+
     /// Rule 1: the floors of \a all the client maps to \a uiMapId, highest first.
     void FindFloorsInUiMap(std::vector<FloorProbe> const& all, uint32 uiMapId, std::vector<float>& matches)
     {
@@ -3153,10 +3164,21 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     if (!step.HasWorldCoordinate)
         return false;
     std::vector<uint32> named = step.NpcEntries();
+    bool namedAtPointOnly = false;
     switch (step.Action)
     {
         case BotGuideAction::Talk:
+            break;
         case BotGuideAction::Kill:
+            if (std::ranges::any_of(named, [](uint32 entry) { return BotQuestDetail::CreatureEntryIsSpawned(entry); }))
+                break;
+            [[fallthrough]];    // a credit nothing spawns
+        case BotGuideAction::Objective:
+            // An objective of arriving somewhere ends beside the quest's ender: only that creature names the floor.
+            if (step.QuestId)
+                for (auto const& [q, e] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+                    named.push_back(e);
+            namedAtPointOnly = true;
             break;
         case BotGuideAction::Accept:
             if (step.QuestId)
@@ -3210,6 +3232,8 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
         return false;
 
     bool const atSpawn = best->Named && best->Yd <= INTERACTION_DISTANCE;
+    if (namedAtPointOnly && !atSpawn)
+        return false;
     float const sx = atSpawn ? best->X : step.WorldX;
     float const sy = atSpawn ? best->Y : step.WorldY;
     std::vector<FloorProbe> all;
@@ -3278,6 +3302,7 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     if (step.LocUiMap)
     {
         ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
+        DropSkyShell(all, bot->GetPositionZ());
         std::vector<float> floors;
         FindFloorsInUiMap(all, step.LocUiMap, floors);
         DropTerrainUnderFloor(all, floors);
@@ -3377,19 +3402,14 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         && (step.NoTravel || !std::isfinite(ground) || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
         ground = nearGround;
 
-    // A cavern map's top surface is the shell of its sky, far above everything a player stands on: the highest floor
-    // within reach of the bot's height is the ground.
-    constexpr float SKY_SHELL_YD = 1000.0f;
+    // Under a sky shell the highest floor left is the ground.
     if (std::isfinite(ground) && ground - bot->GetPositionZ() > SKY_SHELL_YD)
     {
         if (all.empty())
             ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
-        std::optional<float> below;
-        for (FloorProbe const& floor : all)
-            if (floor.Z - bot->GetPositionZ() <= SKY_SHELL_YD && (!below || floor.Z > *below))
-                below = floor.Z;
-        if (below)
-            ground = *below;
+        DropSkyShell(all, bot->GetPositionZ());
+        if (!all.empty())
+            ground = std::ranges::max(all, {}, &FloorProbe::Z).Z;
     }
 
     if (!std::isfinite(ground) || ground < -10000.0f)
@@ -3486,6 +3506,10 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
         std::vector<float> order = onMesh;
         std::sort(order.begin(), order.end(), [refZ](float a, float b) { return std::fabs(a - refZ) < std::fabs(b - refZ); });
         G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        // A building's floor over the terrain at the walk's own height is walked to under its roof.
+        constexpr float SAME_LEVEL_YD = 5.0f;
+        if (std::fabs(order.front() - refZ) <= SAME_LEVEL_YD && order.front() > map->GetGridHeight(bot->GetPhaseShift(), x, y) + 1.0f)
+            return order.front();
         for (float const h : order)
         {
             float ex = 0.0f, ey = 0.0f, ez = 0.0f;

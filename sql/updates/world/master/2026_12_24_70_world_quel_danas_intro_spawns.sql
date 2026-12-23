@@ -22,7 +22,7 @@ UPDATE `creature` SET `position_x` = 10990.5, `position_y` = -4176.5, `position_
 UPDATE `creature` SET `position_x` = 10999.0, `position_y` = -4171.5, `position_z` = 17.46 WHERE `guid` = 99400803 AND `map` = 2858;
 
 -- The rescued civilians come back as fast as their spawns say, not on the 300 s their despawn forced.
-UPDATE `smart_scripts` SET `action_param2` = 60 WHERE `entryorguid` IN (240074, 240152, 240156, 240543) AND `source_type` = 0 AND `action_type` = 41 AND `action_param2` = 300;
+UPDATE `smart_scripts` SET `action_param2` = 60 WHERE `entryorguid` IN (240068, 240073, 240074, 240075, 240125, 240152, 240156, 240543) AND `source_type` = 0 AND `action_type` = 41 AND `action_param2` = 300;
 
 -- Civilians beside Gloomstress, where the rescue goes on.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99400900 AND 99400902;

@@ -858,6 +858,7 @@ private:
         uint32 BoundIdleSinceMs = 0;            // when a full idle pass of the group began holding
         uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
         uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
+        uint32 BoundTalkDirectMs = 0;           ///< the last talk that credited its objective by itself
         uint32 BoundTalkTryStep = UINT32_MAX;   // the talk row whose uncredited interactions BoundTalkTries counts
         int32 BoundTalkTryTotal = 0;            // the quest's objective total at the row's last counted interaction
         uint32 BoundTalkTries = 0;              // interactions of the row in a row that left the total unchanged

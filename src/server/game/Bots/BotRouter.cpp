@@ -165,6 +165,8 @@ namespace
     constexpr float COSTMOD_WALK = 1.2f;            // E:LibRover-1.0.lua:164
     constexpr float COST_FORCED = -1000000.0f;      // E:LibRover-1.0.lua:129/154, guaranteed best
     constexpr float COST_PORTAL = 10.0f;            // E:LibRover-1.0.lua:148
+    constexpr float SHORT_TRIP_YD = 500.0f;             // on one map, a trip a player walks
+    constexpr double COST_SHORT_TRIP_TELEPORT = 120.0;  // added to a spell or item teleport on such a trip
     constexpr float WALK_RUNSPEED = 1.0f;           // maxspeedinzone default run (E:LibRover-1.0.lua:4754)
 
     constexpr float ISLAND_RULE_YD = 150.0f;        // A same-map portal endpoint this near starts the island rule
@@ -1158,6 +1160,10 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     dist[S] = 0;
     open.emplace(0.0, S);
 
+    // A teleport away and back is no way across a city: on a short trip it is left to a start no walk leads out of.
+    bool const shortTrip = !reference && start.Map == end.Map && Dist2D(start.X, start.Y, end.X, end.Y) <= SHORT_TRIP_YD;
+    double const shortTripCost = shortTrip ? COST_SHORT_TRIP_TELEPORT : 0.0;
+
     std::vector<uint32> startEnd = { S, E };
     auto relax = [&](uint32 u, uint32 v, double cost, int64 edge, bool portal = false, bool reverse = false)
     {
@@ -1204,7 +1210,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
                 EdgeRow const& e = _edges[ei];
                 if (e.DstNode == UINT32_MAX || !edgeOk(ei)) continue;
                 if (!cfg.UseSpells && e.Kind == 8) continue;
-                relax(u, e.DstNode, e.HasCost ? e.Cost : COST_PORTAL, ei, true, false);
+                relax(u, e.DstNode, (e.HasCost ? e.Cost : COST_PORTAL) + shortTripCost, ei, true, false);
             }
 
         auto tryLink = [&](uint32 v)
