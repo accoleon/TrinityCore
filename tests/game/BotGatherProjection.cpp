@@ -1108,12 +1108,11 @@ TEST_CASE("BotGatherProjection: a gather past the limit is taken for a pack that
 
 TEST_CASE("BotGatherProjection: a pack is taken beside a boss when the seconds saved are worth the danger added", "[bots][gather]")
 {
-    double const limit = OVERLAP_MAX_DEATH_CHANCE;
     // The pack adds 0.22, the boss is as dangerous alone; the tank's part is mostly the boss's.
-    CHECK(WorthBesideBoss(0.85, 0.32, 0.60, 0.20, 40.0, limit));
-    CHECK_FALSE(WorthBesideBoss(0.85, 0.32, 0.60, 0.20, 20.0, limit));
-    CHECK_FALSE(WorthBesideBoss(0.85, 0.32, 0.60, 0.05, 40.0, limit));
-    CHECK_FALSE(WorthBesideBoss(std::numeric_limits<double>::infinity(), 0.1, 0.60, 0.05, 300.0, limit));
+    CHECK(WorthBesideBoss(0.85, 0.32, 0.60, 0.20, 40.0));
+    CHECK_FALSE(WorthBesideBoss(0.85, 0.32, 0.60, 0.20, 10.0));
+    CHECK_FALSE(WorthBesideBoss(0.85, 0.52, 0.60, 0.05, 40.0));
+    CHECK_FALSE(WorthBesideBoss(std::numeric_limits<double>::infinity(), 0.1, 0.60, 0.05, 300.0));
 
     // What the boss loses while the pack is fought beside it.
     Fight fight;
@@ -1134,10 +1133,9 @@ TEST_CASE("BotGatherProjection: a pack is taken beside a boss when the seconds s
 
 TEST_CASE("BotGatherProjection: packs are one fight when the seconds saved are worth the danger added", "[bots][gather]")
 {
-    double const limit = MAX_DEATH_CHANCE;
-    auto const worth = [&](double with, double tank, double apart, double withSec, double apartSec, double scale = 1.0)
+    auto const worth = [](double with, double tank, double apart, double withSec, double apartSec, double scale = 1.0)
     {
-        return WorthTogether(DeathsOf(with), DeathsOf(tank), DeathsOf(apart), withSec, apartSec, limit * scale, scale);
+        return WorthTogether(DeathsOf(with), DeathsOf(tank), DeathsOf(apart), withSec, apartSec, scale);
     };
     // 75 seconds saved for a chance of about 0.29 more.
     CHECK(worth(0.50, 0.10, 0.30, 70.0, 145.0));
@@ -1145,7 +1143,8 @@ TEST_CASE("BotGatherProjection: packs are one fight when the seconds saved are w
     CHECK_FALSE(worth(0.50, 0.10, 0.30, 70.0, 80.0));
     CHECK_FALSE(worth(0.50, 0.10, 0.30, 90.0, 80.0));
     // The tank's own part and the whole have their bounds.
-    CHECK_FALSE(worth(0.50, 0.26, 0.30, 70.0, 145.0));
+    CHECK(worth(0.50, 0.30, 0.30, 70.0, 145.0));
+    CHECK_FALSE(worth(0.50, 0.36, 0.30, 70.0, 145.0));
     CHECK_FALSE(worth(0.65, 0.10, 0.60, 70.0, 145.0));
     CHECK_FALSE(worth(1.0, 0.10, 0.30, 70.0, 300.0));
     // A wipe makes the party more careful.

@@ -96,7 +96,7 @@ namespace BotCarryRules
     /// dead before it summons again (`SummonsNoMore`) when the whole chance is at most BESIDE_LAST_CHANCE. Nor when the whole
     /// projected \a chance of a death until the pack is dead, the boss's own part included, is past BESIDE_MAX_CHANCE: a boss that is
     /// dangerous by itself waits until the pack is dead.
-    constexpr double BESIDE_MAX_CHANCE = 0.35;
+    constexpr double BESIDE_MAX_CHANCE = 0.5;
     constexpr double BESIDE_LAST_CHANCE = 0.05;
     constexpr bool BeginsBeside(bool fits, bool summoner, double chance, bool summonsNoMore = false)
     {

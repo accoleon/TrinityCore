@@ -71,10 +71,13 @@ namespace BotGatherProjection
     constexpr double BESIDE_ADDED_CHANCE = 0.05;
     constexpr double BESIDE_WHOLE_CHANCE = 0.35;
     // They are taken together as well when the seconds one fight saves over the fights apart are worth the chance of a death it adds (`WorthTogether`).
-    // FIRST_DEATH_SEC: what a first death costs a key, with the share of them that end in a wipe. Past WORTH_WHOLE_CHANCE the party does not live
-    // through enough of the fights to save anything.
+    // FIRST_DEATH_SEC: what a first death costs a key, with the share of them that end in a wipe. Past the limit of one fight about half of the
+    // deaths the projection expects come (PAST_LIMIT_SEEN). Past WORTH_WHOLE_CHANCE the party does not live through enough of the fights to save
+    // anything, and past WORTH_TANK_CHANCE the tank does not.
     constexpr double FIRST_DEATH_SEC = 120.0;
+    constexpr double PAST_LIMIT_SEEN = 0.5;
     constexpr double WORTH_WHOLE_CHANCE = 0.6;
+    constexpr double WORTH_TANK_CHANCE = 0.35;
     // The share of the whole fight's hits a second a creature deals the tank from its entry in combat to the stand, measured over the draws of
     // recorded gathers: it runs to a tank that comes to meet it, strikes, and falls behind. A tank that defers its damage (Stagger) pays most of
     // that out after the stand.
@@ -567,11 +570,12 @@ namespace BotGatherProjection
     }
 
     /// Whether a pack is worth its danger beside a boss that `BossTakesPack` refuses: \a savedSec, what the one fight saves over the pack's own and the boss
-    /// after it, against what the pack adds (`FIRST_DEATH_SEC`). \a tankWithout: the tank's part of \a without; what the pack adds to it stays under \a limit.
-    inline bool WorthBesideBoss(double with, double tank, double without, double tankWithout, double savedSec, double limit)
+    /// after it, against what the pack adds (`FIRST_DEATH_SEC`). \a tankWithout: the tank's part of \a without; what the pack adds to it stays under
+    /// WORTH_TANK_CHANCE.
+    inline bool WorthBesideBoss(double with, double tank, double without, double tankWithout, double savedSec)
     {
-        return std::isfinite(with) && std::isfinite(without) && AddedChance(tank, tankWithout) <= limit
-            && AddedChance(with, without) * FIRST_DEATH_SEC <= savedSec;
+        return std::isfinite(with) && std::isfinite(without) && AddedChance(tank, tankWithout) <= WORTH_TANK_CHANCE
+            && AddedChance(with, without) * PAST_LIMIT_SEEN * FIRST_DEATH_SEC <= savedSec;
     }
 
     /// The chances added up behind the chance of a death \a chance.
@@ -597,12 +601,12 @@ namespace BotGatherProjection
     }
 
     /// Whether one fight of packs the route takes either way is worth its danger: \a withSec, its seconds to the kill, against \a apartSec, those of the
-    /// packs' own fights and the walks between them. The other arguments are `TakesTogether`'s: the tank's own part stays under \a limit, since its death
-    /// is seldom the only one.
-    inline bool WorthTogether(double with, double tank, double apart, double withSec, double apartSec, double limit, double scale)
+    /// packs' own fights and the walks between them. The other arguments are `TakesTogether`'s: the tank's own part stays under WORTH_TANK_CHANCE, since
+    /// its death is seldom the only one.
+    inline bool WorthTogether(double with, double tank, double apart, double withSec, double apartSec, double scale)
     {
-        return std::isfinite(with) && DeathChance(tank) <= limit && DeathChance(with) <= WORTH_WHOLE_CHANCE * scale
-            && AddedChance(with, apart) * FIRST_DEATH_SEC <= (apartSec - withSec) * scale;
+        return std::isfinite(with) && DeathChance(tank) <= WORTH_TANK_CHANCE * scale && DeathChance(with) <= WORTH_WHOLE_CHANCE * scale
+            && AddedChance(with, apart) * PAST_LIMIT_SEEN * FIRST_DEATH_SEC <= (apartSec - withSec) * scale;
     }
 
     /// Whether a second of a fight shows what the party deals to \a fighting creatures: from the first in which they stand on the tank (\a stacked)

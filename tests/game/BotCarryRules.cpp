@@ -153,7 +153,7 @@ TEST_CASE("Carry rules: no boss is begun beside a summoner or a pack the party i
     using BotCarryRules::BeginsBeside;
     CHECK(BeginsBeside(true, false, 0.20));
     CHECK_FALSE(BeginsBeside(true, true, 0.20));
-    CHECK_FALSE(BeginsBeside(true, false, 0.46));   // the pack adds little, the boss is most of it
+    CHECK_FALSE(BeginsBeside(true, false, 0.56));   // the pack adds little, the boss is most of it
     CHECK_FALSE(BeginsBeside(false, false, 0.10));
 }
 

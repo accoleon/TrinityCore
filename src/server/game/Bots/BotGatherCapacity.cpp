@@ -1194,7 +1194,7 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
             either->Added = AddedChance(with, apart);
             either->SavedSec = fought.Sec + walkSec + later.Sec - proj.KillSec;
             if (TakesTogether(with, proj.TankDeaths, apart, std::max(fought.Deaths, later.Deaths), limit, drawn.Scale)
-                || WorthTogether(with, proj.TankDeaths, apart, proj.KillSec, fought.Sec + walkSec + later.Sec, limit, drawn.Scale))
+                || WorthTogether(with, proj.TankDeaths, apart, proj.KillSec, fought.Sec + walkSec + later.Sec, drawn.Scale))
                 proj.Min = -1.0;
         }
     }
@@ -1260,7 +1260,7 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     // The boss loses health meanwhile, which the party would take from it alone later.
     out.SavedSec = FoughtAlone(party.Fit, tank, members, own, d1, false, !ahead).Sec + with.StaysDamage / d1 - with.KillSec;
     out.Fits = BotGatherProjection::BossTakesPack(with.Deaths, with.TankDeaths, without.Deaths, OVERLAP_MAX_DEATH_CHANCE)
-        || BotGatherProjection::WorthBesideBoss(with.Deaths, with.TankDeaths, without.Deaths, without.TankDeaths, out.SavedSec, OVERLAP_MAX_DEATH_CHANCE);
+        || BotGatherProjection::WorthBesideBoss(with.Deaths, with.TankDeaths, without.Deaths, without.TankDeaths, out.SavedSec);
     return out;
 }
 
@@ -1729,9 +1729,9 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         bool const pass = proj.Killed && proj.Min < 0.0;
         double const limit = drawn.MaxChance * drawn.Scale;
         // A gather past the limit because of a pack that passes it alone, which the party fights either way, or one that saves more than its danger costs. A fight that is lost once every patrol
-        // joins has no part of the tank's to judge (`Deaths` 0), so it is no such gather.
+        // joins has no part of the tank's to judge (`Deaths` 0), so it is no such gather. Beside a fight that runs, that fight is one of the parts.
         bool together = false, worth = false;
-        if (!pass && !first && !subset && beside.empty() && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes && DeathChance(proj.TankDeaths) <= limit)
+        if (!pass && !first && !subset && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes)
         {
             double apart = 0.0, worst = 0.0, apartSec = walked;
             for (uint32 const number : taken)
@@ -1743,7 +1743,14 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 worst = std::max(worst, alone.Deaths);
                 apartSec += alone.Sec;
             }
-            worth = WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, proj.KillSec, apartSec, limit, drawn.Scale);
+            if (!beside.empty())
+            {
+                Alone const fought = FoughtAlone(fit, tank, members, { targets.begin() + std::ptrdiff_t(packs.size()), targets.end() }, d1, lust, true);
+                apart += fought.Deaths;
+                worst = std::max(worst, fought.Deaths);
+                apartSec += fought.Sec;
+            }
+            worth = WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, proj.KillSec, apartSec, drawn.Scale);
             together = worth || GathersPastLimit(DeathsOf(proj.Chance), proj.TankDeaths, apart, worst, limit, drawn.Scale);
         }
         char a[16], b[16];
