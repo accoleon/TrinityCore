@@ -129,6 +129,9 @@ constexpr float LEVEL_GROUND_RADIUS = 3.0f;
 constexpr float LEVEL_GROUND_MAX_STEP = 1.0f;
 constexpr float TRAIL_REACH_DISTANCE = 4.0f;
 constexpr float AMBUSH_FLEE_HEALTH_PCT = 50.0f;
+// shares counted in retail hunts on video
+constexpr float DISARMED_TRAP_REMNANT_CHANCE = 25.0f;
+constexpr float COALESCING_ANGUISH_CHANCE = 5.0f;
 constexpr uint32 TORMENT_MAX_STACKS = 10;
 
 // creature_text groups of the ambushers
@@ -666,6 +669,8 @@ void PreyHuntMgr::OnObjectUsed(Player* player, Creature* creature, uint32 spellI
             player->KilledMonsterCredit(CREDIT_TRAP_DISARMED);
             if (roll_chance(GetValues(*hunt->Target).DisarmedTrapChance))
                 player->AddItem(ITEM_DISARMED_TRAP, 1);
+            if (roll_chance(DISARMED_TRAP_REMNANT_CHANCE))
+                SpawnRemnant(player, *hunt, object.Pos);
             AddProgress(player, *hunt, Activity::TrapDisarmed);
             if (roll_chance(GetValues(*hunt->Target).TrapAmbushChance))
                 StartAmbush(player, *hunt, "trap");
@@ -1154,7 +1159,7 @@ void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
     if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > 2.0f * values.ObjectMaxDistance)
         return;
 
-    bool const isCrystal = crystals <= traps;
+    bool const isCrystal = roll_chance(COALESCING_ANGUISH_CHANCE);
     if (hunt.Summon(player, isCrystal ? ObjectType::CoalescingAnguish : ObjectType::Trap, isCrystal ? uint32(NPC_COALESCING_ANGUISH) : hunt.Target->TrapEntry,
         Position(x, y, z, frand(0.0f, float(2 * M_PI))), TEMPSUMMON_TIMED_DESPAWN, OBJECT_DURATION))
         hunt.NextObject = now + values.ObjectInterval;
