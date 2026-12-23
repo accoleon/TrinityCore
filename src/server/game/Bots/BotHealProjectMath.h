@@ -155,10 +155,10 @@ namespace BotHealProjectMath
         return k ? (total - first) / float(hits - 1) : first;
     }
 
-    /// The points of missing health a tank, a real player and a healer count above a damage dealer in a healer's choice: their own losses
-    /// are in their projections, so the role only settles a near tie.
+    /// The points of missing health a tank, a real player and a healer count above a damage dealer in a healer's choice: a bot's own losses
+    /// are in its projection, so its role only settles a near tie. A real player comes clearly before the bots beside it.
     constexpr float HEAL_TANK_POINTS = 5.0f;
-    constexpr float HEAL_PLAYER_POINTS = 5.0f;
+    constexpr float HEAL_PLAYER_POINTS = 40.0f;
     constexpr float HEAL_HEALER_POINTS = 5.0f;
     /// The share of the health missing now beside the projected one: of two members projected dead, the lower one is healed first.
     constexpr float HEAL_NOW_SHARE = 0.5f;
