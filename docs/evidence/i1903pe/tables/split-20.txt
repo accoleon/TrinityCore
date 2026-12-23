@@ -1,0 +1,62 @@
+seconds {0: 255, 1: 156, 2: 154, 3: 154, 4: 138} living {0: 11.5, 1: 11.6, 2: 11.5, 3: 11.3, 4: 11.2}
+tank: share of the pack within 10 yd / rows with stand / tank moving {0: (0.64, 0.38, 0.78), 1: (0.68, 0.55, 0.69), 2: (0.74, 0.72, 0.62), 3: (0.87, 0.89, 0.41), 4: (0.82, 0.92, 0.46)}
+Blood median creature yd, nearest yd, within 8: 8 4 5.8 / 7 4 6.1 / 5 4 7.4 / 5 3 8.7 / 5 4 8.6
+    cast                          65%   270k  9.2h /  70%   333k 10.0h /  70%   659k 10.4h /  77%   761k 10.3h /  80%   819k 10.4h
+    walk, none in 8 yd             8%    81k  6.2h /  14%   122k  7.4h /  13%   106k  7.7h /   5%    65k  7.4h /   3%    38k  6.0h
+    no cast, moving in reach      15%   105k  8.5h /   4%   109k  8.0h /   4%   553k  8.0h /   1%    16k  4.0h /   3%   261k  8.0h
+    cast, none in 8 yd             7%    91k  7.0h /   7%    65k  7.8h /   6%    78k  6.6h /   5%   266k  8.6h /   4%   481k 11.2h
+    no cast, standing in reach     5%   248k  9.4h /   3%   534k 11.0h /   3%  1990k 12.5h /   5%   624k  9.4h /   4%  1430k  6.4h
+    no pack row                    1%    21k  4.7h /   2%     7k  2.0h /   3%    16k  3.6h /   6%    16k  2.7h /   4%     5k  1.7h
+    stand, none in 8 yd            0%     0k  0.0h /   0%     0k  0.0h /   1%    10k  4.0h /   1%    42k  7.0h /   1%    80k  7.5h
+     moving without cast, owner: [('-', 52), ('stand:stand_step', 2)]
+Arms median creature yd, nearest yd, within 8: 15 6 3.9 / 16 6 4.2 / 8 4 5.6 / 6 3 7.1 / 5 4 7.5
+    cast                          35%   570k  9.5h /  36%   643k  9.7h /  43%   960k  9.5h /  66%  1093k  9.8h /  64%   995k  8.9h
+    walk, none in 8 yd            21%     8k  0.9h /  19%    18k  1.1h /   9%    41k  2.9h /   5%    39k  4.7h /   4%    60k  2.2h
+    stand, none in 8 yd           13%    10k  0.9h /  10%     0k  0.1h /  11%     1k  0.2h /   9%    11k  1.1h /   4%    42k  5.3h
+    hold ceiling                  13%   581k 10.5h /  12%   639k  9.6h /   8%   668k  8.5h /   6%   537k  9.2h /   0%     0k  0.0h
+    cast, none in 8 yd             7%    52k  3.2h /  13%    57k  2.8h /   5%   390k  4.1h /   2%   474k 10.0h /   7%   120k  7.2h
+    no cast, standing in reach     3%   873k  9.9h /   5%   968k 10.1h /  11%  1193k 11.6h /   5%   939k  8.6h /  11%  1125k  9.9h
+    no cast, moving in reach       7%   488k  8.3h /   3%  1209k 11.8h /   9%  1156k  9.8h /   3%   572k  9.0h /   7%   958k 11.4h
+    no pack row                    1%     0k  0.0h /   2%   271k  4.0h /   3%   363k  5.2h /   5%     0k  0.0h /   2%   671k  5.0h
+     moving without cast, owner: [('-', 35), ('hazard:UpdateCombatHazardAvoidance', 10), ('kick:UpdateCasterEscort', 4), ('kick:kick_step_in', 2)]
+Subtlety median creature yd, nearest yd, within 8: 14 5 4.1 / 14 5 4.2 / 7 4 5.9 / 6 4 7.1 / 5 3 7.7
+    cast                          42%   893k 10.1h /  49%  1159k 10.6h /  58%  1221k 10.0h /  67%  1423k 10.4h /  74%  1791k  9.8h
+    walk, none in 8 yd            21%    12k  1.2h /  20%     2k  0.3h /  18%     0k  0.1h /  10%    36k  0.7h /   8%   114k  1.3h
+    stand, none in 8 yd           13%     3k  0.5h /  11%     0k  0.2h /   7%    68k  1.5h /   5%     1k  0.2h /   4%     7k  2.2h
+    cast, none in 8 yd             9%   134k  3.0h /  11%    96k  3.4h /   2%     0k  0.3h /   8%    51k  3.1h /   6%   419k  7.6h
+    no cast, standing in reach     3%   243k  7.8h /   6%   263k  6.9h /   7%   658k  9.2h /   3%  1110k 10.5h /   6%  1244k  8.2h
+    no cast, moving in reach       9%   281k  8.1h /   1%     0k  1.0h /   5%   841k 10.5h /   2%   966k 11.0h /   1%   334k 10.0h
+    no pack row                    2%    12k  1.8h /   3%    74k  1.8h /   3%     2k  2.0h /   6%   809k  3.0h /   1%     0k  0.0h
+    hold ceiling                   0%    81k  9.0h /   0%     0k  0.0h /   0%     0k  0.0h /   0%     0k  0.0h /   0%     0k  0.0h
+     moving without cast, owner: [('-', 22), ('hazard:UpdateCombatHazardAvoidance', 8), ('kick:UpdateCasterEscort', 7)]
+Elemental median creature yd, nearest yd, within 8: 31 22 1.3 / 29 21 1.4 / 20 17 1.5 / 18 17 1.6 / 18 17 2.1
+    cast                          34%   617k  8.5h /  47%   636k  8.1h /  51%   935k  9.3h /  42%  1100k  9.8h /  48%   988k 10.0h
+    no cast, standing in reach    13%   540k  7.5h /  17%   765k  9.0h /  21%   877k  9.5h /  27%   995k 10.8h /  32%  1059k 10.7h
+    none in 40 yd                 22%    13k  1.4h /  16%     7k  1.3h /  12%     2k  0.3h /   6%     9k  0.9h /   5%    15k  1.9h
+    no cast, moving in reach      19%   402k  6.4h /  12%   302k  6.4h /  10%   405k  7.1h /   9%   758k  8.2h /   5%   689k  9.9h
+    hold ceiling                  11%   430k  7.6h /   6%  1163k 10.9h /   3%  1299k 11.6h /   7%   575k  9.5h /   4%   231k  5.2h
+    no pack row                    2%    87k  2.8h /   3%   271k  3.5h /   3%   311k  5.2h /   8%   423k  4.2h /   7%   582k  5.0h
+     moving without cast, owner: [('-', 86), ('hazard:UpdateCombatHazardAvoidance', 9), ('kick:UpdateCasterEscort', 8)]
+Holy median creature yd, nearest yd, within 8: 23 16 2.3 / 15 7 4.4 / 6 4 6.2 / 6 4 7.7 / 6 4 7.8
+    cast                          48%    74k  3.8h /  49%   150k  4.5h /  55%   228k  5.9h /  58%   312k  7.3h /  62%   325k  7.6h
+    no cast, moving in reach      25%    69k  4.2h /  24%   110k  3.6h /  12%   150k  3.6h /   3%    33k  3.8h /   7%   133k  4.6h
+    no cast, standing in reach     6%    30k  3.9h /  10%    36k  3.7h /  18%   167k  6.6h /  27%   206k  6.3h /  19%   168k  6.9h
+    none in 40 yd                 19%     2k  0.1h /  14%     3k  0.1h /  10%     0k  0.0h /   6%     0k  0.0h /   6%     1k  0.4h
+    no pack row                    1%     0k  0.0h /   3%    22k  0.2h /   6%    79k  1.1h /   7%    86k  1.3h /   6%   120k  2.1h
+     moving without cast, owner: [('-', 114), ('hazard:UpdateCombatHazardAvoidance', 21)]
+
+missing damage against 22980036, M a key (mean of 4), 0-20 s, by what the member does
+  Blood      total    23: walk, none in 8 yd 10, cast, none in 8 yd 5, no cast, moving in reach 4, no pack row 4, cast 2, stand, none in 8 yd 1, no cast, standing in reach -2
+  Arms       total    54: walk, none in 8 yd 20, stand, none in 8 yd 17, cast, none in 8 yd 10, no pack row 4, hold ceiling 3, cast 2, no cast, moving in reach 0, no cast, standing in reach -2
+  Subtlety   total   143: walk, none in 8 yd 48, cast 27, stand, none in 8 yd 25, cast, none in 8 yd 19, no cast, standing in reach 10, no pack row 7, no cast, moving in reach 6, hold ceiling 0
+  Elemental  total    48: none in 40 yd 20, no cast, moving in reach 7, cast 7, no pack row 6, no cast, standing in reach 5, hold ceiling 2
+  Holy       total     5: none in 40 yd 4, no cast, standing in reach 2, no pack row 1, no cast, moving in reach 1, cast -3
+  party total 273 walk, none in 8 yd 77, stand, none in 8 yd 43, cast 35, cast, none in 8 yd 34, none in 40 yd 24, no pack row 22, no cast, moving in reach 19, no cast, standing in reach 13, hold ceiling 5
+
+missing damage against runs with the spec, mean, M a key (mean of 4), 0-20 s, by what the member does
+  Blood      total    44: cast 17, walk, none in 8 yd 11, cast, none in 8 yd 6, no pack row 5, no cast, moving in reach 4, stand, none in 8 yd 1, no cast, standing in reach -1
+  Arms       total    74: walk, none in 8 yd 20, stand, none in 8 yd 19, cast 15, cast, none in 8 yd 11, no pack row 5, hold ceiling 4, no cast, moving in reach 1, no cast, standing in reach -0
+  Subtlety   total   167: walk, none in 8 yd 49, cast 47, stand, none in 8 yd 25, cast, none in 8 yd 20, no cast, standing in reach 11, no pack row 8, no cast, moving in reach 7, hold ceiling 0
+  Elemental  total    71: none in 40 yd 23, cast 17, no cast, standing in reach 11, no cast, moving in reach 10, no pack row 7, hold ceiling 3
+  Holy       total    19: none in 40 yd 5, cast 5, no cast, standing in reach 4, no cast, moving in reach 3, no pack row 2
+  party total 374 cast 101, walk, none in 8 yd 80, stand, none in 8 yd 45, cast, none in 8 yd 38, none in 40 yd 28, no pack row 26, no cast, moving in reach 25, no cast, standing in reach 24, hold ceiling 7

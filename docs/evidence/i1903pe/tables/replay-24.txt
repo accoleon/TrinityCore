@@ -1,0 +1,10 @@
+ba 373-437 8 living; yd at the stand before/after: Arms 6/6 +0.0M, Subt 20/6 +14.3M, Elem 22/8 +1.5M, Holy 5/5 +0.0M
+ba 1235-1256 9 living; yd at the stand before/after: Arms 9/9 +0.0M, Subt 9/9 +0.0M, Elem 10/10 +0.0M, Holy 9/9 +0.0M
+bb 1254-1264 9 living; yd at the stand before/after: Arms 8/8 +0.0M, Subt 8/8 +0.0M, Elem 8/8 +0.0M, Holy 10/9 +0.0M
+bc 149-157 8 living; yd at the stand before/after: Arms 19/19 +0.0M, Subt 23/23 +0.0M, Elem 17/17 +0.0M, Holy 24/24 +0.0M
+bd 430-476 8 living; yd at the stand before/after: Arms 2/2 +0.0M, Subt 2/2 +0.0M, Elem 2/2 +0.0M, Holy 2/2 +0.0M
+simulated-before vs recorded: median error 7 yd, 80th pct 18
+rec 10 s before to 8 s after the stand: median 14 80th 30 yd; over 30 yd 19%
+old 10 s before to 8 s after the stand: median 17 80th 27 yd; over 30 yd 17%
+new 10 s before to 8 s after the stand: median 16 80th 25 yd; over 30 yd 14%
+per key: {'lost s': 0.5, 'M lost': 0.3, 'gained s': 4.5, 'M': 4.3} {'Subtlety': 3.9, 'Elemental': 0.4}

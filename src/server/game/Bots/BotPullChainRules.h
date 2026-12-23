@@ -31,11 +31,29 @@ namespace BotPullChainRules
     constexpr float TRAIL_STEP_YD = 3.0f;
     constexpr float TRAIL_BACK_YD = 12.0f;
     constexpr uint32 WAIT_PICK_MS = 500;
-    /// The bound of a chained gather, and of a carry gather (the draws and the walk to the stand before the boss); the members stay the
-    /// gather's this much longer.
+    /// The bound of a chained gather's draw, from the first creature that fights, and of the walk to that creature. A carry gather's
+    /// bound counts from its start (the draws and the walk to the stand before the boss). The members stay the gather's
+    /// `GATHER_GRACE_MS` longer, and `GATHER_BACK_MS` longer while the puller brings the pack to the stand.
     constexpr uint32 GATHER_MS = 45000;
+    constexpr uint32 GATHER_WALK_MS = 60000;
     constexpr uint32 CARRY_GATHER_MS = 90000;
     constexpr uint32 GATHER_GRACE_MS = 5000;
+    constexpr uint32 GATHER_BACK_MS = 30000;
+
+    /// How long a gather has run, the waits before a jailer's leg not counted.
+    struct GatherClock
+    {
+        bool Carry = false;
+        bool Contact = false;       // a creature of the gather has fought the party
+        uint32 StartMs = 0;         // since the gather began
+        uint32 ContactMs = 0;       // since that first fight
+    };
+    /// Whether the gather is \a graceMs past its bound.
+    constexpr bool GatherSpent(GatherClock const& clock, uint32 graceMs = 0)
+    {
+        return clock.Carry ? clock.StartMs >= CARRY_GATHER_MS + graceMs
+            : clock.Contact ? clock.ContactMs >= GATHER_MS + graceMs : clock.StartMs >= GATHER_WALK_MS + graceMs;
+    }
     /// The members' wait radius round a chained pull's wait point.
     constexpr float MEMBER_YD = 6.0f;
     /// The members walk up the gather's trail in steps of 8 yd.
@@ -93,10 +111,11 @@ namespace BotPullChainRules
     /// The gathered pack is the party's fight once the gather ends.
     constexpr bool FightsAfter(Phase const& phase, bool tankAlive) { return !phase.Wipe && !phase.Ending && tankAlive; }
 
-    /// The gather moves the member: not the tank, a pack is committed, and the gather is within its bound and the grace after it.
-    constexpr bool OwnsMember(Phase const& phase, bool tank, bool packEmpty, uint32 sinceMs, bool carry)
+    /// The gather moves the member: not the tank, a pack is committed, and the gather is within its bound and the grace after it
+    /// (\a back: the puller brings the pack to the stand).
+    constexpr bool OwnsMember(Phase const& phase, bool tank, bool packEmpty, GatherClock const& clock, bool back)
     {
-        return Draws(phase) && !tank && !packEmpty && sinceMs <= (carry ? CARRY_GATHER_MS : GATHER_MS) + GATHER_GRACE_MS;
+        return Draws(phase) && !tank && !packEmpty && !GatherSpent(clock, back ? GATHER_BACK_MS : GATHER_GRACE_MS);
     }
 
     // ---- the wait point ---------------------------------------------------------------------------------------------
@@ -134,7 +153,28 @@ namespace BotPullChainRules
     /// The members already wait at the stand's spot.
     constexpr bool AtStandSpot(float waitToStandYd) { return waitToStandYd < SAME_SPOT_YD; }
 
-    /// The trail point a member walks to next on its way to the wait point \a waitIdx: from the point nearest it, the first
+    /// The trail point of 0 to \a last a member stands at: the newest one within a step of it, else the nearest. A trail that comes by
+    /// the same place again is not walked round once more.
+    template<typename YardsOf>
+    constexpr uint32 TrailFrom(uint32 last, YardsOf&& yardsOf)
+    {
+        uint32 from = 0;
+        float best = std::numeric_limits<float>::max();
+        for (uint32 i = last + 1; i-- > 0;)
+        {
+            float const yd = yardsOf(i);
+            if (yd < WALK_STEP_YD)
+                return i;
+            if (yd < best)
+            {
+                best = yd;
+                from = i;
+            }
+        }
+        return from;
+    }
+
+    /// The trail point a member walks to next on its way to the wait point \a waitIdx: from the point it stands at (`TrailFrom`), the first
     /// one a step away; \a count: the wait point itself (no trail, the trail's end is in reach, or the member, \a waitYd from
     /// the wait point, is nearer it than that end is, \a endToWaitYd: a `Party` stand's spot lies off the trail).
     template<typename YardsOf>
@@ -143,49 +183,38 @@ namespace BotPullChainRules
         if (!count || waitYd < endToWaitYd)
             return count;
         uint32 const last = std::min(waitIdx, count - 1);
-        uint32 k = 0;
-        float best = std::numeric_limits<float>::max();
-        for (uint32 i = 0; i <= last; ++i)
-            if (float const yd = yardsOf(i); yd < best)
-            {
-                best = yd;
-                k = i;
-            }
+        uint32 k = TrailFrom(last, yardsOf);
         while (k < last && yardsOf(k) < WALK_STEP_YD)
             ++k;
         return k == last && yardsOf(k) < WALK_STEP_YD ? count : k;
     }
 
-    /// Whether the tank's trail leads the member nearer the stand than it is: a point ahead of the one nearest it lies nearer the stand.
+    /// Whether the tank's trail leads the member nearer the stand than it is: a point ahead of the one it stands at lies nearer the stand.
     template<typename YardsOf, typename StandYdOf>
     constexpr bool TrailLeads(uint32 count, float standYd, YardsOf&& yardsOf, StandYdOf&& standYdOf)
     {
-        uint32 from = 0, to = 0;
+        if (!count)
+            return false;
+        uint32 const from = TrailFrom(count - 1, yardsOf);
+        uint32 to = 0;
         for (uint32 i = 1; i < count; ++i)
-        {
-            if (yardsOf(i) < yardsOf(from))
-                from = i;
             if (standYdOf(i) < standYdOf(to))
                 to = i;
-        }
         return to > from && standYdOf(to) < standYd;
     }
 
-    /// The member's walk to the stand up the tank's trail, in yards: from the trail point nearest it over the points between to the one
+    /// The member's walk to the stand up the tank's trail, in yards: from the trail point it stands at over the points between to the one
     /// nearest the stand, and from there to it. A member nearer the stand than that point walks straight (\a standYd).
     template<typename YardsOf, typename StandYdOf, typename StepYdOf>
     constexpr float TrailWalkYd(uint32 count, float standYd, YardsOf&& yardsOf, StandYdOf&& standYdOf, StepYdOf&& stepYdOf)
     {
         if (!count)
             return standYd;
-        uint32 from = 0, to = 0;
+        uint32 const from = TrailFrom(count - 1, yardsOf);
+        uint32 to = 0;
         for (uint32 i = 1; i < count; ++i)
-        {
-            if (yardsOf(i) < yardsOf(from))
-                from = i;
             if (standYdOf(i) < standYdOf(to))
                 to = i;
-        }
         if (standYd <= standYdOf(to) || to <= from)
             return standYd;
         float yd = yardsOf(from) + standYdOf(to);
@@ -208,6 +237,14 @@ namespace BotPullChainRules
     /// Whether the member has a way to the stand: its own, the trail's, or the stand is beside it. Without one it stays on the trail:
     /// the straight way may end before creatures nobody draws.
     constexpr bool HasWay(float ownYd, bool trailLeads, float standYd) { return ownYd >= 0.0f || trailLeads || standYd <= OWN_WAY_STAND_YD; }
+
+    /// Whether a member of a `Party` stand's gather goes on behind the puller instead of waiting at the shared wait point, which only comes
+    /// nearer the stand: the puller left that point's reach (\a waitTankYd), and the member has no way to the stand from here
+    /// (\a ownYd, \a trailLeads). One that went on (\a followed) does so until it has a way of its own.
+    constexpr bool FollowsPuller(bool followed, float ownYd, bool trailLeads, float waitTankYd)
+    {
+        return ownYd < 0.0f && (followed || (!trailLeads && !WaitInReach(waitTankYd)));
+    }
 
     /// A member a drawn creature goes for while the puller draws goes to the puller, whose strikes and taunt take it over: nobody
     /// answers it at the wait point. The tagger brings its own packs to the stand.

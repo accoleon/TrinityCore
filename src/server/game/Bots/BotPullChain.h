@@ -50,6 +50,9 @@ namespace BotPullChain
         uint32 ChainId = 0;
         bool ChainGathering = false;
         uint32 ChainStartMs = 0;
+        /// When the gather's first creature fought the party (0: none yet), and what the jail waits had taken by then.
+        uint32 ContactMs = 0;
+        uint32 ContactHeldMs = 0;
         float ChainStopX = 0.0f;
         float ChainStopY = 0.0f;
         float ChainStopZ = 0.0f;
@@ -64,11 +67,16 @@ namespace BotPullChain
         bool ChainFighting = false;
         uint32 ChainWaitIdx = 0;
         uint32 ChainWaitMs = 0;
+        /// The newest clear point of the trail behind the puller of a `Party` stand's gather, for the members that go on behind it
+        /// (`BotPullChainRules::FollowsPuller`); of this gather only while FollowSet.
+        Position FollowPos;
+        bool FollowSet = false;
         /// Each member's wait (`BotPullChainOrders::MemberWaitOf`): which point it was last (a row is written when it changes), and its
         /// own way to the stand off the tank's trail, in yards (negative: it takes the trail), looked at \a WayMs.
         struct MemberWay
         {
             uint8 At = 0;
+            bool Followed = false;      // it went on behind the puller
             float OwnYd = -1.0f;
             uint32 WayMs = 0;
             Position Step;              // the point of its own way it walks to next

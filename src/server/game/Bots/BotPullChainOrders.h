@@ -118,6 +118,9 @@ public:
     /// of it the member walks to next.
     static float OwnWayYd(Player* bot, Run const& run, Position const& stand, float trailYd, Position& step);
 
+    /// How long \a run's gather has run at \a now.
+    static BotPullChainRules::GatherClock ClockOf(Run const& run, uint32 now);
+
 private:
     /// Whether \a bot, a creature on it, goes to the puller (`BotPullChainRules::GoesToPuller`); the point it walks to first is kept
     /// in the run (`State::MemberWay::PullerStep`).

@@ -65,15 +65,57 @@ TEST_CASE("BotPullChainRules: a chain draws, then is fought, and is over with a 
     REQUIRE_FALSE(Stacks(Wiped, 1));
 }
 
+TEST_CASE("BotPullChainRules: the gather's bound counts from its first fight, the walk there has its own", "[bots][pullchain]")
+{
+    // The walk to the first creature, and the draw after it.
+    REQUIRE_FALSE(GatherSpent({ false, false, 59999, 0 }));
+    REQUIRE(GatherSpent({ false, false, 60000, 0 }));
+    REQUIRE_FALSE(GatherSpent({ false, true, 71000, 44999 }));
+    REQUIRE(GatherSpent({ false, true, 71000, 45000 }));
+    // A carry gather counts from its start.
+    REQUIRE_FALSE(GatherSpent({ true, true, 89999, 80000 }));
+    REQUIRE(GatherSpent({ true, true, 90000, 10000 }));
+    REQUIRE_FALSE(GatherSpent({ false, true, 71000, 45000 }, 1));
+}
+
 TEST_CASE("BotPullChainRules: the gather moves the members within its bound, never the tank", "[bots][pullchain]")
 {
-    REQUIRE(OwnsMember(Drawing, false, false, 50000, false));
-    REQUIRE_FALSE(OwnsMember(Drawing, false, false, 50001, false));
-    REQUIRE(OwnsMember(Drawing, false, false, 95000, true));
-    REQUIRE_FALSE(OwnsMember(Drawing, false, false, 95001, true));
-    REQUIRE_FALSE(OwnsMember(Drawing, true, false, 0, false));
-    REQUIRE_FALSE(OwnsMember(Drawing, false, true, 0, false));
-    REQUIRE_FALSE(OwnsMember(Fought, false, false, 0, false));
+    GatherClock const late{ false, true, 75000, 49999 }, over{ false, true, 75000, 50000 };
+    REQUIRE(OwnsMember(Drawing, false, false, late, false));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, false, over, false));
+    // While the puller brings the pack to the stand they stay the gather's.
+    REQUIRE(OwnsMember(Drawing, false, false, over, true));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, false, { false, true, 110000, 75000 }, true));
+    REQUIRE(OwnsMember(Drawing, false, false, { true, true, 94999, 0 }, false));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, false, { true, true, 95000, 0 }, false));
+    REQUIRE_FALSE(OwnsMember(Drawing, true, false, {}, false));
+    REQUIRE_FALSE(OwnsMember(Drawing, false, true, {}, false));
+    REQUIRE_FALSE(OwnsMember(Fought, false, false, {}, false));
+}
+
+TEST_CASE("BotPullChainRules: a trail that comes by the same place again is not walked round once more", "[bots][pullchain]")
+{
+    // The member stands 1 yd from the trail's first point; the trail went 30 yd off and came by 5 yd from it again.
+    std::vector<float> const loop = { 1.0f, 4.0f, 15.0f, 30.0f, 15.0f, 5.0f, 9.0f, 18.0f };
+    REQUIRE(TrailFrom(7, [&](uint32 i) { return loop[i]; }) == 5);
+    REQUIRE(Next(loop, 7) == 6);
+    // Only up to the wait point.
+    REQUIRE(Next(loop, 3) == 2);
+    // With no point a step away, the nearest.
+    REQUIRE(TrailFrom(2, [&](uint32 i) { return std::vector<float>{ 40.0f, 30.0f, 35.0f }[i]; }) == 1);
+}
+
+TEST_CASE("BotPullChainRules: a member without a way to the stand goes on behind the puller", "[bots][pullchain]")
+{
+    // The puller draws on past the wait point, away from the stand.
+    REQUIRE(FollowsPuller(false, -1.0f, false, 70.0f));
+    REQUIRE_FALSE(FollowsPuller(false, -1.0f, false, WAIT_KEEP_YD));
+    // With a way of its own or a trail that leads there it waits for the puller to come back.
+    REQUIRE_FALSE(FollowsPuller(false, 90.0f, false, 70.0f));
+    REQUIRE_FALSE(FollowsPuller(false, -1.0f, true, 70.0f));
+    // One that went on does not turn back to the wait point when the trail leads round to the stand.
+    REQUIRE(FollowsPuller(true, -1.0f, true, 70.0f));
+    REQUIRE_FALSE(FollowsPuller(true, 90.0f, true, 70.0f));
 }
 
 TEST_CASE("BotPullChainRules: a creature that reaches the tank with its swing is no straggler, however large", "[bots][pullchain]")

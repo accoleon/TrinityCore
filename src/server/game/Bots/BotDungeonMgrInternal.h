@@ -134,8 +134,6 @@ namespace BotDungeonDetail
     constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = BotPullChainRules::GATHER_MS;
     constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
     constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = BotPullApproach::STOP_PCT;
-    /// A carry gather (`route ... into BOSS`, `BotPullApproachOrders`): its bound (the draws and the walk to the stand).
-    constexpr uint32 BOT_DUNGEON_CARRY_GATHER_MS = BotPullChainRules::CARRY_GATHER_MS;
     /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
     constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
     /// How often a *held* run re-states why it is held (waiting for the party,

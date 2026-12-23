@@ -1,0 +1,11 @@
+key  begin  first contact after  draw ended by (legs drawn/planned) at s  seconds from the first contact  dropped creatures
+aa 626 +0 timeout 3/6 at 45 s, 45 s after contact; living 17, dropped 2, stand party
+ab 601 +26 timeout 3/5 at 45 s, 19 s after contact; living 14, dropped 3, stand tank
+ab 710 +20 timeout 3/7 at 45 s, 25 s after contact; living 19, dropped 4, stand party
+ac 660 +15 timeout 4/7 at 45 s, 30 s after contact; living 19, dropped 2, stand party
+ac 808 +17 timeout 1/2 at 45 s, 28 s after contact; living 5, dropped 2, stand tank
+ac 969 +45 timeout 0/2 at 45 s, 0 s after contact; living 5, dropped 5, stand tank
+ad 636 +22 timeout 2/7 at 45 s, 24 s after contact; living 19, dropped 7, stand party
+ba 920 +24 timeout 4/6 at 45 s, 21 s after contact; living 17, dropped 3, stand tank
+bc 973 +25 timeout 4/6 at 45 s, 20 s after contact; living 17, dropped 3, stand tank
+{'aa': 11, 'all': 90, 'all drawn': 63, 'all drawn dropped': 5, '8+ all drawn': 38, 'timeout': 9, 'timeout dropped': 31, '8+ timeout': 7, 'ab': 11, 'ac': 11, 'tank_health': 18, 'tank_health dropped': 45, '8+ tank_health': 17, 'ad': 10, 'ba': 15, 'bb': 15, 'bc': 13, 'bd': 4}

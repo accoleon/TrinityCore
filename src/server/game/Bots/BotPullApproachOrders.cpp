@@ -1964,6 +1964,9 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.ChainGathering = true;
         run.Chain.ChainFighting = false;
         run.Chain.ChainStartMs = now ? now : 1;
+        run.Chain.ContactMs = 0;
+        run.Chain.ContactHeldMs = 0;
+        run.Chain.FollowSet = false;
         Position const stop = GatherStop(tank, run);
         run.Chain.ChainStopX = stop.GetPositionX();
         run.Chain.ChainStopY = stop.GetPositionY();
@@ -2133,7 +2136,16 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
         // puller goes to its stand as after the last creature.
         auto const [summonerLeg, summonerYd] = SummonerLeft(tank, run);
-        char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) - run.Pull.Jail.HeldMs >= (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : BOT_DUNGEON_CARRY_GATHER_MS) ? "timeout"
+        if (!run.Chain.ContactMs && std::any_of(run.Pack.begin(), run.Pack.end(), [&](ObjectGuid const& guid)
+            {
+                Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
+                return creature && creature->IsAlive() && !run.Pull.Leftover.count(guid) && BotDungeonMgr::FightsParty(creature, group);
+            }))
+        {
+            run.Chain.ContactMs = now ? now : 1;
+            run.Chain.ContactHeldMs = run.Pull.Jail.HeldMs;
+        }
+        char const* const stop = BotPullChainRules::GatherSpent(BotPullChainOrders::ClockOf(run, now)) ? "timeout"
             : BotPullApproach::StopsDraw(tank->GetHealthPct(), summonerYd) ? "tank_health" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
@@ -2861,7 +2873,7 @@ void BotPullApproachOrders::PartyApproach(Player* bot, Run& run, uint32 now)
     {
         return BotPullApproach::InGround({ point.GetPositionX(), point.GetPositionY() }, grounds);
     };
-    auto const keeps = [&](Position const& point)
+    auto const keepsFrom = [&](Position const& point, float drawnYd)
     {
         if (inGround(point))
             return false;
@@ -2869,10 +2881,26 @@ void BotPullApproachOrders::PartyApproach(Player* bot, Run& run, uint32 now)
             if (creature->GetExactDist2d(point) < CHAIN_OWN_KEEP_YD)
                 return false;
         for (Creature const* const creature : drawn)
-            if (creature->GetExactDist2d(point) < drawnKeepYd)
+            if (creature->GetExactDist2d(point) < drawnYd)
                 return false;
         return BotPullChainOrders::PointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ());
     };
+    auto const keeps = [&](Position const& point) { return keepsFrom(point, drawnKeepYd); };
+    // For the members without a way to the stand: they go on behind the puller, whose pack runs ahead of them.
+    if (!run.Chain.FollowSet || !BotPullChainRules::WaitInReach(bot->GetExactDist2d(run.Chain.FollowPos))
+        || !keepsFrom(run.Chain.FollowPos, BotPullApproach::DRAWN_FOLLOW_YD))
+    {
+        uint32 const count = uint32(run.Chain.ChainTrail.size());
+        uint32 const newest = BotPullChainRules::NewestClear(count, run.Chain.ChainWaitIdx, BOT_DUNGEON_CHAIN_TRAIL_BACK_YD,
+            [&](uint32 i) { return bot->GetExactDist2d(run.Chain.ChainTrail[i]); },
+            [&](uint32 i) { return run.Chain.ChainTrail[i].GetExactDist2d(run.Chain.StandPos) >= BotPullApproach::MEMBERS_WAIT_YD
+                && keepsFrom(run.Chain.ChainTrail[i], BotPullApproach::DRAWN_FOLLOW_YD); });
+        if (newest < count)
+        {
+            run.Chain.FollowPos = run.Chain.ChainTrail[newest];
+            run.Chain.FollowSet = true;
+        }
+    }
     // A wait point an area fell on is left for the trail's next clear one, wherever it stands.
     float best = inGround(run.Chain.ChainWait) ? std::numeric_limits<float>::max()
         : run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) - BOT_DUNGEON_CHAIN_TRAIL_STEP_YD;

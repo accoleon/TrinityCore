@@ -1,0 +1,14 @@
+aa 198-249 10 living; yd at the stand before/after: Arms 20/10 +7.9M, Subt 7/7 +0.0M, Elem 8/7 +0.4M, Holy 5/5 +0.0M
+aa 626-687 15 living; yd at the stand before/after: Arms 40/0 +14.3M, Subt 0/0 +0.0M, Elem 74/0 +29.8M, Holy 40/3 +5.2M
+aa 900-918 14 living; yd at the stand before/after: Arms 2/2 +3.3M, Subt 7/3 +4.3M, Elem 2/2 +0.0M, Holy 2/1 +0.0M
+ab 294-342 8 living; yd at the stand before/after: Arms 16/1 +1.5M, Subt 1/1 +0.0M, Elem 17/2 +0.0M, Holy 3/3 +0.0M
+ab 710-771 15 living; yd at the stand before/after: Arms 55/3 +7.1M, Subt 55/3 +9.7M, Elem 55/3 +29.9M, Holy 58/3 +6.6M
+ab 867-884 15 living; yd at the stand before/after: Arms 10/10 +0.0M, Subt 9/9 +0.0M, Elem 8/8 +0.0M, Holy 10/10 +0.0M
+ac 660-715 14 living; yd at the stand before/after: Arms 94/6 +11.1M, Subt 94/6 +19.2M, Elem 94/6 +7.2M, Holy 94/6 +1.7M
+ad 247-289 11 living; yd at the stand before/after: Arms 17/6 +0.4M, Subt 8/8 +0.0M, Elem 27/7 -4.1M, Holy 7/7 +0.0M
+ad 636-704 12 living; yd at the stand before/after: Arms 40/8 +9.3M, Subt 40/8 +18.6M, Elem 40/8 +15.4M, Holy 40/8 +2.9M
+simulated-before vs recorded: median error 9 yd, 80th pct 28
+rec 10 s before to 8 s after the stand: median 37 80th 76 yd; over 30 yd 55%
+old 10 s before to 8 s after the stand: median 27 80th 57 yd; over 30 yd 48%
+new 10 s before to 8 s after the stand: median 8 80th 32 yd; over 30 yd 22%
+per key: {'gained s': 82.5, 'M': 52.1, 'lost s': 2.5, 'M lost': 1.6} {'Arms': 14.0, 'Elemental': 20.9, 'Holy': 4.3, 'Subtlety': 12.9}
