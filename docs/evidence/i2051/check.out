@@ -1,0 +1,22 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_99_chara
+PASS  3  db  10 == 10  SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=70132 AND
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_26_15_w
+PASS  5  db  1 == 1  SELECT `Order` FROM quest_objectives WHERE ID=431836
+PASS  6  db  64.1 == 64.1  SELECT ROUND(position_z,1) FROM creature WHERE guid=99482691
+PASS  8  db  5 == 5  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  12  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  16  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  18  db  1 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  20  db  1 >= 1  SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_ob
+PASS  22  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  23  db  0 >= 1  SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_ob
+FAIL  24  db  0 >= 1  SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_ob
+PASS  26  db  1 == 1  SELECT COUNT(*) FROM characters c WHERE c.name IN ('Caseione
+PASS  27  db  1 == 1  SELECT COUNT(*) FROM characters c WHERE c.name IN ('Caseitwo
+PASS  29  db  2 == 2  SELECT COUNT(*) FROM character_queststatus s JOIN characters
+PASS  31  db  2 >= 1  SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_ob
+PASS  33  db  1 >= 1  SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_ob
+PASS  35  db  1 == 1  SELECT COUNT(*) FROM characters c WHERE c.name IN ('Casem') 
+check: 17 passed, 4 failed

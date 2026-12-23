@@ -1,0 +1,36 @@
+# guide and world rows the boot applies
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_99_characters_guide_row_corrections.sql'" == 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=70132 AND gossip_option_id=63862 AND objective_index=2 AND npc_id=194076" == 10
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_26_15_world_dragonriding_glyph_objective_order.sql','2026_12_26_16_world_eversong_giver_floor.sql')" == 2
+db world "SELECT `Order` FROM quest_objectives WHERE ID=431836" == 1
+db world "SELECT ROUND(position_z,1) FROM creature WHERE guid=99482691" == 64.1
+# A
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Casea','Caseab','Caseac','Casead','Caseae') AND r.quest=70058" == 5
+# B
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Caseb') AND r.quest=70132" == 1
+# C: order 137 passes (the glyph objective credited or the quest turned in)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Casec') AND r.quest=68798" == 1
+# D
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Cased') AND r.quest=65782" == 1
+# E
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Casee') AND r.quest=65691" == 1
+# F
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Casef','Casefb') AND r.quest=66524" == 2
+# G (objective 190131 is StorageIndex 0)
+db "SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Caseg') AND o.quest=66121 AND o.objective=0" >= 1
+# H
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Casehone') AND r.quest=83338" == 1
+db "SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Casehtwo') AND o.quest=80217 AND o.objective=1" >= 1
+db "SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Casehthree') AND o.quest=83181 AND o.objective=0" >= 1
+# I
+db "SELECT COUNT(*) FROM characters c WHERE c.name IN ('Caseione') AND (EXISTS(SELECT 1 FROM character_queststatus s WHERE s.guid=c.guid AND s.quest=91349) OR EXISTS(SELECT 1 FROM character_queststatus_rewarded r WHERE r.guid=c.guid AND r.quest=91349))" == 1
+db "SELECT COUNT(*) FROM characters c WHERE c.name IN ('Caseitwo') AND (EXISTS(SELECT 1 FROM character_queststatus s WHERE s.guid=c.guid AND s.quest=86781) OR EXISTS(SELECT 1 FROM character_queststatus_rewarded r WHERE r.guid=c.guid AND r.quest=86781))" == 1
+# J: 86780 still held (the target_avoided events are in the telemetry, see README.md)
+db "SELECT COUNT(*) FROM character_queststatus s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Casejc','Casejd') AND s.quest=86780" == 2
+# K: the order 43 talk credited objective 240919 (StorageIndex 0)
+db "SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Casek') AND o.quest=86848 AND o.objective=0" >= 1
+# L: objective 210734 (StorageIndex 2) credited
+db "SELECT COALESCE(SUM(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Casel') AND o.quest=78562 AND o.objective=2" >= 1
+# M
+db "SELECT COUNT(*) FROM characters c WHERE c.name IN ('Casem') AND (EXISTS(SELECT 1 FROM character_queststatus s WHERE s.guid=c.guid AND s.quest=40122) OR EXISTS(SELECT 1 FROM character_queststatus_rewarded r WHERE r.guid=c.guid AND r.quest=40122))" == 1
+# N has no database line: the pass is a guide-selection event, see README.md

@@ -1,0 +1,108 @@
+# item 2051 (with 2049, 2052): one bot, or copies, per case A-N of the run's check
+defaults
+  goal questing
+
+# case A
+bot Casea,Caseab,Caseac,Casead,Caseae human male paladin retribution 18
+  quest 70058 held
+  at 2444 1580 -112 333
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 216
+
+# case B
+bot Caseb human male paladin retribution 18
+  quest 70132 held
+  at creature 194076
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 127
+
+# case C
+bot Casec human male paladin retribution 18
+  quests rewarded 68796
+  quest 68798 held
+  at 2444 2447.5 -1340 363.3
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 133
+
+# case D
+bot Cased human male paladin retribution 19
+  quest 65782 held 0/1 1/1
+  at 2444 2890.22 1668.87 122.61
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 271
+
+# case E
+bot Casee human male paladin retribution 19
+  quests rewarded 65782
+  quest 65691 held
+  at 2444 2821.6 1812.5 139.8
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 273
+
+# case F
+bot Casef,Casefb human male paladin retribution 18
+  quest 66524 held 1/1 0/1 0/1
+  at 2444 1020.5 1136.8 39.2
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 206
+
+# case G
+bot Caseg human male priest shadow 17
+  quest 66121 held
+  at creature 190066
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 191
+
+# case H
+bot Casehone human male paladin retribution 78
+  quest 83338 held
+  at creature 226298
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 443
+
+# case H
+bot Casehtwo human male paladin retribution 78
+  quest 80217 held
+  at 2552 3964.34 -3842.33 21.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 472
+
+# case H
+bot Casehthree human male paladin retribution 78
+  quest 83181 held
+  at 2552 3964.34 -3842.33 21.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 478
+
+# case I
+bot Caseione human male paladin retribution 81
+  spells 34090 90265 72286
+  at 0 5422.25 -3986.43 62.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 288
+
+# case I
+bot Caseitwo human male paladin retribution 81
+  quests rewarded 90494
+  at creature 236628
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 287
+
+# case J
+bot Casej,Casejb human male paladin retribution 80
+  gear
+    main_hand=,id=2361
+  quest 86780 held
+  at 2858 10883 -4117 56.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 16
+
+# case K
+bot Casek human male paladin retribution 80
+  quests rewarded 89012
+  quest 86848 held
+  at 2858 11392.4 -4384.0 16.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 43
+
+# case L
+bot Casel human male paladin retribution 79
+  quest 78562 held 1/1 1/1
+  at 2601 2070.42 -2961.07 463.97
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\The Ringing Deeps (Full Zone)" step 30
+
+# case M
+bot Casem human male paladin retribution 20
+  at Stormwind
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 0
+
+# case N
+bot Casen human male paladin retribution 82
+  quests rewarded 86621 86622 86623 86624 86626 86632 86633 86634 86635 86636 86637 86638 86639 86640 86641 86642 86643 86644 86646 86647 86648 86649 86650 86733 86734 86735 86736 86737 86738 86739 86740 86741 86742 86743 86744 86745 86769 86770 86780 86781 86805 86806 86807 86811 86834 86848 86849 86850 86852 86997 86998 87002 87392 87393 87394 87395 87396 87397 87398 87399 87400 87401 87402 87455 87456 87457 87458 88719 88977 88978 88979 89012 89193 89199 89200 89201 89202 89203 89204 89205 89206 89207 89208 89271 89383 89384 89385 89386 89388 90493 90494 90509 90544 90546 90547 90548 90549 90550 90551 90552 90553 90554 90555 90556 90570 90669 90818 90819 90821 90835 90837 90907 91090 91137 91271 91274 91281 91284 91288 91291 91292 91301 91328 91342 91345 91347 91348 91349 91350 91383 91384 91385 91386 91388 91389 91452 91462 91463 91493 91494 91495 91504 91505 92021 92022 92023 92024 92025 92396 92397 92398 92408 92728 92729 92868 92869 92870 94370 94393 94396 94871 94993
+  at 0 5873.36 -4366.42 107.4
