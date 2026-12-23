@@ -303,6 +303,12 @@ namespace
             // the surface is judged by the grade check below.
             if (endUnderWater)
                 return true;
+            // From the navmesh to a dry end off it, the straight line is the flight shortcut of a bot that can fly, not a
+            // swim: a bot wading at the top of a cliff walks off it.
+            if (!(type & PATHFIND_FARFROMPOLY_START) && (type & PATHFIND_FARFROMPOLY_END)
+                && bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), end.x, end.y, end.z, {}, nullptr,
+                    bot->GetCollisionHeight()) == LIQUID_MAP_NO_WATER)
+                return false;
         }
         if (type == PATHFIND_NORMAL)
             return true;
