@@ -1,0 +1,40 @@
+action	quest	entry	name	detail
+skip	86652	244479	Loa Speaker Kinduru	we already spawn it
+skip	86652	245589	Lilaju	we already spawn it
+skip	86652	547694	Rations Cauldron	we already spawn it
+skip	86652	244562	Tak'lejo	we already spawn it
+skip	86653	245697	[DNT] Kill Credit: Stay Awhile	no LoreWalker spawn or template in the export
+skip	86653	236140	Zul'jarra	we already spawn it
+skip	86661	244590	[DNT] Kill Credit: Speak with Chief Witherbark	no LoreWalker spawn or template in the export
+skip	86663	245872	[DNT] Kill Credit: Infused Coal placed	no LoreWalker spawn or template in the export
+add	86663	236169	Cinderscale Amazard	11 spawns, hostile faction 14, ContentTuningID 4283
+add	86663	236168	Cinderdig Amazard	10 spawns, hostile faction 14, ContentTuningID 4283
+skip	86663	245806	Kill Credit	no LoreWalker spawn or template in the export
+skip	86663	252204	Kill Credit	no LoreWalker spawn or template in the export
+skip	86663	254075	[DNT] Kill Credit: Stay Awhile	no LoreWalker spawn or template in the export
+skip	86682	245672	[DNT] Kill Credit: Permission from the Revantusk granted	no LoreWalker spawn or template in the export
+skip	86683	240934	<DNT>	no LoreWalker spawn or template in the export
+skip	86683	245606	[DNT] Kill Credit: Arrived in Amani'Shi Village	no LoreWalker spawn or template in the export
+skip	86711	249581	Kill Credit	no LoreWalker spawn or template in the export
+skip	86711	568036	Amani War Drum	we already spawn it
+skip	86711	568842	Amani War Drum	we already spawn it
+skip	86711	568843	Amani War Drum	we already spawn it
+add	86717	236580	Twilight Acolyte	4 spawns, hostile faction 14, ContentTuningID 4283
+add	86717	236579	Twilight Spellmaster	6 spawns, hostile faction 14, ContentTuningID 4283
+add	86717	236581	Twilight Slasher	1 spawns, hostile faction 14, ContentTuningID 4283
+add	86717	236578	Twilight Lynxskinner	12 spawns, hostile faction 14, ContentTuningID 4283
+skip	86717	506541	Twilight Banner	no LoreWalker spawn or matching template in the export
+drop	86717	506539	Weapon Rack	LoreWalker 990000000101167833: one weapon rack in the friendly hub, outside the objective's area
+add	86717	236576	Untethered Shadow	14 spawns, hostile faction 14, ContentTuningID 4283
+add	86717	245196	Injured Amani	13 spawns, rescued by gossip, ContentTuningID 4283
+skip	86719	236590	Elder Doru	we already spawn it
+skip	86719	236591	Torundo the Grizzled	we already spawn it
+skip	86719	237301	Loa Speaker Kinduru	we already spawn it
+skip	86719	539207	Hastily Packed Belongings	we already spawn it
+skip	86719	506504	Hastily Packed Belongings	we already spawn it
+skip	86723	252125	Kill Credit 16A - Start Meeting [DNT]	no LoreWalker spawn or template in the export
+skip	86723	244478	Kill Credit 16A - TLS Conversation Finished [DNT]	no LoreWalker spawn or template in the export
+skip	86723	258732	Kill Credit 16A - Skip Meeting TLS Conversation [DNT]	no LoreWalker spawn or template in the export
+move	86868	244740	Invading Shadow	LoreWalker 3000210330 z 199.296 -> 201.47 (navmesh)
+add	86868	244740	Invading Shadow	36 spawns, hostile faction 14, ContentTuningID 4283
+skip	92084	245781	[DNT] Kill Credit: Speak with Sheltered Witherbark	no LoreWalker spawn or template in the export

@@ -1,0 +1,15 @@
+# The migrations are applied by the updater
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026\_12\_25\_0%zulaman%'" == 3
+# Kill and rescue targets: spawns, hostility, level scaling
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE id IN (236168,236169,236576,236578,236579,236580,236581,244740,245196)" == 9
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (236168,236169,236576,236578,236579,236580,236581,244740) AND faction = 14" == 8
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE DifficultyID = 0 AND ContentTuningID = 4283 AND Entry IN (236168,236169,236576,236578,236579,236580,236581,244740,245196)" == 9
+# One spawn of each quest giver and object of the campaign (none doubled)
+db world "SELECT COUNT(*) FROM creature WHERE id IN (236602,236659,236590,236591,237301,244479,244562,245589,252208)" == 9
+db world "SELECT COUNT(*) FROM gameobject WHERE id IN (568036,568842,568843,547694,539207)" == 5
+# Gossip options and credits
+db world "SELECT COUNT(DISTINCT GossipOptionID) FROM gossip_menu_option WHERE GossipOptionID IN (132579,132582,132584,135893,132891,135286,133822,135472,134081,134139,132827)" == 11
+db world "SELECT COUNT(DISTINCT action_param1) FROM smart_scripts WHERE source_type = 0 AND action_type = 33 AND action_param1 IN (236590,236591,237301,252125,245589,244562,244479,236140,245697,245781,244590,252204,245872,245672,245606,240934,245196)" == 17
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE (id, quest) IN ((236559,86717),(236602,86723))" == 2
+db world "SELECT COUNT(*) FROM areatrigger a JOIN areatrigger_create_properties p ON p.Id = a.AreaTriggerCreatePropertiesId AND p.IsCustom = a.IsCustom WHERE p.AreaTriggerId IN (36644, 37619)" == 2
+db world "SELECT COUNT(*) FROM quest_objectives_completion_effect WHERE ObjectiveID IN (461887,461888) AND SpellID = 1239453" == 2
