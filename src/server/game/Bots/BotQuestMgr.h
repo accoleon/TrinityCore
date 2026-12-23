@@ -1691,6 +1691,9 @@ private:
     /// The unbound turn-in row of the talk row's Zygor step whose quest is complete and ends at the row's NPC, when a
     /// later row of the step still names the talk row's objective. UINT32_MAX when there is none.
     uint32 FindUnboundTurnInSourceRow(Player* bot, State const& state, BotGuideStep const& step, uint32 groupEnd) const;
+    /// The unbound collect row of the talk row's Zygor step that carries its quest and item objective, when the row's NPC
+    /// has no spawn and none is in sight, and a spawned gameobject loots the item. UINT32_MAX when there is none.
+    uint32 FindUnboundCollectSourceRow(Player* bot, State const& state, BotGuideStep const& step, uint32 groupEnd) const;
     /// Leaves the bound group for the later row \a row of the same Zygor step. True when the cursor is on it.
     bool MoveBoundCursorTo(Player* bot, State& state, uint32 row);
     bool HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,

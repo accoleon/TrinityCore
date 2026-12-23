@@ -2119,6 +2119,31 @@ uint32 BotQuestMgr::FindUnboundTurnInSourceRow(Player* bot, State const& state, 
     return UINT32_MAX;
 }
 
+uint32 BotQuestMgr::FindUnboundCollectSourceRow(Player* bot, State const& state, BotGuideStep const& step, uint32 groupEnd) const
+{
+    if (!state.Route || step.Action != BotGuideAction::Talk || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1)
+        return UINT32_MAX;
+    QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    if (!own || own->Type != QUEST_OBJECTIVE_ITEM || own->ObjectID <= 0)
+        return UINT32_MAX;
+    // A spawned NPC respawns and a summoned one stands in sight: the talk row waits for both.
+    for (uint32 const npc : step.NpcEntries())
+        if (CreatureEntryIsSpawned(npc) || bot->FindNearestCreature(npc, BOT_NPC_SEARCH_RANGE))
+            return UINT32_MAX;
+    uint32 const itemId = uint32(own->ObjectID);
+    if (std::ranges::none_of(GetItemSourceGameObjects(itemId), [](uint32 entry) { return BotWorldIndex::GameObject(entry).Spawns != 0; }))
+        return UINT32_MAX;
+    std::vector<BotGuideStep> const& rows = state.Route->Steps;
+    for (uint32 i = groupEnd; i < rows.size() && rows[i].Order == step.Order; ++i)
+    {
+        BotGuideStep const& row = rows[i];
+        if (!row.Bound && row.Action == BotGuideAction::Collect && row.ItemId == itemId && row.QuestId == step.QuestId
+            && row.ObjectiveIndex == step.ObjectiveIndex && BoundRowApplies(bot, row))
+            return i;
+    }
+    return UINT32_MAX;
+}
+
 bool BotQuestMgr::MoveBoundCursorTo(Player* bot, State& state, uint32 row)
 {
     uint32 const from = state.Step;
@@ -2219,6 +2244,20 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
             BOT_QUEST_DIAG(bot, state, "no living target for the bound row; walking to its point to wait for a respawn",
                 DescribeTravelTarget(bot, step));
             WalkToTarget(bot, state, x, y, z);
+            return true;
+        }
+    }
+
+    // At the point of a talk row whose NPC the world does not have, no respawn is coming: the step's collect row loots the
+    // same objective's item from gameobjects.
+    if (uint32 const collectRow = FindUnboundCollectSourceRow(bot, state, step, end); collectRow != UINT32_MAX)
+    {
+        uint32 const from = state.Step;
+        if (MoveBoundCursorTo(bot, state, collectRow))
+        {
+            BotGuideStep const& to = state.Route->Steps[collectRow];
+            GuideEv("step", "bound", bot, state).Str("kind", "collect_source_handover").Str("guide", state.Route->Key)
+                .UInt("from_step", from).UInt("to_step", collectRow).UInt("quest", to.QuestId).Int("objective", to.ObjectiveIndex).Emit();
             return true;
         }
     }
