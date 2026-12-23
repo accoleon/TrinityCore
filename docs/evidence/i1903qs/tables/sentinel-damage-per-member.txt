@@ -1,0 +1,17 @@
+1 191 M per s 1.19 {'Sentinel of Winter': 121.8, 'Frostfang': 43.9, 'Frigid Mauler': 38.3, 'Fractured Shivercore': 23.2} {250: 195, 65: 88, 71: 293, 262: 304, 261: 309} dead []
+2 241 M per s 0.99 {'Sentinel of Winter': 121.8, 'Frostfang': 47.3, 'Frigid Mauler': 39.1, 'Fractured Shivercore': 30.9} {250: 186, 65: 61, 71: 150, 262: 284, 261: 309} dead []
+4 181 M per s 1.25 {'Sentinel of Winter': 121.8, 'Frostfang': 42.9, 'Frigid Mauler': 37.9, 'Fractured Shivercore': 23.2} {250: 162, 65: 91, 71: 309, 262: 288, 261: 395} dead []
+3 197 M per s 1.13 {'Sentinel of Winter': 121.8, 'Frostfang': 43.0, 'Frigid Mauler': 34.8, 'Fractured Shivercore': 23.2} {250: 188, 65: 81, 71: 293, 262: 289, 261: 278} dead []
+2 Arms k per s by 20 s {0: 7, 60: 206, 80: 245, 100: 173, 120: 155, 140: 176, 160: 253, 180: 163, 200: 203, 220: 221, 240: 12}
+   6 Combat rotation resurrect {"what":"known","known_spells":237,"out_of_combat":0,"battle_res":0}
+   8 Combat death died {"cause":"creature","env_type":0,"killer_entry":244100,"killer_guid":"Creature-0-1-2825-0-244100-000000006B","killer_name":"Sentinel of Winter","killer_level":92,"killer_
+   8 Combat death held {"rule":"Carrier","reason":"because 'Gouglorab' carries resurrection 2008 and stands 13.3 yd away (Bot.CorpseRecovery.RezReachYards = 150)","held_ms":0,"hold_ms":93428}
+   69 Combat death resurrection_answer {"what":"accepted","resurrecter":"Braevab","resurrecter_guid":"Player-1-00000065","battle_res":true}
+   69 Combat death revived {"how":"resurrected_by_player","dead_ms":61339,"offset_yd":0,"step":0,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+   70 Combat rotation resurrect {"what":"known","known_spells":237,"out_of_combat":0,"battle_res":0}
+4 Arms k per s by 20 s {0: 434, 20: 662, 40: 268, 60: 261, 80: 161, 100: 161, 120: 213, 140: 315, 160: 328, 180: 2}
+3.5 1236289 682 k {'overkill': 0, 'hp': 730270, 'max_hp': 997360}
+5.0 1236289 654 k {'overkill': 0, 'hp': 284273, 'max_hp': 997360}
+6.5 1236289 654 k {'overkill': 0, 'hp': 233863, 'max_hp': 997360}
+8.0 1235549 282 k {'overkill': 0, 'hp': 51310, 'max_hp': 997360}
+8.0 1236289 817 k {'overkill': 643482, 'hp': 0, 'max_hp': 996820}

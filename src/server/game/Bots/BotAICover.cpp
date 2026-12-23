@@ -480,6 +480,9 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     float x = 0.0f;
     float y = 0.0f;
     BotEncounter::CoverStandSpot(_coverStand, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, x, y);
+    if (_coverStand.Straight && std::hypot(_coverStand.BossX - bossX, _coverStand.BossY - bossY) > BotEncounter::CoverLedYd)
+        std::tie(x, y) = BotEncounter::CoverPullSpotClear(_coverStand.BossX, _coverStand.BossY, bossX, bossY, pullYd, me->GetPositionX(),
+            me->GetPositionY(), reaches);
     // A boss that casts stays where it is: the tank takes its place round it, and goes ahead in time to be there as the cast ends. One
     // that is held to its place is not led.
     if (boss->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_ROOT))

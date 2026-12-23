@@ -1,0 +1,105 @@
+A = nMqTCFLx9XH31vG6#14, B = VqtQ1w4mBkYLD68A#29; ratio of B held against A, of A held against B; one kill each
+
+boss                   ability                    row                       B/A          A/B
+Nalorakk               Echoing Fury               party                    1.00 ok      1.24 ok    
+Nalorakk               Echoing Maul               count                    1.00 ok      1.00 ok    
+Nalorakk               Echoing Maul               first                    1.15 ok      0.87 ok    
+Nalorakk               Echoing Maul               interval                 1.00 ok      1.00 ok    
+Nalorakk               Echoing Maul               party                    1.04 ok      0.96 ok    
+Nalorakk               Forceful Slam              DeathKnight-Blood        1.12 ok      0.97 ok    
+Nalorakk               Forceful Slam              count                    1.00 ok      0.87 ok    
+Nalorakk               Forceful Slam              first                    1.04 ok      0.96 ok    
+Nalorakk               Forceful Slam              interval                 1.00 ok      1.00 ok    
+Nalorakk               Melee                      DeathKnight-Blood        1.04 ok      0.87 ok    
+Nalorakk               Overwhelming Onslaught     DeathKnight-Blood        1.05 ok      0.88 ok    
+Nalorakk               Overwhelming Onslaught     Paladin-Holy             1.09 ok      0.84 ok    
+Nalorakk               Overwhelming Onslaught     Rogue-Subtlety           1.19 ok      0.75 ok    
+Nalorakk               Overwhelming Onslaught     Shaman-Elemental         1.05 ok      0.87 ok    
+Nalorakk               Overwhelming Onslaught     Warrior-Arms             0.96 ok      0.95 ok    
+Nalorakk               Overwhelming Onslaught     count                    1.00 ok      1.00 ok    
+Nalorakk               Overwhelming Onslaught     first                    1.07 ok      0.94 ok    
+Nalorakk               Overwhelming Onslaught     interval                 1.00 ok      1.00 ok    
+Nalorakk               kill time                                           0.99 ok      1.01 ok    
+Sentinel of Winter     Frozen Tempest             DeathKnight-Blood        0.85 ok      1.38 FAIL  cannot be judged by one kill
+Sentinel of Winter     Frozen Tempest             Paladin-Holy             1.12 ok      1.02 ok    
+Sentinel of Winter     Frozen Tempest             Rogue-Subtlety           1.39 FAIL    0.90 ok    cannot be judged by one kill
+Sentinel of Winter     Frozen Tempest             Shaman-Elemental         1.15 ok      0.98 ok    
+Sentinel of Winter     Frozen Tempest             Warrior-Arms             1.29 ok      0.87 ok    
+Sentinel of Winter     Frozen Tempest             count                    1.00 ok      0.97 ok    
+Sentinel of Winter     Frozen Tempest             first                    1.03 ok      0.98 ok    
+Sentinel of Winter     Frozen Tempest             interval                 1.00 ok      1.00 ok    
+Sentinel of Winter     Glacial Torment            count                    1.00 ok      0.97 ok    
+Sentinel of Winter     Glacial Torment            first                    1.00 ok      1.00 ok    
+Sentinel of Winter     Glacial Torment            interval                 1.01 ok      0.99 ok    
+Sentinel of Winter     Glacial Torment            party                    1.28 ok      0.71 FAIL  cannot be judged by one kill
+Sentinel of Winter     Melee                      DeathKnight-Blood        0.90 ok      1.13 ok    
+Sentinel of Winter     Raging Squall              count                    1.00 ok      0.97 ok    
+Sentinel of Winter     Raging Squall              first                    1.09 ok      0.92 ok    
+Sentinel of Winter     Raging Squall              interval                 1.00 ok      1.00 ok    
+Sentinel of Winter     Rimeshatter                party                    2.23 FAIL    0.50 FAIL  cannot be judged by one kill
+Sentinel of Winter     Shattering Frostspike      count                    1.00 ok      0.97 ok    
+Sentinel of Winter     Shattering Frostspike      first                    1.05 ok      0.95 ok    
+Sentinel of Winter     Shattering Frostspike      interval                 1.00 ok      1.00 ok    
+Sentinel of Winter     Winter's Shroud            count                    1.19 ok      0.84 ok    
+Sentinel of Winter     Winter's Shroud            first                    1.04 ok      0.96 ok    
+Sentinel of Winter     Winter's Shroud            interval                 1.03 ok      0.97 ok    
+Sentinel of Winter     kill time                                           0.97 ok      1.03 ok    
+The Hoardmonger        Bonespike Slam             count                    1.00 ok      0.97 ok    
+The Hoardmonger        Bonespike Slam             first                    0.90 ok      1.11 ok    
+The Hoardmonger        Bonespike Slam             interval                 1.00 ok      1.00 ok    
+The Hoardmonger        Bonespiked                 party                    0.91 ok      1.10 ok    
+The Hoardmonger        Hearty Bellow              DeathKnight-Blood        1.09 ok      0.92 ok    
+The Hoardmonger        Hearty Bellow              Paladin-Holy             1.70 FAIL    0.59 FAIL  cannot be judged by one kill
+The Hoardmonger        Hearty Bellow              Rogue-Subtlety           1.35 FAIL    0.74 FAIL  cannot be judged by one kill
+The Hoardmonger        Hearty Bellow              Shaman-Elemental         1.16 ok      0.86 ok    
+The Hoardmonger        Hearty Bellow              Warrior-Arms             1.18 ok      0.85 ok    
+The Hoardmonger        Melee                      DeathKnight-Blood        0.93 ok      1.17 ok    
+The Hoardmonger        Ravenous Bellow            DeathKnight-Blood        1.00 ok      1.00 ok    
+The Hoardmonger        Ravenous Bellow            Paladin-Holy             1.19 ok      0.84 ok    
+The Hoardmonger        Ravenous Bellow            Rogue-Subtlety           1.18 ok      0.85 ok    
+The Hoardmonger        Ravenous Bellow            Shaman-Elemental         1.32 ok      0.76 ok    
+The Hoardmonger        Ravenous Bellow            Warrior-Arms             1.15 ok      0.87 ok    
+The Hoardmonger        Ravenous Bellow            count                    1.00 ok      1.14 ok    
+The Hoardmonger        Ravenous Bellow            first                    1.03 ok      0.97 ok    
+The Hoardmonger        Ravenous Bellow            interval                 1.00 ok      1.00 ok    
+The Hoardmonger        Resourceful Measures       count                    0.93 ok      1.00 ok    
+The Hoardmonger        Resourceful Measures       first                    0.89 ok      1.13 ok    
+The Hoardmonger        Resourceful Measures       interval                 1.10 ok      0.91 ok    
+The Hoardmonger        Spoiled Supplies           party                    1.07 ok      0.91 ok    
+The Hoardmonger        Toxic Spores               party                    1.38 FAIL    0.84 ok    cannot be judged by one kill
+The Hoardmonger        kill time                                           1.08 ok      0.93 ok    
+
+pass both ways 60, not 7
+
+damage rows of sets of four kills against A, every hit x1.0: pass 172, fail 58
+damage rows of sets of four kills against A, every hit x1.5: pass 9, fail 221
+damage rows of sets of four kills against A, every hit x0.6: pass 18, fail 212
+
+row, the share of single kills and of sets of four that pass against A (rows under 0.9 in either)
+Nalorakk               Demoralizing Scream        DeathKnight-Blood       0.00  0.00
+Nalorakk               Demoralizing Scream        Paladin-Holy            0.00  0.00
+Nalorakk               Demoralizing Scream        Rogue-Subtlety          0.00  0.00
+Nalorakk               Demoralizing Scream        Shaman-Elemental        0.00  0.00
+Nalorakk               Demoralizing Scream        Warrior-Arms            0.00  0.00
+Nalorakk               Melee                      DeathKnight-Blood       0.58  0.93
+Nalorakk               Spectral Slash             party                   0.00  0.00
+Sentinel of Winter     Blizzard's Wrath           party                   0.00  0.00
+Sentinel of Winter     Frozen Tempest             DeathKnight-Blood       0.83  1.00
+Sentinel of Winter     Frozen Tempest             Rogue-Subtlety          0.33  0.28
+Sentinel of Winter     Glacial Torment            party                   0.58  0.62
+Sentinel of Winter     Raging Squall              party                   0.00  0.00
+Sentinel of Winter     Rimeshatter                party                   0.08  0.00
+Sentinel of Winter     Shattering Frostspike      party                   0.00  0.00
+Sentinel of Winter     Winter's Shroud            DeathKnight-Blood       0.00  0.00
+Sentinel of Winter     Winter's Shroud            Paladin-Holy            0.00  0.00
+Sentinel of Winter     Winter's Shroud            Rogue-Subtlety          0.00  0.00
+Sentinel of Winter     Winter's Shroud            Shaman-Elemental        0.00  0.00
+Sentinel of Winter     Winter's Shroud            Warrior-Arms            0.00  0.00
+Sentinel of Winter     Winter's Shroud            count                   0.83  1.00
+The Hoardmonger        Bonespike Slam             first                   0.83  0.98
+The Hoardmonger        Bonespiked                 party                   0.67  0.93
+The Hoardmonger        Hearty Bellow              Paladin-Holy            0.58  0.99
+The Hoardmonger        Hearty Bellow              Rogue-Subtlety          0.75  0.97
+The Hoardmonger        Hearty Bellow              Shaman-Elemental        0.83  1.00
+The Hoardmonger        Melee                      Rogue-Subtlety          0.00  0.00
+The Hoardmonger        Toxic Spores               party                   0.17  0.76

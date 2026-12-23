@@ -135,6 +135,28 @@ namespace BotEncounter
         return { placeX + std::cos(bearing) * pullYd, placeY + std::sin(bearing) * pullYd };
     }
 
+    /// The same for a tank at (\a tankX, \a tankY) on a floor with \a reaches: the bearing past the place nearest the boss's way whose spot
+    /// and the tank's way to it keep off every reach, up to 45 degrees aside. The spot on the boss's way when there is none.
+    inline std::pair<float, float> CoverPullSpotClear(float placeX, float placeY, float bossX, float bossY, float pullYd, float tankX, float tankY,
+        std::vector<CoverReach> const& reaches)
+    {
+        constexpr float MarginYd = 1.0f;
+        constexpr uint32 Steps = 9;
+        constexpr float StepRad = float(M_PI) / 36.0f;
+        float const straight = std::atan2(placeY - bossY, placeX - bossX);
+        for (uint32 step = 0; step <= Steps; ++step)
+            for (float const sign : { 1.0f, -1.0f })
+            {
+                float const bearing = straight + sign * StepRad * float(step);
+                float const x = placeX + std::cos(bearing) * pullYd;
+                float const y = placeY + std::sin(bearing) * pullYd;
+                if (LaneClearYd(x, y, 0.0f, 0.0f, reaches) >= MarginYd
+                    && LaneClearYd(tankX, tankY, std::atan2(y - tankY, x - tankX), std::hypot(x - tankX, y - tankY), reaches) >= 0.0f)
+                    return { x, y };
+            }
+        return CoverPullSpot(placeX, placeY, bossX, bossY, pullYd);
+    }
+
     /// One walk of a boss to its place, for `CoverLeadSec`.
     struct CoverLead
     {

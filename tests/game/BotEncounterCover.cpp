@@ -411,6 +411,32 @@ TEST_CASE("BotEncounter cover: at the guide's place the tank stands on its spot,
     REQUIRE_FALSE(CoverStandAt(placeX, placeY, west, 6.0f, 20.0f, 0.0f, 0.0f, 40.0f, 2.0f, ring, stand));
 }
 
+TEST_CASE("BotEncounter cover: the tank leads the boss past its place beside a still creature's reach, not through it", "[BotEncounter]")
+{
+    using namespace BotEncounter;
+    struct Lead { float PlaceX, PlaceY, BossX, BossY, TankX, TankY; std::vector<CoverReach> Reaches; };
+    // Two walks of Nalorakk between his Echoes, each with the straight spot or the way to it inside an Echo's reach.
+    for (Lead const& lead : { Lead{ 4985.0f, -4853.2f, 4992.6f, -4848.0f, 4983.1f, -4851.1f,
+                                  { { 4978.4f, -4859.8f, 3.0f }, { 4987.7f, -4862.3f, 3.0f }, { 4998.0f, -4861.6f, 3.0f }, { 4974.3f, -4844.3f, 3.0f } } },
+                              Lead{ 4996.0f, -4845.7f, 4998.5f, -4841.6f, 5000.8f, -4843.1f,
+                                  { { 4989.6f, -4851.9f, 3.0f }, { 5000.2f, -4853.5f, 3.0f }, { 4990.3f, -4840.4f, 3.0f } } } })
+    {
+        auto const wayClear = [&lead](std::pair<float, float> const& to)
+        {
+            return LaneClearYd(lead.TankX, lead.TankY, std::atan2(to.second - lead.TankY, to.first - lead.TankX),
+                std::hypot(to.first - lead.TankX, to.second - lead.TankY), lead.Reaches);
+        };
+        REQUIRE(wayClear(CoverPullSpot(lead.PlaceX, lead.PlaceY, lead.BossX, lead.BossY, 10.9f)) < 0.0f);
+        auto const spot = CoverPullSpotClear(lead.PlaceX, lead.PlaceY, lead.BossX, lead.BossY, 10.9f, lead.TankX, lead.TankY, lead.Reaches);
+        CHECK(wayClear(spot) >= 0.0f);
+        CHECK(std::hypot(spot.first - lead.PlaceX, spot.second - lead.PlaceY) == Catch::Approx(10.9f).margin(0.01f));
+    }
+    // A free floor, and one with no clear spot, keep the boss's way.
+    auto const straight = CoverPullSpot(0.0f, 0.0f, -10.0f, 0.0f, 11.0f);
+    CHECK(CoverPullSpotClear(0.0f, 0.0f, -10.0f, 0.0f, 11.0f, 5.0f, 0.0f, {}) == straight);
+    CHECK(CoverPullSpotClear(0.0f, 0.0f, -10.0f, 0.0f, 11.0f, 5.0f, 0.0f, { { 11.0f, 0.0f, 12.0f } }) == straight);
+}
+
 TEST_CASE("BotEncounter cover: Nalorakk is led along the wall and back over the floor as in the logged kills", "[BotEncounter]")
 {
     using namespace BotEncounter;
