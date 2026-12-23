@@ -1,0 +1,51 @@
+# Eversong Woods: one bot per quest whose credit is a gossip, a script or a progress bar, on that quest's guide step.
+defaults
+  level 82
+  gear provision dps
+  money 5000000
+  goal questing
+
+bot Emagister human male warrior fury
+  quest 90494 held
+  at creature 243984
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 283
+
+bot Eshipment human female hunter beastmastery
+  quest 91493 held
+  at creature 247503
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 311
+
+bot Esundries human male paladin retribution
+  quest 92023 held
+  at creature 247503
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 325
+
+bot Ehousecall human female mage frost
+  quest 92024 held
+  at 0 5614.73 -3386.75 34.73
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 330
+
+bot Eflowers human male priest shadow
+  quest 92025 held
+  at 0 5218.44 -2944.5 98.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 334
+
+bot Ereprieve human female rogue outlaw
+  quest 86637 held
+  at 0 4815 -4056 30.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 352
+
+bot Epests human male hunter beastmastery
+  quest 91090 held
+  at creature 245748
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 368
+
+bot Etendrils human female warlock destruction
+  quest 86638 held
+  at creature 236132
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 412
+
+bot Escars human male warrior fury
+  quest 86641 held
+  at creature 241206
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 424

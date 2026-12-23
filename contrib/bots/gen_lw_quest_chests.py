@@ -17,6 +17,10 @@ A chest whose item also drops from a creature is ported and noted `creature-drop
 LoreWalker spawns of one entry within DUP_YD of each other are one spawn: the one with the shorter respawn is
 ported (the first by guid on a tie); the dropped spawn's guid stays unused, so every other guid is unchanged.
 
+--entry-loot also ports a chest whose LoreWalker template has no loot id: its loot id is then its own entry, its rows
+are LoreWalker's rows under the entry (one guaranteed quest-only row per gameobject_questitem item when there are
+none), and Data2 stays ours. --nav corrects a spawn's z that is off the map's navmesh (nav_height.py).
+
 SPAWN_Z corrects LoreWalker spawns, keyed by LoreWalker guid: a number is the spawn's z (x, y and orientation stay
 LoreWalker's), None drops the spawn. It applies to the spawns written, after the duplicate choice, so a dropped spawn's
 duplicate stays dropped and its guid stays unused.
@@ -26,13 +30,13 @@ is not counted as ours, so a rerun on a database that already applied its migrat
 
 Another map or region needs its own guid range (--guid-base/--guid-last) and hotfix id range (--hotfix-base), so its
 DELETE never touches another run's spawns. --box xmin,xmax,ymin,ymax limits the LoreWalker spawns to a region of the
-map. --lw-dir reads LoreWalker from exported `mysql -B` files (lw_gameobject_template_type3.tsv,
+map. --lw-dir reads LoreWalker from exported `mysql -B` files (lw_gameobject_template_type3.tsv or lw_gameobject_template.tsv,
 lw_gameobject_<anything>.tsv spawns named by --lw-spawns, lw_gameobject_loot_template.tsv) instead of the docker
 database.
 
 Usage:
   gen_lw_quest_chests.py --stack i1516 --map 2444 --out WORLD.sql --hotfix-out HOTFIXES.sql [--report FILE.tsv]
-      [--guid-base N --guid-last N --hotfix-base N --box X0,X1,Y0,Y1 --lw-dir DIR --lw-spawns FILE]
+      [--guid-base N --guid-last N --hotfix-base N --box X0,X1,Y0,Y1 --lw-dir DIR --lw-spawns FILE --entry-loot --nav]
 """
 import argparse
 import subprocess
@@ -48,13 +52,16 @@ sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
 from wowdb2.db2 import open_table  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_lw_objective_gameobjects import parse_file  # noqa: E402
+from nav_height import NavHeight  # noqa: E402
 
 SPARSE_HASH = open_table("ItemSparse").header["table_hash"]
 PROTO_ITEM = 265695
 SPARSE_BUILD = 69497
 DUP_YD = 3.0
 # LoreWalker guid -> z of the spawn, or None: the spawn is not ported.
-SPAWN_Z = {"990000000101167623": None, "990000000101168176": "98.698"}
+SPAWN_Z = {"990000000101167623": None, "990000000101168176": "98.698",
+           # below the floor of the building the chest stands in
+           "990000000101165625": None, "990000000101166584": None}
 
 
 def unesc(v):
@@ -136,7 +143,10 @@ def main():
     ap.add_argument("--box", help="xmin,xmax,ymin,ymax: only LoreWalker spawns inside are ported")
     ap.add_argument("--lw-dir", help="directory of exported LoreWalker TSVs (read instead of the docker database)")
     ap.add_argument("--lw-spawns", default="lw_gameobject_map0_quelthalas.tsv", help="spawn TSV inside --lw-dir")
+    ap.add_argument("--entry-loot", action="store_true", help="a chest without a loot id loots under its own entry")
+    ap.add_argument("--nav", action="store_true", help="correct a spawn z that is off the map's navmesh")
     a = ap.parse_args()
+    nav = NavHeight(a.map) if a.nav else None
     guid_base, guid_last, hotfix_base = a.guid_base, a.guid_last, a.hotfix_base
     box = [float(v) for v in a.box.split(",")] if a.box else None
 
@@ -162,7 +172,8 @@ def main():
 
     if a.lw_dir:
         d = Path(a.lw_dir)
-        lw_tpl = {r["entry"]: r for r in parse_file(d / "lw_gameobject_template_type3.tsv")}
+        tpl_file = d / "lw_gameobject_template_type3.tsv"
+        lw_tpl = {r["entry"]: r for r in parse_file(tpl_file if tpl_file.exists() else d / "lw_gameobject_template.tsv")}
         lw_all = [r for r in parse_file(d / a.lw_spawns) if r["map"] == str(a.map)]
         lw_loot = {}
         for r in parse_file(d / "lw_gameobject_loot_template.tsv"):
@@ -190,6 +201,9 @@ def main():
         if any(i in looted for i in items):
             report.append(f"skip\t{tag}\tour gameobject_loot_template already loots the item")
             continue
+        entry_loot = a.entry_loot and lt is not None and lt["Data1"] == "0"
+        if entry_loot:
+            lt = dict(lt, Data1=entry, Data2=ctpl[entry]["Data2"])
         if lt is None or lt["Data1"] == "0":
             report.append(f"skip\t{tag}\tLoreWalker template has no loot id")
             continue
@@ -199,6 +213,9 @@ def main():
             continue
         rows = (lw_loot.get(lt["Data1"], []) if lw_loot is not None
                 else lw(f"SELECT * FROM gameobject_loot_template WHERE Entry = {lt['Data1']}"))
+        if not rows and entry_loot:
+            rows = [dict(Entry=entry, ItemType="0", Item=i, Chance="100", QuestRequired="1", LootMode="1", GroupId="0",
+                         MinCount="1", MaxCount="1", Comment=None) for i in items]
         if not rows:
             report.append(f"skip\t{tag}\tLoreWalker loot id {lt['Data1']} has no rows")
             continue
@@ -252,6 +269,14 @@ def main():
             if s["guid"] not in kept or z is None:
                 guid += 1
                 continue
+            if nav and s["guid"] not in SPAWN_Z:
+                z, why = nav.ground(s["position_x"], s["position_y"], z)
+                if why:
+                    note.append(f"guid {guid} {why}")
+                if z is None:
+                    guid += 1
+                    ndrop += 1
+                    continue
             pid, pg = s["PhaseId"], s["PhaseGroup"]
             if (pid, pg) not in our_phases:
                 pid, pg = "0", "0"
@@ -272,7 +297,7 @@ def main():
         if missing:
             note.append("item_sparse clone " + ",".join(missing))
         if ndrop:
-            note.append(f"{ndrop} spawns dropped by SPAWN_Z")
+            note.append(f"{ndrop} spawns dropped by SPAWN_Z or the navmesh")
         report.append(f"add\t{entry}\t{','.join(items)}\t{name}: loot {loot_id}, {len(kept) - ndrop} spawns, "
                       f"{len(rows)} loot rows, Data2 {lt['Data2']}" + (" (" + "; ".join(note) + ")" if note else ""))
 
