@@ -702,6 +702,21 @@ namespace
         uint32 SlowFallObject = 0;      // a `drop` link's gameobject whose use grants the slow fall it needs
     };
 
+    // Is the teleport pad the way off the island the bot stands on? The bot's side is closed, the pad's far side is not, and the
+    // target is out of the one-way range or a wide search from the far side reaches it: a far side whose path to a distant target
+    // is only cut at its length is a way there, and the open far side leads no bot back.
+    bool PadLeavesIsland(Player* bot, BotNavLinks::Link const& link, PathGenerator const& farSide, float x, float y, float z, float botGap)
+    {
+        constexpr uint32 ISLAND_POLYS = 1024;
+        G3D::Vector3 const farMouth(link.Bx, link.By, link.Bz);
+        if (link.Kind != "teleport"
+            || !farSide.OnClosedIsland(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), ISLAND_POLYS)
+            || farSide.OnClosedIsland(farMouth, ISLAND_POLYS))
+            return false;
+        return botGap > NAV_LINK_ONE_WAY_CONSIDER_YD
+            || farSide.SearchLongPath(farMouth, G3D::Vector3(x, y, z), CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS).Reached;
+    }
+
     // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
     // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
     // the target than the bot (the bot stands at its island's edge). a path with a near-vertical step is no
@@ -813,13 +828,14 @@ namespace
             // A drop is one way: taken only when its foot reaches the target (a NORMAL path). An INCOMPLETE far
             // side ending nearer in a straight line put a bot walking back up from the Deadmines portal cave down the ledge
             // again, over and over.
-            if (OneWayNavLink(*m.Link) && farSide.GetPathType() != PATHFIND_NORMAL)
+            bool const leavesIsland = farSide.GetPathType() != PATHFIND_NORMAL && PadLeavesIsland(bot, *m.Link, farSide, x, y, z, botGap);
+            if (OneWayNavLink(*m.Link) && farSide.GetPathType() != PATHFIND_NORMAL && !leavesIsland)
             {
                 refused += Trinity::StringFormat("{}link{}:far_incomplete:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
             }
             float const farGap = PathGap(farSide, x, y, z);
-            if (farGap > botGap - NAV_LINK_GAIN_YD || (found && farGap >= plan.FarGap))
+            if ((!leavesIsland && farGap > botGap - NAV_LINK_GAIN_YD) || (found && farGap >= plan.FarGap))
             {
                 if (!found)
                     refused += Trinity::StringFormat("{}link{}:gap:{:.1f}/{:.1f}", refused.empty() ? "" : " ", m.Link->Id, farGap, botGap);
