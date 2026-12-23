@@ -4291,7 +4291,7 @@ bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideSte
         return false;
 
     // The creature's own SmartAI gives its own entry's credit, and the creature opens a gossip: the client's click on
-    // it is the interaction.
+    // it, or the option the row names, is the interaction.
     uint32 const entry = uint32(objective->ObjectID);
     CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
     if (!creatureTemplate || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
@@ -4356,11 +4356,26 @@ bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideSte
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    // The menu's option the row names (`|gossip N`) gives the credit when the hello alone does not.
+    char const* pickedBy = "";
+    int32 pickedOption = 0;
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == total)
+        if (GossipMenuItem const* option = FindStepGossipOption(bot, step, &pickedBy))
+        {
+            pickedOption = option->GossipOptionID;
+            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+            select.GossipUnit = npc->GetGUID();
+            select.GossipOptionID = pickedOption;
+            select.GossipID = int32(bot->PlayerTalkClass->GetGossipMenu().GetMenuId());
+            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+        }
     bot->PlayerTalkClass->SendCloseGossip();
 
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     InteractEv("talk", bot, state, entry, npc->GetGUID(), step.QuestId, after > total ? "credited" : "interacted")
-        .Str("kind", "objective_gossip").UInt("objective", objective->ID).Int("total_from", total).Int("total_to", after).Emit();
+        .Str("kind", "objective_gossip").UInt("objective", objective->ID).Int("gossip_option_id", pickedOption)
+        .Str("picked_by", pickedBy).Int("total_from", total).Int("total_to", after).Emit();
     if (bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
         Advance(bot, state);
     return true;

@@ -108,8 +108,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (@TALANDRA, 0, 1, 0, 61, 100, 0, 0, 0, 0, 0, 33, 253145, 0, 7, 0, 'Talandra Dawnsprite - Linked - Credit Talandra Confronted'),
 -- A timer and not the line of sight event: a player who stands beside him is credited too
 (@UMBRIC, 0, 0, 0, 60, 100, 0, 0, 2000, 2000, 0, 33, @UMBRIC, 0, 18, 12, 'Magister Umbric - Every 2 Seconds - Credit Umbric Found To Players Within 12 Yards'),
--- 8 yards is the radius of the client's spell for flying through them, 1242744
-(@BUTTERFLY, 0, 0, 1, 10, 100, 2, 8, 0, 0, 1, 33, @BUTTERFLY, 0, 7, 0, 'Persistent Butterfly - Player Within 8 Yards - Credit Butterfly Flown Off'),
+-- 1242744 credits its caster; 8 yards is its radius
+(@BUTTERFLY, 0, 0, 1, 10, 100, 2, 8, 0, 0, 1, 134, 1242744, 2, 7, 0, 'Persistent Butterfly - Player Within 8 Yards - Player Casts The Flown Off Credit'),
 (@BUTTERFLY, 0, 1, 0, 61, 100, 0, 0, 0, 0, 0, 41, 500, 30, 1, 0, 'Persistent Butterfly - Linked - Despawn And Respawn'),
 (@TALANDRA*100, 9, 0, 0, 0, 100, 8000, 8000, 0, 0, 0, 33, 253441, 0, 18, 30, 'Talandra Dawnsprite - Ritual - Credit Ritual Observed To Players Within 30 Yards');
 

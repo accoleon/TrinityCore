@@ -1,0 +1,48 @@
+# Eversong Woods: House Call and Pesky Pests on the second build, and one bot per quest fixed by spawns and loot rows.
+defaults
+  level 82
+  gear provision dps
+  money 5000000
+  goal questing
+
+bot Fhousecall human female warrior fury
+  quest 92024 held
+  at 0 5614.73 -3386.75 34.73
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 330
+
+bot Fpests human male hunter beastmastery
+  quest 91090 held
+  at creature 245748
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 368
+
+bot Fgarden human male paladin retribution
+  quest 92022 held
+  quest 92021 held
+  at 0 5614.73 -3386.75 34.73
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 300
+
+bot Fsecret human female hunter beastmastery
+  quest 91328 held
+  at creature 245745
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 366
+
+bot Flost human female warrior fury
+  quest 91137 held
+  at creature 245748
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 372
+
+bot Fgardener human male warrior fury
+  quest 87401 held
+  at creature 238084
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 378
+
+bot Frecovery human female paladin retribution
+  quest 91384 held
+  at creature 247593
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 391
+
+bot Froost human male rogue outlaw
+  quest 89386 held
+  quest 89384 held
+  at creature 241553
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 477
