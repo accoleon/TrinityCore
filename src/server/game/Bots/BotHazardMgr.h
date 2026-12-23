@@ -208,6 +208,10 @@ namespace BotHazard
     /// neither.
     uint32 GetHarmfulAreaTriggerSpell(uint32 creatingSpellId, AreaTriggerTemplate const* templ);
 
+    /// Whether \a source belongs to a player (itself, its pet, its guardian) that cannot attack \a reference now, a player or a
+    /// player's unit: no fight between players, a sanctuary, the same side. False when no player stands behind one of them, and in a dungeon.
+    bool PlayerSideCannotHurt(WorldObject const* source, Unit const* reference, SpellInfo const* spell);
+
     /// `bot`'s verdict on one live area trigger. The three questions the core
     /// can answer are asked of the core, not re-derived here:
     ///   * "is the bot inside it" - `AreaTrigger::UpdateTargetList` already ran

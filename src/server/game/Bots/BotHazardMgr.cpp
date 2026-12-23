@@ -294,6 +294,18 @@ char const* BotHazard::GetAreaTriggerVerdictName(AreaTriggerVerdict verdict)
     return "unknown";
 }
 
+bool BotHazard::PlayerSideCannotHurt(WorldObject const* source, Unit const* reference, SpellInfo const* spell)
+{
+    // In a dungeon the party's own side is told by the callers' tests.
+    if (!source || reference->GetMap()->IsDungeon())
+        return false;
+    Player const* const side = source->GetAffectingPlayer();
+    if (!side || !reference->GetAffectingPlayer())
+        return false;
+    // `IsValidAttackTarget` asks for a sanctuary only without a spell.
+    return side->IsInSanctuary() || reference->IsInSanctuary() || !side->IsValidAttackTarget(reference, spell);
+}
+
 BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTrigger(AreaTrigger* areaTrigger, Player* bot, float& radius, uint32& harmfulSpellId)
 {
     radius = 0.0f;
@@ -342,6 +354,10 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTriggerHarm(AreaTrigger* ar
     Unit* const caster = areaTrigger->GetCaster();
 
     harmfulSpellId = GetHarmfulAreaTriggerSpell(areaTrigger->GetSpellId(), areaTrigger->GetTemplate());
+
+    // A player of the other faction is hostile by faction and still hurts nobody without a fight between players.
+    if (caster && PlayerSideCannotHurt(caster, reference, sSpellMgr->GetSpellInfo(harmfulSpellId ? harmfulSpellId : areaTrigger->GetSpellId(), DIFFICULTY_NONE)))
+        return AreaTriggerVerdict::FriendlyCaster;
 
     // Only a template action is gated on the caster's attack test (`UnitFitToActionRequirement`). A trigger whose harm is
     // its creating spell or its script hurts through the script's own casts, which a caster that turned immune to
@@ -1141,7 +1157,8 @@ namespace
                 continue;
             // a party warlock's Rain of Fire damages its caster's enemies only: not a ground hazard for `reference`
             // (a casterless dynamic object stays a hazard, as for static triggers)
-            if (Unit* const caster = dynObject->GetCaster(); caster && !caster->IsValidAttackTarget(reference, dynObject->GetSpellInfo()))
+            if (Unit* const caster = dynObject->GetCaster(); caster && (!caster->IsValidAttackTarget(reference, dynObject->GetSpellInfo())
+                || BotHazard::PlayerSideCannotHurt(caster, reference, dynObject->GetSpellInfo())))
                 continue;
             scan.Objects.push_back({ dynObject, std::max(dynObject->GetRadius(), BotHazard::MIN_RADIUS), false, 0.0f, 0.0f,
                 dynObject->GetSpellId() });
@@ -1465,7 +1482,7 @@ namespace
 
         for (SharedCreatureHazard const& creature : scan.Creatures)
             if ((creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot)
-                && creature.Exempt != bot->GetGUID())
+                && creature.Exempt != bot->GetGUID() && !BotHazard::PlayerSideCannotHurt(creature.Source, bot, nullptr))
             {
                 BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
                 hazard.TriggerSpellId = creature.TriggerSpellId;
@@ -1495,7 +1512,7 @@ namespace
         // mistaken for the arc ending. The arc's own reach is the test, not `range`: an arc reaches past it.
         for (SharedCone const& cone : scan.Cones)
         {
-            if (cone.Caster->IsFriendlyTo(bot) || (!cone.Exempt.IsEmpty() && cone.Exempt == bot->GetGUID()))
+            if (cone.Caster->IsFriendlyTo(bot) || BotHazard::PlayerSideCannotHurt(cone.Caster, bot, nullptr) || (!cone.Exempt.IsEmpty() && cone.Exempt == bot->GetGUID()))
                 continue;
             if (cone.Landed && cone.Landed->GetInsideUnits().contains(bot->GetGUID()))
                 continue;
