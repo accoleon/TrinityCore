@@ -1,0 +1,92 @@
+== b
+9 ("('Fel Rush', 'ok', 0)", 2, '')
+8 ('[]', 2, "['Fel Rush:gcd@12']")
+5 ('[]', 3, "['Fel Rush:gcd@12']")
+2 ("('Fel Rush', 'ok', 0)", 3, '')
+1 ("('Fel Rush', 'ok', 2)", 2, '')
+1 ('[]', 4, "['Fel Rush:gcd@13']")
+1 ('[]', 1, "['Fel Rush:gcd@13']")
+1 ('[]', 1, "['']")
+1 ('[]', 6, "['Fel Rush:gcd@12']")
+1 ("('Fel Rush', 'ok', 3)", 3, '')
+1 ("('Fel Rush', 'landing_los', 2)", 3, '')
+1 ("('Fel Rush', 'landing_los', 8)", 3, '')
+1 ("('Fel Rush', 'landing_los', 0)", 2, '')
+1 ('[]', 4, "['Fel Rush:landing_hazard@12']")
+1 ('[]', 0, "['Fel Rush:landing_hazard@12']")
+[(('chase', 'Fel Rush', 'ok'), 1), (('chase', 'Fel Rush', 'landing_hazard'), 1)]
+first white after ms median 1709 mean 2873.2
+gap_s_per_bot median 26.816 mean 25.7
+== c
+15 ('[]', 2, "['Fel Rush:gcd@12']")
+11 ("('Fel Rush', 'ok', 0)", 2, '')
+3 ('[]', 4, "['']")
+2 ('[]', 3, "['Fel Rush:short@10']")
+2 ("('Fel Rush', 'ok', 2)", 2, '')
+2 ("('Fel Rush', 'ok', 1)", 2, '')
+1 ('[]', 0, "['Fel Rush:short@6']")
+1 ('[]', 2, "['']")
+1 ("('Fel Rush', 'ok', 4)", 3, '')
+1 ("('Fel Rush', 'ok', 0)", 5, '')
+1 ('[]', 3, "['']")
+1 ('[]', 3, "['Fel Rush:gcd@12']")
+1 ('[]', 1, "['Fel Rush:short@6']")
+1 ("('Fel Rush', 'landing_hazard', 2)", 3, '')
+1 ("('Fel Rush', 'ok', 0)", 3, '')
+1 ("('Fel Rush', 'landing_los', 2)", 5, '')
+1 ("('Fel Rush', 'landing_los', 0)", 5, '')
+1 ('[]', 2, "['Fel Rush:landing_los@12']")
+1 ('[]', 1, "['Fel Rush:landing_los@12']")
+1 ('[]', 4, "['Fel Rush:short@10']")
+1 ('[]', 2, "['Fel Rush:short@10']")
+1 ('[]', 1, "['Fel Rush:short@10']")
+1 ('[]', 3, "['Fel Rush:landing_hazard@12']")
+1 ('[]', 2, "['Fel Rush:landing_hazard@12']")
+1 ('[]', 1, "['Fel Rush:landing_hazard@12']")
+1 ("('Fel Rush', 'ok', 2)", 3, '')
+1 ('[]', 0, '[]')
+1 ("('Fel Rush', 'landing_hazard', 7)", 5, '')
+[(('chase', 'Fel Rush', 'landing_hazard'), 2), (('move', 'Fel Rush', 'ok'), 1), (('chase', 'Fel Rush', 'ok'), 1)]
+first white after ms median 2438 mean 3299.8
+gap_s_per_bot median 33.175 mean 38.2
+== d
+12 ("('Fel Rush', 'ok', 0)", 1, '')
+10 ('[]', 2, "['Fel Rush:gcd@12']")
+5 ('[]', 3, "['Fel Rush:gcd@12']")
+3 ("('Fel Rush', 'ok', 2)", 1, '')
+1 ("('Fel Rush', 'ok', 1)", 1, '')
+[]
+first white after ms median 5912 mean 5581.1
+gap_s_per_bot median 30.043 mean 31.6
+== e
+20 ('[]', 2, "['Fel Rush:gcd@12']")
+13 ("('Fel Rush', 'ok', 0)", 1, '')
+6 ("('Fel Rush', 'ok', 1)", 1, '')
+1 ("('Fel Rush', 'ok', 7)", 2, '')
+1 ('[]', 3, "['Fel Rush:gcd@12']")
+1 ("('Fel Rush', 'ok', 2)", 1, '')
+[]
+first white after ms median 6706 mean 6270.0
+gap_s_per_bot median 39.2 mean 40.9
+== f
+9 ("('Fel Rush', 'ok', 0)", 1, '')
+8 ("('Vengeful Retreat', 'ok', 0)", 1, '')
+3 ('[]', 2, "['Fel Rush:gcd@12']")
+2 ('[]', 3, "['Fel Rush:gcd@12']")
+1 ("('Fel Rush', 'ok', 2)", 1, '')
+1 ("('Fel Rush', 'ok', 1)", 1, '')
+1 ("('Vengeful Retreat', 'ok', 0)", 2, '')
+[(('thrown', 'Fel Rush', 'landing_hazard'), 4)]
+first white after ms median 5887 mean 5153.5
+gap_s_per_bot median 25.698 mean 23.9
+== g
+21 ("('Fel Rush', 'ok', 0)", 1, '')
+10 ("('Vengeful Retreat', 'ok', 0)", 1, '')
+4 ('[]', 3, "['Fel Rush:gcd@12']")
+2 ("('Vengeful Retreat', 'ok', 0)", 2, '')
+1 ('[]', 2, "['Fel Rush:gcd@12']")
+1 ('[]', 3, '[]')
+1 ("('Fel Rush', 'ok', 1)", 1, '')
+[(('thrown', 'Fel Rush', 'landing_hazard'), 2)]
+first white after ms median 5576 mean 4831.3
+gap_s_per_bot median 39.109 mean 36.6

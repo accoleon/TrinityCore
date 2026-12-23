@@ -1,0 +1,15 @@
+# before (b: ef6b8c77341)
+Questmb level 7 hazard_s 0.0 {'executor.watchdog': 16, 'fight_ms': 185315, 'fights': 21, 'quest_walk.watchdog': 2, 'steps': 92}
+Questpb level 6 hazard_s 0.0 {'executor.watchdog': 13, 'fight_ms': 305217, 'fights': 23, 'quest_walk.watchdog': 6, 'steps': 75}
+Questrb level 6 hazard_s 0.0 {'executor.watchdog': 7, 'fight_ms': 128581, 'fights': 12, 'quest_walk.watchdog': 19, 'steps': 13}
+Questwb level 5 hazard_s 1.0 {'executor.watchdog': 10, 'fight_ms': 77796, 'fights': 22, 'hazards': 3, 'quest_walk.watchdog': 4, 'steps': 9}
+# between (c: 8b4f3450298)
+Questmc level 7 hazard_s 0.0 {'executor.watchdog': 16, 'fight_ms': 173914, 'fights': 20, 'quest_walk.watchdog': 6, 'steps': 92}
+Questpc level 6 hazard_s 0.0 {'executor.watchdog': 15, 'fight_ms': 328045, 'fights': 25, 'quest_walk.watchdog': 5, 'steps': 71}
+Questrc level 6 hazard_s 0.0 {'executor.watchdog': 8, 'fight_ms': 139484, 'fights': 12, 'quest_walk.watchdog': 15, 'steps': 13}
+Questwc level 5 hazard_s 0.5 {'executor.watchdog': 11, 'fight_ms': 74880, 'fights': 23, 'hazards': 1, 'quest_walk.watchdog': 8, 'steps': 9}
+# after (d: final)
+Questmd level 7 hazard_s 0.0 {'executor.watchdog': 17, 'fight_ms': 189391, 'fights': 21, 'quest_walk.watchdog': 2, 'steps': 92}
+Questpd level 6 hazard_s 0.0 {'executor.watchdog': 17, 'fight_ms': 302207, 'fights': 22, 'quest_walk.watchdog': 6, 'steps': 75}
+Questrd level 6 hazard_s 0.0 {'executor.watchdog': 8, 'fight_ms': 134846, 'fights': 12, 'quest_walk.watchdog': 16, 'steps': 13}
+Questwd level 5 hazard_s 0.0 {'executor.watchdog': 10, 'fight_ms': 68078, 'fights': 21, 'quest_walk.watchdog': 8, 'steps': 9}

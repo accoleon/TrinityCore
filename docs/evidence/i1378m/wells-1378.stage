@@ -1,0 +1,50 @@
+# Fourteen level 90 fighters for one final fight each against Consul Nebulor (drive_wells.py starts the fights).
+defaults
+  level 90
+  quests rewarded 90806 92926 92945 93043 93086
+  gear provision dps mplus 2
+  at 0 8628 -4921 18.71
+  goal none
+
+bot Wellha bloodelf female demonhunter havoc
+  .bots cast Wellha 1271434
+
+bot Wellhb bloodelf male demonhunter havoc
+  .bots cast Wellhb 1271434
+
+bot Wellhc nightelf female demonhunter havoc
+  .bots cast Wellhc 1271434
+
+bot Wellhd nightelf male demonhunter havoc
+  .bots cast Wellhd 1271434
+
+bot Wellhe bloodelf female demonhunter havoc
+  .bots cast Wellhe 1271434
+
+bot Wellhf bloodelf male demonhunter havoc
+  .bots cast Wellhf 1271434
+
+bot Wellhg nightelf female demonhunter havoc
+  .bots cast Wellhg 1271434
+
+bot Wellhh nightelf male demonhunter havoc
+  .bots cast Wellhh 1271434
+
+bot Wellhi bloodelf female demonhunter havoc
+  .bots cast Wellhi 1271434
+
+bot Wellhj bloodelf male demonhunter havoc
+  .bots cast Wellhj 1271434
+
+bot Wellpa human male paladin retribution
+  .bots cast Wellpa 1271434
+
+bot Wellwa orc male warrior arms
+  .bots cast Wellwa 1271434
+
+bot Wellra orc male rogue outlaw
+  .bots cast Wellra 1271434
+
+bot Wellda nightelf female druid feral
+  .bots cast Wellda 1271434
+

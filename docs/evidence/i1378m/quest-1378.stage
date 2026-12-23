@@ -1,0 +1,11 @@
+# Four melee bots questing from their race's start for ten minutes: the open-world movement of a build before and after.
+defaults
+  goal questing
+
+bot Questw orc male warrior arms 5
+
+bot Questp human male paladin retribution 5
+
+bot Questr nightelf female rogue outlaw 5
+
+bot Questm troll male monk windwalker 5

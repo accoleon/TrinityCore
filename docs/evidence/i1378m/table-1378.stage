@@ -1,0 +1,14 @@
+# Two Alliance and two Horde bots at the Hunt Table with no hunt to play, for friendly effects (drive_table.py).
+defaults
+  level 90
+  gear provision dps heroic
+  at 0 8628 -4921 18.71
+  goal prey
+
+bot Tablea human male paladin retribution
+
+bot Tableb nightelf female warrior arms
+
+bot Tablec orc female shaman elemental
+
+bot Tabled troll male monk windwalker

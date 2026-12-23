@@ -1,0 +1,16 @@
+# before (a), after (b: 8b4f3450298, c: final), 60 s: hazard rows by source
+== a
+Tableaa|Recuperate|avoiding|11
+Tableaa|Recuperate|cancel_cast|1
+Tableaa|Xuen|avoiding|19
+Tableba|Recuperate|avoiding|4
+Tableba|Recuperate|cancel_cast|1
+Tableba|Xuen|avoiding|18
+Tableca|Recuperate|avoiding|3
+Tableca|Recuperate|cancel_cast|1
+Tableda|Recuperate|avoiding|2
+recuperate casts|22
+== b
+recuperate casts|16
+== c
+recuperate casts|17

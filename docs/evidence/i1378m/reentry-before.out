@@ -1,0 +1,313 @@
+== Wellhac 2516778 since first 9654
+   -1102 avoid.hazard               d=  8.9 what=ground spell=The Hunt spot_x=6742.0 spot_y=-5054.5
+   -1102 steer.leg                  d=  8.9 caller=hazard
+   -1102 owner.claim                d=  8.9 owner=hazard caller=UpdateCombatHazardAvoidance
+   -1064 steer.leg                  d=  9.0 caller=hazard
+   -1052 facing.melee_side_facing   d=  9.0 reason=other
+    -506 facing.melee_side_facing   d=  9.0 reason=other
+    -423 rotation.interrupt_outcome d=  9.1 spell=1255701
+    -422 rotation.cast              d=  9.1 what=moving_cast spell=183752
+    -422 rotation.interrupt         d=  9.1 what=kick spell=1255701
+    -422 rotation.cast_unverified   d=  9.1 spell=183752 why=no observable effect (no aura, damage or heal effect)
+    -413 rotation.interrupt         d=  9.1 what=kick_result spell=1255701
+    -413 facing.melee_side_facing   d=  9.1 reason=other
+    -406 avoid.hazard               d=  9.2 what=clear
+    -406 owner.release              d=  9.2 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=697
+    -221 rotation.cast              d=  9.4 what=moving_cast spell=232893
+    -221 facing.controller_end      d=  9.4 why=lost_control held_ms=17557
+    -142 avoid.hazard               d=  7.0 what=ground spell=The Hunt spot_x=6738.6 spot_y=-5059.3
+    -142 steer.leg                  d=  7.0 caller=hazard
+    -142 owner.claim                d=  7.0 owner=hazard caller=UpdateCombatHazardAvoidance
+    -131 damage.taken               d=  7.0 spell=1255854
+    -131 avoid.hazard               d=  6.8 what=escape_again spot_x=6738.6 spot_y=-5059.3 move_x=6736.2
+    -131 steer.leg                  d=  6.8 caller=hazard
+       0 avoid.hazard               d=  6.5 what=ground spell=Gravity Well spot_x=6742.2 spot_y=-5055.0
+       0 steer.leg                  d=  6.5 caller=hazard
+      30 avoid.hazard               d=  6.6 what=ground spell=The Hunt spot_x=6742.4 spot_y=-5055.1
+      80 rotation.cast_verified     d=  7.0 spell=232893
+== Wellhbb 2542412 since first 1568
+   -1176 facing.melee_side_facing   d=  1.7 reason=other
+   -1078 damage.taken               d=  2.1 spell=1255854
+    -916 rotation.cast              d=  3.1 what=moving_cast spell=210152
+    -916 rotation.cast              d=  3.1 what=override spell=188499
+    -916 rotation.cast_unverified   d=  3.1 spell=210152 why=no observable effect (no aura, damage or heal effect)
+    -574 damage.taken               d=  5.3 spell=1255854
+    -145 avoid.hazard               d=  8.3 what=clear
+    -145 owner.release              d=  8.3 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=1423
+     -51 rotation.cast              d=  7.8 what=moving_cast spell=232893
+     -51 facing.controller_end      d=  7.8 why=lost_control held_ms=32735
+       0 damage.taken               d=  6.0 spell=1255854
+       0 avoid.hazard               d=  5.5 what=ground spell=Gravity Well spot_x=6763.5 spot_y=-5045.2
+       0 steer.leg                  d=  5.5 caller=hazard
+       0 owner.claim                d=  5.5 owner=hazard caller=UpdateCombatHazardAvoidance
+       8 avoid.hazard               d=  5.1 what=escape_again spot_x=6763.5 spot_y=-5045.2 move_x=6751.7
+== Wellhbc 2530765 since first 4921
+    -547 encounter.move_ability     d= 11.9 spell=195072 why=chase
+       0 damage.taken               d=  7.5 spell=1255854
+       0 avoid.hazard               d=  7.4 what=ground spell=Gravity Well spot_x=6747.2 spot_y=-5047.4
+       0 steer.leg                  d=  7.4 caller=hazard
+       0 owner.claim                d=  7.4 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhbc 2531644 since first 5800
+    -879 damage.taken               d=  7.5 spell=1255854
+    -879 avoid.hazard               d=  7.4 what=ground spell=Gravity Well spot_x=6747.2 spot_y=-5047.4
+    -879 steer.leg                  d=  7.4 caller=hazard
+    -879 owner.claim                d=  7.4 owner=hazard caller=UpdateCombatHazardAvoidance
+    -184 avoid.hazard               d=  8.7 what=clear
+    -184 owner.release              d=  8.7 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=695
+     -30 rotation.cast              d=  7.8 what=moving_cast spell=232893
+     -29 facing.controller_end      d=  7.8 why=lost_control held_ms=28390
+       0 damage.taken               d=  7.1 spell=1255854
+       0 avoid.hazard               d=  6.7 what=ground spell=Gravity Well spot_x=6748.5 spot_y=-5045.3
+       1 steer.leg                  d=  6.7 caller=hazard
+       1 owner.claim                d=  6.7 owner=hazard caller=UpdateCombatHazardAvoidance
+      10 avoid.hazard               d=  6.4 what=escape_again spot_x=6748.5 spot_y=-5045.3 move_x=6736.6
+== Wellhbc 2558380 since first 1301
+   -1300 encounter.move_ability     d=  0.1 spell=195072 why=hazard_escape
+   -1300 steer.leg                  d=  0.1 caller=hazard
+   -1300 owner.claim                d=  0.1 owner=hazard caller=UpdateCombatHazardAvoidance
+   -1184 consumable.none            d=  0.9 why=empty
+   -1183 rotation.cast              d=  0.9 what=moving_cast spell=198589
+   -1183 rotation.cast_unverified   d=  0.9 spell=198589 why=no observable effect (no aura, damage or heal effect)
+   -1074 facing.melee_side_facing   d=  1.8 reason=other
+    -813 damage.taken               d=  3.8 spell=1255854
+    -790 rotation.cast              d=  4.0 what=moving_cast spell=188499
+    -591 rotation.interrupt_outcome d=  5.6 spell=1255885
+    -591 rotation.cast              d=  5.6 what=moving_cast spell=183752
+    -590 rotation.interrupt         d=  5.6 what=kick spell=1255885
+    -590 rotation.cast_unverified   d=  5.6 spell=183752 why=no observable effect (no aura, damage or heal effect)
+    -581 rotation.interrupt         d=  5.7 what=kick_result spell=1255885
+    -581 facing.melee_side_facing   d=  5.7 reason=other
+    -488 rotation.cast_verified     d=  6.4 spell=188499
+    -222 avoid.hazard               d=  8.4 what=clear
+    -222 owner.release              d=  8.4 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=1079
+       0 damage.taken               d=  7.0 spell=1255854
+       0 avoid.hazard               d=  6.9 what=ground spell=Gravity Well spot_x=6761.2 spot_y=-5049.2
+       0 steer.leg                  d=  6.9 caller=hazard
+       0 owner.claim                d=  6.9 owner=hazard caller=UpdateCombatHazardAvoidance
+     347 rotation.cast              d=  5.6 what=moving_cast spell=198013
+== Wellhcc 2542846 since first 4189
+    -356 rotation.cast              d= 10.0 what=moving_cast spell=185123
+     -53 rotation.cast_verified     d=  7.5 spell=185123
+       0 damage.taken               d=  7.1 spell=1255854
+       0 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6741.7 spot_y=-5037.4
+       0 steer.leg                  d=  7.1 caller=hazard
+       0 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhdb 2537810 since first 2405
+   -1290 rotation.cast              d=  9.3 what=moving_cast spell=185123
+   -1280 facing.melee_side_facing   d=  9.4 reason=other
+    -989 rotation.cast_verified     d= 11.8 spell=185123
+    -350 rotation.cast              d= 10.1 what=moving_cast spell=185123
+     -50 rotation.cast_verified     d=  7.7 spell=185123
+       0 damage.taken               d=  7.4 spell=1255854
+       0 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6736.8 spot_y=-5041.5
+       0 steer.leg                  d=  7.3 caller=hazard
+       0 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellheb 2555922 since first 1901
+    -864 dispel.cast                d=  7.4 spell=1266617
+    -864 dispel.ended               d=  7.4 why=dispel
+    -864 rotation.cast              d=  7.4 what=moving_cast spell=258920
+    -562 rotation.cast_verified     d=  8.1 spell=258920
+    -461 rotation.cast              d=  8.3 what=not_cast gate=out_of_range spell=183752
+    -382 avoid.hazard               d=  8.5 what=clear
+    -382 owner.release              d=  8.5 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=1519
+     -20 rotation.cast              d=  7.1 what=moving_cast spell=185123
+       0 damage.taken               d=  7.1 spell=1255854
+       0 avoid.hazard               d=  7.0 what=ground spell=Gravity Well spot_x=6750.0 spot_y=-5047.9
+       1 steer.leg                  d=  7.0 caller=hazard
+       1 owner.claim                d=  7.0 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellheb 2556798 since first 2777
+   -1258 avoid.hazard               d=  8.5 what=clear
+   -1258 owner.release              d=  8.5 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=1519
+    -896 rotation.cast              d=  7.1 what=moving_cast spell=185123
+    -876 damage.taken               d=  7.1 spell=1255854
+    -876 avoid.hazard               d=  7.0 what=ground spell=Gravity Well spot_x=6750.0 spot_y=-5047.9
+    -875 steer.leg                  d=  7.0 caller=hazard
+    -875 owner.claim                d=  7.0 owner=hazard caller=UpdateCombatHazardAvoidance
+    -594 rotation.cast_verified     d=  7.5 spell=185123
+    -412 avoid.hazard               d=  8.2 what=clear
+    -412 owner.release              d=  8.2 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=463
+       0 damage.taken               d=  7.1 spell=1255854
+       0 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6750.0 spot_y=-5047.9
+       0 steer.leg                  d=  7.1 caller=hazard
+       0 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+      21 encounter.move_ability     d=  7.0 spell=195072 why=hazard_escape
+== Wellhec 2554451 since first 1578
+   -1267 rotation.cast_verified     d=  2.3 spell=201427
+   -1087 damage.taken               d=  3.4 spell=1255854
+    -666 rotation.cast              d=  5.3 what=moving_cast spell=185123
+    -657 facing.melee_side_facing   d=  5.3 reason=other
+    -586 damage.taken               d=  5.7 spell=1255854
+    -362 rotation.cast_verified     d=  7.3 spell=185123
+    -302 avoid.hazard               d=  7.8 what=clear
+    -302 owner.release              d=  7.8 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=1276
+       0 damage.taken               d=  6.2 spell=1255854
+       0 avoid.hazard               d=  6.1 what=ground spell=Gravity Well spot_x=6762 spot_y=-5047.7
+       0 steer.leg                  d=  6.1 caller=hazard
+       0 owner.claim                d=  6.1 owner=hazard caller=UpdateCombatHazardAvoidance
+     334 avoid.hazard               d=  7.6 what=clear
+== Wellhec 2555087 since first 2214
+   -1293 facing.melee_side_facing   d=  5.3 reason=other
+   -1222 damage.taken               d=  5.7 spell=1255854
+    -998 rotation.cast_verified     d=  7.3 spell=185123
+    -938 avoid.hazard               d=  7.8 what=clear
+    -938 owner.release              d=  7.8 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=1276
+    -636 damage.taken               d=  6.2 spell=1255854
+    -636 avoid.hazard               d=  6.1 what=ground spell=Gravity Well spot_x=6762 spot_y=-5047.7
+    -636 steer.leg                  d=  6.1 caller=hazard
+    -636 owner.claim                d=  6.1 owner=hazard caller=UpdateCombatHazardAvoidance
+    -302 avoid.hazard               d=  7.6 what=clear
+    -302 owner.release              d=  7.6 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=333
+    -212 dispel.cast                d=  7.3 spell=1266617
+    -212 dispel.ended               d=  7.3 why=dispel
+    -212 rotation.cast              d=  7.3 what=moving_cast spell=258920
+      -1 damage.taken               d=  6.2 spell=1255854
+       0 avoid.hazard               d=  6.1 what=ground spell=Gravity Well spot_x=6762.1 spot_y=-5047.8
+       0 steer.leg                  d=  6.1 caller=hazard
+       0 owner.claim                d=  6.1 owner=hazard caller=UpdateCombatHazardAvoidance
+      58 facing.melee_side_facing   d=  6.3 reason=other
+== Wellhfc 2540485 since first 3176
+   -1115 encounter.walk             d= 11.9 why=hazard_escape
+    -963 rotation.cast_verified     d= 11.9 spell=185123
+    -362 rotation.cast              d= 10.3 what=moving_cast spell=210152
+    -362 rotation.cast              d= 10.3 what=override spell=188499
+    -362 rotation.cast_unverified   d= 10.3 spell=210152 why=no observable effect (no aura, damage or heal effect)
+      -1 damage.taken               d=  7.4 spell=1255854
+       0 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.3
+       0 steer.leg                  d=  7.3 caller=hazard
+       0 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhfc 2540910 since first 3601
+    -787 rotation.cast              d= 10.3 what=moving_cast spell=210152
+    -787 rotation.cast              d= 10.3 what=override spell=188499
+    -787 rotation.cast_unverified   d= 10.3 spell=210152 why=no observable effect (no aura, damage or heal effect)
+    -426 damage.taken               d=  7.4 spell=1255854
+    -425 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.3
+    -425 steer.leg                  d=  7.3 caller=hazard
+    -425 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+    -214 avoid.hazard               d=  8.9 what=clear
+    -214 owner.release              d=  8.9 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=212
+       0 damage.taken               d=  7.4 spell=1255854
+       0 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.3
+       0 steer.leg                  d=  7.3 caller=hazard
+       0 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhfc 2541347 since first 4038
+   -1224 rotation.cast              d= 10.3 what=moving_cast spell=210152
+   -1224 rotation.cast              d= 10.3 what=override spell=188499
+   -1224 rotation.cast_unverified   d= 10.3 spell=210152 why=no observable effect (no aura, damage or heal effect)
+    -863 damage.taken               d=  7.4 spell=1255854
+    -862 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.3
+    -862 steer.leg                  d=  7.3 caller=hazard
+    -862 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+    -651 avoid.hazard               d=  8.9 what=clear
+    -651 owner.release              d=  8.9 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=212
+    -437 damage.taken               d=  7.4 spell=1255854
+    -437 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.3
+    -437 steer.leg                  d=  7.3 caller=hazard
+    -437 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+    -223 avoid.hazard               d=  8.9 what=clear
+    -223 owner.release              d=  8.9 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=214
+      -1 damage.taken               d=  7.3 spell=1255854
+       0 avoid.hazard               d=  7.2 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.2
+       0 steer.blocked              d=  7.2 caller=hazard
+       0 avoid.hazard               d=  7.2 what=spot_blocked spot_x=6755.3 spot_y=-5043.2
+       0 owner.claim                d=  7.2 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhfc 2541815 since first 4506
+   -1119 avoid.hazard               d=  8.9 what=clear
+   -1119 owner.release              d=  8.9 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=212
+    -905 damage.taken               d=  7.4 spell=1255854
+    -905 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.3
+    -905 steer.leg                  d=  7.3 caller=hazard
+    -905 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+    -691 avoid.hazard               d=  8.9 what=clear
+    -691 owner.release              d=  8.9 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=214
+    -469 damage.taken               d=  7.3 spell=1255854
+    -468 avoid.hazard               d=  7.2 what=ground spell=Gravity Well spot_x=6755.3 spot_y=-5043.2
+    -468 steer.blocked              d=  7.2 caller=hazard
+    -468 avoid.hazard               d=  7.2 what=spot_blocked spot_x=6755.3 spot_y=-5043.2
+    -468 owner.claim                d=  7.2 owner=hazard caller=UpdateCombatHazardAvoidance
+    -463 steer.leg                  d=  7.2 caller=hazard
+    -222 avoid.hazard               d=  9.0 what=clear
+    -222 owner.release              d=  9.0 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=246
+       0 damage.taken               d=  7.4 spell=1255854
+       0 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6753.9 spot_y=-5041.0
+       0 steer.leg                  d=  7.3 caller=hazard
+       0 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhfc 2569911 since first 3719
+   -1089 consumable.none            d= 11.8 why=empty
+    -601 encounter.move_ability     d= 11.7 spell=195072 why=chase
+     -72 dispel.cast                d=  7.6 spell=1266617
+     -72 dispel.ended               d=  7.6 why=dispel
+     -72 rotation.cast              d=  7.6 what=moving_cast spell=258920
+       0 damage.taken               d=  7.1 spell=1255854
+       0 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6769.6 spot_y=-5034.3
+       0 steer.leg                  d=  7.1 caller=hazard
+       0 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+     225 avoid.hazard               d=  8.7 what=clear
+== Wellhfc 2570359 since first 4167
+   -1049 encounter.move_ability     d= 11.7 spell=195072 why=chase
+    -520 dispel.cast                d=  7.6 spell=1266617
+    -520 dispel.ended               d=  7.6 why=dispel
+    -520 rotation.cast              d=  7.6 what=moving_cast spell=258920
+    -448 damage.taken               d=  7.1 spell=1255854
+    -448 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6769.6 spot_y=-5034.3
+    -448 steer.leg                  d=  7.1 caller=hazard
+    -448 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+    -223 avoid.hazard               d=  8.7 what=clear
+    -223 owner.release              d=  8.7 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=225
+    -211 rotation.cast_verified     d=  8.7 spell=258920
+      -1 damage.taken               d=  7.2 spell=1255854
+       0 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6769.7 spot_y=-5034.5
+       0 steer.leg                  d=  7.1 caller=hazard
+       0 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+     222 avoid.hazard               d=  8.6 what=clear
+== Wellhfc 2570831 since first 4639
+    -992 dispel.cast                d=  7.6 spell=1266617
+    -992 dispel.ended               d=  7.6 why=dispel
+    -992 rotation.cast              d=  7.6 what=moving_cast spell=258920
+    -920 damage.taken               d=  7.1 spell=1255854
+    -920 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6769.6 spot_y=-5034.3
+    -920 steer.leg                  d=  7.1 caller=hazard
+    -920 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+    -695 avoid.hazard               d=  8.7 what=clear
+    -695 owner.release              d=  8.7 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=225
+    -683 rotation.cast_verified     d=  8.7 spell=258920
+    -473 damage.taken               d=  7.2 spell=1255854
+    -472 avoid.hazard               d=  7.1 what=ground spell=Gravity Well spot_x=6769.7 spot_y=-5034.5
+    -472 steer.leg                  d=  7.1 caller=hazard
+    -472 owner.claim                d=  7.1 owner=hazard caller=UpdateCombatHazardAvoidance
+    -250 avoid.hazard               d=  8.6 what=clear
+    -250 owner.release              d=  8.6 owner=hazard caller=UpdateCombatHazardAvoidance why=ended held_ms=222
+     -77 rotation.cast              d= 10.0 what=moving_cast spell=232893
+     -77 facing.controller_end      d= 10.0 why=lost_control held_ms=39312
+      -1 damage.taken               d=  7.1 spell=1255854
+       0 avoid.hazard               d=  6.7 what=ground spell=Gravity Well spot_x=6769.5 spot_y=-5034.1
+       0 owner.claim                d=  6.7 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhfc 2652386 since first 11992
+    -561 rotation.cast_unverified   d=  9.3 spell=191427 why=no observable effect (no aura, damage or heal effect)
+    -561 facing.controller_end      d=  9.3 why=lost_control held_ms=51056
+       0 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6755.8 spot_y=-5040.3
+       0 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+== Wellhgb 2536692 since first 3900
+    -534 encounter.move_ability     d= 11.8 spell=195072 why=chase
+       0 damage.taken               d=  7.4 spell=1255854
+       0 avoid.hazard               d=  7.3 what=ground spell=Gravity Well spot_x=6730.9 spot_y=-5046.6
+       0 steer.leg                  d=  7.3 caller=hazard
+       0 owner.claim                d=  7.3 owner=hazard caller=UpdateCombatHazardAvoidance
+     324 steer.leg                  d=  5.5 caller=hazard
+== Wellhgb 2538281 since first 5489
+   -1265 steer.leg                  d=  5.5 caller=hazard
+   -1097 damage.taken               d=  4.4 spell=1255854
+    -883 rotation.interrupt_outcome d=  3.0 spell=1255701
+    -882 rotation.cast              d=  3.0 what=moving_cast spell=183752
+    -882 rotation.interrupt         d=  3.0 what=kick spell=1255701
+    -882 rotation.cast_unverified   d=  3.0 spell=183752 why=no observable effect (no aura, damage or heal effect)
+    -873 rotation.interrupt         d=  3.0 what=kick_result spell=1255701
+    -593 damage.taken               d=  2.5 spell=1255854
+    -481 rotation.cast              d=  2.9 what=moving_cast spell=201427
+    -481 rotation.cast              d=  2.9 what=override spell=162794
+    -412 steer.leg                  d=  3.2 caller=hazard
+    -301 facing.melee_side_facing   d=  4.1 reason=other
+    -180 rotation.cast_verified     d=  5.0 spell=201427
+    -100 damage.taken               d=  5.6 spell=1255854
+     -18 avoid.hazard               d=  6.3 what=ground spell=The Hunt spot_x=6735.0 spot_y=-5043.3
+     -18 steer.leg                  d=  6.3 caller=hazard
+       0 avoid.hazard               d=  6.4 what=ground spell=Gravity Well spot_x=6735.0 spot_y=-5043.2

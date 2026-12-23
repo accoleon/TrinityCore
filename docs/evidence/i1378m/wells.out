@@ -1,0 +1,88 @@
+# before: ef6b8c77341 (slice/i1378k)
+bot wells escapes ticks inside_s fight_s done
+Wellhab 3 3 8 4.0 [49.346] 1
+Wellhbb 3 4 8 4.0 [44.808] 1
+Wellhcb 2 2 5 2.5 [38.35] 1
+Wellhdb 3 4 11 5.5 [51.42] 1
+Wellheb 3 5 10 5.0 [46.906] 1
+Wellhfb 3 3 7 3.5 [45.396] 1
+Wellhgb 3 5 10 5.0 [50.364] 1
+Wellhhb 3 3 7 3.5 [44.308] 1
+Wellhib 3 3 7 3.5 [52.914] 1
+Wellhjb 3 3 6 3.0 [46.898] 1
+total wells 29 escapes/well 1.21 ticks/well 2.72 median fight 46.906
+bot wells escapes ticks inside_s fight_s done
+Wellhac 4 5 9 4.5 [66.518] 1
+Wellhbc 4 7 16 8.0 [66.992] 1
+Wellhcc 4 5 10 5.0 [63.006] 1
+Wellhdc 4 4 12 6.0 [65.478] 1
+Wellhec 3 5 12 6.0 [53.916] 1
+Wellhfc 9 17 26 13.0 [137.226] 1
+Wellhgc 3 3 6 3.0 [55.406] 1
+Wellhhc 3 3 9 4.5 [50.38] 1
+Wellhic 4 4 8 4.0 [61.916] 1
+Wellhjc 4 4 10 5.0 [65.508] 1
+total wells 42 escapes/well 1.36 ticks/well 2.81 median fight 65.478
+# a: the same build, ten Havoc bots starting 13 s apart over four crystals, no re-entry
+bot wells escapes ticks inside_s fight_s done
+Wellhaa 3 3 7 3.5 [56.276] 1
+Wellhba 3 3 7 3.5 [56.266] 1
+Wellhca 3 3 6 3.0 [47.79] 1
+Wellhda 3 3 6 3.0 [54.25] 1
+Wellhea 2 2 4 2.0 [43.272] 1
+Wellhfa 3 3 7 3.5 [48.314] 1
+Wellhga 3 3 6 3.0 [47.79] 1
+Wellhha 2 2 4 2.0 [43.252] 1
+Wellhia 3 3 6 3.0 [49.832] 1
+Wellhja 3 3 7 3.5 [54.858] 1
+total wells 28 escapes/well 1.00 ticks/well 2.14 median fight 49.832
+# between: 8b4f3450298, no Vengeful Retreat, waits where the escape ends
+bot wells escapes ticks inside_s fight_s done
+Wellhad 3 3 7 3.5 [49.322] 1
+Wellhbd 3 3 4 2.0 [52.286] 1
+Wellhcd 3 3 6 3.0 [48.254] 1
+Wellhdd 3 3 3 1.5 [55.82] 1
+Wellhed 3 3 7 3.5 [58.426] 1
+Wellhfd 3 3 3 1.5 [58.408] 1
+Wellhgd 3 3 5 2.5 [51.942] 1
+Wellhhd 3 3 5 2.5 [46.34] 1
+Wellhid 4 4 7 3.5 [62.888] 1
+Wellhjd 3 3 4 2.0 [47.858] 1
+total wells 31 escapes/well 1.00 ticks/well 1.65 median fight 52.286
+bot wells escapes ticks inside_s fight_s done
+Wellhae 4 4 6 3.0 [68.932] 1
+Wellhbe 4 4 6 3.0 [70.402] 1
+Wellhce 4 4 7 3.5 [64.366] 1
+Wellhde 4 4 5 2.5 [65.392] 1
+Wellhee 4 4 7 3.5 [68.408] 1
+Wellhfe 4 4 8 4.0 [70.476] 1
+Wellhge 6 6 9 4.5 [86.094] 1
+Wellhhe 4 4 6 3.0 [72.048] 1
+Wellhie 4 4 6 3.0 [68.486] 1
+Wellhje 4 4 5 2.5 [72.044] 1
+total wells 42 escapes/well 1.00 ticks/well 1.55 median fight 70.402
+# after: the final build
+bot wells escapes ticks inside_s fight_s done
+Wellhaf 2 2 2 1.0 [42.166] 1
+Wellhbf 2 2 4 2.0 [45.29] 1
+Wellhcf 2 2 2 1.0 [44.694] 1
+Wellhdf 2 2 3 1.5 [44.19] 1
+Wellhef 2 2 2 1.0 [45.26] 1
+Wellhff 4 4 4 2.0 [55.448] 1
+Wellhgf 3 3 4 2.0 [47.732] 1
+Wellhhf 3 3 5 2.5 [53.95] 1
+Wellhif 2 2 2 1.0 [44.902] 1
+Wellhjf 3 3 5 2.5 [47.36] 1
+total wells 25 escapes/well 1.00 ticks/well 1.32 median fight 45.29
+bot wells escapes ticks inside_s fight_s done
+Wellhag 4 4 5 2.5 [65.492] 1
+Wellhbg 4 4 6 3.0 [68.044] 1
+Wellhcg 4 4 7 3.5 [68.152] 1
+Wellhdg 5 5 7 3.5 [70.158] 1
+Wellheg 3 3 5 2.5 [54.892] 1
+Wellhfg 4 4 4 2.0 [61.092] 1
+Wellhgg 4 4 6 3.0 [65.094] 1
+Wellhhg 4 4 4 2.0 [62.592] 1
+Wellhig 4 4 5 2.5 [67.746] 1
+Wellhjg 4 4 4 2.0 [74.496] 1
+total wells 40 escapes/well 1.00 ticks/well 1.32 median fight 67.746
