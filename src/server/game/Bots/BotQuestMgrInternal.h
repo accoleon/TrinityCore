@@ -152,6 +152,10 @@ namespace BotQuestDetail
     char const* ActionName(BotGuideAction action);
     uint32 GetItemOnUseSpell(Item* item);
     Item* FindUsableQuestItem(Player* bot, uint32 preferredItemId = 0);
+    /// A `use` row whose carried item's on-use spell teleports its caster to the row's point and credits the row's open
+    /// objective on the caster: the item is used where the bot stands, and the point is where it lands. \a spellId and
+    /// \a landing are set on true.
+    bool UseItemTeleportsToRowPoint(Player* bot, BotGuideStep const& step, uint32& spellId, WorldLocation& landing);
     // The most of a step's interaction clock the target layer's fights and rests may leave uncharged.
     constexpr uint32 LAYER_HOLD_UNCHARGED_MAX_MS = 10 * MINUTE * IN_MILLISECONDS;
     bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo);

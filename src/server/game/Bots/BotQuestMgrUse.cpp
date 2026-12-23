@@ -872,6 +872,46 @@ void BotQuestDetail::BuildOwnedSummonIndex()
 
 namespace BotQuestDetail
 {
+    bool UseItemTeleportsToRowPoint(Player* bot, BotGuideStep const& step, uint32& spellId, WorldLocation& landing)
+    {
+        // A row's point and the landing of its item's teleport this far apart are still the same place.
+        constexpr float LANDING_NEAR_ROW_YD = 40.0f;
+        if (step.Action != BotGuideAction::Use || !step.ItemId || !step.QuestId || !step.HasCoordinate() || !step.HasMapId
+            || step.MapId != bot->GetMapId() || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (!own || IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
+            return false;
+        Item* item = FindUsableQuestItem(bot, step.ItemId);
+        if (!item || item->GetEntry() != step.ItemId)
+            return false;
+        uint32 const onUseSpell = GetItemOnUseSpell(item);
+        SpellInfo const* spellInfo = onUseSpell ? sSpellMgr->GetSpellInfo(onUseSpell, DIFFICULTY_NONE) : nullptr;
+        if (!spellInfo || (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+            return false;
+        std::vector<uint32> served;
+        bool selfCast = false;
+        GetItemCreditedObjectives(onUseSpell, GetQuestItemCastSpell(item, onUseSpell), quest, served, selfCast);
+        if (!selfCast || std::ranges::find(served, own->ID) == served.end())
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if ((effect.Effect != SPELL_EFFECT_TELEPORT_UNITS
+                    && effect.Effect != SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN)
+                || effect.TargetA.GetTarget() != TARGET_UNIT_CASTER)
+                continue;
+            SpellTargetPosition const* position = sSpellMgr->GetSpellTargetPosition(onUseSpell, effect.EffectIndex);
+            if (!position || position->GetMapId() != bot->GetMapId()
+                || position->GetExactDist2d(step.WorldX, step.WorldY) > LANDING_NEAR_ROW_YD)
+                continue;
+            spellId = onUseSpell;
+            landing = *position;
+            return true;
+        }
+        return false;
+    }
+
     /// A spellclick that can seat the bot on a vehicle: the creature has a vehicle kit, or its click spell
     /// summons a vehicle. The Scourge Gryphons 29501/29488 at Death's Breach (no VehicleId; 54575/54568 fly the clicker
     /// away) were picked as 12680's ride: five clicks, each 'no vehicle kit', then vehicle_not_seated.

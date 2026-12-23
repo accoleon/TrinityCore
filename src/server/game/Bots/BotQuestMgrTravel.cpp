@@ -5437,6 +5437,23 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         }
     }
 
+    // A use row whose item teleports the bot to the row's point and credits the row's objective plans no trip: the point
+    // is the landing, not a place to use the item, and the row's action uses it where the bot stands.
+    uint32 useSpell = 0;
+    WorldLocation useLanding;
+    if (UseItemTeleportsToRowPoint(bot, step, useSpell, useLanding))
+    {
+        if (state.TravelCheckStep != state.Step)
+        {
+            state.TravelCheckStep = state.Step;
+            state.TravelCheckMs = getMSTime();
+            GuideEv("step", "use_in_place", bot, state).Str("phase", "no_trip").UInt("item", step.ItemId)
+                .UInt("spell", useSpell).Real("x", useLanding.GetPositionX()).Real("y", useLanding.GetPositionY())
+                .Real("z", useLanding.GetPositionZ()).Emit();
+        }
+        return;
+    }
+
     // A `|noway` completable arrival row that its step's walk row reaches (the Heart of Acherus pad's landing)
     // plans no trip: the hop's destination (ResolveTravelTarget: the next step's point) is not where the pad lands it.
     if (step.NoWalk && IsCompletableArrivalRow(step) && state.Route && WalkRowBefore(*state.Route, state.Step)
