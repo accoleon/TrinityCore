@@ -1447,6 +1447,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 itr->second = sBotDungeonMgr->MeleeSpotOpen(member, unit);
             return itr->second;
         };
+        auto const prison = [&](Unit const* unit)
+        {
+            BotTargetPlan::Enemy const* const enemy = party.FindEnemy(unit->GetGUID());
+            return enemy && enemy->Prison;
+        };
         for (Player* const member : members)
         {
             if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
@@ -1533,7 +1538,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         if (why)
                             continue;
                     }
-                    else if (waits || !ai->IsAssistTargetInReach(unit))
+                    // During the draw it breaks the prisons it strikes from its place, and the puller's, which it goes to.
+                    else if ((waits && !(prison(unit) && ((seen && yd - unit->GetCombatReach() <= reachYd) || BotPullChainOrders::HoldsPuller(member, unit->ToCreature()))))
+                        || !ai->IsAssistTargetInReach(unit))
                         continue;
                     else if (dealer.Role == BotTargetPlan::MemberRole::Dealer && !dealer.Ranged && !standsBeside(member, unit))
                         continue;

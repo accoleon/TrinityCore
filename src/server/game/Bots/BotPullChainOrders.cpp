@@ -874,6 +874,13 @@ bool BotPullChainOrders::HoldsPuller(Player const* bot, Creature const* creature
     return tank && summon->GetSummonerGUID() == tank->GetGUID();
 }
 
+bool BotPullChainOrders::HoldsMember(Player const* bot, Creature const* creature)
+{
+    TempSummon const* const summon = creature->ToTempSummon();
+    Player const* const member = summon ? ObjectAccessor::GetPlayer(*bot, summon->GetSummonerGUID()) : nullptr;
+    return member && member->IsAlive() && bot->GetGroup() && member->GetGroup() == bot->GetGroup() && BotPullApproachOrders::Imprisoned(member);
+}
+
 bool BotPullChainOrders::OwnsMovement(Player* bot)
 {
     if (!OnDungeonMap(bot) || !bot->IsInWorld() || !bot->IsAlive())

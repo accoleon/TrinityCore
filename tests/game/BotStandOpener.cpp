@@ -82,7 +82,7 @@ TEST_CASE("Stand opener: a member at the stand goes for the kill-first creature 
     // A guard or an escort has its own walk; any other creature comes to the stack.
     CHECK_FALSE(TakesOrder(true, false, true, false));
     CHECK_FALSE(TakesOrder(true, true, false, false));
-    // The prison on the puller is broken wherever the gather is.
+    // The prison on a member is broken during the draw too.
     CHECK(TakesOrder(false, true, true, true));
     CHECK_FALSE(TakesOrder(false, false, true, true));
 }

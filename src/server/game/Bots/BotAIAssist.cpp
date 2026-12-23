@@ -1536,7 +1536,7 @@ void BotAI::UpdateChainGatherAssist()
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
             BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
-            BotPullChainOrders::HoldsPuller(me, ordered))))
+            BotPullChainOrders::HoldsMember(me, ordered))))
         ordered = nullptr;
     if (ordered && target != ordered)
     {
