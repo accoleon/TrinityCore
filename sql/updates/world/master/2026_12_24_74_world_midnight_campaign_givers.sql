@@ -69,7 +69,6 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99475540, 525375, 0, '0', 6454.83, -5513.47, 187.22, 0, 0, 1, 10, 255, 1),
 (99475541, 525376, 0, '0', 6561.54, -5549.25, 207.37, 0, 0, 1, 10, 255, 1),
 (99475542, 509555, 0, '0', 6629.34, -5622.68, 210.20, 0, 0, 1, 10, 255, 1),
-(99475543, 507947, 2858, '0', 10910.50, -4143.78, 53.66, 0, 0, 1, 10, 255, 1),
 (99475545, 521829, 2771, '0', 227.86, 1325.03, -362.72, 0, 0, 1, 10, 255, 1),
 (99475546, 521829, 2771, '0', 124.78, 1394.20, -363.27, 0, 0, 1, 10, 255, 1),
 (99475547, 521829, 2771, '0', 272.62, 1378.94, -351.17, 0, 0, 1, 10, 255, 1),
@@ -84,17 +83,18 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99475556, 504645, 2771, '0', 332.29, -1644.44, -44.04, 0, 0, 1, 10, 255, 1),
 (99475557, 504645, 2771, '0', 227.86, -1563.06, -44.04, 0, 0, 1, 10, 255, 1),
 (99475560, 506504, 0, '0', 5331.35, -6119.81, 255.80, 0, 0, 1, 10, 255, 1),
-(99475561, 506504, 0, '0', 5323.37, -6111.98, 255.80, 0, 0, 1, 10, 255, 1),
+(99475561, 539207, 0, '0', 5323.37, -6111.98, 255.80, 0, 0, 1, 10, 255, 1),
 (99475562, 547694, 0, '0', 4283.24, -7835.64, 166.30, 0, 0, 1, 10, 255, 1),
 (99475563, 539214, 0, '0', 3385.26, -8331.47, 799.09, 0, 0, 1, 10, 255, 1),
 (99475564, 539214, 0, '0', 3462.23, -8402.17, 799.78, 0, 0, 1, 10, 255, 1),
 (99475565, 539214, 0, '0', 3487.29, -8407.54, 800.44, 0, 0, 1, 10, 255, 1),
 (99475566, 526964, 0, '0', 7214.07, -8574.01, 131.19, 0, 0, 1, 10, 255, 1);
 
-UPDATE `gameobject_template` SET `Data1` = `entry` WHERE `entry` IN (527509);
-DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (527509);
+UPDATE `gameobject_template` SET `Data1` = `entry` WHERE `entry` IN (527509, 539207);
+DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (527509, 539207);
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
-(527509, 0, 238738, 100, 1, 1, 0, 1, 1, NULL);
+(527509, 0, 238738, 100, 1, 1, 0, 1, 1, NULL),
+(539207, 0, 237768, 100, 1, 1, 0, 1, 1, NULL);
 
 -- The cultists the Shadowgraft Fragments (86561) are taken from, around the point of the quest.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99402050 AND 99402069;
@@ -149,3 +149,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = 246317 AND `SourceId` = 0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (22, 1, 246317, 0, 0, 48, 0, 462352, 0, 5, 0, 0, 0, '', 'Pylon unlock: the player has the 5th sentinel credit');
+
+-- "Proceed to the Silver Landing" (86805): every player at the landing takes the credit, not only the first of those who arrive together.
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 240573 AND `source_type` = 0;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `target_type`, `target_param1`, `target_param2`, `comment`) VALUES
+(240573, 0, 0, 0, 1, 0, 100, 0, 1000, 1000, 1000, 1000, 33, 240573, 17, 0, 12, 'Silver Landing - Every second out of combat - Kill credit to the players within 12 yards');

@@ -10050,7 +10050,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     if (step.GameObjectId && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
         && !bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE))
         if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
-            own && own->Type == QUEST_OBJECTIVE_MONSTER && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+            own && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
             && MechanicSkipRowObjective(bot, state, step))
             return;
 
@@ -11000,11 +11000,11 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     bool const ownOpen = own && std::ranges::find(open, own) != open.end();
     bool const turnIn = step.Action == BotGuideAction::TurnIn;
-    // An objective row credits the quest's open uncreditable objectives; a talk, use or kill row only when its own objective is
+    // An objective row credits the quest's open uncreditable objectives; a talk, use, kill or click row only when its own objective is
     // one of them; a turn-in row when they are all the quest has left open (a sequenced one opens only after the rows
     // before the turn-in credited what it waits for).
     if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use || step.Action == BotGuideAction::Buy
-        || step.Action == BotGuideAction::Kill)
+        || step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Click)
     {
         if (!ownOpen)
             return false;

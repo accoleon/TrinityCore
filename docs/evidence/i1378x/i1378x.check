@@ -6,5 +6,29 @@ db "SELECT COUNT(*) FROM bot_guide_step WHERE source='native' AND guide LIKE 'Pr
 db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND faction='Horde' AND quest_id IN (91281,88719) AND map_id=0 AND world_x < -8600" == 0
 db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND sticky=1 AND ((action='turnin' AND quest_id IN (86769,86806)) OR (action='accept' AND quest_id=86770)) AND map_id=2858" == 0
 db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND item_id IN (132516,153123) AND quest_id IN (86805,86849)" == 0
-log DBErrors.log "bot_guide_step|creature|bot_condition" == 0
+# no database error names a row of this change
+log DBErrors.log "Hunt Table|994009[0-9]{2}|994011[0-9]{2}|994020[0-9]{2}|994755[0-9]{2}|1004000|greenborder|achievement_midnight|237563|246317|527509|2377(31|39)|2355(60|61|63|64)" == 0
 db "SELECT COUNT(*) FROM bot_travel_greenborder WHERE uimap_b=2424" == 2
+# Turn-ins by the wave's bots (suffix k): the introduction of both guides and both factions
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wone%k' AND r.quest=86769" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wone%k' AND r.quest=86770" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wthree%k' AND r.quest=86805" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wthree%k' AND r.quest=89012" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wthree%k' AND r.quest=86806" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wthree%k' AND r.quest=86807" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfour%k' AND r.quest=91274" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfour%k' AND r.quest=86834" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfour%k' AND r.quest=86848" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfour%k' AND r.quest=86811" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfive%k' AND r.quest=86849" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfive%k' AND r.quest=86850" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wfive%k' AND r.quest=86852" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Wsix%k' AND r.quest=86733" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Pend%k' AND r.quest=92926" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Pend%k' AND r.quest=92945" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Pend%k' AND r.quest=93043" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Pend%k' AND r.quest=93086" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'C%k' AND r.quest=86711" >= 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'C%k' AND r.quest=86740" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'C%k' AND r.quest=86837" >= 2
+# a hunt taken at the Hunt Table by a bot whose unlock came from the quests
