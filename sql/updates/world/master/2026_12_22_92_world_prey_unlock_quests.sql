@@ -1,14 +1,16 @@
--- The quests that unlock Prey: 95114 -> 92926 -> 92945 -> 93043 -> 93086 -> 92177.
+-- The quests that unlock Prey: (95114) 92926 -> 92945 -> 93043 -> 93086 -> 92177.
 
--- Order of the chain.
+-- Order of the chain. 95114 only leads to Astalor: 92926 is offered without it.
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`) VALUES
-(92926, 95114),
+(92926, 0),
 (92945, 92926),
 (93043, 92945),
 (93086, 93043),
 (92177, 93086)
 ON DUPLICATE KEY UPDATE `PrevQuestID` = VALUES(`PrevQuestID`);
-INSERT IGNORE INTO `quest_template_addon` (`ID`) VALUES (95114);
+INSERT INTO `quest_template_addon` (`ID`, `BreadcrumbForQuestId`) VALUES
+(95114, 92926)
+ON DUPLICATE KEY UPDATE `BreadcrumbForQuestId` = VALUES(`BreadcrumbForQuestId`);
 
 DELETE FROM `creature_queststarter` WHERE `id` = 246231 AND `quest` = 92177;
 INSERT INTO `creature_queststarter` (`id`, `quest`, `VerifiedBuild`) VALUES (246231, 92177, 0);
