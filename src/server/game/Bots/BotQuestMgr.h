@@ -1768,6 +1768,8 @@ private:
     /// plan of one short walk is the step's own walk. Asked at most once per
     /// TRAVEL_CHECK_INTERVAL_MS, one trip per step.
     void StartStepTravel(Player* bot, State& state, BotGuideStep const& step);
+    /// Resolving the step's point probes the ground there. True while its files are read on the reader thread.
+    bool WaitsForStepGround(Player* bot, State const& state, BotGuideStep const& step) const;
     /// The router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
     BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
     /// The nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position on

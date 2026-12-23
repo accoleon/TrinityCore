@@ -63,6 +63,8 @@ namespace VMAP
         public:
             static uint32 packTileID(uint32 tileX, uint32 tileY) { return tileX << 16 | tileY; }
             static void unpackTileID(uint32 ID, uint32& tileX, uint32& tileY) { tileX = ID >> 16; tileY = ID & 0xFF; }
+            /// The files LoadMapTile reads for the tile: the map's tree, the tile and its models. Reads the tile file itself.
+            static std::vector<std::string> GetTileFiles(std::string const& basePath, uint32 mapID, uint32 tileX, uint32 tileY, VMapManager* vm);
             static LoadResult CanLoadMap(std::string const& basePath, uint32 mapID, uint32 tileX, uint32 tileY, VMapManager* vm);
 
             StaticMapTree(uint32 mapID, std::string const& basePath);

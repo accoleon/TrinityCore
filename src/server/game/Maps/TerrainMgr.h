@@ -35,6 +35,7 @@
 class DynamicMapTree;
 class GridMap;
 class PhaseShift;
+struct TerrainTile;
 struct dtMeshHeader;
 struct dtPoly;
 
@@ -68,7 +69,15 @@ public:
     void LoadMMapInstance(uint32 mapId, uint32 instanceId);
     void LoadMMap(uint32 instanceId, int32 gx, int32 gy);
 
+    // Has the ground files of every grid within range of (x, y) that no map holds yet read on the reader thread, together with
+    // what the first use of child map mapId loads. True when a load of them now finds them read (or was waited for long
+    // enough). Any thread that may query this terrain.
+    bool ReadAhead(uint32 mapId, float x, float y, float range, bool urgent) const;
+
 private:
+    void AddTilesToRead(uint32 mapId, int32 gx, int32 gy, std::vector<TerrainTile>& tiles) const;
+    bool HoldsTerrain(uint32 mapId) const;
+
     void LoadMapAndVMapImpl(int32 gx, int32 gy);
     void LoadMMapInstanceImpl(uint32 mapId, uint32 instanceId);
     void LoadMap(int32 gx, int32 gy);
@@ -160,6 +169,9 @@ public:
 
     void Update(uint32 diff);
 
+    // TerrainInfo::ReadAhead for a map that may not exist yet. World thread. False: ask again on the next update.
+    bool ReadAhead(uint32 mapId, float x, float y, float range);
+
     uint32 GetAreaId(PhaseShift const& phaseShift, uint32 mapid, float x, float y, float z);
     uint32 GetAreaId(PhaseShift const& phaseShift, uint32 mapid, Position const& pos) { return GetAreaId(phaseShift, mapid, pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ()); }
     uint32 GetAreaId(PhaseShift const& phaseShift, WorldLocation const& loc) { return GetAreaId(phaseShift, loc.GetMapId(), loc); }
@@ -178,6 +190,15 @@ private:
     std::shared_ptr<TerrainInfo> LoadTerrainImpl(uint32 mapId);
 
     std::unordered_map<uint32, std::weak_ptr<TerrainInfo>> _terrainMaps;
+
+    // terrains somebody waits to enter, held so that no map using them yet does not mean building them on every ask
+    struct AwaitedTerrain
+    {
+        std::shared_ptr<TerrainInfo> Terrain;
+        TimeTracker Expiry;
+    };
+    static constexpr Milliseconds AwaitedTerrainTime = 30s;
+    std::unordered_map<uint32, AwaitedTerrain> _awaitedTerrains;
 
     // parent map links
     std::unordered_map<uint32, std::vector<uint32>> _parentMapData;

@@ -1,0 +1,29 @@
+# build e8b3aa8d127e, boot and nine far transfers of four bots (no party); all landed, no update of 150 ms or more after the boot
+INFO >> Bot spawn, credit and spell indexes built in 561 ms
+INFO TrinityCore rev. e8b3aa8d127e 2026-12-22 16:26:20 -0800 (slice/i1903mz branch) (Linux, x86_64, Release, Static) (worldserver-daemon) ready...
+INFO BOTPERF_STALL world_tick end_ms=870250147 wall_ms=203 cpu_ms=63 queued_ms=0 waits=505 preempted=31 bots=127 maps=76 longest=bot_mgr_update:127,bot_login_enter:116,bot_login_load:112,world_maps:76
+
+# event, ms after the first: guid type from -> to (map_change = the bot leaves its map, teleported by a trip = its first tick on the new one)
+0|12|map_change|0|1
+0|12|teleported|0|1
+57|12|teleported|1|
+1185|58|map_change|34|530
+1185|58|teleported|34|530
+2367|92|teleported|0|0
+3549|94|map_change|2444|2858
+3549|94|teleported|2444|2858
+3761|94|teleported|2858|
+19543|12|map_change|1|2858
+19543|12|teleported|1|2858
+19583|12|teleported|2858|
+20739|58|map_change|530|1
+20740|58|teleported|530|1
+21936|92|map_change|0|530
+21937|92|teleported|0|530
+22070|92|teleported|530|
+23125|94|map_change|2858|0
+23125|94|teleported|2858|0
+24878|92|map_change|530|0
+
+# unit cases of tests/game/BotPerf.cpp and tests/game/TerrainReadAhead.cpp
+All tests passed (65 assertions in 14 test cases)

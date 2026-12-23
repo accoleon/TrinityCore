@@ -56,6 +56,14 @@
  *   BOTPERF_STACK <name> [map=<id>] at_ms=<monotonic> run_ms=<n> <offset> <offset> ...
  *   BOTPERF_STALL <name> [map=<id>] end_ms=<monotonic> wall_ms=<n> cpu_ms=<n> queued_ms=<n> waits=<n> preempted=<n> <phase>=<ms> ...
  *
+ * `longest=<timer>:<ms>,...` ends it: the named timers of STALL_PART_NS or more that ran in the span on its own thread, longest
+ * first (a timer inside another is listed beside it). A world_maps stall is followed by what its worker threads ran:
+ *
+ *   BOTPERF_MAPS end_ms=<monotonic> wall_ms=<n> maps=<updated> threads=<used> sum_ms=<n> <map>:<instance>@<start>=<ms> ...
+ *
+ * with the longest map updates first, <start> in ms after the span's start: one long map, many maps on few threads, and maps
+ * that all wait for a processor (their queued_ms) read apart.
+ *
  * Adding a timer: append an Id before COUNT and a name in `Name()` (BotPerf.cpp). No dynamic registration.
  */
 namespace BotPerf
@@ -354,6 +362,12 @@ namespace BotPerf
 
     inline bool IsEnabled() { return g_enabled.load(std::memory_order_relaxed); }
 
+    /// A named timer's span this long is listed in the stall it ran in.
+    constexpr uint64_t STALL_PART_NS = 20'000'000;
+
+    /// Keeps a long span for the StallTrace open on this thread, if any.
+    void NoteLongScope(Timer const* timer, std::chrono::steady_clock::time_point start, uint64_t ns);
+
     /// RAII span. Disabled: one relaxed load, nothing else. A scope opened while disabled stays inert
     /// even if the facility is enabled before it ends.
     class Scope
@@ -380,9 +394,7 @@ namespace BotPerf
 
         ~Scope()
         {
-            if (_timer)
-                _timer->Record(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                    std::chrono::steady_clock::now() - _start).count()));
+            Stop();
         }
 
         /// Record now and disarm, for a span that ends before the enclosing block does.
@@ -390,8 +402,11 @@ namespace BotPerf
         {
             if (_timer)
             {
-                _timer->Record(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                    std::chrono::steady_clock::now() - _start).count()));
+                std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
+                uint64_t const ns = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - _start).count());
+                _timer->Record(ns);
+                if (ns >= STALL_PART_NS)
+                    NoteLongScope(_timer, _start, ns);
                 _timer = nullptr;
             }
         }
@@ -428,7 +443,37 @@ namespace BotPerf
     /// The BOTPERF_STALL line of a span: its wall time beside the thread's own processor time and the time it
     /// waited for a processor (what is left is time it slept) and every phase of 1 ms or more, in order.
     std::string FormatStall(char const* name, int64_t mapId, uint64_t endNs, uint64_t wallNs, ThreadUse const& use,
-        std::vector<Phase> const& phases);
+        std::vector<Phase> const& phases, std::vector<Phase> longest = {});
+
+    /// One map's update inside a world_maps span.
+    struct MapRun
+    {
+        uint32_t MapId = 0;
+        uint32_t InstanceId = 0;
+        uint64_t StartNs = 0;       // since the span's start
+        uint64_t Ns = 0;
+        uint32_t Thread = 0;        // any number that tells the threads apart
+    };
+
+    /// The BOTPERF_MAPS line of a world_maps stall: its longest map updates.
+    std::string FormatMapRuns(uint64_t endNs, uint64_t wallNs, std::vector<MapRun> runs);
+
+    /// Starts the collection of the map updates of one MapManager::Update, and logs them when the span was a stall. The
+    /// destructor runs after every map update of the span ended.
+    class MapRuns
+    {
+    public:
+        MapRuns();
+        ~MapRuns();
+        MapRuns(MapRuns const&) = delete;
+        MapRuns& operator=(MapRuns const&) = delete;
+
+        /// A map thread: one map's update ended.
+        static void Add(uint32_t mapId, uint32_t instanceId, std::chrono::steady_clock::time_point start);
+
+    private:
+        bool _on = false;
+    };
 
     /// An update still running after this long has its call stack sampled, then again every STACK_EVERY_NS.
     constexpr uint64_t STACK_AFTER_NS = 150'000'000;

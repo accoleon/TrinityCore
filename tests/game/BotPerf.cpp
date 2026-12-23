@@ -169,3 +169,18 @@ TEST_CASE("BotPerf samples a long span's stack at once, then every interval", "[
     CHECK_FALSE(StackDue(STACK_AFTER_NS + 50'000'000, 50'000'000));
     CHECK(StackDue(STACK_AFTER_NS + STACK_EVERY_NS, STACK_EVERY_NS));
 }
+
+TEST_CASE("BotPerf stall line names the longest timers of the span", "[botperf]")
+{
+    CHECK(FormatStall("map_update", 1, 5'000'000'000, 560'000'000, ThreadUse(), { { "players", 558'000'000 } },
+        { { "gear_update_bot", 21'000'000 }, { "ai_update", 540'000'000 }, { "quest_resolve_coord", 511'000'000 } }) ==
+        "BOTPERF_STALL map_update map=1 end_ms=5000 wall_ms=560 cpu_ms=0 queued_ms=0 waits=0 preempted=0 players=558 "
+        "longest=ai_update:540,quest_resolve_coord:511,gear_update_bot:21");
+}
+
+TEST_CASE("BotPerf map line lists the longest map updates and the threads that ran them", "[botperf]")
+{
+    CHECK(FormatMapRuns(9'000'000'000, 255'000'000, {
+        { 1, 0, 0, 40'000'000, 7 }, { 2825, 4, 1'000'000, 130'000'000, 8 }, { 2825, 5, 131'000'000, 120'000'000, 8 }, { 0, 0, 2'000'000, 500'000, 7 } }) ==
+        "BOTPERF_MAPS end_ms=9000 wall_ms=255 maps=4 threads=2 sum_ms=290 2825:4@1=130 2825:5@131=120 1:0@0=40");
+}

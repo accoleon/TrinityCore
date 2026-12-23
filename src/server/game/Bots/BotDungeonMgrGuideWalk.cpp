@@ -197,6 +197,11 @@ namespace
 }
 
 
+void BotDungeonMgr::BuildMapSpawnIndex()
+{
+    GetMapSpawnPoints(0);
+}
+
 void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
 {
     if (run.Walk.GuideResolved)

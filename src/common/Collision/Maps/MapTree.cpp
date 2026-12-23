@@ -224,6 +224,31 @@ namespace VMAP
     }
 
     //=========================================================
+    std::vector<std::string> StaticMapTree::GetTileFiles(std::string const& basePath, uint32 mapID, uint32 tileX, uint32 tileY, VMapManager* vm)
+    {
+        std::vector<std::string> files;
+        TileFileOpenResult fileResult = OpenMapTileFile(basePath, mapID, tileX, tileY, vm);
+        if (!fileResult)
+            return files;
+
+        files.push_back(basePath + VMapManager::getMapFileName(mapID));
+        files.push_back(basePath + VMapManager::getTileFileName(mapID, tileX, tileY, "vmtileidx"));
+
+        char chunk[8];
+        uint32 numSpawns = 0;
+        if (!readChunk(fileResult.TileFile.get(), chunk, VMAP_MAGIC, 8)
+            || fread(&numSpawns, sizeof(uint32), 1, fileResult.TileFile.get()) != 1)
+            return files;
+
+        ModelSpawn spawn;
+        for (uint32 i = 0; i < numSpawns && ModelSpawn::readFromFile(fileResult.TileFile.get(), spawn); ++i)
+            if (!(spawn.flags & MOD_PATH_ONLY) || vm->LoadPathOnlyModels)
+                files.push_back(basePath + spawn.name + ".vmo");
+
+        return files;
+    }
+
+    //=========================================================
     LoadResult StaticMapTree::CanLoadMap(std::string const& vmapPath, uint32 mapID, uint32 tileX, uint32 tileY, VMapManager* vm)
     {
         std::string basePath = vmapPath;

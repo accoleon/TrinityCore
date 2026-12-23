@@ -3063,6 +3063,13 @@ namespace
     };
 }
 
+void BotGuideMgr::BuildSpawnIndexes()
+{
+    CreatureSpawnCells::Get();
+    GetCreditAreaTriggerSpawns();
+    GetEnterAreaTriggerSpawns();
+}
+
 /// A step naming creatures (talk, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
 /// bot's map and phase, the step's creature (its named NPC, the quest's starter or ender) nearest the point within
 /// STEP_CREATURE_YD, else any creature within POINT_CREATURE_YD of the point, names the floor: of the floors at the

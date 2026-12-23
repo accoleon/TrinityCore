@@ -335,6 +335,8 @@ public:
     /// beside the guide routes, for the same reason - the table is a fact about
     /// instance maps, not about a run), public for that call.
     void LoadEventSummoned();
+    /// World thread, at startup: the creature spawns by map, which otherwise the first stalled run's map update builds.
+    static void BuildMapSpawnIndex();
 
     /// Load `world.bot_instance_entry_quest` (map, quest, questgiver entry): the quests a bot takes from a creature
     /// standing at an instance's entrance while the run's party gathers for its first pull. Called once at world

@@ -24,7 +24,10 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <functional>
 #include <mutex>
+#include <set>
+#include <string_view>
 #ifdef __linux__
 #include <csignal>
 #include <cstdlib>
@@ -409,7 +412,7 @@ ThreadUse CurrentThreadUse()
 }
 
 std::string FormatStall(char const* name, int64_t mapId, uint64_t endNs, uint64_t wallNs, ThreadUse const& use,
-    std::vector<Phase> const& phases)
+    std::vector<Phase> const& phases, std::vector<Phase> longest)
 {
     std::string line = Trinity::StringFormat("BOTPERF_STALL {}", name);
     if (mapId >= 0)
@@ -419,6 +422,11 @@ std::string FormatStall(char const* name, int64_t mapId, uint64_t endNs, uint64_
     for (Phase const& phase : phases)
         if (phase.Ns >= 1'000'000)
             line += Trinity::StringFormat(" {}={}", phase.Name, phase.Ns / 1'000'000);
+
+    constexpr std::size_t LISTED = 8;
+    std::ranges::stable_sort(longest, std::ranges::greater(), &Phase::Ns);
+    for (std::size_t i = 0; i < std::min(LISTED, longest.size()); ++i)
+        line += Trinity::StringFormat("{}{}:{}", i ? "," : " longest=", longest[i].Name, longest[i].Ns / 1'000'000);
     return line;
 }
 
@@ -617,12 +625,122 @@ namespace
 }
 #endif
 
+namespace
+{
+    struct LongScope
+    {
+        Timer const* Which;
+        std::chrono::steady_clock::time_point Start;
+        uint64_t Ns;
+    };
+
+    // The spans open on this thread, and the long timers that ran in the outermost of them.
+    thread_local uint32_t s_openTraces = 0;
+    thread_local std::vector<LongScope> s_longScopes;
+
+    char const* TimerName(Timer const* timer)
+    {
+        for (std::size_t i = 0; i < g_timers.size(); ++i)
+            if (timer == &g_timers[i])
+                return Name(static_cast<Id>(i));
+        return nullptr;             // a map's own timer: the stall names its map
+    }
+
+    std::vector<Phase> LongestSince(std::chrono::steady_clock::time_point start)
+    {
+        std::vector<Phase> longest;
+        for (LongScope const& scope : s_longScopes)
+        {
+            char const* const name = scope.Start >= start ? TimerName(scope.Which) : nullptr;
+            if (!name)
+                continue;
+            auto const itr = std::ranges::find(longest, std::string_view(name), [](Phase const& phase) { return std::string_view(phase.Name); });
+            if (itr == longest.end())
+                longest.push_back({ name, scope.Ns });
+            else
+                itr->Ns = std::max(itr->Ns, scope.Ns);
+        }
+        return longest;
+    }
+
+    std::mutex s_mapRunsMutex;
+    std::vector<MapRun> s_mapRuns;
+    std::chrono::steady_clock::time_point s_mapRunsStart;
+
+    uint32_t ThreadNumber()
+    {
+        static std::atomic<uint32_t> next = 0;
+        static thread_local uint32_t const number = next.fetch_add(1, std::memory_order_relaxed);
+        return number;
+    }
+}
+
+void NoteLongScope(Timer const* timer, std::chrono::steady_clock::time_point start, uint64_t ns)
+{
+    if (s_openTraces)
+        s_longScopes.push_back({ timer, start, ns });
+}
+
+std::string FormatMapRuns(uint64_t endNs, uint64_t wallNs, std::vector<MapRun> runs)
+{
+    constexpr std::size_t LISTED = 8;
+    uint64_t sumNs = 0;
+    std::set<uint32_t> threads;
+    for (MapRun const& run : runs)
+    {
+        sumNs += run.Ns;
+        threads.insert(run.Thread);
+    }
+    std::ranges::stable_sort(runs, std::ranges::greater(), &MapRun::Ns);
+    std::string line = Trinity::StringFormat("BOTPERF_MAPS end_ms={} wall_ms={} maps={} threads={} sum_ms={}", endNs / 1000000, wallNs / 1000000,
+        runs.size(), threads.size(), sumNs / 1000000);
+    for (std::size_t i = 0; i < std::min(LISTED, runs.size()) && runs[i].Ns >= 1000000; ++i)
+        line += Trinity::StringFormat(" {}:{}@{}={}", runs[i].MapId, runs[i].InstanceId, runs[i].StartNs / 1000000, runs[i].Ns / 1000000);
+    return line;
+}
+
+MapRuns::MapRuns() : _on(IsEnabled())
+{
+    if (!_on)
+        return;
+    std::scoped_lock lock(s_mapRunsMutex);
+    s_mapRuns.clear();
+    s_mapRunsStart = std::chrono::steady_clock::now();
+}
+
+MapRuns::~MapRuns()
+{
+    if (!_on)
+        return;
+    std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
+    std::scoped_lock lock(s_mapRunsMutex);
+    uint64_t const wallNs = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - s_mapRunsStart).count());
+    if (wallNs >= STALL_NS)
+        TC_LOG_INFO("bots.perf", "{}", FormatMapRuns(
+            static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count()), wallNs, s_mapRuns));
+}
+
+void MapRuns::Add(uint32_t mapId, uint32_t instanceId, std::chrono::steady_clock::time_point start)
+{
+    if (!IsEnabled())
+        return;
+    std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
+    auto const ns = [](std::chrono::steady_clock::duration d)
+    {
+        return static_cast<uint64_t>(std::max<int64_t>(0, std::chrono::duration_cast<std::chrono::nanoseconds>(d).count()));
+    };
+    std::scoped_lock lock(s_mapRunsMutex);
+    s_mapRuns.push_back({ mapId, instanceId, ns(start - s_mapRunsStart), ns(now - start), ThreadNumber() });
+}
+
 StallTrace::StallTrace(char const* name, int64_t mapId) : _on(IsEnabled()), _name(name), _mapId(mapId)
 {
     if (!_on)
         return;
     StartWatcher();
     _watchSlot = OpenWatch(name, mapId);
+    if (!s_openTraces++)
+        s_longScopes.clear();
     _use = CurrentThreadUse();
     _start = std::chrono::steady_clock::now();
     _last = _start;
@@ -633,6 +751,7 @@ StallTrace::~StallTrace()
     if (!_on)
         return;
     CloseWatch(_watchSlot);
+    --s_openTraces;
     std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
     uint64_t const wallNs = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - _start).count());
     if (wallNs < STALL_NS)
@@ -644,7 +763,7 @@ StallTrace::~StallTrace()
     use.Preempted -= _use.Preempted;
     TC_LOG_INFO("bots.perf", "{}", FormatStall(_name, _mapId,
         static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count()), wallNs, use,
-        std::vector<Phase>(_phases.begin(), _phases.begin() + _count)));
+        std::vector<Phase>(_phases.begin(), _phases.begin() + _count), LongestSince(_start)));
 }
 
 std::vector<std::string> LastWindowLines()

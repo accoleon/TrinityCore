@@ -65,6 +65,9 @@ namespace MMAP
             /// query sees the tile half-edited): the header, the poly vertices (recast order y, z, x) and the polys.
             using TilePreAddHook = std::function<void(dtMeshHeader const* header, float const* verts, dtPoly* polys)>;
             LoadResult loadMap(std::string_view basePath, uint32 mapId, uint32 instanceId, int32 x, int32 y, TilePreAddHook const& preAdd = {});
+            static std::string GetMapFileName(std::string_view basePath, uint32 mapId);
+            static std::string GetTileFileName(std::string_view basePath, uint32 mapId, int32 x, int32 y);
+
             bool loadMapInstance(std::string_view basePath, uint32 meshMapId, uint32 instanceMapId, uint32 instanceId);
             void unloadMap(uint32 mapId, int32 x, int32 y);
             void unloadMap(uint32 mapId);

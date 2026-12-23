@@ -203,6 +203,11 @@ BotTankTools::OwnHeal BotTankTools::ReadyHeal(Player* tank)
     return best;
 }
 
+void BotTankTools::BuildTauntNames()
+{
+    TauntNames();
+}
+
 BotTankTools::OwnShield BotTankTools::LiveShield(Unit const* tank)
 {
     OwnShield shield;

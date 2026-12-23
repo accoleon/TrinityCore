@@ -17,9 +17,12 @@
 
 #include "BotMgrInternal.h"
 #include "BotAfterTankOrders.h"
+#include "BotDungeonMgr.h"
+#include "BotGuideMgr.h"
 #include "BotPaceOrders.h"
 #include "BotQuestMgrInternal.h"
 #include "BotSpawnIndex.h"
+#include "BotTankTools.h"
 #include "BotNavLinks.h"
 #include "BotInstanceController.h"
 
@@ -339,7 +342,12 @@ void BotMgr::Initialize()
     // are checked against the spawns the world loaded.
     BotWorldIndex::Build();
     BotSpawnIndex::Build();
+    uint32 const indexStart = getMSTime();
     BotQuestDetail::BuildCreatureIndexes();
+    BotGuideMgr::BuildSpawnIndexes();
+    BotDungeonMgr::BuildMapSpawnIndex();
+    BotTankTools::BuildTauntNames();
+    TC_LOG_INFO("server.loading", ">> Bot spawn, credit and spell indexes built in {} ms", GetMSTimeDiffToNow(indexStart));
     sBotGuideMgr->Load();
 
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
@@ -577,7 +585,9 @@ void BotMgr::Update(uint32 diff)
         // teleport additionally takes the player out of the world, so the helper
         // is reached for that state too.
         if (player->IsInWorld() || player->GetTeleportState() != TeleportState::NotTeleporting)
-            AcknowledgeTeleport(player, session);
+            AcknowledgeTeleport(player, session, /*waitForGround*/ true);
+        if (!player->IsInWorld() && player->IsBeingTeleportedFar())
+            continue;                                       // on no map until the ground there is read
 
         // A resurrection request is the same "the client never says X" defect: the
         // core asks the *client* whether it accepts (`SendResurrectRequest` ->

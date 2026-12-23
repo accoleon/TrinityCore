@@ -713,7 +713,7 @@ private:
     /// `CMSG_MOVE_TELEPORT_ACK`, which is what applies a near teleport and clears
     /// `TeleportState::WaitingForTeleportAck`; without it a bot does not move and
     /// no later teleport is accepted.
-    void AcknowledgeTeleport(Player* bot, WorldSession* session);
+    void AcknowledgeTeleport(Player* bot, WorldSession* session, bool waitForGround = false);
 
     /// Answer the resurrection request a bot is carrying (no-op when it has none,
     /// or when the one it has was already used).

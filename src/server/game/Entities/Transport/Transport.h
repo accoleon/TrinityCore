@@ -115,6 +115,7 @@ class TC_GAME_API Transport final : public GameObject, public TransportBase
         Optional<uint32> _requestStopTimestamp;
         uint32 _pathProgress;
         TimeTracker _positionChangeTimer;
+        TimeTracker _readAheadTimer;
 
         PassengerSet _passengers;
         PassengerSet _staticPassengers;

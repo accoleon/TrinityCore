@@ -472,7 +472,7 @@ namespace
     /// Creature entries a spell summons as the caster's own creature (SPELL_EFFECT_SUMMON whose
     /// SummonProperties are not SUMMON_CATEGORY_WILD: a minion, guardian, pet or ally that follows its owner -
     /// 52490 makes Scarlet Ghoul 28845 under properties 494, control 1). Built once.
-    bool CreatureIsSummonedAsOwned(uint32 entry)
+    std::unordered_set<uint32> const& OwnedSummonEntries()
     {
         static std::unordered_set<uint32> const owned = []
         {
@@ -490,7 +490,12 @@ namespace
             });
             return built;
         }();
-        return owned.contains(entry);
+        return owned;
+    }
+
+    bool CreatureIsSummonedAsOwned(uint32 entry)
+    {
+        return OwnedSummonEntries().contains(entry);
     }
 
     /// The open MONSTER objective of \a quest whose creature the world never places, that a kill-credit spell
@@ -858,6 +863,11 @@ namespace
 
         return true;
     }
+}
+
+void BotQuestDetail::BuildOwnedSummonIndex()
+{
+    OwnedSummonEntries();
 }
 
 namespace BotQuestDetail

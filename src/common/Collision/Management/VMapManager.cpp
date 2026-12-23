@@ -310,6 +310,11 @@ namespace VMAP
             TC_LOG_ERROR("misc", "VMapManager: trying to unload non-loaded file '{}'", filename);
     }
 
+    std::vector<std::string> VMapManager::GetTileFiles(std::string const& basePath, uint32 mapId, uint32 x, uint32 y)
+    {
+        return StaticMapTree::GetTileFiles(basePath, mapId, x, y, this);
+    }
+
     LoadResult VMapManager::existsMap(std::string const& basePath, uint32 mapId, uint32 x, uint32 y)
     {
         return StaticMapTree::CanLoadMap(basePath, mapId, x, y, this);

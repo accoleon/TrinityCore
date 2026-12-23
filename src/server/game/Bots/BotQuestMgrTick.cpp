@@ -1799,6 +1799,11 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
         return true;
     if (RewindToWalkInChain(bot, state, step))
         return true;
+    if (WaitsForStepGround(bot, state, step))
+    {
+        state.RestExit = "step ground";
+        return true;
+    }
     if (WalkInFirst(bot, state, step))
     {
         state.RestExit = "walk in";

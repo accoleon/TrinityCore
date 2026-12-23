@@ -171,6 +171,8 @@ namespace VMAP
             {
                 return getTileFileName(mapId, x, y, "vmtile");
             }
+            /// The files loadMap reads for the tile; usable from any thread.
+            std::vector<std::string> GetTileFiles(std::string const& basePath, uint32 mapId, uint32 x, uint32 y);
             LoadResult existsMap(std::string const& basePath, uint32 mapId, uint32 x, uint32 y);
 
             std::span<ModelInstance const> getModelsOnMap(uint32 mapId) const;

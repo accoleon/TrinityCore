@@ -40,6 +40,7 @@
 #include "Timer.h"
 #include "UniqueTrackablePtr.h"
 #include "WorldStateDefines.h"
+#include <algorithm>
 #include <bitset>
 #include <list>
 #include <map>
@@ -239,6 +240,13 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         MapEntry const* GetEntry() const { return i_mapEntry; }
 
         // currently unused for normal maps
+        /// Puts a pending unload off by at least \a ms. World thread, before the maps update.
+        void PutOffUnload(uint32 ms)
+        {
+            if (m_unloadTimer)
+                m_unloadTimer = std::max(m_unloadTimer, ms);
+        }
+
         bool CanUnload(uint32 diff)
         {
             if (!m_unloadTimer)
@@ -661,6 +669,8 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         std::vector<AreaTrigger*> _areaTriggersToMove;
 
         bool IsGridLoaded(GridCoord const& p) const;
+        /// The ground files of the grids round the player are read before the player's way loads them.
+        void ReadGroundAhead(Player const* player) const;
         void EnsureGridCreated(GridCoord const& p);
         bool EnsureGridLoaded(GridCoord const& p);
         void EnsureGridLoadedForActiveObject(GridCoord const& p, WorldObject const* object);

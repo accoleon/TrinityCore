@@ -313,6 +313,11 @@ void Map::EnsureGridCreated(GridCoord const& p)
     }
 }
 
+void Map::ReadGroundAhead(Player const* player) const
+{
+    m_terrain->ReadAhead(GetId(), player->GetPositionX(), player->GetPositionY(), SIZE_OF_GRIDS, false);
+}
+
 //Load NGrid and make it active
 void Map::EnsureGridLoadedForActiveObject(GridCoord const& p, WorldObject const* object)
 {
@@ -414,6 +419,7 @@ bool Map::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     Cell cell(cellCoord);
     EnsureGridLoadedForActiveObject(GridCoord(cell.GridX(), cell.GridY()), player);
     AddToGrid(player, cell);
+    ReadGroundAhead(player);
 
     // Check if we are adding to correct map
     ASSERT (player->GetMap() == this);
@@ -1088,6 +1094,7 @@ void Map::PlayerRelocation(Player* player, float x, float y, float z, float orie
             EnsureGridLoadedForActiveObject(GridCoord(new_cell.GridX(), new_cell.GridY()), player);
 
         AddToGrid(player, new_cell);
+        ReadGroundAhead(player);
     }
 
     player->UpdatePositionData();

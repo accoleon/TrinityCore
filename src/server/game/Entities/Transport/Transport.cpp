@@ -27,6 +27,7 @@
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "TerrainMgr.h"
 #include "Totem.h"
 #include "UpdateData.h"
 #include "Vehicle.h"
@@ -214,6 +215,18 @@ void Transport::Update(uint32 diff)
             _eventsToTrigger->set(eventToTriggerIndex, false);
             ++eventToTriggerIndex;
         }
+    }
+
+    // The ground a transport appears on at its next leg is read before it gets there.
+    _readAheadTimer.Update(diff);
+    if (_readAheadTimer.Passed())
+    {
+        constexpr uint32 lookAhead = 15 * IN_MILLISECONDS;
+        _readAheadTimer.Reset(1s);
+        size_t nextLeg;
+        if (Optional<Position> next = _transportInfo->ComputePosition((timer + lookAhead) % GetTransportPeriod(), nullptr, &nextLeg))
+            if (nextLeg != _currentPathLeg && _transportInfo->PathLegs[nextLeg].MapId == GetMapId())
+                GetMap()->GetTerrain()->ReadAhead(GetMapId(), next->GetPositionX(), next->GetPositionY(), 0.0f, false);
     }
 
     TransportMovementState moveState;

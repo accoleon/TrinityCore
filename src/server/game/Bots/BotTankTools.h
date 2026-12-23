@@ -38,6 +38,9 @@ namespace BotTankTools
 
     /// The class ability of \a bot that taunts: the one that carries `SPELL_EFFECT_ATTACK_ME` itself, else the one whose only effect is
     /// a script's dummy on a target and whose name a taunting spell shares (the script casts that spell). 0 when it knows none.
+    /// World thread, at startup: the taunts' names, which are read from every spell.
+    void BuildTauntNames();
+
     uint32 ClassTaunt(Player* bot);
 
     /// Damage deferred into a pool that ticks on its bearer (Stagger): the aura that defers it, the spell of its ticks, the spell that

@@ -160,7 +160,7 @@ namespace MMAP
     LoadResult MMapManager::parseNavMeshParamsFile(std::string_view basePath, uint32 mapId, dtNavMeshParams* params,
         std::vector<OffMeshData>* offmeshConnections /*= nullptr*/)
     {
-        std::string fileName = Trinity::StringFormat(MAP_FILE_NAME_FORMAT, basePath, mapId);
+        std::string fileName = GetMapFileName(basePath, mapId);
         auto file = Trinity::make_unique_ptr_with_deleter<&::fclose>(fopen(fileName.c_str(), "rb"));
         if (!file)
         {
@@ -204,6 +204,16 @@ namespace MMAP
         return LoadResult::Success;
     }
 
+    std::string MMapManager::GetMapFileName(std::string_view basePath, uint32 mapId)
+    {
+        return Trinity::StringFormat(MAP_FILE_NAME_FORMAT, basePath, mapId);
+    }
+
+    std::string MMapManager::GetTileFileName(std::string_view basePath, uint32 mapId, int32 x, int32 y)
+    {
+        return Trinity::StringFormat(TILE_FILE_NAME_FORMAT, basePath, mapId, x, y);
+    }
+
     uint32 MMapManager::packTileID(int32 x, int32 y)
     {
         return uint32(x << 16 | y);
@@ -235,14 +245,14 @@ namespace MMAP
             return LoadResult::AlreadyLoaded;
 
         // load this tile :: mmaps/MMMM_XX_YY.mmtile
-        std::string fileName = Trinity::StringFormat(TILE_FILE_NAME_FORMAT, basePath, mapId, x, y);
+        std::string fileName = GetTileFileName(basePath, mapId, x, y);
         auto file = Trinity::make_unique_ptr_with_deleter<&::fclose>(fopen(fileName.c_str(), "rb"));
         if (!file)
         {
             auto parentMapItr = parentMapData.find(mapId);
             if (parentMapItr != parentMapData.end())
             {
-                fileName = Trinity::StringFormat(TILE_FILE_NAME_FORMAT, basePath, parentMapItr->second, x, y);
+                fileName = GetTileFileName(basePath, parentMapItr->second, x, y);
                 file.reset(fopen(fileName.c_str(), "rb"));
             }
         }

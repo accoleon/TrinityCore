@@ -16,6 +16,7 @@
  */
 
 #include "BotMgrInternal.h"
+#include "TerrainMgr.h"
 
 namespace
 {
@@ -248,7 +249,15 @@ namespace
 }
 
 
-void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
+namespace
+{
+    /// How far round a far teleport's end the ground files are read before the bot arrives: past what it sees there.
+    constexpr float ARRIVAL_GROUND_YD = 150.0f;
+    /// Longer than one world update can take.
+    constexpr uint32 LEFT_MAP_STAYS_MS = 10 * IN_MILLISECONDS;
+}
+
+void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session, bool waitForGround)
 {
     if (bot->GetTeleportState() == TeleportState::WaitingForTeleportAck)
     {
@@ -296,6 +305,16 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
     TeleportState const state = bot->GetTeleportState();
     if (state == TeleportState::WaitingForSuspendTokenResponse || state == TeleportState::WaitingForWorldPortAck)
     {
+        // The bot stays between the maps, as a player does behind the loading screen, until the ground files of its
+        // destination are read: the arrival loads that grid on this thread.
+        // Until then the bot still points at the map it left, which therefore stays; one already gone ends the wait.
+        WorldLocation const& to = bot->GetTeleportDest().Location;
+        if (Map* const left = waitForGround ? sMapMgr->FindMap(bot->GetMapId(), bot->GetInstanceId()) : nullptr)
+            if (!sTerrainMgr.ReadAhead(to.GetMapId(), to.GetPositionX(), to.GetPositionY(), ARRIVAL_GROUND_YD))
+            {
+                left->PutOffUnload(LEFT_MAP_STAYS_MS);
+                return;
+            }
         session->HandleMoveWorldportAck();
         sBotQuestMgr->NoteTeleport(bot->GetGUID());
     }

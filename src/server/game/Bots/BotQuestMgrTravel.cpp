@@ -2162,15 +2162,6 @@ namespace BotQuestDetail
         return index;
     }
 
-    void BuildCreatureIndexes()
-    {
-        GetCreatureLootIndex();
-        GetReferenceLootIndex();
-        GetCreatureLootIdIndex();
-        GetKillCreditIndex();
-        GetCreatureSpawnIndex();
-    }
-
     /// The creatures whose death credits \a creditEntry: the entry itself when the
     /// world spawns it, plus every template whose `KillCredit1` / `KillCredit2` names
     /// it, most-spawned first.
@@ -4686,7 +4677,27 @@ namespace
         }();
         return index;
     }
+}
 
+void BotQuestDetail::BuildCreatureIndexes()
+{
+    GetCreatureLootIndex();
+    GetReferenceLootIndex();
+    GetCreatureLootIdIndex();
+    GetKillCreditIndex();
+    GetCreatureSpawnIndex();
+    GetGameObjectLootIndex();
+    GetGameObjectSpellLootIndex();
+    GetSaiCreditIndex();
+    GetSaiItemIndex();
+    GetSpellCreditIndex();
+    GetSpellClickCreditIndex();
+    TransportEntriesBySpawnMap();
+    BuildOwnedSummonIndex();
+}
+
+namespace
+{
     /// A step target that spawns only aboard a transport: the spawn map, the target's entry and its spawn in
     /// the transport's frame (a spawn row on a transport's spawn map is a transport-local offset).
     struct AboardTarget
@@ -5368,6 +5379,15 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         ev.Emit();
     }
     return true;
+}
+
+bool BotQuestMgr::WaitsForStepGround(Player* bot, State const& state, BotGuideStep const& step) const
+{
+    // The point is resolved when the step's travel is checked; a trip under way has it.
+    if (!step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId() || state.Trip.Mode || bot->GetVehicle()
+        || bot->GetTransport() || bot->IsInCombat())
+        return false;
+    return !bot->GetMap()->GetTerrain()->ReadAhead(bot->GetMapId(), step.WorldX, step.WorldY, 0.0f, true);
 }
 
 void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const& step)

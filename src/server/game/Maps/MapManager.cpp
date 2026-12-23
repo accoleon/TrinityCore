@@ -362,6 +362,7 @@ void MapManager::Update(uint32 diff)
     if (!i_timer.Passed())
         return;
 
+    BotPerf::MapRuns const mapRuns;
     BotPerf::StallTrace stall("world_maps");
     MapMapType::iterator iter = i_maps.begin();
     while (iter != i_maps.end())

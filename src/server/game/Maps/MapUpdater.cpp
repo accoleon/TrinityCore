@@ -42,7 +42,9 @@ class MapUpdateRequest
             {
                 int const kind = m_map.IsRaid() ? 2 : m_map.IsScenario() ? 3 : m_map.IsBattlegroundOrArena() ? 4 : m_map.IsDungeon() ? 1 : 0;
                 BotPerf::Scope const perf(m_map.GetId(), kind);
+                std::chrono::steady_clock::time_point const start = std::chrono::steady_clock::now();
                 m_map.Update (m_diff);
+                BotPerf::MapRuns::Add(m_map.GetId(), m_map.GetInstanceId(), start);
             }
             m_updater.update_finished();
         }

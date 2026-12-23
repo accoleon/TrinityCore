@@ -28,6 +28,7 @@
 #include "PhaseShift.h"
 #include "PhasingHandler.h"
 #include "Random.h"
+#include "TerrainReadAhead.h"
 #include "Util.h"
 #include "VMapFactory.h"
 #include "VMapManager.h"
@@ -210,6 +211,43 @@ void TerrainInfo::ActivateChildTerrain(uint32 mapId) const
 
     childTerrain->_active.store(true, std::memory_order_release);
     TC_LOG_DEBUG("maps", "Terrain {}: child terrain {} is in use, its data is loaded with the parent's", GetId(), mapId);
+}
+
+bool TerrainInfo::HoldsTerrain(uint32 mapId) const
+{
+    return mapId == GetId() || std::ranges::any_of(_childTerrain, [mapId](std::shared_ptr<TerrainInfo> const& childTerrain)
+    {
+        return childTerrain->HoldsTerrain(mapId);
+    });
+}
+
+void TerrainInfo::AddTilesToRead(uint32 mapId, int32 gx, int32 gy, std::vector<TerrainTile>& tiles) const
+{
+    tiles.push_back({ .MapId = GetId(), .X = gx, .Y = gy });
+    for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
+        if (childTerrain->_active.load(std::memory_order_acquire) || childTerrain->HoldsTerrain(mapId))
+            childTerrain->AddTilesToRead(mapId, gx, gy, tiles);
+}
+
+bool TerrainInfo::ReadAhead(uint32 mapId, float x, float y, float range, bool urgent) const
+{
+    auto const gridOf = [](float v) { return std::clamp(int32(CENTER_GRID_ID - v / SIZE_OF_GRIDS), 0, MAX_NUMBER_OF_GRIDS - 1); };
+
+    std::vector<TerrainTile> tiles;
+    for (int32 gx = gridOf(x + range); gx <= gridOf(x - range); ++gx)
+        for (int32 gy = gridOf(y + range); gy <= gridOf(y - range); ++gy)
+            if (!_referenceCountFromMap[gx][gy])
+                AddTilesToRead(mapId, gx, gy, tiles);
+
+    // the first use of a child terrain loads its data for every grid loaded here
+    if (mapId != GetId())
+        if (TerrainInfo const* childTerrain = FindInactiveChildTerrain(mapId))
+            for (int32 gx = 0; gx < MAX_NUMBER_OF_GRIDS; ++gx)
+                for (int32 gy = 0; gy < MAX_NUMBER_OF_GRIDS; ++gy)
+                    if (_loadedGrids[gx] & (UI64LIT(1) << gy))
+                        tiles.push_back({ .MapId = childTerrain->GetId(), .X = gx, .Y = gy });
+
+    return TerrainReadAhead::Instance().Ask(tiles, urgent);
 }
 
 void TerrainInfo::LoadMapAndVMap(int32 gx, int32 gy)
@@ -1062,11 +1100,33 @@ std::shared_ptr<TerrainInfo> TerrainMgr::LoadTerrain(uint32 mapId)
 
 void TerrainMgr::UnloadAll()
 {
+    TerrainReadAhead::Instance().Stop();
+    _awaitedTerrains.clear();
     _terrainMaps.clear();
+}
+
+bool TerrainMgr::ReadAhead(uint32 mapId, float x, float y, float range)
+{
+    auto itr = _awaitedTerrains.find(mapId);
+    if (itr == _awaitedTerrains.end())
+    {
+        std::shared_ptr<TerrainInfo> terrain = LoadTerrain(mapId);
+        if (!terrain)
+            return true;
+
+        itr = _awaitedTerrains.try_emplace(mapId, std::move(terrain), TimeTracker(AwaitedTerrainTime)).first;
+    }
+    return itr->second.Terrain->ReadAhead(mapId, x, y, range, true);
 }
 
 void TerrainMgr::Update(uint32 diff)
 {
+    std::erase_if(_awaitedTerrains, [diff](auto& entry)
+    {
+        entry.second.Expiry.Update(diff);
+        return entry.second.Expiry.Passed();
+    });
+
     // global garbage collection, one grid per update: unloading a grid with its vmaps and navmesh takes milliseconds
     bool mayUnload = true;
     for (auto& [mapId, terrainRef] : _terrainMaps)

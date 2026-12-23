@@ -522,6 +522,8 @@ public:
     /// Load `bot_guide_map` + the step rows of each referenced guide. Called
     /// once from BotMgr::Initialize (before any bot logs in). Idempotent.
     void Load();
+    /// World thread, at startup: the spawn indexes a guide step's point is resolved with.
+    static void BuildSpawnIndexes();
 
     /// Pick the highest-priority route whose race/class/level band matches the
     /// bot, preferring one whose content is on the map the bot is standing on
