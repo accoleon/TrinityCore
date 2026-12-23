@@ -617,6 +617,9 @@ public:
     /// The bot's entry in BotMgr::LogoutBot's teardown list: its refused maps (`ClearRefusedMaps`)
     /// and its UI-map floor choices (`_floorCache`, `_floorDiagAt`, keyed by (bot, step)).
     void StopBot(ObjectGuid guid);
+    /// The bot stands at the step's (x, y) and no walk brings it closer to the height resolved there: ResolveCoordinate
+    /// answers the bot's own height for the step from now on. False when (x, y) is not the step's point.
+    bool SettleStepPoint(Player* bot, BotGuideStep const& step, float x, float y);
     /// How many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones (none).
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -1053,6 +1056,7 @@ private:
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot
+    std::map<std::pair<ObjectGuid, BotGuideStep const*>, float> _settledZ;   // bot-state: teardown BotGuideMgr::StopBot
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, uint32> _floorDiagAt;   // bot-state: teardown BotGuideMgr::StopBot
     // bot-state: teardown BotGuideMgr::ClearRefusedMaps
     std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // session-only

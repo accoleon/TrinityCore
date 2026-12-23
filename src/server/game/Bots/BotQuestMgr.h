@@ -1251,6 +1251,10 @@ private:
         // The item-use walk's approach watch: the creature walked to, when its distance last dropped a yard below its
         // best, that best, and the watch's last tick.
         ObjectGuid ItemUseApproachTarget;
+        // The place WalkIntoAim chose for a hidden creature, looked for once per creature.
+        ObjectGuid AimStandTarget;
+        bool AimStandFound = false;
+        float AimStandX = 0.0f, AimStandY = 0.0f, AimStandZ = 0.0f;
         uint32 ItemUseApproachSinceMs = 0;
         uint32 ItemUseApproachTickMs = 0;
         float ItemUseApproachBest = 0.0f;
@@ -2894,6 +2898,14 @@ private:
     static std::set<ObjectGuid> const* ItemUseSeededThisStep(State const& state);
     /// The creatures this step's item use gave up walking to, or nullptr when the streak is keyed to another step.
     static std::set<ObjectGuid> const* ItemUseUnreachableThisStep(State const& state);
+
+    /// A fight owns the bot's movement: it attacks something or something attacks it. The combat flag alone, which a
+    /// creature that cannot reach the bot can keep up, does not hold a walk's watchdog.
+    static bool FightHolds(Player const* bot);
+
+    /// Walk to where the bot can aim at \a target: a place within \a reach that sees it when it is near but hidden (a
+    /// creature on a perch over the bot), else toward the creature.
+    void WalkIntoAim(Player* bot, State& state, Creature* target, float reach);
     /// Clear the item-use walk's approach watch.
     static void ResetItemUseApproach(State& state);
     /// The approach watch of an item-use walk to \a target: true when its distance has not dropped a yard below its

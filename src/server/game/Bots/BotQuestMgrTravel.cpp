@@ -3673,7 +3673,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     // distance kept for the readers of these rows.
     BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, x, y, z, now, state.QuestWalkGauge);
     float const d2 = prog.M.D2;
-    bool const held = bot->IsInCombat() || BotTravelMgr::WaitsOutCast(bot);
+    bool const held = FightHolds(bot) || BotTravelMgr::WaitsOutCast(bot);
     auto emit = [&](char const* change, char const* why)
     {
         BotEvent ev("Travel", "quest_walk", "watchdog");
@@ -3809,6 +3809,18 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     state.QuestWalkBlockedSinceMs = 0;
     // The routed stall handling takes the bot from here: a trip from where it stands to the walk's target.
     BotGuideStep const* gstep = state.Route && step < state.Route->Steps.size() ? &state.Route->Steps[step] : nullptr;
+    // The bot stands at the step's own point, on what the routed trip reads as its floor, and only the resolved height keeps
+    // the walk from arriving: a trip would close as arrived and the same walk start over. The point takes the bot's height.
+    if (gstep && !aloft && d2 <= QUEST_WALK_UNDER_YD && BotTravelMgr::OnTargetFloor(bot, x, y, z)
+        && sBotGuideMgr->SettleStepPoint(bot, *gstep, x, y))
+    {
+        emit("settled", "own_height");
+        state.QuestWalkBest = 0.0f;
+        state.QuestWalkGauge = BotWalkGauge();
+        state.QuestWalkEvWatch = 0;
+        state.HasMoveTarget = false;
+        return true;
+    }
     WorldLocation const dest(bot->GetMapId(), x, y, z);
     BotRouterResult const r = PlanRoute(bot, state, dest);
     state.TravelStartedStep = step;

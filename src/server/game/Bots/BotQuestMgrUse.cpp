@@ -4008,6 +4008,65 @@ std::set<ObjectGuid> const* BotQuestMgr::ItemUseUnreachableThisStep(State const&
     return state.ItemUseStep == state.Step && state.ItemUseKey == state.EvStepOpenMs ? &state.ItemUseUnreachable : nullptr;
 }
 
+bool BotQuestMgr::FightHolds(Player const* bot)
+{
+    return bot->IsInCombat() && (bot->GetVictim() || !bot->getAttackers().empty());
+}
+
+void BotQuestMgr::WalkIntoAim(Player* bot, State& state, Creature* target, float reach)
+{
+    if (bot->GetDistance(target) <= reach && !bot->IsWithinLOSInMap(target))
+    {
+        if (state.AimStandTarget != target->GetGUID())
+        {
+            state.AimStandTarget = target->GetGUID();
+            state.AimStandFound = false;
+
+            constexpr uint32 BEARINGS = 16;
+            constexpr std::size_t MAX_PATHS = 8;
+            constexpr float MAX_FLOOR_GAP_YD = 15.0f;
+            constexpr float MAX_WALK_YD = 80.0f;
+            std::vector<Position> places;
+            for (float const share : { 0.4f, 0.6f, 0.8f })
+                for (uint32 i = 0; i < BEARINGS; ++i)
+                {
+                    float const angle = 2.0f * float(M_PI) * float(i) / float(BEARINGS);
+                    float const px = target->GetPositionX() + std::cos(angle) * reach * share;
+                    float const py = target->GetPositionY() + std::sin(angle) * reach * share;
+                    float const pz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), px, py, bot->GetPositionZ() + MAX_FLOOR_GAP_YD, true,
+                        2.0f * MAX_FLOOR_GAP_YD);
+                    if (pz > INVALID_HEIGHT && target->GetDistance(px, py, pz) <= reach
+                        && target->IsWithinLOS(px, py, pz + bot->GetCollisionHeight()))
+                        places.emplace_back(px, py, pz);
+                }
+            std::ranges::sort(places, {}, [bot](Position const& place) { return bot->GetExactDist(place); });
+            if (places.size() > MAX_PATHS)
+                places.resize(MAX_PATHS);
+            for (Position const& place : places)
+            {
+                PathGenerator path(bot);
+                if (!path.CalculatePath(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ())
+                    || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > MAX_WALK_YD)
+                    continue;
+                state.AimStandFound = true;
+                state.AimStandX = place.GetPositionX();
+                state.AimStandY = place.GetPositionY();
+                state.AimStandZ = place.GetPositionZ();
+                break;
+            }
+            InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), 0, state.AimStandFound ? "aim_place" : "no_aim_place")
+                .UInt("candidates", places.size()).Real("reach", reach).Real("x", state.AimStandX).Real("y", state.AimStandY)
+                .Real("z", state.AimStandZ).Emit();
+        }
+        if (state.AimStandFound && bot->GetExactDist2d(state.AimStandX, state.AimStandY) > 1.0f)
+        {
+            WalkToTarget(bot, state, state.AimStandX, state.AimStandY, state.AimStandZ);
+            return;
+        }
+    }
+    WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+}
+
 void BotQuestMgr::ResetItemUseApproach(State& state)
 {
     state.ItemUseApproachTarget.Clear();
@@ -4022,7 +4081,7 @@ bool BotQuestMgr::ItemUseApproachStalled(Player* bot, State& state, Creature* ta
     float const distance = bot->GetExactDist(target);
     // Combat, a cast, or a gap where another action had the bot: the walk was not the bot's to make, so the watch
     // starts over from where it stands.
-    bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING)
+    bool const held = FightHolds(bot) || bot->HasUnitState(UNIT_STATE_CASTING)
         || (state.ItemUseApproachTickMs && getMSTimeDiff(state.ItemUseApproachTickMs, now) > ITEM_USE_APPROACH_GAP_MS);
     state.ItemUseApproachTickMs = now;
     if (state.ItemUseApproachTarget != target->GetGUID() || held || distance < state.ItemUseApproachBest - 1.0f)
@@ -4391,7 +4450,7 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
             std::to_string(uint32(distance)) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
             return true;
-        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        WalkIntoAim(bot, state, target, reach);
         return true;
     }
     ResetItemUseApproach(state);
@@ -4562,7 +4621,7 @@ bool BotQuestMgr::CastOverrideSpellAtQuestCreature(Player* bot, State& state, Qu
             std::to_string(uint32(distance)) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
             return true;
-        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        WalkIntoAim(bot, state, target, reach);
         return true;
     }
     ResetItemUseApproach(state);

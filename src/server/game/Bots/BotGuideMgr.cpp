@@ -2098,6 +2098,17 @@ void BotGuideMgr::StopBot(ObjectGuid guid)
     std::lock_guard<std::mutex> lock(_floorMutex);
     std::erase_if(_floorCache, [guid](auto const& entry) { return entry.first.first == guid; });
     std::erase_if(_floorDiagAt, [guid](auto const& entry) { return entry.first.first == guid; });
+    std::erase_if(_settledZ, [guid](auto const& entry) { return entry.first.first == guid; });
+}
+
+bool BotGuideMgr::SettleStepPoint(Player* bot, BotGuideStep const& step, float x, float y)
+{
+    constexpr float SAME_POINT_YD = 1.0f;
+    if (!bot || !step.HasWorldCoordinate || std::hypot(step.WorldX - x, step.WorldY - y) > SAME_POINT_YD)
+        return false;
+    std::lock_guard<std::mutex> lock(_floorMutex);
+    _settledZ[{ bot->GetGUID(), &step }] = bot->GetPositionZ();
+    return true;
 }
 
 std::size_t BotGuideMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
@@ -2116,6 +2127,7 @@ std::size_t BotGuideMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
     auto const ofBot = [guid](auto const& entry) { return entry.first.first == guid; };
     left += std::ranges::any_of(_floorCache, ofBot) ? 1 : 0;
     left += std::ranges::any_of(_floorDiagAt, ofBot) ? 1 : 0;
+    left += std::ranges::any_of(_settledZ, ofBot) ? 1 : 0;
     return left;
 }
 
@@ -3477,6 +3489,20 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         *ruleOut = "none";
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
         return false;
+
+    // The height a walk to this point settled on (SettleStepPoint).
+    {
+        std::lock_guard<std::mutex> lock(_floorMutex);
+        if (auto const it = _settledZ.find({ bot->GetGUID(), &step }); it != _settledZ.end())
+        {
+            x = step.WorldX;
+            y = step.WorldY;
+            z = it->second;
+            if (ruleOut)
+                *ruleOut = "settled";
+            return true;
+        }
+    }
 
     // Rule 0: the open objective's credit is entering a spawned areatrigger whose reach covers the point: its volume.
     if (PreferCreditAreaTrigger(bot, step, x, y, z))
