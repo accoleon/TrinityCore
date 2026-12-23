@@ -4287,7 +4287,15 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         || go->GetGoType() == GAMEOBJECT_TYPE_GOOBER
         || go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER;
 
-    // The object's spell may have a cast time, which a step would interrupt: it is used from a standstill.
+    // The object's spell may have a cast time, which a step or a landing would interrupt: it is used from a standstill on
+    // the ground. An object out of reach from the ground under the bot is used in the air.
+    if (faithful && BotTravelMgr::InAir(bot))
+    {
+        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
+            bot->GetPositionZ() + 0.5f, true, 200.0f);
+        if (ground > INVALID_HEIGHT && std::fabs(go->GetPositionZ() - ground) <= BOT_GAMEOBJECT_RANGE && HoldForLanding(bot, state))
+            return true;
+    }
     if (faithful && bot->isMoving())
     {
         bot->StopMoving();
@@ -5535,7 +5543,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         bool const walkable = WalkableObjective(bot, state, creature);
         Creature*& best = walkable ? npc : unreachableNpc;
         uint32& bestRank = walkable ? npcRank : unreachableRank;
-        if (!best || rank > bestRank || (rank == bestRank && bot->GetDistance(creature) < bot->GetDistance(best)))
+        if (!best || rank > bestRank || (rank == bestRank && best->GetGUID() != state.GossipChoice
+            && (creature->GetGUID() == state.GossipChoice || bot->GetDistance(creature) < bot->GetDistance(best))))
         {
             best = creature;
             bestRank = rank;
@@ -5563,6 +5572,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         return false;
     }
 
+    state.GossipChoice = npc->GetGUID();
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
         BOT_QUEST_DIAG(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
@@ -5741,13 +5751,15 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
             continue;
         // One a walk does not reach is taken only when no reachable one is left.
         Creature*& best = WalkableObjective(bot, state, creature) ? npc : unreachableNpc;
-        if (!best || bot->GetDistance(creature) < bot->GetDistance(best))
+        if (!best || (best->GetGUID() != state.GossipChoice
+            && (creature->GetGUID() == state.GossipChoice || bot->GetDistance(creature) < bot->GetDistance(best))))
             best = creature;
     }
     if (!npc)
         npc = unreachableNpc;
     if (!npc)
         return false;
+    state.GossipChoice = npc->GetGUID();
 
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
@@ -6789,6 +6801,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             npc = reached ? reached : walkable ? walkable : chosen ? chosen : candidates.front();
             state.ClickChoice = npc->GetGUID();
         }
+        else if (Creature* const kept = state.GossipChoice.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.GossipChoice);
+            kept && kept->GetEntry() == step.NpcId && kept->IsAlive() && kept->IsGossip() && bot->InSamePhase(kept)
+            && !bot->IsValidAttackTarget(kept) && WalkableObjective(bot, state, kept))
+            npc = kept;
     }
     // The nearest one a walk does not reach (held unreachable, or its walk was refused) gives way to the nearest one it
     // does; with none left it stays, and its walk goes to the routed stall recovery.
@@ -6838,6 +6854,9 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             + std::to_string(uint64(npc->GetNpcFlags())) + ")");
         return false;
     }
+
+    if (!spellClick)
+        state.GossipChoice = npc->GetGUID();
 
     // An NPC under water well below the bot is clicked from above it: the bot only has to be over it. One on dry ground
     // below the bot is walked to where it stands.

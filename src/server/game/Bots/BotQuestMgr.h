@@ -1021,6 +1021,9 @@ private:
         // The spell-click creature CreditNpcGossipObjective chose among the clickable ones: the step's walk target until it
         // is clicked or no longer clickable or walkable. Cleared when a step opens and with UsedClicks.
         ObjectGuid ClickChoice;
+        // The gossip NPC the step's walk goes to: kept while it is a candidate, since the nearest of two NPCs at about
+        // the same distance changes along the way.
+        ObjectGuid GossipChoice;
         // Until when the credit of the last click's cast is waited for (0 = none), and the quest's objective total before it.
         uint32 ClickCreditUntilMs = 0;
         int32 ClickCreditTotal = 0;

@@ -1145,6 +1145,7 @@ bool BotQuestMgr::TickOpenStep(QuestTick& tick)
         state.IslandRecoverStep = UINT32_MAX;
         state.KillSpawnWaitStep = UINT32_MAX;
         state.ClickChoice.Clear();
+        state.GossipChoice.Clear();
         state.ClickCreditUntilMs = 0;
         state.UnreachableSkipStep = UINT32_MAX;
         state.UnreachableSkipped.clear();
