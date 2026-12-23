@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus_rewarded r ON r.guid=c.guid AND r.quest=79336 WHERE c.name IN ('Forgearad','Forgebrend')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_88_world_korgran_lantern_forging.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject_template WHERE entry IN (421719,421720) AND ScriptName='go_isle_of_dorn_forging_material' AND Data11=1" == 2
+log DBErrors.log "216169|421719|421720|208282|208283|120605|go_isle_of_dorn_forging|254863|254864" == 0
+log Server.log "go_isle_of_dorn_forging|216169|421719|421720|254863|254864" == 0
