@@ -334,7 +334,7 @@ void BotRouter::LoadAreaTriggerEntrances()
         // be an older zone whose region overlaps (the Den of Nalorakk portal resolves to Eastern Plaguelands 23, the bot
         // walking there to Zul'Aman 2437), and the walk link between the two would never form.
         BotRouterPos const srcPos{ a.Map, a.X, a.Y, a.Z, 0 };
-        a.UiMap = UiMapFromAreaChain(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), a.Map, a.X, a.Y, a.Z), srcPos);
+        a.UiMap = OrphanToParent(a.Map, UiMapFromAreaChain(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), a.Map, a.X, a.Y, a.Z), srcPos));
         if (!a.UiMap)
             a.UiMap = ResolveUiMap(srcPos);
         b.Map = dstMap; b.X = row.Dst.GetPositionX(); b.Y = row.Dst.GetPositionY(); b.Z = row.Dst.GetPositionZ();
@@ -963,18 +963,39 @@ static uint32 UiMapFromAreaChain(uint32 areaId, BotRouterPos const& p)
     return 0;
 }
 
+// An orphan UiMap is its own continent in bot_travel_uimap, so a point in one that no router node of the map shares
+// links to nothing. Such a point takes the parent UiMap when a router node of the map has the parent UiMap.
+uint32 BotRouter::OrphanToParent(uint32 map, uint32 uiMap) const
+{
+    auto it = _byMap.find(map);
+    if (it == _byMap.end())
+        return uiMap;
+    auto hasNode = [&](uint32 id)
+    {
+        return std::any_of(it->second.begin(), it->second.end(), [&](uint32 i) { return _nodes[i].UiMap == id; });
+    };
+    for (uint32 depth = 0; depth < 16; ++depth)
+    {
+        UiMapEntry const* const ui = sUiMapStore.LookupEntry(uiMap);
+        if (!ui || ui->Type != UI_MAP_TYPE_ORPHAN || hasNode(uiMap) || !hasNode(ui->ParentUiMapID))
+            break;
+        uiMap = ui->ParentUiMapID;
+    }
+    return uiMap;
+}
+
 uint32 BotRouter::ResolveUiMap(BotRouterPos const& p, Player const* bot) const
 {
     if (p.UiMap)
-        return p.UiMap;
+        return OrphanToParent(p.Map, p.UiMap);
     if (bot)
         if (uint32 byArea = UiMapFromAreaChain(bot->GetAreaId(), p))
-            return byArea;
+            return OrphanToParent(p.Map, byArea);
     uint32 ui = 0;
     // areaId 0: an AreaID-0 assignment outranks a matching one, DB2Stores.cpp:3183
     if (DB2Manager::GetUiMapPosition(p.X, p.Y, p.Z, int32(p.Map), 0, 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) && ui)
-        return ui;
-    return UiMapNear(p.Map, p.X, p.Y);
+        return OrphanToParent(p.Map, ui);
+    return OrphanToParent(p.Map, UiMapNear(p.Map, p.X, p.Y));
 }
 
 BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg, bool reference)

@@ -1,0 +1,8 @@
+# Two more copies of the orphan start. The guide source follows the GUID parity (mixed source mode), so two
+# bots created in a row give one rxp and one zygor bot.
+defaults
+  level 70
+  goal questing
+
+bot Orphanc,Orphand human male warrior fury
+  at 2444 233.05 -1897.09 670.25

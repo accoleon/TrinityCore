@@ -1,0 +1,22 @@
+# event id|time (UTC)|bot guid|subsystem.feature.type|payload fields
+1461|07:50:50|95|Travel.plan.planned|from_uimap=2025 to_map=2444 to_uimap=2024 found=1 hops=1
+1463|07:50:50|95|Guide.selection.selected|{"guide":"RestedXP Midnight\\bt) The Azure Span Midnight (A) 2","steps":737,"via":"level_match","level":70,"map":2444,"content_min":30,"band_min":1,"band_max":90,"skipped_content_above":5,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+1469|07:50:50|96|Travel.plan.planned|from_uimap=2025 to_map=0 to_uimap=84 found=1 hops=4
+1470|07:50:50|96|Travel.plan.planned|from_uimap=2025 to_map=2552 to_uimap=2339 found=1 hops=6
+1471|07:50:50|96|Travel.plan.planned|from_uimap=2025 to_map=2601 to_uimap=2214 found=1 hops=8
+1474|07:50:50|96|Guide.selection.selected|{"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"off_map","level":70,"map":2552,"content_min":70,"skipped_content_above":4,"skipped_prereq":0,"skipped_unreachable":0}
+1483|07:50:50|95|Travel.plan.planned|from_uimap=2025 to_map=2444 to_uimap=2024 found=1 hops=1
+2022|07:53:04|96|Travel.executor.hop_done|{"trip_no":1,"hop":1,"hops":4,"kind":"walk","edge_id":0,"ms":133373}
+2027|07:53:46|95|Travel.executor.hop_done|{"trip_no":1,"hop":1,"hops":1,"kind":"walk","edge_id":0,"ms":175989}
+3104|07:56:36|98|Travel.plan.planned|from_uimap=2025 to_map=0 to_uimap=84 found=1 hops=4
+3105|07:56:36|98|Travel.plan.planned|from_uimap=2025 to_map=2552 to_uimap=2339 found=1 hops=6
+3106|07:56:36|98|Travel.plan.planned|from_uimap=2025 to_map=2601 to_uimap=2214 found=1 hops=8
+3107|07:56:36|98|Guide.selection.selected|{"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"off_map","level":70,"map":2552,"content_min":70,"skipped_content_above":4,"skipped_prereq":0,"skipped_unreachable":0}
+3121|07:56:36|97|Travel.plan.planned|from_uimap=2025 to_map=2444 to_uimap=2024 found=1 hops=1
+3122|07:56:36|97|Guide.selection.selected|{"guide":"RestedXP Midnight\\bt) The Azure Span Midnight (A) 2","steps":737,"via":"level_match","level":70,"map":2444,"content_min":30,"band_min":1,"band_max":90,"skipped_content_above":5,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+4292|07:58:43|98|Travel.executor.hop_done|{"trip_no":1,"hop":1,"hops":4,"kind":"walk","edge_id":0,"ms":127198}
+4297|07:58:51|97|Travel.executor.hop_done|{"trip_no":1,"hop":1,"hops":1,"kind":"walk","edge_id":0,"ms":135252}
+
+# boot line (Server.log)
+INFO BotRouter: loaded 7543 node(s) from 3800 edge(s), 86 region(s), 226 green border(s), 8 wall(s), 122 zone meta, gated: 482 edge(s) 1 green border(s) 4 wall(s) over 143 bot_condition gate(s) (0 missing: closed), 1968 uimap continent(s), 8 edge(s) skipped (no executor), by kind [1:112 2:3 3:4 4:1 8:31 9:26 10:160 11:3041 12:226 13:196] in 606 ms; implicit links: 747973 precomputed in 102 ms, ~11863 KiB
+live: INFO BotRouter: loaded 7543 node(s) from 3800 edge(s), 86 region(s), 226 green border(s), 8 wall(s), 122 zone meta, gated: 482 edge(s) 1 green border(s) 4 wall(s) over 143 bot_condition gate(s) (0 missing: closed), 1968 uimap continent(s), 8 edge(s) skipped (no executor), by kind [1:112 2:3 3:4 4:1 8:31 9:26 10:160 11:3041 12:226 13:196] in 328 ms; implicit links: 747973 precomputed in 61 ms, ~11863 KiB

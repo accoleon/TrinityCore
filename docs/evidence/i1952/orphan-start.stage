@@ -1,0 +1,12 @@
+# Two level 70 questing warriors with no route set, neither in a group.
+defaults
+  level 70
+  goal questing
+
+# Start inside the orphan UiMap's box.
+bot Orphana human male warrior fury
+  at 2444 233.05 -1897.09 670.25
+
+# Control: a Thaldraszus point outside that box.
+bot Orphanb human male warrior fury
+  at 2444 -1114.36 -1200.34 1130.80
