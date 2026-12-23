@@ -177,7 +177,7 @@ DELETE FROM `creature_text` WHERE `CreatureID` = 258928;
 INSERT INTO `creature_text` (`CreatureID`,`GroupID`,`ID`,`Text`,`Type`,`Language`,`Probability`,`Emote`,`Duration`,`Sound`,`BroadcastTextId`,`TextRange`,`comment`) VALUES
 (258928,0,0,'There are scarier things on dis island than snakes!',12,0,100,0,0,0,0,0,'Ral''kala appears');
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (1297148,1297146,1297304,1297618,1287731,1287737,1287866);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1297148,1297146,1297304,1297618,1287731,1287737,1287746,1287866);
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (1297148,'spell_coiled_isle_torment_heartbeat'),
 (1297146,'spell_coiled_isle_torment_heartbeat'),
@@ -185,6 +185,7 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (1297618,'spell_ralkala_delayed_demise'),
 (1287731,'spell_ralkala_chain_lightning'),
 (1287737,'spell_ralkala_earth_tomb'),
+(1287746,'spell_ralkala_earth_tomb_summon'),
 (1287866,'spell_ralkala_call_snakes');
 
 -- Prey: Anguish Island, "Locate Astalor's servant": the area around Sanctum Attendant Ethrandil

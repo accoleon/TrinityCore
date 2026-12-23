@@ -66,6 +66,7 @@ namespace Creatures
     static constexpr uint32 Ralkala                 = 258928;
     static constexpr uint32 LavaPool                = 190699;
     static constexpr uint32 WildSnake               = 262439;
+    static constexpr uint32 EarthTomb               = 262353;
     static constexpr uint32 CreditCurseAccepted     = 267632;
     static constexpr uint32 CreditRock              = 265318;
     static constexpr uint32 CreditRockHidden        = 265323;
@@ -729,6 +730,21 @@ class spell_ralkala_earth_tomb : public SpellScript
     }
 };
 
+// 1287746 - Earth Tomb: its summon properties would make the tomb the entombed player's guardian, which no player could attack
+class spell_ralkala_earth_tomb_summon : public SpellScript
+{
+    void HandleSummon(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        GetCaster()->SummonCreature(Creatures::EarthTomb, GetCaster()->GetPosition(), TEMPSUMMON_MANUAL_DESPAWN);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_ralkala_earth_tomb_summon::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
+    }
+};
+
 // 1287866 - Call Snakes
 class spell_ralkala_call_snakes : public SpellScript
 {
@@ -771,5 +787,6 @@ void AddSC_coiled_isle_prey()
     RegisterSpellScript(spell_ralkala_delayed_demise);
     RegisterSpellScript(spell_ralkala_chain_lightning);
     RegisterSpellScript(spell_ralkala_earth_tomb);
+    RegisterSpellScript(spell_ralkala_earth_tomb_summon);
     RegisterSpellScript(spell_ralkala_call_snakes);
 }
