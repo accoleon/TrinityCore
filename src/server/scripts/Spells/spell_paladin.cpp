@@ -6843,22 +6843,32 @@ class spell_pal_armament_buff : public AuraScript
     }
 };
 
-// 432496 - Holy Bulwark: an absorb of effect 1, in tenths of a percent of maximum health, and effect 3 more with each of its ticks.
+// 432496 - Holy Bulwark: an absorb of effect 1, in tenths of a percent of maximum health, and effect 3 more with each of its ticks. What the
+// bearer still holds of the absorb grows by that, to effect 4 percent of its maximum health.
 class spell_pal_holy_bulwark_absorb : public AuraScript
 {
     static constexpr uint32 SPELL_ABSORB = 432607;
 
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_ABSORB }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+        return ValidateSpellInfo({ SPELL_ABSORB }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 }, { SPELL_ABSORB, EFFECT_0 } });
     }
 
     void Shield(SpellEffIndex effect)
     {
         Unit* target = GetTarget();
-        if (Unit* paladin = GetCaster())
-            paladin->CastSpell(target, SPELL_ABSORB, HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_BASE_POINT0,
-                HolyPaladinRules::BulwarkShield(double(target->GetMaxHealth()), GetSpellInfo()->GetEffect(effect).CalcValue(paladin))));
+        Unit* paladin = GetCaster();
+        if (!paladin)
+            return;
+        double const maxHealth = double(target->GetMaxHealth());
+        double const tenths = GetSpellInfo()->GetEffect(effect).CalcValue(paladin);
+        if (AuraEffect* const standing = target->GetAuraEffect(SPELL_ABSORB, EFFECT_0, paladin->GetGUID()); standing && standing->GetAmount() > 0)
+        {
+            standing->ChangeAmount(HolyPaladinRules::BulwarkGrown(standing->GetAmount(), maxHealth, tenths, GetSpellInfo()->GetEffect(EFFECT_4).CalcValue(paladin)));
+            standing->GetBase()->RefreshDuration();
+            return;
+        }
+        paladin->CastSpell(target, SPELL_ABSORB, HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_BASE_POINT0, HolyPaladinRules::BulwarkShield(maxHealth, tenths)));
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Shield(EFFECT_1); }

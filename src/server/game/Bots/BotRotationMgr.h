@@ -1125,8 +1125,11 @@ public:
     /// blocked while an external's aura or the tank's own wall stands on \a target, while an order on it belongs to
     /// another bot or an external fired at it is in flight, and for a short grace while the planner has not ordered
     /// the need yet (the ask is recorded as a need). Not blocked for the bot holding the order. No answer (the
-    /// timeline's claim decides) where the planner does not cover \a bot's party.
-    std::optional<bool> ExternalOrderGate(Player* bot, Unit* target);
+    /// timeline's claim decides) where the planner does not cover \a bot's party. A row whose \a spell hands the bot damage that fells it is
+    /// blocked too (`RedirectFells`).
+    std::optional<bool> ExternalOrderGate(Player* bot, Unit* target, uint32 spell);
+    /// Whether \a info, a redirect that saves \a member \a savedPct of its health, hands \a caster more than it outlives (`BotExternalPlan::CasterFalls`).
+    bool RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct) const;
     /// The accepted, unfired external order \a bot holds: its spell and the member (0 and null: none).
     std::pair<uint32, Unit*> AssignedExternal(Player* bot) const;
     /// The spell of the group cooldown order \a bot holds, accepted and not fired (0: none): `assigned_group_cooldown_spell`.

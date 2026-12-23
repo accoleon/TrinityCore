@@ -51,6 +51,7 @@ namespace BotBattleResRules
         uint32 Living = 0;
         bool TankLives = false;
         bool KeyMemberLow = false;      // a living tank or healer is below `KEY_LOW_PCT`
+        bool KeyMemberDead = false;     // another dead member is a tank or healer
         float RunBackSec = -1.0f;       // the dead member's way back from the entrance (< 0: not known)
         float FightLeftSec = -1.0f;     // until the creatures of the fight are dead at the party's damage now (< 0: not known)
     };
@@ -80,6 +81,9 @@ namespace BotBattleResRules
             return Call::Keep;
         if (d.Charges > 1)
             return Call::Raise;
+        // The last charge is the dead tank's or healer's, also while its corpse cannot be raised yet.
+        if (d.KeyMemberDead)
+            return Call::Keep;
         if (d.KeyMemberLow)
             return Call::Wait;
         if (d.Encounter || (d.NextChargeMs && d.NextChargeMs <= NEXT_CHARGE_NEAR_MS))

@@ -23,6 +23,7 @@
 #include "BotBattleResRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <algorithm>
 #include <map>
 #include <set>
 #include <string>
@@ -69,6 +70,7 @@ namespace BotBattleResPlan
         uint32 ReadyInMs = 0;           // 0: ready now
         uint32 CastMs = 0;              // the spell's cast time (0: cast at once)
         bool Casting = false;           // it casts a resurrection now
+        bool InHazard = false;          // it stands in a lasting hazard (a harmful liquid, a ground effect): the raised member stands up there
         std::vector<ObjectGuid> InReach;    // the dead members its battle res reaches now (range and line of sight)
     };
 
@@ -80,7 +82,6 @@ namespace BotBattleResPlan
         ObjectGuid Party;
         MemberRole Role = MemberRole::Damage;
         uint32 DiedMs = 0;
-        bool InHazard = false;          // the corpse lies in a lasting hazard (a harmful liquid, a ground effect)
         bool Requested = false;         // a resurrect request is pending on it
         bool Needed = true;             // a battle res is planned for it (the party has a battle res window open)
         BotBattleResRules::Call Call = BotBattleResRules::Call::Raise;  // whether this death gets a charge
@@ -110,7 +111,7 @@ namespace BotBattleResPlan
         uint32 KeepMs = 120000;         // a closed record stays this long
     };
 
-    /// A need the plan held back, and why: the hazard, no charge, or what keeps the raiser nearest to casting from it (`Range` with one
+    /// A need the plan held back, and why: no charge, or what keeps the raiser nearest to casting from it (`Hazard` with one that reaches it, `Range` with one
     /// ready and able, `Busy`, `Stunned`, `Cooldown`, `NotKnown` with none).
     struct Held
     {
@@ -244,6 +245,17 @@ namespace BotDefensivePlan
         bool First = false;             // the pull's first raid window, met at full health
         bool Shielded = false;          // a raid window that a shield on every member is planned for: a defensive of its own is worth less there
     };
+
+    /// A cast drawn at random members is planned for by each of them from this chance on that it is one of them: under it the defensive kept for
+    /// it would mostly be kept for nothing.
+    constexpr float LEAST_DRAWN_CHANCE = 0.5f;
+
+    /// The chance that a cast at \a targets different members of \a alive draws one of them; 0 under `LEAST_DRAWN_CHANCE`.
+    inline float DrawnChance(uint32 targets, uint32 alive)
+    {
+        float const chance = alive ? std::min(1.0f, float(targets) / float(alive)) : 0.0f;
+        return chance >= LEAST_DRAWN_CHANCE ? chance : 0.0f;
+    }
 
     /// One use of the member's own defensives in its whole-fight plan.
     struct FightUse

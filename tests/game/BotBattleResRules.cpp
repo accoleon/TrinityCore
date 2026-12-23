@@ -49,6 +49,14 @@ TEST_CASE("Battle res rules: a damage dealer waits, and leaves the last charge w
     CHECK(CallOf(death) == Call::Wait);
     death.Charges = 2;
     CHECK(CallOf(death) == Call::Raise);
+    // the healer lies in a hazard: the last charge stays for it, a second one does not wait
+    death = DamageDealer();
+    death.Encounter = true;
+    CHECK(CallOf(death) == Call::Raise);
+    death.KeyMemberDead = true;
+    CHECK(CallOf(death) == Call::Keep);
+    death.Charges = 2;
+    CHECK(CallOf(death) == Call::Raise);
     death = DamageDealer();
     death.RunBackSec = 20.0f;
     CHECK(CallOf(death) == Call::Keep);

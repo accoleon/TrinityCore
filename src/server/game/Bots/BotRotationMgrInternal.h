@@ -349,6 +349,9 @@ namespace BotRotationDetail
     /// The damage of \a span's window on \a member, with the reductions that stand over its hits.
     float SpanDamageOn(Unit* member, BotCooldownBoard::UpcomingSpan const& span, uint32 nowMs);
 
+    /// What the absorbs on \a member still take off hits of \a schoolMask.
+    float StandingAbsorb(Unit const* member, uint32 schoolMask);
+
     /// \a member's whole-fight plan of \a defensives over its party's raid damage windows (\a raid) and throw windows whose whole
     /// damage would take \a member's whole health (`BotDefensivePlan::PlanFight`).
     std::vector<BotDefensivePlan::FightUse> FightPlanOf(Player* member, std::vector<BotCooldownBoard::ThrowWindow> const& windows,
@@ -378,6 +381,9 @@ namespace BotRotationDetail
     uint32 ConeLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member, int32 smartTarget, ObjectGuid unitTarget);
     /// The same for a circle around \a caster itself, 0 when any of its damage lands otherwise.
     uint32 CasterCircleLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member);
+    /// The same for a cast still to come whose circle lies on the ground at \a caster's victim, 0 for the victim itself and when any of its damage
+    /// lands otherwise.
+    uint32 VictimCircleLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member);
     /// The same for an announced impact of the spell (`BotHazard::NotePendingImpact`) that is not meant to strike \a member.
     uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member);
     /// Whether the kick plan of \a caster's instance found no kicker for \a cast, which is in progress (`BotKickBoard::UnkickedCasts`).

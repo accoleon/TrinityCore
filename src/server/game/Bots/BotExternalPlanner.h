@@ -237,7 +237,8 @@ namespace BotExternalPlan
     };
 
     /// Whether damage redirected to a caster at \a healthPct, projected at \a lowestPct without it, takes it below \a floorPct. A redirect that would
-    /// leave it under \a endPct ends without the damage. One that falls either way has no more to lose.
+    /// leave it under \a endPct ends without the damage. A caster its own hit already takes below the floor falls too: its defensive and its health are
+    /// what that hit is met with.
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
 
     /// One raid damage window still to come, and the members nothing of their own answers in it.

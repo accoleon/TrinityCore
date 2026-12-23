@@ -654,6 +654,8 @@ namespace
                     target.LeaveMs = ImpactLeaveMs(enemy, info, member);
                 if (!target.LeaveMs)
                     target.LeaveMs = CasterCircleLeaveMs(enemy, info, member);
+                if (!target.LeaveMs && !spell && smartTarget == PT_VICTIM)
+                    target.LeaveMs = VictimCircleLeaveMs(enemy, info, member);
                 WorldLocation const* const dest = spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
                 target.LaunchMs = landMs;
                 target.ImpactMs = landMs + SpellHitDelayMs(enemy, info, member, dest);
@@ -1053,6 +1055,8 @@ namespace
                 projection.Healing += amount;
                 projection.Parts.push_back(std::move(part));
             };
+            float measuredPerMs = 0.0f;
+            bool healed = false;            // a healer reaches the member
             std::vector<ObjectGuid> healersCounted;
             auto const countHealer = [&](Player* healer)
             {
@@ -1128,10 +1132,12 @@ namespace
             {
                 if (!sBotRotationMgr->IsPartyHealer(healer) || !canHeal(healer, member))
                     continue;
+                healed = true;
                 uint64 amount = 0;
                 if (!sBotTimeline->MeasuredHealing(healer->GetGUID(), member->GetGUID(), now, windowMs, amount))
                     continue;
                 float const perMs = float(amount) / float(windowMs);
+                measuredPerMs += perMs;
                 constexpr uint32 STEP_MS = 250;
                 // From the land time of the healer's own cast in progress (0 when it is not casting).
                 auto const landItr = healerLandMs.find(healer->GetGUID());
@@ -1141,8 +1147,29 @@ namespace
                 addPart("measured", healer->GetName(), 0, "", perMs * float(survivalMs > fromMs ? survivalMs - fromMs : 0), fromMs, 1);
                 countHealer(healer);
             }
+            // (d) what the healers add between two hits of one cast, landed with the later one
+            if (healed)
+            {
+                std::map<std::pair<ObjectGuid, uint32>, std::set<uint32>> hits;
+                for (Ev const& ev : events)
+                    if (ev.Kind == 0 && ev.Entry >= 0 && ev.Ms)
+                        if (TL::Entry const& entry = list->Entries[uint32(ev.Entry)]; entry.SpellId)
+                            hits[{ entry.Caster, entry.SpellId }].insert(ev.Ms);
+                float between = 0.0f;
+                std::set<uint32> healedAt;
+                for (auto const& [cast, times] : hits)
+                    for (auto later = std::next(times.begin()); later != times.end(); ++later)
+                        if (float const amount = BotHealProjectMath::HealBetweenHits(float(projection.MaxHealth), *later - *std::prev(later), measuredPerMs);
+                            amount > 0.0f && healedAt.insert(*later).second)
+                        {
+                            events.push_back({ *later - 1, 1, amount, -1, 0 });
+                            between += amount;
+                        }
+                if (between > 0.0f)
+                    addPart("between", "", 0, "", between, *healedAt.begin(), uint32(healedAt.size()));
+            }
             projection.Healers = uint32(healersCounted.size());
-            for (char const* kind : { "cast", "hot", "shield", "measured" })
+            for (char const* kind : { "cast", "hot", "shield", "measured", "between" })
                 for (TL::HealPart const& part : projection.Parts)
                     if (std::string_view(part.Kind) == kind)
                     {

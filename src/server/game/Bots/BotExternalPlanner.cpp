@@ -385,7 +385,7 @@ namespace BotExternalPlan
 
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct)
     {
-        return healthPct - handedPct >= endPct && lowestPct >= floorPct && lowestPct - handedPct < floorPct;
+        return handedPct > 0.0f && healthPct - handedPct >= endPct && lowestPct - handedPct < floorPct;
     }
 
     Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config)

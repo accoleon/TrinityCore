@@ -165,8 +165,6 @@ namespace BotBattleResPlan
                 _board.SetState(order, OrderState::Cancelled, Reason::TargetGone, now);
             else if (dead->Call == BotBattleResRules::Call::Lost)
                 _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
-            else if (dead->InHazard)
-                _board.SetState(order, OrderState::Cancelled, Reason::Hazard, now);
         }
 
         _board.EraseIf([&](Order const& order)
@@ -253,11 +251,6 @@ namespace BotBattleResPlan
                 hold(Reason::None);
                 continue;
             }
-            if (need->InHazard)
-            {
-                hold(Reason::Hazard);
-                continue;
-            }
             if (!available)
             {
                 hold(Reason::NoCharge);
@@ -281,7 +274,7 @@ namespace BotBattleResPlan
 
             std::vector<Agent const*> candidates;
             // What keeps the raiser that is nearest to casting from it.
-            constexpr Reason NEAREST[] = { Reason::Range, Reason::Busy, Reason::Stunned, Reason::Cooldown, Reason::NotKnown };
+            constexpr Reason NEAREST[] = { Reason::Hazard, Reason::Range, Reason::Busy, Reason::Stunned, Reason::Cooldown, Reason::NotKnown };
             std::size_t nearest = std::size(NEAREST) - 1;
             for (Agent const& agent : snapshot.Agents)
             {
@@ -290,7 +283,8 @@ namespace BotBattleResPlan
                 bool const reaches = std::find(agent.InReach.begin(), agent.InReach.end(), need->Guid) != agent.InReach.end();
                 Reason const keeps = agent.ReadyInMs ? Reason::Cooldown : !agent.CanAct ? Reason::Stunned
                     : busy.count(agent.Bot) || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::BattleRes) ? Reason::Busy
-                    : !reaches ? Reason::Range : failed.count(agent.Bot) ? Reason::Busy : Reason::None;
+                    : !reaches ? Reason::Range : failed.count(agent.Bot) ? Reason::Busy
+                    : agent.InHazard ? Reason::Hazard : Reason::None;
                 if (keeps == Reason::None)
                     candidates.push_back(&agent);
                 else

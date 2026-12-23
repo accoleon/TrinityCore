@@ -281,6 +281,8 @@ TEST_CASE("Blessing of Sacrifice ends where a redirected hit would take the pala
     CHECK(CasterFalls(60.0f, 35.0f, 30.0f, 20.0f, FloorPct));           // 30 % left of the hit, then the paladin's own damage kills
     CHECK_FALSE(CasterFalls(100.0f, 90.0f, 30.0f, 20.0f, FloorPct));
     CHECK_FALSE(CasterFalls(40.0f, 35.0f, 30.0f, 20.0f, FloorPct));     // the blessing ends without the damage
+    CHECK(CasterFalls(100.0f, -17.0f, 25.0f, 20.0f, FloorPct));         // marked itself: it keeps its health for its own hit
+    CHECK_FALSE(CasterFalls(100.0f, -17.0f, 0.0f, 20.0f, FloorPct));    // one that hands it nothing costs it nothing
 }
 
 TEST_CASE("Timeline claims: an immunity does not take a hit that ignores immunities, a full heal starts from full", "[botexternal]")

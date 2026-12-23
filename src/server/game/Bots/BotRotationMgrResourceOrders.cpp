@@ -25,6 +25,7 @@
 #include "BotGatherCapacity.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
+#include "BotHealProjectMath.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotLustOrders.h"
@@ -60,7 +61,7 @@ using namespace BotRotationDetail;
 
 namespace
 {
-    /// The reach a lasting ground hazard is searched round a corpse.
+    /// The reach a lasting ground hazard is searched round a raiser.
     constexpr float BOT_BATTLE_RES_HAZARD_SEARCH_YD = 15.0f;
     /// A tank above this health leaves a declared hit of this much of its maximum health to the short mitigation its rotation casts for it.
     constexpr float BOT_DEFENSIVE_ANSWERED_HEALTH_PCT = 40.0f;
@@ -83,28 +84,29 @@ namespace
             && !player->HasAuraType(SPELL_AURA_MOD_SILENCE) && !player->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE);
     }
 
-    /// Whether \a dead's corpse lies in a lasting hazard: a harmful liquid, or a ground effect (an area trigger, a persistent
-    /// area, a creature's harmful aura) it lies inside. A cast in progress, a front arc, a moving wave and an announced impact
-    /// pass; the member raised there would not die again at once from them.
-    /// \a spell receives the hazard's spell (the liquid's spell for a liquid).
-    bool CorpseInHazard(Player* dead, uint32& spell)
+    /// Whether \a raiser stands in a lasting hazard: a harmful liquid, or a ground effect (an area trigger, a persistent area, a
+    /// creature's harmful aura or reach) it is inside. The member it raises stands up where it stands (`Player::SetResurrectRequestData`),
+    /// so what lies round the corpse does not matter. A cast in progress, a front arc, a moving wave and an announced impact pass; the
+    /// member raised there would not die again at once from them.
+    /// \a spell receives the hazard's spell (the liquid's spell for a liquid), \a entry the creature of a reach.
+    bool RaiserInHazard(Player* raiser, uint32& spell, uint32& entry)
     {
         spell = 0;
-        if (!dead->GetMap())
-            return false;
-        BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(dead, dead->GetPositionX(), dead->GetPositionY(), dead->GetPositionZ());
+        entry = 0;
+        BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(raiser, raiser->GetPositionX(), raiser->GetPositionY(), raiser->GetPositionZ());
         if (liquid.Contact && liquid.Harmful)
         {
             spell = liquid.SpellId;
             return true;
         }
-        for (BotHazard::Hazard const& hazard : BotHazard::Collect(dead, BOT_BATTLE_RES_HAZARD_SEARCH_YD))
+        for (BotHazard::Hazard const& hazard : BotHazard::Collect(raiser, BOT_BATTLE_RES_HAZARD_SEARCH_YD))
         {
             if (hazard.Frontal || hazard.Moving || hazard.LandsAtMs || hazard.TriggerSpellId || !hazard.Inside)
                 continue;
-            if (BotHazard::GetHazardDistance(dead, hazard) <= hazard.Radius)
+            if (BotHazard::GetHazardDistance(raiser, hazard) <= hazard.Radius)
             {
                 spell = hazard.AuraTriggerSpellId ? hazard.AuraTriggerSpellId : hazard.SpellId;
+                entry = hazard.ReachEntry;
                 return true;
             }
         }
@@ -221,7 +223,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     snapshot.Encounter = encounter;
     snapshot.Charges = script ? script->GetCombatResurrectionCharges() : 0;
 
-    std::map<ObjectGuid, uint32> hazardSpells;
+    std::map<ObjectGuid, std::pair<uint32, uint32>> raiserHazards;     // by party: the spell and the creature entry a raiser stands in
     std::map<ObjectGuid, BotBattleResRules::Death> deaths;
     if (enabled)
     {
@@ -260,10 +262,6 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 entry.DiedMs = since != lane.Own().DeadSince.end() ? since->second : now;
                 entry.Requested = member->IsResurrectRequested();
                 entry.Needed = window;
-                uint32 hazardSpell = 0;
-                entry.InHazard = window && CorpseInHazard(member, hazardSpell);
-                if (entry.InHazard)
-                    hazardSpells[entry.Guid] = hazardSpell;
                 BotBattleResRules::Death death;
                 death.Who = entry.Role == BotOrder::MemberRole::Tank ? BotBattleResRules::Role::Tank
                     : entry.Role == BotOrder::MemberRole::Healer ? BotBattleResRules::Role::Healer : BotBattleResRules::Role::Damage;
@@ -273,10 +271,13 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 death.Members = uint32(members.size());
                 for (Player const* const other : members)
                 {
-                    if (!other->IsAlive())
-                        continue;
-                    ++death.Living;
                     BotOrder::MemberRole const role = RoleOf(other);
+                    if (!other->IsAlive())
+                    {
+                        death.KeyMemberDead = death.KeyMemberDead || (other != member && role != BotOrder::MemberRole::Damage);
+                        continue;
+                    }
+                    ++death.Living;
                     death.TankLives = death.TankLives || role == BotOrder::MemberRole::Tank;
                     death.KeyMemberLow = death.KeyMemberLow || (role != BotOrder::MemberRole::Damage && other->GetHealthPct() < BotBattleResRules::KEY_LOW_PCT);
                 }
@@ -310,6 +311,11 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 agent.CastMs = uint32(std::max<int32>(0, info->CalcCastTime()));
                 Spell const* const casting = member->GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 agent.Casting = casting && casting->m_spellInfo && casting->m_spellInfo->Id == spells.BattleRes;
+                uint32 hazardSpell = 0;
+                uint32 hazardEntry = 0;
+                agent.InHazard = window && RaiserInHazard(member, hazardSpell, hazardEntry);
+                if (agent.InHazard)
+                    raiserHazards[groupGuid] = { hazardSpell, hazardEntry };
                 float const range = ResurrectRange(member, true);
                 for (Player* const corpse : dead)
                     if (member->IsWithinDistInMap(corpse, range) && member->IsWithinLOSInMap(corpse))
@@ -350,7 +356,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
             .Real("fight_left_s", deaths[hold.Target].FightLeftSec).UInt("living", deaths[hold.Target].Living).Bool("tank_lives", deaths[hold.Target].TankLives)
             .UInt("charges", snapshot.Charges).UInt("in_flight", lane.InFlight(snapshot))
             .Int("dead_for_ms", BotOrder::Diff(now, hold.DiedMs)).UInt("dead", uint32(snapshot.Dead.size()))
-            .UInt("hazard_spell", hazardSpells.count(hold.Target) ? hazardSpells[hold.Target] : 0).Emit();
+            .UInt("hazard_spell", raiserHazards[hold.Party].first).UInt("hazard_entry", raiserHazards[hold.Party].second).Emit();
     }
 }
 
@@ -549,6 +555,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
             std::vector<BotCooldownBoard::ThrowWindow> throws;
             if (auto const found = controller.CooldownBoard().ThrowWindows.find(groupGuid); found != controller.CooldownBoard().ThrowWindows.end())
                 throws = found->second;
+            std::vector<BotCooldownBoard::ThrowWindow> const windows = controller.CooldownBoard().FightWindows(groupGuid);
             std::vector<BotCooldownBoard::UpcomingSpan> turns;
             if (auto const found = controller.CooldownBoard().RaidTurns.find(groupGuid); found != controller.CooldownBoard().RaidTurns.end())
                 turns = found->second;
@@ -581,7 +588,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
 
                     // The raid damage windows and the bursts of throws at random members its whole-fight plan gives a defensive.
                     if (!sBotLfgMgr->IsPartyTank(player))
-                        member.Fight = FightPlanOf(player, throws, turns, member.Defensives, now);
+                        member.Fight = FightPlanOf(player, windows, turns, member.Defensives, now);
                     for (BotDefensivePlan::FightUse const& use : member.Fight)
                         for (BotCooldownBoard::ThrowWindow const& window : throws)
                             if (window.Burst.StartMs == use.StartMs && BotOrder::Diff(use.StartMs, now) <= int64(sBotTimeline->HorizonMs()))
@@ -642,7 +649,9 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                         int64 const inMs = BotOrder::Diff(span.LandMs, now);
                         if (inMs <= 0 || inMs > int64(sBotTimeline->HorizonMs()))
                             continue;
-                        float const after = std::min(maxHealth, float(player->GetHealth()) + healPerSec * float(inMs) / 1000.0f) - SpanDamageOn(player, span, now);
+                        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell, map->GetDifficultyID());
+                        float const after = BotHealProjectMath::AfterWindow(float(player->GetHealth()), maxHealth, healPerSec, uint32(inMs),
+                            StandingAbsorb(player, hit ? hit->GetSchoolMask() : uint32(SPELL_SCHOOL_MASK_ALL)), SpanDamageOn(player, span, now), span.HitsMs);
                         if (after >= floor)
                             continue;
                         auto const use = std::find_if(member.Fight.begin(), member.Fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == span.LandMs; });

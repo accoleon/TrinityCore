@@ -209,9 +209,7 @@ namespace
         auto const turns = board.RaidTurns.find(party);
         if (turns == board.RaidTurns.end() || turns->second.empty())
             return out;
-        std::vector<BotCooldownBoard::ThrowWindow> throws;
-        if (auto const found = board.ThrowWindows.find(party); found != board.ThrowWindows.end())
-            throws = found->second;
+        std::vector<BotCooldownBoard::ThrowWindow> const throws = board.FightWindows(party);
         std::vector<BotCooldownBoard::UpcomingSpan const*> spans;
         for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
         {
@@ -348,6 +346,22 @@ namespace BotRotationDetail
     }
 }
 
+bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct) const
+{
+    // What a redirect takes off the member goes to its caster, unless that is immune or would fall below the health the spell names (its
+    // dummy effect), where the redirect ends without it.
+    if (caster == member || !info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return false;
+    float endPct = 0.0f;
+    for (SpellEffectInfo const& part : info->GetEffects())
+        if (part.IsEffect(SPELL_EFFECT_DUMMY))
+            endPct = float(part.CalcValue(caster));
+    BotTimeline::View const own = TimelineViewOf(caster);
+    float const ownPct = own.Present ? own.StayingLowestPct : caster->GetHealthPct();
+    float const handedPct = std::max(0.0f, savedPct) * float(member->GetMaxHealth()) / float(std::max<uint64>(1, caster->GetMaxHealth()));
+    return BotExternalPlan::CasterFalls(caster->GetHealthPct(), ownPct, handedPct, endPct, float(sBotTimeline->DeadlyFloorPct()));
+}
+
 void BotRotationMgr::WeighAnswers(Player* player, BotTimeline::View const& view, uint32 nowMs, std::vector<BotExternalPlan::Agent>& agents,
     BotExternalPlan::Member& member) const
 {
@@ -384,20 +398,7 @@ void BotRotationMgr::WeighAnswers(Player* player, BotTimeline::View const& view,
             effect.Target = member.Guid;
             effect.AfterPct = after.StayingLowestPct;
             effect.Answers = !after.DeadlyStaying;
-            // What a redirect takes off the member goes to its caster, unless that is immune or would fall below the health the spell names (its
-            // dummy effect), where the redirect ends without it.
-            if (caster != player && info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT) && !caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
-            {
-                float endPct = 0.0f;
-                for (SpellEffectInfo const& part : info->GetEffects())
-                    if (part.IsEffect(SPELL_EFFECT_DUMMY))
-                        endPct = float(part.CalcValue(caster));
-                BotTimeline::View const own = TimelineViewOf(caster);
-                float const ownPct = own.Present ? own.StayingLowestPct : caster->GetHealthPct();
-                float const handedPct = std::max(0.0f, after.StayingLowestPct - view.StayingLowestPct) * float(player->GetMaxHealth())
-                    / float(std::max<uint64>(1, caster->GetMaxHealth()));
-                effect.CasterFalls = BotExternalPlan::CasterFalls(caster->GetHealthPct(), ownPct, handedPct, endPct, floorPct);
-            }
+            effect.CasterFalls = RedirectFells(caster, player, info, after.StayingLowestPct - view.StayingLowestPct);
             external.Effects.push_back(effect);
         }
     }
@@ -653,7 +654,7 @@ void BotRotationMgr::RunExternalOrders(Player* bot)
         ai->SetExternalOrder(holdSpell);
 }
 
-std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target)
+std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target, uint32 spell)
 {
     if (!bot || !target || !target->IsPlayer())
         return std::nullopt;
@@ -688,6 +689,14 @@ std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target)
     board.Ask(party, target->GetGUID(), bot->GetGUID(), now);
     if (BotExternalPlan::Order const* const open = board.OpenOrderOn(target->GetGUID(), now, config.OutcomeMs))
         return !(open->Bot == bot->GetGUID() && open->Why != BotExternalPlan::Reason::Own && BotExternalPlan::IsUnfired(open->State));
+    // The row's own cast weighs what a redirect hands the bot as the planner does.
+    if (SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr; info && info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT))
+    {
+        BotTimeline::View const view = TimelineViewOf(member);
+        BotTimeline::View after;
+        if (view.Present && ProtectionEffect(bot, member, info, 0, after) && RedirectFells(bot, member, info, after.StayingLowestPct - view.StayingLowestPct))
+            return true;
+    }
     if (BotExternalPlan::Need const* const need = board.NeedOf(target->GetGUID()))
     {
         // The planner leaves the need to something else for now.

@@ -142,6 +142,25 @@ namespace BotHealProjectMath
         return off <= coneRad / 2.0f;
     }
 
+    /// The least share of its maximum health a hurt member is healed a second by a healer that reaches it.
+    constexpr float HURT_HEAL_SHARE = 0.08f;
+    /// Hits of one cast at most this far apart leave the healer's rotation no choice but the members they hurt.
+    constexpr uint32 HITS_TOGETHER_MS = 2000;
+
+    /// The healing a member receives in the \a gapMs between two hits of one cast, beside the \a measuredPerMs it was healed for before the
+    /// first: a member at full health was healed for nothing, which says nothing of the healing once the first hit landed.
+    inline float HealBetweenHits(float maxHealth, uint32 gapMs, float measuredPerMs)
+    {
+        return gapMs > HITS_TOGETHER_MS ? 0.0f : std::max(0.0f, maxHealth * HURT_HEAL_SHARE / 1000.0f - measuredPerMs) * float(gapMs);
+    }
+
+    /// The health a member at \a health of \a maxHealth keeps after a window of \a damage that begins in \a inMs and lands its hits over \a hitsMs:
+    /// healed \a healPerSec until then, its \a absorb taken off the damage, and healed between the hits.
+    inline float AfterWindow(float health, float maxHealth, float healPerSec, uint32 inMs, float absorb, float damage, uint32 hitsMs)
+    {
+        return std::min(maxHealth, health + healPerSec * float(inMs) / 1000.0f) - std::max(0.0f, damage - absorb) + HealBetweenHits(maxHealth, hitsMs, 0.0f);
+    }
+
     /// The time a member needs before it walks out of a cast, and how far past the edge it goes.
     constexpr uint32 LEAVE_REACTION_MS = 500;
     constexpr float LEAVE_CLEAR_YD = 1.0f;

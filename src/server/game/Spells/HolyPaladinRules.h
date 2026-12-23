@@ -26,6 +26,13 @@ namespace HolyPaladinRules
     /// Holy Bulwark 432496 states its absorbs in tenths of a percent of the wielder's maximum health.
     constexpr double BulwarkShield(double maxHealth, double tenths) { return maxHealth * tenths / 1000.0; }
 
+    /// Holy Bulwark's absorb that still holds \a standing after \a tenths more of \a maxHealth: it grows to \a capPct percent of maximum health
+    /// and never loses what it holds.
+    constexpr double BulwarkGrown(double standing, double maxHealth, double tenths, double capPct)
+    {
+        return std::max(standing, std::min(standing + BulwarkShield(maxHealth, tenths), maxHealth * capPct / 100.0));
+    }
+
     /// The part of its health a unit misses, 0 to 1.
     constexpr double MissingHealth(double healthPct) { return std::clamp((100.0 - healthPct) / 100.0, 0.0, 1.0); }
 

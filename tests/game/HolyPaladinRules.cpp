@@ -26,6 +26,21 @@ TEST_CASE("Holy Bulwark's absorb is in tenths of a percent of maximum health", "
     REQUIRE(BulwarkShield(1000000, 0) == Catch::Approx(0));
 }
 
+TEST_CASE("Holy Bulwark's absorb grows with its ticks to its cap", "[HolyPaladin]")
+{
+    // a bearer of 964050 health: 165600 with the paladin's bonuses, three ticks later 223443
+    double held = 165600;
+    for (int tick = 0; tick < 3; ++tick)
+        held = BulwarkGrown(held, 964050, 20, 30);
+    REQUIRE(held == Catch::Approx(223443));
+    for (int tick = 0; tick < 7; ++tick)
+        held = BulwarkGrown(held, 964050, 20, 30);
+    REQUIRE(held == Catch::Approx(289215));
+    // one more bulwark keeps the cap, and a bearer whose maximum health fell keeps what it holds
+    REQUIRE(BulwarkGrown(held, 964050, 150, 30) == Catch::Approx(289215));
+    REQUIRE(BulwarkGrown(held, 500000, 20, 30) == Catch::Approx(289215));
+}
+
 TEST_CASE("Missing health runs from none to all", "[HolyPaladin]")
 {
     REQUIRE(MissingHealth(100) == Catch::Approx(0));

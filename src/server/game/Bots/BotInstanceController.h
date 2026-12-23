@@ -279,6 +279,11 @@ struct BotCooldownBoard
     /// Keyed by party: the last throw of a burst under way, no burst any more.
     std::map<ObjectGuid, std::vector<ThrowWindow>> LastThrows;                     // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, std::vector<ThrowWindow>> ThrowWindows;                   // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the single casts still to come whose hits the script draws most of the members for (`BotDefensivePlan::DrawnChance`), and
+    /// their later turns. The members' whole-fight plan keeps a defensive for them; it is ordered once the hit is known to be the member's.
+    std::map<ObjectGuid, std::vector<ThrowWindow>> DrawnWindows;                   // bot-state: owner BotCooldownBoard
+    /// The bursts and the drawn casts of \a party: the windows of its members' whole-fight plan beside the raid damage windows.
+    std::vector<ThrowWindow> FightWindows(ObjectGuid party) const;
     /// Keyed by party: the cooldowns against magic planned on those bursts (`BotDefensivePlan::PlanGuards`), and the ones whose order is out,
     /// each kept until its burst is over.
     struct GuardOrder

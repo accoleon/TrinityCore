@@ -140,21 +140,37 @@ TEST_CASE("Battle res orders: a pending request holds a charge", "[botbattleres]
     CHECK(f.Lane.InFlight(snapshot) == 1);
 }
 
-TEST_CASE("Battle res orders: a corpse in a lasting hazard waits", "[botbattleres]")
+TEST_CASE("Battle res orders: a raiser in a lasting hazard waits, and keeps the order it has", "[botbattleres]")
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
-    BotBattleResPlan::Dead tank = MakeDead(Tank, "Tank", MemberRole::Tank, Now - 500);
-    tank.InHazard = true;
-    snapshot.Dead = { tank, MakeDead(DpsA, "Dps", MemberRole::Damage, Now - 5000) };
+    snapshot.Agents = { Raiser(DkTank, "Blood", MemberRole::Tank, RaiseAlly, { Healer }) };
+    snapshot.Agents[0].InHazard = true;
+    snapshot.Dead = { MakeDead(Healer, "Heal", MemberRole::Healer, Now - 500) };
     f.Lane.Sweep(snapshot, f.Config);
     std::vector<BotBattleResPlan::Held> held;
-    std::vector<BotBattleResPlan::Order> orders = BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held);
-    REQUIRE(orders.size() == 1);
-    CHECK(orders[0].Target == DpsA);
+    CHECK(BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held).empty());
     REQUIRE(held.size() == 1);
-    CHECK(held[0].Target == Tank);
+    CHECK(held[0].Target == Healer);
     CHECK(held[0].Why == Reason::Hazard);
+
+    // Out of it the raiser is ordered, and a step back into it takes nothing back.
+    snapshot.NowMs = Now + 200;
+    snapshot.Agents[0].InHazard = false;
+    REQUIRE(Plan(f, snapshot).size() == 1);
+    uint64 const order = f.Orders.All().back().Id;
+    snapshot.NowMs = Now + 400;
+    snapshot.Agents[0].InHazard = true;
+    CHECK(Plan(f, snapshot).empty());
+    CHECK(f.Orders.All().back().Id == order);
+    CHECK(BotOrder::IsOpen(f.Orders.All().back().State));
+
+    // Another raiser that stands clear is asked instead.
+    ResFixture other;
+    snapshot.Agents.push_back(Raiser(DruidDps, "Balance", MemberRole::Damage, Rebirth, { Healer }));
+    std::vector<BotBattleResPlan::Order> const orders = Plan(other, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Bot == DruidDps);
 }
 
 TEST_CASE("Battle res orders: ack, refusal and reassignment; fire and outcome", "[botbattleres]")
@@ -556,6 +572,53 @@ TEST_CASE("Fight plan: periodic damage alone does not spend a planned defensive,
     CHECK_FALSE(keeps(41.0f, 0.0f, true, true));    // a hit to come kills it
     CHECK(keeps(60.0f, 0.0f, true, true));          // above half its health a projected hit alone does not
     CHECK(keeps(41.0f, 30.0f, true, true));         // outlived
+}
+
+TEST_CASE("Fight plan: a cast that draws most of the members keeps a defensive of each", "[botdefensive]")
+{
+    CHECK(BotDefensivePlan::DrawnChance(3, 5) == Catch::Approx(0.6f));
+    CHECK(BotDefensivePlan::DrawnChance(3, 2) == Catch::Approx(1.0f));
+    CHECK(BotDefensivePlan::DrawnChance(3, 20) == Catch::Approx(0.0f));
+    CHECK(BotDefensivePlan::DrawnChance(3, 0) == Catch::Approx(0.0f));
+
+    // Marks 25 and 40 s apart, cooldowns of 42 s and 210 s: the short one is back for every other mark, the long one takes one of the others,
+    // and neither is free for the hits on the whole party 11.5 s before a mark.
+    std::vector<BotDefensivePlan::BurstWindow> marks;
+    for (uint32 const atMs : { 9000, 34000, 74000, 99000, 139000, 164000, 204000, 229000 })
+        marks.push_back({ Now + atMs, Now + atMs, BotDefensivePlan::DrawnChance(3, 5) });
+    std::vector<BotDefensivePlan::Defensive> const own = { { Short, 0, 8000, 42000, 0, 0.2f }, { Long, 0, 8000, 210000, 0, 1.0f } };
+    auto const uses = BotDefensivePlan::PlanFight(marks, own, Now, 2000);
+    CHECK(std::count_if(uses.begin(), uses.end(), [](auto const& use) { return use.Spell == Short; }) == 4);
+    CHECK(std::count_if(uses.begin(), uses.end(), [](auto const& use) { return use.Spell == Long; }) == 1);
+    for (uint32 const hitMs : { 87000, 152000, 217000 })
+    {
+        std::vector<BotDefensivePlan::Defensive> ready = own;
+        std::vector<BotDefensivePlan::FightUse> const left = BotDefensivePlan::PlanFight(marks, ready, Now + hitMs, 2000);
+        CHECK(BotDefensivePlan::KeptForFight(Short, left, Now + hitMs, 2000));
+    }
+
+    // A shield on every member, 2 minutes of cooldown: it goes to the marks most members have nothing for, not to the hits on the whole party one
+    // member of four has nothing for.
+    std::vector<BotDefensivePlan::BurstWindow> open;
+    for (uint32 const hitMs : { 87000, 152000, 217000 })
+        open.push_back({ Now + hitMs, Now + hitMs + 2000, 0.25f });
+    for (uint32 const atMs : { 34000, 99000, 164000, 229000 })
+        open.push_back({ Now + atMs, Now + atMs, 0.75f * BotDefensivePlan::DrawnChance(3, 5) });
+    std::vector<uint32> shielded;
+    for (BotDefensivePlan::GuardUse const& use : BotDefensivePlan::PlanGuards(open, { { ObjectGuid::Create<HighGuid::Player>(1), { .Spell = 7, .RecoveryMs = 114500 } } }, Now, 2500))
+        shielded.push_back(use.Use.StartMs - Now);
+    std::sort(shielded.begin(), shielded.end());
+    CHECK(shielded == std::vector<uint32>{ 99000, 229000 });
+
+    // A mark every member is shielded at counts half: the long cooldown goes to one that is not.
+    std::vector<BotDefensivePlan::BurstWindow> half = marks;
+    half.back().Chance *= 0.5f;
+    half[1].Chance *= 0.5f;
+    std::vector<uint32> longAt;
+    for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight(half, own, Now, 2000))
+        if (use.Spell == Long)
+            longAt.push_back(use.StartMs - Now);
+    CHECK(longAt == std::vector<uint32>{ 164000 });
 }
 
 TEST_CASE("Fight plan: each defensive as often as the fight holds, the latest way to place it, one defensive a burst", "[botdefensive]")

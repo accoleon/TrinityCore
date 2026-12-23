@@ -222,3 +222,20 @@ TEST_CASE("A chained cast strikes the members its jumps reach", "[BotHealProject
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 2, 2, 10.0f) == 0.0f);
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, {}, 0, 2, 10.0f) == 0.0f);
 }
+
+TEST_CASE("Between two hits of one cast a member is healed, beside what it was healed for before the first", "[BotHealProjectMath]")
+{
+    CHECK(HealBetweenHits(1000000.0f, 1000, 0.0f) == Approx(80000.0f));
+    CHECK(HealBetweenHits(1000000.0f, 1000, 30.0f) == Approx(50000.0f));
+    CHECK(HealBetweenHits(1000000.0f, 1000, 200.0f) == Approx(0.0f));
+    CHECK(HealBetweenHits(1000000.0f, 5000, 0.0f) == Approx(0.0f));
+
+    // three hits of 35 % a second apart on a member behind a shield of 15 %: it keeps 26 %, and with no shield 11 %
+    CHECK(AfterWindow(1000000.0f, 1000000.0f, 0.0f, 1500, 150000.0f, 1050000.0f, 2000) == Approx(260000.0f));
+    CHECK(AfterWindow(1000000.0f, 1000000.0f, 0.0f, 1500, 0.0f, 1050000.0f, 2000) == Approx(110000.0f));
+    // one hit of 115 % kills through the same shield, and a window that lasts is no quick row of hits
+    CHECK(AfterWindow(1000000.0f, 1000000.0f, 0.0f, 1500, 100000.0f, 1150000.0f, 0) < 0.0f);
+    CHECK(AfterWindow(1000000.0f, 1000000.0f, 0.0f, 1500, 0.0f, 1050000.0f, 8000) < 0.0f);
+    // hurt when it begins, healed until then
+    CHECK(AfterWindow(500000.0f, 1000000.0f, 100000.0f, 2000, 0.0f, 300000.0f, 0) == Approx(400000.0f));
+}

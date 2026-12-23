@@ -354,6 +354,25 @@ namespace BotRotationDetail
         return BotHealProjectMath::CircleLeaveMs(member->GetExactDist2d(caster), radius, member->GetSpeed(MOVE_RUN));
     }
 
+    uint32 VictimCircleLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member)
+    {
+        Unit const* const victim = caster->GetVictim();
+        if (!victim || victim == member || info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE)
+            || member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return 0;
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!CarriesDamage(effect))
+                continue;
+            if (effect.TargetA.GetTarget() == TARGET_DEST_CASTER || effect.TargetB.GetReferenceType() != TARGET_REFERENCE_TYPE_DEST
+                || effect.TargetB.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA)
+                return 0;
+            radius = std::max(radius, effect.CalcRadius(caster, SpellTargetIndex::TargetB).Max);
+        }
+        return BotHealProjectMath::CircleLeaveMs(member->GetExactDist2d(victim), radius, member->GetSpeed(MOVE_RUN));
+    }
+
     uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member)
     {
         if (member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))

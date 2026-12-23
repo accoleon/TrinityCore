@@ -2727,7 +2727,7 @@ namespace BotRotationDsl
                     return Value::Num(unit ? TimelineGate(gate, unit) : 0);
                 case G_ElemExternalClaimed:
                     if (unit && ctx.Bot)
-                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(ctx.Bot, unit))
+                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(ctx.Bot, unit, ctx.StepSpell))
                             return Value::Num(*blocked ? 1 : 0);
                     return Value::Num(unit ? TimelineGate(gate, unit) : 0);
                 case G_ElemDistance:
@@ -3478,7 +3478,7 @@ namespace BotRotationDsl
                 }
                 case G_TargetExternalClaimed:
                     if (stepTarget)
-                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, stepTarget))
+                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, stepTarget, ctx.StepSpell))
                             return Value::Num(*blocked ? 1 : 0);
                     return Value::Num(stepTarget ? TimelineGate(G_ElemExternalClaimed, stepTarget) : 0);
                 case G_ElemDeadly:
@@ -3487,7 +3487,7 @@ namespace BotRotationDsl
                 {
                     Unit* const unit = element && element->Unit ? element->Unit : static_cast<Unit*>(bot);
                     if (gate == G_ElemExternalClaimed)
-                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, unit))
+                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, unit, ctx.StepSpell))
                             return Value::Num(*blocked ? 1 : 0);
                     return Value::Num(TimelineGate(gate, unit));
                 }

@@ -1,0 +1,128 @@
+===== ba 1 164
+146.2   aura remove 498
+147.1   cast 415091 -> Nalorakk
+147.3   aura remove 432496
+148.3   cast 275773 -> Nalorakk
+150.3   cast 415091 -> Nalorakk
+151.0 HIT Nalorakk 1297793 orig 303 lost 259 hp 77% abs 1245369:18609,432607:25976
+151.3   cast 85673 -> Gouglorba
+152.0 HIT Nalorakk 1297793 orig 358 lost 357 hp 68% abs 157128:1675
+152.3   aura apply 6940
+152.3   Holy rotation/external_cast {'spell': 6940, 'target': 'Gouglorba', 'target_guid': 118, 'line': 204, 'row': 'assigned', 'order_id': 1709, 'target_hp_pct': 100}
+153.0   aura remove 6940
+153.0 HIT Nalorakk 1297793 orig 355 lost 355 hp 61% abs 
+153.0 HIT Nalorakk 6940 orig 94 lost 94 hp 53% abs 
+153.1   Holy controller/defensive_hit {'member': 'Braevba', 'party': 5, 'caster_guid': 955, 'driver_spell': 1297792, 'projected_pct': -2.3, 'lowest_pct': 90.1, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(30946) 642:not_ready(93836)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5795, 'last_seen_before_land_ms': 2770}
+153.9   cast 19750 -> Gouglorba
+153.9   cast 6940 -> Gouglorba
+155.1   Holy controller/defensive_hit {'member': 'Braevba', 'party': 5, 'caster_guid': 955, 'driver_spell': 1297793, 'projected_pct': 8.9, 'lowest_pct': 45.0, 'died': False, 'covered': True, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(30745) 642:not_ready(93635)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5390, 'last_seen_before_land_ms': 4582}
+155.6   cast 85673 -> Braevba
+156.4   aura apply 432496
+157.9   cast 85673 -> Gelveinba
+159.1   cast 275773 -> Nalorakk
+160.2   Holy controller/defensive_hit {'member': 'Braevba', 'party': 5, 'caster_guid': 955, 'driver_spell': 1297797, 'projected_pct': -42.9, 'lowest_pct': 45.0, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(26077) 642:not_ready(88967)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5742, 'last_seen_before_land_ms': 4939}
+161.3   cast 415091 -> Nalorakk
+162.8   cast 275773 -> Nalorakk
+164.0 HIT Nalorakk 6940 orig 247 lost 247 hp 74% abs 432607:22639
+164.0   aura remove 432496
+164.0 HIT Nalorakk 1242887 orig 1068 lost 718 hp 0% abs 1277443:213601
+===== bb 1 164
+147.8   cast 275773 -> Nalorakk
+148.5   cast 415091 -> Nalorakk
+148.8   aura remove 432496
+149.5   aura apply 498
+149.5   Holy rotation/defensive_order {'spell': 498, 'order_id': 1649, 'land_in_ms': 1494, 'hp_pct': 100}
+150.3   cast 415091 -> Nalorakk
+151.0 HIT Nalorakk 1297793 orig 243 lost 183 hp 81% abs 1241866:19328,432607:22134,1245369:18557
+151.4   cast 275773 -> Nalorakk
+152.0 HIT Nalorakk 1297793 orig 282 lost 224 hp 76% abs 1277443:56443,157128:1598
+152.1   cast 85673 -> Gouglorbb
+152.9   cast 85673 -> Gouglorbb
+153.0 HIT Nalorakk 1297793 orig 282 lost 282 hp 70% abs 
+153.1   Holy controller/defensive_hit {'member': 'Braevbb', 'party': 6, 'caster_guid': 959, 'driver_spell': 1297792, 'projected_pct': -3.4, 'lowest_pct': 98.7, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': False, 'orders': 1, 'order_id': 1649, 'order_state': 'landed', 'spell': 498, 'fired_lead_ms': 1494, 'predicted_for_ms': 5982, 'last_seen_before_land_ms': 1504}
+155.2   Holy controller/defensive_hit {'member': 'Braevbb', 'party': 6, 'caster_guid': 959, 'driver_spell': 1297793, 'projected_pct': 2.5, 'lowest_pct': 78.8, 'died': False, 'covered': False, 'own_standing': True, 'no_defensive': False, 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5763, 'last_seen_before_land_ms': 3515}
+155.3   cast 85673 -> Gouglorbb
+157.5   aura remove 498
+159.1   cast 19750 -> Braevbb
+160.2   Holy controller/defensive_hit {'member': 'Braevbb', 'party': 6, 'caster_guid': 959, 'driver_spell': 1297797, 'projected_pct': -64.5, 'lowest_pct': 78.8, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(37563) 642:not_ready(75637)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5886, 'last_seen_before_land_ms': 5079}
+160.3   cast 19750 -> Kedrelbb
+160.3   cast 85673 -> Kedrelbb
+161.3   cast 275773 -> Nalorakk
+164.0 HIT Nalorakk 1242887 orig 1060 lost 966 hp 0% abs 
+===== bc 1 99
+81.6   cast 1241413 -> Nalorakk
+82.2   cast 415091 -> Nalorakk
+84.2   cast 1241413 -> Nalorakk
+84.5   aura apply 498
+84.5   Holy rotation/defensive_order {'spell': 498, 'order_id': 1705, 'land_in_ms': 1497, 'hp_pct': 100}
+84.6   aura remove 432496
+84.9   cast 415091 -> Nalorakk
+86.0 HIT Nalorakk 1297793 orig 273 lost 250 hp 73% abs 432607:22546
+87.0 HIT Nalorakk 1297793 orig 264 lost 211 hp 51% abs 1277443:52995
+87.3   Holy rotation/external_cast {'spell': 633, 'target': 'Gouglorbc', 'target_guid': 128, 'line': 209, 'row': 'assigned', 'order_id': 1706, 'target_hp_pct': 100}
+87.3   cast 1241413 -> Nalorakk
+87.6   cast 633 -> Gouglorbc
+88.0 HIT Nalorakk 1297793 orig 259 lost 207 hp 78% abs 1277443:51902
+88.0   Holy controller/defensive_hit {'member': 'Braevbc', 'party': 7, 'caster_guid': 1022, 'driver_spell': 1297792, 'projected_pct': 5.6, 'lowest_pct': 52.0, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': False, 'orders': 1, 'order_id': 1705, 'order_state': 'landed', 'spell': 498, 'fired_lead_ms': 1497, 'predicted_for_ms': 5848, 'last_seen_before_land_ms': 168}
+88.1   cast 85673 -> Braevbc
+89.2   cast 85673 -> Gouglorbc
+90.1   Holy controller/defensive_hit {'member': 'Braevbc', 'party': 7, 'caster_guid': 1022, 'driver_spell': 1297793, 'projected_pct': 8.4, 'lowest_pct': 52.0, 'died': False, 'covered': False, 'own_standing': True, 'no_defensive': False, 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5834, 'last_seen_before_land_ms': 2985}
+92.3   Holy controller/defensive_hit {'member': 'Braevbc', 'party': 7, 'caster_guid': 1022, 'driver_spell': 1297793, 'projected_pct': 7.8, 'lowest_pct': 52.0, 'died': False, 'covered': False, 'own_standing': True, 'no_defensive': False, 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 4894, 'last_seen_before_land_ms': 4090}
+92.5   aura remove 498
+93.5   cast 82326 -> Braevbc
+93.5   cast 275773 -> Nalorakk
+93.8   cast 415091 -> Nalorakk
+95.1   Holy controller/defensive_hit {'member': 'Braevbc', 'party': 7, 'caster_guid': 1022, 'driver_spell': 1297797, 'projected_pct': -60.7, 'lowest_pct': 52.0, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(37450) 642:not_ready(140949)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5777, 'last_seen_before_land_ms': 4969}
+96.1   cast 415091 -> Nalorakk
+97.3   cast 415091 -> Nalorakk
+99.0 HIT Nalorakk 1242887 orig 1016 lost 963 hp 0% abs 1241866:19271,1245369:18368
+===== bc 2 140
+124.5   cast 275773 -> Nalorakk
+126.4   cast 85673 -> Kedrelbc
+127.1 HIT Echo of Nalo 1243408 orig 421 lost 360 hp 62% abs 432607:22471,1241866:19328,1245369:19107
+127.7   cast 275773 -> Nalorakk
+130.9   cast 415091 -> Nalorakk
+133.5   cast 19750 -> Braevbc
+133.5   cast 275773 -> Nalorakk
+134.3   cast 85673 -> Kedrelbc
+135.5   cast 415091 -> Nalorakk
+137.3   aura apply 6940
+137.3   Holy rotation/external_cast {'spell': 6940, 'target': 'Gouglorbc', 'target_guid': 128, 'line': 210, 'row': 'reserve', 'order_id': 1814, 'target_hp_pct': 100}
+137.6   cast 6940 -> Gouglorbc
+138.3   cast 275773 -> Nalorakk
+139.7   aura apply 498
+139.7   Holy rotation/defensive_order {'spell': 498, 'order_id': 1815, 'land_in_ms': 560, 'hp_pct': 100}
+140.3   aura remove 6940
+140.3 HIT Nalorakk 6940 orig 208 lost 208 hp 78% abs 432607:22254
+140.3   aura remove 498
+140.3   aura remove 432496
+140.3 HIT Nalorakk 1242887 orig 875 lost 754 hp 0% abs 
+===== bd 1 164
+146.5   aura remove 498
+148.1   cast 82326 -> Gelveinbd
+148.7   cast 275773 -> Nalorakk
+149.7   cast 415091 -> Nalorakk
+150.8   cast 415091 -> Nalorakk
+151.0 HIT Nalorakk 1297793 orig 320 lost 112 hp 88% abs 432607:22085,1241866:19285,1245369:18557,414019:148316
+152.0   cast 85673 -> Gouglorbd
+152.0 HIT Nalorakk 1297793 orig 352 lost 330 hp 54% abs 432607:22085
+153.0 HIT Nalorakk 1297793 orig 286 lost 210 hp 72% abs 1277443:57277,1245369:18557
+153.1   Holy controller/defensive_hit {'member': 'Braevbd', 'party': 8, 'caster_guid': 1073, 'driver_spell': 1297792, 'projected_pct': -6.2, 'lowest_pct': 54.1, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(29539) 642:not_ready(78895)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5954, 'last_seen_before_land_ms': 65}
+154.6   cast 19750 -> Braevbd
+154.6   cast 85673 -> Gelveinbd
+155.2   Holy controller/defensive_hit {'member': 'Braevbd', 'party': 8, 'caster_guid': 1073, 'driver_spell': 1297793, 'projected_pct': -2.8, 'lowest_pct': 54.1, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(29539) 642:not_ready(78895)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 4312, 'last_seen_before_land_ms': 3079}
+155.2   aura remove 432496
+155.7   cast 275773 -> Nalorakk
+157.0   Holy controller/defensive_hit {'member': 'Braevbd', 'party': 8, 'caster_guid': 1073, 'driver_spell': 1297793, 'projected_pct': 9.0, 'lowest_pct': 54.1, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(28336) 642:kept', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 4788, 'last_seen_before_land_ms': 3786}
+157.6   cast 85673 -> Gelveinbd
+160.0   Holy controller/defensive_hit {'member': 'Braevbd', 'party': 8, 'caster_guid': 1073, 'driver_spell': 1297797, 'projected_pct': -51.4, 'lowest_pct': 54.1, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(26523) 642:not_ready(75879)', 'orders': 0, 'order_id': 0, 'spell': 0, 'fired_lead_ms': 0, 'predicted_for_ms': 5876, 'last_seen_before_land_ms': 5070}
+160.3   cast 19750 -> Kedrelbd
+161.0   cast 415091 -> Nalorakk
+162.5   cast 275773 -> Nalorakk
+163.2   aura apply 6940
+163.2   Holy rotation/external_cast {'spell': 6940, 'target': 'Gouglorbd', 'target_guid': 133, 'line': 204, 'row': 'assigned', 'order_id': 1807, 'target_hp_pct': 100}
+163.3   cast 85673 -> Braevbd
+163.5   cast 6940 -> Gouglorbd
+164.0   aura remove 6940
+164.0 HIT Nalorakk 6940 orig 231 lost 231 hp 76% abs 432607:22085
+164.0 HIT Nalorakk 1242887 orig 1065 lost 732 hp 0% abs 
