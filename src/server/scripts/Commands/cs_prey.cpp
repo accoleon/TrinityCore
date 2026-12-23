@@ -235,7 +235,8 @@ public:
                     break;
 
                 from = z - walker->GetCollisionHeight();
-                if (map->IsInWater(phase, sx, sy, z))
+                // the crystal is set on the highest surface within 5 yd above its height, so a place must be that surface
+                if (map->IsInWater(phase, sx, sy, z) || std::fabs(map->GetHeight(phase, sx, sy, z + 5.0f) - z) > 3.0f)
                     continue;
 
                 if (TryPlaces(walker, Position(sx, sy, z), values, FIRST_TRIES)[size_t(PlaceRefusal::None)] < FIRST_PASSES)

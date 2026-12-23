@@ -49,5 +49,5 @@ for (zone, difficulty, quest), (old, x, y, z, distance, indoors, passed) in sort
 
 with open(SQL, 'w') as f:
     f.write('-- Prey hunts: crystal points where the placement test of traps and Coalescing Anguish finds too little room\n'
-            '-- (fewer than 15 of 100 tries, water, or a height off the ground). Each moves to the nearest open place found on the\n'
+            '-- (fewer than 15 of 100 tries in an audit run, water, or a height off the ground). Each moves to the nearest open place found on the\n'
             '-- surface around it where at least 40 of 100 tries pass. All new places are estimates.\n' + '\n'.join(statements) + '\n')
