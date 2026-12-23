@@ -1,0 +1,14 @@
+# Attackable creature, run 4: id|guid|feature|type|payload
+3721|95|quest|staged|{"quest":42883,"verb":"complete","status":1}
+3731|95|cursor|staged|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":190,"step_order":122,"cleared_stop":false,"restage":false}
+3852|95|step|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":191,"zygor_step":122,"action":"kill","quest_id":42857,"objective":1,"npc_id":109045,"npc_name":"Wildeyed Undergrell","gameob
+4147|95|quest|objective|{"step":191,"quest":42857,"objective":284832,"objective_type":1,"object":138788,"from":0,"to":4,"required":5}
+4222|95|quest|objective|{"step":191,"quest":42857,"objective":284832,"objective_type":1,"object":138788,"from":4,"to":5,"required":5}
+4224|95|step|bound|{"step":191,"kind":"complete","guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","quest":42857,"objective":1,"action":"kill","group_first":190,"group_end":191}
+4272|95|quest|turned_in|{"step":199,"quest":42883,"quest_level":23,"to":"npc","entry":109631,"xp":3150,"reward_item":0}
+4281|95|quest|turned_in|{"step":201,"quest":42857,"quest_level":23,"to":"npc","entry":109631,"xp":3150,"reward_item":0}
+3578|96|cursor|staged|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":190,"step_order":122,"cleared_stop":false,"restage":false}
+3579|96|step|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":190,"zygor_step":122,"action":"kill","quest_id":42883,"objective":1,"npc_id":109045,"npc_name":"Wildeyed Undergrell","gameob
+3799|96|quest|objective|{"step":190,"quest":42857,"objective":284832,"objective_type":1,"object":138788,"from":4,"to":5,"required":5}
+3987|96|quest|objective|{"step":190,"quest":42883,"objective":284863,"objective_type":0,"object":109045,"from":7,"to":8,"required":8}
+3989|96|step|bound|{"step":190,"kind":"complete","guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","quest":42883,"objective":1,"action":"kill","group_first":190,"group_end":191}
