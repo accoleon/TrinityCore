@@ -1,6 +1,6 @@
 # the migrations ran through the updater
-db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_24_70_characters_prey_unlock_guide.sql','2026_12_24_71_characters_bot_guide_step_midnight_intro.sql')" == 2
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_70_world_quel_danas_intro_spawns.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_24_91_characters_prey_unlock_guide.sql','2026_12_24_92_characters_bot_guide_step_midnight_intro.sql')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_91_world_quel_danas_intro_spawns.sql'" == 1
 db "SELECT COUNT(*) FROM bot_guide_step WHERE source='native' AND guide LIKE 'Prey%Hunt Table'" == 104
 # no Horde guide sends to the image of Lady Liadrin in Stormwind
 db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND faction='Horde' AND quest_id IN (91281,88719) AND map_id=0 AND world_x < -8600" == 0
