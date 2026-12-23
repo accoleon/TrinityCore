@@ -1,0 +1,64 @@
+# updates row
+name	state	timestamp
+2026_12_24_83_world_valsharah_lunarwing_rider.sql	RELEASED	2026-12-23 18:26:57
+# DBErrors.log rows naming the changed entries (advisory, the rows load)
+3821:SmartAIMgr: Entry 91354 SourceType 0 Event 0 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 99008 (SpellId: 225082 effect: 0)
+3836:SmartAIMgr: Entry 93489 SourceType 0 Event 101 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 99008 (SpellId: 225082 effect: 0)
+# Server.log rider install and respawn (root logger at debug)
+19525:DEBUGVehicle::Reset (Entry: 91355, Vehicle-0-1-1220-0-91355-0000000C85, DBGuid: 99134298)
+19527:DEBUGVehicle (Vehicle-0-1-1220-0-91355-0000000C85, Entry 91355): installing accessory (Entry: 91354) on seat: 0
+19534:DEBUGUnit Thistleleaf Ruffian scheduling enter vehicle (entry: 91355, vehicleId: 4116, guid: Vehicle-0-1-1220-0-91355-0000000C85 on seat 0
+19536:DEBUGHandleSpellClick 91355 spell 46598: handled true
+86862:DEBUGUnit Thistleleaf Ruffian exit vehicle entry 91355 id 4116 guid Vehicle-0-1-1220-0-91355-0000000119 seat 0
+87486:DEBUGVehicle::Uninstall Entry: 91355, Vehicle-0-1-1220-0-91355-0000000119
+95602:DEBUGObject Creature-0-1-1220-0-93489-00000014CE enters grid[35, 44]
+95976:DEBUGObject Creature-0-1-1220-0-93489-00000014CF enters grid[35, 44]
+96681:DEBUGVehicle::Reset (Entry: 91355, Vehicle-0-1-1220-0-91355-00000014D0, DBGuid: 99136986)
+96683:DEBUGVehicle (Vehicle-0-1-1220-0-91355-00000014D0, Entry 91355): installing accessory (Entry: 91354) on seat: 0
+96690:DEBUGUnit Thistleleaf Ruffian scheduling enter vehicle (entry: 91355, vehicleId: 4116, guid: Vehicle-0-1-1220-0-91355-00000014D0 on seat 0
+96692:DEBUGHandleSpellClick 91355 spell 46598: handled true
+# bots-events: ruffian kills, objective rows, fight_end (id|local time|guid|type|payload)
+1740|10:29:30.074|95|done|{"spell":335467,"target":"Thistleleaf Ruffian","target_guid":"Creature-0-1-1220-0-91354-00000000B2","target_entry":91354,"amount":637,"kind":"periodic","killed":true,"crit":false}
+1743|10:29:30.163|95|objective|{"step":97,"quest":40221,"objective":280416,"objective_type":0,"object":99008,"from":0,"to":1,"required":8}
+1758|10:29:32.077|95|fight_end|{"ms":18984,"kills":4,"result":"evade","hp_from":100,"hp_to":90.82417297363281,"entry":91355}
+3967|10:36:01.014|97|done|{"spell":15407,"target":"Thistleleaf Ruffian","target_guid":"Creature-0-1-1220-0-91354-000000011A","target_entry":91354,"amount":411,"kind":"periodic","killed":true,"crit":false}
+3971|10:36:01.224|97|objective|{"step":97,"quest":40221,"objective":280416,"objective_type":0,"object":99008,"from":0,"to":1,"required":8}
+3987|10:36:03.019|97|fight_end|{"ms":14133,"kills":1,"result":"evade","hp_from":99.76931762695312,"hp_to":82.80220031738281,"entry":91355}
+4811|10:37:51.492|97|done|{"spell":15407,"target":"Thistleleaf Ruffian","target_guid":"Creature-0-1-1220-0-91354-0000000C86","target_entry":91354,"amount":407,"kind":"periodic","killed":true,"crit":false}
+4812|10:37:51.502|97|fight_end|{"ms":7532,"kills":1,"result":"won","hp_from":88.99267578125,"hp_to":91.70330047607422,"entry":91354}
+4815|10:37:51.703|97|objective|{"step":97,"quest":40221,"objective":280416,"objective_type":0,"object":99008,"from":1,"to":2,"required":8}
+# bots-events: gossip credits (id|local time|guid|bot x|bot y|npc guid|from|to)
+1692|10:29:28.042|96|1817.0|6556.4|Creature-0-1-1220-0-93489-0000000158|0|1
+1753|10:29:31.809|96|1811.5|6538.2|Creature-0-1-1220-0-93489-00000000BA|1|2
+2107|10:30:04.323|95|1816.5|6556.6|Creature-0-1-1220-0-93489-000000080B|1|2
+2125|10:30:08.107|95|1811.4|6538.0|Creature-0-1-1220-0-93489-000000080C|2|3
+2335|10:30:39.192|95|1816.7|6556.6|Creature-0-1-1220-0-93489-000000080D|3|4
+2343|10:30:46.263|95|1810.8|6538.2|Creature-0-1-1220-0-93489-000000080E|4|5
+2418|10:31:14.298|95|1816.8|6556.6|Creature-0-1-1220-0-93489-000000080F|5|6
+2445|10:31:21.410|95|1811.2|6538.0|Creature-0-1-1220-0-93489-0000000810|6|7
+2501|10:31:49.455|95|1816.5|6556.6|Creature-0-1-1220-0-93489-0000000811|7|8
+2527|10:31:59.086|96|1811.5|6538.0|Creature-0-1-1220-0-93489-0000000812|2|3
+2570|10:32:24.380|96|1816.6|6556.6|Creature-0-1-1220-0-93489-0000000A31|3|4
+2632|10:32:36.507|96|1810.9|6538.2|Creature-0-1-1220-0-93489-0000000A32|4|5
+2745|10:32:59.444|96|1816.7|6556.6|Creature-0-1-1220-0-93489-0000000C78|5|6
+2794|10:33:11.539|96|1811.0|6538.3|Creature-0-1-1220-0-93489-0000000C79|6|7
+2887|10:33:34.518|96|1816.6|6556.6|Creature-0-1-1220-0-93489-0000000C7A|7|8
+5228|10:38:22.648|97|1816.1|6557.0|Creature-0-1-1220-0-93489-0000000C7C|2|3
+5399|10:38:33.501|97|1810.4|6537.6|Creature-0-1-1220-0-93489-0000000C7B|3|4
+6761|10:40:25.217|97|1815.8|6557.3|Creature-0-1-1220-0-93489-00000014C1|4|5
+6794|10:40:29.767|97|1811.5|6538.3|Creature-0-1-1220-0-93489-00000014C2|5|6
+6896|10:40:59.801|97|1816.6|6556.6|Creature-0-1-1220-0-93489-00000014CE|6|7
+6912|10:41:06.901|97|1810.8|6538.1|Creature-0-1-1220-0-93489-00000014CF|7|8
+# bots-events: 8/8 and the next row
+2507|10:31:49.715|95|objectives_done|{"step":98,"quest":40221}
+2513|10:31:49.715|95|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":109,"zygor_step":66,"action":"turnin","quest_id":40221,"objective":-1,"npc_id":0,"npc_name":"Spread Your Lunarwings and Fly"
+2534|10:31:59.843|95|turned_in|{"step":109,"quest":40221,"quest_level":22,"to":"npc","entry":93600,"xp":3050,"reward_item":0}
+2897|10:33:34.769|96|objectives_done|{"step":98,"quest":40221}
+2903|10:33:34.769|96|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":109,"zygor_step":66,"action":"turnin","quest_id":40221,"objective":-1,"npc_id":0,"npc_name":"Spread Your Lunarwings and Fly"
+2962|10:33:44.851|96|turned_in|{"step":109,"quest":40221,"quest_level":22,"to":"npc","entry":93600,"xp":3050,"reward_item":0}
+6916|10:41:07.153|97|objectives_done|{"step":98,"quest":40221}
+6922|10:41:07.153|97|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":109,"zygor_step":66,"action":"turnin","quest_id":40221,"objective":-1,"npc_id":0,"npc_name":"Spread Your Lunarwings and Fly"
+6960|10:41:17.007|97|turned_in|{"step":109,"quest":40221,"quest_level":22,"to":"npc","entry":93600,"xp":3050,"reward_item":0}
+# melee taken from the Lunarwing, stop rows
+taken_from_91355|0
+step_kills_bot_or_bot_stopped|0
