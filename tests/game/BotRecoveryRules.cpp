@@ -506,6 +506,8 @@ TEST_CASE("BotRecoveryRules: a member that has begun its run-back is not stopped
     CHECK_FALSE(holds(170.1f, false));
     CHECK_FALSE(holds(169.9f, true));
     CHECK(holds(149.0f, true));
+}
+
 TEST_CASE("BotRecoveryRules: a party that is whole again in its fight goes on", "[bots][recovery]")
 {
     std::vector<MemberReady> party(5);

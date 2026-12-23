@@ -703,6 +703,8 @@ TEST_CASE("BotShelterPlan: the creature whose death ends the hazard is killed be
     REQUIRE(EndsBefore(7.0, 20000));
     REQUIRE_FALSE(EndsBefore(7.0, 7000));
     REQUIRE_FALSE(EndsBefore(-1.0, 20000));
+}
+
 TEST_CASE("BotShelterPlan: a fighting member's walk ends where its posture stops it", "[bots][shelter]")
 {
     // Nine tenths of a yard short of its spot: neither is done, so both walk it on.

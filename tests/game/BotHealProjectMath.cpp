@@ -193,6 +193,8 @@ TEST_CASE("The hits certain to land count whole, the others by how such forecast
     CHECK(ScaledHitsPct(80.0f, 60.0f, 1.5f) == Catch::Approx(90.0f));
     // the shields a tank holds may leave less than the certain part
     CHECK(ScaledHitsPct(30.0f, 60.0f, 0.2f) == Catch::Approx(30.0f));
+}
+
 TEST_CASE("A chained cast strikes the members its jumps reach", "[BotHealProjectMath]")
 {
     using BotHealProjectMath::ChainJumpShare;

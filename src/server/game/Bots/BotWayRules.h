@@ -62,7 +62,7 @@ namespace BotWayRules
     {
         static constexpr uint32 GAP_MS = 5000;
         static constexpr float MOVED_YD = 20.0f;
-        static constexpr uint32 STRANDED_MS = 12500;
+        static constexpr uint32 STRANDED_MS = 30000;
         uint32 SinceMs = 0;
         uint32 SeenMs = 0;
         float X = 0.0f, Y = 0.0f;
