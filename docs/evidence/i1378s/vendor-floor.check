@@ -1,0 +1,4 @@
+# The vendors stand on the floor of the room with the Hunt Table and sell their lists; no new line of either in DBErrors.log
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (8001378,8001379) AND ABS(position_z-25.2)<0.01" == 2
+db world "SELECT COUNT(*) FROM npc_vendor WHERE entry IN (252956,258181)" == 31
+log DBErrors.log "(?i)weekly|vault|252956|258181" == 0
