@@ -107,7 +107,7 @@ struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool R
     /// The leg waits for a walk to the point its climb is clear from (TryFlyTo's launch point, LaunchWalk).
     bool Launch = false;
     float LaunchX = 0, LaunchY = 0, LaunchZ = 0;
-    uint32 GateNoneMs = 0;      // when the last FindFlightGate search for this target found none, 0 never
+    uint32 GateNoneMs = 0;      // when the last FindFlightGate search for this target found none, or its walk failed, 0 never
     /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
     bool InteractLanding = false; };
 /// The creatures a trip's step interacts with (the nearest of them to the trip's target is the one landed beside): the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
@@ -446,8 +446,18 @@ public:
     /// (LandNearNpc), instead of at the nearest clear point the target is walked in from.
     bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr, BotFlightInteract const* interact = nullptr);
     /// The walk that comes before the bot's leg to (x, y): the place it stands in has a roof, and the leg is flown from the
-    /// open place at (\a lx, \a ly, \a lz) (FindFlightGate). False when no such walk is pending.
+    /// open place at (\a lx, \a ly, \a lz) (FindFlightGate). False when no such walk is pending, or it takes too long.
     bool LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const;
+    /// Makes that walk pending for an unmounted bot that is refused a mount because it stands indoors: the launch place is one
+    /// the bot can mount at. The search runs once per target for a while. False when there is no launch place, or the bot
+    /// takes no flight here.
+    bool StartLaunchWalk(Player* bot, float x, float y, float z, char const* walkBlocked);
+    /// Where the bot is on that walk for its leg to (x, y): no walk, on its way, at the launch place, or out of time.
+    enum class LaunchState : uint8 { None, Walking, There, Expired };
+    LaunchState GetLaunchState(Player const* bot, float x, float y) const;
+    /// Drops a pending walk to a launch place that did not lead to a flight; the target's launch place is not searched again
+    /// for a while.
+    void EndLaunchWalk(Player* bot);
     /// The bot stands on the ground at the end of a finished leg to (x, y) that landed beside the step's NPC.
     bool AtInteractLanding(Player* bot, float x, float y);
     /// The open-sky navmesh point within \a rangeYd of \a npc (Unit::GetDistance, 3D, both combat reaches subtracted) that is
@@ -520,9 +530,9 @@ public:
     /// The nearest open-sky point \a point that is joined to the covered place \a covered by a walk (CutBackToOpenSky) and to
     /// \a other by a clear flight: \a wayOut - the bot walks from \a covered to it and flies to \a other (a launch point), else
     /// it flies from \a other to it and walks to \a covered (a landing). False (with \a why) when none is found within the
-    /// search's plan budget.
+    /// search's plan budget. \a mountable: only a point the bot can summon its mount at.
     bool FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D::Vector3 const& other, bool wayOut, G3D::Vector3& point,
-        std::string& why) const;
+        std::string& why, bool mountable = false) const;
     /// The threats (BotAggroMap::IsThreat, one evading home included) more than Bot.Questing.MaxTargetLevelDelta levels above the bot
     /// (BotAggroMap::IsAboveLevel) within \a radius of (x, y), the map's grids there loaded first. None when the delta is
     /// negative (the check is off).

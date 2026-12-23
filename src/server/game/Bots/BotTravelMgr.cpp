@@ -1983,8 +1983,66 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
     return uint32(hits.size());
 }
 
+namespace
+{
+    /// The bot stands at a leg's launch point within this of it, and the walk there takes at most this long.
+    constexpr float LAUNCH_ARRIVE_YD = 3.0f;
+    constexpr uint32 LAUNCH_WALK_MS = 120000;
+
+    /// A FindFlightGate search that finds nothing plans many flights: it is not run again for the leg's target for a while.
+    bool GateSearchHeld(BotTravelFlightLeg const& leg)
+    {
+        constexpr uint32 GATE_NONE_RETRY_MS = 120000;
+        return leg.GateNoneMs && getMSTimeDiff(leg.GateNoneMs, getMSTime()) < GATE_NONE_RETRY_MS;
+    }
+
+    bool LegIsTo(BotTravelFlightLeg const& leg, float x, float y)
+    {
+        return std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
+    }
+
+    void SetLaunch(BotTravelFlightLeg& leg, G3D::Vector3 const& launch)
+    {
+        leg.Refused = true;
+        leg.Launch = true;
+        leg.LaunchX = launch.x;
+        leg.LaunchY = launch.y;
+        leg.LaunchZ = launch.z;
+    }
+
+    /// Travel.flight.leg how=fly, from the bot's position to the leg's target.
+    BotEvent FlyLegEvent(Player* bot, float x, float y, float z, char const* result, char const* walkBlocked)
+    {
+        BotEvent ev("Travel", "flight", "leg");
+        ev.Bot(bot).Str("how", "fly").Str("result", result)
+            .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
+            .Real("to_x", x).Real("to_y", y).Real("to_z", z);
+        if (walkBlocked)
+            ev.Str("reason", "walk_blocked").Str("walk_blocked", walkBlocked).Real("min_dist", sBotConfig->Travel.Flight.MinDistance)
+                .Real("dist2d", bot->GetExactDist2d(x, y)).Real("dist3d", bot->GetExactDist(x, y, z));
+        return ev;
+    }
+
+    void EmitWalkToLaunch(Player* bot, BotTravelFlightLeg const& leg, float x, float y, float z, char const* walkBlocked,
+        std::string const& why, std::string const& launchWhy)
+    {
+        FlyLegEvent(bot, x, y, z, "walk_to_launch", walkBlocked).Str("why", why)
+            .Real("launch_x", leg.LaunchX).Real("launch_y", leg.LaunchY).Real("launch_z", leg.LaunchZ)
+            .Real("launch_yd", bot->GetExactDist(leg.LaunchX, leg.LaunchY, leg.LaunchZ)).Str("launch", launchWhy).Emit();
+    }
+
+    /// TryStartMount's place rules at a point: outdoors by the core's test, in an area with ground mounts.
+    bool MountablePlace(Map* map, PhaseShift const& ps, float x, float y, float z)
+    {
+        PositionFullTerrainStatus status;
+        map->GetFullTerrainStatusForPosition(ps, x, y, z, status);
+        AreaTableEntry const* area = sAreaTableStore.LookupEntry(status.areaId);
+        return status.outdoors && (!area || area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts));
+    }
+}
+
 bool BotTravelMgr::FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D::Vector3 const& other, bool wayOut, G3D::Vector3& point,
-    std::string& why) const
+    std::string& why, bool mountable) const
 {
     // Each candidate is a whole flight plan; a refused one speaks for the ground around it.
     constexpr uint32 PLANS = 8;
@@ -1995,6 +2053,8 @@ bool BotTravelMgr::FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D:
     auto const blocked = [&](float px, float py, float pz)
     {
         G3D::Vector3 const p(px, py, pz);
+        if (mountable && !MountablePlace(bot->GetMap(), bot->GetPhaseShift(), px, py, pz))
+            return true;
         if (refused.size() >= PLANS || std::ranges::any_of(refused, [&](G3D::Vector3 const& r) { return (r - p).length() < SPACING_YD; }))
             return true;
         G3D::Vector3 const& from = wayOut ? p : other;
@@ -2016,12 +2076,60 @@ bool BotTravelMgr::FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D:
 
 bool BotTravelMgr::LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const
 {
-    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
-    if (!flight || !flight->Launch || std::fabs(flight->X - x) >= 1.0f || std::fabs(flight->Y - y) >= 1.0f)
+    LaunchState const launch = GetLaunchState(bot, x, y);
+    if (launch == LaunchState::None || launch == LaunchState::Expired)
         return false;
-    lx = flight->LaunchX;
-    ly = flight->LaunchY;
-    lz = flight->LaunchZ;
+    BotTravelState::FlightLeg const& leg = *StateFor(bot).Flight;
+    lx = leg.LaunchX;
+    ly = leg.LaunchY;
+    lz = leg.LaunchZ;
+    return true;
+}
+
+BotTravelMgr::LaunchState BotTravelMgr::GetLaunchState(Player const* bot, float x, float y) const
+{
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    if (!flight || !flight->Launch || !LegIsTo(*flight, x, y))
+        return LaunchState::None;
+    if (getMSTimeDiff(flight->AtMs, getMSTime()) >= LAUNCH_WALK_MS)
+        return LaunchState::Expired;
+    return Distance3D(bot, flight->LaunchX, flight->LaunchY, flight->LaunchZ) > LAUNCH_ARRIVE_YD ? LaunchState::Walking : LaunchState::There;
+}
+
+void BotTravelMgr::EndLaunchWalk(Player* bot)
+{
+    Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight;
+    if (!flight || !flight->Launch)
+        return;
+    flight->Launch = false;
+    flight->GateNoneMs = std::max<uint32>(getMSTime(), 1);
+}
+
+bool BotTravelMgr::StartLaunchWalk(Player* bot, float x, float y, float z, char const* walkBlocked)
+{
+    if (!CanFlyByTravel(bot) || bot->GetLevel() < MOUNT_MIN_LEVEL || bot->IsInCombat() || bot->IsInFlight() || bot->GetTransport()
+        || bot->GetVehicle() || bot->GetMap()->IsDungeon())
+        return false;
+    BotTravelState& state = StateFor(bot);
+    if (!state.Flight)
+        state.Flight.emplace();
+    BotTravelState::FlightLeg& leg = *state.Flight;
+    bool const sameTarget = LegIsTo(leg, x, y);
+    if (sameTarget && GateSearchHeld(leg))
+        return false;
+    leg = BotTravelState::FlightLeg{ x, y, z, false, true, getMSTime(), x, y, z };
+    std::string const why = fmt::format("the bot is indoors (area {}) and cannot mount", bot->GetAreaId());
+    G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    G3D::Vector3 launch;
+    std::string launchWhy;
+    if (!FindFlightGate(bot, here, G3D::Vector3(x, y, z), /*wayOut*/ true, launch, launchWhy, /*mountable*/ true))
+    {
+        leg.GateNoneMs = std::max<uint32>(getMSTime(), 1);
+        FlyLegEvent(bot, x, y, z, "refused", walkBlocked).Str("why", fmt::format("{}; no launch point: {}", why, launchWhy)).Emit();
+        return false;
+    }
+    SetLaunch(leg, launch);
+    EmitWalkToLaunch(bot, leg, x, y, z, walkBlocked, why, launchWhy);
     return true;
 }
 
@@ -2053,8 +2161,6 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         return true;
     // A leg that waits for the walk to its launch point is planned again there, or once the walk takes too long; that plan
     // looks for no other launch point.
-    constexpr float LAUNCH_ARRIVE_YD = 3.0f;
-    constexpr uint32 LAUNCH_WALK_MS = 120000;
     bool launchDone = false;
     if (sameTarget && leg.Launch)
     {
@@ -2119,7 +2225,6 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     leg.GateNoneMs = gateNoneMs;
 
     float const minDist = sBotConfig->Travel.Flight.MinDistance;
-    float const dist2d = bot->GetExactDist2d(x, y);
     float const dist3d = Distance3D(bot, x, y, z);
     // A leg under the minimum, or one the air does not shorten, is still flown when the walk would take the bot
     // through hostile creatures that would attack it (HostilesOnWalkLine) - the way a player mounts at a door and flies
@@ -2156,17 +2261,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     }
 
     float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
-    // Travel.flight.leg how=fly, from the bot's position to the leg's target.
-    auto flyLeg = [&](char const* result)
-    {
-        BotEvent ev("Travel", "flight", "leg");
-        ev.Bot(bot).Str("how", "fly").Str("result", result)
-            .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
-            .Real("to_x", x).Real("to_y", y).Real("to_z", z);
-        if (walkBlocked)
-            ev.Str("reason", "walk_blocked").Str("walk_blocked", walkBlocked).Real("min_dist", minDist).Real("dist2d", dist2d).Real("dist3d", dist3d);
-        return ev;
-    };
+    auto flyLeg = [&](char const* result) { return FlyLegEvent(bot, x, y, z, result, walkBlocked); };
     auto refuse = [&](char const* why)
     {
         leg.Refused = true;
@@ -2174,19 +2269,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         return false;
     };
 
-    // A FindFlightGate search that finds nothing plans many flights: it is not run again for this target for a while.
-    auto gateSearchHeld = [&]()
-    {
-        constexpr uint32 GATE_NONE_RETRY_MS = 120000;
-        return leg.GateNoneMs && getMSTimeDiff(leg.GateNoneMs, getMSTime()) < GATE_NONE_RETRY_MS;
-    };
     // A refused leg whose start has a roof over it is flown from the nearest open place the bot walks to, when the walk
     // there and the flight beat the ride (a blocked walk has no ride to beat).
     auto refuseOrLaunch = [&](FlightPlan const& refusedPlan, float tx, float ty, float tz, MountCapabilityEntry const* capability,
         std::string const& why)
     {
         if (!refusedPlan.StartCovered || launchDone || !capability || !(capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING)
-            || gateSearchHeld())
+            || GateSearchHeld(leg))
             return refuse(why.c_str());
         G3D::Vector3 launch;
         std::string launchWhy;
@@ -2202,13 +2291,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         if (walkYd <= LAUNCH_ARRIVE_YD || (!walkBlocked && (airYd < minDist || walkYd / run + airYd / air >= dist3d / run)))
             return refuse(fmt::format("{}; its launch point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away and the flight from it {:.0f} yd, "
                 "no gain over the ride", why, launch.x, launch.y, launch.z, walkYd, airYd).c_str());
-        leg.Refused = true;
-        leg.Launch = true;
-        leg.LaunchX = launch.x;
-        leg.LaunchY = launch.y;
-        leg.LaunchZ = launch.z;
-        flyLeg("walk_to_launch").Str("why", why).Real("launch_x", launch.x).Real("launch_y", launch.y).Real("launch_z", launch.z)
-            .Real("launch_yd", walkYd).Str("launch", launchWhy).Emit();
+        SetLaunch(leg, launch);
+        EmitWalkToLaunch(bot, leg, x, y, z, walkBlocked, why, launchWhy);
         return false;
     };
 
@@ -2256,7 +2340,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
                 plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ, /*covered*/ true);
         // The nearest open-sky point may lie where no clear flight comes down: the next one that has one.
-        if (!plan.Ok && !plan.StartCovered && !gateSearchHeld())
+        if (!plan.Ok && !plan.StartCovered && !GateSearchHeld(leg))
         {
             G3D::Vector3 landing;
             std::string landingWhy;
@@ -2648,9 +2732,13 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
     if (mountSeconds >= walkSeconds && !walkBlocked)
         return false;
 
+    // The spell held from the last check is none when that check ran indoors: it is asked again for this place.
     uint32 mountSpell = StateFor(bot).MountSpell;
     if (!mountSpell)
+    {
+        StateFor(bot).NextMountCheckMs = 0;
         EnsureMountAbility(bot);
+    }
     mountSpell = StateFor(bot).MountSpell;
 
     if (!mountSpell)
@@ -4516,6 +4604,7 @@ struct BotTravelMgr::RoutedTripRun
     void flyBlockedGiveUp(char const* outcome, std::string const& detail)
     {
         flyBlockedEvent(outcome).Str("detail", detail).Emit();
+        mgr.EndLaunchWalk(bot);
         bool const atStall = trip.FlyBlockedWhy.rfind("stall", 0) == 0 || (trip.FlyBlockedOffIsland && !trip.FlyBlockedFlights);
         trip.FlyBlocked = 4;
         if (atStall)
@@ -4570,6 +4659,25 @@ struct BotTravelMgr::RoutedTripRun
         return true;
     }
 
+    // A pending flight whose mount is refused goes on over the walk to an open launch place: the walk already pending - a
+    // refusal on the way there is not its answer, one at the place is, unless the bot is not out of the door yet - or, for a bot
+    // refused because it is \a indoors, one searched for now. A step that is walked only, and a crossing flown to its far side,
+    // have no such walk (MoveTo does not take it).
+    bool walksToLaunch(bool indoors)
+    {
+        if (trip.FlyToSet || host.WalksOnly())
+            return false;
+        switch (mgr.GetLaunchState(bot, x, y))
+        {
+            case BotTravelMgr::LaunchState::None:
+                return indoors && mgr.StartLaunchWalk(bot, x, y, z, trip.FlyBlockedWhy.c_str());
+            case BotTravelMgr::LaunchState::There:
+                return indoors;
+            default:
+                return true;
+        }
+    }
+
     bool TryMount()
     {
         BotRouterHop const& h = *hp;
@@ -4586,7 +4694,7 @@ struct BotTravelMgr::RoutedTripRun
                 BotEvent("Travel", "executor", "mount").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
                     .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary)
                     .Str("retry", flyPending ? "walk_blocked" : (outdoorsNow ? "outdoors" : "timer")).Bool("indoors", indoors).Emit();
-            if (flyPending && !mounted)
+            if (flyPending && !mounted && !walksToLaunch(indoors))
                 flyBlockedGiveUp("no_mount", summary.empty() ? std::string("no mount applies here (level, area or indoors)") : summary);
         }
         return false;
@@ -4624,8 +4732,17 @@ struct BotTravelMgr::RoutedTripRun
                 // TryFlyTo's own Travel.flight.leg row (result=refused, why) names the check that refused it.
                 flyBlockedGiveUp("refused", "TryFlyTo did not launch (Travel.flight.leg result=refused names the check)");
             }
-            else if (getMSTimeDiff(trip.FlyBlockedMs, now) > ROUTED_FLY_BLOCKED_PENDING_MS)
-                flyBlockedGiveUp("pending_timeout", "not mounted");
+            else
+            {
+                // The pending time runs at the launch place, not over the walk to it, which has a time limit of its own.
+                BotTravelMgr::LaunchState const launch = mgr.GetLaunchState(bot, trip.FlyToSet ? trip.FlyToX : x, trip.FlyToSet ? trip.FlyToY : y);
+                if (launch == BotTravelMgr::LaunchState::Walking)
+                    trip.FlyBlockedMs = now;
+                else if (launch == BotTravelMgr::LaunchState::Expired)
+                    flyBlockedGiveUp("pending_timeout", "not mounted: the launch place was not reached");
+                else if (getMSTimeDiff(trip.FlyBlockedMs, now) > ROUTED_FLY_BLOCKED_PENDING_MS)
+                    flyBlockedGiveUp("pending_timeout", "not mounted");
+            }
         }
         return false;
     }
