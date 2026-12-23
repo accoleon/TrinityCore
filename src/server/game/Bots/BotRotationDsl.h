@@ -413,6 +413,10 @@ namespace BotRotationDsl
         /// Whether \a rule's guard is true for \a ctx right now.
         static bool Match(Rule const& rule, Context& ctx);
 
+        /// `Match` before the rule's own target is resolved: the `target_*` gates read the victim, never the
+        /// target an earlier rule of the walk resolved (a `group_tank` rule's tank).
+        static bool EarlyMatch(Rule const& rule, Context& ctx);
+
         /// The parser's write path: `BotRotationDsl::Parse` is its only caller (the `Parser` class
         /// lives beside the manager, not inside this header). A rotation is immutable once `Parse`
         /// has returned - nothing else ever writes these.

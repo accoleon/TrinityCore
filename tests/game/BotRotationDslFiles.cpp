@@ -238,3 +238,64 @@ TEST_CASE("The party healer's Nature's Swiftness opens the heals for an endanger
         }
     CHECK(order == std::vector<std::string>{ "378081", "5394", "61295", "73685", "1064", "8004" });
 }
+
+namespace
+{
+    // Counts enemies by the unit asked about. The units are addresses only, never read.
+    class CountingSource final : public BotRotationDsl::TargetSource
+    {
+    public:
+        Unit* Boss = nullptr;
+        uint32 AtBoss = 0;
+        uint32 Elsewhere = 0;
+
+        Unit* UnitFor(Player*, Unit* victim, BotRotationDsl::TargetKind, uint8) const override { return victim; }
+        uint32 EnemiesWithin(Player*, WorldObject* center, float) const override
+        {
+            return static_cast<void*>(center) == static_cast<void*>(static_cast<WorldObject*>(Boss)) ? AtBoss : Elsewhere;
+        }
+        void CollectSet(Player*, Unit*, BotRotationDsl::Set, std::vector<BotRotationDsl::Element>&) const override { }
+        Unit* LowestHpOnMapFiltered(Player*, uint8, float, uint32) const override { return nullptr; }
+        Unit* PeelTargetFiltered(Player*, float) const override { return nullptr; }
+    };
+}
+
+TEST_CASE("A rule's early match reads the victim, not the target of the rule before it", "[BotRotationDsl]")
+{
+    BotRotationDsl::Program program;
+    std::string error;
+    REQUIRE(BotRotationDsl::Parse("when target_enemies_within(10) >= 1 -> cast 57934 group_tank\n"
+        "when target_enemies_within(10) >= 1 -> cast 1752 victim\n", program, error));
+    REQUIRE(program.Rules().size() == 2);
+
+    alignas(16) static unsigned char memory[2][64];
+    Unit* const boss = reinterpret_cast<Unit*>(memory[0]);
+    Unit* const tank = reinterpret_cast<Unit*>(memory[1]);
+    CountingSource source;
+    source.Boss = boss;
+    BotRotationDsl::Rule const& builder = program.Rules()[1];
+
+    SECTION("the victim answers yes while the earlier target answers no")
+    {
+        source.AtBoss = 1;
+        BotRotationDsl::Context ctx(nullptr, boss, source);
+        ctx.StepTarget = tank;
+        CHECK_FALSE(BotRotationDsl::Program::Match(builder, ctx));
+        CHECK(BotRotationDsl::Program::EarlyMatch(builder, ctx));
+    }
+    SECTION("the victim answers no while the earlier target answers yes")
+    {
+        source.Elsewhere = 1;
+        BotRotationDsl::Context ctx(nullptr, boss, source);
+        ctx.StepTarget = tank;
+        CHECK_FALSE(BotRotationDsl::Program::EarlyMatch(builder, ctx));
+    }
+    SECTION("the match after it reads the rule's own target")
+    {
+        source.Elsewhere = 1;
+        BotRotationDsl::Context ctx(nullptr, boss, source);
+        CHECK_FALSE(BotRotationDsl::Program::EarlyMatch(program.Rules()[0], ctx));
+        ctx.StepTarget = tank;
+        CHECK(BotRotationDsl::Program::Match(program.Rules()[0], ctx));
+    }
+}

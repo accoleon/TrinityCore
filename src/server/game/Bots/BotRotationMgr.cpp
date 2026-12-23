@@ -4176,6 +4176,13 @@ namespace BotRotationDsl
     {
         return rule.Guard && EvalTruth(*rule.Guard, ctx, nullptr);
     }
+
+    bool Program::EarlyMatch(Rule const& rule, Context& ctx)
+    {
+        ctx.StepTarget = nullptr;
+        ctx.PartyMemberStep = false;
+        return Match(rule, ctx);
+    }
 }
 
 namespace

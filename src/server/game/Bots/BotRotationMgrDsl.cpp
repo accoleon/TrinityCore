@@ -504,16 +504,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
-        // The early match reads the target-side gates on whatever `StepTarget` the previous rule
-        // left (or the victim). A `party_member` or `group_tank` rule's health gate is about the
+        // The early match reads the target-side gates on the victim, whatever target the previous rule
+        // resolved. A `party_member` or `group_tank` rule's health gate is about the
         // ally it is about to resolve, so the early match does not veto that rule: it is matched
         // after the target resolves (a projected band read on the victim refused Life
         // Cocoon whenever the healer had one, and Time Dilation / Blessing of Sacrifice read the
         // tank's projection the same way). The early answer still gates the rule's "heals nothing"
         // line, as before.
-        ctx.PartyMemberStep = false;
         BotPerf::Scope earlyScope(BotPerf::Id::RotationGuardMatch);
-        bool const earlyMatch = BotRotationDsl::Program::Match(rule, ctx);
+        bool const earlyMatch = BotRotationDsl::Program::EarlyMatch(rule, ctx);
         earlyScope.Stop();
         if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
             && rule.Action.Target != BotRotationDsl::TargetKind::GroupTank)

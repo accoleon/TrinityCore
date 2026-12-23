@@ -1,0 +1,27 @@
+boss spec                level  gap | carried creatures | idle above ref (of it silent) | damage per busy second || idle ours/ref, casts/min ours/ref
+Hoardmonger Subtlety     +20   201 |  113 |    12 ( 35) |    76 || 30/24  42/46
+Hoardmonger Subtlety     +24   163 |  113 |    -7 ( 29) |    57 || 21/24  47/46
+Hoardmonger Arms         +20   146 |  157 |    16 (  0) |   -27 || 9/2  46/56
+Hoardmonger Arms         +24   138 |  157 |     6 (  0) |   -25 || 5/2  50/56
+Hoardmonger Elemental    +20   103 |  105 |    12 (  0) |   -14 || 13/7  59/46
+Hoardmonger Elemental    +24    94 |  105 |     3 (  0) |   -14 || 8/7  69/46
+Sentinel Subtlety        +20   261 |  180 |    32 ( 54) |    49 || 35/19  39/49
+Sentinel Subtlety        +24   231 |  168 |    17 ( 39) |    46 || 27/19  43/49
+Sentinel Arms            +20   140 |  150 |     6 (  0) |   -16 || 7/4  47/55
+Sentinel Arms            +24    93 |  133 |     1 (  0) |   -41 || 5/4  48/55
+Sentinel Elemental       +20   152 |  145 |    26 (  0) |   -19 || 22/8  51/46
+Sentinel Elemental       +24   139 |  114 |    28 (  0) |    -3 || 25/8  51/46
+Nalorakk Subtlety        +20   188 |  100 |    70 ( 82) |    18 || 53/25  28/45
+Nalorakk Arms            +20   209 |  156 |    44 (  0) |     9 || 23/3  38/58
+Nalorakk Elemental       +20   157 |  115 |    22 (  0) |    20 || 23/12  50/44
+
+casts on the global cooldown per boss kill (off-cooldown casts are not in these lists), ref / ours +20 / +24
+Hoardmonger Subtlety {'Secret Technique': (13.0, 9.3, 14.0)}
+Hoardmonger Arms {'Colossus Smash': (8.0, 6.6, 10.0)}
+Hoardmonger Elemental {'Ascendance': (2.0, 2.0, 1.0), 'Stormkeeper': (5.0, 5.0, 3.0)}
+Sentinel Subtlety {'Secret Technique': (12.0, 9.7, 15.0)}
+Sentinel Arms {'Colossus Smash': (8.0, 6.8, 11.0)}
+Sentinel Elemental {'Ascendance': (2.0, 2.0, 3.0), 'Stormkeeper': (5.0, 4.3, 7.0)}
+Nalorakk Subtlety {'Secret Technique': (11.0, 9.2, 0.0)}
+Nalorakk Arms {'Colossus Smash': (8.0, 7.2, 0.0)}
+Nalorakk Elemental {'Ascendance': (2.0, 2.0, 0.0), 'Stormkeeper': (6.0, 4.8, 0.0)}
