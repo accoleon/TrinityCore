@@ -1,13 +1,13 @@
 -- The Prey vendors in Astalor's Sanctum, Silvermoon City (map 0): Construct V'anore (252956, Rewards) and Construct
 -- Ali'a (258181, Decor Specialist). Zygor's map points on UiMap 2393 are 55.67, 65.88 and 55.79, 66.04 (UiMapAssignment
--- 68573); z is the indoor floor there, the facing is an estimate.
+-- 68573); z is the floor of the Sanctum's room with the Hunt Table (the roof is at 46.93), the facing is an estimate.
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 128 WHERE `entry` IN (252956, 258181);
 
 SET @CGUID := 8001378;
 DELETE FROM `creature` WHERE `guid` IN (@CGUID, @CGUID + 1);
 INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`MovementType`,`VerifiedBuild`) VALUES
-(@CGUID, 252956, 0, 15969, 16634, '0', 0, 0, 0, -1, 0, 0, 8540.41, -4897.66, 46.93, 5.50, 120, 0, 0, 0, 0),
-(@CGUID + 1, 258181, 0, 15969, 16634, '0', 0, 0, 0, -1, 0, 0, 8537.42, -4901.02, 46.93, 5.50, 120, 0, 0, 0, 0);
+(@CGUID, 252956, 0, 15969, 16634, '0', 0, 0, 0, -1, 0, 0, 8540.41, -4897.66, 25.20, 5.50, 120, 0, 0, 0, 0),
+(@CGUID + 1, 258181, 0, 15969, 16634, '0', 0, 0, 0, -1, 0, 0, 8537.42, -4901.02, 25.20, 5.50, 120, 0, 0, 0, 0);
 
 -- PlayerConditionID 158339-158348 are the client's "Requires Preyhunter's Journey rank N" (currency 3514 at least N; the
 -- one titled rank 3, 158342, asks for 4). The costs are the ItemExtendedCost rows of the prices in AllTheThings.
