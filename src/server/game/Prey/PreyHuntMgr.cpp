@@ -1199,6 +1199,9 @@ PlaceRefusal PreyHuntMgr::TryPlace(WorldObject const* hunter, Position const& or
         return PlaceRefusal::NoPath;
     if (path.GetPathLength() > 2.0f * values.ObjectMaxDistance)
         return PlaceRefusal::LongPath;
+    // the path is snapped to the walkable ground: a point on a rock or a roof over it is none the hunter reaches
+    if (std::fabs(path.GetActualEndPosition().z - z) > LEVEL_GROUND_MAX_STEP + 1.0f)
+        return PlaceRefusal::NoPath;
 
     place.Relocate(x, y, z, frand(0.0f, float(2 * M_PI)));
     return PlaceRefusal::None;
@@ -1221,9 +1224,6 @@ void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
     hunt.NextObject = now + 1s;
     Position place;
     if (TryPlace(player, player->GetPosition(), values, place) != PlaceRefusal::None)
-        return;
-    // the path is snapped to the walkable ground: a point on a rock or a roof over it is none the hunter reaches
-    if (std::fabs(path.GetActualEndPosition().z - z) > LEVEL_GROUND_MAX_STEP + 1.0f)
         return;
 
     bool const isCrystal = roll_chance(COALESCING_ANGUISH_CHANCE);
