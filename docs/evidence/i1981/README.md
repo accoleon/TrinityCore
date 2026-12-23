@@ -27,3 +27,13 @@ the giver keeps its questgiver flag.
 
 Outside this quest, the same run shows mechanic skips on the quests the bots went on to (86742: creatures
 242268, 251871; 87394: creatures 242070-242073, no spawn and no credit).
+
+## The arrival credit's timer row
+
+The enter event does not repeat, and a fight with the Monstrosity can end inside the arrival areatrigger, so the
+trigger also credits the players inside it every 2 seconds. `lightbloom_looming.check.out` and `quest-events.tsv` are
+from the build before that row. Two later waves of the same stage file, events in `timer-credit-events.tsv`:
+
+- Suffix `b`, the whole migration: `timer_credit.check` passes 11 of 11.
+- Suffix `c`, the enter row deleted from the slice's DB so that only the timer row can credit: the three story
+  bots stood inside the trigger, got the arrival credit and turned the quest in; the same checks pass 11 of 11.

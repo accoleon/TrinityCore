@@ -1,0 +1,11 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=86741 AND c.name IN ('Bloompalb','Bloommagb','Bloomwarb')" == 3
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE o.quest=86741 AND o.objective=3 AND o.data>=1 AND c.name='Bloomhunb'" == 1
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Bloomhunb' AND r.step_order>186" == 1
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Bloompalb','Bloommagb','Bloomwarb','Bloomhunb')" == 0
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99880001,99880002) AND id IN (244261,244383)" == 2
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99880001 AND 99880003" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_44_world_lightbloom_looming.sql'" == 1
+log DBErrors.log "(236743|244383|912046737|133725|99880(001|002|003)|36898|lightbloom)" == 0
+log DBErrors.log "(36899|244261)" == 1
+log DBErrors.log "Entry 36899 SourceType 11 .*There is a killcredit spell for creatureEntry 244261" == 1
+log Bots.log "objective_no_credit|talk_target_unusable" == 0
