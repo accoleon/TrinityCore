@@ -2070,9 +2070,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     if (sameTarget && leg.Refused && walkBlocked)
         sameTarget = false;
     // Nor does a leg that is over answer it for a target on another floor (it landed on the mountain over a pass's floor),
-    // or for a bot that has since left the leg's end and finds the walk back blocked.
-    if (sameTarget && leg.Done && walkBlocked
-        && (std::fabs(leg.Z - z) > FLOOR_YD || Distance3D(bot, leg.EndX, leg.EndY, leg.EndZ) > FLOOR_YD))
+    // or for a bot that has since left a target the leg ended at and finds the walk back blocked. A leg that ended at
+    // another point (the open-sky point of a covered target) stays done: the walk in leads away from it.
+    if (sameTarget && leg.Done && walkBlocked && (std::fabs(leg.Z - z) > FLOOR_YD
+        || (std::hypot(leg.EndX - x, leg.EndY - y, leg.EndZ - z) <= FLOOR_YD && Distance3D(bot, x, y, z) > FLOOR_YD)))
         sameTarget = false;
     if (sameTarget && leg.Refused)
     {
@@ -3368,7 +3369,6 @@ namespace
     /// A navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
     /// that runs the hop's one island test.
     constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
-
     /// A walk hop's path is scanned for harmful liquid over its first ROUTED_LIQUID_SCAN_YD, at the hop's open
     /// and again within ROUTED_LIQUID_NEAR_YD of its point (the liquid round a point far away lies past the first scan);
     /// at most ROUTED_LIQUID_FLIGHTS crossings are flown per hop.
@@ -4517,8 +4517,8 @@ struct BotTravelMgr::RoutedTripRun
     // The hop's one blocked-walk test: may this bot fly the hop (a walk hop, flight-capable here, the step not walked only),
     // and is the point off the bot's navmesh island - searched from the bot (the stall's own search when given, else
     // ISLAND_QUICK_NODES), and, when that is not decisive (out of nodes, an unloaded tile), from the point toward the
-    // bot. Off the island, a point held aloft (PointHeldAloft), or a walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen on this
-    // hop (FlyBlocked 1 at the stall, \a stalled), makes the flight pending (FlyBlocked 2); anything else marks the hop
+    // bot. Off the island, a point held aloft (PointHeldAloft), or a walk that stalled for ROUTED_WALK_STALL_MS after a
+    // blocked/partial walk was seen on this hop (FlyBlocked 1 at the stall, \a stalled), makes the flight pending (FlyBlocked 2); anything else marks the hop
     // checked (1). Travel.executor.walk_blocked is its row. A `|walk` row bars the early signals only: its stall is
     // flown before the island recovery takes the bot away (a point the walk never reached, as any other stall).
     bool checkWalkBlocked(char const* signal, IslandSearch const* fromBot, bool stalled)
@@ -4551,7 +4551,7 @@ struct BotTravelMgr::RoutedTripRun
         trip.FlyBlocked = 2;
         trip.FlyBlockedMs = now;
         trip.MountMs = 0;
-        trip.FlyBlockedOffIsland = off || aloft;
+        trip.FlyBlockedOffIsland = off;
         trip.FlyBlockedWhy = aloft
             ? fmt::format("{}: the point is held above the navmesh floor under it", signal)
             : off

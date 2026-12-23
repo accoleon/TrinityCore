@@ -1,2 +1,2 @@
 db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99885000 AND 99885003" == 4
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_05_world_i2008_sizzling_kegs.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_23_world_i2008_sizzling_kegs.sql'" == 1

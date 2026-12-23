@@ -3613,10 +3613,11 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     else if (!state.QuestWalkBlockedSinceMs)
         state.QuestWalkBlockedSinceMs = now ? now : 1;
     bool const blockedStall = state.QuestWalkBlockedSinceMs && now - state.QuestWalkBlockedSinceMs >= QUEST_WALK_BLOCKED_FIRE_MS;
-    // A point held above the floor (BotTravelMgr::PointHeldAloft) near a bot below it is not walked to at all: the
-    // routed stall handling flies there at once.
-    constexpr float QUEST_WALK_ALOFT_YD = 40.0f;
-    bool const aloft = !held && d2 <= QUEST_WALK_ALOFT_YD && z - bot->GetPositionZ() > BotTravelMgr::FLOOR_YD
+    // A walk that is refused, or has come under its point, ends there when the point is held above the floor
+    // (BotTravelMgr::PointHeldAloft): the routed stall handling flies to it at once. Until then the walk goes on, since a
+    // target a few yards up may come into the step's own range from below.
+    constexpr float QUEST_WALK_UNDER_YD = 1.0f;
+    bool const aloft = !held && (steer.Blocked || d2 <= QUEST_WALK_UNDER_YD) && z - bot->GetPositionZ() > BotTravelMgr::FLOOR_YD
         && BotTravelMgr::CanFlyByTravel(bot) && BotTravelMgr::PointHeldAloft(bot, x, y, z);
     if (!blockedStall && !aloft && ((restart && !flipOnly) || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS))
     {
