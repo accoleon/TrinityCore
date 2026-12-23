@@ -7730,6 +7730,34 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             std::to_string(live) + " passed over");
         return;
     }
+    // The row's own ITEM objective also lies in gameobjects' loot: with no dropper to fight, the nearest of them is
+    // looted instead of waiting for a dropper's respawn.
+    if (!target && !bot->IsInCombat() && step.QuestId == questId && step.ObjectiveIndex >= 1)
+        if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
+            if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex))
+                if (own->Type == QUEST_OBJECTIVE_ITEM && bot->GetQuestObjectiveData(*own) < own->Amount)
+                {
+                    uint32 const itemId = uint32(own->ObjectID);
+                    GameObject* source = state.GameObjectTarget.IsEmpty() ? nullptr
+                        : ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+                    if (source && (!IsItemSourceGameObject(itemId, source->GetEntry())
+                            || !BotLootMgr::ChestOpenableBy(bot, source)
+                            || ItemHuntSkipsChest(bot, state, source, step.GameObjectEntries())))
+                        source = nullptr;
+                    if (!source)
+                        source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, false,
+                            [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); });
+                    if (source)
+                    {
+                        state.GameObjectTarget = source->GetGUID();
+                        if (LootQuestGameObject(bot, state, source, questId, itemId))
+                        {
+                            state.BoundIdleRows = 0;
+                            return;
+                        }
+                    }
+                }
+
     if (!target)
     {
         uint32 const walkEntry = candidates.front();
