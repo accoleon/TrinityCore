@@ -1,0 +1,83 @@
+Item 1993 check: PASS (one staged bot, one wave, slice i1993, binary 5fe2b3fc5437).
+Stage: kalvin.stage (level 77 fury warrior, quest held 0/4, Zygor step 373, about 250 yd from the guide
+point), accepted unchanged: 8 lines ok.
+
+1. Migration 2026_12_23_97_world_shalehorn_impaler_spawns.sql (applied in the run under number 96, same content): updates row RELEASED, guids
+   99893001-99893035 unused before it, 35 creature rows after it, faction 190, BaseAttackTime 2000,
+   ContentTuningID 2677. DBErrors.log and Server.log have no line naming the entry or the guids.
+2. Step 373 open (event 1899) to done (event 2200): 41101 ms. Next step open: zygor_step 375 (event 2204).
+   4 attacks, 4 kills, 4 loots; objective 446099 0 to 4 (events 1987, 2036, 2153, 2197),
+   objectives_done (2198). Creature level 80, 76 for the level 77 bot. Fights 2615, 2756, 4307 and
+   4188 ms, all won. Lowest bot health read 96.0% (event 1980). No death, no objective_no_credit.
+3. Spawn height: all 35 spawn z values are within 0.01 yd of the terrain height in the map files
+   (bilinear-triangle read of data/maps/2552_*.map). Terrain only: models above the terrain are not read.
+
+Rows (bots-events.sqlite, table event, guid 94: id | t | subsystem feature type | payload, trimmed):
+1899 | 1798033262252 | Guide step open | {"step": 623, "zygor_step": 373, "action": "kill", "quest_id": 79340, "objective": 1, "npc_id": 216970, "npc_name": "Shalehorn Impaler", "gameobject_id": 0, "item_id": 0, "alive_within_reach": [{"entry": 216970, "alive": 0}], "reach_yd": 45, "phases": "22903,2
+1945 | 1798033273107 | Combat target attack | {"name": "Shalehorn Impaler", "entry": 216970, "level": 80, "level_for_bot": 76, "bot_level": 77, "bot_hp": 100, "objective": true}
+1963 | 1798033273811 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-0000000008", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "crit", "original": 2434, "damage": 2099, "damage_mult": 0.862703263759613, "health_mult": 1, "
+1978 | 1798033275811 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-0000000008", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "normal", "original": 1212, "damage": 1045, "damage_mult": 0.862703263759613, "health_mult": 1,
+1979 | 1798033276435 | Combat damage done | {"spell": 184707, "target": "Shalehorn Impaler", "target_guid": "Creature-0-1-2552-0-216970-0000000008", "target_entry": 216970, "amount": 417, "kind": "spell", "killed": true, "crit": false}
+1980 | 1798033276435 | Combat rotation fight_end | {"ms": 2615, "kills": 1, "result": "won", "hp_from": 97.97526550292969, "hp_to": 95.97162628173828, "entry": 216970}
+1982 | 1798033276616 | Items loot looted | {"from": "creature", "entry": 216970, "name": "Shalehorn Impaler", "quest": 0, "item": 0}
+1987 | 1798033276866 | Guide quest objective | {"step": 623, "quest": 79340, "objective": 446099, "objective_type": 1, "object": 213171, "from": 0, "to": 1, "required": 4}
+1990 | 1798033278888 | Combat target attack | {"name": "Shalehorn Impaler", "entry": 216970, "level": 80, "level_for_bot": 76, "bot_level": 77, "bot_hp": 97.47100067138672, "objective": true}
+2007 | 1798033280258 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-0000000007", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "normal", "original": 1215, "damage": 1048, "damage_mult": 0.862703263759613, "health_mult": 1,
+2023 | 1798033281805 | Combat damage done | {"spell": 335096, "target": "Shalehorn Impaler", "target_guid": "Creature-0-1-2552-0-216970-0000000007", "target_entry": 216970, "amount": 3752, "kind": "spell", "killed": true, "crit": false}
+2026 | 1798033281814 | Combat rotation fight_end | {"ms": 2756, "kills": 1, "result": "won", "hp_from": 97.47100067138672, "hp_to": 98.46035766601562, "entry": 216970}
+2027 | 1798033281905 | Items loot looted | {"from": "creature", "entry": 216970, "name": "Shalehorn Impaler", "quest": 0, "item": 0}
+2036 | 1798033282155 | Guide quest objective | {"step": 623, "quest": 79340, "objective": 446099, "objective_type": 1, "object": 213171, "from": 1, "to": 2, "required": 4}
+2078 | 1798033292282 | Combat target attack | {"name": "Shalehorn Impaler", "entry": 216970, "level": 80, "level_for_bot": 76, "bot_level": 77, "bot_hp": 100, "objective": true}
+2121 | 1798033294021 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-0000000009", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "parry", "original": 0, "damage": 0, "damage_mult": 0.862703263759613, "health_mult": 1, "healt
+2136 | 1798033296022 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-0000000009", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "normal", "original": 1247, "damage": 1075, "damage_mult": 0.862703263759613, "health_mult": 1,
+2145 | 1798033296788 | Combat damage done | {"spell": 85384, "target": "Shalehorn Impaler", "target_guid": "Creature-0-1-2552-0-216970-0000000009", "target_entry": 216970, "amount": 612, "kind": "spell", "killed": true, "crit": false}
+2146 | 1798033296789 | Combat rotation fight_end | {"ms": 4307, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 99.93864440917969, "entry": 216970}
+2148 | 1798033296808 | Items loot looted | {"from": "creature", "entry": 216970, "name": "Shalehorn Impaler", "quest": 0, "item": 0}
+2153 | 1798033297060 | Guide quest objective | {"step": 623, "quest": 79340, "objective": 446099, "objective_type": 1, "object": 213171, "from": 2, "to": 3, "required": 4}
+2156 | 1798033298576 | Combat target attack | {"name": "Shalehorn Impaler", "entry": 216970, "level": 80, "level_for_bot": 76, "bot_level": 77, "bot_hp": 100, "objective": true}
+2168 | 1798033300151 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-000000000A", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "normal", "original": 1374, "damage": 1185, "damage_mult": 0.862703263759613, "health_mult": 1,
+2184 | 1798033302158 | Combat damage taken | {"source": "Shalehorn Impaler", "source_guid": "Creature-0-1-2552-0-216970-000000000A", "source_entry": 216970, "spell": 0, "school": 1, "kind": "melee", "outcome": "miss", "original": 0, "damage": 0, "damage_mult": 0.862703263759613, "health_mult": 1, "health
+2189 | 1798033302903 | Combat damage done | {"spell": 280849, "target": "Shalehorn Impaler", "target_guid": "Creature-0-1-2552-0-216970-000000000A", "target_entry": 216970, "amount": 75, "kind": "spell", "killed": true, "crit": false}
+2190 | 1798033302904 | Combat rotation fight_end | {"ms": 4188, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 97.7279281616211, "entry": 216970}
+2192 | 1798033303093 | Items loot looted | {"from": "creature", "entry": 216970, "name": "Shalehorn Impaler", "quest": 0, "item": 0}
+2197 | 1798033303353 | Guide quest objective | {"step": 623, "quest": 79340, "objective": 446099, "objective_type": 1, "object": 213171, "from": 3, "to": 4, "required": 4}
+2198 | 1798033303353 | Guide quest objectives_done | {"step": 623, "quest": 79340}
+2200 | 1798033303353 | Guide step done | {"step": 623, "zygor_step": 373, "ms": 41101}
+2204 | 1798033303353 | Guide step open | {"step": 627, "zygor_step": 375, "action": "talk", "quest_id": 0, "objective": -1, "npc_id": 216173, "npc_name": "Urtago", "gameobject_id": 0, "item_id": 0}
+
+Spawn z against terrain (range from the guide point, yd):
+99893001 range=169 z=51.41 terrain=51.41 diff=+0.00
+99893002 range=202 z=42.11 terrain=42.11 diff=+0.00
+99893003 range=114 z=31.44 terrain=31.44 diff=+0.00
+99893004 range=124 z=23.83 terrain=23.83 diff=-0.00
+99893005 range=75 z=36.86 terrain=36.86 diff=+0.00
+99893006 range=87 z=60.22 terrain=60.22 diff=-0.00
+99893007 range=108 z=62.18 terrain=62.18 diff=+0.00
+99893008 range=144 z=70.17 terrain=70.18 diff=-0.00
+99893009 range=176 z=65.61 terrain=65.61 diff=-0.00
+99893010 range=206 z=58.56 terrain=58.56 diff=-0.00
+99893011 range=222 z=64.86 terrain=64.86 diff=-0.00
+99893012 range=279 z=64.51 terrain=64.51 diff=-0.00
+99893013 range=319 z=70.72 terrain=70.72 diff=-0.00
+99893014 range=357 z=64.67 terrain=64.67 diff=-0.00
+99893015 range=357 z=70.22 terrain=70.22 diff=-0.00
+99893016 range=331 z=74.95 terrain=74.95 diff=+0.00
+99893017 range=363 z=77.25 terrain=77.25 diff=-0.00
+99893018 range=316 z=82.87 terrain=82.87 diff=-0.00
+99893019 range=333 z=93.48 terrain=93.48 diff=+0.00
+99893020 range=311 z=91.34 terrain=91.34 diff=+0.00
+99893021 range=335 z=102.65 terrain=102.65 diff=+0.00
+99893022 range=298 z=97.21 terrain=97.21 diff=+0.00
+99893023 range=315 z=102.13 terrain=102.13 diff=-0.00
+99893024 range=297 z=100.07 terrain=100.07 diff=+0.00
+99893025 range=322 z=105.61 terrain=105.61 diff=-0.00
+99893026 range=299 z=99.17 terrain=99.17 diff=+0.00
+99893027 range=332 z=101.67 terrain=101.67 diff=+0.00
+99893028 range=224 z=85.48 terrain=85.48 diff=+0.00
+99893029 range=164 z=82.76 terrain=82.76 diff=+0.00
+99893030 range=175 z=92.37 terrain=92.36 diff=+0.01
+99893031 range=199 z=83.81 terrain=83.81 diff=-0.00
+99893032 range=138 z=78.88 terrain=78.88 diff=+0.00
+99893033 range=280 z=69.82 terrain=69.82 diff=+0.00
+99893034 range=221 z=84.19 terrain=84.19 diff=+0.00
+99893035 range=280 z=93.88 terrain=93.87 diff=+0.00
