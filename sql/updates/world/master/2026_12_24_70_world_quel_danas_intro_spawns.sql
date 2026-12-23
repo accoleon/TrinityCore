@@ -20,3 +20,6 @@ UPDATE `creature` SET `position_x` = 10994.5, `position_y` = -4183.0, `position_
 UPDATE `creature` SET `position_x` = 11001.5, `position_y` = -4177.5, `position_z` = 17.46 WHERE `guid` = 99400786 AND `map` = 2858;
 UPDATE `creature` SET `position_x` = 10990.5, `position_y` = -4176.5, `position_z` = 17.46 WHERE `guid` = 99400789 AND `map` = 2858;
 UPDATE `creature` SET `position_x` = 10999.0, `position_y` = -4171.5, `position_z` = 17.46 WHERE `guid` = 99400803 AND `map` = 2858;
+
+-- The rescued civilians come back as fast as their spawns say, not on the 300 s their despawn forced.
+UPDATE `smart_scripts` SET `action_param2` = 60 WHERE `entryorguid` IN (240074, 240152, 240156, 240543) AND `source_type` = 0 AND `action_type` = 41 AND `action_param2` = 300;
