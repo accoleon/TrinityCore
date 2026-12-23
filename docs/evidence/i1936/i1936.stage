@@ -1,0 +1,12 @@
+# Two level 66 bots on the Thaldraszus guide near Guardian Velomir. After the stage, per bot:
+# .bots quest <bot> remove 66246 / add 66246, .bots quest <bot> add 66169 / complete 66169,
+# .bots guide stage <bot> 82.
+defaults
+  level 66
+  gear provision dps normal
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 152
+  at 2444 -1366.55 -511.062 1054
+  goal questing
+
+bot Fogwarden human female paladin retribution
+bot Fogtracker nightelf male hunter beastmastery
