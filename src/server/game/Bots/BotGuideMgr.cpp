@@ -53,6 +53,7 @@
 #include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
 #include "Player.h"
+#include "SmartScriptMgr.h"
 #include "StringConvert.h"
 #include "Util.h"
 #include "VehicleDefines.h"
@@ -1526,6 +1527,24 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 continue;
             step.KillGivesNoItem = std::ranges::any_of(BotQuestDetail::GetItemSourceGameObjects(uint32(own->ObjectID)),
                 [](uint32 entry) { return BotQuestDetail::GetPhasedSpawnInfo("gameobject", entry).Spawns != 0; });
+        }
+
+        // A row's creature that its own SmartAI despawns with a respawn time comes back after that, not after its spawn's.
+        constexpr uint32 SCRIPT_RESPAWN_MAX_S = 300;
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (!step.Bound)
+                continue;
+            for (uint32 const entry : step.NpcEntries())
+            {
+                CreatureTemplate const* const creature = sObjectMgr->GetCreatureTemplate(entry);
+                if (!creature || creature->AIName != "SmartAI")
+                    continue;
+                for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE))
+                    if (holder.GetActionType() == SMART_ACTION_FORCE_DESPAWN && holder.GetTargetType() == SMART_TARGET_SELF
+                        && holder.action.forceDespawn.forceRespawnTimer <= SCRIPT_RESPAWN_MAX_S)
+                        step.RespawnS = std::max(step.RespawnS, holder.action.forceDespawn.forceRespawnTimer);
+            }
         }
 
         LoadRouteJumps(route);

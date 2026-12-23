@@ -203,7 +203,8 @@ struct BotGuideStep
     /// the same objective in its Zygor step: the kill gives nothing, so the row is done from the start (IsBoundStepDone).
     bool KillGivesNoItem = false;
     bool HasComplete = false;                           // at least one `complete` condition row
-    /// The spawntimesecs of the bound action's target (`bot_guide_step.respawn_s`, 0 = none/unknown):
+    /// The spawntimesecs of the bound action's target (`bot_guide_step.respawn_s`, 0 = none/unknown),
+    /// or the longer respawn its own SmartAI gives it when it despawns it:
     /// a bound row with no living target waits up to 1.5x this for a respawn.
     uint32 RespawnS = 0;
     /// The gameobject a `click` step clicks (`click Kurzen Cage##4154` -> 204828),
