@@ -1,0 +1,67 @@
+pull | seconds, result, first death | chance to that second: base, tree | to the boss's projected death: base, tree | the tank's part
+mj +20 The Hoardmonger     192 s kill -              |  87 %  35 % | 152 s  87 %  35 % | 12 %
+mj +20 The Hoardmonger     167 s kill -              |  82 %  29 % | 123 s  82 %  29 % | 7 %
+mj +20 The Hoardmonger     186 s kill -              |  95 %  45 % | 176 s  95 %  45 % | 14 %
+mj +20 The Hoardmonger     158 s kill -              |  85 %  31 % | 150 s  85 %  31 % | 9 %
+mj +24 The Hoardmonger     262 s kill death at 89 s  |  89 %  39 % | 245 s 100 %  74 % | 36 %
+mj +20 The Hoardmonger     196 s kill -              |  98 %  52 % | 182 s  98 %  52 % | 15 %
+mj +20 Sentinel of Winter  165 s kill -              |  33 %   9 % | 155 s  33 %   9 % | 4 %
+mj +20 Sentinel of Winter  195 s kill -              |  36 %  11 % | 158 s  36 %  11 % | 6 %
+mj +20 Sentinel of Winter  173 s kill -              |  30 %   9 % | 160 s  30 %   9 % | 4 %
+mj +20 Sentinel of Winter  203 s kill -              |  43 %  13 % | 166 s  43 %  13 % | 6 %
+mj +20 Sentinel of Winter  208 s kill -              |  47 %  15 % | 178 s  47 %  15 % | 6 %
+mj +20 Nalorakk            173 s kill -              |  95 %  41 % | 158 s  95 %  41 % | 4 %
+mj +20 Nalorakk            234 s kill -              |  90 %  33 % | 140 s  90 %  33 % | 5 %
+mj +24 Sentinel of Winter  292 s kill -              |  77 %  33 % | 249 s  77 %  33 % | 18 %
+mj +20 Nalorakk            190 s kill -              |  95 %  40 % | 162 s  95 %  40 % | 4 %
+mj +20 Nalorakk            221 s wipe death at 217 s |  88 %  32 % | 166 s  88 %  32 % | 5 %
+mj +20 Nalorakk            222 s kill -              |  92 %  36 % | 174 s  92 %  36 % | 6 %
+mj +20 Nalorakk            203 s kill -              |  93 %  38 % | 180 s  93 %  38 % | 6 %
+jx +20 The Hoardmonger     188 s kill -              |  86 %  33 % | 170 s  86 %  33 % | 10 %
+jx +20 The Hoardmonger     187 s kill -              |  84 %  31 % | 156 s  84 %  31 % | 9 %
+jx +20 The Hoardmonger     210 s kill -              |  88 %  35 % | 182 s  88 %  35 % | 11 %
+jx +20 The Hoardmonger     192 s kill -              |  86 %  34 % | 172 s  86 %  34 % | 10 %
+jx +20 The Hoardmonger     189 s kill -              |  87 %  34 % | 172 s  87 %  34 % | 10 %
+jx +20 The Hoardmonger     197 s kill -              |  88 %  35 % | 183 s  88 %  35 % | 11 %
+jx +24 The Hoardmonger     314 s kill death at 197 s |  99 %  64 % | 268 s 100 %  75 % | 30 %
+jx +24 The Hoardmonger     287 s kill death at 178 s |  99 %  60 % | 267 s 100 %  74 % | 30 %
+jx +24 The Hoardmonger     292 s wipe death at 117 s |  95 %  45 % | 246 s 100 %  72 % | 28 %
+jx +24 The Hoardmonger     287 s wipe death at 116 s |  95 %  45 % | 264 s 100 %  74 % | 30 %
+jx +24 The Hoardmonger     286 s kill -              | 100 %  75 % | 272 s 100 %  75 % | 30 %
+jx +24 The Hoardmonger     272 s kill -              | 100 %  70 % | 238 s 100 %  70 % | 27 %
+jx +24 The Hoardmonger     295 s kill death at 213 s | 100 %  66 % | 272 s 100 %  75 % | 30 %
+jx +20 Sentinel of Winter  230 s kill death at 166 s |  32 %   9 % | 169 s  32 %   9 % | 4 %
+jx +24 The Hoardmonger     306 s kill death at 300 s | 100 %  73 % | 254 s 100 %  73 % | 29 %
+jx +20 Sentinel of Winter  215 s kill -              |  34 %  10 % | 184 s  34 %  10 % | 5 %
+jx +20 Sentinel of Winter  196 s kill -              |  34 %  10 % | 181 s  34 %  10 % | 5 %
+jx +20 Sentinel of Winter  209 s kill -              |  35 %  10 % | 188 s  35 %  10 % | 5 %
+jx +20 Sentinel of Winter  205 s kill -              |  33 %  10 % | 176 s  33 %  10 % | 5 %
+jx +20 Sentinel of Winter  204 s kill -              |  34 %  10 % | 184 s  34 %  10 % | 5 %
+jx +20 Nalorakk            203 s kill -              |  70 %  20 % | 175 s  70 %  20 % | 4 %
+jx +20 Nalorakk            253 s kill death at 141 s |  62 %  17 % | 176 s  70 %  20 % | 4 %
+jx +20 Nalorakk            201 s kill death at 161 s |  67 %  19 % | 190 s  73 %  22 % | 4 %
+jx +20 Nalorakk            224 s kill death at 164 s |  67 %  19 % | 161 s  67 %  19 % | 4 %
+jx +20 Nalorakk            197 s kill -              |  72 %  22 % | 188 s  72 %  22 % | 4 %
+jx +20 Nalorakk             87 s wipe -              |  45 %  11 % | 162 s  67 %  19 % | 4 %
+ks +20 The Hoardmonger     674 s wipe death at 17 s  |  20 %   5 % | 290 s  98 %  56 % | 22 %
+ks +20 The Hoardmonger     156 s wipe death at 89 s  |  69 %  22 % | 273 s  97 %  54 % | 21 %
+ks +20 The Hoardmonger     679 s wipe death at 60 s  |  55 %  16 % | 273 s  97 %  54 % | 21 %
+group | pulls, with a death | expected: base, tree | Brier: base, tree
+all | 47 15 | 33.9 14.5 | 0.420 0.224
+mj 20 | 16 1 | 11.9 4.7 | 0.567 0.126
+The Hoardmonger | 23 10 | 19.8 9.7 | 0.497 0.270
+mj 24 | 2 1 | 1.7 0.7 | 0.304 0.242
+Sentinel of Winter | 12 1 | 4.7 1.5 | 0.199 0.088
+Nalorakk | 12 4 | 9.4 3.3 | 0.493 0.273
+jx 20 | 18 4 | 11.0 3.7 | 0.396 0.204
+jx 24 | 8 6 | 7.9 5.0 | 0.250 0.268
+ks 20 | 3 3 | 1.4 0.4 | 0.311 0.740
+fit all best 0.40 (95 %: 0.25 to 0.50) loglik -31.3, at 1.00 -65.1
+fit mj 20 best 0.10 (95 %: 0.00 to 0.35) loglik -4.0, at 1.00 -28.3
+fit The Hoardmonger best 0.40 (95 %: 0.25 to 0.55) loglik -18.2, at 1.00 -39.9
+fit mj 24 best 0.60 (95 %: 0.00 to 1.30) loglik -1.2, at 1.00 -1.6
+fit Sentinel of Winter best 0.25 (95 %: 0.00 to 0.80) loglik -3.8, at 1.00 -7.1
+fit Nalorakk best 0.40 (95 %: 0.20 to 0.65) loglik -9.2, at 1.00 -18.0
+fit jx 20 best 0.40 (95 %: 0.15 to 0.65) loglik -11.1, at 1.00 -19.7
+fit jx 24 best 0.45 (95 %: 0.25 to 0.70) loglik -5.8, at 1.00 -12.9
+fit ks 20 best 1.30 (95 %: 0.80 to 1.30) loglik -1.6, at 1.00 -2.6

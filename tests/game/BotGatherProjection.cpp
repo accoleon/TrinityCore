@@ -901,3 +901,39 @@ TEST_CASE("BotGatherProjection: a boss beside a pack is weighed by what the pack
     CHECK_FALSE(BossTakesPack(1.2, 0.5, 1.0, 0.32));
     CHECK_FALSE(BossTakesPack(std::numeric_limits<double>::infinity(), 0.1, std::numeric_limits<double>::infinity(), 0.32));
 }
+
+TEST_CASE("BotGatherProjection: a boss's blows scatter less than a pack's on the members beside the tank", "[bots][gather]")
+{
+    Fight fight;
+    fight.D1 = 1.0e6;
+    fight.AoeExp = 0.6;
+    fight.Heal = fight.AfterOom = 300e3;
+    auto const deaths = [](Fight const& of, bool boss, double other, double& tank)
+    {
+        TankKit member;
+        member.Spread = 1.2;
+        std::vector<Body> bodies = { { true, 1.8e6, 1.8e6, BLOOD.Reach, 1.0, BLOOD } };
+        for (int i = 0; i < 4; ++i)
+            bodies.push_back({ false, 1.0e6, 1.0e6, 0.16, 1.0, member });
+        Target target{ 150.0e6, 1, 200.0e3, other, 0.0, 0.0 };
+        target.Drawn = false;
+        target.Boss = boss;
+        Step(of, { target }, bodies);
+        tank = bodies[0].Deaths;
+        double sum = 0.0;
+        for (std::size_t i = 1; i < bodies.size(); ++i)
+            sum += bodies[i].Deaths;
+        return sum;
+    };
+    double tankOfBoss = 0.0, tankOfPack = 0.0;
+    double const boss = deaths(fight, true, 200e3, tankOfBoss), pack = deaths(fight, false, 200e3, tankOfPack);
+    // While the healing answers the mean loss only the scatter is left, and the chance follows its square. The tank's part is the same.
+    CHECK(boss == Catch::Approx(pack * BOSS_SCATTER * BOSS_SCATTER).epsilon(0.02));
+    CHECK(tankOfBoss == Catch::Approx(tankOfPack));
+    // A loss the healing does not answer counts whole, whoever deals it.
+    fight.Heal = fight.AfterOom = 0.0;
+    fight.UntilSec = 5.0;
+    double const unhealed = deaths(fight, true, 2.0e6, tankOfBoss);
+    CHECK(std::isfinite(unhealed));
+    CHECK(unhealed > 2.0 * BOSS_SCATTER * BOSS_SCATTER * deaths(fight, false, 2.0e6, tankOfPack));
+}

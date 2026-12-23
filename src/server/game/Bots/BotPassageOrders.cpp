@@ -34,12 +34,15 @@
 #include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "Pet.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
+#include "Totem.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -133,6 +136,23 @@ namespace
     bool Concealed(Unit const* unit)
     {
         return unit->HasStealthAura() || unit->HasInvisibilityAura();
+    }
+
+    /// The damage over time on \a member that lasts longest: its spell and the time it has left (`BotPassageRules::HURTS_OPEN`: no end of its own).
+    std::pair<uint32, uint32> HurtOf(Player const* member)
+    {
+        std::pair<uint32, uint32> longest{ 0, 0 };
+        for (AuraType const type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH })
+            for (AuraEffect const* const effect : member->GetAuraEffectsByType(type))
+            {
+                if (effect->GetSpellInfo()->HasAttribute(SPELL_ATTR4_REACTIVE_DAMAGE_PROC))
+                    continue;
+                int32 const left = effect->GetBase()->GetDuration();
+                uint32 const ms = left < 0 ? BotPassageRules::HURTS_OPEN : uint32(left);
+                if (ms > longest.second)
+                    longest = { effect->GetId(), ms };
+            }
+        return longest;
     }
 
     uint32 ReadyMs(Player* member, SpellInfo const* info)
@@ -302,6 +322,8 @@ void BotPassageOrders::Plan(BotInstanceController& controller, Map* map)
             for (auto const& [guid, walk] : party.Now.Members)
                 if (Order* const order = party.Walks ? board.Find(walk.OrderId) : nullptr; order && BotOrder::IsOpen(order->State))
                     board.SetState(*order, OrderState::Cancelled, Reason::WindowClosed, now);
+            if (party.Walks)
+                ReleaseSummons(map, party.Now);
             party.Walks = false;
             continue;
         }
@@ -478,6 +500,23 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     // A member that left the map or the group walks no more with the party.
     reading.Dead = reading.Dead || seen < reading.Members;
 
+    if (active.At == Step::Gather)
+    {
+        if (reading.Placed < reading.Members)
+            active.PlacedMs = 0;
+        else if (!active.PlacedMs)
+            active.PlacedMs = std::max<uint32>(1, now);
+        if (active.PlacedMs && means.Kind == Means::Conceal)
+            for (Player* const member : members)
+                if (auto const [spell, leftMs] = HurtOf(member); BotPassageRules::WaitsForHurt(leftMs, getMSTimeDiff(active.PlacedMs, now)))
+                {
+                    reading.Unsettled = true;
+                    if (!active.Settles)
+                        Row("settle", member, run, active.Of).UInt("spell", spell).UInt("left_ms", leftMs).UInt("ms", getMSTimeDiff(active.SinceMs, now)).Emit();
+                    active.Settles = true;
+                }
+    }
+
     if (active.At != Step::Gather && means.Kind == Means::Conceal)
     {
         reading.Taken = active.Cast && concealed;
@@ -515,7 +554,8 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
                     }
         active.Cast = active.Cast || means.Kind == Means::Hold;
         Row("step", tank, run, active.Of).Str("step", BotPassageRules::StepName(active.At)).Str("means", BotPassageRules::MeansName(means.Kind))
-            .UInt("members", reading.Members).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("way_yd", wayYd).Emit();
+            .UInt("members", reading.Members).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("way_yd", wayYd)
+            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).Emit();
         return;
     }
     // The means did not take effect and nothing woke: the next one is tried from the start point.
@@ -526,6 +566,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         {
             active.At = Step::Gather;
             active.StepMs = now;
+            active.PlacedMs = 0;
             return;
         }
     }
@@ -534,6 +575,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
 
 void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run& run, Party& party, Result result, uint32 now)
 {
+    ReleaseSummons(tank->GetMap(), party.Now);
     Active const active = std::move(party.Now);
     party.Now = Active();
     party.Walks = false;
@@ -636,6 +678,58 @@ bool BotPassageOrders::HoldsBot(Player const* bot)
     return false;
 }
 
+bool BotPassageOrders::CastUncovers(Player const* bot)
+{
+    if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return false;
+    for (auto const& [group, party] : controller->PassageState().Parties)
+        if (party.Walks && party.Now.At != Step::Gather && party.Now.Members.count(bot->GetGUID()))
+            return party.Now.Means < party.Now.Of.Means.size() && party.Now.Of.Means[party.Now.Means].Kind == Means::Conceal;
+    return false;
+}
+
+void BotPassageOrders::QuietSummons(Player* bot, Active& active)
+{
+    std::vector<Totem*> dismissed;
+    for (Unit* const summon : bot->m_Controlled)
+    {
+        Creature* const creature = summon ? summon->ToCreature() : nullptr;
+        if (!creature || !creature->IsInWorld() || !creature->IsAlive())
+            continue;
+        if (creature->IsTotem())
+        {
+            Totem* const totem = static_cast<Totem*>(creature);
+            SpellInfo const* const info = totem->GetTotemType() == TOTEM_ACTIVE ? sSpellMgr->GetSpellInfo(totem->GetSpell(), DIFFICULTY_NONE) : nullptr;
+            if (!info || info->IsPositive())
+                continue;
+            std::vector<Creature*> const passed = PassedOf(bot->GetMap(), active.Of);
+            if (std::any_of(passed.begin(), passed.end(), [&](Creature const* of) { return totem->GetDistance(of) <= info->GetMaxRange(false); }))
+                dismissed.push_back(totem);
+            continue;
+        }
+        if (!creature->HasReactState(REACT_PASSIVE))
+        {
+            active.Summons.emplace(creature->GetGUID(), creature->GetReactState());
+            creature->SetReactState(REACT_PASSIVE);
+        }
+        if (creature->GetVictim())
+            creature->AttackStop();
+    }
+    for (Totem* const totem : dismissed)
+        totem->UnSummon();
+}
+
+void BotPassageOrders::ReleaseSummons(Map* map, Active& active)
+{
+    for (auto const& [guid, state] : active.Summons)
+        if (Creature* const creature = guid.IsPet() ? static_cast<Creature*>(map->GetPet(guid)) : map->GetCreature(guid); creature && creature->IsAlive())
+            creature->SetReactState(state);
+    active.Summons.clear();
+}
+
 /// The concealing member turns the creatures away from the way as soon as the spell reaches the guide's point.
 void BotPassageOrders::Turn(Player* bot, Run const& run, Active& active, uint32 now)
 {
@@ -673,6 +767,7 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
         bot->Dismount();
     if (bot->GetVictim())
         bot->AttackStop();
+    QuietSummons(bot, active);
     auto const stand = [bot]
     {
         if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != IDLE_MOTION_TYPE)

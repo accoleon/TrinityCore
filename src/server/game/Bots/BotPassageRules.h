@@ -22,6 +22,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <vector>
 
 /// The decisions of the passage lane (`BotPassageOrders`) on plain values, so they are tested offline: which means takes the party past
@@ -55,6 +56,18 @@ namespace BotPassageRules
     constexpr uint32 GATHER_MS = 45000;
     constexpr uint32 TAKES_MS = 15000;
     constexpr uint32 WALK_SLACK_MS = 12000;
+    /// The party at the start waits at most this long for what still damages a member: each tick takes the concealment off that member, and it
+    /// is laid on it again only half a second later.
+    constexpr uint32 SETTLE_MS = 12000;
+    /// Damage without an end of its own (a tank's deferred damage, which ends when its pool is empty).
+    constexpr uint32 HURTS_OPEN = std::numeric_limits<uint32>::max();
+
+    /// Whether the party waits, \a waitedMs so far, for damage on a member that has \a leftMs to run (0: none). Damage that outlasts the bound
+    /// is not waited for at all.
+    constexpr bool WaitsForHurt(uint32 leftMs, uint32 waitedMs)
+    {
+        return leftMs && waitedMs < SETTLE_MS && (leftMs == HURTS_OPEN || leftMs <= SETTLE_MS - waitedMs);
+    }
 
     struct Point
     {
@@ -195,6 +208,7 @@ namespace BotPassageRules
         bool Dead = false;              // a member died since the passage began
         uint32 Members = 0;
         uint32 Placed = 0;              // the members at the start (gather) or at the end (walk)
+        bool Unsettled = false;         // at the start: a member is still damaged, and the party waits (`WaitsForHurt`)
         bool Taken = false;             // the means took effect: every member is concealed, the creature is held
         bool Exposed = false;           // walking: the concealment or the hold is over
     };
@@ -209,7 +223,7 @@ namespace BotPassageRules
         switch (now.At)
         {
             case Step::Gather:
-                if (now.Members && now.Placed == now.Members)
+                if (now.Members && now.Placed == now.Members && !now.Unsettled)
                     return Result::Next;
                 return now.StepMs >= GATHER_MS ? Result::TooLong : Result::Going;
             case Step::Take:

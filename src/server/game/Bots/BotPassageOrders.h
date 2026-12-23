@@ -24,6 +24,7 @@
 #include "BotPassageRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "UnitDefines.h"
 #include <map>
 #include <set>
 #include <vector>
@@ -80,6 +81,8 @@ public:
     static bool Execute(BotInstanceController& controller, Player* bot, Run const& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on a passage: it does not attack, cast or follow.
     static bool HoldsBot(Player const* bot);
+    /// Whether \a bot's passage lays a concealment or walks under it: a cast of its own would take it off.
+    static bool CastUncovers(Player const* bot);
 
     struct MemberWalk
     {
@@ -104,7 +107,10 @@ public:
         bool Cast = false;
         bool Turned = false;            // the creatures were turned away from the way
         std::set<std::size_t> Tried;
+        uint32 PlacedMs = 0;            // everybody stands at the start since then
+        bool Settles = false;           // the wait for a member's damage is in the log
         std::map<ObjectGuid, MemberWalk> Members;   // bot-state: owner Active
+        std::map<ObjectGuid, ReactStates> Summons;  // bot-state: owner Active - the members' summons made passive, and what they were
     };
     struct Party
     {
@@ -124,6 +130,9 @@ public:
     };
 
 private:
+    /// \a bot's summons strike nothing during the passage: they are passive, and a totem whose spell reaches a passed creature is dismissed.
+    static void QuietSummons(Player* bot, Active& active);
+    static void ReleaseSummons(Map* map, Active& active);
     static void Turn(Player* bot, Run const& run, Active& active, uint32 now);
     static void Begin(BotInstanceController& controller, Player* tank, Run const& run, Party& party, Passage const& passage, uint32 now);
     static bool Choose(BotInstanceController& controller, Player* tank, Run const& run, Party& party, uint32 now);

@@ -19,6 +19,7 @@
 #include "BotFloor.h"
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
+#include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullChainRules.h"
@@ -483,7 +484,7 @@ bool BotAI::PaceAbilityKind(uint32 spell, bool& jump, bool& group)
 bool BotAI::UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z)
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
-    return ai && ai->UseWalkAbility(x, y, z, "travel", false, nullptr, spell) != 0;
+    return ai && !BotPassageOrders::CastUncovers(bot) && ai->UseWalkAbility(x, y, z, "travel", false, nullptr, spell) != 0;
 }
 
 uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urgent, Unit* target, uint32 only)

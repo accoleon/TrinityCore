@@ -252,9 +252,6 @@ bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, R
     double& killSec)
 {
     uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
-    for (Creature const* const creature : fighting)
-        if (double rate = 0.0, others = 0.0; BotGatherCapacity::TankIncoming(creature->GetEntry(), key, rate, &others) && !BotCarryRules::HitsTankOnly(rate, others))
-            return false;
     BotGatherCapacity::BossFit const fit = BotGatherCapacity::FitsBoss(controller, tank, run, fighting, boss, tank->GetExactDist2d(boss) / OVERLAP_WALK_YD_S, false);
     killSec = fit.KillSec;
     if (fit.Fits)
@@ -378,7 +375,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     std::vector<Creature*> const& pullCreatures = creatures.front();
     auto const ofPull = [&](Creature const* creature) { return std::find(pullCreatures.begin(), pullCreatures.end(), creature) != pullCreatures.end(); };
     BotDungeonPrepRules::NextPull next;
-    next.Carried = BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) != 0;
+    // A carried pull whose boss can be pulled is fetched to the last creatures of the fight, with every other pull carried into that boss.
+    uint32 const into = BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel);
+    next.Carried = into && !BotCarryOrders::ReadyBoss(tank, run, into);
     std::size_t seed = waiting.size();
     for (std::size_t i = 0; i < waiting.size(); ++i)
         if (ofPull(waiting[i]) && (seed == waiting.size() || tank->GetExactDist2d(waiting[i]) < tank->GetExactDist2d(waiting[seed])))
@@ -400,7 +399,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     auto const bossOf = std::find_if(pack.begin(), pack.end(), [](Creature const* creature) { return IsEncounterBoss(creature); });
     Creature* const packBoss = bossOf != pack.end() ? *bossOf : nullptr;
     for (std::size_t i = 0; i < waiting.size(); ++i)
-        if (!comes[i] && ofPull(waiting[i]))
+        if (!comes[i] && (ofPull(waiting[i]) || (into && BotCarryOrders::IntoOf(run, waiting[i]) == into)))
             pack.push_back(waiting[i]);
 
     float const maxYd = sBotConfig->Dungeon.OverlapPullYards;

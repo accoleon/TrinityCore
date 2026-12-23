@@ -50,6 +50,10 @@ namespace BotGatherProjection
     constexpr double OTHER_DEATHS = 14.0;
     constexpr double TANK_DEATHS = 1.6;
     constexpr double POOL_FLOOR = 0.5;
+    // Of the scatter of a boss's blows, the part that counts for the members beside the tank. A pack's members strike each on its own, so their
+    // blows meet on one member; a boss is one creature: what it throws at the members takes a known part of their health and is healed before its
+    // next cast. Fitted by maximum likelihood to the first deaths of recorded boss pulls of two groups, at the constants above.
+    constexpr double BOSS_SCATTER = 0.40;
     // The projected healing is a mean, so an empty projected pool is not a death; a pool this many maximums below empty is: the members
     // cannot be healed through the fight.
     constexpr double POOL_DEFICIT = 1.0;
@@ -112,6 +116,7 @@ namespace BotGatherProjection
         double Stacks = 0.0;                                // the enrage it carries
         double StackBonus = 0.0;                            // of its damage, a stack
         double PartySpike = 0.0;
+        bool Boss = false;                                  // its blows scatter by BOSS_SCATTER on the members beside the tank
         bool Stays = false;                                 // the projected fight ends without it: a boss fought on after the creatures beside it are dead
 
         double Enraged() const { return 1.0 + Stacks * StackBonus; }
@@ -464,7 +469,8 @@ namespace BotGatherProjection
                 tankRate += tank;
                 otherRate += other;
                 tankSquares += tank * tank;
-                otherSquares += other * other;
+                double const scatter = other * (target.Boss ? BOSS_SCATTER : 1.0);
+                otherSquares += scatter * scatter;
             }
 
             double const damage = fight.D1 * pace;

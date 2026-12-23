@@ -153,3 +153,24 @@ TEST_CASE("Passage: the concealment left over ends with the first fight after th
     CHECK_FALSE(BotPassageRules::EndsConcealment(true, false));
     CHECK_FALSE(BotPassageRules::EndsConcealment(false, true));
 }
+
+TEST_CASE("BotPassageRules: the party waits at the start for damage that would uncover a member", "[bots][passage]")
+{
+    CHECK_FALSE(WaitsForHurt(0, 0));
+    CHECK(WaitsForHurt(3300, 0));
+    // What outlasts the bound is not waited for, neither at once nor later.
+    CHECK_FALSE(WaitsForHurt(SETTLE_MS + 1, 0));
+    CHECK_FALSE(WaitsForHurt(5000, SETTLE_MS - 4000));
+    // Damage without an end of its own ends when its pool is empty: up to the bound.
+    CHECK(WaitsForHurt(HURTS_OPEN, 0));
+    CHECK(WaitsForHurt(HURTS_OPEN, SETTLE_MS - 1));
+    CHECK_FALSE(WaitsForHurt(HURTS_OPEN, SETTLE_MS));
+
+    Reading placed = Of(Step::Gather, Means::Conceal, 5);
+    placed.Unsettled = true;
+    REQUIRE(Judge(placed) == Result::Going);
+    placed.StepMs = GATHER_MS;
+    REQUIRE(Judge(placed) == Result::TooLong);
+    placed.Unsettled = false;
+    REQUIRE(Judge(placed) == Result::Next);
+}

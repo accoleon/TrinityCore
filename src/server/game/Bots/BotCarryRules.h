@@ -25,14 +25,6 @@
 /// Pure rules of the carry lane (`BotCarryOrders`).
 namespace BotCarryRules
 {
-    /// The most damage a second a creature beside a boss lands on the other members, a share of what it lands on the tank: one
-    /// that hits the whole party (a Terra Rumbler's Rumbling Ward) adds to the boss's own hits on them until it dies.
-    constexpr double OTHERS_SHARE = 0.5;
-    constexpr bool HitsTankOnly(double tankPerSec, double othersPerSec)
-    {
-        return othersPerSec <= tankPerSec * OTHERS_SHARE;
-    }
-
     /// A boss its script makes attackable within this is as good as ready: its pack is fetched meanwhile.
     constexpr unsigned SOON_MS = 30000;
     constexpr bool ComesSoon(unsigned attackableInMs) { return attackableInMs && attackableInMs <= SOON_MS; }

@@ -214,14 +214,14 @@ namespace BotDungeonPrepRules
     struct NextPull
     {
         bool Living = false;            // a creature of it is left to pull
-        bool Carried = false;           // it is carried into a boss
+        bool Carried = false;           // it is carried into a boss that cannot be pulled yet
         bool Boss = false;              // a boss comes with it
         bool BossHolds = false;         // the boss can be pulled now and the tank holds it with the creatures it fights
         float Yd = 0.0f;                // from the puller to its nearest creature
         bool PatrolMeets = false;       // a patrol the route leaves out meets the party on the way
     };
     /// Whether the next route pull may be brought to a fight, within \a maxYd: not one with a boss the tank does not hold beside the
-    /// fight, a carried one, one with nothing left, or one a patrol meets on the way (the patrol walks on, and the pull is asked again).
+    /// fight, one carried into a boss that cannot be pulled yet, one with nothing left, or one a patrol meets on the way (the patrol walks on, and the pull is asked again).
     /// One that may not come is waited for: no later pull is brought before it.
     constexpr bool ComesBeside(NextPull const& next, float maxYd)
     {

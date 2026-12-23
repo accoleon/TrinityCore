@@ -19,16 +19,6 @@
 #include "BotCarryRules.h"
 #include "BotPullApproach.h"
 
-TEST_CASE("Carry rules: a creature that hits the whole party is not kept beside a boss", "[botcarry]")
-{
-    using namespace BotCarryRules;
-    // The rates of `bot_gather_incoming` at +24: Frigid Mauler, Frostfang, Terra Rumbler, Grizzled Warbringer.
-    CHECK(HitsTankOnly(95172.0, 0.0));
-    CHECK(HitsTankOnly(72013.0, 1395.0));
-    CHECK_FALSE(HitsTankOnly(100943.0, 154286.0));
-    CHECK_FALSE(HitsTankOnly(178794.0, 180103.0));
-}
-
 TEST_CASE("Carry rules: a boss its script makes attackable soon has its pack fetched", "[botcarry]")
 {
     using namespace BotCarryRules;

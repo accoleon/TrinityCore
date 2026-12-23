@@ -555,6 +555,7 @@ namespace
             double const tankRate = (fit.InflowPerHealth > 0.0 ? fit.InflowPerHealth : seedPerHealth) * double(creature->GetMaxHealth());
             GuessIncoming(target, tankRate, tankRate * otherPerTank);
         }
+        target.Boss = IsEncounterBoss(creature);
         if (StrikesWholeParty(creature))
             target.PartySpike = target.Spike;
         return target;
