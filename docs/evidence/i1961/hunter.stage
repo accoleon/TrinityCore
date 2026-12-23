@@ -1,0 +1,9 @@
+# One hunter whose pet holds the creature that gives the starterless quest of the accept row.
+defaults
+  level 10
+  quest 70122 held
+  at 2444 3585.65 -2012.08 19.6
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 40
+  goal questing
+
+bot Explorh dwarf male hunter

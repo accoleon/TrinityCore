@@ -2206,23 +2206,25 @@ QuestStatus BotQuestMgr::TakeQuestFromGiver(Player* bot, Creature* giver, uint32
 
 namespace
 {
-    /// True when a creature whose death credits one of \a quest's MONSTER objectives has a spawn at \a step's own point.
-    bool QuestCreatureSpawnsAtPoint(Player* bot, BotGuideStep const& step, Quest const* quest)
+    /// The creatures whose death credits one of \a quest's MONSTER objectives and that have a spawn at \a step's own point.
+    std::vector<uint32> QuestCreaturesAtPoint(Player* bot, BotGuideStep const& step, Quest const* quest)
     {
         constexpr float SPAWN_AT_POINT_YD = 10.0f;
         float x = 0.0f, y = 0.0f, z = 0.0f;
         if (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
-            return false;
+            return {};
+        std::vector<uint32> entries;
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
                 continue;
             for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
-                for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
-                    if (spawn.Map == bot->GetMapId() && std::hypot(spawn.X - x, spawn.Y - y) <= SPAWN_AT_POINT_YD)
-                        return true;
+                if (std::ranges::find(entries, entry) == entries.end()
+                    && std::ranges::any_of(GetCreatureSpawnPoints(entry), [&](BotCreatureSpawnPoint const& spawn)
+                        { return spawn.Map == bot->GetMapId() && std::hypot(spawn.X - x, spawn.Y - y) <= SPAWN_AT_POINT_YD; }))
+                    entries.push_back(entry);
         }
-        return false;
+        return entries;
     }
 }
 
@@ -2488,10 +2490,13 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     uint32 const itemEntry = sBotGuideMgr->GetQuestStarterItem(step.QuestId);
 
     // A quest nothing starts whose own kill objective's creature spawns at the row's point is given by that kill: the
-    // bot stands at the spawn and fights what comes, a dead creature's respawn included, and asks no creature for the
-    // quest. The step's interaction budget bounds the wait.
-    if (!starterEntry && !goEntry && !itemEntry && QuestCreatureSpawnsAtPoint(bot, step, quest))
+    // creature is the target layer's objective, a dead one's respawn is waited for at the spawn, and no creature is asked
+    // for the quest. The step's interaction budget bounds the wait.
+    if (std::vector<uint32> const givers = !starterEntry && !goEntry && !itemEntry ? QuestCreaturesAtPoint(bot, step, quest)
+        : std::vector<uint32>(); !givers.empty())
     {
+        if (HandObjectivesToLayer(bot, state, givers, step.QuestId, 0))
+            return;
         BOT_QUEST_DIAG(bot, state, "nothing starts this quest and its kill creature spawns at the row's point; waiting there for the kill");
         MoveToResolved(bot, state, step, 0);
         return;

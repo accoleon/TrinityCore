@@ -30,3 +30,21 @@ with KillCredit for the entry. The runtime gate on an attackable creature of the
 | 46727, 66001, 66788, 86805, 96525, 70122 obj. 2 | none | never: nothing to kill |
 | 40378, 55879, 59942, 65848, 70041, 70061, 86806, 86850, 70122 obj. 3 | faction 35, friendly | never: no attackable creature; no SmartAI death credit |
 | 26250 | faction 2253, hostile to players (Mor'norokk the Hateful) | the creature is attackable, so while it is near the kill path keeps the row |
+
+## Waves 3 to 5 (review of waves 1 and 2)
+
+`events-waves3-5.tsv` (UTC times).
+
+- `accept 66074` refused: the spell click made Archivist Rellid the last interaction, which `DoAccept` took as the
+  giver of a quest nothing starts, so the bot walked back to it. The kill of Primal Scythid Queen, which spawns at the
+  row's point, gives the quest. The accept row now holds her as the target layer's objective and waits for her respawn.
+- Lava deaths at (3490, -1711): the trip of row 44 ended at the row's point and the bot walked from there through the
+  lava ring around Spelunker Lockeye (every bot of wave 3 died there, 102 three times). The row's trip now goes to
+  the clicked creature's spawn, where the router flies over the liquid: no lava tick and no death after that change.
+- Wave 4 (`--suffix d`) and wave 5 (`hunter.stage`): bots 102, 104, 105, 106 and 107 credit objective 3 by the spell
+  click on 189052 and turn the quest in. 106 (a hunter whose pet held the queen) stood idle until the queen was the
+  row's objective.
+- Several bots at one queen share her one tap per respawn (about 125 s): 102, 103, 105 and 106 spent an accept budget on
+  that and passed on the retry. A staged bot's retry waits for a restart (`Pool.hold.kept`).
+- 95 and 97 of wave 1 stayed offline at step_order 42 after their first failure and were not retried on the final build.
+- All bots then stop at step_order 52 (quest 70125, credit entry 193817), which is not part of this item.
