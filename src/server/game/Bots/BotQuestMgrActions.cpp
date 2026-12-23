@@ -1749,6 +1749,52 @@ namespace
         return FindGossipOptionByIdOrText(bot->PlayerTalkClass->GetGossipMenu(), step.GossipOptionId, step.GossipOptionText, pickedBy);
     }
 
+    /// How many options a gossip walk picks in the submenus behind the first pick.
+    constexpr uint32 BOT_GOSSIP_SUBMENU_MAX_PICKS = 4;
+
+    /// The option of the bot's open gossip menu that leads, through ActionMenuID, to a submenu option \a npc's SmartAI
+    /// answers with the kill credit of one of \a questId's open MONSTER objectives, within
+    /// BOT_GOSSIP_SUBMENU_MAX_PICKS submenus, the shortest path first. Priced options are not followed. nullptr when no
+    /// option leads to a credit.
+    GossipMenuItem const* FindGossipSubmenuCreditOption(Player* bot, Creature* npc, uint32 questId)
+    {
+        Quest const* quest = bot && npc ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+        if (!quest)
+            return nullptr;
+        std::vector<uint32> entries;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                && !bot->IsQuestObjectiveComplete(questId, objective.ID))
+                entries.push_back(uint32(objective.ObjectID));
+        if (entries.empty())
+            return nullptr;
+
+        GossipMenu const& shown = bot->PlayerTalkClass->GetGossipMenu();
+        std::set<uint32> visited = { shown.GetMenuId() };
+        // The menus of one depth, each with the shown menu's option that leads to it.
+        std::vector<std::pair<uint32, GossipMenuItem const*>> level;
+        for (GossipMenuItem const& item : shown.GetMenuItems())
+            if (!item.BoxMoney && item.ActionMenuID && visited.insert(item.ActionMenuID).second)
+                level.emplace_back(item.ActionMenuID, &item);
+
+        for (uint32 depth = 0; depth < BOT_GOSSIP_SUBMENU_MAX_PICKS && !level.empty(); ++depth)
+        {
+            std::vector<std::pair<uint32, GossipMenuItem const*>> next;
+            for (auto const& [menuId, first] : level)
+                for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+                {
+                    if (item.BoxMoney || !item.Conditions.Meets(bot, npc))
+                        continue;
+                    if (SmartGossipSelectCredits(bot, npc, menuId, item.OrderIndex, entries))
+                        return first;
+                    if (item.ActionMenuID && visited.insert(item.ActionMenuID).second)
+                        next.emplace_back(item.ActionMenuID, first);
+                }
+            level = std::move(next);
+        }
+        return nullptr;
+    }
+
     /// What FollowGossipSubmenus picked: the menus it went through and the last option it selected.
     struct GossipSubmenuWalk
     {
@@ -1760,9 +1806,10 @@ namespace
 
     /// After a pick opened a submenu of \a npc (`Select _"What do you mean, "high quality"?"_` ->
     /// `Select _"What do you want to give Miguel?"_` -> `Select _"I will find these for you."_`), keep picking as a
-    /// client's player clicks through it: the option the NPC's SmartAI acts on in the shown menu, else the menu's only
-    /// option that opens a menu not shown yet. Stops once \a questId's objective total moves, at a menu already shown,
-    /// at a menu with no such option, or after four picks. \a firstMenu is the menu the first pick was made in.
+    /// client's player clicks through it: the option the NPC's SmartAI acts on in the shown menu, else the option that
+    /// leads to a submenu crediting the quest, else the menu's only option that opens a menu not shown yet. Stops once
+    /// \a questId's objective total moves, at a menu already shown, at a menu with no such option, or after
+    /// BOT_GOSSIP_SUBMENU_MAX_PICKS picks. \a firstMenu is the menu the first pick was made in.
     GossipSubmenuWalk FollowGossipSubmenus(Player* bot, Creature* npc, uint32 firstMenu, uint32 questId, int32 before)
     {
         GossipSubmenuWalk walk;
@@ -1770,7 +1817,7 @@ namespace
             return walk;
         std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
         std::set<uint32> shown = { firstMenu };
-        for (uint32 depth = 0; depth < 4; ++depth)
+        for (uint32 depth = 0; depth < BOT_GOSSIP_SUBMENU_MAX_PICKS; ++depth)
         {
             if (!bot->IsInWorld() || GetQuestObjectiveTotal(bot, questId) != before)
                 break;
@@ -1793,6 +1840,8 @@ namespace
                     }
             if (exact)
                 pick = exact;
+            if (!pick)
+                pick = FindGossipSubmenuCreditOption(bot, npc, questId);
             if (!pick && menu.GetMenuItemCount() == 1)
             {
                 GossipMenuItem const& only = menu.GetMenuItems().front();
@@ -5355,6 +5404,13 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
             if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
                 pick = &item;
     }
+    // Else the option whose submenus end in the credit.
+    if (!pick)
+    {
+        pick = FindGossipSubmenuCreditOption(bot, npc, step.QuestId);
+        if (pick)
+            pickedBy = "submenu_credit";
+    }
 
     if (!pick)
     {
@@ -5530,6 +5586,13 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         for (auto const& [sender, action] : selects)
             if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
                 pick = &item;
+    }
+    // Else the option whose submenus end in the credit.
+    if (!pick)
+    {
+        pick = FindGossipSubmenuCreditOption(bot, npc, questId);
+        if (pick)
+            pickedBy = "submenu_credit";
     }
     if (!pick)
     {
