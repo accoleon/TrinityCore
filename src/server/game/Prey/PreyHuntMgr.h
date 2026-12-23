@@ -118,6 +118,13 @@ struct HuntValues
     uint32 RemnantCurrency = 0;
 };
 
+struct HuntReward
+{
+    bool IsCurrency = false;
+    uint32 Entry = 0;
+    uint32 Amount = 0;
+};
+
 // What a hunter's hunt looks like at one moment
 struct HuntStatus
 {
@@ -198,6 +205,7 @@ private:
     void StartHunt(Player* player, Prey::HuntTarget const& target);
     void ResumeHunt(Player* player);
     void ResetHunt(Player* player);
+    void GiveRewards(Player* player, Prey::HuntTarget const& target) const;
     void Schedule(Player* player, std::shared_ptr<Hunt> const& hunt) const;
     void RemoveObjects(Player* player, Hunt& hunt) const;
 
@@ -217,6 +225,7 @@ private:
     std::vector<Prey::HuntZone> _zones;
     std::vector<Prey::HuntTarget> _targets;
     std::unordered_map<uint8, Prey::HuntValues> _values;
+    std::unordered_map<uint8, std::vector<Prey::HuntReward>> _rewards;
     std::unordered_set<uint32> _questIds;
 
     mutable std::shared_mutex _huntsLock;
