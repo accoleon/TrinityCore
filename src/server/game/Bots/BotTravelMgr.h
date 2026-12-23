@@ -613,6 +613,7 @@ struct BotTravelTrip
     uint32 ActionMs = 0;
     // Last tick the hop's action was still pending (casting, teleporting, in flight); the hop wait's grace runs from it.
     uint32 PendingMs = 0;
+    uint32 ActionTickMs = 0;                // the last tick the hop wait ran
     std::vector<BotRouterHop> Hops;
     uint32 HopIndex = 0;
     uint32 TripNo = 0;                      // this bot's trip counter (never cleared)

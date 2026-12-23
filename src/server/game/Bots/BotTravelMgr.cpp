@@ -2944,6 +2944,9 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         if (!prepareAction("spell cast"))
             return HopOutcome::Failed;
         SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
+        // Missing mana comes back by itself: the hop is tried again until the trip's own time limit.
+        if (r == SPELL_FAILED_NO_POWER)
+            return HopOutcome::Wait;
         return castVerdict(r, "cast spell " + std::to_string(hop.SpellId));
     }
 
@@ -4999,7 +5002,11 @@ struct BotTravelMgr::RoutedTripRun
         if (trip.ActionDone)
         {
             // Effect 15 portals teleport MiscValue ms after the cast ends, so the grace runs from the last pending tick.
-            if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || bot->IsInFlight())
+            // No trip tick runs while the bot casts: a gap between two ticks is that cast, not idle time.
+            constexpr uint32 ACTION_TICK_GAP_MS = 1000;
+            bool const heldBetweenTicks = getMSTimeDiff(trip.ActionTickMs, now) > ACTION_TICK_GAP_MS;
+            trip.ActionTickMs = now;
+            if (heldBetweenTicks || bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || bot->IsInFlight())
                 trip.PendingMs = now;
             if (now - trip.PendingMs < 8000)
             {
@@ -5048,6 +5055,7 @@ struct BotTravelMgr::RoutedTripRun
         trip.ActionDone = true;
         trip.ActionMs = now;
         trip.PendingMs = now;
+        trip.ActionTickMs = now;
         trip.ActionPos.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f);
         host.ForgetMoveTarget();
         host.RefreshStepBudget(now);
