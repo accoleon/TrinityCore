@@ -246,6 +246,7 @@ namespace BotRecoveryRules
         uint32 ResAfterCombatMs = 20000; // and by this from the end of the fight (the carrier raises out of combat)
         uint32 EncounterHoldMs = 180000; // a corpse waits for a boss encounter's end at most this long from the death (a wipe: the party's last)
         uint32 RevivalHoldMs = 45000;   // a wipe's corpses wait for a clear revival point at most this long from the party's last death
+        uint32 RevivalFightMs = 90000;  // and this long while a living member still fights
         float FightRunBackSec = 30.0f;  // a keystone fight's corpse with no battle resurrection releases for a way back this short
     };
 
@@ -256,7 +257,8 @@ namespace BotRecoveryRules
     /// dies (or disengages) the boss resets, the encounter ends and the corpses release together; a corpse dead longer
     /// than `EncounterHoldMs` in an encounter releases (a carrier's resurrection after the fight is still waited for).
     /// Out of an encounter a wipe (the latch, or nobody left standing) releases everyone together once no
-    /// creature `ThreatensRevival`, at the latest `RevivalHoldMs` after the party's last death, and a carrier is waited
+    /// creature `ThreatensRevival`, at the latest `RevivalHoldMs` after the party's last death (`RevivalFightMs` while a living member
+    /// fights on: a spell that strikes the whole map hits those released to the entrance), and a carrier is waited
     /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a member of any
     /// role that dies in a trash fight waits up to `ResWaitMs` for the battle resurrection while a charge and a ready one are
     /// there (the plan raises tank, healer, damage dealer in that order); with none, it releases when the way back from the
@@ -274,7 +276,10 @@ namespace BotRecoveryRules
             return view.Carrier && !view.Wipe && !view.AllDead ? DeathCall::WaitRes : DeathCall::Release;
         }
         if (view.Wipe || view.AllDead)
-            return view.RevivalThreatened && view.LastDeathMs < config.RevivalHoldMs ? DeathCall::WaitRevivalClear : DeathCall::Release;
+        {
+            uint32 const holdMs = view.PartyInCombat && !view.AllDead ? config.RevivalFightMs : config.RevivalHoldMs;
+            return view.RevivalThreatened && view.LastDeathMs < holdMs ? DeathCall::WaitRevivalClear : DeathCall::Release;
+        }
         if (view.Keystone && view.PartyInCombat)
         {
             if (view.BattleResReady && view.Charges > 0 && !view.ChargeKept && view.DeadMs < config.ResWaitMs)

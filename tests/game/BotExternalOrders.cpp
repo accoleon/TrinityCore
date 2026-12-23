@@ -453,7 +453,7 @@ TEST_CASE("Raid damage windows: the externals go to the members nothing of their
     REQUIRE(uses.size() == 3);
     CHECK(uses[0].LandMs == Now + 80000);
     CHECK(uses[0].Spell == Sacrifice);
-    CHECK(uses[1].LandMs == Now + 120000);
+    CHECK(uses[1].LandMs == Now + 80000);
     CHECK(uses[1].Spell == Protection);
     CHECK(uses[1].Target == Other);
     CHECK(uses[2].LandMs == Now + 200000);
@@ -477,12 +477,22 @@ TEST_CASE("Raid damage windows: an external that does not answer the hit or woul
     CHECK(PlanRaidTurns({ PaladinWith({ WindowExternal(204018, 240000, 126, false) }) }, { TurnAt(40000, { Hurt }) }, Now, 500).empty());
     // not back in time
     CHECK(PlanRaidTurns({ PaladinWith({ WindowExternal(Protection, 240000, PhysicalSchool, false, 60000) }) }, { TurnAt(40000, { Hurt }) }, Now, 500).empty());
-    // as many windows as the cooldown allows, of those the latest
+    // as many windows as the cooldown allows, of those the first
     std::vector<RaidUse> const uses = PlanRaidTurns({ PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) },
         { TurnAt(40000, { Hurt }), TurnAt(80000, { Hurt }), TurnAt(120000, { Hurt }), TurnAt(200000, { Hurt }) }, Now, 500);
     REQUIRE(uses.size() == 2);
-    CHECK(uses[0].LandMs == Now + 80000);
+    CHECK(uses[0].LandMs == Now + 40000);
     CHECK(uses[1].LandMs == Now + 200000);
+    // the next window is served wherever the fight is expected to end
+    for (uint32 windows = 1; windows <= 10; ++windows)
+    {
+        std::vector<RaidTurn> turns;
+        for (uint32 i = 0; i < windows; ++i)
+            turns.push_back(TurnAt(5000 + i * 40100, { Hurt }));
+        std::vector<RaidUse> const next = PlanRaidTurns({ PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) }, turns, Now, 500);
+        CHECK(next.size() == (windows + 2) / 3);
+        CHECK(next.front().LandMs == Now + 5000);
+    }
     // a member that strikes takes one that pacifies it last
     External pacifies = WindowExternal(Protection, 240000, PhysicalSchool, false);
     pacifies.Pacifies = true;
@@ -541,7 +551,7 @@ TEST_CASE("Raid damage windows: a member with nothing goes before one behind a s
         return turn;
     };
     std::vector<Agent> const agents = { PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) };
-    // the latest windows are shielded: the two between them get it
+    // the first and the last window are shielded: the two that are not get it
     std::vector<RaidUse> const uses = PlanRaidTurns(agents, { guarded(40000, { Hurt }), TurnAt(80000, { Hurt }), guarded(160000, { Hurt }), TurnAt(200000, { Hurt }), guarded(240000, { Hurt }) }, Now, 500);
     REQUIRE(uses.size() == 2);
     CHECK(uses[0].LandMs == Now + 80000);

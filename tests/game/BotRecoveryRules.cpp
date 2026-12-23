@@ -60,6 +60,32 @@ TEST_CASE("BotRecoveryRules: a wipe's corpses wait while the pack is at the revi
     REQUIRE(DecideDeath(view) == DeathCall::Release);
 }
 
+TEST_CASE("BotRecoveryRules: a wipe's corpses wait longer while a member fights on", "[bots][recovery]")
+{
+    DeathView view;
+    view.Wipe = true;
+    view.Carrier = true;
+    view.Keystone = true;
+    view.RevivalThreatened = true;
+    view.PartyInCombat = true;
+    view.DeadMs = 109666;
+    view.LastDeathMs = 45296;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    view.LastDeathMs = 89999;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    // The fight ends: all release.
+    view.RevivalThreatened = false;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    // The bound.
+    view.RevivalThreatened = true;
+    view.LastDeathMs = 90000;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    // No living member fights: the shorter bound.
+    view.LastDeathMs = 45000;
+    view.PartyInCombat = false;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+}
+
 TEST_CASE("BotRecoveryRules: what endangers the revival point", "[bots][recovery]")
 {
     WipedCreature fights = { true, true, false, false, true };

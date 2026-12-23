@@ -1,0 +1,26 @@
+old, plan to 270 s: next EH 36/105 AS 23/109; later EH 53/273 AS 62/288; all 174
+new, plan to 270 s: next EH 34/105 AS 22/109; later EH 51/273 AS 61/288; all 168
+old, plan to 300 s: next EH 29/105 AS 18/109; later EH 26/273 AS 24/288; all 97
+new, plan to 300 s: next EH 29/105 AS 16/109; later EH 21/273 AS 19/288; all 85
+old, plan to 330 s: next EH 30/105 AS 14/109; later EH 25/273 AS 31/288; all 100
+new, plan to 330 s: next EH 29/105 AS 15/109; later EH 23/273 AS 24/288; all 91
+old, plan to 370 s: next EH 31/105 AS 18/109; later EH 28/273 AS 24/288; all 101
+new, plan to 370 s: next EH 29/105 AS 17/109; later EH 19/273 AS 23/288; all 88
+old, plan to 410 s: next EH 31/105 AS 18/109; later EH 26/273 AS 24/288; all 99
+new, plan to 410 s: next EH 28/105 AS 17/109; later EH 22/273 AS 24/288; all 91
+== old: the start the pull was lost from (qz bd#7, Elemental at bellow 3), per expected length
+270   Elem  1:(dead) 2:(dead) 3:-[DIED hp100 leaves+9%] 4:(dead)
+300   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+330   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+370   Elem  1:(dead) 2:(dead) 3:-[DIED hp100 leaves+9%] 4:(dead)
+410   Elem  1:(dead) 2:(dead) 3:-[DIED hp100 leaves+9%] 4:(dead)
+== new: the start the pull was lost from (qz bd#7, Elemental at bellow 3), per expected length
+270   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+300   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+330   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+370   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+410   Elem  1:(dead) 2:(dead) 3:Sac[DIED hp100 leaves+36%] 4:(dead)
+
+real	1m12.470s
+user	2m23.119s
+sys	0m2.364s

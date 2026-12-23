@@ -305,6 +305,15 @@ namespace BotDefensivePlan
     /// (`PlanFight`): each on as many bursts as it is back for, one a burst.
     std::vector<GuardUse> PlanGuards(std::vector<BurstWindow> bursts, std::vector<GuardHolder> const& holders, uint32 nowMs, uint32 leadMs);
 
+    /// What a shield on the whole party is worth at a raid window (`BurstWindow::Chance`): the share of the \a members with nothing of their own
+    /// (\a open), times \a weight. Of windows worth the same the first is taken (\a turn: its place among those to come): the end of the
+    /// fight the later ones are counted to is an estimate.
+    constexpr float SHIELD_LATER_COST = 0.002f;     // above the tolerance `PlanFight` compares with, far below one member of a party of five
+    constexpr float ShieldWorth(uint32 open, uint32 members, float weight, uint32 turn)
+    {
+        return float(open) / float(members) * weight - SHIELD_LATER_COST * float(turn);
+    }
+
     /// Whether a burst that deals \a unreduced to a member every throw hits takes a guard: it kills a living member, the one with the least
     /// maximum health (\a leastMax) before any other. A tank's health says nothing of what the others outlive.
     inline bool BurstNeedsGuard(float unreduced, float leastMax) { return leastMax > 0.0f && unreduced >= leastMax; }

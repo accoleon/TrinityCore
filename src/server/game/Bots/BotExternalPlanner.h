@@ -270,8 +270,8 @@ namespace BotExternalPlan
     };
 
     /// The healers' externals over the raid damage windows still to come (\a turns): each external, the shortest cooldown first (it has the most uses to place), on the windows
-    /// where a member has no defensive of its own, as many as its cooldown allows and of those the latest, when the healer has the least mana
-    /// left; one a member and window, and the windows where one has nothing at all before those of the `Open::Guarded`. A raid cooldown in a window does not replace one: it takes a small share. An external that hands the damage to its caster is not given in a window its caster has nothing for, and
+    /// where a member has no defensive of its own, as many as its cooldown allows and of those the first: the fight may end before the last ones,
+    /// and a member with nothing dies at the next one; one a member and window, and the windows where one has nothing at all before those of the `Open::Guarded`. A raid cooldown in a window does not replace one: it takes a small share. An external that hands the damage to its caster is not given in a window its caster has nothing for, and
     /// a heal to full is not planned. A member that strikes takes one that pacifies it after the others.
     std::vector<RaidUse> PlanRaidTurns(std::vector<Agent> const& agents, std::vector<RaidTurn> turns, uint32 nowMs, uint32 leadMs);
 

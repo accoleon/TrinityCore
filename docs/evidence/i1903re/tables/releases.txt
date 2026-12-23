@@ -1,0 +1,35 @@
+qf instance 5 wait_revival_clear | threat 245567 294 yd fighting last death 0.0 s | now wait_revival_clear 
+qf instance 5 wait_revival_clear | threat 245567 294 yd fighting last death 0.0 s | now wait_revival_clear 
+qf instance 5 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 7 wait_revival_clear | threat 245567 272 yd fighting last death 0.0 s | now wait_revival_clear 
+qf instance 7 wait_revival_clear | threat 245567 272 yd fighting last death 0.0 s | now wait_revival_clear 
+qf instance 7 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 8 wait_revival_clear | threat 245855 261 yd fighting last death 0.0 s | now wait_revival_clear 
+qf instance 8 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 6 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 8 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 5 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 7 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qf instance 6 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qr instance 8 wait_revival_clear | threat 245567 253 yd fighting last death 0.0 s | now wait_revival_clear 
+qr instance 8 wait_revival_clear | threat 245567 253 yd fighting last death 0.0 s | now wait_revival_clear 
+qr instance 8 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qr instance 6 wait_revival_clear | threat 241813 279 yd fighting last death 0.0 s | now wait_revival_clear 
+qr instance 6 wait_revival_clear | threat 245567 283 yd fighting last death 0.0 s | now wait_revival_clear 
+qr instance 6 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qr instance 8 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qr instance 5 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qz instance 8 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qz instance 7 release | threat 0 -1 yd no fight last death 51.8 s | now release 
+qz instance 8 wait_revival_clear | threat 244889 488 yd fighting last death 0.0 s | now wait_revival_clear 
+qz instance 5 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qz instance 8 wait_revival_clear | threat 244889 488 yd fighting last death 0.0 s | now wait_revival_clear 
+qz instance 8 release | threat 244889 488 yd fighting last death 45.3 s | now wait_revival_clear <-- changes
+qz instance 8 wait_revival_clear | threat 244889 488 yd fighting last death 0.0 s | now wait_revival_clear 
+qz instance 8 wait_revival_clear | threat 244889 488 yd fighting last death 0.0 s | now wait_revival_clear 
+qz instance 8 wait_revival_clear | threat 244889 488 yd fighting last death 0.0 s | now wait_revival_clear 
+qz instance 8 release | threat 0 -1 yd no fight last death 8.0 s | now release 
+qz instance 6 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qz instance 7 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qz instance 5 release | threat 0 -1 yd no fight last death 0.0 s | now release 
+qz instance 6 release | threat 0 -1 yd no fight last death 0.0 s | now release 

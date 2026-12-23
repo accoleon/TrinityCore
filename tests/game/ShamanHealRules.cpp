@@ -49,3 +49,9 @@ TEST_CASE("Hydrobubble's absorb decays to nothing over its thirty steps", "[Sham
     left = 40.0;
     CHECK(ShamanHealRules::DecayedAbsorb(left, 100.0) == 0.0);
 }
+
+TEST_CASE("Nature's Guardian heals more with Natural Harmony", "[ShamanHeal]")
+{
+    CHECK_THAT(ShamanHealRules::NaturesGuardianPct(40.0, 0.0), WithinAbs(40.0, 0.001));
+    CHECK_THAT(ShamanHealRules::NaturesGuardianPct(40.0, 25.0), WithinAbs(50.0, 0.001));
+}

@@ -876,7 +876,7 @@ namespace
 {
     /// The trinkets of \a party's healers that shield every member, planned over the raid damage windows \a turns and the casts that
     /// draw most of the members (`BotCooldownBoard::DrawnWindows`): each on the windows where the most members are expected to be hit with no
-    /// defensive of their own, as often as it is back.
+    /// defensive of their own, as often as it is back, the first of the raid damage windows that are alike.
     void PlanPartyShields(BotCooldownBoard& cooldowns, Map* map, ObjectGuid party, std::vector<BotCooldownPlan::Agent> const& agents,
         std::vector<BotCooldownBoard::UpcomingSpan> const& turns, uint32 now)
     {
@@ -934,7 +934,7 @@ namespace
         for (std::size_t i = 0; i < turns.size(); ++i)
             if (open[i] && !ShieldPlannedAt(shields, turns[i].LandMs))
                 windows.push_back({ turns[i].LandMs, turns[i].LandMs + turns[i].HitsMs,
-                    float(open[i]) / float(members.size()) * (turns[i].First ? BOT_PARTY_SHIELD_FIRST_WINDOW : 1.0f) });
+                    BotDefensivePlan::ShieldWorth(open[i], uint32(members.size()), turns[i].First ? BOT_PARTY_SHIELD_FIRST_WINDOW : 1.0f, uint32(i)) });
         for (std::size_t i = 0; i < drawn.size(); ++i)
             if (openDrawn[i] && !ShieldPlannedAt(shields, drawn[i].Burst.StartMs))
                 windows.push_back({ drawn[i].Burst.StartMs, drawn[i].Burst.EndMs, float(openDrawn[i]) / float(members.size()) * drawn[i].Burst.Chance });

@@ -158,6 +158,7 @@ enum ShamanSpells
     SPELL_SHAMAN_MOLTEN_THUNDER_PROC            = 469346,
     SPELL_SHAMAN_MOLTEN_THUNDER_TALENT          = 469344,
     SPELL_SHAMAN_NATURES_GUARDIAN_COOLDOWN      = 445698,
+    SPELL_SHAMAN_NATURES_GUARDIAN_HEAL          = 31616,
     SPELL_SHAMAN_OVERFLOWING_MAELSTROM_AURA     = 384669,
     SPELL_SHAMAN_OVERFLOWING_MAELSTROM_TALENT   = 384149,
     SPELL_SHAMAN_PATH_OF_FLAMES_SPREAD          = 210621,
@@ -3857,7 +3858,7 @@ class spell_sha_natures_guardian : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_NATURES_GUARDIAN_COOLDOWN });
+        return ValidateSpellInfo({ SPELL_SHAMAN_NATURES_GUARDIAN_COOLDOWN, SPELL_SHAMAN_NATURES_GUARDIAN_HEAL });
     }
 
     static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
@@ -3866,9 +3867,19 @@ class spell_sha_natures_guardian : public AuraScript
             && !eventInfo.GetActionTarget()->HasAura(SPELL_SHAMAN_NATURES_GUARDIAN_COOLDOWN);
     }
 
-    static void StartCooldown(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    // The heal ignores its caster's modifiers, so what the second effect adds to it (Natural Harmony raises that effect) is applied here.
+    void Heal(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
+        PreventDefaultAction();
         Unit* shaman = eventInfo.GetActionTarget();
+        SpellInfo const* heal = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_NATURES_GUARDIAN_HEAL, DIFFICULTY_NONE);
+        AuraEffect const* more = GetEffect(EFFECT_1);
+        shaman->CastSpell(shaman, SPELL_SHAMAN_NATURES_GUARDIAN_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(ShamanHealRules::NaturesGuardianPct(
+                heal->GetEffect(EFFECT_0).CalcValue(shaman), more ? more->GetAmount() : 0.0)) } }
+        });
         shaman->CastSpell(shaman, SPELL_SHAMAN_NATURES_GUARDIAN_COOLDOWN, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringAura = aurEff
@@ -3878,7 +3889,7 @@ class spell_sha_natures_guardian : public AuraScript
     void Register() override
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_natures_guardian::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
-        OnEffectProc += AuraEffectProcFn(spell_sha_natures_guardian::StartCooldown, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_natures_guardian::Heal, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 

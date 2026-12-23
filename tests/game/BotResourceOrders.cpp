@@ -1139,6 +1139,29 @@ TEST_CASE("Guards: a cooldown against magic goes on as many bursts of throws as 
         CHECK(guard.Use.StartMs >= Now + 61000);
 }
 
+TEST_CASE("Guards: a shield on the whole party goes on the first of the raid windows that are alike", "[botdefensive]")
+{
+    using BotDefensivePlan::ShieldWorth;
+    auto const shielded = [](std::vector<uint32> const& open, uint32 readyInMs)
+    {
+        std::vector<BotDefensivePlan::BurstWindow> windows;
+        for (uint32 i = 0; i < open.size(); ++i)
+            if (open[i])
+                windows.push_back({ Now + 8000 + i * 40100, Now + 18000 + i * 40100, ShieldWorth(open[i], 4, 1.0f, i) });
+        std::vector<uint32> at;
+        for (BotDefensivePlan::GuardUse const& use : BotDefensivePlan::PlanGuards(windows, { { Guid(12), { .Spell = 1291894, .ReadyInMs = readyInMs, .RecoveryMs = 114500 } } }, Now, 2500))
+            at.push_back((use.Use.StartMs - Now) / 40100);
+        return at;
+    };
+    CHECK(shielded({ 2, 2 }, 0) == std::vector<uint32>{ 0 });
+    CHECK(shielded({ 1, 1, 1, 1, 1 }, 0) == std::vector<uint32>{ 0, 3 });
+    // The window with more members open goes first, and two windows before one where they have more members open together.
+    CHECK(shielded({ 1, 2 }, 0) == std::vector<uint32>{ 1 });
+    CHECK(shielded({ 1, 2, 1, 2 }, 0) == std::vector<uint32>{ 0, 3 });
+    // Not back for the first.
+    CHECK(shielded({ 2, 2 }, 20000) == std::vector<uint32>{ 1 });
+}
+
 TEST_CASE("Guards: the burst under way is not left for one the fight does not reach", "[botdefensive]")
 {
     constexpr uint32 Zone = 51052;

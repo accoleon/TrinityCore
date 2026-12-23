@@ -313,10 +313,10 @@ namespace BotExternalPlan
                 }
                 return best;
             };
-            // From the last window back: every use at least the cooldown from its others, none before the external is ready.
+            // From the first window on: every use at least the cooldown from its others, none before the external is ready.
             std::vector<uint32> placed;
             for (bool const guarded : { false, true })
-                for (std::size_t i = turns.size(); i--;)
+                for (std::size_t i = 0; i < turns.size(); ++i)
                 {
                     uint32 const landMs = turns[i].LandMs;
                     if (!After(landMs, nowMs) || After(nowMs + external.ReadyInMs, After(landMs, nowMs + leadMs) ? landMs - leadMs : nowMs)

@@ -65,6 +65,12 @@ namespace ShamanHealRules
     {
         return std::max(left - step, 0.0);
     }
+
+    /// Nature's Guardian 30884: the percent of maximum health it heals, `healPct` raised by the `morePct` percent of its second effect.
+    constexpr double NaturesGuardianPct(double healPct, double morePct)
+    {
+        return healPct * (1.0 + morePct / 100.0);
+    }
 }
 
 #endif
