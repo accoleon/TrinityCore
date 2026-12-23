@@ -19,6 +19,7 @@
 #include "BotBossFloorOrders.h"
 #include "BotFloor.h"
 #include "BotForcesOrders.h"
+#include "BotPaceRules.h"
 #include "BotPaceOrders.h"
 #include "BotPrepOrders.h"
 #include "BotDungeonPrepRules.h"
@@ -129,6 +130,8 @@ namespace
     constexpr float WALK_ENDED_YD = 3.0f;
     /// The end of a way the puller draws from is reached within this.
     constexpr float FAR_END_YD = 0.75f;
+    /// The walk of a puller that rides to a creature is given again once the creature is this far from where it was.
+    constexpr float RIDE_TARGET_YD = 5.0f;
     /// A leg's navmesh walk longer than this many times its straight line (plus a margin) is no way round.
     constexpr float LEG_STRETCH = 1.6f;
     constexpr float LEG_MARGIN_YD = 8.0f;
@@ -5060,6 +5063,13 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         tank->Attack(target, true);
     if (movementOverridden)
         return finish(true);
+    // A chase stands still while its creature is not the chaser's victim: the rider goes to the creature's place.
+    if (BotPaceRules::RidesToPoint(rides, tank->GetVictim() == target))
+    {
+        if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
+            BotSteer::MoveTo(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull_ride", nullptr, RIDE_TARGET_YD);
+        return finish(true);
+    }
     if (bringsBoss)
     {
         if (BotAI::MayMoveBot(tank, MoveOwner::Run, "boss_draw") && BotAI::UsePullWalkAbility(tank, target))

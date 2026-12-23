@@ -214,6 +214,9 @@ namespace BotCooldownPlan
     /// The chance that a fight with \a leftMs left at the rate the boss loses health still lasts in \a inMs: 1 up to then, falling
     /// evenly to 0 over another `FightLeftSlack` of it.
     float TurnChance(int64 inMs, uint32 leftMs);
+    /// The same for a turn the boss declares itself: the \a soonest one is met, the ones after it as far as the fight lasts, and every one
+    /// while \a leftMs is not known (0).
+    float DeclaredTurnChance(bool soonest, int64 inMs, uint32 leftMs);
 
     /// How much longer than its projection a fight may last, as a share of the time projected.
     constexpr float FightLeftSlack = 0.4f;

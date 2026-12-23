@@ -506,6 +506,11 @@ namespace BotCooldownPlan
         return leftMs ? std::max(0.0f, 1.0f - float(inMs - int64(leftMs)) / (FightLeftSlack * float(leftMs))) : 0.0f;
     }
 
+    float DeclaredTurnChance(bool soonest, int64 inMs, uint32 leftMs)
+    {
+        return soonest || !leftMs ? 1.0f : TurnChance(inMs, leftMs);
+    }
+
     std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs, bool slack)
     {
         std::vector<UpcomingWindow> out;

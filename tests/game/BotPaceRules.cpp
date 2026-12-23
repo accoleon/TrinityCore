@@ -215,6 +215,15 @@ TEST_CASE("BotPaceRules: a rider that stands goes on foot, one held on its run b
     REQUIRE(EndOf(rider) == RideEnd::Rests);
 }
 
+TEST_CASE("BotPaceRules: a puller that rides to its creature goes to the creature's place", "[bots][pace][ride]")
+{
+    // A chase stands while its creature is not the chaser's victim, and a rider has none.
+    REQUIRE(RidesToPoint(true, false));
+    REQUIRE_FALSE(RidesToPoint(true, true));
+    REQUIRE_FALSE(RidesToPoint(false, false));
+    REQUIRE_FALSE(RidesToPoint(false, true));
+}
+
 TEST_CASE("BotPaceRules: the way back of a member that released", "[bots][pace][ride]")
 {
     // 350 yd: 50 s on foot; ridden up to 40 yd before the fight 29.4 s.

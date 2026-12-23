@@ -199,6 +199,10 @@ namespace BotPaceRules
         return !rider.Route && rider.StandsMs >= (rider.RodeYd < RIDE_BEGUN_YD ? FOOT_STAND_FIRST_MS : FOOT_STAND_MS) ? RideEnd::Stands : RideEnd::Rides;
     }
 
+    /// Whether a member that rides (\a rides) to a creature goes to its place instead of chasing it: a chase moves only a member whose victim
+    /// the creature is (\a attacks), and a rider attacks nothing before it is on foot.
+    constexpr bool RidesToPoint(bool rides, bool attacks) { return rides && !attacks; }
+
     /// The seconds of a way back of \a yd, \a rideYd of them where a mount carries the member: ridden when that is faster.
     constexpr float WayBackSec(float yd, float rideYd, float runYdS, float rideYdS)
     {

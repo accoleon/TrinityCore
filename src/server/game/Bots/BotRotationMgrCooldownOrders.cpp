@@ -441,6 +441,7 @@ namespace
         Difficulty const difficulty = boss->GetMap()->GetDifficultyID();
         for (size_t first = 0; first < casts.size();)
         {
+            bool const soonest = !first || casts[first - 1].SpellId != casts[first].SpellId;
             size_t last = first;
             while (last + 1 < casts.size() && casts[last + 1].SpellId == casts[first].SpellId && casts[last + 1].Due - casts[last].Due <= BOT_THROW_BURST_GAP)
                 ++last;
@@ -463,8 +464,15 @@ namespace
                     first = last + 1;
                     continue;
                 }
+                // The running channel and the next one are both declared: the next one comes only while the boss lives, and only the last
+                // declared one repeats.
+                window.Burst.Chance = BotCooldownPlan::DeclaredTurnChance(soonest, BotCooldownPlan::Diff(window.Burst.EndMs, now), leftMs);
+                if (window.Burst.Chance <= 0.0f)
+                {
+                    first = last + 1;
+                    continue;
+                }
                 out.push_back(window);
-                // The running channel and the next one are both declared: only the last declared one repeats.
                 bool const next = last + 1 == casts.size() || casts[last + 1].SpellId != cast.SpellId;
                 uint32 const every = uint32(cast.Every.count());
                 for (uint32 turn = 1; next && every && turn <= BotCooldownPlan::MaxExpectedRepeats; ++turn)
@@ -874,14 +882,14 @@ namespace
 
     /// The cooldowns against magic alone (Anti-Magic Zone) on the bursts of magic throws that kill a member every throw hits: planned over
     /// the fight, ordered as the burst begins, and kept from any other use that would leave them recovering then.
-    void PlanPartyGuards(BotCooldownBoard& cooldowns, BotCooldownPlan::Lane const& lane, Map* map, ObjectGuid party, float meanMax, uint32 now,
+    void PlanPartyGuards(BotCooldownBoard& cooldowns, BotCooldownPlan::Lane const& lane, Map* map, ObjectGuid party, float leastMax, uint32 now,
         BotCooldownPlan::Snapshot& snapshot, std::vector<BotCooldownPlan::Order>& planned)
     {
         std::vector<BotDefensivePlan::BurstWindow> bursts;
         std::map<uint32, uint32> drivers;       // a burst's start -> its cast
         for (BotCooldownBoard::ThrowWindow const& window : cooldowns.ThrowWindows[party])
             if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(window.HitSpell, map->GetDifficultyID());
-                hit && hit->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL && meanMax > 0.0f && window.Unreduced >= meanMax)
+                hit && hit->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL && BotDefensivePlan::BurstNeedsGuard(window.Unreduced, leastMax))
             {
                 bursts.push_back(window.Burst);
                 drivers[window.Burst.StartMs] = window.Spell;
@@ -982,7 +990,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     snapshot.NowMs = now;
     std::map<ObjectGuid, std::vector<Upcoming>> upcomingByParty;   // the engaged parties' upcoming windows
     std::map<ObjectGuid, std::vector<BotCooldownBoard::TankHit>> tankHitsByParty;
-    struct PartyHealth { float MeanPct = 100.0f; float MeanHealth = 0.0f; float MeanMax = 0.0f; float Lasting = 0.0f; float LowPct = 100.0f; uint32 Alive = 0; double OwnHealing = 0.0; };
+    struct PartyHealth { float MeanPct = 100.0f; float MeanHealth = 0.0f; float MeanMax = 0.0f; float LeastMax = 0.0f; float Lasting = 0.0f; float LowPct = 100.0f; uint32 Alive = 0; double OwnHealing = 0.0; };
     std::map<ObjectGuid, PartyHealth> healthByParty;    // the living members' health
 
     if (sBotTimeline->GroupCooldown())
@@ -1124,6 +1132,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         pct += member->GetHealthPct();
                         hp += float(member->GetHealth());
                         max += float(member->GetMaxHealth());
+                        health.LeastMax = alive == 1 ? float(member->GetMaxHealth()) : std::min(health.LeastMax, float(member->GetMaxHealth()));
                         // A member at or under the floor that outlives what is on it does not die now.
                         health.LowPct = std::min(health.LowPct, DiesNow(member) ? member->GetHealthPct()
                             : std::max(member->GetHealthPct(), BOT_COOLDOWN_DIE_NOW_PCT + 1.0f));
@@ -1791,7 +1800,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         {
             return !LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.EndMs, now);
         });
-        PlanPartyGuards(cooldowns, board, map, party, health.MeanMax, now, snapshot, planned);
+        PlanPartyGuards(cooldowns, board, map, party, health.LeastMax, now, snapshot, planned);
     }
 
     board.Sweep(snapshot, config);

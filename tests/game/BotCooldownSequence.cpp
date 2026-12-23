@@ -929,6 +929,14 @@ TEST_CASE("A turn past the projected end of the fight counts by its chance", "[b
     CHECK(BotCooldownPlan::TurnChance(1000, 0) == 0.0f);
 }
 
+TEST_CASE("The soonest turn a boss declares is met, a later one as far as the fight lasts", "[botcooldownplan]")
+{
+    CHECK(BotCooldownPlan::DeclaredTurnChance(true, 45000, 30000) == 1.0f);
+    CHECK(BotCooldownPlan::DeclaredTurnChance(false, 45000, 30000) == 0.0f);
+    CHECK(BotCooldownPlan::DeclaredTurnChance(false, 45000, 60000) == 1.0f);
+    CHECK(BotCooldownPlan::DeclaredTurnChance(false, 45000, 0) == 1.0f);
+}
+
 TEST_CASE("The turns past the projected end are planned with slack only", "[botcooldownplan]")
 {
     BotCooldownPlan::UpcomingWindow const window = Window(1, 10000, 700.0f);

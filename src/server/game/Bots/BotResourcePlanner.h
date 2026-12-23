@@ -292,6 +292,10 @@ namespace BotDefensivePlan
     /// (`PlanFight`): each on as many bursts as it is back for, one a burst.
     std::vector<GuardUse> PlanGuards(std::vector<BurstWindow> bursts, std::vector<GuardHolder> const& holders, uint32 nowMs, uint32 leadMs);
 
+    /// Whether a burst that deals \a unreduced to a member every throw hits takes a guard: it kills a living member, the one with the least
+    /// maximum health (\a leastMax) before any other. A tank's health says nothing of what the others outlive.
+    inline bool BurstNeedsGuard(float unreduced, float leastMax) { return leastMax > 0.0f && unreduced >= leastMax; }
+
     /// Whether \a bot's \a spell waits for a burst of \a guards it would not be back for.
     bool GuardKept(std::vector<GuardUse> const& guards, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
 

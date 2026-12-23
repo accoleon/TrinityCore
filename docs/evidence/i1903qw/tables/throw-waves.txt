@@ -1,0 +1,241 @@
+== aa 20 240 532 kill
+  wave   36.6 abs 276.1 [('Bloo', 23, 100, False), ('Subt', 36, 85, False), ('Elem', 30, 78, False)]
+  wave   38.8 abs 278.3 [('Holy', 47, 46, False), ('Subt', 38, 55, False), ('Elem', 38, 67, False)]
+  wave   41.0 abs 280.5 [('Holy', 46, 49, False), ('Subt', 31, 73, False)]
+  wave   42.7 abs 282.2 [('Elem', 33, 61, False)]
+  wave   76.7 abs 316.2 [('Bloo', 23, 82, False), ('Elem', 28, 78, False), ('Subt', 35, 97, False)]
+  wave   78.9 abs 318.4 [('Elem', 33, 69, False), ('Holy', 40, 64, False), ('Subt', 35, 69, False)]
+  wave   81.1 abs 320.6 [('Elem', 33, 69, False), ('Subt', 35, 65, False), ('Bloo', 16, 83, False)]
+  wave  116.8 abs 356.3 [('Bloo', 13, 100, False), ('Elem', 34, 74, False), ('Subt', 34, 84, False)]
+  wave  119.0 abs 358.5 [('Elem', 35, 76, False), ('Holy', 37, 69, False), ('Subt', 32, 67, False)]
+  wave  121.2 abs 360.7 [('Holy', 41, 58, False), ('Bloo', 13, 87, False), ('Elem', 38, 65, False)]
+  wave  156.9 abs 396.4 [('Bloo', 13, 89, False), ('Subt', 0, 100, False), ('Elem', 33, 71, False)]
+  wave  159.1 abs 398.6 [('Bloo', 16, 86, False), ('Subt', 0, 100, False), ('Elem', 32, 72, False)]
+  wave  161.3 abs 400.8 [('Bloo', 15, 68, False), ('Holy', 45, 57, False), ('Subt', 38, 74, False)]
+  wave  197.0 abs 436.5 [('Bloo', 15, 94, False), ('Subt', 38, 70, False), ('Elem', 34, 70, False)]
+  wave  199.2 abs 438.8 [('Holy', 40, 65, False), ('Subt', 36, 65, False), ('Elem', 37, 61, False)]
+  wave  201.4 abs 440.9 [('Holy', 37, 75, False), ('Subt', 35, 48, False), ('Elem', 36, 51, False)]
+  wave  237.1 abs 476.6 [('Bloo', 16, 93, False), ('Holy', 40, 65, False), ('Subt', 35, 84, False)]
+  wave  239.3 abs 478.8 [('Elem', 32, 74, False), ('Holy', 43, 60, False), ('Subt', 33, 79, False)]
+  wave  241.5 abs 481.0 [('Bloo', 16, 90, False), ('Holy', 45, 57, False), ('Subt', 35, 57, False)]
+  wave  277.2 abs 516.7 [('Bloo', 13, 93, False), ('Holy', 41, 63, False), ('Elem', 41, 61, False)]
+  wave  279.4 abs 518.9 [('Holy', 46, 54, False), ('Subt', 0, 100, False), ('Bloo', 15, 83, False)]
+  wave  281.6 abs 521.1 [('Holy', 37, 52, False), ('Subt', 36, 71, False), ('Bloo', 13, 65, False)]
+   amz  -53.2 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz  -53.2 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz  -52.4 cast {'spell': 51052}
+   amz  -52.4 cast {'what': 'moving_cast', 'spell': 51052}
+   amz  -52.4 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'fired', 'reason': ''}
+   amz  -52.4 group_cooldown {'spell': 51052}
+   amz  -52.4 cast_unverified {'spell': 51052, 'why': 'no observable effect (no aura, damage or heal effect)'}
+   amz  -52.4 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'landed', 'reason': ''}
+== ab 20 283 474 kill
+  wave   31.7 abs 314.6 [('Bloo', 22, 100, False), ('Subt', 0, 100, False), ('Arms', 0, 100, False)]
+  wave   33.9 abs 316.8 [('Holy', 42, 69, False), ('Subt', 0, 100, False), ('Bloo', 23, 100, False)]
+  wave   36.1 abs 319.0 [('Arms', 37, 63, False), ('Holy', 38, 65, False), ('Subt', 36, 79, False)]
+  wave   71.8 abs 354.7 [('Elem', 36, 69, False), ('Holy', 44, 59, False), ('Subt', 35, 73, False)]
+  wave   74.0 abs 356.9 [('Elem', 35, 70, False), ('Arms', 0, 100, False), ('Bloo', 18, 100, False)]
+  wave   76.2 abs 359.2 [('Arms', 26, 79, False), ('Subt', 30, 78, False), ('Bloo', 18, 100, False)]
+  wave  111.9 abs 394.9 [('Holy', 40, 62, False), ('Subt', 32, 72, False), ('Elem', 27, 76, False)]
+  wave  114.1 abs 397.1 [('Subt', 38, 61, False), ('Arms', 0, 100, False), ('Bloo', 22, 85, False)]
+  wave  116.3 abs 399.3 [('Arms', 38, 62, False), ('Holy', 39, 47, False), ('Bloo', 23, 62, False)]
+  wave  152.0 abs 435.0 [('Bloo', 17, 100, False), ('Holy', 43, 71, False), ('Subt', 0, 100, False)]
+  wave  154.2 abs 437.2 [('Holy', 42, 60, False), ('Subt', 0, 100, False), ('Arms', 0, 100, False)]
+  wave  156.4 abs 439.4 [('Holy', 38, 61, False), ('Subt', 32, 76, False), ('Bloo', 18, 91, False)]
+== ac 20 269 461 kill
+  wave   32.9 abs 302.3 [('Bloo', 21, 91, False), ('Subt', 0, 100, False), ('Elem', 34, 65, False)]
+  wave   35.1 abs 304.5 [('Holy', 0, 100, False), ('Bloo', 16, 80, False), ('Elem', 34, 88, False)]
+  wave   37.4 abs 306.8 [('Arms', 0, 100, False), ('Bloo', 13, 94, False), ('Elem', 39, 63, False)]
+  wave   73.0 abs 342.4 [('Bloo', 15, 98, False), ('Holy', 37, 77, False), ('Elem', 37, 65, False)]
+  wave   75.2 abs 344.6 [('Holy', 38, 70, False), ('Bloo', 14, 87, False), ('Arms', 0, 100, False)]
+  wave   77.4 abs 346.8 [('Holy', 43, 62, False), ('Elem', 39, 66, False), ('Bloo', 13, 94, False)]
+  wave  113.1 abs 382.5 [('Bloo', 16, 99, False), ('Subt', 37, 70, False), ('Elem', 41, 63, False)]
+  wave  115.3 abs 384.7 [('Bloo', 16, 89, False), ('Holy', 41, 72, False), ('Subt', 31, 74, False)]
+  wave  117.5 abs 386.9 [('Holy', 48, 55, False), ('Subt', 36, 64, False), ('Elem', 39, 63, False)]
+  wave  153.2 abs 422.6 [('Holy', 37, 70, False), ('Subt', 0, 100, False), ('Elem', 41, 61, False)]
+  wave  155.4 abs 424.8 [('Holy', 36, 71, False), ('Subt', 0, 100, False), ('Elem', 39, 61, False)]
+  wave  157.6 abs 427.0 [('Subt', 39, 76, False), ('Arms', 0, 100, False), ('Bloo', 21, 100, False)]
+   amz  -43.1 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz  -43.1 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz  -43.0 cast {'spell': 51052}
+   amz  -43.0 cast {'what': 'moving_cast', 'spell': 51052}
+   amz  -43.0 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'fired', 'reason': ''}
+   amz  -43.0 group_cooldown {'spell': 51052}
+   amz  -43.0 cast_unverified {'spell': 51052, 'why': 'no observable effect (no aura, damage or heal effect)'}
+   amz  -43.0 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'landed', 'reason': ''}
+== ad 20 274 461 kill
+  wave   31.7 abs 306.1 [('Holy', 40, 74, False), ('Subt', 37, 70, False), ('Elem', 37, 67, False)]
+  wave   33.9 abs 308.3 [('Holy', 47, 58, False), ('Bloo', 15, 88, False), ('Arms', 0, 100, False)]
+  wave   36.1 abs 310.5 [('Holy', 43, 53, False), ('Subt', 32, 71, False), ('Bloo', 15, 73, False)]
+  wave   71.8 abs 346.2 [('Bloo', 13, 98, False), ('Elem', 38, 62, False), ('Arms', 0, 100, False)]
+  wave   74.0 abs 348.4 [('Arms', 30, 71, False), ('Holy', 45, 64, False), ('Elem', 31, 64, False)]
+  wave   76.2 abs 350.6 [('Holy', 39, 63, False), ('Bloo', 15, 85, False)]
+  wave   77.2 abs 351.7 [('Subt', 38, 74, False)]
+  wave  111.9 abs 386.3 [('Bloo', 15, 92, False), ('Subt', 38, 84, False), ('Elem', 34, 70, False)]
+  wave  114.1 abs 388.5 [('Bloo', 13, 94, False), ('Holy', 44, 59, False), ('Elem', 36, 66, False)]
+  wave  116.3 abs 390.7 [('Holy', 46, 64, False), ('Arms', 0, 100, False), ('Elem', 39, 56, False)]
+  wave  152.0 abs 426.4 [('Bloo', 20, 100, False), ('Arms', 0, 100, False), ('Elem', 27, 81, False)]
+  wave  154.2 abs 428.6 [('Bloo', 20, 100, False), ('Arms', 35, 65, False), ('Holy', 45, 57, False)]
+  wave  156.4 abs 430.8 [('Arms', 34, 66, False), ('Subt', 32, 82, False), ('Elem', 31, 71, False)]
+== ba 24 616 886 kill
+  wave   31.7 abs 648.1 [('Bloo', 29, 90, False), ('Holy', 56, 51, False), ('Arms', 0, 100, False)]
+  wave   33.9 abs 650.3 [('Bloo', 27, 83, False), ('Holy', 64, 41, False), ('Arms', 56, 46, False)]
+  wave   36.1 abs 652.5 [('Arms', 53, 47, False), ('Bloo', 31, 69, False), ('Elem', 55, 36, False)]
+  wave   71.8 abs 688.2 [('Holy', 59, 67, False), ('Elem', 51, 53, False), ('Arms', 0, 100, False)]
+  wave   74.0 abs 690.4 [('Arms', 53, 54, False), ('Holy', 60, 45, False), ('Bloo', 29, 84, False)]
+  wave   76.2 abs 692.6 [('Holy', 56, 19, False), ('Subt', 48, 77, False), ('Elem', 51, 51, False)]
+  wave  111.9 abs 728.3 [('Bloo', 28, 78, False), ('Elem', 57, 45, False), ('Subt', 56, 50, False)]
+  wave  114.1 abs 730.5 [('Elem', 50, 41, False), ('Holy', 67, 36, False), ('Subt', 51, 50, False)]
+  wave  116.3 abs 732.7 [('Elem', 55, 27, False), ('Holy', 65, 38, False), ('Subt', 51, 43, False)]
+  wave  155.6 abs 772.1 [('Elem', 49, 59, False), ('Subt', 50, 59, False), ('Arms', 0, 100, False)]
+  wave  157.8 abs 774.2 [('Bloo', 28, 77, False), ('Arms', 53, 47, False), ('Subt', 44, 49, False)]
+  wave  160.0 abs 776.5 [('Arms', 55, 14, False), ('Holy', 64, 39, False), ('Subt', 51, 59, False)]
+  wave  195.7 abs 812.2 [('Bloo', 26, 76, False), ('Elem', 61, 41, False), ('Subt', 52, 54, False)]
+  wave  197.9 abs 814.3 [('Elem', 59, 42, False), ('Subt', 53, 47, False), ('Arms', 0, 100, False)]
+  wave  200.1 abs 816.6 [('Holy', 67, 35, False), ('Subt', 57, 53, False), ('Bloo', 29, 71, False)]
+  wave  235.8 abs 852.3 [('Holy', 68, 64, False), ('Subt', 55, 74, False), ('Elem', 45, 59, False)]
+  wave  238.0 abs 854.5 [('Subt', 46, 52, False), ('Elem', 44, 60, False), ('Bloo', 30, 73, False)]
+  wave  240.2 abs 856.7 [('Subt', 49, 45, False), ('Elem', 45, 18, False), ('Bloo', 30, 62, False)]
+== bb 24 640 931 kill
+  wave   31.7 abs 671.6 [('Bloo', 26, 100, False), ('Holy', 54, 53, False), ('Subt', 0, 100, False)]
+  wave   33.9 abs 673.8 [('Holy', 45, 72, False), ('Elem', 41, 59, False), ('Bloo', 24, 80, False)]
+  wave   36.1 abs 676.0 [('Holy', 52, 51, False), ('Subt', 43, 71, False), ('Arms', 0, 100, False)]
+  wave   71.8 abs 711.7 [('Bloo', 27, 79, False), ('Subt', 47, 69, False), ('Elem', 54, 50, False)]
+  wave   74.0 abs 713.9 [('Bloo', 28, 99, False), ('Subt', 52, 47, False), ('Elem', 47, 48, False)]
+  wave   76.2 abs 716.1 [('Elem', 55, 44, False), ('Arms', 0, 100, False), ('Bloo', 26, 74, False)]
+  wave  111.9 abs 751.8 [('Holy', 57, 49, False), ('Subt', 51, 71, False), ('Arms', 0, 100, False)]
+  wave  114.1 abs 754.0 [('Arms', 52, 50, False), ('Holy', 60, 52, False), ('Elem', 55, 47, False)]
+  wave  116.3 abs 756.2 [('Arms', 53, 16, False), ('Subt', 55, 48, False), ('Elem', 56, 8, False)]
+  wave  152.0 abs 791.9 [('Elem', 48, 64, False), ('Holy', 68, 35, False), ('Subt', 0, 100, False)]
+  wave  154.2 abs 794.1 [('Holy', 56, 27, False), ('Subt', 0, 100, False), ('Bloo', 36, 86, False)]
+  wave  156.4 abs 796.3 [('Elem', 46, 45, False), ('Holy', 56, 48, False), ('Bloo', 29, 53, False)]
+  wave  192.1 abs 832.0 [('Bloo', 32, 97, False), ('Subt', 61, 41, False), ('Elem', 59, 45, False)]
+  wave  194.3 abs 834.2 [('Bloo', 30, 73, False), ('Subt', 49, 69, False), ('Elem', 61, 39, False)]
+  wave  196.5 abs 836.4 [('Holy', 66, 23, False), ('Arms', 0, 100, False), ('Elem', 43, 0, True)]
+  wave  232.2 abs 872.1 [('Bloo', 27, 79, False), ('Holy', 68, 35, False), ('Arms', 0, 100, False)]
+  wave  234.4 abs 874.3 [('Holy', 60, 45, False), ('Elem', 58, 43, False), ('Subt', 56, 58, False)]
+  wave  236.6 abs 876.5 [('Subt', 51, 22, False), ('Bloo', 32, 41, False), ('Elem', 33, 74, False)]
+  wave  272.3 abs 912.2 [('Bloo', 29, 75, False), ('Holy', 68, 32, False), ('Elem', 42, 61, False)]
+  wave  274.5 abs 914.4 [('Bloo', 31, 44, False), ('Subt', 0, 100, False), ('Arms', 0, 100, False)]
+  wave  276.7 abs 916.6 [('Bloo', 33, 41, False), ('Subt', 72, 40, False), ('Elem', 45, 74, False)]
+   amz   30.5 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz   30.5 cooldown_plan {'what': 'guard_issued', 'eta_ms': 938, 'spell': 51052}
+   amz   30.5 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz   30.9 cast {'spell': 51052}
+   amz   30.9 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'fired', 'reason': ''}
+   amz   30.9 group_cooldown {'spell': 51052}
+   amz   30.9 cast_unverified {'spell': 51052, 'why': 'no observable effect (no aura, damage or heal effect)'}
+   amz   30.9 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbb', 'remaining_ms': 6000}
+   amz   30.9 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'landed', 'reason': ''}
+   amz   30.9 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbb', 'remaining_ms': 6000}
+   amz   30.9 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbb', 'remaining_ms': 6000}
+   amz   36.9 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbb', 'remaining_ms': 5}
+   amz   36.9 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbb', 'remaining_ms': 5}
+   amz   36.9 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbb', 'remaining_ms': 5}
+== bc 24 440 717 kill
+  wave   32.9 abs 473.2 [('Bloo', 29, 100, False), ('Holy', 54, 50, False), ('Arms', 0, 100, False)]
+  wave   35.1 abs 475.4 [('Arms', 50, 50, False), ('Elem', 39, 65, False), ('Subt', 49, 63, False)]
+  wave   37.3 abs 477.6 [('Arms', 48, 30, False), ('Elem', 42, 61, False), ('Holy', 50, 55, False)]
+  wave   73.0 abs 513.3 [('Bloo', 31, 100, False), ('Holy', 55, 67, False), ('Arms', 0, 100, False)]
+  wave   75.2 abs 515.5 [('Arms', 53, 47, False), ('Elem', 50, 54, False), ('Holy', 59, 34, False)]
+  wave   77.4 abs 517.7 [('Arms', 53, 14, False), ('Holy', 56, 23, False), ('Elem', 52, 44, False)]
+  wave  113.1 abs 553.4 [('Bloo', 32, 100, False), ('Holy', 56, 50, False), ('Elem', 54, 50, False)]
+  wave  115.3 abs 555.6 [('Holy', 52, 61, False), ('Subt', 0, 100, False), ('Elem', 46, 39, False)]
+  wave  117.5 abs 557.8 [('Holy', 45, 64, False), ('Subt', 54, 49, False), ('Elem', 55, 47, False)]
+  wave  153.2 abs 593.5 [('Bloo', 27, 99, False), ('Elem', 52, 52, False), ('Subt', 51, 70, False)]
+  wave  155.4 abs 595.8 [('Bloo', 33, 72, False), ('Elem', 57, 45, False), ('Arms', 0, 100, False)]
+  wave  157.6 abs 597.9 [('Arms', 52, 48, False), ('Subt', 50, 58, False), ('Bloo', 31, 34, False)]
+  wave  193.3 abs 633.6 [('Bloo', 23, 97, False), ('Subt', 47, 70, False), ('Arms', 0, 100, False)]
+  wave  195.5 abs 635.8 [('Arms', 54, 46, False), ('Elem', 49, 55, False), ('Subt', 44, 62, False)]
+  wave  197.7 abs 638.0 [('Holy', 60, 45, False), ('Subt', 51, 27, False), ('Bloo', 28, 70, False)]
+  wave  233.4 abs 673.7 [('Bloo', 27, 100, False), ('Elem', 44, 58, False), ('Subt', 59, 45, False)]
+  wave  235.6 abs 675.9 [('Bloo', 32, 63, False), ('Elem', 49, 51, False), ('Arms', 0, 100, False)]
+  wave  237.8 abs 678.1 [('Arms', 52, 50, False), ('Elem', 45, 42, False), ('Subt', 51, 68, False)]
+  wave  273.5 abs 713.8 [('Bloo', 26, 93, False), ('Arms', 0, 100, False), ('Elem', 50, 51, False)]
+  wave  275.7 abs 716.0 [('Arms', 41, 61, False), ('Subt', 0, 100, False), ('Elem', 58, 42, False)]
+   amz   31.7 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz   31.7 cooldown_plan {'what': 'guard_issued', 'eta_ms': 965, 'spell': 51052}
+   amz   31.7 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz   32.5 cast {'spell': 51052}
+   amz   32.5 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'fired', 'reason': ''}
+   amz   32.5 group_cooldown {'spell': 51052}
+   amz   32.5 cast_unverified {'spell': 51052, 'why': 'no observable effect (no aura, damage or heal effect)'}
+   amz   32.5 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   32.5 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'landed', 'reason': ''}
+   amz   32.5 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   32.5 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   32.5 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   33.7 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   35.4 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 3147}
+   amz   35.4 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 4307}
+   amz   36.1 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   37.3 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 1241}
+   amz   37.5 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 1079}
+   amz   38.1 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 4087}
+   amz   38.3 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 6000}
+   amz   38.3 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 241}
+   amz   38.5 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbc', 'remaining_ms': 5768}
+== bd 24 546 583 wipe
+  wave   31.7 abs 577.4 [('Bloo', 19, 82, False), ('Subt', 0, 90, False), ('Arms', 0, 46, False)]
+  wave   33.9 abs 579.6 [('Bloo', 22, 54, False), ('Arms', 32, 0, True), ('Subt', 0, 97, False)]
+  wave   36.2 abs 581.9 [('Subt', 54, 2, False)]
+   amz   30.4 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz   30.4 cooldown_plan {'what': 'guard_issued', 'eta_ms': 980, 'spell': 51052}
+   amz   30.4 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz   30.7 cast {'spell': 51052}
+   amz   30.7 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'fired', 'reason': ''}
+   amz   30.7 group_cooldown {'spell': 51052}
+   amz   30.7 cast_unverified {'spell': 51052, 'why': 'no observable effect (no aura, damage or heal effect)'}
+   amz   30.7 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   30.7 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'landed', 'reason': ''}
+   amz   30.7 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   30.7 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   32.9 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 3744}
+   amz   33.9 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 2791}
+   amz   35.0 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 1638}
+== bd 24 761 1075 kill
+  wave   31.7 abs 793.0 [('Holy', 47, 69, False), ('Subt', 42, 75, False), ('Arms', 0, 100, False)]
+  wave   33.9 abs 795.2 [('Bloo', 29, 100, False), ('Subt', 35, 68, False), ('Elem', 55, 50, False)]
+  wave   36.1 abs 797.4 [('Arms', 46, 59, False), ('Subt', 41, 58, False), ('Bloo', 30, 70, False)]
+  wave   71.8 abs 833.1 [('Holy', 56, 77, False), ('Elem', 63, 56, False), ('Arms', 0, 100, False)]
+  wave   74.0 abs 835.3 [('Arms', 48, 58, False), ('Elem', 59, 45, False), ('Subt', 0, 100, False)]
+  wave   76.2 abs 837.5 [('Arms', 45, 57, False), ('Elem', 63, 68, False), ('Holy', 56, 66, False)]
+  wave  111.9 abs 873.2 [('Bloo', 26, 100, False), ('Holy', 54, 59, False), ('Subt', 50, 54, False)]
+  wave  114.1 abs 875.4 [('Holy', 51, 33, False), ('Elem', 57, 43, False), ('Bloo', 28, 66, False)]
+  wave  116.3 abs 877.6 [('Bloo', 25, 85, False), ('Subt', 47, 68, False), ('Elem', 53, 49, False)]
+  wave  152.0 abs 913.3 [('Bloo', 24, 100, False), ('Holy', 67, 37, False), ('Subt', 46, 70, False)]
+  wave  154.2 abs 915.5 [('Bloo', 33, 62, False), ('Subt', 49, 53, False), ('Elem', 52, 50, False)]
+  wave  156.4 abs 917.7 [('Holy', 68, 34, False), ('Arms', 0, 100, False), ('Elem', 51, 49, False)]
+  wave  192.1 abs 953.4 [('Bloo', 26, 92, False), ('Holy', 64, 38, False), ('Arms', 0, 100, False)]
+  wave  194.3 abs 955.6 [('Subt', 0, 100, False), ('Elem', 54, 48, False), ('Bloo', 29, 72, False)]
+  wave  196.5 abs 957.8 [('Arms', 47, 55, False), ('Holy', 65, 38, False), ('Subt', 57, 43, False)]
+  wave  232.2 abs 993.6 [('Bloo', 23, 92, False), ('Elem', 53, 49, False), ('Arms', 0, 100, False)]
+  wave  234.4 abs 995.8 [('Holy', 67, 39, False), ('Elem', 50, 48, False), ('Subt', 57, 53, False)]
+  wave  236.6 abs 997.9 [('Elem', 53, 0, True), ('Subt', 56, 0, False), ('Holy', 50, 33, False)]
+  wave  272.3 abs 1033.6 [('Bloo', 25, 100, False), ('Holy', 67, 49, False), ('Arms', 0, 100, False)]
+  wave  274.5 abs 1035.8 [('Bloo', 27, 100, False), ('Arms', 44, 58, False), ('Holy', 56, 76, False)]
+  wave  276.7 abs 1038.0 [('Arms', 45, 55, False), ('Holy', 64, 14, False), ('Bloo', 27, 69, False)]
+  wave  312.4 abs 1073.8 [('Holy', 58, 82, False), ('Subt', 0, 100, False), ('Arms', 0, 100, False)]
+   amz  -46.7 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz  -46.7 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz  -46.7 reserve {'spell': 51052, 'why': 'forced_group_cd', 'eta_ms': 50860}
+   amz  -45.6 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'cancelled', 'reason': 'window_closed'}
+   amz  -21.1 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz  -21.1 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz  -19.8 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'cancelled', 'reason': 'window_closed'}
+   amz   31.0 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'issued', 'reason': ''}
+   amz   31.0 cooldown_plan {'what': 'guard_issued', 'eta_ms': 378, 'spell': 51052}
+   amz   31.0 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'accepted', 'reason': ''}
+   amz   31.1 cast {'spell': 51052}
+   amz   31.1 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'fired', 'reason': ''}
+   amz   31.1 group_cooldown {'spell': 51052}
+   amz   31.1 cast_unverified {'spell': 51052, 'why': 'no observable effect (no aura, damage or heal effect)'}
+   amz   31.1 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   31.1 order {'kind': 'group_cooldown', 'spell': 51052, 'state': 'landed', 'reason': ''}
+   amz   31.1 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   31.1 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   31.1 aura {'what': 'apply', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 6000}
+   amz   34.8 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 2285}
+   amz   37.1 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 2}
+   amz   37.1 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 2}
+   amz   37.1 aura {'what': 'remove', 'spell': 145629, 'caster': 'Kedrelbd', 'remaining_ms': 2}

@@ -1,0 +1,7 @@
+$ docker exec -u 1000 wow-i1903qw-builder nice -n 19 bash /src/tests/run-offline-tests.sh /build/tests-qw-2
+exit 0
+Randomness seeded to: 904268981
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (762151 assertions in 1249 test cases)
+

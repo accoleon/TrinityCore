@@ -16,6 +16,7 @@
  */
 
 #include "tc_catch2.h"
+#include "BotCooldownPlanner.h"
 #include "BotResourcePlanner.h"
 #include <map>
 #include <set>
@@ -1044,6 +1045,41 @@ TEST_CASE("Guards: a cooldown against magic goes on as many bursts of throws as 
     late.Guard.ReadyInMs = 60000;
     for (BotDefensivePlan::GuardUse const& guard : BotDefensivePlan::PlanGuards(bursts, { late }, Now, 1000))
         CHECK(guard.Use.StartMs >= Now + 61000);
+}
+
+TEST_CASE("Guards: the burst under way is not left for one the fight does not reach", "[botdefensive]")
+{
+    constexpr uint32 Zone = 51052;
+    BotDefensivePlan::GuardHolder const one{ Guid(12), { .Spell = Zone, .DurationMs = 6000, .RecoveryMs = 240000 } };
+    // The running channel's burst and the declared next one, 40.1 s later.
+    auto const guarded = [&](uint32 leftMs)
+    {
+        std::vector<BotDefensivePlan::BurstWindow> bursts;
+        for (uint32 turn = 0; turn < 2; ++turn)
+        {
+            BotDefensivePlan::BurstWindow burst{ Now + 1100 + turn * 40100, Now + 5500 + turn * 40100 };
+            burst.Chance = BotCooldownPlan::DeclaredTurnChance(!turn, BotCooldownPlan::Diff(burst.EndMs, Now), leftMs);
+            if (burst.Chance > 0.0f)
+                bursts.push_back(burst);
+        }
+        std::vector<BotDefensivePlan::GuardUse> const guards = BotDefensivePlan::PlanGuards(bursts, { one }, Now, 1000);
+        REQUIRE(guards.size() == 1);
+        return (guards[0].Use.StartMs - Now) / 40100;
+    };
+    // The boss dies before the next one, or about with it: the cooldown goes on this one.
+    CHECK(guarded(30000) == 0);
+    CHECK(guarded(40000) == 0);
+    // The fight outlasts both, or its length is not known: the later one, as for equal bursts.
+    CHECK(guarded(90000) == 1);
+    CHECK(guarded(0) == 1);
+}
+
+TEST_CASE("Guards: a burst that kills the member with the least health takes a guard", "[botdefensive]")
+{
+    // Three throws against a tank of 1.8M and four members of 0.91-1.05M: under the mean, over the least.
+    CHECK(BotDefensivePlan::BurstNeedsGuard(950000.0f, 910000.0f));
+    CHECK_FALSE(BotDefensivePlan::BurstNeedsGuard(900000.0f, 910000.0f));
+    CHECK_FALSE(BotDefensivePlan::BurstNeedsGuard(900000.0f, 0.0f));
 }
 
 TEST_CASE("Fight plan: more health goes on the raid windows the other defensives leave", "[botdefensive]")

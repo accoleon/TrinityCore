@@ -1,0 +1,64 @@
+cause | ba wait+walk | bb wait+walk | bc wait+walk | bd wait+walk | mean wait, walk
+other | 59+208 | 33+63 | 27+67 | 34+90 | 38, 107
+wind | 33+3 | 11+1 | 23+2 | 24+9 | 23, 4
+patrol | 26+2 | 9+2 | 0+0 | 29+5 | 16, 2
+passage | 12+33 | 9+44 | 19+27 | 14+18 | 14, 30
+party_walk | 21+4 | 3+0 | 10+0 | 4+0 | 10, 1
+gate | 5+27 | 3+10 | 20+19 | 5+10 | 8, 16
+shelter_wind_first | 13+0 | 0+0 | 17+5 | 0+0 | 8, 1
+party_pull | 2+0 | 0+0 | 2+0 | 8+0 | 3, 0
+party_healers | 6+0 | 5+0 | 0+0 | 0+0 | 3, 0
+party_countdown | 0+4 | 0+0 | 0+2 | 0+2 | 0, 2
+
+ba 0 11 {'walk gate': 5, 'wait gate': 1, 'wait other': 1, 'walk other': 2, 'wait party_walk': 2}
+ba 130 13 {'wait gate': 1, 'walk gate': 10, 'walk other': 2}
+ba 191 11 {'wait patrol': 6, 'walk patrol': 1, 'walk other': 4}
+ba 278 46 {'wait party_walk': 2, 'wait gate': 3, 'walk other': 24, 'wait other': 4, 'wait patrol': 10, 'walk patrol': 1, 'walk gate': 2}
+ba 471 10 {'walk other': 10}
+ba 560 56 {'walk party_walk': 4, 'wait party_walk': 13, 'walk gate': 10, 'wait patrol': 10, 'walk other': 3, 'wait other': 14, 'walk party_countdown': 2}
+ba 886 23 {'wait party_healers': 6, 'walk other': 17}
+ba 1026 28 {'wait party_pull': 1, 'walk other': 20, 'wait other': 7}
+ba 1177 14 {'wait party_pull': 1, 'wait other': 1, 'wait wind': 11, 'walk wind': 1}
+ba 1366 29 {'wait shelter_wind_first': 13, 'wait wind': 11, 'walk wind': 1, 'walk other': 4}
+ba 1503 5 {'wait party_walk': 2, 'wait other': 1, 'walk other': 2}
+ba 1577 17 {'wait other': 2, 'wait wind': 11, 'walk wind': 1, 'walk other': 3}
+ba 1713 6 {'wait other': 5, 'walk other': 1}
+ba 1997 92 {'walk other': 90, 'wait other': 2}
+ba 2135 25 {'walk other': 6, 'wait other': 17, 'walk party_countdown': 2}
+ba 2454 32 {'wait party_walk': 2, 'walk other': 6, 'wait passage': 11, 'walk passage': 13}
+ba 2603 21 {'walk passage': 20, 'wait passage': 1}
+ba 2785 18 {'walk other': 13, 'wait other': 5}
+bb 0 11 {'walk gate': 6, 'walk other': 3, 'wait party_walk': 2}
+bb 116 22 {'wait patrol': 9, 'wait gate': 3, 'walk gate': 4, 'wait other': 6}
+bb 568 15 {'wait other': 1, 'walk other': 14}
+bb 1093 23 {'wait other': 13, 'walk other': 10}
+bb 1535 17 {'walk other': 5, 'wait wind': 11, 'walk wind': 1}
+bb 1803 18 {'wait other': 10, 'walk other': 8}
+bb 2211 30 {'walk other': 4, 'wait party_walk': 1, 'walk passage': 25}
+bb 2376 28 {'walk passage': 19, 'wait passage': 9}
+bb 2575 26 {'wait party_healers': 5, 'walk other': 18, 'wait other': 3}
+bc 0 11 {'walk gate': 6, 'wait gate': 1, 'wait other': 1, 'walk other': 1, 'wait party_walk': 2}
+bc 129 31 {'wait gate': 15, 'wait other': 12, 'walk other': 4}
+bc 196 6 {'wait party_pull': 2, 'walk other': 4}
+bc 278 31 {'wait gate': 4, 'wait party_walk': 4, 'walk gate': 13, 'walk other': 9, 'wait other': 1}
+bc 418 22 {'wait other': 1, 'walk other': 19, 'walk party_countdown': 2}
+bc 868 15 {'walk other': 9, 'wait other': 6}
+bc 1005 20 {'wait shelter_wind_first': 7, 'wait wind': 12, 'walk wind': 1}
+bc 1098 31 {'walk shelter_wind_first': 5, 'wait shelter_wind_first': 10, 'wait wind': 11, 'walk wind': 1, 'walk other': 4}
+bc 1864 35 {'wait party_walk': 4, 'walk other': 5, 'wait other': 1, 'wait passage': 10, 'walk passage': 15}
+bc 2025 21 {'walk passage': 12, 'wait passage': 9}
+bc 2215 17 {'walk other': 12, 'wait other': 5}
+bd 0 11 {'walk gate': 5, 'wait gate': 1, 'wait other': 1, 'walk other': 2, 'wait party_walk': 2}
+bd 126 20 {'wait patrol': 9, 'walk patrol': 4, 'walk other': 7}
+bd 184 28 {'wait party_pull': 4, 'wait patrol': 20, 'walk patrol': 1, 'walk other': 3}
+bd 292 7 {'wait party_walk': 2, 'walk gate': 3, 'walk other': 2}
+bd 649 35 {'wait other': 11, 'walk other': 18, 'walk gate': 2, 'wait gate': 4}
+bd 1215 22 {'wait party_pull': 1, 'walk other': 15, 'wait other': 6}
+bd 1361 9 {'wait party_pull': 3, 'wait other': 1, 'walk other': 5}
+bd 1580 14 {'wait wind': 9, 'walk wind': 1, 'walk other': 4}
+bd 1678 27 {'wait wind': 12, 'wait other': 1, 'walk other': 14}
+bd 2037 6 {'wait wind': 2, 'walk wind': 1, 'walk other': 3}
+bd 2081 8 {'wait wind': 1, 'walk wind': 7}
+bd 2422 32 {'walk passage': 18, 'wait passage': 14}
+bd 2691 18 {'walk other': 12, 'wait other': 6}
+bd 2890 14 {'wait other': 7, 'walk other': 5, 'walk party_countdown': 2}

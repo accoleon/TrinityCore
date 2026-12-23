@@ -1,0 +1,53 @@
+cause | aa wait+walk | ab wait+walk | ac wait+walk | ad wait+walk | mean wait, walk
+other | 16+64 | 27+82 | 20+70 | 16+69 | 20, 71
+party_walk | 27+0 | 11+0 | 17+0 | 12+0 | 17, 0
+wind | 16+0 | 25+0 | 10+7 | 10+1 | 15, 2
+gate | 8+8 | 15+13 | 11+14 | 3+26 | 9, 15
+passage | 1+45 | 16+32 | 9+37 | 0+44 | 6, 40
+party_pull | 3+0 | 0+0 | 5+0 | 6+0 | 4, 0
+shelter_wind_first | 12+0 | 0+0 | 0+0 | 0+0 | 3, 0
+patrol | 0+0 | 5+1 | 5+0 | 0+0 | 2, 0
+party_healers | 0+0 | 5+0 | 0+0 | 0+0 | 1, 0
+
+aa 0 11 {'walk gate': 5, 'wait gate': 1, 'wait other': 1, 'walk other': 2, 'wait party_walk': 2}
+aa 90 23 {'wait party_walk': 9, 'wait other': 3, 'walk other': 1, 'wait gate': 7, 'walk gate': 3}
+aa 652 37 {'wait party_pull': 3, 'wait party_walk': 12, 'wait other': 7, 'walk other': 15}
+aa 903 30 {'wait shelter_wind_first': 12, 'wait wind': 12, 'walk other': 5, 'wait other': 1}
+aa 1073 7 {'wait wind': 4, 'walk other': 3}
+aa 1334 10 {'walk other': 10}
+aa 1352 46 {'wait party_walk': 4, 'walk other': 15, 'wait other': 2, 'walk passage': 25}
+aa 1460 21 {'walk passage': 20, 'wait passage': 1}
+aa 1594 15 {'walk other': 13, 'wait other': 2}
+ab 0 11 {'walk gate': 5, 'wait gate': 1, 'wait other': 1, 'walk other': 2, 'wait party_walk': 2}
+ab 81 29 {'wait other': 12, 'wait gate': 12, 'walk other': 5}
+ab 475 25 {'wait gate': 2, 'wait other': 4, 'walk other': 15, 'walk gate': 4}
+ab 571 25 {'wait party_healers': 5, 'wait party_walk': 4, 'walk other': 16}
+ab 677 18 {'wait wind': 10, 'wait patrol': 5, 'walk patrol': 1, 'walk other': 2}
+ab 779 23 {'wait wind': 8, 'wait party_walk': 2, 'walk other': 12, 'wait other': 1}
+ab 930 11 {'wait wind': 7, 'walk other': 4}
+ab 1008 5 {'walk other': 5}
+ab 1043 5 {'walk other': 5}
+ab 1257 31 {'wait other': 2, 'walk other': 2, 'wait party_walk': 2, 'walk passage': 18, 'wait passage': 7}
+ab 1345 26 {'wait other': 3, 'wait passage': 9, 'walk passage': 14}
+ab 1498 19 {'walk other': 14, 'wait other': 4, 'wait party_walk': 1}
+ac 0 11 {'walk gate': 5, 'walk other': 4, 'wait party_walk': 2}
+ac 84 30 {'wait party_pull': 4, 'wait party_walk': 12, 'wait other': 3, 'walk other': 2, 'wait gate': 7, 'walk gate': 2}
+ac 170 14 {'wait patrol': 5, 'walk other': 2, 'wait other': 2, 'wait gate': 2, 'walk gate': 3}
+ac 461 27 {'wait gate': 2, 'wait other': 5, 'walk other': 16, 'walk gate': 4}
+ac 565 24 {'wait party_pull': 1, 'walk other': 17, 'wait other': 6}
+ac 920 21 {'wait wind': 10, 'wait other': 1, 'walk other': 10}
+ac 969 7 {'walk wind': 7}
+ac 1186 30 {'wait other': 1, 'walk other': 3, 'wait party_walk': 2, 'walk passage': 16, 'wait passage': 8}
+ac 1285 22 {'walk passage': 21, 'wait passage': 1}
+ac 1388 15 {'walk other': 12, 'wait other': 2, 'wait party_walk': 1}
+ad 0 11 {'walk gate': 5, 'wait gate': 1, 'wait other': 1, 'walk other': 2, 'wait party_walk': 2}
+ad 76 26 {'wait party_pull': 4, 'wait party_walk': 7, 'wait other': 1, 'wait gate': 1, 'walk gate': 11, 'walk other': 2}
+ad 173 5 {'walk gate': 5}
+ad 462 27 {'walk gate': 5, 'wait gate': 1, 'wait other': 5, 'walk other': 16}
+ad 569 20 {'wait party_pull': 2, 'wait other': 3, 'walk other': 15}
+ad 792 6 {'walk other': 6}
+ad 922 19 {'walk wind': 1, 'wait wind': 10, 'walk other': 7, 'wait other': 1}
+ad 969 6 {'walk other': 6}
+ad 1190 29 {'walk other': 3, 'wait other': 2, 'wait party_walk': 1, 'walk passage': 23}
+ad 1280 21 {'walk passage': 21}
+ad 1389 17 {'wait party_walk': 2, 'walk other': 12, 'wait other': 3}
