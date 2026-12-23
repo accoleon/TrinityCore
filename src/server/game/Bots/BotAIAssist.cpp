@@ -1515,8 +1515,9 @@ void BotAI::UpdateChainGatherAssist()
             view.Drawn = BotStandOpener::StrikesWhileDrawn(healer, attacksTank, 100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1)));
         }
         bool const inMelee = posture == CombatPosture::Melee && me->IsWithinMeleeRange(creature);
-        view.Waited = closing && !inMelee && attacked && BotStandOpener::WaitsForCreature(attacksTank, creature->isMoving(),
-            creature->GetExactDist2d(attacked) - creature->GetCombatReach(), ChainStackLeaveYards);
+        view.Waited = closing && ((!inMelee && attacked && BotStandOpener::WaitsForCreature(attacksTank, creature->isMoving(),
+            creature->GetExactDist2d(attacked) - creature->GetCombatReach(), ChainStackLeaveYards))
+            || BotStandOpener::HealerLetsCome(healer, attacked == me, inMelee));
         if (!view.Drawn || view.Waited)
             return BotAssistRules::GatheredOf(view);
         view.InReach = posture == CombatPosture::Melee ? inMelee || BotPullChainOrders::FightReach(me, creature) : me->GetDistance(creature) <= reach;

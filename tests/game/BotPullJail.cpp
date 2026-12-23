@@ -190,3 +190,25 @@ TEST_CASE("BotPullJail: the pause for a prison counts when it lands before the w
     view.PrisonMs = -1;
     CHECK(PauseMs(view) == PRISON_PAUSE_MS);
 }
+
+TEST_CASE("BotPullJail: a jailer left over from a fight walked on from does not hold the next pull", "[bots][pulljail]")
+{
+    CHECK_FALSE(Holds(false, false, false));
+    CHECK(Holds(true, false, false));
+    CHECK_FALSE(Holds(true, true, false));
+    CHECK(Holds(true, true, true));
+
+    // The next pack stands beyond the walk on, the prisons of the dying jailer are not known.
+    View view;
+    view.LegYd = 51.9f;
+    view.Dealers = 3;
+    view.Close = 3;
+    view.JailerFights = Holds(true, false, false);
+    CHECK(Decide(view) == Wait::Leave);
+    view.JailerFights = Holds(true, true, false);
+    CHECK(Decide(view) == Wait::None);
+    // Under way to it the leg is kept when the fight behind is the party's again.
+    view.JailerFights = true;
+    view.UnderWay = true;
+    CHECK(Decide(view) == Wait::None);
+}

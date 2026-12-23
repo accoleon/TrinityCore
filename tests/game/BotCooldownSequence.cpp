@@ -1462,3 +1462,14 @@ TEST_CASE("Sequence plan: a window most members have nothing in keeps its cooldo
     CHECK(servedOf(0.125f, 70000) == std::set<uint64>{ 6 });
     CHECK(servedOf(0.5f, 70000) == std::set<uint64>{ 2, 7 });
 }
+
+TEST_CASE("Group cooldown: the controller's order is cast although a forced pull lies ahead", "[botcooldownplan]")
+{
+    using BotCooldownPlan::KeptForForced;
+    // The forced pull is a minute away, the cooldown recovers in three.
+    CHECK(KeptForForced(63000, 180000, false, false));
+    CHECK_FALSE(KeptForForced(63000, 180000, false, true));
+    CHECK_FALSE(KeptForForced(63000, 180000, true, false));
+    // It is back by then.
+    CHECK_FALSE(KeptForForced(190000, 180000, false, false));
+}

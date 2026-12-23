@@ -24,6 +24,7 @@
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
 #include "BotGatherCapacity.h"
+#include "BotCooldownPlanner.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -368,7 +369,8 @@ bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
     if (!sBotTimeline->GroupCooldown() || !bot->GetMap())
         return true;
     // Out of a boss fight, while the gather gate's forecast names a forced pack ahead that the party reaches within the
-    // spell's cooldown, the instance controller keeps the group cooldown for that pull (the forced pull itself spends it).
+    // spell's cooldown, the instance controller keeps the group cooldown for that pull (the forced pull itself spends it). Its own
+    // order for a window that comes before is carried out.
     if (spell && bot->GetMap()->IsDungeon())
         if (Group const* const group = bot->GetGroup())
             if (InstanceScript const* const instance = bot->GetInstanceScript(); !instance || !instance->IsEncounterInProgress())
@@ -387,7 +389,7 @@ bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
                                 if (Player const* const member = reference.GetSource(); member && member->IsAlive()
                                     && member->GetMap() == bot->GetMap() && member->GetHealthPct() < FORCED_HOLD_RELEASE_PCT)
                                     hurt = true;
-                            if (etaMs < recoveryMs && !hurt)
+                            if (BotCooldownPlan::KeptForForced(etaMs, recoveryMs, hurt, AssignedGroupCooldown(bot) == spell))
                             {
                                 if (sBotTimeline->Throttle(Trinity::StringFormat("fgc:{}:{}", bot->GetGUID().GetCounter(), spell), GameTime::GetGameTimeMS(), 30000))
                                     BotEvent("Combat", "cooldown", "reserve").Bot(bot).UInt("spell", spell).Str("why", "forced_group_cd")

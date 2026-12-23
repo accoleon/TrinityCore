@@ -108,7 +108,7 @@ namespace BotAssistRules
     {
         bool Attackable = false;        // alive, an enemy, without a no-damage mark, not set aside
         bool Drawn = false;             // the puller has struck it, or it attacks another member; outside the draw always
-        bool Waited = false;            // it runs to the puller: a melee member lets it come
+        bool Waited = false;            // it runs to the puller, or to the healer: a melee member lets it come
         bool InReach = false;           // the member's strikes reach it, or it stands in the wait point's fight
         bool InSight = false;
         bool MayOpen = false;           // the member may open on it (`BotDungeonMgr::OpenAllowed`)
@@ -129,7 +129,7 @@ namespace BotAssistRules
             case Gathered::Strike: return "strike";
             case Gathered::NotAttackable: return "not attackable";
             case Gathered::NotDrawn: return "not drawn yet";
-            case Gathered::Waited: return "it runs to the puller";
+            case Gathered::Waited: return "it is let come";
             case Gathered::OutOfReach: return "out of reach";
             case Gathered::OutOfSight: return "out of sight";
             case Gathered::NotOpen: return "not open";

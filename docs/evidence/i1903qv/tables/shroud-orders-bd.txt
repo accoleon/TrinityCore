@@ -1,0 +1,121 @@
+2146.8 Elem ORD 1297 Winter's Shroud issued  {'target_guid': 1134}
+2146.8 Elem ORD 1297 Winter's Shroud accepted  {'target_guid': 1134}
+2150.0 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1133, 'spell': 1235829, 'cast_id': 167396, 'end_in_ms': 3905, 'danger': 1, 'instance_id': 8, 'why': 'Kedrelbd:cooldown,Gelveinbd:dead,Gouglorbd:conflict,Tethoubd:conflict'}
+2151.2 Elem rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1134, 'cast': 167020, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 57994}
+2151.2 Elem ORD 1297 Winter's Shroud fired  {'target_guid': 1134}
+2151.2 Elem ORD 1297 Winter's Shroud landed  {'target_guid': 1134}
+2151.2 Elem rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1134, 'cast_id': 167020, 'spell': 1235829, 'rank': 3, 'remaining_ms': 1519, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2152.0 Holy controller.external_wait {'target': 'Braevbd', 'party': 8, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -4.163116455078125, 'cross_in_ms': 5919}
+2153.3 Subt controller.external_wait {'target': 'Tethoubd', 'party': 8, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -10.123001098632812, 'cross_in_ms': 5914}
+2153.3 Elem controller.external_wait {'target': 'Gouglorbd', 'party': 8, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': 9.93729019165039, 'cross_in_ms': 5914}
+2153.6 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1133, 'spell': 1235829, 'cast_id': 168056, 'end_in_ms': 3980, 'danger': 4, 'instance_id': 8, 'why': 'Kedrelbd:cooldown,Gelveinbd:dead,Gouglorbd:cooldown,Tethoubd:cooldown'}
+2155.0 Bloo ORD 1304 Winter's Shroud issued  {'target_guid': 1134}
+2155.0 Bloo ORD 1304 Winter's Shroud accepted  {'target_guid': 1134}
+2158.6 Bloo rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1134, 'cast': 168403, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 47528}
+2158.6 Bloo ORD 1304 Winter's Shroud fired  {'target_guid': 1134}
+2158.6 Bloo ORD 1304 Winter's Shroud landed  {'target_guid': 1134}
+2158.6 Bloo rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1134, 'cast_id': 168403, 'spell': 1235829, 'rank': 0, 'remaining_ms': 1431, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2158.6 Elem ORD 1305 Winter's Shroud issued  {'target_guid': 1134}
+2158.6 Elem ORD 1305 Winter's Shroud accepted  {'target_guid': 1134}
+2166.0 Elem ORD 1305 Winter's Shroud cancelled cast_ended {'target_guid': 1134}
+2167.7 Subt ORD 1315 Winter's Shroud issued  {'target_guid': 1134}
+2167.7 Subt ORD 1315 Winter's Shroud accepted  {'target_guid': 1134}
+2168.4 Subt rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1134, 'cast': 169711, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 1766}
+2168.4 Subt ORD 1315 Winter's Shroud fired  {'target_guid': 1134}
+2168.4 Subt ORD 1315 Winter's Shroud landed  {'target_guid': 1134}
+2168.4 Subt rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1134, 'cast_id': 169711, 'spell': 1235829, 'rank': 4, 'remaining_ms': 3747, 'claim': 'claimed', 'assigned': True, 'own_victim': True}
+2172.5 Bloo ORD 1326 Winter's Shroud issued  {'target_guid': 1134}
+2172.5 Bloo ORD 1326 Winter's Shroud accepted  {'target_guid': 1134}
+2177.0 Bloo rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1134, 'cast': 170497, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 47528}
+2177.0 Bloo ORD 1326 Winter's Shroud fired  {'target_guid': 1134}
+2177.0 Bloo ORD 1326 Winter's Shroud landed  {'target_guid': 1134}
+2177.0 Bloo rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1134, 'cast_id': 170497, 'spell': 1235829, 'rank': 0, 'remaining_ms': 2499, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2180.1 Elem ORD 1329 Winter's Shroud issued  {'target_guid': 1134}
+2180.1 Elem ORD 1329 Winter's Shroud accepted  {'target_guid': 1134}
+2183.4 Elem ORD 1329 Winter's Shroud cancelled other_order {'target_guid': 1134}
+2183.4 Subt ORD 1331 Winter's Shroud issued  {'target_guid': 1134}
+2183.5 Subt ORD 1331 Winter's Shroud accepted  {'target_guid': 1134}
+2184.3 Subt rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1134, 'cast': 171394, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 1766}
+2184.3 Subt ORD 1331 Winter's Shroud fired  {'target_guid': 1134}
+2184.3 Subt ORD 1331 Winter's Shroud landed  {'target_guid': 1134}
+2184.3 Subt rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1134, 'cast_id': 171394, 'spell': 1235829, 'rank': 4, 'remaining_ms': 2494, 'claim': 'claimed', 'assigned': True, 'own_victim': True}
+2210.1 Elem ORD 1348 Winter's Shroud issued  {'target_guid': 1165}
+2210.1 Bloo ORD 1349 Winter's Shroud issued  {'target_guid': 1164}
+2210.1 Elem ORD 1348 Winter's Shroud accepted  {'target_guid': 1165}
+2210.1 Bloo ORD 1349 Winter's Shroud accepted  {'target_guid': 1164}
+2212.2 Bloo ORD 1349 Winter's Shroud cancelled cast_ended {'target_guid': 1164}
+2212.2 Elem ORD 1348 Winter's Shroud cancelled other_order {'target_guid': 1165}
+2212.2 Bloo ORD 1353 Winter's Shroud issued  {'target_guid': 1165}
+2212.2 Bloo ORD 1353 Winter's Shroud accepted  {'target_guid': 1165}
+2213.4 Bloo rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1165, 'cast': 174063, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 47528}
+2213.4 Bloo ORD 1353 Winter's Shroud fired  {'target_guid': 1165}
+2213.4 Bloo ORD 1353 Winter's Shroud landed  {'target_guid': 1165}
+2213.4 Bloo rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1165, 'cast_id': 174063, 'spell': 1235829, 'rank': 0, 'remaining_ms': 2493, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2213.8 Subt ORD 1354 Winter's Shroud issued  {'target_guid': 1164}
+2213.8 Subt ORD 1354 Winter's Shroud accepted  {'target_guid': 1164}
+2215.8 Subt rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1164, 'cast': 174243, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 1766}
+2215.8 Subt ORD 1354 Winter's Shroud fired  {'target_guid': 1164}
+2215.8 Subt ORD 1354 Winter's Shroud landed  {'target_guid': 1164}
+2215.8 Subt rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1164, 'cast_id': 174243, 'spell': 1235829, 'rank': 4, 'remaining_ms': 2492, 'claim': 'claimed', 'assigned': True, 'own_victim': True}
+2216.6 Elem ORD 1355 Winter's Shroud issued  {'target_guid': 1165}
+2216.6 Elem ORD 1355 Winter's Shroud accepted  {'target_guid': 1165}
+2221.7 Bloo ORD 1356 Winter's Shroud issued  {'target_guid': 1164}
+2221.7 Bloo ORD 1356 Winter's Shroud accepted  {'target_guid': 1164}
+2221.8 Elem rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1165, 'cast': 174634, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 57994}
+2221.8 Elem ORD 1355 Winter's Shroud fired  {'target_guid': 1165}
+2221.8 Elem ORD 1355 Winter's Shroud landed  {'target_guid': 1165}
+2221.8 Elem rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1165, 'cast_id': 174634, 'spell': 1235829, 'rank': 3, 'remaining_ms': 1324, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2225.4 Bloo rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1164, 'cast': 174949, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 47528}
+2225.4 Bloo ORD 1356 Winter's Shroud fired  {'target_guid': 1164}
+2225.4 Bloo ORD 1356 Winter's Shroud landed  {'target_guid': 1164}
+2225.4 Bloo rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1164, 'cast_id': 174949, 'spell': 1235829, 'rank': 0, 'remaining_ms': 1426, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2225.4 Subt controller.external_wait {'target': 'Tethoubd', 'party': 8, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -52.068756103515625, 'cross_in_ms': 5026}
+2226.4 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1165, 'spell': 1235829, 'cast_id': 175220, 'end_in_ms': 3990, 'danger': 4, 'instance_id': 8, 'why': 'Kedrelbd:cooldown,Gelveinbd:dead,Gouglorbd:cooldown,Tethoubd:cooldown'}
+2228.5 Subt controller.external_wait {'target': 'Tethoubd', 'party': 8, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': 3.887444496154785, 'cross_in_ms': 5900}
+2228.9 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1165, 'spell': 1235829, 'cast_id': 175424, 'end_in_ms': 3990, 'danger': 4, 'instance_id': 8, 'why': 'Kedrelbd:cooldown,Gelveinbd:dead,Gouglorbd:cooldown,Tethoubd:conflict'}
+2230.4 Elem ORD 1364 Winter's Shroud issued  {'target_guid': 1164}
+2230.4 Elem ORD 1364 Winter's Shroud accepted  {'target_guid': 1164}
+2232.9 Elem HIT 48D 0.28
+2232.9 Elem metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+2232.9 Subt HIT 48D 0.34
+2232.9 Subt metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+2232.9 Holy HIT 48D 0.51
+2232.9 Holy metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+2232.9 Bloo HIT 48D 0.0
+2232.9 Bloo metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+2233.2 Elem controller.external_wait {'target': 'Gouglorbd', 'party': 8, 'why': 'group_cooldown', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -15.50362491607666, 'cross_in_ms': 4492}
+2233.7 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1165, 'spell': 1235829, 'cast_id': 175770, 'end_in_ms': 3980, 'danger': 4, 'instance_id': 8, 'why': 'Kedrelbd:cooldown,Gelveinbd:dead,Gouglorbd:conflict,Tethoubd:cooldown'}
+2233.8 Elem rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1164, 'cast': 175611, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 57994}
+2233.8 Elem ORD 1364 Winter's Shroud fired  {'target_guid': 1164}
+2233.8 Elem ORD 1364 Winter's Shroud landed  {'target_guid': 1164}
+2233.8 Elem rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1164, 'cast_id': 175611, 'spell': 1235829, 'rank': 3, 'remaining_ms': 1464, 'claim': 'claimed', 'assigned': True, 'own_victim': True}
+2233.8 Holy controller.order {'order_id': 1370, 'kind': 'external', 'bot': 'Braevbd', 'party': 8, 'target_guid': 133, 'target_entry': 0, 'spell': 6940, 'spell_name': 'Blessing of Sacrifice', 'state': 'issued', 'reason': '', 'attempt': 0, 'replaces': 0, 'target': 'Gouglorbd', 'need': 'dead
+2233.9 Holy controller.order {'order_id': 1370, 'kind': 'external', 'bot': 'Braevbd', 'party': 8, 'target_guid': 133, 'target_entry': 0, 'spell': 6940, 'spell_name': 'Blessing of Sacrifice', 'state': 'accepted', 'reason': '', 'attempt': 0, 'replaces': 0, 'target': 'Gouglorbd', 'need': 'de
+2233.9 Holy controller.order {'order_id': 1370, 'kind': 'external', 'bot': 'Braevbd', 'party': 8, 'target_guid': 133, 'target_entry': 0, 'spell': 6940, 'spell_name': 'Blessing of Sacrifice', 'state': 'fired', 'reason': '', 'attempt': 0, 'replaces': 0, 'target': 'Gouglorbd', 'need': 'deadl
+2233.9 Holy controller.order {'order_id': 1370, 'kind': 'external', 'bot': 'Braevbd', 'party': 8, 'target_guid': 133, 'target_entry': 0, 'spell': 6940, 'spell_name': 'Blessing of Sacrifice', 'state': 'landed', 'reason': '', 'attempt': 0, 'replaces': 0, 'target': 'Gouglorbd', 'need': 'dead
+2235.9 Bloo ORD 1376 Winter's Shroud issued  {'target_guid': 1164}
+2235.9 Bloo ORD 1376 Winter's Shroud accepted  {'target_guid': 1164}
+2239.4 Holy controller.external_wait {'target': 'Braevbd', 'party': 8, 'why': 'heal', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -10.55742359161377, 'cross_in_ms': 4429}
+2239.8 Holy controller.defensive_hit {'member': 'Braevbd', 'party': 8, 'caster_guid': 1165, 'driver_spell': 1235829, 'projected_pct': -24.237863540649414, 'lowest_pct': 49.108341217041016, 'died': False, 'covered': False, 'own_standing': True, 'no_defensive': False, 'none_why': '', 'orders': 0, '
+2239.8 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1165, 'spell': 1235829, 'cast_id': 176766, 'end_in_ms': 3990, 'danger': 4, 'instance_id': 8, 'why': 'Kedrelbd:conflict,Gelveinbd:dead,Gouglorbd:cooldown,Tethoubd:cooldown'}
+2240.1 Bloo rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1164, 'cast': 176453, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 47528}
+2240.1 Bloo ORD 1376 Winter's Shroud fired  {'target_guid': 1164}
+2240.1 Bloo ORD 1376 Winter's Shroud landed  {'target_guid': 1164}
+2240.1 Bloo rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1164, 'cast_id': 176453, 'spell': 1235829, 'rank': 0, 'remaining_ms': 2494, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+2242.0 Subt controller.external_wait {'target': 'Tethoubd', 'party': 8, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -10.89167308807373, 'cross_in_ms': 5825}
+2243.8 Elem HIT 48D 0.3
+2243.8 Subt HIT 48D 0.33
+2243.8 Holy metrics.aura {'what': 'remove', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 20}
+2243.8 Holy HIT 48D 0.35
+2243.8 Bloo HIT 48D 0.2
+2243.8 Holy DEATH
+2243.9 Elem ORD 1384 Winter's Shroud issued  {'target_guid': 1165}
+2243.9 Elem ORD 1384 Winter's Shroud accepted  {'target_guid': 1165}
+2245.9 Holy controller.defensive_hit {'member': 'Braevbd', 'party': 8, 'caster_guid': 1165, 'driver_spell': 1235829, 'projected_pct': -13.603592872619629, 'lowest_pct': 0, 'died': True, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '498:not_ready(32066) 642:not_ready(
+2245.9 Elem controller.defensive_hit {'member': 'Gouglorbd', 'party': 8, 'caster_guid': 1165, 'driver_spell': 1235829, 'projected_pct': -32.09212112426758, 'lowest_pct': 45.97507095336914, 'died': False, 'covered': True, 'own_standing': True, 'no_defensive': False, 'none_why': '', 'orders': 0, 'o
+2245.9 Bloo controller.defensive_hit {'member': 'Kedrelbd', 'party': 8, 'caster_guid': 1165, 'driver_spell': 1235829, 'projected_pct': -7.62923002243042, 'lowest_pct': 24.75063133239746, 'died': False, 'covered': False, 'own_standing': True, 'no_defensive': False, 'none_why': '', 'orders': 0, 'or
+2246.4 Elem rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1165, 'cast': 177920, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 57994}
+2246.4 Elem ORD 1384 Winter's Shroud fired  {'target_guid': 1165}
+2246.4 Elem ORD 1384 Winter's Shroud landed  {'target_guid': 1165}
+2246.4 Elem rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1165, 'cast_id': 177920, 'spell': 1235829, 'rank': 3, 'remaining_ms': 2283, 'claim': 'claimed', 'assigned': True, 'own_victim': True}
+2247.0 Bloo metrics.aura {'what': 'remove', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 16751, 'amount1': 20}

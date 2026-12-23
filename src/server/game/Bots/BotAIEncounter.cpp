@@ -1100,6 +1100,17 @@ std::vector<BotGroundWalk::Disk> BotAI::LastingGround(WorldObject const* except)
     return ground;
 }
 
+BotGroundWalk::Config BotAI::FloorWay() const
+{
+    BotGroundWalk::Config way;
+    if (BotEncounter::Policy const* const policy = me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr)
+    {
+        way.Bound = { policy->Arena.X, policy->Arena.Y, std::max(1.0f, policy->Arena.Radius - BotGroundWalk::FLOOR_RIM_YD) };
+        way.OutsideCostYd = BotGroundWalk::OFF_FLOOR_COST_YD;
+    }
+    return way;
+}
+
 bool BotAI::LegRoundGround(float& x, float& y, float& z) const
 {
     if (!me->IsInCombat() || !me->GetMap()->IsDungeon())
@@ -1108,7 +1119,7 @@ bool BotAI::LegRoundGround(float& x, float& y, float& z) const
     if (ground.empty())
         return false;
     // An escape starts COMBAT_TRIGGER_MARGIN from an area's edge, so the way keeps that far off it.
-    BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground, { BotHazard::CLOSE_RELEASE_MARGIN });
+    BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
     if (!leg.Around || leg.InsideYd >= leg.StraightInsideYd || me->GetExactDist2d(leg.X, leg.Y) < 0.5f)
         return false;
     float legZ = me->GetPositionZ();
@@ -1172,7 +1183,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     BotGroundWalk::Step leg;
     if (meets.HasExit)
     {
-        leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, ground, { BotHazard::CLOSE_RELEASE_MARGIN });
+        leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, ground, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
         float const legYd = std::hypot(leg.X - mx, leg.Y - my);
         // The start may lie within the wider margin: the leg itself keeps out of the escape's.
         if (legYd >= 1.0f && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) <= 0.0f)
@@ -1244,7 +1255,7 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     float const y = target->GetPositionY() + std::sin(bearing) * contactYd;
     // Off the areas' edges, where an escape would take the bot back the way it came; between two areas that lie close, nearer.
     BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground,
-        { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN });
+        { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN }, FloorWay());
     // A leg shorter than half a yard is no walk; a way that crosses as much as the straight line saves nothing.
     if (!leg.Around || leg.InsideYd >= leg.StraightInsideYd || me->GetExactDist2d(leg.X, leg.Y) < 0.5f)
         return false;

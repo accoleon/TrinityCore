@@ -77,6 +77,10 @@ public:
     /// Whether \a bot's order moves it: it walks back over ground the party cleared until no creature of the fight is near.
     static bool Step(BotInstanceController& controller, Player* bot, Run& run);
 
+    /// Whether \a bot walks to a corpse its battle resurrection does not reach yet (`BotRotationMgr::PlanRaiseWalks`). A cast under way ends
+    /// first.
+    static bool StepToCorpse(BotInstanceController& controller, Player* bot, Run const& run);
+
     /// The seconds the creatures \a group fights still live at the party's damage now; -1: not known.
     static float FightLeftSec(BotInstanceController& controller, ObjectGuid group);
 };

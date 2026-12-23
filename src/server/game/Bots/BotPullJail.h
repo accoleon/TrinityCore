@@ -137,6 +137,10 @@ namespace BotPullJail
         return Wait::None;
     }
 
+    /// Whether a jailer that fights the party holds the puller's walk to a further creature. The last creatures of a fight the puller walked
+    /// on from (\a allLeft: no other jailer fights) die to the dealers behind it, unless the next pull is brought to them (\a overlap).
+    constexpr bool Holds(bool fights, bool allLeft, bool overlap) { return fights && (overlap || !allLeft); }
+
     /// Whether the decision to go on stands for the rest of the leg: the puller is as near as it waits, so the party it leaves
     /// behind on the last yards does not stop it again.
     constexpr bool Settles(View const& view) { return view.JailerFights ? !view.UnderWay && view.LegYd <= WALK_ON_YD : view.LegYd <= HOLD_YD; }

@@ -44,6 +44,11 @@ namespace BotGroundWalk
         float OutsideCostYd = 8.0f;     // what a yard outside it counts for beside a yard inside
     };
 
+    /// A way in a boss fight keeps to the fight's floor, this far inside its rim: a member on a way past it is walked back in at the rim
+    /// (`BotAI::UpdateEncounterArena`), sets out again and never arrives. A yard off the floor counts for more than one inside an area.
+    constexpr float FLOOR_RIM_YD = 1.0f;
+    constexpr float OFF_FLOOR_COST_YD = 24.0f;
+
     struct Step
     {
         float X = 0.0f;                 // the point to walk to now (the end itself when the way there is as good as any)

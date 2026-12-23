@@ -1345,7 +1345,7 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
         }
 
         bool const waitingOnIt = party.PatrolWaitRoamer == roamer->GetGUID();
-        if (BotPatrolRules::WaitEnds(course.Away, course.ReturnMs, needMs, waitingOnIt, keystone))
+        if (BotPatrolRules::WaitEnds(course.Away, course.NowMargin > 0.0f, course.ReturnMs, needMs, waitingOnIt, keystone))
         {
             if (!waitingOnIt)
                 party.PatrolWaitSinceMs = 0;

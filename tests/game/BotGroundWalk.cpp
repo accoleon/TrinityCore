@@ -325,3 +325,42 @@ TEST_CASE("A way round an area keeps to the circle it is bound to", "[BotGroundW
     Step const back = NextStep(6.8f, -11.7f, -4.0f, -6.9f, touch, bound);
     CHECK(std::hypot(back.X, back.Y) <= 8.6f);
 }
+
+TEST_CASE("A way round areas at the rim of a boss fight's floor stays on the floor", "[BotGroundWalk]")
+{
+    // The walker stands at the rim of a floor of 29 yd, its victim across it; three areas shut the way in but for a gap.
+    std::vector<Disk> const ground{ { 20.0f, 0.0f, 5.0f }, { 20.0f, 10.5f, 5.0f }, { 20.0f, -13.0f, 5.0f } };
+    Step const free = NextStep(28.5f, 0.0f, -4.0f, 0.0f, ground);
+    Config floor;
+    floor.Bound = { 0.0f, 0.0f, 29.0f - FLOOR_RIM_YD };
+    floor.OutsideCostYd = OFF_FLOOR_COST_YD;
+    float x = 28.5f, y = 0.0f, farthest = 0.0f;
+    for (int32 i = 0; i < 12 && std::hypot(x + 4.0f, y) > 1.0f; ++i)
+    {
+        Step const step = NextStep(x, y, -4.0f, 0.0f, ground, floor);
+        CHECK(step.InsideYd <= free.StraightInsideYd);
+        x = step.X;
+        y = step.Y;
+        farthest = std::max(farthest, std::hypot(x, y));
+    }
+    CHECK(std::hypot(x + 4.0f, y) <= 1.0f);
+    CHECK(farthest <= 29.0f);
+}
+
+TEST_CASE("Off a boss fight's floor no way round is cheaper than one through the areas on it", "[BotGroundWalk]")
+{
+    // A wall of areas from rim to rim: the way round leads past the rim.
+    std::vector<Disk> ground;
+    for (float y = -24.0f; y <= 24.0f; y += 6.0f)
+        ground.push_back({ 18.0f, y, 4.0f });
+    Config wide;
+    wide.MarginYd = 30.0f;
+    Step const past = NextStep(27.0f, 0.0f, 0.0f, 0.0f, ground, wide);
+    Config floor = wide;
+    floor.Bound = { 0.0f, 0.0f, 28.0f };
+    floor.OutsideCostYd = OFF_FLOOR_COST_YD;
+    Step const on = NextStep(27.0f, 0.0f, 0.0f, 0.0f, ground, floor);
+    CHECK(past.InsideYd == 0.0f);
+    CHECK(on.InsideYd > 0.0f);
+    CHECK(on.WayYd < past.WayYd);
+}

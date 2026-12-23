@@ -313,6 +313,13 @@ namespace BotCooldownPlan
     /// not need both at once.
     bool KeptInReserve(Lane const& lane, ObjectGuid bot, Pressure const& pressure, uint32 nowMs);
 
+    /// Whether a group cooldown is kept for a forced pull the party reaches (\a etaMs) before it recovers (\a recoveryMs): not with a
+    /// member low already (\a hurt), nor once the controller has ordered it (\a ordered), which it does for a window that kills members.
+    constexpr bool KeptForForced(uint32 etaMs, uint32 recoveryMs, bool hurt, bool ordered)
+    {
+        return etaMs < recoveryMs && !hurt && !ordered;
+    }
+
     /// One hit on the whole party outside a boss encounter's plan (game time): a creature of a gather casts an ability that costs
     /// each member most of its health, and casts it again while it lives.
     struct PartyStrike

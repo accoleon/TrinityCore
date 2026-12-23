@@ -53,6 +53,16 @@ TEST_CASE("Stand opener: a melee member waits for a creature that runs to the pu
     CHECK_FALSE(WaitsForCreature(false, true, 20.0f, 12.0f));
 }
 
+TEST_CASE("Stand opener: the healer lets a creature on it come instead of walking out to it", "[botstandopener]")
+{
+    using BotStandOpener::HealerLetsCome;
+    CHECK(HealerLetsCome(true, true, false));
+    // In its reach it is struck; one on another member and a damage dealer's own keep their rules.
+    CHECK_FALSE(HealerLetsCome(true, true, true));
+    CHECK_FALSE(HealerLetsCome(true, false, false));
+    CHECK_FALSE(HealerLetsCome(false, true, false));
+}
+
 TEST_CASE("Stand opener: a melee member's cooldowns wait until its cleave reaches the stack", "[botstandopener]")
 {
     using BotStandOpener::CleaveReaches;

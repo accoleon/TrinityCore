@@ -61,6 +61,13 @@ namespace BotStandOpener
         return attacksTank && moving && yd > stackYd;
     }
 
+    /// Whether the healer lets a creature that attacks it come while the gather is drawn and stacked: it goes on to the puller, and strikes
+    /// the creature once that is in its melee reach (\a inMelee). A walk out to it ends among the creatures nobody holds.
+    inline bool HealerLetsCome(bool healer, bool attacksHealer, bool inMelee)
+    {
+        return healer && attacksHealer && !inMelee;
+    }
+
     /// Whether a member at the stand goes for the creature its order names instead of its own pick: the stand has begun (\a stands), the
     /// order is to strike (\a focus) a creature the party kills first (\a killFirst), which casts where it was summoned until it dies.
     inline bool TakesOrder(bool stands, bool focus, bool killFirst)

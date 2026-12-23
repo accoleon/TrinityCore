@@ -1357,6 +1357,21 @@ namespace
         }
     }
 
+    /// Whether every jailer that fights \a tank's party is left over from the fight the puller walked on from.
+    bool JailersLeft(Player* tank, Run const& run)
+    {
+        Group const* const group = tank->GetGroup();
+        if (!group || run.Pull.Leftover.empty())
+            return false;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->GetMap() == tank->GetMap())
+                for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+                    if (Creature const* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive()
+                        && BotPullApproachOrders::Jails(creature) && !run.Pull.Leftover.count(guid))
+                        return false;
+        return true;
+    }
+
     /// The wait before the leg of a creature that imprisons members, and before each further leg once one fights (`BotPullJail`).
     /// True while the puller waits (`JailStand`): the leg has no order then.
     bool JailHolds(BotOrder::Board& board, Player* tank, Run& run, WalkLeg const& leg, Creature* target, uint32 now)
@@ -1367,7 +1382,8 @@ namespace
         BotPullJail::View view;
         float const besideYd = BesideJailerYd(tank, run, target);
         view.LegJails = besideYd >= 0.0f || LegJails(tank, leg);
-        view.JailerFights = BotPullApproachOrders::JailerFights(tank);
+        bool const fights = BotPullApproachOrders::JailerFights(tank);
+        view.JailerFights = BotPullJail::Holds(fights, fights && JailersLeft(tank, run), run.Pull.OverlapPull != 0);
         view.Waiting = jail.Wait == BotPullJail::Wait::Party;
         view.Beside = run.Pull.OverlapPull != 0 && run.Pull.OverlapBoss.IsEmpty();
         view.UnderWay = jail.UnderWay == leg.Target;
@@ -1383,7 +1399,7 @@ namespace
         jail.HeldMs += elapsed;
         jail.PartyMs += before == BotPullJail::Wait::Party ? elapsed : 0;
         jail.PrisonMs += before == BotPullJail::Wait::Prison ? elapsed : 0;
-        if (view.LegJails || view.JailerFights)
+        if (view.LegJails || fights)
         {
             view.LegYd = tank->GetExactDist2d(target);
             if (besideYd >= 0.0f)
@@ -1427,7 +1443,7 @@ namespace
         {
             if ((view.LegJails || view.JailerFights) && BotPullJail::Settles(view))
                 jail.Settled = leg.Target;
-            else if (view.JailerFights && view.LegYd > BotPullJail::WALK_ON_YD)
+            else if (fights && view.LegYd > BotPullJail::WALK_ON_YD)
                 jail.UnderWay = leg.Target;
             return false;
         }

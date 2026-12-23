@@ -85,12 +85,16 @@ TEST_CASE("BotPatrolRules: the party lets the patrol pass, or walks when a wait 
 
 TEST_CASE("BotPatrolRules: when the wait before a pull ends", "[bots][patrol]")
 {
-    REQUIRE(WaitEnds(true, 40000, 40000, false, false));
-    REQUIRE_FALSE(WaitEnds(true, 39000, 40000, true, false));
-    REQUIRE_FALSE(WaitEnds(false, 90000, 40000, true, true));
-    REQUIRE(WaitEnds(true, 15000, 40000, true, true));
-    REQUIRE(WaitEnds(true, 20000, 40000, false, true));
-    REQUIRE_FALSE(WaitEnds(true, 19000, 40000, false, true));
+    REQUIRE(WaitEnds(true, true, 40000, 40000, false, false));
+    REQUIRE_FALSE(WaitEnds(true, true, 39000, 40000, true, false));
+    REQUIRE_FALSE(WaitEnds(false, false, 90000, 40000, true, true));
+    REQUIRE(WaitEnds(true, true, 15000, 40000, true, true));
+    REQUIRE(WaitEnds(true, true, 20000, 40000, false, true));
+    REQUIRE_FALSE(WaitEnds(true, true, 19000, 40000, false, true));
+    // Out of reach, it walks toward the fight: gone on with when half of the pull is over before it is there.
+    REQUIRE(WaitEnds(false, true, 20593, 35000, false, true));
+    REQUIRE_FALSE(WaitEnds(false, true, 17000, 35000, false, true));
+    REQUIRE_FALSE(WaitEnds(false, true, 20593, 35000, false, false));
 }
 
 TEST_CASE("BotPatrolRules: a stand clear of a patrol's walk for the fight's length", "[bots][patrol]")

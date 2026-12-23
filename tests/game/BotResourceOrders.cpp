@@ -1122,3 +1122,37 @@ TEST_CASE("Guards: a trinket that shields every member goes on the raid windows 
     CHECK(BotDefensivePlan::GuardKept(uses, Healer, 1291894, Now + 1000, 8000));
     CHECK_FALSE(BotDefensivePlan::GuardKept(uses, Healer, 1291894, windows[0].StartMs - 8000, 8000));
 }
+
+TEST_CASE("Battle res orders: a raiser walks to a corpse nobody reaches", "[botbattleres]")
+{
+    using namespace BotBattleResRules;
+    Walk walk;
+    walk.Raiser = Role::Healer;
+    walk.Yd = 25.0f;
+    walk.TankYd = 37.0f;
+    walk.LowestPct = 80.0f;
+    walk.FightLeftSec = 76.0f;
+    CHECK(WalksToCorpse(walk));
+    // The healer stays while a member is low and within its reach of the tank; on its way it turns back later.
+    walk.LowestPct = 50.0f;
+    CHECK_FALSE(WalksToCorpse(walk));
+    walk.UnderWay = true;
+    CHECK(WalksToCorpse(walk));
+    walk.LowestPct = 30.0f;
+    CHECK_FALSE(WalksToCorpse(walk));
+    walk = { .Raiser = Role::Healer, .Yd = 25.0f, .TankYd = 45.0f };
+    CHECK_FALSE(WalksToCorpse(walk));
+    // A damage dealer is held by neither, by a creature on it and a way too long.
+    walk.Raiser = Role::Damage;
+    walk.LowestPct = 30.0f;
+    CHECK(WalksToCorpse(walk));
+    walk.Attacked = true;
+    CHECK_FALSE(WalksToCorpse(walk));
+    walk.Attacked = false;
+    walk.Yd = WALK_MAX_YD + 1.0f;
+    CHECK_FALSE(WalksToCorpse(walk));
+    // The tank keeps the creatures; a fight about to end is not walked through.
+    CHECK_FALSE(WalksToCorpse({ .Raiser = Role::Tank, .Yd = 10.0f }));
+    CHECK_FALSE(WalksToCorpse({ .Raiser = Role::Damage, .Yd = 25.0f, .FightLeftSec = 15.0f }));
+    CHECK(WalksToCorpse({ .Raiser = Role::Damage, .UnderWay = true, .Yd = 25.0f, .FightLeftSec = 15.0f }));
+}

@@ -122,8 +122,22 @@ namespace BotBattleResPlan
         BotBattleResRules::Call Call = BotBattleResRules::Call::Raise;  // not `Raise`: the charge itself is held back
     };
 
+    /// A raiser's walk to a corpse nobody reaches (`BotBattleResRules::WalksToCorpse`), to the first point of its way that reaches it.
+    struct Approach
+    {
+        ObjectGuid Target;
+        uint32 DiedMs = 0;
+        uint32 LookedMs = 0;            // when the way was last looked for
+        bool Walks = false;
+        uint32 SinceMs = 0;             // when it set out
+        uint32 GivenUpMs = 0;           // when it turned back (0: it did not)
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Yd = 0.0f;
+    };
+
     struct State
     {
+        std::map<ObjectGuid, Approach> Approaches;  // bot-state: owner State - by raiser
         std::vector<ObjectGuid> Parties;            // bot-state: owner State
         std::map<ObjectGuid, uint32> DeadSince;     // bot-state: owner State - when each dead member was first seen dead
         std::map<ObjectGuid, uint32> RequestedMs;   // bot-state: owner State - since when each dead member holds its request open

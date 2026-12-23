@@ -864,7 +864,7 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     if (!entry)
         return false;
     Run& run = *entry;
-    if (BotAfterTankOrders::Step(*entry.Controller(), bot, run))
+    if (BotAfterTankOrders::StepToCorpse(*entry.Controller(), bot, run) || BotAfterTankOrders::Step(*entry.Controller(), bot, run))
         return true;
     uint32 const now = getMSTime();
     if (!Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), ClockOf(run, now),

@@ -1,0 +1,87 @@
+1818.6 Subt ORD 1122 Winter's Shroud issued  {'target_guid': 1091}
+1818.7 Subt ORD 1122 Winter's Shroud accepted  {'target_guid': 1091}
+1818.9 Subt ORD 1122 Winter's Shroud cancelled other_order {'target_guid': 1091}
+1818.9 Arms ORD 1123 Winter's Shroud issued  {'target_guid': 1091}
+1818.9 Arms ORD 1123 Winter's Shroud accepted  {'target_guid': 1091}
+1819.2 Arms ORD 1123 Winter's Shroud cancelled other_order {'target_guid': 1091}
+1819.2 Subt ORD 1124 Winter's Shroud issued  {'target_guid': 1091}
+1819.2 Subt ORD 1124 Winter's Shroud accepted  {'target_guid': 1091}
+1820.6 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1090, 'spell': 1235829, 'cast_id': 147008, 'end_in_ms': 3960, 'danger': 1, 'instance_id': 5, 'why': 'Kedrelba:cooldown,Gelveinba:out_of_reach(32),Gouglorba:conflict,Tethouba:conflict'}
+1820.9 Subt ORD 1124 Winter's Shroud refused range {'target_guid': 1091}
+1820.9 Arms ORD 1125 Winter's Shroud issued  {'target_guid': 1091}
+1820.9 Arms ORD 1125 Winter's Shroud accepted  {'target_guid': 1091}
+1821.0 Arms ORD 1125 Winter's Shroud refused range {'target_guid': 1091}
+1821.0 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1091, 'spell': 1235829, 'cast_id': 147007, 'end_in_ms': 3556, 'danger': 1, 'instance_id': 5, 'why': 'Kedrelba:cooldown,Gelveinba:tried,Gouglorba:conflict,Tethouba:tried'}
+1821.0 Subt controller.external_wait {'target': 'Tethouba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -47.034584045410156, 'cross_in_ms': 3566}
+1822.7 Holy controller.external_wait {'target': 'Braevba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -38.438209533691406, 'cross_in_ms': 1920}
+1823.4 Subt ORD 1129 Winter's Shroud issued  {'target_guid': 1091}
+1823.4 Subt controller.external_wait {'target': 'Tethouba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -5.055898189544678, 'cross_in_ms': 5199}
+1823.4 Subt ORD 1129 Winter's Shroud accepted  {'target_guid': 1091}
+1824.6 Bloo HIT 442 0.0
+1824.6 Elem HIT 442 0.36
+1824.6 Elem metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+1824.6 Holy HIT 442 0.4
+1824.6 Holy metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+1824.6 Arms HIT 442 0.51
+1824.6 Arms metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+1824.6 Subt HIT 442 0.31
+1824.6 Subt metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+1824.7 Arms controller.external_wait {'target': 'Gelveinba', 'party': 5, 'why': 'heal', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -15.50047492980957, 'cross_in_ms': 4721}
+1824.7 Holy controller.external_wait {'target': 'Braevba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -4.865506172180176, 'cross_in_ms': 4721}
+1824.8 Subt controller.order {'order_id': 1130, 'kind': 'defensive', 'bot': 'Tethouba', 'party': 5, 'target_guid': 119, 'target_entry': 0, 'spell': 1966, 'spell_name': 'Feint', 'state': 'issued', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spell': 1235829, 'lan
+1824.8 Holy controller.order {'order_id': 1131, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'issued', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spell': 1235829
+1824.8 Subt controller.order {'order_id': 1130, 'kind': 'defensive', 'bot': 'Tethouba', 'party': 5, 'target_guid': 119, 'target_entry': 0, 'spell': 1966, 'spell_name': 'Feint', 'state': 'accepted', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spell': 1235829, 'l
+1824.8 Holy controller.order {'order_id': 1131, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'accepted', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spell': 12358
+1825.5 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1090, 'spell': 1235829, 'cast_id': 147326, 'end_in_ms': 3910, 'danger': 4, 'instance_id': 5, 'why': 'Kedrelba:cooldown,Gelveinba:out_of_reach(32),Gouglorba:cooldown,Tethouba:out_of_reach(32)'}
+1826.2 Subt controller.order {'order_id': 1130, 'kind': 'defensive', 'bot': 'Tethouba', 'party': 5, 'target_guid': 119, 'target_entry': 0, 'spell': 1966, 'spell_name': 'Feint', 'state': 'cancelled', 'reason': 'need_gone', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spell': 1
+1826.2 Holy controller.order {'order_id': 1131, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'cancelled', 'reason': 'need_gone', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spe
+1826.7 Subt ORD 1129 Winter's Shroud cancelled not_cast {'target_guid': 1091}
+1827.6 Bloo ORD 1132 Winter's Shroud issued  {'target_guid': 1091}
+1827.6 Subt controller.external_wait {'target': 'Tethouba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -37.930511474609375, 'cross_in_ms': 5851}
+1827.6 Holy controller.external_wait {'target': 'Braevba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -20.758426666259766, 'cross_in_ms': 5851}
+1827.6 Bloo ORD 1132 Winter's Shroud accepted  {'target_guid': 1091}
+1827.9 Bloo ORD 1132 Winter's Shroud cancelled other_order {'target_guid': 1091}
+1827.9 Arms ORD 1134 Winter's Shroud issued  {'target_guid': 1091}
+1827.9 Arms ORD 1134 Winter's Shroud accepted  {'target_guid': 1091}
+1829.4 Bloo HIT 442 0.26
+1829.4 Bloo metrics.aura {'what': 'apply', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 10}
+1829.4 Elem HIT 442 0.42
+1829.4 Arms HIT 442 0.72
+1829.4 Subt HIT 442 0.39
+1829.4 Holy HIT 442 0.62
+1829.5 Bloo ORD 1135 Winter's Shroud issued  {'target_guid': 1090}
+1829.5 Arms ORD 1134 Winter's Shroud cancelled other_order {'target_guid': 1091}
+1829.5 Subt ORD 1136 Winter's Shroud issued  {'target_guid': 1091}
+1829.5 Subt ORD 1136 Winter's Shroud accepted  {'target_guid': 1091}
+1829.5 Bloo ORD 1135 Winter's Shroud accepted  {'target_guid': 1090}
+1830.2 Subt ORD 1136 Winter's Shroud refused range {'target_guid': 1091}
+1830.2 - controller.kick_unassigned {'caster_entry': 244759, 'caster_guid': 1091, 'spell': 1235829, 'cast_id': 147472, 'end_in_ms': 1631, 'danger': 1, 'instance_id': 5, 'why': 'Kedrelba:conflict,Gelveinba:out_of_reach(19),Gouglorba:cooldown,Tethouba:tried'}
+1830.2 Subt controller.external_wait {'target': 'Tethouba', 'party': 5, 'why': 'own_defensive', 'need': 'deadly', 'driver_spell': 1235829, 'projected_pct': -20.091245651245117, 'cross_in_ms': 5641}
+1830.2 Subt controller.order {'order_id': 1138, 'kind': 'defensive', 'bot': 'Tethouba', 'party': 5, 'target_guid': 119, 'target_entry': 0, 'spell': 5277, 'spell_name': 'Evasion', 'state': 'issued', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 1235829, 'l
+1830.2 Holy controller.order {'order_id': 1139, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'issued', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 1235829
+1830.2 Subt controller.order {'order_id': 1138, 'kind': 'defensive', 'bot': 'Tethouba', 'party': 5, 'target_guid': 119, 'target_entry': 0, 'spell': 5277, 'spell_name': 'Evasion', 'state': 'accepted', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 1235829, 
+1830.2 Holy controller.order {'order_id': 1139, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'accepted', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 12358
+1831.0 Holy metrics.aura {'what': 'remove', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 18447, 'amount1': 20}
+1831.0 Holy controller.order {'order_id': 1139, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'fired', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 1235829,
+1831.0 Holy controller.order {'order_id': 1139, 'kind': 'defensive', 'bot': 'Braevba', 'party': 5, 'target_guid': 116, 'target_entry': 0, 'spell': 642, 'spell_name': 'Divine Shield', 'state': 'landed', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 1235829
+1831.3 Arms controller.order {'order_id': 1140, 'kind': 'defensive', 'bot': 'Gelveinba', 'party': 5, 'target_guid': 117, 'target_entry': 0, 'spell': 118038, 'spell_name': 'Die by the Sword', 'state': 'issued', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell':
+1831.3 Arms controller.order {'order_id': 1140, 'kind': 'defensive', 'bot': 'Gelveinba', 'party': 5, 'target_guid': 117, 'target_entry': 0, 'spell': 118038, 'spell_name': 'Die by the Sword', 'state': 'accepted', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell
+1831.3 Arms controller.order {'order_id': 1140, 'kind': 'defensive', 'bot': 'Gelveinba', 'party': 5, 'target_guid': 117, 'target_entry': 0, 'spell': 118038, 'spell_name': 'Die by the Sword', 'state': 'fired', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell': 
+1831.3 Arms controller.order {'order_id': 1140, 'kind': 'defensive', 'bot': 'Gelveinba', 'party': 5, 'target_guid': 117, 'target_entry': 0, 'spell': 118038, 'spell_name': 'Die by the Sword', 'state': 'landed', 'reason': '', 'attempt': 0, 'replaces': 0, 'caster_guid': 1091, 'driver_spell':
+1831.5 Subt controller.defensive_hit {'member': 'Tethouba', 'party': 5, 'caster_guid': 1090, 'driver_spell': 1235829, 'projected_pct': 0.015690261498093605, 'lowest_pct': 61.086612701416016, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': False, 'none_why': '', 'orders': 1
+1831.5 Arms controller.defensive_hit {'member': 'Gelveinba', 'party': 5, 'caster_guid': 1090, 'driver_spell': 1235829, 'projected_pct': -15.50047492980957, 'lowest_pct': 28.315853118896484, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': True, 'none_why': '118038:not_ready
+1831.5 Holy controller.defensive_hit {'member': 'Braevba', 'party': 5, 'caster_guid': 1090, 'driver_spell': 1235829, 'projected_pct': -4.865506172180176, 'lowest_pct': 37.741722106933594, 'died': False, 'covered': False, 'own_standing': False, 'no_defensive': False, 'none_why': '', 'orders': 1, '
+1831.8 Bloo rotation.interrupt_outcome {'victim_entry': 244759, 'victim_guid': 1090, 'cast': 147674, 'spell': 1235829, 'result': 'interrupted', 'kick_spell': 47528}
+1831.8 Bloo ORD 1135 Winter's Shroud fired  {'target_guid': 1090}
+1831.8 Bloo ORD 1135 Winter's Shroud landed  {'target_guid': 1090}
+1831.8 Bloo rotation.interrupt {'what': 'kick', 'victim_entry': 244759, 'victim_guid': 1090, 'cast_id': 147674, 'spell': 1235829, 'rank': 0, 'remaining_ms': 2497, 'claim': 'claimed', 'assigned': True, 'own_victim': False}
+1831.9 Holy HIT 443 0.0
+1831.9 Bloo HIT 443 0.27
+1831.9 Elem HIT 443 0.47
+1831.9 Arms metrics.aura {'what': 'remove', 'spell': 1235829, 'caster': 'Fractured Shivercore', 'max_duration_ms': 20000, 'remaining_ms': 20000, 'amount1': 30}
+1831.9 Arms HIT 443 0.51
+1831.9 Subt HIT 443 0.41
+1831.9 Arms DEATH
+1831.9 Elem ORD 1141 Winter's Shroud issued  {'target_guid': 1091}
+1831.9 Elem ORD 1141 Winter's Shroud accepted  {'target_guid': 1091}
+1831.9 Subt controller.order {'order_id': 1138, 'kind': 'defensive', 'bot': 'Tethouba', 'party': 5, 'target_guid': 119, 'target_entry': 0, 'spell': 5277, 'spell_name': 'Evasion', 'state': 'refused', 'reason': 'cooldown', 'attempt': 0, 'replaces': 0, 'caster_guid': 1090, 'driver_spell': 12

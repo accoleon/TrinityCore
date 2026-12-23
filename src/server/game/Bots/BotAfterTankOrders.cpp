@@ -33,6 +33,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellHistory.h"
@@ -420,4 +421,22 @@ bool BotAfterTankOrders::Step(BotInstanceController& controller, Player* bot, Ru
         return false;
     bot->GetMotionMaster()->MovePoint(0, route[best][0], route[best][1], route[best][2], true);
     return order.Steps = true;
+}
+
+bool BotAfterTankOrders::StepToCorpse(BotInstanceController& controller, Player* bot, Run const& run)
+{
+    std::map<ObjectGuid, BotBattleResPlan::Approach> const& approaches = controller.BattleResLane().Own().Approaches;
+    auto const own = approaches.find(bot->GetGUID());
+    if (own == approaches.end() || !own->second.Walks || !BotPullChainOrders::PointClear(bot, run, own->second.X, own->second.Y, own->second.Z))
+        return false;
+    if (bot->IsNonMeleeSpellCast(false))
+        return true;
+    BotBattleResPlan::Approach const& to = own->second;
+    if (bot->GetExactDist2d(to.X, to.Y) <= 1.0f || (bot->isMoving() && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
+        && bot->movespline->FinalDestination().x == to.X && bot->movespline->FinalDestination().y == to.Y))
+        return true;
+    if (!BotAI::MayMoveBot(bot, MoveOwner::Run, "raise_walk"))
+        return false;
+    bot->GetMotionMaster()->MovePoint(0, to.X, to.Y, to.Z, true);
+    return true;
 }

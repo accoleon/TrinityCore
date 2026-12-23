@@ -1231,6 +1231,9 @@ public:
 
 private:
     void PlanBattleResOrders(BotInstanceController& controller, Map* map);
+    /// The raisers that walk to a corpse no raiser reaches (\a held: out of reach), one for each.
+    void PlanRaiseWalks(BotInstanceController& controller, Map* map, BotBattleResPlan::Snapshot const& snapshot,
+        std::vector<BotBattleResPlan::Held> const& held, std::map<ObjectGuid, BotBattleResRules::Death> const& deaths);
     void PlanDefensiveOrders(BotInstanceController& controller, Map* map);
     void PlanLustOrders(BotInstanceController& controller, Map* map);
 

@@ -916,6 +916,8 @@ public:
     /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:
     /// true with (\a x, \a y, \a z) moved to the leg's end, false when the straight line is as good.
     bool LegRoundGround(float& x, float& y, float& z) const;
+    /// How a way round lasting ground is planned: on the floor of the boss fight the bot is in (`BotEncounter::ArenaRule`), if it has one.
+    BotGroundWalk::Config FloorWay() const;
     /// What a walk to (\a x, \a y, \a z) in a dungeon does about the lasting ground its walked path meets next, in a fight or out of one:
     /// `Round` moves (\a x, \a y, \a z) to the leg's end, `Hold` keeps the member at the rim, `Cross` goes straight through while the
     /// escape lets it (`UpdateCombatHazardAvoidance`). Without it the escape and the walk lead the member out and in again every tick.

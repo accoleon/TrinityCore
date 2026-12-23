@@ -447,10 +447,12 @@ namespace BotPatrolRules
 
     /// Whether the wait for a patrol that reaches the planned fight ends: it walks away and is back only after \a needMs. On a
     /// \a keystone clock also once it turned away while the pull waited for it (its way back is never longer than then), or
-    /// when it is back no sooner than half of that.
-    constexpr bool WaitEnds(bool away, uint32 returnMs, uint32 needMs, bool waitedForIt, bool keystone)
+    /// when it is back no sooner than half of that. There a patrol out of reach (\a clear) that walks toward the fight and comes into its
+    /// reach only after that half is not waited for either: a wait until it has passed is as long as the time it leaves.
+    constexpr bool WaitEnds(bool away, bool clear, uint32 returnMs, uint32 needMs, bool waitedForIt, bool keystone)
     {
-        return away && (returnMs >= needMs || (keystone && (waitedForIt || returnMs >= needMs / 2)));
+        bool const half = keystone && returnMs >= needMs / 2;
+        return (away && (returnMs >= needMs || half || (keystone && waitedForIt))) || (clear && half);
     }
 }
 

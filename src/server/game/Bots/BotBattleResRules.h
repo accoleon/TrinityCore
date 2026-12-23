@@ -95,6 +95,38 @@ namespace BotBattleResRules
         return (castMs ? 3 : 0) + byRole;
     }
 
+    /// A raiser that is to walk until the corpse is in its reach, when no other one has it there.
+    struct Walk
+    {
+        Role Raiser = Role::Damage;
+        bool Attacked = false;          // a creature is on it
+        bool UnderWay = false;          // it walks already
+        float Yd = 0.0f;                // its way
+        float TankYd = 0.0f;            // from the way's end to the living tank (0: none lives)
+        float LowestPct = 100.0f;       // the lowest living member
+        float FightLeftSec = -1.0f;     // as `Death::FightLeftSec`
+    };
+    constexpr float WALK_MAX_YD = 45.0f;
+    constexpr float WALK_YD_S = 7.0f;
+    /// A walk not done within this is given up; one given up or turned back is asked again after the second.
+    constexpr uint32 WALK_MAX_MS = 12000;
+    constexpr uint32 WALK_AGAIN_MS = 15000;
+    /// The healer goes with everyone above the first and turns back below the second, and stays within its reach of the tank.
+    constexpr float WALK_HEALER_PCT = 65.0f;
+    constexpr float WALK_HEALER_BACK_PCT = 40.0f;
+    constexpr float WALK_HEALER_TANK_YD = 38.0f;
+
+    /// The tank never leaves the creatures it holds; the fight must outlast the way there and back.
+    constexpr bool WalksToCorpse(Walk const& w)
+    {
+        if (w.Raiser == Role::Tank || w.Attacked || w.Yd > WALK_MAX_YD)
+            return false;
+        if (w.FightLeftSec >= 0.0f && w.FightLeftSec < FIGHT_ENDS_SEC + (w.UnderWay ? 0.0f : 2.0f * w.Yd / WALK_YD_S))
+            return false;
+        return w.Raiser != Role::Healer
+            || (w.LowestPct >= (w.UnderWay ? WALK_HEALER_BACK_PCT : WALK_HEALER_PCT) && w.TankYd <= WALK_HEALER_TANK_YD);
+    }
+
     /// A cast order whose raiser casts no more and whose target has no request this long after it began was interrupted.
     constexpr uint32 INTERRUPTED_MS = 700;
     constexpr bool Interrupted(bool raiserCasts, bool requested, bool alive, uint32 sinceFiredMs)

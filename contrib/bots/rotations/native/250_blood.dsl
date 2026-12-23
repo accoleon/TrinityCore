@@ -116,7 +116,9 @@ when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10,
 # Marrowrends a minute while moving faster than 4 yards a second.
 when in_combat and victim_distance > 5 and knows(49998) and max_power(6) - power(6) < 400 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
 when in_combat and victim_distance > 5 and knows(206930) and (power(5) >= 2 or has_aura(433899)) and enemy_cluster_count(5, 7) >= 1 and ready(206930) and affordable(206930) -> cast 206930 enemy_cluster(5, 7)
-when in_combat and pull_gather == 1 and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
+# On creatures it has struck already the last charge of Blood Boil waits for the next pack, unless several follow: a pack that runs in while
+# both charges come back strikes the healer first.
+when in_combat and pull_gather == 1 and knows(50842) and (enemies_within(10) >= 3 or (enemies_within(10) >= 1 and charges(50842) >= 2)) and ready(50842) -> cast 50842
 
 # 7. Ranged opener: Death's Caress 195292, Death Coil 47541 (30 Runic Power) before it is learned.
 when victim and knows(195292) and target_distance > 8 and ready(195292) and affordable(195292) -> cast 195292 victim
@@ -142,8 +144,8 @@ when victim and knows(49998) and (max_power(6) - power(6) < 400 or (has_aura(433
 when victim and knows(206930) and power(5) >= 2 and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(316239) and not knows(206930) and ready(316239) and affordable(316239) -> cast 316239 victim
 
-# 14. Filler: Blood Boil, Heart Strike's last Rune, Death Strike.
-include _kits/aoe_combat.dsl 50842 10 1
+# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike.
+when in_combat and pull_gather != 1 and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 when victim and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
 

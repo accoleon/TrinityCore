@@ -39,6 +39,7 @@
 #include "GroupMgr.h"
 #include "InstanceScript.h"
 #include "Map.h"
+#include "PathGenerator.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
@@ -330,6 +331,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     std::vector<BotBattleResPlan::Held> held;
     std::vector<BotBattleResPlan::Order> orders = BotBattleResPlan::PlanBattleRes(snapshot, lane, config, held);
     lane.Commit(snapshot, std::move(orders));
+    PlanRaiseWalks(controller, map, snapshot, held, deaths);
 
     // One row per member and reason a need was held for, while the member stays dead.
     for (BotBattleResPlan::Held const& hold : held)
@@ -349,6 +351,133 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
             .UInt("charges", snapshot.Charges).UInt("in_flight", lane.InFlight(snapshot))
             .Int("dead_for_ms", BotOrder::Diff(now, hold.DiedMs)).UInt("dead", uint32(snapshot.Dead.size()))
             .UInt("hazard_spell", hazardSpells.count(hold.Target) ? hazardSpells[hold.Target] : 0).Emit();
+    }
+}
+
+void BotRotationMgr::PlanRaiseWalks(BotInstanceController& controller, Map* map, BotBattleResPlan::Snapshot const& snapshot,
+    std::vector<BotBattleResPlan::Held> const& held, std::map<ObjectGuid, BotBattleResRules::Death> const& deaths)
+{
+    using BotBattleResPlan::Approach;
+    constexpr uint32 LOOK_MS = 1000;
+    constexpr float REACH_SLACK_YD = 2.0f;
+    std::map<ObjectGuid, Approach>& approaches = controller.BattleResLane().Own().Approaches;
+    uint32 const now = snapshot.NowMs;
+    std::erase_if(approaches, [&](auto const& entry)
+    {
+        return std::none_of(held.begin(), held.end(), [&](BotBattleResPlan::Held const& hold)
+            { return hold.Why == BotOrder::Reason::Range && hold.Target == entry.second.Target && hold.DiedMs == entry.second.DiedMs; });
+    });
+    for (BotBattleResPlan::Held const& hold : held)
+    {
+        if (hold.Why != BotOrder::Reason::Range)
+            continue;
+        Player* const corpse = ObjectAccessor::GetPlayer(map, hold.Target);
+        Group* const group = sGroupMgr->GetGroupByGUID(hold.Party);
+        auto const death = deaths.find(hold.Target);
+        if (!corpse || !group || death == deaths.end())
+            continue;
+        Player const* tank = nullptr;
+        float lowestPct = 100.0f;
+        for (Player const* const member : MembersOn(group, map))
+            if (member->IsAlive())
+            {
+                lowestPct = std::min(lowestPct, member->GetHealthPct());
+                if (RoleOf(member) == BotOrder::MemberRole::Tank)
+                    tank = member;
+            }
+        // The one that walks already goes on; else the raiser asked first of those that can.
+        std::vector<BotBattleResPlan::Agent const*> agents;
+        for (BotBattleResPlan::Agent const& agent : snapshot.Agents)
+            if (agent.Party == hold.Party && agent.CanAct && agent.Spell && !agent.ReadyInMs
+                && !BotOrder::BusyForOtherKind(controller.OrderBoard(), agent.Bot, BotOrder::OrderKind::BattleRes))
+                agents.push_back(&agent);
+        auto const walks = [&](BotBattleResPlan::Agent const* agent)
+        {
+            auto const own = approaches.find(agent->Bot);
+            return own != approaches.end() && own->second.Walks && own->second.Target == hold.Target;
+        };
+        auto const ruleRole = [](BotOrder::MemberRole role)
+        {
+            return role == BotOrder::MemberRole::Tank ? BotBattleResRules::Role::Tank : role == BotOrder::MemberRole::Healer
+                ? BotBattleResRules::Role::Healer : BotBattleResRules::Role::Damage;
+        };
+        std::stable_sort(agents.begin(), agents.end(), [&](BotBattleResPlan::Agent const* a, BotBattleResPlan::Agent const* b)
+        {
+            if (walks(a) != walks(b))
+                return walks(a);
+            return BotBattleResRules::RaiserRank(ruleRole(a->Role), a->CastMs) < BotBattleResRules::RaiserRank(ruleRole(b->Role), b->CastMs);
+        });
+        for (BotBattleResPlan::Agent const* const agent : agents)
+        {
+            Player* const raiser = ObjectAccessor::GetPlayer(map, agent->Bot);
+            if (!raiser)
+                continue;
+            Approach& own = approaches[agent->Bot];
+            if (own.Target != hold.Target)
+            {
+                if (own.Walks)
+                    continue;
+                own = Approach();
+                own.Target = hold.Target;
+                own.DiedMs = hold.DiedMs;
+            }
+            bool const underWay = own.Walks;
+            if (!underWay && own.GivenUpMs && BotOrder::Diff(now, own.GivenUpMs) < int64(BotBattleResRules::WALK_AGAIN_MS))
+                continue;
+            if (!own.LookedMs || BotOrder::Diff(now, own.LookedMs) >= int64(LOOK_MS))
+            {
+                own.LookedMs = now;
+                own.Yd = BotBattleResRules::WALK_MAX_YD + 1.0f;
+                float const reachYd = ResurrectRange(raiser, true) - REACH_SLACK_YD;
+                PathGenerator path(raiser);
+                if (raiser->GetExactDist2d(corpse) <= reachYd + BotBattleResRules::WALK_MAX_YD
+                    && path.CalculatePath(corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ(), false)
+                    && !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_SHORTCUT)))
+                {
+                    constexpr float STEP_YD = 3.0f;
+                    float walked = 0.0f;
+                    bool found = false;
+                    Movement::PointsArray const& points = path.GetPath();
+                    for (std::size_t i = 1; i < points.size() && !found && walked <= BotBattleResRules::WALK_MAX_YD; ++i)
+                    {
+                        G3D::Vector3 const leg = points[i] - points[i - 1];
+                        uint32 const steps = std::max<uint32>(1, uint32(leg.length() / STEP_YD));
+                        for (uint32 k = 1; k <= steps && !found; ++k)
+                        {
+                            G3D::Vector3 const at = points[i - 1] + leg * (float(k) / float(steps));
+                            if (corpse->GetExactDist(at.x, at.y, at.z) > reachYd || !corpse->IsWithinLOS(at.x, at.y, at.z + raiser->GetCollisionHeight()))
+                                continue;
+                            found = true;
+                            own.X = at.x;
+                            own.Y = at.y;
+                            own.Z = at.z;
+                            own.Yd = walked + leg.length() * float(k) / float(steps);
+                        }
+                        walked += leg.length();
+                    }
+                }
+            }
+            BotBattleResRules::Walk walk;
+            walk.Raiser = ruleRole(agent->Role);
+            walk.Attacked = std::any_of(raiser->getAttackers().begin(), raiser->getAttackers().end(), [](Unit const* unit) { return unit->IsAlive(); });
+            walk.UnderWay = underWay;
+            walk.Yd = own.Yd;
+            walk.TankYd = tank ? tank->GetExactDist2d(own.X, own.Y) : 0.0f;
+            walk.LowestPct = lowestPct;
+            walk.FightLeftSec = death->second.FightLeftSec;
+            bool const spent = underWay && BotOrder::Diff(now, own.SinceMs) >= int64(BotBattleResRules::WALK_MAX_MS);
+            bool const goes = !spent && BotBattleResRules::WalksToCorpse(walk);
+            if (goes != underWay)
+            {
+                BotEvent("Group", "controller", "battle_res_walk").Bot(raiser).By("framework").Str("result", goes ? "begin" : spent ? "given_up" : "turned_back")
+                    .Str("target", hold.Name).Real("yd", walk.Yd).Real("tank_yd", walk.TankYd).Real("lowest_pct", walk.LowestPct)
+                    .Real("fight_left_s", walk.FightLeftSec).Bool("attacked", walk.Attacked).Real("x", own.X).Real("y", own.Y).Real("z", own.Z).Emit();
+                (goes ? own.SinceMs : own.GivenUpMs) = now;
+            }
+            own.Walks = goes;
+            if (goes)
+                break;
+        }
     }
 }
 

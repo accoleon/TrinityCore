@@ -73,6 +73,13 @@ namespace
         ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
         return !spec || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX;
     }
+
+    /// Whether an order of its own holds \a bot: the party's boon, a dungeon gate's spawn, a held creature or the walk past creatures
+    /// the party does not fight.
+    bool ErrandHolds(Player const* bot)
+    {
+        return BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot);
+    }
 }
 
 
@@ -109,6 +116,11 @@ void BotAI::UpdateSpacing(uint32 now)
 
     // A member beside the caster it brings into the stack, or on its walk to its ordered target, is not stepped aside from it.
     if (EscortsCaster(_targetOrder.Target) || _strikeWalking)
+        return;
+
+    // A member on an errand keeps its walk: the chained pull below would send it back to the wait point, once it is in combat on the
+    // last yards to a gate's spawn.
+    if (ErrandHolds(me))
         return;
 
     // A member waiting at a chained pull's stop point is not stepped aside from it.
@@ -554,8 +566,7 @@ void BotAI::UpdateInstanceParty()
     // A member using the party's boon at a gather's stand (`BotBoonOrders`) walks to it and casts its use in the fight;
     // the assist and the stand's posture wait until the cast ends. So does a member on its way to a dungeon gate's spawn, and
     // one on the party's walk past creatures it does not fight.
-    if (mechanic(MoveOwner::Boon, "BotBoonOrders", BotBoonOrders::HoldsBot(me) || BotGateOrders::HoldsBot(me) || BotHoldOrders::HoldsBot(me)
-        || BotPassageOrders::HoldsBot(me)))
+    if (mechanic(MoveOwner::Boon, "BotBoonOrders", ErrandHolds(me)))
     {
         StopAssistAttack();
         return;
