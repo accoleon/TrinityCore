@@ -386,29 +386,51 @@ namespace BotQuestDetail
         return transport && transport->GetMapIdForSpawning() >= 0 && mapId == uint32(transport->GetMapIdForSpawning());
     }
 
-    bool QuestNpcBesideBot(Player const* bot, BotGuideStep const& step)
+    bool QuestNpcBesideBot(Player* bot, BotGuideStep const& step)
     {
         constexpr float QUEST_NPC_BESIDE_YD = 30.0f;
         if (!step.QuestId || !step.HasCoordinate() || !step.HasMapId || (OnStepMap(bot, step.MapId)
             && bot->GetExactDist2d(step.WorldX, step.WorldY) <= BOT_NPC_SEARCH_RANGE))
             return false;
-        auto const beside = [bot](uint32 entry)
+        auto const npcBeside = [bot](uint32 entry) -> Creature*
         {
-            Creature const* const npc = bot->FindNearestCreature(entry, QUEST_NPC_BESIDE_YD);
-            return npc && npc->IsQuestGiver() && bot->CanSeeOrDetect(npc);
+            Creature* const npc = bot->FindNearestCreature(entry, QUEST_NPC_BESIDE_YD);
+            return npc && bot->CanSeeOrDetect(npc) ? npc : nullptr;
         };
-        if (step.Action == BotGuideAction::Accept)
+        auto const beside = [&npcBeside](uint32 entry)
         {
-            Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-            return quest && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && const_cast<Player*>(bot)->CanTakeQuest(quest, false)
-                && std::ranges::any_of(sBotGuideMgr->GetQuestStarters(step.QuestId), beside);
+            Creature const* const npc = npcBeside(entry);
+            return npc && npc->IsQuestGiver();
+        };
+        switch (step.Action)
+        {
+            case BotGuideAction::Accept:
+            {
+                Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+                return quest && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && bot->CanTakeQuest(quest, false)
+                    && std::ranges::any_of(sBotGuideMgr->GetQuestStarters(step.QuestId), beside);
+            }
+            case BotGuideAction::TurnIn:
+                if (bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE)
+                    for (auto const& [quest, ender] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+                        if (beside(ender))
+                            return true;
+                return false;
+            case BotGuideAction::Talk:
+            {
+                if (!step.NpcId || !step.GossipOptionId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+                    return false;
+                Creature* const npc = npcBeside(step.NpcId);
+                if (!npc || !npc->IsGossip())
+                    return false;
+                for (auto const& [_, item] : sObjectMgr->GetGossipMenuItemsMapBounds(bot->GetGossipMenuForSource(npc)))
+                    if (uint32(item.GossipOptionID) == uint32(step.GossipOptionId) && item.Conditions.Meets(bot, npc))
+                        return true;
+                return false;
+            }
+            default:
+                return false;
         }
-        if (step.Action != BotGuideAction::TurnIn || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_COMPLETE)
-            return false;
-        for (auto const& [quest, ender] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
-            if (beside(ender))
-                return true;
-        return false;
     }
 
     bool ArrivingOnMap(Player const* bot, uint32 mapId)
