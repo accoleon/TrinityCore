@@ -2653,12 +2653,13 @@ bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, 
 {
     // A pack carried to a boss closes at the boss, and a puller nothing attacks walks to its shelter by its own order.
     Position spot;
-    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat() || !BotShelterOrders::GatherSpot(tank, spot))
+    bool inTime = true;
+    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat() || !BotShelterOrders::GatherSpot(tank, spot, inTime))
         return false;
     bool const stands = run.Pull.WalkCollapseMs != 0;
     float const spotYd = tank->GetExactDist2d(spot);
     float const standYd = run.Pull.WalkRegroup ? GatherWait(run).GetExactDist2d(spot) : std::numeric_limits<float>::max();
-    BotShelterPlan::GatherSeek const seek = BotShelterPlan::SeekInGather(stands, spotYd, standYd);
+    BotShelterPlan::GatherSeek const seek = BotShelterPlan::SeekInGather(stands, spotYd, standYd, inTime);
     if (seek == BotShelterPlan::GatherSeek::GoesOn)
         return false;
     RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", "shelter").UInt("chain", run.Chain.ChainId)

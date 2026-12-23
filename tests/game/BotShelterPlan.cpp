@@ -830,13 +830,22 @@ TEST_CASE("BotShelterPlan: a fetch ends where the puller's pull reaches the crea
 TEST_CASE("BotShelterPlan: a gather under the seek is brought to the shelter", "[bots][shelter]")
 {
     // On its walk the puller leaves the rest and takes what it drew to its spot, 33 yd off; without a stand yet or with one elsewhere.
-    REQUIRE(SeekInGather(false, 33.0f, std::numeric_limits<float>::max()) == GatherSeek::ToShelter);
-    REQUIRE(SeekInGather(false, 33.0f, 60.0f) == GatherSeek::ToShelter);
+    REQUIRE(SeekInGather(false, 33.0f, std::numeric_limits<float>::max(), true) == GatherSeek::ToShelter);
+    REQUIRE(SeekInGather(false, 33.0f, 60.0f, true) == GatherSeek::ToShelter);
     // The stand is there: the walk goes on, and the pack closes on the puller at the spot.
-    REQUIRE(SeekInGather(false, 20.0f, 0.0f) == GatherSeek::GoesOn);
-    REQUIRE(SeekInGather(true, 1.5f, 0.0f) == GatherSeek::GoesOn);
+    REQUIRE(SeekInGather(false, 20.0f, 0.0f, true) == GatherSeek::GoesOn);
+    REQUIRE(SeekInGather(true, 1.5f, 0.0f, true) == GatherSeek::GoesOn);
     // A stand off the spot does not wait for the pack to close.
-    REQUIRE(SeekInGather(true, 43.0f, 43.0f) == GatherSeek::Ends);
+    REQUIRE(SeekInGather(true, 43.0f, 43.0f, true) == GatherSeek::Ends);
     // The end of the walk to the stand lies on the spot.
-    REQUIRE(SeekInGather(true, BotPullApproach::RegroupYd(true, 20.0f), 0.0f) == GatherSeek::GoesOn);
+    REQUIRE(SeekInGather(true, BotPullApproach::RegroupYd(true, 20.0f), 0.0f, true) == GatherSeek::GoesOn);
+    // The hazard is there before the puller: it goes on as it was.
+    REQUIRE(SeekInGather(false, 73.0f, 60.0f, false) == GatherSeek::GoesOn);
+    REQUIRE(SeekInGather(true, 43.0f, 43.0f, false) == GatherSeek::GoesOn);
+    REQUIRE(GatherInTime(5400, 5800));
+    REQUIRE(GatherInTime(9500, 7100));
+    REQUIRE_FALSE(GatherInTime(9100, 700));
+    // While it runs a spot close by is worth the walk.
+    REQUIRE(GatherInTime(2500, 0));
+    REQUIRE_FALSE(GatherInTime(8600, 0));
 }

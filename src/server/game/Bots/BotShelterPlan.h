@@ -236,11 +236,17 @@ namespace BotShelterPlan
     /// What the seek changes in the gather of a puller that has creatures on it. The members wait in the shelter: a puller that draws on, or
     /// closes its pack elsewhere, stands in the hazard alone, out of the healer's sight. While it walks (\a stands false) it leaves the
     /// creatures not drawn yet and brings the others to its shelter spot, unless its stand is there already (\a standYd from the stand to the
-    /// spot); at a stand off the spot (\a spotYd from it) the gather ends, and the fight moves into the shelter.
+    /// spot); at a stand off the spot (\a spotYd from it) the gather ends, and the fight moves into the shelter. A spot it cannot reach
+    /// in time (\a inTime, `GatherInTime`) changes nothing: the way there takes the pack through the hazard and past creatures not drawn yet.
     enum class GatherSeek : uint8 { GoesOn, ToShelter, Ends };
     constexpr float GATHER_SPOT_YD = 3.0f;
-    constexpr GatherSeek SeekInGather(bool stands, float spotYd, float standYd)
+    /// Whether a way of \a walkMs to the spot ends before the hazard (\a untilHazardMs, 0 while it runs), or a short part of it later.
+    constexpr uint32 GATHER_LATE_MS = 3000;
+    constexpr bool GatherInTime(uint32 walkMs, uint32 untilHazardMs) { return walkMs <= untilHazardMs + GATHER_LATE_MS; }
+    constexpr GatherSeek SeekInGather(bool stands, float spotYd, float standYd, bool inTime)
     {
+        if (!inTime)
+            return GatherSeek::GoesOn;
         if (stands)
             return spotYd > GATHER_SPOT_YD ? GatherSeek::Ends : GatherSeek::GoesOn;
         return standYd > GATHER_SPOT_YD ? GatherSeek::ToShelter : GatherSeek::GoesOn;

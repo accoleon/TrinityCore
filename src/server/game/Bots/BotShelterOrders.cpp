@@ -1159,7 +1159,7 @@ bool BotShelterOrders::TankSpot(Player* tank, float& x, float& y, float& z)
     return order && GoalOf(order->Shelter, x, y, z);
 }
 
-bool BotShelterOrders::GatherSpot(Player* tank, Position& spot)
+bool BotShelterOrders::GatherSpot(Player* tank, Position& spot, bool& inTime)
 {
     PartyRef const party(tank);
     BotShelterState state;
@@ -1170,6 +1170,7 @@ bool BotShelterOrders::GatherSpot(Player* tank, Position& spot)
         || !state.shelters[order->Shelter.Index].Opener.IsEmpty())
         return false;
     spot.Relocate(order->Shelter.X, order->Shelter.Y, order->Shelter.Z);
+    inTime = BotShelterPlan::GatherInTime(WalkMs(tank, tank->GetExactDist2d(spot)), state.msUntilWind);
     return true;
 }
 
