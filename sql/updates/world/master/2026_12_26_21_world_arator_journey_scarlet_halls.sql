@@ -40,12 +40,11 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, 
 (99402127, 237782, 2857, '0', 1186.00, 544.00, 12.99, 4.71, 45, 0, 0),
 (99402128, 237782, 2857, '0', 1192.00, 544.00, 12.99, 4.71, 45, 0, 0),
 (99402129, 237802, 2857, '0', 1203.00, 549.60, 12.99, 3.14, 45, 0, 0),
-(99402130, 237802, 2857, '0', 1212.00, 547.00, 13.26, 3.14, 45, 0, 0),
-(99402131, 237782, 2857, '0', 1222.00, 556.00, 13.19, 3.14, 45, 0, 0),
-(99402132, 237802, 2857, '0', 1222.00, 542.00, 13.23, 3.14, 45, 0, 0),
-(99402133, 237802, 2857, '0', 1230.00, 549.50, 12.99, 3.14, 45, 0, 0),
-(99402134, 237801, 2857, '0', 1240.00, 549.00, 12.99, 3.14, 45, 0, 0),
-(99402135, 238033, 2857, '0', 1299.00, 549.70, 12.99, 3.14, 60, 0, 0);
+(99402130, 237782, 2857, '0', 1222.00, 556.00, 13.19, 3.14, 45, 0, 0),
+(99402131, 237802, 2857, '0', 1222.00, 542.00, 13.23, 3.14, 45, 0, 0),
+(99402132, 237802, 2857, '0', 1236.00, 552.00, 12.99, 3.14, 45, 0, 0),
+(99402133, 237801, 2857, '0', 1244.00, 547.00, 12.99, 3.14, 45, 0, 0),
+(99402134, 238033, 2857, '0', 1299.00, 549.70, 12.99, 3.14, 60, 0, 0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 32 AND `SourceGroup` = 5 AND `SourceEntry` IN (241255, 241311);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `NegativeCondition`, `Comment`) VALUES
 (32, 5, 241255, 0, 47, 86841, 64, 0, 'Arator at Light''s Hope visible if Relics of Paladins Past is rewarded'),
@@ -135,7 +134,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (237802, 0, 3, 0, 0, 0, 100, 0, 7000, 10000, 18000, 24000, 11, 1239762, 0, 2, 0, 'Scarlet Cleric - In combat - Cast Subjugation'),
 (237802, 0, 4, 0, 2, 0, 100, 0, 0, 50, 12000, 15000, 11, 38209, 0, 1, 0, 'Scarlet Cleric - Below half health - Cast Heal on self'),
 (237782, 0, 2, 0, 0, 0, 100, 0, 0, 1000, 4000, 5000, 11, 194545, 0, 2, 0, 'Scarlet Mage - In combat - Cast Fireball'),
-(237782, 0, 3, 0, 0, 0, 100, 0, 6000, 9000, 15000, 20000, 11, 446789, 0, 2, 0, 'Scarlet Mage - In combat - Cast Flamestrike'),
+(237782, 0, 3, 0, 0, 0, 100, 0, 9000, 15000, 20000, 28000, 11, 446789, 0, 2, 0, 'Scarlet Mage - In combat - Cast Flamestrike'),
 (237772, 0, 0, 0, 0, 0, 100, 0, 4000, 7000, 12000, 16000, 11, 114184, 0, 2, 0, 'Scarlet Initiate - In combat - Cast Beatdown'),
 (237783, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 8000, 11000, 11, 1257723, 0, 2, 0, 'Instructor Meyer - In combat - Cast Brutal Swing'),
 (237783, 0, 1, 0, 0, 0, 100, 0, 7000, 10000, 14000, 18000, 11, 1257675, 0, 2, 0, 'Instructor Meyer - In combat - Cast Holy Nova'),
@@ -151,12 +150,12 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (86843, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979906, 0, 7, 0, 'Light Miswielded - On accepted - Create conversation');
 
 -- The dialogue. A line without a broadcast text is a pause.
-DELETE FROM `conversation_template` WHERE `Id` IN (979884, 979889, 984678, 979906, 982529, 982530, 982152, 982532, 982531, 982151, 982539, 982540, 991425);
-DELETE FROM `conversation_actors` WHERE `ConversationId` IN (979884, 979889, 984678, 979906, 982529, 982530, 982152, 982532, 982531, 982151, 982539, 982540, 991425);
-DELETE FROM `conversation_line_template` WHERE `Id` IN (79884, 79885, 79889, 84678, 84679, 84680, 84681, 84682, 84683, 84684, 84828, 84829, 84830, 85786, 84831, 84832, 79906, 82942, 79907, 82529, 82530, 82152, 79973, 82532, 82531, 82947, 82151, 79975, 82539, 82540, 91425, 82938);
+DELETE FROM `conversation_template` WHERE `Id` IN (979884, 979888, 984678, 979906, 982529, 982530, 982152, 982532, 982531, 982151, 982539, 982540, 991425);
+DELETE FROM `conversation_actors` WHERE `ConversationId` IN (979884, 979888, 984678, 979906, 982529, 982530, 982152, 982532, 982531, 982151, 982539, 982540, 991425);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (79884, 79885, 79888, 79889, 84678, 84679, 84680, 84681, 84682, 84683, 84684, 84828, 84829, 84830, 85786, 84831, 84832, 79906, 82942, 79907, 82529, 82530, 82152, 79973, 82532, 82531, 82947, 82151, 79975, 82539, 82540, 91425, 82938);
 INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`ScriptName`,`VerifiedBuild`) VALUES
 (979884,79884,0,0,'',0),
-(979889,79889,0,0,'',0),
+(979888,79888,0,0,'',0),
 (984678,84678,0,0,'',0),
 (979906,79906,0,0,'',0),
 (982529,82529,0,0,'',0),
@@ -171,6 +170,7 @@ INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`
 INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`ChatType`,`VerifiedBuild`) VALUES
 (79884,0,0,0,0,0),
 (79885,0,1,0,0,0),
+(79888,0,0,0,0,0),
 (79889,0,0,0,0,0),
 (84678,0,0,0,0,0),
 (84679,0,0,0,0,0),
@@ -204,7 +204,7 @@ INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`
 INSERT INTO `conversation_actors` (`ConversationId`,`ConversationActorId`,`ConversationActorGuid`,`Idx`,`CreatureId`,`CreatureDisplayInfoId`,`NoActorObject`,`ActivePlayerObject`,`VerifiedBuild`) VALUES
 (979884,0,0,0,241255,124777,0,0,0),
 (979884,0,0,1,237601,141282,0,0,0),
-(979889,0,0,0,237601,141282,0,0,0),
+(979888,0,0,0,237601,141282,0,0,0),
 (984678,0,0,0,241255,124777,0,0,0),
 (984678,0,0,1,237601,141282,0,0,0),
 (979906,0,0,0,241255,124777,0,0,0),
@@ -222,7 +222,7 @@ INSERT INTO `conversation_actors` (`ConversationId`,`ConversationActorId`,`Conve
 (991425,0,0,1,237601,141282,0,0,0);
 DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (459962, 459459, 459458, 459460);
 INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`,`ConversationID`,`UpdatePhaseShift`,`UpdateZoneAuras`) VALUES
-(459962,979889,0,0),
+(459962,979888,0,0),
 (459459,982152,0,0),
 (459458,982151,0,0),
 (459460,991425,0,0);

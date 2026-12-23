@@ -3558,7 +3558,7 @@ int32 BotQuestMgr::WalkOutPointRow(Player* bot, State& state, BotGuideStep const
 
 bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, float& y, float& z)
 {
-    // A `|walk` row's trip flies while the bot is farther than WALK_ROW_FLY_YD (horizontal) from the row's point and
+    // A `|walk` or `|notravel` row's trip flies while the bot is farther than WALK_ROW_FLY_YD (horizontal) from the row's point and
     // stands outdoors; the flight target is kept WALK_ROW_LAST_YD from the point, on the line toward the bot, so the
     // last stretch (and the arrival) is walked. A bot inside the radius, or under cover, walks all of it.
     constexpr float WALK_ROW_FLY_YD = 250.0f;
@@ -3566,7 +3566,7 @@ bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, flo
     if (!state.Route || state.Step >= state.Route->Steps.size())
         return false;
     BotGuideStep const& row = state.Route->Steps[state.Step];
-    if (!row.ForceWalk || !row.HasCoordinate() || !row.HasMapId || row.MapId != bot->GetMapId())
+    if ((!row.ForceWalk && !row.NoTravel) || !row.HasCoordinate() || !row.HasMapId || row.MapId != bot->GetMapId())
         return false;
     float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
     float const away = std::hypot(bx - row.WorldX, by - row.WorldY);
@@ -3650,8 +3650,8 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     }
 
     // A mounted bot with a flying capability takes the air leg - unless the step is
-    // `|notravel` (a goal inside a cave floor is walked in from its mouth).
-    // Or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
+    // `|notravel` (a goal inside a cave floor is walked in from its mouth)
+    // or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
     // on the roof above it) - except while the bot is far from the row's point and outdoors: that stretch is flown and
     // lands WALK_ROW_LAST_YD short of the point, so the arrival at the point is on foot (WalkRowFlyClamp).
     // The walk-in-first leg to such a row runs under a later step and may still fly.
@@ -3660,7 +3660,7 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     bool const rowNoTravel = current && RowNoTravel(bot, state, *current);
     bool const noTravel = current && (rowNoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
     float flyX = x, flyY = y, flyZ = z;
-    bool const farWalkRow = allowFly && current && current->ForceWalk && !rowNoTravel && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
+    bool const farWalkRow = allowFly && current && (current->ForceWalk || rowNoTravel) && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
     // A talk, accept or turn-in step's NPC: a trip to the step's point may land beside the NPC (TryFlyTo).
     BotFlightInteract interactNpc;
     if (current && !rowNoTravel && !current->ForceWalk)
