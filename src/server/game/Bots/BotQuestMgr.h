@@ -3151,7 +3151,17 @@ private:
     /// the Zygor `next` chain hand-off and the route leave, because both
     /// are "this is a different guide now" and their reset lists must not drift
     /// apart.
-    void EnterRoute(Player* bot, State& state, BotGuideRoute const* route);
+    /// \a catchUp starts the guide where the bot has got to in it (CatchUpRoute), else at its first step.
+    void EnterRoute(Player* bot, State& state, BotGuideRoute const* route, bool catchUp = true);
+    /// The step a bot starts a selected guide at, before any trip: \a route becomes the last guide of its chain the bot
+    /// has got into (RouteFrontier), and the step is the first open one past that point, or an earlier one it depends on -
+    /// a quest still in the log, the accept of a missing prerequisite, the way there. The route's size when nothing is
+    /// open; 0 for a guide the bot has not done a part of.
+    uint32 CatchUpRoute(Player* bot, State const& state, BotGuideRoute const*& route);
+    /// One past the last turn-in of \a route the bot has been rewarded for, up to which it has done at least half of
+    /// the guide's quests it can take and CATCH_UP_MIN_QUESTS of them; 0 when there is none.
+    static uint32 RouteFrontier(Player* bot, BotGuideRoute const& route, uint32& done, uint32& quests);
+    static bool CatchUpRowApplies(Player* bot, BotGuideStep const& step);
     /// A bot whose level changed since the last check and whose current route's level band no longer admits it
     /// (`BotGuideMgr::GuideFitsBot`) leaves the route (exit reason `reselect`) for the selection's level-appropriate
     /// guide, or parks when none fits. A bot above its band keeps the route when the band maximum is not an expansion

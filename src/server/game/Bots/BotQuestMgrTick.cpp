@@ -1010,16 +1010,21 @@ bool BotQuestMgr::TickPassOffMapRows(QuestTick& tick)
     // An off-map row whose quest the bot has already been rewarded for (the intro skip's Dalaran rows on map
     // 2731) is passed by the satisfied-step seek before a trip to its map is armed: the router cannot reach that map, and
     // the seek below runs only after the trip's first leg has already stopped the bot.
-    if (!state.RouteTravelActive && state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported())
-        if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
-            stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap) && RowWorkQuest(state.Route, state.Step)
-            && bot->IsQuestRewarded(RowWorkQuest(state.Route, state.Step)))
-            if (uint32 const skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
-            {
-                BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
-                    .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel").Emit();
-                SkipOffMapOnlyFalse(bot, state);
-            }
+    // The rows an `|only if` excludes can end on another such row, so the seek runs until it passes nothing.
+    for (uint32 round = 0; round < 8 && !state.RouteTravelActive && state.Route && state.Step < state.Route->Steps.size()
+        && !bot->IsBeingTeleported(); ++round)
+    {
+        uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+        uint32 const workQuest = RowWorkQuest(state.Route, state.Step);
+        if (stepMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, stepMap) || !workQuest || !bot->IsQuestRewarded(workQuest))
+            break;
+        uint32 const skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP);
+        if (!skipped)
+            break;
+        BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
+            .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel").Emit();
+        SkipOffMapOnlyFalse(bot, state);
+    }
 
     // A trip is never armed for a row the route will not work: a quest given up this pass, or a dungeon or raid
     // quest whose row lies in an instance the bot is not running.

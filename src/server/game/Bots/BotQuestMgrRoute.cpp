@@ -87,6 +87,9 @@ namespace
 
     // How long a fresh login waits for the map's own exit teleport to start before the cursor is judged.
     constexpr uint32 CORE_EXIT_WAIT_MS = 5000;
+    // The done quests of a guide that make it one the bot has got into, and how many guides of its chain are looked at.
+    constexpr uint32 CATCH_UP_MIN_QUESTS = 3;
+    constexpr uint32 CATCH_UP_CHAIN_GUIDES = 8;
 
     // The step jumps one route entry may take (a label cycle in a guide must not spin the cursor).
     constexpr uint32 MAX_ROUTE_JUMPS = 64;
@@ -449,6 +452,9 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         return;
     }
 
+    if (!resumed)
+        step = CatchUpRoute(bot, state, route);
+
     state.Route = route;
     state.Step = step;
     state.GivenUpQuests.clear();
@@ -669,7 +675,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
         LoadRouteHistory(bot, state);
     state.Started = true;
     state.Halted = false;
-    EnterRoute(bot, state, route);
+    EnterRoute(bot, state, route, /*catchUp*/ false);
     state.Step = at;
     state.EvWhy = "stage";
     SetOpenHint(bot->GetGUID().GetCounter(), "gm_stage", true);
@@ -760,7 +766,8 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // reselected a route from scratch, so start the new one at its first step
     // (and let the pre-filter seek the real frontier).
     BotGoal const goal = sBotMgr->GetBotGoal(bot);
-    if (cursor->Goal != goal)
+    // Goal none selects nothing: a cursor written under it still names the guide the bot was on before.
+    if (cursor->Goal != goal && !(cursor->Goal == BotGoal::None && (goal == BotGoal::Questing || goal == BotGoal::Leveling)))
     {
         GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "goal_changed").Str("recorded_goal", GetBotGoalName(cursor->Goal)).Str("goal", GetBotGoalName(goal)).Emit();
         return false;
@@ -1212,10 +1219,138 @@ bool BotQuestMgr::LeaveRouteOutOfBand(Player* bot, State& state, uint32 now)
     return true;
 }
 
-void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route)
+bool BotQuestMgr::CatchUpRowApplies(Player* bot, BotGuideStep const& step)
 {
+    if (step.HasOnly && !EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
+        return false;
+    if (!step.QuestId)
+        return true;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    return quest && bot->SatisfyQuestClass(quest, false) && bot->SatisfyQuestRace(quest, false);
+}
+
+uint32 BotQuestMgr::RouteFrontier(Player* bot, BotGuideRoute const& route, uint32& done, uint32& quests)
+{
+    done = quests = 0;
+    uint32 frontier = 0, seen = 0, seenDone = 0;
+    std::set<uint32> counted;
+    for (uint32 i = 0; i < route.Steps.size(); ++i)
+    {
+        BotGuideStep const& step = route.Steps[i];
+        if (step.Action != BotGuideAction::TurnIn || !step.QuestId || !CatchUpRowApplies(bot, step))
+            continue;
+        bool const rewarded = bot->IsQuestRewarded(step.QuestId);
+        if (counted.insert(step.QuestId).second)
+        {
+            ++seen;
+            seenDone += rewarded ? 1 : 0;
+        }
+        if (rewarded && seenDone >= CATCH_UP_MIN_QUESTS && seenDone * 2 >= seen)
+        {
+            frontier = i + 1;
+            done = seenDone;
+            quests = seen;
+        }
+    }
+    return frontier;
+}
+
+uint32 BotQuestMgr::CatchUpRoute(Player* bot, State const& state, BotGuideRoute const*& route)
+{
+    BotGoal const goal = sBotMgr->GetBotGoal(bot);
+    if (!route || route->Key == BotGuideMgr::CHROMIE_TIME_GUIDE_KEY || (goal != BotGoal::Questing && goal != BotGoal::Leveling))
+        return 0;
+
+    // The last guide of the chain the bot got into: the quests it left open in the guides before it are behind it.
+    BotGuideRoute const* const from = route;
+    uint32 done = 0, quests = 0;
+    uint32 frontier = RouteFrontier(bot, *route, done, quests);
+    std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
+    auto const listed = [](std::vector<std::string> const& keys, std::string const& key) { return std::ranges::find(keys, key) != keys.end(); };
+    uint8 const faction = sBotGuideMgr->FactionOf(bot);
+    std::set<std::string> visited{ route->Key };
+    BotGuideRoute const* next = route;
+    for (uint32 n = 0; n < CATCH_UP_CHAIN_GUIDES; ++n)
+    {
+        next = sBotGuideMgr->GetNextRouteRaw(next->Key, faction);
+        if (!next || next->Source != from->Source || next->Key == BotGuideMgr::CHROMIE_TIME_GUIDE_KEY || !visited.insert(next->Key).second)
+            break;
+        if (listed(state.FinishedRoutes, next->Key) || listed(state.RefusedRoutes, next->Key) || listed(deadly, next->Key)
+            || !sBotGuideMgr->GuideFitsBot(next->Key, bot->GetClass(), bot->GetLevel()))
+            continue;
+        uint32 nextDone = 0, nextQuests = 0;
+        if (uint32 const reached = RouteFrontier(bot, *next, nextDone, nextQuests))
+        {
+            route = next;
+            frontier = reached;
+            done = nextDone;
+            quests = nextQuests;
+        }
+    }
+    if (!frontier)
+        return 0;
+
+    std::vector<BotGuideStep> const& steps = route->Steps;
+    uint32 const size = uint32(steps.size());
+    auto const open = [&](uint32 i)
+    {
+        return steps[i].QuestId && CatchUpRowApplies(bot, steps[i]) && !IsStepSatisfied(bot, steps[i], steps[i].QuestId);
+    };
+    auto const acceptRow = [&](uint32 questId)
+    {
+        for (uint32 i = 0; i < size; ++i)
+            if (steps[i].QuestId == questId && steps[i].Action == BotGuideAction::Accept && open(i))
+                return i;
+        return size;
+    };
+
+    // The first row to do from there on. An accept the bot is refused goes back to the row that takes the quest it waits
+    // for; with no such row the guide cannot give it and it is passed. A quest refused for the level alone is waited for.
+    char const* why = "frontier";
+    uint32 target = size;
+    for (uint32 i = frontier; i < size && target == size; ++i)
+    {
+        if (!open(i))
+            continue;
+        target = i;
+        std::set<uint32> asked;
+        while (target < size && steps[target].Action == BotGuideAction::Accept)
+        {
+            Quest const* const quest = sObjectMgr->GetQuestTemplate(steps[target].QuestId);
+            if (bot->CanTakeQuest(quest, false) || !bot->SatisfyQuestLevel(quest, false))
+                break;
+            uint32 const prereq = GetBlockingPrerequisite(bot, quest, route, target);
+            target = prereq && asked.insert(prereq).second ? acceptRow(prereq) : size;
+            why = "prerequisite";
+        }
+        if (target == size)
+            why = "frontier";
+    }
+
+    // A quest still in the log is finished first.
+    for (uint32 i = 0; i < std::min(frontier, target); ++i)
+        if (steps[i].Action != BotGuideAction::Accept && bot->FindQuestSlot(steps[i].QuestId) < MAX_QUEST_LOG_SIZE && open(i))
+        {
+            target = i;
+            why = "quest_in_log";
+        }
+
+    // The rows without a quest just before it are the way there: a bot on another map keeps them.
+    if (target < size)
+        if (uint32 const map = StepTargetMap(route, target); map != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, map))
+            while (target > 0 && !steps[target - 1].QuestId && CatchUpRowApplies(bot, steps[target - 1]))
+                --target;
+
+    BotEvent("Guide", "cursor", "fast_forward").Bot(bot).Str("kind", "caught_up").Str("from", from->Key).Str("guide", route->Key)
+        .UInt("frontier", frontier).UInt("step", target).UInt("zygor_step", target < size ? steps[target].Order : 0u).UInt("steps", size)
+        .UInt("quest", target < size ? steps[target].QuestId : 0u).UInt("done", done).UInt("quests", quests).Str("why", why).Emit();
+    return target;
+}
+
+void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route, bool catchUp /*= true*/)
+{
+    state.Step = catchUp ? CatchUpRoute(bot, state, route) : 0;
     state.Route = route;
-    state.Step = 0;
     state.PendingJump = nullptr;     // jumps belong to the guide they were chosen in
     state.PendingJumpRoute = nullptr;
     state.JumpGuide.clear();
@@ -1228,7 +1363,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.PrereqRewound.clear();
     ClearTravelPlan(state);
     {
-        uint32 const firstMap = StepTargetMap(route, 0);
+        uint32 const firstMap = StepTargetMap(route, state.Step);
         state.RouteTravelActive = firstMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, firstMap);
     }
     state.RouteTravelLogMs = 0;
