@@ -1,5 +1,6 @@
 -- Creatures of the rift that a quest's progress bar and the quest after it count: hostile, scaled like the other
 -- creatures of their content tuning, and spawned at their map points. Without a spawn neither quest can be completed.
+-- The one creature of the cave is the target of every player on its quest, so it is back within a minute.
 
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (237658, 237681, 237684, 241639);
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 4283, `DamageModifier` = 0.1, `StaticFlags1` = 268435456 WHERE `Entry` IN (237658, 237681, 237684, 241639) AND `DifficultyID` = 0;
@@ -24,7 +25,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `spawnDifficulties`, `pos
 (99910412, 237684, 2694, 15355, '0', -632.913, -1328.08, 698.214, 4.016, 300, 15, 1),
 (99910413, 237684, 2694, 15355, '0', -552.146, -1343.23, 695.739, 4.016, 300, 15, 1),
 (99910414, 241639, 2694, 15355, '0', -441.092, -1176.62, 696.441, 4.016, 300, 0, 0),
-(99910415, 237658, 2694, 15355, '0', -363.349, -1337.75, 671.076, 0.785443, 300, 0, 0);
+(99910415, 237658, 2694, 15355, '0', -363.349, -1337.75, 671.076, 0.785443, 60, 0, 0);
 
 -- The quest object lies on the floor of the cave under this map point, beside the creature, not on the ground above.
 UPDATE `gameobject` SET `position_x` = -360.981, `position_y` = -1357.92, `position_z` = 670.985, `orientation` = 1.59676, `rotation0` = 0, `rotation1` = 0, `rotation2` = -0.716225, `rotation3` = -0.697869 WHERE `guid` = 99475537;
