@@ -1020,6 +1020,9 @@ public:
     /// The abilities on the bot's party's timeline that hit two or more members other than its tanks for \a pct percent of their
     /// maximum health (`BotTimeline::PartyHits`).
     std::vector<BotTimeline::PartyHit> PartyHits(Player* bot, float pct) const;
+    /// The share of the damage on the bot's party's timeline within \a withinMs, its tanks' left out, that is not physical
+    /// (`BotTimeline::MagicShare`); 1 with none.
+    float PartyMagicShare(Player* bot, uint32 withinMs) const;
     /// A party healer other than \a bot is alive on its map and online.
     bool HasOtherPartyHealer(Player* bot) const;
     /// A group cooldown is claimed for this window, or a party healer still has the first call at it. \a spell is the

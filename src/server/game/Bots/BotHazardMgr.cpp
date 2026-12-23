@@ -1876,10 +1876,57 @@ bool BotHazard::PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>
     return PathMeetsStrikeAt(bot, path, bot->GetSpeed(MOVE_RUN));
 }
 
-bool BotHazard::ChargeMeetsStrike(Player* bot, float x, float y)
+bool BotHazard::ChargeLeavesInTime(std::vector<EscapeShape> const& shapes, ChargeWay const& way)
+{
+    constexpr uint32 Angles = 48;
+    float const chargeSec = std::hypot(way.LandX - way.FromX, way.LandY - way.FromY) / std::max(way.ChargeSpeed, 1.0f);
+    float const landedYd = std::hypot(way.LandX - way.VictimX, way.LandY - way.VictimY);
+    for (float const rangeYd : { std::min(landedYd, way.VictimReachYd), way.VictimReachYd })
+        for (uint32 i = 0; i < Angles; ++i)
+        {
+            float const angle = float(i) * 2.0f * float(M_PI) / float(Angles);
+            float const x = way.VictimX + std::cos(angle) * rangeYd;
+            float const y = way.VictimY + std::sin(angle) * rangeYd;
+            float const walkYd = std::hypot(x - way.LandX, y - way.LandY);
+            float const outSec = chargeSec + (walkYd + way.ExtraWalkYd) / std::max(way.RunSpeed, 1.0f) + CHARGE_LEAVE_REACT_SEC;
+            if (std::none_of(shapes.begin(), shapes.end(), [&](EscapeShape const& shape)
+                {
+                    if (shape.Frontal || shape.HalfWidth > 0.0f)
+                        return false;
+                    if (std::hypot(x - shape.X, y - shape.Y) <= shape.Radius + COMBAT_SPOT_CLEARANCE)
+                        return true;
+                    if (shape.StrikesInSec < 0.0f || outSec <= shape.StrikesInSec)
+                        return false;
+                    // It strikes while the bot is on its way: that way must not pass through it.
+                    float const share = walkYd > 0.01f ? std::clamp(((shape.X - way.LandX) * (x - way.LandX) + (shape.Y - way.LandY) * (y - way.LandY))
+                        / (walkYd * walkYd), 0.0f, 1.0f) : 0.0f;
+                    return std::hypot(way.LandX + (x - way.LandX) * share - shape.X, way.LandY + (y - way.LandY) * share - shape.Y)
+                        <= shape.Radius + COMBAT_TRIGGER_MARGIN;
+                }))
+                return true;
+        }
+    return false;
+}
+
+bool BotHazard::ChargeMeetsStrike(Player* bot, float x, float y, Unit const* victim)
 {
     constexpr float ChargeSpeedYd = 25.0f;
-    return PathMeetsStrikeAt(bot, { { bot->GetPositionX(), bot->GetPositionY() }, { x, y } }, ChargeSpeedYd);
+    // The spots the bot may walk out to lie this far inside its melee reach, so it still hits from them.
+    constexpr float ReachSlackYd = 0.5f;
+    if (!PathMeetsStrikeAt(bot, { { bot->GetPositionX(), bot->GetPositionY() }, { x, y } }, ChargeSpeedYd))
+        return false;
+    if (!victim || bot->IsWithinMeleeRange(victim))
+        return true;
+    std::vector<EscapeShape> shapes;
+    for (Hazard const& hazard : CollectShared(bot, SEARCH_RANGE))
+        if (!hazard.Moving)
+        {
+            shapes.push_back(ShapeOf(bot, hazard));
+            if (hazard.HasPoint && hazard.StrikesAtMs)
+                shapes.back().StrikesInSec = float(std::max<int64>(hazard.StrikesAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
+        }
+    return !ChargeLeavesInTime(shapes, { bot->GetPositionX(), bot->GetPositionY(), x, y, ChargeSpeedYd, bot->GetSpeed(MOVE_RUN),
+        victim->GetPositionX(), victim->GetPositionY(), bot->GetMeleeRange(victim) - ReachSlackYd, bot->GetCombatReach() });
 }
 
 bool BotHazard::MoveEndsAtSpot(bool hasEnd, float endX, float endY, float spotX, float spotY, float arrivedYd)

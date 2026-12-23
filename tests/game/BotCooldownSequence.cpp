@@ -1123,3 +1123,148 @@ TEST_CASE("Replay: every bellow after the first has a raid cooldown or the membe
         CHECK(UncoveredTurns(pull, false) != std::vector<uint32>{});
     }
 }
+
+namespace
+{
+    /// Which raid cooldown each window of a Nalorakk pull gets: the plan is made at the pull and as each cast begins, over the casts
+    /// of the next cycle and, with \a every, over the later turns until the boss dies \a killMs after the pull.
+    struct NalorakkPull
+    {
+        uint32 KillMs = 0;
+        bool Mauls = false;         // Echoing Maul has a `raid_cooldown` line
+        bool Struck = true;         // a Maul counts on three of the five members, else on all
+        bool Every = false;         // the script declares its cycle
+        float Maul = 670000.0f;     // one hit on a marked member
+        float Onslaught = 750000.0f;
+        float MeanMax = 1245000.0f;
+        float HealPerSec = 75000.0f;
+    };
+
+    /// The window's landing after the pull, in seconds -> the cooldowns cast for it.
+    std::map<uint32, std::vector<uint32>> DealNalorakk(NalorakkPull const& pull)
+    {
+        constexpr uint32 Pull = 1000000, Cycle = 65000, AuraMastery = 31821, RallyingCry = 97462;
+        struct Cast { uint32 DueMs; uint32 StartMs; uint32 EndMs; bool Maul; };
+        std::vector<Cast> casts;
+        for (uint32 cycle = 0; cycle < 6; ++cycle)
+            for (Cast const& cast : { Cast{ 5000, 9000, 10000, true }, Cast{ 13000, 20000, 24000, false }, Cast{ 30000, 34000, 35000, true }, Cast{ 38000, 45000, 49000, false } })
+                if (!cast.Maul || pull.Mauls)
+                    casts.push_back({ Pull + cycle * Cycle + cast.DueMs, Pull + cycle * Cycle + cast.StartMs, Pull + cycle * Cycle + cast.EndMs, cast.Maul });
+        std::map<uint32, uint32> readyMs = { { AuraMastery, 0 }, { RallyingCry, 0 } };
+        std::map<uint32, std::vector<uint32>> dealt;
+        std::vector<BotCooldownPlan::PlanRow> rows;
+        uint32 const firstMs = casts.front().StartMs;
+        for (uint32 now = Pull + 100; now < Pull + pull.KillMs; now += 100)
+        {
+            if (now == Pull + 100 || std::any_of(casts.begin(), casts.end(), [&](Cast const& cast) { return cast.DueMs + 100 == now; }))
+            {
+                // The boss loses its health evenly; its death is projected once 15 s are watched.
+                uint32 const leftMs = now < Pull + 15000 ? 3 * Cycle : Pull + pull.KillMs - now;
+                std::vector<BotCooldownPlan::UpcomingWindow> windows;
+                for (Cast const& cast : casts)
+                {
+                    bool const pending = cast.DueMs > now && cast.DueMs <= now + Cycle;
+                    bool const running = cast.DueMs <= now && cast.StartMs > now && std::any_of(rows.begin(), rows.end(), [&](BotCooldownPlan::PlanRow const& row) { return row.WindowKey == cast.StartMs; });
+                    if (dealt.count((cast.StartMs - Pull) / 1000) || (!pending && !running && (!pull.Every || cast.DueMs <= now + Cycle)))
+                        continue;
+                    BotCooldownPlan::UpcomingWindow window;
+                    window.Key = cast.StartMs;
+                    window.Party = Raid;
+                    window.Caster = Guid(500);
+                    window.StartMs = cast.StartMs;
+                    window.EndMs = cast.EndMs;
+                    window.Weight = cast.Maul ? pull.Maul : pull.Onslaught;
+                    window.Struck = cast.Maul && pull.Struck ? 0.6f : 1.0f;
+                    window.DamageMs = cast.Maul ? 0 : 2000;
+                    window.Expected = !pending && !running;
+                    window.PastEnd = window.Expected && cast.EndMs > now + leftMs;
+                    if (window.PastEnd && BotCooldownPlan::TurnChance(cast.EndMs - now, leftMs) <= 0.0f)
+                        continue;
+                    windows.push_back(window);
+                }
+                bool const met = firstMs <= now || std::none_of(windows.begin(), windows.end(), [&](BotCooldownPlan::UpcomingWindow const& window) { return window.StartMs == firstMs; });
+                BotCooldownPlan::OwnGuard guard;
+                guard.Cover = 0.2f;
+                guard.HealPerSec = 0.1f * pull.MeanMax;
+                BotCooldownPlan::ProjectWindows(windows, now < Pull + 9000 ? 0.92f * pull.MeanMax : 0.8f * pull.MeanMax, pull.MeanMax, pull.HealPerSec, now, met, 0.95f, 0.6f, guard);
+                auto const ready = [&](uint32 spell) { return readyMs[spell] > now ? readyMs[spell] - now : 0; };
+                BotCooldownPlan::Agent paladin = Healer(1, "Paladin", AuraMastery, 180000, ready(AuraMastery));
+                BotCooldownPlan::Agent warrior = Healer(2, "Warrior", RallyingCry, 180000, ready(RallyingCry));
+                warrior.Healer = false;
+                warrior.Cooldowns.front().EffectMs = 10000;
+                rows = BotCooldownPlan::PlanSequence(windows, { paladin, warrior }, now, Lead);
+            }
+            for (BotCooldownPlan::PlanRow const& row : rows)
+                if (row.StartMs <= now + Lead && now < row.StartMs + BotCooldownPlan::ServeLateMs && readyMs[row.Spell] <= now)
+                {
+                    dealt[(row.StartMs - Pull) / 1000].push_back(row.Spell);
+                    readyMs[row.Spell] = now + 180000;
+                }
+        }
+        return dealt;
+    }
+
+    uint32 MaulsServed(std::map<uint32, std::vector<uint32>> const& dealt)
+    {
+        return uint32(std::count_if(dealt.begin(), dealt.end(), [](auto const& window) { return window.first % 65 == 9 || window.first % 65 == 34; }));
+    }
+}
+
+TEST_CASE("Replay: Nalorakk's Echoing Mauls and Overwhelming Onslaughts share a party's raid cooldowns by projected danger", "[botcooldownplan]")
+{
+    for (uint32 const killMs : { 175000u, 190700u, 174900u, 243000u, 300000u })
+        for (float const key : { 1.0f, 1.46f })
+        {
+            NalorakkPull pull{ .KillMs = killMs, .Mauls = true, .Every = true };
+            pull.Maul *= key;
+            pull.Onslaught *= key;
+            auto const dealt = DealNalorakk(pull);
+            CAPTURE(killMs, key);
+            // The first Onslaught meets a party a Maul has just struck. Every cooldown falls on an Onslaught.
+            CHECK(dealt.count(20) == 1);
+            CHECK(MaulsServed(dealt) == 0);
+            CHECK(dealt.size() >= 2);
+        }
+}
+
+TEST_CASE("A window that strikes three of five members lowers the party's mean health by their share", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 4000, 500.0f), Window(2, 15000, 500.0f) };
+    windows[0].Struck = 0.6f;
+    BotCooldownPlan::ProjectWindows(windows, 1000.0f, 1000.0f, 0.0f, Now, true, 0.95f, 0.6f);
+    CHECK(windows[0].Projected == 1000.0f);
+    CHECK(windows[1].Projected == 700.0f);
+}
+
+TEST_CASE("A cooldown against magic alone is not ordered into physical damage", "[botcooldownplan]")
+{
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane lane(board, state);
+    BotCooldownPlan::Agent knight = Healer(1, "Knight", 51052, 240000);
+    knight.Healer = false;
+    knight.Cooldowns.front().Deadly = true;
+    knight.Cooldowns.front().MagicOnly = true;
+    BotCooldownPlan::Window window;
+    window.Key = 1;
+    window.Party = Raid;
+    window.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+    window.StartMs = Now;
+    window.EndMs = Now + 3000;
+    auto const ordered = [&](float magicShare, bool magicOnly)
+    {
+        window.MagicShare = magicShare;
+        knight.Cooldowns.front().MagicOnly = magicOnly;
+        BotCooldownPlan::Snapshot const snapshot{ Now, { Raid }, { knight }, { window } };
+        std::vector<std::pair<ObjectGuid, uint64>> none;
+        std::vector<BotCooldownPlan::Order> const orders = BotCooldownPlan::PlanCooldowns(snapshot, lane, BotCooldownPlan::Config{}, none);
+        CHECK(orders.empty() == !none.empty());
+        lane.Commit(snapshot, {}, none);
+        return !orders.empty();
+    };
+    CHECK_FALSE(ordered(0.0f, true));
+    CHECK(lane.OpenOnlyPhysical(Raid));
+    CHECK(ordered(0.7f, true));
+    CHECK_FALSE(lane.OpenOnlyPhysical(Raid));
+    CHECK(ordered(0.0f, false));
+}

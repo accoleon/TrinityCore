@@ -89,6 +89,26 @@ namespace
         return recovery ? recovery : BOT_COOLDOWN_DEFAULT_RECOVERY_MS;
     }
 
+    /// Whether a group cooldown protects from magic alone: every damage aura of its protection leaves physical damage as it is.
+    bool ProtectsFromMagicOnly(uint32 spell)
+    {
+        // The aura its area gives the members inside.
+        constexpr uint32 AntiMagicZone = 51052, AntiMagicZoneAura = 145629;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell == AntiMagicZone ? AntiMagicZoneAura : BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
+        if (!info)
+            return false;
+        bool magic = false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if ((effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
+                || effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY))
+            {
+                if (effect.MiscValue & SPELL_SCHOOL_MASK_NORMAL)
+                    return false;
+                magic = true;
+            }
+        return magic;
+    }
+
     BotCooldownPlan::Reason CooldownOrderRefusal(Player* bot, uint32 spell)
     {
         using Reason = BotCooldownPlan::Reason;
@@ -162,6 +182,7 @@ namespace
         float Unreduced = 0.0f;         // its damage before any member's passing reductions
         uint32 HitSpell = 0;            // the cast whose hits deal it
         uint32 HitsMs = 0;              // how long they land, from LandMs
+        uint32 EveryMs = 0;             // the cast comes back this long after DueMs (`ScriptedCastTimeline::UpcomingCast::Every`); 0: not declared
     };
 
     /// The damage of one cast of \a spell by \a boss on \a member as its spell data gives it: its hit and the hits its periodic
@@ -205,6 +226,19 @@ namespace
             }
         std::optional<std::size_t> const chosen = BotCooldownPlan::HitMember(members);
         return chosen ? players[*chosen] : anchor;
+    }
+
+    /// The living members of \a anchor's party on its map.
+    uint32 LivingMembers(Player* anchor)
+    {
+        Group const* const group = anchor->GetGroup();
+        if (!group)
+            return 1;
+        uint32 alive = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsAlive() && member->GetMap() == anchor->GetMap())
+                ++alive;
+        return alive;
     }
 
     /// Whether a spell reflection turns \a hit back at its caster: the test of the core's `Spell` constructor.
@@ -321,8 +355,44 @@ namespace
                 uint32(std::max<int64>(0, BotCooldownPlan::Diff(upcoming.LandMs, now)))) : cast.DamageShare, cast.Hits);
             upcoming.Window.Weight = std::max(1.0f, upcoming.Unreduced
                 * WindowTakenShare(weigher, boss, upcoming.HitSpell, upcoming.LandMs, upcoming.HitsMs, now));
+            upcoming.EveryMs = uint32(std::max<int64>(cast.Every.count(), 0));
+            // A cast at some random members leaves the others as they are.
+            if (cast.Kind == ScriptedCastTimeline::Target::Random && cast.Unit.IsEmpty())
+                upcoming.Window.Struck = std::min(1.0f, float(std::max<uint32>(cast.Targets, 1)) / float(std::max<uint32>(LivingMembers(anchor), 1)));
             windows.push_back(upcoming);
         }
+    }
+
+    /// One later turn of a raid damage window, not scheduled yet: the window, its span and when its event is due.
+    struct LaterTurn
+    {
+        BotCooldownPlan::UpcomingWindow Window;
+        BotCooldownBoard::UpcomingSpan Span;
+    };
+
+    /// The later turns of \a event while its boss lives (\a leftMs from \a now; `BotCooldownPlan::ExpectedRepeats`): of every pending window
+    /// of a cast whose script declares how often it comes back, else of the last window at the repeat read from its due times.
+    std::vector<LaterTurn> LaterTurnsOf(BotCooldownBoard::WindowEvent const& event, uint32 leftMs, uint32 now, bool slack)
+    {
+        std::vector<LaterTurn> out;
+        auto const add = [&](BotCooldownPlan::UpcomingWindow const& window, BotCooldownBoard::UpcomingSpan const& span, uint32 everyMs)
+        {
+            for (BotCooldownPlan::UpcomingWindow const& turn : BotCooldownPlan::ExpectedRepeats(window, everyMs, leftMs, now, slack))
+            {
+                uint32 const later = turn.StartMs - window.StartMs;
+                LaterTurn next{ turn, span };
+                next.Span.StartMs += later;
+                next.Span.EndMs += later;
+                next.Span.DueMs += later;
+                next.Span.LandMs += later;
+                out.push_back(next);
+            }
+        };
+        if (!event.DeclaredEveryMs)
+            add(event.Last, event.LastSpan, event.Repeat.EveryMs);
+        for (auto const& [window, span] : event.Pending)
+            add(window, span, event.DeclaredEveryMs);
+        return out;
     }
 
     /// The bursts of throws at random members that \a boss declares (`ScriptedCastTimeline`: two or more casts of one spell at
@@ -786,6 +856,13 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                             return std::abs(BotCooldownPlan::Diff(span.first, open.StartMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
                         }))
                         continue;
+                    // A cast at some members only is answered before it lands, by a planned order: open, its hit has fallen.
+                    if (auto const events = cooldowns.WindowEvents.find(groupGuid); events != cooldowns.WindowEvents.end()
+                        && std::any_of(events->second.begin(), events->second.end(), [&](std::pair<uint64 const, BotCooldownBoard::WindowEvent> const& event)
+                        {
+                            return event.second.Boss == open.Boss && event.second.Last.DriverSpell == open.CastSpell && event.second.Last.Struck < 1.0f;
+                        }))
+                        continue;
                     BotCooldownPlan::Window window;
                     window.Key = (uint64(open.CastMs) << 24) | (open.CastSpell & 0xFFFFFF);
                     window.Party = groupGuid;
@@ -823,6 +900,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         window.StartMs = strike.LandMs;
                         window.EndMs = strike.EndMs;
                         window.Strike = true;
+                        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(strike.Spell, map->GetDifficultyID());
+                        window.MagicShare = hit && hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL ? 0.0f : 1.0f;
                         snapshot.Windows.push_back(window);
                         struck = true;
                     }
@@ -887,6 +966,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 window.StartMs = since->second;
                 window.EndMs = cooldowns.DeadlyLastMs[groupGuid] + BOT_COOLDOWN_DEADLY_HOLD_MS;
                 window.Overwhelmed = pressure && BotCooldownPlan::Overwhelmed(*pressure);
+                window.MagicShare = anchor ? PartyMagicShare(anchor, sBotTimeline->HorizonMs()) : 1.0f;
                 snapshot.Windows.push_back(window);
             }
             uint32 readyCooldowns = 0;
@@ -912,6 +992,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         cooldown.Spell = row.Spell;
                         cooldown.Raid = row.Raid;
                         cooldown.Deadly = row.Deadly;
+                        cooldown.MagicOnly = ProtectsFromMagicOnly(row.Spell);
                         cooldown.RecoveryMs = RecoveryMsOf(info, member);
                         cooldown.EffectMs = EffectMsOf(info);
                         cooldown.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
@@ -989,13 +1070,19 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 .Int("eta_ms", BotCooldownPlan::Diff(hit.LandMs, now)).Emit();
         }
         auto& windowEvents = cooldowns.WindowEvents[party];
+        std::set<uint64> pending;
         for (Upcoming const& seen : upcoming)
         {
             BotCooldownBoard::WindowEvent& event = windowEvents[seen.Window.Key];
+            if (pending.insert(seen.Window.Key).second)
+                event.Pending.clear();
             BotCooldownPlan::NoteEventDue(event.Repeat, seen.DueMs, now, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
             event.Last = seen.Window;
             event.LastSpan = { seen.Window.StartMs, seen.Window.EndMs, seen.Window.Weight, false, seen.DueMs, seen.LandMs,
                 seen.Window.DriverSpell, seen.Caster, seen.Unreduced, seen.HitSpell, seen.HitsMs };
+            event.DeclaredEveryMs = seen.EveryMs;
+            if (seen.EveryMs)
+                event.Pending.emplace_back(event.Last, event.LastSpan);
             if (event.Boss != seen.Caster)
             {
                 event.Boss = seen.Caster;
@@ -1024,31 +1111,27 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             uint32 const left = BotCooldownPlan::FightLeftMs(boss->GetHealth(),
                 event.BossHealth > boss->GetHealth() ? event.BossHealth - boss->GetHealth() : 0,
                 uint32(std::max<int64>(0, BotCooldownPlan::Diff(now, event.SinceMs))), BOT_COOLDOWN_FIGHT_SETTLE_MS);
-            return left || !event.Repeat.EveryMs ? left
-                : uint32(std::max<int64>(0, BotCooldownPlan::Diff(event.Last.EndMs, now))) + BOT_COOLDOWN_PLAN_UNKNOWN_TURNS * event.Repeat.EveryMs;
+            uint32 const every = event.DeclaredEveryMs ? event.DeclaredEveryMs : event.Repeat.EveryMs;
+            return left || !every ? left
+                : uint32(std::max<int64>(0, BotCooldownPlan::Diff(event.Last.EndMs, now)))
+                    + BOT_COOLDOWN_PLAN_UNKNOWN_TURNS * every / uint32(std::max<std::size_t>(event.Pending.size(), 1));
         };
         auto& turns = cooldowns.RaidTurns[party];
         turns.clear();
         for (auto const& [eventKey, event] : windowEvents)
         {
             Creature const* const boss = map->GetCreature(event.Boss);
-            if (!boss || !boss->IsAlive())
+            // A window that strikes some of the members only is no turn of the whole party.
+            if (!boss || !boss->IsAlive() || event.Last.Struck < 1.0f)
                 continue;
-            if (BotCooldownPlan::After(event.LastSpan.LandMs, now))
+            if (event.Pending.empty() && BotCooldownPlan::After(event.LastSpan.LandMs, now))
                 turns.push_back(event.LastSpan);
-            uint32 turn = 0;
-            for (BotCooldownPlan::UpcomingWindow const& next : BotCooldownPlan::ExpectedRepeats(event.Last, event.Repeat.EveryMs, leftMsOf(event, boss), now))
-            {
-                ++turn;
-                if (!BotCooldownPlan::After(next.StartMs, now))
-                    continue;
-                BotCooldownBoard::UpcomingSpan span = event.LastSpan;
-                span.StartMs = next.StartMs;
-                span.EndMs = next.EndMs;
-                span.DueMs += turn * event.Repeat.EveryMs;
-                span.LandMs += turn * event.Repeat.EveryMs;
-                turns.push_back(span);
-            }
+            for (auto const& [window, span] : event.Pending)
+                if (BotCooldownPlan::After(span.LandMs, now))
+                    turns.push_back(span);
+            for (LaterTurn const& next : LaterTurnsOf(event, leftMsOf(event, boss), now, false))
+                if (BotCooldownPlan::After(next.Span.StartMs, now))
+                    turns.push_back(next.Span);
         }
         // The boss schedules an event's next turn as its cast begins: the turn being cast is still to land, and the members' own
         // defensives planned for it are not free for the next one.
@@ -1219,7 +1302,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 {
                     return seen.Window.Key == window.Key && seen.Window.StartMs == window.StartMs;
                 });
-                if (source != upcoming.end())
+                if (source != upcoming.end() && window.Struck >= 1.0f)
                     spans.push_back({ window.StartMs, window.EndMs, window.Weight, window.Fresh, source->DueMs, source->LandMs,
                         window.DriverSpell, source->Caster, source->Unreduced, source->HitSpell, source->HitsMs });
                 if (window.Fresh)
@@ -1278,6 +1361,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     {
                         windows.push_back({ key, party, entry.Row.Caster, entry.Row.DriverSpell, entry.Row.StartMs, entry.Row.EndMs, entry.Row.Weight });
                         windows.back().DamageMs = entry.Row.DamageMs;
+                        windows.back().Struck = entry.Row.Struck;
                         // The row holds the damage known when it was planned: a turn that landed since may have shown more, and the
                         // later turns are weighed with that.
                         if (auto const event = windowEvents.find(entry.SourceKey); event != windowEvents.end())
@@ -1314,14 +1398,12 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     Creature const* const boss = map->GetCreature(event.Boss);
                     if (!boss || !boss->IsAlive())
                         continue;
-                    uint32 due = event.Repeat.DueMs;
-                    for (BotCooldownPlan::UpcomingWindow& turn : BotCooldownPlan::ExpectedRepeats(event.Last, event.Repeat.EveryMs, leftMsOf(event, boss), now, true))
+                    for (LaterTurn& turn : LaterTurnsOf(event, leftMsOf(event, boss), now, true))
                     {
-                        due += event.Repeat.EveryMs;
-                        if (!BotCooldownPlan::After(turn.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS))
+                        if (!BotCooldownPlan::After(turn.Window.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS))
                             continue;
-                        turn.Key = eventKey ^ (uint64(due / 1000) << 40);
-                        windows.push_back(turn);
+                        turn.Window.Key = eventKey ^ (uint64(turn.Span.DueMs / 1000) << 40);
+                        windows.push_back(turn.Window);
                     }
                 }
             // Each window's party health is projected from now: the damage already on the members, the earlier windows', the healing
@@ -1826,7 +1908,8 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
         bool noCandidate = false;
         if (board.OpenWindow(party, noCandidate))
         {
-            if (noCandidate)
+            // A cooldown against magic alone is not the bot's own answer to physical damage either.
+            if (noCandidate && !(spell && board.OpenOnlyPhysical(party) && ProtectsFromMagicOnly(spell)))
                 return std::nullopt;
             return true;
         }
@@ -2036,6 +2119,9 @@ int32 BotRotationMgr::RaidDamageMs(Player* bot) const
     int64 next = -1;
     for (Upcoming const& upcoming : windows)
     {
+        // Raid damage lands on the whole party.
+        if (upcoming.Window.Struck < 1.0f)
+            continue;
         // No damage lands before the cast ends, wherever the window begins.
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(upcoming.Window.DriverSpell, bot->GetMap()->GetDifficultyID());
         uint32 const castEnd = upcoming.DueMs + (info ? uint32(std::max<int32>(int32(info->CalcCastTime()), 0)) : 0);

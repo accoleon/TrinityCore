@@ -997,7 +997,7 @@ private:
         std::string Why;
         bool Chase = false;
         bool Urgent = false;
-        /// The `WalkAbilities` rows (indices) ready when the walk started.
+        /// The `WalkAbilities` rows (indices) ready when the walk started, and the gap closers ready once it led to the victim.
         std::vector<uint8> Ready;
         /// The rows cast during the walk (or in the second before it started).
         std::vector<uint8> Used;

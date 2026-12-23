@@ -1068,3 +1068,60 @@ TEST_CASE("Escape: a walk through the area of a cast about to end comes after ev
     float const share = std::min(1.0f, 7.0f * 0.35f / yd);
     CHECK(std::hypot(waits.Safe.front().X * share - 9.0f, waits.Safe.front().Y * share) >= 8.0f);
 }
+
+TEST_CASE("Hazards: a charge lands in a strike when the bot walks out beside its victim in time", "[bothazard]")
+{
+    // Nalorakk throws the party back as Forceful Slam (6 yd) begins on the spot it stood on: where he and the slam are in
+    // recorded pulls, and where each throw ends. The charge lands at his edge, inside the slam.
+    struct Throw { float BossX, BossY, SlamX, SlamY, FromX, FromY; };
+    Throw const recorded[] = {
+        { 5009.0f, -4846.6f, 5000.2f, -4841.4f, 4992.5f, -4837.6f },
+        { 5002.9f, -4843.0f, 4993.5f, -4837.4f, 4986.2f, -4833.1f },
+        { 5002.9f, -4843.0f, 4993.5f, -4837.4f, 4985.5f, -4832.8f },
+        { 4996.0f, -4840.4f, 4985.8f, -4836.5f, 4977.9f, -4833.1f },
+        { 4989.2f, -4837.8f, 4978.6f, -4833.8f, 4969.9f, -4830.5f },
+        { 5006.0f, -4845.7f, 4995.8f, -4841.6f, 4987.2f, -4838.1f },
+        { 5006.0f, -4845.7f, 4995.5f, -4845.8f, 4986.9f, -4846.5f },
+        { 4998.6f, -4846.5f, 4987.8f, -4847.6f, 4978.5f, -4848.5f },
+        { 4991.6f, -4848.4f, 4981.1f, -4851.4f, 4972.9f, -4853.7f },
+        { 4989.5f, -4846.2f, 4983.0f, -4837.5f, 4977.5f, -4830.0f },
+        { 4989.5f, -4846.2f, 4983.1f, -4837.5f, 4978.4f, -4830.2f },
+        { 5009.6f, -4846.9f, 4999.7f, -4844.4f, 4991.5f, -4842.1f },
+        { 5009.6f, -4846.9f, 4999.1f, -4843.0f, 4991.2f, -4839.8f },
+        { 5009.6f, -4846.9f, 4999.6f, -4842.8f, 4991.0f, -4839.2f },
+        { 4995.6f, -4843.8f, 4984.7f, -4843.4f, 4976.1f, -4842.8f } };
+    constexpr float BodyYd = 8.07f, OwnYd = 1.5f, ReachYd = 10.4f;
+    for (Throw const& at : recorded)
+    {
+        float const away = std::hypot(at.FromX - at.BossX, at.FromY - at.BossY);
+        BotHazard::ChargeWay way{ .FromX = at.FromX, .FromY = at.FromY };
+        way.LandX = at.BossX + (at.FromX - at.BossX) * BodyYd / away;
+        way.LandY = at.BossY + (at.FromY - at.BossY) * BodyYd / away;
+        way.VictimX = at.BossX;
+        way.VictimY = at.BossY;
+        way.VictimReachYd = ReachYd;
+        way.ExtraWalkYd = OwnYd;
+        auto const leaves = [&](float strikesInSec, std::vector<BotHazard::EscapeShape> others = {})
+        {
+            others.push_back({ .X = at.SlamX, .Y = at.SlamY, .Radius = 6.0f + OwnYd, .StrikesInSec = strikesInSec });
+            return BotHazard::ChargeLeavesInTime(others, way);
+        };
+        // The member is on the ground 3.9 s before the slam. With little time left it waits.
+        CHECK(leaves(3.9f));
+        CHECK_FALSE(leaves(1.5f));
+        // An area that covers all of the victim's reach leaves no way out, whether it lasts or strikes.
+        CHECK_FALSE(leaves(3.9f, { { .X = at.BossX, .Y = at.BossY, .Radius = 20.0f } }));
+        CHECK_FALSE(leaves(3.9f, { { .X = at.BossX, .Y = at.BossY, .Radius = 20.0f, .StrikesInSec = 3.9f } }));
+    }
+}
+
+TEST_CASE("Hazards: a charge's way out does not pass through the next strike", "[bothazard]")
+{
+    BotHazard::ChargeWay way{ .FromX = -20.0f, .LandX = -2.0f, .VictimReachYd = 4.0f };
+    // A strike on the near side of a small victim: out on its far side.
+    std::vector<BotHazard::EscapeShape> shapes = { { .X = -5.0f, .Y = 0.0f, .Radius = 5.0f, .StrikesInSec = 4.0f } };
+    CHECK(BotHazard::ChargeLeavesInTime(shapes, way));
+    // Another one covers the way there and strikes before the bot is through.
+    shapes.push_back({ .X = 0.0f, .Y = 0.0f, .Radius = 1.0f, .StrikesInSec = 0.5f });
+    CHECK_FALSE(BotHazard::ChargeLeavesInTime(shapes, way));
+}

@@ -173,6 +173,19 @@ namespace BotCooldownPlan
         return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
     }
 
+    bool Lane::OpenOnlyPhysical(ObjectGuid party) const
+    {
+        bool open = false;
+        for (Window const& window : _state.Windows)
+            if (window.Party == party)
+            {
+                if (window.MagicShare >= MagicEnough)
+                    return false;
+                open = true;
+            }
+        return open;
+    }
+
     bool Lane::OpenWindow(ObjectGuid party, bool& noCandidate) const
     {
         bool open = false;
@@ -331,7 +344,7 @@ namespace BotCooldownPlan
                 for (Cooldown const& cooldown : agent.Cooldowns)
                 {
                     bool const fits = window->Kind == WindowKind::RaidCooldown ? cooldown.Raid : cooldown.Deadly;
-                    if (!fits || cooldown.ReadyInMs || (cooldown.Reserved && !window->Strike))
+                    if (!fits || !Protects(cooldown, *window) || cooldown.ReadyInMs || (cooldown.Reserved && !window->Strike))
                         continue;
                     if (!best || (cooldown.Held != best->Held ? best->Held : cooldown.RecoveryMs < best->RecoveryMs))
                         best = &cooldown;
@@ -526,7 +539,7 @@ namespace BotCooldownPlan
             window->Fresh = !met && window == order.front() && !window->Expected && meanMax > 0.0f && health >= fullShare * meanMax
                 && window->Weight * (1.0f - std::clamp(guard.Cover, 0.0f, 1.0f)) < health + std::max(0.0f, guard.Absorb) + healed;
             window->Need = window->Weight >= heavyShare * window->Projected ? 2 : 1;
-            health = std::max(0.0f, health - window->Weight);
+            health = std::max(0.0f, health - window->Weight * std::clamp(window->Struck, 0.0f, 1.0f));
         }
     }
 
@@ -651,6 +664,7 @@ namespace BotCooldownPlan
             row.EffectMs = cooldown.EffectMs;
             row.DamageMs = window.DamageMs;
             row.Cover = window.Cover;
+            row.Struck = window.Struck;
             uses.push_back({ row.Bot, row.Spell, fireMs, latestOf(window) });
             addRow(row.Bot);
             taken.push_back(row.WindowKey);

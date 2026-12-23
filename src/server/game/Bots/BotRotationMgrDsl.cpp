@@ -917,7 +917,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
             }
             // Nor one that has the bot in an area as it strikes, however short the way (a kick that charges from melee reach).
-            if (!orderedGrave && BotHazard::ChargeMeetsStrike(bot, landX, landY))
+            if (!orderedGrave && BotHazard::ChargeMeetsStrike(bot, landX, landY, sBotLfgMgr->IsPartyTank(bot) ? nullptr : castTarget))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 26u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_strike")

@@ -316,6 +316,9 @@ public:
     };
     static std::vector<PartyHit> PartyHits(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs);
 
+    /// The share of the damage \a list has for the members other than \a tanks within \a withinMs that is not physical; 1 when it has none.
+    static float MagicShare(List const& list, std::vector<ObjectGuid> const& tanks, uint32 withinMs, uint32 nowMs);
+
     /// Claims on \a member (all of the party's when empty), stale ones dropped.
     std::vector<ExternalClaim> ClaimsFor(ObjectGuid party, uint64 mapKey, ObjectGuid member, uint32 nowMs) const;
     /// False when a claim of that (caster, spell, target) already stands; a member's own defensives stand beside each other.

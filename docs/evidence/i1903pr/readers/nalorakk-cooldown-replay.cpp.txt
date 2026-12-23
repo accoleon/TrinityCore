@@ -1,0 +1,24 @@
+TEST_CASE("Nalorakk table", "[.nalorakktable]")
+{
+    auto const print = [](char const* name, NalorakkPull pull)
+    {
+        std::string line;
+        for (auto const& [at, spells] : DealNalorakk(pull))
+        {
+            line += "  " + std::string(at % 65 == 9 || at % 65 == 34 ? "Maul@" : "Onslaught@") + std::to_string(at) + ":";
+            for (uint32 const spell : spells)
+                line += spell == 31821 ? " Aura Mastery" : " Rallying Cry";
+        }
+        printf("%-46s%s\n", name, line.c_str());
+    };
+    for (float const key : { 1.0f, 1.46f })
+        for (uint32 const kill : { 175000u, 190700u, 243000u })
+        {
+            printf("== kill at %.1f s, a Maul's hit %.0f, an Onslaught's three hits %.0f\n", kill / 1000.0, 670000.0 * key, 750000.0 * key);
+            NalorakkPull pull{ .KillMs = kill }; pull.Maul *= key; pull.Onslaught *= key;
+            print("before (Onslaught line, next cycle only)", pull);
+            pull.Every = true; print("Onslaught line, whole fight", pull);
+            pull.Every = false; pull.Mauls = true; pull.Struck = false; print("Maul line alone, no other change", pull);
+            pull.Every = pull.Struck = true; print("after (Maul line, whole fight, members struck)", pull);
+        }
+}

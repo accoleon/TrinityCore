@@ -541,6 +541,13 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     _walkMaxLeftYd = std::max(_walkMaxLeftYd, walkLeft);
     if (chase)
         _walkMaxChaseYd = std::max(_walkMaxChaseYd, yd);
+    // A walk that began as one to a point turns into one to the victim: the gap closers ready now were ready on it.
+    if (chase && _fightWalk.Active)
+        for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
+            if (WalkAbilities[i].Kind == WalkAbilityKind::TargetCharge && yd >= WalkAbilities[i].MinYd
+                && std::find(_fightWalk.Ready.begin(), _fightWalk.Ready.end(), i) == _fightWalk.Ready.end()
+                && WalkAbilityApplies(me, WalkAbilities[i], tank, chase, urgent, true, false, false) && WalkAbilityReady(me, WalkAbilities[i]))
+                _fightWalk.Ready.push_back(i);
     if (me->HasUnitState(UNIT_STATE_CASTING))
     {
         NoteWalkGate("casting");
@@ -747,7 +754,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 : comes ? "comes_to_stand"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
-                : BotHazard::ChargeMeetsStrike(me, landX, landY) ? "strike"
+                : BotHazard::ChargeMeetsStrike(me, landX, landY, tank ? nullptr : target) ? "strike"
                 : BotHazard::LandsInCastArea(me, landX, landY) ? "landing_hazard"
                 : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled" : nullptr;
             if (refusedCharge)

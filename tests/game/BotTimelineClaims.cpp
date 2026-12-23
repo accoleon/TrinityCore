@@ -321,3 +321,32 @@ TEST_CASE("BotHealProjectMath: the time to leave an announced impact", "[BotTime
     CHECK(BotHealProjectMath::CircleLeaveMs(8.0f, 7.5f, 7.0f) == 0);
     CHECK(BotHealProjectMath::CircleLeaveMs(3.0f, 7.5f, 0.0f) == 0);
 }
+
+TEST_CASE("Timeline: the share of the party's coming damage that is not physical", "[bottimeline]")
+{
+    constexpr uint32 Now = 50000;
+    BotTimeline::List list;
+    list.BuiltMs = Now;
+    auto const hit = [&](uint64 member, uint32 spell, uint32 school, uint32 atMs, float damage)
+    {
+        BotTimeline::Entry entry;
+        entry.SpellId = spell;
+        entry.SchoolMask = school;
+        BotTimeline::Target target;
+        target.Member = Guid(member);
+        target.HitDamage = target.TotalUnreduced = damage;
+        target.ImpactMs = atMs;
+        entry.Targets.push_back(target);
+        list.Entries.push_back(entry);
+    };
+    CHECK(BotTimeline::MagicShare(list, {}, 6000, Now) == 1.0f);
+    hit(2, 1297793, 1, 1000, 300.0f);
+    CHECK(BotTimeline::MagicShare(list, {}, 6000, Now) == 0.0f);
+    hit(2, 1242887, 8, 2000, 700.0f);
+    CHECK(std::fabs(BotTimeline::MagicShare(list, {}, 6000, Now) - 0.7f) < 0.001f);
+    // The tank's own damage and what lands later do not count; a swing is physical whatever its mask says.
+    hit(1, 1242887, 8, 1000, 9000.0f);
+    hit(2, 1242887, 8, 9000, 9000.0f);
+    hit(2, 0, 127, 1000, 400.0f);
+    CHECK(std::fabs(BotTimeline::MagicShare(list, { Guid(1) }, 6000, Now) - 0.5f) < 0.001f);
+}

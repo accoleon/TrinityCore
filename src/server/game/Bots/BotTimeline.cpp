@@ -341,6 +341,26 @@ std::vector<BotTimeline::PartyHit> BotTimeline::PartyHits(List const& list, floa
     return hits;
 }
 
+float BotTimeline::MagicShare(List const& list, std::vector<ObjectGuid> const& tanks, uint32 withinMs, uint32 nowMs)
+{
+    int32 const age = int32(nowMs - list.BuiltMs);
+    float all = 0.0f, magic = 0.0f;
+    for (Entry const& entry : list.Entries)
+        for (Target const& target : entry.Targets)
+        {
+            if (std::find(tanks.begin(), tanks.end(), target.Member) != tanks.end())
+                continue;
+            int32 const landMs = target.OnAura ? 0 : int32(target.HitDamage > 0.0f ? target.ImpactMs : target.TickStartMs) - age;
+            if (landMs > int32(withinMs) || (!target.OnAura && landMs + int32(target.DurationMs) < 0))
+                continue;
+            float const damage = target.TotalUnreduced / float(std::max<uint32>(1, target.SplitOver));
+            all += damage;
+            if (entry.SpellId && entry.SchoolMask != SPELL_SCHOOL_MASK_NORMAL)
+                magic += damage;
+        }
+    return all > 0.0f ? magic / all : 1.0f;
+}
+
 int32 BotTimeline::PartyHitMs(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs)
 {
     int32 next = -1;

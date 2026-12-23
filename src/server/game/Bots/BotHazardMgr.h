@@ -381,8 +381,10 @@ namespace BotHazard
     /// Whether \a bot's way along \a path in a dungeon fight ends up in an announced strike at a point as it lands.
     bool PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path);
 
-    /// The same for a charge of \a bot to (x, y), however short: also one to a target in melee reach.
-    bool ChargeMeetsStrike(Player* bot, float x, float y);
+    /// The same for a charge of \a bot to (x, y), however short: also one to a target in melee reach. With a \a victim out of the bot's
+    /// melee reach a charge that lands in a strike still to come meets none when the bot can walk out of it beside the victim
+    /// before it lands (`ChargeLeavesInTime`).
+    bool ChargeMeetsStrike(Player* bot, float x, float y, Unit const* victim = nullptr);
 
     /// Whether the move a bot is on carries out its escape to (spotX, spotY): the move's end (or the walk's target behind it) lies
     /// within \a arrivedYd of the spot. Another mover's walk has its own end. One that waits for its launch has none yet
@@ -462,6 +464,30 @@ namespace BotHazard
     /// The shape of \a hazard for \a bot, in the distance metric `Worst` measures: the radius grown by both combat reaches (a
     /// front arc's and a point's by the bot's own); a moving effect is the line it covers in MOVING_PATH_HORIZON_MS.
     EscapeShape ShapeOf(Player const* bot, Hazard const& hazard);
+
+    /// A charge from outside its victim's reach to a point beside it.
+    struct ChargeWay
+    {
+        float FromX = 0.0f;
+        float FromY = 0.0f;
+        float LandX = 0.0f;
+        float LandY = 0.0f;
+        float ChargeSpeed = 25.0f;      // yd/s
+        float RunSpeed = 7.0f;
+        float VictimX = 0.0f;
+        float VictimY = 0.0f;
+        float VictimReachYd = 0.0f;     // the melee reach, from the victim's centre
+        float ExtraWalkYd = 0.0f;       // added to the walk out: how far off the point the charge may really land
+    };
+
+    /// The time a charging bot needs beside the charge and the walk: its next decision after it lands, and the landing time's slack.
+    constexpr float CHARGE_LEAVE_REACT_SEC = 0.8f;
+
+    /// Whether a charge may land in the strikes among \a shapes (`StrikesInSec`): some spot in the victim's reach lies outside
+    /// every one of them and of the round areas that last, COMBAT_SPOT_CLEARANCE off, and the walk there from the landing
+    /// ends before the first strike the bot lands in or walks through. The bot fights on the way out; the walk round the
+    /// circles keeps it out of reach until it ends. False where there is no such spot: the bot waits for the strike then.
+    TC_GAME_API bool ChargeLeavesInTime(std::vector<EscapeShape> const& shapes, ChargeWay const& way);
 
     /// The least-bad weight of a still creature's reach (a `bot_hazard_creature_reach` row): a whole shape, so a spot inside
     /// two reaches ranks after one inside a single reach or area.

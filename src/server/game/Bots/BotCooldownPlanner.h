@@ -63,6 +63,7 @@ namespace BotCooldownPlan
         uint32 StartMs = 0;
         uint32 EndMs = 0;               // a group-deadly window: the last time the count was reached plus the hold
         bool Strike = false;            // a hit on the whole party (`PartyStrike`): it is answered before a projection, out of the reserve too
+        float MagicShare = 1.0f;        // the share of its damage that is not physical (1: not known)
         bool Overwhelmed = false;       // the party dies through the group cooldown it has: a further one answers the window
         ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`): the first choice when it can act
     };
@@ -76,9 +77,16 @@ namespace BotCooldownPlan
         uint32 EffectMs = 0;            // how long its effect lasts on the party
         bool Raid = false;              // a row of the spell reads `raid_cooldown_window`
         bool Deadly = false;            // a row of the spell reads `deadly_count`
+        bool MagicOnly = false;         // its protection takes nothing from physical damage (Anti-Magic Zone)
         bool Reserved = false;          // left for later in the fight (`KeptInReserve`): only a `Strike` takes it
         bool Held = false;              // the sequence plan holds it for a later window: another ready one goes first
     };
+
+    /// A cooldown that protects from magic alone answers a window with this share of magic damage at the least.
+    constexpr float MagicEnough = 0.5f;
+
+    /// Whether \a cooldown protects from the damage of \a window.
+    inline bool Protects(Cooldown const& cooldown, Window const& window) { return !cooldown.MagicOnly || window.MagicShare >= MagicEnough; }
 
     /// One member that may be ordered.
     struct Agent
@@ -149,6 +157,8 @@ namespace BotCooldownPlan
         bool Planned(ObjectGuid party) const;
         /// Whether \a party has a window open at the last plan, and whether every one of them found no candidate.
         bool OpenWindow(ObjectGuid party, bool& noCandidate) const;
+        /// Whether \a party has a window open and none of them deals the magic damage that a cooldown against magic alone answers.
+        bool OpenOnlyPhysical(ObjectGuid party) const;
         /// Whether \a party's window \a key has an order that is open or was fired (landed or missed: the cooldown is spent).
         bool WindowServed(ObjectGuid party, uint64 key, bool overwhelmed = false) const;
         /// Whether a group cooldown of \a party is open or still running its effect at \a nowMs (an open order, or one
@@ -182,6 +192,7 @@ namespace BotCooldownPlan
         float Cover = 0.0f;             // the mean share of its damage the own defensives planned for it take from the members but the tank
         bool Expected = false;          // a repeat of a pending event the boss has not scheduled yet (`ExpectedRepeats`)
         bool PastEnd = false;           // over only after the fight's projected end, within `FightLeftSlack` of it
+        float Struck = 1.0f;            // the share of the living members its damage lands on (a throw at three of five: 0.6)
     };
 
     /// How often a boss event that leads to a raid damage window comes back, read from the times it was due.
@@ -334,7 +345,8 @@ namespace BotCooldownPlan
     };
 
     /// Projects the living members' mean health at each window's start: \a meanHealth now, the healing a member receives
-    /// (\a healPerSec) up to \a meanMax between windows, less each earlier window's expected damage (`Weight`). A window
+    /// (\a healPerSec) up to \a meanMax between windows, less each earlier window's expected damage (`Weight`) on the members it
+    /// lands on (`Struck`). A window
     /// projected at \a fullShare of \a meanMax or more while \a met is false (no raid damage window of the pull landed yet)
     /// is `Fresh` when it is the first of them, unless the damage \a guard leaves is the members' health, absorbs and the healing
     /// they receive while it lands or more (`DamageMs`: what comes after the last hit saves nobody). `Need` is 2
@@ -360,6 +372,7 @@ namespace BotCooldownPlan
         uint32 EffectMs = 0;
         int32 DamageMs = -1;            // `UpcomingWindow::DamageMs`
         float Cover = 0.0f;             // `UpcomingWindow::Cover`
+        float Struck = 1.0f;            // `UpcomingWindow::Struck`
     };
 
     /// Where a sequence plan row stands: planned (its order not issued yet), issued (its order is on the board), fired

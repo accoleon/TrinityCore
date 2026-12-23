@@ -569,6 +569,19 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
         sBotTimeline->AddWatch("group_cooldown", std::move(deadly), bot->GetName(), info->Id, now, names);
 }
 
+namespace
+{
+    std::vector<ObjectGuid> PartyTanksOf(Group const* group, Map const* map)
+    {
+        std::vector<ObjectGuid> tanks;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource())
+                if (member->GetMap() == map && sBotLfgMgr->IsPartyTank(member))
+                    tanks.push_back(member->GetGUID());
+        return tanks;
+    }
+}
+
 std::vector<BotTimeline::PartyHit> BotRotationMgr::PartyHits(Player* bot, float pct) const
 {
     Group const* const group = bot->GetGroup();
@@ -577,12 +590,14 @@ std::vector<BotTimeline::PartyHit> BotRotationMgr::PartyHits(Player* bot, float 
     BotTimeline::ListPtr const list = AcquireTimeline(bot);
     if (!list)
         return {};
-    std::vector<ObjectGuid> tanks;
-    for (GroupReference const& reference : group->GetMembers())
-        if (Player const* const member = reference.GetSource())
-            if (member->GetMap() == bot->GetMap() && sBotLfgMgr->IsPartyTank(member))
-                tanks.push_back(member->GetGUID());
-    return BotTimeline::PartyHits(*list, pct, tanks, GameTime::GetGameTimeMS());
+    return BotTimeline::PartyHits(*list, pct, PartyTanksOf(group, bot->GetMap()), GameTime::GetGameTimeMS());
+}
+
+float BotRotationMgr::PartyMagicShare(Player* bot, uint32 withinMs) const
+{
+    Group const* const group = bot->GetGroup();
+    BotTimeline::ListPtr const list = group && bot->IsInCombat() ? AcquireTimeline(bot) : nullptr;
+    return list ? BotTimeline::MagicShare(*list, PartyTanksOf(group, bot->GetMap()), withinMs, GameTime::GetGameTimeMS()) : 1.0f;
 }
 
 int32 BotRotationMgr::PartyHitMs(Player* bot, float pct) const

@@ -293,6 +293,8 @@ struct BotCooldownBoard
         ObjectGuid Boss;
         uint64 BossHealth = 0;
         uint32 SinceMs = 0;
+        uint32 DeclaredEveryMs = 0;     // how often its script says each of the pending windows comes back (0: it does not)
+        std::vector<std::pair<BotCooldownPlan::UpcomingWindow, UpcomingSpan>> Pending; // the windows its script declares, when it does
     };
     /// Keyed by party, then by the event (`UpcomingWindow::Key`).
     std::map<ObjectGuid, std::map<uint64, WindowEvent>> WindowEvents;              // bot-state: owner BotCooldownBoard

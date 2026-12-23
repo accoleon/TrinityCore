@@ -1,0 +1,36 @@
+Filters: [.nalorakktable] [.nalorakktable]
+Randomness seeded to: 2418966451
+== kill at 175.0 s, a Maul's hit 670000, an Onslaught's three hits 750000
+before (Onslaught line, next cycle only)        Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Onslaught line, whole fight                     Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Maul line alone, no other change                Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry
+after (Maul line, whole fight, members struck)  Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry
+== kill at 190.7 s, a Maul's hit 670000, an Onslaught's three hits 750000
+before (Onslaught line, next cycle only)        Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Onslaught line, whole fight                     Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Maul line alone, no other change                Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry
+after (Maul line, whole fight, members struck)  Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry
+== kill at 243.0 s, a Maul's hit 670000, an Onslaught's three hits 750000
+before (Onslaught line, next cycle only)        Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry  Onslaught@240: Aura Mastery
+Onslaught line, whole fight                     Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry  Onslaught@240: Aura Mastery
+Maul line alone, no other change                Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry  Onslaught@215: Aura Mastery  Onslaught@240: Rallying Cry
+after (Maul line, whole fight, members struck)  Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry  Onslaught@215: Aura Mastery  Onslaught@240: Rallying Cry
+== kill at 175.0 s, a Maul's hit 978200, an Onslaught's three hits 1095000
+before (Onslaught line, next cycle only)        Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Onslaught line, whole fight                     Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Maul line alone, no other change              
+after (Maul line, whole fight, members struck)  Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry
+== kill at 190.7 s, a Maul's hit 978200, an Onslaught's three hits 1095000
+before (Onslaught line, next cycle only)        Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Onslaught line, whole fight                     Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry
+Maul line alone, no other change              
+after (Maul line, whole fight, members struck)  Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry
+== kill at 243.0 s, a Maul's hit 978200, an Onslaught's three hits 1095000
+before (Onslaught line, next cycle only)        Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry  Onslaught@240: Aura Mastery
+Onslaught line, whole fight                     Onslaught@45: Aura Mastery  Onslaught@85: Rallying Cry  Onslaught@240: Aura Mastery
+Maul line alone, no other change              
+after (Maul line, whole fight, members struck)  Onslaught@20: Aura Mastery  Onslaught@45: Rallying Cry  Onslaught@215: Aura Mastery  Onslaught@240: Rallying Cry
+===============================================================================
+test cases: 1 | 1 passed
+assertions: - none -
+

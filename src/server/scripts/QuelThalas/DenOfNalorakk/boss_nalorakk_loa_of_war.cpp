@@ -827,6 +827,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         {
             UpcomingCast cast;
             cast.Due = std::max(0ms, DueAt(index) - _sincePull);
+            cast.Every = Period;
             switch (CastAt(index))
             {
                 case Cast::EchoingMaul:
