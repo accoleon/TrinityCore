@@ -844,6 +844,8 @@ public:
     /// The `bot_boss_arena` row of the boss \a bot fights (its victim's, else the party tank's victim's) in a
     /// boss encounter: the centre (the row's, else the boss's home position) and radius.
     static bool ResolveBossArena(Player const* bot, Unit const* victim, float& x, float& y, float& radius);
+    /// The whole party's circle \a bot stands in on its soak order (`_partyCircle`); none a second after the order ended.
+    static std::optional<BotGroundWalk::Disk> PartyCircleOf(Player const* bot);
 private:
 
     /// The raid target icons the in-instance assist reads. The ordered icon list of this bot's role
@@ -886,10 +888,14 @@ private:
     /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
     /// every half second; stops it once it stands within \a keepYd.
     /// \a startYd (0: \a keepYd): a bot not walking in already stays while it is this near.
-    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd = 0.0f, bool straight = false);
+    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd = 0.0f, bool straight = false,
+        BotGroundWalk::Disk const& bound = {});
     /// The lasting ground areas in the shared hazard scan (area triggers and dynamic objects that stand still) but \a except, and the
     /// circles of the announced impacts still to land, each as far as it reaches this bot.
     std::vector<BotGroundWalk::Disk> LastingGround(WorldObject const* except) const;
+    /// The area a creature that strikes whoever touches it covers for a walk of the bot, out to where an escape from it starts: one that
+    /// wanders within a few yards or stands still. None for any other hazard.
+    std::optional<BotGroundWalk::Disk> TouchArea(BotHazard::Hazard const& hazard) const;
 public:
     /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:
     /// true with (\a x, \a y, \a z) moved to the leg's end, false when the straight line is as good.
@@ -1447,6 +1453,9 @@ private:
     /// The circle for the whole party the bot stands in (`ExecuteSoakOrder`): what it steps out of there keeps it inside.
     struct SoakCircle { float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; bool StandsGround = false; };
     std::optional<SoakCircle> _soakCircle;
+    /// The whole party's circle the bot was last ordered to stand in and stood in, and when (getMSTime): its walks keep to it meanwhile.
+    BotGroundWalk::Disk _partyCircle;
+    uint32 _partyCircleMs = 0;
     /// The spot in the whole party's circle a member stands on while ground areas lie under it (`BotSoakPlan::CircleStand`).
     std::optional<std::pair<float, float>> _soakStand;
     /// The intercept add this bot is sent to step on, and its last move order.

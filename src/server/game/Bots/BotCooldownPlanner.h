@@ -344,6 +344,19 @@ namespace BotCooldownPlan
         float HealPerSec = 0.0f;        // the least healing each receives a second while the whole party is hurt
     };
 
+    /// A window and when its boss event is due (game time).
+    struct DueWindow
+    {
+        UpcomingWindow Window;
+        uint32 DueMs = 0;
+    };
+
+    /// Keeps in \a running the windows whose boss event ran and that are still \a leadMs or more ahead: the cast in progress is no
+    /// pending event any more, its damage is still to land. \a last are the windows pending at the previous read, \a pending the ones now
+    /// (a cast put off is pending again).
+    void KeepRunning(std::vector<DueWindow>& running, std::vector<DueWindow> const& last, std::vector<DueWindow> const& pending, uint32 nowMs,
+        uint32 leadMs, uint32 sameEventMs);
+
     /// Projects the living members' mean health at each window's start: \a meanHealth now, the healing a member receives
     /// (\a healPerSec) up to \a meanMax between windows, less each earlier window's expected damage (`Weight`) on the members it
     /// lands on (`Struck`). A window
@@ -415,6 +428,9 @@ namespace BotCooldownPlan
 
     /// A raid cooldown cast this long after its window's start still serves it: the hit has landed, what follows it has not.
     constexpr uint32 ServeLateMs = 3000;
+    /// Until when a raid cooldown cast for the window from \a startMs to \a endMs serves it: `ServeLateMs` after its start, and not past its
+    /// end, where its order closes.
+    inline uint32 ServedUntil(uint32 startMs, uint32 endMs) { return After(startMs + ServeLateMs, endMs) ? endMs : startMs + ServeLateMs; }
     /// How many choices the plan tries when it deals the cooldowns of the covered windows again.
     constexpr uint32 MaxDealSteps = 2000;
 
@@ -423,8 +439,8 @@ namespace BotCooldownPlan
     /// `Expected` windows in \a windows the plan covers the fight: a window is as dangerous as what it takes from its projected
     /// health once the members' own defensives planned for it (`Cover`) have taken their share, however far under 0 that is. The
     /// worst goes first, so an earlier window gets a cooldown only when it is back for the worse one after it. Windows within a
-    /// tenth of the fullest projected health of each other, counted from the worst, are equal: of these the earliest goes first,
-    /// since the party meets a later one only if it lives through the earlier. Each takes the cooldown that is back soonest, which
+    /// tenth of the fullest projected health of each other, counted from the worst window, are equal: of these one that strikes more
+    /// of the members (`Struck`) goes first, then the earliest, since the party meets a later one only if it lives through the earlier. Each takes the cooldown that is back soonest, which
     /// can serve a later window too; a window left with none has the cooldowns of the ones before it dealt again, so that all of them
     /// and this one get one, where such a deal exists (searched for `MaxDealSteps` choices). A `PastEnd` window comes after all the
     /// others. Where two windows of a party are left with none and a deal gives both one by leaving a single other window out, that one

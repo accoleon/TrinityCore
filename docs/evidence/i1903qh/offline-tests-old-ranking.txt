@@ -1,0 +1,289 @@
+Filters: [botcooldownplan]
+Randomness seeded to: 3031837148
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.5.3 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Raid damage windows within a tenth of each other, counted from the worst, take
+the earliest
+-------------------------------------------------------------------------------
+/src/tests/game/BotCooldownSequence.cpp:1273
+...............................................................................
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 110000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 110000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 120000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 120000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 130000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 130000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 140000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 140000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 150000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 150000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 160000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 160000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 280000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 280000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 290000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 290000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 300000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 300000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 310000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 310000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 320000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 320000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 330000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 330000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 450000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 450000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 460000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 460000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 470000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 470000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 480000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 480000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1288: FAILED:
+  CHECK( rows.count(1) == 1 )
+with expansion:
+  0 == 1
+with message:
+  left := 490000.0f
+
+/src/tests/game/BotCooldownSequence.cpp:1289: FAILED:
+  CHECK( rows.count(2) == 0 )
+with expansion:
+  1 == 0
+with message:
+  left := 490000.0f
+
+-------------------------------------------------------------------------------
+Among raid damage windows as dangerous as each other a hit on every member goes
+before one on a part of them
+-------------------------------------------------------------------------------
+/src/tests/game/BotCooldownSequence.cpp:1297
+...............................................................................
+
+/src/tests/game/BotCooldownSequence.cpp:1314: FAILED:
+  CHECK( served(windows) == 1 )
+with expansion:
+  2 == 1
+
+/src/tests/game/BotCooldownSequence.cpp:1317: FAILED:
+  CHECK( served({ windows[0], windows[2], windows[3] }) == 1 )
+with expansion:
+  3 == 1
+
+-------------------------------------------------------------------------------
+A raid cooldown that comes back after a window's end is not planned into it
+-------------------------------------------------------------------------------
+/src/tests/game/BotCooldownSequence.cpp:1323
+...............................................................................
+
+/src/tests/game/BotCooldownSequence.cpp:1332: FAILED:
+  CHECK( late.count(1) == 0 )
+with expansion:
+  1 == 0
+
+/src/tests/game/BotCooldownSequence.cpp:1333: FAILED:
+  CHECK( late.count(2) == 1 )
+with expansion:
+  0 == 1
+
+===============================================================================
+test cases:  46 |  43 passed |  3 failed
+assertions: 490 | 452 passed | 38 failed
+

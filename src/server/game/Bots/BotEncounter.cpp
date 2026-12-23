@@ -936,6 +936,10 @@ namespace
         }
         if (!first)
             return rewritten;
+        // In the whole party's circle a way round that leaves it is none.
+        std::optional<BotGroundWalk::Disk> const circle = BotAI::PartyCircleOf(bot);
+        bool const bound = circle && std::hypot(x - circle->X, y - circle->Y) <= circle->Radius + 0.5f;
+        auto const outOfCircle = [&](float px, float py) { return bound && std::hypot(px - circle->X, py - circle->Y) > circle->Radius; };
         constexpr float RimStep = float(M_PI) / 6.0f;
         float const ring = first->R / std::cos(RimStep / 2.0f) + 1.0f;
         float const fromAngle = std::atan2(fromY - first->Y, fromX - first->X);
@@ -974,7 +978,7 @@ namespace
                     float const angle = startAngle + sign * float(step - 1) * RimStep;
                     float const px = first->X + std::cos(angle) * radius;
                     float const py = first->Y + std::sin(angle) * radius;
-                    if (std::hypot(px - fromX, py - fromY) < 1.0f || !clearWalk(px, py) || !WaypointFloor(bot, px, py, floorZ))
+                    if (std::hypot(px - fromX, py - fromY) < 1.0f || outOfCircle(px, py) || !clearWalk(px, py) || !WaypointFloor(bot, px, py, floorZ))
                         continue;
                     float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
                     if (bestCost < 0.0f || cost < bestCost)
@@ -1002,7 +1006,7 @@ namespace
             // stands in (the straight walk out is then shorter in it).
             float px = 0.0f;
             float py = 0.0f;
-            if (!CircleDetour(first->X, first->Y, first->R, fromX, fromY, x, y, px, py) || insideAny(px, py))
+            if (!CircleDetour(first->X, first->Y, first->R, fromX, fromY, x, y, px, py) || insideAny(px, py) || outOfCircle(px, py))
                 return rewritten;
             bestX = px;
             bestY = py;

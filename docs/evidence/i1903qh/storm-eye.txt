@@ -1,0 +1,15 @@
+{'storms': 7, 'member-storms': 32}
+po enc 16 storm 180 Gouglorac  d0  6.5 far 10.0 pushes 7 ticks 0 dmg 0k  order 3.2s before {'esc:Raging Squall': 4, 'soakwalk around=False': 1, 'soakwalk around=True': 1}
+po enc 19 storm  54 Kedrelbb   d0  6.8 far 12.1 pushes 6 ticks 1 dmg 324k  order 3.0s before {'esc:Snowdrift': 6}
+po enc 19 storm 243 Braevbb    d0  7.2 far 14.3 pushes 5 ticks 1 dmg 844k DIED order 6.1s before {'soakwalk around=True': 2, 'esc:Raging Squall': 3}
+po enc 20 storm 180 Braevad    d0  9.9 far 11.6 pushes 6 ticks 0 dmg 0k  order 4.4s before {'esc:Snowdrift': 3, 'soakwalk around=False': 2}
+po enc 20 storm 180 Gelveinad  d0 10.0 far 11.5 pushes 6 ticks 0 dmg 0k  order 4.1s before {'soakwalk around=False': 3, 'esc:Snowdrift': 4}
+po enc 20 storm 180 Gouglorad  d0  7.7 far 13.2 pushes 6 ticks 1 dmg 337k  order 3.1s before {'esc:Snowdrift': 6, 'soakwalk around=False': 2}
+po enc 20 storm 180 Tethouad   d0  4.8 far 12.2 pushes 5 ticks 0 dmg 0k  order 4.0s before {'esc:Snowdrift': 6, 'soakwalk around=False': 2}
+po enc 23 storm 243 Tethoubb   d0  1.4 far 11.4 pushes 8 ticks 0 dmg 0k  order 3.2s before {}
+{'storms': 20, 'member-storms': 92, 'left the eye': 8, 'walked/pushed out': 8, '.. with a Squall escape before': 2, '.. with a soak walk round before': 2, 'with outside ticks': 3, 'outside ticks': 3, 'died': 1}
+no enc 10 storm 180 Gouglorab  d0  7.0 far  7.0 pushes 0 ticks 1 dmg 199k  order 3.8s before {}
+no enc 12 storm 180 Kedrelad   d0  6.5 far 10.1 pushes 7 ticks 0 dmg 0k  order 2.9s before {'soakwalk around=False': 2, 'esc:Raging Squall': 4, 'esc:Snowdrift': 2}
+no enc 16 storm 117 Kedrelba   d0 12.9 far 12.9 pushes 7 ticks 0 dmg 0k  order 3.0s before {'esc:Raging Squall': 3, 'soakwalk around=False': 1}
+no enc 16 storm 243 Kedrelba   d0 12.0 far 12.0 pushes 7 ticks 0 dmg 0k  order 3.5s before {}
+{'storms': 20, 'member-storms': 100, 'left the eye': 4, 'walked/pushed out': 2, 'with outside ticks': 1, 'outside ticks': 1, '.. with a Squall escape before': 1, 'outside at start': 2}

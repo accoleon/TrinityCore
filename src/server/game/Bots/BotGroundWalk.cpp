@@ -78,7 +78,9 @@ namespace BotGroundWalk
         auto const yOf = [&](int32 node) { return fromY + float(node / cols - startRow) * config.CellYd; };
         auto const costOf = [&](float ax, float ay, float bx, float by)
         {
-            return std::hypot(bx - ax, by - ay) + config.InsideCostYd * InsideYards(ax, ay, bx, by, disks);
+            float const length = std::hypot(bx - ax, by - ay);
+            float const outside = config.Bound.Radius > 0.0f ? std::max(0.0f, length - InsideYards(ax, ay, bx, by, { config.Bound })) : 0.0f;
+            return length + config.InsideCostYd * InsideYards(ax, ay, bx, by, disks) + config.OutsideCostYd * outside;
         };
 
         int32 const start = startRow * cols + startCol;
@@ -131,6 +133,7 @@ namespace BotGroundWalk
             along[i] = along[i - 1] + costOf(way[i - 1].first, way[i - 1].second, way[i].first, way[i].second);
         float length = 0.0f;
         float inside = 0.0f;
+        float whole = 0.0f;
         std::size_t first = 0;
         for (std::size_t at = 0; at + 1 < way.size();)
         {
@@ -145,9 +148,10 @@ namespace BotGroundWalk
                 first = next;
             length += std::hypot(way[next].first - way[at].first, way[next].second - way[at].second);
             inside += InsideYards(way[at].first, way[at].second, way[next].first, way[next].second, disks);
+            whole += costOf(way[at].first, way[at].second, way[next].first, way[next].second);
             at = next;
         }
-        if (length + config.InsideCostYd * inside >= step.WayYd + config.InsideCostYd * step.StraightInsideYd - 0.05f)
+        if (whole >= costOf(fromX, fromY, toX, toY) - 0.05f)
             return step;
         step.X = way[first].first;
         step.Y = way[first].second;

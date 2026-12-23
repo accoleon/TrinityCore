@@ -516,6 +516,26 @@ namespace BotCooldownPlan
         return out;
     }
 
+    void KeepRunning(std::vector<DueWindow>& running, std::vector<DueWindow> const& last, std::vector<DueWindow> const& pending, uint32 nowMs,
+        uint32 leadMs, uint32 sameEventMs)
+    {
+        constexpr uint32 StartSlackMs = 500;    // the boss's timer and the plan's clock tick apart
+        auto const listed = [&](std::vector<DueWindow> const& windows, DueWindow const& of)
+        {
+            return std::any_of(windows.begin(), windows.end(), [&](DueWindow const& other)
+            {
+                return other.Window.Key == of.Window.Key && std::abs(Diff(other.DueMs, of.DueMs)) <= int64(sameEventMs);
+            });
+        };
+        for (DueWindow const& window : last)
+            if (!After(window.DueMs, nowMs + StartSlackMs) && !listed(running, window))
+                running.push_back(window);
+        std::erase_if(running, [&](DueWindow const& window)
+        {
+            return After(nowMs + leadMs, window.Window.StartMs) || listed(pending, window);
+        });
+    }
+
     void ProjectWindows(std::vector<UpcomingWindow>& windows, float meanHealth, float meanMax, float healPerSec, uint32 nowMs,
         bool met, float fullShare, float heavyShare, OwnGuard const& guard)
     {
@@ -604,7 +624,7 @@ namespace BotCooldownPlan
         {
             return window.Projected - window.Weight * (1.0f - std::clamp(window.Cover, 0.0f, 1.0f));
         };
-        float worst = 0.0f;
+        float worst = order.empty() ? 0.0f : leaves(*order.front());
         for (UpcomingWindow const* const window : order)
             worst = std::min(worst, leaves(*window));
         std::stable_sort(order.begin(), order.end(), [&](UpcomingWindow const* a, UpcomingWindow const* b)
@@ -619,6 +639,9 @@ namespace BotCooldownPlan
             }
             if (left != right)
                 return left < right;
+            // A raid cooldown takes more from a hit on every member than from one on a part of them.
+            if (wholeFight && a->Struck != b->Struck)
+                return a->Struck > b->Struck;
             return After(b->StartMs, a->StartMs);
         });
 
@@ -626,7 +649,8 @@ namespace BotCooldownPlan
         auto const latestOf = [&](UpcomingWindow const& window)
         {
             uint32 const orderMs = fireOf(window.StartMs);
-            return After(window.StartMs + ServeLateMs, orderMs) ? window.StartMs + ServeLateMs : orderMs;
+            uint32 const untilMs = ServedUntil(window.StartMs, window.EndMs);
+            return After(untilMs, orderMs) ? untilMs : orderMs;
         };
         // When a cooldown is cast for a window: back from its ready time and its uses before, and back again for its uses after.
         auto const castOf = [&](Agent const& agent, Cooldown const& cooldown, UpcomingWindow const& window, std::vector<Use> const& others)

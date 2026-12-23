@@ -264,6 +264,16 @@ namespace BotSoakPlan
         return best;
     }
 
+    std::optional<std::pair<float, float>> CircleStandNear(float x, float y, float radius, float nearYd, std::vector<GroundArea> const& ground,
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held)
+    {
+        std::optional<std::pair<float, float>> const near = CircleStand(x, y, nearYd, ground, holds, member, held);
+        if (!near || std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area)
+            { return std::hypot(near->first - area.X, near->second - area.Y) <= area.Radius; }))
+            return near;
+        return CircleStand(x, y, radius, ground, holds, member, held);
+    }
+
     bool StrikesPast(int64 circleEndMs, int64 strikeMs, float insideYd, float runSpeed)
     {
         constexpr int64 StepOffReactMs = 150;

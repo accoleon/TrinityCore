@@ -2257,6 +2257,21 @@ std::vector<BotHazard::EscapeSpot> BotHazard::ChooseLeastBadSpots(EscapeQuery co
     return spots;
 }
 
+void BotHazard::PreferClearWays(std::vector<EscapeSpot>& spots, std::vector<float>& scores, std::function<bool(EscapeSpot const&)> const& clearWay)
+{
+    std::vector<EscapeSpot> ordered;
+    std::vector<float> orderedScores;
+    for (bool const clear : { true, false })
+        for (std::size_t i = 0; i < spots.size(); ++i)
+            if (clearWay(spots[i]) == clear)
+            {
+                ordered.push_back(spots[i]);
+                orderedScores.push_back(scores[i]);
+            }
+    spots = std::move(ordered);
+    scores = std::move(orderedScores);
+}
+
 namespace
 {
     /// Whether the straight walk from the bot to (x, y) passes through a ground shape of `query` that the bot stands

@@ -1034,26 +1034,43 @@ bool BotAI::UpdateEncounterArena()
     return true;
 }
 
+std::optional<BotGroundWalk::Disk> BotAI::TouchArea(BotHazard::Hazard const& hazard) const
+{
+    if (!hazard.Source)
+        return {};
+    if (BotHazard::StaysAbout(hazard))
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+        BotHazard::GetCentre(hazard, x, y);
+        return BotGroundWalk::Disk{ x + hazard.MoveDirX * hazard.MoveLeftYd * 0.5f, y + hazard.MoveDirY * hazard.MoveLeftYd * 0.5f,
+            hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN + hazard.MoveLeftYd * 0.5f };
+    }
+    if (hazard.ReachEntry && !hazard.Moving && !hazard.Frontal)
+    {
+        BotHazard::EscapeShape const shape = BotHazard::ShapeOf(me, hazard);
+        return BotGroundWalk::Disk{ shape.X, shape.Y, shape.Radius + BotHazard::COMBAT_TRIGGER_MARGIN };
+    }
+    return {};
+}
+
+std::optional<BotGroundWalk::Disk> BotAI::PartyCircleOf(Player const* bot)
+{
+    constexpr uint32 KeepMs = 1000;
+    BotAI const* const ai = bot->IsInCombat() ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    if (!ai || !ai->_partyCircleMs || getMSTimeDiff(ai->_partyCircleMs, getMSTime()) > KeepMs)
+        return {};
+    return ai->_partyCircle;
+}
+
 std::vector<BotGroundWalk::Disk> BotAI::LastingGround(WorldObject const* except) const
 {
     std::vector<BotGroundWalk::Disk> ground;
     for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
     {
-        // A creature that wanders within a few yards covers them as an area does, out to where an escape from it starts.
-        if (BotHazard::StaysAbout(hazard) && hazard.Source && hazard.Source != except)
+        if (std::optional<BotGroundWalk::Disk> const touch = hazard.Source != except ? TouchArea(hazard) : std::nullopt)
         {
-            float x = 0.0f;
-            float y = 0.0f;
-            BotHazard::GetCentre(hazard, x, y);
-            ground.push_back({ x + hazard.MoveDirX * hazard.MoveLeftYd * 0.5f, y + hazard.MoveDirY * hazard.MoveLeftYd * 0.5f,
-                hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN + hazard.MoveLeftYd * 0.5f });
-            continue;
-        }
-        // A creature that strikes whoever comes within its reach while it stands still: out to where an escape from it starts.
-        if (hazard.ReachEntry && !hazard.Moving && !hazard.Frontal && hazard.Source && hazard.Source != except)
-        {
-            BotHazard::EscapeShape const shape = BotHazard::ShapeOf(me, hazard);
-            ground.push_back({ shape.X, shape.Y, shape.Radius + BotHazard::COMBAT_TRIGGER_MARGIN });
+            ground.push_back(*touch);
             continue;
         }
         // An announced impact is ground until it lands, whoever casts it: a walk across it is turned back at its edge again and
@@ -1236,7 +1253,7 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     return true;
 }
 
-void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd, bool straight)
+void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd, bool straight, BotGroundWalk::Disk const& bound)
 {
     float const centreYd = me->GetExactDist2d(centre);
     if (centreYd <= keepYd || (!_encounterSoakWalking && centreYd <= startYd))
@@ -1259,7 +1276,9 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
     me->UpdateAllowedPositionZ(x, y, z);
     float dx = x, dy = y, dz = z;
     // The hazard escape waits while a member soaks, so the walk itself goes round the lasting ground areas between it and the circle.
-    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), x, y, LastingGround(centre));
+    BotGroundWalk::Config way;
+    way.Bound = bound;
+    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), x, y, LastingGround(centre), way);
     if (leg.Around)
     {
         dx = leg.X;
@@ -1290,9 +1309,19 @@ bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<Bot
 {
     // An area ends this far past its own radius and the member's reach: its areatrigger holds neither then.
     constexpr float GroundMarginYd = 0.5f;
+    // Beside a creature that strikes at a touch the member stands this near the centre, as far as it is clear there.
+    constexpr float NearShare = 0.75f;
+    bool touches = false;
     std::vector<BotSoakPlan::GroundArea> ground;
     for (BotHazard::Hazard const& hazard : hazards)
     {
+        // The escape leaves a creature that strikes at a touch: a spot in its reach is walked to and left again and again.
+        if (std::optional<BotGroundWalk::Disk> const touch = hazard.Source != centre ? TouchArea(hazard) : std::nullopt)
+        {
+            ground.push_back({ touch->X, touch->Y, touch->Radius + GroundMarginYd });
+            touches = true;
+            continue;
+        }
         if (!hazard.Source || hazard.HasPoint || hazard.Moving || !BotHazard::IsLastingGround(hazard)
             || BotSoakOrders::IsWholePartyCircle(me, hazard.SpellId) || BotSoakOrders::IsWholePartyCircle(me, hazard.TriggerSpellId))
             continue;
@@ -1306,8 +1335,8 @@ bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<Bot
     if (Unit const* const victim = me->GetVictim(); victim && ResolveCombatPosture(me) == CombatPosture::Melee)
         std::erase_if(holds, [this, victim](BotSoakPlan::GroundArea const& area)
             { return victim->GetExactDist2d(area.X, area.Y) > me->GetMeleeRange(victim) + area.Radius * 0.5f; });
-    std::optional<std::pair<float, float>> const stand = BotSoakPlan::CircleStand(centre->GetPositionX(), centre->GetPositionY(), radius, ground, holds,
-        { me->GetPositionX(), me->GetPositionY() }, _soakStand);
+    std::optional<std::pair<float, float>> const stand = BotSoakPlan::CircleStandNear(centre->GetPositionX(), centre->GetPositionY(), radius,
+        touches ? radius * NearShare : radius, ground, holds, { me->GetPositionX(), me->GetPositionY() }, _soakStand);
     if (!stand)
     {
         _soakStand.reset();
@@ -1324,8 +1353,11 @@ bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<Bot
                 { return std::hypot(spotX - area.X, spotY - area.Y) <= area.Radius; })).Emit();
     _soakStand = stand;
     _encounterSoakWalking = false;
-    // A creature that stays about on the way there passes first.
-    if (!walks || BotHazard::WalkMeetsWanderer(me, BotHazard::WithoutStayers(hazards), spotX, spotY))
+    // The way there goes round what strikes at a touch and stays in the circle; a creature that comes across it passes first.
+    BotGroundWalk::Config way;
+    way.Bound = { centre->GetPositionX(), centre->GetPositionY(), radius };
+    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), spotX, spotY, LastingGround(centre), way);
+    if (!walks || BotHazard::WalkMeetsWanderer(me, BotHazard::WithoutStayers(hazards), leg.X, leg.Y))
     {
         if (me->isMoving())
             me->StopMoving();
@@ -1336,8 +1368,8 @@ bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<Bot
         return true;
     _encounterSoakMoveMs = now ? now : 1;
     float z = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(spotX, spotY, z);
-    me->GetMotionMaster()->MovePoint(0, spotX, spotY, z);
+    me->UpdateAllowedPositionZ(leg.X, leg.Y, z);
+    me->GetMotionMaster()->MovePoint(0, leg.X, leg.Y, z);
     return true;
 }
 
@@ -1474,6 +1506,12 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // out of it when the circle has no room beside the area, to walk in again once it has struck.
     bool const wholeParty = inside && mine->Rank && mine->Planned > 1 && BotSoakOrders::IsWholePartyCircle(me, mine->Spell);
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    BotGroundWalk::Disk const partyCircle{ centre->GetPositionX(), centre->GetPositionY(), std::max(1.0f, mine->Radius - 1.5f) };
+    if (wholeParty)
+    {
+        _partyCircle = partyCircle;
+        _partyCircleMs = std::max<uint32>(1, now);
+    }
     // An area that strikes after the circle's end, with the time to walk out of it between, is left then.
     int64 const circleEndMs = int64(GameTime::GetGameTimeMS()) + BotOrder::Diff(mine->LandMs, now);
     bool const holdsPastStrike = inside && mine->Planned <= 1;
@@ -1523,12 +1561,12 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             return true;
         }
     }
-    if (wholeParty && StandInSoak(centre, std::max(1.0f, mine->Radius - 1.5f), hazards))
+    if (wholeParty && StandInSoak(centre, partyCircle.Radius, hazards))
         return true;
     if (wholeParty)
-        MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.3f, mine->Radius * 0.65f);
+        MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.3f, mine->Radius * 0.65f, false, partyCircle);
     else
-        MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.4f, 0.0f, late);
+        MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.4f, 0.0f, late, hitOutside ? partyCircle : BotGroundWalk::Disk());
     return true;
 }
 

@@ -1164,7 +1164,8 @@ namespace
                 for (Cast const& cast : casts)
                 {
                     bool const pending = cast.DueMs > now && cast.DueMs <= now + Cycle;
-                    bool const running = cast.DueMs <= now && cast.StartMs > now && std::any_of(rows.begin(), rows.end(), [&](BotCooldownPlan::PlanRow const& row) { return row.WindowKey == cast.StartMs; });
+                    bool const running = cast.DueMs <= now && cast.StartMs > now && (cast.StartMs >= now + Lead
+                        || std::any_of(rows.begin(), rows.end(), [&](BotCooldownPlan::PlanRow const& row) { return row.WindowKey == cast.StartMs; }));
                     if (dealt.count((cast.StartMs - Pull) / 1000) || (!pending && !running && (!pull.Every || cast.DueMs <= now + Cycle)))
                         continue;
                     BotCooldownPlan::UpcomingWindow window;
@@ -1195,7 +1196,7 @@ namespace
                 rows = BotCooldownPlan::PlanSequence(windows, { paladin, warrior }, now, Lead);
             }
             for (BotCooldownPlan::PlanRow const& row : rows)
-                if (row.StartMs <= now + Lead && now < row.StartMs + BotCooldownPlan::ServeLateMs && readyMs[row.Spell] <= now)
+                if (row.StartMs <= now + Lead && BotCooldownPlan::After(BotCooldownPlan::ServedUntil(row.StartMs, row.EndMs), now) && readyMs[row.Spell] <= now)
                 {
                     dealt[(row.StartMs - Pull) / 1000].push_back(row.Spell);
                     readyMs[row.Spell] = now + 180000;
@@ -1267,4 +1268,120 @@ TEST_CASE("A cooldown against magic alone is not ordered into physical damage", 
     CHECK(ordered(0.7f, true));
     CHECK_FALSE(lane.OpenOnlyPhysical(Raid));
     CHECK(ordered(0.0f, false));
+}
+
+TEST_CASE("Raid damage windows within a tenth of each other, counted from the worst, take the earliest", "[botcooldownplan]")
+{
+    // One cooldown for three windows: 795,000 and 871,000 of damage, met by a party projected at 1,212,000 to 1,216,000.
+    constexpr float Hit = 795000.0f;
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 11000, Hit), Window(2, 36000, Hit), Window(3, 76000, Hit) };
+    windows[2].Expected = true;
+    windows[2].Projected = Hit + 900000.0f;
+    BotCooldownPlan::Agent const paladin = Healer(1, "Paladin", Tranquility, 180000);
+    // What the worse window leaves moves over every border of a tenth of the fullest health; the pair stays 60,000 apart.
+    for (float left = 100000.0f; left < 500000.0f; left += 10000.0f)
+    {
+        CAPTURE(left);
+        windows[0].Projected = Hit + left + 60000.0f;
+        windows[1].Projected = Hit + left;
+        std::map<uint64, BotCooldownPlan::PlanRow> const rows = ByWindow(BotCooldownPlan::PlanSequence(windows, { paladin }, Now, Lead));
+        CHECK(rows.count(1) == 1);
+        CHECK(rows.count(2) == 0);
+    }
+    // One clearly worse still goes first.
+    windows[0].Projected = Hit + 500000.0f;
+    windows[1].Projected = Hit + 200000.0f;
+    CHECK(ByWindow(BotCooldownPlan::PlanSequence(windows, { paladin }, Now, Lead)).count(2) == 1);
+}
+
+TEST_CASE("Among raid damage windows as dangerous as each other a hit on every member goes before one on a part of them", "[botcooldownplan]")
+{
+    // An Onslaught, a Maul on three of five and the next Onslaught, as a party with one cooldown ready met them.
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 15000, 795000.0f), Window(2, 29000, 871000.0f), Window(3, 40000, 795000.0f), Window(4, 80000, 795000.0f) };
+    windows[0].Projected = 1216000.0f;
+    windows[1].Projected = 1216000.0f;
+    windows[1].Struck = 0.6f;
+    windows[2].Projected = 1212000.0f;
+    windows[3].Projected = 1245000.0f;
+    windows[3].Expected = true;
+    BotCooldownPlan::Agent const paladin = Healer(1, "Paladin", Tranquility, 180000);
+    auto const served = [&](std::vector<BotCooldownPlan::UpcomingWindow> const& ahead)
+    {
+        std::map<uint64, BotCooldownPlan::PlanRow> const rows = ByWindow(BotCooldownPlan::PlanSequence(ahead, { paladin }, Now, Lead));
+        CHECK(rows.size() == 1);
+        return rows.empty() ? uint64(0) : rows.begin()->first;
+    };
+    CHECK(served(windows) == 1);
+    // Of the two hits on every member the earlier goes first, a tenth of it taken by the members' own defensives too.
+    windows[0].Cover = 0.1f;
+    CHECK(served({ windows[0], windows[2], windows[3] }) == 1);
+    // Clearly deadlier, the hit on three goes first.
+    windows[1].Weight = 1150000.0f;
+    CHECK(ByWindow(BotCooldownPlan::PlanSequence(windows, { paladin }, Now, Lead)).count(2) == 1);
+}
+
+TEST_CASE("A raid cooldown that comes back after a window's end is not planned into it", "[botcooldownplan]")
+{
+    BotCooldownPlan::UpcomingWindow window = Window(1, 10000);
+    window.EndMs = window.StartMs + 1000;
+    CHECK(BotCooldownPlan::ServedUntil(window.StartMs, window.EndMs) == window.EndMs);
+    CHECK(BotCooldownPlan::ServedUntil(window.StartMs, window.StartMs + 8000) == window.StartMs + BotCooldownPlan::ServeLateMs);
+    // Its order would be closed at the window's end; the next window takes the cooldown.
+    std::vector<BotCooldownPlan::UpcomingWindow> const windows = { window, Window(2, 22000) };
+    std::map<uint64, BotCooldownPlan::PlanRow> const late = ByWindow(BotCooldownPlan::PlanSequence(windows, { Healer(1, "Warrior", Revival, 180000, 12000) }, Now, Lead));
+    CHECK(late.count(1) == 0);
+    CHECK(late.count(2) == 1);
+    CHECK(ByWindow(BotCooldownPlan::PlanSequence({ window }, { Healer(1, "Warrior", Revival, 180000, 10500) }, Now, Lead)).count(1) == 1);
+}
+
+TEST_CASE("A window whose cast is in progress stays in the plan until its damage is too near", "[botcooldownplan]")
+{
+    constexpr uint32 SameEvent = 5000;
+    std::vector<BotCooldownPlan::DueWindow> running;
+    BotCooldownPlan::DueWindow const cast{ Window(1, 7000), Now };
+    BotCooldownPlan::DueWindow const later{ Window(2, 30000), Now + 23000 };
+    // Pending: the boss event lists it.
+    BotCooldownPlan::KeepRunning(running, {}, { cast, later }, Now - 100, Lead, SameEvent);
+    CHECK(running.empty());
+    // The cast began: the event is gone, or is its next turn.
+    BotCooldownPlan::DueWindow const next{ Window(1, 72000), Now + 65000 };
+    BotCooldownPlan::KeepRunning(running, { cast, later }, { later, next }, Now + 100, Lead, SameEvent);
+    REQUIRE(running.size() == 1);
+    CHECK(running.front().Window.StartMs == cast.Window.StartMs);
+    BotCooldownPlan::KeepRunning(running, { later, next }, { later, next }, Now + 4000, Lead, SameEvent);
+    CHECK(running.size() == 1);
+    BotCooldownPlan::KeepRunning(running, { later, next }, { later, next }, Now + 5100, Lead, SameEvent);
+    CHECK(running.empty());
+    // An event the boss drops before it is due (a phase change) is no cast.
+    BotCooldownPlan::KeepRunning(running, { later }, {}, Now + 1000, Lead, SameEvent);
+    CHECK(running.empty());
+    // A cast put off is pending again.
+    BotCooldownPlan::KeepRunning(running, { cast }, {}, Now + 100, Lead, SameEvent);
+    REQUIRE(running.size() == 1);
+    BotCooldownPlan::DueWindow const putOff{ Window(1, 9000), Now + 2000 };
+    BotCooldownPlan::KeepRunning(running, {}, { putOff }, Now + 200, Lead, SameEvent);
+    CHECK(running.empty());
+}
+
+TEST_CASE("A raid damage window of physical hits beside a deadly physical one leaves no reason for a cooldown against magic", "[botcooldownplan]")
+{
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane lane(board, state);
+    BotCooldownPlan::Window deadly;
+    deadly.Key = 1;
+    deadly.Party = Raid;
+    deadly.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+    deadly.StartMs = Now;
+    deadly.EndMs = Now + 3000;
+    deadly.MagicShare = 0.0f;
+    BotCooldownPlan::Window raid = deadly;
+    raid.Key = 2;
+    raid.Kind = BotCooldownPlan::WindowKind::RaidCooldown;
+    for (float const share : { 0.0f, 1.0f })
+    {
+        raid.MagicShare = share;
+        lane.Commit(BotCooldownPlan::Snapshot{ Now, { Raid }, {}, { deadly, raid } }, {}, {});
+        CHECK(lane.OpenOnlyPhysical(Raid) == (share == 0.0f));
+    }
 }

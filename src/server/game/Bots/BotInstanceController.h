@@ -233,6 +233,9 @@ struct BotCooldownBoard
     std::map<ObjectGuid, std::vector<uint64>> TankHitsLogged;                   // bot-state: owner BotCooldownBoard
     /// Keyed by party: the boss events (window key, due) the last sequence plan considered.
     std::map<ObjectGuid, std::vector<std::pair<uint64, uint32>>> Considered;    // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the windows of the pending boss events at the last plan, and the ones whose cast is in progress (`BotCooldownPlan::KeepRunning`).
+    std::map<ObjectGuid, std::vector<BotCooldownPlan::DueWindow>> LastPending;  // bot-state: owner BotCooldownBoard
+    std::map<ObjectGuid, std::vector<BotCooldownPlan::DueWindow>> Running;      // bot-state: owner BotCooldownBoard
     /// One upcoming raid damage window of the last plan (game time): its expected damage on one member, and whether the
     /// party meets it at full health before any raid damage window of the pull landed (`Fresh`: no raid cooldown planned
     /// into it, the raid cooldowns and personal defensives are held through it).

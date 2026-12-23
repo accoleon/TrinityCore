@@ -1528,3 +1528,27 @@ TEST_CASE("Soak planner: a member of the whole party's circle stands in ground t
     REQUIRE(none.has_value());
     REQUIRE(dist(*none, 5.0f, 0.0f) > 6.0f);
 }
+
+TEST_CASE("Soak planner: beside what strikes at a touch a member stands near the circle's centre", "[botsoak]")
+{
+    auto const dist = [](std::pair<float, float> spot, float x, float y) { return std::hypot(spot.first - x, spot.second - y); };
+    // A touch throws out of the circle and each push carries a member over a yard outwards.
+    std::vector<BotSoakPlan::GroundArea> const touch{ { 5.0f, 3.0f, 4.5f } };
+    auto const stand = [&](std::pair<float, float> member) { return BotSoakPlan::CircleStandNear(0.0f, 0.0f, 8.5f, 6.4f, touch, {}, member, {}); };
+    for (std::pair<float, float> const member : { std::pair{ 4.0f, 3.0f }, std::pair{ -8.3f, 0.0f }, std::pair{ 1.0f, -8.4f }, std::pair{ 9.6f, 0.0f } })
+    {
+        CAPTURE(member.first, member.second);
+        auto const spot = stand(member);
+        REQUIRE(spot.has_value());
+        CHECK(dist(*spot, 0.0f, 0.0f) <= 6.4f + 0.01f);
+        CHECK(dist(*spot, 5.0f, 3.0f) > 4.5f);
+        // Once there it stays.
+        CHECK((stand(*spot) == spot));
+    }
+    // With no clear spot near the centre it takes one nearer the edge.
+    std::vector<BotSoakPlan::GroundArea> const middle{ { 0.0f, 0.0f, 7.0f } };
+    auto const edge = BotSoakPlan::CircleStandNear(0.0f, 0.0f, 8.5f, 6.4f, middle, {}, { 1.0f, 0.0f }, {});
+    REQUIRE(edge.has_value());
+    CHECK(dist(*edge, 0.0f, 0.0f) > 7.0f);
+    CHECK(dist(*edge, 0.0f, 0.0f) <= 8.5f);
+}

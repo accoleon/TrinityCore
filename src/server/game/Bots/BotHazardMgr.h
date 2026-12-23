@@ -24,6 +24,7 @@
 #include <G3D/Vector3.h>
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -603,6 +604,9 @@ namespace BotHazard
     std::vector<EscapeSpot> ChooseLeastBadSpots(EscapeQuery const& query, float currentScore, uint32& candidates,
         std::vector<float>* scores = nullptr);
     constexpr float LEAST_BAD_GAIN = 0.75f;
+
+    /// Puts the spots \a clearWay holds for first, each part in its order; \a scores follows \a spots.
+    void PreferClearWays(std::vector<EscapeSpot>& spots, std::vector<float>& scores, std::function<bool(EscapeSpot const&)> const& clearWay);
 
     /// Whether a spot is where the combat posture keeps the bot (EscapeQuery::PreferMin / PreferArc).
     bool KeepsEscapePosture(EscapeQuery const& query, float x, float y);

@@ -251,6 +251,11 @@ namespace BotSoakPlan
     std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
         std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
 
+    /// `CircleStand` in the part of the circle within \a nearYd of its centre while a spot there lies in none of \a ground, so the
+    /// pushes that follow leave the member in the circle; else in all of it.
+    std::optional<std::pair<float, float>> CircleStandNear(float x, float y, float radius, float nearYd, std::vector<GroundArea> const& ground,
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
+
     /// Whether nobody but the tank sets out for the touch circle \a cast until the burst of throws under way (`Cast::BurstMs`) has landed, so
     /// the aura does not tick between the throws. \a circles are the party's touch circles nobody has an order for: the other members of
     /// the party take them after the burst in the order they end, one each and `BurstTurnMs` later the next, and it holds while \a cast is

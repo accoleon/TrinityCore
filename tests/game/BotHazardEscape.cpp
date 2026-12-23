@@ -1125,3 +1125,15 @@ TEST_CASE("Hazards: a charge's way out does not pass through the next strike", "
     shapes.push_back({ .X = 0.0f, .Y = 0.0f, .Radius = 1.0f, .StrikesInSec = 0.5f });
     CHECK_FALSE(BotHazard::ChargeLeavesInTime(shapes, way));
 }
+
+TEST_CASE("Escape chooser: the spots with a clear way come first, each part in its order", "[bothazard]")
+{
+    std::vector<BotHazard::EscapeSpot> spots(4);
+    for (std::size_t i = 0; i < spots.size(); ++i)
+        spots[i].X = float(i);
+    std::vector<float> scores{ 0.0f, 1.0f, 2.0f, 3.0f };
+    BotHazard::PreferClearWays(spots, scores, [](BotHazard::EscapeSpot const& spot) { return spot.X == 1.0f || spot.X == 3.0f; });
+    REQUIRE(spots.size() == 4);
+    REQUIRE((spots[0].X == 1.0f && spots[1].X == 3.0f && spots[2].X == 0.0f && spots[3].X == 2.0f));
+    REQUIRE((scores == std::vector<float>{ 1.0f, 3.0f, 0.0f, 2.0f }));
+}

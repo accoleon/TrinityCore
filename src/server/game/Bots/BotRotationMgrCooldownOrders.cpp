@@ -365,6 +365,21 @@ namespace
         }
     }
 
+    /// The share of a raid damage window's damage that is not physical: the school of its hits as the plan read them, else of the cast
+    /// \a driverSpell that opens it. A spell that deals no damage itself says nothing of its hits' school: 1, not known.
+    float WindowMagicShare(BotCooldownBoard const& board, ObjectGuid party, ObjectGuid boss, uint32 driverSpell, Difficulty difficulty)
+    {
+        uint32 hitSpell = driverSpell;
+        if (auto const events = board.WindowEvents.find(party); events != board.WindowEvents.end())
+            for (auto const& [key, event] : events->second)
+                if (event.Boss == boss && event.Last.DriverSpell == driverSpell && event.LastSpan.HitSpell)
+                    hitSpell = event.LastSpan.HitSpell;
+        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(hitSpell, difficulty);
+        bool const deals = hit && (hit->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || hit->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
+            || hit->HasAura(SPELL_AURA_PERIODIC_DAMAGE));
+        return deals && hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL ? 0.0f : 1.0f;
+    }
+
     /// One later turn of a raid damage window, not scheduled yet: the window, its span and when its event is due.
     struct LaterTurn
     {
@@ -872,6 +887,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     window.DriverSpell = open.CastSpell;
                     window.StartMs = open.StartMs;
                     window.EndMs = open.EndMs;
+                    window.MagicShare = WindowMagicShare(cooldowns, groupGuid, open.Boss, open.CastSpell, map->GetDifficultyID());
                     snapshot.Windows.push_back(window);
                 }
             }
@@ -1053,9 +1069,19 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             cooldowns.FreshSpans.erase(party);
             cooldowns.TankHits.erase(party);
             cooldowns.TankHitsLogged.erase(party);
+            cooldowns.LastPending.erase(party);
+            cooldowns.Running.erase(party);
             continue;
         }
         std::vector<Upcoming> const& upcoming = engaged->second;
+        std::vector<BotCooldownPlan::DueWindow>& running = cooldowns.Running[party];
+        {
+            std::vector<BotCooldownPlan::DueWindow> pendingNow;
+            for (Upcoming const& seen : upcoming)
+                pendingNow.push_back({ seen.Window, seen.DueMs });
+            BotCooldownPlan::KeepRunning(running, cooldowns.LastPending[party], pendingNow, now, BOT_COOLDOWN_PLAN_LEAD_MS, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
+            cooldowns.LastPending[party] = std::move(pendingNow);
+        }
         std::vector<BotCooldownBoard::TankHit>& tankHits = tankHitsByParty[party];
         BotDefensivePlan::KeepLandingHits(tankHits, cooldowns.TankHits[party], now, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
         cooldowns.TankHits[party] = tankHits;
@@ -1242,7 +1268,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             }
             for (BotCooldownPlan::Cooldown const& cooldown : agent->Cooldowns)
                 if (cooldown.Spell == entry.Row.Spell && cooldown.ReadyInMs
-                    && BotCooldownPlan::After(now + cooldown.ReadyInMs, entry.Row.StartMs + BotCooldownPlan::ServeLateMs))
+                    && BotCooldownPlan::After(now + cooldown.ReadyInMs, BotCooldownPlan::ServedUntil(entry.Row.StartMs, entry.Row.EndMs)))
                 {
                     close(entry, BotCooldownPlan::PlanStatus::Replanned, "spent_off_plan");
                     reason = "spent_off_plan";
@@ -1369,7 +1395,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     close(entry, BotCooldownPlan::PlanStatus::Replanned, reason);
                 // A window whose event already ran is still ahead: it is no longer pending, so it comes from its row.
                 if ((entry.Reason != "window_gone") && !BotCooldownPlan::After(entry.DueMs, now + 500)
-                    && BotCooldownPlan::After(entry.Row.StartMs + BotCooldownPlan::ServeLateMs, now) && entry.Status == BotCooldownPlan::PlanStatus::Replanned)
+                    && BotCooldownPlan::After(BotCooldownPlan::ServedUntil(entry.Row.StartMs, entry.Row.EndMs), now) && entry.Status == BotCooldownPlan::PlanStatus::Replanned)
                 {
                     uint64 const key = entry.SourceKey ^ (uint64(entry.DueMs / 1000) << 40);
                     if (std::none_of(windows.begin(), windows.end(), [&](BotCooldownPlan::UpcomingWindow const& w) { return w.Key == key; }))
@@ -1385,9 +1411,14 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     }
                 }
             }
-            for (Upcoming const& seen : upcoming)
+            // The pending windows, and the one of a cast in progress that has no row yet.
+            std::vector<BotCooldownPlan::DueWindow> ahead = cooldowns.LastPending[party];
+            ahead.insert(ahead.end(), running.begin(), running.end());
+            for (BotCooldownPlan::DueWindow const& seen : ahead)
             {
                 uint64 const key = seen.Window.Key ^ (uint64(seen.DueMs / 1000) << 40);
+                if (std::any_of(windows.begin(), windows.end(), [&](BotCooldownPlan::UpcomingWindow const& w) { return w.Key == key; }))
+                    continue;
                 bool held = false;
                 for (BotCooldownPlan::PlanEntry const& entry : sequence)
                     if ((entry.Status == BotCooldownPlan::PlanStatus::Issued || entry.Status == BotCooldownPlan::PlanStatus::Fired)
@@ -1482,7 +1513,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             {
                 // A cooldown that comes back after its order's moment is waited for while it still serves the window.
                 if (BotCooldownPlan::Agent const* const holder = agentOf(entry.Row.Bot); holder
-                    && BotCooldownPlan::After(entry.Row.StartMs + BotCooldownPlan::ServeLateMs, now)
+                    && BotCooldownPlan::After(BotCooldownPlan::ServedUntil(entry.Row.StartMs, entry.Row.EndMs), now)
                     && std::any_of(holder->Cooldowns.begin(), holder->Cooldowns.end(), [&](BotCooldownPlan::Cooldown const& cooldown)
                     {
                         return cooldown.Spell == entry.Row.Spell && cooldown.ReadyInMs;
@@ -1569,6 +1600,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 window.DriverSpell = entry.Row.DriverSpell;
                 window.StartMs = entry.Row.StartMs - BOT_COOLDOWN_PLAN_LEAD_MS;
                 window.EndMs = entry.Row.EndMs;
+                window.MagicShare = WindowMagicShare(cooldowns, party, entry.Row.Caster, entry.Row.DriverSpell, map->GetDifficultyID());
                 snapshot.Windows.push_back(window);
             }
         }

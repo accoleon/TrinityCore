@@ -287,3 +287,41 @@ TEST_CASE("A walk led back into a pool it was turned out of goes round it leg by
     }
     CHECK(std::hypot(meets.X - x, meets.Y - y) <= 0.5f);
 }
+
+TEST_CASE("A way round an area keeps to the circle it is bound to", "[BotGroundWalk]")
+{
+    // What strikes at a touch lies near the edge of the circle (8.5 yd of it walked in): the shorter way round it is outside.
+    std::vector<Disk> const touch{ { 0.0f, -6.0f, 3.2f } };
+    auto const farthest = [&](Config const& config, float x, float y, float& inside)
+    {
+        constexpr float ToX = -4.0f, ToY = -6.9f;
+        float far = 0.0f;
+        inside = 0.0f;
+        for (int i = 0; i < 200 && std::hypot(ToX - x, ToY - y) > 0.01f; ++i)
+        {
+            Step const step = NextStep(x, y, ToX, ToY, touch, config);
+            float const leg = std::hypot(step.X - x, step.Y - y);
+            float const go = std::min(leg, 1.5f);
+            float const nx = x + (step.X - x) / leg * go;
+            float const ny = y + (step.Y - y) / leg * go;
+            inside += InsideYards(x, y, nx, ny, touch);
+            x = nx;
+            y = ny;
+            far = std::max(far, std::hypot(x, y));
+        }
+        CHECK(std::hypot(ToX - x, ToY - y) <= 0.01f);
+        return far;
+    };
+    float inside = 0.0f;
+    CHECK(farthest({}, 4.0f, -6.9f, inside) > 9.0f);
+    Config bound;
+    bound.Bound = { 0.0f, 0.0f, 8.5f };
+    CHECK(farthest(bound, 4.0f, -6.9f, inside) <= 8.5f);
+    CHECK(inside < 0.5f);
+    // Thrown out of the circle it comes back in at once and goes round inside.
+    CHECK(NextStep(6.8f, -11.7f, -4.0f, -6.9f, touch, bound).Around);
+    CHECK(farthest(bound, 6.8f, -11.7f, inside) <= 13.6f);
+    CHECK(inside < 0.5f);
+    Step const back = NextStep(6.8f, -11.7f, -4.0f, -6.9f, touch, bound);
+    CHECK(std::hypot(back.X, back.Y) <= 8.6f);
+}

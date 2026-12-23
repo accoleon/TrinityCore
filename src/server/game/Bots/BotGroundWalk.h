@@ -40,6 +40,8 @@ namespace BotGroundWalk
         float MarginYd = 8.0f;          // how far past the straight line's box the way may lead
         float InsideCostYd = 8.0f;      // what a yard inside an area counts for beside a yard outside
         float MaxWalkYd = 60.0f;        // a longer walk goes straight
+        Disk Bound;                     // the circle the way keeps to (no radius: none)
+        float OutsideCostYd = 8.0f;     // what a yard outside it counts for beside a yard inside
     };
 
     struct Step
@@ -56,7 +58,7 @@ namespace BotGroundWalk
     float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks);
 
     /// The next leg of the way from (\a fromX, \a fromY) to (\a toX, \a toY) with the lowest cost: its length, each yard inside
-    /// an area counted `InsideCostYd` more. An end inside an area is still reached.
+    /// an area counted `InsideCostYd` more and each yard outside `Config::Bound` `OutsideCostYd` more. An end inside an area is still reached.
     Step NextStep(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, Config const& config = {});
 
     /// The next leg of a walk that goes round the areas at a distance: `NextStep` with every area widened by the first of \a marginsYd
