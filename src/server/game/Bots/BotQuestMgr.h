@@ -991,6 +991,8 @@ private:
         // hostile (a duel): the step fights it while it is, and picks again once it is friendly with no credit.
         // Cleared by Advance.
         ObjectGuid GossipSelectNpc;
+        // FindPointGossipNpc: the creature at the row's point that offers the step's gossip option. Cleared by Advance.
+        ObjectGuid PointGossipNpc;
 
         // A `click` step whose named object was not found at its guide point: the step
         // falls back to its hint (DoHint) for the rest of this step entry instead of
@@ -2424,6 +2426,9 @@ private:
     /// option does - a teleport - is the next rows' state). A quest's row is CreditNpcGossipObjective's. False - the row is
     /// then recorded and advanced like any `talk` - when the NPC is not in range or the menu does not offer the option.
     bool PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step);
+    /// The nearest friendly gossip creature around the row's point whose menu offers the step's option; searched once the
+    /// bot is at the point.
+    Creature* FindPointGossipNpc(Player* bot, State& state, BotGuideStep const& step);
     /// An objective step of a quest with an open MONSTER objective that the click of a spell-clickable creature the bot
     /// sees credits, by the click spell's effect or script or by the creature's own SmartAI (GetSpellClickCreditIndex):
     /// walk to it and click it. True while it walks/clicks.

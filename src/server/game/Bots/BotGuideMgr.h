@@ -151,7 +151,7 @@ struct BotGuideStep
     bool HasMapId = false;
     uint32 AreaId = 0;
     BotGuideLocSource LocSource = BotGuideLocSource::None;
-    bool Sticky = false;                                // Zygor |sticky (loaded only)
+    bool Sticky = false;                                // Zygor |sticky: shown beside later steps (DoKill)
     /// The step_order of each later step a Zygor `stickystart "L"` window open at this step
     /// names (`bot_guide_step.sticky_orders`); their kill targets are killed on the way (BotQuestMgr::DoStickyKill).
     std::vector<uint32> StickyOrders;

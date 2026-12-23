@@ -1793,6 +1793,7 @@ void BotQuestMgr::ResetStepInteraction(State& state)
     state.StepGossipTotal = -1;
     state.StepGossipAnswerMs = 0;
     state.GossipSelectNpc.Clear();
+    state.PointGossipNpc.Clear();
     state.GoUseBefore = -1;
     state.GoUseEntry = 0;
     state.CastBefore = -1;

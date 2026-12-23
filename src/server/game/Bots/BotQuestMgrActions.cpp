@@ -1695,6 +1695,37 @@ namespace
         return step.GossipOptionId != 0 || !step.GossipOptionText.empty();
     }
 
+    /// The gossip menu the creature shows this bot holds the option the step names (by id or text).
+    bool CreatureOffersStepOption(Player const* bot, Creature const* creature, BotGuideStep const& step)
+    {
+        if (!StepNamesGossipOption(step))
+            return false;
+        for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(bot->GetGossipMenuForSource(creature)))
+            if ((step.GossipOptionId && item.GossipOptionID == step.GossipOptionId)
+                || (!step.GossipOptionText.empty() && item.OptionText == step.GossipOptionText))
+                return true;
+        return false;
+    }
+
+    /// A sticky kill row is shown beside the steps after it and not waited on: this is how far ahead (in guide steps) a
+    /// row of the same objective is looked for to hold the bot instead.
+    constexpr uint32 BOT_STICKY_HOLD_STEPS = 5;
+
+    /// A later row of the route, within BOT_STICKY_HOLD_STEPS guide steps and not sticky itself, names the row's quest
+    /// objective.
+    bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step)
+    {
+        for (uint32 i = index + 1; i < route.Steps.size(); ++i)
+        {
+            BotGuideStep const& later = route.Steps[i];
+            if (later.Order > step.Order + BOT_STICKY_HOLD_STEPS)
+                break;
+            if (!later.Sticky && later.QuestId == step.QuestId && later.ObjectiveIndex == step.ObjectiveIndex)
+                return true;
+        }
+        return false;
+    }
+
     /// The row's own open objective counts a creature that stands nowhere in the world, and the row names a gossip option of
     /// a spawned NPC with a script of its own: that script gives the credit when the option is picked.
     bool StepGossipOptionGivesCredit(Player* bot, BotGuideStep const& step)
@@ -5232,18 +5263,6 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
                 return true;
         return false;
     };
-    // The creature's own gossip menu offers the option the step names (by id or text).
-    auto offersStepOption = [&](Creature const* creature)
-    {
-        if (!StepNamesGossipOption(step))
-            return false;
-        for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(creature->GetGossipMenuId()))
-            if ((step.GossipOptionId && item.GossipOptionID == step.GossipOptionId)
-                || (!step.GossipOptionText.empty() && item.OptionText == step.GossipOptionText))
-                return true;
-        return false;
-    };
-
     // Rank: credits the step's objective, then offers the step's option, then is the one the step's text names;
     // the nearest to the bot within a rank.
     Creature* npc = nullptr;
@@ -5260,7 +5279,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
             continue;
         bool const credits = creditsObjective(creature);
         bool const named = !step.NpcName.empty() && step.NpcName.find(creature->GetName()) != std::string::npos;
-        uint32 const rank = (credits ? 4u : 0u) + (offersStepOption(creature) ? 2u : 0u) + (named ? 1u : 0u);
+        uint32 const rank = (credits ? 4u : 0u) + (CreatureOffersStepOption(bot, creature, step) ? 2u : 0u) + (named ? 1u : 0u);
         // One a walk does not reach is taken only when no reachable candidate is left: its walk then goes to the
         // routed stall recovery.
         bool const walkable = WalkableObjective(bot, state, creature);
@@ -6746,18 +6765,58 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
     return true;
 }
 
+Creature* BotQuestMgr::FindPointGossipNpc(Player* bot, State& state, BotGuideStep const& step)
+{
+    // The creature already found for this step entry is kept while the bot walks to it, off the point.
+    if (!state.PointGossipNpc.IsEmpty())
+        return ObjectAccessor::GetCreature(*bot, state.PointGossipNpc);
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+        || (!WithinStepArriveRadius(bot, step, x, y, z) && (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE || BotTravelMgr::InAir(bot))))
+        return nullptr;
+
+    constexpr float POINT_NPC_RANGE = 30.0f;
+    std::list<Creature*> creatures;
+    bot->GetCreatureListWithOptionsInGrid(creatures, 2.0f * POINT_NPC_RANGE, FindCreatureOptions());
+    Creature* npc = nullptr;
+    for (Creature* creature : creatures)
+        if (creature->IsAlive() && creature->IsGossip() && bot->InSamePhase(creature) && !bot->IsValidAttackTarget(creature)
+            && !creature->IsInCombat() && !creature->IsInEvadeMode() && creature->GetExactDist2d(x, y) <= POINT_NPC_RANGE
+            && CreatureOffersStepOption(bot, creature, step) && (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
+            && WalkableObjective(bot, state, creature))
+            npc = creature;
+    if (npc)
+        state.PointGossipNpc = npc->GetGUID();
+    return npc;
+}
+
 bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step)
 {
     // A quest-less row only: a quest's row picks its option through CreditNpcGossipObjective, and a re-pick here each
     // retry would restart whatever the option starts (an escort, a scripted event) until the attempt cap.
-    if (!bot || !step.NpcId || step.QuestId || !StepNamesGossipOption(step))
+    if (!bot || step.QuestId || !StepNamesGossipOption(step))
+        return false;
+    // An objective row naming no creature or object takes the option from a creature standing at its point.
+    bool const atPointRow = !step.NpcId;
+    if (atPointRow && (step.Action != BotGuideAction::Objective || step.GameObjectId))
         return false;
     if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
         return false;
 
-    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
-    if (!npc || !bot->InSamePhase(npc) || bot->IsValidAttackTarget(npc) || !npc->IsGossip())
+    Creature* npc = atPointRow ? FindPointGossipNpc(bot, state, step)
+        : bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc || !npc->IsAlive() || !bot->InSamePhase(npc) || bot->IsValidAttackTarget(npc) || !npc->IsGossip())
+    {
+        // The creature found at the point is lost: the row advances from where the bot stands, not walks back.
+        if (atPointRow && !state.PointGossipNpc.IsEmpty())
+        {
+            Advance(bot, state);
+            return true;
+        }
         return false;
+    }
+    uint32 const npcEntry = npc->GetEntry();
 
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
@@ -6789,6 +6848,11 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
         InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "not_offered").Str("kind", "step_option")
             .Int("gossip_option_id", step.GossipOptionId).UInt("menu", menuId).Str("offered", offered).Emit();
         bot->PlayerTalkClass->SendCloseGossip();
+        if (atPointRow)
+        {
+            Advance(bot, state);
+            return true;
+        }
         return false;
     }
 
@@ -6803,9 +6867,9 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
     select.GossipOptionID = optionId;
     select.GossipID = int32(menuId);
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
-    state.LastInteractNpcId = step.NpcId;
+    state.LastInteractNpcId = npcEntry;
 
-    InteractEv("gossip", bot, state, step.NpcId, npc->GetGUID(), step.QuestId, "picked").Str("kind", "step_option")
+    InteractEv("gossip", bot, state, npcEntry, npc->GetGUID(), step.QuestId, "picked").Str("kind", "step_option")
         .Str("picked_by", pickedBy).Int("gossip_option_id", optionId).UInt("menu", menuId).Str("option_text", optionText)
         .UInt("map", mapBefore).Bool("teleporting", bot->IsBeingTeleported())
         .Emit();
@@ -7540,6 +7604,19 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     if (own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0)
                     {
                         uint32 const entry = uint32(own->ObjectID);
+                        // A sticky row is not waited on: an objective nothing can be killed for is left to the later
+                        // row that names it.
+                        if (step.Sticky && !step.Bound && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob)
+                            && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
+                            && !IsGuideQuestObjectiveDone(bot, questId, *own) && state.Route
+                            && LaterRowHoldsObjective(*state.Route, state.Step, step))
+                        {
+                            state.EvDoneWhy = "sticky_left_to_later_row";
+                            ForgetObjectiveRow(state);
+                            Advance(bot, state);
+                            return;
+                        }
+
                         if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
                             && (CreditGossipObjective(bot, state, step)
                                 || (!state.ObjectiveCreditStalled
@@ -8522,6 +8599,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     }
 
     if (step.Action == BotGuideAction::Objective && SummonByTalk(bot, state, step))
+        return;
+
+    // A quest-less objective row naming a gossip option and no creature picks it from a creature at its point.
+    if (step.Action == BotGuideAction::Objective && !step.QuestId && !step.NpcId && PickTalkStepGossipOption(bot, state, step))
         return;
 
     // An open required objective nothing in the world data credits (no spawn, no KillCredit1/KillCredit2, no
