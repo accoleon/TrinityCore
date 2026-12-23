@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_16_world_west_sanctum_quest_spawns.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_22_world_west_sanctum_quest_spawns.sql'" == 1
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99858001 AND 99858018" == 18
 db world "SELECT COUNT(*) FROM gameobject WHERE guid = 99858001 AND id = 526810" == 1
 db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry = 132801 AND Item = 241192" == 1

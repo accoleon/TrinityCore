@@ -30,3 +30,11 @@ Every point is within 0.2 yd of the terrain; none moved. All are reached by `.bo
 | 242604 | 7738.28 | -3775.7 | 25.0098 | 25.01 |
 | 240421 | 7708.37 | -3586.31 | 37 | 37.20 |
 | 526810 | 7703.98 | -3443.21 | 47.4068 | 47.41 |
+
+## Wave 3: the close-in with a progress limit
+
+`wave3-events.txt`: six bots staged around the chest (`chest_close_in.stage`, step 157) and three on the full path
+(`west_sanctum.stage`, suffix c). All nine loot 526810, none is refused, and all nine turn in 88979. The later stop at
+step 168 (quest 87392, `no_drop_source`) is outside these quests.
+
+The waves applied the migration as `2026_12_23_16_world_west_sanctum_quest_spawns.sql`; it lands as `2026_12_23_22_world_west_sanctum_quest_spawns.sql` with the same content.
