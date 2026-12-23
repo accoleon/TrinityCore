@@ -7,8 +7,8 @@ DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (246510,2
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulties`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`event_param_string`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`action_param7`,`action_param_string`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_param_string`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
 (246510,0,0,0,'',0,0,100,0,1000,2000,4000,9000,0,'',11,1255701,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - In Combat - Cast ''Void Curse'''),
 (246510,0,1,0,'',0,0,100,0,11000,12000,13000,16000,0,'',11,1255851,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - In Combat - Cast ''Gravity Well'''),
-(246510,0,2,0,'',83,0,100,0,1255851,0,0,0,0,'',67,1,1,1,0,0,100,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - On Gravity Well Cast - Queue Null Beam'),
-(246510,0,3,0,'',59,0,100,0,1,0,0,0,0,'',11,1255822,1,0,0,0,0,0,NULL,2,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - After Gravity Well - Cast ''Null Beam'''),
+(246510,0,2,0,'',83,0,100,0,1255851,0,0,0,0,'',67,1,1,1,0,0,100,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - On Gravity Well Cast - Queue Umbral Beam'),
+(246510,0,3,0,'',59,0,100,0,1,0,0,0,0,'',11,1255885,1,0,0,0,0,0,NULL,2,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - After Gravity Well - Cast ''Umbral Beam'''),
 (247353,0,0,0,'',0,0,100,0,1000,2000,13000,16000,0,'',11,1255885,0,0,0,0,0,0,NULL,2,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - In Combat - Cast ''Umbral Beam'''),
 (247353,0,1,0,'',0,0,100,0,5000,6000,5000,8000,0,'',11,1255701,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Consul Nebulor - In Combat - Cast ''Void Curse''');
 
