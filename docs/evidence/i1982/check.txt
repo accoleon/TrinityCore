@@ -1,0 +1,50 @@
+# build 445ee5c9af7d, stage geode.stage --suffix b (Geodeab guid 97, Geodebb guid 98)
+## observe slice-i1982 check geode.check
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM character_bot_route r JOIN characters c
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE quest_id=69965
+PASS  3  db  15 == 15  SELECT COUNT(*) FROM creature WHERE id=193671 AND guid BETWE
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_43_world
+PASS  5  log  0 == 0  193671|382013|998719(0[0-9]|1[0-4])
+check: 5 passed, 0 failed
+## characters DB: character_bot_route
+name	guid	step	step_order	fail_step	giveups
+Geodeab	97	45	34	NULL	NULL
+Geodebb	98	67	50	NULL	NULL
+## bots-events.sqlite event (guid,t,x,y,feature,type,payload)
+98|1798029009889|3525|-1312|interact|click|{"step":28,"entry":193671,"guid":"Creature-0-1-2444-0-193671-000000018D","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":0,"total_to":0}
+98|1798029011409|3525|-1312|interact|click|{"step":28,"entry":193671,"guid":"Creature-0-1-2444-0-193671-000000018D","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":0,"total_to":0}
+98|1798029012930|3525|-1312|interact|click|{"step":28,"entry":193671,"guid":"Creature-0-1-2444-0-193671-000000018D","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":0,"total_to":0}
+98|1798029013943|3525|-1312|quest|objective|{"step":28,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":0,"to":1,"required":6}
+98|1798029025820|3578|-1227|interact|click|{"step":29,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000189","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":1,"total_to":1}
+98|1798029027364|3578|-1227|interact|click|{"step":29,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000189","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":1,"total_to":1}
+98|1798029028885|3578|-1227|interact|click|{"step":29,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000189","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":1,"total_to":1}
+98|1798029029388|3578|-1227|quest|objective|{"step":29,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":1,"to":2,"required":6}
+98|1798029037259|3655|-1214|interact|click|{"step":30,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000186","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":2,"total_to":2}
+98|1798029038767|3655|-1214|interact|click|{"step":30,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000186","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":2,"total_to":2}
+98|1798029039780|3655|-1214|quest|objective|{"step":30,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":2,"to":3,"required":6}
+98|1798029051401|3579|-1161|interact|click|{"step":32,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000187","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":3,"total_to":3}
+98|1798029052936|3579|-1161|interact|click|{"step":32,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000000187","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":3,"total_to":3}
+98|1798029053944|3579|-1161|quest|objective|{"step":32,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":3,"to":5,"required":6}
+98|1798029063323|3595|-1237|interact|click|{"step":34,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B1","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":5,"total_to":5}
+98|1798029064834|3595|-1237|interact|click|{"step":34,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B1","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":5,"total_to":5}
+98|1798029066348|3595|-1237|interact|click|{"step":34,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B1","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":5,"total_to":5}
+98|1798029066851|3595|-1237|quest|objective|{"step":34,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":5,"to":6,"required":6}
+98|1798029066851|3595|-1237|quest|objectives_done|{"step":34,"quest":69965}
+97|1798029080159|3587|-1299|interact|click|{"step":28,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000001383","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":0,"total_to":0}
+97|1798029081682|3587|-1299|interact|click|{"step":28,"entry":193671,"guid":"Creature-0-1-2444-0-193671-0000001383","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":0,"total_to":0}
+97|1798029082695|3587|-1299|quest|objective|{"step":28,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":0,"to":1,"required":6}
+97|1798029092858|3566|-1230|interact|click|{"step":29,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B3","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":1,"total_to":1}
+97|1798029094377|3566|-1230|interact|click|{"step":29,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B3","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":1,"total_to":1}
+97|1798029095883|3566|-1230|interact|click|{"step":29,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B3","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":1,"total_to":1}
+97|1798029096393|3566|-1230|quest|objective|{"step":29,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":1,"to":2,"required":6}
+97|1798029105259|3656|-1214|interact|click|{"step":30,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B4","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":2,"total_to":2}
+97|1798029106767|3656|-1214|interact|click|{"step":30,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B4","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":2,"total_to":2}
+97|1798029107770|3656|-1214|quest|objective|{"step":30,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":2,"to":3,"required":6}
+97|1798029119390|3579|-1161|interact|click|{"step":32,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B7","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":3,"total_to":3}
+97|1798029120907|3579|-1161|interact|click|{"step":32,"entry":193671,"guid":"Creature-0-1-2444-0-193671-00000013B7","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":3,"total_to":3}
+97|1798029121912|3579|-1161|quest|objective|{"step":32,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":3,"to":5,"required":6}
+97|1798029133558|3529|-1238|interact|click|{"step":34,"entry":193671,"guid":"Creature-0-1-2444-0-193671-000000018E","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":5,"total_to":5}
+97|1798029135076|3529|-1238|interact|click|{"step":34,"entry":193671,"guid":"Creature-0-1-2444-0-193671-000000018E","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":5,"total_to":5}
+97|1798029136604|3529|-1238|interact|click|{"step":34,"entry":193671,"guid":"Creature-0-1-2444-0-193671-000000018E","quest":69965,"result":"credits_nothing","kind":"spell_click","total_from":5,"total_to":5}
+97|1798029137621|3529|-1238|quest|objective|{"step":34,"quest":69965,"objective":429578,"objective_type":0,"object":193672,"from":5,"to":6,"required":6}
+97|1798029137621|3529|-1238|quest|objectives_done|{"step":34,"quest":69965}
