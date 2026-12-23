@@ -27,7 +27,3 @@ SELECT 900000000 + s.`id`, s.`source`, s.`guide`, s.`faction`, s.`level_min`, s.
  WHERE s.`source` = 'rxp' AND s.`action` = 'kill' AND s.`quest_id` = 66112
    AND s.`objective_index` = 1 AND s.`npc_id` = 192274 AND s.`bound` = 1
    AND o.`id` IS NULL;
-
-UPDATE `bot_guide_step` SET `bound` = 0
- WHERE `id` >= 900000000 AND `source` = 'rxp' AND `quest_id` = 66112
-   AND `objective_index` = 2 AND `npc_id` = 192266 AND `bound` = 1;
