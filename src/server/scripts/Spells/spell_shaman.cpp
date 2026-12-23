@@ -5235,6 +5235,7 @@ enum ShamanSummonSpells
     SPELL_SHAMAN_STORM_ELEMENTAL_STORMFURY      = 157375,
     SPELL_SHAMAN_STORM_ELEMENTAL_CALL_LIGHTNING = 157348,
     SPELL_SHAMAN_STORM_ELEMENTAL_WIND_GUST      = 157331,
+    SPELL_SHAMAN_WIND_GUST_HASTE                = 263806,
 };
 
 enum ShamanSummonCreatures
@@ -6238,6 +6239,26 @@ class spell_sha_lively_totems_restoration : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_sha_lively_totems_restoration::CheckProc);
+    }
+};
+
+// 157319 - Primal Storm Elemental, 462990 - Lesser Primal Storm Elemental: the haste of Wind Gust has no duration of its own and
+// ends with the elemental.
+class spell_sha_storm_elemental_wind_gust : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_WIND_GUST_HASTE });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_SHAMAN_WIND_GUST_HASTE);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_storm_elemental_wind_gust::HandleRemove, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -8198,6 +8219,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScriptWithArgs(spell_sha_stormflurry, "spell_sha_stormflurry_windstrike",
         SPELL_SHAMAN_STORMFLURRY, SPELL_SHAMAN_WINDSTRIKE_DAMAGE_MAIN_HAND, SPELL_SHAMAN_WINDSTRIKE_DAMAGE_OFF_HAND);
     RegisterSpellScript(spell_sha_stormflurry_damage);
+    RegisterSpellScript(spell_sha_storm_elemental_wind_gust);
     RegisterSpellScript(spell_sha_stormfury_damage);
     RegisterSpellScript(spell_sha_stormsurge);
     RegisterSpellScriptWithArgs(spell_sha_delayed_stormstrike_mod_charge_drop_proc, "spell_sha_stormsurge_proc");

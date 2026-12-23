@@ -85,9 +85,10 @@ when knows(188443) and ready(188443) and in_combat and target_enemies_within(10)
 # Ascendance 114050 at a boss, and at a pack that stands together; held for a far larger stand seconds away (`burst_waits`).
 # The +24 reference (nMqTCFLx9XH31vG6#14) casts 13 in 30 minutes, at its stands and its bosses.
 when knows(114050) and ready(114050) and in_combat and victim and not has_aura(1219480) and not burst_waits(114050) and (boss_fight or (target_enemies_within(10) >= 3 and pack_stacked(8, 60))) -> cast 114050
-# The spenders: Earthquake (462620 at the target, 61882 at a place) beside an Ancestor or from five targets, Elemental Blast below that.
-when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(10) >= 3 and (has_aura(447244) or target_enemies_within(10) >= 5 or not knows(117014)) -> cast 462620
-when knows(61882) and ready(61882) and in_combat and affordable(61882) and target_enemies_within(10) >= 3 and (has_aura(447244) or target_enemies_within(10) >= 5 or not knows(117014)) -> cast 61882
+# The spenders: Earthquake (462620 at the target, 61882 at a place) from five targets, Elemental Blast at three and four: it also
+# leaves one of its haste, mastery or critical strike buffs on the shaman.
+when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(10) >= 3 and (target_enemies_within(10) >= 5 or not knows(117014)) -> cast 462620
+when knows(61882) and ready(61882) and in_combat and affordable(61882) and target_enemies_within(10) >= 3 and (target_enemies_within(10) >= 5 or not knows(117014)) -> cast 61882
 when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 3 and target_enemies_within(10) <= 4 -> cast 117014
 # Purging Flames' Lava Burst strikes every enemy with the shaman's Flame Shock.
 when knows(51505) and ready(51505) and in_combat and target_enemies_within(10) >= 3 and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) -> cast 51505

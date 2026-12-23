@@ -48,14 +48,15 @@ when in_combat and knows(97462) and ready(97462) and group_members < 10 and not 
 when in_combat and knows(118038) and ready(118038) and group_members < 10 and not has_aura(118038) and projected_loss_pct(3000) >= 25 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not defensive_held -> cast 118038 self
 include _kits/defend_hp.dsl 184364 10 35
 # Stances and defensives as the +24 reference Arms (Rq8vjW6TXLaMwYPA#1) uses them: Defensive Stance 386208 while the tank draws
-# a chained gather (18.2 and 112.3 s, each gather's start), Battle Stance 386164 back once the pack stacks (33.9 and 128.8 s)
+# a chained gather and no creature is in reach, Battle Stance 386164 back once three are in reach or the pack stacks
 # and outside a gather; Defensive Stance also through a raid damage window (`raid_cooldown_window`) unless Die by the Sword
 # 118038 is up, and no Battle Stance inside the window; Spell Reflection 23920 ahead of a hit of a quarter of its health
 # (Feast of Misery, Razor Dive, Frozen Tempest, Echoing Maul: its presses follow the hits, 23 s apart at the closest), pressed
 # as the first hit is about to land, so its 5 s also cover the hits that follow (Spoiled Supplies' waves 2.2 s apart: the
 # reference presses it 1.0 to 2.0 s after the cast, the first wave lands at 1.1 s);
 # Impending Victory 202168 at half health (once, 114.3 s).
-when knows(386208) and ready(386208) and pull_gather == 1 and not has_aura(386208) -> cast 386208 self
+# In a gather it is the stance of the walk: with three creatures in reach the Warrior is fighting the pack and takes Battle Stance.
+when knows(386208) and ready(386208) and pull_gather == 1 and enemies_within(8) == 0 and not has_aura(386208) -> cast 386208 self
 when knows(386208) and ready(386208) and in_combat and raid_cooldown_window and not has_aura(118038) and not has_aura(386208) -> cast 386208 self
 # A hit already aimed at the warrior (a mark it carries): Defensive Stance ahead of it and Spell Reflection as it is about to land. The
 # reference Arms have one of them or Die by the Sword up at each of 22 Echoing Maul marks at +21 to +25.
@@ -65,7 +66,7 @@ when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and mar
 when knows(386208) and ready(386208) and in_combat and group_members < 10 and aura_loss_pct(0) >= 60 and not has_aura(386208) -> cast 386208 self
 # Battle Stance waits when a raid damage hit lands within 7.5 s: the change would leave Defensive Stance recovering (6 s) at the hit.
 # `raid_damage_ms` sees the hit until its cast begins, `party_hit_ms(60)` while the boss casts it.
-when knows(386164) and ready(386164) and not has_aura(386164) and not raid_cooldown_window and marked_hit_pct(5000) == 0 and pull_gather != 1 and pack_stacked(8, 60) and aura_loss_pct(0) < 30 and (raid_damage_ms < 0 or raid_damage_ms > 7500) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 7500) -> cast 386164 self
+when knows(386164) and ready(386164) and not has_aura(386164) and not raid_cooldown_window and marked_hit_pct(5000) == 0 and (enemies_within(8) >= 3 or (pull_gather != 1 and pack_stacked(8, 60))) and aura_loss_pct(0) < 30 and (raid_damage_ms < 0 or raid_damage_ms > 7500) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 7500) -> cast 386164 self
 # A burst of throws that can be reflected (Spoiled Supplies: the hit turned back deals its whole damage to the boss) has the first call:
 # the press comes as its first throw starts, and no other hit takes one that would leave it recovering (23 s) at the next burst. The
 # reference has a press at five of its six bursts and reflects a throw with each.

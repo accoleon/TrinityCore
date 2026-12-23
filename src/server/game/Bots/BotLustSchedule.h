@@ -27,8 +27,8 @@
 /// over, is worth at least the best set without a cast now.
 ///
 /// A fight's worth is the party's damage over the haste's 40 s against its damage on one creature: `n^a` on n creatures (the
-/// party's own area exponent), for as long as the fight lasts. A boss counts `BossWorth` more (its fight cannot be made
-/// shorter by a smaller pull), a pull the party is projected not to outlast `ForcedWeight` times, a pull the guide names
+/// party's own area exponent, `WorthExp` when it is set), for as long as the fight lasts. A boss counts `BossWorth` more (its
+/// fight cannot be made shorter by a smaller pull), a pull the party is projected not to outlast `ForcedWeight` times, a pull the guide names
 /// (`lust route N`) `NamedWeight` times. A later fight counts less the further away it is.
 ///
 /// Plain numbers in, no world read: `BotLustOrders` fills them, tests/game/BotLustSchedule.cpp checks them.
@@ -39,6 +39,7 @@ namespace BotLustSchedule
         double LustSec = 40.0;
         double SatedSec = 600.0;
         double BossWorth = 2.0;
+        double WorthExp = 0.0;          // the area exponent of a fight's worth (0: the party's own, which its kill times always use)
         double ForcedWeight = 1.5;
         double NamedWeight = 1.25;
         double HorizonSec = 1800.0;     // a later fight's worth falls by 1/e over this
@@ -58,6 +59,8 @@ namespace BotLustSchedule
         double BurstLookSec = 45.0;     // a major cooldown is kept for a stand at most this far away
         double BurstMargin = 1.25;      // what the later stand must be worth more, its time being a projection
         double LustBonus = 0.3;
+        double HasteBossWorth = 0.5;    // `BossWorth` and `WorthExp` when the raid haste itself is weighed (`HasteConfig`)
+        double HasteWorthExp = 0.65;
     };
 
     /// The party: its damage a second on one creature, its area exponent, and the creatures it took from its last chained
@@ -123,6 +126,10 @@ namespace BotLustSchedule
     /// Whether a member keeps its damage potion for a fight of \a later seconds away (a boss, a gather) that is worth more than
     /// the fight now with the share of the potion's cooldown the wait costs taken off.
     TC_GAME_API bool PotionKept(double nowWorth, std::vector<Fight> const& later, Config const& config);
+    /// \a config as the raid haste is weighed: it raises the damage of the whole party alike, so a fight is worth the damage a
+    /// party deals in it. That is its damage on one creature at a boss, and the `HasteWorthExp`-th power of the count in a pack
+    /// (the exponent over the party's own seconds in logged and in bot-played keystones).
+    TC_GAME_API Config HasteConfig(Config config);
     /// \a config with a fight's worth measured over a major cooldown's window instead of the haste's.
     TC_GAME_API Config BurstConfig(Config config);
     /// Whether a ready major cooldown of \a cooldownSec stays out of the fight now, worth \a nowWorth over the cooldown's window,

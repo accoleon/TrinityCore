@@ -210,3 +210,30 @@ TEST_CASE("BotLustSchedule: the potion waits for a better fight close ahead", "[
     CHECK_FALSE(PotionKept(now.Worth, Fights({ Pack(2, 0, 2) }, P(), now.Sec, C), C));
     CHECK_FALSE(PotionKept(now.Worth, {}, C));
 }
+
+TEST_CASE("BotLustSchedule: a boss leaves the haste to a gather behind it", "[BotLustSchedule]")
+{
+    Config const haste = HasteConfig(C);
+    auto const now = [&](std::size_t creatures, double health, bool boss)
+    {
+        std::vector<double> const pack(creatures, health);
+        Fight fight;
+        fight.Creatures = uint32(creatures);
+        fight.Boss = boss;
+        fight.Sec = KillSec(pack, P(), haste);
+        fight.Worth = Worth(pack, P(), boss, false, false, haste);
+        return fight;
+    };
+    Fight const boss = now(1, 60e6, true);
+    std::vector<Pull> const behind = { Pack(2, 0, 2), Pack(3, 7, 14) };
+    CHECK_FALSE(Decide(boss, Fights(behind, P(), boss.Sec, haste), 0.0, haste).Cast);
+    // With nothing but small packs behind it the boss takes it, as one whose gather comes after the exhaustion does.
+    std::vector<Pull> const small = { Pack(2, 0, 2), Pack(3, 0, 1) };
+    CHECK(Decide(boss, Fights(small, P(), boss.Sec, haste), 0.0, haste).Cast);
+    CHECK(Decide(boss, Fights(behind, P(), 650.0, haste), 0.0, haste).Cast);
+    // Every pack's worth grows by the same exponent, whatever the party's own is.
+    Party steep = P();
+    steep.AoeExp = 0.45;
+    std::vector<double> const pack(8, 200e6);
+    CHECK(Worth(pack, steep, false, false, false, haste) == Catch::Approx(Worth(pack, P(), false, false, false, haste)));
+}

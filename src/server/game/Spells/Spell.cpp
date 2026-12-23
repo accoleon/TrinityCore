@@ -2552,7 +2552,7 @@ void Spell::AddUnitTarget(Unit* target, uint32 effectMask, bool checkIfValid /*=
                 false /*immunity will be checked after complete EffectMask is known*/)
             : SPELL_MISS_IMMUNE;
 
-        if (targetInfo.ReflectResult == SPELL_MISS_MISS && target->HasAuraType(SPELL_AURA_REFLECT_SPELLS))
+        if (targetInfo.ReflectResult == SPELL_MISS_NONE && target->HasAuraType(SPELL_AURA_REFLECT_SPELLS))
             targetInfo.ReflectingSpellId = target->GetAuraEffectsByType(SPELL_AURA_REFLECT_SPELLS).front()->GetId();
 
         // Proc spell reflect aura when missile hits the original target

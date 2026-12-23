@@ -320,8 +320,10 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         return nullptr;
     }
 
-    std::vector<BotLustSchedule::Fight> const later = BotLustSchedule::Fights(ahead, party, fight.Sec, config);
-    BotLustSchedule::Decision const decision = BotLustSchedule::Decide(fight, later, readyInSec, config);
+    BotLustSchedule::Config const haste = BotLustSchedule::HasteConfig(config);
+    fight.Worth = BotLustSchedule::Worth(health, party, boss, forced, named, haste);
+    std::vector<BotLustSchedule::Fight> const later = BotLustSchedule::Fights(ahead, party, fight.Sec, haste);
+    BotLustSchedule::Decision const decision = BotLustSchedule::Decide(fight, later, readyInSec, haste);
 
     bool const ready = readyInSec <= 0.0;
     // A held fight dwindles as its creatures die and the fights ahead with it: only one that grew is a new question.

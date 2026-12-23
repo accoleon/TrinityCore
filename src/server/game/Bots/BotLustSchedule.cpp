@@ -23,9 +23,9 @@ namespace
 {
     using namespace BotLustSchedule;
 
-    double Spread(std::size_t alive, Party const& party)
+    double Spread(std::size_t alive, double exponent)
     {
-        return alive ? std::pow(double(alive), std::clamp(party.AoeExp, 0.0, 1.0)) : 0.0;
+        return alive ? std::pow(double(alive), std::clamp(exponent, 0.0, 1.0)) : 0.0;
     }
 
     /// Steps the kill of \a health with the damage even over the living: calls \a step(living, seconds) per stage.
@@ -39,7 +39,7 @@ namespace
             double const left = std::max(0.0, health[i] - done);
             std::size_t const alive = health.size() - i;
             if (left > 0.0 && party.Damage > 0.0)
-                step(alive, left * double(alive) / (party.Damage * Spread(alive, party)));
+                step(alive, left * double(alive) / (party.Damage * Spread(alive, party.AoeExp)));
             done = std::max(done, health[i]);
         }
     }
@@ -62,10 +62,11 @@ namespace BotLustSchedule
     {
         if (health.empty())
             return boss ? 1.0 + config.BossWorth : 0.0;
+        double const exponent = config.WorthExp > 0.0 ? config.WorthExp : party.AoeExp;
         double sum = 0.0, sec = 0.0;
         if (party.Damage <= 0.0)
         {
-            sum = Spread(health.size(), party) * config.LustSec;
+            sum = Spread(health.size(), exponent) * config.LustSec;
             sec = config.LustSec;
         }
         else
@@ -74,7 +75,7 @@ namespace BotLustSchedule
                 double const counted = std::min(seconds, config.LustSec - sec);
                 if (counted <= 0.0)
                     return;
-                sum += Spread(alive, party) * counted;
+                sum += Spread(alive, exponent) * counted;
                 sec += counted;
             });
         double worth = sum / config.LustSec;
@@ -225,6 +226,13 @@ namespace BotLustSchedule
         {
             return fight.InSec <= config.PotionLookSec && fight.Worth > nowWorth * (1.0 + fight.InSec / config.PotionSec);
         });
+    }
+
+    Config HasteConfig(Config config)
+    {
+        config.BossWorth = config.HasteBossWorth;
+        config.WorthExp = config.HasteWorthExp;
+        return config;
     }
 
     Config BurstConfig(Config config)
