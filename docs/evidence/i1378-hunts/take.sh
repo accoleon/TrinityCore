@@ -10,6 +10,6 @@ for i in 1 2 3; do      # one wait lasts 9 minutes at most
 done
 # the character stays before the table and takes no other hunt while the chat and the toasts of the reward show
 tools/observe/observe $S console "bots goal $3 none" | tail -1
-sleep 10
+sleep 20
 ./client.sh $S record stop --name $6 2>&1 | head -4
 ./client.sh $S exec cat /tmp/rec.start

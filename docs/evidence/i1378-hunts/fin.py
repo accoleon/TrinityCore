@@ -1,5 +1,5 @@
 import sqlite3,time,sys,subprocess,glob,os,json
-# fin.py <slice> <char> <label>: cut the take 8 s after the reward is taken, copy it, print the moments as seconds into the video.
+# fin.py <slice> <char> <label>: cut the take 14 s after the reward is taken, copy it, print the moments as seconds into the video.
 # The take is refused when the character did not use the portal, or took the reward outside the Sanctum or with no window shown.
 slice_,char,label=sys.argv[1:4]
 R='/home/accoleon/wowmidnight'
@@ -15,7 +15,7 @@ g=c.execute("select guid from bot where name=?",(char,)).fetchone()[0]
 rows=c.execute("select t,feature,type,payload from event where guid=? and subsystem='Prey' order by id",(g,)).fetchall()
 end=[t for t,f,ty,p in rows if f=='hunt' and ty=='end'][0]/1000
 for t,f,ty,p in rows: print(f'{t/1000-t0:7.1f} {f}.{ty} {p[:200]}')
-cut=end-t0+8
+cut=end-t0+14
 if [t/1000 for t,f,ty,p in rows if f=='table' and ty=='accepted'][0]<t0: sys.exit('refused: the hunt was taken before the recording began')
 for need in ('sanctum.arrived','reward.shown','reward.taken'):
     if not any(f'{f}.{ty}'==need and (need!='sanctum.arrived' or json.loads(p)['portal']) and json.loads(p).get('sanctum',True) for t,f,ty,p in rows): sys.exit('refused: no '+need)
