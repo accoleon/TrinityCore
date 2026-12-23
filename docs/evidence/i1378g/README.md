@@ -1,6 +1,6 @@
 # The thirty Normal targets in all four zones
 
-Data: `sql/updates/world/master/2026_12_23_01_world_prey_hunt_targets.sql`, 120 rows of `prey_hunt_target`.
+Data: `sql/updates/world/master/2026_12_23_14_world_prey_hunt_targets.sql`, 120 rows of `prey_hunt_target`.
 
 ## Checks
 
