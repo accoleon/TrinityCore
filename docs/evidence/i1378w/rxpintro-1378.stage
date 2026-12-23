@@ -17,3 +17,6 @@ bot Rxpvisit human female warrior fury
   at 2694 1268.1 943 1332.7
   quests rewarded 91281 88719 86852
   route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 98
+
+# A bot whose own start is Harandar still leaves it.
+bot Rxpharan haranir female warrior fury

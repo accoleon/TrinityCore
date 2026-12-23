@@ -1,0 +1,7 @@
+# The way to the Hunt Table with no GM help inside the window; the bots of the suffix-d wave.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE q.quest=91281 AND c.name IN ('Midalpald','Midhoward','Midalmagd','Midhomagd')" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE q.quest=88719 AND c.name IN ('Midalpald','Midhoward','Midalmagd','Midhomagd')" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE q.quest=88719 AND c.name IN ('Rxpalward','Rxphohund')" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE q.quest=86510 AND c.name IN ('Domalpald','Domhoward','Domalmagd','Domhohund')" == 4
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_40_world_domus_penumbra.sql'" == 1
+log DBErrors.log "(248328|235701|235703|242259|516728|42172|38573|38644|99893100|99893101|99893102|99872100|1229729|1220376|1220377)" == 0
