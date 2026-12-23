@@ -1172,6 +1172,38 @@ void PreyHuntMgr::UpdateAmbush(Player* player, Hunt& hunt)
     }
 }
 
+PlaceRefusal PreyHuntMgr::TryPlace(WorldObject const* hunter, Position const& origin, HuntValues const& values, Position& place)
+{
+    Map* map = hunter->GetMap();
+    float const angle = frand(0.0f, float(2 * M_PI));
+    float const distance = frand(values.ObjectMinDistance, values.ObjectMaxDistance);
+    float const x = origin.GetPositionX() + distance * std::cos(angle);
+    float const y = origin.GetPositionY() + distance * std::sin(angle);
+    float const z = map->GetHeight(hunter->GetPhaseShift(), x, y, origin.GetPositionZ() + 20.0f, true, 60.0f);
+    if (z <= INVALID_HEIGHT)
+        return PlaceRefusal::NoGround;
+    if (map->IsInWater(hunter->GetPhaseShift(), x, y, z))
+        return PlaceRefusal::Water;
+
+    // level ground only: on a slope the hunter slides off before it can use the object
+    for (int32 side = 0; side < 4; ++side)
+    {
+        float const sideX = x + LEVEL_GROUND_RADIUS * std::cos(side * float(M_PI_2));
+        float const sideY = y + LEVEL_GROUND_RADIUS * std::sin(side * float(M_PI_2));
+        if (std::fabs(map->GetHeight(hunter->GetPhaseShift(), sideX, sideY, z + 5.0f, true, 20.0f) - z) > LEVEL_GROUND_MAX_STEP)
+            return PlaceRefusal::Slope;
+    }
+
+    PathGenerator path(hunter);
+    if (!path.CalculatePath(origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ(), x, y, z) || path.GetPathType() != PATHFIND_NORMAL)
+        return PlaceRefusal::NoPath;
+    if (path.GetPathLength() > 2.0f * values.ObjectMaxDistance)
+        return PlaceRefusal::LongPath;
+
+    place.Relocate(x, y, z, frand(0.0f, float(2 * M_PI)));
+    return PlaceRefusal::None;
+}
+
 void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
 {
     HuntValues const& values = GetValues(*hunt.Target);
@@ -1185,29 +1217,10 @@ void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
         return;
     }
 
-    Map* map = player->GetMap();
-    float const angle = frand(0.0f, float(2 * M_PI));
-    float const distance = frand(values.ObjectMinDistance, values.ObjectMaxDistance);
-    float const x = player->GetPositionX() + distance * std::cos(angle);
-    float const y = player->GetPositionY() + distance * std::sin(angle);
-    float const z = map->GetHeight(player->GetPhaseShift(), x, y, player->GetPositionZ() + 20.0f, true, 60.0f);
-
     // one try per update until a point the hunter can walk to comes up
     hunt.NextObject = now + 1s;
-    if (z <= INVALID_HEIGHT || map->IsInWater(player->GetPhaseShift(), x, y, z))
-        return;
-
-    // level ground only: on a slope the hunter slides off before it can use the object
-    for (int32 side = 0; side < 4; ++side)
-    {
-        float const sideX = x + LEVEL_GROUND_RADIUS * std::cos(side * float(M_PI_2));
-        float const sideY = y + LEVEL_GROUND_RADIUS * std::sin(side * float(M_PI_2));
-        if (std::fabs(map->GetHeight(player->GetPhaseShift(), sideX, sideY, z + 5.0f, true, 20.0f) - z) > LEVEL_GROUND_MAX_STEP)
-            return;
-    }
-
-    PathGenerator path(player);
-    if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > 2.0f * values.ObjectMaxDistance)
+    Position place;
+    if (TryPlace(player, player->GetPosition(), values, place) != PlaceRefusal::None)
         return;
     // the path is snapped to the walkable ground: a point on a rock or a roof over it is none the hunter reaches
     if (std::fabs(path.GetActualEndPosition().z - z) > LEVEL_GROUND_MAX_STEP + 1.0f)
@@ -1215,7 +1228,7 @@ void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
 
     bool const isCrystal = roll_chance(COALESCING_ANGUISH_CHANCE);
     if (hunt.Summon(player, isCrystal ? ObjectType::CoalescingAnguish : ObjectType::Trap, isCrystal ? uint32(NPC_COALESCING_ANGUISH) : hunt.Target->TrapEntry,
-        Position(x, y, z, frand(0.0f, float(2 * M_PI))), TEMPSUMMON_TIMED_DESPAWN, OBJECT_DURATION))
+        place, TEMPSUMMON_TIMED_DESPAWN, OBJECT_DURATION))
         hunt.NextObject = now + values.ObjectInterval;
 }
 

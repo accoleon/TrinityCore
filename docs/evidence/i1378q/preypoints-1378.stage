@@ -1,0 +1,21 @@
+# Two level 90 hunters in Voidstorm about 100 yd from the shared Nightmare crystal point, and two characters on the
+# other hunt maps for the point audit (.prey points).
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  gear provision dps mplus 10
+
+bot Voidpala human male paladin retribution
+  at 2771 2700.0 -1230.0 -420.0
+  .bots cast Voidpala 1271453
+
+bot Voidmage human female mage frost
+  at 2771 2704.0 -1230.0 -420.0
+  .bots cast Voidmage 1271453
+
+bot Auditeast human male warrior arms
+  at 0 8551.5 -4924.5 25.6
+
+bot Audithar human female hunter beast_mastery
+  at 2694 753.0 -237.0 1145.0

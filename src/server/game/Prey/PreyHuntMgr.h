@@ -34,6 +34,7 @@
 class Creature;
 class GameObject;
 class Player;
+class WorldObject;
 class Quest;
 
 // A Prey hunt: a target taken at the Hunt Table, lured out by activities in its zone and killed at its crystal.
@@ -118,6 +119,18 @@ struct HuntValues
     uint32 RemnantCurrency = 0;
 };
 
+// Why one try of the placement test put a trap or a crystal nowhere
+enum class PlaceRefusal : uint8
+{
+    None = 0,
+    NoGround,
+    Water,
+    Slope,
+    NoPath,
+    LongPath,
+    Max
+};
+
 // What a hunter's hunt looks like at one moment
 struct HuntStatus
 {
@@ -150,6 +163,11 @@ public:
     static PreyHuntMgr* Instance();
 
     void LoadFromDB();
+    std::vector<Prey::HuntTarget> const& GetTargets() const { return _targets; }
+    Prey::HuntValues const& GetValues(Prey::HuntTarget const& target) const;
+    // One try of the test that places traps and crystals around a hunter standing at origin, with the map, phase and path
+    // finding of hunter. place is set when the result is None; nothing in the world changes.
+    static Prey::PlaceRefusal TryPlace(WorldObject const* hunter, Position const& origin, Prey::HuntValues const& values, Position& place);
     // Writes the Hunt Table's offers of the current rotation period into their world states
     void UpdateOffers();
 
@@ -205,7 +223,6 @@ private:
     class UpdateEvent;
 
     std::shared_ptr<Hunt> GetHunt(Player const* player) const;
-    Prey::HuntValues const& GetValues(Prey::HuntTarget const& target) const;
     Prey::HuntZone const* GetZone(uint8 zone) const;
 
     void StartHunt(Player* player, Prey::HuntTarget const& target);

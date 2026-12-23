@@ -24,6 +24,9 @@
 #include "Item.h"
 #include "Loot.h"
 #include "LootPackets.h"
+#include "Log.h"
+#include "Map.h"
+#include "MapManager.h"
 #include "Player.h"
 #include "PreyHuntMgr.h"
 #include "PreyRewards.h"
@@ -31,6 +34,7 @@
 #include "StringFormat.h"
 #include "WorldSession.h"
 
+using namespace Prey;
 using namespace Trinity::ChatCommands;
 
 class prey_commandscript : public CommandScript
@@ -47,6 +51,8 @@ public:
             { "progress", HandlePreyProgressCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
             { "open", HandlePreyOpenCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
             { "buy",  HandlePreyBuyCommand,  rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "points", HandlePreyPointsCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "point", HandlePreyPointCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -65,6 +71,116 @@ public:
             return nullptr;
         }
         return player;
+    }
+
+    static constexpr uint32 PLACEMENT_TRIES = 100;
+
+    // A character on the map: the audit borrows its phase and path finding and leaves it where it is
+    static Player* GetMapWalker(ChatHandler* handler, uint32 mapId)
+    {
+        if (Player* self = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr; self && self->GetMapId() == mapId)
+            return self;
+
+        if (Map* map = sMapMgr->FindMap(mapId, 0))
+            for (MapReference const& ref : map->GetPlayers())
+                if (ref.GetSource()->IsInWorld())
+                    return ref.GetSource();
+
+        return nullptr;
+    }
+
+    // One line about a crystal point: its ground, and how many tries of the placement test pass with the hunter on it
+    static std::string AuditPoint(Player* walker, Position const& point, HuntValues const& values)
+    {
+        Map* map = walker->GetMap();
+        PhaseShift const& phase = walker->GetPhaseShift();
+        float const x = point.GetPositionX();
+        float const y = point.GetPositionY();
+        float const z = point.GetPositionZ();
+        float const reach = values.ObjectMaxDistance + 2.0f * INTERACTION_DISTANCE;
+        for (float dx : { -reach, 0.0f, reach })
+            for (float dy : { -reach, 0.0f, reach })
+                map->LoadGrid(x + dx, y + dy);
+
+        auto height = [](float value) { return value <= INVALID_HEIGHT ? std::string("none") : Trinity::StringFormat("{:.1f}", value); };
+        float const ground = map->GetHeight(phase, x, y, z + 5.0f);
+        float const top = map->GetHeight(phase, x, y, MAX_HEIGHT, true, 2.0f * MAX_HEIGHT);
+        float const stand = ground > INVALID_HEIGHT ? ground : z;
+        PositionFullTerrainStatus terrain;
+        map->GetFullTerrainStatusForPosition(phase, x, y, stand, terrain, {}, walker->GetCollisionHeight());
+
+        std::array<uint32, size_t(PlaceRefusal::Max)> results = { };
+        for (uint32 i = 0; i < PLACEMENT_TRIES; ++i)
+        {
+            Position place;
+            ++results[size_t(PreyHuntMgr::TryPlace(walker, point, values, place))];
+        }
+
+        return Trinity::StringFormat("ground {} top {} water {} indoors {} pass {} of {}, refused: no ground {} water {} slope {} no path {} long path {}",
+            height(ground), height(top), map->IsInWater(phase, x, y, stand) ? 1 : 0, terrain.outdoors ? 0 : 1,
+            results[size_t(PlaceRefusal::None)], PLACEMENT_TRIES, results[size_t(PlaceRefusal::NoGround)], results[size_t(PlaceRefusal::Water)],
+            results[size_t(PlaceRefusal::Slope)], results[size_t(PlaceRefusal::NoPath)], results[size_t(PlaceRefusal::LongPath)]);
+    }
+
+    // .prey points [zone]: audits every distinct crystal point; needs a character on each zone's map and changes nothing
+    static bool HandlePreyPointsCommand(ChatHandler* handler, Optional<uint8> zone)
+    {
+        struct Point
+        {
+            HuntTarget const* Target = nullptr;
+            uint32 Rows = 0;
+        };
+
+        std::map<std::tuple<uint8, float, float, float, uint8>, Point> points;
+        for (HuntTarget const& target : sPreyHuntMgr->GetTargets())
+        {
+            if (zone && target.Zone != *zone)
+                continue;
+
+            Point& point = points[{ target.Zone, target.Crystal.GetPositionX(), target.Crystal.GetPositionY(), target.Crystal.GetPositionZ(), uint8(target.Difficulty) }];
+            point.Target = &target;
+            ++point.Rows;
+        }
+
+        uint32 audited = 0;
+        for (auto const& [key, point] : points)
+        {
+            auto const& [zoneId, x, y, z, difficulty] = key;
+            uint32 const mapId = point.Target->Crystal.GetMapId();
+            Player* walker = GetMapWalker(handler, mapId);
+            if (!walker)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Prey point: zone {} at {:.1f} {:.1f} {:.1f} skipped, no character on map {}", zoneId, x, y, z, mapId));
+                continue;
+            }
+
+            std::string const line = Trinity::StringFormat("Prey point: zone {} difficulty {} rows {} quest {} at {:.1f} {:.1f} {:.1f} {}", zoneId, difficulty, point.Rows,
+                point.Target->QuestId, x, y, z, AuditPoint(walker, point.Target->Crystal, sPreyHuntMgr->GetValues(*point.Target)));
+            handler->SendSysMessage(line);
+            TC_LOG_INFO("server.prey", "{}", line);
+            ++audited;
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Prey points: {} of {} audited", audited, points.size()));
+        return true;
+    }
+
+    // .prey point <map> <x> <y> <z>: the same audit for any place, with the amounts of the first target on that map
+    static bool HandlePreyPointCommand(ChatHandler* handler, uint32 mapId, float x, float y, float z)
+    {
+        std::vector<HuntTarget> const& targets = sPreyHuntMgr->GetTargets();
+        auto target = std::ranges::find_if(targets, [mapId](HuntTarget const& t) { return t.Crystal.GetMapId() == mapId; });
+        Player* walker = GetMapWalker(handler, mapId);
+        if (target == targets.end() || !walker)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No hunt target or no character on map {}.", mapId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Prey place: map {} at {:.1f} {:.1f} {:.1f} {}", mapId, x, y, z,
+            AuditPoint(walker, Position(x, y, z), sPreyHuntMgr->GetValues(*target))));
+        return true;
     }
 
     // .prey info <player>: the week's hunts by difficulty, the cap and the Preyhunter's Journey rank
