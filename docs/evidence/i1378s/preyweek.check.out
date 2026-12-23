@@ -1,0 +1,12 @@
+PASS  1  log  66 >= 66  PreyRewards: \S+ turned in quest
+PASS  2  log  12 >= 7  PreyRewards: \S+ \(loot specialization [0-9]+\) opened 27591
+PASS  3  log  8 >= 6  PreyRewards: \S+ \(loot specialization [0-9]+\) opened 27582
+PASS  4  log  4 >= 4  PreyRewards: \S+ \(loot specialization [0-9]+\) opened 27572
+PASS  5  log  31 >= 28  WeeklyRewards: \S+ completed type 6 activity tier 250 .* lev
+PASS  6  log  23 >= 20  WeeklyRewards: \S+ completed type 6 activity tier 251 .* lev
+PASS  7  log  12 >= 10  WeeklyRewards: \S+ completed type 6 activity tier 252 .* lev
+PASS  8  log  7 == 7  PreyRewards: Week\w+ weekly reset, [0-9]+ hunts cleared
+PASS  9  log  7 == 7  WeeklyRewards: generated [0-9] rewards for Week\w+ from peri
+PASS  10  log  7 == 7  WeeklyRewards: \S+ slot 137 .*(250 difficulty 0 level 1|251 
+PASS  11  log  0 == 0  prey_|Prey
+check: 11 passed, 0 failed

@@ -1,0 +1,11 @@
+log Server.log "PreyRewards: \S+ turned in quest" >= 66
+log Server.log "PreyRewards: \S+ \(loot specialization [0-9]+\) opened 275918: item [0-9]+ at item level 266" >= 7
+log Server.log "PreyRewards: \S+ \(loot specialization [0-9]+\) opened 275822: item [0-9]+ at item level 279" >= 6
+log Server.log "PreyRewards: \S+ \(loot specialization [0-9]+\) opened 275726: item [0-9]+ at item level 292" >= 4
+log Server.log "WeeklyRewards: \S+ completed type 6 activity tier 250 .* level 1 " >= 28
+log Server.log "WeeklyRewards: \S+ completed type 6 activity tier 251 .* level 5 " >= 20
+log Server.log "WeeklyRewards: \S+ completed type 6 activity tier 252 .* level 8 " >= 10
+log Server.log "PreyRewards: Week\w+ weekly reset, [0-9]+ hunts cleared" == 7
+log Server.log "WeeklyRewards: generated [0-9] rewards for Week\w+ from period" == 7
+log Server.log "WeeklyRewards: \S+ slot 137 .*(250 difficulty 0 level 1|251 difficulty 0 level 5|252 difficulty 0 level 8)" == 7
+log DBErrors.log "prey_|Prey" == 0

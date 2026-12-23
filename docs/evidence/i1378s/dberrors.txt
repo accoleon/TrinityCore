@@ -1,0 +1,19 @@
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature
+Table `graveyard_zone` incomplete: Zone 15969 Team 469 does not have a linked graveyard.
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature
+SQL(p): DELETE FROM item_loot_money WHERE container_id = 954496
+ [ERROR]: [1213] Deadlock found when trying to get lock; try restarting transaction
+SQL(p): DELETE FROM item_loot_money WHERE container_id = 954517
+ [ERROR]: [1213] Deadlock found when trying to get lock; try restarting transaction
+SQL(p): DELETE FROM item_loot_money WHERE container_id = 954510
+ [ERROR]: [1213] Deadlock found when trying to get lock; try restarting transaction
+SQL(p): DELETE FROM item_loot_money WHERE container_id = 954516
+ [ERROR]: [1213] Deadlock found when trying to get lock; try restarting transaction

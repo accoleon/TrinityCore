@@ -1,0 +1,24 @@
+req=84 player=Weekpal ok=1
+{"results":[[[2,3,1,137],[4,3,0,138],[8,3,0,139]]]}
+req=92 player=Weekpal ok=1
+{"results":[[[2,4,5],[4,4,1],[8,4,0]]]}
+req=93 player=Weekpal ok=1
+{"results":[[["nil"],["nil"]]]}
+req=99 player=Weekpal ok=1
+{"results":[[[2,9,5],[4,9,5],[8,9,1]]]}
+req=101 player=Weekpal ok=1
+{"results":[[[137],[138],[139]]]}
+req=102 player=Weekpal ok=1
+{"results":[[true,0,0]]}
+req=138 player=Weekpal ok=1
+{"results":[[[137,193753,292,false,250],[138,193755,292,false,250],[139,159642,279,false,59]]]}
+req=140 player=Weekpal ok=1
+{"results":[[false,false]]}
+req=141 player=Weekpal ok=1
+{"results":[[false,"...ns/Blizzard_WeeklyRewards/Blizzard_WeeklyRewards.lua:426: bad argument #1 to 'SetFormattedText' (string expected, got nil)"]]}
+req=142 player=Weekpal ok=1
+{"results":[[[1,1,10,1,0],[1,2,22,4,0],[1,3,56,8,0],[3,1,62,2,0],[3,2,107,4,0],[3,3,108,6,0],[6,1,137,2,1],[6,2,138,4,1],[6,3,139,8,1],[5,1,33,0,1]]]}
+req=143 player=Weekpal ok=1
+{"results":[[3,"nil","nil"]]}
+req=145 player=Weekpal ok=1
+{"results":[[false,"WeeklyRewards/Blizzard_WeeklyRewards.lua:426: bad argument #1 to 'SetFormattedText' (string expected, got nil)",["nil","nil","nil"]]]}

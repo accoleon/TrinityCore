@@ -1,0 +1,9 @@
+# Construct Ali'a 258181 on the client (Weekpal). 278123 Sturdy Silvermoon Crate Lid: rank 1, 278126 Mysterious
+# Sin'dorei Candlestick: rank 2, both 100 Remnants of Anguish (3392), all earned by hunting.
+after hunt 2 (rank 1):
+  isPurchasable 278123 true, 278126 false, 278130 false, 278134 false
+  BuyMerchantItem(2): UI_ERROR_MESSAGE "Item is locked.", Remnants 164 -> 164, item count 278126 = 0, renown rank 1
+  BuyMerchantItem(1): Remnants 164 -> 64, item count 278123 = 1
+after hunt 4 (rank 2):
+  278126 isPurchasable true, renown rank 2, Remnants 295
+  BuyMerchantItem(2): Remnants 295 -> 195, item count 278126 = 1
