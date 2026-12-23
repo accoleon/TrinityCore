@@ -20,10 +20,12 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <memory>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
+#include <limits>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -34,6 +36,7 @@
 
 class ObjectGuid;
 class Player;
+class Unit;
 
 /// What a bot is doing in one update, the per-update accounting's classes (first match wins, see
 /// BotQuestMgr::UpdateActivity). The order is the column order of the totals.
@@ -56,6 +59,15 @@ struct BotSpanTotals
 struct sqlite3;
 struct sqlite3_stmt;
 
+/// The tables whose rows are typed columns instead of an event's JSON payload (BotEventLog.cpp, ROW_DEFS: their columns in
+/// the order a BotRow gives the cells). The rows of the first six are events too: the view `event` shows them with the
+/// payload a JSON event carries.
+enum class BotRowTable : uint8
+{
+    DamageDone, HealDone, DamageTaken, DamageWhite, DamagePetWhite, HealProjection, MemberSample, CreatureSample, MemberAura, Count
+};
+constexpr std::size_t BOT_ROW_TABLES = std::size_t(BotRowTable::Count);
+
 /**
  * BotEventLog: the bot framework's structured log, one SQLite file per stack.
  *
@@ -73,13 +85,19 @@ struct sqlite3_stmt;
  * `Bot.EventLog.MaxAgeDays`, and only the newest `Bot.EventLog.KeepFiles` set-aside files are kept. One `run`
  * row per server start; `bot` maps a guid to its name, race and class.
  *
- * `Bot.EventLog.Level` = 0 turns it off (every `BotEvent` is then a no-op).
+ * The rows written many times a second (hits, heals, the healer's projection, the samples of an instance) are typed
+ * columns in tables of their own: a call site fills a `BotRow`, which appends integers to a buffer of its table under the
+ * same mutex. A unit a typed row names is a row of `unit`, given its id the first time it is named. `event` is a view over
+ * `event_row` (the JSON events) and the typed event tables, so a reader of `event` finds every event there. Every event's
+ * id comes from one counter: ids are in the order the events were emitted, whatever their table.
+ *
+ * `Bot.EventLog.Level` = 0 turns it off (every `BotEvent` and `BotRow` is then a no-op).
  */
 class TC_GAME_API BotEventLog
 {
 public:
     /// Bump with every change to the tables or to an event's fields.
-    static constexpr int32 SCHEMA_VERSION = 8;
+    static constexpr int32 SCHEMA_VERSION = 9;
 
     /// One bound value of a span statement. `Run` binds the current run id.
     struct SqlVal
@@ -109,6 +127,8 @@ public:
         bool HasPos = false;
         uint32 Map = 0;
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 Instance = 0;            // 0 = NULL: not about an instance
+        int64 Id = 0;                   // given in Push
         uint32 Level = 0;
         std::string Name;               // set with the bot: fills the `bot` table once per run
         uint8 Race = 0, Class = 0;
@@ -163,6 +183,8 @@ public:
 
     /// Reads the config, opens (or rotates) the file, writes the run row and starts the writer.
     void Start();
+    /// Start with the settings given instead of the config's; false when the file cannot be opened.
+    bool StartAt(std::string const& path, int32 maxAgeDays, int32 keepFiles, bool healAmounts);
     /// Drains the queue and closes the file. Also run by the destructor.
     void Stop();
 
@@ -173,6 +195,18 @@ public:
     void Push(Record&& record);
     void PushSql(char const* sql, std::vector<SqlVal>&& args);
 
+    /// A typed row's cells: the value of a column, NULL_CELL for NULL.
+    static constexpr int64 NULL_CELL = std::numeric_limits<int64>::min();
+    static constexpr std::size_t MAX_ROW_CELLS = 48;
+    /// Appends one row: \a cells holds the time and the table's columns (\a units and \a texts name the cells that hold a
+    /// unit's id or a text, filled here).
+    struct RowUnit { uint8 Cell; Unit const* Who; };
+    struct RowText { uint8 Cell; std::string Text; };
+    void PushRow(BotRowTable table, int64* cells, std::size_t count, RowUnit const* units, std::size_t unitCount,
+        RowText* texts, std::size_t textCount);
+    /// The `unit` row id of \a unit under its present entry (made when it has none); 0 while the log is off or for none.
+    uint64 UnitId(Unit const* unit);
+
     /// Sets the current run's `label` (queued through the writer thread; overwrites a previous label).
     void SetRunLabel(std::string label);
     /// The label set in this run, empty when none.
@@ -181,6 +215,9 @@ public:
     int64 GetRunId() const { return _runId; }
     /// The next `encounter` row id (a process counter seeded from the file's MAX(id)); 0 while the log is off.
     uint64 NextEncounterId() { return Enabled() ? ++_lastEncounter : 0; }
+    /// The next `keystone_run` and `creature_combat` row ids, from the same kind of counter.
+    uint64 NextKeystoneRunId() { return Enabled() ? ++_lastKeystoneRun : 0; }
+    uint64 NextCreatureCombatId() { return Enabled() ? ++_lastCreatureCombat : 0; }
 
 private:
     BotEventLog() = default;
@@ -188,7 +225,32 @@ private:
 
     bool Open(std::string const& path, int32 maxAgeDays, int32 keepFiles);
     void WriterLoop();
-    void WriteBatch(std::vector<Record>& batch);
+    /// The typed rows of one table: their cells one after the other, the texts their text cells index.
+    struct RowBuffer
+    {
+        std::vector<int64> Cells;
+        std::vector<std::string> Texts;
+        std::size_t Rows = 0;
+        void Clear() { Cells.clear(); Texts.clear(); Rows = 0; }
+    };
+    struct UnitKey
+    {
+        ObjectGuid Guid;
+        uint32 Entry = 0;
+        bool operator==(UnitKey const&) const = default;
+    };
+    struct UnitKeyHash { std::size_t operator()(UnitKey const& key) const; };
+    struct UnitRow { int64 Id; ObjectGuid Guid; uint32 Entry; std::string Name; };
+    struct Batch
+    {
+        std::vector<Record> Records;
+        std::array<RowBuffer, BOT_ROW_TABLES> Rows;
+        std::vector<UnitRow> Units;
+    };
+
+    int64 UnitIdLocked(Unit const* unit);
+    void WriteBatch(Batch& batch);
+    void WriteRows(BotRowTable table, RowBuffer const& rows);
     void Close();
 
     std::atomic<bool> _running{ false };
@@ -196,7 +258,11 @@ private:
     mutable std::mutex _mutex;
     std::string _runLabel;              // guarded by _mutex
     std::condition_variable _wake;
-    std::vector<Record> _queue;         // guarded by _mutex
+    Batch _queue;                       // guarded by _mutex
+    std::size_t _queuedRows = 0;        // guarded by _mutex: the typed rows in _queue
+    std::unordered_map<UnitKey, int64, UnitKeyHash> _unitIds;    // guarded by _mutex
+    int64 _lastUnit = 0;                // guarded by _mutex
+    int64 _lastEvent = 0;               // guarded by _mutex
     uint64 _dropped = 0;                // guarded by _mutex
     bool _stop = false;                 // guarded by _mutex
     std::thread _writer;
@@ -205,8 +271,11 @@ private:
     sqlite3* _db = nullptr;
     sqlite3_stmt* _insertEvent = nullptr;
     sqlite3_stmt* _upsertBot = nullptr;
+    sqlite3_stmt* _insertUnit = nullptr;
+    std::array<sqlite3_stmt*, BOT_ROW_TABLES> _insertRow{};
     std::unordered_map<std::string, sqlite3_stmt*> _spanStmts;
-    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 }, _lastSegment{ 0 }, _lastEncounter{ 0 };
+    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 }, _lastSegment{ 0 }, _lastEncounter{ 0 },
+        _lastKeystoneRun{ 0 }, _lastCreatureCombat{ 0 };
     int64 _runId = 0;
     std::unordered_set<uint64> _botsSeen;
 };
@@ -214,7 +283,6 @@ private:
 #define sBotEventLog BotEventLog::instance()
 
 class Creature;
-class Unit;
 class BotEvent;
 namespace G3D { class Vector3; }
 
@@ -296,6 +364,8 @@ public:
     BotEvent& GuidCounter(uint64 counter);
     /// Who caused it: "bot" (default), "gm" (a GM command) or "framework" (the pool, a shutdown).
     BotEvent& By(char const* by);
+    /// The instance it is about, for an event whose bot does not stand in it (`Bot` sets the one the bot stands in).
+    BotEvent& Instance(uint32 instanceId);
     /// The guide-step attempt and the routed trip the event belongs to (0 = none): the ids BotEventLog::Open* gave.
     BotEvent& Span(uint64 attemptId, uint64 tripId);
     /// The event's time in ms (BotEventLog::NowMs) when it is written later than it happened (a deferred door row).
@@ -320,6 +390,45 @@ private:
     bool _on;
     int64 _atMs = 0;
     BotEventLog::Record _r;
+};
+
+/**
+ * One typed row under construction: the cells of its table's columns in their order (BotEventLog.cpp, ROW_DEFS). No
+ * allocation but a text cell's; every setter is a no-op while the log is off.
+ *
+ *   BotRow(BotRowTable::DamagePetWhite).Bot(owner).Who(pet).Who(victim).Text(outcome).Int(original).Int(absorbed).Emit();
+ */
+class TC_GAME_API BotRow
+{
+public:
+    explicit BotRow(BotRowTable table);
+
+    /// The bot an event row is about: its guid, instance, map, position (hundredths of a yard) and level.
+    BotRow& Bot(Player const* bot);
+    BotRow& Int(int64 value);
+    /// \a value times \a scale, rounded to a whole number (NULL when it is not finite).
+    BotRow& Scaled(double value, double scale);
+    /// \a value in thousandths.
+    BotRow& Milli(double value) { return Scaled(value, 1000.0); }
+    BotRow& Null();
+    /// NULL when \a value is 0.
+    BotRow& Opt(int64 value) { return value ? Int(value) : Null(); }
+    /// The unit's `unit` row (nullptr: NULL).
+    BotRow& Who(Unit const* unit);
+    /// NULL when \a text is empty.
+    BotRow& Text(std::string text);
+
+    void Emit();
+
+private:
+    bool _on;
+    BotRowTable _table;
+    uint8 _count = 1;           // cell 0 is the time
+    uint8 _units = 0;
+    uint8 _texts = 0;
+    std::array<int64, BotEventLog::MAX_ROW_CELLS> _cells;
+    std::array<BotEventLog::RowUnit, 4> _unit;
+    std::array<BotEventLog::RowText, 4> _text;
 };
 
 #endif

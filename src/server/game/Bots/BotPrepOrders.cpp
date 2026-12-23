@@ -16,6 +16,7 @@
  */
 
 #include "BotPrepOrders.h"
+#include "BotInstanceLog.h"
 #include "BotShelterPlan.h"
 #include "BotBossFloorOrders.h"
 #include "BotCarryOrders.h"
@@ -822,6 +823,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
 
 void BotPrepOrders::GiveHold(BotInstanceController& controller, Player* tank, Run const& run, char const* hold, uint32 now)
 {
+    BotInstanceLog::Because(hold);
     BotOrder::Board& board = controller.OrderBoard();
     if (Order* const open = OpenOf(board, tank->GetGUID(), PrepStep::Hold, hold))
     {

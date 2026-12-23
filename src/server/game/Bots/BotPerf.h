@@ -231,6 +231,9 @@ namespace BotPerf
         EscapeSpot,             // EscapeSpotUsable, one spot; acted = refused without a path search (PathGenerator::MayReachWithin)
         HazardAvoid,            // BotAI::UpdateCombatHazardAvoidance, one bot update: every spot it asks
         FloorRound,             // BotPullApproachOrders::FloorRound, one search over the floor; acted = it found a way
+        EventLogRow,            // one typed row of a hit, a heal or a projection filled and queued (map threads)
+        EventLogSample,         // BotInstanceLog::Update, one instance map's tick (map threads); acted = it wrote samples
+        EventLogWrite,          // BotEventLog::WriteBatch, one transaction (the log's own writer thread)
         COUNT
     };
 

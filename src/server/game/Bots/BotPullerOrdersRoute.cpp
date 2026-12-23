@@ -22,6 +22,7 @@
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotForcesOrders.h"
+#include "BotInstanceLog.h"
 #include "BotPassageOrders.h"
 #include "BotPullerOrders.h"
 #include "ChallengeModeRun.h"
@@ -62,8 +63,11 @@ BotDungeonRoute::Route const* BotPullerOrders::RunRoute(Player* bot, Run& run)
     run.PullRoute.LastPull = 0;
     run.PullRoute.LastHead = ObjectGuid::Empty;
     run.PullRoute.WalkedPast.clear();
+    std::string const routeName = BotInstanceController::RouteName(run.MapId, difficulty, routeId);
+    if (BotInstanceLog* const log = map->GetBotInstanceLog(); log && challenge)
+        log->KeystoneRoute(routeName);
     RunRow("pull", "route", bot, run.Group, run.InstanceId).Str("result", route ? "active" : "none").UInt("difficulty", difficulty).UInt("route", routeId)
-        .Str("route_name", BotInstanceController::RouteName(run.MapId, difficulty, routeId)).Bool("given", !BotInstanceController::RouteGivenTo(run.Group).empty())
+        .Str("route_name", routeName).Bool("given", !BotInstanceController::RouteGivenTo(run.Group).empty())
         .UInt("pulls", route ? route->Pulls.size() : 0).UInt("spawns", route ? route->Spawns.size() : 0)
         .Bool("carry", run.CarryAllowed).Emit();
     return run.PullRoute.Route.get();

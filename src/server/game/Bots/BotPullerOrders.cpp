@@ -16,6 +16,7 @@
  */
 
 #include "BotAssistRules.h"
+#include "BotInstanceLog.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotGateOrders.h"
@@ -125,6 +126,7 @@ bool BotPullerOrders::PullerPrelude(BotInstanceController& controller, Player* b
     {
         // The wipe's duration is not time the party spent not
         // fighting the pack; the close-in clock restarts its tick stamp on return.
+        BotInstanceLog::Because("wipe_regroup");
         run.Pull.PackLastTickMs = 0;
         return false;
     }
@@ -233,7 +235,14 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
     // A pack is being fought or looted. `run.Pull.PackClearedLogged` says the
     // loot window is on: the puller holds where it is.
     if (run.Pull.PackClearedLogged)
+    {
+        BotInstanceLog::Because("loot");
         return false;
+    }
+    if (run.Chain.ChainGathering)
+        BotInstanceLog::Else("gather");
+    else if (run.Chain.StandAtMs)
+        BotInstanceLog::Else("gather_stand");
 
     bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
         [](std::pair<ObjectGuid const, bool> const& entry) { return entry.second; });
@@ -483,6 +492,7 @@ bool BotPullerOrders::PullerPrePickHolds(BotInstanceController& controller, Play
     // in goes on from the shelter (`TankHoldsSpot`).
     if (BotShelterOrders::Seeking(bot))
     {
+        BotInstanceLog::Because("shelter");
         if (run.Guided)
             run.Walk.GuideProgressMs = now;
         return true;
@@ -498,6 +508,7 @@ bool BotPullerOrders::PullerPrePickHolds(BotInstanceController& controller, Play
 void BotPullerOrders::EmitPullHeld(BotInstanceController& controller, Player* bot, Run& run, uint32 now, PullDensity const& density, char const* why,
     char const* heldBy, float range)
 {
+    BotInstanceLog::Because(why);
     Party& party = PartyOf(controller, run);
     if (party.NoPackLogMs && getMSTimeDiff(party.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
         return;
@@ -700,6 +711,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         case BotPrepOrders::Decision::Advance:
             break;
         case BotPrepOrders::Decision::Hold:
+            BotInstanceLog::Because("party");
             return false;
         case BotPrepOrders::Decision::Left:
             return true;
@@ -733,6 +745,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         if (BotPullerRules::OverlapWaits(run.Pull.OverlapPull, bot->GetHealthPct(), BOT_DUNGEON_CHAIN_TANK_HP_PCT))
         {
             run.Pull.OverlapHeld = "tank_health";
+            BotInstanceLog::Because("tank_health");
             return false;
         }
         // The boss is picked from the fight itself: the guide's walk to its step moves the puller only between the fight's own moves.
@@ -758,6 +771,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         // The party walks past creatures it does not fight before the next route pull: the lane takes the walk over.
         if (BotPassageOrders::HoldsPuller(controller, bot, run, now))
         {
+            BotInstanceLog::Because("passage");
             run.Walk.GuideProgressMs = now;
             if (movementOverridden || !BotPassageOrders::WalksToDue(controller, bot, run))
                 sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
@@ -818,6 +832,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     // before the hazard; until then it holds where it stands.
     if (BotShelterOrders::LeaveHolds(bot, now, nullptr))
     {
+        BotInstanceLog::Because("shelter_wait");
         run.Walk.GuideProgressMs = now;
         if (!WalksToShelter(bot, movementOverridden))
             sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
@@ -892,6 +907,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
         case BotPrepOrders::Decision::Advance:
             break;
         case BotPrepOrders::Decision::Hold:
+            BotInstanceLog::Because("party");
             return false;
         case BotPrepOrders::Decision::Left:
             return true;
@@ -908,6 +924,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     // the hazard.
     if (BotPullerRules::OpensFight(picker) && BotShelterOrders::LeaveHolds(bot, now, target))
     {
+        BotInstanceLog::Because("shelter_wait");
         if (run.Guided)
             run.Walk.GuideProgressMs = now;
         if (!WalksToShelter(bot, movementOverridden))
@@ -919,6 +936,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     if (BotPullerRules::OpensFight(picker) && !run.Pull.OverlapPull
         && BotPatrolOrders::WalkHolds(controller, bot, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull"))
     {
+        BotInstanceLog::Because("patrol");
         run.Walk.GuideProgressMs = now;
         sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
         return false;
@@ -931,6 +949,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     {
         if (!PatrolGate(controller, bot, run, density, target, pack, BotPullerRules::PickerName(picker), now))
         {
+            BotInstanceLog::Because("patrol");
             if (run.Guided)
                 run.Walk.GuideProgressMs = now;
             sBotDungeonMgr->HoldAnchor(bot, movementOverridden);

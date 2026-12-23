@@ -19,6 +19,7 @@
 #include "BotBoonOrders.h"
 #include "BotFloorOrders.h"
 #include "BotGateOrders.h"
+#include "BotInstanceLog.h"
 #include "BotPullChainRules.h"
 #include "BotPullerOrders.h"
 #include "BotKeystoneOrders.h"
@@ -352,6 +353,8 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (!ensured)
         return;
     Run& run = *ensured;
+    // Why the puller stands, on change (`Group.pull.stand_reason`): the step that ends this tick names its reason.
+    BotInstanceLog::StandScope const standScope(run.Tank == bot->GetGUID() ? bot : nullptr);
     // The run lookups of the steps below answer from one registry lookup (inert inside `BotAI`'s own scope).
     BotRunRef::TickScope const runView(bot->GetGUID());
     // The world tick the run's own bookkeeping is stamped with (the kill book's credit uses the same stamp).
@@ -389,6 +392,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     if (!bot->IsAlive())
     {
+        BotInstanceLog::Because("dead");
         // A downed member's run work is the controller's (`BotRecoveryOrders`: the wipe latch, its bound and the
         // corpse's call, read by `BotAI::HandleDungeonDeath`); its own tick still takes it out of an ending run once the
         // last pack is paid, as a party that died mid-ending has no living tick left.
@@ -405,7 +409,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     BotPerf::Scope crossScope(BotPerf::Id::DungeonCross);
     // A run with no tank can never pull; past its bound it is left.
     if (UpdateTankless(bot, run, now))
-        return;
+        return BotInstanceLog::Because("tankless");
 
     // A nav-link hop owns the tick while it is in flight - the
     // straight spline is re-emitted, the march's own point moves are held off,
@@ -415,19 +419,19 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // escape or a wipe outranks the hop (it is dropped inside `BotCrossOrders::Execute`),
     // so passing both in lets the mechanic own the tick.
     if (BotCrossOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("crossing");
     crossScope.Stop();
 
     // A member on a ledge no path leads off goes back to the party's floor before anything else walks it (`BotFloorOrders`).
     if (BotFloorOrders::Execute(bot, run, now))
-        return;
+        return BotInstanceLog::Because("floor");
 
     // A bot frozen by a chase the pathfinder cannot
     // route never reaches a march emit site, so the crossing is asked here
     // against the target it cannot close on. Only after `Execute` (a hop in
     // flight owns the tick) and before the wipe cascade.
     if (BotPerf::Timed(BotPerf::Id::DungeonStallProbe, [&] { return BotCrossOrders::StallProbe(*controller, bot, run, now, movementOverridden); }))
-        return;
+        return BotInstanceLog::Because("crossing");
 
     // The ending phase (the finish half of), now entered on the
     // run's *own* completion decision: a full clear of the
@@ -464,6 +468,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     BotPerf::Scope tailScope(BotPerf::Id::DungeonTail);
     if (run.Ending)
     {
+        BotInstanceLog::Because("run_ending");
         FinishLinkedGuideSteps(bot, run, now);
         UpdateEnding(bot, run, now);
         return;
@@ -473,33 +478,33 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // holds there. The walk owns the member's movement for the tick (the tank's pull and walk wait for it, and so do
     // its run-back and its regroup).
     if (BotShelterOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("shelter");
 
     // The controller's death and wipe recovery (`BotRecoveryOrders`): a member running back along the cleared route, or
     // holding at the regroup point until the party resumes. It owns the member's movement, and holds the puller's pull.
     if (BotPerf::Timed(BotPerf::Id::DungeonWipe, [&] { return BotRecoveryOrders::Execute(*controller, bot, run, now, movementOverridden); }))
-        return;
+        return BotInstanceLog::Because("recovery");
 
     // The party's walk past creatures it does not fight (`BotPassageOrders`): everybody's movement until it ends.
     if (BotPassageOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("passage");
 
     // The member's part of the run's first gather (`BotPrepOrders`: its entry quests, its drinks and carried consumables,
     // the party's objects). An order in progress owns the member's movement for the tick.
     if (BotPrepOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("prep");
 
     // The controller's keystone and boon orders of this member (`BotKeystoneOrders`, `BotBoonOrders`).
     if (BotKeystoneOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("keystone");
     if (BotBoonOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("boon");
     // The member's crowd control of a creature the party works beside (`BotHoldOrders`): it stands before the use below.
     if (BotHoldOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("control");
     // The member's own use of a dungeon gate's spawn (`BotGateOrders`), away from the party's walk.
     if (BotGateOrders::Execute(*controller, bot, run, now, movementOverridden))
-        return;
+        return BotInstanceLog::Because("gate");
 
     // The cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
     // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
@@ -1171,9 +1176,12 @@ void BotDungeonMgr::WriteRunEnd(Run& run, std::string const& why, Player* by)
 
     // One `run.end` per run, written by the member whose tick ended it (no bot when the sweep closes it). `ended_by`
     // is the decision latched where the end was decided; a run that closed with none latched lost its party.
+    std::string const endedBy = run.End.EndedBy.empty() ? (run.Ending ? "finished" : "party_gone") : run.End.EndedBy;
+    if (Map* const map = by ? by->FindMap() : nullptr; map && map->GetInstanceId() == run.InstanceId && map->GetBotInstanceLog())
+        map->GetBotInstanceLog()->KeystoneRunEnd(endedBy);
     uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
     RunBlockRow("end", by, run.DungeonId, run.Group, run.InstanceId)
-        .Str("ended_by", run.End.EndedBy.empty() ? (run.Ending ? "finished" : "party_gone") : run.End.EndedBy)
+        .Str("ended_by", endedBy)
         .Str("why", why).UInt("pulls", run.Pulls).UInt("deaths", run.Deaths).UInt("seconds", ranSeconds)
         .UInt("killed", run.Kills).UInt("done", run.End.BossDone).UInt("total", run.End.BossTotal)
         .UInt("wipes", run.WipeWatch.WipeRecoveries).Emit();

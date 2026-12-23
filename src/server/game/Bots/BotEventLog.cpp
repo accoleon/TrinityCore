@@ -17,10 +17,12 @@
 
 #include "BotEventLog.h"
 #include "BotConfig.h"
+#include "BotPerf.h"
 #include "Creature.h"
 #include "MotionMaster.h"
 #include "GitRevision.h"
 #include "Log.h"
+#include "Map.h"
 #include "ObjectGuid.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -31,6 +33,9 @@
 #include <cmath>
 #include <ctime>
 #include <algorithm>
+#include <array>
+#include <functional>
+#include <initializer_list>
 #include <filesystem>
 #include <map>
 #include <tuple>
@@ -55,20 +60,116 @@ namespace
         "dead_ms = ?, transit_ms = ?, combat_ms = ?, retreat_ms = ?, rest_ms = ?, cast_ms = ?, walking_ms = ?," \
         " moving_other_ms = ?, standing_ms = ?, unclassified_ms = ?, odometer_yd = ?, max_step_yd = ?, repaths = ?"
 
+
+    // The columns every typed event table starts with (BotRow::Bot gives them after the time): the position in hundredths of a yard.
+#define BOT_ROW_COLS \
+        "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, t INTEGER NOT NULL, guid INTEGER NOT NULL, instance_id INTEGER," \
+        "  map INTEGER, x INTEGER, y INTEGER, z INTEGER, level INTEGER,"
+    // One typed event table's rows as rows of the view `event`: its feature and type, the payload's members.
+#define BOT_ROW_VIEW(feature, type, spans, payload) \
+        " UNION ALL SELECT d.id, d.run_id, d.t, d.guid, 'Combat', '" feature "', '" type "', 'bot', d.map, d.x / 100.0," \
+        " d.y / 100.0, d.z / 100.0, d.level, '{" payload "}', " spans ", d.instance_id FROM "
+    // One member of a payload: a number, a truth value, a text.
+#define BOT_JSON_NUM(key, value) "\"" key "\":'||coalesce(" value ", 'null')||'"
+#define BOT_JSON_BOOL(key, value) "\"" key "\":'||iif(" value ", 'true', 'false')||'"
+#define BOT_JSON_STR(key, value) "\"" key "\":'||json_quote(coalesce(" value ", ''))||'"
+#define BOT_JSON_MILLI(key, column) BOT_JSON_NUM(key, "d." column " / 1000.0")
+#define BOT_JSON_MICRO(key, column) BOT_JSON_NUM(key, "d." column " / 1000000.0")
+
     char const* const SCHEMA_SQL =
         "CREATE TABLE IF NOT EXISTS run ("
         "  run_id INTEGER PRIMARY KEY, started_ms INTEGER NOT NULL, build TEXT NOT NULL, label TEXT);"
         "CREATE TABLE IF NOT EXISTS bot ("
         "  guid INTEGER PRIMARY KEY, name TEXT NOT NULL, race INTEGER, class INTEGER);"
-        "CREATE TABLE IF NOT EXISTS event ("
+        // The JSON events. `event` is the view over them and the typed event tables below.
+        "CREATE TABLE IF NOT EXISTS event_row ("
         "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, t INTEGER NOT NULL, guid INTEGER,"
         "  subsystem TEXT NOT NULL, feature TEXT NOT NULL, type TEXT NOT NULL, by TEXT NOT NULL,"
         "  map INTEGER, x REAL, y REAL, z REAL, level INTEGER, payload TEXT NOT NULL,"
-        "  attempt_id INTEGER, trip_id INTEGER);"
-        "CREATE INDEX IF NOT EXISTS event_guid_t ON event (guid, t);"
-        "CREATE INDEX IF NOT EXISTS event_kind ON event (subsystem, feature, type);"
-        "CREATE INDEX IF NOT EXISTS event_attempt ON event (attempt_id);"
-        "CREATE INDEX IF NOT EXISTS event_trip ON event (trip_id);"
+        "  attempt_id INTEGER, trip_id INTEGER, instance_id INTEGER);"
+        "CREATE INDEX IF NOT EXISTS event_guid_t ON event_row (guid, t);"
+        "CREATE INDEX IF NOT EXISTS event_kind ON event_row (subsystem, feature, type);"
+        "CREATE INDEX IF NOT EXISTS event_attempt ON event_row (attempt_id) WHERE attempt_id IS NOT NULL;"
+        "CREATE INDEX IF NOT EXISTS event_trip ON event_row (trip_id) WHERE trip_id IS NOT NULL;"
+        // The units the typed rows name: one row per unit and creature entry (0: a player), `low` its guid's counter.
+        "CREATE TABLE IF NOT EXISTS unit ("
+        "  id INTEGER PRIMARY KEY, guid TEXT NOT NULL, low INTEGER NOT NULL, entry INTEGER NOT NULL, name TEXT NOT NULL);"
+        // A hit of a bot, its pet or its guardian. kind: 0 melee, 1 spell, 2 periodic, 3 other; flags: 1 killed, 2 critical,
+        // 4 reflected; source: the pet or guardian that landed it (NULL: the bot).
+        "CREATE TABLE IF NOT EXISTS damage_done (" BOT_ROW_COLS
+        "  spell INTEGER, target INTEGER, amount INTEGER, absorbed INTEGER, kind INTEGER, flags INTEGER, source INTEGER);"
+        "CREATE INDEX IF NOT EXISTS damage_done_guid_t ON damage_done (guid, t);"
+        // A heal of a bot, its pet or its guardian. flags: 1 critical, 2 periodic.
+        "CREATE TABLE IF NOT EXISTS heal_done (" BOT_ROW_COLS
+        "  spell INTEGER, target INTEGER, amount INTEGER, effective INTEGER, absorbed INTEGER, flags INTEGER, target_hp INTEGER,"
+        "  target_max_hp INTEGER, source INTEGER);"
+        "CREATE INDEX IF NOT EXISTS heal_done_guid_t ON heal_done (guid, t);"
+        // A hit on a bot. The multipliers are in millionths, the percents in thousandths; the columns from `clean` on are a
+        // melee swing's (NULL for any other hit).
+        "CREATE TABLE IF NOT EXISTS damage_taken (" BOT_ROW_COLS
+        "  source INTEGER, spell INTEGER, school INTEGER, kind TEXT, outcome TEXT, original INTEGER, damage INTEGER,"
+        "  damage_mult INTEGER, health_mult INTEGER, health_removed INTEGER, overkill INTEGER, absorbed INTEGER, absorbs TEXT,"
+        "  blocked INTEGER, resisted INTEGER, staggered INTEGER, own_absorbed INTEGER, hp INTEGER, max_hp INTEGER, killed INTEGER,"
+        "  clean INTEGER, armor INTEGER, vers_dr INTEGER, taken_auras TEXT, block_pct INTEGER, crit_block_pct INTEGER,"
+        "  parry_pct INTEGER, dodge_pct INTEGER, front INTEGER, cast_no_defense INTEGER);"
+        "CREATE INDEX IF NOT EXISTS damage_taken_guid_t ON damage_taken (guid, t);"
+        // A white hit of a bot with what made its size. The multipliers phys_pct, auto_pct and total_pct are in millionths; ap,
+        // vers_pct, crit_pct and primary_stat in thousandths.
+        "CREATE TABLE IF NOT EXISTS damage_white (" BOT_ROW_COLS
+        "  spell INTEGER, hand TEXT, outcome TEXT, original INTEGER, absorbed INTEGER, target INTEGER, ap INTEGER, phys_pct INTEGER,"
+        "  auto_pct INTEGER, total_pct INTEGER, vers_pct INTEGER, crit_pct INTEGER, crit_rating INTEGER, primary_stat INTEGER,"
+        "  auras TEXT);"
+        "CREATE INDEX IF NOT EXISTS damage_white_guid_t ON damage_white (guid, t);"
+        // A white hit of a bot's pet or guardian (`source`), on the bot.
+        "CREATE TABLE IF NOT EXISTS damage_pet_white (" BOT_ROW_COLS
+        "  source INTEGER, target INTEGER, outcome TEXT, original INTEGER, absorbed INTEGER);"
+        "CREATE INDEX IF NOT EXISTS damage_pet_white_guid_t ON damage_pet_white (guid, t);"
+        // The party healer's projection of one member. Every percent, share and scale is in thousandths.
+        "CREATE TABLE IF NOT EXISTS heal_projection (" BOT_ROW_COLS
+        "  member INTEGER, now_pct INTEGER, projected_pct INTEGER, loss_pct INTEGER, random_hit_pct INTEGER, rate_loss_pct INTEGER,"
+        "  due_pct INTEGER, melee_pct INTEGER, swings INTEGER, arriving_pct INTEGER, arriving INTEGER, periodic_pct INTEGER,"
+        "  stagger_pct INTEGER, own_shield_pct INTEGER, own_heal_spell INTEGER, own_heal_pct INTEGER, cast_pct INTEGER,"
+        "  health_share INTEGER, health_share_other INTEGER, stagger_left INTEGER, hits_scale INTEGER, sure_pct INTEGER,"
+        "  heal_rate_pct_per_sec INTEGER, look_ahead_ms INTEGER, party_incoming_6s_pct INTEGER, pack_arrivals_3s INTEGER,"
+        "  periodic TEXT, attempt_id INTEGER, trip_id INTEGER);"
+        "CREATE INDEX IF NOT EXISTS heal_projection_guid_t ON heal_projection (guid, t);"
+        // Every player of an instance a bot is in, at a fixed interval. The position is in hundredths of a yard, o in thousandths
+        // of a radian; flags: 1 alive, 2 moving, 4 in combat, 8 casting, 16 channeling; spell: what it casts or channels;
+        // target: the unit it attacks.
+        "CREATE TABLE IF NOT EXISTS member_sample ("
+        "  run_id INTEGER NOT NULL, t INTEGER NOT NULL, guid INTEGER NOT NULL, instance_id INTEGER, map INTEGER, x INTEGER,"
+        "  y INTEGER, z INTEGER, o INTEGER, hp INTEGER, max_hp INTEGER, flags INTEGER, spell INTEGER, target INTEGER);"
+        "CREATE INDEX IF NOT EXISTS member_sample_guid_t ON member_sample (guid, t);"
+        // Every creature in combat with a player of such an instance, at a fixed interval: `unit` its row, flags: 2 moving,
+        // 8 casting, 16 channeling, 32 an encounter's boss, 64 stunned, confused or fleeing.
+        "CREATE TABLE IF NOT EXISTS creature_sample ("
+        "  run_id INTEGER NOT NULL, t INTEGER NOT NULL, instance_id INTEGER, unit INTEGER NOT NULL, x INTEGER, y INTEGER, z INTEGER,"
+        "  o INTEGER, hp INTEGER, max_hp INTEGER, flags INTEGER, spell INTEGER, target INTEGER);"
+        "CREATE INDEX IF NOT EXISTS creature_sample_instance_t ON creature_sample (instance_id, t);"
+        // The beneficial auras of every player of such an instance, passive ones left out: a row when one is there as the player
+        // comes in (what 3), is applied (0), changes its stacks (1) or ends (2). `id` is of the events' counter: an aura stands at a
+        // hit when its last row before the hit's id is no end. duration_ms: what is left of it (-1: no end), caster: NULL its own.
+        "CREATE TABLE IF NOT EXISTS member_aura ("
+        "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, t INTEGER NOT NULL, guid INTEGER NOT NULL, instance_id INTEGER,"
+        "  spell INTEGER NOT NULL, what INTEGER NOT NULL, stacks INTEGER, duration_ms INTEGER, caster INTEGER);"
+        "CREATE INDEX IF NOT EXISTS member_aura_guid_t ON member_aura (guid, t);"
+        // One creature's fight with the players of such an instance, INSERTed when it enters combat and UPDATEd at its end:
+        // end_by killed / evaded / despawned / yielded / unloaded, reason an evade's cause, killer the unit whose blow it was.
+        "CREATE TABLE IF NOT EXISTS creature_combat ("
+        "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, instance_id INTEGER NOT NULL, unit INTEGER NOT NULL, boss INTEGER NOT NULL,"
+        "  begin_ms INTEGER NOT NULL, begin_hp INTEGER, max_hp INTEGER, begin_x REAL, begin_y REAL, begin_z REAL, end_ms INTEGER,"
+        "  end_by TEXT, reason TEXT, end_hp INTEGER, end_x REAL, end_y REAL, end_z REAL, killer INTEGER);"
+        "CREATE INDEX IF NOT EXISTS creature_combat_instance ON creature_combat (instance_id, begin_ms);"
+        // One keystone run, INSERTed when its timer starts and UPDATEd at its end: result in_time / over_time / abandoned /
+        // unloaded / server_stopped; run_ended_by the reason of the party's own run end (`Group.run.end`).
+        "CREATE TABLE IF NOT EXISTS keystone_run ("
+        "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, instance_id INTEGER NOT NULL, map INTEGER NOT NULL,"
+        "  challenge_mode INTEGER NOT NULL, level INTEGER NOT NULL, party TEXT NOT NULL, route TEXT, started_ms INTEGER NOT NULL,"
+        "  limit_ms INTEGER NOT NULL, ended_ms INTEGER, result TEXT, elapsed_ms INTEGER, penalty_ms INTEGER, deaths INTEGER,"
+        "  forces INTEGER, forces_need INTEGER, run_ended_by TEXT);"
+        "CREATE TABLE IF NOT EXISTS keystone_member ("
+        "  keystone_run INTEGER NOT NULL, guid INTEGER NOT NULL, name TEXT NOT NULL, race INTEGER, class INTEGER, spec INTEGER,"
+        "  role TEXT, item_level REAL, is_bot INTEGER NOT NULL, PRIMARY KEY (keystone_run, guid));"
         // The spans. A step is one row per (character, guide, step index), kept across logins and runs.
         // An attempt / trip / hop row is INSERTed when it opens (ended_ms NULL) and UPDATEd when it closes.
         "CREATE TABLE IF NOT EXISTS step ("
@@ -135,7 +236,127 @@ namespace
         "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, spell INTEGER NOT NULL, source_guid INTEGER NOT NULL,"
         "  source_entry INTEGER NOT NULL, source_name TEXT NOT NULL, applications INTEGER NOT NULL, uptime_ms INTEGER NOT NULL,"
         "  self INTEGER NOT NULL DEFAULT 0, refreshes INTEGER NOT NULL DEFAULT 0, sources TEXT NOT NULL DEFAULT '');"
-        "CREATE INDEX IF NOT EXISTS encounter_aura_enc ON encounter_aura (encounter);";
+        "CREATE INDEX IF NOT EXISTS encounter_aura_enc ON encounter_aura (encounter);"
+        "CREATE VIEW IF NOT EXISTS event AS"
+        " SELECT id, run_id, t, guid, subsystem, feature, type, by, map, x, y, z, level, payload, attempt_id, trip_id, instance_id"
+        " FROM event_row"
+        BOT_ROW_VIEW("damage", "done", "NULL, NULL",
+            BOT_JSON_NUM("spell", "d.spell") "," BOT_JSON_STR("target", "u.name") "," BOT_JSON_STR("target_guid", "u.guid") ","
+            BOT_JSON_NUM("target_entry", "u.entry") "," BOT_JSON_NUM("amount", "d.amount") "," BOT_JSON_NUM("absorbed", "d.absorbed") ","
+            BOT_JSON_STR("kind", "CASE d.kind WHEN 0 THEN 'melee' WHEN 1 THEN 'spell' WHEN 2 THEN 'periodic' ELSE 'other' END") ","
+            BOT_JSON_BOOL("killed", "d.flags & 1") "," BOT_JSON_BOOL("crit", "d.flags & 2")
+            "'||iif(d.source IS NULL, '', '," BOT_JSON_STR("source", "s.name") "," BOT_JSON_NUM("source_entry", "s.entry") "')"
+            "||iif(d.flags & 4, ',\"reflected\":true', '')||'")
+        "damage_done d LEFT JOIN unit u ON u.id = d.target LEFT JOIN unit s ON s.id = d.source"
+        BOT_ROW_VIEW("heal", "done", "NULL, NULL",
+            BOT_JSON_NUM("spell", "d.spell") "," BOT_JSON_STR("target", "u.name") "," BOT_JSON_STR("target_guid", "u.guid") ","
+            BOT_JSON_NUM("target_entry", "u.entry") "," BOT_JSON_NUM("amount", "d.amount") "," BOT_JSON_NUM("effective", "d.effective") ","
+            BOT_JSON_NUM("overheal", "max(0, max(0, d.amount - d.absorbed) - d.effective)") ","
+            BOT_JSON_NUM("absorbed", "d.absorbed") "," BOT_JSON_BOOL("crit", "d.flags & 1") "," BOT_JSON_BOOL("periodic", "d.flags & 2") ","
+            BOT_JSON_NUM("target_hp", "d.target_hp") "," BOT_JSON_NUM("target_max_hp", "d.target_max_hp") ","
+            BOT_JSON_NUM("target_hp_pct", "100.0 * d.target_hp / d.target_max_hp")
+            "'||iif(d.source IS NULL, '', '," BOT_JSON_STR("source", "s.name") "," BOT_JSON_NUM("source_entry", "s.entry") "')||'")
+        "heal_done d LEFT JOIN unit u ON u.id = d.target LEFT JOIN unit s ON s.id = d.source"
+        BOT_ROW_VIEW("damage", "taken", "NULL, NULL",
+            BOT_JSON_STR("source", "s.name") "," BOT_JSON_STR("source_guid", "s.guid") ","
+            BOT_JSON_NUM("source_entry", "coalesce(s.entry, 0)") "," BOT_JSON_NUM("spell", "d.spell") "," BOT_JSON_NUM("school", "d.school") ","
+            BOT_JSON_STR("kind", "d.kind") "," BOT_JSON_STR("outcome", "d.outcome") "," BOT_JSON_NUM("original", "d.original") ","
+            BOT_JSON_NUM("damage", "d.damage") "," BOT_JSON_MICRO("damage_mult", "damage_mult") ","
+            BOT_JSON_MICRO("health_mult", "health_mult") "," BOT_JSON_NUM("health_removed", "d.health_removed") ","
+            BOT_JSON_NUM("overkill", "d.overkill") "," BOT_JSON_NUM("absorbed", "d.absorbed") "," BOT_JSON_STR("absorbs", "d.absorbs") ","
+            BOT_JSON_NUM("blocked", "d.blocked") "," BOT_JSON_NUM("resisted", "d.resisted") "," BOT_JSON_NUM("staggered", "d.staggered") ","
+            BOT_JSON_NUM("own_absorbed", "d.own_absorbed") "," BOT_JSON_NUM("hp", "d.hp") "," BOT_JSON_NUM("max_hp", "d.max_hp") ","
+            BOT_JSON_BOOL("killed", "d.killed")
+            "'||iif(d.clean IS NULL, '', '," BOT_JSON_NUM("clean", "d.clean") "," BOT_JSON_NUM("armor", "d.armor") ","
+            BOT_JSON_MILLI("vers_dr", "vers_dr") "," BOT_JSON_STR("taken_auras", "d.taken_auras") "," BOT_JSON_MILLI("block_pct", "block_pct") ","
+            BOT_JSON_MILLI("crit_block_pct", "crit_block_pct") "," BOT_JSON_MILLI("parry_pct", "parry_pct") ","
+            BOT_JSON_MILLI("dodge_pct", "dodge_pct") "," BOT_JSON_BOOL("front", "d.front") ","
+            BOT_JSON_BOOL("cast_no_defense", "d.cast_no_defense") "')||'")
+        "damage_taken d LEFT JOIN unit s ON s.id = d.source"
+        BOT_ROW_VIEW("damage", "white", "NULL, NULL",
+            BOT_JSON_NUM("spell", "d.spell") "," BOT_JSON_STR("hand", "d.hand") "," BOT_JSON_STR("outcome", "d.outcome") ","
+            BOT_JSON_NUM("original", "d.original") "," BOT_JSON_NUM("absorbed", "d.absorbed") "," BOT_JSON_NUM("target_entry", "u.entry") ","
+            BOT_JSON_MILLI("ap", "ap") "," BOT_JSON_MICRO("phys_pct", "phys_pct") "," BOT_JSON_MICRO("auto_pct", "auto_pct") ","
+            BOT_JSON_MICRO("total_pct", "total_pct") "," BOT_JSON_MILLI("vers_pct", "vers_pct") "," BOT_JSON_MILLI("crit_pct", "crit_pct") ","
+            BOT_JSON_NUM("crit_rating", "d.crit_rating") "," BOT_JSON_MILLI("primary", "primary_stat") "," BOT_JSON_STR("auras", "d.auras"))
+        "damage_white d LEFT JOIN unit u ON u.id = d.target"
+        BOT_ROW_VIEW("damage", "pet_white", "NULL, NULL",
+            BOT_JSON_STR("caster", "s.name") "," BOT_JSON_NUM("caster_entry", "s.entry") "," BOT_JSON_STR("outcome", "d.outcome") ","
+            BOT_JSON_NUM("original", "d.original") "," BOT_JSON_NUM("absorbed", "d.absorbed") "," BOT_JSON_NUM("target_entry", "u.entry"))
+        "damage_pet_white d LEFT JOIN unit u ON u.id = d.target LEFT JOIN unit s ON s.id = d.source"
+        BOT_ROW_VIEW("heal", "projection", "d.attempt_id, d.trip_id",
+            BOT_JSON_STR("member", "u.name") "," BOT_JSON_NUM("member_guid", "u.low") "," BOT_JSON_MILLI("now_pct", "now_pct") ","
+            BOT_JSON_MILLI("projected_pct", "projected_pct") "," BOT_JSON_MILLI("loss_pct", "loss_pct") ","
+            BOT_JSON_MILLI("random_hit_pct", "random_hit_pct") "," BOT_JSON_MILLI("rate_loss_pct", "rate_loss_pct") ","
+            BOT_JSON_MILLI("due_pct", "due_pct") "," BOT_JSON_MILLI("melee_pct", "melee_pct") "," BOT_JSON_MILLI("swings", "swings") ","
+            BOT_JSON_MILLI("arriving_pct", "arriving_pct") "," BOT_JSON_NUM("arriving", "d.arriving") ","
+            BOT_JSON_MILLI("periodic_pct", "periodic_pct") "," BOT_JSON_MILLI("stagger_pct", "stagger_pct") ","
+            BOT_JSON_MILLI("own_shield_pct", "own_shield_pct") "," BOT_JSON_NUM("own_heal_spell", "d.own_heal_spell") ","
+            BOT_JSON_MILLI("own_heal_pct", "own_heal_pct") "," BOT_JSON_MILLI("cast_pct", "cast_pct") ","
+            BOT_JSON_MILLI("health_share", "health_share") "," BOT_JSON_MILLI("health_share_other", "health_share_other") ","
+            BOT_JSON_MILLI("stagger_left", "stagger_left") "," BOT_JSON_MILLI("hits_scale", "hits_scale") ","
+            BOT_JSON_MILLI("sure_pct", "sure_pct") "," BOT_JSON_MILLI("heal_rate_pct_per_sec", "heal_rate_pct_per_sec") ","
+            BOT_JSON_NUM("look_ahead_ms", "d.look_ahead_ms") "," BOT_JSON_MILLI("party_incoming_6s_pct", "party_incoming_6s_pct") ","
+            BOT_JSON_NUM("pack_arrivals_3s", "d.pack_arrivals_3s") "," BOT_JSON_STR("periodic", "d.periodic"))
+        "heal_projection d LEFT JOIN unit u ON u.id = d.member;";
+
+    /// A typed table: its columns in the order of a BotRow's cells after the time, and which of them hold a text.
+    struct RowDef
+    {
+        char const* Table;
+        char const* Columns;
+        uint64 Texts;           // bit n: cell n is an index into the buffer's texts
+        bool Event;             // its rows are events: they start with what BotRow::Bot gives
+        bool Id;                // its rows carry an id of the events' counter
+    };
+
+    constexpr std::size_t EVENT_CELLS = 8;      // the time and what BotRow::Bot gives
+    constexpr uint64 Bits(std::initializer_list<std::size_t> cells)
+    {
+        uint64 out = 0;
+        for (std::size_t cell : cells)
+            out |= uint64(1) << cell;
+        return out;
+    }
+
+    constexpr char const* EVENT_COLUMNS = "guid, instance_id, map, x, y, z, level, ";
+    constexpr std::array<RowDef, BOT_ROW_TABLES> ROW_DEFS =
+    {{
+        { "damage_done", "spell, target, amount, absorbed, kind, flags, source", 0, true, true },
+        { "heal_done", "spell, target, amount, effective, absorbed, flags, target_hp, target_max_hp, source", 0, true, true },
+        { "damage_taken", "source, spell, school, kind, outcome, original, damage, damage_mult, health_mult, health_removed, overkill, "
+            "absorbed, absorbs, blocked, resisted, staggered, own_absorbed, hp, max_hp, killed, clean, armor, vers_dr, taken_auras, "
+            "block_pct, crit_block_pct, parry_pct, dodge_pct, front, cast_no_defense",
+            Bits({ EVENT_CELLS + 3, EVENT_CELLS + 4, EVENT_CELLS + 12, EVENT_CELLS + 23 }), true, true },
+        { "damage_white", "spell, hand, outcome, original, absorbed, target, ap, phys_pct, auto_pct, total_pct, vers_pct, crit_pct, "
+            "crit_rating, primary_stat, auras", Bits({ EVENT_CELLS + 1, EVENT_CELLS + 2, EVENT_CELLS + 14 }), true, true },
+        { "damage_pet_white", "source, target, outcome, original, absorbed", Bits({ EVENT_CELLS + 2 }), true, true },
+        { "heal_projection", "member, now_pct, projected_pct, loss_pct, random_hit_pct, rate_loss_pct, due_pct, melee_pct, swings, "
+            "arriving_pct, arriving, periodic_pct, stagger_pct, own_shield_pct, own_heal_spell, own_heal_pct, cast_pct, health_share, "
+            "health_share_other, stagger_left, hits_scale, sure_pct, heal_rate_pct_per_sec, look_ahead_ms, party_incoming_6s_pct, "
+            "pack_arrivals_3s, periodic, attempt_id, trip_id", Bits({ EVENT_CELLS + 26 }), true, true },
+        { "member_sample", "guid, instance_id, map, x, y, z, o, hp, max_hp, flags, spell, target", 0, false, false },
+        { "creature_sample", "instance_id, unit, x, y, z, o, hp, max_hp, flags, spell, target", 0, false, false },
+        { "member_aura", "guid, instance_id, spell, what, stacks, duration_ms, caster", 0, false, true }
+    }};
+
+    constexpr std::size_t ColumnsIn(char const* list)
+    {
+        std::size_t n = 1;
+        for (; *list; ++list)
+            n += *list == ',' ? 1 : 0;
+        return n;
+    }
+
+    /// The cells of a table's row: the time and one per column.
+    constexpr std::array<std::size_t, BOT_ROW_TABLES> ROW_CELLS = []
+    {
+        std::array<std::size_t, BOT_ROW_TABLES> out{};
+        for (std::size_t i = 0; i < BOT_ROW_TABLES; ++i)
+            out[i] = ColumnsIn(ROW_DEFS[i].Columns) + (ROW_DEFS[i].Event ? EVENT_CELLS : 1);
+        return out;
+    }();
+    static_assert(*std::max_element(ROW_CELLS.begin(), ROW_CELLS.end()) <= BotEventLog::MAX_ROW_CELLS);
 
     bool Exec(sqlite3* db, char const* sql)
     {
@@ -303,22 +524,27 @@ void BotEventLog::Start()
         return;
     }
 
-    _healAmounts.store(sBotConfig->EventLog.HealAmounts);
-    std::string const path = sBotConfig->EventLog.File;
-    int32 const maxAgeDays = sBotConfig->EventLog.MaxAgeDays;
-    int32 const keepFiles = sBotConfig->EventLog.KeepFiles;
-    if (!Open(path, maxAgeDays, keepFiles))
-        return;
+    StartAt(sBotConfig->EventLog.File, sBotConfig->EventLog.MaxAgeDays, sBotConfig->EventLog.KeepFiles, sBotConfig->EventLog.HealAmounts);
+}
 
+bool BotEventLog::StartAt(std::string const& path, int32 maxAgeDays, int32 keepFiles, bool healAmounts)
+{
+    if (_running.load() || !Open(path, maxAgeDays, keepFiles))
+        return false;
+
+    _healAmounts.store(healAmounts);
     {
         std::lock_guard<std::mutex> lock(_mutex);
         _stop = false;
-        _queue.clear();
+        _queue = Batch();
+        _queuedRows = 0;
+        _unitIds.clear();
         _dropped = 0;
     }
     _running.store(true);
     _writer = std::thread(&BotEventLog::WriterLoop, this);
     TC_LOG_INFO("bots", "BotEventLog: writing {} (schema v{}, run {})", path, SCHEMA_VERSION, _runId);
+    return true;
 }
 
 bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFiles)
@@ -357,16 +583,27 @@ bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFile
         return false;
     }
 
-    for (auto const& [table, counter] : { std::pair<char const*, std::atomic<uint64>*>{ "attempt", &_lastAttempt },
-            { "trip", &_lastTrip }, { "hop", &_lastHop }, { "segment", &_lastSegment }, { "encounter", &_lastEncounter } })
+    auto const lastId = [this](char const* table)
     {
         sqlite3_stmt* max = nullptr;
-        uint64 last = 0;
+        int64 last = 0;
         if (sqlite3_prepare_v2(_db, Trinity::StringFormat("SELECT COALESCE(MAX(id), 0) FROM {}", table).c_str(), -1, &max, nullptr) == SQLITE_OK
             && sqlite3_step(max) == SQLITE_ROW)
-            last = uint64(sqlite3_column_int64(max, 0));
+            last = sqlite3_column_int64(max, 0);
         sqlite3_finalize(max);
-        counter->store(last);
+        return last;
+    };
+    for (auto const& [table, counter] : { std::pair<char const*, std::atomic<uint64>*>{ "attempt", &_lastAttempt },
+            { "trip", &_lastTrip }, { "hop", &_lastHop }, { "segment", &_lastSegment }, { "encounter", &_lastEncounter },
+            { "keystone_run", &_lastKeystoneRun }, { "creature_combat", &_lastCreatureCombat } })
+        counter->store(uint64(lastId(table)));
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _lastUnit = lastId("unit");
+        _lastEvent = lastId("event_row");
+        for (RowDef const& def : ROW_DEFS)
+            if (def.Id)
+                _lastEvent = std::max(_lastEvent, lastId(def.Table));
     }
 
     sqlite3_stmt* run = nullptr;
@@ -387,14 +624,30 @@ bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFile
     _runId = sqlite3_last_insert_rowid(_db);
 
     if (sqlite3_prepare_v2(_db,
-            "INSERT INTO event (run_id, t, guid, subsystem, feature, type, by, map, x, y, z, level, payload, attempt_id, trip_id) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", -1, &_insertEvent, nullptr) != SQLITE_OK
+            "INSERT INTO event_row (run_id, t, guid, subsystem, feature, type, by, map, x, y, z, level, payload, attempt_id, trip_id, "
+            "instance_id, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", -1, &_insertEvent, nullptr) != SQLITE_OK
+        || sqlite3_prepare_v2(_db, "INSERT INTO unit (id, guid, low, entry, name) VALUES (?, ?, ?, ?, ?)", -1, &_insertUnit, nullptr) != SQLITE_OK
         || sqlite3_prepare_v2(_db, "INSERT OR REPLACE INTO bot (guid, name, race, class) VALUES (?, ?, ?, ?)", -1,
             &_upsertBot, nullptr) != SQLITE_OK)
     {
         TC_LOG_ERROR("bots", "BotEventLog: cannot prepare the inserts: {}", sqlite3_errmsg(_db));
         Close();
         return false;
+    }
+    for (std::size_t i = 0; i < BOT_ROW_TABLES; ++i)
+    {
+        RowDef const& def = ROW_DEFS[i];
+        std::string marks = "?, ?";
+        for (std::size_t cell = def.Id ? 0 : 1; cell < ROW_CELLS[i]; ++cell)
+            marks += ", ?";
+        std::string const sql = Trinity::StringFormat("INSERT INTO {} (run_id, {}t, {}{}) VALUES ({})", def.Table, def.Id ? "id, " : "",
+            def.Event ? EVENT_COLUMNS : "", def.Columns, marks);
+        if (sqlite3_prepare_v2(_db, sql.c_str(), -1, &_insertRow[i], nullptr) != SQLITE_OK)
+        {
+            TC_LOG_ERROR("bots", "BotEventLog: cannot prepare `{:.80}`: {}", sql, sqlite3_errmsg(_db));
+            Close();
+            return false;
+        }
     }
     _botsSeen.clear();
     return true;
@@ -418,6 +671,13 @@ void BotEventLog::Close()
 {
     sqlite3_finalize(_insertEvent);
     sqlite3_finalize(_upsertBot);
+    sqlite3_finalize(_insertUnit);
+    _insertUnit = nullptr;
+    for (sqlite3_stmt*& st : _insertRow)
+    {
+        sqlite3_finalize(st);
+        st = nullptr;
+    }
     for (auto& [sql, st] : _spanStmts)
         sqlite3_finalize(st);
     _spanStmts.clear();
@@ -433,12 +693,73 @@ void BotEventLog::Push(Record&& record)
     std::lock_guard<std::mutex> lock(_mutex);
     if (_stop)
         return;
-    if (_queue.size() >= MAX_QUEUED)
+    if (_queue.Records.size() + _queuedRows >= MAX_QUEUED)
     {
         ++_dropped;
         return;
     }
-    _queue.push_back(std::move(record));
+    if (!record.Sql)
+        record.Id = ++_lastEvent;
+    _queue.Records.push_back(std::move(record));
+}
+
+std::size_t BotEventLog::UnitKeyHash::operator()(UnitKey const& key) const
+{
+    return std::hash<ObjectGuid>()(key.Guid) ^ (std::size_t(key.Entry) * 0x9E3779B97F4A7C15ull);
+}
+
+int64 BotEventLog::UnitIdLocked(Unit const* unit)
+{
+    // A server that runs for days names every creature its bots met: past this many the ids start over, and a unit
+    // named again gets a second row.
+    constexpr std::size_t MAX_UNITS = 200000;
+    if (_unitIds.size() >= MAX_UNITS)
+        _unitIds.clear();
+    // Player::GetEntry is 0: a creature that takes another entry is another row, under its new name.
+    auto const [itr, added] = _unitIds.try_emplace(UnitKey{ unit->GetGUID(), unit->GetEntry() }, 0);
+    if (added)
+    {
+        itr->second = ++_lastUnit;
+        _queue.Units.push_back({ itr->second, unit->GetGUID(), unit->GetEntry(), unit->GetName() });
+    }
+    return itr->second;
+}
+
+uint64 BotEventLog::UnitId(Unit const* unit)
+{
+    if (!unit || !Enabled())
+        return 0;
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _stop ? 0 : uint64(UnitIdLocked(unit));
+}
+
+void BotEventLog::PushRow(BotRowTable table, int64* cells, std::size_t count, RowUnit const* units, std::size_t unitCount,
+    RowText* texts, std::size_t textCount)
+{
+    std::size_t const index = std::size_t(table);
+    ASSERT(count == ROW_CELLS[index], "BotEventLog: a row of %s has %zu cells, not %zu", ROW_DEFS[index].Table, ROW_CELLS[index], count);
+
+    std::lock_guard<std::mutex> lock(_mutex);
+    if (_stop)
+        return;
+    if (_queue.Records.size() + _queuedRows >= MAX_QUEUED)
+    {
+        ++_dropped;
+        return;
+    }
+    RowBuffer& rows = _queue.Rows[index];
+    for (std::size_t i = 0; i < unitCount; ++i)
+        cells[units[i].Cell] = UnitIdLocked(units[i].Who);
+    for (std::size_t i = 0; i < textCount; ++i)
+    {
+        cells[texts[i].Cell] = int64(rows.Texts.size());
+        rows.Texts.push_back(std::move(texts[i].Text));
+    }
+    if (ROW_DEFS[index].Id)
+        rows.Cells.push_back(++_lastEvent);
+    rows.Cells.insert(rows.Cells.end(), cells, cells + count);
+    ++rows.Rows;
+    ++_queuedRows;
 }
 
 void BotEventLog::PushSql(char const* sql, std::vector<SqlVal>&& args)
@@ -471,7 +792,8 @@ std::string BotEventLog::GetRunLabel() const
 
 void BotEventLog::WriterLoop()
 {
-    std::vector<Record> batch;
+    // Swapped with the queue, so both keep the space their rows took.
+    Batch batch;
     for (;;)
     {
         uint64 dropped = 0;
@@ -479,7 +801,8 @@ void BotEventLog::WriterLoop()
         {
             std::unique_lock<std::mutex> lock(_mutex);
             _wake.wait_for(lock, FLUSH_MS, [this] { return _stop; });
-            batch.swap(_queue);
+            std::swap(batch, _queue);
+            _queuedRows = 0;
             dropped = _dropped;
             _dropped = 0;
             stop = _stop;
@@ -494,24 +817,77 @@ void BotEventLog::WriterLoop()
             r.Type = "dropped";
             r.By = "framework";
             r.Payload = Trinity::StringFormat("{{\"n\":{},\"max_queued\":{}}}", dropped, MAX_QUEUED);
-            batch.push_back(std::move(r));
+            {
+                std::lock_guard<std::mutex> lock(_mutex);
+                r.Id = ++_lastEvent;
+            }
+            batch.Records.push_back(std::move(r));
         }
 
-        if (!batch.empty())
+        if (!batch.Records.empty() || !batch.Units.empty()
+            || std::any_of(batch.Rows.begin(), batch.Rows.end(), [](RowBuffer const& rows) { return rows.Rows != 0; }))
+        {
+            BotPerf::Scope const perfScope(BotPerf::Id::EventLogWrite);
             WriteBatch(batch);
-        batch.clear();
+        }
+        batch.Records.clear();
+        batch.Units.clear();
+        for (RowBuffer& rows : batch.Rows)
+            rows.Clear();
 
         if (stop)
             return;
     }
 }
 
-void BotEventLog::WriteBatch(std::vector<Record>& batch)
+void BotEventLog::WriteRows(BotRowTable table, RowBuffer const& rows)
+{
+    std::size_t const index = std::size_t(table);
+    RowDef const& def = ROW_DEFS[index];
+    sqlite3_stmt* const st = _insertRow[index];
+    int64 const* cell = rows.Cells.data();
+    for (std::size_t row = 0; row < rows.Rows; ++row)
+    {
+        int column = 1;
+        sqlite3_bind_int64(st, column++, _runId);
+        if (def.Id)
+            sqlite3_bind_int64(st, column++, *cell++);
+        for (std::size_t i = 0; i < ROW_CELLS[index]; ++i, ++column, ++cell)
+        {
+            if (*cell == NULL_CELL)
+                sqlite3_bind_null(st, column);
+            else if (def.Texts >> i & 1)
+                sqlite3_bind_text(st, column, rows.Texts[*cell].c_str(), int(rows.Texts[*cell].size()), SQLITE_STATIC);
+            else
+                sqlite3_bind_int64(st, column, *cell);
+        }
+        if (sqlite3_step(st) != SQLITE_DONE)
+            TC_LOG_ERROR("bots", "BotEventLog: insert into {} failed: {}", def.Table, sqlite3_errmsg(_db));
+        sqlite3_reset(st);
+    }
+}
+
+void BotEventLog::WriteBatch(Batch& batch)
 {
     if (!Exec(_db, "BEGIN"))
         return;
 
-    for (Record const& r : batch)
+    for (UnitRow const& unit : batch.Units)
+    {
+        std::string const guid = unit.Guid.ToString();
+        sqlite3_bind_int64(_insertUnit, 1, unit.Id);
+        sqlite3_bind_text(_insertUnit, 2, guid.c_str(), int(guid.size()), SQLITE_STATIC);
+        sqlite3_bind_int64(_insertUnit, 3, int64(unit.Guid.GetCounter()));
+        sqlite3_bind_int64(_insertUnit, 4, unit.Entry);
+        sqlite3_bind_text(_insertUnit, 5, unit.Name.c_str(), int(unit.Name.size()), SQLITE_STATIC);
+        if (sqlite3_step(_insertUnit) != SQLITE_DONE)
+            TC_LOG_ERROR("bots", "BotEventLog: insert into unit failed: {}", sqlite3_errmsg(_db));
+        sqlite3_reset(_insertUnit);
+    }
+    for (std::size_t i = 0; i < BOT_ROW_TABLES; ++i)
+        WriteRows(BotRowTable(i), batch.Rows[i]);
+
+    for (Record const& r : batch.Records)
     {
         if (r.Sql)
         {
@@ -573,6 +949,8 @@ void BotEventLog::WriteBatch(std::vector<Record>& batch)
         sqlite3_bind_text(st, 13, r.Payload.c_str(), int(r.Payload.size()), SQLITE_STATIC);
         if (r.AttemptId) sqlite3_bind_int64(st, 14, int64(r.AttemptId)); else sqlite3_bind_null(st, 14);
         if (r.TripId) sqlite3_bind_int64(st, 15, int64(r.TripId)); else sqlite3_bind_null(st, 15);
+        if (r.Instance) sqlite3_bind_int64(st, 16, r.Instance); else sqlite3_bind_null(st, 16);
+        sqlite3_bind_int64(st, 17, r.Id);
         if (sqlite3_step(st) != SQLITE_DONE)
             TC_LOG_ERROR("bots", "BotEventLog: insert of {}.{}.{} failed: {}", r.Subsystem, r.Feature, r.Type, sqlite3_errmsg(_db));
         sqlite3_reset(st);
@@ -694,6 +1072,82 @@ void BotEventLog::CloseSegment(int64 nowMs, uint64 id, char const* endedBy, BotS
     PushSql("UPDATE segment SET ended_ms = ?, ended_by = ?, " BOT_TOTALS_SET ", path_result = ?, path_left_yd = ? WHERE id = ?", std::move(args));
 }
 
+namespace
+{
+    /// The instance \a unit stands in, 0 outside one.
+    uint32 InstanceOf(Unit const* unit)
+    {
+        Map const* const map = unit->FindMap();
+        return map && map->Instanceable() ? map->GetInstanceId() : 0;
+    }
+}
+
+BotRow::BotRow(BotRowTable table) : _on(sBotEventLog->Enabled()), _table(table)
+{
+}
+
+BotRow& BotRow::Int(int64 value)
+{
+    if (_on)
+    {
+        ASSERT(_count < _cells.size());
+        _cells[_count++] = value;
+    }
+    return *this;
+}
+
+BotRow& BotRow::Null()
+{
+    return Int(BotEventLog::NULL_CELL);
+}
+
+BotRow& BotRow::Scaled(double value, double scale)
+{
+    // Past this a double is no exact whole number.
+    constexpr double LIMIT = 9.0e15;
+    if (!std::isfinite(value))
+        return Null();
+    return Int(std::llround(std::clamp(value * scale, -LIMIT, LIMIT)));
+}
+
+BotRow& BotRow::Bot(Player const* bot)
+{
+    if (!_on)
+        return *this;
+    return Int(int64(bot->GetGUID().GetCounter())).Opt(InstanceOf(bot)).Int(bot->GetMapId()).Scaled(bot->GetPositionX(), 100.0)
+        .Scaled(bot->GetPositionY(), 100.0).Scaled(bot->GetPositionZ(), 100.0).Int(bot->GetLevel());
+}
+
+BotRow& BotRow::Who(Unit const* unit)
+{
+    if (_on && unit)
+    {
+        ASSERT(_units < _unit.size());
+        _unit[_units++] = { _count, unit };
+    }
+    return Null();
+}
+
+BotRow& BotRow::Text(std::string text)
+{
+    if (_on && !text.empty())
+    {
+        ASSERT(_texts < _text.size());
+        _text[_texts].Cell = _count;
+        _text[_texts++].Text = std::move(text);
+    }
+    return Null();
+}
+
+void BotRow::Emit()
+{
+    if (!_on)
+        return;
+    _on = false;    // one Emit per row
+    _cells[0] = NowMs();
+    sBotEventLog->PushRow(_table, _cells.data(), _count, _unit.data(), _units, _text.data(), _texts);
+}
+
 BotEvent::BotEvent(char const* subsystem, char const* feature, char const* type) : _on(sBotEventLog->Enabled())
 {
     if (!_on)
@@ -718,6 +1172,14 @@ BotEvent& BotEvent::Bot(Player const* bot)
     _r.X = bot->GetPositionX();
     _r.Y = bot->GetPositionY();
     _r.Z = bot->GetPositionZ();
+    _r.Instance = InstanceOf(bot);
+    return *this;
+}
+
+BotEvent& BotEvent::Instance(uint32 instanceId)
+{
+    if (_on && instanceId)
+        _r.Instance = instanceId;
     return *this;
 }
 

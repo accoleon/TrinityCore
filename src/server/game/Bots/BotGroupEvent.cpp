@@ -28,7 +28,7 @@ BotEvent& GroupJoinKey(BotEvent& ev, ObjectGuid const& group, uint32 instanceId)
 {
     if (!sBotEventLog->Enabled())
         return ev;
-    return ev.Str("group", group.IsEmpty() ? std::string() : group.ToString()).UInt("instance_id", instanceId);
+    return ev.Instance(instanceId).Str("group", group.IsEmpty() ? std::string() : group.ToString()).UInt("instance_id", instanceId);
 }
 
 BotEvent& GroupInstanceBlock(BotEvent& ev, uint32 lfgDungeonId, ObjectGuid const& group, uint32 instanceId)

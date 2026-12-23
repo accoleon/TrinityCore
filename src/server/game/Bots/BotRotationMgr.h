@@ -1121,6 +1121,10 @@ public:
     /// The externals \a member's rotation casts (the spells of its reservation rows it knows), each with its recovery and
     /// the time until it is ready, for the pull plan (`BotPullPlan`). Empty for a member with no rotation.
     void ExternalsOf(Player* member, std::vector<std::tuple<uint32, uint32, uint32>>& out) const;
+    /// What could have answered a hit on \a member, as JSON for its rows: `own` its defensives (the spells of its `self_deadly`
+    /// and `tank_hit_ms` rows it knows) as [spell, ms until ready, ms it still stands], `externals` those of its party's living
+    /// members on its map as [caster's guid counter, spell, ms until ready]. "null" for a member with no rotation.
+    std::string DefensivesReadyJson(Player* member) const;
     /// The raid cooldowns \a member's rotation casts for a raid damage window (its `group_cooldown_claimed` rows gated by
     /// `raid_cooldown_window` it knows), each with its recovery and the time until it is ready, for the pull plan.
     void RaidCooldownsOf(Player* member, std::vector<std::tuple<uint32, uint32, uint32>>& out) const;

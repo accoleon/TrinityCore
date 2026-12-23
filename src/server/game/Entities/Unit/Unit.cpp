@@ -30,6 +30,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDispelObs.h"
 #include "BotEncounterReport.h"
+#include "BotInstanceLog.h"
 #include "BotEncounter.h"
 #include "BotHealPredict.h"
 #include "BotTimeline.h"
@@ -982,6 +983,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
             if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
                 BotEncounterReport::OnDamage(map->GetEncounterBook(), attacker, victim, uint32(victim->GetHealth()), 0, false,
                     cleanDamage->absorbed_damage, spellProto, cleanDamage->hitOutCome == MELEE_HIT_CRIT);
+        if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE && !BotEncounterReport::IsForwardingDamage())
+            BotAI::NoteDamageAbsorbed(attacker, victim, cleanDamage->absorbed_damage, uint32(damagetype), spellProto,
+                cleanDamage->hitOutCome == MELEE_HIT_CRIT);
         return 0;
     }
 
@@ -1163,7 +1167,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
             cleanDamage ? cleanDamage->absorbed_damage : 0, spellProto, cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
     // A bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
     if (!forwardedDamage)
-        BotAI::NoteDamageDone(attacker, victim, kills ? health : damageTaken, uint32(damagetype), spellProto, kills,
+        BotAI::NoteDamageDone(attacker, victim, kills ? health : damageTaken, cleanDamage ? cleanDamage->absorbed_damage : 0, uint32(damagetype), spellProto, kills,
             cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`): the same applied
@@ -3938,6 +3942,8 @@ void Unit::_ApplyAura(AuraApplication* aurApp, uint32 effMask)
             BotEncounterReport::OnAuraApply(map->GetEncounterBook(), player, aura, caster);
         BotDispelObs::OnApply(player, aura);
         BotAI::NoteTrackedAura(player, aura, true, 0);
+        if (Map* map = FindMap(); map && map->GetBotInstanceLog())
+            map->GetBotInstanceLog()->NoteAura(player, aurApp, false);
 
         if (sConditionMgr->IsSpellUsedInSpellClickConditions(aura->GetId()))
             player->UpdateVisibleObjectInteractions(false, true, false, false);
@@ -3976,6 +3982,8 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
             BotEncounterReport::OnAuraRemove(map->GetEncounterBook(), player, aura);
         BotDispelObs::OnRemove(player, aura, uint8(removeMode));
         BotAI::NoteTrackedAura(player, aura, false, uint8(removeMode));
+        if (Map* map = FindMap(); map && map->GetBotInstanceLog())
+            map->GetBotInstanceLog()->NoteAura(player, aurApp, true);
     }
     else if (GetTypeId() == TYPEID_UNIT)
         BotEncounter::NoteControlAura(this, aura, false, uint8(removeMode));
@@ -12023,6 +12031,9 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
             sBotFightMgr->OnDeath(botVictim);
             BotAI::NoteKill(botVictim, attacker); // the Combat.death.died row's killer
         }
+    if (!skipSettingDeathState && attacker && victim->IsCreature())
+        if (Map* map = victim->FindMap(); map && map->GetBotInstanceLog())
+            map->GetBotInstanceLog()->NoteKilled(victim->ToCreature(), attacker);
 
     // find player: owner of controlled `this` or `this` itself maybe
     Player* player = nullptr;

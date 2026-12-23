@@ -16,8 +16,10 @@
  */
 
 #include "CombatManager.h"
+#include "BotInstanceLog.h"
 #include "Creature.h"
 #include "CreatureAI.h"
+#include "Map.h"
 #include "MapUtils.h"
 #include "Player.h"
 
@@ -423,6 +425,10 @@ bool CombatManager::UpdateOwnerCombatState() const
         if (Unit* master = _owner->GetCharmerOrOwner())
             master->UpdatePetCombatState();
     }
+
+    if (_owner->IsCreature())
+        if (Map* map = _owner->FindMap(); map && map->GetBotInstanceLog())
+            map->GetBotInstanceLog()->CombatChanged(_owner->ToCreature(), combatState);
 
     return true;
 }

@@ -237,6 +237,9 @@ char const* Name(Id id)
         case Id::EscapeSpot:             return "escape_spot";
         case Id::HazardAvoid:            return "hazard_avoid";
         case Id::FloorRound:             return "floor_round";
+        case Id::EventLogRow:            return "event_log_row";
+        case Id::EventLogSample:         return "event_log_sample";
+        case Id::EventLogWrite:          return "event_log_write";
         case Id::COUNT:                 break;
     }
     return "unknown";

@@ -528,6 +528,33 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
     return out;
 }
 
+std::string BotRotationMgr::DefensivesReadyJson(Player* member) const
+{
+    BotRotationDsl::Program const* const program = member ? RotationProgramOf(member) : nullptr;
+    if (!program)
+        return "null";
+    std::vector<uint32> spells = SelfDeadlySpellsOf(*program);
+    for (uint32 const spell : TankHitSpellsOf(*program))
+        spells.push_back(spell);
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::string own, externals;
+    for (BotDefensivePlan::Defensive const& defensive : OwnDefensivesOf(member, spells, now))
+        own += Trinity::StringFormat("{}[{},{},{}]", own.empty() ? "" : ",", defensive.Spell, defensive.ReadyInMs,
+            defensive.StandsUntilMs ? std::max<int64>(0, BotOrder::Diff(defensive.StandsUntilMs, now)) : 0);
+    if (Group const* const group = member->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const caster = reference.GetSource();
+            if (!caster || !caster->IsAlive() || !caster->IsInWorld() || caster->GetMap() != member->GetMap())
+                continue;
+            std::vector<std::tuple<uint32, uint32, uint32>> ready;
+            ExternalsOf(caster, ready);
+            for (auto const& [spell, recoveryMs, readyInMs] : ready)
+                externals += Trinity::StringFormat("{}[{},{},{}]", externals.empty() ? "" : ",", caster->GetGUID().GetCounter(), spell, readyInMs);
+        }
+    return Trinity::StringFormat("{{\"own\":[{}],\"externals\":[{}]}}", own, externals);
+}
+
 void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map* map)
 {
     BotDefensivePlan::Lane lane = controller.DefensiveLane();
@@ -676,7 +703,8 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
         need.Reported = true;
         BotOrder::Order const* const order = need.Order ? controller.OrderBoard().Find(need.Order) : nullptr;
         BotEvent event("Group", "controller", "defensive_hit");
-        if (Player const* const player = ObjectAccessor::GetPlayer(map, need.Member))
+        Player* const player = ObjectAccessor::GetPlayer(map, need.Member);
+        if (player)
             event.Bot(player);
         event.By("framework").Str("member", need.Name).UInt("party", need.Party.GetCounter())
             .UInt("caster_guid", need.Caster.GetCounter()).UInt("driver_spell", need.Spell)
@@ -687,7 +715,8 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
             .Str("order_reason", order ? BotOrder::ReasonName(order->Why) : "").UInt("spell", order ? order->Spell : 0)
             .Int("fired_lead_ms", order && order->Defense.FiredMs ? BotOrder::Diff(order->Defense.LandMs, order->Defense.FiredMs) : 0)
             .Int("predicted_for_ms", BotOrder::Diff(need.LandMs, need.FirstMs))
-            .Int("last_seen_before_land_ms", BotOrder::Diff(need.LandMs, need.LastMs)).Emit();
+            .Int("last_seen_before_land_ms", BotOrder::Diff(need.LandMs, need.LastMs))
+            .Int("ready_after_land_ms", BotOrder::Diff(now, need.LandMs)).Json("ready", sBotEventLog->Enabled() ? DefensivesReadyJson(player) : "null").Emit();
     }
 }
 

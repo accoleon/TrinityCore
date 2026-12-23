@@ -16,6 +16,7 @@
  */
 
 #include "BotMgrInternal.h"
+#include "BotInstanceLog.h"
 #include "BotAfterTankOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotGuideMgr.h"
@@ -852,6 +853,7 @@ void BotMgr::Shutdown()
 
     // An open boss encounter is written as 'interrupted' while its players are still in the map and the event log runs.
     BotEncounterReport::CloseAll();
+    BotInstanceLog::CloseAll();
 
     std::vector<ObjectGuid> guids;
     guids.reserve(_botSessions.size());

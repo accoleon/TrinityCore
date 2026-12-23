@@ -228,6 +228,7 @@ struct MapStoredObjectsUnorderedMap
 extern template struct TypeListContainer<MapStoredObjectsUnorderedMap, Creature, GameObject, DynamicObject, Pet, Corpse, AreaTrigger, SceneObject, Conversation>;
 typedef TypeListContainer<MapStoredObjectsUnorderedMap, Creature, GameObject, DynamicObject, Pet, Corpse, AreaTrigger, SceneObject, Conversation> MapStoredObjectTypesContainer;
 
+class BotInstanceLog;
 struct BotEncounterBook;
 
 class TC_GAME_API Map : public GridRefManager<NGridType>
@@ -630,6 +631,11 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         /// damage, heal, absorb and cast hook makes first. Set and cleared on this map's own update thread.
         BotEncounterBook* GetEncounterBook() const { return _encounterBook; }
         void SetEncounterBook(BotEncounterBook* book) { _encounterBook = book; }
+        /// The event log's account of this instance (BotInstanceLog), nullptr for any other map and while the log is off.
+        BotInstanceLog* GetBotInstanceLog() const { return _botInstanceLog; }
+
+    protected:
+        BotInstanceLog* _botInstanceLog = nullptr;
 
     private:
         BotEncounterBook* _encounterBook = nullptr;
@@ -992,6 +998,7 @@ class TC_GAME_API InstanceMap : public Map
         uint32 i_script_id;
         std::unique_ptr<InstanceScenario> i_scenario;
         std::unique_ptr<ChallengeModeRun> i_challengeModeRun;
+        std::unique_ptr<BotInstanceLog> i_botInstanceLog;
         std::unique_ptr<EncounterTimeline> i_timeline;
         InstanceLock* i_instanceLock;
         GroupInstanceReference i_owningGroupRef;

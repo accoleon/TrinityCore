@@ -16,6 +16,7 @@
  */
 
 #include "CreatureAI.h"
+#include "BotInstanceLog.h"
 #include "AreaBoundary.h"
 #include "ChallengeModeRun.h"
 #include "Creature.h"
@@ -296,7 +297,7 @@ void CreatureAI::EngagementOver()
     me->AtDisengage();
 }
 
-bool CreatureAI::_EnterEvadeMode(EvadeReason /*why*/)
+bool CreatureAI::_EnterEvadeMode(EvadeReason why)
 {
     if (me->IsInEvadeMode())
         return false;
@@ -306,6 +307,9 @@ bool CreatureAI::_EnterEvadeMode(EvadeReason /*why*/)
         EngagementOver();
         return false;
     }
+
+    if (BotInstanceLog* log = me->GetMap()->GetBotInstanceLog())
+        log->NoteEvade(me, why);
 
     if (me->IsStateRestoredOnEvade())
     {

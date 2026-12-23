@@ -17,6 +17,7 @@
 
 #include "SpellAuras.h"
 #include "BotEncounterReport.h"
+#include "BotInstanceLog.h"
 #include "CellImpl.h"
 #include "Common.h"
 #include "Containers.h"
@@ -1210,6 +1211,11 @@ void Aura::SetStackAmount(uint8 stackAmount)
     for (AuraApplication* aurApp : applications)
         if (!aurApp->GetRemoveMode())
             HandleAuraSpecificMods(aurApp, caster, true, true);
+
+    for (AuraApplication* aurApp : applications)
+        if (Player* player = aurApp->GetRemoveMode() ? nullptr : aurApp->GetTarget()->ToPlayer())
+            if (Map* map = player->FindMap(); map && map->GetBotInstanceLog())
+                map->GetBotInstanceLog()->NoteAura(player, aurApp, false);
 
     SetNeedClientUpdateForTargets();
 }

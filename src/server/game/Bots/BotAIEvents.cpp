@@ -118,22 +118,42 @@ float HealthPct(Unit const* unit)
                 removed = r.preHitHealth;
             }
         }
-        BotEvent ev("Combat", "damage", "taken");
-        ev.Bot(victim->ToPlayer());
-        if (r.attacker)
-            ev.Str("source", r.attacker->GetName()).Str("source_guid", r.attacker->GetGUID().ToString()).UInt("source_entry", r.attacker->GetEntry());
-        else
-            ev.Str("source", "").Str("source_guid", "").UInt("source_entry", 0);
-        ev.UInt("spell", r.spell).UInt("school", r.school).Str("kind", r.kind).Str("outcome", r.outcome)
-            .UInt("original", r.original).UInt("damage", r.damage).Real("damage_mult", damageMult).Real("health_mult", healthMult)
-            .UInt("health_removed", r.avoided ? 0 : removed).UInt("overkill", overkill).UInt("absorbed", r.absorbed).Str("absorbs", text)
-            .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered).UInt("own_absorbed", ownAbsorbed)
-            .UInt("hp", r.beforeHit ? (killed ? 0 : victim->GetHealth() - removed) : victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
+        BotPerf::Scope const perfScope(BotPerf::Id::EventLogRow);
+        BotRow row(BotRowTable::DamageTaken);
+        row.Bot(victim->ToPlayer()).Who(r.attacker).Int(r.spell).Int(r.school).Text(r.kind).Text(r.outcome)
+            .Int(r.original).Int(r.damage).Scaled(damageMult, 1000000.0).Scaled(healthMult, 1000000.0)
+            .Int(r.avoided ? 0 : removed).Int(overkill).Int(r.absorbed).Text(std::move(text))
+            .Int(r.blocked).Int(r.resisted).Int(staggered).Int(ownAbsorbed)
+            .Int(r.beforeHit ? (killed ? 0 : int64(victim->GetHealth() - removed)) : int64(victim->GetHealth())).Int(int64(victim->GetMaxHealth()))
+            .Int(killed ? 1 : 0);
         if (r.melee)
-            ev.UInt("clean", r.clean).UInt("armor", r.armor).Real("vers_dr", r.versDr).Str("taken_auras", r.takenAuras)
-                .Real("block_pct", r.blockPct).Real("crit_block_pct", r.critBlockPct).Real("parry_pct", r.parryPct).Real("dodge_pct", r.dodgePct)
-                .Bool("front", r.front).Bool("cast_no_defense", r.castNoDefense);
-        ev.Emit();
+            row.Int(r.clean).Int(r.armor).Milli(r.versDr).Text(r.takenAuras).Milli(r.blockPct).Milli(r.critBlockPct).Milli(r.parryPct)
+                .Milli(r.dodgePct).Int(r.front ? 1 : 0).Int(r.castNoDefense ? 1 : 0);
+        else
+            for (uint8 i = 0; i < 10; ++i)
+                row.Null();
+        row.Emit();
+    }
+
+    /// The `damage_done` row of a hit of \a bot, landed by \a attacker (the bot, its pet or its guardian).
+    void WriteDamageDone(Player* bot, Unit* attacker, Unit* victim, uint32 amount, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo,
+        bool killed, bool crit, bool reflected)
+    {
+        if (!sBotEventLog->HealAmountsEnabled())
+            return;
+        BotPerf::Scope const perfScope(BotPerf::Id::EventLogRow);
+        // The kinds of `damage_done`.
+        enum : uint8 { KIND_MELEE = 0, KIND_SPELL = 1, KIND_PERIODIC = 2, KIND_OTHER = 3 };
+        uint8 kind = KIND_OTHER;
+        switch (DamageEffectType(damageType))
+        {
+            case SPELL_DIRECT_DAMAGE: kind = KIND_SPELL; break;
+            case DOT: kind = KIND_PERIODIC; break;
+            case DIRECT_DAMAGE: kind = spellInfo ? KIND_SPELL : KIND_MELEE; break;
+            default: break;
+        }
+        BotRow(BotRowTable::DamageDone).Bot(bot).Int(spellInfo ? spellInfo->Id : 0).Who(victim).Int(amount).Int(absorbed).Int(kind)
+            .Int((killed ? 1 : 0) | (crit ? 2 : 0) | (reflected ? 4 : 0)).Who(attacker != bot ? attacker : nullptr).Emit();
     }
 
     char const* DamageKind(bool periodic) { return periodic ? "periodic" : "spell"; }
@@ -240,21 +260,13 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
     // A heal of 0 with nothing absorbed (a Health Leech that heals nothing) is no event.
     if (amount == 0 && absorbed == 0)
         return;
-    uint32 const effective = healInfo.GetEffectiveHeal();
-    uint32 const landed = amount > absorbed ? amount - absorbed : 0;
-    uint32 const overheal = landed > effective ? landed - effective : 0;
-    BotEvent ev("Combat", "heal", "done");
-    ev.Bot(bot).UInt("spell", healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0)
-        .Str("target", target->GetName()).Str("target_guid", target->GetGUID().ToString()).UInt("target_entry", target->GetEntry())
-        .UInt("amount", amount).UInt("effective", effective).UInt("overheal", overheal).UInt("absorbed", absorbed)
-        .Bool("crit", crit).Bool("periodic", periodic)
-        .UInt("target_hp", target->GetHealth()).UInt("target_max_hp", target->GetMaxHealth()).Real("target_hp_pct", target->GetHealthPct());
-    if (healer != bot)
-        ev.Str("source", healer->GetName()).UInt("source_entry", healer->GetEntry());
-    ev.Emit();
+    BotPerf::Scope const perfScope(BotPerf::Id::EventLogRow);
+    BotRow(BotRowTable::HealDone).Bot(bot).Int(healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0).Who(target)
+        .Int(amount).Int(healInfo.GetEffectiveHeal()).Int(absorbed).Int((crit ? 1 : 0) | (periodic ? 2 : 0))
+        .Int(int64(target->GetHealth())).Int(int64(target->GetMaxHealth())).Who(healer != bot ? healer : nullptr).Emit();
 }
 
-void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit)
+void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit)
 {
     sBotRotationMgr->NoteDamageDealt(attacker, victim, amount);
     if (!victim)
@@ -279,25 +291,16 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
         ai->_fightDamage += amount;
         ai->_damageByUnit[victim->GetGUID()] += amount;
     }
-    if (!sBotEventLog->HealAmountsEnabled())
-        return;
-    char const* kind = "melee";
-    switch (DamageEffectType(damageType))
-    {
-        case SPELL_DIRECT_DAMAGE: kind = "spell"; break;
-        case DOT: kind = "periodic"; break;
-        case DIRECT_DAMAGE: kind = spellInfo ? "spell" : "melee"; break;
-        default: kind = "other"; break;
-    }
-    BotEvent ev("Combat", "damage", "done");
-    ev.Bot(bot).UInt("spell", spellInfo ? spellInfo->Id : 0).Str("target", victim->GetName())
-        .Str("target_guid", victim->GetGUID().ToString()).UInt("target_entry", victim->GetEntry())
-        .UInt("amount", amount).Str("kind", kind).Bool("killed", killed).Bool("crit", crit);
-    if (attacker != bot)
-        ev.Str("source", attacker->GetName()).UInt("source_entry", attacker->GetEntry());
+    WriteDamageDone(bot, attacker, victim, amount, absorbed, damageType, spellInfo, killed, crit, reflector != nullptr);
+}
+
+void BotAI::NoteDamageAbsorbed(Unit* attacker, Unit* victim, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool crit)
+{
+    Unit* const reflector = BotEncounterReport::ReflectorOf(attacker, victim);
     if (reflector)
-        ev.Bool("reflected", true);
-    ev.Emit();
+        attacker = reflector;
+    if (Player* const bot = CreditedBot(attacker))
+        WriteDamageDone(bot, attacker, victim, 0, absorbed, damageType, spellInfo, false, crit, reflector != nullptr);
 }
 
 void BotAI::NoteTrackedAura(Player* player, Aura const* aura, bool applied, uint8 removeMode)
@@ -347,8 +350,7 @@ void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attT
         // A bot's pet or guardian swing: the owner's row, so a window over the bot sums its pets' melee too.
         Player* const owner = attacker->GetOwnerGUID().IsPlayer() ? attacker->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
         if (owner && owner->GetSession() && owner->GetSession()->IsBotSession())
-            BotEvent("Combat", "damage", "pet_white").Bot(owner).Str("caster", attacker->GetName()).UInt("caster_entry", attacker->GetEntry())
-                .Str("outcome", outcome).UInt("original", original).UInt("absorbed", absorbed).UInt("target_entry", victim->GetEntry()).Emit();
+            BotRow(BotRowTable::DamagePetWhite).Bot(owner).Who(attacker).Who(victim).Text(outcome).Int(original).Int(absorbed).Emit();
         return;
     }
     if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
@@ -375,14 +377,12 @@ void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attT
         if (eff->GetMiscValue() & (1 << CR_CRIT_MELEE))
             note(eff);
     char const* hand = attType == OFF_ATTACK ? "off" : attType == RANGED_ATTACK ? "ranged" : "main";
-    BotEvent("Combat", "damage", "white").Bot(bot).UInt("spell", spell).Str("hand", hand).Str("outcome", outcome)
-        .UInt("original", original).UInt("absorbed", absorbed).UInt("target_entry", victim->GetEntry())
-        .Real("ap", bot->GetTotalAttackPowerValue(attType))
-        .Real("phys_pct", bot->m_activePlayerData->ModDamageDonePercent[SPELL_SCHOOL_NORMAL])
-        .Real("auto_pct", autoPct).Real("total_pct", bot->GetPctModifierValue(unitMod, TOTAL_PCT))
-        .Real("vers_pct", bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY))
-        .Real("crit_pct", bot->m_activePlayerData->CritPercentage).UInt("crit_rating", uint32(bot->m_activePlayerData->CombatRatings[CR_CRIT_MELEE])).Real("primary", bot->GetStat(bot->GetPrimaryStat()))
-        .Str("auras", auras).Emit();
+    BotRow(BotRowTable::DamageWhite).Bot(bot).Int(spell).Text(hand).Text(outcome).Int(original).Int(absorbed).Who(victim)
+        .Milli(bot->GetTotalAttackPowerValue(attType)).Scaled(bot->m_activePlayerData->ModDamageDonePercent[SPELL_SCHOOL_NORMAL], 1000000.0)
+        .Scaled(autoPct, 1000000.0).Scaled(bot->GetPctModifierValue(unitMod, TOTAL_PCT), 1000000.0)
+        .Milli(bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY))
+        .Milli(bot->m_activePlayerData->CritPercentage).Int(uint32(bot->m_activePlayerData->CombatRatings[CR_CRIT_MELEE]))
+        .Milli(bot->GetStat(bot->GetPrimaryStat())).Text(std::move(auras)).Emit();
 }
 
 void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
@@ -695,7 +695,8 @@ void BotAI::TrackCombat(uint32 now)
                 .UInt("attackers", _evAttackersLast).Real("hp_before", viaSpirit ? _evSpiritHp : _evHpLast).Real("mana_before", _evManaLast)
                 .Str("via", viaSpirit ? "spirit_of_redemption" : "kill").UInt("spirit_ms", viaSpirit ? getMSTimeDiff(_evSpiritMs, now) : 0)
                 .Str("guide", ctx.Guide).Int("step", ctx.Step).UInt("quest_id", ctx.QuestId)
-                .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0).Emit();
+                .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0)
+                .Json("ready", sBotEventLog->Enabled() ? sBotRotationMgr->DefensivesReadyJson(me) : "null").Emit();
         }
         return;
     }

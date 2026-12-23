@@ -160,6 +160,8 @@ void ChallengeModeRun::BeginTimer()
     if (InstanceScenario* scenario = _map->GetInstanceScenario())
         scenario->GetProgressBar(_forces, _forcesNeeded);
 
+    BotKeystoneEvents::Started(_map, { _challengeMode->ID, _level }, GetTimeLimitMs());
+
     TC_LOG_INFO("server.mythicplus", "Mythic+: timer started for keystone {} +{} in instance {}, limit {} s", _challengeMode->ID, _level, _map->GetInstanceId(),
         GetTimeLimitMs() / IN_MILLISECONDS);
 
@@ -627,6 +629,7 @@ void ChallengeModeRun::Abandon(Player* player)
     if (!IsActive())
         return;
 
+    BotKeystoneEvents::Abandoned(_map, GetElapsedMs());
     _state = ChallengeModeRunState::Abandoned;
     DespawnVoidPulsars();
     if (_bargain)

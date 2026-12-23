@@ -1928,15 +1928,15 @@ void BotRotationMgr::LogPartyProjection(Player* bot) const
             return;
         HealProjection p;
         ProjectedHealthPct(bot, member, &p, 0, false);
-        FightSpan(BotEvent("Combat", "heal", "projection").Bot(bot), bot).Str("member", member->GetName())
-            .UInt("member_guid", member->GetGUID().GetCounter()).Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct)
-            .Real("loss_pct", p.LossPct).Real("random_hit_pct", p.RandomHitPct).Real("rate_loss_pct", p.RateLossPct).Real("due_pct", p.EventsLossPct)
-            .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
-            .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct)
-            .Real("own_shield_pct", p.OwnShieldPct).UInt("own_heal_spell", p.OwnHealSpell).Real("own_heal_pct", p.OwnHealPct).Real("cast_pct", p.CastPct)
-            .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft).Real("hits_scale", p.HitsScale).Real("sure_pct", p.SurePct)
-            .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).UInt("look_ahead_ms", p.LookAheadMs)
-            .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Str("periodic", p.PeriodicText).Emit();
+        BotPerf::Scope const perfScope(BotPerf::Id::EventLogRow);
+        auto const fight = sBotQuestMgr->GetCombatContext(bot);
+        BotRow(BotRowTable::HealProjection).Bot(bot).Who(member).Milli(p.NowPct).Milli(p.ProjectedPct)
+            .Milli(p.LossPct).Milli(p.RandomHitPct).Milli(p.RateLossPct).Milli(p.EventsLossPct)
+            .Milli(p.SwingPct).Milli(p.Swings).Milli(p.ArrivingPct).Int(p.Arriving)
+            .Milli(p.PeriodicPct).Milli(p.StaggerPct).Milli(p.OwnShieldPct).Int(p.OwnHealSpell).Milli(p.OwnHealPct).Milli(p.CastPct)
+            .Milli(p.HealthShare).Milli(p.HealthShareOther).Milli(p.StaggerLeft).Milli(p.HitsScale).Milli(p.SurePct)
+            .Milli(p.HealRatePctPerSec).Int(p.LookAheadMs).Milli(party6s).Int(arrivals3s).Text(p.PeriodicText)
+            .Opt(int64(fight.Attempt)).Opt(int64(fight.Trip)).Emit();
     };
     if (Group const* const group = bot->GetGroup())
     {

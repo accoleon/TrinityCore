@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounterReport.h"
+#include "BotInstanceLog.h"
 #include "BotInstanceController.h"
 #include "Map.h"
 #include "Battleground.h"
@@ -3012,12 +3013,18 @@ InstanceMap::InstanceMap(uint32 id, time_t expiry, uint32 InstanceId, Difficulty
         i_instanceLock->SetInUse(true);
         i_instanceExpireEvent = i_instanceLock->GetExpiryTime(); // ignore extension state for reset event (will ask players to accept extended save on expiration)
     }
+
+    i_botInstanceLog = BotInstanceLog::Create(this);
+    _botInstanceLog = i_botInstanceLog.get();
 }
 
 InstanceMap::~InstanceMap()
 {
     BotEncounterReport::OnMapUnload(this);
     BotInstanceController::OnInstanceMapUnload(this);
+    // The base class still removes the map's objects: their hooks find no log.
+    _botInstanceLog = nullptr;
+    i_botInstanceLog.reset();
 
     if (i_instanceLock)
         i_instanceLock->SetInUse(false);
@@ -3182,6 +3189,9 @@ void InstanceMap::Update(uint32 t_diff)
     }
 
     BotInstanceController::OnInstanceMapUpdate(this, t_diff);
+
+    if (i_botInstanceLog)
+        i_botInstanceLog->Update(t_diff);
 }
 
 void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)

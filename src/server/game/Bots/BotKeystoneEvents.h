@@ -26,7 +26,8 @@ class Player;
 /**
  * The structured log's rows about a keystone run (docs/bot-events.md): `Group.run.keystone_complete`, `keystone_forces` and
  * `keystone_penalty`, written by `ChallengeModeRun` from its own state, once per party with a bot in the instance.
- * The run's start is the `Group.run.keystone` `running` row; a run that ends without completion has `Group.run.end` only.
+ * The party's own rows of the start and the end are `Group.run.keystone` (`running`) and `Group.run.end`. The run as one row,
+ * from its timer's start to its end, is `keystone_run` (BotInstanceLog).
  */
 namespace BotKeystoneEvents
 {
@@ -67,6 +68,10 @@ namespace BotKeystoneEvents
         uint32 ElapsedMs = 0;           // with this death's penalty
     };
 
+    /// The timer starts: the run's `keystone_run` row and its members' `keystone_member` rows.
+    TC_GAME_API void Started(InstanceMap* map, Key const& key, uint32 limitMs);
+    /// The run is reset before its end, \a elapsedMs after its start.
+    TC_GAME_API void Abandoned(InstanceMap* map, uint32 elapsedMs);
     TC_GAME_API void Completed(InstanceMap* map, Key const& key, Completion const& completion);
     TC_GAME_API void Forces(InstanceMap* map, Key const& key, ForcesChange const& change);
     TC_GAME_API void Penalty(InstanceMap* map, Key const& key, Player const* died, DeathPenalty const& penalty);

@@ -177,7 +177,9 @@ public:
     static void NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic);
     /// One `Combat.damage.done` row per hit a bot (or its pet or guardian) deals (`Unit::DealDamage`): the applied
     /// amount, the figure `BotCombatMetrics::OnDamage` adds to `dealt` for the bot itself. A non-bot attacker returns after the owner lookup.
-    static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit = false);
+    static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit);
+    /// A hit the victim's shields ate whole: its `Combat.damage.done` row (amount 0), and nothing else NoteDamageDone counts.
+    static void NoteDamageAbsorbed(Unit* attacker, Unit* victim, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool crit);
     /// A bot's aura listed in `Bot.EventLog.TrackedAuras` applied or removed: one `Combat.metrics.aura` row (`what` apply /
     /// remove), in and out of boss encounters, so a buff's uptime over trash compares with a reference player's.
     static void NoteTrackedAura(Player* player, Aura const* aura, bool applied, uint8 removeMode);

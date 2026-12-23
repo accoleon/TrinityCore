@@ -19,6 +19,7 @@
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotIds.h"
+#include "BotInstanceLog.h"
 #include "Group.h"
 #include "Map.h"
 #include "Player.h"
@@ -57,8 +58,26 @@ namespace
     }
 }
 
+void BotKeystoneEvents::Started(InstanceMap* map, Key const& key, uint32 limitMs)
+{
+    if (BotInstanceLog* const log = map->GetBotInstanceLog())
+        log->KeystoneStarted(key.ChallengeMode, key.Level, limitMs);
+}
+
+void BotKeystoneEvents::Abandoned(InstanceMap* map, uint32 elapsedMs)
+{
+    if (BotInstanceLog* const log = map->GetBotInstanceLog())
+        log->KeystoneEnded("abandoned", elapsedMs);
+}
+
 void BotKeystoneEvents::Completed(InstanceMap* map, Key const& key, Completion const& completion)
 {
+    if (BotInstanceLog* const log = map->GetBotInstanceLog())
+    {
+        log->KeystoneForces(completion.Forces, completion.ForcesNeeded);
+        log->KeystoneDeaths(completion.Deaths, completion.PenaltyMs);
+        log->KeystoneEnded(completion.InTime ? "in_time" : "over_time", completion.ElapsedMs);
+    }
     ForEachParty(map, "keystone_complete", key, [&completion](BotEvent& ev)
     {
         ev.UInt("elapsed_ms", completion.ElapsedMs).UInt("limit_ms", completion.LimitMs).Bool("in_time", completion.InTime)
@@ -70,6 +89,8 @@ void BotKeystoneEvents::Completed(InstanceMap* map, Key const& key, Completion c
 
 void BotKeystoneEvents::Forces(InstanceMap* map, Key const& key, ForcesChange const& change)
 {
+    if (BotInstanceLog* const log = map->GetBotInstanceLog())
+        log->KeystoneForces(change.Total, change.Needed);
     ForEachParty(map, "keystone_forces", key, [&change](BotEvent& ev)
     {
         ev.UInt("forces", change.Total).Int("added", change.Added).UInt("forces_need", change.Needed)
@@ -79,6 +100,8 @@ void BotKeystoneEvents::Forces(InstanceMap* map, Key const& key, ForcesChange co
 
 void BotKeystoneEvents::Penalty(InstanceMap* map, Key const& key, Player const* died, DeathPenalty const& penalty)
 {
+    if (BotInstanceLog* const log = map->GetBotInstanceLog())
+        log->KeystoneDeaths(penalty.Deaths, penalty.TotalMs);
     ForEachParty(map, "keystone_penalty", key, [&penalty, died](BotEvent& ev)
     {
         ev.Str("died", died->GetName()).UInt("died_guid", died->GetGUID().GetCounter())
