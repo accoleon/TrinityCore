@@ -919,6 +919,24 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
+        // In the open world a charge or leap whose way leads into lasting harmful ground is not started: the bot waits for its
+        // target at the edge (`BotAI::HoldsChaseAtGround`).
+        if (carriesCaster && !orderedGrave && SpellLandsCaster(castInfo) && castTarget && castTarget != bot)
+            if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI()))
+            {
+                float landX = 0.0f, landY = 0.0f;
+                ChargeLandingPoint(bot, castTarget, castInfo, landX, landY);
+                if (walker->WayEntersGround(landX, landY))
+                {
+                    if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 27u))
+                        FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "through_ground")
+                            .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                            .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                    noteBlocked("through_ground", castId, rule.Line);
+                    continue;
+                }
+            }
+
         // A charge or leap that lands inside an engaged encounter's no-go disk (a well that hurts whoever stands in it)
         // is not started, and the walk goes on to the next rule. A leap lands at the target's point, a charge at the
         // target's combat reach on the bot's side (`ChargeLandingPoint`). A bot already standing in the disk's clearance
@@ -1450,6 +1468,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .UInt("victim_entry", victimNow && victimNow->ToCreature() ? victimNow->GetEntry() : 0).Emit();
             }
         }
+        if (result == SPELL_CAST_OK && carriesCaster)
+            if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+                ai->NoteMover("spell", spellId);
         if (result == SPELL_CAST_OK && dying)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "outlives").UInt("spell", castId)
                 .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).Str("dies", dying->GetName())

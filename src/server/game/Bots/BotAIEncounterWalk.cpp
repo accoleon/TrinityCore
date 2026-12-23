@@ -73,6 +73,8 @@ namespace
         bool EndsRoot = false;      // it also ends an enemy's root: kept for that while a creature that roots fights the party
     };
     constexpr float URGENT_WALK_MIN_YD = 4.0f;
+    constexpr uint32 SPELL_FEL_RUSH = 195072;
+    constexpr float FEL_RUSH_YD_PER_SEC = 66.0f;
     /// A tank's gather walk before it draws anything (out of combat) spends a charged row only while it banks more than this
     /// many charges: the rest are for the walk with the drawn creatures at its heels, as logged tanks spend theirs.
     constexpr int32 GATHER_KEEP_CHARGES = 2;
@@ -755,7 +757,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
                 : BotHazard::ChargeMeetsStrike(me, landX, landY, tank ? nullptr : target) ? "strike"
-                : BotHazard::LandsInCastArea(me, landX, landY) ? "landing_hazard"
+                : BotHazard::LandsInCastArea(me, landX, landY) || WayEntersGround(landX, landY) ? "landing_hazard"
                 : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled" : nullptr;
             if (refusedCharge)
             {
@@ -855,6 +857,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "cast_refused", yd);
             continue;
         }
+        if (row.Kind != WalkAbilityKind::SelfSpeed && row.Kind != WalkAbilityKind::GroupSpeed && row.Kind != WalkAbilityKind::GroundSpeed)
+            NoteMover("walk_ability", castId);
+        // Fel Rush moves a player through its client (197922's forced run at 66 yd/s for 250 ms); the open-world bot is carried here.
+        if (castId == SPELL_FEL_RUSH && !me->GetMap()->IsDungeon())
+            me->GetMotionMaster()->MoveCharge(EVENT_CHARGE, Position(lx, ly, lz), FEL_RUSH_YD_PER_SEC, {}, true);
         if (gatherDrawn && dash)
             _gatherDashMs = now ? now : 1;
         TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {} pace {} heels {} pack {} regroup {}", me->GetName(),

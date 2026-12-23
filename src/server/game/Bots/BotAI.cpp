@@ -580,6 +580,7 @@ void BotAI::UpdateAI(uint32 diff)
             return;
         }
         ReleaseMove(MoveOwner::Hazard);
+        GuardChaseAtGround();
         if (slowDue || EngagedThisTick(now) || (_preyNextActionMs && int32(now - _preyNextActionMs) >= 0))
         {
             BotCastSiteScope const castSite(BotCastSite::Quest);
@@ -605,6 +606,7 @@ void BotAI::UpdateAI(uint32 diff)
             // move the bot, skip a step or write the cursor).
             BotCastSiteScope const castSite(BotCastSite::Quest);
             _questNextActionMs = 0;
+            GuardChaseAtGround();
             sBotQuestMgr->UpdateBot(me, _questLayerClock.Take(), &_questNextActionMs);
         }
 

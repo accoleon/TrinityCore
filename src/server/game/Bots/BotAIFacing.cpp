@@ -713,6 +713,9 @@ void BotAI::RestoreFaceHoldChase()
         angle.emplace(_faceHold.RestoreAngle, _faceHold.RestoreAngleTol);
     if (!MayMove(MoveOwner::FaceHold, "RestoreFaceHoldChase"))
         return;
+    if (!range && HoldsChaseAtGround(target, 0.0f, "RestoreFaceHoldChase"))
+        return;
+    NoteMover("RestoreFaceHoldChase");
     if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
         motion->MoveChase(target, range, angle);
     _nextBandRetryMs = 0;

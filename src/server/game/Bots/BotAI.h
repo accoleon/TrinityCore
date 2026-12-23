@@ -302,6 +302,10 @@ public:
 
     /// Whether the engage chase of an open-world fight waits at the edge of harmful ground (`HoldsChaseAtGround`).
     bool IsChaseHeldAtGround() const;
+    /// Whether the straight way to (\a x, \a y) leads an open-world bot into lasting harmful ground, or deeper into its edge.
+    bool WayEntersGround(float x, float y) const;
+    /// Remembers what last set the bot moving (\a name; the spell for a charge or dash) for the `avoid hazard what=ground` row.
+    void NoteMover(char const* name, uint32 spell = 0);
 
     /// The movement owner. `ClaimMove` takes the bot's feet for \a owner until \a untilMs (re-claimed every tick
     /// the mechanic lasts) unless a higher owner holds them; `ReleaseMove` gives them back when \a owner holds them.
@@ -1284,6 +1288,12 @@ private:
     /// Whether the engage chase of an open-world fight waits: a hazard escape has the bot's feet, or the way into melee reach of a
     /// target that fights the bot leads into lasting harmful ground. The bot stands in melee range outside it, or the target comes out.
     bool HoldsChaseAtGround(Unit* target, float standOff, char const* caller);
+    /// Asks the same of a chase already installed: its target walks, and the chase follows it through ground that lay clear of the way.
+    void GuardChaseAtGround();
+    /// The open world's lasting harmful ground with the escape's trigger margin, for a way that starts at the bot: an area whose
+    /// margin the bot already stands in keeps the bot's own distance as its edge. False when there is none or the bot stands in one.
+    bool GroundOnTheWay(std::vector<BotGroundWalk::Disk>& ground) const;
+    static constexpr uint32 CHASE_GUARD_MS = 100;
     static constexpr uint32 CHASE_HOLD_MAX_MS = 10000;  // a target that does not come is chased all the same
     static constexpr uint32 CHASE_HOLD_GAP_MS = 1000;   // a chase that did not ask for this long waits anew
     /// A bot whose move would carry it into an area at a point as it strikes stands where it is until the strike has landed, whichever
@@ -1544,6 +1554,14 @@ private:
         uint32 LogMs = 0;
     };
     GroundLegState _groundLeg;
+    struct Mover
+    {
+        char const* Name = "";
+        uint32 Spell = 0;
+        uint32 Ms = 0;
+    };
+    Mover _mover;                     // `NoteMover`
+    uint32 _chaseGuardMs = 0;         // the last `GuardChaseAtGround` scan
     uint32 _hazardCrossLogMs = 0;     // the last `avoid hazard what=cross` line (one a second)
     uint32 _sweepLogMs = 0;           // the last `avoid hazard what=sweep` line (one a second, or when the place changes)
     uint8 _sweepLogPlace = 0xFF;

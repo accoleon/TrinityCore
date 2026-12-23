@@ -625,6 +625,47 @@ bool BotAI::WouldMoveBot(Player const* bot, MoveOwner asker)
     return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && (ai->StrikeHolds() || ai->CarriedKeepsFeet()));
 }
 
+void BotAI::NoteMover(char const* name, uint32 spell)
+{
+    uint32 const now = getMSTime();
+    _mover = { name, spell, now ? now : 1 };
+}
+
+bool BotAI::GroundOnTheWay(std::vector<BotGroundWalk::Disk>& ground) const
+{
+    ground = LastingGround(nullptr);
+    for (BotGroundWalk::Disk& disk : ground)
+    {
+        float const yd = std::hypot(disk.X - me->GetPositionX(), disk.Y - me->GetPositionY());
+        if (yd <= disk.Radius)
+            return false;
+        // Short of the bot's own distance by less than a step, so the way along the edge or out of it stays clear.
+        disk.Radius = std::min(disk.Radius + BotHazard::COMBAT_TRIGGER_MARGIN, std::max(disk.Radius, yd - 0.1f));
+    }
+    return !ground.empty();
+}
+
+bool BotAI::WayEntersGround(float x, float y) const
+{
+    if (me->GetMap()->IsDungeon())
+        return false;
+    std::vector<BotGroundWalk::Disk> ground;
+    return GroundOnTheWay(ground) && BotGroundWalk::InsideYards(me->GetPositionX(), me->GetPositionY(), x, y, ground) > 0.0f;
+}
+
+void BotAI::GuardChaseAtGround()
+{
+    if (!me->IsInCombat() || me->GetMap()->IsDungeon()
+        || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+        return;
+    Unit* const target = me->GetVictim();
+    uint32 const now = getMSTime();
+    if (!target || getMSTimeDiff(_chaseGuardMs, now) < CHASE_GUARD_MS)
+        return;
+    _chaseGuardMs = now;
+    HoldsChaseAtGround(target, ResolveEngageStandOff(me), "chase_guard");
+}
+
 bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
 {
     if (me->GetMap()->IsDungeon())
@@ -640,14 +681,10 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
     float const targetYd = me->GetExactDist2d(target);
     if (targetYd <= contactYd)
         return false;
-    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
-    if (ground.empty())
+    std::vector<BotGroundWalk::Disk> ground;
+    if (!GroundOnTheWay(ground))
         return false;
-    for (BotGroundWalk::Disk& disk : ground)
-        disk.Radius += BotHazard::COMBAT_TRIGGER_MARGIN;
     float const mx = me->GetPositionX(), my = me->GetPositionY();
-    if (std::any_of(ground.begin(), ground.end(), [mx, my](BotGroundWalk::Disk const& disk) { return std::hypot(disk.X - mx, disk.Y - my) <= disk.Radius; }))
-        return false;
     // The point of the straight way that lies \a yd from the target, and whether that way there is clear.
     auto const wayTo = [&](float yd, float& x, float& y)
     {
@@ -673,7 +710,10 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
     if (!inReach && getMSTimeDiff(_groundLeg.HoldMs, now) >= CHASE_HOLD_MAX_MS)
         return false;
     if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+    {
         motion->Remove(CHASE_MOTION_TYPE);
+        me->StopMoving();
+    }
     // Melee range itself lies outside the ground: the bot fights from there.
     if (!inReach && !me->isMoving() && wayTo(std::max(contactYd, reachYd - 0.5f), x, y))
     {
@@ -737,6 +777,8 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner 
     // does not walk it back out (the user's decision: stand and cast, no kite).
     if (BotSteer::SteerBeyondHorizon(bot, target, "chase"))
         return;
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+        ai->NoteMover(caller);
     if (standOff <= 0.0f)
         bot->GetMotionMaster()->MoveChase(target);
     else

@@ -1583,7 +1583,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Bool("rooted", rooted).Bool("late", chosenLate).Int("cast_left_ms", castLeftMs).Real("path_yd", chosenPathYd).Real("budget_yd", budgetYd)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
-                .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Emit();
+                .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed)
+                .Str("mover", _mover.Name).UInt("mover_spell", _mover.Spell).Int("mover_ms", _mover.Ms ? int32(getMSTimeDiff(_mover.Ms, nowMs)) : -1)
+                .UInt("active_type", uint32(me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+                .Bool("moving", me->isMoving()).Emit();
         }
     }
 
@@ -1603,8 +1606,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // leg point of the walk to it.
     bool inFlight = sameSpot
         && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    // A dash that carries the bot out (`UseWalkAbility`) ends at its own length, past the spot or short of it.
+    bool const dashing = inFlight && !me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING);
     constexpr uint32 HAZARD_AGAIN_MS = 500;
-    if (inFlight && (!_hazardAgainMs || getMSTimeDiff(_hazardAgainMs, nowMs) >= HAZARD_AGAIN_MS) && me->IsSplineEnabled() && me->movespline->Initialized() && !me->movespline->Finalized())
+    if (inFlight && !dashing && (!_hazardAgainMs || getMSTimeDiff(_hazardAgainMs, nowMs) >= HAZARD_AGAIN_MS) && me->IsSplineEnabled() && me->movespline->Initialized() && !me->movespline->Finalized())
     {
         G3D::Vector3 const end = me->movespline->FinalDestination();
         float walkX = end.x;
@@ -1706,6 +1711,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardUrgentMs = coneUrgent || areaUrgent ? (nowMs ? nowMs : 1) : 0;
         UseWalkAbility(x, y, z, sweepUrgent ? "sweep_outrun" : coneUrgent ? "cone_escape" : areaUrgent ? "area_escape" : "hazard_escape",
             sweepUrgent || coneUrgent || areaUrgent);
+        if (!me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING))
+            return true;
         BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
         // The steering found no walk there (an obstacle the path does not see): the next tick picks another spot.
         if (issue.Blocked)
