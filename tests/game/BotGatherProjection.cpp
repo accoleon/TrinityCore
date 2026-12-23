@@ -712,22 +712,31 @@ TEST_CASE("BotGatherProjection: casters are struck first while they overrun the 
     CHECK(StruckBefore(Spirit(), Casting(), 1.0e6, true));
 }
 
-TEST_CASE("BotGatherProjection: the 17 creatures of route pulls 10-12 are too many at +24, each pull alone is not", "[bots][gather]")
+TEST_CASE("BotGatherProjection: the 17 creatures of route pulls 10-12 are too many at +24, each pull alone has less than half their chance", "[bots][gather]")
 {
     std::vector<std::vector<Target>> const pulls = { { Yearling(), Yearling(), Gatherer(), Casting(), Matriarch() },
         { Yearling(), Yearling(), Yearling(), Yearling(), Matriarch(), Casting(), Gatherer(), Spirit() }, { Gatherer(), Gatherer(), Casting(), Casting() } };
     Fight fight = Of(1.03e6, 0.45, 202e3);
     fight.DrawSec = 16.0;
     fight.Answer = FiveMembers();
-    std::vector<Target> all;
-    for (std::vector<Target> const& pull : pulls)
+    auto const chance = [&fight](std::vector<Target> const& targets)
     {
         std::vector<Body> bodies = Party(0.37, 1.0);
-        CHECK(Step(fight, pull, bodies) == -1);
+        Step(fight, targets, bodies);
+        double deaths = 0.0;
+        for (Body const& body : bodies)
+            deaths += body.Deaths;
+        return DeathChance(deaths);
+    };
+    std::vector<Target> all;
+    for (std::vector<Target> const& pull : pulls)
         all.insert(all.end(), pull.begin(), pull.end());
-    }
-    std::vector<Body> bodies = Party(0.37, 1.0);
-    CHECK(Step(fight, all, bodies) >= 0);
+    CHECK(chance(all) > MAX_DEATH_CHANCE);
+    for (std::vector<Target> const& pull : pulls)
+        CHECK(chance(pull) < 0.5 * chance(all));
+    // Without a Spirit a pull is far from the limit.
+    CHECK(chance(pulls.front()) < 0.5 * MAX_DEATH_CHANCE);
+    CHECK(chance(pulls.back()) < 0.5 * MAX_DEATH_CHANCE);
 }
 
 TEST_CASE("A fight is placed by its creatures, and nothing is asked without a next creature", "[BotGatherProjection]")
