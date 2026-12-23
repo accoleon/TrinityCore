@@ -1,0 +1,27 @@
+# item 2062: quests 93094 (Fallen Hunter chests) and 79545 (Sizzling Magma Core), two bots each
+defaults
+  goal questing
+
+bot Huntera human male paladin retribution 83
+  gear provision dps
+  quest 93094 held
+  at 0 6299 -6229 345
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 201
+
+bot Hunterb human male paladin retribution 83
+  gear provision dps
+  quest 93094 held
+  at 0 6299 -6229 345
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 201
+
+bot Magmaa human male paladin retribution 75
+  gear provision dps
+  quest 79545 held
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+  at 2552 2613.85 -2479.07 224.033
+
+bot Magmab human male paladin retribution 75
+  gear provision dps
+  quest 79545 held
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+  at 2552 2613.85 -2479.07 224.033
