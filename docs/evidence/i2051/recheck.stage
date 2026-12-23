@@ -1,0 +1,52 @@
+# items 2049, 2051, 2052: re-check of cases C, F, J and A
+defaults
+  goal questing
+
+# case C, RestedXP row
+bot Casec,Casecb human male paladin retribution 18
+  gear provision dps
+  quests rewarded 68796
+  quest 68797 held
+  quest 68798 held
+  at 2444 2447.5 -1340 363.3
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 133
+
+# case C, Zygor row
+bot Casecz human male paladin retribution 18
+  gear provision dps
+  quests rewarded 68796
+  quest 68797 held
+  quest 68798 held
+  at 2444 2447.5 -1340 363.3
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 270
+
+# case F
+bot Casef,Casefb,Casefc,Casefd human male paladin retribution 18
+  gear provision dps
+  quest 66524 held 1/1 0/1 0/1
+  at 2444 1020.5 1136.8 39.2
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 206
+
+# case J, level gear
+bot Casejg,Casejh human male paladin retribution 80
+  gear provision dps
+  quests rewarded 86733 86734 86735 86736 86737 86769 86770
+  quest 86780 held
+  at 2858 10883 -4117 56.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 16
+
+# case J, weak gear
+bot Casejw,Casejx human male paladin retribution 80
+  gear
+    main_hand=,id=2361
+  quests rewarded 86733 86734 86735 86736 86737 86769 86770
+  quest 86780 held
+  at 2858 10883 -4117 56.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 16
+
+# case A
+bot Caseione human male paladin retribution 81
+  gear provision dps
+  spells 34090 90265 72286
+  at 0 5422.25 -3986.43 62.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 288

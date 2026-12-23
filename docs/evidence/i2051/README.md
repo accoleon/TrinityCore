@@ -34,3 +34,21 @@ are `kill` rows on 198729, not `talk` rows on 194076. Its WHERE was corrected (4
 
 Also seen, outside the pass lines: both I bots stop at Eversong order 293 with `no_drop_source` for item 249492 (quest 91349,
 listed only in `gameobject_questitem`).
+
+## Re-check on bb58856d4ff (fresh slice DB, `recheck.stage`, staged 21:02:18)
+
+Boot check: **fail** on one line. world `2026_12_26_15`-`_17` and characters `2026_12_24_99` are in `updates`, none of the
+removed objective ids is in `quest_objectives`, and `DBErrors.log` names none of the 29 quests. The Overcharged Delves
+rows of 91026, 91030 and 91031 (`objective`, ids 259072, 259082, 259092) keep `objective_index` 2 on quests that now have one
+objective; their index-1 `collect`/`kill` rows (259071, 259081, 259088) belong to the removed objectives.
+
+| case | result | line |
+|---|---|---|
+| C 68798 | pass | turned in: Casecb 21:04:05, Casecz (Zygor) 21:04:08, Casec 21:05:05 |
+| F 66524 | pass | all four turned in: Casefd 21:04:46, Casefc 21:04:54, Casef 21:05:04, Casefb 21:05:04; no `walk_oscillation` on it |
+| J 86780, level gear | pass | Casejh turned in 21:09:26, Casejg 21:09:48; no `target_avoided` needed |
+| J 86780, weak gear | pass on the named line | no `objective_outmatched` and no `target_avoided`. Casejx died at 21:03:03 (killer 238855), 21:03:39 (238856) and 21:05:47 (239390) with no credit: `step.failed` `step_kills_bot` 21:05:51. Casejw still on the step at the cut, 6/19 of 238879 |
+| A 91349 | pass | Caseione `accepted` 91349 21:02:39 |
+
+After their pass lines: Casecb 21:11:36 `step.failed` `walk_oscillation` at step 242 (`use`, quest 70994); the four F bots
+21:09:55-21:10:49 `interaction_no_credit` at step 379 (66078, creature 187187); Caseione `no_drop_source` for item 249492.
