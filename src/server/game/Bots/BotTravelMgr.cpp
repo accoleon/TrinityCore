@@ -18,6 +18,7 @@
 #include "BotNavLinks.h"
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
+#include "BotConsumables.h"
 #include "BotIds.h"
 #include "BotQuestMgrInternal.h"
 #include <array>
@@ -2941,6 +2942,9 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             return fail(HopFailReason::BotState, "the bot does not know spell " + std::to_string(hop.SpellId));
         if (!bot->GetSpellHistory()->IsReady(info))
             return fail(HopFailReason::Cooldown, "spell " + std::to_string(hop.SpellId) + " is on cooldown");
+        // A bot resting on Recuperate ends its rest first: a long cast begun during it does not finish.
+        if (BotConsumables::HasRecuperateHeal(bot))
+            return HopOutcome::Wait;
         if (!prepareAction("spell cast"))
             return HopOutcome::Failed;
         SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
