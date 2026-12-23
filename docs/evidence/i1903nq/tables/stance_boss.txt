@@ -1,0 +1,8 @@
+boss seconds 3377 spans 96 under 10 % 3 seconds 779
+(3207, 225) spans 17 seconds 223 median 11.6 under 10 % 0 lost a span 134 {1235125: 1889, 1234846: 301, 1234681: 60}
+(3207, None) spans 30 seconds 316 median 11.5 under 10 % 1 lost a span 135 {1235125: 2011, 1234681: 1952, 1235405: 50}
+(3208, 219) spans 11 seconds 64 median 4.0 under 10 % 1 lost a span 57 {1235658: 512, 1235549: 119}
+(3208, None) spans 5 seconds 23 median 3.1 under 10 % 1 lost a span 33 {1235658: 136, 1235549: 27}
+(3209, 222) spans 22 seconds 94 median 5.3 under 10 % 0 lost a span 40 {1297793: 482, 1242887: 407}
+(3209, 225) spans 1 seconds 14 median 14.4 under 10 % 0 lost a span 379 {1255577: 325, 1297793: 54}
+(3209, None) spans 10 seconds 45 median 5.4 under 10 % 0 lost a span 43 {1297793: 272, 1242887: 154}

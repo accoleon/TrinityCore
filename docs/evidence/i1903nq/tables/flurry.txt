@@ -1,0 +1,36 @@
+logs unmatched 14% {'swing': '31%', 'Unseen Blade': '19%', 'Coup bonus 3': '12%', 'Coup 3': '6%', 'Coup bonus 2': '6%', 'Coup bonus 1': '6%', 'Coup 1': '4%', 'Coup 2': '3%'}
+   ('Coup 1', False) quotient median 0.500 quartiles [0.11, 0.5, 0.5] n 428
+   ('Coup 1', True) quotient median 0.500 quartiles [0.47, 0.5, 0.57] n 461
+   ('Coup 2', False) quotient median 0.500 quartiles [0.46, 0.5, 0.6] n 374
+   ('Coup 2', True) quotient median 0.475 quartiles [0.47, 0.47, 0.5] n 408
+   ('Coup 3', False) quotient median 0.500 quartiles [0.46, 0.5, 0.5] n 410
+   ('Coup 3', True) quotient median 0.475 quartiles [0.46, 0.47, 0.57] n 404
+   ('Coup bonus 1', False) quotient median 0.480 quartiles [0.41, 0.48, 1.17] n 1117
+   ('Coup bonus 1', True) quotient median 0.456 quartiles [0.38, 0.46, 0.52] n 1172
+   ('Coup bonus 2', False) quotient median 0.480 quartiles [0.4, 0.48, 1.16] n 1259
+   ('Coup bonus 2', True) quotient median 0.456 quartiles [0.39, 0.46, 0.52] n 1132
+   ('Coup bonus 3', False) quotient median 0.480 quartiles [0.4, 0.48, 1.16] n 1014
+   ('Coup bonus 3', True) quotient median 0.456 quartiles [0.39, 0.46, 0.53] n 1253
+   ('Unseen Blade', False) quotient median 0.500 quartiles [0.46, 0.5, 0.5] n 3883
+   ('Unseen Blade', True) quotient median 0.475 quartiles [0.46, 0.47, 0.5] n 2713
+   ('swing', False) quotient median 0.500 quartiles [0.46, 0.5, 0.6] n 37754
+   ('swing', True) quotient median 0.500 quartiles [0.46, 0.5, 0.55] n 31811
+   copies a source hit {'swing': 5.96, 'Unseen Blade': 4.89, 'Coup bonus 1': 7.46, 'Coup bonus 2': 7.52, 'Coup bonus 3': 7.48, 'Coup 1': 5.02, 'Coup 2': 4.95, 'Coup 3': 5.09}
+ours unmatched 0% {'Unseen Blade': '29%', 'swing': '29%', 'Coup 3': '14%', 'Coup 2': '8%', 'Coup 1': '7%', 'Coup bonus 3': '6%', 'Coup bonus 1': '4%', 'Coup bonus 2': '3%'}
+   ('Coup 1', False) quotient median 0.500 quartiles [0.5, 0.5, 0.6] n 493
+   ('Coup 1', True) quotient median 0.500 quartiles [0.5, 0.5, 0.6] n 449
+   ('Coup 2', False) quotient median 0.500 quartiles [0.5, 0.5, 0.6] n 388
+   ('Coup 2', True) quotient median 0.500 quartiles [0.5, 0.5, 0.6] n 554
+   ('Coup 3', False) quotient median 0.500 quartiles [0.5, 0.5, 0.6] n 439
+   ('Coup 3', True) quotient median 0.500 quartiles [0.5, 0.5, 0.5] n 515
+   ('Coup bonus 1', False) quotient median 0.412 quartiles [0.41, 0.41, 0.44] n 609
+   ('Coup bonus 1', True) quotient median 0.466 quartiles [0.41, 0.47, 0.51] n 721
+   ('Coup bonus 2', False) quotient median 0.412 quartiles [0.41, 0.41, 0.49] n 651
+   ('Coup bonus 2', True) quotient median 0.412 quartiles [0.41, 0.41, 0.51] n 637
+   ('Coup bonus 3', False) quotient median 0.412 quartiles [0.41, 0.41, 0.41] n 610
+   ('Coup bonus 3', True) quotient median 0.412 quartiles [0.41, 0.41, 0.49] n 571
+   ('Unseen Blade', False) quotient median 0.500 quartiles [0.5, 0.5, 0.54] n 3007
+   ('Unseen Blade', True) quotient median 0.500 quartiles [0.5, 0.5, 0.54] n 2043
+   ('swing', False) quotient median 0.500 quartiles [0.5, 0.5, 0.54] n 24227
+   ('swing', True) quotient median 0.500 quartiles [0.5, 0.5, 0.6] n 22788
+   copies a source hit {'swing': 4.46, 'Unseen Blade': 4.28, 'Coup 1': 3.94, 'Coup bonus 1': 4.67, 'Coup 2': 3.91, 'Coup bonus 2': 4.67, 'Coup 3': 4.06, 'Coup bonus 3': 4.56}

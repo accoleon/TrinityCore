@@ -2298,6 +2298,7 @@ namespace RogueSubtlety
     {
         int32 ComboPoints = 0;
         ObjectGuid Primary;
+        bool RepeatsCoupDeGrace = false;
     };
 
     static float AuraPct(Unit const* caster, uint32 spellId, SpellEffIndex effect)
@@ -2316,9 +2317,9 @@ namespace RogueSubtlety
         return InShadowDance(caster) || caster->HasStealthAura();
     }
 
-    static void CastStrike(Unit* caster, Unit* target, uint32 spellId, int32 comboPoints, Milliseconds delay = 0ms)
+    static void CastStrike(Unit* caster, Unit* target, uint32 spellId, int32 comboPoints, Milliseconds delay = 0ms, bool repeatsCoupDeGrace = false)
     {
-        Strike const strike{ .ComboPoints = comboPoints, .Primary = target->GetGUID() };
+        Strike const strike{ .ComboPoints = comboPoints, .Primary = target->GetGUID(), .RepeatsCoupDeGrace = repeatsCoupDeGrace };
         if (delay == 0ms)
         {
             caster->CastSpell(target, spellId, CastSpellExtraArgs(StrikeFlags).SetCustomArg(strike));
@@ -2410,7 +2411,7 @@ namespace RogueSubtlety
     {
         uint32 const clone = CloneOf(spellId);
         if (clone && taken > 0 && roll_chance(AuraPct(caster, AncientArtsClones, EFFECT_0) * taken))
-            CastStrike(caster, target, clone, comboPoints, delay);
+            CastStrike(caster, target, clone, comboPoints, delay, spellId == CoupDeGrace);
     }
 
     static Milliseconds MissileDelay(uint32 spellId)
@@ -2465,8 +2466,9 @@ namespace RogueSubtlety
         }
     }
 
-    // Nimble Flurry 441367: with Flawless Form up an auto attack, Unseen Blade and Coup de Grace also strike up to EFFECT_1 enemies near
-    // the target for EFFECT_2 percent, more by Shadow Blades' EFFECT_0 percent. The copy meets each enemy's own armor and Fazed.
+    // Nimble Flurry 441367: with Flawless Form up an auto attack, Unseen Blade and Coup de Grace, its repeat by a Shadow Clone included,
+    // also strike up to EFFECT_1 enemies near the target for EFFECT_2 percent, more by Shadow Blades' EFFECT_0 percent. The copy meets
+    // each enemy's own armor and Fazed.
     static void SpreadNimbleFlurry(Unit* caster, Unit* victim, SpellInfo const* source, uint32 schoolMask, WeaponAttackType attackType, uint32 damage)
     {
         Aura const* talent = caster->GetAura(NimbleFlurryTalent);
@@ -3592,7 +3594,7 @@ class spell_rog_subtlety_strike : public SpellScript
         bool const secretTechnique = spellId == SecretTechniqueStrike || spellId == SecretTechniqueClone || spellId == CloneSecretTechnique;
         std::size_t const coupDeGrace = std::ranges::find(CoupDeGraceStrikes, spellId) - CoupDeGraceStrikes.begin();
         HandleHit(caster, target, GetSpellInfo(), damage, _strike.ComboPoints);
-        if (damage && (spellId == RogueTrickster::UnseenBladeDamage || coupDeGrace < CoupDeGraceStrikes.size()
+        if (damage && (spellId == RogueTrickster::UnseenBladeDamage || coupDeGrace < CoupDeGraceStrikes.size() || _strike.RepeatsCoupDeGrace
             || std::ranges::find(CoupDeGraceBonus, spellId) != CoupDeGraceBonus.end()))
             SpreadNimbleFlurry(caster, target, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, damage);
         if (coupDeGrace < CoupDeGraceStrikes.size() && HasShadowedFinishers(caster) && target->IsAlive())
@@ -3687,6 +3689,23 @@ class spell_rog_nimble_flurry_copy : public SpellScript
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_nimble_flurry_copy::ClearChain, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
+    }
+};
+
+// 315584 - Instant Poison: "Each strike has a $h% chance". The copies and shares of a strike are none: Nimble Flurry and Shadowed
+// Finishers' part of a finisher.
+class spell_rog_instant_poison : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        SpellInfo const* spellInfo = damageInfo ? damageInfo->GetSpellInfo() : nullptr;
+        return !spellInfo || (spellInfo->Id != RogueSubtlety::NimbleFlurry && !RogueSubtlety::IsShadowedFinisher(spellInfo->Id));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_instant_poison::CheckProc);
     }
 };
 
@@ -4010,6 +4029,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_goremaws_bite_echo);
     RegisterSpellScript(spell_rog_nimble_flurry_copy);
     RegisterSpellScript(spell_rog_nimble_flurry);
+    RegisterSpellScript(spell_rog_instant_poison);
     RegisterSpellScript(spell_rog_shadow_blades);
     RegisterSpellScript(spell_rog_shadow_techniques);
     RegisterSpellScript(spell_rog_lingering_shadow);

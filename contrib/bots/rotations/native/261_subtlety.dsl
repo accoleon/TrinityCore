@@ -76,27 +76,31 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 # below the combo point cap. Shadow Dance is 185313, Shadow Blades 121471, Secret Technique 280719, Shadow Techniques' stored combo
 # points 196911, Ancient Arts' ready finisher 1269163, Coup de Grace ready 462128, the class set 1296592.
 # Goremaw's Bite 426591 as the last attack before the Shadow Blades and Shadow Dance of the rows below, which gives the whole Dance to
-# finishers and their repeat 1309274; the energy left pays for Secret Technique.
+# finishers and their repeat 1309274; the energy left pays for Secret Technique. Shadow Blades and Shadow Dance wait for a Goremaw's Bite
+# that is ready or within 6 s of it, so that its 14 s cover Secret Technique; the logged rogues cast it 1 s before the Technique.
 when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and knows(185313) and not has_aura(185313) and charges(185313) >= 1 and power(4) >= max_power(4) - 1 and power(3) >= 55 and (has_aura(121471) or not knows(280719) or (cd_remaining(280719) == 0 and (cd_remaining(121471) >= 7000 or cd_remaining(121471) == 0 or not knows(121471)))) -> cast 426591 victim
-# Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready.
-when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(185313) or not knows(185313)) and not has_aura(1269163) -> cast 426591 victim
+# Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready and Secret Technique comes within its 14 s.
+when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(185313) or not knows(185313)) and not has_aura(1269163) and (not knows(280719) or cd_remaining(280719) < 10000) -> cast 426591 victim
 # Shadow Blades with a Shadow Dance to follow, once the pack stacks (`pack_stacked(8, 60)`), and held for a far larger stand seconds
 # away (`burst_waits`): the reference casts 18 in 30 minutes, each with its Voracious Heart of Ula'tek and a Shadow Dance.
-when knows(121471) and ready(121471) and victim and in_combat and not burst_waits(121471) and pack_stacked(8, 60) and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (not knows(185313) or charges(185313) >= 1) and (has_aura(1269163) or not knows(1268939)) -> cast 121471
+when knows(121471) and ready(121471) and victim and in_combat and not burst_waits(121471) and pack_stacked(8, 60) and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (not knows(185313) or charges(185313) >= 1) and (has_aura(1269163) or not knows(1268939)) and (not knows(426591) or cd_remaining(426591) > 6000) -> cast 121471
 # Shadow Dance for a ready Secret Technique at full combo points; a second one inside Shadow Blades. It waits for Shadow Blades that
-# are about to be ready, unless those wait for a stand themselves.
-when knows(185313) and ready(185313) and victim and in_combat and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (has_aura(121471) or not knows(280719) or (cd_remaining(280719) == 0 and (cd_remaining(121471) >= 7000 or not knows(121471) or burst_waits(121471)))) -> cast 185313
+# are about to be ready, unless those wait for a stand themselves, for Goremaw's Bite as above, and for the builder below that readies the
+# finisher Ancient Arts repeats.
+when knows(185313) and ready(185313) and victim and in_combat and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (has_aura(121471) or not knows(280719) or (cd_remaining(280719) == 0 and (cd_remaining(121471) >= 7000 or not knows(121471) or burst_waits(121471)) and (not knows(426591) or cd_remaining(426591) > 6000) and (not knows(1268939) or has_aura(1269163) or aura_stacks(196911) < 5))) -> cast 185313
 # At full combo points with five or more stored and no finisher readied, one more builder readies it before Secret Technique.
 when knows(1268939) and knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) >= 3 -> cast 197835 victim
 when knows(1268939) and knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and has_aura(185313) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) <= 2 -> cast 185438 victim
+when knows(1268939) and knows(1752) and ready(1752) and victim and in_combat and affordable(1752) and target_distance <= 8 and not has_aura(185313) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) <= 2 -> cast 1752 victim
 # Finishers. Slice and Dice 315496 lapses only before the first Eviscerate or Coup de Grace, whose Cut to the Chase extends it.
 when knows(315496) and ready(315496) and victim and in_combat and affordable(315496) and not has_aura(315496) and power(4) >= 2 and target_hp_pct >= 25 -> cast 315496
 when knows(280719) and ready(280719) and victim and in_combat and affordable(280719) and power(4) >= max_power(4) - 1 and (has_aura(185313) or not knows(185313) or charges(185313) == 0) -> cast 280719 victim
-# Coup de Grace replaces Eviscerate; outside Shadow Dance the finishers leave the last 3 s before Secret Technique to it.
-when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and has_aura(462128) and power(4) >= max_power(4) - 1 and (has_aura(185313) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 196819 victim
+# Coup de Grace replaces Eviscerate; outside Shadow Dance the finishers leave the last 3 s before Secret Technique to it, or
+# before the Goremaw's Bite it waits for.
+when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and has_aura(462128) and power(4) >= max_power(4) - 1 and (has_aura(185313) or not knows(280719) or cd_remaining(280719) >= 3000 or (knows(426591) and cd_remaining(426591) >= 3000 and cd_remaining(426591) <= 6000)) -> cast 196819 victim
 # Black Powder from two enemies with Potent Powder 1265952, from three without.
-when knows(319175) and ready(319175) and in_combat and affordable(319175) and power(4) >= max_power(4) - 1 and (target_enemies_within(10) >= 3 or (knows(1265952) and target_enemies_within(10) >= 2)) and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 319175
-when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and power(4) >= max_power(4) - 1 and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 196819 victim
+when knows(319175) and ready(319175) and in_combat and affordable(319175) and power(4) >= max_power(4) - 1 and (target_enemies_within(10) >= 3 or (knows(1265952) and target_enemies_within(10) >= 2)) and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000 or (knows(426591) and cd_remaining(426591) >= 3000 and cd_remaining(426591) <= 6000)) -> cast 319175
+when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and power(4) >= max_power(4) - 1 and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000 or (knows(426591) and cd_remaining(426591) >= 3000 and cd_remaining(426591) <= 6000)) -> cast 196819 victim
 # Vanish 1856 for one more Shadowstrike on a boss that stands alone, between two Shadow Dances with room for its combo points: the +24
 # reference (nMqTCFLx9XH31vG6#14) casts 5 in 30 minutes, each with a Shadowstrike 0.1 to 0.6 s later. Its threat drop costs nothing beside
 # a tank; while the rogue leaves or retreats `_shared/leaving_rogue.dsl` casts it.
