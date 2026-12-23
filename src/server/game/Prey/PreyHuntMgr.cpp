@@ -120,6 +120,10 @@ constexpr float LEVEL_GROUND_MAX_STEP = 1.0f;
 constexpr float TRAIL_REACH_DISTANCE = 4.0f;
 constexpr float AMBUSH_FLEE_HEALTH_PCT = 50.0f;
 
+// creature_text groups of the ambushers
+constexpr uint8 TEXT_AMBUSH = 0;
+constexpr uint8 TEXT_AMBUSH_FLEE = 1;
+
 constexpr std::array<char const*, size_t(Activity::Max)> ActivityNames =
 {
     "rare kill", "treasure", "world quest", "coalescing anguish", "trap disarmed", "remnant of anguish", "ambush survived", "riposte"
@@ -948,6 +952,7 @@ void PreyHuntMgr::StartAmbush(Player* player, Hunt& hunt, std::string_view cause
     ambusher->SetFacingToObject(player);
     ambusher->CastSpell(ambusher, SPELL_AMBUSH, true);
     ambusher->TextEmote("Ambushed!", player, true);
+    ambusher->AI()->Talk(TEXT_AMBUSH, player);
     ambusher->EngageWithTarget(player);
 
     TC_LOG_INFO("server.prey", "Prey hunt: {} is ambushed by {} ({}), level {}, health {}", player->GetName(), ambusher->GetEntry(), cause,
@@ -984,6 +989,8 @@ void PreyHuntMgr::UpdateAmbush(Player* player, Hunt& hunt)
             ambusher->AttackStop();
             ambusher->SetImmuneToAll(true, false);
             ambusher->StopMoving();
+            ambusher->RemoveAllAreaTriggers();
+            ambusher->AI()->Talk(TEXT_AMBUSH_FLEE, player);
             ambusher->CastSpell(ambusher, SPELL_FALLBACK);
         }
 

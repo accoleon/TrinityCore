@@ -19,6 +19,7 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "Creature.h"
+#include "PreyHuntMgr.h"
 #include "SmartAI.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
@@ -48,18 +49,22 @@ enum PreyTargetSpells
 };
 
 // The combat of a Prey target. Its abilities, their timers and its texts are smart_scripts and creature_text
-// rows of the creature; this class adds the health threshold at which the hunt takes the fight over and ends its
-// ground effects with the fight.
+// rows of the creature; this class ends its ground effects with the fight and hands the damage an ambusher takes to
+// the hunt, which lets it flee at half its health. An ambusher outside a hunt fights to the death.
 struct npc_prey_target : public SmartAI
 {
-    static constexpr float HUNT_THRESHOLD_PCT = 50.0f;
+    static constexpr uint32 NPC_FIRST_AMBUSHER = 247334;
+    static constexpr uint32 NPC_LAST_AMBUSHER = 247363;
 
     explicit npc_prey_target(Creature* creature) : SmartAI(creature) { }
 
-    void JustEngagedWith(Unit* enemy) override
+    void UpdateAI(uint32 diff) override
     {
-        _thresholdReached = false;
-        SmartAI::JustEngagedWith(enemy);
+        // the fleeing ambusher and the wounded prey (immune) use no abilities
+        if (_flees || me->IsImmuneToAll())
+            return;
+
+        SmartAI::UpdateAI(diff);
     }
 
     void JustDied(Unit* killer) override
@@ -78,19 +83,13 @@ struct npc_prey_target : public SmartAI
     {
         SmartAI::DamageTaken(doneBy, damage, damageType, spellInfo);
 
-        if (!_thresholdReached && me->HealthBelowPctDamaged(HUNT_THRESHOLD_PCT, damage))
-        {
-            _thresholdReached = true;
-            HuntThresholdReached(doneBy, damage);
-        }
+        // every hit: the hunt also takes away the damage dealt to an ambusher that already flees
+        if (me->GetEntry() >= NPC_FIRST_AMBUSHER && me->GetEntry() <= NPC_LAST_AMBUSHER && sPreyHuntMgr->OnAmbusherDamaged(me, damage))
+            _flees = true;
     }
 
-    // Runs once per fight, before the damage that crosses the threshold is dealt. The hunt's escape belongs here;
-    // a target outside a hunt fights to the death.
-    void HuntThresholdReached(Unit* /*doneBy*/, uint32& /*damage*/) { }
-
 private:
-    bool _thresholdReached = false;
+    bool _flees = false;
 };
 
 // 1254818 - Earthgrab Totem, 1255170 - Explosive Scattershot, 1255466 - Impending Justice, 1253008 - Missile Barrage,

@@ -27,7 +27,6 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 -- The ambushers 247334-247363 take Riposte 1260432 from a spellclick; PreyHuntMgr gives them the npcflag only then.
 INSERT INTO `npc_spellclick_spells` (`npc_entry`,`spell_id`,`cast_flags`,`user_type`)
 SELECT `entry`, 1260432, 1, 0 FROM `creature_template` WHERE `entry` BETWEEN 247334 AND 247363;
-UPDATE `creature_template` SET `ScriptName`='npc_prey_ambusher' WHERE `entry` BETWEEN 247334 AND 247363 AND `ScriptName`='';
 
 UPDATE `gameobject_template` SET `ScriptName`='go_prey_remnant_of_anguish' WHERE `entry`=555631;
 

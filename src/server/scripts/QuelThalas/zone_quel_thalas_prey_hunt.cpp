@@ -67,17 +67,6 @@ private:
     uint32 _checkTimer = 500;
 };
 
-// 247334 - 247363 - the ambushing prey
-struct npc_prey_ambusher : public ScriptedAI
-{
-    explicit npc_prey_ambusher(Creature* creature) : ScriptedAI(creature) { }
-
-    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
-    {
-        sPreyHuntMgr->OnAmbusherDamaged(me, damage);
-    }
-};
-
 // 555631 - Remnant of Anguish
 struct go_prey_remnant_of_anguish : public GameObjectAI
 {
@@ -153,7 +142,6 @@ void AddSC_quel_thalas_prey_hunt()
     using namespace Scripts::QuelThalas::PreyHunt;
 
     RegisterCreatureAI(npc_prey_hunt_table);
-    RegisterCreatureAI(npc_prey_ambusher);
     RegisterGameObjectAI(go_prey_remnant_of_anguish);
     RegisterSpellScript(spell_prey_use_hunt_object);
     new player_prey_hunt();

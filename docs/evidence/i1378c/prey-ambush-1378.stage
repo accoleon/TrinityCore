@@ -1,0 +1,18 @@
+# Three level 90 hunters beside the Hunt Table in Astalor's Sanctum (Silvermoon City), for one ambush each in a real hunt.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Hunttank human male warrior protection
+  gear provision tank mplus 2
+  .bots cast Hunttank 1271434
+
+bot Huntheal human female priest holy
+  gear provision healer mplus 2
+  .bots cast Huntheal 1271434
+
+bot Huntbrew human male monk brewmaster
+  gear provision tank mplus 2
+  .bots cast Huntbrew 1271434
