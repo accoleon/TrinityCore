@@ -1,0 +1,12 @@
+# Three independent questing bots at the kill step, each with the quest held
+defaults
+  level 81
+  gear provision dps normal
+  quest 91388 held
+  at 0 7976.40 -4259.45 27.40
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 141
+
+bot Wyrmada bloodelf female paladin retribution
+bot Wyrmbel voidelf male mage frost
+bot Wyrmcor orc male hunter beastmastery
