@@ -3732,21 +3732,9 @@ namespace
                 return true;
         }
 
-        if (RouteFloor(bot, x, y, floors, next, floorZ))
-        {
-            how = "mesh_route";
-            return true;
-        }
-        constexpr float SPAWN_FLOOR_REACH_YD = 5.0f;
-        constexpr float SPAWN_FLOOR_GAP_YD = 5.0f;
-        float spawnZ = 0.0f;
-        if (floors.empty() || !BotGuideMgr::NearestSpawnHeight(bot->GetMapId(), x, y, SPAWN_FLOOR_REACH_YD, spawnZ))
+        if (!RouteFloor(bot, x, y, floors, next, floorZ))
             return false;
-        float const nearest = *std::ranges::min_element(floors, {}, [spawnZ](float floor) { return std::fabs(floor - spawnZ); });
-        if (std::fabs(nearest - spawnZ) > SPAWN_FLOOR_GAP_YD)
-            return false;
-        floorZ = nearest;
-        how = "spawn_floor";
+        how = "mesh_route";
         return true;
     }
 
@@ -3804,9 +3792,21 @@ namespace
             how = "mesh_floor";
             return true;
         }
-        if (!RouteFloor(bot, x, y, floors, next, floorZ))
+        if (RouteFloor(bot, x, y, floors, next, floorZ))
+        {
+            how = "mesh_route";
+            return true;
+        }
+        constexpr float SPAWN_FLOOR_REACH_YD = 5.0f;
+        constexpr float SPAWN_FLOOR_GAP_YD = 5.0f;
+        float spawnZ = 0.0f;
+        if (floors.empty() || !BotGuideMgr::NearestSpawnHeight(bot->GetMapId(), x, y, SPAWN_FLOOR_REACH_YD, spawnZ))
             return false;
-        how = "mesh_route";
+        float const nearest = *std::ranges::min_element(floors, {}, [spawnZ](float floor) { return std::fabs(floor - spawnZ); });
+        if (std::fabs(nearest - spawnZ) > SPAWN_FLOOR_GAP_YD)
+            return false;
+        floorZ = nearest;
+        how = "spawn_floor";
         return true;
     }
 }
