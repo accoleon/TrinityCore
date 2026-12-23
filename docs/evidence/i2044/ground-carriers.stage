@@ -1,0 +1,17 @@
+# Carriers without flight (the slice runs with Bot.Travel.Flight.Enabled = 0): they cross the hostile creatures between
+# the ritual site and the safety point on the ground.
+defaults
+  goal questing
+  gear provision dps normal
+
+template FromAccept
+  quests rewarded 65998 65999 66000 70179
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 191
+  at 2444 4043 254 55
+
+bot Eggfoota human male warrior fury 13 from FromAccept
+bot Eggfootb human female mage frost 16 from FromAccept
+bot Eggfootc human male hunter beastmastery 19 from FromAccept
+bot Eggfootd human female rogue outlaw 21 from FromAccept
+bot Eggfoote human male paladin retribution 17 from FromAccept
+bot Eggfootf human female warlock destruction 20 from FromAccept

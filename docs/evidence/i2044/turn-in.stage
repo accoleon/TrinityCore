@@ -1,0 +1,24 @@
+# The state the live bots stopped in: the cursor on the turn-in, objective 3 open, the egg aura 374160 absent. The side
+# quest 70179 between the carry row and the turn-in is rewarded, so every bot reaches the 66001 turn-in without
+# competing for its eight creatures. Two control bots play the quest from its accept row.
+defaults
+  goal questing
+  gear provision dps normal
+
+template AtTurnIn
+  quests rewarded 65998 65999 66000 70179
+  quest 66001 held 0/1 1/1 1/1
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 199
+  at 2444 3736 267 71
+
+template FromAccept
+  quests rewarded 65998 65999 66000 70179
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 191
+  at 2444 4043 254 55
+
+bot Eggturna human male warrior fury 13 from AtTurnIn
+bot Eggturnb human female mage frost 16 from AtTurnIn
+bot Eggturnc human male hunter beastmastery 19 from AtTurnIn
+bot Eggturnd human female rogue outlaw 21 from AtTurnIn
+bot Eggfulla human female warlock destruction 15 from FromAccept
+bot Eggfullb human male warrior arms 20 from FromAccept
