@@ -2701,6 +2701,46 @@ namespace BotQuestDetail
         return 0;
     }
 
+    bool ObjectsOutyieldCreatures(uint32 itemId)
+    {
+        constexpr float FACTOR = 10.0f;
+        static std::unordered_map<uint32, bool> cache;
+        static std::mutex cacheMutex;
+        BotLootStoreIndex const& objects = GetGameObjectLootIndex();
+        BotLootStoreIndex const& creatures = GetCreatureLootIndex();
+        GetReferenceLootIndex();
+
+        std::lock_guard<std::mutex> lock(cacheMutex);
+        auto const [itr, added] = cache.try_emplace(itemId, false);
+        if (!added)
+            return itr->second;
+
+        // The mean number of the item one roll of the store's best loot id gives; a row inside a reference is not counted.
+        auto best = [itemId](BotLootStoreIndex const& index, LootStore const& store, bool* unknown)
+        {
+            float most = 0.0f;
+            for (uint32 const lootId : ResolveBotLootIds(index, itemId, false))
+            {
+                float mean = 0.0f;
+                if (LootTemplate const* const loot = store.GetLootFor(lootId))
+                    loot->ForEachStoreItem([&](LootStoreItem const& row)
+                    {
+                        if (row.type == LootStoreItem::Type::Item && row.itemid == itemId)
+                            mean += row.chance / 100.0f * (row.mincount + row.maxcount) / 2.0f;
+                    });
+                if (unknown && mean <= 0.0f)
+                    *unknown = true;
+                most = std::max(most, mean);
+            }
+            return most;
+        };
+        bool unknownCreature = false;
+        float const object = best(objects, LootTemplates_Gameobject, nullptr);
+        float const creature = best(creatures, LootTemplates_Creature, &unknownCreature);
+        itr->second = !unknownCreature && creature > 0.0f && object >= FACTOR * creature;
+        return itr->second;
+    }
+
     std::map<uint32, uint32> GossipItemCosts(uint32 npcEntry)
     {
         std::map<uint32, uint32> costs;
@@ -4173,6 +4213,36 @@ void BotQuestMgr::RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 ent
         RememberEmptiedHuntSpawnPoint(state, spawnX, spawnY, spawnZ);
     else
         RememberEmptiedHuntSpawnPoint(state, x, y, z);   // no spawn row (a summon): the spot itself
+}
+
+bool BotQuestMgr::NextObjectSourceSpawn(Player* bot, State& state, std::vector<uint32> const& entries, float& x, float& y, float& z)
+{
+    // The objects this near are loaded and were searched already: a spawn point here stands empty.
+    constexpr float SEARCHED_RANGE = 100.0f;
+    bool found = false;
+    float nearest = 0.0f;
+    for (uint32 const entry : entries)
+        for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(entry))
+        {
+            if (spawn.Map != bot->GetMapId() || IsEmptiedHuntSpawn(state, spawn.X, spawn.Y, spawn.Z))
+                continue;
+            float const distance = bot->GetExactDist(spawn.X, spawn.Y, spawn.Z);
+            if (distance <= SEARCHED_RANGE)
+            {
+                RememberEmptiedHuntSpawnPoint(state, spawn.X, spawn.Y, spawn.Z);
+                continue;
+            }
+            if (found && distance >= nearest)
+                continue;
+            x = spawn.X;
+            y = spawn.Y;
+            z = spawn.Z;
+            nearest = distance;
+            found = true;
+        }
+    if (!found)
+        state.HuntEmptiedSpawns.clear();    // every one was visited: the first of them are restocked, the round starts over
+    return found;
 }
 
 bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)

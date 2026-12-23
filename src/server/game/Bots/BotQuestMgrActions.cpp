@@ -8984,9 +8984,13 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             }
 
             // Creatures first: a mob the guide names is the drop source of most
-            // item objectives, and killing it is what a player would do.
+            // item objectives, and killing it is what a player would do. An object that hands out many times more
+            // comes before them.
             std::vector<uint32> const& sources = GetItemSourceCreatures(itemId);
-            if (!sources.empty())
+            float objectX = 0.0f, objectY = 0.0f, objectZ = 0.0f;
+            bool const objectsFirst = !sources.empty() && ObjectsOutyieldCreatures(itemId)
+                && std::ranges::any_of(GetItemSourceGameObjects(itemId), [&](uint32 entry) { return FindGameObjectSpawn(bot, entry, objectX, objectY, objectZ); });
+            if (!sources.empty() && !objectsFirst)
             {
                 // The droppers are the target layer's objectives (it engages them on
                 // its decision, from wherever the bot stands); the step walks to them and hunts
@@ -9094,7 +9098,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
 
-            // No creature drops it: the source is a gameobject (10958 from
+            // No creature drops it, or far fewer than an object does: the source is a gameobject (10958 from
             // Redridge's "Glinting Mud", 13872 from Elwynn's "Bundle of
             // Wood"). Walk to a spawn and loot it
             // the way a client clicks a chest - `StoreLootItem` credits the ITEM
@@ -9127,6 +9131,13 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                         return;
                     // The gameobject yielded nothing: fall through with the target
                     // cleared, so the next tick finds another spawn of the entry.
+                }
+
+                if (objectsFirst)
+                {
+                    if (NextObjectSourceSpawn(bot, state, GetItemSourceGameObjects(itemId), objectX, objectY, objectZ))
+                        WalkToTarget(bot, state, objectX, objectY, objectZ);
+                    return;
                 }
 
                 if (step.HasCoordinate())

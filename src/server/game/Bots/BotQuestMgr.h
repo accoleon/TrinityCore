@@ -1838,6 +1838,9 @@ private:
     /// the object's own spawn is the destination that is left. False when the entry
     /// is spawned nowhere on that map.
     bool FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
+    /// The nearest spawn of \a entries on the bot's map whose object the item hunt has not looked for yet on this step. False
+    /// when there is none left; the next call starts the round over.
+    bool NextObjectSourceSpawn(Player* bot, State& state, std::vector<uint32> const& entries, float& x, float& y, float& z);
 
     /// Start the routed trip the step the controller just entered needs: BotRouter plans
     /// from the bot to the step's travel target (`goto`, `talk`, `kill`, `objective`,

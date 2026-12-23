@@ -1359,7 +1359,9 @@ bool BotQuestMgr::TickObjectiveWatch(QuestTick& tick)
         : (objectiveLeg ? ResolveStepQuest(state, step) : 0);
     if (watchedQuest)
     {
-        int32 const progress = GetQuestObjectiveTotal(bot, watchedQuest);
+        // A `collect` of an item that is no objective of the quest advances by the items in the bags.
+        int32 const progress = GetQuestObjectiveTotal(bot, watchedQuest)
+            + (IsCollectSourceItemStep(step) ? int32(bot->GetItemCount(step.ItemId, true)) : 0);
         if (state.ProgressQuestId != watchedQuest)
         {
             state.ProgressQuestId = watchedQuest;
