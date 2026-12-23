@@ -1,0 +1,6 @@
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Orwa','Orwb','Orwc') AND q.quest=86930" == 3
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Orwa','Orwb','Orwc') AND q.quest=86864" == 3
+db characters "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Orwa','Orwb','Orwc')" == 0
+db world "SELECT COUNT(*) FROM creature WHERE guid=99482341 AND id=237860 AND ROUND(position_z,3)=903.349 AND PhaseId=0 AND PhaseGroup=0" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_26_14_world_weaver_den_quest_giver_floor.sql'" == 1
+log Bots.log "Orw[abc].*(hop_failed|island_recovery)" == 0
