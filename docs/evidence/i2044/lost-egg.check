@@ -6,4 +6,4 @@ db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c
 db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE o.quest=66001 AND o.objective=0 AND o.data=1 AND c.name = 'Egglostdx'" == 1
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=66001 AND c.name LIKE 'Eggctrl%x'" == 2
 db world "SELECT event_param3 + event_param4 FROM smart_scripts WHERE entryorguid=190211 AND source_type=0 AND id=0" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_91_world_egg_safety_credit_no_cooldown.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_25_16_world_egg_safety_credit_no_cooldown.sql'" == 1
