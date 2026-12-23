@@ -1,0 +1,30 @@
+# One bot per stretch of the quest chain; the first one can walk the whole chain.
+defaults
+  level 81
+  gear provision
+  goal questing
+
+bot Wsailor Human Paladin Retribution
+  quests rewarded 87392 87394
+  quest 87393 held
+  at 0 7343 -3571.2 52.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 195
+
+bot Wdiver Human Paladin Retribution
+  quests rewarded 87392 87393 87394
+  quest 87395 held
+  at 0 7343 -3571.2 52.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 197
+
+bot Wnaga Human Paladin Retribution
+  quests rewarded 87392 87393 87394 87395
+  quest 87396 held
+  quest 87397 held
+  at 0 7410.4 -3226.5 21.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 200
+
+bot Wcaptain Human Paladin Retribution
+  quests rewarded 87392 87393 87394 87395 87396 87397
+  quest 87398 held
+  at 0 7410.4 -3226.5 21.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 203

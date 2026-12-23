@@ -186,6 +186,21 @@ namespace
     /// throttle twice over, so six uses with no progress mean nothing credits.
     constexpr uint32 ITEM_USE_MAX_LANDED_NO_CREDIT = 6;
 
+    /// True when every effect of \a spell applies water breathing or swim speed.
+    bool IsSwimBuffOnly(SpellInfo const* spell)
+    {
+        bool any = false;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+        {
+            if (!effect.IsEffect())
+                continue;
+            if (!effect.IsAura(SPELL_AURA_WATER_BREATHING) && !effect.IsAura(SPELL_AURA_MOD_INCREASE_SWIM_SPEED))
+                return false;
+            any = true;
+        }
+        return any;
+    }
+
     /// The spell of a *self-buff use* row - a `use` row whose complete condition holds a non-negated
     /// `aura` leaf equal to its item's own on-use spell (ItemTemplate effects): the row is done on that aura, which
     /// the item puts on the bot itself. 0 for every other row (a targeted use: the item's spell differs from the
@@ -4691,6 +4706,11 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             return objective && objective->Type == QUEST_OBJECTIVE_ITEM && uint32(objective->ObjectID) != item->GetEntry()
                 && !IsGuideQuestObjectiveDone(bot, questId, *objective);
         });
+        // A spell that only lets its caster breathe and swim yields nothing: it is drunk while its aura is down, and
+        // the row goes on to the rows that collect the objective's item.
+        bool const swimBuff = yieldInfo && IsSwimBuffOnly(yieldInfo);
+        if (swimBuff && bot->HasAura(spellId))
+            return false;
         if (yields != served.end() && yieldInfo
             && !(yieldInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_GAMEOBJECT_MASK)))
         {
