@@ -1,0 +1,18 @@
+# The Harandar and Zul'Aman world quests of venomambush-1378.stage.
+defaults
+  level 90
+  gear provision dps mplus 10
+
+bot Venhara dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  at 2694 1112.8 -1373.8 1027.1
+  goal questing
+  route "Daily Guides\Midnight\World Quests\Harandar World Quests" step 21
+  .bots cast Venhara 1271453
+
+bot Venzula orc male warrior arms
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  at 0 3785.2 -6570.1 278.8
+  goal questing
+  route "Daily Guides\Midnight\World Quests\Zul'Aman World Quests" step 19
+  .bots cast Venzula 1271453

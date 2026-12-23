@@ -1,0 +1,7 @@
+# The five Prey: Venom Ambush world quests and the isle's kill crystals (venomambush-1378.stage, venomambush2-1378.stage, hunts-1378.stage).
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_24_20_world_venom_ambush_world_quests.sql','2026_12_24_21_world_prey_hunt_kill_anguish.sql')" == 2
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_20_characters_bot_guide_step_venom_ambush.sql'" == 1
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 99895000 AND 99895199" == 15
+db "SELECT COUNT(DISTINCT quest) FROM character_queststatus_rewarded WHERE quest IN (95942,96588,96589,96590,96591)" == 5
+db "SELECT COUNT(*) FROM characters WHERE name IN ('Venisle','Venvoid','Venever') AND money >= 341600" == 3
+db world "SELECT COUNT(*) FROM prey_hunt_zone WHERE KillAnguishChance > 0" == 1

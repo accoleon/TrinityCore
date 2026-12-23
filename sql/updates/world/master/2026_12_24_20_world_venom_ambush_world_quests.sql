@@ -42,7 +42,7 @@ UPDATE `creature_template` SET `npcflag` = 16777216, `AIName` = 'SmartAI' WHERE 
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 5381 WHERE `DifficultyID` = 0 AND `Entry` IN (263086,265807,266160,266239,266444,263127,265808,266161,266240,266445);
 UPDATE `creature_template_difficulty` SET `HealthModifier` = 0.25 WHERE `DifficultyID` = 0 AND `Entry` IN (263127,265808,266161,266240,266445);
 
--- An unrevealed ambusher wears Venom Shroud (1289098); that the ambushers carry it is read from the spell's text.
+-- An unrevealed ambusher wears Venom Shroud (1289098): an estimate from the spell's name and text, no source links the two.
 DELETE FROM `creature_template_addon` WHERE `entry` IN (263086,265807,266160,266239,266444);
 INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES
 (263086, '1289098'),
