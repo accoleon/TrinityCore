@@ -1,0 +1,46 @@
+# Pet-only kill and the bot's missing victim, before the self-defence change: console lines (UTC) and answers
+
+## Voidsha, goal none, Stumpy 250086: in combat, no victim, the pet holds the rare
+12:30:14 > bots goal Voidsha none | Bot 'Voidsha' goal set to 'none'.
+12:30:16 > bots teleport Voidsha 868.8 -1369.0 1114.7 2694 | Bot 'Voidsha' teleported from (1323.7, 816.5) map 2771 to (868.8, -1369.0, 1114.7) map 2694 (the given coordinates).
+12:30:20 > bots combat Voidsha | Bot 'Voidsha' in combat 0 (manager 0), map 2694 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet Jhomjuk victim none attackers 0
+12:30:23 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:26 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:30 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:33 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:36 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:39 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:43 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:46 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:49 > bots combat Voidsha | Bot 'Voidsha' in combat 1 (manager 1), map 2694 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Jhomjuk victim Stumpy attackers 1 / [PvE] Stumpy entry 250086 Creature-0-1-2694-0-250086-000000007A alive 1 at 0.0 yd, suppressed 0
+12:30:51 > bots open Voidsha 250086 | No spawned gameobject and no corpse 250086 within 30 yd of 'Voidsha'.
+12:30:52 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 2 progress 100/100 in zone 0 ambushed 0 combat 1 alive 1 hp 99 crystal 1132.0 1116.0 -299.0
+
+## Zulsha, goal none, Voidtouched Crustacean 242034: killed by the pets alone; Zulshb stands beside it with the same hunt
+12:35:26 > bots goal Zulsha none | Bot 'Zulsha' goal set to 'none'.
+12:35:27 > bots teleport Zulsha 4087.2 -5564.1 564.4 0 | Bot 'Zulsha' teleported from (8551.5, -4924.5) map 0 to (4087.2, -5564.1, 564.4) map 0 (the given coordinates).
+12:35:31 > bots combat Zulsha | Bot 'Zulsha' in combat 0 (manager 0), map 0 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet Wolf victim none attackers 0
+12:35:34 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:35 > bots teleport Zulshb 4102.2 -5564.1 564.4 0 | Bot 'Zulshb' teleported from (8550.0, -4923.8) map 0 to (4102.2, -5564.1, 564.4) map 0 (the given coordinates).
+12:35:39 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:42 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:45 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:49 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:52 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:55 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:35:58 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:36:02 > bots combat Zulsha | Bot 'Zulsha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim none, attackers 0, pet Wolf victim Voidtouched Crustacean attackers 1 / [PvE] Voidtouched Crustacean entry 242034 Creature-0-1-0-0-242034-0000000AD8 alive 1 at 0.0 yd, suppressed 0
+12:36:05 > bots combat Zulsha | Bot 'Zulsha' in combat 0 (manager 0), map 0 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet Wolf victim none attackers 0
+12:36:06 > bots open Zulshb 242034 | open corpse of 'Voidtouched Crustacean' entry 242034: -> took 0
+12:36:08 > bots open Zulsha 242034 | open corpse of 'Voidtouched Crustacean' entry 242034: 242639x4 264564x1 264586x1 quest 94705x1 -> took 1
+12:36:09 > bots prey Zulsha status | prey Zulsha: quest 91119 stage 1 progress 20/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 crystal 3087.0 -7862.0 147.0
+12:36:10 > bots prey Zulshb status | prey Zulshb: quest 91119 stage 1 progress 0/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 crystal 3087.0 -7862.0 147.0
+
+## damage on Crustacean 242034 in that fight: source | spell | hits | killing hits (no row of Zulsha itself)
+Beast|0|8|0
+Beast|321538|12|0
+Beast|344572|2|1
+Wolf|0|11|0
+Wolf|17253|9|0
+Wolf|321538|12|0
+Wolf|344572|2|0
