@@ -1,0 +1,8 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_41_
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_40_
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99842200 
+PASS  4  db  4 == 4  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99842200 AN
+PASS  5  db  8 == 8  SELECT COUNT(*) FROM bot_travel_edge WHERE id BETWEEN 900000
+PASS  6  db  8 >= 6  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  7  db  8 >= 6  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 7 passed, 0 failed

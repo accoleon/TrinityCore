@@ -1,0 +1,11 @@
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022546-harandar-voidstorm-before.png  (1280x720 1.05294MB)
+  ok expect 'eval return {i=select(4,UnitPosition("player"))}' results[0].i == 2771 (req=24 -> '2771')
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].x != 0 (req=25 -> '-449')
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022604-harandar-voidstorm-after.png  (1280x720 977878B)
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022629-voidstorm-harandar-before.png  (1280x720 1.37845MB)
+  ok expect 'eval return {i=select(4,UnitPosition("player"))}' results[0].i == 2694 (req=30 -> '2694')
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].x != 0 (req=31 -> '-445')
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022652-voidstorm-harandar-after.png  (1280x720 1.13266MB)
+ok test /home/accoleon/wowmidnight/stacks/active/i1378l/tree/docs/evidence/i1378l/portals-client.test: 65 command(s)
+evidence: /home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/portals-client-20261223T102208Z.wth.log
+[exited with code 0]

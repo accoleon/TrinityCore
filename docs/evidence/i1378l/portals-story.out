@@ -1,0 +1,13 @@
+  ok expect 'eval WthRoleOverlay:Hide() C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET")}' results[0].a == true (req=1 -> 'true')
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].i == 0 (req=6 -> '0')
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-024127-closed-rootway-after.png  (1280x720 1.69429MB)
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].i == 2771 (req=9 -> '2771')
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].y > 1500 (req=10 -> '1551')
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-024211-ingress-after.png  (1280x720 1.20202MB)
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-024237-fairbreeze-before.png  (1280x720 1.0908MB)
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].i == 0 (req=15 -> '0')
+  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].y > 7000 (req=16 -> '7221')
+/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-024301-fairbreeze-after.png  (1280x720 1.42763MB)
+ok test /home/accoleon/wowmidnight/stacks/active/i1378l/tree/docs/evidence/i1378l/portals-story.test: 30 command(s)
+evidence: /home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/portals-story-20261223T104043Z.wth.log
+exit 0
