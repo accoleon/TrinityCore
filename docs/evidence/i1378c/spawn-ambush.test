@@ -1,0 +1,194 @@
+# The three once passive targets, then one ambusher next to each bot of preytargets-1378-ambush.stage; each is told to say its two texts (data 1)
+wth-char Andra
+key Escape
+type .gm on
+type .cheat god on
+type .go xyz 5331.1 -6112.8 256.3 0
+sleep 2
+type .npc add temp 246500
+type .go xyz 4854.3 -4032.5 39.6 0
+sleep 2
+type .npc add temp 246510
+type .go xyz 5888.5 -5011.0 179.8 0
+sleep 2
+type .npc add temp 246511
+type .go xyz 8272.8 -4182.9 44.6 0
+sleep 2
+type .npc add temp 247334
+type /targetexact Magister Sunbreaker
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6245.5 -7579.7 140.3 0
+sleep 2
+type .npc add temp 247335
+type /targetexact Magistrix Emberlash
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5928.9 -4319.1 109.7 0
+sleep 2
+type .npc add temp 247336
+type /targetexact Senior Tinker Ozwold
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6306.4 -4813.4 157.0 0
+sleep 2
+type .npc add temp 247337
+type /targetexact L-N-0R the Recycler
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6741.4 -4901.9 168.0 0
+sleep 2
+type .npc add temp 247338
+type /targetexact Mordril Shadowfell
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6421.1 -6537.5 286.1 0
+sleep 2
+type .npc add temp 247339
+type /targetexact Deliah Gloomsong
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5518.1 -3339.3 41.0 0
+sleep 2
+type .npc add temp 247340
+type /targetexact Phaseblade Talasha
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5060.1 -5528.6 167.3 0
+sleep 2
+type .npc add temp 247341
+type /targetexact Nexus-Edge Hadim
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5049.9 -5930.7 215.7 0
+sleep 2
+type .npc add temp 247342
+type /targetexact Jo'zolo the Breaker
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 4719.7 -6221.2 184.4 0
+sleep 2
+type .npc add temp 247343
+type /targetexact Zadu, Fist of Nalorakk
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5037.2 -6577.9 219.1 0
+sleep 2
+type .npc add temp 247344
+type /targetexact The Talon of Jan'alai
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6965.1 -5426.9 185.1 0
+sleep 2
+type .npc add temp 247345
+type /targetexact The Wing of Akil'zon
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 4312.4 -7461.3 154.0 0
+sleep 2
+type .npc add temp 247346
+type /targetexact Ranger Swiftglade
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6037.4 -5175.3 216.1 0
+sleep 2
+type .npc add temp 247347
+type /targetexact Lieutenant Blazewing
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6054.9 -5016.1 195.0 0
+sleep 2
+type .npc add temp 247348
+type /targetexact Petyoll the Razorleaf
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5057.2 -5054.0 111.7 0
+sleep 2
+type .npc add temp 247349
+type /targetexact Lamyne of the Undercroft
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 4318.3 -7722.9 181.0 0
+sleep 2
+type .npc add temp 247350
+type /targetexact High Vindicator Vureem
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6694.1 -4313.7 107.7 0
+sleep 2
+type .npc add temp 247351
+type /targetexact Crusader Luxia Maxwell
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 7299.2 -4254.7 84.5 0
+sleep 2
+type .npc add temp 247352
+type /targetexact Praetor Singularis
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6934.4 -3593.7 70.2 0
+sleep 2
+type .npc add temp 247353
+type /targetexact Consul Nebulor
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6616.7 -3984.6 92.0 0
+sleep 2
+type .npc add temp 247354
+type /targetexact Executor Kaenius
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6577.8 -5372.2 174.1 0
+sleep 2
+type .npc add temp 247355
+type /targetexact Imperator Enigmalia
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6437.4 -5714.5 252.0 0
+sleep 2
+type .npc add temp 247356
+type /targetexact Knight-Errant Bloodshatter
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6608.1 -5573.6 211.5 0
+sleep 2
+type .npc add temp 247357
+type /targetexact Vylenna the Defector
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5630.9 -7114.3 224.8 0
+sleep 2
+type .npc add temp 247358
+type /targetexact Lost Theldrin
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5259.1 -4613.5 62.6 0
+sleep 2
+type .npc add temp 247359
+type /targetexact Neydra the Starving
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 7343.9 -3565.6 6.6 0
+sleep 2
+type .npc add temp 247360
+type /targetexact Thornspeaker Edgath
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5357.0 -7263.3 169.3 0
+sleep 2
+type .npc add temp 247361
+type /targetexact Thorn-Witch Liset
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 8089.4 -4272.7 95.3 0
+sleep 2
+type .npc add temp 247362
+type /targetexact Grothoz, the Burning Shadow
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 7976.0 -4614.8 23.8 0
+sleep 2
+type .npc add temp 247363
+type /targetexact Dengzag, the Darkened Blaze
+type .npc set data 1 0
+type .npc set data 1 1

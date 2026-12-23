@@ -1,0 +1,137 @@
+# Thirty level 90 tanks (low damage), one ambusher each, and three bots of the specializations and places at which
+# Zadu, Nebulor and Kaenius stayed passive (item 1378).
+defaults
+  level 90
+  goal none
+
+bot Ambaa human male warrior protection
+  gear provision tank heroic
+  at 0 8268.8 -4182.9 44.1
+
+bot Ambab human female paladin protection
+  gear provision tank heroic
+  at 0 6241.5 -7579.7 139.8
+
+bot Ambac orc male deathknight blood
+  gear provision tank heroic
+  at 0 5924.9 -4319.1 109.2
+
+bot Ambad nightelf female druid guardian
+  gear provision tank heroic
+  at 0 6302.4 -4813.4 156.5
+
+bot Ambae human male monk brewmaster
+  gear provision tank heroic
+  at 0 6737.4 -4901.9 167.5
+
+bot Ambaf nightelf male demonhunter vengeance
+  gear provision tank heroic
+  at 0 6417.1 -6537.5 285.6
+
+bot Ambag human male warrior protection
+  gear provision tank heroic
+  at 0 5514.1 -3339.3 40.5
+
+bot Ambah human female paladin protection
+  gear provision tank heroic
+  at 0 5056.1 -5528.6 166.8
+
+bot Ambai orc male deathknight blood
+  gear provision tank heroic
+  at 0 5045.9 -5930.7 215.2
+
+bot Ambaj nightelf female druid guardian
+  gear provision tank heroic
+  at 0 4715.7 -6221.2 183.9
+
+bot Ambak human male monk brewmaster
+  gear provision tank heroic
+  at 0 5033.2 -6577.9 218.6
+
+bot Ambal nightelf male demonhunter vengeance
+  gear provision tank heroic
+  at 0 6961.1 -5426.9 184.6
+
+bot Ambam human male warrior protection
+  gear provision tank heroic
+  at 0 4308.4 -7461.3 153.5
+
+bot Amban human female paladin protection
+  gear provision tank heroic
+  at 0 6033.4 -5175.3 215.6
+
+bot Ambao orc male deathknight blood
+  gear provision tank heroic
+  at 0 6050.9 -5016.1 194.5
+
+bot Ambap nightelf female druid guardian
+  gear provision tank heroic
+  at 0 5053.2 -5054.0 111.2
+
+bot Ambaq human male monk brewmaster
+  gear provision tank heroic
+  at 0 4314.3 -7722.9 180.5
+
+bot Ambar nightelf male demonhunter vengeance
+  gear provision tank heroic
+  at 0 6690.1 -4313.7 107.2
+
+bot Ambas human male warrior protection
+  gear provision tank heroic
+  at 0 7295.2 -4254.7 84.0
+
+bot Ambat human female paladin protection
+  gear provision tank heroic
+  at 0 6930.4 -3593.7 69.7
+
+bot Ambau orc male deathknight blood
+  gear provision tank heroic
+  at 0 6612.7 -3984.6 91.5
+
+bot Ambav nightelf female druid guardian
+  gear provision tank heroic
+  at 0 6573.8 -5372.2 173.6
+
+bot Ambaw human male monk brewmaster
+  gear provision tank heroic
+  at 0 6433.4 -5714.5 251.5
+
+bot Ambax nightelf male demonhunter vengeance
+  gear provision tank heroic
+  at 0 6604.1 -5573.6 211.0
+
+bot Ambay human male warrior protection
+  gear provision tank heroic
+  at 0 5626.9 -7114.3 224.3
+
+bot Ambaz human female paladin protection
+  gear provision tank heroic
+  at 0 5255.1 -4613.5 62.1
+
+bot Ambba orc male deathknight blood
+  gear provision tank heroic
+  at 0 7339.9 -3565.6 6.1
+
+bot Ambbb nightelf female druid guardian
+  gear provision tank heroic
+  at 0 5353.0 -7263.3 168.8
+
+bot Ambbc human male monk brewmaster
+  gear provision tank heroic
+  at 0 8085.4 -4272.7 94.8
+
+bot Ambbd nightelf male demonhunter vengeance
+  gear provision tank heroic
+  at 0 7972.0 -4614.8 23.3
+
+bot Passj undead male deathknight unholy
+  gear provision dps heroic
+  at 0 5327.1 -6112.8 255.8
+
+bot Passt nightelf female druid balance
+  gear provision dps heroic
+  at 0 4850.3 -4032.5 39.1
+
+bot Passu nightelf female druid feral
+  gear provision dps heroic
+  at 0 5884.5 -5011.0 179.3

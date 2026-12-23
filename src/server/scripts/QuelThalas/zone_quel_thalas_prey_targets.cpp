@@ -48,7 +48,8 @@ enum PreyTargetSpells
 };
 
 // The combat of a Prey target. Its abilities, their timers and its texts are smart_scripts and creature_text
-// rows of the creature; this class adds the health threshold at which the hunt takes the fight over.
+// rows of the creature; this class adds the health threshold at which the hunt takes the fight over and ends its
+// ground effects with the fight.
 struct npc_prey_target : public SmartAI
 {
     static constexpr float HUNT_THRESHOLD_PCT = 50.0f;
@@ -59,6 +60,18 @@ struct npc_prey_target : public SmartAI
     {
         _thresholdReached = false;
         SmartAI::JustEngagedWith(enemy);
+    }
+
+    void JustDied(Unit* killer) override
+    {
+        me->RemoveAllAreaTriggers();
+        SmartAI::JustDied(killer);
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        me->RemoveAllAreaTriggers();
+        SmartAI::EnterEvadeMode(why);
     }
 
     void DamageTaken(Unit* doneBy, uint32& damage, DamageEffectType damageType, SpellInfo const* spellInfo) override
