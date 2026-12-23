@@ -19,6 +19,7 @@ SET @MENU := 57100;
 SET @OPTION := 0;
 SET @GOSSIPOPTION := 132313;
 SET @NPCTEXT := 1;
+SET @FRIENDLY := 35;
 SET @HOSTILE := 14;
 SET @SPARRER := 1;
 SET @FLOORPCT := 10;
@@ -27,9 +28,10 @@ SET @CONTENT := 3085;
 SET @CGUID := 99898100;
 SET @GOGUID := 99898100;
 
--- Factions: the codices are neutral and attackable, the followers neutral until the spar, the prodigy hostile.
+-- Factions: the codices are neutral and attackable, the followers friendly until the spar (a neutral creature can be
+-- attacked without being asked, and its death would credit the objective), the prodigy hostile.
 UPDATE `creature_template` SET `faction` = 7 WHERE `entry` = @CODEX;
-UPDATE `creature_template` SET `faction` = 190, `npcflag` = 1, `AIName` = 'SmartAI' WHERE `entry` IN (@FOLLOWER1, @FOLLOWER2, @FOLLOWER3);
+UPDATE `creature_template` SET `faction` = @FRIENDLY, `npcflag` = 1, `AIName` = 'SmartAI' WHERE `entry` IN (@FOLLOWER1, @FOLLOWER2, @FOLLOWER3);
 UPDATE `creature_template` SET `faction` = @HOSTILE WHERE `entry` = @BOSS;
 
 -- The content level range matches the quests'; health and damage modifiers stay.
