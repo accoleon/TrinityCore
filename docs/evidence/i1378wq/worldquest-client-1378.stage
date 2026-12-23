@@ -1,0 +1,13 @@
+# The client's character of the worldquest stage files again, with a hunt in Eversong Woods in its log. Offer: .prey offer 91108 1.
+defaults
+  level 90
+  gear provision dps mplus 10
+
+bot Wqview human female paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  quest 91108 held
+  goal none
+  at 0 5844.7 -5445.9 177
+
+party Wqview
+  camera Wqview manual
