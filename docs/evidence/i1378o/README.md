@@ -1,0 +1,31 @@
+# The Coiled Isle: its hunts 95021 to 95024, and bots on the isle
+
+`isle.check` is the acceptance check, `check.txt` its last output, `lines.txt` the log and event lines it rests on.
+
+## Stage files
+- `islequest-1378.stage`: four bots of four classes at Astalor Bloodsworn, the quest line from 96466 on.
+- `ralkala-1378.stage`: a party of five beside the Image of Astalor Bloodsworn (266481), who gives the curse the brazier asks for;
+  a stage file cannot give the curse, so the party rides 880 yd to the brazier instead of starting 60 yd from it.
+- `islehunts-1378.stage`, `islehunts2-1378.stage`: one bot per hunt, Prey: Anguish Season (96004) in the log.
+- `islejanoa-1378.stage`: 95021 alone; `prey offer 95021 5` on the console while the bot stands at the table, since the offers are
+  computed again every minute.
+
+## What the videos and DB2 rows give (`prey-{janoa,kursak,batani,kadani}-blizzplanet-*.mp4`, reference/media)
+- The hunts are offered at the Hunt Table. World states 30629 to 30632 (PlayerCondition 159203 to 159206, 159515): 3, 6, 9, 12 for
+  the four zones, 0 for the isle. Hard isle places: values 13 and 14 of the Hard quests' states.
+- Lines read from the videos: `You will die...` (Janoa), `You are in my clutches!` (Kursak), `A single prick will do...` (Batani),
+  `Cornered but not beaten...` (Kadani); deaths `No! Not possible!`, `Failure...`, `No! No no no no...`.
+- `Preystalker Ambusher` (`You see me?!`, `No attack! Only ambush!`) belongs to the area quests `Prey: Venom Ambush` (95942,
+  96588 to 96591, "Ambush Foiled"), which run in the four zones beside a hunt. They are not built here.
+- Not found: a spoken line of the hunts' own ambushers (268756 to 268759), and the amount a kill on the isle gives.
+
+## Estimates
+Repeat timers of the targets' casts and all timers of the ambushers; the trap per target; area trigger radii 42090 (4 yd) and 42101
+(3 yd); the two Hard crystal points on the isle (the map's pins stand off the walkable ground) and which target takes which;
+that the isle has traps; the daily period of the offers.
+
+## Open
+- Harandar: a bot that arrives by the portal at (-266.8, -444.9, 934.1) reaches no crystal in the north. The walk ends at (-277, -365,
+  983), the nearest walkable point to the goal, and every flight is refused, because the hollow it stands in has models over it
+  (`vmap obstacle on the climb`) and the zone's sky model at z 4589 to 4619 is read as the surface from above, so no point there
+  counts as open sky. The navmesh does lead out: `bots navpath` reaches (144, 179, 1148) and (-688, -594, 1075) from there.

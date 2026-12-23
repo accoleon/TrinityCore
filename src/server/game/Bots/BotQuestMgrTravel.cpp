@@ -47,6 +47,7 @@
 #include "PathGenerator.h"
 #include "MoveSplineInit.h"
 #include "PhasingHandler.h"
+#include "PreyHuntMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
 #include "QuestPackets.h"
@@ -5991,6 +5992,15 @@ std::string BotQuestMgr::AbandonRefusal(Player* bot, State& state, uint32 questI
 
     if (state.ProgressQuestId == questId)
         return "its objectives are the ones this step has been crediting";
+
+    // A Prey hunt under way whose target gives the kill credit another logged quest still counts.
+    if (Prey::HuntTarget const* const hunt = sPreyHuntMgr->GetActiveTarget(bot); hunt && hunt->QuestId == questId)
+        for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+            if (Quest const* const logged = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot)))
+                for (QuestObjective const& objective : logged->GetObjectives())
+                    if (objective.Type == QUEST_OBJECTIVE_MONSTER && !bot->IsQuestObjectiveComplete(slot, logged, objective)
+                        && PreyHuntMgr::GivesKillCredit(*hunt, uint32(objective.ObjectID)))
+                        return "it is the hunt whose target quest " + std::to_string(logged->GetQuestId()) + " counts";
 
     // Never a quest a successor the route wants is judged by. The core reads its *log state*:
     // `SatisfyQuestPreviousQuest` (a negative PrevQuestID wants it INCOMPLETE), the

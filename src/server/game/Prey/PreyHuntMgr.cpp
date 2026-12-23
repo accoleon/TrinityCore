@@ -1209,6 +1209,9 @@ void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
     PathGenerator path(player);
     if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > 2.0f * values.ObjectMaxDistance)
         return;
+    // the path is snapped to the walkable ground: a point on a rock or a roof over it is none the hunter reaches
+    if (std::fabs(path.GetActualEndPosition().z - z) > LEVEL_GROUND_MAX_STEP + 1.0f)
+        return;
 
     bool const isCrystal = roll_chance(COALESCING_ANGUISH_CHANCE);
     if (hunt.Summon(player, isCrystal ? ObjectType::CoalescingAnguish : ObjectType::Trap, isCrystal ? uint32(NPC_COALESCING_ANGUISH) : hunt.Target->TrapEntry,

@@ -1142,8 +1142,16 @@ namespace
             return true;
         };
 
+        // A repeatable quest (a daily one) keeps no rewarded status: it leaves the log.
+        bool const wasComplete = bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE;
+        auto const given = [&]()
+        {
+            QuestStatus const status = bot->GetQuestStatus(questId);
+            return status == QUEST_STATUS_REWARDED || (status == QUEST_STATUS_NONE && wasComplete && quest && quest->IsRepeatable());
+        };
+
         bot->GetSession()->HandleQuestgiverChooseRewardOpcode(packet);
-        if (bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED)
+        if (given())
         {
             // Only loot ticks ran the equip pass, so a reward upgrade sat in the bags until some later
             // drop (a picked reward such as 55948 stays unequipped).
@@ -1173,7 +1181,7 @@ namespace
             }
         }
 
-        if (bot->GetQuestStatus(questId) != QUEST_STATUS_REWARDED)
+        if (!given())
             return false;
 
         return rewarded();
@@ -6645,7 +6653,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& step)
 {
     constexpr uint32 GROUP_WAIT_MS = 60000;
-    constexpr float GROUP_NEAR_YD = 15.0f;
+    constexpr float GROUP_NEAR_YD = 8.0f;
+    constexpr uint32 SMALL_PARTS = 4;
     constexpr float GROUP_COMING_YD = 400.0f;
     Quest const* const quest = step.QuestId && step.ObjectiveIndex >= 1 ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
     QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
@@ -6690,8 +6699,9 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
     int32 const menuId = int32(menu.GetMenuId());
     if (items.empty())
         return true;
-    // The first option first, the smallest part a player can take in it; any of them after that.
-    GossipMenuItem const& pick = state.PaidGossipAttempts ? Trinity::Containers::SelectRandomContainerElement(items) : items.front();
+    // The first option first, the smallest part a player can take in it, for as long as the group's last member needs to
+    // take his; any of them after that.
+    GossipMenuItem const& pick = state.PaidGossipAttempts >= SMALL_PARTS ? Trinity::Containers::SelectRandomContainerElement(items) : items.front();
     ++state.PaidGossipAttempts;
     state.LastInteractNpcId = npc->GetEntry();
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "picked").Str("kind", "summon_talk")

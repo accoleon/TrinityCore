@@ -490,6 +490,15 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             hints.QuestId = ResolveStepQuest(state, *step);
         }
     }
+    // The creature a talk of the row's quest summons (SummonByTalk) is the row's objective before the row hunts it.
+    if (step && hints.Entries.empty() && step->QuestId && step->ObjectiveIndex >= 1 && bot->GetQuestStatus(step->QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (Quest const* const quest = sObjectMgr->GetQuestTemplate(step->QuestId))
+            if (QuestObjective const* const own = GetGuideQuestObjective(quest, step->ObjectiveIndex);
+                own && !bot->IsQuestObjectiveComplete(step->QuestId, own->ID) && SummoningTalkNpc(*own))
+            {
+                hints.Entries = { uint32(own->ObjectID) };
+                hints.QuestId = step->QuestId;
+            }
     // A kill row whose objective is sequenced behind an open objective credited by entering a spawned areatrigger hands
     // the layer no objective: the trip and EnterSequenceAreaTrigger walk into the trigger first, and a kill before its
     // credit credits nothing. Once the walk gave the trigger up for the step, the row's creatures are the layer's again.

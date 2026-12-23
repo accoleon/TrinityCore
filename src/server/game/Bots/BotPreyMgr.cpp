@@ -53,6 +53,7 @@ namespace
     constexpr float SPOT_MAX_YD = 120.0f;               // ... to this far from the bot
     constexpr float SPOT_ARRIVAL_YD = 10.0f;
     constexpr float TRAP_STAND_YD = 3.0f;               // a trap springs within 1.5 yd
+    constexpr float AT_FEET_YD = 1.5f;
     constexpr float TRAIL_ARRIVAL_YD = 1.5f;            // the trail is walked into: the prey appears within 4 yd
     constexpr float CLICK_REACH_YD = 4.0f;              // beside the creature's combat reach
     constexpr float FULL_HEALTH_PCT = 95.0f;
@@ -632,7 +633,9 @@ bool BotPreyMgr::ReachAndUse(Player* bot, State& state, HuntObject const& object
 
     bool const inReach = go ? go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 0.5f)
         : creature->IsWithinDistInMap(bot, creature->GetCombatReach() + CLICK_REACH_YD);
-    if (!inReach || !bot->IsWithinLOSInMap(go ? static_cast<WorldObject*>(go) : creature))
+    // An object at the bot's feet can lie just under the ground's surface, where the line of sight ends.
+    bool const atFeet = bot->GetExactDist(object.Pos) <= AT_FEET_YD;
+    if (!inReach || (!atFeet && !bot->IsWithinLOSInMap(go ? static_cast<WorldObject*>(go) : creature)))
     {
         state.Doing = Trinity::StringFormat("walking to {}, {:.0f} yd left", ObjectName(object), bot->GetExactDist(object.Pos));
         Position stand = object.Pos;

@@ -1,0 +1,19 @@
+# The two isle hunts a first wave left open: 95021 for a retribution paladin and 95023 for a beast mastery hunter, in Astalor's
+# Sanctum with Prey: Anguish Season (96004) in the log and the other three isle hunts rewarded.
+defaults
+  level 90
+  gear provision dps mplus 10
+  at 0 8514.5 -4929.5 26.6
+
+bot Isljpal human male paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 95022 95023 95024
+  quest 96004 held
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Isljpal 1271453
+bot Isljhun dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086 93024 95021 95022 95024
+  quest 96004 held
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Isljhun 1271453
