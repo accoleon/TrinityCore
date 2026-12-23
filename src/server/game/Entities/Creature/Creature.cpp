@@ -1377,9 +1377,10 @@ void Creature::SetTappedBy(Unit const* unit, bool withGroup)
     if (m_tapList.size() >= CREATURE_TAPPERS_SOFT_CAP)
         return;
 
-    if (unit->GetTypeId() != TYPEID_PLAYER && !unit->IsVehicle())
+    if (unit->GetTypeId() != TYPEID_PLAYER && !unit->IsVehicle() && !unit->IsControlledByPlayer())
         return;
 
+    // a pet, guardian or charmed creature taps for the player that controls it
     Player* player = unit->GetCharmerOrOwnerPlayerOrPlayerItself();
     if (!player)                                             // normal creature, no player involved
         return;
