@@ -142,3 +142,40 @@ TEST_CASE("BotAssistRules: the tank keeps a creature with a member on its threat
     view.Tank = true;
     CHECK(KeepsTarget(view));
 }
+
+TEST_CASE("BotAssistRules: a creature of a gathered pack is taken and dropped by the same test", "[bots][assist]")
+{
+    GatheredView const all{ true, true, false, true, true, true };
+    CHECK(GatheredOf(all) == Gathered::Strike);
+    for (uint32 bits = 0; bits < 64; ++bits)
+    {
+        GatheredView const view{ (bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0 };
+        Gathered const state = GatheredOf(view);
+        // What a pick takes is never dropped, and what fails the pick's test for the whole time always is.
+        CHECK(TakesGathered(state) == KeepsGathered(state, GATHERED_KEEP_MS));
+        if (TakesGathered(state))
+            CHECK(KeepsGathered(state, 0));
+        else
+            CHECK(KeepsGathered(state, GATHERED_KEEP_MS - 1) == view.Attackable);
+    }
+}
+
+TEST_CASE("BotAssistRules: a creature at the edge of reach is held, not taken and dropped each tick", "[bots][assist]")
+{
+    uint32 failMs = 0;
+    uint32 drops = 0;
+    bool held = false;
+    for (uint32 now = 1; now <= 1000; now += 10)
+    {
+        Gathered const state = (now / 10) % 2 ? Gathered::OutOfReach : Gathered::Strike;
+        failMs = TakesGathered(state) ? 0 : failMs ? failMs : now;
+        if (held && !KeepsGathered(state, failMs ? now - failMs : 0))
+        {
+            held = false;
+            ++drops;
+        }
+        held = held || TakesGathered(state);
+    }
+    CHECK(held);
+    CHECK(drops == 0);
+}

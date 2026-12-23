@@ -1,0 +1,58 @@
+# the plan over the recorded half seconds: base 1fd38456b6e
+mj
+fights 20, effigies 74, orders on an effigy 212 (dealer and effigy pairs 122), dealers' time on one 1673 s of 4182 (40%)
+  Effigy>Effigy            29  held before it: median 7.0 s, under 3 s 5
+  Effigy>Effigy (dead)      1  held before it: median 7.5 s, under 3 s 0
+  Effigy>Spirit           147  held before it: median 3.5 s, under 3 s 66
+  Effigy>Spirit (dead)     24  held before it: median 12.0 s, under 3 s 2
+  Spirit>Effigy           167  held before it: median 5.0 s, under 3 s 55
+ky
+fights 36, effigies 228, orders on an effigy 630 (dealer and effigy pairs 352), dealers' time on one 12210 s of 16304 (75%)
+  Effigy>Effigy           182  held before it: median 6.5 s, under 3 s 53
+  Effigy>Effigy (dead)     28  held before it: median 25.0 s, under 3 s 2
+  Effigy>Spirit           353  held before it: median 5.0 s, under 3 s 115
+  Effigy>Spirit (dead)     31  held before it: median 11.0 s, under 3 s 11
+  Spirit>Effigy           387  held before it: median 4.5 s, under 3 s 162
+kp
+fights 104, effigies 474, orders on an effigy 1615 (dealer and effigy pairs 940), dealers' time on one 20232 s of 34958 (58%)
+  Effigy>Effigy           330  held before it: median 13.0 s, under 3 s 81
+  Effigy>Effigy (dead)     28  held before it: median 11.5 s, under 3 s 12
+  Effigy>Spirit          1086  held before it: median 5.0 s, under 3 s 368
+  Effigy>Spirit (dead)    123  held before it: median 7.5 s, under 3 s 38
+  Spirit>Effigy          1140  held before it: median 5.5 s, under 3 s 422
+# with the corrections
+mj
+fights 20, effigies 74, orders on an effigy 120 (dealer and effigy pairs 98), dealers' time on one 1868 s of 4182 (45%)
+  Effigy>Effigy (dead)      8  held before it: median 13.5 s, under 3 s 0
+  Effigy>Spirit (dead)    100  held before it: median 7.5 s, under 3 s 2
+  Spirit>Effigy           105  held before it: median 9.0 s, under 3 s 18
+ky
+fights 36, effigies 228, orders on an effigy 379 (dealer and effigy pairs 316), dealers' time on one 12612 s of 16304 (77%)
+  Effigy>Effigy (dead)    122  held before it: median 35.5 s, under 3 s 1
+  Effigy>Spirit (dead)    215  held before it: median 10.5 s, under 3 s 2
+  Spirit>Effigy           230  held before it: median 10.5 s, under 3 s 33
+kp
+fights 104, effigies 474, orders on an effigy 1027 (dealer and effigy pairs 857), dealers' time on one 21498 s of 34958 (61%)
+  Effigy>Effigy (dead)    218  held before it: median 24.0 s, under 3 s 1
+  Effigy>Spirit (dead)    749  held before it: median 10.0 s, under 3 s 15
+  Spirit>Effigy           739  held before it: median 12.5 s, under 3 s 79
+# one effigy's life in a closed loop (sim.cpp), base
+area 270k stack 280k later   -0k: life 13.0 s, dealers 10.0 s, turns 3
+area 200k stack 200k later   -0k: life 13.5 s, dealers 18.0 s, turns 3
+area 400k stack 400k later   -0k: life 10.5 s, dealers  0.0 s, turns 0
+area 150k stack 280k later   -0k: life 14.0 s, dealers 25.0 s, turns 7
+area 100k stack 100k later   -0k: life 14.0 s, dealers 31.0 s, turns 5
+area 260k stack 260k later  100k: life 14.0 s, dealers 24.5 s, turns 7
+area 300k stack 300k later  100k: life 14.0 s, dealers 22.5 s, turns 7
+area 340k stack 340k later  100k: life 14.0 s, dealers 20.0 s, turns 6
+114 lives over area 60-420k: mean life 12.6 s, dealers 15.3 s, turns 3.0, second cast finished 0
+# with the corrections
+area 270k stack 280k later   -0k: life 11.0 s, dealers 19.0 s, turns 1
+area 200k stack 200k later   -0k: life 12.0 s, dealers 22.0 s, turns 1
+area 400k stack 400k later   -0k: life 10.5 s, dealers  0.0 s, turns 0
+area 150k stack 280k later   -0k: life 12.0 s, dealers 29.0 s, turns 2
+area 100k stack 100k later   -0k: life 12.5 s, dealers 33.5 s, turns 2
+area 260k stack 260k later  100k: life 13.0 s, dealers 26.0 s, turns 2
+area 300k stack 300k later  100k: life 13.5 s, dealers 25.5 s, turns 2
+area 340k stack 340k later  100k: life 13.5 s, dealers 22.5 s, turns 3
+114 lives over area 60-420k: mean life 11.3 s, dealers 19.3 s, turns 1.3, second cast finished 0

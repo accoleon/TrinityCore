@@ -46,11 +46,13 @@ namespace BotPriorityEnemy
     constexpr double OVERRUN_COST = 0.16;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
-    // A kill-first creature is to be dead before a cast ends although it lives this many times as long as counted: dealers join while it
-    // would not be by the first, and one returns once the rest have it dead by the second. When the cast is out of reach, before one of
-    // the casts after it.
+    // A kill-first creature is to be dead before a cast ends although it lives `CAST_LIFE_SPREAD` times as long as counted, and the dealers'
+    // turn to it is off that time, down to the life `JOIN_LIFE_SPREAD` times as long. When the cast is out of reach, before one of the
+    // casts after it. Who joined stays until it is dead: the dealers of the references strike such a creature once, to its death.
     constexpr float CAST_LIFE_SPREAD = 1.1f;
-    constexpr float RETURN_LIFE_SPREAD = 1.3f;
+    constexpr float JOIN_LIFE_SPREAD = 1.3f;
+    // The least time a dealer strikes a kill-first creature others are on already, for its turn to be worth it: about two casts.
+    constexpr double VISIT_SEC = 2.0;
     constexpr unsigned CASTS_AHEAD = 3;
 
     struct Enemy
@@ -107,6 +109,12 @@ namespace BotPriorityEnemy
         int const best = int(std::max_element(worth.begin(), worth.end()) - worth.begin());
         return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * HOLD_RATIO ? held : best;
     }
+
+    /// A caster this close to the priority enemy (yards beyond its body) is in interrupt reach of the dealers striking that one and needs no
+    /// guard of its own. One is given farther out than it is taken back: the stack shifts by a step all the time.
+    constexpr float GUARD_LEAVES_YD = 5.0f;
+    constexpr float GUARD_COMES_YD = 8.0f;
+    constexpr bool NeedsOwnGuard(float yd, bool guarded) { return yd > (guarded ? GUARD_LEAVES_YD : GUARD_COMES_YD); }
 
     /// The damage a second the party must add to \a area, what its area damage already takes from an enemy with \a health, to have
     /// it dead in \a seconds.

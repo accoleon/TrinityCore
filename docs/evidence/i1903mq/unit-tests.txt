@@ -1,0 +1,76 @@
+ok   Target planner: the boss is the focus with no add
+ok   Target planner: two bosses within reach of one another share the dealers by health left
+ok   Target planner: bosses far apart keep the first boss as the focus while their health order changes
+ok   Target planner: a priority add away from the bosses is the ranged dealers' focus, the melee stay on the bosses
+ok   Target planner: the first priority add is the focus, the shielded boss is held
+ok   Target planner: only a unit that takes no damage gives hold orders
+ok   Target planner: a walking add is given the dealers its health and time need, the rest stay on the focus
+ok   Target planner: the add that arrives first is sized first, capped per add
+ok   Target planner: while the focus is a priority add a walking add gets one dealer
+ok   Target planner: a kept order keeps its id, the dealers on an add stay on it
+ok   Target lane: acknowledgement, the first damage fires, the close takes the outcome from the damage
+ok   Target lane: an unacknowledged order is refused{unknown}
+ok   Target planner: a refused add share is reassigned to the next dealer, the refuser is not asked again
+ok   Target lane: a dead dealer's unfired order is refused{dead} and its target gone closes the rest
+ok   Target lane: a party that leaves the encounter has its orders closed
+ok   Target orders are not busy for the other kinds' planners
+ok   Target planner: boss-through gives no walking add an order
+ok   Target strategy: boss-through when the projected kill comes before full energy
+ok   Target strategy: the hysteresis keeps a strategy inside the margin band
+ok   Target planner: healers take the focus, a tank only a priority focus it does not tank another enemy against
+ok   Target planner: on trash the dealers kill the first kill-first creature, the tank keeps the pack, the healers heal
+ok   Target strategy: boss-through needs the projected healing over the projected damage taken by the margin
+ok   Output model: a build row overrides the spec row, x is clamped, a spec with no row takes its role's median
+ok   Output model: a healer's mana over the kill and the rites' stacks
+ok   Target planner: a trash guard caster gets the nearest melee dealer with an interrupt, who keeps it
+ok   Target planner: the escort is the one whose interrupt is the shortest walk away
+ok   Target planner: a caster that stands off from the tank gets kickers in turns, one dealer stays
+ok   Target planner: the dealers strike the boss, the creatures carried into its pull die to the cleave
+ok   Target planner: a guard caster with a kill-first creature takes its kicker first, the rest kill the kill-first
+ok   Target planner: the casts of an enemy take health by how many finish while it lives
+ok   Target planner: a kill-first creature away from the stack is worth a short walk by the health its casts take
+ok   Target planner: a kill-first creature beside the priority enemy gets the dealers the area damage is short of
+ok   Target planner: the dealers that turn last to a kill-first creature stay on the priority enemy while the others are enough
+ok   Target planner: a summoner's creature away from the stack gets the dealers it needs, each by its own walk
+ok   Target planner: a kill-first creature outside the area damage gets dealers by what it loses itself
+ok   Target planner: a summoner's creature in the stack is dead between its first and its second cast with few dealers on it
+ok   Target planner: a dealer sent to a kill-first creature strikes it until it is dead
+ok   Target planner: a caster is brought in by a dealer that strikes no kill-first creature while there is one
+ok   Target planner: beside a priority enemy the guards leave dealers to it and to the kill-first creature
+ok   Target lane: the health an enemy loses a second, forgotten after ten seconds
+ok   Target planner: no order on an enemy the member does not reach
+ok   Target planner: a dealer on its way to one kill-first creature is not turned round to another
+ok   Target planner: a dealer whose place is taken strikes only what it reaches from there
+ok   Target planner: a member whose place is taken brings in no caster
+ok   Target lane: an order on trash nothing comes of ends while the dealer's damage goes elsewhere
+ok   Target lane: an order whose target died to it is landed, one without damage refused{target_dead}
+ok   BotTargetPlan: a rooted dealer breaks the prison it reaches first
+ok   BotTargetPlan: the prison that holds the tank is broken before every other
+ok   BotTargetPlan: the healer's prison is broken after the tank's and before a dealer's
+ok   Priority enemy: what a second of its life costs decides, not its casts or its health alone
+ok   Priority enemy: the cleave from beside it counts
+ok   Priority enemy: held until another is worth far more, none below three enemies
+ok   Priority enemy: one that summons kill-first creatures comes before every other
+ok   Priority enemy: the fewest dealers that close a gap
+ok   Priority enemy: a caster's guard is given farther out than it is taken back
+ok   Priority enemy: who is sent to a kill-first creature
+ok   BotAssistRules: a creature that attacks nobody is left while another hits a member
+ok   BotAssistRules: a prison around a member is kept before the first hit on it
+ok   BotAssistRules: a kill-first creature is kept in combat, not before its pull
+ok   BotAssistRules: a priority add and an accepted order's target are kept
+ok   BotAssistRules: a member whose place is held strikes what it reaches from there
+ok   BotAssistRules: a damage dealer waits for the tank's first strike on a pack that ran at the tank
+ok   BotAssistRules: a target that cannot be struck is left only for another one in reach
+ok   BotAssistRules: a creature only flagged for the fight does not answer it
+ok   BotAssistRules: the combat with a flagged creature ends once nobody strikes at it
+ok   BotAssistRules: an ordered target is taken and kept by the same test
+ok   BotAssistRules: the tank keeps a creature with a member on its threat list
+ok   BotAssistRules: a creature of a gathered pack is taken and dropped by the same test
+ok   BotAssistRules: a creature at the edge of reach is held, not taken and dropped each tick
+ok   Stand opener: the pack counts as stacked round the puller or the member's target
+ok   Stand opener: a melee member waits for a creature that runs to the puller
+ok   Stand opener: a melee member's cooldowns wait until its cleave reaches the stack
+ok   Stand opener: a member at the stand goes for the kill-first creature it is ordered on
+ok   Stand opener: a member opens on a pack creature once the tank has it
+ok   Stand opener: a damage dealer strikes what the puller has struck while it draws
+75 cases, 553 checks, 0 failed

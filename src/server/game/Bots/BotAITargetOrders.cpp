@@ -75,9 +75,9 @@ namespace
     /// stacked pack's cleave: the summoner of kill-first creatures (Spirit of Hunger) is the damage dealers' priority before it,
     /// unless the health its casts take is worth the walk (`BotTargetPlan::WorthWalk`).
     constexpr float StandCleaveYards = 8.0f;
-    /// A guard caster this close to the stand's priority enemy (beyond its body) is in interrupt reach of the dealers striking that one:
-    /// it needs no dealer of its own.
-    constexpr float GuardBesidePriorityYards = 5.0f;
+    /// A kill-first creature a member strikes counts to that stack until the tank stands this much farther off: the tank's steps along
+    /// the rim change no target.
+    constexpr float StandCleaveSlackYards = 4.0f;
     // A summoner that runs to the tank, or casts a few steps off it, is struck before it stands in the stack.
     constexpr float StandSummonerYards = 14.0f;
     /// A stand's guard caster outside its pack gets the tagger's guard only within this of the pack.
@@ -1001,7 +1001,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             }
             std::erase_if(guards, [&](Creature const* caster)
             {
-                return caster == priorityEnemy || priorityEnemy->GetExactDist2d(caster) - caster->GetCombatReach() <= GuardBesidePriorityYards;
+                return caster == priorityEnemy || !BotPriorityEnemy::NeedsOwnGuard(priorityEnemy->GetExactDist2d(caster) - caster->GetCombatReach(),
+                    standLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Guard));
             });
         }
         for (auto const& [caster, escorts] : stragglers)
@@ -1105,7 +1106,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         Player* const held = PrisonerOf(creature, members);
                         if (held)
                             BotPullApproachOrders::NoteJailer(held, creature);
-                        bool const away = !held && standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > StandCleaveYards;
+                        float const stackYd = StandCleaveYards + (standLane.HasOpen(creature->GetGUID(), BotOrder::TargetRole::Focus) ? StandCleaveSlackYards : 0.0f);
+                        bool const away = !held && standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > stackYd;
                         int32 const shared = away ? int32(killFirst.size() + 1 + rank) : int32(rank);
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, held ? BotTargetPlan::PrisonRank(
                             sBotLfgMgr->IsPartyTank(held), BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer, shared,

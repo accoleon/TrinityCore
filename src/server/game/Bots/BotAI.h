@@ -1404,6 +1404,7 @@ private:
     /// from here, not from the mob's or the party's combat state, so the count
     /// starts when this follower actually joined the fight).
     uint32 _assistTargetSinceMs = 0;
+    uint32 _gatheredFailMs = 0;             // the held target of a chained gather fails `BotAssistRules::GatheredOf` since then (0: it passes)
     /// When this bot tank last tried to place Skull (at most once per 2 s).
     uint32 _tankMarkTryMs = 0;
     /// When this tank last ran the encounter mark step (at most once per second).

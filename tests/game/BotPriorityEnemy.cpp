@@ -82,6 +82,15 @@ TEST_CASE("Priority enemy: the fewest dealers that close a gap", "[botpriority]"
     REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 1000.0).size() == 3);
 }
 
+TEST_CASE("Priority enemy: a caster's guard is given farther out than it is taken back", "[botpriority]")
+{
+    REQUIRE(NeedsOwnGuard(9.0f, false));
+    REQUIRE(!NeedsOwnGuard(6.0f, false));
+    // The stack shifts by a step: the guard stays.
+    REQUIRE(NeedsOwnGuard(6.0f, true));
+    REQUIRE(!NeedsOwnGuard(4.0f, true));
+}
+
 TEST_CASE("Priority enemy: who is sent to a kill-first creature", "[botpriority]")
 {
     using BotPriorityEnemy::Send;

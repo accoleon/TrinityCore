@@ -1299,6 +1299,7 @@ void BotAI::StopPartyAssist(char const* why)
     // The next enemy is a new fight: the wait-for-attack window runs again from
     // the tick it is picked, and the last ceiling decision says nothing about it.
     _assistTargetSinceMs = 0;
+    _gatheredFailMs = 0;
     _assistThreatHold = false;
     _assistHoldLogMs = 0;
 }
@@ -1479,36 +1480,33 @@ void BotAI::UpdateChainGatherAssist()
     // At the stand (`PullGatherPhase` 2) and during the draw a melee member waits for the creatures still running to the puller: a
     // chase out to one spends its gap closers and area strikes away from the pack.
     bool const closing = posture == CombatPosture::Melee && (drawing || sBotDungeonMgr->PullGatherPhase(me) == 2);
-    auto const usable = [&](Unit* unit) -> bool
+    auto const gathered = [&](Unit* unit)
     {
+        BotAssistRules::GatheredView view;
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
-        if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !me->IsValidAttackTarget(creature)
-            || CarriesNoDamageMark(creature) || IsSetAside(creature->GetGUID()))
-            return false;
-        if (drawing)
+        view.Attackable = creature && creature->IsAlive() && !creature->IsControlledByPlayer() && me->IsValidAttackTarget(creature)
+            && !CarriesNoDamageMark(creature) && !IsSetAside(creature->GetGUID());
+        if (!view.Attackable)
+            return BotAssistRules::GatheredOf(view);
+        Player* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
+        bool const attacksTank = attacked && sBotLfgMgr->IsPartyTank(attacked);
+        view.Drawn = !drawing;
+        if (drawing && attacked)
         {
-            Player* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
-            if (!attacked)
-                return false;
-            bool const attacksTank = sBotLfgMgr->IsPartyTank(attacked);
             float const threat = attacksTank && creature->CanHaveThreatList() ? creature->GetThreatManager().GetThreat(attacked) : 0.0f;
-            if (!BotStandOpener::StrikesWhileDrawn(healer, attacksTank, 100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1))))
-                return false;
+            view.Drawn = BotStandOpener::StrikesWhileDrawn(healer, attacksTank, 100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1)));
         }
-        if (closing && !me->IsWithinMeleeRange(creature))
-        {
-            Player const* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
-            if (attacked && BotStandOpener::WaitsForCreature(sBotLfgMgr->IsPartyTank(attacked), creature->isMoving(),
-                creature->GetExactDist2d(attacked) - creature->GetCombatReach(), ChainStackLeaveYards))
-                return false;
-        }
-        if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) && !BotPullChainOrders::FightReach(me, creature)
-                                            : me->GetDistance(creature) > reach)
-            return false;
-        if (!me->IsWithinLOSInMap(creature))
-            return false;
-        return sBotDungeonMgr->OpenAllowed(me, creature, "chain_assist");
+        bool const inMelee = posture == CombatPosture::Melee && me->IsWithinMeleeRange(creature);
+        view.Waited = closing && !inMelee && attacked && BotStandOpener::WaitsForCreature(attacksTank, creature->isMoving(),
+            creature->GetExactDist2d(attacked) - creature->GetCombatReach(), ChainStackLeaveYards);
+        if (!view.Drawn || view.Waited)
+            return BotAssistRules::GatheredOf(view);
+        view.InReach = posture == CombatPosture::Melee ? inMelee || BotPullChainOrders::FightReach(me, creature) : me->GetDistance(creature) <= reach;
+        view.InSight = view.InReach && me->IsWithinLOSInMap(creature);
+        view.MayOpen = view.InSight && sBotDungeonMgr->OpenAllowed(me, creature, "chain_assist");
+        return BotAssistRules::GatheredOf(view);
     };
+    auto const usable = [&](Unit* unit) { return BotAssistRules::TakesGathered(gathered(unit)); };
 
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     // The controller's order on a kill-first creature takes the member to it: such a creature neither walks nor strikes, so none of the
@@ -1531,11 +1529,22 @@ void BotAI::UpdateChainGatherAssist()
             .Str("target", target->GetName()).UInt("entry", target->GetEntry())
             .Str("reason", Trinity::StringFormat("the controller's focus order {}", _targetOrder.Id)).Emit();
     }
-    if (target && !ordered && !usable(target))
+    if (target && !ordered)
     {
-        StopPartyAssist("it is out of the reach of the chained pull's wait point");
-        target = nullptr;
+        BotAssistRules::Gathered const state = gathered(target);
+        uint32 const now = getMSTime();
+        if (BotAssistRules::TakesGathered(state))
+            _gatheredFailMs = 0;
+        else if (!_gatheredFailMs)
+            _gatheredFailMs = now ? now : 1;
+        if (!BotAssistRules::KeepsGathered(state, _gatheredFailMs ? getMSTimeDiff(_gatheredFailMs, now) : 0))
+        {
+            StopPartyAssist(Trinity::StringFormat("it is out of the reach of the chained pull's wait point ({})", BotAssistRules::GatheredText(state)).c_str());
+            target = nullptr;
+        }
     }
+    else
+        _gatheredFailMs = 0;
     if (Unit* const stacked = ordered ? nullptr : ChainStackSwitch(target, usable))
     {
         StopPartyAssist(Trinity::StringFormat("it stands outside the stack on the tank; '{}' (entry {}) is in it",

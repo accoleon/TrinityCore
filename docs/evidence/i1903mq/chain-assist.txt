@@ -1,0 +1,77 @@
+mj.sqlite:3 drops 1139 within 0.5 s of the attack 523 taken again within 0.5 s 504 left 635
+ky.sqlite:5 drops 1111 within 0.5 s of the attack 421 taken again within 0.5 s 304 left 807
+kp.sqlite:3,4,5,6,7 drops 1797 within 0.5 s of the attack 657 taken again within 0.5 s 425 left 1372
+attacks by reason [("the controller's focus order", 2301), ('chain_gather', 1258), ('it is in melee reach at the ga', 760), ('held_spot', 702), ('chain_most_health', 559), ("it carries the party's Skull m", 515), ("the anchor's victim", 489), ('pack_most_health', 231), ('it is hitting the tank but sli', 204), ('it summons kill-first creature', 196), ("the controller's escort order", 173), ('it is attacking the tank itsel', 118)]
+drops 1139 by spec [(71, 277), (261, 181), (260, 156), (103, 155), (262, 140), (65, 109), (0, 85), (264, 36)]
+chain_gather 859 held med 0.38 <0.1 283 <0.5 474 <2 694
+the anchor's victim 60 held med 3.07 <0.1 1 <0.5 1 <2 6
+the controller's focus order 69 held med 5.48 <0.1 3 <0.5 10 <2 14
+it carries the party's Skull 52 held med 0.12 <0.1 21 <0.5 31 <2 36
+the controller's escort orde 28 held med 3.08 <0.1 0 <0.5 2 <2 9
+held_spot 18 held med 3.97 <0.1 0 <0.5 1 <2 4
+chain_most_health 30 held med 11.89 <0.1 0 <0.5 1 <2 2
+ground_ring 1 held med 0.15 <0.1 0 <0.5 1 <2 1
+it is attacking the anchor 4 held med 5.71 <0.1 0 <0.5 0 <2 0
+a party member's victim 6 held med 7.14 <0.1 0 <0.5 0 <2 1
+pack_most_health 6 held med 11.57 <0.1 0 <0.5 0 <2 0
+the controller's guard order 6 held med 3.02 <0.1 1 <0.5 2 <2 2
+402 ('same entry', '<=200ms', 'chain_gather')
+301 ('another', '<=200ms', 'chain_gather')
+129 ('another', 'later', 'chain_gather')
+112 ('same entry', 'later', 'chain_gather')
+95 ('same entry', '<=1s', 'chain_gather')
+35 ('another', '<=1s', 'chain_gather')
+15 ('another', 'later', 'chain_most_health')
+10 ('another', 'later', "the controller's focus order")
+8 ('another', 'later', "the anchor's victim")
+4 ('another', 'later', "the controller's escort orde")
+3 ('another', 'later', "the controller's guard order")
+3 ('same entry', 'later', "the controller's guard order")
+attacks by reason [("the controller's focus order", 3845), ('it is in melee reach at the ga', 1881), ('chain_gather', 1304), ('chain_most_health', 848), ("it carries the party's Skull m", 582), ("the anchor's victim", 552), ('it summons kill-first creature', 534), ("the controller's escort order", 342), ('it is hitting the tank but sli', 252), ("the controller's guard order", 196), ("a party member's victim", 162), ('it is a kill-first creature be', 154)]
+drops 1111 by spec [(71, 277), (260, 260), (103, 247), (264, 205), (0, 109), (65, 5), (261, 4), (262, 4)]
+chain_gather 421 held med 0.56 <0.1 115 <0.5 201 <2 325
+the controller's focus order 299 held med 5.15 <0.1 28 <0.5 54 <2 88
+it carries the party's Skull 128 held med 0.10 <0.1 54 <0.5 111 <2 118
+the controller's escort orde 97 held med 1.03 <0.1 28 <0.5 30 <2 56
+the anchor's victim 71 held med 5.18 <0.1 0 <0.5 0 <2 5
+chain_most_health 80 held med 6.32 <0.1 9 <0.5 25 <2 25
+pack_most_health 5 held med 14.41 <0.1 0 <0.5 0 <2 0
+it is attacking the anchor 2 held med 3.02 <0.1 0 <0.5 0 <2 1
+a party member's victim 5 held med 8.11 <0.1 0 <0.5 0 <2 1
+the controller's guard order 3 held med 15.91 <0.1 0 <0.5 0 <2 0
+315 ('another', 'later', 'chain_gather')
+187 ('same entry', 'later', 'chain_gather')
+163 ('another', '<=200ms', 'chain_gather')
+122 ('same entry', '<=200ms', 'chain_gather')
+53 ('same entry', '<=1s', 'chain_gather')
+51 ('same entry', '<=1s', "it carries the party's Skull")
+49 ('another', '<=1s', 'chain_gather')
+27 ('same entry', '<=200ms', "the controller's escort orde")
+25 ('another', 'later', "the controller's escort orde")
+18 ('same entry', '<=1s', 'chain_most_health')
+16 ('another', 'later', "the controller's focus order")
+14 ('same entry', '<=1s', "the controller's focus order")
+attacks by reason [("the controller's focus order", 6818), ('it is in melee reach at the ga', 2621), ('chain_gather', 2123), ('it summons kill-first creature', 1529), ("it carries the party's Skull m", 1434), ("the controller's escort order", 724), ("the anchor's victim", 559), ('chain_most_health', 531), ("a party member's victim", 439), ('it is a kill-first creature be', 434), ('it is hitting the tank but sli', 384), ("the controller's guard order", 363)]
+drops 1797 by spec [(71, 448), (103, 359), (260, 350), (0, 345), (264, 295)]
+the controller's escort orde 319 held med 0.00 <0.1 204 <0.5 205 <2 244
+chain_gather 684 held med 0.90 <0.1 139 <0.5 284 <2 467
+the controller's focus order 546 held med 5.14 <0.1 24 <0.5 59 <2 161
+it carries the party's Skull 142 held med 0.10 <0.1 65 <0.5 103 <2 112
+the anchor's victim 56 held med 4.26 <0.1 0 <0.5 2 <2 9
+chain_most_health 36 held med 5.49 <0.1 0 <0.5 3 <2 11
+a party member's victim 7 held med 3.47 <0.1 0 <0.5 0 <2 2
+the controller's guard order 5 held med 2.96 <0.1 0 <0.5 1 <2 2
+it is attacking the anchor 1 held med 2.26 <0.1 0 <0.5 0 <2 0
+pack_most_health 1 held med 7.16 <0.1 0 <0.5 0 <2 0
+428 ('another', 'later', 'chain_gather')
+379 ('another', '<=200ms', 'chain_gather')
+210 ('same entry', 'later', 'chain_gather')
+195 ('same entry', '<=200ms', "the controller's escort orde")
+106 ('same entry', '<=200ms', 'chain_gather')
+96 ('another', 'later', "the controller's focus order")
+90 ('another', '<=1s', 'chain_gather')
+69 ('same entry', 'later', "the controller's focus order")
+64 ('another', 'later', "the controller's escort orde")
+50 ('same entry', '<=1s', 'chain_gather')
+21 ('another', 'later', 'chain_most_health')
+19 ('another', '<=1s', "the controller's escort orde")

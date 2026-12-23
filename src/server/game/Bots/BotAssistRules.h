@@ -98,6 +98,55 @@ namespace BotAssistRules
         return view.Fought || (view.Ordered && TakesOrdered(view.Fought, view.MayOpen)) || (view.Tank && view.Threatened);
     }
 
+    /// A creature of the pack a puller still gathers, as a member that waits for it reads it. Its pick and its drop read the same view.
+    struct GatheredView
+    {
+        bool Attackable = false;        // alive, an enemy, without a no-damage mark, not set aside
+        bool Drawn = false;             // the puller has struck it, or it attacks another member; outside the draw always
+        bool Waited = false;            // it runs to the puller: a melee member lets it come
+        bool InReach = false;           // the member's strikes reach it, or it stands in the wait point's fight
+        bool InSight = false;
+        bool MayOpen = false;           // the member may open on it (`BotDungeonMgr::OpenAllowed`)
+    };
+
+    enum class Gathered : uint8 { Strike, NotAttackable, NotDrawn, Waited, OutOfReach, OutOfSight, NotOpen };
+
+    constexpr Gathered GatheredOf(GatheredView const& view)
+    {
+        return !view.Attackable ? Gathered::NotAttackable : !view.Drawn ? Gathered::NotDrawn : view.Waited ? Gathered::Waited
+            : !view.InReach ? Gathered::OutOfReach : !view.InSight ? Gathered::OutOfSight : !view.MayOpen ? Gathered::NotOpen : Gathered::Strike;
+    }
+
+    constexpr char const* GatheredText(Gathered state)
+    {
+        switch (state)
+        {
+            case Gathered::Strike: return "strike";
+            case Gathered::NotAttackable: return "not attackable";
+            case Gathered::NotDrawn: return "not drawn yet";
+            case Gathered::Waited: return "it runs to the puller";
+            case Gathered::OutOfReach: return "out of reach";
+            case Gathered::OutOfSight: return "out of sight";
+            case Gathered::NotOpen: return "not open";
+        }
+        return "";
+    }
+
+    /// A pack on the move passes the edges of reach, sight and draw from tick to tick: a member keeps the creature it strikes until the
+    /// test its pick passed has failed this long without a break.
+    inline constexpr uint32 GATHERED_KEEP_MS = 500;
+
+    constexpr bool TakesGathered(Gathered state)
+    {
+        return state == Gathered::Strike;
+    }
+
+    ///  failedMs: since the test last passed.
+    constexpr bool KeepsGathered(Gathered state, uint32 failedMs)
+    {
+        return TakesGathered(state) || (state != Gathered::NotAttackable && failedMs < GATHERED_KEEP_MS);
+    }
+
     /// How long a target the member cannot strike stays out of its picks.
     inline constexpr uint32 SET_ASIDE_MS = 2000;
 

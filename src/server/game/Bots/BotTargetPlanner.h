@@ -58,7 +58,7 @@
 /// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
 /// whose repeated cast takes health is left to the area damage for one finished cast: it gets as many dealers as that damage is
 /// short of having it dead before the second one (`Enemy::SecondCastSec`), from its summon on and before any guard is given, those that
-/// turn to it first in the references before the others (`Dealer::TurnsLast`), and one returns once the rest have it dead in time without it. The same holds while the
+/// turn to it first in the references before the others (`Dealer::TurnsLast`). A dealer sent to one strikes it until it is dead or out of its reach. The same holds while the
 /// priority enemy is what summons those creatures, and then also for one away from the stack that is worth a dealer's own walk.
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one

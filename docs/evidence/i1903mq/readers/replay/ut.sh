@@ -1,0 +1,2 @@
+#!/bin/bash
+B=/src/src/server/game/Bots; ./run.sh ut.bin /w/catch2 -ffunction-sections -fdata-sections -Wl,--gc-sections tmain.cpp /src/tests/game/BotTargetOrders.cpp /src/tests/game/BotPriorityEnemy.cpp /src/tests/game/BotAssistRules.cpp /src/tests/game/BotStandOpener.cpp $B/BotTargetPlanner.cpp $B/BotOutputModel.cpp stub.cpp $B/BotOrderBoard.cpp; docker run --rm -v $PWD:/w:ro trinitycore/circle-ci:debian-13-builder-mold /w/ut.bin 2>&1 | tee ut.txt | rg -v "^ok"
