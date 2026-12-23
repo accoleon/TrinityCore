@@ -2172,6 +2172,8 @@ bool BotQuestMgr::TickStepGates(QuestTick& tick)
     // the guides are zone-wide (one 10..30 band for all of Duskwood), so a
     // per-step answer is the only place the *fight* can be judged before it
     // happens.
+    if (objectiveLeg && MechanicSkipAbsentFriendly(bot, state, step))
+        return true;
     if (objectiveLeg && RefuseTargetAboveBot(bot, state, step))
         return true;
     return false;

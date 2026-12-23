@@ -2627,6 +2627,10 @@ private:
     /// walk path reaches it. An objective row credits them all, a talk or use row only when its own objective is one of
     /// them, a turn-in row when they are all the quest has left open. True when it credited one (the caller returns).
     bool MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step);
+    /// A kill row whose own objective names a creature no one fights (friendly to the bot, or a flight master) that spawns nowhere near the row's point: the
+    /// row's point is where the mechanic the creature stands for ends (a flight it offers), and arriving there credits it.
+    /// True when it credited (the caller returns).
+    bool MechanicSkipAbsentFriendly(Player* bot, State& state, BotGuideStep const& step);
     /// A talk or use row whose own objective nothing credits: walks to the row's point, and there credits it through
     /// MechanicSkipObjectives. True when it walked or credited.
     bool MechanicSkipRowObjective(Player* bot, State& state, BotGuideStep const& step);

@@ -4912,8 +4912,22 @@ bool BotQuestMgr::HearthForNoRoute(Player* bot, State& state, WorldLocation cons
 BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
 {
     BotGuideStep const* gstep = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
-    return sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
-        gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, gstep && RowNoTravel(bot, state, *gstep));
+    bool const noTravel = gstep && RowNoTravel(bot, state, *gstep);
+    BotRouterResult r = sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
+        gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, noTravel);
+    // The way back from a starter's spawn whose place the travel data has no exit from for this bot: one leg across the
+    // map, which a bot that can fly flies, as it came.
+    if (!r.Found && gstep && gstep->NoTravel && !noTravel && dest.GetMapId() == bot->GetMapId() && BotTravelMgr::CanFlyByTravel(bot))
+    {
+        BotRouterHop hop;
+        hop.Kind = "walk";
+        hop.Title = "walk";
+        hop.Src = { bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
+        hop.Dst = { dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ() };
+        r.Found = true;
+        r.Hops.assign(1, std::move(hop));
+    }
+    return r;
 }
 
 bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step)
@@ -4946,6 +4960,50 @@ bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideSte
                     return false;
         return true;
     }
+    return true;
+}
+
+bool BotQuestMgr::MechanicSkipAbsentFriendly(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate()
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || bot->IsInCombat() || BotTravelMgr::InAir(bot))
+        return false;
+    QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
+        return false;
+    uint32 const entry = uint32(own->ObjectID);
+
+    CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+    FactionTemplateEntry const* const theirs = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
+    FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
+    if (!mine || !theirs || (!mine->IsFriendlyTo(theirs) && !(info->npcflag & UNIT_NPC_FLAG_FLIGHTMASTER)))
+        return false;
+
+    // A creature within the search range of the point, or one something else credits, is the row's own target. A creature
+    // with no spawn at all is MechanicSkipObjectives' case.
+    std::vector<BotCreatureSpawnPoint> const& spawns = GetCreatureSpawnPoints(entry);
+    if (spawns.empty() || !GetKillCreditCreatures(entry).empty() || SaiCreditsCreature(entry)
+        || bot->FindNearestCreature(entry, BOT_NPC_SEARCH_RANGE))
+        return false;
+    for (BotCreatureSpawnPoint const& spawn : spawns)
+        if ((!step.HasMapId || spawn.Map == step.MapId) && std::hypot(spawn.X - step.WorldX, spawn.Y - step.WorldY) <= BOT_NPC_SEARCH_RANGE)
+            return false;
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        return false;
+
+    int32 const before = bot->GetQuestObjectiveData(*own);
+    for (int32 i = before; i < own->Amount; ++i)
+        bot->KilledMonsterCredit(entry);
+    int32 const after = bot->GetQuestObjectiveData(*own);
+    if (after <= before)
+        return false;
+    std::string const missing = "creature " + std::to_string(entry) + " is not one to fight and spawns away from the guide point, and nothing at the point credits it";
+    GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "absent_friendly").UInt("objective", own->ID)
+        .UInt("creature", entry).Int("from", before).Int("to", after).Int("required", own->Amount).Str("missing_credit", missing).Emit();
+    RecordProblem(bot, state, step.QuestId, PROBLEM_MECHANIC_SKIP, "objective " + std::to_string(own->ID)
+        + " credited by the controller at the guide point: " + missing);
     return true;
 }
 
