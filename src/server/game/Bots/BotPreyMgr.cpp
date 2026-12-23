@@ -87,7 +87,7 @@ namespace
     constexpr uint32 CLIENT_ARRIVAL_MS = 3 * IN_MILLISECONDS;
     constexpr uint32 CLIENT_LOADING_MAX_MS = 20 * IN_MILLISECONDS;
     constexpr uint32 REWARD_WINDOW_MS = 7 * IN_MILLISECONDS;
-    constexpr uint32 REWARD_TAKEN_MS = 10 * IN_MILLISECONDS;
+    constexpr uint32 REWARD_TAKEN_MS = 13 * IN_MILLISECONDS;      // Astalor's longest line at the turn-in lasts 10.7 s, and its talking head about 2 s more
 
     constexpr uint32 WORLD_QUEST_LOOK_MS = MINUTE * IN_MILLISECONDS;
     constexpr uint32 WORLD_QUEST_ENTER_MS = 30 * IN_MILLISECONDS;   // in or beside its area, the quest has started by then

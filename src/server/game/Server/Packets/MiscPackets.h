@@ -1068,6 +1068,16 @@ namespace WorldPackets
             CTROptionsBlock Current;
         };
 
+        class PlayerShowUiEventToast final : public ServerPacket
+        {
+        public:
+            explicit PlayerShowUiEventToast() : ServerPacket(SMSG_PLAYER_SHOW_UI_EVENT_TOAST, 4 + 4) { }
+
+            WorldPacket const* Write() override;
+
+            Item::UiEventToast Toast;
+        };
+
         class PerksProgramRequestPendingRewards final : public ClientPacket
         {
         public:

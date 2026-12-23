@@ -1,0 +1,55 @@
+What retail shows at the end of a Prey hunt. Videos: $RUNTIME_ROOT/evidence/i1378c/media/<id>.mp4, seconds of the video.
+
+BANNER "Prey Defeated" / "Total Time:" / "H Hours, M Minutes, S Seconds"
+  Shown when the quest is turned in, not at the kill; in the field and in the Sanctum alike:
+    video        kill   turn-in  banner  note
+    j-j-LsXBacY  511    516.5    517     Mordril (Nightmare), 12 min 26 s
+    oVfpIIINlA8  631    635.5    636.5   Jo'zolo (Hard), 10 min 8 s
+    M-Alxo0ArPI  624    628      635     Dengzag (Hard), 10 min 3 s; the Great Vault banner goes first, the client queues them
+    3LIM-fhoJLs  522    525.5    535     Ozwold (Nightmare), 8 min 22 s; Great Vault banner first
+    kKLay2-eT10  556    577      614     Vylenna (Nightmare); two Great Vault banners and a loading screen first
+    lvJ5lOd8h1w  549    589      590     Praetor Singularis (Hard), turned in in the Sanctum
+  The time runs from the accept to the turn-in (two videos without a cut):
+    M-Alxo0ArPI  accept 25.3  kill 624  turn-in 628    -> 599 to the kill, 603 to the turn-in; shown 603
+    oVfpIIINlA8  accept 27.5  kill 631  turn-in 635.5  -> 603 to the kill, 608 to the turn-in; shown 608
+  It is wall time: WPXRBw94VYk shows 7 h 9 min 20 s, Syn_wsGuUqw 4 h 4 min 57 s.
+  Client data: UIEventToast 341 "Prey Defeated", subtitle "Total Time:\n%49752e Hours, %49756e Minutes, %49754e Seconds"; WorldStateExpression
+  49752 = f(82, 308) / 3600, 49753 = f(82, 308) / 60, 49756 = 49753 % 60, 49754 = f(82, 308) % 60; 308 = PlayerDataElementCharacter.
+
+TALKING HEAD AT THE TURN-IN, about 0.5 s after "Complete Quest", with the banner; chat "Astalor Bloodsworn says: ...". One line per pair of targets
+(read in the videos beside the target's name; Normal, Hard and Nightmare alike), ConversationLine 84459 to 84490:
+  1,2 Sunbreaker, Emberlash    The brighter the blaze...            S-5c1mONeLg 332, vxPiVeuNlcI 360
+  3,4 Ozwold, L-N-0R           Metal is no match for magic.         3LIM-fhoJLs 527, 1X3JZE8pfcU 378
+  5,6 Mordril, Deliah          The sheer power...                   j-j-LsXBacY 517.5, 6A0j4IGm19w 252
+  7,8 Talasha, Hadim           Assassinating the assassin...        GAfe41IodQA 368, L4lpSMeYGXw 248, 9eCBxxHO5mU 344
+  9,10 Jo'zolo, Zadu           Oh, how they raged! What fun.        oVfpIIINlA8 637, bHbV5aruUwc 248, 33xSeNr9uNQ 272
+  11,12 Talon, Wing            Elemental? Arcane?...                1rtn7c0NJHM 592 (achievement "Prey: Sadistic Shamans" beside it; the target's name not read)
+  13,14 Swiftglade, Blazewing  A shame, but a necessity...          WPXRBw94VYk 152, 8lxLBZa5k8Q 372
+  15,16 Petyoll, Lamyne        A bountiful harvest indeed...        KKwH8SEK6i8 388, rOlZqn_Nbv8 481.5
+  17,18 Vureem, Luxia          Their zealotry was admirable...      bnh6Z2CYi7E 384, RNMjSlWIOFM 336
+  19,20 Singularis, Nebulor    Such energy!...                      lvJ5lOd8h1w 592, eAahQDECPDQ 468
+  21,22 Kaenius, Enigmalia     A drop in the ocean...               D2e_tQUf2Fk 480, lvgmZIY5mY4 417
+  23,24 Bloodshatter, Vylenna  You have ended their suffering...    kKLay2-eT10 577, FNDzflFClNk 468
+  25,26 Theldrin, Neydra       From their pathetic existence...     VZ9GGxhiNu0 296, tQ81aPizGNQ 268
+  27,28 Edgath, Liset          I would have expected no less...     Q1cZfXeFk6s 217.5, IKIC0psF6GU 56
+  29,30 Grothoz, Dengzag       Excellent! In a single blow...       BeLiO4O8hgk 272, M-Alxo0ArPI 629.5
+  31-34 Coiled Isle            no video; 95485 to 95488 by the order of the client's rows (estimate)
+
+ACCEPT: Astalor, beside the Hunt Table, says the pair's first line in a chat bubble (ConversationLine 84458 to 84489):
+  kKLay2-eT10 30-35 "This death knight has outlived their usefulness. Let us requisition their misery."
+  oVfpIIINlA8 31 (chat) "This creature can be rather... temperamental."
+  He stands on the floor of the table's room: M-Alxo0ArPI 25.8-26.8, kKLay2-eT10 29.
+
+REVEAL: talking head at the moment the crystal is full, 1 s before "The crystal burns in your Prey's direction"; stays 8 to 9 s
+(5H6z2kxjHN4 226-235, BoFIVNdc27o 261.5-270.5, qGhHpnZdqMs 276.5-285). One of five lines, not tied to target or zone:
+  292986 Ah, the scurrying rat... 5H6z2kxjHN4 227    292987 My magic reveals... qGhHpnZdqMs 276.5    292989 Oh, how close... BoFIVNdc27o 261.5
+  292990 One misstep was all it took... 3LIM-fhoJLs 390.5    292991 I will enjoy scrying this one... tQ81aPizGNQ 220.5
+
+KILL: Astalor says nothing; the target's own last words are in creature_text already.
+
+SEEN, NOT PART OF THIS CHANGE
+  - Accept: banner UIEventToast "Prey: <target>" (M-Alxo0ArPI 25.8-32, 3LIM-fhoJLs 24-34), one row per target, "Travel to <zone> to begin the hunt".
+  - Reveal: UIEventToast 327 "The crystal burns in your Prey's direction".
+  - Prey world quests: 294974/294975 (RNMjSlWIOFM 25 Endurance Hunter, InHOXBYqbxs 65), 294976/294977 (0snHo8XXpns 37 and 124, Apex Predator),
+    294978/294979 (tQ81aPizGNQ 52, Y6z4ldMTKbQ 70, Concealed Threat): Astalor's heads at the start and the end, ConversationLine 83940 to 83945.
+  - 293336 "Oh, I won't let you be killed that quickly." (tQ81aPizGNQ 67); 293334 and 293335 are its neighbours. Trigger not established.

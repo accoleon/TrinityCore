@@ -875,6 +875,13 @@ WorldPacket const* SetCtrOptions::Write()
     return &_worldPacket;
 }
 
+WorldPacket const* PlayerShowUiEventToast::Write()
+{
+    _worldPacket << Toast;
+
+    return &_worldPacket;
+}
+
 void ChromieTimeSelectExpansion::Read()
 {
     _worldPacket >> Vendor;

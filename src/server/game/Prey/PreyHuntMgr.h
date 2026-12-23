@@ -83,6 +83,15 @@ enum class ObjectType : uint8
     Target              // creature: kill it
 };
 
+// When Astalor speaks to the hunter
+enum class LineEvent : uint8
+{
+    Accepted    = 0,
+    Revealed    = 1,
+    TurnedIn    = 2,
+    Max
+};
+
 struct HuntZone
 {
     uint8 Zone = 0;
@@ -245,6 +254,11 @@ private:
     void Schedule(Player* player, std::shared_ptr<Hunt> const& hunt) const;
     void RemoveObjects(Player* player, Hunt& hunt) const;
 
+    // Starts one of the event's conversations for the hunter alone
+    void SayLine(Player* player, Prey::HuntTarget const& target, Prey::LineEvent event) const;
+    // The banner "Prey Defeated" with the time since the hunt was accepted
+    void ShowDefeatedBanner(Player* player, time_t acceptTime) const;
+
     void AddProgress(Player* player, Hunt& hunt, Prey::Activity activity);
     void SetProgress(Player* player, Hunt& hunt, uint32 progress, std::string_view cause);
     void Reveal(Player* player, Hunt& hunt);
@@ -268,6 +282,13 @@ private:
     std::vector<Prey::HuntTarget> _targets;
     std::unordered_map<uint8, Prey::HuntValues> _values;
     std::unordered_set<uint32> _questIds;
+    struct Line
+    {
+        uint8 TargetIndex = 0;      // 0: every target
+        Prey::LineEvent Event = Prey::LineEvent::Accepted;
+        uint32 ConversationId = 0;
+    };
+    std::vector<Line> _lines;
 
     mutable std::shared_mutex _huntsLock;
     std::unordered_map<ObjectGuid, std::shared_ptr<Hunt>> _hunts;

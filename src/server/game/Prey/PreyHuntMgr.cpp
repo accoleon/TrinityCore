@@ -19,6 +19,9 @@
 #include "PreyHuntMgr.h"
 #include "AdventureMapPackets.h"
 #include "ChatPackets.h"
+#include "Containers.h"
+#include "Conversation.h"
+#include "ConversationDataStore.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "ConditionMgr.h"
@@ -29,6 +32,8 @@
 #include "GossipDef.h"
 #include "Log.h"
 #include "Map.h"
+#include "MapUtils.h"
+#include "MiscPackets.h"
 #include "NPCPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -60,6 +65,7 @@ enum PreyDataElements : uint32
     ELEMENT_PROGRESS        = 143,
     ELEMENT_STAGE           = 144,
     ELEMENT_ACCOUNT_UNLOCKED_DIFFICULTY = 188,
+    ELEMENT_TOTAL_SECONDS   = 308,  // read by the banner's WorldStateExpressions 49752, 49754 and 49756
     ELEMENT_MAX_PROGRESS    = 462
 };
 
@@ -117,6 +123,7 @@ constexpr int32 SANCTUM_PORTAL_JOURNEY_RANK = 1;    // RenownRewards.db2 1882, "
 constexpr uint32 ITEM_DISARMED_TRAP = 255825;
 constexpr uint32 CURRENCY_REMNANT_OF_ANGUISH = 3392;
 constexpr uint32 PHASE_PREY_PERSONAL = 27237;
+constexpr int32 UI_EVENT_TOAST_PREY_DEFEATED = 341;
 constexpr int32 GOSSIP_NPC_OPTION_HUNT_TABLE = 59105;
 
 // The Hunt Table's offers: one world state per target, whose value names the zone and the difficulty.
@@ -139,6 +146,7 @@ constexpr Milliseconds OBJECT_DURATION = 10min;
 constexpr Milliseconds TARGET_DELAY = 3s;
 constexpr Milliseconds SANCTUM_PORTAL_DELAY = 3s;   // read off retail videos: 2.3 s and 3.5 s after the kill
 constexpr Milliseconds SANCTUM_PORTAL_RETRY = 1s;
+constexpr Milliseconds DEFEATED_BANNER_DELAY = 500ms;  // the total time reaches the client first; videos show the banner within 1 s
 constexpr float HUNT_TABLE_RANGE = 10.0f;
 constexpr float OBJECT_LOSE_DISTANCE = 200.0f;
 constexpr float CRYSTAL_SPAWN_DISTANCE = 120.0f;
@@ -228,6 +236,7 @@ struct PreyHuntMgr::Hunt
     HuntTarget const* Target = nullptr;
     std::vector<HuntObject> Objects;
     GuidUnorderedSet OpenedChests;
+    time_t AcceptTime = 0;
     TimePoint NextObject = TimePoint::min();
     TimePoint NextAmbushRoll = TimePoint::min();
     TimePoint AmbushEnd = TimePoint::min();
@@ -308,6 +317,7 @@ void PreyHuntMgr::LoadFromDB()
     _targets.clear();
     _values.clear();
     _questIds.clear();
+    _lines.clear();
 
     if (QueryResult result = WorldDatabase.Query("SELECT Zone, MapID, AreaID, KillAnguishChance FROM prey_hunt_zone"))
     {
@@ -392,7 +402,23 @@ void PreyHuntMgr::LoadFromDB()
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("server.loading", ">> Loaded {} Prey hunt targets in {} ms", _targets.size(), GetMSTimeDiffToNow(oldMSTime));
+    if (QueryResult result = WorldDatabase.Query("SELECT TargetIndex, Event, ConversationID FROM prey_hunt_line"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            Line const line{ .TargetIndex = fields[0].GetUInt8(), .Event = LineEvent(fields[1].GetUInt8()), .ConversationId = fields[2].GetUInt32() };
+            if (line.TargetIndex > LAST_TARGET || line.Event >= LineEvent::Max || !sConversationDataStore->GetConversationTemplate(line.ConversationId))
+            {
+                TC_LOG_ERROR("sql.sql", "Table `prey_hunt_line` has target {} event {} with an unknown target index, event or conversation {}, skipped",
+                    line.TargetIndex, uint32(line.Event), line.ConversationId);
+                continue;
+            }
+            _lines.push_back(line);
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} Prey hunt targets and {} lines in {} ms", _targets.size(), _lines.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
 int32 PreyHuntMgr::GetOfferWorldState(HuntTarget const& target)
@@ -680,7 +706,14 @@ void PreyHuntMgr::OnQuestStatusChange(Player* player, uint32 questId)
         return;
 
     bool const rewarded = player->IsQuestRewarded(questId) || !player->SatisfyQuestWeek(sObjectMgr->GetQuestTemplate(questId), false);
+    std::shared_ptr<Hunt> const hunt = GetHunt(player);
     ResetHunt(player);
+    if (rewarded)
+    {
+        SayLine(player, *active, LineEvent::TurnedIn);
+        if (hunt && hunt->AcceptTime)
+            ShowDefeatedBanner(player, hunt->AcceptTime);
+    }
 
     TC_LOG_INFO("server.prey", "Prey hunt: {} {} quest {}, the hunt's state is reset", player->GetName(), rewarded ? "turned in" : "dropped", questId);
 }
@@ -905,6 +938,7 @@ void PreyHuntMgr::StartHunt(Player* player, HuntTarget const& target)
     TC_LOG_INFO("server.prey", "Prey hunt: {} accepted quest {} (target {}, zone {}, difficulty {}), progress 0/{}", player->GetName(), target.QuestId,
         target.TargetIndex, target.Zone, uint32(target.Difficulty), GetValues(target).MaxProgress);
     ResumeHunt(player);
+    SayLine(player, target, LineEvent::Accepted);
 
     if (GetSoulAura(player, target))
         if (std::shared_ptr<Hunt> hunt = GetHunt(player))
@@ -915,6 +949,9 @@ void PreyHuntMgr::ResumeHunt(Player* player)
 {
     std::shared_ptr<Hunt> hunt = std::make_shared<Hunt>();
     hunt->Target = GetActiveTarget(player);
+    if (hunt->Target)
+        if (QuestStatusData const* status = Trinity::Containers::MapGetValuePtr(player->getQuestStatusMap(), hunt->Target->QuestId))
+            hunt->AcceptTime = status->AcceptTime;
     {
         std::unique_lock lock(_huntsLock);
         if (auto opened = _openedChests.extract(player->GetGUID()))
@@ -967,6 +1004,34 @@ void PreyHuntMgr::RemoveObjects(Player* player, Hunt& hunt) const
     hunt.Objects.clear();
 }
 
+void PreyHuntMgr::SayLine(Player* player, HuntTarget const& target, LineEvent event) const
+{
+    std::vector<uint32> conversations;
+    for (Line const& line : _lines)
+        if (line.Event == event && (!line.TargetIndex || line.TargetIndex == target.TargetIndex))
+            conversations.push_back(line.ConversationId);
+
+    if (conversations.empty() || !player->IsInWorld())
+        return;
+
+    uint32 const conversationId = Trinity::Containers::SelectRandomContainerElement(conversations);
+    if (Conversation::CreateConversation(conversationId, player, player->GetPosition(), player->GetGUID()))
+        TC_LOG_INFO("server.prey", "Prey hunt: Astalor speaks to {} (event {}, conversation {})", player->GetName(), uint32(event), conversationId);
+}
+
+void PreyHuntMgr::ShowDefeatedBanner(Player* player, time_t acceptTime) const
+{
+    uint32 const seconds = uint32(std::max<time_t>(GameTime::GetGameTime() - acceptTime, 0));
+    SetElement(player, ELEMENT_TOTAL_SECONDS, seconds);
+    player->m_Events.AddEventAtOffset([player, seconds]
+    {
+        WorldPackets::Misc::PlayerShowUiEventToast toast;
+        toast.Toast.UiEventToastID = UI_EVENT_TOAST_PREY_DEFEATED;
+        player->SendDirectMessage(toast.Write());
+        TC_LOG_INFO("server.prey", "Prey hunt: {} sees the banner of its defeated prey, total time {} s", player->GetName(), seconds);
+    }, DEFEATED_BANNER_DELAY);
+}
+
 void PreyHuntMgr::AddProgress(Player* player, Hunt& hunt, Activity activity)
 {
     if (GetElement(player, ELEMENT_STAGE) != uint32(Stage::Hunting))
@@ -994,6 +1059,7 @@ void PreyHuntMgr::Reveal(Player* player, Hunt& hunt)
     hunt.AmbusherFlees = false;
     player->RemoveAurasDueToSpell(SPELL_ACTIVE_AMBUSH);
     player->CastSpell(player, SPELL_HUNT_YOUR_PREY_CREDIT, true);
+    SayLine(player, *hunt.Target, LineEvent::Revealed);
 
     WorldPackets::Chat::Chat message;
     message.Initialize(CHAT_MSG_RAID_BOSS_WHISPER, LANG_UNIVERSAL, player, player, "The crystal burns in your Prey's direction\nOpen map to view location");
