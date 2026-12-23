@@ -203,6 +203,20 @@ namespace BotPaceRules
     /// the creature is (\a attacks), and a rider attacks nothing before it is on foot.
     constexpr bool RidesToPoint(bool rides, bool attacks) { return rides && !attacks; }
 
+    /// Whether a member beside the tank may ride after it: not on an errand of its own (\a errand), and during a gather (\a gathers), when
+    /// the members keep behind the tank on purpose, only one that rides already or comes back from an errand (\a cameBack).
+    constexpr bool CatchUpRides(bool errand, bool gathers, bool rides, bool cameBack)
+    {
+        return !errand && (!gathers || rides || cameBack);
+    }
+
+    /// The yards of a way of \a yd a member goes on foot: the last ones to the fight when a ride of the others pays (\a mayRide: it can
+    /// summon its mount), else all of them.
+    constexpr float FootYd(bool mayRide, float yd, float runYdS, float rideYdS)
+    {
+        return mayRide && RideSavesSec(yd - FOOT_FIGHT_YD, runYdS, rideYdS) >= RIDE_MIN_SAVE_SEC ? FOOT_FIGHT_YD : yd;
+    }
+
     /// The seconds of a way back of \a yd, \a rideYd of them where a mount carries the member: ridden when that is faster.
     constexpr float WayBackSec(float yd, float rideYd, float runYdS, float rideYdS)
     {

@@ -233,6 +233,19 @@ namespace BotShelterPlan
         return yd + std::hypot(out.first - a.first, out.second - a.second);
     }
 
+    /// What the seek changes in the gather of a puller that has creatures on it. The members wait in the shelter: a puller that draws on, or
+    /// closes its pack elsewhere, stands in the hazard alone, out of the healer's sight. While it walks (\a stands false) it leaves the
+    /// creatures not drawn yet and brings the others to its shelter spot, unless its stand is there already (\a standYd from the stand to the
+    /// spot); at a stand off the spot (\a spotYd from it) the gather ends, and the fight moves into the shelter.
+    enum class GatherSeek : uint8 { GoesOn, ToShelter, Ends };
+    constexpr float GATHER_SPOT_YD = 3.0f;
+    constexpr GatherSeek SeekInGather(bool stands, float spotYd, float standYd)
+    {
+        if (stands)
+            return spotYd > GATHER_SPOT_YD ? GatherSeek::Ends : GatherSeek::GoesOn;
+        return standYd > GATHER_SPOT_YD ? GatherSeek::ToShelter : GatherSeek::GoesOn;
+    }
+
     /// Whether the tank on its way out of the hazard's reach goes on when the others seek shelter: \a outMs of the way are left and end
     /// \a WALK_OUT_SPARE_MS before the hazard (\a untilHazardMs).
     constexpr uint32 WALK_OUT_SPARE_MS = 1000;

@@ -1159,6 +1159,20 @@ bool BotShelterOrders::TankSpot(Player* tank, float& x, float& y, float& z)
     return order && GoalOf(order->Shelter, x, y, z);
 }
 
+bool BotShelterOrders::GatherSpot(Player* tank, Position& spot)
+{
+    PartyRef const party(tank);
+    BotShelterState state;
+    if (!party.Seeks(tank) || !ReadState(tank->GetMap(), party.RunOf(), state))
+        return false;
+    Order const* const order = party.OrderOf(tank->GetGUID());
+    if (!order || order->Shelter.Wait || !order->Shelter.HasSpot || std::size_t(order->Shelter.Index) >= state.shelters.size()
+        || !state.shelters[order->Shelter.Index].Opener.IsEmpty())
+        return false;
+    spot.Relocate(order->Shelter.X, order->Shelter.Y, order->Shelter.Z);
+    return true;
+}
+
 bool BotShelterOrders::MemberSpot(Player* member, Unit* target, float& x, float& y, float& z)
 {
     if (!member || !member->IsAlive())

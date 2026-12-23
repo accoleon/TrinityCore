@@ -234,3 +234,26 @@ TEST_CASE("BotPaceRules: the way back of a member that released", "[bots][pace][
     // A short stretch is walked.
     REQUIRE(std::fabs(WayBackSec(100.0f, 80.0f, 7.0f, 14.0f) - 100.0f / 7.0f) < 0.01f);
 }
+
+TEST_CASE("BotPaceRules: who rides after the tank during a gather", "[bots][pace][ride]")
+{
+    // Between pulls every member may, one on an errand of its own never.
+    REQUIRE(CatchUpRides(false, false, false, false));
+    REQUIRE_FALSE(CatchUpRides(true, false, false, true));
+    // During a gather the members keep behind the tank on foot; a ride that has begun goes on.
+    REQUIRE_FALSE(CatchUpRides(false, true, false, false));
+    REQUIRE(CatchUpRides(false, true, true, false));
+    // The one that comes back from a boon or a gate's spawn has the whole way before it.
+    REQUIRE(CatchUpRides(false, true, false, true));
+    REQUIRE_FALSE(CatchUpRides(true, true, false, true));
+}
+
+TEST_CASE("BotPaceRules: the part of a way that is walked", "[bots][pace][ride]")
+{
+    // 150 yd: ridden up to the fight's reach.
+    REQUIRE(FootYd(true, 150.0f, 8.0f, 14.0f) == FOOT_FIGHT_YD);
+    // No mount can be summoned, or the ride would save too little.
+    REQUIRE(FootYd(false, 150.0f, 8.0f, 14.0f) == 150.0f);
+    REQUIRE(FootYd(true, 80.0f, 8.0f, 14.0f) == 80.0f);
+    REQUIRE(FootYd(true, 0.0f, 8.0f, 14.0f) == 0.0f);
+}

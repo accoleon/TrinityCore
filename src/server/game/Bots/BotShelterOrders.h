@@ -126,6 +126,9 @@ public:
     static bool EntersNow(Player* bot);
     /// The shelter spot of the run's tank (or the waypoint of its walk there) while the party seeks shelter, false otherwise.
     static bool TankSpot(Player* tank, float& x, float& y, float& z);
+    /// The spot a gather of \a tank is brought to while the party seeks shelter; false without one, and for a shelter that only opens with
+    /// the fight of a creature (`BotShelterEllipse::Opener`).
+    static bool GatherSpot(Player* tank, Position& spot);
     /// The shelter spot of \a member, a non-tank member, while it fights \a target: true with the spot when the member
     /// stands there (every ranged member and healer; a melee member whose target stands outside the shelter or in a ground
     /// hazard). False leaves the member's posture in charge.

@@ -38,6 +38,7 @@
 #include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotShelterPlan.h"
 #include "BotTankFacing.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
@@ -2639,6 +2640,39 @@ bool BotPullApproachOrders::LeavesFight(Player* tank)
     return entry->Pull.LeaveWalkMs && getMSTimeDiff(entry->Pull.LeaveWalkMs, now) < LEAVE_WALK_MS;
 }
 
+bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
+{
+    // A pack carried to a boss closes at the boss, and a puller nothing attacks walks to its shelter by its own order.
+    Position spot;
+    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat() || !BotShelterOrders::GatherSpot(tank, spot))
+        return false;
+    bool const stands = run.Pull.WalkCollapseMs != 0;
+    float const spotYd = tank->GetExactDist2d(spot);
+    float const standYd = run.Pull.WalkRegroup ? GatherWait(run).GetExactDist2d(spot) : std::numeric_limits<float>::max();
+    BotShelterPlan::GatherSeek const seek = BotShelterPlan::SeekInGather(stands, spotYd, standYd);
+    if (seek == BotShelterPlan::GatherSeek::GoesOn)
+        return false;
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", "shelter").UInt("chain", run.Chain.ChainId)
+        .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Bool("stands", stands).Real("shelter_yd", spotYd)
+        .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    if (seek == BotShelterPlan::GatherSeek::Ends)
+    {
+        EndPlan(board, tank, run, now, "shelter", OrderState::Landed, Reason::None, "shelter");
+        return true;
+    }
+    CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
+    // The next commit on the chain gathers what is left of it.
+    if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
+        run.Chain.ChainsDone.erase(run.Chain.ChainId);
+    run.Pull.WalkStopWhy = "shelter";
+    run.Pull.WalkLegIdx = uint32(run.Pull.WalkLegs.size());
+    run.Pull.WalkRegroup = false;
+    run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
+    run.Chain.StandPos = spot;
+    run.Chain.StandMoved = true;
+    return false;
+}
+
 void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     Group* const group = tank->GetGroup();
@@ -2682,6 +2716,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const first = run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, leg = run.Pull.WalkLegs.begin() + summonerLeg;
             std::rotate(first, leg, leg + 1);
         }
+        if (SeeksInGather(board, tank, run, now))
+            return;
     }
     else if (BringsBoss(run))
     {

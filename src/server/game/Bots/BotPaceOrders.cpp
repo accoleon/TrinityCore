@@ -18,6 +18,7 @@
 #include "BotPaceOrders.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
+#include "BotBoonOrders.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
@@ -303,8 +304,8 @@ namespace
             AddSpline(tank, way);
             return way;
         }
-        // During a gather the others keep behind the tank on purpose, except one that comes back from a boon or a gate's spawn.
-        if (BotGateOrders::OnErrand(controller, run, member) || (Gathers(run) && !rides && !run.Gates.Away.count(member->GetGUID())))
+        if (!BotPaceRules::CatchUpRides(BotGateOrders::OnErrand(controller, run, member), Gathers(run), rides,
+            run.Gates.Away.count(member->GetGUID()) || BotBoonOrders::UsedPassing(controller, run, member)))
             return std::nullopt;
         way.Case = "catch_up";
         bool const together = BotPaceOrders::Rides(tank);
@@ -643,6 +644,11 @@ float BotPaceOrders::EffectRate(Player const* bot)
 float BotPaceOrders::SteadySpeed(Player const* bot)
 {
     return playerBaseMoveSpeed[MOVE_RUN] * (1.0f + bot->GetRatingBonusValue(CR_SPEED) / 100.0f);
+}
+
+float BotPaceOrders::FootYd(Player* member, float yards)
+{
+    return BotPaceRules::FootYd(CanMount(member), yards, std::max(1.0f, FootSpeed(member)), RideSpeed());
 }
 
 float BotPaceOrders::WayBackSec(Run& run, Player const* member, std::size_t from, std::size_t to, float yards)

@@ -16,8 +16,10 @@
  */
 
 #include "tc_catch2.h"
+#include "BotPullApproach.h"
 #include "BotShelterPlan.h"
 #include <cmath>
+#include <limits>
 
 using namespace BotShelterPlan;
 using BotHazard::EscapeShape;
@@ -823,4 +825,18 @@ TEST_CASE("BotShelterPlan: a fetch ends where the puller's pull reaches the crea
     // the 13 yd to the shelter beside it are not.
     REQUIRE(Leave(uint32((110.0f + 37.0f) / 7.0f * 1000.0f) + 3000, 35800, 18000).Hold);
     REQUIRE_FALSE(Leave(uint32((80.0f + 13.0f) / 7.0f * 1000.0f) + 3000, 35800, 18000).Hold);
+}
+
+TEST_CASE("BotShelterPlan: a gather under the seek is brought to the shelter", "[bots][shelter]")
+{
+    // On its walk the puller leaves the rest and takes what it drew to its spot, 33 yd off; without a stand yet or with one elsewhere.
+    REQUIRE(SeekInGather(false, 33.0f, std::numeric_limits<float>::max()) == GatherSeek::ToShelter);
+    REQUIRE(SeekInGather(false, 33.0f, 60.0f) == GatherSeek::ToShelter);
+    // The stand is there: the walk goes on, and the pack closes on the puller at the spot.
+    REQUIRE(SeekInGather(false, 20.0f, 0.0f) == GatherSeek::GoesOn);
+    REQUIRE(SeekInGather(true, 1.5f, 0.0f) == GatherSeek::GoesOn);
+    // A stand off the spot does not wait for the pack to close.
+    REQUIRE(SeekInGather(true, 43.0f, 43.0f) == GatherSeek::Ends);
+    // The end of the walk to the stand lies on the spot.
+    REQUIRE(SeekInGather(true, BotPullApproach::RegroupYd(true, 20.0f), 0.0f) == GatherSeek::GoesOn);
 }

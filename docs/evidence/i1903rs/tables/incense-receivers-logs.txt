@@ -1,0 +1,62 @@
+22980036 38.0 buffs not cached
+22980036 465.4 buffs not cached
+26968381 35.8 burner Rogue-Subtlety
+     DeathKnight-Blood [(0.0, 'applybuff')] blows [-0.4, -0.4, -0.4] | [0.4, 0.5]
+     Warrior-Arms [(0.0, 'applybuff')] blows [-1.1, -0.4, -0.1] | [0.1, 0.1]
+     Shaman-Elemental [(0.0, 'applybuff')] blows [] | [0.2, 3.6]
+     Rogue-Subtlety [(0.0, 'applybuff')] blows [] | [5.0, 5.0]
+     Paladin-Holy [(0.0, 'applybuff')] blows [-4.7, -1.7] | [8.1, 8.1]
+26968381 515.7 burner Paladin-Holy
+     DeathKnight-Blood [] blows [-0.5, -0.1, -0.1] | [0.0, 0.0]
+     Warrior-Arms [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [] | [0.4, 0.4]
+     Shaman-Elemental [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [] | [0.6, 0.6]
+     Rogue-Subtlety [] blows [] | [8.0, 8.1]
+     Paladin-Holy [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [] | []
+26976463 26.2 burner Rogue-Subtlety
+     DemonHunter-Havoc [(0.0, 'applybuff')] blows [] | [1.6, 1.6]
+     Shaman-Restoration [(0.0, 'applybuff')] blows [] | [5.7, 12.8]
+     Rogue-Subtlety [(0.0, 'applybuff')] blows [] | [0.7, 0.7]
+     Warrior-Arms [(0.0, 'applybuff')] blows [] | [5.2, 6.1]
+     Druid-Guardian [(0.0, 'applybuff')] blows [-1.1, -0.8, -0.0] | [0.0, 0.0]
+26976463 527.1 burner Rogue-Subtlety
+     DemonHunter-Havoc [(0.0, 'refreshbuff')] blows [-10.7, -10.6, -10.6] | [5.0, 5.5]
+     Shaman-Restoration [(0.0, 'refreshbuff')] blows [-12.7, -12.2, -12.1] | [10.3, 11.5]
+     Rogue-Subtlety [(0.0, 'refreshbuff')] blows [-10.4, -10.4, -10.4] | []
+     Warrior-Arms [(0.0, 'refreshbuff')] blows [-10.5, -10.4, -10.4] | [6.6, 6.6]
+     Druid-Guardian [(0.0, 'refreshbuff')] blows [-11.1, -10.9, -10.4] | [2.5, 2.5]
+27177711 25.6 burner Rogue-Subtlety
+     Druid-Guardian [(0.0, 'applybuff')] blows [-0.9, -0.9, -0.4] | [0.2, 0.2]
+     Warrior-Arms [(0.0, 'applybuff')] blows [] | [8.3, 8.3]
+     Rogue-Subtlety [(0.0, 'applybuff')] blows [] | [0.9, 0.9]
+     Shaman-Restoration [(0.0, 'applybuff')] blows [] | [7.2, 14.0]
+     DemonHunter-Havoc [(0.0, 'applybuff')] blows [-1.0, -0.8, -0.5] | [0.1, 0.5]
+27177711 503.6 burner Rogue-Subtlety
+     Druid-Guardian [(0.0, 'refreshbuff')] blows [-7.3, -7.2, -6.9] | [4.7, 4.7]
+     Warrior-Arms [(0.0, 'refreshbuff')] blows [-6.8, -6.7, -6.7] | [12.8, 12.8]
+     Rogue-Subtlety [(-0.0, 'refreshbuff')] blows [-9.9, -9.9, -9.6] | []
+     Shaman-Restoration [(0.0, 'refreshbuff')] blows [-8.4, -8.4, -6.7] | [7.8, 7.8]
+     DemonHunter-Havoc [(0.0, 'refreshbuff')] blows [-6.8, -6.8, -6.7] | [7.1, 7.1]
+27217303 30.0 burner Paladin-Retribution
+     Druid-Guardian [(0.0, 'applybuff')] blows [-0.3, -0.3, -0.2] | [0.1, 0.3]
+     Paladin-Retribution [(0.0, 'applybuff')] blows [] | [4.4, 4.4]
+     Rogue-Subtlety [(0.0, 'applybuff')] blows [-0.1, -0.1, -0.1] | [0.0, 0.1]
+     Shaman-Restoration [(0.0, 'applybuff')] blows [] | [0.1, 1.6]
+     Warrior-Arms [(0.0, 'applybuff')] blows [-1.1, -0.5, -0.5] | [0.8, 0.8]
+27217303 535.7 burner Paladin-Retribution
+     Druid-Guardian [(0.0, 'refreshbuff')] blows [-13.6, -13.2, -13.2] | [2.9, 2.9]
+     Paladin-Retribution [(0.0, 'refreshbuff')] blows [-13.5, -13.4, -13.4] | []
+     Rogue-Subtlety [(0.0, 'refreshbuff')] blows [-13.7, -13.4, -13.4] | [11.6, 11.6]
+     Shaman-Restoration [(0.0, 'refreshbuff')] blows [-13.7] | [11.5, 11.5]
+     Warrior-Arms [(0.0, 'refreshbuff')] blows [-13.9, -13.2, -13.2] | [8.0, 8.0]
+27263458 30.2 burner DeathKnight-Frost
+     Druid-Guardian [(0.0, 'applybuff')] blows [-0.1, -0.1, -0.1] | [0.1, 0.1]
+     Warrior-Arms [(0.0, 'applybuff')] blows [-0.3] | [0.4, 0.4]
+     Shaman-Restoration [(0.0, 'applybuff')] blows [-1.5] | [7.0, 7.0]
+     Rogue-Subtlety [(0.0, 'applybuff')] blows [-0.7, -0.4, -0.3] | [0.1, 0.1]
+     DeathKnight-Frost [(-0.0, 'applybuff')] blows [] | [6.3, 6.3]
+27263458 492.5 burner Shaman-Restoration
+     Druid-Guardian [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [-11.7, -11.6, -11.4] | [13.6, 13.7]
+     Warrior-Arms [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [-12.1, -11.8, -11.4] | []
+     Shaman-Restoration [] blows [-12.5, -11.8, -11.6] | []
+     Rogue-Subtlety [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [-12.0, -12.0, -11.7] | []
+     DeathKnight-Frost [(0.0, 'removebuff'), (0.0, 'applybuff')] blows [-11.5, -11.4, -11.4] | []

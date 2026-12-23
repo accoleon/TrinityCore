@@ -47,6 +47,8 @@ public:
     static float EffectRate(Player const* bot);
     /// The yards a second \a bot runs on foot with no speed effect: the base speed and its Speed rating.
     static float SteadySpeed(Player const* bot);
+    /// The yards of a way of \a yards \a member goes on foot when it sets out where it is now (`BotPaceRules::FootYd`).
+    static float FootYd(Player* member, float yards);
     /// The seconds \a member needs for \a yards of the cleared route from point \a from to point \a to, ridden where a mount carries it.
     static float WayBackSec(BotDungeonMgr::Run& run, Player const* member, std::size_t from, std::size_t to, float yards);
 };

@@ -29,6 +29,7 @@
 #include "BotInstanceController.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
+#include "BotPaceOrders.h"
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
@@ -823,7 +824,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
     });
 }
 
-bool BotBoonOrders::KeepsSpeed(Player const* bot, uint32 cooldownMs)
+bool BotBoonOrders::KeepsSpeed(Player* bot, uint32 cooldownMs)
 {
     BotControllerRef const controller = bot && bot->GetMap() && bot->GetMap()->IsDungeon() ? BotControllerRef::OfObject(bot) : BotControllerRef();
     if (!controller)
@@ -842,9 +843,20 @@ bool BotBoonOrders::KeepsSpeed(Player const* bot, uint32 cooldownMs)
         // The puller goes on while the bot walks to the boon and uses it.
         if (run->Chain.ChainGathering && run->Chain.StandKind != BotDungeonMgr::ChainStandKind::Party)
             onYd += (yd / runYdS + BOON_SETTLE_MS / 1000.0f) * GATHER_ON_YDS;
+        onYd = BotPaceOrders::FootYd(bot, onYd);
         return BotDungeonPrepRules::SpeedKeptForWayOn(yd, onYd, runYdS, BOON_SETTLE_MS, cooldownMs);
     }
     return false;
+}
+
+bool BotBoonOrders::UsedPassing(BotInstanceController& controller, Run const& run, Player const* member)
+{
+    Player const* const puller = ObjectAccessor::GetPlayer(member->GetMap(), run.Tank);
+    if (!puller || OnTo(run, puller).GetExactDist2d(member) <= BotDungeonPrepRules::FETCH_YARDS)
+        return false;
+    auto orders = std::as_const(controller.OrderBoard()).Of(OrderKind::Boon);
+    return std::any_of(orders.begin(), orders.end(), [&](Order const& order)
+        { return order.Bot == member->GetGUID() && order.Party == run.Group && order.Boon.Passing && order.Boon.FiredMs; });
 }
 
 bool BotBoonOrders::HoldsBot(Player const* bot)

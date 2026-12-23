@@ -1,0 +1,90 @@
+== rga 187.2
+   ('strikes', 'tank walks', 'mid', 'wait') 42.0
+   ('strikes', 'tank walks', 'mid', 'no order') 21.1
+   ('strikes', 'tank walks', 'far', 'wait') 19.7
+   ('stands', 'tank walks', 'far', 'wait') 19.0
+   ('strikes', 'tank walks', 'far', 'no order') 17.0
+   ('strikes', 'tank walks', 'near', 'wait') 13.5
+   ('walks', 'tank walks', 'far', 'wait') 12.0
+   ('strikes', 'tank walks', 'near', 'no order') 6.7
+   ('stands', 'tank stands', 'far', 'wait') 5.0
+   ('walks', 'tank walks', 'mid', 'wait') 4.9
+   ('strikes', 'tank stands', 'mid', 'wait') 4.8
+   ('strikes', 'tank stands', 'mid', 'no order') 3.5
+   ('strikes', 'tank stands', 'far', 'no order') 2.5
+   ('strikes', 'tank stands', 'far', 'wait at spot') 2.5
+   ('strikes', 'tank stands', 'far', 'wait') 2.3
+   ('walks', 'tank stands', 'far', 'wait') 2.0
+      rgaa 559 17 16.6 {'walks/wait': 15, 'strikes/wait': 3} 34 9.2
+      rgab 205 11 12.0 {'stands/wait': 10, 'walks/wait': 1, 'strikes/wait': 1} 98 8.9
+      rgaa 638 11 11.7 {'strikes/no order': 12} 25 7.0
+      rgad 177 9 10.0 {'strikes/wait': 10} 27 8.9
+      rgad 440 8 8.6 {'walks/wait': 2, 'strikes/wait': 7} 38 3.1
+      rgab 608 9 8.3 {'strikes/wait': 10} 28 0.3
+      rgad 653 7 8.0 {'strikes/wait': 2, 'stands/wait': 6} 68 6.5
+      rgab 196 6 7.0 {'stands/wait': 7} 132 4.9
+      rgab 660 7 6.1 {'strikes/no order': 8} 29 9.4
+      rgac 634 7 6.0 {'strikes/wait': 7, 'strikes/wait at spot': 1} 20 6.6
+      rgac 690 6 5.7 {'strikes/wait': 4, 'strikes/wait at spot': 3} 26 0.9
+      rgab 575 8 5.3 {'strikes/wait': 9} 18 8.7
+      rgac 556 9 4.8 {'strikes/wait': 10} 23 8.0
+      rgaa 693 6 4.5 {'strikes/no order': 7} 15 3.2
+== rgb 82.6
+   ('strikes', 'tank walks', 'mid', 'wait') 18.3
+   ('strikes', 'tank walks', 'mid', 'no order') 13.8
+   ('strikes', 'tank walks', 'far', 'wait') 13.0
+   ('strikes', 'tank walks', 'far', 'no order') 9.8
+   ('strikes', 'tank stands', 'far', 'wait') 5.3
+   ('strikes', 'tank walks', 'far', 'wait at spot') 4.4
+   ('strikes', 'tank stands', 'mid', 'wait') 3.4
+   ('strikes', 'tank walks', 'near', 'wait') 3.2
+   ('strikes', 'tank stands', 'near', 'wait') 2.8
+   ('strikes', 'tank walks', 'near', 'no order') 2.3
+   ('strikes', 'tank stands', 'near', 'no order') 1.0
+   ('strikes', 'tank stands', 'far', 'wait at spot') 1.0
+   ('strikes', 'tank walks', 'mid', 'wait at spot') 1.0
+   ('strikes', 'tank stands', 'far', 'no order') 1.0
+   ('walks', 'tank walks', 'far', 'wait') 1.0
+   ('stands', 'tank walks', 'far', 'wait at spot') 1.0
+      rgbd 995 13 10.0 {'strikes/no order': 14} 20 5.6
+      rgba 1233 6 7.0 {'strikes/wait at spot': 6, 'strikes/wait': 1} 59 2.2
+      rgbb 1686 6 7.0 {'strikes/no order': 7} 32 7.0
+      rgbd 1326 4 5.0 {'strikes/wait': 5} 27 0.0
+      rgbc 1300 10 4.4 {'strikes/wait': 11} 17 9.8
+      rgbb 1339 8 4.0 {'strikes/wait': 9} 15 9.8
+      rgbd 1098 8 3.7 {'strikes/wait': 9} 21 9.2
+      rgbc 1493 4 3.6 {'strikes/no order': 5} 13 0.9
+      rgbc 32 3 3.5 {'strikes/wait': 4} 28 10.1
+      rgba 768 7 3.3 {'strikes/wait': 8} 29 10.0
+      rgbd 1333 3 2.7 {'strikes/wait': 4} 16 7.0
+      rgbb 363 1 2.0 {'strikes/wait': 2} 20 6.4
+      rgbb 1264 1 2.0 {'strikes/no order': 2} 28 2.9
+      rgbd 1317 4 2.0 {'strikes/wait': 5} 12 0.0
+rga 198.1
+    ('cluster round the tank', 'cluster to Arms 25+', 'Arms has 0') 36.0
+    ('cluster ahead/aside', 'cluster to Arms 25+', 'Arms has 0') 33.0
+    ('cluster behind the tank', 'cluster to Arms <15', 'Arms has 3+') 26.0
+    ('cluster round the tank', 'cluster to Arms <15', 'Arms has 3+') 19.5
+    ('cluster round the tank', 'cluster to Arms 15-25', 'Arms has 0') 14.0
+    ('cluster round the tank', 'cluster to Arms 15-25', 'Arms has 1-2') 9.7
+    ('cluster behind the tank', 'cluster to Arms <15', 'Arms has 1-2') 8.7
+    ('cluster round the tank', 'cluster to Arms <15', 'Arms has 1-2') 8.6
+    ('cluster ahead/aside', 'cluster to Arms 25+', 'Arms has 1-2') 5.5
+    ('cluster ahead/aside', 'cluster to Arms 15-25', 'Arms has 0') 5.0
+    ('cluster round the tank', 'cluster to Arms <15', 'Arms has 0') 5.0
+    ('cluster round the tank', 'cluster to Arms 15-25', 'Arms has 3+') 4.3
+   mean creatures 12.750830564784053 best 10.830564784053156 reached 3.647840531561462
+rgb 83.2
+    ('cluster behind the tank', 'cluster to Arms <15', 'Arms has 3+') 19.7
+    ('cluster round the tank', 'cluster to Arms 25+', 'Arms has 0') 13.0
+    ('cluster round the tank', 'cluster to Arms <15', 'Arms has 3+') 12.3
+    ('cluster ahead/aside', 'cluster to Arms 25+', 'Arms has 0') 8.0
+    ('cluster round the tank', 'cluster to Arms <15', 'Arms has 1-2') 4.0
+    ('cluster ahead/aside', 'cluster to Arms 15-25', 'Arms has 0') 4.0
+    ('cluster round the tank', 'cluster to Arms 15-25', 'Arms has 1-2') 3.5
+    ('cluster behind the tank', 'cluster to Arms <15', 'Arms has 1-2') 3.4
+    ('cluster ahead/aside', 'cluster to Arms 25+', 'Arms has 1-2') 3.3
+    ('cluster behind the tank', 'cluster to Arms <15', 'Arms has 0') 3.0
+    ('cluster round the tank', 'cluster to Arms <15', 'Arms has 0') 2.0
+    ('cluster ahead/aside', 'cluster to Arms 15-25', 'Arms has 1-2') 1.8
+   mean creatures 10.380681818181818 best 8.545454545454545 reached 4.659090909090909

@@ -42,14 +42,16 @@ class TC_GAME_API BotBoonOrders
 public:
     /// The controller's tick: every run of the instance.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
-    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
-    /// while the order owns the bot's movement.
     /// Whether \a bot carries out a boon order at a gather's stand (in or out of the fight) or fetches a boon alone (until something fights it): its walk to the spawn, the form
     /// and the use's cast. The party layer gives it the bot's movement (`MoveOwner::Boon`) and the rotation holds meanwhile.
     static bool HoldsBot(Player const* bot);
     /// Whether \a bot walks to a boon and keeps a speed ability of \a cooldownMs for the longer walk after the use, to the gather's stand or
     /// its puller (`BotDungeonPrepRules::SpeedKeptForWayOn`).
-    static bool KeepsSpeed(Player const* bot, uint32 cooldownMs);
+    static bool KeepsSpeed(Player* bot, uint32 cooldownMs);
+    /// Whether \a member used a boon it passed during \a run's gather and is still on its way from there to the gather's stand or its puller.
+    static bool UsedPassing(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
+    /// while the order owns the bot's movement.
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// Whether \a run follows a keystone route (`BotDungeonMgr::RunRoute`), read from its puller.
     static bool OnRoute(Player* puller, BotDungeonMgr::Run& run);

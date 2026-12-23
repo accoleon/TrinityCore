@@ -474,6 +474,8 @@ TEST_CASE("BotDungeonPrepRules: a speed ability is kept for the longer walk afte
     REQUIRE_FALSE(SpeedKeptForWayOn(90.0f, 40.0f, 8.0f, 5000, 60000));
     REQUIRE_FALSE(SpeedKeptForWayOn(90.0f, 125.0f, 8.0f, 5000, 0));
     REQUIRE_FALSE(SpeedKeptForWayOn(0.0f, 0.0f, 8.0f, 5000, 60000));
+    // 85 yd to the incense and a way on that is ridden but for its last 40 yd: the ability is for the way there.
+    REQUIRE_FALSE(SpeedKeptForWayOn(85.0f, 40.0f, 8.0f, 5000, 60000));
 }
 
 TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")
