@@ -22,7 +22,7 @@
 #include "PathGenerator.h"
 #include "Pet.h"
 #include "Player.h"
-#include "SpellAuraDefines.h"
+#include "SpellAuraEffects.h"
 #include "StringFormat.h"
 #include "TemporarySummon.h"
 #include "Timer.h"
@@ -2558,15 +2558,21 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
     state.LastSampleMs = now;
 
     std::map<ObjectGuid, uint64> seen;
+    std::set<ObjectGuid> noDamage;
     for (Unit* attacker : bot->getAttackers())
         if (attacker && attacker->IsAlive())
+        {
             seen[attacker->GetGUID()] = attacker->GetHealth();
+            if (TakesNoDamage(attacker))
+                noDamage.insert(attacker->GetGUID());
+        }
 
     if (seen.empty())
     {
         // Out of the fight: the next one starts its own samples.
         state.Samples.clear();
         state.EnemyHp.clear();
+        state.NoDamage.clear();
         state.Dealt = 0.0;
         state.Taken = 0.0;
         state.DealtSinceMs = 0;
@@ -2587,13 +2593,23 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
         else if (Unit* const unit = ObjectAccessor::GetUnit(*bot, guid); !unit || !unit->IsAlive())
             state.Dealt += double(lastHp);
     }
+    // The rate dealt while an enemy took no damage is what its companions lost beside it: once damage gets through to it,
+    // the kill rate is measured anew.
+    bool const damageable = std::ranges::any_of(state.NoDamage, [&](ObjectGuid const& guid) { return seen.contains(guid) && !noDamage.contains(guid); });
     state.EnemyHp = std::move(seen);
+    state.NoDamage = std::move(noDamage);
 
     // Damage taken, net of healing - the rate the bot's health actually falls at.
     uint64 const hp = bot->GetHealth();
     if (state.LastBotHp)
         state.Taken += double(int64(state.LastBotHp) - int64(hp));
     state.LastBotHp = hp;
+
+    if (damageable)
+    {
+        state.Dealt = 0.0;
+        state.DealtSinceMs = 0;
+    }
 
     // The kill rate is measured from the fight's first damage dealt: the time before it (the attackers closing
     // in, the bot's first swing) is not the rate the fight is won at. The clock starts at the last sample
@@ -2605,6 +2621,21 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
     uint32 const window = uint32(std::max(1000, sBotConfig->Retreat.WindowMs));
     while (!state.Samples.empty() && now - state.Samples.front().Ms > window)
         state.Samples.pop_front();
+}
+
+bool BotTargetMgr::TakesNoDamage(Unit const* unit)
+{
+    if (!unit)
+        return false;
+    if (unit->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return true;
+    if (!unit->IsCreature())
+        return false;
+    // A script sets the amount below zero for an absorb it decides per hit; on a creature that is the whole hit.
+    for (AuraEffect const* const absorb : unit->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+        if (absorb->GetAmount() < 0 && (absorb->GetMiscValue() & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL)
+            return true;
+    return false;
 }
 
 bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float& timeToDie, float& timeToKill) const
@@ -2631,9 +2662,11 @@ bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float&
     uint32 const dealtSpan = state.DealtSinceMs ? last.Ms - state.DealtSinceMs : 0;
     double const dealtRate = dealtSpan >= std::max<uint32>(minSpan, 1) ? last.Dealt / (double(dealtSpan) / 1000.0) : 0.0;
 
+    // An enemy that takes no damage now is not one the measured rate kills: the fight is projected over the others.
     uint64 enemyHp = 0;
     for (auto const& [guid, hp] : state.EnemyHp)
-        enemyHp += hp;
+        if (!state.NoDamage.contains(guid))
+            enemyHp += hp;
 
     if (takenRate > 0.0)
         timeToDie = float(double(bot->GetHealth()) / takenRate);

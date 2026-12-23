@@ -263,6 +263,7 @@ struct BotTargetState
     std::deque<Sample> Samples;
     // bot-state: owner BotTargetState
     std::map<ObjectGuid, uint64> EnemyHp;   // last seen health of every attacker
+    std::set<ObjectGuid> NoDamage;          // the attackers no damage got through to at the last sample
     double Dealt = 0.0;
     double Taken = 0.0;
     uint32 DealtSinceMs = 0;                // the kill rate's clock: the last sample before the fight's first damage dealt
@@ -308,6 +309,10 @@ public:
 
     /// Fold this tick's health into the fight's samples (cheap; throttled internally).
     void Sample(Player* bot, BotTargetState& state);
+
+    /// No damage gets through to \a unit now, whatever its school: it is immune to every school, or a creature whose aura
+    /// absorbs without a limit (an absorb of every school with a negative amount).
+    static bool TakesNoDamage(Unit const* unit);
 
     /// The retreat's projection: true when the fight is lost on the current rates, with the
     /// numbers it decided on. False until enough samples exist.
