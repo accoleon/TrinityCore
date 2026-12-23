@@ -55,7 +55,8 @@ struct BotStageAction
         Create,     // the asynchronous create (`BotMgr::BeginBotCreation`), mode staged
         Login,      // `.bots login`: an already online or logging-in bot is reported `exists`
         Refused,    // not runnable; reported at start with `Reason`
-        Commands,   // several console commands in order (`Commands`), the first failure fails the action
+        Commands,   // several console commands in order (`Commands`), the first failure fails the action; verb `route`
+                    // is a bot's goal and then its guide stage, with no bot update between them
         Talents,    // the export-string override, then a wait until `BotTalentMgr::UpdateBot` applied it
         Gear,       // the equipped set is exactly `Gear`; unlisted equipment slots are emptied
         Group,      // a party or raid of `Members` (the first leads), run as a barrier
@@ -64,6 +65,11 @@ struct BotStageAction
     };
 
     Kind Type = Kind::Command;
+    /// Whether the action sets its bot's goal: a `goal` line, or a stage file's goal and route in one action.
+    bool SetsGoal() const
+    {
+        return (Type == Kind::Command && Verb == "goal") || (Type == Kind::Commands && Verb == "route");
+    }
     /// The source line number (1-based) and its text, as reported in the `.out`.
     uint32 LineNo = 0;
     /// An included file's line, `<file>:<line>` (empty for the top file's own lines, reported by `LineNo`).

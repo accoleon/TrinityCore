@@ -302,15 +302,13 @@ public:
     /// own), so the last few ticks of progress are never lost.
     void FlushRouteCursor(Player* bot);
 
-    /// `.bots guide stage`: put an online questing bot on \a key (empty: its current
+    /// `.bots guide stage`: put an online bot on goal questing on \a key (empty: its current
     /// route) at the first row of Zygor step \a stepOrder, with the per-step state reset the way
     /// `EnterRoute` does, and persist the cursor through `SaveRouteCursor`. Returns false with
-    /// \a error set when the bot has no quest state, no such route or no such step. \a index is
+    /// \a error set when there is no bot, no such route or no such step. \a index is
     /// the resulting step index.
     bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey,
         bool clearedStop = false, bool restage = false);
-    /// Whether the bot has a questing state (`.bots guide stage` needs one).
-    bool HasQuestState(ObjectGuid guid) const { return FindState(guid) != nullptr; }
     /// The bot's route and the step_order of its cursor's step; false when it has no questing state or no route.
     bool GetRouteStep(ObjectGuid guid, std::string& key, uint32& stepOrder) const;
     /// A `.bots quest <bot> add|complete|reward|remove` within BOT_RESTAGE_WINDOW_MS of a `.bots guide stage`
@@ -1560,6 +1558,8 @@ private:
     /// instance hold calls it too - a bot that logs in *inside* an instance still
     /// says which route it is holding.
     void EnsureStarted(Player* bot, State& state, uint32 now);
+    /// The guides the bot finished and its deaths per route, read from its route history into \a state.
+    void LoadRouteHistory(Player* bot, State& state);
     /// A start zone bots cannot quest (Bot.StartFastForward.*) is rewarded through and left.
     /// True while it owns the tick (waiting for the zone's intro, or the teleport it just issued).
     bool TryStartFastForward(Player* bot, State& state, uint32 now);

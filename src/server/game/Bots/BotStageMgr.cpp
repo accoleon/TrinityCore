@@ -534,7 +534,7 @@ namespace
     void HoldLaneGoal(BotStagePlan const& plan, std::map<std::string, BotGoal>& held, std::string const& lane)
     {
         bool const hasGoal = std::ranges::any_of(plan.Actions, [&](BotStageAction const& a)
-            { return a.Type == BotStageAction::Kind::Command && a.Lane == lane && a.Verb == "goal"; });
+            { return a.Lane == lane && a.SetsGoal(); });
         if (!hasGoal && !held.contains(lane))
         {
             if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(lane))
@@ -773,8 +773,9 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
         // A player changes talents before heading into a fight: the bot's build (a spec's default build at a new level
         // or spec, a commit whose action bars are loading) applies before the lane moves it, sets its goal or runs an
         // escape line. The level, spec, talents, gear and state lines do not take the bot anywhere and run first.
-        if (action.Type == BotStageAction::Kind::Command && action.Verb != "level" && action.Verb != "spec"
-            && action.Verb != "gear" && action.Verb != "give" && !BuildApplied(lane, action, action.Verb.c_str(), nowMs))
+        bool const acts = (action.Type == BotStageAction::Kind::Command && action.Verb != "level" && action.Verb != "spec"
+            && action.Verb != "gear" && action.Verb != "give") || (action.Type == BotStageAction::Kind::Commands && action.SetsGoal());
+        if (acts && !BuildApplied(lane, action, action.Verb.c_str(), nowMs))
             return false;
 
         std::string why;
@@ -988,18 +989,9 @@ bool BotStageMgr::IsLaneReady(Lane const& lane, BotStageAction const& action, st
         default:
             if (lane.Name.empty())
                 return true;
-            // `.bots guide stage` needs the bot's questing state: its goal questing and one quest tick.
+            // `.bots guide stage` needs the bot online.
             if (action.Verb == "route")
-            {
-                if (!IsBotReady(lane.Name, action.Verb, false, false, why))
-                    return false;
-                if (!sBotQuestMgr->HasQuestState(LaneGuid(lane.Name)))
-                {
-                    why = "the questing state (goal questing and one quest tick)";
-                    return false;
-                }
-                return true;
-            }
+                return IsBotReady(lane.Name, action.Verb, false, false, why);
             // `give` and `gear` (the `gear provision` property and a `.bots gear` escape line) equip items: they wait out
             // what `Player::CanEquipItem` refuses in game, as the exact `gear` set does.
             return IsBotReady(lane.Name, action.Verb, action.Verb == "give" || action.Verb == "gear", true, why);

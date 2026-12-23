@@ -1405,14 +1405,27 @@ namespace
                     a.Orientation = Trinity::StringTo<float>(final.At->Value[4]).value_or(0.0f);
                 }
             }
-            if (final.Goal)
+            if (final.Goal && !final.Route)
                 command(final.Goal->Line, "goal", final.Goal->Value);
             if (final.Route)
             {
-                BotStageAction& a = action(BotStageAction::Kind::Command, final.Route->Line,
-                    Trinity::StringFormat("route \"{}\" step {}", final.Route->Value.first, final.Route->Value.second));
-                a.Command = BotsCommand("guide", "stage " + name, Trinity::StringFormat("{} {}", final.Route->Value.second, final.Route->Value.first));
-                a.Verb = "route";
+                std::string const route = Trinity::StringFormat("route \"{}\" step {}", final.Route->Value.first, final.Route->Value.second);
+                std::string const stage = BotsCommand("guide", "stage " + name, Trinity::StringFormat("{} {}", final.Route->Value.second, final.Route->Value.first));
+                if (final.Goal)
+                {
+                    // One action: a bot update between the goal and the stage would select a guide of its own, which
+                    // abandons the held quests that guide does not name.
+                    BotStageAction& a = action(BotStageAction::Kind::Commands, final.Route->Line,
+                        Trinity::StringFormat("goal {}, {}", final.Goal->Value, route));
+                    a.Commands = { BotsCommand("goal", name, final.Goal->Value), stage };
+                    a.Verb = "route";
+                }
+                else
+                {
+                    BotStageAction& a = action(BotStageAction::Kind::Command, final.Route->Line, route);
+                    a.Command = stage;
+                    a.Verb = "route";
+                }
             }
             for (Val<std::string> const& escape : final.Escapes)
             {
@@ -2120,7 +2133,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
     for (auto const& [member, line] : finderMembers)
     {
         auto const isLane = [&](BotStageAction const& x) { return x.Lane == member; };
-        if (std::ranges::any_of(plan.Actions, [&](BotStageAction const& x) { return isLane(x) && x.Type == BotStageAction::Kind::Command && x.Verb == "goal"; }))
+        if (std::ranges::any_of(plan.Actions, [&](BotStageAction const& x) { return isLane(x) && x.SetsGoal(); }))
             continue;
         auto const last = std::ranges::find_if(plan.Actions.rbegin(), plan.Actions.rend(), isLane);
         if (last == plan.Actions.rend())
