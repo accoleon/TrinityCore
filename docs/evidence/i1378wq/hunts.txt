@@ -1,0 +1,43 @@
+bot         wave  hunt_s  hunting_s progress/min  world quest (result, s, hunt progress from-to)
+Noeverb        b     265        205         29.3  
+Noharab        b     300        219         27.4  
+Noisleb        b     338        253         23.7  
+Novoidb        b     304        236         25.5  
+Wqeverb        b     337        280         21.4  not_given, 181, 0-50
+Wqharab        b     292        233         25.8  done, 91, 0-18
+Wqisleb        b     253        163         36.9  
+Fulleverc      c     281        244         24.6  
+Fullharac      c     251        179         33.5  
+Fullislec      c     252        186         32.3  
+Fullvoidc      c     279        226         26.5  
+Halfeverc      c     268        201         29.8  
+Halfharac      c     256        193         31.1  
+Halfislec      c     246        179         33.5  
+Halfvoidc      c     294        231         26.0  
+Fulleverd      d     255        214         28.0  
+Fullharad      d     275        211         28.4  
+Fullisled      d     255        171         35.1  
+Fullvoidd      d     359        290         20.7  
+Halfeverd      d     253        209         28.7  done, 95, 0-18
+Halfharad      d     250        192         31.3  done, 41, 0-18
+Halfisled      d     209        144         41.8  done, 29, 0-18
+Halfvoidd      d     306        239         25.1  done, 113, 0-18
+
+without                  n=17 hunt median 268 s, worst 359 s; hunting median 211 s, 28.4 progress/min
+b, quest not finished    n= 1 hunt median 337 s, worst 337 s; hunting median 280 s, 21.4 progress/min
+b, quest from zero       n= 1 hunt median 292 s, worst 292 s; hunting median 233 s, 25.8 progress/min
+d, quest 85% done        n= 4 hunt median 251 s, worst 306 s; hunting median 200 s, 29.9 progress/min
+
+the choice, last wave:
+Halfharad|17:46:36|world_quest.considered|{"quest":96589,"worth":true,"gives":18,"saved_s":36,"cost_s":16.351421356201172,"detour_s":2.3514204025268555,"quest_s":14,"pace_per_min":30,"progress":0}
+Halfharad|17:46:36|world_quest.start|{"quest":96589,"hunt":1,"progress":0}
+Halfeverd|17:46:36|world_quest.considered|{"quest":96591,"worth":true,"gives":18,"saved_s":36,"cost_s":18.73063850402832,"detour_s":4.73063850402832,"quest_s":14,"pace_per_min":30,"progress":0}
+Halfeverd|17:46:36|world_quest.start|{"quest":96591,"hunt":1,"progress":0}
+Halfvoidd|17:46:36|world_quest.considered|{"quest":96588,"worth":true,"gives":18,"saved_s":36,"cost_s":16.782211303710938,"detour_s":2.7822113037109375,"quest_s":14,"pace_per_min":30,"progress":0}
+Halfvoidd|17:46:36|world_quest.start|{"quest":96588,"hunt":1,"progress":0}
+Fulleverd|17:46:36|world_quest.considered|{"quest":96591,"worth":false,"gives":18,"saved_s":36,"cost_s":98.06396484375,"detour_s":4.73063850402832,"quest_s":93.33332824707031,"pace_per_min":30,"progress":0}
+Halfisled|17:46:36|world_quest.considered|{"quest":95942,"worth":true,"gives":18,"saved_s":36,"cost_s":33.63914489746094,"detour_s":19.639144897460938,"quest_s":14,"pace_per_min":30,"progress":0}
+Halfisled|17:46:36|world_quest.start|{"quest":95942,"hunt":1,"progress":0}
+Fullisled|17:46:36|world_quest.considered|{"quest":95942,"worth":false,"gives":18,"saved_s":36,"cost_s":112.97247314453125,"detour_s":19.639144897460938,"quest_s":93.33332824707031,"pace_per_min":30,"progress":0}
+Fullharad|17:46:36|world_quest.considered|{"quest":96589,"worth":false,"gives":18,"saved_s":36,"cost_s":95.68474578857422,"detour_s":2.3514204025268555,"quest_s":93.33332824707031,"pace_per_min":30,"progress":0}
+Fullvoidd|17:46:36|world_quest.considered|{"quest":96588,"worth":false,"gives":18,"saved_s":36,"cost_s":96.11553955078125,"detour_s":2.7822113037109375,"quest_s":93.33332824707031,"pace_per_min":30,"progress":0}

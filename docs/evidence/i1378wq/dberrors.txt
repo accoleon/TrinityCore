@@ -1,0 +1,6 @@
+Distinct lines of DBErrors.log: base boot (before the change) and last boot; lines only in the last boot:
+4441
+4435
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-187060-00000003D3
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-189364-0000000544
+WaypointMovementGenerator::DoInitialize: couldn't load path for Creature-0-1-2444-0-197246-0000000578

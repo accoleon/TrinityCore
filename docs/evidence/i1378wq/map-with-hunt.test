@@ -1,0 +1,7 @@
+# The Eversong Woods map of a character with a hunt there: Prey: Venom Ambush (96591) is on it.
+type /wth overlay
+expect 'eval OpenWorldMap(2395) return WorldMapFrame:GetMapID()' 'results[0]' == 2395
+expect 'eval return C_QuestLog.IsOnQuest(91108)' 'results[0]' == true
+expect 'eval return C_TaskQuest.IsActive(96591)' 'results[0]' == true
+expect 'eval for _,i in ipairs(C_TaskQuest.GetQuestsOnMap(2395)) do if i.questID==96591 then return true end end return false' 'results[0]' == true
+shot map-with-hunt

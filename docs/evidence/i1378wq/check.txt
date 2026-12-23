@@ -1,0 +1,9 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_25_01_world
+PASS  2  log  1 == 1  Loaded 263 world quests of 112 world states, .* 260 with a c
+PASS  3  log  1 >= 1  Wqguided .*entered the area of quest 96591 without meeting i
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  6  db  4 >= 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  8  log  0 == 0  world_quest|areatrigger_task
+check: 8 passed, 0 failed
