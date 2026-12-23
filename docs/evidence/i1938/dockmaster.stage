@@ -1,0 +1,11 @@
+# Two solo level 81 bots with Murder Row: Harbored Secrets in the log, at the harbor beside the ship, on the
+# Eversong Woods guide at the step that meets Belath Dawnblade.
+defaults
+  gear provision dps normal
+  quest 90821 held
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 97
+  at 0 9286 -4239 4.7
+  goal questing
+
+bot Dockada Human Female Paladin Retribution 81
+bot Dockbren BloodElf Male Warrior Fury 81

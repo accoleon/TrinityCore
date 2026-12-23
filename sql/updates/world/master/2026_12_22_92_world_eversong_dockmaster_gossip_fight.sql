@@ -2,7 +2,7 @@
 -- He stands friendly with a gossip option shown while the quest is incomplete. Picking it gives the speaking credit,
 -- turns him hostile and starts his attack on the player; his loot carries the quest item. A respawn or a return home
 -- after combat makes him friendly with his gossip flag again. Every player needs a kill of their own, hence the short
--- respawn time.
+-- respawn time. He takes the content tuning of the quest itself, so he stands at the level of the players on it.
 
 SET @QUEST := 90821;
 SET @DOCKMASTER := 244474;
@@ -11,7 +11,7 @@ SET @MENU := 235938;
 SET @GOSSIPOPTION := 134044;
 SET @OPTION := 0;
 SET @TEXT := 291693;
-SET @CONTENTTUNING := 3313;
+SET @CONTENTTUNING := 3085;
 SET @HOSTILE := 14;
 SET @CGUID := 99838000;
 
