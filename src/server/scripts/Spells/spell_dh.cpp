@@ -822,12 +822,29 @@ class spell_dh_havoc_strike : public SpellScript
         }
     }
 
+    bool IsLastSlash() const
+    {
+        switch (GetSpellInfo()->Id)
+        {
+            case 200685:
+            case 210155:
+            case HavocDemonHunter::BladeDanceFirstBlood2:
+            case HavocDemonHunter::DeathSweepFirstBlood2:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     void HandleDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
     {
         if (spell_dh_art_of_the_glaive const* art = spell_dh_art_of_the_glaive::Get(GetCaster()))
             AddPct(pctMod, IsChaosStrike() ? art->ChaosStrikePct : art->BladeDancePct);
         if (IsFirstBlood())
             AddPct(pctMod, HavocDemonHunter::TalentAmount(GetCaster(), SPELL_DH_FIRST_BLOOD, EFFECT_0));
+        // Eternal Hunt's spell modifier raises every slash; the last one takes its percent a second time
+        if (IsLastSlash())
+            AddPct(pctMod, HavocDemonHunter::TalentAmount(GetCaster(), HavocDemonHunter::EternalHuntBladeDance, EFFECT_0));
     }
 
     void HandleHit() const;
@@ -871,6 +888,35 @@ void spell_dh_havoc_strike::HandleHit() const
     if (spell_dh_essence_break_debuff* script = debuff->GetScript<spell_dh_essence_break_debuff>(); script && script->TryStrike())
         caster->CastSpell(target, HavocDemonHunter::EssenceBreakStrike, HavocDemonHunter::Triggered());
 }
+
+// 255260 - Chaos Brand
+class spell_dh_chaos_brand : public AuraScript
+{
+    static constexpr uint32 ChaosBrand = 1490;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ ChaosBrand });
+    }
+
+    // one brand per enemy, whichever demon hunter applied it
+    bool CheckProc(ProcEventInfo const& eventInfo) const
+    {
+        Unit const* target = eventInfo.GetActionTarget();
+        return target && target != GetUnitOwner() && target->IsAlive() && !target->HasAura(ChaosBrand);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo) const
+    {
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), ChaosBrand, HavocDemonHunter::Triggered());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dh_chaos_brand::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dh_chaos_brand::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
 
 // 428492 - Chaotic Disposition (attached to the Chaos damage spells)
 // Effect 0 independent rolls of effect 1 / 100 percent, each adding effect 2 percent damage
@@ -5314,6 +5360,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_army_unto_oneself);
     RegisterSpellScript(spell_dh_blade_dance);
     RegisterSpellScript(spell_dh_art_of_the_glaive);
+    RegisterSpellScript(spell_dh_chaos_brand);
     RegisterSpellScript(spell_dh_chaotic_disposition);
     RegisterSpellScript(spell_dh_essence_break_debuff);
     RegisterSpellScript(spell_dh_exergy);

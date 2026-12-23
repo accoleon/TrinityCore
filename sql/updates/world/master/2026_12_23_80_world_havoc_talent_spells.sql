@@ -1,11 +1,12 @@
 -- Havoc Demon Hunter: First Blood, Essence Break, Eye Beam, Throw Glaive and Aldrachi Reaver spell scripts.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN
-('spell_dh_art_of_the_glaive', 'spell_dh_chaotic_disposition', 'spell_dh_essence_break_debuff', 'spell_dh_exergy',
+('spell_dh_art_of_the_glaive', 'spell_dh_chaos_brand', 'spell_dh_chaotic_disposition', 'spell_dh_essence_break_debuff', 'spell_dh_exergy',
 'spell_dh_eye_beam_final_breath', 'spell_dh_havoc_blade_dance', 'spell_dh_havoc_chaos_strike', 'spell_dh_havoc_strike',
 'spell_dh_havoc_the_hunt', 'spell_dh_havoc_throw_glaive', 'spell_dh_initiative', 'spell_dh_initiative_vengeful_retreat',
 'spell_dh_reavers_glaive', 'spell_dh_soulscar', 'spell_dh_warblades_hunger_felblade', 'spell_dh_wounded_quarry');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (442290, 'spell_dh_art_of_the_glaive'),
+(255260, 'spell_dh_chaos_brand'),
 (199547, 'spell_dh_chaotic_disposition'),
 (222031, 'spell_dh_chaotic_disposition'),
 (201428, 'spell_dh_chaotic_disposition'),
