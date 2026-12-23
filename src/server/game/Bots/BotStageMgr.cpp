@@ -1186,6 +1186,9 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
         // are the file's own lines): a quest still in the log leaves it.
         for (uint32 id : action.Ids)
         {
+            // a weekly quest done this week is in the weekly set as well, or it is offered again
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(id); quest && quest->IsWeekly())
+                bot->SetWeeklyQuestStatus(id);
             if (bot->IsQuestRewarded(id))
                 continue;
             if (bot->IsActiveQuest(id))
