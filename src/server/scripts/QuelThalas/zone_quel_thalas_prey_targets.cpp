@@ -1,0 +1,148 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "ScriptMgr.h"
+#include "AreaTrigger.h"
+#include "AreaTriggerAI.h"
+#include "Creature.h"
+#include "SmartAI.h"
+#include "SpellInfo.h"
+#include "SpellScript.h"
+
+enum PreyTargetSpells
+{
+    // Shaman
+    SPELL_EARTHGRAB_TOTEM_SUMMON            = 1254819,
+
+    // Hunter
+    SPELL_EXPLOSIVE_SCATTERSHOT_MISSILE     = 1255171,
+
+    // Paladin
+    SPELL_IMPENDING_JUSTICE_MISSILE         = 1255468,
+
+    // Tinker
+    SPELL_MISSILE_BARRAGE_MISSILE           = 1253009,
+
+    // Berserker
+    SPELL_WHIRLING_AXE_DAMAGE               = 1251805,
+
+    // Void
+    SPELL_GRAVITY_WELL_AREA                 = 1255855,
+
+    // Death knight
+    SPELL_FATAL_GRASP_PULL                  = 1256210
+};
+
+// The combat of a Prey target. Its abilities, their timers and its texts are smart_scripts and creature_text
+// rows of the creature; this class adds the health threshold at which the hunt takes the fight over.
+struct npc_prey_target : public SmartAI
+{
+    static constexpr float HUNT_THRESHOLD_PCT = 50.0f;
+
+    explicit npc_prey_target(Creature* creature) : SmartAI(creature) { }
+
+    void JustEngagedWith(Unit* enemy) override
+    {
+        _thresholdReached = false;
+        SmartAI::JustEngagedWith(enemy);
+    }
+
+    void DamageTaken(Unit* doneBy, uint32& damage, DamageEffectType damageType, SpellInfo const* spellInfo) override
+    {
+        SmartAI::DamageTaken(doneBy, damage, damageType, spellInfo);
+
+        if (!_thresholdReached && me->HealthBelowPctDamaged(HUNT_THRESHOLD_PCT, damage))
+        {
+            _thresholdReached = true;
+            HuntThresholdReached(doneBy, damage);
+        }
+    }
+
+    // Runs once per fight, before the damage that crosses the threshold is dealt. The hunt's escape belongs here;
+    // a target outside a hunt fights to the death.
+    void HuntThresholdReached(Unit* /*doneBy*/, uint32& /*damage*/) { }
+
+private:
+    bool _thresholdReached = false;
+};
+
+// 1254818 - Earthgrab Totem, 1255170 - Explosive Scattershot, 1255466 - Impending Justice, 1253008 - Missile Barrage,
+// 1255851 - Gravity Well, 1256204 - Fatal Grasp
+// The cast only picks its targets; the spell given here is what lands on each of them.
+class spell_prey_cast_on_picked_target : public SpellScript
+{
+public:
+    explicit spell_prey_cast_on_picked_target(uint32 spellId) : _spellId(spellId) { }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ _spellId });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), _spellId, TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_prey_cast_on_picked_target::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+    uint32 _spellId;
+};
+
+// 1251801 - Whirling Axe (areatrigger 39364): the axe flies to the target's spot and spins there until it expires
+struct at_prey_whirling_axe : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    static constexpr float SPEED = 14.0f;
+
+    void OnCreate(Spell const* creatingSpell) override
+    {
+        Unit const* target = creatingSpell->m_targets.GetUnitTarget();
+        if (!target)
+            return;
+
+        std::array<G3D::Vector3, 4> points;
+        points[0] = points[1] = G3D::Vector3(at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
+        points[2] = points[3] = G3D::Vector3(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        if ((points[3] - points[0]).length() > 1.0f)
+            at->InitSplines(points, SPEED, false);
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (caster && caster->IsValidAttackTarget(unit))
+            caster->CastSpell(unit, SPELL_WHIRLING_AXE_DAMAGE, TRIGGERED_FULL_MASK);
+    }
+};
+
+void AddSC_quel_thalas_prey_targets()
+{
+    RegisterCreatureAI(npc_prey_target);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_earthgrab_totem", SPELL_EARTHGRAB_TOTEM_SUMMON);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_explosive_scattershot", SPELL_EXPLOSIVE_SCATTERSHOT_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_impending_justice", SPELL_IMPENDING_JUSTICE_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_missile_barrage", SPELL_MISSILE_BARRAGE_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_gravity_well", SPELL_GRAVITY_WELL_AREA);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_fatal_grasp", SPELL_FATAL_GRASP_PULL);
+    RegisterAreaTriggerAI(at_prey_whirling_axe);
+}
