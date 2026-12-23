@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE (Entry,Item) IN ((121589,213157),(111235,192768))" == 2
+db hotfixes "SELECT COUNT(*) FROM item_sparse WHERE ID=213157" == 1
+log DBErrors.log "121589|111235|213157|192768" == 0
