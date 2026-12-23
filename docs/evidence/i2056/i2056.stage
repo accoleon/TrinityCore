@@ -1,0 +1,14 @@
+# Item 2056: quest 86914 just accepted, two level 84 paladins beside the giver.
+defaults
+  level 84
+  quest 86914 held
+  at 2694 1266.62 937.73 1332.5
+  goal questing
+
+bot Harlanda human female paladin retribution
+  gear provision dps
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)" step 42
+
+bot Harmond human male paladin retribution
+  gear provision dps
+  route "RestedXP Midnight\a) Of Caves and Cradles" step 75
