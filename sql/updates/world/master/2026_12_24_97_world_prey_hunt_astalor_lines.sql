@@ -2,8 +2,8 @@
 -- when the quest is turned in. Each pair of targets of Quel'Thalas has its own first and last line; retail videos show the last lines of
 -- all fifteen pairs. The lines of the Coiled Isle's targets are not seen in a video: the texts name the Fang, and the order of the client's
 -- ConversationLine rows gives the other three (estimate).
--- Their first lines follow a silent line of one second. One of five lines is said at the reveal, for every target.
--- A conversation id is its first line's id + 900000: the client data holds no conversation ids for these lines.
+-- Every line of the accept follows a silent line, which is the conversation's first. One of five lines is said at the reveal, for every target.
+-- A conversation id is the id of its first line (for the accept lines of Quel'Thalas, its first spoken line) + 900000: the client data holds no conversation ids for these lines.
 CREATE TABLE IF NOT EXISTS `prey_hunt_line` (
   `TargetIndex` tinyint unsigned NOT NULL COMMENT 'prey_hunt_target, 0: every target',
   `Event` tinyint unsigned NOT NULL COMMENT '0 accepted, 1 target revealed, 2 turned in',
@@ -90,21 +90,21 @@ INSERT INTO `prey_hunt_line` (`TargetIndex`,`Event`,`ConversationID`,`Comment`) 
 
 DELETE FROM `conversation_template` WHERE `Id` IN (984458,984460,984462,984464,984467,984470,984473,984475,984477,984479,984481,984483,984485,984487,984489,995477,995479,995481,995483,1020001,1020002,1020003,1020004,1020005,984459,984461,984463,984465,984469,984472,984474,984476,984478,984480,984482,984484,984486,984488,984490,995485,995486,995487,995488);
 INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`ScriptName`,`VerifiedBuild`) VALUES
-(984458,84458,0,0,'',0),
-(984460,84460,0,0,'',0),
-(984462,84462,0,0,'',0),
-(984464,84464,0,0,'',0),
-(984467,84467,0,0,'',0),
-(984470,84470,0,0,'',0),
-(984473,84473,0,0,'',0),
-(984475,84475,0,0,'',0),
-(984477,84477,0,0,'',0),
-(984479,84479,0,0,'',0),
-(984481,84481,0,0,'',0),
-(984483,84483,0,0,'',0),
-(984485,84485,0,0,'',0),
-(984487,84487,0,0,'',0),
-(984489,84489,0,0,'',0),
+(984458,90848,0,0,'',0),
+(984460,90849,0,0,'',0),
+(984462,90850,0,0,'',0),
+(984464,90851,0,0,'',0),
+(984467,90852,0,0,'',0),
+(984470,90853,0,0,'',0),
+(984473,90854,0,0,'',0),
+(984475,90855,0,0,'',0),
+(984477,90856,0,0,'',0),
+(984479,90857,0,0,'',0),
+(984481,90858,0,0,'',0),
+(984483,90860,0,0,'',0),
+(984485,90859,0,0,'',0),
+(984487,90861,0,0,'',0),
+(984489,90862,0,0,'',0),
 (995477,95477,0,0,'',0),
 (995479,95479,0,0,'',0),
 (995481,95481,0,0,'',0),
@@ -135,22 +135,37 @@ INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`
 (995488,95488,0,0,'',0);
 
 -- UiCamera 119, Default-BloodElf-Male-R: the camera of the sniffed lines whose speaker has Astalor's model
-DELETE FROM `conversation_line_template` WHERE `Id` IN (95477,95479,95481,95483,84458,84460,84462,84464,84467,84470,84473,84475,84477,84479,84481,84483,84485,84487,84489,95478,95480,95482,95484,120001,120002,120003,120004,120005,84459,84461,84463,84465,84469,84472,84474,84476,84478,84480,84482,84484,84486,84488,84490,95485,95486,95487,95488);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (90848,90849,90850,90851,90852,90853,90854,90855,90856,90857,90858,90859,90860,90861,90862,95477,95479,95481,95483,84458,84460,84462,84464,84467,84470,84473,84475,84477,84479,84481,84483,84485,84487,84489,95478,95480,95482,95484,120001,120002,120003,120004,120005,84459,84461,84463,84465,84469,84472,84474,84476,84478,84480,84482,84484,84486,84488,84490,95485,95486,95487,95488);
 INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`ChatType`,`VerifiedBuild`) VALUES
+(90848,119,0,0,0,0),
 (84458,119,0,0,0,0),
+(90849,119,0,0,0,0),
 (84460,119,0,0,0,0),
+(90850,119,0,0,0,0),
 (84462,119,0,0,0,0),
+(90851,119,0,0,0,0),
 (84464,119,0,0,0,0),
+(90852,119,0,0,0,0),
 (84467,119,0,0,0,0),
+(90853,119,0,0,0,0),
 (84470,119,0,0,0,0),
+(90854,119,0,0,0,0),
 (84473,119,0,0,0,0),
+(90855,119,0,0,0,0),
 (84475,119,0,0,0,0),
+(90856,119,0,0,0,0),
 (84477,119,0,0,0,0),
+(90857,119,0,0,0,0),
 (84479,119,0,0,0,0),
+(90858,119,0,0,0,0),
 (84481,119,0,0,0,0),
+(90860,119,0,0,0,0),
 (84483,119,0,0,0,0),
+(90859,119,0,0,0,0),
 (84485,119,0,0,0,0),
+(90861,119,0,0,0,0),
 (84487,119,0,0,0,0),
+(90862,119,0,0,0,0),
 (84489,119,0,0,0,0),
 (95477,119,0,0,0,0),
 (95478,119,0,0,0,0),

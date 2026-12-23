@@ -1,0 +1,8 @@
+# the updater applied both files; no DBErrors row of this boot names a row of them (995478, 995480, 995482, 995484 are rows of the file's
+# first version, in this slice's database only)
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_24_97_world_prey_hunt_astalor_lines.sql'" == 1
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_03_hotfixes_prey_reveal_lines.sql'" == 1
+db world "SELECT COUNT(*) FROM prey_hunt_line" == 73
+db world "SELECT COUNT(*) FROM prey_hunt_line l LEFT JOIN conversation_template t ON t.Id = l.ConversationID WHERE t.Id IS NULL" == 0
+db world "SELECT COUNT(*) FROM creature WHERE guid = 99482657 AND id = 246231 AND position_z BETWEEN 25 AND 26" == 1
+log DBErrors.log "prey_hunt|hotfix id 2000010|Conversation 9844|Conversation 10200|Conversation 9954(77|79|81|83|85|86|87|88)|(9084|9085|9086|12000)[0-9]" == 0

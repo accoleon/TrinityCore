@@ -1,0 +1,7 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_24_97_wor
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_03_hot
+PASS  5  db  73 == 73  SELECT COUNT(*) FROM prey_hunt_line
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM prey_hunt_line l LEFT JOIN conversation
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid = 99482657 AND id =
+PASS  8  log  0 == 0  prey_hunt|hotfix id 2000010|Conversation 9844|Conversation 1
+check: 6 passed, 0 failed
