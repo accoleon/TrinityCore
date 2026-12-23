@@ -11,3 +11,6 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 UPDATE `creature_template` SET `faction` = 7 WHERE `entry` = 247649 AND `faction` = 35;
 
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3321 WHERE `Entry` = 247649 AND `DifficultyID` = 0 AND `ContentTuningID` = 0;
+
+-- The quest giver stands on the building's floor, not on the terrain under it
+UPDATE `creature` SET `position_z` = 33.15 WHERE `guid` = 99482760 AND `id` = 250888 AND `position_z` < 30;

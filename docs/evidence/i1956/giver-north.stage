@@ -1,0 +1,12 @@
+# Three bots north of the quest giver with the objective filled, at the turn-in step
+defaults
+  level 81
+  gear provision dps normal
+  quest 91388 complete
+  at 0 7919.40 -4224.62 31.86
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 142
+
+bot Giverada bloodelf female paladin retribution
+bot Giverbel voidelf male mage frost
+bot Givercor orc male hunter beastmastery
