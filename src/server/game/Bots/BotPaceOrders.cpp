@@ -303,8 +303,8 @@ namespace
             AddSpline(tank, way);
             return way;
         }
-        // During a gather the others keep behind the tank on purpose.
-        if (BotGateOrders::OnErrand(controller, run, member) || (Gathers(run) && !rides))
+        // During a gather the others keep behind the tank on purpose, except one that comes back from a boon or a gate's spawn.
+        if (BotGateOrders::OnErrand(controller, run, member) || (Gathers(run) && !rides && !run.Gates.Away.count(member->GetGUID())))
             return std::nullopt;
         way.Case = "catch_up";
         bool const together = BotPaceOrders::Rides(tank);

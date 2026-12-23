@@ -1,0 +1,11 @@
+log casts 153 share 0.87 {'0-3yd': (68, 0.93), '3-6yd': (44, 0.89), '6-9yd': (26, 0.88), '9-12yd': (2, 0.77), '12-15yd': (13, 0.53)}
++20 casts 269 share 0.71 {'0-3yd': (42, 0.84), '3-6yd': (72, 0.83), '6-9yd': (38, 0.85), '9-12yd': (31, 0.76), '12-15yd': (86, 0.48)}
++24 casts 307 share 0.79 {'0-3yd': (59, 0.92), '3-6yd': (50, 0.84), '6-9yd': (61, 0.84), '9-12yd': (52, 0.83), '12-15yd': (85, 0.59)}
+casts over 12 yd from the tank: tank walking (over 4 yd/s in 3 s) / standing
+log {'near standing': 134, 'far walking': 9, 'far standing': 4, 'near walking': 6}
++20 {'near standing': 164, 'far walking': 49, 'far standing': 37, 'near walking': 19}
++24 {'near standing': 207, 'far standing': 56, 'near walking': 15, 'far walking': 29}
+rga seconds 1436 {'walk 25+': 100, 'walk 12-25': 178, 'stand 12-25': 201, 'stand 0-9': 592, 'stand 25+': 139, 'stand 9-12': 110, 'walk 0-9': 62, 'walk 9-12': 54}
+    [('Movement.owner.claim:UpdateCombatHazardAvoidance', 36), ('Travel.steer.leg:hazard', 32), ('Movement.owner.claim:UpdateOrderedWalk', 9), ('Movement.owner.claim:UpdateCasterEscort', 8), ('Travel.steer.leg:dungeon_shelter', 5), ('Movement.owner.claim:kick_step_in', 5), ('Travel.steer.leg:carried_area', 3), ('Travel.steer.leg:follow_stop', 3), ('Movement.owner.claim:BotWayOrders', 2), ('Travel.steer.leg:dungeon_gate_use', 2), ('Travel.steer.leg:way_round', 1), ('Movement.owner.claim:BotBoonOrders', 1)]
+rgb seconds 1453 {'walk 12-25': 123, 'walk 25+': 49, 'stand 25+': 103, 'stand 12-25': 213, 'stand 9-12': 200, 'stand 0-9': 697, 'walk 0-9': 31, 'walk 9-12': 37}
+    [('Travel.steer.leg:hazard', 18), ('Movement.owner.claim:UpdateCombatHazardAvoidance', 17), ('Travel.steer.leg:dungeon_shelter', 4), ('Movement.owner.claim:UpdateCasterEscort', 4), ('Movement.owner.claim:kick_step_in', 3), ('Travel.steer.leg:way_round', 3), ('Movement.owner.claim:BotWayOrders', 2), ('Travel.steer.leg:follow', 1), ('Movement.owner.claim:dungeon_run_back', 1), ('Travel.steer.leg:dungeon_run_back', 1), ('Movement.owner.claim:UpdateOrderedWalk', 1)]

@@ -380,6 +380,7 @@ namespace BotOrder
         bool Counted = false;           // the controller counted the order among the spawn's tries
         bool AtStand = false;           // used in the fight at a chained gather's party stand beside the spawn
         bool Fetch = false;             // the member goes alone while the puller goes on with the route
+        uint32 WalkMs = 0;              // the user's walk to the spawn when the order was issued
         bool Passing = false;           // the fetcher passes the spawn while the puller gathers: it uses it in the fight too
     };
 

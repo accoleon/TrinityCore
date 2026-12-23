@@ -614,20 +614,29 @@ namespace BotDungeonPrepRules
     constexpr bool BoonWorthFetch(float yd) { return yd <= FETCH_MAX_YARDS; }
 
     /// Whether a member uses a guide boon it passes while the puller draws the gather to its stand: the run follows a route
-    /// (\a onRoute), the puller gathers and has no stand yet (\a draws), the spawn is within `PASS_YARDS` of the member (\a yd), and
-    /// nothing attacks the member (\a attacked).
+    /// (\a onRoute), the puller gathers and has no stand yet (\a draws), nothing attacks the member (\a attacked), and the spawn is within
+    /// `PASS_YARDS` of it (\a yd) or lies on its way to the party: up to `PASS_WAY_YARDS` off, and the way over it \a detourYd longer
+    /// than the straight one (negative: the member fights).
     inline constexpr float PASS_YARDS = 15.0f;
-    constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, bool attacked)
+    inline constexpr float PASS_WAY_YARDS = 60.0f;
+    constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, float detourYd, bool attacked)
     {
-        return onRoute && draws && !attacked && yd <= PASS_YARDS;
+        return onRoute && draws && !attacked && (yd <= PASS_YARDS || (yd <= PASS_WAY_YARDS && detourYd >= 0.0f && detourYd <= PASS_YARDS));
     }
 
     /// Whether a use on the way is given up, \a sinceMs after its order: the cast has not begun and the member is attacked, or
-    /// `PASS_MS` have passed (the walk of `PASS_YARDS` and a hit waited for).
-    inline constexpr uint32 PASS_MS = 8000;
-    constexpr bool PassingBoonEnds(bool passing, bool fired, bool attacked, uint32 sinceMs)
+    /// the walk (\a walkMs) and `PASS_MS` for the ground or a hit waited for have passed.
+    inline constexpr uint32 PASS_MS = 6000;
+    constexpr bool PassingBoonEnds(bool passing, bool fired, bool attacked, uint32 sinceMs, uint32 walkMs)
     {
-        return passing && !fired && (attacked || sinceMs >= PASS_MS);
+        return passing && !fired && (attacked || sinceMs >= PASS_MS + walkMs);
+    }
+
+    /// Whether a speed ability is kept on the way to a boon (\a yd left): the walk after the use (\a onYd) is the longer one, and its
+    /// cooldown (\a cooldownMs) is not over when that walk begins, \a useMs of the use's cast included.
+    constexpr bool SpeedKeptForWayOn(float yd, float onYd, float runYdS, uint32 useMs, uint32 cooldownMs)
+    {
+        return onYd > yd && runYdS > 0.0f && float(cooldownMs) > yd / runYdS * 1000.0f + float(useMs);
     }
 
     /// Whether the party still leaves the member that fetched a boon or used a gate's spawn out of its gather: while its order is open

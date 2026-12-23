@@ -32,7 +32,7 @@ class Player;
 /// the puller reads (`BotDungeonMgr::BoonOf`) to walk the party to the spawn before the route's next pull. A run on a route
 /// is not walked to a spawn away from the puller: one member fetches the boon alone (`Gates.BoonFetch`) while the puller goes
 /// on, through its pulls and fights, and follows after; neither the walk nor a pull waits for it. A member that passes a spawn
-/// while the puller draws a gather to its stand uses it then (`Gates.BoonPassing`). Otherwise, once the
+/// while the puller draws a gather to its stand, or that fights nothing and has the spawn on its way to the puller, uses it then (`Gates.BoonPassing`). Otherwise, once the
 /// puller is as near as its user's walk, form and cast take, the controller picks the user (a member that meets the use now, else one that knows the
 /// boon's form spell; the nearer among equals) and gives it a boon order (`BotOrder::BoonFields`): walk to the spawn,
 /// take the form, use it. The order lands when every living member carries the aura; a use that gives nothing is tried
@@ -47,6 +47,9 @@ public:
     /// Whether \a bot carries out a boon order at a gather's stand (in or out of the fight) or fetches a boon alone (until something fights it): its walk to the spawn, the form
     /// and the use's cast. The party layer gives it the bot's movement (`MoveOwner::Boon`) and the rotation holds meanwhile.
     static bool HoldsBot(Player const* bot);
+    /// Whether \a bot walks to a boon and keeps a speed ability of \a cooldownMs for the longer walk after the use, to the gather's stand or
+    /// its puller (`BotDungeonPrepRules::SpeedKeptForWayOn`).
+    static bool KeepsSpeed(Player const* bot, uint32 cooldownMs);
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// Whether \a run follows a keystone route (`BotDungeonMgr::RunRoute`), read from its puller.
     static bool OnRoute(Player* puller, BotDungeonMgr::Run& run);

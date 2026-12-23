@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotBoonOrders.h"
 #include "BotFloor.h"
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
@@ -706,6 +707,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         if (!info || me->GetSpellHistory()->HasGlobalCooldown(info))
         {
             NoteWalkSkip(i, "gcd", yd);
+            continue;
+        }
+        if (speedCast && !urgent && BotBoonOrders::KeepsSpeed(me, std::max(info->RecoveryTime, info->CategoryRecoveryTime)))
+        {
+            NoteWalkSkip(i, "kept_for_way_on", yd);
             continue;
         }
         if (row.Kind == WalkAbilityKind::TargetCharge || row.Kind == WalkAbilityKind::PointLeap
