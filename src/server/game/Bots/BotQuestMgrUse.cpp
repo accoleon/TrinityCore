@@ -4015,56 +4015,73 @@ bool BotQuestMgr::FightHolds(Player const* bot)
 
 void BotQuestMgr::WalkIntoAim(Player* bot, State& state, Creature* target, float reach)
 {
-    if (bot->GetDistance(target) <= reach && !bot->IsWithinLOSInMap(target))
+    if (state.AimTarget != target->GetGUID())
     {
-        if (state.AimStandTarget != target->GetGUID())
+        if (bot->GetDistance(target) > reach || bot->IsWithinLOSInMap(target))
         {
-            state.AimStandTarget = target->GetGUID();
-            state.AimStandFound = false;
-
-            constexpr uint32 BEARINGS = 16;
-            constexpr std::size_t MAX_PATHS = 8;
-            constexpr float MAX_FLOOR_GAP_YD = 15.0f;
-            constexpr float MAX_WALK_YD = 80.0f;
-            std::vector<Position> places;
-            for (float const share : { 0.4f, 0.6f, 0.8f })
-                for (uint32 i = 0; i < BEARINGS; ++i)
-                {
-                    float const angle = 2.0f * float(M_PI) * float(i) / float(BEARINGS);
-                    float const px = target->GetPositionX() + std::cos(angle) * reach * share;
-                    float const py = target->GetPositionY() + std::sin(angle) * reach * share;
-                    float const pz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), px, py, bot->GetPositionZ() + MAX_FLOOR_GAP_YD, true,
-                        2.0f * MAX_FLOOR_GAP_YD);
-                    if (pz > INVALID_HEIGHT && target->GetDistance(px, py, pz) <= reach
-                        && target->IsWithinLOS(px, py, pz + bot->GetCollisionHeight()))
-                        places.emplace_back(px, py, pz);
-                }
-            std::ranges::sort(places, {}, [bot](Position const& place) { return bot->GetExactDist(place); });
-            if (places.size() > MAX_PATHS)
-                places.resize(MAX_PATHS);
-            for (Position const& place : places)
-            {
-                PathGenerator path(bot);
-                if (!path.CalculatePath(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ())
-                    || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > MAX_WALK_YD)
-                    continue;
-                state.AimStandFound = true;
-                state.AimStandX = place.GetPositionX();
-                state.AimStandY = place.GetPositionY();
-                state.AimStandZ = place.GetPositionZ();
-                break;
-            }
-            InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), 0, state.AimStandFound ? "aim_place" : "no_aim_place")
-                .UInt("candidates", places.size()).Real("reach", reach).Real("x", state.AimStandX).Real("y", state.AimStandY)
-                .Real("z", state.AimStandZ).Emit();
-        }
-        if (state.AimStandFound && bot->GetExactDist2d(state.AimStandX, state.AimStandY) > 1.0f)
-        {
-            WalkToTarget(bot, state, state.AimStandX, state.AimStandY, state.AimStandZ);
+            WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
             return;
         }
+
+        // The creature is in reach and hidden: the places around it that see it, the nearest first.
+        constexpr uint32 BEARINGS = 16;
+        constexpr std::size_t MAX_PLACES = 8;
+        constexpr float MAX_FLOOR_GAP_YD = 15.0f;
+        state.AimTarget = target->GetGUID();
+        state.AimPlaces.clear();
+        state.AimWalking = false;
+        for (float const share : { 0.4f, 0.6f, 0.8f })
+            for (uint32 i = 0; i < BEARINGS; ++i)
+            {
+                float const angle = 2.0f * float(M_PI) * float(i) / float(BEARINGS);
+                float const px = target->GetPositionX() + std::cos(angle) * reach * share;
+                float const py = target->GetPositionY() + std::sin(angle) * reach * share;
+                float const pz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), px, py, bot->GetPositionZ() + MAX_FLOOR_GAP_YD, true,
+                    2.0f * MAX_FLOOR_GAP_YD);
+                if (pz > INVALID_HEIGHT && target->GetDistance(px, py, pz) <= reach
+                    && target->IsWithinLOS(px, py, pz + bot->GetCollisionHeight()))
+                    state.AimPlaces.emplace_back(px, py, pz);
+            }
+        std::ranges::sort(state.AimPlaces, {}, [bot](Position const& place) { return bot->GetExactDist(place); });
+        if (state.AimPlaces.size() > MAX_PLACES)
+            state.AimPlaces.resize(MAX_PLACES);
+        state.AimNone = state.AimPlaces.empty();
+        if (state.AimNone)
+            InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), 0, "no_aim_place").Real("reach", reach).Emit();
     }
-    WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+
+    if (state.AimNone)
+    {
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return;
+    }
+
+    // Standing at a place without seeing the creature gives it up for the next one. With none left the bot stays where it is,
+    // and the approach watch excludes the creature.
+    if (state.AimWalking && !state.AimPlaces.empty() && bot->GetExactDist2d(state.AimPlaces.front()) <= 1.0f)
+    {
+        state.AimPlaces.erase(state.AimPlaces.begin());
+        state.AimWalking = false;
+    }
+    while (!state.AimWalking && !state.AimPlaces.empty())
+    {
+        constexpr float MAX_WALK_YD = 80.0f;
+        Position const& place = state.AimPlaces.front();
+        PathGenerator path(bot);
+        if (path.CalculatePath(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ())
+            && path.GetPathType() == PATHFIND_NORMAL && path.GetPathLength() <= MAX_WALK_YD)
+        {
+            state.AimWalking = true;
+            InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), 0, "aim_place")
+                .UInt("left", state.AimPlaces.size()).Real("reach", reach).Real("x", place.GetPositionX())
+                .Real("y", place.GetPositionY()).Real("z", place.GetPositionZ()).Emit();
+        }
+        else
+            state.AimPlaces.erase(state.AimPlaces.begin());
+    }
+    if (state.AimWalking)
+        WalkToTarget(bot, state, state.AimPlaces.front().GetPositionX(), state.AimPlaces.front().GetPositionY(),
+            state.AimPlaces.front().GetPositionZ());
 }
 
 void BotQuestMgr::ResetItemUseApproach(State& state)
@@ -4073,6 +4090,7 @@ void BotQuestMgr::ResetItemUseApproach(State& state)
     state.ItemUseApproachSinceMs = 0;
     state.ItemUseApproachTickMs = 0;
     state.ItemUseApproachBest = 0.0f;
+    state.AimTarget.Clear();
 }
 
 bool BotQuestMgr::ItemUseApproachStalled(Player* bot, State& state, Creature* target, uint32 questId)
@@ -4119,6 +4137,9 @@ bool BotQuestMgr::ItemUseApproachStalled(Player* bot, State& state, Creature* ta
     state.QuestWalkAwayLeg = false;
     state.QuestWalkAwaySinceMs = 0;
     state.QuestWalkEvWatch = 0;
+    state.QuestWalkFlips = 0;
+    state.QuestWalkFlipSinceMs = 0;
+    state.QuestWalkHasPrev = false;
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
         bot->GetMotionMaster()->MoveIdle();
     if (bot->isMoving())

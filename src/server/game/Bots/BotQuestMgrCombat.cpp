@@ -1948,7 +1948,7 @@ void BotQuestMgr::NoteBotKilled(Player* bot, Unit* killer)
     if (hpPct < OUTMATCHED_TARGET_HP_PCT)
         return;
 
-    ++state.OutmatchedDeaths;
+    state.OutmatchedDeaths = state.OutmatchedEntry == entry ? state.OutmatchedDeaths + 1 : 1;
     state.OutmatchedEntry = entry;
     state.OutmatchedName = creature->GetName();
     state.OutmatchedHpPct = hpPct;

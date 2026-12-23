@@ -30,3 +30,9 @@ WHERE s.`source` = 'rxp' AND s.`action` = 'accept' AND s.`quest_id` = 40122 AND 
 DELETE s FROM `bot_guide_step` s
 JOIN `bot_guide_step` own ON own.`source` = s.`source` AND own.`guide` = s.`guide` AND own.`action` = 'accept' AND own.`quest_id` = 40122 AND own.`step_order` = 3
 WHERE s.`source` = 'rxp' AND s.`action` = 'accept' AND s.`quest_id` = 40122 AND s.`step_order` = 1;
+
+-- "Skyriding Talents and You" (68798): the talk with Celormu (193411) is the third objective; the row for the skill of an older
+-- build is gone.
+DELETE FROM `bot_guide_step` WHERE `quest_id` = 68798 AND `action` = 'talk' AND `objective_index` = 3 AND `npc_id` = 193364;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 193411, `objective_index` = 3, `complete_cond` = 319167198
+WHERE `quest_id` = 68798 AND ((`action` = 'kill' AND `objective_index` = 3) OR (`action` = 'talk' AND `objective_index` IN (4, 5)));

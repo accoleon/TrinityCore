@@ -3553,12 +3553,29 @@ bool BotQuestMgr::AvoidOutmatchedCreature(Player* bot, State& state, uint32 ques
     }
 
     bool const sameQuest = state.OutmatchedQuest == questId;
-    std::erase_if(others, [&](uint32 other)
+    auto const dropLost = [&]
     {
-        return other == entry || (sameQuest && state.OutmatchedAvoid.contains(other)) || !CreatureEntryIsSpawned(other);
-    });
+        std::erase_if(others, [&](uint32 other)
+        {
+            return other == entry || (sameQuest && state.OutmatchedAvoid.contains(other)) || !CreatureEntryIsSpawned(other);
+        });
+    };
+    dropLost();
+    // Nothing else credits that objective, but other parts of the quest's progress bar are open: their creatures fill it.
     if (others.empty())
-        return false;
+    {
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                && (objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) && !IsGuideQuestObjectiveDone(bot, questId, objective))
+            {
+                others.push_back(uint32(objective.ObjectID));
+                others.insert(others.end(), GetKillCreditCreatures(uint32(objective.ObjectID)).begin(),
+                    GetKillCreditCreatures(uint32(objective.ObjectID)).end());
+            }
+        dropLost();
+        if (others.empty())
+            return false;
+    }
 
     if (!sameQuest)
         state.OutmatchedAvoid.clear();

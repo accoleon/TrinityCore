@@ -1251,10 +1251,12 @@ private:
         // The item-use walk's approach watch: the creature walked to, when its distance last dropped a yard below its
         // best, that best, and the watch's last tick.
         ObjectGuid ItemUseApproachTarget;
-        // The place WalkIntoAim chose for a hidden creature, looked for once per creature.
-        ObjectGuid AimStandTarget;
-        bool AimStandFound = false;
-        float AimStandX = 0.0f, AimStandY = 0.0f, AimStandZ = 0.0f;
+        // The hidden creature WalkIntoAim walks around, the places that see it (the front one is walked to), and whether none
+        // was found.
+        ObjectGuid AimTarget;
+        std::vector<Position> AimPlaces;   // bot-state: owner State
+        bool AimWalking = false;
+        bool AimNone = false;
         uint32 ItemUseApproachSinceMs = 0;
         uint32 ItemUseApproachTickMs = 0;
         float ItemUseApproachBest = 0.0f;
