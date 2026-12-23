@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_16_world_west_sanctum_quest_spawns.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99858001 AND 99858018" == 18
+db world "SELECT COUNT(*) FROM gameobject WHERE guid = 99858001 AND id = 526810" == 1
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry = 132801 AND Item = 241192" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING (guid) WHERE c.name IN ('Sanctpal','Sanctmag','Sanctwar') AND r.quest IN (88978, 88979)" == 6
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c USING (guid) WHERE c.name IN ('Sanctpal','Sanctmag','Sanctwar') AND r.step_order >= 159" == 3
+log DBErrors.log "(240416|240421|242520|242521|242604|526810|132801|998580[0-9]{2})" == 0

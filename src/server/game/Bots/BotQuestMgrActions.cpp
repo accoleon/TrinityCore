@@ -3333,6 +3333,14 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         return true;
     }
 
+    // The core asks for a position inside the display box grown by the interaction distance, which a bot in range
+    // by distance can still be outside: close in until it is inside.
+    if (!go->IsAtInteractDistance(bot) && bot->GetExactDist(go) > CONTACT_DISTANCE)
+    {
+        MoveToArriving(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), CONTACT_DISTANCE);
+        return true;
+    }
+
     // In range: click it. The loot manager drives the core's own path
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
     // is credited exactly as it would be for a client that opened the chest.
