@@ -78,7 +78,8 @@ when in_combat and pull_gather != 1 and knows(195292) and unstruck_enemy(8, 30) 
 # the next boss while its pull comes within the cooldown (`boss_reserve`), so a boss pull opens with it, and on the last creatures of a
 # fight for the next stand (`burst_waits`), unless the bot is in danger.
 when in_combat and knows(49028) and enemies_within(8) >= 1 and (pull_gather != 1 or self_hp_pct <= 40) and ((not boss_reserve(49028) and not burst_waits(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
-include _kits/aoe_combat.dsl 46585 8 1
+# The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.
+when in_combat and pull_gather != 1 and knows(46585) and enemies_within(8) >= 1 and ready(46585) -> cast 46585
 when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
 when victim and knows(1263824) and enemies_within(8) >= 1 and not has_aura(81256) and ready(1263824) -> cast 1263824 victim
 

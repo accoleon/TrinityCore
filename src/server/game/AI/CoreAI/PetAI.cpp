@@ -117,6 +117,11 @@ void PetAI::UpdateAI(uint32 diff)
                 AttackStart(nextTarget);
             else
                 HandleReturnMovement();
+
+            // A bot's pet in a dungeon run that is refused its target goes with its owner instead of standing where it is.
+            if (nextTarget && !me->GetVictim() && nextTarget->IsAlive() && owner && owner->IsPlayer() && owner->ToPlayer()->GetSession()
+                && owner->ToPlayer()->GetSession()->IsBotSession() && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, nextTarget))
+                HandleReturnMovement();
         }
         else
             HandleReturnMovement();
