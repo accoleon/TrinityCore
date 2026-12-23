@@ -1,0 +1,49 @@
+== patrol
+ok   BotPatrolRules: a place on a track and on a way
+ok   BotPatrolRules: the party lets the patrol pass, or walks when a wait gains nothing
+ok   BotPatrolRules: when the wait before a pull ends
+ok   BotPatrolRules: a stand clear of a patrol's walk for the fight's length
+ok   BotPatrolRules: a stand 18 yd off the patrol's walk is moved, one 35 yd off is kept
+ok   BotPatrolRules: a patrol far from the tank and near the gather's stand is watched
+ok   BotPatrolRules: a patrol that meets the party's walk or its stand comes to the gather
+ok   BotPatrolRules: a creature beside the stand is woken the likelier the nearer it stands
+ok   BotPatrolRules: a gather beside a patrol's walk is fought at its last pack, not where the draw was cast
+ok   BotPatrolRules: the logged stands by the last pack are clear of the patrol at every point of its walk
+ok   BotPatrolRules: the chance to join where no place is clear
+ok   BotPatrolRules: what a fight does about a patrol that comes to it
+ok   BotPatrolRules: a gather waits for a patrol that is about to go by, not for one no wait avoids
+ok   BotPatrolRules: a pull does not wait at a place the patrol comes to first
+ok   BotPatrolRules: only a fight is moved off a patrol's walk
+ok   BotPatrolRules: a pull waits only while nothing of it is drawn
+ok   BotPatrolRules: a fight is watched from the first to the last second it can last
+ok   BotPatrolRules: a member on its run back stands before a patrol, or goes back
+ok   BotPatrolRules: a spot off a patrol's walk is not kept for a later fight
+19 cases, 183 checks, 0 failed
+== gate
+ok   BotGateRules: a gate is given up, reached or short
+ok   BotGateRules: a gap between two evaluations moves the clocks and drops an old choice
+ok   BotGateRules: the stall clock restarts on a gain and gives the spawn up at its bound
+ok   BotGateRules: the nearest member uses the spawn, the puller a held one last
+ok   BotGateRules: a spawn is given up on a lasting refusal or its last try
+ok   BotGateRules: an executed use lands on its effect and is missed without one
+ok   BotGateRules: no more spawns are given out than the gate needs
+ok   BotGateRules: the puller's own use that has not begun does not take its spawn
+ok   BotGateRules: two members never get the same spawn, the healer comes last
+ok   BotGateRules: an errand needs a clear way and a short detour
+ok   BotGateRules: the spawns on the way to the rally point come first
+ok   BotGateRules: an errand's bound follows its walk
+ok   BotGateRules: the gate leads the walk once no pull of the route is left before its boss
+ok   BotGateRules: a guarded spawn has the longer way, but not from a gather that is drawn
+ok   BotGateRules: a member on its way to a use turns back when its party fights the route's pull
+ok   BotGateRules: the carried pack is gathered once the uses left need it drawn
+ok   BotGateRules: the puller gathers before it spends and leaves the carried pack's spawn to its gather
+ok   BotGateRules: the quickest trip wins over the free spawn far away
+ok   BotGateRules: creatures near one another are one fight
+ok   BotGateRules: the spending uses wait for a fight the gathering ones need
+ok   BotGateRules: a member nothing attacks is free while the puller holds the carried pack
+ok   BotGateRules: a spawn given up is open again later, each time later
+ok   BotGateRules: a gate fails only when no unused spawn is left
+ok   BotGateRules: threats with a shorter reach
+ok   BotGateRules: a use that calls a creature waits for a fight it fits
+ok   BotGateRules: a guard is held before the use, else fought when the party lives through it
+26 cases, 131 checks, 0 failed

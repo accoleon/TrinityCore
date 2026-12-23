@@ -71,6 +71,8 @@ namespace
     constexpr uint32 GATE_HELD_WALK_MS = 3000;
     constexpr uint32 GATE_MOVE_MS = 2000;     // the puller's walk is issued again after this
     constexpr uint32 GATE_TRY_MS = 250;
+    /// A refusal that is not counted against its spawn is written at most this often.
+    constexpr uint32 GATE_REFUSED_ROW_MS = 10000;
     /// An order no longer asked for this long is closed; a closed record stays on the board this long.
     constexpr uint32 ASK_GAP_MS = 5000;
     constexpr uint32 KEEP_MS = 60000;
@@ -552,7 +554,8 @@ BotGateOrders::Wanted BotGateOrders::WantedOf(BotInstanceController& controller,
 {
     Wanted wanted;
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
-        if (order.Party == run.Group && order.Gate.Step == GateStep::Use && order.Gate.Alone && BotOrder::IsOpen(order.State))
+        if (order.Party == run.Group && order.Gate.Step == GateStep::Use && order.Gate.Alone && BotOrder::IsOpen(order.State)
+            && BotGateRules::TakesSpawn(order.Gate.Errand, order.State == OrderState::Fired))
             wanted.Taken.insert(order.Gate.SpawnKey);
     for (Part const part : { Part::Gathers, Part::Spends })
     {
@@ -1454,7 +1457,8 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     {
         // A refusal in the fight, or while the member's own spell refuses its casts, is not one of the spawn's.
         uint32 fails = party.Fails[sp.Key];
-        if (reason != BotTravelMgr::HopFailReason::Combat && !HeldByOwnSpell(user))
+        bool const counted = reason != BotTravelMgr::HopFailReason::Combat && !HeldByOwnSpell(user);
+        if (counted)
             fails = ++party.Fails[sp.Key];
         if (BotGateRules::GivesUpSpawn(BotTravelMgr::IsDeterministic(reason), fails, GATE_MAX_FAILS))
         {
@@ -1462,8 +1466,26 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
             row("gave_up").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("fails", fails).Emit();
             close(OrderState::Missed, Reason::NoOutcome);
         }
-        else if (fails == 1)
-            row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).Emit();
+        else if (counted ? fails == 1 : BotGateRules::RefusalRow(party.RefusedKey == sp.Key, getMSTimeDiff(party.RefusedMs, now), GATE_REFUSED_ROW_MS))
+        {
+            BotEvent refused = row("refused");
+            refused.Str("reason", BotTravelMgr::HopFailReasonName(reason)).Bool("counted", counted).Bool("errand", errand);
+            if (!counted)
+            {
+                party.RefusedKey = sp.Key;
+                party.RefusedMs = now ? now : 1;
+                // The creature that holds the member in combat, one that does not answer before one that does.
+                Creature const* holder = nullptr;
+                for (auto const& [guid, combat] : user->GetCombatManager().GetPvECombatRefs())
+                    if (Creature const* const creature = combat->GetOther(user)->ToCreature(); creature && creature->IsAlive()
+                        && (!holder || !BotDungeonMgr::AnswersFight(creature)))
+                        holder = creature;
+                if (holder)
+                    refused.UInt("combat_entry", holder->GetEntry()).UInt("combat_spawn", uint32(holder->GetSpawnId()))
+                        .Real("combat_yd", user->GetExactDist2d(holder)).Bool("combat_answers", BotDungeonMgr::AnswersFight(holder));
+            }
+            refused.Emit();
+        }
     }
 }
 

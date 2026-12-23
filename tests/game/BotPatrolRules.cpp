@@ -307,3 +307,80 @@ TEST_CASE("BotPatrolRules: a gather waits for a patrol that is about to go by, n
     CHECK(later.back().Sec == 4.0f);
     CHECK(Later({}, 2.0f).empty());
 }
+
+TEST_CASE("BotPatrolRules: a pull does not wait at a place the patrol comes to first", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    GatherCourse course;
+    course.Add(0.0f, 0.0f, 0.0f);
+    course.Add(60.0f, 0.0f, 0.0f);
+    course.LeadYd = course.Yards();
+    course.Add(100.0f, 0.0f, 0.0f);
+    course.FightSec = 60.0f;
+    // It walks along the way to the party, stands beside it and goes off: the way is free after 40 s, the party's place is not.
+    Patrol const meets{ { { 50.0f, 0.0f, 0.0f }, { 5.0f, 0.0f, 18.0f }, { 5.0f, 200.0f, 98.0f } }, 16.5f, 24.5f };
+    CHECK(GatherDelay(course, { meets }, { 8.0f }, 60, sees) == -1);
+    // The same walk with nobody's place on it: the wait is as long as it needs.
+    Patrol const passes{ { { 50.0f, 0.0f, 0.0f }, { 50.0f, 200.0f, 80.0f } }, 16.5f, 24.5f };
+    CHECK(GatherDelay(course, { passes }, { 8.0f }, 60, sees) >= 0);
+}
+
+TEST_CASE("BotPatrolRules: only a fight is moved off a patrol's walk", "[bots][patrol]")
+{
+    FightView fight;
+    fight.Keystone = true;
+    fight.Fought = true;
+    CHECK(MovesFight(fight));
+    FightView flagged = fight;
+    flagged.Fought = false;
+    CHECK_FALSE(MovesFight(flagged));
+    FightView opens = fight;
+    opens.Opens = true;
+    CHECK_FALSE(MovesFight(opens));
+    FightView draws = fight;
+    draws.Draws = true;
+    CHECK_FALSE(MovesFight(draws));
+    FightView boss = fight;
+    boss.Boss = true;
+    CHECK_FALSE(MovesFight(boss));
+    FightView normal = fight;
+    normal.Keystone = false;
+    CHECK_FALSE(MovesFight(normal));
+}
+
+TEST_CASE("BotPatrolRules: a pull waits only while nothing of it is drawn", "[bots][patrol]")
+{
+    CHECK(DrawWaits(true, false, false, false));
+    CHECK_FALSE(DrawWaits(false, false, false, false));
+    CHECK_FALSE(DrawWaits(true, true, false, false));
+    CHECK_FALSE(DrawWaits(true, false, true, false));
+    CHECK_FALSE(DrawWaits(true, false, false, true));
+}
+
+TEST_CASE("BotPatrolRules: a fight is watched from the first to the last second it can last", "[bots][patrol]")
+{
+    CHECK(WatchEnd(10.0f, 0.0f, 60.0f) == 70.0f);
+    CHECK(WatchEnd(10.0f, 24.0f, 60.0f) == 84.0f);
+}
+
+TEST_CASE("BotPatrolRules: a member on its run back stands before a patrol, or goes back", "[bots][patrol]")
+{
+    CHECK(RunBackOf(false, false, 0, 60000) == RunBack::Goes);
+    CHECK(RunBackOf(false, true, 0, 60000) == RunBack::Goes);
+    CHECK(RunBackOf(true, false, 0, 60000) == RunBack::Holds);
+    CHECK(RunBackOf(true, true, 0, 60000) == RunBack::Back);
+    CHECK(RunBackOf(true, false, 60000, 60000) == RunBack::Goes);
+    std::vector<Point> const way{ { 0.0f, 0.0f }, { 10.0f, 0.0f }, { 10.0f, 10.0f } };
+    CHECK(LengthOf(FirstOf(way, 15.0f)) == 15.0f);
+    CHECK(FirstOf(way, 15.0f).back().Y == 5.0f);
+    CHECK(FirstOf(way, 60.0f).size() == 3);
+    CHECK(FirstOf({}, 60.0f).empty());
+}
+
+TEST_CASE("BotPatrolRules: a spot off a patrol's walk is not kept for a later fight", "[bots][patrol]")
+{
+    CHECK(KeepsSpot(true, true, 20.0f, 40.0f));
+    CHECK_FALSE(KeepsSpot(true, false, 20.0f, 40.0f));
+    CHECK_FALSE(KeepsSpot(true, true, 50.0f, 40.0f));
+    CHECK_FALSE(KeepsSpot(false, true, 0.0f, 40.0f));
+}

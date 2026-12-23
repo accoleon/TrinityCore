@@ -117,6 +117,18 @@ TEST_CASE("BotGateRules: no more spawns are given out than the gate needs", "[bo
     REQUIRE(SpawnsWanted(Part::Any, 0, 0, 0, 0) == 1);
 }
 
+TEST_CASE("BotGateRules: the puller's own use that has not begun does not take its spawn", "[bots][gate]")
+{
+    CHECK_FALSE(TakesSpawn(false, false));
+    CHECK(TakesSpawn(false, true));
+    CHECK(TakesSpawn(true, false));
+    // A refused use of the last spawn that is wanted leaves it wanted.
+    CHECK(SpawnsWanted(Part::Gathers, 5, 6, 0, TakesSpawn(false, false) ? 1 : 0) == 1);
+    CHECK(RefusalRow(false, 0, 10000));
+    CHECK_FALSE(RefusalRow(true, 500, 10000));
+    CHECK(RefusalRow(true, 10000, 10000));
+}
+
 TEST_CASE("BotGateRules: who may hold a use of its own", "[bots][gate]")
 {
     MemberState free;

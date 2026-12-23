@@ -292,7 +292,7 @@ namespace BotPatrolRules
 
     /// How many seconds a party waits before its gather on \a course so that no patrol of \a tracks (each with its reach on the way and at the
     /// stand) comes to it at any of the \a paces: 0 when none comes now, -1 when no wait up to \a maxSec avoids them all (the
-    /// projection then counts them).
+    /// projection then counts them) or one comes to the place the party waits at first.
     struct Patrol
     {
         std::vector<TrackPoint> Track;
@@ -303,10 +303,81 @@ namespace BotPatrolRules
     int32 GatherDelay(GatherCourse const& course, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, Sees&& sees)
     {
         for (uint32 sec = 0; sec <= maxSec; sec += 2)
+        {
+            if (sec && !course.Way.empty() && std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
+                {
+                    TrackPoint const at = PlaceAt(patrol.Track, float(sec));
+                    return std::hypot(at.X - course.Way.front().X, at.Y - course.Way.front().Y) <= patrol.StandReach && sees(at, course.Way.front());
+                }))
+                return -1;
             if (std::none_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
                 { return Comes(course, Later(patrol.Track, float(sec)), patrol.WalkReach, patrol.StandReach, paces, sees).Chance > 0.0f; }))
                 return int32(sec);
+        }
         return -1;
+    }
+
+    /// The tank's fight as the rule that moves it off a patrol's walk reads it.
+    struct FightView
+    {
+        bool Keystone = false;
+        bool Boss = false;          // an encounter's fight
+        bool Draws = false;         // it walks a gather
+        bool Fought = false;        // a creature answers the fight: a combat flag alone is no fight
+        bool Opens = false;         // it is on its way to a creature of its pull that does not fight yet
+    };
+    /// Whether the fight is moved off the patrols' walks. A pull that is opened is carried through: the tank is not walked off a
+    /// creature it goes to, and a combat nobody answers has no stand.
+    constexpr bool MovesFight(FightView const& fight)
+    {
+        return fight.Keystone && fight.Fought && !fight.Boss && !fight.Draws && !fight.Opens;
+    }
+
+    /// Whether the spot chosen off a patrol's walk is still this fight's: the rule has moved the fight without a break since it was chosen, and
+    /// the spot is within \a maxYd of the tank. A later fight elsewhere chooses its own.
+    constexpr bool KeepsSpot(bool moves, bool laneOn, float spotYd, float maxYd)
+    {
+        return moves && laneOn && spotYd <= maxYd;
+    }
+
+    /// Whether a pull may still wait for a patrol: nobody of the party fights, nothing of the pull is drawn, and it is no encounter's.
+    constexpr bool DrawWaits(bool keystone, bool memberFights, bool drawn, bool boss)
+    {
+        return keystone && !memberFights && !drawn && !boss;
+    }
+
+    /// When a fight's watch ends: \a fightSec after the tank is at its place, by the straight walk (\a fromSec) or over what it draws
+    /// before (\a lateSec), whichever is later.
+    constexpr float WatchEnd(float fromSec, float lateSec, float fightSec)
+    {
+        return (lateSec > fromSec ? lateSec : fromSec) + fightSec;
+    }
+
+    /// The first \a maxYd of \a way.
+    inline std::vector<Point> FirstOf(std::vector<Point> const& way, float maxYd)
+    {
+        std::vector<Point> out;
+        float yd = 0.0f;
+        for (std::size_t i = 0; i < way.size(); ++i)
+        {
+            float const len = i ? std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y) : 0.0f;
+            if (yd + len > maxYd)
+            {
+                out.push_back(Along(way, maxYd));
+                break;
+            }
+            yd += len;
+            out.push_back(way[i]);
+        }
+        return out;
+    }
+
+    /// What a member on its run back does about the patrols: it walks on, stands until one has gone by, or goes back along its way.
+    enum class RunBack : uint8 { Goes, Holds, Back };
+    /// \a meets: one comes to it on the way ahead; \a comes: one comes to the place it stands at; \a waitedMs of \a maxMs are spent.
+    constexpr RunBack RunBackOf(bool meets, bool comes, uint32 waitedMs, uint32 maxMs)
+    {
+        return !meets || waitedMs >= maxMs ? RunBack::Goes : comes ? RunBack::Back : RunBack::Holds;
     }
 
     /// The chance that a creature that stands \a yd from a fight's stand is woken by it: certain inside its aggro radius \a aggroYd, none where

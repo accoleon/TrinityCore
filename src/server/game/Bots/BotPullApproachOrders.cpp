@@ -3164,11 +3164,20 @@ namespace
         return true;
     }
 
-    /// Whether the fight of \a tank is one that keeps clear of patrols: a keystone's fight without a boss, not on the way of a gather.
+    /// Whether the fight of \a tank is one that keeps clear of patrols (`BotPatrolRules::MovesFight`).
     bool PatrolLane(Player* tank, Run const& run)
     {
-        return run.PullRoute.KeyLevel && tank->IsInCombat() && !run.Wipe && !run.Ending && !BotEncounter::ActivePolicy(tank)
-            && (run.Pull.Walk == WalkPlanState::None || run.Pull.WalkCollapseMs);
+        if (!run.PullRoute.KeyLevel || !tank->IsInCombat() || run.Wipe || run.Ending)
+            return false;
+        BotPatrolRules::FightView fight;
+        fight.Keystone = true;
+        fight.Boss = BotEncounter::ActivePolicy(tank) != nullptr;
+        fight.Draws = run.Pull.Walk != WalkPlanState::None && !run.Pull.WalkCollapseMs;
+        for (auto const& [guid, combat] : tank->GetCombatManager().GetPvECombatRefs())
+            if (Creature const* const creature = combat->GetOther(tank)->ToCreature(); creature && creature->IsAlive() && BotDungeonMgr::AnswersFight(creature))
+                fight.Fought = true;
+        fight.Opens = BotPullerOrders::Opens(tank, run);
+        return BotPatrolRules::MovesFight(fight);
     }
 
     /// Whether the patrols leave the stand lane's step to (\a x, \a y, \a z) open (`BotPatrolRules::StepKeepsClear`).
@@ -3388,6 +3397,14 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     bool const window = StandWindow(run, now);
     // Outside the window the lane has work only on a map whose guide names kill-first creatures.
     bool const patrols = PatrolLane(tank, run);
+    if (auto const kept = controller.TankState().StandStep.find(tank->GetGUID()); kept != controller.TankState().StandStep.end() && kept->second.PatrolMoves
+        && !BotPatrolRules::KeepsSpot(true, patrols, tank->GetExactDist2d(kept->second.PatrolSpot), STAND_MOVE_MAX_YD))
+    {
+        kept->second.PatrolMoves = false;
+        kept->second.PatrolMs = 0;
+        kept->second.Stepping = false;
+        run.Chain.PatrolSpotMs = 0;
+    }
     if (!window && !patrols && (!tank->IsInCombat() || controller.KillFirstEntries().empty()))
         return false;
     BotTankOrders::StandStepState& state = controller.TankState().StandStep[tank->GetGUID()];
@@ -4404,6 +4421,31 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     Creature* const target = order->Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, order->Target);
     if (!order->Target.IsEmpty() && (!target || !target->IsAlive()))
         return finish(true);
+
+    // A patrol that would come to the party on the way left or at the fight goes by before anything is drawn.
+    if (target && !movementOverridden)
+    {
+        std::vector<Position> ahead;
+        for (std::size_t i = order->Walk.Next; i < order->Walk.Waypoints.size(); ++i)
+            ahead.emplace_back(order->Walk.Waypoints[i].X, order->Walk.Waypoints[i].Y, order->Walk.Waypoints[i].Z);
+        if (order->State != OrderState::Fired && BotPatrolOrders::DrawHolds(controller, tank, run, ahead, now))
+        {
+            // The leg's bound counts the walk left, not the wait.
+            Position at = tank->GetPosition();
+            float leftYd = 0.0f;
+            for (Position const& to : ahead)
+            {
+                leftYd += at.GetExactDist2d(to);
+                at = to;
+            }
+            leftYd += at.GetExactDist2d(target);
+            order->Walk.BoundMs = getMSTimeDiff(order->IssuedMs, now)
+                + std::max(LEG_WALK_MS, uint32(LEG_WALK_SHARE * 1000.0f * leftYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN))));
+            order->Walk.MovedIdx = UINT32_MAX;
+            hold();
+            return finish(true);
+        }
+    }
 
     if (run.Pull.WalkGather && target && !order->Walk.Open)
     {

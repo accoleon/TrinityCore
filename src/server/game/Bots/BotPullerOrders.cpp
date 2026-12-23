@@ -281,6 +281,7 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
                         .Str("name", member->GetName()).UInt("guide_step", run.Walk.GuideClockOrder)
                         .Str("reason", "unreachable").Emit();
 
+        DropOpening(bot, run);
         LetGo(controller, run, OrderState::Cancelled, Reason::TargetGone, now);
         return false;
     }
@@ -324,6 +325,7 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
                 .Str("name", nearest ? nearest->GetName() : std::string())
                 .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
 
+            DropOpening(bot, run);
             LetGo(controller, run, OrderState::Cancelled, Reason::Busy, now);
             return false;
         }
@@ -413,6 +415,7 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
                             .Str("reason", reason).Emit();
                 }
 
+            DropOpening(bot, run);
             LetGo(controller, run, OrderState::Missed, Reason::NoOutcome, now);
             return false;
         }
@@ -1154,6 +1157,26 @@ void BotPullerOrders::CloseOrder(BotInstanceController& controller, ObjectGuid p
     for (Order& order : board.Of(OrderKind::Pull))
         if (order.Party == party && BotOrder::IsOpen(order.State))
             board.SetState(order, state, why, now);
+}
+
+bool BotPullerOrders::Opens(Player const* puller, Run const& run)
+{
+    Unit const* const victim = puller->GetVictim();
+    Creature const* const creature = victim ? victim->ToCreature() : nullptr;
+    return creature && creature->IsAlive() && !BotDungeonMgr::AnswersFight(creature)
+        && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
+}
+
+void BotPullerOrders::DropOpening(Player* puller, Run const& run)
+{
+    if (!Opens(puller, run))
+        return;
+    puller->AttackStop();
+    if (puller->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE && BotAI::MayMoveBot(puller, MoveOwner::Run, "drop_opening"))
+    {
+        puller->GetMotionMaster()->MoveIdle();
+        puller->StopMoving();
+    }
 }
 
 void BotPullerOrders::EndFlagged(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)

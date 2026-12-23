@@ -23,6 +23,7 @@
 #include "BotLfgMgr.h"
 #include "BotNavLinks.h"
 #include "BotOrderEmit.h"
+#include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
@@ -64,6 +65,8 @@ namespace
     constexpr float RUN_BACK_HOP_YD = 35.0f;
     // A run-back walks to the route point this many points past its waypoint.
     constexpr std::size_t RUN_BACK_LOOKAHEAD = 4;
+    // A member that goes back before a patrol goes to the first route point behind it this far off.
+    constexpr float RUN_BACK_STEP_YD = 12.0f;
     // A run-back that gets no nearer its waypoint for RUN_BACK_STALL_MS takes the next one; one that stalls at the regroup
     // point's own waypoint for RUN_BACK_STUCK_MS is put on the point (the member cannot walk there).
     constexpr uint32 RUN_BACK_STALL_MS = 6000;
@@ -1031,6 +1034,51 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         wz = route[hopFrom][2];
         target = uint32(hopFrom) | 0x80000000u;
         holdAtHop = bot->GetExactDist(wx, wy, wz) <= REGROUP_HOLD_YD;
+    }
+    // A patrol on the way back: the member stands until it has gone by, or goes back along its way before one that comes to it.
+    if (f.Step == RecoveryStep::RunBack)
+    {
+        std::vector<BotPatrolRules::Point> way{ { bot->GetPositionX(), bot->GetPositionY() } };
+        bool const up = f.RouteGoal >= f.RouteAt;
+        if (route.size() > 1 && f.RouteAt < route.size() && f.RouteGoal < route.size())
+            for (std::size_t i = f.RouteAt;; i = up ? i + 1 : i - 1)
+            {
+                way.push_back({ route[i][0], route[i][1] });
+                if (i == f.RouteGoal)
+                    break;
+            }
+        else
+            way.push_back({ gx, gy });
+        BotPatrolRules::RunBack answer = BotPatrolOrders::RunBackAnswer(controller, bot, run, way, now);
+        std::size_t back = route.size();
+        if (answer == BotPatrolRules::RunBack::Back)
+            for (std::size_t i = up ? f.RouteAt - 1 : f.RouteAt + 1; i < route.size() && back == route.size(); i = up ? i - 1 : i + 1)
+                if (bot->GetExactDist2d(route[i][0], route[i][1]) >= RUN_BACK_STEP_YD)
+                    back = i;
+        if (answer != BotPatrolRules::RunBack::Goes)
+        {
+            f.BestMs = now ? now : 1;
+            f.StillMs = f.BestMs;
+            f.WalkTarget = 0xFFFFFFFF;
+            if (ai)
+                ai->ClaimMove(MoveOwner::Run, "dungeon_run_back_patrol", getMSTime() + 1000);
+            if (!BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_run_back_patrol"))
+                return finish(true);
+            if (back < route.size())
+            {
+                if (!bot->isMoving() || !f.WalkMs || getMSTimeDiff(f.WalkMs, now) >= WALK_REISSUE_MS)
+                {
+                    f.WalkMs = now ? now : 1;
+                    BotSteer::MoveTo(bot, route[back][0], route[back][1], route[back][2], "dungeon_run_back_patrol");
+                }
+            }
+            else if (bot->isMoving())
+            {
+                bot->GetMotionMaster()->MoveIdle();
+                bot->StopMoving();
+            }
+            return finish(true);
+        }
     }
     bool const walking = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
     bool const reissue = !walking || f.WalkTarget != target || !f.WalkMs || getMSTimeDiff(f.WalkMs, now) >= WALK_REISSUE_MS;

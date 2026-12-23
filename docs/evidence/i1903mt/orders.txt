@@ -1,0 +1,28 @@
+aa 20 41 patrols 11000504 yards 86 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+aa 20 60 patrols 11000504 yards 53 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+aa 20 127 patrols 11000565 yards 124 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+aa 20 206 patrols 11000504 yards 212 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ab 20 55 patrols 11000504 yards 124 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ab 20 136 patrols 11000565 yards 175 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ab 20 195 patrols 11000565 yards 161 | before: wait 0 order -1 meets 10s way | after: wait 36 order 36 meets - | recorded [(11000565, 18)]
+ab 20 582 patrols 11000504 yards 215 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ac 20 49 patrols 11000504 yards 86 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ac 20 70 patrols 11000504 yards 56 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ac 20 137 patrols 11000565 yards 118 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ac 20 194 patrols 11000565 yards 181 | before: wait 0 order -1 meets 16s way | after: wait 44 order 44 meets - | recorded -
+ac 20 227 patrols 11000565 yards 176 | before: wait 0 order -1 meets 20s way | after: wait 0 order -1 meets 20s way | recorded [(11000565, 45)]
+ba 24 12 patrols 11000504 yards 148 | before: wait 0 order -1 meets 11s way | after: wait 0 order -1 meets 11s way | recorded -
+ba 24 60 patrols 11000504 yards 183 | before: wait 0 order -1 meets - | after: wait 36 order 34 meets - | recorded -
+bb 24 13 patrols 11000504 yards 148 | before: wait 0 order -1 meets 9s way | after: wait 0 order -1 meets 9s way | recorded -
+bb 24 57 patrols 11000504 yards 150 | before: wait 0 order -1 meets - | after: wait 34 order 32 meets - | recorded [(11000504, 20)]
+bb 24 319 patrols 11000565 yards 106 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+bb 24 377 patrols 11000565 yards 204 | before: wait 0 order -1 meets - | after: wait 0 order -1 meets - | recorded -
+bc 24 13 patrols 11000504 yards 150 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+bc 24 59 patrols 11000504 yards 147 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded [(11000504, 18)]
+bc 24 299 patrols 11000565 yards 251 | before: wait 0 order -1 meets - | after: wait 0 order -1 meets - | recorded -
+ca 20 94 patrols 11000565 yards 268 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+ca 20 264 patrols 11000565 yards 153 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+cb 20 91 patrols 11000565 yards 245 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded -
+cb 20 203 patrols 11000565 yards 62 | before: wait 0 order 0 meets - | after: wait 0 order 0 meets - | recorded [(11000565, 6)]
+every place of the walk, before : openings 429 met 80 19% mean wait 0.4 {'none': 349, 'way': 80}
+every place of the walk, after : openings 429 met 36 8% mean wait 5.1 {'none': 393, 'way': 36}

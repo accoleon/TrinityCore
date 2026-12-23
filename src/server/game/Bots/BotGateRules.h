@@ -133,6 +133,20 @@ namespace BotGateRules
     /// them; `Any` has no row, and only the puller's spawn is used.
     enum class Part : uint8 { Any, Gathers, Spends };
 
+    /// Whether an open use keeps the puller and the errands from its spawn: a member's errand, and a cast under way. The use the puller asked
+    /// for and that has not begun is its own choice, no reason against it.
+    constexpr bool TakesSpawn(bool errand, bool fired)
+    {
+        return errand || fired;
+    }
+
+    /// Whether a refusal that is not counted against its spawn (a fight, the member's own spell) gets its row: the first of a spawn, then one
+    /// each \a everyMs.
+    constexpr bool RefusalRow(bool sameSpawn, uint32 sinceMs, uint32 everyMs)
+    {
+        return !sameSpawn || sinceMs >= everyMs;
+    }
+
     /// How many more spawns of a part are to be used: \a counted is the part's world state, \a needed its full value,
     /// \a spent the part's spawns already used and \a open the uses under way. A spending use needs something gathered.
     constexpr uint32 SpawnsWanted(Part part, int32 counted, int32 needed, uint32 spent, uint32 open)

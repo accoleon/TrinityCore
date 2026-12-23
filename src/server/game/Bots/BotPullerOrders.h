@@ -149,6 +149,12 @@ public:
     /// One `Group.pull.flag_ended` row a creature.
     static void EndFlagged(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now);
 
+    /// Whether \a puller is on its way to a creature of its pull that does not fight yet: the pull is opened and nothing else leads the puller.
+    static bool Opens(Player const* puller, Run const& run);
+    /// A pull given up on the way to its pack is given up as a whole: the puller drops its attack on the creature it did not draw and its walk
+    /// there, so nothing keeps the combat it flagged (`EndFlagged`).
+    static void DropOpening(Player* puller, Run const& run);
+
     /// The puller's tick: keep it on a live pack member, or pick the next pack
     /// and open on it once the party is gathered. Returns true when this tick
     /// *left the run* (the human leash's own end): the caller

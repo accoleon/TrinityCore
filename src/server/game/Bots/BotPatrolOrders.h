@@ -71,11 +71,14 @@ public:
         uint32 SinceMs = 0;
         uint32 AskedMs = 0;
         bool Holds = false;
+        uint32 SpentMs = 0;     // the waits before the running one (`GatherHolds`, `DrawHolds`)
+        bool NoneLogged = false;
     };
     struct State
     {
         std::map<ObjectGuid, Pass> Passes;   // bot-state: owner State - group -> its puller's walk
-        std::map<ObjectGuid, Pass> Gathers;  // bot-state: owner State - group -> its gather's wait (`GatherHolds`)
+        std::map<ObjectGuid, Pass> Gathers;  // bot-state: owner State - group -> its pull's wait (`GatherHolds`, `DrawHolds`)
+        std::map<ObjectGuid, Pass> RunBacks; // bot-state: owner State - member -> its wait on a run back (`RunBackAnswer`)
         std::map<ObjectGuid, std::map<ObjectGuid, Stand>> Stands;   // bot-state: owner State - group -> member -> its stand
     };
 
@@ -105,8 +108,9 @@ public:
         float ToSec = 0.0f;
     };
     /// The watch of a stand of \a tank's party at \a place or near it from \a fromSec on for a fight of \a fightSec (<= 0: not
-    /// known), \a pulled true for the pull's own creatures.
-    static StandWatch WatchOf(Player* tank, Position const& place, std::function<bool(Creature const*)> const& pulled, float fromSec, double fightSec);
+    /// known), \a pulled true for the pull's own creatures. \a lateSec: when the tank is there at the latest.
+    static StandWatch WatchOf(Player* tank, Position const& place, std::function<bool(Creature const*)> const& pulled, float fromSec, double fightSec,
+        float lateSec = 0.0f);
     /// The first second of \a watch at which a patrol comes too near a stand at (\a x, \a y, \a z) in sight of it, that patrol
     /// in \a by; -1 when none does. \a notices: near enough to notice the members, not the wider reach a stand is chosen with.
     static float ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by = nullptr, bool notices = false);
@@ -133,6 +137,12 @@ public:
     /// the stand, and a wait of at most `GATHER_WAIT_MS` in all lets it go by (`BotPatrolRules::GatherDelay`).
     static bool GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
         uint32 now);
+    /// The same on the way to the first draw, from where the tank is now, until something of the pull is drawn or a member fights
+    /// (`BotPatrolRules::DrawWaits`): a gather's and a single pull's. \a ahead: the waypoints left before the leg's creature. One bound for both.
+    static bool DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Position> const& ahead, uint32 now);
+    /// What \a member does on its run back along \a way (its own place first) about every patrol nobody fights (`BotPatrolRules::RunBackOf`).
+    static BotPatrolRules::RunBack RunBackAnswer(BotInstanceController& controller, Player* member, BotDungeonMgr::Run const& run,
+        std::vector<BotPatrolRules::Point> const& way, uint32 now);
     /// The creatures that are no part of \a pack and may join its fight before the projected end (\a fightSec; < 0: not killed), with their
     /// chance: a waypoint patrol that meets the party on its walk or at the stand (`BotPatrolRules::Comes`), and a creature that stands
     /// beside the stand, with those it calls (`BotPatrolRules::WakeChance`). The fight is at \a stand, without one at `PlacesOf`,

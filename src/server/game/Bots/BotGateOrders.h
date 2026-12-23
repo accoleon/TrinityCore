@@ -117,6 +117,8 @@ public:
         uint32 WaitMs = 0;                  // since when the puller waits at the spending spawns with none to use
         uint32 ShareMs = 0;                 // the last time the errands were shared out
         int8 CallFits = -1;                 // the projection's last answer for a use that calls a creature (-1: not asked)
+        uint64 RefusedKey = 0;              // the spawn of the last row of a refusal not counted against it, and when it was written
+        uint32 RefusedMs = 0;
         int32 LastWs = 0;                   // the world state at its last rise: a rise is progress for the stall clock
         std::map<ObjectGuid, uint32> HeldWalkMs;   // bot-state: owner Party - a held use: when each member was last sent walking to the spawn
         std::map<ObjectGuid, uint32> HeldUsers;    // bot-state: owner Party - a held use: the member that started it and its click spell
