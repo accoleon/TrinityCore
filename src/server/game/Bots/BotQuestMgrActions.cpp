@@ -4257,10 +4257,19 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     // crediting creature in grid range: the point is where the guide stood, not where the creatures are.
     if (!npc && step.Action == BotGuideAction::Objective && !step.NpcId && hasPoint)
         pick(BOT_NPC_SEARCH_RANGE);
+    float searchedRadius = PROXY_POINT_RADIUS;
+    // A talk row whose own NPC gives the credit, with none standing within the point radius, takes a crediting creature
+    // within the range HoldByUnusableTalkTarget sees the NPC in: the row never holds beside an NPC whose hello would
+    // credit it.
+    if (!npc && hasPoint && rowCredits && step.Action == BotGuideAction::Talk && PROXY_POINT_RADIUS < BOT_CREATURE_SEARCH_RANGE)
+    {
+        searchedRadius = BOT_CREATURE_SEARCH_RANGE;
+        pick(searchedRadius);
+    }
     if (!npc)
     {
         BOT_QUEST_DIAG(bot, state, "no gossip creature crediting " + std::to_string(creditEntry) + " within "
-            + std::to_string(uint32(PROXY_POINT_RADIUS)) + " yd of the row's point for objective " + std::to_string(objective->ID));
+            + std::to_string(uint32(searchedRadius)) + " yd of the row's point for objective " + std::to_string(objective->ID));
         return false;
     }
 

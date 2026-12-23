@@ -2243,7 +2243,8 @@ private:
     /// retry cap).
     /// @return true while the bot walks to or greets such a creature; false when the row is not that shape or none
     /// stands near the row's point (the caller walks there or holds).
-    /// \a pointRadius is how far from the row's point a crediting creature may stand.
+    /// \a pointRadius is how far from the row's point a crediting creature may stand. A talk row whose own NPC gives
+    /// the credit, with none standing that near, takes one within BOT_CREATURE_SEARCH_RANGE of the point.
     bool CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
         std::function<bool()> const& refuseHello = {}, float pointRadius = 40.0f);
 
