@@ -2652,7 +2652,7 @@ namespace
         float const grid = map->GetGridHeight(phaseShift, x, y);
         for (uint32 i = 0; i < MAX_PROBES; ++i)
         {
-            float const h = map->GetHeight(phaseShift, x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
+            float const h = i ? BotSteer::NextSurfaceDown(map, phaseShift, x, y, from) : map->GetHeight(phaseShift, x, y, from, true, 2.0f * MAX_HEIGHT);
             if (!std::isfinite(h) || h < -10000.0f || h > previous - 0.5f)
                 break;
             previous = h;

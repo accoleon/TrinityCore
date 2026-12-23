@@ -3856,6 +3856,24 @@ bool BotSteer::HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, floa
         VMAP::ModelIgnoreFlags::M2);
 }
 
+float BotSteer::NextSurfaceDown(Map* map, PhaseShift const& phaseShift, float x, float y, float from)
+{
+    constexpr float SEARCH_YD = 500.0f;
+    constexpr uint32 MAX_LAYERS = 8;
+    float h = map->GetHeight(phaseShift, x, y, from, true, SEARCH_YD);
+    if (!(h > INVALID_HEIGHT) || from - h <= SEARCH_YD)
+        return h;
+    // Only the terrain answers from past the search depth. Up through what lies on it to the surface with standing room.
+    for (uint32 i = 0; i < MAX_LAYERS && !HasHeadroom(map, phaseShift, x, y, h); ++i)
+    {
+        float const over = map->GetHeight(phaseShift, x, y, h + SURFACE_HEADROOM_YD, true, SURFACE_HEADROOM_YD);
+        if (!(over > h + SURFACE_EPS_YD))
+            break;
+        h = over;
+    }
+    return h;
+}
+
 float BotSteer::TopSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
 {
     // Map::GetHeight drops terrain above the probe, so the terrain is read on its own too.

@@ -3607,7 +3607,8 @@ namespace
         float previous = std::numeric_limits<float>::infinity();
         for (uint32 i = 0; i < 12; ++i)
         {
-            float const h = map->GetHeight(bot->GetPhaseShift(), x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
+            float const h = i ? BotSteer::NextSurfaceDown(map, bot->GetPhaseShift(), x, y, from)
+                : map->GetHeight(bot->GetPhaseShift(), x, y, from, true, 2.0f * MAX_HEIGHT);
             if (!std::isfinite(h) || h <= INVALID_HEIGHT || h > previous - 0.5f)
                 break;
             previous = h;

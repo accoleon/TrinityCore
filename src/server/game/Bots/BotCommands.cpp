@@ -4874,17 +4874,18 @@ public:
         return true;
     }
 
-    /// The surfaces at (x, y) on a loaded map (`.bots floors <map> <x> <y> [instanceId|botName]`), top-down. Each probe starts SURFACE_EPS_YD under the last
+    /// The surfaces at (x, y) on a loaded map (`.bots floors <map> <x> <y> [instanceId|botName]`), top-down. Each probe searches the full depth from SURFACE_EPS_YD under the last
     /// hit, so the underside of a floor slab is listed under its top face. Per surface: what the core reads there
     /// (GetFullTerrainStatusForPosition: area, outdoors, WMO root/group), its standing room (BotSteer::HasHeadroom) and
     /// the gap to the surface above.
     static void ListFloors(Map* map, float x, float y, std::vector<std::pair<float, PositionFullTerrainStatus>>& out)
     {
         PhaseShift const& ps = PhasingHandler::GetEmptyPhaseShift();
+        constexpr uint32 MAX_PROBES = 64;
         float from = MAX_HEIGHT;
-        for (uint32 i = 0; i < 32; ++i)
+        for (uint32 i = 0; i < MAX_PROBES; ++i)
         {
-            float const h = map->GetHeight(ps, x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
+            float const h = map->GetHeight(ps, x, y, from, true, 2.0f * MAX_HEIGHT);
             if (!std::isfinite(h) || h <= INVALID_HEIGHT || h >= from)
                 break;
             PositionFullTerrainStatus status;
