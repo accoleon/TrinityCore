@@ -85,6 +85,7 @@ class CinematicMgr;
 class Creature;
 class DynamicObject;
 class Garrison;
+class PlayerPreyRewards;
 class PlayerWeeklyRewards;
 class Group;
 class Guild;
@@ -1061,6 +1062,7 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS,
     PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES,
     PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS,
+    PLAYER_LOGIN_QUERY_LOAD_PREY_WEEKLY,
     MAX_PLAYER_LOGIN_QUERY
 };
 
@@ -3132,6 +3134,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void DeleteGarrison();
         Garrison* GetGarrison() const { return _garrison.get(); }
         PlayerWeeklyRewards* GetWeeklyRewards() const { return _weeklyRewards.get(); }
+        PlayerPreyRewards* GetPreyRewards() const { return _preyRewards.get(); }
         void SetWeeklyRewardsPeriodSinceOrigin(uint32 period) { SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::WeeklyRewardsPeriodSinceOrigin), period); }
         void SetDungeonScore(WorldPackets::MythicPlus::DungeonScoreSummary summary, WorldPackets::MythicPlus::DungeonScoreData data)
         {
@@ -3716,6 +3719,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         std::unique_ptr<Garrison> _garrison;
         std::unique_ptr<PlayerWeeklyRewards> _weeklyRewards;
+        std::unique_ptr<PlayerPreyRewards> _preyRewards;
 
         uint8 _warbandMaxLevelCharCount = 0;
 

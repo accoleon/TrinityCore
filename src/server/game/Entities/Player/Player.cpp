@@ -114,6 +114,7 @@
 #include "PetitionMgr.h"
 #include "PhasingHandler.h"
 #include "PlayerChoice.h"
+#include "PreyRewards.h"
 #include "QueryCallback.h"
 #include "QueryHolder.h"
 #include "QueryResultStructured.h"
@@ -175,6 +176,7 @@ static uint32 corpseReclaimDelay[MAX_DEATH_COUNT] = { 30, 60, 120 };
 Player::Player(WorldSession* session) : Unit(true), m_sceneMgr(this)
 {
     _weeklyRewards = std::make_unique<PlayerWeeklyRewards>(this);
+    _preyRewards = std::make_unique<PlayerPreyRewards>(this);
 
     m_objectTypeId = TYPEID_PLAYER;
 
@@ -4249,6 +4251,10 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
             trans->Append(stmt);
 
             stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_CHOICES);
+            stmt->setUInt64(0, guid);
+            trans->Append(stmt);
+
+            stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_PREY_WEEKLY);
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
 
@@ -15918,6 +15924,8 @@ void Player::RewardQuest(Quest const* quest, LootItemType rewardType, uint32 rew
         if (quest->RewardCurrencyId[i])
             AddCurrency(quest->RewardCurrencyId[i], quest->RewardCurrencyCount[i], currencyGainSource);
 
+    sPreyRewardMgr->OnQuestRewarded(this, quest);
+
     if (uint32 skill = quest->GetRewardSkillId())
         UpdateSkillPro(skill, 1000, quest->GetRewardSkillPoints());
 
@@ -19770,6 +19778,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
 
     _weeklyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS),
         holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES));
+    _preyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_PREY_WEEKLY));
 
     sMythicPlusMgr->LoadPlayerScore(this, holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS));
 
@@ -22000,6 +22009,7 @@ void Player::SaveToDB(LoginDatabaseTransaction loginTransaction, CharacterDataba
     GetSession()->SaveTutorialsData(trans);                 // changed only while character in game
     GetSession()->SaveInstanceTimeRestrictions(trans);
     _SaveCurrency(trans);
+    _preyRewards->SaveToDB(trans);
     _SavePerksCurrency(trans);
     _SavePerksFrozen(trans);
     _SavePerksMilestones(trans);

@@ -35,6 +35,7 @@
 #include "LootMgr.h"
 #include "Map.h"
 #include "Player.h"
+#include "PreyRewards.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "ScriptMgr.h"
@@ -150,6 +151,7 @@ void WorldSession::HandleOpenItemOpcode(WorldPackets::Spells::OpenItem& packet)
             item->m_loot.reset(loot);
             item->m_lootGenerated = true;
             loot->generateMoneyLoot(item->GetTemplate()->MinMoneyLoot, item->GetTemplate()->MaxMoneyLoot);
+            sPreyRewardMgr->AddContainerLoot(player, item, *loot);
             loot->FillLoot(item->GetEntry(), LootTemplates_Item, player, true, loot->gold != 0);
 
             // Force save the loot and money items that were just rolled

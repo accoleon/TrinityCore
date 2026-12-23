@@ -89,6 +89,7 @@
 #include "PerksProgramMgr.h"
 #include "PetitionMgr.h"
 #include "Player.h"
+#include "PreyRewards.h"
 #include "PlayerDump.h"
 #include "PoolMgr.h"
 #include "QuestMgr.h"
@@ -2104,6 +2105,9 @@ bool World::SetInitialWorldSettings()
     TC_LOG_INFO("server.loading", "Loading the season crest rewards...");
     sSeasonCrestMgr->LoadFromDB();
 
+    TC_LOG_INFO("server.loading", "Loading the Prey hunt rewards...");
+    sPreyRewardMgr->LoadFromDB();
+
     TC_LOG_INFO("server.loading", "Calculate random battleground reset time...");
     InitRandomBGResetTime();
 
@@ -3218,6 +3222,12 @@ void World::ResetWeeklyQuests()
     for (SessionMap::const_iterator itr = m_sessions.begin(); itr != m_sessions.end(); ++itr)
         if (Player* player = itr->second->GetPlayer())
             player->ResetWeeklyQuestStatus();
+
+    // the week's Prey hunts
+    CharacterDatabase.Execute(CharacterDatabase.GetPreparedStatement(CHAR_DEL_RESET_CHARACTER_PREY_WEEKLY));
+    for (SessionMap::const_iterator itr = m_sessions.begin(); itr != m_sessions.end(); ++itr)
+        if (Player* player = itr->second->GetPlayer())
+            player->GetPreyRewards()->ResetWeekly();
 
     // reselect pools
     sQuestPoolMgr->ChangeWeeklyQuests();
