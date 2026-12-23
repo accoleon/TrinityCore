@@ -21,3 +21,8 @@ INSERT INTO `bot_travel_edge` (`id`,`kind`,`src_map`,`src_x`,`src_y`,`src_z`,`ds
 (9000006,2,2771,882.469,-456.638,-123.435,2694,-266.76,-444.85,934.087,0,0,152501,1,259832,1228145,'Portal to Harandar','WaypointEdge.db2:373','8bf303e0d999dfb2',2405,0,2413,0),
 (9000007,2,2694,-241.535,-2167.84,1175.05,0,7221.25,-4115.19,102.95,0,0,137505,1,241900,1234985,'Eversong Rootway','WaypointEdge.db2:384','997c9981d5da1042',2413,0,2395,0),
 (9000008,1,0,8536.5,-4325.63,21.7092,2771,1551.44,1325.19,34.1754,0,0,152700,2,504395,1214506,'Portal to Voidstorm','WaypointEdge.db2:367','5c2fa3a19a89df3c',2393,0,2405,0);
+
+-- Slayer's Rise (UiMap 2444) is a part of Voidstorm (2405) with a UiMap of its own; LibRover's zone data has no border for it.
+DELETE FROM `bot_travel_greenborder` WHERE `id`=100002;
+INSERT INTO `bot_travel_greenborder` (`id`,`uimap_a`,`uimap_b`,`two_way`,`gate_id`,`content_key`,`src_line`) VALUES
+(100002,2405,2444,1,NULL,'c4198577c864ed3c','framework:greenborder');
