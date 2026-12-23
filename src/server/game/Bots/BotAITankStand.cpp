@@ -16,8 +16,11 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotConeStand.h"
 #include "BotShelterOrders.h"
+#include "BotTankOrders.h"
 #include "BotTankRules.h"
+#include <limits>
 
 namespace
 {
@@ -351,7 +354,9 @@ bool BotAI::UpdateTankAtOrder()
     // A rooted boss comes nowhere, and a spot inside a ground effect is not walked to: the tank fights on where it stands, or
     // goes to the boss when that is out of its reach.
     bool const inReach = me->IsWithinMeleeRange(boss);
-    bool const rooted = boss->HasUnitState(UNIT_STATE_ROOT);
+    // So does one its script holds where it stands for a while, and one in the middle of a cast (`BotTankAt::Follows`).
+    bool const rooted = !BotTankAt::Follows(boss->HasUnitState(UNIT_STATE_ROOT),
+        boss->GetMotionMaster()->GetCurrentMovementGeneratorType() == CHASE_MOTION_TYPE, boss->HasUnitState(UNIT_STATE_CASTING), mine->Spell != 0);
     bool const inHazard = !rooted && EncounterSpotInHazard(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE),
         BotEncounter::ActivePolicy(me), mine->Tank.X, mine->Tank.Y);
     if ((rooted || inHazard) && !inReach)
@@ -952,23 +957,22 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         stand = ConeBossStand();
         stand.Boss = boss->GetGUID();
     }
-    if (!stand.HasCone && now >= stand.TestMs)
+    if (now >= stand.TestMs && dynamic_cast<ScriptedCastTimeline const*>(boss->GetAI()))
     {
         constexpr float WideConeYd = 20.0f;
-        stand.TestMs = now + 2000;
-        if (ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(boss->GetAI()))
-        {
-            std::vector<ScriptedCastTimeline::UpcomingCast> casts;
-            timeline->GetUpcomingCasts(casts);
-            for (ScriptedCastTimeline::UpcomingCast const& cast : casts)
-                if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.SpellId, me->GetMap()->GetDifficultyID()); info && info->ConeAngle > 0.0f)
-                    for (SpellEffectInfo const& effect : info->GetEffects())
-                        if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && effect.CalcRadius(boss).Max >= WideConeYd)
-                        {
-                            stand.HasCone = true;
-                            stand.HalfRad = std::max(stand.HalfRad, DegToRad(info->ConeAngle) / 2.0f);
-                        }
-        }
+        stand.TestMs = now + (stand.HasCone ? 400 : 2000);
+        // The cone that runs counts as due until it has struck.
+        uint32 inMs = std::numeric_limits<uint32>::max();
+        for (BotTankAt::CastDue const& cast : BotTankOrders::CastsDue(boss))
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.Spell, me->GetMap()->GetDifficultyID()); info && info->ConeAngle > 0.0f)
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                    if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && effect.CalcRadius(boss).Max >= WideConeYd)
+                    {
+                        stand.HasCone = true;
+                        stand.HalfRad = std::max(stand.HalfRad, DegToRad(info->ConeAngle) / 2.0f);
+                        inMs = std::min(inMs, cast.InMs);
+                    }
+        stand.DueAtMs = now + std::min<uint32>(inMs, 60000);
     }
     if (!stand.HasCone)
         return false;
@@ -987,7 +991,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         ? std::atan2(victim->GetPositionY() - bossY, victim->GetPositionX() - bossX) : boss->GetOrientation();
     auto const offFront = [&](float x, float y) { return std::fabs(std::remainder(std::atan2(y - bossY, x - bossX) - front, float(2.0 * M_PI))); };
     float const nearYd = me->GetMeleeRange(boss) + 1.0f;
-    constexpr float RingYd = 5.0f;              // how far out from there the stand may be
+    bool const due = BotConeStand::Due(BotOrder::After(stand.DueAtMs, now) ? stand.DueAtMs - now : 0);
     constexpr float HereYd = 1.5f;              // the slack of a bot that already stands
     constexpr uint32 PickEveryMs = 1500;
 
@@ -996,8 +1000,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     auto const clear = [&](float x, float y) { return !EncounterSpotHazardAhead(me, hazards, policy, x, y, 3000); };
     auto const fits = [&](float x, float y, float slack)
     {
-        float const yd = std::hypot(x - bossX, y - bossY);
-        return yd >= nearYd - slack && yd <= nearYd + RingYd + slack && offFront(x, y) >= stand.HalfRad + 0.35f - slack * 0.15f && clear(x, y);
+        return BotConeStand::Keeps(std::hypot(x - bossX, y - bossY), offFront(x, y), nearYd, stand.HalfRad, due, slack) && clear(x, y);
     };
     MotionMaster* const motion = me->GetMotionMaster();
     if (fits(me->GetPositionX(), me->GetPositionY(), HereYd))
@@ -1017,7 +1020,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     if (!MayMove(MoveOwner::Stand, "cone_stand"))
         return true;
     // A heal in progress is finished, unless the boss has left for another place.
-    if (me->IsMovementPreventedByCasting() && std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()) < nearYd + 3.0f * RingYd)
+    if (me->IsMovementPreventedByCasting() && std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()) < nearYd + 3.0f * BotConeStand::RING_YD)
         return true;
 
     bool const bossMoved = std::hypot(bossX - stand.BossX, bossY - stand.BossY) > 3.0f;
@@ -1030,13 +1033,14 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         stand.BossY = bossY;
         stand.Has = false;
         std::vector<std::tuple<float, float, float>> spots;
-        for (float out : { 0.5f, 2.5f, 4.5f })
+        // Until the cone is due the outer rings do too: the nearest spot that is beside it already.
+        for (float out : { 0.5f, 2.5f, 4.5f, 9.5f, 14.5f })
             for (int32 step = 0; step < 24; ++step)
             {
                 float const angle = float(step) * float(M_PI) / 12.0f;
                 float const x = bossX + std::cos(angle) * (nearYd + out);
                 float const y = bossY + std::sin(angle) * (nearYd + out);
-                if (fits(x, y, 0.0f) && !SpotCrowded(me, x, y, 2.0f, false))
+                if (fits(x, y, 0.0f) && offFront(x, y) >= stand.HalfRad + BotConeStand::EDGE_RAD && !SpotCrowded(me, x, y, 2.0f, false))
                     spots.emplace_back(me->GetExactDist2d(x, y), x, y);
             }
         std::sort(spots.begin(), spots.end());
@@ -1055,7 +1059,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", stand.Has ? "cone_stand" : "cone_stand_none").Str("target", boss->GetName())
             .UInt("entry", boss->GetEntry()).Real("boss_yd", std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()))
             .Real("off_front_deg", offFront(me->GetPositionX(), me->GetPositionY()) * 180.0f / float(M_PI)).UInt("spots", uint32(spots.size()))
-            .Real("spot_x", stand.X).Real("spot_y", stand.Y).Bool("boss_moved", bossMoved).Emit();
+            .Real("spot_x", stand.X).Real("spot_y", stand.Y).Bool("boss_moved", bossMoved).Bool("cone_due", due).Emit();
     }
     if (!stand.Has)
         return false;

@@ -1306,3 +1306,90 @@ TEST_CASE("Soak planner: a soaker waits for the circle's end with an area that s
     REQUIRE(BotSoakPlan::StrikesPast(1000, 1500, 1.0f, 7.0f));
     REQUIRE_FALSE(BotSoakPlan::StrikesPast(1000, 900, 0.0f, 7.0f));
 }
+
+TEST_CASE("Soak planner: a small party's circle goes to the member it keeps least from its work", "[botsoak]")
+{
+    constexpr uint32 Poison = 77;
+    Fixture f;
+    /// A member at (x, 0) that fights a boss at (0, 0).
+    auto const at = [](uint64 low, float x, bool stands, bool tank = false, bool healer = false)
+    {
+        BotSoakPlan::Member member = MemberAt(low, x, tank, healer);
+        member.WorkYd = stands ? 30.0f : 8.0f;
+        member.WorkStands = stands;
+        return member;
+    };
+    auto const circle = [](uint64 low, float x)
+    {
+        BotSoakPlan::Cast cast;
+        cast.Party = Raid;
+        cast.Caster = cast.CastId = Guid(low);
+        cast.Spell = 5000;
+        cast.Radius = 2.0f;
+        cast.RuleSoakers = 1;
+        cast.AtCaster = true;
+        cast.Standing = true;
+        cast.PreferLowAura = Poison;
+        cast.RemainingMs = 12000;
+        cast.X = x;
+        return cast;
+    };
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    auto const soakerOf = [&](uint64 low)
+    {
+        for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+            if (order->Soak.CastId == Guid(low))
+                return order->Bot;
+        return ObjectGuid();
+    };
+
+    SECTION("the seconds from work: none in reach, the way out and back outside it, the walk for one that stands to cast")
+    {
+        BotSoakPlan::Member const melee = at(3, 5.0f, false);
+        REQUIRE(BotSoakPlan::AwaySec(melee, circle(820, 9.0f)) == 0.0f);
+        REQUIRE(BotSoakPlan::AwaySec(melee, circle(820, 24.0f)) == Catch::Approx(4.0f));
+        BotSoakPlan::Member const ranged = at(4, 5.0f, true);
+        REQUIRE(BotSoakPlan::AwaySec(ranged, circle(820, 21.0f)) == Catch::Approx(2.0f));
+        // Out of reach already, the way back is none of the circle's.
+        REQUIRE(BotSoakPlan::AwaySec(at(5, 22.0f, false), circle(820, 9.0f)) == 0.0f);
+        REQUIRE(BotSoakPlan::AwaySec(MemberAt(6, 50.0f), circle(820, 9.0f)) == 0.0f);
+    }
+    SECTION("a far circle goes to the healer, not to the tank or a melee dealer nearer to it")
+    {
+        snapshot.Members = { at(2, 6.0f, false, true), at(3, 5.0f, false), at(4, 0.0f, true, false, true) };
+        snapshot.Casts = { circle(820, 24.0f) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(4));
+    }
+    SECTION("a circle in the tank's reach stays the tank's")
+    {
+        snapshot.Members = { at(2, 6.0f, false, true), at(3, 5.0f, false), at(4, 0.0f, true, false, true) };
+        snapshot.Casts = { circle(820, 9.0f) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(2));
+    }
+    SECTION("the tank takes a far one when nobody else is free for it")
+    {
+        snapshot.Members = { at(2, 6.0f, false, true), at(3, 90.0f, false) };
+        snapshot.Casts = { circle(820, 24.0f) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(2));
+    }
+    SECTION("the healer's next circle waits for it while a melee dealer could still come, then goes to that one")
+    {
+        snapshot.Members = { at(3, 5.0f, false), at(4, 0.0f, true, false, true) };
+        snapshot.Casts = { circle(820, 20.0f) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(4));
+        snapshot.NowMs = Now + 100;
+        snapshot.Casts.push_back(circle(821, 26.0f));
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(821).IsEmpty());
+        snapshot.NowMs = Now + 200;
+        snapshot.Casts[1].RemainingMs = 5000;
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(821) == Guid(3));
+    }
+}

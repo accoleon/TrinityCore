@@ -109,6 +109,13 @@ namespace BotTankAt
         return std::any_of(rules.begin(), rules.end(), [bossEntry](Rule const& rule) { return rule.BossEntry == bossEntry && rule.CastSpell; });
     }
 
+    /// Whether the boss comes along when its tank walks to a spot: it chases its tank and is not rooted. One in the middle of a cast stands
+    /// until the cast is over, which only a spot for a cast does not wait for.
+    inline bool Follows(bool rooted, bool chases, bool casting, bool spotForCast)
+    {
+        return !rooted && chases && (!casting || spotForCast);
+    }
+
     /// The rule whose spot is nearest (\a x, \a y) within \a yards; null when none is.
     inline Rule const* SpotNear(std::vector<Rule> const& rules, float x, float y, float yards)
     {

@@ -435,6 +435,32 @@ namespace BotSoakPlan
             + (member.Tank || member.Healer ? 0.0f : config.DamageDealerCost);
     }
 
+    float AwaySec(Member const& member, Cast const& cast)
+    {
+        if (member.WorkYd < 0.0f)
+            return 0.0f;
+        float const walk = std::max(std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius, 0.0f);
+        float const outThere = std::max(std::hypot(cast.X - member.WorkX, cast.Y - member.WorkY) - cast.Radius - member.WorkYd, 0.0f);
+        float const outNow = std::max(std::hypot(member.X - member.WorkX, member.Y - member.WorkY) - member.WorkYd, 0.0f);
+        // Out of its reach already, it would have had to walk back there anyway.
+        float const yards = (member.WorkStands ? walk : std::min(walk, outNow + outThere)) + outThere - outNow;
+        return std::max(yards, 0.0f) / std::max(member.RunSpeed, 1.0f);
+    }
+
+    float AwayCostOf(Member const& member, Cast const& cast, Config const& config)
+    {
+        return AwaySec(member, cast) * (member.Tank ? config.AwayTankCost : member.Healer ? config.AwayHealerCost
+            : member.WorkStands ? config.AwayRangedCost : config.AwayCost);
+    }
+
+    float TouchCost(Member const& member, Cast const& cast, Config const& config)
+    {
+        if (member.WorkYd < 0.0f)
+            return TouchCost(member, cast.PreferLowAura, std::hypot(member.X - cast.X, member.Y - cast.Y), config);
+        float const health = std::max(member.HealthPct / 100.0f, 0.1f);
+        return float(member.StacksOf(cast.PreferLowAura) + 1) / (health * health) + AwayCostOf(member, cast, config);
+    }
+
     std::vector<float> LowestAtHits(Member const& member, uint32 aura, std::optional<uint32> touchMs)
     {
         constexpr uint32 StepMs = 250;
@@ -604,6 +630,21 @@ namespace BotSoakPlan
                 [&cast](Member const& member) { return member.Party == cast.Party; })) <= config.TankSoakMembers;
         };
         auto const underImpact = [&config](Cast const& cast) { return cast.UnderImpact && cast.RemainingMs > int32(config.ImpactHoldMs); };
+        // A circle that keeps the tank from its boss longer than the touch costs another free member with time to spare is that member's.
+        auto const dearer = [&](Member const& tank, Cast const& cast)
+        {
+            float const own = AwayCostOf(tank, cast, config);
+            return own > 0.0f && std::any_of(snapshot.Members.begin(), snapshot.Members.end(), [&](Member const& member)
+            {
+                if (member.Tank || !member.Bot || !member.Alive || member.Party != cast.Party || member.WorkYd < 0.0f
+                    || std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
+                    || ReachTier(member, cast, DistanceTo(member, cast), config, false) < 2)
+                    return false;
+                float risk = 0.0f;
+                BestTouchMs(member, cast, config, risk);
+                return TouchCost(member, cast, config) + risk < own;
+            });
+        };
         std::vector<std::pair<TankStep, Member const*>> tankNext;
         std::vector<std::pair<TankStep, Member const*>> tankLater;
         for (Member const& tank : snapshot.Members)
@@ -622,7 +663,7 @@ namespace BotSoakPlan
                 {
                     return order.Soak.Caster == cast->Caster && order.Soak.CastId == cast->CastId && (IsOpen(order.State) || order.Bot == tank.Guid);
                 });
-                if (!taken)
+                if (!taken && !dearer(tank, *cast))
                     free.push_back(cast);
             }
             std::vector<TankStep> const way = TankCircles(tank, walkingTo, std::move(free), config);
@@ -792,7 +833,7 @@ namespace BotSoakPlan
                 float risk = 0.0f;
                 uint32 const touchMs = touch ? BestTouchMs(member, cast, config, risk) : 0;
                 candidates.push_back({ member.Tank ? 0 : tier, distance, &member,
-                    touch ? TouchCost(member, cast.PreferLowAura, distance, config) + risk : 0.0f, touch ? touchMs - WalkMs(member, cast) : 0 });
+                    touch ? TouchCost(member, cast, config) + risk : 0.0f, touch ? touchMs - WalkMs(member, cast) : 0 });
             }
             auto const isPlanned = [&cast](Member const* member)
             {
@@ -834,6 +875,29 @@ namespace BotSoakPlan
             else if (auto const later = std::find_if(tankLater.begin(), tankLater.end(), isCast); later != tankLater.end()
                 && (later->second->Hits.empty() ? cast.AgeMs < config.TankSoakHoldMs : TankKeeps(later->first, other, config)))
                 continue;
+            // One still on its way to another circle takes this one next when it then costs less than sending the best of the free now.
+            if (touch && !open && other && candidates.front().Who == other && other->WorkYd >= 0.0f)
+            {
+                auto const nextFor = [&](Member const& member)
+                {
+                    Order const* const held = lane.OpenOrderOf(member.Guid);
+                    Cast const* const first = held ? snapshot.FindCast(held->Soak.Caster, held->Soak.CastId) : nullptr;
+                    if (member.Party != cast.Party || member.Tank || !member.Bot || !member.Alive || !member.CanMove || !first || !smallTouch(*first))
+                        return false;
+                    Member then = member;
+                    then.X = first->X;
+                    then.Y = first->Y;
+                    TankStep const step{ castPtr, WalkMs(member, *first) + config.TankSoakTurnMs + WalkMs(then, cast) };
+                    if (int64(step.ArriveMs) + int64(config.TankSoakSpareMs) > int64(cast.RemainingMs) || !TankKeeps(step, other, config))
+                        return false;
+                    for (auto& [aura, stacks] : then.AuraStacks)
+                        if (aura == cast.PreferLowAura)
+                            ++stacks;
+                    return TouchCost(then, cast, config) + TouchRisk(then, cast.PreferLowAura, step.ArriveMs, config) < candidates.front().Cost;
+                };
+                if (std::any_of(snapshot.Members.begin(), snapshot.Members.end(), nextFor))
+                    continue;
+            }
             // The member it costs least steps on it later: nobody goes yet.
             if (touch && !open && !candidates.empty() && candidates.front().WaitMs)
                 continue;

@@ -1523,6 +1523,7 @@ private:
         bool HasCone = false;
         float HalfRad = 0.0f;
         uint32 TestMs = 0;
+        uint32 DueAtMs = 0;             // when the boss begins its next cone, as read at `TestMs`
         uint32 PickMs = 0;
         bool Has = false;
         float X = 0.0f, Y = 0.0f;

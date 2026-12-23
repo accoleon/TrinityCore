@@ -1,0 +1,56 @@
+== 26968381 supplies [31, 71, 111, 152, 193, 233] measures [(19, 1235075), (84, 1235072), (150, 1235076)]
+  set 31 {'Elemental': 1, 'Blood': 1, 'Subtlety': 2, 'Holy': 2} times 5.6Ele 6.9Blo 8.8Sub 8.8Hol 10.3Hol 10.9Sub
+  set 71 {'Elemental': 3, 'Blood': 1, 'Subtlety': 1, 'Holy': 1} times 5.6Ele 7.4Blo 9.6Ele 11.0Ele 11.4Sub 11.9Hol
+  set 111 {'Elemental': 2, 'Blood': 2, 'Holy': 2} times 7.3Ele 7.3Blo 9.5Ele 10.3Hol 10.4Blo 11.6Hol
+  set 152 {'Blood': 2, 'Elemental': 2, 'Holy': 7, 'Subtlety': 1} times 5.6Blo 5.9Ele 6.6Hol 7.0Sub 7.1Hol 8.4Hol 8.5Ele 9.0Blo 9.5Hol 11.0Hol 12.3Hol 13.5Hol
+  set 193 {'Blood': 5, 'Elemental': 3, 'Subtlety': 1, 'Holy': 3} times 3.8Blo 6.0Blo 7.7Ele 8.2Blo 9.3Ele 9.4Blo 9.5Sub 9.6Hol 10.5Blo 10.7Hol 13.2Ele 13.9Hol
+  set 233 {'Holy': 4, 'Subtlety': 1, 'Elemental': 1, 'Blood': 1} times 5.9Hol 6.2Sub 7.1Hol 9.2Hol 11.1Ele 11.7Hol 15.2Blo
+== 26582959 supplies [32, 77, 118, 158, 198] measures [(24, 1235075), (74, 1235072), (144, 1235076)]
+  set 32 {'Brewmaster': 4, 'Restoration': 2} times 7.6Bre 8.2Bre 8.7Res 9.4Bre 10.0Res 11.2Bre
+  set 77 {'Brewmaster': 4, 'Restoration': 2} times 7.6Bre 7.9Res 8.6Bre 9.4Res 10.9Bre 11.3Bre
+  set 118 {'Brewmaster': 4, 'Restoration': 2} times 4.1Bre 4.9Res 6.2Bre 9.2Bre 9.9Res 10.3Bre
+  set 158 {'Brewmaster': 7, 'Restoration': 3, 'Arms': 2} times 3.7Bre 4.0Bre 5.4Bre 8.1Res 10.0Bre 10.8Bre 11.5Res 12.3Bre 12.9Res 13.1Bre 13.8Arm 14.3Arm
+  set 198 {'Brewmaster': 8, 'Restoration': 4} times 4.6Bre 5.6Bre 6.9Res 7.3Bre 8.1Bre 9.2Bre 9.9Res 10.3Bre 10.7Res 10.8Bre 12.6Bre 14.2Res
+== 26019547 supplies [30, 70, 110, 150, 190, 230] measures [(24, 1235075), (83, 1235072), (145, 1235076)]
+  set 30 {'Brewmaster': 2, 'Outlaw': 1, 'Restoration': 3} times 3.6Bre 4.3Out 7.0Res 8.4Res 9.5Res 10.0Bre
+  set 70 {'Restoration': 4, 'Brewmaster': 2} times 7.9Res 8.7Bre 8.8Res 9.4Bre 12.2Res 13.2Res
+  set 110 {'Brewmaster': 4, 'Restoration': 2} times 7.4Bre 8.1Res 8.5Bre 8.8Bre 9.1Res 10.3Bre
+  set 150 {'Outlaw': 2, 'Restoration': 4, 'Brewmaster': 6} times 2.5Out 7.4Res 8.1Bre 9.7Bre 11.4Bre 12.1Bre 12.3Res 12.7Bre 13.1Res 14.0Out 14.2Bre 14.9Res
+  set 190 {'Brewmaster': 8, 'Restoration': 4} times 4.9Bre 6.4Bre 7.0Bre 7.6Bre 7.9Res 8.3Bre 9.0Bre 10.0Bre 10.1Res 11.1Res 11.3Bre 11.4Res
+  set 230 {} times 
+== 26976463 supplies [31, 71, 111, 151, 191, 231] measures [(23, 1235075), (84, 1235072), (145, 1235076)]
+  set 31 {'Guardian': 6} times 4.3Gua 5.3Gua 7.7Gua 8.7Gua 11.0Gua 11.7Gua
+  set 71 {'Guardian': 2, 'Subtlety': 1, 'Havoc': 1, 'Arms': 1} times 5.6Gua 6.2Gua 8.7Sub 9.2Hav 10.1Arm
+  set 111 {'Guardian': 5, 'Havoc': 1} times 4.3Gua 6.6Gua 9.1Gua 9.9Hav 10.2Gua 11.2Gua
+  set 151 {'Guardian': 4, 'Subtlety': 1, 'Havoc': 4, 'Arms': 3} times 5.3Gua 6.2Gua 8.1Sub 8.5Hav 9.2Gua 9.4Arm 10.1Hav 10.6Arm 10.8Hav 11.7Arm 11.7Hav 12.0Gua
+  set 191 {'Guardian': 6, 'Havoc': 4, 'Subtlety': 1, 'Arms': 1} times 4.1Gua 6.0Gua 6.6Gua 7.3Hav 7.7Hav 8.1Gua 8.5Hav 9.1Sub 9.7Gua 11.9Gua 13.8Arm 14.6Hav
+  set 231 {'Guardian': 2} times 9.6Gua 11.3Gua
+== 27177711 supplies [30, 70, 110, 151, 191, 231] measures [(19, 1235075), (67, 1235072), (126, 1235076)]
+  set 30 {'Guardian': 5, 'Subtlety': 1} times 5.1Gua 6.2Gua 9.0Gua 9.5Gua 10.9Sub 12.6Gua
+  set 70 {'Guardian': 5, 'Havoc': 1} times 5.5Gua 7.6Hav 8.3Gua 8.9Gua 11.2Gua 12.8Gua
+  set 110 {'Guardian': 4, 'Havoc': 1, 'Subtlety': 1} times 4.3Gua 4.8Hav 6.6Gua 8.1Gua 10.7Gua 13.3Sub
+  set 151 {'Guardian': 4, 'Havoc': 6, 'Arms': 1, 'Restoration': 1} times 4.1Gua 6.0Gua 6.3Hav 6.9Hav 7.4Gua 7.8Hav 9.0Gua 9.4Arm 9.6Hav 10.2Hav 11.6Res 12.7Hav
+  set 191 {'Guardian': 6, 'Havoc': 2, 'Subtlety': 2, 'Arms': 1} times 4.4Gua 6.0Hav 7.0Gua 8.4Gua 9.2Gua 9.3Sub 10.1Sub 10.4Arm 11.0Gua 11.7Hav 12.5Gua
+  set 231 {} times 
+== 27217303 supplies [30, 75, 115, 155, 195, 235] measures [(17, 1235075), (73, 1235076), (138, 1235072)]
+  set 30 {'Restoration': 3, 'Guardian': 2, 'Retribution': 1} times 7.6Res 8.3Gua 9.1Res 9.3Ret 9.5Res 10.1Gua
+  set 75 {'Guardian': 6, 'Arms': 1} times 4.0Gua 6.4Gua 7.1Arm 8.5Gua 10.9Gua 13.1Gua 13.8Gua
+  set 115 {'Guardian': 6, 'Retribution': 1, 'Restoration': 4, 'Arms': 1} times 4.1Gua 5.3Ret 5.5Gua 5.9Res 6.1Gua 7.6Gua 7.6Res 8.9Res 9.3Gua 9.8Res 9.9Arm 13.6Gua
+  set 155 {'Guardian': 4, 'Retribution': 3, 'Restoration': 3, 'Arms': 2} times 5.6Gua 7.2Ret 8.2Res 9.6Gua 10.1Ret 11.0Res 11.1Ret 11.7Gua 12.8Gua 15.5Arm 15.8Res 16.6Arm
+  set 195 {'Guardian': 6, 'Restoration': 1, 'Retribution': 1} times 4.5Gua 4.8Res 7.7Gua 8.8Gua 9.4Gua 11.2Ret 11.2Gua 13.8Gua
+  set 235 {} times 
+== 27263458 supplies [29, 70, 110, 150, 190, 231] measures [(17, 1235075), (84, 1235072), (137, 1235076)]
+  set 29 {'Guardian': 4, 'Restoration': 2} times 4.0Gua 7.1Gua 8.8Res 9.1Gua 10.1Gua 14.9Res
+  set 70 {'Guardian': 3, 'Restoration': 2} times 4.3Gua 5.6Gua 6.4Gua 9.5Res 10.5Res
+  set 110 {'Guardian': 4, 'Restoration': 1} times 5.1Gua 7.1Gua 9.2Gua 11.2Gua 13.2Res
+  set 150 {'Guardian': 8, 'Blood': 1, 'Subtlety': 1} times 3.6Gua 6.2Gua 7.3Gua 8.2Gua 8.8Gua 9.4Blo 10.9Gua 11.7Gua 13.7Gua 13.9Sub
+  set 190 {'Blood': 1, 'Guardian': 6, 'Subtlety': 1, 'Restoration': 3, 'Arms': 1} times 4.7Blo 6.3Gua 7.9Gua 8.4Sub 8.6Gua 9.7Gua 9.7Res 10.3Arm 10.4Res 10.7Gua 14.1Res 14.2Gua
+  set 231 {} times 
+== 27596246 supplies [30, 70, 110, 154, 194, 235] measures [(23, 1235075), (84, 1235072), (152, 1235076)]
+  set 30 {} times 
+  set 70 {} times 
+  set 110 {} times 
+  set 154 {} times 
+  set 194 {} times 
+  set 235 {} times 
+{'Elemental': (12, 'per 100 s', 4.73), 'Blood': (14, 'per 100 s', 1.87), 'Subtlety': (15, 'per 100 s', 1.02), 'Holy': (19, 'per 100 s', 7.48), 'Brewmaster': (49, 'per 100 s', 10.29), 'Restoration': (50, 'per 100 s', 2.96), 'Arms': (14, 'per 100 s', 0.72), 'Outlaw': (3, 'per 100 s', 0.63), 'Guardian': (98, 'per 100 s', 8.07), 'Havoc': (20, 'per 100 s', 4.2), 'Retribution': (6, 'per 100 s', 2.48)} {'Blood': 750, 'Arms': 1944, 'Elemental': 254, 'Subtlety': 1467, 'Holy': 254, 'Brewmaster': 476, 'Feral': 476, 'Restoration': 1690, 'Outlaw': 476, 'Havoc': 476, 'Guardian': 1214, 'Retribution': 242}

@@ -95,6 +95,10 @@ namespace BotSoakPlan
         float X = 0.0f;
         float Y = 0.0f;
         float RunSpeed = 7.0f;          // yards per second
+        float WorkX = 0.0f;             // the boss it fights
+        float WorkY = 0.0f;
+        float WorkYd = -1.0f;           // ... and how far from there it still does (negative: not known)
+        bool WorkStands = false;        // its casts need it to stand: every yard it walks takes from them
         float HealthPct = 100.0f;
         std::vector<std::pair<uint32, uint32>> AuraStacks;  // (aura, stacks) of each aura a cast's `PreferLowAura` names
         std::vector<PartyHit> Hits;     // the hits known to come, by their time
@@ -166,6 +170,12 @@ namespace BotSoakPlan
         float WalkCost = 0.03f;
         /// ... and what the casts a damage dealer loses on the way weigh: one stack more at full health.
         float DamageDealerCost = 1.0f;
+        /// Where the member's work is known (`Member::WorkYd`), a second the touch keeps it from that work (`AwaySec`) weighs this many
+        /// stacks instead of the yard and the casts above: least for a healer, whose instant heals go on.
+        float AwayCost = 2.0f;
+        float AwayRangedCost = 1.0f;    // its instant casts go on while it walks
+        float AwayTankCost = 2.0f;
+        float AwayHealerCost = 0.2f;
         /// ... and what the health the touch takes from it at each coming hit weighs (`TouchRisk`): this many stacks when it takes
         /// all the member has left there, a member left under `RiskFloorPct` counted as left that much.
         float RiskCost = 6.0f;
@@ -333,6 +343,15 @@ namespace BotSoakPlan
         State& _state;
     };
 
+    /// The seconds the way to \a cast's circle and back to where it works keeps \a member from its work: for one that stands to cast
+    /// the walk there, for one that strikes the way outside its reach. 0 where its work is not known, or when the circle lies on it.
+    float AwaySec(Member const& member, Cast const& cast);
+    /// ... in the stacks of `TouchCost`, by the member's role.
+    float AwayCostOf(Member const& member, Cast const& cast, Config const& config);
+
+    /// What a touch of \a cast's circle costs \a member: `TouchCost` by its yards, or with `AwayCostOf` where its work is known.
+    float TouchCost(Member const& member, Cast const& cast, Config const& config);
+
     /// What a touch costs \a member at \a distance from the circle: the stacks of \a aura it would carry over the square of its
     /// health, and the walk. The lowest goes: a hurt member takes a circle only from one that carries far more stacks.
     float TouchCost(Member const& member, uint32 aura, float distance, Config const& config);
@@ -377,7 +396,8 @@ namespace BotSoakPlan
     /// The new orders: for each cast of the snapshot the lane has not resolved, enough orders that its open orders reach
     /// `HitsFor` (see the namespace). The members the pull plan assigned (`Cast::Planned`) that reach the circle are taken
     /// before the others, then (a cast with `PreferLowAura`) the fewest stacks of that aura first, nearest first within each. In a small
-    /// party the tank's own circles go to it, each kept for it as long as another member could still reach it (`TankKeeps`; with no hit
+    /// party the tank's own circles go to it, but for one that keeps it from its boss longer than the touch costs another member; each is
+    /// kept for it as long as another member could still reach it (`TankKeeps`; with no hit
     /// known `TankSoakHoldMs`), the others to the lowest `TouchCost` and `TouchRisk` together, at the time that costs that member least
     /// (`BestTouchMs`). Another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order
     /// carries its id in `Replaces` and its attempt + 1. A one-soaker circle beside the whole party's (`SideStandOf`) takes a member off

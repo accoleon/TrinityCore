@@ -17,6 +17,7 @@
 
 #include "BotSoakOrders.h"
 #include "AreaTrigger.h"
+#include "BotAI.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotHazardMgr.h"
@@ -80,9 +81,10 @@ namespace BotSoakOrders
             // The engaged encounter, read from the first living member in combat near one of its bosses.
             BotEncounter::Policy const* policy = nullptr;
             Player* anchor = nullptr;
+            Creature* boss = nullptr;
             for (Player* const member : members)
                 if (member->IsAlive() && member->IsInCombat())
-                    if (BotEncounter::Policy const* const found = BotEncounter::ActivePolicy(member))
+                    if (BotEncounter::Policy const* const found = BotEncounter::ActivePolicy(member, &boss))
                     {
                         policy = found;
                         anchor = member;
@@ -109,6 +111,14 @@ namespace BotSoakOrders
                 member.Y = player->GetPositionY();
                 member.RunSpeed = player->GetSpeed(MOVE_RUN);
                 member.HealthPct = player->GetHealthPct();
+                if (boss && boss->IsAlive())
+                {
+                    constexpr float CastWorkYd = 30.0f;
+                    member.WorkStands = BotAI::ResolveCombatPosture(player) != BotAI::CombatPosture::Melee;
+                    member.WorkX = boss->GetPositionX();
+                    member.WorkY = boss->GetPositionY();
+                    member.WorkYd = member.WorkStands ? CastWorkYd : player->GetMeleeRange(boss);
+                }
                 for (BotEncounter::SoakRule const& rule : policy->Soaks)
                     if (rule.PreferLowAura && member.StacksOf(rule.PreferLowAura) == 0)
                     {

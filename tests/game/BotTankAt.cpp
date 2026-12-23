@@ -111,3 +111,14 @@ TEST_CASE("BotTankAt: a shorter lead is the way's next leg, and a cast whose spo
     CHECK(at({ { SQUALL, 0 } }) == 2.0f);
     CHECK(at({ { SQUALL, 0, true } }) == 3.0f);
 }
+
+TEST_CASE("Tank spots: the tank walks only while the boss comes along", "[bottankat]")
+{
+    // rooted, chases its tank, casting, the spot is one for a cast
+    REQUIRE(BotTankAt::Follows(false, true, false, false));
+    REQUIRE_FALSE(BotTankAt::Follows(true, true, false, false));
+    REQUIRE_FALSE(BotTankAt::Follows(false, false, false, false));
+    REQUIRE_FALSE(BotTankAt::Follows(false, false, false, true));
+    REQUIRE_FALSE(BotTankAt::Follows(false, true, true, false));
+    REQUIRE(BotTankAt::Follows(false, true, true, true));
+}
