@@ -37,6 +37,7 @@
 #include "Player.h"
 #include "TemporarySummon.h"
 #include "World.h"
+#include "WorldQuestMgr.h"
 #include "ZoneScript.h"
 
 /*######
@@ -558,16 +559,23 @@ private:
 // Leaving it while the quest is still incomplete saves the progress to `character_task_quest_objectives` and removes the
 // quest from the log (QuestForceRemoved to the client). A complete or rewarded quest is never touched; a quest still in
 // the log at logout stays there (the logout save already ran) and the login check below removes it when the player
-// logs in outside every area of that quest. A new area quest is SQL only: an areatrigger with this ScriptName and one
+// logs in outside every area of that quest. A world quest that becomes active is given to the players inside its area;
+// progress saved in an earlier activation is not restored. A new area quest is SQL only: an areatrigger with this ScriptName and one
 // `areatrigger_task_quest` row.
 namespace TaskQuestArea
 {
     using ObjectiveData = std::map<uint32 /*objectiveId*/, int32>;
 
+    struct SavedProgress
+    {
+        ObjectiveData Data;
+        time_t Activation = 0;          // of the world quest it was made in
+    };
+
     struct PlayerProgress
     {
         bool Loaded = false;
-        std::map<uint32 /*questId*/, ObjectiveData> Quests;
+        std::map<uint32 /*questId*/, SavedProgress> Quests;
     };
 
     std::once_flag _mappingOnce;
@@ -623,7 +631,9 @@ namespace TaskQuestArea
                 do
                 {
                     Field* fields = result->Fetch();
-                    progress.Quests[fields[0].GetUInt32()][fields[1].GetUInt32()] = fields[2].GetInt32();
+                    SavedProgress& saved = progress.Quests[fields[0].GetUInt32()];
+                    saved.Data[fields[1].GetUInt32()] = fields[2].GetInt32();
+                    saved.Activation = sWorldQuestMgr->GetActivationTime(fields[0].GetUInt32());
                 } while (result->NextRow());
             }
         }
@@ -658,7 +668,7 @@ namespace TaskQuestArea
         ObjectGuid::LowType guid = player->GetGUID().GetCounter();
         {
             std::lock_guard<std::mutex> lock(_progressLock);
-            GetProgress(guid).Quests[questId] = data;
+            GetProgress(guid).Quests[questId] = { data, sWorldQuestMgr->GetActivationTime(questId) };
         }
 
         CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
@@ -706,7 +716,8 @@ namespace TaskQuestArea
             PlayerProgress& progress = GetProgress(guid);
             if (auto itr = progress.Quests.find(questId); itr != progress.Quests.end())
             {
-                saved = std::move(itr->second);
+                if (itr->second.Activation == sWorldQuestMgr->GetActivationTime(questId))
+                    saved = std::move(itr->second.Data);
                 progress.Quests.erase(itr);
             }
         }
@@ -764,8 +775,24 @@ struct at_task_quest_area : AreaTriggerAI
                 TaskQuestArea::OnExit(player, _questId);
     }
 
+    void OnUpdate(uint32 /*diff*/) override
+    {
+        time_t const activation = _questId ? sWorldQuestMgr->GetActivationTime(_questId) : 0;
+        if (activation == _activation)
+            return;
+
+        _activation = activation;
+        if (!activation)
+            return;
+
+        for (ObjectGuid const& guid : GuidUnorderedSet(at->GetInsideUnits()))
+            if (Player* player = ObjectAccessor::GetPlayer(*at, guid))
+                TaskQuestArea::OnEnter(player, _questId);
+    }
+
 private:
     uint32 _questId;
+    time_t _activation = 0;
 };
 
 // a quest of an area kept in the log over a logout: 10 s after login (the areatriggers around the player have updated by

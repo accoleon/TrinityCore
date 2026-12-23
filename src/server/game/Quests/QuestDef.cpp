@@ -653,6 +653,16 @@ bool Quest::CanIncreaseRewardedQuestCounters() const
     return (!IsDFQuest() && !IsDaily() && (!IsRepeatable() || IsWeekly() || IsMonthly() || IsSeasonal()));
 }
 
+bool Quest::IsWorldQuest() const
+{
+    if (HasFlagEx(QUEST_FLAGS_EX_IS_WORLD_QUEST))
+        return true;
+
+    // the quest's type tells: every world quest type has 0x100, and so do hidden trackers (0x10) and important quests (0x400)
+    QuestInfoEntry const* info = sQuestInfoStore.LookupEntry(GetQuestInfoID());
+    return info && (info->Modifiers & 0x510) == 0x100;
+}
+
 void Quest::InitializeQueryData()
 {
     QueryData = std::make_unique<WorldPacket[]>(TOTAL_LOCALES);

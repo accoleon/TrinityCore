@@ -226,6 +226,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_INS_CHARACTER_PREY_WEEKLY, "INSERT INTO character_prey_weekly (guid, difficulty, hunts) VALUES (?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_CHARACTER_PREY_WEEKLY, "DELETE FROM character_prey_weekly WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_RESET_CHARACTER_PREY_WEEKLY, "DELETE FROM character_prey_weekly", CONNECTION_ASYNC);
+
+    PrepareStatement(CHAR_REP_WORLD_QUEST_VARIABLE, "REPLACE INTO world_quest_variable (variableId, value, startTime, endTime) VALUES (?, ?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_BEST_IN_TIME, "SELECT mapChallengeModeId, MAX(level) FROM character_mythic_plus_run "
         "WHERE guid = ? AND season = ? AND completedInTime = 1 GROUP BY mapChallengeModeId", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_ACCOUNT_INSTANCELOCKTIMES, "SELECT instanceId, releaseTime FROM account_instance_times WHERE accountId = ?", CONNECTION_ASYNC);

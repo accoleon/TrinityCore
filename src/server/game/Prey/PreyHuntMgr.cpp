@@ -114,10 +114,6 @@ constexpr uint8 LAST_TARGET = 34;
 constexpr uint8 ZONE_COILED_ISLE = 5;
 constexpr int32 OFFER_COILED_ISLE_HARD = 13;
 
-// QuestInfo.Modifiers: every world quest type has 0x100, and so do hidden trackers (0x10) and important quests (0x400)
-constexpr int32 QUEST_INFO_WORLD_QUEST_MASK = 0x510;
-constexpr int32 QUEST_INFO_WORLD_QUEST = 0x100;
-
 constexpr Milliseconds UPDATE_INTERVAL = 500ms;
 constexpr Milliseconds AMBUSH_DURATION = 60s;
 constexpr Milliseconds FALLBACK_DURATION = 2s;
@@ -160,13 +156,6 @@ uint32 GetElement(Player const* player, uint32 element)
 void SetElement(Player* player, uint32 element, uint32 value)
 {
     player->SetDataElementCharacter(element, int64(value));
-}
-
-// the quest's type tells: no quest_template row carries QUEST_FLAGS_EX_IS_WORLD_QUEST
-bool IsWorldQuest(Quest const* quest)
-{
-    QuestInfoEntry const* info = sQuestInfoStore.LookupEntry(quest->GetQuestInfoID());
-    return info && (info->Modifiers & QUEST_INFO_WORLD_QUEST_MASK) == QUEST_INFO_WORLD_QUEST;
 }
 
 bool IsPreyObjectDespawned(Player const* player, HuntObject const& object)
@@ -581,7 +570,7 @@ void PreyHuntMgr::OnQuestStatusChange(Player* player, uint32 questId)
     if (!IsHuntQuest(questId))
     {
         Quest const* quest = GetHunt(player) ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
-        if (quest && IsWorldQuest(quest) && player->GetQuestStatus(questId) == QUEST_STATUS_REWARDED && IsInHuntZone(player))
+        if (quest && quest->IsWorldQuest() && player->GetQuestStatus(questId) == QUEST_STATUS_REWARDED && IsInHuntZone(player))
             if (std::shared_ptr<Hunt> hunt = GetHunt(player))
                 AddProgress(player, *hunt, Activity::WorldQuest);
         return;

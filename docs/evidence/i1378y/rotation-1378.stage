@@ -1,0 +1,27 @@
+# Two bots on the rows of two Prey: Venom Ambush world quests, 210 to 420 yards from the areas, and the client's character
+# in Eversong Woods.
+defaults
+  level 90
+  gear provision dps mplus 10
+
+bot Venever human female mage frost
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  at 0 5844.7 -5445.9 177
+  goal questing
+  route "Daily Guides\Midnight\World Quests\Eversong Woods World Quests" step 26
+  .bots cast Venever 1271453
+
+bot Venhara dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  at 2694 1112.8 -1373.8 1027.1
+  goal questing
+  route "Daily Guides\Midnight\World Quests\Harandar World Quests" step 21
+  .bots cast Venhara 1271453
+
+bot Wqview human female paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  goal none
+  at 0 5844.7 -5445.9 177
+
+party Wqview
+  camera Wqview manual

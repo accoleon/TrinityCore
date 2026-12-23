@@ -4153,6 +4153,31 @@ INSERT INTO `updates_include` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `world_quest_variable`
+--
+
+DROP TABLE IF EXISTS `world_quest_variable`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `world_quest_variable` (
+  `variableId` int NOT NULL,
+  `value` int DEFAULT NULL COMMENT 'NULL: no quest is active',
+  `startTime` bigint NOT NULL,
+  `endTime` bigint NOT NULL,
+  PRIMARY KEY (`variableId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `world_quest_variable`
+--
+
+LOCK TABLES `world_quest_variable` WRITE;
+/*!40000 ALTER TABLE `world_quest_variable` DISABLE KEYS */;
+/*!40000 ALTER TABLE `world_quest_variable` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `world_state_value`
 --
 

@@ -115,6 +115,7 @@
 #include "WaypointManager.h"
 #include "WeatherMgr.h"
 #include "WhoListStorage.h"
+#include "WorldQuestMgr.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
 #include <zlib.h>
@@ -2096,6 +2097,9 @@ bool World::SetInitialWorldSettings()
     InitQuestResetTimes();
     CheckScheduledResetTimes();
 
+    TC_LOG_INFO("server.loading", "Loading the active world quests...");
+    sWorldQuestMgr->LoadFromDB();                                // must be after quest starters, world states and quest reset times
+
     TC_LOG_INFO("server.loading", "Initializing the Mythic+ season pool and affixes...");
     sMythicPlusMgr->Initialize();
 
@@ -2240,6 +2244,7 @@ void World::Update(uint32 diff)
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Check daily reset times"));
         CheckScheduledResetTimes();
+        sWorldQuestMgr->Update();
     }
 
     if (currentGameTime > m_NextRandomBGReset)

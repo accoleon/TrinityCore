@@ -72,6 +72,7 @@
 #include "Util.h"
 #include "Timer.h"
 #include "WorldPacket.h"
+#include "WorldQuestMgr.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <unordered_map>
@@ -528,6 +529,11 @@ namespace
         // The reset cooldowns, asked of the core so the four `IsDaily`/`IsWeekly`/
         // `IsMonthly`/`IsSeasonal` flag combinations and their per-player lists are
         // the core's own answer rather than a copy of it.
+        if (!sWorldQuestMgr->IsAvailable(questId))
+        {
+            failed.emplace_back("the world quest is not active");
+            ++structuralGates;
+        }
         if (!bot->SatisfyQuestDay(quest, false))
         {
             failed.emplace_back("daily cooldown: the quest is in the bot's completed-daily list");
