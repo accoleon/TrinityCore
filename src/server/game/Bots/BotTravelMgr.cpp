@@ -857,33 +857,36 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
             return open;
         float const fromTarget = std::atan2(from.y - t.y, from.x - t.x);
         static constexpr float ORDER[8] = { 0.0f, 1.0f, 7.0f, 2.0f, 6.0f, 3.0f, 5.0f, 4.0f };
-        for (float const out : { 25.0f, 45.0f })
-            for (float const up : { 15.0f, 30.0f })
-                for (uint32 k = 0; k < 8; ++k)
-                {
-                    float const a = fromTarget + ORDER[k] * float(M_PI) / 4.0f;
-                    G3D::Vector3 const ap(t.x + std::cos(a) * out, t.y + std::sin(a) * out, t.z + up);
-                    float const g = map->GetHeight(ps, ap.x, ap.y, ap.z, true, 200.0f);
-                    if (g > INVALID_HEIGHT && ap.z - g < 3.0f)
-                        continue;                               // inside the rock or on the ground
-                    if (map->GetGridHeight(ps, ap.x, ap.y) > ap.z)
-                        continue;                               // under the terrain, which the line of sight does not see
-                    if (AreaRefusesFlying(map, ps, ap.x, ap.y, ap.z))
-                        continue;
-                    if (!map->isInLineOfSight(ps, ap.x, ap.y, ap.z, t.x, t.y, t.z + FLIGHT_BODY_LIFT_YD, LINEOFSIGHT_ALL_CHECKS,
-                            VMAP::ModelIgnoreFlags::Nothing))
-                        continue;
-                    FlightPlan toAp = PlanOpenFlight(map, ps, from, ap);
-                    if (!toAp.Ok)
-                        continue;
-                    toAp.Path.push_back(t);
-                    toAp.Length += (t - ap).length();
-                    toAp.Shape = "approach";
-                    toAp.ShapeDetail = fmt::format("direct: {}; approach {:.0f} yd out at heading {:.0f} deg, {:.0f} yd up ({:.1f}, {:.1f}, {:.1f})",
-                        open.Refusal, out, a * 180.0f / float(M_PI), up, ap.x, ap.y, ap.z);
-                    toAp.Smooth = false;
-                    return toAp;
-                }
+        // How far out and how far up, the nearest first. The widest pair stands clear of a tower's top, whose own model blocks
+        // the flight to a nearer point.
+        struct ApproachOffset { float Out; float Up; };
+        static constexpr ApproachOffset OFFSETS[] = { { 25.0f, 15.0f }, { 25.0f, 30.0f }, { 45.0f, 15.0f }, { 45.0f, 30.0f }, { 60.0f, 40.0f } };
+        for (auto const& [out, up] : OFFSETS)
+            for (uint32 k = 0; k < 8; ++k)
+            {
+                float const a = fromTarget + ORDER[k] * float(M_PI) / 4.0f;
+                G3D::Vector3 const ap(t.x + std::cos(a) * out, t.y + std::sin(a) * out, t.z + up);
+                float const g = map->GetHeight(ps, ap.x, ap.y, ap.z, true, 200.0f);
+                if (g > INVALID_HEIGHT && ap.z - g < 3.0f)
+                    continue;                               // inside the rock or on the ground
+                if (map->GetGridHeight(ps, ap.x, ap.y) > ap.z)
+                    continue;                               // under the terrain, which the line of sight does not see
+                if (AreaRefusesFlying(map, ps, ap.x, ap.y, ap.z))
+                    continue;
+                if (!map->isInLineOfSight(ps, ap.x, ap.y, ap.z, t.x, t.y, t.z + FLIGHT_BODY_LIFT_YD, LINEOFSIGHT_ALL_CHECKS,
+                        VMAP::ModelIgnoreFlags::Nothing))
+                    continue;
+                FlightPlan toAp = PlanOpenFlight(map, ps, from, ap);
+                if (!toAp.Ok)
+                    continue;
+                toAp.Path.push_back(t);
+                toAp.Length += (t - ap).length();
+                toAp.Shape = "approach";
+                toAp.ShapeDetail = fmt::format("direct: {}; approach {:.0f} yd out at heading {:.0f} deg, {:.0f} yd up ({:.1f}, {:.1f}, {:.1f})",
+                    open.Refusal, out, a * 180.0f / float(M_PI), up, ap.x, ap.y, ap.z);
+                toAp.Smooth = false;
+                return toAp;
+            }
         open.Refusal += "; no approach point has a clear line down";
         return open;
     };
@@ -907,6 +910,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     {
         constexpr float FLIGHT_RUNOUT_CLEARANCE = 40.0f;
         std::string const direct = plan.Refusal;
+        std::string fromRunout;                                 // why the flight from the last clear run-out point is refused
         float const toTarget = std::atan2(t.y - s.y, t.x - s.x);
         for (float const runout : { 30.0f, 60.0f })
             for (uint32 k = 0; k < 8; ++k)
@@ -926,7 +930,10 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
                     continue;
                 FlightPlan rest = openFlight(G3D::Vector3(ox, oy, oz));
                 if (!rest.Ok)
+                {
+                    fromRunout = rest.Refusal;
                     continue;
+                }
                 rest.Path.insert(rest.Path.begin(), s);
                 rest.Length += (rest.Path[1] - s).length();
                 rest.Dist2d += runout;
@@ -936,7 +943,8 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
                 rest.Smooth = false;
                 return rest;
             }
-        plan.Refusal = fmt::format("{}; no run-out heading has a clear climb", direct);
+        plan.Refusal = fromRunout.empty() ? fmt::format("{}; no run-out heading has a clear climb", direct)
+            : fmt::format("{}; a run-out climbs clear, but the flight from it is refused: {}", direct, fromRunout);
     }
     if (plan.Ok || !covered)
         return plan;
