@@ -1,0 +1,19 @@
+# A Fury warrior with a leveling bot's talents and gear: starts beside an airborne creature that drops with it and then stalls on an incomplete path.
+bot Skyeight Human Male Warrior Fury 67
+  talents CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGDjZMz2yMjZMzMmZmZmZMzyMzMzMmFzMzAAABAAEACYGAAGAAAYYxMAM
+  gear
+    chest=,id=57258,bonus_id=13617,context=11
+    waist=,id=57388,bonus_id=13617,context=11
+    legs=,id=199010,bonus_id=6652/13642
+    feet=,id=199008,bonus_id=6652/13642
+    wrist=,id=57397,bonus_id=13617,context=11
+    hands=,id=57255,bonus_id=13617,context=11
+    finger1=,id=200141,bonus_id=6652/7935/13642
+    finger2=,id=199017,bonus_id=6652/7935/13642
+    back=,id=199019,bonus_id=6652/13642
+    main_hand=,id=5579,bonus_id=13617,context=11
+    off_hand=,id=199046,bonus_id=6652/13642
+  quest 66249 held 0/1 4/7 1/1 0/7 0/7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 94
+  at 2444 -1437.8 -1068.36 1149.09
+  goal questing

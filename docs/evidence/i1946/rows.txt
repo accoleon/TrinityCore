@@ -1,12 +1,32 @@
-1693|22:58:08|95|target|unreachable|{"unit":"Creature-0-1-2444-0-190114-0000000E42","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030639,"path_type":8,"door_spawn":0,"dist":31.660493850708008,"stall_ms":0,"unit_x":-1444.739990234375,"unit_y":-1051.550048828125,"unit_z":1172.719970703125}
-1694|22:58:08|95|target|unreachable|{"unit":"Creature-0-1-2444-0-190114-0000000E3E","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030634,"path_type":8,"door_spawn":0,"dist":34.32051086425781,"stall_ms":0,"unit_x":-1453.0699462890625,"unit_y":-1059.010009765625,"unit_z":1163.5400390625}
-1988|22:58:32|95|rotation|fight_end|{"ms":9811,"kills":1,"result":"won","hp_from":83.43592071533203,"hp_to":72.66790008544922,"entry":190114}
-2127|22:58:47|95|rotation|fight_end|{"ms":12549,"kills":1,"result":"won","hp_from":84.16769409179688,"hp_to":62.53590393066406,"entry":190114}
-2181|22:58:59|96|target|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030635,"ms":8126,"closest_yd":-1,"walk_yd":-1,"distance":41.14888000488281}
-2214|22:59:03|95|target|decision|{"situation":"travelling","verb":"engage","entry":190114,"guid":"Creature-0-1-2444-0-190114-0000000E42","name":"Magmasworn Trueborn","distance":25.721092224121094,"hp":100,"objective":true,"rule":"avoid_unless_caught","line":12,"bot_hp":81.0354232788086,"candidates":{"attackers":0,"party_fights":0,"in_the_way":0,"objectives":3,"in_range":0}}
-2275|22:59:11|95|target|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030639,"ms":8070,"closest_yd":-1,"walk_yd":-1,"distance":25.721092224121094}
-2303|22:59:19|96|target|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030634,"ms":8076,"closest_yd":-1,"walk_yd":-1,"distance":15.137107849121094}
-2329|22:59:27|96|target|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030639,"ms":8108,"closest_yd":-1,"walk_yd":-1,"distance":15.183889389038086}
-2785|23:02:50|95|target|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030635,"ms":8068,"closest_yd":-1,"walk_yd":-1,"distance":41.14888000488281}
-2797|23:02:58|95|target|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030634,"ms":8137,"closest_yd":-1,"walk_yd":-1,"distance":90.9371337890625}
-3016|23:04:08|95|rotation|fight_end|{"ms":9815,"kills":1,"result":"won","hp_from":94.94596862792969,"hp_to":90.67842864990234,"entry":190114}
+3504|07:07:11 UTC|97|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000010AF","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":22.571836471557617,"bot_hp":100,"target_hp":100}
+3512|07:07:17 UTC|97|unreachable|{"unit":"Creature-0-1-2444-0-190114-00000010AF","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030636,"path_type":132,"door_spawn":0,"dist":25.70263671875,"stall_ms":5007,"unit_x":-1437.800048828125,"unit_y":-1068.3599853515625,"unit_z":1041.56689453125}
+3517|07:07:22 UTC|97|fight_end|{"ms":10632,"kills":0,"result":"evade","hp_from":100,"hp_to":100,"entry":190114}
+3522|07:07:23 UTC|97|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000010AF","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":22.571836471557617,"bot_hp":100,"target_hp":100}
+3533|07:07:29 UTC|97|unreachable|{"unit":"Creature-0-1-2444-0-190114-00000010AF","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030636,"path_type":132,"door_spawn":0,"dist":25.70263671875,"stall_ms":5000,"unit_x":-1437.800048828125,"unit_y":-1068.3599853515625,"unit_z":1041.56689453125}
+3541|07:07:34 UTC|97|fight_end|{"ms":10621,"kills":0,"result":"evade","hp_from":100,"hp_to":100,"entry":190114}
+3547|07:07:35 UTC|97|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000010AF","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":22.571836471557617,"bot_hp":100,"target_hp":100}
+3555|07:07:41 UTC|97|unreachable|{"unit":"Creature-0-1-2444-0-190114-00000010AF","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030636,"path_type":132,"door_spawn":0,"dist":25.70263671875,"stall_ms":5005,"unit_x":-1437.800048828125,"unit_y":-1068.3599853515625,"unit_z":1041.56689453125}
+3562|07:07:46 UTC|97|fight_end|{"ms":10637,"kills":0,"result":"evade","hp_from":100,"hp_to":100,"entry":190114}
+4771|07:09:49 UTC|98|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-000000021C","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":24.00421142578125,"bot_hp":86.52826690673828,"target_hp":100}
+4776|07:09:49 UTC|98|unreachable|{"unit":"Creature-0-1-2444-0-190114-000000021C","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030639,"path_type":8,"door_spawn":0,"dist":27.585012435913086,"stall_ms":0,"unit_x":-1444.739990234375,"unit_y":-1051.550048828125,"unit_z":1069.45947265625}
+4833|07:09:54 UTC|98|fight_end|{"ms":5661,"kills":0,"result":"evade","hp_from":86.52826690673828,"hp_to":86.52826690673828,"entry":190114}
+5054|07:10:06 UTC|98|fight_end|{"ms":11647,"kills":1,"result":"won","hp_from":86.52826690673828,"hp_to":68.91931915283203,"entry":190114}
+5164|07:10:17 UTC|98|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-000000021C","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":26.336673736572266,"bot_hp":100,"target_hp":100}
+5173|07:10:17 UTC|98|unreachable|{"unit":"Creature-0-1-2444-0-190114-000000021C","entry":190114,"name":"Magmasworn Trueborn","spawn_id":99030639,"path_type":8,"door_spawn":0,"dist":29.46747398376465,"stall_ms":0,"unit_x":-1444.739990234375,"unit_y":-1051.550048828125,"unit_z":1069.45947265625}
+5195|07:10:20 UTC|98|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030639,"ms":8061,"closest_yd":-1,"walk_yd":-1,"distance":26.336673736572266}
+5202|07:10:21 UTC|97|objective|{"step":174,"quest":66249,"objective":426776,"objective_type":0,"object":190114,"from":6,"to":7,"required":7}
+5218|07:10:22 UTC|98|fight_end|{"ms":5713,"kills":0,"result":"evade","hp_from":100,"hp_to":100,"entry":190114}
+5318|07:10:44 UTC|99|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-000000021C","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":14.733123779296875,"bot_hp":86.52826690673828,"target_hp":100}
+5337|07:10:50 UTC|99|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-000000021C","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":14.736747741699219,"bot_hp":86.52826690673828,"target_hp":100}
+5342|07:10:53 UTC|99|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030639,"ms":8050,"closest_yd":-1,"walk_yd":-1,"distance":14.736747741699219}
+5350|07:10:56 UTC|99|fight_end|{"ms":5424,"kills":0,"result":"evade","hp_from":86.52826690673828,"hp_to":86.52826690673828,"entry":190114}
+6403|07:13:01 UTC|100|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000000DC","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":9.670732498168945,"bot_hp":86.52826690673828,"target_hp":100}
+6421|07:13:07 UTC|100|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000000DE","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":13.26192569732666,"bot_hp":88.02635192871094,"target_hp":100}
+6483|07:13:18 UTC|100|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000000DC","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":19.466344833374023,"bot_hp":91.02620697021484,"target_hp":100}
+6492|07:13:21 UTC|100|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030634,"ms":8026,"closest_yd":-1,"walk_yd":-1,"distance":19.916345596313477}
+6852|07:15:00 UTC|101|fight_end|{"ms":23257,"kills":1,"result":"won","hp_from":100,"hp_to":62.1871337890625,"entry":190114}
+7147|07:17:11 UTC|102|fight_end|{"ms":17045,"kills":1,"result":"won","hp_from":86.52826690673828,"hp_to":71.57317352294922,"entry":190114}
+7187|07:17:16 UTC|102|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000000DE","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":15.782262802124023,"bot_hp":86.06816864013672,"target_hp":100}
+7205|07:17:22 UTC|102|engage|{"entry":190114,"guid":"Creature-0-1-2444-0-190114-00000000DE","name":"Magmasworn Trueborn","started_by":"bot","talent_pending":false,"distance":15.186748504638672,"bot_hp":87.56993865966797,"target_hp":100}
+7216|07:17:25 UTC|102|unreachable|{"name":"Magmasworn Trueborn","entry":190114,"spawn":99030639,"ms":8050,"closest_yd":-1,"walk_yd":-1,"distance":15.186748504638672}
+7217|07:17:27 UTC|102|fight_end|{"ms":5437,"kills":0,"result":"evade","hp_from":87.56993865966797,"hp_to":87.56993865966797,"entry":190114}
