@@ -1,0 +1,14 @@
+# Two more bots of the race and class whose goal line selects no other route, so the held quest is kept
+# until the guide step is staged.
+defaults
+  level 83
+  gear provision dps normal
+  goal none
+
+bot Denwalkc nightelf female hunter beastmastery
+  at 2694 -75.03 -1724.93 1068.38
+  quest 86901 held
+
+bot Denwalkd nightelf male hunter beastmastery
+  at 2694 -75.03 -1724.93 1068.38
+  quest 86901 held

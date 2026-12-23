@@ -1,0 +1,13 @@
+# Two bots at the quest giver of the ride, the quest just accepted; the guide step is staged from the console.
+defaults
+  level 83
+  gear provision dps normal
+  goal none
+
+bot Denwalka human male paladin retribution
+  at 2694 -75.03 -1724.93 1068.38
+  quest 86901 held
+
+bot Denwalkb nightelf female hunter beastmastery
+  at 2694 -75.03 -1724.93 1068.38
+  quest 86901 held

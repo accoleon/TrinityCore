@@ -30,11 +30,13 @@ generator reads may already hold the rows that file created.
 
 Usage:
   gen_quest_areatrigger_spawns.py --stack i1503 --out FILE.sql [--report FILE.tsv]
-      [--expansion dragonflight|the-war-within]
+      [--expansion dragonflight|the-war-within|midnight]
 
 Each expansion owns an id range. An objective already spawned outside the
-expansion's own range counts as spawned, except that Dragonflight, the first
-file, ignores the later ranges so its output does not depend on them.
+expansion's own range counts as spawned, except that an expansion ignores the
+ranges of the later ones so its output does not depend on them. The spawn counts
+whether its template is custom or not: HandleUnitEnter credits by the template
+id alone, so a scripted custom areatrigger with the objective's id credits it.
 """
 import argparse
 import math
@@ -46,8 +48,9 @@ from wowroot import REPO  # noqa: E402
 
 EXPANSIONS = {
     # name: (guide name fragment, first id, last id, header label, ranges ignored when counting spawns)
-    "dragonflight": ("Dragonflight", 99450301, 99450399, "Dragonflight", [(99450400, 99450999)]),
-    "the-war-within": ("The War Within", 99450400, 99450999, "The War Within", []),
+    "dragonflight": ("Dragonflight", 99450301, 99450399, "Dragonflight", [(99450400, 99450999), (99461001, 99461999)]),
+    "the-war-within": ("The War Within", 99450400, 99450999, "The War Within", [(99461001, 99461999)]),
+    "midnight": ("Midnight (80-90)", 99461001, 99461999, "Midnight", []),
 }
 RADIUS = 10.0
 SAME_POINT = 10.0           # guide points of one objective closer than this share a spawn
@@ -158,8 +161,11 @@ def main():
           (SELECT COUNT(*) FROM world.areatrigger_template t WHERE t.Id = qo.ObjectID AND t.IsCustom = 0) AS tmpl,
           (SELECT COUNT(*) FROM world.areatrigger s JOIN world.areatrigger_create_properties cp
               ON cp.Id = s.AreaTriggerCreatePropertiesId AND cp.IsCustom = s.IsCustom
-            WHERE cp.AreaTriggerId = qo.ObjectID AND cp.IsAreatriggerCustom = 0
+            WHERE cp.AreaTriggerId = qo.ObjectID
               AND cp.Id NOT BETWEEN {ID_BASE} AND {ID_LAST}{not_between}) AS spawns,
+          (SELECT GROUP_CONCAT(s.SpawnId ORDER BY s.SpawnId) FROM world.areatrigger s JOIN world.areatrigger_create_properties cp
+              ON cp.Id = s.AreaTriggerCreatePropertiesId AND cp.IsCustom = s.IsCustom
+            WHERE cp.AreaTriggerId = qo.ObjectID AND cp.IsAreatriggerCustom = 1) AS custom_spawns,
           (SELECT COUNT(*) FROM world.quest_objectives o2 WHERE o2.QuestID = qo.QuestID AND (o2.Flags & 8) = 0
               AND (o2.`Order` < qo.`Order` OR (o2.`Order` = qo.`Order` AND o2.StorageIndex < qo.StorageIndex))) + 1 AS guide_index,
           (SELECT LogTitle FROM world.quest_template q WHERE q.ID = qo.QuestID) AS title
@@ -178,7 +184,8 @@ def main():
             report.append(f"skip\t{tag}\thidden objective: no guide row can name it")
             continue
         if int(o["spawns"]) > 0:
-            report.append(f"skip\t{tag}\talready spawned")
+            custom = f" (custom template, spawn {o['custom_spawns']})" if o["custom_spawns"] else ""
+            report.append(f"skip\t{tag}\talready spawned{custom}")
             continue
         gi = int(o["guide_index"])
         rows = query(a.stack, f"""SELECT g.id, g.map_id, g.world_x, g.world_y, g.action FROM bot_guide_step g
