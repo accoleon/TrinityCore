@@ -46,3 +46,15 @@ time.sleep(SEE_LINE_SECONDS)
 for bot, quest, zone in hunts:
     console(f'bots goal {bot} prey')
     say(bot, 'goal prey')
+
+# without this the goal takes the next hunt of the table
+left = {bot for bot, quest, zone in hunts}
+for _ in range(300):
+    for bot in sorted(left):
+        if 'no hunt' in console(f'bots prey {bot} status'):
+            console(f'bots goal {bot} none')
+            left.discard(bot)
+            say(bot, 'turned in, goal none')
+    if not left:
+        break
+    time.sleep(1)
