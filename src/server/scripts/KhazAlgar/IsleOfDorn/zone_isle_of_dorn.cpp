@@ -641,6 +641,57 @@ private:
     uint32 _scanTimer;
 };
 
+namespace LanternForging
+{
+    enum Data : uint32
+    {
+        QuestForgingOfMemories  = 79336,
+        CreditStarted           = 208282,
+        CreditForged            = 208283,
+        NpcKorgran              = 216169,
+        GameObjectOre           = 421719,
+        GameObjectChargedCore   = 421720,
+        SayAskOre               = 0,
+        SayAskChargedCore       = 1
+    };
+
+    constexpr float SearchRange = 40.0f;
+}
+
+// 421719 - Ore Barrel, 421720 - Charged Core: the materials the player hands to Korgran. A handed material stays used
+// for that player until the object's respawn time runs out (per-player goober state), which is the only record of it.
+struct go_isle_of_dorn_forging_material : public GameObjectAI
+{
+    go_isle_of_dorn_forging_material(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        using namespace LanternForging;
+
+        // Returning true ends the use before the object's per-player state is spent.
+        if (player->GetQuestStatus(QuestForgingOfMemories) != QUEST_STATUS_INCOMPLETE
+            || !FourthSeat::CreditDone(player, QuestForgingOfMemories, CreditStarted)
+            || FourthSeat::CreditDone(player, QuestForgingOfMemories, CreditForged))
+            return true;
+
+        bool const isOre = me->GetEntry() == GameObjectOre;
+        GameObject const* other = me->FindNearestGameObject(isOre ? GameObjectChargedCore : GameObjectOre, SearchRange);
+        if (other && other->GetGoStateFor(player->GetGUID()) == GO_STATE_ACTIVE)
+        {
+            player->KilledMonsterCredit(CreditForged);
+            return false;
+        }
+
+        if (me->GetGoStateFor(player->GetGUID()) == GO_STATE_ACTIVE)
+            return true;
+
+        if (Creature* korgran = me->FindNearestCreature(NpcKorgran, SearchRange))
+            korgran->AI()->Talk(isOre ? SayAskChargedCore : SayAskOre, player);
+
+        return false;
+    }
+};
+
 void AddSC_zone_isle_of_dorn()
 {
     // Conversation
@@ -663,4 +714,7 @@ void AddSC_zone_isle_of_dorn()
     RegisterCreatureAI(npc_brann_earthcrawl_mines);
     RegisterGameObjectAI(go_explorers_league_supplies);
     RegisterCreatureAI(npc_chapter2_credit_point);
+
+    // The lantern forging
+    RegisterGameObjectAI(go_isle_of_dorn_forging_material);
 }
