@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM prey_reward_hunt" == 94
+db world "SELECT COUNT(*) FROM npc_vendor WHERE entry IN (252956,258181)" == 31
+db characters "SELECT Quantity FROM character_currency k JOIN characters c ON c.guid=k.CharacterGuid WHERE c.name='Preywarc' AND k.Currency=3392" == 650
+db characters "SELECT Quantity FROM character_currency k JOIN characters c ON c.guid=k.CharacterGuid WHERE c.name='Preypalac' AND k.Currency=3392" == 375
+db characters "SELECT Quantity FROM character_currency k JOIN characters c ON c.guid=k.CharacterGuid WHERE c.name='Preywarc' AND k.Currency=3514" == 2
+db characters "SELECT SUM(hunts) FROM character_prey_weekly" == 2
+log DBErrors.log "prey_reward_|vendor \(Entry: (252956|258181)" == 0

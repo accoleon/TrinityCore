@@ -1,0 +1,63 @@
+# after a worldserver restart
+> prey info Preywarc
+Prey of Preywarc: 15 of 15 hunts this week (Normal 15, Hard 0, Nightmare 0), another hunt refused, Preyhunter's Journey rank 2
+> prey info Preypalac
+Prey of Preypalac: 3 of 15 hunts this week (Normal 0, Hard 0, Nightmare 3), another hunt allowed, Preyhunter's Journey rank 1
+> debug questreset weekly
+Weekly quests have been reset. Next scheduled reset: Wed Dec 30 03:00:00 2026
+> SELECT COUNT(*) FROM character_prey_weekly
+COUNT(*)
+0
+> prey info Preywarc
+Prey of Preywarc: 0 of 15 hunts this week (Normal 0, Hard 0, Nightmare 0), another hunt allowed, Preyhunter's Journey rank 2
+> prey info Preypalac
+Prey of Preypalac: 0 of 15 hunts this week (Normal 0, Hard 0, Nightmare 0), another hunt allowed, Preyhunter's Journey rank 1
+# first hunt of the new week
+> bots quest Preypalac add 91216
+Bot 'Preypalac' quest 91216 add: status 3 (incomplete)
+> bots quest Preypalac add 91219
+Bot 'Preypalac' quest 91219 add: status 3 (incomplete)
+> bots quest Preypalac complete 91216
+Bot 'Preypalac' quest 91216 complete: status 1 (complete)
+> bots quest Preypalac complete 91219
+Bot 'Preypalac' quest 91219 complete: status 1 (complete)
+> bots quest Preypalac reward 91216
+Bot 'Preypalac' quest 91216 reward: status 0 (none)
+> bots quest Preypalac reward 91219
+Bot 'Preypalac' quest 91219 reward: status 0 (none)
+> prey info Preypalac
+Prey of Preypalac: 2 of 15 hunts this week (Normal 0, Hard 1, Nightmare 1), another hunt allowed, Preyhunter's Journey rank 3
+> prey open Preypalac 275726
+Preypalac opened 275726: 1750000 copper, item 275489 x1 (item level 292), currency 3316 x160
+INFO PreyRewards: Preyrogc weekly reset, 3 hunts cleared
+INFO PreyRewards: Preypalac weekly reset, 3 hunts cleared
+INFO PreyRewards: Preyhuntc weekly reset, 3 hunts cleared
+INFO PreyRewards: Preymagec weekly reset, 3 hunts cleared
+INFO PreyRewards: Preywarc weekly reset, 15 hunts cleared
+INFO PreyRewards: Preyrogb weekly reset, 3 hunts cleared
+INFO PreyRewards: Preypalab weekly reset, 3 hunts cleared
+INFO PreyRewards: Preyprib weekly reset, 3 hunts cleared
+INFO PreyRewards: Preywarb weekly reset, 15 hunts cleared
+INFO PreyRewards: Preypric weekly reset, 3 hunts cleared
+INFO PreyRewards: Preywar weekly reset, 15 hunts cleared
+INFO PreyRewards: Preymage weekly reset, 3 hunts cleared
+INFO PreyRewards: Preyhunt weekly reset, 3 hunts cleared
+INFO PreyRewards: Preypri weekly reset, 3 hunts cleared
+INFO PreyRewards: Preypala weekly reset, 3 hunts cleared
+INFO PreyRewards: Preyrog weekly reset, 3 hunts cleared
+INFO PreyRewards: Preymageb weekly reset, 3 hunts cleared
+INFO PreyRewards: Preyhuntb weekly reset, 3 hunts cleared
+INFO PreyRewards: Preypalac turned in quest 91216 (difficulty 2): hunt 1 of the week, 1 of the difficulty, container 275822
+INFO PreyRewards: Preypalac currency 3310 +35, now 185
+INFO PreyRewards: Preypalac currency 3392 +75, now 375
+INFO PreyRewards: Preypalac currency 3443 +10, now 10
+INFO PreyRewards: Preypalac currency 3515 +5000, now 0
+INFO PreyRewards: Preypalac Preyhunter's Journey rank 3, 0 toward the next
+INFO PreyRewards: Preypalac turned in quest 91219 (difficulty 3): hunt 2 of the week, 1 of the difficulty, container 275726
+INFO PreyRewards: Preypalac currency 3310 +50, now 235
+INFO PreyRewards: Preypalac currency 3392 +100, now 475
+INFO PreyRewards: Preypalac currency 3444 +10, now 40
+INFO PreyRewards: Preypalac currency 3445 +5, now 20
+INFO PreyRewards: Preypalac currency 3515 +1000, now 0
+INFO PreyRewards: Preypalac Preyhunter's Journey rank 3, 1000 toward the next
+INFO PreyRewards: Preypalac (loot specialization 66) opened 275726: item 275489 at item level 292, one of 25

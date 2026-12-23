@@ -1,0 +1,8 @@
+PASS  1  db  94 == 94  SELECT COUNT(*) FROM prey_reward_hunt
+PASS  2  db  31 == 31  SELECT COUNT(*) FROM npc_vendor WHERE entry IN (252956,25818
+PASS  3  db  650 == 650  SELECT Quantity FROM character_currency k JOIN characters c 
+PASS  4  db  375 == 375  SELECT Quantity FROM character_currency k JOIN characters c 
+PASS  5  db  2 == 2  SELECT Quantity FROM character_currency k JOIN characters c 
+PASS  6  db  2 == 2  SELECT SUM(hunts) FROM character_prey_weekly
+PASS  7  log  0 == 0  prey_reward_|vendor \(Entry: (252956|258181)
+check: 7 passed, 0 failed
