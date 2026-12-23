@@ -267,8 +267,21 @@ namespace BotPullApproach
         return keyLevel && keyLevel <= SOONER_KEY_MAX && rangeYd > 0.0f ? rangeYd : 0.0f;
     }
 
+    /// The fewest living creatures whose fight stays where it is while one more pack is drawn to it, and the farthest that pack stands (yards).
+    inline constexpr unsigned STAYS_CREATURES = 6;
+    inline constexpr float STAYS_YD = 50.0f;
+
+    /// Whether a gather on its way through its chain only adds one near pack to the fight it is in: \a fighting creatures live, every creature
+    /// still to draw is of the route pull brought there (\a onePull) and the farthest stands \a farYd away. The puller then draws it and holds
+    /// its place: a stand at the place of the last draw takes the whole fight there, off the members' ground areas and out of their sight. A
+    /// chain with a stand of its own (\a ownStand) is fought at that.
+    constexpr bool FightStays(unsigned fighting, bool onePull, float farYd, bool ownStand)
+    {
+        return fighting >= STAYS_CREATURES && onePull && farYd <= STAYS_YD && !ownStand;
+    }
+
     /// Whether the pull of one pack is drawn as a gather: a route pull (no \a boss) the puller brings to a fight that still lives, when no gather
-    /// of more than the committed pack is made (\a gathersMore).
+    /// of more than the committed pack is made (\a gathersMore; one that `FightStays` holds is none).
     constexpr bool BringsToFight(bool gathersMore, bool overlap, bool boss, bool fightLives)
     {
         return !gathersMore && overlap && !boss && fightLives;

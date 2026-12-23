@@ -1,0 +1,86 @@
+Blood     mean before 0.86M/s, now 0.52M/s | in reach and casting 5.2M (16 s); tank on the way to the next pack 1.8M (5 s); leaving or walking round pools 0.5M (1 s)
+Arms      mean before 1.28M/s, now 1.14M/s | leaving or walking round pools 4.0M (9 s); tank on the way to the next pack 0.4M (3 s); in reach and casting -1.5M (10 s)
+Subtlety  mean before 1.62M/s, now 1.46M/s | in reach and casting 5.5M (9 s); out of reach of the pack 3.2M (2 s); tank on the way to the next pack -2.0M (3 s); leaving or walking round pools -3.3M (8 s)
+Elemental mean before 1.87M/s, now 0.42M/s | in reach and casting 17.0M (13 s); leaving or walking round pools 14.9M (9 s)
+Holy      mean before 0.46M/s, now 0.10M/s | leaving or walking round pools 4.1M (10 s); out of reach of the pack 2.0M (5 s); tank on the way to the next pack 1.7M (4 s); in reach and casting 0.0M (3 s)
+party in reach and casting 49 % ; leaving or walking round pools 38 % ; out of reach of the pack 10 % ; tank on the way to the next pack 3 % of 54M
+Blood     mean before 0.86M/s, now 0.50M/s | in reach and casting 7.7M (23 s); tank on the way to the next pack 1.8M (5 s); dead 0.8M (1 s); leaving or walking round pools 0.5M (1 s)
+Arms      mean before 1.28M/s, now 0.85M/s | dead 9.9M (8 s); leaving or walking round pools 4.0M (9 s); tank on the way to the next pack 0.4M (3 s); in reach and casting -1.5M (10 s)
+Subtlety  mean before 1.62M/s, now 1.35M/s | in reach and casting 6.7M (10 s); out of reach of the pack 4.5M (3 s); leaving or walking round pools -1.0M (14 s); tank on the way to the next pack -2.0M (3 s)
+Elemental mean before 1.87M/s, now 0.43M/s | in reach and casting 22.1M (17 s); leaving or walking round pools 17.9M (11 s); in reach, no cast for 3 s 3.2M (2 s)
+Holy      mean before 0.46M/s, now 0.09M/s | leaving or walking round pools 5.2M (13 s); out of reach of the pack 4.0M (10 s); tank on the way to the next pack 1.7M (4 s); in reach and casting 0.0M (3 s)
+party in reach and casting 41 % ; leaving or walking round pools 31 % ; dead 13 % ; out of reach of the pack 10 % ; in reach, no cast for 3 s 4 % ; tank on the way to the next pack 2 % of 86M
+26968381   38- 98 s hits a minute {'Warrior-Arms': 7.0, 'Paladin-Holy': 7.0, 'Rogue-Subtlety': 10.0, 'Shaman-Elemental': 6.0, 'DeathKnight-Blood': 2.0} seconds hit {'Warrior-Arms': 6, 'Paladin-Holy': 7, 'Rogue-Subtlety': 9, 'Shaman-Elemental': 6, 'DeathKnight-Blood': 2} M taken {'Warrior-Arms': 2.05, 'Paladin-Holy': 1.71, 'Rogue-Subtlety': 2.5, 'Shaman-Elemental': 1.16, 'DeathKnight-Blood': 0.85} | tank walks 80 yd, at most 17 yd from the first place
+22980036   36- 92 s hits a minute {'Paladin-Holy': 6.4, 'Shaman-Elemental': 9.6, 'Rogue-Subtlety': 9.6, 'Warrior-Arms': 11.8, 'DeathKnight-Blood': 5.4} seconds hit {'Paladin-Holy': 6, 'Shaman-Elemental': 9, 'Rogue-Subtlety': 9, 'Warrior-Arms': 11, 'DeathKnight-Blood': 4} M taken {'Paladin-Holy': 1.4, 'Shaman-Elemental': 1.91, 'Rogue-Subtlety': 1.15, 'Warrior-Arms': 2.71, 'DeathKnight-Blood': 0.0} | tank walks 84 yd, at most 19 yd from the first place
+rgba       44-100 s hits a minute {'Arms': 7.5, 'Subtlety': 11.8, 'Holy': 9.6, 'Elemental': 2.1} seconds hit {'Arms': 7, 'Subtlety': 11, 'Holy': 7, 'Elemental': 2} M taken {'Arms': 0.06, 'Subtlety': 0.76, 'Holy': 0.2, 'Elemental': 0.38} | tank walks 62 yd, at most 29 yd from the first place
+rgbb       43- 98 s hits a minute {'Subtlety': 5.5, 'Holy': 9.8, 'Arms': 6.5, 'Elemental': 13.1, 'Blood': 3.3} seconds hit {'Subtlety': 5, 'Holy': 7, 'Arms': 5, 'Elemental': 12, 'Blood': 2} M taken {'Subtlety': 0.36, 'Holy': 0.8, 'Arms': 0.39, 'Elemental': 0.12, 'Blood': 0.13} | tank walks 73 yd, at most 33 yd from the first place
+rgbc       40- 96 s hits a minute {'Holy': 12.9, 'Arms': 7.5, 'Blood': 1.1, 'Elemental': 3.2, 'Subtlety': 9.6} seconds hit {'Holy': 9, 'Arms': 7, 'Blood': 1, 'Elemental': 3, 'Subtlety': 8} M taken {'Holy': 1.23, 'Arms': 0.26, 'Blood': 0.41, 'Elemental': 0.37, 'Subtlety': 0.75} | tank walks 74 yd, at most 14 yd from the first place
+rgbd       38- 94 s hits a minute {'Holy': 4.3, 'Arms': 4.3, 'Subtlety': 5.4, 'Elemental': 8.6} seconds hit {'Holy': 4, 'Arms': 4, 'Subtlety': 5, 'Elemental': 8} M taken {'Holy': 0.53, 'Arms': 0.78, 'Subtlety': 0.93, 'Elemental': 0.42} | tank walks 77 yd, at most 16 yd from the first place
+26968381
+14 T(4339,-5014) step 0 Bl  0yd 0.0 Ar 155yd 0.0 Su 56yd 0.0 El 135yd 0.0 Ho 50yd 0.0 | 2 alive {1813: 2}
+18 T(4320,-5033) step 27 Bl  0yd 0.0 Ar 10yd 0.1 Su 45yd 0.0 El 54yd 0.0 Ho 70yd 0.0 | 2 alive {1813: 2}
+22 T(4317,-5072) step 39 Bl  0yd 0.0 Ar 27yd 0.1 Su 51yd 0.0 El 51yd 0.0 Ho 21yd 0.0 | 4 alive {1813: 3, 1816: 1}
+26 T(4318,-5111) step 39 Bl  0yd 0.1 Ar 38yd 0.1 Su 90yd 0.0 El 69yd 0.0 Ho 38yd 0.0 | 9 alive {1813: 3, 1816: 3, 1809: 2, 1808: 1}
+30 T(4318,-5142) step 31 Bl  0yd 0.1 Ar 35yd 0.2 Su 94yd 0.0 El 25yd 0.0 Ho 51yd 0.0 | 9 alive {1813: 3, 1816: 3, 1809: 2, 1808: 1}
+34 T(4316,-5168) step 26 Bl  0yd 0.1 Ar 37yd 0.0 Su 32yd 0.1 El 17yd 0.2 Ho 37yd 0.0 | 13 alive {1813: 6, 1816: 3, 1814: 1, 1809: 2, 1808: 1}
+38 T(4321,-5169) step 5 Bl  0yd 1.1 Ar  2yd 0.9 Su  6yd 0.1 El 17yd 1.2 Ho  5yd 0.5 | 15 alive {1813: 7, 1814: 2, 1816: 3, 1809: 2, 1808: 1}
+42 T(4317,-5173) step 5 Bl  0yd 1.2 Ar  6yd 1.9 Su 10yd 1.1 El 17yd 2.4 Ho 13yd 0.9 | 15 alive {1813: 7, 1814: 2, 1816: 3, 1809: 2, 1808: 1}
+46 T(4309,-5168) step 9 Bl  0yd 2.7 Ar  3yd 2.9 Su  6yd 4.0 El 13yd 2.6 Ho 11yd 0.5 | 15 alive {1813: 7, 1814: 2, 1816: 3, 1809: 2, 1808: 1}
+50 T(4307,-5167) step 3 Bl  0yd 1.7 Ar  1yd 2.3 Su  1yd 3.0 El 12yd 2.4 Ho  1yd 1.1 | 13 alive {1813: 7, 1814: 2, 1816: 3, 1808: 1}
+54 T(4306,-5165) step 2 Bl  0yd 0.9 Ar  1yd 1.4 Su  2yd 3.6 El 10yd 1.7 Ho  1yd 0.7 | 13 alive {1813: 7, 1814: 2, 1816: 3, 1808: 1}
+58 T(4304,-5165) step 2 Bl  0yd 1.2 Ar  0yd 1.8 Su  1yd 3.6 El 11yd 1.8 Ho  3yd 0.4 | 13 alive {1813: 7, 1814: 2, 1816: 3, 1808: 1}
+62 T(4311,-5161) step 7 Bl  0yd 1.3 Ar  2yd 0.9 Su 13yd 1.0 El 11yd 1.5 Ho  3yd 0.2 | 13 alive {1813: 7, 1814: 2, 1816: 3, 1808: 1}
+66 T(4314,-5169) step 9 Bl  0yd 0.6 Ar  3yd 0.7 Su  7yd 0.5 El 18yd 1.5 Ho  1yd 0.4 | 12 alive {1813: 7, 1814: 1, 1816: 3, 1808: 1}
+70 T(4317,-5168) step 3 Bl  0yd 0.6 Ar  5yd 0.9 Su  3yd 1.7 El 14yd 1.2 Ho  6yd 0.1 | 11 alive {1813: 7, 1816: 3, 1808: 1}
+74 T(4318,-5168) step 1 Bl  0yd 0.5 Ar  4yd 1.4 Su  1yd 1.2 El 14yd 0.9 Ho  6yd 0.3 | 11 alive {1813: 7, 1816: 3, 1808: 1}
+78 T(4322,-5167) step 4 Bl  0yd 0.7 Ar  2yd 1.5 Su  2yd 0.9 El 13yd 1.5 Ho 17yd 0.1 | 11 alive {1813: 7, 1816: 3, 1808: 1}
+82 T(4324,-5167) step 3 Bl  0yd 0.6 Ar  2yd 1.1 Su  2yd 0.4 El 14yd 1.1 Ho 16yd 0.2 | 11 alive {1813: 7, 1816: 3, 1808: 1}
+86 T(4325,-5169) step 2 Bl  0yd 0.5 Ar  2yd 0.6 Su  3yd 1.5 El  5yd 0.8 Ho  5yd 0.3 | 11 alive {1813: 7, 1816: 3, 1808: 1}
+90 T(4326,-5168) step 1 Bl  0yd 0.6 Ar  2yd 0.5 Su  2yd 1.2 El  4yd 0.7 Ho  6yd 0.1 | 8 alive {1813: 4, 1816: 3, 1808: 1}
+94 T(4323,-5164) step 5 Bl  0yd 0.4 Ar  6yd 0.8 Su  6yd 0.7 El 11yd 0.3 Ho  3yd 0.1 | 6 alive {1813: 3, 1816: 2, 1808: 1}
+98 T(4321,-5171) step 8 Bl  0yd 0.3 Ar  4yd 0.2 Su  2yd 0.3 El  6yd 0.6 Ho 10yd 0.0 | 4 alive {1813: 2, 1808: 1, 1816: 1}
+102 T(4316,-5169) step 5 Bl  0yd 0.1 Ar  6yd 0.1 Su  8yd 0.0 El 11yd 0.1 Ho 26yd 0.0 | 1 alive {1816: 1}
+106 T(4311,-5171) step 5 Bl  0yd 0.0 Ar  4yd 0.0 Su  5yd 0.0 El 13yd 0.0 Ho 30yd 0.0 | 0 alive {}
+22980036
+16 T(4292,-5002) step 0 Bl  0yd 0.0 Ar 45yd 0.0 Su 22yd 0.0 El 170yd 0.0 Ho 189yd 0.0 | 1 alive {1813: 1}
+20 T(4322,-5020) step 35 Bl  0yd 0.0 Ar 48yd 0.0 Su 23yd 0.0 El 155yd 0.0 Ho 173yd 0.0 | 2 alive {1813: 2}
+24 T(4293,-5049) step 41 Bl  0yd 0.0 Ar 83yd 0.0 Su 59yd 0.1 El 28yd 0.0 Ho 213yd 0.0 | 5 alive {1813: 4, 1814: 1}
+28 T(4312,-5069) step 27 Bl  0yd 0.0 Ar 97yd 0.0 Su 14yd 0.0 El 19yd 0.1 Ho 213yd 0.0 | 11 alive {1809: 2, 1813: 6, 1808: 1, 1816: 1, 1814: 1}
+32 T(4312,-5100) step 31 Bl  0yd 0.0 Ar 23yd 0.6 Su 23yd 0.0 El 19yd 0.0 Ho 57yd 0.0 | 17 alive {1816: 4, 1809: 4, 1813: 6, 1808: 2, 1814: 1}
+36 T(4317,-5108) step 9 Bl  0yd 0.9 Ar  2yd 0.8 Su 16yd 0.1 El 13yd 0.8 Ho  6yd 0.2 | 18 alive {1816: 4, 1809: 4, 5855: 1, 1813: 6, 1808: 2, 1814: 1}
+40 T(4325,-5110) step 8 Bl  0yd 1.1 Ar  6yd 2.1 Su 13yd 5.2 El  6yd 2.3 Ho  3yd 0.6 | 19 alive {1809: 4, 1813: 6, 5567: 1, 1816: 4, 1808: 2, 5855: 1, 1814: 1}
+44 T(4328,-5111) step 4 Bl  0yd 1.7 Ar  0yd 1.8 Su  8yd 2.4 El  5yd 3.1 Ho  1yd 0.6 | 19 alive {1809: 4, 1813: 6, 5567: 1, 1816: 4, 1808: 2, 5855: 1, 1814: 1}
+48 T(4330,-5112) step 2 Bl  0yd 0.5 Ar  5yd 1.3 Su  9yd 5.0 El  7yd 2.9 Ho  3yd 0.3 | 17 alive {1816: 4, 1809: 2, 5855: 1, 1813: 6, 1808: 2, 1814: 1, 5567: 1}
+52 T(4327,-5098) step 15 Bl  0yd 0.7 Ar  2yd 1.4 Su  7yd 2.0 El  7yd 1.3 Ho  4yd 0.3 | 14 alive {1816: 4, 5855: 1, 1813: 6, 1808: 2, 1814: 1}
+56 T(4323,-5094) step 6 Bl  0yd 0.6 Ar  2yd 1.1 Su  1yd 1.0 El  7yd 1.3 Ho  1yd 0.3 | 14 alive {1816: 4, 5855: 1, 1813: 6, 1808: 2, 1814: 1}
+60 T(4322,-5093) step 2 Bl  0yd 0.7 Ar  1yd 0.8 Su  2yd 3.4 El  9yd 1.3 Ho  4yd 0.4 | 14 alive {1816: 4, 5855: 1, 1813: 6, 1808: 2, 1814: 1}
+64 T(4317,-5097) step 6 Bl  0yd 0.4 Ar  4yd 1.7 Su  5yd 1.0 El 10yd 1.1 Ho 10yd 0.3 | 13 alive {1816: 4, 1813: 6, 1808: 2, 1814: 1}
+68 T(4317,-5104) step 7 Bl  0yd 0.5 Ar  3yd 1.6 Su  3yd 0.9 El 15yd 1.0 Ho 17yd 0.0 | 13 alive {1816: 4, 1813: 6, 1808: 2, 1814: 1}
+72 T(4319,-5104) step 2 Bl  0yd 0.8 Ar  1yd 1.3 Su  3yd 0.6 El 16yd 0.7 Ho 12yd 0.0 | 13 alive {1816: 4, 1813: 6, 1808: 2, 1814: 1}
+76 T(4319,-5104) step 0 Bl  0yd 0.4 Ar  1yd 0.8 Su  2yd 1.5 El 15yd 1.0 Ho  5yd 0.2 | 13 alive {1816: 4, 1813: 6, 1808: 2, 1814: 1}
+80 T(4313,-5104) step 6 Bl  0yd 0.5 Ar  4yd 0.8 Su  2yd 1.3 El  7yd 1.6 Ho  2yd 0.2 | 13 alive {1816: 4, 1813: 6, 1808: 2, 1814: 1}
+84 T(4310,-5097) step 7 Bl  0yd 0.5 Ar  4yd 0.6 Su  1yd 0.8 El 12yd 0.3 Ho  7yd 0.1 | 9 alive {1816: 3, 1813: 5, 1808: 1}
+88 T(4311,-5091) step 6 Bl  0yd 0.4 Ar  4yd 0.8 Su  2yd 0.5 El 21yd 0.4 Ho 11yd 0.1 | 6 alive {1813: 4, 1808: 1, 1816: 1}
+92 T(4313,-5091) step 2 Bl  0yd 0.2 Ar  3yd 0.3 Su  1yd 0.3 El 23yd 0.2 Ho  3yd 0.0 | 2 alive {1816: 1, 1808: 1}
+96 T(4313,-5092) step 1 Bl  0yd 0.2 Ar  2yd 0.2 Su  2yd 0.1 El 22yd 0.1 Ho  1yd 0.1 | 2 alive {1816: 1, 1808: 1}
+100 T(4313,-5092) step 0 Bl  0yd 0.1 Ar  2yd 0.3 Su  3yd 0.1 El 22yd 0.1 Ho  3yd 0.1 | 2 alive {1816: 1, 1808: 1}
+104 T(4310,-5089) step 4 Bl  0yd 0.0 Ar  9yd 0.0 Su  6yd 0.0 El 26yd 0.0 Ho 13yd 0.0 | 0 alive {}
+108 T(4310,-5089) step 0 Bl  0yd 0.0 Ar  9yd 0.0 Su  6yd 0.0 El 26yd 0.0 Ho 29yd 0.0 | 0 alive {}
+rgbb
+24 T(4345,-5086) step 0 Bl  0yd 0.1 Ar 47yd 0.0 Su 62yd 0.0 El 21yd 0.0 Ho 13yd 0.0 | 5 alive {1813: 3, 1809: 1, 1816: 1}
+28 T(4343,-5089) step 3 Bl  0yd 0.1 Ar 42yd 0.0 Su 64yd 0.0 El 13yd 0.3 Ho  8yd 0.0 | 9 alive {1816: 3, 1808: 1, 1813: 3, 1809: 2}
+32 T(4348,-5093) step 6 Bl  0yd 0.5 Ar 26yd 0.2 Su 53yd 0.0 El 17yd 1.2 Ho  8yd 0.1 | 9 alive {1816: 3, 1808: 1, 1813: 3, 1809: 2}
+36 T(4336,-5120) step 29 Bl  0yd 0.1 Ar 31yd 1.0 Su 54yd 0.0 El 22yd 1.5 Ho 23yd 0.1 | 9 alive {1816: 3, 1808: 1, 1813: 3, 1809: 2}
+40 T(4331,-5132) step 13 Bl  0yd 0.4 Ar 29yd 0.7 Su 43yd 0.0 El 21yd 0.3 Ho  8yd 0.3 | 11 alive {1816: 3, 1808: 1, 1813: 4, 1809: 2, 4924: 1}
+44 T(4336,-5134) step 6 Bl  0yd 1.1 Ar 11yd 0.7 Su  7yd 0.2 El  7yd 1.9 Ho  5yd 0.1 | 12 alive {1813: 5, 1816: 3, 1808: 1, 1809: 2, 1814: 1}
+48 T(4340,-5132) step 4 Bl  0yd 0.9 Ar 13yd 1.2 Su  8yd 2.8 El  7yd 1.6 Ho  7yd 0.8 | 12 alive {1813: 5, 1816: 3, 1808: 1, 1809: 2, 1814: 1}
+52 T(4344,-5131) step 4 Bl  0yd 0.6 Ar  7yd 1.2 Su  7yd 1.4 El 10yd 1.8 Ho  9yd 0.5 | 11 alive {1813: 5, 1816: 3, 1808: 1, 1809: 1, 1814: 1}
+56 T(4349,-5129) step 6 Bl  0yd 1.1 Ar  9yd 1.9 Su  9yd 2.5 El 20yd 2.1 Ho  9yd 0.6 | 10 alive {1813: 5, 1816: 3, 1808: 1, 1814: 1}
+60 T(4356,-5142) step 16 Bl  0yd 0.5 Ar 10yd 1.1 Su 10yd 2.8 El 20yd 0.2 Ho 15yd 0.0 | 10 alive {1813: 5, 1816: 3, 1808: 1, 1814: 1}
+64 T(4356,-5154) step 12 Bl  0yd 0.6 Ar  8yd 1.3 Su  5yd 3.0 El 24yd 0.0 Ho 17yd 0.1 | 13 alive {1813: 7, 1816: 3, 1808: 1, 1814: 2}
+68 T(4356,-5154) step 0 Bl  0yd 0.7 Ar  4yd 2.2 Su  6yd 1.1 El 26yd 0.4 Ho 16yd 0.1 | 13 alive {1813: 7, 1816: 3, 1808: 1, 1814: 2}
+72 T(4356,-5154) step 0 Bl  0yd 0.5 Ar  4yd 1.0 Su  6yd 1.1 El 25yd 0.6 Ho  5yd 0.4 | 13 alive {1813: 7, 1816: 3, 1808: 1, 1814: 2}
+76 T(4357,-5153) step 2 Bl  0yd 0.3 Ar  6yd 0.5 Su  4yd 0.1 El 18yd 0.7 Ho 13yd 0.0 | 13 alive {1813: 7, 1816: 3, 1808: 1, 1814: 2}
+80 T(4357,-5153) step 0 Bl  0yd 0.7 Ar  8yd 0.3 Su 12yd 0.4 El 18yd 0.8 Ho  5yd 0.1 | 13 alive {1813: 7, 1816: 3, 1808: 1, 1814: 2}
+84 T(4357,-5153) step 0 Bl  0yd 0.4 Ar  8yd 0.0 Su  6yd 1.2 El  3yd 0.3 Ho 15yd 0.0 | 13 alive {1813: 7, 1816: 3, 1808: 1, 1814: 2}
+88 T(4357,-5153) step 0 Bl  0yd 0.1 Ar  8yd 0.0 Su  6yd 0.6 El 15yd 0.4 Ho  9yd 0.0 | 12 alive {1813: 7, 1808: 1, 1814: 2, 1816: 2}

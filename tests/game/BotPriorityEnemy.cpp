@@ -70,6 +70,8 @@ TEST_CASE("Priority enemy: the one whose death ends the hazard comes first, a su
 TEST_CASE("Priority enemy: held until another is worth far more, none below three enemies", "[botpriority]")
 {
     REQUIRE(Pick({ Matriarch(25e6), Matriarch(31e6), Gatherer() }, 0) == 0);
+    // Struck down to half the health of one alike it gives way, so that the health of the pack falls together.
+    REQUIRE(Pick({ Matriarch(15e6), Matriarch(31e6), Gatherer() }, 0) == 1);
     REQUIRE(Pick({ Matriarch(), Spirit(), Gatherer() }, 0) == 1);
     REQUIRE(Pick({ Matriarch(), Spirit() }, -1) == -1);
     REQUIRE(Pick({}, -1) == -1);

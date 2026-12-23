@@ -684,6 +684,20 @@ TEST_CASE("BotPullApproach: one pack brought to a fight is drawn as a gather", "
     REQUIRE_FALSE(BringsToFight(false, true, true, true));
 }
 
+TEST_CASE("BotPullApproach: a fight stays where it is while a chain adds one near pack", "[bots][pullapproach]")
+{
+    using BotPullApproach::BringsToFight;
+    using BotPullApproach::FightStays;
+    // Den of Nalorakk: ten creatures of the first pull alive, the next pack 35 yd on.
+    REQUIRE(FightStays(10, true, 42.0f, false));
+    REQUIRE(BringsToFight(true && !FightStays(10, true, 42.0f, false), true, false, true));
+    // Few creatures left, packs of two route pulls, a far pack and a chain's own stand take the fight along.
+    REQUIRE_FALSE(FightStays(BotPullApproach::STAYS_CREATURES - 1, true, 42.0f, false));
+    REQUIRE_FALSE(FightStays(10, false, 42.0f, false));
+    REQUIRE_FALSE(FightStays(10, true, BotPullApproach::STAYS_YD + 1.0f, false));
+    REQUIRE_FALSE(FightStays(10, true, 42.0f, true));
+}
+
 TEST_CASE("BotPullApproach: a creature that walked off its pack is not followed from the last draw", "[bots][pullapproach]")
 {
     using BotPullApproach::FollowsStraggler;

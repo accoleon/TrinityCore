@@ -31,8 +31,8 @@
 /// Every second an enemy lives costs the party its damage (`HarmPerSec`), and the enemy that dies last also holds the party at the
 /// stand: `SECOND_COST` for the one with the most health, falling with the square of the health share. A strike on an enemy is worth
 /// that cost `FOCUS_RATIO` times, and the cleave from beside it is worth the cost of each enemy it reaches once. The enemy worth
-/// most is struck until it is dead or another is worth `HOLD_RATIO` times it. An enemy that summons kill-first creatures (a Spirit of
-/// Hunger) comes before every other from the moment it stands in the stack until it is dead, and after it the one whose death ends the
+/// most is struck until it is dead or another is worth `HOLD_RATIO` times it, so that alike enemies fall together. An enemy that summons
+/// kill-first creatures (a Spirit of Hunger) comes before every other from the moment it stands in the stack until it is dead, and after it the one whose death ends the
 /// hazard that sends the party into shelter, beside a single other enemy too. The constants are fitted
 /// to the targets of the damage dealers of stored Mythic Keystone runs at +20 to +25.
 ///
@@ -42,7 +42,8 @@ namespace BotPriorityEnemy
     constexpr double SECOND_COST = 0.08;    // of a member's maximum health
     constexpr double TANK_SHARE = 0.3;      // what the damage on the tank counts, beside the damage on the others
     constexpr double FOCUS_RATIO = 5.0;
-    constexpr double HOLD_RATIO = 1.5;
+    constexpr double HOLD_RATIO = 1.2;
+    constexpr double FIRST_HOLD_RATIO = 1.5;    // between two that summon or end the hazard: one of them is to die soon
     constexpr double CLEAVE_YARDS = 8.0;    // between two enemies' centres
     // An enemy with interruptible casts: what they cost although most are interrupted, and while more begin than the party answers.
     constexpr double CASTER_COST = 0.08;
@@ -158,7 +159,7 @@ namespace BotPriorityEnemy
                 if (summons ? !enemies[i].Summons : !enemies[i].Ends)
                     worth[i] = 0.0;
         int const best = int(std::max_element(worth.begin(), worth.end()) - worth.begin());
-        return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * HOLD_RATIO ? held : best;
+        return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * (summons || ends ? FIRST_HOLD_RATIO : HOLD_RATIO) ? held : best;
     }
 
     /// A caster this close to the priority enemy (yards beyond its body) is in interrupt reach of the dealers striking that one and needs no

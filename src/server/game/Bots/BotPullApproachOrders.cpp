@@ -2218,7 +2218,29 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     // One pack brought to a fight is a gather too: a walk to its head alone would open on it, and the puller, whose attackers stand at
     // the fight, turn back to them. The stand is where the puller holds the fight now.
     bool const gathersMore = chain && (added || (carryBoss && living));
-    bool const brings = head && !carryBoss && BotPullApproach::BringsToFight(gathersMore, run.Pull.OverlapPull != 0, !run.Pull.OverlapBoss.IsEmpty(), !run.Pull.Leftover.empty());
+    bool const stays = gathersMore && route && run.Pull.OverlapPull && [&]()
+    {
+        uint32 fighting = 0, waiting = 0;
+        bool onePull = true;
+        float farYd = 0.0f;
+        for (ObjectGuid const& guid : run.Pack)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            if (!creature || !creature->IsAlive())
+                continue;
+            if (BotDungeonMgr::FightsParty(creature, group))
+            {
+                ++fighting;
+                continue;
+            }
+            BotDungeonRoute::Pull const* const pull = route->PullOfSpawn(creature->GetSpawnId());
+            ++waiting;
+            onePull = onePull && pull && pull->Number == run.Pull.OverlapPull;
+            farYd = std::max(farYd, tank->GetExactDist2d(creature));
+        }
+        return BotPullApproach::FightStays(fighting, waiting && onePull, farYd, sBotDungeonMgr->ChainStandOf(run.MapId, chain).Kind == BotDungeonMgr::ChainStandKind::Party);
+    }();
+    bool const brings = head && !carryBoss && BotPullApproach::BringsToFight(gathersMore && !stays, run.Pull.OverlapPull != 0, !run.Pull.OverlapBoss.IsEmpty(), !run.Pull.Leftover.empty());
     if (brings)
     {
         chain = BESIDE_CHAIN_BIT | run.Pull.OverlapPull;
