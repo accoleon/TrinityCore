@@ -22,3 +22,7 @@ put the aura on whoever walked out. In the two logged kills inside a storm, the 
 `ours.py` counts a drift as 6.5 yd (the recorded build's sphere and the player's reach) and knows only drifts some member had a `ground` row for.
 
 The 42 `escape_again` rows with no soak order (arena walk-in, chase) are all escapes from a Snowdrift: with the `ground_hold` row there is no such escape.
+
+The eye's edge (`tables/logs_edges.txt`, positions by yd from the boss in a storm): under 9.75 yd 714 without the outside aura and none with it;
+9.75 to 10.25 yd 11 with, 13 without; from 10.25 yd 72 with, 3 without (10.25 to 11.5 yd, inside a sphere's reach: 30 with, 1 without).
+The eye is a 10 yd cylinder, which holds a player by his own position; the bots' soak radius (`bot_encounter_soak`, 10) is measured centre to centre.

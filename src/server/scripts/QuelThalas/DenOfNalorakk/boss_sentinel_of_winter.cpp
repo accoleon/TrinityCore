@@ -697,10 +697,10 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
             if (!player || !player->IsAlive())
                 continue;
 
-            // A player the eye's areatrigger holds (its radius and the player's own reach) is inside: the eye takes the aura
-            // off only as he enters, so one given to a player it holds already would stay on him to the storm's end.
+            // A player the eye's areatrigger holds (a cylinder: by his own position) is inside: the eye takes the aura off
+            // only as he enters, so one given to a player it holds already would stay on him to the storm's end.
             float dist = player->GetExactDist2d(caster);
-            bool const outside = dist > EYE_RADIUS + player->GetCombatReach();
+            bool const outside = dist > EYE_RADIUS;
             if (!outside)
                 player->RemoveAurasDueToSpell(SPELL_FROZEN_TEMPEST_OUTSIDE);
             else if (!player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE))
