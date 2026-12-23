@@ -55,10 +55,9 @@ namespace Scripts::EasternKingdoms::ScarletHallsAratorsJourney
     {
         static constexpr uint32 AelyseEngaged = 982532;
         static constexpr uint32 AelyseYields = 982531;
-        static constexpr uint32 AratorOnAelysesBlade = 982151;
     }
 
-    // Before the portal inside the Monastery, and the place it leads to beside Arator
+    // Where the portal inside the Monastery leads to, beside Arator
     static constexpr Position EntrancePosition = { 1067.8f, 509.6f, 2.95f, 5.0f };
 
     static bool IsQuestTaken(Player const* player, uint32 questId)
@@ -299,15 +298,20 @@ private:
                 continue;
 
             Conversation::CreateConversation(Conversations::AelyseYields, player, *player, player->GetGUID());
-            HandOverBlade(player);
-            player->KilledMonsterCredit(Creatures::CreditAelyseDefeated);
         }
 
-        _scheduler.Schedule(9s, [this](TaskContext /*task*/)
+        // She hands the blade over when Arator has told her to; his words on the blade follow the completed objective
+        _scheduler.Schedule(8s, [this](TaskContext /*task*/)
         {
             for (ObjectGuid const& guid : _players)
-                if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
-                    Conversation::CreateConversation(Conversations::AratorOnAelysesBlade, player, *player, player->GetGUID());
+            {
+                Player* player = ObjectAccessor::GetPlayer(*me, guid);
+                if (!player)
+                    continue;
+
+                player->KilledMonsterCredit(Creatures::CreditAelyseDefeated);
+                HandOverBlade(player);
+            }
         }).Schedule(12s, [this](TaskContext /*task*/)
         {
             me->SetStandState(UNIT_STAND_STATE_STAND);

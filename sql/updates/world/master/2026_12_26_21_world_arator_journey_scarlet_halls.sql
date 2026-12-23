@@ -3,7 +3,8 @@
 -- fights are those of a retail video; the texts and their chains are the client's ConversationLine rows. A conversation id is the
 -- id of its first line + 900000: the client data holds no conversation ids for these lines.
 
--- Arator at Light's Hope and Alonsus Faol inside the Monastery. Arator stands there only for a player on Scarlet Power, and the
+-- Arator at Light's Hope and Alonsus Faol inside the Monastery. Arator stands there from the end of Relics of Paladins Past to the
+-- end of Scarlet Power, and the
 -- Arator at the entrance of the Scarlet Halls gives way to the companion once Light Miswielded or Light Repurposed is taken (estimate).
 DELETE FROM `creature` WHERE `guid` BETWEEN 99402100 AND 99402140;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
@@ -38,8 +39,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, 
 (99402126, 237782, 2857, '0', 1191.00, 539.00, 12.99, 4.71, 45, 0, 0),
 (99402127, 237782, 2857, '0', 1186.00, 544.00, 12.99, 4.71, 45, 0, 0),
 (99402128, 237782, 2857, '0', 1192.00, 544.00, 12.99, 4.71, 45, 0, 0),
-(99402129, 237802, 2857, '0', 1203.00, 552.00, 12.80, 3.14, 45, 0, 0),
-(99402130, 237802, 2857, '0', 1203.00, 547.00, 12.80, 3.14, 45, 0, 0),
+(99402129, 237802, 2857, '0', 1203.00, 549.60, 12.99, 3.14, 45, 0, 0),
+(99402130, 237802, 2857, '0', 1212.00, 547.00, 13.26, 3.14, 45, 0, 0),
 (99402131, 237782, 2857, '0', 1222.00, 556.00, 13.19, 3.14, 45, 0, 0),
 (99402132, 237802, 2857, '0', 1222.00, 542.00, 13.23, 3.14, 45, 0, 0),
 (99402133, 237802, 2857, '0', 1230.00, 549.50, 12.99, 3.14, 45, 0, 0),
@@ -47,7 +48,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, 
 (99402135, 238033, 2857, '0', 1299.00, 549.70, 12.99, 3.14, 60, 0, 0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 32 AND `SourceGroup` = 5 AND `SourceEntry` IN (241255, 241311);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `NegativeCondition`, `Comment`) VALUES
-(32, 5, 241255, 0, 47, 86842, 10, 0, 'Arator at Light''s Hope visible if Scarlet Power is in progress or complete'),
+(32, 5, 241255, 0, 47, 86841, 64, 0, 'Arator at Light''s Hope visible if Relics of Paladins Past is rewarded'),
+(32, 5, 241255, 0, 47, 86842, 64, 1, 'Arator at Light''s Hope visible if Scarlet Power is not rewarded'),
 (32, 5, 241311, 0, 47, 86843, 74, 1, 'Arator at the entrance visible if Light Miswielded is not taken'),
 (32, 5, 241311, 0, 47, 86844, 74, 1, 'Arator at the entrance visible if Light Repurposed is not taken');
 
@@ -62,6 +64,10 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (924125500, 924125500, 0, 0, '<Stay awhile and listen.>', 1);
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 241255;
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES (241255, 924125500);
+
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 924125500;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `NegativeCondition`, `Comment`) VALUES
+(15, 924125500, 0, 0, 47, 86842, 10, 0, 'Arator - Gossip option if Scarlet Power is in progress or complete');
 
 -- Credits by place: the entrance of the Monastery and Faol before the portal. The radii are estimates.
 DELETE FROM `areatrigger` WHERE `SpawnId` IN (99880013, 99880014);
@@ -81,12 +87,12 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 DELETE FROM `areatrigger_scripts` WHERE `entry` = 614;
 INSERT INTO `areatrigger_scripts` (`entry`, `ScriptName`) VALUES (614, 'at_scarlet_halls_entrance');
 
--- Factions and level band are estimates; the initiates are neutral on Wowhead.
+-- Factions are estimates; the initiates are neutral on Wowhead. The level band is that of the quests.
 UPDATE `creature_template` SET `faction` = 67, `AIName` = 'SmartAI' WHERE `entry` IN (237801, 237802, 237782, 237783, 238033);
 UPDATE `creature_template` SET `faction` = 7, `AIName` = 'SmartAI' WHERE `entry` = 237772;
 UPDATE `creature_template` SET `faction` = 67, `AIName` = '', `ScriptName` = 'npc_champion_aelyse' WHERE `entry` = 237803;
 UPDATE `creature_template` SET `ScriptName` = 'npc_arator_scarlet_halls' WHERE `entry` = 241390;
-UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2718 WHERE `Entry` IN (237801, 237802, 237782, 237772, 237783, 237803, 238033, 241390) AND `ContentTuningID` = 0;
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3088 WHERE `Entry` IN (237801, 237802, 237782, 237772, 237783, 237803, 238033, 241390) AND `ContentTuningID` IN (0, 2718);
 
 -- The barks are read from a retail video; the chance to say one is an estimate.
 DELETE FROM `creature_text` WHERE `CreatureID` IN (237801, 237802, 237782);
@@ -137,12 +143,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (238033, 0, 1, 0, 0, 0, 100, 0, 10000, 12000, 14000, 18000, 11, 1257675, 0, 2, 0, 'Abbot Benthar - In combat - Cast Holy Nova'),
 (237783, 0, 2, 0, 4, 0, 100, 0, 0, 0, 0, 0, 143, 982529, 0, 18, 40, 'Instructor Meyer - On aggro - Create conversation'),
 (237783, 0, 3, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982530, 0, 27, 0, 'Instructor Meyer - On death - Create conversation'),
-(237783, 0, 4, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982152, 0, 27, 0, 'Instructor Meyer - On death - Create conversation of Arator'),
 (238033, 0, 2, 0, 4, 0, 100, 0, 0, 0, 0, 0, 143, 982539, 0, 18, 40, 'Abbot Benthar - On aggro - Create conversation'),
 (238033, 0, 3, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982540, 0, 27, 0, 'Abbot Benthar - On death - Create conversation'),
-(238033, 0, 4, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 991425, 0, 27, 0, 'Abbot Benthar - On death - Create conversation of Arator'),
 (99880013, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 33, 242627, 0, 7, 0, 'Scarlet Power, entrance of the Monastery - On unit enter - Credit'),
-(99880014, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 33, 240714, 0, 7, 0, 'Scarlet Power, Alonsus Faol - On unit enter - Credit'),
+(99880014, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 134, 1226959, 0, 7, 0, 'Scarlet Power, Alonsus Faol - On unit enter - Invoker casts the credit spell'),
 (86842, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979884, 0, 7, 0, 'Scarlet Power - On accepted - Create conversation'),
 (86843, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979906, 0, 7, 0, 'Light Miswielded - On accepted - Create conversation');
 
@@ -216,8 +220,12 @@ INSERT INTO `conversation_actors` (`ConversationId`,`ConversationActorId`,`Conve
 (982540,0,0,0,238033,126315,0,0,0),
 (991425,0,0,0,241255,124777,0,0,0),
 (991425,0,0,1,237601,141282,0,0,0);
-DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` = 459962;
-INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`,`ConversationID`,`UpdatePhaseShift`,`UpdateZoneAuras`) VALUES (459962,979889,0,0);
+DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (459962, 459459, 459458, 459460);
+INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`,`ConversationID`,`UpdatePhaseShift`,`UpdateZoneAuras`) VALUES
+(459962,979889,0,0),
+(459459,982152,0,0),
+(459458,982151,0,0),
+(459460,991425,0,0);
 
 -- Both quests of the Scarlet Halls follow Scarlet Power.
 INSERT IGNORE INTO `quest_template_addon` (`ID`) VALUES (86843), (86844);
