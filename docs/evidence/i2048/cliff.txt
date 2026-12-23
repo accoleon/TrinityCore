@@ -1,0 +1,109 @@
+# Wave cliff.stage, staged 2026-12-23 20:26:54 UTC, worldserver 9fddae0ccb0a. Cut at 20:38:54 (12 minutes). Times in UTC.
+
+## Trip closes, island recoveries, deaths, quest 83139
+  name       utc              event            map      x        y       z                                                                                                                                    what
+---------  --------  ------------------------  ----  -------  -------  ------  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Rtcavevox  20:28:00  executor.island_recovery  2444    338.0    448.0   351.0  island_recovery
+Rtcavevox  20:28:00  executor.trip_close       2444    338.0    448.0   351.0  island_recovery from map 2444 (85, 368, 43) to map 2444 (160, 432): walk hop 3/3 'walk' to (160, 432, 343) made no progress for 45 s (404 yd left, path); off the navmesh island (searched 4039 nodes, 1846 us): graveyard to map 2444 (338, 448, 351)
+Rtcavevox  20:28:14  executor.trip_close       2444    162.0    435.0   343.0  arrived
+Rtcliffa   20:31:22  executor.trip_close       2601     62.0  -4191.0   134.0  arrived
+Rtcliffa   20:31:22  quest.accepted            2601     61.0  -4194.0   133.0  83139
+Rtcliffa   20:31:44  executor.trip_close                                       cleared
+Rtcliffa   20:32:29  executor.trip_close       2601    137.0  -4759.0   -41.0  arrived
+Rtcliffa   20:32:34  executor.trip_close       2601    284.0  -4850.0   -10.0  arrived
+Rtcliffb   20:29:51  executor.trip_close       2601     62.0  -4193.0   133.0  arrived
+Rtcliffb   20:29:52  quest.accepted            2601     61.0  -4196.0   133.0  83139
+Rtcliffb   20:30:13  executor.trip_close                                       cleared
+Rtcliffb   20:31:56  executor.trip_close       2601    142.0  -4762.0   -41.0  arrived
+Rtcliffb   20:32:25  executor.trip_close       2601    280.0  -4850.0   -10.0  arrived
+Rtcliffc   20:29:28  executor.trip_close       2601     61.0  -4193.0   133.0  arrived
+Rtcliffc   20:29:28  quest.accepted            2601     61.0  -4196.0   133.0  83139
+Rtcliffc   20:29:49  executor.trip_close                                       cleared
+Rtcliffc   20:31:09  executor.trip_close       2601    136.0  -4758.0   -41.0  arrived
+Rtcliffc   20:32:59  executor.trip_close       2601    281.0  -4852.0   -10.0  arrived
+Rtdelver   20:26:53  executor.trip_close       2601   2467.0  -2392.0   409.0  arrived
+Rtdelver   20:27:07  executor.trip_close       2601   2393.0  -2517.0   401.0  arrived
+Rtswimmer  20:26:54  flight.leg                   0  -9737.0   1705.0    -2.0
+Rtswimmer  20:27:14  flight.leg                   0  -9815.0    854.0    27.0
+Rtswimmer  20:27:15  flight.walk_line             0  -9815.0    854.0    27.0
+Rtswimmer  20:27:16  flight.walk_line             0  -9808.0    842.0    29.0
+Rtswimmer  20:27:17  flight.walk_line             0  -9800.0    830.0    29.0
+Rtswimmer  20:27:18  flight.walk_line             0  -9792.0    818.0    27.0
+Rtswimmer  20:27:19  flight.walk_line             0  -9784.0    807.0    26.0
+Rtswimmer  20:27:19  executor.trip_close          0  -9786.0    813.0    26.0  arrived
+Rtswimmer  20:27:19  flight.walk_line             0  -9786.0    817.0    26.0
+Rtswimmer  20:27:20  flight.walk_line             0  -9784.0    807.0    26.0
+Rtswimmer  20:27:21  flight.walk_line             0  -9792.0    818.0    27.0
+Rtswimmer  20:27:22  flight.walk_line             0  -9799.0    831.0    29.0
+Rtswimmer  20:27:23  flight.walk_line             0  -9807.0    843.0    29.0
+Rtswimmer  20:27:24  flight.walk_line             0  -9815.0    854.0    27.0
+Rtswimmer  20:27:25  flight.walk_line             0  -9823.0    866.0    26.0
+Rtswimmer  20:27:26  flight.walk_line             0  -9830.0    878.0    26.0
+Rtswimmer  20:27:27  flight.walk_line             0  -9834.0    892.0    28.0
+Rtswimmer  20:27:28  flight.walk_line             0  -9841.0    902.0    30.0
+Rtswimmer  20:27:29  executor.trip_close          0  -9847.0    911.0    30.0  arrived
+Rtswimmer  20:27:29  flight.walk_line             0  -9849.0    914.0    30.0
+Rtwholea   20:32:17  executor.island_recovery  2601   1751.0  -3255.0   325.0  island_recovery
+Rtwholea   20:32:17  executor.trip_close       2601   1751.0  -3255.0   325.0  island_recovery from map 2601 (1301, -3138, 287) to map 2601 (60, -4195): walk hop 3/3 'walk' to (60, -4195, 326) made no progress for 45 s (1631 yd left, d3_nopath); off the navmesh island (searched 17 nodes, 63 us): graveyard to map 2601 (1751, -3255, 325)
+Rtwholea   20:35:34  death.died                2601    786.0  -3850.0    85.0  Deepflayer Hunter
+Rtwholea   20:35:38  executor.trip_close       2601    812.0  -3834.0    87.0  teleported hop 1/1 walk to map 2601 (812, -3834, 87)
+Rtwholeb   20:32:59  death.died                2601    815.0  -3797.0   111.0  Kol Bruncrag
+Rtwholeb   20:33:04  executor.trip_close       2601    788.0  -3811.0   110.0  teleported hop 3/3 walk to map 2601 (788, -3811, 110)
+Rtwholeb   20:36:12  executor.trip_close       2601     61.0  -4196.0   133.0  arrived
+Rtwholeb   20:36:12  quest.accepted            2601     61.0  -4196.0   133.0  83139
+Rtwholeb   20:36:33  executor.trip_close                                       cleared
+Rtwholeb   20:37:48  death.died                2601    144.0  -4763.0   -41.0  Compliance Enforcer
+Rtwholeb   20:38:18  death.died                2601    160.0  -4712.0   -39.0  Compliance Enforcer
+Rtwholeb   20:38:22  executor.trip_close       2601   -132.0  -4864.0  -121.0  teleported hop 1/1 walk to map 2601 (-132, -4864, -121)
+
+## steer.leg per bot: all, with in_water, with path_type 145
+  name     legs  in_water  path_145
+---------  ----  --------  --------
+Rtcavevox    94       6.0       0.0
+Rtcliffa     57       1.0       0.0
+Rtcliffb     42       1.0       0.0
+Rtcliffc     49       1.0       0.0
+Rtdelver     52       0.0       0.0
+Rtswimmer    86       1.0       0.0
+Rtwholea     82       4.0       0.0
+Rtwholeb    104       2.0       0.0
+
+## The first leg of the wading-spot bots and of the swimmer (utc, x, y, z, path_type, in_water, swimming, leg_x, leg_y, leg_z)
+  name       utc        x        y       z    path_type  in_water  swimming   leg_x    leg_y   leg_z
+---------  --------  -------  -------  -----  ---------  --------  --------  -------  -------  -----
+Rtcliffa   20:26:50   1367.0  -3335.0  220.0         36         1         0   1298.0  -3350.0  247.0
+Rtcliffb   20:26:51   1367.0  -3335.0  220.0         36         1         0   1298.0  -3350.0  247.0
+Rtcliffc   20:26:51   1367.0  -3335.0  220.0         36         1         0   1298.0  -3350.0  247.0
+Rtswimmer  20:26:52  -9737.0   1705.0   -0.5         36         1         0  -9745.0   1629.0   14.0
+
+## Rtwholea trip 1: the last legs into the pocket and the stall
+20:31:18|steer.leg|1429.0|-3149.0|268.0|{"caller":"router","surface_leg":"surface","surface_added":50,"loop_yd":0,"dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"leg_x":1365.6317138671875,"leg_y":-3197.71923828125,"leg_z":245.30963134765625,"turn_deg":0,"leg":3,"far":true,"d2":1722.7625732421875,"path_type":4,"points":12,"path_len":46.45357894897461,"leg_cause":"none","dst_shortcut":"none","walk":"ok","walk_judged":1,"walk_rejected":0,"walk_us":69,"walk_steps":36,"walk_enclosed":false,"walk_escape":false,"walk_max_below":0,"walk_max_above":1.498291015625,"walk_tries":"","far_plan":"bearing","end_to_dst":1680.9122314453125,"tries":"path:145:walkable:0.0","can_fly":true,"flying":false,"in_water":false,"swimming":false,"seg_dropped":0,"seg_min":0.4658898711204529,"dead_legs":0}
+20:31:18|executor.move|1429.0|-3149.0|268.0|{"trip_no":1,"hop":3,"d2":1722.7625732421875,"path_found":true,"path_type":4,"points":12,"path_len":46.45357894897461,"end_x":1392.306884765625,"end_y":-3169.8134765625,"end_z":264.62786865234375,"end_to_dst":1680.9122314453125,"leg":true,"dst_shortcut":"none","dst_z":326.20013427734375,"z_source":"vmap","steer_z":245.30963134765625}
+20:31:21|steer.leg|1392.0|-3170.0|264.0|{"caller":"router","surface_leg":"surface","surface_added":122,"loop_yd":0,"dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"leg_x":1313.0078125,"leg_y":-3180.380615234375,"leg_z":253.3678741455078,"turn_deg":-30,"leg":4,"far":true,"d2":1680.9122314453125,"path_type":4,"points":28,"path_len":117.06456756591797,"leg_cause":"none","dst_shortcut":"none","walk":"ok","walk_judged":1,"walk_rejected":0,"walk_us":276.483,"walk_steps":105,"walk_enclosed":false,"walk_escape":false,"walk_max_below":0.0440673828125,"walk_max_above":1.972198486328125,"walk_tries":"","far_plan":"bearing","end_to_dst":1635.4925537109375,"tries":"path:145:walkable:0.0 0:4:219.4:-[here] 30:4:219.4:-[here]","can_fly":true,"flying":false,"in_water":false,"swimming":false,"seg_dropped":0,"seg_min":0.3998410403728485,"dead_legs":0}
+20:31:21|executor.move|1392.0|-3170.0|264.0|{"trip_no":1,"hop":3,"d2":1680.9122314453125,"path_found":true,"path_type":4,"points":28,"path_len":117.06456756591797,"end_x":1324.800048828125,"end_y":-3157.866455078125,"end_z":291.49560546875,"end_to_dst":1635.4925537109375,"leg":true,"dst_shortcut":"none","dst_z":326.20013427734375,"z_source":"vmap","steer_z":253.3678741455078}
+20:31:30|steer.leg|1325.0|-3158.0|291.0|{"caller":"router","surface_leg":"surface","surface_added":36,"loop_yd":0,"dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"leg_x":1262.9503173828125,"leg_y":-3208.607177734375,"leg_z":221.18162536621094,"turn_deg":0,"leg":5,"far":true,"d2":1635.4925537109375,"path_type":4,"points":9,"path_len":32.968109130859375,"leg_cause":"none","dst_shortcut":"none","walk":"ok","walk_judged":1,"walk_rejected":0,"walk_us":56.998,"walk_steps":22,"walk_enclosed":false,"walk_escape":false,"walk_max_below":0.158050537109375,"walk_max_above":1.191680908203125,"walk_tries":"","far_plan":"bearing","end_to_dst":1630.1446533203125,"tries":"path:145:walkable:0.0","can_fly":true,"flying":false,"in_water":false,"swimming":false,"seg_dropped":0,"seg_min":0.5285117626190186,"dead_legs":0}
+20:31:30|executor.move|1325.0|-3158.0|291.0|{"trip_no":1,"hop":3,"d2":1635.4925537109375,"path_found":true,"path_type":4,"points":9,"path_len":32.968109130859375,"end_x":1301.3333740234375,"end_y":-3138.133056640625,"end_z":288.29559326171875,"end_to_dst":1630.1446533203125,"leg":true,"dst_shortcut":"none","dst_z":326.20013427734375,"z_source":"vmap","steer_z":221.18162536621094}
+20:31:33|steer.blocked|1301.0|-3138.0|287.0|{"caller":"router","dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"d2":1630.1446533203125,"legs":5,"dst_shortcut":"none","tries":"path:145:walkable:0.0 0:4:219.4:-[here] 30:8:232.3:-[nav=2601 sp=6,14#6131:f1a11/0.6 ep=0/340282346638528859811704183484516925440.0 np=0 last=0 pts=0/74 st=no_poly left=-1.0 cleft=0 p1=(0.0,0.0,0.0) pm=(0.0,0.0,0.0) pl=(0.0,0.0,0.0)] -30:4:218.7:-[no_gain:1643.1] 60:4:219.4:-[no_gain:1635.9] -60:4:223.2:-[no_gain:1647.9]","walk_judged":0,"walk_rejected":0,"walk_us":0,"flying":false,"can_fly":true,"swimming":false}
+20:31:38|flight.leg|1301.0|-3138.0|287.0|{"how":"fly","result":"refused","from_x":1301.3333740234375,"from_y":-3138.133056640625,"from_z":287.1664733886719,"to_x":60.3650016784668,"to_y":-4195.18994140625,"to_z":326.20013427734375,"why":"vmap obstacle on the cruise line (cruise 723 over ground up to 403; blocked between (1063, -3341) and (1044, -3357), surface there 726); detour: no waypoint gives two clear legs (+150: first leg: vmap obstacle on the climb, -150: too high, +300: first leg: vmap obstacle on the climb, -300: first leg: vmap obstacle on the cruise line, +500: too high, -500: first leg: vmap obstacle on the cruise line, +800: too high, -800: too high)"}
+20:31:43|steer.blocked|1301.0|-3138.0|287.0|{"caller":"router","dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"d2":1630.1446533203125,"legs":5,"dst_shortcut":"none","tries":"path:145:walkable:0.0 0:4:219.4:-[here] 30:8:232.3:-[nav=2601 sp=6,14#6131:f1a11/0.6 ep=0/340282346638528859811704183484516925440.0 np=0 last=0 pts=0/74 st=no_poly left=-1.0 cleft=0 p1=(0.0,0.0,0.0) pm=(0.0,0.0,0.0) pl=(0.0,0.0,0.0)] -30:4:218.7:-[no_gain:1643.1] 60:4:219.4:-[no_gain:1635.9] -60:4:223.2:-[no_gain:1647.9]","walk_judged":0,"walk_rejected":0,"walk_us":0,"flying":false,"can_fly":true,"swimming":false}
+20:31:53|steer.blocked|1301.0|-3138.0|287.0|{"caller":"router","dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"d2":1630.1446533203125,"legs":5,"dst_shortcut":"none","tries":"path:145:walkable:0.0 0:4:219.4:-[here] 30:8:232.3:-[nav=2601 sp=6,14#6131:f1a11/0.6 ep=0/340282346638528859811704183484516925440.0 np=0 last=0 pts=0/74 st=no_poly left=-1.0 cleft=0 p1=(0.0,0.0,0.0) pm=(0.0,0.0,0.0) pl=(0.0,0.0,0.0)] -30:4:218.7:-[no_gain:1643.1] 60:4:219.4:-[no_gain:1635.9] -60:4:223.2:-[no_gain:1647.9]","walk_judged":0,"walk_rejected":0,"walk_us":0,"flying":false,"can_fly":true,"swimming":false}
+20:32:03|steer.blocked|1301.0|-3138.0|287.0|{"caller":"router","dst_x":60.3650016784668,"dst_y":-4195.18994140625,"dst_z":326.20013427734375,"d2":1630.1446533203125,"legs":5,"dst_shortcut":"none","tries":"path:145:walkable:0.0 0:4:219.4:-[here] 30:8:232.3:-[nav=2601 sp=6,14#6131:f1a11/0.6 ep=0/340282346638528859811704183484516925440.0 np=0 last=0 pts=0/74 st=no_poly left=-1.0 cleft=0 p1=(0.0,0.0,0.0) pm=(0.0,0.0,0.0) pl=(0.0,0.0,0.0)] -30:4:218.7:-[no_gain:1643.1] 60:4:219.4:-[no_gain:1635.9] -60:4:223.2:-[no_gain:1647.9]","walk_judged":0,"walk_rejected":0,"walk_us":0,"flying":false,"can_fly":true,"swimming":false}
+20:32:08|flight.leg|1301.0|-3138.0|287.0|{"how":"fly","result":"refused","from_x":1301.3333740234375,"from_y":-3138.133056640625,"from_z":287.1664733886719,"to_x":60.3650016784668,"to_y":-4195.18994140625,"to_z":326.20013427734375,"why":"vmap obstacle on the cruise line (cruise 723 over ground up to 403; blocked between (1063, -3341) and (1044, -3357), surface there 726); detour: no waypoint gives two clear legs (+150: first leg: vmap obstacle on the climb, -150: too high, +300: first leg: vmap obstacle on the climb, -300: first leg: vmap obstacle on the cruise line, +500: too high, -500: first leg: vmap obstacle on the cruise line, +800: too high, -800: too high)"}
+
+## Rtwholea trip 3 at the cut
+20:37:06|executor.watchdog|692.0|-3928.0|100.0|change=rebase d2=686.0 path_left=704.0
+20:37:06|executor.watchdog|692.0|-3928.0|100.0|change=progress d2=686.0 path_left=704.0
+20:37:19|executor.watchdog|579.0|-4022.0|120.0|change=rebase d2=547.0 path_left=554.0
+20:37:22|executor.watchdog|600.0|-4017.0|116.0|change=rebase d2=568.0 path_left=570.0
+20:37:29|executor.watchdog|641.0|-3982.0|117.0|change=rebase d2=618.0 path_left=623.0
+20:37:34|executor.watchdog|649.0|-3912.0|117.0|change=rebase d2=653.0 path_left=687.0
+20:37:45|executor.watchdog|650.0|-3903.0|116.0|change=rebase d2=658.0 path_left=680.0
+20:37:50|executor.watchdog|648.0|-3835.0|131.0|change=held d2=689.0 path_left=-1.0
+20:37:55|executor.watchdog|648.0|-3827.0|134.0|change=rebase d2=693.0 path_left=-1.0
+20:38:21|executor.watchdog|647.0|-3816.0|138.0|change=rebase d2=699.0 path_left=791.0
+20:38:21|executor.watchdog|647.0|-3816.0|138.0|change=rebase d2=699.0 path_left=791.0
+20:38:21|executor.watchdog|647.0|-3816.0|138.0|change=progress d2=699.0 path_left=791.0
+20:38:28|executor.watchdog|643.0|-3747.0|154.0|change=rebase d2=735.0 path_left=853.0
+20:38:38|executor.watchdog|643.0|-3739.0|156.0|change=rebase d2=740.0 path_left=855.0
+20:38:43|executor.watchdog|631.0|-3670.0|162.0|change=rebase d2=776.0 path_left=859.0
+20:38:53|executor.watchdog|628.0|-3663.0|164.0|change=rebase d2=778.0 path_left=867.0

@@ -1,0 +1,31 @@
+# Re-check of the wading-spot line refusal: three bots at the wading spot above the cliff, two whole Undermine trips,
+# the Ringing Deeps and Ohn'ahran trips as regressions, and one swimmer off the Westfall coast (at an Oily Blackmouth
+# School) routed to a Westfall step on land.
+defaults
+  gear provision dps normal
+  goal questing
+
+bot Rtcliffa,Rtcliffb,Rtcliffc human male warrior fury
+  level 80
+  at 2601 1367 -3335 220
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
+
+bot Rtwholea,Rtwholeb human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
+
+bot Rtdelver human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\The Ringing Deeps (Full Zone)" step 2
+
+bot Rtcavevox human male warrior fury
+  level 80
+  at 2454 -60.74 719.11 89.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 4
+
+bot Rtswimmer human male warrior fury
+  level 80
+  at 0 -9737.21 1705.17 -0.5
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)" step 1
