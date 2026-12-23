@@ -3483,6 +3483,17 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
                 return true;
             }
         }
+        else
+        {
+            // An accept whose point has no starter goes to the gameobject starter's spawn, as the trip does.
+            float sx = 0.0f, sy = 0.0f, sz = 0.0f;
+            if (AcceptObjectSpawnAwayFromPoint(bot, step, sx, sy, sz))
+            {
+                DryStandPoint(bot, state, sx, sy, sz);
+                WalkToTarget(bot, state, sx, sy, sz);
+                return true;
+            }
+        }
 
         std::string entryList;
         for (uint32 entry : goEntries)

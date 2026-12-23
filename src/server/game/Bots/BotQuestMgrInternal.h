@@ -105,11 +105,15 @@ namespace BotQuestDetail
     bool IsCoordinateOnlyObjective(BotGuideStep const& step);
     bool IsCompletableArrivalRow(BotGuideStep const& step);
     /// A `turnin` row whose point has no spawn of the quest's ender (creature or gameobject) within
-    /// TURNIN_ENDER_NEAR_POINT_YD - the guide names an NPC there the world does not spawn - is handed in at an ender spawn
+    /// QUEST_SOURCE_NEAR_POINT_YD - the guide names an NPC there the world does not spawn - is handed in at an ender spawn
     /// on the bot's map: the `creature_questender` spawn nearest the bot, else (no creature ender spawns on the map) the
     /// nearest `gameobject_questender` spawn. True with that spawn's point and entry; \a gameObject says which kind \a entry is.
     bool TurnInEnderSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32& entry,
         bool& gameObject);
+    /// An `accept` row of a quest not in the log that no creature starts, whose point has no spawn of a
+    /// `gameobject_queststarter` entry within QUEST_SOURCE_NEAR_POINT_YD, is taken at that gameobject's spawn on the bot's
+    /// map nearest the bot: true with that spawn's point.
+    bool AcceptObjectSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z);
     bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step);
     bool TaxiClickDestinationSide(Player* bot, BotGuideRoute const& route, uint32 index, float& toNode, float& toClick);
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index);
