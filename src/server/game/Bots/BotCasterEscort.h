@@ -109,6 +109,15 @@ namespace BotCasterEscort
         return true;
     }
 
+    /// Whether a member at (\a ax, \a ay) gets to where it interrupts a caster at (\a cx, \a cy), \a walkYd along the straight way there: the ground
+    /// beyond that place is not walked, whatever stands beside the caster.
+    inline bool KickWayClear(float ax, float ay, float cx, float cy, float walkYd, std::vector<Disk> const& disks)
+    {
+        float const yd = std::hypot(cx - ax, cy - ay);
+        float const part = yd > 0.0f ? std::clamp(walkYd / yd, 0.0f, 1.0f) : 0.0f;
+        return WayClear(ax, ay, ax + (cx - ax) * part, ay + (cy - ay) * part, disks);
+    }
+
     enum class Step : uint8
     {
         Reach,      // walk into the interrupt's reach of the caster and stay there

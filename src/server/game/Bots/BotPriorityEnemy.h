@@ -34,6 +34,8 @@
 /// most is struck until it is dead or another is worth `HOLD_RATIO` times it. An enemy that summons kill-first creatures (a Spirit of
 /// Hunger) comes before every other from the moment it stands in the stack until it is dead. The constants are fitted
 /// to the targets of the damage dealers of stored Mythic Keystone runs at +20 to +25.
+///
+/// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
 namespace BotPriorityEnemy
 {
     constexpr double SECOND_COST = 0.08;    // of a member's maximum health
@@ -44,6 +46,10 @@ namespace BotPriorityEnemy
     // An enemy with interruptible casts: what they cost although most are interrupted, and while more begin than the party answers.
     constexpr double CASTER_COST = 0.08;
     constexpr double OVERRUN_COST = 0.16;
+    // The share of an enemy's heals that finish against a party that interrupts them, in stored runs and in recorded gathers of bots; about twice as
+    // many while more casts begin than the party answers.
+    constexpr double HEAL_LANDS = 0.13;
+    constexpr double OVERRUN_HEAL_LANDS = 0.26;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
     // A kill-first creature is to be dead before a cast ends although it lives `CAST_LIFE_SPREAD` times as long as counted, and the dealers'
@@ -64,6 +70,8 @@ namespace BotPriorityEnemy
         double X = 0.0;
         double Y = 0.0;
         bool Summons = false;           // it summons kill-first creatures
+        double MaxHealth = 0.0;
+        double HealPerSec = 0.0;        // the share of its maximum health its repeated heals would give every enemy a second, all of them finished
     };
 
     /// The damage a second on the \a tank and on the \a others over a member's maximum health.
@@ -79,29 +87,47 @@ namespace BotPriorityEnemy
         return enemy.HarmPerSec + SECOND_COST * share * share + (!enemy.Caster ? 0.0 : enemy.Overrun ? OVERRUN_COST : CASTER_COST);
     }
 
-    /// What striking each of \a enemies is worth.
-    inline std::vector<double> Worth(std::vector<Enemy> const& enemies)
+    /// What a second of \a enemy's life costs by its heals: \a health, the maximum health of all it heals, \a partyPerSec, the damage a second the
+    /// party deals to them together, \a costs, what a second of their lives costs together.
+    inline double HealCost(Enemy const& enemy, double health, double partyPerSec, double costs)
+    {
+        return enemy.HealPerSec <= 0.0 || partyPerSec <= 0.0 ? 0.0
+            : enemy.HealPerSec * (enemy.Overrun ? OVERRUN_HEAL_LANDS : HEAL_LANDS) * health / partyPerSec * costs;
+    }
+
+    /// What striking each of \a enemies is worth; \a partyPerSec: the party's damage a second on all of them together (0: heals are not counted).
+    inline std::vector<double> Worth(std::vector<Enemy> const& enemies, double partyPerSec = 0.0)
     {
         double most = 0.0;
         for (Enemy const& enemy : enemies)
             most = std::max(most, enemy.Health);
+        std::vector<double> costs;
+        double health = 0.0, together = 0.0;
+        for (Enemy const& enemy : enemies)
+        {
+            costs.push_back(Cost(enemy, most));
+            together += costs.back();
+            health += enemy.MaxHealth;
+        }
+        for (std::size_t i = 0; i < enemies.size(); ++i)
+            costs[i] += HealCost(enemies[i], health, partyPerSec, together);
         std::vector<double> worth(enemies.size(), 0.0);
         for (std::size_t i = 0; i < enemies.size(); ++i)
         {
-            worth[i] = FOCUS_RATIO * Cost(enemies[i], most);
-            for (Enemy const& other : enemies)
-                if (std::hypot(other.X - enemies[i].X, other.Y - enemies[i].Y) <= CLEAVE_YARDS)
-                    worth[i] += Cost(other, most);
+            worth[i] = FOCUS_RATIO * costs[i];
+            for (std::size_t j = 0; j < enemies.size(); ++j)
+                if (std::hypot(enemies[j].X - enemies[i].X, enemies[j].Y - enemies[i].Y) <= CLEAVE_YARDS)
+                    worth[i] += costs[j];
         }
         return worth;
     }
 
-    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`.
-    inline int Pick(std::vector<Enemy> const& enemies, int held)
+    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s.
+    inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0)
     {
         if (enemies.size() < MIN_ENEMIES)
             return -1;
-        std::vector<double> worth = Worth(enemies);
+        std::vector<double> worth = Worth(enemies, partyPerSec);
         if (std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Summons; }))
             for (std::size_t i = 0; i < enemies.size(); ++i)
                 if (!enemies[i].Summons)

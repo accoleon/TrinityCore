@@ -164,6 +164,10 @@ namespace
     struct IncomingRow { double Tank = 0.0; double Other = 0.0; double Spike = 0.0; double SpikeFights = 0.0; double Weight = 0.0; bool Learned = false; };
     std::mutex incomingLock;
     std::map<std::pair<uint32, uint32>, IncomingRow> incomingRows;   // (entry, key level)
+    // The amount of the shields whose spell gives none, by spell: a share of the caster's maximum health (`bot_creature_shield`), moved by
+    // sightings that pass it by more than the step.
+    std::map<uint32, double> shieldShares;
+    constexpr double SHIELD_SHARE_STEP = 0.005;
 
     // ---- the rows of who fights: the tank's kit, the healer's party ----
 
@@ -528,7 +532,7 @@ namespace
         return out;
     }
 
-    /// A target the party fights already: its next cast and summon at most half a repeat.
+    /// A target the party fights already: its next cast, summon and shield at most half a repeat.
     void MarkFighting(Target& target)
     {
         for (EnemyCast& cast : target.Casts)
@@ -536,6 +540,75 @@ namespace
         for (Summon& summon : target.Summons)
             if (summon.RepeatSec > 0.0)
                 summon.FirstSec = std::min(summon.FirstSec, summon.RepeatSec / 2.0);
+        for (Shield& shield : target.Shields)
+            if (shield.RepeatSec > 0.0)
+                shield.FirstSec = std::min(shield.FirstSec, shield.RepeatSec / 2.0);
+    }
+
+    /// The shields \a creature puts on itself again and again (SmartAI), at the difficulty it fights at. A shield the party interrupts is none; one
+    /// whose amount neither the spell nor `bot_creature_shield` gives is left out until it was seen once (`LearnShields`).
+    std::vector<Shield> ShieldsOf(Creature const* creature)
+    {
+        std::vector<Shield> out;
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+        {
+            if (holder.event.type != SMART_EVENT_UPDATE_IC || holder.action.type != SMART_ACTION_CAST)
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, creature->GetMap()->GetDifficultyID());
+            if (!info || (info->CalcCastTime() > 0 && info->CanBeInterrupted(nullptr, creature)))
+                continue;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                if (!effect.IsAura(SPELL_AURA_SCHOOL_ABSORB) || effect.TargetA.GetTarget() != TARGET_UNIT_CASTER)
+                    continue;
+                Shield shield;
+                shield.Amount = std::max(0.0, double(effect.CalcBaseValue(creature, nullptr, 0, -1)));
+                if (shield.Amount <= 0.0)
+                {
+                    std::lock_guard<std::mutex> lock(incomingLock);
+                    if (auto const it = shieldShares.find(info->Id); it != shieldShares.end())
+                        shield.Amount = it->second * double(creature->GetMaxHealth());
+                }
+                if (shield.Amount <= 0.0)
+                    continue;
+                auto const& timer = holder.event.minMaxRepeat;
+                shield.FirstSec = (timer.min + timer.max) / 2000.0 + info->CalcCastTime() / 1000.0;
+                shield.RepeatSec = holder.event.event_flags & SMART_EVENT_FLAG_NOT_REPEATABLE ? 0.0 : (timer.repeatMin + timer.repeatMax) / 2000.0;
+                shield.HoldSec = info->GetMaxDuration() > 0 ? info->GetMaxDuration() / 1000.0 : SIM_HORIZON_SEC;
+                out.push_back(shield);
+            }
+        }
+        return out;
+    }
+
+    /// What the shields on \a creature still absorb.
+    double AbsorbOf(Creature const* creature)
+    {
+        double out = 0.0;
+        for (AuraEffect const* const effect : creature->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+            out += std::max(0.0, double(effect->GetAmount()));
+        return out;
+    }
+
+    /// Keeps the largest amount seen of each shield \a creature put on itself whose spell gives none, as a share of its maximum health.
+    void LearnShields(Creature const* creature)
+    {
+        for (AuraEffect const* const effect : creature->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+        {
+            if (effect->GetCasterGUID() != creature->GetGUID() || effect->GetSpellEffectInfo().CalcBaseValue(creature, nullptr, 0, -1) > 0)
+                continue;
+            double const share = double(effect->GetAmount()) / double(std::max<uint64>(1, creature->GetMaxHealth()));
+            {
+                std::lock_guard<std::mutex> lock(incomingLock);
+                double& known = shieldShares[effect->GetId()];
+                if (share <= known + SHIELD_SHARE_STEP)
+                    continue;
+                known = share;
+            }
+            if (sBotConfig->Dungeon.GatherLearn)
+                CharacterDatabase.Execute(Trinity::StringFormat("INSERT INTO bot_creature_shield (spell, health_share) VALUES ({}, {:.4f}) AS n "
+                    "ON DUPLICATE KEY UPDATE health_share = n.health_share", effect->GetId(), share).c_str());
+        }
     }
 
     /// \a creature as a target of the projection: its entry's row at \a key, else the party's rate per maximum health (else
@@ -549,6 +622,8 @@ namespace
         target.Entry = creature->GetEntry();
         target.Summons = SummonsOf(creature, uint32(members.size()));
         target.Enrages = sBotRotationMgr->DeathEnrages(creature->GetEntry());
+        target.Shields = ShieldsOf(creature);
+        target.Absorb = AbsorbOf(creature);
         if (double const enraged = Enraged(creature); enraged > 1.0)
         {
             target.Stacks = 1.0;
@@ -663,6 +738,7 @@ namespace
         double OomSec = -1.0;
         bool PartySpikes = false;       // two creatures whose casts strike every member meet in it (`PartySpikesMeet`)
         std::size_t Summoned = 0;       // the creatures those of the set summon before it is killed
+        double Absorbed = 0.0;          // the damage their shields take before that
         CastCount Casts;                // what becomes of the interruptible casts to the projected kill
     };
 
@@ -730,6 +806,7 @@ namespace
         out.DamageStart = kill.DamageStart;
         out.Casts = kill.Casts;
         out.Summoned = kill.Summoned;
+        out.Absorbed = kill.Absorbed;
         for (std::size_t i = 0; i < out.Members.size(); ++i)
         {
             bool const isTank = bodies[i].Tank;
@@ -1169,9 +1246,17 @@ void BotGatherCapacity::LoadIncoming()
             } while (result->NextRow());
         }
     }
-    std::size_t tanks = 0, healers = 0;
+    std::size_t tanks = 0, healers = 0, shields = 0;
     {
         std::lock_guard<std::mutex> lock(incomingLock);
+        shieldShares.clear();
+        if (QueryResult result = CharacterDatabase.Query("SELECT spell, health_share FROM bot_creature_shield"))
+            do
+            {
+                Field* const f = result->Fetch();
+                shieldShares[f[0].GetUInt32()] = f[1].GetDouble();
+            } while (result->NextRow());
+        shields = shieldShares.size();
         tankRows.clear();
         healerRows.clear();
         if (QueryResult result = CharacterDatabase.Query("SELECT spec, key_level, source, raw_share, reach, heal_taken, heal_dealt, heal_health, spread, weight_s FROM bot_gather_tank"))
@@ -1191,7 +1276,7 @@ void BotGatherCapacity::LoadIncoming()
         healers = healerRows.size();
     }
     BotEvent("Debug", "startup", "gather_incoming_load").By("framework").UInt("seed_rows", seeds).UInt("learned_rows", learned)
-        .UInt("tank_rows", tanks).UInt("healer_rows", healers).Emit();
+        .UInt("tank_rows", tanks).UInt("healer_rows", healers).UInt("shield_rows", shields).Emit();
 }
 
 bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 chain, std::vector<uint64>& spawns,
@@ -1641,7 +1726,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .UInt("key_level", run.PullRoute.KeyLevel).Str("candidates", candidates.str()).UInt("chosen", creaturesAt)
         .UInt("beside", beside.size()).UInt("ceiling", ceiling).UInt("gather_max", gatherMax)
         .UInt("pulls_taken", uint32(chosen)).UInt("pulls_total", uint32(order.size())).Str("route_pulls", pulls.str()).Str("reason", reason)
-        .Bool("forced", !chosenPass).Real("proj_kill_s", d.ProjKillSec).UInt("proj_summoned", chosenProj.Summoned).Real("proj_draw_s", chosenDraw).Real("proj_survival_s", chosenProj.Min)
+        .Bool("forced", !chosenPass).Real("proj_kill_s", d.ProjKillSec).UInt("proj_summoned", chosenProj.Summoned).Real("proj_absorbed", chosenProj.Absorbed).Real("proj_draw_s", chosenDraw).Real("proj_survival_s", chosenProj.Min)
         .Real("proj_death_chance", chosenProj.Chance).Real("max_death_chance", (beside.empty() ? MAX_DEATH_CHANCE : OVERLAP_MAX_DEATH_CHANCE) * fit.Scale)
         .Str("weakest", chosenProj.Min >= 0.0 && !chosenProj.Members.empty() ? chosenProj.Members[chosenProj.Weakest].Name : std::string())
         .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
@@ -1922,7 +2007,7 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         s.StartMs = now ? now : 1;
     }
 
-    // Health lost since the last sample: a creature gone or dead counts its last health.
+    // Health and shields lost since the last sample: a creature gone or dead counts its last health.
     double removed = 0.0;
     double removedDecision = 0.0;
     for (auto it = s.LastHealth.begin(); it != s.LastHealth.end();)
@@ -1941,13 +2026,14 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
             it = s.LastHealth.erase(it);
             continue;
         }
-        if (creature->GetHealth() < it->second)
+        uint64 const left = creature->GetHealth() + uint64(AbsorbOf(creature));
+        if (left < it->second)
         {
-            removed += double(it->second - creature->GetHealth());
+            removed += double(it->second - left);
             if (d.Creatures.count(it->first))
-                removedDecision += double(it->second - creature->GetHealth());
+                removedDecision += double(it->second - left);
         }
-        it->second = creature->GetHealth();
+        it->second = left;
         ++it;
     }
     double maxSum = 0.0;
@@ -1955,7 +2041,8 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
     std::map<uint32, std::set<ObjectGuid>> entryCreatures;
     for (Creature* const creature : fighting)
     {
-        s.LastHealth.emplace(creature->GetGUID(), creature->GetHealth());
+        s.LastHealth.emplace(creature->GetGUID(), creature->GetHealth() + uint64(AbsorbOf(creature)));
+        LearnShields(creature);
         maxSum += double(creature->GetMaxHealth());
         s.Boss = s.Boss || IsEncounterBoss(creature);
         if (d.Creatures.count(creature->GetGUID()))

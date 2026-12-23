@@ -1,0 +1,43 @@
+# before: health only, 1.0/8.0
+mj +20 new  9.2 creatures a gather, 8.6 gathers a key, fight 575 s a key, eight or more 67 %, deaths 1.28 a key, with 100 s a death 703 s
+mj +24 new  6.3 creatures a gather, 6.0 gathers a key, fight 422 s a key, eight or more 37 %, deaths 1.17 a key, with 100 s a death 540 s
+nb +20 new  9.0 creatures a gather, 9.0 gathers a key, fight 619 s a key, eight or more 65 %, deaths 1.25 a key, with 100 s a death 744 s
+nb +24 new  5.7 creatures a gather, 10.3 gathers a key, fight 767 s a key, eight or more 49 %, deaths 1.90 a key, with 100 s a death 956 s
+# shields, 1.0/8.0
+mj +20 new  9.2 creatures a gather, 8.6 gathers a key, fight 575 s a key, eight or more 67 %, deaths 1.30 a key, with 100 s a death 705 s
+mj +24 new  6.0 creatures a gather, 6.3 gathers a key, fight 438 s a key, eight or more 39 %, deaths 1.20 a key, with 100 s a death 559 s
+nb +20 new  9.0 creatures a gather, 9.0 gathers a key, fight 619 s a key, eight or more 65 %, deaths 1.28 a key, with 100 s a death 746 s
+nb +24 new  5.5 creatures a gather, 10.7 gathers a key, fight 778 s a key, eight or more 49 %, deaths 1.95 a key, with 100 s a death 973 s
+nb 07 24 1672 took 1 chance 0.01 -> 0.01 chosen 4 -> 1 survived 
+nb 07 24 1722 took 4 chance 0.16 -> 0.20 chosen 6 -> 4 rumbler DIED 
+nb 09 24 1243 took 4 chance 0.13 -> 0.16 chosen 6 -> 4 rumbler survived 
+mj 05 24 1130 took 17 chance 0.27 -> 0.27 chosen 17 -> 14 survived <- BELOW A SURVIVED GATHER
+mj 05 24 1215 took 3 chance 0.02 -> 0.02 chosen 6 -> 3 survived 
+151 decisions
+# shields, 0.97/7.75
+mj +20 new  9.2 creatures a gather, 8.6 gathers a key, fight 575 s a key, eight or more 67 %, deaths 1.27 a key, with 100 s a death 702 s
+mj +24 new  6.3 creatures a gather, 6.0 gathers a key, fight 422 s a key, eight or more 37 %, deaths 1.16 a key, with 100 s a death 538 s
+nb +20 new  9.2 creatures a gather, 8.8 gathers a key, fight 609 s a key, eight or more 65 %, deaths 1.26 a key, with 100 s a death 735 s
+nb +24 new  5.7 creatures a gather, 10.3 gathers a key, fight 763 s a key, eight or more 50 %, deaths 1.89 a key, with 100 s a death 952 s
+nb 04 20 704 took 14 chance 0.08 -> 0.08 chosen 14 -> 16 survived 
+nb 04 20 729 took 3 chance 0.04 -> 0.04 chosen 3 -> 5 survived 
+nb 07 24 1672 took 1 chance 0.01 -> 0.01 chosen 4 -> 1 survived 
+nb 09 24 1243 took 4 chance 0.13 -> 0.15 chosen 6 -> 4 rumbler survived 
+151 decisions
+# shields, 0.95/7.6
+mj +20 new  9.2 creatures a gather, 8.6 gathers a key, fight 575 s a key, eight or more 67 %, deaths 1.25 a key, with 100 s a death 700 s
+mj +24 new  6.0 creatures a gather, 6.3 gathers a key, fight 438 s a key, eight or more 35 %, deaths 1.22 a key, with 100 s a death 559 s
+nb +20 new  9.2 creatures a gather, 8.8 gathers a key, fight 609 s a key, eight or more 65 %, deaths 1.24 a key, with 100 s a death 733 s
+nb +24 new  5.7 creatures a gather, 10.3 gathers a key, fight 763 s a key, eight or more 50 %, deaths 1.86 a key, with 100 s a death 949 s
+nb 04 20 704 took 14 chance 0.08 -> 0.08 chosen 14 -> 16 survived 
+nb 04 20 729 took 3 chance 0.04 -> 0.04 chosen 3 -> 5 survived 
+nb 09 24 1243 took 4 chance 0.13 -> 0.15 chosen 6 -> 4 rumbler survived 
+mj 05 24 1130 took 17 chance 0.27 -> 0.26 chosen 17 -> 16 survived <- BELOW A SURVIVED GATHER
+151 decisions
+# fit
+1.0/8.0                                      T 1.00 O 8.00 | 224 gathers 18 with a death, expected 22.3 | Brier 0.0648 | loglik -84.8
+0.98/7.84                                    T 0.98 O 7.84 | 224 gathers 18 with a death, expected 21.9 | Brier 0.0647 | loglik -84.7
+0.97/7.75                                    T 0.97 O 7.75 | 224 gathers 18 with a death, expected 21.7 | Brier 0.0646 | loglik -84.6
+0.96/7.7                                     T 0.96 O 7.70 | 224 gathers 18 with a death, expected 21.5 | Brier 0.0646 | loglik -84.6
+0.95/7.6                                     T 0.95 O 7.60 | 224 gathers 18 with a death, expected 21.3 | Brier 0.0646 | loglik -84.5
+0.9/7.2                                      T 0.90 O 7.20 | 224 gathers 18 with a death, expected 20.3 | Brier 0.0644 | loglik -84.4

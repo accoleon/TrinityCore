@@ -47,8 +47,8 @@ namespace BotGatherProjection
     // their mean, each creature's on its own. A pool below POOL_FLOOR of its maximum counts as POOL_FLOOR of it. Fitted by maximum likelihood
     // to the first deaths of recorded gathers of parties that answer the hits they see with defensives and externals; a haste, a major or a
     // group cooldown that is ready took nothing more from the chance than the faster kill does.
-    constexpr double OTHER_DEATHS = 8.0;
-    constexpr double TANK_DEATHS = 1.0;
+    constexpr double OTHER_DEATHS = 7.75;
+    constexpr double TANK_DEATHS = 0.97;
     constexpr double POOL_FLOOR = 0.5;
     // Of the scatter of a boss's blows, the part that counts for the members beside the tank. A pack's members strike each on its own, so their
     // blows meet on one member; a boss is one creature: what it throws at the members takes a known part of their health and is healed before its
@@ -105,6 +105,10 @@ namespace BotGatherProjection
     /// \a RepeatSec (a prison comes on every member at once).
     struct Summon { uint32 Entry = 0; double FirstSec = 0.0; double RepeatSec = 0.0; double Health = 0.0; uint32 Count = 1; };
 
+    /// A shield a creature puts on itself again and again: it absorbs \a Amount before the creature loses health, for at most \a HoldSec, and the
+    /// next one takes the place of what is left of it.
+    struct Shield { double FirstSec = 0.0; double RepeatSec = 0.0; double HoldSec = 0.0; double Amount = 0.0; };
+
     /// One creature of a projected fight: its health, its raw damage a second on the tank and on the other members, the
     /// spike it takes from one member alone (unhealed: what decides whom the party strikes first), the second after the first creature fights at which it is in the fight (0 = drawn first), and whether the tank draws it. A drawn creature hits the tank at DRAW_TANK_SHARE and is
     /// out of the party's reach until the stand; one the party already fights is in reach from its arrival at its full rates. Its rates hold no
@@ -118,9 +122,35 @@ namespace BotGatherProjection
         double PartySpike = 0.0;
         bool Boss = false;                                  // its blows scatter by BOSS_SCATTER on the members beside the tank
         uint32 Pack = 0;                                    // the creatures of one pack stand together and are pulled together (0: on its own)
+        std::vector<Shield> Shields;                        // what it puts on itself while it fights
+        double Absorb = 0.0;                                // what the shield on it still absorbs,
+        double AbsorbSec = std::numeric_limits<double>::max();  // and the second it ends
         bool Stays = false;                                 // the projected fight ends without it: a boss fought on after the creatures beside it are dead
 
         double Enraged() const { return 1.0 + Stacks * StackBonus; }
+
+        /// Takes \a damage from the shield first. Returns what the shield absorbed.
+        double Strike(double damage)
+        {
+            double const absorbed = std::min(Absorb, damage);
+            Absorb -= absorbed;
+            Health -= damage - absorbed;
+            return absorbed;
+        }
+
+        /// The shields that stand at second \a t.
+        void RaiseShields(double t)
+        {
+            if (t >= AbsorbSec)
+                Absorb = 0.0;
+            for (Shield& shield : Shields)
+                if (shield.Amount > 0.0 && t >= ArriveSec + shield.FirstSec)
+                {
+                    Absorb = shield.Amount;
+                    AbsorbSec = t + shield.HoldSec;
+                    shield.FirstSec = shield.RepeatSec > 0.0 ? shield.FirstSec + shield.RepeatSec : std::numeric_limits<double>::max();
+                }
+        }
     };
 
     /// The party's major cooldowns in a projected fight: the ready ones run through the first BURST_SEC of the stand, the others
@@ -183,6 +213,7 @@ namespace BotGatherProjection
         CastCount Casts;                    // what became of the interruptible casts
         std::size_t Summoned = 0;           // the creatures summoned in it
         double Stacks = 0.0;                // the most enrage stacks one creature carried
+        double Absorbed = 0.0;              // the damage the creatures' shields took
     };
 
     /// The party's damage on \a n creatures in reach over its damage on one, \a sinceStand seconds of the party's own pace after
@@ -257,7 +288,7 @@ namespace BotGatherProjection
     /// how many are in the fight, how many of them in the party's reach, the damage over the one creature's, the casts) is asked while a
     /// creature is in the fight, then the party's damage falls on those in reach: FOCUS_SHARE on the one `StruckBefore` names
     /// (one whose spike takes \a lethal health is held until it is dead, as the damage dealers do),
-    /// the rest spread evenly. The fight is not killed while a creature has yet to arrive, and it is once only a `Target::Stays` is left.
+    /// the rest spread evenly, each creature's `Shield` first. The fight is not killed while a creature has yet to arrive, and it is once only a `Target::Stays` is left.
     /// A living creature's `Summon`s join \a targets as they come. One that dies gives its `Target::Enrages` to the others in the fight, and the
     /// party's removers take them off as `BotEnrageRules::Assign` says.
     template <class Members>
@@ -290,6 +321,9 @@ namespace BotGatherProjection
                     r.Summoned += count;
                     targets.insert(targets.end(), count, called);   // `summon` is not read after this: the vector moves
                 }
+            for (Target& target : targets)
+                if (target.Health > 0.0 && target.ArriveSec <= t)
+                    target.RaiseShields(t);
             TakeOffEnrages(targets, removers, removerReady, t, perCreature);
             casts.Step(t, SIM_STEP_SEC, targets);
             r.Casts = casts.Count();
@@ -340,9 +374,9 @@ namespace BotGatherProjection
             perCreature = spread / SIM_STEP_SEC;
             for (Target& target : targets)
                 if (inReach(target))
-                    target.Health -= spread;
+                    r.Absorbed += target.Strike(spread);
             if (targets[struck].Health > 0.0)
-                targets[struck].Health -= damage * FOCUS_SHARE * SIM_STEP_SEC;
+                r.Absorbed += targets[struck].Strike(damage * FOCUS_SHARE * SIM_STEP_SEC);
             for (std::size_t i = 0; i < targets.size(); ++i)
                 if (targets[i].Health <= 0.0 && !targets[i].Enrages.empty())
                     r.Stacks = std::max(r.Stacks, GiveEnrages(targets, i, t));

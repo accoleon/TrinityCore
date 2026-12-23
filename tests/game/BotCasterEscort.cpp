@@ -69,6 +69,20 @@ TEST_CASE("Caster escort: the way out passes no unpulled creature", "[botescort]
     CHECK(WayClear(0.0f, 0.0f, 0.0f, 0.0f, disks));
 }
 
+TEST_CASE("Caster escort: only the ground up to where the interrupt reaches has to be clear", "[botescort]")
+{
+    using namespace BotCasterEscort;
+    // An unpulled creature 20 yd behind the caster.
+    std::vector<Disk> const behind = { { 60.0f, 0.0f, 26.0f } };
+    CHECK_FALSE(WayClear(0.0f, 0.0f, 40.0f, 0.0f, behind));
+    CHECK(KickWayClear(0.0f, 0.0f, 40.0f, 0.0f, KickWalkYd(37.0f, 30.0f), behind));
+    CHECK_FALSE(KickWayClear(0.0f, 0.0f, 40.0f, 0.0f, KickWalkYd(37.0f, 0.0f), behind));
+    // One on the way stops both; a member that has not to walk is stopped by none.
+    CHECK_FALSE(KickWayClear(0.0f, 0.0f, 40.0f, 0.0f, 13.0f, { { 10.0f, 0.0f, 5.0f } }));
+    CHECK(KickWayClear(0.0f, 0.0f, 40.0f, 0.0f, 0.0f, behind));
+    CHECK(KickWayClear(0.0f, 0.0f, 0.0f, 0.0f, 5.0f, behind));
+}
+
 TEST_CASE("Caster escort: a caster on its escort is led to the tank between its casts", "[botescort]")
 {
     using namespace BotCasterEscort;

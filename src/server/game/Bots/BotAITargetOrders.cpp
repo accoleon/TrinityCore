@@ -234,6 +234,7 @@ namespace
             return nullptr;
         std::vector<BotPriorityEnemy::Enemy> enemies;
         int at = -1;
+        bool heals = false;
         for (Creature* const creature : stack)
         {
             double tankPerSec = UnknownTankPerSec * unknown, othersPerSec = UnknownOthersPerSec * unknown;
@@ -245,11 +246,18 @@ namespace
             }
             if (creature->GetGUID() == held)
                 at = int(enemies.size());
+            std::vector<BotGatherProjection::EnemyCast> const casts = sBotRotationMgr->InterruptibleCasts(creature, members, tank);
+            double healPerSec = 0.0;
+            for (BotGatherProjection::EnemyCast const& cast : casts)
+                if (cast.HealShare > 0.0 && cast.RepeatSec > 0.0)
+                    healPerSec += cast.HealShare / cast.RepeatSec;
+            heals = heals || healPerSec > 0.0;
             enemies.push_back({ double(creature->GetHealth()), BotPriorityEnemy::Harm(tankPerSec, othersPerSec, health / double(others)),
-                !sBotRotationMgr->InterruptibleCasts(creature, members, tank).empty(), sBotRotationMgr->OverrunCaster(tank, creature),
-                creature->GetPositionX(), creature->GetPositionY(), BotPullApproachOrders::SummonsKillFirst(creature) });
+                !casts.empty(), sBotRotationMgr->OverrunCaster(tank, creature),
+                creature->GetPositionX(), creature->GetPositionY(), BotPullApproachOrders::SummonsKillFirst(creature), double(creature->GetMaxHealth()), healPerSec });
         }
-        int const pick = BotPriorityEnemy::Pick(enemies, at);
+        double const partyPerSec = heals ? BotGatherCapacity::DamagePerCreature(tank, members, enemies.size()) * double(enemies.size()) : 0.0;
+        int const pick = BotPriorityEnemy::Pick(enemies, at, partyPerSec);
         return pick < 0 ? nullptr : stack[pick];
     }
 
@@ -983,7 +991,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             if (priorityEnemy)
                 BotEvent("Group", "controller", "priority_enemy").By("framework").UInt("party", groupGuid.GetCounter())
                     .UInt("entry", priorityEnemy->GetEntry()).UInt("guid", priorityEnemy->GetGUID().GetCounter())
-                    .Real("health_pct", priorityEnemy->GetHealthPct()).UInt("stack", uint32(stack.size())).UInt("instance_id", map->GetInstanceId()).Emit();
+                    .Real("health_pct", priorityEnemy->GetHealthPct()).Bool("heals", sBotRotationMgr->RepeatsHeal(priorityEnemy)).UInt("stack", uint32(stack.size())).UInt("instance_id", map->GetInstanceId()).Emit();
         }
         // The median health a creature of the stack loses a second beside the priority enemy: the party's area damage on one.
         float areaPerSec = 0.0f;
@@ -1211,13 +1219,19 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             addCarried();
 
         // The creatures nobody has pulled round a target away from the stack: a member's way out to it goes past none of them.
-        std::optional<std::vector<BotCasterEscort::Disk>> unpulled;
+        std::map<Unit const*, std::vector<BotCasterEscort::Disk>> unpulled;
+        auto const unpulledRound = [&](Unit const* unit) -> std::vector<BotCasterEscort::Disk> const&
+        {
+            auto const known = unpulled.find(unit);
+            return known != unpulled.end() ? known->second : unpulled.emplace(unit, UnpulledRound(reader, unit)).first->second;
+        };
         auto const wayClear = [&](Player const* member, Unit const* unit)
         {
-            if (!unpulled)
-                unpulled = UnpulledRound(reader, unit);
-            return BotCasterEscort::WayClear(member->GetPositionX(), member->GetPositionY(), unit->GetPositionX(), unit->GetPositionY(), *unpulled);
+            return BotCasterEscort::WayClear(member->GetPositionX(), member->GetPositionY(), unit->GetPositionX(), unit->GetPositionY(), unpulledRound(unit));
         };
+        // Why each member that could interrupt a caster off the stack does not go to it, and the casters one can go to.
+        std::map<ObjectGuid, std::string> noEscort;
+        std::set<ObjectGuid> escortable;
         // The targets of trash a member walks out to: a guard caster and a kill-first creature away from the stack.
         std::set<ObjectGuid> walkedTo;
         if (party.Trash)
@@ -1308,9 +1322,20 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     {
                         // No leash: the caster stands behind because nobody interrupts it.
                         bool const held = ai->EscortsCaster(creature->GetGUID());
-                        if (!ai->IsAssistTargetInReach(unit, false) || BotPullChainOrders::Tagging(member)
-                            || member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT)
-                            || (!held && kickWalkYd > 0.0f && (yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) || !wayClear(member, unit))))
+                        char const* const why = !ai->IsAssistTargetInReach(unit, false) ? "reach" : BotPullChainOrders::Tagging(member) ? "tags"
+                            : member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT) ? "health"
+                            : held || kickWalkYd <= 0.0f ? nullptr
+                            : yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) ? "far"
+                            : !BotCasterEscort::KickWayClear(member->GetPositionX(), member->GetPositionY(), unit->GetPositionX(), unit->GetPositionY(), kickWalkYd, unpulledRound(unit))
+                                ? "unpulled" : nullptr;
+                        if (dealer.Role == BotTargetPlan::MemberRole::Dealer && dealer.Kicks)
+                        {
+                            if (why)
+                                noEscort[unit->GetGUID()] += std::string(noEscort[unit->GetGUID()].empty() ? "" : ",") + member->GetName() + ":" + why;
+                            else
+                                escortable.insert(unit->GetGUID());
+                        }
+                        if (why)
                             continue;
                     }
                     else if (waits || !ai->IsAssistTargetInReach(unit))
@@ -1322,6 +1347,24 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     dealer.Reaches.push_back({ unit->GetGUID(), yd, seen && yd - unit->GetCombatReach() <= reachYd, kickWalkYd });
                 }
             party.Dealers.push_back(std::move(dealer));
+        }
+        // A caster back at the stack or dead is written anew when it stands off again.
+        std::erase_if(standLane.NoEscort(), [&](auto const& entry)
+        {
+            Creature* const caster = map->GetCreature(entry.first);
+            return !caster || !caster->IsAlive() || !stragglers.count(caster);
+        });
+        for (auto const& [caster, escorts] : stragglers)
+        {
+            std::map<ObjectGuid, std::string>& written = standLane.NoEscort();
+            if (escortable.count(caster->GetGUID()) || !noEscort.count(caster->GetGUID()))
+                written.erase(caster->GetGUID());
+            else if (std::string const& why = noEscort[caster->GetGUID()]; written[caster->GetGUID()] != why)
+            {
+                written[caster->GetGUID()] = why;
+                BotEvent("Group", "controller", "no_escort").By("framework").UInt("party", groupGuid.GetCounter()).UInt("caster_entry", caster->GetEntry())
+                    .UInt("caster_guid", caster->GetGUID().GetCounter()).Str("why", why).UInt("instance_id", map->GetInstanceId()).Emit();
+            }
         }
         if (party.Dealers.empty())
             continue;

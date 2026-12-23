@@ -396,6 +396,7 @@ namespace BotTargetPlan
         std::map<ObjectGuid, Watched> Enemies;          // bot-state: owner State
         std::map<uint64, Unhit> UnhitOrders;            // the accepted orders without a hit, by order id
         std::map<ObjectGuid, ObjectGuid> Priority;      // bot-state: owner State - party -> its stand's priority enemy
+        std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
 
     /// The target records of a board.
@@ -428,6 +429,7 @@ namespace BotTargetPlan
         /// The priority enemy \a party strikes since the last plan (empty: none), and the one it strikes from this one on.
         ObjectGuid PriorityOf(ObjectGuid party) const;
         void SetPriority(ObjectGuid party, ObjectGuid enemy);
+        std::map<ObjectGuid, std::string>& NoEscort();
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
 

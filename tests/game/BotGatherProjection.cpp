@@ -953,3 +953,28 @@ TEST_CASE("BotGatherProjection: a boss's blows scatter less than a pack's on the
     CHECK(std::isfinite(unhealed));
     CHECK(unhealed > 2.0 * BOSS_SCATTER * BOSS_SCATTER * deaths(fight, false, 2.0e6, tankOfPack));
 }
+
+TEST_CASE("BotGatherProjection: a creature's shield is dealt away before its health", "[bots][gather]")
+{
+    Target target = Gatherer();
+    target.Shields = { { 5.0, 18.0, 60.0, 5e6 } };
+    target.RaiseShields(4.0);
+    CHECK(target.Absorb == 0.0);
+    target.RaiseShields(5.0);
+    CHECK(target.Absorb == 5e6);
+    double const health = target.Health;
+    CHECK(target.Strike(3e6) == 3e6);
+    CHECK(target.Health == health);
+    CHECK(target.Strike(3e6) == 2e6);
+    CHECK(target.Health == health - 1e6);
+    // The next one takes the place of what is left; one that holds shorter than the repeat ends.
+    target.RaiseShields(23.0);
+    CHECK(target.Absorb == 5e6);
+    Target brief = Gatherer();
+    brief.Shields = { { 0.0, 0.0, 10.0, 5e6 } };
+    brief.RaiseShields(0.0);
+    brief.RaiseShields(9.0);
+    CHECK(brief.Absorb == 5e6);
+    brief.RaiseShields(10.0);
+    CHECK(brief.Absorb == 0.0);
+}

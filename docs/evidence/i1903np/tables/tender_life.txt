@@ -1,0 +1,76 @@
+aa entries 7 median life 40 {'other 245855': 72, 'all off the stack': 61, 'it': 54, 'other 241816': 44, 'other 241816, another off it': 42, 'other 241813': 21, 'other 241813, another off it': 17, 'other 241808': 6, 'it, another off it': 4, 'other 245855, another off it': 3, 'no row': 0, 'not listed': 0}
+     44 35 killed {'it': 12.5, 'other 241816': 10.0, 'other 241816, another off it': 9.5, 'other 241813': 2.5}
+     45 31 killed {'it': 12.0, 'other 241816': 10.0, 'other 241816, another off it': 9.5}
+     162 72 killed {'all off the stack': 36.0, 'other 245855': 33.5, 'other 245855, another off it': 2.0, 'no row': 0.5}
+     216 58 killed {'other 245855': 38.0, 'all off the stack': 19.5, 'other 245855, another off it': 1.0}
+     714 32 killed {'other 241813': 8.0, 'other 241813, another off it': 7.5, 'it': 7.0, 'other 241808': 6.0}
+     729 54 killed {'other 241816': 12.0, 'other 241816, another off it': 11.5, 'other 241813': 10.5, 'other 241813, another off it': 8.5}
+     749 40 killed {'it': 14.0, 'other 241816': 12.0, 'other 241816, another off it': 11.5, 'all off the stack': 1.5}
+ab entries 7 median life 66 {'all off the stack': 106, 'other 241816': 82, 'other 245855, another off it': 72, 'no row': 46, 'it, another off it': 45, 'other 241816, another off it': 40, 'it': 40, 'other 245855': 12, 'other 241808': 7, 'other 241808, another off it': 2}
+     40 31 killed {'it': 12.0, 'other 241816': 8.5, 'all off the stack': 7.5, 'other 241816, another off it': 2.5}
+     43 31 killed {'it': 14.5, 'other 241816': 8.5, 'all off the stack': 4.5, 'other 241816, another off it': 2.5}
+     115 121 killed {'all off the stack': 44.5, 'other 245855, another off it': 36.0, 'no row': 27.0, 'other 245855': 10.5}
+     134 91 killed {'all off the stack': 36.0, 'other 245855, another off it': 36.0, 'no row': 17.0, 'other 245855': 2.0}
+     706 66 killed {'other 241816': 21.5, 'it, another off it': 14.5, 'other 241816, another off it': 13.5, 'all off the stack': 8.0}
+     715 67 killed {'other 241816': 21.5, 'it, another off it': 14.5, 'other 241816, another off it': 13.5, 'it': 9.5}
+     726 44 killed {'other 241816': 21.5, 'it, another off it': 14.0, 'other 241816, another off it': 7.5, 'it': 1.0}
+ac entries 7 median life 59 {'other 241816': 98, 'no row': 98, 'all off the stack': 92, 'other 245855': 90, 'it': 83, 'other 241816, another off it': 28, 'it, another off it': 18, 'not listed': 14, 'other 241808': 4, 'other 241813': 3, 'other 241808, another off it': 3}
+     44 36 killed {'other 241816': 12.5, 'it': 12.0, 'all off the stack': 4.5, 'other 241816, another off it': 3.5}
+     44 27 killed {'other 241816': 12.5, 'all off the stack': 4.0, 'other 241816, another off it': 3.5, 'it, another off it': 3.5}
+     120 47 killed {'other 245855': 39.5, 'all off the stack': 3.5, 'other 241813': 3.0, 'not listed': 0.5}
+     204 237 killed {'no row': 97.5, 'all off the stack': 74.0, 'other 245855': 51.0, 'not listed': 13.5}
+     777 68 killed {'other 241816': 24.5, 'it': 23.0, 'other 241816, another off it': 7.0, 'all off the stack': 4.0}
+     784 59 killed {'other 241816': 24.5, 'it': 21.0, 'other 241816, another off it': 7.0, 'it, another off it': 4.0}
+     786 60 killed {'other 241816': 24.5, 'it': 24.0, 'other 241816, another off it': 7.0, 'it, another off it': 3.5}
+ba entries 7 median life 67 {'other 241813': 79, 'all off the stack': 76, 'other 245855': 62, 'other 241816': 58, 'other 245855, another off it': 52, 'it': 40, 'other 241816, another off it': 38, 'other 245752': 37, 'other 241813, another off it': 29, 'it, another off it': 17, 'other 245752, another off it': 15, 'other 241808, another off it': 1, 'other 241808': 0}
+     100 58 killed {'other 245752': 18.5, 'it': 15.5, 'all off the stack': 9.5, 'other 245752, another off it': 7.5}
+     103 51 killed {'other 245752': 18.5, 'it': 11.0, 'other 245752, another off it': 7.5, 'it, another off it': 7.0}
+     252 90 killed {'other 245855': 42.0, 'other 245855, another off it': 26.0, 'all off the stack': 21.5, 'other 241808': 0.5}
+     295 67 killed {'other 245855, another off it': 26.0, 'other 245855': 19.5, 'all off the stack': 12.5, 'it': 9.0}
+     1429 95 killed {'other 241813': 39.5, 'other 241816': 15.5, 'other 241813, another off it': 14.5, 'other 241816, another off it': 12.5}
+     1429 84 killed {'other 241813': 39.5, 'other 241813, another off it': 14.5, 'other 241816, another off it': 12.5, 'all off the stack': 9.0}
+     1489 56 killed {'other 241816': 36.0, 'other 241816, another off it': 12.5, 'all off the stack': 7.0, 'it, another off it': 1.0}
+bb entries 4 median life 66 {'it': 80, 'other 245855': 75, 'all off the stack': 34, 'not listed': 25, 'other 241816, another off it': 10, 'other 241813': 10, 'no row': 9, 'other 241808': 2, 'other 241816': 2, 'other 241813, another off it': 1}
+     72 68 killed {'it': 45.5, 'other 241813': 9.5, 'all off the stack': 7.0, 'other 241816, another off it': 5.0}
+     87 42 killed {'it': 34.0, 'other 241816, another off it': 5.0, 'all off the stack': 1.5, 'other 241816': 1.0}
+     182 72 killed {'other 245855': 63.5, 'no row': 8.0, 'all off the stack': 0.5}
+     301 65 killed {'all off the stack': 25.0, 'not listed': 25.0, 'other 245855': 11.5, 'other 241808': 2.5}
+bc entries 7 median life 63 {'other 245855': 108, 'it': 102, 'other 241816': 100, 'other 241813': 41, 'all off the stack': 40, 'other 241813, another off it': 31, 'other 245855, another off it': 27, 'no row': 13, 'it, another off it': 10, 'other 241816, another off it': 8}
+     58 63 killed {'other 241813': 20.5, 'other 241813, another off it': 16.5, 'other 241816': 11.5, 'it': 10.0}
+     78 62 killed {'it': 24.0, 'other 241813': 20.5, 'other 241813, another off it': 14.5, 'no row': 2.5}
+     176 100 killed {'other 245855': 64.0, 'all off the stack': 22.5, 'other 245855, another off it': 13.5}
+     216 84 killed {'other 245855': 42.5, 'other 245855, another off it': 13.5, 'all off the stack': 11.5, 'no row': 10.5}
+     819 38 killed {'it': 31.0, 'it, another off it': 4.5, 'other 245855': 1.5, 'all off the stack': 1.0}
+     822 77 killed {'other 241816': 36.0, 'it': 31.0, 'other 241816, another off it': 5.5, 'it, another off it': 4.5}
+     862 56 killed {'other 241816': 52.0, 'other 241816, another off it': 3.0, 'all off the stack': 1.5}
+ca entries 10 median life 61 {'other 245855': 144, 'it, another off it': 82, 'all off the stack': 76, 'other 245855, another off it': 71, 'no row': 66, 'it': 64, 'other 241816': 51, 'other 241816, another off it': 28, 'not listed': 16, 'other 241808, another off it': 13, 'other 241808': 6, 'other 241813': 6, 'none': 2}
+     30 44 killed {'other 245855': 26.5, 'all off the stack': 11.5, 'it': 3.5, 'none': 2.0}
+     155 136 killed {'all off the stack': 38.0, 'other 245855': 34.0, 'other 245855, another off it': 18.5, 'not listed': 16.5}
+     196 89 killed {'other 245855': 34.0, 'other 245855, another off it': 18.5, 'all off the stack': 13.5, 'it, another off it': 9.0}
+     226 69 killed {'other 245855': 24.5, 'other 245855, another off it': 18.5, 'no row': 10.5, 'it, another off it': 9.0}
+     234 61 killed {'other 245855': 24.5, 'other 245855, another off it': 15.5, 'no row': 10.5, 'it, another off it': 6.5}
+     347 30 killed {'no row': 21.0, 'all off the stack': 3.5, 'it': 3.5, 'other 241813': 2.0}
+     687 16 killed {'no row': 15.5}
+     755 67 killed {'it, another off it': 17.5, 'other 241816': 17.0, 'it': 15.5, 'other 241816, another off it': 9.5}
+     756 61 killed {'it, another off it': 17.5, 'other 241816': 17.0, 'it': 15.0, 'other 241816, another off it': 9.5}
+     761 51 killed {'other 241816': 17.0, 'it, another off it': 14.0, 'it': 10.0, 'other 241816, another off it': 9.5}
+cb entries 10 median life 52 {'other 245855': 170, 'no row': 134, 'it': 84, 'all off the stack': 68, 'other 245855, another off it': 68, 'other 241813': 38, 'it, another off it': 15, 'other 241813, another off it': 14, 'other 241808': 13, 'none': 4}
+     26 47 killed {'other 245855': 30.5, 'all off the stack': 8.0, 'none': 4.5, 'other 241813': 4.5}
+     174 81 killed {'other 245855': 25.5, 'all off the stack': 22.0, 'other 245855, another off it': 16.5, 'other 241808': 8.5}
+     201 96 killed {'other 245855': 38.0, 'no row': 29.0, 'other 245855, another off it': 17.0, 'all off the stack': 9.5}
+     201 94 killed {'other 245855': 38.0, 'no row': 27.0, 'other 245855, another off it': 17.0, 'all off the stack': 9.5}
+     207 87 killed {'other 245855': 38.0, 'no row': 25.5, 'other 245855, another off it': 17.0, 'all off the stack': 4.5}
+     344 33 killed {'no row': 22.5, 'all off the stack': 8.0, 'other 241808': 3.0}
+     677 30 killed {'no row': 30.0}
+     760 55 killed {'it': 30.0, 'other 241813': 11.0, 'other 241813, another off it': 5.0, 'all off the stack': 4.0}
+     763 50 killed {'it': 29.0, 'other 241813': 11.0, 'other 241813, another off it': 5.0, 'it, another off it': 2.5}
+     768 34 killed {'it': 19.0, 'other 241813': 11.0, 'other 241813, another off it': 4.5}
+all keys {'other 245855': 732, 'all off the stack': 551, 'it': 546, 'other 241816': 434, 'no row': 366, 'other 245855, another off it': 292, 'other 241813': 196, 'other 241816, another off it': 194, 'it, another off it': 192, 'other 241813, another off it': 92, 'not listed': 56, 'other 241808': 40, 'other 245752': 37, 'other 241808, another off it': 18, 'other 245752, another off it': 15, 'none': 6}
+nMqTCFLx9XH31vG6#14 lives [29, 31, 38, 47, 54, 68, 115]
+26582959 lives [48, 54, 58, 64, 66, 74, 80, 88]
+26019547 lives [38, 54, 63, 66, 76, 78, 82, 83]
+26976463 lives [40, 41, 76, 81, 84, 84, 98]
+27177711 lives [35, 47, 68, 69, 69, 74, 77]
+27217303 lives [44, 48, 63, 65, 81, 86, 90]
+27263458 lives [31, 53, 61, 63, 64, 82, 102]
+27596246 lives [52, 55, 68, 68, 87, 89, 112]

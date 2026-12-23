@@ -108,3 +108,31 @@ TEST_CASE("Priority enemy: who is sent to a kill-first creature", "[botpriority]
     REQUIRE(BotPriorityEnemy::TurnsLast(71));
     REQUIRE(!BotPriorityEnemy::TurnsLast(103));
 }
+
+TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost while its heals are dealt again", "[botpriority]")
+{
+    auto const with = [](Enemy enemy, double maxHealth, double healPerSec = 0.0, double x = 0.0, bool summons = false)
+    {
+        enemy.MaxHealth = maxHealth;
+        enemy.HealPerSec = healPerSec;
+        enemy.X = x;
+        enemy.Summons = summons;
+        return enemy;
+    };
+    // A fifth of everybody's maximum health every 29 seconds.
+    constexpr double Heals = 0.2 / 29.0;
+    Enemy const striker = with(Of(24.5e6, 78086, 100000), 24.5e6);
+    Enemy const gatherer = with(Gatherer(), 27e6);
+    std::vector<Enemy> const pack = { with(Tender(), 24e6, Heals), striker, gatherer, gatherer };
+    // Without the party's damage the heals are not counted, with it their caster is struck first.
+    CHECK(Pick(pack, -1) == 1);
+    CHECK(Pick(pack, -1, 2.0e6) == 0);
+    // The more damage the party deals the less its heals cost, and twice as many land while the casts overrun it.
+    CHECK(HealCost(pack[0], 100e6, 1.0e6, 1.0) > HealCost(pack[0], 100e6, 2.0e6, 1.0));
+    Enemy overrun = pack[0];
+    overrun.Overrun = true;
+    CHECK(HealCost(overrun, 100e6, 1.0e6, 1.0) == 2.0 * HealCost(pack[0], 100e6, 1.0e6, 1.0));
+    CHECK(HealCost(striker, 100e6, 1.0e6, 1.0) == 0.0);
+    // One that summons kill-first creatures stays before it.
+    CHECK(Pick({ pack[0], with(Spirit(), 40.7e6, 0.0, 0.0, true), striker, gatherer }, -1, 2.0e6) == 1);
+}

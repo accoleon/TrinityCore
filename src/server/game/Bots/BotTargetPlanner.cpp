@@ -362,6 +362,11 @@ namespace BotTargetPlan
             _state.Priority[party] = enemy;
     }
 
+    std::map<ObjectGuid, std::string>& Lane::NoEscort()
+    {
+        return _state.NoEscort;
+    }
+
     std::vector<Order> Plan(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         std::vector<Order> plan;
