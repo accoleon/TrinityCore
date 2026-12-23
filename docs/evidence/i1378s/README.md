@@ -18,7 +18,8 @@ Weekrog, Weekpri, Weeklock) and one client paladin (Weekpal, self-bot), preyweek
 | Hunts Available bar | 11/15 after 4 hunts, 6/15 after 9 (widget 7517) | client-bar.txt |
 | weekly reset | counters 0, table rows 0, vault generated for 7, new week's first hunt a chest and 5000 Journey | after-reset.txt, weekly-reset.txt |
 | vault choices after the reset | item levels match the slot's source (bots: .vault info; client: C_Item) | after-reset.txt, client-vault.txt |
-| vault claim on the client | NOT made: the claim screen draws no rewards | client-vault.txt |
+| vault claim on the client | first run: the claim screen drew no rewards; after the season number fix two claims by clicks, items of level 292 in the bags, the next state is the week's progress | client-vault.txt, vault-claim.test |
+| vendors to the Hunt Table | two bots walk it in about 4 s and accept a hunt | vendor-floor-walk.txt, vendor-floor.check |
 | 16th hunt of the week | NOT reached: at most 11 of 15 in the run | |
 
 Highest reward levels per difficulty for a pure week were not produced: a bot takes the lowest difficulty on offer.
@@ -29,14 +30,20 @@ Highest reward levels per difficulty for a pure week were not produced: a bot ta
 from the stored next reset time. This run set the slice's `Quests.DailyResetTime = 23` and ran the command once before
 hunting (next reset the same day, so hunts count in the week before), restored 3, and ran the command again after.
 
+## Fixed
+
+- Vault claim screen (`SetFormattedText`, no `raidString`): the season field of SMSG_WEEKLY_REWARDS_RESULT and
+  SMSG_WEEKLY_REWARDS_PROGRESS_RESULT is the DisplaySeason `Season` number (18), and the server sent the row id (37). In the
+  stored client image (12.1.5, `$RUNTIME_ROOT/re/wow-inworld.bin`) both handlers (0x1426c89a0, 0x1426c8a70) store the field
+  at +0xc of the vault manager and GetActivities (0x1426c96f0) finds the row by that second key (0x1404accb0). With no
+  rewards pending it falls back to the active season, so the progress state always drew. On 12.1.7.71586 the change of
+  this one value brings `raidString` back.
+- Prey vendors: they stood on the roof circle of Astalor's Sanctum (z 46.93); the room with the Hunt Table is at 25.20 at
+  the same points (indoors, subzone Astalor's Sanctum on the client). The roof circle has a collision rim on every narrow
+  side (41 crossings refused by `.bots walkcheck`), so no walk link belongs there.
+
 ## Found, not fixed
 
-- Vault claim screen: with unclaimed rewards `Blizzard_WeeklyRewards.lua:426` raises "SetFormattedText (string expected,
-  got nil)" in `WeeklyRewardsFrame:Refresh`; `C_WeeklyRewards.GetActivities(3)` has no `raidString` there, so the raid
-  and World rows stay empty. The server side is `PlayerWeeklyRewards::SendProgress` / `SendRewards`
-  (game/MythicPlus/WeeklyRewards.cpp). Cause on the server side not found.
-- A character on the upper floor of Astalor's Sanctum (the vendors, z 46.93) has no path to the Hunt Table (z 25.3): the
-  walk ends "off_island" and island recovery teleports it to a graveyard near Westfall (vendor-floor-island.txt).
 - The self-bot camera was refused 8 offers in a row after its first login (Prey.table.refused), then accepted the same
   way after the client had opened the table and accepted once itself; cause not found.
 - Hunt 91269 (Voidstorm side, map 2694) was dropped three times with travel_failed, walk (-277, -365) to (-481, 1265).

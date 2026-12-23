@@ -1,0 +1,4 @@
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM creature WHERE guid IN (8001378,8001379
+PASS  3  db  31 == 31  SELECT COUNT(*) FROM npc_vendor WHERE entry IN (252956,25818
+PASS  4  log  0 == 0  (?i)weekly|vault|252956|258181
+check: 3 passed, 0 failed

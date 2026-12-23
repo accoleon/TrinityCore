@@ -1,0 +1,36 @@
+# The claim screen and a claim by clicks. Weekpal, in world, has this week's credit of three tier 5 activities
+# (.vault credit world 5); .vault reset turns it into last week's rewards: World slot 137 and the Nebulous Voidcore.
+# The rewards are generated once: with none unclaimed, run .vault credit world 5 (three times) and .vault reset before.
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=95 AND claimed=0" == 2 30
+type .go xyz 8558.00 -4747.85 90.0 0 1.89
+expect 'eval return {f=IsFalling()}' 'results[0].f' == false 60
+expect 'eval SetCVar("scriptErrors",1) local n=0 for b=0,4 do n=n+C_Container.GetContainerNumFreeSlots(b) end return {n=n}' 'results[0].n' >= 1
+click 480 300 right
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards(),s=WeeklyRewardsFrame and WeeklyRewardsFrame:IsShown() or false}' 'results[0].s' == true 30
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == true
+expect 'eval local n=0 for _,a in ipairs(C_WeeklyRewards.GetActivities(3)) do if a.raidString then n=n+1 end end return {n=n}' 'results[0].n' == 3
+expect 'eval return {e=ScriptErrorsFrame and ScriptErrorsFrame:IsShown() or false}' 'results[0].e' == false
+expect 'eval local r=C_WeeklyRewards.GetActivities(6)[1].rewards[1] VI=r.id VL=C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(r.itemDBID)) return {i=VI,l=VL}' 'results[0].l' == 292
+expect 'eval return {n=C_Item.GetItemCount(VI)}' 'results[0].n' == 0
+expect 'eval WthRoleOverlay:Hide() return {o=WthRoleOverlay:IsShown()}' 'results[0].o' == false
+shot vault-claim-screen
+click 607 545
+click 640 687
+expect 'eval return {p=StaticPopup1:IsShown()}' 'results[0].p' == true
+expect 'eval WthRoleOverlay:Hide() return {o=WthRoleOverlay:IsShown()}' 'results[0].o' == false
+shot vault-claim-confirm
+# the popup's accept button counts five seconds down
+sleep 6
+click 579 259
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=95 AND thresholdId=137 AND claimed=1" == 1 30
+expect 'eval local l for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==VI then l=C_Item.GetDetailedItemLevelInfo(C_Container.GetContainerItemLink(b,s)) end end end return {l=l}' 'results[0].l' == 292 20
+expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards()}' 'results[0].h' == false
+expect 'eval return {n=#C_WeeklyRewards.GetActivities(6)[1].rewards}' 'results[0].n' == 0
+sleep 3
+move 300 640
+click 480 300 right
+expect 'eval return {s=WeeklyRewardsFrame:IsShown()}' 'results[0].s' == true 20
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == false
+expect 'eval return {e=ScriptErrorsFrame and ScriptErrorsFrame:IsShown() or false}' 'results[0].e' == false
+expect 'eval WthRoleOverlay:Hide() return {o=WthRoleOverlay:IsShown()}' 'results[0].o' == false
+shot vault-after-claim

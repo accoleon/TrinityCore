@@ -28,3 +28,22 @@ ab24820e02fdd153c2f8d0a71d388710  20261223-072528-vault-claim.png
 f552f798d52b24dc3e0267d96e0c4251  Bots.log.2026-12-23_13-25-02
 d41d8cd98f00b204e9800998ecf8427e  Bots.log.2026-12-23_13-25-04
 29c4ecfdc395276d749e0b85afc1a7ea  Server.log
+
+Claim run (after the season number fix), under /home/accoleon/wowmidnight-runtime/evidence/i1378s/claim:
+
+b84fc0c04fee4e467f983d5d397e8d9e  20261223-073621-claim-1.png
+2e2b5dd077c5dab0f1ae70c86c4d12fd  20261223-074608-claim-selected.png
+824623ddfde4a06601babb4e28c17032  20261223-074618-claim-confirm.png
+ddadef83b8b19b4c3313e75abfd0899a  20261223-074634-claimed.png
+39b08ac3ad16de7c75d470f8d17196a0  20261223-074653-progress-after-claim.png
+a204294090bd89360a2d4051af23b2d0  20261223-074720-progress-credit.png
+d0fce165a3c368d385355268c874ed90  20261223-074739-sanctum1.png
+b7273b8cc797361625edea53829490e5  20261223-074815-sanctum2.png
+0d2a6fd301bed7dfcd1ff57c2c645bfe  20261223-080001-vault-claim-screen.png
+b7ecf687c0d734bc99ad6ad5e5f857c2  20261223-080004-vault-claim-confirm.png
+f9ec17b834b25e941ff3520105385310  20261223-080026-vault-after-claim.png
+8d2cdcd9412c9b2b8c68597bedb62daa  bots-events.sqlite.zst
+15f343b135e4ceb78ad7702b19c5dffe  Bots.log
+605a38b9424254d209044032349b8bad  Server.log
+0e9119fb044e465e9e93ece839764349  vault-claim-20261223T155812Z.wth.log
+48c60efe1d01af7d5f166af5f1e801b9  vault-claim-20261223T155944Z.wth.log

@@ -22,3 +22,46 @@ req=143 player=Weekpal ok=1
 {"results":[[3,"nil","nil"]]}
 req=145 player=Weekpal ok=1
 {"results":[[false,"WeeklyRewards/Blizzard_WeeklyRewards.lua:426: bad argument #1 to 'SetFormattedText' (string expected, got nil)",["nil","nil","nil"]]]}
+
+# After the season number fix: vault-claim.test, build ecc35afbaf35, exit 0
+INFO WTH reply req=20 player=Weekpal ok=1 json={"results":[{"f":false}]}
+= PASS results[0].f -> 'false' == false
+INFO WTH reply req=21 player=Weekpal ok=1 json={"results":[{"n":1}]}
+= PASS results[0].n -> '1' >= 1
+INFO WTH reply req=22 player=Weekpal ok=1 json={"results":[{"c":true,"s":true}]}
+= PASS results[0].s -> 'true' == true
+INFO WTH reply req=23 player=Weekpal ok=1 json={"results":[{"c":true}]}
+= PASS results[0].c -> 'true' == true
+INFO WTH reply req=24 player=Weekpal ok=1 json={"results":[{"n":3}]}
+= PASS results[0].n -> '3' == 3
+INFO WTH reply req=25 player=Weekpal ok=1 json={"results":[{"e":false}]}
+= PASS results[0].e -> 'false' == false
+INFO WTH reply req=26 player=Weekpal ok=1 json={"results":[{"i":239051,"l":292}]}
+= PASS results[0].l -> '292' == 292
+INFO WTH reply req=27 player=Weekpal ok=1 json={"results":[{"n":0}]}
+= PASS results[0].n -> '0' == 0
+INFO WTH reply req=28 player=Weekpal ok=1 json={"results":[{"o":false}]}
+= PASS results[0].o -> 'false' == false
+INFO WTH reply req=29 player=Weekpal ok=1 json={"results":[{"p":true}]}
+= PASS results[0].p -> 'true' == true
+INFO WTH reply req=30 player=Weekpal ok=1 json={"results":[{"o":false}]}
+= PASS results[0].o -> 'false' == false
+INFO WTH reply req=31 player=Weekpal ok=1 json={"results":[{"l":292}]}
+= PASS results[0].l -> '292' == 292
+INFO WTH reply req=32 player=Weekpal ok=1 json={"results":[{"h":false}]}
+= PASS results[0].h -> 'false' == false
+INFO WTH reply req=33 player=Weekpal ok=1 json={"results":[{"n":0}]}
+= PASS results[0].n -> '0' == 0
+INFO WTH reply req=34 player=Weekpal ok=1 json={"results":[{"s":true}]}
+= PASS results[0].s -> 'true' == true
+INFO WTH reply req=35 player=Weekpal ok=1 json={"results":[{"c":false}]}
+= PASS results[0].c -> 'false' == false
+INFO WTH reply req=36 player=Weekpal ok=1 json={"results":[{"e":false}]}
+= PASS results[0].e -> 'false' == false
+INFO WTH reply req=37 player=Weekpal ok=1 json={"results":[{"o":false}]}
+= PASS results[0].o -> 'false' == false
+
+INFO WeeklyRewards: generated 2 rewards for Weekpal from period 2973 (current period 2973, the current week included)
+INFO CMSG_CLAIM_WEEKLY_REWARD from Weekpal: threshold 137, result 3
+INFO WeeklyRewards: Weekpal claimed slot 137: item 239051 bonus lists [12833 13438 12699], item level 292 (generated for item level 292)
+INFO CMSG_CLAIM_WEEKLY_REWARD from Weekpal: threshold 137, result 0

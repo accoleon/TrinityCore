@@ -1,0 +1,14 @@
+# Two bots with goal prey, put at the vendors (build ecc35afbaf35): the walk to the Hunt Table and the hunt they accept
+Weekpri|2026-12-23 15:55:39|Prey.phase.end|8547.4|-4923.2|25.3|{"phase":"to_table","ms":3788,"next":"table","why":"arrived","quest":0,"hunt":0}
+Weekpri|2026-12-23 15:55:39|Travel.executor.trip_close|8547.4|-4923.2|25.3|{"trip_no":1,"outcome":"goal_ended","detail":"arrived","ms":3778,"hops_done":0,"hops":1,"replans":0}
+Weekmage|2026-12-23 15:55:39|Prey.phase.end|8547.1|-4923.8|25.5|{"phase":"to_table","ms":3280,"next":"table","why":"arrived","quest":0,"hunt":0}
+Weekpri|2026-12-23 15:55:41|Prey.table.accepted|8547.9|-4924.9|25.5|{"quest":91116,"zone":1,"est_s":160.90280151367188,"passed":""}
+Weekpri|2026-12-23 15:55:41|Prey.hunt.start|8547.9|-4924.9|25.5|{"quest":91116,"hunt":1,"resumed":false,"zone":1,"stage":1,"progress":0}
+Weekpri|2026-12-23 15:55:41|Prey.phase.end|8547.9|-4924.9|25.5|{"phase":"table","ms":2306,"next":"to_zone","why":"stage_hunting","quest":91116,"hunt":1}
+Weekmage|2026-12-23 15:55:42|Prey.table.accepted|8547.8|-4925.5|25.4|{"quest":91116,"zone":1,"est_s":160.89161682128906,"passed":""}
+Weekmage|2026-12-23 15:55:42|Prey.hunt.start|8547.8|-4925.5|25.4|{"quest":91116,"hunt":1,"resumed":false,"zone":1,"stage":1,"progress":0}
+Weekmage|2026-12-23 15:55:42|Prey.phase.end|8547.8|-4925.5|25.4|{"phase":"table","ms":2456,"next":"to_zone","why":"stage_hunting","quest":91116,"hunt":1}
+Weekpri|2026-12-23 15:57:28|Travel.executor.trip_close|5373.0|-5450.0|178.1|{"trip_no":2,"outcome":"arrived","detail":"","ms":106971,"hops_done":1,"hops":1,"replans":0}
+Weekpri|2026-12-23 15:57:28|Prey.phase.end|5373.0|-5450.0|178.1|{"phase":"to_zone","ms":107202,"next":"hunting","why":"arrived","quest":91116,"hunt":1}
+Weekmage|2026-12-23 15:57:29|Travel.executor.trip_close|5373.0|-5450.0|178.1|{"trip_no":1,"outcome":"arrived","detail":"","ms":106987,"hops_done":1,"hops":1,"replans":0}
+Weekmage|2026-12-23 15:57:29|Prey.phase.end|5373.0|-5450.0|178.1|{"phase":"to_zone","ms":107086,"next":"hunting","why":"arrived","quest":91116,"hunt":1}
