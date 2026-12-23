@@ -2636,6 +2636,15 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                         return;
                     }
                 }
+
+                // The talk line's NPC hands that item out by its spell click: the click is the row's interaction.
+                std::vector<uint32> const& clickSources = GetItemSpellClickCreatures(uint32(own->ObjectID));
+                if (std::find(clickSources.begin(), clickSources.end(), step.NpcId) != clickSources.end()
+                    && SpellClickStepCreature(bot, state, step, { step.NpcId }, "item_spell_click", /*walkToSpawn*/ false))
+                {
+                    state.BoundWaitStep = UINT32_MAX;
+                    return;
+                }
             }
 
         // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
