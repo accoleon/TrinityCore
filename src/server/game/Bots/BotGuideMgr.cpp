@@ -36,6 +36,9 @@
 #include <array>
 #include <string_view>
 #include <mutex>
+#include <iterator>
+#include <set>
+#include <map>
 #include "CharacterDatabase.h"
 #include "DB2Stores.h"
 #include "GridDefines.h"
@@ -104,6 +107,112 @@ uint32 OrderObjectivesBeforeTurnIns(std::vector<BotGuideStep>& steps)
         }
     }
     return moved;
+}
+
+/// True when killing one of \a entries advances \a objective: a MONSTER objective one of them is or gives kill credit
+/// for, or an ITEM objective whose item one of them drops.
+bool CreaturesCreditObjective(std::vector<uint32> const& entries, QuestObjective const& objective)
+{
+    if (objective.ObjectID <= 0)
+        return false;
+
+    std::vector<uint32> const* credited = nullptr;
+    if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+    {
+        if (std::ranges::find(entries, uint32(objective.ObjectID)) != entries.end())
+            return true;
+        credited = &BotQuestDetail::GetKillCreditCreatures(uint32(objective.ObjectID));
+    }
+    else if (objective.Type == QUEST_OBJECTIVE_ITEM)
+        credited = &BotQuestDetail::GetItemSourceCreatures(uint32(objective.ObjectID));
+    else
+        return false;
+
+    return std::ranges::any_of(entries, [credited](uint32 entry) { return std::ranges::find(*credited, entry) != credited->end(); });
+}
+
+/// A step's `complete` condition can name objective pairs no bound row of the step names. Appends to each bound group a
+/// copy of a kill row for every such pair the row's own creatures credit, so the group's loop works on it. A row one of
+/// whose alternatives is made only of named pairs needs none: the named rows can end the step. Returns the number of
+/// rows added.
+uint32 AddBoundKillRowsForCompletePairs(std::vector<BotGuideStep>& steps, std::unordered_set<uint32> const& areaTaskQuests)
+{
+    using Pair = std::pair<uint32, int32>;
+    uint32 added = 0;
+    for (size_t first = 0; first < steps.size(); )
+    {
+        if (!steps[first].Bound)
+        {
+            ++first;
+            continue;
+        }
+
+        size_t end = first + 1;
+        while (end < steps.size() && steps[end].Bound && steps[end].Order == steps[first].Order)
+            ++end;
+
+        std::set<Pair> named;
+        for (size_t i = first; i < end; ++i)
+            named.emplace(steps[i].QuestId, steps[i].ObjectiveIndex);
+
+        auto const isPair = [](BotGuideStepCondition const& c)
+        {
+            return c.KindId == BotGuideCondKind::ObjectiveRemaining && !c.Negate && c.HasArg1 && c.HasArg2
+                && c.Arg1 > 0 && c.Arg2 >= 1;
+        };
+
+        std::vector<BotGuideStep> rows;
+        for (size_t i = first; i < end; ++i)
+        {
+            BotGuideStep const& source = steps[i];
+            if ((source.Action != BotGuideAction::Kill && source.Action != BotGuideAction::Mob) || !source.QuestId)
+                continue;
+            std::vector<uint32> const entries = source.NpcEntries();
+            if (entries.empty())
+                continue;
+
+            std::map<uint32, bool> altNamed;
+            for (BotGuideStepCondition const& c : source.Conditions)
+                if (c.StepRole == BotGuideStepCondition::Role::Complete)
+                    altNamed.try_emplace(c.Alt, true).first->second &= isPair(c) && named.contains({ uint32(c.Arg1), c.Arg2 });
+            if (std::ranges::any_of(altNamed, [](auto const& alt) { return alt.second; }))
+                continue;
+
+            std::set<Pair> done;
+            for (BotGuideStepCondition const& c : source.Conditions)
+            {
+                if (c.StepRole != BotGuideStepCondition::Role::Complete || !isPair(c))
+                    continue;
+                Pair const pair(uint32(c.Arg1), c.Arg2);
+                if (named.contains(pair) || !done.insert(pair).second)
+                    continue;
+                QuestObjective const* objective = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(pair.first), pair.second);
+                if (!objective || !CreaturesCreditObjective(entries, *objective))
+                    continue;
+
+                BotGuideStep row = source;
+                row.QuestId = pair.first;
+                row.ObjectiveIndex = pair.second;
+                row.AreaQuest = areaTaskQuests.contains(pair.first);
+                row.ContentMinLevel = 0;
+                row.ContentMaxLevel = 0;
+                BotGuideMgr::ResolveStepContentLevels(row.QuestId, row.NpcId, row.ContentMinLevel, row.ContentMaxLevel);
+                // A scripted event is resolved for the source row's own objective.
+                row.EventTrigger = BotGuideEventTrigger::None;
+                row.EventTriggerId = 0;
+                row.EventHoldMs = 0;
+                row.EventHoldSrc.clear();
+                row.EventEnd = BotGuideEventEnd::None;
+                row.EventRef.clear();
+                rows.push_back(std::move(row));
+            }
+        }
+
+        steps.insert(steps.begin() + end, std::make_move_iterator(rows.begin()), std::make_move_iterator(rows.end()));
+        added += uint32(rows.size());
+        first = end + rows.size();
+    }
+    return added;
 }
 
 /// The class name the client uses for \a charClass, for a log line ("it is a
@@ -1341,6 +1450,9 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
         if (uint32 const moved = OrderObjectivesBeforeTurnIns(route.Steps))
             BotEvent("Guide", "route", "loaded").Str("result", "reordered").Str("guide", route.Key).Str("source", route.Source)
                 .UInt("rows", moved).Emit();
+        if (uint32 const added = AddBoundKillRowsForCompletePairs(route.Steps, _areaTaskQuests))
+            BotEvent("Guide", "route", "loaded").Str("result", "objective_rows_added").Str("guide", route.Key)
+                .Str("source", route.Source).UInt("rows", added).Emit();
 
         // The guide's own content band: the earliest and latest level its steps'
         // content is tuned for. Selection reads this (or the pre-built index with

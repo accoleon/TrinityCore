@@ -1,0 +1,15 @@
+# Two solo bots at the same guide step: Kaisa with one of the step's two quests complete, Berrit with both open.
+defaults
+  level 23
+  gear provision dps
+  at 1220 2230.8 5846.5 160.5
+  goal questing
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 122
+
+bot Kaisa human female hunter beastmastery
+  quest 42857 held
+  quest 42883 complete
+
+bot Berrit dwarf male paladin retribution
+  quest 42857 held
+  quest 42883 held

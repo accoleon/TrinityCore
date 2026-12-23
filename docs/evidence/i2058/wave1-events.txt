@@ -1,0 +1,19 @@
+# Slice i2058, one wave of valsharah.stage (Kaisa guid 95, Berrit guid 96). bots-events.sqlite rows: id|local time|guid|subsystem|feature|type|payload
+1342|11:43:27||Guide|route|loaded|{"result":"objective_rows_added","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","source":"zygor","rows":1}
+1501|11:43:52||Guide|route|loaded|{"result":"objective_rows_added","guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","source":"rxp","rows":5}
+1545|11:43:52|95|Guide|quest|staged|{"quest":42883,"verb":"complete","status":1}
+1602|11:43:52|95|Guide|step|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":190,"zygor_step":122,"action":"kill","quest_id":42883,"objective":1,"npc_id":109045,"npc_name":"Wildeyed Undergrell","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":1220,"step_x":2230.830078125,"step_y":5846.490234375,"alive_within_reach":[{"entry":109045,"alive":8}],"reach_yd":45,"phases":""}
+1608|11:43:52|95|Guide|step|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":191,"zygor_step":122,"action":"kill","quest_id":42857,"objective":1,"npc_id":109045,"npc_name":"Wildeyed Undergrell","gameobject_id":0,"item_id":0,"from_step":190,"step_map":1220,"step_x":2230.830078125,"step_y":5846.490234375,"alive_within_reach":[{"entry":109045,"alive":11}],"reach_yd":45,"phases":""}
+1609|11:43:52|95|Guide|interact|talk|{"step":191,"entry":109045,"guid":"Creature-0-1-1220-0-109045-0000000045","quest":42857,"result":"credits_nothing","kind":"not_an_objective","action":"kill"}
+1610|11:43:52|95|Guide|step|failed|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":191,"zygor_step":122,"action":"kill","quest_id":42857,"reason":"interaction_no_credit","detail":"'Wildeyed Undergrell' (entry 109045) is not an objective, starter or ender of quest 42857","framework_attempts":1,"then":"relog"}
+1826|11:45:25|96|Guide|interact|talk|{"step":190,"entry":109045,"guid":"Creature-0-1-1220-0-109045-0000000045","quest":42883,"result":"credited","kind":"interacting","total_from":0,"total_to":1}
+1841|11:45:27|96|Guide|quest|objective|{"step":191,"quest":42883,"objective":284863,"objective_type":0,"object":109045,"from":7,"to":8,"required":8}
+1842|11:45:27|96|Guide|quest|objectives_done|{"step":191,"quest":42883}
+1843|11:45:27|96|Guide|step|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":191,"zygor_step":122,"action":"kill","quest_id":42857,"objective":1,"npc_id":109045,"npc_name":"Wildeyed Undergrell","gameobject_id":0,"item_id":0,"from_step":190,"step_map":1220,"step_x":2230.830078125,"step_y":5846.490234375,"alive_within_reach":[{"entry":109045,"alive":11}],"reach_yd":45,"phases":""}
+1844|11:45:27|96|Guide|interact|talk|{"step":191,"entry":109045,"guid":"Creature-0-1-1220-0-109045-0000000045","quest":42857,"result":"credits_nothing","kind":"not_an_objective","action":"kill"}
+1845|11:45:27|96|Guide|step|failed|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":191,"zygor_step":122,"action":"kill","quest_id":42857,"reason":"interaction_no_credit","detail":"'Wildeyed Undergrell' (entry 109045) is not an objective, starter or ender of quest 42857","framework_attempts":1,"then":"relog"}
+
+# world.creature_template entry, unit_flags, unit_flags2, unit_flags3, faction (slice copy)
+entry	unit_flags	unit_flags2	unit_flags3	faction
+109045	33555200	2048	32	2634
+109714	0	0	0	2111
