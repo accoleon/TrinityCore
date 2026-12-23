@@ -34,6 +34,7 @@
 #include "PathGenerator.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "PreyRewards.h"
 #include "QuestDef.h"
 #include "Random.h"
 #include "TemporarySummon.h"
@@ -396,7 +397,7 @@ std::vector<HuntTarget const*> PreyHuntMgr::GetOffers() const
 
 bool PreyHuntMgr::CanAcceptHunt(Player const* player, uint32 questId) const
 {
-    if (!IsAtHuntTable(player) || GetActiveTarget(player))
+    if (!IsAtHuntTable(player) || GetActiveTarget(player) || !sPreyRewardMgr->CanStartHunt(player))
         return false;
 
     return std::ranges::any_of(GetOffers(), [questId](HuntTarget const* target) { return target->QuestId == questId; });

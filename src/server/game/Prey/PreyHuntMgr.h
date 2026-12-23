@@ -159,7 +159,7 @@ public:
     // False once the player closed the map or walked away; the validation aura is then gone
     bool UpdateHuntTable(Player* player, Creature const* table);
     std::vector<Prey::HuntTarget const*> GetOffers() const;
-    // Checked for every hunt quest taken from the adventure map: a limit on the number of hunts belongs here
+    // Checked for every hunt quest taken from the adventure map; false also once the weekly cap is reached
     bool CanAcceptHunt(Player const* player, uint32 questId) const;
     // What the client's CMSG_ADVENTURE_MAP_START_QUEST does; refused away from the table
     bool AcceptHunt(Player* player, uint32 questId);
