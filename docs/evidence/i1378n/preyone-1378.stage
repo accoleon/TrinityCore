@@ -1,0 +1,13 @@
+# Item 1378: the client character with the unlock chain done up to the turn-in of 93086.
+defaults
+  level 90
+  goal none
+
+bot Preyone human female paladin retribution
+  gear provision dps mythic
+  quests rewarded 90806 92926 92945 93043
+  quest 93086 complete
+  at 0 8556.5 -4923.7 44.8 2.16
+
+party Preyone
+  camera Preyone manual

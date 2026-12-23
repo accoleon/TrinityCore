@@ -1,0 +1,13 @@
+# Item 1378: the same quests on a level 80 character.
+defaults
+  level 80
+  goal none
+
+bot Preytwo human male paladin retribution
+  gear provision dps mythic
+  quests rewarded 90806 92926 92945 93043
+  quest 93086 complete
+  at 0 8556.5 -4923.7 44.8 2.16
+
+party Preytwo
+  camera Preytwo manual

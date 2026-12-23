@@ -1,0 +1,20 @@
+# Preyone (level 90) turns 93086 in through the client. J is INTERACTTARGET.
+wth-char Preyone
+expect 'eval WthRoleOverlay:Hide() C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
+expect 'eval function WE(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end if #C_GossipInfo.GetActiveQuests()>0 then C_GossipInfo.SelectActiveQuest(q) end return 1 end return {n=1}' 'results[0].n' == 1
+expect 'eval return {c=C_QuestLog.IsComplete(93086)}' 'results[0].c' == true
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WE(93086)}' 'results[0].n' == 1
+sleep 1
+shot unlock90-turnin
+expect 'eval local q=GetQuestID() CompleteQuest() return {q=q}' 'results[0].q' == 93086
+sleep 1
+shot unlock90-reward
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 4
+shot unlock90-after
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(93086)}' 'results[0].d' == true
+console .prey info Preyone
+assert-log 'Preyone unlocks the Hard and Nightmare hunts' >= 1
