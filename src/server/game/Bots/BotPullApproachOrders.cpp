@@ -3370,9 +3370,10 @@ void BotPullApproachOrders::Plan(BotInstanceController& controller, InstanceMap*
         }
         if (!tank || !tank->IsAlive() || run.Wipe || run.Ending || run.Pack.empty())
         {
-            // The puller's prelude ends a gather in progress (`BotPullChainOrders::End`) for the same reasons.
-            EndPlan(board, tank, run, now, !tank || !tank->IsAlive() ? "tank_dead" : run.Wipe ? "wipe" : run.Ending ? "ending" : "pack_gone",
-                OrderState::Cancelled, Reason::CasterDead, nullptr);
+            // The gather in progress ends here too: a dead puller's own update belongs to its recovery, and one raised at once would
+            // leave the gather open with no walk, its members waiting for the pack.
+            char const* const why = !tank || !tank->IsAlive() ? "tank_dead" : run.Wipe ? "wipe" : run.Ending ? "ending" : "pack_gone";
+            EndPlan(board, tank, run, now, why, OrderState::Cancelled, Reason::CasterDead, why);
             continue;
         }
         if (open && open->Bot != tank->GetGUID())
