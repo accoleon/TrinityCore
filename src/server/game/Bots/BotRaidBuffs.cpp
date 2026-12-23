@@ -21,6 +21,8 @@
 #include "Map.h"
 #include "Player.h"
 #include "StringFormat.h"
+#include <algorithm>
+#include <iterator>
 
 namespace BotRaidBuffs
 {
@@ -49,5 +51,25 @@ namespace BotRaidBuffs
                 names += Trinity::StringFormat("{}{}", names.empty() ? "" : "/", ALL[i].Name);
             }
         return missing;
+    }
+
+    bool MissingInReach(Group const* group, Player const* member)
+    {
+        return std::any_of(std::begin(ALL), std::end(ALL), [&](RaidBuff const& buff)
+        {
+            if (member->HasAura(buff.Aura))
+                return false;
+            float nearestYd = -1.0f;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const caster = reference.GetSource();
+                if (!caster || !caster->IsInWorld() || caster->GetMap() != member->GetMap() || !caster->IsAlive() || BotIds::IsRealPlayer(caster)
+                    || !caster->HasSpell(buff.Cast))
+                    continue;
+                float const yd = caster->GetExactDist(member);
+                nearestYd = nearestYd < 0.0f ? yd : std::min(nearestYd, yd);
+            }
+            return WorthWaiting(nearestYd);
+        });
     }
 }

@@ -26,6 +26,7 @@
 #include "BotChargePlan.h"
 #include "BotHazardMgr.h"
 #include "BotTankFacing.h"
+#include "BotWayRules.h"
 #include <memory>
 #include "PlayerAI.h"
 
@@ -528,6 +529,10 @@ private:
     float _stallX = 0.0f, _stallY = 0.0f, _stallZ = 0.0f;   ///< where the follower stood when the window began
     float _stallAnchorX = 0.0f, _stallAnchorY = 0.0f, _stallAnchorZ = 0.0f;   ///< the anchor at the last sample
     uint32 _stallStrandProbeMs = 0;   ///< when the stranded test (`UpdateFollowStall`) last asked the pathfinder
+    /// A member that nothing fights has no way to \a anchor, which waits far off out of combat, past the creatures nobody has pulled
+    /// (\a why: the walk that found none). True when it was put beside it: shut off for `BotWayRules::ShutClock::STRANDED_MS`.
+    bool ShutOffFrom(Player* anchor, uint32 now, char const* why);
+    BotWayRules::ShutClock _shutOff;
     bool _stallStranded = false;      ///< its answer: the follower's own walk does not reach near its goal
 
     void StartFollow(Unit* target, char const* why = "start");
@@ -880,6 +885,10 @@ public:
     /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:
     /// true with (\a x, \a y, \a z) moved to the leg's end, false when the straight line is as good.
     bool LegRoundGround(float& x, float& y, float& z) const;
+    /// What a walk to (\a x, \a y, \a z) in a dungeon does about the lasting ground its walked path meets next, in a fight or out of one:
+    /// `Round` moves (\a x, \a y, \a z) to the leg's end, `Hold` keeps the member at the rim, `Cross` goes straight through while the
+    /// escape lets it (`UpdateCombatHazardAvoidance`). Without it the escape and the walk lead the member out and in again every tick.
+    BotGroundWalk::GroundLeg WalkPastGround(float& x, float& y, float& z, char const* caller);
 private:
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
@@ -1468,6 +1477,20 @@ private:
     float _encounterMoveY = 0.0f;
     /// The generator the last order installed, the bot's position at the last logged order and that log's time.
     MovementGenerator const* _encounterMoveGen = nullptr;
+    /// The walk's last answer at lasting ground (`WalkPastGround`): kept while the member walks its leg to the same end.
+    struct GroundLegState
+    {
+        uint32 Ms = 0;                  // when the leg was chosen
+        float ToX = 0.0f, ToY = 0.0f;   // the walk's end
+        float X = 0.0f, Y = 0.0f, Z = 0.0f; // the leg's
+        uint32 HoldMs = 0;              // since when the walk waits at a rim
+        uint32 HoldSeenMs = 0;          // the last tick it did
+        uint32 CrossMs = 0;             // when the walk last began to cross
+        float CrossX = 0.0f, CrossY = 0.0f;
+        BotGroundWalk::GroundLeg Logged = BotGroundWalk::GroundLeg::Clear;
+        uint32 LogMs = 0;
+    };
+    GroundLegState _groundLeg;
     uint32 _hazardCrossLogMs = 0;     // the last `avoid hazard what=cross` line (one a second)
     uint32 _sweepLogMs = 0;           // the last `avoid hazard what=sweep` line (one a second, or when the place changes)
     uint8 _sweepLogPlace = 0xFF;

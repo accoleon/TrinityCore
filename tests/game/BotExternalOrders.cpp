@@ -196,6 +196,31 @@ TEST_CASE("External orders: the own defensive, the heal and the group cooldown g
     CHECK(covered(true) == 1);
 }
 
+TEST_CASE("External orders: a member the projection no longer kills gets none, however old the need", "[botexternal]")
+{
+    Fight fight;
+    Effect const saves{ Hurt, 40.0f, true, false };
+    Member hurt = Falling(Hurt, 0, -5.0f);
+    hurt.CrossMs = 0;
+    hurt.OwnAnswers = true;
+    // Its own defensive answers: the external waits.
+    REQUIRE(fight.Tick(With({ hurt }, { ReadyExternal(Sacrifice, 120000, { saves }) })).empty());
+    REQUIRE(fight.Needs.size() == 1);
+    // A second later it is out of danger; the need is still kept, and orders nothing.
+    Member safe = hurt;
+    safe.Deadly = safe.DeadlyAny = safe.OwnAnswers = false;
+    safe.ProjectedPct = 81.0f;
+    Snapshot later = With({ safe }, { ReadyExternal(Sacrifice, 120000, { saves }) });
+    later.NowMs = Now + 1000;
+    REQUIRE(fight.Tick(later).empty());
+    REQUIRE(fight.Needs.size() == 1);
+    // In danger again within that time it is served, the wait counted from the first sight.
+    hurt.OwnAnswers = false;
+    Snapshot again = With({ hurt }, { ReadyExternal(Sacrifice, 120000, { saves }) });
+    again.NowMs = Now + 1500;
+    REQUIRE(fight.Tick(again).size() == 1);
+}
+
 TEST_CASE("External orders: the external that answers, on a member that can take it, from a caster that lives", "[botexternal]")
 {
     Member low = Falling(Hurt, 2000, -40.0f);

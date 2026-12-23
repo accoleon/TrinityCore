@@ -235,6 +235,7 @@ public:
         /// The bounded between-pulls hold for the healers' `ready` (`HealersHold`): when it began, and the
         /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
         uint32 HealerHoldSinceMs = 0;
+        bool HealerHoldDrinks = false;  // it began for a healer whose mana does not last the next pull
         uint32 HealerHoldAskedMs = 0;   // the last tick that asked it (a gap ends the hold, `HoldLapsed`)
         uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
         /// The pull number the `Waiting:` held line was announced for, and whether its ready/pulling-anyway end was.

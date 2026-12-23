@@ -22,6 +22,7 @@
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotTankFacing.h"
+#include "BotShelterPlan.h"
 
 namespace
 {
@@ -937,7 +938,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         {
             _meleeChaseGenerator = nullptr;
             MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-            if (me->GetExactDist(sx, sy, sz) > 1.0f)
+            if (me->GetExactDist2d(sx, sy) > BotShelterPlan::ON_SPOT_YD)
             {
                 if ((active != POINT_MOTION_TYPE || !me->isMoving()) && MayMove(MoveOwner::Stand, "posture_stand"))
                     motion->MovePoint(0, sx, sy, sz, true);

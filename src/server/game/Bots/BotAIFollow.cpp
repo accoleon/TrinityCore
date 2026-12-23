@@ -567,7 +567,10 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         {
             // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
             float wx = anchor->GetPositionX(), wy = anchor->GetPositionY(), wz = anchor->GetPositionZ();
-            BotCarryOrders::WaypointRound(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), wx, wy, wz, "follow");
+            // Its answer where the creatures nobody has pulled shut the way is the member's own place.
+            if (BotCarryOrders::WaypointRound(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), wx, wy, wz, "follow")
+                && me->GetExactDist2d(wx, wy) <= BOT_STOP_ARRIVED_YD && ShutOffFrom(anchor, now, "way_shut"))
+                return;
             BotSteer::MoveTo(me, wx, wy, wz, "follow");
         }
         return;
@@ -976,8 +979,9 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     {
         _stop = FollowStop();
         _stop.LastMs = now ? now : 1;
-        if (MayMove(MoveOwner::Follow, "follow_stop_anchor"))
-            BotSteer::MoveTo(me, ax, ay, az, "follow_stop_anchor", nullptr, 0.5f, /*straightPath=*/true);
+        float wx = ax, wy = ay, wz = az;
+        if (WalkPastGround(wx, wy, wz, "follow_stop_anchor") != BotGroundWalk::GroundLeg::Hold && MayMove(MoveOwner::Follow, "follow_stop_anchor"))
+            BotSteer::MoveTo(me, wx, wy, wz, "follow_stop_anchor", nullptr, 0.5f, /*straightPath=*/true);
     }
     else if (me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
     {
@@ -1055,15 +1059,23 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
             return;
         }
     }
+    // A member on its way back to the tank from an errand goes round the packs not pulled yet, waypoint by waypoint, and every leg
+    // round the lasting ground on it. A member that waits at such ground's rim has not failed to walk.
+    float wx = _stop.X, wy = _stop.Y, wz = _stop.Z;
+    bool const round = BotCarryOrders::WaypointRound(me, _stop.X, _stop.Y, _stop.Z, wx, wy, wz, "follow_stop");
+    BotGroundWalk::GroundLeg const ground = WalkPastGround(wx, wy, wz, "follow_stop");
+    if (ground == BotGroundWalk::GroundLeg::Hold)
+    {
+        _stop.Issued = false;
+        return;
+    }
     _stop.Issued = true;
     _stop.IssueX = me->GetPositionX();
     _stop.IssueY = me->GetPositionY();
     if (!MayMove(MoveOwner::Follow, "follow_stop"))
         return;
     BotSteer::Issue issue;
-    // A member on its way back to the tank from an errand goes round the packs not pulled yet, waypoint by waypoint.
-    float wx = _stop.X, wy = _stop.Y, wz = _stop.Z;
-    if (BotCarryOrders::WaypointRound(me, _stop.X, _stop.Y, _stop.Z, wx, wy, wz, "follow_stop"))
+    if (round || ground == BotGroundWalk::GroundLeg::Round)
         BotSteer::MoveTo(me, wx, wy, wz, "follow_stop", &issue);
     else
         BotSteer::MoveTo(me, _stop.X, _stop.Y, _stop.Z, "follow_stop", &issue, 0.2f, /*straightPath=*/true);
@@ -1181,6 +1193,18 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     _stop.LastMs = now ? now : 1;
     _anchorTrail.clear();
     return true;
+}
+
+bool BotAI::ShutOffFrom(Player* anchor, uint32 now, char const* why)
+{
+    if (!anchor || !anchor->IsAlive() || anchor->GetMap() != me->GetMap() || anchor->IsInCombat() || me->IsInCombat()
+        || me->GetExactDist(anchor) <= BotSteer::STEER_HORIZON_YD)
+        return false;
+    if (!_shutOff.Note(now, me->GetPositionX(), me->GetPositionY()))
+        return false;
+    uint32 const heldMs = getMSTimeDiff(_shutOff.SinceMs, now);
+    _shutOff = BotWayRules::ShutClock();
+    return RegroupUnstick(anchor, heldMs, why);
 }
 
 bool BotAI::RegroupUnstick(Player* anchor, uint32 heldMs, char const* hold)

@@ -43,3 +43,12 @@ TEST_CASE("BotRaidBuffs: a need long after the last cast is a new one", "[bots][
     REQUIRE(book.Unchanged == 0);
     REQUIRE(RepeatWaitMs(book, 1) == 3000);
 }
+
+TEST_CASE("BotRaidBuffs: a member is waited for only while the caster of its buff stands in reach", "[bots][raidbuffs]")
+{
+    REQUIRE(WorthWaiting(0.0f));
+    REQUIRE(WorthWaiting(REACH_YD));
+    // The caster stands beside the tank a corridor away from the members that were reborn at the entrance, or nobody knows the spell.
+    REQUIRE_FALSE(WorthWaiting(330.0f));
+    REQUIRE_FALSE(WorthWaiting(-1.0f));
+}

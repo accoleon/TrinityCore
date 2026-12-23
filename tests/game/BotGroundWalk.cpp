@@ -234,3 +234,56 @@ TEST_CASE("A thrown melee dealer asks for a way back to its victim, not on to th
     CHECK(AskInFlight(true, true, false, false) == FlightAsk::Nothing);
     CHECK(AskInFlight(true, false, true, false) == FlightAsk::Nothing);
 }
+
+TEST_CASE("A walked path meets the first ground on it and leaves it behind", "[BotGroundWalk]")
+{
+    std::vector<Disk> const pool{ { 10.0f, 0.0f, 3.0f } };
+    // straight through the pool: met at its edge, left a clearance past the far one
+    PathMeets const straight = FirstGround({ { 0.0f, 0.0f }, { 30.0f, 0.0f } }, pool, 20.0f, 0.5f);
+    CHECK(straight.Meets);
+    CHECK(straight.MeetsYd == Catch::Approx(7.0f).margin(0.5f));
+    CHECK(straight.HasExit);
+    CHECK(straight.X >= 13.5f);
+    CHECK(straight.X <= 14.1f);
+    // a path that bends before the pool does not meet it, though its end lies behind it
+    CHECK_FALSE(FirstGround({ { 0.0f, 0.0f }, { 4.0f, 6.0f }, { 16.0f, 6.0f }, { 20.0f, 0.0f } }, pool, 30.0f, 0.5f).Meets);
+    // ground past the look-ahead is a later leg's
+    CHECK_FALSE(FirstGround({ { -20.0f, 0.0f }, { 30.0f, 0.0f } }, pool, 20.0f, 0.5f).Meets);
+    // an end inside the pool has no exit
+    PathMeets const covered = FirstGround({ { 0.0f, 0.0f }, { 10.0f, 1.0f } }, pool, 20.0f, 0.5f);
+    CHECK(covered.Meets);
+    CHECK_FALSE(covered.HasExit);
+    CHECK_FALSE(FirstGround({ { 0.0f, 0.0f } }, pool, 20.0f, 0.5f).Meets);
+}
+
+TEST_CASE("A walk at ground goes round it, waits at its rim or crosses it once", "[BotGroundWalk]")
+{
+    CHECK(AtGround(true, 0, 5000, true) == GroundLeg::Round);
+    CHECK(AtGround(true, 9000, 5000, true) == GroundLeg::Round);
+    CHECK(AtGround(false, 0, 5000, true) == GroundLeg::Hold);
+    CHECK(AtGround(false, 5000, 5000, true) == GroundLeg::Cross);
+    // an end inside the ground is waited for
+    CHECK(AtGround(false, 5000, 5000, false) == GroundLeg::Hold);
+}
+
+TEST_CASE("A walk led back into a pool it was turned out of goes round it leg by leg", "[BotGroundWalk]")
+{
+    // A pool beside the way to a far use point: the walker stands at its rim, the straight way on leads through it.
+    std::vector<Disk> const pool{ { 4322.5f, -5161.5f, 4.0f } };
+    std::vector<Disk> const rim{ { 4322.5f, -5161.5f, 5.0f } };
+    float x = 4327.5f, y = -5158.0f;
+    float const toX = 4260.7f, toY = -5219.5f;
+    PathMeets const meets = FirstGround({ { x, y }, { toX, toY } }, rim, 20.0f, 0.25f);
+    CHECK(meets.Meets);
+    CHECK(meets.HasExit);
+    for (int i = 0; i < 40 && std::hypot(meets.X - x, meets.Y - y) > 0.5f; ++i)
+    {
+        Step const leg = WalkRound(x, y, meets.X, meets.Y, pool, { 1.25f });
+        CHECK(InsideYards(x, y, leg.X, leg.Y, rim) == Catch::Approx(0.0f).margin(0.05f));
+        float const yd = std::hypot(leg.X - x, leg.Y - y);
+        float const go = std::min(yd, 1.5f);
+        x += (leg.X - x) / yd * go;
+        y += (leg.Y - y) / yd * go;
+    }
+    CHECK(std::hypot(meets.X - x, meets.Y - y) <= 0.5f);
+}

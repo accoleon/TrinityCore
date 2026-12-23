@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GROUND_WALK_H
 
 #include "Define.h"
+#include <utility>
 #include <vector>
 
 /// A walk that has to be made now (to a soak circle) through ground covered with lasting harmful areas: which point to walk to
@@ -63,6 +64,36 @@ namespace BotGroundWalk
     /// planned to a point on it out of every area.
     Step WalkRound(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
         Config const& config = {});
+
+    /// Where a walked path meets the areas.
+    struct PathMeets
+    {
+        bool Meets = false;             // the path enters an area within the look-ahead
+        bool HasExit = false;           // ... and leaves it again to (X, Y), out of every area by the clearance
+        float X = 0.0f;
+        float Y = 0.0f;
+        float MeetsYd = 0.0f;           // the yards of path before it
+    };
+
+    /// The first area the walked \a path (its corners, the walker first) enters within \a lookYd, and the first point behind it that lies
+    /// \a clearYd out of every area. A path that ends inside an area has no exit.
+    PathMeets FirstGround(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks, float lookYd, float clearYd);
+
+    /// What a walk does about lasting ground on its way.
+    enum class GroundLeg : uint8
+    {
+        Clear,      // nothing in the way: to its end
+        Round,      // to the leg's point, round the ground
+        Hold,       // no way round: it waits at the rim
+        Cross       // it has waited long enough: straight through, once
+    };
+
+    /// The choice at ground on the way: \a hasRound a leg round it, \a heldMs how long the walk has waited at a rim, \a holdMaxMs the
+    /// longest wait, \a crossable whether the ground ends within reach on the way.
+    constexpr GroundLeg AtGround(bool hasRound, uint32 heldMs, uint32 holdMaxMs, bool crossable)
+    {
+        return hasRound ? GroundLeg::Round : heldMs < holdMaxMs || !crossable ? GroundLeg::Hold : GroundLeg::Cross;
+    }
 
     /// What a member asks its movement abilities for while it moves.
     enum class FlightAsk : uint8

@@ -80,6 +80,8 @@ namespace BotRotationDetail
     int64 InterruptWindowMs(Unit* bot, uint8& rank, bool& scheduled);
     Spell* FindInterruptibleCast(Unit* victim, Unit* bot, int64 maxRemainingMs, int64& remainingMs);
     bool IsCastingInterruptible(Unit* victim, Unit* bot);
+    /// Whether \a bot ends its own cast before it kicks \a enemy, which has \a enemyLeftMs left (`BotCastTiming::KickWaits`).
+    bool KickWaitsForOwnCast(Player const* bot, Spell const* enemy, int64 enemyLeftMs);
     bool IsDirectHealingSpell(SpellInfo const* spellInfo);
 } // namespace BotRotationDetail
 

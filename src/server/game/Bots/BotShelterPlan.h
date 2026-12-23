@@ -38,6 +38,17 @@
 /// chosen).
 namespace BotShelterPlan
 {
+    /// A member this near the point it was given stands on it: the order that walks it there and the posture that holds it there read the same
+    /// distance, or one stops the walk the other goes on issuing.
+    constexpr float ON_SPOT_YD = 0.75f;
+    /// A member that fights nothing and is inside already, or waits outside the hazard, stops this near.
+    constexpr float NEAR_SPOT_YD = 2.0f;
+    /// Whether the walk to a shelter is over. \a there: inside the shelter, or at the place of its wait. \a yd: to the point it walks to.
+    constexpr bool Settled(bool fighting, bool there, bool hasLeg, float yd)
+    {
+        return fighting ? yd <= ON_SPOT_YD : there && !hasLeg && yd <= NEAR_SPOT_YD;
+    }
+
     constexpr float WALK_CLEARANCE_YD = 1.1f;
     constexpr float KEEP_CLEARANCE_YD = 1.75f;
     constexpr float SPOT_CLEARANCE_YD = BotHazard::COMBAT_SPOT_CLEARANCE;

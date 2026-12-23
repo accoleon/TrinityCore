@@ -286,6 +286,15 @@ bool BotWayOrders::Leads(Run const& run, ObjectGuid member)
     return led != run.Way.Members.end() && led->second.SinceMs != 0;
 }
 
+bool BotWayOrders::InPocket(Player* bot)
+{
+    BotRunRef const entry = RunFor(bot);
+    if (!entry)
+        return false;
+    auto const led = entry->Way.Members.find(bot->GetGUID());
+    return led != entry->Way.Members.end() && led->second.SinceMs && led->second.Holds && led->second.Pocket && !led->second.Errand;
+}
+
 bool BotWayOrders::Owns(Player* bot)
 {
     BotRunRef const entry = RunFor(bot);

@@ -217,6 +217,13 @@ namespace
 
 namespace BotRotationDetail
 {
+    bool KickWaitsForOwnCast(Player const* bot, Spell const* enemy, int64 enemyLeftMs)
+    {
+        Spell const* const own = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        return own && own->getState() == SPELL_STATE_PREPARING && own->GetCastTime() > 0 && !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
+            && BotCastTiming::KickWaits(own->GetTimer(), enemy->GetSpellInfo()->IsChanneled(), enemyLeftMs);
+    }
+
     // Whether \a bot can kick \a caster with \a remainingMs of the cast left: where it stands (in range with line of
     // sight), by stepping in (a melee damage dealer, caster within Bot.Timeline.KickStepInYards, arriving with
     // >= 350 ms left) or not. \a why is the verdict's reason.
@@ -1110,10 +1117,15 @@ bool BotRotationMgr::PressOrderedKick(Player* bot, Unit* caster, SpellInfo const
     uint8 rank = BOT_INTERRUPT_NO_RANK;
     bool scheduled = false;
     int64 remaining = 0;
-    if (!bot->GetSpellHistory()->IsReady(kick) || !FindInterruptibleCast(caster, bot, KickWindowFor(bot, caster, rank, scheduled), remaining))
+    if (!bot->GetSpellHistory()->IsReady(kick))
+        return false;
+    Spell const* const running = FindInterruptibleCast(caster, bot, KickWindowFor(bot, caster, rank, scheduled), remaining);
+    if (!running)
         return false;
     BotRotationDsl::Program const* const program = KickProgram(kick->Id);
     if (!program)
+        return false;
+    if (KickWaitsForOwnCast(bot, running, remaining))
         return false;
     if (bot->HasUnitState(UNIT_STATE_CASTING))
     {

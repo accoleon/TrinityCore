@@ -439,6 +439,9 @@ namespace BotExternalPlan
                 continue;
             if (lane.OpenOrderOn(need->Target, now, config.OutcomeMs))
                 continue;
+            // Kept open after it was last seen: nothing threatens the member now, and the time that passes is no reason to spend an external.
+            if (need->LastMs != now)
+                continue;
             need->Why = WaitsFor(snapshot, *member, *need, config);
             if (need->Why != Wait::None)
                 continue;

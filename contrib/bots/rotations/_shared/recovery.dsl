@@ -20,13 +20,14 @@ when not in_combat and resting and ready_for_combat and (has_aura(1231418) or ea
 # Neither re-fires while a food / drink aura holds (`not eating` / `not drinking`: any health-regen /
 # mana-regen aura, whichever rule or item put it up): a combined food-and-drink item covers both rules,
 # and a second item on top of it is wasted.
-when not in_combat and not is_moving and (resting or not movement_is_mounted) and self_hp_pct < 80 and not eating and enemies_within(15) == 0 -> use_item food
+# In a running keystone the timer goes on while anybody eats: with a living healer in reach its heals come first and nobody sits down for food.
+when not in_combat and not is_moving and (resting or not movement_is_mounted) and self_hp_pct < 80 and not eating and enemies_within(15) == 0 and not (keystone_running and any(party_members, alive and role == healer and distance <= 40)) -> use_item food
 when not in_combat and not is_moving and resting and self_mana_pct < 60 and not drinking and enemies_within(15) == 0 -> use_item drink
 # Inside an instance the run's own regroup holds the bot still between pulls and `resting` (a quest-run state) never
 # holds, so the drink rule also fires there: standing, nothing hostile within 15 yd, below 90 percent mana. The run
 # holds its next pull while a healer is under its `ready` line (BotDungeonMgr::HealerReadyHolds), so the drink fills
-# that wait.
-when not in_combat and not is_moving and is_in_instance and not movement_is_mounted and self_mana_pct < 90 and not drinking and enemies_within(15) == 0 -> use_item drink
+# that wait. In a running keystone a healer that lasts the next pull heals the party and itself before it sits down: sitting it casts nothing.
+when not in_combat and not is_moving and is_in_instance and not movement_is_mounted and self_mana_pct < 90 and not drinking and enemies_within(15) == 0 and not (keystone_running and self_mana_pct >= 50 and any(party_members, is_self and role == healer) and any(party_members, alive and distance <= 40 and hp_pct < 70)) -> use_item drink
 #
 # Recuperate 1231411 is granted to every class by skill line 2727 (never a character_spell row) and
 # heals 5 % per second for 10 s through aura 1231418 (user-verified on live, item 514). The line is
@@ -38,7 +39,8 @@ when not in_combat and not is_moving and is_in_instance and not movement_is_moun
 # ExcludeCasterAuraSpell) until the bot steps out of its 2 yd campfire area-trigger 38187; damage
 # drops the heal aura 1231418 but not it, so the rule waits it out instead of failing
 # CASTER_AURASTATE every tick (item 471 run 6).
-when not in_combat and not is_moving and (resting or not movement_is_mounted) and self_hp_pct < 80 and knows(1231411) and ready(1231411) and not has_aura(1231418) and not has_aura(1231411) -> cast 1231411 self
+# In a running keystone a healer with mana casts its heals instead while anybody in its reach is low: the channel holds them for 10 s.
+when not in_combat and not is_moving and (resting or not movement_is_mounted) and self_hp_pct < 80 and knows(1231411) and ready(1231411) and not has_aura(1231418) and not has_aura(1231411) and not (keystone_running and self_mana_pct >= 50 and any(party_members, is_self and role == healer) and any(party_members, alive and distance <= 40 and hp_pct < 70)) -> cast 1231411 self
 # In-combat emergency (user 2026-10-18 'HS<35, potion<25'): a healthstone first (no potion
 # cooldown), then the strongest heal potion; a mana potion at 20 % mana for a mana user (heal and
 # mana potions share one cooldown, so the engine's fall-through keeps them apart).

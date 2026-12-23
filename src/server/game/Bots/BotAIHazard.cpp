@@ -898,8 +898,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // crosses it once: when every hazard the bot stands in is a lasting ground area (not a line, an arc, a mover or an
     // impact still to land) and the straight way on to the walk's end leaves them all within BOT_HAZARD_CROSS_MAX_YD, the
     // walk goes on instead of an escape back the way it came, which the walk would undo on its next order.
-    if (!candidates.empty() && _encounterMoveGen && _encounterMoveMs && getMSTimeDiff(_encounterMoveMs, getMSTime()) < 3000
-        && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen
+    // A walk that has waited at the rim of ground with no way round it (`WalkPastGround`) crosses it the same way.
+    bool const encounterCross = _encounterMoveGen && _encounterMoveMs && getMSTimeDiff(_encounterMoveMs, getMSTime()) < 3000
+        && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen;
+    bool const walkCross = !encounterCross && _groundLeg.CrossMs && getMSTimeDiff(_groundLeg.CrossMs, getMSTime()) < 3000 && me->isMoving();
+    if (!candidates.empty() && (encounterCross || walkCross)
         && std::all_of(candidates.begin(), candidates.end(), [](BotHazard::Hazard const& hazard)
             { return hazard.Source && hazard.Source->ToAreaTrigger() && !hazard.Frontal && !hazard.Moving && hazard.HalfWidth <= 0.0f
                 && !hazard.LandsAtMs; }))
@@ -909,8 +912,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
             return std::any_of(query.Shapes.begin(), query.Shapes.end(), [px, py](BotHazard::EscapeShape const& shape)
                 { return !shape.Frontal && shape.HalfWidth <= 0.0f && std::hypot(px - shape.X, py - shape.Y) <= shape.Radius; });
         };
-        float const endX = _encounterMoveX;
-        float const endY = _encounterMoveY;
+        float const endX = encounterCross ? _encounterMoveX : _groundLeg.CrossX;
+        float const endY = encounterCross ? _encounterMoveY : _groundLeg.CrossY;
         float const walkYd = std::hypot(endX - me->GetPositionX(), endY - me->GetPositionY());
         if (walkYd > 1.0f && !inGround(endX, endY))
         {

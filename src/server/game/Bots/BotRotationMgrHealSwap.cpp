@@ -111,6 +111,28 @@ namespace
         return nullptr;
     }
 
+    /// Whether \a info does nothing for its target but restore health at once, to that target alone: a heal over time, an absorb, an aura it
+    /// leaves or a chain to others is worth its cast on a member at full health too, and so is Discipline's (its heals leave Atonement).
+    bool OnlyRestoresNow(Player const* bot, SpellInfo const* info)
+    {
+        static constexpr uint32 ATONEMENT = 81749;
+        static constexpr uint32 HOLY_SHOCK = 20473;
+        static constexpr uint32 RAID_MEMBERS = 10;
+        if (!info || bot->HasSpell(ATONEMENT))
+            return false;
+        // Holy Shock heals by its script. In a raid its rows take it on every charge, overheal included.
+        if (info->Id == HOLY_SHOCK)
+            return !bot->GetGroup() || bot->GetGroup()->GetMembersCount() < RAID_MEMBERS;
+        if (!IsDirectHealingSpell(info))
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.IsAura() || effect.IsTargetingArea() || effect.ChainTargets > 1)
+                return false;
+        }
+        return true;
+    }
+
 }
 
 bool BotRotationMgr::HealsForMore(Player const* bot, uint32 spellId, Unit const* member)
@@ -143,7 +165,12 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     // says so.
     float const band = float(healBandPct);
 
-    bool healthy = false, inFlight = false, outOfRange = false, interfered = false;
+    bool healthy = false, full = false, inFlight = false, outOfRange = false, interfered = false;
+    SpellInfo const* const healInfo = healSpellId ? sSpellMgr->GetSpellInfo(healSpellId, DIFFICULTY_NONE) : nullptr;
+    bool const needsRoom = OnlyRestoresNow(bot, healInfo);
+    int32 castMs = needsRoom ? int32(healInfo->CalcCastTime()) : 0;
+    if (castMs > 0)
+        bot->ModSpellCastTime(healInfo, castMs);
     float bestScore = -1.0f;
     float bestNowScore = -1.0f;
     HealPick bonus;
@@ -163,6 +190,11 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (projectedPct >= band && !hurtNow)
         {
             healthy = true;
+            return;
+        }
+        if (needsRoom && !BotHealProjectMath::HealLandsWithRoom(nowPct, projectedPct, uint32(std::max(castMs, 0)), sBotHealPredict->GetPredictMs()))
+        {
+            full = true;
             return;
         }
 
@@ -273,7 +305,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     }
 
     if (!pick.Target)
-        pick.Reason = healthy ? (group ? "nobody in the party is below its band" : "it is above its band")
+        pick.Reason = full ? "every member projected below its band stands at full health now" : healthy ? (group ? "nobody in the party is below its band" : "it is above its band")
             : inFlight ? (group ? "a heal is already in flight on every hurt member" : "a heal is already in flight on it")
             : outOfRange ? (group ? "every hurt member is out of range" : "it is out of line of sight")
             : interfered ? "a targeting-interference aura refuses the heal on every hurt member"

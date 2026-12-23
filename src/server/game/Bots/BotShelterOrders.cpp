@@ -60,7 +60,7 @@ namespace
     constexpr float OPEN_TOGETHER_YD = 40.0f;  // the party is together at the edge of an area nobody is in: in the healer's reach
     constexpr std::size_t LEAVE_SHELTERS = 3; // the shelters nearest a pack that are path-tested as the fight's shelter
     constexpr float INSIDE_MARGIN_YD = 1.0f; // a member this far inside the rim has arrived
-    constexpr float ON_SPOT_YD = 0.75f;     // or this near its spot
+    using BotShelterPlan::ON_SPOT_YD;       // or this near its spot
     constexpr uint32 ENTER_SLACK_MS = 1000; // a member waiting before a pack on the way to its shelter goes in this long before it must
 
     char const* PhaseName(BotShelterState::Phase phase)
@@ -1014,14 +1014,11 @@ bool BotShelterOrders::Execute(BotInstanceController& controller, Player* bot, R
             order->Shelter.WalkY = goalY;
         }
     }
-    if (fighting)
-    {
-        float sx = 0.0f, sy = 0.0f, sz = 0.0f;
-        if (isTank || !MemberSpot(bot, bot->GetVictim(), sx, sy, sz))
-            return false;
-    }
+    // A fighting member walks to the point its posture walks it to and stops where the posture stops it.
+    if (fighting && (isTank || !MemberSpot(bot, bot->GetVictim(), goalX, goalY, goalZ)))
+        return false;
 
-    if ((inside || spot->Wait) && !spot->HasLeg && spotYd <= 2.0f)
+    if (BotShelterPlan::Settled(fighting, inside || spot->Wait, spot->HasLeg, fighting ? bot->GetExactDist2d(goalX, goalY) : spotYd))
     {
         MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
         if (active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE || active == CHASE_MOTION_TYPE)

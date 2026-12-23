@@ -281,6 +281,9 @@ TEST_CASE("BotDungeonPrepRules: a healer that lasts the next pull does not hold 
     REQUIRE(HealerPullsOn(true, false, 70.0f, 80.0f));
     REQUIRE_FALSE(HealerPullsOn(true, false, 60.0f, 100.0f));
     REQUIRE_FALSE(HealerPullsOn(true, false, 92.0f, 79.0f));
+    // Held for its health alone it goes on as soon as that is back, its mana lasting as it did when the hold began.
+    REQUIRE_FALSE(HealerPullsOn(true, false, 89.0f, 67.0f));
+    REQUIRE(HealerPullsOn(true, false, 89.0f, 84.0f));
     // One that began to drink drinks to its `ready` line, and outside a keystone run that line decides alone.
     REQUIRE_FALSE(HealerPullsOn(true, true, 92.0f, 100.0f));
     REQUIRE_FALSE(HealerPullsOn(false, false, 92.0f, 100.0f));

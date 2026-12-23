@@ -1494,6 +1494,13 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
             return;
         float wx = walkTo.GetPositionX(), wy = walkTo.GetPositionY(), wz = walkTo.GetPositionZ();
         BotCarryOrders::WaypointRound(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), wx, wy, wz, "dungeon_gate_use");
+        // Lasting ground on the way is gone round, or waited for at its rim: the escape would lead the member out and the walk in again.
+        if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()); ai && ai->WalkPastGround(wx, wy, wz, "dungeon_gate_use") == BotGroundWalk::GroundLeg::Hold)
+        {
+            if (user->isMoving())
+                user->StopMoving();
+            return;
+        }
         BotSteer::MoveTo(user, wx, wy, wz, "dungeon_gate_use");
     }
     else if (outcome == BotTravelMgr::HopOutcome::Executed)

@@ -56,6 +56,32 @@ namespace BotWayRules
     {
         return patrol ? HOLD_PATROL_MS : pocket ? HOLD_POCKET_MS : HOLD_MAX_MS;
     }
+    /// How long a member far from its tank has had no way to it past the creatures nobody has pulled: they stand, and the party comes no nearer
+    /// before it is whole, so waiting longer changes nothing. A gap in the notes or a walk away from the place starts it again.
+    struct ShutClock
+    {
+        static constexpr uint32 GAP_MS = 5000;
+        static constexpr float MOVED_YD = 20.0f;
+        static constexpr uint32 STRANDED_MS = 12500;
+        uint32 SinceMs = 0;
+        uint32 SeenMs = 0;
+        float X = 0.0f, Y = 0.0f;
+
+        /// Noted at \a now where the member stands; true once it has been shut off for `STRANDED_MS`.
+        bool Note(uint32 now, float x, float y)
+        {
+            now = now ? now : 1;
+            if (!SinceMs || now - SeenMs > GAP_MS || std::hypot(x - X, y - Y) > MOVED_YD)
+            {
+                SinceMs = now;
+                X = x;
+                Y = y;
+            }
+            SeenMs = now;
+            return now - SinceMs >= STRANDED_MS;
+        }
+    };
+
     /// A place to stand is free of every patrol for this long.
     constexpr float STAND_FREE_SEC = 8.0f;
     /// A member that stepped back before a patrol goes on to a waypoint for this long only where no patrol comes in `STAND_FREE_SEC`: past it the

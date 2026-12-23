@@ -207,12 +207,12 @@ namespace BotDungeonPrepRules
     }
 
     /// Whether a healer below its `ready` line still lasts the next pull of a keystone run: no hold begins for it. A hold that has
-    /// begun for one that does not last goes on to the `ready` line.
+    /// begun for one that does not last goes on to the `ready` line; one begun for its health alone ends with it.
     constexpr double PULL_FIGHT_SEC = 120.0;
     constexpr float PULL_HEALER_HEALTH_PCT = 80.0f;
-    constexpr bool HealerPullsOn(bool keystone, bool holding, float manaPct, float healthPct)
+    constexpr bool HealerPullsOn(bool keystone, bool drinks, float manaPct, float healthPct)
     {
-        return keystone && !holding && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
+        return keystone && !drinks && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
     }
 
     /// Whether the healers begin a boss beside the last creatures of a fight: the least \a manaPct a healer needs for a boss's whole fight. Its

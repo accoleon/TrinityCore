@@ -38,6 +38,9 @@ public:
     static bool Owns(Player* bot);
     /// Whether the lane walks \a member of \a run now.
     static bool Leads(BotDungeonMgr::Run const& run, ObjectGuid member);
+    /// Whether the lane keeps \a bot standing in a pocket between creatures that stand: the search over the floor found no way out. False for
+    /// one sent to a gate's spawn by itself: its way is not to the tank.
+    static bool InPocket(Player* bot);
     /// The creature nobody has pulled that a straight move of \a bot (a leap, a charge) to (\a x, \a y, \a z) would wake, null
     /// for none, for the puller and outside a keystone run.
     static Creature* Wakes(Player* bot, float x, float y, float z);

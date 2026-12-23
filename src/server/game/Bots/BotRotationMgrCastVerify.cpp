@@ -379,9 +379,60 @@ void BotRotationMgr::NoteDamageDealt(Unit* attacker, Unit const* victim, uint32 
     std::lock_guard<std::mutex> lock(_recentDamageMutex);
     if (_recentDamage.size() >= 4096)
         std::erase_if(_recentDamage, [now](auto const& entry) { return getMSTimeDiff(entry.second.AtMs, now) > 10 * RECENT_DAMAGE_HALF_LIFE_MS; });
+    if (_lossOf.size() >= 4096)
+        std::erase_if(_lossOf, [now](auto const& entry) { return getMSTimeDiff(entry.second.AtMs, now) > 10 * BotCastTiming::LOSS_HALF_LIFE_MS; });
+    _lossOf[victim->GetGUID()].Note(double(amount), now);
     RecentDamageSum& sum = _recentDamage[player->GetGUID()];
     sum.Amount = DecayRecentDamage(sum.Amount, sum.AtMs, now) + double(amount);
     sum.AtMs = now;
+}
+
+bool BotRotationMgr::DiesBeforeCast(Unit const* creature, uint32 landsMs) const
+{
+    std::lock_guard<std::mutex> lock(_recentDamageMutex);
+    auto const it = _lossOf.find(creature->GetGUID());
+    return it != _lossOf.end() && BotCastTiming::DiesBefore(double(creature->GetHealth()), it->second.PerSec(getMSTime()), landsMs);
+}
+
+Unit* BotRotationMgr::OutlivesCast(Player* bot, Unit* target, SpellInfo const* info) const
+{
+    if (!target->IsCreature() || info->IsChanneled())
+        return nullptr;
+    // A spell that leaves its own periodic damage on its target was chosen for that target.
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH))
+            return nullptr;
+    int32 castMs = int32(info->CalcCastTime());
+    if (castMs > 0)
+        bot->ModSpellCastTime(info, castMs);
+    if (castMs <= 0)
+        return nullptr;
+    auto const landsMs = [&](Unit const* unit)
+    {
+        return uint32(castMs) + (info->Speed > 0.0f ? uint32(bot->GetDistance(unit) / info->Speed * 1000.0f) : 0u);
+    };
+    if (!DiesBeforeCast(target, landsMs(target)))
+        return nullptr;
+    // The one nearest to it, in the reach of the same area spells.
+    Unit* best = nullptr;
+    float bestYd = 0.0f;
+    float const range = info->GetMaxRange(false, bot);
+    for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
+    {
+        Creature* const other = reference->GetOther(bot)->ToCreature();
+        if (!other || other == target || !other->IsAlive() || other->IsControlledByPlayer() || !bot->IsValidAttackTarget(other)
+            || other->HasBreakableByDamageCrowdControlAura() || other->IsImmunedToDamage(bot, info)
+            || !bot->IsWithinCombatRange(other, range) || !other->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+            || DiesBeforeCast(other, landsMs(other)))
+            continue;
+        float const yd = other->GetExactDist2d(target);
+        if (!best || yd < bestYd)
+        {
+            best = other;
+            bestYd = yd;
+        }
+    }
+    return best;
 }
 
 double BotRotationMgr::RecentDamage(ObjectGuid player) const

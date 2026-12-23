@@ -1091,6 +1091,114 @@ bool BotAI::LegRoundGround(float& x, float& y, float& z) const
     return true;
 }
 
+BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller)
+{
+    using BotGroundWalk::GroundLeg;
+    constexpr float LookYd = 20.0f;             // ground farther along the path is met on a later leg
+    constexpr float LegReachedYd = 1.0f;
+    constexpr uint32 LegKeepMs = 3000;
+    constexpr uint32 HoldMaxMs = 5000;
+    constexpr uint32 HoldGapMs = 1000;          // a walk that did not ask for this long waits anew
+    constexpr float CrossMaxYd = 20.0f;
+    constexpr float DetourShare = 1.5f;         // a leg whose own path is this much longer than its line leads round a wall
+    constexpr uint32 LogMs = 2000;
+    if (!me->GetMap()->IsDungeon())
+        return GroundLeg::Clear;
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    float const mx = me->GetPositionX(), my = me->GetPositionY();
+    std::erase_if(ground, [&](BotGroundWalk::Disk const& disk) { return std::hypot(disk.X - mx, disk.Y - my) > disk.Radius + LookYd; });
+    if (ground.empty())
+        return GroundLeg::Clear;
+    // The escape starts this far off an area's edge.
+    std::vector<BotGroundWalk::Disk> rim = ground;
+    for (BotGroundWalk::Disk& disk : rim)
+        disk.Radius += BotHazard::COMBAT_TRIGGER_MARGIN;
+
+    uint32 const now = getMSTime();
+    float const toX = x, toY = y;
+    if (_groundLeg.Ms && getMSTimeDiff(_groundLeg.Ms, now) < LegKeepMs && std::hypot(_groundLeg.ToX - toX, _groundLeg.ToY - toY) <= 1.0f
+        && std::hypot(_groundLeg.X - mx, _groundLeg.Y - my) > LegReachedYd
+        && BotGroundWalk::InsideYards(mx, my, _groundLeg.X, _groundLeg.Y, rim) <= 0.0f)
+    {
+        x = _groundLeg.X;
+        y = _groundLeg.Y;
+        z = _groundLeg.Z;
+        return GroundLeg::Round;
+    }
+    _groundLeg.Ms = 0;
+
+    PathGenerator path(me);
+    if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & PATHFIND_NOPATH))
+        return GroundLeg::Clear;
+    std::vector<std::pair<float, float>> points;
+    points.reserve(path.GetPath().size() + 1);
+    points.emplace_back(mx, my);
+    for (G3D::Vector3 const& point : path.GetPath())
+        points.emplace_back(point.x, point.y);
+    BotGroundWalk::PathMeets const meets = BotGroundWalk::FirstGround(points, rim, LookYd, BotHazard::CLOSE_RELEASE_MARGIN - BotHazard::COMBAT_TRIGGER_MARGIN);
+    if (!meets.Meets)
+        return GroundLeg::Clear;
+
+    bool hasRound = false;
+    BotGroundWalk::Step leg;
+    if (meets.HasExit)
+    {
+        leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, ground, { BotHazard::CLOSE_RELEASE_MARGIN });
+        float const legYd = std::hypot(leg.X - mx, leg.Y - my);
+        // The start may lie within the wider margin: the leg itself keeps out of the escape's.
+        if (legYd >= 1.0f && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) <= 0.0f)
+        {
+            float legZ = me->GetPositionZ();
+            me->UpdateAllowedPositionZ(leg.X, leg.Y, legZ);
+            PathGenerator own(me);
+            if (std::fabs(legZ - me->GetPositionZ()) <= std::max(3.0f, legYd * 0.5f) && own.CalculatePath(leg.X, leg.Y, legZ, false)
+                && !(own.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT))
+                && own.GetPathLength() <= legYd * DetourShare + 1.0f)
+            {
+                hasRound = true;
+                x = leg.X;
+                y = leg.Y;
+                z = legZ;
+            }
+        }
+    }
+    if (hasRound)
+    {
+        _groundLeg.Ms = now ? now : 1;
+        _groundLeg.ToX = toX;
+        _groundLeg.ToY = toY;
+        _groundLeg.X = x;
+        _groundLeg.Y = y;
+        _groundLeg.Z = z;
+        _groundLeg.HoldMs = 0;
+    }
+    else
+    {
+        if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > HoldGapMs)
+            _groundLeg.HoldMs = now ? now : 1;
+        _groundLeg.HoldSeenMs = now;
+    }
+    float const exitYd = meets.HasExit ? std::hypot(meets.X - mx, meets.Y - my) : -1.0f;
+    GroundLeg const answer = BotGroundWalk::AtGround(hasRound, _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0, HoldMaxMs,
+        meets.HasExit && exitYd <= CrossMaxYd);
+    if (answer == GroundLeg::Cross)
+    {
+        _groundLeg.CrossMs = now ? now : 1;
+        _groundLeg.CrossX = meets.X;
+        _groundLeg.CrossY = meets.Y;
+    }
+    if (_groundLeg.Logged != answer || !_groundLeg.LogMs || getMSTimeDiff(_groundLeg.LogMs, now) >= LogMs)
+    {
+        _groundLeg.Logged = answer;
+        _groundLeg.LogMs = now ? now : 1;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", answer == GroundLeg::Round ? "walk_round" : answer == GroundLeg::Hold ? "walk_hold" : "walk_cross")
+            .Str("caller", caller).UInt("areas", uint32(ground.size())).Real("meets_yd", meets.MeetsYd).Real("exit_yd", exitYd)
+            .Real("way_yd", hasRound ? leg.WayYd : -1.0f).UInt("held_ms", _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0)
+            .Real("end_x", toX).Real("end_y", toY).Real("leg_x", x).Real("leg_y", y).Emit();
+    }
+    return answer;
+}
+
 bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
 {
     if (!me->GetMap()->IsDungeon())

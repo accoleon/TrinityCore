@@ -516,6 +516,8 @@ void BotAI::UpdateInstanceParty()
     _wayHolds = BotWayOrders::Owns(me);
     if (mechanic(MoveOwner::Way, "BotWayOrders", _wayHolds))
     {
+        if (BotWayOrders::InPocket(me) && ShutOffFrom(anchor, getMSTime(), "way_pocket"))
+            return;
         strikePassing();
         return;
     }

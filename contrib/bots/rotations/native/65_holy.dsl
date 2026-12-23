@@ -97,9 +97,10 @@ when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not 
 # leveling paladin play the rows they have.
 # Item 1033: pre-Holy Shock: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 # In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+# The member misses health now: a heal at full health restores nothing, however soon the hit comes.
 # A Lightsmith in a dungeon party has no such row: a tank in a gathered pack always has a loss coming, and the logged player answers it with Flash of Light
 # and Word of Glory (18.6 and 18.0 casts a minute with the lowest member below 50 percent, Holy Shock 2.1).
-when knows(20473) and ready(20473) and group_members < 10 and not knows(432459) -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15)
+when knows(20473) and ready(20473) and group_members < 10 and not knows(432459) -> cast 20473 first(party_members, hp_pct <= 90 and projected_loss_pct(lead_heal) >= 15)
 when knows(20473) and ready(20473) and group_members >= 10 -> cast 20473 first(party_members, incoming_pct(lead_heal) >= 15)
 # Raid (10+ members) Holy Power spending, from the Method and Icy Veins Holy Paladin guides: the single-target spender
 # (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (Lightsmith: 4+ below
@@ -177,6 +178,8 @@ when knows(19750) and ready(19750) and has_aura(54149) and target_projected_hp_p
 when knows(20473) and ready(20473) and target_projected_hp_pct < 90 -> cast 20473 party_member
 # Flash of Light: the emergency heal.
 when knows(19750) and ready(19750) and target_projected_hp_pct < 50 -> cast 19750 party_member
+# Between the pulls of a dungeon nothing else restores the party while it waits: Flash of Light brings each member up before the next one.
+when is_in_instance and not in_combat and group_members < 10 and knows(19750) and ready(19750) and self_mana_pct >= 50 and target_projected_hp_pct < 85 -> cast 19750 party_member
 # The Holy Power spenders at 3+ (raid: the band above; Lightsmith's Word of Glory only below 60 percent, else Shield of the Righteous).
 when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 80 and distance <= 40) >= 4 -> cast 85222
 when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
@@ -232,6 +235,10 @@ when knows(415091) and ready(415091) and victim and in_combat and victim_distanc
 when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 53600 victim
 # Consecration by hand only before Righteous Judgment is known.
 when knows(26573) and not knows(414113) and ready(26573) and in_combat and enemies_within(8) >= 1 and not own_aura_up(26573) -> cast 26573
+# The filler for the topped-off window with the set's four pieces (1296657): Holy Light on the tank gives 1 Holy Power as Flash of Light does and
+# two charges of Infusion of Light, each a Holy Power more from the next Judgment. Before the
+# Flash of Light filler, which gives the Holy Power alone.
+when group_members < 10 and knows(82326) and ready(82326) and in_combat and group_tank and has_aura(1296657) and not has_aura(54149) and self_mana_pct >= 60 and power(9) < 5 -> cast 82326 group_tank
 # Item 1170: the filler for the topped-off window (no member in a heal band, Holy Shock and Judgment recharging, Holy Power
 # below 3). Flash of Light (0.6 percent mana) on the tank grants 1 Holy Power through Tower of Radiance 231642 (energize
 # 88852 on every Flash of Light and Holy Light cast), which feeds the Shield of the Righteous row (mana back: item 1129).

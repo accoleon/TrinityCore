@@ -331,6 +331,9 @@ namespace
         Spell* const cast = FindInterruptibleCast(victim, bot, KickWindowFor(bot, victim, rank, scheduled), remaining);
         if (!cast || (victim != sBotRotationMgr->AssignedKickCaster(bot) && !IsCastingInterruptible(victim, bot)))
             return false;
+        // Its own cast ends first and the kick still stops the enemy's.
+        if (BotRotationDetail::KickWaitsForOwnCast(bot, cast, remaining))
+            return false;
         // The rotation walk last: it is the costly test, and most casting ticks have no kickable victim cast.
         if (!sBotRotationMgr->InterruptKickReady(bot))
             return false;

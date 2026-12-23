@@ -147,6 +147,24 @@ TEST_CASE("A heal that is larger on some members goes to one of them while nobod
     CHECK_FALSE(TakesBonusMember(HealUrgency(60.0f, 45.0f, 0.0f), 60.0f, 45.0f, HealUrgency(60.0f, 55.0f, 0.0f)));
 }
 
+TEST_CASE("A heal that only restores health is cast on missing health", "[BotHealProjectMath]")
+{
+    // an instant heal at full health restores nothing, however much the member is projected to lose
+    CHECK_FALSE(HealLandsWithRoom(100.0f, 40.0f, 0, 2500));
+    CHECK_FALSE(HealLandsWithRoom(98.0f, 0.0f, 1500, 2500));
+    // nearly full and not in danger: no; in danger: yes
+    CHECK_FALSE(HealLandsWithRoom(95.0f, 70.0f, 0, 2500));
+    CHECK(HealLandsWithRoom(95.0f, 45.0f, 0, 2500));
+    CHECK(HealLandsWithRoom(90.0f, 85.0f, 0, 2500));
+    CHECK(HealLandsWithRoom(60.0f, 80.0f, 0, 2500));
+    // a cast lands on the health lost by then: 95 less 0.8 of the 25 points
+    CHECK(HealLandsWithRoom(95.0f, 70.0f, 2000, 2500));
+    CHECK_FALSE(HealLandsWithRoom(97.0f, 92.0f, 2000, 2500));
+    // health that rises meanwhile does not count against the heal, a look-ahead of nothing reads the health now
+    CHECK_FALSE(HealLandsWithRoom(95.0f, 100.0f, 2000, 2500));
+    CHECK_FALSE(HealLandsWithRoom(95.0f, 70.0f, 2000, 0));
+}
+
 TEST_CASE("A hit at random members kills the member it takes whole", "[BotHealProjectMath]")
 {
     CHECK(NextHitKills(43.0f, 60.0f));

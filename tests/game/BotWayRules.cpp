@@ -212,6 +212,22 @@ TEST_CASE("Way: a member stands longer before a patrol and in a closed pocket th
     CHECK(HOLD_PATROL_MS < WALKED_MAX_MS);
 }
 
+TEST_CASE("Way: a member shut off from its tank is stranded after a while, whichever walk finds no way", "[botway]")
+{
+    using namespace BotWayRules;
+    ShutClock clock;
+    // Reborn at the entrance: the lane's pocket first, then the follow's walk round, both on one clock.
+    CHECK_FALSE(clock.Note(1000, 0.0f, 0.0f));
+    CHECK_FALSE(clock.Note(5000, 0.0f, 0.0f));
+    CHECK_FALSE(clock.Note(9500, 3.0f, 0.0f));
+    CHECK(clock.Note(1000 + ShutClock::STRANDED_MS, 3.0f, 0.0f));
+    // A way was found in between, or the member walked on: a new wait.
+    CHECK_FALSE(clock.Note(1000 + ShutClock::STRANDED_MS + ShutClock::GAP_MS + 1, 3.0f, 0.0f));
+    CHECK_FALSE(clock.Note(20000, 40.0f, 0.0f));
+    CHECK(clock.SinceMs == 20000);
+    CHECK(ShutClock::STRANDED_MS < HOLD_POCKET_MS);
+}
+
 TEST_CASE("Way: the search over the floor tests its long legs in parts", "[botway]")
 {
     using namespace BotPullApproach;

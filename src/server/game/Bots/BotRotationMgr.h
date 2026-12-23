@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_H
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
+#include "BotCastTiming.h"
 #include "BotEnrageRules.h"
 #include "BotGatherCasts.h"
 #include "BotInstanceController.h"
@@ -505,6 +506,11 @@ public:
     void NoteDamageDealt(Unit* attacker, Unit const* victim, uint32 amount);
     /// The player's recent damage (`NoteDamageDealt`) decayed to now; 0 for a player with none.
     double RecentDamage(ObjectGuid player) const;
+    /// Whether \a creature dies at the health it loses now before a cast begun now lands on it in \a landsMs (`BotCastTiming`).
+    bool DiesBeforeCast(Unit const* creature, uint32 landsMs) const;
+    /// The creature \a bot casts \a info at in the place of \a target, which dies before the cast lands: the one nearest to it that fights the
+    /// bot, stands in reach and in sight and lives longer. Null when \a target lives, the spell is instant or no other is there.
+    Unit* OutlivesCast(Player* bot, Unit* target, SpellInfo const* info) const;
     static constexpr uint32 RECENT_DAMAGE_HALF_LIFE_MS = 15000;
 
     /// Load (or derive) the persisted rotation override for a bot. Called from
@@ -1247,6 +1253,7 @@ private:
     /// other members of its group (`top_damage_ally`).
     mutable std::mutex _recentDamageMutex;
     struct RecentDamageSum { double Amount = 0.0; uint32 AtMs = 0; };
+    std::unordered_map<ObjectGuid, BotCastTiming::Loss> _lossOf;    // keyed by the struck creature, stale entries expire by time; bot-state: lock _recentDamageMutex
     std::unordered_map<ObjectGuid, RecentDamageSum> _recentDamage;   // keyed by the damaging grouped player, stale entries expire by time; bot-state: lock _recentDamageMutex
 
     /// The ticking bot's own state (its `BotAI`'s `BotRotationState`), or null when \a bot is
@@ -1475,6 +1482,8 @@ private:
     /// (`BotHealProjectMath::HealUrgency`: the projected missing health, a share of what is missing now, and a few points for the tank, a
     /// real player and the healer); ties keep the first member the group walk reached. The bot itself is a party member like any other.
     /// A \a healSpellId that heals some members for more (`HealsForMore`) prefers them while nobody else is in danger (`BotHealProjectMath::TakesBonusMember`).
+    /// A \a healSpellId that only restores health at once skips a member it finds no missing health on when it lands
+    /// (`BotHealProjectMath::HealLandsWithRoom`): the projection ranks the hurt, it does not call for a heal at full health.
     HealPick ResolvePartyHealTarget(Player* bot, uint8 healBandPct, uint32 healSpellId = 0) const;
     /// Whether a talent of \a bot makes its heal \a spellId larger on \a member: Moment of Compassion 387786, Flash of Light on a bearer of the
     /// paladin's beacons.

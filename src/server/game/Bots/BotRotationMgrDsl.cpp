@@ -761,6 +761,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         if (castTarget->IsPlayer() && TargetBars(castInfo, castTarget))
             continue;
+        // A cast at the victim that dies before it lands is begun at the creature beside it that lives longer.
+        Unit* dying = nullptr;
+        if (action.Kind == BotRotationDsl::ActionKind::Cast && castTarget != bot && castTarget == bot->GetVictim())
+            if (Unit* const other = OutlivesCast(bot, castTarget, castInfo))
+                dying = std::exchange(castTarget, other);
         BotPerf::Scope gatesScope(BotPerf::Id::RotationCastGates);
 
         // A charge or leap is not started while one is already moving the bot (see
@@ -1405,6 +1410,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .UInt("victim_entry", victimNow && victimNow->ToCreature() ? victimNow->GetEntry() : 0).Emit();
             }
         }
+        if (result == SPELL_CAST_OK && dying)
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "outlives").UInt("spell", castId)
+                .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).Str("dies", dying->GetName())
+                .UInt("dies_guid", dying->GetGUID().GetCounter()).Real("dies_hp_pct", dying->GetHealthPct()).UInt("line", rule.Line).Emit();
         // A cast started while the bot walks: what its walk is spent on.
         if (result == SPELL_CAST_OK && bot->isMoving() && bot->IsInCombat())
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "moving_cast").UInt("spell", castId)

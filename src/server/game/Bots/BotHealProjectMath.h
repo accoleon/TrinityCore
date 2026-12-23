@@ -199,6 +199,24 @@ namespace BotHealProjectMath
         return std::min(projectedPct, nowPct) >= HEAL_DANGER_PCT && urgency - bonusUrgency <= HEAL_BONUS_POINTS;
     }
 
+    /// A member at this health or above takes no single heal now, whatever is projected: what lands on it is lost.
+    constexpr float HEAL_FULL_PCT = 98.0f;
+    /// A single heal lands with room on a member at or below this health; between it and full only a member in danger gets one.
+    constexpr float HEAL_ROOM_PCT = 90.0f;
+
+    /// Whether a heal of \a castMs begun now finds missing health when it lands: the member's health now, \a nowPct, less the part of its
+    /// projected loss (\a projectedPct, \a lookAheadMs ahead) that falls within the cast. Health cannot be stored: the projection says whom to
+    /// heal first, not that an instant heal at full health is worth its global cooldown.
+    inline bool HealLandsWithRoom(float nowPct, float projectedPct, uint32 castMs, uint32 lookAheadMs)
+    {
+        if (nowPct >= HEAL_FULL_PCT)
+            return false;
+        if (projectedPct < HEAL_DANGER_PCT)
+            return true;
+        float const part = lookAheadMs ? std::min(1.0f, float(castMs) / float(lookAheadMs)) : 0.0f;
+        return nowPct - std::max(0.0f, nowPct - projectedPct) * part <= HEAL_ROOM_PCT;
+    }
+
     /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.
     inline bool NextHitKills(float nowPct, float hitPct)
     {

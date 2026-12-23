@@ -189,6 +189,49 @@ namespace BotGroundWalk
         return step;
     }
 
+    PathMeets FirstGround(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks, float lookYd, float clearYd)
+    {
+        constexpr float StepYd = 0.5f;
+        PathMeets meets;
+        auto const inside = [&disks](float x, float y, float clear)
+        {
+            return std::any_of(disks.begin(), disks.end(), [&](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius + clear; });
+        };
+        float walked = 0.0f;
+        for (std::size_t i = 1; i < path.size(); ++i)
+        {
+            float const dx = path[i].first - path[i - 1].first;
+            float const dy = path[i].second - path[i - 1].second;
+            float const length = std::hypot(dx, dy);
+            int32 const steps = std::max(1, int32(std::ceil(length / StepYd)));
+            for (int32 step = i == 1 ? 0 : 1; step <= steps; ++step)
+            {
+                float const part = float(step) / float(steps);
+                float const x = path[i - 1].first + dx * part;
+                float const y = path[i - 1].second + dy * part;
+                if (!meets.Meets)
+                {
+                    if (walked + length * part > lookYd)
+                        return meets;
+                    if (inside(x, y, 0.0f))
+                    {
+                        meets.Meets = true;
+                        meets.MeetsYd = walked + length * part;
+                    }
+                }
+                else if (!inside(x, y, clearYd))
+                {
+                    meets.HasExit = true;
+                    meets.X = x;
+                    meets.Y = y;
+                    return meets;
+                }
+            }
+            walked += length;
+        }
+        return meets;
+    }
+
     float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config)
     {
         float const yd = std::hypot(x - knock.X, y - knock.Y);

@@ -1378,7 +1378,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
                 dry.push_back(member);
                 continue;
             }
-            if (BotDungeonPrepRules::HealerPullsOn(run.PullRoute.KeyLevel != 0, party.HealerHoldSinceMs != 0,
+            if (BotDungeonPrepRules::HealerPullsOn(run.PullRoute.KeyLevel != 0, party.HealerHoldSinceMs != 0 && party.HealerHoldDrinks,
                 member->GetMaxPower(POWER_MANA) > 0 ? member->GetPowerPct(POWER_MANA) : 100.0f, member->GetHealthPct()))
             {
                 lasts.push_back(member);
@@ -1409,16 +1409,14 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
         waiting.clear();
     std::size_t const lowMana = waiting.size();
 
-    // A member lacking a raid buff (`BotRaidBuffs`) that a bot in the group can cast holds the pull until it is recast, as
-    // after a wipe.
-    BotRaidBuffs::Castable const castable = BotRaidBuffs::CastableBy(group, bot->GetMap());
+    // A member lacking a raid buff (`BotRaidBuffs`) that a bot beside it can cast holds the pull until it is recast, as after a wipe. With its
+    // caster out of reach the gather hold comes first: this one keeps the caster where it stands.
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
             continue;
-        std::string names;
-        if (BotRaidBuffs::Missing(castable, member, names) && std::find(waiting.begin(), waiting.end(), member) == waiting.end())
+        if (BotRaidBuffs::MissingInReach(group, member) && std::find(waiting.begin(), waiting.end(), member) == waiting.end())
             waiting.push_back(member);
     }
 
@@ -1473,6 +1471,8 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
             party.HealerAnnounceEnded = false;
         }
         party.HealerHoldSinceMs = now ? now : 1;
+        party.HealerHoldDrinks = std::any_of(waiting.begin(), waiting.begin() + std::ptrdiff_t(lowMana), [](Player const* member)
+            { return member->GetMaxPower(POWER_MANA) > 0 && !BotDungeonPrepRules::HealerLasts(member->GetPowerPct(POWER_MANA), BotDungeonPrepRules::PULL_FIGHT_SEC); });
         RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").UInt("pull_n", run.Pulls)
             .UInt("healers", waiting.size()).Str("waiting", describe()).Emit();
     }

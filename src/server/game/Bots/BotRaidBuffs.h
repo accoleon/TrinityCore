@@ -57,10 +57,18 @@ namespace BotRaidBuffs
         return { nowMs ? nowMs : 1, lacking, same ? last.Unchanged + 1 : 0 };
     }
 
+    /// How near its caster a member has to stand to be given a raid buff between pulls (the rotation rows' own test).
+    constexpr float REACH_YD = 40.0f;
+    /// Whether a member that lacks a buff is waited for: its caster stands \a casterYd away (negative: nobody can cast it). A caster farther off
+    /// casts nothing, and the hold keeps it where it stands.
+    constexpr bool WorthWaiting(float casterYd) { return casterYd >= 0.0f && casterYd <= REACH_YD; }
+
     /// The raid buffs a bot member of \a group alive on \a map can cast.
     TC_GAME_API Castable CastableBy(Group const* group, Map const* map);
     /// The castable raid buffs \a member lacks, their names appended to \a names.
     TC_GAME_API uint32 Missing(Castable const& castable, Player const* member, std::string& names);
+    /// Whether \a member lacks a raid buff that a living bot of \a group within `REACH_YD` of it can cast.
+    TC_GAME_API bool MissingInReach(Group const* group, Player const* member);
 }
 
 #endif // TRINITYCORE_BOT_RAID_BUFFS_H
