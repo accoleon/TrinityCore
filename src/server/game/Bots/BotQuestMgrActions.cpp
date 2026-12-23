@@ -7697,6 +7697,22 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             HoldBoundRow(bot, state, step, questId, 0, /*walkToPoint*/ true);
             return;
         }
+
+        // A row alone in its group whose own objective counts a hostile creature with no spawn: a script summons it
+        // (an event an earlier row started). It is the row's target once it appears; until then the row waits at its
+        // point, within its interaction budget, and the target layer fights whatever attacks the bot.
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+        QuestObjective const* const own = quest && step.QuestId == questId && step.ObjectiveIndex >= 1
+            ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && !CreatureEntryIsSpawned(uint32(own->ObjectID)))
+            if (CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(uint32(own->ObjectID)))
+            {
+                FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
+                FactionTemplateEntry const* const theirs = sFactionTemplateStore.LookupEntry(info->faction);
+                if (mine && theirs && theirs->IsHostileTo(mine)
+                    && !(info->unit_flags & (UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_UNINTERACTIBLE)))
+                    candidates.push_back(info->Entry);
+            }
     }
 
     if (candidates.empty())
