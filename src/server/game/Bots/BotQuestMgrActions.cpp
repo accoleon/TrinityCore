@@ -2110,6 +2110,9 @@ namespace
         {
             if (objective.Type != QUEST_OBJECTIVE_MONSTER)
                 continue;
+            // A part without a share of the progress bar moves nothing (a counter the quest's own scripts read).
+            if ((objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) && objective.ProgressBarWeight <= 0.0f)
+                continue;
             if (bot->GetQuestObjectiveData(questId, objective.ID) >= objective.Amount)
                 continue;
 
@@ -2126,7 +2129,7 @@ namespace
     }
 
     /// The creatures whose deaths fill \a questId's progress bar when \a objective is that bar or one of its parts:
-    /// for every PART_OF_PROGRESS_BAR MONSTER objective still below its Amount, the creatures crediting it, appended to
+    /// for every PART_OF_PROGRESS_BAR MONSTER objective with a share of the bar and still below its Amount, the creatures crediting it, appended to
     /// \a targets after what is already there. A guide row names one creature of the bar; the bar fills from any of them.
     void AddProgressBarKillTargets(Player* bot, uint32 questId, QuestObjective const* objective, std::vector<uint32>& targets)
     {
@@ -2140,7 +2143,7 @@ namespace
         for (QuestObjective const& part : quest->GetObjectives())
         {
             if (!(part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) || part.Type != QUEST_OBJECTIVE_MONSTER
-                || part.ObjectID <= 0 || part.StorageIndex < 0)
+                || part.ObjectID <= 0 || part.StorageIndex < 0 || part.ProgressBarWeight <= 0.0f)
                 continue;
             if (bot->GetQuestObjectiveData(part) >= part.Amount)
                 continue;
