@@ -1,0 +1,19 @@
+# Three separate ungrouped bots at the ritual quest giver, so that the check covers concurrent sequences.
+defaults
+  level 81
+  goal questing
+  at 0 6681.76 -4181.58 105.56
+
+bot Lumenhald human male paladin retribution
+  .bots quest Lumenhald add 86744
+  .bots guide stage Lumenhald 221 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
+
+bot Aldreth human female mage frost
+  gear provision dps normal
+  .bots quest Aldreth add 86744
+  .bots guide stage Aldreth 221 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
+
+bot Brannoc dwarf male hunter beastmastery
+  gear provision dps normal
+  .bots quest Brannoc add 86744
+  .bots guide stage Brannoc 221 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)

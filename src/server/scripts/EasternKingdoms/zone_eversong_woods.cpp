@@ -18,7 +18,11 @@
 #include "ScriptMgr.h"
 #include "GameObject.h"
 #include "MotionMaster.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
 #include "ScriptedCreature.h"
+#include "ScriptedGossip.h"
+#include "TemporarySummon.h"
 
 enum Partygoer_Pather
 {
@@ -204,8 +208,168 @@ private:
     float _facing;
 };
 
+/*
+ * A gossip option starts a personal copy of the quest giver for the selecting player: it goes to the ritual point and
+ * faces waves of attackers there. Summoned creature and attackers are visible to that player and the group only, so
+ * that several players do not disturb each other. A script instead of SmartAI: the attackers of the later waves are
+ * sent from death events, where SmartAI's summon action can only attack the event invoker, not the player.
+ */
+namespace SeekingTruth
+{
+enum Data
+{
+    NPC_QUEST_GIVER         = 236903,
+    NPC_TALK_CREDIT         = 240928,
+    NPC_DEFENDER_FIRST      = 240983,
+    NPC_DEFENDER_SECOND     = 240991,
+    NPC_LEAFMANCER          = 240981,
+
+    GOSSIP_MENU             = 38606,
+    GOSSIP_OPTION_READY     = 0,
+
+    SAY_ON_THE_WAY          = 0,
+    SAY_AT_RITUAL           = 1,
+
+    EVENT_DEPART            = 1,
+    EVENT_FIRST_WAVE,
+
+    POINT_RITUAL            = 1,
+    ACTION_END              = 1
+};
+
+static Position const RitualPosition = { 6706.72f, -4218.65f, 105.657f, 4.86795f };
+static constexpr Milliseconds Lifetime = 5min;
+
+struct npc_orweyna_seeking_truth : public ScriptedAI
+{
+    npc_orweyna_seeking_truth(Creature* creature) : ScriptedAI(creature), _summons(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 menuId, uint32 gossipListId) override
+    {
+        if (me->IsPrivateObject() || menuId != GOSSIP_MENU || gossipListId != GOSSIP_OPTION_READY)
+            return false;
+
+        CloseGossipMenuFor(player);
+        player->KilledMonsterCredit(NPC_TALK_CREDIT, me->GetGUID());
+
+        // a new start replaces the player's earlier sequence
+        ObjectGuid& running = _sequences[player->GetGUID()];
+        if (Creature* previous = ObjectAccessor::GetCreature(*me, running))
+            previous->AI()->DoAction(ACTION_END);
+
+        running.Clear();
+        if (TempSummon* copy = player->SummonCreature(NPC_QUEST_GIVER, me->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, Lifetime, 0, 0, player->GetGUID()))
+            running = copy->GetGUID();
+
+        return true;
+    }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        if (!me->IsPrivateObject() || !summoner->IsPlayer())
+            return;
+
+        _playerGuid = summoner->GetGUID();
+        me->ReplaceAllNpcFlags(UNIT_NPC_FLAG_NONE);
+        me->ReplaceAllNpcFlags2(UNIT_NPC_FLAG_2_NONE);
+        _events.ScheduleEvent(EVENT_DEPART, 1s);
+    }
+
+    void DoAction(int32 action) override
+    {
+        if (action != ACTION_END)
+            return;
+
+        _summons.DespawnAll();
+        me->DespawnOrUnsummon();
+    }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (!_playerGuid || type != POINT_MOTION_TYPE || id != POINT_RITUAL)
+            return;
+
+        me->SetFacingTo(RitualPosition.GetOrientation());
+        Talk(SAY_AT_RITUAL, ObjectAccessor::GetPlayer(*me, _playerGuid));
+        _events.ScheduleEvent(EVENT_FIRST_WAVE, 3s);
+    }
+
+    void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
+    {
+        _summons.Despawn(summon);
+        switch (summon->GetEntry())
+        {
+            case NPC_DEFENDER_FIRST:
+                SummonAttacker(NPC_DEFENDER_SECOND, -0.3f);
+                SummonAttacker(NPC_DEFENDER_SECOND, 0.3f);
+                break;
+            case NPC_DEFENDER_SECOND:
+                if (!--_secondWave)
+                    SummonAttacker(NPC_LEAFMANCER, 0.0f);
+                break;
+            case NPC_LEAFMANCER:
+                me->DespawnOrUnsummon(10s);
+                break;
+            default:
+                break;
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _elapsed += Milliseconds(diff);
+        _events.Update(diff);
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EVENT_DEPART:
+                    Talk(SAY_ON_THE_WAY, ObjectAccessor::GetPlayer(*me, _playerGuid));
+                    me->SetWalk(false);
+                    me->GetMotionMaster()->MovePoint(POINT_RITUAL, RitualPosition, true);
+                    break;
+                case EVENT_FIRST_WAVE:
+                    SummonAttacker(NPC_DEFENDER_FIRST, 0.0f);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+private:
+    // attackers appear in front of the ritual point and last as long as the sequence, through the player's death
+    void SummonAttacker(uint32 entry, float spread)
+    {
+        Position position = me->GetNearPosition(12.0f, Position::NormalizeOrientation(RitualPosition.GetOrientation() + spread - me->GetOrientation()));
+        Milliseconds remaining = std::max<Milliseconds>(Lifetime - _elapsed, 1s);
+        TempSummon* attacker = me->SummonCreature(entry, position, TEMPSUMMON_TIMED_DESPAWN, remaining, 0, 0, me->GetPrivateObjectOwner());
+        if (!attacker)
+            return;
+
+        _summons.Summon(attacker);
+        if (entry == NPC_DEFENDER_SECOND)
+            ++_secondWave;
+
+        if (Player* player = ObjectAccessor::GetPlayer(*me, _playerGuid))
+            if (player->IsAlive() && attacker->IsWithinDistInMap(player, 60.0f))
+                attacker->AI()->AttackStart(player);
+    }
+
+    std::unordered_map<ObjectGuid, ObjectGuid> _sequences;
+    SummonList _summons;
+    EventMap _events;
+    ObjectGuid _playerGuid;
+    Milliseconds _elapsed = 0ms;
+    uint32 _secondWave = 0;
+};
+}
+
 void AddSC_eversong_woods()
 {
+    using SeekingTruth::npc_orweyna_seeking_truth;
+
+    RegisterCreatureAI(npc_orweyna_seeking_truth);
     RegisterCreatureAI(npc_partygoer_pather);
     RegisterCreatureAI(npc_partygoer);
 }
