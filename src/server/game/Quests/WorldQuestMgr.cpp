@@ -154,6 +154,7 @@ void WorldQuestMgr::LoadFromDB()
         while (usedValues[variableId].contains(variable.IdleValue))
             ++variable.IdleValue;
 
+    std::vector<int32> changedVariables;
     std::vector<uint32> endedQuests;
     if (QueryResult result = CharacterDatabase.Query("SELECT variableId, value, startTime, endTime FROM world_quest_variable"))
     {
@@ -179,7 +180,11 @@ void WorldQuestMgr::LoadFromDB()
             }
 
             variable->ActiveValue = value;
-            variable->EndTime = std::min(variable->EndTime, GetEndTime(variable->StartTime, schedule->Duration));
+            if (time_t const endTime = GetEndTime(variable->StartTime, schedule->Duration); endTime < variable->EndTime)
+            {
+                variable->EndTime = endTime;        // the duration was shortened
+                changedVariables.push_back(variableId);
+            }
         } while (result->NextRow());
     }
 
@@ -190,7 +195,6 @@ void WorldQuestMgr::LoadFromDB()
                 endedQuests.insert(endedQuests.end(), quests.begin(), quests.end());
 
     time_t const now = GameTime::GetGameTime();
-    std::vector<int32> changedVariables;
     for (auto& [variableId, variable] : _variables)
     {
         if (variable.EndTime <= now)

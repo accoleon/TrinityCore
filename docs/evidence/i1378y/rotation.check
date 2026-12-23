@@ -1,0 +1,8 @@
+# World quest rotation (rotation-1378.stage), after both runs of Venever and the restart on the committed build.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_80_world_quest_rotation.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_80_characters_world_quest_variable.sql'" == 1
+db "SELECT COUNT(*) FROM world_quest_variable" == 112
+db "SELECT money FROM characters WHERE name='Venever'" == 683200
+db "SELECT COUNT(*) FROM character_queststatus s JOIN characters c ON c.guid=s.guid WHERE c.name='Wqview' AND s.quest=96589 AND s.status<>0" == 0
+log "Loaded 263 world quests of 112 world states" == 1
+log DBErrors.log "world_quest" == 0

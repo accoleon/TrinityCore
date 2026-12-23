@@ -1,0 +1,32 @@
+# Server.log, 2026-12-23
+INFO >> Loaded 263 world quests of 112 world states, 0 changed, in 8 ms
+INFO Task quest area: Venever (Player-1-00000060) entered the area of quest 96591: quest added, restored progress none
+INFO Task quest area: Venhara (Player-1-00000061) entered the area of quest 96589: quest added, restored progress none
+INFO World quest variable 30564: value 4 ended, none active for 300 s
+INFO World quest 96589 ended and left the log of Venhara (Player-1-00000061)
+INFO WTH reply req=5 player=Wqview ok=1 json={"results":[[[96591,false,376],[95942,false,46576],[96588,false,21376],[96590,false,39376],[41206,false,258976],[41223,false,258976],[59717,false,258976],[84852,false,258976],[85113,false,555967],[61967,false,258976]]]}
+INFO Prey hunt: Wqview accepted quest 91116 (target 22, zone 1, difficulty 1), progress 0/100
+INFO Prey hunt: Wqview hunts quest 91116, stage 1, progress 0/100
+INFO WTH reply req=6 player=Wqview ok=1 json={"results":[[[82672,97454,93897,96614,96746,96591,96633],true,338]]}
+INFO Task quest area: Wqview (Player-1-0000005F) entered the area of quest 96591: quest added, restored progress none
+INFO World quest variable 30564: value 4 active for 200 s (quests 96589)
+INFO World quest variable 30562: value 4 ended, none active for 90 s
+INFO World quest 96591 ended and left the log of Wqview (Player-1-0000005F)
+INFO World quest variable 30562: value 4 active for 600 s (quests 96591)
+INFO Task quest area: Wqview (Player-1-0000005F) entered the area of quest 96591: quest added, restored progress none
+INFO World quest variable 30564: value 4 ended, none active for 300 s
+INFO Prey hunt: Wqview progress 18/100 (world quest)
+INFO Task quest area: Venever (Player-1-00000060) entered the area of quest 96591: quest added, restored progress none
+INFO Task quest area: Wqview (Player-1-0000005F) entered the area of quest 96589: CanTakeQuest/CanAddQuest refused
+
+# the client's answers, in order: at the area; after the end; active again; after the reward; in Harandar's area while 96589 is not active
+INFO WTH reply req=3 player=Wqview ok=1 json={"results":[[0,false,null,true]]}
+INFO WTH reply req=5 player=Wqview ok=1 json={"results":[[[96591,false,376],[95942,false,46576],[96588,false,21376],[96590,false,39376],[41206,false,258976],[41223,false,258976],[59717,false,258976],[84852,false,258976],[85113,false,555967],[61967,false,258976]]]}
+INFO WTH reply req=6 player=Wqview ok=1 json={"results":[[[82672,97454,93897,96614,96746,96591,96633],true,338]]}
+INFO WTH reply req=11 player=Wqview ok=1 json={"results":[[true,"Prey: Venom Ambush","Time Left: |cffff20205 Minutes|r","- 0/1 Crystal Imbued (Optional)"]]}
+INFO WTH reply req=14 player=Wqview ok=1 json={"results":[[true,"Eversong Woods",292]]}
+INFO WTH reply req=15 player=Wqview ok=1 json={"results":[[0,false,false]]}
+INFO WTH reply req=17 player=Wqview ok=1 json={"results":[[false]]}
+INFO WTH reply req=18 player=Wqview ok=1 json={"results":[[true,594,true]]}
+INFO WTH reply req=19 player=Wqview ok=1 json={"results":[[false,false,true]]}
+INFO WTH reply req=22 player=Wqview ok=1 json={"results":[["Harandar",false,false]]}
