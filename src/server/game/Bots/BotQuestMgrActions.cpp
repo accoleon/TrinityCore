@@ -9190,8 +9190,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         }
 
     // The row's own objective (`|q Q/N`) full while the quest's others are open is the row done: clicking on
-    // only loots what the full objective no longer takes.
-    if (StepOwnObjectiveFull(bot, step, step.QuestId))
+    // only loots what the full objective no longer takes. A chest that sources a short item objective of the quest
+    // is still looted: the row is done by the chest's item (IsBoundStepDone).
+    if (StepOwnObjectiveFull(bot, step, step.QuestId)
+        && !ChestSourcesShortItemObjective(bot, step.QuestId, step.GameObjectId))
     {
         BOT_QUEST_DIAG(bot, state, "objective " + std::to_string(step.ObjectiveIndex) + " of quest "
             + std::to_string(step.QuestId) + " is full; the row is done");
