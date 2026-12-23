@@ -99,6 +99,22 @@ class spell_prey_use_hunt_object : public SpellScript
     }
 };
 
+// 1306913 - Afflicted Soul
+// 1306916 - Tormented Soul
+class spell_prey_soul : public SpellScript
+{
+    SpellCastResult CheckHunt()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        return player && !sPreyHuntMgr->GetActiveTarget(player) ? SPELL_CAST_OK : SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_prey_soul::CheckHunt);
+    }
+};
+
 class player_prey_hunt : public PlayerScript
 {
 public:
@@ -144,6 +160,7 @@ void AddSC_quel_thalas_prey_hunt()
     RegisterCreatureAI(npc_prey_hunt_table);
     RegisterGameObjectAI(go_prey_remnant_of_anguish);
     RegisterSpellScript(spell_prey_use_hunt_object);
+    RegisterSpellScript(spell_prey_soul);
     new player_prey_hunt();
     new world_prey_hunt();
 }

@@ -1,0 +1,6 @@
+log DBErrors.log "[Pp]rey|bonus_roll|14276[89]|14277[0-2]|279574" == 0
+db "SELECT SUM(hunts) FROM character_prey_weekly w JOIN characters c ON c.guid=w.guid WHERE c.name='Soufirst'" == 15
+db "SELECT SUM(hunts) FROM character_prey_weekly w JOIN characters c ON c.guid=w.guid WHERE c.name='Soufour'" == 4
+db "SELECT COUNT(*) FROM character_prey_transmuted" == 3
+db world "SELECT CONCAT(RewardCurrencyID1,'x',RewardCurrencyQty1) FROM quest_template WHERE ID=96528" == 3310x35
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_90_world_prey_quest_and_soul_rewards.sql'" == 1

@@ -51,6 +51,8 @@ constexpr float WEEKLY_REWARD_CHEST_CLAIM_RANGE = 15.0f;
 
 // the Concession reward: one Nebulous Voidcore, the currency the client itself lists for a Concession slot without rewards
 constexpr uint32 WEEKLY_REWARD_CONCESSION_CURRENCY = 3513;
+// the Nebulous Voidcore every BonusRoll.db2 row spends and the currency window lists; nothing spends the listed one
+constexpr uint32 WEEKLY_REWARD_CONCESSION_CREDIT = 3418;
 constexpr uint32 WEEKLY_REWARD_CONCESSION_QUANTITY = 1;
 
 // the raid difficulties in vault order (Looking For Raid lowest); 0 for any other difficulty
@@ -514,6 +516,7 @@ WeeklyRewardClaimResult PlayerWeeklyRewards::Claim(uint32 thresholdId)
 
     WeeklyRewardChoice& choice = *itr;
     uint32 claimedItemLevel = 0;
+    uint32 creditedCurrency = 0;
     if (choice.RewardType == WeeklyRewardType::Item)
     {
         ItemPosCountVec dest;
@@ -529,7 +532,10 @@ WeeklyRewardClaimResult PlayerWeeklyRewards::Claim(uint32 thresholdId)
         claimedItemLevel = item->GetItemLevel(_owner);
     }
     else if (choice.RewardType == WeeklyRewardType::Currency)
-        _owner->ModifyCurrency(choice.RewardId, int32(choice.Quantity), CurrencyGainSource::WeeklyRewardChest);
+    {
+        creditedCurrency = choice.RewardId == WEEKLY_REWARD_CONCESSION_CURRENCY ? WEEKLY_REWARD_CONCESSION_CREDIT : choice.RewardId;
+        _owner->ModifyCurrency(creditedCurrency, int32(choice.Quantity), CurrencyGainSource::WeeklyRewardChest);
+    }
 
     choice.Claimed = true;
 
@@ -543,7 +549,7 @@ WeeklyRewardClaimResult PlayerWeeklyRewards::Claim(uint32 thresholdId)
     UpdateAvailableRewardsField();
 
     if (choice.RewardType == WeeklyRewardType::Currency)
-        TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} claimed slot {}: currency {} x{}", _owner->GetName(), choice.ThresholdId, choice.RewardId, choice.Quantity);
+        TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} claimed slot {}: currency {} x{}", _owner->GetName(), choice.ThresholdId, creditedCurrency, choice.Quantity);
     else
         TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} claimed slot {}: item {} bonus lists [{}], item level {} (generated for item level {})",
             _owner->GetName(), choice.ThresholdId, choice.RewardId, fmt::join(choice.BonusListIDs, " "), claimedItemLevel, choice.ItemLevel);

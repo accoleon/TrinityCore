@@ -35,6 +35,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "PreyRewards.h"
 #include "SpellMgr.h"
 #include "World.h"
 
@@ -516,4 +517,11 @@ void WorldSession::HandleSetLootSpecialization(WorldPackets::Loot::SetLootSpecia
     }
     else
         GetPlayer()->SetLootSpecId(0);
+}
+
+void WorldSession::HandleBonusRoll(WorldPackets::Loot::BonusRoll& /*bonusRoll*/)
+{
+    // the prompt's aura on the player holds which roll was offered
+    if (!sPreyRewardMgr->RollBonus(GetPlayer()))
+        TC_LOG_DEBUG("network", "CMSG_BONUS_ROLL from {} without a roll to make", GetPlayerInfo());
 }

@@ -178,6 +178,8 @@ public:
     // False once the player closed the map or walked away; the validation aura is then gone
     bool UpdateHuntTable(Player* player, Creature const* table);
     std::vector<Prey::HuntTarget const*> GetOffers() const;
+    // Whether the Hunt Table's map shows the player the hunt: AdventureMapPOI.db2 asks for its unlocked difficulty and more
+    static bool IsShownOnMap(Player const* player, uint32 questId);
     // Checked for every hunt quest taken from the adventure map; false also once the weekly cap is reached
     bool CanAcceptHunt(Player const* player, uint32 questId) const;
     // What the client's CMSG_ADVENTURE_MAP_START_QUEST does; refused away from the table

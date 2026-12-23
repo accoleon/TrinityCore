@@ -208,7 +208,7 @@ public:
 
         PlayerPreyRewards const* weekly = player->GetPreyRewards();
         handler->SendSysMessage(Trinity::StringFormat("Prey of {}: {} of {} hunts this week (Normal {}, Hard {}, Nightmare {}), another hunt {}, Preyhunter's Journey rank {}, difficulty {} unlocked",
-            player->GetName(), weekly->GetWeeklyHunts(), Prey::WEEKLY_HUNT_CAP, weekly->GetWeeklyHunts(1), weekly->GetWeeklyHunts(2), weekly->GetWeeklyHunts(3),
+            player->GetName(), weekly->GetWeeklyHunts(), weekly->GetWeeklyCap(), weekly->GetWeeklyHunts(1), weekly->GetWeeklyHunts(2), weekly->GetWeeklyHunts(3),
             sPreyRewardMgr->CanStartHunt(player) ? "allowed" : "refused", sPreyRewardMgr->GetJourneyRank(player), std::get<int64>(player->GetDataElementAccount(UNLOCKED_DIFFICULTY))));
         return true;
     }

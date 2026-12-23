@@ -222,11 +222,13 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_CHOICES, "DELETE FROM character_weekly_reward_choice WHERE guid = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_UPD_CHARACTER_WEEKLY_REWARD_CHOICE_CLAIMED, "UPDATE character_weekly_reward_choice SET claimed = 1, claimTime = ? "
         "WHERE guid = ? AND thresholdId = ? AND rewardIndex = ?", CONNECTION_BOTH);
-    PrepareStatement(CHAR_SEL_CHARACTER_PREY_WEEKLY, "SELECT difficulty, hunts FROM character_prey_weekly WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_INS_CHARACTER_PREY_WEEKLY, "INSERT INTO character_prey_weekly (guid, difficulty, hunts) VALUES (?, ?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_SEL_CHARACTER_PREY_WEEKLY, "SELECT difficulty, hunts, bonusChests FROM character_prey_weekly WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_INS_CHARACTER_PREY_WEEKLY, "INSERT INTO character_prey_weekly (guid, difficulty, hunts, bonusChests) VALUES (?, ?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_CHARACTER_PREY_WEEKLY, "DELETE FROM character_prey_weekly WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_RESET_CHARACTER_PREY_WEEKLY, "DELETE FROM character_prey_weekly", CONNECTION_ASYNC);
-
+    PrepareStatement(CHAR_SEL_CHARACTER_PREY_TRANSMUTED, "SELECT difficulty, itemId FROM character_prey_transmuted WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_INS_CHARACTER_PREY_TRANSMUTED, "INSERT IGNORE INTO character_prey_transmuted (guid, difficulty, itemId) VALUES (?, ?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_CHARACTER_PREY_TRANSMUTED, "DELETE FROM character_prey_transmuted WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_REP_WORLD_QUEST_VARIABLE, "REPLACE INTO world_quest_variable (variableId, value, startTime, endTime) VALUES (?, ?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_BEST_IN_TIME, "SELECT mapChallengeModeId, MAX(level) FROM character_mythic_plus_run "
         "WHERE guid = ? AND season = ? AND completedInTime = 1 GROUP BY mapChallengeModeId", CONNECTION_BOTH);

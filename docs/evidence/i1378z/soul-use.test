@@ -1,0 +1,17 @@
+# The soul is refused on a hunt, and taken without one. The items are staged: their source, the Heavy Trunks of Bountiful Delves, does not exist here.
+key Escape
+type .additem 276548 1
+type .additem 276547 1
+expect 'eval return {n=C_Item.GetItemCount(276548)+C_Item.GetItemCount(276547)}' 'results[0].n' == 2 20
+expect 'eval return {q=C_QuestLog.GetActivePreyQuest() and true or false}' 'results[0].q' == true
+type /use Tormented Soul
+sleep 3
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1306916) and true or false,n=C_Item.GetItemCount(276548)}' 'results[0].a' == false
+expect 'eval return {n=C_Item.GetItemCount(276548)}' 'results[0].n' == 1
+shot soul-refused
+expect 'eval C_QuestLog.SetSelectedQuest(C_QuestLog.GetActivePreyQuest()) C_QuestLog.SetAbandonQuest() C_QuestLog.AbandonQuest() return {o=1}' 'results[0].o' == 1
+expect 'eval return {q=C_QuestLog.GetActivePreyQuest() and true or false}' 'results[0].q' == false 20
+type /use Tormented Soul
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1306916) and true or false}' 'results[0].a' == true 20
+expect 'eval return {n=C_Item.GetItemCount(276548)}' 'results[0].n' == 0
+shot soul-used

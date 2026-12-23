@@ -4259,6 +4259,10 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
 
+            stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_PREY_TRANSMUTED);
+            stmt->setUInt64(0, guid);
+            trans->Append(stmt);
+
             stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_AURA_STORED_LOCATIONS_BY_GUID);
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
@@ -19779,7 +19783,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
 
     _weeklyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS),
         holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES));
-    _preyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_PREY_WEEKLY));
+    _preyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_PREY_WEEKLY), holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_PREY_TRANSMUTED));
 
     sMythicPlusMgr->LoadPlayerScore(this, holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS));
 
@@ -33936,6 +33940,7 @@ void Player::SendDisplayToast(uint32 entry, DisplayToastType type, bool isBonusR
     displayToast.DisplayToastMethod = method;
     displayToast.QuestID = questId;
     displayToast.Type = type;
+    displayToast.BonusRoll = isBonusRoll;
 
     switch (type)
     {
@@ -33944,7 +33949,6 @@ void Player::SendDisplayToast(uint32 entry, DisplayToastType type, bool isBonusR
             if (!item)
                 return;
 
-            displayToast.BonusRoll = isBonusRoll;
             displayToast.Item.Initialize(item);
             displayToast.LootSpec = 0; // loot spec that was selected when loot was generated (not at loot time)
             displayToast.Gender = GetNativeGender();

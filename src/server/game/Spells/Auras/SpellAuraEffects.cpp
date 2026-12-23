@@ -839,7 +839,8 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
             break;
         }
         case SPELL_AURA_SHOW_CONFIRMATION_PROMPT_WITH_DIFFICULTY:
-            if (caster)
+            // a cast that gives an amount names a BonusRoll.db2 row
+            if (caster && !amount)
                 amount = caster->GetMap()->GetDifficultyID();
             m_canBeRecalculated = false;
             break;

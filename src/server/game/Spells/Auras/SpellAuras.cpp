@@ -1470,6 +1470,7 @@ bool Aura::EffectTypeNeedsSendingAmount(AuraType type)
         case SPELL_AURA_MOD_MAX_CHARGES:
         case SPELL_AURA_CHARGE_RECOVERY_MOD:
         case SPELL_AURA_CHARGE_RECOVERY_MULTIPLIER:
+        case SPELL_AURA_SHOW_CONFIRMATION_PROMPT_WITH_DIFFICULTY:  // a bonus roll prompt reads its BonusRoll.db2 row here
             return true;
         default:
             break;

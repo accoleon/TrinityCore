@@ -58,7 +58,7 @@ class Unit;
 /// The fights, the rest between them, the loot, the death recovery and the travel are the bot's own layers
 /// (BotQuestMgr::UpdateGoalLayers, GoalTravel). Every phase has a time limit that writes `Prey.phase.timeout` with what the
 /// bot was doing. Events: `Prey.phase.end` (a phase and its ms), `Prey.phase.timeout`, `Prey.table.*`, `Prey.object.*`,
-/// `Prey.spot.moved`, `Prey.world_quest.*`, `Prey.portal.*`, `Prey.sanctum.arrived`, `Prey.travel.failed`, `Prey.fight.*`, `Prey.hunt.*` (start, death, done, dropped, with the ms per phase).
+/// `Prey.spot.moved`, `Prey.world_quest.*`, `Prey.portal.*`, `Prey.sanctum.arrived`, `Prey.reward.*`, `Prey.travel.failed`, `Prey.fight.*`, `Prey.hunt.*` (start, death, done, dropped, with the ms per phase).
 class TC_GAME_API BotPreyMgr
 {
 public:

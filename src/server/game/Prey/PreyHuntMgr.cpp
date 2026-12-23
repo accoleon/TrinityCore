@@ -87,7 +87,11 @@ enum PreySpells : uint32
     SPELL_OPEN_SANCTUM_PORTAL       = 1283728,
     SPELL_ACTIVE_HUNT               = 1277861,
     SPELL_AMBUSH_ALERT              = 1282933,
-    SPELL_TORMENTS                  = 1297318
+    SPELL_TORMENTS                  = 1297318,
+    SPELL_AFFLICTED_SOUL            = 1306913,
+    SPELL_TORMENTED_SOUL            = 1306916,
+    SPELL_AFFLICTED_SOUL_CHEST      = 1306917,
+    SPELL_TORMENTED_SOUL_CHEST      = 1306918
 };
 
 enum PreyCreatures : uint32
@@ -163,6 +167,34 @@ uint32 GetElement(Player const* player, uint32 element)
 void SetElement(Player* player, uint32 element, uint32 value)
 {
     player->SetDataElementCharacter(element, int64(value));
+}
+
+// An Afflicted or Tormented Soul the hunter used before this Nightmare hunt; the better one counts first
+uint32 GetSoulAura(Player const* player, HuntTarget const& target)
+{
+    if (target.Difficulty != Prey::HuntDifficulty::Nightmare)
+        return 0;
+
+    for (uint32 aura : { SPELL_TORMENTED_SOUL, SPELL_AFFLICTED_SOUL })
+        if (player->HasAura(aura))
+            return aura;
+    return 0;
+}
+
+// The soul's own spell gives the chest and removes the soul's aura
+void GiveSoulChest(Player* player, HuntTarget const& target)
+{
+    uint32 const aura = GetSoulAura(player, target);
+    if (!aura)
+        return;
+
+    bool const given = player->GetPreyRewards()->AddBonusChest(uint8(target.Difficulty));
+    if (given)
+        player->CastSpell(player, aura == SPELL_TORMENTED_SOUL ? SPELL_TORMENTED_SOUL_CHEST : SPELL_AFFLICTED_SOUL_CHEST, true);
+    else
+        player->RemoveAurasDueToSpell(aura);
+
+    TC_LOG_INFO("server.prey", "Prey hunt: {} ends the hunt of soul {}, bonus chest {}", player->GetName(), aura, given ? "given" : "already given this week");
 }
 
 bool IsPreyObjectDespawned(Player const* player, HuntObject const& object)
@@ -452,9 +484,17 @@ std::vector<HuntTarget const*> PreyHuntMgr::GetOffers() const
     return offers;
 }
 
+bool PreyHuntMgr::IsShownOnMap(Player const* player, uint32 questId)
+{
+    return std::ranges::any_of(sAdventureMapPOIStore, [&](AdventureMapPOIEntry const* poi)
+    {
+        return poi->QuestID == questId && player->MeetPlayerCondition(poi->PlayerConditionID);
+    });
+}
+
 bool PreyHuntMgr::CanAcceptHunt(Player const* player, uint32 questId) const
 {
-    if (!IsAtHuntTable(player) || GetActiveTarget(player) || !sPreyRewardMgr->CanStartHunt(player))
+    if (!IsAtHuntTable(player) || GetActiveTarget(player) || !sPreyRewardMgr->CanStartHunt(player) || !IsShownOnMap(player, questId))
         return false;
 
     return std::ranges::any_of(GetOffers(), [questId](HuntTarget const* target) { return target->QuestId == questId; });
@@ -846,6 +886,10 @@ void PreyHuntMgr::StartHunt(Player* player, HuntTarget const& target)
     TC_LOG_INFO("server.prey", "Prey hunt: {} accepted quest {} (target {}, zone {}, difficulty {}), progress 0/{}", player->GetName(), target.QuestId,
         target.TargetIndex, target.Zone, uint32(target.Difficulty), GetValues(target).MaxProgress);
     ResumeHunt(player);
+
+    if (GetSoulAura(player, target))
+        if (std::shared_ptr<Hunt> hunt = GetHunt(player))
+            SetProgress(player, *hunt, GetValues(target).MaxProgress, "soul");
 }
 
 void PreyHuntMgr::ResumeHunt(Player* player)
@@ -1307,6 +1351,7 @@ void PreyHuntMgr::UpdateFinalFight(Player* player, Hunt& hunt)
                 crystal->DespawnOrUnsummon(5s);
             }
             TC_LOG_INFO("server.prey", "Prey hunt: {} killed its target {}", player->GetName(), target->GetEntry());
+            GiveSoulChest(player, *hunt.Target);
             player->KilledMonsterCredit(CREDIT_TARGET_SLAIN);
             player->CastSpell(player, SPELL_KILL_CLEANUP, true);
             if (sPreyRewardMgr->GetJourneyRank(player) >= SANCTUM_PORTAL_JOURNEY_RANK)

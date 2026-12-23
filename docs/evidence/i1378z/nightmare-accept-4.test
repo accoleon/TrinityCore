@@ -1,0 +1,13 @@
+# Soufirst takes a fourth Nightmare hunt from the Hunt Table, without a soul.
+type .go xyz 8551.5 -4924.5 25.6 0
+sleep 5
+type /target Hunt Table
+expect 'eval return {n=UnitName("target")}' 'results[0].n' == 'Hunt Table' 20
+expect 'eval SetBinding("J","INTERACTTARGET") return {o=GetBindingAction("J")}' 'results[0].o' == 'INTERACTTARGET'
+key j
+sleep 3
+expect 'eval return {m=C_AdventureMap.GetMapID() and true or false}' 'results[0].m' == true 20
+shot table
+expect 'eval C_AdventureMap.StartQuest(95024) return {o=1}' 'results[0].o' == 1
+expect 'eval return {q=C_QuestLog.GetActivePreyQuest()}' 'results[0].q' == 95024 20
+shot nightmare-accepted

@@ -35,11 +35,13 @@
 #include "CryptoHash.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "MotionMaster.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringConvert.h"
 #include "Timer.h"
 #include "Util.h"
@@ -1176,6 +1178,12 @@ namespace
     }
 }
 
+static bool SavesDataElement(uint32 spellId)
+{
+    SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+    return spellInfo && (spellInfo->HasEffect(SPELL_EFFECT_SET_PLAYER_DATA_ELEMENT_ACCOUNT) || spellInfo->HasEffect(SPELL_EFFECT_SET_PLAYER_DATA_ELEMENT_CHARACTER));
+}
+
 bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::string& reply)
 {
     std::string failures;
@@ -1183,12 +1191,17 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
     if (action.Verb == "rewarded")
     {
         // The rewarded flag a saved character holds, without the rewards (its experience, money, items and reputation
-        // are the file's own lines): a quest still in the log leaves it.
+        // are the file's own lines): a quest still in the log leaves it. An unlock the reward spell saves in a data
+        // element belongs to the flag: conditions read it beside the quest.
+        std::vector<Quest const*> unlocks;
         for (uint32 id : action.Ids)
         {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(id);
             // a weekly quest done this week is in the weekly set as well, or it is offered again
-            if (Quest const* quest = sObjectMgr->GetQuestTemplate(id); quest && quest->IsWeekly())
+            if (quest && quest->IsWeekly())
                 bot->SetWeeklyQuestStatus(id);
+            if (quest && SavesDataElement(quest->GetRewSpell()))
+                unlocks.push_back(quest);
             if (bot->IsQuestRewarded(id))
                 continue;
             if (bot->IsActiveQuest(id))
@@ -1199,6 +1212,11 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
             }
             bot->SetRewardedQuest(id);
             ++changed;
+        }
+        for (Quest const* quest : unlocks)
+        {
+            bot->CastSpell(bot, quest->GetRewSpell(), true);
+            sScriptMgr->OnQuestStatusChange(bot, quest->GetQuestId());
         }
         PhasingHandler::OnConditionChange(bot);
         reply = Trinity::StringFormat("{} quests rewarded ({} set now)", action.Ids.size(), changed);

@@ -518,6 +518,7 @@ namespace WorldPackets
         class LootUnit;
         class LootItem;
         class MasterLootItem;
+        class BonusRoll;
         class LootRelease;
         class LootMoney;
         class LootRoll;
@@ -1417,6 +1418,7 @@ class TC_GAME_API WorldSession
         void HandleAutostoreLootItemOpcode(WorldPackets::Loot::LootItem& packet);
         void HandleLootMoneyOpcode(WorldPackets::Loot::LootMoney& packet);
         void HandleLootOpcode(WorldPackets::Loot::LootUnit& packet);
+        void HandleBonusRoll(WorldPackets::Loot::BonusRoll& bonusRoll);
         void HandleLootReleaseOpcode(WorldPackets::Loot::LootRelease& packet);
         void HandleLootMasterGiveOpcode(WorldPackets::Loot::MasterLootItem& masterLootItem);
         void HandleSetLootSpecialization(WorldPackets::Loot::SetLootSpecialization& packet);

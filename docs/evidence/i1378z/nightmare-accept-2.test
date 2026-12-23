@@ -1,0 +1,15 @@
+# With a Afflicted Soul active Soufirst takes a Nightmare hunt from the Hunt Table: its target is revealed at once.
+type /use Afflicted Soul
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1306913) and true or false,q=C_CurrencyInfo.GetCurrencyInfo(3418).quantity}' 'results[0].a' == true 20
+type .go xyz 8551.5 -4924.5 25.6 0
+sleep 5
+type /target Hunt Table
+expect 'eval return {n=UnitName("target")}' 'results[0].n' == 'Hunt Table' 20
+expect 'eval SetBinding("J","INTERACTTARGET") return {o=GetBindingAction("J")}' 'results[0].o' == 'INTERACTTARGET'
+key j
+sleep 3
+expect 'eval return {m=C_AdventureMap.GetMapID() and true or false}' 'results[0].m' == true 20
+shot table
+expect 'eval C_AdventureMap.StartQuest(95022) return {o=1}' 'results[0].o' == 1
+expect 'eval return {q=C_QuestLog.GetActivePreyQuest()}' 'results[0].q' == 95022 20
+shot nightmare-accepted

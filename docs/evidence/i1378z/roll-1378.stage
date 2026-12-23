@@ -1,0 +1,12 @@
+# Item 1378: a fresh client character for a Nightmare hunt and its bonus roll.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Souroll human female paladin retribution
+  gear provision dps mplus 10
+
+party Souroll
+  camera Souroll self

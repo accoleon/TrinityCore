@@ -1,0 +1,23 @@
+# Souroll turns quest 96528 in at Sanctum Attendant Ethrandil: the reward window and the shards received.
+# The quest is added and completed by command; the reward comes from the turn-in.
+type .go xyz 6782 -11974 130 0
+sleep 8
+type .quest add 96528
+sleep 2
+type .quest complete 96528
+expect 'eval return {c=C_QuestLog.IsComplete(96528)}' 'results[0].c' == true 20
+expect 'eval S0=C_CurrencyInfo.GetCurrencyInfo(3310).quantity return {s=S0}' 'results[0].s' >= 0
+type /target Sanctum Attendant Ethrandil
+expect 'eval return {n=UnitName("target")}' 'results[0].n' == 'Sanctum Attendant Ethrandil' 20
+expect 'eval SetBinding("J","INTERACTTARGET") return {o=GetBindingAction("J")}' 'results[0].o' == 'INTERACTTARGET'
+key j
+sleep 3
+shot 96528-window
+expect 'eval if GossipFrame:IsShown() then C_GossipInfo.SelectActiveQuest(96528) end return {o=1}' 'results[0].o' == 1
+sleep 2
+expect 'eval if QuestFrameProgressPanel:IsShown() then CompleteQuest() end return {o=1}' 'results[0].o' == 1
+expect 'eval return {r=QuestFrameRewardPanel:IsShown()}' 'results[0].r' == true 20
+expect 'eval return {n=C_QuestInfoSystem.GetQuestRewardCurrencies(96528)[1].totalRewardAmount}' 'results[0].n' == 35
+shot 96528-reward
+expect 'eval GetQuestReward(1) return {o=1}' 'results[0].o' == 1
+expect 'eval return {d=C_CurrencyInfo.GetCurrencyInfo(3310).quantity-S0}' 'results[0].d' == 35 20

@@ -1,0 +1,18 @@
+# Soufirst at the Hunt Table after the last hunt of the week: the bar, and a hunt asked for as the map's button does.
+type .go xyz 8551.5 -4924.5 25.6 0
+sleep 8
+console 'prey info Soufirst'
+type /target Hunt Table
+expect 'eval return {n=UnitName("target")}' 'results[0].n' == 'Hunt Table' 20
+expect 'eval SetBinding("J","INTERACTTARGET") return {o=GetBindingAction("J")}' 'results[0].o' == 'INTERACTTARGET'
+key j
+sleep 3
+expect 'eval return {m=C_AdventureMap.GetMapID() and true or false}' 'results[0].m' == true 20
+expect 'eval WthRoleOverlay:Hide() return {o=1}' 'results[0].o' == 1
+expect 'eval B=C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(7517) return {v=B.barValue,m=B.barMax}' 'results[0].v' == 0
+shot limit-table
+expect 'eval C_AdventureMap.StartQuest(91223) return {o=1}' 'results[0].o' == 1
+sleep 5
+expect 'eval return {q=C_QuestLog.GetActivePreyQuest() or 0}' 'results[0].q' == 0
+expect 'eval return {l=C_QuestLog.IsOnQuest(91223)}' 'results[0].l' == false
+shot limit-refused

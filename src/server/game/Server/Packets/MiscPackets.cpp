@@ -811,14 +811,14 @@ WorldPacket const* DisplayToast::Write()
     _worldPacket << As<uint32>(DisplayToastMethod);
     _worldPacket << uint32(QuestID);
 
-    _worldPacket << Bits<1>(Mailed);
+    _worldPacket << Bits<1>(BonusRoll);
     _worldPacket << Bits<2>(Type);
     _worldPacket << Bits<1>(IsSecondaryResult);
 
     switch (Type)
     {
         case DisplayToastType::NewItem:
-            _worldPacket << Bits<1>(BonusRoll);
+            _worldPacket << Bits<1>(Mailed);
             _worldPacket << Bits<1>(ForceToast);
             _worldPacket << Item;
             _worldPacket << int32(LootSpec);

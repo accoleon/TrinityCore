@@ -32,6 +32,7 @@
 #include "QuestDef.h"
 #include "Random.h"
 #include "ReputationMgr.h"
+#include "SpellAuraEffects.h"
 #include "Timer.h"
 #include "WeeklyRewards.h"
 #include "World.h"
@@ -43,18 +44,24 @@ namespace
 // The first four containers of a week are created with Quest_Bonus_Loot: only they can hold the weekly item
 constexpr uint32 WEEKLY_ITEM_CONTAINERS = 4;
 
-// The Hunt Table shows one bar per unlocked difficulty (account data element 188), each with its own maximum
+constexpr uint32 ELEMENT_ACCOUNT_UNLOCKED_DIFFICULTY = 188;
+
+// Bonus Roll 3.0: its confirmation prompt reads the BonusRoll.db2 row from the first effect's amount
+constexpr uint32 SPELL_BONUS_ROLL_PROMPT = 259072;
+
+// The Hunt Table shows one bar per highest unlocked difficulty (account data element 188), each with its own maximum:
+// the hunts of a week
 struct HuntsAvailableBar
 {
     uint32 DataElement;
     uint32 Max;
 };
 
-constexpr std::array<HuntsAvailableBar, 3> HUNTS_AVAILABLE_BARS =
+constexpr std::array<HuntsAvailableBar, Prey::REWARD_DIFFICULTY_MAX> HUNTS_AVAILABLE_BARS =
 {{
     { 290, 4 },
     { 289, 10 },
-    { 142, Prey::WEEKLY_HUNT_CAP }
+    { 142, 15 }
 }};
 
 uint32 ComputeItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel)
@@ -72,6 +79,16 @@ std::vector<int32> GetEquipmentBonusLists(uint32 itemId, int32 trackBonusListId)
     std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(ItemContext::Quest_Reward));
     bonusListIDs.push_back(trackBonusListId);
     return bonusListIDs;
+}
+
+void CheckItemLevels(char const* table, uint32 key, std::vector<uint32> const& equipment, int32 bonusListId, uint32 expected)
+{
+    for (uint32 itemId : equipment)
+    {
+        uint32 itemLevel = ComputeItemLevel(sObjectMgr->GetItemTemplate(itemId), GetEquipmentBonusLists(itemId, bonusListId), sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
+        if (itemLevel != expected)
+            TC_LOG_ERROR("sql.sql", "Table `{}` key {}: item {} has item level {} with BonusListID {}, not {}", table, key, itemId, itemLevel, bonusListId, expected);
+    }
 }
 
 uint32 GetLootSpecialization(Player const* player)
@@ -105,38 +122,62 @@ bool HasMainStatOf(ItemTemplate const* proto, uint32 specializationId)
 }
 }
 
-void PlayerPreyRewards::LoadFromDB(PreparedQueryResult result)
+void PlayerPreyRewards::LoadFromDB(PreparedQueryResult weekly, PreparedQueryResult transmuted)
 {
-    if (!result)
-        return;
-
-    do
+    if (weekly)
     {
-        Field* fields = result->Fetch();
-        uint8 difficulty = fields[0].GetUInt8();
-        if (difficulty && difficulty <= Prey::REWARD_DIFFICULTY_MAX)
-            _hunts[difficulty - 1] = fields[1].GetUInt32();
-    } while (result->NextRow());
+        do
+        {
+            Field* fields = weekly->Fetch();
+            uint8 difficulty = fields[0].GetUInt8();
+            if (difficulty && difficulty <= Prey::REWARD_DIFFICULTY_MAX)
+            {
+                _hunts[difficulty - 1] = fields[1].GetUInt32();
+                _bonusChests[difficulty - 1] = fields[2].GetUInt32();
+            }
+        } while (weekly->NextRow());
+    }
+
+    if (transmuted)
+    {
+        do
+        {
+            Field* fields = transmuted->Fetch();
+            _transmuted.emplace(fields[0].GetUInt8(), fields[1].GetUInt32());
+        } while (transmuted->NextRow());
+    }
 }
 
 void PlayerPreyRewards::SaveToDB(CharacterDatabaseTransaction trans)
 {
+    CharacterDatabasePreparedStatement* stmt = nullptr;
+    for (auto const& [difficulty, itemId] : _newTransmuted)
+    {
+        stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_CHARACTER_PREY_TRANSMUTED);
+        stmt->setUInt64(0, _owner->GetGUID().GetCounter());
+        stmt->setUInt8(1, difficulty);
+        stmt->setUInt32(2, itemId);
+        trans->Append(stmt);
+    }
+    _newTransmuted.clear();
+
     if (!_changed)
         return;
 
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_PREY_WEEKLY);
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_PREY_WEEKLY);
     stmt->setUInt64(0, _owner->GetGUID().GetCounter());
     trans->Append(stmt);
 
     for (std::size_t i = 0; i < _hunts.size(); ++i)
     {
-        if (!_hunts[i])
+        if (!_hunts[i] && !_bonusChests[i])
             continue;
 
         stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_CHARACTER_PREY_WEEKLY);
         stmt->setUInt64(0, _owner->GetGUID().GetCounter());
         stmt->setUInt8(1, uint8(i + 1));
         stmt->setUInt32(2, _hunts[i]);
+        stmt->setUInt32(3, _bonusChests[i]);
         trans->Append(stmt);
     }
 
@@ -149,6 +190,7 @@ void PlayerPreyRewards::ResetWeekly()
         TC_LOG_INFO("server.preyrewards", "PreyRewards: {} weekly reset, {} hunts cleared", _owner->GetName(), hunts);
 
     _hunts.fill(0);
+    _bonusChests.fill(0);
     _changed = false;
     UpdateHuntsAvailable();
 }
@@ -156,6 +198,30 @@ void PlayerPreyRewards::ResetWeekly()
 uint32 PlayerPreyRewards::GetWeeklyHunts() const
 {
     return std::accumulate(_hunts.begin(), _hunts.end(), 0u);
+}
+
+uint32 PlayerPreyRewards::GetWeeklyCap() const
+{
+    std::variant<int64, float> const element = _owner->GetDataElementAccount(ELEMENT_ACCOUNT_UNLOCKED_DIFFICULTY);
+    int64 const* unlocked = std::get_if<int64>(&element);
+    std::size_t const difficulty = std::clamp<int64>(unlocked ? *unlocked : 1, 1, Prey::REWARD_DIFFICULTY_MAX);
+    return HUNTS_AVAILABLE_BARS[difficulty - 1].Max;
+}
+
+bool PlayerPreyRewards::AddBonusChest(uint8 difficulty)
+{
+    if (std::ranges::any_of(_bonusChests, [](uint32 chests) { return chests != 0; }))
+        return false;
+
+    ++_bonusChests[difficulty - 1];
+    _changed = true;
+    return true;
+}
+
+void PlayerPreyRewards::AddTransmuted(uint8 difficulty, uint32 itemId)
+{
+    if (_transmuted.emplace(difficulty, itemId).second)
+        _newTransmuted.emplace_back(difficulty, itemId);
 }
 
 void PlayerPreyRewards::AddHunt(uint8 difficulty)
@@ -186,6 +252,7 @@ void PreyRewardMgr::LoadFromDB()
     _containers.clear();
     _equipment.clear();
     _journey.clear();
+    _bonusRolls.clear();
 
     //                                                   0         1           2           3             4            5
     if (QueryResult result = WorldDatabase.Query("SELECT Difficulty, ChestItemID, SackItemID, WeeklyChests, VaultSource, VaultLevel FROM prey_reward_difficulty"))
@@ -275,6 +342,24 @@ void PreyRewardMgr::LoadFromDB()
         } while (result->NextRow());
     }
 
+    if (QueryResult result = WorldDatabase.Query("SELECT Difficulty, BonusRollID, CurrencyID, Cost, BonusListID, ItemLevel FROM prey_reward_bonus_roll"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            uint8 difficulty = fields[0].GetUInt8();
+            BonusRoll roll{ .BonusRollId = fields[1].GetUInt32(), .CurrencyId = fields[2].GetUInt32(), .Cost = fields[3].GetUInt32(), .BonusListId = fields[4].GetInt32(), .ItemLevel = fields[5].GetUInt32() };
+            if (!_difficulties.contains(difficulty) || !sCurrencyTypesStore.HasRecord(roll.CurrencyId))
+            {
+                TC_LOG_ERROR("sql.sql", "Table `prey_reward_bonus_roll` has unknown Difficulty {} or CurrencyID {}, skipped", difficulty, roll.CurrencyId);
+                continue;
+            }
+
+            CheckItemLevels("prey_reward_bonus_roll", difficulty, _equipment, roll.BonusListId, roll.ItemLevel);
+            _bonusRolls[difficulty] = roll;
+        } while (result->NextRow());
+    }
+
     if (QueryResult result = WorldDatabase.Query("SELECT ItemID, BonusListID, ItemLevel, WeeklyItemID, WeeklyItemChance FROM prey_reward_container"))
     {
         do
@@ -289,14 +374,7 @@ void PreyRewardMgr::LoadFromDB()
             }
 
             if (container.BonusListId)
-            {
-                for (uint32 equipment : _equipment)
-                {
-                    uint32 itemLevel = ComputeItemLevel(sObjectMgr->GetItemTemplate(equipment), GetEquipmentBonusLists(equipment, container.BonusListId), sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
-                    if (itemLevel != container.ItemLevel)
-                        TC_LOG_ERROR("sql.sql", "Table `prey_reward_container` ItemID {}: item {} has item level {} with BonusListID {}, not {}", itemId, equipment, itemLevel, container.BonusListId, container.ItemLevel);
-                }
-            }
+                CheckItemLevels("prey_reward_container", itemId, _equipment, container.BonusListId, container.ItemLevel);
 
             _containers[itemId] = container;
         } while (result->NextRow());
@@ -314,7 +392,7 @@ uint8 PreyRewardMgr::GetHuntDifficulty(uint32 questId) const
 
 bool PreyRewardMgr::CanStartHunt(Player const* player) const
 {
-    return player->GetPreyRewards()->GetWeeklyHunts() < Prey::WEEKLY_HUNT_CAP;
+    return player->GetPreyRewards()->GetWeeklyHunts() < player->GetPreyRewards()->GetWeeklyCap();
 }
 
 int32 PreyRewardMgr::GetJourneyRank(Player const* player) const
@@ -413,6 +491,77 @@ void PreyRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
 
     if (reward.VaultSource)
         sWeeklyRewardMgr->CreditWorldActivity(player, WeeklyRewardWorldSource(reward.VaultSource), reward.VaultLevel, player->GetMapId());
+
+    OfferBonusRoll(player, difficulty);
+}
+
+std::vector<uint32> PreyRewardMgr::GetEquipmentFor(Player const* player) const
+{
+    std::vector<uint32> equipment;
+    std::ranges::copy_if(_equipment, std::back_inserter(equipment), [&](uint32 itemId)
+    {
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+        return proto->IsUsableByLootSpecialization(player, false) && HasMainStatOf(proto, GetLootSpecialization(player));
+    });
+    return equipment;
+}
+
+void PreyRewardMgr::OfferBonusRoll(Player* player, uint8 difficulty) const
+{
+    auto itr = _bonusRolls.find(difficulty);
+    if (itr == _bonusRolls.end() || player->GetCurrencyQuantity(itr->second.CurrencyId) < itr->second.Cost)
+        return;
+
+    CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+    args.AddSpellBP0(int32(itr->second.BonusRollId));
+    player->CastSpell(player, SPELL_BONUS_ROLL_PROMPT, args);
+    TC_LOG_INFO("server.preyrewards", "PreyRewards: {} is offered bonus roll {} for {} of currency {}, has {}", player->GetName(), itr->second.BonusRollId,
+        itr->second.Cost, itr->second.CurrencyId, player->GetCurrencyQuantity(itr->second.CurrencyId));
+}
+
+bool PreyRewardMgr::RollBonus(Player* player) const
+{
+    AuraEffect const* prompt = player->GetAuraEffect(SPELL_BONUS_ROLL_PROMPT, EFFECT_0);
+    if (!prompt)
+        return false;
+
+    auto itr = std::ranges::find_if(_bonusRolls, [&](auto const& roll) { return int32(roll.second.BonusRollId) == prompt->GetAmountAsInt(); });
+    if (itr == _bonusRolls.end())
+        return false;
+
+    auto const& [difficulty, roll] = *itr;
+    PlayerPreyRewards* rewards = player->GetPreyRewards();
+    std::vector<uint32> const equipment = GetEquipmentFor(player);
+    std::vector<uint32> candidates;
+    std::ranges::copy_if(equipment, std::back_inserter(candidates), [&](uint32 itemId) { return !rewards->HasTransmuted(difficulty, itemId); });
+    if (candidates.empty())
+        candidates = equipment;
+
+    if (candidates.empty() || player->GetCurrencyQuantity(roll.CurrencyId) < roll.Cost)
+        return false;
+
+    uint32 const itemId = Trinity::Containers::SelectRandomContainerElement(candidates);
+    ItemPosCountVec dest;
+    if (InventoryResult const result = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1); result != EQUIP_ERR_OK)
+    {
+        player->SendEquipError(result, nullptr, nullptr, itemId);
+        return false;
+    }
+
+    player->RemoveAurasDueToSpell(SPELL_BONUS_ROLL_PROMPT);
+    player->RemoveCurrency(roll.CurrencyId, roll.Cost, CurrencyDestroyReason::BonusRoll);
+    rewards->AddTransmuted(difficulty, itemId);
+
+    std::vector<int32> const bonusListIDs = GetEquipmentBonusLists(itemId, roll.BonusListId);
+    Item* item = player->StoreNewItem(dest, itemId, true, 0, GuidSet(), ItemContext::Quest_Reward, &bonusListIDs);
+    player->SendNewItem(item, 1, false, false, true);
+    // the prompt's result: the client drops a toast of method Default
+    player->SendDisplayToast(itemId, DisplayToastType::NewItem, true, 1, DisplayToastMethod::Loot, 0, item);
+
+    TC_LOG_INFO("server.preyrewards", "PreyRewards: {} (loot specialization {}) bonus roll {}: item {} at item level {}, one of {} left of {}; currency {} -{}, now {}",
+        player->GetName(), GetLootSpecialization(player), roll.BonusRollId, itemId, item->GetItemLevel(player), candidates.size(), equipment.size(),
+        roll.CurrencyId, roll.Cost, player->GetCurrencyQuantity(roll.CurrencyId));
+    return true;
 }
 
 void PreyRewardMgr::AddContainerLoot(Player const* player, Item const* container, Loot& loot) const
@@ -423,13 +572,7 @@ void PreyRewardMgr::AddContainerLoot(Player const* player, Item const* container
 
     if (itr->second.BonusListId)
     {
-        std::vector<uint32> candidates;
-        std::ranges::copy_if(_equipment, std::back_inserter(candidates), [&](uint32 itemId)
-        {
-            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-            return proto->IsUsableByLootSpecialization(player, false) && HasMainStatOf(proto, GetLootSpecialization(player));
-        });
-
+        std::vector<uint32> const candidates = GetEquipmentFor(player);
         if (!candidates.empty())
         {
             uint32 itemId = Trinity::Containers::SelectRandomContainerElement(candidates);

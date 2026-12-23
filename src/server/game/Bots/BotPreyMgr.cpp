@@ -31,6 +31,7 @@
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "PreyRewards.h"
 #include "Random.h"
 #include "StringFormat.h"
 #include "Timer.h"
@@ -696,6 +697,10 @@ void BotPreyMgr::DoTable(Player* bot, State& state, uint32 now)
             why = "done_this_week";
         else if (!bot->CanTakeQuest(quest, false))
             why = "cannot_take";
+        else if (!PreyHuntMgr::IsShownOnMap(bot, offer->QuestId))
+            why = "not_on_map";
+        else if (!sPreyRewardMgr->CanStartHunt(bot))
+            why = "week_limit";
         else if (!sPreyHuntMgr->CanAcceptHunt(bot, offer->QuestId))
             why = "not_allowed";
         else
@@ -1243,6 +1248,9 @@ bool BotPreyMgr::DoTurnIn(Player* bot, State& state, uint32 now)
     }
 
     BotEvent("Prey", "reward", "taken").Bot(bot).UInt("quest", state.HuntQuest).UInt("since_kill_ms", now - state.SlainMs).Bool("sanctum", IsInSanctum(bot)).Emit();
+    // the turn-in opened the prompt when the bot has a Nebulous Voidcore; a client's player answers it there
+    if (!hasClient && sPreyRewardMgr->RollBonus(bot))
+        BotEvent("Prey", "reward", "bonus_roll").Bot(bot).UInt("quest", state.HuntQuest).Emit();
     EndHunt(bot, state, "done", now);
     Enter(bot, state, Phase::ToTable, "turned_in", now);
     if (hasClient)

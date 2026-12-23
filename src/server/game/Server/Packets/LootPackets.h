@@ -129,6 +129,15 @@ namespace WorldPackets
             ObjectGuid Unit;
         };
 
+        // The roll button of the bonus roll prompt
+        class BonusRoll final : public ClientPacket
+        {
+        public:
+            explicit BonusRoll(WorldPacket&& packet) : ClientPacket(CMSG_BONUS_ROLL, std::move(packet)) { }
+
+            void Read() override { }
+        };
+
         class LootMoney final : public ClientPacket
         {
         public:
