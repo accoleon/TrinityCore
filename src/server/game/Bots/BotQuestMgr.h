@@ -1674,6 +1674,9 @@ private:
     /// a harmful magma/slime liquid, (x, y, z) become the nearest dry spot round it (BotHazard::FindDryPointNear), so the
     /// bot waits there instead of in the liquid and its arrival is measured there. Returns whether the point moved.
     bool DryStandPoint(Player* bot, State& state, float& x, float& y, float& z);
+    /// The walk of a turn-in row to its ender's spawn at (x, y, z), away from the row's point
+    /// (TurnInEnderSpawnAwayFromPoint); writes the `turnin_ender_spawn` event once per row entry.
+    void WalkToTurnInEnderSpawn(Player* bot, State& state, BotGuideStep const& step, uint32 ender, float x, float y, float z);
 
     /// True when \a step's budget is split into travel + interaction: the steps
     /// whose action walks to a target and then interacts with it - the

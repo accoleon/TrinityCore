@@ -2817,6 +2817,17 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
 
     uint32 const goEntry = sBotGuideMgr->GetQuestEnderGameObject(step.QuestId);
 
+    // A creature ender out of range is not walked to when the hand-in is at a gameobject ender's spawn: the gameobject
+    // arm below takes the step.
+    if (npcId && !bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE))
+    {
+        float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+        uint32 ender = 0;
+        bool gameObjectEnder = false;
+        if (TurnInEnderSpawnAwayFromPoint(bot, step, ex, ey, ez, ender, gameObjectEnder) && gameObjectEnder)
+            npcId = 0;
+    }
+
     if (npcId)
     {
         Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
@@ -2829,17 +2840,11 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
                 DescribeTravelTarget(bot, step));
             // No ender spawns at the row's point: the nearest spawn of one is where the quest is handed in.
             float ex = 0.0f, ey = 0.0f, ez = 0.0f;
-            if (uint32 ender = 0; TurnInEnderSpawnAwayFromPoint(bot, step, ex, ey, ez, ender))
+            uint32 ender = 0;
+            bool gameObjectEnder = false;
+            if (TurnInEnderSpawnAwayFromPoint(bot, step, ex, ey, ez, ender, gameObjectEnder))
             {
-                if (state.TurnInEnderSpawnStep != state.Step || state.TurnInEnderSpawnRoute != state.Route)
-                {
-                    state.TurnInEnderSpawnStep = state.Step;
-                    state.TurnInEnderSpawnRoute = state.Route;
-                    GuideEv("step", "turnin_ender_spawn", bot, state).UInt("quest", step.QuestId).UInt("ender", ender)
-                        .Real("x", ex).Real("y", ey).Real("z", ez).Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
-                }
-                DryStandPoint(bot, state, ex, ey, ez);
-                WalkToTarget(bot, state, ex, ey, ez);
+                WalkToTurnInEnderSpawn(bot, state, step, ender, ex, ey, ez);
                 return;
             }
             MoveToResolved(bot, state, step, npcId);
@@ -2887,9 +2892,14 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         // `no_ender` row would be false). The step is kept on such a refusal: it
         // retries and then skips it through its own budget, and `Advance` here
         // would leave the quest COMPLETE forever.
-        if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
+        std::vector<uint32> goEntries;
+        for (auto const& [quest, ender] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
+            goEntries.push_back(ender);
+
+        uint32 usedEntry = goEntry;
+        if (!UseGameObjectQuestSource(bot, state, step, goEntries, true, &usedEntry))
             FailStep(bot, state, step.QuestId, PROBLEM_NO_ENDER, "gameobject quest ender refused: "
-                + DescribeGameObjectQuestSource("gameobject_questender", goEntry));
+                + DescribeGameObjectQuestSource("gameobject_questender", usedEntry));
 
         return;
     }
@@ -3372,6 +3382,20 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     return false;
 }
 
+void BotQuestMgr::WalkToTurnInEnderSpawn(Player* bot, State& state, BotGuideStep const& step, uint32 ender,
+    float x, float y, float z)
+{
+    if (state.TurnInEnderSpawnStep != state.Step || state.TurnInEnderSpawnRoute != state.Route)
+    {
+        state.TurnInEnderSpawnStep = state.Step;
+        state.TurnInEnderSpawnRoute = state.Route;
+        GuideEv("step", "turnin_ender_spawn", bot, state).UInt("quest", step.QuestId).UInt("ender", ender)
+            .Real("x", x).Real("y", y).Real("z", z).Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
+    }
+    DryStandPoint(bot, state, x, y, z);
+    WalkToTarget(bot, state, x, y, z);
+}
+
 bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
     uint32 goEntry, bool turnIn)
 {
@@ -3444,6 +3468,21 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
         // (a phase the bot holds is not a defect), and the walk below closes the distance.
         if (std::string const phased = DescribePhasedAway(bot, "gameobject", goEntry); !phased.empty())
             RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
+
+        // A turn-in whose point no ender spawns at goes to the gameobject ender's spawn, as the trip does.
+        if (turnIn)
+        {
+            float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+            uint32 ender = 0;
+            bool gameObjectEnder = false;
+            if (TurnInEnderSpawnAwayFromPoint(bot, step, ex, ey, ez, ender, gameObjectEnder) && gameObjectEnder)
+            {
+                if (usedEntry)
+                    *usedEntry = ender;
+                WalkToTurnInEnderSpawn(bot, state, step, ender, ex, ey, ez);
+                return true;
+            }
+        }
 
         std::string entryList;
         for (uint32 entry : goEntries)

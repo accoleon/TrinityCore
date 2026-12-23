@@ -166,7 +166,8 @@ namespace BotQuestDetail
         return step.QuestId && IsCoordinateOnlyObjective(step);
     }
 
-    bool TurnInEnderSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32& entry)
+    bool TurnInEnderSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32& entry,
+        bool& gameObject)
     {
         constexpr float TURNIN_ENDER_NEAR_POINT_YD = 100.0f;
         if (!bot || step.Action != BotGuideAction::TurnIn || !step.QuestId || !step.HasCoordinate())
@@ -198,16 +199,41 @@ namespace BotQuestDetail
                     best = d;
                 }
             }
+        BotWorldIndex::SpawnPos const* nearestObject = nullptr;
+        uint32 nearestObjectEntry = 0;
+        float bestObject = 0.0f;
         for (auto const& [quest, ender] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
             for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(ender))
+            {
                 if (nearPoint(spawn.Map, spawn.X, spawn.Y))
                     return false;
-        if (!nearest)
+                if (spawn.Map != bot->GetMapId())
+                    continue;
+                float const d = bot->GetExactDist2d(spawn.X, spawn.Y);
+                if (!nearestObject || d < bestObject)
+                {
+                    nearestObject = &spawn;
+                    nearestObjectEntry = ender;
+                    bestObject = d;
+                }
+            }
+        // A creature ender with a spawn on the map is preferred to any gameobject ender.
+        if (nearest)
+        {
+            x = nearest->X;
+            y = nearest->Y;
+            z = nearest->Z;
+            entry = nearestEntry;
+            gameObject = false;
+            return true;
+        }
+        if (!nearestObject)
             return false;
-        x = nearest->X;
-        y = nearest->Y;
-        z = nearest->Z;
-        entry = nearestEntry;
+        x = nearestObject->X;
+        y = nearestObject->Y;
+        z = nearestObject->Z;
+        entry = nearestObjectEntry;
+        gameObject = true;
         return true;
     }
 
@@ -4134,7 +4160,9 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     }
 
     // A turn-in whose point no ender spawns at goes to the ender's nearest spawn (TurnInEnderSpawnAwayFromPoint).
-    if (uint32 ender = 0; TurnInEnderSpawnAwayFromPoint(bot, step, x, y, z, ender))
+    uint32 ender = 0;
+    bool gameObjectEnder = false;
+    if (TurnInEnderSpawnAwayFromPoint(bot, step, x, y, z, ender, gameObjectEnder))
         return true;
 
     // A click step's trip goes to the object's own spawn when one stands at the guide point (SnapClickPointToSpawn).
