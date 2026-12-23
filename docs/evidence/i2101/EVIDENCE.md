@@ -1,29 +1,36 @@
 # Harandar rift quests: two staged bots at Zygor step 83
 
-Stage: `i2101.stage`. Binary rev 630466b63473; the branch adds world SQL only, applied by the updater on the
-first boot, before the stage ran. Key event rows: `event-rows.txt` (Mirel guid 95, Aldric guid 96).
+Stage: `i2101.stage` (Mirel guid 95, Aldric guid 96, level 84, not grouped). Times PST, 2026-12-23.
 
-## Result: fail at step 84
+## Final window: pass (binary 059c6c91c7b1, `event-rows-final.txt`)
 
-- Step 83 passes for both: objective 462165 full (`objectives_done` Aldric 15:00:22, Mirel 14:59:15),
-  86860 status complete.
-- Step 84 stops both: the quest-less `walk` row (guide point -380.0, -1207.7) resolves to z 4436.4. Mirel
-  `step.failed` `hop_failed` 15:01:20, Aldric 15:03:49, `then: stop`.
-- Not run: the turn-in of 86860, the accept and turn-in of 86862, the kill of 237658, the loot of 527509.
-- Objective 461914 not exercised: no event names spell 1227652 or 1237190.
-- No death, no `mechanic_skip` for either bot. DBErrors.log: no line for the entries, guids or spell link.
+Before the stage: goal `none` and `.bots quest <bot> remove 86862` and `86865`, the quests an earlier window had left
+rewarded. No GM line after the stage.
 
-## Cause (read in the code, not tested by a change)
+| observable | Mirel | Aldric |
+|---|---|---|
+| 86860 objectives done (step 83) | 15:25:35 | 15:25:03 |
+| 86860 turned in at 237284 (step 84) | 15:25:56 | 15:25:25 |
+| 237658 killed (step 85) | 15:27:15, after its respawn | 15:25:52 |
+| 527509 looted in the cave (step 86) | 15:27:27 | 15:25:56 |
+| 86862 turned in at 237284 (step 87) | 15:27:50 | 15:26:17 |
 
-`ProbeFloors` (BotGuideMgr.cpp) finds floors top-down and steps with `BotSteer::NextSurfaceDown`
-(BotSteer.cpp), which searches 500 yd under each surface. At the step 84 point the navmesh holds floors at
-702.5 and 4434.7 (`navmesh-floors.txt`), the cave floor and the shell of the sky, 3730 yd apart. The chain
-ends at the shell, so `DropSkyShell` has no lower floor to keep. No `Guide.step.floor` row is logged for the
-step, which fits a single probed floor.
+No `step_timeout`, `mechanic_skip`, `objective_unhandled` or failed step for either bot; no `DBErrors.log` line names the
+entries, the guids or the spell link. Objective 461914 (optional) and the spell link are not exercised: neither bot used
+item 239131.
 
-## Kills (distinct creatures killed, from `Combat.damage.done` with `killed`)
+## Earlier windows
 
-| bot | 237681 | 237684 | 241646 | 241639 | other |
-|---|---|---|---|---|---|
-| Mirel | 2 | 2 | 2 | 0 | |
-| Aldric | 4 | 2 | 1 | 1 | 237605 x2 |
+1. World SQL only (`event-rows.txt`): the bar fills, then both bots stop at step 84 with `hop_failed`: the point at the
+   cave's mouth resolves to z 4436.4, the shell of the sky. The terrain has a hole there (`.bots floors`: grid height
+   -100000, floors 4436.45, 4370.70, 724.57, 724.02, 702.00), so `BotSteer::NextSurfaceDown` found neither a model
+   surface within 500 yd nor terrain, and the listing ended at the shell (`navmesh-floors.txt`).
+2. With the full-depth search over a hole: both walk into the cave and turn 86860 in; Aldric turns 86862 in; Mirel gets
+   one `step_timeout` at step 85, as 237658 had a 300 s respawn and the step's budget is 240 s. The respawn is 60 s, an
+   estimate: the reference core has the creature in a quest phase.
+3. With the 60 s respawn: Mirel passes; Aldric skipped 86862, left rewarded by window 2.
+
+## Outside the window
+
+Step 91 (94677, Ruia's Storage) fails with `hop_failed`: the point resolves to the terrain at 1284.43 under the
+building's floor at 1290.05. The terrain has no hole there, so `NextSurfaceDown` answers it as before this change.
