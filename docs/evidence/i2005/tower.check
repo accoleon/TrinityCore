@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_04_world_quest_giver_tower_floor.sql'" == 1
+db world "SELECT ROUND(position_z,3) FROM creature WHERE guid=99482683 AND id=247394" == 134.635
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=95 AND quest=91345" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=95 AND quest=91347" == 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=95" == 0
