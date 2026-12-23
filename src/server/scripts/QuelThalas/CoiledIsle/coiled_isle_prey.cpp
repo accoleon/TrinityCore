@@ -689,32 +689,6 @@ class spell_ralkala_delayed_demise : public AuraScript
     }
 };
 
-// 1287731 - Chain Lightning: jumps once, to the player closest to the one it struck
-class spell_ralkala_chain_lightning : public SpellScript
-{
-    static constexpr float JumpRange = 40.0f;
-
-    void HandleAfterHit()
-    {
-        Unit* caster = GetCaster();
-        Unit* target = GetHitUnit();
-        if (!target || GetSpell()->IsTriggered())
-            return;
-
-        std::vector<Player*> players;
-        target->GetPlayerListInGrid(players, JumpRange);
-        std::erase_if(players, [&](Player const* player) { return player == target || !player->IsAlive() || !caster->IsValidAttackTarget(player); });
-        if (!players.empty())
-            caster->CastSpell(*std::ranges::min_element(players, {}, [&](Player const* player) { return target->GetDistance(player); }),
-                Spells::ChainLightning, TRIGGERED_FULL_MASK);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_ralkala_chain_lightning::HandleAfterHit);
-    }
-};
-
 // 1287737 - Earth Tomb
 class spell_ralkala_earth_tomb : public SpellScript
 {
@@ -785,7 +759,6 @@ void AddSC_coiled_isle_prey()
     RegisterSpellScript(spell_coiled_isle_torment_heartbeat);
     RegisterSpellScript(spell_coiled_isle_corpse_snake_heartbeat);
     RegisterSpellScript(spell_ralkala_delayed_demise);
-    RegisterSpellScript(spell_ralkala_chain_lightning);
     RegisterSpellScript(spell_ralkala_earth_tomb);
     RegisterSpellScript(spell_ralkala_earth_tomb_summon);
     RegisterSpellScript(spell_ralkala_call_snakes);

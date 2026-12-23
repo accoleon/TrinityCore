@@ -1,6 +1,7 @@
 # Check 5, brazier 3: Preyana stands alone and is killed: Ral'kala leaves and the brazier takes offerings again.
 wth-char Preyana
 console 'revive Preyana'
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET"),b=SetBinding("F9","TOGGLEAUTORUN")}' 'results[0].b' == true
 sleep 3
 type .go xyz 5934.0 -12071.6 138.4 0 5.8
 sleep 9

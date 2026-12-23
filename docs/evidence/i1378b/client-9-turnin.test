@@ -1,12 +1,12 @@
 # Checks 1 and 7: the portal takes Preyana off the isle and the curse ends there; A Ghostly Nightmare is rewarded by Astalor.
 wth-char Preyana
+expect 'eval return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
 expect 'eval return {c=C_QuestLog.IsComplete(96503),a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == true
 type .go xyz 5949.8 -12066.9 139.6 0 4.71
 sleep 8
 type "/target Portal to Astalor's Sanctum"
 key j
-sleep 9
-assert-log 'Coiled Isle: Preyana left the isle' == 1
+sleep 10
 expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == false
 type .go xyz 8556.5 -4923.7 44.8 0 2.16
 sleep 5

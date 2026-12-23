@@ -183,7 +183,6 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (1297146,'spell_coiled_isle_torment_heartbeat'),
 (1297304,'spell_coiled_isle_corpse_snake_heartbeat'),
 (1297618,'spell_ralkala_delayed_demise'),
-(1287731,'spell_ralkala_chain_lightning'),
 (1287737,'spell_ralkala_earth_tomb'),
 (1287746,'spell_ralkala_earth_tomb_summon'),
 (1287866,'spell_ralkala_call_snakes');
