@@ -4,6 +4,9 @@
 
 UPDATE `quest_template_addon` SET `ScriptName` = 'quest_prey_anguish_from_beyond' WHERE `ID` = 96528;
 
+-- Sanctum Attendant Ethrandil stands on the threshold of the crypt, not on the hill above it (video)
+UPDATE `creature` SET `position_z` = 129.66 WHERE `guid` = 99483001 AND `id` = 265529;
+
 -- Creatures: level of the isle, 1 gold 70 silver to 2 gold 10 silver each (video: 1 gold 70 silver from one kill)
 UPDATE `creature_template` SET `faction` = 14, `AIName` = 'SmartAI' WHERE `entry` IN (265515,265566);
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 5381, `GoldMin` = 17000, `GoldMax` = 21000 WHERE `DifficultyID` = 0 AND `Entry` IN (265515,265566);

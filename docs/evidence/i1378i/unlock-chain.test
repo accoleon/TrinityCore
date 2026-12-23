@@ -1,0 +1,239 @@
+# The Prey unlock chain by the client character Preyone: 95114, 92926, 92945, 93043, 93086, 92177. J is INTERACTTARGET, SoftTargetInteract is 3.
+wth-char Preyone
+expect 'eval WthRoleOverlay:Hide() C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
+expect 'eval SetBindingSpell("CTRL-K","Judgment") SetBindingSpell("CTRL-H","Consecration") SetBindingSpell("CTRL-B","Blessed Hammer") return {a=SetBinding("CTRL-T","STARTATTACK")}' 'results[0].a' == true
+expect 'eval function WS(q) for i=1,GetNumAvailableQuests() do if select(5,GetAvailableQuestInfo(i))==q then SelectAvailableQuest(i) end end if #C_GossipInfo.GetAvailableQuests()>0 then C_GossipInfo.SelectAvailableQuest(q) end return 1 end return {n=1}' 'results[0].n' == 1
+expect 'eval function WE(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end if #C_GossipInfo.GetActiveQuests()>0 then C_GossipInfo.SelectActiveQuest(q) end return 1 end return {n=1}' 'results[0].n' == 1
+type .go xyz 9510 -3890 57.4 0 4.7
+sleep 5
+shot objects-no-quest
+type .go xyz 8440.5 -4672.6 39.2 0 0
+sleep 5
+type /target Image of Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WS(95114)}' 'results[0].n' == 1
+sleep 2
+shot offer-95114
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 95114
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(95114)}' 'results[0].l' == true
+type .go xyz 8556.5 -4923.7 44.8 0 2.16
+sleep 5
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WE(95114)}' 'results[0].n' == 1
+sleep 1
+expect 'eval local q=GetQuestID() CompleteQuest() return {q=q}' 'results[0].q' == 95114
+sleep 1
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 2
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(95114)}' 'results[0].d' == true
+key j
+sleep 2
+expect 'eval return {n=WS(92926)}' 'results[0].n' == 1
+sleep 2
+shot offer-92926
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 92926
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(92926)}' 'results[0].l' == true
+type .go xyz 9522 -3886 57.4 0 0
+sleep 5
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WE(92926)}' 'results[0].n' == 1
+sleep 1
+expect 'eval local q=GetQuestID() CompleteQuest() return {q=q}' 'results[0].q' == 92926
+sleep 1
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 2
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(92926)}' 'results[0].d' == true
+key j
+sleep 2
+expect 'eval return {n=WS(92945)}' 'results[0].n' == 1
+sleep 2
+shot offer-92945
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 92945
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(92945)}' 'results[0].l' == true
+type .go xyz 9508 -3892.4 57.3 0 4.7
+sleep 5
+shot 92945-vessel-before
+key j
+sleep 4
+shot 92945-vessel-after
+expect 'eval local r=0 for _,o in ipairs(C_QuestLog.GetQuestObjectives(92945)) do if o.finished then r=r+1 end end return {n=r}' 'results[0].n' >= 1
+type .go xyz 9505.4 -3895.9 57.3 0 4.7
+sleep 5
+shot 92945-trap-1-before
+key j
+sleep 4
+shot 92945-trap-1-after
+expect 'eval local r=0 for _,o in ipairs(C_QuestLog.GetQuestObjectives(92945)) do if o.finished then r=r+1 end end return {n=r}' 'results[0].n' >= 2
+type .go xyz 9509.3 -3896.3 57.3 0 4.7
+sleep 5
+shot 92945-trap-2-before
+key j
+sleep 4
+shot 92945-trap-2-after
+expect 'eval local r=0 for _,o in ipairs(C_QuestLog.GetQuestObjectives(92945)) do if o.finished then r=r+1 end end return {n=r}' 'results[0].n' >= 3
+type .go xyz 9512 -3895.3 57.3 0 4.7
+sleep 5
+shot 92945-remnant-before
+key j
+sleep 4
+shot 92945-remnant-after
+expect 'eval local r=0 for _,o in ipairs(C_QuestLog.GetQuestObjectives(92945)) do if o.finished then r=r+1 end end return {n=r}' 'results[0].n' >= 4
+sleep 8
+type .go xyz 9518 -3895.3 57.3 0 4.7
+sleep 5
+shot 92945-anguish-before
+key j
+sleep 4
+shot 92945-anguish-after
+expect 'eval return {c=C_QuestLog.IsComplete(92945)}' 'results[0].c' == true
+type .go xyz 9522 -3886 57.4 0 0
+sleep 5
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WE(92945)}' 'results[0].n' == 1
+sleep 1
+expect 'eval local q=GetQuestID() CompleteQuest() return {q=q}' 'results[0].q' == 92945
+sleep 1
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 2
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(92945)}' 'results[0].d' == true
+key j
+sleep 2
+expect 'eval return {n=WS(93043)}' 'results[0].n' == 1
+sleep 2
+shot offer-93043
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 93043
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(93043)}' 'results[0].l' == true
+type .go xyz 9514 -3894 57.3 0 4.7
+sleep 5
+shot 93043-cage
+key j
+sleep 3
+shot 93043-fight
+type /target Captured Gnarldin
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+key ctrl+t
+key ctrl+k
+key ctrl+b
+key ctrl+h
+sleep 2
+shot 93043-after-fight
+expect 'eval return {c=C_QuestLog.IsComplete(93043)}' 'results[0].c' == true
+type .go xyz 9522 -3886 57.4 0 0
+sleep 5
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WE(93043)}' 'results[0].n' == 1
+sleep 1
+expect 'eval local q=GetQuestID() CompleteQuest() return {q=q}' 'results[0].q' == 93043
+sleep 1
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 2
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(93043)}' 'results[0].d' == true
+key j
+sleep 2
+expect 'eval return {n=WS(93086)}' 'results[0].n' == 1
+sleep 2
+shot offer-93086
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 93086
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(93086)}' 'results[0].l' == true
+type .go xyz 9510 -3890 57.4 0 4.7
+sleep 5
+shot objects-after
+type .go xyz 8556.5 -4923.7 44.8 0 2.16
+sleep 5
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval return {n=WE(93086)}' 'results[0].n' == 1
+sleep 1
+expect 'eval local q=GetQuestID() CompleteQuest() return {q=q}' 'results[0].q' == 93086
+sleep 1
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 2
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(93086)}' 'results[0].d' == true
+key j
+sleep 2
+expect 'eval return {n=WS(92177)}' 'results[0].n' == 1
+sleep 2
+shot offer-92177
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 92177
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(92177)}' 'results[0].l' == true
+shot 92177-accepted
