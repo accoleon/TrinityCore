@@ -1810,6 +1810,7 @@ void BotQuestMgr::ResetStepInteraction(State& state)
 {
     state.ObjectiveCreditStalled = false;
     state.PaidGossipAttempts = 0;
+    state.GossipSelectTotal = -1;
     state.SummonTalkSinceMs = 0;
     state.LastPaidGossipMs = 0;
     state.ObjectiveGossipTries = 0;

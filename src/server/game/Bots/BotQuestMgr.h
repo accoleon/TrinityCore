@@ -1045,6 +1045,7 @@ private:
         // When CreditStepQuestSmartGossip's last pick credited nothing at once (0 = none): the pick is not repeated
         // for BOT_STEP_GOSSIP_ANSWER_MS while what it started answers. Cleared by Advance.
         uint32 StepGossipAnswerMs = 0;
+        int32 GossipSelectTotal = -1;           // the quest's objective total at its last call (CreditGossipSelectObjective)
         // CreditGossipSelectObjective: the creature whose gossip option the last pick chose. Its option can turn it
         // hostile (a duel): the step fights it while it is, and picks again once it is friendly with no credit.
         // Cleared by Advance.
@@ -2504,7 +2505,8 @@ private:
     /// Highlord Darion Mograine"): walk to the step point, open the gossip of the
     /// friendly NPC there whose SmartAI has SMART_EVENT_GOSSIP_SELECT rows and pick
     /// the offered option it acts on, through HandleGossipSelectOptionOpcode.
-    bool CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// \a at is looked around instead of the step's point.
+    bool CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step, Position const* at = nullptr);
     /// A `talk` row naming an NPC whose own spawns carry no gossip-select credit for the row's MONSTER objective, while
     /// another creature template of the same name has a SmartAI gossip-select row that gives that credit (Zygor names
     /// one template for a creature the world data splits into several): the row is CreditGossipSelectObjective's at

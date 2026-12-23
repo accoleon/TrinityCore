@@ -5546,10 +5546,17 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     return true;
 }
 
-bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step)
+bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step, Position const* at /*= nullptr*/)
 {
-    if (!bot || !step.QuestId || !step.HasCoordinate())
+    if (!bot || !step.QuestId || (!at && !step.HasCoordinate()))
         return false;
+    // A duel's credit comes from the fight, after its pick: the picks are counted again from each one.
+    if (int32 const total = GetQuestObjectiveTotal(bot, step.QuestId); total != state.GossipSelectTotal)
+    {
+        if (total > state.GossipSelectTotal && state.GossipSelectTotal >= 0)
+            state.PaidGossipAttempts = 0;
+        state.GossipSelectTotal = total;
+    }
     if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
     {
         BOT_QUEST_DIAG(bot, state, "scripted gossip for quest " + std::to_string(step.QuestId) + " given up ("
@@ -5562,7 +5569,9 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
-    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+    if (at)
+        at->GetPosition(x, y, z);
+    else if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
         BOT_QUEST_DIAG(bot, state, "scripted gossip: the step point does not resolve on this map");
         return false;
@@ -5605,7 +5614,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     // the point - not around the bot, so a walk to one NPC does not leave the area the NPCs are looked for in.
     constexpr float GOSSIP_NPC_RANGE = 30.0f;
     constexpr float GOSSIP_POINT_RANGE = 10.0f;
-    bool const onMap = !step.HasMapId || bot->GetMapId() == step.MapId;
+    bool const onMap = at || !step.HasMapId || bot->GetMapId() == step.MapId;
     if (onMap && bot->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
     {
         WalkToTarget(bot, state, x, y, z);
@@ -8964,10 +8973,19 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             }
         }
         // The row names the option that starts the fight with the creature (a duel whose script gives the credit): it is
-        // picked and the partner fought as a talk row does.
-        if (questId && questId == step.QuestId && StepNamesGossipOption(step) && !GetSmartGossipSelects(target).empty()
-            && CreditGossipSelectObjective(bot, state, step))
-            return;
+        // picked and the partner fought as a talk row does, around the creature found. With every one there busy or
+        // beaten the row waits for the next.
+        if (questId && questId == step.QuestId && StepNamesGossipOption(step) && !GetSmartGossipSelects(target).empty())
+        {
+            Position const at = target->GetPosition();
+            if (CreditGossipSelectObjective(bot, state, step, &at))
+                return;
+            if (step.Bound && !state.ObjectiveCreditStalled && state.PaidGossipAttempts < BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+            {
+                HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ true);
+                return;
+            }
+        }
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
