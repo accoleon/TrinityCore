@@ -1,5 +1,6 @@
 -- A clickable geode: the click throws a pickaxe at it, the hit gives the click's kill credit to the clicker,
--- and the geode despawns until it respawns. The click is offered while the quest is taken and not complete.
+-- and the geode despawns until it respawns. The credit is on the click spell's own hit, which reaches one
+-- geode; the spell it triggers also hits an area. The click is offered while the quest is taken and not complete.
 
 UPDATE `creature_template` SET `npcflag` = 16777216, `AIName` = 'SmartAI' WHERE `entry` = 193671;
 
@@ -13,7 +14,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 
 DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 193671;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(193671, 0, 0, 1, '', 8, 0, 100, 1, 382012, 0, 0, 0, 0, '', 33, 193672, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Volcanic Geode - On pickaxe hit - kill credit to the invoker, once per spawn'),
+(193671, 0, 0, 1, '', 8, 0, 100, 1, 382013, 0, 0, 0, 0, '', 33, 193672, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Volcanic Geode - On pickaxe hit - kill credit to the invoker, once per spawn'),
 (193671, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 500, 60, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Volcanic Geode - Linked - despawn and respawn');
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99871900 AND 99871914;

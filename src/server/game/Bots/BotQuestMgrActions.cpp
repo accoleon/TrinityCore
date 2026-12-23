@@ -5547,10 +5547,19 @@ GameObject* BotQuestMgr::FindStepZoneExitCaster(Player* bot, BotGuideStep const&
 
 bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step)
 {
-    if (!bot || !step.QuestId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+    if (!bot || !step.QuestId)
         return false;
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     if (!quest || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    // The cap counts clicks since the last credit: a row that needs several credits gets the full count for each. The
+    // credit of a click with a cast lands on a later tick, so it is read here and not after the click.
+    if (int32 const total = GetQuestObjectiveTotal(bot, step.QuestId); state.StepGossipTotal >= 0 && total > state.StepGossipTotal)
+    {
+        state.PaidGossipAttempts = 0;
+        state.StepGossipTotal = total;
+    }
+    if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
         return false;
     uint16 const slot = bot->FindQuestSlot(step.QuestId);
     if (slot >= MAX_QUEST_LOG_SIZE)
@@ -5632,6 +5641,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     state.LastPaidGossipMs = now;
     ++state.PaidGossipAttempts;
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+    state.StepGossipTotal = before;
     // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
     if (HoldForLanding(bot, state))
         return true;    // no dismount in the air: wait for the landing

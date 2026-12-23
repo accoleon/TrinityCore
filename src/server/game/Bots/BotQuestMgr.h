@@ -969,7 +969,7 @@ private:
         uint32 OverrideCastSpell = 0;
         uint32 OverrideCastObjective = 0;
         uint32 OverrideCastMs = 0;
-        // CreditStepQuestSmartGossip: the quest's objective total at its last pick; a pick after the total grew
+        // CreditStepQuestSmartGossip, CreditSpellClickObjective: the quest's objective total at the last pick or click; one after the total grew
         // starts the attempt count over (the cap counts picks that credited nothing). -1 = none yet. Cleared by Advance.
         int32 StepGossipTotal = -1;
         // When CreditStepQuestSmartGossip's last pick credited nothing at once (0 = none): the pick is not repeated
