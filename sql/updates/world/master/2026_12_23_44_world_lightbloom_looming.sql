@@ -21,7 +21,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (236743, 0, 0, 1, '', 62, 0, 100, 0, 912046737, 0, 0, 0, 0, '', 33, 240539, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Orweyna - On follow option selected - talk credit to the invoker'),
 (236743, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Orweyna - Linked - close gossip'),
 (36899, 11, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 244261, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Lightbloom trail - On unit enter - Eversong Defender credit'),
-(99880003, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 240555, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Lightbloom trail end - On unit enter - arrival credit');
+(99880003, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 240555, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Lightbloom trail end - On unit enter - arrival credit'),
+(99880003, 12, 1, 0, '', 60, 0, 100, 0, 2000, 2000, 2000, 2000, 0, '', 33, 240555, 0, 0, 0, 0, 0, 0, NULL, 18, 10, 0, 0, 0, NULL, 0, 0, 0, 0, 'Lightbloom trail end - Every 2 seconds - arrival credit to the players inside');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 912046737 AND `SourceEntry` = 0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
@@ -29,8 +30,8 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 912046737, 0, 0, 0, 48, 0, 461601, 0, 0, 0, 0, 0, '', 'Orweyna gossip: trail not yet followed');
 
 /* Areatriggers: the two trail objectives are credited by entering the template of the objective's own id; the
-   second also credits the defender through its script. The arrival trigger is small so that it does not reach
-   the monstrosity's spawn: a player already inside when the kill credits would never enter it again. */
+   second also credits the defender through its script. The arrival trigger also credits the players
+   standing in it on a timer: a fight with the monstrosity can end inside it, and the enter event does not repeat. */
 DELETE FROM `areatrigger_template` WHERE (`Id` IN (36898, 36899) AND `IsCustom` = 0) OR (`Id` = 99880003 AND `IsCustom` = 1);
 INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `ActionSetId`, `ActionSetFlags`, `VerifiedBuild`) VALUES
 (36898, 0, 0, 0, 0, 0),

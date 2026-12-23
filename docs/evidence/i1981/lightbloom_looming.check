@@ -4,7 +4,7 @@ db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.gui
 db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Bloompal','Bloommag','Bloomwar','Bloomhun')" == 0
 db world "SELECT COUNT(*) FROM creature WHERE guid IN (99880001,99880002) AND id IN (244261,244383)" == 2
 db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99880001 AND 99880003" == 3
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_43_world_lightbloom_looming.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_44_world_lightbloom_looming.sql'" == 1
 log DBErrors.log "(236743|244383|912046737|133725|99880(001|002|003)|36898|lightbloom)" == 0
 log DBErrors.log "(36899|244261)" == 1
 log DBErrors.log "Entry 36899 SourceType 11 .*There is a killcredit spell for creatureEntry 244261" == 1
