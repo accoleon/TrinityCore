@@ -3982,6 +3982,7 @@ bool BotQuestMgr::SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideSt
         state.AcceptStarterSpawnX = nearest->X;
         state.AcceptStarterSpawnY = nearest->Y;
         state.AcceptStarterSpawnZ = nearest->Z;
+        state.NoTravelLiftedRoute = state.Route;
         // The row's trip to its point is over: the next travel check plans the one to the spawn.
         state.TravelCheckStep = UINT32_MAX;
         state.TravelStartedStep = UINT32_MAX;

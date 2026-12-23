@@ -699,6 +699,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.SceneWalkStep = UINT32_MAX;
     state.SceneFocusStep = UINT32_MAX;
     state.SceneSeated = false;
+    state.NoTravelLiftedRoute = nullptr;
     ResetStepInteraction(state);
     // The staged step plans its travel afresh, as an opened step does: a stage onto the step whose trip it
     // cleared (EnterRoute) left TravelStartedStep on it, and the step walked straight at its point with no trip.

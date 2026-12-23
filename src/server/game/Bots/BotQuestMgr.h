@@ -1148,6 +1148,8 @@ private:
         BotGuideRoute const* AcceptStarterSpawnRoute = nullptr;
         uint32 AcceptStarterSpawnMap = 0;
         float AcceptStarterSpawnX = 0.0f, AcceptStarterSpawnY = 0.0f, AcceptStarterSpawnZ = 0.0f;
+        /// The route whose rows' `|notravel` is lifted until the bot is back at a row's point (RowNoTravel), else null.
+        mutable BotGuideRoute const* NoTravelLiftedRoute = nullptr;
         /// The step whose no-route trip was answered by the Hearthstone (once per step entry).
         uint32 NoRouteHearthStep = UINT32_MAX;
         BotGuideRoute const* NoRouteHearthRoute = nullptr;
@@ -1975,8 +1977,9 @@ private:
     /// The router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
     BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
     /// Does the row's `|notravel` hold? The flag assumes the bot comes from the guide's points. It does not hold for a bot
-    /// that took the route's last accept at a starter's spawn away from that row's point (SendToAcceptStarterSpawn) and
-    /// still stands there: the trip back is planned and flown as any other. A trip under way keeps what it was started with.
+    /// sent to a starter's spawn away from an `accept` row's point (SendToAcceptStarterSpawn) until it is back at a row's
+    /// point, nor, after a restart, for one that still stands at the spawn of the route's last accept: the way back is
+    /// planned and flown as any other. A trip under way keeps what it was started with.
     static bool RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step);
     /// The nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position on
     /// the bot's map, 50 to 1000 yd away, where the navmesh cannot walk the bot) from whose landing the router reaches

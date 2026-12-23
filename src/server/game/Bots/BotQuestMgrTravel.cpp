@@ -4922,6 +4922,13 @@ bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideSte
         return false;
     if (state.Trip.Mode)
         return state.Trip.NoTravel;
+    if (state.Route && state.NoTravelLiftedRoute == state.Route)
+    {
+        if (!step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId()
+            || bot->GetExactDist2d(step.WorldX, step.WorldY) > BOT_NPC_SEARCH_RANGE)
+            return false;
+        state.NoTravelLiftedRoute = nullptr;
+    }
     if (!state.Route || !step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId()
         || bot->GetExactDist2d(step.WorldX, step.WorldY) <= BOT_NPC_SEARCH_RANGE)
         return true;
