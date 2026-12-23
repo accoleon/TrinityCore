@@ -1,0 +1,90 @@
+# item 2088 catch-up check on slice i2088, binary 940f12d3bc3, Bot.Questing.GuideSource = rxp (slice conf), one wave from catchup.stage, times UTC 2026-12-23
+# console after the stage: Catchaa/Catchab goal none then questing; .bots guide stage Catchd 176 (bc) guide
+
+## selection, cursor, quest and trip events (B bots, A bots, C, D)
+22:11:01.891|Catchab|Guide.selection.goal_set||{"from":"default","to":"none"}
+22:11:01.891|Catchab|Guide.selection.goal_applied||{"result":"memory","goal":"none"}
+22:11:01.894|Catchaa|Guide.selection.goal_set||{"from":"default","to":"none"}
+22:11:01.894|Catchaa|Guide.selection.goal_applied||{"result":"memory","goal":"none"}
+22:11:01.912|Catchba|Guide.selection.goal_set||{"from":"default","to":"none"}
+22:11:01.913|Catchba|Guide.selection.goal_applied||{"result":"memory","goal":"none"}
+22:11:01.913|Catchbb|Guide.selection.goal_set||{"from":"default","to":"none"}
+22:11:01.913|Catchbb|Guide.selection.goal_applied||{"result":"memory","goal":"none"}
+22:11:01.914|Catchd|Guide.selection.goal_set||{"from":"default","to":"none"}
+22:11:02.132|Catchd|Guide.selection.goal_applied||{"result":"memory","goal":"none"}
+22:11:02.173|Catchaa|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:02.173|Catchaa|Guide.selection.history|1220|{"finished":[],"deadly":[],"deadly_deaths":3}
+22:11:02.173|Catchaa|Guide.cursor.staged|1220|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":318,"step_order":196,"cleared_stop":false,"restage":false}
+22:11:02.173|Catchbb|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:02.177|Catchab|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:02.177|Catchab|Guide.selection.history|1220|{"finished":[],"deadly":[],"deadly_deaths":3}
+22:11:02.177|Catchab|Guide.cursor.staged|1220|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":318,"step_order":196,"cleared_stop":false,"restage":false}
+22:11:02.236|Catchd|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:02.237|Catchd|Guide.selection.history|1220|{"finished":[],"deadly":[],"deadly_deaths":3}
+22:11:02.237|Catchd|Guide.cursor.staged|1220|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":318,"step_order":196,"cleared_stop":false,"restage":false}
+22:11:02.247|Catchba|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:02.267|Catchc|Guide.selection.selected|0|{"guide":"RestedXP Midnight\\ab) Northshire Valley 2","steps":230,"via":"level_match","level":10,"map":0,"content_min":1,"band_min":1,"band_max":10,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+22:11:02.288|Catchc|Guide.selection.selected|0|{"guide":"RestedXP Midnight\\ab) Northshire Valley 2","steps":230}
+22:11:02.289|Catchbb|Guide.selection.history|1220|{"finished":[],"deadly":[],"deadly_deaths":3}
+22:11:02.291|Catchbb|Guide.selection.selected|1220|{"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","steps":93,"via":"level_match","level":26,"map":2444,"content_min":7,"band_min":1,"band_max":90,"skipped_content_above":3,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":true}
+22:11:02.295|Catchbb|Guide.cursor.fast_forward|1220|{"kind":"caught_up","from":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","frontier":312,"step":318,"zygor_step":196,"steps":324,"quest":38721,"done":41,"quests":63,"why":"frontier"}
+22:11:02.295|Catchbb|Guide.selection.selected|1220|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","steps":324}
+22:11:02.338|Catchba|Guide.selection.history|1220|{"finished":[],"deadly":[],"deadly_deaths":3}
+22:11:02.341|Catchba|Guide.selection.selected|1220|{"guide":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","steps":93,"via":"level_match","level":26,"map":2444,"content_min":7,"band_min":1,"band_max":90,"skipped_content_above":3,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":true}
+22:11:02.341|Catchba|Guide.cursor.fast_forward|1220|{"kind":"caught_up","from":"RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2","guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","frontier":312,"step":318,"zygor_step":196,"steps":324,"quest":38721,"done":41,"quests":63,"why":"frontier"}
+22:11:02.341|Catchba|Guide.selection.selected|1220|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","steps":324}
+22:11:06.147|Catchaa|Guide.selection.goal_set||{"from":"questing","to":"none"}
+22:11:07.336|Catchab|Guide.selection.goal_set||{"from":"questing","to":"none"}
+22:11:08.523|Catchd|Guide.cursor.staged|1220|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":287,"step_order":176,"cleared_stop":false,"restage":false}
+22:11:18.443|Catchc|Guide.selection.selected|0|{"step":0,"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","steps":209,"via":"next_guide","travelling":false,"next_map":0,"jump":"","jump_guide":""}
+22:11:19.790|Catchaa|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:20.980|Catchab|Guide.selection.goal_set||{"from":"none","to":"questing"}
+22:11:29.069|Catchc|Travel.executor.trip_open|0|{"trip_no":1,"site":"same","to_map":0,"to_x":-9468.150390625,"to_y":-1305.780029296875,"to_z":44.2328987121582,"to_uimap":37,"from_uimap":425,"plan_to_uimap":37,"cost_s":257.4265304803848,"plan_len_yd":1501.65478515625,"straight_yd":1297.6358642578125,"route":{"case_id":"Catchc","oracle":"cpp","found":true,"total_cost_s":257.4265,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0
+22:12:07.460|Catchc|Guide.cursor.rewound|0|{"step":147,"result":"rewound","reason":"prereq_step_not_run","to_step":147,"action":"accept","prereq":123,"quest":147,"prereq_status":"none"}
+22:12:08.217|Catchc|Guide.cursor.rewound|0|{"step":152,"result":"refused","reason":"already_rewound_this_pass","prereq":123,"quest":147}
+22:12:08.217|Catchc|Guide.quest.problem|0|{"step":152,"quest":147,"reason":"prereq_missing","problem_type":"quest","detail":"prerequisite quest 123 not rewarded (it is none); dependent previous quests 123 (none): the core wants at least one of them rewarded","recorded":true,"first_sighting":false}
+22:13:01.138|Catchba|Guide.quest.objective|1220|{"step":318,"quest":38721,"objective":278336,"objective_type":0,"object":93031,"from":0,"to":1,"required":1}
+22:13:01.138|Catchba|Guide.quest.objectives_done|1220|{"step":318,"quest":38721}
+22:13:01.390|Catchba|Travel.executor.trip_open|1220|{"trip_no":1,"site":"same","to_map":1220,"to_x":3089.550048828125,"to_y":7450.2099609375,"to_z":52.5797004699707,"to_uimap":642,"from_uimap":641,"plan_to_uimap":642,"cost_s":-1000000,"plan_len_yd":369.6633605957031,"straight_yd":369.6633605957031,"route":{"case_id":"Catchba","oracle":"cpp","found":true,"total_cost_s":-1000000.0000,"hops":[{"kind":"walk","content_key":null,"title":"forcedirect","ed
+22:16:27.811|Catchba|Travel.executor.trip_open|1220|{"trip_no":2,"site":"same","to_map":1220,"to_x":3089.550048828125,"to_y":7450.2099609375,"to_z":52.5797004699707,"to_uimap":642,"from_uimap":641,"plan_to_uimap":642,"cost_s":-1000000,"plan_len_yd":277.0165710449219,"straight_yd":277.0165710449219,"route":{"case_id":"Catchba","oracle":"cpp","found":true,"total_cost_s":-1000000.0000,"hops":[{"kind":"walk","content_key":null,"title":"forcedirect","ed
+22:16:50.208|Catchba|Guide.quest.turned_in|1220|{"step":319,"quest":38719,"quest_level":26,"to":"npc","entry":95028,"xp":3600,"reward_item":0}
+22:16:51.223|Catchba|Guide.quest.turned_in|1220|{"step":322,"quest":38721,"quest_level":26,"to":"npc","entry":93149,"xp":3600,"reward_item":0}
+22:16:51.475|Catchba|Travel.executor.trip_open|1220|{"trip_no":3,"site":"same","to_map":1220,"to_x":2636.719970703125,"to_y":6714.740234375,"to_z":105.96900177001953,"to_uimap":641,"from_uimap":641,"plan_to_uimap":641,"cost_s":150.1657257080078,"plan_len_yd":875.9666748046875,"straight_yd":875.9666748046875,"route":{"case_id":"Catchba","oracle":"cpp","found":true,"total_cost_s":150.1657,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge
+
+## first step.open per bot
+Catchaa|22:11:02.296|318|196|RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2
+Catchab|22:11:02.289|318|196|RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2
+Catchba|22:11:02.341|318|196|RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2
+Catchbb|22:11:02.295|318|196|RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2
+Catchc|22:11:02.288|1|2|RestedXP Midnight\ab) Northshire Valley 2
+Catchd|22:11:02.328|318|196|RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2
+
+## first and last damage by each priest on Lieutenant Desdel Stareye (93031, one spawn, respawn 3600 s)
+Catchaa|Creature-0-1-1220-0-93031-0000000038|22:12:57.029|22:12:57.029|1
+Catchab|Creature-0-1-1220-0-93031-0000000038|22:12:56.938|22:12:56.938|1
+Catchba|Creature-0-1-1220-0-93031-0000000038|22:12:57.370|22:12:57.370|1
+Catchbb|Creature-0-1-1220-0-93031-0000000038|22:11:10.631|22:12:03.410|2
+Catchd|Creature-0-1-1220-0-93031-0000000038|22:12:57.441|22:12:57.441|1
+
+## last step row per bot
+Catchaa|22:16:41|bound|{"step":318,"kind":"hunt_all_empty","quest":38721,"points":2}
+Catchab|22:16:42|bound|{"step":318,"kind":"hunt_all_empty","quest":38721,"points":2}
+Catchba|22:16:51|open|{"guide":"RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2","step":323,"zygor_step":201,"action":"turnin","quest_id":38663,"objective":-1,"npc_id":0,"npc_name":"The Die is Cast","gameobject_id":0,"item_id":0,"from_step":322,"step_map":1220,"step_x":26
+Catchbb|22:16:02|bound|{"step":318,"kind":"hunt_all_empty","quest":38721,"points":2}
+Catchc|22:12:08|open|{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":152,"zygor_step":102,"action":"accept","quest_id":147,"objective":-1,"npc_id":0,"npc_name":"Manhunt","gameobject_id":0,"item_id":0,"from_step":149,"step_map":0,"step_x":-9468.1552734375,"step_y":-1305.
+Catchd|22:16:43|bound|{"step":318,"kind":"hunt_all_empty","quest":38721,"points":2}
+
+## after saveall: character_bot_route (guide, step, step_order) and quest log (quest:status, 1 complete, 3 incomplete)
+name	guide_key	step	step_order
+Catchaa	RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2	318	196
+Catchab	RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2	318	196
+Catchba	RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2	323	201
+Catchbb	RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2	318	196
+Catchc	RestedXP Midnight\\ac) Elwynn Forest 1 2	152	102
+Catchd	RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2	318	196
+name	GROUP_CONCAT(CONCAT(q.quest,':',q.status) ORDER BY q.quest)
+Catchaa	26394:1,38663:1,38719:1,38721:3,65994:1
+Catchab	26394:1,38663:1,38719:1,38721:3,65994:1
+Catchba	26394:1,38663:1,65994:1
+Catchbb	26394:1,38663:1,38719:1,38721:3,65994:1
+Catchd	26394:1,38663:1,38719:1,38721:3,65994:1
