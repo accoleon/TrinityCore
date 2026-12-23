@@ -5319,10 +5319,44 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     }
 
     // The click row of an object behind a key spell casts that spell at it (DoClick): a plain use credits nothing.
-    if (step.Action == BotGuideAction::Click && GetLockKeySpell(go))
+    SpellInfo const* const keySpell = GetLockKeySpell(go);
+    if (step.Action == BotGuideAction::Click && keySpell)
         return false;
 
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+
+    // Another row whose open MONSTER objective the key spell itself credits: the client's click is that cast, which opens
+    // the object. The credit wait above holds the bot still until it lands.
+    if (spellCredit && keySpell)
+    {
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        bool const credits = quest && std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+        {
+            return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                && bot->GetQuestObjectiveData(objective) < objective.Amount && SpellCreditsEntry(keySpell->Id, uint32(objective.ObjectID));
+        });
+        if (credits)
+        {
+            if (bot->IsMounted())
+            {
+                sBotTravelMgr->Dismount(bot);
+                return true;
+            }
+            SpellCastResult const result = bot->CastSpell(go, keySpell->Id, CastSpellExtraArgs());
+            InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, result == SPELL_CAST_OK ? "cast_started" : "cast_refused")
+                .Str("kind", "lock_key").UInt("spell", keySpell->Id).UInt("cast_result", uint32(result)).Int("total_from", before).Emit();
+            if (result == SPELL_CAST_OK)
+            {
+                BotReportGameObjectUse(bot, go);
+                state.ClickCastStep = state.Step;
+                state.ClickUseWaitStep = state.Step;
+                state.ClickCastMs = getMSTime();
+                state.ClickCastBefore = before;
+                return true;
+            }
+            // Refused: the plain use below, whose missing credit gives the object up.
+        }
+    }
 
     // The faithful path: the same `GameObject::Use` a client's click drives
     // (WorldSession::HandleGameObjectUseOpcode -> obj->Use(player)), so the object's
@@ -8584,8 +8618,11 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
     // The row's own ITEM objective also lies in gameobjects' loot: with no dropper to fight, the nearest of them is
-    // looted instead of waiting for a dropper's respawn.
-    if (!target && !bot->IsInCombat() && step.QuestId == questId && step.ObjectiveIndex >= 1)
+    // looted instead of waiting for a dropper's respawn. The one the bot already walks to is kept while it is nearer
+    // than a dropper that turns up: a dropper at the edge of the search leaves it again on the first yards of the walk.
+    GameObject const* const heldSource = target && !state.GameObjectTarget.IsEmpty()
+        ? ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget) : nullptr;
+    if ((!target || (heldSource && bot->GetDistance(heldSource) < bot->GetDistance(target))) && !bot->IsInCombat() && step.QuestId == questId && step.ObjectiveIndex >= 1)
         if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
             if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex))
                 if (own->Type == QUEST_OBJECTIVE_ITEM && bot->GetQuestObjectiveData(*own) < own->Amount)
@@ -8597,7 +8634,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                             || !BotLootMgr::ChestOpenableBy(bot, source)
                             || ItemHuntSkipsChest(bot, state, source, step.GameObjectEntries())))
                         source = nullptr;
-                    if (!source)
+                    if (!source && !target)
                         source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, false,
                             [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); });
                     if (source)
