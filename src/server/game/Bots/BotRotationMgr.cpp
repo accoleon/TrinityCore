@@ -1280,6 +1280,9 @@ namespace BotRotationDsl
         { "tank_hit_ms",             G_TankHitMs,            false, 1 },
         // The same of the hits that are not physical.
         { "magic_tank_hit_ms",       G_MagicTankHitMs,       false, 1 },
+        // `touch_shell_ms(spell)`: milliseconds until the bot steps on a circle whose aura its immunity `spell` keeps off it, or until its
+        // boss makes the next ones; -1 with none known (`BotRotationMgr::TouchShellMs`).
+        { "touch_shell_ms",          G_TouchShellMs,         false, 1 },
         // Milliseconds until an engaged boss's next burst of two or more throws at random members whose spell can be reflected,
         // counted over the throws still to come, -1 with none declared (`BotRotationMgr::ReflectableThrowMs`).
         { "reflectable_throw_ms",    G_ReflectableThrowMs,   false },
@@ -3551,6 +3554,9 @@ namespace BotRotationDsl
                 case G_MagicTankHitMs:
                     return Value::Num(node.Args.empty() ? -1
                         : int64(sBotRotationMgr->TankHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)), node.Gate == G_MagicTankHitMs)));
+                case G_TouchShellMs:
+                    return Value::Num(node.Args.empty() ? -1
+                        : int64(sBotRotationMgr->TouchShellMs(bot, uint32(EvalNumber(*node.Args[0], ctx, element)))));
                 case G_EnrageSurgeMs:
                     return Value::Num(node.Args.empty() ? -1
                         : int64(sBotRotationMgr->EnrageSurgeMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));

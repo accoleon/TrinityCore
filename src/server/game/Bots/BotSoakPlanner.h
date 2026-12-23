@@ -104,6 +104,8 @@ namespace BotSoakPlan
         std::vector<PartyHit> Hits;     // the hits known to come, by their time
         float HealPctPerSec = 0.0f;     // the healing it receives a second while the party is hurt, % of its maximum health
         std::vector<TouchAura> Touches; // what each aura a cast's `PreferLowAura` names does to it, where it is known
+        uint32 ImmuneMs = 0;            // an immunity that keeps those auras off it stands this long yet
+        bool ShellReady = false;        // ... or is its own to cast as it steps on a circle (`TouchShells`)
 
         TouchAura const* TouchOf(uint32 aura) const;
         /// The stacks of \a aura the member carries (0 when it is not listed).
@@ -300,12 +302,23 @@ namespace BotSoakPlan
         ObjectGuid Bot;
         uint32 Aura = 0;
         uint32 UntilMs = 0;
+        uint32 FirstMs = 0;             // when it reaches the first of them
+    };
+
+    /// The touch circles of one party: until when some stand or fall that nobody has touched, and when their caster's next ones come.
+    struct TouchField
+    {
+        ObjectGuid Party;
+        uint32 Aura = 0;
+        uint32 OpenUntilMs = 0;         // 0: none
+        uint32 NextMs = 0;              // 0: not known
     };
 
     /// The soak lane's own state: the casts it tracks and the parties the last plan covered.
     struct State
     {
         std::vector<Gathering> Gatherers;       // bot-state: owner State
+        std::vector<TouchField> Fields;         // bot-state: owner State
         std::vector<Projection> Projections;    // bot-state: owner State
         std::vector<Tracked> Casts;             // bot-state: owner State
         std::vector<ObjectGuid> Parties;        // bot-state: owner State
@@ -354,6 +367,13 @@ namespace BotSoakPlan
         /// Whether \a bot still collects circles that leave \a aura on it.
         bool Gathers(ObjectGuid bot, uint32 aura, uint32 nowMs) const;
         void SetGathering(std::vector<Gathering> gathering) { _state.Gatherers = std::move(gathering); }
+        std::vector<TouchField> const& Fields() const { return _state.Fields; }
+        void SetFields(std::vector<TouchField> fields) { _state.Fields = std::move(fields); }
+        /// The time until no touch circle of \a party that leaves \a aura stands or falls untouched, 0 with none.
+        uint32 OpenMs(ObjectGuid party, uint32 aura, uint32 nowMs) const;
+        /// The time until \a bot steps on the first touch circle on its way, else until the circles its party's boss makes next;
+        /// circles that stand while it has no order count as a second away. -1 with none known.
+        int32 NextTouchMs(ObjectGuid bot, ObjectGuid party, uint32 nowMs) const;
         /// Whether \a caster's cast \a castId is a cast the lane tracks and has not resolved.
         bool Tracks(ObjectGuid caster, ObjectGuid castId) const;
 
@@ -383,7 +403,8 @@ namespace BotSoakPlan
     /// ... in the stacks of `TouchCost`, by the member's role.
     float AwayCostOf(Member const& member, Cast const& cast, Config const& config);
 
-    /// What a touch of \a cast's circle costs \a member: `TouchCost` by its yards, or with `AwayCostOf` where its work is known.
+    /// What a touch of \a cast's circle costs \a member: `TouchCost` by its yards, or with `AwayCostOf` where its work is known. The stacks
+    /// weigh nothing on a member an immunity keeps the aura off.
     float TouchCost(Member const& member, Cast const& cast, Config const& config);
 
     /// What a touch costs \a member at \a distance from the circle: the stacks of \a aura it would carry over the square of its
@@ -404,6 +425,15 @@ namespace BotSoakPlan
 
     /// What the stacks \a member carries of \a aura cost it at its coming hits, in the same measure: what a cure now spares it.
     float CarryRisk(Member const& member, uint32 aura, Config const& config);
+
+    /// An immunity a tank casts as it steps on a touch circle: it keeps the aura off it.
+    inline constexpr uint32 TouchShells[] =
+    {
+        48707,                          // Anti-Magic Shell: no harmful magic effect is applied
+    };
+
+    /// Whether an immunity keeps the aura of a circle touched in \a touchMs off \a member.
+    inline bool Refuses(Member const& member, uint32 touchMs) { return member.ShellReady || member.ImmuneMs > touchMs; }
 
     /// The time \a member needs to the edge of \a cast's circle at its full run speed.
     uint32 WalkMs(Member const& member, Cast const& cast);

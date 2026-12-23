@@ -28,6 +28,7 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPullPlanOrders.h"
+#include "BotSoakOrders.h"
 #include "ChallengeModeRun.h"
 #include "Timer.h"
 #include "BotLfgMgr.h"
@@ -2305,6 +2306,24 @@ int32 BotRotationMgr::TankHitMs(Player* bot, float pct, bool magic) const
     auto const found = hits.find(group->GetGUID());
     return found == hits.end() ? -1
         : BotDefensivePlan::NextTankHitMs(found->second, bot->GetGUID(), pct / 100.0f * float(bot->GetMaxHealth()), GameTime::GetGameTimeMS(), magic);
+}
+
+int32 BotRotationMgr::TouchShellMs(Player* bot, uint32 spell) const
+{
+    Group const* const group = bot->GetGroup();
+    SpellInfo const* const shell = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    if (!group || !shell || !bot->IsInCombat())
+        return -1;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return -1;
+    BotSoakPlan::Lane const lane = controller->SoakLane();
+    bool const answers = std::ranges::any_of(lane.Fields(), [&](BotSoakPlan::TouchField const& field)
+    {
+        SpellInfo const* const touch = field.Party == group->GetGUID() ? sSpellMgr->GetSpellInfo(field.Aura, bot->GetMap()->GetDifficultyID()) : nullptr;
+        return touch && BotSoakOrders::KeepsOff(shell, touch);
+    });
+    return answers ? lane.NextTouchMs(bot->GetGUID(), group->GetGUID(), getMSTime()) : -1;
 }
 
 int32 BotRotationMgr::ReflectableThrowMs(Player* bot) const

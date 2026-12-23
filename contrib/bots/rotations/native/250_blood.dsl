@@ -53,8 +53,11 @@ when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 2
 # Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) and Lichborne 49039 (leech) nearly on cooldown while the pack is on the tank, Death Pact 48743
 # at half health: the logged +24 player casts them 18, 18 and 7 times in 30 minutes, at 60-100, 64-100 and 32-65 percent health.
 # A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.
+# On a boss whose circles leave a magic aura on whoever steps in (`touch_shell_ms`: the time to the next such step, else to the boss's next
+# circles) it is kept for them and cast at the first step: no aura is applied while it stands.
+when in_combat and knows(48707) and touch_shell_ms(48707) >= 0 and touch_shell_ms(48707) <= 400 and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(48707) and magic_tank_hit_ms(50) >= 0 and magic_tank_hit_ms(50) <= 3000 and not has_aura(48707) and ready(48707) -> cast 48707
-when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and magic_tank_hit_ms(50) < 0 and not has_aura(48707) and ready(48707) -> cast 48707
+when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and magic_tank_hit_ms(50) < 0 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
 when victim and knows(49998) and self_hp_pct <= 60 and ready(49998) and affordable(49998) -> cast 49998 victim

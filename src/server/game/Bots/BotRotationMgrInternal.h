@@ -166,6 +166,8 @@ namespace BotRotationDsl
         G_TrinketHeld,
         // Milliseconds to the next heavy boss cast at the bot as its victim (BotRotationMgr::TankHitMs)
         G_TankHitMs, G_MagicTankHitMs,
+        // Milliseconds to the bot's next touch of a circle its immunity answers (BotRotationMgr::TouchShellMs)
+        G_TouchShellMs,
         // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)
         G_ReflectableThrowMs,
         // Milliseconds to the end of an enemy cast left to the bot's Spell Reflection (BotRotationMgr::ReflectableCastMs)

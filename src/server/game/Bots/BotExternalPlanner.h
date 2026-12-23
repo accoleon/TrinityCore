@@ -258,6 +258,10 @@ namespace BotExternalPlan
     /// An external for a raid damage window is cast this long before its first hit.
     constexpr uint32 RaidUseLeadMs = 1500;
 
+    /// ... and one that keeps the aura of touch circles off its member as early as still stands this long past the window's first hit, while
+    /// such circles wait to be touched.
+    constexpr uint32 TouchUseSpareMs = 1000;
+
     /// One external given to one member for one raid damage window.
     struct RaidUse
     {
@@ -274,6 +278,10 @@ namespace BotExternalPlan
     /// and a member with nothing dies at the next one; one a member and window, and the windows where one has nothing at all before those of the `Open::Guarded`. A raid cooldown in a window does not replace one: it takes a small share. An external that hands the damage to its caster is not given in a window its caster has nothing for, and
     /// a heal to full is not planned. A member that strikes takes one that pacifies it after the others.
     std::vector<RaidUse> PlanRaidTurns(std::vector<Agent> const& agents, std::vector<RaidTurn> turns, uint32 nowMs, uint32 leadMs);
+
+    /// Whether \a use of an external that stands \a durationMs goes out now for the touch circles waiting for its member, ahead of its window,
+    /// which it still stands through.
+    bool GoesForTouches(RaidUse const& use, uint32 durationMs, uint32 nowMs);
 
     /// The members nothing is planned for in the first of \a turns, neither a defensive or a shield nor one of \a uses, and when it lands.
     std::map<ObjectGuid, uint32> OpenAtNext(std::vector<RaidTurn> const& turns, std::vector<RaidUse> const& uses);

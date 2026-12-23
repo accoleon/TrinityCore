@@ -335,6 +335,11 @@ namespace BotExternalPlan
         return uses;
     }
 
+    bool GoesForTouches(RaidUse const& use, uint32 durationMs, uint32 nowMs)
+    {
+        return After(use.LandMs, nowMs) && Diff(use.LandMs, nowMs) + int64(TouchUseSpareMs) <= int64(durationMs);
+    }
+
     std::map<ObjectGuid, uint32> OpenAtNext(std::vector<RaidTurn> const& turns, std::vector<RaidUse> const& uses)
     {
         std::map<ObjectGuid, uint32> open;

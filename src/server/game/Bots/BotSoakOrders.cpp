@@ -40,6 +40,8 @@
 #include "Player.h"
 #include "Spell.h"
 #include "SpellAuras.h"
+#include "SpellAuraEffects.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Timer.h"
@@ -55,10 +57,47 @@ namespace
     constexpr float BOT_SOAK_SEARCH_YD = 150.0f;
     /// A cast for the whole party is looked for this far ahead in its caster's schedule: the longest walk into a circle.
     constexpr uint32 BOT_SOAK_PROJECT_MS = 10000;
+    /// A touch circle nobody has an order for is touched about this much later.
+    constexpr uint32 BOT_SOAK_OPEN_MS = 1500;
+
+    /// How long an immunity that keeps \a touch off \a player stands yet, 0 with none.
+    uint32 ImmuneLeftMs(Player const* player, SpellInfo const* touch)
+    {
+        int32 leftMs = 0;
+        for (AuraType const type : { SPELL_AURA_SCHOOL_IMMUNITY, SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL, SPELL_AURA_DISPEL_IMMUNITY })
+            for (AuraEffect const* const effect : player->GetAuraEffectsByType(type))
+                if (BotSoakOrders::KeepsOff(effect->GetSpellInfo(), touch))
+                    leftMs = std::max(leftMs, effect->GetBase()->GetDuration());
+        return uint32(leftMs);
+    }
+
+    /// Whether \a player has an immunity of `TouchShells` ready that keeps \a touch off it.
+    bool ShellReady(Player const* player, SpellInfo const* touch)
+    {
+        return std::any_of(std::begin(BotSoakPlan::TouchShells), std::end(BotSoakPlan::TouchShells), [&](uint32 spell)
+        {
+            SpellInfo const* const shell = player->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+            return shell && player->GetSpellHistory()->IsReady(shell) && BotSoakOrders::KeepsOff(shell, touch);
+        });
+    }
 }
 
 namespace BotSoakOrders
 {
+    bool KeepsOff(SpellInfo const* immunity, SpellInfo const* touch)
+    {
+        if (touch->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES))
+            return false;
+        for (SpellEffectInfo const& effect : immunity->GetEffects())
+        {
+            bool const school = (effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL))
+                && !touch->HasAttribute(SPELL_ATTR2_NO_SCHOOL_IMMUNITIES) && (uint32(effect.MiscValue) & touch->GetSchoolMask()) == touch->GetSchoolMask();
+            if (school || (effect.IsAura(SPELL_AURA_DISPEL_IMMUNITY) && touch->Dispel && uint32(effect.MiscValue) == touch->Dispel))
+                return true;
+        }
+        return false;
+    }
+
     void Plan(BotInstanceController& controller, Map* map)
     {
         BotSoakPlan::Lane lane = controller.SoakLane();
@@ -66,6 +105,7 @@ namespace BotSoakOrders
         BotSoakPlan::Snapshot snapshot;
         snapshot.NowMs = getMSTime();
         std::map<ObjectGuid, ObjectGuid> touchCasters;  // the creature that made each areatrigger circle
+        std::vector<BotSoakPlan::TouchField> fields;
 
         for (ObjectGuid const& groupGuid : controller.RunGroups())
         {
@@ -93,6 +133,19 @@ namespace BotSoakOrders
             if (!policy || policy->Soaks.empty())
                 continue;
             snapshot.Parties.push_back(groupGuid);
+            for (BotEncounter::SoakRule const& rule : policy->Soaks)
+            {
+                if (!rule.AtAreaTrigger || !rule.PreferLowAura || members.size() > config.TankSoakMembers)
+                    continue;
+                // The caster throws its circles with its burst.
+                BotSoakPlan::TouchField field{ groupGuid, rule.PreferLowAura };
+                if (auto const found = controller.CooldownBoard().ThrowWindows.find(groupGuid); found != controller.CooldownBoard().ThrowWindows.end())
+                    for (BotCooldownBoard::ThrowWindow const& window : found->second)
+                        if (window.Caster.GetEntry() == rule.CasterEntry && BotSoakPlan::After(window.Burst.StartMs, snapshot.NowMs)
+                            && (!field.NextMs || BotSoakPlan::After(field.NextMs, window.Burst.StartMs)))
+                            field.NextMs = window.Burst.StartMs;
+                fields.push_back(field);
+            }
 
             for (Player* const player : members)
             {
@@ -241,6 +294,8 @@ namespace BotSoakOrders
                 Player* const player = ObjectAccessor::GetPlayer(map, member.Guid);
                 if (!player)
                     continue;
+                member.ImmuneMs = ImmuneLeftMs(player, touch);
+                member.ShellReady = member.Tank && member.Bot && !member.ImmuneMs && ShellReady(player, touch);
                 if (member.Touches.empty())
                     member.Hits = sBotRotationMgr->ComingHits(controller, player, member.HealPctPerSec);
                 BotSoakPlan::TouchAura aura;
@@ -258,6 +313,24 @@ namespace BotSoakOrders
                 member.Touches.push_back(aura);
             }
         }
+
+        // Until when circles nobody has touched stand or fall.
+        for (BotSoakPlan::TouchField& field : fields)
+        {
+            uint32 openMs = 0;
+            for (BotSoakPlan::Cast const& cast : snapshot.Casts)
+            {
+                if (cast.Party != field.Party || cast.PreferLowAura != field.Aura || !cast.Standing)
+                    continue;
+                bool const taken = std::ranges::any_of(lane.Orders(), [&cast](BotSoakPlan::Order const& order)
+                    { return order.Soak.CastId == cast.CastId && BotSoakPlan::IsOpen(order.State); });
+                if (cast.BurstMs || !taken)
+                    openMs = std::max(openMs, cast.BurstMs + BOT_SOAK_OPEN_MS);
+            }
+            if (openMs)
+                field.OpenUntilMs = std::max<uint32>(snapshot.NowMs + openMs, 1);
+        }
+        lane.SetFields(std::move(fields));
 
         lane.Sweep(snapshot, config);
         std::vector<BotSoakPlan::Gathering> gathering;

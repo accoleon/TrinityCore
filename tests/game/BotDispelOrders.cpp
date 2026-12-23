@@ -938,6 +938,27 @@ TEST_CASE("Dispel planner: a bearer spends its own long cooldown when the healer
     CHECK(Plan(fixture, snapshot).empty());
 }
 
+TEST_CASE("Dispel planner: a bearer's own long cooldown waits while more circles are to be touched", "[botdispel]")
+{
+    BotDispelPlan::Snapshot snapshot = OneHealer(6000);
+    snapshot.Agents.push_back(Dwarf(Bearer, "bearer"));
+    snapshot.Applications = { Grave(Bearer, 60.0f, 20.0f) };
+    snapshot.Applications[0].OpenMs = 2000;
+    Fixture fixture;
+    CHECK(Plan(fixture, snapshot).empty());
+    snapshot.Applications[0].OpenMs = 0;
+    std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == Stoneform);
+    // The healer's cure does not wait for them.
+    snapshot.Applications[0].OpenMs = 2000;
+    snapshot.Agents[0].Spells[0].ReadyInMs = 0;
+    Fixture other;
+    std::vector<BotOrder::Order> const cured = Plan(other, snapshot);
+    REQUIRE(cured.size() == 1);
+    CHECK(cured[0].Bot == HealerA);
+}
+
 TEST_CASE("Dispel planner: the healer's cure goes to the bearer with none of its own", "[botdispel]")
 {
     // The dwarf's aura is the graver one, yet it helps itself and the healer the other.

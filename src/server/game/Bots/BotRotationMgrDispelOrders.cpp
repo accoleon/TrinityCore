@@ -276,8 +276,12 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                     if (!hits->empty())
                     {
                         application.HitRisk = RiskAtHits(player, application, *hits, healPctPerSec);
-                        application.Gathers = controller.SoakLane().Gathers(player->GetGUID(), application.Aura, getMSTime())
-                            && player->GetHealthPct() >= BOT_DISPEL_GATHER_FLOOR_PCT && hits->back().InMs > BOT_DISPEL_GATHER_HIT_MS;
+                        if (player->GetHealthPct() >= BOT_DISPEL_GATHER_FLOOR_PCT && hits->back().InMs > BOT_DISPEL_GATHER_HIT_MS)
+                        {
+                            BotSoakPlan::Lane const soaks = controller.SoakLane();
+                            application.Gathers = soaks.Gathers(player->GetGUID(), application.Aura, getMSTime());
+                            application.OpenMs = std::min(soaks.OpenMs(groupGuid, application.Aura, getMSTime()), hits->back().InMs - BOT_DISPEL_GATHER_HIT_MS);
+                        }
                     }
                 }
                 for (BotDispelPlan::SelfCure const& cure : BotDispelPlan::SelfCures)
@@ -371,6 +375,28 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
     BotDispelPlan::ProjectRemovals(snapshot, board, config, orders, needs);
     board.Commit(snapshot, std::move(orders), std::move(needs));
     BotOrder::EmitChanges(controller.OrderBoard(), map);
+}
+
+bool BotRotationMgr::GroupCureUp(BotInstanceController& controller, std::vector<Player*> const& members, uint8 type) const
+{
+    constexpr uint32 LastPulseMs = 1500;
+    uint32 const now = GameTime::GetGameTimeMS();
+    for (Player* const member : members)
+    {
+        if (!member->IsAlive())
+            continue;
+        for (BotDispelPlan::GroupCure const& cure : BotDispelPlan::GroupCures)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(cure.Spell, DIFFICULTY_NONE); info && member->HasSpell(cure.Spell)
+                && (TypeMaskOf(info, member) & (1u << type)) && !BotRotationDetail::ReadyInMs(member, info))
+                return true;
+    }
+    // One cast lately still pulses.
+    return std::ranges::any_of(controller.DispelLane().Orders(), [&](BotDispelPlan::Order const& order)
+    {
+        BotDispelPlan::GroupCure const* const cure = BotDispelPlan::FindGroupCure(order.Spell);
+        return cure && order.Dispel.FiredMs && BotDispelPlan::Diff(now, order.Dispel.FiredMs) + LastPulseMs < int64(cure->LengthMs)
+            && std::ranges::any_of(members, [&order](Player const* member) { return member->GetGUID() == order.Bot; });
+    });
 }
 
 BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelType, uint32 schoolMask) const

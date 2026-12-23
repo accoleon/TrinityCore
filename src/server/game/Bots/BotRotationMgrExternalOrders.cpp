@@ -40,6 +40,7 @@
 #include "SpellMgr.h"
 #include "BotDefensiveAura.h"
 #include "BotRotationMgrInternal.h"
+#include "BotSoakOrders.h"
 #include <algorithm>
 #include <array>
 #include <limits>
@@ -499,6 +500,19 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                 if (agent.Party == groupGuid)
                     for (BotExternalPlan::External& external : agent.Externals)
                         external.KeptForMs = BotExternalPlan::KeptForTurn(raidUses, agent.Bot, external.Spell, now);
+            // One that also keeps the aura of touch circles off its member goes out while such circles wait, unless a cure of one member after
+            // another answers them.
+            for (BotSoakPlan::TouchField const& field : controller.SoakLane().Fields())
+            {
+                SpellInfo const* const touch = field.Party == groupGuid && controller.SoakLane().OpenMs(groupGuid, field.Aura, getMSTime())
+                    ? sSpellMgr->GetSpellInfo(field.Aura, map->GetDifficultyID()) : nullptr;
+                if (!touch || GroupCureUp(controller, members, uint8(touch->Dispel)))
+                    continue;
+                for (BotExternalPlan::RaidUse& use : raidUses)
+                    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(use.Spell, DIFFICULTY_NONE); info && BotSoakOrders::KeepsOff(info, touch)
+                        && BotExternalPlan::GoesForTouches(use, uint32(std::max(info->GetMaxDuration(), 0)), now))
+                        use.FireMs = now;
+            }
             uint32 firstLandMs = 0;
             if (auto const turns = controller.CooldownBoard().RaidTurns.find(groupGuid); turns != controller.CooldownBoard().RaidTurns.end())
                 for (BotCooldownBoard::UpcomingSpan const& span : turns->second)

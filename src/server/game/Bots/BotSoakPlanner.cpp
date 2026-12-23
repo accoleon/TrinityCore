@@ -47,6 +47,33 @@ namespace BotSoakPlan
         });
     }
 
+    uint32 Lane::OpenMs(ObjectGuid party, uint32 aura, uint32 nowMs) const
+    {
+        for (TouchField const& field : _state.Fields)
+            if (field.Party == party && field.Aura == aura && field.OpenUntilMs)
+                return uint32(std::max<int64>(0, Diff(field.OpenUntilMs, nowMs)));
+        return 0;
+    }
+
+    int32 Lane::NextTouchMs(ObjectGuid bot, ObjectGuid party, uint32 nowMs) const
+    {
+        constexpr int32 StandingMs = 1000;
+        for (Gathering const& entry : _state.Gatherers)
+            if (entry.Bot == bot && After(entry.UntilMs + GatherGraceMs, nowMs))
+                return int32(std::max<int64>(0, Diff(entry.FirstMs, nowMs)));
+        int32 next = -1;
+        for (TouchField const& field : _state.Fields)
+        {
+            if (field.Party != party)
+                continue;
+            if (field.OpenUntilMs && After(field.OpenUntilMs, nowMs))
+                return StandingMs;
+            if (int64 const inMs = Diff(field.NextMs, nowMs); field.NextMs && inMs >= 0 && (next < 0 || inMs < next))
+                next = int32(inMs);
+        }
+        return next;
+    }
+
     TouchAura const* Member::TouchOf(uint32 aura) const
     {
         for (TouchAura const& touch : Touches)
@@ -507,10 +534,18 @@ namespace BotSoakPlan
         }
     }
 
+    /// The stacks of \a aura \a member carries after a touch in \a touchMs over the square of its health, 0 while an immunity keeps it off.
+    static float StackCost(Member const& member, uint32 aura, uint32 touchMs)
+    {
+        if (Refuses(member, touchMs))
+            return 0.0f;
+        float const health = std::max(member.HealthPct / 100.0f, 0.1f);
+        return float(member.StacksOf(aura) + 1) / (health * health);
+    }
+
     float TouchCost(Member const& member, uint32 aura, float distance, Config const& config)
     {
-        float const health = std::max(member.HealthPct / 100.0f, 0.1f);
-        return float(member.StacksOf(aura) + 1) / (health * health) + distance * config.WalkCost
+        return StackCost(member, aura, uint32(distance / std::max(member.RunSpeed, 1.0f) * 1000.0f)) + distance * config.WalkCost
             + (member.Tank || member.Healer ? 0.0f : config.DamageDealerCost);
     }
 
@@ -536,8 +571,7 @@ namespace BotSoakPlan
     {
         if (member.WorkYd < 0.0f)
             return TouchCost(member, cast.PreferLowAura, std::hypot(member.X - cast.X, member.Y - cast.Y), config);
-        float const health = std::max(member.HealthPct / 100.0f, 0.1f);
-        return float(member.StacksOf(cast.PreferLowAura) + 1) / (health * health) + AwayCostOf(member, cast, config);
+        return StackCost(member, cast.PreferLowAura, WalkMs(member, cast)) + AwayCostOf(member, cast, config);
     }
 
     std::vector<float> LowestAtHits(Member const& member, uint32 aura, std::optional<uint32> touchMs)
@@ -595,7 +629,7 @@ namespace BotSoakPlan
     float TouchRisk(Member const& member, uint32 aura, uint32 touchMs, Config const& config)
     {
         TouchAura const* const touch = member.TouchOf(aura);
-        if (!touch || touch->TickPct <= 0.0f || member.Hits.empty())
+        if (!touch || touch->TickPct <= 0.0f || member.Hits.empty() || Refuses(member, touchMs))
             return 0.0f;
         return RiskBetween(LowestAtHits(member, aura, touchMs), LowestAtHits(member, aura, std::nullopt), config);
     }
@@ -768,7 +802,7 @@ namespace BotSoakPlan
         std::vector<std::pair<TankStep, Member const*>> tankLater;
         for (Member const& tank : snapshot.Members)
         {
-            if (!tank.Tank || !tank.Bot || !tank.Alive || !tank.CanMove || tank.HealthPct < config.TankSoakHealthPct)
+            if (!tank.Tank || !tank.Bot || !tank.Alive || !tank.CanMove || (tank.HealthPct < config.TankSoakHealthPct && !Refuses(tank, 0)))
                 continue;
             Order const* const held = lane.OpenOrderOf(tank.Guid);
             Cast const* const walkingTo = held ? snapshot.FindCast(held->Soak.Caster, held->Soak.CastId) : nullptr;
@@ -782,13 +816,15 @@ namespace BotSoakPlan
                 {
                     return order.Soak.Caster == cast->Caster && order.Soak.CastId == cast->CastId && (IsOpen(order.State) || order.Bot == tank.Guid);
                 });
-                if (!taken && !dearer(tank, *cast))
+                // What keeps the aura off it stands for seconds: it goes to every circle it reaches in them.
+                if (!taken && (Refuses(tank, WalkMs(tank, *cast)) || !dearer(tank, *cast)))
                     free.push_back(cast);
             }
             std::vector<TankStep> const way = TankCircles(tank, walkingTo, std::move(free), config);
             Cast const* const last = way.empty() ? walkingTo : way.back().Circle;
             if (gathering && last && smallTouch(*last))
-                gathering->push_back({ tank.Guid, last->PreferLowAura, now + (way.empty() ? WalkMs(tank, *last) : way.back().ArriveMs) });
+                gathering->push_back({ tank.Guid, last->PreferLowAura, now + (way.empty() ? WalkMs(tank, *last) : way.back().ArriveMs),
+                    now + (walkingTo && smallTouch(*walkingTo) ? WalkMs(tank, *walkingTo) : way.front().ArriveMs) });
             for (TankStep const& step : way)
             {
                 if (!held && std::none_of(tankNext.begin(), tankNext.end(), [&](auto const& next) { return next.second == &tank; }))
@@ -803,7 +839,7 @@ namespace BotSoakPlan
                 if (Order const* const held = lane.OpenOrderOf(member.Guid); held && member.Alive
                     && std::none_of(gathering->begin(), gathering->end(), [&](Gathering const& entry) { return entry.Bot == member.Guid; }))
                     if (Cast const* const cast = snapshot.FindCast(held->Soak.Caster, held->Soak.CastId); cast && smallTouch(*cast))
-                        gathering->push_back({ member.Guid, cast->PreferLowAura, now + WalkMs(member, *cast) });
+                        gathering->push_back({ member.Guid, cast->PreferLowAura, now + WalkMs(member, *cast), now + WalkMs(member, *cast) });
 
         for (Cast const* const castPtr : casts)
         {
@@ -1017,7 +1053,14 @@ namespace BotSoakPlan
                     for (auto& [aura, stacks] : then.AuraStacks)
                         if (aura == cast.PreferLowAura)
                             ++stacks;
-                    return TouchCost(then, cast, config) + TouchRisk(then, cast.PreferLowAura, step.ArriveMs, config) < candidates.front().Cost;
+                    if (TouchCost(then, cast, config) + TouchRisk(then, cast.PreferLowAura, step.ArriveMs, config) >= candidates.front().Cost)
+                        return false;
+                    // Its cure waits for this one too.
+                    if (gathering)
+                        for (Gathering& entry : *gathering)
+                            if (entry.Bot == member.Guid && After(now + step.ArriveMs, entry.UntilMs))
+                                entry.UntilMs = now + step.ArriveMs;
+                    return true;
                 };
                 if (std::any_of(snapshot.Members.begin(), snapshot.Members.end(), nextFor))
                     continue;

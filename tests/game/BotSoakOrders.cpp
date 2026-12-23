@@ -1128,6 +1128,89 @@ TEST_CASE("Soak planner: who touches a small party's circle ahead of a hit on th
     }
 }
 
+TEST_CASE("Soak planner: a member an immunity keeps the aura off takes the circles", "[botsoak]")
+{
+    constexpr uint32 Poison = 77;
+    BotSoakPlan::Config const config;
+    Fixture f;
+    BotSoakPlan::Cast circle;
+    circle.Party = Raid;
+    circle.Caster = circle.CastId = Guid(820);
+    circle.Spell = 5000;
+    circle.Radius = 2.0f;
+    circle.RuleSoakers = 1;
+    circle.AtCaster = true;
+    circle.Standing = true;
+    circle.PreferLowAura = Poison;
+    circle.RemainingMs = 12000;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Members = { MemberAt(2, 9.0f, true), MemberAt(3, 6.0f, false, true), MemberAt(4, 9.0f) };
+    for (BotSoakPlan::Member& member : snapshot.Members)
+    {
+        member.HealthPct = 60.0f;
+        member.Hits = { { 10000, 8000, 150.0f } };
+        member.HealPctPerSec = 10.0f;
+        member.Touches = { { Poison, 0, 0, 10.0f, 2000, 12000 } };
+    }
+    snapshot.Casts = { circle };
+    auto const soaker = [&]
+    {
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        return open[0]->Bot;
+    };
+
+    SECTION("the immunity counts while it outlasts the walk")
+    {
+        BotSoakPlan::Member& member = snapshot.Members[2];
+        REQUIRE(BotSoakPlan::TouchCost(member, circle, config) > 2.0f);
+        REQUIRE(BotSoakPlan::TouchRisk(member, Poison, 1000, config) > 0.0f);
+        member.ImmuneMs = 5000;
+        REQUIRE(BotSoakPlan::TouchRisk(member, Poison, 1000, config) == 0.0f);
+        REQUIRE(BotSoakPlan::TouchCost(member, circle, config) < 1.5f);
+        member.ImmuneMs = 500;
+        REQUIRE(BotSoakPlan::TouchCost(member, circle, config) > 2.0f);
+        REQUIRE(BotSoakPlan::TouchRisk(member, Poison, 1000, config) > 0.0f);
+    }
+    SECTION("the immune member goes before a nearer one")
+    {
+        snapshot.Members[0].Alive = false;
+        snapshot.Members[2].ImmuneMs = 6000;
+        REQUIRE(soaker() == Guid(4));
+    }
+    SECTION("a tank under half health goes with its shell ready, not without")
+    {
+        snapshot.Members[0].HealthPct = 40.0f;
+        SECTION("ready") { snapshot.Members[0].ShellReady = true; REQUIRE(soaker() == Guid(2)); }
+        SECTION("not ready") { REQUIRE(soaker() != Guid(2)); }
+    }
+}
+
+TEST_CASE("Soak lane: the time to a member's next touch circle", "[botsoak]")
+{
+    constexpr uint32 Poison = 77;
+    Fixture f;
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now) == -1);
+    f.Lane.SetFields({ { Raid, Poison, 0, Now + 21000 } });
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now) == 21000);
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Guid(901), Now) == -1);
+    REQUIRE(f.Lane.OpenMs(Raid, Poison, Now) == 0);
+    // Circles stand, none is this member's yet.
+    f.Lane.SetFields({ { Raid, Poison, Now + 4000, Now + 40000 } });
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now) == 1000);
+    REQUIRE(f.Lane.OpenMs(Raid, Poison, Now) == 4000);
+    REQUIRE(f.Lane.OpenMs(Raid, Poison + 1, Now) == 0);
+    REQUIRE(f.Lane.OpenMs(Raid, Poison, Now + 5000) == 0);
+    // It walks to its first one.
+    f.Lane.SetGathering({ { Guid(2), Poison, Now + 3000, Now + 300 } });
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now) == 300);
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now + 500) == 0);
+    REQUIRE(f.Lane.NextTouchMs(Guid(3), Raid, Now) == 1000);
+}
+
 TEST_CASE("Soak planner: nobody soaks a circle outside the one the whole party stands in", "[botsoak]")
 {
     // Five members 2 yd apart; the boss's circle of 10 yd round (0, 0) takes all of them, a one-soaker circle lies 15 yd off.

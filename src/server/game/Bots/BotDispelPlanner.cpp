@@ -405,6 +405,7 @@ namespace BotDispelPlan
             need.LeftPct = application.LeftPct;
             need.HitRisk = application.HitRisk;
             need.Gathers = application.Gathers;
+            need.OpenMs = application.OpenMs;
             need.WaitMs = !application.LowersHealth && application.BurstLossPct < config.BurstHealPct ? application.BurstMs : 0;
             need.SelfCure = application.SelfCure && application.LossPct >= config.SelfCureLossPct;
             for (Need const& previous : lane.Needs())
@@ -686,7 +687,7 @@ namespace BotDispelPlan
                 }
 
             // The bearer's own long cooldown, when no healer's cure is left for this need.
-            if (Agent const* const self = snapshot.FindAgent(need->Bearer); self && self->Alive && WorthOwnCure(*need, config)
+            if (Agent const* const self = snapshot.FindAgent(need->Bearer); self && self->Alive && !need->OpenMs && WorthOwnCure(*need, config)
                 && std::find(failed.begin(), failed.end(), self->Bot) == failed.end() && std::find(busy.begin(), busy.end(), self->Bot) == busy.end())
                 if (Dispeller const* const own = OwnCureFor(*self, need->Type); own && OwnCureNow(*need, ordered, snapshot, lane, config, busy, planned, failed))
                 {

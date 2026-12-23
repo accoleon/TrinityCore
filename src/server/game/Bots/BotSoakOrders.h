@@ -27,11 +27,15 @@ class Creature;
 class Map;
 class Player;
 class Spell;
+class SpellInfo;
 class WorldObject;
 
 /// The world side of the soak lane (`BotSoakPlan`): the controller's snapshot and plan, and the cast's landing.
 namespace BotSoakOrders
 {
+    /// Whether the aura of \a immunity keeps the aura \a touch applies off its bearer: by its school, or by its dispel type.
+    bool KeepsOff(SpellInfo const* immunity, SpellInfo const* touch);
+
     /// The controller's tick: the soak casts of the runs' engaged encounters (`bot_encounter_soak`), the members, the
     /// lane's sweep, the plan and its commit, and the `Group.controller.order` rows of the changes.
     void Plan(BotInstanceController& controller, Map* map);

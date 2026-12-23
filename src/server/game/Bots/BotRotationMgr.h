@@ -1088,6 +1088,12 @@ public:
     /// planned for it. \a healPctPerSec: the healing it receives a second while the whole party is hurt, % of its maximum health. With no
     /// window known the bursts alone, empty with neither. Requires the controller's lock.
     std::vector<BotSoakPlan::PartyHit> ComingHits(BotInstanceController& controller, Player* member, float& healPctPerSec) const;
+    /// Whether a cure of one member after another (`BotDispelPlan::GroupCures`) that takes auras of dispel type \a type stands among
+    /// \a members, or is ready. Requires the controller's lock.
+    bool GroupCureUp(BotInstanceController& controller, std::vector<Player*> const& members, uint8 type) const;
+    /// Milliseconds until \a bot steps on a touch circle whose aura its immunity \a spell keeps off it (`BotSoakPlan::Lane::NextTouchMs`), or
+    /// until its party's boss makes the next ones, -1 with none known.
+    int32 TouchShellMs(Player* bot, uint32 spell) const;
     /// Milliseconds until the last throw of the burst of throws under way at \a party has landed, 0 with none. Requires the controller's lock.
     uint32 BurstLeftMs(BotInstanceController& controller, ObjectGuid party) const;
     /// The executor, every engaged tick: \a bot accepts its issued group cooldown order or refuses it with the reason,

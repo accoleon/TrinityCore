@@ -1,0 +1,10 @@
+('log', 'shock') n 43 mean 1.26 median 1
+('log', 'cleanse') n 43 mean 0.95 median 1
+('log', 'mana') {2: 92.4, 3: 77.9, 4: 84.7, 5: 80.0, 6: 78.5, 7: 31.7}
+('log', 'yards') n 43 mean 74.34 median 75.93
+('ours', 'shock') n 78 mean 1.32 median 1.0
+('ours', 'cleanse') n 78 mean 1.68 median 2.0
+('ours', 'mana') {2: 242370.0, 3: 231523.0, 4: 223194, 5: 209510.0, 6: 186769.0, 7: 164733.0, 8: 165244.0}
+('ours', 'soakyards') n 78 mean 20.76 median 21.45
+Counter({'cast_unverified': 292, 'cast': 190, 'idle_gap': 7, 'nothing': 4})
+('cast_verified', {'spell': 465, 'target_entry': 0, 'target': 'Braevbb', 'hp_from': 92020, 'hp_to': 92020, 'aura': True, 'heal_landed': False, 'site': 'BotRotationMgrDsl.cpp:1662', 'cast_distance': 0, 'read_distance': 0, 'deferrals': 0, 'deferred_by': '', 'read_ms': 338, 'power_before': 174, 'runes_before': -1})

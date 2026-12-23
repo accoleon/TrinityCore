@@ -469,6 +469,16 @@ TEST_CASE("Raid damage windows: the externals go to the members nothing of their
     CHECK(KeptForTurn({ { Paladin, Sacrifice, Hurt, Now + 200000, 120000, Now + 198500 } }, Paladin, Sacrifice, Now) == 0);
 }
 
+TEST_CASE("Raid damage windows: an external that answers touch circles goes out as early as it still covers the window", "[BotExternalOrders]")
+{
+    RaidUse use;
+    use.LandMs = Now + 11500;
+    CHECK_FALSE(GoesForTouches(use, 12000, Now));
+    CHECK(GoesForTouches(use, 12000, Now + 500));
+    CHECK_FALSE(GoesForTouches(use, 8000, Now + 500));
+    CHECK_FALSE(GoesForTouches(use, 12000, Now + 11500));
+}
+
 TEST_CASE("Raid damage windows: an external that does not answer the hit or would hurt its caster is not planned", "[BotExternalOrders]")
 {
     // the caster has nothing of its own in that window: it does not take another member's damage
