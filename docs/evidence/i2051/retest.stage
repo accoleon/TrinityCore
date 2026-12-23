@@ -1,0 +1,31 @@
+# items 2049, 2051: check of the gossip duel of 66078, the hunt point floor of 70994 and the Mysterious Bloom of 91349
+defaults
+  goal questing
+
+bot Duela,Duelb,Duelc human male paladin retribution 18
+  gear provision dps
+  quest 66078 held
+  at 2444 1692.5 1259.43 186.5
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 241
+
+bot Caveda,Cavedb human male paladin retribution 18
+  gear provision dps
+  quest 70994 held
+  at 2444 2324 -1104.6 24.7
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 153
+
+# 91349, RestedXP row
+bot Blooma human male paladin retribution 81
+  gear provision dps
+  spells 34090 90265 72286
+  quest 91349 held 8/8 1/1 2/2 0/1
+  at 0 5195 -3891 69
+  route "RestedXP Midnight\a) Eversong Woods Sojourner (A)" step 266
+
+# 91349, Zygor row
+bot Bloomz human male paladin retribution 81
+  gear provision dps
+  spells 34090 90265 72286
+  quest 91349 held 8/8 1/1 2/2 0/1
+  at 0 5195 -3891 69
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 293

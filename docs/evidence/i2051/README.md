@@ -52,3 +52,30 @@ objective; their index-1 `collect`/`kill` rows (259071, 259081, 259088) belong t
 
 After their pass lines: Casecb 21:11:36 `step.failed` `walk_oscillation` at step 242 (`use`, quest 70994); the four F bots
 21:09:55-21:10:49 `interaction_no_credit` at step 379 (66078, creature 187187); Caseione `no_drop_source` for item 249492.
+
+## Check of 6ad4931528f (`retest.stage`, staged 21:34:48, one wave; rows: `retest.sql`)
+
+Older bots were logged out with the auto-login pool off (`Min = 0`, `Max = 0` for the wave). Times below are PST;
+seconds count from the stage.
+
+Boot: pass. `2026_12_24_99` (characters) and `2026_12_26_16` (world) are in `updates`, gameobject 99543340 is at
+5190.63 -3890.4 68.99, `DBErrors.log` names none of 568515, 134724, 249492, 91026, 91030, 91031, and the
+`bot_guide_step` rows of the three delve quests (259072, 259082, 259091) have `objective_index` 1.
+
+| bot | check | result | s | rows |
+|---|---|---|---|---|
+| Duela | 66078 | fail | 150 | 423893 at 2/8 (13:36:49); 13:37:18 `step.failed` `interaction_no_credit`, "'Blacktalon Avenger' (entry 187187) is not an objective, starter or ender of quest 66078" |
+| Duelb | 66078 | fail | 141 | 1/8; 13:37:09 the same, entry 187189 |
+| Duelc | 66078 | fail | 152 | 1/8; 13:37:20 the same, entry 187189 |
+| Caveda | 70994 | pass | 324 | 197840 8/8 13:39:56, turned in 13:40:12 |
+| Cavedb | 70994 | pass | 543 | 197840 8/8 and turned in 13:43:51 |
+| Blooma | 91349 | pass | 93 | 13:36:21 `loot.looted` 249492 from 568515; turned in 13:36:31 |
+| Bloomz | 91349 | pass | 94 | 13:36:22 the same; turned in 13:36:33 |
+
+Hunt points of 70994 lie between z 17.6 and 25.2; no `walk_oscillation`. No `no_drop_source`.
+
+66078: the option 54628 is picked (`picked_by` `step_gossip_id`) and the duel is fought, credit 187158 counts. Each
+Duel bot made exactly 12 picks (all logged `credits_nothing`, the credit coming later from the fight), and its fights
+mostly end `evade` (15 of 16, 12 of 12, 12 of 12). 12 is `BOT_PAID_GOSSIP_MAX_ATTEMPTS`: by the code,
+`CreditGossipSelectObjective` then returns false and `DoKill` goes on to the `not an objective` test, which fails the
+step. After the failure the bots log nothing more (`Pool.hold.kept` `step_relog`; the pool was off in this wave).
