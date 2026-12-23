@@ -1561,9 +1561,17 @@ uint32 BotQuestMgr::PreyCreditWanted(Player* bot)
 {
     uint32 const now = getMSTime() | 1;
     State& state = StateFor(bot->GetGUID());
+    // The quest's own open objective for the credit, whatever else the quest still asks for
+    auto const isOpen = [bot](uint32 questId, QuestObjective const& objective)
+    {
+        return objective.Type == QUEST_OBJECTIVE_MONSTER && !bot->IsQuestObjectiveComplete(questId, objective.ID);
+    };
     if (state.PreyQuest)
     {
-        if (bot->GetQuestStatus(state.PreyQuest) == QUEST_STATUS_INCOMPLETE || sPreyHuntMgr->HasActiveHunt(bot))
+        Quest const* asking = bot->GetQuestStatus(state.PreyQuest) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(state.PreyQuest) : nullptr;
+        bool const wanted = asking && std::ranges::any_of(asking->GetObjectives(), [&](QuestObjective const& objective)
+            { return uint32(objective.ObjectID) == state.PreyCredit && isOpen(state.PreyQuest, objective); });
+        if (wanted || sPreyHuntMgr->HasActiveHunt(bot))
             return state.PreyCredit;
 
         GuideEv("quest", "prey_hunt_end", bot, state).UInt("quest", state.PreyQuest).Emit();
@@ -1583,7 +1591,7 @@ uint32 BotQuestMgr::PreyCreditWanted(Player* bot)
 
     for (QuestObjective const& objective : quest->GetObjectives())
     {
-        if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->IsQuestObjectiveComplete(step.QuestId, objective.ID) || !sPreyHuntMgr->IsHuntKillCredit(objective.ObjectID))
+        if (!isOpen(step.QuestId, objective) || !sPreyHuntMgr->IsHuntKillCredit(objective.ObjectID))
             continue;
 
         state.PreyQuest = step.QuestId;
