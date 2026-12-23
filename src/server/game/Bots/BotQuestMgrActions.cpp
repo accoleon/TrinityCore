@@ -4140,6 +4140,9 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         bot->StopMoving();
         return true;
     }
+    // An aura that disables casting (a whirl of blades) makes the object's spell fail, and the object is used up.
+    if (faithful && bot->HasAuraType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES))
+        return true;
 
     int32 const before = GetQuestObjectiveTotal(bot, questId);
 
@@ -6163,6 +6166,26 @@ bool BotQuestMgr::ReboardQuestVehicle(Player* bot, State& state, BotGuideStep co
     return true;
 }
 
+bool BotQuestMgr::EndDistantFight(Player* bot, State& state, uint32 questId)
+{
+    if (!bot->getAttackers().empty())
+        return false;
+    Creature* nearest = nullptr;
+    for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
+        if (Creature* other = ref->GetOther(bot)->ToCreature(); other && other->IsAlive() && bot->IsValidAttackTarget(other)
+            && (!nearest || bot->GetExactDist(other) < bot->GetExactDist(nearest)))
+            nearest = other;
+    if (!nearest)
+        return false;
+    // The target layer engages what is near the bot; from farther off the bot walks up to it first.
+    constexpr float ENGAGE_YD = 40.0f;
+    if (bot->GetExactDist(nearest) > ENGAGE_YD)
+        WalkToTarget(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
+    else
+        HandObjectivesToLayer(bot, state, { nearest->GetEntry() }, questId, 0);
+    return true;
+}
+
 bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId)
@@ -6230,6 +6253,8 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
                 if (bot->HasUnitState(UNIT_STATE_CASTING))
                     return true;
                 if (HoldForLanding(bot, state))
+                    return true;
+                if (bot->IsInCombat() && !spellInfo->CanBeUsedInCombat(bot) && EndDistantFight(bot, state, step.QuestId))
                     return true;
                 if (bot->isMoving())
                     bot->StopMoving();

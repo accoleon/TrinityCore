@@ -2528,6 +2528,9 @@ private:
     /// attempts are spent.
     bool SpellClickStepCreature(Player* bot, State& state, BotGuideStep const& step, std::vector<uint32> const& entries,
         char const* kind, bool walkToSpawn);
+    /// With nothing attacking the bot, a creature far off still holds it in combat: the bot goes there and fights it. False when
+    /// none does.
+    bool EndDistantFight(Player* bot, State& state, uint32 questId);
     /// At the step's point, an OVERRIDE_SPELLS aura's spell (the client's extra action button) whose effects
     /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
     /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
