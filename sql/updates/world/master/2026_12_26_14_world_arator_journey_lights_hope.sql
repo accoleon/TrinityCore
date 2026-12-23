@@ -71,7 +71,8 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99475573, 523390, 0, '0', 2495.80, -5502.40, 52.74, 0, 0, 1, 10, 255, 1),
 (99475574, 523391, 0, '0', 2523.30, -5473.60, 52.89, 0, 0, 1, 10, 255, 1);
 
--- Hidden and visible credits of 86841 by place: into the chapel, out of the Hall of Champions, back at Lord Maxwell Tyrosus (radii are estimates).
+-- Credits of 86841 by place: into the chapel, out of the Hall of Champions, back at Lord Maxwell Tyrosus. In a retail video the chapel
+-- credit comes inside the chapel, near 2302 -5337, not at its door; the radii are estimates.
 DELETE FROM `areatrigger` WHERE `SpawnId` IN (99880010, 99880011, 99880012);
 DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99880010, 99880011, 99880012) AND `IsCustom` = 1;
 DELETE FROM `areatrigger_template` WHERE `Id` IN (99880010, 99880011, 99880012) AND `IsCustom` = 1;
@@ -175,3 +176,6 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (86840, 5, 1, 0, 49, 0, 100, 0, 0, 143, 982926, 0, 7, 'Flickering Hope - On completion - Create conversation'),
 (86840, 5, 2, 0, 50, 0, 100, 0, 0, 143, 979837, 0, 7, 'Flickering Hope - On rewarded - Create conversation'),
 (86841, 5, 0, 0, 47, 0, 100, 0, 0, 143, 979835, 0, 7, 'Relics of Paladins Past - On accepted - Create conversation');
+
+-- Alonsus Faol outside the chapel gives Scarlet Power (86842): he is its quest giver.
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = 237601;

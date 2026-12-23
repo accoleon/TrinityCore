@@ -1,0 +1,31 @@
+# Arator's Journey, 86840 to 86844: sources and state
+
+Built: 86840, 86841 (`2026_12_26_14_world_arator_journey_lights_hope.sql`). Not built: 86842, 86843, 86844.
+Conversation id = first ConversationLine id + 900000. Speakers: Arator 241255, Faol 237601, Tyrosus 237594.
+
+## Videos (reference/media/ar-*.mp4)
+fabGYFqAbd4 (86840), IrgSGAlH_3k (86841), MUyoADEA8j0 (86842-86844, end cut), lkaATJIO9eQ (86842), j92QxyY0B6E (monastery, not read).
+
+## Facts the client data gives
+- Objective type 21 is KILL_WITH_LABEL: 5210 is a CreatureLabel (both Scourge entries), not a criteria tree.
+- 86843 and 86844 play on map 2857 "Scarlet Halls" (InstanceType 0, UiMap 2438, areas 16170-16172), a world map with the geometry and
+  coordinates of map 1001. Maps, vmaps and mmaps of 2857 exist. 237602, 240714, 241311 already stand there.
+- 86842 plays at Light's Hope and in the Scarlet Monastery building on map 0. Quest POIs: 253953 at 2261 -5266 81 (optional), 242627 at 2843 -693 139
+  (optional), 240714 at 2874 -823 160 (required), 248044 at 2866 -822 160 (sequenced: the portal). Client area trigger 614 (2865 -823 160) is
+  that portal; its areatrigger_teleport leads to dungeon map 1001. The quest needs it to lead to 2857 near 1067 513 3.
+- 86844 map points on 2857: Meyer 1097 465 0 (patrols), Aelyse 1207 444 0, Benthar 1299 550 13; Faol's turn-in 1258 539 13.
+- creature_questitem holds 237579 (Meyer) and 237576 (Benthar), not 237761: Aelyse yields and hands her sword over.
+
+## Line chains (first line > next)
+| when | lines |
+|---|---|
+| 86842 accepted | 79884 Arator > 79885 Faol |
+| "Stay awhile and listen" 253953 | 84678 Arator > 84679-84684 > 84828 > 84829 > 84830 > 85786 > 84831 > 84832 |
+| 86843/86844 accepted | 79906 Arator > 82942 (silent) > 79907 Faol |
+| Meyer: engaged, dying, after | 82529; 82530; 82152 (silent) > 79973 Arator |
+| Aelyse: engaged, yields, after | 82532; 82531 Aelyse > 82947 Arator; 82151 (silent) > 79975 Arator |
+| Benthar: engaged, dying, after | 82539; 82540; 82153 (silent) > 79974 Arator, or 91425 > 82938 Faol (not seen in a video) |
+
+## Seen on retail, not built
+Arator walks beside the player in 86841 and fights beside the player on map 2857. Tyrosus has two gossip options (texts 290553, 293577).
+Line 85654 ("I forgot that statue was here") is said between Uther's kit and Lena's stein.

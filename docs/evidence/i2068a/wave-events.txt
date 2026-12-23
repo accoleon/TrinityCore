@@ -1,0 +1,32 @@
+Lhlow damage-taken events (4, -5883.0, -5838.0) mechanic skips 0
+  taken (1798061119104, -5838.0, -3296.0, '{"source":"Burning Invader","source_guid":"Creature-0-1-0-0-45336-0000001291","source_entry":45336,"spell":0,"school":1,"kind":"melee","outcome":"normal","original":413,"damage":197,"damage_mult":0.4785532057285309,"health_mu
+  taken (1798061125712, -5883.0, -3317.0, '{"source":"Burning Invader","source_guid":"Creature-0-1-0-0-45336-0000001291","source_entry":45336,"spell":82664,"school":4,"kind":"spell","outcome":"miss","original":0,"damage":0,"damage_mult":0.4785532057285309,"health_mult
+  taken (1798061127706, -5865.0, -3308.0, '{"source":"Burning Invader","source_guid":"Creature-0-1-0-0-45336-0000001291","source_entry":45336,"spell":0,"school":1,"kind":"melee","outcome":"parry","original":0,"damage":0,"damage_mult":0.4785532057285309,"health_mult":1
+Lhlowb damage-taken events (5, -5865.0, -5838.0) mechanic skips 0
+  taken (1798061365737, -5838.0, -3296.0, '{"source":"Burning Invader","source_guid":"Creature-0-1-0-0-45336-00000028EF","source_entry":45336,"spell":0,"school":1,"kind":"melee","outcome":"normal","original":412,"damage":197,"damage_mult":0.4785532057285309,"health_mu
+  taken (1798061374401, -5865.0, -3308.0, '{"source":"Burning Invader","source_guid":"Creature-0-1-0-0-45336-00000028EF","source_entry":45336,"spell":0,"school":1,"kind":"melee","outcome":"normal","original":421,"damage":201,"damage_mult":0.4785532057285309,"health_mu
+  taken (1798061376403, -5865.0, -3308.0, '{"source":"Burning Invader","source_guid":"Creature-0-1-0-0-45336-00000028EF","source_entry":45336,"spell":0,"school":1,"kind":"melee","outcome":"dodge","original":0,"damage":0,"damage_mult":0.4785532057285309,"health_mult":1
+Lhrxa damage-taken events (4, 2153.0, 2195.0) mechanic skips 0
+   problem {"step":33,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 55 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+   problem {"step":33,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 55 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+Lhrxab damage-taken events (9, 2150.0, 2203.0) mechanic skips 0
+   turned_in {"step":33,"quest":86840,"quest_level":88,"to":"npc","entry":237594,"xp":0,"reward_item":0}
+Lhrxh damage-taken events (12, 2153.0, 2207.0) mechanic skips 0
+   problem {"step":33,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 55 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+   problem {"step":33,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 55 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+Lhrxhb damage-taken events (20, 2147.0, 2203.0) mechanic skips 0
+   turned_in {"step":33,"quest":86840,"quest_level":88,"to":"npc","entry":237594,"xp":0,"reward_item":0}
+Lhzal damage-taken events (8, 2164.0, 2243.0) mechanic skips 0
+   problem {"step":31,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 57 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+   problem {"step":31,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 57 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+Lhzalb damage-taken events (10, 2214.0, 2374.0) mechanic skips 0
+   turned_in {"step":31,"quest":86840,"quest_level":88,"to":"npc","entry":237594,"xp":0,"reward_item":0}
+   turned_in {"step":40,"quest":86841,"quest_level":88,"to":"npc","entry":237594,"xp":0,"reward_item":0}
+   problem {"step":42,"quest":86842,"reason":"accept_refused","problem_type":"quest","detail":"cannot interact with giver (distance, npc flag or state); guide point (2265, -5262) is 5 yd away","recorded":true,"first_sighting":true}
+Lhzho damage-taken events (10, 2219.0, 2307.0) mechanic skips 0
+   problem {"step":31,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 57 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+   problem {"step":31,"quest":86840,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 57 at the give-up after 3 rewind(s); credit arrives but too slowly: objective 459422 (creature 237731) 14/20; objective 45942
+Lhzhob damage-taken events (15, 2217.0, 2394.0) mechanic skips 0
+   turned_in {"step":31,"quest":86840,"quest_level":88,"to":"npc","entry":237594,"xp":0,"reward_item":0}
+   turned_in {"step":40,"quest":86841,"quest_level":88,"to":"npc","entry":237594,"xp":0,"reward_item":0}
+   problem {"step":42,"quest":86842,"reason":"accept_refused","problem_type":"quest","detail":"cannot interact with giver (distance, npc flag or state); guide point (2265, -5262) is 4 yd away","recorded":true,"first_sighting":true}

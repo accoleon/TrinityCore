@@ -1,0 +1,7 @@
+# Flickering Hope and Relics of Paladins Past, second wave (names end in b).
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Lhzalb','Lhzhob','Lhrxab','Lhrxhb') AND r.quest=86840" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Lhzalb','Lhzhob') AND r.quest=86841" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Lhrxab','Lhrxhb') AND r.quest=86841" == 2
+db world "SELECT COUNT(*) FROM creature WHERE id IN (237731,237739) AND PhaseId<>26903" == 0
+db world "SELECT COUNT(*) FROM creature WHERE id IN (237731,237739) AND PhaseId=26903" == 30
+log DBErrors.log "2377(31|39)|26903|994020[789]|9947557|9988001[012]|98(2921|292[3-6]|4675|4833|4783|102[789]|103[01]|9835|9837)" == 0

@@ -1,0 +1,7 @@
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  4  db  0 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM creature WHERE id IN (237731,237739) AN
+PASS  6  db  30 == 30  SELECT COUNT(*) FROM creature WHERE id IN (237731,237739) AN
+PASS  7  log  0 == 0  2377(31|39)|26903|994020[789]|9947557|9988001[012]|98(2921|2
+check: 5 passed, 1 failed
