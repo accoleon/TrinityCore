@@ -295,14 +295,14 @@ namespace
                 return false;
             // In water, or on a swimmable surface (liquid status WATER_WALK) with the end point under water: the
             // navmesh holds the surface polygon only, so a dive to an underwater target is the swim shortcut.
-            if (!bot->IsInWater())
-            {
-                if (!BotWalkValidator::OnSwimmableSurface(bot))
-                    return false;
-                G3D::Vector3 const& end = path.GetEndPosition();
-                if (!bot->GetMap()->IsUnderWater(bot->GetPhaseShift(), end.x, end.y, end.z))
-                    return false;
-            }
+            G3D::Vector3 const& end = path.GetEndPosition();
+            bool const endUnderWater = bot->GetMap()->IsUnderWater(bot->GetPhaseShift(), end.x, end.y, end.z);
+            if (!bot->IsInWater() && !(endUnderWater && BotWalkValidator::OnSwimmableSurface(bot)))
+                return false;
+            // A swimmer goes straight down: a leg that ends under water has no ground grade. One that ends on land or at
+            // the surface is judged by the grade check below.
+            if (endUnderWater)
+                return true;
         }
         if (type == PATHFIND_NORMAL)
             return true;

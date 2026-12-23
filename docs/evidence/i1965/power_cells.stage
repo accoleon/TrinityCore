@@ -1,0 +1,15 @@
+defaults
+  level 76
+  goal questing
+  gear provision dps normal
+  quests rewarded 78465
+
+bot Cellarian human male paladin retribution
+  quest 78467 held
+  at 2552 1142.3 -3606.86 12.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 294
+
+bot Cellbeth gnome female mage frost
+  quest 78467 held 2/3 0/1 1/1 1/1
+  at 2552 1103.55 -3782.9 2.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 296

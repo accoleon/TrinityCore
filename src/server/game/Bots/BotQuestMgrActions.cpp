@@ -9820,15 +9820,17 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 state.ClickLootStep = state.Step;
                 state.ClickLootSource = source->GetGUID();
                 bool const inReach = bot->GetDistance(source) <= BOT_GAMEOBJECT_RANGE && source->IsAtInteractDistance(bot);
+                QuestObjective const* const own = step.ObjectiveIndex >= 1
+                    ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
+                int32 const ownBefore = own ? bot->GetQuestObjectiveData(*own) : 0;
                 if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
                 {
                     // The chest was opened in reach (its item goes to the bags with the loot view): the open spawnless
                     // MONSTER objective the row names (`|q Q/N`) is credited once, by entry with the chest's guid, as the
                     // bare-use fallback does for an unscripted object. Another spawnless objective of the quest is a
-                    // later row's.
-                    QuestObjective const* own = step.ObjectiveIndex >= 1
-                        ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
-                    if (inReach && own && own->Type == QUEST_OBJECTIVE_MONSTER && !GameObjectIsScripted(source))
+                    // later row's. A loot whose own completion effect raised the objective already gave the credit.
+                    if (inReach && own && own->Type == QUEST_OBJECTIVE_MONSTER && !GameObjectIsScripted(source)
+                        && bot->GetQuestObjectiveData(*own) == ownBefore)
                         for (uint32 const entry : GetSpawnlessMonsterObjectives(bot, step.QuestId))
                         {
                             if (entry != uint32(own->ObjectID))
