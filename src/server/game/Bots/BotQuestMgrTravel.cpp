@@ -2687,6 +2687,12 @@ namespace BotQuestDetail
                 }
             }
         }
+        // The key spell of the object's lock: a client's click casts it at the object, so its effects are the use's too.
+        if (info.type == GAMEOBJECT_TYPE_GOOBER)
+            if (LockEntry const* lock = sLockStore.LookupEntry(info.GetLockId()))
+                for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+                    if (lock->Type[i] == LOCK_KEY_SPELL && lock->Index[i] > 0)
+                        spells.push_back(uint32(lock->Index[i]));
         return spells;
     }
 

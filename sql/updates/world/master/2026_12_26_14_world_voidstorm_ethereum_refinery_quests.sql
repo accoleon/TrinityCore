@@ -8,15 +8,16 @@ DELETE FROM `creature_queststarter` WHERE (`id`, `quest`) IN ((235713, 86530), (
 DELETE FROM `gameobject_queststarter` WHERE `id` = 504349 AND `quest` = 86528;
 INSERT INTO `gameobject_queststarter` (`id`, `quest`, `VerifiedBuild`) VALUES (504349, 86528, 0);
 
--- The storyline's order (QuestLineXQuest of The Night's Veil); A Naaru! follows both quests of the refinery's depths.
+-- The storyline's order (QuestLineXQuest of The Night's Veil; the links as the quest addons show them): the three quests of the
+-- outer refinery open both quests of its depths, and those open A Naaru!.
 DELETE FROM `quest_template_addon` WHERE `ID` IN (86528, 86530, 86531, 86537, 86538, 86539);
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `NextQuestID`, `ExclusiveGroup`) VALUES
-(86528, 86536, 0, 0),
-(86530, 86536, 0, 0),
-(86531, 86536, 0, 0),
-(86537, 86528, 86539, -86537),
-(86538, 86530, 86539, -86537),
-(86539, 0, 0, 0);
+(86528, 86536, 0, -86528),
+(86530, 86536, 0, -86528),
+(86531, 86536, 0, -86528),
+(86537, 86528, 0, -86537),
+(86538, 86528, 0, -86537),
+(86539, 86537, 0, 0);
 
 -- "Stay awhile and listen to Lothraxion": the gossip starts the client's conversation (ConversationLine 78343), its end credits.
 SET @MENU := 10235394;
@@ -70,6 +71,8 @@ INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES (235710, '124679
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` = 235710;
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (235710, 1259069, 1, 0);
 
+-- A Recommissioned Mech always holds an Empty Manacell; the ethereals hold one at times (the chance is an estimate).
+UPDATE `creature_loot_template` SET `Chance` = 50 WHERE `Entry` IN (236857, 236859, 237886) AND `Item` = 237380;
 -- Arcane Remnants: a Manacapturer gives 6 to 8, the object on the ground 8.
 UPDATE `creature_loot_template` SET `MinCount` = 6, `MaxCount` = 8 WHERE `Entry` = 236093 AND `Item` = 237744;
 UPDATE `gameobject_template` SET `Data1` = 526844 WHERE `entry` = 526844;

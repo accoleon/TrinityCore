@@ -110,9 +110,19 @@ uint32 OrderObjectivesBeforeTurnIns(std::vector<BotGuideStep>& steps)
 }
 
 /// True when killing one of \a entries advances \a objective: a MONSTER objective one of them is or gives kill credit
-/// for, or an ITEM objective whose item one of them drops.
+/// for, an ITEM objective whose item one of them drops, or a PROGRESS_BAR objective one of whose parts they credit.
 bool CreaturesCreditObjective(std::vector<uint32> const& entries, QuestObjective const& objective)
 {
+    if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(objective.QuestID);
+        return quest && std::ranges::any_of(quest->GetObjectives(), [&entries](QuestObjective const& part)
+        {
+            return part.Type != QUEST_OBJECTIVE_PROGRESS_BAR && (part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR)
+                && part.ProgressBarWeight > 0.0f && CreaturesCreditObjective(entries, part);
+        });
+    }
+
     if (objective.ObjectID <= 0)
         return false;
 
