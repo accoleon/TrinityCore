@@ -5755,6 +5755,11 @@ void BotQuestMgr::WalkToSpellClick(Player* bot, State& state, Creature const* cr
     // portal or a lift leads to is reached by the router's trip.
     constexpr float SAME_FLOOR_YD = 6.0f;
     constexpr uint32 FLOOR_ROUTE_RETRY_MS = 10000;
+    if (state.SpellClickWalkGuid != creature->GetGUID())
+    {
+        state.SpellClickWalkGuid = creature->GetGUID();
+        state.SpellClickWalkMs = getMSTime();
+    }
     float const x = creature->GetPositionX(), y = creature->GetPositionY(), z = creature->GetPositionZ();
     if (uint32 const now = getMSTime(); std::fabs(z - bot->GetPositionZ()) > SAME_FLOOR_YD && !state.Trip.Mode && !bot->IsInCombat()
         && (!state.SpellClickRouteMs || getMSTimeDiff(state.SpellClickRouteMs, now) >= FLOOR_ROUTE_RETRY_MS))
@@ -5848,7 +5853,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
                     credits = true;
             }
         }
-        if (credits && (!best || bot->GetDistance(c) < bot->GetDistance(best)))
+        if (credits && IsBetterSpellClick(bot, state, c, best))
             best = c;
     }
     if (!best)
@@ -5920,7 +5925,7 @@ bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep
             if (!c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c)
                 || SpellClickIsSpent(state, c->GetGUID()))
                 continue;
-            if (best && bot->GetDistance(c) >= bot->GetDistance(best))
+            if (!IsBetterSpellClick(bot, state, c, best))
                 continue;
             if (uint32 const spell = clickSpell(c))
             {

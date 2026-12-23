@@ -782,8 +782,8 @@ public:
     /// prerequisite walks the bot through it). \a openingQuest receives the quest.
     static uint32 OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& route, uint32* openingQuest = nullptr);
 
-    /// An areatrigger of template \a entry, the one an AREA_TRIGGER_ENTER objective names, is spawned somewhere.
-    static bool EnterAreaTriggerIsSpawned(uint32 entry);
+    /// An areatrigger of template \a entry, the one an AREA_TRIGGER_ENTER objective names, is spawned somewhere or made by a spell.
+    static bool EnterAreaTriggerCanAppear(uint32 entry);
 
     /// The raw `next` successor of \a currentKey, without `GetNextRoute`'s on-map
     /// preference: the cross-map travel path needs the guide the chain actually

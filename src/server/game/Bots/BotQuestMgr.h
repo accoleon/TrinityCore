@@ -884,6 +884,8 @@ private:
         ObjectGuid SpellClickGuid;              // the creature last spell-clicked for a credit, how often in vain, and when
         uint32 SpellClickVain = 0;
         uint32 SpellClickMs = 0;
+        ObjectGuid SpellClickWalkGuid;          // the spell-click target the bot is on its way to, and since when
+        uint32 SpellClickWalkMs = 0;
         uint32 SpellClickRouteMs = 0;           // when a route to a spell-click target on another floor was last planned
         uint32 UncreditableWaitStep = UINT32_MAX;   // the kill row whose never spawned creature is waited for, and since when
         uint32 UncreditableWaitMs = 0;
@@ -1702,6 +1704,9 @@ private:
     static bool HuntsAwayFromPoint(Player const* bot, State const& state);
     /// The creature \a guid was spell-clicked in vain several times and is left alone for a while.
     static bool SpellClickIsSpent(State const& state, ObjectGuid const& guid);
+    /// \a creature is a better spell-click target than \a best: the nearer one, but the one the bot is on its way to stays
+    /// chosen until it is clicked, gone or not reached in time.
+    static bool IsBetterSpellClick(Player const* bot, State const& state, Creature const* creature, Creature const* best);
     /// Brings the bot to \a creature, a spell-click target, as close as its click needs.
     void WalkToSpellClick(Player* bot, State& state, Creature const* creature);
     /// A friendly creature that is only there to be spell-clicked takes no click from the bot (its conditions refuse it).

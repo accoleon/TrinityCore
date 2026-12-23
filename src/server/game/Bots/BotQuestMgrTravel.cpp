@@ -2963,7 +2963,7 @@ namespace BotQuestDetail
         {
             return objective.Type == QUEST_OBJECTIVE_AREA_TRIGGER_ENTER && objective.ObjectID > 0
                 && !bot->IsQuestObjectiveComplete(objective.QuestID, objective.ID)
-                && !BotGuideMgr::EnterAreaTriggerIsSpawned(uint32(objective.ObjectID));
+                && !BotGuideMgr::EnterAreaTriggerCanAppear(uint32(objective.ObjectID));
         }
 
         bool CriteriaTreeObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
@@ -2991,7 +2991,7 @@ namespace BotQuestDetail
                     " KillCredit1/KillCredit2, so nothing a bot talks to credits it";
             case QUEST_OBJECTIVE_AREA_TRIGGER_ENTER:
                 return "objective " + std::to_string(objective.ID) + " (enter areatrigger " + std::to_string(entry)
-                    + ") has no spawn of that areatrigger anywhere";
+                    + ") has no spawn of that areatrigger anywhere and no spell makes it";
             case QUEST_OBJECTIVE_CRITERIA_TREE:
                 return "objective " + std::to_string(objective.ID) + " (criteria tree " + std::to_string(entry) + ") needs "
                     + CriteriaTreeMissingCredit(sCriteriaMgr->GetCriteriaTree(entry)) + ", which nothing server-side delivers";

@@ -2655,6 +2655,21 @@ bool BotQuestMgr::SpellClickIsSpent(State const& state, ObjectGuid const& guid)
         && getMSTimeDiff(state.SpellClickMs, getMSTime()) < SPELL_CLICK_REST_MS;
 }
 
+bool BotQuestMgr::IsBetterSpellClick(Player const* bot, State const& state, Creature const* creature, Creature const* best)
+{
+    constexpr uint32 SPELL_CLICK_WALK_MS = 60000;
+    if (!best)
+        return true;
+    if (getMSTimeDiff(state.SpellClickWalkMs, getMSTime()) < SPELL_CLICK_WALK_MS)
+    {
+        if (best->GetGUID() == state.SpellClickWalkGuid)
+            return false;
+        if (creature->GetGUID() == state.SpellClickWalkGuid)
+            return true;
+    }
+    return bot->GetDistance(creature) < bot->GetDistance(best);
+}
+
 bool BotQuestMgr::SpellClickIsClosed(Player const* bot, Creature const* creature)
 {
     auto const clicks = sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry());
@@ -2691,6 +2706,7 @@ void BotQuestMgr::NoteSpellClick(State& state, ObjectGuid const& guid, bool cred
         state.PaidGossipAttempts = 1;
     }
     state.SpellClickMs = getMSTime();
+    state.SpellClickWalkGuid.Clear();
     state.SpellClickVain = credited ? 0 : state.SpellClickVain + 1;
 }
 

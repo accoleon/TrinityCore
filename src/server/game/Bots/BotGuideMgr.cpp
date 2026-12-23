@@ -2992,9 +2992,20 @@ namespace
     }
 }
 
-bool BotGuideMgr::EnterAreaTriggerIsSpawned(uint32 entry)
+bool BotGuideMgr::EnterAreaTriggerCanAppear(uint32 entry)
 {
-    return GetEnterAreaTriggerSpawns().contains(entry);
+    static std::unordered_set<uint32> const spellMade = []
+    {
+        std::unordered_set<uint32> built;
+        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, [&] { return WorldDatabase.Query(
+                "SELECT DISTINCT AreaTriggerId FROM areatrigger_create_properties"
+                " WHERE IsCustom = 0 AND IsAreatriggerCustom = 0 AND AreaTriggerId <> 0"); }))
+            do
+                built.insert(result->Fetch()[0].GetUInt32());
+            while (result->NextRow());
+        return built;
+    }();
+    return GetEnterAreaTriggerSpawns().contains(entry) || spellMade.contains(entry);
 }
 
 /// A step acting at a place (use, cast, goto, objective) whose open objective is credited by entering a spawned
