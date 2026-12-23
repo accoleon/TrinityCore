@@ -1,0 +1,174 @@
+# Zul'Aman campaign quests: one level 83 human paladin per quest, on the guide step that plays it.
+defaults
+  level 83
+  gear provision dps
+  goal questing
+
+# 90749, area trigger 36644
+bot Zagate human male paladin retribution
+  quest 90749 held
+  at 0 5053 -5905 215.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 6
+
+# 86711, three drums, then 86717 accept
+bot Zadrum human male paladin retribution
+  quest 86711 held
+  at 0 5048 -6085 182.4
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 9
+
+# 86868, ten Invading Shadows
+bot Zashade human male paladin retribution
+  quest 86868 held
+  at 0 5051 -6200 161.4
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 12
+
+# 86717, the progress bar
+bot Zaworth human male paladin retribution
+  quest 86717 held
+  at 0 5290 -6350 195.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 24
+
+# 86719, three talks and two packs
+bot Zaelder human male paladin retribution
+  quest 86719 held
+  at 0 5318 -6600 181.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 17
+
+# 86722 turn-in and 86723 accept
+bot Zaheart human male paladin retribution
+  quest 86722 complete
+  at 0 4311 -7435 154.6
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 46
+
+# 86723, gossip 135893
+bot Zameet human male paladin retribution
+  quest 86723 held
+  at 0 4385 -7700 185.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 48
+
+# 86652, cauldron and three talks
+bot Zashad human male paladin retribution
+  quest 86652 held
+  at 0 4283 -7810 168.9
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 50
+
+# 86653, arrival
+bot Zapath human male paladin retribution
+  quest 86653 held
+  at 0 4085 -8225 225.1
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 55
+
+# 92084, gossip 135472
+bot Zaguile human male paladin retribution
+  quest 92084 held
+  at 0 6414 -6560 286.6
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 91
+
+# 86661, gossip 134081
+bot Zacoal human male paladin retribution
+  quest 86661 held
+  at 0 6963.5 -7110 222.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 93
+
+# 86663, coal, kills, coal
+bot Zaember human male paladin retribution
+  quest 86663 held
+  at 0 7196 -8560 145.2
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 99
+
+# 86682, gossip 134139
+bot Zabear human male paladin retribution
+  quest 86682 held
+  at 0 3605 -6670 325.0
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 119
+
+# 86683, arrival and gossip 132827
+bot Zahash human male paladin retribution
+  quest 86683 held
+  at 0 4225 -7600 170.3
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 126
+
+# also: 90772
+bot Zbflame human male paladin retribution
+  quest 90772 held
+  at 0 7199 -8566 144.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 110
+
+# also: 91062
+bot Zbbridge human male paladin retribution
+  quest 91062 held
+  at 0 5050 -8190 140.8
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 147
+
+# also: 86684
+bot Zbedge human male paladin retribution
+  quest 86684 held
+  at 0 3695 -6205 409.2
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 129
+
+# also: 93433, four talks
+bot Zbseal human male paladin retribution
+  quest 93433 held
+  at 0 5380 -6200 230.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 427
+
+# also: 91405, three talks
+bot Zbvenom human male paladin retribution
+  quest 91405 held
+  at 0 6955 -7080 222.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 266
+
+# also: 89233
+bot Zbtriangle human male paladin retribution
+  quest 89233 held
+  at 0 4377 -7640 171.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 130
+
+# also: 91839
+bot Zbsacrif human male paladin retribution
+  quest 91839 held
+  at 0 6790 -6960 217.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 473
+
+# also: 93179
+bot Zbchild human male paladin retribution
+  quest 93179 held
+  at 0 6400 -8300 32.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 317
+
+# also: 90481
+bot Zbpermit human male paladin retribution
+  quest 90481 held
+  at 0 7051 -7080 205.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 263
+
+# Timing-dependent cases, repeated
+# 86711, three drums, then 86717 accept
+bot Zadrumb human male paladin retribution
+  quest 86711 held
+  at 0 5048 -6085 182.4
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 9
+
+# 86711, three drums, then 86717 accept
+bot Zadrumc human male paladin retribution
+  quest 86711 held
+  at 0 5048 -6085 182.4
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 9
+
+# 86661, gossip 134081
+bot Zacoalb human male paladin retribution
+  quest 86661 held
+  at 0 6963.5 -7110 222.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 93
+
+# 86661, gossip 134081
+bot Zacoalc human male paladin retribution
+  quest 86661 held
+  at 0 6963.5 -7110 222.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 93
+
+# 86661, gossip 134081
+bot Zacoald human male paladin retribution
+  quest 86661 held
+  at 0 6963.5 -7110 222.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 93
