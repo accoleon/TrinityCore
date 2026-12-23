@@ -2911,6 +2911,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             {
                 BOT_QUEST_DIAG(bot, state, "giver " + std::to_string(npcId) + " not in range",
                     DescribeTravelTarget(bot, step));
+                if (SendToAcceptStarterSpawn(bot, state, step))
+                    return;
                 MoveToResolved(bot, state, step, npcId);
                 return;
             }
@@ -3908,6 +3910,92 @@ void BotQuestMgr::WalkToTurnInEnderSpawn(Player* bot, State& state, BotGuideStep
     }
     DryStandPoint(bot, state, x, y, z);
     WalkToTarget(bot, state, x, y, z);
+}
+
+bool BotQuestMgr::AcceptStarterSpawnHolds(Player const* bot, State const& state)
+{
+    return state.Route && state.Step < state.Route->Steps.size() && state.AcceptStarterSpawnStep == state.Step
+        && state.AcceptStarterSpawnRoute == state.Route && state.AcceptStarterSpawnMap == bot->GetMapId();
+}
+
+bool BotQuestMgr::SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideStep const& step)
+{
+    // How long the bot waits at the row's point for a starter a script brings in.
+    constexpr uint32 STARTER_AT_POINT_GRACE_MS = 10 * IN_MILLISECONDS;
+
+    if (!AcceptStarterSpawnHolds(bot, state))
+    {
+        if (step.Action != BotGuideAction::Accept || !step.QuestId || !step.HasCoordinate()
+            || (step.HasMapId && step.MapId != bot->GetMapId())
+            || !sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId).empty() || sBotGuideMgr->GetQuestStarterItem(step.QuestId))
+            return false;
+
+        float px = 0.0f, py = 0.0f, pz = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, px, py, pz))
+            return false;
+        DryStandPoint(bot, state, px, py, pz);
+        if (bot->GetDistance(px, py, pz) > BOT_ARRIVE_RANGE)
+        {
+            state.AcceptNoStarterSinceMs = 0;
+            return false;
+        }
+
+        uint32 const now = getMSTime();
+        if (!state.AcceptNoStarterSinceMs || state.AcceptNoStarterStep != state.Step || state.AcceptNoStarterRoute != state.Route)
+        {
+            state.AcceptNoStarterStep = state.Step;
+            state.AcceptNoStarterRoute = state.Route;
+            state.AcceptNoStarterSinceMs = now ? now : 1;
+        }
+        if (getMSTimeDiff(state.AcceptNoStarterSinceMs, now) < STARTER_AT_POINT_GRACE_MS)
+            return false;
+
+        // A spawn within the search range of the point is one the wait here looks for.
+        BotCreatureSpawnPoint const* nearest = nullptr;
+        uint32 nearestEntry = 0;
+        float best = 0.0f;
+        for (uint32 entry : sBotGuideMgr->GetQuestStarters(step.QuestId))
+        {
+            if (!DescribePhasedAway(bot, "creature", entry).empty())
+                continue;
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+            {
+                if (spawn.Map != bot->GetMapId())
+                    continue;
+                float const d = bot->GetExactDist(spawn.X, spawn.Y, spawn.Z);
+                if (d <= BOT_NPC_SEARCH_RANGE)
+                    return false;
+                if (!nearest || d < best)
+                {
+                    nearest = &spawn;
+                    nearestEntry = entry;
+                    best = d;
+                }
+            }
+        }
+        if (!nearest)
+            return false;
+
+        state.AcceptStarterSpawnStep = state.Step;
+        state.AcceptStarterSpawnRoute = state.Route;
+        state.AcceptStarterSpawnMap = nearest->Map;
+        state.AcceptStarterSpawnX = nearest->X;
+        state.AcceptStarterSpawnY = nearest->Y;
+        state.AcceptStarterSpawnZ = nearest->Z;
+        // The row's trip to its point is over: the next travel check plans the one to the spawn.
+        state.TravelCheckStep = UINT32_MAX;
+        state.TravelStartedStep = UINT32_MAX;
+        state.HasMoveTarget = false;
+        GuideEv("step", "accept_starter_spawn", bot, state).UInt("quest", step.QuestId).UInt("starter", nearestEntry)
+            .Real("x", nearest->X).Real("y", nearest->Y).Real("z", nearest->Z).Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
+        // The travel check runs before the row's action: this tick leaves the walk to the trip it plans.
+        return true;
+    }
+
+    float x = state.AcceptStarterSpawnX, y = state.AcceptStarterSpawnY, z = state.AcceptStarterSpawnZ;
+    DryStandPoint(bot, state, x, y, z);
+    WalkToTarget(bot, state, x, y, z);
+    return true;
 }
 
 bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,

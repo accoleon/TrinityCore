@@ -1826,6 +1826,9 @@ void BotQuestMgr::ResetStepInteraction(State& state)
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
+    state.AcceptNoStarterSinceMs = 0;
+    state.AcceptStarterSpawnStep = UINT32_MAX;
+    state.AcceptStarterSpawnRoute = nullptr;
     state.TravelCheckStep = UINT32_MAX;
     state.TravelStartedStep = UINT32_MAX;
     state.ItemUseSelfStep = UINT32_MAX;

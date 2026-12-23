@@ -3215,8 +3215,9 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
     constexpr float WALK_IN_FLY_YD = 250.0f;    // a walk-in farther than this from its row rides and flies
     constexpr float WALK_IN_LAST_YD = 80.0f;    // the flight lands this far short of the row
     constexpr uint32 WALK_IN_MOUNT_RETRY_MS = 10000;
+    // A `|walk` row leads to the row's point: an accept row sent on to its starter's spawn is not walked back in to it.
     if (!state.Route || step.ForceWalk || !step.HasCoordinate() || step.InstanceMap || bot->GetVehicle() || bot->GetTransport()
-        || !bot->IsAlive())
+        || !bot->IsAlive() || (step.Action == BotGuideAction::Accept && AcceptStarterSpawnHolds(bot, state)))
         return false;
     uint32 const now = getMSTime();
     if (state.WalkInRoute != state.Route || state.WalkInStep != state.Step)
@@ -4503,6 +4504,16 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
 
 bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const
 {
+    // An accept row sent on to its creature starter's spawn ends its trip there, not at the row's point.
+    if (step.Action == BotGuideAction::Accept && AcceptStarterSpawnHolds(bot, state)
+        && &step == &state.Route->Steps[state.Step])
+    {
+        x = state.AcceptStarterSpawnX;
+        y = state.AcceptStarterSpawnY;
+        z = state.AcceptStarterSpawnZ;
+        return true;
+    }
+
     // A `|noway` hop: the arrival is the coordinate of the next step that has
     // one, not the hop's own guide point (which is the flight master or vehicle
     // it starts from). Bounded to a few steps so a guide full of travel notes
@@ -5899,7 +5910,7 @@ bool BotQuestMgr::WaitsForStepGround(Player* bot, State const& state, BotGuideSt
 {
     // The point is resolved when the step's travel is checked; a trip under way has it.
     if (!step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId() || state.Trip.Mode || bot->GetVehicle()
-        || bot->GetTransport() || bot->IsInCombat())
+        || bot->GetTransport() || bot->IsInCombat() || (step.Action == BotGuideAction::Accept && AcceptStarterSpawnHolds(bot, state)))
         return false;
     return !bot->GetMap()->GetTerrain()->ReadAhead(bot->GetMapId(), step.WorldX, step.WorldY, 0.0f, true);
 }

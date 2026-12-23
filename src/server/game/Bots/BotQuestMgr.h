@@ -1139,6 +1139,15 @@ private:
         /// The `turnin` row last sent to its ender's spawn away from the row's point (its event is written once per row entry).
         uint32 TurnInEnderSpawnStep = UINT32_MAX;
         BotGuideRoute const* TurnInEnderSpawnRoute = nullptr;
+        /// The `accept` row whose point the bot stands at with no starter of its quest in reach, and since when (0 = not there).
+        uint32 AcceptNoStarterSinceMs = 0;
+        uint32 AcceptNoStarterStep = UINT32_MAX;
+        BotGuideRoute const* AcceptNoStarterRoute = nullptr;
+        /// The `accept` row sent on to its creature starter's spawn (SendToAcceptStarterSpawn), and that spawn.
+        uint32 AcceptStarterSpawnStep = UINT32_MAX;
+        BotGuideRoute const* AcceptStarterSpawnRoute = nullptr;
+        uint32 AcceptStarterSpawnMap = 0;
+        float AcceptStarterSpawnX = 0.0f, AcceptStarterSpawnY = 0.0f, AcceptStarterSpawnZ = 0.0f;
         /// The step whose no-route trip was answered by the Hearthstone (once per step entry).
         uint32 NoRouteHearthStep = UINT32_MAX;
         BotGuideRoute const* NoRouteHearthRoute = nullptr;
@@ -1907,6 +1916,12 @@ private:
     /// 1 449 `turnin` rows in the imported guides), and without it the step was skipped
     /// where the bot stood.
     void MoveToResolved(Player* bot, State& state, BotGuideStep const& step, uint32 npcId = 0);
+    /// An `accept` row whose point the bot stands at, with no starter of the quest in reach for a grace a script can bring
+    /// one in, goes on to the nearest spawn of a creature starter on the bot's map. True while the row is sent there: the
+    /// trip (ResolveTravelTarget) and the row's own walk both end at that spawn until the row is left or entered again.
+    bool SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideStep const& step);
+    /// Is the current row sent to its creature starter's spawn on the bot's map?
+    static bool AcceptStarterSpawnHolds(Player const* bot, State const& state);
 
     /// Nearest spawn of creature \a entry on the bot's map, from `world.creature`
     /// (cached for the process lifetime, like CreatureEntryIsSpawned: the spawn table

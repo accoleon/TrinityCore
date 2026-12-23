@@ -2082,6 +2082,11 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
             haveHeading = true;
         }
     }
+    else if (step.Action == BotGuideAction::Accept && AcceptStarterSpawnHolds(bot, state))
+    {
+        heading.Relocate(state.AcceptStarterSpawnX, state.AcceptStarterSpawnY, state.AcceptStarterSpawnZ);
+        haveHeading = true;
+    }
     else if (step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId())
     {
         heading.Relocate(step.WorldX, step.WorldY, bot->GetPositionZ());
