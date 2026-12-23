@@ -1,0 +1,122 @@
+# The introduction from its giver to its last quest, cut into windows: one bot per window, faction and guide, each with
+# the quests before its window rewarded, where the last of them is handed in.
+defaults
+  level 90
+  goal questing
+  gear provision dps mplus 10
+
+bot Wonealz human male paladin retribution
+  at 0 -8625 797.5 97
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 0
+
+bot Wonehoz orc male warrior arms
+  at 1 1590 -4435.7 17
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 0
+
+bot Wonealr human female mage frost
+  at 0 -8625 797.5 97
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 1
+
+bot Wonehor orc male hunter beast_mastery
+  at 1 1590 -4435.7 17
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 1
+
+bot Wtwoalz human male paladin retribution
+  at 2858 11021 -4407 79.8
+  quests rewarded 91281 88719 86769
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 10
+
+bot Wtwohoz orc male warrior arms
+  at 2858 11021 -4407 79.8
+  quests rewarded 91281 88719 86769
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 10
+
+bot Wtwoalr human female mage frost
+  at 2858 11021 -4407 79.8
+  quests rewarded 91281 88719 86769
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 11
+
+bot Wtwohor orc male hunter beast_mastery
+  at 2858 11021 -4407 79.8
+  quests rewarded 91281 88719 86769
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 11
+
+bot Wthreealz human male paladin retribution
+  at 2858 11029 -4066 66.6
+  quests rewarded 91281 88719 86769 86770 86780 89271
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 18
+
+bot Wthreehoz orc male warrior arms
+  at 2858 11029 -4066 66.6
+  quests rewarded 91281 88719 86769 86770 86780 89271
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 18
+
+bot Wthreealr human female mage frost
+  at 2858 11029 -4066 66.6
+  quests rewarded 91281 88719 86769 86770 86780 89271
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 24
+
+bot Wthreehor orc male hunter beast_mastery
+  at 2858 11029 -4066 66.6
+  quests rewarded 91281 88719 86769 86770 86780 89271
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 24
+
+bot Wfouralz human male paladin retribution
+  at 2858 11131 -4256 19.2
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 32
+
+bot Wfourhoz orc male warrior arms
+  at 2858 11131 -4256 19.2
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 32
+
+bot Wfouralr human female mage frost
+  at 2858 11131 -4256 19.2
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 51
+
+bot Wfourhor orc male hunter beast_mastery
+  at 2858 11131 -4256 19.2
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 51
+
+bot Wfivealz human male paladin retribution
+  at 2858 11391 -4383 16.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 54
+
+bot Wfivehoz orc male warrior arms
+  at 2858 11391 -4383 16.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 54
+
+bot Wfivealr human female mage frost
+  at 2858 11391 -4383 16.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 82
+
+bot Wfivehor orc male hunter beast_mastery
+  at 2858 11391 -4383 16.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 82
+
+bot Wsixalz human male paladin retribution
+  at 2858 11721 -4402 8.6
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 58
+
+bot Wsixhoz orc male warrior arms
+  at 2858 11721 -4402 8.6
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 58
+
+bot Wsixalr human female mage frost
+  at 2858 11721 -4402 8.6
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 90
+
+bot Wsixhor orc male hunter beast_mastery
+  at 2858 11721 -4402 8.6
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 90

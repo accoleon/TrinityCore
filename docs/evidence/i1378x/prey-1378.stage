@@ -1,0 +1,20 @@
+# The prey goal with a locked Hunt Table and no staging cast. Pfull: from the giver of the introduction, no Midnight quest
+# done. Pend: from the end of the introduction, Astalor's quests and the first hunt, the Midnight campaign (90806) done.
+defaults
+  level 90
+  goal prey
+  gear provision dps mplus 10
+
+bot Pfullal human male paladin retribution
+  at 0 -8625 797.5 97
+
+bot Pendal human male paladin retribution
+  at 0 10085 -4616 23.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 90806
+
+bot Pfullho orc male warrior arms
+  at 1 1590 -4435.7 17
+
+bot Pendho orc male warrior arms
+  at 0 10085 -4616 23.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 90806

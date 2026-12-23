@@ -1,0 +1,37 @@
+# From the end of the introduction to the Hunt Table: 86733 with the guide's way into Silvermoon City, and the Prey unlock
+# quests from Astalor's image.
+defaults
+  level 90
+  goal questing
+  gear provision dps mplus 10
+
+bot Wsevalz human male paladin retribution
+  at 0 10085 -4616 23.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 66
+
+bot Wsevhoz orc male warrior arms
+  at 0 10085 -4616 23.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 66
+
+bot Wateamag human female mage frost
+  at 0 8457 -4613 48.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 86733
+  route "RestedXP Midnight\C) Prey Campaign (A)" step 0
+
+bot Watehhun orc male hunter beast_mastery
+  at 0 8457 -4613 48.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 86733
+  route "RestedXP Midnight\C) Prey Campaign (H)" step 0
+
+bot Wateapal human male paladin retribution
+  at 0 8457 -4613 48.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 86733
+  route "RestedXP Midnight\C) Prey Campaign (A)" step 0
+
+bot Watehwar orc male warrior arms
+  at 0 8457 -4613 48.3
+  quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 86733
+  route "RestedXP Midnight\C) Prey Campaign (H)" step 0
+
