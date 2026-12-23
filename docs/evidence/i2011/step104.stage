@@ -1,0 +1,13 @@
+# Two level 14 Alliance bots at the Waking Shores, quest 66115 just accepted, one on each RestedXP guide at step 104.
+defaults
+  level 14
+  gear provision dps normal
+  quest 66115 held
+  at 2444 1432 -188 337
+  goal questing
+
+bot Orsolin human female hunter
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 104
+
+bot Teverin human male hunter
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 104
