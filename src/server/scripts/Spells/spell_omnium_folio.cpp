@@ -28,6 +28,7 @@
  *   Self-Mending      = basePoints * 1287908 effect 1          (2051)
  *   Void-Tainted Shell= basePoints * 1287955 effect 1 absorb / effect 3 damage over 10 s
  *   stat runes        = statsvalue * buff effect 1             (170; 250 for Lynxlike Reflexes)
+ * The caster's versatility from auras (Mark of the Wild, a party boon) raises damage and healing, versatility rating does not.
  * 1288183's effects scale by RandPropPoints (scaling classes -9, -8, -7, -1) at the Folio item level.
  */
 
@@ -111,13 +112,29 @@ bool HasCoreRune(Unit const* unit)
     return unit->HasAura(SPELL_RUNE_UNLEASHED_FIRE) || unit->HasAura(SPELL_RUNE_VOID_TOUCHED_ORBS);
 }
 
+// The factor of the caster's versatility from rating alone. The runes' amounts are divided by it: logged hits are the described
+// amount times (1 + all versatility) / (1 + versatility from rating).
+double RatingVersatilityFactor(Unit const* caster, CombatRating rating)
+{
+    Player const* player = caster->ToPlayer();
+    return player ? 1.0 + player->GetRatingBonusValue(rating) / 100.0 : 1.0;
+}
+
+// The versatility a spell that ignores the caster's modifiers still takes: the auras' share.
+double AuraVersatilityFactor(Unit const* caster, CombatRating rating)
+{
+    double const fromRating = RatingVersatilityFactor(caster, rating);
+    return (fromRating + caster->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY) / 100.0) / fromRating;
+}
+
 // One Core Rune hit: basePoints times the spell's effect 1, doubled by Overload.
 int32 CoreRuneAmount(Unit const* caster, uint32 spellId)
 {
     double amount = FolioValue(caster, EFFECT_0) * SpellPoints(spellId, EFFECT_1);
     if (AuraEffect const* overload = caster->GetAuraEffect(SPELL_RUNE_OVERLOAD, EFFECT_0))
         amount *= 1.0 + overload->GetAmount() / 100.0;
-    return int32(std::lround(amount));
+    bool const heal = spellId == SPELL_UNLEASHED_FIRE_HEAL || spellId == SPELL_VOID_ORB_HEAL;
+    return int32(std::lround(amount / RatingVersatilityFactor(caster, heal ? CR_VERSATILITY_HEALING_DONE : CR_VERSATILITY_DAMAGE_DONE)));
 }
 
 bool IsRuneSpell(SpellInfo const* spellInfo)
@@ -229,7 +246,8 @@ void Activate(Unit* caster, Unit* target, bool heal, bool statBuff = true)
     double const basePoints = FolioValue(caster, EFFECT_0);
     if (caster->HasAura(SPELL_RUNE_SELF_MENDING) && caster->HealthBelowPct(75))
         caster->CastSpell(caster, SPELL_SELF_MENDING_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-            .AddSpellMod(SPELLVALUE_BASE_POINT0, int32(std::lround(basePoints * SpellPoints(SPELL_SELF_MENDING_HEAL, EFFECT_1)))));
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, int32(std::lround(basePoints * SpellPoints(SPELL_SELF_MENDING_HEAL, EFFECT_1)
+                / RatingVersatilityFactor(caster, CR_VERSATILITY_HEALING_DONE)))));
 
     if (target && caster->HasAura(SPELL_RUNE_LINGERING))
     {
@@ -239,6 +257,7 @@ void Activate(Unit* caster, Unit* target, bool heal, bool statBuff = true)
         double total = basePoints * SpellPoints(heal ? SPELL_LINGERING_HEAL : SPELL_UNLEASHED_FIRE_DAMAGE, EFFECT_1);
         if (AuraEffect const* residual = caster->GetAuraEffect(SPELL_RUNE_RESIDUAL_ENERGY, EFFECT_0))
             total *= 1.0 + residual->GetAmount() / 100.0;
+        total *= AuraVersatilityFactor(caster, heal ? CR_VERSATILITY_HEALING_DONE : CR_VERSATILITY_DAMAGE_DONE);
         uint32 const ticks = std::max<uint32>(1, spellInfo->GetEffect(EFFECT_0).GetPeriodicTickCount());
         caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(1, int32(std::lround(total / ticks)))));

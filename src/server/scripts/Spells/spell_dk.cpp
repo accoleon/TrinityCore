@@ -3259,6 +3259,26 @@ class spell_dk_shroud_of_purgatory : public AuraScript
     }
 };
 
+// 434029 - Vampiric Speed: up to effect 1 nearby allies, never the death knight.
+class spell_dk_vampiric_speed : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetCaster());
+        Trinity::Containers::RandomResize(targets, GetEffectInfo(EFFECT_1).CalcValue(GetCaster()));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_vampiric_speed::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
 // 458753 - Bloodied Blade: a parry grants a stack of 460499; a parry at full stacks spends them on the Heart Strike 460501 and the Strength
 // buff 460500, during which no stack is granted.
 class spell_dk_bloodied_blade : public AuraScript
@@ -5984,6 +6004,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_epidemic_graveyard);
     RegisterSpellScript(spell_dk_epidemic_graveyard_damage);
     RegisterSpellScript(spell_dk_necrotic_coil);
+    RegisterSpellScript(spell_dk_vampiric_speed);
     RegisterSpellScript(spell_dk_vampiric_strike_passive);
     RegisterSpellScript(spell_dk_vampiric_strike_buff);
     RegisterSpellScript(spell_dk_vampiric_strike);

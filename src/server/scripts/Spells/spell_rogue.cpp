@@ -1554,8 +1554,13 @@ class spell_rog_tricks_of_the_trade_aura : public AuraScript
         PreventDefaultAction();
 
         Unit* rogue = GetTarget();
-        if (ObjectAccessor::GetUnit(*rogue, _redirectTarget))
+        if (Unit* target = ObjectAccessor::GetUnit(*rogue, _redirectTarget))
+        {
             rogue->CastSpell(rogue, SPELL_ROGUE_TRICKS_OF_THE_TRADE_PROC, aurEff);
+            // the target's mark ends with the rogue's
+            if (target != rogue)
+                target->RemoveAurasDueToSpell(GetId(), rogue->GetGUID());
+        }
         Remove(AURA_REMOVE_BY_DEFAULT);
     }
 
