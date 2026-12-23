@@ -41,6 +41,7 @@
 #include "BotPriorityEnemy.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotTankTools.h"
 #include "BotTargetPlanner.h"
 #include "ChallengeModeRun.h"
 #include "Creature.h"
@@ -876,7 +877,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     {
                         bool const held = guardLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Escort);
                         float const tankYd = fightTank->GetExactDist2d(caster) - caster->GetCombatReach();
-                        if (BotCasterEscort::Straggles(held, tankYd, !caster->isMoving()) && (held || Interruptible(caster, reader)))
+                        // At the stand a bot as tank pulls such a caster itself while it can.
+                        bool const pulled = !held && sBotMgr->IsBotLoggedIn(fightTank->GetGUID()) && BotPullApproachOrders::AtGatherStand(fightTank) && BotTankTools::ReadyPull(fightTank, caster, false);
+                        if (!pulled && BotCasterEscort::Straggles(held, tankYd, !caster->isMoving()) && (held || Interruptible(caster, reader)))
                             stragglers[caster] = BotCasterEscort::Escorts(tankYd);
                     }
                     if (stragglers.count(caster))

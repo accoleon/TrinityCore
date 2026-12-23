@@ -22,7 +22,9 @@
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotTankRules.h"
+#include "Creature.h"
 #include "DB2Stores.h"
+#include "Map.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -139,6 +141,24 @@ BotTankTools::Tag BotTankTools::GatherTag(Player* tank)
         break;
     }
     return tag;
+}
+
+uint32 BotTankTools::ReadyPull(Player* tank, Creature const* creature, bool cooldown)
+{
+    // Death Grip: its pull is done by scripts, so its data names none.
+    constexpr uint32 PULLS[] = { 49576 };
+    if (!creature || !creature->IsAlive() || creature->IsSessile() || creature->IsDungeonBoss() || creature->HasUnitState(UNIT_STATE_ROOT)
+        || tank->HasUnitState(UNIT_STATE_JUMPING) || tank->HasUnitMovementFlag(MOVEMENTFLAG_FALLING))
+        return 0;
+    for (uint32 const spell : PULLS)
+    {
+        SpellInfo const* const info = tank->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
+        if (info && tank->GetSpellHistory()->IsReady(info) && !(cooldown && tank->GetSpellHistory()->HasGlobalCooldown(info))
+            && tank->IsWithinDistInMap(creature, info->GetMaxRange(false, tank)) && tank->IsWithinLOSInMap(creature)
+            && !creature->IsImmunedToSpell(info, MAX_EFFECT_MASK, tank))
+            return spell;
+    }
+    return 0;
 }
 
 uint32 BotTankTools::ClassTaunt(Player* bot)

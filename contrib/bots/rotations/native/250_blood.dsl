@@ -25,6 +25,8 @@ include _kits/taunt_loose.dsl
 include _kits/taunt_peel.dsl
 when in_combat and role == tank and knows(49576) and untaunted_enemy(30) and not ready(taunt) and ready(49576) -> cast 49576 untaunted
 when in_combat and role == tank and knows(108199) and loose_enemies(15) >= 3 and ready(108199) -> cast 108199
+# While the drawn pack closes on the stand (pull_gather 2) it brings in the creatures that stand outside the strikes' reach.
+when in_combat and role == tank and knows(108199) and pull_gather == 2 and enemies_within(15) - enemies_within(8) >= 4 and ready(108199) -> cast 108199
 
 # Wraith Walk ends a root (212654, immunity to the root mechanic).
 include _kits/break_root.dsl 212552

@@ -83,6 +83,7 @@ namespace BotTankOrders
         bool AnchorArrived = false;     // the tank reached the stack point once (its steps then stay near it)
         bool Stepping = false;
         Position StepSpot;
+        uint32 PullFailedMs = 0;     // the last refused pull of a creature that stands off (0: none)
         uint32 StepMs = 0;              // the last step's start
         char const* StepWhy = "";       // the last step's kind ("compact", "stack"), or "hold"
         uint32 Steps = 0;

@@ -131,3 +131,26 @@ TEST_CASE("Tank rules: an impact is taken in melee reach of the target where the
     REQUIRE(centre->second == Approx(4.0f));
     REQUIRE_FALSE(SoakSpotInReach(0.0f, 0.0f, 2.5f, 20.0f, 0.0f, 9.9f).has_value());
 }
+
+TEST_CASE("Gather walk: a loose creature is taken back from the walk while a cast can turn it", "[bottankrules]")
+{
+    LooseCreature loose{ 20.0f, 30.0f, true, true, 0 };
+    REQUIRE(TakesBack(loose) == TakeBack::Runs);
+    // One strike's time goes by with no taunt or pull ready: the puller turns back to it.
+    loose.LooseMs = TAKE_BACK_STRIKE_MS;
+    REQUIRE(TakesBack(loose) == TakeBack::Runs);
+    loose.Ready = false;
+    REQUIRE(TakesBack(loose) == TakeBack::Turns);
+    // A taunt that stays ready turned nothing (an immune creature).
+    loose.Ready = true;
+    loose.LooseMs = TAKE_BACK_RUN_MS;
+    REQUIRE(TakesBack(loose) == TakeBack::Turns);
+}
+
+TEST_CASE("Gather walk: the puller turns back to a loose creature its casts do not reach", "[bottankrules]")
+{
+    REQUIRE(TakesBack({ 31.0f, 30.0f, true, true, 0 }) == TakeBack::Turns);
+    REQUIRE(TakesBack({ 20.0f, 30.0f, false, true, 0 }) == TakeBack::Turns);
+    // A tank with no taunt.
+    REQUIRE(TakesBack({ 5.0f, 0.0f, true, false, 0 }) == TakeBack::Turns);
+}

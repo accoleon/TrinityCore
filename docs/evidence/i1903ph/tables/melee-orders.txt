@@ -1,0 +1,35 @@
+aa 36 Subtlety  owner kick:UpdateCasterEscort walks to it  -> Earthwhisper Tender the controller's escort order [(18, 'c'), (38, 'o')] 
+aa 37 Subtlety  target by: the controller(creature), began here < 3 s ago walks to -> Earthwhisper Tender the controller's escort order [(19, 'o'), (38, 'c')] 
+aa 38 Subtlety  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(19, 'o'), (38, 'c')] 
+aa 40 Subtlety  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(18, 'h'), (38, 'o')] 
+aa 41 Subtlety  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(23, 'h'), (39, 'o')] 
+aa 42 Subtlety  target by: the controller(creature) walks away  -> Earthwhisper Tender the controller's escort order [(23, 'h'), (39, 'o')] 
+aa 43 Arms  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(23, 'h'), (39, 'o')] 
+aa 46 Arms  owner kick:UpdateCasterEscort stands  -> Territorial Matriarch the controller's focus order [(4, 'c')] 
+aa 49 Subtlety  target by: the controller(creature), began here < 3 s ago walks to -> Territorial Matriarch the controller's focus order [(4, 'c')] 
+aa 50 Arms  target by: the controller(creature), began here < 3 s ago stands  -> Territorial Matriarch the controller's focus order [(4, 'c')] 
+aa 51 Arms  target by: the controller(creature), began here < 3 s ago walks to -> Territorial Matriarch the controller's focus order [(5, 'c')] 
+aa 251 Subtlety  target by: the controller(creature), began here < 3 s ago stands  -> Earthwhisper Tender the controller's guard order [(34, 'c')] grip ready
+aa 254 Subtlety  target by: the controller(creature), began here < 3 s ago walks aw -> Spirit of Hunger the controller's focus order [(26, 'c'), (31, 'c')] 
+aa 258 Subtlety  target by: the controller(creature) walks away  -> Spirit of Hunger the controller's focus order [(4, 'c'), (13, 'c')] 
+aa 693 Arms target by: the controller(creature), began here < 3 s ago walks to  -> Frigid Mauler the controller's focus order [(5, 'c'), (9, 'c')] grip ready
+aa 694 Arms target by: the controller(creature), began here < 3 s ago walks to  -> Frigid Mauler the controller's focus order [(6, 'c'), (7, 'c')] grip ready
+aa 699 Arms target by: the controller(creature) walks to it  -> Frigid Mauler the controller's focus order [(5, 'c'), (5, 'h')] grip ready
+ab 44 Arms  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(11, 'c'), (23, 'c')] 
+ab 47 Arms  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(5, 'c'), (20, 'h')] 
+ab 776 Arms  target by: the controller(creature) walks to it  -> Frigid Mauler the controller's guard order [(5, 'c'), (6, 'c')] grip ready
+ac 40 Arms  target by: the controller(creature), began here < 3 s ago walks aw -> Earthwhisper Tender the controller's escort order [(30, 'o'), (35, 'o')] 
+ac 42 Subtlety  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(29, 'c'), (34, 'h')] 
+ac 43 Subtlety  owner kick:UpdateCasterEscort walks away  -> Earthwhisper Tender the controller's escort order [(28, 'c'), (32, 'h')] 
+ac 45 Arms  owner kick:UpdateCasterEscort walks to it  -> Earthwhisper Tender the controller's escort order [(3, 'h'), (28, 'c')] 
+ad 708 Subtlety target by: the controller(creature), began here < 3 s ago walks to  -> Frigid Mauler the controller's focus order [(6, 'c'), (7, 'c')] grip ready
+ad 713 Arms target by: the controller(creature) walks to it  -> Frigid Mauler the controller's guard order [(5, 'c'), (5, 'c')] grip ready
+2.5 ('escort', 'Earthwhisper Tender', '')
+0.75 ("the controller's escort order", 'Earthwhisper Tender', '')
+0.75 ("the controller's focus order", 'Territorial Matriarch', '')
+0.75 ("the controller's focus order", 'Frigid Mauler', '')
+0.5 ("the controller's focus order", 'Spirit of Hunger', '')
+0.5 ("the controller's guard order", 'Frigid Mauler', '')
+0.25 ('escort', 'Territorial Matriarch', '')
+0.25 ("the controller's guard order", 'Earthwhisper Tender', '')
+0.25 ("the controller's focus order", 'Frigid Mauler', 'grip ready')

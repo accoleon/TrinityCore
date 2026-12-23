@@ -48,6 +48,27 @@ namespace BotTankRules
         return charges >= 2 ? 0.0f : keepSec;
     }
 
+    /// How the puller of a gather takes back a drawn creature that attacks another member: from its walk, or it turns back to it.
+    enum class TakeBack : uint8 { Runs, Turns };
+    /// The time one strike or taunt thrown from the walk takes to turn the creature: a global cooldown, the flight and the creature's answer.
+    constexpr uint32 TAKE_BACK_STRIKE_MS = 1500;
+    /// The longest the puller walks on with a creature loose while it has a taunt or a pull for it.
+    constexpr uint32 TAKE_BACK_RUN_MS = 2500;
+    struct LooseCreature
+    {
+        float Yd = 0.0f;            // from the puller
+        float ReachYd = 0.0f;       // the taunt's range (0: the puller has none)
+        bool InSight = false;
+        bool Ready = false;         // the taunt or a pull is ready
+        uint32 LooseMs = 0;         // since the puller works on it
+    };
+    constexpr TakeBack TakesBack(LooseCreature const& loose)
+    {
+        if (!loose.InSight || loose.Yd > loose.ReachYd)
+            return TakeBack::Turns;
+        return loose.LooseMs < (loose.Ready ? TAKE_BACK_RUN_MS : TAKE_BACK_STRIKE_MS) ? TakeBack::Runs : TakeBack::Turns;
+    }
+
     /// The heals a player gives itself, by the cast that gave them: every heal on itself within `SAME_CAST_MS` of a cast (its
     /// triggered heal, the leech of its damage) belongs to that cast, and so does every later heal of the cast's own spell (the
     /// ticks of a heal over time).
