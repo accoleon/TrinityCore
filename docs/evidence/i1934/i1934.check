@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Kalvin' AND r.quest=91452" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Kalvin'" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_25_05_world_eversong_library_books.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99898200 AND 99898203" == 4
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry IN (555829,555830,555832)" == 3
+log DBErrors.log "5558(29|30|32|78)|9989820[0-3]" == 0
