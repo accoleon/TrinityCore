@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_42_world_isle_of_dorn_sargassum_guardian_spawn.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid=99859548 AND id=212582 AND map=2552 AND PhaseId=0" == 1
+db world "SELECT COUNT(*) FROM creature_template t JOIN creature_template_difficulty d ON d.Entry=t.entry AND d.DifficultyID=0 WHERE t.entry=212582 AND t.faction=14 AND t.unit_flags2=2048 AND t.BaseAttackTime=2000 AND d.ContentTuningID=2797" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=94 AND quest=79213" == 1
+log DBErrors.log "212582|99859548" == 0
+log Bots.log "objective_no_credit" == 0

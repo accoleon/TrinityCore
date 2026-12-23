@@ -1,0 +1,27 @@
+# i1974 check, one window: Kalvin from Zygor step 302 to the turn-in of 79213 (times UTC)
+
+## observe i1974 check i1974.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_42_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid=99859548 AND id=212
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM creature_template t JOIN creature_templ
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  5  log  0 == 0  212582|99859548
+PASS  6  log  0 == 0  objective_no_credit
+check: 6 passed, 0 failed
+
+## bots-events rows (id|time|feature|type|payload)
+1319|11:30:40|step|open|{"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":495,"zygor_step":302,"action":"use","quest_id":79213,"objective":3,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":212602,"from_s
+1324|11:30:40|interact|use|{"step":495,"entry":212582,"guid":"Creature-0-1-2552-0-212582-000000000B","quest":79213,"result":"used","kind":"quest_item","item":212602,"spell":456414,"cast_result":0,"yd":16.846435546875,"why":"credit_on_hit","credit_open":true}
+1325|11:30:41|quest|objective|{"step":495,"quest":79213,"objective":451091,"objective_type":0,"object":226840,"from":0,"to":1,"required":1}
+1329|11:30:41|step|open|{"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":496,"zygor_step":303,"action":"kill","quest_id":79213,"objective":4,"npc_id":212582,"npc_name":"Sargassum Guardian","gameobject_id":0,
+1337|11:30:41|rotation|engage|{"entry":212582,"guid":"Creature-0-1-2552-0-212582-000000000B","name":"Sargassum Guardian","started_by":"bot","talent_pending":false,"distance":13.30595874786377,"bot_hp":93.460693359375,"target_hp":100}
+1483|11:30:55|damage|done|{"spell":96103,"target":"Sargassum Guardian","target_guid":"Creature-0-1-2552-0-212582-000000000B","target_entry":212582,"amount":189,"kind":"spell","killed":true,"crit":false}
+1484|11:30:55|rotation|fight_end|{"ms":13988,"kills":1,"result":"won","hp_from":93.460693359375,"hp_to":89.42362976074219,"entry":212582}
+1486|11:30:56|quest|objective|{"step":496,"quest":79213,"objective":451092,"objective_type":0,"object":212582,"from":0,"to":1,"required":1}
+1487|11:30:56|quest|objectives_done|{"step":496,"quest":79213}
+1540|11:31:01|quest|turned_in|{"step":498,"quest":79213,"quest_level":73,"to":"npc","entry":225478,"xp":5950,"reward_item":0}
+
+## lowest health on a damage-taken event of the fight (hp|max_hp)
+42025|48996
+## events whose payload names objective_no_credit
+0
