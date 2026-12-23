@@ -338,10 +338,11 @@ struct npc_orweyna_seeking_truth : public ScriptedAI
     }
 
 private:
-    // attackers appear in front of the ritual point and last as long as the sequence, through the player's death
+    // attackers appear in front of the ritual point, close enough to stand on walkable ground, and last as long as the
+    // sequence, through the player's death
     void SummonAttacker(uint32 entry, float spread)
     {
-        Position position = me->GetNearPosition(12.0f, Position::NormalizeOrientation(RitualPosition.GetOrientation() + spread - me->GetOrientation()));
+        Position position = me->GetNearPosition(6.0f, Position::NormalizeOrientation(RitualPosition.GetOrientation() + spread - me->GetOrientation()));
         Milliseconds remaining = std::max<Milliseconds>(Lifetime - _elapsed, 1s);
         TempSummon* attacker = me->SummonCreature(entry, position, TEMPSUMMON_TIMED_DESPAWN, remaining, 0, 0, me->GetPrivateObjectOwner());
         if (!attacker)
