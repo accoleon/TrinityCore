@@ -1540,7 +1540,13 @@ bool BotQuestMgr::UpdateGoalLayers(Player* bot, GoalWork const& work, uint32* ne
 
     state.RestExit = "goal action";
     sBotTargetMgr->Sample(bot, state.Layer);
-    if (!state.Layer.Leaving && RetreatFromFight(bot, state))
+    if (work.StandsGround)
+    {
+        if (state.RetreatActive)
+            state.HasMoveTarget = false;
+        state.RetreatActive = false;
+    }
+    else if (!state.Layer.Leaving && RetreatFromFight(bot, state))
         return true;
 
     state.Goal = &work;

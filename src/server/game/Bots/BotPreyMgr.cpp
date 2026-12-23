@@ -245,6 +245,8 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         }
         else if (state.Current == Phase::Rest || state.Current == Phase::Challenge || state.Current == Phase::Fight)
             work.Point = GroundOf(bot, status->Target->Crystal);
+        // the target is gone and the fight lost when its hunter walks away
+        work.StandsGround = state.Current == Phase::Fight;
     }
 
     // Fights, rests, loot, casts under way: the bot's own layers go first.
@@ -536,7 +538,8 @@ void BotPreyMgr::DoTable(Player* bot, State& state, uint32 now)
             BotRouterResult const route = sBotQuestMgr->GoalRoute(bot, offer->Crystal);
             if (!route.Found)
                 why = "no_route";
-            else if (route.TotalS < bestSeconds)
+            // the lowest difficulty first, then the nearest
+            else if (!best || std::pair(offer->Difficulty, double(route.TotalS)) < std::pair(best->Difficulty, bestSeconds))
             {
                 best = offer;
                 bestSeconds = route.TotalS;

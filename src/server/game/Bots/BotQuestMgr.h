@@ -240,6 +240,7 @@ public:
         std::vector<uint32> Entries;        // the creatures the goal wants dead
         Optional<Position> Point;           // the one thing to reach and use: nothing is pulled on the way
         Optional<Position> Grind;           // no thing to reach: ordinary enemies around this point are fought
+        bool StandsGround = false;          // a fight that is lost by leaving it: no retreat
     };
 
     /// The quest tick's layers for a goal without a guide route, in the quest tick's order: rest, jump and hazard holds, the
