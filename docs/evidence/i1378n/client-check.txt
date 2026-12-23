@@ -1,0 +1,43 @@
+Item 1378: what a player sees of a Prey hunt. Screenshot names are the file names in RAW-WINDOWS.md without the date.
+Characters: Preyone (level 90, preyone-1378.stage, account test@test) and Preytwo (level 80, preytwo-1378.stage, a
+second battle.net account preytwo@test, because the difficulty unlock is account data; the stage file needs
+Bot.Stage.CameraAccount = preytwo@test, the client launch --account, CLIENT_ACCOUNT_ID and a GM level for it).
+Staging: .cheat god for every hunt; .go xyz between places; .prey progress 100 for the Nightmare, Harandar and Voidstorm
+reveals and 50 for Preytwo's torment stack tooltip; .prey offer for 91095 (zone 3) and 91098 (zone 4);
+"character level Preytwo 90". The hunts are driven by drive_client.py (keys and secure targeting).
+
+thing | result | screenshot | client answer
+unlock by turn-in of 93086, level 90 | seen | 023311-unlock90-after ("You have unlocked Prey: Normal Mode") | unlock-90.test ok; .prey info: difficulty 3, no relog
+unlock at level 80 stays Normal | seen | 031418-table-level80-bar | unlock-80.test ok; difficulty 1; no "unlocks" log line
+level 90 then unlocks Hard and Nightmare without relog | seen | 031456-table-level90-norelog | difficulty 3; 12 offers
+Hunt Table map | seen | 023357-table-open, 024959-table-hunts-available2 | C_AdventureMap: 12 offers
+difficulties told apart on the map | only on hover: all pins are the same icon | 023435-hover-pin-1 | tooltip "Difficulty: Nightmare"
+pin description, torment icons, rewards | seen | 023506, 023502, 023447 pin-dialog | quest text, 1 or 4 icons, currencies and chest
+torment icon tooltips | seen (Hard) | 025025..025031-hard-torment-tip1..4 | Torment, Pack Ambush, Exploding Corpse Snakes, Toxic Snare
+Hard and Nightmare before level 90 | not shown at all (no locked pin) | 031415-table-level80c | 4 offers, all Normal
+"Hunts Available" bar | wrong before the fix (0/15), now seen | 025012-table-closed-bar (14/15), 031418 (4/4), 031459 (15/15) | barValue 14 after one hunt
+"Hunt in Progress" at the table | seen | 031524-table-hunt-in-progress | -
+crystal widget, four states | seen, bottom centre of the screen | 023628-n-widget0, 023758-n-widget1, 023954-n-widget2, 024200-n2-widget3 | state 0,1,2,3 with tooltips
+trap and disarm cast | seen | 023635-n-Trap-before, 023636-n-Trap-using | log "trap disarmed"
+a sprung trap | not looked at on screen | - | log "walked into a trap"
+Remnant of Anguish | currency seen; the object itself not in view | 023758..023802-n-Remnant | "You receive currency: Remnant of Anguish"
+Coalescing Anguish | seen | 023814-n-CoalescingAnguish-using | cast "Empower Anguish"
+ambush with warning | seen | 023641-n-ambush-warning | "Ambushed!" and the prey's say line
+trail, wounded prey, Riposte | seen | 023717-n-ambush-trail, 023727-n-WoundedPrey-using | cast "Riposte"
+Disarmed Trap used on the target | not tried | - | -
+revealed crystal on the map | seen | 024210-revealed-map | GetQuestsOnMap 91116; "Open map to view location"
+revealed crystal in the world, Astalor's Challenge | seen | 024231-n3-Crystal-using | cast "Astalor's Challenge"
+target | seen | 024242-n3-fight-Target | -
+"Click to complete quest" | seen | 024333-n-slain | GetNumAutoQuestPopUps 1
+reward window | seen | 024344-n-reward-window, 025937-h-reward-window | -
+reward chest and opening it | seen | 024405-n-bags, 024414-n-chest-open | loot lines, item 236963, 273000, 275522
+whole Normal hunt, 91116 Eversong Woods | seen | normal-hunt.txt | .prey info: Normal 1
+whole Hard hunt, 91244 Eversong Woods | seen | hard-hunt.txt | .prey info: Hard 1
+"Prey: Torments" aura and tooltip | seen | 025130-h-torment-debuff-tip, 030253-nm-torment-tip | aura 1297318
+"Torment" stacks | seen | 025436-h-torment-stacks, 031604-h-torment-stack-tip | 1245570, 5 stacks = "Damage taken increased by 10%"
+Pack Ambush, Exploding Corpse Snakes, Toxic Snare in the fight | wrong: promised by the dialog and the aura, no server code | - | no such creature, net or snake in the Hard hunt
+torments gone after the kill | seen | 025945-h-rewarded | no 1297318 or 1245570
+Nightmare accept, torments, first minute | seen, no kill | 030230-nm-dialog, 030407-nm-fight-60s | 10 stacks; abandoned after
+abandoning a hunt | torments, widget and state gone | - | .bots prey: no hunt
+Harandar crystal (91095, zone 3): seen, clicked | seen | 030611-z3-crystal-world, 030615-z3-map, 030640-z3-target | GetQuestsOnMap 91095; target 246434
+Voidstorm crystal (91095, zone 4): seen, clicked | seen | 030806-z4-crystal-world, 030810-z4-map, 030832-z4-target | GetQuestsOnMap 91095; target 246434
