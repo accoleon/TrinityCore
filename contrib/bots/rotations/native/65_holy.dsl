@@ -78,7 +78,10 @@ when knows(4987) and ready(4987) and in_combat and dispel_magic_disease_poison -
 # 2.5 s ahead is at or below 30 percent and the paladin is above 80 percent.
 when knows(6940) and ready(6940) and in_combat and self_hp_pct > 80 and group_tank and target_projected_hp_pct <= 30 and not target_external_claimed -> cast 6940 group_tank
 # step 2: 633 Lay on Hands
-when knows(633) and self_level >= 14 and ready(633) and in_combat and target_hp_pct <= 25 -> cast 633 party_member
+# On the health a member has now: a projection of 25 percent took it at 60 to 100 percent, most of it lost over full health, and left none for a member
+# that was low. The logged player's four came at 4, 20, 23 and 64 percent. Forbearance 25771 forbids it.
+when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 first(party_members, alive and distance <= 40 and hp_pct <= 20 and not has_aura(25771))
+when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 first(party_members, alive and distance <= 40 and hp_pct <= 35 and not has_aura(25771))
 # step 5: 31884 Avenging Wrath / 216331 Avenging Crusader, on cooldown in combat (retail Holy casts Avenging Wrath
 # 0.52 times per minute, on its cooldown). Item 1118: no Tyr's Deliverance 200652 row (no talent tree carries it).
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
@@ -135,9 +138,10 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673
 # Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out.
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 -> cast 82326 party_member
 # Infusion of Light 54149 empowers the next Flash of Light or Judgment, whichever comes first. The logged player spends it on Flash of Light (lowest member
-# at 61, 75 and 88 percent, quartiles; 197 casts beside 179 Judgments), so Judgment waits while a member is hurt. At 5 Holy Power the spender comes first.
+# at 61, 75 and 88 percent, quartiles; 197 casts beside 179 Judgments), so Judgment waits while a member is hurt, and below
+# 60 percent it gives its global cooldown to the heals (3.0 a minute at 50-75, 2.2 at 35-50, 7 to 9 above). At 5 Holy Power the spender comes first.
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and target_projected_hp_pct < 90 -> cast 19750 party_member
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 35 and (not has_aura(54149) or target_projected_hp_pct >= 90) -> cast 275773 victim
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 60 and (not has_aura(54149) or target_projected_hp_pct >= 90) -> cast 275773 victim
 # Divine Purpose 223819 makes the next spender free, whatever the Holy Power (163 of the 502 logged spenders cost nothing).
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and (power(9) >= 3 or has_aura(223819)) and group_lowest_hp_pct >= 60 -> cast 415091 victim
 # A hurt member gets Holy Light before any Holy Shock while Infusion of Light is away: with the set's four pieces it grants Infusion, whose two charges

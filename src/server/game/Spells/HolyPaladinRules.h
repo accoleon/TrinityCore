@@ -41,6 +41,13 @@ namespace HolyPaladinRules
     /// Shared Resolve 432821: what Devotion Aura's \a auraPct gains by \a increasePct on a wielder of an armament.
     constexpr double SharedResolvePct(double auraPct, double increasePct) { return auraPct * increasePct / 100.0; }
 
+    /// Greater Judgment 414019: \a shield, \a infusionPct percent of it with Infusion of Light (the running amount of 54149 effect 3;
+    /// 0 without the aura), twice as large on a critical strike.
+    constexpr double GreaterJudgmentShield(double shield, double infusionPct, bool critical) { return shield * (infusionPct > 0.0 ? infusionPct / 100.0 : 1.0) * (critical ? 2.0 : 1.0); }
+
+    /// Consecration: milliseconds between two strikes at the paladin's casting speed (below 1 with haste).
+    constexpr unsigned ConsecrationPeriodMs(unsigned baseMs, double castingSpeed) { return std::max(100u, unsigned(baseMs * castingSpeed)); }
+
     /// Glistening Radiance 1241866: what is left of the last absorb adds up to \a capPct of maximum health.
     constexpr double GlisteningAbsorb(double absorb, double maxHealth, double capPct) { return std::min(absorb, maxHealth * capPct / 100.0); }
 }

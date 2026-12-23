@@ -63,3 +63,18 @@ TEST_CASE("Shared Resolve adds its part of the aura", "[HolyPaladin]")
 {
     REQUIRE(SharedResolvePct(-3, 33) == Catch::Approx(-0.99));
 }
+
+TEST_CASE("Greater Judgment's shield grows with Infusion of Light and a critical strike", "[HolyPaladin]")
+{
+    REQUIRE(GreaterJudgmentShield(20000, 0, false) == Catch::Approx(20000));
+    REQUIRE(GreaterJudgmentShield(20000, 350, false) == Catch::Approx(70000));
+    REQUIRE(GreaterJudgmentShield(20000, 0, true) == Catch::Approx(40000));
+    REQUIRE(GreaterJudgmentShield(20000, 350, true) == Catch::Approx(140000));
+}
+
+TEST_CASE("Consecration strikes faster with haste and never without a pause", "[HolyPaladin]")
+{
+    REQUIRE(ConsecrationPeriodMs(1000, 1.0) == 1000);
+    REQUIRE(ConsecrationPeriodMs(1000, 0.75) == 750);
+    REQUIRE(ConsecrationPeriodMs(1000, 0.0) == 100);
+}

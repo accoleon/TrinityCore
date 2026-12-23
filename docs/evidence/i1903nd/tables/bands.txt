@@ -1,0 +1,27 @@
+share of maximum health a second in combat, all five members: lost to damage | absorbed; seconds of a member under 50 % and 35 % a minute
+log +24  21.7 | 11.0 | 6.1 2.0
+aa +20   10.7 | 7.1 | 2.3 0.2
+ab +20   10.5 | 6.6 | 1.8 0.8
+ac +20   10.0 | 6.3 | 1.8 0.5
+ba +24   8.8 | 6.9 | 1.0 0.2
+bb +24   12.4 | 7.2 | 3.8 0.8
+bc +24   9.5 | 7.0 | 0.8 0.1
+absorbed k a second, ours [(77535, '', 42.7), (432607, 'Holy Bulwark', 17.4), (391527, '', 14.1), (1307578, 'Soulcoil Barrier', 12.7), (207203, '', 7.9), (1241866, 'Glistening Radiance', 7.8), (428488, '', 2.3), (1245369, 'Beacon of the Savior', 1.8), (414019, 'Greater Judgment', 1.2), (0, '', 1.1), (1239002, 'Lesser Bulwark', 0.9), (48707, '', 0.9), (1267220, '', 0.9), (386208, '', 0.8)]
+
+lowest member 97-101: log 30 % of the time: Shield of the Righteous 16.0 Judgment 8.7 Holy Shock 8.1 Flash of Light 1.7 Hammer of Wrath 1.7 Sacred Weapon 1.4 Holy Bulwark 1.3 Holy Light 1.2 Divine Steed 1.2 Word of Glory 0.7 Divine Protection 0.6 465 0.5 Soulcoiler Ritual Vessel 0.5 = 46.9
+   ours 56 %: Shield of the Righteous 16.9 Holy Shock 13.4 Flash of Light 5.0 Judgment 4.8 Holy Light 2.1 Word of Glory 1.7 Holy Bulwark 1.3 Sacred Weapon 1.2 Hammer of Wrath 1.2 Avenging Wrath 0.9 Blessing of Sacrifice 0.7 Lay on Hands 0.3 Divine Protection 0.3 = 50.3
+
+lowest member 90-97: log 11 % of the time: Shield of the Righteous 15.1 Judgment 8.8 Holy Shock 5.7 Flash of Light 5.3 Word of Glory 2.8 Hammer of Wrath 2.5 Holy Light 1.9 Divine Steed 1.6 Sacred Weapon 1.3 Holy Bulwark 1.3 Divine Protection 0.9 Avenging Wrath 0.6 Defensive Stance 0.6 = 50.3
+   ours 10 %: Shield of the Righteous 14.9 Holy Shock 12.8 Flash of Light 7.5 Judgment 4.8 Word of Glory 3.3 Holy Light 2.4 Hammer of Wrath 1.3 Blessing of Sacrifice 1.0 Divine Protection 0.7 Holy Bulwark 0.7 Sacred Weapon 0.6 Avenging Wrath 0.6 Aura Mastery 0.4 = 52.2
+
+lowest member 75-90: log 25 % of the time: Shield of the Righteous 15.0 Judgment 7.3 Flash of Light 6.4 Holy Shock 5.6 Word of Glory 4.1 Holy Light 2.9 Hammer of Wrath 1.7 Sacred Weapon 1.3 Avenging Wrath 1.1 Holy Bulwark 1.0 Cleanse 0.8 Divine Steed 0.7 Sheltered 0.7 = 52.7
+   ours 18 %: Shield of the Righteous 12.9 Flash of Light 10.2 Holy Shock 9.5 Judgment 6.0 Word of Glory 6.0 Holy Light 3.5 Hammer of Wrath 1.3 Blessing of Protection 0.9 Avenging Wrath 0.9 Blessing of Sacrifice 0.8 Divine Protection 0.7 Cleanse 0.6 Lay on Hands 0.4 = 55.2
+
+lowest member 50-75: log 26 % of the time: Flash of Light 11.4 Word of Glory 11.2 Shield of the Righteous 5.8 Holy Light 5.5 Holy Shock 4.3 Judgment 3.0 Cleanse 1.8 Hammer of Wrath 1.5 Divine Steed 1.2 Holy Bulwark 1.1 Divine Protection 0.9 Avenging Wrath 0.5 Sacred Weapon 0.5 = 50.8
+   ours 13 %: Flash of Light 9.6 Word of Glory 8.4 Holy Shock 7.1 Judgment 6.2 Shield of the Righteous 5.7 Holy Light 3.7 Blessing of Sacrifice 1.7 Cleanse 1.6 Blessing of Protection 1.1 Hammer of Wrath 0.9 Divine Protection 0.8 Avenging Wrath 0.5 20594 0.5 = 49.6
+
+lowest member 35-50: log 5 % of the time: Word of Glory 19.0 Flash of Light 18.2 Holy Light 8.0 Holy Shock 5.8 Judgment 2.2 Shield of the Righteous 1.5 Hammer of Wrath 0.7 Divine Steed 0.7 Avenging Wrath 0.7 Lay on Hands 0.7 Cleanse 0.7 Burn Incense 0.7 465 0.7 = 62.0
+   ours 2 %: Word of Glory 9.6 Flash of Light 8.5 Judgment 5.8 Holy Shock 3.8 Holy Light 3.8 Shield of the Righteous 1.4 Cleanse 1.4 Aura Mastery 1.1 Blessing of Sacrifice 1.1 20594 0.5 Lay on Hands 0.5 Divine Protection 0.5 Blessing of Protection 0.5 = 39.8
+
+lowest member 0-35: log 3 % of the time: Word of Glory 15.5 Flash of Light 9.6 Holy Light 8.4 Lay on Hands 3.6 Holy Shock 3.6 Cleanse 2.4 Divine Protection 1.2 Soulcoiler Ritual Vessel 1.2 Concentrated Silvermoon Health Potion 1.2 Sacred Weapon 1.2 = 47.8
+   ours 1 %: Flash of Light 16.4 Judgment 9.5 Word of Glory 5.2 Holy Shock 4.3 Holy Light 3.5 Cleanse 2.6 Divine Protection 1.7 20594 0.9 Holy Bulwark 0.9 Blessing of Protection 0.9 Aura Mastery 0.9 Hammer of Wrath 0.9 Shield of the Righteous 0.9 = 48.3

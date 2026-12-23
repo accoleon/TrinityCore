@@ -191,6 +191,9 @@ enum PaladinSpells
     SPELL_PALADIN_ZEAL_AURA                      = 269571
 };
 
+/// AreaTriggerAI data: the Consecration strikes on its own timer, not on the paladin's aura
+constexpr uint32 DATA_PALADIN_CONSECRATION_OWN_TICKS = 1;
+
 enum PaladinCovenantSpells
 {
     SPELL_PALADIN_ASHEN_HALLOW                   = 316958,
@@ -726,8 +729,15 @@ class spell_pal_consecration : public AuraScript
 
     void HandleEffectPeriodic(AuraEffect const* /*aurEff*/)
     {
-        if (AreaTrigger* at = GetTarget()->GetAreaTrigger(SPELL_PALADIN_CONSECRATION))
+        // Righteous Judgment's areas strike on their own
+        for (AreaTrigger* at : GetTarget()->GetAreaTriggers(SPELL_PALADIN_CONSECRATION))
+        {
+            if (at->AI()->GetData(DATA_PALADIN_CONSECRATION_OWN_TICKS))
+                continue;
+
             GetTarget()->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE);
+            break;
+        }
     }
 
     void Register() override
@@ -741,6 +751,35 @@ class spell_pal_consecration : public AuraScript
 struct areatrigger_pal_consecration : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
+
+    uint32 GetData(uint32 id) const override
+    {
+        return id == DATA_PALADIN_CONSECRATION_OWN_TICKS && _ownTicks ? 1 : 0;
+    }
+
+    void SetData(uint32 id, uint32 value) override
+    {
+        if (id != DATA_PALADIN_CONSECRATION_OWN_TICKS || !value || _ownTicks)
+            return;
+
+        _ownTicks = true;
+        ScheduleTick();
+    }
+
+    void ScheduleTick()
+    {
+        Unit const* const caster = at->GetCaster();
+        if (!caster)
+            return;
+
+        uint32 const period = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, DIFFICULTY_NONE)->GetEffect(EFFECT_0).ApplyAuraPeriod;
+        at->m_Events.AddEventAtOffset([this]
+        {
+            if (Unit* const paladin = at->GetCaster())
+                paladin->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE, TRIGGERED_FULL_MASK);
+            ScheduleTick();
+        }, Milliseconds(HolyPaladinRules::ConsecrationPeriodMs(period, caster->m_unitData->ModCastingSpeed)));
+    }
 
     void OnUnitEnter(Unit* unit) override
     {
@@ -758,11 +797,20 @@ struct areatrigger_pal_consecration : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
+        // still inside another of the paladin's Consecrations
+        if (Unit const* const caster = at->GetCaster())
+            for (AreaTrigger const* other : caster->GetAreaTriggers(SPELL_PALADIN_CONSECRATION))
+                if (other != at && other->GetInsideUnits().contains(unit->GetGUID()))
+                    return;
+
         if (at->GetCasterGuid() == unit->GetGUID())
             unit->RemoveAurasDueToSpell(SPELL_PALADIN_CONSECRATION_PROTECTION_AURA, at->GetCasterGuid());
 
         unit->RemoveAurasDueToSpell(SPELL_PALADIN_CONSECRATION_DEBUFF, at->GetCasterGuid());
     }
+
+private:
+    bool _ownTicks = false;
 };
 
 // 204019 - Blessed Hammer
@@ -2400,8 +2448,8 @@ class spell_pal_hand_of_sacrifice : public AuraScript
 // time), and Judgment 275773 / Hammer of Wrath 1241413, which no effect's class mask covers (the spell_proc row's family
 // mask lets them reach the aura): effect 5 is the empowered Judgment's additional Holy Power, and Divine Revelations
 // 387808 refunds effect 0 / 1000 percent of maximum mana through 387812 on that consumption only. Holy Light 82326 does
-// not consume it (effect 1 and its energize 356717 are not used). Effect 3 (Greater Judgment's extra prevention) and
-// effects 4 and 6 have no handler.
+// not consume it (effect 1 and its energize 356717 are not used). Effect 3 is Greater Judgment's extra prevention
+// (spell_pal_greater_judgment); effects 4 and 6 have no handler.
 class spell_pal_infusion_of_light : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -2656,10 +2704,8 @@ class spell_pal_avenging_wrath_light_within : public AuraScript
 // Consecration 26573 is self-centred (RangeIndex 1): a triggered cast of it at the target is refused
 // SPELL_FAILED_OUT_OF_RANGE (`Spell::CheckRange` checks triggered casts too). So the hit builds the same Consecration
 // the hand cast does, at the target: 26573's areatrigger (effect 1's create properties) owned by the paladin and
-// carrying spell id 26573, plus the paladin's own 26573 periodic dummy aura, whose `spell_pal_consecration` tick
-// casts the damage 81297 at `GetAreaTrigger(26573)` and whose areatrigger AI (`areatrigger_pal_consecration`)
-// applies the debuff. One Consecration per paladin: the paladin's earlier 26573 areatriggers (a hand cast or an
-// earlier Judgment) are removed first. The Consecration creature 43499 (effect 2) is not summoned.
+// carrying spell id 26573. "The limit on Consecration does not apply to this effect": the areas overlap, and each strikes
+// 81297 on its own hasted timer (`areatrigger_pal_consecration`). The Consecration creature 43499 (effect 2) is not summoned.
 // 1309127 "Consecration" carries only the unhandled SPELL_EFFECT_324 and is not used.
 class spell_pal_righteous_judgment : public SpellScript
 {
@@ -2687,21 +2733,15 @@ class spell_pal_righteous_judgment : public SpellScript
 
         SpellInfo const* const consecration = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, caster->GetMap()->GetDifficultyID());
 
-        uint32 removed = 0;
-        for (AreaTrigger* old : caster->GetAreaTriggers(SPELL_PALADIN_CONSECRATION))
-        {
-            old->Remove();
-            ++removed;
-        }
-
         AreaTriggerCreatePropertiesId const createPropertiesId = { uint32(consecration->GetEffect(EFFECT_1).MiscValue), false };
         AreaTrigger* const at = AreaTrigger::CreateAreaTrigger(createPropertiesId, target->GetPosition(), consecration->CalcDuration(caster),
             caster, nullptr, { 0, 0 }, consecration);
-        Aura* const aura = at ? caster->AddAura(SPELL_PALADIN_CONSECRATION, caster) : nullptr;
+        if (at)
+            at->AI()->SetData(DATA_PALADIN_CONSECRATION_OWN_TICKS, 1);
 
-        TC_LOG_DEBUG("spells.paladin", "Righteous Judgment: {} Consecration at ({:.1f}, {:.1f}, {:.1f}) on {}'s hit: areatrigger {}, aura {}, replaced {}",
+        TC_LOG_DEBUG("spells.paladin", "Righteous Judgment: {} Consecration at ({:.1f}, {:.1f}, {:.1f}) on {}'s hit: areatrigger {}, standing {}",
             caster->GetName(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), target->GetName(),
-            at ? 1 : 0, aura ? 1 : 0, removed);
+            at ? 1 : 0, caster->GetAreaTriggers(SPELL_PALADIN_CONSECRATION).size());
 
         ConsumeDivineGuidance(caster, target);
     }
@@ -5652,9 +5692,15 @@ class spell_pal_greater_judgment : public SpellScript
             return;
 
         Aura* shield = caster->AddAura(SPELL_GREATER_JUDGMENT_SHIELD, target);
-        AuraEffect const* effect = shield ? shield->GetEffect(EFFECT_0) : nullptr;
-        TC_LOG_DEBUG("spells.paladin", "Greater Judgment: {} Judgment on {}: 414019 held {} shield {}", caster->GetName(), target->GetName(),
-            target->HasAura(SPELL_GREATER_JUDGMENT_SHIELD, caster->GetGUID()) ? 1 : 0, effect ? effect->GetAmountAsInt() : -1);
+        AuraEffect* effect = shield ? shield->GetEffect(EFFECT_0) : nullptr;
+        // The Infusion of Light this Judgment spends is still on the paladin. The shield rolls its own critical strike.
+        AuraEffect const* const infusion = caster->GetAuraEffect(SPELL_PALADIN_INFUSION_OF_LIGHT, EFFECT_3);
+        Player const* const player = caster->ToPlayer();
+        bool const critical = player && roll_chance(*player->m_activePlayerData->SpellCritPercentage);
+        if (effect)
+            effect->ChangeAmount(HolyPaladinRules::GreaterJudgmentShield(effect->GetAmount(), infusion ? infusion->GetAmount() : 0.0, critical));
+        TC_LOG_DEBUG("spells.paladin", "Greater Judgment: {} Judgment on {}: 414019 held {} shield {} infusion {} critical {}", caster->GetName(), target->GetName(),
+            target->HasAura(SPELL_GREATER_JUDGMENT_SHIELD, caster->GetGUID()) ? 1 : 0, effect ? effect->GetAmountAsInt() : -1, infusion ? 1 : 0, critical ? 1 : 0);
     }
 
     void Register() override

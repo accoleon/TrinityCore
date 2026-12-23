@@ -4193,6 +4193,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Divine Guidance and Preternatural Antivenom: critical heals in the logs, with neither a defense type nor a coefficient in the client data
+    ApplySpellFix({ 1310389, 1305921 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->DmgClass = SPELL_DAMAGE_CLASS_MAGIC;
+    });
+
     // Earth Shield, Earthliving, Spouting Spirits and Tidewaters heals: critical heals of the shaman, with no defense type in the client data
     ApplySpellFix({ 379, 204290, 382024, 462384, 462425 }, [](SpellInfo* spellInfo)
     {

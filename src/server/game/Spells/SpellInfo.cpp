@@ -1592,6 +1592,15 @@ bool SpellInfo::HasAura(AuraType aura) const
     return false;
 }
 
+bool SpellInfo::HasHealCoefficient() const
+{
+    for (SpellEffectInfo const& effect : GetEffects())
+        if (effect.IsEffect(SPELL_EFFECT_HEAL) && (effect.BonusCoefficient > 0.0f || effect.BonusCoefficientFromAP > 0.0f))
+            return true;
+
+    return false;
+}
+
 bool SpellInfo::HasAreaAuraEffect() const
 {
     for (SpellEffectInfo const& effect : GetEffects())

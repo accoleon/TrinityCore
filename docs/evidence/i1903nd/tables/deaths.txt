@@ -1,0 +1,380 @@
+
+aa +20 961 Elemental | ready: ['Divine Shield', 'Divine Protection', 'Holy Bulwark']
+   -7.0 external_wait caster_falls need deadly spell 1240280 projected 8 in 5864
+   -6.8 HIT Gougloraa 1292299 0% abs 0% -> 100%
+   -6.6   external_cast Blessing of Sacrifice Tethouaa  200
+   -6.2 CAST Lay on Hands on Gelv now 66 projected 7
+   -5.9 HIT Avatar of Determination 1241464 11% abs 3% -> 89%
+   -5.8 HIT Gougloraa 1292299 0% abs 0% -> 89%
+   -5.6 external_wait group_cooldown need deadly spell 1240280 projected -16 in 4509
+   -5.5   cast_unverified Holy Light  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -5.5   cast_verified Blessing of Sacrifice Tethouaa  
+   -5.3   cast_unverified Cleanse  no observable effect (no aura, damage or heal effect) 
+   -4.8 HIT Gougloraa 1292299 0% abs 0% -> 89%
+   -4.1   cast_unverified Holy Light  the core applied nothing measurable (no health change and no aura) 
+   -4.1   cast_verified Lay on Hands Gelveinaa  
+   -4.1 CAST Word of Glory on Gelv now 51 projected 29
+   -3.9 HIT Avatar of Determination 1241464 15% abs 0% -> 73%
+   -3.8 HIT Gougloraa 1292299 0% abs 0% -> 73%
+   -3.8   cast_verified Word of Glory Gelveinaa  
+   -3.7 HIT The Winter Squall 1252825 12% abs 0% -> 61%
+   -2.8 HIT Gougloraa 1292299 0% abs 0% -> 62%
+   -2.7 HIT The Winter Squall 1252825 12% abs 0% -> 50%
+   -2.6   cast_verified Blessing of Freedom Tethouaa  
+   -1.8 HIT Gougloraa 1292299 0% abs 0% -> 50%
+   -1.7 heal Holy Shock 223k of 1199k -> 68%
+   -1.7 CAST Holy Shock on Goug now 50 projected 0
+   -1.7 HIT The Winter Squall 1252825 12% abs 0% -> 56%
+   -1.4   cast_unverified Holy Shock Gougloraa no aura from the cast's triggered spell on the target 
+   -0.8 HIT Gougloraa 1292299 0% abs 0% -> 56%
+   -0.7 HIT The Winter Squall 1252825 12% abs 0% -> 44%
+   -0.3   cast_verified Aura Mastery Braevaa  
+   -0.0 HIT Avatar of Determination 1240280 95% abs 0% -> 0%
+
+ab +20 252 Arms | ready: ['Holy Bulwark']
+   -6.8 CAST Flash of Light on Brae now 100 projected 61
+   -6.0 external_wait group_cooldown need deadly spell 1238687 projected -20 in 2323
+   -5.0   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -5.0   cast_verified Judgment Spirit of Hu  
+   -4.9 HIT Spirit of Hunger 1238725 18% abs 0% -> 82%
+   -4.9 heal Preternatural Antivenom 85k of 549k -> 100%
+   -4.5 CAST Word of Glory on Brae now 79 projected 0
+   -4.1   cast_verified Word of Glory Braevab  
+   -4.0 HIT Spirit of Hunger 1238725 18% abs 0% -> 82%
+   -4.0 heal Preternatural Antivenom 69k of 549k -> 95%
+   -3.9 HIT Spirit of Hunger 1238725 18% abs 0% -> 77%
+   -3.3 CAST Flash of Light on Brae now 58 projected 3
+   -3.0 HIT Spirit of Hunger 1238725 18% abs 3% -> 68%
+   -2.9 HIT Spirit of Hunger 1238725 18% abs 3% -> 51%
+   -2.1 CAST Flash of Light on Teth now 81 projected 24
+   -2.0 HIT Spirit of Hunger 1238725 18% abs 3% -> 45%
+   -1.9 HIT Spirit of Hunger 1238725 18% abs 3% -> 28%
+   -1.5   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -1.0 HIT Spirit of Hunger 1238725 15% abs 3% -> 17%
+   -0.9 HIT Spirit of Hunger 1238725 19% abs 1% -> 5%
+   -0.9 CAST Holy Light on Brae now 16 projected 0
+   -0.3   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+    0.0 HIT Spirit of Hunger 1238725 12% abs 0% -> 0%
+
+ab +20 252 Holy | ready: ['Holy Bulwark']
+   -6.8 CAST Flash of Light on Brae now 100 projected 61
+   -6.0 external_wait group_cooldown need deadly spell 1238687 projected -16 in 2497
+   -5.0   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -5.0   cast_verified Judgment Spirit of Hu  
+   -4.9 HIT Spirit of Hunger 1238725 21% abs 2% -> 79%
+   -4.5 heal Word of Glory 170k of 819k -> 100%
+   -4.5 CAST Word of Glory on Brae now 79 projected 0
+   -4.1   cast_verified Word of Glory Braevab  
+   -4.0 HIT Spirit of Hunger 1238725 20% abs 2% -> 80%
+   -3.9 HIT Spirit of Hunger 1238725 22% abs 0% -> 58%
+   -3.3 heal Flash of Light 175k of 819k -> 79%
+   -3.3 CAST Flash of Light on Brae now 58 projected 3
+   -3.0 HIT Spirit of Hunger 1238725 27% abs 0% -> 52%
+   -2.9 HIT Spirit of Hunger 1238725 27% abs 0% -> 25%
+   -2.9 heal Concentrated Silvermoon Health Potion 505k of 674k -> 100%
+   -2.1 CAST Flash of Light on Teth now 81 projected 24
+   -2.0 HIT Spirit of Hunger 1238725 26% abs 2% -> 74%
+   -1.9 HIT Spirit of Hunger 1238725 28% abs 0% -> 47%
+   -1.5   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -1.0 HIT Spirit of Hunger 1238725 26% abs 0% -> 20%
+   -1.0 heal Word of Glory 114k of 674k -> 37%
+   -1.0 heal Sacred Word 33k of 674k -> 42%
+   -0.9 HIT Spirit of Hunger 1238725 26% abs 0% -> 16%
+   -0.9 CAST Holy Light on Brae now 16 projected 0
+   -0.3   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+    0.0 HIT Spirit of Hunger 1238725 16% abs 2% -> 0%
+
+ab +20 278 Holy | ready: []
+   -6.9   cast_verified Divine Protection Braevab  
+   -6.8 heal Holy Ritual 58k of 819k -> 100%
+   -6.8   external_cast Blessing of Protection Braevab  203
+   -6.5   cast_verified Blessing of Protection Braevab  
+   -6.2 HIT Thornclaw Gatherer 1297699 7% abs 11% -> 93%
+   -6.2 heal Preternatural Antivenom 58k of 819k -> 100%
+   -5.3   cast_unverified Holy Shock Spirit of Hu no aura from the cast's triggered spell on the target 
+   -4.5 CAST Flash of Light on Kedr now 100 projected 83
+   -4.2 HIT Spirit of Hunger 1238725 5% abs 11% -> 95%
+   -4.2 heal Preternatural Antivenom 38k of 821k -> 100%
+   -3.2 HIT Spirit of Hunger 1238725 17% abs 0% -> 83%
+   -3.2 heal Preternatural Antivenom 138k of 821k -> 100%
+   -3.0 HIT Spirit of Hunger 1238725 17% abs 0% -> 83%
+   -3.0 heal Preternatural Antivenom 137k of 821k -> 100%
+   -2.7   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -2.7   cast_verified Shield of the Righteous Spirit of Hu  
+   -2.2 HIT Spirit of Hunger 1238725 15% abs 2% -> 85%
+   -2.2 heal Preternatural Antivenom 121k of 821k -> 100%
+   -2.0 HIT Spirit of Hunger 1238725 18% abs 0% -> 82%
+   -1.2 HIT Spirit of Hunger 1238725 21% abs 0% -> 61%
+   -1.0 HIT Spirit of Hunger 1238725 21% abs 0% -> 39%
+   -0.3   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -0.3   cast_verified Judgment Spirit of Hu  
+   -0.2 HIT Spirit of Hunger 1238725 18% abs 5% -> 21%
+    0.0 HIT Spirit of Hunger 1238725 13% abs 0% -> 0%
+
+ab +20 444 Elemental | ready: ['Divine Shield', 'Divine Protection', 'Holy Bulwark']
+   -6.0 heal Holy Light 636k of 1021k -> 100%
+   -5.0   cast_verified Holy Light Gouglorab  
+   -5.0   cast_unverified Holy Shock Spirit of Hu no aura from the cast's triggered spell on the target 
+   -4.5   cast_unverified Holy Shock Spirit of Hu no aura from the cast's triggered spell on the target 
+   -4.0 HIT Spirit of Hunger 0 61% abs 3% -> 39%
+   -3.6 heal Word of Glory 201k of 1021k -> 58%
+   -3.6 heal Beacon of Light 50k of 1021k -> 63%
+   -3.6 CAST Word of Glory on Goug now 39 projected 12
+   -3.4 heal Sacred Word 42k of 1021k -> 68%
+   -3.3   cast_verified Word of Glory Gouglorab  
+   -2.5 heal Flash of Light 254k of 1021k -> 92%
+   -2.5 CAST Flash of Light on Goug now 68 projected 57
+   -2.0 HIT Spirit of Hunger 0 52% abs 4% -> 41%
+   -1.3 heal Flash of Light 256k of 1021k -> 66%
+   -1.0 external_wait heal need deadly spell 1238687 projected 4 in 5026
+   -0.7   cast_verified Flash of Light Gouglorab  
+   -0.0 HIT Spirit of Hunger 0 119% abs 3% -> 0%
+
+ab +20 459 Arms | ready: ['Divine Shield', 'Holy Bulwark']
+   -6.7 heal Flash of Light 449k of 998k -> 100%
+   -6.1   cast_verified Flash of Light Gelveinab  
+   -6.0 HIT Spirit of Hunger 0 0% abs 0% -> 100%
+   -4.9   cast_verified Flash of Light Gelveinab  
+   -4.9   cast_unverified Holy Shock Spirit of Hu no aura from the cast's triggered spell on the target 
+   -4.1   cast_verified Shield of the Righteous Spirit of Hu  
+   -4.0 HIT Spirit of Hunger 0 68% abs 0% -> 32%
+   -3.2 heal Flash of Light 219k of 998k -> 60%
+   -2.0 HIT Spirit of Hunger 0 57% abs 1% -> 7%
+   -1.9 heal Divine Guidance 81k of 998k -> 18%
+   -1.4   cast_verified Flash of Light Gelveinab  
+   -1.4   cast_verified Judgment Spirit of Hu  
+   -1.0 heal Hammer and Anvil 27k of 1000k -> 29%
+   -1.0 heal Hammer and Anvil 27k of 1000k -> 33%
+   -0.9 CAST Holy Light on Gelv now 33 projected 0
+   -0.0 HIT Spirit of Hunger 0 44% abs 20% -> 0%
+    0.0   interrupt Holy Light Gelveinab  
+
+ab +20 503 Holy | ready: ['Holy Bulwark']
+   -6.5 CAST Holy Light on Brae now 55 projected 31
+   -5.2 external_wait group_cooldown need deadly spell 0 projected -47 in 2147
+   -5.2 heal Holy Light 236k of 530k -> 100%
+   -5.2 CAST Word of Glory on Teth now 100 projected 22
+   -4.2   cast_verified Holy Light Braevab  
+   -4.2   cast_verified Word of Glory Tethouab  
+   -4.0 HIT Spirit of Hunger 1238725 25% abs 9% -> 75%
+   -4.0 heal Flash of Light 94k of 385k -> 100%
+   -4.0 CAST Flash of Light on Brae now 75 projected 60
+   -3.0 HIT Spirit of Hunger 1238725 46% abs 3% -> 54%
+   -2.8 heal Flash of Light 178k of 385k -> 100%
+   -2.2   cast_verified Flash of Light Braevab  
+   -2.0 HIT Spirit of Hunger 1238725 49% abs 0% -> 51%
+   -2.0 heal Preternatural Antivenom 188k of 385k -> 100%
+   -1.0 HIT Spirit of Hunger 1238725 46% abs 2% -> 54%
+   -1.0 heal Preternatural Antivenom 178k of 385k -> 100%
+   -1.0   cast_verified Flash of Light Braevab  
+   -1.0   cast_unverified Judgment  the core applied nothing measurable (no health change and no aura) 
+   -0.5 CAST Word of Glory on Teth now 14 projected 0
+   -0.2   cast_verified Word of Glory Tethouab  
+   -0.0 HIT Spirit of Hunger 1238725 39% abs 10% -> 61%
+   -0.0 heal Preternatural Antivenom 120k of 385k -> 92%
+   -0.0 HIT Spirit of Hunger 0 119% abs 0% -> 0%
+
+ac +20 964 Arms | ready: ['Aura Mastery', 'Divine Shield', 'Divine Protection']
+   -6.6 HIT Terra Rumbler 1296519 9% abs 0% -> 53%
+   -6.5 CAST Word of Glory on Goug now 95 projected 94
+   -6.2   cast_verified Word of Glory Gouglorac  
+   -6.0 HIT Glacial Revenant 1239871 15% abs 0% -> 39%
+   -5.3   cast_refused Flash of Light Kedrelac SPELL_FAILED_LINE_OF_SIGHT 364
+   -5.0 HIT Glacial Revenant 1239871 15% abs 0% -> 69%
+   -4.6 HIT Terra Rumbler 1296519 8% abs 0% -> 64%
+   -4.5 CAST Flash of Light on Goug now 91 projected 87
+   -4.0 HIT Glacial Revenant 1239871 15% abs 0% -> 50%
+   -3.0 HIT Glacial Revenant 1239871 13% abs 0% -> 45%
+   -2.7   cast_verified Flash of Light Gouglorac  
+   -2.6 HIT Terra Rumbler 1296519 8% abs 0% -> 37%
+   -2.0 HIT Glacial Revenant 1239871 16% abs 0% -> 21%
+   -1.3   cast_refused Flash of Light Kedrelac SPELL_FAILED_LINE_OF_SIGHT 364
+   -1.0 HIT Glacial Revenant 1239871 16% abs 0% -> 8%
+   -0.7   cast_verified Flash of Light Gouglorac  
+   -0.6 HIT Terra Rumbler 1296519 8% abs 0% -> 3%
+   -0.5 CAST Holy Shock on Goug now 91 projected 86
+   -0.2   cast_unverified Holy Shock Gouglorac no aura from the cast's triggered spell on the target 
+    0.0 HIT Glacial Revenant 1239871 19% abs 0% -> 0%
+
+ac +20 1660 Elemental | ready: ['Blessing of Sacrifice', 'Divine Protection', 'Holy Bulwark']
+   -6.7 CAST Holy Light on Brae now 100 projected 60
+   -6.6 HIT Gouglorac 1292299 0% abs 0% -> 100%
+   -5.6 HIT Grizzled Warbringer 1246957 17% abs 20% -> 83%
+   -5.6 heal Preternatural Antivenom 178k of 1061k -> 100%
+   -5.6 HIT Gouglorac 1292299 0% abs 0% -> 100%
+   -4.6 heal Preternatural Antivenom 68k of 1061k -> 100%
+   -4.6 HIT Grizzled Warbringer 1246957 6% abs 6% -> 100%
+   -4.5 HIT Gouglorac 1292299 0% abs 0% -> 100%
+   -4.4   cast_unverified Holy Light  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -3.7 heal Preternatural Antivenom 68k of 1061k -> 100%
+   -3.7 HIT Grizzled Warbringer 1246957 6% abs 6% -> 100%
+   -3.5 HIT Gouglorac 1292299 0% abs 0% -> 100%
+   -3.2   cast_unverified Holy Light  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -3.2   cast_verified Shield of the Righteous Grizzled War  
+   -2.8   cast_verified Shield of the Righteous Grizzled War  
+   -2.6 heal Preternatural Antivenom 68k of 1058k -> 100%
+   -2.6 HIT Grizzled Warbringer 1246957 6% abs 6% -> 100%
+   -2.5 HIT Gouglorac 1292299 0% abs 0% -> 100%
+   -1.6   cast_unverified Holy Shock Grizzled War no aura from the cast's triggered spell on the target 
+   -1.6 HIT Gouglorac 1292299 0% abs 0% -> 100%
+   -0.4   cast_unverified Holy Shock Grizzled War no aura from the cast's triggered spell on the target 
+    0.0 HIT Grizzled Warbringer 1247030 149% abs 3% -> 0%
+
+ac +20 2267 Elemental | ready: ['Divine Shield', 'Holy Bulwark']
+   -6.8 CAST Holy Light on Brae now 74 projected 79
+   -4.5   cast_verified Holy Light Braevac  
+   -4.5   cast_unverified Holy Shock Nalorakk no aura from the cast's triggered spell on the target 
+   -3.9   cast_verified Shield of the Righteous Nalorakk  
+   -2.8   cast_verified Aura Mastery Braevac  
+   -1.9 heal Beacon of Light 48k of 1044k -> 100%
+   -1.9 CAST Flash of Light on Brae now 100 projected 79
+   -1.0 HIT Nalorakk 1297793 61% abs 38% -> 39%
+   -0.7 external_wait caster_falls need deadly spell 1297793 projected 2 in 3560
+   -0.7 heal Beacon of Light 58k of 1041k -> 45%
+   -0.7 CAST Word of Glory on Brae now 50 projected 24
+   -0.6 external_wait heal need deadly spell 1297793 projected 2 in 3450
+   -0.3 heal Holy Ritual 415k of 1041k -> 90%
+   -0.3   external_cast Blessing of Sacrifice Gouglorac  200
+   -0.1   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -0.1   cast_verified Word of Glory Braevac  
+    0.0 HIT Nalorakk 1297793 111% abs 0% -> 0%
+    0.0   cast_unverified Blessing of Sacrifice  the core applied nothing measurable (no health change and no aura): the target is dead 
+
+ac +20 2267 Arms | ready: ['Divine Shield', 'Holy Bulwark']
+   -6.8 CAST Holy Light on Brae now 74 projected 79
+   -5.4 heal Beacon of Light 98k of 997k -> 100%
+   -4.5   cast_verified Holy Light Braevac  
+   -4.5   cast_unverified Holy Shock Nalorakk no aura from the cast's triggered spell on the target 
+   -3.9   cast_verified Shield of the Righteous Nalorakk  
+   -2.8   cast_verified Aura Mastery Braevac  
+   -1.9 CAST Flash of Light on Brae now 100 projected 79
+   -1.0 HIT Nalorakk 1297793 40% abs 54% -> 60%
+   -0.7 CAST Word of Glory on Brae now 50 projected 24
+   -0.3   external_cast Blessing of Sacrifice Gouglorac  200
+   -0.1   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -0.1   cast_verified Word of Glory Braevac  
+   -0.0 HIT Nalorakk 1297793 89% abs 16% -> 0%
+    0.0   cast_unverified Blessing of Sacrifice  the core applied nothing measurable (no health change and no aura): the target is dead 
+
+ac +20 2267 Holy | ready: ['Divine Shield', 'Holy Bulwark']
+   -6.8 CAST Holy Light on Brae now 74 projected 79
+   -5.4 heal Holy Light 254k of 966k -> 100%
+   -4.5   cast_verified Holy Light Braevac  
+   -4.5   cast_unverified Holy Shock Nalorakk no aura from the cast's triggered spell on the target 
+   -3.9   cast_verified Shield of the Righteous Nalorakk  
+   -2.8   cast_verified Aura Mastery Braevac  
+   -1.9 CAST Flash of Light on Brae now 100 projected 79
+   -1.0 HIT Nalorakk 1297793 50% abs 65% -> 50%
+   -0.7 heal Word of Glory 234k of 966k -> 75%
+   -0.7 heal Sacred Word 36k of 966k -> 78%
+   -0.7 CAST Word of Glory on Brae now 50 projected 24
+   -0.3   external_cast Blessing of Sacrifice Gouglorac  200
+   -0.1   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -0.1   cast_verified Word of Glory Braevac  
+   -0.0 HIT Nalorakk 1297793 113% abs 0% -> 0%
+    0.0   cast_unverified Blessing of Sacrifice  the core applied nothing measurable (no health change and no aura): the target is dead 
+    0.1 heal Concentrated Silvermoon Health Potion 680k of 963k -> 91%
+    0.2 external_wait own_defensive need deadly spell 1297797 projected -65 in 5798
+
+ac +20 2268 Holy | ready: ['Divine Shield', 'Holy Bulwark']
+   -6.5 heal Holy Light 254k of 966k -> 100%
+   -5.5   cast_verified Holy Light Braevac  
+   -5.5   cast_unverified Holy Shock Nalorakk no aura from the cast's triggered spell on the target 
+   -5.0   cast_verified Shield of the Righteous Nalorakk  
+   -3.8   cast_verified Aura Mastery Braevac  
+   -2.9 CAST Flash of Light on Brae now 100 projected 79
+   -2.0 HIT Nalorakk 1297793 50% abs 65% -> 50%
+   -1.7 heal Word of Glory 234k of 966k -> 75%
+   -1.7 heal Sacred Word 36k of 966k -> 78%
+   -1.7 CAST Word of Glory on Brae now 50 projected 24
+   -1.3   external_cast Blessing of Sacrifice Gouglorac  200
+   -1.1   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -1.1   cast_verified Word of Glory Braevac  
+   -1.0 HIT Nalorakk 1297793 113% abs 0% -> 0%
+   -1.0   cast_unverified Blessing of Sacrifice  the core applied nothing measurable (no health change and no aura): the target is dead 
+   -0.9 heal Concentrated Silvermoon Health Potion 680k of 963k -> 91%
+   -0.8 external_wait own_defensive need deadly spell 1297797 projected -65 in 5798
+   -0.0 HIT Nalorakk 1297793 124% abs 2% -> 0%
+
+bb +24 751 Elemental | ready: ['Divine Shield', 'Holy Bulwark']
+   -6.1   cast_verified Shield of the Righteous The Hoardmon  
+   -5.2 CAST Holy Light on Kedr now 76 projected 65
+   -3.9 CAST Flash of Light on Kedr now 93 projected 89
+   -3.8 external_wait heal need deadly spell 1234681 projected 8 in 5738
+   -2.9   cast_verified Holy Light Kedrelbb  
+   -2.7 heal Beacon of Light 47k of 1045k -> 71%
+   -2.7 CAST Flash of Light on Brae now 82 projected 85
+   -2.1   cast_verified Flash of Light Kedrelbb  
+   -1.4 heal Divine Guidance 24k of 1045k -> 73%
+   -0.9   cast_verified Flash of Light Braevbb  
+   -0.9   cast_verified Judgment The Hoardmon  
+   -0.4 heal Beacon of Light 49k of 1045k -> 79%
+   -0.4 CAST Word of Glory on Brae now 100 projected 28
+   -0.0   cast_unverified Word of Glory  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -0.0 HIT The Hoardmonger 1235125 91% abs 1% -> 0%
+    0.1 CAST Lay on Hands on Gelv now 32 projected 3
+
+bb +24 978 Arms | ready: ['Divine Shield', 'Divine Protection']
+   -5.6   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -4.5   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura): the target is at full health 
+   -2.6 CAST Holy Light on Kedr now 100 projected 89
+   -2.3   cast_verified Flash of Light Kedrelbb  
+   -1.4 CAST Word of Glory on Kedr now 62 projected 21
+   -0.3   cast_unverified Holy Light  the core applied nothing measurable (no health change and no aura) 
+   -0.3   cast_verified Word of Glory Kedrelbb  
+   -0.0 HIT Keen-Eyed Striker 0 58% abs 0% -> 42%
+   -0.0 HIT Thornclaw Gatherer 0 61% abs 0% -> 0%
+
+bb +24 1557 Elemental | ready: ['Aura Mastery', 'Divine Shield', 'Holy Bulwark']
+   -6.9   external_cast Blessing of Sacrifice Tethoubb  200
+   -6.1 HIT Avatar of Determination 1241464 11% abs 15% -> 89%
+   -5.9   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -5.9   cast_verified Divine Protection Braevbb  
+   -5.9   cast_verified Blessing of Sacrifice Tethoubb  
+   -5.4   external_cast Blessing of Protection Gelveinbb  203
+   -4.7   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura) 
+   -4.7   cast_verified Blessing of Protection Gelveinbb  
+   -4.1 HIT Avatar of Determination 1241464 13% abs 13% -> 76%
+   -4.0 heal Divine Guidance 39k of 1041k -> 80%
+   -3.7   cast_verified Judgment Avatar of De  
+   -2.7   cast_verified Shield of the Righteous Avatar of De  
+   -1.5   cast_unverified Holy Shock Avatar of De no aura from the cast's triggered spell on the target 
+   -0.3   cast_unverified Holy Shock Avatar of De no aura from the cast's triggered spell on the target 
+   -0.0 HIT Avatar of Determination 1240280 116% abs 14% -> 0%
+
+bb +24 2289 Elemental | ready: ['Aura Mastery', 'Divine Protection']
+   -6.3   external_cast Blessing of Protection Braevbb  203
+   -6.0   cast_verified Blessing of Protection Braevbb  
+   -5.5 HIT Grizzled Warbringer 1246957 51% abs 3% -> 49%
+   -5.5 heal Lay on Hands 533k of 1044k -> 100%
+   -5.4 CAST Lay on Hands on Goug now 49 projected 0
+   -5.1   cast_verified Lay on Hands Gouglorbb  
+   -4.8   cast_unverified Holy Shock Grizzled War no aura from the cast's triggered spell on the target 
+   -4.5 HIT Grizzled Warbringer 1246957 17% abs 3% -> 83%
+   -3.9 heal Beacon of Light 27k of 1044k -> 86%
+   -3.9 CAST Flash of Light on Gelv now 66 projected 70
+   -3.5 HIT Grizzled Warbringer 1246957 15% abs 1% -> 71%
+   -2.5 HIT Grizzled Warbringer 1246957 18% abs 0% -> 54%
+   -2.1   cast_verified Flash of Light Gelveinbb  
+   -2.1   cast_verified Shield of the Righteous Grizzled War  
+   -1.5 heal Flash of Light 289k of 1044k -> 82%
+   -1.5 CAST Flash of Light on Goug now 54 projected 57
+   -0.2 heal Hammer and Anvil 26k of 1044k -> 86%
+    0.0 HIT Grizzled Warbringer 1247030 189% abs 1% -> 0%
+    0.3   cast_unverified Flash of Light  the core applied nothing measurable (no health change and no aura): the target is dead 
+    0.3   cast_verified Hammer of Wrath Grizzled War  
+
+bb +24 2435 Arms | ready: ['Divine Shield', 'Divine Protection', 'Holy Bulwark']
+   -5.4   cast_verified Flash of Light Tethoubb  
+   -5.4   cast_verified Judgment Loyal Saberf  
+   -4.5   cast_unverified Holy Shock Loyal Saberf no aura from the cast's triggered spell on the target 
+   -3.3   cast_verified Shield of the Righteous Loyal Saberf  
+   -2.8 HIT Loyal Saberfang 0 28% abs 38% -> 72%
+   -2.8 heal Preternatural Antivenom 282k of 998k -> 100%
+   -2.2   cast_unverified Holy Shock Loyal Saberf no aura from the cast's triggered spell on the target 
+   -1.3 CAST Flash of Light on Gelv now 100 projected 71
+   -0.5 HIT Loyal Saberfang 0 64% abs 10% -> 36%
+   -0.5 heal Preternatural Antivenom 258k of 998k -> 64%
+   -0.1 heal Flash of Light 236k of 998k -> 90%
+   -0.1 heal Beacon of Light 61k of 998k -> 96%
+   -0.0 HIT Bonded Beasttamer 1246847 111% abs 4% -> 0%

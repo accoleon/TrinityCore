@@ -7678,6 +7678,10 @@ float Unit::SpellCritChanceTaken(Unit const* caster, Spell* spell, AuraEffect co
                 crit_chance = GetUnitCriticalChanceTaken(caster, attackType, crit_chance);
             break;
         case SPELL_DAMAGE_CLASS_NONE:
+            // Only a direct heal with a coefficient (Word of Glory, Light of Dawn): one whose amount is set by a script never is critical
+            if (!spell || !spellInfo->HasHealCoefficient())
+                return 0.f;
+            break;
         default:
             return 0.f;
     }
