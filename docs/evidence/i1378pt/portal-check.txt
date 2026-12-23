@@ -1,6 +1,6 @@
-PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_83_world
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_86_world
 PASS  2  db  0 8550.8 -4910.8 25.35 spell ~= ^0.8550.8.-4910.8.25.35.spell  SELECT CONCAT_WS(' ',MapID,ROUND(PositionX,1),ROUND(Position
-PASS  3  log  0 == 0  1283730|1283728|630870|2026_12_24_83
+PASS  3  log  0 == 0  1283730|1283728|630870|2026_12_24_86
 PASS  4  log  18 >= 8  a portal to the Sanctum opens for Ptl(war|mag|dru|hun|pal|lo
 PASS  5  log  0 == 0  a portal to the Sanctum opens for Ptlrogc .*90(50|60)
 PASS  6  log  0 == 0  no portal opened for

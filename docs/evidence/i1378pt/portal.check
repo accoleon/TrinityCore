@@ -1,6 +1,6 @@
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_83_world_prey_sanctum_portal.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_86_world_prey_sanctum_portal.sql'" == 1
 db world "SELECT CONCAT_WS(' ',MapID,ROUND(PositionX,1),ROUND(PositionY,1),ROUND(PositionZ,2),IFNULL(Orientation,'spell')) FROM spell_target_position WHERE ID=1283730" ~= ^0.8550.8.-4910.8.25.35.spell
-log DBErrors.log "1283730|1283728|630870|2026_12_24_83" == 0
+log DBErrors.log "1283730|1283728|630870|2026_12_24_86" == 0
 log Server.log "a portal to the Sanctum opens for Ptl(war|mag|dru|hun|pal|lok|cam|sha)c " >= 8
 log Server.log "a portal to the Sanctum opens for Ptlrogc .*90(50|60)" == 0
 log Server.log "no portal opened for" == 0
