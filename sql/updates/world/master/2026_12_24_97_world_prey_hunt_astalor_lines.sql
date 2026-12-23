@@ -1,7 +1,8 @@
 -- Astalor Bloodsworn's lines in a Prey hunt: at the Hunt Table when it is accepted, as a talking head when the target is revealed and
 -- when the quest is turned in. Each pair of targets of Quel'Thalas has its own first and last line; retail videos show the last lines of
 -- all fifteen pairs. The lines of the Coiled Isle's targets are not seen in a video: the texts name the Fang, and the order of the client's
--- ConversationLine rows gives the other three (estimate). One of five lines is said at the reveal, for every target.
+-- ConversationLine rows gives the other three (estimate).
+-- Their first lines follow a silent line of one second. One of five lines is said at the reveal, for every target.
 -- A conversation id is its first line's id + 900000: the client data holds no conversation ids for these lines.
 CREATE TABLE IF NOT EXISTS `prey_hunt_line` (
   `TargetIndex` tinyint unsigned NOT NULL COMMENT 'prey_hunt_target, 0: every target',
@@ -43,10 +44,10 @@ INSERT INTO `prey_hunt_line` (`TargetIndex`,`Event`,`ConversationID`,`Comment`) 
 (28,0,984487,'Thorn-Witch Liset - accepted'),
 (29,0,984489,'Grothoz, the Burning Shadow - accepted'),
 (30,0,984489,'Dengzag, the Darkened Blaze - accepted'),
-(31,0,995478,'Janoa the Fang - accepted'),
-(32,0,995480,'Kursak the Coiled - accepted'),
-(33,0,995482,'Batani the Scaled - accepted'),
-(34,0,995484,'Kadani the Claw - accepted'),
+(31,0,995477,'Janoa the Fang - accepted'),
+(32,0,995479,'Kursak the Coiled - accepted'),
+(33,0,995481,'Batani the Scaled - accepted'),
+(34,0,995483,'Kadani the Claw - accepted'),
 (0,1,1020001,'revealed'),
 (0,1,1020002,'revealed'),
 (0,1,1020003,'revealed'),
@@ -87,7 +88,7 @@ INSERT INTO `prey_hunt_line` (`TargetIndex`,`Event`,`ConversationID`,`Comment`) 
 (33,2,995487,'Batani the Scaled - turned in'),
 (34,2,995488,'Kadani the Claw - turned in');
 
-DELETE FROM `conversation_template` WHERE `Id` IN (984458,984460,984462,984464,984467,984470,984473,984475,984477,984479,984481,984483,984485,984487,984489,995478,995480,995482,995484,1020001,1020002,1020003,1020004,1020005,984459,984461,984463,984465,984469,984472,984474,984476,984478,984480,984482,984484,984486,984488,984490,995485,995486,995487,995488);
+DELETE FROM `conversation_template` WHERE `Id` IN (984458,984460,984462,984464,984467,984470,984473,984475,984477,984479,984481,984483,984485,984487,984489,995477,995479,995481,995483,1020001,1020002,1020003,1020004,1020005,984459,984461,984463,984465,984469,984472,984474,984476,984478,984480,984482,984484,984486,984488,984490,995485,995486,995487,995488);
 INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`ScriptName`,`VerifiedBuild`) VALUES
 (984458,84458,0,0,'',0),
 (984460,84460,0,0,'',0),
@@ -104,10 +105,10 @@ INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`
 (984485,84485,0,0,'',0),
 (984487,84487,0,0,'',0),
 (984489,84489,0,0,'',0),
-(995478,95478,0,0,'',0),
-(995480,95480,0,0,'',0),
-(995482,95482,0,0,'',0),
-(995484,95484,0,0,'',0),
+(995477,95477,0,0,'',0),
+(995479,95479,0,0,'',0),
+(995481,95481,0,0,'',0),
+(995483,95483,0,0,'',0),
 (1020001,120001,0,0,'',0),
 (1020002,120002,0,0,'',0),
 (1020003,120003,0,0,'',0),
@@ -133,7 +134,7 @@ INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`
 (995487,95487,0,0,'',0),
 (995488,95488,0,0,'',0);
 
-DELETE FROM `conversation_line_template` WHERE `Id` IN (84458,84460,84462,84464,84467,84470,84473,84475,84477,84479,84481,84483,84485,84487,84489,95478,95480,95482,95484,120001,120002,120003,120004,120005,84459,84461,84463,84465,84469,84472,84474,84476,84478,84480,84482,84484,84486,84488,84490,95485,95486,95487,95488);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (95477,95479,95481,95483,84458,84460,84462,84464,84467,84470,84473,84475,84477,84479,84481,84483,84485,84487,84489,95478,95480,95482,95484,120001,120002,120003,120004,120005,84459,84461,84463,84465,84469,84472,84474,84476,84478,84480,84482,84484,84486,84488,84490,95485,95486,95487,95488);
 INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`ChatType`,`VerifiedBuild`) VALUES
 (84458,0,0,0,0,0),
 (84460,0,0,0,0,0),
@@ -150,9 +151,13 @@ INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`
 (84485,0,0,0,0,0),
 (84487,0,0,0,0,0),
 (84489,0,0,0,0,0),
+(95477,0,0,0,0,0),
 (95478,0,0,0,0,0),
+(95479,0,0,0,0,0),
 (95480,0,0,0,0,0),
+(95481,0,0,0,0,0),
 (95482,0,0,0,0,0),
+(95483,0,0,0,0,0),
 (95484,0,0,0,0,0),
 (120001,0,0,0,0,0),
 (120002,0,0,0,0,0),
@@ -180,7 +185,7 @@ INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`
 (95488,0,0,0,0,0);
 
 -- The accepted hunt's line comes from the Astalor who stands beside the Hunt Table, the others from a talking head
-DELETE FROM `conversation_actors` WHERE `ConversationId` IN (984458,984460,984462,984464,984467,984470,984473,984475,984477,984479,984481,984483,984485,984487,984489,995478,995480,995482,995484,1020001,1020002,1020003,1020004,1020005,984459,984461,984463,984465,984469,984472,984474,984476,984478,984480,984482,984484,984486,984488,984490,995485,995486,995487,995488);
+DELETE FROM `conversation_actors` WHERE `ConversationId` IN (984458,984460,984462,984464,984467,984470,984473,984475,984477,984479,984481,984483,984485,984487,984489,995477,995479,995481,995483,1020001,1020002,1020003,1020004,1020005,984459,984461,984463,984465,984469,984472,984474,984476,984478,984480,984482,984484,984486,984488,984490,995485,995486,995487,995488);
 INSERT INTO `conversation_actors` (`ConversationId`,`ConversationActorId`,`ConversationActorGuid`,`Idx`,`CreatureId`,`CreatureDisplayInfoId`,`NoActorObject`,`ActivePlayerObject`,`VerifiedBuild`) VALUES
 (984458,984458,99482657,0,0,0,0,0,0),
 (984460,984460,99482657,0,0,0,0,0,0),
@@ -197,10 +202,10 @@ INSERT INTO `conversation_actors` (`ConversationId`,`ConversationActorId`,`Conve
 (984485,984485,99482657,0,0,0,0,0,0),
 (984487,984487,99482657,0,0,0,0,0,0),
 (984489,984489,99482657,0,0,0,0,0,0),
-(995478,995478,99482657,0,0,0,0,0,0),
-(995480,995480,99482657,0,0,0,0,0,0),
-(995482,995482,99482657,0,0,0,0,0,0),
-(995484,995484,99482657,0,0,0,0,0,0),
+(995477,995477,99482657,0,0,0,0,0,0),
+(995479,995479,99482657,0,0,0,0,0,0),
+(995481,995481,99482657,0,0,0,0,0,0),
+(995483,995483,99482657,0,0,0,0,0,0),
 (1020001,1020001,0,0,246231,136163,0,0,0),
 (1020002,1020002,0,0,246231,136163,0,0,0),
 (1020003,1020003,0,0,246231,136163,0,0,0),
