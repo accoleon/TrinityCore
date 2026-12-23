@@ -5,18 +5,21 @@ defaults
   at 0 6681.76 -4181.58 105.56
 
 bot Lumenhald human male paladin retribution
+  .bots quest Lumenhald remove 86745
   .bots quest Lumenhald remove 86744
   .bots quest Lumenhald add 86744
   .bots guide stage Lumenhald 221 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
 
 bot Aldreth human female mage frost
   gear provision dps normal
+  .bots quest Aldreth remove 86745
   .bots quest Aldreth remove 86744
   .bots quest Aldreth add 86744
   .bots guide stage Aldreth 221 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
 
 bot Brannoc dwarf male hunter beastmastery
   gear provision dps normal
+  .bots quest Brannoc remove 86745
   .bots quest Brannoc remove 86744
   .bots quest Brannoc add 86744
   .bots guide stage Brannoc 221 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
