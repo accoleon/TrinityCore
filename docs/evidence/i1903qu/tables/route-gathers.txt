@@ -1,0 +1,21 @@
+forces {'g3': 10, 'g1': 10, 'tender': 7, 'gatherer': 5, 'm4': 8, 'str': 7, 'spirit': 25, 'b2': 12, 'b3': 22, 'b5': 17, 'b4': 17, 'b6': 8, 'b7': 42, 'b8': 20, 'b9': 8, 'str3': 21, 'b30': 25, 'b31': 21, 'b24': 15, 'b16': 8, 'b29': 33, 'b17': 18, 'b18': 8, 'b19': 15, 'b20': 10, 'b23': 33}
+20 health M {'g3': 37, 'g1': 37, 'tender': 17, 'gatherer': 19, 'm4': 30, 'str': 17, 'spirit': 30, 'b2': 35, 'b3': 64, 'b5': 54, 'b4': 54, 'b6': 39, 'b7': 84, 'b8': 65, 'b9': 30, 'str3': 50, 'b30': 32, 'b31': 70, 'b24': 48, 'b16': 30, 'b29': 89, 'b17': 62, 'b18': 30, 'b19': 48, 'b20': 32, 'b23': 89}
+24 health M {'g3': 54, 'g1': 54, 'tender': 24, 'gatherer': 27, 'm4': 44, 'str': 24, 'spirit': 46, 'b2': 52, 'b3': 93, 'b5': 79, 'b4': 79, 'b6': 57, 'b7': 124, 'b8': 96, 'b9': 44, 'str3': 73, 'b30': 46, 'b31': 102, 'b24': 70, 'b16': 44, 'b29': 130, 'b17': 91, 'b18': 44, 'b19': 70, 'b20': 47, 'b23': 130}
+blood pulls 1,2,3,5 61 forces 12 creatures | +20: chance 0.08-0.08 (tank 0.02) kill 74 s SPIKES | +24: chance 0.17-0.17 (tank 0.08) kill 115 s SPIKES
+the same with spirit, tender, striker 100 forces 15 creatures | +20: chance 0.29-0.29 (tank 0.05) kill 104 s SPIKES | +24: chance 0.50-0.51 (tank 0.14) kill 160 s SPIKES
+g1,tender,b2,str,b3 58 forces 11 creatures | +20: chance 0.08-0.08 (tank 0.01) kill 72 s SPIKES | +24: chance 0.18-0.18 (tank 0.05) kill 112 s SPIKES
+g1,tender,b2,str,b3,b5 75 forces 14 creatures | +20: chance 0.12-0.12 (tank 0.03) kill 93 s SPIKES | +24: chance 0.28-0.28 (tank 0.10) kill 142 s SPIKES
+g1,tender,b2,spirit 54 forces 6 creatures | +20: chance 0.13-0.13 (tank 0.01) kill 64 s SPIKES | +24: chance 0.27-0.27 (tank 0.03) kill 93 s SPIKES
+spirit 25 forces 1 creatures | +20: chance 0.07-0.07 (tank 0.00) kill 40 s | +24: chance 0.19-0.19 (tank 0.00) kill 55 s
+blood 6,7 50 forces 9 creatures | +20: chance 0.13-0.13 (tank 0.01) kill 68 s | +24: chance 0.25-0.25 (tank 0.04) kill 98 s
+three strikers,6,7 71 forces 12 creatures | +20: chance 0.20-0.20 (tank 0.02) kill 80 s SPIKES | +24: chance 0.37-0.37 (tank 0.08) kill 120 s SPIKES
+three strikers,6 29 forces 8 creatures | +20: chance 0.04-0.04 (tank 0.00) kill 52 s | +24: chance 0.09-0.09 (tank 0.01) kill 80 s
+7 42 forces 4 creatures | +20: chance 0.10-0.10 (tank 0.00) kill 56 s | +24: chance 0.23-0.23 (tank 0.02) kill 80 s
+16-20 59 forces 16 creatures | +20: chance 0.14-0.14 (tank 0.14) kill 74 s | +24: chance 0.36-0.36 (tank 0.36) kill 104 s
+17-20 51 forces 13 creatures | +20: chance 0.04-0.04 (tank 0.04) kill 66 s | +24: chance 0.13-0.13 (tank 0.13) kill 93 s
+23,24 48 forces 8 creatures | +20: chance 0.01-0.01 (tank 0.01) kill 64 s | +24: chance 0.04-0.04 (tank 0.04) kill 88 s
+23 33 forces 5 creatures | +20: chance 0.00-0.00 (tank 0.00) kill 51 s | +24: chance 0.01-0.02 (tank 0.01) kill 70 s
+29 33 forces 5 creatures | +20: chance 0.00-0.00 (tank 0.00) kill 51 s | +24: chance 0.01-0.02 (tank 0.01) kill 70 s
+30 25 forces 1 creatures | +20: chance 0.09-0.09 (tank 0.00) kill 40 s | +24: chance 0.25-0.25 (tank 0.01) kill 54 s
+31 21 forces 4 creatures | +20: chance 0.01-0.01 (tank 0.01) kill 46 s | +24: chance 0.04-0.04 (tank 0.04) kill 62 s
+30,31 46 forces 5 creatures | +20: chance 0.15-0.15 (tank 0.02) kill 60 s | +24: chance 0.35-0.35 (tank 0.09) kill 84 s

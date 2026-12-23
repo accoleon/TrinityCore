@@ -1055,6 +1055,57 @@ TEST_CASE("BotGatherProjection: a boss beside a pack is weighed by what the pack
     CHECK_FALSE(BossTakesPack(std::numeric_limits<double>::infinity(), 0.1, std::numeric_limits<double>::infinity(), 0.32));
 }
 
+TEST_CASE("BotGatherProjection: packs that are fought either way are taken together while that adds next to nothing", "[bots][gather]")
+{
+    CHECK(DeathsOf(0.0) == 0.0);
+    CHECK(DeathChance(DeathsOf(0.3)) == Catch::Approx(0.3));
+    CHECK(std::isinf(DeathsOf(1.0)));
+    double const limit = OVERLAP_MAX_DEATH_CHANCE;
+    // The danger is one pack's own: over the limit together, and no less on its own.
+    CHECK(TakesTogether(DeathsOf(0.33), 0.04, DeathsOf(0.32), limit, 1.0));
+    // The one fight adds it.
+    CHECK_FALSE(TakesTogether(DeathsOf(0.33), 0.04, DeathsOf(0.15), limit, 1.0));
+    // The tank's own part, and a whole that no comparison excuses.
+    CHECK_FALSE(TakesTogether(DeathsOf(0.33), DeathsOf(0.21), DeathsOf(0.33), limit, 1.0));
+    CHECK_FALSE(TakesTogether(DeathsOf(0.36), 0.04, DeathsOf(0.36), limit, 1.0));
+    // Packs that are death apart are not taken together either.
+    double const never = std::numeric_limits<double>::infinity();
+    CHECK_FALSE(TakesTogether(never, 0.04, never, limit, 1.0));
+    // A wipe narrows the bounds with the limit.
+    CHECK_FALSE(TakesTogether(DeathsOf(0.33), 0.04, DeathsOf(0.32), limit * 0.8, 0.8));
+}
+
+TEST_CASE("BotGatherProjection: the creature that drains the members beside the tank is struck until it is dead", "[bots][gather]")
+{
+    double const lethal = 1.0e6;
+    Target drain, large;
+    drain.Health = drain.MaxHealth = 100.0;
+    large.Health = large.MaxHealth = 400.0;
+    drain.Other = DRAIN_FIRST_SHARE * lethal;
+    large.Other = drain.Other - 1.0;
+    CHECK(StruckFirst(drain, lethal));
+    CHECK_FALSE(StruckFirst(large, lethal));
+    CHECK_FALSE(StruckFirst(drain, 0.0));
+    CHECK(StruckBefore(drain, large, lethal));
+    CHECK_FALSE(StruckBefore(large, drain, lethal));
+    // A boss's harm is no reason to leave its pack for it.
+    drain.Boss = true;
+    CHECK_FALSE(StruckFirst(drain, lethal));
+    drain.Boss = false;
+
+    Fight fight;
+    fight.D1 = 10.0;
+    double drainEnds = 0.0, largeEnds = 0.0;
+    Walk(fight, { large, drain }, lethal, [&](double t, std::vector<Target> const& all, std::size_t, std::size_t, double, CastClock const&)
+    {
+        if (all[0].Health > 0.0)
+            largeEnds = t;
+        if (all[1].Health > 0.0)
+            drainEnds = t;
+    });
+    CHECK(drainEnds < largeEnds / 2.0);
+}
+
 TEST_CASE("BotGatherProjection: a boss's blows scatter less than a pack's on the members beside the tank", "[bots][gather]")
 {
     Fight fight;

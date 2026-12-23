@@ -1,0 +1,10 @@
+db characters "SELECT COUNT(*) FROM bot_dungeon_route WHERE map_id=2825 AND route=3 AND name='early' AND seconds=2021" == 1
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND route=3" == 105
+db characters "SELECT MAX(pull) FROM bot_dungeon_route_pull WHERE map_id=2825 AND route=3" == 36
+db characters "SELECT COUNT(*) FROM bot_dungeon_pull_chain WHERE map_id=2825 AND route=3" == 86
+db characters "SELECT COUNT(*) FROM bot_dungeon_route WHERE map_id=2825 AND route IN (1,2)" == 2
+db characters "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE map_id=2825 AND route=1" > 0
+db characters "SELECT COUNT(*) FROM bot_dungeon_passage_point a JOIN bot_dungeon_passage_point b USING (map_id,difficulty_id,passage,ordinal,x,y,z,jump) WHERE a.map_id=2825 AND a.route=1 AND b.route=3" == 12
+db characters "SELECT COUNT(*) FROM bot_gather_healer WHERE spec=65 AND heal_health<0.3499" == 0
+db characters "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_02_characters%' OR name LIKE '2026_12_23_03_characters%'" == 2
+log DBErrors.log "bot_dungeon|bot_gather" == 0

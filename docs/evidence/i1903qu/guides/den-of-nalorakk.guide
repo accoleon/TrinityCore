@@ -1,0 +1,429 @@
+# Den of Nalorakk (instance map 2825): the native dungeon guide.
+# Compiled by tools/dungeon-guide/compile_dungeon_guide.py into a characters-DB migration; the grammar is
+# tools/dungeon-guide/README.md. This file replaces the Zygor dungeon guide for the map.
+#
+# Run order: the hub Ethereal Pyre into the dream, the six offerings (the gate) and The Hoardmonger, the walk
+# through the snow valley to Sentinel of Winter, the snow Ethereal Pyre back to the hub, the walk through the
+# Heart of Rage to Nalorakk. Walk points and z values are keystone.guru routes and Mythic Dungeon Tools packs snapped to
+# data/mmaps; tip lines are written from docs/reference/den-of-nalorakk-behavior.md.
+
+dungeon Den of Nalorakk
+map 2825
+# floor N UIMAP: the guide's floor number and the UiMap of that floor.
+floor 1 2514
+floor 2 2513
+faction Both
+
+tip - Entry needs level 88, or the quest "Den of Nalorakk: Unforgiven" completed on any character of the account.
+
+# The hub Ethereal Pyre (gameobject 616377, gossip menu 40087 option 0) carries the party into the dream.
+use gameobject 616377 gossip 40087 0 from 4480.7 -4912.0 13.4 to 4349.8 -4951.1 104.9 radius 6 | hub Ethereal Pyre, meditate to DreamArrival
+
+# The Hoardmonger sleeps, immune, until six offerings are gathered (world state 28803 'Offerings Acquired') and an
+# offering is placed in each of the six Food Offering urns that appear at 6/6; the Avatars of Starvation eat them and he
+# wakes (server-only world state 921911 = 1).
+gate 241812 921911 1
+with creature 244941 | Berry Bush (summons a Keen-Eyed Striker)
+with creature 245750 | Berry Bush
+with creature 245638 | Salmon Pool
+with creature 245698 | Salmon Pool
+with creature 245716 | Barrel of Apples (4 spawns inside the Barrel of Apples gameobjects)
+with creature 245821 | Food Offering urns (6 spawns, spawned at Offerings Acquired 6/6)
+
+# Warding Incense 257419 (2 spawns): Burn Incense gives every player +5% Versatility for 10 min (1271545). A Druid in
+# Bear Form or 25 Midnight Alchemy burns it. The reference (Feral Druid) burns the one by the dream arrival at the start
+# and the one by The Hoardmonger's ramp after the kill, before the first runs out.
+boon 241812 creature 257419 aura 1271545 form 5487 | Warding Incense: the first, on arrival in the dream
+boon 244100 creature 257419 aura 1271545 refresh 600 form 5487 | Warding Incense: the second, after The Hoardmonger
+# Kill-first trash: while one fights the party the damage dealers switch to it (the first listed first), the tank keeps
+# the rest. In the Mythic+ logs each dies within seconds of its summon.
+kill_first 245567 | Starvation Effigy (Spirit of Hunger 1238760): casts Insatiable Hunger 1238801 every 6 s; retail parties kill it 9.4 s after its summon (median of 20, four logged runs +2..+24), 0-1 casts completed
+kill_first 272074 | Volatile Totem (Loa Speaker Nanea 1309925): Volatile Flames on the party until destroyed; retail 0-3 s
+kill_first 248666 | Magma Totem (Ruthless Totemcaller 1246820, Bonded Beasttamer 1246847): retail 1.4-3.7 s
+kill_first 246591 | Glacial Tomb (Avatar of Determination 1241463): encases a member until destroyed; retail 1.7-6.4 s
+kill_first 244759 | Fractured Shivercore (Sentinel of Winter 1235783): Winter's Shroud (4 s cast) back to back until killed; retail 5-16 s
+
+# The dream trash pulls before the Hoardmonger.
+pull 11 spawn 11000579,11000585,11000580,11000593,11000567,11000551,11000557,11000562,11000564,11000592,11000591,11000553,11000558,11000566 | reference pull 1: Curious Yearling x2, Earthwhisper Tender x3, Keen-Eyed Striker x3, Spirit of Hunger x1, Territorial Matriarch x1, Thornclaw Gatherer x4; 14 spawns, centre (4284, -5161), span 138 yd, link 60 yd
+# The keystone route's first gather (route pulls 1-8): one chained pull.
+pull 12 spawn 11000510,11000513,11000485,11000473,11000520,11000527,11000506,11000522,11000542,11000514,11000533,11000543,12197020,11000508,11000504,11000528,11000500 | route pulls 1-8: Thornclaw Gatherer x6, Territorial Matriarch x2, Curious Yearling x4, Keen-Eyed Striker x3, Earthwhisper Tender x1, Spirit of Hunger x1; 17 spawns
+# Where each chained gather ends (the reference's positions per second and its videos). The first gather: the party waits
+# on the Earthwhisper Tenders' spot (route pulls 6 and 8) while the Outlaw tags route pulls 1 and 4 north-west and brings
+# them in, the Brewmaster draws the rest south and east and walks them back north; the party stands at
+# (4301-4307, -5029..-5036) from 31-33 s. Route pull 10 onward the members follow the tank and fight where it drew its
+# last pack.
+stand chain 12 party 4303.0 -5033.0 100.3 tag 11000510,11000513,11000527,11000506,11000522 | first gather: the party's spot on route pulls 6/8, the Outlaw tags route pulls 1 and 4
+stand chain 21 tank | route pulls 10-12: the tank stands at (4130, -5124) by its last pack at 122 s, the party arrives 123-126 s
+stand chain 51 tank | route pull 16: the party walks down the valley with the tank, stand (4258, -5450) at 527 s
+stand chain 61 tank | route pull 18: the party follows the tank to (4405, -5532) at 660 s
+stand chain 81 tank | route pull 21: the party follows the tank north to (4518, -5298) at 798 s
+pull 21 spawn 11000541,11000529,11000535,11000505,11000525,11000530,11000594,11000601,11000600,11000603,11000622,11000625,11000620,11000608,11000613,11000611,11000618,11000619 | reference pull 2: Curious Yearling x6, Earthwhisper Tender x4, Spirit of Hunger x3, Territorial Matriarch x2, Thornclaw Gatherer x4; 19 spawns (the reference pull 2 Tender, Gatherer and Spirit pack at (4120-4146, -5070..-5127) joined), centre (4160, -5092)
+
+# No walk: the gate's offering uses drive this stretch.
+# The Mythic Keystone pull route, from a +24 Mythic+ reference. Each
+# reference unit's first damage taken (its own position) is paired to the nearest spawn of its entry; route pulls
+# follow the first hits; a run whose challenge mode runs pulls these in order and walks past every other spawn.
+# A route pull also holds the spawns that join its fight here: the other members of a route spawn's creature_formations
+# group and the hostile spawns within 12 yd of one (CallAssistance), which the reference did not fight.
+# Route total 773 of 729 = 106.0%; route pulls 27.
+# route (Mythic Keystone) before kill 241812 (The Hoardmonger): 184 forces
+route keystone 1 spawn 11000510,11000513 | reference first hit 21-21 s, 10 forces: Thornclaw Gatherer x2
+route keystone 2 spawn 11000485,11000473 | reference first hit 21-21 s, 10 forces: Thornclaw Gatherer x2
+route keystone 3 spawn 11000520 | reference first hit 24-24 s, 5 forces: Thornclaw Gatherer x1
+route keystone 4 spawn 11000527,11000506,11000522 | reference first hit 26-26 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
+route keystone 5 spawn 11000542,11000514,11000533,11000543,12197020 | reference first hit 27-27 s, 23 forces: Curious Yearling x2, Keen-Eyed Striker x2, Territorial Matriarch x1
+route keystone 6 spawn 11000508 | reference first hit 27-27 s, 5 forces: Thornclaw Gatherer x1 (the one Earthwhisper Tender at this spot on Mythic is 11000528, route pull 8)
+route keystone 7 spawn 11000504 | reference first hit 28-28 s, 25 forces: Spirit of Hunger x1
+# The reference shaman casts Bloodlust at 34.3 s on this Spirit of Hunger, 6 s after its first hit.
+lust route 7 | Spirit of Hunger: the reference Bloodlust at 34.3 s
+route keystone 8 spawn 11000528,11000500 | reference first hit 28-29 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+route keystone 9 spawn 11000545 | reference first hit 69-69 s, 7 forces: Keen-Eyed Striker x1
+route keystone 10 spawn 11000530,11000525,11000529,11000535,11000505 | reference first hit 115-115 s, 20 forces: Curious Yearling x2, Earthwhisper Tender x1, Territorial Matriarch x1, Thornclaw Gatherer x1
+route keystone 11 spawn 11000618,11000611,11000613,11000619,11000608,11000625,11000620,11000622 | reference first hit 121-122 s; the Spirit of Hunger 11000625 pack joins at 122 s in the pooled runs (21 of 24), 8 forces plus the Spirit pack: Curious Yearling x4, Territorial Matriarch x1
+route keystone 12 spawn 11000594,11000603,11000600,11000601 | reference first hit 124-133 s and 2 linked, 24 forces: Earthwhisper Tender x2, Thornclaw Gatherer x2
+# Route pulls 13 and 14 are carried into The Hoardmonger's pull: the party walks past them until the boss's gate is
+# open, gathers them, brings them into the room and pulls the boss while they live. In the Mythic+ logs route 14
+# (Territorial Matriarch, two Curious Yearlings) fights with the boss at +4, +5 and +11..+25, its first hit 3-40 s before
+# the boss pull; route 13 (Earthwhisper Tender, Thornclaw Gatherers) at +21..+25 only (+15..+19 kill it 60-120 s before
+# the boss). Route 13's lower bound sits between +19 and +21, the nearest logged levels without and with it.
+route keystone 13 spawn 11000564,11000562,11000592 into 241812 keys 20 | reference first hit 235-236 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone 14 spawn 11000551,11000567,11000557 into 241812 keys 4 | reference first hit 239-239 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
+carry_kill 241812 241809 241814 | the order for a dealer that does not reach the boss; the others strike The Hoardmonger and the carried creatures die to the cleave in the order of their health: Curious Yearlings 2-22 s into the boss fight, the Earthwhisper Tender at 40-94 s (+21..+25), then the Thornclaw Gatherers and the Territorial Matriarch
+# The second keystone route, from a +24 Mythic+ reference: Blood Death Knight, Holy Paladin, Subtlety Rogue, Arms Warrior,
+# Elemental Shaman. Followed by every party with a Blood tank. Each creature's first hit is paired to the nearest spawn of
+# its entry; the pulls are its packs in the order of the first hits. It has no Spirit of Hunger in its first gather and
+# leaves the first pack of the Heart of Rage.
+named_route 1 blood tank 250 seconds 2019 | raider.io run 26968381, Warcraft Logs nMqTCFLx9XH31vG6#14
+pull 1010 of blood spawn 11000473,11000485,11000520,11000500,11000542,11000543,12197020,11000514,11000533,11000564,11000562,11000592,11000566,11000558,11000553 | route blood pulls 1-5: one gather, 4 creatures by 28 s, 15 by 44 s
+stand chain 1010 tank | the tank walks south through the packs and stands at (4318, -5167) from 42 to 113 s, the party 4 s behind
+pull 1060 of blood spawn 11000619,11000618,11000611,11000608,11000613,11000625,11000622,11000620,11000594 | route blood pulls 6 and 7
+stand chain 1060 tank | the tank stands at (4131, -5126) by the Spirit of Hunger from 133 to 195 s
+# route blood before kill 241812 (The Hoardmonger): 156 forces
+route keystone/blood 1 spawn 11000473,11000485 | reference first hit 22-23 s, 10 forces: Thornclaw Gatherer x2
+route keystone/blood 2 spawn 11000520,11000500 | reference first hit 28-29 s, 12 forces: Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/blood 3 spawn 11000542,11000543,12197020,11000514,11000533 | reference first hit 34-35 s, 22 forces: Curious Yearling x2, Keen-Eyed Striker x2, Territorial Matriarch x1
+route keystone/blood 4 spawn 11000564,11000562,11000592 | reference first hit 42-44 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/blood 5 spawn 11000566,11000558,11000553 | reference first hit 42-44 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/blood 6 spawn 11000619,11000618,11000611,11000608,11000613 | reference first hit 125-126 s, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/blood 7 spawn 11000625,11000622,11000620,11000594 | reference first hit 132-133 s, 42 forces: Earthwhisper Tender x1, Spirit of Hunger x1, Thornclaw Gatherer x2 (Thornclaw Gatherer 11000594 on its patrol)
+route keystone/blood 8 spawn 11000505,11000535,11000529,11000525,11000530 into 241812 keys 20 | reference first hit 203 s, 20 forces: Curious Yearling x2, Earthwhisper Tender x1, Territorial Matriarch x1, Thornclaw Gatherer x1; fought until 341 s, the boss is pulled at 246 s
+route keystone/blood 9 spawn 11000551,11000567,11000557 into 241812 keys 4 | reference first hit 321-328 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1; joins the boss fight 75 s in
+# The reference's three Heroisms: at 45 s on the first gather, at 685 s and at 1366 s.
+lust route blood/4 | first gather, at its stand: the reference Heroism at 45 s
+# The third keystone route, for the same parties, from a +21 Mythic+ reference of the same five specializations and the packs the +24 references
+# share. The Avatar of Determination 12195065 and the Spirit of Hunger 11000504 are pulls: their patrols cross the gathers and join the
+# fights. They and two single creatures of the first room, 11000528 and 11000508, take the place of route blood's pulls 8, 16 and 24: of the choices that
+# reach the need with both, the one with the lowest projected time at the recorded damage a second. Pulls stand in walking order;
+# `seconds` is the projected time of a +20 key; this route's projection (1955) lies within its error of route blood's, so it stands behind blood's until keys on both are compared. The six offerings stand at its own packs or free.
+named_route 2 wide tank 250 seconds 2020 | raider.io run 22980036
+pull 2010 of wide spawn 11000473,11000485,11000528,11000508,11000520,11000500,11000504,11000542,11000543,12197020,11000514,11000533,11000566,11000558,11000553 | route wide pulls 1-7
+stand chain 2010 tank | the tank stands by its last pack
+pull 2080 of wide spawn 11000619,11000618,11000611,11000608,11000613,11000625,11000622,11000620,11000594 | route wide pulls 8-9
+stand chain 2080 tank | the tank stands by the Spirit of Hunger
+# route wide before kill 241812 (The Hoardmonger): 173 forces
+route keystone/wide 1 spawn 11000473,11000485 | reference first hit 67 s, 10 forces: Thornclaw Gatherer x2
+route keystone/wide 2 spawn 11000528 | reference first hit 70 s, 7 forces: Earthwhisper Tender x1
+route keystone/wide 3 spawn 11000508 | reference first hit 71 s; its patrol passes the pull before, 5 forces: Thornclaw Gatherer x1
+route keystone/wide 4 spawn 11000520,11000500 | reference first hit 74 s, 12 forces: Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/wide 5 spawn 11000504 | reference first hit 81 s; its patrol crosses the first gather, 25 forces: Spirit of Hunger x1
+route keystone/wide 6 spawn 11000542,11000543,12197020,11000514,11000533 | reference first hit 79 s, 22 forces: Curious Yearling x2, Keen-Eyed Striker x2, Territorial Matriarch x1
+route keystone/wide 7 spawn 11000566,11000558,11000553 | not in the reference; its barrel of apples is the sixth offering, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/wide 8 spawn 11000619,11000618,11000611,11000608,11000613 | reference first hit 171 s, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/wide 9 spawn 11000625,11000622,11000620,11000594 | reference first hit 177 s, 42 forces: Earthwhisper Tender x1, Spirit of Hunger x1, Thornclaw Gatherer x2
+route keystone/wide 10 spawn 11000551,11000567,11000557 into 241812 keys 4 | reference first hit 246 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
+route keystone/wide 11 spawn 11000564,11000562,11000592 into 241812 keys 20 | reference first hit 251 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+lust route wide/6 | first gather, at its stand
+
+# The fourth keystone route, for the same parties: route blood with the packs that the +21 Mythic+ reference fights before The Hoardmonger on the
+# party's way: 11000528, 11000545 and the Spirit of Hunger 11000504 in the first gather, the three Keen-Eyed Strikers before the second. Their 60 forces
+# take the place of route blood's pulls 16, 24 and 29 (56), which stand beside the way. The reference leaves route blood's pulls 30 and 31 instead: it
+# draws the Grizzled Warbringer away and ends its fight with Shadowmeld (58984), and runs past the packs 31 and 35 under one Shroud of Concealment
+# (114018), 136 yd in 14 s. No means of a `passage` line does either: the Warbringer cannot be held, the way leads 8 yd past it, and the way past both
+# packs outlasts the Shroud at a run. `seconds` stands behind blood's and wide's: the route is followed when it is named, until keys on it are compared.
+named_route 3 early tank 250 seconds 2021 | raider.io runs 26968381 and 22980036
+pull 3010 of early spawn 11000473,11000485,11000528,11000520,11000500,11000545,11000542,11000543,12197020,11000514,11000533,11000504,11000564,11000562,11000592,11000566,11000558,11000553 | route early pulls 1-8: one gather
+stand chain 3010 tank | the tank stands by its last pack
+pull 3090 of early spawn 11000585,11000579,11000580,11000619,11000618,11000611,11000608,11000613,11000625,11000622,11000620,11000594 | route early pulls 9-11
+stand chain 3090 tank | the tank stands by the Spirit of Hunger
+# route early before kill 241812 (The Hoardmonger): 216 forces
+route keystone/early 1 spawn 11000473,11000485 | reference first hit 22-23 s, 10 forces: Thornclaw Gatherer x2
+route keystone/early 2 spawn 11000528 | the +21 log first hit 25 s, 7 forces: Earthwhisper Tender x1
+route keystone/early 3 spawn 11000520,11000500 | reference first hit 28-29 s, 12 forces: Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/early 4 spawn 11000545 | the +21 log first hit 36 s, 7 forces: Keen-Eyed Striker x1
+route keystone/early 5 spawn 11000542,11000543,12197020,11000514,11000533 | reference first hit 34-35 s, 22 forces: Curious Yearling x2, Keen-Eyed Striker x2, Territorial Matriarch x1
+route keystone/early 6 spawn 11000504 | the +21 log first hit 36 s; its patrol crosses the first gather, 25 forces: Spirit of Hunger x1
+route keystone/early 7 spawn 11000564,11000562,11000592 | reference first hit 42-44 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/early 8 spawn 11000566,11000558,11000553 | reference first hit 42-44 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/early 9 spawn 11000585,11000579,11000580 | the +21 log first hit 114-115 s, on the way to the next pull, 21 forces: Keen-Eyed Striker x3
+route keystone/early 10 spawn 11000619,11000618,11000611,11000608,11000613 | reference first hit 125-126 s, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/early 11 spawn 11000625,11000622,11000620,11000594 | reference first hit 132-133 s, 42 forces: Earthwhisper Tender x1, Spirit of Hunger x1, Thornclaw Gatherer x2 (Thornclaw Gatherer 11000594 on its patrol)
+route keystone/early 12 spawn 11000505,11000535,11000529,11000525,11000530 into 241812 keys 20 | reference first hit 203 s, 20 forces: Curious Yearling x2, Earthwhisper Tender x1, Territorial Matriarch x1, Thornclaw Gatherer x1; fought until 341 s, the boss is pulled at 246 s
+route keystone/early 13 spawn 11000551,11000567,11000557 into 241812 keys 4 | reference first hit 321-328 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1; joins the boss fight 75 s in
+lust route early/7 | first gather, at its stand
+kill 241812 4251.58 -5241.55 2514 | The Hoardmonger
+tip EVERYONE Before the fight, gather six offerings from the Berry Bushes, Salmon Pools and Barrels of Apples; the boss stays immune until then.
+tip EVERYONE Spoiled Supplies grows Rotten Mushrooms around the room. Step on them to destroy them before they burst as Putrid Burst, which can wipe the party.
+tip EVERYONE Step out of the Earthshatter Slam frontal and out of the ground left by Bonespike Slam.
+tip EVERYONE At 90%, 70% and 40% health the boss runs to a pile of supplies (Resourceful Measures) and empowers one of his abilities for the rest of the fight.
+tip DAMAGE Break the mushrooms yourself and spread out so no single Putrid Burst hits more than one player.
+tip HEALER Ravenous Bellow (Hearty Bellow once the meat pile empowers it) damages the whole party every 40 seconds or so; keep cooldowns for it and dispel the Toxic Spores poison from mushroom soakers.
+tip TANK Earthshatter Slam and Bonespiked land on the tank; hold the boss in place and use defensive cooldowns on them.
+
+# The 9 walk points of the snow valley: the Water Door tunnel, the Enduring Winter pulls and the arena.
+walk 4242.4 -5250.7 109.27 2514 | Hoardmonger arena
+walk 4241.7 -5284.2 109.93 2514 | Water Door tunnel south of the arena
+walk 4246.8 -5452.5 75.85 2514 | first valley after the tunnel
+walk 4297.6 -5627.8 73.31 2514 | bear gather
+walk 4410.9 -5557.9 94.64 2514 | Enduring Winter entry
+walk 4462.3 -5453.7 97.38 2514 | Enduring Winter middle
+walk 4503.0 -5367.7 84.43 2514 | Enduring Winter upper
+walk 4503.0 -5336.4 80.65 2514 | The Winter Squall and Avatar of Determination
+walk 4587.1 -5213.5 52.4 2514 | Sentinel of Winter arena
+# The valley and Enduring Winter trash pulls.
+pull 51 spawn 12195021,12195003,12195005,12195008,12195009,12195011,12195013,12195028,12195027,12195006,12195007,12195010,12195012,12195016,12195020,12195004,12195015,12195017,12195019,12195089,12195090 | reference pull 5: Curious Yearling x8, Earthwhisper Tender x3, Keen-Eyed Striker x2, Territorial Matriarch x3, Thornclaw Gatherer x5; 21 spawns, centre (4241, -5473), span 83 yd, link 40 yd
+pull 52 spawn 11000501,11000532,11000519,11000537,11000517 | reference pull 5: Curious Yearling x3, Territorial Matriarch x2;  5 spawns, centre (4161, -4998), span 13 yd, link 40 yd
+pull 61 spawn 12195022,12195023,12195024,12195031,12195034,12195035,12195032,12195033,12195041,12195042,12195043,12195039,12195040,12195047,12195049,12195048 | reference pull 6: Curious Yearling x6, Frostfang x5, Keen-Eyed Striker x1, Terra Rumbler x1, Territorial Matriarch x3; 16 spawns, centre (4301, -5620), span 98 yd, link 40 yd
+pull 62 spawn 12195053,12195055,12195054,12195050 | reference pull 6: Frostfang x1, Terra Rumbler x3;  4 spawns, centre (4421, -5577), span 62 yd, link 40 yd
+pull 71 spawn 12195067,12195066,12195068,12195069,12195064,12195062,12195063 | reference pull 7: Frostfang x3, Glacial Revenant x3, Terra Rumbler x1;  7 spawns, centre (4468, -5470), span 63 yd, link 40 yd
+pull 72 spawn 12195052,12195056,12195057,12195058 | reference pull 7: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1;  4 spawns, centre (4424, -5518), span 31 yd, link 40 yd
+pull 81 spawn 12195072,12195071,12195075,12195074,12195083,12195082,12195081,12195080,12195084,12195086,12195085,12195077,12195078 | reference pull 8: Avatar of Determination x1, Frigid Mauler x4, Frostfang x4, Glacial Revenant x2, Terra Rumbler x2; 13 spawns, centre (4510, -5373), span 102 yd, link 40 yd
+
+# route (Mythic Keystone) before kill 244100 (Sentinel of Winter): 334 forces
+route keystone 15 spawn 11000566 | reference first hit 326-326 s, 7 forces: Earthwhisper Tender x1
+route keystone 16 spawn 12195014,12195089,12195090,12195017,12195015,12195009,12195016,12195013,12195020,12195021,12195019,12195012,12195010,12195008,12195011 | reference first hit 520-530 s, 67 forces: Curious Yearling x4, Earthwhisper Tender x2, Keen-Eyed Striker x1, Territorial Matriarch x2, Thornclaw Gatherer x6
+route keystone 17 spawn 12195027,12195028 | reference first hit 574-574 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+route keystone 18 spawn 12195041,12195042,12195043,12195047,12195049,12195048 | reference first hit 651-653 s, 23 forces: Curious Yearling x2, Frostfang x3, Territorial Matriarch x1
+route keystone 19 spawn 12195050,12195051 | reference first hit 656-656 s, 10 forces: Frostfang x2
+route keystone 20 spawn 12195052,12195057,12195056,12195058,12195065,12195059,12195061,12195060,12195091,12195092 | reference first hit 660-680 s, 93 forces: Avatar of Determination x1, Frigid Mauler x4, Frostfang x3, Glacial Revenant x1, Terra Rumbler x1
+# The reference's second Bloodlust (679.7 s, after Sated ends) is on this Avatar of Determination pull; its third, at
+# 1436.4 s, is Nalorakk's pull plan.
+lust route 20 | Avatar of Determination: the reference Bloodlust at 679.7 s
+route keystone 21 spawn 12195071,12195072,12195077,12195078,12195085,12195086,12195084,12195087 | reference first hit 789-796 s, 120 forces: Avatar of Determination x1, Frigid Mauler x2, Frostfang x2, Glacial Revenant x1, Terra Rumbler x1, The Winter Squall x1
+# Route pull 22 (12195079..12195083: Frigid Mauler x2, Frostfang x3, 33 forces, 130M health at +24) is walked past: it stands
+# 95 yd off the way from route pull 21 to the Sentinel of Winter. The other route pulls give 768 forces, the key needs 729
+# The references that fight it leave route pulls 23 and 25 (40 forces) instead.
+pull 1100 of blood spawn 12195014,12195003,12195006,12195005,12195004,12195007,12195089,12195090,12195020,12195019,12195021,12195015,12195016,12195017,12195028,12195027 | route blood pulls 10-15
+stand chain 1100 tank | the tank stands at (4246, -5452) from 534 to 631 s
+pull 1160 of blood spawn 12195022,12195023,12195024,12195031,12195032,12195033,12195035,12195034,12195041,12195042,12195043,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195070,12195069 | route blood pulls 16-22
+stand chain 1160 tank | the tank walks east through the packs and stands at (4424, -5508) from 677 to 768 s
+pull 1230 of blood spawn 12195060,12195059,12195061,12195092,12195091,12195064,12195062,12195063 | route blood pulls 23 and 24
+stand chain 1230 tank | the tank stands at (4458, -5457) from 777 to 832 s
+pull 1250 of blood spawn 12195071,12195072,12195078,12195077,12195085,12195086,12195084,12195087 | route blood pulls 25-28
+stand chain 1250 tank | the tank stands at (4517, -5303) from 843 to 940 s
+# route blood before kill 244100 (Sentinel of Winter): 379 forces
+route keystone/blood 10 spawn 12195014 | reference first hit 513 s, 5 forces: Thornclaw Gatherer x1
+route keystone/blood 11 spawn 12195003,12195006,12195005,12195004,12195007 | reference first hit 515-518 s, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/blood 12 spawn 12195089,12195090 | reference first hit 534 s, 10 forces: Thornclaw Gatherer x2
+route keystone/blood 13 spawn 12195020,12195019,12195021 | reference first hit 535-536 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/blood 14 spawn 12195015,12195016,12195017 | reference first hit 538-539 s, 19 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/blood 15 spawn 12195028,12195027 | reference first hit 538-594 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+route keystone/blood 16 spawn 12195022,12195023,12195024 | reference first hit 644 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1 (the two Curious Yearlings are linked, not in the log)
+route keystone/blood 17 spawn 12195031,12195032,12195033,12195035,12195034 | reference first hit 651-653 s, 18 forces: Curious Yearling x2, Frostfang x2, Territorial Matriarch x1 (one Curious Yearling is linked)
+route keystone/blood 18 spawn 12195041,12195042,12195043 | reference first hit 654 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1 (the two Curious Yearlings are linked)
+route keystone/blood 19 spawn 12195049,12195047,12195048 | reference first hit 662 s, 15 forces: Frostfang x3
+route keystone/blood 20 spawn 12195051,12195050 | reference first hit 671 s, 10 forces: Frostfang x2
+route keystone/blood 21 spawn 12195052,12195057,12195058,12195056 | reference first hit 676-679 s, 32 forces: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1
+route keystone/blood 22 spawn 12195070,12195069 | reference first hit 698-702 s, 14 forces: Glacial Revenant x2 (a patrol)
+route keystone/blood 23 spawn 12195060,12195059,12195061,12195092,12195091 | reference first hit 771-776 s, 33 forces: Frigid Mauler x2, Frostfang x3
+route keystone/blood 24 spawn 12195064,12195062,12195063 | reference first hit 777-778 s, 15 forces: Frostfang x3
+route keystone/blood 25 spawn 12195071,12195072 | reference first hit 834 s, 18 forces: Frigid Mauler x2
+route keystone/blood 26 spawn 12195078,12195077 | reference first hit 837-838 s, 10 forces: Frostfang x2
+route keystone/blood 27 spawn 12195085,12195086,12195084 | reference first hit 844-845 s, 42 forces: Avatar of Determination x1, Glacial Revenant x1, Terra Rumbler x1
+route keystone/blood 28 spawn 12195087 | reference first hit 848 s, 50 forces: The Winter Squall x1
+route keystone/blood 29 spawn 12195083,12195081,12195079,12195082,12195080 into 244100 keys 20 | reference first hit 950-952 s, 33 forces: Frigid Mauler x2, Frostfang x3; fought until 1058 s, the boss is pulled at 985 s
+lust route blood/21 | the reference Heroism at 685 s
+pull 2120 of wide spawn 12195089,12195090,12195014,12195003,12195006,12195005,12195004,12195007,12195015,12195016,12195017,12195028,12195027,12195020,12195019,12195021 | route wide pulls 12-17
+stand chain 2120 tank | the reference stands at (4237, -5475)
+pull 2170 of wide spawn 12195031,12195032,12195033,12195035,12195034,12195041,12195042,12195043,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195065,12195060,12195059,12195061,12195092,12195091,12195070,12195069 | route wide pulls 18-25
+stand chain 2170 tank | the snow field as one gather
+pull 2250 of wide spawn 12195071,12195072,12195078,12195077,12195085,12195086,12195084,12195087 | route wide pulls 26-29
+stand chain 2250 tank | the ridge as one gather: the reference stands at (4514, -5305)
+# route wide before kill 244100 (Sentinel of Winter): 384 forces
+route keystone/wide 12 spawn 12195089,12195090 | reference first hit 512 s, 10 forces: Thornclaw Gatherer x2
+route keystone/wide 13 spawn 12195014 | reference first hit 515 s, 5 forces: Thornclaw Gatherer x1
+route keystone/wide 14 spawn 12195003,12195006,12195005,12195004,12195007 | not in the reference; beside the way, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/wide 15 spawn 12195015,12195016,12195017 | reference first hit 518 s, 19 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/wide 16 spawn 12195028,12195027 | reference first hit 528 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+route keystone/wide 17 spawn 12195020,12195019,12195021 | reference first hit 534 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/wide 18 spawn 12195031,12195032,12195033,12195035,12195034 | reference first hit 615 s, 18 forces: Curious Yearling x2, Frostfang x2, Territorial Matriarch x1
+route keystone/wide 19 spawn 12195041,12195042,12195043 | reference first hit 620 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
+route keystone/wide 20 spawn 12195049,12195047,12195048 | reference first hit 627 s, 15 forces: Frostfang x3
+route keystone/wide 21 spawn 12195051,12195050 | reference first hit 633 s, 10 forces: Frostfang x2
+route keystone/wide 22 spawn 12195052,12195057,12195058,12195056 | reference first hit 640 s, 32 forces: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1
+route keystone/wide 23 spawn 12195065 | reference first hit 667 s; its patrol crosses the snow field, 28 forces: Avatar of Determination x1
+route keystone/wide 24 spawn 12195060,12195059,12195061,12195092,12195091 | reference first hit 668 s, 33 forces: Frigid Mauler x2, Frostfang x3
+route keystone/wide 25 spawn 12195070,12195069 | patrols the way to the ridge; the reference passes it under Shroud of Concealment, 14 forces: Glacial Revenant x2
+route keystone/wide 26 spawn 12195071,12195072 | reference first hit 781 s, 18 forces: Frigid Mauler x2
+route keystone/wide 27 spawn 12195078,12195077 | reference first hit 788 s, 10 forces: Frostfang x2
+route keystone/wide 28 spawn 12195085,12195086,12195084 | reference first hit 789 s, 42 forces: Avatar of Determination x1, Glacial Revenant x1, Terra Rumbler x1
+route keystone/wide 29 spawn 12195087 | reference first hit 794 s, 50 forces: The Winter Squall x1
+route keystone/wide 30 spawn 12195083,12195081,12195079,12195082,12195080 into 244100 keys 20 | reference first hit 865 s, 33 forces: Frigid Mauler x2, Frostfang x3
+lust route wide/23 | the snow field: the reference's second Heroism
+
+pull 3140 of early spawn 12195014,12195003,12195006,12195005,12195004,12195007,12195089,12195090,12195020,12195019,12195021,12195015,12195016,12195017,12195028,12195027 | route early pulls 14-19
+stand chain 3140 tank | route blood's stand
+pull 3200 of early spawn 12195031,12195032,12195033,12195035,12195034,12195041,12195042,12195043,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195070,12195069 | route early pulls 20-25
+stand chain 3200 tank | the snow field as one gather
+pull 3270 of early spawn 12195071,12195072,12195078,12195077,12195085,12195086,12195084,12195087 | route early pulls 27-30
+stand chain 3270 tank | the ridge as one gather
+# route early before kill 244100 (Sentinel of Winter): 323 forces
+route keystone/early 14 spawn 12195014 | reference first hit 513 s, 5 forces: Thornclaw Gatherer x1
+route keystone/early 15 spawn 12195003,12195006,12195005,12195004,12195007 | reference first hit 515-518 s, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/early 16 spawn 12195089,12195090 | reference first hit 534 s, 10 forces: Thornclaw Gatherer x2
+route keystone/early 17 spawn 12195020,12195019,12195021 | reference first hit 535-536 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/early 18 spawn 12195015,12195016,12195017 | reference first hit 538-539 s, 19 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/early 19 spawn 12195028,12195027 | reference first hit 538-594 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+route keystone/early 20 spawn 12195031,12195032,12195033,12195035,12195034 | reference first hit 651-653 s, 18 forces: Curious Yearling x2, Frostfang x2, Territorial Matriarch x1 (one Curious Yearling is linked)
+route keystone/early 21 spawn 12195041,12195042,12195043 | reference first hit 654 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1 (the two Curious Yearlings are linked)
+route keystone/early 22 spawn 12195049,12195047,12195048 | reference first hit 662 s, 15 forces: Frostfang x3
+route keystone/early 23 spawn 12195051,12195050 | reference first hit 671 s, 10 forces: Frostfang x2
+route keystone/early 24 spawn 12195052,12195057,12195058,12195056 | reference first hit 676-679 s, 32 forces: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1
+route keystone/early 25 spawn 12195070,12195069 | reference first hit 698-702 s, 14 forces: Glacial Revenant x2 (a patrol)
+route keystone/early 26 spawn 12195060,12195059,12195061,12195092,12195091 | reference first hit 771-776 s, 33 forces: Frigid Mauler x2, Frostfang x3
+route keystone/early 27 spawn 12195071,12195072 | reference first hit 834 s, 18 forces: Frigid Mauler x2
+route keystone/early 28 spawn 12195078,12195077 | reference first hit 837-838 s, 10 forces: Frostfang x2
+route keystone/early 29 spawn 12195085,12195086,12195084 | reference first hit 844-845 s, 42 forces: Avatar of Determination x1, Glacial Revenant x1, Terra Rumbler x1
+route keystone/early 30 spawn 12195087 | reference first hit 848 s, 50 forces: The Winter Squall x1
+lust route early/24 | the snow field: the reference Heroism at 685 s
+kill 244100 4587.81 -5210.61 2514 | Sentinel of Winter
+tip EVERYONE Raging Squall lands where each player stands when the 3 second cast begins, and leaves a wandering tornado there. Stack up before the cast, then walk out of the spot together.
+tip EVERYONE Shattering Frostspike lands 15 yards to the left and the right of the boss and leaves a Fractured Shivercore at each point. A dead Shivercore leaves a Snowdrift, and a Rimeshatter circle within 10 yards of it.
+tip EVERYONE One player stands in each Rimeshatter circle when it ends after 6 seconds; an empty one becomes Rime Detonation, which damages and roots the whole party.
+tip EVERYONE Stand within 10 yards of the boss during Frozen Tempest; a Snowdrift there holds you in place against the wind. Stay out of the blizzard at the arena's edge.
+tip DAMAGE Kill the Fractured Shivercores quickly and interrupt their Winter's Shroud casts: each core casts again as soon as the last cast ends.
+tip HEALER Glacial Torment is a damage-over-time that the group should dispel; heal the players you cannot dispel. Frozen Tempest hits everyone each second for 8 seconds; keep a cooldown for it.
+
+# The snow Ethereal Pyre (gameobject 616428, gossip menu 40088 option 0) returns the party to the hub.
+use gameobject 616428 gossip 40088 0 from 4583.8 -5181.0 52.2 to 4486.4 -4911.8 13.4 radius 6 | snow Ethereal Pyre, meditate to HubArrival
+
+# The 9 walk points of the Heart of Rage: the Cave Door, the stairs, the totemcaller packs, the Vine Door.
+walk 4527.7 -4905.7 13.67 2513 | Cave Door
+walk 4574.7 -4898.7 -7.28 2513 | Heart of Rage entry
+walk 4621.5 -4894.0 -22.0 2513 | stairs foot
+walk 4721.0 -4885.3 -26.5 2513 | totemcaller, warbringer and beasttamer pack
+walk 4833.5 -4857.5 -54.3 2513 | past the causeway pack, out of its notice
+walk 4910.2 -4863.9 -50.41 2513 | grizzled warbringers and mystic
+walk 4954.7 -4853.3 -23.92 2513 | Vine Door
+walk 4986.0 -4845.5 -23.33 2513 | Loa Speaker Nanea
+walk 5016.0 -4846.0 -23.33 2513 | Nalorakk arena
+# The Heart of Rage trash pulls: the spawns one pull gathers (bot_dungeon_pull_chain; chain id = reference pull x 10 + rank).
+pull 111 spawn 11000468,11000493,11000452 | Mythic Dungeon Tools g67: Ruthless Totemcaller x1, Stormbound Mystic x2; centre (4619, -4894)
+pull 112 spawn 11000483 | g68: Grizzled Warbringer x1 (rider 245148) at (4671, -4889)
+pull 113 spawn 11000645,11000643,11000644,11000642 | g69: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2; centre (4740, -4881)
+pull 114 spawn 11000460,12197000,12197001,12197002,12197003 | g70: Stormbound Mystic x1, Bonded Beasttamer x2, Loyal Saberfang x2; centre (4814, -4869)
+pull 115 spawn 11000470,12197004,12197005,12197006,12197007 | g71: Stormbound Mystic x1, Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2; centre (4855, -4864)
+pull 116 spawn 11000481,11000482,11000486 | g72: Stormbound Mystic x1, Grizzled Warbringer x2; centre (4900, -4860)
+
+# route (Mythic Keystone) before kill 246404 (Nalorakk): 214 forces
+route keystone 23 spawn 11000468,11000452,11000493 | g67, 19 forces: Ruthless Totemcaller x1, Stormbound Mystic x2
+route keystone 24 spawn 11000483 | g68 alone (references: first hit 1175 s at +24, 1321 s at +25), 25 forces: Grizzled Warbringer x1
+route keystone 25 spawn 11000645,11000643,11000644,11000642 | g69 (engaged in 19 of 24 runs), 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+route keystone 26 spawn 11000460,12197000,12197001,12197002,12197003 | g70, across the causeway (pulled before g71 in the 19 references from +2 to +20; +21 to +25 fight it after Nanea, the +24 party passing it under Shroud of Concealment), 29 forces: Stormbound Mystic x1, Bonded Beasttamer x2, Loyal Saberfang x2
+route keystone 27 spawn 11000470,12197004,12197005,12197006,12197007,11000481,11000482,11000486 | g71 and g72 in one pull (both references), 85 forces: Stormbound Mystic x2, Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Grizzled Warbringer x2
+route keystone 28 spawn 12190001 | 35 forces: Loa Speaker Nanea x1
+pull 1300 of blood spawn 11000483,11000645,11000642,11000643,11000644 | route blood pulls 30 and 31
+stand chain 1300 tank | the tank stands at (4739, -4876) from 1281 to 1342 s
+pull 1320 of blood spawn 12197004,12197007,11000470,12197006,12197005,11000482,11000486,11000481 | route blood pulls 32 and 33
+stand chain 1320 tank | the tank stands at (4868, -4858) from 1352 to 1430 s
+# route blood before kill 246404 (Nalorakk): 195 forces; route total 730 of 729
+route keystone/blood 30 spawn 11000483 | reference first hit 1277 s, 25 forces: Grizzled Warbringer x1
+route keystone/blood 31 spawn 11000645,11000642,11000643,11000644 | reference first hit 1281 s, 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+route keystone/blood 32 spawn 12197004,12197007,11000470,12197006,12197005 | reference first hit 1352 s, 28 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Stormbound Mystic x1
+route keystone/blood 33 spawn 11000482,11000486,11000481 | reference first hit 1357-1403 s, 57 forces: Grizzled Warbringer x2, Stormbound Mystic x1
+route keystone/blood 34 spawn 12190001 | reference first hit 1436 s, 35 forces: Loa Speaker Nanea x1
+route keystone/blood 35 spawn 11000460,12197003,12197001,12197000,12197002 into 246404 keys 20 | reference first hit 1567-1571 s, 29 forces: Bonded Beasttamer x2, Loyal Saberfang x2, Stormbound Mystic x1; fought until 1699 s, the boss is pulled at 1587 s
+lust route blood/32 | the reference Heroism at 1366 s
+# Route blood passes two packs on its way to Nalorakk. The first way needs no ability, or a member holding a Stormbound
+# Mystic. The second has only Shroud of Concealment (114018): a party without a Rogue pulls the pack. The concealing
+# Rogue turns that pack to the south-west with Distract (1725); the way leads down the middle of the stairs, whose north
+# corner has no navmesh, along the causeway's north edge and jumps the gap in its navmesh.
+passage keystone/blood 1 before 30 spawn 11000468,11000452,11000493 way 4590 -4906 -16.4 way 4602 -4912.3 -17.5 jump 4610 -4915 -19.1 way 4620 -4918 -20.3 way 4632 -4917 -22.3 way 4643 -4914 -24.4 by walk by hold 11000493 | past the two Stormbound Mystics and the Ruthless Totemcaller below the stairs, over the barrier on the south side; never fought
+passage keystone/blood 2 before 32 spawn 11000460,12197000,12197001,12197002,12197003 way 4780 -4868 -42 way 4798 -4868.5 -55.9 way 4800 -4864.3 -55.9 way 4811.5 -4855.5 -55.7 jump 4818.8 -4860.9 -55.4 way 4833.5 -4857.5 -54.3 by conceal 114018 turn 1725 at 4811 -4871 -55.7 | through the causeway pack that is carried into Nalorakk later; one Shroud of Concealment
+pull 2300 of wide spawn 11000483,11000645,11000642,11000643,11000644 | route wide pulls 31-32
+stand chain 2300 tank | both packs stand on the only way
+pull 2320 of wide spawn 12197004,12197007,11000470,12197006,12197005,11000482,11000486,11000481 | route wide pulls 33-34
+stand chain 2320 tank | both packs as one gather: the reference stands at (4870, -4858)
+# route wide before kill 246404 (Nalorakk): 195 forces; route total 752 of 729
+route keystone/wide 31 spawn 11000483 | the reference leads it away and drops it with Shadowmeld, 25 forces: Grizzled Warbringer x1
+route keystone/wide 32 spawn 11000645,11000642,11000643,11000644 | the reference passes it with pack 35 under one Shroud of Concealment, at 10 yd a second, 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+route keystone/wide 33 spawn 12197004,12197007,11000470,12197006,12197005 | reference first hit 1144 s, 28 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Stormbound Mystic x1
+route keystone/wide 34 spawn 11000482,11000486,11000481 | reference first hit 1150 s, 57 forces: Grizzled Warbringer x2, Stormbound Mystic x1
+route keystone/wide 35 spawn 12190001 | reference first hit 1220 s, 35 forces: Loa Speaker Nanea x1
+route keystone/wide 36 spawn 11000460,12197003,12197001,12197000,12197002 into 246404 keys 20 | reference first hit 1331 s, 29 forces: Bonded Beasttamer x2, Loyal Saberfang x2, Stormbound Mystic x1
+lust route wide/35 | the third Heroism on Loa Speaker Nanea
+
+# The causeway passage ends 19.5 yd from both pack 35, which stays asleep for Nalorakk, and the next pull.
+passage keystone/wide 1 before 31 spawn 11000468,11000452,11000493 way 4590 -4906 -16.4 way 4602 -4912.3 -17.5 jump 4610 -4915 -19.1 way 4620 -4918 -20.3 way 4632 -4917 -22.3 way 4643 -4914 -24.4 by walk by hold 11000493 | past the two Stormbound Mystics and the Ruthless Totemcaller below the stairs, over the barrier on the south side; never fought
+passage keystone/wide 2 before 33 spawn 11000460,12197000,12197001,12197002,12197003 way 4780 -4868 -42 way 4798 -4868.5 -55.9 way 4800 -4864.3 -55.9 way 4811.5 -4855.5 -55.7 jump 4818.8 -4860.9 -55.4 way 4833.5 -4857.5 -54.3 by conceal 114018 turn 1725 at 4811 -4871 -55.7 | through the causeway pack that is carried into Nalorakk later; one Shroud of Concealment
+
+pull 3310 of early spawn 11000483,11000645,11000642,11000643,11000644 | route early pulls 31-32
+stand chain 3310 tank | both packs stand on the only way
+pull 3330 of early spawn 12197004,12197007,11000470,12197006,12197005,11000482,11000486,11000481 | route early pulls 33-34
+stand chain 3330 tank | both packs as one gather
+# route early before kill 246404 (Nalorakk): 195 forces; route total 734 of 729
+route keystone/early 31 spawn 11000483 | reference first hit 1277 s, 25 forces: Grizzled Warbringer x1
+route keystone/early 32 spawn 11000645,11000642,11000643,11000644 | reference first hit 1281 s, 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+route keystone/early 33 spawn 12197004,12197007,11000470,12197006,12197005 | reference first hit 1352 s, 28 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Stormbound Mystic x1
+route keystone/early 34 spawn 11000482,11000486,11000481 | reference first hit 1357-1403 s, 57 forces: Grizzled Warbringer x2, Stormbound Mystic x1
+route keystone/early 35 spawn 12190001 | reference first hit 1436 s, 35 forces: Loa Speaker Nanea x1
+route keystone/early 36 spawn 11000460,12197003,12197001,12197000,12197002 into 246404 keys 20 | reference first hit 1567-1571 s, 29 forces: Bonded Beasttamer x2, Loyal Saberfang x2, Stormbound Mystic x1; fought until 1699 s, the boss is pulled at 1587 s
+lust route early/33 | the third Heroism
+passage keystone/early 1 before 31 spawn 11000468,11000452,11000493 way 4590 -4906 -16.4 way 4602 -4912.3 -17.5 jump 4610 -4915 -19.1 way 4620 -4918 -20.3 way 4632 -4917 -22.3 way 4643 -4914 -24.4 by walk by hold 11000493 | past the two Stormbound Mystics and the Ruthless Totemcaller below the stairs, over the barrier on the south side; never fought
+passage keystone/early 2 before 33 spawn 11000460,12197000,12197001,12197002,12197003 way 4780 -4868 -42 way 4798 -4868.5 -55.9 way 4800 -4864.3 -55.9 way 4811.5 -4855.5 -55.7 jump 4818.8 -4860.9 -55.4 way 4833.5 -4857.5 -54.3 by conceal 114018 turn 1725 at 4811 -4871 -55.7 | through the causeway pack that is carried into Nalorakk later; one Shroud of Concealment
+kill 246404 4998.93 -4852.36 2513 | Nalorakk
+tip EVERYONE Echoing Maul marks three players for 4 seconds; when a mark ends an Echo of Nalorakk appears where the marked player stands and strikes everyone within 8 yards. Carry the mark away from allies and drop it beside the earlier Echoes.
+tip EVERYONE Stay out of the Echoes' reach: each standing Echo strikes around itself at every later Echoing Maul, and touching one brings Spectral Slash.
+tip EVERYONE During Fury of the War God the Echoes charge Zul'jarra one at a time; stand in each one's path so it strikes you and not her. An Echo charges at two Furies, then vanishes.
+tip HEALER Overwhelming Onslaught hits the whole party three times and follows Echoing Maul, which hits the three marked players hard, within seconds; heal the marked players up before it and spend healing cooldowns on the Onslaught.
+tip TANK On Mythic, Overwhelming Onslaught and Forceful Slam follow Echoing Maul; stand behind the shield Zul'jarra raises and use a defensive cooldown on the slam.
+
+# The Hoardmonger's encounter policy. Spoiled Supplies throws a Rotten Mushroom (spell 1234740, areatrigger 37715, 2 yd, 12 s)
+# on each of its six ticks, two with Overflowing Supplies; one nobody touches bursts as Putrid Burst on the whole party. The
+# Mythic+ logs show every mushroom touched (6 or 12 Toxic Spores applications a channel) and no Putrid Burst in 19 pulls.
+encounter 3207 | The Hoardmonger
+  boss 241812 | The Hoardmonger
+  soak 241812 1234740 radius 2 soakers 1 prefer_low 1234846 areatrigger | Rotten Mushroom: one member touches each mushroom before it bursts (Putrid Burst)
+  tanks each_boss | the party tank holds The Hoardmonger
+  tank_at 241812 4251.5 -5245.5 from 100 to 90 | the Bone Pile is the nearest pile at 90 percent; in reach of the middle
+  tank_at 241812 4252.5 -5238 from 90 to 70 | the Meat Pile is the nearest unused pile at 70 percent, so the Mushroom Pile is the last; in reach of the middle
+  raid_cooldown 1234681 from 0 to 10000 | Ravenous Bellow: a 3 s cast, the hit on the whole party and 10 s of bleed; the +24 reference answers the second one with Rallying Cry and Healing Tide Totem
+  raid_cooldown 1235125 from 0 to 10000 | Hearty Bellow: the Meat Pile's bellow, the same hit and bleed; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
+end
+
+# Sentinel of Winter's encounter policy, from the Mythic+ logs. The party tank keeps the boss; the Shivercores are the
+# damage dealers' first targets while they live.
+encounter 3208 | Sentinel of Winter
+  boss 244100 | Sentinel of Winter
+  priority 244759 | Fractured Shivercore
+  soak 244100 1263585 radius 5 soakers 1 areatrigger | Rimeshatter: one member stands in the circle when it ends, else Rime Detonation hits and roots the party
+  soak 244100 1235656 radius 10 soakers 5 at_caster | Frozen Tempest: the party walks into the eye round the boss during the 4 s cast
+  soak 244100 1235656 radius 10 soakers 5 areatrigger | Frozen Tempest: the party stands in the eye for the 8 s of the storm
+  hazard 1235623 cast_spots 1235635 | Raging Squall: an impact where each member stood when the cast began
+  arena 4582 -5210 radius 29 | the floor inside the blizzard's edge (Blizzard's Wrath 1236289 past it)
+  tanks each_boss | the party tank holds the Sentinel
+  tank_at 244100 4606 -5189 from 100 to 0 before 1235623 lead 13000 | Raging Squall on the east floor: its impacts and Snowdrifts stay off the north wall
+  tank_at 244100 4576 -5234 from 100 to 0 before 1235623 lead 13000 | Raging Squall on the south floor while the last cast's tornadoes stand on the east floor
+  tank_at 244100 4566 -5182.5 from 100 to 0 before 1235783 lead 13000 | Shattering Frostspike to the north wall: one Shivercore lands beside the boss, the other 15 yd south
+  tank_at 244100 4580 -5182.3 from 100 to 0 before 1235783 lead 3500 | ... and east along the wall, so the Sentinel faces along it whichever floor it came from
+  tank_at 244100 4572 -5196.5 from 100 to 0 | between the two Shivercores, off the wall, through Rimeshatter and Frozen Tempest
+  raid_cooldown 1235656 from 0 to 8000 | Frozen Tempest: nine hits on the whole party in the 8 s after the 4 s cast
+end
+
+# Nalorakk's encounter policy. Mythic and Mythic Keystone: Overwhelming Onslaught sends Zul'jarra behind the tank, where she
+# raises Defensive Stance; the whole party stands behind her (on the side away from Nalorakk) for the 7 s cast and its three
+# hits, the tank closest on the line so Nalorakk stops short of her. Forceful Slam then lands where she stands: the tank
+# soaks it, or she screams (Demoralizing Scream).
+encounter 3209 | Nalorakk
+  boss 246404 | Nalorakk
+  tanks each_boss | the party tank holds Nalorakk and soaks Forceful Slam
+  cover 246409 from 246404 during 1297792 stand -1.5 tank -1.5 arc 35deg | Overwhelming Onslaught: stand on Zul'jarra, inside her Defensive Stance and in melee reach of Nalorakk
+  raid_cooldown 1297792 from 0 to 4000 | Overwhelming Onslaught: three hits on the whole party, 1, 2 and 3 s after the 7 s cast completes; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
+  raid_cooldown 1242860 from 0 to 1000 | Echoing Maul: one heavy hit on each of the three marked members as the 4 s cast ends; the Onslaught 8 s after its start meets the party they leave behind
+  tank_soak 246404 1297797 | Forceful Slam lands on Zul'jarra: the tank stands in it
+  tank_at 246404 5006.5 -4835 from 100 to 78 | the party pulls Nalorakk to the north-east edge and leaves the first Echoes along the wall behind him
+  tank_at 246404 4996.5 -4843 from 78 to 62 | a third of the way back to the middle, away from the Echoes that stand
+  tank_at 246404 4991.5 -4849.5 from 62 to 45 | beside the middle
+  tank_at 246404 4985.5 -4854 from 45 to 25 | the middle, the Echoes behind him
+  tank_at 246404 4980.5 -4857 from 25 to 0 | past the middle, away from the Echoes along the first wall
+  arena 4992 -4850 radius 45 | Nalorakk's floor: the tank holds the boss with this centre behind it while Zul'jarra's cover is due, so her leap, the slams and the party's slots stay on the floor
+end

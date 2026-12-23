@@ -1,0 +1,13 @@
+dir   : /tmp/qu/g/
+  encounter 3207 The Hoardmonger (map 2825, /tmp/qu/g/den-of-nalorakk.guide): 1 boss; 1 soak, 0 walk_out, 2 raid_cooldown, 0 tactic, tanks each_boss, 2 tank_at
+  encounter 3208 Sentinel of Winter (map 2825, /tmp/qu/g/den-of-nalorakk.guide): 1 boss, 1 priority; 3 soak, 0 walk_out, 1 raid_cooldown, 0 tactic, arena, tanks each_boss, 5 tank_at, 1 hazard
+  encounter 3209 Nalorakk (map 2825, /tmp/qu/g/den-of-nalorakk.guide): 1 boss; 0 soak, 0 walk_out, 2 raid_cooldown, 0 tactic, arena, tanks each_boss, 1 tank_soak, 1 cover, 5 tank_at
+  encounter 3470 Nek'zali the Soulcoiler (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 1 boss, 2 priority, 1 spread; 1 soak, 1 walk_out, 3 raid_cooldown, 5 tactic, arena, no_go, stand, carried, tank_swap, shield
+  encounter 3445 Entombed Sentinels (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 2 boss, 1 priority; 0 soak, 1 walk_out, 0 raid_cooldown, 0 tactic
+  encounter 3497 The Lost Explorers (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 3 boss; 0 soak, 0 walk_out, 1 raid_cooldown, 0 tactic, arena
+  encounter 3455 Vashnik the Malignant (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 1 boss, 3 priority; 0 soak, 0 walk_out, 1 raid_cooldown, 0 tactic
+  encounter 3420 Sszorak (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 1 boss; 0 soak, 3 walk_out, 1 raid_cooldown, 0 tactic, tank_swap
+  encounter 3421 The Twin Fangs (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 2 boss, 1 priority; 1 soak, 0 walk_out, 1 raid_cooldown, 0 tactic, tank_swap, tanks each_boss, 1 tank_soak, 1 still_home, stand between, 3 hazard, 70 swim
+  encounter 3429 The Coiled Altar (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 2 boss, 1 intercept; 0 soak, 0 walk_out, 0 raid_cooldown, 0 tactic
+  encounter 3492 Ula'tek (map 3004, /tmp/qu/g/the-venomous-abyss.guide): 2 boss; 1 soak, 0 walk_out, 0 raid_cooldown, 0 tactic
+wrote /tmp/qu/o/g.enc.sql (11 guide(s) or encounter(s))

@@ -235,8 +235,15 @@ public:
     /// health they have, the next ones after the tank's walk to them and the draw, the members' pools as they are now.
     /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not);
     /// \a partySpikes: whether two creatures whose casts strike every member would meet, which no projection passes.
+    /// \a either: the party fights \a next either way, beside the fight or after it (the route's next pull): it is taken too when it adds next to
+    /// nothing to the chances of both fights on their own (`BotGatherProjection::TakesTogether`). Gets those chances.
+    struct EitherWay
+    {
+        double Chance = -1.0;       // of a death in the one fight (-1: none was projected)
+        double Added = -1.0;        // of it, what the one fight adds (-1: the limit passed it, or no fight of its own was projected)
+    };
     static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
-        std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr);
+        std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr, EitherWay* either = nullptr);
     /// How many of the creatures \a tank's party is \a fighting are still alive when it has walked to \a next.
     static std::size_t LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
         Creature const* next);

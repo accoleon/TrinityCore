@@ -1,0 +1,2 @@
+$ tools/tidy/tidy gate --base 01f81c805f2 --tip 86fe0b66f81
+tidy: 30 of 30 TU(s) compared in 481 s: 0 new, 19 existing, 0 suppressed

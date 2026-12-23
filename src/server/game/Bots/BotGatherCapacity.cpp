@@ -1011,6 +1011,17 @@ namespace
         return ProjectWithPatrols(drawn, tank, run, members, targets, all, stand, key, otherPerTank, seedPerHealth, d1, lust, joined, true);
     }
 
+    /// The chances of a death added up over the fight of \a targets on their own: \a fights, they fight already, in reach and with the members at the
+    /// health they have; else one pack, drawn to the tank, that finds the members at their full health.
+    double DeathsAlone(Model fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust, bool fights)
+    {
+        fit.DrawSec = fights ? 0.0 : STACK_SEC;
+        for (Target& target : targets)
+            target.ArriveSec = 0.0;
+        FightProj const proj = ProjectFight(fit, tank, members, std::move(targets), d1, lust, fights);
+        return DeathsOf(proj.Killed ? proj.Chance : 1.0);
+    }
+
     /// The creature \a attacker's damage counts for: itself, a summon its summoner; null for a player's.
     Creature const* SourceOf(Unit const* attacker)
     {
@@ -1103,7 +1114,7 @@ double BotGatherCapacity::PullCost(BotInstanceController& controller, Player* ta
 }
 
 bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
-    std::vector<Creature*> const& fighting, std::vector<Creature*> const& next, double& killSec, Position const* place, double* survSec, bool* partySpikes)
+    std::vector<Creature*> const& fighting, std::vector<Creature*> const& next, double& killSec, Position const* place, double* survSec, bool* partySpikes, EitherWay* either)
 {
     Party& party = controller.GatherCapacity().Parties[run.Group];
     SeedModel(party.Fit, tank, run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2);
@@ -1130,7 +1141,20 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     }
     // The haste is not counted: the gather's own choice decides about it.
     std::vector<PatrolJoin> joined;
-    FightProj const proj = ProjectBeside(drawn, tank, run, members, fighting, targets, next, &*at, key, SEED_OTHER_PER_TANK, 0.0, d1, false, joined);
+    std::vector<Target> const brought(targets);
+    FightProj proj = ProjectBeside(drawn, tank, run, members, fighting, targets, next, &*at, key, SEED_OTHER_PER_TANK, 0.0, d1, false, joined);
+    if (either)
+    {
+        either->Chance = proj.Chance;
+        if (!fighting.empty() && proj.Killed && proj.Min >= 0.0 && !proj.PartySpikes)
+        {
+            double const apart = DeathsAlone(party.Fit, tank, members, { targets.begin() + std::ptrdiff_t(brought.size()), targets.end() }, d1, false, true)
+                + DeathsAlone(party.Fit, tank, members, brought, d1, false, false);
+            either->Added = AddedChance(DeathsOf(proj.Chance), apart);
+            if (TakesTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, drawn.MaxChance * drawn.Scale, drawn.Scale))
+                proj.Min = -1.0;
+        }
+    }
     killSec = proj.KillSec;
     if (survSec)
         *survSec = proj.Min;

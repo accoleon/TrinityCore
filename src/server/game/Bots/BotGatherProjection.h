@@ -66,6 +66,10 @@ namespace BotGatherProjection
     constexpr double MAX_DEATH_CHANCE = 0.25;
     // A pull brought to a fight has less to gain: it saves the last creatures' seconds, which a wipe costs several times over.
     constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.20;
+    // Packs of the route are fought either way. Together they are taken past the limit of one fight while together they add no more than this to
+    // the chances of each on its own, and the chance of the whole stays under BESIDE_WHOLE_CHANCE (`TakesTogether`).
+    constexpr double BESIDE_ADDED_CHANCE = 0.05;
+    constexpr double BESIDE_WHOLE_CHANCE = 0.35;
     // The share of the stand's loss the tank takes from the creatures it draws until the stand: they run after it, and its
     // Stagger pays out later.
     constexpr double DRAW_TANK_SHARE = 0.35;
@@ -217,12 +221,23 @@ namespace BotGatherProjection
     /// the haste and the cooldowns on top of the curve.
     inline double OverCurve(BurstPlan const& plan, double hasted, double running) { return (1.0 + LUST_BONUS * hasted) * plan.Over(running); }
 
-    /// Whether \a target is struck before \a other: a creature whose spike alone takes \a lethal health (a member's whole pool)
+    // A pack's creature that deals this share of a member's maximum health a second to the members beside the tank costs the party more than any
+    // other of its fight: the damage dealers strike it first (`BotPriorityEnemy::Cost`).
+    constexpr double DRAIN_FIRST_SHARE = 0.25;
+
+    /// Whether \a target is struck until it is dead before the rest: its spike alone takes \a lethal health (a member's whole pool), or it
+    /// deals DRAIN_FIRST_SHARE of that a second.
+    inline bool StruckFirst(Target const& target, double lethal)
+    {
+        return lethal > 0.0 && (target.Spike >= lethal || (!target.Boss && target.Other >= DRAIN_FIRST_SHARE * lethal));
+    }
+
+    /// Whether \a target is struck before \a other: a creature that is `StruckFirst` at \a lethal health
     /// first, then, while \a casters (more cast than the party can answer), one with interruptible casts, then the one with
     /// the most health.
     inline bool StruckBefore(Target const& target, Target const& other, double lethal, bool casters = false)
     {
-        bool const a = lethal > 0.0 && target.Spike >= lethal, b = lethal > 0.0 && other.Spike >= lethal;
+        bool const a = StruckFirst(target, lethal), b = StruckFirst(other, lethal);
         if (a != b)
             return a;
         if (casters && target.Casts.empty() != other.Casts.empty())
@@ -336,7 +351,7 @@ namespace BotGatherProjection
     /// Walks \a fight. Each step \a members(second, creatures,
     /// how many are in the fight, how many of them in the party's reach, the damage over the one creature's, the casts) is asked while a
     /// creature is in the fight, then `DrawPace` falls evenly on the drawn ones and the party's damage on those in reach: FOCUS_SHARE on the one `StruckBefore` names
-    /// (one whose spike takes \a lethal health is held until it is dead, as the damage dealers do),
+    /// (one that is `StruckFirst` at \a lethal health is held until it is dead, as the damage dealers do),
     /// the rest spread evenly, each creature's `Shield` first. The fight is not killed while a creature has yet to arrive, and it is once only a `Target::Stays` is left.
     /// A living creature's `Summon`s join \a targets as they come. One that dies gives its `Target::Enrages` to the others in the fight, and the
     /// party's removers take them off as `BotEnrageRules::Assign` says.
@@ -357,7 +372,7 @@ namespace BotGatherProjection
                     r.Stacks = std::max(r.Stacks, GiveEnrages(targets, i, t));
         };
         double perCreature = 0.0;   // the damage a second each creature in reach took last
-        std::size_t held = std::numeric_limits<std::size_t>::max();     // the target whose spike takes a whole pool that is struck until it is dead
+        std::size_t held = std::numeric_limits<std::size_t>::max();     // the `StruckFirst` target that is struck until it is dead
         for (double t = 0.0; t < fight.DrawSec + SIM_HORIZON_SEC; t += SIM_STEP_SEC)
         {
             for (std::size_t i = 0, before = targets.size(); i < before; ++i)
@@ -406,7 +421,7 @@ namespace BotGatherProjection
             if (held < targets.size() && inReach(targets[held]))
                 struck = held;
             else if (reach)
-                held = lethal > 0.0 && targets[struck].Spike >= lethal ? struck : targets.size();
+                held = StruckFirst(targets[struck], lethal) ? struck : targets.size();
             if (!left || (fight.UntilSec > 0.0 && t >= fight.UntilSec))
             {
                 r.Killed = true;
@@ -512,6 +527,18 @@ namespace BotGatherProjection
     inline bool BossTakesPack(double with, double tank, double without, double limit)
     {
         return std::isfinite(without) && AddedChance(with, without) <= limit && DeathChance(tank) <= limit;
+    }
+
+    /// The chances added up behind the chance of a death \a chance.
+    inline double DeathsOf(double chance) { return chance < 1.0 ? -std::log1p(-chance) : std::numeric_limits<double>::infinity(); }
+
+    /// Whether packs of the route are fought as one fight that \a limit alone refuses: \a with, the chances of a death added up over that fight,
+    /// \a tank the tank's part of them, and \a apart, those of each pack's own fight added up. What counts is what the one fight adds. \a scale:
+    /// of the bounds, what a wipe left of them; it is in \a limit already.
+    inline bool TakesTogether(double with, double tank, double apart, double limit, double scale)
+    {
+        return std::isfinite(with) && AddedChance(with, apart) <= BESIDE_ADDED_CHANCE * scale && DeathChance(tank) <= limit
+            && DeathChance(with) <= BESIDE_WHOLE_CHANCE * scale;
     }
 
     /// The chance a second that \a body, one of \a others members beside the tank or the tank, dies while it loses \a loss health a second with
