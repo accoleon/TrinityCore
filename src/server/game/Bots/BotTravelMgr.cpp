@@ -2069,8 +2069,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // does not answer it - it plans again with the walk's verdict.
     if (sameTarget && leg.Refused && walkBlocked)
         sameTarget = false;
-    // Nor does a leg that is over answer it for a target on another floor (it landed on the mountain over a pass's floor).
-    if (sameTarget && leg.Done && walkBlocked && std::fabs(leg.Z - z) > FLOOR_YD)
+    // Nor does a leg that is over answer it for a target on another floor (it landed on the mountain over a pass's floor),
+    // or for a bot that has since left the leg's end and finds the walk back blocked.
+    if (sameTarget && leg.Done && walkBlocked
+        && (std::fabs(leg.Z - z) > FLOOR_YD || Distance3D(bot, leg.EndX, leg.EndY, leg.EndZ) > FLIGHT_CUT_SHORT_YD))
         sameTarget = false;
     if (sameTarget && leg.Refused)
     {
