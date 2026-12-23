@@ -1,0 +1,95 @@
+# Thirty level 90 damage bots, one Normal Prey target each, on spots at least 160 yd apart (item 1378).
+defaults
+  level 90
+  goal none
+  gear provision dps normal
+
+bot Huntaa dracthyr male evoker devastation
+  at 0 8268.8 -4182.9 44.1
+
+bot Huntab bloodelf female hunter survival
+  at 0 6241.5 -7579.7 139.8
+
+bot Huntac human female mage fire
+  at 0 5924.9 -4319.1 109.2
+
+bot Huntad nightelf male rogue assassination
+  at 0 6302.4 -4813.4 156.5
+
+bot Huntae human male warrior arms
+  at 0 6737.4 -4901.9 167.5
+
+bot Huntaf human female paladin retribution
+  at 0 6417.1 -6537.5 285.6
+
+bot Huntag human female rogue subtlety
+  at 0 5514.1 -3339.3 40.5
+
+bot Huntah troll female priest shadow
+  at 0 5056.1 -5528.6 166.8
+
+bot Huntai orc male warlock demonology
+  at 0 5045.9 -5930.7 215.2
+
+bot Huntaj orc female hunter marksmanship
+  at 0 4715.7 -6221.2 183.9
+
+bot Huntak orc male shaman elemental
+  at 0 5033.2 -6577.9 218.6
+
+bot Huntal troll male shaman enhancement
+  at 0 6961.1 -5426.9 184.6
+
+bot Huntam human female mage fire
+  at 0 4308.4 -7461.3 153.5
+
+bot Huntan nightelf male demonhunter havoc
+  at 0 6033.4 -5175.3 215.6
+
+bot Huntao human male mage arcane
+  at 0 6050.9 -5016.1 194.5
+
+bot Huntap human male warlock affliction
+  at 0 5053.2 -5054.0 111.2
+
+bot Huntaq nightelf male demonhunter havoc
+  at 0 4314.3 -7722.9 180.5
+
+bot Huntar troll male shaman enhancement
+  at 0 6690.1 -4313.7 107.2
+
+bot Huntas human female rogue subtlety
+  at 0 7295.2 -4254.7 84.0
+
+bot Huntat nightelf male rogue assassination
+  at 0 6930.4 -3593.7 69.7
+
+bot Huntau human female deathknight frost
+  at 0 6612.7 -3984.6 91.5
+
+bot Huntav orc male deathknight unholy
+  at 0 6573.8 -5372.2 173.6
+
+bot Huntaw dracthyr male evoker devastation
+  at 0 6433.4 -5714.5 251.5
+
+bot Huntax gnome female mage frost
+  at 0 6604.1 -5573.6 211.0
+
+bot Huntay bloodelf female hunter survival
+  at 0 5626.9 -7114.3 224.3
+
+bot Huntaz orc male warlock demonology
+  at 0 5255.1 -4613.5 62.1
+
+bot Huntba nightelf female druid balance
+  at 0 7339.9 -3565.6 6.1
+
+bot Huntbb dwarf male hunter beastmastery
+  at 0 5353.0 -7263.3 168.8
+
+bot Huntbc nightelf male rogue assassination
+  at 0 8085.4 -4272.7 94.8
+
+bot Huntbd troll male shaman enhancement
+  at 0 7972.0 -4614.8 23.3

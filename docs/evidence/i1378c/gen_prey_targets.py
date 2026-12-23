@@ -25,7 +25,7 @@ SPELL = {
     1255701: ('Void Curse', SELF), 1255851: ('Gravity Well', SELF), 1255885: ('Umbral Beam', VICTIM), 1255822: ('Null Beam', VICTIM),
     1252089: ('Void Slash', VICTIM), 1252408: ('Call of the Void', SELF), 1252522: ('Orbital Burst', VICTIM),
     1256204: ('Fatal Grasp', SELF), 1256194: ('Necrotic Coil', SELF),
-    1256749: ('Murderous Lunge', VICTIM), 1256640: ('Vampiric Puncture', VICTIM),
+    1256749: ('Murderous Lunge', VICTIM), 1256640: ('Vampiric Puncture', VICTIM), 1256691: ('Arcane Devour', SELF),
     1256894: ('Celestial Wrath', SELF), 1256934: ('Bristle Burst', VICTIM),
     1257542: ('Corrupted Flames', SELF), 1257548: ('Umbral Flare', SELF), 1257802: ('Shadowflame Burst', VICTIM),
 }
@@ -39,14 +39,13 @@ SHADOW = [(1253663, 1, 2, 16, 20), (1253677, 8, 9, 16, 17)]
 SHADOW_A = [(1253663, 1, 2, 16, 20), (1253677, 7, 8, 16, 17)]
 BLADE = [(1254093, 1, 2, 11, 15), (1254163, 6, 8, 14, 15)]
 AXE_RAGE = [(1251714, 1, 3, 7, 10)]
-AXE = AXE_RAGE + [(1251801, 7, 8, 13, 14)]
+AXE = AXE_RAGE + [(1251801, 5, 7, 13, 14)]
 SHAMAN = [(1254777, 1, 2, 9, 14), (1254779, 5, 6, 16, 18), (1254818, 10, 12, 15, 18)]
 SHAMAN_A = [(1254818, 1, 2, 15, 18), (1254777, 4, 5, 8, 10)]
 HUNTER = [(1249775, 0, 1, 3, 5), (1254956, 7, 8, 11, 14), (1255170, 11, 12, 12, 14), (1255202, 16, 17, 40, 45)]
 HUNTER_A = [(1249775, 0, 1, 3, 5), (1255170, 11, 12, 12, 14)]
 THORN = [(1255324, 1, 2, 8, 9), (1246154, 5, 7, 40, 45)]
-VUREEM = [(1255452, 1, 2, 7, 8), (1255466, 7, 8, 17, 18)]
-LUXIA = [(1255452, 1, 2, 7, 8), (1255567, 11, 12, 9, 15), (1255466, 19, 20, 18, 23)]
+PALADIN = [(1255452, 1, 2, 7, 8), (1255567, 11, 12, 9, 15), (1255466, 19, 20, 18, 23)]
 PALADIN_A = [(1255466, 1, 2, 17, 18), (1255452, 5, 7, 7, 8)]
 SINGULARIS = [(1255701, 1, 2, 7, 9), (1255851, 3, 4, 13, 16), (1255885, 'after', 1255851)]
 VOID_A = [(1255885, 1, 2, 13, 16), (1255701, 5, 6, 5, 8)]
@@ -54,7 +53,8 @@ NEBULOR = [(1255701, 1, 2, 4, 9), (1255851, 11, 12, 13, 16), (1255822, 'after', 
 VOIDBLADE = [(1252089, 1, 2, 13, 14), (1252408, 5, 6, 12, 13), (1252522, 9, 10, 12, 13)]
 VOIDBLADE_A = [(1252089, 1, 2, 13, 14)]
 DEATH = [(1256204, 1, 2, 13, 14), (1256194, 7, 8, 12, 14)]
-WRETCHED = [(1256749, 1, 2, 14, 16), (1256640, 5, 7, 14, 16)]
+WRETCHED = [(1256749, 1, 2, 12, 16), (1256640, 5, 6, 10, 13), (1256691, 11, 16, 17, 20)]
+WRETCHED_A = [(1256749, 1, 2, 11, 12), (1256640, 5, 6, 10, 13)]
 DRUID = [(1256894, 1, 2, 6, 7), (1256934, 13, 14, 15, 16)]
 DRUID_A = [(1256934, 1, 2, 15, 16), (1256894, 6, 7, 6, 7)]
 SHADOWFLAME = [(1257542, 1, 2, 5, 7), (1257548, 17, 19, 24, 26), (1257802, 24, 26, 24, 26)]
@@ -70,11 +70,11 @@ TARGETS = [
     ("The Talon of Jan'alai", 246501, SHAMAN, SHAMAN_A), ("The Wing of Akil'zon", 246502, SHAMAN, SHAMAN_A),
     ('Ranger Swiftglade', 246503, HUNTER, HUNTER_A), ('Lieutenant Blazewing', 246504, HUNTER, HUNTER_A),
     ('Petyoll the Razorleaf', 246505, THORN, THORN), ('Lamyne of the Undercroft', 246506, THORN, THORN),
-    ('High Vindicator Vureem', 246507, VUREEM, PALADIN_A), ('Crusader Luxia Maxwell', 246508, LUXIA, PALADIN_A),
+    ('High Vindicator Vureem', 246507, PALADIN, PALADIN_A), ('Crusader Luxia Maxwell', 246508, PALADIN, PALADIN_A),
     ('Praetor Singularis', 246509, SINGULARIS, VOID_A), ('Consul Nebulor', 246510, NEBULOR, VOID_A),
     ('Executor Kaenius', 246511, VOIDBLADE, VOIDBLADE_A), ('Imperator Enigmalia', 246512, VOIDBLADE, VOIDBLADE_A),
     ('Knight-Errant Bloodshatter', 246514, DEATH, DEATH), ('Vylenna the Defector', 246515, DEATH, DEATH),
-    ('Lost Theldrin', 246516, WRETCHED, WRETCHED), ('Neydra the Starving', 246517, WRETCHED, WRETCHED),
+    ('Lost Theldrin', 246516, WRETCHED, WRETCHED_A), ('Neydra the Starving', 246517, WRETCHED, WRETCHED_A),
     ('Thornspeaker Edgath', 246518, DRUID, DRUID_A), ('Thorn-Witch Liset', 246519, DRUID, DRUID_A),
     ('Grothoz, the Burning Shadow', 246520, SHADOWFLAME, SHADOWFLAME_A),
     ('Dengzag, the Darkened Blaze', 246521, SHADOWFLAME, SHADOWFLAME_A),
