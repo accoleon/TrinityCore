@@ -18,6 +18,7 @@
 #include "BotPositionPlanner.h"
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace BotPositionPlan
 {
@@ -735,6 +736,70 @@ namespace BotPositionPlan
             };
             arc(ranged, PositionRole::Ranged, need.RangedYd, need.RangedArc);
             arc(healers, PositionRole::Healer, need.HealerYd, need.HealerArc);
+        }
+        return out;
+    }
+
+    std::vector<Order> PlanGathers(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable)
+    {
+        // The spots of a gather: on the member's side of the place first, then a turn to either side; the edge first, then nearer in.
+        constexpr float Turns[] = { 0.0f, 0.5f, -0.5f, 1.0f, -1.0f, 1.6f, -1.6f };
+        constexpr float Shares[] = { 1.0f, 0.5f };
+        std::vector<Order> out;
+        uint32 const now = snapshot.NowMs;
+        for (GatherNeed const& need : snapshot.Gathers)
+        {
+            if (std::find(snapshot.Parties.begin(), snapshot.Parties.end(), need.Party) == snapshot.Parties.end())
+                continue;
+            for (Member const& member : snapshot.Members)
+            {
+                if (member.Party != need.Party || !member.Bot || !member.Alive || !member.CanMove
+                    || (member.Role != PositionRole::Ranged && member.Role != PositionRole::Healer) || lane.HoldsMoveOrder(member.Guid))
+                    continue;
+                float const awayYd = std::hypot(member.X - need.X, member.Y - need.Y);
+                float const spotYd = std::max(need.RadiusYd - config.GatherInsetYd, 0.0f);
+                if (awayYd <= need.RadiusYd)
+                    continue;
+                uint32 const walkMs = uint32((awayYd - spotYd) / std::max(member.RunSpeed, 1.0f) * 1000.0f);
+                if (need.InMs > walkMs + config.GatherSpareMs)
+                    continue;
+                // A member asked already walks on; one that refused is asked again a little later.
+                bool const asked = std::any_of(lane.Stands().begin(), lane.Stands().end(), [&](Order const& order)
+                {
+                    return order.Bot == member.Guid && order.Position.Role == PositionRole::Gather && order.Spell == need.Spell
+                        && (IsOpen(order.State) || Diff(now, order.StateMs) < int64(config.GatherRetryMs));
+                });
+                if (asked)
+                    continue;
+                float const side = std::atan2(member.Y - need.Y, member.X - need.X);
+                std::optional<std::pair<float, float>> spot;
+                for (float const share : Shares)
+                    for (float const turn : Turns)
+                        if (!spot)
+                        {
+                            float const x = need.X + std::cos(side + turn) * spotYd * share;
+                            float const y = need.Y + std::sin(side + turn) * spotYd * share;
+                            if (usable(member.Guid, x, y))
+                                spot = std::pair{ x, y };
+                        }
+                if (!spot)
+                    continue;
+                Order order;
+                order.Kind = OrderKind::Stand;
+                order.Bot = member.Guid;
+                order.BotName = member.Name;
+                order.Party = need.Party;
+                order.Target = need.Boss;
+                order.TargetEntry = need.BossEntry;
+                order.Spell = need.Spell;
+                order.Position.Role = PositionRole::Gather;
+                order.Position.X = spot->first;
+                order.Position.Y = spot->second;
+                order.Position.ToleranceYd = config.GatherToleranceYd;
+                order.Position.TravelYd = std::hypot(member.X - spot->first, member.Y - spot->second);
+                order.Position.DeadlineMs = now + need.InMs;
+                out.push_back(std::move(order));
+            }
         }
         return out;
     }

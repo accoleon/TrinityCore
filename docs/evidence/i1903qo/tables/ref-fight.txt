@@ -1,0 +1,40 @@
+log length 256.1 {1: ('DeathKnight-Blood', 'tank'), 2: ('Warrior-Arms', 'dps'), 3: ('Shaman-Elemental', 'dps'), 7: ('Rogue-Subtlety', 'dps'), 8: ('Paladin-Holy', 'healer')}
+  done to 241872 0:31.5M 30:18.8M 60:5.9M
+  done to 241874 0:52.5M 30:14.2M
+  done to 241911 0:19.5M 30:3.5M
+  done to 244100 0:32.2M 30:13.8M 60:20.1M 90:20.3M 120:22.9M 150:13.9M 180:26.4M 210:19.4M 240:8.4M
+  done to 244759 30:11.3M 90:11.3M 150:9.8M 180:1.5M 210:6.9M 240:4.4M
+  done a second {'Rogue-Subtlety/244100': 213, 'Warrior-Arms/244100': 176, 'Shaman-Elemental/244100': 143, 'DeathKnight-Blood/244100': 111, 'Rogue-Subtlety/241874': 85, 'Warrior-Arms/244759': 77, 'Rogue-Subtlety/241872': 69, 'Shaman-Elemental/241874': 63, 'DeathKnight-Blood/241874': 52, 'Shaman-Elemental/241872': 50, 'Paladin-Holy/244100': 49, 'Warrior-Arms/241872': 46, 'Warrior-Arms/241874': 45, 'Shaman-Elemental/244759': 44} all 1439
+  taken a second k (net/absorbed/hits):
+    1 Melee tank: 11/87/174
+    1235658 Frozen Tempest dps: 49/18/108
+    1235658 Frozen Tempest tank: 12/15/36
+    1235658 Frozen Tempest healer: 15/9/36
+    1235549 Glacial Torment dps: 15/5/14
+    1296519 Rumbling Ward dps: 11/5/33
+    1265400 Frostbite tank: 4/3/6
+    1297749 Frozen Tempest tank: 6/0/2
+    1296519 Rumbling Ward healer: 3/2/11
+    1296519 Rumbling Ward tank: 1/4/11
+    {'tank': 145, 'dps': 107, 'healer': 37} all 289
+  healing k/s {'Paladin-Holy': 146, 'DeathKnight-Blood': 114, 'Warrior-Arms': 12, 'Rogue-Subtlety': 12, 'Shaman-Elemental': 4} 
+  healer {'Holy Bulwark': 25, 'Soulcoil Barrier': 17, 'Flash of Light': 16, 'Word of Glory': 16, 'Beacon of Light': 14, 'Preternatural Antivenom': 13, 'Greater Judgment': 9, 'Glistening Radiance': 6, 'Divine Guidance': 6, 'Hammer and Anvil': 4, 'Holy Light': 4, 'Lightforged Blessing': 3}
+  casts DeathKnight-Blood Infliction of Sorrow 105, Death Strike 75, Heart Strike 62, Vampiric Strike 46, Blood Boil 33, Death and Decay 20, Marrowrend 9, Death's Caress 7, Vampiric Blood 7, Death's Advance 5, Mind Freeze 4, Snowdrift 4, Lichborne 3, Voracious Heart of Ula'tek 3, Dancing Rune Weapon 3, Raise Dead 2, Dark Command 1, Liquid Luster 1, Wraith Walk 1, Icebound Fortitude 1, Anti-Magic Shell 1
+  casts Paladin-Holy Shield of the Righteous 64, Holy Shock 38, Judgment 33, Flash of Light 19, Word of Glory 15, Hammer of Wrath 10, Cleanse 6, Holy Light 6, Holy Bulwark 5, Hammer of Justice 4, Snowdrift 4, Divine Protection 4, Divine Steed 4, Sacred Weapon 4, Avenging Wrath 3, Soulcoiler Ritual Vessel 2, Divine Shield 1, Aura Mastery 1
+  casts Rogue-Subtlety Backstab 55, Eviscerate 55, Secret Technique 36, Shadowstrike 32, Shuriken Storm 28, Black Powder 19, Shadow Dance 14, Coup de Grace 13, Feint 9, Goremaw's Bite 6, Kick 4, Shadow Blades 3, Voracious Heart of Ula'tek 3, Snowdrift 3, Cloak of Shadows 2, Evasion 2, Potion of Recklessness 1, Shadowstep 1, Kidney Shot 1, Sprint 1, Vanish 1
+  casts Shaman-Elemental Lava Burst 52, Lightning Bolt 36, Chain Lightning 34, Voltaic Blaze 24, Elemental Blast 23, Earthquake 16, Wind Shear 9, Ancestral Swiftness 8, Stormkeeper 5, Snowdrift 5, Ascendance 2, Spiritwalker's Grace 2, Spirit Walk 2, Ghost Wolf 2, Light's Potential 1, Concentrated Silvermoon Health Potion 1, Astral Shift 1, Earth Elemental 1
+  casts Warrior-Arms Mortal Strike 69, Execute 53, Overpower 37, Cleave 25, Heroic Strike 25, Pummel 9, Colossus Smash 8, Bladestorm 8, Charge 8, Sweeping Strikes 5, Avatar 4, Spell Reflection 4, Snowdrift 4, Slam 3, Heroic Leap 2, Die by the Sword 2, Liquid Luster 1, Storm Bolt 1
+
+ours, the +24 kills
+no enc 16 kill 311 s boss 573k/s all 755k/s taken k/s {'tank': 132, 'healer': 27, 'dps': 87} all 247 heal+absorb {'tank': 28, 'healer': 24, 'dps': 7}
+    0 tank 11/61/90; 1235658 dps 44/14/123; 1309964 tank 19/13/138; 1235658 tank 14/10/41; 1235658 healer 17/5/41; 1235549 dps 19/2/15; 1263590 dps 4/3/8; 1235549 healer 4/0/3; 1235641 tank 0/2/1; 1263590 tank 2/0/2; 6940 healer 1/0/10; 1292299 dps 0/0/29
+no enc 19 kill 289 s boss 617k/s all 844k/s taken k/s {'tank': 97, 'healer': 28, 'dps': 83} all 208 heal+absorb {'tank': -15, 'healer': -1, 'dps': 5}
+    0 tank 3/70/92; 1235658 dps 39/15/108; 1235658 tank 6/17/36; 1235658 healer 15/6/36; 1235549 dps 17/2/13; 1263590 dps 4/2/6; 1235549 healer 4/0/3; 1235641 dps 3/0/1; 6940 healer 1/0/15; 1265400 tank 1/0/1; 1263590 healer 1/0/1; 1292299 dps 0/0/54
+po enc 23 kill 293 s boss 609k/s all 788k/s taken k/s {'tank': 98, 'healer': 30, 'dps': 90} all 218 heal+absorb {'tank': -1, 'healer': 16, 'dps': 7}
+    0 tank 9/61/84; 1235658 dps 39/15/108; 1235658 tank 9/16/36; 1235549 dps 20/2/15; 1235658 healer 13/4/36; 1235549 healer 5/1/4; 1235641 dps 5/0/2; 1263597 dps 5/0/2; 1263590 dps 2/1/4; 1263597 healer 3/0/1; 1263597 tank 0/3/1; 1263590 healer 2/0/2; 6940 healer 1/1/11; 1263590 tank 0/1/1
+qf enc 23 interrupted 151 s boss 651k/s all 801k/s taken k/s {'tank': 97, 'healer': 17, 'dps': 95} all 209 heal+absorb {'tank': -1, 'healer': 25, 'dps': 10}
+    0 tank 7/67/44; 1235658 dps 39/14/54; 1235549 dps 27/4/11; 1235658 tank 5/18/18; 1235658 healer 9/3/18; 1263590 dps 5/3/3; 1235641 dps 3/1/1; 1235549 healer 2/0/1; 1263590 healer 1/1/1; 1292299 dps 0/0/11
+qf enc 20 wipe 400 s boss 345k/s all 541k/s taken k/s {'tank': 236, 'healer': 109, 'dps': 178} all 523 heal+absorb {'tank': 86, 'healer': 187, 'dps': 5}
+    0 tank 28/103/278; 1296519 dps 94/13/325; 1296519 tank 29/34/188; 1296519 healer 48/14/188; 1235658 dps 27/7/90; 1235658 tank 17/11/54; 1235658 healer 19/3/54; 1235549 dps 20/1/20; 1235549 healer 11/0/10; 1235641 tank 7/2/4; 1235641 dps 5/2/3; 6940 healer 5/1/39; 1263590 dps 4/1/7; 1235829 tank 5/0/4
+po enc 19 wipe 354 s boss 320k/s all 787k/s taken k/s {'tank': 215, 'healer': 35, 'dps': 85} all 335 heal+absorb {'tank': 79, 'healer': 24, 'dps': 1}
+    0 tank 20/86/295; 1235829 tank 43/11/22; 1235658 dps 24/9/72; 1235549 dps 28/3/26; 1235658 tank 12/17/45; 1265400 tank 10/5/15; 1235658 healer 10/3/33; 1236289 dps 10/3/5; 1235549 healer 8/1/7; 1236289 healer 5/1/2; 1235641 tank 4/0/2; 1263590 dps 3/1/4; 1235549 tank 1/2/1; 1297749 healer 2/0/1

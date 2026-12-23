@@ -27,6 +27,7 @@
 #include "BotOrderEmit.h"
 #include "BotPositionPlanner.h"
 #include "BotRotationMgr.h"
+#include "BotTankOrders.h"
 #include "AreaTrigger.h"
 #include "Creature.h"
 #include "Group.h"
@@ -42,6 +43,7 @@
 #include <algorithm>
 #include <list>
 #include <tuple>
+#include <utility>
 
 namespace
 {
@@ -470,6 +472,39 @@ namespace BotPositionOrders
             lane.NoteLanding(id, onBot, x, y);
     }
 
+    std::vector<BotPositionPlan::GatherNeed> GathersDue(BotInstanceController& controller, ObjectGuid party, BotEncounter::Policy const& policy,
+        Creature* boss, uint32 alive)
+    {
+        // A member stands this near the spot its tank holds the boss at, and this far inside the circle round a caster.
+        constexpr float TankSpotYd = 10.0f;
+        constexpr float CircleInsetYd = 2.0f;
+        std::vector<BotPositionPlan::GatherNeed> out;
+        if (!boss || (policy.TankAts.empty() && policy.Soaks.empty()))
+            return out;
+        std::vector<BotTankAt::CastDue> const casts = BotTankOrders::CastsDue(boss);
+        auto const add = [&](uint32 spell, float x, float y, float radiusYd, uint32 inMs)
+        {
+            out.push_back({ party, boss->GetGUID(), boss->GetEntry(), spell, x, y, radiusYd, inMs });
+        };
+        for (BotTankAt::CastDue const& due : casts)
+        {
+            if (!due.InMs)
+                continue;
+            // The cast marks the ground each player stands on as it begins: the floor its tank walks to takes every mark.
+            if (BotHazard::LandsAtPlayerSpots(due.Spell))
+                for (BotOrder::Order const& order : std::as_const(controller.OrderBoard()).Of(BotOrder::OrderKind::Tank))
+                    if (order.Party == party && order.Tank.Role == BotOrder::TankRole::At && order.Target == boss->GetGUID()
+                        && order.Spell == due.Spell && BotOrder::IsOpen(order.State))
+                        add(due.Spell, order.Tank.X, order.Tank.Y, TankSpotYd, due.InMs);
+            // The whole party stands in the circle round the caster as the cast ends.
+            for (BotEncounter::SoakRule const& rule : policy.Soaks)
+                if (rule.AtCaster && rule.CasterEntry == boss->GetEntry() && rule.CastSpell == due.Spell && rule.Soakers > 1 && rule.Soakers >= alive)
+                    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(due.Spell, boss->GetMap()->GetDifficultyID()))
+                        add(due.Spell, boss->GetPositionX(), boss->GetPositionY(), std::max(rule.Radius - CircleInsetYd, 1.0f), due.InMs + info->CalcCastTime());
+        }
+        return out;
+    }
+
     void Plan(BotInstanceController& controller, Map* map)
     {
         BotPositionPlan::Lane lane = controller.PositionLane();
@@ -581,7 +616,16 @@ namespace BotPositionOrders
                 snapshot.Spreads.push_back(need);
             }
             PlaceDrops(controller, lane, *policy, boss, members, snapshot, spreadsBefore);
-            if (!hasStand && policy->WalkOuts.empty() && !policy->StandPair.BossA && snapshot.Spreads.size() == spreadsBefore)
+            // An encounter's stand rule places its ranged and healing members already.
+            std::size_t const gathersBefore = snapshot.Gathers.size();
+            if (!hasStand)
+            {
+                uint32 const alive = uint32(std::count_if(members.begin(), members.end(), [](Player const* member) { return member->IsAlive(); }));
+                std::vector<BotPositionPlan::GatherNeed> const due = GathersDue(controller, groupGuid, *policy, boss, alive);
+                snapshot.Gathers.insert(snapshot.Gathers.end(), due.begin(), due.end());
+            }
+            bool const gathers = snapshot.Gathers.size() != gathersBefore;
+            if (!hasStand && policy->WalkOuts.empty() && !policy->StandPair.BossA && snapshot.Spreads.size() == spreadsBefore && !gathers)
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
@@ -715,6 +759,8 @@ namespace BotPositionOrders
         std::vector<BotPositionPlan::Order> areas = BotPositionPlan::PlanSpreads(snapshot, lane, config, usable);
         orders.insert(orders.end(), std::make_move_iterator(areas.begin()), std::make_move_iterator(areas.end()));
         std::vector<BotPositionPlan::Order> stands = BotPositionPlan::PlanStands(snapshot, lane, config);
+        std::vector<BotPositionPlan::Order> gathers = BotPositionPlan::PlanGathers(snapshot, lane, config, usable);
+        stands.insert(stands.end(), std::make_move_iterator(gathers.begin()), std::make_move_iterator(gathers.end()));
         // A bot given a walk-out, a spread or a stack now holds no stand until it closes.
         std::erase_if(stands, [&orders](BotPositionPlan::Order const& stand)
         {

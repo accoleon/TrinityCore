@@ -19,8 +19,11 @@
 #define TRINITYCORE_BOT_POSITION_ORDERS_H
 
 #include "Define.h"
+#include "ObjectGuid.h"
+#include <vector>
 
 class BotInstanceController;
+class Creature;
 class Map;
 class Player;
 class Unit;
@@ -29,6 +32,11 @@ class WorldObject;
 namespace BotEncounter
 {
     struct Policy;
+}
+
+namespace BotPositionPlan
+{
+    struct GatherNeed;
 }
 
 namespace BotHazard
@@ -42,6 +50,11 @@ namespace BotPositionOrders
     /// The controller's tick: the walk-out casts and the stands of the runs' engaged encounters, the members, the lane's
     /// sweep, the plans and their commit, and the `Group.controller.order` rows of the changes.
     void Plan(BotInstanceController& controller, Map* map);
+
+    /// The gathers \a party's ranged and healing members are due for (\a alive members live): on the floor its tank walks \a boss to for
+    /// a cast that marks the ground under each player, and in the circle round \a boss the whole party stands in as its cast ends.
+    std::vector<BotPositionPlan::GatherNeed> GathersDue(BotInstanceController& controller, ObjectGuid party, BotEncounter::Policy const& policy,
+        Creature* boss, uint32 alive);
 
     /// Whether the controller plans the walk-out of a cast of a rule of \a ruleYd yards at a target that \a holdsCaster:
     /// every one but a short rule's cast at the caster's own tank, which steps aside only as far as the other tank's

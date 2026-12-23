@@ -197,6 +197,19 @@ namespace BotPositionPlan
         float PlaceY = 0.0f;
     };
 
+    /// One coming cast that finds the party gathered: the ranged and healing members stand within `RadiusYd` of (X, Y) in `InMs`.
+    struct GatherNeed
+    {
+        ObjectGuid Party;
+        ObjectGuid Boss;
+        uint32 BossEntry = 0;
+        uint32 Spell = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float RadiusYd = 0.0f;
+        uint32 InMs = 0;
+    };
+
     struct Snapshot
     {
         uint32 NowMs = 0;
@@ -205,6 +218,7 @@ namespace BotPositionPlan
         std::vector<WalkOutNeed> WalkOuts;
         std::vector<StandNeed> Stands;
         std::vector<SpreadNeed> Spreads;
+        std::vector<GatherNeed> Gathers;
 
         Member const* FindMember(ObjectGuid guid) const;
         SpreadNeed const* FindSpread(ObjectGuid bearer, ObjectGuid castId) const;
@@ -245,6 +259,10 @@ namespace BotPositionPlan
         uint32 SpreadOutcomeMs = 500;   // the outcome is read this long after the aura's expiry (its area lands then)
         uint32 SpreadLateMs = 1500;     // no spread is given again once the aura ends within this
         uint32 StackMax = 0;            // the members a stack orders besides its bearer (0: every one that reaches it)
+        uint32 GatherSpareMs = 2500;    // a gathering member sets out this long before its walk has to begin
+        uint32 GatherRetryMs = 1000;    // a refused gather is given again after this
+        float GatherInsetYd = 1.5f;     // a gather's spot lies this far inside its radius: the walk ends short of its point
+        float GatherToleranceYd = 3.0f;
         float DropGapYd = 2.0f;         // a drop_edge spot clears every live drop by both drops' radius and this
     };
 
@@ -338,6 +356,9 @@ namespace BotPositionPlan
     std::vector<Order> PlanWalkOuts(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable);
     /// The new stand orders (see the namespace).
     std::vector<Order> PlanStands(Snapshot const& snapshot, Lane const& lane, Config const& config);
+    /// The new gather orders: each living ranged or healing bot farther than the need's radius from its place gets one `Stand` order of
+    /// role `Gather` to the nearest usable spot inside it, as late as its walk and `GatherSpareMs` allow.
+    std::vector<Order> PlanGathers(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable);
     /// The new spread and stack orders (see the namespace).
     std::vector<Order> PlanSpreads(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable);
 }

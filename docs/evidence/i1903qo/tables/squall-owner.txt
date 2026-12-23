@@ -1,0 +1,55 @@
+qf enc 11 Kedrelaa tank 121.6 killed False | feet: soak | yards to it: -4.6s=2.9 -3.9s=4.1 -2.9s=5.3 -1.7s=4.0 -0.7s=6.7 0.1s=4.9 | -1.9:started:0 -1.2:hazard:ground -1.2:leg:hazard -0.9:started:0 0.0:started:1235641 0.0:hazard:ground
+qf enc 11 Kedrelaa tank 180.7 killed False | feet: soak | yards to it: -4.1s=16.1 -2.8s=16.1 -2.2s=15.3 -0.8s=7.8 0.1s=2.4 | -2.4:soak:soaker -2.4:soak:stand -1.9:soak:soaker 0.0:started:1235641
+qf enc 12 Kedrelab tank 94.6 killed False | feet: hazard | yards to it: -3.1s=10.8 -2.2s=10.2 -1.3s=5.5 -0.6s=4.5 0.0s=1.6 | -1.2:leg:hazard -1.0:leg:hazard -0.8:leg:hazard -0.8:hazard:escape_again -0.8:leg:hazard -0.5:leg:hazard -0.3:leg:hazard -0.1:leg:hazard -0.0:started:1235641
+qf enc 14 Gelveinac dps 104.1 killed False | feet: soak | yards to it: -5.0s=10.7 -3.8s=6.5 -2.2s=5.0 -1.3s=5.5 -0.4s=3.9 0.1s=2.7 | -1.0:hazard:ground -1.0:hazard:escape_again -1.0:leg:hazard -0.4:hazard:ground -0.4:hazard:escape_again -0.4:leg:hazard -0.4:soak:soaker -0.4:soak:walk -0.0:started:1235641
+qf enc 14 Gelveinac dps 108.1 killed False | feet: soak | yards to it: -5.0s=4.0 -4.4s=4.1 -4.0s=2.1 -2.0s=2.1 | -0.0:started:1235641
+qf enc 14 Tethouac dps 119.6 killed False | feet: soak | yards to it: -3.4s=7.1 -1.8s=7.1 -1.5s=5.5 -1.2s=5.6 -0.5s=5.0 -0.0s=3.8 | -1.5:leg:hazard -1.0:hazard:ground -1.0:leg:hazard -0.9:started:0 -0.6:leg:hazard -0.1:hazard:ground -0.0:hazard:escape_again -0.0:leg:hazard -0.0:started:1235641
+qf enc 14 Kedrelac tank 123.6 killed False | feet: soak | yards to it: -4.8s=2.8 -3.4s=3.1 -2.3s=2.5 -1.0s=3.0 0.0s=3.9 | -1.9:hazard:ground -1.9:leg:hazard -1.3:hazard:ground -1.3:leg:hazard -0.9:started:0 -0.6:leg:hazard -0.0:hazard:ground -0.0:leg:hazard 0.0:started:1235641
+qf enc 13 Gouglorad dps 116.6 killed False | feet: soak | yards to it: -2.7s=10.2 -1.4s=8.9 -0.9s=6.8 -0.2s=5.1 | -2.2:soak:soaker -2.2:soak:stand -1.0:hazard:ground -1.0:leg:hazard -0.0:hazard:ground -0.0:hazard:escape_again -0.0:leg:hazard 0.0:started:1235641
+qf enc 13 Gelveinad dps 117.1 killed False | feet: soak | yards to it: -4.6s=15.2 -3.8s=9.2 -2.9s=5.7 -2.0s=5.7 -1.3s=4.5 -1.0s=5.8 | -2.0:soak:stand -1.9:hazard:ground -1.9:leg:hazard -1.3:hazard:ground -1.2:hazard:escape_again -1.2:leg:hazard -0.1:hazard:ground -0.1:leg:hazard 0.0:started:1235641
+qf enc 13 Braevad healer 117.6 killed False | feet: soak | yards to it: no origin row | -1.4:hazard:ground -1.3:leg:hazard -0.1:hazard:ground -0.1:leg:hazard
+qf enc 18 Tethouba dps 101.6 killed True | feet: hazard | yards to it: -4.0s=6.3 -3.3s=6.8 -1.9s=3.8 -0.8s=4.7 0.0s=3.8 | -1.3:hazard:escape_again -1.3:leg:hazard -0.7:hazard:ground -0.7:hazard:escape_again -0.7:leg:hazard -0.4:hazard:ground -0.2:hazard:escape_again -0.2:leg:hazard -0.0:started:1235641
+qf enc 20 Tethouba dps 107.6 killed True | feet: hazard | yards to it: -3.4s=3.2 -2.4s=3.6 -0.8s=3.4 0.0s=3.0 | -1.9:soak:walk -0.1:hazard:ground -0.1:leg:hazard -0.0:started:1235641
+qf enc 20 Kedrelba tank 163.2 killed False | feet: hazard | yards to it: -4.1s=4.4 -2.8s=4.4 -1.7s=4.3 -0.8s=3.7 -0.0s=2.7 | -0.8:hazard:least_bad -0.8:hazard:ground -0.8:leg:hazard -0.8:hazard:escape_again -0.8:leg:hazard -0.6:leg:hazard -0.4:leg:hazard -0.2:leg:hazard -0.0:started:1235641
+qf enc 20 Kedrelba tank 169.2 killed False | feet: hazard | yards to it: -3.3s=11.3 -2.2s=5.4 -1.1s=5.4 0.0s=4.0 | -2.0:stand:0 -0.4:hazard:least_bad -0.4:hazard:ground -0.4:leg:hazard -0.1:leg:hazard -0.0:leg:hazard 0.0:started:1235641
+qf enc 20 Kedrelba tank 310.4 killed False | feet: soak | yards to it: -4.3s=5.3 -3.4s=5.3 -2.3s=5.3 -1.4s=5.3 -0.8s=5.3 0.0s=3.2 | -2.4:started:0 -1.4:started:0 -0.4:soak:stand -0.4:soak:soaker -0.0:started:1235641
+qf enc 20 Kedrelba tank 314.9 killed False | feet: soak | yards to it: -4.3s=3.5 -3.2s=9.2 -2.2s=5.0 -1.0s=3.8 | -0.9:started:0 -0.0:started:1235641
+qf enc 20 Gouglorba dps 368.5 killed False | feet: soak | yards to it: -4.1s=12.8 -2.0s=12.8 -1.4s=11.6 -0.0s=2.7 | -1.6:soak:soaker -1.6:soak:stand -1.4:soak:soaker -0.0:started:1235641
+qf enc 20 Gouglorba dps 372.5 killed False | feet: soak | yards to it: -3.4s=2.7 -2.2s=2.7 -1.1s=2.7 | -1.4:started:0 -0.4:started:0 -0.0:started:1235641
+qf enc 20 Braevba healer 400.0 killed True | feet: soak | yards to it: -3.1s=6.0 -1.9s=3.8 0.0s=3.8 | -0.0:started:1235641
+qf enc 23 Tethoubc dps 117.1 killed False | feet: soak | yards to it: -4.5s=4.9 -2.5s=4.9 -2.3s=5.5 -1.5s=4.2 -1.0s=5.7 0.1s=4.2 | -2.0:hazard:ground -2.0:leg:hazard -1.7:leg:hazard -0.8:hazard:ground -0.8:hazard:escape_again -0.8:leg:hazard -0.3:hazard:ground -0.3:leg:hazard 0.0:started:1235641
+po enc 17 Braevaa healer 105.1 killed False | feet: soak | yards to it: -4.5s=3.6 -3.7s=4.0 -2.5s=4.0 -1.0s=4.0 0.0s=4.0 | -0.0:started:1235641
+po enc 17 Gougloraa dps 127.3 killed False | feet: hazard | yards to it: -4.5s=9.9 -3.2s=10.0 -2.0s=3.7 -0.8s=4.5 0.1s=6.6 | -0.8:hazard:ground -0.8:hazard:escape_again -0.8:leg:hazard -0.6:posture:escape_kept -0.5:posture:strafe_for_cast -0.3:hazard:ground -0.3:hazard:escape_again -0.3:leg:hazard -0.0:started:1235641
+po enc 16 Braevac healer 114.6 killed False | feet: hazard | yards to it: -3.1s=5.3 -2.6s=6.8 -1.8s=6.7 -0.6s=5.3 | -2.0:hazard:ground -1.9:posture:ground_walk -1.1:hazard:ground -1.1:leg:hazard -0.7:hazard:ground -0.0:hazard:ground -0.0:hazard:escape_again -0.0:leg:hazard 0.0:started:1235641
+po enc 16 Tethouac dps 167.2 killed False | feet: soak | yards to it: -4.7s=5.8 -3.5s=6.3 -1.9s=6.8 0.0s=3.3 | -0.2:soak:walk -0.0:started:1235641
+po enc 20 Braevad healer 179.7 killed False | feet: soak | yards to it: -4.6s=5.9 -3.3s=6.6 -2.2s=5.9 -0.4s=4.2 0.0s=2.8 | -1.3:soak:walk -0.3:hazard:least_bad -0.3:hazard:ground -0.3:leg:hazard 0.0:started:1235641
+po enc 20 Tethouad dps 179.7 killed False | feet: soak | yards to it: -4.7s=6.1 -2.7s=6.0 -0.4s=4.1 0.0s=2.7 | -0.8:soak:walk -0.3:hazard:least_bad -0.3:hazard:ground -0.3:leg:hazard 0.0:started:1235641
+po enc 20 Gelveinad dps 179.7 killed False | feet: soak | yards to it: -4.9s=6.7 -3.8s=5.5 -2.9s=6.0 -0.7s=6.0 -0.1s=2.7 | -1.0:soak:walk -0.3:hazard:least_bad -0.3:hazard:ground -0.3:move_ability:6544 -0.3:leg:hazard -0.0:started:1235641
+po enc 20 Tethouad dps 180.2 killed False | feet: soak | yards to it: -4.3s=7.0 -2.7s=5.5 -0.8s=5.3 | -1.3:soak:walk -0.8:hazard:least_bad -0.8:hazard:ground -0.8:leg:hazard -0.5:started:1235641 -0.3:hazard:ground -0.1:step_back:escape_too_far 0.0:started:1235641
+po enc 20 Kedrelad tank 180.7 killed False | feet: soak | yards to it: -4.7s=14.9 -3.0s=14.9 -2.4s=13.8 -1.7s=14.2 -0.7s=7.9 | -2.5:hazard:ground -2.5:leg:hazard -2.1:hazard:least_bad -2.1:leg:hazard -1.9:hazard:ground -1.8:hazard:escape_again -1.8:leg:hazard -1.6:soak:soaker 0.0:started:1235641
+po enc 19 Kedrelbb tank 162.1 killed False | feet: hazard | yards to it: -3.8s=5.8 -3.0s=5.0 -2.3s=4.2 -1.1s=4.9 -0.0s=1.8 | -1.1:leg:hazard -1.0:hazard:escape_again -1.0:leg:hazard -0.8:leg:hazard -0.6:leg:hazard -0.5:leg:hazard -0.3:leg:hazard -0.1:leg:hazard -0.0:started:1235641
+po enc 19 Kedrelbb tank 162.7 killed False | feet: hazard | yards to it: -3.9s=7.8 -3.2s=7.6 -2.5s=7.8 -1.0s=6.7 -0.0s=1.1 | -1.7:leg:hazard -1.4:leg:hazard -1.2:leg:hazard -1.1:leg:hazard -0.9:leg:hazard -0.7:leg:hazard -0.6:started:1235641 -0.4:hazard:ground -0.0:started:1235641
+po enc 19 Gouglorbb dps 274.9 killed True | feet: soak | yards to it: -4.9s=10.4 -3.4s=10.4 -2.1s=10.4 -0.8s=8.5 0.0s=2.7 | -1.6:soak:soaker -1.6:soak:walk -0.0:started:1235641
+po enc 23 Tethoubb dps 232.3 killed True | feet: soak | yards to it: -4.8s=5.3 -4.2s=5.1 -2.6s=5.1 -1.2s=5.1 0.0s=3.5 | -0.2:soak:walk -0.0:started:1235641
+po enc 23 Tethoubb dps 244.3 killed False | feet: soak | yards to it: -3.7s=4.0 -3.6s=10.0 -3.5s=9.9 -3.1s=7.8 -2.2s=5.9 -1.3s=11.5 -0.7s=8.6 -0.0s=1.0 | -1.2:soak:walk -1.1:hazard:ground -1.1:hazard:escape_again -1.1:leg:hazard -0.9:step_back:escape_too_far -0.8:hazard:ground -0.7:hazard:ground -0.6:soak:soaker -0.0:started:1235641
+no enc 13 Kedrelac tank 162.7 killed False | feet: none | yards to it: -4.9s=3.5 -3.7s=3.5 -2.9s=3.5 -1.5s=3.5 -0.3s=3.5 | -2.0:stand:0 -1.5:step_back:escape_too_far -0.0:started:1235641
+no enc 12 Kedrelad tank 183.2 killed False | feet: soak | yards to it: -4.7s=5.1 -3.7s=4.4 -2.5s=3.6 -1.2s=4.3 -0.9s=3.6 0.0s=3.0 | -1.0:hazard:least_bad -1.0:hazard:ground -1.0:leg:hazard -1.0:hazard:escape_again -1.0:leg:hazard -0.9:hazard:ground -0.5:hazard:escape_again -0.5:leg:hazard 0.0:started:1235641
+no enc 16 Kedrelba tank 228.3 killed False | feet: none | yards to it: -4.1s=7.7 -3.2s=7.3 -2.1s=7.3 -1.1s=4.0 0.1s=4.9 | -2.0:move:None -1.3:step_back:escape_too_far -1.0:step_back:escape_too_far 0.0:started:1235641
+no enc 19 Gouglorbc dps 130.6 killed False | feet: hazard | yards to it: -3.8s=4.4 -1.0s=4.4 0.0s=3.7 | -0.7:hazard:ground -0.7:leg:hazard -0.7:posture:escape_kept -0.6:posture:strafe_for_cast -0.6:hazard:escape_again -0.2:leg:hazard 0.0:started:1235641
+qj enc 1 Braevi healer 105.6 killed False | feet: soak | yards to it: -4.8s=6.1 -3.7s=6.1 -3.0s=3.6 -1.7s=3.6 0.0s=3.6 | -0.0:started:1235641
+qj enc 4 Gelveinj dps 105.1 killed False | feet: soak | yards to it: -4.7s=6.9 -3.2s=3.6 -1.9s=5.7 -0.8s=5.7 0.0s=3.3 | -0.8:posture:ground_turn -0.8:posture:ground_walk -0.8:hazard:ground -0.8:leg:hazard -0.7:soak:soaker -0.7:soak:walk -0.0:started:1235641
+qj enc 2 Tethoul dps 107.6 killed False | feet: soak | yards to it: -4.5s=5.5 -3.5s=5.5 -2.5s=5.5 -1.3s=5.5 | -1.3:hazard:ground -1.3:leg:hazard -1.2:soak:soaker 0.0:started:1235641
+qj enc 2 Tethoul dps 112.1 killed False | feet: soak | yards to it: -5.0s=3.5 -2.9s=3.5 -1.4s=3.5 0.0s=3.5 | 0.0:started:1235641
+12 +20 dps soak
+6 +24 dps soak
+5 +20 tank soak
+4 +20 healer soak
+4 +24 tank hazard
+3 +24 dps hazard
+2 +24 tank soak
+1 +20 tank hazard
+1 +24 healer soak
+1 +20 dps hazard
+1 +20 healer hazard
+1 +20 tank none
+1 +24 tank none

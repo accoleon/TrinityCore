@@ -194,7 +194,7 @@ namespace BotOrder
     };
 
     /// The place a position order (`WalkOut`, `Stand`, `Spread`, `Stack`) gives its bot.
-    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer, Spread, Stack, Pair };
+    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer, Spread, Stack, Pair, Gather };
     char const* PositionRoleName(PositionRole role);
 
     /// The fields of a position order. A walk-out's `Target` is the caster and its `Spell` the walk-out cast; a stand's

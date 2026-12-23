@@ -274,6 +274,26 @@ namespace BotSoakPlan
         return CircleStand(x, y, radius, ground, holds, member, held);
     }
 
+    std::optional<std::pair<float, float>> ClearOfTouch(float x, float y, float radius, std::vector<GroundArea> const& touches, float marginYd,
+        std::pair<float, float> member, std::optional<std::pair<float, float>> const& held)
+    {
+        if (std::none_of(touches.begin(), touches.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+            return {};
+        // A creature that mills about takes the margin back with a step: the strike itself is kept off by this much.
+        constexpr float StrikeGapYd = 0.5f;
+        for (float const lessYd : { 0.0f, std::max(marginYd - StrikeGapYd, 0.0f) })
+        {
+            std::vector<GroundArea> ground = touches;
+            for (GroundArea& area : ground)
+                area.Radius -= lessYd;
+            // With the margin gone none may reach into the circle any more: its centre is as good as any spot then.
+            std::pair<float, float> const spot = CircleStand(x, y, radius, ground, {}, member, held).value_or(std::pair{ x, y });
+            if (std::none_of(ground.begin(), ground.end(), [spot](GroundArea const& area) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= area.Radius; }))
+                return spot;
+        }
+        return {};
+    }
+
     bool StrikesPast(int64 circleEndMs, int64 strikeMs, float insideYd, float runSpeed)
     {
         constexpr int64 StepOffReactMs = 150;

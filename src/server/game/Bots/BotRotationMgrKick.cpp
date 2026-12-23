@@ -276,8 +276,16 @@ namespace BotRotationDetail
             why = Trinity::StringFormat("beyond_step_in_yards({:.1f})", distance);
             return KICK_NONE;
         }
+        // The hazard escape turns the walk back where it ends in the reach of a creature that strikes at a touch: the kick never comes.
+        float const walkYd = KickStepInWalkYd(distance, range);
+        float const angle = bot->GetAbsoluteAngle(caster);
+        if (BotAI::InTouchReach(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd))
+        {
+            why = "touch_at_step_in";
+            return KICK_NONE;
+        }
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
-        int64 const travelMs = int64(KickStepInWalkYd(distance, range) / speed * 1000.0f);
+        int64 const travelMs = int64(walkYd / speed * 1000.0f);
         if (remainingMs - travelMs < BOT_KICK_STEP_IN_MIN_LEFT_MS)
         {
             why = Trinity::StringFormat("too_late_to_arrive(travel {} ms of {})", travelMs, remainingMs);

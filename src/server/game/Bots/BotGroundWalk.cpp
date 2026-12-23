@@ -23,6 +23,11 @@
 
 namespace BotGroundWalk
 {
+    bool Covered(float x, float y, std::vector<Disk> const& disks)
+    {
+        return std::any_of(disks.begin(), disks.end(), [x, y](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius; });
+    }
+
     float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
     {
         float const length = std::hypot(bx - ax, by - ay);

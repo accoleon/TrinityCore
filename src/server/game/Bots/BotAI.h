@@ -765,6 +765,8 @@ public:
     /// Whether \a bot can stand at the walk-out spot (x, y): a floor it reaches, outside the fight's ground hazards (the
     /// controller's walk-out plan asks it of its best spots, `BotPositionOrders::Plan`).
     static bool WalkOutSpotUsable(Player* bot, float x, float y);
+    /// Whether (x, y) lies where \a bot's hazard escape leaves a creature that strikes at a touch (`TouchArea`).
+    static bool InTouchReach(Player* bot, float x, float y);
     /// Whether \a bot can take a drop that leaves a creature of \a gatherEntry to (x, y): a floor it reaches, in sight of \a anchor, out
     /// of the ground hazards but those creatures' and the other members' own areas (the drops' plan keeps clear of them).
     static bool DropSpotUsable(Player* bot, Player const* anchor, uint32 gatherEntry, float x, float y);
@@ -880,6 +882,9 @@ private:
     /// \a hazards name under it and in one that keeps pushes off (`BotHazard::HoldingGround`), a melee member in reach of its victim
     /// (`BotSoakPlan::CircleStand`); false while no area of either kind reaches into the circle.
     bool StandInSoak(WorldObject const* centre, float radius, std::vector<BotHazard::Hazard> const& hazards);
+    /// The lone soaker of a circle a creature that strikes at a touch reaches into (\a hazards) walks to a spot of it, inside \a radius of
+    /// \a centre, out of that reach (`BotSoakPlan::ClearOfTouch`), round the creatures on the way unless \a straight; false while none does.
+    bool StandOffTouch(WorldObject const* centre, float radius, std::vector<BotHazard::Hazard> const& hazards, bool straight);
     /// The executor of the bot's soak order (`BotSoakPlan`): acknowledges it (accepted, or refused when the bot is dead,
     /// held in place or out of reach before the cast lands, checked on every tick until it stands in the circle), walks
     /// into the circle (the marked member holds still) and marks it fired once it stands there. No value when the
@@ -939,6 +944,8 @@ private:
     Optional<bool> ExecuteCarriedOrder(BotHazard::CarriedArea const& carried);
     /// Whether the bot carries \a auraSpellId as an aura row whose area the controller places for its party.
     bool CarriedPlacedByController(uint32 auraSpellId);
+    /// The bot's gather order (`BotPositionPlan::PlanGathers`): it walks to its spot before the cast; true while it walks.
+    bool UpdateEncounterGather();
     /// The bot's current stand order (`BotPositionPlan::Lane::StandOf`) when its place is \a role; no value otherwise.
     Optional<BotOrder::Order> StandOrder(BotOrder::PositionRole role);
     /// Fires the bot's stand order \a id: it stands at its place.

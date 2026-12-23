@@ -1054,6 +1054,18 @@ std::optional<BotGroundWalk::Disk> BotAI::TouchArea(BotHazard::Hazard const& haz
     return {};
 }
 
+bool BotAI::InTouchReach(Player* bot, float x, float y)
+{
+    BotAI const* const ai = bot->IsInWorld() ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    if (!ai)
+        return false;
+    std::vector<BotGroundWalk::Disk> touches;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+        if (std::optional<BotGroundWalk::Disk> const touch = ai->TouchArea(hazard))
+            touches.push_back(*touch);
+    return BotGroundWalk::Covered(x, y, touches);
+}
+
 std::optional<BotGroundWalk::Disk> BotAI::PartyCircleOf(Player const* bot)
 {
     constexpr uint32 KeepMs = 1000;
@@ -1373,6 +1385,47 @@ bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<Bot
     return true;
 }
 
+bool BotAI::StandOffTouch(WorldObject const* centre, float radius, std::vector<BotHazard::Hazard> const& hazards, bool straight)
+{
+    std::vector<BotSoakPlan::GroundArea> touches;
+    for (BotHazard::Hazard const& hazard : hazards)
+        if (std::optional<BotGroundWalk::Disk> const touch = hazard.Source != centre ? TouchArea(hazard) : std::nullopt)
+            touches.push_back({ touch->X, touch->Y, touch->Radius });
+    std::optional<std::pair<float, float>> const stand = BotSoakPlan::ClearOfTouch(centre->GetPositionX(), centre->GetPositionY(), radius, touches,
+        BotHazard::COMBAT_TRIGGER_MARGIN, { me->GetPositionX(), me->GetPositionY() }, _soakStand);
+    if (!stand)
+    {
+        _soakStand.reset();
+        return false;
+    }
+    auto const [spotX, spotY] = *stand;
+    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), spotX, spotY, LastingGround(centre));
+    if (me->GetExactDist2d(spotX, spotY) > 0.5f && (!_soakStand || std::hypot(_soakStand->first - spotX, _soakStand->second - spotY) > 1.0f))
+        BotEvent("Combat", "encounter", "soak").Bot(me).Str("role", "off_touch").Real("distance", me->GetExactDist2d(centre)).Real("spot_x", spotX)
+            .Real("spot_y", spotY).UInt("areas", uint32(touches.size())).Bool("around", leg.Around).Real("inside_yd", leg.InsideYd)
+            .Real("straight_inside_yd", leg.StraightInsideYd).Bool("straight", straight).Emit();
+    _soakStand = stand;
+    _encounterSoakWalking = false;
+    if (me->GetExactDist2d(spotX, spotY) <= 0.5f)
+    {
+        if (me->isMoving())
+            me->StopMoving();
+        return true;
+    }
+    uint32 const now = getMSTime();
+    if (_encounterSoakMoveMs && getMSTimeDiff(_encounterSoakMoveMs, now) < (me->isMoving() ? 500u : 100u))
+        return true;
+    _encounterSoakMoveMs = now ? now : 1;
+    float x = straight ? spotX : leg.X;
+    float y = straight ? spotY : leg.Y;
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(x, y, z);
+    if (!straight)
+        BotEncounter::DetourFor(me, x, y, z);
+    me->GetMotionMaster()->MovePoint(0, x, y, z);
+    return true;
+}
+
 Optional<bool> BotAI::ExecuteSoakOrder()
 {
     Group const* const group = me->GetGroup();
@@ -1562,6 +1615,10 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         }
     }
     if (wholeParty && StandInSoak(centre, partyCircle.Radius, hazards))
+        return true;
+    // The strike at a touch throws a lone soaker out of its circle: it stands beside the creature's reach, not at the centre.
+    constexpr float CircleEdgeYd = 0.5f;
+    if (mine->Planned <= 1 && !hitOutside && StandOffTouch(centre, std::max(mine->Radius - CircleEdgeYd, 0.5f), hazards, late))
         return true;
     if (wholeParty)
         MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.3f, mine->Radius * 0.65f, false, partyCircle);

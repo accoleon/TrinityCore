@@ -1202,6 +1202,20 @@ void BotAI::AckPositionOrders()
     BotOrder::EmitChanges(board, me->GetMap());
 }
 
+bool BotAI::UpdateEncounterGather()
+{
+    Optional<BotOrder::Order> const order = me->IsAlive() && me->IsInCombat() ? StandOrder(BotOrder::PositionRole::Gather) : Optional<BotOrder::Order>();
+    if (!order || order->State != BotOrder::OrderState::Accepted)
+        return false;
+    if (me->GetExactDist2d(order->Position.X, order->Position.Y) <= 1.5f)
+    {
+        FireStandOrder(order->Id);
+        return false;
+    }
+    EncounterMoveTo(order->Position.X, order->Position.Y, EncounterSpotFloor(me, order->Position.X, order->Position.Y), "gather");
+    return true;
+}
+
 Optional<BotOrder::Order> BotAI::StandOrder(BotOrder::PositionRole role)
 {
     Group const* const group = me->GetGroup();

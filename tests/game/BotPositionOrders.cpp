@@ -461,3 +461,100 @@ TEST_CASE("Stand planner: refusal and reassignment", "[botposition]")
         REQUIRE(f.Lane.StandOf(Tank)->Position.Role == PositionRole::Tank);
     }
 }
+
+namespace
+{
+    constexpr uint32 RagingSquall = 1235623;
+    ObjectGuid const Sentinel = Guid(600);
+
+    /// The Sentinel on the south floor, its tank at (4576, -5234); the healer beside them, a caster on the north floor in reach.
+    BotPositionPlan::Snapshot SouthFloor(uint32 inMs, uint32 now = Now)
+    {
+        BotPositionPlan::Snapshot snapshot;
+        snapshot.NowMs = now;
+        snapshot.Parties = { Raid };
+        snapshot.Members.push_back(MemberAt(1, 4576.0f, -5234.0f, PositionRole::Tank));
+        snapshot.Members.push_back(MemberAt(2, 4570.0f, -5228.0f, PositionRole::Healer));
+        snapshot.Members.push_back(MemberAt(3, 4575.4f, -5188.8f, PositionRole::Ranged));
+        snapshot.Members.push_back(MemberAt(4, 4572.0f, -5195.0f, PositionRole::Melee));
+        snapshot.Gathers.push_back({ Raid, Sentinel, 244100, RagingSquall, 4576.0f, -5234.0f, 10.0f, inMs });
+        return snapshot;
+    }
+
+    void PlanGather(Fixture& f, BotPositionPlan::Snapshot const& snapshot)
+    {
+        f.Lane.Sweep(snapshot, f.Config);
+        f.Lane.Commit(snapshot, BotPositionPlan::PlanGathers(snapshot, f.Lane, f.Config, f.Usable));
+    }
+}
+
+TEST_CASE("Positions planner: a caster out of the gather walks to it in time for the cast", "[botpositions]")
+{
+    Fixture f;
+    // 36.7 yd of walk: five seconds and a quarter, and the spare before it. Nobody is asked earlier.
+    PlanGather(f, SouthFloor(9000));
+    REQUIRE(f.Lane.StandOf(Guid(3)) == nullptr);
+
+    PlanGather(f, SouthFloor(7500));
+    BotOrder::Order const* const order = f.Lane.StandOf(Guid(3));
+    REQUIRE(order != nullptr);
+    REQUIRE(order->Position.Role == PositionRole::Gather);
+    REQUIRE(order->Spell == RagingSquall);
+    REQUIRE(order->Position.DeadlineMs == Now + 7500);
+    // On its own side of the place, inside the radius, and off the floor it stood on.
+    REQUIRE(std::hypot(order->Position.X - 4576.0f, order->Position.Y + 5234.0f) <= 9.0f);
+    REQUIRE(order->Position.Y > -5234.0f);
+    REQUIRE(std::hypot(order->Position.X - 4575.4f, order->Position.Y + 5188.8f) > 30.0f);
+    // The tank, the melee member and the healer inside the radius keep their places.
+    for (uint64 const other : { 1, 2, 4 })
+        REQUIRE(f.Lane.StandOf(Guid(other)) == nullptr);
+
+    // While it walks it is not asked again.
+    uint64 const id = order->Id;
+    f.Orders.Ack(id, Reason::None, Now + 50);
+    PlanGather(f, SouthFloor(7000, Now + 500));
+    REQUIRE(f.Lane.StandOf(Guid(3))->Id == id);
+
+    // Once it stands there, no need is left for it.
+    BotPositionPlan::Snapshot there = SouthFloor(1000, Now + 6500);
+    there.Members[2].X = f.Lane.StandOf(Guid(3))->Position.X;
+    there.Members[2].Y = f.Lane.StandOf(Guid(3))->Position.Y;
+    REQUIRE(BotPositionPlan::PlanGathers(there, f.Lane, f.Config, f.Usable).empty());
+}
+
+TEST_CASE("Positions planner: a gather takes a usable spot and no member that cannot walk", "[botpositions]")
+{
+    Fixture f;
+    // A tornado lies over the near side of the place: the spot is on another side, out of it.
+    f.Usable = [](ObjectGuid, float x, float y) { return std::hypot(x - 4576.0f, y + 5226.0f) > 5.0f; };
+    PlanGather(f, SouthFloor(7000));
+    BotOrder::Order const* const order = f.Lane.StandOf(Guid(3));
+    REQUIRE(order != nullptr);
+    REQUIRE(std::hypot(order->Position.X - 4576.0f, order->Position.Y + 5226.0f) > 5.0f);
+    REQUIRE(std::hypot(order->Position.X - 4576.0f, order->Position.Y + 5234.0f) <= 10.0f);
+
+    // No spot at all: no order.
+    f.Usable = [](ObjectGuid, float, float) { return false; };
+    Fixture none;
+    none.Usable = f.Usable;
+    PlanGather(none, SouthFloor(7000));
+    REQUIRE(none.Lane.StandOf(Guid(3)) == nullptr);
+
+    // Stunned, dead or a human: not asked. Refused: asked again a second later.
+    for (int which = 0; which < 3; ++which)
+    {
+        Fixture held;
+        BotPositionPlan::Snapshot snapshot = SouthFloor(7000);
+        BotPositionPlan::Member& caster = snapshot.Members[2];
+        (which == 0 ? caster.CanMove : which == 1 ? caster.Alive : caster.Bot) = false;
+        PlanGather(held, snapshot);
+        REQUIRE(held.Lane.StandOf(Guid(3)) == nullptr);
+    }
+    Fixture refused;
+    PlanGather(refused, SouthFloor(7000));
+    refused.Orders.Ack(refused.Lane.StandOf(Guid(3))->Id, Reason::Stunned, Now + 100);
+    PlanGather(refused, SouthFloor(6800, Now + 200));
+    REQUIRE(refused.Lane.StandOf(Guid(3)) == nullptr);
+    PlanGather(refused, SouthFloor(5800, Now + 1200));
+    REQUIRE(refused.Lane.StandOf(Guid(3)) != nullptr);
+}

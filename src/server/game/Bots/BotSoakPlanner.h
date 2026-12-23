@@ -251,6 +251,12 @@ namespace BotSoakPlan
     std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
         std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
 
+    /// Where a lone soaker stands in a circle that creatures striking at a touch (\a touches, each \a marginYd wider than it strikes)
+    /// reach into: its own or the nearest spot out of all of them, by the margin where one is and else just out of their strike. None
+    /// while none reaches into the circle, or none of its spots is out of them.
+    std::optional<std::pair<float, float>> ClearOfTouch(float x, float y, float radius, std::vector<GroundArea> const& touches, float marginYd,
+        std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
+
     /// `CircleStand` in the part of the circle within \a nearYd of its centre while a spot there lies in none of \a ground, so the
     /// pushes that follow leave the member in the circle; else in all of it.
     std::optional<std::pair<float, float>> CircleStandNear(float x, float y, float radius, float nearYd, std::vector<GroundArea> const& ground,

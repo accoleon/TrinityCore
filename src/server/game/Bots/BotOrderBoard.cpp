@@ -139,6 +139,7 @@ namespace BotOrder
             case PositionRole::Spread:  return "spread";
             case PositionRole::Stack:   return "stack";
             case PositionRole::Pair:    return "pair";
+            case PositionRole::Gather:  return "gather";
         }
         return "unknown";
     }

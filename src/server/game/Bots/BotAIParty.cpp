@@ -513,6 +513,14 @@ void BotAI::UpdateInstanceParty()
         return;
     }
 
+    // A ranged or healing member walks to where a coming cast finds the party gathered; what needs no standing still it casts on the way.
+    if (UpdateEncounterGather())
+    {
+        ClaimMove(MoveOwner::Stand, "UpdateEncounterGather", claimNow + MOVE_CLAIM_HOLD_MS);
+        strikePassing();
+        return;
+    }
+
     // Only the puller starts a fight: a walk past a creature nobody has pulled is led round it, whichever layer issued it.
     bool const wayHeld = _wayHolds;
     _wayHolds = BotWayOrders::Owns(me);
