@@ -1394,11 +1394,12 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, rejected {}, no walk {}, walks {}", indoor, roofed, nopoly,
             raised, rejected, nowalk, walkCalls + aroundWalkCalls);
     };
-    // A target whose piece of navmesh has no open sky over it is entered by a verified one-way open-world link
-    // (`bot_nav_link` kind `drop`) whose far mouth lies on that piece: the far mouth within FLOOD_YD of the target and a
-    // walk from it to the target (NORMAL, or cut at the polygon cap). The landing is this search's own answer for the
-    // link's near mouth (an open-sky point the near mouth is walked to from, since the near mouth may itself lie on top of
-    // a model), and the walk takes the link from there (BotSteer PlanNavLink). One level deep; only when walkRequired.
+    // A target whose piece of navmesh has no open sky over it is entered by a verified open-world link (`bot_nav_link` kind
+    // `drop`, from -> to, or `walk`, from either mouth when two-way) whose far mouth lies on that piece: the far mouth
+    // within FLOOD_YD of the target and a walk from it to the target (NORMAL, or cut at the polygon cap). The landing is
+    // this search's own answer for the link's near mouth (an open-sky point the near mouth is walked to from, since the near
+    // mouth may itself lie on top of a model), and the walk takes the link from there (BotSteer PlanNavLink). One level
+    // deep; only when walkRequired.
     // The links tried are appended to \a why either way.
     auto linkMouth = [&]() -> bool
     {
@@ -1408,13 +1409,10 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         std::string tried;
         float best = std::numeric_limits<float>::max();
         float bx = 0.0f, by = 0.0f, bz = 0.0f;
-        for (BotNavLinks::Link const& link : BotNavLinks::Copy(map->GetId()))
+        auto tryLink = [&](BotNavLinks::Link const& link, G3D::Vector3 const& mouth, G3D::Vector3 const& foot)
         {
-            if (link.Kind != "drop")
-                continue;
-            G3D::Vector3 const foot(link.Bx, link.By, link.Bz), mouth(link.Ax, link.Ay, link.Az);
             if ((foot - G3D::Vector3(x, y, z)).length() > FLOOD_YD)
-                continue;
+                return;
             PathGenerator walk(bot);
             walk.CalculatePath(foot.x, foot.y, foot.z, x, y, z, false);
             // NORMAL, or a corridor cut at PathGenerator's polygon cap.
@@ -1422,7 +1420,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             if (walk.GetPathType() != PATHFIND_NORMAL && !capped)
             {
                 tried += fmt::format("{}link{}:foot_walk:{}", tried.empty() ? "" : " ", link.Id, uint32(walk.GetPathType()));
-                continue;
+                return;
             }
             float mx = 0.0f, my = 0.0f, mz = 0.0f;
             std::string sub;
@@ -1432,27 +1430,36 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             if (!ok)
             {
                 tried += fmt::format("{}link{}:mouth:{}", tried.empty() ? "" : " ", link.Id, sub);
-                continue;
+                return;
             }
             float const yd = (G3D::Vector3(mx, my, mz) - from).length();
             tried += fmt::format("{}link{}:ok:({:.1f}, {:.1f}, {:.1f}) {}", tried.empty() ? "" : " ", link.Id, mx, my, mz, sub);
             if (yd >= best)
-                continue;
+                return;
             best = yd;
             bx = mx;
             by = my;
             bz = mz;
+        };
+        for (BotNavLinks::Link const& link : BotNavLinks::Copy(map->GetId()))
+        {
+            if (link.Kind != "drop" && link.Kind != "walk")
+                continue;
+            G3D::Vector3 const a(link.Ax, link.Ay, link.Az), b(link.Bx, link.By, link.Bz);
+            tryLink(link, a, b);
+            if (link.Bidirectional && link.Kind == "walk")
+                tryLink(link, b, a);
         }
         if (best == std::numeric_limits<float>::max())
         {
             if (!tried.empty())
-                why += fmt::format("; drop links: {}", tried);
+                why += fmt::format("; links: {}", tried);
             return false;
         }
         ex = bx;
         ey = by;
         ez = bz;
-        why = fmt::format("the open-sky point of a drop link's near mouth onto the target's navmesh ({}); {}", tried, why);
+        why = fmt::format("the open-sky point of a link's near mouth onto the target's navmesh ({}); {}", tried, why);
         return true;
     };
     // Whether (px, py) qualifies; \a top receives its ground. \a k: the heading's index (0 the approach line).

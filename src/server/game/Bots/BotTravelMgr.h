@@ -521,12 +521,13 @@ public:
     /// there: on the leg's approach line (target -> from) within 40 yd of the target first, else the cheapest walk of a
     /// navmesh flood from the target's polygon (150 yd, 512 polygons), else the nearest on the other headings around the
     /// target within 60 yd; open sky over it, a navmesh polygon under it and a navmesh walk from it that reaches the target.
-    /// False (with \a why) when there is none, or when the flood walked the target's whole piece of navmesh without one.
+    /// A target whose piece of navmesh has none is landed for at the near mouth of a `drop` or `walk` link onto that piece.
+    /// False (with \a why) when there is none, or when the flood walked the target's whole piece without one and no link enters it.
     /// The map's grids around the target are loaded first. TryFlyTo and the `.bots flyplan` dry run use it.
     /// \a reject (when set) refuses a candidate point (x, y, ground z) besides those rules (a threat's reach over it);
     /// \a walkRequired false drops the walk-to-target rule and the navmesh flood: the nearest open-sky navmesh point.
     /// \a wayOut: the search is for a way out of (x, y, z) - the walk goes from there to the point, not from the point to it -
-    /// and leaves out the one-way links onto the target's navmesh.
+    /// and leaves out the authored links onto the target's navmesh.
     bool CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
         std::string& why, std::function<bool(float, float, float)> const& reject = nullptr, bool walkRequired = true,
         bool wayOut = false) const;
