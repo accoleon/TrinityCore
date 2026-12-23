@@ -1,23 +1,21 @@
 # Four level 90 bots of four classes beside the Image of Astalor Bloodsworn (266481) on the Coiled Isle, the giver of the curse
 # the relics drop under and the middle of the relics' area. Prey: A Ghostly Nightmare (96503) is in the log, nothing of it done.
-# The paladin wears a weak set and holds one Ossified Relic (274422) more than the hundred a brazier burns; the others hold none.
+# The paladin wears a set of 30% of the others' equipped item level, holds one Ossified Relic (274422) more than the hundred a brazier
+# burns, and has the hunt that pays a hundred of them (96528) behind him; the others hold none and earn them on that hunt.
 defaults
   level 90
-  quests rewarded 90806 92926 92945 93043 93086 93024 96004 96466 96474 96525 96532 96528
+  quests rewarded 90806 92926 92945 93043 93086 93024 96004 96466 96474 96525 96532
   quest 96503 held 0/1 0/1 0/1 0/1
   goal questing
   route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 12
 
 bot Islxpal human male paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 96004 96466 96474 96525 96532 96528
   gear
-    head=,id=40957
-    neck=,id=73015
-    shoulder=,id=40956
-    legs=,id=199010,bonus_id=6652/13642
-    feet=,id=199008,bonus_id=6652/13642
-    hands=,id=199009,bonus_id=6652/13642
-    finger1=,id=73018
-    finger2=,id=73019
+    head=,id=251126,bonus_id=12699/12843/13440,context=16
+    feet=,id=251107,bonus_id=12699/12843/13440,context=16
+    wrist=,id=263193,bonus_id=12699/12843/13440,context=16
+    back=,id=251132,bonus_id=12699/12843/13440,context=16
     main_hand=,id=199037,bonus_id=6652/13642
   bags
     0.10=,id=274422,count=101
