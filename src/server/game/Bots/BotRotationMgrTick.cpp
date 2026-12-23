@@ -707,6 +707,11 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             victim = BotAI::TankThreatPick(bot);
         else
             victim = FindNearbyAttacker(bot);
+        // An enemy its pet took off the bot is on no attacker list of the bot's. In an instance group the assist gives the
+        // target, and the pet's enemy is not one.
+        if (!victim && !(bot->GetGroup() && bot->GetMap() && bot->GetMap()->Instanceable()))
+            if (Pet* const pet = bot->GetPet())
+                victim = FindNearbyAttacker(bot, pet);
         if (victim)
         {
             // The same mount gate as the quest controller's attack: `Unit::Attack`

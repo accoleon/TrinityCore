@@ -316,12 +316,12 @@ namespace BotRotationDetail
         return window;
     }
 
-    Unit* FindNearbyAttacker(Player* bot)
+    Unit* FindNearbyAttacker(Player* bot, Unit* attacked)
     {
         Unit* best = nullptr;
         float bestDistance = 0.0f;
 
-        for (Unit* attacker : bot->getAttackers())
+        for (Unit* attacker : (attacked ? attacked : bot)->getAttackers())
         {
             if (!attacker || !attacker->IsAlive())
                 continue;

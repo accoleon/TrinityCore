@@ -464,7 +464,7 @@ namespace BotRotationDetail
         uint32 landMs, uint32 remainingMs, bool channeled, uint32 horizonMs, float chance, uint32 depth, std::vector<HealHit>& out);
     BotTimeline::ListPtr AcquireTimeline(Unit* member);
     int64 KickWindowFor(Player* bot, Unit* caster, uint8& rank, bool& scheduled);
-    Unit* FindNearbyAttacker(Player* bot);
+    Unit* FindNearbyAttacker(Player* bot, Unit* attacked = nullptr);
     void NoteConjureCast(Player* bot, uint32 spellId);
     void CheckConjure(Player* bot);
 

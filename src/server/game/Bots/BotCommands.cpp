@@ -2087,8 +2087,8 @@ public:
         return true;
     }
 
-    // .bots combat <bot> - the bot's combat state and every PvP / PvE combat reference's other unit (what
-    // .debug combat prints for a selected unit, from the console).
+    // .bots combat <bot> - the bot's combat state, its and its pet's victim and attackers, and every PvP / PvE combat
+    // reference's other unit (what .debug combat prints for a selected unit, from the console).
     static bool HandleBotsCombatCommand(ChatHandler* handler, std::string_view botName)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
@@ -2101,6 +2101,11 @@ public:
         CombatManager const& combat = bot->GetCombatManager();
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' in combat {} (manager {}), map {} instance {}: {} PvP + {} PvE references", bot->GetName(),
             bot->IsInCombat() ? 1 : 0, combat.HasCombat() ? 1 : 0, bot->GetMapId(), bot->GetInstanceId(), combat.GetPvPCombatRefs().size(), combat.GetPvECombatRefs().size()));
+        Unit const* const victim = bot->GetVictim();
+        Pet const* const pet = bot->GetPet();
+        handler->SendSysMessage(Trinity::StringFormat("victim {}, attackers {}, pet {} victim {} attackers {}", victim ? victim->GetName() : "none",
+            bot->getAttackers().size(), pet ? pet->GetName() : "none", pet && pet->GetVictim() ? pet->GetVictim()->GetName() : "none",
+            pet ? pet->getAttackers().size() : 0));
         auto describe = [&](char const* kind, CombatReference const* ref)
         {
             Unit const* other = ref->GetOther(bot);
