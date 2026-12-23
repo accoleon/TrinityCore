@@ -77,7 +77,9 @@ struct go_prey_unlock_object : public GameObjectAI
         {
             case GO_CRYSTALLINE_VESSEL:
                 AstalorSays(me, player, SAY_VESSEL);
-                break;
+                // The template's gossip menu has no text, so the default use would open an empty gossip window.
+                player->KillCreditGO(me->GetEntry(), me->GetGUID());
+                return true;
             case GO_TRAP_FIRST:
                 AstalorSays(me, player, SAY_TRAP_FIRST);
                 break;
