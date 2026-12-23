@@ -113,3 +113,12 @@ TEST_CASE("Loose creatures: a deadly one beside the tank is stopped too", "[botp
     CHECK_FALSE(NeedsStop({ .VictimGapYd = 2.0f, .SwingShare = 1.0f, .TankYd = 5.0f }, { .TankLives = true, .Taunted = true }));
     CHECK_FALSE(NeedsStop({ .VictimGapYd = 2.0f, .SwingShare = 0.5f, .TankYd = 5.0f }, { .TankLives = true }));
 }
+
+TEST_CASE("Pick up: the ranged strike goes to a creature that shoots, then to the nearest", "[botpickup]")
+{
+    using BotPickUpRules::StrikesFirst;
+    CHECK(StrikesFirst({ .Shoots = true, .TankYd = 25.0f }, { .Shoots = false, .TankYd = 10.0f }));
+    CHECK_FALSE(StrikesFirst({ .Shoots = false, .TankYd = 10.0f }, { .Shoots = true, .TankYd = 25.0f }));
+    CHECK(StrikesFirst({ .Shoots = true, .TankYd = 12.0f }, { .Shoots = true, .TankYd = 25.0f }));
+    CHECK_FALSE(StrikesFirst({ .Shoots = false, .TankYd = 12.0f }, { .Shoots = false, .TankYd = 12.0f }));
+}

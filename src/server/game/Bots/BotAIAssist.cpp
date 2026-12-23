@@ -1067,7 +1067,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
                     != encounter->BossEntries.end();
 
     // A pack that ran at the tank and that it has not struck yet turns on the first member that damages it, area damage of an
-    // opener included: the damage dealers let the tank strike first.
+    // opener included: the damage dealers let the tank strike first. A hit too small to hold the creature (a worn proc's) is no strike.
     uint32 unstruck = 0, pack = 0;
     bool tankStrikeWait = false;
     if (instanceTank && !encounterKill)
@@ -1077,7 +1077,9 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
                 && (attacker == target || attacker->GetExactDist2d(target) <= BOT_TANK_STRIKE_PACK_YD))
             {
                 ++pack;
-                if (attacker->GetThreatManager().GetThreat(instanceTank) <= 0.0f)
+                Creature const* const creature = attacker->ToCreature();
+                if (!BotStandOpener::HoldsByStrike(attacker->GetThreatManager().GetThreat(instanceTank), attacker->GetMaxHealth(),
+                    creature && (creature->IsDungeonBoss() || creature->isWorldBoss())))
                     ++unstruck;
             }
         uint32 const limitMs = policy && policy->WaitForAttackMs ? uint32(std::max(0, *policy->WaitForAttackMs)) : uint32(sBotConfig->Assist.WaitForAttack);

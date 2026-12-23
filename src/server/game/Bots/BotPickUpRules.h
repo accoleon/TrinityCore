@@ -58,6 +58,19 @@ namespace BotPickUpRules
         return a.TankYd < b.TankYd;
     }
 
+    /// A creature the tank has not struck, as the aim of its next ranged strike.
+    struct Unstruck
+    {
+        bool Shoots = false;            // it shoots or casts from where it stands and never comes into the tank's area hits
+        float TankYd = 0.0f;
+    };
+
+    /// Whether the tank strikes \a a at range before \a b: one that shoots, then the nearest.
+    inline bool StrikesFirst(Unstruck const& a, Unstruck const& b)
+    {
+        return a.Shoots != b.Shoots ? a.Shoots : a.TankYd < b.TankYd;
+    }
+
     /// A loose creature the tank does not answer in time is stopped by another member: it swings within this.
     constexpr float STOP_AHEAD_SEC = 2.5f;
     /// A creature this near the tank is struck by it.

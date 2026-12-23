@@ -40,6 +40,8 @@
 #include "BotQuestMgr.h"
 #include "BotGatherCapacity.h"
 #include "BotGatherKit.h"
+#include "BotPickUpRules.h"
+#include "BotStandOpener.h"
 #include "BotTankFacing.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
@@ -1178,6 +1180,9 @@ namespace BotRotationDsl
         // (the centre included); a third argument of 1 counts only the enemies the bot has no threat on yet (a tag's aim).
         { "enemy_cluster",           G_EnemyCluster,         false, 2 },
         { "enemy_cluster_count",     G_EnemyClusterCount,    false, 2 },
+        // The creature a tank strikes at range because its own strikes have not won it: it fights the party between the first and the
+        // second argument's yards from the bot (`FindUnstruckEnemy`).
+        { "unstruck_enemy",          G_UnstruckEnemy,        false, 2 },
         // The most fighting enemies one of the bot's shapes strikes at its facing now (`BotPackFacing::Struck`): a cone of the
         // first argument's yards and the second argument's degrees (90 when absent), and its recent cone and line abilities
         // (`BotAI::PackShapes`).
@@ -1377,7 +1382,8 @@ namespace BotRotationDsl
         { "top_damage_ally",         TargetKind::PointerGate },
         { "ally_cluster",            TargetKind::PointerGate },
         { "ally_link",               TargetKind::PointerGate },
-        { "enemy_cluster",           TargetKind::PointerGate }
+        { "enemy_cluster",           TargetKind::PointerGate },
+        { "unstruck_enemy",          TargetKind::PointerGate }
     };
 
     Unit* Context::UnitFor(TargetKind kind) const
@@ -2544,6 +2550,33 @@ namespace BotRotationDsl
                 return nullptr;
             count = int64(n);
             return candidates[best];
+        }
+
+        /// `unstruck_enemy(beyond, range)`: of the creatures that fight a member of the party, \a beyond yd (reach to reach) or more from the
+        /// bot and within \a range yd and sight of it, the one it strikes first (`BotPickUpRules::StrikesFirst`) among those it has no threat
+        /// on worth a strike (`BotStandOpener::HoldsByStrike`). Creatures under a control that damage breaks and
+        /// those the party kills first wherever they stand are left out.
+        Unit* FindUnstruckEnemy(Player* bot, float beyond, float range)
+        {
+            Unit* best = nullptr;
+            BotPickUpRules::Unstruck bestFacts;
+            for (Unit* unit : FightingEnemiesWithin(bot, range))
+            {
+                Creature* const creature = unit->ToCreature();
+                if (!creature || !creature->GetVictim() || !bot->IsInRaidWith(creature->GetVictim()) || !creature->CanHaveThreatList() || creature->HasBreakableByDamageCrowdControlAura()
+                    || bot->GetDistance(creature) < beyond || bot->GetExactDist2d(creature) > range
+                    || BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry()))
+                    continue;
+                if (BotStandOpener::HoldsByStrike(creature->GetThreatManager().GetThreat(bot, true), creature->GetMaxHealth(),
+                    creature->IsDungeonBoss() || creature->isWorldBoss()))
+                    continue;
+                BotPickUpRules::Unstruck const facts{ .Shoots = !creature->CanMelee(), .TankYd = bot->GetExactDist2d(creature) };
+                if ((best && !BotPickUpRules::StrikesFirst(facts, bestFacts)) || !bot->IsWithinLOSInMap(creature))
+                    continue;
+                best = creature;
+                bestFacts = facts;
+            }
+            return best;
         }
 
         /// `enemies_in_front(range, cone)`: the most fighting enemies one of the bot's shapes strikes at its facing now
@@ -3920,6 +3953,9 @@ namespace BotRotationDsl
                         float(EvalNumber(*node.Args[1], ctx, element)), untagged, count);
                     return gate == G_EnemyCluster ? Value::Unit_(centre) : Value::Num(count);
                 }
+                case G_UnstruckEnemy:
+                    return Value::Unit_(node.Args.size() < 2 ? nullptr : FindUnstruckEnemy(bot, float(EvalNumber(*node.Args[0], ctx, element)),
+                        float(EvalNumber(*node.Args[1], ctx, element))));
                 case G_EnemiesInFront:
                 {
                     float const range = node.Args.empty() ? 8.0f : float(EvalNumber(*node.Args[0], ctx, element));

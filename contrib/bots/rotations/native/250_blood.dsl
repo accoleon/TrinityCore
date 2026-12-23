@@ -57,6 +57,14 @@ when victim and knows(49998) and self_hp_pct <= 60 and ready(49998) and affordab
 # With the victim out of reach (the walk to the next creatures, a victim running in) Death Strike goes to the creatures that follow.
 when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 60 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
 
+# The opening of a stand comes before the short cooldowns, for the threat on every creature before the damage dealers' burst: Blood Boil on
+# a creature in its reach that no strike holds yet, Death and Decay under a pack (its ticks strike the creatures that run in later: in the
+# logged Blood keys it lands the first strike on a third of the creatures, Blood Boil on another third), Death's Caress on a creature that
+# stands off, one that shoots or casts first.
+when in_combat and pull_gather != 1 and knows(50842) and unstruck_enemy(0, 8) and ready(50842) -> cast 50842
+when in_combat and pull_gather != 1 and knows(43265) and enemies_within(8) >= 4 and not has_aura(188290) and ready(43265) and affordable(43265) -> cast 43265
+when in_combat and pull_gather != 1 and knows(195292) and unstruck_enemy(8, 30) and ready(195292) and affordable(195292) -> cast 195292 unstruck_enemy(8, 30)
+
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike): inside an instance it is held for
@@ -94,8 +102,10 @@ when victim and knows(49998) and max_power(6) - power(6) <= 200 and ready(49998)
 # Bone Shield (SimulationCraft midnight San'layn list; the logged +24 player casts 38 of its 64 Marrowrends at 10 stacks).
 when victim and knows(195182) and aura_stacks(1310372) >= 10 and ready(195182) and affordable(195182) -> cast 195182 victim
 
-# The gather walk (pull_gather 1): Death's Caress tags the next creatures at range, Blood Boil on
-# cooldown. Dancing Rune Weapon, Vampiric Blood and Death and Decay wait for the stand, as the logged +24 player holds them.
+# The gather walk (pull_gather 1): Death and Decay on three or more creatures without a strike (the logged Blood players cast it on the run at
+# 7 to 12 yards a second, three to nine creatures first struck by it), Death's Caress tags the next creatures at range, Blood Boil on
+# cooldown. Dancing Rune Weapon and Vampiric Blood wait for the stand, as the logged +24 player holds them.
+when in_combat and pull_gather == 1 and knows(43265) and enemy_cluster_count(8, 30, 1) >= 3 and ready(43265) and affordable(43265) -> cast_at 43265 at enemy_cluster(8, 30, 1)
 when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8, 30, 1) >= 1 and ready(195292) and affordable(195292) -> cast 195292 enemy_cluster(8, 30, 1)
 when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10, 10, 1) >= 1 and ready(50842) -> cast 50842
 # With the victim out of reach the strikes go to the creatures that follow: the logged +24 player lands 29 Death, Heart and Vampiric Strikes and

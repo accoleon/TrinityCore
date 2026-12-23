@@ -117,3 +117,13 @@ TEST_CASE("Stand opener: a heavy hitter on the tank is the tank's to strike firs
     CHECK_FALSE(LeavesToTank(false, 0.0f, 1.03f, 0));
     CHECK_FALSE(LeavesToTank(true, 0.0f, 0.2f, 0));
 }
+
+TEST_CASE("Stand opener: a hit of a worn effect does not hold a pack creature, any threat holds a boss", "[botstandopener]")
+{
+    using BotStandOpener::HoldsByStrike;
+    CHECK_FALSE(HoldsByStrike(0.0f, 40000000, false));
+    CHECK_FALSE(HoldsByStrike(105000.0f, 40000000, false));
+    CHECK(HoldsByStrike(400000.0f, 40000000, false));
+    CHECK(HoldsByStrike(105000.0f, 900000000, true));
+    CHECK_FALSE(HoldsByStrike(0.0f, 900000000, true));
+}

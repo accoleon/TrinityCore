@@ -1,0 +1,108 @@
+('4', 'Brewmaster key', False) 4 0.41 s a key 0.08 damage
+('4', 'unstruck: a free global or more spent elsewhere', False) 12 1.0 s a key 0.1 damage
+('4', 'unstruck: a free global or more spent elsewhere', True) 2 0.17 s a key 0.03 damage
+('4', 'unstruck: already on the three strikes', False) 11 1.17 s a key 0.16 damage
+('4', 'unstruck: already on the three strikes', True) 1 0.09 s a key 0.02 damage
+('4', 'unstruck: under one global to answer', False) 1 0.17 s a key 0.03 damage
+('5', 'Brewmaster key', False) 4 0.68 s a key 0.08 damage
+('5', 'unstruck: a free global or more spent elsewhere', False) 12 1.09 s a key 0.22 damage
+('5', 'unstruck: a free global or more spent elsewhere', True) 5 1.54 s a key 0.32 damage
+('5', 'unstruck: already on the three strikes', False) 5 0.59 s a key 0.09 damage
+('5', 'unstruck: under one global to answer', True) 1 0.09 s a key 0.02 damage
+('6', 'Brewmaster key', False) 2 0.17 s a key 0.02 damage
+('6', 'struck late: a free global or more spent elsewhere', False) 7 0.75 s a key 0.17 damage
+('6', 'struck late: a free global or more spent elsewhere', True) 3 0.35 s a key 0.06 damage
+('6', 'struck late: no global between', False) 11 0.91 s a key 0.15 damage
+('6', 'struck late: no global between', True) 15 2.38 s a key 0.21 damage
+('7', 'Brewmaster key', False) 5 0.41 s a key 0.04 damage
+('7', 'over the tank: first 6 s', False) 7 0.58 s a key 0.08 damage
+('7', 'over the tank: first 6 s', True) 11 1.92 s a key 0.21 damage
+('7', 'over the tank: later', False) 11 0.97 s a key 0.14 damage
+('7', 'over the tank: later', True) 7 0.95 s a key 0.13 damage
+pressed before the first strike [(50842, 24), (195182, 21), (195292, 20), (49998, 18), (49028, 15), (433895, 12), (43265, 8), (206930, 2)]
+('4', 'mj/aa', 26.5, 'Curious Yearling', 'Holy', 2.9, [(0.7, 195182, 5)], 'runes', [5, 6], 'unstruck: a free global or more spent elsewhere')
+('4', 'mj/aa', 27.5, 'Keen-Eyed Striker', 'Holy', 3.9, [(0.7, 195182, 5)], 'runes', [6, 6], 'unstruck: a free global or more spent elsewhere')
+('6', 'mj/aa', 126.3, 'Territorial Matriarch', 'Arms', 2.1, [], 'runes', [6], 'struck late: no global between')
+('4', 'mj/aa', 622.1, 'Curious Yearling', 'Holy', 4.2, [(3.3, 195182, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('4', 'mj/aa', 886.2, 'Frostfang', 'Holy', 3.2, [(0.9, 49028, 4)], 'runes', [4, 4], 'unstruck: a free global or more spent elsewhere')
+('6', 'mj/aa', 1659.8, 'Loyal Saberfang', 'Subtlety', 1.3, [], 'runes', [4, 4], 'struck late: no global between')
+('6', 'mj/aa', 1659.9, 'Ruthless Totemcaller', 'Subtlety', 1.4, [], 'runes', [4, 4], 'struck late: no global between')
+('6', 'mj/aa', 1754.3, 'Loyal Saberfang', 'Arms', 1.0, [], 'runes', [4], 'struck late: no global between')
+('5', 'mj/ab', 21.4, 'Keen-Eyed Striker', 'Arms', 2.3, [(0.3, 50842, None)], 'runes', [3, 3], 'unstruck: already on the three strikes')
+('6', 'mj/ab', 34.9, 'Keen-Eyed Striker', 'Arms', 3.1, [(0.1, 195292, 4), (2.8, 49028, 4)], 'runes', [4, 4], 'struck late: a free global or more spent elsewhere')
+('5', 'mj/ab', 214.2, 'Spirit of Hunger', 'Arms', 1.0, [(0.6, 49998, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('4', 'mj/ab', 961.2, 'Keen-Eyed Striker', 'Holy', 1.7, [(0.9, 49028, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('5', 'mj/ab', 1920.1, 'Stormbound Mystic', 'Arms', 7.0, [(1.2, 49998, 3), (2.2, 43265, 5), (3.1, 49998, 5), (4.1, 50842, 5), (5.0, 433895, 5), (6.0, 206930, 5), (7.0, 206930, 4)], 'runes', [5, 4], 'unstruck: a free global or more spent elsewhere')
+('4', 'mj/ac', 32.8, 'Keen-Eyed Striker', 'Holy', 2.6, [(0.9, 195292, 3)], 'runes', [2, 2], 'unstruck: already on the three strikes')
+('4', 'mj/ac', 32.9, 'Keen-Eyed Striker', 'Holy', 2.7, [(0.9, 195292, 3)], 'runes', [2, 2], 'unstruck: already on the three strikes')
+('6', 'mj/ac', 34.8, 'Keen-Eyed Striker', 'Elemental', 4.6, [(0.9, 195292, 3)], 'runes', [3, 3], 'struck late: no global between')
+('4', 'mj/ac', 142.5, 'Thornclaw Gatherer', 'Holy', 1.7, [(0.8, 195292, 5)], 'runes', [4, 5], 'unstruck: already on the three strikes')
+('4', 'mj/ac', 142.6, 'Spirit of Hunger', 'Holy', 1.8, [(0.8, 195292, 5)], 'runes', [4, 5], 'unstruck: already on the three strikes')
+('5', 'mj/ac', 1048.3, 'Avatar of Determination', 'Elemental', 4.7, [(1.0, 195182, 5), (2.6, 195182, 3), (4.1, 49998, 1)], 'runes', [1, 1], 'unstruck: a free global or more spent elsewhere')
+('6', 'mj/ac', 2303.1, 'Ruthless Totemcaller', 'Subtlety', 0.5, [], 'runes', [6, 6], 'struck late: no global between')
+('6', 'mj/ba', 84.3, 'Curious Yearling', 'Arms', 1.1, [], 'runes', [6], 'struck late: no global between')
+('5', 'mj/bb', 978.0, 'Keen-Eyed Striker', 'Arms', 2.0, [(1.2, 49028, 1)], 'runes', [1, 1], 'unstruck: a free global or more spent elsewhere')
+('5', 'mj/bb', 978.0, 'Thornclaw Gatherer', 'Arms', 2.0, [(1.2, 49028, 1)], 'runes', [1, 1], 'unstruck: a free global or more spent elsewhere')
+('6', 'mj/bb', 2421.7, 'Loyal Saberfang', 'Subtlety', 0.5, [], 'runes', [6, 6], 'struck late: no global between')
+('6', 'mj/bb', 2423.2, 'Loyal Saberfang', 'Arms', 2.0, [], 'runes', [6, 6], 'struck late: no global between')
+('6', 'nb/aa', 165.0, 'Spirit of Hunger', 'Elemental', 2.9, [(0.7, 50842, 5)], 'runes', [5, 5], 'struck late: no global between')
+('5', 'nb/aa', 343.4, 'Spirit of Hunger', 'Arms', 1.0, [(0.0, 433895, 0), (0.8, 49998, 1)], 'runes', [0, 1], 'unstruck: a free global or more spent elsewhere')
+('5', 'nb/aa', 713.6, 'Thornclaw Gatherer', 'Arms', 2.3, [], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('6', 'nb/aa', 998.4, 'Glacial Revenant', 'Holy', 2.8, [(0.2, 195292, 5)], 'runes', [5, 4], 'struck late: no global between')
+('5', 'nb/aa', 1831.9, 'Loyal Saberfang', 'Subtlety', 0.4, [], 'runes', [6, 5], 'unstruck: under one global to answer')
+('6', 'nb/aa', 1833.0, 'Ruthless Totemcaller', 'Subtlety', 1.2, [], 'runes', [5, 5], 'struck late: no global between')
+('6', 'nb/aa', 1833.0, 'Loyal Saberfang', 'Subtlety', 1.2, [], 'runes', [5, 5], 'struck late: no global between')
+('6', 'nb/aa', 1833.1, 'Ruthless Totemcaller', 'Subtlety', 1.3, [], 'runes', [5, 5], 'struck late: no global between')
+('6', 'nb/aa', 1836.7, 'Bonded Beasttamer', 'Subtlety', 5.2, [(1.3, 49028, 5)], 'runes', [5, 4], 'struck late: a free global or more spent elsewhere')
+('5', 'nb/aa', 1836.8, 'Bonded Beasttamer', 'Subtlety', 5.3, [(1.3, 49028, 5), (3.8, 433895, 5), (4.8, 49998, 4)], 'runes', [5, 4], 'unstruck: a free global or more spent elsewhere')
+('6', 'nb/aa', 1838.4, 'Loyal Saberfang', 'Arms', 6.9, [(1.3, 49028, 5), (3.8, 433895, 5), (4.8, 49998, 4), (5.6, 433895, 4), (6.4, 433895, 4)], 'runes', [4, 3], 'struck late: a free global or more spent elsewhere')
+('6', 'nb/ab', 808.8, 'Frostfang', 'Elemental', 2.0, [], 'runes', [5, 6], 'struck late: no global between')
+('5', 'nb/ab', 1107.4, 'Terra Rumbler', 'Holy', 3.2, [(1.2, 50842, 5)], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('6', 'nb/ab', 1777.4, 'Ruthless Totemcaller', 'Arms', 1.0, [], 'runes', [5, 5], 'struck late: no global between')
+('6', 'nb/ab', 1869.4, 'Bonded Beasttamer', 'Elemental', 4.5, [(1.7, 50842, 4), (2.5, 50842, 4)], 'runes', [4, 4], 'struck late: no global between')
+('5', 'nb/ac', 777.7, 'Thornclaw Gatherer', 'Arms', 3.0, [], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('5', 'nb/ac', 778.7, 'Keen-Eyed Striker', 'Arms', 4.0, [(3.9, 195292, 5)], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('6', 'nb/ac', 1777.7, 'Ruthless Totemcaller', 'Subtlety', 1.2, [], 'runes', [4, 5], 'struck late: no global between')
+('6', 'nb/ac', 1777.9, 'Ruthless Totemcaller', 'Subtlety', 1.4, [], 'runes', [4, 5], 'struck late: no global between')
+('6', 'nb/ac', 1777.9, 'Loyal Saberfang', 'Subtlety', 1.4, [], 'runes', [4, 5], 'struck late: no global between')
+('4', 'nb/bb', 21.4, 'Thornclaw Gatherer', 'Holy', 2.6, [(0.7, 50842, 3)], 'runes', [3, 3], 'unstruck: already on the three strikes')
+('6', 'nb/bb', 35.8, 'Curious Yearling', 'Elemental', 5.1, [(0.4, 195292, 5), (3.5, 49028, 5)], 'runes', [5, 5], 'struck late: a free global or more spent elsewhere')
+('6', 'nb/bb', 37.7, 'Keen-Eyed Striker', 'Elemental', 7.0, [(0.4, 195292, 5), (3.5, 49028, 5), (4.6, 43265, 5), (5.6, 433895, 5)], 'runes', [5, 5], 'struck late: a free global or more spent elsewhere')
+('6', 'nb/bb', 765.1, 'Keen-Eyed Striker', 'Elemental', 1.5, [(0.4, 49028, 3)], 'runes', [3, 3], 'struck late: a free global or more spent elsewhere')
+('5', 'nb/bc', 20.4, 'Keen-Eyed Striker', 'Arms', 2.0, [(0.2, 195292, 5), (1.2, 50842, 5)], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('6', 'nb/bc', 32.5, 'Territorial Matriarch', 'Holy', 3.1, [(0.5, 195182, 5), (1.5, 195292, 3), (2.8, 43265, 3)], 'runes', [3, 3], 'struck late: a free global or more spent elsewhere')
+('4', 'nb/bc', 820.2, 'Thornclaw Gatherer', 'Holy', 3.5, [], 'runes', [4, 3], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/aa', 255.7, 'Spirit of Hunger', 'Elemental', 12.0, [(0.9, 50842, None), (5.4, 43265, 5), (8.0, 50842, None), (9.0, 49998, 5), (10.6, 49998, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/aa', 257.7, 'Spirit of Hunger', 'Arms', 12.0, [(3.4, 43265, 5), (6.0, 50842, None), (7.0, 49998, 5), (8.6, 49998, 5), (10.1, 433895, 5), (11.1, 49028, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('6', 'no/aa', 868.2, 'Frostfang', 'Holy', 2.5, [(1.0, 50842, None)], 'runes', [5, 5], 'struck late: no global between')
+('4', 'no/aa', 1451.4, 'Ruthless Totemcaller', 'Holy', 4.0, [(1.8, 195292, 3), (3.3, 50842, None)], 'runes', [3], 'unstruck: already on the three strikes')
+('4', 'no/aa', 1548.4, 'Bonded Beasttamer', 'Holy', 2.4, [(1.7, 195182, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('4', 'no/aa', 1548.5, 'Bonded Beasttamer', 'Holy', 2.5, [(1.7, 195182, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('6', 'no/aa', 1550.8, 'Bonded Beasttamer', 'Elemental', 4.8, [(1.7, 195182, 5)], 'runes', [3, 3], 'struck late: a free global or more spent elsewhere')
+('4', 'no/ab', 337.3, 'Territorial Matriarch', 'Holy', 1.7, [], 'runes', [5], 'unstruck: already on the three strikes')
+('4', 'no/ab', 636.8, 'Curious Yearling', 'Holy', 3.6, [(0.6, 50842, None), (2.1, 195182, 5)], 'runes', [5, 3], 'unstruck: a free global or more spent elsewhere')
+('6', 'no/ab', 638.2, 'Curious Yearling', 'Arms', 5.0, [(0.6, 50842, None)], 'runes', [3, 1], 'struck late: no global between')
+('4', 'no/ab', 735.5, 'Frostfang', 'Holy', 4.0, [(0.4, 50842, None), (3.9, 195292, 5)], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('4', 'no/ab', 735.6, 'Frostfang', 'Holy', 4.1, [(0.4, 50842, None), (3.9, 195292, 5)], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('6', 'no/ac', 574.2, 'Thornclaw Gatherer', 'Holy', 2.8, [(0.7, 433895, 1), (2.3, 50842, 1)], 'runes', [1, 1], 'struck late: a free global or more spent elsewhere')
+('4', 'no/ac', 578.5, 'Thornclaw Gatherer', 'Holy', 1.9, [(0.8, 49998, 3)], 'runes', [3, 3], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/ac', 1770.6, 'Bonded Beasttamer', 'Arms', 3.7, [(1.8, 49028, 5), (3.2, 43265, 5)], 'runes', [5, 5], 'unstruck: a free global or more spent elsewhere')
+('4', 'no/ad', 248.7, 'Territorial Matriarch', 'Holy', 1.9, [(0.0, 195292, 3)], 'runes', [3, 3], 'unstruck: already on the three strikes')
+('4', 'no/ad', 569.0, 'Curious Yearling', 'Holy', 3.0, [(0.6, 195182, 5), (1.7, 195182, 3)], 'runes', [3, 1], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/ad', 569.0, 'Territorial Matriarch', 'Holy', 3.0, [(0.6, 195182, 5), (1.7, 195182, 3)], 'runes', [3, 1], 'unstruck: a free global or more spent elsewhere')
+('6', 'no/ad', 1644.7, 'Bonded Beasttamer', 'Elemental', 2.4, [], 'runes', [6, 5], 'struck late: no global between')
+('6', 'no/ad', 1644.9, 'Bonded Beasttamer', 'Elemental', 2.6, [], 'runes', [6, 5], 'struck late: no global between')
+('4', 'no/ad', 1654.0, 'Ruthless Totemcaller', 'Holy', 3.2, [(0.5, 195292, 5)], 'runes', [5, 5], 'unstruck: already on the three strikes')
+('5', 'no/ad', 1664.3, 'Bonded Beasttamer', 'Elemental', 12.0, [(1.5, 49998, 5), (2.9, 50842, None), (5.2, 195182, 5), (6.7, 43265, 4), (7.7, 49028, 3), (8.8, 433895, 3), (9.8, 433895, 3), (10.8, 49998, 2), (12.0, 433895, 4)], 'runes', [2, 4], 'unstruck: a free global or more spent elsewhere')
+('6', 'no/ba', 2311.9, 'Loyal Saberfang', 'Elemental', 1.9, [], 'runes', [6, 5], 'struck late: no global between')
+('6', 'no/ba', 2312.7, 'Bonded Beasttamer', 'Elemental', 2.7, [], 'runes', [5, 3], 'struck late: no global between')
+('4', 'no/bb', 1166.1, 'Terra Rumbler', 'Holy', 2.2, [(0.6, 195292, 2)], 'runes', [0, 2], 'unstruck: already on the three strikes')
+('5', 'no/bc', 1005.4, 'Frostfang', 'Arms', 2.2, [(0.8, 195182, 3)], 'runes', [1, 1], 'unstruck: a free global or more spent elsewhere')
+('4', 'no/bc', 1005.5, 'Frostfang', 'Holy', 2.3, [(0.8, 195182, 3)], 'runes', [1, 1], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/bc', 853.1, 'Curious Yearling', 'Holy', 3.5, [(0.6, 195182, 5), (1.6, 50842, 3)], 'runes', [5, 3], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/bc', 2448.9, 'Bonded Beasttamer', 'Elemental', 3.2, [(0.2, 195182, 4)], 'runes', [2, 2], 'unstruck: a free global or more spent elsewhere')
+('5', 'no/bc', 2460.0, 'Bonded Beasttamer', 'Elemental', 12.0, [(3.0, 50842, 3), (4.0, 195182, 4), (5.8, 50842, 3), (6.8, 43265, 3), (7.8, 49998, 2), (8.9, 195182, 2), (9.9, 50842, 1), (10.9, 49998, 2), (11.9, 195292, 3)], 'runes', [2, 3], 'unstruck: a free global or more spent elsewhere')
+('4', 'no/bd', 34.9, 'Keen-Eyed Striker', 'Holy', 4.6, [(0.1, 50842, 2), (1.2, 49998, 2)], 'runes', [3, 5], 'unstruck: a free global or more spent elsewhere')
+('4', 'no/bd', 353.7, 'Spirit of Hunger', 'Holy', 1.0, [(0.3, 49028, 6)], 'runes', [6], 'unstruck: a free global or more spent elsewhere')
+('6', 'no/bd', 470.3, 'Territorial Matriarch', 'Arms', 2.8, [(0.8, 49998, 5), (2.4, 195292, 5)], 'runes', [5, 5], 'struck late: a free global or more spent elsewhere')
+('4', 'no/bd', 875.4, 'Spirit of Hunger', 'Holy', 0.0, [], 'runes', [], 'unstruck: under one global to answer')

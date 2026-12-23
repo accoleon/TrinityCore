@@ -79,6 +79,13 @@ namespace BotStandOpener
         return tankThreatPct >= TANK_STRUCK_PCT;
     }
 
+    /// Whether the tank's \a threat holds a creature of \a maxHealth against a first hit of another member. On a \a boss any threat
+    /// counts: half a percent of its health takes the tank seconds, and a boss is no pack that scatters.
+    inline bool HoldsByStrike(float threat, uint64 maxHealth, bool boss)
+    {
+        return boss ? threat > 0.0f : maxHealth && Struck(100.0f * threat / float(maxHealth));
+    }
+
     /// Whether a member strikes a creature while the puller still draws the gather. One that attacks another member
     /// (\a attacksTank false) is always fought. One on the puller is a damage dealer's as soon as the puller has struck it; the
     /// healer (\a healer) leaves it until the stand, its first damage would turn the creatures drawn without a hit on it.
