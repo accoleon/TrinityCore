@@ -1233,6 +1233,9 @@ private:
     /// running, so this cannot degenerate into kiting.
     /// @return true while the avoidance owns the movement generator.
     bool UpdateCombatHazardAvoidance();
+    /// A bot whose move would carry it into an area at a point as it strikes stands where it is until the strike has landed, whichever
+    /// layer moved it. Asked while no hazard threatens the bot.
+    bool UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards);
     /// Keeps when an enemy root took and left the bot, and writes where the bot stands when a creature's cast area lands near it
     /// (`avoid/hazard` rows root_held, root_ended, strike_landed).
     void NoteRootAndStrikes();
@@ -2070,6 +2073,10 @@ private:
     float _hazardHoldLimit = 0.0f;
     float _hazardSpotClearance = 0.0f;   // the clearance the ordered escape spot was chosen with (0: COMBAT_SPOT_CLEARANCE)
     bool _hazardAvoidActive = false;
+    /// The strike at a point (Hazard::Spot) the bot stands outside of until it lands (`UpdateStrikeHold`); 0: none.
+    uint32 _strikeHoldSpot = 0;
+    uint32 _strikeHoldUntilMs = 0;
+    bool StrikeHolds() const { return _strikeHoldSpot && int32(_strikeHoldUntilMs - getMSTime()) > 0 && me->IsAlive(); }
     uint32 _hazardUrgentMs = 0;         // when the running escape became an urgent one (`IsHazardEscapeUrgent`); 0: it is not
     /// A creature's cast area in reach of the bot, kept until its cast has ended (`NoteRootAndStrikes`).
     struct SeenStrike { ObjectGuid Source; uint32 SpellId = 0; int64 LandsAtMs = 0; float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; };

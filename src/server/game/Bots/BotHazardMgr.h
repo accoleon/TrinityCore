@@ -361,12 +361,22 @@ namespace BotHazard
     /// deeper in it than at the start.
     TC_GAME_API bool WalkMeetsImpact(float centreX, float centreY, float radius, float landsInSec, float fromX, float fromY, float toX, float toY, float speed);
 
+    /// Whether \a hazard is the area of a creature's cast at a point whose strike is still to come (not a scripted impact, `LandsAtMs`).
+    inline bool StrikesPoint(Hazard const& hazard) { return hazard.HasPoint && hazard.StrikesAtMs && !hazard.Frontal && !hazard.LandsAtMs; }
+
     /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands (`WalkMeetsImpact`).
     bool StepMeetsStrike(Player* bot, float x, float y);
 
     /// Whether a way along \a path (its first point is where it starts) at \a speed (yd/s) stands in the circle as it lands in
     /// \a landsInSec, or at the path's end when it lands later, and deeper in it than at the start.
     TC_GAME_API bool PathMeetsImpact(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed);
+
+    /// Whether a bot outside the circle on its way along \a path waits for the strike before it goes on: the path has it in the circle
+    /// STRIKE_HOLD_NEAR_SEC from now, and a moment before, as or after it lands in \a landsInSec. One that is through by then goes on.
+    TC_GAME_API bool WaitsForStrike(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed);
+    constexpr float STRIKE_HOLD_NEAR_SEC = 0.35f;
+    /// The strike at a point \a bot's running move would carry it into (`WaitsForStrike`), or nullptr.
+    Hazard const* StrikeAhead(Player* bot, std::vector<Hazard> const& hazards);
 
     /// Whether \a bot's way along \a path in a dungeon fight ends up in an announced strike at a point as it lands.
     bool PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path);
@@ -716,7 +726,8 @@ namespace BotHazard
         SpellAreaCentre Centre = SpellAreaCentre::Bearer;
         uint32 AreaSpellId = 0;
         uint32 GatherEntry = 0;         // aura rows: the creature an earlier expiry left behind, a bearer drops beside one
-        uint32 FlightMs = 0;            // cast_spots rows: from the end of the cast to the strike, the delay of the missile that triggers the area
+        uint32 FlightMs = 0;            // cast_spots rows: from the end of the cast to the strike, LaunchMs and the delay of the missile that triggers the area
+        uint32 LaunchMs = 0;            // cast_spots rows: from the end of the cast to the launch of that missile, part of FlightMs (`launch_ms`)
         float AreaYd = 0.0f;            // the area's radius when the area spell's data names none (a scripted area); 0: the spell's
         float LineLength = 0.0f;        // cast_line rows: the areatrigger polygon's reach along its x axis
         float LineHalfWidth = 0.0f;     // cast_line rows: the polygon's largest |y|

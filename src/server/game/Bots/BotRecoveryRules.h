@@ -550,6 +550,17 @@ namespace BotRecoveryRules
         return Resume::Go;
     }
 
+    /// Whether a party whose fight goes on is whole again: nobody is dead, every member stands within FIGHT_BACK_YD of the tank (none is
+    /// on its way back from a release) and has FIGHT_BACK_HEALTH_PCT of its health. The recovery of a death then ends in the fight, and the
+    /// run plans on as in any fight; a wipe's recovery regroups first. \a members: `DistanceYd` is from the tank.
+    constexpr float FIGHT_BACK_YD = 45.0f;
+    constexpr float FIGHT_BACK_HEALTH_PCT = 60.0f;
+    inline bool WholeInFight(bool wipe, bool partyInCombat, std::vector<MemberReady> const& members)
+    {
+        return !wipe && partyInCombat && !members.empty() && std::all_of(members.begin(), members.end(), [](MemberReady const& m)
+            { return m.Alive && m.DistanceYd <= FIGHT_BACK_YD && m.HealthPct >= FIGHT_BACK_HEALTH_PCT; });
+    }
+
     /// Whether the pull the party was committed to is let go as it resumes: it was fought (\a fought) and what lives of it went home.
     /// The route's next pull is picked then, and its way planned. A pull nobody fought yet stays, and so does one all dead (its
     /// end is still to be noted) or still fighting.

@@ -678,6 +678,40 @@ TEST_CASE("Hazards: a strafe's arc and an impact still to land", "[bothazard]")
     REQUIRE_FALSE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.45f, {}, 25.0f));
 }
 
+TEST_CASE("Hazards: a bot at the edge of a strike waits until it has landed", "[bothazard]")
+{
+    // A strike at the origin, 6.5 yd with the bot's reach and the margin; the bot stands 7 yd off and walks at 7 yd/s.
+    std::vector<std::pair<float, float>> const back = { { 7.0f, 0.0f }, { 1.0f, 0.0f } };
+    REQUIRE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 1.5f, back, 7.0f));
+    // The landing time is known to a few tenths: just before and just after it count too.
+    REQUIRE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 0.1f, back, 7.0f));
+    // A walk across it that is out again by then goes on, one still inside waits.
+    std::vector<std::pair<float, float>> const across = { { 7.0f, 0.0f }, { -20.0f, 0.0f } };
+    REQUIRE_FALSE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 2.6f, across, 7.0f));
+    REQUIRE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 1.5f, across, 7.0f));
+    // Farther off it walks on until it is at the edge; a walk past it or away from it is none of its business.
+    REQUIRE_FALSE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 2.5f, { { 14.0f, 0.0f }, { 1.0f, 0.0f } }, 7.0f));
+    REQUIRE_FALSE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 1.5f, { { 7.0f, 0.0f }, { 7.0f, 12.0f } }, 7.0f));
+    REQUIRE_FALSE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 1.5f, { { 7.0f, 0.0f }, { 20.0f, 0.0f } }, 7.0f));
+    // Inside it the escape decides.
+    REQUIRE_FALSE(BotHazard::WaitsForStrike(0.0f, 0.0f, 6.5f, 1.5f, { { 3.0f, 0.0f }, { 1.0f, 0.0f } }, 7.0f));
+}
+
+TEST_CASE("Hazards: the way out of one strike does not end in the next as it lands", "[bothazard]")
+{
+    // The bot stands in one circle; a second one lies on its nearest side out and strikes in the same moment.
+    BotHazard::EscapeQuery query;
+    query.Speed = 7.0f;
+    query.Clearance = BotHazard::COMBAT_SPOT_CLEARANCE;
+    query.Shapes.push_back({ .X = -2.0f, .Y = 0.0f, .Radius = 5.5f, .StrikesInSec = 1.2f });
+    query.Shapes.push_back({ .X = 8.0f, .Y = 0.0f, .Radius = 5.5f, .StrikesInSec = 1.2f });
+    BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    BotHazard::EscapeSpot const& spot = choice.Safe.front();
+    for (BotHazard::EscapeShape const& shape : query.Shapes)
+        REQUIRE(BotHazard::OutWhenItLands(shape, 0.0f, 0.0f, spot.X, spot.Y, query.Speed));
+}
+
 TEST_CASE("Hazards: only a walk to the spot is the escape", "[bothazard]")
 {
     REQUIRE(BotHazard::MoveEndsAtSpot(true, 47.1f, -98.5f, 47.1f, -98.5f, 1.5f));

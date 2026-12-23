@@ -605,7 +605,7 @@ void BotAI::UpdateAI(uint32 diff)
             {
                 // The target of an encounter's walk-out cast is not walked back into its victim's reach by the run's chase.
                 BotCastSiteScope const castSite(BotCastSite::Dungeon);
-                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive || _encounterWalkOut || _wayHolds, _dungeonMayHoldRunPlace);
+                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive || StrikeHolds() || _encounterWalkOut || _wayHolds, _dungeonMayHoldRunPlace);
             }
 
             // The *strategy* owns the out-of-melee rule now.

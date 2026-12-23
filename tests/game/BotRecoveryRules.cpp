@@ -506,4 +506,20 @@ TEST_CASE("BotRecoveryRules: a member that has begun its run-back is not stopped
     CHECK_FALSE(holds(170.1f, false));
     CHECK_FALSE(holds(169.9f, true));
     CHECK(holds(149.0f, true));
+TEST_CASE("BotRecoveryRules: a party that is whole again in its fight goes on", "[bots][recovery]")
+{
+    std::vector<MemberReady> party(5);
+    for (MemberReady& member : party)
+    {
+        member.Alive = true;
+        member.DistanceYd = 8.0f;
+    }
+    CHECK(WholeInFight(false, true, party));
+    // A wipe regroups first, and after the fight the party gathers and tops up.
+    CHECK_FALSE(WholeInFight(true, true, party));
+    CHECK_FALSE(WholeInFight(false, false, party));
+    CHECK_FALSE(WholeInFight(false, true, {}));
+    SECTION("one is dead") { party[2].Alive = false; CHECK_FALSE(WholeInFight(false, true, party)); }
+    SECTION("one runs back from the entrance") { party[2].DistanceYd = 160.0f; CHECK_FALSE(WholeInFight(false, true, party)); }
+    SECTION("the raised member is not healed yet") { party[2].HealthPct = 35.0f; CHECK_FALSE(WholeInFight(false, true, party)); }
 }

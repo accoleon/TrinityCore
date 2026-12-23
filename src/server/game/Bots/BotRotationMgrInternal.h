@@ -376,6 +376,8 @@ namespace BotRotationDetail
     uint32 CasterCircleLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member);
     /// The same for an announced impact of the spell (`BotHazard::NotePendingImpact`) that is not meant to strike \a member.
     uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member);
+    /// Whether the kick plan of \a caster's instance found no kicker for \a cast, which is in progress (`BotKickBoard::UnkickedCasts`).
+    bool CastGoesUnkicked(Unit const* caster, Spell const* cast);
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
         ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
         uint32& damageSplit, uint32 randomTargets = 1);

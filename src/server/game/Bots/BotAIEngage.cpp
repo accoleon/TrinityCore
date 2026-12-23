@@ -581,7 +581,7 @@ bool BotAI::MayMove(MoveOwner asker, char const* caller)
         ReleaseMove(_moveOwner, "expired");
         return true;
     }
-    if (!MoveOwnerRefuses(_moveOwner, asker, _moveOwner == MoveOwner::Hazard && CarriedKeepsFeet()))
+    if (!MoveOwnerRefuses(_moveOwner, asker, _moveOwner == MoveOwner::Hazard && (StrikeHolds() || CarriedKeepsFeet())))
         return true;
     ++_moveOwnerRefusals;
     MoveRefusal& refusal = _moveRefusals[std::string(MoveOwnerName(_moveOwner)) + '|' + caller];
@@ -620,7 +620,7 @@ bool BotAI::WouldMoveBot(Player const* bot, MoveOwner asker)
     if (!ai)
         return true;
     MoveOwner const owner = ai->MoveOwnerLive();
-    return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && ai->CarriedKeepsFeet());
+    return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && (ai->StrikeHolds() || ai->CarriedKeepsFeet()));
 }
 
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker, char const* caller)

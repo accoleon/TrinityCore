@@ -746,6 +746,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 : comes ? "comes_to_stand"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
+                : BotHazard::ChargeMeetsStrike(me, landX, landY) ? "strike"
                 : BotHazard::LandsInCastArea(me, landX, landY) ? "landing_hazard"
                 : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled" : nullptr;
             if (refusedCharge)
@@ -798,6 +799,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 refused = "landing_hazard";
             else if (BotHazard::ChargeMeetsWanderer(me, lx, ly))
                 refused = "wanderer";
+            else if (BotHazard::ChargeMeetsStrike(me, lx, ly))
+                refused = "strike";
             else if (BotWayOrders::Wakes(me, lx, ly, lz))
                 refused = "wakes_unpulled";
             else

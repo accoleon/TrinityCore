@@ -4231,6 +4231,10 @@ bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard co
     Position const wait = BotPullChainOrders::MemberWaitOf(bot, *entry);
     float x = 0.0f, y = 0.0f;
     BotHazard::GetCentre(hazard, x, y);
+    // An area that strikes at its time is walked through when the walk is out of it by then.
+    if (hazard.StrikesAtMs && !BotHazard::OutWhenItLands(BotHazard::ShapeOf(bot, hazard), bot->GetPositionX(), bot->GetPositionY(),
+        wait.GetPositionX(), wait.GetPositionY(), bot->GetSpeed(MOVE_RUN)))
+        return false;
     return BotPullApproach::MemberWalksThrough(ai && ai->Escorting(), BotPullChainRules::AtWait(bot->GetExactDist2d(wait)),
         wait.GetExactDist2d(x, y), hazard.Radius, bot->GetCombatReach(), bot->GetSpeed(MOVE_RUN));
 }

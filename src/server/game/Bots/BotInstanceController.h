@@ -144,6 +144,8 @@ struct BotKickBoard
     /// The kick lane's state (`BotKickPlan`): on a controller's board the kick orders (on the controller's order board)
     /// replace `InterruptClaims` (which then stays empty); the process-wide board keeps the claims and has no orders.
     BotKickPlan::State Plan;
+    /// The open casts the last plan found no kicker for (`BotKickPlan::Unassigned`): they are counted on to land.
+    std::set<ObjectGuid> UnkickedCasts;                              // bot-state: owner BotKickBoard
     /// When the controller last planned (`BotRotationMgr::PlanKickOrders`).
     uint32 LastPlanMs = 0;
     /// Keyed by party: the GameTime ms and the run state (`inRun`) of the last `RefreshInterruptRanks` that wrote the

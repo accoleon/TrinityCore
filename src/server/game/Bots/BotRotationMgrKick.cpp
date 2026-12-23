@@ -1414,6 +1414,9 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
     std::vector<BotKickPlan::Need const*> unheld;
     board.Commit(BotKickPlan::PlanKicks(snapshot, board, config, &unassigned, &unheld), now);
     PlanStopOrders(controller, map, snapshot, unheld);
+    controller.KickBoard().UnkickedCasts.clear();
+    for (BotKickPlan::Unassigned const& open : unassigned)
+        controller.KickBoard().UnkickedCasts.insert(open.What->CastId);
     // An open cast no kicker can take, once per cast instance: which kickers were passed over and why.
     for (BotKickPlan::Unassigned const& open : unassigned)
         if (KickSkipOnce(ObjectGuid::Empty, open.What->CastId.GetCounter(), open.What->Spell))

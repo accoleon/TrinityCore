@@ -1114,8 +1114,8 @@ struct at_den_of_nalorakk_harsh_winter : AreaTriggerAI
 };
 
 // 1246986 - Poison Spear Volley (Grizzled Warbringer vehicle 245146, 2 s cast): the rider 245148 throws one spear
-// (missile 1247028 -> 1247030, 4 yd) at where each player on the vehicle's threat list stood when the cast began, so
-// players who move during the cast avoid it.
+// (missile 1247028 -> 1247030, 4 yd) at where each player on the vehicle's threat list stood when the cast began. They strike
+// one second after the cast ends, so players who move meanwhile avoid them.
 class spell_den_of_nalorakk_poison_spear_volley : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1141,8 +1141,14 @@ class spell_den_of_nalorakk_poison_spear_volley : public SpellScript
                 if (rider->GetEntry() == NPC_GRIZZLED_WARBRINGER_RIDER && rider->IsAlive())
                     thrower = rider;
 
-        for (Position const& spot : _spots)
-            thrower->CastSpell(spot, SPELL_POISON_SPEAR_MISSILE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+        // The spears leave half a second after the cast ends and fly for as long; a thrower killed before that throws none.
+        thrower->m_Events.AddEventAtOffset([thrower, spots = _spots, castId = GetSpell()->m_castId]
+        {
+            if (!thrower->IsAlive())
+                return;
+            for (Position const& spot : spots)
+                thrower->CastSpell(spot, SPELL_POISON_SPEAR_MISSILE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(castId));
+        }, 500ms);
 
         TC_LOG_DEBUG("scripts", "Den of Nalorakk: Poison Spear Volley from {} (entry {}): {} spears thrown by entry {}", caster->GetGUID().ToString(),
             caster->GetEntry(), _spots.size(), thrower->GetEntry());

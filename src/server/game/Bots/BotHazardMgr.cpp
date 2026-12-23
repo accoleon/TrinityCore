@@ -22,6 +22,7 @@
 #include "BotEventLog.h"
 #include "BotLfgMgr.h"
 #include "BotPerf.h"
+#include "BotSteer.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
 #include "BotRootBreak.h"
@@ -42,6 +43,7 @@
 #include "GameTime.h"
 #include "Group.h"
 #include "Map.h"
+#include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "MoveSpline.h"
 #include "Spline.h"
@@ -624,7 +626,7 @@ void BotHazard::LoadSpellAreas()
     g_spotAreas.clear();
     g_lineAreas.clear();
     uint32 count = 0;
-    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd, drop_edge, by_centre FROM bot_hazard_spell_area"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd, drop_edge, by_centre, launch_ms FROM bot_hazard_spell_area"))
     {
         do
         {
@@ -637,6 +639,7 @@ void BotHazard::LoadSpellAreas()
             row.AreaYd = fields[4].GetFloat();
             row.DropEdge = fields[5].GetUInt8() != 0;
             row.ByCentre = fields[6].GetUInt8() != 0;
+            row.LaunchMs = fields[7].GetUInt32();
             if (!sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(row.AreaSpellId, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_hazard_spell_area: trigger spell {} or area spell {} does not exist, row skipped", row.TriggerSpellId, row.AreaSpellId);
@@ -717,6 +720,8 @@ void BotHazard::LoadSpellAreas()
                             row.FlightMs = std::max(row.FlightMs, uint32((missile->LaunchDelay
                                 + (missile->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) ? missile->Speed : 0.0f)) * 1000.0f));
         });
+    for (auto& [spellId, row] : g_spotAreas)
+        row.FlightMs += row.LaunchMs;
     g_largestAreaRadius = 0.0f;
     for (auto const* rows : { &g_auraAreas, &g_castAreas, &g_spotAreas })
         for (auto const& [spellId, row] : *rows)
@@ -1623,8 +1628,9 @@ BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazar
         shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
         shape.Touch = true;
     }
-    if (hazard.CastEndsAtMs)
-        shape.StrikesInSec = float(std::max<int64>(hazard.CastEndsAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
+    // An area at a point strikes when its missile lands, a creature's cast area when the cast ends.
+    if (int64 const strikesAtMs = StrikesPoint(hazard) ? hazard.StrikesAtMs : hazard.CastEndsAtMs)
+        shape.StrikesInSec = float(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
     if (hazard.HalfWidth > 0.0f)
     {
         // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.
@@ -1799,6 +1805,20 @@ namespace
     // An announced landing time is read a world update early or late.
     constexpr float STRIKE_TIME_SLACK_SEC = 0.3f;
 
+    /// The point \a yards along \a path, its end when it is shorter.
+    std::pair<float, float> PointAlong(std::vector<std::pair<float, float>> const& path, float yards)
+    {
+        for (std::size_t i = 1; i < path.size(); ++i)
+        {
+            float const stepYd = std::hypot(path[i].first - path[i - 1].first, path[i].second - path[i - 1].second);
+            if (stepYd >= yards && stepYd > 0.0f)
+                return { path[i - 1].first + (path[i].first - path[i - 1].first) * yards / stepYd,
+                    path[i - 1].second + (path[i].second - path[i - 1].second) * yards / stepYd };
+            yards -= stepYd;
+        }
+        return path.back();
+    }
+
     bool PathMeetsStrikeAt(Player* bot, std::vector<std::pair<float, float>> const& path, float speed)
     {
         if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())
@@ -1811,6 +1831,44 @@ namespace
                 return true;
         return false;
     }
+}
+
+bool BotHazard::WaitsForStrike(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed)
+{
+    if (path.size() < 2 || std::hypot(path.front().first - centreX, path.front().second - centreY) <= radius)
+        return false;
+    auto const inside = [&](float sec)
+    {
+        std::pair<float, float> const at = PointAlong(path, std::max(0.0f, sec) * speed);
+        return std::hypot(at.first - centreX, at.second - centreY) <= radius;
+    };
+    return inside(STRIKE_HOLD_NEAR_SEC)
+        && (inside(landsInSec - STRIKE_TIME_SLACK_SEC) || inside(landsInSec) || inside(landsInSec + STRIKE_TIME_SLACK_SEC));
+}
+
+BotHazard::Hazard const* BotHazard::StrikeAhead(Player* bot, std::vector<Hazard> const& hazards)
+{
+    int64 const now = int64(GameTime::GetGameTimeMS());
+    auto const strikes = [now](Hazard const& hazard)
+        { return hazard.StrikesAtMs > now && hazard.HasPoint && !hazard.HasToward && !hazard.Frontal && hazard.HalfWidth <= 0.0f; };
+    Movement::MoveSpline const* const spline = bot->movespline.get();
+    if (std::none_of(hazards.begin(), hazards.end(), strikes) || !bot->IsSplineEnabled() || !spline->Initialized() || spline->Finalized()
+        || bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == EFFECT_MOTION_TYPE)
+        return nullptr;
+    std::vector<std::pair<float, float>> path{ { bot->GetPositionX(), bot->GetPositionY() } };
+    auto const& points = spline->_Spline();
+    for (int32 i = std::max(spline->_currentSplineIdx() + 1, points.first()); i <= points.last(); ++i)
+        path.emplace_back(points.getPoint(i).x, points.getPoint(i).y);
+    // A walk of short legs goes on from the end of this one.
+    G3D::Vector3 const end = spline->FinalDestination();
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (BotSteer::GetWalkTarget(bot->GetGUID(), end, x, y, z))
+        path.emplace_back(x, y);
+    for (Hazard const& hazard : hazards)
+        if (strikes(hazard) && WaitsForStrike(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + COMBAT_TRIGGER_MARGIN,
+            float(hazard.StrikesAtMs - now) / 1000.0f, path, bot->GetSpeed(MOVE_RUN)))
+            return &hazard;
+    return nullptr;
 }
 
 bool BotHazard::PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path)

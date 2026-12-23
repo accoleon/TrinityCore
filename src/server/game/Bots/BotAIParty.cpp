@@ -89,7 +89,7 @@ void BotAI::UpdateSpacing(uint32 now)
 
     // A member its hazard escape holds is not stepped aside, and the chained pull below is not asked: its answer walks the
     // member to the wait point, which may lie inside the area the escape left.
-    if (_hazardAvoidActive)
+    if (_hazardAvoidActive || StrikeHolds())
         return;
 
     // The run's first gather owns this member's movement (a

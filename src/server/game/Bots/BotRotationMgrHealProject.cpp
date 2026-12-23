@@ -366,11 +366,44 @@ namespace BotRotationDetail
         return 0;
     }
 
+    bool CastGoesUnkicked(Unit const* caster, Spell const* cast)
+    {
+        if (!cast || cast->m_castId.IsEmpty())
+            return false;
+        BotControllerRef const controller = BotControllerRef::OfObject(caster);
+        return controller && controller->KickBoard().UnkickedCasts.count(cast->m_castId) != 0;
+    }
+
+    /// The share of a chained cast at \a first that \a member expects as one of its jumps (`Spell::SearchChainTargets`): 0 when the
+    /// spell does not chain or the member stands out of the jumps' reach.
+    float ChainShare(SpellInfo const* info, Unit const* first, Unit const* member, Group const* group)
+    {
+        int32 targets = 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (CarriesDamage(effect))
+                targets = std::max(targets, effect.ChainTargets);
+        if (targets <= 1 || !first || !group || first == member)
+            return 0.0f;
+        std::vector<std::pair<float, float>> others;
+        std::size_t self = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Unit const* const unit = reference.GetSource(); unit && unit != first && unit->IsAlive() && unit->GetMap() == first->GetMap())
+            {
+                if (unit == member)
+                    self = others.size() + 1;
+                others.emplace_back(unit->GetPositionX(), unit->GetPositionY());
+            }
+        if (!self)
+            return 0.0f;
+        return BotHealProjectMath::ChainJumpShare({ first->GetPositionX(), first->GetPositionY() }, others, self - 1, uint32(targets - 1),
+            info->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 7.5f : info->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 5.0f : 10.0f);
+    }
+
     /// The one victim classifier of the cast-bar term and the predicted-cast term - the
     /// share of the cast's damage that lands on \a member. An area effect (around the caster, its
     /// destination or its target) hits every member inside its radius in full, a cone those of them
     /// inside its angle toward the unit it is cast at (the caster's facing without one); a
-    /// single target is the cast bar's unit target, or, before the cast, the SmartAI target: the
+    /// single target, and the members its chain jumps to, is the cast bar's unit target, or, before the cast, the SmartAI target: the
     /// caster's victim (PT_VICTIM) in full, a random hostile (PT_RANDOM,
     /// _NOT_TOP) split over the members in range, \a randomTargets different members a cast. \a smartTarget == PT_CAST_BAR is a cast bar. \a splitOver
     /// receives the split's member count. A share-damage area spell's damage is divided over the members
@@ -472,12 +505,13 @@ namespace BotRotationDetail
             return 0.0f;
 
         if (smartTarget == PT_CAST_BAR)
-            return !unitTarget.IsEmpty() && unitTarget == member->GetGUID() ? 1.0f : 0.0f;
+            return unitTarget.IsEmpty() ? 0.0f : unitTarget == member->GetGUID() ? 1.0f
+                : ChainShare(info, ObjectAccessor::GetUnit(*caster, unitTarget), member, group);
 
         switch (smartTarget)
         {
             case PT_VICTIM:
-                return caster->GetVictim() == member ? 1.0f : 0.0f;
+                return caster->GetVictim() == member ? 1.0f : ChainShare(info, caster->GetVictim(), member, group);
             case PT_RANDOM:
             case PT_RANDOM_NOT_TOP:
             {
@@ -1215,9 +1249,9 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
         }
         return interruptReady == 1;
     };
-    auto const halve = [&](Unit* caster, SpellInfo const* info) -> bool
+    auto const halve = [&](Unit* caster, SpellInfo const* info, Spell const* cast = nullptr) -> bool
     {
-        return predict && info->CalcCastTime() > 0 && info->CanBeInterrupted(member, caster) && partyInterruptReady();
+        return predict && !CastGoesUnkicked(caster, cast) && info->CalcCastTime() > 0 && info->CanBeInterrupted(member, caster) && partyInterruptReady();
     };
 
     float total = 0.0f;
@@ -1275,7 +1309,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
                     }
                 }
             }
-            bool const halved = halve(enemy, info);
+            bool const halved = halve(enemy, info, spell);
             float const halfFactor = halved ? 0.5f : 1.0f;
             float const damage = (hit + ticksWithin) * halfFactor;
             if (damage <= 0.0f)

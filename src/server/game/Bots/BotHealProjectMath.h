@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <limits>
 #include <utility>
+#include <vector>
 
 /// The arithmetic of a healer's projection of one member's health (`BotRotationMgr::ProjectedHealthPct`), kept free of
 /// units so the offline tests read it: when a creature walking in reaches its victim, how many swings and periodic ticks
@@ -112,6 +113,23 @@ namespace BotHealProjectMath
     inline float RandomTargetShare(uint32 targets, uint32 inRange)
     {
         return inRange ? std::min(1.0f, float(std::max<uint32>(targets, 1)) / float(inRange)) : 0.0f;
+    }
+
+    /// The share of a chained cast at a unit at \a first that the member \a self of \a others takes: every member the jumps reach, each
+    /// at most \a jumpYd from the unit before, when there are \a jumps for all of them, and an even part when there are fewer.
+    inline float ChainJumpShare(std::pair<float, float> first, std::vector<std::pair<float, float>> const& others, std::size_t self,
+        uint32 jumps, float jumpYd)
+    {
+        std::vector<bool> reached(others.size(), false);
+        std::vector<std::pair<float, float>> from{ first };
+        for (std::size_t at = 0; at < from.size(); ++at)
+            for (std::size_t i = 0; i < others.size(); ++i)
+                if (!reached[i] && std::hypot(others[i].first - from[at].first, others[i].second - from[at].second) <= jumpYd)
+                {
+                    reached[i] = true;
+                    from.push_back(others[i]);
+                }
+        return self < reached.size() && reached[self] ? RandomTargetShare(jumps, uint32(from.size() - 1)) : 0.0f;
     }
 
     /// Whether a cone \a coneRad wide from the caster strikes a unit whose bearing is \a offRad from the cone's middle line. A cone

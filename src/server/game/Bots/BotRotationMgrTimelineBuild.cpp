@@ -665,7 +665,7 @@ namespace
                 float const strike = UnreducedHitDamage(enemy, info, member, spell, learned, false, damageSplit);
                 float const raw = strike * scriptShare;
                 float const factor = share * (chance < 100 ? float(chance) / 100.0f : 1.0f);
-                target.Halved = predict && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
+                target.Halved = predict && !CastGoesUnkicked(enemy, spell) && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
                 float const half = target.Halved ? 0.5f : 1.0f;
                 target.HitUnreduced = raw * factor * half;
                 target.HitDamage = target.HitUnreduced > 0.0f ? target.HitUnreduced

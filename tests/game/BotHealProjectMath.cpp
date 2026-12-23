@@ -175,4 +175,18 @@ TEST_CASE("The hits certain to land count whole, the others by how such forecast
     CHECK(ScaledHitsPct(80.0f, 60.0f, 1.5f) == Catch::Approx(90.0f));
     // the shields a tank holds may leave less than the certain part
     CHECK(ScaledHitsPct(30.0f, 60.0f, 0.2f) == Catch::Approx(30.0f));
+TEST_CASE("A chained cast strikes the members its jumps reach", "[BotHealProjectMath]")
+{
+    using BotHealProjectMath::ChainJumpShare;
+    std::vector<std::pair<float, float>> const near = { { 3.0f, 0.0f }, { 0.0f, 5.0f } };
+    // Two jumps for two members in reach: both are struck in full.
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 0, 2, 10.0f) == 1.0f);
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 1, 2, 10.0f) == 1.0f);
+    // One jump for the two of them.
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 0, 1, 10.0f) == 0.5f);
+    // The second jump starts at the member the first one struck; out of that reach nobody is.
+    std::vector<std::pair<float, float>> const line = { { 8.0f, 0.0f }, { 16.0f, 0.0f }, { 40.0f, 0.0f } };
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 1, 2, 10.0f) == 1.0f);
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 2, 2, 10.0f) == 0.0f);
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, {}, 0, 2, 10.0f) == 0.0f);
 }

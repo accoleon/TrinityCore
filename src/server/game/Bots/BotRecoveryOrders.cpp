@@ -632,6 +632,36 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         }
     }
 
+    // A party that is whole again in its fight goes on with it: the members a resurrection raised fight where they stand.
+    if (dead.empty() && tank)
+    {
+        std::vector<BotRecoveryRules::MemberReady> back;
+        for (Player* const member : living)
+        {
+            BotRecoveryRules::MemberReady m;
+            m.Alive = true;
+            m.DistanceYd = member->GetExactDist(tank);
+            m.HealthPct = member->GetHealthPct();
+            back.push_back(m);
+        }
+        if (BotRecoveryRules::WholeInFight(run.Wipe || rec.Wipe, partyInCombat, back))
+        {
+            for (Order const& view : std::as_const(board).Of(OrderKind::Recovery))
+                if (view.Party == run.Group && BotOrder::IsOpen(view.State))
+                    board.SetState(*board.Find(view.Id), OrderState::Landed, Reason::None, now);
+            RecoveryRow("resume", voice, run).Real("seconds", getMSTimeDiff(rec.SinceMs, now) / 1000.0).Bool("wipe", false)
+                .Bool("in_fight", true).UInt("run_backs", rec.RunBackArrived).Emit();
+            run.Walk.GuideStepMs = now;
+            run.Walk.GuideProgressMs = now;
+            run.Walk.GuideBestDistance = 0.0f;
+            run.Walk.GuideInPlaceMs = 0;
+            uint32 const recoveries = rec.Recoveries;
+            rec = Run::RecoveryState{ std::move(rec.Route) };
+            rec.Recoveries = recoveries;
+            return true;
+        }
+    }
+
     // The living: a member back from a release runs the route back; the rest regroup once the fight is over.
     rec.Holds.clear();
     if (rec.HasPoint)
