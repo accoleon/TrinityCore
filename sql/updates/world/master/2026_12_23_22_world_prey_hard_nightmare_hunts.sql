@@ -12,7 +12,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,
 (26,169,16649,0,0,1,0,1259096,0,0,0,0,0,'','Apply phase 169 if has aura 1259096 (Final Strike)');
 
 -- Estimates: no source gives an amount. Hard and Nightmare "require more objectives to be completed" than Normal (Wowhead
--- guide), and the measured Nightmare hunt (docs/reference/prey-consul-nebulor.md) needed at least seven progress events, a
+-- guide), and the measured Nightmare hunt needed at least seven progress events, a
 -- world quest and a survived ambush among them: 34 + 20 + 5 events of 14 to 18 reach 124 to 144. The amounts per activity
 -- are those of Normal.
 DELETE FROM `prey_hunt_value` WHERE `Difficulty` IN (2,3);
@@ -21,7 +21,7 @@ INSERT INTO `prey_hunt_value` (`Difficulty`,`MaxProgress`,`RareKill`,`Treasure`,
 (3,140,20,15,34,18,14,8,20,10,10,4,25,10,50,3,15,35,80,5);
 
 -- The final creature of Hard has HealthModifier 8 and the one of Nightmare 10 to 13; the videos' health bars agree with
--- both (docs/evidence/i1378h/targets.md). The ambusher is 247333 + index on every difficulty. The crystal point is the second
+-- both. The ambusher is 247333 + index on every difficulty. The crystal point is the second
 -- objective's quest_poi_points of the zone's UiMapID (2536, Atal'Aman, lies in Zul'Aman; 2444, Slayer's Rise, in Voidstorm).
 -- The trap of a target has no source: estimate, paired by the theme of the trap's and the target's names.
 DELETE FROM `prey_hunt_target` WHERE `Difficulty` IN (2,3);
