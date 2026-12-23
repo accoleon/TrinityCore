@@ -2901,10 +2901,13 @@ namespace WarriorClassSet121
     }
 }
 
-// 1464 - Slam: Warrior Arms 12.1 Class Set 2pc 1296643 - Slam also deals Concussive Slam 1300660 to enemies around its target. Heroic
-// Strike 1269383, the upgraded Slam, sends none.
+// 1464 - Slam, 1269383 - Heroic Strike: Warrior Arms 12.1 Class Set 2pc 1296643 - Slam also deals Concussive Slam 1300660 to enemies
+// around its target; Heroic Strike's, the upgraded Slam, comes HeroicStrikeDelay after the strike.
 class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
 {
+    static constexpr uint32 HeroicStrike = 1269383;
+    static constexpr Milliseconds HeroicStrikeDelay = 350ms;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ WarriorClassSet121::ARMS_2PC, WarriorClassSet121::CONCUSSIVE_SLAM });
@@ -2921,10 +2924,17 @@ class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
         if (GetHitUnit() != GetExplTargetUnit())
             return;
         Unit* caster = GetCaster();
-        caster->CastSpell(GetHitUnit(), WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+        if (GetSpellInfo()->Id == HeroicStrike)
+            caster->m_Events.AddEventAtOffset([caster, target = GetHitUnit()->GetGUID()]()
+            {
+                if (Unit* victim = ObjectAccessor::GetUnit(*caster, target); victim && caster->IsAlive())
+                    caster->CastSpell(victim, WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            }, HeroicStrikeDelay);
+        else
+            caster->CastSpell(GetHitUnit(), WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
         TC_LOG_DEBUG("spells.warrior", "Arms 12.1 2pc: {} spell {} -> Concussive Slam {} at {}", caster->GetName(), GetSpellInfo()->Id,
             uint32(WarriorClassSet121::CONCUSSIVE_SLAM), GetHitUnit()->GetName());
     }

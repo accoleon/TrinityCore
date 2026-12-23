@@ -6049,6 +6049,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(8, 0, 434260, EFFECT_2, {}, {});
     });
 
+    // Stormfury, the strikes of the Primal Storm Elemental's channel 157375: "Deals reduced damage beyond $157375s3 targets"
+    ApplySpellFix({ 269005 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 157375, EFFECT_2, {}, {});
+    });
+
     // Unseen Swipe: "Damage reduced beyond 5 targets" (Unseen Predator 1263902's text)
     ApplySpellFix({ 1263908 }, [](SpellInfo* spellInfo)
     {

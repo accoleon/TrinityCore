@@ -75,6 +75,9 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 # The priority after SimulationCraft's midnight Subtlety list. Combo points are power(4), energy is power(3); a finisher goes out at one
 # below the combo point cap. Shadow Dance is 185313, Shadow Blades 121471, Secret Technique 280719, Shadow Techniques' stored combo
 # points 196911, Ancient Arts' ready finisher 1269163, Coup de Grace ready 462128, the class set 1296592.
+# Goremaw's Bite 426591 as the last attack before the Shadow Blades and Shadow Dance of the rows below, which gives the whole Dance to
+# finishers and their repeat 1309274; the energy left pays for Secret Technique.
+when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and knows(185313) and not has_aura(185313) and charges(185313) >= 1 and power(4) >= max_power(4) - 1 and power(3) >= 55 and (has_aura(121471) or not knows(280719) or (cd_remaining(280719) == 0 and (cd_remaining(121471) >= 7000 or cd_remaining(121471) == 0 or not knows(121471)))) -> cast 426591 victim
 # Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready.
 when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(185313) or not knows(185313)) and not has_aura(1269163) -> cast 426591 victim
 # Shadow Blades with a Shadow Dance to follow, once the pack stacks (`pack_stacked(8, 60)`), and held for a far larger stand seconds

@@ -1,0 +1,71 @@
+# spells.dmgcalc of one Rogue at a dummy, build 1ba074fb74ce (before)
+DmgDone caster 0 owner Tethoumn spell 426593 eff 0 type 2 school 1 base 0 sp 0 spcoef 0.000 ap 4262 apcoef 1.580 flat 3332 pctDone 1.0593 pre 3529 post 4620 spellmodMul 1.3090 mods[112942:p10 137035:p19]
+# this branch (Server-dummies.log.zst)
+DEBUGDmgDone caster 0 owner Tethoumn spell 426593 eff 0 type 2 school 1 base 0 sp 0 spcoef 0.000 ap 3509 apcoef 1.580 flat 5544 pctDone 1.0341 pre 5733 post 6822 spellmodMul 1.1900 mods[137035:p19]
+DEBUGDmgDone caster 0 owner Tethoumn spell 319175 eff 0 type 1 school 1 base 0 sp 0 spcoef 0.000 ap 4086 apcoef 0.185 flat 755 pctDone 8.2910 pre 6260 post 30799 spellmodMul 4.9201 mods[76808:p72.70109 137035:p19 394320:p5 193531:p5 1267216:p6 121471:p10 185313:p10 185313:p10 441326:p20 1264521:p10 393969:p6 112942:p10]
+# Tethoumn hits by spell: both Shadow Dance modifiers 185313 up, Danse Macabre 393969 up
+197835 dance:0 buff:0 356
+197835 dance:1 buff:1 36
+279043 dance:0 buff:0 196
+280720 dance:1 buff:1 15
+282449 dance:1 buff:1 24
+315585 dance:0 buff:0 450
+319175 dance:0 buff:0 36
+319175 dance:1 buff:1 45
+319190 dance:0 buff:0 36
+319190 dance:1 buff:1 45
+386081 dance:0 buff:0 247
+426592 dance:0 buff:0 6
+426593 dance:0 buff:0 63
+441144 dance:0 buff:0 49
+459497 dance:0 buff:0 552
+462241 dance:0 buff:0 1
+462241 dance:1 buff:1 4
+462242 dance:0 buff:0 1
+462242 dance:1 buff:1 4
+462243 dance:0 buff:0 1
+462243 dance:1 buff:1 4
+462244 dance:0 buff:0 1
+462244 dance:1 buff:1 4
+462247 dance:0 buff:0 1
+462247 dance:1 buff:1 4
+462248 dance:0 buff:0 1
+462248 dance:1 buff:1 4
+1264397 dance:0 buff:0 25
+1269205 dance:1 buff:1 3
+1269340 dance:0 buff:0 24
+1269340 dance:1 buff:1 12
+1269560 dance:1 buff:1 12
+1269565 dance:0 buff:0 9
+1269565 dance:1 buff:1 15
+1286970 dance:0 buff:0 63
+1305374 dance:0 buff:0 8
+1305395 dance:0 buff:0 25
+1309309 dance:0 buff:0 390
+1310088 dance:0 buff:0 84
+1310209 dance:0 buff:0 146
+# casts, seconds: run 3 after the move to level ground
+394:Storm 395:SnD 396:Storm 397:Storm 399:GORE 400:Storm 401:BLADES 401:DANCE 401:SecT 402:Evis 402:CdG 404:Storm 405:BP 406:BP 407:Storm 408:BP 409:BP 410:Storm 411:DANCE 411:BP 412:BP 413:Storm 414:Evis 414:CdG 415:BP 416:Storm 417:SecT 418:BP 419:Storm 420:BP 421:BP 422:Storm 423:BP 424:Storm 425:BP 426:Storm 427:BP 428:Storm 429:Evis 429:CdG 430:Storm 431:Storm 434:DANCE 434:Storm 435:SecT 436:Storm 437:BP 438:BP 439:Storm 440:Evis 440:CdG 441:BP 442:Storm 443:BP 444:BP 446:Storm 446:BP 448:Storm 448:BP 450:Storm 451:Storm 453:GORE 454:DANCE
+# damage by run (run 1 before, 2 and 3 after)
+Tethoumn 426593 run 1 1ba074fb74ce hits 29 noncritical median 5002
+Tethoumn 426593 run 2 b3399f0f7a5b+ hits 28 noncritical median 10498.0
+Tethoumn 426593 run 3 b3399f0f7a5b+ hits 30 noncritical median 10912.0
+Gelveinmn 1300660 run 1 1ba074fb74ce hits 60 noncritical median 10543
+Gelveinmn 1300660 run 2 b3399f0f7a5b+ hits 160 noncritical median 13021.0
+Gelveinmn 1300660 run 3 b3399f0f7a5b+ hits 215 noncritical median 10987.0
+Gelveinmn 1464 run 1 1ba074fb74ce hits 23 noncritical median 39593
+Gelveinmn 1464 run 2 b3399f0f7a5b+ hits 38 noncritical median 53939
+Gelveinmn 1464 run 3 b3399f0f7a5b+ hits 50 noncritical median 56132.0
+Gelveinmn 1269383 run 1 1ba074fb74ce hits 10 noncritical median 171474.5
+Gelveinmn 1269383 run 2 b3399f0f7a5b+ hits 23 noncritical median 164239
+Gelveinmn 1269383 run 3 b3399f0f7a5b+ hits 32 noncritical median 162590
+# Concussive Slam groups, six dummies
+creatures 2, ms after the Heroic Strike hit 350
+creatures 3, ms after the Heroic Strike hit 351
+creatures 5, ms after the Heroic Strike hit 357
+creatures 5, ms after the Heroic Strike hit 350
+# Stormfury: time ms, spell, creatures, criticals, mean
+1797982359563|269005|7|2|39851
+1797982360316|269005|7|5|56136
+1797982361067|269005|7|2|43599
+1797982361815|269005|7|3|50986

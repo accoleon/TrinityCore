@@ -2268,6 +2268,7 @@ namespace RogueSubtlety
     static constexpr uint32 NimbleFlurry = 459497;
     static constexpr uint32 DeviousDistractions = 441263;
     static constexpr uint32 DanseMacabre = 382528;
+    static constexpr uint32 DanseMacabreBuff = 393969;
     static constexpr uint32 LasheMacabre = 1264397;
     static constexpr uint32 RelentlessStrikes = 58423;
     static constexpr uint32 RelentlessStrikesEnergize = 98440;
@@ -3940,6 +3941,9 @@ class spell_rog_shadow_dance : public AuraScript
             if (spell_rog_supercharger* script = supercharger->GetScript<spell_rog_supercharger>())
                 script->Charge();
         ClearDanseMacabre(rogue);
+        // Danse Macabre's buff on the attacks that generate or spend combo points: one stack for as long as the Dance lasts
+        if (rogue->HasAura(RogueSubtlety::DanseMacabre) && !rogue->HasAura(RogueSubtlety::DanseMacabreBuff))
+            rogue->CastSpell(rogue, RogueSubtlety::DanseMacabreBuff, args);
         RogueSubtlety::HandleStealthStart(rogue);
     }
 
@@ -3947,6 +3951,7 @@ class spell_rog_shadow_dance : public AuraScript
     {
         Unit* rogue = GetTarget();
         rogue->RemoveAurasDueToSpell(RogueSubtlety::ShadowDanceStance);
+        rogue->RemoveAurasDueToSpell(RogueSubtlety::DanseMacabreBuff);
         if (!rogue->HasAura(SPELL_ROGUE_STEALTH) && !rogue->HasAura(SPELL_ROGUE_VANISH_AURA))
             rogue->RemoveAurasDueToSpell(SPELL_ROGUE_STEALTH_SHAPESHIFT_AURA);
         ClearDanseMacabre(rogue);

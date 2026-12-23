@@ -6241,6 +6241,30 @@ class spell_sha_lively_totems_restoration : public AuraScript
     }
 };
 
+// 269005 - Stormfury, a strike of the Primal Storm Elemental's channel 157375: EFFECT_1 percent more damage with every tick before it.
+class spell_sha_stormfury_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_STORM_ELEMENTAL_STORMFURY, EFFECT_1 } });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit const* target = GetExplTargetUnit();
+        AuraEffect const* channel = target ? target->GetAuraEffect(SPELL_SHAMAN_STORM_ELEMENTAL_STORMFURY, EFFECT_0, GetCaster()->GetGUID()) : nullptr;
+        if (!channel || channel->GetTickNumber() < 2)
+            return;
+        float const growth = channel->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(GetCaster());
+        pctMod *= std::pow(1.0f + growth / 100.0f, float(channel->GetTickNumber() - 1));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_stormfury_damage::CalculateDamage);
+    }
+};
+
 // 462854 - Skyfury
 // An auto attack of the aura's owner has a chance to strike again at once.
 class spell_sha_skyfury : public AuraScript
@@ -8174,6 +8198,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScriptWithArgs(spell_sha_stormflurry, "spell_sha_stormflurry_windstrike",
         SPELL_SHAMAN_STORMFLURRY, SPELL_SHAMAN_WINDSTRIKE_DAMAGE_MAIN_HAND, SPELL_SHAMAN_WINDSTRIKE_DAMAGE_OFF_HAND);
     RegisterSpellScript(spell_sha_stormflurry_damage);
+    RegisterSpellScript(spell_sha_stormfury_damage);
     RegisterSpellScript(spell_sha_stormsurge);
     RegisterSpellScriptWithArgs(spell_sha_delayed_stormstrike_mod_charge_drop_proc, "spell_sha_stormsurge_proc");
     RegisterSpellScript(spell_sha_stormweaver);
