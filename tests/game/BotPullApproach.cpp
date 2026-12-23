@@ -713,3 +713,19 @@ TEST_CASE("BotPullApproach: the walk to a boss brought to a fight ends with the 
     REQUIRE(BossLimit(false, BotPullApproach::STOP_PCT - 1.0f));
     REQUIRE(BossLimit(true, 100.0f));
 }
+
+TEST_CASE("BotPullApproach: a gather is not fought where its last pack was drawn when a waiting creature stands beside that place", "[bots][pullapproach]")
+{
+    REQUIRE(LeavesDrawPlace(false, true, 10.0f));
+    REQUIRE_FALSE(LeavesDrawPlace(true, true, 10.0f));
+    // No clear place near: it is fought where the puller stands.
+    REQUIRE_FALSE(LeavesDrawPlace(false, false, -1.0f));
+    REQUIRE_FALSE(LeavesDrawPlace(false, true, 1.0f));
+
+    // A place with a pack 16.8 yd away and a clear one 15 yd farther off: a walk back that ended a regroup's distance short of it would
+    // stand a member's spread inside the pack's notice, the walk to a moved stand does not.
+    constexpr float AGGRO = 16.5f, SPREAD = 8.0f;
+    REQUIRE(16.8f - SPREAD < AGGRO);
+    REQUIRE(16.8f + 15.0f - RegroupYd(false, 8.0f) - SPREAD < AGGRO);
+    REQUIRE(16.8f + 15.0f - RegroupYd(true, 8.0f) - SPREAD > AGGRO);
+}

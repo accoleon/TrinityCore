@@ -1576,6 +1576,56 @@ bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonMgr::Run cons
     return false;
 }
 
+bool BotPullApproachOrders::LeaveDrawPlace(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
+{
+    // A pack carried to a boss is fought at the boss, which waits there itself.
+    if (!run.PullRoute.KeyLevel || !run.Pull.WalkCarryBoss.IsEmpty())
+        return false;
+    Position const here = tank->GetPosition();
+    Position spot;
+    Creature* blocker = nullptr;
+    float blockerMargin = 0.0f;
+    uint32 tested = 0;
+    if (ClearStandSpot(tank, run, { here }, spot, tested, blocker, blockerMargin, 0.0f, nullptr, STAND_MOVE_STEP_YD * 0.5f) || !tested)
+        return false;
+    if (!blocker)
+        sBotDungeonMgr->ClearOfUnengaged(tank, run, here.GetPositionX(), here.GetPositionY(), here.GetPositionZ(), blocker, blockerMargin, BOT_DUNGEON_PARTY_SPREAD_YD);
+    // The nearest clear place round the puller, then round the place the gather was planned at; one no patrol comes to before any other.
+    Group const* const group = tank->GetGroup();
+    BotPatrolOrders::StandWatch const watch = BotPatrolOrders::WatchOf(tank, here, [&](Creature const* creature)
+        {
+            return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || BotDungeonMgr::FightsParty(creature, group);
+        }, 0.0f, BotGatherCapacity::KillLeftSec(controller, run.Group, now));
+    bool const plans = run.Chain.FightChain && run.Chain.FightChain == run.Chain.ChainId && tank->GetExactDist2d(run.Chain.FightPos) <= STAND_MOVE_MAX_YD;
+    Creature* other = nullptr;
+    float otherMargin = 0.0f;
+    bool watched = true, planned = false, found = false;
+    for (bool const minds : { true, false })
+    {
+        BotPatrolOrders::StandWatch const* const minded = minds ? &watch : nullptr;
+        watched = minds;
+        planned = false;
+        found = ClearStandSpot(tank, run, { here }, spot, tested, other, otherMargin, STAND_MOVE_STEP_YD, minded, STAND_PATROL_MAX_YD, nullptr, true);
+        if (!found && plans)
+            planned = found = ClearStandSpot(tank, run, { run.Chain.FightPos }, spot, tested, other, otherMargin, 0.0f, minded, STAND_MOVE_STEP_YD, nullptr, true);
+        if (found)
+            break;
+    }
+    float const spotYd = found ? tank->GetExactDist2d(spot) : -1.0f;
+    bool const leaves = BotPullApproach::LeavesDrawPlace(false, found, spotYd);
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", leaves ? "stand_moved" : "stand_beside").UInt("chain", run.Chain.ChainId)
+        .UInt("entry", blocker ? blocker->GetEntry() : 0).UInt("spawn_id", blocker ? uint32(blocker->GetSpawnId()) : 0)
+        .Real("creature_yd", blocker ? tank->GetExactDist2d(blocker) : -1.0f).Real("from_x", here.GetPositionX()).Real("from_y", here.GetPositionY())
+        .Real("x", leaves ? spot.GetPositionX() : 0.0f).Real("y", leaves ? spot.GetPositionY() : 0.0f).Real("spot_yd", spotYd)
+        .Bool("planned", planned).Bool("patrol_clear", found && watched).UInt("tested", tested).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+    if (!leaves)
+        return false;
+    run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
+    run.Chain.StandPos = spot;
+    run.Chain.StandMoved = true;
+    return true;
+}
+
 Position BotPullApproachOrders::TrimmedStand(Player* tank, BotDungeonMgr::Run const& run, Position const& stand, std::vector<Creature*> const& creatures,
     std::vector<ObjectGuid> const* own, bool& found, uint32& tested, Creature*& blocker, float& blockerMargin)
 {
@@ -2074,6 +2124,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.ChainWaitMs = 0;
         run.Chain.MemberWait.clear();
         run.Chain.StandKind = stand.Kind;
+        run.Chain.StandMoved = false;
         run.Chain.StandPos = stand.Pos;
         run.Chain.Tags = tags;
         run.Chain.Tagger = tagger ? tagger->GetGUID() : ObjectGuid::Empty;
@@ -2430,7 +2481,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             // The stand starts at the distance a puller needs no walk back from, still working a loose creature or not: the
             // cooldowns the gather held are for the pack that closes on it here.
             if (!back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? LEG_WALK_MS : std::max(LEG_WALK_MS, back->Walk.BoundMs))
-                || tank->GetExactDist2d(GatherWait(run)) <= REGROUP_YD)
+                || tank->GetExactDist2d(GatherWait(run)) <= BotPullApproach::RegroupYd(run.Chain.StandMoved, REGROUP_YD))
                 return Collapse(board, tank, run, now);
             return;
         }
@@ -2449,8 +2500,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             if (handed)
                 return;
         }
-        // A `Tank` stand: the puller stands where it drew its last pack and the members' wait point moves up its trail to it.
-        if (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank)
+        // A `Tank` stand: the puller stands where it drew its last pack and the members' wait point moves up its trail to it. Beside a
+        // creature that waits it brings the pack to a clear place instead, which is a `Party` stand from here.
+        if (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank && !LeaveDrawPlace(controller, tank, run, now))
         {
             run.Pull.WalkRegroup = true;
             BotPullChainOrders::StandAt(tank, run);
@@ -2461,7 +2513,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         run.Pull.WalkRegroup = true;
         Position const wait = GatherWait(run);
         float const waitYd = tank->GetExactDist2d(wait);
-        if (waitYd <= REGROUP_YD)
+        if (waitYd <= BotPullApproach::RegroupYd(run.Chain.StandMoved, REGROUP_YD))
             return Collapse(board, tank, run, now);
         G3D::Vector3 const from(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
         G3D::Vector3 const to(wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());

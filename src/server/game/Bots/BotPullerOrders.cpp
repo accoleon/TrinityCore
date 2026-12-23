@@ -1056,6 +1056,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     board.SetState(issued, OrderState::Accepted, Reason::None, now);
 
     run.Pull.AddsSeen.clear();
+    run.Pull.DeathsBefore = run.Deaths;
     sBotDungeonMgr->PickHoldSpot(bot, run, target);
 
     // A ranged pull: the tank's taunt brings the creature to where the party stands, and the tank does not walk to it.

@@ -64,6 +64,7 @@ public:
         float Z = 0.0f;
         uint32 UntilMs = 0;
         uint32 TestedMs = 0;
+        bool Far = false;       // the place farthest from the patrol, no free one: the member keeps it while the patrol comes
     };
     /// The puller's walk between two fights that holds for a patrol: since when, and the last answer.
     struct Pass
@@ -151,7 +152,8 @@ public:
     static std::vector<PatrolJoin> Joiners(Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
         double fightSec, bool walks = true);
     /// The spot of \a member, a fighting non-tank member of a run, while it stands where an un-engaged patrol's path comes
-    /// within its aggro reach in the next horizon: a point beside the tank that the patrol's walk does not reach. False leaves
+    /// within its aggro reach in the next horizon: a point beside the tank that the patrol's walk does not reach, without one the point
+    /// round the tank it stays farthest from (`BotPatrolRules::FarthestPlace`). False leaves
     /// the member's posture in charge.
     static bool StandSpot(Player* member, float& x, float& y, float& z);
     /// Whether \a puller, on a walk out of combat to (\a x, \a y, \a z), stands still this tick: a waypoint patrol the

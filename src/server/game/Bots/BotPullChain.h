@@ -93,6 +93,8 @@ namespace BotPullChain
         /// The gather's stand (`BotDungeonMgr::ChainStandOf`): its kind and, for a `Party` stand, its spot.
         BotPullChain::StandKind StandKind = BotPullChain::StandKind::None;
         Position StandPos;
+        /// The stand of the gather was a `Tank` one and is a `Party` one at a clear place now (`BotPullApproachOrders::LeaveDrawPlace`).
+        bool StandMoved = false;
         /// Where the gather is fought, chosen before it starts off the walk of every patrol outside it (`BotPatrolOrders::PlaceOf`): the
         /// `Party` stand, else the place of its last pack with a clear place. Of \a ChainId's gather only; 0 when no patrol leaves a place clear.
         Position FightPos;

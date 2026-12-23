@@ -1,0 +1,30 @@
+key set/key, second, creatures, what woke them, nearest member yd, deaths in 30 s (wipe). "inferred" = no row names it.
+
+HELD BESIDE a waiting pack or a patrol (stand, or a member of the fight inside the aggro radius)
+po bc   35.7  5  pull 6; stand 16.8 yd from it, 49028 (rune weapon, Blood Beast) cast 2 s before; guardian inferred   tank 17    1 (wipe +73 s)
+po bd   85.4  5  pull 6; same stand (20.9 yd), Arms came to it from a hazard escape                                    Arms 15    1
+po ba  201.4  1  patrol 11000565                                                                                       Elem 14.8  1 (wipe +42 s)
+po bb  206.3  1  patrol 11000565, same place                                                                           Elem 9.7   0
+po ac 1815.5  3  tank 13.4 yd, 49028 cast 0.4 s before                                                                 tank 13.4  0
+po ad   40.8  1  Striker 11000545; tank drifted at the stand, Holy struck it in the same tick                         tank 13.0  0
+no ac   97.3  1  Spirit 11000593                                                                                       Subt 13.6  0
+no bc 1203.2  1  Mauler 12195052                                                                                       Blood 14.5 0
+no aa 1546.0 10  the next pull as it was opened                                                                        Holy 4.9   0
+no ac 1766.9 10  the next pull as it was opened                                                                        Holy 4.9   0
+A MEMBER'S AREA OR PROC SPELL
+po bb  415.3  1  Spirit 11000593, Elemental 45297                                                                      Subt 6.9   0
+po bd   63.7  1  Striker 11000545, Subtlety 1269565                                                                    Arms 3.9   0
+po bd   76.5  1  Striker 11000596, Elemental 1310088                                                                   -          1
+no bc 1223.1  1  Mauler 12195057, Elemental 117014                                                                     -          0
+no bc 2446.0  3  Elemental 188389                                                                                      Holy 15.5  2
+A MEMBER'S WALK TO A PLACE AN ORDER GAVE
+po aa  806.3  1  Mauler 12195052, shelter place                                                                        Elem 13.6  0
+po bb 1038.3  1  Mauler 12195052, shelter place                                                                        Subt 10.9  0
+po bd  686.0  1  Spirit 11000593, place at a boss                                                                      Elem 9.9   (wipe +73 s, boss)
+FORMATION OF A PACK DRAWN IN PART
+no ad  579.5  1  Striker 12195028                                                                                      -          0
+no bb   41.8  2  11000558, 11000566                                                                                    -          0
+no bc 1282.2  1  Revenant 12195058                                                                                     Blood 17.8 0
+Only `add` rows. Six more joins by an area or proc spell have an `engaged` row with in_pack=false and no `add` row: po aa 240.5, po ba 628.0, no aa 232.8, no ac 1039.8,
+no ad 258.5 (three creatures), no bb 1259.4. The other such rows are the next pull waking as the tank walks to it.
+LEFT OUT: po bd 910.8 The Hoardmonger. No join by fear, knockback or a proven call for help.

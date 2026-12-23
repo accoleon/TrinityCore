@@ -659,6 +659,10 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             && IsFightableHostile(tank, creature))
             ++left.NotFighting;
 
+    // A summon has no spawn: it is its summoner's.
+    left.Overrun = BotDungeonPrepRules::Overruns(uint32(std::count_if(fighting.begin(), fighting.end(),
+        [&](Creature const* creature) { return creature->GetSpawnId() && run.Pull.AddsSeen.count(creature->GetGUID()); })), run.Deaths - run.Pull.DeathsBefore);
+
     std::map<ObjectGuid, Party::LeftoverSample> samples;
     double healthSum = 0.0, deathSec = 0.0;
     for (Creature* const creature : fighting)

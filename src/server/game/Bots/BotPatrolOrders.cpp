@@ -49,6 +49,12 @@ namespace
     constexpr uint32 STAND_HORIZON_MS = 15000;
     constexpr float STAND_EXTRA_YD = 3.0f;
     constexpr float STAND_OFFSET_YD = 3.0f;
+    /// With no free point beside the tank the member stands on this ring round it, where the patrol's walk stays farthest away and at least
+    /// that much farther than from the member's own place.
+    constexpr float STAND_FAR_RING_YD = 8.0f;
+    constexpr float STAND_FAR_GAIN_YD = 3.0f;
+    /// A member this near its far place stands at it.
+    constexpr float STAND_KEEP_YD = 1.5f;
     constexpr uint32 STAND_HOLD_MS = 6000;
     constexpr uint32 STAND_TEST_MS = 1000;
     /// `WalkHolds`: the longest wait for a patrol to pass, how often it is asked, the gap that ends a walk's wait, how far the
@@ -587,7 +593,7 @@ bool BotPatrolOrders::StandSpot(Player* member, float& x, float& y, float& z)
 
     uint32 const now = getMSTime();
     Stand& stand = entry.Controller()->PatrolState().Stands[run.Group][member->GetGUID()];
-    if (stand.UntilMs && int32(stand.UntilMs - now) > 0 && member->GetExactDist2d(stand.X, stand.Y) > 1.0f)
+    if (stand.UntilMs && int32(stand.UntilMs - now) > 0 && (stand.Far || member->GetExactDist2d(stand.X, stand.Y) > 1.0f))
     {
         x = stand.X;
         y = stand.Y;
@@ -598,6 +604,8 @@ bool BotPatrolOrders::StandSpot(Player* member, float& x, float& y, float& z)
         return false;
     stand.TestedMs = now ? now : 1;
     stand.UntilMs = 0;
+    bool const wasFar = stand.Far && member->GetExactDist2d(stand.X, stand.Y) <= STAND_KEEP_YD;
+    stand.Far = false;
 
     // A patrol walks in soon when its path reaches the point (with the member's own spread) and its walk until it is in
     // reach is inside the horizon.
@@ -645,12 +653,58 @@ bool BotPatrolOrders::StandSpot(Player* member, float& x, float& y, float& z)
         found = true;
         break;
     }
-    RunRow("pull", "patrol_stand", member, run.Group, run.InstanceId).Str("result", found ? "moved" : "no_spot")
+    bool far = false;
+    if (!found)
+    {
+        uint32 const path = PatrolPathOf(patrol);
+        float const horizonSec = float(STAND_HORIZON_MS) / 1000.0f;
+        std::vector<BotPatrolRules::TrackPoint> const track = path ? PatrolTrackOf(patrol, path, horizonSec)
+            : std::vector<BotPatrolRules::TrackPoint>{ { patrol->GetPositionX(), patrol->GetPositionY(), 0.0f, patrol->GetPositionZ() } };
+        // A member that strikes in melee keeps to the pack on the tank.
+        Unit const* const victim = member->GetVictim();
+        float const ringYd = victim && member->IsWithinMeleeRange(victim) ? STAND_OFFSET_YD : STAND_FAR_RING_YD;
+        auto const heightAt = [&](BotPatrolRules::Point at) { return map->GetHeight(member->GetPhaseShift(), at.X, at.Y, tank->GetPositionZ() + 4.0f, true, 10.0f); };
+        BotPatrolRules::FarPlace const place = BotPatrolRules::FarthestPlace(track, { tank->GetPositionX(), tank->GetPositionY() },
+            { member->GetPositionX(), member->GetPositionY() }, ringYd, horizonSec, STAND_FAR_GAIN_YD, [&](BotPatrolRules::Point at)
+        {
+            float const pz = heightAt(at);
+            if (pz <= INVALID_HEIGHT || std::fabs(pz - tank->GetPositionZ()) > 3.0f || !map->isInLineOfSight(member->GetPhaseShift(), tank->GetPositionX(),
+                tank->GetPositionY(), tank->GetPositionZ() + 2.0f, at.X, at.Y, pz + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+                return false;
+            // No other creature that waits is nearer to the place than its aggro radius.
+            return std::none_of(map->GetCreatureBySpawnIdStore().begin(), map->GetCreatureBySpawnIdStore().end(), [&](auto const& spawned)
+            {
+                Creature* const creature = spawned.second;
+                return creature && creature != patrol && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat()
+                    && creature->HasReactState(REACT_AGGRESSIVE) && std::fabs(creature->GetPositionZ() - pz) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT
+                    && creature->GetExactDist2d(at.X, at.Y) <= AggroRadius(creature, member) + STAND_EXTRA_YD && IsFightableHostile(member, creature);
+            });
+        });
+        if (place.Set)
+        {
+            stand.X = place.At.X;
+            stand.Y = place.At.Y;
+            stand.Z = heightAt(place.At);
+            found = far = true;
+        }
+        // At its far place already: it stays there until the patrol has gone by.
+        else if (wasFar)
+        {
+            stand.Far = true;
+            stand.UntilMs = now + STAND_TEST_MS;
+            x = stand.X;
+            y = stand.Y;
+            z = stand.Z;
+            return true;
+        }
+    }
+    RunRow("pull", "patrol_stand", member, run.Group, run.InstanceId).Str("result", far ? "moved_far" : found ? "moved" : "no_spot")
         .UInt("entry", patrol->GetEntry()).UInt("spawn_id", uint32(patrol->GetSpawnId())).UInt("return_ms", returnMs)
         .Real("patrol_yd", member->GetExactDist2d(patrol)).Real("tank_yd", member->GetExactDist2d(tank))
         .Real("x", found ? stand.X : 0.0f).Real("y", found ? stand.Y : 0.0f).Emit();
     if (!found)
         return false;
+    stand.Far = far;
     stand.UntilMs = now + STAND_HOLD_MS;
     x = stand.X;
     y = stand.Y;

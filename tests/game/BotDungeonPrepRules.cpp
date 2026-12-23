@@ -226,6 +226,7 @@ TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the ta
     };
     REQUIRE(refused([](Leftover& l) { l.OffTank = 1; }));
     REQUIRE(refused([](Leftover& l) { l.RealPlayer = true; }));
+    REQUIRE(refused([](Leftover& l) { l.Overrun = true; }));
     REQUIRE(refused([](Leftover& l) { l.Boss = true; }));
     REQUIRE(refused([](Leftover& l) { l.Dead = true; }));
     REQUIRE(refused([](Leftover& l) { l.LowestPct = 59.0f; }));
@@ -242,6 +243,21 @@ TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the ta
     REQUIRE_FALSE(refused([](Leftover& l) { l.NotFighting = 1; }));
     // The time the last creature lives does not matter: the projection answers for it.
     REQUIRE_FALSE(refused([](Leftover& l) { l.DeathSec = -1.0; }));
+}
+
+TEST_CASE("BotDungeonPrepRules: a fight nobody planned that cost a member brings no further pull", "[bots][dungeonprep]")
+{
+    // A pack that joined does not keep the next pull by itself, and neither does a death in a fight of the pull's own creatures.
+    REQUIRE_FALSE(Overruns(5, 0));
+    REQUIRE_FALSE(Overruns(0, 1));
+    REQUIRE(Overruns(5, 1));
+    Leftover left;
+    left.Creatures = 11;
+    left.LowestPct = 70.6f;
+    REQUIRE(AsksOverlap(left, 60000));
+    left.Overrun = true;
+    REQUIRE_FALSE(AsksOverlap(left, 60000));
+    REQUIRE(OverlapBars(left, 60000) == "overrun");
 }
 
 TEST_CASE("BotDungeonPrepRules: only a creature the puller can take off a member keeps it", "[bots][dungeonprep]")

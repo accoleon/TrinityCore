@@ -397,3 +397,28 @@ TEST_CASE("BotPatrolRules: a spot off a patrol's walk is not kept for a later fi
     CHECK_FALSE(KeepsSpot(true, true, 50.0f, 40.0f));
     CHECK_FALSE(KeepsSpot(false, true, 0.0f, 40.0f));
 }
+
+TEST_CASE("BotPatrolRules: a member with no free point beside the tank stands on the side the patrol does not come to", "[bots][patrol]")
+{
+    auto const open = [](Point) { return true; };
+    // The patrol walks up to 18.5 yd from the tank; a caster stands 9 yd from the tank on that side.
+    std::vector<TrackPoint> const track{ { 40.0f, 0.0f, 0.0f }, { 18.5f, 0.0f, 10.0f }, { 40.0f, 0.0f, 20.0f } };
+    Point const tank{ 0.0f, 0.0f }, caster{ 9.0f, 0.0f };
+    FarPlace const place = FarthestPlace(track, tank, caster, 8.0f, 15.0f, 3.0f, open);
+    REQUIRE(place.Set);
+    CHECK(place.At.X < -7.9f);
+    CHECK(place.Yd > 26.0f);
+    // Noticed at 15 yd where it stood, not where it goes.
+    CHECK(18.5f - caster.X < 15.0f);
+
+    // The far side is closed (a waiting creature, a wall): another point that still gains.
+    FarPlace const side = FarthestPlace(track, tank, caster, 8.0f, 15.0f, 3.0f, [](Point at) { return at.X > -1.0f; });
+    REQUIRE(side.Set);
+    CHECK(side.At.X > -1.0f);
+    CHECK(side.Yd >= 9.5f + 3.0f);
+
+    CHECK_FALSE(FarthestPlace(track, tank, caster, 8.0f, 15.0f, 3.0f, [](Point) { return false; }).Set);
+    // A member that stands there already does not move again.
+    CHECK_FALSE(FarthestPlace(track, tank, place.At, 8.0f, 15.0f, 3.0f, open).Set);
+    CHECK_FALSE(FarthestPlace({}, tank, caster, 8.0f, 15.0f, 3.0f, open).Set);
+}

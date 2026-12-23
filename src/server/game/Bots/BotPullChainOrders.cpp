@@ -820,6 +820,7 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
     run.Chain.ChainWaitMs = 0;
     run.Chain.MemberWait.clear();
     run.Chain.StandKind = BotPullChain::StandKind::None;
+    run.Chain.StandMoved = false;
     run.Chain.Tags.clear();
     run.Chain.Tagger = ObjectGuid::Empty;
     run.Chain.TagTarget = ObjectGuid::Empty;

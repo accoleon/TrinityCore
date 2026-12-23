@@ -223,6 +223,18 @@ namespace BotPullApproach
     /// Whether \a stand lies inside one of the disks of \a waiting.
     TC_GAME_API bool StandsIn(Point stand, std::vector<Threat> const& waiting);
 
+    /// Whether the puller leaves the place where it drew its last pack for a stand \a spotYd away: a creature no part of the gather waits too
+    /// near that place (\a hereClear false) for the party to fight there, and a clear one was \a found.
+    constexpr float STAND_LEAVE_MIN_YD = 2.0f;
+    constexpr bool LeavesDrawPlace(bool hereClear, bool found, float spotYd)
+    {
+        return !hereClear && found && spotYd > STAND_LEAVE_MIN_YD;
+    }
+
+    /// How near its stand the puller's walk back ends: a stand \a moved off a waiting creature is walked to, since each yard short of it is one
+    /// nearer to that creature.
+    constexpr float RegroupYd(bool moved, float regroupYd) { return moved ? STAND_LEAVE_MIN_YD : regroupYd; }
+
     /// Whether the pull of one pack is drawn as a gather: a route pull (no \a boss) the puller brings to a fight that still lives, when no gather
     /// of more than the committed pack is made (\a gathersMore).
     constexpr bool BringsToFight(bool gathersMore, bool overlap, bool boss, bool fightLives)

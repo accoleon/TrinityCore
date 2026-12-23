@@ -622,6 +622,7 @@ private:
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
+            uint32 DeathsBefore = 0;        // the run's deaths as the current pull was picked
             /// The last creatures of the pack before, dying at the members' hands while the puller goes for the next pull
             /// (`BotPrepOrders::UpdateLeftover`), and since when: they count neither as the party's fight nor as a pull.
             std::set<ObjectGuid> Leftover;   // bot-state: owner Run

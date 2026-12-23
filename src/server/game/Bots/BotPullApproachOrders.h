@@ -193,6 +193,10 @@ private:
     static uint32 FindChain(Player* tank, BotDungeonMgr::Run& run, std::vector<uint64>& spawns);
     static void MakePlan(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// Whether the puller of a `Tank` stand, its last pack drawn, brings the gather away from where it stands: a creature that is no part of
+    /// it waits within its aggro radius, the members' spread and the clear margin of that place, and a clear place is near. The stand
+    /// is a `Party` one there then.
+    static bool LeaveDrawPlace(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Collapse(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void GoOn(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns);
     static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now, char const* why,

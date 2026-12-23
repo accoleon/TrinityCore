@@ -85,7 +85,12 @@ namespace BotDungeonPrepRules
         uint32 BuffsMissing = 0;        // castable raid buffs a member lacks
         uint32 OffTank = 0;             // creatures the tank has yet to take off another member (`OffTank`)
         bool RealPlayer = false;        // a member is a real player
+        bool Overrun = false;           // creatures no part of the pull joined it and still live, and a member died in it (`Overruns`)
     };
+
+    /// Whether a fight is more than the party chose: \a joined living creatures came to it that are no part of its pull, and \a deaths members
+    /// died in it. The projection's choice was made without them, and what the party had ready for the fight is spent.
+    constexpr bool Overruns(uint32 joined, uint32 deaths) { return joined && deaths; }
 
     /// Whether a creature the party fights keeps the puller until it has taken it: it attacks somebody else (\a attacks, \a attacksPuller)
     /// and comes to the puller that does. One that attacks nobody hits no member meanwhile, and a \a sessile one is held by no tank: the
@@ -169,11 +174,11 @@ namespace BotDungeonPrepRules
     /// Whether to ask if the next pull fits beside the creatures the party still fights (`BotGatherCapacity::FitsBeside`
     /// answers): the puller may leave the fight, holds every creature of it (they follow it), the pack was fought for
     /// OVERLAP_FIGHT_MS. A creature of the pack nobody has drawn by then is one that waits, as the next pull's are, and keeps nobody.
-    /// A real player's party takes its pulls one after another. The healers' `ready` line is one of a party out
+    /// A real player's party takes its pulls one after another, and an overrun fight (`Overruns`) is ended first. The healers' `ready` line is one of a party out
     /// of combat and is not asked: `HealerLasts` answers for the fight of both packs.
     constexpr bool AsksOverlap(Leftover const& left, uint32 foughtMs)
     {
-        return LeavesFight(left) && !left.OffTank && !left.RealPlayer && foughtMs >= OVERLAP_FIGHT_MS;
+        return LeavesFight(left) && !left.OffTank && !left.RealPlayer && !left.Overrun && foughtMs >= OVERLAP_FIGHT_MS;
     }
 
     /// Every condition of `AsksOverlap` that is false, comma separated; empty when it asks.
@@ -193,6 +198,7 @@ namespace BotDungeonPrepRules
         add(left.LowestPct < LEFTOVER_MEMBER_PCT, "member_health");
         add(left.OffTank != 0, "off_tank");
         add(left.RealPlayer, "real_player");
+        add(left.Overrun, "overrun");
         add(foughtMs < OVERLAP_FIGHT_MS, "fought_short");
         return bars;
     }

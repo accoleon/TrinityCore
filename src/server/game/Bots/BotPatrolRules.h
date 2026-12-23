@@ -416,6 +416,35 @@ namespace BotPatrolRules
         return best;
     }
 
+    /// Where a member stands while a patrol on \a track comes to it and no point beside the tank at \a tank is free of it: the point on the ring of
+    /// \a ringYd round the tank, or the tank's own (ring 0), that the track stays farthest from for \a horizonSec and that \a open lets it
+    /// stand at. Not set when none is \a gainYd farther from the track than \a here.
+    struct FarPlace
+    {
+        bool Set = false;
+        Point At;
+        float Yd = 0.0f;
+    };
+    template <class Open>
+    FarPlace FarthestPlace(std::vector<TrackPoint> const& track, Point tank, Point here, float ringYd, float horizonSec, float gainYd, Open&& open)
+    {
+        constexpr uint32 BEARINGS = 12;
+        auto const yardsAt = [&](Point at) { return NearestOf(track, at.X, at.Y, 0.0f, horizonSec, [](TrackPoint const&) { return true; }).Yd; };
+        FarPlace best;
+        if (track.empty())
+            return best;
+        best.Yd = yardsAt(here) + gainYd;
+        for (uint32 i = 0; i <= BEARINGS; ++i)
+        {
+            float const ring = i ? ringYd : 0.0f;
+            float const angle = float(2.0 * M_PI) * float(i) / float(BEARINGS);
+            Point const at{ tank.X + ring * std::cos(angle), tank.Y + ring * std::sin(angle) };
+            if (float const yd = yardsAt(at); yd >= best.Yd && open(at))
+                best = { true, at, yd };
+        }
+        return best;
+    }
+
     /// Whether the wait for a patrol that reaches the planned fight ends: it walks away and is back only after \a needMs. On a
     /// \a keystone clock also once it turned away while the pull waited for it (its way back is never longer than then), or
     /// when it is back no sooner than half of that.
