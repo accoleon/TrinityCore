@@ -1,0 +1,53 @@
+2026-12-23 08:37:06	Wyrmada	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:37:06	Wyrmbel	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:37:06	Wyrmcor	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:37:06	Wyrmcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"action":"kill","quest_id":91388,"objective":1,"npc_id":247649,"npc_name":"Engorged Silk Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":7976.39990234375,"step_y":-4259.4501953125,"alive_within_reach":[{"entry":247649,"alive":4}],"reach_yd":45,"phases":""}
+2026-12-23 08:37:06	Wyrmbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"action":"kill","quest_id":91388,"objective":1,"npc_id":247649,"npc_name":"Engorged Silk Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":7976.39990234375,"step_y":-4259.4501953125,"alive_within_reach":[{"entry":247649,"alive":4}],"reach_yd":45,"phases":""}
+2026-12-23 08:37:06	Wyrmada	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"action":"kill","quest_id":91388,"objective":1,"npc_id":247649,"npc_name":"Engorged Silk Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":7976.39990234375,"step_y":-4259.4501953125,"alive_within_reach":[{"entry":247649,"alive":4}],"reach_yd":45,"phases":""}
+2026-12-23 08:37:14	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":0,"to":1,"required":8}
+2026-12-23 08:37:25	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":1,"to":2,"required":8}
+2026-12-23 08:37:37	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":0,"to":1,"required":8}
+2026-12-23 08:37:38	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":2,"to":3,"required":8}
+2026-12-23 08:37:49	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":3,"to":4,"required":8}
+2026-12-23 08:37:57	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":1,"to":2,"required":8}
+2026-12-23 08:39:20	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":0,"to":1,"required":8}
+2026-12-23 08:39:32	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":4,"to":5,"required":8}
+2026-12-23 08:39:47	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":5,"to":6,"required":8}
+2026-12-23 08:39:52	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":2,"to":3,"required":8}
+2026-12-23 08:40:00	Wyrmcor	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":6,"to":7,"required":8}
+2026-12-23 08:40:21	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":3,"to":4,"required":8}
+2026-12-23 08:41:29	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":1,"to":2,"required":8}
+2026-12-23 08:41:36	Wyrmcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"ms":270224}
+2026-12-23 08:41:37	Wyrmcor	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":7,"to":8,"required":8}
+2026-12-23 08:41:37	Wyrmcor	quest.objectives_done	{"step":248,"quest":91388}
+2026-12-23 08:41:37	Wyrmcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":249,"zygor_step":142,"action":"talk","quest_id":0,"objective":-1,"npc_id":250888,"npc_name":"Solwin Brightstitch","gameobject_id":0,"item_id":0,"from_step":247,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:41:40	Wyrmcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":249,"zygor_step":142,"ms":3538}
+2026-12-23 08:41:41	Wyrmcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":250,"zygor_step":142,"action":"turnin","quest_id":91388,"objective":-1,"npc_id":0,"npc_name":"Uncommon Threads","gameobject_id":0,"item_id":0,"from_step":249,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:41:41	Wyrmcor	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:41:41	Wyrmcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":250,"zygor_step":142,"ms":1}
+2026-12-23 08:41:41	Wyrmcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":251,"zygor_step":142,"action":"accept","quest_id":91389,"objective":-1,"npc_id":0,"npc_name":"Clothes Make the Man","gameobject_id":0,"item_id":0,"from_step":250,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:41:41	Wyrmcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":251,"zygor_step":142,"ms":0}
+2026-12-23 08:42:02	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":4,"to":5,"required":8}
+2026-12-23 08:42:04	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":2,"to":3,"required":8}
+2026-12-23 08:42:12	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":3,"to":4,"required":8}
+2026-12-23 08:42:39	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":5,"to":6,"required":8}
+2026-12-23 08:43:39	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":6,"to":7,"required":8}
+2026-12-23 08:43:48	Wyrmbel	rotation.fight_end	{"ms":2784,"kills":0,"result":"evade","hp_from":94.60489654541016,"hp_to":94.60489654541016,"entry":247649}
+2026-12-23 08:43:48	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":4,"to":5,"required":8}
+2026-12-23 08:43:48	Wyrmbel	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":7,"to":8,"required":8}
+2026-12-23 08:43:48	Wyrmbel	quest.objectives_done	{"step":247,"quest":91388}
+2026-12-23 08:43:48	Wyrmbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"ms":401971}
+2026-12-23 08:43:48	Wyrmbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":249,"zygor_step":142,"action":"talk","quest_id":0,"objective":-1,"npc_id":250888,"npc_name":"Solwin Brightstitch","gameobject_id":0,"item_id":0,"from_step":247,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:43:53	Wyrmbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":249,"zygor_step":142,"ms":4535}
+2026-12-23 08:43:53	Wyrmbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":250,"zygor_step":142,"action":"turnin","quest_id":91388,"objective":-1,"npc_id":0,"npc_name":"Uncommon Threads","gameobject_id":0,"item_id":0,"from_step":249,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:43:53	Wyrmbel	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:43:53	Wyrmbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":250,"zygor_step":142,"ms":0}
+2026-12-23 08:43:53	Wyrmbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":251,"zygor_step":142,"action":"accept","quest_id":91389,"objective":-1,"npc_id":0,"npc_name":"Clothes Make the Man","gameobject_id":0,"item_id":0,"from_step":250,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:43:53	Wyrmbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":251,"zygor_step":142,"ms":0}
+2026-12-23 08:44:16	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":5,"to":6,"required":8}
+2026-12-23 08:44:24	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":6,"to":7,"required":8}
+2026-12-23 08:44:51	Wyrmada	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":7,"to":8,"required":8}
+2026-12-23 08:44:51	Wyrmada	quest.objectives_done	{"step":247,"quest":91388}
+2026-12-23 08:44:51	Wyrmada	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"ms":464303}
+2026-12-23 08:44:51	Wyrmada	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":249,"zygor_step":142,"action":"talk","quest_id":0,"objective":-1,"npc_id":250888,"npc_name":"Solwin Brightstitch","gameobject_id":0,"item_id":0,"from_step":247,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
+2026-12-23 08:46:28	Wyrmada	executor.trip_close	{"trip_no":1,"outcome":"hop_failed","detail":"from map 0 (7930, -4262, 33) to map 0 (7930, -4262): walk hop 1/1 'walk' to (7930, -4262, 29) made no progress for 45 s (4 yd left, path)","ms":97399,"hops_done":0,"hops":1,"replans":0}

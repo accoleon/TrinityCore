@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_08_world_engorged_silk_wyrm_spawns.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99856001 AND 99856006 AND id=247649" == 6
+db world "SELECT faction FROM creature_template WHERE entry=247649" == 7
+db world "SELECT ContentTuningID FROM creature_template_difficulty WHERE Entry=247649 AND DifficultyID=0" == 3321
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus_rewarded r USING(guid) WHERE r.quest=91388 AND c.name IN ('Wyrmada','Wyrmbel','Wyrmcor')" == 3
+log DBErrors.log "247649|9985600" == 0
