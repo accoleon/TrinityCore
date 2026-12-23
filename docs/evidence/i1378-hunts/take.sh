@@ -1,9 +1,15 @@
 #!/bin/bash
-# take.sh <which> <char> <label>
+# take.sh <slice> <normal|hard|nightmare> <char> <quest> <zone> <label>: one take from the Hunt Table to the taken reward in the Sanctum.
+# normal: Huntmagef 91116 1; hard: Huntmonkb 91244 1; nightmare: Huntpalb 91237 2. Then fin.py <slice> <char> <label>.
 cd /home/accoleon/wowmidnight
-L=stacks/active/i1378v/logs/worldserver/Server.log
-bash /tmp/prep.sh stacks/active/i1378v/tree/docs/evidence/i1378-hunts/prey-hunt-$1.stage $2 || { echo PREP FAILED; exit 1; }
-tools/observe/observe i1378v wait --log Server.log --grep "Prey hunt: $2 (turned in|lost the fight|no longer)|Prey hunt: $2 .*state is reset" --from boot --timeout 540 2>&1 | tail -2
-sleep 8
-./client.sh i1378v record stop --name $3 2>&1 | head -4
-./client.sh i1378v exec cat /tmp/rec.start
+S=$1
+bash stacks/active/$S/tree/docs/evidence/i1378-hunts/prep.sh $S stacks/active/$S/tree/docs/evidence/i1378-hunts/prey-hunt-$2.stage $3 $4 $5 || { echo PREP FAILED; exit 1; }
+for i in 1 2 3; do      # one wait lasts 9 minutes at most
+    tools/observe/observe $S wait --log Server.log --grep "Prey hunt: $3 (turned in|dropped|no longer)" --from boot --timeout 540 2>&1 | tail -2
+    [ ${PIPESTATUS[0]} = 0 ] && break
+done
+# the character stays before the table and takes no other hunt while the chat and the toasts of the reward show
+tools/observe/observe $S console "bots goal $3 none" | tail -1
+sleep 10
+./client.sh $S record stop --name $6 2>&1 | head -4
+./client.sh $S exec cat /tmp/rec.start

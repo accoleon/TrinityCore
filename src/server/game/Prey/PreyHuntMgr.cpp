@@ -84,6 +84,7 @@ enum PreySpells : uint32
     SPELL_PERSONAL_PHASE_CLEANUP    = 1269688,
     SPELL_EMPOWER_ANGUISH           = 1270993,
     SPELL_KILL_CLEANUP              = 1272851,
+    SPELL_OPEN_SANCTUM_PORTAL       = 1283728,
     SPELL_ACTIVE_HUNT               = 1277861,
     SPELL_AMBUSH_ALERT              = 1282933,
     SPELL_TORMENTS                  = 1297318
@@ -100,6 +101,8 @@ enum PreyCreatures : uint32
 };
 
 constexpr uint32 GO_REMNANT_OF_ANGUISH = 555631;
+constexpr uint32 GO_SANCTUM_PORTAL = 630870;
+constexpr int32 SANCTUM_PORTAL_JOURNEY_RANK = 1;    // RenownRewards.db2 1882, "I Summon Thee"
 constexpr uint32 ITEM_DISARMED_TRAP = 255825;
 constexpr uint32 CURRENCY_REMNANT_OF_ANGUISH = 3392;
 constexpr uint32 PHASE_PREY_PERSONAL = 27237;
@@ -123,9 +126,12 @@ constexpr Milliseconds WOUNDED_DURATION = 30s;
 constexpr Milliseconds REMNANT_DURATION = 300s;
 constexpr Milliseconds OBJECT_DURATION = 10min;
 constexpr Milliseconds TARGET_DELAY = 3s;
+constexpr Milliseconds SANCTUM_PORTAL_DELAY = 3s;   // read off retail videos: 2.3 s and 3.5 s after the kill
+constexpr Milliseconds SANCTUM_PORTAL_RETRY = 1s;
 constexpr float HUNT_TABLE_RANGE = 10.0f;
 constexpr float OBJECT_LOSE_DISTANCE = 200.0f;
 constexpr float CRYSTAL_SPAWN_DISTANCE = 120.0f;
+constexpr float SANCTUM_PORTAL_SEARCH_DISTANCE = 60.0f;
 constexpr float TARGET_LEASH_DISTANCE = 100.0f;
 constexpr float TRAP_SPRING_DISTANCE = 1.5f;
 constexpr float LEVEL_GROUND_RADIUS = 3.0f;
@@ -557,6 +563,17 @@ bool PreyHuntMgr::SetHuntProgress(Player* player, uint32 progress)
         return false;
 
     SetProgress(player, *hunt, progress, "command");
+    return true;
+}
+
+bool PreyHuntMgr::OfferReward(Player* player)
+{
+    HuntTarget const* target = GetActiveTarget(player);
+    Quest const* quest = target ? sObjectMgr->GetQuestTemplate(target->QuestId) : nullptr;
+    if (!quest || player->GetQuestStatus(target->QuestId) != QUEST_STATUS_COMPLETE)
+        return false;
+
+    player->PlayerTalkClass->SendQuestGiverOfferReward(quest, player->GetGUID(), true);
     return true;
 }
 
@@ -1292,6 +1309,8 @@ void PreyHuntMgr::UpdateFinalFight(Player* player, Hunt& hunt)
             TC_LOG_INFO("server.prey", "Prey hunt: {} killed its target {}", player->GetName(), target->GetEntry());
             player->KilledMonsterCredit(CREDIT_TARGET_SLAIN);
             player->CastSpell(player, SPELL_KILL_CLEANUP, true);
+            if (sPreyRewardMgr->GetJourneyRank(player) >= SANCTUM_PORTAL_JOURNEY_RANK)
+                SchedulePortal(player, player->GetMapId(), SANCTUM_PORTAL_DELAY);
             return;
         }
 
@@ -1344,4 +1363,40 @@ void PreyHuntMgr::UpdateFinalFight(Player* player, Hunt& hunt)
     }
     else if (!crystal->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
         endFight(nullptr);      // the target despawned before it was killed
+}
+
+// The event is the hunter's and not the hunt's: a quest turned in at once ends the hunt, and the portal opens all the same.
+void PreyHuntMgr::SchedulePortal(Player* player, uint32 mapId, Milliseconds delay) const
+{
+    player->m_Events.AddEventAtOffset([this, player, mapId]
+    {
+        if (player->IsInWorld() && player->GetMapId() != mapId)
+            return;
+
+        if (player->IsInWorld() && player->IsAlive() && !player->IsBeingTeleported())
+            OpenPortal(player);
+        else
+            SchedulePortal(player, mapId, SANCTUM_PORTAL_RETRY);
+    }, delay);
+}
+
+void PreyHuntMgr::OpenPortal(Player* player) const
+{
+    player->CastSpell(player, SPELL_OPEN_SANCTUM_PORTAL, true);
+    GameObject* portal = GetPortal(player);
+    if (!portal)
+    {
+        TC_LOG_ERROR("server.prey", "Prey hunt: no portal opened for {} at {}", player->GetName(), player->GetPosition().ToString());
+        return;
+    }
+
+    // The spell makes it the hunter's own. It outlasts the personal phase of the fight, which ends with the turn-in.
+    PhasingHandler::InitDbPhaseShift(portal->GetPhaseShift(), PHASE_USE_FLAGS_ALWAYS_VISIBLE, 0, 0);
+    portal->UpdateObjectVisibility();
+    TC_LOG_INFO("server.prey", "Prey hunt: a portal to the Sanctum opens for {} at {}, {:.1f} yd away", player->GetName(), portal->GetPosition().ToString(), player->GetExactDist(portal));
+}
+
+GameObject* PreyHuntMgr::GetPortal(Player const* player) const
+{
+    return player->FindNearestGameObjectWithOptions(SANCTUM_PORTAL_SEARCH_DISTANCE, { .GameObjectId = GO_SANCTUM_PORTAL, .IgnorePhases = true, .PrivateObjectOwnerGuid = player->GetGUID() });
 }

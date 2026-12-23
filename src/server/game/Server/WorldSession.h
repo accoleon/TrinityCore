@@ -1052,6 +1052,8 @@ class TC_GAME_API WorldSession
         ~WorldSession();
 
         bool PlayerLoading() const { return !m_playerLoading.IsEmpty(); }
+        /// The client shows a loading screen, by its own report
+        bool IsLoadingScreenShown() const { return _loadingScreenShown; }
         bool PlayerLogout() const { return m_playerLogout; }
         bool PlayerLogoutWithSave() const { return m_playerLogout && m_playerSave; }
         bool PlayerRecentlyLoggedOut() const { return m_playerRecentlyLogout; }
@@ -2169,6 +2171,7 @@ class TC_GAME_API WorldSession
         bool m_playerLogout;                                // code processed in LogoutPlayer
         bool m_playerRecentlyLogout;
         bool m_playerSave;
+        std::atomic<bool> _loadingScreenShown = false;      // read by the player's map thread
         bool _isBotSession;                                 // socket-less session driven by BotMgr
         std::string _botRefusal;                            // last refusal the core tried to send to the bot
         bool _botLogoutRequested;                           // bot session that World should remove

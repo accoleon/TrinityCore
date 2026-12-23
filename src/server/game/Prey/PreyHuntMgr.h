@@ -201,8 +201,13 @@ public:
     // Staging: false without a hunt whose target still hides
     bool SetHuntProgress(Player* player, uint32 progress);
 
-    // Turns a slain target's quest in, as the quest log's "Click to complete quest" does
+    // Opens the reward window of a slain target's quest on the hunter's client, as the quest tracker's "Click to complete quest" does
+    bool OfferReward(Player* player);
+    // Takes the reward, as the window's "Complete Quest" does
     bool CompleteHunt(Player* player);
+
+    // The portal to Astalor's Sanctum the hunter's last kill opened; null once it is used up, expired or out of sight
+    GameObject* GetPortal(Player const* player) const;
 
     // Events of the hunt
     bool IsHuntQuest(uint32 questId) const { return _questIds.contains(questId); }
@@ -243,6 +248,9 @@ private:
     void UpdateHunting(Player* player, Hunt& hunt);
     void UpdateAmbush(Player* player, Hunt& hunt);
     void UpdateFinalFight(Player* player, Hunt& hunt);
+    // Portals open near the hunter after a kill from this Preyhunter's Journey rank on; a dead hunter's waits for its return
+    void SchedulePortal(Player* player, uint32 mapId, Milliseconds delay) const;
+    void OpenPortal(Player* player) const;
     void SpawnActivity(Player* player, Hunt& hunt);
     void LeaveCoalescingAnguish(Player* player, Hunt& hunt, Creature const* killed) const;
     void SpawnRemnant(Player* player, Hunt& hunt, Position const& pos) const;

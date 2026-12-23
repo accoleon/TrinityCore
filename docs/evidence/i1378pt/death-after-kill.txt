@@ -1,0 +1,4 @@
+8906593 Ptlmagb portal click {"quest":91109,"try":1,"since_kill_ms":2998,"outcome":"go state 1 lock 1690 loot state 0, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands)"}
+8907702 Ptlmagb sanctum arrived {"quest":91109,"portal":true,"since_kill_ms":4108,"x":8550.7998046875,"y":-4910.7998046875,"z":25.350000381469727,"o":4.679576873779297}
+8907711 Ptlmagb reward taken {"quest":91109,"since_kill_ms":4108,"sanctum":true}
+8907711 Ptlmagb hunt end {"result":"done","quest":91109,"hunt":2,"resumed":false,"ms":287508,"deaths":0,"timeouts":0,"fights_lost":0,"progress":100,"to_zone_ms":132736,"hunting_ms":124038,"to_crystal_ms":10170,"rest_ms":256,"

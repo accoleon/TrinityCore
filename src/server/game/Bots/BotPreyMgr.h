@@ -47,7 +47,9 @@ class Unit;
 ///   rest       full health and a ready bot
 ///   challenge  use the crystal and wait for the target
 ///   fight      the target; a lost fight goes back to to_crystal, the third one drops the hunt
-///   turn_in    complete the quest from the quest log
+///   to_portal  walk to the portal the kill opened and use it
+///   to_sanctum no portal, or one that is gone: travel to the Hunt Table's room
+///   turn_in    complete the quest from the quest log in the Sanctum, or where the bot stands when it cannot get there
 ///
 /// The hunt is played around its crystal point, or around the area of an active world quest of the zone when that quest is worth
 /// the way (ChooseWorldQuest): the bot then kills the quest's creatures, uses the hunt's objects beside its way, and stays there for
@@ -56,7 +58,7 @@ class Unit;
 /// The fights, the rest between them, the loot, the death recovery and the travel are the bot's own layers
 /// (BotQuestMgr::UpdateGoalLayers, GoalTravel). Every phase has a time limit that writes `Prey.phase.timeout` with what the
 /// bot was doing. Events: `Prey.phase.end` (a phase and its ms), `Prey.phase.timeout`, `Prey.table.*`, `Prey.object.*`,
-/// `Prey.spot.moved`, `Prey.world_quest.*`, `Prey.travel.failed`, `Prey.fight.*`, `Prey.hunt.*` (start, death, done, dropped, with the ms per phase).
+/// `Prey.spot.moved`, `Prey.world_quest.*`, `Prey.portal.*`, `Prey.sanctum.arrived`, `Prey.travel.failed`, `Prey.fight.*`, `Prey.hunt.*` (start, death, done, dropped, with the ms per phase).
 class TC_GAME_API BotPreyMgr
 {
 public:
@@ -91,6 +93,8 @@ private:
         Rest,
         Challenge,
         Fight,
+        ToPortal,
+        ToSanctum,
         TurnIn,
         Max
     };
@@ -153,6 +157,10 @@ private:
         std::unordered_set<uint32> SkippedWorldQuests;      // given up on in this hunt
         uint32 PaceMs = 0;                      // hunting without a world quest, over the hunts of this session ...
         uint32 PaceProgress = 0;                // ... and the progress it gave
+
+        uint32 SlainMs = 0;                     // when the bot's tick first saw the target dead
+        bool UsedPortal = false;
+        bool RewardShown = false;               // the reward window is open on a self-bot's client
     };
 
     struct Entry
@@ -177,6 +185,12 @@ private:
     /// The fight starts with the target's arrival; a bot that got away from the crystal goes back to it.
     void CheckCrystalPhase(Player* bot, State& state, Prey::HuntStatus const& status, bool targetUp, uint32 now);
     void DoCrystal(Player* bot, State& state, Prey::HuntStatus const& status, std::vector<Prey::HuntObject> const& objects, uint32 now);
+
+    /// The way from the slain target to the reward. True when the tick is used up.
+    bool UpdateReturn(Player* bot, State& state, uint32 now);
+    bool DoToPortal(Player* bot, State& state, uint32 now);
+    bool DoTurnIn(Player* bot, State& state, uint32 now);
+    void EnterTurnIn(Player* bot, State& state, char const* why, uint32 now);
 
     bool Travel(Player* bot, State& state, WorldLocation const& dest, float arrivalYd, uint32 now);
     Prey::HuntObject const* SelectObject(Player* bot, State& state, std::vector<Prey::HuntObject> const& objects) const;

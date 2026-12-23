@@ -1533,6 +1533,7 @@ void WorldSession::AbortLogin(WorldPackets::Character::LoginFailureReason reason
 
 void WorldSession::HandleLoadScreenOpcode(WorldPackets::Character::LoadingScreenNotify& loadingScreenNotify)
 {
+    _loadingScreenShown = loadingScreenNotify.Showing;
     if (loadingScreenNotify.Showing)
         return;
 

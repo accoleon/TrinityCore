@@ -2133,7 +2133,7 @@ public:
 
     // .bots prey <bot> status|table|accept <quest>|use|complete - a Prey hunt's steps through PreyHuntMgr: the bot opens the
     // Hunt Table beside it, accepts a target from it, uses its nearest hunt object in reach (a click, or an attack on a
-    // hostile one) and turns the hunt in from the quest log. `status` prints the hunt and the bot's own objects.
+    // hostile one) and turns the hunt in from the quest log. `status` prints the hunt, the bot's own objects and its open portal.
     static bool HandleBotsPreyCommand(ChatHandler* handler, std::string_view botName, std::string_view action, Optional<uint32> questId)
     {
         static constexpr std::array<char const*, 9> ObjectNames =
@@ -2155,6 +2155,9 @@ public:
 
         if (action == "status")
         {
+            if (GameObject const* portal = sPreyHuntMgr->GetPortal(bot))
+                handler->SendSysMessage(Trinity::StringFormat("portal {:.1f} {:.1f} {:.1f} dist {:.1f} {}", portal->GetPositionX(), portal->GetPositionY(), portal->GetPositionZ(),
+                    bot->GetExactDist(portal), portal->GetGUID().ToString()));
             Optional<Prey::HuntStatus> const status = sPreyHuntMgr->GetHuntStatus(bot);
             if (!status)
             {

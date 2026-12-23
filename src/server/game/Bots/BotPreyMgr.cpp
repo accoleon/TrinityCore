@@ -17,6 +17,8 @@
 
 #include "BotPreyMgr.h"
 #include "BotEventLog.h"
+#include "BotLootMgr.h"
+#include "BotMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRouter.h"
 #include "BotTravelMgr.h"
@@ -33,6 +35,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "WorldQuestMgr.h"
+#include "WorldSession.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -60,6 +63,8 @@ namespace
     constexpr float TRAIL_ARRIVAL_YD = 1.5f;            // the trail is walked into: the prey appears within 4 yd
     constexpr float CLICK_REACH_YD = 4.0f;              // beside the creature's combat reach
     constexpr float FULL_HEALTH_PCT = 95.0f;
+    constexpr float SANCTUM_RADIUS_YD = 45.0f;          // the Hunt Table's room; vendors and Astalor stand on its roof
+    constexpr float SANCTUM_HEIGHT_YD = 8.0f;
 
     constexpr uint32 NO_OFFER_WAIT_MS = 5 * MINUTE * IN_MILLISECONDS;
     constexpr uint32 TRAVEL_RETRY_MS = 30 * IN_MILLISECONDS;
@@ -75,6 +80,13 @@ namespace
     constexpr uint32 MAX_FIGHTS_LOST = 3;
     constexpr uint32 MAX_TRAVEL_FAILURES = 3;
     constexpr uint32 MAX_HUNT_TIMEOUTS = 3;
+    constexpr uint32 PORTAL_WAIT_MS = 8 * IN_MILLISECONDS;          // it opens 3 s after the kill, for hunters who have one
+    // what a viewer of a self-bot's client needs: the open portal, the room after the loading screen, then the time to read the rewards
+    constexpr uint32 CLIENT_PORTAL_MS = 3 * IN_MILLISECONDS;
+    constexpr uint32 CLIENT_ARRIVAL_MS = 3 * IN_MILLISECONDS;
+    constexpr uint32 CLIENT_LOADING_MAX_MS = 20 * IN_MILLISECONDS;
+    constexpr uint32 REWARD_WINDOW_MS = 7 * IN_MILLISECONDS;
+    constexpr uint32 REWARD_TAKEN_MS = 10 * IN_MILLISECONDS;
 
     constexpr uint32 WORLD_QUEST_LOOK_MS = MINUTE * IN_MILLISECONDS;
     constexpr uint32 WORLD_QUEST_ENTER_MS = 30 * IN_MILLISECONDS;   // in or beside its area, the quest has started by then
@@ -118,6 +130,13 @@ namespace
             return {};
         }();
         return location;
+    }
+
+    bool IsInSanctum(Player const* bot)
+    {
+        Optional<WorldLocation> const table = HuntTableLocation();
+        return table && bot->IsInWorld() && !bot->IsBeingTeleported() && bot->GetMapId() == table->GetMapId()
+            && bot->GetExactDist2d(*table) <= SANCTUM_RADIUS_YD && std::fabs(bot->GetPositionZ() - table->GetPositionZ()) <= SANCTUM_HEIGHT_YD;
     }
 
     // The crystal point's height comes from the client's map pin; the bot walks on the ground there.
@@ -210,6 +229,8 @@ BotPreyMgr::PhaseInfo const& BotPreyMgr::GetPhaseInfo(Phase phase)
         { "rest", 2 * MINUTE * IN_MILLISECONDS },
         { "challenge", 45 * IN_MILLISECONDS },
         { "fight", 6 * MINUTE * IN_MILLISECONDS },
+        { "to_portal", 2 * MINUTE * IN_MILLISECONDS },
+        { "to_sanctum", 20 * MINUTE * IN_MILLISECONDS },
         { "turn_in", 30 * IN_MILLISECONDS }
     } };
     return Phases[size_t(phase)];
@@ -286,6 +307,9 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         BotEvent("Prey", "hunt", "death").Bot(bot).UInt("quest", state.HuntQuest).Str("phase", GetPhaseInfo(state.Current).Name)
             .Str("doing", state.Doing).UInt("killer_entry", death.KillerEntry).Str("killer", death.KillerName)
             .UInt("progress", status ? status->Progress : 0).UInt("deaths", state.HuntDeaths).Emit();
+        // the portal waits for the bot's return to life, and so does the bot for the portal
+        if (state.Current == Phase::ToPortal)
+            state.PhaseStartMs = now;
     }
 
     SelectPhase(bot, state, status, elapsed, now);
@@ -295,18 +319,9 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
     if (status && status->Stage == Stage::Revealed)
         CheckCrystalPhase(bot, state, *status, FindObject(objects, ObjectType::Target) != nullptr, now);
 
-    // From the quest log, where the bot stands: the rest after the fight, which can take longer than the limit, comes later.
-    if (state.Current == Phase::TurnIn && bot->IsAlive() && !bot->IsInCombat() && !Before(now, state.WaitUntilMs))
-    {
-        state.Doing = "completing the quest";
-        if (sPreyHuntMgr->CompleteHunt(bot))
-        {
-            EndHunt(bot, state, "done", now);
-            Enter(bot, state, Phase::ToTable, "turned_in", now);
-            return;
-        }
-        state.WaitUntilMs = now + 5 * IN_MILLISECONDS;
-    }
+    // The rest after the fight, which can take longer than the portal stands, comes later.
+    if (UpdateReturn(bot, state, now))
+        return;
 
     if (uint32 const limit = GetPhaseInfo(state.Current).LimitMs; limit && now - state.PhaseStartMs >= limit && !bot->IsInFlight())
     {
@@ -384,6 +399,12 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         case Phase::Fight:
             DoCrystal(bot, state, *status, objects, now);
             break;
+        case Phase::ToSanctum:
+            if (Optional<WorldLocation> const table = HuntTableLocation())
+                Travel(bot, state, *table, TABLE_REACH_YD - 2.0f, now);
+            else
+                EnterTurnIn(bot, state, "no_table_spawn", now);
+            break;
         default:
             break;
     }
@@ -449,8 +470,12 @@ void BotPreyMgr::SelectPhase(Player* bot, State& state, Optional<HuntStatus> con
                 Enter(bot, state, Phase::ToCrystal, "stage_revealed", now);
             break;
         case Stage::Slain:
-            if (state.Current != Phase::TurnIn)
-                Enter(bot, state, Phase::TurnIn, "stage_slain", now);
+            if (state.Current != Phase::ToPortal && state.Current != Phase::ToSanctum && state.Current != Phase::TurnIn)
+            {
+                state.SlainMs = now;
+                state.UsedPortal = false;
+                Enter(bot, state, Phase::ToPortal, "stage_slain", now);
+            }
             break;
         default:
             break;
@@ -517,7 +542,7 @@ void BotPreyMgr::EndHunt(Player* bot, State& state, char const* result, uint32 n
     ev.Bot(bot).Str("result", result).UInt("quest", state.HuntQuest).UInt("hunt", state.HuntKey).Bool("resumed", state.HuntResumed)
         .UInt("ms", now - state.HuntStartMs).UInt("deaths", state.HuntDeaths).UInt("timeouts", state.HuntTimeouts)
         .UInt("fights_lost", state.FightsLost).UInt("progress", state.Progress).UInt("world_quests", state.WorldQuestsDone);
-    for (Phase phase : { Phase::ToZone, Phase::Hunting, Phase::ToCrystal, Phase::Rest, Phase::Challenge, Phase::Fight, Phase::TurnIn })
+    for (Phase phase : { Phase::ToZone, Phase::Hunting, Phase::ToCrystal, Phase::Rest, Phase::Challenge, Phase::Fight, Phase::ToPortal, Phase::ToSanctum, Phase::TurnIn })
         ev.UInt(Trinity::StringFormat("{}_ms", GetPhaseInfo(phase).Name).c_str(), phaseMs[size_t(phase)]);
     ev.Emit();
     state.WorldQuest = 0;
@@ -566,6 +591,14 @@ void BotPreyMgr::HandleTimeout(Player* bot, State& state, uint32 now)
             }
             state.PhaseStartMs = now;
             return;
+        case Phase::ToPortal:
+            state.TravelFailures = 0;
+            Enter(bot, state, Phase::ToSanctum, "timeout", now);
+            return;
+        case Phase::ToSanctum:
+            // the reward is earned: the quest log takes the quest anywhere
+            EnterTurnIn(bot, state, "timeout", now);
+            return;
         default:
             break;
     }
@@ -599,7 +632,9 @@ bool BotPreyMgr::Travel(Player* bot, State& state, WorldLocation const& dest, fl
     state.Doing = failure;
     BotEvent("Prey", "travel", "failed").Bot(bot).Str("phase", GetPhaseInfo(state.Current).Name).Str("why", failure)
         .UInt("failures", state.TravelFailures).UInt("retry_s", TRAVEL_RETRY_MS / IN_MILLISECONDS).Emit();
-    if (state.HuntQuest && state.TravelFailures >= MAX_TRAVEL_FAILURES)
+    if (state.Current == Phase::ToSanctum && state.TravelFailures >= MAX_TRAVEL_FAILURES)
+        EnterTurnIn(bot, state, "travel_failed", now);
+    else if (state.HuntQuest && state.TravelFailures >= MAX_TRAVEL_FAILURES)
         DropHunt(bot, state, "travel_failed", now);
     else
         state.WaitUntilMs = now + TRAVEL_RETRY_MS;
@@ -1092,4 +1127,125 @@ void BotPreyMgr::DoCrystal(Player* bot, State& state, HuntStatus const& status, 
         default:
             return;
     }
+}
+
+bool BotPreyMgr::UpdateReturn(Player* bot, State& state, uint32 now)
+{
+    if (state.Current != Phase::ToPortal && state.Current != Phase::ToSanctum && state.Current != Phase::TurnIn)
+        return false;
+
+    if (state.Current != Phase::TurnIn && IsInSanctum(bot))
+    {
+        BotEvent("Prey", "sanctum", "arrived").Bot(bot).UInt("quest", state.HuntQuest).Bool("portal", state.UsedPortal).UInt("since_kill_ms", now - state.SlainMs)
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Real("o", bot->GetOrientation()).Emit();
+        EnterTurnIn(bot, state, "arrived", now);
+        if (sBotMgr->IsSelfBot(bot->GetGUID()))
+            state.WaitUntilMs = now + CLIENT_ARRIVAL_MS;
+    }
+
+    if (!bot->IsAlive() || bot->IsInCombat() || bot->IsBeingTeleported())
+        return false;
+
+    if (state.Current == Phase::ToPortal)
+        return DoToPortal(bot, state, now);
+    return state.Current == Phase::TurnIn && DoTurnIn(bot, state, now);
+}
+
+bool BotPreyMgr::DoToPortal(Player* bot, State& state, uint32 now)
+{
+    GameObject* portal = sPreyHuntMgr->GetPortal(bot);
+    if (!portal)
+    {
+        state.Doing = "waiting for the portal";
+        if (now - state.PhaseStartMs < PORTAL_WAIT_MS)
+            return false;       // the bot's own layers loot meanwhile
+        BotEvent("Prey", "portal", "none").Bot(bot).UInt("quest", state.HuntQuest).Emit();
+        state.TravelFailures = 0;
+        Enter(bot, state, Phase::ToSanctum, "no_portal", now);
+        return true;
+    }
+
+    if (state.Object != portal->GetGUID())
+    {
+        state.Object = portal->GetGUID();
+        state.ObjectUses = 0;
+        state.ObjectUseMs = 0;
+        BotEvent("Prey", "portal", "seen").Bot(bot).UInt("quest", state.HuntQuest).UInt("since_kill_ms", now - state.SlainMs).Real("dist_yd", bot->GetExactDist(portal))
+            .Real("x", portal->GetPositionX()).Real("y", portal->GetPositionY()).Real("z", portal->GetPositionZ()).Emit();
+        if (sBotMgr->IsSelfBot(bot->GetGUID()))
+            state.WaitUntilMs = now + CLIENT_PORTAL_MS;
+    }
+
+    if (state.ObjectUses >= MAX_OBJECT_USES)
+    {
+        state.TravelFailures = 0;
+        Enter(bot, state, Phase::ToSanctum, "portal_does_nothing", now);
+        return true;
+    }
+
+    // the click is a cast
+    if (Before(now, state.WaitUntilMs) || bot->IsNonMeleeSpellCast(false) || (state.ObjectUseMs && now - state.ObjectUseMs < OBJECT_USE_RETRY_MS))
+        return true;
+
+    if (!bot->GetGameObjectIfCanInteractWith(portal->GetGUID()))
+    {
+        state.Doing = "walking to the portal";
+        sBotQuestMgr->GoalWalk(bot, portal->GetPosition(), 1.0f);
+        return true;
+    }
+
+    if (++state.ObjectUses > 1)
+        LeaveForm(bot);
+    state.ObjectUseMs = now;
+    state.UsedPortal = true;
+    BotTravelMgr::Dismount(bot);
+    bot->SetStandState(UNIT_STAND_STATE_STAND);
+    bot->StopMoving();
+    bot->SetFacingToObject(portal);
+    std::string outcome;
+    sBotLootMgr->OpenGameObject(bot, portal, outcome);
+    state.Doing = "using the portal: " + outcome;
+    BotEvent("Prey", "portal", "click").Bot(bot).UInt("quest", state.HuntQuest).UInt("try", state.ObjectUses).UInt("since_kill_ms", now - state.SlainMs).Str("outcome", outcome).Emit();
+    return true;
+}
+
+void BotPreyMgr::EnterTurnIn(Player* bot, State& state, char const* why, uint32 now)
+{
+    Enter(bot, state, Phase::TurnIn, why, now);
+    state.RewardShown = false;
+}
+
+bool BotPreyMgr::DoTurnIn(Player* bot, State& state, uint32 now)
+{
+    bool const hasClient = sBotMgr->IsSelfBot(bot->GetGUID());
+    if (Before(now, state.WaitUntilMs))
+        return hasClient;       // nothing walks away from the open reward window
+
+    if (hasClient && !state.RewardShown && bot->GetSession()->IsLoadingScreenShown() && now - state.PhaseStartMs < CLIENT_LOADING_MAX_MS)
+    {
+        state.WaitUntilMs = now + CLIENT_ARRIVAL_MS;
+        return true;
+    }
+
+    state.Doing = "completing the quest";
+    if (hasClient && !state.RewardShown && sPreyHuntMgr->OfferReward(bot))
+    {
+        state.RewardShown = true;
+        state.WaitUntilMs = now + REWARD_WINDOW_MS;
+        BotEvent("Prey", "reward", "shown").Bot(bot).UInt("quest", state.HuntQuest).UInt("since_kill_ms", now - state.SlainMs).Emit();
+        return true;
+    }
+
+    if (!sPreyHuntMgr->CompleteHunt(bot))
+    {
+        state.WaitUntilMs = now + 5 * IN_MILLISECONDS;
+        return false;
+    }
+
+    BotEvent("Prey", "reward", "taken").Bot(bot).UInt("quest", state.HuntQuest).UInt("since_kill_ms", now - state.SlainMs).Bool("sanctum", IsInSanctum(bot)).Emit();
+    EndHunt(bot, state, "done", now);
+    Enter(bot, state, Phase::ToTable, "turned_in", now);
+    if (hasClient)
+        state.WaitUntilMs = now + REWARD_TAKEN_MS;      // the table's map would cover the reward's lines
+    return true;
 }

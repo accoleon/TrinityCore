@@ -1,0 +1,47 @@
+# Prey hunters at the Hunt Table of Astalor's Sanctum for drive.py, which gives each one its hunt. Preyhunter's Journey rank 1 by
+# reputation, except Ptlrog (rank 0: no portal). 93024 to 96525 unlock the Coiled Isle's
+# hunts. Ptlsha leaves its portal alone. Ptlcam is the client's character.
+defaults
+  level 90
+  goal none
+  gear provision dps mplus 10
+  quests rewarded 90806 92926 92945 93043 93086 93024 96004 96466 96474 96525
+  at 0 8551.5 -4918.0 25.6
+
+bot Ptlwar human male warrior arms
+  reputation 2808 4000
+  .bots cast Ptlwar 1271453
+
+bot Ptlmag human female mage frost
+  reputation 2808 4000
+  .bots cast Ptlmag 1271453
+
+bot Ptldru nightelf female druid feral
+  reputation 2808 4000
+  .bots cast Ptldru 1271453
+
+bot Ptlhun dwarf male hunter beast_mastery
+  reputation 2808 4000
+  .bots cast Ptlhun 1271453
+
+bot Ptlpal human male paladin retribution
+  reputation 2808 4000
+  .bots cast Ptlpal 1271453
+
+bot Ptllok human male warlock destruction
+  reputation 2808 4000
+  .bots cast Ptllok 1271453
+
+bot Ptlrog human female rogue assassination
+  .bots cast Ptlrog 1271453
+
+bot Ptlsha dwarf male shaman enhancement
+  reputation 2808 4000
+  .bots cast Ptlsha 1271453
+
+bot Ptlcam human female mage frost
+  reputation 2808 4000
+  .bots cast Ptlcam 1271453
+
+party Ptlcam
+  camera Ptlcam manual
