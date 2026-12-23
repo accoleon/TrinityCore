@@ -36,3 +36,20 @@ WHERE s.`source` = 'rxp' AND s.`action` = 'accept' AND s.`quest_id` = 40122 AND 
 DELETE FROM `bot_guide_step` WHERE `quest_id` = 68798 AND `action` = 'talk' AND `objective_index` = 3 AND `npc_id` = 193364;
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 193411, `objective_index` = 3, `complete_cond` = 319167198
 WHERE `quest_id` = 68798 AND ((`action` = 'kill' AND `objective_index` = 3) OR (`action` = 'talk' AND `objective_index` IN (4, 5)));
+
+-- The rows of quest objectives the current client data no longer has (world 2026_12_26_17), and the number of the ones left.
+DELETE FROM `bot_guide_step` WHERE (`quest_id` = 38907 AND `action` = 'kill' AND `npc_id` = 96813)
+    OR (`quest_id` = 40593 AND `action` = 'click' AND `objective_index` = 4)
+    OR (`quest_id` = 45079 AND `action` = 'kill' AND `npc_id` = 116035)
+    OR (`quest_id` = 59873 AND `action` = 'collect' AND `objective_index` = 3)
+    OR (`quest_id` = 66112 AND `action` IN ('collect', 'kill') AND `objective_index` = 2)
+    OR (`quest_id` = 66684 AND `action` = 'kill' AND `npc_id` = 193482)
+    OR (`quest_id` = 74521 AND `action` = 'talk' AND `objective_index` = 2)
+    OR (`quest_id` = 75643 AND `action` = 'talk' AND `npc_id` IN (204254, 202468))
+    OR (`quest_id` = 77283 AND `action` = 'talk' AND `npc_id` IN (208143, 211328));
+UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `quest_id` = 38907 AND `action` = 'kill' AND `npc_id` = 106244;
+UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `quest_id` = 45079 AND `action` = 'kill' AND `npc_id` = 122490;
+UPDATE `bot_guide_step` SET `objective_index` = 2 WHERE `quest_id` = 45079 AND `action` = 'kill' AND `npc_id` = 122491;
+UPDATE `bot_guide_step` SET `objective_index` = 1, `complete_cond` = 771731218
+WHERE `quest_id` = 75643 AND `action` = 'talk' AND `npc_id` = 202467;
+DELETE p FROM `bot_guide_step_point` p LEFT JOIN `bot_guide_step` s ON s.`id` = p.`step_id` WHERE s.`id` IS NULL;
