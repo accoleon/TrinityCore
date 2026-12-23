@@ -7206,14 +7206,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     if (own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0)
                     {
                         uint32 const entry = uint32(own->ObjectID);
-                        std::vector<uint32> const& killers = GetKillCreditCreatures(entry);
-                        if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && killers.empty()
+                        if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
                             && (CreditGossipObjective(bot, state, step)
                                 || (SpawnedGameObjectSpellCredits(entry) && CreditGameObjectDeliveredObjective(bot, state, step))))
                             return;
 
-                        if (!IsGuideQuestObjectiveDone(bot, questId, *own) && GetSpellClickCreditIndex().contains(entry)
-                            && std::ranges::all_of(killers, [entry](uint32 killer) { return killer == entry; })
+                        if (!IsGuideQuestObjectiveDone(bot, questId, *own) && SpellClickIsTheCredit(entry)
                             && std::ranges::none_of(CreaturesOfEntries(bot, { entry }, BOT_CREATURE_SEARCH_RANGE),
                                 [bot](Creature const* creature) { return bot->IsValidAttackTarget(creature); }))
                         {

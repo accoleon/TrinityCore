@@ -279,6 +279,8 @@ namespace BotQuestDetail
     SpellHitCreditSources const& ItemSpellHitCreditSources(uint32 itemId, uint32 creditEntry);
     std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex();
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
+    /// True when a spell click gives \a creditEntry's credit and no other creature's death does.
+    bool SpellClickIsTheCredit(uint32 creditEntry);
 
     /// True when a spell click of creature \a clickNpc carries a kill-credit effect naming \a creditEntry
     /// (Lockeye 189052's click 383054 credits 194140 although 194140 has a spawn).

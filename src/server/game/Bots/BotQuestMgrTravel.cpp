@@ -215,6 +215,48 @@ namespace BotQuestDetail
         return true;
     }
 
+    /// A kill row whose open credit entry a spell click gives (SpellClickIsTheCredit) goes to the nearest spawn of the
+    /// creature clicked for it, unless one spawns at the row's point: the row may name a point on the way there, and the
+    /// trip is what crosses harmful liquid by air. A creature that is itself the objective may be one to fight: its row
+    /// keeps the guide's point.
+    bool SpellClickSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z)
+    {
+        if (!bot || (step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Mob) || !step.QuestId
+            || step.ObjectiveIndex < 1 || !step.HasCoordinate() || (step.HasMapId && step.MapId != bot->GetMapId())
+            || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        QuestObjective const* const own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+        if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || bot->GetQuestObjectiveData(*own) >= own->Amount
+            || !SpellClickIsTheCredit(uint32(own->ObjectID)))
+            return false;
+        BotCreatureSpawnPoint const* nearest = nullptr;
+        float best = 0.0f;
+        for (auto const& [clickEntry, clickSpell] : GetSpellClickCreditIndex().at(uint32(own->ObjectID)))
+        {
+            if (clickEntry == uint32(own->ObjectID))
+                return false;
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(clickEntry))
+            {
+                if (IsSpawnNearStepPoint(step, spawn.Map, spawn.X, spawn.Y))
+                    return false;
+                if (spawn.Map != bot->GetMapId())
+                    continue;
+                float const d = bot->GetExactDist2d(spawn.X, spawn.Y);
+                if (!nearest || d < best)
+                {
+                    nearest = &spawn;
+                    best = d;
+                }
+            }
+        }
+        if (!nearest)
+            return false;
+        x = nearest->X;
+        y = nearest->Y;
+        z = nearest->Z;
+        return true;
+    }
+
     bool TurnInEnderSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32& entry,
         bool& gameObject)
     {
@@ -2380,6 +2422,12 @@ namespace BotQuestDetail
         return index;
     }
 
+    bool SpellClickIsTheCredit(uint32 creditEntry)
+    {
+        return GetSpellClickCreditIndex().contains(creditEntry)
+            && std::ranges::all_of(GetKillCreditCreatures(creditEntry), [creditEntry](uint32 killer) { return killer == creditEntry; });
+    }
+
     bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry)
     {
         auto const& index = GetSpellClickCreditIndex();
@@ -4197,6 +4245,10 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
 
     // An accept only gameobjects start, none of them at the point, goes to the nearest one's spawn.
     if (AcceptObjectSpawnAwayFromPoint(bot, step, x, y, z))
+        return true;
+
+    // A kill row credited by a spell click goes to the clicked creature's spawn (SpellClickSpawnAwayFromPoint).
+    if (SpellClickSpawnAwayFromPoint(bot, step, x, y, z))
         return true;
 
     // A click step's trip goes to the object's own spawn when one stands at the guide point (SnapClickPointToSpawn).
