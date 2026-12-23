@@ -176,6 +176,7 @@ BotChargePlan::Member BotAI::ChargeMember(Player* member, Player* tank, uint32 h
     }
     else if (Unit const* const foe = member->GetVictim())
     {
+        view.Relieves = true;
         CombatPosture const posture = ResolveCombatPosture(member);
         view.HasFoe = true;
         view.FoeX = foe->GetPositionX();

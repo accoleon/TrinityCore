@@ -203,10 +203,19 @@ namespace BotSoakPlan
         /// An areatrigger circle under a pending impact gets its first soaker once the impacts are over, or once this
         /// little of it is left: a soaker does not walk through the impacts still landing round it while it has time.
         uint32 ImpactHoldMs = 6000;
+        uint32 SoakTurnMs = 30000;      // a member that stood in such a circle this recently comes after the other (`KeptFromDealers`)
         uint32 AckTimeoutMs = 600;      // an order not acknowledged within this (a few bot ticks): refused{unknown}
         uint32 OutcomeMs = 1500;        // a cast past its end with no hit reported this long: its orders expire{no_outcome}
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
+
+    /// Whether \a cast is a circle on the ground that one member of a small party stands in until it ends, with no aura to share out:
+    /// its hit is one the healer or the tank bears without help. The healer takes the first, for its instant heals go on in it; the
+    /// tank the one that follows, or one beside the circle the whole party stands in; a damage dealer goes when neither can.
+    inline bool KeptFromDealers(Cast const& cast, uint32 members, Config const& config)
+    {
+        return cast.Standing && !cast.PreferLowAura && cast.RuleSoakers == 1 && members <= config.TankSoakMembers;
+    }
 
     /// Whether \a cast is a circle round its caster, or one on the ground, with a soaker for each of the \a alive members (more
     /// than one): everyone stands in it, the healer and the tank too.

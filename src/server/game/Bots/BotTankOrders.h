@@ -30,6 +30,8 @@
 #include <set>
 #include <vector>
 
+namespace BotEncounter { struct Policy; }
+
 class BotInstanceController;
 class Creature;
 class Map;
@@ -57,6 +59,8 @@ namespace BotTankOrders
     /// When \a boss begins its casts: 0 for the one it casts now, the due times its EventMap gives through `bot_boss_event_cast`
     /// and the casts its script declares (`ScriptedCastTimeline`).
     std::vector<BotTankAt::CastDue> CastsDue(Creature* boss);
+    /// Seconds until \a boss begins the next cast a cover rule of \a policy names; 0 while it casts it, the largest float with none known.
+    float CoverDueSec(Creature* boss, BotEncounter::Policy const& policy);
 
     /// The tank's step out of a pile of ground areas while it holds a gathered pack (`GroundStepper`): the chain it belongs
     /// to, the spot while the step runs, and the last step's start.

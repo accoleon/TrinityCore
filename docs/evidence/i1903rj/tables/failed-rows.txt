@@ -1,0 +1,27 @@
+# in-use reader, set qz, +20: the 39 failed rows. class | row | ours/reference by member | why
+level    | kill time Hoardmonger aa 0.73, ac 0.75; Sentinel ad 0.74; Nalorakk ad 0.75 | less boss health at the lower key level: 1.07-1.13 corrected by 1.1 a level
+level    | Resourceful Measures interval 0.73 | cast at health marks: 1.06 corrected
+level    | Winter's Shroud count 0.63 | the cores die sooner: 0.92 corrected
+counting | Spoiled Supplies Blood 0.74, Subtlety 0.61, Arms 1.68 | random targets; hits a minute 2.36 / 1.81 / 1.18, logs 2.56 [1.14 3.57] / 2.73 [1.27 3.25] / 1.49 [0.47 2.33]
+counting | Glacial Torment Subtlety 0.56, Elemental 2.24 | random targets, inside the logs' spread
+counting | Raging Squall Holy, Subtlety, Arms (ref 0) | one hit each in four pulls
+counting | Echoing Maul Arms 0.64 | random marks: 1.13 a minute, logs [0.97 1.96]
+script   | Frozen Tempest Blood 2.12 | 48 ticks in key ac at 64.6-117.6 s, after the storm: the aura outlived an immunity
+bots     | Bonespiked Blood 0.18, Subtlety 0.04, Elemental 0.53, Arms 0.41 | less than the reference: left
+bots     | Toxic Spores Blood 1.72, Subtlety 1.73, Arms (ref 0) | run i1903rh
+bots     | Blizzard's Wrath Blood, Arms (ref 0) | outside the edge 1.7-3.2 s into the pull; no log has it there
+bots     | Sentinel Melee Arms (ref 0) | one swing at 1.0 s in key aa, before the tank had the boss
+bots     | Rimeshatter Blood 0.17, Subtlety, Arms (ref 0) | 24 circles: Blood 2, Holy 9, Subtlety 9, Arms 4; logs: healer the first, tank the second
+bots     | Echoing Fury Blood 1.98, Holy 0, Subtlety 0.46, Elemental 0, Arms 0.16 | hits a minute 6.84 / 0 / 0.53 / 0 / 0.23, logs 2.21 [0.28 3.57] / 1.44 [0.25 3.58] / 1.44 [0.24 2.80] / 1.18 [0 2.21] / 0.93 [0 1.98]
+bots     | Spectral Slash, all five (ref 0) | Zul'jarra landed 0.4 yd from an Echo in key aa at 103 s, 17 slashes; 2 slashes in 13 logged kills
+# in-use reader, set qz, +24: the 49 failed rows
+level    | Resourceful Measures first 1.42 | health mark (1)
+wipes    | keystone not finished x4, Nalorakk not killed x4 | (8)
+wipes    | Onslaught Holy 0.55, Subtlety 0.65; Demoralizing Scream Blood, Arms (ref 0); Nalorakk Melee Arms (ref 0); Echoing Maul Blood (ref 0) | members dead, then who is left (6)
+counting | Spoiled Supplies Subtlety 0.67, Arms 2.16; Glacial Torment Holy 2.47, Subtlety 0.62, Elemental 2.53, Arms 1.80; Raging Squall Elemental (ref 0); Echoing Maul Arms 0.71 | random targets (8)
+bots     | Bonespiked x5, Ravenous Bellow Subtlety 0.74, Frozen Tempest Blood 0.72, Holy 0.72 | less than the reference: left, but Bonespiked Holy (ref 0) (8)
+bots     | Toxic Spores Blood 2.07, Holy 0.70, Elemental 0.73, Arms (ref 0) | run i1903rh (4)
+bots     | Blizzard's Wrath Blood, Arms (ref 0) | as at +20 (2)
+bots     | Rimeshatter Blood 0.36, Holy 0.50, Subtlety, Arms (ref 0) | as at +20 (4)
+bots     | Echoing Fury Blood 2.11, Holy 0.55, Subtlety 0.30, Elemental 0.19, Arms 0.48 | as at +20 (5)
+bots     | Spectral Slash Blood, Subtlety, Arms (ref 0) | as at +20 (3)

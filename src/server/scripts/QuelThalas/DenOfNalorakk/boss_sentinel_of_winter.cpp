@@ -153,6 +153,18 @@ Position GroundPoint(WorldObject const* center, Position const& from, float dist
     center->UpdateGroundPositionZ(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
     return pos;
 }
+
+/// Ends \a spell on \a unit. An immunity takes off only what an aura does and puts it back on as it ends: the aura itself has to go.
+void EndAura(Unit* unit, uint32 spell)
+{
+    unit->RemoveOwnedAura(spell);
+    unit->RemoveAurasDueToSpell(spell);
+}
+
+void EndAuraOnPlayers(Map* map, uint32 spell)
+{
+    map->DoOnPlayers([spell](Player* player) { EndAura(player, spell); });
+}
 }
 
 using namespace SentinelOfWinter;
@@ -210,9 +222,9 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
 
     void EnterEvadeMode(EvadeReason /*why*/) override
     {
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_GLACIAL_TORMENT_DOT);
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_BLIZZARDS_WRATH);
+        EndAuraOnPlayers(me->GetMap(), SPELL_FROZEN_TEMPEST_OUTSIDE);
+        EndAuraOnPlayers(me->GetMap(), SPELL_GLACIAL_TORMENT_DOT);
+        EndAuraOnPlayers(me->GetMap(), SPELL_BLIZZARDS_WRATH);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
         summons.DespawnAll();
         _EnterEvadeMode();
@@ -224,10 +236,10 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
         _JustDied();
         // The storm ends with the boss: its eye would put the outside aura on whoever walks out of it.
         me->RemoveAreaTrigger(SPELL_FROZEN_TEMPEST);
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_GLACIAL_TORMENT_DOT);
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_BLIZZARDS_WRATH);
-        instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_SNOWDRIFT_AURA);
+        EndAuraOnPlayers(me->GetMap(), SPELL_FROZEN_TEMPEST_OUTSIDE);
+        EndAuraOnPlayers(me->GetMap(), SPELL_GLACIAL_TORMENT_DOT);
+        EndAuraOnPlayers(me->GetMap(), SPELL_BLIZZARDS_WRATH);
+        EndAuraOnPlayers(me->GetMap(), SPELL_SNOWDRIFT_AURA);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
     }
 
@@ -308,7 +320,7 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
             if (outside)
                 me->CastSpell(player, SPELL_BLIZZARDS_WRATH, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
             else
-                player->RemoveAurasDueToSpell(SPELL_BLIZZARDS_WRATH);
+                EndAura(player, SPELL_BLIZZARDS_WRATH);
             LogLine(Trinity::StringFormat("Blizzard's Wrath {} {} at {:.1f} {:.1f}", outside ? "starts on" : "ends on", player->GetName(),
                 player->GetPositionX(), player->GetPositionY()));
         }
@@ -369,7 +381,7 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
                     _energyMs = 0;
                     me->SetControlled(false, UNIT_STATE_ROOT);
                     me->SetCanMelee(true);
-                    instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
+                    EndAuraOnPlayers(me->GetMap(), SPELL_FROZEN_TEMPEST_OUTSIDE);
                     // The storm clears the floor: the Snowdrifts, and the Rimeshatter circles without their hit.
                     me->RemoveAreaTrigger(SPELL_SNOWDRIFT);
                     me->RemoveAreaTrigger(SPELL_RIMESHATTER);
@@ -656,7 +668,7 @@ struct at_sentinel_tempest_eye : AreaTriggerAI
     void OnUnitEnter(Unit* unit) override
     {
         if (unit->IsPlayer())
-            unit->RemoveAurasDueToSpell(SPELL_FROZEN_TEMPEST_OUTSIDE);
+            EndAura(unit, SPELL_FROZEN_TEMPEST_OUTSIDE);
     }
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason reason) override
@@ -702,7 +714,7 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
             float dist = player->GetExactDist2d(caster);
             bool const outside = dist > EYE_RADIUS;
             if (!outside)
-                player->RemoveAurasDueToSpell(SPELL_FROZEN_TEMPEST_OUTSIDE);
+                EndAura(player, SPELL_FROZEN_TEMPEST_OUTSIDE);
             else if (!player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE))
                 caster->CastSpell(player, SPELL_FROZEN_TEMPEST_OUTSIDE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
 
@@ -721,8 +733,7 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
         NoteTempestEnd(at);
         // 1297749 has no duration of its own: it ends with the storm, whichever of the storm's last tick and the
         // boss's EVENT_TEMPEST_END comes later.
-        if (InstanceScript* instance = at->GetInstanceScript())
-            instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
+        EndAuraOnPlayers(at->GetMap(), SPELL_FROZEN_TEMPEST_OUTSIDE);
     }
 
 private:
@@ -766,7 +777,7 @@ struct at_sentinel_snowdrift : AreaTriggerAI
             for (AreaTrigger const* const other : caster->GetAreaTriggers(SPELL_SNOWDRIFT))
                 if (other != at && !other->IsRemoved() && other->GetInsideUnits().contains(unit->GetGUID()))
                     return;
-        unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_AURA);
+        EndAura(unit, SPELL_SNOWDRIFT_AURA);
         if (unit->IsPlayer())
             TC_LOG_DEBUG("spells.cast", "Snowdrift: {} left, aura removed, speed rate {:.2f}", unit->GetName(), unit->GetSpeedRate(MOVE_RUN));
     }

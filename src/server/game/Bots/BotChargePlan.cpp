@@ -285,6 +285,8 @@ namespace BotChargePlan
             std::optional<uint32> kept;
             std::optional<uint32> before;
             float beforeWorth = 0.0f;
+            std::optional<uint32> relief;
+            float reliefWorth = 0.0f;
             for (uint32 m = 0; m < members.size(); ++m)
             {
                 Member const& member = members[m];
@@ -311,6 +313,14 @@ namespace BotChargePlan
                     before = m;
                     beforeWorth = worth;
                 }
+                // One it was to take already is worth more, so two as healthy do not swap theirs.
+                bool const own = runner.Taker == member.Guid;
+                if (member.Relieves && !member.First && at.Crossing.empty() && after >= RELIEF_KEEPS - (own ? CHANGE_TAKER : 0.0f)
+                    && at.RunnerSec - hitAt[m] >= RELIEF_GAP_SEC && (!relief || after + (own ? CHANGE_TAKER : 0.0f) > reliefWorth))
+                {
+                    relief = m;
+                    reliefWorth = after + (own ? CHANGE_TAKER : 0.0f);
+                }
                 if (chosen < 0 || worth > chosenWorth)
                 {
                     chosen = int32(m);
@@ -319,6 +329,8 @@ namespace BotChargePlan
             }
             if (kept)
                 chosen = int32(*kept);
+            else if (relief)
+                chosen = int32(*relief);
             else if (firstIndex >= 0 && health[firstIndex] - members[firstIndex].HitLoss >= FIRST_KEEPS + (before ? CHANGE_TAKER + members[firstIndex].HitLoss : 0.0f))
                 chosen = firstIndex;
             else if (before && chosenWorth < beforeWorth + CHANGE_TAKER)

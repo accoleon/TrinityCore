@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotEncounterCover.h"
 #include "BotHazardMgr.h"
+#include "BotTankOrders.h"
 #include "Group.h"
 #include "ScriptedCreature.h"
 #include "SpellInfo.h"
@@ -427,6 +428,10 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     float const bossY = boss->GetPositionY();
     float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), BotEncounter::CoverLeapRoomYd);
     float const pullYd = me->GetMeleeRange(boss);
+    // The cover lands behind the tank wherever that is as the covered cast starts: a stand it does not reach by then is none. Once the
+    // cast has started there is no such hurry.
+    float const dueSec = BotTankOrders::CoverDueSec(boss, policy);
+    float const runYd = dueSec > 0.0f ? BotEncounter::CoverRunYd(dueSec, me->GetSpeed(MOVE_RUN)) : std::numeric_limits<float>::max();
     bool const held = _hasCoverStand && _coverStandBoss == boss->GetGUID();
     bool chosen = false;
     if (guided)
@@ -439,6 +444,13 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
         BotEncounter::CoverStand stand = _coverStand;
         chosen = same || BotEncounter::CoverStandAt(walks ? spot->Tank.PlaceX : bossX, walks ? spot->Tank.PlaceY : bossY, spot->Tank.Side, standYd,
             LANE_YD, policy.Arena.X, policy.Arena.Y, policy.Arena.Radius - FLOOR_MARGIN_YD, NEED_YD, reaches, stand);
+        // While the order leads the boss it counts the time itself (`CoverWalks`).
+        if (chosen && !same && !walks)
+        {
+            float holdX = 0.0f, holdY = 0.0f;
+            BotEncounter::CoverStandSpot(stand, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, holdX, holdY);
+            chosen = me->GetExactDist2d(holdX, holdY) <= runYd;
+        }
         if (chosen && !same)
         {
             stand.Straight = walks;
@@ -457,7 +469,7 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     {
         BotEncounter::CoverStand stand;
         if (!BotEncounter::ChooseCoverStand(bossX, bossY, me->GetPositionX(), me->GetPositionY(), standYd, pullYd, LANE_YD, LEAD_YD,
-            policy.Arena.X, policy.Arena.Y, policy.Arena.Radius - FLOOR_MARGIN_YD, ENOUGH_YD, reaches, stand))
+            policy.Arena.X, policy.Arena.Y, policy.Arena.Radius - FLOOR_MARGIN_YD, ENOUGH_YD, reaches, stand, runYd))
         {
             _hasCoverStand = false;
             return false;
@@ -483,6 +495,17 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     if (_coverStand.Straight && std::hypot(_coverStand.BossX - bossX, _coverStand.BossY - bossY) > BotEncounter::CoverLedYd)
         std::tie(x, y) = BotEncounter::CoverPullSpotClear(_coverStand.BossX, _coverStand.BossY, bossX, bossY, pullYd, me->GetPositionX(),
             me->GetPositionY(), reaches);
+    else if (!_coverStand.Straight)
+    {
+        // Led on by a stand of its own choice: the tank steps in while there is still time for it before the covered cast.
+        BotEncounter::CoverStand place = _coverStand;
+        place.BossX = bossX;
+        place.BossY = bossY;
+        float holdX = 0.0f, holdY = 0.0f;
+        BotEncounter::CoverStandSpot(place, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, holdX, holdY);
+        if (me->GetExactDist2d(holdX, holdY) >= runYd)
+            std::tie(x, y) = std::pair(holdX, holdY);
+    }
     // A boss that casts stays where it is: the tank takes its place round it, and goes ahead in time to be there as the cast ends. One
     // that is held to its place is not led.
     if (boss->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_ROOT))

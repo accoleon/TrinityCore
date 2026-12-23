@@ -27,6 +27,7 @@
 ///
 /// - The `First` member (the tank) stands beside the target, where every path ends: it stops whatever nobody else has
 ///   stopped. It takes them one after another for as long as its health bears them.
+/// - Each member that `Relieves` it takes one ahead of it while the hit leaves that member `RELIEF_KEEPS` of its health.
 /// - A creature it should not take is taken farther out on its path by the member that bears the hit best.
 /// - A creature whose path crosses a taker's spot while the taker is there hits it too: it counts as the taker's.
 /// - The others stand where no path passes them before its own taker.
@@ -57,6 +58,7 @@ namespace BotChargePlan
         float Y = 0.0f;
         float Speed = 0.0f;             // yd/s
         bool First = false;             // the tank
+        bool Relieves = false;          // a damage dealer: it takes one off the First member while it is healthy
         bool Free = true;               // false: it cannot leave what it holds yet and gets no order; its share is still counted
         float Health = 1.0f;            // of its maximum
         float HitLoss = 0.0f;           // what one hit takes from it, of its maximum health
@@ -120,6 +122,10 @@ namespace BotChargePlan
 
     /// The First member takes a creature while this much of its health is left after the hit.
     constexpr float FIRST_KEEPS = 0.35f;
+    /// A member that `Relieves` takes one the First member would bear with this much of its own health left after the hit, and no
+    /// second one within `RELIEF_GAP_SEC`: the first is healed before. One it is on its way to stays its own at `CHANGE_TAKER` less.
+    constexpr float RELIEF_KEEPS = 0.6f;
+    constexpr float RELIEF_GAP_SEC = 5.0f;
     /// Another member takes one only with this much left, while someone else can.
     constexpr float OTHER_KEEPS = 0.08f;
     /// A creature changes its taker only for one that keeps this much more of its health; it goes back to the First member only when that

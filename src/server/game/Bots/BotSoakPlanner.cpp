@@ -893,6 +893,24 @@ namespace BotSoakPlan
                 }
             }
 
+            bool const fromDealers = KeptFromDealers(cast, uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
+                [&cast](Member const& member) { return member.Party == cast.Party; })), config);
+            // Who takes such a circle, the smallest first: the healer and the tank in turn, then the damage dealers.
+            auto const turnOf = [&](Member const& member)
+            {
+                if (!fromDealers)
+                    return 0;
+                if ((!member.Healer && !member.Tank) || member.HealthPct < (member.Tank ? config.TankSoakHealthPct : config.SideHealthPct))
+                    return 4;
+                auto orders = lane.Orders();
+                bool const had = std::any_of(orders.begin(), orders.end(), [&](Order const& order)
+                {
+                    return order.Bot == member.Guid && order.Spell == cast.Spell && order.Soak.CastId != cast.CastId
+                        && (IsOpen(order.State) || (order.State == OrderState::Landed && Diff(now, order.Soak.LandMs) < int64(config.SoakTurnMs)));
+                });
+                return (had ? 2 : 0) + (member.Tank ? 1 : 0);
+            };
+
             // A one-soaker circle beside the whole party's: one member leaves that one for it as late as its walk allows.
             if (std::optional<SideStand> const stand = SideStandOf(cast, snapshot, config))
             {
@@ -902,7 +920,7 @@ namespace BotSoakPlan
                 Member const* best = nullptr;
                 auto const rank = [&](Member const& member)
                 {
-                    return std::make_tuple(member.Healer, stand->OutsideYd > 0.0f && !member.Tank, SideWalkMs(member, *stand, config), member.Guid);
+                    return std::make_tuple(member.Healer, (fromDealers || stand->OutsideYd > 0.0f) && !member.Tank, SideWalkMs(member, *stand, config), member.Guid);
                 };
                 for (Member const& member : snapshot.Members)
                 {
@@ -954,7 +972,7 @@ namespace BotSoakPlan
                 }
 
             // The candidates: living members that reach the circle in time: those with time to spare first, a tank last.
-            struct Candidate { int Tier; float Distance; Member const* Who; float Cost; uint32 WaitMs; };
+            struct Candidate { int Tier; float Distance; Member const* Who; float Cost; uint32 WaitMs; int Turn; };
             bool const touch = smallTouch(cast);
             std::vector<Candidate> candidates;
             for (Member const& member : snapshot.Members)
@@ -992,8 +1010,10 @@ namespace BotSoakPlan
                     touchMs = cast.BurstMs + WalkMs(member, cast);
                     risk = TouchRisk(member, cast.PreferLowAura, touchMs, config);
                 }
-                candidates.push_back({ member.Tank ? 0 : tier, distance, &member,
-                    touch ? TouchCost(member, cast, config) + risk : 0.0f, touch ? touchMs - WalkMs(member, cast) : 0 });
+                // The tank leaves its place for one no further than what it goes beside the whole party's.
+                int const turn = fromDealers && (tier < 2 || (member.Tank && distance - cast.Radius > config.SideOutsideTankYd)) ? 4 : turnOf(member);
+                candidates.push_back({ member.Tank && (!fromDealers || turn == 4) ? 0 : tier, distance, &member,
+                    touch ? TouchCost(member, cast, config) + risk : 0.0f, touch ? touchMs - WalkMs(member, cast) : 0, turn });
             }
             auto const isPlanned = [&cast](Member const* member)
             {
@@ -1001,6 +1021,10 @@ namespace BotSoakPlan
             };
             std::sort(candidates.begin(), candidates.end(), [&](auto const& a, auto const& b)
             {
+                if (!a.Tier != !b.Tier)
+                    return a.Tier > b.Tier;
+                if (a.Turn != b.Turn)
+                    return a.Turn < b.Turn;
                 if (a.Tier != b.Tier)
                     return a.Tier > b.Tier;
                 bool const aPlanned = isPlanned(a.Who), bPlanned = isPlanned(b.Who);

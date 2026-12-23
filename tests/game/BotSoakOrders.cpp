@@ -1671,3 +1671,89 @@ TEST_CASE("Soak planner: a lone soaker stands in its circle out of a tornado's t
     REQUIRE(BotGroundWalk::Covered(4574.0f, -5188.0f, ground));
     REQUIRE_FALSE(BotGroundWalk::Covered(spot->first, spot->second, ground));
 }
+
+TEST_CASE("Soak planner: a circle one member stands in goes to the healer, the next one to the tank", "[botsoak]")
+{
+    Fixture f;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    // The damage dealers stand nearest.
+    snapshot.Members = { MemberAt(1, 8.0f, true), MemberAt(2, 11.0f, false, true), MemberAt(3, 1.0f), MemberAt(4, 6.0f), MemberAt(5, 7.0f) };
+    auto const circle = [](uint64 low)
+    {
+        BotSoakPlan::Cast cast;
+        cast.Party = Raid;
+        cast.Caster = cast.CastId = Guid(low);
+        cast.Spell = 6000;
+        cast.Radius = 5.0f;
+        cast.RuleSoakers = 1;
+        cast.AtCaster = true;
+        cast.Standing = true;
+        cast.RemainingMs = 6000;
+        return cast;
+    };
+    auto const soakerOf = [&](uint64 low)
+    {
+        for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+            if (order->Soak.CastId == Guid(low))
+                return order->Bot;
+        return ObjectGuid();
+    };
+
+    SECTION("in turn")
+    {
+        snapshot.Casts = { circle(820) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(2));
+        snapshot.NowMs += 100;
+        snapshot.Casts.push_back(circle(821));
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(2));
+        REQUIRE(soakerOf(821) == Guid(1));
+    }
+    SECTION("the tank after the healer's has ended, too, and the healer first again a minute on")
+    {
+        snapshot.Casts = { circle(820) };
+        Plan(f, snapshot);
+        for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+            f.Orders.Ack(order->Id, BotOrder::Reason::None, snapshot.NowMs);
+        f.Lane.Land(Guid(820), Guid(820), { Guid(2) }, Now + 6000);
+        snapshot.NowMs = Now + 8000;
+        snapshot.Casts = { circle(821) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(821) == Guid(1));
+        f.Lane.Land(Guid(821), Guid(821), { Guid(1) }, Now + 14000);
+        snapshot.NowMs = Now + 66000;
+        snapshot.Casts = { circle(822) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(822) == Guid(2));
+    }
+    SECTION("a healer and a tank too weak leave it to the nearest damage dealer")
+    {
+        snapshot.Members[0].HealthPct = 40.0f;
+        snapshot.Members[1].HealthPct = 40.0f;
+        snapshot.Members[2].X = 6.5f;
+        snapshot.Casts = { circle(820) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(4));
+    }
+    SECTION("the tank does not leave its place for a far one")
+    {
+        snapshot.Members[0].X = 20.0f;
+        snapshot.Members[1].Alive = false;
+        snapshot.Members[2].X = 6.5f;
+        snapshot.Casts = { circle(820) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(4));
+    }
+    SECTION("a raid's circle goes to the nearest")
+    {
+        for (uint64 n = 6; n < 12; ++n)
+            snapshot.Members.push_back(MemberAt(n, 9.0f));
+        snapshot.Members[2].X = 6.5f;
+        snapshot.Casts = { circle(820) };
+        Plan(f, snapshot);
+        REQUIRE(soakerOf(820) == Guid(4));
+    }
+}

@@ -310,3 +310,95 @@ TEST_CASE("Charge plan: a damage dealer in good health steps out of the paths in
     party[1].Health = 0.8f;
     CHECK(foeYd() > party[1].FoeYd);
 }
+
+TEST_CASE("Charge plan: each damage dealer in good health takes one ahead of the tank", "[botchargeplan]")
+{
+    std::vector<Member> party = Party(1.0f, 0.05f, 0.3f);
+    for (uint32 i : { 1u, 2u, 3u })
+        party[i].Relieves = true;
+    std::vector<Runner> runners = RunnersAt(FIELD, 0);
+    for (Runner& runner : runners)
+        runner.StartsInSec += 3.0f;
+    Plan const plan = PlanCharges(runners, party, {});
+    REQUIRE(plan.Shares.size() == FIELD.size());
+    std::map<ObjectGuid, uint32> count = CountOf(plan);
+    for (uint64 i : { 2, 3, 4 })
+        CHECK(count[GuidOf(i)] == 1);
+    CHECK(count[GuidOf(5)] == 0);           // the healer does not
+    CHECK(count[GuidOf(1)] == FIELD.size() - 3);
+
+    // The plan after it leaves every runner with its taker.
+    for (Runner& runner : runners)
+        for (Share const& share : plan.Shares)
+            if (share.Runner == runner.Guid)
+                runner.Taker = share.Member;
+    Plan const next = PlanCharges(runners, party, {});
+    REQUIRE(next.Shares.size() == plan.Shares.size());
+    for (std::size_t i = 0; i < next.Shares.size(); ++i)
+        CHECK(next.Shares[i].Member == plan.Shares[i].Member);
+}
+
+TEST_CASE("Charge plan: a damage dealer the hit leaves weak, or one hit a moment ago, leaves them to the tank", "[botchargeplan]")
+{
+    std::vector<Runner> runners = RunnersAt({ 0 }, 0);
+    runners[0].StartsInSec = 1.5f;
+    std::vector<Member> party = Party(1.0f, 0.05f, 0.3f);
+    party[1].Relieves = true;
+    party[1].X = 6.0f;
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(2)] == 1);
+    party[1].SinceHitSec = 1.0f;
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(1)] == 1);
+    party[1].SinceHitSec = 20.0f;
+    party[1].HitLoss = 0.45f;
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(1)] == 1);
+}
+
+TEST_CASE("Charge plan: over a whole field the tank keeps the most, the damage dealers take one or two each", "[botchargeplan]")
+{
+    // Every quarter second a new plan, each runner hits its taker at once as it starts, the healing gives the others 5% a second.
+    std::vector<Member> party = Party(1.0f, 0.05f, 0.3f);
+    for (uint32 i : { 1u, 2u, 3u })
+        party[i].Relieves = true;
+    std::vector<Runner> runners = RunnersAt(FIELD, 0);
+    std::map<ObjectGuid, uint32> hits;
+    for (float now = -4.0f; !runners.empty(); now += 0.25f)
+    {
+        for (uint32 i = 0; i < runners.size(); ++i)
+            runners[i].StartsInSec = std::max(-now, 0.0f) * float(hits.empty()) + float(i) + 0.1f;
+        Plan const plan = PlanCharges(runners, party, {});
+        for (Runner& runner : runners)
+            for (Share const& share : plan.Shares)
+                if (share.Runner == runner.Guid)
+                    runner.Taker = share.Member;
+        for (Order const& order : plan.Orders)
+            for (Member& member : party)
+                if (member.Guid == order.Member)
+                {
+                    float const yd = std::hypot(order.X - member.X, order.Y - member.Y);
+                    float const share = yd > 0.0f ? std::min(1.75f / yd, 1.0f) : 0.0f;
+                    member.X += (order.X - member.X) * share;
+                    member.Y += (order.Y - member.Y) * share;
+                    member.Waits = order.What == Duty::Wait;
+                }
+        for (Member& member : party)
+        {
+            member.SinceHitSec += 0.25f;
+            member.Health = std::min(member.Health + 0.0125f, 1.0f);
+        }
+        if (now >= 0.0f && std::fabs(now - std::round(now)) < 0.01f)
+        {
+            auto const taker = std::find_if(party.begin(), party.end(), [&](Member const& member) { return member.Guid == runners.front().Taker; });
+            REQUIRE(taker != party.end());
+            ++hits[taker->Guid];
+            taker->Health -= taker->HitLoss;
+            taker->SinceHitSec = 0.0f;
+            runners.erase(runners.begin());
+        }
+    }
+    for (uint64 i : { 2, 3, 4 })
+    {
+        CHECK(hits[GuidOf(i)] >= 1);
+        CHECK(hits[GuidOf(i)] <= 2);
+    }
+    CHECK(hits[GuidOf(1)] >= FIELD.size() / 2);
+}

@@ -1,0 +1,3 @@
+tidy: existing src/server/scripts/QuelThalas/DenOfNalorakk/boss_sentinel_of_winter.cpp:829: clang-analyzer-cplusplus.NewDeleteLeaks: Potential memory leak (in AddSC_boss_sentinel_of_winter) [fp:e17937
+tidy: 30 of 30 TU(s) compared in 238 s: 0 new, 12 existing, 0 suppressed
+rc 0

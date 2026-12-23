@@ -178,6 +178,16 @@ std::vector<BotTankAt::CastDue> BotTankOrders::CastsDue(Creature* boss)
     return due;
 }
 
+float BotTankOrders::CoverDueSec(Creature* boss, BotEncounter::Policy const& policy)
+{
+    float dueSec = std::numeric_limits<float>::max();
+    for (BotTankAt::CastDue const& due : CastsDue(boss))
+        if (std::any_of(policy.Covers.begin(), policy.Covers.end(), [&](BotEncounter::CoverRule const& rule)
+            { return rule.CasterEntry == boss->GetEntry() && rule.CastSpell == due.Spell; }))
+            dueSec = std::min(dueSec, float(due.InMs) / 1000.0f);
+    return dueSec;
+}
+
 namespace
 {
     /// A ground area this close to the tank counts toward the pile.
@@ -215,12 +225,11 @@ namespace
         lead.BossSpeed = boss->GetSpeed(MOVE_RUN);
         if (Spell const* const cast = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->getState() == SPELL_STATE_PREPARING)
             lead.BossWaitSec = float(std::max(cast->GetTimer(), 0)) / 1000.0f;
-        float dueSec = std::numeric_limits<float>::max();
-        for (BotTankAt::CastDue const& due : BotTankOrders::CastsDue(boss))
-            if (std::any_of(policy.Covers.begin(), policy.Covers.end(), [&](BotEncounter::CoverRule const& rule)
-                { return rule.CasterEntry == boss->GetEntry() && rule.CastSpell == due.Spell; }))
-                dueSec = std::min(dueSec, float(due.InMs) / 1000.0f);
-        tankAt.Walks = BotEncounter::CoverWalks(tankAt.Walks, boss->HasUnitState(UNIT_STATE_ROOT), lead, dueSec);
+        // Where it holds the boss at the walk's end: from the place when the walk is still to begin, else from where the boss is now.
+        float const holdX = (tankAt.Walks ? boss->GetPositionX() : tankAt.PlaceX) + std::cos(tankAt.Side) * standYd;
+        float const holdY = (tankAt.Walks ? boss->GetPositionY() : tankAt.PlaceY) + std::sin(tankAt.Side) * standYd;
+        lead.TurnYd = tankAt.Walks ? tank->GetExactDist2d(holdX, holdY) : std::hypot(pullX - holdX, pullY - holdY);
+        tankAt.Walks = BotEncounter::CoverWalks(tankAt.Walks, boss->HasUnitState(UNIT_STATE_ROOT), lead, BotTankOrders::CoverDueSec(boss, policy));
     }
 }
 

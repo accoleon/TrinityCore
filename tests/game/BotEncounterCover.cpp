@@ -360,7 +360,7 @@ namespace
 
 TEST_CASE("BotEncounter cover: a walk to the guide's place begins with time for it and ends for the covered cast", "[BotEncounter]")
 {
-    BotEncounter::CoverLead lead{ 12.0f, 18.0f, 5.0f, 7.0f, 8.0f, 0.0f };
+    BotEncounter::CoverLead lead{ 12.0f, 18.0f, 5.0f, 0.0f, 7.0f, 8.0f, 0.0f };
     float const sec = BotEncounter::CoverLeadSec(lead);
     REQUIRE(sec > 3.0f);
     REQUIRE(sec < 4.0f);
@@ -374,6 +374,11 @@ TEST_CASE("BotEncounter cover: a walk to the guide's place begins with time for 
     REQUIRE(BotEncounter::CoverWalks(true, false, lead, 2.0f));
     REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 0.9f));
     REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 0.0f));
+    // The way round the boss to the side it holds it from counts as well.
+    lead.TurnYd = 11.0f;
+    REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 1.8f));
+    REQUIRE(BotEncounter::CoverWalks(true, false, lead, 2.0f));
+    lead.TurnYd = 0.0f;
     // Near its place the boss is there: no second walk for a yard or two.
     lead.BossYd = 3.0f;
     REQUIRE_FALSE(BotEncounter::CoverWalks(false, false, lead, 60.0f));
@@ -480,7 +485,10 @@ TEST_CASE("BotEncounter cover: Nalorakk is led along the wall and back over the 
         REQUIRE(rule);
         auto const [placeX, placeY] = CoverPlace(rule->X, rule->Y, side, standYd);
         auto const [pullX, pullY] = CoverPullSpot(placeX, placeY, boss.X, boss.Y, MeleeYd);
-        CoverLead lead{ std::hypot(placeX - boss.X, placeY - boss.Y), std::hypot(pullX - tank.X, pullY - tank.Y), MeleeYd - standYd, TankSpeed, BossSpeed, castLeft };
+        CoverLead lead{ std::hypot(placeX - boss.X, placeY - boss.Y), std::hypot(pullX - tank.X, pullY - tank.Y), MeleeYd - standYd, 0.0f, TankSpeed, BossSpeed, castLeft };
+        float const holdX = (walks ? boss.X : placeX) + std::cos(side) * standYd;
+        float const holdY = (walks ? boss.Y : placeY) + std::sin(side) * standYd;
+        lead.TurnYd = walks ? std::hypot(tank.X - holdX, tank.Y - holdY) : std::hypot(pullX - holdX, pullY - holdY);
         bool const now = CoverWalks(walks, onslaught || fury, lead, due);
         begun += now && !walks;
         walks = now;
@@ -556,4 +564,45 @@ TEST_CASE("BotEncounter cover: at each of the guide's places a lane is clear of 
             CHECK(CoverStandAt(placeX, placeY, side, standYd, LaneYd, FloorX, FloorY, 40.0f, 2.0f, echoes, stand));
             CHECK(std::fabs(std::remainder(stand.Bearing - side, 2.0f * float(M_PI))) < 1.0f);
         }
+}
+
+TEST_CASE("BotEncounter cover: with the covered cast close the tank takes a stand it reaches, its landing off every Echo", "[BotEncounter]")
+{
+    using namespace BotEncounter;
+    constexpr float LandsYd = 4.0f;     // the cover behind the tank
+    constexpr float SlashYd = 3.0f;
+    struct Moment { float BossX, BossY, TankX, TankY, DueSec; std::vector<std::pair<float, float>> Echoes; };
+    // Two parties between Nalorakk's Echoes a moment before Overwhelming Onslaught, the tank at the end of a walk with the boss.
+    for (Moment const& moment : { Moment{ 4995.9f, -4845.9f, 4986.0f, -4850.3f, 1.3f, { { 4977.9f, -4853.6f }, { 4998.2f, -4855.6f }, { 5007.8f, -4855.6f },
+                                      { 4990.3f, -4847.7f }, { 5019.8f, -4818.4f }, { 5023.7f, -4843.7f }, { 4984.4f, -4839.7f }, { 5019.5f, -4828.2f },
+                                      { 5009.9f, -4820.5f }, { 4993.9f, -4863.5f }, { 5017.7f, -4836.9f }, { 5015.6f, -4847.7f } } },
+                                  Moment{ 4996.8f, -4844.4f, 4989.8f, -4852.4f, 1.7f, { { 5007.9f, -4849.6f }, { 5023.6f, -4844.0f }, { 5017.6f, -4851.7f },
+                                      { 4997.8f, -4851.6f }, { 4996.4f, -4820.3f }, { 5019.8f, -4818.4f }, { 4984.5f, -4844.0f }, { 5007.9f, -4820.4f },
+                                      { 5021.6f, -4828.1f }, { 4984.1f, -4853.6f }, { 5018.4f, -4836.5f }, { 5012.5f, -4828.1f } } } })
+    {
+        std::vector<CoverReach> reaches;
+        for (auto const& [x, y] : moment.Echoes)
+            reaches.push_back({ x, y, SlashYd });
+        float const standYd = CoverTankYd(MeleeYd, CoverLeapRoomYd);
+        auto const wayOf = [&](CoverStand const& stand, float& x, float& y)
+        {
+            CoverStandSpot(stand, moment.BossX, moment.BossY, standYd, MeleeYd, CoverLedYd, x, y);
+            return std::hypot(x - moment.TankX, y - moment.TankY);
+        };
+        float const runYd = CoverRunYd(moment.DueSec, 7.0f);
+        CoverStand stand;
+        float x = 0.0f, y = 0.0f;
+        REQUIRE(ChooseCoverStand(moment.BossX, moment.BossY, moment.TankX, moment.TankY, standYd, MeleeYd, LaneYd, 8.0f, FloorX, FloorY, 40.0f, 9.0f,
+            reaches, stand, runYd));
+        CHECK(wayOf(stand, x, y) <= runYd);
+        float const landX = x + std::cos(stand.Bearing) * LandsYd;
+        float const landY = y + std::sin(stand.Bearing) * LandsYd;
+        INFO("stand " << x << ' ' << y << " lands " << landX << ' ' << landY << " clear " << stand.ClearYd);
+        for (auto const& [echoX, echoY] : moment.Echoes)
+            CHECK(std::hypot(landX - echoX, landY - echoY) > SlashYd);
+    }
+    // Without time for any the nearest one.
+    CoverStand stand;
+    REQUIRE(ChooseCoverStand(0.0f, 0.0f, 6.0f, 0.0f, 6.0f, 11.0f, 20.0f, 8.0f, 0.0f, 0.0f, 40.0f, 9.0f, { { 14.0f, 0.0f, 3.0f } }, stand, 0.0f));
+    CHECK(std::fabs(stand.Bearing) < 0.01f);
 }

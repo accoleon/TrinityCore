@@ -22,6 +22,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -162,7 +163,8 @@ namespace BotEncounter
     {
         float BossYd = 0.0f;        // the boss to its place
         float TankYd = 0.0f;        // the tank to its spot past the place
-        float StepInYd = 0.0f;      // from there back to where it holds the boss
+        float StepInYd = 0.0f;      // from there back into the boss's reach
+        float TurnYd = 0.0f;        // from there, or from where it is on a walk under way, to where it holds the boss: round it too
         float TankSpeed = 7.0f;     // yd/s
         float BossSpeed = 7.0f;
         float BossWaitSec = 0.0f;   // the rest of the boss's cast: it walks no sooner
@@ -175,7 +177,7 @@ namespace BotEncounter
         float const tankSpeed = std::max(lead.TankSpeed, 1.0f);
         // The boss follows once the tank has left its reach: as far as the tank steps in again.
         float const bossSec = std::max(lead.BossWaitSec, lead.StepInYd / tankSpeed) + lead.BossYd / std::max(lead.BossSpeed, 1.0f);
-        return ReactionSec + std::max(bossSec, lead.TankYd / tankSpeed) + lead.StepInYd / tankSpeed;
+        return ReactionSec + std::max(bossSec, lead.TankYd / tankSpeed) + std::max(lead.StepInYd, lead.TurnYd) / tankSpeed;
     }
 
     /// Whether the tank leads its boss to the guide's place now, \a walks when it did a moment ago. The walk begins with the boss well off
@@ -189,7 +191,7 @@ namespace BotEncounter
             return false;
         if (!walks)
             return lead.BossYd > BeginYd && CoverLeadSec(lead) <= dueSec;
-        return lead.BossYd > CoverLedYd && lead.StepInYd / std::max(lead.TankSpeed, 1.0f) + SpareSec <= dueSec;
+        return lead.BossYd > CoverLedYd && std::max(lead.StepInYd, lead.TurnYd) / std::max(lead.TankSpeed, 1.0f) + SpareSec <= dueSec;
     }
 
     /// The room beside the lane along `bearing` from the tank, `standYd` from the boss at (x, y), to its end `laneYd` from the boss: what lies
@@ -223,10 +225,15 @@ namespace BotEncounter
 
     /// The stand with the widest lane among every bearing from the boss, the boss where it is or led on along that bearing by up to `leadYd`,
     /// whose lane ends on the floor: a boss led on that way faces along its lane from the first step. Room past `enoughYd` counts for
-    /// nothing; the tank's way there counts against a stand, and more so when it leads through a reach. False when no lane ends on the floor.
+    /// nothing; the tank's way there counts against a stand, and more so when it leads through a reach. A stand the tank holds within
+    /// `runYd` of its run (a led boss follows, and the tank steps in again) comes before every one it does not. False when no lane ends
+    /// on the floor.
     inline bool ChooseCoverStand(float bossX, float bossY, float tankX, float tankY, float standYd, float pullYd, float laneYd, float leadYd,
-        float centreX, float centreY, float floorYd, float enoughYd, std::vector<CoverReach> const& reaches, CoverStand& stand)
+        float centreX, float centreY, float floorYd, float enoughYd, std::vector<CoverReach> const& reaches, CoverStand& stand,
+        float runYd = std::numeric_limits<float>::max())
     {
+        constexpr float TooFarCost = 1000.0f;
+        constexpr float TooFarYdCost = 5.0f;    // with none in time the nearest one, not the widest
         constexpr uint32 Bearings = 36;
         constexpr float WayCost = 0.1f;
         constexpr float WayThroughCost = 3.0f;
@@ -247,7 +254,8 @@ namespace BotEncounter
                 float const way = std::hypot(wayX, wayY);
                 float const clear = LaneClearYd(x, y, bearing, laneYd, reaches);
                 bool const through = LaneClearYd(tankX, tankY, std::atan2(wayY, wayX), way, reaches) < 0.0f;
-                float const score = std::min(clear, enoughYd) - WayCost * way - (through ? WayThroughCost : 0.0f);
+                float const score = std::min(clear, enoughYd) - WayCost * way - (through ? WayThroughCost : 0.0f)
+                    - (way + (share > 0.0f ? leadYd * share + pullYd - standYd : 0.0f) > runYd ? TooFarCost + TooFarYdCost * way : 0.0f);
                 if (found && score <= best)
                     continue;
                 found = true;
@@ -278,6 +286,13 @@ namespace BotEncounter
     {
         constexpr float SpareSec = 0.5f;
         return wayYd / std::max(speedYd, 1.0f) + SpareSec >= float(castLeftMs) / 1000.0f;
+    }
+
+    /// How far the tank runs before the covered cast starts in \a dueSec: where it stands then, the cover lands behind it.
+    inline float CoverRunYd(float dueSec, float speedYd)
+    {
+        constexpr float SpareSec = 0.3f;
+        return std::max(dueSec - SpareSec, 0.0f) * std::max(speedYd, 1.0f);
     }
 
     /// The bearing nearest `from` within `tolerance` of `centre` whose lane is clear (`clear(bearing)`), looked for in steps of a
