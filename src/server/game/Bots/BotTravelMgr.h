@@ -74,6 +74,8 @@ namespace BotRoutedWalk
 {
     constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
     constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
+    constexpr uint32 ROUTED_SAME_REPLANS = 3;           // replans in a row with the same route from the same place that fail a trip
+    constexpr float ROUTED_SAME_REPLAN_YD = 10.0f;      // the same place
     constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
     constexpr uint32 ROUTED_WALK_PATH_LEFT_MS = 3000;
     constexpr uint32 ROUTED_WALK_PATH_RETARGET_MS = 1000;
@@ -309,6 +311,7 @@ public:
         uint32 GossipOptionId = 0;
         bool HasGossip = false;
         bool WalkPortal = false;        // kind 12/13 with walk_mode 'PORTAL': a walk-on areatrigger
+        bool MapCrossing = false;       // kind 12/13 between two maps with a bot_travel_map_crossing row: a map transfer at Src
         bool InCombat = false;          // the caller found the bot's combat elsewhere (`BotHealerReach::UseLinkInCombat`)
     };
 
@@ -322,6 +325,7 @@ public:
         bool HasTaxiNodes = false;
         bool HasGossip = false;
         bool WalkPortal = false;
+        bool MapCrossing = false;
     };
 
     /// What ExecutePlanHop did. Wait: the action is under way (a self-bot's client shows the gossip menu before its
@@ -633,6 +637,8 @@ struct BotTravelTrip
     uint32 TripNo = 0;                      // this bot's trip counter (never cleared)
     uint32 TripStartMs = 0;
     uint32 Replans = 0;
+    uint32 SameReplans = 0;                 // consecutive replans that gave the route the trip already had, from the same place
+    WorldLocation ReplanAt;                 // where the last replan ran (read only after one: Replans > 0)
     std::vector<uint32> FailedEdges;        // the edges that failed in this trip (the second one abandons it)
     uint32 FromMap = 0;
     WorldLocation Dest;                     // what a replan aims at

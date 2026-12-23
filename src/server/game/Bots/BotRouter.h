@@ -151,7 +151,7 @@ private:
         uint32 DstNode = UINT32_MAX;    // kinds 8/9: the instant edge's landing node (linked from the start node)
         uint32 SrcNode = UINT32_MAX;    // a server-side areatrigger entrance's source node (DungeonEntrance's report)
         // What the executor runs the edge with (GetHop).
-        bool HasSrc = false, HasSrcZ = true, HasDstZ = true, HasGossip = false, WalkPortal = false;
+        bool HasSrc = false, HasSrcZ = true, HasDstZ = true, HasGossip = false, WalkPortal = false, MapCrossing = false;
         WorldLocation Src, Dst;
         uint8 RefType = 0;
         uint32 GossipMenuId = 0, GossipOptionId = 0;
@@ -174,7 +174,9 @@ private:
     int32 RegionOf(Node const& n, std::string const& tag) const;
     uint32 UiMapNear(uint32 map, float x, float y) const;
     uint32 ResolveUiMap(BotRouterPos const& p, Player const* bot = nullptr) const;
-    uint32 OrphanToParent(uint32 map, uint32 uiMap) const;
+    bool UiMapLinks(uint32 map, uint32 uiMap) const;
+    uint32 NodelessToParent(uint32 map, uint32 uiMap) const;
+    void BuildGreenPairs();
     /// Per-plan state: the bot, the path (reference = old scans, no memo) and the gate memo (a local, never a member).
     struct PlanCtx
     {
@@ -200,6 +202,7 @@ private:
     bool _loaded = false;
     bool _loadFailed = false;
     uint32 _skippedEdges = 0;
+    uint32 _closedCrossings = 0;        // border / floor crossings between two maps with no bot_travel_map_crossing row
     std::vector<uint32> _instant;       // edge indexes of kinds 8/9 (no source: usable from the start node)
     std::map<uint8, uint32> _loadedByKind;
     bool EdgeUsableFor(Player* bot, EdgeRow const& e) const;

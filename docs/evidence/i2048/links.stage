@@ -1,0 +1,82 @@
+# One human bot per link and direction (BotRouter's borders between two maps and its UiMaps with no node).
+defaults
+  gear provision dps normal
+  goal questing
+
+# Dornogal to The Ringing Deeps, edge 3577
+bot Rtdeepsin human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\The Ringing Deeps (Full Zone)" step 2
+
+# the same edge, a longer trip on map 2601
+bot Rtminein human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
+
+# edge 3577 reverse, on to Stormwind
+bot Rtdeepsout human male warrior fury
+  level 80
+  at 2601 2467.02 -2393.71 408.57
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 2
+
+# UiMap 2328 to Dornogal 2339
+bot Rtstageout human male warrior fury
+  level 80
+  at 2552 2235 -3107 134
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 322
+
+# Dornogal 2339 to the ground of UiMap 2328
+bot Rtstagein human male warrior fury
+  level 80
+  at 2552 2585.44 -2473.32 228.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 309
+
+# UiMap 2536 to Zul'Aman 2437
+bot Rtamanout human male warrior fury
+  level 83
+  at 0 5031.84 -6580.64 218.65
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 47
+
+# Zul'Aman 2437 to UiMap 2536
+bot Rtamanin human male warrior fury
+  level 83
+  at 0 4396 -7653 185.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 15
+
+# Ohn'ahran Plains to Zaralek Cavern
+bot Rtcavein human male warrior fury
+  level 80
+  at 2444 45.2 220.2 326.9
+  route "Leveling Guides\Dragonflight (10-70)\Zaralek Cavern" step 30
+
+# Zaralek Cavern to Ohn'ahran Plains
+bot Rtcaveout human male warrior fury
+  level 80
+  at 2454 498.2 1697.6 -128.6
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 4
+
+# The Coiled Isle to Vaults of Atal'Utek
+bot Rtvaultin human male warrior fury
+  level 83
+  at 0 5053.2 -9890 297.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\The Coiled Isle/Ula'tek Campaign" step 243
+
+# Vaults of Atal'Utek to Zul'Aman
+bot Rtvaultout human male warrior fury
+  level 83
+  at 2916 5054 -10410 1.3
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 47
+
+# Silverpine Forest to the Ruins of Lordaeron map 2532
+bot Rtlordin human male warrior fury
+  level 80
+  at 0 1300 900 42.7
+  route "Leveling Guides\Heritage Armor\Forsaken Heritage Armor" step 4
+
+# the Ruins of Lordaeron map 2532 to map 0
+bot Rtlordout human male warrior fury
+  level 80
+  at 2532 2273.4 284.6 35
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 2

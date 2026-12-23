@@ -207,6 +207,7 @@ bool BotRouter::GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& h) co
     h.TaxiDstNode = reverse ? taxiSrc : taxiDst;
     h.HasGossip = e.HasGossip; h.GossipMenuId = e.GossipMenuId; h.GossipOptionId = e.GossipOptionId;
     h.WalkPortal = e.WalkPortal;
+    h.MapCrossing = e.MapCrossing;
     h.SrcLine = e.SrcLine;
     return true;
 }
@@ -275,8 +276,8 @@ bool BotRouter::EnsureLoaded()
     std::string byKind;
     for (auto const& [kind, n] : _loadedByKind)
         byKind += (byKind.empty() ? "" : " ") + std::to_string(uint32(kind)) + ":" + std::to_string(n);
-    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor), by kind [{}] in {} ms; implicit links: {} precomputed in {} ms, ~{} KiB",
-        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, byKind, getMSTimeDiff(t0, getMSTime()), _linkCount, _linkBuildMs, _linkBytes / 1024);
+    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor), {} border(s) between two maps closed (no crossing), by kind [{}] in {} ms; implicit links: {} precomputed in {} ms, ~{} KiB",
+        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, _closedCrossings, byKind, getMSTimeDiff(t0, getMSTime()), _linkCount, _linkBuildMs, _linkBytes / 1024);
     return true;
 }
 
@@ -336,7 +337,7 @@ void BotRouter::LoadAreaTriggerEntrances()
         // be an older zone whose region overlaps (the Den of Nalorakk portal resolves to Eastern Plaguelands 23, the bot
         // walking there to Zul'Aman 2437), and the walk link between the two would never form.
         BotRouterPos const srcPos{ a.Map, a.X, a.Y, a.Z, 0 };
-        a.UiMap = OrphanToParent(a.Map, UiMapFromAreaChain(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), a.Map, a.X, a.Y, a.Z), srcPos));
+        a.UiMap = NodelessToParent(a.Map, UiMapFromAreaChain(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), a.Map, a.X, a.Y, a.Z), srcPos));
         if (!a.UiMap)
             a.UiMap = ResolveUiMap(srcPos);
         b.Map = dstMap; b.X = row.Dst.GetPositionX(); b.Y = row.Dst.GetPositionY(); b.Z = row.Dst.GetPositionZ();
@@ -383,7 +384,7 @@ uint32 BotRouter::AddNode(Node n)
 
 bool BotRouter::LoadTables(std::string& error)
 {
-    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _byMap.clear(); _links.clear(); _linkGates.clear(); _greenByPair.clear(); _wallsByUi.clear(); _uiContinent.clear(); _skippedEdges = 0;
+    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _byMap.clear(); _links.clear(); _linkGates.clear(); _greenByPair.clear(); _wallsByUi.clear(); _uiContinent.clear(); _skippedEdges = 0; _closedCrossings = 0;
 
     if (QueryResult r = CharacterDatabase.Query("SELECT CAST(id AS CHAR), CAST(name AS CHAR), CAST(center_uimap AS CHAR), CAST(center_x AS CHAR), CAST(center_y AS CHAR), CAST(radius AS CHAR), CAST(zonematch AS CHAR), CAST(indoors AS CHAR), CAST(dark AS CHAR), CAST(greenborders AS CHAR) FROM bot_travel_region ORDER BY id"))
         do
@@ -454,6 +455,17 @@ bool BotRouter::LoadTables(std::string& error)
         }
         while (r->NextRow());
 
+    // The places where a border or floor crossing between two maps moves a player from one to the other, by the edge's
+    // content key: the terrain is on both maps there, and the row holds the floor at each end (the compiled edge has none).
+    std::unordered_map<std::string, std::pair<float, float>> crossings;
+    if (QueryResult r = CharacterDatabase.Query("SELECT CAST(content_key AS CHAR), CAST(src_z AS CHAR), CAST(dst_z AS CHAR) FROM bot_travel_map_crossing"))
+        do
+        {
+            Field* f = r->Fetch();
+            crossings[Str0(f[0])] = { float(Num0(f[1])), float(Num0(f[2])) };
+        }
+        while (r->NextRow());
+
     // Edges: portal-like kinds 1-4 and 10 become portal links; 12/13 (border / floor crossing) become hardwired walk links.
     // Kinds 5-7 (ship/zeppelin/tram), 8, 9 and 11 (taxi) are not routed yet.
     QueryResult edges = CharacterDatabase.Query(
@@ -474,7 +486,15 @@ bool BotRouter::LoadTables(std::string& error)
         Field* f = edges->Fetch();
         uint8 const kind = uint8(Num0(f[1]));
         bool const walkPortal = Str0(f[18]) == "PORTAL";
-        bool const walkKind = (kind == 12 || kind == 13) && !walkPortal;   // a plain border / floor crossing: walked
+        bool const border = (kind == 12 || kind == 13) && !walkPortal;     // a plain border / floor crossing
+        bool const mapCrossing = border && Num0(f[2]) != Num0(f[6]);        // between two maps: no walk leads over it
+        bool const walkKind = border && !mapCrossing;                       // on one map: walked
+        auto const crossing = mapCrossing ? crossings.find(Str0(f[15])) : crossings.end();
+        if (mapCrossing && crossing == crossings.end())
+        {
+            ++_closedCrossings;                                             // nothing moves a player there
+            continue;
+        }
         BotTravelMgr::HopShape shape;
         shape.Kind = kind;
         shape.RefType = f[23].IsNull() ? 0 : uint8(Num0(f[23]));
@@ -482,6 +502,7 @@ bool BotRouter::LoadTables(std::string& error)
         shape.SpellId = f[24].IsNull() ? 0 : uint32(Num0(f[24]));
         shape.HasTaxiNodes = Num0(f[25]) > 0 && Num0(f[26]) > 0;     // a negative id = a node the compiler could not resolve
         shape.HasGossip = !f[27].IsNull();
+        shape.MapCrossing = mapCrossing;
         shape.WalkPortal = walkPortal;                                  // The walk-on areatrigger executor
         if (!walkKind && !BotTravelMgr::RouterHopExecutable(shape))
         {
@@ -524,6 +545,13 @@ bool BotRouter::LoadTables(std::string& error)
         row.GossipMenuId = uint32(Num0(f[27]));
         row.GossipOptionId = uint32(Num0(f[29]));
         row.WalkPortal = walkPortal;
+        row.MapCrossing = mapCrossing;
+        if (mapCrossing)
+        {
+            row.HasSrcZ = row.HasDstZ = true;
+            row.Src.m_positionZ = crossing->second.first;
+            row.Dst.m_positionZ = crossing->second.second;
+        }
         row.SrcLine = Str0(f[30]);
         uint32 const ei = uint32(_edges.size());
         _edges.push_back(row);
@@ -548,11 +576,16 @@ bool BotRouter::LoadTables(std::string& error)
         a.UiMap = uint32(Num0(f[16])); a.Indoors = !f[20].IsNull() && Num0(f[20]) != 0;
         b.Map = uint32(Num0(f[6])); b.X = float(Num0(f[7])); b.Y = float(Num0(f[8])); b.Z = float(Num0(f[9]));
         b.UiMap = uint32(Num0(f[17])); b.Indoors = !f[21].IsNull() && Num0(f[21]) != 0;
+        if (mapCrossing)
+        {
+            a.Z = crossing->second.first;
+            b.Z = crossing->second.second;
+        }
         a.Region = RegionOf(a, tag);
         b.Region = RegionOf(b, tag);
         bool const twoWay = Num0(f[10]) != 0;
         bool const walkLink = kind == 12 || kind == 13;
-        bool const portalLike = !walkLink || Str0(f[18]) == "PORTAL";
+        bool const portalLike = !walkLink || walkPortal || mapCrossing;
         uint32 const ai = AddNode(std::move(a));
         uint32 const bi = AddNode(std::move(b));
         _nodes[ai].Out.push_back({ bi, portalLike, ei, 0.0f, false });
@@ -580,6 +613,7 @@ bool BotRouter::LoadTables(std::string& error)
     }
     while (edges->NextRow());
 
+    BuildGreenPairs();                  // NodelessToParent reads it while the entrances load
     LoadAreaTriggerEntrances();
 
     for (Node& n : _nodes)
@@ -866,16 +900,21 @@ bool BotRouter::LinkOpen(PlanCtx& cx, ImplicitLink const& l) const
     return l.Mode == 1 ? !anyOk : anyOk;
 }
 
-void BotRouter::BuildImplicitLinks()
+void BotRouter::BuildGreenPairs()
 {
-    uint32 const t0 = getMSTime();
-    _greenByPair.clear(); _wallsByUi.clear();
+    _greenByPair.clear();
     for (GreenBorder const& g : _green)
     {
         _greenByPair[(uint64(g.A) << 32) | g.B].push_back({ g.HasGate, g.Gate });
         if (g.TwoWay)
             _greenByPair[(uint64(g.B) << 32) | g.A].push_back({ g.HasGate, g.Gate });
     }
+}
+
+void BotRouter::BuildImplicitLinks()
+{
+    uint32 const t0 = getMSTime();
+    _wallsByUi.clear();
     for (uint32 i = 0; i < _walls.size(); ++i)
         _wallsByUi[_walls[i].UiMap].push_back(i);
 
@@ -965,23 +1004,49 @@ static uint32 UiMapFromAreaChain(uint32 areaId, BotRouterPos const& p)
     return 0;
 }
 
-// An orphan UiMap is its own continent in bot_travel_uimap, so a point in one that no router node of the map shares
-// links to nothing. Such a point takes the parent UiMap when a router node of the map has the parent UiMap.
-uint32 BotRouter::OrphanToParent(uint32 map, uint32 uiMap) const
+// Whether a point in the UiMap links to a router node of the map: a node in the UiMap itself, or on its continent in a
+// UiMap a green border, a zone Ms entry or a region's green border joins to it (CanLink's and RestOfLink's rules).
+bool BotRouter::UiMapLinks(uint32 map, uint32 uiMap) const
 {
     auto it = _byMap.find(map);
     if (it == _byMap.end())
-        return uiMap;
-    auto hasNode = [&](uint32 id)
+        return false;
+    uint32 const continent = ContinentOf(uiMap);
+    auto const own = _zone.find(uiMap);
+    return std::any_of(it->second.begin(), it->second.end(), [&](uint32 i)
     {
-        return std::any_of(it->second.begin(), it->second.end(), [&](uint32 i) { return _nodes[i].UiMap == id; });
-    };
+        Node const& n = _nodes[i];
+        if (n.UiMap == uiMap)
+            return true;
+        if (ContinentOf(n.UiMap) != continent)
+            return false;
+        if (_greenByPair.count((uint64(uiMap) << 32) | n.UiMap) || _greenByPair.count((uint64(n.UiMap) << 32) | uiMap))
+            return true;
+        if (own != _zone.end() && own->second.Ms.count(n.UiMap))
+            return true;
+        if (auto z = _zone.find(n.UiMap); z != _zone.end() && z->second.Ms.count(uiMap))
+            return true;
+        return n.Region >= 0 && std::ranges::find(_regions[n.Region].GreenBorders, uiMap) != _regions[n.Region].GreenBorders.end();
+    });
+}
+
+// A point in a UiMap that links to no router node of the map (a sub-zone the travel data has no row for, an orphan UiMap
+// that is its own continent) would have no route. It takes the nearest parent UiMap that links to one, and leaves through
+// the parent's own nodes and borders. A continent holds no place of its own, so only an orphan UiMap takes it.
+uint32 BotRouter::NodelessToParent(uint32 map, uint32 uiMap) const
+{
+    if (!uiMap || UiMapLinks(map, uiMap))
+        return uiMap;
+    uint32 at = uiMap;
     for (uint32 depth = 0; depth < 16; ++depth)
     {
-        UiMapEntry const* const ui = sUiMapStore.LookupEntry(uiMap);
-        if (!ui || ui->Type != UI_MAP_TYPE_ORPHAN || hasNode(uiMap) || !hasNode(ui->ParentUiMapID))
+        UiMapEntry const* const ui = sUiMapStore.LookupEntry(at);
+        UiMapEntry const* const parent = ui ? sUiMapStore.LookupEntry(ui->ParentUiMapID) : nullptr;
+        if (!parent || (parent->Type < UI_MAP_TYPE_ZONE && ui->Type != UI_MAP_TYPE_ORPHAN))
             break;
-        uiMap = ui->ParentUiMapID;
+        at = parent->ID;
+        if (UiMapLinks(map, at))
+            return at;
     }
     return uiMap;
 }
@@ -989,15 +1054,15 @@ uint32 BotRouter::OrphanToParent(uint32 map, uint32 uiMap) const
 uint32 BotRouter::ResolveUiMap(BotRouterPos const& p, Player const* bot) const
 {
     if (p.UiMap)
-        return OrphanToParent(p.Map, p.UiMap);
+        return NodelessToParent(p.Map, p.UiMap);
     if (bot)
         if (uint32 byArea = UiMapFromAreaChain(bot->GetAreaId(), p))
-            return OrphanToParent(p.Map, byArea);
+            return NodelessToParent(p.Map, byArea);
     uint32 ui = 0;
     // areaId 0: an AreaID-0 assignment outranks a matching one, DB2Stores.cpp:3183
     if (DB2Manager::GetUiMapPosition(p.X, p.Y, p.Z, int32(p.Map), 0, 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) && ui)
-        return OrphanToParent(p.Map, ui);
-    return OrphanToParent(p.Map, UiMapNear(p.Map, p.X, p.Y));
+        return NodelessToParent(p.Map, ui);
+    return NodelessToParent(p.Map, UiMapNear(p.Map, p.X, p.Y));
 }
 
 BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg, bool reference)

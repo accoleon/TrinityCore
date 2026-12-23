@@ -2879,7 +2879,7 @@ bool BotTravelMgr::RouterHopExecutable(HopShape const& s)
                                                                            // (ref 1 = creature: no executor)
         case 11: return s.HasSrc && s.RefType == 1 && s.HasTaxiNodes;      // flight from a flight master
         case 12:
-        case 13: return s.HasSrc && s.WalkPortal;                          // walk-on teleport pad / portal
+        case 13: return s.HasSrc && (s.WalkPortal || s.MapCrossing);       // walk-on teleport pad / portal, or a map transfer
         default: return false;                                             // 5-7 transports: no executor here
     }
 }
@@ -3275,6 +3275,24 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         case 12:    // walk-on teleport pad / portal (router walk links, walk_mode 'PORTAL')
         case 13:
         {
+            if (hop.MapCrossing)
+            {
+                // A border inside terrain both maps hold (a tunnel, a shaft): the client has no AreaTrigger.db2 entry there,
+                // the server moves the player to the other map. The bot walks to the crossing and is transferred.
+                if (TransferAbortParams const deny = Map::PlayerCannotEnter(hop.Dst.GetMapId(), bot))
+                    return fail(HopFailReason::CannotEnter, "the crossing leads to map " + std::to_string(hop.Dst.GetMapId())
+                        + ", which refuses the bot (transfer abort " + std::to_string(uint32(deny.Reason)) + ")");
+                if (!InReach(bot, hop.Src, PORTAL_USE_RANGE_YD, hop.HasSrcZ))
+                    return walk(hop.Src, PORTAL_USE_RANGE_YD);
+                if (!prepareAction("map crossing"))
+                    return HopOutcome::Failed;
+                WorldLocation to = hop.Dst;
+                to.SetOrientation(bot->GetOrientation());
+                if (!bot->TeleportTo(to, TELE_TO_SEAMLESS))
+                    return fail(HopFailReason::BotState, "the transfer to map " + std::to_string(hop.Dst.GetMapId()) + " was refused");
+                summary = "crossed to map " + std::to_string(hop.Dst.GetMapId());
+                return HopOutcome::Executed;
+            }
             if (!hop.WalkPortal)
                 break;
             // The pad is the AreaTrigger.db2 entry nearest the compiled source (a pad's radius can be under 2 yd, and the
@@ -3462,6 +3480,8 @@ namespace
     /// A walk tick this long after the previous one means another layer drove the bot meanwhile (a retreat, a rest,
     /// the step's objective): the watchdog restarts from where the bot is now.
     using BotRoutedWalk::ROUTED_WALK_GAP_MS;
+    using BotRoutedWalk::ROUTED_SAME_REPLANS;
+    using BotRoutedWalk::ROUTED_SAME_REPLAN_YD;
     /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
     /// A blocked-walk flight not launched this long after the verdict (the mount never came) walks on.
@@ -3854,6 +3874,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.HopIndex = 0;
     trip.TripStartMs = 0;
     trip.Replans = 0;
+    trip.SameReplans = 0;
     trip.FailedEdges.clear();
     trip.FromMap = 0;
     trip.DestUiMap = 0;
@@ -3897,6 +3918,7 @@ void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& ho
     ++trip.TripNo;
     trip.TripStartMs = now;
     trip.Replans = 0;
+    trip.SameReplans = 0;
     trip.FailedEdges.clear();
     trip.FromMap = bot->GetMapId();
     trip.Dest = dest;
@@ -4083,6 +4105,17 @@ struct BotTravelMgr::RoutedTripRun
         return false;
     }
 
+    // Whether \a route is the route the trip already holds: the same hops to the same points. The first hop's source is
+    // the bot's own position, which the caller compares.
+    bool sameRoute(std::vector<BotRouterHop> const& route) const
+    {
+        return std::equal(route.begin(), route.end(), trip.Hops.begin(), trip.Hops.end(), [](BotRouterHop const& a, BotRouterHop const& b)
+        {
+            return a.Kind == b.Kind && a.EdgeId == b.EdgeId && a.Reverse == b.Reverse
+                && a.Dst.Map == b.Dst.Map && a.Dst.X == b.Dst.X && a.Dst.Y == b.Dst.Y;
+        });
+    }
+
     bool replan(std::string const& why)
     {
         ++trip.Replans;
@@ -4095,6 +4128,14 @@ struct BotTravelMgr::RoutedTripRun
         trip.EvWatch = 0;
         if (!r.Found || r.Hops.empty())
             return abandon("no_route", "from " + where() + " to " + target() + " after " + why + ": the router finds no route");
+        // A route that did not move the bot last time does not move it now: ROUTED_SAME_REPLANS of them in a row end the trip.
+        bool const samePlace = trip.Replans > 1 && trip.ReplanAt.GetMapId() == bot->GetMapId()
+            && bot->GetExactDist(trip.ReplanAt) <= ROUTED_SAME_REPLAN_YD;
+        trip.SameReplans = samePlace && sameRoute(r.Hops) ? trip.SameReplans + 1 : 0;
+        trip.ReplanAt.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f);
+        if (trip.SameReplans >= ROUTED_SAME_REPLANS)
+            return abandon("hop_failed", "from " + where() + " to " + target() + ": " + std::to_string(trip.SameReplans)
+                + " replans in a row gave the same route from the same place, last after " + why);
         trip.Hops = r.Hops;
         trip.HopIndex = 0;
         trip.EdgeResolved = false;
