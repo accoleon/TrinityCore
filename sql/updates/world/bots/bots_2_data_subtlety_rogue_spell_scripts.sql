@@ -1,0 +1,61 @@
+-- Subtlety Rogue: Shadow Techniques, Ancient Arts and its Shadow Clones, Secret Technique, Black Powder, Find Weakness, Shadow Dance,
+-- Shadow Blades, Goremaw's Bite and the Trickster talents.
+-- The white hits (0x4) and, for Shadow Blades, the periodic damage (0x40000)
+
+DELETE FROM `spell_proc` WHERE `SpellId` IN (121471, 196912, 441367);
+INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `Chance`) VALUES
+(121471, 262148, 1, 2, 100),
+(196912, 4, 0, 0, 100),
+(441367, 4, 0, 0, 100);
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (114014, 196819, 196912, 280719, 280720, 282449, 319175, 319190, 328082, 382528, 385960, 426591, 426592, 441144, 441367, 459497, 462241, 462242, 462243, 462244, 462247, 462248, 1224098, 1264397, 1269205, 1269209, 1269217, 1269336, 1269340, 1269343, 1269560, 1269565, 1271702, 1309309);
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((53, 'spell_rog_subtlety_generator'), (53, 'spell_rog_unseen_blade_trigger'), (408, 'spell_rog_subtlety_finisher'), (1784, 'spell_rog_stealth_talents'), (1833, 'spell_rog_subtlety_generator'), (5938, 'spell_rog_subtlety_generator'), (11327, 'spell_rog_stealth_talents'), (121471, 'spell_rog_shadow_blades'), (185313, 'spell_rog_shadow_dance'), (185438, 'spell_rog_subtlety_generator'), (185438, 'spell_rog_unseen_blade_trigger'), (197835, 'spell_rog_subtlety_generator'), (197835, 'spell_rog_unseen_blade_trigger'), (315496, 'spell_rog_subtlety_finisher'));
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(53, 'spell_rog_subtlety_generator'),
+(53, 'spell_rog_unseen_blade_trigger'),
+(408, 'spell_rog_subtlety_finisher'),
+(1784, 'spell_rog_stealth_talents'),
+(1833, 'spell_rog_subtlety_generator'),
+(5938, 'spell_rog_subtlety_generator'),
+(11327, 'spell_rog_stealth_talents'),
+(114014, 'spell_rog_subtlety_generator'),
+(121471, 'spell_rog_shadow_blades'),
+(185313, 'spell_rog_shadow_dance'),
+(185438, 'spell_rog_subtlety_generator'),
+(185438, 'spell_rog_unseen_blade_trigger'),
+(196819, 'spell_rog_subtlety_finisher'),
+(196912, 'spell_rog_shadow_techniques'),
+(197835, 'spell_rog_subtlety_generator'),
+(197835, 'spell_rog_unseen_blade_trigger'),
+(280719, 'spell_rog_subtlety_finisher'),
+(280720, 'spell_rog_subtlety_strike'),
+(282449, 'spell_rog_subtlety_strike'),
+(315496, 'spell_rog_subtlety_finisher'),
+(319175, 'spell_rog_subtlety_finisher'),
+(319190, 'spell_rog_subtlety_strike'),
+(328082, 'spell_rog_subtlety_strike'),
+(382528, 'spell_rog_danse_macabre'),
+(385960, 'spell_rog_lingering_shadow'),
+(426591, 'spell_rog_subtlety_generator'),
+(426592, 'spell_rog_subtlety_strike'),
+(441144, 'spell_rog_subtlety_strike'),
+(441367, 'spell_rog_nimble_flurry'),
+(459497, 'spell_rog_nimble_flurry_copy'),
+(462241, 'spell_rog_subtlety_strike'),
+(462242, 'spell_rog_subtlety_strike'),
+(462243, 'spell_rog_subtlety_strike'),
+(462244, 'spell_rog_subtlety_strike'),
+(462247, 'spell_rog_subtlety_strike'),
+(462248, 'spell_rog_subtlety_strike'),
+(1224098, 'spell_rog_tricks_of_the_trade'),
+(1264397, 'spell_rog_subtlety_strike'),
+(1269205, 'spell_rog_subtlety_strike'),
+(1269209, 'spell_rog_subtlety_strike'),
+(1269217, 'spell_rog_subtlety_strike'),
+(1269336, 'spell_rog_subtlety_strike'),
+(1269340, 'spell_rog_subtlety_strike'),
+(1269343, 'spell_rog_subtlety_strike'),
+(1269560, 'spell_rog_subtlety_strike'),
+(1269565, 'spell_rog_subtlety_strike'),
+(1271702, 'spell_rog_deepening_shadows'),
+(1309309, 'spell_rog_goremaws_bite_echo');

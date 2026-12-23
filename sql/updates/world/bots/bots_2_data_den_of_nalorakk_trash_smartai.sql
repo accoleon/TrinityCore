@@ -1,0 +1,21 @@
+-- Den of Nalorakk (map 2825): SmartAI drafts from tools/spawn-recon spec.json (timings: mythic+ logs).
+-- Drafted: reviewed abilities (confirmed true) with n >= 5 casts, or edited. Adopt in a slice like any migration.
+-- Starvation Effigy 245567 (SummonProperties 4873: Faction 0, no UseSummonerFaction) and Volatile Totem 272074 keep their
+-- template faction 35 when summoned (TempSummon::InitStats), so Insatiable Hunger 1238801 / Volatile Flames 1309931
+-- (UNIT_SRC_AREA_ENEMY) find no enemy and players cannot attack them. Magma Totem 248666 needs no change: SummonProperties
+-- 5066 has UseSummonerFaction, so it takes the Ruthless Totemcaller's faction 16.
+-- Mother's Wrath 1238053 (effects 0-2, UNIT_DEST_AREA_ENTRY) and Bestial Wrath 1246860 (effect 1) pick their area targets by creature entry.
+
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND (`SourceGroup`, `SourceEntry`) IN ((2, 1246860), (7, 1238053));
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
+(13, 2, 1246860, 0, 0, 31, 0, 3, 245190, 0, '', 'Bestial Wrath effect 1 - implicit target - Loyal Saberfang'),
+(13, 7, 1238053, 0, 0, 31, 0, 3, 241808, 0, '', 'Mother\'s Wrath - implicit target - Territorial Matriarch');
+
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (241809, 241814, 241816, 245139, 245145);
+UPDATE `creature_template` SET `AIName`='SmartAI', `CreatureImmunitiesId`=-172 WHERE `entry`=245146;
+UPDATE `creature_template` SET `faction`=16, `AIName`='SmartAI', `CreatureImmunitiesId`=-172 WHERE `entry`=245567;
+UPDATE `creature_template` SET `faction`=35, `AIName`='SmartAI' WHERE `entry`=248666;
+
+DELETE FROM `smart_scripts` WHERE `entryorguid`=241809 AND `source_type`=0;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
+(241809, 0, 0, 0, 6, 11, 1238053, 2, 1, 'Curious Yearling - On Death - Cast \'Mother\'s Wrath\' (mythic+ logs n 480 casts/480 units; mdt,db2,wcl,wowhead)');

@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS `drive_capability` (
+  `ID` int unsigned NOT NULL,
+  `ForwardAcceleration` float NOT NULL,
+  `BackwardMaxSpeed` float NOT NULL,
+  `IdleFriction` float NOT NULL,
+  `BackwardAcceleration` float NOT NULL,
+  `Field_5` float NOT NULL,
+  `Field_6` float NOT NULL,
+  `Field_7` float NOT NULL,
+  `Field_8` float NOT NULL,
+  `Field_9` float NOT NULL,
+  `Field_10` float NOT NULL,
+  `Field_11` float NOT NULL,
+  `Field_12` float NOT NULL,
+  `Field_13` float NOT NULL,
+  `Field_14` float NOT NULL,
+  `Field_15` float NOT NULL,
+  `Field_16` float NOT NULL,
+  `VerifiedBuild` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

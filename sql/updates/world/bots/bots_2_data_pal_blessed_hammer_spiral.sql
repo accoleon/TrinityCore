@@ -1,0 +1,45 @@
+-- Blessed Hammer (204019 -> 6006) is a hammer SPIRALLING OUT from the cast point, ~3 loops in 5 s to ~16 yd,
+
+DELETE FROM `areatrigger_create_properties` WHERE `Id`=6006;
+INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `TimeToTargetScale`, `Speed`, `SpeedIsTime`, `ShapeData0`, `ShapeData1`, `ScriptName`) VALUES
+(6006, 0, 36800, 1, 5000, 5, 1, 3, 3, 'areatrigger_pal_blessed_hammer');
+
+DELETE FROM `areatrigger_create_properties_spline_point` WHERE `AreaTriggerCreatePropertiesId`=6006;
+INSERT INTO `areatrigger_create_properties_spline_point` (`AreaTriggerCreatePropertiesId`, `IsCustom`, `Idx`, `X`, `Y`) VALUES
+(6006, 0, 0, 0, 0),
+(6006, 0, 1, 0.385, -0.222),
+(6006, 0, 2, 0.444, -0.77),
+(6006, 0, 3, 0, -1.333),
+(6006, 0, 4, -0.889, -1.54),
+(6006, 0, 5, -1.925, -1.111),
+(6006, 0, 6, -2.667, 0),
+(6006, 0, 7, -2.694, 1.556),
+(6006, 0, 8, -1.778, 3.079),
+(6006, 0, 9, 0, 4),
+(6006, 0, 10, 2.222, 3.849),
+(6006, 0, 11, 4.234, 2.444),
+(6006, 0, 12, 5.333, 0),
+(6006, 0, 13, 5.004, -2.889),
+(6006, 0, 14, 3.111, -5.389),
+(6006, 0, 15, 0, -6.667),
+(6006, 0, 16, -3.556, -6.158),
+(6006, 0, 17, -6.543, -3.778),
+(6006, 0, 18, -8, 0),
+(6006, 0, 19, -7.313, 4.222),
+(6006, 0, 20, -4.444, 7.698),
+(6006, 0, 21, 0, 9.333),
+(6006, 0, 22, 4.889, 8.468),
+(6006, 0, 23, 8.853, 5.111),
+(6006, 0, 24, 10.667, 0),
+(6006, 0, 25, 9.623, -5.556),
+(6006, 0, 26, 5.778, -10.007),
+(6006, 0, 27, 0, -12),
+(6006, 0, 28, -6.222, -10.777),
+(6006, 0, 29, -11.162, -6.444),
+(6006, 0, 30, -13.333, 0),
+(6006, 0, 31, -11.932, 6.889),
+(6006, 0, 32, -7.111, 12.317),
+(6006, 0, 33, 0, 14.667),
+(6006, 0, 34, 7.556, 13.087),
+(6006, 0, 35, 13.472, 7.778),
+(6006, 0, 36, 16, 0);

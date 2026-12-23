@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS `player_companion_info` (
+  `ID` int unsigned NOT NULL DEFAULT '0',
+  `DelvesSeasonID` int NOT NULL DEFAULT '0',
+  `TraitTreeID` int NOT NULL DEFAULT '0',
+  `TraitNodeID_DPS` int NOT NULL DEFAULT '0',
+  `TraitNodeID_Heal` int NOT NULL DEFAULT '0',
+  `TraitSubTreeID_DPS` int NOT NULL DEFAULT '0',
+  `TraitSubTreeID_Heal` int NOT NULL DEFAULT '0',
+  `TraitSubTreeID_Tank` int NOT NULL DEFAULT '0',
+  `FactionID` int NOT NULL DEFAULT '0',
+  `CreatureDisplayInfoID` int NOT NULL DEFAULT '0',
+  `UiModelSceneID` int NOT NULL DEFAULT '0',
+  `Field_011` int NOT NULL DEFAULT '0',
+  `Field_012` int NOT NULL DEFAULT '0',
+  `FlavorNodeID` int NOT NULL DEFAULT '0',
+  `Field_014` int NOT NULL DEFAULT '0',
+  `UnlockDescription` text,
+  `Field_001` text,
+  `VerifiedBuild` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`ID`,`VerifiedBuild`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS `prey_hunt_value` (
+  `Difficulty` tinyint unsigned NOT NULL,
+  `MaxProgress` smallint unsigned NOT NULL COMMENT 'PlayerDataElementCharacter 462; the crystal changes at a third and two thirds of it',
+  `RareKill` smallint unsigned NOT NULL,
+  `Treasure` smallint unsigned NOT NULL,
+  `WorldQuest` smallint unsigned NOT NULL,
+  `CoalescingAnguish` smallint unsigned NOT NULL COMMENT 'the summoned Coalesced Anguish killed',
+  `TrapDisarmed` smallint unsigned NOT NULL,
+  `RemnantOfAnguish` smallint unsigned NOT NULL,
+  `AmbushSurvived` smallint unsigned NOT NULL,
+  `Riposte` smallint unsigned NOT NULL,
+  `AmbushLost` smallint unsigned NOT NULL COMMENT 'taken off when the ambusher kills the hunter',
+  `AmbushChance` float NOT NULL COMMENT 'percent per second in combat in the zone',
+  `TrapAmbushChance` float NOT NULL COMMENT 'percent per disarmed or sprung trap',
+  `TrapDamage` float NOT NULL COMMENT 'percent of maximum health of a sprung trap',
+  `DisarmedTrapChance` float NOT NULL COMMENT 'percent per disarmed trap to receive item 255825',
+  `ObjectCount` tinyint unsigned NOT NULL COMMENT 'crystals and traps kept near the hunter',
+  `ObjectInterval` smallint unsigned NOT NULL COMMENT 'seconds between two of them',
+  `ObjectMinDistance` float NOT NULL,
+  `ObjectMaxDistance` float NOT NULL,
+  `RemnantCurrency` smallint unsigned NOT NULL COMMENT 'currency 3392 per Remnant of Anguish',
+  PRIMARY KEY (`Difficulty`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

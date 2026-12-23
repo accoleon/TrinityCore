@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS `crafting_data` (
+  `ID` int unsigned NOT NULL DEFAULT '0',
+  `Type` int NOT NULL DEFAULT '0',
+  `CraftingDifficultyID` int NOT NULL DEFAULT '0',
+  `CraftedItemID` int NOT NULL DEFAULT '0',
+  `ItemBonusTreeID` int NOT NULL DEFAULT '0',
+  `CraftingDifficulty` int NOT NULL DEFAULT '0',
+  `Field_10_0_0_44649_005` float NOT NULL DEFAULT '0',
+  `CraftSkillBonusPercent` float NOT NULL DEFAULT '0',
+  `ReCraftSkillBonusPercent` float NOT NULL DEFAULT '0',
+  `InspirationSkillBonusPercent` float NOT NULL DEFAULT '0',
+  `Field_10_0_0_44649_009` float NOT NULL DEFAULT '0',
+  `Field_10_0_0_45141_011` float NOT NULL DEFAULT '0',
+  `FirstCraftFlagQuestID` int NOT NULL DEFAULT '0',
+  `FirstCraftTreasureID` int NOT NULL DEFAULT '0',
+  `FirstCraftPlayerDataFlagCharacterID` int NOT NULL DEFAULT '0',
+  `CraftedTreasureID` int NOT NULL DEFAULT '0',
+  `VerifiedBuild` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`ID`,`VerifiedBuild`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

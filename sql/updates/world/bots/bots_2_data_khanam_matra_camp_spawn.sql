@@ -1,0 +1,6 @@
+-- Khanam Matra Sarest (188068) at the green dragon camp, Ohn'ahran Plains (quest 66328 "Green Dragon Down").
+-- Template row: Gerithus (guid 99030315) standing beside her at the camp.
+
+DELETE FROM `creature` WHERE `guid`=99467476;
+INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
+(99467476, 188068, 2444, -1121.52, 1339.39, 394.66, 3.34972, 300);
