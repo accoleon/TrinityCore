@@ -1,0 +1,18 @@
+22980036 +21 23 s | others 402k a second at +24 | std/mean 0.29 | tank lost 66k
+26019547 +24 33 s | others 364k a second at +24 | std/mean 0.37 | tank lost 30k
+26582959 +24 31 s | others 338k a second at +24 | std/mean 0.41 | tank lost 39k
+26968381 +24 32 s | others 297k a second at +24 | std/mean 0.56 | tank lost 58k
+26976463 +24 27 s | others 348k a second at +24 | std/mean 0.45 | tank lost 13k
+27177711 +24 34 s | others 377k a second at +24 | std/mean 0.36 | tank lost 29k
+27217303 +24 27 s | others 354k a second at +24 | std/mean 0.37 | tank lost 52k
+27263458 +24 31 s | others 325k a second at +24 | std/mean 0.39 | tank lost 54k
+27596246 +25 35 s | others 341k a second at +24 | std/mean 0.42 | tank lost 46k
+27681167 +23 28 s | others 294k a second at +24 | std/mean 0.42 | tank lost 21k
+27700909 +22 24 s | others 327k a second at +24 | std/mean 0.46 | tank lost 26k
+  all: 325 s others 342k std/mean 0.41 tank 40k
+ac +20 24 s | others 306k a second at +24 | std/mean 0.59 | tank lost 5k
+ad +20 17 s | others 363k a second at +24 | std/mean 0.42 | tank lost 19k
+ba +24 39 s | others 416k a second at +24 | std/mean 0.32 | tank lost 41k
+bc +24 41 s | others 483k a second at +24 | std/mean 0.25 | tank lost 68k
+aa +20 42 s | others 311k a second at +24 | std/mean 0.61 | tank lost 10k
+  all: 163 s others 384k std/mean 0.43 tank 32k

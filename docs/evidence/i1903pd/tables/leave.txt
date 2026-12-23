@@ -1,0 +1,67 @@
+## aa 766 866
+767 route_pull name=Curious Yearling route_pull=18 yd=150
+767 leave result=hold phase=calm kind=pull why=longer_than_calm ms_until_wind=9035 from_order=3 to_order=3 path_yd=321 needed_ms=48809 name=Curious Yearling
+770 phase result=seek phase=calm ms_until_wind=5769 lead_ms=6000
+772 phase result=seek phase=warning ms_until_wind=3759 lead_ms=6000
+786 phase result=calm phase=calm ms_until_wind=39949
+820 phase result=seek phase=calm ms_until_wind=5781 lead_ms=6000
+822 phase result=seek phase=warning ms_until_wind=3767 lead_ms=6000
+836 phase result=calm phase=calm ms_until_wind=39940
+846 leave result=leave phase=calm kind=pull why=longer_than_calm ms_until_wind=30147 from_order=3 to_order=3 path_yd=311 needed_ms=47471 name=Curious Yearling
+846 pull result=pulling name=Curious Yearling target_yd=143
+## ac 783 828
+788 leave result=hold phase=calm kind=pull why=longer_than_calm ms_until_wind=10058 from_order=3 to_order=3 path_yd=306 needed_ms=46776 name=Curious Yearling
+792 phase result=seek phase=calm ms_until_wind=5786 lead_ms=6000
+794 phase result=seek phase=warning ms_until_wind=3776 lead_ms=6000
+808 phase result=calm phase=calm ms_until_wind=39964
+808 leave result=leave phase=calm kind=pull why=longer_than_calm ms_until_wind=39964 from_order=3 to_order=3 path_yd=307 needed_ms=46796 name=Curious Yearling
+808 pull result=pulling name=Curious Yearling target_yd=141
+## ac 929 1024
+934 leave result=hold phase=calm kind=pull why=wind_first ms_until_wind=14342 from_order=6 to_order=4 path_yd=162 needed_ms=26211 name=Frostfang
+939 leave result=hold phase=calm kind=pull why=wind_first ms_until_wind=9318 from_order=6 to_order=4 path_yd=162 needed_ms=26211 name=Frostfang
+942 phase result=seek phase=calm ms_until_wind=5806 lead_ms=6000
+944 phase result=seek phase=warning ms_until_wind=3798 lead_ms=6000
+958 phase result=calm phase=calm ms_until_wind=39967
+969 leave result=leave phase=calm kind=pull why=in_time ms_until_wind=29401 from_order=6 to_order=4 path_yd=160 needed_ms=25900 name=Frostfang
+969 pull result=pulling name=Frostfang target_yd=124
+992 phase result=seek phase=calm ms_until_wind=6032 lead_ms=6063
+994 phase result=seek phase=warning ms_until_wind=3772 lead_ms=6063
+1008 phase result=calm phase=calm ms_until_wind=39962
+1018 pull result=pulling name=Frostfang target_yd=49
+## ac 1115 1181
+1117 route_pull name=Glacial Revenant route_pull=27 yd=188
+1117 leave result=hold phase=calm kind=pull why=walks_on ms_until_wind=30891 from_order=3 to_order=7 on_order=5 path_yd=219 needed_ms=34298 name=Glacial Revenant
+1122 leave result=hold phase=calm kind=pull why=walks_on ms_until_wind=25870 from_order=3 to_order=7 on_order=5 path_yd=219 needed_ms=34298 name=Glacial Revenant
+1127 leave result=hold phase=calm kind=pull why=walks_on ms_until_wind=20847 from_order=3 to_order=7 on_order=5 path_yd=219 needed_ms=34298 name=Glacial Revenant
+1132 leave result=hold phase=calm kind=pull why=walks_on ms_until_wind=15826 from_order=3 to_order=7 on_order=5 path_yd=219 needed_ms=34298 name=Glacial Revenant
+1137 leave result=hold phase=calm kind=pull why=wind_first ms_until_wind=10805 from_order=3 to_order=7 path_yd=219 needed_ms=34298 name=Glacial Revenant
+1142 phase result=seek phase=calm ms_until_wind=5784 lead_ms=6000
+1144 phase result=seek phase=warning ms_until_wind=3772 lead_ms=6000
+1158 phase result=calm phase=calm ms_until_wind=39940
+1158 leave result=leave phase=calm kind=pull why=in_time ms_until_wind=39940 from_order=3 to_order=7 path_yd=219 needed_ms=34298 name=Glacial Revenant
+1158 pull result=pulling name=Glacial Revenant target_yd=184
+## ad 768 812
+770 leave result=hold phase=calm kind=pull why=longer_than_calm ms_until_wind=12053 from_order=3 to_order=3 path_yd=315 needed_ms=47936 name=Curious Yearling
+775 leave result=hold phase=calm kind=pull why=longer_than_calm ms_until_wind=7032 from_order=3 to_order=3 path_yd=315 needed_ms=47936 name=Curious Yearling
+776 phase result=seek phase=calm ms_until_wind=5777 lead_ms=6000
+778 phase result=seek phase=warning ms_until_wind=3768 lead_ms=6000
+792 phase result=calm phase=calm ms_until_wind=39954
+792 leave result=leave phase=calm kind=pull why=longer_than_calm ms_until_wind=39954 from_order=3 to_order=3 path_yd=311 needed_ms=47471 name=Curious Yearling
+792 pull result=pulling name=Curious Yearling target_yd=143
+## ad 921 946
+921 route_pull name=Glacial Revenant route_pull=22 yd=88
+921 leave result=hold phase=calm kind=pull why=wind_first ms_until_wind=10313 from_order=3 to_order=6 path_yd=149 needed_ms=24296 name=Glacial Revenant
+926 phase result=seek phase=calm ms_until_wind=5794 lead_ms=6000
+928 phase result=seek phase=warning ms_until_wind=3782 lead_ms=6000
+942 phase result=calm phase=calm ms_until_wind=39971
+942 leave result=leave phase=calm kind=pull why=in_time ms_until_wind=39971 from_order=3 to_order=3 path_yd=100 needed_ms=17233 name=Glacial Revenant
+942 pull result=pulling name=Glacial Revenant target_yd=42
+## ad 1010 1058
+1014 leave result=hold phase=calm kind=pull why=walks_on ms_until_wind=17846 from_order=4 to_order=6 on_order=5 path_yd=158 needed_ms=25556 name=Frigid Mauler
+1019 leave result=hold phase=calm kind=pull why=wind_first ms_until_wind=12829 from_order=4 to_order=6 path_yd=158 needed_ms=25556 name=Frigid Mauler
+1024 leave result=hold phase=calm kind=pull why=wind_first ms_until_wind=7807 from_order=4 to_order=6 path_yd=158 needed_ms=25556 name=Frigid Mauler
+1026 phase result=seek phase=calm ms_until_wind=5800 lead_ms=6000
+1028 phase result=seek phase=warning ms_until_wind=3790 lead_ms=6000
+1042 phase result=calm phase=calm ms_until_wind=39962
+1042 leave result=leave phase=calm kind=pull why=in_time ms_until_wind=39962 from_order=4 to_order=6 path_yd=154 needed_ms=25070 name=Frigid Mauler
+1042 pull result=pulling name=Frigid Mauler target_yd=118

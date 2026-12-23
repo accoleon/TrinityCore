@@ -202,6 +202,7 @@ struct BotShelterEllipse
     float RadiusY = 0.0f;
     uint32 Order = 0; // the shelter's place along the instance's path; ellipses of one shelter share it
     ObjectGuid Effect; // the area effect (an areatrigger) this shelter consists of, empty for plain ground: no hazard to a member sheltering here
+    ObjectGuid Opener; // the creature whose fight opens this shelter, while it is not there yet; empty for one that is
 };
 
 struct BotShelterState
@@ -222,7 +223,8 @@ struct BotShelterState
     uint32 areaId = 0;      // the area the hazard reaches; players outside it are not affected
     float fromX = -std::numeric_limits<float>::infinity(); // the hazard reaches only the part of the area from this world x on
     uint32 cycle = 0;       // the number of the current cycle since the hazard started
-    std::vector<BotShelterEllipse> shelters;
+    ObjectGuid ender;       // the creature whose death ends the hazard for good, empty when none does
+    std::vector<BotShelterEllipse> shelters; // the ones with an Opener last
 
     bool Reaches(uint32 area, float x) const { return area == areaId && x >= fromX; }
 };

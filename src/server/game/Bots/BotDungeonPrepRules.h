@@ -136,6 +136,36 @@ namespace BotDungeonPrepRules
         return startSec > 0.0f && creatures <= WALK_LAST ? startSec + walkSec : startSec;
     }
 
+    /// The seconds the last WALK_LAST creatures of a fight may live on while the puller walks to a pull too far to be brought to it: its
+    /// walk of \a walkSec, at most FAR_WALK_ON_S, by which it is out of the healer's reach.
+    constexpr float FAR_WALK_ON_S = 8.0f;
+    constexpr float FarWalkOnSec(float withinSec, float walkSec, uint32 creatures)
+    {
+        return withinSec > 0.0f && creatures <= WALK_LAST ? std::max(withinSec, std::min(walkSec, FAR_WALK_ON_S)) : withinSec;
+    }
+
+    /// The state of a run, for `NotAsked`.
+    struct AskView
+    {
+        bool Keystone = false;          // the run plays a keystone
+        bool Guided = false;
+        bool Ends = false;              // the party wiped or the run ends
+        bool Enters = false;            // it is still at its entry
+        bool Tank = false;              // a living puller in a group stands on the map
+        bool Pack = false;              // the run has a pack in hand
+        bool Cleared = false;           // that pack is dead
+        bool Recovers = false;          // from a death
+        bool Gathers = false;           // the puller draws a gather
+        bool Walks = false;             // it walks to a pull it chose
+    };
+
+    /// What keeps the controller from asking about the next pull beside a fight; empty when it asks.
+    constexpr char const* NotAsked(AskView const& view)
+    {
+        return !view.Keystone ? "no_keystone" : !view.Guided ? "no_guide" : view.Ends ? "run_ends" : view.Enters ? "entry" : !view.Tank ? "no_tank"
+            : view.Recovers ? "recovery" : view.Gathers ? "gathers" : view.Walks ? "walks_to_pull" : !view.Pack ? "no_pack" : view.Cleared ? "pack_dead" : "";
+    }
+
     /// Whether to ask if the next pull fits beside the creatures the party still fights (`BotGatherCapacity::FitsBeside`
     /// answers): the puller may leave the fight, holds every creature of it (they follow it), the pack was fought for
     /// OVERLAP_FIGHT_MS. A creature of the pack nobody has drawn by then is one that waits, as the next pull's are, and keeps nobody.

@@ -1,0 +1,23 @@
+far 133
+   aa 632 (13 s, row 44 s before, 16:far 150 yd, 12 living; next Curious Yearling 173 yd; [(-6, 'boon.pick', '')])
+   ab 707 (19 s, row 45 s before, 16:far 149 yd, 12 living; next Curious Yearling 158 yd; [])
+   ab 826 (12 s, row 42 s before, 18:far 144 yd, 15 living; next Curious Yearling 145 yd; [])
+   ac 83 (14 s, row 44 s before, 6:far 161 yd, 15 living; next Curious Yearling 166 yd; [(-6, 'gate.errand', ''), (-6, 'gate.errand', ''), (-5, 'gate.use', 'used'), (-2, 'gate.use', 'used')])
+   ac 785 (17 s, row 62 s before, 18:far 138 yd, 17 living; next Curious Yearling 141 yd; [])
+   ac 1117 (20 s, row 59 s before, 27:far 191 yd, 6 living; next Glacial Revenant 184 yd; [])
+   ad 634 (21 s, row 54 s before, 16:far 164 yd, 16 living; next Curious Yearling 168 yd; [])
+   ad 770 (17 s, row 46 s before, 18:far 141 yd, 10 living; next Curious Yearling 143 yd; [])
+none_left 80
+   ab 214 (18 s, row 46 s before, 0:none_left 0 yd, 10 living; next Spirit of Hunger 10 yd; [(-3, 'gate.pick', ''), (-3, 'gate.errand', ''), (-3, 'gate.errand', ''), (-2, 'gate.use', 'used')])
+   ab 308 (10 s, row 51 s before, 0:none_left 0 yd, 2 living; next Thornclaw Gatherer 0 yd; [(-16, 'gate.pick', ''), (-15, 'gate.errand', ''), (-14, 'gate.use', 'used'), (-14, 'gate.pick', '')])
+   ab 1651 (18 s, row 51 s before, 0:none_left 0 yd, 5 living; next Loa Speaker Nanea 34 yd; [])
+   ac 234 (16 s, row 41 s before, 0:none_left 0 yd, 5 living; next Curious Yearling 94 yd; [(0, 'gate.pick', ''), (0, 'gate.errand', ''), (0, 'gate.errand', ''), (0, 'gate.errand', '')])
+   ad 178 (18 s, row 65 s before, 0:none_left 0 yd, 10 living; next Spirit of Hunger 7 yd; [(-6, 'gate.pick', ''), (-6, 'gate.errand', ''), (-6, 'gate.errand', ''), (-3, 'gate.use', 'used')])
+recovery 33
+   ac 1301 (3 s, row 73 s before, 28:wind 63 yd, 3 living; next The Winter Squall 46 yd; [])
+   ac 2248 (13 s, row 279 s before, member_health 0 yd, 2 living; next Nalorakk 2 yd; [])
+   ad 1625 (17 s, row 48 s before, 0:passage 0 yd, 5 living; next Loyal Saberfang 2 yd; [(3, 'passage.means', ''), (12, 'passage.step', 'take'), (12, 'passage.cast', ''), (12, 'passage.step', 'walk')])
+boss 25
+   ac 1720 (25 s, row 237 s before, boss 0 yd, 3 living; next Ruthless Totemcaller 18 yd; [(22, 'passage.means', ''), (37, 'passage.step', 'take'), (37, 'passage.cast', ''), (37, 'passage.step', 'walk')])
+boss_closed 9
+   aa 1684 (9 s, row 64 s before, 4294967295:boss_closed 0 yd, 3 living; next Loa Speaker Nanea 28 yd; [])

@@ -123,11 +123,11 @@ uint32 CheckpointFor(bool hoardmongerDone, bool sentinelDone, bool dreamEntered,
 }
 }
 
-// The Harsh Winds cycle: the emote at the cycle start, the wind four seconds later for ten seconds, a new cycle every
+// The Harsh Winds cycle: the emote at the cycle start, the wind four seconds later for 11.2 seconds, a new cycle every
 // fifty seconds. Players on the dirt patches the snow does not cover are Sheltered and the wind skips them.
 constexpr uint32 WINDS_PERIOD_MS = 50000;
 constexpr uint32 WINDS_BEGIN_MS  = 4000;
-constexpr uint32 WINDS_END_MS    = 14000;
+constexpr uint32 WINDS_END_MS    = 15200;
 constexpr uint32 WINDS_TICK_MS   = 250;
 // The wind reaches Enduring Winter from this world x on: in the logged keys parties wait a whole wind out in the open snow at
 // x 4342 to 4367 without a tick, and it strikes the members at x 4371 and beyond.
@@ -154,6 +154,7 @@ constexpr ShelterPatch ShelterPatches[] =
     { 4423.1f, -5506.5f,  9.4f,  9.2f, 3 },
     { 4517.7f, -5538.7f, 11.7f,  9.0f, 4 },
     { 4499.0f, -5533.3f, 10.4f, 14.8f, 4 },
+    { 4508.0f, -5540.0f,  9.0f,  7.5f, 4 },
     { 4523.4f, -5498.2f,  9.6f,  9.2f, 4 },
     { 4533.6f, -5515.9f,  7.1f, 12.1f, 4 },
     { 4456.5f, -5457.8f,  8.3f,  7.3f, 5 },
@@ -836,16 +837,22 @@ public:
                 ellipse.RadiusY = patch.ry;
                 ellipse.Order = patch.order;
             }
+            // The Winter Squall puts its ring up as its fight begins, and its death ends the winds.
             if (Creature const* squall = instance->GetCreature(_squall))
-                if (AreaTrigger const* ring = squall->IsAlive() && squall->IsInCombat() ? squall->GetAreaTrigger(SPELL_HARSH_WINTER) : nullptr)
+                if (squall->IsAlive())
                 {
+                    out.ender = squall->GetGUID();
+                    AreaTrigger const* ring = squall->IsInCombat() ? squall->GetAreaTrigger(SPELL_HARSH_WINTER) : nullptr;
                     BotShelterEllipse& ellipse = out.shelters.emplace_back();
                     ellipse.X = squall->GetPositionX();
                     ellipse.Y = squall->GetPositionY();
                     ellipse.RadiusX = HARSH_WINTER_RADIUS;
                     ellipse.RadiusY = HARSH_WINTER_RADIUS;
                     ellipse.Order = HARSH_WINTER_ORDER;
-                    ellipse.Effect = ring->GetGUID();
+                    if (ring)
+                        ellipse.Effect = ring->GetGUID();
+                    else
+                        ellipse.Opener = squall->GetGUID();
                 }
             return true;
         }

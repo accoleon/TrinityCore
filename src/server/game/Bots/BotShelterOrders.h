@@ -24,6 +24,7 @@
 #include <map>
 
 class BotInstanceController;
+class Creature;
 class InstanceMap;
 class Player;
 class Unit;
@@ -139,6 +140,9 @@ public:
     /// the pull brought to a fight waits for the next calm. False without a hazard cycle in the tank's area.
     /// \a stayMs: how long the tank stands at the target before the walk on.
     static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0);
+    /// The one of \a fighting whose death ends the hazard for good (`BotShelterState::ender`), and the time until the hazard comes again;
+    /// null when none is.
+    static Creature* EnderAmong(Player* tank, std::vector<Creature*> const& fighting, uint32& untilHazardMs);
 };
 
 #endif // TRINITYCORE_BOT_SHELTER_ORDERS_H

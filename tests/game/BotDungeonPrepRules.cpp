@@ -537,3 +537,43 @@ TEST_CASE("Prep rules: healers below their ready line begin a boss beside a figh
     CHECK(HealerTakesBoss(85.0f));
     CHECK_FALSE(HealerTakesBoss(84.0f));
 }
+
+TEST_CASE("Prep rules: the last creatures of a fight are walked away from towards a pull too far to be brought to it", "[botprep]")
+{
+    // A walk of 150 yd: the last three may live on for FAR_WALK_ON_S, more creatures keep the puller.
+    CHECK(FarWalkOnSec(4.0f, 21.4f, 3) == FAR_WALK_ON_S);
+    CHECK(FarWalkOnSec(4.0f, 21.4f, 4) == 4.0f);
+    CHECK(FarWalkOnSec(4.0f, 6.0f, 2) == 6.0f);
+    CHECK(FarWalkOnSec(4.0f, 2.0f, 2) == 4.0f);
+    CHECK(FarWalkOnSec(12.0f, 21.4f, 2) == 12.0f);
+    CHECK(FarWalkOnSec(0.0f, 21.4f, 2) == 0.0f);
+    Leftover left;
+    left.Creatures = 2;
+    left.DeathSec = 7.0;
+    CHECK_FALSE(LeavesLeftover(left, 4.0f));
+    CHECK(LeavesLeftover(left, FarWalkOnSec(4.0f, 21.4f, left.Creatures)));
+    left.TankPct = LEFTOVER_TANK_PCT - 1.0f;
+    CHECK_FALSE(LeavesLeftover(left, FarWalkOnSec(4.0f, 21.4f, left.Creatures)));
+}
+
+TEST_CASE("Prep rules: every state in which the next pull is not asked about has its name", "[botprep]")
+{
+    auto const why = [](auto change)
+    {
+        AskView view;
+        view.Keystone = view.Guided = view.Tank = view.Pack = true;
+        change(view);
+        return std::string(NotAsked(view));
+    };
+    CHECK(why([](AskView&) {}).empty());
+    CHECK(why([](AskView& v) { v.Keystone = false; }) == "no_keystone");
+    CHECK(why([](AskView& v) { v.Guided = false; }) == "no_guide");
+    CHECK(why([](AskView& v) { v.Ends = true; }) == "run_ends");
+    CHECK(why([](AskView& v) { v.Enters = true; }) == "entry");
+    CHECK(why([](AskView& v) { v.Tank = false; }) == "no_tank");
+    CHECK(why([](AskView& v) { v.Recovers = v.Gathers = true; }) == "recovery");
+    CHECK(why([](AskView& v) { v.Gathers = v.Walks = true; }) == "gathers");
+    CHECK(why([](AskView& v) { v.Walks = true; v.Pack = false; }) == "walks_to_pull");
+    CHECK(why([](AskView& v) { v.Pack = false; }) == "no_pack");
+    CHECK(why([](AskView& v) { v.Cleared = true; }) == "pack_dead");
+}

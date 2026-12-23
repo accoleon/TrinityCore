@@ -78,6 +78,26 @@ namespace BotShelterPlan
         return -1;
     }
 
+    /// Drops the shelters nobody has opened yet (`BotShelterEllipse::Opener`), but those \a opens says the party is about to.
+    template <typename Opens>
+    void KeepOpened(std::vector<BotShelterEllipse>& shelters, Opens opens)
+    {
+        std::erase_if(shelters, [&opens](BotShelterEllipse const& e) { return !e.Opener.IsEmpty() && !opens(e.Opener); });
+    }
+
+    /// The puller fetches another pack beside the creature whose death ends the hazard only once that one dies (\a deathSec, below 0: not
+    /// known) before the puller has walked to the pack (\a walkSec): without the puller the others kill it later, and the hazard goes on.
+    constexpr bool FetchesBesideEnder(double deathSec, double walkSec)
+    {
+        return deathSec >= 0.0 && deathSec <= walkSec;
+    }
+
+    /// Whether the creature whose death ends the hazard is dead before the next one starts (\a untilHazardMs).
+    constexpr bool EndsBefore(double deathSec, uint32 untilHazardMs)
+    {
+        return deathSec >= 0.0 && deathSec * 1000.0 < double(untilHazardMs);
+    }
+
     /// Whether the tank stays on its shelter now, and why.
     struct LeaveDecision
     {

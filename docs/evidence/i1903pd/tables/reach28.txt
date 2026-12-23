@@ -1,0 +1,40 @@
+row, scatter | packs 25-28 per party | pack 28 alone
+235000 1.0 | 0.37 0.41 0.85 0.87 0.77 | 0.34 0.38 0.81 0.85 0.75 | 0.34 0.38 0.80 0.85 0.75 | 0.13 0.15 0.41 0.43 0.34
+235000 0.35 | 0.20 0.23 0.62 0.64 0.53 | 0.18 0.21 0.56 0.60 0.50 | 0.18 0.20 0.54 0.59 0.50 | 0.02 0.02 0.06 0.07 0.05
+341000 1.0 | 0.53 0.57 0.95 0.97 0.92 | 0.50 0.55 0.94 0.97 0.93 | 0.50 0.54 0.95 0.99 1.00 | 0.25 0.29 0.66 0.69 0.58
+341000 0.35 | 0.23 0.26 0.67 0.72 0.61 | 0.21 0.23 0.63 0.72 0.62 | 0.20 0.23 0.64 0.82 0.86 | 0.03 0.04 0.13 0.13 0.10
+480000 1.0 | 0.75 0.79 1.00 1.00 1.00 | 0.74 0.79 1.00 1.00 1.00 | 0.80 0.86 1.00 1.00 1.00 | 0.43 0.50 0.89 0.93 0.88
+480000 0.35 | 0.30 0.33 0.83 1.00 0.99 | 0.29 0.33 0.97 1.00 1.00 | 0.34 0.40 1.00 1.00 1.00 | 0.07 0.08 0.23 0.29 0.25
+530000 1.0 | 0.83 0.87 1.00 1.00 1.00 | 0.88 0.93 1.00 1.00 1.00 | 0.97 0.99 1.00 1.00 1.00 | 0.50 0.57 0.93 0.99 0.99
+530000 0.35 | 0.35 0.39 0.99 1.00 1.00 | 0.41 0.47 1.00 1.00 1.00 | 0.58 0.68 1.00 1.00 1.00 | 0.08 0.10 0.29 0.52 0.51
+aa 995 28:projection yd 55 wind in 30 s, needs 14 chance 0.25 
+aa 1009 28:wind yd 49 wind in 17 s, needs 13 chance 0.21 
+aa 1036 28:projection yd 53 wind in 40 s, needs 14 chance 0.14 GOES
+aa 1048 28:projection yd 44 wind in 27 s, needs 13 chance 0.12 GOES
+aa 1055 28:projection yd 43 wind in 20 s, needs 12 chance 0.11 GOES
+aa 1059 28:projection yd 39 wind in 17 s, needs 12 chance 0.10 GOES
+aa 1062 28:wind yd 39 wind in 14 s, needs 12 chance 0.09 GOES
+aa 1086 28:projection yd 105 wind in 40 s, needs 22 chance 0.06 GOES
+aa 1095 28:projection yd 105 wind in 30 s, needs 22 chance 0.06 GOES
+aa 1099 28:wind yd 105 wind in 26 s, needs 22 chance 0.06 GOES
+    aa Squall hit at 1145 goes from 1036 arrives about 1051 earlier by 94
+ab 940 28:wind yd 60 wind in 12 s, needs 15 chance 0.24 
+ab 967 28:projection yd 54 wind in 36 s, needs 14 chance 0.16 GOES
+ab 973 28:projection yd 53 wind in 30 s, needs 14 chance 0.16 GOES
+ab 990 28:wind yd 49 wind in 12 s, needs 13 chance 0.12 
+ab 1013 28:projection yd 90 wind in 39 s, needs 20 chance 0.08 GOES
+ab 1023 28:projection yd 100 wind in 30 s, needs 21 chance 0.07 GOES
+ab 1027 28:wind yd 100 wind in 26 s, needs 21 chance 0.07 GOES
+    ab Squall hit at 1072 goes from 967 arrives about 982 earlier by 90
+ac 1179 28:wind yd 63 wind in 19 s, needs 15 chance 0.19 GOES
+ac 1208 28:projection yd 53 wind in 40 s, needs 14 chance 0.15 GOES
+ac 1212 28:projection yd 53 wind in 36 s, needs 14 chance 0.14 GOES
+ac 1228 28:wind yd 63 wind in 20 s, needs 15 chance 0.10 GOES
+    ac Squall hit at 1311 goes from 1179 arrives about 1194 earlier by 117
+ad 1092 28:projection yd 55 wind in 40 s, needs 14 chance 0.22 
+ad 1112 28:wind yd 57 wind in 20 s, needs 14 chance 0.13 GOES
+ad 1145 28:projection yd 105 wind in 37 s, needs 22 chance 0.06 GOES
+ad 1155 28:wind yd 107 wind in 26 s, needs 22 chance 0.06 GOES
+ad 1158 28:projection yd 111 wind in 23 s, needs 23 chance 0.06 GOES
+ad 1162 28:wind yd 108 wind in 20 s, needs 22 chance 0.06 
+    ad Squall hit at 1201 goes from 1112 arrives about 1127 earlier by 74

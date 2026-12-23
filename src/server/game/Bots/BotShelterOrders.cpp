@@ -73,12 +73,19 @@ namespace
         }
     }
 
-    /// The instance's shelter state on \a map, false when it reports none. A cycle nobody has started is none, unless \a waiting.
-    bool ReadState(Map* map, BotShelterState& out, bool waiting = false)
+    /// The instance's shelter state on \a map for \a run, false when it reports none. A cycle nobody has started is none, unless \a waiting.
+    /// A shelter a creature's fight opens counts once the run has that creature in its pack, or is asked about pulling it (\a target).
+    bool ReadState(Map* map, Run const& run, BotShelterState& out, bool waiting = false, Unit const* target = nullptr)
     {
         InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
         InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
-        return script && script->GetBotShelterState(out) && (out.running || waiting) && !out.shelters.empty();
+        if (!script || !script->GetBotShelterState(out) || (!out.running && !waiting))
+            return false;
+        BotShelterPlan::KeepOpened(out.shelters, [&](ObjectGuid const& opener)
+        {
+            return (target && target->GetGUID() == opener) || std::find(run.Pack.begin(), run.Pack.end(), opener) != run.Pack.end();
+        });
+        return !out.shelters.empty();
     }
 
     /// The ground under (x, y), searched down from above \a refZ; \a refZ when there is none.
@@ -116,6 +123,12 @@ namespace
     {
         float const speed = std::max(baseMoveSpeed[MOVE_RUN], bot->GetSpeed(MOVE_RUN));
         return uint32(yd / speed * 1000.0f);
+    }
+
+    /// How long before the hazard a pull that ends at shelter \a index of \a state is over: one the pull opens stands before the party seeks it.
+    uint32 PullSlackMs(BotShelterState const& state, int32 index)
+    {
+        return index >= 0 && !state.shelters[index].Opener.IsEmpty() ? MIN_LEAD_MS : SLACK_MS;
     }
 
     /// The calm between two hazards of \a state.
@@ -195,7 +208,8 @@ namespace
     }
 
     /// The walked length from (x, y, z) to the shelter nearest to it by path, among the LEAVE_SHELTERS nearest as the crow
-    /// flies; one that draws an idle creature (\a idle) only when each of them does. False when none is reached.
+    /// flies; one that draws an idle creature (\a idle) only when each of them does. No way at all from a place on a shelter. False when
+    /// none is reached.
     bool ShelterYdFrom(Player* bot, BotShelterState const& state, BotShelterPlan::IdleReach const& idle, float x, float y, float z, float& outYd, int32& outIndex)
     {
         std::vector<std::pair<float, int32>> near;
@@ -208,6 +222,12 @@ namespace
             BotShelterPlan::Point const at{ state.shelters[entry.second].X, state.shelters[entry.second].Y };
             return BotShelterPlan::Draws(idle, at, { at }) != 0;
         };
+        if (int32 const on = ShelterAt(state.shelters, x, y, 0.0f); on >= 0 && !draws({ 0.0f, on }))
+        {
+            outYd = 0.0f;
+            outIndex = on;
+            return true;
+        }
         if (!std::all_of(near.begin(), near.end(), draws))
             std::erase_if(near, draws);
         outIndex = -1;
@@ -650,7 +670,7 @@ namespace
         BotOrder::Board& board = controller.OrderBoard();
 
         BotShelterState state;
-        if (!ReadState(map, state))
+        if (!ReadState(map, run, state))
         {
             // The hazard's cycle is over (or it has not started).
             if (party.Active)
@@ -871,7 +891,7 @@ bool BotShelterOrders::Execute(BotInstanceController& controller, Player* bot, R
         return false;
     BotShelterState state;
     // On a run-back the wait at the edge begins before the cycle does (`BotShelterPlan::OpensArea`).
-    if (!ReadState(bot->GetMap(), state, run.Recovery.Active) || (state.running && !party->Active))
+    if (!ReadState(bot->GetMap(), run, state, run.Recovery.Active) || (state.running && !party->Active))
         return false;
     if (!state.running && state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
         return false;
@@ -1027,7 +1047,7 @@ bool BotShelterOrders::EntersNow(Player* bot)
 {
     PartyRef const party(bot);
     BotShelterState state;
-    if (!party || !party.Seeks(bot) || !ReadState(bot->GetMap(), state))
+    if (!party || !party.Seeks(bot) || !ReadState(bot->GetMap(), party.RunOf(), state))
         return false;
     Order const* const order = party.OrderOf(bot->GetGUID());
     if (!order || order->Shelter.Wait || !order->Shelter.HasSpot)
@@ -1090,7 +1110,7 @@ bool BotShelterOrders::MemberSpot(Player* member, Unit* target, float& x, float&
     if (target && BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee)
     {
         BotShelterState state;
-        if (ReadState(member->GetMap(), state) && (order->Shelter.Wait || (std::size_t(order->Shelter.Index) < state.shelters.size()
+        if (ReadState(member->GetMap(), party.RunOf(), state) && (order->Shelter.Wait || (std::size_t(order->Shelter.Index) < state.shelters.size()
                 && InEllipse(state.shelters[order->Shelter.Index], target->GetPositionX(), target->GetPositionY(),
                     member->GetMeleeRange(target))))
             && BotShelterPlan::Clear(BotShelterPlan::ShapesFor(ViewOf(member, state), order->Shelter.Wait ? -1 : order->Shelter.Index),
@@ -1129,7 +1149,7 @@ ObjectGuid BotShelterOrders::ShelterEffect(Player* bot)
         return ObjectGuid::Empty;
     Order const* const order = party.OrderOf(bot->GetGUID());
     BotShelterState state;
-    if (!order || order->Shelter.Wait || !ReadState(bot->GetMap(), state) || std::size_t(order->Shelter.Index) >= state.shelters.size())
+    if (!order || order->Shelter.Wait || !ReadState(bot->GetMap(), party.RunOf(), state) || std::size_t(order->Shelter.Index) >= state.shelters.size())
         return ObjectGuid::Empty;
     return state.shelters[order->Shelter.Index].Effect;
 }
@@ -1138,7 +1158,7 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
 {
     PartyRef const ref(tank);
     BotShelterState state;
-    if (!ref || !ReadState(tank->GetMap(), state) || !state.Reaches(tank->GetAreaId(), tank->GetPositionX()))
+    if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state, false, target) || !state.Reaches(tank->GetAreaId(), tank->GetPositionX()))
         return false;
     if (ref->Seek)
         return true;
@@ -1154,7 +1174,18 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
         yd += std::min(onYd, yd);
     else
         yd += yd;
-    return BotShelterPlan::Leave(WalkMs(tank, yd) + SLACK_MS + stayMs, CalmMs(state), state.msUntilWind).Hold;
+    return BotShelterPlan::Leave(WalkMs(tank, yd) + PullSlackMs(state, to) + stayMs, CalmMs(state), state.msUntilWind).Hold;
+}
+
+Creature* BotShelterOrders::EnderAmong(Player* tank, std::vector<Creature*> const& fighting, uint32& untilHazardMs)
+{
+    PartyRef const ref(tank);
+    BotShelterState state;
+    if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state) || state.ender.IsEmpty())
+        return nullptr;
+    untilHazardMs = state.msUntilWind;
+    auto const it = std::find_if(fighting.begin(), fighting.end(), [&state](Creature const* creature) { return creature->GetGUID() == state.ender; });
+    return it != fighting.end() ? *it : nullptr;
 }
 
 bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
@@ -1166,7 +1197,7 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
     Party& party = *ref;
 
     BotShelterState state;
-    if (!ReadState(bot->GetMap(), state) || !state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
+    if (!ReadState(bot->GetMap(), run, state, false, pullTarget) || !state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
         return false;
     if (party.Seek)
     {
@@ -1223,7 +1254,7 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
             to = current;
         }
         yd += onYd;
-        neededMs = WalkMs(bot, yd) + SLACK_MS;
+        neededMs = WalkMs(bot, yd) + PullSlackMs(state, to);
     }
     else
     {

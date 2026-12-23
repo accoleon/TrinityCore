@@ -137,6 +137,7 @@ namespace BotGatherProjection
         double StackBonus = 0.0;                            // of its damage, a stack
         double PartySpike = 0.0;
         bool Boss = false;                                  // its blows scatter by BOSS_SCATTER on the members beside the tank
+        double Scatter = 1.0;                               // of the scatter of any other creature's blows on those members, its own (its row's)
         uint32 Pack = 0;                                    // the creatures of one pack stand together and are pulled together (0: on its own)
         std::vector<Shield> Shields;                        // what it puts on itself while it fights
         double Absorb = 0.0;                                // what the shield on it still absorbs,
@@ -535,7 +536,7 @@ namespace BotGatherProjection
                 tankRate += tank;
                 otherRate += other;
                 tankSquares += tank * tank;
-                double const scatter = other * (target.Boss ? BOSS_SCATTER : 1.0);
+                double const scatter = other * (target.Boss ? BOSS_SCATTER : target.Scatter);
                 otherSquares += scatter * scatter;
             }
 

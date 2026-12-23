@@ -1037,6 +1037,32 @@ TEST_CASE("BotGatherProjection: a boss's blows scatter less than a pack's on the
     CHECK(unhealed > 2.0 * BOSS_SCATTER * BOSS_SCATTER * deaths(fight, false, 2.0e6, tankOfPack));
 }
 
+TEST_CASE("BotGatherProjection: a creature whose blows vary little costs the others less than one of the same mean that varies as any", "[bots][gather]")
+{
+    Fight fight;
+    fight.D1 = 1.0e6;
+    fight.AoeExp = 0.6;
+    fight.Heal = fight.AfterOom = 300e3;
+    auto const deaths = [&](double scatter)
+    {
+        TankKit member;
+        member.Spread = 1.2;
+        std::vector<Body> bodies = { { true, 1.8e6, 1.8e6, BLOOD.Reach, 1.0, BLOOD } };
+        for (uint32 i = 0; i < 4; ++i)
+            bodies.push_back({ false, 1.0e6, 1.0e6, 0.16, 1.0, member });
+        Target target{ 150.0e6, 1, 0.0, 200.0e3, 0.0, 0.0 };
+        target.Drawn = false;
+        target.Scatter = scatter;
+        Step(fight, { target }, bodies);
+        double sum = 0.0;
+        for (std::size_t i = 1; i < bodies.size(); ++i)
+            sum += bodies[i].Deaths;
+        return sum;
+    };
+    CHECK(Target{}.Scatter == 1.0);
+    CHECK(deaths(0.35) == Catch::Approx(deaths(1.0) * 0.35 * 0.35).epsilon(0.02));
+}
+
 TEST_CASE("BotGatherProjection: a creature's shield is dealt away before its health", "[bots][gather]")
 {
     Target target = Gatherer();

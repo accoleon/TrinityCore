@@ -668,3 +668,39 @@ TEST_CASE("BotShelterPlan: a pack beyond the hazard's reach asks for the walk ou
     REQUIRE_FALSE(BotShelterPlan::WalksOut(4900, 5800));
     REQUIRE_FALSE(BotShelterPlan::WalksOut(0, 0));
 }
+
+TEST_CASE("BotShelterPlan: the shelter a creature's fight opens counts only for a party about to begin it", "[bots][shelter]")
+{
+    ObjectGuid const squall = ObjectGuid::Create<HighGuid::Creature>(2825, 250478, 7), other = ObjectGuid::Create<HighGuid::Creature>(2825, 241869, 8);
+    BotShelterEllipse ring = Shelter(4519.3f, -5300.5f, 10.0f, 10.0f, 9);
+    ring.Opener = squall;
+    std::vector<BotShelterEllipse> const all{ Shelter(4488.1f, -5344.6f, 3.6f, 3.5f, 7), ring };
+    std::vector<BotShelterEllipse> kept = all;
+    KeepOpened(kept, [&](ObjectGuid const& opener) { return opener == other; });
+    REQUIRE(kept.size() == 1);
+    REQUIRE(kept[0].Order == 7);
+    kept = all;
+    KeepOpened(kept, [&](ObjectGuid const& opener) { return opener == squall; });
+    REQUIRE(kept.size() == 2);
+    // Its fight has begun: it stands as any other.
+    kept = all;
+    kept[1].Opener.Clear();
+    KeepOpened(kept, [](ObjectGuid const&) { return false; });
+    REQUIRE(kept.size() == 2);
+    // From the shelter two before it, 110 yd away with 26 s to the hazard, the pull ends in time at its own shelter and not at the last one
+    // on the way, 54 yd back.
+    REQUIRE_FALSE(Leave(uint32(110.0f / 7.0f * 1000.0f) + 6000, 35800, 26000).Hold);
+    REQUIRE(Leave(uint32(164.0f / 7.0f * 1000.0f) + 3000, 35800, 26000).Hold);
+}
+
+TEST_CASE("BotShelterPlan: the creature whose death ends the hazard is killed before the puller fetches the next pack", "[bots][shelter]")
+{
+    // 13M left at 0.8M a second, the next pack 55 yd away.
+    REQUIRE_FALSE(FetchesBesideEnder(16.0, 7.9));
+    REQUIRE(FetchesBesideEnder(7.0, 7.9));
+    REQUIRE_FALSE(FetchesBesideEnder(-1.0, 7.9));
+    // Dead before the hazard comes again, it keeps no pull waiting.
+    REQUIRE(EndsBefore(7.0, 20000));
+    REQUIRE_FALSE(EndsBefore(7.0, 7000));
+    REQUIRE_FALSE(EndsBefore(-1.0, 20000));
+}

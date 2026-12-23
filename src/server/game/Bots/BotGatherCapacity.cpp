@@ -162,7 +162,7 @@ namespace
 
     // ---- the entry rows (every party's) and the per-victim tally of the damage taken by source entry ----
 
-    struct IncomingRow { double Tank = 0.0; double Other = 0.0; double Spike = 0.0; double SpikeFights = 0.0; double Weight = 0.0; bool Learned = false; };
+    struct IncomingRow { double Tank = 0.0; double Other = 0.0; double Scatter = 1.0; double Spike = 0.0; double SpikeFights = 0.0; double Weight = 0.0; bool Learned = false; };
     std::mutex incomingLock;
     std::map<std::pair<uint32, uint32>, IncomingRow> incomingRows;   // (entry, key level)
     // The amount of the shields whose spell gives none, by spell: a share of the caster's maximum health (`bot_creature_shield`), moved by
@@ -245,6 +245,7 @@ namespace
         bool const measured = row.SpikeFights >= SPIKE_FIGHTS_MIN;
         target.Tank = row.Tank;
         target.Other = row.Other;
+        target.Scatter = row.Scatter;
         target.Spike = measured && row.Spike > 0.0 ? row.Spike : row.Other * SPIKE_RATE_SEC;
         return true;
     }
@@ -1251,7 +1252,7 @@ void BotGatherCapacity::LoadIncoming()
     {
         std::lock_guard<std::mutex> lock(incomingLock);
         incomingRows.clear();
-        if (QueryResult result = CharacterDatabase.Query("SELECT entry, key_level, source, tank_dps, other_dps, weight_s, other_spike, spike_fights FROM bot_gather_incoming"))
+        if (QueryResult result = CharacterDatabase.Query("SELECT entry, key_level, source, tank_dps, other_dps, weight_s, other_spike, spike_fights, other_scatter FROM bot_gather_incoming"))
         {
             do
             {
@@ -1265,6 +1266,7 @@ void BotGatherCapacity::LoadIncoming()
                 row.Weight = fields[5].GetDouble();
                 row.Spike = fields[6].GetDouble();
                 row.SpikeFights = fields[7].GetDouble();
+                row.Scatter = fields[8].GetDouble();
                 row.Learned = isLearned;
                 ++(isLearned ? learned : seeds);
             } while (result->NextRow());
@@ -1936,9 +1938,9 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
             }
             if (sBotConfig->Dungeon.GatherLearn)
                 CharacterDatabase.Execute(Trinity::StringFormat(
-                    "INSERT INTO bot_gather_incoming (entry, key_level, source, tank_dps, other_dps, other_spike, spike_fights, weight_s) VALUES ({}, {}, 'learned', {:.0f}, {:.0f}, {:.0f}, {:.0f}, {:.1f}) AS n "
+                    "INSERT INTO bot_gather_incoming (entry, key_level, source, tank_dps, other_dps, other_scatter, other_spike, spike_fights, weight_s) VALUES ({}, {}, 'learned', {:.0f}, {:.0f}, {:.2f}, {:.0f}, {:.0f}, {:.1f}) AS n "
                     "ON DUPLICATE KEY UPDATE source = n.source, tank_dps = n.tank_dps, other_dps = n.other_dps, other_spike = n.other_spike, spike_fights = n.spike_fights, weight_s = n.weight_s",
-                    entry, keyLevel, row.Tank, row.Other, row.Spike, row.SpikeFights, row.Weight).c_str());
+                    entry, keyLevel, row.Tank, row.Other, row.Scatter, row.Spike, row.SpikeFights, row.Weight).c_str());
             RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "incoming").UInt("entry", entry).UInt("key_level", keyLevel)
                 .Real("creature_s", e.CreatureSec).Real("enraged_s", e.EnragedSec).Real("tank_dps", tankRate).Real("other_dps", otherRate)
                 .Real("row_tank_dps", row.Tank).Real("row_other_dps", row.Other).Real("other_spike", e.Spike).Real("row_other_spike", row.Spike).Real("row_spike_fights", row.SpikeFights)

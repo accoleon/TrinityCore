@@ -16,6 +16,7 @@
  */
 
 #include "BotPrepOrders.h"
+#include "BotShelterPlan.h"
 #include "BotCarryOrders.h"
 #include "BotCarryRules.h"
 #include "BotCrossOrders.h"
@@ -432,6 +433,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     next.PatrolMeets = next.Yd <= maxYd && BotPatrolOrders::WalkMeets(tank, run, pack.front()->GetPositionX(), pack.front()->GetPositionY());
     if (!BotDungeonPrepRules::ComesBeside(next, maxYd))
     {
+        answer.Far = next.Yd > maxYd;
         refuse(pull.Number, next.Yd > maxYd ? "far" : packBoss && !next.BossHolds ? (*bossWhy ? bossWhy : "boss") : "patrol");
         return answer;
     }
@@ -451,7 +453,17 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     };
     char const* why = nullptr;
     bool partySpikes = false;
-    if (BotShelterOrders::WindMeets(tank, pack.front()))
+    // The creature whose death ends the hazard is killed with the puller there; dead before the hazard comes again, it meets nobody.
+    uint32 untilHazardMs = 0;
+    Creature const* const ender = BotShelterOrders::EnderAmong(tank, fighting, untilHazardMs);
+    double enderSec = -1.0;
+    if (ender)
+        if (auto const& samples = PartyOf(controller, run).Fighting; samples.contains(ender->GetGUID()))
+            if (Party::LeftoverSample const& sample = samples.at(ender->GetGUID()); sample.Samples >= LEFTOVER_SAMPLES && sample.Rate > 0.0)
+                enderSec = double(sample.Health) / sample.Rate;
+    if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S))
+        why = "ends_wind";
+    else if (!(ender && BotShelterPlan::EndsBefore(enderSec, untilHazardMs)) && BotShelterOrders::WindMeets(tank, pack.front()))
         why = "wind";
     else if (packBoss)
         answer.Boss = packBoss->GetGUID();
@@ -581,16 +593,26 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     }
 
     float const overlapYd = sBotConfig->Dungeon.OverlapPullYards;
-    if ((withinSec <= 0.0f && overlapYd <= 0.0f) || !run.PullRoute.KeyLevel || !run.Guided || run.Wipe || run.Ending || run.Entry || run.Recovery.Active
-        || run.Pack.empty() || run.Pull.PackClearedLogged || run.Chain.ChainGathering
-        || run.Pull.Walk != Run::PullState::WalkPlanState::None || !tank || !tank->IsAlive() || !group)
+    if (withinSec <= 0.0f && overlapYd <= 0.0f)
+        return;
+    BotDungeonPrepRules::AskView view;
+    view.Keystone = run.PullRoute.KeyLevel != 0;
+    view.Guided = bool(run.Guided);
+    view.Ends = run.Wipe || run.Ending;
+    view.Enters = bool(run.Entry);
+    view.Tank = tank && tank->IsAlive() && group;
+    view.Pack = !run.Pack.empty();
+    view.Cleared = run.Pull.PackClearedLogged;
+    view.Recovers = run.Recovery.Active;
+    view.Gathers = run.Chain.ChainGathering;
+    view.Walks = run.Pull.Walk != Run::PullState::WalkPlanState::None;
+    if (char const* const why = BotDungeonPrepRules::NotAsked(view); *why)
     {
         party.Fighting.clear();
         party.FightingMs = 0;
-        // A run that recovers from a death brings nothing to the fight it is in; anything else ends the last reason's time.
-        char const* const why = tank && run.Recovery.Active && !run.Pack.empty() && !run.Pull.PackClearedLogged && !run.Chain.ChainGathering ? "recovery" : "";
-        if (party.OverlapWhy != why && tank)
-            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", *why ? why : "not_asked").UInt("pull_n", run.Pulls).Emit();
+        // A row at each change of what keeps the question unasked, in a keystone run.
+        if (party.OverlapWhy != why && tank && view.Keystone)
+            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "not_asked").Str("why", why).UInt("pull_n", run.Pulls).Emit();
         party.OverlapWhy = why;
         return;
     }
@@ -660,11 +682,10 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     party.Fighting = std::move(samples);
     BesideAnswer answer;
     // A boss that turns on the party by a script starts while the last creatures die.
-    float const walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run, left.Creatures)) : withinSec;
+    float walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run, left.Creatures)) : withinSec;
     if (!BotDungeonPrepRules::LeavesLeftover(left, walkOnSec))
     {
-        if (overlapYd <= 0.0f || (party.OverlapRetryMs && getMSTimeDiff(party.OverlapRetryMs, now) < OVERLAP_RETRY_MS)
-            || (party.OverlapAskMs && getMSTimeDiff(party.OverlapAskMs, now) < OVERLAP_ASK_MS))
+        if (overlapYd <= 0.0f || (party.OverlapAskMs && getMSTimeDiff(party.OverlapAskMs, now) < OVERLAP_ASK_MS))
             return;
         // A row at each change of what keeps the next pull from the fight.
         auto const refused = [&](std::string why)
@@ -677,6 +698,11 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                 .Real("proj_survival_s", answer.SurvSec).Real("healer_mana_pct", left.HealerManaPct).Real("tank_hp_pct", left.TankPct)
                 .Real("lowest_hp_pct", left.LowestPct).UInt("off_tank", left.OffTank).UInt("not_fighting", left.NotFighting).Emit();
         };
+        if (party.OverlapRetryMs && getMSTimeDiff(party.OverlapRetryMs, now) < OVERLAP_RETRY_MS)
+        {
+            refused("retry");
+            return;
+        }
         if (bool const shelters = BotShelterOrders::PartySeeks(tank); shelters || BotCrossOrders::IsCrossing(tank))
         {
             refused(shelters ? "shelter" : "crossing");
@@ -693,10 +719,15 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
         answer = NextBeside(controller, tank, run, std::vector<Creature*>(fighting.begin(), fighting.end()), left);
         if (!answer.Pull)
         {
-            refused(answer.Why);
-            return;
+            // A pull too far to be brought to the fight is walked to while its last creatures die.
+            walkOnSec = BotDungeonPrepRules::FarWalkOnSec(walkOnSec, answer.Yd / OVERLAP_WALK_YD_S, left.Creatures);
+            if (!answer.Far || !BotDungeonPrepRules::LeavesLeftover(left, walkOnSec))
+            {
+                refused(answer.Why);
+                return;
+            }
         }
-        if (BotPullApproachOrders::JailerKeeps(tank, answer.Yd))
+        else if (BotPullApproachOrders::JailerKeeps(tank, answer.Yd))
         {
             refused("jailer");
             return;
