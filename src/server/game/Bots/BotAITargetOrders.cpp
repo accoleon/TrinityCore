@@ -922,7 +922,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         // (`BotTargetPlan::UnitKind::Carried`), with an encounter policy or without one.
         std::vector<Creature*> carried;
         Creature* carryBoss = nullptr;
-        if (BotInstanceController::Run const* const run = controller.FindRun(groupGuid); run && !run->Carry.Boss.IsEmpty())
+        if (BotInstanceController::Run const* const run = controller.FindRun(groupGuid))
         {
             auto const fightsParty = [&](Creature const* creature)
             {
@@ -931,13 +931,26 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         return true;
                 return false;
             };
-            Creature* const b = ObjectAccessor::GetCreature(*reader, run->Carry.Boss);
+            Creature* b = run->Carry.Boss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*reader, run->Carry.Boss);
+            // A boss pulled with nothing carried: the one the party fights.
+            if (run->Carry.Boss.IsEmpty())
+                for (Player* const member : members)
+                    for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+                        if (Creature* const c = combat->GetOther(member)->ToCreature(); !b && c && c->IsAlive() && c->IsDungeonBoss())
+                            b = c;
             if (b && b->IsAlive() && fightsParty(b))
             {
                 for (ObjectGuid const& guid : run->Carry.Carried)
                     if (Creature* const c = ObjectAccessor::GetCreature(*reader, guid); c && c->IsAlive()
                         && reader->IsValidAttackTarget(c) && fightsParty(c))
                         carried.push_back(c);
+                // A creature of the dungeon that joins the boss's fight uncalled and strikes the whole party again and again is one of them.
+                for (Player* const member : members)
+                    for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+                        if (Creature* const c = combat->GetOther(member)->ToCreature(); c && c != b && c->IsAlive() && c->GetSpawnId()
+                            && !c->IsDungeonBoss() && !c->IsControlledByPlayer() && HurtsWholeParty(c) && reader->IsValidAttackTarget(c)
+                            && std::find(carried.begin(), carried.end(), c) == carried.end())
+                            carried.push_back(c);
                 if (!carried.empty())
                     carryBoss = b;
             }
