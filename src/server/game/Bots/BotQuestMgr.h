@@ -1699,6 +1699,8 @@ private:
     static bool HuntsAwayFromPoint(Player const* bot, State const& state);
     /// The creature \a guid was spell-clicked in vain several times and is left alone for a while.
     static bool SpellClickIsSpent(State const& state, ObjectGuid const& guid);
+    /// A friendly creature that is only there to be spell-clicked takes no click from the bot (its conditions refuse it).
+    static bool SpellClickIsClosed(Player const* bot, Creature const* creature);
     /// The bot stands where \a creature can be spell-clicked: in interaction range, and right beside it for a click
     /// spell of melee range and after a click in vain.
     static bool InSpellClickReach(Player const* bot, State const& state, Creature const* creature);

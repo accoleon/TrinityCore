@@ -2504,7 +2504,10 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
 
     // A living target in reach: the rows act on it; every point may hold targets again.
     if (std::ranges::any_of(CreaturesOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE),
-        [&state](Creature const* creature) { return creature->IsAlive() && !SpellClickIsSpent(state, creature->GetGUID()); }))
+        [&](Creature const* creature)
+        {
+            return creature->IsAlive() && !SpellClickIsSpent(state, creature->GetGUID()) && !SpellClickIsClosed(bot, creature);
+        }))
     {
         std::fill(state.HuntEmpty.begin(), state.HuntEmpty.end(), false);
         state.HuntAllEmptyLogged = false;
@@ -2641,6 +2644,17 @@ bool BotQuestMgr::SpellClickIsSpent(State const& state, ObjectGuid const& guid)
     constexpr uint32 SPELL_CLICK_REST_MS = 60000;
     return state.SpellClickVain >= SPELL_CLICK_VAIN_TRIES && state.SpellClickGuid == guid
         && getMSTimeDiff(state.SpellClickMs, getMSTime()) < SPELL_CLICK_REST_MS;
+}
+
+bool BotQuestMgr::SpellClickIsClosed(Player const* bot, Creature const* creature)
+{
+    if (!creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || creature->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP) || bot->IsValidAttackTarget(creature))
+        return false;
+    for (auto const& [entry, click] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+        if (click.IsFitToRequirements(bot, creature)
+            && sConditionMgr->IsObjectMeetingSpellClickConditions(creature->GetEntry(), click.spellId, bot, creature))
+            return false;
+    return true;
 }
 
 bool BotQuestMgr::InSpellClickReach(Player const* bot, State const& state, Creature const* creature)

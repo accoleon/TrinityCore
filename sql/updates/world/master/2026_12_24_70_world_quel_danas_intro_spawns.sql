@@ -23,3 +23,20 @@ UPDATE `creature` SET `position_x` = 10999.0, `position_y` = -4171.5, `position_
 
 -- The rescued civilians come back as fast as their spawns say, not on the 300 s their despawn forced.
 UPDATE `smart_scripts` SET `action_param2` = 60 WHERE `entryorguid` IN (240074, 240152, 240156, 240543) AND `source_type` = 0 AND `action_type` = 41 AND `action_param2` = 300;
+
+-- Civilians beside Gloomstress, where the rescue goes on.
+DELETE FROM `creature` WHERE `guid` BETWEEN 99400900 AND 99400902;
+INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `spawnDifficulties`, `PhaseId`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
+(99400900, 240068, 2858, 16182, '0', 26778, 10925.0, -4240.5, 19.22, 0.8, 60),
+(99400901, 240068, 2858, 16182, '0', 26778, 10916.0, -4235.0, 19.09, 0.8, 60),
+(99400902, 240068, 2858, 16182, '0', 26778, 10928.0, -4250.0, 20.06, 0.8, 60);
+
+-- A Quel'Danas Sentinel is activated once: its click is closed to a player who has its own objective of Severing the Void (91274).
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceEntry` = 1224587 AND `ConditionTypeOrReference` = 48
+    AND `SourceGroup` IN (246227, 246239, 246245, 246251, 246255);
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+(18, 246227, 1224587, 0, 0, 48, 0, 462345, 0, 0, 0, 0, 0, '', 'Quel''Danas Sentinel - not activated yet by the player'),
+(18, 246239, 1224587, 0, 0, 48, 0, 462350, 0, 0, 0, 0, 0, '', 'Quel''Danas Sentinel - not activated yet by the player'),
+(18, 246245, 1224587, 0, 0, 48, 0, 462351, 0, 0, 0, 0, 0, '', 'Quel''Danas Sentinel - not activated yet by the player'),
+(18, 246251, 1224587, 0, 0, 48, 0, 462354, 0, 0, 0, 0, 0, '', 'Quel''Danas Sentinel - not activated yet by the player'),
+(18, 246255, 1224587, 0, 0, 48, 0, 462355, 0, 0, 0, 0, 0, '', 'Quel''Danas Sentinel - not activated yet by the player');
