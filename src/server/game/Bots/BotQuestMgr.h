@@ -934,7 +934,7 @@ private:
         // points, so a creature that wandered still marks the spawn it came from.
         uint32 HuntSpawnStep = UINT32_MAX;      // state.Step the list belongs to
         uint32 HuntSpawnItemId = 0;             // the item objective it belongs to
-        struct HuntSpawnPoint { float X, Y, Z; };
+        struct HuntSpawnPoint { float X, Y, Z; uint32 Ms; };     // Ms: when it was found empty
         std::vector<HuntSpawnPoint> HuntEmptiedSpawns;
         uint32 HuntMountMs = 0;     // the last mount tried on the way to a spawn (RideToTarget)
         // The object spawn the hunt is on the way to, the nearest it came to it and when (HuntSpawnUnreached).

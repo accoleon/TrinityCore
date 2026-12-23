@@ -3881,6 +3881,7 @@ void BotQuestMgr::RideToTarget(Player* bot, State& state, float x, float y, floa
     // A step taken now would break the mount's cast.
     if (bot->HasUnitState(UNIT_STATE_CASTING))
         return;
+    BeginTravelPhase(state, now);   // the way between far spawns is no time spent at the objective
     WalkToTarget(bot, state, x, y, z);
 }
 
@@ -4216,7 +4217,7 @@ void BotQuestMgr::RememberEmptiedHuntSpawnPoint(State& state, float x, float y, 
     if (IsEmptiedHuntSpawn(state, x, y, z))
         return;
 
-    state.HuntEmptiedSpawns.push_back({ x, y, z });
+    state.HuntEmptiedSpawns.push_back({ x, y, z, getMSTime() });
 }
 
 void BotQuestMgr::RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 entry, float x, float y, float z)
@@ -4234,7 +4235,7 @@ void BotQuestMgr::RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 ent
 
 bool BotQuestMgr::HuntSpawnUnreached(Player* bot, State& state, float x, float y, float z)
 {
-    constexpr uint32 NO_PROGRESS_MS = 10000;
+    constexpr uint32 NO_PROGRESS_MS = 30000;    // a detour leads away for a while; the walk's own stall handling comes later
     constexpr float PROGRESS_YD = 1.0f;
     uint32 const now = getMSTime();
     float const distance = bot->GetExactDist(x, y, z);
@@ -4242,7 +4243,7 @@ bool BotQuestMgr::HuntSpawnUnreached(Player* bot, State& state, float x, float y
     if (std::fabs(goal.X - x) >= 1.0f || std::fabs(goal.Y - y) >= 1.0f || std::fabs(goal.Z - z) >= 2.0f || !state.HuntGoalBestMs
         || distance < state.HuntGoalBest - PROGRESS_YD || bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING))
     {
-        goal = { x, y, z };
+        goal = { x, y, z, 0 };
         state.HuntGoalBest = distance;
         state.HuntGoalBestMs = now ? now : 1;
         return false;
@@ -4257,6 +4258,9 @@ bool BotQuestMgr::NextObjectSourceSpawn(Player* bot, State& state, std::vector<u
 {
     // The objects this near are loaded and were searched already: a spawn point here stands empty.
     constexpr float SEARCHED_RANGE = 100.0f;
+    // One found empty this long ago has likely respawned.
+    constexpr uint32 RESPAWN_MS = 5 * MINUTE * IN_MILLISECONDS;
+    std::erase_if(state.HuntEmptiedSpawns, [now = getMSTime()](State::HuntSpawnPoint const& spawn) { return getMSTimeDiff(spawn.Ms, now) >= RESPAWN_MS; });
     bool found = false;
     float nearest = 0.0f;
     for (uint32 const entry : entries)
