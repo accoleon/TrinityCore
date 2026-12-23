@@ -526,6 +526,11 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             _carriedMoving = false;
             return false;
         }
+        if (FightsOnWithCarried(carried))
+        {
+            _carriedMoving = false;
+            return false;
+        }
         return MoveToCarriedSpot();
     }
 
@@ -960,14 +965,26 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             .Real("min_from_yd", query.HasMinFrom ? std::hypot(x - query.MinFromX, y - query.MinFromY) : -1.0f).Emit();
     }
 
-    // A melee damage dealer that strikes its target fights on until the walk is due, when the area lands only as the aura ends (the row
-    // names the creature it leaves) and nothing takes the aura off before: the others keep clear of the spot it has announced.
+    if (!query.HasMinFrom && FightsOnWithCarried(carried))
+    {
+        _carriedMoving = false;
+        return false;
+    }
+
+    return MoveToCarriedSpot();
+}
+
+bool BotAI::FightsOnWithCarried(BotHazard::CarriedArea const& carried)
+{
+    // Only when the area lands as the aura ends (the row names the creature it leaves) and nothing takes the aura off before: the others
+    // keep clear of the spot it has announced.
     float const travel = std::hypot(_carriedX - me->GetPositionX(), _carriedY - me->GetPositionY());
-    Unit const* const victim = me->GetVictim();
     // Each step of the walk leaves more time than it needs: once due it goes on, or the bearer turns back to its target after every step.
-    if (!BotHazard::CarriedMayWait(travel, speed, carried.RemainingMs))
+    if (!BotHazard::CarriedMayWait(travel, me->GetSpeed(MOVE_RUN), carried.RemainingMs))
         _carriedDue = true;
-    bool const waits = !_carriedDue && !atEnd && !carried.Row->DropEdge && gatherReach && !query.HasMinFrom && posture == CombatPosture::Melee
+    Unit const* const victim = me->GetVictim();
+    bool const waits = !_carriedDue && carried.Row->Centre != BotHazard::SpellAreaCentre::PlayersAtEnd && !carried.Row->DropEdge
+        && carried.Row->GatherEntry && BotHazard::GetCreatureReach(carried.Row->GatherEntry) && ResolveCombatPosture(me) == CombatPosture::Melee
         && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) && victim && me->IsWithinMeleeRange(victim);
     if (waits != _carriedWaits)
     {
@@ -975,13 +992,31 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", waits ? "carried_hold" : "carried_leave").UInt("spell_id", carried.Row->TriggerSpellId)
             .Real("travel_yd", travel).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0))).Emit();
     }
-    if (waits)
-    {
-        _carriedMoving = false;
-        return false;
-    }
+    return waits;
+}
 
-    return MoveToCarriedSpot();
+namespace
+{
+    /// A ground hazard at (x, y) for \a bot that is not a boss's own area, one of \a gatherEntry's creatures or a member's carried area.
+    bool DropSpotInHazard(Player* bot, uint32 gatherEntry, float x, float y)
+    {
+        std::vector<BotHazard::Hazard> hazards = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
+        std::erase_if(hazards, [gatherEntry](BotHazard::Hazard const& hazard)
+        {
+            return hazard.ReachEntry == gatherEntry || !hazard.Source || hazard.Source->IsPlayer()
+                || (hazard.Source->IsCreature() && hazard.Source->GetEntry() == gatherEntry);
+        });
+        return EncounterSpotInHazard(bot, hazards, BotEncounter::ActivePolicy(bot), x, y);
+    }
+}
+
+bool BotAI::DropSpotUsable(Player* bot, Player const* anchor, uint32 gatherEntry, float x, float y)
+{
+    if (!bot || !bot->IsInWorld() || DropSpotInHazard(bot, gatherEntry, x, y))
+        return false;
+    VictimHold const noHold;
+    float z = 0.0f;
+    return EscapeSpotUsable(bot, noHold, x, y, z) && (!anchor || anchor->IsWithinLOS(x, y, z + 2.0f));
 }
 
 bool BotAI::MoveToCarriedSpot()
@@ -1057,6 +1092,7 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
 {
     // An area the controller has not ordered this long after the aura landed is taken away by the bearer's own choice.
     constexpr int32 CARRIED_ORDER_WAIT_MS = 1000;
+    constexpr int32 DROP_ORDER_WAIT_MS = 500;
 
     Group const* const group = me->GetGroup();
     if (!group)
@@ -1064,6 +1100,7 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
     if (!BotPositionOrders::PlansCarriedRow(*carried.Row, policy))
         return {};
+    bool const together = BotPositionOrders::PlacesTogether(*carried.Row, policy);
     Optional<BotOrder::Order> mine;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(me);
@@ -1078,12 +1115,14 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
     if (!mine)
     {
         Aura const* const aura = me->GetAura(carried.Row->TriggerSpellId);
-        if (aura && aura->GetMaxDuration() - aura->GetDuration() > CARRIED_ORDER_WAIT_MS)
+        if (aura && aura->GetMaxDuration() - aura->GetDuration() > (together ? DROP_ORDER_WAIT_MS : CARRIED_ORDER_WAIT_MS))
             return {};
         return false;
     }
+    // Drops placed together are ordered once: a bearer whose order failed chooses for itself.
+    Optional<bool> const failed = together ? Optional<bool>() : Optional<bool>(false);
     if (!BotOrder::IsOpen(mine->State))
-        return false;
+        return failed;
 
     // The executor's check while the order is unfired: held in place, or the spot out of the run's reach before the area
     // lands. A stack's bearer holds its own place.
@@ -1100,6 +1139,8 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
             refusal = BotOrder::Reason::Stunned;
         else if (spotYd > mine->Position.ToleranceYd + me->GetSpeed(MOVE_RUN) * runSeconds)
             refusal = BotOrder::Reason::Range;
+        else if (together && DropSpotInHazard(me, carried.Row->GatherEntry, mine->Position.X, mine->Position.Y))
+            refusal = BotOrder::Reason::Hazard;
     }
     {
         BotControllerRef const controller = BotControllerRef::OfObject(me);
@@ -1113,7 +1154,7 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
         BotOrder::EmitChanges(board, me->GetMap());
     }
     if (refusal != BotOrder::Reason::None)
-        return false;
+        return failed;
 
     _carriedHasSpot = true;
     _carriedX = mine->Position.X;
@@ -1124,7 +1165,7 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried").UInt("spell_id", carried.Row->TriggerSpellId)
             .Str("spell", BotHazard::GetSpellName(carried.Row->TriggerSpellId)).UInt("area_spell_id", carried.Row->AreaSpellId)
             .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0)))
-            .Str("chosen", mine->Kind == BotOrder::OrderKind::Stack ? "order_stack" : "order_spread").Real("spot_x", _carriedX)
+            .Str("chosen", mine->Kind == BotOrder::OrderKind::Stack ? "order_stack" : together ? "order_drop" : "order_spread").Real("spot_x", _carriedX)
             .Real("spot_y", _carriedY).Real("travel_yd", spotYd).Real("nearest_member_yd", mine->Position.ClearYd)
             .UInt("order_id", mine->Id).UInt("attempt", mine->Attempt).Emit();
     }

@@ -20,6 +20,7 @@
 
 #include "BotCooldownPlanner.h"
 #include "BotAfterTankOrders.h"
+#include "BotDropPlan.h"
 #include "BotDungeonMgr.h"
 #include "BotGatherCapacity.h"
 #include "BotDispelPlanner.h"
@@ -357,6 +358,10 @@ struct BotPositionBoard
     std::map<ObjectGuid, std::vector<std::pair<float, float>>> DropEdges;   // bot-state: owner BotPositionBoard
     /// The areatrigger spell a drop_edge aura's expiry leaves, by aura spell (learned from the first drop).
     std::map<uint32, uint32> DropSpells;
+    /// The floor of the encounter arena whose drops are placed together, read once, and the arena it was read for.
+    BotDropPlan::Floor Floor;
+    float FloorX = 0.0f;
+    float FloorY = 0.0f;
 };
 
 /// The target coordination of one instance: the lane's state (`BotTargetPlan`). Written by `BotAI` (`PlanTargetOrders`,

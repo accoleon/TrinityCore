@@ -545,3 +545,51 @@ TEST_CASE("Spread planner: drop_edge", "[botspread]")
         REQUIRE(std::hypot(orders[0]->Position.X, orders[0]->Position.Y) <= f.Config.SpreadMaxCentreYd + 0.01f);
     }
 }
+
+TEST_CASE("Spread planner: drops placed together take the place given to them, once", "[botposition]")
+{
+    using namespace BotPositionPlan;
+    ObjectGuid const party = ObjectGuid::Create<HighGuid::Party>(9);
+    ObjectGuid const bearer = ObjectGuid::Create<HighGuid::Player>(91);
+    ObjectGuid const cast = ObjectGuid::Create<HighGuid::Player>(92);
+    Snapshot snapshot;
+    snapshot.NowMs = 10000;
+    snapshot.Parties = { party };
+    Member member;
+    member.Guid = bearer;
+    member.Party = party;
+    snapshot.Members = { member };
+    SpreadNeed need;
+    need.Party = party;
+    need.Bearer = bearer;
+    need.CastId = cast;
+    need.AreaYd = 6.5f;
+    need.RemainingMs = 3900;
+    need.Together = true;
+    BotOrder::Board board;
+    State state;
+    Lane lane(board, state);
+    Config const config;
+    UsableFn const usable = [](ObjectGuid, float, float) { return true; };
+
+    // Without a place there is no order: the bearer chooses.
+    snapshot.Spreads = { need };
+    CHECK(PlanSpreads(snapshot, lane, config, usable).empty());
+
+    need.HasPlace = true;
+    need.PlaceX = 12.0f;
+    need.PlaceY = -5.0f;
+    snapshot.Spreads = { need };
+    std::vector<Order> orders = PlanSpreads(snapshot, lane, config, usable);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Position.X == 12.0f);
+    CHECK(orders[0].Position.Y == -5.0f);
+    CHECK(orders[0].Position.ToleranceYd == config.DropToleranceYd);
+    lane.Commit(snapshot, std::move(orders));
+
+    // A refused one is not given again.
+    Order const* const given = lane.AreaOrderOf(bearer, bearer, cast);
+    REQUIRE(given);
+    board.Ack(given->Id, Reason::Hazard, snapshot.NowMs + 50);
+    CHECK(PlanSpreads(snapshot, lane, config, usable).empty());
+}

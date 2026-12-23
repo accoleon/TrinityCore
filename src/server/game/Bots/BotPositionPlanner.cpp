@@ -792,6 +792,8 @@ namespace BotPositionPlan
                     taken.emplace_back(last->Position.X, last->Position.Y);
                     continue;
                 }
+                if (need->Together && (last || !need->HasPlace))
+                    continue;
                 if (last)
                 {
                     // A refusal for the walk or an unanswered order is given again; a stunned one once the bearer moves.
@@ -824,14 +826,23 @@ namespace BotPositionPlan
                 for (Order const& order : lane.Spreads())
                     if (order.Bot == member.Guid && order.Position.CastId == need->CastId && IsFailed(order.State))
                         avoid.emplace_back(order.Position.X, order.Position.Y);
-                Spot const spot = ChooseSpreadSpot(*need, member, stay, taken, avoid, config, usable);
+                Spot spot;
+                if (need->Together)
+                {
+                    spot = { need->PlaceX, need->PlaceY, std::hypot(need->PlaceX - member.X, need->PlaceY - member.Y), 0.0f, false, true };
+                    spot.ClearYd = need->AreaYd;
+                    for (Member const& other : stay)
+                        spot.ClearYd = std::min(spot.ClearYd, std::hypot(spot.X - other.X, spot.Y - other.Y) - need->AreaYd);
+                }
+                else
+                    spot = ChooseSpreadSpot(*need, member, stay, taken, avoid, config, usable);
                 if (!spot.Found)
                     continue;
                 taken.emplace_back(spot.X, spot.Y);
                 Order order = base(*need, member, OrderKind::Spread);
                 order.Position.X = spot.X;
                 order.Position.Y = spot.Y;
-                order.Position.ToleranceYd = config.SpreadToleranceYd;
+                order.Position.ToleranceYd = need->Together ? config.DropToleranceYd : config.SpreadToleranceYd;
                 order.Position.TravelYd = spot.TravelYd;
                 order.Position.ClearYd = spot.ClearYd;
                 order.Position.Slot = slot++;

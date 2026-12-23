@@ -1,0 +1,17 @@
+per key: episodes 483, with a walk 433
+Q1 tank escapes 60 a key; melee moved within 1 s: other side of the pack 11.2, same side 52.8; lost swing s / M damage a key: other side 11.1 / 4.19, same side -5.3 / 6.64
+   pack centre moved in a tank escape + 2 s: med 2.5 yd, over 3 yd 43 % (176 with a reading); of these a melee had to move after it 5.8 a key
+Q2 picks 510 a key; spot covered within 3 s by a hazard aimed at another member 17.0 a key: [('Rotten Ground', 135), ('Shattering Frostspike', 1)]; damage it did 0.00 M a key
+Q3 repeats within 3 s 233 a key (46 % of the picks)
+   same hazard, spot no longer clear    130.9 a key, swing s 30.8, damage 11.72 M [('Rotten Ground', 479), ('Raging Squall', 193), ('Poison Spear Volley', 136), ('Snowdrift', 85), ('Pulverize', 49), ('Frozen Tempest', 38)]
+   new area of the same spell            67.0 a key, swing s 3.0, damage 4.92 M [('Rotten Ground', 405), ('Poison Spear Volley', 93), ('Raging Squall', 38)]
+   walk replaced by another movement     18.4 a key, swing s 1.3, damage 2.77 M [('Rotten Ground', 73), ('Snowdrift', 29), ('Raging Squall', 25), ('Echo of Nalorakk', 5), ('Earthquake', 4), ('Poison Spear Volley', 3)]
+   new hazard, other spell               10.8 a key, swing s 1.5, damage 0.69 M [('Snowdrift', 30), ('Raging Squall', 19), ('Rimeshatter', 16), ('Echo of Nalorakk', 10), ('Pulverize', 5), ('Frozen Tempest', 3)]
+   spot blocked                           6.2 a key, swing s 0.9, damage 0.74 M [('Pulverize', 26), ('Rotten Ground', 14), ('Poison Spear Volley', 6), ('Curious Yearling', 2), ('Raging Squall', 1), ('Snowdrift', 1)]
+   escape_again 176 a key, the movement in its place: [('unknown', 1189), ('hazard', 197), ('chase', 19), ('carried_area', 4), ('same place, new path', 2)]
+Q4 late 84.5 a key: [('Rotten Ground', 666), ('Echoing Maul', 6), ('Shattering Frostspike', 2), ('Forceful Slam', 1), ('Bonespike Slam', 1)]
+   others than Rotten Ground: [('arms', 'Echoing Maul', 10, 20.5, 2, 0), ('arms', 'Shattering Frostspike', 990, 5.7, 3.8, 0), ('arms', 'Echoing Maul', 20, 3.0, 2, 592917), ('ele', 'Shattering Frostspike', 990, 4.4, 3.4, 0), ('healer', 'Echoing Maul', 11, 18.8, 2, 700355), ('healer', 'Echoing Maul', 18, 15.8, 2, 625872), ('healer', 'Echoing Maul', 20, 3, 2, 0), ('ele', 'Echoing Maul', 20, 2.0, 2, 617752), ('ele', 'Forceful Slam', 1836, 10.0, 9.4, 0), ('ele', 'Bonespike Slam', 652, 5.0, 1.3, 0)]
+   Rotten Ground: 0.2 a key hit by the first tick; short by med 2.9 yd; an exit under the budget existed for the nearest edge (radius + 1.5 + 0.3 - yards from its middle) in 27 %
+Q5 healer over 40 yd from a member as an escape ends: 11.2 a key (1.6 % of 5778), in a fight at any second 3.6 %; sight to the healer lost 41 a key, 14 of them in or within 2 s of an escape of either
+   deaths 7.5 a key, of a member within 4 s after its escape or the healer's: 0.9
+Q6 casts given up for an escape a key: {'ele no time left': 2.1, 'ele could finish': 0.9, 'ele no end known': 4.0, 'healer no time left': 1.1, 'healer no end known': 1.0, 'healer could finish': 0.2}

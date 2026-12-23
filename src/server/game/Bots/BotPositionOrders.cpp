@@ -17,13 +17,16 @@
 
 #include "BotPositionOrders.h"
 #include "BotAI.h"
+#include "BotDropPlan.h"
 #include "BotEncounter.h"
+#include "BotEncounterCover.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPositionPlanner.h"
+#include "BotRotationMgr.h"
 #include "AreaTrigger.h"
 #include "Creature.h"
 #include "Group.h"
@@ -245,6 +248,172 @@ namespace
                 ++it;
         }
     }
+
+    /// The arena's floor in cells: what is reached from (\a fromX, \a fromY) without a step higher than the floor's climb.
+    void ReadFloor(Player const* anchor, BotEncounter::ArenaRule const& arena, float fromX, float fromY, float fromZ, BotDropPlan::Floor& floor)
+    {
+        floor = BotDropPlan::Floor();
+        floor.Side = 2 * int32(std::ceil(arena.Radius / floor.StepYd)) + 1;
+        floor.X0 = arena.X - floor.StepYd * float(floor.Side / 2);
+        floor.Y0 = arena.Y - floor.StepYd * float(floor.Side / 2);
+        floor.Cells.assign(std::size_t(floor.Side * floor.Side), 0);
+        int32 const startI = int32(std::lround((fromX - floor.X0) / floor.StepYd));
+        int32 const startJ = int32(std::lround((fromY - floor.Y0) / floor.StepYd));
+        if (startI < 0 || startJ < 0 || startI >= floor.Side || startJ >= floor.Side)
+            return;
+        std::vector<float> height(floor.Cells.size(), INVALID_HEIGHT);
+        std::vector<std::pair<int32, int32>> open{ { startI, startJ } };
+        height[std::size_t(startJ * floor.Side + startI)] = fromZ;
+        floor.Cells[std::size_t(startJ * floor.Side + startI)] = 1;
+        while (!open.empty())
+        {
+            auto const [i, j] = open.back();
+            open.pop_back();
+            float const z = height[std::size_t(j * floor.Side + i)];
+            for (auto const& [di, dj] : { std::pair<int32, int32>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+            {
+                int32 const ni = i + di;
+                int32 const nj = j + dj;
+                if (ni < 0 || nj < 0 || ni >= floor.Side || nj >= floor.Side || floor.At(ni, nj))
+                    continue;
+                BotDropPlan::Point const at = floor.CentreOf(ni, nj);
+                if (std::hypot(at.X - arena.X, at.Y - arena.Y) > arena.Radius)
+                    continue;
+                float const h = anchor->GetMap()->GetHeight(anchor->GetPhaseShift(), at.X, at.Y, z + EDGE_CLIMB_YD + 1.0f, true, 10.0f);
+                if (h <= INVALID_HEIGHT || std::abs(h - z) > EDGE_CLIMB_YD)
+                    continue;
+                height[std::size_t(nj * floor.Side + ni)] = h;
+                floor.Cells[std::size_t(nj * floor.Side + ni)] = 1;
+                open.emplace_back(ni, nj);
+            }
+        }
+    }
+
+    /// The spots of the drops of \a snapshot from \a from on that are placed together and have no order yet (`BotDropPlan`).
+    void PlaceDrops(BotInstanceController& controller, BotPositionPlan::Lane const& lane, BotEncounter::Policy const& policy, Creature const* boss,
+        std::vector<Player*> const& members, BotPositionPlan::Snapshot& snapshot, std::size_t from)
+    {
+        // A drop no spot is found for is planned again until this long after the aura landed; then its bearer chooses.
+        constexpr int32 DROP_PLAN_MS = 400;
+        constexpr int32 DROP_REACTION_MS = 600;         // the order, the path and the turns
+        constexpr float DROP_HEAL_MARGIN_YD = 3.0f;     // inside the healer's reach by this much
+        constexpr float DROP_BOSS_STAND_YD = 6.0f;      // from a tank at the guide's spot to its boss
+        constexpr float DROP_KEEP_WEIGHT = 2.0f;
+        constexpr float DROP_LANE_YD = 24.0f;           // past its tank the cover's leap and the throw end about this far from the boss
+        constexpr float DROP_LANE_HALF_YD = 7.0f;
+
+        std::vector<BotPositionPlan::SpreadNeed*> todo;
+        for (std::size_t i = from; i < snapshot.Spreads.size(); ++i)
+            if (BotPositionPlan::SpreadNeed& need = snapshot.Spreads[i]; need.Together && need.ElapsedMs <= DROP_PLAN_MS
+                && sBotMgr->IsBotLoggedIn(need.Bearer) && !lane.AreaOrderOf(need.Bearer, need.Bearer, need.CastId))
+                todo.push_back(&need);
+        if (todo.empty() || !boss)
+            return;
+        BotHazard::CarriedArea carried;
+        Player* healer = nullptr;
+        Player* tank = nullptr;
+        for (Player* const member : members)
+            if (member->IsAlive())
+            {
+                if (!healer && sBotRotationMgr->IsPartyHealer(member))
+                    healer = member;
+                if (!tank && sBotLfgMgr->IsPartyTank(member))
+                    tank = member;
+            }
+
+        uint32 const startMs = getMSTime();
+        BotPositionBoard& board = controller.PositionBoard();
+        if (board.Floor.Cells.empty() || board.FloorX != policy.Arena.X || board.FloorY != policy.Arena.Y)
+        {
+            ReadFloor(tank ? tank : members.front(), policy.Arena, boss->GetPositionX(), boss->GetPositionY(), boss->GetPositionZ(), board.Floor);
+            board.FloorX = policy.Arena.X;
+            board.FloorY = policy.Arena.Y;
+        }
+
+        BotDropPlan::Need need;
+        std::vector<Player*> bearers;
+        std::vector<Player*> anchors;
+        std::vector<ObjectGuid> placed;
+        uint32 gatherEntry = 0;
+        for (BotPositionPlan::SpreadNeed const* const spread : todo)
+        {
+            auto const found = std::find_if(members.begin(), members.end(), [spread](Player const* member) { return member->GetGUID() == spread->Bearer; });
+            if (found == members.end() || !BotHazard::GetCarriedArea(*found, carried))
+                return;
+            Player* const bearer = *found;
+            gatherEntry = carried.Row->GatherEntry;
+            need.AreaYd = std::max(need.AreaYd, spread->AreaYd + DEFAULT_PLAYER_COMBAT_REACH);
+            BotDropPlan::Bearer of;
+            of.At = { bearer->GetPositionX(), bearer->GetPositionY() };
+            of.ReachYd = bearer->GetSpeed(MOVE_RUN) * float(std::max(spread->RemainingMs - DROP_REACTION_MS, 0)) / 1000.0f;
+            Player* const other = bearer == healer ? tank : healer;
+            if (other && other != bearer)
+            {
+                of.HasAnchor = true;
+                of.Anchor = { other->GetPositionX(), other->GetPositionY() };
+                of.AnchorYd = std::max(sBotRotationMgr->HealRange(healer) - DROP_HEAL_MARGIN_YD, 5.0f);
+            }
+            bearers.push_back(bearer);
+            anchors.push_back(of.HasAnchor ? other : nullptr);
+            placed.push_back(bearer->GetGUID());
+            need.Bearers.push_back(std::move(of));
+        }
+        for (std::size_t i = from; i < snapshot.Spreads.size(); ++i)
+            if (BotPositionPlan::SpreadNeed const& spread = snapshot.Spreads[i]; spread.Together)
+                if (BotOrder::Order const* const order = lane.AreaOrderOf(spread.Bearer, spread.Bearer, spread.CastId); order && BotOrder::IsOpen(order->State))
+                {
+                    need.Members.push_back({ order->Position.X, order->Position.Y });
+                    placed.push_back(spread.Bearer);
+                }
+        for (Player const* const member : members)
+            if (member->IsAlive() && std::find(placed.begin(), placed.end(), member->GetGUID()) == placed.end())
+                need.Members.push_back({ member->GetPositionX(), member->GetPositionY() });
+        BotHazard::CreatureReachRow const* const reach = BotHazard::GetCreatureReach(gatherEntry);
+        std::list<Creature*> standing;
+        boss->GetCreatureListWithEntryInGrid(standing, gatherEntry, BOT_POSITION_SEARCH_YD);
+        for (Creature const* const creature : standing)
+            if (creature->IsAlive())
+            {
+                need.TouchYd = std::max(need.TouchYd, reach->CentreYd(creature, bearers.front()));
+                need.Standing.push_back({ creature->GetPositionX(), creature->GetPositionY() });
+            }
+
+        // The ground the fight needs: the melee ring round the boss where it stands and where the guide has it held, and with a cover the
+        // way out behind its tank there.
+        float const ringYd = bearers.front()->GetMeleeRange(boss);
+        BotDropPlan::Point const at = { boss->GetPositionX(), boss->GetPositionY() };
+        need.Keep.push_back({ at, ringYd, DROP_KEEP_WEIGHT });
+        if (tank)
+        {
+            BotAI const* const tankAI = dynamic_cast<BotAI const*>(tank->GetAI());
+            BotEncounter::CoverStand const* const stand = tankAI ? tankAI->CoverStandOf(boss->GetGUID()) : nullptr;
+            float const side = stand ? stand->Bearing : BotEncounter::CoverSide(at.X, at.Y, policy.Arena.X, policy.Arena.Y, tank->GetPositionX(),
+                tank->GetPositionY(), BotEncounter::CoverWalk(policy.TankAts, boss->GetEntry()));
+            BotDropPlan::Point next = at;
+            if (stand)
+                next = { stand->BossX, stand->BossY };
+            else if (BotTankAt::Rule const* const spot = BotTankAt::Pick(policy.TankAts, boss->GetEntry(), boss->GetHealthPct(), {}))
+                std::tie(next.X, next.Y) = BotEncounter::CoverPlace(spot->X, spot->Y, side, DROP_BOSS_STAND_YD);
+            need.Keep.push_back({ next, ringYd, DROP_KEEP_WEIGHT });
+            if (!policy.Covers.empty())
+                need.Lanes.push_back({ next, side, DROP_LANE_YD, DROP_LANE_HALF_YD });
+        }
+
+        std::vector<BotDropPlan::Spot> const spots = BotDropPlan::PlanUsable(board.Floor, need, BotDropPlan::Config(),
+            [&](std::size_t b, BotDropPlan::Point spot) { return BotAI::DropSpotUsable(bearers[b], anchors[b], gatherEntry, spot.X, spot.Y); });
+        uint32 found = 0;
+        for (std::size_t b = 0; b < spots.size(); ++b)
+            if (spots[b].Found)
+            {
+                ++found;
+                todo[b]->HasPlace = true;
+                todo[b]->PlaceX = spots[b].At.X;
+                todo[b]->PlaceY = spots[b].At.Y;
+            }
+        TC_LOG_INFO("bots", "Bot drops: {} of {} bearers of {} placed together, {} standing, {:.0f}% of the floor free, boss ({:.1f}, {:.1f}), in {} ms",
+            found, spots.size(), todo.front()->Spell, need.Standing.size(), 100.0f * BotDropPlan::FreeShare(board.Floor, need.Standing, need.AreaYd),
+            at.X, at.Y, getMSTimeDiff(startMs, getMSTime()));
+    }
 }
 
 namespace BotPositionOrders
@@ -256,7 +425,12 @@ namespace BotPositionOrders
 
     bool PlansCarriedRow(BotHazard::SpellAreaRow const& row, BotEncounter::Policy const* policy)
     {
-        return policy && !row.GatherEntry && policy->Carried.Aura != row.TriggerSpellId;
+        return policy && policy->Carried.Aura != row.TriggerSpellId && (!row.GatherEntry || PlacesTogether(row, policy));
+    }
+
+    bool PlacesTogether(BotHazard::SpellAreaRow const& row, BotEncounter::Policy const* policy)
+    {
+        return policy && policy->Arena.Radius > 0.0f && row.GatherEntry && !row.DropEdge && BotHazard::GetCreatureReach(row.GatherEntry);
     }
 
     bool SharedArea(uint32 areaSpellId)
@@ -399,8 +573,14 @@ namespace BotPositionOrders
                         need.Drops = LiveDrops(board, aura->GetCaster(), need.Spell);
                     }
                 }
+                if (PlacesTogether(*carried.Row, policy))
+                {
+                    need.Together = true;
+                    need.ElapsedMs = aura ? aura->GetMaxDuration() - aura->GetDuration() : 0;
+                }
                 snapshot.Spreads.push_back(need);
             }
+            PlaceDrops(controller, lane, *policy, boss, members, snapshot, spreadsBefore);
             if (!hasStand && policy->WalkOuts.empty() && !policy->StandPair.BossA && snapshot.Spreads.size() == spreadsBefore)
                 continue;
             snapshot.Parties.push_back(groupGuid);

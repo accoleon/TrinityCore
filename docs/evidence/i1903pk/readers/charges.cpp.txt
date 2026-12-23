@@ -1,0 +1,59 @@
+// One Fury of the War God through the real BotChargePlan::PlanCharges, the members walking its orders. stdin per Fury: "Z key x y reach",
+// "m first speed health loss x y" ..., "r x y" in charge order, "." ; the first Echo runs 4 s in, one a second, 14 yd/s.
+#include "BotChargePlan.h"
+#include <cmath>
+#include <iostream>
+#include <sstream>
+#include <string>
+using namespace BotChargePlan;
+int main()
+{
+    BotHazard::CreatureChargeRow row; row.InterceptRange = 3.5f; row.TargetReach = 4.0f;
+    std::string line, key; float zx = 0, zy = 0, reach = 3; std::vector<Member> ms; std::vector<Runner> rs;
+    while (std::getline(std::cin, line))
+    {
+        std::istringstream in(line); std::string k; in >> k;
+        if (k == "Z") { in >> key >> zx >> zy >> reach; ms.clear(); rs.clear(); }
+        else if (k == "m") { Member m; int f; in >> f >> m.Speed >> m.Health >> m.HitLoss >> m.X >> m.Y; m.First = f; m.Guid.V = ms.size() + 1; ms.push_back(m); }
+        else if (k == "r") { Runner r; in >> r.X >> r.Y; r.Guid.V = 100 + rs.size(); r.Row = &row; r.TargetX = zx; r.TargetY = zy; r.Speed = 14; r.Reach = reach; r.Running = false; rs.push_back(r); }
+        else if (k == ".")
+        {
+            std::vector<int> hits(ms.size(), 0); int through = 0; std::vector<bool> gone(rs.size(), false); float walked = 0, low = 1; Plan plan;
+            float const dt = 0.05f; float next = 0;
+            for (float t = 0; t < 4.0f + float(rs.size()) + 6; t += dt)
+            {
+                std::vector<Runner> live; std::vector<std::size_t> of;
+                for (std::size_t i = 0; i < rs.size(); ++i)
+                {
+                    if (gone[i]) continue;
+                    float const starts = 4.0f + float(i); rs[i].Running = t >= starts; rs[i].StartsInSec = std::max(0.0f, starts - t);
+                    if (rs[i].Running)
+                    {
+                        float const l = std::hypot(zx - rs[i].X, zy - rs[i].Y);
+                        rs[i].X += (zx - rs[i].X) / l * 14 * dt; rs[i].Y += (zy - rs[i].Y) / l * 14 * dt;
+                        int who = -1; float best = 3.5f + reach;
+                        for (std::size_t m = 0; m < ms.size(); ++m) if (float const d = std::hypot(ms[m].X - rs[i].X, ms[m].Y - rs[i].Y); d <= best) { best = d; who = int(m); }
+                        if (who >= 0) { gone[i] = true; ++hits[who]; ms[who].Health -= ms[who].HitLoss; ms[who].SinceHitSec = 0; low = std::min(low, ms[who].Health); continue; }
+                        if (l - 14 * dt <= 4.0f) { gone[i] = true; ++through; continue; }
+                    }
+                    live.push_back(rs[i]); of.push_back(i);
+                }
+                if (live.empty()) break;
+                if (t >= next)
+                {
+                    next = t + 0.25f; plan = PlanCharges(live, ms, {});
+                    for (Share const& s : plan.Shares) rs[of[s.RunnerIndex]].Taker = s.Member;
+                    for (Order const& o : plan.Orders) { Member& m = ms[o.Member.V - 1]; m.HasSpot = true; m.SpotX = o.X; m.SpotY = o.Y; m.Waits = o.What == Duty::Wait; }
+                }
+                for (Member& m : ms)
+                {
+                    m.SinceHitSec += dt; m.Health = std::min(1.0f, m.Health + 0.03f * dt);
+                    if (!m.HasSpot) continue;
+                    float const l = std::hypot(m.SpotX - m.X, m.SpotY - m.Y), s = std::min(l, m.Speed * dt);
+                    if (l > 0.3f) { m.X += (m.SpotX - m.X) / l * s; m.Y += (m.SpotY - m.Y) / l * s; if (!m.First) walked += s; }
+                }
+            }
+            std::cout << key << " " << rs.size() << " " << through; for (int h : hits) std::cout << " " << h; std::cout << " " << walked << " " << low << "\n";
+        }
+    }
+}

@@ -189,6 +189,12 @@ namespace BotPositionPlan
             float Radius = 0.0f;
         };
         std::vector<Drop> Drops;        // the live drops the earlier auras of this spell left
+        // An aura whose expiry leaves a creature that strikes the area again: its spot is chosen with those of the cast's other bearers
+        // (`BotDropPlan`, the world side), once; a bearer without one, or whose order failed, keeps its own choice.
+        bool Together = false;
+        bool HasPlace = false;
+        float PlaceX = 0.0f;
+        float PlaceY = 0.0f;
     };
 
     struct Snapshot
@@ -232,6 +238,7 @@ namespace BotPositionPlan
         uint32 KeepMs = 60000;          // a closed record stays this long
         float SpreadClearYd = 3.0f;     // a spread spot clears every other member by the area, both reaches and this
         float SpreadToleranceYd = 2.5f;
+        float DropToleranceYd = 1.0f;   // the same for a spot chosen with the cast's other bearers: they lie as close as the area allows
         float SpreadCentreWeight = 0.35f;   // a spread spot's score: its walk and this per yard from the boss
         float SpreadMaxCentreYd = 38.0f;    // the outer ring round the boss
         uint32 SpreadReactionMs = 1500; // kept off the aura's time left when sizing the walk a spot may need (path and turns)

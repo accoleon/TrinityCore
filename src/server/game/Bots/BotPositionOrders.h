@@ -49,10 +49,14 @@ namespace BotPositionOrders
     bool PlansWalkOut(float ruleYd, bool holdsCaster);
 
     /// Whether the controller plans the area an aura row (\a row) lands round its bearer in \a policy's encounter (a
-    /// spread, or a stack when the area's damage is shared): every row but one that leaves a creature behind
-    /// (`gather_entry`) and the encounter's own carried aura, which keep the bearer's own choice
+    /// spread, or a stack when the area's damage is shared): every row but the encounter's own carried aura and one that leaves a
+    /// creature behind (`gather_entry`) which `PlacesTogether` does not name: those keep the bearer's own choice
     /// (`BotAI::UpdateCarriedAreaAvoidance`).
     bool PlansCarriedRow(BotHazard::SpellAreaRow const& row, BotEncounter::Policy const* policy);
+
+    /// Whether the bearers of \a row's aura are placed together (`BotDropPlan`): the creature its expiry leaves has a reach row and
+    /// \a policy's encounter an arena.
+    bool PlacesTogether(BotHazard::SpellAreaRow const& row, BotEncounter::Policy const* policy);
 
     /// Whether the area of \a areaSpellId shares its damage among the members it hits (a stack).
     bool SharedArea(uint32 areaSpellId);

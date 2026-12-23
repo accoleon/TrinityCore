@@ -763,6 +763,9 @@ public:
     /// Whether \a bot can stand at the walk-out spot (x, y): a floor it reaches, outside the fight's ground hazards (the
     /// controller's walk-out plan asks it of its best spots, `BotPositionOrders::Plan`).
     static bool WalkOutSpotUsable(Player* bot, float x, float y);
+    /// Whether \a bot can take a drop that leaves a creature of \a gatherEntry to (x, y): a floor it reaches, in sight of \a anchor, out
+    /// of the ground hazards but those creatures' and the other members' own areas (the drops' plan keeps clear of them).
+    static bool DropSpotUsable(Player* bot, Player const* anchor, uint32 gatherEntry, float x, float y);
     /// The spot on the line square to the two bosses' midline, `lateral` yards along their line from the midpoint, that
     /// reaches both from `bot`'s floor, out of every ground hazard, front shape and harmful liquid, nearest `bot`; false
     /// when none.
@@ -1260,6 +1263,8 @@ private:
     /// the area to a spot more than its radius plus a margin from every other member before the aura expires.
     /// \a query is the tick's hazard query (the effect shapes); @return true while it owns the movement.
     bool UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& query);
+    /// Whether the bearer strikes its target until the walk to its spot is due (a melee damage dealer whose area leaves a creature).
+    bool FightsOnWithCarried(BotHazard::CarriedArea const& carried);
     /// Walks to the carried area's spot (`_carriedX`, `_carriedY`); true while the bot is there or on its way.
     bool MoveToCarriedSpot();
     /// While creatures run at a target (a `bot_hazard_creature_charge` row), the bot stands where the party's shared plan
