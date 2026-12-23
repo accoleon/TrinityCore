@@ -6,9 +6,10 @@ Per point, the bot is teleported onto it and the console answers:
   water   `.bots liquidscan` radius 0: the point is not in or under liquid
   area    `.bots position` (the bot's own area) lies in the zone's area by the AreaTable parent chain
   path    `.bots navpath` from the point to a spot 40 yd away on one of 8 bearings gives a complete path (type 1)
-A failed point is searched in rings of 5 to 20 yd for the first spot that passes all four.
+A failed point is searched at its own x, y on the nearest surface, then in rings of 5 to 20 yd, for the first spot that
+passes all four. Points already in an earlier run's log given as a seventh argument are not checked again.
 """
-import math, re, subprocess, sys, time
+import math, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = '/home/accoleon/wowmidnight/'
@@ -45,7 +46,7 @@ def in_area(area, zone_area):
 
 def teleport(bot, m, x, y, z):
     console(f'bots teleport {bot} {x:.1f} {y:.1f} {z + 0.5:.1f} {m}')
-    for _ in range(20):
+    for _ in range(5):
         time.sleep(0.5)
         out = console(f'bots position {bot}')
         p = re.search(r'online at \((\S+), (\S+), (\S+)\) map (\d+)', out)
@@ -60,7 +61,7 @@ def surfaces(bot, m, x, y):
     return [(float(z), int(h)) for z, h in re.findall(r'z (\S+) gap_above \S+ headroom (\d)', out)]
 
 
-def check(bot, m, x, y, z, zone_area):
+def check(bot, m, x, y, z, zone_area, quick=False):
     """(failed checks, ground z, bot area, passing bearing)"""
     pos = teleport(bot, m, x, y, z)
     failed = []
@@ -78,6 +79,9 @@ def check(bot, m, x, y, z, zone_area):
     if not in_area(area, zone_area):
         failed.append('area')
     bearing = None
+    if quick and failed:
+        return failed, gz, area, bearing
+    no_mesh = False
     for k in range(8):
         rx, ry = x + 40 * math.cos(k * math.pi / 4), y + 40 * math.sin(k * math.pi / 4)
         ring = surfaces(bot, m, rx, ry)
@@ -88,7 +92,11 @@ def check(bot, m, x, y, z, zone_area):
             if start and gen and gen[1] == '1' and math.dist((float(start[1]), float(start[2]), float(start[3])), (x, y, gz)) < 7:
                 bearing = k * 45
                 break
-        if bearing is not None:
+            # no navmesh polygon under the start: no bearing can pass
+            if ' sp=0/3402823' in out:
+                no_mesh = True
+                break
+        if no_mesh or bearing is not None:
             break
     if bearing is None:
         failed.append('path')
@@ -96,16 +104,27 @@ def check(bot, m, x, y, z, zone_area):
 
 
 def correct(bot, m, x, y, z, zone_area):
-    for r in (5, 10, 15, 20):
-        for k in range(8):
+    for r in (0, 5, 10, 15, 20):
+        for k in range(8 if r else 1):
             cx, cy = x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4)
             found = surfaces(bot, m, cx, cy)
             if not found:
                 continue
             cz = min(found, key=lambda s: abs(s[0] - z))[0]
-            if not check(bot, m, cx, cy, cz, zone_area)[0]:
+            wet = re.search(r'status 0x([0-9A-F]+)', console(f'bots liquidscan {bot} {cx:.1f} {cy:.1f} {cz + 1:.1f} 0 1'))
+            if wet and int(wet[1], 16) & 0xC:
+                continue
+            if not check(bot, m, cx, cy, cz, zone_area, quick=True)[0]:
                 return f'{cx:.0f} {cy:.0f} {cz:.1f}'
     return 'none'
+
+
+done_before = {}
+if len(sys.argv) > 7:
+    for l in open(sys.argv[7]):
+        m = re.match(r'\d\d:\d\d:\d\d (\d\t\d+\t.*)', l.rstrip('\n'))
+        if m:
+            done_before[tuple(m[1].split('\t')[:2])] = m[1]
 
 
 zones = {int(z): (int(m), int(a)) for z, m, a in rows('SELECT Zone, MapID, AreaID FROM prey_hunt_zone')}
@@ -115,10 +134,15 @@ points = rows('SELECT Zone, QuestID, CrystalX, CrystalY, CrystalZ FROM prey_hunt
 def zone_run(zone):
     bot, (m, zone_area), done = BOTS[zone - 1], zones[zone], []
     for _, quest, x, y, z in (p for p in points if int(p[0]) == zone):
+        if (str(zone), quest) in done_before:
+            done.append(done_before[(str(zone), quest)])
+            continue
         x, y, z = float(x), float(y), float(z)
         console(f'revive {bot}')
         failed, gz, area, bearing = check(bot, m, x, y, z, zone_area)
-        fix = correct(bot, m, x, y, z, zone_area) if failed else ''
+        if failed:
+            print('searching', zone, quest, failed, gz, area, flush=True)
+        fix = ('pending' if os.environ.get('NO_FIX') else correct(bot, m, x, y, z, zone_area)) if failed else ''
         line = f'{zone}\t{quest}\t{x:.0f} {y:.0f} {z:.0f}\t{gz:.2f}\t{area}\t{bearing}\t{",".join(failed) or "ok"}\t{fix}'
         print(time.strftime('%H:%M:%S'), line, flush=True)
         done.append(line)
