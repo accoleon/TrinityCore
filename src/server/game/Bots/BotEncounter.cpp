@@ -298,7 +298,7 @@ uint32 LoadPolicies(bool reload)
             Field* const f = result->Fetch();
             if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_arena"))
             {
-                p->Arena = { f[1].GetFloat(), f[2].GetFloat(), f[3].GetFloat() };
+                p->Arena = { f[1].GetFloat(), f[2].GetFloat(), f[3].GetFloat(), f[4].GetUInt32() };
                 ++rules;
             }
         } while (result->NextRow());
@@ -468,6 +468,8 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
     if (policy.Arena.Radius > 0.0f)
         lines.push_back(Trinity::StringFormat("  arena x={} y={} radius={}", DumpFloat(policy.Arena.X), DumpFloat(policy.Arena.Y),
             DumpFloat(policy.Arena.Radius)));
+    if (policy.Arena.HarmSpell)
+        lines.push_back(Trinity::StringFormat("  arena_harm spell={}", policy.Arena.HarmSpell));
     for (WalkOutRule const& rule : policy.WalkOuts)
         lines.push_back(Trinity::StringFormat("  walk_out caster={} spell={} yards={}", rule.CasterEntry, rule.CastSpell, DumpFloat(rule.Yards)));
     for (CoverRule const& rule : policy.Covers)
@@ -1030,6 +1032,17 @@ Policy const* ActiveArena(Player const* bot)
         || std::hypot(bot->GetPositionX() - policy->Arena.X, bot->GetPositionY() - policy->Arena.Y) > policy->Arena.Radius + NearYd)
         return nullptr;
     return policy;
+}
+
+ArenaRule const* HurtingArena(Creature const* boss)
+{
+    if (!boss)
+        return nullptr;
+    for (Policy const& policy : Policies())
+        if (policy.MapId == boss->GetMapId() && policy.Arena.HarmSpell && policy.Arena.Radius > 0.0f
+            && std::find(policy.BossEntries.begin(), policy.BossEntries.end(), boss->GetEntry()) != policy.BossEntries.end())
+            return &policy.Arena;
+    return nullptr;
 }
 
 namespace

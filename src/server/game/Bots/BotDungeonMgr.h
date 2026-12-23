@@ -43,6 +43,7 @@
 #include <set>
 #include <unordered_map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace G3D { class Vector3; }
@@ -721,6 +722,19 @@ private:
             /// seconds from there for the pack.
             uint32 PulledMs = 0;
             std::set<ObjectGuid> Carried;     // bot-state: owner Run
+            /// The members' place on the floor of a boss whose fight hurts outside it (`BotBossFloorOrders`).
+            struct FloorState
+            {
+                ObjectGuid Boss;                // empty: no such boss
+                bool HasPlace = false;
+                Position Place;
+                bool Takes = false;             // the party takes the boss beside the gathered pack: the puller waits for the members only
+                uint32 SinceMs = 0;             // the party goes to the place for the boss's pull since then
+                uint32 AskedMs = 0;             // the puller last asked for the boss (0: not in this wait)
+                uint32 SpentMs = 0;             // the wait ran out, or no place was found, then
+                std::string_view Named;         // the result of the last row
+            };
+            FloorState Floor;
         };
         CarryState Carry;
 
@@ -1543,6 +1557,7 @@ private:
     friend class BotPullerOrders;
     friend class BotPullChainOrders;
     friend class BotCrossOrders;
+    friend class BotBossFloorOrders;
     friend class BotCarryOrders;
     friend class BotPullApproachOrders;
     friend class BotPatrolOrders;

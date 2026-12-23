@@ -1053,7 +1053,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_STILL_HOMES, "SELECT dungeon_encounter_id, boss_entry FROM bot_encounter_still_home ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_TANK_ATS, "SELECT dungeon_encounter_id, boss_entry, x, y, from_pct, to_pct, cast_spell, lead_ms FROM bot_encounter_tank_at ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_STAND_PAIRS, "SELECT dungeon_encounter_id, boss_a, boss_b, gap_yd FROM bot_encounter_stand_pair ORDER BY dungeon_encounter_id", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_ARENAS, "SELECT dungeon_encounter_id, x, y, radius FROM bot_encounter_arena ORDER BY dungeon_encounter_id", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_ARENAS, "SELECT a.dungeon_encounter_id, a.x, a.y, a.radius, COALESCE(h.spell_id, 0) FROM bot_encounter_arena a LEFT JOIN bot_encounter_arena_harm h ON h.dungeon_encounter_id = a.dungeon_encounter_id ORDER BY a.dungeon_encounter_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CHAIN_JUMPS, "SELECT DISTINCT s.guide, j.target_guide FROM bot_guide_step_jump j JOIN bot_guide_step s ON s.id = j.step_id WHERE j.target_guide IS NOT NULL AND j.target_guide <> '' AND j.target_guide <> s.guide", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
     // The zone each guide uses, aggregated: the map a guide's content is on is

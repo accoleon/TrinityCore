@@ -1,0 +1,64 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_BOSS_FLOOR_ORDERS_H
+#define TRINITYCORE_BOT_BOSS_FLOOR_ORDERS_H
+
+#include "BotBossFloorRules.h"
+#include "BotDungeonMgr.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include "Position.h"
+#include <vector>
+
+class Creature;
+class Player;
+
+/// The boss floor lane of the instance controller: a boss whose fight hurts every player outside its floor
+/// (`bot_encounter_arena_harm`) is begun beside a living pack only once every living member is on that floor or reaches it before the
+/// first strike. The members get a place on it outside every waiting creature's reach: during a carry gather they go there and not to the
+/// pack's stand (`BotPullChainOrders::MemberWaitOf`), and they hold it (`Holds`) while the puller brings the boss to a fight that runs
+/// (`BotPrepOrders::NextBeside`). Without a place, or when a member does not come within the bound, the pack is fought where it stands.
+/// A boss without such a row is begun at once, and nothing here moves a member. The state is the run's `Carry.Floor`.
+class TC_GAME_API BotBossFloorOrders
+{
+public:
+    using Run = BotDungeonMgr::Run;
+
+    /// The members' place for a carry gather to \a boss that fights its pack at \a stand (\a own: that pack). One `floor_place` or
+    /// `floor_none` row for a boss whose floor hurts outside.
+    static void Plan(Player* tank, Run& run, Creature const* boss, Position const& stand, std::vector<ObjectGuid> const& own);
+    /// The party does not take the boss of the gather in progress beside its pack: the members come to the pack's stand.
+    static void Release(Run& run);
+    /// Whether the puller begins \a boss now, asked while the party fights what it takes beside it: the members go to their place from the first
+    /// answer `Waits` on. A `floor_waits`, `floor_ready` or `floor_spent` row at each change.
+    static BotBossFloorRules::Answer Ask(Player* tank, Run& run, Creature const* boss, uint32 now);
+
+    /// The members' place of the carry gather in progress, null when its boss asks for none.
+    static Position const* GatherPlace(Run const& run);
+    /// Whether a melee member of the gather in progress may be led to \a creature: not off the floor it is to stand on.
+    static bool FightsOnFloor(Run const& run, Creature const* creature);
+    /// Whether \a bot, a member other than the tank, holds its \a place on the floor outside a gather: while the puller asks for the boss or
+    /// walks to it, until the boss fights.
+    static bool Holds(Player* bot, Run const& run, Position& place);
+
+private:
+    static bool Find(Player* tank, Run const& run, Creature const* boss, BotBossFloorRules::Floor const& floor, Position const& stand,
+        std::vector<ObjectGuid> const& own, Position& place);
+};
+
+#endif // TRINITYCORE_BOT_BOSS_FLOOR_ORDERS_H

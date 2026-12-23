@@ -751,6 +751,7 @@ void BotCarryOrders::NoteResume(Run& run, Player* voice)
     carry.Boss.Clear();
     carry.Carried.clear();
     carry.PulledMs = 0;
+    carry.Floor = {};
     carry.Shut = {};
     carry.ShutBy.clear();
 }

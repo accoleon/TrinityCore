@@ -306,7 +306,7 @@ public:
     /// \a killSec: until those creatures are dead) and none of them summons creatures that are killed first (`BotCarryRules::BeginsBeside`).
     /// One `Group.pull.leftover` `too_heavy` row for each boss it does not take.
     static bool BossHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
-        double& killSec);
+        double& killSec, double* chance = nullptr);
     /// Whether the party of \a tank is in no state to have a boss brought to its fight (`BotPullApproach::BossLimit`).
     static bool BossLimit(Player const* tank);
 
@@ -469,7 +469,8 @@ private:
     /// nothing else. The fight of both holds no more than OVERLAP_MAX_CREATURES and the healers' mana lasts it (`HealerLasts`).
     /// A boss is brought to the fight when it can be pulled now, no door it shuts parts the party, and the party holds it with every creature of the fight
     /// (`BossHolds`); the boss of the guide's kill step, which no route pull names, is `Run::PullState::OVERLAP_BOSS`.
-    /// It comes only while the healers have the mana for a boss (`HealerTakesBoss`).
+    /// It comes only while the healers have the mana for a boss (`HealerTakesBoss`), and one whose floor hurts outside once the members are
+    /// on it (`BotBossFloorOrders::Ask`).
     struct BesideAnswer
     {
         uint32 Pull = 0;
@@ -478,6 +479,7 @@ private:
         double KillSec = -1.0;          // the projected kill of both
         double SurvSec = -1.0;          // the second the chance of a death passes what the party lives with in that projection (-1: it does not)
         ObjectGuid Boss;                // the boss that comes, empty for a pack
+        double Chance = -1.0;           // of a death until the creatures of the fight are dead, that boss beside them
         float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated

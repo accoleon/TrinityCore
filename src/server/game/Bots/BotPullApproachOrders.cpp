@@ -16,6 +16,7 @@
  */
 
 #include "BotPullApproachOrders.h"
+#include "BotBossFloorOrders.h"
 #include "BotFloor.h"
 #include "BotForcesOrders.h"
 #include "BotPaceOrders.h"
@@ -1500,7 +1501,17 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
             !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f));
         // The projection is asked once, as the puller comes to its stand: refused, the pack closes on it there and is fought.
         double killSec = -1.0;
-        goesOn = goesOn && fresh && controller && BotPrepOrders::BossHolds(*controller, tank, run, boss, pack, killSec);
+        if (fresh)
+            run.Carry.Floor.Takes = goesOn && controller && BotPrepOrders::BossHolds(*controller, tank, run, boss, pack, killSec);
+        // The puller of a boss whose floor hurts outside waits at the stand for the members to be on it, however long the pack closes.
+        BotBossFloorRules::Answer const floor = run.Carry.Floor.Takes ? BotBossFloorOrders::Ask(tank, run, boss, now) : BotBossFloorRules::Answer::Refused;
+        bool const able = BotCarryRules::GoesOnToBoss(pullable, 0, BotDungeonPrepRules::HealerTakesBoss(mana, demand),
+            !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f));
+        if (able && (floor == BotBossFloorRules::Answer::Waits || (floor == BotBossFloorRules::Answer::Begins && !goesOn && spent < BotBossFloorRules::WAIT_MS)))
+            return;
+        goesOn = goesOn && floor == BotBossFloorRules::Answer::Begins;
+        if (!goesOn)
+            BotBossFloorOrders::Release(run);
     }
     if (!fresh && !stacked && !goesOn && spent < COLLAPSE_MS)
         return;
@@ -2132,6 +2143,14 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.TagSinceMs = 0;
         run.Chain.TagRedirected = false;
         run.Chain.StandAtMs = 0;
+        run.Carry.Floor = {};
+        if (carryBoss)
+        {
+            std::vector<ObjectGuid> own;
+            for (Creature const* const creature : stops)
+                own.push_back(creature->GetGUID());
+            BotBossFloorOrders::Plan(tank, run, carryBoss, stand.Kind == BotDungeonMgr::ChainStandKind::Party ? stand.Pos : tank->GetPosition(), own);
+        }
         if (stand.Kind != BotDungeonMgr::ChainStandKind::None)
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand_plan").UInt("chain", chain)
                 .Str("kind", stand.Kind == BotDungeonMgr::ChainStandKind::Party ? "party" : "tank")

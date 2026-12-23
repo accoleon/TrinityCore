@@ -208,6 +208,7 @@ namespace BotEncounter
         float X = 0.0f;
         float Y = 0.0f;
         float Radius = 0.0f;    // 0: none
+        uint32 HarmSpell = 0;   // the periodic damage every player outside it takes from the pull on (`bot_encounter_arena_harm`; 0: it hurts nobody)
     };
 
     /// While a creature of `CasterEntry` casts `CastSpell` at a creature of `CoverEntry`, and while that creature holds
@@ -286,6 +287,8 @@ namespace BotEncounter
     /// The arena of the encounter engaged near `bot` while the bot stands on its floor (within the boss's height and
     /// near the disk): the policy, or nullptr.
     Policy const* ActiveArena(Player const* bot);
+    /// The floor of \a boss, engaged or not, when its fight hurts every player outside it, else null.
+    ArenaRule const* HurtingArena(Creature const* boss);
     /// The same round a disk of `radius` at (cx, cy).
     bool CircleDetour(float cx, float cy, float radius, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
     /// A walk of `bot` that would end outside the engaged arena ends at its rim on the walk's bearing from the arena's

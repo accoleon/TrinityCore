@@ -18,6 +18,7 @@
 #include "BotPullChainOrders.h"
 #include "BotAfterTankOrders.h"
 #include "BotAI.h"
+#include "BotBossFloorOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
@@ -90,6 +91,13 @@ namespace
         return !creature || !creature->IsAlive() || BotDungeonMgr::FightsParty(creature, group);
     }
 
+    /// Where the members of a `Party` stand's gather go: the stand, or their place on the floor of the boss the pack is carried to.
+    Position const& MemberStandOf(BotPullChainOrders::Run const& run)
+    {
+        Position const* const floor = BotBossFloorOrders::GatherPlace(run);
+        return floor ? *floor : run.Chain.StandPos;
+    }
+
     Rules::Order RuleOf(ChainStep step)
     {
         return step == ChainStep::Tag ? Rules::Order::Tag : step == ChainStep::Wait ? Rules::Order::Wait : Rules::Order::Stack;
@@ -156,7 +164,7 @@ float BotPullChainOrders::OwnWayYd(Player* bot, Run const& run, Position const& 
 
 void BotPullChainOrders::WayToStand(Player* bot, Run& run, float& trailYd, bool& trailLeads)
 {
-    Position const& stand = run.Chain.StandPos;
+    Position const& stand = MemberStandOf(run);
     std::vector<Position> const& trail = run.Chain.ChainTrail;
     float const standYd = bot->GetExactDist2d(stand);
     auto const yardsOf = [&](uint32 i) { return bot->GetExactDist(trail[i]); };
@@ -247,13 +255,17 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     if (run.Chain.PatrolSpotMs && run.Chain.StandKind != BotPullChain::StandKind::Party && getMSTimeDiff(run.Chain.PatrolSpotMs, getMSTime()) < PATROL_SPOT_KEEP_MS)
         return run.Chain.PatrolSpot;
     Position const wait = WaitOf(run);
-    Position const& stand = run.Chain.StandPos;
+    Position const* const floor = BotBossFloorOrders::GatherPlace(run);
+    Position const& stand = MemberStandOf(run);
     bool const party = run.Chain.StandKind == BotPullChain::StandKind::Party && run.Pull.WalkGather;
     bool const atStand = Rules::AtStandSpot(wait.GetExactDist2d(stand));
     float trailYd = 0.0f;
     bool trailLeads = false;
     if (party)
         WayToStand(bot, run, trailYd, trailLeads);
+    // The puller stands with the pack and begins the boss once the members are on its floor.
+    if (floor && run.Pull.WalkCollapseMs)
+        return *floor;
     // The puller that waits before a jailer's leg waits for the members beside it: none leaves for the stand then.
     if (!party || run.Pull.Jail.Wait != BotPullJail::Wait::None || atStand)
         return wait;
@@ -284,10 +296,13 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     BotPullChain::State::MemberWay& own = run.Chain.MemberWait[bot->GetGUID()];
     float const walkYd = own.OwnYd >= 0.0f ? own.OwnYd : trailYd;
     float const pullerSec = BotPullApproachOrders::PullerStandSec(tank, run);
-    float const memberSec = BotPullApproach::SecToStand(walkYd, bot->GetSpeed(MOVE_RUN));
-    bool const closes = BotPullApproach::MemberCloses(pullerSec, memberSec);
     // One that left for the stand and is there too soon after all, or comes near an undrawn creature, stands where it is.
     enum : uint8 { WaitPoint = 1, Stays, Stand, Follows } where = WaitPoint;
+    // To a place on a boss's floor it walks all the way, on the puller's walk back only, and does not stop once it left.
+    float const memberSec = floor ? walkYd / std::max(1.0f, bot->GetSpeed(MOVE_RUN)) + BotBossFloorRules::LEAD_SEC
+        : BotPullApproach::SecToStand(walkYd, bot->GetSpeed(MOVE_RUN));
+    bool const closes = floor ? run.Pull.WalkRegroup && (own.At == Stand || BotPullApproach::MemberCloses(pullerSec, memberSec))
+        : BotPullApproach::MemberCloses(pullerSec, memberSec);
     // The stand was found clear of every other pack when the gather was planned, and the puller comes to it.
     // On the walk back the pack comes to the stand by the puller's way: the member goes there, led round what it meets (`BotWayOrders`).
     bool const hasWay = run.Pull.WalkRegroup || Rules::HasWay(own.OwnYd, trailLeads, standYd);
@@ -423,6 +438,8 @@ bool BotPullChainOrders::FightReach(Player* bot, Unit* creature)
     // A member that leaves for the stand fights what stands there: a creature on it at the shared wait point comes along at its heels.
     Position const wait = WaitOf(*entry);
     if (!Rules::InMembersFight(creature->GetExactDist2d(wait)) && !Rules::InMembersFight(creature->GetExactDist2d(entry->Chain.StandPos)))
+        return false;
+    if (!BotBossFloorOrders::FightsOnFloor(*entry, creature->ToCreature()))
         return false;
     Position const own = MemberWaitOf(bot, *entry);
     return Rules::InMembersFight(creature->GetExactDist2d(own)) && Rules::FightPlaces(entry->Chain.Tagger == bot->GetGUID(), bot->GetExactDist2d(own));
@@ -853,6 +870,11 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     if (!Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), ClockOf(run, now),
         run.Pull.WalkRegroup || run.Pull.WalkCollapseMs))
     {
+        if (Position place; BotBossFloorOrders::Holds(bot, run, place))
+        {
+            WalkToWait(bot, run, place);
+            return true;
+        }
         if (!HeldToPuller(bot, run))
             return false;
         WalkToWait(bot, run, run.Chain.MemberWait[bot->GetGUID()].PullerStep);
@@ -907,11 +929,11 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
                 trail.empty() ? 0.0f : wait.GetExactDist2d(trail[last]), [&](uint32 i) { return bot->GetExactDist(trail[i]); });
             // Its own way to the stand where that passes no undrawn creature.
             auto const own = run.Chain.MemberWait.find(bot->GetGUID());
-            bool const ownWay = own != run.Chain.MemberWait.end() && own->second.OwnYd >= 0.0f && Rules::AtStandSpot(wait.GetExactDist2d(run.Chain.StandPos));
+            bool const ownWay = own != run.Chain.MemberWait.end() && own->second.OwnYd >= 0.0f && Rules::AtStandSpot(wait.GetExactDist2d(MemberStandOf(run)));
             // Where neither it nor the trail leads there, the member goes on along the trail, behind the puller.
             uint32 const newest = uint32(trail.size());
             bool const noWay = !ownWay && next >= newest && newest && !run.Pull.WalkRegroup && own != run.Chain.MemberWait.end()
-                && Rules::AtStandSpot(wait.GetExactDist2d(run.Chain.StandPos)) && !Rules::HasWay(own->second.OwnYd, false, bot->GetExactDist2d(wait));
+                && Rules::AtStandSpot(wait.GetExactDist2d(MemberStandOf(run))) && !Rules::HasWay(own->second.OwnYd, false, bot->GetExactDist2d(wait));
             uint32 const along = noWay ? std::min(newest - 1, Rules::NextTrailPoint(newest, newest - 1, 0.0f, 0.0f,
                 [&](uint32 i) { return bot->GetExactDist(trail[i]); })) : next;
             Position const& step = ownWay ? own->second.Step : along < newest ? trail[along] : wait;

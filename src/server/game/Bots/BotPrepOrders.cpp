@@ -17,6 +17,7 @@
 
 #include "BotPrepOrders.h"
 #include "BotShelterPlan.h"
+#include "BotBossFloorOrders.h"
 #include "BotCarryOrders.h"
 #include "BotCarryRules.h"
 #include "BotCrossOrders.h"
@@ -261,11 +262,13 @@ namespace
 }
 
 bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
-    double& killSec)
+    double& killSec, double* chance)
 {
     uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
     BotGatherCapacity::BossFit const fit = BotGatherCapacity::FitsBoss(controller, tank, run, fighting, boss, tank->GetExactDist2d(boss) / OVERLAP_WALK_YD_S, false);
     killSec = fit.KillSec;
+    if (chance)
+        *chance = fit.Chance;
     bool const summoner = std::any_of(fighting.begin(), fighting.end(),
         [](Creature const* creature) { return creature->IsAlive() && BotPullApproachOrders::SummonsKillFirst(creature); });
     if (BotCarryRules::BeginsBeside(fit.Fits, summoner, fit.Chance))
@@ -352,7 +355,20 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     {
         answer.HealerManaNeed = BotDungeonPrepRules::BossManaNeed(BotGatherCapacity::DemandOf(controller, tank, run, candidate, fighting));
         bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossPullable(tank, run, candidate) ? "boss_closed"
-            : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec) ? "boss_projection" : "";
+            : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec, &answer.Chance) ? "boss_projection" : "";
+        // Asked last: the members go to the boss's floor from the first question on.
+        if (!*bossWhy)
+            switch (BotBossFloorOrders::Ask(tank, run, candidate, getMSTime()))
+            {
+                case BotBossFloorRules::Answer::Begins:
+                    break;
+                case BotBossFloorRules::Answer::Waits:
+                    bossWhy = "boss_floor";
+                    break;
+                case BotBossFloorRules::Answer::Refused:
+                    bossWhy = "boss_floor_none";
+                    break;
+            }
         return !*bossWhy;
     };
 
@@ -770,7 +786,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
         .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed)
-        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec)
+        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance)
         .Real("tank_hp_pct", left.TankPct).Real("lowest_hp_pct", left.LowestPct).Emit();
 }
 
