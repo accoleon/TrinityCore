@@ -242,10 +242,9 @@ void WorldSession::HandleMoveWorldportAck()
 
     player->ResetMap();
     player->SetMap(newMap);
-    // A seamless teleport sends no initial packets, which is where the old map's terrain swaps are replaced otherwise:
-    // with them the position resolves to an area of the old map.
-    if (seamlessTeleport)
-        PhasingHandler::OnMapChange(player);
+    // The terrain swaps are the old map's until this: with them the position, and the area phases that follow from it,
+    // resolve to an area of the old map.
+    PhasingHandler::OnMapChange(player);
     player->UpdatePositionData();
 
     WorldPackets::Movement::ResumeToken resumeToken;
