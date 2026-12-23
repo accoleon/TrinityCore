@@ -1,0 +1,17 @@
+# Outdoor flights of about 1500 yd from three cities, and a bot inside the Lion's Pride Inn (Goldshire).
+defaults
+  level 90
+  goal none
+  gear provision dps mplus 10
+
+bot Flysilv bloodelf female hunter beast_mastery
+  at 0 8628 -4921 18.71
+
+bot Flystorm human male paladin retribution
+  at 0 -8835 490 109.6
+
+bot Flyorg orc male hunter beast_mastery
+  at 1 1570 -4400 16
+
+bot Flyinn human female mage frost
+  at 0 -9462 16 57

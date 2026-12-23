@@ -1922,7 +1922,7 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
 bool BotTravelMgr::FindLaunchPoint(Player* bot, float x, float y, float z, G3D::Vector3& launch, std::string& why) const
 {
     // Each candidate is a whole flight plan; a refused one speaks for the ground around it.
-    constexpr uint32 PLANS = 12;
+    constexpr uint32 PLANS = 8;
     constexpr float SPACING_YD = 25.0f;
     uint32 const started = getMSTime();
     G3D::Vector3 const target(x, y, z);
@@ -2045,7 +2045,9 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     if (bot->IsInCombat())
         return false;
 
+    uint32 const launchNoneMs = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f ? leg.LaunchNoneMs : 0;
     leg = BotTravelState::FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
+    leg.LaunchNoneMs = launchNoneMs;
 
     float const minDist = sBotConfig->Travel.Flight.MinDistance;
     float const dist2d = bot->GetExactDist2d(x, y);
@@ -2108,12 +2110,18 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     auto refuseOrLaunch = [&](FlightPlan const& refusedPlan, float tx, float ty, float tz, MountCapabilityEntry const* capability,
         std::string const& why)
     {
-        if (!refusedPlan.StartCovered || launchDone || !capability || !(capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+        // A search that finds nothing plans flights from many places: it is not run again for this target for a while.
+        constexpr uint32 LAUNCH_NONE_RETRY_MS = 120000;
+        if (!refusedPlan.StartCovered || launchDone || !capability || !(capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING)
+            || (leg.LaunchNoneMs && getMSTimeDiff(leg.LaunchNoneMs, getMSTime()) < LAUNCH_NONE_RETRY_MS))
             return refuse(why.c_str());
         G3D::Vector3 launch;
         std::string launchWhy;
         if (!FindLaunchPoint(bot, tx, ty, tz, launch, launchWhy))
+        {
+            leg.LaunchNoneMs = std::max<uint32>(getMSTime(), 1);
             return refuse(fmt::format("{}; no launch point: {}", why, launchWhy).c_str());
+        }
         float const walkYd = Distance3D(bot, launch.x, launch.y, launch.z);
         float const airYd = (G3D::Vector3(tx, ty, tz) - launch).length();
         float const run = std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);

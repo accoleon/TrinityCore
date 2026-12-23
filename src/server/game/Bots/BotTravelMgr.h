@@ -107,6 +107,7 @@ struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool R
     /// The leg waits for a walk to the point its climb is clear from (TryFlyTo's launch point, LaunchWalk).
     bool Launch = false;
     float LaunchX = 0, LaunchY = 0, LaunchZ = 0;
+    uint32 LaunchNoneMs = 0;    // when the last search for a launch point to this target found none, 0 never
     /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
     bool InteractLanding = false; };
 /// The creatures a trip's step interacts with (the nearest of them to the trip's target is the one landed beside): the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
