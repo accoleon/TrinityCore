@@ -1,0 +1,14 @@
+# Two level 77 bots at the Isle of Dorn forge on the guide's talk step, the quest held with no counts.
+defaults
+  level 77
+  goal questing
+  quests rewarded 79335
+  quest 79336 held
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 364
+  gear provision dps normal
+
+bot Forgeara human warrior arms
+  at 2552 2720.68 -3213 173.194
+
+bot Forgebren dwarf mage frost
+  at 2552 2720.68 -3213 173.194

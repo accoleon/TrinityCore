@@ -9920,6 +9920,16 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId && CreditGameObjectDeliveredObjective(bot, state, step))
         return;
 
+    // An Allow Multi-Interact goober this bot has used stays active for it alone until it resets, and takes no second
+    // use: a bound row leaves it for the group's other rows.
+    if (GameObjectTemplate const* info = go->GetGOInfo(); step.Bound && info->type == GAMEOBJECT_TYPE_GOOBER
+        && info->goober.AllowMultiInteract && go->GetGoState() == GO_STATE_READY && go->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY)
+    {
+        InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "spent").Str("kind", "multi_interact").Emit();
+        Advance(bot, state);
+        return;
+    }
+
     // A locked object whose lock names a key spell: a client's click casts that spell at
     // the object (CMSG_CAST_SPELL; Spell::EffectOpenLock then calls GameObject::Use), and
     // the spell's own effects are what the quest credits - Knocking (67869) at a Merchant
