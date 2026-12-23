@@ -26,13 +26,13 @@ namespace
     Target Gatherer(double arrive = 0.0) { return { 27.3e6, 241813, 88e3, 18e3, 418e3, arrive }; }
     Target Matriarch(double arrive = 0.0) { return { 31.3e6, 241808, 165.6e3, 0.0, 0.0, arrive }; }
     Target Yearling(double arrive = 0.0) { return { 6.5e6, 241809, 37.5e3, 0.0, 0.0, arrive }; }
-    Target Striker(double arrive = 0.0) { return { 24.5e6, 241816, 78e3, 104e3, 1071e3, arrive }; }
+    Target Striker(double arrive = 0.0) { return { 24.5e6, 241816, 78e3, 80e3, 1071e3, arrive }; }
     Target Tender(double arrive = 0.0) { return { 24.7e6, 241814, 49.6e3, 1.2e3, 313e3, arrive }; }
     Target Spirit(double arrive = 0.0) { return { 40.8e6, 245855, 163.5e3, 153.7e3, 1268e3, arrive }; }
 
     // The rows of `bot_gather_tank` and what a group's own recorded gathers give: raw share, reach, healing of the rows' damage, of the
     // party's, of its health, spread.
-    constexpr TankKit BLOOD = { 0.66, 0.30, 0.31, 0.052, 0.0, 0.90 };
+    constexpr TankKit BLOOD = { 0.55, 0.22, 0.28, 0.020, 0.0, 1.15 };
     constexpr TankKit BLOOD_LOG = { 0.66, 0.26, 0.32, 0.025, 0.0, 1.24 };
     constexpr TankKit BREWMASTER = { 1.60, 0.33, 0.30, 0.041, 0.0, 0.58 };
 
@@ -186,7 +186,7 @@ TEST_CASE("BotGatherProjection: the tank draws the next pack from its ability's 
 
 TEST_CASE("BotGatherProjection: a tank's own healing by its kit", "[bots][gather]")
 {
-    CHECK(BLOOD.Healing(1.0e6, 2.0e6, 1.5e6) == Catch::Approx(414e3));
+    CHECK(BLOOD.Healing(1.0e6, 2.0e6, 1.5e6) == Catch::Approx(320e3));
     TankKit const bear = { 0.66, 0.66, 0.0, 0.0, 0.0067, 0.9 };
     CHECK(bear.Healing(1.0e6, 2.0e6, 1.0e6) == Catch::Approx(6.7e3));
 }
@@ -229,16 +229,68 @@ TEST_CASE("BotGatherProjection: a logged group's gathers are taken with its own 
 TEST_CASE("BotGatherProjection: one group's rows do not answer for another", "[bots][gather]")
 {
     // The same fifteen creatures at +24 for our party of the same classes, with its own rows, damage and health: refused, as its recorded first
-    // gathers of nine to twelve lost a member.
+    // gathers of nine to twelve lost a member. The Tenders' casts are answered by four interrupts.
     std::vector<Target> all = { Gatherer(0), Gatherer(0.8), Gatherer(6.1), Striker(6.5), Matriarch(11.6), Yearling(12.2), Yearling(12.5), Striker(13.1),
         Striker(13.1), Gatherer(19.5), Tender(19.8), Gatherer(19.8), Gatherer(21.7), Gatherer(22.1), Tender(22.1) };
     Fight fight = Of(1.03e6, 0.45, 262e3, true);
     fight.DrawSec = 26.1;
+    for (Target& target : all)
+        if (target.Entry == 241814)
+            target.Casts = { { 1.5, 3.6, 2.5, 110e3, 110e3, 0.0 }, { 9.5, 31.0, 3.5, 0.0, 0.0, 0.2 } };
+    fight.Answer.Interrupts = { { 15, 0, false }, { 15, 0, false }, { 15, 0, false }, { 12, 0, false } };
     double blood = 0.0, brewmaster = 0.0;
-    CHECK(Chance(fight, all, BLOOD, 1.45e6, 0.64, 1.59, 1.0e6, &blood) > MAX_DEATH_CHANCE);
-    Chance(fight, all, BREWMASTER, 1.45e6, 0.64, 1.59, 1.0e6, &brewmaster);
+    CHECK(Chance(fight, all, BLOOD, 1.45e6, 0.64, 1.22, 1.0e6, &blood) > MAX_DEATH_CHANCE);
+    Chance(fight, all, BREWMASTER, 1.45e6, 0.64, 1.22, 1.0e6, &brewmaster);
     // Stagger spreads the blows out, so the Brewmaster's part of the chance is the smaller one.
     CHECK(brewmaster < blood);
+}
+
+TEST_CASE("BotGatherProjection: a party's first two pulls at +24 are one gather", "[bots][gather]")
+{
+    auto const chance = [](std::vector<Target> targets, double spread, double* tank = nullptr)
+    {
+        Fight fight = Of(1.03e6, 0.45, 262e3, true);
+        fight.DrawSec = 13.0;
+        return Chance(fight, std::move(targets), BLOOD, 1.45e6, 0.64, spread, 1.0e6, tank);
+    };
+    std::vector<Target> const two = { Gatherer(0), Gatherer(0), Gatherer(3), Striker(3) };
+    // With a patrolling Spirit of Hunger that walks into the fight for certain as well.
+    std::vector<Target> visited = two;
+    visited.push_back(Spirit(27));
+    CHECK(chance(two, 1.22) < 0.5 * MAX_DEATH_CHANCE);
+    CHECK(chance(visited, 1.22) < MAX_DEATH_CHANCE);
+    // While the healing answers the mean loss, the others' chances go with the square of the scatter.
+    auto const others = [&](double spread)
+    {
+        double tank = 0.0;
+        double const all = chance(two, spread, &tank);
+        return std::log(1.0 - tank) - std::log(1.0 - all);
+    };
+    CHECK(others(1.6) == Catch::Approx(4.0 * others(0.8)));
+}
+
+TEST_CASE("BotGatherProjection: a pack the tank still walks to beside a fight adds less to its chance", "[bots][gather]")
+{
+    auto const chance = [](double arrive)
+    {
+        Fight fight = Of(1.03e6, 0.45, 262e3);
+        fight.DrawSec = 13.0;
+        Target left = Gatherer();
+        left.Health *= 0.3;
+        left.Drawn = false;
+        return Chance(fight, { left, left, Gatherer(arrive), Striker(arrive) }, BLOOD, 1.45e6, 0.64, 1.22, 1.0e6);
+    };
+    CHECK(chance(6.0) < chance(0.0));
+}
+
+TEST_CASE("BotGatherProjection: a gather brought to a fight is planned with the fight's creatures first", "[bots][gather]")
+{
+    int a = 0, b = 0, c = 0;
+    std::vector<int*> const none, fighting{ &a, &b }, next{ &c, &b };
+    // A creature of both stays in its first place; the brought pack is last, where the fight is asked for first.
+    CHECK(PlanOrder(fighting, next) == std::vector<int*>{ &a, &b, &c });
+    CHECK(PlanOrder(none, next) == next);
+    CHECK(PlanOrder(fighting, none) == fighting);
 }
 
 TEST_CASE("BotGatherProjection: a party that cannot be healed through a fight does not live through it", "[bots][gather]")

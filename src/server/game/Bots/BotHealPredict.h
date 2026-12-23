@@ -157,6 +157,9 @@ public:
     /// the (entry, spell, difficulty) row's per-cast averages. The per-hit average of `OnEnemySpellHit`
     /// is unchanged.
     void OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount);
+    /// A direct hit or a swing of a creature that the shields of a player took whole (\a absorbed): no cast instance learns it, a gather's
+    /// rows of what a creature deals before the absorbs count it (`BotGatherCapacity::NoteIncoming`).
+    void OnEnemyHitAbsorbed(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 absorbed) const;
     /// The learned per-cast average for one (entry, spell, difficulty): the total damage on one victim,
     /// the hits and the duration (ms) of one cast; false while no cast instance closed.
     /// One creature melee swing's outcome on a player (`Unit::AttackerStateUpdate`): landed = hit,
@@ -305,6 +308,7 @@ private:
     using InstanceKey = std::tuple<ObjectGuid, uint32, ObjectGuid>;
     void CloseInstance(CastInstance const& instance);
     uint32 RootOf(Spell const* spell) const;
+    void NoteGatherIncoming(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount) const;
     mutable std::mutex _rootLock;
     // bot-state: lock _rootLock
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> _roots;   // cast id -> (root spell, ms)

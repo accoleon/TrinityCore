@@ -974,6 +974,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
         if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE && victim->IsPlayer() && sBotHealPredict->IsEnabled())
             sBotHealPredict->OnDamage(victim, 0, cleanDamage->absorbed_damage, attacker == victim && damagetype == DOT,
                 damageSchoolMask == SPELL_SCHOOL_MASK_NORMAL);
+        // ... and a gather's rows of what a creature deals count it as they count the absorbed part of a hit that lands
+        if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE && damagetype != DOT)
+            sBotHealPredict->OnEnemyHitAbsorbed(attacker, victim, spellProto, int32(damagetype), cleanDamage->absorbed_damage);
         // a hit the victim's shields ate whole: the encounter report counts the hit and its absorbed part
         if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE)
             if (Map* map = victim->FindMap(); map && map->GetEncounterBook())

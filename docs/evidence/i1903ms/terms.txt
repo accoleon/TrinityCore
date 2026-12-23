@@ -1,0 +1,14 @@
+group | n died(tank) | expected full, cut | measured/projected hazard sums others, tank (cut) | deaths per measured unit others,tank | others lost/rows, tank lost/rows | fought/proj kill
+Blood ks 20 | 40 18 6 | 16.6 6.7 | oth meas 0.75 proj 0.58 = 1.31 ; tank 0.61 0.73 = 0.84 | 16.0 9.9 | 0.98 0.41 | 0.96
+Blood ks 24 | 16 10 0 | 7.9 2.4 | oth meas 0.28 proj 0.22 = 1.26 ; tank 0.27 0.36 = 0.76 | 36.3 0.0 | 1.04 0.44 | 1.35
+Blood kt 20 | 6 5 3 | 3.9 2.2 | oth meas 0.24 proj 0.22 = 1.11 ; tank 0.13 0.16 = 0.78 | 8.4 23.9 | 0.65 0.30 | 1.16
+Blood ky3 20 | 7 4 1 | 3.3 2.0 | oth meas 0.21 proj 0.18 = 1.13 ; tank 0.17 0.17 = 0.99 | 14.4 5.9 | 0.89 0.47 | 0.62
+Blood ky3 24 | 22 15 2 | 11.6 3.9 | oth meas 0.40 proj 0.33 = 1.22 ; tank 0.43 0.54 = 0.79 | 32.2 4.7 | 0.94 0.40 | 0.62
+Blood ky5 20 | 7 5 1 | 3.0 1.5 | oth meas 0.12 proj 0.11 = 1.07 ; tank 0.14 0.24 = 0.58 | 32.7 7.0 | 0.96 0.37 | 1.59
+Blood mj 20 | 29 3 0 | 6.6 5.0 | oth meas 0.23 proj 0.46 = 0.50 ; tank 0.11 0.31 = 0.36 | 13.2 0.0 | 0.53 0.16 | 0.90
+Blood mj 24 | 22 2 0 | 4.5 3.1 | oth meas 0.21 proj 0.27 = 0.80 ; tank 0.16 0.29 = 0.55 | 9.4 0.0 | 0.54 0.20 | 1.00
+Brewmaster jx 20 | 54 3 1 | 6.2 4.9 | oth meas 0.45 proj 0.36 = 1.24 ; tank 0.58 0.63 = 0.92 | 4.4 1.7 | 0.67 0.32 | 0.93
+Brewmaster jx 24 | 58 15 2 | 12.7 8.9 | oth meas 0.81 proj 0.71 = 1.14 ; tank 0.98 1.33 = 0.74 | 16.1 2.0 | 0.75 0.35 | 0.88
+Brewmaster ky5 20 | 55 3 0 | 6.6 3.9 | oth meas 0.40 proj 0.28 = 1.41 ; tank 0.29 0.51 = 0.57 | 7.5 0.0 | 0.65 0.28 | 0.76
+Brewmaster ky5 24 | 72 21 2 | 17.6 9.5 | oth meas 0.95 proj 0.73 = 1.31 ; tank 0.91 1.43 = 0.64 | 19.9 2.2 | 0.74 0.33 | 0.87
+Brewmaster mj 20 | 16 0 0 | 2.8 2.1 | oth meas 0.12 proj 0.16 = 0.76 ; tank 0.13 0.28 = 0.48 | 0.0 0.0 | 0.57 0.28 | 1.05

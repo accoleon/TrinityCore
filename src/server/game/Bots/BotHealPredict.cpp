@@ -257,13 +257,25 @@ uint32 BotHealPredict::RootOf(Spell const* spell) const
     return found != _roots.end() ? found->second.first : spell->GetSpellInfo()->Id;
 }
 
+void BotHealPredict::NoteGatherIncoming(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount) const
+{
+    BotGatherCapacity::NoteIncoming(attacker, victim, amount, !spell ? 0 : damageType == SPELL_DIRECT_DAMAGE && tlHitSpell
+        && tlHitSpell->GetSpellInfo() == spell ? RootOf(tlHitSpell) : spell->Id);
+}
+
+void BotHealPredict::OnEnemyHitAbsorbed(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 absorbed) const
+{
+    if (!IsIncomingEnabled() || !attacker || !victim || !absorbed || !attacker->IsCreature() || attacker->IsControlledByPlayer() || !victim->IsPlayer())
+        return;
+    NoteGatherIncoming(attacker, victim, spell, damageType, absorbed);
+}
+
 void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount)
 {
     if (!IsIncomingEnabled() || !attacker || !victim || !amount || !attacker->IsCreature() || attacker->IsControlledByPlayer()
         || !victim->IsPlayer() || !attacker->GetMap())
         return;
-    BotGatherCapacity::NoteIncoming(attacker, victim, amount, !spell ? 0 : damageType == SPELL_DIRECT_DAMAGE && tlHitSpell
-        && tlHitSpell->GetSpellInfo() == spell ? RootOf(tlHitSpell) : spell->Id);
+    NoteGatherIncoming(attacker, victim, spell, damageType, amount);
     if (damageType == SPELL_DIRECT_DAMAGE && spell)
         NoteDummyTick(attacker, victim, spell);
     if (!FactorKnown(attacker))

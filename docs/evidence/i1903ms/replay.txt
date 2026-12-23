@@ -1,0 +1,32 @@
+group | gathers, with a death | expected deaths base, tree | right calls base, tree | Brier base, tree
+Blood ks 20 | 40 18 | 13.6 13.6 | 28 27 | 0.166 0.167
+Blood ks 24 | 16 10 | 7.4 7.9 | 15 15 | 0.096 0.081
+Blood kt 20 | 6 5 | 3.4 2.1 | 5 3 | 0.189 0.348
+Blood ky3 20 | 7 4 | 3.3 3.2 | 6 6 | 0.188 0.220
+Blood ky3 24 | 22 15 | 11.5 12.0 | 18 18 | 0.142 0.137
+Blood ky5 20 | 7 5 | 2.9 3.0 | 5 6 | 0.266 0.258
+Blood log 24 | 8 0 | 2.4 2.3 | 6 6 | 0.113 0.107
+Blood mj 20 | 29 3 | 5.9 4.2 | 20 23 | 0.126 0.097
+Blood mj 24 | 22 2 | 3.8 3.2 | 16 20 | 0.071 0.061
+Brewmaster jx 20 | 54 3 | 5.7 5.6 | 51 51 | 0.065 0.063
+Brewmaster jx 24 | 58 15 | 11.1 10.5 | 41 44 | 0.160 0.154
+Brewmaster ky5 20 | 55 3 | 5.3 5.0 | 49 50 | 0.057 0.054
+Brewmaster ky5 24 | 72 21 | 15.6 14.7 | 53 59 | 0.151 0.152
+Brewmaster log 24 | 3 0 | 1.5 1.9 | 1 0 | 0.274 0.415
+Brewmaster mj 20 | 16 0 | 2.2 2.2 | 14 15 | 0.029 0.028
+all of ours
+  chance 0.00 to 0.10 | base: 162 gathers, 5.1 expected, 7 with a death | tree: 164 gathers, 5.2 expected, 6 with a death
+  chance 0.10 to 0.20 | base: 74 gathers, 11.0 expected, 9 with a death | tree: 81 gathers, 11.6 expected, 14 with a death
+  chance 0.20 to 0.30 | base: 53 gathers, 13.2 expected, 16 with a death | tree: 59 gathers, 14.7 expected, 13 with a death
+  chance 0.30 to 0.40 | base: 39 gathers, 13.6 expected, 15 with a death | tree: 31 gathers, 10.5 expected, 17 with a death
+  chance 0.40 to 0.55 | base: 27 gathers, 12.4 expected, 15 with a death | tree: 27 gathers, 12.5 expected, 16 with a death
+  chance 0.55 to 1.00 | base: 49 gathers, 36.4 expected, 42 with a death | tree: 42 gathers, 32.9 expected, 38 with a death
+i1903mj
+  chance 0.00 to 0.10 | base: 22 gathers, 0.3 expected, 0 with a death | tree: 28 gathers, 0.9 expected, 0 with a death
+  chance 0.10 to 0.20 | base: 19 gathers, 2.8 expected, 2 with a death | tree: 16 gathers, 2.2 expected, 2 with a death
+  chance 0.20 to 0.30 | base: 13 gathers, 3.3 expected, 1 with a death | tree: 18 gathers, 4.5 expected, 2 with a death
+  chance 0.30 to 0.40 | base: 8 gathers, 2.7 expected, 1 with a death | tree: 2 gathers, 0.7 expected, 0 with a death
+  chance 0.40 to 0.55 | base: 2 gathers, 0.9 expected, 0 with a death | tree: 3 gathers, 1.4 expected, 1 with a death
+  chance 0.55 to 1.00 | base: 3 gathers, 1.9 expected, 1 with a death | tree: 0 gathers, 0.0 expected, 0 with a death
+with a death: refused by the base 64 by the tree 66 of 104
+all of ours [404, 104] expected 91.7 87.3, right 321 337 = 0.79 0.83

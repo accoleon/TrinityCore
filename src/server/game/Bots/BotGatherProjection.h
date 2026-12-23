@@ -558,6 +558,18 @@ namespace BotGatherProjection
         return place ? *place : Spot(next.back()->GetPosition());
     }
 
+    /// The creatures of a gather in the order its plan has them (`BotPatrolOrders::PlacesOf` reads the last place first): those the party fights
+    /// already, then the ones brought to them. The fight is where the last pack is, or back where the running fight is when a patrol comes there.
+    template <class Unit>
+    std::vector<Unit*> PlanOrder(std::vector<Unit*> const& fighting, std::vector<Unit*> const& next)
+    {
+        std::vector<Unit*> out(fighting);
+        for (Unit* const unit : next)
+            if (std::find(out.begin(), out.end(), unit) == out.end())
+                out.push_back(unit);
+        return out;
+    }
+
     /// Creatures that come together or not at all, with their chance and their number among the groups.
     struct Joining
     {

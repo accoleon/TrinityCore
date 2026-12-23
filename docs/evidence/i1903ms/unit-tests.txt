@@ -1,0 +1,55 @@
+ok   BotGatherProjection: a Brewmaster's first gather at +24 is part of the hall, and a row's scatter does not change it
+ok   BotGatherProjection: the chance of a death rises with the gather and with the key level
+ok   BotGatherProjection: the mean square of what a loss is beyond its healing
+ok   BotGatherProjection: a member's chance to die a second
+ok   BotGatherProjection: creatures' blows scatter on their own
+ok   BotGatherProjection: the tank draws the next pack from its ability's range
+ok   BotGatherProjection: a tank's own healing by its kit
+ok   BotGatherProjection: a logged group's gathers are taken with its own numbers
+ok   BotGatherProjection: one group's rows do not answer for another
+ok   BotGatherProjection: a party's first two pulls at +24 are one gather
+ok   BotGatherProjection: a pack the tank still walks to beside a fight adds less to its chance
+ok   BotGatherProjection: a gather brought to a fight is planned with the fight's creatures first
+ok   BotGatherProjection: a party that cannot be healed through a fight does not live through it
+ok   BotGatherProjection: a fight moves an entry's rate by a tenth at most
+ok   BotGatherProjection: own healing follows the party's damage
+ok   BotGatherProjection: the strikes go to the creature whose spike takes a whole pool, then to the largest
+ok   BotGatherProjection: major cooldowns count in full at the stand and at their mean share after it
+ok   BotGatherProjection: a measured second teaches the curve without the haste and the cooldowns that ran in it
+ok   BotGatherProjection: an easy fight does not teach a healing limit
+ok   BotGatherProjection: what a creature summons joins the fight while it lives
+ok   BotGatherProjection: a cast that imprisons every member summons a prison on each
+ok   BotGatherProjection: a creature counts in the kill time only from its arrival
+ok   BotGatherProjection: a patrol's arrival is measured from the first creature fighting
+ok   BotGatherProjection: the major cooldowns start at the stand of a pack brought over
+ok   BotGatherProjection: a creature that never arrives leaves the fight unkilled
+ok   BotGatherProjection: Simulate and Step walk one clock
+ok   BotGatherProjection: only the brought creatures hit the tank at the draw's share
+ok   BotGatherProjection: a pack brought to a running fight starts from the health the members have
+ok   BotGatherProjection: with more casters than interrupts the finished casts grow faster than the casters
+ok   BotGatherProjection: interrupts on cooldown and stops from the stand answer later
+ok   BotGatherProjection: controls of one category diminish to none
+ok   BotGatherProjection: an area stop takes every open cast
+ok   BotGatherProjection: finished heals lengthen the kill, up to the creatures' maximum health
+ok   BotGatherProjection: finished casts add to the chance of a death and their control takes the party's damage
+ok   BotGatherProjection: casters are struck first while they overrun the party
+ok   BotGatherProjection: the 17 creatures of route pulls 10-12 are too many at +24, each pull alone is not
+ok   A fight is placed by its creatures, and nothing is asked without a next creature
+ok   BotGatherProjection: the party's haste shortens the fight and its chance
+ok   BotGatherProjection: a creature that may come counts with its chance
+ok   BotGatherProjection: a pull brought to a fight is judged by a lower chance of a death than the party's own gather
+ok   BotGatherProjection: two creatures whose casts strike every member do not meet
+ok   BotPatrolRules: a place on a track and on a way
+ok   BotPatrolRules: the party lets the patrol pass, or walks when a wait gains nothing
+ok   BotPatrolRules: when the wait before a pull ends
+ok   BotPatrolRules: a stand clear of a patrol's walk for the fight's length
+ok   BotPatrolRules: a stand 18 yd off the patrol's walk is moved, one 35 yd off is kept
+ok   BotPatrolRules: a patrol far from the tank and near the gather's stand is watched
+ok   BotPatrolRules: a patrol that meets the party's walk or its stand comes to the gather
+ok   BotPatrolRules: a creature beside the stand is woken the likelier the nearer it stands
+ok   BotPatrolRules: a gather beside a patrol's walk is fought at its last pack, not where the draw was cast
+ok   BotPatrolRules: the logged stands by the last pack are clear of the patrol at every point of its walk
+ok   BotPatrolRules: the chance to join where no place is clear
+ok   BotPatrolRules: what a fight does about a patrol that comes to it
+ok   BotPatrolRules: a gather waits for a patrol that is about to go by, not for one no wait avoids
+54 cases, 326 checks, 0 failed

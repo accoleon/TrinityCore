@@ -854,7 +854,9 @@ namespace
             targets.back().Drawn = false;
             MarkFighting(targets.back());
         }
-        return ProjectWithPatrols(drawn, tank, run, members, targets, pack, stand, key, otherPerTank, seedPerHealth, d1, lust, joined, true);
+        // The plan of a gather brought to a fight may take it where that fight is, so the patrols are asked for with the fight's creatures first.
+        std::vector<Creature*> const all = BotGatherProjection::PlanOrder(fighting, pack);
+        return ProjectWithPatrols(drawn, tank, run, members, targets, all, stand, key, otherPerTank, seedPerHealth, d1, lust, joined, true);
     }
 
     /// The creature \a attacker's damage counts for: itself, a summon its summoner; null for a player's.
@@ -1356,14 +1358,15 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         Model drawn = fit;
         if (!beside.empty())
             drawn.MaxChance = OVERLAP_MAX_DEATH_CHANCE;
+        // Beside a fight the clock runs already while the tank walks to the first one.
         double walked = 0.0;
         Creature const* from = nullptr;
         std::size_t index = 0;
         for (uint32 const number : taken)
         {
             std::vector<Creature*> const& pack = byPull[number];
-            if (from)
-                walked += WalkSec(from->GetExactDist2d(pack.front()), tagYd, GATHER_YD_PER_SEC);
+            if (from || !beside.empty())
+                walked += WalkSec(from ? from->GetExactDist2d(pack.front()) : tank->GetExactDist2d(pack.front()), tagYd, GATHER_YD_PER_SEC);
             from = pack.front();
             for (std::size_t i = 0; i < pack.size(); ++i)
                 targets[index++].ArriveSec = walked;
