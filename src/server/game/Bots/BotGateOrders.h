@@ -181,6 +181,8 @@ private:
     using Run = BotDungeonMgr::Run;
 
     static Party& PartyOf(BotInstanceController& controller, Run const& run);
+    /// The gate's `done` row, once.
+    static void NoteDone(Party& party, Gate const& gate, Player* puller, Run const& run, int32 have);
     /// The run's gate state, or null when it has met no gate.
     static Party const* FindParty(BotInstanceController& controller, Run const& run);
 

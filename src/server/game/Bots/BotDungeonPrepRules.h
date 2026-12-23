@@ -128,6 +128,14 @@ namespace BotDungeonPrepRules
         return withinSec > 0.0f && startSec - BOSS_START_MARGIN_S > withinSec ? startSec - BOSS_START_MARGIN_S : withinSec;
     }
 
+    /// The time until such a boss attacks is \a startSec after the puller has walked \a walkSec to it: the walk counts when only the last
+    /// WALK_LAST creatures are left, which the others kill without the puller.
+    constexpr uint32 WALK_LAST = 3;
+    constexpr float BossStartsInSec(float startSec, float walkSec, uint32 creatures)
+    {
+        return startSec > 0.0f && creatures <= WALK_LAST ? startSec + walkSec : startSec;
+    }
+
     /// Whether to ask if the next pull fits beside the creatures the party still fights (`BotGatherCapacity::FitsBeside`
     /// answers): the puller may leave the fight, holds every creature of it (they follow it), the pack was fought for
     /// OVERLAP_FIGHT_MS. A creature of the pack nobody has drawn by then is one that waits, as the next pull's are, and keeps nobody.
@@ -200,13 +208,14 @@ namespace BotDungeonPrepRules
 
     /// How a fight the puller left for the next pull goes on: \a committed, that pull is opened; \a drawing, its walk or gather
     /// still runs; \a fights, a creature of it fights the party. The two packs are one fight from then on. Without a pull
-    /// after \a pickMs, or \a maxMs after the puller left, the creatures left are the party's fight again.
+    /// after \a pickMs, or \a maxMs after the puller left, the creatures left are the party's fight again. The choice of a \a boss does not
+    /// run out with \a pickMs: it ends at a health \a limit (`BossLimit`), or once the walk to the boss ended without its fight.
     enum class Overlap : uint8 { Goes, Joined, NoPull, Long };
-    constexpr Overlap OverlapOf(bool committed, bool drawing, bool fights, uint32 sinceMs, uint32 pickMs, uint32 maxMs)
+    constexpr Overlap OverlapOf(bool committed, bool drawing, bool fights, bool boss, bool limit, uint32 sinceMs, uint32 pickMs, uint32 maxMs)
     {
         if (committed && !drawing && fights)
             return Overlap::Joined;
-        if (!committed && sinceMs >= pickMs)
+        if (boss ? !drawing && (committed || limit) : !committed && sinceMs >= pickMs)
             return Overlap::NoPull;
         return sinceMs >= maxMs ? Overlap::Long : Overlap::Goes;
     }

@@ -65,6 +65,14 @@ namespace BotCarryRules
         bool Ends(unsigned nowMs) const { return SinceMs && nowMs - LastMs <= SHUT_GAP_MS && nowMs - SinceMs >= SHUT_MS; }
     };
 
+    /// Whether the puller of a carry gather goes on from the stand to its boss before the pack has closed on it: the boss can be pulled
+    /// (\a pullable), every creature of the pack that fights comes for the puller (\a loose do not), the healers begin a boss
+    /// (\a healersTake) and the puller's health lets it draw (\a draws). The pack follows it to the boss either way.
+    constexpr bool GoesOnToBoss(bool pullable, unsigned loose, bool healersTake, bool draws)
+    {
+        return pullable && !loose && healersTake && draws;
+    }
+
     /// The walk left to the boss from where its pack is fought until the boss can be pulled (the Mythic+ logs: 40 to 52 yd, the
     /// damage dealers strike the pack there while a member spends the gate's last uses).
     constexpr float STAND_YD = 45.0f;

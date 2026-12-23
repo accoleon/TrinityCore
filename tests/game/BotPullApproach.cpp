@@ -697,3 +697,19 @@ TEST_CASE("BotPullApproach::GatherGroup keeps a named route's pulls in their ord
     CHECK(order(false).front() == 0);
     CHECK(order(false).back() == 3);
 }
+
+TEST_CASE("BotPullApproach: the walk to a boss brought to a fight ends with the boss's fight", "[Bots]")
+{
+    using BotPullApproach::BossWalk;
+    using BotPullApproach::BossWalkOf;
+    using BotPullApproach::BossLimit;
+    // The puller is in the fight it left all the way: that alone ends nothing.
+    REQUIRE(BossWalkOf(false, false, false) == BossWalk::Goes);
+    REQUIRE(BossWalkOf(false, false, true) == BossWalk::Limit);
+    REQUIRE(BossWalkOf(false, true, false) == BossWalk::Met);
+    // A boss that fights is opened, whatever else came along.
+    REQUIRE(BossWalkOf(true, true, true) == BossWalk::Opened);
+    REQUIRE_FALSE(BossLimit(false, BotPullApproach::STOP_PCT));
+    REQUIRE(BossLimit(false, BotPullApproach::STOP_PCT - 1.0f));
+    REQUIRE(BossLimit(true, 100.0f));
+}

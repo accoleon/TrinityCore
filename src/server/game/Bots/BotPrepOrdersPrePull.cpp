@@ -114,6 +114,7 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
     if (!group)
         return false;
 
+    uint32 const countdownS = BotPrePull::CountdownS(run.PullRoute.KeyLevel);
     uint32 members = 0;
     Player* fighting = nullptr;
     Player const* farthest = nullptr;
@@ -136,7 +137,7 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
     }
 
     // A boss the instance makes attackable at a known moment: the countdown ends with it.
-    bool const waitsForBoss = !fighting && BotPrePull::AwaitsBoss(prePull.Boss == boss->GetGUID() && prePull.EndMs, AttackableInMs(boss));
+    bool const waitsForBoss = !fighting && BotPrePull::AwaitsBoss(prePull.Boss == boss->GetGUID() && prePull.EndMs, AttackableInMs(boss), countdownS);
     if (waitsForBoss)
     {
         GiveHold(controller, bot, run, HOLD_SETTLE, now);
@@ -214,27 +215,27 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
                     Close(controller.OrderBoard(), member->GetGUID(), PrepStep::Spot, OrderState::Cancelled, Reason::NeedGone, now);
             prePull.Boss = boss->GetGUID();
             prePull.StartMs = now ? now : 1;
-            prePull.EndMs = prePull.StartMs + BotPrePull::COUNTDOWN_S * IN_MILLISECONDS;
+            prePull.EndMs = prePull.StartMs + countdownS * IN_MILLISECONDS;
             // The puller's opening at the countdown's end puts the boss, and with the encounter the raid, in combat: the
             // openers land just after it.
             float const walkYd = std::max(0.0f, bot->GetExactDist2d(boss) - bot->GetMeleeRange(boss));
-            prePull.LandMs = BotPrePull::LandMs(prePull.StartMs, BotPrePull::COUNTDOWN_S * IN_MILLISECONDS, PREPULL_LAND_SLACK_MS);
+            prePull.LandMs = BotPrePull::LandMs(prePull.StartMs, countdownS * IN_MILLISECONDS, PREPULL_LAND_SLACK_MS);
 
             // The group countdown a player sees (`/countdown`): the same timer a member's own countdown starts.
-            group->StartCountdown(CountdownTimerType::PlayerCountdown, Seconds(BotPrePull::COUNTDOWN_S));
+            group->StartCountdown(CountdownTimerType::PlayerCountdown, Seconds(countdownS));
             WorldPackets::Misc::StartTimer timer;
             timer.Type = CountdownTimerType::PlayerCountdown;
-            timer.TotalTime = Seconds(BotPrePull::COUNTDOWN_S);
-            timer.TimeLeft = Seconds(BotPrePull::COUNTDOWN_S);
+            timer.TotalTime = Seconds(countdownS);
+            timer.TimeLeft = Seconds(countdownS);
             timer.PlayerGuid = bot->GetGUID();
             group->BroadcastPacket(timer.Write(), false);
 
             RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "started").UInt("entry", boss->GetEntry())
-                .Str("name", boss->GetName()).Str("guid", boss->GetGUID().ToString()).UInt("countdown_s", BotPrePull::COUNTDOWN_S)
+                .Str("name", boss->GetName()).Str("guid", boss->GetGUID().ToString()).UInt("countdown_s", countdownS)
                 .UInt("land_ms", prePull.LandMs - prePull.StartMs).Real("walk_yd", walkYd).UInt("members", members).Emit();
-            sBotDungeonMgr->Announce(run, "Pull", Trinity::StringFormat("{} pulls {} in {}", bot->GetName(), boss->GetName(), BotPrePull::COUNTDOWN_S), 2);
+            sBotDungeonMgr->Announce(run, "Pull", Trinity::StringFormat("{} pulls {} in {}", bot->GetName(), boss->GetName(), countdownS), 2);
             TC_LOG_INFO("bots", "Bot '{}' pre-pull: countdown {} s on {} '{}' ({} members), openers land {} ms after it starts",
-                bot->GetName(), BotPrePull::COUNTDOWN_S, boss->GetEntry(), boss->GetName(), members, prePull.LandMs - prePull.StartMs);
+                bot->GetName(), countdownS, boss->GetEntry(), boss->GetName(), members, prePull.LandMs - prePull.StartMs);
             [[fallthrough]];
         }
         case Phase::Count:

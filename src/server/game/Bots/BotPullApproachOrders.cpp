@@ -48,6 +48,7 @@
 #include "CreatureGroups.h"
 #include "DetourNavMeshQuery.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "GroupMgr.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -133,6 +134,8 @@ namespace
     /// while the puller stands in its melee reach, is left after this: the drawn pack does not beat on a puller that
     /// stands still.
     constexpr uint32 LEG_FIGHTING_MS = 2500;
+    /// The guide's walk is given again about once a second: the puller that leaves a fight is on it for this long after its last step.
+    constexpr uint32 LEAVE_WALK_MS = 1500;
     /// The current leg's way is checked again this often while it is walked.
     constexpr uint32 LEG_CHECK_MS = 250;
     /// A pack farther than this from the puller is fought where it stands when its gather's stand is the tank's (`StandsAtPack`).
@@ -1347,11 +1350,11 @@ namespace
 
 /// The gather's last step: the puller stands at its stand (`Advance`; a carry gather: in front of its boss) and the
 /// creatures fighting the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
-/// `COLLAPSE_MS`.
+/// `COLLAPSE_MS`. A carry gather whose boss can be pulled does not wait for that (`BotCarryRules::GoesOnToBoss`).
 void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     Group* const group = tank->GetGroup();
-    uint32 fighting = 0, near = 0;
+    uint32 fighting = 0, near = 0, loose = 0;
     float farYd = 0.0f;
     uint32 farEntry = 0;
     for (ObjectGuid const& guid : run.Pack)
@@ -1360,6 +1363,8 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group))
             continue;
         ++fighting;
+        if (creature->GetVictim() != tank && !creature->IsSessile())
+            ++loose;
         float const yd = tank->GetExactDist2d(creature);
         if (yd <= COLLAPSE_YD)
             ++near;
@@ -1393,16 +1398,28 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     FaceStandPack(tank, run.Pull.WalkCollapseTurns);
     uint32 const spent = getMSTimeDiff(run.Pull.WalkCollapseMs, now);
     bool const stacked = float(near) >= COLLAPSE_SHARE * float(fighting);
-    if (!fresh && !stacked && spent < COLLAPSE_MS)
+    // A pack carried to a boss that can be pulled closes on the puller at the boss.
+    bool goesOn = false;
+    if (Creature const* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss); boss && fighting)
+    {
+        std::string healer;
+        InstanceScript const* const script = boss->GetInstanceScript();
+        bool const pullable = boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+            && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && !(script && script->GetBotBossAttackableInMs(boss));
+        float const mana = BotPrepOrders::HealerManaFloor(tank, run, healer);
+        goesOn = BotCarryRules::GoesOnToBoss(pullable, loose, BotDungeonPrepRules::HealerTakesBoss(mana),
+            !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f));
+    }
+    if (!fresh && !stacked && !goesOn && spent < COLLAPSE_MS)
         return;
-    if (fresh && !stacked)
+    if (fresh && !stacked && !goesOn)
     {
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "collapse_begin").UInt("chain", run.Chain.ChainId)
             .UInt("fighting", fighting).UInt("near", near).Real("far_yd", farYd).UInt("far_entry", farEntry)
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
         return;
     }
-    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", stacked ? "collapsed" : "collapse_bound").UInt("chain", run.Chain.ChainId)
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", stacked ? "collapsed" : goesOn ? "goes_on" : "collapse_bound").UInt("chain", run.Chain.ChainId)
         .UInt("fighting", fighting).UInt("near", near).Real("far_yd", farYd).UInt("far_entry", farEntry).UInt("stand_ms", spent)
         .UInt("turns", run.Pull.WalkCollapseTurns)
         .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
@@ -2062,6 +2079,50 @@ namespace
 
 /// The controller's step of a planned walk: closes the current leg when its creature joined the fight (or it is spent),
 /// checks the current leg's way and issues its order.
+namespace
+{
+    /// Whether the open walk leg of \a run brings a boss to the party's fight.
+    bool BringsBoss(Run const& run)
+    {
+        return run.Pull.Walk == WalkPlanState::Planned && !run.Pull.WalkGather && !run.Pull.OverlapBoss.IsEmpty()
+            && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target == run.Pull.OverlapBoss;
+    }
+
+    /// Whether a creature of the map fights \a tank that is neither of the fight it left nor its boss. A summon is of that fight.
+    bool MetOnBossWalk(Player* tank, Run const& run)
+    {
+        for (auto const& [guid, reference] : tank->GetCombatManager().GetPvECombatRefs())
+            if (Unit* const other = reference->GetOther(tank); other && other->IsAlive() && !run.Pull.Leftover.count(guid) && guid != run.Pull.OverlapBoss)
+                if (Creature const* const creature = other->ToCreature(); creature && creature->GetSpawnId())
+                    return true;
+        return false;
+    }
+}
+
+bool BotPullApproachOrders::DrawsBoss(Player* tank)
+{
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending || !BringsBoss(*entry))
+        return false;
+    Order const* const order = OpenOrder(entry.Controller()->OrderBoard(), entry->Pull.WalkOrder);
+    return order && !order->Walk.Hold;
+}
+
+bool BotPullApproachOrders::LeavesFight(Player* tank)
+{
+    if (DrawsBoss(tank))
+        return true;
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending || entry->Pull.Leftover.empty()
+        || entry->Pull.OverlapPull || !entry->Pack.empty() || BotPrepOrders::FightsBesidesLeftover(*entry, tank))
+        return false;
+    // Only while the walk runs: a puller held where it stands goes on striking what is left.
+    uint32 const now = getMSTime();
+    if (tank->isMoving() && tank->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        entry->Pull.LeaveWalkMs = now ? now : 1;
+    return entry->Pull.LeaveWalkMs && getMSTimeDiff(entry->Pull.LeaveWalkMs, now) < LEAVE_WALK_MS;
+}
+
 void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     Group* const group = tank->GetGroup();
@@ -2096,6 +2157,19 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             std::rotate(first, leg, leg + 1);
         }
     }
+    else if (BringsBoss(run))
+    {
+        // The leg lasts until the boss fights the party: the puller is in the fight it left all the way.
+        using BotPullApproach::BossWalk;
+        Creature* const boss = ObjectAccessor::GetCreature(*tank, run.Pull.OverlapBoss);
+        BossWalk const walk = BotPullApproach::BossWalkOf(boss && BotDungeonMgr::FightsParty(boss, group), MetOnBossWalk(tank, run), BotPrepOrders::BossLimit(tank));
+        if (walk != BossWalk::Goes)
+        {
+            run.Pull.OverlapHeld = walk == BossWalk::Opened ? "opened" : walk == BossWalk::Met ? "met" : "health";
+            return EndPlan(board, tank, run, now, run.Pull.OverlapHeld.c_str(), walk == BossWalk::Opened ? OrderState::Landed : OrderState::Cancelled,
+                Reason::None, nullptr);
+        }
+    }
     else if (BotPrepOrders::FightsBesidesLeftover(run, tank))
     {
         // The leg that opens the pull ends once the puller fights: it opened, or something met it on the way; the
@@ -2127,7 +2201,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             done = "joined";
         else if (gather && run.Chain.ChainSkipped.count(leg.Target))
             done = "skipped", state = OrderState::Missed, reason = Reason::NoOutcome;
-        else if (!gather && order && order->State == OrderState::Fired)
+        else if (!gather && order && order->State == OrderState::Fired && !BringsBoss(run))
             done = "opened";
         else if (order && order->Walk.ArrivedMs && getMSTimeDiff(order->Walk.ArrivedMs, now)
             >= ((fighting && (tank->IsWithinMeleeRange(target) || EndsFar(leg, target, tank)))
@@ -2209,7 +2283,11 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         }
         CloseOrder(board, run, state, reason, now);
         if (!gather)
+        {
+            if (BringsBoss(run))
+                run.Pull.OverlapHeld = done;
             return EndPlan(board, tank, run, now, done, OrderState::Landed, Reason::None, nullptr);
+        }
         // The next leg's way was planned from this creature's spot; the puller draws a pack from range or as it comes
         // within its aggro radius and stands elsewhere, so the way is checked (and planned again when blocked) from where
         // it stands.
@@ -3419,6 +3497,12 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     // the gathered pack (`StandWindow`), and in any trash fight with an immobile kill-first creature (`AnchorFight`).
     if (!tank->IsAlive())
         return false;
+    if (DrawsBoss(tank))
+    {
+        if (auto const kept = controller.TankState().StandStep.find(tank->GetGUID()); kept != controller.TankState().StandStep.end())
+            kept->second.Stepping = false;
+        return false;
+    }
     uint32 const now = getMSTime();
     uint32 const standMs = run.Chain.StandAtMs ? getMSTimeDiff(run.Chain.StandAtMs, now) : 0;
     bool const window = StandWindow(run, now);
@@ -4559,7 +4643,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     }
     // A gather leg's walk arrives once the puller stands within its creature's aggro radius: the leg's join bound runs
     // from there, not from the leg's start (the walk to a far pack takes longer than the bound).
-    if (!order->Walk.ArrivedMs && (!run.Pull.WalkGather || !target || order->Walk.Open
+    bool const bringsBoss = target && BringsBoss(run);
+    if (!order->Walk.ArrivedMs && (((!run.Pull.WalkGather || order->Walk.Open) && !bringsBoss) || !target
         || tank->IsWithinDist(target, AggroRadius(target, tank))))
         order->Walk.ArrivedMs = now ? now : 1;
 
@@ -4575,7 +4660,10 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     }
 
     // The leg that opens the pull: the puller opens on the head as the commit would have.
-    if (order->Walk.Open)
+    // A boss is brought to the party's fight as a gather brings a pack: drawn from range or walked into until it fights.
+    if (bringsBoss && !movementOverridden && !target->IsInCombat() && RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now))
+        return finish(true);
+    if (order->Walk.Open && !bringsBoss)
     {
         if (order->State != OrderState::Fired)
         {
@@ -4598,9 +4686,14 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         tank->Attack(target, true);
     if (movementOverridden)
         return finish(true);
-    if (GatherRing(tank, run, target->GetPositionX(), target->GetPositionY()))
+    if (bringsBoss)
+    {
+        if (BotAI::MayMoveBot(tank, MoveOwner::Run, "boss_draw") && BotAI::UsePullWalkAbility(tank, target))
+            return finish(true);
+    }
+    else if (GatherRing(tank, run, target->GetPositionX(), target->GetPositionY()))
         return finish(true);
-    if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
+    else if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
         target->GetPositionY(), target->GetPositionZ(), run.Pull.WalkRegroup, DrawLeftSec(tank, run), LastLeg(tank, run)) || BotAI::UsePullWalkAbility(tank, target)))
         return finish(true);
     bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;

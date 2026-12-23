@@ -288,12 +288,21 @@ TEST_CASE("BotDungeonPrepRules: a healer that lasts the next pull does not hold 
 
 TEST_CASE("BotDungeonPrepRules: a pull brought to a fight joins it, or the fight is the party's again", "[bots][dungeonprep]")
 {
-    REQUIRE(OverlapOf(false, false, false, 3999, 4000, 45000) == Overlap::Goes);
-    REQUIRE(OverlapOf(false, false, false, 4000, 4000, 45000) == Overlap::NoPull);
-    REQUIRE(OverlapOf(true, true, true, 20000, 4000, 45000) == Overlap::Goes);
-    REQUIRE(OverlapOf(true, false, false, 20000, 4000, 45000) == Overlap::Goes);
-    REQUIRE(OverlapOf(true, false, true, 100, 4000, 45000) == Overlap::Joined);
-    REQUIRE(OverlapOf(true, true, true, 45000, 4000, 45000) == Overlap::Long);
+    REQUIRE(OverlapOf(false, false, false, false, false, 3999, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(false, false, false, false, false, 4000, 4000, 45000) == Overlap::NoPull);
+    REQUIRE(OverlapOf(true, true, true, false, false, 20000, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(true, false, false, false, false, 20000, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(true, false, true, false, false, 100, 4000, 45000) == Overlap::Joined);
+    REQUIRE(OverlapOf(true, true, true, false, false, 45000, 4000, 45000) == Overlap::Long);
+    // A boss: its walk goes on past the pick's time; ended without the boss's fight, the creatures left are the fight again.
+    REQUIRE(OverlapOf(true, true, false, true, false, 20000, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(true, false, true, true, false, 20000, 4000, 45000) == Overlap::Joined);
+    REQUIRE(OverlapOf(true, false, false, true, false, 20000, 4000, 45000) == Overlap::NoPull);
+    // Its choice does not run out with the pick's time, but at a health limit; a walk under way ends itself.
+    REQUIRE(OverlapOf(false, false, false, true, false, 20000, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(false, false, false, true, true, 100, 4000, 45000) == Overlap::NoPull);
+    REQUIRE(OverlapOf(true, true, false, true, true, 100, 4000, 45000) == Overlap::Goes);
+    REQUIRE(OverlapOf(false, false, false, true, false, 45000, 4000, 45000) == Overlap::Long);
 }
 
 TEST_CASE("BotDungeonPrepRules: a member beside the puller is with it without sight", "[bots][dungeonprep]")
@@ -459,6 +468,10 @@ TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a
     REQUIRE(WalkOnSec(4.0f, 10.2f) > 8.6f);
     REQUIRE(WalkOnSec(4.0f, 10.2f) < 8.8f);
     REQUIRE(WalkOnSec(0.0f, 10.2f) == 0.0f);
+    // Loa Speaker Nanea 94 yd ahead: the walk to her counts for the last three creatures only.
+    REQUIRE(BossStartsInSec(10.2f, 13.4f, 3) > 23.5f);
+    REQUIRE(BossStartsInSec(10.2f, 13.4f, 4) == 10.2f);
+    REQUIRE(BossStartsInSec(0.0f, 13.4f, 1) == 0.0f);
 }
 
 TEST_CASE("BotDungeonPrepRules: the pack that comes with a pull", "[bots][dungeonprep]")

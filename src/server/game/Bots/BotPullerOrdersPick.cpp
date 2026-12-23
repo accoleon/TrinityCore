@@ -19,6 +19,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
+#include "BotCarryOrders.h"
 
 namespace
 {
@@ -1729,12 +1730,17 @@ void BotPullerOrders::LogBossPullTrash(BotInstanceController& controller, Player
     Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
 
     uint32 inCombat = 0;
+    double fightHealth = 0.0, fightFull = 0.0;
     for (Unit* unit : found)
     {
         Creature* const creature = unit->ToCreature();
         Unit* const victim = creature->GetVictim();
         if (creature->IsInCombat())
+        {
             ++inCombat;
+            fightHealth += double(creature->GetHealth());
+            fightFull += double(creature->GetMaxHealth());
+        }
         TC_LOG_INFO("bots", "Bot '{}' boss pull: trash alive at '{}' (order {}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd, {:.1f} yd from the tank{}, {}, victim '{}', {}{}",
             bot->GetName(), step.NpcName, step.Order, creature->GetEntry(), creature->GetName(), creature->GetSpawnId(),
             creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), creature->GetExactDist2d(x, y),
@@ -1747,7 +1753,8 @@ void BotPullerOrders::LogBossPullTrash(BotInstanceController& controller, Player
     TC_LOG_INFO("bots", "Bot '{}' boss pull: '{}' (order {}) in progress with {} trash alive within {:.0f} yd ({} in combat)",
         bot->GetName(), step.NpcName, step.Order, uint32(found.size()), BOT_DUNGEON_BOSS_PULL_TRASH_RANGE, inCombat);
     RunRow("pull", "boss_pull_trash", bot, run.Group, run.InstanceId).UInt("order", step.Order).Str("boss_name", step.NpcName)
-        .UInt("alive", uint32(found.size())).UInt("in_combat", inCombat).Emit();
+        .UInt("alive", uint32(found.size())).UInt("in_combat", inCombat).Real("fight_health", fightHealth)
+        .Real("fight_health_pct", fightFull > 0.0 ? 100.0 * fightHealth / fightFull : 0.0).Emit();
 }
 
 Creature* BotPullerOrders::PickBossRoomTrash(BotInstanceController& controller, Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
@@ -1925,6 +1932,33 @@ Creature* BotPullerOrders::PickBossRoomTrashAhead(BotInstanceController& control
     std::vector<ObjectGuid> bossPack;
     CollectPackAround(bot, boss, bossPack);
     return PickBossRoomTrash(controller, bot, run, boss, bossPack, density, outPack, refused);
+}
+
+bool BotPullerOrders::PickOverlapBoss(BotInstanceController& controller, Player* bot, Run& run, PullPick& pick)
+{
+    auto const held = [&run](std::string why)
+    {
+        run.Pull.OverlapHeld = std::move(why);
+        return false;
+    };
+    Creature* const boss = ObjectAccessor::GetCreature(*bot, run.Pull.OverlapBoss);
+    if (!boss || !boss->IsAlive() || !IsFightableHostile(bot, boss))
+        return held("boss_gone");
+    if (!boss->IsInCombat())
+    {
+        if (BotCarryOrders::HoldsBoss(run, boss))
+            return held("boss_carry");
+        if (std::string const why = pick.Density.Refusal(bot, boss); !why.empty())
+            return held("density:" + why);
+        if (HeadReach(bot, boss, nullptr, [&controller, &run, bot](Creature* c) { return PatrolReachable(controller, bot, run, c); }) != PullReach::Yes)
+            return held("boss_reach");
+    }
+    if (!CollectPackAround(bot, boss, pick.Pack))
+        return held("boss_pack");
+    pick.Target = boss;
+    pick.Picker = BotPullerRules::Picker::Guide;
+    run.Pull.OverlapHeld = "picked";
+    return true;
 }
 
 Creature* BotPullerOrders::PickGuideTarget(BotInstanceController& controller, Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,

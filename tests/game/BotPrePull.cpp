@@ -111,11 +111,11 @@ TEST_CASE("BotPrePull: the spots' bands and places", "[bots][prepull]")
 
 TEST_CASE("BotPrePull: the countdown on a boss still unattackable ends when it can be attacked", "[bots][prepull]")
 {
-    REQUIRE(BotPrePull::AwaitsBoss(false, 25000));
-    REQUIRE_FALSE(BotPrePull::AwaitsBoss(false, 5000));
-    REQUIRE_FALSE(BotPrePull::AwaitsBoss(false, 0));
+    REQUIRE(BotPrePull::AwaitsBoss(false, 25000, 5));
+    REQUIRE_FALSE(BotPrePull::AwaitsBoss(false, 5000, 5));
+    REQUIRE_FALSE(BotPrePull::AwaitsBoss(false, 0, 5));
     // A countdown under way is not held again.
-    REQUIRE_FALSE(BotPrePull::AwaitsBoss(true, 25000));
+    REQUIRE_FALSE(BotPrePull::AwaitsBoss(true, 25000, 5));
 }
 
 TEST_CASE("BotPrePull: the countdown waits for a member far away, bounded", "[bots][prepull]")
@@ -129,4 +129,18 @@ TEST_CASE("BotPrePull: the countdown waits for a member far away, bounded", "[bo
     REQUIRE(BotPrePull::ComesCloser(210.0f, 230.0f));
     REQUIRE_FALSE(BotPrePull::ComesCloser(215.0f, 230.0f));
     REQUIRE_FALSE(BotPrePull::ComesCloser(260.0f, 230.0f));
+}
+
+TEST_CASE("BotPrePull: a running keystone's countdown covers the openers and no more", "[Bots]")
+{
+    using namespace BotPrePull;
+    REQUIRE(CountdownS(0) == COUNTDOWN_S);
+    REQUIRE(CountdownS(20) == KEY_COUNTDOWN_S);
+    REQUIRE(AwaitsBoss(false, 2001, CountdownS(20)));
+    REQUIRE_FALSE(AwaitsBoss(false, 2000, CountdownS(20)));
+    // From the countdown's start: Arcane Blast lands at the openers' moment, Pyroblast is due at once.
+    uint32 const start = 100000, land = LandMs(start, CountdownS(20) * 1000, 800);
+    REQUIRE_FALSE(OpenerDue(start, land, 2250));
+    REQUIRE(OpenerDue(land - 2250, land, 2250));
+    REQUIRE(OpenerDue(start, land, 4000));
 }

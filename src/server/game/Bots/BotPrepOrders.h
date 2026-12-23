@@ -301,6 +301,8 @@ public:
     /// The same for a member that would leave the puller (a boon, a gate's spawn): the creatures the next pull is brought to
     /// (`Run::PullState::OverlapPull`) are a fight for it, what only dies out is not.
     static bool FightsForErrand(BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether the party of \a tank is in no state to have a boss brought to its fight (`BotPullApproach::BossLimit`).
+    static bool BossLimit(Player const* tank);
 
     /// What the run's party hold decided.
     enum class Decision
@@ -478,7 +480,7 @@ private:
     static bool BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting, double& killSec);
     /// The seconds until the next boss of the route turns on the party by the instance's script once a member comes near
     /// (`InstanceScript::GetBotBossAttackableInMs`), no other pull left before it; 0 when it is pulled like any other.
-    static float BossStartSec(BotInstanceController& controller, Player* tank, Run& run);
+    static float BossStartSec(BotInstanceController& controller, Player* tank, Run& run, uint32 creatures);
     /// \a bot's drinks (once per run) and its carried pre-pull consumables (every few seconds), out of combat.
     static void SupplyConsumables(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
     /// Records the party objects members placed round \a bot.

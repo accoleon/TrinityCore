@@ -117,3 +117,13 @@ TEST_CASE("BotCarryRules: a run back goes round the packs the route left alive",
     CHECK(BotPullApproach::FirstOnWalk({ 4234.0f, -5461.0f }, { { 4239.0f, -5485.0f }, { 4242.0f, -5497.0f } }, pack) == -1);
     CHECK(BotPullApproach::FirstOnWalk({ 4221.0f, -5463.0f }, { { 4242.0f, -5497.0f } }, pack) == 0);
 }
+
+TEST_CASE("BotCarryRules: a carry gather goes on to a boss that can be pulled without waiting for its pack", "[Bots]")
+{
+    using BotCarryRules::GoesOnToBoss;
+    REQUIRE(GoesOnToBoss(true, 0, true, true));
+    REQUIRE_FALSE(GoesOnToBoss(false, 0, true, true));   // its gate is short: the pack is fought at the stand
+    REQUIRE_FALSE(GoesOnToBoss(true, 1, true, true));    // a creature on a member would stay with it
+    REQUIRE_FALSE(GoesOnToBoss(true, 0, false, true));
+    REQUIRE_FALSE(GoesOnToBoss(true, 0, true, false));
+}

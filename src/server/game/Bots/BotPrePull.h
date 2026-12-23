@@ -46,6 +46,10 @@ namespace BotPrePull
     /// The countdown the members see and time their openers to, how old a countdown that never reached its end may be, and
     /// the longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     inline constexpr uint32 COUNTDOWN_S = 5;
+    /// In a running keystone, whose clock the countdown costs: an opener of up to 2.25 s (Arcane Blast) cast at its start still lands at
+    /// the openers' moment (`LandMs`); a longer one (Pyroblast, 4 s) starts with it and lands after the pull.
+    inline constexpr uint32 KEY_COUNTDOWN_S = 2;
+    inline constexpr uint32 CountdownS(uint32 keyLevel) { return keyLevel ? KEY_COUNTDOWN_S : COUNTDOWN_S; }
     inline constexpr uint32 STALE_MS = 30000;
     inline constexpr uint32 SETTLE_MS = 12000;
 
@@ -71,10 +75,10 @@ namespace BotPrePull
     }
 
     /// Whether the countdown on a boss that cannot be attacked yet waits: it starts when \a attackableInMs (the time until the
-    /// instance makes the boss attackable) is no longer than the countdown, so both end together.
-    inline bool AwaitsBoss(bool counting, uint32 attackableInMs)
+    /// instance makes the boss attackable) is no longer than the countdown of \a countdownS, so both end together.
+    inline bool AwaitsBoss(bool counting, uint32 attackableInMs, uint32 countdownS)
     {
-        return !counting && attackableInMs > COUNTDOWN_S * 1000;
+        return !counting && attackableInMs > countdownS * 1000;
     }
 
     /// A member further than AWAY_YD from the puller (about the walk the countdown covers) is waited for before the countdown, at most

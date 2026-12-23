@@ -22,6 +22,7 @@
 #include "BotGateOrders.h"
 #include "BotPassageOrders.h"
 #include "BotPrepOrders.h"
+#include "BotPullApproachOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotWayOrders.h"
 
@@ -583,6 +584,10 @@ void BotAI::UpdateInstanceParty()
     bool const tankSwap = UpdateEncounterTankSwap();
     mechanic(MoveOwner::TankSwap, "UpdateEncounterTankSwap", tankSwap && _tankSwapWalked);
     if (tankSwap)
+        return;
+
+    // The puller walks out of the fight it leaves: to the boss it brings to it, or on while its last creatures die.
+    if (BotPullApproachOrders::LeavesFight(me))
         return;
 
     bool const assisting = UpdatePartyAssist(anchor);

@@ -436,6 +436,14 @@ bool BotGateOrders::HoldsBot(Player const* bot)
 
 // ---- the decision -----------------------------------------------------------------------------------------------------
 
+void BotGateOrders::NoteDone(Party& party, Gate const& gate, Player* puller, Run const& run, int32 have)
+{
+    if (party.DoneLogged.insert(gate.BossEntry).second)
+        RunRow("gate", "done", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("world_state", gate.WsId)
+            .Int("value", have).Int("needed", gate.WsValue).UInt("uses", party.Uses)
+            .Real("s", party.StartMs ? getMSTimeDiff(party.StartMs, getMSTime()) / 1000.0 : 0.0).Emit();
+}
+
 bool BotGateOrders::Pending(BotInstanceController& controller, Player* puller, Run const& run, BotGuideStep const& step)
 {
     if (step.Action != BotGuideAction::Kill || !run.Guided || !puller->GetMap())
@@ -445,8 +453,12 @@ bool BotGateOrders::Pending(BotInstanceController& controller, Player* puller, R
     if (!gate)
         return false;
     Party const* const party = FindParty(controller, run);
-    return BotGateRules::StandOf(party && party->GaveUp.count(gate->BossEntry),
-        WorldStateMgr::GetValue(int32(gate->WsId), puller->GetMap()), gate->WsValue) == Stand::Short;
+    int32 const have = WorldStateMgr::GetValue(int32(gate->WsId), puller->GetMap());
+    Stand const stand = BotGateRules::StandOf(party && party->GaveUp.count(gate->BossEntry), have, gate->WsValue);
+    // The guide's walk decides the gate only between fights: the question from a fight sees it reached first.
+    if (stand == Stand::Reached && party)
+        NoteDone(PartyOf(controller, run), *gate, puller, run, have);
+    return stand == Stand::Short;
 }
 
 void BotGateOrders::BuildSpawns(Party& party, Gate const& gate, Player* puller, Run const& run)
@@ -1050,10 +1062,7 @@ bool BotGateOrders::Decide(BotInstanceController& controller, Player* puller, Ru
         case Stand::GivenUp:
             return false;
         case Stand::Reached:
-            if (party.DoneLogged.insert(gate->BossEntry).second)
-                RunRow("gate", "done", puller, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
-                    .Int("value", have).Int("needed", gate->WsValue).UInt("uses", party.Uses)
-                    .Real("s", party.StartMs ? getMSTimeDiff(party.StartMs, now) / 1000.0 : 0.0).Emit();
+            NoteDone(party, *gate, puller, run, have);
             CloseWalk(board, run.Group, OrderState::Cancelled, Reason::NeedGone, now);
             CloseUses(board, run.Group, Reason::NeedGone, now);
             return false;

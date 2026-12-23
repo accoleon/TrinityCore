@@ -227,6 +227,10 @@ public:
     static void LetGo(BotInstanceController& controller, Run& run, BotOrder::OrderState state, BotOrder::Reason why, uint32 now);
 
 private:
+    struct PullPick;
+    /// The boss the party's fight waits for (`Run::PullState::OverlapBoss`): picked where it stands, however far the guide's walk to it is.
+    /// False, with what holds it in `OverlapHeld`, when the puller cannot open on it now.
+    static bool PickOverlapBoss(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, PullPick& pick);
     /// One pull decision of `UpdatePuller`: the density measured for it, and the target, pack and picker the pick chose.
     struct PullPick
     {

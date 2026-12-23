@@ -27,6 +27,7 @@
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
 #include "BotPassageOrders.h"
+#include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
@@ -205,6 +206,16 @@ bool BotPrepOrders::FightsBesidesLeftover(Run const& run, Player const* member)
     return false;
 }
 
+bool BotPrepOrders::BossLimit(Player const* tank)
+{
+    bool dead = false;
+    if (Group const* const group = tank->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->GetMap() == tank->GetMap() && !member->IsAlive())
+                dead = true;
+    return BotPullApproach::BossLimit(dead, tank->GetHealthPct());
+}
+
 bool BotPrepOrders::FightsForErrand(Run const& run, Player const* member)
 {
     return run.Pull.OverlapPull ? member->IsInCombat() : FightsBesidesLeftover(run, member);
@@ -263,13 +274,14 @@ bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, R
     return false;
 }
 
-float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tank, Run& run)
+float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tank, Run& run, uint32 creatures)
 {
     BotDungeonRoute::Route const* const route = BotPullerOrders::RunRoute(tank, run);
     InstanceScript const* const script = tank->GetInstanceScript();
     if (!route || !run.Guide || !script)
         return 0.0f;
     uint32 startMs = 0;
+    float yd = 0.0f;
     for (BotDungeonRoute::Pull const& pull : route->Pulls)
         for (uint64 const spawn : pull.Spawns)
         {
@@ -277,12 +289,17 @@ float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tan
             for (auto it = range.first; it != range.second; ++it)
                 if (Creature const* const boss = it->second; boss && boss->IsInWorld() && boss->IsAlive() && !boss->IsInCombat()
                     && tank->GetExactDist2d(boss) <= sBotConfig->Dungeon.OverlapPullYards)
-                    startMs = std::max(startMs, script->GetBotBossAttackableInMs(boss));
+                    if (uint32 const inMs = script->GetBotBossAttackableInMs(boss); inMs > startMs)
+                    {
+                        startMs = inMs;
+                        yd = tank->GetExactDist2d(boss);
+                    }
         }
     if (!startMs)
         return 0.0f;
-    std::vector<std::vector<Creature*>> creatures;
-    return BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures).empty() ? startMs / 1000.0f : 0.0f;
+    std::vector<std::vector<Creature*>> pending;
+    return BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pending).empty()
+        ? BotDungeonPrepRules::BossStartsInSec(startMs / 1000.0f, yd / OVERLAP_WALK_YD_S, creatures) : 0.0f;
 }
 
 BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& controller, Player* tank, Run& run,
@@ -342,6 +359,12 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         if (!step || step->Action != BotGuideAction::Kill || BotGateOrders::Pending(controller, tank, run, *step))
         {
             refuse(0, "none_left");
+            return answer;
+        }
+        // A creature that starts its fight once a member comes to it is the next one: the puller walks to it while the last creatures die.
+        if (BossStartSec(controller, tank, run, left.Creatures) > 0.0f)
+        {
+            refuse(0, "opener");
             return answer;
         }
         for (uint32 const entry : step->NpcEntries())
@@ -447,6 +470,29 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     return answer;
 }
 
+namespace
+{
+    /// The row of a boss brought to a fight: the creatures of that fight still alive at the boss's first strike, and their health.
+    template <typename Run>
+    void RowBossJoined(Player* tank, Run const& run, uint32 now)
+    {
+        uint32 living = 0;
+        double health = 0.0, full = 0.0;
+        for (ObjectGuid const& guid : run.Pull.Leftover)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
+            {
+                ++living;
+                health += double(creature->GetHealth());
+                full += double(creature->GetMaxHealth());
+            }
+        Creature const* const boss = ObjectAccessor::GetCreature(*tank, run.Pull.OverlapBoss);
+        RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "boss_joined").UInt("pull_n", run.Pulls)
+            .UInt("entry", boss ? boss->GetEntry() : 0).Str("name", boss ? boss->GetName() : std::string()).UInt("creatures", living)
+            .Real("health", health).Real("health_pct", full > 0.0 ? 100.0 * health / full : 0.0)
+            .Real("seconds", getMSTimeDiff(run.Pull.LeftoverSinceMs, now) / 1000.0).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+    }
+}
+
 void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)
 {
     float const withinSec = sBotConfig->Dungeon.WalkOnLeftoverSeconds;
@@ -460,7 +506,13 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", result).UInt("pull_n", run.Pulls)
                 .UInt("creatures", run.Pull.Leftover.size()).UInt("route_pull", run.Pull.OverlapPull)
                 .Real("seconds", getMSTimeDiff(run.Pull.LeftoverSinceMs, now) / 1000.0)
+                .Str("held_by", run.Pull.OverlapPull ? run.Pull.OverlapHeld : std::string())
                 .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+        // A boss that was not brought is pulled later as any other: after its countdown.
+        if (PrePullState& prePull = party.PrePull; !run.Pull.OverlapBoss.IsEmpty() && prePull.Done == run.Pull.OverlapBoss
+            && std::find(run.Pack.begin(), run.Pack.end(), run.Pull.OverlapBoss) == run.Pack.end())
+            prePull.Done.Clear();
+        run.Pull.OverlapHeld.clear();
         run.Pull.Leftover.clear();
         run.Pull.LeftoverSinceMs = 0;
         run.Pull.OverlapPull = 0;
@@ -491,7 +543,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             bool const drawing = run.Chain.ChainGathering || run.Pull.Walk != Run::PullState::WalkPlanState::None;
             bool const fights = std::any_of(run.Pack.begin(), run.Pack.end(), [&](ObjectGuid const& guid)
                 { return !run.Pull.Leftover.count(guid) && BotDungeonMgr::FightsParty(map->GetCreature(guid), group); });
-            switch (BotDungeonPrepRules::OverlapOf(committed, drawing, committed && fights, getMSTimeDiff(run.Pull.LeftoverSinceMs, now),
+            switch (BotDungeonPrepRules::OverlapOf(committed, drawing, committed && fights, !run.Pull.OverlapBoss.IsEmpty(), BossLimit(tank), getMSTimeDiff(run.Pull.LeftoverSinceMs, now),
                 run.Pull.OverlapPickMs, OVERLAP_MAX_MS))
             {
                 case Overlap::Goes:
@@ -501,6 +553,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                     // The creatures left are carried into the boss: the members strike it and they die to the cleave.
                     if (!run.Pull.OverlapBoss.IsEmpty())
                     {
+                        RowBossJoined(tank, run, now);
                         run.Carry.Boss = run.Pull.OverlapBoss;
                         run.Carry.Carried = run.Pull.Leftover;
                         run.Carry.PulledMs = now ? now : 1;
@@ -509,6 +562,9 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                     break;
                 case Overlap::NoPull:
                     party.OverlapRetryMs = now ? now : 1;
+                    // The boss that was not reached is no pack in hand: the fight left is.
+                    if (committed)
+                        BotPullerOrders::LetGo(controller, run, OrderState::Missed, Reason::NoOutcome, now);
                     over("no_pull");
                     break;
                 case Overlap::Long:
@@ -531,10 +587,11 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     {
         party.Fighting.clear();
         party.FightingMs = 0;
-        // Ends the last reason's time.
-        if (!party.OverlapWhy.empty() && tank)
-            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", "not_asked").UInt("pull_n", run.Pulls).Emit();
-        party.OverlapWhy.clear();
+        // A run that recovers from a death brings nothing to the fight it is in; anything else ends the last reason's time.
+        char const* const why = tank && run.Recovery.Active && !run.Pack.empty() && !run.Pull.PackClearedLogged && !run.Chain.ChainGathering ? "recovery" : "";
+        if (party.OverlapWhy != why && tank)
+            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", *why ? why : "not_asked").UInt("pull_n", run.Pulls).Emit();
+        party.OverlapWhy = why;
         return;
     }
     uint32 const sinceMs = party.FightingMs ? getMSTimeDiff(party.FightingMs, now) : 0;
@@ -603,12 +660,11 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     party.Fighting = std::move(samples);
     BesideAnswer answer;
     // A boss that turns on the party by a script starts while the last creatures die.
-    float const walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run)) : withinSec;
+    float const walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run, left.Creatures)) : withinSec;
     if (!BotDungeonPrepRules::LeavesLeftover(left, walkOnSec))
     {
         if (overlapYd <= 0.0f || (party.OverlapRetryMs && getMSTimeDiff(party.OverlapRetryMs, now) < OVERLAP_RETRY_MS)
-            || (party.OverlapAskMs && getMSTimeDiff(party.OverlapAskMs, now) < OVERLAP_ASK_MS)
-            || BotShelterOrders::PartySeeks(tank) || BotCrossOrders::IsCrossing(tank))
+            || (party.OverlapAskMs && getMSTimeDiff(party.OverlapAskMs, now) < OVERLAP_ASK_MS))
             return;
         // A row at each change of what keeps the next pull from the fight.
         auto const refused = [&](std::string why)
@@ -621,6 +677,11 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                 .Real("proj_survival_s", answer.SurvSec).Real("healer_mana_pct", left.HealerManaPct).Real("tank_hp_pct", left.TankPct)
                 .Real("lowest_hp_pct", left.LowestPct).UInt("off_tank", left.OffTank).UInt("not_fighting", left.NotFighting).Emit();
         };
+        if (bool const shelters = BotShelterOrders::PartySeeks(tank); shelters || BotCrossOrders::IsCrossing(tank))
+        {
+            refused(shelters ? "shelter" : "crossing");
+            return;
+        }
         uint32 const foughtMs = run.Pull.PackStartedMs ? getMSTimeDiff(run.Pull.PackStartedMs, now) : 0;
         if (!BotDungeonPrepRules::AsksOverlap(left, foughtMs))
         {
@@ -662,9 +723,10 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     run.Pull.LeftoverSinceMs = now ? now : 1;
     run.Pull.OverlapPull = answer.Pull;
     run.Pull.OverlapBoss = answer.Boss;
-    run.Pull.OverlapPickMs = OVERLAP_PICK_MS + (answer.Boss.IsEmpty() ? 0 : uint32(answer.Yd / OVERLAP_WALK_YD_S * 1000.0f));
+    run.Pull.OverlapPickMs = OVERLAP_PICK_MS;
     party.LeftoverMaxMs = std::max(LEFTOVER_MAX_MS, uint32(walkOnSec * 1000.0f) + LEFTOVER_SLACK_MS);
     run.Pull.OverlapPulls = run.Pulls;
+    run.Pull.OverlapHeld = "not_picked";
     party.Fighting.clear();
     party.FightingMs = 0;
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)

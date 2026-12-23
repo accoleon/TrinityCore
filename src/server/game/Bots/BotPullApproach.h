@@ -230,6 +230,17 @@ namespace BotPullApproach
         return !gathersMore && overlap && !boss && fightLives;
     }
 
+    /// A member is dead or the puller's health \a tankPct is one its gather stops at.
+    constexpr bool BossLimit(bool dead, float tankPct) { return dead || tankPct < STOP_PCT; }
+
+    /// How the walk of the puller to a boss it brings to a fight goes on: \a bossFights, the boss fights the party; \a met, a creature
+    /// of the map that is no part of that fight does; \a limit, the party's health lets no boss be pulled (`BossLimit`).
+    enum class BossWalk : uint8 { Goes, Opened, Met, Limit };
+    constexpr BossWalk BossWalkOf(bool bossFights, bool met, bool limit)
+    {
+        return bossFights ? BossWalk::Opened : met ? BossWalk::Met : limit ? BossWalk::Limit : BossWalk::Goes;
+    }
+
     /// \a threats with those that overlap joined to the smallest disk holding both, until none overlap: a rim point of one would
     /// lie in the next.
     TC_GAME_API std::vector<Threat> Joined(std::vector<Threat> threats);

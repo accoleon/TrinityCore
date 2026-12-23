@@ -625,6 +625,7 @@ private:
             /// (`BotPrepOrders::UpdateLeftover`), and since when: they count neither as the party's fight nor as a pull.
             std::set<ObjectGuid> Leftover;   // bot-state: owner Run
             uint32 LeftoverSinceMs = 0;
+            uint32 LeaveWalkMs = 0;         // when the puller last walked on from it (`BotPullApproachOrders::LeavesFight`)
             /// `OverlapPull` of a boss no route pull names (the guide's kill step).
             static constexpr uint32 OVERLAP_BOSS = 0xFFFFFFFF;
             /// The creatures in `Leftover` live on: the route pull (its number) the puller brings to them, 0 while they only die
@@ -633,6 +634,8 @@ private:
             ObjectGuid OverlapBoss;
             uint32 OverlapPickMs = 0;
             uint32 OverlapPulls = 0;
+            /// What last kept that pull from the puller, or how its walk to the boss ended (the `held_by` of its last row).
+            std::string OverlapHeld;
             /// The next boss of the guide (the cooldown reserve's question, `NextBossOf`), refreshed by the puller every
             /// `BOT_DUNGEON_NEXT_BOSS_REFRESH_MS`: whether one is left, its entry and where it stands (the live creature,
             /// else its kill step's point; `NextBossHasPoint` false when neither is on the run's map).

@@ -81,9 +81,13 @@ bool BotPullerOrders::UpdatePuller(BotInstanceController& controller, Player* bo
         return PullerFightPack(controller, bot, run, now, movementOverridden);
 
     if (PullerPrePickHolds(controller, bot, run, now, movementOverridden))
+    {
+        run.Pull.OverlapHeld = "pre_pick";
         return false;
+    }
 
     PullPick pick;
+    run.Pull.OverlapHeld = "walk";
     if (std::optional<bool> const result = PullerPick(controller, bot, run, now, movementOverridden, pick))
         return *result;
 
@@ -720,7 +724,17 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     if (!boonActive && !BotCrossOrders::IsCrossing(bot))
     {
         if (BotPullerRules::OverlapWaits(run.Pull.OverlapPull, bot->GetHealthPct(), BOT_DUNGEON_CHAIN_TANK_HP_PCT))
+        {
+            run.Pull.OverlapHeld = "tank_health";
             return false;
+        }
+        // The boss is picked from the fight itself: the guide's walk to its step moves the puller only between the fight's own moves.
+        if (!run.Pull.OverlapBoss.IsEmpty())
+        {
+            if (!PickOverlapBoss(controller, bot, run, pick))
+                return false;
+            return std::nullopt;
+        }
         uint32 refusedRoute = 0;
         target = PickRoutePull(controller, bot, run, density, pack, refusedRoute);
         if (target)
