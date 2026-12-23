@@ -1,0 +1,84 @@
+set, level | decisions | mean creatures a decision: recorded, base, tree, the route gather whole | median base, tree
+nb+mj 20 alone | 28 | 10.1 12.1 11.8 13.4 | 15 15
+nb+mj 20 beside a fight | 31 | 3.5 5.3 5.1 7.4 | 5 5
+nb+mj 20 cooldowns not ready | 42 | 4.7 6.6 6.3 8.6 | 5 5
+nb+mj 20 cooldowns ready | 17 | 11.4 13.2 13.0 14.3 | 15 15
+nb+mj 24 alone | 30 | 7.2 9.0 8.7 11.4 | 9 9
+nb+mj 24 beside a fight | 17 | 3.3 6.2 5.6 8.9 | 6 6
+nb+mj 24 cooldowns not ready | 23 | 5.4 6.5 5.8 8.9 | 6 5
+nb+mj 24 cooldowns ready | 24 | 6.1 9.4 9.2 12.1 | 10 10
+no 20 alone | 18 | 12.4 12.9 12.4 13.2 | 15 15
+no 20 beside a fight | 11 | 6.4 6.7 6.7 8.1 | 5 5
+no 20 cooldowns not ready | 11 | 10.5 11.3 10.5 12.7 | 8 8
+no 20 cooldowns ready | 18 | 9.9 10.1 10.1 10.4 | 10 10
+no 24 alone | 17 | 9.7 10.1 8.6 13.2 | 14 8
+no 24 beside a fight | 19 | 4.3 4.4 3.8 7.2 | 4 4
+no 24 cooldowns not ready | 17 | 5.0 4.9 3.9 8.1 | 4 4
+no 24 cooldowns ready | 19 | 8.5 9.1 8.1 11.8 | 8 6
+
+every decision of the set no
++20 1    13 s beside  0 | route's 15 | server 15 0.21 | base 15 0.08 | tree 15 0.09
++20 1   559 s beside  0 | route's 16 | server 14 0.09 | base 16 0.11 | tree 16 0.12
++20 1   644 s beside  2 | route's 22 | server 17 0.18 | base 17 0.09 | tree 17 0.15
++20 1   863 s beside  0 | route's  7 | server  7 0.05 | base  7 0.03 | tree  7 0.03
++20 1   903 s beside  9 | route's  5 | server  5 0.04 | base  5 0.05 | tree  5 0.06
++20 1   942 s beside 14 | route's  8 | server  4 0.05 | base  4 0.07 | tree  4 0.09
++20 1   992 s beside 12 | route's  4 | server  3 0.17 | base  3 0.15 | tree  3 0.15
++20 2    13 s beside  0 | route's 15 | server 15 0.21 | base 15 0.08 | tree 15 0.09
++20 2   151 s beside  0 | route's  9 | server  9 0.16 | base  9 0.09 | tree  9 0.09
++20 2   627 s beside  0 | route's 16 | server 14 0.08 | base 16 0.07 | tree 16 0.08
++20 2   648 s beside 11 | route's  5 | server  5 0.08 | base  5 0.05 | tree  5 0.05
++20 2   729 s beside  0 | route's 22 | server 19 0.22 | base 22 0.23 | tree 20 0.22
++20 2   839 s beside  3 | route's  7 | server  7 0.05 | base  7 0.04 | tree  7 0.03
++20 2   869 s beside 11 | route's  5 | server  5 0.04 | base  5 0.05 | tree  5 0.06
++20 2   922 s beside 13 | route's  8 | server  7 0.18 | base  7 0.15 | tree  7 0.16
++20 3    13 s beside  0 | route's 15 | server 15 0.21 | base 15 0.08 | tree 15 0.09
++20 3   137 s beside  1 | route's  9 | server  5 0.23 | base  9 0.13 | tree  9 0.13
++20 3   563 s beside  0 | route's 16 | server 16 0.14 | base 16 0.08 | tree 16 0.08
++20 3   676 s beside  0 | route's 22 | server 19 0.24 | base 20 0.21 | tree 17 0.09
++20 3   825 s beside  0 | route's  5 | server  5 0.03 | base  5 0.02 | tree  5 0.02
++20 3   867 s beside 10 | route's  8 | server  4 0.04 | base  4 0.05 | tree  4 0.05
++20 3  1019 s beside  0 | route's  5 | server  5 0.05 | base  5 0.00 | tree  5 0.00
++20 3  1176 s beside  0 | route's  4 | server  3 0.17 | base  3 0.14 | tree  3 0.14
++20 4    13 s beside  0 | route's 15 | server 15 0.21 | base 15 0.08 | tree 15 0.09
++20 4   560 s beside  0 | route's 16 | server 16 0.25 | base 16 0.10 | tree 16 0.10
++20 4   657 s beside  0 | route's 22 | server 19 0.23 | base 20 0.21 | tree 17 0.12
++20 4   809 s beside  0 | route's 10 | server 10 0.04 | base 10 0.03 | tree 10 0.03
++20 4   949 s beside  2 | route's  8 | server  8 0.04 | base  8 0.05 | tree  8 0.05
++20 4  1056 s beside  0 | route's  8 | server  7 0.23 | base  7 0.19 | tree  7 0.19
++24 5    13 s beside  0 | route's 15 | server 12 0.17 | base 15 0.16 | tree 15 0.21
++24 5   197 s beside  1 | route's  4 | server  3 0.35 | base  3 0.29 | tree  3 0.28
++24 5   797 s beside  0 | route's 16 | server 14 0.24 | base 14 0.11 | tree 14 0.14
++24 5   819 s beside 11 | route's  5 | server  3 0.22 | base  3 0.10 | tree  3 0.12
++24 5   943 s beside  0 | route's 22 | server 17 0.21 | base 16 0.24 | tree  8 0.08
++24 5  1027 s beside  9 | route's  8 | server  2 0.20 | base  2 0.27 | tree  2 0.29
++24 5  1095 s beside  0 | route's  6 | server  1 0.00 | base  1 0.00 | tree  1 0.00
++24 5  1129 s beside  1 | route's  6 | server  4 0.32 | base  4 0.31 | tree  4 0.30
++24 5  1239 s beside  6 | route's  5 | server  5 0.11 | base  5 0.17 | tree  5 0.19
++24 5  1357 s beside  2 | route's  8 | server  4 0.03 | base  4 0.05 | tree  4 0.05
++24 5  1451 s beside  0 | route's  4 | server  3 0.43 | base  3 0.44 | tree  3 0.43
++24 5  2140 s beside  0 | route's  5 | server  1 0.45 | base  1 0.37 | tree  1 0.36
++24 6    13 s beside  0 | route's 15 | server 12 0.17 | base 15 0.19 | tree 15 0.23
++24 6    35 s beside  9 | route's  6 | server  3 0.12 | base  6 0.16 | tree  3 0.13
++24 6   887 s beside  0 | route's 16 | server  9 0.23 | base 14 0.14 | tree 14 0.17
++24 6   906 s beside 10 | route's  7 | server  5 0.72 | base  5 0.15 | tree  5 0.19
++24 6  1017 s beside  0 | route's 22 | server 17 0.09 | base 17 0.22 | tree  8 0.07
++24 6  1026 s beside  8 | route's 14 | server  9 0.16 | base  8 0.20 | tree  3 0.25
++24 6  1116 s beside  0 | route's  6 | server  1 0.00 | base  1 0.00 | tree  1 0.00
++24 6  1165 s beside  1 | route's  6 | server  4 0.51 | base  4 0.36 | tree  4 0.36
++24 6  1259 s beside  3 | route's  5 | server  3 0.17 | base  5 0.02 | tree  5 0.03
++24 6  1374 s beside  2 | route's  8 | server  4 0.01 | base  4 0.02 | tree  4 0.02
++24 6  1471 s beside  0 | route's  4 | server  3 0.48 | base  3 0.45 | tree  3 0.45
++24 7    13 s beside  0 | route's 15 | server 12 0.17 | base 15 0.19 | tree 15 0.23
++24 7    46 s beside  9 | route's  6 | server  3 0.14 | base  3 0.14 | tree  3 0.17
++24 7   155 s beside  5 | route's  4 | server  3 0.21 | base  4 0.17 | tree  4 0.16
++24 7   844 s beside  0 | route's 16 | server 14 0.23 | base 14 0.12 | tree 14 0.15
++24 7   998 s beside  0 | route's 22 | server 17 0.18 | base 17 0.22 | tree  8 0.07
++24 7  1033 s beside 14 | route's  8 | server  3 0.10 | base  2 0.25 | tree  2 0.40
++24 7  1137 s beside  0 | route's 22 | server 17 0.09 | base  8 0.06 | tree  8 0.08
++24 7  1144 s beside  4 | route's 14 | server  9 0.08 | base  9 0.10 | tree  6 0.14
++24 7  1519 s beside  2 | route's  8 | server  8 0.16 | base  3 0.13 | tree  3 0.13
++24 7  1569 s beside  9 | route's  8 | server  4 0.03 | base  4 0.07 | tree  4 0.10
++24 7  1668 s beside  0 | route's  4 | server  3 0.54 | base  3 0.46 | tree  3 0.45
++24 8    13 s beside  0 | route's 15 | server 12 0.17 | base 15 0.19 | tree 15 0.23
++24 8    44 s beside  9 | route's  6 | server  3 0.10 | base  6 0.15 | tree  6 0.19

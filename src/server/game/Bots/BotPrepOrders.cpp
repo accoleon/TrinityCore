@@ -432,7 +432,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         why = "wind";
     else if (packBoss)
         answer.Boss = packBoss->GetGUID();
-    else if (!BotDungeonPrepRules::OverlapSizeHolds(fighting.size(), pack.size()))
+    else if (!BotDungeonPrepRules::OverlapSizeHolds(BotGatherCapacity::LivingAtArrival(controller, tank, run, fighting, pack.front()), pack.size()))
         why = "too_many";
     else if (char const* const fetch = fetchWhy(); *fetch)
         why = fetch;

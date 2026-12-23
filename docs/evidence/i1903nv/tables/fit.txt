@@ -1,0 +1,6 @@
+base                     tank   | fit on nb+mj: 1.09 ll -14.8; on no: ll -17.1 expected 2.3 seen 3 | fit on no: 1.37 ll -17.1; on nb+mj: ll -14.9 expected 3.7 seen 3 | both 1.22 ll -31.9
+base                     others | fit on nb+mj: 3.06 ll -31.1; on no: ll -13.0 expected 4.4 seen 3 | fit on no: 1.9 ll -12.6; on nb+mj: ll -32.0 expected 5.1 seen 9 | both 2.61 ll -44.0
+reach by level           tank   | fit on nb+mj: 1.09 ll -14.8; on no: ll -17.1 expected 2.3 seen 3 | fit on no: 1.37 ll -17.1; on nb+mj: ll -14.9 expected 3.7 seen 3 | both 1.22 ll -31.9
+reach by level           others | fit on nb+mj: 4.21 ll -30.9; on no: ll -13.5 expected 4.9 seen 3 | fit on no: 2.3 ll -12.7; on nb+mj: ll -32.2 expected 4.5 seen 9 | both 3.42 ll -44.1
+reach by damage          tank   | fit on nb+mj: 1.07 ll -15.0; on no: ll -17.0 expected 2.3 seen 3 | fit on no: 1.35 ll -16.9; on nb+mj: ll -15.0 expected 3.5 seen 3 | both 1.23 ll -31.9
+reach by damage          others | fit on nb+mj: 4.21 ll -30.9; on no: ll -13.5 expected 4.9 seen 3 | fit on no: 2.3 ll -12.7; on nb+mj: ll -32.2 expected 4.5 seen 9 | both 3.42 ll -44.1

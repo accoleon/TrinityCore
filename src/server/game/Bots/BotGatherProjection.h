@@ -45,10 +45,11 @@ namespace BotGatherProjection
     // answered on average (healing beyond the loss is overhealing), so a member's chance a second is DEATHS times the mean square of the share
     // of its health it loses beyond its healing over 5 s (`BeyondSquared`): the loss the healing misses, and the scatter of the blows round
     // their mean, each creature's on its own. A pool below POOL_FLOOR of its maximum counts as POOL_FLOOR of it. Fitted by maximum likelihood
-    // to the first deaths of recorded gathers of parties that answer the hits they see with defensives and externals; a haste, a major or a
+    // to the first deaths of recorded gathers of parties that answer the hits they see with defensives and externals (the tank's: to the first time
+    // its health reached nothing, a save such as Purgatory included); a haste, a major or a
     // group cooldown that is ready took nothing more from the chance than the faster kill does.
     constexpr double OTHER_DEATHS = 7.75;
-    constexpr double TANK_DEATHS = 0.97;
+    constexpr double TANK_DEATHS = 1.1;
     constexpr double POOL_FLOOR = 0.5;
     // Of the scatter of a boss's blows, the part that counts for the members beside the tank. A pack's members strike each on its own, so their
     // blows meet on one member; a boss is one creature: what it throws at the members takes a known part of their health and is healed before its
@@ -100,6 +101,21 @@ namespace BotGatherProjection
 
     /// The seconds the tank needs from one pack to the next, \a yd apart: it draws the next one from \a tagYd, and its creatures run to it.
     inline double WalkSec(double yd, double tagYd, double ydPerSec) { return std::max(0.0, yd - tagYd) / ydPerSec; }
+
+    /// How many of creatures with \a health are alive in \a sec, struck evenly by a party of \a d1 damage a second on one and \a exp over their count.
+    inline std::size_t LivingAt(std::vector<double> health, double d1, double exp, double sec)
+    {
+        std::sort(health.begin(), health.end());
+        double taken = 0.0;
+        for (std::size_t dead = 0; dead < health.size(); ++dead)
+        {
+            double const n = double(health.size() - dead), perCreature = d1 * AoeFactor(n, exp) / n;
+            if (perCreature <= 0.0 || (sec -= (health[dead] - taken) / perCreature) < 0.0)
+                return health.size() - dead;
+            taken = health[dead];
+        }
+        return 0;
+    }
 
     /// Creatures one summons while it lives and fights: \a Count of them \a FirstSec after it is in the fight, then as many every
     /// \a RepeatSec (a prison comes on every member at once).
@@ -397,6 +413,10 @@ namespace BotGatherProjection
         return damage <= 0.0 || d1 <= 0.0 ? 0.0 : OWN_OTHER * d1 * std::pow(damage / d1, OWN_OTHER_EXP);
     }
 
+    // The least and the most `TankKit::ReachAt` makes of a tank's reach.
+    constexpr double REACH_FLOOR = 0.45;
+    constexpr double REACH_TOP = 1.25;
+
     /// What a tank of one specialization makes of the damage its creatures' rows give, one row of `bot_gather_tank`. The entry rows are every
     /// tank's: what armor, avoidance, shields and deferral do to them is here and nowhere else.
     struct TankKit
@@ -407,6 +427,14 @@ namespace BotGatherProjection
         double HealDealt = 0.0;     // of the party's damage (Leech),
         double HealHealth = 0.0;    // and of its maximum health a second (a heal on a cooldown)
         double Spread = 0.0;        // the deviation over 5 s of one creature's part of its loss less the healing, over that part's mean
+        double ReachSlope = 0.0;    // `ReachAt`'s growth over the damage a second (after armor) in units of its maximum health; 0: none
+
+        /// The factor on Reach while \a rows damage a second comes to a tank of \a maxHealth: its shields and its deferral take a part that grows
+        /// less than the damage does, so more of a heavy fight reaches its health than of a light one. Reach is that of the mean fight.
+        double ReachAt(double rows, double maxHealth) const
+        {
+            return maxHealth <= 0.0 || ReachSlope <= 0.0 ? 1.0 : std::clamp(REACH_FLOOR + ReachSlope * Raw * rows / maxHealth, REACH_FLOOR, REACH_TOP);
+        }
 
         double Healing(double rows, double damage, double maxHealth) const { return HealTaken * rows + HealDealt * damage + HealHealth * maxHealth; }
     };
@@ -493,7 +521,7 @@ namespace BotGatherProjection
         int first = -1;
         double deaths = 0.0;
         std::size_t const others = std::max<std::size_t>(1, std::count_if(bodies.begin(), bodies.end(), [](Body const& b) { return !b.Tank; }));
-        std::vector<double> need(bodies.size()), loss(bodies.size()), own(bodies.size());
+        std::vector<double> need(bodies.size()), loss(bodies.size()), own(bodies.size()), reached(bodies.size());
         SimResult const result = Walk(fight, std::move(targets), LethalSpike(bodies),
             [&](double t, std::vector<Target> const& creatures, std::size_t alive, std::size_t reach, double pace, CastClock const& casts)
         {
@@ -519,7 +547,8 @@ namespace BotGatherProjection
             double needSum = 0.0, missing = 0.0;
             for (std::size_t i = 0; i < bodies.size(); ++i)
             {
-                loss[i] = (bodies[i].Tank ? tankRate : otherRate) * bodies[i].Reach + (bodies[i].Tank ? casts.TankLoss() : casts.OtherLoss());
+                reached[i] = bodies[i].Reach * (bodies[i].Tank ? bodies[i].Kit.ReachAt(tankRate, bodies[i].MaxPool) : 1.0);
+                loss[i] = (bodies[i].Tank ? tankRate : otherRate) * reached[i] + (bodies[i].Tank ? casts.TankLoss() : casts.OtherLoss());
                 own[i] = (bodies[i].Tank ? bodies[i].Kit.Healing(tankRate, reach ? damage : 0.0, bodies[i].MaxPool) : ownOthers) * bodies[i].Own;
                 need[i] = std::max(0.0, loss[i] - own[i]);
                 missing += bodies[i].MaxPool - bodies[i].Pool;
@@ -534,7 +563,7 @@ namespace BotGatherProjection
                 body.Pool = std::min(body.MaxPool, body.Pool + (own[i] + given - loss[i]) * SIM_STEP_SEC);
                 double const answered = own[i] + (heal < needSum ? given : need[i]);
                 double const cast = body.Tank ? casts.TankLoss() : casts.OtherLoss();
-                double const deviation = body.Kit.Spread * std::sqrt((body.Tank ? tankSquares : otherSquares) * body.Reach * body.Reach + cast * cast);
+                double const deviation = body.Kit.Spread * std::sqrt((body.Tank ? tankSquares : otherSquares) * reached[i] * reached[i] + cast * cast);
                 double const now = DeathsPerSec(body, loss[i], answered, deviation, others) * SIM_STEP_SEC;
                 body.Deaths += now;
                 deaths += now;

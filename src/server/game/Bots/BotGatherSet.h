@@ -36,6 +36,7 @@ namespace BotGatherSet
     struct Question
     {
         std::vector<double> Worth;                          // per pack: the health its creatures have, the time the gather saves by it
+        std::vector<double> WalkBack;                       // per pack, in the same measure: the way back to it from the stand when a pack behind it is taken (empty: none)
         std::function<Packs(Packs const&)> Close;           // the packs that come with these: a creature of theirs assists one
         std::function<bool(Packs const&)> Walkable;         // the tank's way from pack to pack leads past the ones left out
         std::function<bool(Packs const&)> Fits;             // the party takes the fight
@@ -46,6 +47,11 @@ namespace BotGatherSet
         double worth = 0.0;
         for (std::size_t const pack : packs)
             worth += question.Worth[pack];
+        // A pack left out behind the last one taken is fetched later: the party walks back to it.
+        if (!packs.empty())
+            for (std::size_t pack = 0; pack < *packs.rbegin() && pack < question.WalkBack.size(); ++pack)
+                if (!packs.count(pack))
+                    worth -= question.WalkBack[pack];
         return worth;
     }
 
@@ -81,7 +87,7 @@ namespace BotGatherSet
             bool returns = false;
             for (std::size_t const pack : packs)
                 returns = returns || (refused.count(pack) && !best.count(pack));
-            if (!returns && fits(packs))
+            if (!returns && WorthOf(question, packs) > WorthOf(question, best) && fits(packs))
                 best = std::move(packs);
         }
         return best;

@@ -139,6 +139,54 @@ TEST_CASE("BotGatherProjection: the mean square of what a loss is beyond its hea
     CHECK(BeyondSquared(-100.0, 2.0) < 1.0e-6);
 }
 
+TEST_CASE("BotGatherProjection: creatures nearly dead are gone when the tank arrives", "[bots][gather]")
+{
+    // Three with a second's health each and two whole ones, struck evenly for 100 a second together.
+    CHECK(LivingAt({ 20, 1000, 20, 1000, 20 }, 100.0, 0.0, 0.5) == 5);
+    CHECK(LivingAt({ 20, 1000, 20, 1000, 20 }, 100.0, 0.0, 1.5) == 2);
+    CHECK(LivingAt({ 20, 20 }, 100.0, 0.0, 10.0) == 0);
+    CHECK(LivingAt({ 20, 20 }, 0.0, 0.0, 10.0) == 2);
+    CHECK(LivingAt({ }, 100.0, 0.5, 10.0) == 0);
+}
+
+TEST_CASE("BotGatherProjection: more of a heavy fight reaches a tank's health", "[bots][gather]")
+{
+    TankKit kit;
+    kit.Raw = 0.5;
+    kit.Reach = 0.2;
+    // Without a slope the reach is the same at any damage.
+    CHECK(kit.ReachAt(1.0e6, 1.0e6) == 1.0);
+    kit.ReachSlope = 3.0;
+    CHECK(kit.ReachAt(0.0, 1.0e6) == Catch::Approx(REACH_FLOOR));
+    CHECK(kit.ReachAt(2.0e5, 1.0e6) == Catch::Approx(REACH_FLOOR + 0.3));
+    CHECK(kit.ReachAt(1.0e7, 1.0e6) == Catch::Approx(REACH_TOP));
+    CHECK(kit.ReachAt(1.0e5, 0.0) == 1.0);
+
+    // Twice the creatures are more than twice the danger of the tank: their loss grows with the share that reaches it.
+    auto const danger = [&](std::size_t creatures, double slope)
+    {
+        Fight fight;
+        fight.D1 = 1.0e5;
+        fight.Heal = 1.0e6;
+        fight.UntilSec = 10.0;
+        TankKit own = kit;
+        own.ReachSlope = slope;
+        own.Spread = 1.0;
+        std::vector<Body> bodies = { { true, 1.0e6, 1.0e6, own.Reach, 1.0, own } };
+        std::vector<Target> targets(creatures);
+        for (Target& target : targets)
+        {
+            target.Health = 1.0e9;
+            target.Tank = 5.0e4;
+            target.Drawn = false;
+        }
+        Step(fight, targets, bodies);
+        return bodies[0].Deaths;
+    };
+    CHECK(danger(8, 0.0) == Catch::Approx(2.0 * danger(4, 0.0)).epsilon(0.05));
+    CHECK(danger(8, 3.0) > 2.5 * danger(4, 3.0));
+}
+
 TEST_CASE("BotGatherProjection: a member's chance to die a second", "[bots][gather]")
 {
     Body other = { false, 1000.0, 1000.0 };

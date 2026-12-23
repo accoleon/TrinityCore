@@ -103,3 +103,17 @@ TEST_CASE("BotGatherSet: a long route asks a bounded number of fights", "[bots][
     CHECK(best.size() == 5);
     CHECK(hall.Asked <= MAX_ASKED);
 }
+
+TEST_CASE("BotGatherSet: a pack left out behind the stand costs the walk back to it", "[bots][gather]")
+{
+    // The whole gather is a little too much. The third pack has the least health, but the last one is the one the party walks to anyway.
+    Hall hall{ { 8, 5, 3, 4, 4 }, { 0.2, 0.2, 0.25, 0.2, 0.2 } };
+    Question question = hall.Ask();
+    CHECK(Best(question, { 0 }, { 0, 1, 2, 3 }, { 0, 1, 2, 3, 4 }) == Packs{ 0, 1, 3, 4 });
+    question.WalkBack = { 6, 6, 6, 6, 6 };
+    CHECK(Best(question, { 0 }, { 0, 1, 2, 3 }, { 0, 1, 2, 3, 4 }) == Packs{ 0, 1, 2, 3 });
+    // A pack much worth is still taken past a small one a few steps back.
+    question.WalkBack = { 1, 1, 1, 1, 1 };
+    question.Worth[4] = 9;
+    CHECK(Best(question, { 0 }, { 0, 1, 2, 3 }, { 0, 1, 2, 3, 4 }) == Packs{ 0, 1, 3, 4 });
+}

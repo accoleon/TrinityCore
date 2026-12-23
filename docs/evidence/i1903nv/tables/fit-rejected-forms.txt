@@ -1,0 +1,8 @@
+base                     tank   | fit on nb+mj: 1.09 ll -14.8; on no: ll -17.1 expected 2.3 seen 3 | fit on no: 1.37 ll -17.1; on nb+mj: ll -14.9 expected 3.7 seen 3 | both 1.22 ll -31.9
+base                     others | fit on nb+mj: 3.06 ll -31.1; on no: ll -13.0 expected 4.4 seen 3 | fit on no: 1.9 ll -12.6; on nb+mj: ll -32.0 expected 5.1 seen 9 | both 2.61 ll -44.0
+tank^2 other^2 aimed     tank   | fit on nb+mj: 1.09 ll -14.8; on no: ll -17.1 expected 2.3 seen 3 | fit on no: 1.37 ll -17.1; on nb+mj: ll -14.9 expected 3.7 seen 3 | both 1.22 ll -31.9
+tank^2 other^2 aimed     others | fit on nb+mj: 4.88 ll -31.0; on no: ll -14.6 expected 5.9 seen 3 | fit on no: 2.27 ll -13.4; on nb+mj: ll -33.0 expected 3.9 seen 9 | both 3.72 ll -45.2
+tank^4 other^2 aimed     tank   | fit on nb+mj: 317 ll -15.5; on no: ll -17.5 expected 2.8 seen 3 | fit on no: 326 ll -17.5; on nb+mj: ll -15.5 expected 2.8 seen 3 | both 314 ll -32.9
+tank^4 other^2 aimed     others | fit on nb+mj: 4.88 ll -31.0; on no: ll -14.6 expected 5.9 seen 3 | fit on no: 2.27 ll -13.4; on nb+mj: ll -33.0 expected 3.9 seen 9 | both 3.72 ll -45.2
+tank^4 other^4 aimed     tank   | fit on nb+mj: 317 ll -15.5; on no: ll -17.5 expected 2.8 seen 3 | fit on no: 326 ll -17.5; on nb+mj: ll -15.5 expected 2.8 seen 3 | both 314 ll -32.9
+tank^4 other^4 aimed     others | fit on nb+mj: 2.14e+03 ll -32.0; on no: ll -18.6 expected 7.0 seen 3 | fit on no: 597 ll -14.5; on nb+mj: ll -36.9 expected 2.2 seen 9 | both 1.28e+03 ll -48.7

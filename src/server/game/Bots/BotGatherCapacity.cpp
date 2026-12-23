@@ -43,6 +43,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "SmartScriptMgr.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -545,6 +546,17 @@ namespace
                 shield.FirstSec = std::min(shield.FirstSec, shield.RepeatSec / 2.0);
     }
 
+    /// `MarkFighting` of \a creature's target: a cast it has begun is on its way now.
+    void MarkFighting(Target& target, Creature const* creature)
+    {
+        MarkFighting(target);
+        Spell const* const spell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!spell || target.Casts.empty() || !BotRotationMgr::IsInterruptibleCast(creature, spell->GetSpellInfo()->Id))
+            return;
+        double const castSec = spell->GetSpellInfo()->CalcCastTime() / 1000.0;
+        std::min_element(target.Casts.begin(), target.Casts.end(), [&](EnemyCast const& a, EnemyCast const& b) { return std::fabs(a.CastSec - castSec) < std::fabs(b.CastSec - castSec); })->FirstSec = 0.0;
+    }
+
     /// The shields \a creature puts on itself again and again (SmartAI), at the difficulty it fights at. A shield the party interrupts is none; one
     /// whose amount neither the spell nor `bot_creature_shield` gives is left out until it was seen once (`LearnShields`).
     std::vector<Shield> ShieldsOf(Creature const* creature)
@@ -793,7 +805,7 @@ namespace
         {
             MemberProj& p = out.Members[i];
             share[i] /= std::max(shareSum, 1e-9);
-            p.Incoming = p.Role == 't' ? rawTank * fit.Tank.Reach : rawOther * fit.OtherReach * share[i];
+            p.Incoming = p.Role == 't' ? rawTank * fit.Tank.Reach * fit.Tank.ReachAt(rawTank, p.Pool) : rawOther * fit.OtherReach * share[i];
             out.Inflow += p.Incoming;
             TankKit kit = p.Role == 't' ? fit.Tank : TankKit();
             if (p.Role != 't')
@@ -940,7 +952,7 @@ namespace
             targets.push_back(MakeTarget(creature, tank, members, key, drawn, otherPerTank, seedPerHealth));
             targets.back().Drawn = false;
             targets.back().Pack = FIGHTING_PACK;
-            MarkFighting(targets.back());
+            MarkFighting(targets.back(), creature);
         }
         // The plan of a gather brought to a fight may take it where that fight is, so the patrols are asked for with the fight's creatures first.
         std::vector<Creature*> const all = BotGatherProjection::PlanOrder(fighting, pack);
@@ -1075,6 +1087,18 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     return proj.Killed && proj.Min < 0.0;
 }
 
+std::size_t BotGatherCapacity::LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+    std::vector<Creature*> const& fighting, Creature const* next)
+{
+    Party& party = controller.GatherCapacity().Parties[run.Group];
+    SeedModel(party.Fit, tank, run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2);
+    std::vector<double> health;
+    for (Creature const* const creature : fighting)
+        health.push_back(double(creature->GetHealth()) + AbsorbOf(creature));
+    return BotGatherProjection::LivingAt(std::move(health), SeedDamage(Members(tank), nullptr) * party.Fit.DamageMult, party.Fit.AoeExp,
+        BotGatherProjection::WalkSec(tank->GetExactDist2d(next), BotTankTools::GatherTag(tank).RangeYd, GATHER_YD_PER_SEC));
+}
+
 BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
     std::vector<Creature*> const& pack, Creature const* boss, double arriveSec, bool ahead)
 {
@@ -1096,7 +1120,7 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
         targets.back().Drawn = false;
         targets.back().Pack = FIGHTING_PACK;
         if (!ahead)
-            MarkFighting(targets.back());
+            MarkFighting(targets.back(), creature);
     }
     Target comes = MakeTarget(boss, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0);
     comes.Drawn = false;
@@ -1153,7 +1177,7 @@ bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* ta
             continue;
         targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
         if (fights)
-            MarkFighting(targets.back());
+            MarkFighting(targets.back(), creature);
         else
             targets.back().ArriveSec = drawn.DrawSec * 0.5;
     }
@@ -1259,12 +1283,12 @@ void BotGatherCapacity::LoadIncoming()
         shields = shieldShares.size();
         tankRows.clear();
         healerRows.clear();
-        if (QueryResult result = CharacterDatabase.Query("SELECT spec, key_level, source, raw_share, reach, heal_taken, heal_dealt, heal_health, spread, weight_s FROM bot_gather_tank"))
+        if (QueryResult result = CharacterDatabase.Query("SELECT spec, key_level, source, raw_share, reach, heal_taken, heal_dealt, heal_health, spread, reach_slope, weight_s FROM bot_gather_tank"))
             do
             {
                 Field* const f = result->Fetch();
-                tankRows[{ f[0].GetUInt32(), f[1].GetUInt32() }] = { { f[3].GetDouble(), f[4].GetDouble(), f[5].GetDouble(), f[6].GetDouble(), f[7].GetDouble(), f[8].GetDouble() },
-                    f[9].GetDouble(), f[2].GetString() };
+                tankRows[{ f[0].GetUInt32(), f[1].GetUInt32() }] = { { f[3].GetDouble(), f[4].GetDouble(), f[5].GetDouble(), f[6].GetDouble(), f[7].GetDouble(), f[8].GetDouble(), f[9].GetDouble() },
+                    f[10].GetDouble(), f[2].GetString() };
             } while (result->NextRow());
         if (QueryResult result = CharacterDatabase.Query("SELECT spec, key_level, source, heal_health, others_reach, others_spread, weight_s FROM bot_gather_healer"))
             do
@@ -1483,7 +1507,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 targets.back().Pack = number + 1;
                 takenCreatures.push_back(creature);
             }
-        if (!beside.empty() && !first && !BotDungeonPrepRules::OverlapSizeHolds(beside.size(), takenCreatures.size()))
+        // The bound is for the creatures that stand together: one that dies while the tank is still on its way to the first pack is none of them.
+        if (!beside.empty() && !first && !BotDungeonPrepRules::OverlapSizeHolds(takenCreatures.empty() ? beside.size() : LivingAtArrival(controller, tank, run, beside, takenCreatures.front()), takenCreatures.size()))
         {
             refusal = "overlap_size";
             return false;
@@ -1601,6 +1626,10 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             for (Creature const* const creature : byPull[key])
                 worth += double(creature->GetHealth());
             question.Worth.push_back(worth);
+            // There and on again, at the damage the party deals to the whole gather meanwhile.
+            Creature const* const at = byPull[key].front();
+            double const yd = standPos ? at->GetExactDist2d(standPos) : at->GetExactDist2d(byPull[order.back()].front());
+            question.WalkBack.push_back(2.0 * yd / GATHER_YD_PER_SEC * d1 * AoeFactor(double(std::max<uint32>(1, creaturesAt)), fit.AoeExp));
         }
         question.Close = [&](BotGatherSet::Packs const& packs) { return packsOf(closed(keysOf(packs))); };
         question.Walkable = [&](BotGatherSet::Packs const& packs)
@@ -1732,7 +1761,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
         .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.Tank.Reach).Real("other_reach", fit.OtherReach)
         .Real("party_heal", chosenProj.Heal).Real("heal_need", chosenProj.Need)
-        .Real("tank_self", fit.TankSelf).Real("other_self", fit.OtherSelf).Real("tank_heal_taken", fit.Tank.HealTaken).Real("tank_heal_dealt", fit.Tank.HealDealt).Real("tank_heal_health", fit.Tank.HealHealth).Real("tank_raw", fit.Tank.Raw).Real("tank_spread", fit.Tank.Spread)
+        .Real("tank_self", fit.TankSelf).Real("other_self", fit.OtherSelf).Real("tank_heal_taken", fit.Tank.HealTaken).Real("tank_heal_dealt", fit.Tank.HealDealt).Real("tank_heal_health", fit.Tank.HealHealth).Real("tank_raw", fit.Tank.Raw).Real("tank_spread", fit.Tank.Spread).Real("tank_reach_slope", fit.Tank.ReachSlope)
         .Real("other_spread", fit.OtherSpread).UInt("tank_spec", fit.TankSpec).UInt("healer_spec", fit.HealerSpec).Str("refused", refused.str()).Real("other_own", fit.OtherOwn).Real("oom_s", chosenProj.OomSec).Real("scale", fit.Scale).UInt("rows_known", known)
         .UInt("rows_unknown", unknown).Bool("lust", lust)
         .Real("burst_ready", PlanBurst(members, tank, chosenDraw).Ready).Real("group_ready", GroupCooldownsReady(members, chosenDraw)).Str("seed_damage", perMember)
@@ -1790,8 +1819,10 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
                 otherProj += o * e.EnragedSec;
             }
         }
+        // The reach is that of the mean fight: what a heavy or a light one makes of it is taken out.
+        double const tankReach = tankProj > 0.0 ? tankLost / (tankProj * fit.Tank.ReachAt(tankProj / seconds, double(tank->GetMaxHealth()))) : 0.0;
         if (tankProj > 0.0 && tankLost > 0.0)
-            fit.Tank.Reach = Blend(fit.Tank.Reach, fit.TankReachWeight, std::clamp(tankLost / tankProj, 0.02, 3.0), seconds, MAX_REACH_SEC);
+            fit.Tank.Reach = Blend(fit.Tank.Reach, fit.TankReachWeight, std::clamp(tankReach, 0.02, 3.0), seconds, MAX_REACH_SEC);
         // A boss's blows on the members beside the tank are known and answered one by one: what of them reaches a member says nothing of a pack's.
         if (!s.Boss && otherProj > 0.0 && otherLost > 0.0)
             fit.OtherReach = Blend(fit.OtherReach, fit.OtherReachWeight, std::clamp(otherLost / otherProj, 0.02, 3.0), seconds, MAX_REACH_SEC);
@@ -1843,15 +1874,15 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
                 if (std::optional<TankRow> const row = MoveRow(tankRows, fit.TankSpec, keyLevel, [&](TankRow& stored)
                 {
                     double weight = stored.Weight;
-                    stored.Kit.Reach = Blend(stored.Kit.Reach, weight, std::clamp(tankLost / tankProj, 0.02, 3.0), seconds, MAX_KIT_WEIGHT_SEC);
+                    stored.Kit.Reach = Blend(stored.Kit.Reach, weight, std::clamp(tankReach, 0.02, 3.0), seconds, MAX_KIT_WEIGHT_SEC);
                     if (tankOwn > 0.0)
                         stored.Kit.HealTaken = Blend(stored.Kit.HealTaken, stored.Weight, std::min(tankTaken / tankProj, MAX_OWN), seconds, MAX_KIT_WEIGHT_SEC);
                     stored.Weight = weight;
                 }))
                     CharacterDatabase.Execute(Trinity::StringFormat(
-                        "INSERT INTO bot_gather_tank (spec, key_level, source, raw_share, reach, heal_taken, heal_dealt, heal_health, spread, weight_s) VALUES ({}, {}, 'learned', {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.1f}) AS n "
+                        "INSERT INTO bot_gather_tank (spec, key_level, source, raw_share, reach, heal_taken, heal_dealt, heal_health, spread, reach_slope, weight_s) VALUES ({}, {}, 'learned', {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.4f}, {:.1f}) AS n "
                         "ON DUPLICATE KEY UPDATE source = n.source, reach = n.reach, heal_taken = n.heal_taken, weight_s = n.weight_s",
-                        fit.TankSpec, keyLevel, row->Kit.Raw, row->Kit.Reach, row->Kit.HealTaken, row->Kit.HealDealt, row->Kit.HealHealth, row->Kit.Spread, row->Weight).c_str());
+                        fit.TankSpec, keyLevel, row->Kit.Raw, row->Kit.Reach, row->Kit.HealTaken, row->Kit.HealDealt, row->Kit.HealHealth, row->Kit.Spread, row->Kit.ReachSlope, row->Weight).c_str());
             if (healer && SpecOf(healer) == fit.HealerSpec && !s.Boss && otherProj > 0.0 && otherLost > 0.0)
                 if (std::optional<HealerRow> const row = MoveRow(healerRows, fit.HealerSpec, keyLevel, [&](HealerRow& stored)
                 {
