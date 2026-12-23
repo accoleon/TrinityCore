@@ -18,7 +18,6 @@
 
 #include "PreyHuntMgr.h"
 #include "AdventureMapPackets.h"
-#include "ChatPackets.h"
 #include "Containers.h"
 #include "Conversation.h"
 #include "ConversationDataStore.h"
@@ -123,6 +122,9 @@ constexpr int32 SANCTUM_PORTAL_JOURNEY_RANK = 1;    // RenownRewards.db2 1882, "
 constexpr uint32 ITEM_DISARMED_TRAP = 255825;
 constexpr uint32 CURRENCY_REMNANT_OF_ANGUISH = 3392;
 constexpr uint32 PHASE_PREY_PERSONAL = 27237;
+constexpr int32 UI_EVENT_TOAST_FIRST_TARGET = 297;          // "Prey: Magister Sunbreaker", one per target in the order of the target index
+constexpr int32 UI_EVENT_TOAST_FIRST_COILED_ISLE = 496;     // "Prey: Janoa the Fang"
+constexpr int32 UI_EVENT_TOAST_REVEALED = 327;
 constexpr int32 UI_EVENT_TOAST_PREY_DEFEATED = 341;
 constexpr int32 GOSSIP_NPC_OPTION_HUNT_TABLE = 59105;
 
@@ -133,6 +135,7 @@ constexpr int32 WORLD_STATE_OFFER_BASE = 28969;
 constexpr int32 WORLD_STATE_ISLE_TARGET_OFFER_BASE = 30598;
 constexpr uint8 LAST_ROTATING_TARGET = 30;
 constexpr uint8 LAST_TARGET = 34;
+constexpr uint8 FIRST_COILED_ISLE_TARGET = 31;
 constexpr uint8 ZONE_COILED_ISLE = 5;
 constexpr int32 OFFER_COILED_ISLE_HARD = 13;
 
@@ -228,6 +231,13 @@ void Despawn(Player* player, HuntObject const& object, Milliseconds delay = 0ms)
     }
     else if (Creature* creature = ObjectAccessor::GetCreature(*player, object.Guid))
         creature->DespawnOrUnsummon(delay);
+}
+
+void ShowToast(Player* player, int32 toastId)
+{
+    WorldPackets::Misc::PlayerShowUiEventToast toast;
+    toast.Toast.UiEventToastID = toastId;
+    player->SendDirectMessage(toast.Write());
 }
 }
 
@@ -939,6 +949,8 @@ void PreyHuntMgr::StartHunt(Player* player, HuntTarget const& target)
         target.TargetIndex, target.Zone, uint32(target.Difficulty), GetValues(target).MaxProgress);
     ResumeHunt(player);
     SayLine(player, target, LineEvent::Accepted);
+    ShowToast(player, target.TargetIndex < FIRST_COILED_ISLE_TARGET ? UI_EVENT_TOAST_FIRST_TARGET + target.TargetIndex - 1
+        : UI_EVENT_TOAST_FIRST_COILED_ISLE + target.TargetIndex - FIRST_COILED_ISLE_TARGET);
 
     if (GetSoulAura(player, target))
         if (std::shared_ptr<Hunt> hunt = GetHunt(player))
@@ -1025,9 +1037,7 @@ void PreyHuntMgr::ShowDefeatedBanner(Player* player, time_t acceptTime) const
     SetElement(player, ELEMENT_TOTAL_SECONDS, seconds);
     player->m_Events.AddEventAtOffset([player, seconds]
     {
-        WorldPackets::Misc::PlayerShowUiEventToast toast;
-        toast.Toast.UiEventToastID = UI_EVENT_TOAST_PREY_DEFEATED;
-        player->SendDirectMessage(toast.Write());
+        ShowToast(player, UI_EVENT_TOAST_PREY_DEFEATED);
         TC_LOG_INFO("server.prey", "Prey hunt: {} sees the banner of its defeated prey, total time {} s", player->GetName(), seconds);
     }, DEFEATED_BANNER_DELAY);
 }
@@ -1061,9 +1071,7 @@ void PreyHuntMgr::Reveal(Player* player, Hunt& hunt)
     player->CastSpell(player, SPELL_HUNT_YOUR_PREY_CREDIT, true);
     SayLine(player, *hunt.Target, LineEvent::Revealed);
 
-    WorldPackets::Chat::Chat message;
-    message.Initialize(CHAT_MSG_RAID_BOSS_WHISPER, LANG_UNIVERSAL, player, player, "The crystal burns in your Prey's direction\nOpen map to view location");
-    player->SendDirectMessage(message.Write());
+    ShowToast(player, UI_EVENT_TOAST_REVEALED);
 
     TC_LOG_INFO("server.prey", "Prey hunt: {} revealed its target, crystal at {}", player->GetName(), hunt.Target->Crystal.ToString());
 }
