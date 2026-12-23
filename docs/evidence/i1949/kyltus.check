@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_95_world_kyltus_recommendation_gossip.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Proteg' AND r.quest=91301" == 1
+log Bots.log "Unhandled exception" == 0
+log DBErrors.log "245192|245285" == 0
