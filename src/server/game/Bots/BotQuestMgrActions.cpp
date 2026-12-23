@@ -5052,7 +5052,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     }
 
     // The object's spell is still being cast, or its teleport is under way: the credit comes with it.
-    if (spellCredit && (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)))
+    if (spellCredit && (bot->IsBeingTeleported() || BotTravelMgr::WaitsOutCast(bot)))
         return true;
 
     if (spellCredit)

@@ -1514,7 +1514,7 @@ bool BotQuestMgr::TickHazards(QuestTick& tick)
 // A cast under way: the tick waits it out, and a rest window it belongs to stays held.
 bool BotQuestMgr::HoldForCast(Player* bot, State& state, uint32 now)
 {
-    if (!bot->HasUnitState(UNIT_STATE_CASTING))
+    if (!BotTravelMgr::WaitsOutCast(bot))
         return false;
 
     // The Recuperate cast itself is "casting" - it must keep the hold fresh,
@@ -1978,7 +1978,7 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
         return true;
     StartStepTravel(bot, state, step);
 
-    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    if (BotTravelMgr::WaitsOutCast(bot))
         return true;
 
     // Between guide steps (and right after a turn-in, whose next tick lands

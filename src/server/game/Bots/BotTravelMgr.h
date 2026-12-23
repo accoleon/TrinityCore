@@ -468,6 +468,9 @@ public:
     /// The one "can fly" predicate - Bot.Travel.Flight.Enabled on and the bot knows Skyriding Basics (or has
     /// the expert riding skill, 225). The router's CanFly and the routed walk hop's allowFly both ask it.
     static bool CanFlyByTravel(Player const* bot);
+    /// True while \a bot casts something it has to wait out: any cast or channel but an endless channel that moving
+    /// does not break (the hold on an object's fuse or line, carried to where it is used).
+    static bool WaitsOutCast(Player const* bot);
 
     /// The line probe TryFlyTo flies, shared with the air price: samples the ground
     /// every 25 yd, refuses on a no-fly area, on cruise - start z > 400 and on a vmap block.

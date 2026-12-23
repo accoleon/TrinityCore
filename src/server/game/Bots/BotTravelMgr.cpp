@@ -1871,6 +1871,16 @@ std::string BotTravelMgr::DescribeThreat(Creature const* c, Player const* bot, f
         c->GetLevelForTarget(bot), reach, yd);
 }
 
+bool BotTravelMgr::WaitsOutCast(Player const* bot)
+{
+    if (!bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+    if (Spell const* generic = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL); generic && generic->getState() != SPELL_STATE_FINISHED)
+        return true;
+    Spell const* channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    return !channel || !channel->GetSpellInfo()->IsMoveAllowedChannel() || channel->GetSpellInfo()->GetMaxDuration() >= 0;
+}
+
 bool BotTravelMgr::CanFlyByTravel(Player const* bot)
 {
     return bot && sBotConfig->Travel.Flight.Enabled
@@ -4348,7 +4358,7 @@ struct BotTravelMgr::RoutedTripRun
                 .Emit();
         }
         d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
-        held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
+        held = bot->IsInCombat() || BotTravelMgr::WaitsOutCast(bot);
         return false;
     }
 
