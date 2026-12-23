@@ -616,6 +616,42 @@ TEST_CASE("BotPullApproach: a gather's draw stops on the puller's health, later 
     REQUIRE(StopsDraw(40.0f, 90.0f));
 }
 
+TEST_CASE("BotPullApproach: creatures that join a gather end its draw when the fight with the rest of it is not lived through", "[bots][BotPullApproach]")
+{
+    // Three Keen-Eyed Strikers beside The Hoardmonger's gather at +24 with its second pack still to draw, and a Spirit of Hunger with them.
+    REQUIRE_FALSE(StopsForJoined(3, 3, 0.14, 0.25));
+    REQUIRE(StopsForJoined(4, 3, 0.32, 0.25));
+    // Nothing is left to leave out, or nobody joined: a gather taken past the limit on purpose goes on.
+    REQUIRE_FALSE(StopsForJoined(4, 0, 0.32, 0.25));
+    REQUIRE_FALSE(StopsForJoined(0, 3, 0.60, 0.25));
+    // No fight was projected.
+    REQUIRE_FALSE(StopsForJoined(3, 3, -1.0, 0.25));
+}
+
+TEST_CASE("BotPullApproach: the puller's pet stays with it until the gather stands", "[bots][BotPullApproach]")
+{
+    REQUIRE(PetStaysWithPuller(true, false, true));
+    REQUIRE_FALSE(PetStaysWithPuller(true, true, true));
+    REQUIRE_FALSE(PetStaysWithPuller(false, false, true));
+    // Another member's pet fights beside its owner.
+    REQUIRE_FALSE(PetStaysWithPuller(true, false, false));
+}
+
+TEST_CASE("BotPullApproach: a puller whose every way back wakes a pack stands where it is", "[bots][BotPullApproach]")
+{
+    REQUIRE(StandsShort(true, false, true));
+    REQUIRE_FALSE(StandsShort(true, true, true));
+    // A straight walk that wakes nobody is walked, as is one where no way is planned.
+    REQUIRE_FALSE(StandsShort(true, false, false));
+    REQUIRE_FALSE(StandsShort(false, false, true));
+
+    // The Hoardmonger's gather at (4191.9, -5105.4) and its stand at (4244.9, -5205.8): the straight walk enters the Strikers' radius, as the
+    // recorded one did; the way down the west side and along the south does not.
+    std::vector<Threat> const strikers = { { 4216.6f, -5143.0f, 14.0f }, { 4214.2f, -5146.0f, 14.0f }, { 4218.8f, -5146.0f, 14.0f } };
+    REQUIRE(FirstOnSegment({ 4191.9f, -5105.4f }, { 4244.9f, -5205.8f }, strikers) >= 0);
+    REQUIRE(FirstOnWalk({ 4191.9f, -5105.4f }, { { 4191.0f, -5139.0f }, { 4202.0f, -5165.0f }, { 4244.9f, -5205.8f } }, strikers) == -1);
+}
+
 TEST_CASE("BotPullApproach: a wait point inside a lasting ground area", "[bots][BotPullApproach]")
 {
     std::vector<Threat> const grounds = { { 10.0f, 0.0f, 4.0f }, { 30.0f, 0.0f, 4.0f } };

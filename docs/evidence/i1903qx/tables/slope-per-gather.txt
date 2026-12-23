@@ -1,0 +1,106 @@
+aa +20      7 chosen 16 pulls 1.0,2.0,3.0,4.0,5.0 full chance 0.21 cand 2:19.0/inf/0%+ 5p:71.0/inf/6%+ 9p:52.5/inf/5%+ 13p:65.5/inf/14%+ 16p:79.0/inf/21%+
+aa +20    100 chosen 6 pulls 6.0 capacity chance 0.08 cand 6p:44.0/inf/8%+ 10p:70.0/0.0d/100%spikes-
+aa +20    559 chosen 14 pulls 10.0,11.0,12.0,13.0,14.0 capacity chance 0.20 cand 1p:50.5/inf/1%+ 9p:71.5/inf/2%+ 8p:81.0/inf/2%+ 11:79.5/inf/5%+ 14p:106.5/inf/20%+ 16p:114.5/44.5t/42%-
+aa +20    668 chosen 17 pulls 16.0,17.0,18.0,19.0,20.0,21.0 capacity chance 0.23 cand 4p:35.0/inf/1%+ 8:52.0/inf/3%+ 11:57.0/inf/18%+ 14p:69.5/inf/21%+ 16:65.5/inf/22%+ 17:68.5/inf/23%+ 20:80.5/49.5t/37%-
+aa +20    735 chosen 4 pulls 21.0,21.1 capacity chance 0.17 cand 11:27.5/inf/5%+ 14:61.0/inf/17%+ 17p:89.0/58.0t/25%-
+aa +20    787 chosen 11 pulls 23.0,23.1,24.0 full chance 0.16 cand 9p:50.5/inf/13%+ 13p:73.5/inf/14%+ 15p:80.0/inf/16%+
+aa +20    934 chosen 4 pulls 25.0,26.0 capacity chance 0.03 cand 4:41.5/inf/3%+ 6:52.5/inf/3%+ 9:76.5/61.0h/23%-
+aa +20    949 chosen 3 pulls 27.0 forced chance 0.21 cand 9:63.0/60.5h/21%- 10:75.0/27.5h/60%-
+aa +20   1397 chosen 5 pulls 30.0,31.0 full chance 0.19 cand 1:40.0/inf/13%+ 5:55.0/inf/19%+ | slope 3 0.181 tank 0.016 -> slope 2 0.177 tank 0.011
+aa +20   1481 chosen 5 pulls 32.0 capacity chance 0.01 cand 5:45.0/inf/1%+ 8:69.5/37.0h/43%- | slope 3 0.010 tank 0.010 -> slope 2 0.007 tank 0.007
+ab +20      7 chosen 16 pulls 1.0,2.0,3.0,4.0,5.0 full chance 0.21 cand 2:19.0/inf/0%+ 5p:71.0/inf/6%+ 9p:52.5/inf/5%+ 13p:65.5/inf/14%+ 16p:79.0/inf/21%+
+ab +20     77 chosen 5 pulls 6.0 capacity chance 0.02 cand 10p:74.5/inf/2%+ 14p:93.5/0.0d/47%spikes-
+ab +20    141 chosen 4 pulls 7.0,7.1 full chance 0.11 cand 4p:54.0/inf/10%+ 5:55.0/inf/11%+
+ab +20    474 chosen 16 pulls 10.0,11.0,12.0,13.0,14.0,15.0 full chance 0.14 cand 1p:38.0/inf/1%+ 9p:52.5/inf/1%+ 8p:58.5/inf/1%+ 11:57.0/inf/2%+ 14p:71.0/inf/7%+ 16p:78.0/inf/14%+
+ab +20    580 chosen 17 pulls 16.0,17.0,18.0,19.0,20.0,21.0 capacity chance 0.13 cand 4p:36.0/inf/1%+ 8:51.5/inf/1%+ 11:55.5/inf/9%+ 14p:67.0/inf/11%+ 16:63.0/inf/12%+ 17:66.0/inf/13%+ 20:73.5/68.5t/26%-
+ab +20    619 chosen 6 pulls 20.0,21.0,21.1 capacity chance 0.17 cand 14:43.0/inf/5%+ 15:47.0/inf/5%+ 18:58.0/inf/17%+ 21p:71.0/56.5t/22%-
+ab +20    693 chosen 11 pulls 23.0,23.1,24.0 full chance 0.08 cand 6p:81.0/inf/4%+ 9p:65.0/inf/7%+ 11p:70.0/inf/8%+
+ab +20    789 chosen 5 pulls 25.0,26.0 capacity chance 0.04 cand 3p:51.5/inf/3%+ 5p:58.5/inf/4%+ 8p:75.5/70.5d/26%-
+ab +20    853 chosen 2 pulls 26.0 capacity chance 0.09 cand 6:42.0/inf/9%+ 9:71.0/49.5d/26%-
+ab +20    937 chosen 3 pulls 27.0 capacity chance 0.17 cand 3:57.0/inf/17%+ 4:68.0/22.5h/49%- | slope 3 0.164 tank 0.013 -> slope 2 0.162 tank 0.010
+ab +20   1287 chosen 5 pulls 30.0,31.0 full chance 0.16 cand 1:39.0/inf/11%+ 5:52.0/inf/16%+ | slope 3 0.149 tank 0.023 -> slope 2 0.143 tank 0.016
+ab +20   1370 chosen 5 pulls 32.0 capacity chance 0.02 cand 5:45.5/inf/2%+ 8:66.5/43.5h/36%- | slope 3 0.015 tank 0.015 -> slope 2 0.011 tank 0.011
+ac +20      7 chosen 16 pulls 1.0,2.0,3.0,4.0,5.0 full chance 0.21 cand 2:19.0/inf/0%+ 5p:71.0/inf/6%+ 9p:52.5/inf/5%+ 13p:65.5/inf/14%+ 16p:79.5/inf/21%+
+ac +20    101 chosen 6 pulls 6.0 capacity chance 0.08 cand 6p:45.0/inf/8%+ 10p:69.5/0.0d/100%spikes-
+ac +20    462 chosen 14 pulls 10.0,11.0,12.0,13.0,14.0 capacity chance 0.09 cand 1p:46.5/inf/1%+ 9p:68.5/inf/1%+ 8p:77.0/inf/1%+ 11:75.5/inf/1%+ 14p:99.5/inf/9%+ 16p:106.5/46.0d/37%-
+ac +20    567 chosen 20 pulls 16.0,17.0,18.0,19.0,20.0,21.0,21.1 capacity chance 0.22 cand 4p:36.5/inf/1%+ 8:54.5/inf/1%+ 11:59.0/inf/6%+ 14p:70.0/inf/7%+ 16:66.5/inf/8%+ 17:69.0/inf/9%+ 20:80.0/inf/22%+ 22p:87.0/75.0t/27%-
+ac +20    681 chosen 5 pulls 23.0,23.1 full chance 0.05 cand 19p:55.5/inf/11%+ 20p:74.5/inf/5%+
+ac +20    796 chosen 7 pulls 25.0,26.0,27.0 capacity chance 0.18 cand 4:42.5/inf/0%+ 6:57.5/inf/0%+ 9:78.5/inf/18%+ 10:79.5/50.5d/31%-
+ac +20   1215 chosen 5 pulls 30.0,31.0 full chance 0.15 cand 1:40.0/inf/9%+ 5:62.5/inf/15%+ | slope 3 0.133 tank 0.013 -> slope 2 0.130 tank 0.009
+ac +20   1307 chosen 5 pulls 32.0 capacity chance 0.01 cand 5:44.5/inf/1%+ 8:71.0/53.0d/33%- | slope 3 0.010 tank 0.010 -> slope 2 0.007 tank 0.007
+ad +20      7 chosen 16 pulls 1.0,2.0,3.0,4.0,5.0 full chance 0.21 cand 2:19.0/inf/0%+ 5p:71.0/inf/6%+ 9p:52.5/inf/5%+ 13p:65.5/inf/14%+ 16p:79.5/inf/21%+
+ad +20     87 chosen 6 pulls 6.0 capacity chance 0.07 cand 6p:56.5/inf/7%+ 10p:91.0/0.0d/67%spikes-
+ad +20    462 chosen 14 pulls 10.0,11.0,12.0,13.0,14.0 capacity chance 0.09 cand 1p:52.0/inf/1%+ 9p:72.0/inf/1%+ 8p:80.0/inf/1%+ 11:79.0/inf/1%+ 14p:102.5/inf/9%+ 16p:110.0/46.0d/37%-
+ad +20    572 chosen 17 pulls 16.0,17.0,18.0,19.0,20.0,21.0 capacity chance 0.12 cand 4p:37.0/inf/1%+ 8:56.0/inf/1%+ 11:60.5/inf/9%+ 14p:73.5/inf/11%+ 16:70.0/inf/12%+ 17:73.0/inf/12%+ 20:82.5/72.5t/27%-
+ad +20    636 chosen 3 pulls 21.0 capacity chance 0.18 cand 16:55.0/inf/18%+ 19p:155.0/53.0t/24%-
+ad +20    690 chosen 11 pulls 23.0,23.1,24.0 full chance 0.09 cand 7p:49.5/inf/6%+ 11p:72.0/inf/9%+ 13p:78.5/inf/9%+
+ad +20    799 chosen 4 pulls 25.0,26.0 capacity chance 0.03 cand 4:42.5/inf/3%+ 6:53.0/inf/3%+ 9:74.5/70.0h/21%-
+ad +20    833 chosen 3 pulls 27.0 capacity chance 0.15 cand 9:60.0/inf/15%+ 10:67.5/41.0h/31%-
+ad +20   1218 chosen 5 pulls 30.0,31.0 full chance 0.14 cand 1:40.5/inf/9%+ 5:55.5/inf/14%+ | slope 3 0.131 tank 0.014 -> slope 2 0.128 tank 0.010
+ad +20   1301 chosen 5 pulls 32.0 capacity chance 0.01 cand 5:45.5/inf/1%+ 8:69.5/51.0h/33%- | slope 3 0.010 tank 0.010 -> slope 2 0.007 tank 0.007
+ba +24      7 chosen 12 pulls 1.0,2.0,3.0,5.0 subset chance 0.18 cand 2:27.0/inf/0%+ 5p:73.5/inf/17%+ 9p:89.5/inf/13%+ 13p:109.5/59.5t/27%- 12p:110.0/inf/18%+
+ba +24    126 chosen 5 pulls 6.0 capacity chance 0.00 cand 8:91.0/inf/0%+ 12:197.0/74.5d/31%-
+ba +24    893 chosen 11 pulls 10.0,11.0,12.0,13.0 capacity chance 0.09 cand 1p:57.0/inf/2%+ 9p:73.5/inf/5%+ 8p:81.5/inf/5%+ 11:80.5/inf/9%+ 14p:105.5/52.5t/33%- | slope 3 0.092 tank 0.066 -> slope 2 0.071 tank 0.044
+ba +24    928 chosen 3 pulls 14.0 forced chance 0.26 cand 14p:82.5/31.0t/26%- 16p:101.5/31.0t/34%-
+ba +24   1028 chosen 17 pulls 16.0,17.0,18.0,19.0,20.0,21.0 capacity chance 0.24 cand 4p:57.0/inf/3%+ 8:70.0/inf/3%+ 11:76.5/inf/18%+ 14p:97.0/inf/21%+ 16:87.5/inf/23%+ 17:91.0/inf/24%+ 20:103.5/45.5d/60%-
+ba +24   1190 chosen 3 pulls 21.0 forced chance 0.34 cand 3:61.5/42.5d/34%- 5:74.0/34.0d/48%-
+ba +24   1248 chosen 5 pulls 24.0 capacity chance 0.13 cand 8p:62.5/inf/13%+ 12p:90.0/54.0t/30%-
+ba +24   1293 chosen 5 pulls 23.0,23.1 full chance 0.02 cand 8:53.5/inf/1%+ 10:73.5/inf/2%+
+ba +24   1390 chosen 5 pulls 25.0,26.0 capacity chance 0.15 cand 3p:72.5/inf/13%+ 5p:76.0/inf/15%+ 8p:102.0/27.5d/71%-
+ba +24   1506 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 2:50.0/inf/0%+ 4:65.0/inf/1%+ 7:94.0/33.0d/59%- | slope 3 0.010 tank 0.010 -> slope 2 0.008 tank 0.008
+ba +24   1590 chosen 3 pulls 27.0 forced chance 0.51 cand 3:78.5/31.0d/51%- 4:91.0/4.0d/100%- | slope 3 0.476 tank 0.031 -> slope 2 0.472 tank 0.023
+ba +24   2485 chosen 1 pulls 30.0 forced chance 0.40 cand 1:59.0/33.0d/40%- 5:79.5/30.0d/46%- | slope 3 0.396 tank 0.007 -> slope 2 0.395 tank 0.006
+ba +24   2624 chosen 5 pulls 32.0 capacity chance 0.05 cand 5:56.5/inf/5%+ 8:92.5/18.5d/73%- | slope 3 0.041 tank 0.042 -> slope 2 0.028 tank 0.028
+bb +24      7 chosen 12 pulls 1.0,2.0,3.0,5.0 subset chance 0.18 cand 2:27.0/inf/0%+ 5p:73.5/inf/17%+ 9p:89.5/inf/13%+ 13p:109.5/59.0t/27%- 12p:110.0/inf/18%+
+bb +24    125 chosen 9 pulls 6.0,7.0 full chance 0.21 cand 5:39.5/inf/0%+ 9:90.5/inf/21%+ | slope 3 0.227 tank 0.025 -> slope 2 0.222 tank 0.017
+bb +24    950 chosen 11 pulls 10.0,11.0,12.0,13.0 capacity chance 0.09 cand 1p:63.5/inf/2%+ 9p:78.0/inf/7%+ 8p:85.5/inf/5%+ 11:84.5/inf/9%+ 14p:111.0/57.5t/30%- | slope 3 0.075 tank 0.051 -> slope 2 0.059 tank 0.034
+bb +24    989 chosen 3 pulls 14.0 capacity chance 0.19 cand 14p:93.5/inf/19%+ 16p:110.5/35.5t/42%-
+bb +24   1085 chosen 16 pulls 16.0,17.0,18.0,19.0,20.0 capacity chance 0.20 cand 5p:79.5/inf/2%+ 9:80.0/inf/3%+ 12:87.0/inf/15%+ 15p:111.5/inf/18%+ 17:102.5/inf/20%+ 18:109.0/99.5t/21%-
+bb +24   1218 chosen 9 pulls 18.0,19.0,20.0,21.0 capacity chance 0.13 cand 3:41.0/inf/1%+ 6p:84.0/inf/4%+ 8:69.5/inf/9%+ 9:74.5/inf/13%+ 12:89.5/26.5h/80%-
+bb +24   1299 chosen 3 pulls 21.0 forced chance 0.56 cand 3:71.5/25.0h/56%- 5:80.5/20.5h/69%-
+bb +24   1399 chosen 5 pulls 23.0,23.1 capacity chance 0.11 cand 5:53.5/inf/11%+ 7:74.5/inf/11%+ 11p:95.0/50.5t/32%-
+bb +24   1448 chosen 4 pulls 25.0,26.0 capacity chance 0.14 cand 10:55.5/inf/12%+ 12:64.0/inf/14%+ 15:104.5/18.5h/83%-
+bb +24   1548 chosen 3 pulls 27.0 forced chance 0.61 cand 3:89.0/26.0h/61%- 4:91.0/3.5h/100%- | slope 3 0.526 tank 0.059 -> slope 2 0.519 tank 0.043
+bb +24   2240 chosen 1 pulls 30.0 forced chance 0.44 cand 1:64.5/32.0d/44%- 5:78.0/28.5d/47%- | slope 3 0.436 tank 0.009 -> slope 2 0.435 tank 0.008
+bb +24   2404 chosen 5 pulls 32.0 capacity chance 0.09 cand 5:61.5/inf/9%+ 8:96.0/16.5h/81%- | slope 3 0.050 tank 0.051 -> slope 2 0.034 tank 0.035
+bb +24   2409 chosen 5 pulls 32.0 capacity chance 0.13 cand 10:71.0/inf/13%+ 13:97.5/13.5h/99%-
+bc +24      8 chosen 12 pulls 1.0,2.0,3.0,5.0 subset chance 0.18 cand 2:27.0/inf/0%+ 5p:73.5/inf/17%+ 9p:89.0/inf/13%+ 13p:109.0/59.5t/27%- 12p:110.0/inf/18%+
+bc +24    125 chosen 6 pulls 6.0 forced chance 0.38 cand 8p:190.5/0.0d/38%spikes- 12p:278.0/0.0d/89%spikes-
+bc +24    722 chosen 11 pulls 10.0,11.0,12.0,13.0 capacity chance 0.12 cand 1p:77.5/inf/2%+ 9p:97.0/inf/10%+ 8p:106.0/inf/7%+ 11:105.0/inf/12%+ 14p:142.0/64.0t/38%- | slope 3 0.114 tank 0.090 -> slope 2 0.086 tank 0.059
+bc +24    787 chosen 3 pulls 14.0 capacity chance 0.13 cand 10p:72.5/inf/13%+ 12p:110.5/56.0t/23%-
+bc +24    859 chosen 11 pulls 16.0,17.0,18.0 capacity chance 0.18 cand 5p:76.0/inf/2%+ 9:79.0/inf/3%+ 12:85.5/inf/18%+ 15p:110.5/62.5t/21%-
+bc +24    903 chosen 6 pulls 19.0,20.0,21.0 capacity chance 0.19 cand 11p:69.5/inf/17%+ 13:63.5/inf/18%+ 14:68.5/inf/19%+ 17:83.5/27.5t/47%-
+bc +24    934 chosen 3 pulls 20.0,21.0 capacity chance 0.05 cand 10:42.5/inf/5%+ 11:60.0/inf/5%+ 14:81.0/35.0d/39%-
+bc +24    935 chosen 3 pulls 20.0,21.0 capacity chance 0.05 cand 10:41.5/inf/5%+ 11:60.5/inf/5%+ 14:81.5/34.0d/40%-
+bc +24   1024 chosen 3 pulls 21.0 forced chance 0.60 cand 3:55.0/17.0h/60%- 5:70.0/14.0h/78%-
+bc +24   1147 chosen 5 pulls 23.0,23.1 full chance 0.17 cand 8:48.5/inf/16%+ 10:69.0/inf/17%+
+bc +24   1284 chosen 4 pulls 25.0,26.0 capacity chance 0.02 cand 3:53.0/inf/1%+ 5:64.5/inf/2%+ 8:95.0/21.5h/71%-
+bc +24   1284 chosen 4 pulls 25.0,26.0 capacity chance 0.02 cand 3:53.0/inf/1%+ 5:64.5/inf/2%+ 8:95.0/21.5h/71%-
+bc +24   1284 chosen 4 pulls 25.0,26.0 capacity chance 0.02 cand 3:53.0/inf/1%+ 5:64.5/inf/2%+ 8:95.0/21.5h/71%-
+bc +24   1285 chosen 4 pulls 25.0,26.0 capacity chance 0.02 cand 3:53.5/inf/1%+ 5:64.5/inf/2%+ 8:95.0/21.5h/71%-
+bc +24   1285 chosen 4 pulls 25.0,26.0 capacity chance 0.02 cand 3:53.5/inf/1%+ 5:64.5/inf/2%+ 8:95.0/21.5h/71%-
+bc +24   1285 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 3:53.5/inf/1%+ 5:64.5/inf/1%+ 8:95.0/21.5h/71%-
+bc +24   1285 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 3:53.5/inf/1%+ 5:64.5/inf/1%+ 8:95.0/22.0h/71%-
+bc +24   1286 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 3:53.5/inf/1%+ 5:64.5/inf/1%+ 8:95.0/22.0h/71%-
+bc +24   1286 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 3:53.5/inf/1%+ 5:64.5/inf/1%+ 8:95.0/22.0h/71%-
+bc +24   1286 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 3:53.5/inf/1%+ 5:64.5/inf/1%+ 8:95.0/22.0h/71%-
+bc +24   1287 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 3:53.5/inf/1%+ 5:64.5/inf/1%+ 8:95.0/22.0h/71%-
+bc +24   1287 chosen 4 pulls 25.0,26.0 capacity chance 0.01 cand 2:51.0/inf/0%+ 4:63.5/inf/1%+ 7:93.0/24.0h/72%- | slope 3 0.011 tank 0.011 -> slope 2 0.008 tank 0.008
+bc +24   1338 chosen 3 pulls 27.0 forced chance 0.64 cand 5:84.0/22.0h/64%- 6:86.5/7.0h/100%-
+bc +24   1898 chosen 1 pulls 30.0 forced chance 0.42 cand 1:56.0/29.0h/42%- 5:73.0/26.0h/47%- | slope 3 0.419 tank 0.009 -> slope 2 0.418 tank 0.008
+bc +24   2046 chosen 5 pulls 32.0 capacity chance 0.07 cand 5:57.5/inf/7%+ 8:90.5/16.0d/77%- | slope 3 0.057 tank 0.058 -> slope 2 0.038 tank 0.039
+bd +24      7 chosen 12 pulls 1.0,2.0,3.0,5.0 subset chance 0.18 cand 2:27.0/inf/0%+ 5p:73.5/inf/17%+ 9p:89.5/inf/13%+ 13p:109.5/59.0t/27%- 12p:110.0/inf/18%+
+bd +24    110 chosen 6 pulls 6.0 forced chance 0.24 cand 8p:142.0/74.0d/24%- 12p:233.5/0.0d/87%spikes-
+bd +24    134 chosen 5 pulls 6.0 capacity chance 0.00 cand 5:35.0/inf/0%+ 9:81.0/41.0h/30%- | slope 3 0.002 tank 0.002 -> slope 2 0.001 tank 0.001
+bd +24   1086 chosen 14 pulls 10.0,11.0,12.0,13.0,14.0 capacity chance 0.22 cand 1p:53.5/inf/1%+ 9p:64.0/inf/2%+ 8p:70.5/inf/3%+ 11:69.5/inf/6%+ 14p:88.5/inf/22%+ 16p:98.5/40.5t/71%-
+bd +24   1217 chosen 14 pulls 16.0,17.0,18.0,19.0 capacity chance 0.24 cand 4p:57.5/inf/2%+ 8:65.0/inf/5%+ 11:69.5/inf/22%+ 14p:86.5/inf/24%+ 16:77.0/69.5t/26%-
+bd +24   1246 chosen 3 pulls 18.0 capacity chance 0.19 cand 11:56.0/inf/19%+ 14p:83.5/36.0t/21%-
+bd +24   1259 chosen 6 pulls 19.0,20.0,21.0 capacity chance 0.13 cand 14p:68.5/inf/11%+ 16:61.5/inf/12%+ 17:68.5/inf/13%+ 20:87.5/39.0t/38%-
+bd +24   1290 chosen 3 pulls 20.0,21.0 capacity chance 0.14 cand 10:43.0/inf/14%+ 11:53.5/inf/14%+ 14:75.5/29.5t/39%-
+bd +24   1365 chosen 3 pulls 21.0 forced chance 0.37 cand 3:57.5/35.0h/37%- 6p:89.5/29.0h/60%-
+bd +24   1589 chosen 8 pulls 23.0,23.1,24.0 full chance 0.03 cand 3:45.0/inf/0%+ 5:58.5/inf/1%+ 8:65.0/inf/3%+
+bd +24   1690 chosen 2 pulls 26.0 capacity chance 0.00 cand 2:40.5/inf/0%+ 5:80.5/31.0d/54%- | slope 3 0.002 tank 0.002 -> slope 2 0.001 tank 0.001
+bd +24   1744 chosen 3 pulls 27.0 forced chance 0.53 cand 4:83.0/28.0d/53%- 5:84.5/7.5d/100%-
+bd +24   2304 chosen 1 pulls 30.0 forced chance 0.33 cand 1:61.0/44.0h/33%- 5:72.0/35.0h/38%- | slope 3 0.310 tank 0.011 -> slope 2 0.309 tank 0.009
+bd +24   2454 chosen 5 pulls 32.0 capacity chance 0.10 cand 5:53.5/inf/10%+ 8:84.5/21.5h/65%- | slope 3 0.064 tank 0.067 -> slope 2 0.044 tank 0.045
+{20: [0.12507043974533164, 0.08965575577753637, 9], 24: [0.6016843279273169, 0.4157725432576306, 18]}

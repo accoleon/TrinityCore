@@ -211,6 +211,21 @@ namespace BotPullApproach
         return healthPct < (summonerYd >= 0.0f && summonerYd <= STOP_LAST_YD ? STOP_LAST_PCT : STOP_PCT);
     }
 
+    /// Whether the puller stops drawing because \a joined creatures that are no part of the gather fight along: \a chance, of a death in the fight of
+    /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.
+    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double chance, double limit)
+    {
+        return joined > 0 && undrawn > 0 && chance > limit;
+    }
+
+    /// Whether the puller's own pet stays with it: while it draws a gather and brings it to the stand (\a gathers, \a stands: not there yet). A pet
+    /// beside a drawn creature runs with it past packs the puller keeps clear of, and they turn on it.
+    constexpr bool PetStaysWithPuller(bool gathers, bool stands, bool puller) { return gathers && !stands && puller; }
+
+    /// Whether the puller stands where it is instead of bringing the pack back: no clear way was \a found where the way is planned (\a routed), and the
+    /// straight walk \a wakes a creature that is no part of the gather.
+    constexpr bool StandsShort(bool routed, bool found, bool wakes) { return routed && !found && wakes; }
+
     /// Whether the puller goes after a creature of a drawn pack that did not join. Not at the last pack of a gather fought where the puller
     /// draws it (\a tankStand) when the creature walks a path of its own (\a walks) and has left the pack, \a yd from the puller: following it
     /// moves the fight along that path. It comes back, or is the next pull.

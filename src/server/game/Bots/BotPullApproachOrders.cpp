@@ -711,6 +711,8 @@ namespace
         run.Pull.WalkRegroup = false;
         run.Pull.WalkCollapseMs = 0;
         run.Pull.WalkStopWhy.clear();
+        run.Pull.WalkJoinedMs = 0;
+        run.Pull.WalkJoined = 0;
         run.Pull.WalkCarryBoss.Clear();
         run.Pull.WalkLegs.clear();
         run.Pull.WalkLegIdx = 0;
@@ -745,6 +747,78 @@ namespace
         Unit const* const victim = creature->GetVictim();
         Player const* const member = victim ? victim->ToPlayer() : nullptr;
         return member && member != tank && member->GetGUID() != run.Chain.Tagger && member->GetGroup() && member->GetGroup() == tank->GetGroup();
+    }
+
+    /// Whether the walk of \a tank to the point (\a x, \a y, \a z) enters the aggro radius of a waiting creature that is no part of its pull.
+    bool WayWakes(Player* tank, Run const& run, float x, float y, float z)
+    {
+        float const midX = (tank->GetPositionX() + x) / 2.0f, midY = (tank->GetPositionY() + y) / 2.0f;
+        WalkWorld const world = ReadThreats(tank, run, midX, midY, tank->GetExactDist2d(x, y) / 2.0f + WALK_SEARCH_SLACK_YD,
+            std::min(tank->GetPositionZ(), z), std::max(tank->GetPositionZ(), z), WALK_MARGIN_YD);
+        if (world.Threats.empty())
+            return false;
+        std::vector<BotPullApproach::Threat> const threats = BotPullApproach::Eased(world.Threats, world.Aggro,
+            { tank->GetPositionX(), tank->GetPositionY() }, { x, y });
+        float endZ = z;
+        char const* why = "";
+        int32 entered = -1;
+        LegClear(tank, G3D::Vector3(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ()), x, y, z, threats, endZ, why, &entered);
+        return entered >= 0;
+    }
+
+    /// Ends a chase of the puller whose way wakes a creature that is no part of its pull: the chased creature comes to it instead.
+    void EndWakingChase(Player* tank, Run const& run)
+    {
+        MotionMaster* const motion = tank->GetMotionMaster();
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+            return;
+        AbstractFollower const* const chase = dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+        Unit const* const chased = chase ? chase->GetTarget() : nullptr;
+        if (!chased || !WayWakes(tank, run, chased->GetPositionX(), chased->GetPositionY(), chased->GetPositionZ())
+            || !BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_draw"))
+            return;
+        // An idle generator alone leaves the chase in its slot, which moves the puller again.
+        motion->Clear(MOTION_SLOT_ACTIVE);
+        motion->MoveIdle();
+        tank->StopMoving();
+    }
+
+    /// Creatures that joined the gather and are no part of it end the drawing when the party is not projected to live through all that fights
+    /// with the creatures still to draw. Asked again when another one joins.
+    bool StopsForJoined(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
+    {
+        if (!run.PullRoute.KeyLevel || run.Pull.WalkRegroup || run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size()
+            || (run.Pull.WalkJoinedMs && getMSTimeDiff(run.Pull.WalkJoinedMs, now) < LEG_CHECK_MS))
+            return false;
+        run.Pull.WalkJoinedMs = now ? now : 1;
+        Group* const group = tank->GetGroup();
+        std::vector<Creature*> fighting, undrawn;
+        std::size_t joined = 0;
+        for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
+        {
+            if (!creature || !creature->IsInWorld() || !creature->IsAlive())
+                continue;
+            bool const own = std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
+            if (creature->IsInCombat() && BotDungeonMgr::FightsParty(creature, group) && IsFightableHostile(tank, creature))
+            {
+                fighting.push_back(creature);
+                joined += own || run.Pull.Leftover.count(creature->GetGUID()) ? 0u : 1u;
+            }
+            else if (own)
+                undrawn.push_back(creature);
+        }
+        if (joined <= run.Pull.WalkJoined)
+            return false;
+        run.Pull.WalkJoined = joined;
+        double killSec = 0.0;
+        BotGatherCapacity::EitherWay together;
+        if (!undrawn.empty())
+            BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
+        bool const stops = BotPullApproach::StopsForJoined(joined, undrawn.size(), together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "joined").UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx)
+            .UInt("joined", uint32(joined)).UInt("fighting", uint32(fighting.size())).UInt("undrawn", uint32(undrawn.size()))
+            .Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("stops", stops).Emit();
+        return stops;
     }
 
     /// The drawn creature beside the puller that attacks another member and that it holds least (the smallest lead of the
@@ -857,7 +931,8 @@ namespace
         if (movementOverridden)
             return true;
         bool const goes = tank->GetExactDist2d(worst) > SECURE_YD && OnMember(tank, run, worst)
-            && BotPullChainOrders::PointClear(tank, run, worst->GetPositionX(), worst->GetPositionY(), worst->GetPositionZ());
+            && BotPullChainOrders::PointClear(tank, run, worst->GetPositionX(), worst->GetPositionY(), worst->GetPositionZ())
+            && !WayWakes(tank, run, worst->GetPositionX(), worst->GetPositionY(), worst->GetPositionZ());
         if (goes)
         {
             AbstractFollower* const chase = dynamic_cast<AbstractFollower*>(tank->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
@@ -866,6 +941,8 @@ namespace
         }
         else if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_secure"))
         {
+            // An idle generator alone leaves a chase in its slot, which moves the puller again.
+            tank->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
             tank->GetMotionMaster()->MoveIdle();
             tank->StopMoving();
         }
@@ -2381,7 +2458,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Chain.ContactHeldMs = run.Pull.Jail.HeldMs;
         }
         char const* const stop = BotPullChainRules::GatherSpent(BotPullChainOrders::ClockOf(run, now)) ? "timeout"
-            : BotPullApproach::StopsDraw(tank->GetHealthPct(), summonerYd) ? "tank_health" : nullptr;
+            : BotPullApproach::StopsDraw(tank->GetHealthPct(), summonerYd) ? "tank_health"
+            : StopsForJoined(controller, tank, run, now) ? "joined" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", stop).UInt("chain", run.Chain.ChainId)
@@ -2619,6 +2697,16 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 way = RoundTo(tank, from, to, 0.0f, world, WALK_MARGIN_YD, 0.0f).Way;
                 way.Tried = Trinity::StringFormat("{}; {}", sides, way.Tried);
             }
+        }
+        // No clear way back: the pack is fought here, and the members come to the puller.
+        bool const routed = BotPullerOrders::RunRoute(tank, run) != nullptr;
+        if (BotPullApproach::StandsShort(routed, way.Found, routed && !way.Found && WayWakes(tank, run, to.x, to.y, to.z)))
+        {
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand_short").UInt("chain", run.Chain.ChainId)
+                .Real("wait_yd", waitYd).Real("wait_x", to.x).Real("wait_y", to.y).Str("tried", way.Tried).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+            run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Tank;
+            BotPullChainOrders::StandAt(tank, run);
+            return Collapse(board, tank, run, now);
         }
         Order fresh;
         fresh.Kind = OrderKind::PullWalk;
@@ -4963,7 +5051,12 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             return finish(true);
         }
         if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && run.Pull.WalkLegs[run.Pull.WalkLegIdx].Drawn && target->IsInCombat())
-            return finish(true);   // drawn: the leg ends on the controller's next step
+        {
+            // Drawn: the leg ends on the controller's next step. A chase left over from before the draw goes on only where it wakes nobody.
+            if (!movementOverridden)
+                EndWakingChase(tank, run);
+            return finish(true);
+        }
     }
 
     // The waypoints first: no attack on the way (the rotation's opener would draw the creature across the walk).
@@ -5085,6 +5178,11 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if ((!chase || chase->GetTarget() != target) && !StandStepping(tank) && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
         motion->MoveChase(target);
     return finish(true);
+}
+
+bool BotPullApproachOrders::PetStays(Run const& run, Player const* owner)
+{
+    return BotPullApproach::PetStaysWithPuller(run.Pull.WalkGather, run.Pull.WalkCollapseMs != 0, owner && owner->GetGUID() == run.Tank);
 }
 
 Unit* BotPullApproachOrders::WalkGuard(Player* walker, float x, float y, float z, bool idleOnly)

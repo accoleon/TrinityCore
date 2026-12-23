@@ -248,6 +248,8 @@ bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
     if (!entry.Member() || !entry)
         return true;
     Run& run = *entry;
+    if (BotPullApproachOrders::PetStays(run, owner))
+        return false;
 
     char const* why = nullptr;
     Creature* boss = nullptr;

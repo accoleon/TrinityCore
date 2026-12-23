@@ -1,0 +1,9 @@
+key level start change | before: creatures chance kill | after: creatures chance kill | recorded
+bb +24 309 ghoul stays; no chase past the Spirit | 12 0.34 108 s | 8 0.04 75 s | 5 died, wipe
+bd +24 295 no chase past the first Spirit; the second (a patrol) still comes | 10 0.47 102 s | 9 0.24 89 s | 6 died, wipe
+bd +24 475 stands short | 8 0.10 88 s | 5 0.01 67 s | -
+bd +24 684 ghoul stays | 9 0.27 82 s | 8 0.05 69 s | -
+bc +24 311 ghoul stays | 11 0.28 208 s | 8 0.07 150 s | -
+ac +20 175 no chase past the Spirit | 9 0.12 66 s | 8 0.01 56 s | -
+ad +20 173 no chase past the Spirit | 9 0.16 81 s | 8 0.01 68 s | -
+kill seconds changed, sum over the four keys: {20: -24, 24: -138}

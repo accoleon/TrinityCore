@@ -1,0 +1,6 @@
+joins.pkl 20 gathers 40 expected first deaths by role {'d': 2.7, 'h': 1.1, 't': 2.2} first deaths {'h': 1} | pulls 79 with joiners 14 deaths there 0 elsewhere 1 by ghoul 0
+joins.pkl 24 gathers 52 expected first deaths by role {'d': 5.9, 'h': 4.5, 't': 5.3} first deaths {'h': 1, 'd': 2} | pulls 117 with joiners 17 deaths there 16 elsewhere 7 by ghoul 2
+joinsqf.pkl 20 gathers 41 expected first deaths by role {'d': 2.5, 'h': 0.9, 't': 2.0} first deaths {'d': 1} | pulls 85 with joiners 12 deaths there 0 elsewhere 1 by ghoul 0
+joinsqf.pkl 24 gathers 35 expected first deaths by role {'d': 3.7, 'h': 2.6, 't': 3.0} first deaths {'d': 4} | pulls 73 with joiners 10 deaths there 21 elsewhere 11 by ghoul 0
+qr gathers 92 tank expected 7.5 lowest health % {'>50': 67, '<35': 5, '<50': 12, '<20': 4, '<10': 1}
+qf gathers 76 tank expected 5.0 lowest health % {'>50': 52, '<10': 2, '<50': 10, '<35': 7, '<20': 2}
