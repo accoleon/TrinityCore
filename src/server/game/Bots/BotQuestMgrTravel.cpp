@@ -4232,6 +4232,27 @@ void BotQuestMgr::RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 ent
         RememberEmptiedHuntSpawnPoint(state, x, y, z);   // no spawn row (a summon): the spot itself
 }
 
+bool BotQuestMgr::HuntSpawnUnreached(Player* bot, State& state, float x, float y, float z)
+{
+    constexpr uint32 NO_PROGRESS_MS = 10000;
+    constexpr float PROGRESS_YD = 1.0f;
+    uint32 const now = getMSTime();
+    float const distance = bot->GetExactDist(x, y, z);
+    State::HuntSpawnPoint& goal = state.HuntGoal;
+    if (std::fabs(goal.X - x) >= 1.0f || std::fabs(goal.Y - y) >= 1.0f || std::fabs(goal.Z - z) >= 2.0f || !state.HuntGoalBestMs
+        || distance < state.HuntGoalBest - PROGRESS_YD || bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        goal = { x, y, z };
+        state.HuntGoalBest = distance;
+        state.HuntGoalBestMs = now ? now : 1;
+        return false;
+    }
+    if (getMSTimeDiff(state.HuntGoalBestMs, now) < NO_PROGRESS_MS)
+        return false;
+    state.HuntGoalBestMs = 0;
+    return true;
+}
+
 bool BotQuestMgr::NextObjectSourceSpawn(Player* bot, State& state, std::vector<uint32> const& entries, float& x, float& y, float& z)
 {
     // The objects this near are loaded and were searched already: a spawn point here stands empty.

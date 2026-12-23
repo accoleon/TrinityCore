@@ -9131,6 +9131,21 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, false,
                         [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); });
 
+                if (source && objectsFirst && HuntSpawnUnreached(bot, state, source->GetPositionX(), source->GetPositionY(), source->GetPositionZ()))
+                {
+                    BotEvent("Items", "loot", "skip").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("why", "unreached")
+                        .UInt("entry", source->GetEntry()).UInt("guid", source->GetGUID().GetCounter()).Emit();
+                    if (state.EmptiedChestStep != state.Step)
+                    {
+                        state.EmptiedChestStep = state.Step;
+                        state.EmptiedChests.clear();
+                        state.SkipReportedChests.clear();
+                    }
+                    state.EmptiedChests.push_back(source->GetGUID());
+                    state.GameObjectTarget.Clear();
+                    return;     // the next tick looks for another
+                }
+
                 if (source)
                 {
                     state.GameObjectTarget = source->GetGUID();
@@ -9142,7 +9157,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
                 if (objectsFirst)
                 {
-                    if (NextObjectSourceSpawn(bot, state, GetItemSourceGameObjects(itemId), objectX, objectY, objectZ))
+                    if (!NextObjectSourceSpawn(bot, state, GetItemSourceGameObjects(itemId), objectX, objectY, objectZ))
+                        return;
+                    if (HuntSpawnUnreached(bot, state, objectX, objectY, objectZ))
+                        RememberEmptiedHuntSpawnPoint(state, objectX, objectY, objectZ);
+                    else
                         RideToTarget(bot, state, objectX, objectY, objectZ);
                     return;
                 }

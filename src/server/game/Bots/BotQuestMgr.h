@@ -937,6 +937,10 @@ private:
         struct HuntSpawnPoint { float X, Y, Z; };
         std::vector<HuntSpawnPoint> HuntEmptiedSpawns;
         uint32 HuntMountMs = 0;     // the last mount tried on the way to a spawn (RideToTarget)
+        // The object spawn the hunt is on the way to, the nearest it came to it and when (HuntSpawnUnreached).
+        HuntSpawnPoint HuntGoal = { };
+        float HuntGoalBest = 0.0f;
+        uint32 HuntGoalBestMs = 0;
         // Chests the item hunt skips for the step: guids that gave
         // `Items.loot.empty`, and guids already reported as `Items.loot.skip`.
         uint32 EmptiedChestStep = UINT32_MAX;   // state.Step the two lists belong to
@@ -1841,6 +1845,9 @@ private:
     /// the object's own spawn is the destination that is left. False when the entry
     /// is spawned nowhere on that map.
     bool FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
+    /// True when the way to the object spawn at (\a x, \a y, \a z) has brought the bot no nearer for a while: another spawn is
+    /// tried instead. Time in a fight or a cast does not count.
+    static bool HuntSpawnUnreached(Player* bot, State& state, float x, float y, float z);
     /// The nearest spawn of \a entries on the bot's map whose object the item hunt has not looked for yet on this step. False
     /// when there is none left; the next call starts the round over.
     bool NextObjectSourceSpawn(Player* bot, State& state, std::vector<uint32> const& entries, float& x, float& y, float& z);
