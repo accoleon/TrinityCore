@@ -102,3 +102,26 @@ No `mechanic_skip`, `spawnless_objective` or `interacting` row for 66078 or 7910
 The two 66078 failures are a bot reaching a Blacktalon in the 3 s between its defeat by another bot and its despawn (no
 gossip flag). `DoKill` fails the row instead of holding it, so by the conditions before `HoldBoundRow`
 (`BotQuestMgrActions.cpp`) `ObjectiveCreditStalled` was set; which call sets it is not logged (`Bot.Questing.Debug = 0`).
+
+## Re-check on d175a904ee7 (items 2051, 2062; `recheck4.stage`, staged 14:53:42 PST, fresh events database)
+
+Boot: pass. The stack ran d175a904ee7c; world `2026_12_26_25` is in `updates`. `DBErrors.log` has three `SmartAIMgr`
+lines for the demons' `Kill Credit` rows ("There is a killcredit spell for creatureEntry ..."); the credits arrived.
+`Bot.Questing.Debug = 1` and the auto-login pool off for the wave, both restored. Rows: `recheck4-events.py` /
+`recheck4-events.txt`. Seconds count from the stage.
+
+| bot | check | result | s | rows | deaths during the quest |
+|---|---|---|---|---|---|
+| Duelj | 66078 | pass | 323 | 423893 8/8 14:58:58, turned in 14:59:05 | 0 |
+| Duelk | 66078 | pass | 372 | 8/8 14:59:47, turned in 14:59:54 | 0 |
+| Duell | 66078 | pass | 312 | 8/8 14:58:45, turned in 14:58:54 | 0 |
+| Duelm | 66078 | pass | 318 | 8/8 14:58:51, turned in 14:59:00 | 0 |
+| Demona (priest) | 39774 | pass | 336 | 280099 14:55:30, 280100 14:58:20, `wait_respawn` 97181 14:58:34, 279931 14:59:18 | 1 (97895, 14:56:10) |
+| Demonb (warrior) | 39774 | pass | 288 | 280099 14:54:07, 280100 14:57:20, 279931 14:58:30 | 1 (97064, 14:54:41) |
+
+No `step.failed`, `mechanic_skip`, `spawnless_objective` or `interacting` row. The duel bots logged `waiting beside
+objective ... (tapped, or in another fight)` while another bot's duel held the Blacktalon. Duelj died to 186261 at
+15:00:39, after the turn-in.
+
+`RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2` has no `turnin` row for 39774 (rows 74-77 only; the
+ender is creature 97193 or 97846): both bots moved on to the guide's next rows and keep 39774 complete in the log.

@@ -1,0 +1,39 @@
+# items 2051, 2062 on d175a904ee7: four 66078 duel bots (combined.stage Duel* blocks plus one copy), two 39774 Demon Detainment bots
+defaults
+  goal questing
+
+bot Duelj human male paladin retribution 18
+  gear provision dps
+  quest 66078 held
+  at 2444 1692.5 1259.43 186.5
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 241
+
+bot Duelk human male paladin retribution 18
+  gear provision dps
+  quest 66078 held
+  at 2444 1692.5 1259.43 186.5
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 241
+
+bot Duell human male paladin retribution 18
+  gear provision dps
+  quest 66078 held
+  at 2444 1692.5 1259.43 186.5
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 241
+
+bot Duelm human male paladin retribution 18
+  gear provision dps
+  quest 66078 held
+  at 2444 1692.5 1259.43 186.5
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 241
+
+bot Demona human female priest shadow 29
+  gear provision dps
+  quest 39774 held
+  at 1220 4904 4936 693.7
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 75
+
+bot Demonb human male warrior arms 29
+  gear provision dps
+  quest 39774 held
+  at 1220 4905 4938 693.7
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 75

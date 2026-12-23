@@ -1,0 +1,201 @@
+## Duelj
+14:53:42 selection.goal_set {"from": "default", "to": "none"}
+14:53:42 selection.goal_applied {"result": "memory"}
+14:53:42 quest.staged {"quest": 66078}
+14:53:42 selection.goal_set {"from": "none", "to": "questing"}
+14:53:42 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:55:15 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-000000004E", "result": "credits_nothing"}
+14:55:15 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-000000004E", "target_hp": 100}
+14:55:26 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:55:44 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:51 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:07 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:15 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:24 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:38 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CD", "result": "credits_nothing"}
+14:56:38 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CD", "target_hp": 100}
+14:56:46 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:57:00 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:09 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:23 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-0000000049", "result": "credits_nothing"}
+14:57:23 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-0000000049", "target_hp": 100}
+14:57:34 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 2, "to": 3}
+14:57:51 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D4", "result": "credits_nothing"}
+14:57:51 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D4", "target_hp": 100}
+14:57:58 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 3, "to": 4}
+14:58:10 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D8", "result": "credits_nothing"}
+14:58:10 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D8", "target_hp": 100}
+14:58:21 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 4, "to": 5}
+14:58:32 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D7", "result": "credits_nothing"}
+14:58:32 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D7", "target_hp": 100}
+14:58:39 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 5, "to": 6}
+14:58:39 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:58:44 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 6, "to": 7}
+14:58:46 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000044", "result": "credits_nothing"}
+14:58:46 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000044", "target_hp": 100}
+14:58:58 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 7, "to": 8}
+14:58:58 quest.objectives_done {"step": 379, "quest": 66078}
+14:59:05 quest.turned_in {"step": 386, "quest": 66078, "entry": 186274, "to": "npc"}
+14:59:06 quest.accepted {"step": 387, "quest": 65957, "entry": 186274, "from": "npc"}
+14:59:06 quest.accepted {"step": 388, "quest": 65956, "entry": 192795, "from": "npc"}
+14:59:19 quest.accepted {"step": 389, "quest": 66003, "entry": 187609, "from": "npc"}
+15:00:39 death.died {"step": 390, "killer_entry": 186261, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2"}
+## Duelk
+14:53:42 selection.goal_set {"from": "default", "to": "none"}
+14:53:42 selection.goal_applied {"result": "memory"}
+14:53:42 quest.staged {"quest": 66078}
+14:53:42 selection.goal_set {"from": "none", "to": "questing"}
+14:53:42 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:55:15 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:27 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:37 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:51 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004B", "result": "credits_nothing"}
+14:55:51 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004B", "target_hp": 100}
+14:56:03 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:56:15 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:28 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:38 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:49 step.diag {"step": 380, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:00 step.diag {"step": 380, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:09 interact.gossip {"step": 380, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004A", "result": "credits_nothing"}
+14:57:09 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004A", "target_hp": 100}
+14:57:21 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:57:31 step.diag {"step": 380, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:36 interact.gossip {"step": 380, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000047", "result": "credits_nothing"}
+14:57:36 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000047", "target_hp": 100}
+14:57:47 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 2, "to": 3}
+14:58:06 interact.gossip {"step": 380, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000000B1", "result": "credits_nothing"}
+14:58:06 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000000B1", "target_hp": 100}
+14:58:17 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 3, "to": 4}
+14:58:36 interact.gossip {"step": 380, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004DA", "result": "credits_nothing"}
+14:58:36 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004DA", "target_hp": 100}
+14:58:39 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 4, "to": 5}
+14:58:43 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 5, "to": 6}
+14:59:04 interact.gossip {"step": 380, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000759", "result": "credits_nothing"}
+14:59:04 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000759", "target_hp": 100}
+14:59:17 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 6, "to": 7}
+14:59:36 interact.gossip {"step": 380, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000AC0", "result": "credits_nothing"}
+14:59:36 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-0000000AC0", "target_hp": 100}
+14:59:47 quest.objective {"step": 380, "quest": 66078, "objective": 423893, "object": 187158, "from": 7, "to": 8}
+14:59:47 quest.objectives_done {"step": 380, "quest": 66078}
+14:59:54 quest.turned_in {"step": 386, "quest": 66078, "entry": 186274, "to": "npc"}
+14:59:54 quest.accepted {"step": 387, "quest": 65957, "entry": 186274, "from": "npc"}
+14:59:55 quest.accepted {"step": 388, "quest": 65956, "entry": 192795, "from": "npc"}
+15:00:07 quest.accepted {"step": 389, "quest": 66003, "entry": 187609, "from": "npc"}
+15:01:40 death.died {"step": 390, "killer_entry": 191704, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2"}
+## Duell
+14:53:42 selection.goal_set {"from": "default", "to": "none"}
+14:53:42 selection.goal_applied {"result": "memory"}
+14:53:42 quest.staged {"quest": 66078}
+14:53:42 selection.goal_set {"from": "none", "to": "questing"}
+14:53:42 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:55:15 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:27 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:37 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004D", "result": "credits_nothing"}
+14:55:37 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004D", "target_hp": 100}
+14:55:48 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:55:59 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:02 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CA", "result": "credits_nothing"}
+14:56:02 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CA", "target_hp": 100}
+14:56:09 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:56:24 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CC", "result": "credits_nothing"}
+14:56:24 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CC", "target_hp": 100}
+14:56:35 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 2, "to": 3}
+14:56:59 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-0000000048", "result": "credits_nothing"}
+14:56:59 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-0000000048", "target_hp": 100}
+14:57:07 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 3, "to": 4}
+14:57:20 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:21 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-000000003E", "result": "credits_nothing"}
+14:57:21 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-000000003E", "target_hp": 100}
+14:57:34 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 4, "to": 5}
+14:57:52 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:57:58 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004D6", "result": "credits_nothing"}
+14:57:58 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004D6", "target_hp": 100}
+14:58:11 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 5, "to": 6}
+14:58:11 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:58:21 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 6, "to": 7}
+14:58:36 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004DC", "result": "credits_nothing"}
+14:58:36 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004DC", "target_hp": 100}
+14:58:45 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 7, "to": 8}
+14:58:45 quest.objectives_done {"step": 379, "quest": 66078}
+14:58:54 quest.turned_in {"step": 386, "quest": 66078, "entry": 186274, "to": "npc"}
+14:58:55 quest.accepted {"step": 387, "quest": 65957, "entry": 186274, "from": "npc"}
+14:58:55 quest.accepted {"step": 388, "quest": 65956, "entry": 192795, "from": "npc"}
+14:59:08 quest.accepted {"step": 389, "quest": 66003, "entry": 187609, "from": "npc"}
+## Duelm
+14:53:42 selection.goal_set {"from": "default", "to": "none"}
+14:53:42 selection.goal_applied {"result": "memory"}
+14:53:42 quest.staged {"quest": 66078}
+14:53:42 selection.goal_set {"from": "none", "to": "questing"}
+14:53:42 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:55:15 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:55:27 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-0000000053", "result": "credits_nothing"}
+14:55:27 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-0000000053", "target_hp": 100}
+14:55:37 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:55:53 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Avenger' (entry 187187): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:02 step.diag {"step": 379, "quest": 66078, "kind": "reason", "reason": "waiting beside objective 'Blacktalon Assassin' (entry 187189): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:56:14 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CB", "result": "credits_nothing"}
+14:56:14 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CB", "target_hp": 100}
+14:56:25 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:56:44 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CE", "result": "credits_nothing"}
+14:56:44 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CE", "target_hp": 100}
+14:56:52 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 2, "to": 3}
+14:57:08 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CF", "result": "credits_nothing"}
+14:57:08 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CF", "target_hp": 100}
+14:57:20 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 3, "to": 4}
+14:57:30 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D2", "result": "credits_nothing"}
+14:57:30 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D2", "target_hp": 100}
+14:57:38 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 4, "to": 5}
+14:57:46 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004D0", "result": "credits_nothing"}
+14:57:46 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004D0", "target_hp": 100}
+14:57:53 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 5, "to": 6}
+14:58:09 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D5", "result": "credits_nothing"}
+14:58:09 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D5", "target_hp": 100}
+14:58:19 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 6, "to": 7}
+14:58:41 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D9", "result": "credits_nothing"}
+14:58:41 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D9", "target_hp": 100}
+14:58:51 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 7, "to": 8}
+14:58:51 quest.objectives_done {"step": 379, "quest": 66078}
+14:59:00 quest.turned_in {"step": 386, "quest": 66078, "entry": 186274, "to": "npc"}
+14:59:01 quest.accepted {"step": 387, "quest": 65957, "entry": 186274, "from": "npc"}
+14:59:01 quest.accepted {"step": 388, "quest": 65956, "entry": 192795, "from": "npc"}
+14:59:14 quest.accepted {"step": 389, "quest": 66003, "entry": 187609, "from": "npc"}
+15:02:09 quest.objectives_done {"step": 390, "quest": 66003}
+15:02:15 quest.turned_in {"step": 391, "quest": 66003, "entry": 187609, "to": "npc"}
+15:02:16 quest.accepted {"step": 392, "quest": 66369, "entry": 187609, "from": "npc"}
+## Demona
+14:53:42 selection.goal_set {"from": "default", "to": "none"}
+14:53:42 selection.goal_applied {"result": "memory"}
+14:53:42 quest.staged {"quest": 39774}
+14:53:42 selection.goal_set {"from": "none", "to": "questing"}
+14:53:42 cursor.staged {"step": 139, "guide": "RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2", "step_order": 75}
+14:55:23 rotation.engage {"entry": 97184, "guid": "Creature-0-1-1220-0-97184-000000062A", "target_hp": 92.47480773925781}
+14:55:30 quest.objective {"step": 139, "quest": 39774, "objective": 280099, "object": 97746, "from": 0, "to": 1}
+14:56:10 death.died {"step": 140, "killer_entry": 97895, "guide": "RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2"}
+14:58:15 rotation.engage {"entry": 97183, "guid": "Creature-0-1-1220-0-97183-00000008D5", "target_hp": 100}
+14:58:20 quest.objective {"step": 140, "quest": 39774, "objective": 280100, "object": 97747, "from": 0, "to": 1}
+14:58:34 step.bound {"step": 141, "quest": 39774, "entry": 97181, "kind": "wait_respawn", "budget_ms": 240000}
+14:59:02 step.diag {"step": 141, "quest": 39774, "kind": "reason", "reason": "waiting beside objective 'Ezerak' (entry 97181): it is not the bot's to fight yet (tapped, or in another fight)"}
+14:59:03 rotation.engage {"entry": 97181, "guid": "Creature-0-1-1220-0-97181-0000000A53", "target_hp": 99.94083404541016}
+14:59:18 quest.objective {"step": 141, "quest": 39774, "objective": 279931, "object": 97156, "from": 0, "to": 1}
+14:59:18 quest.objectives_done {"step": 141, "quest": 39774}
+15:01:01 quest.accepted {"step": 156, "quest": 40228, "entry": 94409, "from": "npc"}
+15:01:02 quest.accepted {"step": 157, "quest": 39178, "entry": 94101, "from": "npc"}
+15:01:25 quest.accepted {"step": 160, "quest": 42104, "entry": 97662, "from": "npc"}
+## Demonb
+14:53:42 selection.goal_set {"from": "default", "to": "none"}
+14:53:42 selection.goal_applied {"result": "memory"}
+14:53:42 quest.staged {"quest": 39774}
+14:53:42 selection.goal_set {"from": "none", "to": "questing"}
+14:53:42 cursor.staged {"step": 139, "guide": "RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2", "step_order": 75}
+14:53:57 rotation.engage {"entry": 97184, "guid": "Creature-0-1-1220-0-97184-00000000A0", "target_hp": 96.68115234375}
+14:54:07 quest.objective {"step": 139, "quest": 39774, "objective": 280099, "object": 97746, "from": 0, "to": 1}
+14:54:41 death.died {"step": 140, "killer_entry": 97064, "guide": "RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2"}
+14:57:09 rotation.engage {"entry": 97183, "guid": "Creature-0-1-1220-0-97183-00000000B1", "target_hp": 100}
+14:57:20 quest.objective {"step": 140, "quest": 39774, "objective": 280100, "object": 97747, "from": 0, "to": 1}
+14:58:16 rotation.engage {"entry": 97181, "guid": "Creature-0-1-1220-0-97181-00000003C8", "target_hp": 100}
+14:58:30 quest.objective {"step": 141, "quest": 39774, "objective": 279931, "object": 97156, "from": 0, "to": 1}
+14:58:30 quest.objectives_done {"step": 141, "quest": 39774}
+15:00:00 quest.accepted {"step": 156, "quest": 40228, "entry": 94409, "from": "npc"}
+15:00:00 quest.accepted {"step": 157, "quest": 39178, "entry": 94101, "from": "npc"}
+15:00:24 quest.accepted {"step": 160, "quest": 42104, "entry": 97662, "from": "npc"}
