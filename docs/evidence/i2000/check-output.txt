@@ -1,0 +1,11 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_01_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_02_hotfi
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM spell_loot_template WHERE Entry=125270 
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM item_sparse WHERE ID=224550 AND StartQu
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM hotfix_data WHERE Id=2000001 AND Record
+PASS  6  log  0 == 0  non existing item entry 224550
+PASS  7  log  0 == 0  224550|125270
+PASS  8  log  0 == 0  224550|125270
+PASS  9  db  0 == 0  SELECT COUNT(*) FROM item_instance WHERE itemEntry=224550
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 10 passed, 0 failed

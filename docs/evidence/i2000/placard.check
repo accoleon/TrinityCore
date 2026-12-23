@@ -1,0 +1,10 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_01_world_quest_objective_spell_loot.sql'" == 1
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_02_hotfixes_quest_loot_item_sparse.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_loot_template WHERE Entry=125270 AND Item=224550" == 1
+db hotfixes "SELECT COUNT(*) FROM item_sparse WHERE ID=224550 AND StartQuestID=0 AND SellPrice=0 AND Flags1=0 AND Flags2=0" == 1
+db hotfixes "SELECT COUNT(*) FROM hotfix_data WHERE Id=2000001 AND RecordId=224550" == 1
+log Server.log "non existing item entry 224550" == 0
+log SqlDetail.log "224550|125270" == 0
+log DBErrors.log "224550|125270" == 0
+db characters "SELECT COUNT(*) FROM item_instance WHERE itemEntry=224550" == 0
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Plackard' AND r.quest=82895" == 1
