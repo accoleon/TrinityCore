@@ -68,7 +68,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 3abfa9bba17eba7b10ab7b23cdd5337e7659f753a63fda41ddba59c83ce46956
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 05429ef45ed58ae5f725091463a5e5c4c833cbc1ed60501c3b3ff999c58c19de
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE source = 'native' AND instance_map = 2825;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
