@@ -8,7 +8,9 @@ The run applied the migration under the id 2026_12_24_43; the rebased file has t
 - both picked option 134131 on 241306 (`picked_by` = `step_gossip_id`);
 - both got objectives 462112 (spell 1226965, cast by the invoker) and 464154 (SmartAI kill credit 249642);
 - both turned in at 249653 in the building; the route cursor reached Zygor step 148;
-- no `mechanic_skip`, `step_timeout` or `objective_no_credit` event, no GM credit, neither bot in `bot_stopped`.
+- for 86693, no `mechanic_skip`, `step_timeout` or `objective_no_credit` event and no GM credit; neither bot in `bot_stopped`;
+- the next quest, 91062, had objective 462114 (creature 245643) credited by `mechanic_skip` for both bots: outside this scope;
+- spell 1226965 also has a teleport effect with no stored destination; both bots stayed where they stood.
 
 `events.txt` is the event extract, `celebration.check` the check file (`observe i2026 check --since-boot`, 7 of 7 pass).
 
