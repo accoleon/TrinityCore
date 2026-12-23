@@ -269,6 +269,11 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
     // The fight's damage and the damage per unit: a target order's outcome and the dealer's rate the target planner reads.
     if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && victim != bot && !reflector)
     {
+        // The corpse of a creature that despawns as it dies is gone before the next update could read it.
+        if (killed)
+            for (EvVictim& v : ai->_evVictims)
+                if (v.Guid == victim->GetGUID())
+                    v.Dead = true;
         if (!ai->_fightDamageSinceMs)
             ai->_fightDamageSinceMs = getMSTime() ? getMSTime() : 1;
         ai->_fightDamage += amount;
@@ -740,11 +745,14 @@ void BotAI::TrackCombat(uint32 now)
         {
             if (!u || u == me)
                 return;
-            for (EvVictim const& v : _evVictims)
+            for (EvVictim& v : _evVictims)
                 if (v.Guid == u->GetGUID())
+                {
+                    v.LastMs = now;
                     return;
+                }
             if (_evVictims.size() < 32)
-                _evVictims.push_back({ u->GetGUID(), u->GetEntry(), false });
+                _evVictims.push_back({ u->GetGUID(), u->GetEntry(), false, now });
         };
         note(victim);
         for (Unit* const a : me->getAttackers())
@@ -796,14 +804,21 @@ void BotAI::TrackCombat(uint32 now)
         }
         if (!inCombat)
         {
+            // An enemy still in the fight at its end that did not die got away: it evaded, or despawned.
+            constexpr uint32 FIGHT_LAST_MS = 2000;
             uint32 kills = 0;
+            bool gotAway = false;
             for (EvVictim const& v : _evVictims)
+            {
                 if (v.Dead)
                     ++kills;
+                else if (getMSTimeDiff(v.LastMs, now) <= FIGHT_LAST_MS)
+                    gotAway = true;
+            }
             char const* result = "evade";
-            if (_evRetreatSeen && anyAlive)
+            if (_evRetreatSeen && (anyAlive || gotAway))
                 result = "retreat";
-            else if (kills > 0)
+            else if (kills > 0 && !gotAway)
                 result = "won";
             endFight(result);
         }

@@ -2289,6 +2289,7 @@ private:
         ObjectGuid Guid;
         uint32 Entry = 0;
         bool Dead = false;
+        uint32 LastMs = 0;      // when it was last the bot's victim or attacker
     };
     void TrackCombat(uint32 now);
     /// Stamps the bot's own engage (EngageTarget / ChaseForEngage): the engage row reads it as started_by=bot.
