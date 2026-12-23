@@ -74,6 +74,38 @@ BotGuideLocSource ParseLocSource(std::string const& s)
 }
 
 
+/// Puts a quest's objective rows of one Zygor step ahead of that step's turn-in row of the same quest, keeping their
+/// relative order and that of every other row. A later accept row of the quest ends the search. A row of one faction
+/// does not move ahead of the other faction's turn-in. Returns the number of rows moved.
+uint32 OrderObjectivesBeforeTurnIns(std::vector<BotGuideStep>& steps)
+{
+    uint32 moved = 0;
+    for (size_t turnIn = 0; turnIn < steps.size(); ++turnIn)
+    {
+        if (steps[turnIn].Action != BotGuideAction::TurnIn || !steps[turnIn].QuestId)
+            continue;
+
+        uint32 const order = steps[turnIn].Order;
+        uint32 const questId = steps[turnIn].QuestId;
+        uint8 const faction = steps[turnIn].Faction;
+        for (size_t i = turnIn + 1; i < steps.size() && steps[i].Order == order; ++i)
+        {
+            BotGuideStep const& step = steps[i];
+            if (step.QuestId != questId)
+                continue;
+            if (step.Action == BotGuideAction::Accept)
+                break;
+            if (step.Action == BotGuideAction::TurnIn || step.ObjectiveIndex < 1
+                || (step.Faction && faction && step.Faction != faction))
+                continue;
+            std::rotate(steps.begin() + turnIn, steps.begin() + i, steps.begin() + i + 1);
+            ++turnIn;                                   // the turn-in's new position
+            ++moved;
+        }
+    }
+    return moved;
+}
+
 /// The class name the client uses for \a charClass, for a log line ("it is a
 /// Warlock guide and this bot is a Warrior"). Empty when the id is not a class.
 std::string GuideClassName(uint8 charClass)
@@ -1298,6 +1330,11 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
 
             route.Steps.push_back(std::move(step));
         } while (stepResult->NextRow());
+
+        // Ahead of every pass below that reads row positions.
+        if (uint32 const moved = OrderObjectivesBeforeTurnIns(route.Steps))
+            BotEvent("Guide", "route", "loaded").Str("result", "reordered").Str("guide", route.Key).Str("source", route.Source)
+                .UInt("rows", moved).Emit();
 
         // The guide's own content band: the earliest and latest level its steps'
         // content is tuned for. Selection reads this (or the pre-built index with
