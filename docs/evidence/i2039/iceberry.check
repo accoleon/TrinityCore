@@ -1,0 +1,8 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Leland','Kashel') AND r.quest=86911" == 2
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Leland','Kashel')" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_84_world_harandar_visionstone_trial.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE id=527117" == 12
+db world "SELECT COUNT(*) FROM gameobject WHERE id=542334 AND ScriptName='go_harandar_visionstone'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=11000021 AND id=542334 AND ScriptName=''" == 1
+db world "SELECT COUNT(*) FROM creature WHERE id=237837" == 1
+log DBErrors.log "go_harandar_visionstone|37955|237837|542334|527117|132417|131932|9989721|9989801|9989802" == 0

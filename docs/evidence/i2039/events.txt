@@ -1,0 +1,58 @@
+== check
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_84_world
+PASS  4  db  12 == 12  SELECT COUNT(*) FROM gameobject WHERE id=527117
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE id=542334 AND ScriptNa
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE guid=11000021 AND id=5
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=237837
+PASS  8  log  0 == 0  go_harandar_visionstone|37955|237837|542334|527117|132417|13
+check: 8 passed, 0 failed
+== events of the wave by bot: mechanic_skip | no_drop_source | step failed | problem
+Kashel|0|0|0|0
+Leland|0|0|0|0
+== extract (Leland, Kashel)
+5170|2026-12-23 19:01:38|Leland|quest|staged|-8914.6 -133.9|{"quest":86911,"verb":"add","status":3}
+5202|2026-12-23 19:01:38|Kashel|quest|staged|-8914.6 -133.9|{"quest":86911,"verb":"add","status":3}
+5538|2026-12-23 19:02:00|Kashel|interact|gossip|121.3 741.1|{"step":36,"entry":237837,"guid":"Creature-0-1-2694-0-237837-000000000B","quest":86911,"result":"credited","menu":37955,"option":0,"picked_by":"step_gossip_id","option_text":"I am ready to begin the trials.","total_from":0,"total_
+5541|2026-12-23 19:02:00|Leland|interact|gossip|121.9 741.7|{"step":36,"entry":237837,"guid":"Creature-0-1-2694-0-237837-000000000B","quest":86911,"result":"credited","menu":37955,"option":0,"picked_by":"step_gossip_id","option_text":"I am ready to begin the trials.","total_from":0,"total_
+5543|2026-12-23 19:02:00|Kashel|quest|objective|120.2 740.1|{"step":36,"quest":86911,"objective":457676,"objective_type":0,"object":237837,"from":0,"to":1,"required":1}
+5544|2026-12-23 19:02:00|Kashel|step|bound|120.2 740.1|{"step":36,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","quest":86911,"objective":2,"action":"talk","group_first":36,"group_end":37}
+5555|2026-12-23 19:02:00|Leland|quest|objective|120.2 740.1|{"step":36,"quest":86911,"objective":457676,"objective_type":0,"object":237837,"from":0,"to":1,"required":1}
+5556|2026-12-23 19:02:00|Leland|step|bound|120.2 740.1|{"step":36,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","quest":86911,"objective":2,"action":"talk","group_first":36,"group_end":37}
+5853|2026-12-23 19:03:11|Kashel|interact|click|119.1 736.0|{"step":38,"entry":542334,"guid":"GameObject-0-1-2694-0-542334-0000000001","quest":86911,"result":"used_no_credit","kind":"plain_use"}
+5855|2026-12-23 19:03:11|Kashel|step|bound|119.1 736.0|{"step":38,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","quest":86911,"objective":3,"action":"click","group_first":38,"group_end":38}
+5857|2026-12-23 19:03:11|Leland|interact|click|119.7 736.8|{"step":38,"entry":542334,"guid":"GameObject-0-1-2694-0-542334-0000000001","quest":86911,"result":"used_no_credit","kind":"plain_use"}
+5859|2026-12-23 19:03:11|Leland|step|bound|119.7 736.8|{"step":38,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","quest":86911,"objective":3,"action":"click","group_first":38,"group_end":38}
+5861|2026-12-23 19:03:11|Kashel|quest|objective|119.2 734.0|{"step":39,"quest":86911,"objective":458873,"objective_type":3,"object":243305,"from":0,"to":1,"required":1}
+5870|2026-12-23 19:03:11|Leland|quest|objective|119.2 734.0|{"step":39,"quest":86911,"objective":458873,"objective_type":3,"object":243305,"from":0,"to":1,"required":1}
+5920|2026-12-23 19:03:22|Kashel|step|bound|203.8 821.1|{"step":40,"kind":"collect_source_handover","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","from_step":39,"to_step":40,"quest":86911,"objective":4}
+5924|2026-12-23 19:03:23|Leland|step|bound|204.0 821.2|{"step":40,"kind":"collect_source_handover","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","from_step":39,"to_step":40,"quest":86911,"objective":4}
+5939|2026-12-23 19:03:23|Kashel|loot|looted|212.1 817.9|{"from":"gameobject","entry":527117,"guid":9,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5943|2026-12-23 19:03:23|Kashel|quest|objective|214.7 815.5|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":0,"to":1,"required":6}
+5949|2026-12-23 19:03:25|Leland|loot|looted|223.4 829.3|{"from":"gameobject","entry":527117,"guid":7,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5951|2026-12-23 19:03:25|Leland|quest|objective|225.2 830.2|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":0,"to":1,"required":6}
+5954|2026-12-23 19:03:26|Kashel|loot|looted|217.5 818.2|{"from":"gameobject","entry":527117,"guid":9,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5956|2026-12-23 19:03:26|Kashel|quest|objective|216.3 816.7|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":1,"to":2,"required":6}
+5959|2026-12-23 19:03:26|Leland|loot|looted|223.2 826.9|{"from":"gameobject","entry":527117,"guid":7,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5962|2026-12-23 19:03:26|Leland|quest|objective|224.2 828.6|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":1,"to":2,"required":6}
+5968|2026-12-23 19:03:32|Kashel|loot|looted|243.0 788.0|{"from":"gameobject","entry":527117,"guid":10,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5971|2026-12-23 19:03:32|Kashel|quest|objective|244.1 786.5|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":2,"to":3,"required":6}
+5975|2026-12-23 19:03:35|Leland|loot|looted|219.1 811.5|{"from":"gameobject","entry":527117,"guid":9,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5976|2026-12-23 19:03:36|Leland|quest|objective|217.7 812.8|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":2,"to":3,"required":6}
+5981|2026-12-23 19:03:37|Kashel|loot|looted|218.6 811.7|{"from":"gameobject","entry":527117,"guid":9,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5982|2026-12-23 19:03:37|Kashel|quest|objective|217.3 812.9|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":3,"to":4,"required":6}
+5986|2026-12-23 19:03:38|Leland|loot|looted|222.7 826.2|{"from":"gameobject","entry":527117,"guid":7,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5990|2026-12-23 19:03:38|Leland|quest|objective|223.7 827.8|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":3,"to":4,"required":6}
+5993|2026-12-23 19:03:39|Leland|loot|looted|217.7 818.4|{"from":"gameobject","entry":527117,"guid":9,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5994|2026-12-23 19:03:40|Leland|quest|objective|216.6 817.0|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":4,"to":5,"required":6}
+5997|2026-12-23 19:03:41|Leland|loot|looted|222.9 826.1|{"from":"gameobject","entry":527117,"guid":7,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+5998|2026-12-23 19:03:42|Leland|quest|objective|223.8 827.7|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":5,"to":6,"required":6}
+5999|2026-12-23 19:03:42|Leland|quest|objectives_done|223.8 827.7|{"step":40,"quest":86911}
+6015|2026-12-23 19:03:43|Kashel|loot|looted|242.9 787.8|{"from":"gameobject","entry":527117,"guid":10,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+6016|2026-12-23 19:03:43|Kashel|quest|objective|244.1 786.4|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":4,"to":5,"required":6}
+6028|2026-12-23 19:03:48|Kashel|loot|looted|218.7 811.5|{"from":"gameobject","entry":527117,"guid":9,"name":"Iceberry Bush","quest":86911,"item":239014,"via":"loot_view"}
+6033|2026-12-23 19:03:49|Kashel|quest|objective|217.4 812.8|{"step":40,"quest":86911,"objective":460018,"objective_type":1,"object":239014,"from":5,"to":6,"required":6}
+6034|2026-12-23 19:03:49|Kashel|quest|objectives_done|217.4 812.8|{"step":40,"quest":86911}
+6045|2026-12-23 19:03:49|Leland|quest|turned_in|295.1 847.5|{"step":42,"quest":86911,"quest_level":83,"to":"npc","entry":239650,"xp":12150,"reward_item":0}
+6081|2026-12-23 19:03:57|Kashel|quest|turned_in|295.2 847.5|{"step":42,"quest":86911,"quest_level":83,"to":"npc","entry":239650,"xp":12150,"reward_item":0}
