@@ -1,0 +1,45 @@
+defaults
+  level 81
+  goal questing
+
+bot Chestina human male paladin retribution
+  gear provision dps normal
+  quests rewarded 88977 88978
+  quest 88979 held 1/1 0/1
+  at 0 7722.0 -3443.2 48
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 157
+
+bot Chestinb gnome female mage frost
+  gear provision dps normal
+  quests rewarded 88977 88978
+  quest 88979 held 1/1 0/1
+  at 0 7713.0 -3427.6 48
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 157
+
+bot Chestinc dwarf male warrior fury
+  gear provision dps normal
+  quests rewarded 88977 88978
+  quest 88979 held 1/1 0/1
+  at 0 7695.0 -3427.6 48
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 157
+
+bot Chestind human male hunter marksmanship
+  gear provision dps normal
+  quests rewarded 88977 88978
+  quest 88979 held 1/1 0/1
+  at 0 7686.0 -3443.2 48
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 157
+
+bot Chestine nightelf female druid balance
+  gear provision dps normal
+  quests rewarded 88977 88978
+  quest 88979 held 1/1 0/1
+  at 0 7695.0 -3458.8 48
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 157
+
+bot Chestinf dwarf male shaman elemental
+  gear provision dps normal
+  quests rewarded 88977 88978
+  quest 88979 held 1/1 0/1
+  at 0 7713.0 -3458.8 48
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 157

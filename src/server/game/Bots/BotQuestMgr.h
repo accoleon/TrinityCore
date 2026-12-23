@@ -871,6 +871,9 @@ private:
         // (and recorded) instead of being walked at for the whole budget.
         uint32 SourceCloseInStep = UINT32_MAX;
         float SourceCloseInDistance = 0.0f;
+        /// The chest LootQuestGameObject is closing in on, and the bot's distance to it at the last leg.
+        ObjectGuid ChestCloseInTarget;
+        float ChestCloseInDistance = 0.0f;
 
         // The `creature` spawns the current step's item hunt has already walked
         // to and emptied. The hunt walks the bot to the nearest

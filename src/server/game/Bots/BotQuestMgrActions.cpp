@@ -3334,12 +3334,18 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     }
 
     // The core asks for a position inside the display box grown by the interaction distance, which a bot in range
-    // by distance can still be outside: close in until it is inside.
-    if (!go->IsAtInteractDistance(bot) && bot->GetExactDist(go) > CONTACT_DISTANCE)
+    // by distance can still be outside: close in on this chest while the walk moves the bot or brings it nearer. A box
+    // the walk cannot deliver it into is clicked from where the bot stands, and the refusal drops the chest.
+    float const exact = bot->GetExactDist(go);
+    if (!go->IsAtInteractDistance(bot) && exact > CONTACT_DISTANCE
+        && (state.ChestCloseInTarget != go->GetGUID() || bot->isMoving() || exact < state.ChestCloseInDistance - 0.1f))
     {
+        state.ChestCloseInTarget = go->GetGUID();
+        state.ChestCloseInDistance = exact;
         MoveToArriving(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), CONTACT_DISTANCE);
         return true;
     }
+    state.ChestCloseInTarget.Clear();
 
     // In range: click it. The loot manager drives the core's own path
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
@@ -9740,7 +9746,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 state.GameObjectTarget = source->GetGUID();
                 state.ClickLootStep = state.Step;
                 state.ClickLootSource = source->GetGUID();
-                bool const inReach = bot->GetDistance(source) <= BOT_GAMEOBJECT_RANGE;
+                bool const inReach = bot->GetDistance(source) <= BOT_GAMEOBJECT_RANGE && source->IsAtInteractDistance(bot);
                 if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
                 {
                     // The chest was opened in reach (its item goes to the bags with the loot view): the open spawnless
