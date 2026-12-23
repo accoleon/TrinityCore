@@ -898,6 +898,10 @@ private:
         uint64 SequenceTriggerSpawn = 0;
         uint32 SequenceTriggerWaitMs = 0;
         bool SequenceTriggerGaveUp = false;
+        // A row whose quest starts by entering its area (EnterTaskQuestArea): the step it acts for and when the bot stood
+        // at the row's point without the quest (0 = not yet).
+        uint32 TaskAreaStep = UINT32_MAX;
+        uint32 TaskAreaWaitMs = 0;
         // The gameobject the current step is working on: the drop source of an
         // item objective, or the target of a GAMEOBJECT objective. Kept like
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
@@ -1917,6 +1921,8 @@ private:
     /// INCOMPLETE turn-in that has to rewind to its objective) is not satisfied,
     /// so the cursor stops there.
     bool IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const;
+    /// The row's quest starts by entering its area, and the bot can still take it but does not hold it.
+    static bool AwaitsTaskQuestArea(Player* bot, BotGuideStep const& step);
 
     /// Seek the cursor past steps the bot has already satisfied, up to \a maxSteps
     /// per call, and return how many were skipped. Reports nothing itself: the
@@ -1975,6 +1981,7 @@ private:
     bool TickStepConditions(QuestTick& tick);
     bool TickInstanceContent(QuestTick& tick);
     bool TickStepTravel(QuestTick& tick);
+    bool TickTaskQuestArea(QuestTick& tick);
     bool TickStepGates(QuestTick& tick);
     bool TickInteractPhase(QuestTick& tick);
     bool TickNarrowTarget(QuestTick& tick);

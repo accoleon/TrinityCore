@@ -1086,8 +1086,31 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
     Grind(bot, state, step, 0, false, gate);
 }
 
+bool BotQuestMgr::AwaitsTaskQuestArea(Player* bot, BotGuideStep const& step)
+{
+    if (!step.AreaQuest || !step.HasCoordinate() || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+        return false;
+    switch (step.Action)
+    {
+        case BotGuideAction::Kill:
+        case BotGuideAction::Mob:
+        case BotGuideAction::Collect:
+        case BotGuideAction::Click:
+        case BotGuideAction::Use:
+        case BotGuideAction::Objective:
+            break;
+        default:
+            return false;
+    }
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    return quest && bot->CanTakeQuest(quest, false) && bot->CanAddQuest(quest, false);
+}
+
 bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
 {
+    if (questId == step.QuestId && AwaitsTaskQuestArea(bot, step))
+        return false;
+
     // A bound row has one done rule, whatever its action.
     if (step.Bound)
         return IsBoundStepDone(bot, step);

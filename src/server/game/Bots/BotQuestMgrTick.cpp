@@ -532,6 +532,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         { "StepConditions", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepConditions },
         { "InstanceContent", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickInstanceContent },
         { "StepTravel", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepTravel },
+        { "TaskQuestArea", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickTaskQuestArea },
         { "StepGates", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepGates },
         { "InteractPhase", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickInteractPhase },
         { "NarrowTarget", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickNarrowTarget },
@@ -1852,6 +1853,43 @@ bool BotQuestMgr::TickStepConditions(QuestTick& tick)
         BotGuideCondMaybeLogCounters();
     }
     return false;
+}
+
+// A row whose quest starts by entering its area: the bot walks to the row's point, where the area gives the quest.
+bool BotQuestMgr::TickTaskQuestArea(QuestTick& tick)
+{
+    constexpr uint32 TASK_AREA_WAIT_MS = 15 * IN_MILLISECONDS;
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
+    if (!AwaitsTaskQuestArea(bot, step))
+        return false;
+
+    if (state.TaskAreaStep != state.Step)
+    {
+        state.TaskAreaStep = state.Step;
+        state.TaskAreaWaitMs = 0;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return false;
+    if (bot->GetExactDist2d(x, y) > BOT_ARRIVE_RANGE)
+    {
+        BOT_QUEST_DIAG(bot, state, "walking into the area that starts quest " + std::to_string(step.QuestId));
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+
+    if (!state.TaskAreaWaitMs)
+        state.TaskAreaWaitMs = tick.Now;
+    if (getMSTimeDiff(state.TaskAreaWaitMs, tick.Now) < TASK_AREA_WAIT_MS)
+        return true;
+
+    BOT_QUEST_DIAG(bot, state, "the area did not start quest " + std::to_string(step.QuestId) + "; passing the row");
+    state.TaskAreaStep = UINT32_MAX;
+    Advance(bot, state);
+    return true;
 }
 
 // A row of a quest given up as instance content.

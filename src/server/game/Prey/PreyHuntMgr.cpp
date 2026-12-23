@@ -274,7 +274,7 @@ void PreyHuntMgr::LoadFromDB()
     _values.clear();
     _questIds.clear();
 
-    if (QueryResult result = WorldDatabase.Query("SELECT Zone, MapID, AreaID FROM prey_hunt_zone"))
+    if (QueryResult result = WorldDatabase.Query("SELECT Zone, MapID, AreaID, KillAnguishChance FROM prey_hunt_zone"))
     {
         do
         {
@@ -283,6 +283,7 @@ void PreyHuntMgr::LoadFromDB()
             zone.Zone = fields[0].GetUInt8();
             zone.MapId = fields[1].GetUInt32();
             zone.AreaId = fields[2].GetUInt32();
+            zone.KillAnguishChance = fields[3].GetFloat();
             if (!zone.Zone || !sMapStore.LookupEntry(zone.MapId) || !sAreaTableStore.LookupEntry(zone.AreaId))
             {
                 TC_LOG_ERROR("sql.sql", "Table `prey_hunt_zone` has zone {} with map {} or area {} that does not exist, skipped", zone.Zone, zone.MapId, zone.AreaId);
@@ -653,14 +654,18 @@ void PreyHuntMgr::OnLogout(Player* player)
 void PreyHuntMgr::OnCreatureKill(Player* killer, Creature* killed)
 {
     CreatureClassifications const classification = killed->GetCreatureClassification();
-    if (classification != CreatureClassifications::Rare && classification != CreatureClassifications::RareElite)
-        return;
+    bool const isRare = classification == CreatureClassifications::Rare || classification == CreatureClassifications::RareElite;
 
     auto credit = [&](Player* player)
     {
         std::shared_ptr<Hunt> hunt = GetHunt(player);
-        if (hunt && player->IsAtGroupRewardDistance(killed) && IsInHuntZone(player))
+        if (!hunt || !player->IsAtGroupRewardDistance(killed) || !IsInHuntZone(player))
+            return;
+
+        if (isRare)
             AddProgress(player, *hunt, Activity::RareKill);
+        else
+            LeaveCoalescingAnguish(player, *hunt, killed);
     };
 
     if (!killed->GetTapList().contains(killer->GetGUID()))
@@ -668,6 +673,18 @@ void PreyHuntMgr::OnCreatureKill(Player* killer, Creature* killed)
     for (ObjectGuid const& guid : killed->GetTapList())
         if (Player* player = ObjectAccessor::GetPlayer(*killed, guid))
             credit(player);
+}
+
+void PreyHuntMgr::LeaveCoalescingAnguish(Player* player, Hunt& hunt, Creature const* killed) const
+{
+    HuntZone const* zone = GetZone(hunt.Target->Zone);
+    if (!zone || GetElement(player, ELEMENT_STAGE) != uint32(Stage::Hunting) || hunt.Find(killed->GetGUID())
+        || hunt.Find(ObjectType::CoalescingAnguish) || hunt.Find(ObjectType::CoalescedAnguish)
+        || !player->isHonorOrXPTarget(killed) || !roll_chance(zone->KillAnguishChance))
+        return;
+
+    if (hunt.Summon(player, ObjectType::CoalescingAnguish, NPC_COALESCING_ANGUISH, killed->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, OBJECT_DURATION))
+        TC_LOG_INFO("server.prey", "Prey hunt: {} killed by {} left a Coalescing Anguish", killed->GetName(), player->GetName());
 }
 
 void PreyHuntMgr::OnChestOpened(Player* player, GameObject const* chest)

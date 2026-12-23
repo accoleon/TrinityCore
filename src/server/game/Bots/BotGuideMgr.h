@@ -166,6 +166,7 @@ struct BotGuideStep
     std::string EventRef;
     bool HasScriptedEvent() const { return EventTrigger != BotGuideEventTrigger::None && EventTriggerId != 0; }
     bool HasFuture = false;                             // a `future` condition row: the quest need not be in the log
+    bool AreaQuest = false;                             // the quest starts by entering its area (`areatrigger_task_quest`)
     /// An `accept` row that is one alternative of its Zygor step's `|or` accept group
     /// (`bot_guide_step.accept_or`); OrQuests are the group's other quests (filled at route load).
     bool AcceptOr = false;
@@ -964,6 +965,7 @@ private:
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
     std::deque<BotGuideRoute> _routes;
+    std::unordered_set<uint32> _areaTaskQuests;             // quests an area starts (`areatrigger_task_quest`)
     /// (source, guide key, faction) -> index into _routes (one route per (source, key, faction): the same key can carry
     /// both factions' copies of a zone). Looked up with string views, so a cache hit allocates nothing.
     struct RouteKey { std::string Source; std::string Key; uint8 Faction = 0; };

@@ -278,6 +278,11 @@ void BotGuideMgr::Load()
         return;
     _loaded = true;
 
+    if (QueryResult result = WorldDatabase.Query("SELECT DISTINCT QuestId FROM areatrigger_task_quest"))
+        do
+            _areaTaskQuests.insert(result->Fetch()[0].GetUInt32());
+        while (result->NextRow());
+
     // creature_queststarter is loaded into ObjectMgr as entry -> quest. Build
     // the reverse (quest -> entry) once so accept steps without an explicit NPC
     // id can find their giver.
@@ -1306,6 +1311,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 step.Conditions.push_back(std::move(fut));
                 step.HasFuture = true;
             }
+            step.AreaQuest = step.QuestId && _areaTaskQuests.contains(step.QuestId);
 
             // What this step's content is levelled for, from the client's own
             // `ContentTuning` data (the quest's tuning, or - for a kill/collect

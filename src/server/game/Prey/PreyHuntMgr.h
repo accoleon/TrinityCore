@@ -88,6 +88,7 @@ struct HuntZone
     uint8 Zone = 0;
     uint32 MapId = 0;
     uint32 AreaId = 0;
+    float KillAnguishChance = 0.0f;     // percent of kills that leave a Minor Coalescing Anguish
 };
 
 struct HuntTarget
@@ -242,6 +243,7 @@ private:
     void UpdateAmbush(Player* player, Hunt& hunt);
     void UpdateFinalFight(Player* player, Hunt& hunt);
     void SpawnActivity(Player* player, Hunt& hunt);
+    void LeaveCoalescingAnguish(Player* player, Hunt& hunt, Creature const* killed) const;
     void SpawnRemnant(Player* player, Hunt& hunt, Position const& pos) const;
     void SpringTrap(Player* player, Hunt& hunt, ObjectGuid trapGuid);
     void StartAmbush(Player* player, Hunt& hunt, std::string_view cause);
