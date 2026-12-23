@@ -77,14 +77,13 @@ namespace
     constexpr uint32 MAX_HUNT_TIMEOUTS = 3;
 
     constexpr uint32 WORLD_QUEST_LOOK_MS = MINUTE * IN_MILLISECONDS;
-    constexpr uint32 WORLD_QUEST_ENTER_MS = 15 * IN_MILLISECONDS;   // at the centre of its area, the quest has started by then
+    constexpr uint32 WORLD_QUEST_ENTER_MS = 30 * IN_MILLISECONDS;   // in or beside its area, the quest has started by then
     constexpr uint32 WORLD_QUEST_MIN_LIMIT_MS = 4 * MINUTE * IN_MILLISECONDS;
     constexpr float WORLD_QUEST_REACH_YD = 120.0f;      // the quest's creatures are looked for this far from the bot
     constexpr float WORLD_QUEST_OBJECT_YD = 40.0f;      // a hunt's object this near is used before the next creature
     constexpr float WORLD_QUEST_KILL_S = 7.0f;          // one of them, the way to it included
-    constexpr float WORLD_QUEST_LOST_SHARE = 0.25f;     // of the quest's time is lost for the hunt's objects
-    constexpr float PACE_PROGRESS = 100.0f;             // a usual hunt fills its crystal ...
-    constexpr float PACE_S = 200.0f;                    // ... in this time
+    constexpr float PACE_PROGRESS = 50.0f;              // a usual hunt fills half of its crystal ...
+    constexpr float PACE_S = 100.0f;                    // ... in this time
 
     constexpr std::array<char const*, 9> OBJECT_NAMES =
     {
@@ -185,6 +184,9 @@ namespace
                     entries.push_back(uint32(objective.ObjectID));
         return entries;
     }
+
+    // An ambush's trail and its wounded prey expire
+    bool IsUrgent(HuntObject const& object) { return object.Type == ObjectType::WoundedPrey || object.Type == ObjectType::AmbushTrail; }
 
     // A form that cannot use objects is left on the second try, as the client's cancelled cast makes a player do.
     void LeaveForm(Player* bot)
@@ -333,8 +335,13 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
                 work.Entries.insert(work.Entries.end(), creatures.begin(), creatures.end());
                 work.Hunt = questCreature->GetPosition();
             }
-            else if (object)
+            else if (object && !ReturnsToWorldQuest(bot, state, *object))
                 work.Point = object->Pos;
+            else if (state.WorldQuest)
+            {
+                object = nullptr;
+                work.Point = *state.Ground;
+            }
             else
                 work.Grind = state.Spot;
         }
@@ -737,11 +744,9 @@ void BotPreyMgr::ChooseWorldQuest(Player* bot, State& state, HuntStatus const& s
 
         float const questS = kills * WORLD_QUEST_KILL_S;
         float const detourS = std::max(0.0f, float(toArea.TotalS - toCrystal.TotalS) + BotQuestMgr::GoalDirectSeconds(bot, area.Center, status.Target->Crystal));
-        float const costS = detourS + questS * WORLD_QUEST_LOST_SHARE;
-        // the objects used meanwhile must not fill the crystal before the quest is done
-        bool const inTime = left > pace * questS * (1.0f - WORLD_QUEST_LOST_SHARE);
-        bool const worth = inTime && savedS > costS;
-        BotEvent("Prey", "world_quest", "considered").Bot(bot).UInt("quest", area.QuestId).Bool("worth", worth).Bool("in_time", inTime)
+        float const costS = detourS + questS;       // the bot leaves the hunt's farther objects for the quest
+        bool const worth = savedS > costS;
+        BotEvent("Prey", "world_quest", "considered").Bot(bot).UInt("quest", area.QuestId).Bool("worth", worth)
             .UInt("gives", gives).Real("saved_s", savedS).Real("cost_s", costS).Real("detour_s", detourS).Real("quest_s", questS)
             .Real("pace_per_min", pace * 60.0f).UInt("progress", status.Progress).Emit();
         if (worth && savedS - costS > bestS)
@@ -757,6 +762,7 @@ void BotPreyMgr::ChooseWorldQuest(Player* bot, State& state, HuntStatus const& s
     state.WorldQuest = best->QuestId;
     state.WorldQuestMs = now;
     state.WorldQuestStarted = false;
+    state.WorldQuestAwayMs = 0;
     state.WorldQuestLimitMs = std::max(WORLD_QUEST_MIN_LIMIT_MS, uint32(3000.0f * WORLD_QUEST_KILL_S * KillsLeft(bot, sObjectMgr->GetQuestTemplate(best->QuestId))));
     state.WorldQuestProgress = status.Progress;
     state.Ground = best->Center;
@@ -779,6 +785,7 @@ void BotPreyMgr::UpdateWorldQuest(Player* bot, State& state, uint32 now)
             EndWorldQuest(bot, state, "done", now);
             return;
         case QUEST_STATUS_INCOMPLETE:
+            state.WorldQuestAwayMs = 0;
             if (!state.WorldQuestStarted)
             {
                 state.WorldQuestStarted = true;
@@ -791,7 +798,11 @@ void BotPreyMgr::UpdateWorldQuest(Player* bot, State& state, uint32 now)
                 EndWorldQuest(bot, state, "timeout", now);
             return;
         default:
-            if (state.Current == Phase::Hunting && now - state.PhaseStartMs >= WORLD_QUEST_ENTER_MS)
+            if (state.Current != Phase::Hunting)
+                return;
+            if (!state.WorldQuestAwayMs)
+                state.WorldQuestAwayMs = now;
+            else if (now - state.WorldQuestAwayMs >= WORLD_QUEST_ENTER_MS)
                 EndWorldQuest(bot, state, "not_given", now);
             return;
     }
@@ -810,14 +821,19 @@ void BotPreyMgr::EndWorldQuest(Player* bot, State& state, char const* result, ui
     state.ProgressMs = now;
 }
 
+// Outside the area the quest is not in the log: the bot goes back for it before it uses another object.
+bool BotPreyMgr::ReturnsToWorldQuest(Player const* bot, State const& state, HuntObject const& object)
+{
+    return state.WorldQuest && bot->GetQuestStatus(state.WorldQuest) == QUEST_STATUS_NONE && !IsUrgent(object);
+}
+
 Creature* BotPreyMgr::SelectWorldQuestCreature(Player* bot, State const& state, HuntObject const* object) const
 {
     Quest const* quest = state.WorldQuest && bot->GetQuestStatus(state.WorldQuest) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(state.WorldQuest) : nullptr;
     if (!quest)
         return nullptr;
 
-    // those of an ambush expire
-    if (object && (object->Type == ObjectType::WoundedPrey || object->Type == ObjectType::AmbushTrail || bot->GetExactDist(object->Pos) <= WORLD_QUEST_OBJECT_YD))
+    if (object && (IsUrgent(*object) || bot->GetExactDist(object->Pos) <= WORLD_QUEST_OBJECT_YD))
         return nullptr;
 
     Creature* nearest = nullptr;

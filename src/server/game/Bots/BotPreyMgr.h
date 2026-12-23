@@ -146,6 +146,7 @@ private:
         uint32 WorldQuestMs = 0;                // when it was chosen, then when the bot got it
         bool WorldQuestStarted = false;         // it was in the quest log
         uint32 WorldQuestLimitMs = 0;
+        uint32 WorldQuestAwayMs = 0;            // since when the hunting bot has not had it
         uint32 WorldQuestProgress = 0;          // the hunt's progress when the bot got it
         uint32 WorldQuestsDone = 0;             // in this hunt
         uint32 WorldQuestLookMs = 0;            // when the next look for one is due
@@ -179,14 +180,15 @@ private:
 
     bool Travel(Player* bot, State& state, WorldLocation const& dest, float arrivalYd, uint32 now);
     Prey::HuntObject const* SelectObject(Player* bot, State& state, std::vector<Prey::HuntObject> const& objects) const;
-    /// Whether one of the zone's active world quests brings the hunt more progress for its time than the objects do; it is then
-    /// the hunt's ground.
+    /// Takes an active world quest of the zone, and its area as the hunt's ground, when its progress would take the bot longer to
+    /// get from the hunt's objects than the way to the area and the kills the quest still needs.
     void ChooseWorldQuest(Player* bot, State& state, Prey::HuntStatus const& status, uint32 now) const;
     /// Turns the chosen world quest in, or gives it up.
     void UpdateWorldQuest(Player* bot, State& state, uint32 now);
     void EndWorldQuest(Player* bot, State& state, char const* result, uint32 now);
     /// The nearest creature of the chosen world quest, none when \a object is used first.
     Creature* SelectWorldQuestCreature(Player* bot, State const& state, Prey::HuntObject const* object) const;
+    static bool ReturnsToWorldQuest(Player const* bot, State const& state, Prey::HuntObject const& object);
     static WorldLocation const& GroundPoint(State const& state, Prey::HuntTarget const& target);
 
     /// Walks to \a object and uses it. False while it is on the way or the use is not due.
