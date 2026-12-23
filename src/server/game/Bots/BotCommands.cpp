@@ -2178,6 +2178,7 @@ public:
 
         if (action == "use")
         {
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
             std::vector<Prey::HuntObject> objects = sPreyHuntMgr->GetHuntObjects(bot);
             std::ranges::sort(objects, {}, [bot](Prey::HuntObject const& object) { return bot->GetExactDist(object.Pos); });
             for (Prey::HuntObject const& object : objects)
