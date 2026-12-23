@@ -3268,6 +3268,20 @@ namespace
     };
 }
 
+bool BotGuideMgr::NearestSpawnHeight(uint32 mapId, float x, float y, float reach, float& z)
+{
+    float best = reach;
+    bool found = false;
+    for (CreatureSpawnCells::Entry const& spawn : CreatureSpawnCells::Get().Near(mapId, x, y, reach))
+        if (float const yd = std::hypot(spawn.X - x, spawn.Y - y); yd <= best)
+        {
+            best = yd;
+            z = spawn.Z;
+            found = true;
+        }
+    return found;
+}
+
 void BotGuideMgr::BuildSpawnIndexes()
 {
     CreatureSpawnCells::Get();

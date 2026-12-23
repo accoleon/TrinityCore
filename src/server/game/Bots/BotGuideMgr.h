@@ -685,6 +685,8 @@ public:
     /// The floor at (\a x, \a y) over the full height range (every floor ProbeFloors finds; of them the ones
     /// with a navmesh polygon when any has one) nearest \a refZ. False when no floor is found.
     bool NearestFloorAt(Player* bot, float x, float y, float refZ, float& z) const;
+    /// The height of the creature spawn of \a mapId nearest (\a x, \a y) within \a reach yd. False when there is none.
+    static bool NearestSpawnHeight(uint32 mapId, float x, float y, float reach, float& z);
     /// A dungeon step's floor when ResolveCoordinate's floor rules leave it on the terrain's top (`ground`):
     /// NearestFloorAt the step's named target spawn (FindTargetSnap, \a ruleOut `any-target`), else the bot
     /// (`any-bot`). False when no floor is found.

@@ -3732,9 +3732,21 @@ namespace
                 return true;
         }
 
-        if (!RouteFloor(bot, x, y, floors, next, floorZ))
+        if (RouteFloor(bot, x, y, floors, next, floorZ))
+        {
+            how = "mesh_route";
+            return true;
+        }
+        constexpr float SPAWN_FLOOR_REACH_YD = 5.0f;
+        constexpr float SPAWN_FLOOR_GAP_YD = 5.0f;
+        float spawnZ = 0.0f;
+        if (floors.empty() || !BotGuideMgr::NearestSpawnHeight(bot->GetMapId(), x, y, SPAWN_FLOOR_REACH_YD, spawnZ))
             return false;
-        how = "mesh_route";
+        float const nearest = *std::ranges::min_element(floors, {}, [spawnZ](float floor) { return std::fabs(floor - spawnZ); });
+        if (std::fabs(nearest - spawnZ) > SPAWN_FLOOR_GAP_YD)
+            return false;
+        floorZ = nearest;
+        how = "spawn_floor";
         return true;
     }
 
@@ -3777,7 +3789,8 @@ namespace
 
     /// The floor at (x, y) of a z-less hop no path from the bot reaches yet, whatever the bot's height: of two or more
     /// surfaces there (a pass under a mountain, a room under its roof), the one with a navmesh polygon ("mesh_floor"), or of
-    /// several such, the one the route goes on from ("mesh_route"). The navmesh tile loads with the map's grid, so the
+    /// several such, the one the route goes on from ("mesh_route") or, where the route ends, the one the creature spawned at
+    /// the point stands on ("spawn_floor"). The navmesh tile loads with the map's grid, so the
     /// point's grid is loaded; a point with a single surface loads nothing. False: neither rule chooses a floor.
     bool FindFarFloor(Player* bot, float x, float y, BotRouterHop const* next, float& floorZ, char const*& how)
     {
