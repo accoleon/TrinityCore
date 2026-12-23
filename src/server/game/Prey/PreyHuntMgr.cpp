@@ -571,6 +571,7 @@ void PreyHuntMgr::OnQuestStatusChange(Player* player, uint32 questId)
 void PreyHuntMgr::OnLogin(Player* player)
 {
     player->RemoveAurasDueToSpell(SPELL_MAP_VALIDATION);
+    player->GetPreyRewards()->UpdateHuntsAvailable();
 
     if (!GetElement(player, ELEMENT_TARGET))
         return;

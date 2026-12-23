@@ -58,6 +58,8 @@ public:
     uint32 GetWeeklyHunts(uint8 difficulty) const { return difficulty && difficulty <= Prey::REWARD_DIFFICULTY_MAX ? _hunts[difficulty - 1] : 0; }
     uint32 GetWeeklyHunts() const;
     void AddHunt(uint8 difficulty);
+    // The "Hunts Available" bar over the Hunt Table: the client reads the hunts left this week from character data elements
+    void UpdateHuntsAvailable() const;
 
 private:
     Player* _owner;

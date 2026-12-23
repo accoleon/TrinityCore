@@ -43,6 +43,20 @@ namespace
 // The first four containers of a week are created with Quest_Bonus_Loot: only they can hold the weekly item
 constexpr uint32 WEEKLY_ITEM_CONTAINERS = 4;
 
+// The Hunt Table shows one bar per unlocked difficulty (account data element 188), each with its own maximum
+struct HuntsAvailableBar
+{
+    uint32 DataElement;
+    uint32 Max;
+};
+
+constexpr std::array<HuntsAvailableBar, 3> HUNTS_AVAILABLE_BARS =
+{{
+    { 290, 4 },
+    { 289, 10 },
+    { 142, Prey::WEEKLY_HUNT_CAP }
+}};
+
 uint32 ComputeItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel)
 {
     BonusData bonusData;
@@ -136,6 +150,7 @@ void PlayerPreyRewards::ResetWeekly()
 
     _hunts.fill(0);
     _changed = false;
+    UpdateHuntsAvailable();
 }
 
 uint32 PlayerPreyRewards::GetWeeklyHunts() const
@@ -147,6 +162,14 @@ void PlayerPreyRewards::AddHunt(uint8 difficulty)
 {
     ++_hunts[difficulty - 1];
     _changed = true;
+    UpdateHuntsAvailable();
+}
+
+void PlayerPreyRewards::UpdateHuntsAvailable() const
+{
+    uint32 const hunts = GetWeeklyHunts();
+    for (HuntsAvailableBar const& bar : HUNTS_AVAILABLE_BARS)
+        _owner->SetDataElementCharacter(bar.DataElement, int64(bar.Max - std::min(hunts, bar.Max)));
 }
 
 PreyRewardMgr* PreyRewardMgr::instance()
