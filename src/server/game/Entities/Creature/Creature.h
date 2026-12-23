@@ -33,6 +33,7 @@ class Quest;
 class Player;
 class SpellInfo;
 class WorldSession;
+struct ContentTuningEntry;
 struct InitialPhaseShift;
 struct Loot;
 
@@ -236,6 +237,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
 
         float GetBaseDamageForLevel(uint8 level) const;
         float GetDamageMultiplierForTarget(WorldObject const* target) const override;
+        // Health and damage follow the item level of the player it fights, by the curves of its content tuning
+        void SetScalesWithItemLevel(bool enable) { _scalesWithItemLevel = enable; }
 
         float GetBaseArmorForLevel(uint8 level) const;
         float GetArmorMultiplierForTarget(WorldObject const* target) const override;
@@ -650,6 +653,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         /// viewer timeline (plus the spawn's own timeline-less band). Filled on demand by
         /// `GetViewerScalingLevels` and dropped whenever the spawn's scaling is (re)applied.
         mutable std::vector<std::pair<uint32 /*contentTuningId*/, std::pair<int32, int32>>> _viewerScalingLevels;
+        float GetItemLevelMultiplierForTarget(WorldObject const* target, int32 ContentTuningEntry::* curve) const;
+        bool _scalesWithItemLevel = false;
         uint32 _groupSizeHealthPlayers = 0;
         std::pair<int32, int32> const& GetViewerScalingLevels(Player const* viewer) const;
 };

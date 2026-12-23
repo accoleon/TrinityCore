@@ -1,0 +1,203 @@
+# Sixty level 90 damage bots beside the Hunt Table, one per Hard and one per Nightmare target (item 1378): the final
+# fights at the crystals. Two hunters of each difficulty for whole hunts and one on Normal follow.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+  gear provision dps mplus 2
+
+bot Hardaa dracthyr male evoker devastation
+  .bots cast Hardaa 1271434
+
+bot Hardab bloodelf female hunter survival
+  .bots cast Hardab 1271434
+
+bot Hardac human female mage fire
+  .bots cast Hardac 1271434
+
+bot Hardad nightelf male rogue assassination
+  .bots cast Hardad 1271434
+
+bot Hardae human male warrior arms
+  .bots cast Hardae 1271434
+
+bot Hardaf human female paladin retribution
+  .bots cast Hardaf 1271434
+
+bot Hardag human female rogue subtlety
+  .bots cast Hardag 1271434
+
+bot Hardah troll female priest shadow
+  .bots cast Hardah 1271434
+
+bot Hardai orc male warlock demonology
+  .bots cast Hardai 1271434
+
+bot Hardaj orc female hunter marksmanship
+  .bots cast Hardaj 1271434
+
+bot Hardak orc male shaman elemental
+  .bots cast Hardak 1271434
+
+bot Hardal troll male shaman enhancement
+  .bots cast Hardal 1271434
+
+bot Hardam human female mage fire
+  .bots cast Hardam 1271434
+
+bot Hardan nightelf male demonhunter havoc
+  .bots cast Hardan 1271434
+
+bot Hardao human male mage arcane
+  .bots cast Hardao 1271434
+
+bot Hardap human male warlock affliction
+  .bots cast Hardap 1271434
+
+bot Hardaq nightelf male demonhunter havoc
+  .bots cast Hardaq 1271434
+
+bot Hardar troll male shaman enhancement
+  .bots cast Hardar 1271434
+
+bot Hardas human female rogue subtlety
+  .bots cast Hardas 1271434
+
+bot Hardat nightelf male rogue assassination
+  .bots cast Hardat 1271434
+
+bot Hardau human female deathknight frost
+  .bots cast Hardau 1271434
+
+bot Hardav orc male deathknight unholy
+  .bots cast Hardav 1271434
+
+bot Hardaw dracthyr male evoker devastation
+  .bots cast Hardaw 1271434
+
+bot Hardax gnome female mage frost
+  .bots cast Hardax 1271434
+
+bot Harday bloodelf female hunter survival
+  .bots cast Harday 1271434
+
+bot Hardaz orc male warlock demonology
+  .bots cast Hardaz 1271434
+
+bot Hardba nightelf female druid balance
+  .bots cast Hardba 1271434
+
+bot Hardbb dwarf male hunter beastmastery
+  .bots cast Hardbb 1271434
+
+bot Hardbc nightelf male rogue assassination
+  .bots cast Hardbc 1271434
+
+bot Hardbd troll male shaman enhancement
+  .bots cast Hardbd 1271434
+
+bot Direaa dracthyr male evoker devastation
+  .bots cast Direaa 1271434
+
+bot Direab bloodelf female hunter survival
+  .bots cast Direab 1271434
+
+bot Direac human female mage fire
+  .bots cast Direac 1271434
+
+bot Diread nightelf male rogue assassination
+  .bots cast Diread 1271434
+
+bot Direae human male warrior arms
+  .bots cast Direae 1271434
+
+bot Direaf human female paladin retribution
+  .bots cast Direaf 1271434
+
+bot Direag human female rogue subtlety
+  .bots cast Direag 1271434
+
+bot Direah troll female priest shadow
+  .bots cast Direah 1271434
+
+bot Direai orc male warlock demonology
+  .bots cast Direai 1271434
+
+bot Direaj orc female hunter marksmanship
+  .bots cast Direaj 1271434
+
+bot Direak orc male shaman elemental
+  .bots cast Direak 1271434
+
+bot Direal troll male shaman enhancement
+  .bots cast Direal 1271434
+
+bot Diream human female mage fire
+  .bots cast Diream 1271434
+
+bot Direan nightelf male demonhunter havoc
+  .bots cast Direan 1271434
+
+bot Direao human male mage arcane
+  .bots cast Direao 1271434
+
+bot Direap human male warlock affliction
+  .bots cast Direap 1271434
+
+bot Direaq nightelf male demonhunter havoc
+  .bots cast Direaq 1271434
+
+bot Direar troll male shaman enhancement
+  .bots cast Direar 1271434
+
+bot Direas human female rogue subtlety
+  .bots cast Direas 1271434
+
+bot Direat nightelf male rogue assassination
+  .bots cast Direat 1271434
+
+bot Direau human female deathknight frost
+  .bots cast Direau 1271434
+
+bot Direav orc male deathknight unholy
+  .bots cast Direav 1271434
+
+bot Direaw dracthyr male evoker devastation
+  .bots cast Direaw 1271434
+
+bot Direax gnome female mage frost
+  .bots cast Direax 1271434
+
+bot Direay bloodelf female hunter survival
+  .bots cast Direay 1271434
+
+bot Direaz orc male warlock demonology
+  .bots cast Direaz 1271434
+
+bot Direba nightelf female druid balance
+  .bots cast Direba 1271434
+
+bot Direbb dwarf male hunter beastmastery
+  .bots cast Direbb 1271434
+
+bot Direbc nightelf male rogue assassination
+  .bots cast Direbc 1271434
+
+bot Direbd troll male shaman enhancement
+  .bots cast Direbd 1271434
+
+bot Fullhard human female paladin retribution
+  .bots cast Fullhard 1271434
+
+bot Fullhardb orc female hunter marksmanship
+  .bots cast Fullhardb 1271434
+
+bot Fulldire human male warrior arms
+  .bots cast Fulldire 1271434
+
+bot Fulldireb nightelf male demonhunter havoc
+  .bots cast Fulldireb 1271434
+
+bot Fullnormal human female mage fire
+  .bots cast Fullnormal 1271434

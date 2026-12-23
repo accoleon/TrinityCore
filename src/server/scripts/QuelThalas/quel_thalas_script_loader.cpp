@@ -49,6 +49,7 @@ void AddSC_instance_the_venomous_abyss();
 // Prey
 void AddSC_quel_thalas_prey_hunt();
 void AddSC_quel_thalas_prey_targets();
+void AddSC_quel_thalas_prey_difficulties();
 
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
@@ -88,4 +89,5 @@ void AddQuelThalasScripts()
     // Prey
     AddSC_quel_thalas_prey_hunt();
     AddSC_quel_thalas_prey_targets();
+    AddSC_quel_thalas_prey_difficulties();
 }

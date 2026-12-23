@@ -37,6 +37,7 @@
 #include "PreyRewards.h"
 #include "QuestDef.h"
 #include "Random.h"
+#include "SpellAuras.h"
 #include "TemporarySummon.h"
 #include "Timer.h"
 #include "World.h"
@@ -66,10 +67,14 @@ enum PreySpells : uint32
     SPELL_HUNT_YOUR_PREY_CREDIT     = 1241319,
     SPELL_AMBUSH_BLOCKER            = 1241566,
     SPELL_ACTIVE_AMBUSH             = 1241561,
+    SPELL_AMBUSH_HEALTH_HARD        = 1241573,
+    SPELL_AMBUSH_HEALTH_NIGHTMARE   = 1241574,
     SPELL_FALLBACK                  = 1241601,
     SPELL_MAP_VALIDATION            = 1241863,
     SPELL_DISARM_TRAP               = 1242005,
     SPELL_ASTALORS_CHALLENGE        = 1248063,
+    SPELL_TORMENT_STACKS            = 1245570,
+    SPELL_TORMENT                   = 1245574,
     SPELL_PERSONAL_PHASE            = 1248794,
     SPELL_FINAL_STRIKE              = 1259096,
     SPELL_AMBUSH                    = 1259781,
@@ -79,7 +84,8 @@ enum PreySpells : uint32
     SPELL_EMPOWER_ANGUISH           = 1270993,
     SPELL_KILL_CLEANUP              = 1272851,
     SPELL_ACTIVE_HUNT               = 1277861,
-    SPELL_AMBUSH_ALERT              = 1282933
+    SPELL_AMBUSH_ALERT              = 1282933,
+    SPELL_TORMENTS                  = 1297318
 };
 
 enum PreyCreatures : uint32
@@ -119,6 +125,7 @@ constexpr float LEVEL_GROUND_RADIUS = 3.0f;
 constexpr float LEVEL_GROUND_MAX_STEP = 1.0f;
 constexpr float TRAIL_REACH_DISTANCE = 4.0f;
 constexpr float AMBUSH_FLEE_HEALTH_PCT = 50.0f;
+constexpr uint32 TORMENT_MAX_STACKS = 10;
 
 // creature_text groups of the ambushers
 constexpr uint8 TEXT_AMBUSH = 0;
@@ -478,6 +485,26 @@ bool PreyHuntMgr::IsAmbushed(Player const* player) const
     return hunt && hunt->Find(ObjectType::Ambusher);
 }
 
+bool PreyHuntMgr::OfferHunt(uint32 questId, uint8 zone) const
+{
+    auto itr = std::ranges::find_if(_targets, [=](HuntTarget const& target) { return target.QuestId == questId && target.Zone == zone; });
+    if (itr == _targets.end())
+        return false;
+
+    WorldStateMgr::SetValue(WORLD_STATE_OFFER_BASE + itr->TargetIndex, 3 * (itr->Zone - 1) + int32(itr->Difficulty), false, nullptr);
+    return true;
+}
+
+bool PreyHuntMgr::SetHuntProgress(Player* player, uint32 progress)
+{
+    std::shared_ptr<Hunt> hunt = GetHunt(player);
+    if (!hunt || GetElement(player, ELEMENT_STAGE) != uint32(Stage::Hunting))
+        return false;
+
+    SetProgress(player, *hunt, progress, "command");
+    return true;
+}
+
 bool PreyHuntMgr::CompleteHunt(Player* player)
 {
     HuntTarget const* target = GetActiveTarget(player);
@@ -763,6 +790,7 @@ void PreyHuntMgr::ResetHunt(Player* player)
     player->CastSpell(player, SPELL_RESET_DATA, true);
     for (uint32 spellId : { SPELL_ACTIVE_HUNT, SPELL_ON_THE_HUNT, SPELL_FINAL_STRIKE, SPELL_PERSONAL_PHASE, SPELL_AMBUSH_BLOCKER, SPELL_ACTIVE_AMBUSH })
         player->RemoveAurasDueToSpell(spellId);
+    RemoveTorments(player);
     if (player->IsInWorld())
         PhasingHandler::OnConditionChange(player);
 }
@@ -817,6 +845,8 @@ void PreyHuntMgr::Update(Player* player, Hunt& hunt)
 
     std::erase_if(hunt.Objects, [player](HuntObject const& object) { return IsPreyObjectDespawned(player, object); });
 
+    UpdateTorments(player, *status);
+
     if (status->Stage == Stage::Slain)
         return;
 
@@ -843,6 +873,48 @@ void PreyHuntMgr::Update(Player* player, Hunt& hunt)
         UpdateFinalFight(player, hunt);
     else
         UpdateHunting(player, hunt);
+}
+
+// On Hard and Nightmare the hunter carries the torments in the zone of the target until it is slain. Prey: Torments links
+// the heartbeats of Pack Ambush, Exploding Corpse Snakes and Toxic Snare, whose scripts are the Curse of the Isle's too.
+void PreyHuntMgr::UpdateTorments(Player* player, HuntStatus const& status) const
+{
+    if (status.Stage == Stage::Slain || status.Target->Difficulty == HuntDifficulty::Normal || !IsInHuntZone(player))
+    {
+        RemoveTorments(player);
+        return;
+    }
+
+    if (!player->IsAlive())
+        return;
+
+    if (!player->HasAura(SPELL_TORMENTS))
+        TC_LOG_INFO("server.prey", "Prey hunt: torments of {} start", player->GetName());
+    for (uint32 spellId : { SPELL_TORMENTS, SPELL_TORMENT })
+        if (!player->HasAura(spellId))
+            player->CastSpell(player, spellId, true);
+
+    // "stacks based on your Prey hunt progress": the client data limits it to ten stacks, one per tenth of the progress is an estimate
+    uint8 const stacks = status.MaxProgress ? uint8(std::min<uint32>(TORMENT_MAX_STACKS * status.Progress / status.MaxProgress, TORMENT_MAX_STACKS)) : 0;
+    Aura* torment = player->GetAura(SPELL_TORMENT_STACKS);
+    if ((torment ? torment->GetStackAmount() : 0) == stacks)
+        return;
+
+    if (!stacks)
+        player->RemoveAurasDueToSpell(SPELL_TORMENT_STACKS);
+    else if (torment)
+        torment->SetStackAmount(stacks);
+    else
+        player->CastSpell(player, SPELL_TORMENT_STACKS, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_AURA_STACK, stacks));
+    TC_LOG_INFO("server.prey", "Prey hunt: Torment of {} at {} stacks", player->GetName(), stacks);
+}
+
+void PreyHuntMgr::RemoveTorments(Player* player) const
+{
+    if (player->HasAura(SPELL_TORMENTS))
+        TC_LOG_INFO("server.prey", "Prey hunt: torments of {} end", player->GetName());
+    for (uint32 spellId : { SPELL_TORMENTS, SPELL_TORMENT, SPELL_TORMENT_STACKS })
+        player->RemoveAurasDueToSpell(spellId);
 }
 
 void PreyHuntMgr::UpdateHunting(Player* player, Hunt& hunt)
@@ -948,6 +1020,11 @@ void PreyHuntMgr::StartAmbush(Player* player, Hunt& hunt, std::string_view cause
 
     hunt.AmbusherFlees = false;
     hunt.AmbushEnd = GameTime::Now() + AMBUSH_DURATION;
+    if (hunt.Target->Difficulty != HuntDifficulty::Normal)
+    {
+        ambusher->CastSpell(ambusher, hunt.Target->Difficulty == HuntDifficulty::Hard ? SPELL_AMBUSH_HEALTH_HARD : SPELL_AMBUSH_HEALTH_NIGHTMARE, true);
+        ambusher->SetFullHealth();
+    }
     ambusher->SetFaction(FACTION_MONSTER);
     ambusher->SetFacingToObject(player);
     ambusher->CastSpell(ambusher, SPELL_AMBUSH, true);
@@ -1140,10 +1217,12 @@ void PreyHuntMgr::UpdateFinalFight(Player* player, Hunt& hunt)
         Position const pos = crystal->GetFirstCollisionPosition(6.0f, crystal->GetRelativeAngle(player) + float(M_PI));
         if (Creature* target = summon(ObjectType::Target, hunt.Target->TargetEntry, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 120s))
         {
+            target->SetScalesWithItemLevel(true);
             target->SetFaction(FACTION_MONSTER);
             target->SetFacingToObject(player);
             target->EngageWithTarget(player);
-            TC_LOG_INFO("server.prey", "Prey hunt: target {} of {} appears, level {}, health {}", target->GetEntry(), player->GetName(), target->GetLevel(), target->GetMaxHealth());
+            TC_LOG_INFO("server.prey", "Prey hunt: target {} of {} appears, level {}, health {}, x{:.3f} health and x{:.3f} damage at item level {:.1f}", target->GetEntry(), player->GetName(),
+                target->GetLevel(), target->GetMaxHealth(), target->GetHealthMultiplierForTarget(player), target->GetDamageMultiplierForTarget(player), player->GetAverageItemLevel());
         }
         else
             endFight(nullptr);

@@ -25,6 +25,7 @@
 #include "Loot.h"
 #include "LootPackets.h"
 #include "Player.h"
+#include "PreyHuntMgr.h"
 #include "PreyRewards.h"
 #include "SpellPackets.h"
 #include "StringFormat.h"
@@ -42,6 +43,8 @@ public:
         static ChatCommandTable preyCommandTable =
         {
             { "info", HandlePreyInfoCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "offer", HandlePreyOfferCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "progress", HandlePreyProgressCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
             { "open", HandlePreyOpenCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
             { "buy",  HandlePreyBuyCommand,  rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
         };
@@ -76,6 +79,30 @@ public:
             player->GetName(), weekly->GetWeeklyHunts(), Prey::WEEKLY_HUNT_CAP, weekly->GetWeeklyHunts(1), weekly->GetWeeklyHunts(2), weekly->GetWeeklyHunts(3),
             sPreyRewardMgr->CanStartHunt(player) ? "allowed" : "refused", sPreyRewardMgr->GetJourneyRank(player)));
         return true;
+    }
+
+    // .prey offer <quest> <zone>: the Hunt Table offers this hunt until its offers change
+    static bool HandlePreyOfferCommand(ChatHandler* handler, uint32 questId, uint8 zone)
+    {
+        bool const offered = sPreyHuntMgr->OfferHunt(questId, zone);
+        handler->SendSysMessage(Trinity::StringFormat("Hunt {} in zone {} is {}.", questId, zone, offered ? "offered" : "unknown"));
+        if (!offered)
+            handler->SetSentErrorMessage(true);
+        return offered;
+    }
+
+    // .prey progress <player> <amount>: sets the progress of the player's hunt
+    static bool HandlePreyProgressCommand(ChatHandler* handler, PlayerIdentifier target, uint32 amount)
+    {
+        Player* player = GetTarget(handler, target);
+        if (!player)
+            return false;
+
+        bool const set = sPreyHuntMgr->SetHuntProgress(player, amount);
+        handler->SendSysMessage(Trinity::StringFormat("{} {}.", player->GetName(), set ? "has the progress" : "has no hunt whose target hides"));
+        if (!set)
+            handler->SetSentErrorMessage(true);
+        return set;
     }
 
     // .prey open <player> <item>: opens a carried chest or sack and takes everything in it, through the client's own handlers

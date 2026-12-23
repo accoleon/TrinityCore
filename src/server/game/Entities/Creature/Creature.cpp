@@ -3311,7 +3311,20 @@ float Creature::GetHealthMultiplierForTarget(WorldObject const* target) const
 
     uint8 levelForTarget = GetLevelForTarget(target);
 
-    return double(GetMaxHealthByLevel(levelForTarget)) / double(GetCreateHealth());
+    return double(GetMaxHealthByLevel(levelForTarget)) / double(GetCreateHealth()) * GetItemLevelMultiplierForTarget(target, &ContentTuningEntry::HealthItemLevelCurveID);
+}
+
+float Creature::GetItemLevelMultiplierForTarget(WorldObject const* target, int32 ContentTuningEntry::* curve) const
+{
+    if (!_scalesWithItemLevel)
+        return 1.0f;
+
+    Player const* player = target->GetCharmerOrOwnerPlayerOrPlayerItself();
+    ContentTuningEntry const* contentTuning = sContentTuningStore.LookupEntry(m_unitData->ContentTuningID);
+    if (!player || !contentTuning || !(contentTuning->*curve))
+        return 1.0f;
+
+    return sDB2Manager.GetCurveValueAt(contentTuning->*curve, player->GetAverageItemLevel());
 }
 
 float Creature::GetBaseDamageForLevel(uint8 level) const
@@ -3328,7 +3341,7 @@ float Creature::GetDamageMultiplierForTarget(WorldObject const* target) const
 
     uint8 levelForTarget = GetLevelForTarget(target);
 
-    return GetBaseDamageForLevel(levelForTarget) / GetBaseDamageForLevel(GetLevel());
+    return GetBaseDamageForLevel(levelForTarget) / GetBaseDamageForLevel(GetLevel()) * GetItemLevelMultiplierForTarget(target, &ContentTuningEntry::DamageItemLevelCurveID);
 }
 
 float Creature::GetBaseArmorForLevel(uint8 level) const

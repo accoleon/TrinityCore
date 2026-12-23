@@ -28,6 +28,8 @@ enum PreyTargetSpells
 {
     // Shaman
     SPELL_EARTHGRAB_TOTEM_SUMMON            = 1254819,
+    SPELL_TOTEMIC_CALL_INCAPACITATOR        = 1254934,
+    SPELL_TOTEMIC_CALL_EARTHGRAB            = 1254948,
 
     // Hunter
     SPELL_EXPLOSIVE_SCATTERSHOT_MISSILE     = 1255171,
@@ -38,8 +40,15 @@ enum PreyTargetSpells
     // Tinker
     SPELL_MISSILE_BARRAGE_MISSILE           = 1253009,
 
+    SPELL_NULL_MAGIC_MISSILE                = 1253229,
+
     // Berserker
     SPELL_WHIRLING_AXE_DAMAGE               = 1251805,
+    SPELL_CYCLONE_AXE                       = 1251953,
+    SPELL_CYCLONE_AXE_DAMAGE                = 1251982,
+
+    // Druid
+    SPELL_ASTRAL_IMPACT_MISSILE             = 1257220,
 
     // Void
     SPELL_GRAVITY_WELL_AREA                 = 1255855,
@@ -93,7 +102,7 @@ private:
 };
 
 // 1254818 - Earthgrab Totem, 1255170 - Explosive Scattershot, 1255466 - Impending Justice, 1253008 - Missile Barrage,
-// 1255851 - Gravity Well, 1256204 - Fatal Grasp
+// 1255851 - Gravity Well, 1256204 - Fatal Grasp, 1253228 - Null-Magic Missiles, 1257216 - Astral Impact, 1254933 - Totemic Call
 // The cast only picks its targets; the spell given here is what lands on each of them.
 class spell_prey_cast_on_picked_target : public SpellScript
 {
@@ -119,7 +128,7 @@ private:
     uint32 _spellId;
 };
 
-// 1251801 - Whirling Axe (areatrigger 39364): the axe flies to the target's spot and spins there until it expires
+// 1251801 - Whirling Axe (areatrigger 39364), 1251953 - Cyclone Axe (areatrigger 39371): the axe flies to the target's spot and spins there until it expires
 struct at_prey_whirling_axe : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
@@ -143,7 +152,7 @@ struct at_prey_whirling_axe : AreaTriggerAI
     {
         Unit* caster = at->GetCaster();
         if (caster && caster->IsValidAttackTarget(unit))
-            caster->CastSpell(unit, SPELL_WHIRLING_AXE_DAMAGE, TRIGGERED_FULL_MASK);
+            caster->CastSpell(unit, at->GetSpellId() == SPELL_CYCLONE_AXE ? SPELL_CYCLONE_AXE_DAMAGE : SPELL_WHIRLING_AXE_DAMAGE, TRIGGERED_FULL_MASK);
     }
 };
 
@@ -156,5 +165,9 @@ void AddSC_quel_thalas_prey_targets()
     RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_missile_barrage", SPELL_MISSILE_BARRAGE_MISSILE);
     RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_gravity_well", SPELL_GRAVITY_WELL_AREA);
     RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_fatal_grasp", SPELL_FATAL_GRASP_PULL);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_null_magic_missiles", SPELL_NULL_MAGIC_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_astral_impact", SPELL_ASTRAL_IMPACT_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_totemic_call_earthgrab", SPELL_TOTEMIC_CALL_EARTHGRAB);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_totemic_call_incapacitator", SPELL_TOTEMIC_CALL_INCAPACITATOR);
     RegisterAreaTriggerAI(at_prey_whirling_axe);
 }
