@@ -1,0 +1,21 @@
+# Three concurrent bots: a kill row credited by a free gossip option (Gsfree), the same quest complete on its
+# turn-in row (Gsdone), and a priced gossip option objective (Gspaid).
+defaults
+  level 10
+
+bot Gsfree human female priest
+  at 2444 3583.5 -1459.8 91
+  quest 70125 held
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 52
+  goal questing
+bot Gsdone human female priest
+  at 2444 3583.5 -1459.8 91
+  quest 70125 complete
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 62
+  goal questing
+bot Gspaid human female priest
+  money 6000
+  at 0 -9780.09 976.168 29.3
+  quest 26209 held
+  route "RestedXP Midnight\ac) Elwynn Forest 1 2" step 66
+  goal questing

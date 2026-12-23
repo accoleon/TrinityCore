@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Gsfree','Gsdone') AND r.quest=70125" == 2
+db "SELECT SUM(data) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Gspaidd' AND o.quest=26209" >= 2
+db "SELECT SUM(6000-money) FROM characters WHERE name IN ('Gspaidc','Gspaidd')" > 0
+log "ASSERT|Segmentation|crash" == 0
