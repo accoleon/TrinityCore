@@ -1,0 +1,25 @@
+defaults
+  level 81
+  goal questing
+
+bot Sanctpal human male paladin retribution
+  gear provision dps normal
+  quests rewarded 88977
+  quest 88978 held
+  at 0 7719.7 -3658.9 27
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 153
+
+bot Sanctmag gnome female mage frost
+  gear provision dps normal
+  quests rewarded 88977
+  quest 88978 held
+  at 0 7719.7 -3658.9 27
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 153
+
+bot Sanctwar dwarf male warrior fury
+  gear provision dps normal
+  quests rewarded 88977
+  quest 88978 held
+  at 0 7719.7 -3658.9 27
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 153
+
