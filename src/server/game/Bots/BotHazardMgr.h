@@ -705,6 +705,9 @@ namespace BotHazard
         PlayersAtEnd,   // `trigger_kind` cast_members: when the cast ends the area lands at some of the players the caster fights, where
                         // they stand then: in its last MEMBERS_LEAD_MS the members its script marked (`NoteCastMembers`) carry it, with
                         // none marked every member but the caster's victim (`GetCarriedArea`)
+        Holds,          // `trigger_kind` ground_hold: the trigger spell creates an areatrigger that hurts nobody; the area spell is the aura
+                        // whoever stands in it has, which keeps pushes off (Den of Nalorakk Snowdrift). It is no hazard
+                        // (`ClassifyAreaTriggerHarm`), and the place to stand in a circle that pushes (`HoldingGround`)
         Line            // `trigger_kind` cast_line: the trigger spell creates a polygon areatrigger that runs from the caster
                         // toward the cast's target (The Twin Fangs' Spawn of Vexhul, Corrosive Spit): while the cast is in
                         // progress the line is a front shape of the polygon's length and half width
@@ -771,6 +774,18 @@ namespace BotHazard
     void LoadSpellAreas();
     /// Whether \a castSpellId is a `cast_spots` row's cast: it lands where each player stood when it began.
     bool LandsAtPlayerSpots(uint32 castSpellId);
+    /// Whether \a creatingSpellId is a `ground_hold` row's spell: its areatrigger hurts nobody and keeps pushes off who stands in it.
+    bool IsHoldingGround(uint32 creatingSpellId);
+
+    /// An areatrigger of a `ground_hold` row: it holds a member whose centre is within Radius of (X, Y).
+    struct HoldArea
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+    };
+    /// Those that reach within \a radius of \a centre, for \a bot.
+    std::vector<HoldArea> HoldingGround(Player const* bot, WorldObject const* centre, float radius);
     /// Whether \a areaSpellId is the area an aura row lands round its bearer.
     bool IsAuraAreaSpell(uint32 areaSpellId);
 

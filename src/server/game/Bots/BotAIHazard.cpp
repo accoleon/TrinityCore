@@ -636,6 +636,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
             && (hazard.Moving || BotHazard::IsCastArea(hazard) || BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_RELEASE_MARGIN)))))
             continue;
 
+        // Under the whole party's circle the soak chooses where the member stands among the lasting ground areas
+        // (`BotSoakPlan::CircleStand`): they bound the spots here and move nobody.
+        if (_soakCircle && _soakCircle->StandsGround && !hazard.HasPoint && !hazard.Moving && BotHazard::IsLastingGround(hazard))
+            continue;
+
         // The cloud of the target a ranged bot closes on for interference is where its casts land from.
         if (!hazard.Frontal && InterferenceCloseKeeps(hazard.Source))
             continue;

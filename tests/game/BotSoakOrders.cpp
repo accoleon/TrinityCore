@@ -1393,3 +1393,81 @@ TEST_CASE("Soak planner: a small party's circle goes to the member it keeps leas
         REQUIRE(soakerOf(821) == Guid(3));
     }
 }
+
+TEST_CASE("Soak planner: a member of the whole party's circle stands out of the ground areas under it", "[botsoak]")
+{
+    // The storm's eye (8.5 yd of it stood in) round the boss, burning ground right under the boss.
+    std::vector<BotSoakPlan::GroundArea> const under{ { 0.0f, 0.0f, 7.0f } };
+    auto const dist = [](std::pair<float, float> spot, float x, float y) { return std::hypot(spot.first - x, spot.second - y); };
+
+    // A member in it walks once to the nearest spot of the circle out of it.
+    auto const spot = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, under, {}, { 2.0f, 0.0f }, {});
+    REQUIRE(spot.has_value());
+    REQUIRE(dist(*spot, 0.0f, 0.0f) > 7.0f);
+    REQUIRE(dist(*spot, 0.0f, 0.0f) <= 8.5f);
+    REQUIRE(dist(*spot, 2.0f, 0.0f) < 6.0f);
+    // On the way the spot is kept, and once it stands clear it stays where it is.
+    auto const held = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, under, {}, { 4.0f, 1.0f }, spot);
+    REQUIRE((held == spot));
+    std::pair<float, float> const clear{ 0.0f, 7.9f };
+    REQUIRE((BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, under, {}, clear, spot) == clear));
+    // Pushed past the circle's edge it walks back in, clear of it.
+    auto const back = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, under, {}, { 9.6f, 0.0f }, {});
+    REQUIRE(back.has_value());
+    REQUIRE(dist(*back, 0.0f, 0.0f) > 7.0f);
+    REQUIRE(dist(*back, 0.0f, 0.0f) <= 8.5f);
+
+    // Ground that covers the whole circle: no spot is better, the member stays and casts on.
+    std::vector<BotSoakPlan::GroundArea> const everywhere{ { 0.0f, 0.0f, 20.0f } };
+    std::pair<float, float> const here{ 3.0f, 2.0f };
+    REQUIRE((BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, everywhere, {}, here, {}) == here));
+    // Two areas over one: it goes where only the one lies, never out of the circle.
+    std::vector<BotSoakPlan::GroundArea> const two{ { 0.0f, 0.0f, 20.0f }, { 3.0f, 0.0f, 5.0f } };
+    auto const least = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, two, {}, { 3.0f, 0.0f }, {});
+    REQUIRE(least.has_value());
+    REQUIRE(dist(*least, 3.0f, 0.0f) > 5.0f);
+    REQUIRE(dist(*least, 0.0f, 0.0f) <= 8.5f);
+
+    // Ground beside the circle asks nothing.
+    REQUIRE_FALSE(BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, { { 30.0f, 0.0f, 7.0f } }, {}, { 1.0f, 0.0f }, {}).has_value());
+    REQUIRE_FALSE(BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, {}, { 1.0f, 0.0f }, {}).has_value());
+}
+
+TEST_CASE("Soak planner: a member of the whole party's circle stands in ground that keeps the storm's pushes off", "[botsoak]")
+{
+    auto const dist = [](std::pair<float, float> spot, float x, float y) { return std::hypot(spot.first - x, spot.second - y); };
+    // A Snowdrift (4 yd) 5 yd from the boss, in the storm's eye.
+    std::vector<BotSoakPlan::GroundArea> const drift{ { 5.0f, 0.0f, 4.0f } };
+
+    // A member in it stays where it is and fights on, right at its edge too, and wherever it stood before.
+    for (std::pair<float, float> const inside : { std::pair{ 5.0f, 0.0f }, std::pair{ 1.2f, 0.0f }, std::pair{ 5.0f, 3.9f }, std::pair{ 8.4f, 0.5f } })
+        REQUIRE((BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, drift, inside, std::pair{ 4.0f, 0.0f }) == inside));
+
+    // One beside it walks to its nearest part, once.
+    std::pair<float, float> const beside{ -3.0f, 0.0f };
+    auto const spot = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, drift, beside, {});
+    REQUIRE(spot.has_value());
+    REQUIRE(dist(*spot, 5.0f, 0.0f) <= 3.5f);
+    REQUIRE(dist(*spot, beside.first, beside.second) < 5.2f);
+    REQUIRE((BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, drift, { -1.0f, 0.5f }, spot) == spot));
+
+    // A drift that lies over the eye's edge is entered inside the eye; a member in it but out of the eye comes in.
+    std::vector<BotSoakPlan::GroundArea> const edge{ { 10.0f, 0.0f, 4.0f } };
+    auto const in = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, edge, { 11.0f, 0.0f }, {});
+    REQUIRE(in.has_value());
+    REQUIRE(dist(*in, 0.0f, 0.0f) <= 8.51f);
+    REQUIRE(dist(*in, 10.0f, 0.0f) <= 3.5f);
+
+    // One out of the eye's reach asks nothing.
+    REQUIRE_FALSE(BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, { { 13.0f, 0.0f, 4.0f } }, { 1.0f, 0.0f }, {}).has_value());
+
+    // Ground that hurts over half of the drift: the member stands in the other half; over all of it, out of both.
+    std::vector<BotSoakPlan::GroundArea> const fire{ { 5.0f, 4.0f, 4.0f } };
+    auto const half = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, fire, drift, { 5.0f, 1.0f }, {});
+    REQUIRE(half.has_value());
+    REQUIRE(dist(*half, 5.0f, 4.0f) > 4.0f);
+    REQUIRE(dist(*half, 5.0f, 0.0f) <= 3.5f);
+    auto const none = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, { { 5.0f, 0.0f, 6.0f } }, drift, { 5.0f, 0.0f }, {});
+    REQUIRE(none.has_value());
+    REQUIRE(dist(*none, 5.0f, 0.0f) > 6.0f);
+}

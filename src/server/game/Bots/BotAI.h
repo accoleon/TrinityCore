@@ -873,6 +873,10 @@ private:
     /// ends; true while the soak owns the bot's movement. On an instance whose controller plans the bot's party the
     /// choice is the controller's soak order (`ExecuteSoakOrder`); elsewhere the bot computes the soakers itself.
     bool UpdateEncounterSoak();
+    /// A member of the whole party's circle stands, inside \a radius of \a centre, in the fewest of the lasting ground areas
+    /// \a hazards name under it and in one that keeps pushes off (`BotHazard::HoldingGround`), a melee member in reach of its victim
+    /// (`BotSoakPlan::CircleStand`); false while no area of either kind reaches into the circle.
+    bool StandInSoak(WorldObject const* centre, float radius, std::vector<BotHazard::Hazard> const& hazards);
     /// The executor of the bot's soak order (`BotSoakPlan`): acknowledges it (accepted, or refused when the bot is dead,
     /// held in place or out of reach before the cast lands, checked on every tick until it stands in the circle), walks
     /// into the circle (the marked member holds still) and marks it fired once it stands there. No value when the
@@ -1436,8 +1440,10 @@ private:
     uint32 _encounterSoakWalkLogMs = 0;             // the last `soak` row of a walk through ground areas
     bool _encounterSoakWalking = false;
     /// The circle for the whole party the bot stands in (`ExecuteSoakOrder`): what it steps out of there keeps it inside.
-    struct SoakCircle { float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; };
+    struct SoakCircle { float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; bool StandsGround = false; };
     std::optional<SoakCircle> _soakCircle;
+    /// The spot in the whole party's circle a member stands on while ground areas lie under it (`BotSoakPlan::CircleStand`).
+    std::optional<std::pair<float, float>> _soakStand;
     /// The intercept add this bot is sent to step on, and its last move order.
     ObjectGuid _encounterInterceptAdd;
     uint32 _encounterInterceptMoveMs = 0;

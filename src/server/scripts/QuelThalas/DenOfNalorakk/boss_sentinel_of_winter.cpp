@@ -222,6 +222,8 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
     void JustDied(Unit* /*killer*/) override
     {
         _JustDied();
+        // The storm ends with the boss: its eye would put the outside aura on whoever walks out of it.
+        me->RemoveAreaTrigger(SPELL_FROZEN_TEMPEST);
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_GLACIAL_TORMENT_DOT);
         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_BLIZZARDS_WRATH);
@@ -727,7 +729,7 @@ private:
     uint32 _timer = 0;
 };
 
-// areatrigger 37676 (created by 1234314): Snowdrift. Slows the players inside (1235841).
+// areatrigger 37676 (created by 1234314): Snowdrift. The players inside are slowed and not pushed (1235841).
 struct at_sentinel_snowdrift : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;

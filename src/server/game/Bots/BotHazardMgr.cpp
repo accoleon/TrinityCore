@@ -324,6 +324,10 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTriggerHarm(AreaTrigger* ar
     if (!areaTrigger || !reference)
         return AreaTriggerVerdict::NotHarmful;
 
+    // A script's areatrigger reads as a mechanic aimed at the party (below): the rows name the ones that hurt nobody.
+    if (IsHoldingGround(areaTrigger->GetSpellId()))
+        return AreaTriggerVerdict::NotHarmful;
+
     // A trigger its caster may not attack the bot with is not a hazard however
     // harmful its spell reads: a party paladin's Consecration damages enemies and
     // must not be fled. The test is the *core's own*: `UnitFitToActionRequirement`
@@ -460,6 +464,7 @@ namespace
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_memberAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_lineAreas;
+    std::unordered_map<uint32, BotHazard::SpellAreaRow> g_holdAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_spotAreas;
     float g_largestAreaRadius = 0.0f;
     /// `bot_hazard_creature_reach` / `bot_hazard_creature_charge`, by creature entry: written once at boot.
@@ -625,6 +630,7 @@ void BotHazard::LoadSpellAreas()
     g_memberAreas.clear();
     g_spotAreas.clear();
     g_lineAreas.clear();
+    g_holdAreas.clear();
     uint32 count = 0;
     if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd, drop_edge, by_centre, launch_ms FROM bot_hazard_spell_area"))
     {
@@ -659,6 +665,11 @@ void BotHazard::LoadSpellAreas()
             {
                 row.Centre = SpellAreaCentre::PlayersAtEnd;
                 g_memberAreas[row.TriggerSpellId] = row;
+            }
+            else if (kind == "ground_hold")
+            {
+                row.Centre = SpellAreaCentre::Holds;
+                g_holdAreas[row.TriggerSpellId] = row;
             }
             else if (kind == "cast_line")
             {
@@ -729,6 +740,35 @@ void BotHazard::LoadSpellAreas()
     TC_LOG_INFO("bots", "Bot hazards: loaded {} spell area rows (bot_hazard_spell_area: {} cast_spots), largest area radius {:.1f}", count,
         uint32(g_spotAreas.size()), g_largestAreaRadius);
     BotEvent("Debug", "startup", "hazard_spell_area_load").By("framework").UInt("rows", count).Emit();
+}
+
+bool BotHazard::IsHoldingGround(uint32 creatingSpellId)
+{
+    return g_holdAreas.contains(creatingSpellId);
+}
+
+std::vector<BotHazard::HoldArea> BotHazard::HoldingGround(Player const* bot, WorldObject const* centre, float radius)
+{
+    std::vector<HoldArea> areas;
+    if (g_holdAreas.empty())
+        return areas;
+    std::vector<WorldObject*> triggers;
+    AreaTriggerCheck check;
+    Trinity::WorldObjectListSearcher searcher(centre, triggers, check);
+    Cell::VisitGridObjects(centre, searcher, radius + AT_MAX_RADIUS);
+    for (WorldObject const* const object : triggers)
+    {
+        AreaTrigger const* const trigger = object->ToAreaTrigger();
+        if (!trigger || trigger->IsRemoved() || !IsHoldingGround(trigger->GetSpellId()))
+            continue;
+        // A sphere holds the unit's body too, every other shape its centre.
+        AreaTriggerCreateProperties const* const properties = trigger->GetCreateProperties();
+        float const holdYd = trigger->GetMaxSearchRadius()
+            + (properties && std::holds_alternative<AreaTriggerShapeInfo::Sphere>(properties->Shape.Data) ? bot->GetCombatReach() : 0.0f);
+        if (centre->GetExactDist2d(trigger) < radius + holdYd)
+            areas.push_back({ trigger->GetPositionX(), trigger->GetPositionY(), holdYd });
+    }
+    return areas;
 }
 
 float BotHazard::GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster)

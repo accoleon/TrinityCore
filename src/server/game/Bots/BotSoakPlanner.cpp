@@ -215,6 +215,54 @@ namespace BotSoakPlan
         return out;
     }
 
+    std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held)
+    {
+        constexpr float RingStepYd = 0.5f;
+        constexpr uint32 Bearings = 36;
+        // The member's own place counts as in the circle this far past the spots' edge: a push that small walks it nowhere.
+        constexpr float OwnSlackYd = 0.5f;
+        // A spot to walk to lies this far inside the edge of the area that holds: the walk ends short of its point.
+        constexpr float HoldInsetYd = 0.5f;
+        /// The areas that hurt over a spot, then whether nothing holds it there: the smaller is the better one.
+        using Worth = std::pair<std::ptrdiff_t, bool>;
+        auto const worthAt = [&](std::pair<float, float> spot, float insetYd) -> Worth
+        {
+            auto const over = [spot](GroundArea const& area, float yd) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= yd; };
+            return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }),
+                std::none_of(holds.begin(), holds.end(), [&](GroundArea const& area) { return over(area, area.Radius - insetYd); }) };
+        };
+        std::pair<float, float> best{ x, y };
+        Worth bestWorth = worthAt(best, HoldInsetYd);
+        float bestYd = std::hypot(x - member.first, y - member.second);
+        for (float ring = RingStepYd; ring <= radius; ring += RingStepYd)
+            for (uint32 i = 0; i < Bearings; ++i)
+            {
+                float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
+                std::pair<float, float> const spot{ x + ring * std::cos(angle), y + ring * std::sin(angle) };
+                Worth const worth = worthAt(spot, HoldInsetYd);
+                float const yd = std::hypot(spot.first - member.first, spot.second - member.second);
+                if (worth < bestWorth || (worth == bestWorth && yd < bestYd))
+                {
+                    best = spot;
+                    bestWorth = worth;
+                    bestYd = yd;
+                }
+            }
+        // Nothing in the circle holds and nothing in it hurts: any place is as good.
+        if (bestWorth.second && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+            return {};
+        auto const stays = [&](std::pair<float, float> spot, float slackYd)
+        {
+            return std::hypot(spot.first - x, spot.second - y) <= radius + slackYd && worthAt(spot, 0.0f) <= bestWorth;
+        };
+        if (stays(member, OwnSlackYd))
+            return member;
+        if (held && stays(*held, 0.0f))
+            return held;
+        return best;
+    }
+
     bool StrikesPast(int64 circleEndMs, int64 strikeMs, float insideYd, float runSpeed)
     {
         constexpr int64 StepOffReactMs = 150;

@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotSoakOrders.h"
+#include "BotSoakPlanner.h"
 
 namespace
 {
@@ -1285,6 +1286,61 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
         me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
 }
 
+bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<BotHazard::Hazard> const& hazards)
+{
+    // An area ends this far past its own radius and the member's reach: its areatrigger holds neither then.
+    constexpr float GroundMarginYd = 0.5f;
+    std::vector<BotSoakPlan::GroundArea> ground;
+    for (BotHazard::Hazard const& hazard : hazards)
+    {
+        if (!hazard.Source || hazard.HasPoint || hazard.Moving || !BotHazard::IsLastingGround(hazard)
+            || BotSoakOrders::IsWholePartyCircle(me, hazard.SpellId) || BotSoakOrders::IsWholePartyCircle(me, hazard.TriggerSpellId))
+            continue;
+        BotHazard::EscapeShape const shape = BotHazard::ShapeOf(me, hazard);
+        ground.push_back({ shape.X, shape.Y, shape.Radius + GroundMarginYd });
+    }
+    std::vector<BotSoakPlan::GroundArea> holds;
+    for (BotHazard::HoldArea const& area : BotHazard::HoldingGround(me, centre, radius))
+        holds.push_back({ area.X, area.Y, area.Radius });
+    // One a melee member would leave its victim for is no place to fight from.
+    if (Unit const* const victim = me->GetVictim(); victim && ResolveCombatPosture(me) == CombatPosture::Melee)
+        std::erase_if(holds, [this, victim](BotSoakPlan::GroundArea const& area)
+            { return victim->GetExactDist2d(area.X, area.Y) > me->GetMeleeRange(victim) + area.Radius * 0.5f; });
+    std::optional<std::pair<float, float>> const stand = BotSoakPlan::CircleStand(centre->GetPositionX(), centre->GetPositionY(), radius, ground, holds,
+        { me->GetPositionX(), me->GetPositionY() }, _soakStand);
+    if (!stand)
+    {
+        _soakStand.reset();
+        return false;
+    }
+    auto const [spotX, spotY] = *stand;
+    bool const walks = me->GetExactDist2d(spotX, spotY) > 0.5f;
+    if (walks && (!_soakStand || std::hypot(_soakStand->first - spotX, _soakStand->second - spotY) > 1.0f))
+        BotEvent("Combat", "encounter", "soak").Bot(me).Str("role", "stand").Real("distance", me->GetExactDist2d(centre))
+            .Real("spot_x", spotX).Real("spot_y", spotY).UInt("areas", uint32(ground.size()))
+            .Bool("clear", std::none_of(ground.begin(), ground.end(), [spotX, spotY](BotSoakPlan::GroundArea const& area)
+                { return std::hypot(spotX - area.X, spotY - area.Y) <= area.Radius; }))
+            .Bool("held", std::any_of(holds.begin(), holds.end(), [spotX, spotY](BotSoakPlan::GroundArea const& area)
+                { return std::hypot(spotX - area.X, spotY - area.Y) <= area.Radius; })).Emit();
+    _soakStand = stand;
+    _encounterSoakWalking = false;
+    // A creature that stays about on the way there passes first.
+    if (!walks || BotHazard::WalkMeetsWanderer(me, BotHazard::WithoutStayers(hazards), spotX, spotY))
+    {
+        if (me->isMoving())
+            me->StopMoving();
+        return true;
+    }
+    uint32 const now = getMSTime();
+    if (_encounterSoakMoveMs && getMSTimeDiff(_encounterSoakMoveMs, now) < (me->isMoving() ? 500u : 100u))
+        return true;
+    _encounterSoakMoveMs = now ? now : 1;
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(spotX, spotY, z);
+    me->GetMotionMaster()->MovePoint(0, spotX, spotY, z);
+    return true;
+}
+
 Optional<bool> BotAI::ExecuteSoakOrder()
 {
     Group const* const group = me->GetGroup();
@@ -1371,6 +1427,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         _encounterSoakCaster = mine->Caster;
         _encounterSoakMarked = mine->Centre;
         _encounterSoakMoveMs = 0;
+        _soakStand.reset();
         Unit const* const caster = ObjectAccessor::GetUnit(*me, mine->Caster);
         BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
         BotEvent("Combat", "encounter", "soak").Bot(me).UInt("encounter", policy ? policy->DungeonEncounterId : 0)
@@ -1432,7 +1489,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         if (inside)
         {
             float const edgeYd = wholeParty ? 1.5f : 0.5f;
-            _soakCircle = SoakCircle{ centre->GetPositionX(), centre->GetPositionY(), std::max(1.0f, mine->Radius - edgeYd) };
+            _soakCircle = SoakCircle{ centre->GetPositionX(), centre->GetPositionY(), std::max(1.0f, mine->Radius - edgeYd), wholeParty };
             stepping = UpdateCombatHazardAvoidance();
             _soakCircle.reset();
         }
@@ -1466,6 +1523,8 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             return true;
         }
     }
+    if (wholeParty && StandInSoak(centre, std::max(1.0f, mine->Radius - 1.5f), hazards))
+        return true;
     if (wholeParty)
         MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.3f, mine->Radius * 0.65f);
     else

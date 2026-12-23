@@ -1,0 +1,13 @@
+# run_id 3, bot guid 96, t0 = 1797992026331: ms, event, what, x, y, spot, walk replaced to, candidates/safe
+-762 spacing escape_too_far 4582.44 -5189.05  cand 145 safe 0
+-762 avoid clear 4582.44 -5189.05 
+-531 avoid ground 4580.89 -5189.04 spot 4582.84 -5189.44 cand 240 safe 0
+-520 avoid escape_again 4580.81 -5189.04 spot 4582.84 -5189.44 walk 4575.99 -5188.86
+-279 spacing escape_too_far 4582.39 -5189.35  cand 145 safe 0
+-279 avoid clear 4582.39 -5189.35 
+-10 avoid ground 4580.86 -5189.27 spot 4582.84 -5189.44 cand 240 safe 0
+0 avoid escape_again 4580.79 -5189.26 spot 4582.84 -5189.44 walk 4575.99 -5188.92
+241 spacing escape_too_far 4582.39 -5189.4  cand 145 safe 0
+241 avoid clear 4582.39 -5189.4 
+473 avoid ground 4580.86 -5189.29 spot 4582.84 -5189.44 cand 240 safe 0
+502 avoid escape_again 4580.64 -5189.27 spot 4582.84 -5189.44 walk 4575.99 -5188.93

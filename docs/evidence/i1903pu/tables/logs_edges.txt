@@ -1,0 +1,9 @@
+drift edge: yd, rows held, rows free
+[(2.0, 505, 0), (2.25, 333, 0), (2.5, 234, 0), (2.75, 291, 0), (3.0, 228, 0), (3.25, 263, 1), (3.5, 186, 2), (3.75, 274, 8), (4.0, 79, 82), (4.25, 35, 112), (4.5, 20, 97), (4.75, 4, 98), (5.0, 2, 67), (5.25, 2, 96), (5.5, 1, 55), (5.75, 0, 90), (6.0, 1, 81), (6.25, 0, 54), (6.5, 0, 85), (6.75, 0, 73)]
+eye edge: yd from the boss, rows with the outside aura, without
+[(7.0, 0, 99), (7.25, 0, 133), (7.5, 0, 123), (7.75, 0, 55), (8.0, 0, 62), (8.25, 0, 45), (8.5, 0, 78), (8.75, 0, 43), (9.0, 0, 33), (9.25, 0, 18), (9.5, 0, 25), (9.75, 3, 10), (10.0, 8, 3), (10.25, 7, 0), (10.5, 8, 0), (10.75, 4, 1), (11.0, 7, 0), (11.25, 4, 0), (11.5, 12, 0), (11.75, 1, 0), (12.0, 4, 0), (12.25, 4, 2), (12.5, 7, 0), (12.75, 1, 0), (13.0, 2, 0), (13.25, 6, 0), (13.5, 1, 0), (13.75, 4, 0)]
+in a drift yd a second away from the boss: median 0.00, mean -0.04, share over 1: 0.02, n 2381
+free yd a second away from the boss: median 0.00, mean 0.13, share over 1: 0.27, n 912
+entered, s from the storm's start: p10 p25 p50 p75 p90 [-3.7, -2.5, -0.3, 1.8, 4.8] n 170 during the cast 82
+outside a storm: stays 157 under 2 s 119 2-5 19 over 5 19 seconds 288 of it over 5 s 140 casts a minute in the stays over 2 s 75.5
+from a core's death to the next storm's cast: player seconds 4716 in a drift 1125
