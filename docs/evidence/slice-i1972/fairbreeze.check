@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_27_world_fairbreeze_favors.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_42_world_fairbreeze_favors.sql'" == 1
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99870000 AND 99870999" == 70
 db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99870000 AND 99870999" == 5
 db world "SELECT COUNT(*) FROM smart_scripts WHERE (entryorguid IN (243960,244042) AND source_type=0) OR (entryorguid=86739 AND source_type=5)" == 7

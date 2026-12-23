@@ -80,7 +80,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficu
 (99870003, 536899, 0, 0, 0, '0', 0, 0, 0, -1, 7341.87, -4067.53, 88.3522, 4.12219, 0, 0, -0.882191, 0.470891, 300, 255, 1, '', NULL, 0),
 (99870004, 536899, 0, 0, 0, '0', 0, 0, 0, -1, 7339.48, -4068.63, 88.3522, 4.12219, 0, 0, -0.882191, 0.470891, 300, 255, 1, '', NULL, 0);
 
--- Hostile wyrms and hawkstriders, neutral lynxes
+-- Neutral wyrms and hawkstriders, hostile lynxes
 UPDATE `creature_template` SET `faction` = 190 WHERE `entry` IN (237399, 237407, 242513, 244060);
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (237400, 242512);
 

@@ -4864,6 +4864,13 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                 state.UsedGoobers.clear();
             }
             go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE, state.UsedGoobers);
+            // Every object in reach is used and the objective is still open (fewer objects than credits, or the quest
+            // taken again): a new round over the same objects.
+            if (!go && !state.UsedGoobers.empty())
+            {
+                state.UsedGoobers.clear();
+                go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE, state.UsedGoobers);
+            }
         }
         spellCredit = go != nullptr;
         if (ownSpellCreditOnly && !go)
