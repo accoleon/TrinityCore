@@ -866,6 +866,8 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
                     float const g = map->GetHeight(ps, ap.x, ap.y, ap.z, true, 200.0f);
                     if (g > INVALID_HEIGHT && ap.z - g < 3.0f)
                         continue;                               // inside the rock or on the ground
+                    if (map->GetGridHeight(ps, ap.x, ap.y) > ap.z)
+                        continue;                               // under the terrain, which the line of sight does not see
                     if (AreaRefusesFlying(map, ps, ap.x, ap.y, ap.z))
                         continue;
                     if (!map->isInLineOfSight(ps, ap.x, ap.y, ap.z, t.x, t.y, t.z + FLIGHT_BODY_LIFT_YD, LINEOFSIGHT_ALL_CHECKS,
@@ -1861,6 +1863,9 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // A blocked walk's flight is asked once per hop; a held refusal of this target (a short or not-worth leg)
     // does not answer it - it plans again with the walk's verdict.
     if (sameTarget && leg.Refused && walkBlocked)
+        sameTarget = false;
+    // Nor does a leg that is over answer it for a target on another floor (it landed on the mountain over a pass's floor).
+    if (sameTarget && leg.Done && walkBlocked && std::fabs(leg.Z - z) > FLOOR_YD)
         sameTarget = false;
     if (sameTarget && leg.Refused)
     {
@@ -3241,6 +3246,23 @@ namespace
         return floors;
     }
 
+    /// The floors of ProbeMeshFloors a walker stands on: a navmesh polygon at the floor (the guide's OnMeshFloors test, its
+    /// box grown to 3 yd for a point beside an obstacle - a counter, an anvil - on its floor).
+    std::vector<float> PolygonFloors(Player* bot, float x, float y)
+    {
+        std::vector<float> floors;
+        dtNavMeshQuery const* query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), x, y);
+        if (!query)
+            return floors;
+        for (float const h : ProbeMeshFloors(bot, x, y))
+        {
+            BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, x, y, h, { 1.5f, 3.0f }, 2.0f);
+            if (poly.Found && std::fabs(poly.Z - h) <= 2.0f)
+                floors.push_back(h);
+        }
+        return floors;
+    }
+
     float PathLength(Movement::PointsArray const& pts)
     {
         float len = 0.0f;
@@ -3248,6 +3270,8 @@ namespace
             len += (pts[i] - pts[i - 1]).length();
         return len;
     }
+
+    bool RouteFloor(Player* bot, float x, float y, std::vector<float> const& floors, BotRouterHop const* next, float& floorZ);
 
     /// The floor at (x, y) a z-less walk hop targets. \a how says which rule chose it.
     /// "mesh": a PATHFIND_NORMAL path from the bot ends on it (the shortest walk of those).
@@ -3313,6 +3337,15 @@ namespace
                 return true;
         }
 
+        if (!RouteFloor(bot, x, y, floors, next, floorZ))
+            return false;
+        how = "mesh_route";
+        return true;
+    }
+
+    /// FindMeshFloor's "mesh_route" rule: of \a floors at (x, y), the one the route goes on from to \a next, a walk on this map.
+    bool RouteFloor(Player* bot, float x, float y, std::vector<float> const& floors, BotRouterHop const* next, float& floorZ)
+    {
         if (!next || next->Kind != "walk" || next->Dst.Map != bot->GetMapId() || floors.size() < 2)
             return false;
 
@@ -3342,10 +3375,31 @@ namespace
                 bestGap = std::min(gap, bestGap);
                 bestLen = len;
                 floorZ = h;
-                how = "mesh_route";
             }
         }
         return std::isfinite(bestGap);
+    }
+
+    /// The floor at (x, y) of a z-less hop no path from the bot reaches yet, whatever the bot's height: of two or more
+    /// surfaces there (a pass under a mountain, a room under its roof), the one with a navmesh polygon ("mesh_floor"), or of
+    /// several such, the one the route goes on from ("mesh_route"). The navmesh tile loads with the map's grid, so the
+    /// point's grid is loaded; a point with a single surface loads nothing. False: neither rule chooses a floor.
+    bool FindFarFloor(Player* bot, float x, float y, BotRouterHop const* next, float& floorZ, char const*& how)
+    {
+        if (ProbeMeshFloors(bot, x, y).size() < 2)
+            return false;
+        bot->GetMap()->LoadGrid(x, y);
+        std::vector<float> const floors = PolygonFloors(bot, x, y);
+        if (floors.size() == 1)
+        {
+            floorZ = floors.front();
+            how = "mesh_floor";
+            return true;
+        }
+        if (!RouteFloor(bot, x, y, floors, next, floorZ))
+            return false;
+        how = "mesh_route";
+        return true;
     }
 }
 
@@ -3353,18 +3407,10 @@ float BotTravelMgr::WalkFloorZ(Player* bot, float x, float y, float z)
 {
     if (!bot || !bot->GetMap())
         return z;
-    dtNavMeshQuery const* query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), x, y);
-    if (!query)
-        return z;
     float best = z;
     float bestGap = std::numeric_limits<float>::infinity();
-    for (float const h : ProbeMeshFloors(bot, x, y))
+    for (float const h : PolygonFloors(bot, x, y))
     {
-        // A surface a walker stands on: a navmesh polygon at it (the guide's OnMeshFloors test, its box grown to 3 yd for a
-        // point beside an obstacle - a counter, an anvil - on its floor).
-        BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, x, y, h, { 1.5f, 3.0f }, 2.0f);
-        if (!poly.Found || std::fabs(poly.Z - h) > 2.0f)
-            continue;
         if (std::fabs(h - z) < bestGap)
         {
             bestGap = std::fabs(h - z);
@@ -3448,6 +3494,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkNavLinkSinceMs = 0;
     trip.WalkHeld = false;
     trip.WalkZHop = UINT32_MAX;
+    trip.FarZHop = UINT32_MAX;
     trip.WalkZTryMs = 0;
     trip.WalkZTries = 0;
     trip.Island = BotTravelTrip::IslandRecovery();
@@ -3905,6 +3952,7 @@ struct BotTravelMgr::RoutedTripRun
         if (hopOpening)
         {
             trip.WalkZHop = UINT32_MAX;
+            trip.FarZHop = UINT32_MAX;
             trip.WalkZTryMs = 0;
             trip.WalkZTries = 0;
             trip.FlyBlocked = 0;
@@ -3991,10 +4039,23 @@ struct BotTravelMgr::RoutedTripRun
                     trip.WalkZSource = how;
                 }
             }
+            // Until then the hop aims at the floor FindFarFloor chooses at the hop's open: the floor near the bot's height
+            // (below) misses a floor above the bot and reads the terrain over it, where a flight would land.
+            if (hopOpening && trip.WalkZHop != trip.HopIndex)
+            {
+                BotRouterHop const* next = trip.HopIndex + 1 < trip.Hops.size() ? &trip.Hops[trip.HopIndex + 1] : nullptr;
+                if (FindFarFloor(bot, x, y, next, trip.FarZ, trip.FarZSource))
+                    trip.FarZHop = trip.HopIndex;
+            }
             if (trip.WalkZHop == trip.HopIndex)
             {
                 z = trip.WalkZ;
                 zSource = trip.WalkZSource;
+            }
+            else if (trip.FarZHop == trip.HopIndex)
+            {
+                z = trip.FarZ;
+                zSource = trip.FarZSource;
             }
             else
             {

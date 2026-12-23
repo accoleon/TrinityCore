@@ -1,0 +1,9 @@
+# Dwarf priests and gnome mages questing from their own start places: their first routed trip crosses the
+# pass at map 0 (-5613, -2271), floor z 423.9 under terrain z 459.1. Bot.AutoLogin.Min = Max = 0 on the slice.
+
+template Quester
+  gear provision dps normal
+  goal questing
+
+bots 20 dwarf female priest shadow 20 from Quester
+bots 20 gnome male mage arcane 25 from Quester
