@@ -1,0 +1,30 @@
+# Item 1378: six bots and one client character earn a week of Prey rewards from the Hunt Table.
+defaults
+  level 90
+  goal prey
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Weekwar human male warrior arms
+  gear provision dps mplus 10
+
+bot Weekmage human female mage frost
+  gear provision dps mplus 10
+
+bot Weekhunt human male hunter beastmastery
+  gear provision dps mplus 10
+
+bot Weekrog human female rogue outlaw
+  gear provision dps mplus 10
+
+bot Weekpri human female priest shadow
+  gear provision dps mplus 10
+
+bot Weeklock human male warlock destruction
+  gear provision dps mplus 10
+
+bot Weekpal human female paladin retribution
+  gear provision dps mplus 10
+
+party Weekpal
+  camera Weekpal self
