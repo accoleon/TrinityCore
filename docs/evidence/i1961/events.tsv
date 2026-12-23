@@ -1,0 +1,38 @@
+event_id	utc	bot	feature	type	quest_or_step	detail
+1649	09:22:33	Explorc	interact	use	70122	{"entry": 379137, "gameobject": 379137, "kind": "spawnless_objective", "total_from": 0, "total_to": 1}
+1652	09:22:33	Explorb	interact	use	70122	{"entry": 379137, "gameobject": 379137, "kind": "spawnless_objective", "total_from": 0, "total_to": 1}
+1668	09:22:33	Explorc	step	done	51	{"ms": 835, "zygor_step": 40}
+1683	09:22:33	Explorb	step	done	51	{"ms": 886, "zygor_step": 40}
+1779	09:22:45	Explorc	interact	click	70122	{"entry": 189055, "kind": "spell_click", "total_from": 1, "total_to": 2}
+1781	09:22:45	Explorb	interact	click	70122	{"entry": 189055, "kind": "spell_click", "total_from": 1, "total_to": 2}
+1784	09:22:45	Explorc	step	done	52	{"ms": 12012, "zygor_step": 41}
+1796	09:22:45	Explorb	step	done	52	{"ms": 12011, "zygor_step": 41}
+2302	09:23:29	Explorb	step	done	53	{"ms": 43926, "zygor_step": 42}
+2548	09:24:06	Explora	interact	use	70122	{"entry": 379137, "gameobject": 379137, "kind": "spawnless_objective", "total_from": 0, "total_to": 1}
+2551	09:24:06	Explora	step	done	51	{"ms": 93998, "zygor_step": 40}
+2569	09:24:08	Explorb	interact	talk	70122	{"entry": 194140, "kind": "interacting", "total_from": 2, "total_to": 3}
+2571	09:24:08	Explorb	step	done	56	{"ms": 38561, "zygor_step": 44}
+2796	09:24:55	Explora	interact	click	70122	{"entry": 189055, "kind": "spell_click", "total_from": 1, "total_to": 2}
+2799	09:24:55	Explora	step	done	52	{"ms": 49025, "zygor_step": 41}
+3078	09:25:57	Explora	death	died	66074	{"cause": "creature"}
+3135	09:26:21	Explorc	step	failed	66074	{"reason": "accept_refused", "zygor_step": 42}
+3143	09:29:01	Explora	step	failed	66074	{"reason": "accept_refused", "zygor_step": 42}
+3934	09:34:20	Explora	step	failed	66074	{"reason": "no_starter", "zygor_step": 42}
+4179	09:34:30	Explorcb	interact	use	70122	{"entry": 379137, "gameobject": 379137, "kind": "spawnless_objective", "total_from": 0, "total_to": 1}
+4182	09:34:30	Explorbb	interact	use	70122	{"entry": 379137, "gameobject": 379137, "kind": "spawnless_objective", "total_from": 0, "total_to": 1}
+4185	09:34:31	Explorcb	step	done	51	{"ms": 767, "zygor_step": 40}
+4200	09:34:31	Explorbb	step	done	51	{"ms": 780, "zygor_step": 40}
+4488	09:34:55	Explorbb	interact	click	70122	{"entry": 189055, "kind": "spell_click", "total_from": 1, "total_to": 2}
+4491	09:34:55	Explorbb	step	done	52	{"ms": 24568, "zygor_step": 41}
+4506	09:34:58	Explorcb	interact	click	70122	{"entry": 189055, "kind": "spell_click", "total_from": 1, "total_to": 2}
+4509	09:34:58	Explorcb	step	done	52	{"ms": 27324, "zygor_step": 41}
+4852	09:35:35	Explorbb	step	done	53	{"ms": 39491, "zygor_step": 42}
+5104	09:36:04	Explorab	interact	use	70122	{"entry": 379137, "gameobject": 379137, "kind": "spawnless_objective", "total_from": 0, "total_to": 1}
+5109	09:36:04	Explorab	step	done	51	{"ms": 94432, "zygor_step": 40}
+5274	09:36:29	Explorab	interact	click	70122	{"entry": 189055, "kind": "spell_click", "total_from": 1, "total_to": 2}
+5277	09:36:29	Explorab	step	done	52	{"ms": 24604, "zygor_step": 41}
+5519	09:36:51	Explorbb	death	died	70122	{"cause": "self"}
+5538	09:36:56	Explorbb	interact	click	70122	{"entry": 189052, "kind": "spell_click", "total_from": 2, "total_to": 3}
+5543	09:36:56	Explorbb	step	done	56	{"ms": 81076, "zygor_step": 44}
+5974	09:38:32	Explorcb	step	failed	66074	{"reason": "accept_refused", "zygor_step": 42}
+6289	09:41:56	Explorab	step	failed	66074	{"reason": "accept_refused", "zygor_step": 42}

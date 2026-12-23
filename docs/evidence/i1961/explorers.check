@@ -1,0 +1,4 @@
+# Wave 2 (Explorab 98, Explorbb 99, Explorcb 100); guids 95-97 are wave 1.
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid BETWEEN 95 AND 100" == 0
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Explorab','Explorbb','Explorcb') AND r.step_order>46" == 3
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Explorab','Explorbb','Explorcb') AND q.quest=70122" == 0
