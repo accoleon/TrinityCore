@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_1%world_prey_hard_nightmare%'" == 2
+db world "SELECT COUNT(*) FROM prey_hunt_target WHERE Difficulty=2" == 120
+db world "SELECT COUNT(*) FROM prey_hunt_target WHERE Difficulty=3" == 120
+db world "SELECT COUNT(*) FROM phase_area WHERE PhaseId=169 AND AreaId IN (15959,16649)" == 2
+log DBErrors.log "prey_hunt|spell_prey|at_prey" == 0

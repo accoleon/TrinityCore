@@ -172,7 +172,7 @@ public:
     bool IsInHuntZone(Player const* player) const;
     bool IsAmbushed(Player const* player) const;
 
-    // Staging: the Hunt Table offers this hunt until the offers change; false when the target has no row in the zone
+    // Staging: the Hunt Table offers this hunt until UpdateOffers runs again; false when the target has no row in the zone
     bool OfferHunt(uint32 questId, uint8 zone) const;
     // Staging: false without a hunt whose target still hides
     bool SetHuntProgress(Player* player, uint32 progress);

@@ -208,7 +208,7 @@ INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`Is
 INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`VerifiedBuild`) VALUES (39504,0,0,0);
 INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`IsAreatriggerCustom`,`Flags`,`AnimId`,`SpellForVisuals`,`TimeToTargetScale`,`Shape`,`ShapeData0`,`ShapeData1`,`ScriptName`,`VerifiedBuild`) VALUES (39504,0,39504,0,0,-1,1253230,0,0,3,3,'',0);
 INSERT INTO `areatrigger_template_actions` (`AreaTriggerId`,`IsCustom`,`ActionType`,`ActionParam`,`TargetType`) VALUES (39504,0,1,1253237,2);
--- Void Star: 3 yd is an estimate
+-- Void Star: the 3 yd of the effect
 INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`VerifiedBuild`) VALUES (39549,0,0,0);
 INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`IsAreatriggerCustom`,`Flags`,`AnimId`,`SpellForVisuals`,`TimeToTargetScale`,`Shape`,`ShapeData0`,`ShapeData1`,`ScriptName`,`VerifiedBuild`) VALUES (39549,0,39549,0,0,-1,1253761,0,0,3,3,'at_prey_void_star',0);
 -- Radiant Dawn: 4 yd is an estimate, about the width of the arc in qGhHpnZdqMs
@@ -219,10 +219,11 @@ INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`VerifiedBuild`) VAL
 INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`IsAreatriggerCustom`,`Flags`,`AnimId`,`SpellForVisuals`,`TimeToTargetScale`,`Shape`,`ShapeData0`,`ShapeData1`,`ScriptName`,`VerifiedBuild`) VALUES (39835,0,39835,0,0,-1,1256327,0,0,6,6,'',0);
 INSERT INTO `areatrigger_template_actions` (`AreaTriggerId`,`IsCustom`,`ActionType`,`ActionParam`,`TargetType`) VALUES (39835,0,1,1256323,2);
 
-DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_prey_null_magic_missiles','spell_prey_mini_masher_crush','spell_prey_totemic_call_earthgrab','spell_prey_totemic_call_incapacitator','spell_prey_unholy_rupture','spell_prey_astral_impact');
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_prey_null_magic_missiles','spell_prey_mini_masher_crush','spell_prey_void_star','spell_prey_totemic_call_earthgrab','spell_prey_totemic_call_incapacitator','spell_prey_unholy_rupture','spell_prey_astral_impact');
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (1253228,'spell_prey_null_magic_missiles'),
 (1253301,'spell_prey_mini_masher_crush'),
+(1253761,'spell_prey_void_star'),
 (1254933,'spell_prey_totemic_call_earthgrab'),
 (1254933,'spell_prey_totemic_call_incapacitator'),
 (1256267,'spell_prey_unholy_rupture'),

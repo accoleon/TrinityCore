@@ -24,6 +24,7 @@
 #include "EventProcessor.h"
 #include "Log.h"
 #include "Player.h"
+#include "Spell.h"
 #include "SpellScript.h"
 
 namespace Scripts::QuelThalas::PreyDifficulties
@@ -115,6 +116,22 @@ class spell_prey_unholy_rupture : public SpellScript
     }
 };
 
+// 1253761 - Void Star: its area trigger effect targets enemies and has no destination, the star starts at the caster
+class spell_prey_void_star : public SpellScript
+{
+    static constexpr AreaTriggerCreatePropertiesId VOID_STAR = { 39549, false };
+
+    void HandleAfterCast() const
+    {
+        AreaTrigger::CreateAreaTrigger(VOID_STAR, GetCaster()->GetPosition(), -1, GetCaster(), nullptr, GetSpell()->m_SpellVisual, GetSpellInfo(), GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_prey_void_star::HandleAfterCast);
+    }
+};
+
 // 1253761 - Void Star (areatrigger 39549): flies out in front of the caster and returns
 struct at_prey_void_star : AreaTriggerAI
 {
@@ -188,6 +205,7 @@ void AddSC_quel_thalas_prey_difficulties()
     new player_prey_difficulties();
     RegisterSpellScript(spell_prey_mini_masher_crush);
     RegisterSpellScript(spell_prey_unholy_rupture);
+    RegisterSpellScript(spell_prey_void_star);
     RegisterAreaTriggerAI(at_prey_void_star);
     RegisterAreaTriggerAI(at_prey_radiant_dawn);
 }

@@ -83,7 +83,7 @@ def kit_of(index, difficulty):
 AREAS = [
     (39371, 3, None, 'at_prey_whirling_axe', 1251953, 'Cyclone Axe: 3 yd is an estimate, as for Whirling Axe'),
     (39504, 3, 1253237, '', 1253230, 'Null-Magic Missiles: the zone, the 3 yd of the impact'),
-    (39549, 3, None, 'at_prey_void_star', 1253761, 'Void Star: 3 yd is an estimate'),
+    (39549, 3, None, 'at_prey_void_star', 1253761, 'Void Star: the 3 yd of the effect'),
     (39751, 4, None, 'at_prey_radiant_dawn', 1255623, 'Radiant Dawn: 4 yd is an estimate, about the width of the arc in qGhHpnZdqMs'),
     (39835, 6, 1256323, '', 1256327, 'Unholy Rupture: the corrupted ground, the 6 yd of the strike'),
 ]
@@ -123,7 +123,7 @@ def sql():
                    f"VALUES ({a[0]},0,{a[0]},0,0,-1,{a[4]},0,0,{a[1]},{a[1]},'{a[3]}',0);")
         if a[2]:
             out.append(f"INSERT INTO `areatrigger_template_actions` (`AreaTriggerId`,`IsCustom`,`ActionType`,`ActionParam`,`TargetType`) VALUES ({a[0]},0,1,{a[2]},2);")
-    names = [(1253228, 'spell_prey_null_magic_missiles'), (1253301, 'spell_prey_mini_masher_crush'), (1254933, 'spell_prey_totemic_call_earthgrab'),
+    names = [(1253228, 'spell_prey_null_magic_missiles'), (1253301, 'spell_prey_mini_masher_crush'), (1253761, 'spell_prey_void_star'), (1254933, 'spell_prey_totemic_call_earthgrab'),
              (1254933, 'spell_prey_totemic_call_incapacitator'), (1256267, 'spell_prey_unholy_rupture'), (1257216, 'spell_prey_astral_impact')]
     out.append("\nDELETE FROM `spell_script_names` WHERE `ScriptName` IN (" + ','.join(f"'{n}'" for _, n in names) + ");")
     out.append("INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES\n" + ',\n'.join(f"({s},'{n}')" for s, n in names) + ';')

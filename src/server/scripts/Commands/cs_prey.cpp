@@ -68,6 +68,8 @@ public:
     }
 
     // .prey info <player>: the week's hunts by difficulty, the cap and the Preyhunter's Journey rank
+    static constexpr uint32 UNLOCKED_DIFFICULTY = 188; // PlayerDataElementAccount
+
     static bool HandlePreyInfoCommand(ChatHandler* handler, PlayerIdentifier target)
     {
         Player* player = GetTarget(handler, target);
@@ -75,13 +77,13 @@ public:
             return false;
 
         PlayerPreyRewards const* weekly = player->GetPreyRewards();
-        handler->SendSysMessage(Trinity::StringFormat("Prey of {}: {} of {} hunts this week (Normal {}, Hard {}, Nightmare {}), another hunt {}, Preyhunter's Journey rank {}",
+        handler->SendSysMessage(Trinity::StringFormat("Prey of {}: {} of {} hunts this week (Normal {}, Hard {}, Nightmare {}), another hunt {}, Preyhunter's Journey rank {}, difficulty {} unlocked",
             player->GetName(), weekly->GetWeeklyHunts(), Prey::WEEKLY_HUNT_CAP, weekly->GetWeeklyHunts(1), weekly->GetWeeklyHunts(2), weekly->GetWeeklyHunts(3),
-            sPreyRewardMgr->CanStartHunt(player) ? "allowed" : "refused", sPreyRewardMgr->GetJourneyRank(player)));
+            sPreyRewardMgr->CanStartHunt(player) ? "allowed" : "refused", sPreyRewardMgr->GetJourneyRank(player), std::get<int64>(player->GetDataElementAccount(UNLOCKED_DIFFICULTY))));
         return true;
     }
 
-    // .prey offer <quest> <zone>: the Hunt Table offers this hunt until its offers change
+    // .prey offer <quest> <zone>: the Hunt Table offers this hunt until the offers are recomputed, once a minute
     static bool HandlePreyOfferCommand(ChatHandler* handler, uint32 questId, uint8 zone)
     {
         bool const offered = sPreyHuntMgr->OfferHunt(questId, zone);

@@ -172,7 +172,7 @@ class spell_coiled_isle_torment_heartbeat : public AuraScript
 
         target->GetSpellHistory()->AddCooldown(spellId, 0, Milliseconds(sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)->RecoveryTime));
         target->CastSpell(target, spellId, TRIGGERED_FULL_MASK);
-        TC_LOG_INFO("scripts.prey", "Prey: torment {} on {}", spellId, target->GetName());
+        TC_LOG_INFO("server.prey", "Prey: torment {} on {}", spellId, target->GetName());
     }
 
     void Register() override
@@ -205,7 +205,7 @@ class spell_coiled_isle_corpse_snake_heartbeat : public AuraScript
         target->GetSpellHistory()->AddCooldown(Spells::CorpseSnakes, 0, Milliseconds(sSpellMgr->AssertSpellInfo(Spells::CorpseSnakes, DIFFICULTY_NONE)->RecoveryTime));
         for (uint32 i = 0; i < SnakeCount; ++i)
             target->SummonCreature(Creatures::WildSnake, (*corpse)->GetRandomNearPosition(2.0f), TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, SnakeDuration);
-        TC_LOG_INFO("scripts.prey", "Prey: torment {} on {}, corpse of {}", Spells::CorpseSnakes, target->GetName(), (*corpse)->GetEntry());
+        TC_LOG_INFO("server.prey", "Prey: torment {} on {}, corpse of {}", Spells::CorpseSnakes, target->GetName(), (*corpse)->GetEntry());
     }
 
     void Register() override
@@ -239,8 +239,7 @@ struct npc_coiled_isle_ambusher : public ScriptedAI
     {
         if (Player* player = summoner->ToPlayer())
         {
-            if (me->GetEntry() == Creatures::WildSnake)
-                _hunterGuid = player->GetGUID();
+            _hunterGuid = player->GetGUID();
             AttackStart(player);
         }
         else if (Creature* boss = summoner->ToCreature())
@@ -248,14 +247,27 @@ struct npc_coiled_isle_ambusher : public ScriptedAI
                 AttackStart(target);
     }
 
+    // a torment's creatures fight only the player they came for and its pets
+    bool CanAIAttack(Unit const* who) const override
+    {
+        if (_hunterGuid.IsEmpty())
+            return true;
+
+        Player const* player = who->GetCharmerOrOwnerPlayerOrPlayerItself();
+        return player && player->GetGUID() == _hunterGuid;
+    }
+
     void JustDied(Unit* /*killer*/) override
     {
+        if (me->GetEntry() != Creatures::WildSnake)
+            return;
+
         // the venom of a corpse snake strikes only the player whose torment raised it
         Player* player = ObjectAccessor::GetPlayer(*me, _hunterGuid);
         if (player && player->IsAlive() && me->IsWithinDist(player, VenomRange))
         {
             DealVenomDamage(me, player, Spells::CorpseSnakes, VenomHealthPct);
-            TC_LOG_INFO("scripts.prey", "Prey: a corpse snake bursts on {}", player->GetName());
+            TC_LOG_INFO("server.prey", "Prey: a corpse snake bursts on {}", player->GetName());
         }
     }
 
@@ -290,7 +302,7 @@ struct npc_coiled_isle_toxic_snare : public ScriptedAI
 
             DealVenomDamage(me, player, Spells::ToxicSnareNet, HealthPct);
             me->CastSpell(player, Spells::Dazed, true);
-            TC_LOG_INFO("scripts.prey", "Prey: a toxic snare catches {}", player->GetName());
+            TC_LOG_INFO("server.prey", "Prey: a toxic snare catches {}", player->GetName());
             me->DespawnOrUnsummon();
         });
     }
