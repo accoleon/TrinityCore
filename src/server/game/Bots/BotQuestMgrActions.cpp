@@ -1580,8 +1580,9 @@ namespace
     /// object must stand within \a range (2d) of the step's guide point - the radius the point-gated search uses -
     /// and its spell must name the objective's credit entry, so neither a far object nor an unrelated scripted one
     /// next to the point matches. The grid search is the bot's own (BOT_GAMEOBJECT_SEARCH_RANGE): until the object
-    /// is that close, the step's walk toward the point goes on. nullptr when none.
-    GameObject* FindSpellCreditGameObject(Player* bot, std::vector<uint32> const& entries, float x, float y, float range)
+    /// is that close, the step's walk toward the point goes on. An object in \a used is not offered again. nullptr when none.
+    GameObject* FindSpellCreditGameObject(Player* bot, std::vector<uint32> const& entries, float x, float y, float range,
+        std::vector<ObjectGuid> const& used)
     {
         if (entries.empty())
             return nullptr;
@@ -1607,6 +1608,8 @@ namespace
             GameObjectTemplate const* info = go->GetGOInfo();
             if (!info || !go->isSpawned() || !go->InSamePhase(bot) || go->GetExactDist2d(x, y) > range
                 || IsOppositeFactionPortal(bot, go) || !credits(info))
+                continue;
+            if (std::ranges::find(used, go->GetGUID()) != used.end())
                 continue;
             if (!nearest || go->GetExactDist2d(x, y) < nearest->GetExactDist2d(x, y))
                 nearest = go;
@@ -4705,6 +4708,37 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         }
     }
 
+    // An objective row whose open MONSTER objective the quest's own script credits, and no spawned object's spell, is
+    // filled through the quest's open optional objectives: the objects at the row's point that credit one of those by
+    // their spell are what the script counts.
+    if (!ownSpellCreditOnly && step.Action == BotGuideAction::Objective && step.ObjectiveIndex >= 1 && !step.GameObjectId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0
+            && bot->GetQuestObjectiveData(*own) < own->Amount && !SpawnedGameObjectSpellCredits(uint32(own->ObjectID)))
+        {
+            auto const& index = GetSaiCreditIndex();
+            auto const sources = index.find(uint32(own->ObjectID));
+            if (sources != index.end() && std::ranges::find(sources->second,
+                    SaiCreditSource(SMART_SCRIPT_TYPE_QUEST, int32(step.QuestId))) != sources->second.end())
+            {
+                std::vector<uint32> optional;
+                for (QuestObjective const& objective : quest->GetObjectives())
+                    if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                        && (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+                        && bot->GetQuestObjectiveData(objective) < objective.Amount
+                        && SpawnedGameObjectSpellCredits(uint32(objective.ObjectID)))
+                        optional.push_back(uint32(objective.ObjectID));
+                if (!optional.empty())
+                {
+                    spawnless = std::move(optional);
+                    ownSpellCreditOnly = true;
+                }
+            }
+        }
+    }
+
     if (spawnless.empty())
         return false;
 
@@ -4822,7 +4856,15 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         // is near enough for its grid search to reach an object within BOT_OBJECTIVE_OBJECT_RANGE of the point:
         // farther out none can match, and the grid scan is not paid on every tick of the walk.
         if (bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE + BOT_OBJECTIVE_OBJECT_RANGE)
-            go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE);
+        {
+            // An Allow Multi-Interact goober is used once per player, as on a `click` step (State::UsedGoobers).
+            if (state.UsedGooberQuest != step.QuestId)
+            {
+                state.UsedGooberQuest = step.QuestId;
+                state.UsedGoobers.clear();
+            }
+            go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE, state.UsedGoobers);
+        }
         spellCredit = go != nullptr;
         if (ownSpellCreditOnly && !go)
             return false;
@@ -4995,6 +5037,10 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
             + " (its script does not grant the objective)");
         return false;
     }
+
+    if (GameObjectTemplate const* info = go->GetGOInfo(); spellCredit && info->type == GAMEOBJECT_TYPE_GOOBER
+        && info->goober.AllowMultiInteract)
+        state.UsedGoobers.push_back(go->GetGUID());
 
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
         .UInt("gameobject", go->GetEntry()).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();

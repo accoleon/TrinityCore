@@ -957,7 +957,7 @@ private:
         // Until when the credit of the last click's cast is waited for (0 = none), and the quest's objective total before it.
         uint32 ClickCreditUntilMs = 0;
         int32 ClickCreditTotal = 0;
-        // Allow Multi-Interact goobers this bot used for UsedGooberQuest's GAMEOBJECT objective (a goober a player
+        // Allow Multi-Interact goobers this bot used for UsedGooberQuest (a goober a player
         // uses once: the core's per-player state of a spawn that never despawns lapses at the next update).
         std::vector<ObjectGuid> UsedGoobers;
         uint32 UsedGooberQuest = 0;
