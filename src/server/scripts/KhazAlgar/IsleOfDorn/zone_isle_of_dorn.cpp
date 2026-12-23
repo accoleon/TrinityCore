@@ -678,7 +678,7 @@ struct go_isle_of_dorn_forging_material : public GameObjectAI
         GameObject const* other = me->FindNearestGameObject(isOre ? GameObjectChargedCore : GameObjectOre, SearchRange);
         if (other && other->GetGoStateFor(player->GetGUID()) == GO_STATE_ACTIVE)
         {
-            player->KilledMonsterCredit(CreditForged);
+            player->KilledMonsterCredit(CreditForged, me->GetGUID());
             return false;
         }
 
