@@ -153,6 +153,8 @@ public:
     void UpdateAI(uint32 diff) override;
     /// Whether this bot holds an accepted escort order on \a caster (`UpdateCasterEscort`).
     bool EscortsCaster(ObjectGuid caster) const;
+    /// Whether \a creature is a summoner this bot's party strikes early, as the controller's last plan has it (`BotPriorityEnemy::Summoners`).
+    bool IsEarlySummoner(Unit const* creature) const;
     /// Whether the last tick's movement was the caster escort's (`UpdateCasterEscort`), not a walk to a wait point.
     bool Escorting() const { return _escorting; }
     /// Whether the last tick's movement was the walk to the creature its target order names (`UpdateOrderedWalk`).

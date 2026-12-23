@@ -1547,6 +1547,10 @@ TEST_CASE("Target lane: the health an enemy loses a second, forgotten after ten 
     REQUIRE(f.TheLane.PriorityOf(Raid) == PackSpirit);
     f.TheLane.SetPriority(Raid, ObjectGuid::Empty);
     REQUIRE(f.TheLane.PriorityOf(Raid).IsEmpty());
+    f.TheLane.SetSummoners(Raid, { PackSpirit });
+    REQUIRE(f.TheLane.IsSummoner(Raid, PackSpirit));
+    f.TheLane.SetSummoners(Raid, {});
+    REQUIRE_FALSE(f.TheLane.IsSummoner(Raid, PackSpirit));
 }
 
 TEST_CASE("Target planner: no order on an enemy the member does not reach", "[bottarget]")

@@ -1,0 +1,20 @@
+rgb 71 fights | base: deaths a key 3.022 (tank 0.948) kill s a key 1026 | tree: deaths a key 2.873 (tank 0.967) kill s a key 1013 | tank .6: deaths a key 2.846 (tank 0.941) kill s a key 1022 | base tank .6: deaths a key 3.000 (tank 0.928) kill s a key 1031
+   tree chance up: ['rgbd 2406 0.051>0.069', 'rgbc 2423 0.042>0.058', 'rgba 2241 0.037>0.051', 'rgbb 2441 0.025>0.027'] 
+      down: ['rgbd 2318 0.390>0.212', 'rgba 2147 0.290>0.143', 'rgbc 2323 0.367>0.225']
+   tank .6 chance up: ['rgbd 2406 0.051>0.062', 'rgbc 2423 0.042>0.052', 'rgba 2241 0.037>0.046', 'rgba 1347 0.412>0.420', 'rgbb 67 0.355>0.363', 'rgbd 1567 0.466>0.470', 'rgbc 1648 0.358>0.361', 'rgbb 1828 0.437>0.439', 'rgbd 52 0.223>0.225'] 
+      down: ['rgbd 2318 0.390>0.209', 'rgba 2147 0.290>0.140', 'rgbc 2323 0.367>0.222', 'rgbb 1702 0.073>0.032', 'rgbd 1025 0.192>0.176', 'rgbc 1329 0.308>0.295', 'rgba 2308 0.641>0.630', 'rgba 820 0.124>0.119', 'rgbd 1373 0.056>0.052', 'rgbc 1220 0.116>0.113']
+rga 62 fights | base: deaths a key 1.183 (tank 0.274) kill s a key 617 | tree: deaths a key 1.087 (tank 0.294) kill s a key 601 | tank .6: deaths a key 1.068 (tank 0.285) kill s a key 604 | base tank .6: deaths a key 1.170 (tank 0.266) kill s a key 620
+   tree chance up: [] 
+      down: ['rgab 1191 0.249>0.199', 'rgab 1107 0.097>0.053', 'rgad 1516 0.289>0.246', 'rgaa 1258 0.098>0.056', 'rgad 1429 0.100>0.058', 'rgaa 1339 0.260>0.220', 'rgac 1249 0.122>0.083', 'rgac 1335 0.299>0.281']
+   tank .6 chance up: ['rgac 697 0.129>0.137', 'rgab 694 0.073>0.078', 'rgaa 484 0.053>0.055'] 
+      down: ['rgab 1191 0.249>0.194', 'rgad 1516 0.289>0.235', 'rgaa 1339 0.260>0.211', 'rgab 1107 0.097>0.053', 'rgaa 1258 0.098>0.055', 'rgad 1429 0.100>0.058', 'rgac 1249 0.122>0.083', 'rgac 1335 0.299>0.273', 'rgad 664 0.273>0.249', 'rgaa 701 0.057>0.045', 'rgac 664 0.086>0.084']
+qzb 78 fights | base: deaths a key 4.307 (tank 1.090) kill s a key 1149 | tree: deaths a key 4.134 (tank 1.135) kill s a key 1138 | tank .6: deaths a key 4.039 (tank 1.080) kill s a key 1146 | base tank .6: deaths a key 4.241 (tank 1.066) kill s a key 1154
+   tree chance up: ['qzbd 2255 0.138>0.199', 'qzba 1996 0.098>0.134', 'qzbc 2281 0.040>0.056', 'qzbb 2115 0.032>0.043'] 
+      down: ['qzba 1899 0.370>0.177', 'qzbd 2152 0.369>0.210', 'qzbc 2182 0.380>0.252', 'qzbb 2017 0.311>0.194']
+   tank .6 chance up: ['qzba 1996 0.098>0.111', 'qzbb 287 0.298>0.311', 'qzbc 2281 0.040>0.049', 'qzbb 2115 0.032>0.039', 'qzbd 1590 0.405>0.409', 'qzbd 2255 0.138>0.142'] 
+      down: ['qzba 1899 0.370>0.175', 'qzbd 2152 0.369>0.207', 'qzbc 2182 0.380>0.251', 'qzbb 2017 0.311>0.194', 'qzba 1130 0.097>0.053', 'qzbc 1350 0.093>0.054', 'qzba 892 0.049>0.020', 'qzbb 786 0.364>0.348', 'qzbc 1071 0.261>0.247', 'qzba 2060 0.748>0.737', 'qzbc 2359 0.586>0.575', 'qzbd 2353 0.653>0.643']
+qza 68 fights | base: deaths a key 1.399 (tank 0.244) kill s a key 741 | tree: deaths a key 1.263 (tank 0.261) kill s a key 726 | tank .6: deaths a key 1.251 (tank 0.258) kill s a key 728 | base tank .6: deaths a key 1.393 (tank 0.243) kill s a key 743
+   tree chance up: [] 
+      down: ['qzac 1345 0.168>0.097', 'qzaa 1339 0.131>0.069', 'qzab 1422 0.338>0.278', 'qzaa 1423 0.304>0.250', 'qzac 1428 0.377>0.324', 'qzad 1428 0.318>0.270', 'qzad 1344 0.115>0.068', 'qzab 1353 0.071>0.042']
+   tank .6 chance up: ['qzab 953 0.116>0.120', 'qzab 699 0.055>0.058', 'qzaa 898 0.147>0.149'] 
+      down: ['qzac 1345 0.168>0.097', 'qzab 1422 0.338>0.274', 'qzac 1428 0.377>0.314', 'qzaa 1423 0.304>0.241', 'qzaa 1339 0.131>0.069', 'qzad 1428 0.318>0.258', 'qzad 1344 0.115>0.068', 'qzab 1353 0.071>0.042', 'qzab 819 0.134>0.130', 'qzac 719 0.110>0.107']

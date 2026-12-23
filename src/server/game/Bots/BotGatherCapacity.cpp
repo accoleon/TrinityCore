@@ -475,7 +475,7 @@ namespace
     double HealthLike(uint32 entry, Creature const* like);
 
     /// What \a creature summons in a fight that the guide has killed first (`BotInstanceController::IsKillFirst`), at its SmartAI
-    /// timer and the spell's cast time. A cast that imprisons its targets summons one on each of the \a members.
+    /// timer and the spell's cast time. A cast that imprisons its targets summons one on each of the \a members (0: it is left out).
     std::vector<Summon> SummonsOf(Creature const* creature, uint32 members)
     {
         std::vector<Summon> out;
@@ -488,7 +488,7 @@ namespace
                 continue;
             auto const add = [&](uint32 entry, uint32 count)
             {
-                if (!entry || !BotInstanceController::IsKillFirst(creature->GetMapId(), entry))
+                if (!entry || !count || !BotInstanceController::IsKillFirst(creature->GetMapId(), entry))
                     return;
                 auto const& timer = holder.event.minMaxRepeat;
                 Summon summon;
@@ -1363,6 +1363,11 @@ bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* ta
     killSec = proj.KillSec;
     survSec = proj.Min;
     return proj.Killed && proj.Min < 0.0;
+}
+
+std::vector<BotGatherProjection::Summon> BotGatherCapacity::Summons(Creature const* creature)
+{
+    return SummonsOf(creature, 0);
 }
 
 double BotGatherCapacity::DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures)

@@ -31,19 +31,21 @@
 /// Every second an enemy lives costs the party its damage (`HarmPerSec`), and the enemy that dies last also holds the party at the
 /// stand: `SECOND_COST` for the one with the most health, falling with the square of the health share. A strike on an enemy is worth
 /// that cost `FOCUS_RATIO` times, and the cleave from beside it is worth the cost of each enemy it reaches once. The enemy worth
-/// most is struck until it is dead or another is worth `HOLD_RATIO` times it, so that alike enemies fall together. An enemy that summons
-/// kill-first creatures (a Spirit of Hunger) comes before every other from the moment it stands in the stack until it is dead, and after it the one whose death ends the
-/// hazard that sends the party into shelter, beside a single other enemy too. The constants are fitted
+/// most is struck until it is dead or another is worth `HOLD_RATIO` times it, so that alike enemies fall together. The one whose death ends the
+/// hazard that sends the party into shelter comes before every other, beside a single other enemy too. The constants are fitted
 /// to the targets of the damage dealers of stored Mythic Keystone runs at +20 to +25.
 ///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
+/// An enemy that summons kill-first creatures costs what its next summons do until the area damage of the stand has them dead (`SummonCost`): much
+/// when a summon outlives its first cast on the whole party (a Spirit of Hunger's Starvation Effigy), next to nothing when the area damage kills it
+/// as it appears (a Ruthless Totemcaller's Magma Totem).
 namespace BotPriorityEnemy
 {
     constexpr double SECOND_COST = 0.08;    // of a member's maximum health
     constexpr double TANK_SHARE = 0.3;      // what the damage on the tank counts, beside the damage on the others
     constexpr double FOCUS_RATIO = 5.0;
     constexpr double HOLD_RATIO = 1.2;
-    constexpr double FIRST_HOLD_RATIO = 1.5;    // between two that summon or end the hazard: one of them is to die soon
+    constexpr double FIRST_HOLD_RATIO = 1.5;    // between two that end the hazard: one of them is to die soon
     constexpr double CLEAVE_YARDS = 8.0;    // between two enemies' centres
     // An enemy with interruptible casts: what they cost although most are interrupted, and while more begin than the party answers.
     constexpr double CASTER_COST = 0.08;
@@ -52,6 +54,9 @@ namespace BotPriorityEnemy
     // many while more casts begin than the party answers.
     constexpr double HEAL_LANDS = 0.13;
     constexpr double OVERRUN_HEAL_LANDS = 0.26;
+    // An enemy whose summons cost this much a second is a summoner to the rest of the party's orders: the tank strikes it too, and it is struck on its way
+    // to the stack. The summons that need strikes of their own cost several times this, those the area damage kills a tenth of it.
+    constexpr double SUMMONER_COST = 0.03;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
     // A kill-first creature is to be dead before a cast ends although it lives `CAST_LIFE_SPREAD` times as long as counted, and the dealers'
@@ -63,6 +68,22 @@ namespace BotPriorityEnemy
     constexpr double VISIT_SEC = 2.0;
     constexpr unsigned CASTS_AHEAD = 3;
 
+    /// A creature an enemy summons again and again while it lives.
+    struct Summon
+    {
+        double RepeatSec = 0.0;
+        double Health = 0.0;
+        double HarmPerSec = 0.0;        // `Harm`
+        double AreaPerSec = 0.0;        // what it loses to the area damage in the stack
+        // The cast it repeats that takes the share `Loss` of every member's maximum health for `LossHoldSec`: the first ends `LossFirstSec` after it
+        // appears, and at most `LossStacks` of them are on a member at once.
+        double Loss = 0.0;
+        double LossFirstSec = 0.0;
+        double LossPeriodSec = 0.0;
+        double LossHoldSec = 0.0;
+        unsigned LossStacks = 1;
+    };
+
     struct Enemy
     {
         double Health = 0.0;
@@ -71,12 +92,12 @@ namespace BotPriorityEnemy
         bool Overrun = false;           // more casts begin than the party can answer
         double X = 0.0;
         double Y = 0.0;
-        bool Summons = false;           // it summons kill-first creatures
         double MaxHealth = 0.0;
         double HealPerSec = 0.0;        // the share of its maximum health its repeated heals would give every enemy a second, all of them finished
         bool Ends = false;              // its death ends the hazard that sends the party into shelter
         double Ward = 0.0;              // what is left of a shield on it that strikes the party until it breaks (Rumbling Ward)
         double WardRenewSec = 0.0;      // until it puts the shield up again, whole
+        std::vector<Summon> Summons = {};
     };
 
     /// Whether the area damage \a areaPerSec leaves the ward of \a enemy standing until the next one takes its place: it would never break, and strike
@@ -108,22 +129,87 @@ namespace BotPriorityEnemy
             : enemy.HealPerSec * (enemy.Overrun ? OVERRUN_HEAL_LANDS : HEAL_LANDS) * health / partyPerSec * costs;
     }
 
-    /// What striking each of \a enemies is worth; \a partyPerSec: the party's damage a second on all of them together (0: heals are not counted).
-    inline std::vector<double> Worth(std::vector<Enemy> const& enemies, double partyPerSec = 0.0)
+    /// How many casts a creature finishes, the first \a firstSec after it appears and one every \a periodSec, that dies \a lifeSec after it appears. A life is
+    /// counted from the mean damage: it is anywhere between `JOIN_LIFE_SPREAD` times shorter and as many times longer.
+    inline double CastsEnded(double lifeSec, double firstSec, double periodSec)
+    {
+        if (lifeSec <= 0.0 || periodSec <= 0.0)
+            return 0.0;
+        double const least = lifeSec / JOIN_LIFE_SPREAD, most = lifeSec * JOIN_LIFE_SPREAD;
+        double casts = 0.0;
+        if (least > firstSec)
+            casts = 1.0 + std::floor((least - firstSec) / periodSec);
+        for (double endsSec = firstSec + casts * periodSec; endsSec < most; endsSec += periodSec)
+            casts += (most - endsSec) / (most - least);
+        return casts;
+    }
+
+    /// What a second of its summoner's life costs by \a summon, that nobody turns to: the seconds the party, with \a partyPerSec on all enemies together, deals
+    /// its health, at what all of them cost in one (\a costs); its own harm while it lives; and the maximum health its casts take, by which the harm of
+    /// all the enemies (\a harm) weighs more for as long as it is gone.
+    inline double SummonCost(Summon const& summon, double partyPerSec, double costs, double harm)
+    {
+        if (summon.RepeatSec <= 0.0 || summon.AreaPerSec <= 0.0 || partyPerSec <= 0.0)
+            return 0.0;
+        // The maximum health its casts take is counted over a few summons: a longer life takes no more of it.
+        double const lifeSec = std::min(summon.Health / summon.AreaPerSec, double(std::max(summon.LossStacks, 1u)) * summon.RepeatSec);
+        double cost = summon.Health / partyPerSec * costs + summon.HarmPerSec * std::min(lifeSec, summon.RepeatSec);
+        if (summon.Loss > 0.0 && summon.Loss < 1.0)
+            cost += std::min(CastsEnded(lifeSec, summon.LossFirstSec, summon.LossPeriodSec) * summon.LossHoldSec, double(summon.LossStacks) * summon.RepeatSec)
+                * summon.Loss / (1.0 - summon.Loss) * harm;
+        return cost / summon.RepeatSec;
+    }
+
+    /// `SummonCost` of all that each of \a enemies summons, \a costs being what a second of each one's life costs besides.
+    inline std::vector<double> SummonCosts(std::vector<Enemy> const& enemies, std::vector<double> const& costs, double partyPerSec)
+    {
+        double together = 0.0, harm = 0.0;
+        for (std::size_t i = 0; i < enemies.size(); ++i)
+        {
+            together += costs[i];
+            harm += enemies[i].HarmPerSec;
+        }
+        std::vector<double> out(enemies.size(), 0.0);
+        for (std::size_t i = 0; i < enemies.size(); ++i)
+            for (Summon const& summon : enemies[i].Summons)
+                out[i] += SummonCost(summon, partyPerSec, together, harm);
+        return out;
+    }
+
+    /// `Cost` of each of \a enemies.
+    inline std::vector<double> Costs(std::vector<Enemy> const& enemies)
     {
         double most = 0.0;
         for (Enemy const& enemy : enemies)
             most = std::max(most, enemy.Health);
         std::vector<double> costs;
-        double health = 0.0, together = 0.0;
         for (Enemy const& enemy : enemies)
-        {
             costs.push_back(Cost(enemy, most));
-            together += costs.back();
-            health += enemy.MaxHealth;
+        return costs;
+    }
+
+    /// Whether each of \a enemies is a summoner to be struck early (`SUMMONER_COST`).
+    inline std::vector<bool> Summoners(std::vector<Enemy> const& enemies, double partyPerSec)
+    {
+        std::vector<bool> out;
+        for (double const cost : SummonCosts(enemies, Costs(enemies), partyPerSec))
+            out.push_back(cost >= SUMMONER_COST);
+        return out;
+    }
+
+    /// What striking each of \a enemies is worth; \a partyPerSec: the party's damage a second on all of them together (0: heals and summons are not counted).
+    inline std::vector<double> Worth(std::vector<Enemy> const& enemies, double partyPerSec = 0.0)
+    {
+        std::vector<double> costs = Costs(enemies);
+        std::vector<double> const summons = SummonCosts(enemies, costs, partyPerSec);
+        double health = 0.0, together = 0.0;
+        for (std::size_t i = 0; i < enemies.size(); ++i)
+        {
+            together += costs[i];
+            health += enemies[i].MaxHealth;
         }
         for (std::size_t i = 0; i < enemies.size(); ++i)
-            costs[i] += HealCost(enemies[i], health, partyPerSec, together);
+            costs[i] += HealCost(enemies[i], health, partyPerSec, together) + summons[i];
         std::vector<double> worth(enemies.size(), 0.0);
         for (std::size_t i = 0; i < enemies.size(); ++i)
         {
@@ -137,12 +223,11 @@ namespace BotPriorityEnemy
 
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few
     /// the enemies are, one that `Ends` the hazard and then one whose ward stays (`WardStays` at \a areaPerSec, the damage a second each enemy
-    /// takes; the one soonest renewed) come after an enemy that summons and before the others.
+    /// takes; the one soonest renewed) come before the others.
     inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0, double areaPerSec = 0.0)
     {
-        bool const summons = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Summons; });
-        bool const ends = !summons && std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
-        if (areaPerSec > 0.0 && !summons && !ends)
+        bool const ends = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
+        if (areaPerSec > 0.0 && !ends)
         {
             int ward = -1;
             for (std::size_t i = 0; i < enemies.size(); ++i)
@@ -154,12 +239,12 @@ namespace BotPriorityEnemy
         if (enemies.size() < MIN_ENEMIES && !ends)
             return -1;
         std::vector<double> worth = Worth(enemies, partyPerSec);
-        if (summons || ends)
+        if (ends)
             for (std::size_t i = 0; i < enemies.size(); ++i)
-                if (summons ? !enemies[i].Summons : !enemies[i].Ends)
+                if (!enemies[i].Ends)
                     worth[i] = 0.0;
         int const best = int(std::max_element(worth.begin(), worth.end()) - worth.begin());
-        return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * (summons || ends ? FIRST_HOLD_RATIO : HOLD_RATIO) ? held : best;
+        return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * (ends ? FIRST_HOLD_RATIO : HOLD_RATIO) ? held : best;
     }
 
     /// A caster this close to the priority enemy (yards beyond its body) is in interrupt reach of the dealers striking that one and needs no

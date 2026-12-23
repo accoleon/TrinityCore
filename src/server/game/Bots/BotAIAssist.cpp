@@ -734,7 +734,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
                 continue;
             if (!best || rank(entry) > rank(*best) || (rank(entry) == rank(*best) && entry.Distance < best->Distance))
                 best = &entry;
-            if (Creature const* const creature = entry.Mob->ToCreature(); creature && !summoner && BotPullApproachOrders::SummonsKillFirst(creature))
+            if (!summoner && IsEarlySummoner(entry.Mob))
                 summoner = &entry;
         }
         // A kill-first creature beside the summoner is the tank's until it is dead: the summoner loses only its single-target strikes.
@@ -747,7 +747,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
                     take(ClassifyForTank(mob), me, "it is a kill-first creature beside its summoner, at the gather's stand");
                     return pick;
                 }
-        // The enemy the damage dealers strike first (`BotPriorityEnemy`) is the tank's too: its area abilities hold the rest.
+        // The summoner the damage dealers strike early (`BotPriorityEnemy::Summoners`) is the tank's too: its area abilities hold the rest.
         if (summoner && rank(*best) < 2)
         {
             take(*summoner, summoner->Hold == TankHold::Loose ? summoner->LooseOn : me, "it summons kill-first creatures, at the gather's stand");
@@ -1572,7 +1572,7 @@ void BotAI::UpdateChainGatherAssist()
     }
     // From the stand on the summoner is struck as soon as it is in reach, whatever the member strikes.
     if (Unit* const pick = target && !ordered && sBotDungeonMgr->PullGatherPhase(me) == 2 ? ChainFocusPick(usable) : nullptr;
-        pick && pick != target && pick->ToCreature() && BotPullApproachOrders::SummonsKillFirst(pick->ToCreature())
+        pick && pick != target && IsEarlySummoner(pick)
         && StrikeRank(pick, group) > StrikeRank(target, group))
     {
         StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) summons kill-first creatures and is in reach", pick->GetName(), pick->GetEntry()).c_str());
@@ -1626,8 +1626,8 @@ void BotAI::UpdateChainGatherAssist()
 
 uint32 BotAI::StrikeRank(Unit const* creature, Group const* group) const
 {
-    // The creature that summons kill-first creatures goes first, as the controller's focus order has it (`BotPriorityEnemy`).
-    if (Creature const* const summoner = creature->ToCreature(); summoner && BotPullApproachOrders::SummonsKillFirst(summoner))
+    // The summoner the party strikes early goes first, as the controller's focus order has it (`BotPriorityEnemy::Summoners`).
+    if (IsEarlySummoner(creature))
         return 3;
     return BotGatherCapacity::TakesWholePool(creature, group) ? 2 : sBotRotationMgr->OverrunCaster(me, creature) ? 1 : 0;
 }

@@ -369,6 +369,20 @@ namespace BotTargetPlan
             _state.Priority[party] = enemy;
     }
 
+    bool Lane::IsSummoner(ObjectGuid party, ObjectGuid enemy) const
+    {
+        auto const itr = _state.Summoners.find(party);
+        return itr != _state.Summoners.end() && std::find(itr->second.begin(), itr->second.end(), enemy) != itr->second.end();
+    }
+
+    void Lane::SetSummoners(ObjectGuid party, std::vector<ObjectGuid> enemies)
+    {
+        if (enemies.empty())
+            _state.Summoners.erase(party);
+        else
+            _state.Summoners[party] = std::move(enemies);
+    }
+
     std::map<ObjectGuid, std::string>& Lane::NoEscort()
     {
         return _state.NoEscort;

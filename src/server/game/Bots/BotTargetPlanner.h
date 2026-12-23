@@ -186,7 +186,7 @@ namespace BotTargetPlan
         bool Trash = false;             // no encounter: the enemies are the guide's kill-first creatures fighting the party
                                         // (priority adds by their place in the guide); the healers are not ordered
         bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
-        bool Summoner = false;          // Trash: that enemy summons kill-first creatures
+        bool Summoner = false;          // Trash: that enemy summons kill-first creatures that cost the party much (`BotPriorityEnemy::Summoners`)
         uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
         uint64 FightingHealth = 0;      // Trash: their health together (0: not known, an escort's worth is not weighed)
         uint32 MostCleave = 0;          // Trash: the most of them a dealer reaches with its area damage from beside one
@@ -419,6 +419,7 @@ namespace BotTargetPlan
         std::map<ObjectGuid, Watched> Enemies;          // bot-state: owner State
         std::map<uint64, Unhit> UnhitOrders;            // the accepted orders without a hit, by order id
         std::map<ObjectGuid, ObjectGuid> Priority;      // bot-state: owner State - party -> its stand's priority enemy
+        std::map<ObjectGuid, std::vector<ObjectGuid>> Summoners;    // bot-state: owner State - party -> the summoners it strikes early
         std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
 
@@ -452,6 +453,9 @@ namespace BotTargetPlan
         /// The priority enemy \a party strikes since the last plan (empty: none), and the one it strikes from this one on.
         ObjectGuid PriorityOf(ObjectGuid party) const;
         void SetPriority(ObjectGuid party, ObjectGuid enemy);
+        /// Whether \a enemy is one of the summoners \a party strikes early (`BotPriorityEnemy::Summoners`) since the last plan, and those from this one on.
+        bool IsSummoner(ObjectGuid party, ObjectGuid enemy) const;
+        void SetSummoners(ObjectGuid party, std::vector<ObjectGuid> enemies);
         std::map<ObjectGuid, std::string>& NoEscort();
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;

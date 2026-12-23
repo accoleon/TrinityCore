@@ -273,6 +273,8 @@ public:
     /// The damage a second \a entry lands on the tank at \a key (its row, scaled from the nearest level), and on the \a others
     /// together; false without a row.
     static bool TankIncoming(uint32 entry, uint32 key, double& perSec, double* others = nullptr);
+    /// What \a creature summons again and again that the guide has killed first, with the health each has; not the prisons it puts on members.
+    static std::vector<BotGatherProjection::Summon> Summons(Creature const* creature);
     /// The damage a second each of \a creatures stacked creatures takes from \a bot's \a members, by the party's fitted curve.
     static double DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures);
     /// Read `characters.bot_gather_incoming`, `bot_gather_tank` and `bot_gather_healer` (boot).

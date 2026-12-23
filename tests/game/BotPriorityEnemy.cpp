@@ -32,6 +32,30 @@ namespace
     Enemy Tender(bool overrun = false) { return Of(24e6, 49563, 0, true, overrun); }
     Enemy Matriarch(double health = 31e6) { return Of(health, 165629, 0); }
     Enemy Gatherer(double x = 0.0) { return Of(27e6, 87965, 17949, false, false, x); }
+    Enemy Mystic() { return Of(24.4e6, 28319, 0, true); }
+    Enemy Beasttamer() { return Of(25.7e6, 117140, 0); }
+    Enemy Saberfang() { return Of(21.7e6, 92960, 0); }
+    Enemy Warbringer(double health = 45.9e6) { return Of(health, 178794, 180103); }
+
+    // The damage a second each enemy of a stand takes at +24; the area damage is what the strikes on one leave of it.
+    constexpr double PerEnemy = 3.6e5;
+    constexpr double Area = 2.5e5;
+
+    /// A Spirit of Hunger and its Starvation Effigy: 3.5M health at +24, Insatiable Hunger takes 15 % of the maximum health for 25 s.
+    Enemy Hungry(double health = 40.7e6, double effigyHealth = 3.53e6)
+    {
+        Enemy enemy = Spirit(health);
+        enemy.Summons.push_back({ 25.5, effigyHealth, 0.0, Area, 0.15, 8.0, 6.1, 25.0, 4 });
+        return enemy;
+    }
+    /// A Ruthless Totemcaller and its Magma Totem, which one strike kills.
+    Enemy Totemcaller(double health = 27.1e6, double totemHealth = 54e3)
+    {
+        Enemy enemy = Of(health, 172222, 0);
+        enemy.Summons.push_back({ 16.0, totemHealth, Harm(15031, 73094, 1.2e6), Area });
+        return enemy;
+    }
+    int Struck(std::vector<Enemy> const& enemies, int held) { return Pick(enemies, held, PerEnemy * double(enemies.size()), PerEnemy); }
 }
 
 TEST_CASE("Priority enemy: what a second of its life costs decides, not its casts or its health alone", "[botpriority]")
@@ -52,7 +76,7 @@ TEST_CASE("Priority enemy: the cleave from beside it counts", "[botpriority]")
     REQUIRE(Pick({ Gatherer(-9.0), Gatherer(0.0), Gatherer(2.0), Gatherer(4.0) }, -1) != 0);
 }
 
-TEST_CASE("Priority enemy: the one whose death ends the hazard comes first, a summoner before it", "[botpriority]")
+TEST_CASE("Priority enemy: the one whose death ends the hazard comes first", "[botpriority]")
 {
     Enemy squall = Gatherer();
     squall.Ends = true;
@@ -60,11 +84,11 @@ TEST_CASE("Priority enemy: the one whose death ends the hazard comes first, a su
     REQUIRE(Pick({ Spirit(), squall }, 0) == 1);
     REQUIRE(Pick({ squall }, -1) == 0);
     REQUIRE(Pick({ Spirit(), Gatherer() }, -1) == -1);
-    Enemy summoner = Spirit();
-    summoner.Summons = true;
-    REQUIRE(Pick({ squall, summoner, Matriarch() }, 0) == 1);
+    // Whatever the others summon.
+    REQUIRE(Struck({ Totemcaller(), squall, Matriarch() }, 0) == 1);
+    REQUIRE(Struck({ Hungry(), squall }, -1) == 1);
     // Two enemies with a summoner among them stay without a priority.
-    REQUIRE(Pick({ squall, summoner }, -1) == -1);
+    REQUIRE(Struck({ Hungry(), Matriarch() }, -1) == -1);
 }
 
 TEST_CASE("Priority enemy: held until another is worth far more, none below three enemies", "[botpriority]")
@@ -77,16 +101,51 @@ TEST_CASE("Priority enemy: held until another is worth far more, none below thre
     REQUIRE(Pick({}, -1) == -1);
 }
 
-TEST_CASE("Priority enemy: one that summons kill-first creatures comes before every other", "[botpriority]")
+TEST_CASE("Priority enemy: one whose summons outlive the area damage comes before every other", "[botpriority]")
 {
-    Enemy summoner = Spirit(10e6);
-    summoner.Summons = true;
     // Whatever is held, and however little health it has left.
-    REQUIRE(Pick({ Matriarch(), Tender(true), summoner, Gatherer() }, 1) == 2);
+    REQUIRE(Struck({ Matriarch(), Tender(), Hungry(10e6), Gatherer() }, 0) == 2);
+    REQUIRE(Struck({ Matriarch(), Tender(), Hungry(10e6), Gatherer() }, 1) == 2);
+    REQUIRE(Struck({ Matriarch(), Tender(true), Hungry(), Gatherer() }, 1) == 2);
     // Two of them: the one struck now is kept.
-    Enemy other = Spirit();
-    other.Summons = true;
-    REQUIRE(Pick({ Matriarch(), summoner, other }, 1) == 1);
+    REQUIRE(Struck({ Matriarch(), Hungry(35e6), Hungry() }, 1) == 1);
+}
+
+TEST_CASE("Priority enemy: one whose summons the area damage kills as they appear is struck in its turn", "[botpriority]")
+{
+    // The Grizzled Warbringer first, down to a quarter of its health, also from a Totemcaller struck now.
+    REQUIRE(Struck({ Totemcaller(), Warbringer(), Totemcaller(), Beasttamer(), Saberfang() }, 0) == 1);
+    REQUIRE(Struck({ Totemcaller(), Warbringer(12e6), Totemcaller(), Beasttamer(), Saberfang() }, 0) == 1);
+    // Without one the caster.
+    REQUIRE(Struck({ Totemcaller(), Mystic(), Totemcaller(), Beasttamer(), Saberfang() }, -1) == 1);
+    // The same creature with a summon as tough as an Effigy that strikes the party as hard as a Totem comes first.
+    Enemy tough = Totemcaller(27.1e6, 10e6);
+    REQUIRE(Struck({ tough, Mystic(), Beasttamer(), Saberfang() }, -1) == 0);
+}
+
+TEST_CASE("Priority enemy: what a summon costs", "[botpriority]")
+{
+    // Dead after 8 s at the earliest: no cast ends in 6 s, one in 11 s, and in part of the lives between.
+    CHECK(CastsEnded(6.0, 8.0, 6.0) == 0.0);
+    CHECK(CastsEnded(10.5, 8.0, 6.0) == 1.0);
+    CHECK((CastsEnded(8.0, 8.0, 6.0) > 0.3 && CastsEnded(8.0, 8.0, 6.0) < 0.7));
+    CHECK(CastsEnded(20.0, 8.0, 6.0) > 2.0);
+    CHECK(CastsEnded(20.0, 8.0, 0.0) == 0.0);
+
+    std::vector<Enemy> const valley = { Hungry(), Matriarch(), Tender(), Gatherer() };
+    std::vector<Enemy> const ridge = { Totemcaller(), Totemcaller(), Mystic(), Warbringer(), Beasttamer() };
+    double const party = PerEnemy * 5.0;
+    CHECK(SummonCosts(valley, Costs(valley), party)[0] > 2.0 * SUMMONER_COST);
+    CHECK(SummonCosts(ridge, Costs(ridge), party)[0] < 0.2 * SUMMONER_COST);
+    CHECK(Summoners(valley, party) == std::vector<bool>{ true, false, false, false });
+    CHECK(Summoners(ridge, party) == std::vector<bool>{ false, false, false, false, false });
+    // The last enemy of a stand is one still.
+    CHECK(Summoners({ Hungry() }, 2.0 * PerEnemy) == std::vector<bool>{ true });
+    // An Effigy with so little health that the area damage has it dead before its first cast ends costs little.
+    std::vector<Enemy> const low = { Hungry(40.7e6, 0.2e6), Matriarch(), Tender(), Gatherer() };
+    CHECK_FALSE(Summoners(low, party)[0]);
+    // A party whose damage is not known counts no summon.
+    CHECK(SummonCosts(valley, Costs(valley), 0.0)[0] == 0.0);
 }
 
 TEST_CASE("Priority enemy: the fewest dealers that close a gap", "[botpriority]")
@@ -128,12 +187,11 @@ TEST_CASE("Priority enemy: who is sent to a kill-first creature", "[botpriority]
 
 TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost while its heals are dealt again", "[botpriority]")
 {
-    auto const with = [](Enemy enemy, double maxHealth, double healPerSec = 0.0, double x = 0.0, bool summons = false)
+    auto const with = [](Enemy enemy, double maxHealth, double healPerSec = 0.0, double x = 0.0)
     {
         enemy.MaxHealth = maxHealth;
         enemy.HealPerSec = healPerSec;
         enemy.X = x;
-        enemy.Summons = summons;
         return enemy;
     };
     // A fifth of everybody's maximum health every 29 seconds.
@@ -150,8 +208,8 @@ TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost w
     overrun.Overrun = true;
     CHECK(HealCost(overrun, 100e6, 1.0e6, 1.0) == 2.0 * HealCost(pack[0], 100e6, 1.0e6, 1.0));
     CHECK(HealCost(striker, 100e6, 1.0e6, 1.0) == 0.0);
-    // One that summons kill-first creatures stays before it.
-    CHECK(Pick({ pack[0], with(Spirit(), 40.7e6, 0.0, 0.0, true), striker, gatherer }, -1, 2.0e6) == 1);
+    // One whose summons outlive the area damage stays before it.
+    CHECK(Pick({ pack[0], with(Hungry(), 40.7e6), striker, gatherer }, -1, 2.0e6) == 1);
 }
 
 TEST_CASE("Priority enemy: a kill-first creature is struck past the leash as far as its cast takes maximum health", "[botpriority]")
@@ -184,9 +242,7 @@ TEST_CASE("Priority enemy: a ward the area damage does not break before it is re
     // One that is not renewed ends by itself, and an unknown area damage decides nothing.
     REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 0.0) }, 0, 0.0, 4.0e5) == 0);
     REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, 0) == 0);
-    // Of two the one renewed sooner, and an enemy that summons before both.
+    // Of two the one renewed sooner, whatever the others summon.
     REQUIRE(Pick({ rumbler(4.9e6, 9.0), rumbler(4.9e6, 4.0), avatar }, 0, 0.0, 4.0e5) == 1);
-    Enemy summoner = Spirit();
-    summoner.Summons = true;
-    REQUIRE(Pick({ rumbler(4.9e6, 9.0), summoner, avatar }, 0, 0.0, 4.0e5) == 1);
+    REQUIRE(Pick({ Totemcaller(), rumbler(4.9e6, 9.0), avatar }, 0, 1.2e6, 4.0e5) == 1);
 }
