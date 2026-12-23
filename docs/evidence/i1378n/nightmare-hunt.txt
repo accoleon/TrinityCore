@@ -1,0 +1,16 @@
+03:03:07 stage 2 100/100 ambushed 0 combat 0 hp 100 | Crystal 15
+    widget {"results":[{"shown":1,"state":3,"tip":"|cnHIGHLIGHT_FONT_COLOR:Ready for a final confrontation with your prey.|r |nOpen map to view their location."}]}
+    shot 20261223-030308-nm-widget3.png
+    shot 20261223-030317-nm-Crystal-before.png
+    shot 20261223-030318-nm-Crystal-using.png
+    shot 20261223-030322-nm-Crystal-after.png
+    buffs {"results":[[[465,"Devotion Aura",0],[404464,"Flight Style: Skyriding",0],[1241102,"On the Hunt",0],[1259096,"Final Strike",0],[1297318,"Prey: Torments",0],[456779,"Will of the Dawn",0],[1245570,"Torment",10]]]}
+03:03:25 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+    shot 20261223-030328-nm-fight-Target.png
+    buffs {"err":"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by '*** ForceTaint_Strong ***'\nLua Taint: *** ForceTaint_Strong ***"}
+03:03:35 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+03:03:41 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+03:03:48 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+03:03:55 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+03:04:02 stage 2 100/100 ambushed 0 combat 1 hp 100 | Crystal 3, Target 4
+seen Crystal,fightTarget,widget3
