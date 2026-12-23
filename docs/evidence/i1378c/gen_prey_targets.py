@@ -14,7 +14,7 @@ VICTIM, SELF, RANDOM = 2, 1, 5  # SmartAI target types
 SPELL = {
     1251372: ('Searing Fireball', VICTIM), 1251415: ('Pyroblast', VICTIM), 1251420: ('Flamestrike', RANDOM),
     1252829: ('Gut-Wrenching Shock', VICTIM), 1252868: ('Multi-Shrink Ray', VICTIM), 1253007: ('Missile Barrage', SELF),
-    1253663: ('Mind Rot', SELF), 1253677: ('Mass Mind Flay', SELF),
+    1253663: ('Mind Rot', SELF), 1253677: ('Mass Mind Flay', VICTIM),
     1254093: ('Void Laceration', VICTIM), 1254163: ('Umbral Daggers', SELF),
     1251714: ('Raging Strike', VICTIM), 1251801: ('Whirling Axe', RANDOM),
     1254777: ('Lava Burst', VICTIM), 1254779: ('Chain Lightning', VICTIM), 1254818: ('Earthgrab Totem', SELF),
@@ -111,9 +111,10 @@ def rows(entry, name, kit):
         what, target = SPELL[spell]
         if ability[1] == 'after':
             timed += 1
-            add(83, (ability[2], 0, 0, 0, 0), (67, timed, 100, 100, 0, 0, 100), SELF,
+            add(83, (ability[2], 0, 0, 0, 0), (67, timed, 1, 1, 0, 0, 100), SELF,
                 f"On {SPELL[ability[2]][0]} Cast - Queue {what}")
-            add(59, (timed, 0, 0, 0, 0), (11, spell), target, f"After {SPELL[ability[2]][0]} - Cast '{what}'")
+            # Cast flag 1 interrupts a filler that came due in the same update
+            add(59, (timed, 0, 0, 0, 0), (11, spell, 1), target, f"After {SPELL[ability[2]][0]} - Cast '{what}'")
         else:
             add(0, tuple(int(1000 * v) for v in ability[1:5]) + (0,), (11, spell), target, f"In Combat - Cast '{what}'")
     return out

@@ -1,0 +1,29 @@
+# The Normal Prey targets whose abilities the thirty-target wave left uncast, after their rows changed (item 1378).
+defaults
+  level 90
+  goal none
+  gear provision dps heroic
+
+bot Resta dwarf male hunter beastmastery
+  at 0 6737.4 -4901.9 167.5
+
+bot Restb dracthyr male evoker devastation
+  at 0 6417.1 -6537.5 285.6
+
+bot Restc nightelf male demonhunter havoc
+  at 0 6690.1 -4313.7 107.2
+
+bot Restd human female mage fire
+  at 0 7295.2 -4254.7 84.0
+
+bot Reste nightelf male demonhunter havoc
+  at 0 6930.4 -3593.7 69.7
+
+bot Restf dracthyr male evoker devastation
+  at 0 5626.9 -7114.3 224.3
+
+bot Restg dwarf male hunter beastmastery
+  at 0 5255.1 -4613.5 62.1
+
+bot Resth nightelf male demonhunter havoc
+  at 0 7972.0 -4614.8 23.3
