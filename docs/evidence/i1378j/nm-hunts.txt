@@ -1,0 +1,17 @@
+unknown fT4f9vcB7x0 136.5 ?
+unknown Yj27K_6pdcs 111.5 ?
+unknown lvgmZIY5mY4 141.0 ?
+unknown KKwH8SEK6i8 102.0 ?
+hunts 5 states 73
+weight 1 best [{'T': 4, 'R': 7, 'A': 6, 'P': 7, 'W': 25, 'C': 9}, {'T': 4, 'R': 7, 'A': 6, 'P': 7, 'W': 25, 'C': 10}, {'T': 4, 'R': 7, 'A': 6, 'P': 8, 'W': 25, 'C': 7}] 27 within 10%: {'T': (4, 5), 'R': (4, 7), 'A': (6, 7), 'P': (1, 8), 'W': (22, 25), 'C': (1, 15)}
+weight 2 best [{'T': 5, 'R': 4, 'A': 6, 'P': 3, 'W': 22, 'C': 1}, {'T': 5, 'R': 4, 'A': 6, 'P': 3, 'W': 22, 'C': 3}, {'T': 5, 'R': 4, 'A': 6, 'P': 3, 'W': 22, 'C': 4}] 35 within 10%: {'T': (4, 5), 'R': (3, 7), 'A': (6, 7), 'P': (1, 8), 'W': (21, 25), 'C': (1, 15)}
+weight 5 best [{'T': 5, 'R': 3, 'A': 6, 'P': 4, 'W': 22, 'C': 15}, {'T': 5, 'R': 3, 'A': 6, 'P': 4, 'W': 22, 'C': 14}, {'T': 5, 'R': 3, 'A': 6, 'P': 4, 'W': 22, 'C': 12}] 45 within 10%: {'T': (5, 5), 'R': (2, 6), 'A': (6, 7), 'P': (2, 7), 'W': (17, 22), 'C': (1, 15)}
+union {'T': (4, 5), 'R': (2, 7), 'A': (6, 7), 'P': (1, 8), 'W': (17, 25), 'C': (1, 15)}
+5,5,10,5,18,7 high 11 low 34 states right 86%
+8lxLBZa5k8Q whole events 18 first-to-full 207s {'T': 13, 'A': 2, 'R': 1, 'P': 1, 'W': 1} ambush at [61.5, 254.5] ::  61.5T 73A 78.5R 88.5P 93.5T 103T 117.5T|warm 132T 141.5T 178.5W|hot 185T 200T 210T 220T 229.5T 240T 254.5T 268.5A|full
+fT4f9vcB7x0 whole events 14 first-to-full 478s {'?': 5, 'R': 4, 'W': 2, 'T': 2, 'A': 1} ambush at [111.5, 373.0] ::  136.5? 143R 202W|warm 240.5T 247.5R 256? 270.5T 276R|hot 327? 383A* 394? 397? 411R 613W|full
+bnh6Z2CYi7E whole events 16 first-to-full 206s {'W': 1, 'T': 10, 'A': 1, 'R': 4} ambush at [76.5] ::  68W 76T 91A 97R 103R|warm 133.5T 156T 167.5T 196T 211T 215.5R*|hot 226.5T 240T 249T 267T 272.5R|full
+Yj27K_6pdcs whole events 17 first-to-full 122s {'W': 1, 'T': 11, '?': 1, 'R': 4} ambush at [] ::  68.5W|warm 80.5T 99.5T 107T 111.5? 121.5T 126.5T 131.5R 135.5R 149T 154T|hot 160T 166.5T 173T 178.5T 183.5R 188.5R|full
+lvgmZIY5mY4 whole events 12 first-to-full 222s {'T': 3, 'A': 2, 'W': 1, 'R': 4, '?': 2} ambush at [46.0, 235.0] ::  39T 50.5A 69W|warm 89R 116.5R 141? 193T|hot 212.5R 234T 239? 245A* 259.5R|full
+KKwH8SEK6i8 whole events 13 first-to-full 195s {'A': 1, '?': 1, 'R': 4, 'T': 4, 'P': 1, 'C': 1, 'W': 1} ambush at [83.5] ::  93.5A* 102? 110.5R 117.5T 124.5T|warm 130.5P 152T 178R 208.5R 233C|hot 246T 261.5R 288W|full
+SUMMARY hunts 6 events min/median/max 12 15.0 18 seconds 122.0 206.5 478.0 gap [ 6.5   11.    18.625] ambushes Counter({2: 3, 1: 2, 0: 1}) traps with no ambush in the 180 s before 17 of them ambushed at once 4
