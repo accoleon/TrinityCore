@@ -213,11 +213,6 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
         return false;
     }
 
-    // A start map can also be a zone other characters quest in: only one created there has the start to pass.
-    PlayerInfo const* const created = sObjectMgr->GetPlayerInfo(bot->GetRace(), bot->GetClass());
-    if (!created || std::ranges::find(start->Maps, created->createPosition.Loc.GetMapId()) == start->Maps.end())
-        return false;
-
     if (bot->IsBeingTeleported() || !bot->IsInWorld())
         return true;
 
