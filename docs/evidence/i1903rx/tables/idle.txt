@@ -1,0 +1,38 @@
+
++20: seconds out of combat a key (mean of 4) by place and cause
+place | +21 log | +24 log | ours | walk | hold: pull | hold: walk | hold: healers | hold: countdown | shelter | passage | gate use | link hop | patrol | corpse | host stall | other
+start | 17 | 14 | 11 | 8.5 |  | 1.0 |  |  |  |  |  | 0.5 |  |  |  | 1.0
+first gather | 8 | 11 | 20 | 15.5 | 0.5 |  |  |  |  |  | 1.8 |  |  |  |  | 2.0
+second gather | 14 | 7 | 10 | 9.8 | 0.8 |  |  |  |  |  |  |  |  |  |  | 
+third gather | 0 | 0 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+The Hoardmonger | 0 | 0 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+walk to the valley | 20 | 12 | 16 | 15.0 | 1.0 | 0.2 |  |  |  |  |  |  |  |  |  | 0.2
+valley | 14 | 11 | 14 | 8.8 | 3.2 |  |  |  |  |  |  |  |  |  | 1.0 | 0.5
+snow field | 13 | 0 | 3 | 1.8 |  |  |  |  |  |  |  |  |  |  | 1.0 | 0.5
+ridge | 0 | 0 | 30 | 11.2 |  |  | 2.2 |  | 4.0 |  |  |  |  | 6.2 | 3.8 | 2.8
+Sentinel of Winter | 0 | 0 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+walk to the stairs | 63 | 35 | 36 | 27.2 |  | 3.0 |  |  |  |  |  | 2.5 |  |  | 3.2 | 
+stairs and causeway | 0 | 8 | 46 | 32.5 |  | 2.2 | 3.0 |  |  | 0.8 |  |  |  |  | 4.8 | 2.5
+Loa Speaker Nanea | 23 | 12 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+Nalorakk | 0 | 0 | 26 | 13.0 |  | 1.8 |  |  |  |  |  |  |  | 3.8 | 3.2 | 4.8
+all | 172 | 110 | 213 | 143.2 | 5.5 | 8.2 | 5.2 | 0.0 | 4.0 | 0.8 | 1.8 | 3.0 | 0.0 | 10.0 | 17.0 | 14.2
+
++24: seconds out of combat a key (mean of 3) by place and cause
+place | +21 log | +24 log | ours | walk | hold: pull | hold: walk | hold: healers | hold: countdown | shelter | passage | gate use | link hop | patrol | corpse | host stall | other
+start | 17 | 14 | 11 | 8.7 |  | 1.0 |  |  |  |  |  | 0.3 |  |  |  | 1.0
+first gather | 8 | 11 | 16 | 11.7 |  |  |  |  |  |  | 1.0 |  |  |  |  | 3.0
+second gather | 14 | 7 | 17 | 11.3 |  | 1.7 | 0.7 |  |  |  | 2.0 |  |  |  |  | 1.7
+third gather | 0 | 0 | 6 | 1.3 |  | 0.7 |  |  |  |  |  |  |  |  | 1.3 | 2.7
+The Hoardmonger | 0 | 0 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+walk to the valley | 20 | 12 | 20 | 14.7 |  | 0.3 | 4.0 |  |  |  |  |  |  |  | 1.0 | 0.3
+valley | 14 | 11 | 22 | 8.3 | 0.3 | 2.3 |  |  |  |  |  |  |  | 6.0 | 1.7 | 3.3
+snow field | 13 | 0 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+ridge | 0 | 0 | 59 | 20.3 |  |  | 2.3 |  | 1.3 |  |  |  |  | 19.7 | 9.3 | 5.7
+Sentinel of Winter | 0 | 0 | 0 |  |  |  |  |  |  |  |  |  |  |  |  | 
+walk to the stairs | 63 | 35 | 35 | 17.3 |  | 3.0 |  |  |  |  |  | 2.3 |  |  | 11.7 | 0.7
+stairs and causeway | 0 | 8 | 78 | 46.0 |  | 3.7 | 3.7 |  |  | 1.7 |  |  |  | 5.7 | 8.7 | 8.7
+Loa Speaker Nanea | 23 | 12 | 6 | 4.3 |  | 1.3 |  |  |  |  |  |  |  |  |  | 
+Nalorakk | 0 | 0 | 29 | 17.7 |  | 3.0 |  |  |  |  |  |  |  | 6.3 | 1.0 | 0.7
+all | 172 | 110 | 298 | 161.7 | 0.3 | 17.0 | 10.7 | 0.0 | 1.3 | 1.7 | 3.0 | 2.7 | 0.0 | 37.7 | 34.7 | 27.7
+
+per key: aa walk 137, corpse 25, host stall 19, other 13, hold: healers 9, hold: walk 8, link hop 3, shelter 3, passage 3, hold: pull 2, gate use 1; ab walk 136, hold: pull 14, host stall 11, other 6, hold: walk 5, gate use 4, link hop 3; ac walk 180, other 27, host stall 17, corpse 15, hold: walk 10, hold: pull 6, shelter 5, link hop 4, gate use 2, hold: healers 1; ad walk 120, host stall 21, other 11, hold: healers 11, hold: walk 10, shelter 8, link hop 2; ba walk 126, other 28, host stall 26, corpse 18, hold: healers 12, hold: walk 8, link hop 4, gate use 3, passage 2; bb walk 165, host stall 43, other 37, hold: healers 19, corpse 17, hold: walk 12, gate use 4, shelter 4, link hop 2; bc walk 194, corpse 78, host stall 35, hold: walk 31, other 18, passage 3, gate use 2, link hop 2, hold: healers 1, hold: pull 1

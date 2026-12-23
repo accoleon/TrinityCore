@@ -677,3 +677,26 @@ TEST_CASE("Prep rules: every state in which the next pull is not asked about has
     CHECK(why([](AskView& v) { v.Pack = false; }) == "no_pack");
     CHECK(why([](AskView& v) { v.Cleared = true; }) == "pack_dead");
 }
+
+TEST_CASE("Prep rules: a rider leaves the fight with its mount", "[botprep]")
+{
+    std::set<int> const fight{ 1, 2 };
+    auto const riders = [](int guid) { return guid == 2 ? std::vector<int>{ 7 } : std::vector<int>{}; };
+    CHECK(WithRiders(fight, riders) == std::set<int>{ 1, 2, 7 });
+    CHECK(WithRiders(std::set<int>{ 1 }, riders) == std::set<int>{ 1 });
+    // The pack the puller leaves holds nothing back once the rider goes with the mount.
+    CHECK(LetGoWith(std::vector<int>{ 1, 2, 7 }, WithRiders(fight, riders)).empty());
+    CHECK(LetGoWith(std::vector<int>{ 1, 2, 7, 9 }, WithRiders(fight, riders)) == std::vector<int>{ 9 });
+}
+
+TEST_CASE("Prep rules: the puller goes on without the damage dealers that finish the fight it leaves", "[botprep]")
+{
+    CHECK(FinishesLeftover(true, true, true, false, 29.0f));
+    CHECK(FinishesLeftover(true, true, true, false, FINISHES_YD));
+    CHECK_FALSE(FinishesLeftover(true, true, true, false, FINISHES_YD + 1.0f));
+    // No fight is left, the healer, one that has nothing to finish, one with another creature on it.
+    CHECK_FALSE(FinishesLeftover(false, true, true, false, 14.0f));
+    CHECK_FALSE(FinishesLeftover(true, false, true, false, 14.0f));
+    CHECK_FALSE(FinishesLeftover(true, true, false, false, 14.0f));
+    CHECK_FALSE(FinishesLeftover(true, true, true, true, 14.0f));
+}

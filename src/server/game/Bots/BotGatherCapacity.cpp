@@ -1299,7 +1299,9 @@ bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* ta
     drawn.DrawSec = 0.0;
 
     std::set<ObjectGuid> guids(run.Pack.begin(), run.Pack.end());
-    guids.insert(run.Pull.Leftover.begin(), run.Pull.Leftover.end());
+    for (ObjectGuid const& guid : run.Pull.Leftover)
+        if (IsFightableHostile(tank, tank->GetMap()->GetCreature(guid)))
+            guids.insert(guid);
     if (Decision const& d = party.Open; d.Open)
     {
         guids.insert(d.Creatures.begin(), d.Creatures.end());
@@ -1533,7 +1535,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     std::vector<Creature*> beside;
     float besideHealth = 0.0f;
     for (ObjectGuid const& guid : run.Pull.Leftover)
-        if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive())
+        if (Creature* const creature = map->GetCreature(guid); creature && IsFightableHostile(tank, creature))
         {
             beside.push_back(creature);
             besideHealth += creature->GetHealthPct() / 100.0f;

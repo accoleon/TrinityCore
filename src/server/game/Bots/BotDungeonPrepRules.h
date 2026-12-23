@@ -337,6 +337,18 @@ namespace BotDungeonPrepRules
         return pack;
     }
 
+    /// The \a fight the puller leaves with the riders of its creatures (\a ridersOf): a rider nobody can strike dies with its mount, and
+    /// counted as a creature of its own it keeps the pack and the members' fight open until then.
+    template <class Fight, class RidersOf>
+    Fight WithRiders(Fight const& fight, RidersOf&& ridersOf)
+    {
+        Fight all = fight;
+        for (auto const& guid : fight)
+            for (auto const& rider : ridersOf(guid))
+                all.insert(rider);
+        return all;
+    }
+
     /// The creatures of \a pack that are no part of \a fight: as the puller leaves that fight for the next pull they are let go, and the
     /// commit of the pull they stand in takes them. Kept, they would hold the pack open and the puller would pick nothing.
     template <class Pack, class Fight>
@@ -584,6 +596,14 @@ namespace BotDungeonPrepRules
     constexpr bool PullsWithout(bool dealer, uint32 farMembers, bool needsLink, uint32 comesMs)
     {
         return dealer && farMembers == 1 && !needsLink && comesMs <= PULLS_WITHOUT_MS;
+    }
+    /// Whether a member behind is one the puller goes on without holding: a damage dealer (\a dealer) that fights (\a fights) only what is
+    /// left of the fight the puller walks away from (\a leaves; \a besides: it fights something else too), no farther than FINISHES_YD.
+    /// It kills what is left and follows; holding for it keeps the puller standing in the fight it left. The healer is waited for.
+    constexpr float FINISHES_YD = 40.0f;
+    constexpr bool FinishesLeftover(bool leaves, bool dealer, bool fights, bool besides, float yd)
+    {
+        return leaves && dealer && fights && !besides && yd <= FINISHES_YD;
     }
     /// A member farther than this from the anchor is far behind.
     inline constexpr float FAR_BEHIND_YD = 60.0f;

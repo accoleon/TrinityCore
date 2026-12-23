@@ -36,6 +36,7 @@
 #include "BotTankTools.h"
 #include "BotWayRules.h"
 #include "GameObject.h"
+#include "Vehicle.h"
 
 namespace
 {
@@ -775,6 +776,16 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
 
     for (Creature* const creature : fighting)
         run.Pull.Leftover.insert(creature->GetGUID());
+    run.Pull.Leftover = BotDungeonPrepRules::WithRiders(run.Pull.Leftover, [map](ObjectGuid const& guid)
+    {
+        std::vector<ObjectGuid> riders;
+        Creature const* const mount = map->GetCreature(guid);
+        if (Vehicle const* const kit = mount ? mount->GetVehicleKit() : nullptr)
+            for (auto const& [index, seat] : kit->Seats)
+                if (Creature const* const rider = map->GetCreature(seat.Passenger.Guid); rider && rider->IsAlive())
+                    riders.push_back(rider->GetGUID());
+        return riders;
+    });
     uint32 letGo = 0;
     if (answer.Pull)
     {

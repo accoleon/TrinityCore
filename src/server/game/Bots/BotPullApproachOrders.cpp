@@ -2681,9 +2681,17 @@ bool BotPullApproachOrders::LeavesFight(Player* tank)
 bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     // A pack carried to a boss closes at the boss, and a puller nothing attacks walks to its shelter by its own order.
-    Position spot;
+    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat())
+        return false;
+    // Outside the hazard's reach the creatures drawn are fought where the puller stands, while the next pack would lead it into the hazard.
+    Creature* const next = !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+        ? ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target) : nullptr;
+    bool const legLeft = next && next->IsAlive() && !BotDungeonMgr::FightsParty(next, tank->GetGroup());
+    bool const edge = BotShelterPlan::StandsBeforeReach(BotShelterOrders::Seeking(tank), BotPrepOrders::FightsBesidesLeftover(run, tank), legLeft,
+        legLeft && BotShelterOrders::LegEntersTooLate(tank, next, BotTankTools::GatherTag(tank).RangeYd, now));
+    Position spot = tank->GetPosition();
     bool inTime = true;
-    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat() || !BotShelterOrders::GatherSpot(tank, spot, inTime))
+    if (!edge && !BotShelterOrders::GatherSpot(tank, spot, inTime))
         return false;
     bool const stands = run.Pull.WalkCollapseMs != 0;
     float const spotYd = tank->GetExactDist2d(spot);
@@ -2691,7 +2699,7 @@ bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, 
     BotShelterPlan::GatherSeek const seek = BotShelterPlan::SeekInGather(stands, spotYd, standYd, inTime);
     if (seek == BotShelterPlan::GatherSeek::GoesOn)
         return false;
-    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", "shelter").UInt("chain", run.Chain.ChainId)
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", edge ? "hazard_edge" : "shelter").UInt("chain", run.Chain.ChainId)
         .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Bool("stands", stands).Real("shelter_yd", spotYd)
         .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
     if (seek == BotShelterPlan::GatherSeek::Ends)

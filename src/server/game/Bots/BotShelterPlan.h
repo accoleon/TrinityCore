@@ -257,6 +257,18 @@ namespace BotShelterPlan
     constexpr uint32 WALK_OUT_SPARE_MS = 1000;
     constexpr bool WalksOut(uint32 outMs, uint32 untilHazardMs) { return outMs + WALK_OUT_SPARE_MS <= untilHazardMs; }
 
+    /// Whether a way that starts outside the hazard's reach goes into it (\a turnInReach: where the tank turns back lies in it) too late to be
+    /// in a shelter \a neededMs later, before the hazard (\a untilHazardMs, 0 while it runs). Outside its reach the party waits the hazard
+    /// out unharmed; inside, with no shelter near the edge, it stands in all of it.
+    inline bool EntersTooLate(bool turnInReach, uint32 neededMs, uint32 calmMs, uint32 untilHazardMs)
+    {
+        return turnInReach && Leave(neededMs, calmMs, untilHazardMs).Hold;
+    }
+
+    /// Whether a gather is fought where its puller stands, outside the hazard's reach: creatures fight it (\a fights), the pack it walks to
+    /// is not drawn yet (\a legLeft), and the way there enters the reach too late (\a tooLate).
+    constexpr bool StandsBeforeReach(bool inReach, bool fights, bool legLeft, bool tooLate) { return !inReach && fights && legLeft && tooLate; }
+
     /// While the way to a pack would meet the hazard (`Leave`: wind_first), the tank walks on to a shelter nearer to the pack: it is
     /// there \a slackMs before the hazard and \a gainYd of the way is behind it.
     constexpr float WALK_ON_MIN_YD = 20.0f;

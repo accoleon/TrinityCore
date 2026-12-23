@@ -91,6 +91,10 @@ public:
         /// The hazard cycle (0: none) before which the tank walks out of the hazard's reach to its pack, and where it leaves it (`WalksOut`).
         uint32 OutCycle = 0;
         float OutX = 0.0f, OutY = 0.0f;
+        /// The last answer of `LegEntersTooLate`.
+        uint32 LegEvalMs = 0;
+        ObjectGuid LegTarget;
+        bool LegLate = false;
     };
 
     /// The lane's state on one instance, by the run's group. A party's entry is dropped with its run.
@@ -148,9 +152,13 @@ public:
     /// Where the tank `LeaveHolds` holds goes meanwhile: the shelter nearer to its pack. False when it stands where it is.
     static bool WalkOnSpot(Player* bot, float& x, float& y, float& z);
     /// Whether the hazard would meet the tank on its way to \a target and on to the shelter nearest it, from wherever it stands:
-    /// the pull brought to a fight waits for the next calm. False without a hazard cycle in the tank's area.
+    /// the pull brought to a fight waits for the next calm. False without a hazard cycle, and for a tank outside the hazard's reach whose
+    /// way does not enter it.
     /// \a stayMs: how long the tank stands at the target before the walk on. \a reachYd: how far before the target it turns back.
     static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0, float reachYd = 0.0f);
+    /// Whether \a tank, outside the hazard's reach, would enter it on the way to \a target too late to reach a shelter before the hazard
+    /// (`BotShelterPlan::EntersTooLate`). Asked again every EVAL_MS.
+    static bool LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now);
     /// The one of \a fighting whose death ends the hazard for good (`BotShelterState::ender`), and the time until the hazard comes again;
     /// null when none is.
     static Creature* EnderAmong(Player* tank, std::vector<Creature*> const& fighting, uint32& untilHazardMs);

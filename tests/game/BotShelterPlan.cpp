@@ -849,3 +849,24 @@ TEST_CASE("BotShelterPlan: a gather under the seek is brought to the shelter", "
     REQUIRE(GatherInTime(2500, 0));
     REQUIRE_FALSE(GatherInTime(8600, 0));
 }
+
+TEST_CASE("BotShelterPlan: a gather is fought before the hazard's reach while the way on enters it too late", "[bots][shelter]")
+{
+    uint32 const calm = 38800;
+    // The first pack inside lies a walk of 18 s to and on to a shelter away: the hazard is announced, runs, or comes too soon.
+    REQUIRE(EntersTooLate(true, 18000, calm, 4000));
+    REQUIRE(EntersTooLate(true, 18000, calm, 0));
+    REQUIRE(EntersTooLate(true, 18000, calm, 17000));
+    REQUIRE_FALSE(EntersTooLate(true, 18000, calm, calm));
+    // A pack drawn from outside the reach is no way into it.
+    REQUIRE_FALSE(EntersTooLate(false, 18000, calm, 4000));
+    // A way no calm can hold starts early in the calm.
+    REQUIRE_FALSE(EntersTooLate(true, 45000, calm, 30000));
+    REQUIRE(EntersTooLate(true, 45000, calm, 10000));
+
+    REQUIRE(StandsBeforeReach(false, true, true, true));
+    REQUIRE_FALSE(StandsBeforeReach(true, true, true, true));
+    REQUIRE_FALSE(StandsBeforeReach(false, false, true, true));
+    REQUIRE_FALSE(StandsBeforeReach(false, true, false, true));
+    REQUIRE_FALSE(StandsBeforeReach(false, true, true, false));
+}
