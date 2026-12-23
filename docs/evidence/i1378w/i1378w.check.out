@@ -1,0 +1,7 @@
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  3  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_40_world
+PASS  7  log  0 == 0  (248328|235701|235703|242259|516728|42172|38573|38644|998931
+check: 6 passed, 0 failed
