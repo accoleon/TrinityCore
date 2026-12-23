@@ -217,14 +217,20 @@ TEST_CASE("Way: a member shut off from its tank is stranded after a while, which
     using namespace BotWayRules;
     ShutClock clock;
     // Reborn at the entrance: the lane's pocket first, then the follow's walk round, both on one clock.
-    CHECK_FALSE(clock.Note(1000, 0.0f, 0.0f));
-    CHECK_FALSE(clock.Note(5000, 0.0f, 0.0f));
-    CHECK_FALSE(clock.Note(9500, 3.0f, 0.0f));
-    CHECK(clock.Note(1000 + ShutClock::STRANDED_MS, 3.0f, 0.0f));
+    constexpr uint32 START = 1000;
+    constexpr uint32 STEP = ShutClock::GAP_MS - 500;
+    uint32 now = START;
+    for (; now < START + ShutClock::STRANDED_MS; now += STEP)
+        CHECK_FALSE(clock.Note(now, now < START + 2 * STEP ? 0.0f : 3.0f, 0.0f));
+    CHECK(clock.Note(now, 3.0f, 0.0f));
+    CHECK(clock.SinceMs == START);
     // A way was found in between, or the member walked on: a new wait.
-    CHECK_FALSE(clock.Note(1000 + ShutClock::STRANDED_MS + ShutClock::GAP_MS + 1, 3.0f, 0.0f));
-    CHECK_FALSE(clock.Note(20000, 40.0f, 0.0f));
-    CHECK(clock.SinceMs == 20000);
+    now += ShutClock::GAP_MS + 1;
+    CHECK_FALSE(clock.Note(now, 3.0f, 0.0f));
+    CHECK(clock.SinceMs == now);
+    now += STEP;
+    CHECK_FALSE(clock.Note(now, 40.0f, 0.0f));
+    CHECK(clock.SinceMs == now);
     CHECK(ShutClock::STRANDED_MS <= HOLD_POCKET_MS);
 }
 
