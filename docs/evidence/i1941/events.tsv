@@ -1,0 +1,48 @@
+utc	bot	event	payload
+2026-12-23 06:38:41.956	Kaisb	Guide.quest.staged	{"quest":26209,"verb":"add","status":3}
+2026-12-23 06:38:41.987	Kaisa	Guide.quest.staged	{"quest":26209,"verb":"add","status":3}
+2026-12-23 06:38:41.991	Kaisb	Guide.quest.given_up	{"step":0,"quest":26209,"reason":"no step of the current route names it, so the slot is dead weight (the log held 1 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+2026-12-23 06:38:42.010	Kaisb	Guide.cursor.staged	{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":87,"step_order":66,"cleared_stop":false,"restage":false}
+2026-12-23 06:38:42.012	Kaisc	Guide.quest.staged	{"quest":26209,"verb":"add","status":3}
+2026-12-23 06:38:42.016	Kaisa	Guide.quest.given_up	{"step":0,"quest":26209,"reason":"no step of the current route names it, so the slot is dead weight (the log held 1 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+2026-12-23 06:38:42.017	Kaisa	Guide.cursor.staged	{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":87,"step_order":66,"cleared_stop":false,"restage":false}
+2026-12-23 06:38:42.018	Kaisc	Guide.cursor.staged	{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":87,"step_order":66,"cleared_stop":false,"restage":false}
+2026-12-23 06:38:42.078	Kaisc	Guide.interact.use	{"step":87,"entry":42386,"guid":"Creature-0-1-0-0-42386-0000000189","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":0,"total_to":1}
+2026-12-23 06:38:42.333	Kaisc	Guide.quest.objective	{"step":87,"quest":26209,"objective":265754,"objective_type":0,"object":42414,"from":0,"to":1,"required":1}
+2026-12-23 06:38:44.361	Kaisc	Guide.interact.use	{"step":87,"entry":42391,"guid":"Creature-0-1-0-0-42391-0000000191","quest":26209,"result":"paid","kind":"pay","name":"West Plains Drifter","copper":2,"total_from":1,"total_to":2}
+2026-12-23 06:38:44.612	Kaisc	Guide.quest.objective	{"step":87,"quest":26209,"objective":265755,"objective_type":0,"object":42415,"from":0,"to":1,"required":1}
+2026-12-23 06:38:45.627	Kaisc	Guide.interact.use	{"step":87,"entry":42386,"guid":"Creature-0-1-0-0-42386-0000000187","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":2,"total_to":3}
+2026-12-23 06:38:45.877	Kaisc	Guide.quest.objective	{"step":87,"quest":26209,"objective":265756,"objective_type":0,"object":42416,"from":0,"to":1,"required":1}
+2026-12-23 06:38:53.738	Kaisc	Guide.interact.use	{"step":87,"entry":42384,"guid":"Creature-0-1-0-0-42384-0000000188","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":3,"total_to":4}
+2026-12-23 06:38:53.989	Kaisc	Guide.quest.objective	{"step":87,"quest":26209,"objective":265757,"objective_type":0,"object":42417,"from":0,"to":1,"required":1}
+2026-12-23 06:38:53.989	Kaisc	Guide.quest.objectives_done	{"step":87,"quest":26209}
+2026-12-23 06:38:53.989	Kaisc	Guide.step.done	{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":87,"zygor_step":66,"ms":11912}
+2026-12-23 06:38:54.901	Kaisb	Guide.quest.accepted	{"step":86,"quest":26209,"quest_level":7,"from":"npc","entry":42308,"giver_guid":"Creature-0-1-0-0-42308-00000001E0"}
+2026-12-23 06:38:55.213	Kaisa	Guide.quest.accepted	{"step":86,"quest":26209,"quest_level":7,"from":"npc","entry":42308,"giver_guid":"Creature-0-1-0-0-42308-00000001E0"}
+2026-12-23 06:39:03.628	Kaisc	Guide.quest.reward_picked	{"step":90,"quest":26209,"item":58907,"choice":-1,"of":0,"package":2599,"why":"upgrade"}
+2026-12-23 06:39:03.628	Kaisc	Guide.quest.turned_in	{"step":90,"quest":26209,"quest_level":7,"to":"npc","entry":42308,"xp":1000,"reward_item":58907}
+2026-12-23 06:39:12.114	Kaisb	Guide.interact.use	{"step":87,"entry":42386,"guid":"Creature-0-1-0-0-42386-000000018F","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":0,"total_to":1}
+2026-12-23 06:39:12.364	Kaisb	Guide.quest.objective	{"step":87,"quest":26209,"objective":265754,"objective_type":0,"object":42414,"from":0,"to":1,"required":1}
+2026-12-23 06:39:13.889	Kaisb	Guide.interact.use	{"step":87,"entry":42386,"guid":"Creature-0-1-0-0-42386-000000018B","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":1,"total_to":2}
+2026-12-23 06:39:14.140	Kaisb	Guide.quest.objective	{"step":87,"quest":26209,"objective":265755,"objective_type":0,"object":42415,"from":0,"to":1,"required":1}
+2026-12-23 06:39:16.209	Kaisa	Guide.interact.use	{"step":87,"entry":42391,"guid":"Creature-0-1-0-0-42391-000000018D","quest":26209,"result":"paid","kind":"pay","name":"West Plains Drifter","copper":2,"total_from":0,"total_to":1}
+2026-12-23 06:39:16.460	Kaisa	Guide.quest.objective	{"step":87,"quest":26209,"objective":265754,"objective_type":0,"object":42414,"from":0,"to":1,"required":1}
+2026-12-23 06:39:18.231	Kaisa	Guide.interact.use	{"step":87,"entry":42386,"guid":"Creature-0-1-0-0-42386-000000018C","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":1,"total_to":2}
+2026-12-23 06:39:18.480	Kaisa	Guide.quest.objective	{"step":87,"quest":26209,"objective":265755,"objective_type":0,"object":42415,"from":0,"to":1,"required":1}
+2026-12-23 06:39:19.744	Kaisa	Guide.interact.use	{"step":87,"entry":42383,"guid":"Creature-0-1-0-0-42383-0000000186","quest":26209,"result":"paid","kind":"pay","name":"Transient","copper":2,"total_from":2,"total_to":3}
+2026-12-23 06:39:19.996	Kaisa	Guide.quest.objective	{"step":87,"quest":26209,"objective":265756,"objective_type":0,"object":42416,"from":0,"to":1,"required":1}
+2026-12-23 06:39:30.032	Kaisb	Guide.interact.use	{"step":88,"entry":42383,"guid":"Creature-0-1-0-0-42383-0000000999","quest":26209,"result":"paid","kind":"pay","name":"Transient","copper":2,"total_from":2,"total_to":3}
+2026-12-23 06:39:30.284	Kaisb	Guide.quest.objective	{"step":88,"quest":26209,"objective":265756,"objective_type":0,"object":42416,"from":0,"to":1,"required":1}
+2026-12-23 06:39:31.088	Kaisa	Guide.interact.use	{"step":88,"entry":42386,"guid":"Creature-0-1-0-0-42386-000000099A","quest":26209,"result":"not_credited","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":3,"total_to":3}
+2026-12-23 06:39:33.058	Kaisb	Guide.interact.use	{"step":88,"entry":42386,"guid":"Creature-0-1-0-0-42386-000000099B","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":3,"total_to":4}
+2026-12-23 06:39:33.308	Kaisb	Guide.quest.objective	{"step":88,"quest":26209,"objective":265757,"objective_type":0,"object":42417,"from":0,"to":1,"required":1}
+2026-12-23 06:39:33.308	Kaisb	Guide.quest.objectives_done	{"step":88,"quest":26209}
+2026-12-23 06:39:33.309	Kaisb	Guide.step.done	{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":88,"zygor_step":66,"ms":10842}
+2026-12-23 06:39:45.428	Kaisb	Guide.quest.reward_picked	{"step":90,"quest":26209,"item":58907,"choice":-1,"of":0,"package":2599,"why":"upgrade"}
+2026-12-23 06:39:45.428	Kaisb	Guide.quest.turned_in	{"step":90,"quest":26209,"quest_level":7,"to":"npc","entry":42308,"xp":1000,"reward_item":58907}
+2026-12-23 06:39:55.776	Kaisa	Guide.interact.use	{"step":88,"entry":42384,"guid":"Creature-0-1-0-0-42384-000000099C","quest":26209,"result":"paid","kind":"pay","name":"Homeless Stormwind Citizen","copper":2,"total_from":3,"total_to":4}
+2026-12-23 06:39:56.027	Kaisa	Guide.quest.objective	{"step":88,"quest":26209,"objective":265757,"objective_type":0,"object":42417,"from":0,"to":1,"required":1}
+2026-12-23 06:39:56.027	Kaisa	Guide.quest.objectives_done	{"step":88,"quest":26209}
+2026-12-23 06:39:56.027	Kaisa	Guide.step.done	{"guide":"RestedXP Midnight\\ac) Elwynn Forest 1 2","step":88,"zygor_step":66,"ms":33520}
+2026-12-23 06:40:05.858	Kaisa	Guide.quest.reward_picked	{"step":90,"quest":26209,"item":58907,"choice":-1,"of":0,"package":2599,"why":"upgrade"}
+2026-12-23 06:40:05.859	Kaisa	Guide.quest.turned_in	{"step":90,"quest":26209,"quest_level":7,"to":"npc","entry":42308,"xp":1000,"reward_item":58907}
