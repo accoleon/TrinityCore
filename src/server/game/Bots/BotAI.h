@@ -657,8 +657,9 @@ private:
     /// The target of a member whose place a mechanic holds (a soak circle, a stack), as `BotAssistRules::HeldSpotPick` has it: the
     /// assist, and the walk to a target, wait.
     /// \a reachOnly: only an enemy in its reach is taken, with none in reach nothing changes (a walk that goes on whatever it strikes).
+    /// \a passOver: an enemy that is not taken.
     /// @return whether it strikes one now (never for the tank, which keeps the enemy it holds).
-    bool StrikeFromHeldSpot(Player* anchor, bool reachOnly = false);
+    bool StrikeFromHeldSpot(Player* anchor, bool reachOnly = false, Unit const* passOver = nullptr);
     /// Puts \a target, which the member cannot strike now (\a why), out of its picks for `BotAssistRules::SET_ASIDE_MS` and takes another
     /// enemy of the party's fight in its reach. False, and nothing changes, for the tank, at a boss and with no such enemy.
     bool SetAsideTarget(Unit* target, char const* why);

@@ -621,6 +621,14 @@ TEST_CASE("Shelter plan: a melee member strikes from inside the shelter", "[bots
     std::optional<Point> const beside = StrikeSpot(patch, { Ground(0.0f, -8.0f, 3.0f) }, spot, { 7.0f, 0.0f }, Reach);
     REQUIRE(beside.has_value());
     REQUIRE(Clear({ Ground(0.0f, -8.0f, 3.0f) }, *beside, SPOT_CLEARANCE_YD));
+
+    // One over both straight ways to the target: a place beside them that reaches.
+    std::vector<BotHazard::EscapeShape> const between{ Ground(3.0f, -2.5f, 1.0f) };
+    std::optional<Point> const round = StrikeSpot(patch, between, spot, { 6.0f, 0.0f }, Reach);
+    REQUIRE(round.has_value());
+    REQUIRE(Clear(between, *round, SPOT_CLEARANCE_YD));
+    REQUIRE(InEllipse(patch, round->first, round->second, MEMBER_RIM_YD));
+    REQUIRE(Yd(*round, { 6.0f, 0.0f }) <= Reach - STRIKE_SPARE_YD);
 }
 
 TEST_CASE("BotShelterPlan: the tank walks on to a shelter nearer to its pack while the hazard would meet the whole way", "[bots][shelter]")

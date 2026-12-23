@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cmath>
 #include <set>
+#include <tuple>
 
 namespace BotTargetPlan
 {
@@ -588,7 +589,7 @@ namespace BotTargetPlan
                     guards.push_back(&enemy);
             std::sort(guards.begin(), guards.end(), [](Enemy const* a, Enemy const* b) { return a->SpawnOrder < b->SpawnOrder; });
             // The casters that stand off from the tank: a first kicker each, then the second ones. A kicker on its caster keeps it, else the one
-            // whose interrupt is the shortest walk away goes, one that strikes a kill-first creature only when no other can.
+            // whose way costs the stack the least area damage goes, one that strikes a kill-first creature only when no other can.
             std::size_t const maxAway = BotCasterEscort::MaxAway(free.size(), party.Summoner);
             std::size_t escorting = 0;
             for (uint8 round = 0; round < BotCasterEscort::MAX_ESCORTS; ++round)
@@ -599,6 +600,7 @@ namespace BotTargetPlan
                     Dealer const* best = nullptr;
                     int bestTier = 0;
                     float bestYd = 0.0f;
+                    double bestLost = 0.0;
                     for (Dealer const* dealer : free)
                     {
                         Reach const* const reach = ReachOf(*dealer, caster->Guid);
@@ -608,12 +610,19 @@ namespace BotTargetPlan
                         int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : !shared.count(dealer->Bot) ? 1 : 2;
                         if (!BotCasterEscort::InterruptServes(tier == 0, dealer->KickLeftMs, uint32(reach->WalkToKickYd() / config.RunYdPerSec * 1000.0f)))
                             continue;
-                        if (!best || tier < bestTier || (tier == bestTier && (reach->WalkToKickYd() < bestYd
-                            || (reach->WalkToKickYd() == bestYd && dealer->Bot < best->Bot))))
+                        double const awaySec = BotCasterEscort::AwaySec(dealer->Ranged, reach->WalkToKickYd(), config.RunYdPerSec);
+                        double const lost = BotCasterEscort::Lost(rateOf(*dealer), awaySec,
+                            dealer->FocusEnemies > 0.0f ? dealer->FocusEnemies : config.FocusEnemies, party.Fighting);
+                        if (tier != 0 && party.FightingHealth && party.Fighting > 1 && !BotCasterEscort::Pays(BotCasterEscort::Brings(double(caster->Health),
+                                double(party.FightingHealth - std::min(party.FightingHealth, caster->Health)), party.Fighting - 1, killRate, awaySec),
+                            lost, caster->GuardCaster))
+                            continue;
+                        if (!best || std::make_tuple(tier, lost, reach->WalkToKickYd(), dealer->Bot) < std::make_tuple(bestTier, bestLost, bestYd, best->Bot))
                         {
                             best = dealer;
                             bestTier = tier;
                             bestYd = reach->WalkToKickYd();
+                            bestLost = lost;
                         }
                     }
                     if (!best)
@@ -628,6 +637,16 @@ namespace BotTargetPlan
                 if (guarding >= maxGuards)
                     break;
                 if (caster->Escorts)
+                    continue;
+                // Away from the most of the pack a guard strikes little but its caster: one that walks to the tank is met there, and a ranged
+                // dealer interrupts one that stands from its own place.
+                if (caster->Handler.IsEmpty() && float(caster->Cleave) + config.GuardOffPackShare * float(party.Fighting) < float(party.MostCleave)
+                    && !lane.HasOpen(caster->Guid, TargetRole::Guard) && (caster->Comes || std::any_of(free.begin(), free.end(), [&](Dealer const* dealer)
+                    {
+                        Reach const* const reach = dealer->Ranged && dealer->Kicks && dealer->KickLeftMs <= BotCasterEscort::ARRIVE_READY_MS
+                            ? ReachOf(*dealer, caster->Guid) : nullptr;
+                        return reach && reach->WalkToKickYd() <= 0.0f;
+                    })))
                     continue;
                 Dealer const* best = nullptr;
                 int bestTier = 0;

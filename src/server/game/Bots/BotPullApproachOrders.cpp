@@ -2057,6 +2057,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.ContactMs = 0;
         run.Chain.ContactHeldMs = 0;
         run.Chain.FollowSet = false;
+        // The place the last fight was led to off a patrol's walk: the puller leaves it, and the members go with the new trail.
+        run.Chain.PatrolSpotMs = 0;
         Position const stop = GatherStop(tank, run);
         run.Chain.ChainStopX = stop.GetPositionX();
         run.Chain.ChainStopY = stop.GetPositionY();

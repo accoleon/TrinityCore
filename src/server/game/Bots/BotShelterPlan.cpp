@@ -232,6 +232,10 @@ namespace BotShelterPlan
                     return at;
             }
         }
+        // A hazard lies on both straight ways: the nearest other place inside that reaches it.
+        for (Point const& at : SpotsIn(e, shapes, spot))
+            if (Dist(at, target) <= withinYd && InEllipse(e, at.first, at.second, MEMBER_RIM_YD))
+                return at;
         return std::nullopt;
     }
 

@@ -32,6 +32,7 @@
 #include "InstanceScript.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellHistory.h"
@@ -510,7 +511,7 @@ void BotPullChainOrders::TrailStep(Player* bot, Run& run, uint32 now)
         return;
     run.Chain.ChainWaitMs = now ? now : 1;
     auto const clear = [&](Position const& point) { return PointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ()); };
-    if (Rules::WaitInReach(bot->GetExactDist2d(run.Chain.ChainWait)) && clear(run.Chain.ChainWait))
+    if (Rules::KeepsWait(bot->GetExactDist2d(run.Chain.ChainWait), bot->isMoving()) && clear(run.Chain.ChainWait))
         return;
     uint32 const chosen = Rules::NewestClear(uint32(trail.size()), run.Chain.ChainWaitIdx + 1, Rules::TRAIL_BACK_YD,
         [&](uint32 i) { return bot->GetExactDist2d(trail[i]); }, [&](uint32 i) { return clear(trail[i]); });
@@ -913,7 +914,10 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             uint32 const along = noWay ? std::min(newest - 1, Rules::NextTrailPoint(newest, newest - 1, 0.0f, 0.0f,
                 [&](uint32 i) { return bot->GetExactDist(trail[i]); })) : next;
             Position const& step = ownWay ? own->second.Step : along < newest ? trail[along] : wait;
-            if ((active != POINT_MOTION_TYPE || !bot->isMoving()) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
+            bool const walking = active == POINT_MOTION_TYPE && bot->isMoving();
+            float const leftYd = walking && !bot->movespline->Finalized()
+                ? bot->GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y) : 0.0f;
+            if (Rules::BeginsStep(walking, leftYd, bot->GetExactDist2d(step)) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
             {
                 // The escape from a pool on the straight line would take the member back, and the walk would lead it in again.
                 float x = step.GetPositionX(), y = step.GetPositionY(), z = step.GetPositionZ();

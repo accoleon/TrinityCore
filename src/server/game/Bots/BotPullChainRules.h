@@ -61,6 +61,8 @@ namespace BotPullChainRules
     /// The members keep their wait point while the tank stands within this of it and the point stays clear: they stand
     /// (a healer casts) while the tank draws nearby, and walk up the trail only when it leaves their reach.
     constexpr float WAIT_KEEP_YD = 24.0f;
+    /// While the puller walks on they leave it at this distance: it is as fast as they are, and what they stand longer they stay behind it.
+    constexpr float WAIT_WALK_YD = TRAIL_BACK_YD + TRAIL_STEP_YD;
     /// A creature fighting the party within this of the wait point is in the members' fight: the melee members walk to it
     /// and fight it while the tank draws the next legs (the tank fights within `WAIT_KEEP_YD` of the point).
     constexpr float FIGHT_YD = 26.0f;
@@ -133,6 +135,7 @@ namespace BotPullChainRules
     constexpr bool PicksWait(uint32 waitMs, uint32 sinceMs) { return !waitMs || sinceMs >= WAIT_PICK_MS; }
     /// The tank is near enough to the wait point for the members to keep it, if it stands clear.
     constexpr bool WaitInReach(float tankYd) { return tankYd <= WAIT_KEEP_YD; }
+    constexpr bool KeepsWait(float tankYd, bool tankWalks) { return tankWalks ? tankYd <= WAIT_WALK_YD : WaitInReach(tankYd); }
 
     /// The newest of the trail's points from \a first on that lies at least \a backYd from the tank and stands clear;
     /// \a count when none does. \a clear is asked only of points far enough back.
@@ -187,6 +190,14 @@ namespace BotPullChainRules
         while (k < last && yardsOf(k) < WALK_STEP_YD)
             ++k;
         return k == last && yardsOf(k) < WALK_STEP_YD ? count : k;
+    }
+
+    /// Whether the member's next step begins now: it does not walk (\a walking), or the step under way ends in \a leftYd and the next one,
+    /// \a nextYd from it, goes on beyond. A step begun only once the last one ended stops the member at every trail point.
+    constexpr float STEP_JOIN_YD = 4.0f;
+    constexpr bool BeginsStep(bool walking, float leftYd, float nextYd)
+    {
+        return !walking || (leftYd <= STEP_JOIN_YD && nextYd > leftYd + TRAIL_STEP_YD);
     }
 
     /// Whether the tank's trail leads the member nearer the stand than it is: a point ahead of the one it stands at lies nearer the stand.

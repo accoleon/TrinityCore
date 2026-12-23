@@ -160,6 +160,16 @@ TEST_CASE("BotPullChainRules: the wait point is kept near the tank and looked at
     REQUIRE(PicksWait(1, 500));
     REQUIRE(WaitInReach(24.0f));
     REQUIRE_FALSE(WaitInReach(24.5f));
+    // A puller that walks on is followed sooner than one that stands and draws.
+    REQUIRE(KeepsWait(24.0f, false));
+    REQUIRE(KeepsWait(15.0f, true));
+    REQUIRE_FALSE(KeepsWait(16.0f, true));
+    REQUIRE(WAIT_WALK_YD >= TRAIL_BACK_YD);
+    // The next step begins before the last one ends, never one that goes no farther.
+    REQUIRE(BeginsStep(false, 0.0f, 1.0f));
+    REQUIRE_FALSE(BeginsStep(true, 6.0f, 14.0f));
+    REQUIRE(BeginsStep(true, 3.5f, 9.0f));
+    REQUIRE_FALSE(BeginsStep(true, 3.5f, 3.5f));
 }
 
 TEST_CASE("BotPullChainRules: the wait point is the newest trail point far enough back that stands clear", "[bots][pullchain]")

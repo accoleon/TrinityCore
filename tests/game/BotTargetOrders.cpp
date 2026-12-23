@@ -871,6 +871,83 @@ TEST_CASE("Target planner: the escort is the one whose interrupt is the shortest
     REQUIRE(f.OpenOf(Guid(3))->Target == Tender);
 }
 
+TEST_CASE("Target planner: the escort is the dealer whose way costs the stack the least, none late in the fight", "[bottarget]")
+{
+    ObjectGuid const Tender = Guid(820);
+    std::vector<Dealer> dealers;
+    for (uint64 low : { 1, 2, 3 })
+    {
+        dealers.push_back(MakeDealer(low, low == 3, 100.0f, { Tender }, 30.0f));
+        dealers.back().Kicks = true;
+        dealers.back().Reaches[0].KickWalkYd = low == 3 ? 18.0f : 14.0f;
+    }
+    auto const fight = [&](uint64 fightingHealth, uint32 now)
+    {
+        Enemy caster = MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 4000);
+        caster.Escorts = 1;
+        Snapshot snapshot = Fight({ caster }, dealers, now);
+        snapshot.Parties[0].Encounter = 0;
+        snapshot.Parties[0].Trash = true;
+        snapshot.Parties[0].HasPriority = true;
+        snapshot.Parties[0].Fighting = 10;
+        snapshot.Parties[0].FightingHealth = fightingHealth;
+        return snapshot;
+    };
+    // The ranged one walks farther and strikes the stack again from there.
+    Fixture f;
+    REQUIRE(CountOn(f.PlanAndCommit(fight(31000, Now)), Tender, BotOrder::TargetRole::Escort) == 1);
+    REQUIRE(f.OpenOf(Guid(3))->Target == Tender);
+    // One on its way keeps the order when the stack is nearly dead.
+    REQUIRE(CountOn(f.PlanAndCommit(fight(5000, Now + 1000)), Tender, BotOrder::TargetRole::Escort) == 1);
+
+    // Its interrupt away, the melee dealer that deals less goes.
+    dealers[2].KickLeftMs = 14000;
+    dealers[0].RatePerSec = 150.0f;
+    Fixture g;
+    REQUIRE(CountOn(g.PlanAndCommit(fight(31000, Now)), Tender, BotOrder::TargetRole::Escort) == 1);
+    REQUIRE(g.OpenOf(Guid(2))->Target == Tender);
+    // Nobody leaves a stack that is nearly dead for it.
+    Fixture h;
+    REQUIRE(CountOn(h.PlanAndCommit(fight(6000, Now)), Tender, BotOrder::TargetRole::Escort) == 0);
+}
+
+TEST_CASE("Target planner: a guard off the most of the pack stays while a ranged interrupt reaches the caster", "[bottarget]")
+{
+    ObjectGuid const Tender = Guid(820);
+    std::vector<Dealer> dealers;
+    for (uint64 low : { 1, 2, 3 })
+    {
+        dealers.push_back(MakeDealer(low, low == 3, 100.0f, { Tender }, 20.0f));
+        dealers.back().Kicks = true;
+        dealers.back().Reaches[0].KickWalkYd = low == 3 ? 0.0f : 15.0f;
+    }
+    auto const guards = [&](uint32 cleave, uint32 most, bool comes = false)
+    {
+        Enemy caster = MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000);
+        caster.Cleave = cleave;
+        caster.Comes = comes;
+        Snapshot snapshot = Fight({ caster }, dealers, Now);
+        snapshot.Parties[0].Encounter = 0;
+        snapshot.Parties[0].Trash = true;
+        snapshot.Parties[0].HasPriority = true;
+        snapshot.Parties[0].Fighting = 10;
+        snapshot.Parties[0].MostCleave = most;
+        Fixture f;
+        return CountOn(f.PlanAndCommit(snapshot), Tender, BotOrder::TargetRole::Guard);
+    };
+    REQUIRE(guards(2, 9) == 0);
+    REQUIRE(guards(7, 9) == 1);
+    // Its interrupt spent, or out of its reach: a melee dealer goes.
+    dealers[2].KickLeftMs = 9000;
+    REQUIRE(guards(2, 9) == 1);
+    dealers[2].KickLeftMs = 0;
+    dealers[2].Reaches[0].KickWalkYd = 5.0f;
+    REQUIRE(guards(2, 9) == 1);
+    // One on its way to the tank is met there, unless it walks with the pack.
+    REQUIRE(guards(2, 9, true) == 0);
+    REQUIRE(guards(8, 9, true) == 1);
+}
+
 TEST_CASE("Target planner: a caster that stands off from the tank gets kickers in turns, one dealer stays", "[bottarget]")
 {
     ObjectGuid const Tender = Guid(820);

@@ -1028,6 +1028,14 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         party.Trash = !policy && !carryBoss;
         party.HasPriority = priorityEnemy != nullptr;
         party.Summoner = priorityEnemy && BotPullApproachOrders::SummonsKillFirst(priorityEnemy);
+        std::vector<Creature const*> fought;
+        auto const cleaveOf = [&](Creature const* target)
+        {
+            return uint32(std::count_if(fought.begin(), fought.end(), [&](Creature const* other)
+            {
+                return target->GetExactDist2d(other) <= BotPriorityEnemy::CLEAVE_YARDS;
+            }));
+        };
         if (party.Trash)
         {
             std::set<ObjectGuid> fighting;
@@ -1036,6 +1044,14 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (Creature const* const other = reference->GetOther(member)->ToCreature(); other && other->IsAlive() && BotDungeonMgr::AnswersFight(other))
                         fighting.insert(guid);
             party.Fighting = uint32(fighting.size());
+            for (ObjectGuid const& guid : fighting)
+                if (Creature const* const creature = map->GetCreature(guid))
+                {
+                    party.FightingHealth += creature->GetHealth();
+                    fought.push_back(creature);
+                }
+            for (Creature const* const creature : fought)
+                party.MostCleave = std::max(party.MostCleave, cleaveOf(creature));
         }
         std::vector<Unit*> units;
         auto const addEnemy = [&](Creature* creature, BotTargetPlan::UnitKind kind, int32 rank)
@@ -1179,6 +1195,14 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             for (Creature* const caster : guards)
             {
                 addEnemy(caster, BotTargetPlan::UnitKind::Guard, 0);
+                for (BotTargetPlan::Enemy& enemy : party.Enemies)
+                    if (enemy.Guid == caster->GetGUID() && enemy.Kind == BotTargetPlan::UnitKind::Guard)
+                    {
+                        enemy.Cleave = cleaveOf(caster);
+                        enemy.Comes = caster->isMoving() && caster->GetVictim() && caster->GetVictim()->ToPlayer()
+                            && sBotLfgMgr->IsPartyTank(caster->GetVictim()->ToPlayer());
+                        enemy.GuardCaster = !BotRotationMgr::GuardCasts(caster).empty();
+                    }
                 if (auto const straggler = stragglers.find(caster); straggler != stragglers.end())
                     for (BotTargetPlan::Enemy& enemy : party.Enemies)
                         if (enemy.Guid == caster->GetGUID())
@@ -1520,9 +1544,12 @@ bool BotAI::UpdateCasterEscort()
         reach = kick->GetMaxRange(false, me);
     bool const melee = reach <= 8.0f || ResolveCombatPosture(me) == CombatPosture::Melee;
     float const standYd = melee ? me->GetMeleeRange(caster) - 1.0f : me->GetCombatReach() + caster->GetCombatReach() + reach - 3.0f;
-    // On the way to it the member strikes what it passes; from CLOSE_YD of its place on the caster is its victim.
+    // On the way to it the member strikes what it passes; from CLOSE_YD of its place on the caster is a melee one's victim. A ranged one
+    // strikes the stack on from there.
     bool const close = me->GetExactDist2d(caster) <= standYd + BotCasterEscort::CLOSE_YD;
-    bool const passing = !close && StrikeFromHeldSpot(nullptr, true) && _assistTarget != caster->GetGUID();
+    bool const strikesStack = BotCasterEscort::StrikesStack(melee, caster->IsNonMeleeSpellCast(false), !cooldownLeftMs,
+        sBotRotationMgr->AssignedKickCaster(me) == caster);
+    bool const passing = (!close || strikesStack) && StrikeFromHeldSpot(nullptr, true, strikesStack ? caster : nullptr) && _assistTarget != caster->GetGUID();
     if (!passing && _assistTarget != caster->GetGUID())
     {
         StopPartyAssist("it brings a caster into the stack");
@@ -1539,7 +1566,7 @@ bool BotAI::UpdateCasterEscort()
     // The caster is its victim before it strikes: the interrupt's rule reads the victim. It strikes once the tank has.
     bool const strike = sBotDungeonMgr->OpenAllowed(me, caster, "escort")
         && !AssistHoldsForThreat(caster, nullptr);
-    if (close)
+    if (close && !passing)
     {
         me->Attack(caster, strike && melee && !StealthHoldsMelee(me, caster));
         if (!me->IsInCombatWith(caster))
@@ -1590,6 +1617,7 @@ bool BotAI::UpdateCasterEscort()
         motion->MoveIdle();
         me->StopMoving();
     }
-    FaceForAction(me, caster);
+    if (!passing)
+        FaceForAction(me, caster);
     return true;
 }

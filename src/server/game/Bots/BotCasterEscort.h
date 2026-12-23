@@ -88,6 +88,41 @@ namespace BotCasterEscort
         return std::min<std::size_t>(summoner ? 1 : MAX_ESCORTS, dealers > 1 ? dealers - 1 : dealers);
     }
 
+    /// The seconds a member's area damage misses the stack while it brings a caster in, \a walkYd from where its interrupt reaches that caster:
+    /// a melee one strikes it there for `STRIKE_SEC` and walks back, a ranged one strikes the stack again from the end of its walk.
+    inline constexpr double STRIKE_SEC = 2.0;
+    inline double AwaySec(bool ranged, float walkYd, float runYdPerSec)
+    {
+        double const walkSec = double(walkYd) / double(std::max(1.0f, runYdPerSec));
+        return ranged ? walkSec : 2.0 * walkSec + STRIKE_SEC;
+    }
+
+    /// The damage the stack loses while a member is away \a awaySec: all of its \a perSec but what its single target takes, \a focusEnemies
+    /// enemies' worth of \a fighting.
+    inline double Lost(double perSec, double awaySec, float focusEnemies, uint32 fighting)
+    {
+        return perSec * awaySec * (1.0 - std::min(1.0, double(focusEnemies) / double(std::max(fighting, 1u))));
+    }
+
+    /// The area damage a caster with \a health takes once it stands in the stack: what the \a others creatures there lose from now on, one
+    /// of them \a othersHealth / \a others, without what they lose in the \a comesSec until then. \a partyPerSec: the damage of the party.
+    inline double Brings(double health, double othersHealth, uint32 others, double partyPerSec, double comesSec)
+    {
+        double const each = othersHealth / double(std::max(others, 1u));
+        return std::clamp(each - partyPerSec / double(others + 1) * comesSec, 0.0, std::max(0.0, health));
+    }
+
+    /// Whether the caster is worth the member's way: the casts of one that heals or crowd-controls count as much again.
+    inline constexpr double HEALS_WORTH = 2.0;
+    inline bool Pays(double brings, double lost, bool heals) { return lost <= brings * (heals ? HEALS_WORTH : 1.0); }
+
+    /// Whether a ranged escort keeps its strikes on the stack: it turns to its caster only to interrupt a cast (\a casting) with its own
+    /// interrupt (\a ready) that no kick order gives it (\a ordered), since that one is pressed whatever it strikes.
+    inline constexpr bool StrikesStack(bool melee, bool casting, bool ready, bool ordered)
+    {
+        return !melee && (ordered || !casting || !ready);
+    }
+
     struct Disk
     {
         float X = 0.0f, Y = 0.0f, Radius = 0.0f;

@@ -263,8 +263,8 @@ namespace BotShelterPlan
     TC_GAME_API Point MemberSpot(BotShelterEllipse const& e, Point centre, uint32 slot);
     /// Where a melee member with its place at \a spot strikes a target at \a target from inside shelter \a e: \a spot when it
     /// reaches from there, else the first point toward the target, from the spot or from the shelter's centre, that lies inside
-    /// the rim, out of every one of \a shapes and within \a reachYd (centre to centre). None: no such point, the target stands too
-    /// far outside.
+    /// the rim, out of every one of \a shapes and within \a reachYd (centre to centre), else the nearest other place inside (`SpotsIn`) that
+    /// is all of that. None: no such point, the target stands too far outside.
     TC_GAME_API std::optional<Point> StrikeSpot(BotShelterEllipse const& e, std::vector<BotHazard::EscapeShape> const& shapes, Point spot,
         Point target, float reachYd);
     /// The hazard-free spots of shelter \a e, nearest \a prefer first (\a prefer itself when it is one).

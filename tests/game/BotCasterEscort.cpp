@@ -100,3 +100,39 @@ TEST_CASE("Caster escort: the walk of an interrupt ends where its range begins",
     CHECK(KickWalkYd(40.0f, 30.0f) == 13.0f);
     CHECK(KickWalkYd(-2.0f, 0.0f) == 0.0f);
 }
+
+TEST_CASE("Caster escort: a ranged member strikes the stack while it is out, a melee one does not", "[botescort]")
+{
+    using namespace BotCasterEscort;
+    REQUIRE(AwaySec(true, 0.0f, 7.0f) == 0.0);
+    REQUIRE(AwaySec(true, 14.0f, 7.0f) == 2.0);
+    REQUIRE(AwaySec(false, 14.0f, 7.0f) == 4.0 + STRIKE_SEC);
+    // Ten creatures: all but the 1.4 a single target is worth is lost; one creature: nothing.
+    REQUIRE(Lost(100.0, 6.0, 1.4f, 10) > 515.0);
+    REQUIRE(Lost(100.0, 6.0, 1.4f, 10) < 517.0);
+    REQUIRE(Lost(100.0, 6.0, 1.4f, 1) == 0.0);
+
+    // It turns to its caster only for an interrupt nobody ordered.
+    REQUIRE(StrikesStack(false, false, true, false));
+    REQUIRE_FALSE(StrikesStack(false, true, true, false));
+    REQUIRE(StrikesStack(false, true, true, true));
+    REQUIRE(StrikesStack(false, true, false, false));
+    REQUIRE_FALSE(StrikesStack(true, false, true, false));
+}
+
+TEST_CASE("Caster escort: a caster is worth the way while the fight at the stack goes on", "[botescort]")
+{
+    using namespace BotCasterEscort;
+    // Nine others with 3000 each left, the party deals 300 a second over ten creatures: 30 on each.
+    double const early = Brings(4000.0, 27000.0, 9, 300.0, 6.0);
+    REQUIRE(early == 2820.0);
+    REQUIRE(Pays(early, 516.0, false));
+    // Never more than the caster has, nor less than nothing.
+    REQUIRE(Brings(1000.0, 27000.0, 9, 300.0, 6.0) == 1000.0);
+    REQUIRE(Brings(4000.0, 900.0, 9, 300.0, 6.0) == 0.0);
+    // The others are nearly dead: only one that heals is still worth it, a little later that one neither.
+    double const late = Brings(4000.0, 4500.0, 9, 300.0, 6.0);
+    REQUIRE_FALSE(Pays(late, 516.0, false));
+    REQUIRE(Pays(late, 516.0, true));
+    REQUIRE_FALSE(Pays(Brings(4000.0, 2700.0, 9, 300.0, 6.0), 516.0, true));
+}

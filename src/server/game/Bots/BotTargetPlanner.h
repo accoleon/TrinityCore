@@ -63,7 +63,8 @@
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
 /// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
-/// from the tank (`Enemy::Escorts`) is given that many kickers, melee or ranged, before the other guards and out of their count.
+/// from the tank (`Enemy::Escorts`) is given that many kickers, melee or ranged, before the other guards and out of their count: those whose way
+/// costs the stack the least area damage, and none when the fight left is shorter than the caster's place in the stack is worth.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
 /// for `RetryHoldMs`, and its slot on an add goes to the next candidate as a reassignment. On trash a dealer whose place is taken
@@ -118,8 +119,10 @@ namespace BotTargetPlan
         float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
-        bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control
+        bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control; Guard: it has such casts
+        uint32 Cleave = 0;              // Guard: how many of the enemies fighting the party a dealer striking it reaches with its area damage
         uint8 Escorts = 0;              // Guard: it stands off from the tank, and this many kickers bring it in (`BotCasterEscort`)
+        bool Comes = false;             // Guard: it walks to the tank, so it casts nothing and the pack has it soon
         ObjectGuid Handler;             // Guard: the only member given it (a stand's tagger for a caster outside the
                                         // stand's pack); empty: the nearest melee member with an interrupt
     };
@@ -181,6 +184,8 @@ namespace BotTargetPlan
         bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
         bool Summoner = false;          // Trash: that enemy summons kill-first creatures
         uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
+        uint64 FightingHealth = 0;      // Trash: their health together (0: not known, an escort's worth is not weighed)
+        uint32 MostCleave = 0;          // Trash: the most of them a dealer reaches with its area damage from beside one
         std::vector<Enemy> Enemies;
         std::vector<Dealer> Dealers;
 
@@ -224,6 +229,8 @@ namespace BotTargetPlan
         float AwayWaitSec = 30.0f;      // a kill-first creature the tank does not bring the stack to is struck no sooner than this
         float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
+        float GuardOffPackShare = 0.25f;    // a guard whose area damage would miss this share of the enemies fought stays with them while the
+                                        // caster comes by itself or a ranged dealer's interrupt reaches it
     };
 
     /// The health (percent of a member's maximum) the finished casts of \a enemy hold off a member when it lives \a liveSec more: the
