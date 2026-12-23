@@ -1,0 +1,2 @@
+# 7 bots of the wave (names end in x): quest 66001 rewarded, no stop, the controls never went back.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=66001 AND c.name LIKE 'Egg%x' AND c.name NOT LIKE 'Eggwalk%'" == 7
