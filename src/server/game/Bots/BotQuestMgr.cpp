@@ -2074,6 +2074,40 @@ uint32 BotQuestMgr::FindUnboundClickSourceRow(Player* bot, State const& state, B
     return UINT32_MAX;
 }
 
+uint32 BotQuestMgr::FindUnboundTurnInSourceRow(Player* bot, State const& state, BotGuideStep const& step, uint32 groupEnd) const
+{
+    if (!state.Route || step.Action != BotGuideAction::Talk || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1)
+        return UINT32_MAX;
+    std::vector<BotGuideStep> const& rows = state.Route->Steps;
+    for (uint32 i = groupEnd; i < rows.size() && rows[i].Order == step.Order; ++i)
+    {
+        BotGuideStep const& row = rows[i];
+        if (row.Bound || row.Action != BotGuideAction::TurnIn || !row.QuestId || row.QuestId == step.QuestId
+            || !BoundRowApplies(bot, row) || bot->GetQuestStatus(row.QuestId) != QUEST_STATUS_COMPLETE
+            || !IsQuestEnderCreature(row.QuestId, step.NpcId))
+            continue;
+        // The objective stays pursued once the cursor has left the bound group.
+        for (uint32 n = i + 1; n < rows.size() && rows[n].Order == step.Order; ++n)
+            if (rows[n].QuestId == step.QuestId && rows[n].ObjectiveIndex == step.ObjectiveIndex)
+                return i;
+    }
+    return UINT32_MAX;
+}
+
+bool BotQuestMgr::MoveBoundCursorTo(Player* bot, State& state, uint32 row)
+{
+    uint32 const from = state.Step;
+    state.BoundGuard = false;
+    for (uint32 n = row - from; n > 0 && state.Route && state.Step < row; --n)
+        Advance(bot, state);
+    state.BoundWaitStep = UINT32_MAX;
+    state.BoundWrapGroup = UINT32_MAX;
+    state.BoundIdleRows = 0;
+    state.BoundIdleSinceMs = 0;
+    ClearHuntPoints(state);
+    return state.Step == row;
+}
+
 bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
     bool walkToPoint)
 {
@@ -2140,15 +2174,7 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
     if (uint32 const sourceRow = FindUnboundClickSourceRow(bot, state, step, end); sourceRow != UINT32_MAX)
     {
         uint32 const from = state.Step;
-        state.BoundGuard = false;
-        for (uint32 n = sourceRow - from; n > 0 && state.Route && state.Step < sourceRow; --n)
-            Advance(bot, state);
-        state.BoundWaitStep = UINT32_MAX;
-        state.BoundWrapGroup = UINT32_MAX;
-        state.BoundIdleRows = 0;
-        state.BoundIdleSinceMs = 0;
-        ClearHuntPoints(state);
-        if (state.Step == sourceRow)
+        if (MoveBoundCursorTo(bot, state, sourceRow))
         {
             BotGuideStep const& to = state.Route->Steps[sourceRow];
             GuideEv("step", "bound", bot, state).Str("kind", "click_source_handover").Str("guide", state.Route->Key)
@@ -2197,6 +2223,28 @@ bool BotQuestMgr::HoldByUnusableTalkTarget(Player* bot, State& state, BotGuideSt
     Creature const* npc = bot->FindNearestCreature(step.NpcId, BOT_CREATURE_SEARCH_RANGE);
     if (!npc)
         return false;
+
+    // A turn-in of the same Zygor step that this NPC ends grants the talk row's objective: the cursor moves to it.
+    // Combat and evading pass, so the NPC is then only held by.
+    if (!npc->IsInCombat() && !npc->IsInEvadeMode())
+    {
+        uint32 first = 0, end = 0;
+        BoundGroupRange(state, state.Step, first, end);
+        if (uint32 const turnInRow = FindUnboundTurnInSourceRow(bot, state, step, end); turnInRow != UINT32_MAX)
+        {
+            uint32 const from = state.Step;
+            uint32 const objectiveQuest = step.QuestId;
+            int32 const objective = step.ObjectiveIndex;
+            uint32 const turnInQuest = state.Route->Steps[turnInRow].QuestId;
+            if (MoveBoundCursorTo(bot, state, turnInRow))
+            {
+                GuideEv("step", "bound", bot, state).Str("kind", "turnin_source_handover").Str("guide", state.Route->Key)
+                    .UInt("from_step", from).UInt("to_step", turnInRow).UInt("quest", turnInQuest)
+                    .UInt("objective_quest", objectiveQuest).Int("objective", objective).Emit();
+            }
+            return true;
+        }
+    }
 
     uint32 const now = getMSTime();
     uint32 const budget = StepInteractionTimeout(bot, step);
