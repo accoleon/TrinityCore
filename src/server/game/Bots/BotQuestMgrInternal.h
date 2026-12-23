@@ -211,6 +211,9 @@ namespace BotQuestDetail
     std::vector<uint32> const& GetItemSpellClickCreatures(uint32 itemId);
     bool CreatureEntryIsSpawned(uint32 entry);
     bool SpellCreditsEntry(uint32 spellId, uint32 entry, uint32 depth = 0);
+    /// The spells using a gameobject of this template casts on its user: a spellcaster's or a goober's use spell, and
+    /// the spells a chest's SmartGameObjectAI casts on the invoker from its gossip-hello rows and their link chains.
+    std::vector<uint32> GameObjectUseSpells(GameObjectTemplate const& info);
     bool SpawnedGameObjectSpellCredits(uint32 entry);
     std::vector<uint32> SpellTargetSaiCreditEntries(uint32 spellId);
     /// Appends to \a credits the SMART_ACTION_CALL_KILLEDMONSTER entries of the SmartAI row \a start and of the rows

@@ -2559,7 +2559,42 @@ namespace BotQuestDetail
         return false;
     }
 
-    /// True when a spawned gameobject's use spell (a spellcaster's or a goober's) credits \a entry
+    std::vector<uint32> GameObjectUseSpells(GameObjectTemplate const& info)
+    {
+        std::vector<uint32> spells;
+        if (info.type == GAMEOBJECT_TYPE_SPELLCASTER && info.spellCaster.spell)
+            spells.push_back(info.spellCaster.spell);
+        else if (info.type == GAMEOBJECT_TYPE_GOOBER && info.goober.spell)
+            spells.push_back(info.goober.spell);
+        else if (info.type == GAMEOBJECT_TYPE_CHEST && info.AIName == "SmartGameObjectAI")
+        {
+            SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(info.entry), SMART_SCRIPT_TYPE_GAMEOBJECT);
+            auto const collect = [&spells](SmartScriptHolder const& holder)
+            {
+                if (holder.action.type == SMART_ACTION_INVOKER_CAST
+                    || (holder.action.type == SMART_ACTION_CAST && holder.target.type == SMART_TARGET_ACTION_INVOKER))
+                    spells.push_back(holder.action.cast.spell);
+            };
+            for (SmartScriptHolder const& holder : events)
+            {
+                if (holder.event.type != SMART_EVENT_GOSSIP_HELLO)
+                    continue;
+                collect(holder);
+                uint32 link = holder.link;
+                for (uint32 hop = 0; link && hop < 8; ++hop)
+                {
+                    auto const next = std::ranges::find_if(events, [link](SmartScriptHolder const& h) { return h.event_id == link; });
+                    if (next == events.end())
+                        break;
+                    collect(*next);
+                    link = next->link;
+                }
+            }
+        }
+        return spells;
+    }
+
+    /// True when a spell that using a spawned gameobject casts on its user (GameObjectUseSpells) credits \a entry
     /// (SpellCreditsEntry). Built once from the gameobject spawns and cached for the process lifetime.
     bool SpawnedGameObjectSpellCredits(uint32 entry)
     {
@@ -2571,12 +2606,9 @@ namespace BotQuestDetail
             {
                 if (!seen.insert(data.id).second)
                     continue;
-                GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(data.id);
-                uint32 const spellId = !info ? 0
-                    : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell
-                    : info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell : 0;
-                if (spellId)
-                    spells.insert(spellId);
+                if (GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(data.id))
+                    for (uint32 spellId : GameObjectUseSpells(*info))
+                        spells.insert(spellId);
             }
             std::unordered_set<uint32> entries;
             auto collect = [&entries](auto&& self, uint32 spellId, uint32 depth) -> void
@@ -2640,7 +2672,7 @@ namespace BotQuestDetail
         return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
             && !SummoningTalkNpc(objective)                    // A talk of the same quest summons it
             && !GetSpellClickCreditIndex().contains(entry)     // A script-summoned creature the bot spell-clicks
-            && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use spell credits it
+            && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use casts a spell that credits it
     }
 } // namespace BotQuestDetail
 

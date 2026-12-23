@@ -1582,13 +1582,14 @@ namespace
         return priced ? priced : free;
     }
 
-    /// The spawned gameobject whose own use-spell credits one of \a entries (a KILL_CREDIT effect naming
+    /// The spawned gameobject whose use casts a spell (GameObjectUseSpells) crediting one of \a entries (a KILL_CREDIT effect naming
     /// it): quest 67700's 'Take the portal or the ship' (194131) is effect 1 of spell 464137, which the Stormwind
     /// docks' 'Portal to the Dragon Isles' (466766, a type-22 spellcaster) casts on its user. Bounded twice: the
     /// object must stand within \a range (2d) of the step's guide point - the radius the point-gated search uses -
     /// and its spell must name the objective's credit entry, so neither a far object nor an unrelated scripted one
     /// next to the point matches. The grid search is the bot's own (BOT_GAMEOBJECT_SEARCH_RANGE): until the object
-    /// is that close, the step's walk toward the point goes on. An object in \a used is not offered again. nullptr when none.
+    /// is that close, the step's walk toward the point goes on. An object in \a used is not offered again, nor is a
+    /// chest the bot cannot activate (its quest loot is already held, or it is restocking). nullptr when none.
     GameObject* FindSpellCreditGameObject(Player* bot, std::vector<uint32> const& entries, float x, float y, float range,
         std::vector<ObjectGuid> const& used)
     {
@@ -1597,14 +1598,10 @@ namespace
 
         auto credits = [&entries](GameObjectTemplate const* info) -> bool
         {
-            uint32 spellId = 0;
-            if (info->type == GAMEOBJECT_TYPE_SPELLCASTER)
-                spellId = info->spellCaster.spell;
-            else if (info->type == GAMEOBJECT_TYPE_GOOBER)
-                spellId = info->goober.spell;
-            for (uint32 entry : entries)
-                if (SpellCreditsEntry(spellId, entry))
-                    return true;
+            for (uint32 spellId : GameObjectUseSpells(*info))
+                for (uint32 entry : entries)
+                    if (SpellCreditsEntry(spellId, entry))
+                        return true;
             return false;
         };
 
@@ -1615,7 +1612,7 @@ namespace
         {
             GameObjectTemplate const* info = go->GetGOInfo();
             if (!info || !go->isSpawned() || !go->InSamePhase(bot) || go->GetExactDist2d(x, y) > range
-                || IsOppositeFactionPortal(bot, go) || !credits(info))
+                || IsOppositeFactionPortal(bot, go) || !credits(info) || !BotLootMgr::ChestOpenableBy(bot, go))
                 continue;
             if (std::ranges::find(used, go->GetGUID()) != used.end())
                 continue;
@@ -5045,8 +5042,29 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // and therefore needs no spawn.
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "used").Str("kind", "spawnless_monster")
         .UInt("gameobject", go->GetEntry()).Str("name", go->GetName()).Real("dist", go->GetDistance(*bot)).Emit();
-    go->Use(bot);
-    BotReportGameObjectUse(bot, go);
+    // A chest found by its spell is looted as well as used: its on-use credit is given again on every use until the
+    // bot holds the chest's own loot.
+    bool looted = false;
+    if (spellCredit && go->GetGoType() == GAMEOBJECT_TYPE_CHEST)
+    {
+        std::string why;
+        looted = sBotLootMgr->LootGameObject(bot, go, &why);
+        if (!looted)
+            BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("why", why).Emit();
+    }
+    else
+    {
+        go->Use(bot);
+        BotReportGameObjectUse(bot, go);
+    }
+    auto const reportLoot = [&]
+    {
+        if (looted)
+            BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "gameobject")
+                .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("name", go->GetName())
+                .UInt("quest", step.QuestId).Str("via", "loot_view").Emit();
+    };
     // The use opened the object's gossip; the option the guide names is the interaction (Zygor's
     // `click Deactivated Waygate` + `Select _"<Gently tap the center of the waypoint.>"_ |gossip 122852`).
     SelectGameObjectGossipOption(bot, go, step.GossipOptionId, step.QuestId, step.GossipOptionText);
@@ -5062,6 +5080,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         state.ClickCastBefore = before;
         InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "holding").Str("kind", "click_credit_wait")
             .UInt("gameobject", go->GetEntry()).UInt("wait_ms", BOT_CLICK_CREDIT_WAIT_MS).Emit();
+        reportLoot();
         return true;
     }
 
@@ -5099,6 +5118,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         BOT_QUEST_DIAG(bot, state, "gameobject " + std::to_string(go->GetEntry())
             + " credited nothing for quest " + std::to_string(step.QuestId)
             + " (its script does not grant the objective)");
+        reportLoot();
         return false;
     }
 
@@ -5108,6 +5128,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
 
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
         .UInt("gameobject", go->GetEntry()).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
+    reportLoot();
     return true;
 }
 
