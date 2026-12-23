@@ -1,0 +1,20 @@
+# Flarea: accept, then the signal flare row. Flareb: the quest held with nothing credited, moved on to the arrival row
+# after the flare. Flarec: the turn-in, the next quest and its orders row.
+defaults
+  level 11
+
+bot Flarea human female priest
+  at 2444 3583.5 -1459.8 91
+  quest 69911 rewarded
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 8
+  goal questing
+bot Flareb human female priest
+  at 2444 3583.5 -1459.8 91
+  quest 69912 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 9
+  goal questing
+bot Flarec human female priest
+  at 2444 3583.5 -1459.8 91
+  quest 69912 complete
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 31
+  goal questing
