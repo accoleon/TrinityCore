@@ -36,6 +36,7 @@
 #include <array>
 #include <string_view>
 #include <mutex>
+#include <optional>
 #include <iterator>
 #include <set>
 #include <map>
@@ -3417,6 +3418,48 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     return true;
 }
 
+namespace
+{
+    /// The mean height of the quest POI blob on \a mapId whose points average to the step's point (a `poi` step is placed
+    /// at that average), the blob of the step's own objective first. None for a blob with a point of no recorded height
+    /// (z 0) or with heights too far apart for their mean to be a floor.
+    std::optional<float> QuestPoiHeight(BotGuideStep const& step, uint32 mapId)
+    {
+        constexpr float SAME_POINT_YD = 1.0f;
+        constexpr int32 SAME_FLOOR_SPREAD_YD = 10;
+        QuestPOIData const* poi = sObjectMgr->GetQuestPOIData(step.QuestId);
+        if (!poi)
+            return {};
+        std::optional<float> first;
+        for (QuestPOIBlobData const& blob : poi->Blobs)
+        {
+            if (blob.MapID != int32(mapId) || blob.Points.empty())
+                continue;
+            float sumX = 0.0f, sumY = 0.0f, sumZ = 0.0f;
+            int32 low = blob.Points.front().Z, high = low;
+            bool unrecorded = false;
+            for (QuestPOIBlobPoint const& point : blob.Points)
+            {
+                sumX += point.X;
+                sumY += point.Y;
+                sumZ += point.Z;
+                low = std::min(low, point.Z);
+                high = std::max(high, point.Z);
+                unrecorded = unrecorded || !point.Z;
+            }
+            float const count = float(blob.Points.size());
+            if (unrecorded || high - low > SAME_FLOOR_SPREAD_YD
+                || std::hypot(sumX / count - step.WorldX, sumY / count - step.WorldY) > SAME_POINT_YD)
+                continue;
+            if (blob.ObjectiveIndex == int32(step.ObjectiveIndex) - 1)
+                return sumZ / count;
+            if (!first)
+                first = sumZ / count;
+        }
+        return first;
+    }
+}
+
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut) const
 {
     BotPerf::Scope const perfScope(BotPerf::Id::QuestResolveCoord);
@@ -3538,6 +3581,22 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             if (ruleOut)
                 *ruleOut = rule;
             LogFloorChoice(bot, step, x, y, all, rule, z);
+            return true;
+        }
+    }
+
+    // Rule quest-poi: a step placed at a quest POI with no UiMap takes the floor nearest the POI's own height - the
+    // terrain the ground rule reads lies under a building's floor. A floor far from that height is not the POI's.
+    if (step.LocSource == BotGuideLocSource::Poi && step.QuestId && !step.LocUiMap)
+    {
+        constexpr float POI_FLOOR_YD = 5.0f;
+        std::optional<float> const poiZ = QuestPoiHeight(step, bot->GetMapId());
+        float floor = 0.0f;
+        if (poiZ && NearestFloorAt(bot, x, y, *poiZ, floor) && std::fabs(floor - *poiZ) <= POI_FLOOR_YD)
+        {
+            z = floor;
+            if (ruleOut)
+                *ruleOut = "quest-poi";
             return true;
         }
     }
