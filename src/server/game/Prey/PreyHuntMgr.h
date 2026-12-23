@@ -189,6 +189,7 @@ public:
     Optional<Prey::HuntStatus> GetHuntStatus(Player const* player) const;
     std::vector<Prey::HuntObject> GetHuntObjects(Player const* player) const;
     bool IsInHuntZone(Player const* player) const;
+    static bool IsInZone(Prey::HuntZone const& zone, WorldLocation const& place);
     bool IsAmbushed(Player const* player) const;
 
     // Another quest asks for the targets of some hunts by the kill credit of their creatures

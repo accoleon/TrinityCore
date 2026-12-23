@@ -1,0 +1,78 @@
+# Four hunters of four classes 210 to 420 yards from the Prey: Venom Ambush area of their hunt's zone, each with a hunt just
+# taken (Normal; the Coiled Isle has Hard ones only), their four twins who have that world quest done already, a bot without a hunt
+# on the quest's guide row, and the client's character. The four hunts must be offered while the quests are given:
+# .prey offer 91108 1, 91118 3, 91120 4, 91240 5, repeated until the stage is done (the offers are recomputed every minute).
+defaults
+  level 90
+  gear provision dps mplus 10
+
+bot Wqever human male paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  quest 91108 held
+  at 0 5844.7 -5445.9 177
+  goal prey
+  .bots cast Wqever 1271453
+
+bot Wqhara dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  quest 91118 held
+  at 2694 1112.8 -1373.8 1027.1
+  goal prey
+  .bots cast Wqhara 1271453
+
+bot Wqvoid undead male warlock destruction
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  quest 91120 held
+  at 2771 2672.1 1115.1 -38.1
+  goal prey
+  .bots cast Wqvoid 1271453
+
+bot Wqisle orc male warrior arms
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  quest 91240 held
+  at 0 6468.6 -12715.3 25.7
+  goal prey
+  .bots cast Wqisle 1271453
+
+bot Noever human male paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084 96591
+  quest 91108 held
+  at 0 5844.7 -5445.9 177
+  goal prey
+  .bots cast Noever 1271453
+
+bot Nohara dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084 96589
+  quest 91118 held
+  at 2694 1112.8 -1373.8 1027.1
+  goal prey
+  .bots cast Nohara 1271453
+
+bot Novoid undead male warlock destruction
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084 96588
+  quest 91120 held
+  at 2771 2672.1 1115.1 -38.1
+  goal prey
+  .bots cast Novoid 1271453
+
+bot Noisle orc male warrior arms
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084 95942
+  quest 91240 held
+  at 0 6468.6 -12715.3 25.7
+  goal prey
+  .bots cast Noisle 1271453
+
+bot Wqguide human female mage frost
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  at 0 5844.7 -5445.9 177
+  goal questing
+  route "Daily Guides\Midnight\World Quests\Eversong Woods World Quests" step 26
+  .bots cast Wqguide 1271453
+
+bot Wqview human female paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 96466 86510 86549 86898 91084
+  goal none
+  at 0 5844.7 -5445.9 177
+
+party Wqview
+  camera Wqview manual

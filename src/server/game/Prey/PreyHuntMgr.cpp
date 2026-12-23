@@ -39,6 +39,7 @@
 #include "Random.h"
 #include "SpellAuras.h"
 #include "TemporarySummon.h"
+#include "TerrainMgr.h"
 #include "Timer.h"
 #include "World.h"
 #include "WorldSession.h"
@@ -526,6 +527,11 @@ bool PreyHuntMgr::IsInHuntZone(Player const* player) const
     HuntTarget const* target = GetActiveTarget(player);
     HuntZone const* zone = target ? GetZone(target->Zone) : nullptr;
     return zone && player->GetMapId() == zone->MapId && DB2Manager::IsInArea(player->GetAreaId(), zone->AreaId);
+}
+
+bool PreyHuntMgr::IsInZone(HuntZone const& zone, WorldLocation const& place)
+{
+    return place.GetMapId() == zone.MapId && DB2Manager::IsInArea(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), place), zone.AreaId);
 }
 
 bool PreyHuntMgr::IsAmbushed(Player const* player) const

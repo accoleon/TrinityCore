@@ -334,6 +334,20 @@ void WorldQuestMgr::LoadFromDB()
         }
         WorldStateMgr::SetValue(variableId, variable.ActiveValue.value_or(variable.IdleValue), false, nullptr);
     }
+    if (QueryResult result = WorldDatabase.Query("SELECT q.QuestId, a.MapId, a.PosX, a.PosY, a.PosZ FROM areatrigger a "
+        "INNER JOIN areatrigger_create_properties p ON p.Id = a.AreaTriggerCreatePropertiesId AND p.IsCustom = a.IsCustom "
+        "INNER JOIN areatrigger_task_quest q ON q.AreaTriggerId = p.AreaTriggerId AND q.IsCustom = p.IsAreatriggerCustom"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            Quest const* quest = sObjectMgr->GetQuestTemplate(fields[0].GetUInt32());
+            if (quest && quest->IsWorldQuest())
+                _areas.push_back({ .QuestId = quest->GetQuestId(),
+                    .Center = WorldLocation(fields[1].GetUInt16(), fields[2].GetFloat(), fields[3].GetFloat(), fields[4].GetFloat()) });
+        } while (result->NextRow());
+    }
+
     ApplyChanges(changedVariables, endedQuests);
     LoadConditions(startable);                  // after the world states have their values
 

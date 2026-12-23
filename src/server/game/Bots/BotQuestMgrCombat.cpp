@@ -416,6 +416,14 @@ void BotQuestMgr::BuildGoalHints(State& state) const
         hints.Y = work.Point->GetPositionY();
         hints.Z = work.Point->GetPositionZ();
     }
+    else if (work.Hunt)
+    {
+        hints.ObjectiveLeg = true;
+        hints.HasPoint = true;
+        hints.X = work.Hunt->GetPositionX();
+        hints.Y = work.Hunt->GetPositionY();
+        hints.Z = work.Hunt->GetPositionZ();
+    }
     else if (work.Grind)
     {
         hints.Grinding = true;

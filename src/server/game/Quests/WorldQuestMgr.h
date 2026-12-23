@@ -21,6 +21,7 @@
 #include "DB2Structure.h"
 #include "Define.h"
 #include "Optional.h"
+#include "Position.h"
 #include <ctime>
 #include <map>
 #include <unordered_map>
@@ -45,6 +46,13 @@ namespace WorldPackets::Quest
 class TC_GAME_API WorldQuestMgr
 {
 public:
+    // a place where entering an area starts a world quest
+    struct QuestArea
+    {
+        uint32 QuestId = 0;
+        WorldLocation Center;
+    };
+
     WorldQuestMgr(WorldQuestMgr const&) = delete;
     WorldQuestMgr(WorldQuestMgr&&) = delete;
     WorldQuestMgr& operator=(WorldQuestMgr const&) = delete;
@@ -65,6 +73,8 @@ public:
     bool IsExpired(uint32 questId, time_t acceptTime) const;
     // start of the current activation, 0 for a quest that is not active or not managed
     time_t GetActivationTime(uint32 questId) const;
+
+    std::vector<QuestArea> const& GetAreas() const { return _areas; }
 
     void FillUpdate(Player const* player, WorldPackets::Quest::WorldQuestUpdateResponse& response) const;
 
@@ -105,6 +115,7 @@ private:
 
     std::map<int32 /*variableId*/, Variable> _variables;
     std::unordered_map<uint32 /*questId*/, std::pair<int32 /*variableId*/, int32 /*value*/>> _quests;
+    std::vector<QuestArea> _areas;
     std::unordered_map<uint32 /*playerConditionId*/, TakeCondition> _conditions;
     std::unordered_map<uint32 /*questId*/, TakeCondition const*> _questConditions;
     std::unordered_set<ModifierTreeNode const*> _unknownModifiers;      // of the conditions' trees: the server cannot evaluate them

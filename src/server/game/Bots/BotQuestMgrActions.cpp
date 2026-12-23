@@ -2900,6 +2900,11 @@ void BotQuestMgr::NoteRewardRefused(Player* bot, State& state, BotGuideStep cons
     FailStep(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED, rejected);
 }
 
+bool BotQuestMgr::GoalTurnIn(Player* bot, uint32 questId)
+{
+    return SendQuestReward(bot, bot->GetGUID(), questId);
+}
+
 void BotQuestMgr::DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     // Same ender order as DoTurnIn: the guide's npc when it really is an ender, the DB's ender,

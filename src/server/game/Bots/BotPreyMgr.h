@@ -49,10 +49,14 @@ class Unit;
 ///   fight      the target; a lost fight goes back to to_crystal, the third one drops the hunt
 ///   turn_in    complete the quest from the quest log
 ///
+/// The hunt is played around its crystal point, or around the area of an active world quest of the zone when that quest is worth
+/// the way (ChooseWorldQuest): the bot then uses the hunt's objects and kills the quest's creatures, whichever gives more progress
+/// for its time, and stays there for the rest of the hunt.
+///
 /// The fights, the rest between them, the loot, the death recovery and the travel are the bot's own layers
 /// (BotQuestMgr::UpdateGoalLayers, GoalTravel). Every phase has a time limit that writes `Prey.phase.timeout` with what the
 /// bot was doing. Events: `Prey.phase.end` (a phase and its ms), `Prey.phase.timeout`, `Prey.table.*`, `Prey.object.*`,
-/// `Prey.spot.moved`, `Prey.travel.failed`, `Prey.fight.*`, `Prey.hunt.*` (start, death, done, dropped, with the ms per phase).
+/// `Prey.spot.moved`, `Prey.world_quest.*`, `Prey.travel.failed`, `Prey.fight.*`, `Prey.hunt.*` (start, death, done, dropped, with the ms per phase).
 class TC_GAME_API BotPreyMgr
 {
 public:
@@ -136,6 +140,18 @@ private:
         uint32 ObjectUses = 0;
         uint32 ObjectUseMs = 0;
         std::unordered_set<ObjectGuid> SkippedObjects;      // given up on in this hunt
+
+        Optional<WorldLocation> Ground;         // where the hunt is played, the crystal point when unset
+        uint32 WorldQuest = 0;                  // the world quest the bot does for the hunt
+        uint32 WorldQuestMs = 0;                // when it was chosen, then when the bot got it
+        bool WorldQuestStarted = false;         // it was in the quest log
+        uint32 WorldQuestLimitMs = 0;
+        uint32 WorldQuestProgress = 0;          // the hunt's progress when the bot got it
+        uint32 WorldQuestsDone = 0;             // in this hunt
+        uint32 WorldQuestLookMs = 0;            // when the next look for one is due
+        std::unordered_set<uint32> SkippedWorldQuests;      // given up on in this hunt
+        uint32 PaceMs = 0;                      // hunting without a world quest, over the hunts of this session ...
+        uint32 PaceProgress = 0;                // ... and the progress it gave
     };
 
     struct Entry
@@ -145,7 +161,7 @@ private:
     };
 
     void UpdateState(Player* bot, State& state, std::vector<Death> const& deaths, uint32* nextActionMs);
-    void SelectPhase(Player* bot, State& state, Optional<Prey::HuntStatus> const& status, uint32 now);
+    void SelectPhase(Player* bot, State& state, Optional<Prey::HuntStatus> const& status, uint32 elapsed, uint32 now);
     void Enter(Player* bot, State& state, Phase phase, char const* why, uint32 now);
     void StartHunt(Player* bot, State& state, Prey::HuntStatus const& status, uint32 now);
     void EndHunt(Player* bot, State& state, char const* result, uint32 now);
@@ -155,13 +171,24 @@ private:
     void DoToTable(Player* bot, State& state, uint32 now);
     void DoTable(Player* bot, State& state, uint32 now);
     void DoToZone(Player* bot, State& state, Prey::HuntStatus const& status, uint32 now);
-    void DoHunting(Player* bot, State& state, Prey::HuntStatus const& status, Prey::HuntObject const* object, uint32 elapsed, uint32 now);
+    void DoHunting(Player* bot, State& state, Prey::HuntStatus const& status, Prey::HuntObject const* object, Creature const* questCreature,
+        uint32 elapsed, uint32 now);
     /// The fight starts with the target's arrival; a bot that got away from the crystal goes back to it.
     void CheckCrystalPhase(Player* bot, State& state, Prey::HuntStatus const& status, bool targetUp, uint32 now);
     void DoCrystal(Player* bot, State& state, Prey::HuntStatus const& status, std::vector<Prey::HuntObject> const& objects, uint32 now);
 
     bool Travel(Player* bot, State& state, WorldLocation const& dest, float arrivalYd, uint32 now);
     Prey::HuntObject const* SelectObject(Player* bot, State& state, std::vector<Prey::HuntObject> const& objects) const;
+    /// Whether one of the zone's active world quests brings the hunt more progress for its time than the objects do; it is then
+    /// the hunt's ground.
+    void ChooseWorldQuest(Player* bot, State& state, Prey::HuntStatus const& status, uint32 now) const;
+    /// Turns the chosen world quest in, or gives it up.
+    void UpdateWorldQuest(Player* bot, State& state, uint32 now);
+    void EndWorldQuest(Player* bot, State& state, char const* result, uint32 now);
+    /// The nearest creature of the chosen world quest when killing it gives more for the time than \a object does.
+    Creature* SelectWorldQuestCreature(Player* bot, State const& state, Prey::HuntStatus const& status, Prey::HuntObject const* object) const;
+    static WorldLocation const& GroundPoint(State const& state, Prey::HuntTarget const& target);
+
     /// Walks to \a object and uses it. False while it is on the way or the use is not due.
     bool ReachAndUse(Player* bot, State& state, Prey::HuntObject const& object, uint32 now);
     bool PickSpot(Player* bot, State& state, Prey::HuntTarget const& target) const;

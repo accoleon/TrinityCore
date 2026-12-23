@@ -32,6 +32,7 @@
 #include "Random.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include "WorldQuestMgr.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -74,6 +75,18 @@ namespace
     constexpr uint32 MAX_FIGHTS_LOST = 3;
     constexpr uint32 MAX_TRAVEL_FAILURES = 3;
     constexpr uint32 MAX_HUNT_TIMEOUTS = 3;
+
+    constexpr uint32 WORLD_QUEST_LOOK_MS = MINUTE * IN_MILLISECONDS;
+    constexpr uint32 WORLD_QUEST_ENTER_MS = 15 * IN_MILLISECONDS;   // at the centre of its area, the quest has started by then
+    constexpr uint32 WORLD_QUEST_MIN_LIMIT_MS = 4 * MINUTE * IN_MILLISECONDS;
+    constexpr float WORLD_QUEST_REACH_YD = 120.0f;      // the quest's creatures are looked for this far from the bot
+    constexpr float WORLD_QUEST_KILL_S = 7.0f;          // one of them, the way to it included
+    constexpr float WORLD_QUEST_LOST_SHARE = 0.25f;     // of the quest's time is lost for the hunt's objects
+    constexpr float PACE_PROGRESS = 100.0f;             // a usual hunt fills its crystal ...
+    constexpr float PACE_S = 200.0f;                    // ... in this time
+    constexpr float RUN_YD_PER_S = 7.0f;
+    constexpr float FLY_YD_PER_S = 20.0f;
+    constexpr float OBJECT_USE_S = 3.0f;
 
     constexpr std::array<char const*, 9> OBJECT_NAMES =
     {
@@ -124,6 +137,67 @@ namespace
     {
         auto itr = std::ranges::find(objects, type, &HuntObject::Type);
         return itr != objects.end() ? &*itr : nullptr;
+    }
+
+    // The kills a quest still needs: of its progress bar's creatures at their mean weight, or of its counted ones. 0 for a quest
+    // that kills alone do not complete.
+    float KillsLeft(Player const* bot, Quest const* quest)
+    {
+        bool const inLog = bot->FindQuestSlot(quest->GetQuestId()) < MAX_QUEST_LOG_SIZE;
+        float barLeft = 100.0f, weights = 0.0f, countLeft = 0.0f;
+        uint32 creatures = 0;
+        bool hasBar = false, hasOther = false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+            {
+                hasBar = true;
+                continue;
+            }
+
+            float const done = inLog && objective.StorageIndex >= 0 ? float(bot->GetQuestObjectiveData(objective)) : 0.0f;
+            if (objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR)
+            {
+                barLeft -= done * objective.ProgressBarWeight;
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+                {
+                    weights += objective.ProgressBarWeight;
+                    ++creatures;
+                }
+            }
+            else if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+                countLeft += std::max(0.0f, float(objective.Amount) - done);
+            else if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL))
+                hasOther = true;
+        }
+
+        if (hasBar && weights > 0.0f)
+            countLeft += std::max(0.0f, barLeft) / (weights / creatures);
+        else if (hasBar)
+            return 0.0f;
+        return hasOther ? 0.0f : std::max(countLeft, 1.0f);
+    }
+
+    std::vector<uint32> OpenQuestCreatures(Player const* bot, uint32 questId)
+    {
+        std::vector<uint32> entries;
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && !bot->IsQuestObjectiveComplete(questId, objective.ID))
+                    entries.push_back(uint32(objective.ObjectID));
+        return entries;
+    }
+
+    // The progress an object gives, an ambush's trail and wounded prey first: they expire
+    float ObjectProgress(HuntObject const& object, HuntValues const& values)
+    {
+        switch (object.Type)
+        {
+            case ObjectType::Trap:              return float(values.Progress[size_t(Activity::TrapDisarmed)]);
+            case ObjectType::CoalescingAnguish: return float(values.Progress[size_t(Activity::CoalescingAnguish)]);
+            case ObjectType::Remnant:           return float(values.Progress[size_t(Activity::RemnantOfAnguish)]);
+            default:                            return std::numeric_limits<float>::max();
+        }
     }
 
     // A form that cannot use objects is left on the second try, as the client's cancelled cast makes a player do.
@@ -226,7 +300,7 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
             .UInt("progress", status ? status->Progress : 0).UInt("deaths", state.HuntDeaths).Emit();
     }
 
-    SelectPhase(bot, state, status, now);
+    SelectPhase(bot, state, status, elapsed, now);
 
     std::vector<HuntObject> const objects = sPreyHuntMgr->GetHuntObjects(bot);
     // Before the time limit and the bot's own layers: they hold the tick for as long as the fight lasts.
@@ -252,16 +326,28 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         return;
     }
 
+    if (status && state.WorldQuest && bot->IsAlive() && !bot->IsInCombat())
+        UpdateWorldQuest(bot, state, now);
+
     BotQuestMgr::GoalWork work;
     work.Key = state.HuntKey;
     HuntObject const* object = nullptr;
+    Creature const* questCreature = nullptr;
     if (status)
     {
         work.Entries = { NPC_COALESCED_ANGUISH, status->Target->AmbusherEntry, status->Target->TargetEntry };
         if (state.Current == Phase::Hunting)
         {
             object = SelectObject(bot, state, objects);
-            if (object)
+            questCreature = SelectWorldQuestCreature(bot, state, *status, object);
+            if (questCreature)
+            {
+                object = nullptr;
+                std::vector<uint32> const creatures = OpenQuestCreatures(bot, state.WorldQuest);
+                work.Entries.insert(work.Entries.end(), creatures.begin(), creatures.end());
+                work.Hunt = questCreature->GetPosition();
+            }
+            else if (object)
                 work.Point = object->Pos;
             else
                 work.Grind = state.Spot;
@@ -297,7 +383,7 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
             DoToZone(bot, state, *status, now);
             break;
         case Phase::Hunting:
-            DoHunting(bot, state, *status, object, elapsed, now);
+            DoHunting(bot, state, *status, object, questCreature, elapsed, now);
             break;
         case Phase::ToCrystal:
         case Phase::Rest:
@@ -312,7 +398,7 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
 
 // The hunt's own stage decides which phases can be: this keeps the bot's phase inside them, after a login, an accept, a
 // reveal, a kill, and when the hunt ended outside this controller.
-void BotPreyMgr::SelectPhase(Player* bot, State& state, Optional<HuntStatus> const& status, uint32 now)
+void BotPreyMgr::SelectPhase(Player* bot, State& state, Optional<HuntStatus> const& status, uint32 elapsed, uint32 now)
 {
     if (!status)
     {
@@ -330,6 +416,14 @@ void BotPreyMgr::SelectPhase(Player* bot, State& state, Optional<HuntStatus> con
         StartHunt(bot, state, *status, now);
     }
 
+    if (state.Current == Phase::Hunting && !state.WorldQuest)
+    {
+        state.PaceMs += elapsed;
+        state.PaceProgress += status->Progress > state.Progress ? status->Progress - state.Progress : 0;
+    }
+    if (state.WorldQuest && status->Stage != Stage::Hunting)
+        EndWorldQuest(bot, state, "hunt_full", now);
+
     if (status->Progress != state.Progress)
     {
         state.Progress = status->Progress;
@@ -339,14 +433,22 @@ void BotPreyMgr::SelectPhase(Player* bot, State& state, Optional<HuntStatus> con
     switch (status->Stage)
     {
         case Stage::Hunting:
+            if (!state.WorldQuest && !Before(now, state.WorldQuestLookMs) && bot->IsAlive() && !bot->IsInCombat() && !BotTravelMgr::InAir(bot))
+            {
+                state.WorldQuestLookMs = (now + WORLD_QUEST_LOOK_MS) | 1;
+                ChooseWorldQuest(bot, state, *status, now);
+                if (state.WorldQuest && (state.Current == Phase::ToZone || state.Current == Phase::Hunting))
+                    Enter(bot, state, Phase::ToZone, "world_quest", now);
+            }
+
             if (state.Current != Phase::ToZone && state.Current != Phase::Hunting)
             {
-                bool const atGround = sPreyHuntMgr->IsInHuntZone(bot) && !BotTravelMgr::InAir(bot)
-                    && bot->GetExactDist2d(status->Target->Crystal) <= HUNTING_GROUND_YD;
+                bool const atGround = sPreyHuntMgr->IsInHuntZone(bot) && !BotTravelMgr::InAir(bot) && !state.WorldQuest
+                    && bot->GetExactDist2d(GroundPoint(state, *status->Target)) <= HUNTING_GROUND_YD;
                 Enter(bot, state, atGround ? Phase::Hunting : Phase::ToZone, "stage_hunting", now);
             }
             else if (state.Current == Phase::Hunting && !bot->IsInCombat()
-                && (!sPreyHuntMgr->IsInHuntZone(bot) || bot->GetExactDist2d(status->Target->Crystal) > HUNTING_GROUND_YD))
+                && (!sPreyHuntMgr->IsInHuntZone(bot) || bot->GetExactDist2d(GroundPoint(state, *status->Target)) > HUNTING_GROUND_YD))
                 Enter(bot, state, Phase::ToZone, "left_the_ground", now);
             break;
         case Stage::Revealed:
@@ -404,6 +506,11 @@ void BotPreyMgr::StartHunt(Player* bot, State& state, HuntStatus const& status, 
     state.Progress = status.Progress;
     state.ProgressMs = now;
     state.SkippedObjects.clear();
+    state.Ground.reset();
+    state.WorldQuest = 0;
+    state.WorldQuestsDone = 0;
+    state.WorldQuestLookMs = 0;
+    state.SkippedWorldQuests.clear();
     BotEvent("Prey", "hunt", "start").Bot(bot).UInt("quest", state.HuntQuest).UInt("hunt", state.HuntKey).Bool("resumed", state.HuntResumed)
         .UInt("zone", status.Target->Zone).UInt("stage", uint32(status.Stage)).UInt("progress", status.Progress).Emit();
 }
@@ -416,10 +523,11 @@ void BotPreyMgr::EndHunt(Player* bot, State& state, char const* result, uint32 n
     BotEvent ev("Prey", "hunt", "end");
     ev.Bot(bot).Str("result", result).UInt("quest", state.HuntQuest).UInt("hunt", state.HuntKey).Bool("resumed", state.HuntResumed)
         .UInt("ms", now - state.HuntStartMs).UInt("deaths", state.HuntDeaths).UInt("timeouts", state.HuntTimeouts)
-        .UInt("fights_lost", state.FightsLost).UInt("progress", state.Progress);
+        .UInt("fights_lost", state.FightsLost).UInt("progress", state.Progress).UInt("world_quests", state.WorldQuestsDone);
     for (Phase phase : { Phase::ToZone, Phase::Hunting, Phase::ToCrystal, Phase::Rest, Phase::Challenge, Phase::Fight, Phase::TurnIn })
         ev.UInt(Trinity::StringFormat("{}_ms", GetPhaseInfo(phase).Name).c_str(), phaseMs[size_t(phase)]);
     ev.Emit();
+    state.WorldQuest = 0;
     state.HuntQuest = 0;
 }
 
@@ -599,12 +707,146 @@ void BotPreyMgr::DoTable(Player* bot, State& state, uint32 now)
 
 void BotPreyMgr::DoToZone(Player* bot, State& state, HuntStatus const& status, uint32 now)
 {
-    if (!Travel(bot, state, GroundOf(bot, status.Target->Crystal), ZONE_ARRIVAL_YD, now))
+    if (!Travel(bot, state, GroundOf(bot, GroundPoint(state, *status.Target)), ZONE_ARRIVAL_YD, now))
         return;
 
     BotTravelMgr::Dismount(bot);
     state.TravelFailures = 0;
     Enter(bot, state, Phase::Hunting, "arrived", now);
+}
+
+WorldLocation const& BotPreyMgr::GroundPoint(State const& state, HuntTarget const& target)
+{
+    return state.Ground ? *state.Ground : target.Crystal;
+}
+
+void BotPreyMgr::ChooseWorldQuest(Player* bot, State& state, HuntStatus const& status, uint32 now) const
+{
+    uint32 const left = status.MaxProgress - status.Progress;
+    uint32 const gives = std::min(sPreyHuntMgr->GetValues(*status.Target).Progress[size_t(Activity::WorldQuest)], left);
+    if (!gives || !status.Zone)
+        return;
+
+    // what the hunt's objects give the bot: its own hunts of this session, and a usual one
+    float const pace = (PACE_PROGRESS + state.PaceProgress) / (PACE_S + state.PaceMs / float(IN_MILLISECONDS));
+    float const savedS = gives / pace;
+    float const speed = BotTravelMgr::CanFlyByTravel(bot) ? FLY_YD_PER_S : RUN_YD_PER_S;
+    float bestS = 0.0f;
+    WorldQuestMgr::QuestArea const* best = nullptr;
+    for (WorldQuestMgr::QuestArea const& area : sWorldQuestMgr->GetAreas())
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(area.QuestId);
+        if (!quest || state.SkippedWorldQuests.contains(area.QuestId) || !PreyHuntMgr::IsInZone(*status.Zone, area.Center))
+            continue;
+
+        QuestStatus const questStatus = bot->GetQuestStatus(area.QuestId);
+        bool const inLog = questStatus == QUEST_STATUS_INCOMPLETE || questStatus == QUEST_STATUS_COMPLETE;
+        if (!inLog && (questStatus != QUEST_STATUS_NONE || !bot->CanTakeQuest(quest, false) || !bot->CanAddQuest(quest, false)))
+            continue;
+
+        float const kills = KillsLeft(bot, quest);
+        BotRouterResult const toArea = sBotQuestMgr->GoalRoute(bot, area.Center);
+        BotRouterResult const toCrystal = sBotQuestMgr->GoalRoute(bot, status.Target->Crystal);
+        if (!kills || !toArea.Found || !toCrystal.Found)
+            continue;
+
+        float const questS = kills * WORLD_QUEST_KILL_S;
+        float const detourS = std::max(0.0f, float(toArea.TotalS - toCrystal.TotalS) + area.Center.GetExactDist2d(status.Target->Crystal) / speed);
+        float const costS = detourS + questS * WORLD_QUEST_LOST_SHARE;
+        // the objects used meanwhile must not fill the crystal before the quest is done
+        bool const inTime = left > pace * questS * (1.0f - WORLD_QUEST_LOST_SHARE);
+        bool const worth = inTime && savedS > costS;
+        BotEvent("Prey", "world_quest", "considered").Bot(bot).UInt("quest", area.QuestId).Bool("worth", worth).Bool("in_time", inTime)
+            .UInt("gives", gives).Real("saved_s", savedS).Real("cost_s", costS).Real("detour_s", detourS).Real("quest_s", questS)
+            .Real("pace_per_min", pace * 60.0f).UInt("progress", status.Progress).Emit();
+        if (worth && savedS - costS > bestS)
+        {
+            best = &area;
+            bestS = savedS - costS;
+        }
+    }
+
+    if (!best)
+        return;
+
+    state.WorldQuest = best->QuestId;
+    state.WorldQuestMs = now;
+    state.WorldQuestStarted = false;
+    state.WorldQuestLimitMs = std::max(WORLD_QUEST_MIN_LIMIT_MS, uint32(3000.0f * WORLD_QUEST_KILL_S * KillsLeft(bot, sObjectMgr->GetQuestTemplate(best->QuestId))));
+    state.WorldQuestProgress = status.Progress;
+    state.Ground = best->Center;
+}
+
+void BotPreyMgr::UpdateWorldQuest(Player* bot, State& state, uint32 now)
+{
+    switch (bot->GetQuestStatus(state.WorldQuest))
+    {
+        case QUEST_STATUS_COMPLETE:
+            if (Before(now, state.WaitUntilMs))
+                return;
+            if (!sBotQuestMgr->GoalTurnIn(bot, state.WorldQuest))
+            {
+                EndWorldQuest(bot, state, "reward_refused", now);
+                return;
+            }
+            [[fallthrough]];
+        case QUEST_STATUS_REWARDED:
+            EndWorldQuest(bot, state, "done", now);
+            return;
+        case QUEST_STATUS_INCOMPLETE:
+            if (!state.WorldQuestStarted)
+            {
+                state.WorldQuestStarted = true;
+                state.WorldQuestMs = now;
+                state.WorldQuestProgress = state.Progress;
+                BotEvent("Prey", "world_quest", "start").Bot(bot).UInt("quest", state.WorldQuest).UInt("hunt", state.HuntKey)
+                    .UInt("progress", state.Progress).Emit();
+            }
+            if (state.Current == Phase::Hunting && now - state.WorldQuestMs >= state.WorldQuestLimitMs)
+                EndWorldQuest(bot, state, "timeout", now);
+            return;
+        default:
+            if (state.Current == Phase::Hunting && now - state.PhaseStartMs >= WORLD_QUEST_ENTER_MS)
+                EndWorldQuest(bot, state, "not_given", now);
+            return;
+    }
+}
+
+void BotPreyMgr::EndWorldQuest(Player* bot, State& state, char const* result, uint32 now)
+{
+    Optional<HuntStatus> const status = sPreyHuntMgr->GetHuntStatus(bot);
+    BotEvent("Prey", "world_quest", "end").Bot(bot).Str("result", result).UInt("quest", state.WorldQuest).UInt("hunt", state.HuntKey)
+        .Bool("started", state.WorldQuestStarted).UInt("ms", now - state.WorldQuestMs).UInt("progress_from", state.WorldQuestProgress)
+        .UInt("progress", status ? status->Progress : state.Progress).Emit();
+    if (std::string_view(result) == "done")
+        ++state.WorldQuestsDone;
+    state.SkippedWorldQuests.insert(state.WorldQuest);
+    state.WorldQuest = 0;
+    state.ProgressMs = now;
+}
+
+Creature* BotPreyMgr::SelectWorldQuestCreature(Player* bot, State const& state, HuntStatus const& status, HuntObject const* object) const
+{
+    Quest const* quest = state.WorldQuest && bot->GetQuestStatus(state.WorldQuest) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(state.WorldQuest) : nullptr;
+    if (!quest)
+        return nullptr;
+
+    HuntValues const& values = sPreyHuntMgr->GetValues(*status.Target);
+    if (object)
+    {
+        // the quest gives all of its progress with its last kill: the fewer are left, the more each is worth
+        float const gives = std::min<float>(values.Progress[size_t(Activity::WorldQuest)], status.MaxProgress - status.Progress);
+        float const questRate = gives / (KillsLeft(bot, quest) * WORLD_QUEST_KILL_S);
+        if (ObjectProgress(*object, values) / (bot->GetExactDist(object->Pos) / RUN_YD_PER_S + OBJECT_USE_S) >= questRate)
+            return nullptr;
+    }
+
+    Creature* nearest = nullptr;
+    for (uint32 entry : OpenQuestCreatures(bot, state.WorldQuest))
+        if (Creature* creature = bot->FindNearestCreature(entry, WORLD_QUEST_REACH_YD))
+            if (!nearest || bot->GetExactDist(creature) < bot->GetExactDist(nearest))
+                nearest = creature;
+    return nearest;
 }
 
 // The object the bot goes to next: those that expire first, then the nearest. The one it is on its way to is kept.
@@ -689,8 +931,17 @@ bool BotPreyMgr::ReachAndUse(Player* bot, State& state, HuntObject const& object
     return true;
 }
 
-void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, HuntObject const* object, uint32 elapsed, uint32 now)
+void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, HuntObject const* object, Creature const* questCreature,
+    uint32 elapsed, uint32 now)
 {
+    if (questCreature)
+    {
+        state.Doing = Trinity::StringFormat("walking to {} of world quest {}", questCreature->GetName(), state.WorldQuest);
+        state.ProgressMs = now;
+        sBotQuestMgr->GoalWalk(bot, questCreature->GetPosition(), CLICK_REACH_YD);
+        return;
+    }
+
     if (object)
     {
         state.ObjectMs += elapsed;
@@ -708,7 +959,7 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
     }
 
     // A crystal point in a narrow hollow has no room for traps: the hunt is played on the nearest ground that has.
-    if (state.RoomSearches && !bot->IsInCombat())
+    if (state.RoomSearches && !state.WorldQuest && !bot->IsInCombat())
     {
         if (state.RoomSearches == ROOM_SEARCHES && HasRoom(bot, bot->GetPosition(), *status.Target, 1))
             state.RoomSearches = 0;
@@ -723,11 +974,19 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
             BotEvent("Prey", "spot", "none").Bot(bot).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
     }
 
-    if (now - state.ProgressMs >= SPOT_IDLE_MS && PickSpot(bot, state, *status.Target))
+    if (!state.WorldQuest && now - state.ProgressMs >= SPOT_IDLE_MS && PickSpot(bot, state, *status.Target))
     {
         BotEvent("Prey", "spot", "moved").Bot(bot).UInt("idle_ms", now - state.ProgressMs).UInt("progress", state.Progress)
             .Real("x", state.Spot.GetPositionX()).Real("y", state.Spot.GetPositionY()).Real("z", state.Spot.GetPositionZ()).Emit();
         state.ProgressMs = now;
+    }
+
+    // the centre of the area, where the quest starts and its creatures come back
+    if (state.WorldQuest && state.Ground)
+    {
+        state.Doing = Trinity::StringFormat("at the area of world quest {}", state.WorldQuest);
+        sBotQuestMgr->GoalWalk(bot, *state.Ground, SPOT_ARRIVAL_YD);
+        return;
     }
 
     state.Doing = "waiting for an object or an enemy";
@@ -746,7 +1005,7 @@ bool BotPreyMgr::PickSpot(Player* bot, State& state, HuntTarget const& target) c
         float const x = bot->GetPositionX() + distance * std::cos(angle);
         float const y = bot->GetPositionY() + distance * std::sin(angle);
         float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 50.0f, true, 120.0f);
-        if (z > INVALID_HEIGHT && target.Crystal.GetExactDist2d(x, y) <= SPOT_CRYSTAL_YD)
+        if (z > INVALID_HEIGHT && GroundPoint(state, target).GetExactDist2d(x, y) <= SPOT_CRYSTAL_YD)
             candidates.emplace(distance, Position(x, y, z));
     }
 

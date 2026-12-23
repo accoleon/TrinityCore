@@ -239,6 +239,7 @@ public:
         uint32 Key = 0;                     // the creatures the layer gave up on stay excluded until it changes
         std::vector<uint32> Entries;        // the creatures the goal wants dead
         Optional<Position> Point;           // the one thing to reach and use: nothing is pulled on the way
+        Optional<Position> Hunt;            // creatures of Entries stand around this point and are fought there
         Optional<Position> Grind;           // no thing to reach: ordinary enemies around this point are fought
         bool StandsGround = false;          // a fight that is lost by leaving it: no retreat
     };
@@ -264,6 +265,8 @@ public:
     bool GoalWalk(Player* bot, Position const& pos, float arrivalYd);
     /// Rests in place until the bot is ready for combat with at least \a healthPct of its health. False when ready, or when it cannot rest here.
     bool GoalRest(Player* bot, uint8 healthPct);
+    /// Turns a complete quest in from the quest log, as the client's "Complete Quest" button does for a quest without an ender.
+    bool GoalTurnIn(Player* bot, uint32 questId);
     /// Takes \a questId off the quest log as a client's abandon does.
     bool GoalDropQuest(Player* bot, uint32 questId, std::string const& why) { return AbandonLogQuest(bot, questId, why); }
 
