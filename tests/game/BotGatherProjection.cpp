@@ -1106,6 +1106,52 @@ TEST_CASE("BotGatherProjection: a gather past the limit is taken for a pack that
     CHECK_FALSE(takes(0.30, 0.26, 0.29, 0.02));
 }
 
+TEST_CASE("BotGatherProjection: a pack is taken beside a boss when the seconds saved are worth the danger added", "[bots][gather]")
+{
+    double const limit = OVERLAP_MAX_DEATH_CHANCE;
+    // The pack adds 0.22, the boss is as dangerous alone; the tank's part is mostly the boss's.
+    CHECK(WorthBesideBoss(0.85, 0.32, 0.60, 0.20, 40.0, limit));
+    CHECK_FALSE(WorthBesideBoss(0.85, 0.32, 0.60, 0.20, 20.0, limit));
+    CHECK_FALSE(WorthBesideBoss(0.85, 0.32, 0.60, 0.05, 40.0, limit));
+    CHECK_FALSE(WorthBesideBoss(std::numeric_limits<double>::infinity(), 0.1, 0.60, 0.05, 300.0, limit));
+
+    // What the boss loses while the pack is fought beside it.
+    Fight fight;
+    fight.D1 = 100.0;
+    fight.AoeExp = 1.0;
+    Target pack, boss;
+    pack.Health = 1000.0;
+    pack.Drawn = false;
+    boss = pack;
+    boss.Health = 100000.0;
+    boss.Stays = true;
+    SimResult const both = Simulate(fight, { pack, boss });
+    CHECK(both.Killed);
+    CHECK(both.StaysDamage > 0.0);
+    CHECK(both.StaysDamage < 100000.0);
+    CHECK(Simulate(fight, { pack }).StaysDamage == 0.0);
+}
+
+TEST_CASE("BotGatherProjection: packs are one fight when the seconds saved are worth the danger added", "[bots][gather]")
+{
+    double const limit = MAX_DEATH_CHANCE;
+    auto const worth = [&](double with, double tank, double apart, double withSec, double apartSec, double scale = 1.0)
+    {
+        return WorthTogether(DeathsOf(with), DeathsOf(tank), DeathsOf(apart), withSec, apartSec, limit * scale, scale);
+    };
+    // 75 seconds saved for a chance of about 0.29 more.
+    CHECK(worth(0.50, 0.10, 0.30, 70.0, 145.0));
+    // The same danger for ten seconds is not worth it, nor for a fight that takes longer.
+    CHECK_FALSE(worth(0.50, 0.10, 0.30, 70.0, 80.0));
+    CHECK_FALSE(worth(0.50, 0.10, 0.30, 90.0, 80.0));
+    // The tank's own part and the whole have their bounds.
+    CHECK_FALSE(worth(0.50, 0.26, 0.30, 70.0, 145.0));
+    CHECK_FALSE(worth(0.65, 0.10, 0.60, 70.0, 145.0));
+    CHECK_FALSE(worth(1.0, 0.10, 0.30, 70.0, 300.0));
+    // A wipe makes the party more careful.
+    CHECK_FALSE(worth(0.50, 0.10, 0.30, 70.0, 145.0, 0.7));
+}
+
 TEST_CASE("BotGatherProjection: the seconds of a stand teach the curve until another creature joins", "[bots][gather]")
 {
     // On their way to the tank, then on it, then with a caster that stays behind, then with fewer alive.

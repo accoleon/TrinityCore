@@ -813,9 +813,8 @@ namespace
         run.Pull.WalkJoined = joined;
         double killSec = 0.0;
         BotGatherCapacity::EitherWay together;
-        if (!undrawn.empty())
-            BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
-        bool const stops = BotPullApproach::StopsForJoined(joined, undrawn.size(), together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
+        bool const fits = !undrawn.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
+        bool const stops = !fits && BotPullApproach::StopsForJoined(joined, undrawn.size(), together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "joined").UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx)
             .UInt("joined", uint32(joined)).UInt("fighting", uint32(fighting.size())).UInt("undrawn", uint32(undrawn.size()))
             .Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("stops", stops).Emit();

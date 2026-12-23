@@ -238,11 +238,13 @@ public:
     /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not);
     /// \a partySpikes: whether two creatures whose casts strike every member would meet, which no projection passes.
     /// \a either: the party fights \a next either way, beside the fight or after it (the route's next pull): it is taken too when it adds next to
-    /// nothing to the chances of both fights on their own (`BotGatherProjection::TakesTogether`). Gets those chances.
+    /// nothing to the chances of both fights on their own (`BotGatherProjection::TakesTogether`), or saves more than what it adds costs
+    /// (`BotGatherProjection::WorthTogether`). Gets those chances.
     struct EitherWay
     {
         double Chance = -1.0;       // of a death in the one fight (-1: none was projected)
         double Added = -1.0;        // of it, what the one fight adds (-1: the limit passed it, or no fight of its own was projected)
+        double SavedSec = 0.0;      // what it saves over both fights apart (0: as `Added`)
     };
     static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
         std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr, EitherWay* either = nullptr);
@@ -250,7 +252,7 @@ public:
     static std::size_t LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
         Creature const* next);
     /// The projection of a \a pack fought on beside \a boss, which comes to it in \a arriveSec, until the pack is dead
-    /// (`BotGatherProjection::BossTakesPack`). A boss without a row never fits. The chances are -1 where nothing was projected.
+    /// (`BotGatherProjection::BossTakesPack`, `WorthBesideBoss`). A boss without a row never fits. The chances are -1 where nothing was projected.
     struct BossFit
     {
         bool Fits = false;
@@ -258,6 +260,7 @@ public:
         double Chance = -1.0;       // of a death until then
         double TankChance = -1.0;   // of the tank's
         double Added = -1.0;        // over that of the boss alone in the same seconds
+        double SavedSec = 0.0;      // what the one fight saves over the pack's own and the boss after it
     };
     /// \a ahead: the pack is not fought yet, and the members are projected at their full health.
     static BossFit FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,

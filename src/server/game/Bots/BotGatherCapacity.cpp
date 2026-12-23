@@ -829,6 +829,7 @@ namespace
         bool PartySpikes = false;       // two creatures whose casts strike every member meet in it (`PartySpikesMeet`)
         std::size_t Summoned = 0;       // the creatures those of the set summon before it is killed
         double Absorbed = 0.0;          // the damage their shields take before that
+        double StaysDamage = 0.0;       // the party's damage on a boss fought on after them (`SimResult::StaysDamage`)
         CastCount Casts;                // what becomes of the interruptible casts to the projected kill
     };
 
@@ -907,6 +908,7 @@ namespace
         out.Casts = kill.Casts;
         out.Summoned = kill.Summoned;
         out.Absorbed = kill.Absorbed;
+        out.StaysDamage = kill.StaysDamage;
         for (std::size_t i = 0; i < out.Members.size(); ++i)
         {
             bool const isTank = bodies[i].Tank;
@@ -1047,15 +1049,17 @@ namespace
         return ProjectWithPatrols(drawn, tank, run, members, targets, all, stand, key, otherPerTank, seedPerHealth, d1, lust, joined, true);
     }
 
-    /// The chances of a death added up over the fight of \a targets on their own: \a fights, they fight already, in reach and with the members at the
+    struct Alone { double Deaths = 0.0; double Sec = 0.0; };
+
+    /// The chances of a death added up over the fight of \a targets on their own and its seconds to the kill: \a fights, they fight already, in reach and with the members at the
     /// health they have; else one pack, drawn to the tank, that finds the members at their full health.
-    double DeathsAlone(Model fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust, bool fights)
+    Alone FoughtAlone(Model fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust, bool fights)
     {
         fit.DrawSec = fights ? 0.0 : STACK_SEC;
         for (Target& target : targets)
             target.ArriveSec = 0.0;
         FightProj const proj = ProjectFight(fit, tank, members, std::move(targets), d1, lust, fights);
-        return DeathsOf(proj.Killed ? proj.Chance : 1.0);
+        return { DeathsOf(proj.Killed ? proj.Chance : 1.0), proj.Killed ? proj.KillSec : BotGatherProjection::SIM_HORIZON_SEC };
     }
 
     /// The creature \a attacker's damage counts for: itself, a summon its summoner; null for a player's.
@@ -1184,10 +1188,13 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
         either->Chance = proj.Chance;
         if (!fighting.empty() && proj.Killed && proj.Deaths > 0.0 && proj.Min >= 0.0 && !proj.PartySpikes)
         {
-            double const fought = DeathsAlone(party.Fit, tank, members, { targets.begin() + std::ptrdiff_t(brought.size()), targets.end() }, d1, false, true);
-            double const later = DeathsAlone(party.Fit, tank, members, brought, d1, false, false);
-            either->Added = AddedChance(DeathsOf(proj.Chance), fought + later);
-            if (TakesTogether(DeathsOf(proj.Chance), proj.TankDeaths, fought + later, std::max(fought, later), drawn.MaxChance * drawn.Scale, drawn.Scale))
+            Alone const fought = FoughtAlone(party.Fit, tank, members, { targets.begin() + std::ptrdiff_t(brought.size()), targets.end() }, d1, false, true);
+            Alone const later = FoughtAlone(party.Fit, tank, members, brought, d1, false, false);
+            double const with = DeathsOf(proj.Chance), apart = fought.Deaths + later.Deaths, limit = drawn.MaxChance * drawn.Scale;
+            either->Added = AddedChance(with, apart);
+            either->SavedSec = fought.Sec + walkSec + later.Sec - proj.KillSec;
+            if (TakesTogether(with, proj.TankDeaths, apart, std::max(fought.Deaths, later.Deaths), limit, drawn.Scale)
+                || WorthTogether(with, proj.TankDeaths, apart, proj.KillSec, fought.Sec + walkSec + later.Sec, limit, drawn.Scale))
                 proj.Min = -1.0;
         }
     }
@@ -1240,6 +1247,7 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     comes.ArriveSec = arriveSec;
     std::vector<Target> alone = { comes };
     alone.front().Stays = false;
+    std::vector<Target> const own(targets);
     targets.push_back(std::move(comes));
     FightProj const with = ProjectFight(fit, tank, members, std::move(targets), d1, false, !ahead);
     if (!with.Killed || with.PartySpikes || with.KillSec <= 0.0)
@@ -1249,7 +1257,10 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     out.Chance = with.Chance;
     out.TankChance = BotGatherProjection::DeathChance(with.TankDeaths);
     out.Added = BotGatherProjection::AddedChance(with.Deaths, without.Deaths);
-    out.Fits = BotGatherProjection::BossTakesPack(with.Deaths, with.TankDeaths, without.Deaths, OVERLAP_MAX_DEATH_CHANCE);
+    // The boss loses health meanwhile, which the party would take from it alone later.
+    out.SavedSec = FoughtAlone(party.Fit, tank, members, own, d1, false, !ahead).Sec + with.StaysDamage / d1 - with.KillSec;
+    out.Fits = BotGatherProjection::BossTakesPack(with.Deaths, with.TankDeaths, without.Deaths, OVERLAP_MAX_DEATH_CHANCE)
+        || BotGatherProjection::WorthBesideBoss(with.Deaths, with.TankDeaths, without.Deaths, without.TankDeaths, out.SavedSec, OVERLAP_MAX_DEATH_CHANCE);
     return out;
 }
 
@@ -1717,21 +1728,23 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         }
         bool const pass = proj.Killed && proj.Min < 0.0;
         double const limit = drawn.MaxChance * drawn.Scale;
-        // A gather past the limit because of a pack that passes it alone, which the party fights either way. A fight that is lost once every patrol
+        // A gather past the limit because of a pack that passes it alone, which the party fights either way, or one that saves more than its danger costs. A fight that is lost once every patrol
         // joins has no part of the tank's to judge (`Deaths` 0), so it is no such gather.
-        bool together = false;
+        bool together = false, worth = false;
         if (!pass && !first && !subset && beside.empty() && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes && DeathChance(proj.TankDeaths) <= limit)
         {
-            double apart = 0.0, worst = 0.0;
+            double apart = 0.0, worst = 0.0, apartSec = walked;
             for (uint32 const number : taken)
             {
                 std::vector<Target> pack;
                 std::copy_if(packs.begin(), packs.end(), std::back_inserter(pack), [&](Target const& target) { return target.Pack == number + 1; });
-                double const alone = DeathsAlone(fit, tank, members, std::move(pack), d1, lust, false);
-                apart += alone;
-                worst = std::max(worst, alone);
+                Alone const alone = FoughtAlone(fit, tank, members, std::move(pack), d1, lust, false);
+                apart += alone.Deaths;
+                worst = std::max(worst, alone.Deaths);
+                apartSec += alone.Sec;
             }
-            together = GathersPastLimit(DeathsOf(proj.Chance), proj.TankDeaths, apart, worst, limit, drawn.Scale);
+            worth = WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, proj.KillSec, apartSec, limit, drawn.Scale);
+            together = worth || GathersPastLimit(DeathsOf(proj.Chance), proj.TankDeaths, apart, worst, limit, drawn.Scale);
         }
         char a[16], b[16];
         candidates << targets.size() + likely << (joined.empty() ? "" : "p") << ':' << Fmt(proj.KillSec, a, sizeof(a)) << '/' << Fmt(proj.Min, b, sizeof(b))
@@ -1748,7 +1761,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             for (PatrolJoin const& join : joined)
                 chosenExpected.push_back({ join.Patrol->GetGUID(), join.Chance, join.ReturnMs / 1000.0f, join.Together });
             creaturesAt = uint32(takenCreatures.size() + likely);
-            reason = together ? "together" : first && !pass ? "forced" : taken.size() == order.size() ? "full" : subset ? "subset" : "capacity";
+            reason = worth ? "worth" : together ? "together" : first && !pass ? "forced" : taken.size() == order.size() ? "full" : subset ? "subset" : "capacity";
         }
         if (!pass && !first && !together)
         {

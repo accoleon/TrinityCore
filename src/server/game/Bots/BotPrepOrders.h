@@ -486,6 +486,7 @@ private:
         ObjectGuid Boss;                // the boss that comes, empty for a pack
         double Chance = -1.0;           // of a death in the one fight; with a boss, until the creatures of the fight are dead
         double Added = -1.0;            // what the one fight adds to the chances of both on their own (`BotGatherCapacity::EitherWay`)
+        double SavedSec = 0.0;          // what it saves over both on their own (`BotGatherCapacity::EitherWay`)
         float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated

@@ -70,6 +70,11 @@ namespace BotGatherProjection
     // the chances of each on its own, and the chance of the whole stays under BESIDE_WHOLE_CHANCE unless one of them passes that alone (`TakesTogether`).
     constexpr double BESIDE_ADDED_CHANCE = 0.05;
     constexpr double BESIDE_WHOLE_CHANCE = 0.35;
+    // They are taken together as well when the seconds one fight saves over the fights apart are worth the chance of a death it adds (`WorthTogether`).
+    // FIRST_DEATH_SEC: what a first death costs a key, with the share of them that end in a wipe. Past WORTH_WHOLE_CHANCE the party does not live
+    // through enough of the fights to save anything.
+    constexpr double FIRST_DEATH_SEC = 120.0;
+    constexpr double WORTH_WHOLE_CHANCE = 0.6;
     // The share of the whole fight's hits a second a creature deals the tank from its entry in combat to the stand, measured over the draws of
     // recorded gathers: it runs to a tank that comes to meet it, strikes, and falls behind. A tank that defers its damage (Stagger) pays most of
     // that out after the stand.
@@ -273,6 +278,7 @@ namespace BotGatherProjection
         std::size_t Summoned = 0;           // the creatures summoned in it
         double Stacks = 0.0;                // the most enrage stacks one creature carried
         double Absorbed = 0.0;              // the damage the creatures' shields took
+        double StaysDamage = 0.0;           // the party's damage on a `Target::Stays` until then
     };
 
     /// The party's damage on \a n creatures in reach over its damage on one, \a sinceStand seconds of the party's own pace after
@@ -373,6 +379,11 @@ namespace BotGatherProjection
                 if (targets[i].Health <= 0.0 && !targets[i].Enrages.empty())
                     r.Stacks = std::max(r.Stacks, GiveEnrages(targets, i, t));
         };
+        auto const strike = [&r](Target& target, double damage)
+        {
+            r.Absorbed += target.Strike(damage);
+            r.StaysDamage += target.Stays ? damage : 0.0;
+        };
         double perCreature = 0.0;   // the damage a second each creature in reach took last
         std::size_t held = std::numeric_limits<std::size_t>::max();     // the `StruckFirst` target that is struck until it is dead
         for (double t = 0.0; t < fight.DrawSec + SIM_HORIZON_SEC; t += SIM_STEP_SEC)
@@ -439,7 +450,7 @@ namespace BotGatherProjection
                 double const each = fight.D1 * DrawPace(fight, alive, reach) * (1.0 - casts.Controlled()) / double(alive - reach) * SIM_STEP_SEC;
                 for (Target& target : targets)
                     if (target.Health > 0.0 && target.ArriveSec <= t && !inReach(target))
-                        r.Absorbed += target.Strike(each);
+                        strike(target, each);
             }
             if (!reach)
             {
@@ -456,9 +467,9 @@ namespace BotGatherProjection
             perCreature = spread / SIM_STEP_SEC;
             for (Target& target : targets)
                 if (inReach(target))
-                    r.Absorbed += target.Strike(spread);
+                    strike(target, spread);
             if (targets[struck].Health > 0.0)
-                r.Absorbed += targets[struck].Strike(damage * FOCUS_SHARE * SIM_STEP_SEC);
+                strike(targets[struck], damage * FOCUS_SHARE * SIM_STEP_SEC);
             giveEnrages(t);
         }
         return r;
@@ -555,6 +566,14 @@ namespace BotGatherProjection
         return std::isfinite(without) && AddedChance(with, without) <= limit && DeathChance(tank) <= limit;
     }
 
+    /// Whether a pack is worth its danger beside a boss that `BossTakesPack` refuses: \a savedSec, what the one fight saves over the pack's own and the boss
+    /// after it, against what the pack adds (`FIRST_DEATH_SEC`). \a tankWithout: the tank's part of \a without; what the pack adds to it stays under \a limit.
+    inline bool WorthBesideBoss(double with, double tank, double without, double tankWithout, double savedSec, double limit)
+    {
+        return std::isfinite(with) && std::isfinite(without) && AddedChance(tank, tankWithout) <= limit
+            && AddedChance(with, without) * FIRST_DEATH_SEC <= savedSec;
+    }
+
     /// The chances added up behind the chance of a death \a chance.
     inline double DeathsOf(double chance) { return chance < 1.0 ? -std::log1p(-chance) : std::numeric_limits<double>::infinity(); }
 
@@ -575,6 +594,15 @@ namespace BotGatherProjection
     inline bool GathersPastLimit(double with, double tank, double apart, double worst, double limit, double scale)
     {
         return DeathChance(worst) > limit && TakesTogether(with, tank, apart, worst, limit, scale);
+    }
+
+    /// Whether one fight of packs the route takes either way is worth its danger: \a withSec, its seconds to the kill, against \a apartSec, those of the
+    /// packs' own fights and the walks between them. The other arguments are `TakesTogether`'s: the tank's own part stays under \a limit, since its death
+    /// is seldom the only one.
+    inline bool WorthTogether(double with, double tank, double apart, double withSec, double apartSec, double limit, double scale)
+    {
+        return std::isfinite(with) && DeathChance(tank) <= limit && DeathChance(with) <= WORTH_WHOLE_CHANCE * scale
+            && AddedChance(with, apart) * FIRST_DEATH_SEC <= (apartSec - withSec) * scale;
     }
 
     /// Whether a second of a fight shows what the party deals to \a fighting creatures: from the first in which they stand on the tank (\a stacked)
