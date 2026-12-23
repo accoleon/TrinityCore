@@ -23,6 +23,9 @@ void AddSC_silvermoon_city_midnight();
 // Prey unlock quests
 void AddSC_quel_thalas_prey_unlock();
 
+// Voidstorm
+void AddSC_zone_voidstorm();
+
 // Quel'Danas
 void AddSC_quel_danas_intro();
 
@@ -61,6 +64,9 @@ void AddQuelThalasScripts()
 
     // Prey unlock quests
     AddSC_quel_thalas_prey_unlock();
+
+    // Voidstorm
+    AddSC_zone_voidstorm();
 
     // Quel'Danas
     AddSC_quel_danas_intro();
