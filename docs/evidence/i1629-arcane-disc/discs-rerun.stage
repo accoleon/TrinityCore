@@ -1,0 +1,24 @@
+# Second run, after the first: fresh copies for the relog, a first-stage boarding and the cannon. Quest 70041 (Storm-Eater's Fury) off and on the Arcane Disc, plus the Scarlet Cannon (quest 12701).
+defaults
+  level 66
+  gear provision
+  goal questing
+
+bot Discf human warrior
+  quests rewarded 66009
+  quest 70041 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450
+  at 2444 -3284 -2997 1246
+
+bot Discg human mage
+  quests rewarded 66009
+  quest 70041 held 40/150 1/1 1/1 0/3 0/200
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 451
+  at 2444 -3284 -2997 1246
+
+bot Cannonm human deathknight blood
+  level 10
+  quests rewarded 12593 12619 12842 12848 12636 12641 12657 12850 12670 12678 12679 12680 12687 12697 12698 12700
+  quest 12701 held
+  route "Leveling Guides\Starter Guides\Death Knight Starter" step 49
+  at 609 2262 -6190 14
