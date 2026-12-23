@@ -1187,7 +1187,19 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
         durabilityLoss = false;
 
     if (killed)
-        Unit::Kill(attacker, victim, durabilityLoss, skipSettingDeathState);
+    {
+        // a tapped creature that dies of its own periodic damage is its tapper's kill
+        Unit* killer = attacker;
+        if (attacker == victim && damagetype == DOT && victim->IsCreature())
+            for (ObjectGuid const& tapperGuid : victim->ToCreature()->GetTapList())
+                if (Player* tapper = ObjectAccessor::GetPlayer(*victim, tapperGuid))
+                {
+                    killer = tapper;
+                    break;
+                }
+
+        Unit::Kill(killer, victim, durabilityLoss, skipSettingDeathState);
+    }
     else
     {
         if (victim->GetTypeId() == TYPEID_PLAYER)
