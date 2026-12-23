@@ -3560,7 +3560,11 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") to loot item " + std::to_string(itemId)
             + " of quest " + std::to_string(questId), std::to_string(uint32(distance)) + " yd away");
-        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        // The objects hunted before their item's creatures stand far apart.
+        if (ObjectsOutyieldCreatures(itemId))
+            RideToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        else
+            WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -3577,6 +3581,9 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         return true;
     }
     state.ChestCloseInTarget.Clear();
+
+    if (bot->IsMounted())
+        BotTravelMgr::Dismount(bot);
 
     // In range: click it. The loot manager drives the core's own path
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
@@ -9136,7 +9143,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 if (objectsFirst)
                 {
                     if (NextObjectSourceSpawn(bot, state, GetItemSourceGameObjects(itemId), objectX, objectY, objectZ))
-                        WalkToTarget(bot, state, objectX, objectY, objectZ);
+                        RideToTarget(bot, state, objectX, objectY, objectZ);
                     return;
                 }
 

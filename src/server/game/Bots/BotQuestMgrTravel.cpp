@@ -3867,6 +3867,23 @@ void BotQuestMgr::WalkToTarget(Player* bot, State& state, float x, float y, floa
     MoveTo(bot, state, x, y, z);
 }
 
+void BotQuestMgr::RideToTarget(Player* bot, State& state, float x, float y, float z)
+{
+    constexpr uint32 MOUNT_RETRY_MS = 10000;
+    uint32 const now = getMSTime();
+    if (!bot->IsMounted() && !bot->IsInCombat() && !bot->HasUnitState(UNIT_STATE_CASTING)
+        && (!state.HuntMountMs || getMSTimeDiff(state.HuntMountMs, now) >= MOUNT_RETRY_MS))
+    {
+        state.HuntMountMs = now ? now : 1;
+        std::string summary;
+        sBotTravelMgr->TryStartMount(bot, bot->GetExactDist2d(x, y), summary);
+    }
+    // A step taken now would break the mount's cast.
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return;
+    WalkToTarget(bot, state, x, y, z);
+}
+
 void BotQuestMgr::BeginTravelPhase(State& state, uint32 now)
 {
     if (state.Phase == State::BudgetPhase::Travel)

@@ -936,6 +936,7 @@ private:
         uint32 HuntSpawnItemId = 0;             // the item objective it belongs to
         struct HuntSpawnPoint { float X, Y, Z; };
         std::vector<HuntSpawnPoint> HuntEmptiedSpawns;
+        uint32 HuntMountMs = 0;     // the last mount tried on the way to a spawn (RideToTarget)
         // Chests the item hunt skips for the step: guids that gave
         // `Items.loot.empty`, and guids already reported as `Items.loot.skip`.
         uint32 EmptiedChestStep = UINT32_MAX;   // state.Step the two lists belong to
@@ -1739,6 +1740,8 @@ private:
     /// StepSplitsTravelBudget. The layer walks (hazard avoidance, the pack
     /// retreat, the engagement hold) call `MoveTo` and keep the single-budget accounting.
     void WalkToTarget(Player* bot, State& state, float x, float y, float z);
+    /// WalkToTarget for a point far enough that a player would ride or fly there: the bot mounts first.
+    void RideToTarget(Player* bot, State& state, float x, float y, float z);
     /// A point the bot walks to and waits at (a guide point or a creature's spawn while no target lives): when it lies in
     /// a harmful magma/slime liquid, (x, y, z) become the nearest dry spot round it (BotHazard::FindDryPointNear), so the
     /// bot waits there instead of in the liquid and its arrival is measured there. Returns whether the point moved.
