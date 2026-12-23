@@ -1,0 +1,86 @@
+E=/home/accoleon/wowmidnight/stacks/active/i1929/logs/worldserver/bots-events.sqlite
+q(){ sqlite3 -readonly -separator '|' $E "$1"; }
+J="event e join bot b using(guid) where b.name in ('Ambrelb','Borrinb','Celdanb','Dorganb','Elwinb','Falkurb','Zylanb','Zorrikb','Zennorb','Zudrinb')"
+echo "-- 66577"
+q "select b.name, e.id, strftime('%H:%M:%S',t/1000,'unixepoch','localtime'), feature||'.'||type, json_extract(payload,'\$.step'), json_extract(payload,'\$.entry'), json_extract(payload,'\$.gossip_option_id'), json_extract(payload,'\$.result') from $J and json_extract(payload,'\$.quest')=66577 and type in ('gossip','turned_in','mechanic_skip','given_up','problem') order by b.name,e.id"
+q "select count(*) from $J and payload like '%no_credit%'"
+echo "-- latest step"
+q "select b.name, max(e.id), json_extract(payload,'\$.step'), type, json_extract(payload,'\$.action'), json_extract(payload,'\$.quest_id'), strftime('%H:%M:%S',t/1000,'unixepoch','localtime') from $J and subsystem='Guide' and feature='step' group by b.name"
+echo "-- later quests"
+q "select b.name, e.id, strftime('%H:%M:%S',t/1000,'unixepoch','localtime'), feature||'.'||type, json_extract(payload,'\$.step'), json_extract(payload,'\$.quest'), json_extract(payload,'\$.objective'), json_extract(payload,'\$.reason'), substr(json_extract(payload,'\$.detail'),1,140) from $J and json_extract(payload,'\$.quest') in (72240,66589,66596) and type in ('objective','turned_in','mechanic_skip','given_up','problem') order by b.name,e.id"
+
+## output
+Tue Dec 22 10:41:14 PM PST 2026
+-- 66577
+Ambrelb|6700|22:32:40|interact.gossip|8|189569|55659|credited
+Ambrelb|6811|22:32:41|quest.turned_in|9|189569||
+Borrinb|6657|22:32:40|quest.given_up|0|||
+Borrinb|6936|22:32:41|interact.gossip|8|189569|55659|credited
+Borrinb|6971|22:32:42|quest.turned_in|9|189569||
+Celdanb|6695|22:32:40|interact.gossip|8|189569|55659|credited
+Celdanb|6803|22:32:41|quest.turned_in|9|189569||
+Dorganb|6712|22:32:40|interact.gossip|8|189569|55659|credited
+Dorganb|6819|22:32:41|quest.turned_in|9|189569||
+Elwinb|6690|22:32:40|interact.gossip|8|189569|55659|credited
+Elwinb|6795|22:32:41|quest.turned_in|9|189569||
+Falkurb|6737|22:32:40|interact.gossip|8|189569|55659|credited
+Falkurb|6828|22:32:41|quest.turned_in|9|189569||
+Zennorb|6782|22:32:41|interact.gossip|6|189569|55659|credited
+Zennorb|6895|22:32:41|quest.turned_in|9|189569||
+Zorrikb|6760|22:32:41|interact.gossip|6|189569|55659|credited
+Zorrikb|6886|22:32:41|quest.turned_in|9|189569||
+Zudrinb|6778|22:32:41|interact.gossip|6|189569|55659|credited
+Zudrinb|6892|22:32:41|quest.turned_in|9|189569||
+Zylanb|6772|22:32:41|interact.gossip|6|189569|55659|credited
+Zylanb|6889|22:32:41|quest.turned_in|9|189569||
+12
+-- latest step
+Ambrelb|14768|18|failed|kill|66589|22:38:15
+Borrinb|12862|18|failed|kill|66589|22:37:00
+Celdanb|12369|18|failed|kill|66589|22:36:42
+Dorganb|14775|18|failed|kill|66589|22:38:15
+Elwinb|12772|18|failed|kill|66589|22:36:58
+Falkurb|12373|18|failed|kill|66589|22:36:42
+Zennorb|18776|44|hold|||22:40:33
+Zorrikb|20194|44|hold|||22:41:08
+Zudrinb|18546|44|hold|||22:40:14
+Zylanb|19364|44|hold|||22:40:52
+-- later quests
+Ambrelb|14767|22:38:15|quest.problem|18|66589||objective_no_credit|objective total 0 after 240000 ms; objective 429652 (creature 189772) credit sources: smart_scripts action 33 on creature 189767; objective 
+Borrinb|12861|22:37:00|quest.problem|18|66589||objective_no_credit|objective total 0 after 240000 ms; objective 429652 (creature 189772) credit sources: smart_scripts action 33 on creature 189767; objective 
+Celdanb|12368|22:36:42|quest.problem|18|66589||objective_no_credit|objective total 0 after 240000 ms; objective 429652 (creature 189772) credit sources: smart_scripts action 33 on creature 189767; objective 
+Dorganb|14774|22:38:15|quest.problem|18|66589||objective_no_credit|objective total 0 after 240000 ms; objective 429652 (creature 189772) credit sources: smart_scripts action 33 on creature 189767; objective 
+Elwinb|12771|22:36:58|quest.problem|18|66589||objective_no_credit|objective total 0 after 240000 ms; objective 429652 (creature 189772) credit sources: smart_scripts action 33 on creature 189767; objective 
+Falkurb|12372|22:36:42|quest.problem|18|66589||objective_no_credit|objective total 0 after 240000 ms; objective 429652 (creature 189772) credit sources: smart_scripts action 33 on creature 189767; objective 
+Zennorb|8526|22:34:07|quest.objective|16|66589|429653||
+Zennorb|8638|22:34:10|quest.objective|17|72240|431790||
+Zennorb|8778|22:34:16|quest.objective|18|66589|429652||
+Zennorb|9044|22:34:27|quest.objective|19|66589|429654||
+Zennorb|9240|22:34:34|quest.turned_in|21|66589|||
+Zennorb|9263|22:34:34|quest.turned_in|22|72240|||
+Zennorb|9811|22:34:54|quest.objective|25|66596|429749||
+Zennorb|9825|22:34:54|quest.turned_in|28|66596|||
+Zorrikb|8542|22:34:07|quest.objective|16|66589|429653||
+Zorrikb|8654|22:34:10|quest.objective|17|72240|431790||
+Zorrikb|8797|22:34:16|quest.objective|18|66589|429652||
+Zorrikb|9073|22:34:27|quest.objective|19|66589|429654||
+Zorrikb|9266|22:34:34|quest.turned_in|21|66589|||
+Zorrikb|9282|22:34:34|quest.turned_in|22|72240|||
+Zorrikb|9830|22:34:54|quest.objective|25|66596|429749||
+Zorrikb|9847|22:34:54|quest.turned_in|28|66596|||
+Zudrinb|8514|22:34:07|quest.objective|16|66589|429653||
+Zudrinb|8625|22:34:10|quest.objective|17|72240|431790||
+Zudrinb|8766|22:34:16|quest.objective|18|66589|429652||
+Zudrinb|9055|22:34:27|quest.objective|19|66589|429654||
+Zudrinb|9237|22:34:34|quest.turned_in|21|66589|||
+Zudrinb|9260|22:34:34|quest.turned_in|22|72240|||
+Zudrinb|9804|22:34:54|quest.objective|25|66596|429749||
+Zudrinb|9822|22:34:54|quest.turned_in|28|66596|||
+Zylanb|8499|22:34:06|quest.objective|16|66589|429653||
+Zylanb|8612|22:34:10|quest.objective|17|72240|431790||
+Zylanb|8749|22:34:16|quest.objective|18|66589|429652||
+Zylanb|9029|22:34:26|quest.objective|19|66589|429654||
+Zylanb|9233|22:34:34|quest.turned_in|21|66589|||
+Zylanb|9249|22:34:34|quest.turned_in|22|72240|||
+Zylanb|9795|22:34:54|quest.objective|25|66596|429749||
+Zylanb|9819|22:34:54|quest.turned_in|28|66596|||

@@ -1,0 +1,38 @@
+# item 1929: 10 solo level 20 Alliance bots beside Wrathion 189569, quest 66577 just accepted
+# route "step N" is the guide step_order: 4 = RestedXP talk 66577, 5 = Zygor talk 66577
+defaults
+  level 20
+  quests rewarded 65436
+  quest 66577 held
+  at 0 -8309.6 335.6 155.4
+  goal questing
+
+bot Ambrel human male priest
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Borrin dwarf male mage
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Celdan human male warrior
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Dorgan dwarf male priest
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Elwin human male mage
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Falkur dwarf male warrior
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Zylan human male priest
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 5
+
+bot Zorrik dwarf male warrior
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 5
+
+bot Zennor human male mage
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 5
+
+bot Zudrin dwarf male priest
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 5
