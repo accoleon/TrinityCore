@@ -1,0 +1,9 @@
+# One fury warrior beside the first luggage object, on the guide step that opens the quest's collection.
+bot Pillowa human male warrior fury 63
+  gear provision dps
+  at 2444 1004 -1048.7 516.5
+  goal none
+  .bots quest Pillowa remove 70741
+  .bots quest Pillowa add 70741
+  .bots goal Pillowa questing
+  .bots guide stage Pillowa 38 Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)
