@@ -140,6 +140,7 @@ namespace
         uint32 MaxStacks = 1;
         uint32 Spell = 0;
         float FirstSec = 0.0f;      // from its engage to the first cast's end
+        float ReachYd = 0.0f;       // how far from it the cast takes health
     };
 
     /// \a creature's repeated maximum health loss from its SmartAI casts; none: 0. Read once per entry.
@@ -166,9 +167,10 @@ namespace
                 float const lossPct = -float(effect.CalcBaseValue(creature, nullptr, 0, -1));
                 if (lossPct <= known->second.LossPct || periodSec <= 0.0f)
                     continue;
-                uint32 const held = info->GetMaxDuration() > 0 ? uint32(float(info->GetMaxDuration()) / 1000.0f / periodSec) : 1;
-                known->second = { lossPct, periodSec, std::clamp<uint32>(held, 1, std::max<uint32>(info->StackAmount, 1)), info->Id,
-                    float(holder.event.minMaxRepeat.min + info->CalcCastTime()) / 1000.0f };
+                uint32 const stacks = BotTargetPlan::StacksHeld(float(info->GetMaxDuration()) / 1000.0f, periodSec, info->StackAmount);
+                known->second = { lossPct, periodSec, stacks, info->Id,
+                    float(holder.event.minMaxRepeat.min + info->CalcCastTime()) / 1000.0f,
+                    std::max(effect.CalcRadius(nullptr, SpellTargetIndex::TargetA).Max, effect.CalcRadius(nullptr, SpellTargetIndex::TargetB).Max) };
             }
         }
         return known->second;
@@ -1520,6 +1522,11 @@ Unit* BotAI::RunTargetOrder()
     }
     _targetOrder.Accepted = true;
     return hold ? nullptr : target;
+}
+
+float BotAI::MaxHealthCastYd(Creature const* creature)
+{
+    return RepeatedLossOf(creature).ReachYd;
 }
 
 bool BotAI::EscortsCaster(ObjectGuid caster) const

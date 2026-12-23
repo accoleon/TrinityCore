@@ -1,0 +1,18 @@
+Randomness seeded to: 2037639557
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.5.3 host application.
+Run with -? for options
+-------------------------------------------------------------------------------
+Soak planner: a member of the whole party's circle stands in ground that keeps
+              the storm's pushes off
+-------------------------------------------------------------------------------
+/src/tests/game/BotSoakOrders.cpp:1436
+...............................................................................
+/src/tests/game/BotSoakOrders.cpp:1451: FAILED:
+  REQUIRE( dist(*spot, beside.first, beside.second) < 5.2f )
+with expansion:
+  5.5f < 5.2f
+===============================================================================
+test cases:   1190 |   1189 passed | 1 failed
+assertions: 761553 | 761552 passed | 1 failed

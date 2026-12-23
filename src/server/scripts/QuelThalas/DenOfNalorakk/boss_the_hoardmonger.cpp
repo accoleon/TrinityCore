@@ -636,7 +636,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     // The bellow and the slam, each at its place in the cycle.
     void UpdateAbilities()
     {
-        while (uint32 const eventId = events.ExecuteEvent())
+        while (uint32 eventId = events.ExecuteEvent())
         {
             if (IsBusy(eventId == EVENT_EARTHSHATTER_SLAM ? LeapInRecovery : 0ms))
             {

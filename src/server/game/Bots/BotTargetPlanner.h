@@ -21,6 +21,7 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <algorithm>
 #include <map>
 #include <string>
 #include <utility>
@@ -236,6 +237,13 @@ namespace BotTargetPlan
     /// The health (percent of a member's maximum) the finished casts of \a enemy hold off a member when it lives \a liveSec more: the
     /// mean over lives of 0.7 to 1.3 times that (a kill's time is known no better).
     float CastHarmPct(Enemy const& enemy, float liveSec);
+
+    /// How many auras of a cast that comes each \a periodSec a member holds at once: an application renews the ones before it, so they
+    /// stack to \a limit when the cast comes again within \a auraSec.
+    constexpr uint32 StacksHeld(float auraSec, float periodSec, uint32 limit)
+    {
+        return auraSec >= periodSec ? std::max<uint32>(limit, 1) : 1;
+    }
     /// Whether a dealer walks \a walkSec to \a enemy, away from the stack, now, to have it dead \a killSec later: the health its casts
     /// take until then, and what the damage missing from the stack costs by lengthening the fight with \a fighting enemies, against
     /// its casts when it is killed after \a waitSec. \a arrivalSec: until the tank brings the stack to it (negative: never), the

@@ -136,3 +136,11 @@ TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost w
     // One that summons kill-first creatures stays before it.
     CHECK(Pick({ pack[0], with(Spirit(), 40.7e6, 0.0, 0.0, true), striker, gatherer }, -1, 2.0e6) == 1);
 }
+
+TEST_CASE("Priority enemy: a kill-first creature is struck past the leash as far as its cast takes maximum health", "[botpriority]")
+{
+    // Insatiable Hunger reaches 60 yd, the assist's leash is 40.
+    REQUIRE(LeashYd(40.0f, 60.0f) == 60.0f);
+    REQUIRE(LeashYd(40.0f, 0.0f) == 40.0f);
+    REQUIRE(LeashYd(40.0f, 10.0f) == 40.0f);
+}

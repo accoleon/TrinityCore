@@ -1128,7 +1128,11 @@ private:
     /// follow anchor alone is what stops it from refusing the fight the party is
     /// already in.
     /// \a leashed false: whatever its distance from the party.
+    /// A kill-first creature the party fights whose repeated cast lowers maximum health is kept as far as that cast reaches
+    /// (`BotPriorityEnemy::LeashYd`).
     bool IsAssistTargetInReach(Unit* target, bool leashed = true);
+    /// The reach of the cast \a creature repeats that lowers the maximum health of the players round it; 0: it has none.
+    static float MaxHealthCastYd(Creature const* creature);
     /// Whether this bot holds the ranged healer posture and `target` stands beyond its rotation's damage spell range
     /// while another enemy of the party's fight is within it: the healer keeps its stand and damages that one.
     bool HealerDamageOutOfReach(Unit* target);

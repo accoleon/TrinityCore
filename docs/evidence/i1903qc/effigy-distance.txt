@@ -1,0 +1,22 @@
+po
+   ('boss', 'away: nearest 30-40', 'none') 39
+   ('boss', 'away: nearest 30-40', 'ordered') 1
+   ('boss', 'away: nearest >40', 'none') 243
+   ('boss', 'away: nearest >40', 'ordered') 23
+   ('boss', 'away: nearest member <=30', 'none') 252
+   ('boss', 'away: nearest member <=30', 'ordered') 8
+   ('boss', 'near', 'none') 151
+   ('trash', 'away: nearest 30-40', 'none') 26
+   ('trash', 'away: nearest 30-40', 'ordered') 7
+   ('trash', 'away: nearest >40', 'none') 66
+   ('trash', 'away: nearest >40', 'ordered') 4
+   ('trash', 'away: nearest member <=30', 'none') 73
+   ('trash', 'away: nearest member <=30', 'ordered') 105
+   ('trash', 'near', 'none') 111
+   ('trash', 'near', 'ordered') 328
+no
+   ('trash', 'away: nearest >40', 'none') 97
+   ('trash', 'away: nearest member <=30', 'none') 23
+   ('trash', 'away: nearest member <=30', 'ordered') 53
+   ('trash', 'near', 'none') 51
+   ('trash', 'near', 'ordered') 238

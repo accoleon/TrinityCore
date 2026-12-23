@@ -1,0 +1,4 @@
+no +20 bellows 20 plan rows {'fresh': 4, 'plan': 27, 'expected': 25, 'outcome': 27, 'issued': 8} {'with a group cooldown -4..+2 s': 10} predicted deadly hits on the four others {'answered': 82, 'unanswered': 37} killed by the bellow 0
+no +24 bellows 40 plan rows {'fresh': 6, 'plan': 61, 'expected': 132, 'outcome': 61, 'issued': 15} {'with a group cooldown -4..+2 s': 14} predicted deadly hits on the four others {'answered': 158, 'unanswered': 109} killed by the bellow 4
+po +20 bellows 41 plan rows {} {'with a group cooldown -4..+2 s': 16} predicted deadly hits on the four others {'answered': 53, 'unanswered': 34} killed by the bellow 9
+po +24 bellows 34 plan rows {} {'with a group cooldown -4..+2 s': 8} predicted deadly hits on the four others {'answered': 51, 'unanswered': 55} killed by the bellow 12

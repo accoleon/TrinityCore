@@ -191,6 +191,10 @@ namespace BotPriorityEnemy
         return taken;
     }
 
+    /// How far from the nearest member a kill-first creature is still struck: the assist's \a leash, or as far as its repeated cast takes
+    /// maximum health (\a castYd, 0: none). Past the leash it still weakens the whole party for as long as it lives.
+    constexpr float LeashYd(float leash, float castYd) { return std::max(leash, castYd); }
+
     /// Whether a damage dealer of \a spec (`ChrSpecialization`) turns from the priority enemy to a kill-first creature beside it after the
     /// others: the specializations whose dealers name such a creature in fewer than a quarter of their single-target casts at +20 to +25
     /// (Arms, Subtlety, Havoc; Outlaw, Feral and Frost in more than a third).

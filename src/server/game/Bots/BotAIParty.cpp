@@ -22,6 +22,7 @@
 #include "BotGateOrders.h"
 #include "BotPassageOrders.h"
 #include "BotPrepOrders.h"
+#include "BotPriorityEnemy.h"
 #include "BotPullApproachOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotWayOrders.h"
@@ -804,6 +805,8 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
         return true;
 
     bool const instance = me->GetMap()->Instanceable();
+    float nearestYd = std::numeric_limits<float>::max();
+    bool fought = false;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -813,11 +816,18 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
         if (instance && member != me && member->GetDistance(me) > BOT_ASSIST_INSTANCE_MEMBER_SPAN)
             continue;
 
-        if (member->GetDistance(target) <= leash)
+        float const yd = member->GetDistance(target);
+        if (yd <= leash)
             return true;
+        nearestYd = std::min(nearestYd, yd);
+        fought = fought || target->IsInCombatWith(member);
     }
 
-    return false;
+    // A kill-first creature that lowers the maximum health of everybody its repeated cast reaches is the party's as far as that cast.
+    Creature const* const creature = target->ToCreature();
+    if (!fought || !creature || !BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry()))
+        return false;
+    return nearestYd <= BotPriorityEnemy::LeashYd(leash, MaxHealthCastYd(creature));
 }
 
 bool BotAI::IsPartyFighting(Unit* target)

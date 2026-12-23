@@ -1157,6 +1157,23 @@ TEST_CASE("Target planner: the casts of an enemy take health by how many finish 
     REQUIRE(std::fabs(CastHarmPct(effigy, 100.0f) - 60.0f) < 0.01f);    // four at once
 }
 
+TEST_CASE("Target planner: a cast that comes again while its aura lasts stacks to the aura's limit", "[bottarget]")
+{
+    // Insatiable Hunger: 25 s, renewed by each cast 6 s after the one before, up to five.
+    REQUIRE(StacksHeld(25.0f, 6.0f, 5) == 5);
+    REQUIRE(StacksHeld(5.0f, 6.0f, 5) == 1);
+    REQUIRE(StacksHeld(25.0f, 6.0f, 0) == 1);
+}
+
+TEST_CASE("Target planner: a kill-first creature the tank left 47 yards behind is gone back to", "[bottarget]")
+{
+    // It casts on at the party for as long as it lives, with nine creatures at the stack.
+    Snapshot left = AwayFight(47.0f, 40000000, -1.0f, Now, 9);
+    left.Parties[0].Enemies[0].CastMaxStacks = 5;
+    Fixture f;
+    REQUIRE(CountOn(f.PlanAndCommit(left), AwayEffigy, BotOrder::TargetRole::Focus) >= 1);
+}
+
 TEST_CASE("Target planner: a kill-first creature away from the stack is worth a short walk by the health its casts take", "[bottarget]")
 {
     Fixture f;

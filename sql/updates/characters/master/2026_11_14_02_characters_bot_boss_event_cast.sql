@@ -1837,6 +1837,8 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_the_golden_serpent',2,265781,0,'self','src/server/scripts/Zandalar/KingsRest/boss_golden_serpent.cpp:193'),
 ('boss_the_golden_serpent',3,265910,0,'victim','src/server/scripts/Zandalar/KingsRest/boss_golden_serpent.cpp:197'),
 ('boss_the_golden_serpent',4,265923,0,'self','src/server/scripts/Zandalar/KingsRest/boss_golden_serpent.cpp:201'),
+('boss_the_hoardmonger',2,1234681,0,'self','src/server/scripts/QuelThalas/DenOfNalorakk/boss_the_hoardmonger.cpp:650'),
+('boss_the_hoardmonger',2,1235125,0,'self','src/server/scripts/QuelThalas/DenOfNalorakk/boss_the_hoardmonger.cpp:650'),
 ('boss_the_lich_king',5,73213,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_the_lich_king.cpp:885'),
 ('boss_the_lich_king',8,71614,0,'aoe','src/server/scripts/Northrend/IcecrownCitadel/boss_the_lich_king.cpp:892'),
 ('boss_the_lich_king',10,70372,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_the_lich_king.cpp:903'),
@@ -2023,10 +2025,10 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_warbringer_omrogg',2,30633,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warbringer_omrogg.cpp:165'),
 ('boss_warbringer_omrogg',3,30618,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warbringer_omrogg.cpp:169'),
 ('boss_warbringer_omrogg',4,30598,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warbringer_omrogg.cpp:173'),
-('boss_warchief_kargath_bladefist',1,30738,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warchief_kargath_bladefist.cpp:153'),
-('boss_warchief_kargath_bladefist',2,25821,0,'random','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warchief_kargath_bladefist.cpp:167'),
-('boss_warlord_kalithresh',1,16172,0,'victim','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_warlord_kalithresh.cpp:172');
+('boss_warchief_kargath_bladefist',1,30738,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warchief_kargath_bladefist.cpp:153');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_warchief_kargath_bladefist',2,25821,0,'random','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warchief_kargath_bladefist.cpp:167'),
+('boss_warlord_kalithresh',1,16172,0,'victim','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_warlord_kalithresh.cpp:172'),
 ('boss_warlord_kalithresh',2,31534,0,'self','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_warlord_kalithresh.cpp:176'),
 ('boss_warmaster_voone',1,15618,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_warmaster_voone.cpp:82'),
 ('boss_warmaster_voone',2,15284,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_warmaster_voone.cpp:86'),
