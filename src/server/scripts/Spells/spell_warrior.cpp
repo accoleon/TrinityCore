@@ -633,13 +633,9 @@ class spell_warr_colossus_smash : public SpellScript
         Unit* target = GetHitUnit();
         Unit* caster = GetCaster();
 
-        // Heroic Might 1292058 adds effect 0 percent per stack to the debuff's damage bonus; the cast spends it (HandleAfterCast).
-        CastSpellExtraArgs debuffArgs(TRIGGERED_FULL_MASK);
-        if (Aura const* heroicMight = caster->GetAura(SPELL_WARRIOR_HEROIC_MIGHT))
-            if (AuraEffect const* perStack = heroicMight->GetEffect(EFFECT_0))
-                debuffArgs.AddSpellBP0(sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_COLOSSUS_SMASH_AURA, GetCastDifficulty())->GetEffect(EFFECT_0).CalcValue(caster)
-                    + perStack->GetAmount() * heroicMight->GetStackAmount());
-        caster->CastSpell(target, SPELL_WARRIOR_COLOSSUS_SMASH_AURA, debuffArgs);
+        // Heroic Might 1292058 raises the debuff's damage bonus by its own spell modifier (3 percent a stack on the debuff's label); the
+        // cast spends it afterwards (HandleAfterCast).
+        caster->CastSpell(target, SPELL_WARRIOR_COLOSSUS_SMASH_AURA, TRIGGERED_FULL_MASK);
 
         if (caster->HasAura(SPELL_WARRIOR_IN_FOR_THE_KILL))
         {
@@ -4091,10 +4087,18 @@ class spell_warr_fervor_of_battle_slam : public SpellScript
     }
 };
 
+// What a Dreadnaught wave carries: the target whose Overpower hit sent it and the percent Opportunist raised that Overpower by.
+struct DreadnaughtWave
+{
+    ObjectGuid Source;
+    float OpportunistPct = 0.0f;
+};
+
 // 7384 - Overpower: Dreadnaught 262150 - "Overpower's impact causes a seismic wave, dealing $315961s1 damage to all enemies in a
 // $315961A1 yd line around your target." Each target Overpower hits sends a wave 315961 (a line from the warrior through that
 // target, effect 0's radius long) that strikes the other enemies in it, not the target that sent it. The waves go out after the
-// Overpower has spent Opportunist 456120, which raises the Overpower alone.
+// Overpower has spent Opportunist 456120, so they take the damage bonus it had at the cast; its critical damage bonus raises the
+// Overpower alone (the logged waves' critical hits keep their ratio to the others with it).
 class spell_warr_dreadnaught : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4107,6 +4111,12 @@ class spell_warr_dreadnaught : public SpellScript
         return GetCaster()->HasAura(SPELL_WARRIOR_DREADNAUGHT);
     }
 
+    void HandleBeforeCast()
+    {
+        if (AuraEffect const* opportunist = GetCaster()->GetAuraEffect(SPELL_WARRIOR_OPPORTUNIST_BUFF, EFFECT_2))
+            _opportunistPct = opportunist->GetAmount();
+    }
+
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
         _targets.push_back(GetHitUnit()->GetGUID());
@@ -4114,6 +4124,9 @@ class spell_warr_dreadnaught : public SpellScript
 
     void HandleAfterCast()
     {
+        // A buff that is still up raises the waves by its own spell modifier.
+        if (GetCaster()->HasAura(SPELL_WARRIOR_OPPORTUNIST_BUFF))
+            _opportunistPct = 0.0f;
         for (ObjectGuid const& guid : _targets)
             if (Unit* target = ObjectAccessor::GetUnit(*GetCaster(), guid))
                 SendWave(target);
@@ -4130,30 +4143,41 @@ class spell_warr_dreadnaught : public SpellScript
         dest.m_positionY += length * std::sin(angle);
         dest.m_positionZ = target->GetPositionZ();
 
-        caster->CastSpell(dest, SPELL_WARRIOR_DREADNAUGHT_DAMAGE, CastSpellExtraArgs(GetSpell()).SetCustomArg(target->GetGUID()));
+        caster->CastSpell(dest, SPELL_WARRIOR_DREADNAUGHT_DAMAGE,
+            CastSpellExtraArgs(GetSpell()).SetCustomArg(DreadnaughtWave{ target->GetGUID(), _opportunistPct }));
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_warr_dreadnaught::HandleBeforeCast);
         OnEffectHitTarget += SpellEffectFn(spell_warr_dreadnaught::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         AfterCast += SpellCastFn(spell_warr_dreadnaught::HandleAfterCast);
     }
 
 private:
     std::vector<ObjectGuid> _targets;
+    float _opportunistPct = 0.0f;
 };
 
-// 315961 - Dreadnaught (the wave): the target whose Overpower hit sent it is not struck.
+// 315961 - Dreadnaught (the wave): the target whose Overpower hit sent it is not struck; the Opportunist bonus of that Overpower
+// raises the wave.
 class spell_warr_dreadnaught_damage : public SpellScript
 {
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
-        if (ObjectGuid const* source = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
-            targets.remove_if([source](WorldObject const* target) { return target->GetGUID() == *source; });
+        if (DreadnaughtWave const* wave = std::any_cast<DreadnaughtWave>(&GetSpell()->m_customArg))
+            targets.remove_if([wave](WorldObject const* target) { return target->GetGUID() == wave->Source; });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (DreadnaughtWave const* wave = std::any_cast<DreadnaughtWave>(&GetSpell()->m_customArg))
+            AddPct(pctMod, wave->OpportunistPct);
     }
 
     void Register() override
     {
+        CalcDamage += SpellCalcDamageFn(spell_warr_dreadnaught_damage::CalculateDamage);
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_dreadnaught_damage::FilterTargets, EFFECT_0, TARGET_UNIT_RECT_CASTER_TO_DEST_ENEMY);
     }
 };

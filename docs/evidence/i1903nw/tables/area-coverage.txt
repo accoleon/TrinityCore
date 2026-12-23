@@ -1,0 +1,23 @@
+Warrior Bladestorm logs n 134 struck 12.9 of 13.4: 0.96 under half 0%
+Warrior Bladestorm ours n 115 struck 10.5 of 11.5: 0.91 under half 3%
+Warrior Cleave logs n 779 struck 10.9 of 12.8: 0.86 under half 8%
+Warrior Cleave ours n 545 struck 8.7 of 11.1: 0.78 under half 14%
+Rogue-S Black Powder logs n 783 struck 11.9 of 12.7: 0.93 under half 2%
+Rogue-S Black Powder ours n 849 struck 9.6 of 11.1: 0.86 under half 7%
+Rogue-S Secret Technique logs n 117 struck 11.9 of 13.2: 0.90 under half 3%
+Rogue-S Secret Technique ours n 140 struck 9.1 of 11.0: 0.83 under half 14%
+Rogue-S Shuriken Storm logs n 652 struck 11.7 of 12.8: 0.91 under half 4%
+Rogue-S Shuriken Storm ours n 698 struck 9.4 of 11.1: 0.85 under half 8%
+Shaman- Earthquake logs n 53 struck 10.9 of 11.5: 0.94 under half 0%
+Shaman- Earthquake ours n 352 struck 10.2 of 11.3: 0.90 under half 3%
+Rogue-S Secret Technique logs {'full': ('94%', '6.10 M each'), '<.5': ('3%', '2.98 M each'), '<.75': ('3%', '4.34 M each')} mean over full 0.98
+Rogue-S Secret Technique ours {'full': ('79%', '3.56 M each'), '<.5': ('13%', '1.15 M each'), '<.75': ('8%', '2.75 M each')} mean over full 0.89
+Rogue-S Black Powder logs {'full': ('94%', '1.72 M each'), '<.5': ('2%', '0.31 M each'), '<.75': ('5%', '1.09 M each')} mean over full 0.97
+Rogue-S Black Powder ours {'<.5': ('18%', '0.13 M each'), 'full': ('70%', '1.38 M each'), '<.75': ('12%', '0.81 M each')} mean over full 0.78
+Warrior Cleave logs {'<.5': ('13%', '0.19 M each'), 'full': ('76%', '0.68 M each'), '<.75': ('12%', '0.42 M each')} mean over full 0.87
+Warrior Cleave ours {'<.5': ('15%', '0.13 M each'), 'full': ('66%', '0.55 M each'), '<.75': ('20%', '0.33 M each')} mean over full 0.81
+Warrior Reap the Storm logs {'<.5': ('4%', '0.29 M each'), 'full': ('87%', '0.99 M each'), '<.75': ('10%', '0.63 M each')} mean over full 0.94
+Warrior Reap the Storm ours {'<.5': ('9%', '0.28 M each'), 'full': ('77%', '0.91 M each'), '<.75': ('14%', '0.63 M each')} mean over full 0.89
+Black Powder casts 679 under half 125 creatures struck there {1: 42, 2: 31, 3: 19, 4: 19, 5: 7, 6: 7} pack covered again {'none within 12 s': 15, '<=2 s': 76, '<=12 s': 2, '<=8 s': 12, '<=4 s': 20} damage 734 M, held casts would add 89 M (12.2%)
+Secret Technique casts 155 under half 20 creatures struck there {1: 7, 2: 1, 3: 9, 4: 2, 6: 1} pack covered again {'<=4 s': 13, 'none within 12 s': 4, '<=2 s': 2, '<=8 s': 1} damage 494 M, held casts would add 22 M (4.5%)
+Shuriken Storm casts 698 under half 59 creatures struck there {1: 11, 2: 13, 3: 8, 4: 15, 5: 5, 6: 7} pack covered again {'<=8 s': 12, '<=4 s': 21, '<=2 s': 6, 'none within 12 s': 15, '<=12 s': 5} damage 134 M, held casts would add 2 M (1.9%)

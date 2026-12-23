@@ -6071,6 +6071,13 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, 157375, EFFECT_2, {}, {});
     });
 
+    // Acidbrood Scourge (Band of the Swarmcaller), Void Eruption (Midnight armor): no text names a limit. The logged hits follow
+    // sqrt(8 / targets) from the ninth target on (Warcraft Logs, eight fights, 1 to 27 targets).
+    ApplySpellFix({ 1310088, 1310209 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, {}, {}, {}, {});
+    });
+
     // Unseen Swipe: "Damage reduced beyond 5 targets" (Unseen Predator 1263902's text)
     ApplySpellFix({ 1263908 }, [](SpellInfo* spellInfo)
     {

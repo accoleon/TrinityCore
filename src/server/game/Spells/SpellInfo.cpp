@@ -706,8 +706,11 @@ SpellEffectValue SpellEffectInfo::CalcBaseValue(WorldObject const* caster, Unit 
             else
                 value = GetSpellScalingColumnForClass(sSpellScalingGameTable.GetRow(level), Scaling.Class);
 
+            // A spell that does not scale with the casting item's level takes the multiplier of the caster's level, not of the item
+            // (SimulationCraft's spelleffect_data_t::delta: "tied to an item it seems to get a combat rating multiplier of 1.5").
             if (Scaling.Class == -7)
-                if (GtCombatRatingsMultByILvl const* ratingMult = sCombatRatingsMultByILvlGameTable.GetRow(effectiveItemLevel))
+                if (GtCombatRatingsMultByILvl const* ratingMult = sCombatRatingsMultByILvlGameTable.GetRow(
+                    _spellInfo->HasAttribute(SPELL_ATTR11_SCALES_WITH_ITEM_LEVEL) ? effectiveItemLevel : level))
                     if (ItemSparseEntry const* itemSparse = sItemSparseStore.LookupEntry(itemId))
                         value *= GetIlvlStatMultiplier(ratingMult, InventoryType(itemSparse->InventoryType));
 

@@ -1,0 +1,40 @@
+== Rogue-Subtlety
+logs
+   creatures at -24..+48: 2.5 3.5 5.0 5.5 6.9 8.0 10.6 11.2 10.5 10.1 10.1 10.7 10.3 9.7 9.4 9.3 9.1 8.8 8.4
+   own window 10.6, best start in the next 60 s 11.2; uses with a window at least 1.5 times larger 0%, median wait to it 0 s
+ours
+   creatures at -24..+48: 2.5 2.7 3.0 3.3 3.8 4.8 5.8 5.7 5.4 5.4 5.2 4.9 4.6 4.4 4.0 3.8 3.2 3.0 3.0
+   own window 5.6, best start in the next 60 s 6.7; uses with a window at least 1.5 times larger 13%, median wait to it 52 s
+== Warrior-Arms
+logs
+   creatures at -24..+48: 5.5 5.7 5.9 6.1 6.8 8.4 10.5 10.6 10.0 9.1 8.6 8.2 7.5 7.2 7.2 7.1 6.9 7.1 7.1
+   own window 9.6, best start in the next 60 s 10.7; uses with a window at least 1.5 times larger 11%, median wait to it 60 s
+ours
+   creatures at -24..+48: 2.8 3.0 3.3 3.4 3.8 4.1 5.7 5.8 5.5 5.2 4.9 4.8 4.6 4.4 4.1 3.7 3.5 3.3 2.9
+   own window 5.4, best start in the next 60 s 6.4; uses with a window at least 1.5 times larger 14%, median wait to it 58 s
+== Shaman-Elemental
+logs
+   creatures at -24..+48: 4.0 5.0 4.1 4.3 4.9 6.7 8.6 9.1 9.9 9.3 8.7 8.4 8.9 7.9 7.6 7.4 8.1 7.7 6.9
+   own window 9.8, best start in the next 60 s 10.6; uses with a window at least 1.5 times larger 0%, median wait to it 0 s
+ours
+   creatures at -24..+48: 1.8 1.9 2.3 2.8 3.6 4.5 6.0 6.0 6.1 5.9 5.6 5.6 5.2 5.0 4.7 4.6 4.1 3.8 3.5
+   own window 6.4, best start in the next 60 s 7.2; uses with a window at least 1.5 times larger 8%, median wait to it 48 s
+== Rogue-Subtlety Shadow Blades 121471
+26968381 casts/min 0.71 boss 9 trash 9 mean creatures on trash 9.0 k/s inside: trash 2228 boss 929 gap 93 share inside 50.5% [1, 5, 7, 8, 9, 9, 13, 14, 15]
+26976463 casts/min 0.68 boss 9 trash 7 mean creatures on trash 11.9 k/s inside: trash 2847 boss 742 gap 102 share inside 43.6% [2, 8, 11, 12, 13, 17, 20]
+27177711 casts/min 0.66 boss 8 trash 7 mean creatures on trash 11.8 k/s inside: trash 2789 boss 745 gap 106 share inside 43.1% [2, 8, 9, 12, 12, 17, 22]
+27217303 casts/min 0.63 boss 8 trash 7 mean creatures on trash 11.6 k/s inside: trash 2979 boss 972 gap 103 share inside 47.8% [2, 7, 8, 8, 16, 17, 23]
+27263458 casts/min 0.72 boss 9 trash 7 mean creatures on trash 11.2 k/s inside: trash 2994 boss 774 gap 100 share inside 48.6% [1, 8, 8, 12, 12, 15, 21]
+ours casts/min 0.72 boss 47 trash 105 mean creatures on trash 5.9 k/s inside: trash 1201 boss 423 gap 100 share inside 44.3% q25/50/75 [2.8, 4.5, 9.5]
+== Warrior-Arms Avatar 107574
+26968381 casts/min 0.85 boss 12 trash 11 mean creatures on trash 8.4 k/s inside: trash 1124 boss 485 gap 67 share inside 43.2% [1, 2, 5, 7, 7, 8, 9, 12, 12, 14, 15]
+26582959 casts/min 0.96 boss 12 trash 11 mean creatures on trash 9.7 k/s inside: trash 1110 boss 514 gap 66 share inside 41.3% [1, 3, 7, 8, 9, 9, 10, 11, 15, 17, 18]
+26019547 casts/min 0.93 boss 11 trash 12 mean creatures on trash 8.4 k/s inside: trash 1040 boss 549 gap 66 share inside 41.1% [0, 1, 3, 5, 5, 8, 8, 8, 14, 15, 16, 18]
+26976463 casts/min 0.92 boss 11 trash 11 mean creatures on trash 9.7 k/s inside: trash 1062 boss 519 gap 69 share inside 40.5% [1, 3, 4, 7, 7, 8, 11, 13, 15, 16, 20]
+27177711 casts/min 0.86 boss 11 trash 9 mean creatures on trash 12.0 k/s inside: trash 1221 boss 511 gap 71 share inside 39.3% [2, 8, 8, 12, 13, 13, 15, 15, 22]
+27217303 casts/min 0.94 boss 12 trash 11 mean creatures on trash 10.2 k/s inside: trash 1115 boss 471 gap 65 share inside 42.4% [1, 4, 4, 7, 8, 9, 9, 15, 15, 16, 24]
+27263458 casts/min 0.91 boss 12 trash 9 mean creatures on trash 10.9 k/s inside: trash 1221 boss 510 gap 66 share inside 40.5% [1, 3, 8, 10, 12, 12, 15, 15, 22]
+ours casts/min 0.99 boss 76 trash 139 mean creatures on trash 5.6 k/s inside: trash 626 boss 279 gap 68 share inside 41.6% q25/50/75 [2.4, 4.4, 8.2]
+== Shaman-Elemental Ascendance 114050
+26968381 casts/min 0.50 boss 6 trash 7 mean creatures on trash 10.6 k/s inside: trash 1541 boss 647 gap 128 share inside 27.3% [4, 5, 6, 14, 14, 15, 16]
+ours casts/min 0.57 boss 37 trash 89 mean creatures on trash 6.6 k/s inside: trash 705 boss 226 gap 123 share inside 22.5% q25/50/75 [2.9, 5.3, 10.7]

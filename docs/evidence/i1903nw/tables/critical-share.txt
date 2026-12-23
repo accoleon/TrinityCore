@@ -1,0 +1,66 @@
+mean stacks per combat second 8.78
+== Shaman-Elemental ref 29347 actual 50.2 expected 49.5 {77478: np.float64(0.3), 298765: np.float64(0.3), 188389: np.float64(-0.7), 45297: np.float64(4.3), 188443: np.float64(5.7)}
+  const -1.1
+   1297663 Halazzi's Rite coef 3.1+-0.8 mean 0.23
+   1307922 Venomcursed Mastery coef -2.2+-0.7 mean 0.42
+   1297655 Jan'alai's Rite coef -5.3+-1.7 mean 0.04
+   260734 Master of the Elements coef -3.0+-1.1 mean 0.11
+   1229746 Arcanoweave Insight coef 1.7+-0.8 mean 0.79
+   1219480 Ascendance coef -1.7+-0.9 mean 0.27
+   1300219 Flowing Elements coef 1.3+-0.8 mean 0.24
+   1239091 Lesser Weapon coef 1.7+-1.1 mean 0.10
+   1259491 Purging Flames coef -1.0+-0.7 mean 0.24
+mean stacks per combat second 8.74
+== Warrior-Arms ref 15467 actual 54.0 expected 53.1 {446005: np.float64(-0.4), 50622: np.float64(0.5), 845: np.float64(1.8), 262115: np.float64(0.4), 388539: np.float64(1.3), 315961: np.float64(1.3), 1300660: np.float64(2.0), 7384: np.float64(1.8)}
+  const -1.5
+   1317581 Venomcursed Ascendance coef 2.9+-0.9 mean 0.36
+   208086 Colossus Smash coef 2.6+-1.2 mean 0.35
+   32182 Heroism coef 2.8+-1.6 mean 0.23
+   262232 War Machine coef -1.6+-0.9 mean 0.37
+   432502 Sacred Weapon coef -1.7+-1.1 mean 0.23
+   1239091 Lesser Weapon coef -2.2+-1.4 mean 0.10
+   1297665 Nalorakk's Rite coef -2.6+-1.8 mean 0.09
+   1271545 Warding Incense coef 1.9+-1.4 mean 0.76
+   107574 Avatar coef 1.4+-1.1 mean 0.38
+mean stacks per combat second 8.60
+== Warrior-Arms oth 100778 actual 54.9 expected 52.8 {446005: np.float64(2.0), 50622: np.float64(2.3), 845: np.float64(1.5), 262115: np.float64(1.3), 388539: np.float64(2.3), 315961: np.float64(3.6), 1300660: np.float64(2.5), 7384: np.float64(0.8)}
+  const -3.1
+   1236994 Potion of Recklessness coef 26.5+-0.7 mean 0.08
+   1297663 Halazzi's Rite coef 1.9+-0.3 mean 0.49
+   456120 Opportunist coef 1.1+-0.4 mean 0.41
+   154796 Touch of Elune - Day coef 2.0+-0.8 mean 0.04
+   386633 Executioner's Precision coef 0.8+-0.4 mean 0.55
+   107574 Avatar coef 0.7+-0.4 mean 0.36
+   1300670 Winding Up coef 0.7+-0.4 mean 0.70
+   1297655 Jan'alai's Rite coef 1.0+-0.6 mean 0.07
+   1317581 Venomcursed Ascendance coef 0.5+-0.3 mean 0.37
+mean stacks per combat second 8.09
+== Rogue-Subtlety ref 5765 actual 48.6 expected 35.9 {319175: np.float64(14.2), 319190: np.float64(14.5), 1269565: np.float64(8.8), 282449: np.float64(8.5), 1269560: np.float64(9.2), 280720: np.float64(17.9)}
+  const 12.3
+   1264297 Cold Blood coef 12.0+-1.6 mean 0.35
+   1229746 Arcanoweave Insight coef -6.4+-1.7 mean 0.65
+   432502 Sacred Weapon coef -6.5+-1.8 mean 0.37
+   1297663 Halazzi's Rite coef 6.1+-2.1 mean 0.19
+   1287771 Rune of Masterful Cunning coef 4.1+-1.6 mean 0.73
+   32182 Heroism coef 7.5+-3.1 mean 0.26
+   1307927 Venomcursed Haste coef 3.4+-1.5 mean 0.45
+   1295132 Liquid Luster coef -4.5+-2.2 mean 0.04
+   1295147 Lustrous Gleam coef -4.5+-2.2 mean 0.04
+mean stacks per combat second 8.20
+== Rogue-Subtlety oth 29191 actual 44.6 expected 35.7 {319175: np.float64(10.4), 319190: np.float64(9.9), 1269565: np.float64(4.9), 282449: np.float64(6.3), 1269560: np.float64(6.9), 280720: np.float64(12.6)}
+  const 5.4
+   1264297 Cold Blood coef 9.1+-0.7 mean 0.36
+   1235111 Flask of the Shattered Sun coef 4.7+-0.8 mean 0.52
+   1297663 Halazzi's Rite coef 5.0+-1.1 mean 0.09
+   1307927 Venomcursed Haste coef -1.8+-0.6 mean 0.41
+   1295901 Masterful Ritual coef -2.7+-1.1 mean 0.10
+   1287665 Rune of Lingering coef -1.4+-0.6 mean 0.57
+   1295898 Versatile Ritual coef 2.4+-1.0 mean 0.12
+   1297664 Akil'zon's Rite coef -1.4+-0.6 mean 0.44
+   385960 Lingering Shadow coef -1.8+-0.9 mean 0.81
+== reference state over hits at 8+ creatures (5 s windows)
+Shaman-Elemental ref 21381 crit 51.6 stacks 12.00 {118522: 0.55, 1297663: 0.3, 1307910: 0.0, 1317581: 0.56, 1292299: 0.0, 1236994: 0.0, 1295132: 0.0, 1264297: 0.0, 32182: 0.39, 2825: 0.0}
+Warrior-Arms ref 11236 crit 53.6 stacks 10.91 {118522: 0.0, 1297663: 0.56, 1307910: 0.38, 1317581: 0.35, 1292299: 0.0, 1236994: 0.0, 1295132: 0.26, 1264297: 0.0, 32182: 0.37, 2825: 0.0}
+Warrior-Arms oth 95241 crit 52.9 stacks 10.70 {118522: 0.0, 1297663: 0.5, 1307910: 0.37, 1317581: 0.38, 1292299: 0.0, 1236994: 0.09, 1295132: 0.11, 1264297: 0.0, 32182: 0.11, 2825: 0.18}
+Rogue-Subtlety ref 23953 crit 19.6 stacks 10.43 {118522: 0.0, 1297663: 0.22, 1307910: 0.0, 1317581: 0.45, 1292299: 0.0, 1236994: 0.26, 1295132: 0.0, 1264297: 0.5, 32182: 0.32, 2825: 0.0}
+Rogue-Subtlety oth 124244 crit 19.4 stacks 10.39 {118522: 0.0, 1297663: 0.1, 1307910: 0.0, 1317581: 0.41, 1292299: 0.0, 1236994: 0.22, 1295132: 0.0, 1264297: 0.48, 32182: 0.15, 2825: 0.15}
