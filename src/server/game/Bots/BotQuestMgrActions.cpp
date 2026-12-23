@@ -8964,6 +8964,23 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // The row names the option that starts the fight with the creature (a duel whose script gives the credit): it is
+        // picked and the partner fought as a talk row does, around the creature found. With every one there busy or
+        // beaten the row waits for the next; that such a creature offers nothing now is no answer for the row.
+        if (questId && questId == step.QuestId && StepNamesGossipOption(step) && !target->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK)
+            && !GetSmartGossipSelects(target).empty())
+        {
+            Position const at = target->GetPosition();
+            if (CreditGossipSelectObjective(bot, state, step, &at))
+                return;
+            if (!target->IsGossip() || target->IsInCombat() || target->IsInEvadeMode())
+                state.ObjectiveCreditStalled = false;
+            if (step.Bound && !state.ObjectiveCreditStalled && state.PaidGossipAttempts < BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+            {
+                HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ true);
+                return;
+            }
+        }
         // A friendly creature whose gossip option gives the row's own objective is asked for it.
         if (questId && CreditGossipObjective(bot, state, step))
             return;
@@ -8981,20 +8998,6 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
                         && !IsGuideQuestObjectiveDone(bot, questId, objective) && SpellClickCreditsEntry(target->GetEntry(), uint32(objective.ObjectID));
                 }))
-            {
-                HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ true);
-                return;
-            }
-        }
-        // The row names the option that starts the fight with the creature (a duel whose script gives the credit): it is
-        // picked and the partner fought as a talk row does, around the creature found. With every one there busy or
-        // beaten the row waits for the next.
-        if (questId && questId == step.QuestId && StepNamesGossipOption(step) && !GetSmartGossipSelects(target).empty())
-        {
-            Position const at = target->GetPosition();
-            if (CreditGossipSelectObjective(bot, state, step, &at))
-                return;
-            if (step.Bound && !state.ObjectiveCreditStalled && state.PaidGossipAttempts < BOT_PAID_GOSSIP_MAX_ATTEMPTS)
             {
                 HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ true);
                 return;
