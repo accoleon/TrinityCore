@@ -37,6 +37,7 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "BotTankTools.h"
+#include "BotTargetMgr.h"
 #include "CellImpl.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -125,6 +126,36 @@ namespace
         }
 
         return false;
+    }
+
+    // Whether `info`, cast by `bot` from a row with `guard` while its victim is `victim`, is a major cooldown spent on damage:
+    // one the rotation saves for bosses (`boss_reserve`), or one of a minute or more that hits the victim, summons, or raises
+    // the bot's own damage, haste or critical strikes. A defensive, a heal, an interrupt, a control, a taunt and a movement
+    // spell are none; a healer's cooldowns are for the party.
+    bool IsDamageCooldown(Player* bot, BotRotationDsl::Expr const* guard, SpellInfo const* info, Unit const* castTarget, Unit const* victim)
+    {
+        constexpr uint32 MAJOR_COOLDOWN_MS = 60000;
+        if (sBotRotationMgr->IsPartyHealer(bot) || SpellMovesCaster(info) || info->HasEffect(SPELL_EFFECT_INTERRUPT_CAST)
+            || info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT) || info->HasEffect(SPELL_EFFECT_ATTACK_ME)
+            || (info->GetAllEffectsMechanicMask() & IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK))
+            return false;
+        bool raisesDamage = info->HasEffect(SPELL_EFFECT_SUMMON);
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.IsAura(SPELL_AURA_SCHOOL_ABSORB) || effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_MOD_TAUNT)
+                || (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0 && castTarget != victim))
+                return false;
+            raisesDamage = raisesDamage || effect.IsAura(SPELL_AURA_MOD_CRIT_PCT) || effect.IsAura(SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE)
+                || effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE)
+                || (effect.IsAura(SPELL_AURA_ADD_PCT_MODIFIER) && effect.CalcValue() > 0
+                    && (effect.MiscValue == int32(SpellModOp::HealingAndDamage) || effect.MiscValue == int32(SpellModOp::PeriodicHealingAndDamage)));
+        }
+        if (guard && ExprReferencesGate(*guard, BotRotationDsl::G_BossReserve))
+            return true;
+        uint32 cooldownMs = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+        if (info->ChargeCategoryId)
+            cooldownMs = std::max<uint32>(cooldownMs, uint32(std::max(0, bot->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId))));
+        return cooldownMs >= MAJOR_COOLDOWN_MS && (castTarget == victim || raisesDamage);
     }
 
     // Whether a spell carries its caster to its target or destination: a charge or a jump forward (not a leap back), or
@@ -1118,6 +1149,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("gcd", castId, rule.Line);
             continue;
         }
+
+        // A major damage cooldown is kept while no damage gets through to the bot's victim (an immunity, an absorb without a
+        // limit): its duration would run out on nothing. The rest of the rotation goes on.
+        if (action.Kind == BotRotationDsl::ActionKind::Cast && !orderedCast && bot->IsInCombat())
+            if (Unit const* const victim = bot->GetVictim(); victim && BotTargetMgr::TakesNoDamage(victim)
+                && IsDamageCooldown(bot, rule.Guard, castInfo, castTarget, victim))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 28u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "victim_takes_no_damage")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", victim->GetName()).UInt("target_entry", victim->GetEntry())
+                        .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+                noteBlocked("victim_takes_no_damage", castId, rule.Line);
+                continue;
+            }
 
         // A dispel cure removes every aura of its type, so a target (or the bot itself)
         // carrying a listed do-not-dispel aura of a type this spell covers is not cast on; the rule
