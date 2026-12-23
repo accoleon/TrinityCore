@@ -1,0 +1,11 @@
+# Second run, after the first: a reused bot that already has a questing state.
+defaults
+  level 66
+  gear provision
+  goal questing
+
+bot Routwa human warrior
+  quests rewarded 66009
+  quest 70041 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450
+  at 2444 -3284 -2997 1246

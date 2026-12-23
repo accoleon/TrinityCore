@@ -1,0 +1,11 @@
+# observe i1939 db after saveall, 60 s after route-goal.stage (name, quest 70041 status, StorageIndex:count; an absent index is 0)
+Routdp 3 0:150,1:1,2:1
+Routma 3 0:150,1:1,2:1,3:3
+Routpa (no quest 70041)
+Routpr 3 0:150,1:1,2:1,3:3,4:53
+Routwa 3 0:150,1:1,2:1,3:3
+Routwb 3 0:150,1:1,2:1
+Routwc 3 0:150,1:1,2:1,3:3,4:2
+Routwd 3 0:150,1:1,2:1,3:3,4:11
+# same read right after route-goal-reuse.stage
+Routwa 3 0:150,1:1,2:1,3:3,4:73

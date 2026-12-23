@@ -1,0 +1,49 @@
+# Quest 70041 held with a route line: the stage applies goal and route with no quest tick between them.
+defaults
+  level 66
+  gear provision
+  goal questing
+
+bot Routwa human warrior
+  quests rewarded 66009
+  quest 70041 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450
+  at 2444 -3284 -2997 1246
+
+bot Routwb human warrior
+  quests rewarded 66009
+  quest 70041 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450
+  at 2444 -3284 -2997 1246
+
+bot Routwc human warrior
+  quests rewarded 66009
+  quest 70041 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450
+  at 2444 -3284 -2997 1246
+
+bot Routwd human warrior
+  quests rewarded 66009
+  quest 70041 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450
+  at 2444 -3284 -2997 1246
+
+bot Routma human mage
+  quests rewarded 66009
+  quest 70041 held 40/150 1/1 1/1 0/3 0/200
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 451
+  at 2444 -3284 -2997 1246
+
+bot Routdp dwarf paladin
+  quests rewarded 66009
+  quest 70041 held 150/150 1/1 1/1 0/3 0/200
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 452
+  at 2444 -3345 -3026 1241
+
+bot Routpr human priest
+  quests rewarded 66009
+  quest 70041 held 40/150 1/1 1/1 0/3 0/200
+  route "RestedXP Dragonflight\3) The Azure Span Campaign" step 352
+  at 2444 -3284 -2997 1246
+
+bot Routpa human paladin

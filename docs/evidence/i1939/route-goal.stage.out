@@ -1,0 +1,75 @@
+L7 ok 13 Routwa create 1 1 0 | Created bot 'Routwa' (guid Player-1-0000005F) on game account 2#37, mode staged.
+L7 ok 1 Routwa login | Bot 'Routwa' is logging in (roster: enabled).
+L13 ok 14 Routwb create 1 1 0 | Created bot 'Routwb' (guid Player-1-00000060) on game account 2#38, mode staged.
+L13 ok 1 Routwb login | Bot 'Routwb' is logging in (roster: enabled).
+L19 ok 16 Routwc create 1 1 0 | Created bot 'Routwc' (guid Player-1-00000061) on game account 2#39, mode staged.
+L19 ok 0 Routwc login | Bot 'Routwc' is logging in (roster: enabled).
+L3 ok 18 Routwa level 66 | Bot 'Routwa' level 1 -> 66.
+L4 ok 15 Routwa gear provision | Routwa provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L8 ok 0 Routwa quests rewarded (1) | 1 quests rewarded (1 set now)
+L9 ok 0 Routwa quest 70041 held | Bot 'Routwa' quest 70041 add: status 3 (incomplete)
+L3 ok 41 Routwc level 66 | Bot 'Routwc' level 1 -> 66.
+L4 ok 15 Routwc gear provision | Routwc provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L3 ok 72 Routwb level 66 | Bot 'Routwb' level 1 -> 66.
+L4 ok 14 Routwb gear provision | Routwb provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L11 waited 61 Routwa talent build before teleport | applied (spec 72, level 66)
+L11 ok 61 Routwa teleport -3284 -2997 1246 2444 | Bot 'Routwa' teleported from (-8914.6, -133.9) map 0 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L14 ok 0 Routwb quests rewarded (1) | 1 quests rewarded (1 set now)
+L15 ok 0 Routwb quest 70041 held | Bot 'Routwb' quest 70041 add: status 3 (incomplete)
+L20 ok 0 Routwc quests rewarded (1) | 1 quests rewarded (1 set now)
+L21 ok 1 Routwc quest 70041 held | Bot 'Routwc' quest 70041 add: status 3 (incomplete)
+L23 ok 1 Routwc teleport -3284 -2997 1246 2444 | Bot 'Routwc' teleported from (-8914.6, -133.9) map 0 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L25 ok 118 Routwd create 1 1 0 | Created bot 'Routwd' (guid Player-1-00000062) on game account 2#40, mode staged.
+L25 ok 1 Routwd login | Bot 'Routwd' is logging in (roster: enabled).
+L31 ok 119 Routma create 1 8 0 | Created bot 'Routma' (guid Player-1-00000063) on game account 2#41, mode staged.
+L31 ok 2 Routma login | Bot 'Routma' is logging in (roster: enabled).
+L17 waited 11 Routwb talent build before teleport | applied (spec 73, level 66)
+L17 ok 11 Routwb teleport -3284 -2997 1246 2444 | Bot 'Routwb' teleported from (-8914.6, -133.9) map 0 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L37 ok 128 Routdp create 3 2 0 | Created bot 'Routdp' (guid Player-1-00000064) on game account 2#42, mode staged.
+L37 ok 1 Routdp login | Bot 'Routdp' is logging in (roster: enabled).
+L43 ok 129 Routpr create 1 5 0 | Created bot 'Routpr' (guid Player-1-00000065) on game account 2#43, mode staged.
+L43 ok 1 Routpr login | Bot 'Routpr' is logging in (roster: enabled).
+L10 ok 53 Routwa goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450 | Bot 'Routwa' goal set to 'questing'. / Bot 'Routwa' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 450 (index 826)
+L16 ok 42 Routwb goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450 | Bot 'Routwb' goal set to 'questing'. / Bot 'Routwb' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 450 (index 826)
+L22 ok 53 Routwc goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450 | Bot 'Routwc' goal set to 'questing'. / Bot 'Routwc' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 450 (index 826)
+L3 ok 43 Routpr level 66 | Bot 'Routpr' level 1 -> 66.
+L4 ok 14 Routpr gear provision | Routpr provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 68.9, lowest trinket1 49 (Extract of Prodigious Sands), bot level 66
+L3 ok 76 Routma level 66 | Bot 'Routma' level 1 -> 66.
+L4 ok 12 Routma gear provision | Routma provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 68.9, lowest trinket1 49 (Extract of Prodigious Sands), bot level 66
+L3 ok 99 Routwd level 66 | Bot 'Routwd' level 1 -> 66.
+L4 ok 11 Routwd gear provision | Routwd provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L26 ok 0 Routwd quests rewarded (1) | 1 quests rewarded (1 set now)
+L27 ok 0 Routwd quest 70041 held | Bot 'Routwd' quest 70041 add: status 3 (incomplete)
+L32 ok 0 Routma quests rewarded (1) | 1 quests rewarded (1 set now)
+L33 ok 0 Routma quest 70041 held | Bot 'Routma' quest 70041 add: status 3 (incomplete) / Bot 'Routma' objective 432191 (quest 70041): data 1/1 / Bot 'Routma' objective 429757 (quest 70041): data 1/1 / Bot 'Routma' objective 429715 (quest 70041): data 40/150 / Bot 'Routma' objective 432251 (quest 70041): data 0/3 / Bot 'Routma' objective 432252 (quest 70041): data 0/200
+L35 ok 1 Routma teleport -3284 -2997 1246 2444 | Bot 'Routma' teleported from (-8914.6, -133.9) map 0 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L3 ok 113 Routdp level 66 | Bot 'Routdp' level 1 -> 66.
+L4 ok 12 Routdp gear provision | Routdp provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L29 waited 16 Routwd talent build before teleport | applied (spec 71, level 66)
+L29 ok 16 Routwd teleport -3284 -2997 1246 2444 | Bot 'Routwd' teleported from (-8914.6, -133.9) map 0 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L34 ok 16 Routma goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 451 | Bot 'Routma' goal set to 'questing'. / Bot 'Routma' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 451 (index 827)
+L38 ok 0 Routdp quests rewarded (1) | 1 quests rewarded (1 set now)
+L39 ok 0 Routdp quest 70041 held | Bot 'Routdp' quest 70041 add: status 3 (incomplete) / Bot 'Routdp' objective 432191 (quest 70041): data 1/1 / Bot 'Routdp' objective 429757 (quest 70041): data 1/1 / Bot 'Routdp' objective 429715 (quest 70041): data 150/150 / Bot 'Routdp' objective 432251 (quest 70041): data 0/3 / Bot 'Routdp' objective 432252 (quest 70041): data 0/200
+L44 ok 0 Routpr quests rewarded (1) | 1 quests rewarded (1 set now)
+L45 ok 0 Routpr quest 70041 held | Bot 'Routpr' quest 70041 add: status 3 (incomplete) / Bot 'Routpr' objective 432191 (quest 70041): data 1/1 / Bot 'Routpr' objective 429757 (quest 70041): data 1/1 / Bot 'Routpr' objective 429715 (quest 70041): data 40/150 / Bot 'Routpr' objective 432251 (quest 70041): data 0/3 / Bot 'Routpr' objective 432252 (quest 70041): data 0/200
+L47 ok 0 Routpr teleport -3284 -2997 1246 2444 | Bot 'Routpr' teleported from (-8914.7, -134.0) map 0 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L49 ok 257 Routpa create 1 2 0 | Created bot 'Routpa' (guid Player-1-00000066) on game account 2#44, mode staged.
+L49 ok 1 Routpa login | Bot 'Routpa' is logging in (roster: enabled).
+L28 ok 5 Routwd goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450 | Bot 'Routwd' goal set to 'questing'. / Bot 'Routwd' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 450 (index 826)
+L41 waited 5 Routdp talent build before teleport | applied (spec 70, level 66)
+L41 ok 5 Routdp teleport -3345 -3026 1241 2444 | Bot 'Routdp' teleported from (-6230.4, 330.2) map 0 to (-3345.0, -3026.0, 1241.0) map 2444 (the given coordinates).
+L46 ok 5 Routpr goal questing, route "RestedXP Dragonflight\3) The Azure Span Campaign" step 352 | Bot 'Routpr' goal set to 'questing'. / Bot 'Routpr' staged at guide 'RestedXP Dragonflight\3) The Azure Span Campaign' step_order 352 (index 436)
+L40 ok 8 Routdp goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 452 | Bot 'Routdp' goal set to 'questing'. / Bot 'Routdp' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 452 (index 828)
+L3 ok 14 Routpa level 66 | Bot 'Routpa' level 1 -> 66.
+L4 ok 12 Routpa gear provision | Routpa provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L5 waited 3 Routpa talent build before goal | applied (spec 66, level 66)
+L5 ok 3 Routpa goal questing | Bot 'Routpa' goal set to 'questing'.
+Routwa: created, Alliance, level 66, Fury, talent build applied, gear 16/16 ilvl 67.4 (equipped average 67.4), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Routwb: created, Alliance, level 66, Protection, talent build applied, gear 15/15 ilvl 67.2 (equipped average 67.4), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Routwc: created, Alliance, level 66, Arms, talent build applied, gear 15/15 ilvl 67.2 (equipped average 67.4), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Routwd: created, Alliance, level 66, Arms, talent build applied, gear 15/15 ilvl 67.2 (equipped average 67.4), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Routma: created, Alliance, level 66, Fire, talent build applied, gear 15/15 ilvl 68.8 (equipped average 68.9), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Routdp: created, Alliance, level 66, Retribution, talent build applied, gear 15/15 ilvl 67.2 (equipped average 67.4), quests 1 rewarded 1 held, at -3345 -3026 1241 2444 (map 2444 -3345.0 -3026.0 1241.0), goal questing
+Routpr: created, Alliance, level 66, Shadow, talent build applied, gear 15/15 ilvl 68.8 (equipped average 68.9), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Routpa: created, Alliance, level 66, Protection, talent build applied, gear 15/15 ilvl 67.2 (equipped average 67.4), goal questing
+Stage 'route-goal.stage' done: 61 lines, 61 ok, 0 failed, 0 refused, 0 timed out, 285 ms

@@ -1,0 +1,119 @@
+# bot|time (PST)|event id|event|payload : Guide selection/cursor/staged/problem events of the staged bots, both runs
+Routdp|22:29:47.211|2192|selection.goal_set|{"from":"default","to":"none"}
+Routdp|22:29:47.211|2193|selection.goal_applied|{"result":"memory","goal":"none"}
+Routdp|22:29:47.339|2374|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routdp|22:29:47.352|2403|selection.goal_set|{"from":"none","to":"questing"}
+Routdp|22:29:47.352|2404|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routdp|22:29:47.352|2405|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":828,"step_order":452,"cleared_stop":false,"restage":false}
+Routdp|22:31:38.798|5842|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":829,"steps":1014}
+Routma|22:29:47.201|2182|selection.goal_set|{"from":"default","to":"none"}
+Routma|22:29:47.202|2183|selection.goal_applied|{"result":"memory","goal":"none"}
+Routma|22:29:47.323|2335|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routma|22:29:47.339|2371|selection.goal_set|{"from":"none","to":"questing"}
+Routma|22:29:47.339|2372|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routma|22:29:47.339|2373|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":827,"step_order":451,"cleared_stop":false,"restage":false}
+Routma|22:30:48.183|4515|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":828,"steps":1014}
+Routma|22:30:53.236|4592|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":829,"steps":1014}
+Routma|22:32:00.308|6378|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":830,"steps":1014}
+Routpa|22:29:47.340|2379|selection.goal_set|{"from":"default","to":"none"}
+Routpa|22:29:47.340|2380|selection.goal_applied|{"result":"memory","goal":"none"}
+Routpa|22:29:47.368|2435|selection.goal_set|{"from":"none","to":"questing"}
+Routpa|22:29:47.445|2460|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routpa|22:29:47.446|2463|selection.selected|{"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68,"via":"chromie_time_choice","from":"select","record":16,"level":66,"map":0}
+Routpa|22:29:47.446|2464|selection.selected|{"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68}
+Routpa|22:29:57.782|2745|cursor.skipped|{"guide":"Leveling Guides\\Starter Guides\\Chromie Time","n":2,"now_at":2,"steps":68}
+Routpa|22:31:21.547|5440|cursor.skipped|{"guide":"Leveling Guides\\Starter Guides\\Chromie Time","n":1,"now_at":4,"steps":68}
+Routpa|22:31:21.548|5443|selection.chromie|{"what":"selection_spell","spell":452212,"record":16}
+Routpa|22:31:21.551|5444|selection.chromie|{"what":"intro_quest_offered","quest":65436,"title":"The Dragon Isles Await"}
+Routpa|22:31:21.552|5445|selection.chromie|{"what":"chosen","record":16,"era":"df","result":"ok","npc":167032,"level":66,"timeline":16}
+Routpa|22:31:21.803|5453|selection.selected|{"step":0,"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","steps":906,"via":"next_guide","travelling":false,"next_map":0,"jump"
+Routpa|22:31:22.053|5459|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","n":1,"now_at":1,"steps":906}
+Routpa|22:31:24.087|5507|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","n":1,"now_at":2,"steps":906}
+Routpa|22:31:37.296|5792|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","n":1,"now_at":3,"steps":906}
+Routpa|22:31:47.707|6062|quest.problem|{"step":6,"quest":66577,"reason":"mechanic_skip","problem_type":"quest","detail":"objective 427235 credited by the controller at the guide point: objective 427235 (creature 193016) has no spawn anywhe
+Routpa|22:31:47.965|6071|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","n":2,"now_at":8,"steps":906}
+Routpr|22:29:47.212|2197|selection.goal_set|{"from":"default","to":"none"}
+Routpr|22:29:47.212|2198|selection.goal_applied|{"result":"memory","goal":"none"}
+Routpr|22:29:47.339|2375|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routpr|22:29:47.344|2398|selection.goal_set|{"from":"none","to":"questing"}
+Routpr|22:29:47.344|2399|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routpr|22:29:47.344|2400|cursor.staged|{"guide":"RestedXP Dragonflight\\3) The Azure Span Campaign","step":436,"step_order":352,"cleared_stop":false,"restage":false}
+Routpr|22:31:42.156|5931|cursor.skipped|{"guide":"RestedXP Dragonflight\\3) The Azure Span Campaign","n":3,"now_at":439,"steps":505}
+Routwa|22:29:47.096|2054|selection.goal_set|{"from":"default","to":"none"}
+Routwa|22:29:47.096|2055|selection.goal_applied|{"result":"memory","goal":"none"}
+Routwa|22:29:47.139|2099|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routwa|22:29:47.253|2209|selection.goal_set|{"from":"none","to":"questing"}
+Routwa|22:29:47.253|2210|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routwa|22:29:47.253|2211|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":826,"step_order":450,"cleared_stop":false,"restage":false}
+Routwa|22:29:47.823|2499|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":827,"steps":1014}
+Routwa|22:30:43.275|4317|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":828,"steps":1014}
+Routwa|22:30:53.882|4611|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":829,"steps":1014}
+Routwa|22:31:19.553|5358|selection.goal_set|{"from":"questing","to":"none"}
+Routwa|22:31:19.566|5375|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routwa|22:31:19.570|5380|selection.goal_set|{"from":"none","to":"questing"}
+Routwa|22:31:19.570|5381|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":826,"step_order":450,"cleared_stop":false,"restage":false}
+Routwa|22:31:19.697|5386|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":3,"now_at":829,"steps":1014}
+Routwa|22:32:17.929|6717|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":830,"steps":1014}
+Routwb|22:29:47.097|2059|selection.goal_set|{"from":"default","to":"none"}
+Routwb|22:29:47.097|2060|selection.goal_applied|{"result":"memory","goal":"none"}
+Routwb|22:29:47.200|2172|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routwb|22:29:47.253|2212|selection.goal_set|{"from":"none","to":"questing"}
+Routwb|22:29:47.253|2213|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routwb|22:29:47.253|2214|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":826,"step_order":450,"cleared_stop":false,"restage":false}
+Routwb|22:29:57.973|2751|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":827,"steps":1014}
+Routwb|22:30:53.759|4606|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":828,"steps":1014}
+Routwb|22:30:58.807|4889|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":829,"steps":1014}
+Routwb|22:32:06.705|6509|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":830,"steps":1014}
+Routwc|22:29:47.099|2064|selection.goal_set|{"from":"default","to":"none"}
+Routwc|22:29:47.099|2065|selection.goal_applied|{"result":"memory","goal":"none"}
+Routwc|22:29:47.200|2173|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routwc|22:29:47.253|2215|selection.goal_set|{"from":"none","to":"questing"}
+Routwc|22:29:47.253|2216|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routwc|22:29:47.253|2217|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":826,"step_order":450,"cleared_stop":false,"restage":false}
+Routwc|22:29:47.802|2495|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":827,"steps":1014}
+Routwc|22:30:44.024|4335|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":828,"steps":1014}
+Routwc|22:30:52.877|4584|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":829,"steps":1014}
+Routwc|22:31:59.809|6367|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":830,"steps":1014}
+Routwd|22:29:47.201|2177|selection.goal_set|{"from":"default","to":"none"}
+Routwd|22:29:47.201|2178|selection.goal_applied|{"result":"memory","goal":"none"}
+Routwd|22:29:47.323|2334|quest.staged|{"quest":70041,"verb":"add","status":3}
+Routwd|22:29:47.344|2393|selection.goal_set|{"from":"none","to":"questing"}
+Routwd|22:29:47.344|2394|selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+Routwd|22:29:47.344|2395|cursor.staged|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":826,"step_order":450,"cleared_stop":false,"restage":false}
+Routwd|22:29:47.932|2507|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":827,"steps":1014}
+Routwd|22:30:44.946|4358|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":828,"steps":1014}
+Routwd|22:30:49.750|4537|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":829,"steps":1014}
+Routwd|22:31:57.394|6317|cursor.skipped|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":830,"steps":1014}
+
+# first Guide.quest.objective event of quest 70041 per bot and objective: its 'from' is the count before the bot's own credit
+Routdp|432251|22:31:35|0|3|5750
+Routdp|432252|22:31:41|0|200|5901
+Routma|429715|22:30:11|40|150|3277
+Routma|432251|22:30:49|0|3|4541
+Routma|432252|22:30:55|0|200|4637
+Routpr|429715|22:29:53|40|150|2639
+Routpr|432251|22:30:31|0|3|3962
+Routpr|432252|22:30:36|0|200|4155
+Routwa|429715|22:29:53|0|150|2635
+Routwa|429757|22:29:47|0|1|2476
+Routwa|432191|22:29:47|0|1|2475
+Routwa|432251|22:30:45|0|3|4360
+Routwa|432252|22:30:54|0|200|4624
+Routwb|429715|22:30:03|0|150|2938
+Routwb|429757|22:29:57|0|1|2739
+Routwb|432191|22:29:57|0|1|2738
+Routwb|432251|22:30:55|0|3|4644
+Routwb|432252|22:31:00|0|200|4934
+Routwc|429715|22:29:53|0|150|2634
+Routwc|429757|22:29:47|0|1|2473
+Routwc|432191|22:29:47|0|1|2472
+Routwc|432251|22:30:45|0|3|4367
+Routwc|432252|22:30:53|0|200|4601
+Routwd|429715|22:29:53|0|150|2640
+Routwd|429757|22:29:47|0|1|2487
+Routwd|432191|22:29:47|0|1|2486
+Routwd|432251|22:30:46|0|3|4478
+Routwd|432252|22:30:51|0|200|4564
+
+# given_up events of the staged bots:
+0

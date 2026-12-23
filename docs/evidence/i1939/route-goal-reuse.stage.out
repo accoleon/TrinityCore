@@ -1,0 +1,10 @@
+L7 exists 0 Routwa create 1 1 0 | Bot 'Routwa' already exists (guid Player-1-0000005F, race 1, class 1), mode staged.
+L7 exists 0 Routwa login | Bot 'Routwa' is online.
+L3 ok 0 Routwa level 66 | Bot 'Routwa' level 66 -> 66.
+L4 ok 13 Routwa gear provision | Routwa provisioned 0 item(s); equipped: 16 slot(s), avg ilvl 67.4, lowest trinket1 49 (Protector's Diffusion Implement), bot level 66
+L8 ok 0 Routwa quests rewarded (1) | 1 quests rewarded (0 set now)
+L9 ok 0 Routwa quest 70041 held | Bot 'Routwa' quest 70041 add: status 3 (incomplete)
+L11 ok 1 Routwa teleport -3284 -2997 1246 2444 | Bot 'Routwa' teleported from (-3306.0, -3010.0) map 2444 to (-3284.0, -2997.0, 1246.0) map 2444 (the given coordinates).
+L10 ok 4 Routwa goal questing, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 450 | Bot 'Routwa' goal set to 'questing'. / Bot 'Routwa' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)' step_order 450 (index 826)
+Routwa: reused, Alliance, level 66, Fury, talent build applied, gear 16/16 ilvl 67.4 (equipped average 67.4), quests 1 rewarded 1 held, at -3284 -2997 1246 2444 (map 2444 -3284.0 -2997.0 1246.0), goal questing
+Stage 'route-goal-reuse.stage' done: 8 lines, 8 ok, 0 failed, 0 refused, 0 timed out, 17 ms
