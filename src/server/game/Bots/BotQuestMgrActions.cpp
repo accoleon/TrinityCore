@@ -1899,6 +1899,19 @@ namespace
                         return true;
                     }
 
+        // Any other row naming an open ITEM objective (`|q Q/N`) hunts that objective's item when the world has a source for
+        // it: the quest's other items are its other rows' business, and one of them can come from a talk no hunt finds.
+        if (step.ObjectiveIndex >= 1)
+            if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+                own && own->Type == QUEST_OBJECTIVE_ITEM && own->ObjectID > 0 && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+                && bot->GetQuestObjectiveData(*own) < own->Amount)
+                if (uint32 const ownItem = uint32(own->ObjectID); !GetItemSourceCreatures(ownItem).empty()
+                    || !GetItemSourceGameObjects(ownItem).empty() || !GetItemSpellClickCreatures(ownItem).empty())
+                {
+                    itemId = ownItem;
+                    return true;
+                }
+
         if (!FindIncompleteItemObjective(bot, step.QuestId, itemId))
             return false;
 
