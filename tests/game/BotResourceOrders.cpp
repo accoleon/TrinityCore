@@ -936,6 +936,54 @@ TEST_CASE("Fight plan: raid windows a little closer together than the cooldown",
         CHECK(use.LeadMs <= 1500);
 }
 
+TEST_CASE("Fight plan: a use goes out early for a window past the projected end, and is not held for one", "[botdefensive]")
+{
+    // The Hoardmonger's bellows 40.1 s apart against 42 s of Divine Protection: the last one comes when the fight outlasts its projection.
+    constexpr uint32 Wall = 31;
+    std::vector<BotDefensivePlan::Defensive> const wall = { { Wall, 0, 8000, 42000, 0, 0.2f } };
+    std::vector<BotDefensivePlan::BurstWindow> raid = { { .StartMs = Now + 5875 }, { .StartMs = Now + 45975 }, { .StartMs = Now + 86095, .PastEnd = true } };
+    std::vector<BotDefensivePlan::FightUse> const uses = BotDefensivePlan::PlanFight({}, wall, Now, 500, raid);
+    REQUIRE(uses.size() == 3);
+    CHECK(uses[0].LeadMs > 1500);
+    CHECK(uses[1].LeadMs > 1500);
+    CHECK(uses[2].LeadMs >= 500);
+    CHECK_FALSE(uses[1].PastEnd);
+    CHECK(uses[2].PastEnd);
+    // Without it the second use goes out at its usual moment and is not back for a third.
+    raid.pop_back();
+    CHECK(BotDefensivePlan::PlanFight({}, wall, Now, 500, raid)[1].LeadMs == 1500);
+
+    // It never takes the place of a window the fight reaches, and holds nothing back.
+    std::vector<BotDefensivePlan::FightUse> const one = BotDefensivePlan::PlanFight({}, { { Wall, 0, 8000, 60000, 0, 0.2f } }, Now, 500,
+        { { .StartMs = Now + 20000, .Shielded = true }, { .StartMs = Now + 60000, .PastEnd = true } });
+    REQUIRE(one.size() == 1);
+    CHECK(one[0].StartMs == Now + 20000);
+    std::vector<BotDefensivePlan::FightUse> const last = BotDefensivePlan::PlanFight({}, wall, Now, 500, { { .StartMs = Now + 30000, .PastEnd = true } });
+    REQUIRE(last.size() == 1);
+    CHECK_FALSE(BotDefensivePlan::KeptForFight(Wall, last, Now, 2000));
+}
+
+TEST_CASE("Defensive orders: a cast leaves the resource an ordered defensive costs", "[botdefensive]")
+{
+    // 47 energy, a 35 energy strike, Feint for 35 due now; the same strike 2.4 s ahead with 14 energy a second.
+    CHECK_FALSE(BotDefensivePlan::LeavesCost(47, 35, 35, 10.0f, 100));
+    CHECK(BotDefensivePlan::LeavesCost(47, 35, 35, 14.0f, 2400));
+    CHECK(BotDefensivePlan::LeavesCost(100, 35, 35, 0.0f, 0));
+    // One that costs nothing of it, or gives some, goes out.
+    CHECK(BotDefensivePlan::LeavesCost(10, 0, 35, 0.0f, 0));
+    CHECK(BotDefensivePlan::LeavesCost(10, -20, 35, 0.0f, 0));
+}
+
+TEST_CASE("Defensive orders: an instant defensive of its own goes out in an urgent escape", "[botdefensive]")
+{
+    CHECK(BotDefensivePlan::GoesOnEscape(false, false, true, 1.0f, false));
+    CHECK_FALSE(BotDefensivePlan::GoesOnEscape(false, false, true, 0.0f, false));   // a heal
+    CHECK_FALSE(BotDefensivePlan::GoesOnEscape(false, false, false, 0.2f, false));  // on another member
+    CHECK_FALSE(BotDefensivePlan::GoesOnEscape(true, false, true, 1.0f, false));
+    CHECK_FALSE(BotDefensivePlan::GoesOnEscape(false, true, true, 1.0f, false));
+    CHECK_FALSE(BotDefensivePlan::GoesOnEscape(false, false, true, 0.2f, true));
+}
+
 TEST_CASE("Burst windows: a burst is under way from its lead until its last throw has landed", "[botdefensive]")
 {
     std::vector<BotDefensivePlan::BurstWindow> bursts = { { 10000, 14400 }, { 50000, 54400 } };

@@ -1,0 +1,18 @@
++24 deaths of rg.sqlite, run_id 2: key second [fight second] member: cause -> what answers it (A..F below)
+Nalorakk
+ba 2728 [153.4] Arms, Holy, Subtlety: the last Onslaught hit throws them into an Echo 3.6 yd from the landing; no clear spot in melee reach, the bad one is kept; Elemental on a far spot lives -> A
+ba 2738 [164]   Elemental, 2770 [195.6] Blood: the healer is dead -> follow from 2728
+bc 2860 [99.0]  Holy: Echoing Maul 1068518 on 963020 health and 19285 absorb; Divine Protection 28 s after its use, Holy Bulwark spent on the throws at 74, Rallying Cry ready but held for 110 -> F, B
+bc 3005 [243.8] Elemental: 1 yd beside its slot; the slot's throw passes the Echo at 4.58 yd, its own at 2.85 -> A
+bc 3021 [260.2] Arms: bears one Echo as assigned, then leaves the next one's lane through the lane of a running one (29, 39, 36 %); 6c23968bd80 changes who takes, not the walk -> G
+bd 2852 [99.0]  Subtlety: Feint ordered at 95.1 for 97.5; Shuriken Storm at 97.4 leaves 15 of its 35 energy -> D
+bd 2917 [164.1] Holy: Blessing of Sacrifice at 162.7 hands it 55714 health and 115003 absorb before a Maul of 1061056; Holy Bulwark spent at 122 and 147 -> C, F
+bd 2931, 2946, 2979, 2982: the healer is dead -> follow from 2917
+The Hoardmonger
+bc 719 [219.5]  Holy: Divine Shield back at 217.8, refused at 218.8 by the urgent hazard escape (Bonespike Slam); Blessing of Sacrifice at 208 cost it 35 % -> E1, C
+bc 750-786      Elemental, Holy, then the wipe: the healer raised at 20 %, Divine Protection 0.4 s late at 249.6 -> follow from 719
+bd 786 [259.3]  Holy: bellow at 253.3 takes 100 %; Divine Protection 0.7 s short, its uses at 170 and 212 ignored a turn past the projected end (250-258, real 286) -> E2
+bd 784 [257.3]  Arms: 60 % and ticks with the healer at 2 % -> follows from the healer's bellow
+A cover spot beyond melee reach, arrival measured by the throw    B raid cooldown for a marked member    C no redirect to a caster its own hit kills
+D resource kept for an ordered defensive    E1 own wall during an escape    E2 uses early for turns past the projected end    F Holy Bulwark for the throw Divine Protection is not back for
+G a walk out of a lane that meets another Echo costs as much as standing in its lane

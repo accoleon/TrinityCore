@@ -215,7 +215,7 @@ namespace
         for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
         {
             SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell ? span.HitSpell : span.Spell, DIFFICULTY_NONE);
-            if (span.First || !hit || !BotExternalPlan::After(span.LandMs, nowMs))
+            if (span.First || span.PastEnd || !hit || !BotExternalPlan::After(span.LandMs, nowMs))
                 continue;
             BotExternalPlan::RaidTurn turn;
             turn.LandMs = span.LandMs;
@@ -452,6 +452,11 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                 agent.Alive = member->IsAlive();
                 agent.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
                     && !member->HasAuraType(SPELL_AURA_MOD_SILENCE);
+                if (agent.Alive && !member->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+                {
+                    BotTimeline::View const own = TimelineViewOf(member);
+                    agent.Falls = own.Present && own.DeadlyStaying && (own.StayingByAbility || !sBotLfgMgr->IsPartyTank(member));
+                }
                 float reach = 0.0f;
                 for (ExternalRow const& row : rows)
                 {

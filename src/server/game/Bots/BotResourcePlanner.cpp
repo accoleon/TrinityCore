@@ -561,8 +561,15 @@ namespace BotDefensivePlan
             return fire;
         }
 
-        /// The windows of \a raid (in time order) the \a defensive answers, as bits: the most after the pull's first, one with a shield on every
-        /// member counted half, of those the most no raid cooldown answers, then the pull's first too, and of those the ones it is back from soonest.
+        /// What a defensive on \a window is worth beside its others: one with a shield on every member half of another, a raid cooldown there
+        /// breaks a tie, then the pull's first, then one past the fight's projected end.
+        int32 WorthOf(BurstWindow const& window)
+        {
+            return window.PastEnd ? 1 : window.First ? 32 : window.Shielded ? 4096 : window.Served ? 8192 : 8256;
+        }
+
+        /// The windows of \a raid (in time order) the \a defensive answers, as bits: those worth the most together (`WorthOf`), and of those the
+        /// ones it is back from soonest.
         uint64 RaidTurnsOf(std::vector<BurstWindow> const& raid, Defensive const& defensive, uint32 nowMs, uint32 leadMs)
         {
             struct Way { int32 Worth = 0; int64 BackMs = 0; uint64 Turns = 0; };
@@ -572,7 +579,7 @@ namespace BotDefensivePlan
                 std::vector<Way> longer;
                 for (Way const& way : ways)
                     if (std::optional<int64> const fire = EarliestFireMs(defensive, way.BackMs, Diff(raid[i].StartMs, nowMs), leadMs))
-                        longer.push_back({ way.Worth + (raid[i].First ? 1 : raid[i].Shielded ? 128 : raid[i].Served ? 256 : 258), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
+                        longer.push_back({ way.Worth + WorthOf(raid[i]), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
                 for (Way const& way : longer)
                     if (std::none_of(ways.begin(), ways.end(), [&](Way const& other) { return other.Worth >= way.Worth && other.BackMs <= way.BackMs; }))
                     {
@@ -630,7 +637,7 @@ namespace BotDefensivePlan
             if (std::any_of(uses.begin(), uses.end(), [&](FightUse const& use)
                 {
                     return use.StartMs == window.StartMs
-                        || (use.Spell == defensive.Spell && std::abs(Diff(use.AtMs, window.StartMs)) < int64(defensive.RecoveryMs));
+                        || (use.Spell == defensive.Spell && !use.PastEnd && std::abs(Diff(use.AtMs, window.StartMs)) < int64(defensive.RecoveryMs));
                 }))
                 return false;
             return !After(nowMs + defensive.ReadyInMs, After(window.StartMs, nowMs + leadMs) ? window.StartMs - leadMs : nowMs);
@@ -647,7 +654,7 @@ namespace BotDefensivePlan
             std::vector<FightUse> placed;
             for (std::size_t i = 0; i < open.size() && i < 64; ++i)
                 if (chosen >> i & 1)
-                    placed.push_back({ defensive.Spell, open[i].StartMs, defensive.RecoveryMs });
+                    placed.push_back({ .Spell = defensive.Spell, .StartMs = open[i].StartMs, .RecoveryMs = defensive.RecoveryMs, .PastEnd = open[i].PastEnd });
             std::vector<FightUse*> turns;
             for (FightUse& use : placed)
                 turns.push_back(&use);
@@ -776,7 +783,7 @@ namespace BotDefensivePlan
     bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs)
     {
         for (FightUse const& use : uses)
-            if (use.Spell == spell && After(use.StartMs, nowMs))
+            if (use.Spell == spell && !use.PastEnd && After(use.StartMs, nowMs))
                 return After(use.AtMs, nowMs + leadMs) && After(nowMs + use.RecoveryMs, use.AtMs);
         return false;
     }
@@ -887,6 +894,16 @@ namespace BotDefensivePlan
         order->Defense.FireAtMs = fireAt;
         order->Defense.ProjectedPct = need.ProjectedPct;
         return true;
+    }
+
+    bool LeavesCost(int32 power, int32 spend, int32 cost, float regenPerSec, uint32 inMs)
+    {
+        return spend <= 0 || float(power - spend) + std::max(0.0f, regenPerSec) * float(inMs) / 1000.0f >= float(cost);
+    }
+
+    bool GoesOnEscape(bool holdsInPlace, bool movesCaster, bool onSelf, float share, bool endsForm)
+    {
+        return onSelf && share > 0.0f && !holdsInPlace && !movesCaster && !endsForm;
     }
 
     bool BreaksOwnCast(uint32 castLeftMs, uint32 landMs, uint32 nowMs, uint32 minLeadMs)

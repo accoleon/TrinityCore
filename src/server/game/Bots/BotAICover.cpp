@@ -309,12 +309,16 @@ bool BotAI::UpdateEncounterCover()
         if (!slotClear)
         {
             bool const melee = tank || ResolveCombatPosture(me) == CombatPosture::Melee;
-            float const deepYd = melee ? COVER_THROW_DEEP_YD : COVER_THROW_FAR_YD;
-            float const casterYd = melee ? me->GetMeleeRange(caster) - COVER_THROW_MARGIN_YD : COVER_SEARCH_YD;
+            std::vector<BotEncounter::CoverThrowLimit> limits;
+            if (melee)
+                limits.push_back({ COVER_THROW_DEEP_YD, me->GetMeleeRange(caster) - COVER_THROW_MARGIN_YD });
+            // The caster follows its tank: only the others leave its reach for such a spot.
+            if (!tank)
+                limits.push_back({ COVER_THROW_FAR_YD, COVER_SEARCH_YD });
             float px = 0.0f;
             float py = 0.0f;
-            if (BotEncounter::CoverThrowSpot(coverX, coverY, casterX, casterY, frontYd, deepYd, rule->HalfArc, casterYd, COVER_THROW_YD,
-                COVER_THROW_MARGIN_YD, me->GetPositionX(), me->GetPositionY(), thrown, px, py))
+            if (std::optional<BotEncounter::CoverThrowLimit> const limit = BotEncounter::CoverThrowWithin(limits, coverX, coverY, casterX, casterY,
+                frontYd, rule->HalfArc, COVER_THROW_YD, COVER_THROW_MARGIN_YD, me->GetPositionX(), me->GetPositionY(), thrown, px, py))
             {
                 float pz = cover->GetPositionZ();
                 me->UpdateAllowedPositionZ(px, py, pz);
@@ -325,7 +329,7 @@ bool BotAI::UpdateEncounterCover()
                     z = pz;
                     throwSpot = true;
                     inThrowCover = BotEncounter::InCover(coverX, coverY, casterX, casterY, me->GetPositionX(), me->GetPositionY(), COVER_MIN_YD,
-                        deepYd, rule->HalfArc, frontYd) && me->GetExactDist2d(caster) <= casterYd;
+                        limit->DeepYd, rule->HalfArc, frontYd) && me->GetExactDist2d(caster) <= limit->CasterYd;
                 }
             }
         }
@@ -336,7 +340,7 @@ bool BotAI::UpdateEncounterCover()
         me->GetPositionY(), COVER_MIN_YD, yd + frontYd + COVER_HOLD_SLACK_YD, rule->HalfArc, frontYd);
     // A melee dealer holds only where it still reaches the caster, a member whose flight meets a reach only where no spot is better.
     bool const arrived = throwSpot ? (flightClear && inThrowCover) || spotYd <= COVER_THROW_ARRIVED_YD
-        : spotYd <= (yd < 0.0f ? COVER_FRONT_ARRIVED_YD : COVER_ARRIVED_YD) || (!tank && inCover && (flightClear || !slotClear)
+        : spotYd <= BotEncounter::CoverArrivedYd(flightClear, slotClear, yd < 0.0f ? COVER_FRONT_ARRIVED_YD : COVER_ARRIVED_YD, COVER_THROW_ARRIVED_YD) || (!tank && inCover && (flightClear || !slotClear)
             && (ResolveCombatPosture(me) != CombatPosture::Melee || me->IsWithinMeleeRange(caster)));
 
     uint32 const now = getMSTime();

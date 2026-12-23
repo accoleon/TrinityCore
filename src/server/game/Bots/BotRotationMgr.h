@@ -1187,6 +1187,8 @@ public:
     void RunDefensiveOrders(Player* bot);
     /// Whether \a bot's `self_deadly` rows wait for its defensive order (`BotDefensivePlan::Lane::Holds`).
     bool DefensiveOrderHolds(Player* bot) const;
+    /// The defensive the bot is ordered to fire that \a cast would leave it without the resource for (`BotDefensivePlan::LeavesCost`); 0: none.
+    uint32 DefensiveLeftShort(Player* bot, SpellInfo const* cast) const;
     /// The cast site: \a bot's defensive \a info was cast (an order's or a `self_deadly` row's). Returns the order id.
     uint64 FireDefensiveOrder(Player* bot, SpellInfo const* info);
     /// The executor, every engaged tick: \a bot acknowledges its lust order (or refuses it with the reason) and casts it

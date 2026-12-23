@@ -88,6 +88,16 @@ namespace BotChargePlan
             float const yd = ReachedAfterYd(runner, x, y, -0.5f);
             return yd >= 0.0f && yd < takerYd + APART_YD;
         }
+
+        /// Whether a member at (\a x, \a y) from \a fromSec to \a toSec is there while \a runner has it in reach on the way to its taker.
+        bool MeetsAt(Runner const& runner, float x, float y, float takerYd, float fromSec, float toSec)
+        {
+            if (!InWayOf(runner, x, y, takerYd))
+                return false;
+            float const reached = ReachedAfterYd(runner, x, y, -0.5f);
+            float const leaves = std::min(reached + 2.0f * (runner.Row->InterceptRange + runner.Reach), takerYd + APART_YD);
+            return toSec >= SecondsTo(runner, reached) - AHEAD_SEC && fromSec <= SecondsTo(runner, leaves) + AHEAD_SEC;
+        }
     }
 
     float ReachedAfterYd(Runner const& runner, float x, float y, float marginYd)
@@ -495,6 +505,22 @@ namespace BotChargePlan
                                 && !InWayOf(runners[i], member.X, member.Y, takerYd[i])
                                 && InWayOf(runners[i], member.X + (x - member.X) * part, member.Y + (y - member.Y) * part, takerYd[i]))
                                 crossed += 15.0f;
+                // One that would have it in reach on the walk, the order carried out at once or a moment later, hits it as surely as on the spot.
+                if (!here)
+                    for (uint32 const i : queue)
+                    {
+                        if (taker[i] < 0 || taker[i] == int32(m) || InWayOf(runners[i], member.X, member.Y, takerYd[i]))
+                            continue;
+                        for (float const part : { 0.1f, 0.2f, 0.35f, 0.5f, 0.7f, 0.85f })
+                        {
+                            float const walkedSec = part * std::hypot(x - member.X, y - member.Y) / std::max(member.Speed, 0.1f);
+                            if (MeetsAt(runners[i], member.X + (x - member.X) * part, member.Y + (y - member.Y) * part, takerYd[i], walkedSec, walkedSec + REACTION_SEC))
+                            {
+                                crossed += runners[i].Running ? 100.0f : WAIT_COST;
+                                break;
+                            }
+                        }
+                    }
                 float cost = inWay(m, x, y, waits ? dutyPlace : LOOK_AHEAD, unused) + std::hypot(x - member.X, y - member.Y)
                     + DepthIn(keepOut, x, y) * 6.0f + crossed - bonus;
                 if (member.HasFoe)

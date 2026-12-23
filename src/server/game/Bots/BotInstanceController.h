@@ -258,6 +258,7 @@ struct BotCooldownBoard
         bool First = false;             // `RaidTurns`: the pull's first raid damage window, still to land
         bool Served = false;            // `RaidTurns`: the sequence plan gives it a raid cooldown
         bool Shielded = false;          // `RaidTurns`: a trinket that shields every member is planned for it (`PartyShields`)
+        bool PastEnd = false;           // `RaidTurns`: it comes only when the fight outlasts its projected end
     };
     /// Keyed by party: the upcoming raid damage windows of the last plan, for the personal defensives held for them
     /// (`defensive_held`), the defensive orders for their hits and the raid cooldowns held through a fresh window.
@@ -330,6 +331,8 @@ struct BotCooldownBoard
     std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Later;           // bot-state: owner BotCooldownBoard
     /// Keyed by party: the hits on the whole party its gather's living creatures dealt or cast (`BotCooldownPlan::PartyStrike`).
     std::map<ObjectGuid, std::vector<BotCooldownPlan::PartyStrike>> Strikes;       // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the boss's hits on one marked member (`Caster`) that kill it with what it has (`BotCooldownPlan::Window::Marked`).
+    std::map<ObjectGuid, std::vector<BotCooldownPlan::PartyStrike>> MarkedHits;    // bot-state: owner BotCooldownBoard
     /// The parties whose group cooldowns wait for such a hit: its cast runs, or the last ready one is kept for the next (`BotCooldownPlan::KeepsLast`).
     std::set<ObjectGuid> LastKept;                                                 // bot-state: owner BotCooldownBoard
 };

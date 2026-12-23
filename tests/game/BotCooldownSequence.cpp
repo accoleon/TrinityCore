@@ -920,6 +920,61 @@ TEST_CASE("A cooldown given back to the plan is ordered again when the member di
     CHECK_FALSE(orderedAgain(BotCooldownPlan::Reason::Busy));
 }
 
+TEST_CASE("A hit that kills one marked member takes the raid cooldown held for a later window", "[botcooldownplan]")
+{
+    // An Echoing Maul of 111 % on a healer at full health with 2 % of absorb: Rallying Cry's 15 % save it, Devotion Aura's 9 % do too.
+    using BotCooldownPlan::SavesMarked;
+    CHECK(SavesMarked(100.0f, 2.0f, 111.0f, { 0.0f, 15.0f }));
+    CHECK_FALSE(SavesMarked(100.0f, 2.0f, 111.0f, { 0.0f, 10.0f }));
+    CHECK(SavesMarked(100.0f, 2.0f, 108.0f, { 0.09f, 0.0f }));
+    CHECK_FALSE(SavesMarked(100.0f, 2.0f, 111.0f, {}));
+    CHECK_FALSE(SavesMarked(100.0f, 15.0f, 111.0f, { 0.0f, 15.0f }));      // it lives without
+    CHECK_FALSE(SavesMarked(60.0f, 0.0f, 111.0f, { 0.0f, 15.0f }));        // it dies with it
+
+    BotCooldownPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Agents = { Healer(1, "A", Tranquility, 180000), Healer(2, "B", DivineHymn, 180000) };
+    for (BotCooldownPlan::Agent& agent : snapshot.Agents)
+        agent.Cooldowns[0].Raid = agent.Cooldowns[0].Deadly = true;
+    snapshot.Agents[0].Cooldowns[0].Held = true;
+    snapshot.Agents[0].Cooldowns[0].ReadyInMs = 1;
+    BotCooldownPlan::Window marked;
+    marked.Key = 1;
+    marked.Party = snapshot.Agents[0].Party;
+    marked.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+    marked.StartMs = Now + 900;
+    marked.EndMs = Now + 1900;
+    marked.Strike = marked.Marked = true;
+    marked.Savers = { { Guid(1), Tranquility } };
+    snapshot.Windows = { marked };
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane const lane(board, state);
+    std::vector<std::pair<ObjectGuid, uint64>> none;
+    // Only the cooldown the member outlives the hit under, though the plan holds it and another is free.
+    auto orders = BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == Tranquility);
+    // It goes before a raid damage event's window open at the same moment.
+    BotCooldownPlan::Window event = marked;
+    event.Key = 2;
+    event.Kind = BotCooldownPlan::WindowKind::RaidCooldown;
+    event.StartMs = Now;
+    event.Marked = false;
+    event.Savers.clear();
+    snapshot.Windows = { event, marked };
+    orders = BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Cooldown.WindowKey == 1);
+    snapshot.Windows = { marked };
+    // One the bursts of the fight need stays theirs, one still recovering is none.
+    snapshot.Agents[0].Cooldowns[0].Reserved = true;
+    CHECK(BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none).empty());
+    snapshot.Agents[0].Cooldowns[0].Reserved = snapshot.Agents[0].Cooldowns[0].Held = false;
+    snapshot.Agents[0].Cooldowns[0].ReadyInMs = 5000;
+    CHECK(BotCooldownPlan::PlanCooldowns(snapshot, lane, {}, none).empty());
+}
+
 TEST_CASE("A turn past the projected end of the fight counts by its chance", "[botcooldownplan]")
 {
     CHECK(BotCooldownPlan::TurnChance(90000, 100000) == 1.0f);

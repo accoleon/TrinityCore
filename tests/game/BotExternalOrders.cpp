@@ -551,6 +551,33 @@ TEST_CASE("Raid damage windows: the pull's first one and a kept external", "[Bot
     CHECK(orders[0].Spell == Protection);
 }
 
+TEST_CASE("External orders: a caster its own hit kills takes over no other member's damage", "[botexternal]")
+{
+    Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Party };
+    snapshot.Agents = { PaladinWith({ WindowExternal(Sacrifice, 120000, 127, true) }) };
+    Member asked;
+    asked.Guid = Hurt;
+    asked.Party = Party;
+    asked.ProjectedPct = 44.0f;
+    asked.AskedMs = Now;
+    snapshot.Members = { asked };
+    CHECK(Fight().Tick(snapshot).size() == 1);
+    snapshot.Agents[0].Falls = true;
+    Fight kept;
+    CHECK(kept.Tick(snapshot).empty());
+    CHECK(kept.Needs[0].Why == Wait::Caster);
+    // Nor for a member it is planned for.
+    snapshot.Members[0].PlannedBot = Paladin;
+    snapshot.Members[0].PlannedSpell = Sacrifice;
+    CHECK(Fight().Tick(snapshot).empty());
+    // One that hands it nothing goes out.
+    snapshot.Agents[0].Externals = { WindowExternal(Protection, 240000, PhysicalSchool, false) };
+    snapshot.Members[0].PlannedSpell = Protection;
+    CHECK(Fight().Tick(snapshot).size() == 1);
+}
+
 TEST_CASE("Raid damage windows: a member with nothing goes before one behind a shield of the whole party", "[BotExternalOrders]")
 {
     auto const guarded = [](uint32 inMs, std::vector<ObjectGuid> const& members)

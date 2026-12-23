@@ -902,6 +902,29 @@ bool BotRotationMgr::DefensiveOrderHolds(Player* bot) const
     return controller && controller->DefensiveLane().Holds(bot->GetGUID(), GameTime::GetGameTimeMS());
 }
 
+uint32 BotRotationMgr::DefensiveLeftShort(Player* bot, SpellInfo const* cast) const
+{
+    uint32 spell = 0;
+    uint32 inMs = 0;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        BotOrder::Order const* const order = controller ? controller->DefensiveLane().AcceptedOrderOf(bot->GetGUID()) : nullptr;
+        if (!order || order->Spell == cast->Id)
+            return 0;
+        spell = order->Spell;
+        inMs = uint32(std::max<int64>(0, BotOrder::Diff(order->Defense.FireAtMs, GameTime::GetGameTimeMS())));
+    }
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    if (!info)
+        return 0;
+    std::vector<SpellPowerCost> const spends = cast->CalcPowerCost(bot, cast->GetSchoolMask());
+    for (SpellPowerCost const& cost : info->CalcPowerCost(bot, info->GetSchoolMask()))
+        for (SpellPowerCost const& spend : spends)
+            if (spend.Power == cost.Power && !BotDefensivePlan::LeavesCost(bot->GetPower(cost.Power), spend.Amount, cost.Amount, bot->GetPowerRegen(cost.Power), inMs))
+                return spell;
+    return 0;
+}
+
 uint64 BotRotationMgr::FireDefensiveOrder(Player* bot, SpellInfo const* info)
 {
     Group const* const group = bot->GetGroup();

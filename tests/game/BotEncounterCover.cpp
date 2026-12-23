@@ -329,6 +329,44 @@ TEST_CASE("BotEncounter cover: the throw's flight keeps off a still creature's r
     REQUIRE_FALSE(BotEncounter::CoverThrowSpot(13.0f, 0.0f, 0.0f, 0.0f, 2.5f, 4.0f, 0.61f, 100.0f, 11.0f, 0.5f, 11.5f, 0.0f, row, x, y));
 }
 
+TEST_CASE("BotEncounter cover: a member that fights in melee reach leaves it for a throw that meets no reach", "[BotEncounter]")
+{
+    // Nalorakk at (4998.6, -4848.8), Zul'jarra at (4992.3, -4858.7): the throw off the melee stands ends in the Echo at (4990.1, -4861.5).
+    constexpr float CasterX = 4998.6f, CasterY = -4848.8f, CoverX = 4992.3f, CoverY = -4858.7f;
+    std::vector<BotEncounter::CoverReach> const reaches = { { 4990.1f, -4861.5f, 3.0f }, { 4988.6f, -4868.0f, 3.0f } };
+    BotEncounter::CoverThrowLimit const melee{ 4.0f, 10.4f }, far{ 8.0f, 100.0f };
+    float x = 0.0f;
+    float y = 0.0f;
+    auto const within = [&](std::vector<BotEncounter::CoverThrowLimit> const& limits, std::vector<BotEncounter::CoverReach> const& of)
+    {
+        return BotEncounter::CoverThrowWithin(limits, CoverX, CoverY, CasterX, CasterY, 2.5f, 0.61f, 11.0f, 0.5f, 4993.5f, -4857.0f, of, x, y);
+    };
+    REQUIRE_FALSE(within({ melee }, reaches).has_value());
+    std::optional<BotEncounter::CoverThrowLimit> const limit = within({ melee, far }, reaches);
+    REQUIRE(limit.has_value());
+    REQUIRE(limit->DeepYd == far.DeepYd);
+    REQUIRE(BotEncounter::ThrowClearYd(CasterX, CasterY, x, y, 11.0f, reaches) >= 0.5f);
+    REQUIRE(BotEncounter::InCover(CoverX, CoverY, CasterX, CasterY, x, y, 1.0f, far.DeepYd, 0.61f, 2.5f));
+    // With one in melee reach it stays there.
+    std::optional<BotEncounter::CoverThrowLimit> const near = within({ melee, far }, { { 5012.0f, -4860.0f, 3.0f } });
+    REQUIRE(near.has_value());
+    REQUIRE(near->DeepYd == melee.DeepYd);
+    REQUIRE(std::hypot(x - CasterX, y - CasterY) <= melee.CasterYd);
+}
+
+TEST_CASE("BotEncounter cover: a member beside a clear slot has arrived only where its own throw is clear", "[BotEncounter]")
+{
+    // The slot's throw passes the Echo, the one from a yard beside it meets it.
+    std::vector<BotEncounter::CoverReach> const reaches = { { 4980.17f, -4859.56f, 3.0f } };
+    bool const slotClear = BotEncounter::ThrowClearYd(4992.1f, -4847.73f, 4988.02f, -4854.96f, 11.0f, reaches) >= 0.5f;
+    bool const flightClear = BotEncounter::ThrowClearYd(4992.1f, -4847.73f, 4987.03f, -4854.83f, 11.0f, reaches) >= 0.5f;
+    REQUIRE(slotClear);
+    REQUIRE_FALSE(flightClear);
+    REQUIRE(BotEncounter::CoverArrivedYd(flightClear, slotClear, 1.5f, 0.3f) == 0.3f);
+    REQUIRE(BotEncounter::CoverArrivedYd(true, true, 1.5f, 0.3f) == 1.5f);
+    REQUIRE(BotEncounter::CoverArrivedYd(false, false, 1.5f, 0.3f) == 1.5f);
+}
+
 namespace
 {
     // Nalorakk's fight: his reach, his floor, the guide's spots, the spawn he is pulled at.

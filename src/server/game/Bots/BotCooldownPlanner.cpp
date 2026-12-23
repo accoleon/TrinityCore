@@ -270,6 +270,12 @@ namespace BotCooldownPlan
         strikes.push_back({ caster, spell, landMs, landMs, endMs });
     }
 
+    bool SavesMarked(float healthPct, float absorbPct, float hitPct, GroupGuard const& guard)
+    {
+        return hitPct - absorbPct >= healthPct
+            && (hitPct + MarkedHitSlackPct) * (1.0f - std::clamp(guard.Share, 0.0f, 1.0f)) - absorbPct < healthPct + guard.HealthPct;
+    }
+
     bool KeepsLast(uint32 ready, bool striker, Pressure const& pressure)
     {
         return striker && ready <= 1 && !NeedsSecond(pressure);
@@ -295,9 +301,12 @@ namespace BotCooldownPlan
         std::vector<Window const*> windows;
         for (Window const& window : snapshot.Windows)
             windows.push_back(&window);
-        // A raid damage event before a group-deadly window: the encounter's own window takes the party's cooldown.
+        // A hit that kills one member first, then a raid damage event before a group-deadly window: the encounter's own window takes the party's
+        // cooldown.
         std::stable_sort(windows.begin(), windows.end(), [](Window const* a, Window const* b)
         {
+            if (a->Marked != b->Marked)
+                return a->Marked;
             if (a->Kind != b->Kind)
                 return a->Kind == WindowKind::RaidCooldown;
             if (a->Strike != b->Strike)
@@ -311,7 +320,8 @@ namespace BotCooldownPlan
                 continue;
             if (std::find(served.begin(), served.end(), window->Party) != served.end())
                 continue;
-            if (lane.EffectRunning(window->Party, snapshot.NowMs, window->Overwhelmed))
+            // A marked member dies with whatever runs now on it.
+            if (!window->Marked && lane.EffectRunning(window->Party, snapshot.NowMs, window->Overwhelmed))
                 continue;
             if (window->Kind == WindowKind::GroupDeadly && !window->Strike && Diff(window->EndMs, snapshot.NowMs) < int64(config.LeastLeftMs))
                 continue;
@@ -345,8 +355,15 @@ namespace BotCooldownPlan
                 Cooldown const* best = nullptr;
                 for (Cooldown const& cooldown : agent.Cooldowns)
                 {
-                    bool const fits = window->Kind == WindowKind::RaidCooldown ? cooldown.Raid : cooldown.Deadly;
-                    if (!fits || !Protects(cooldown, *window) || cooldown.ReadyInMs || (cooldown.Reserved && !window->Strike))
+                    if (window->Marked)
+                    {
+                        // A cooldown the plan holds is ready: the member dies before the window it is held for.
+                        if ((cooldown.ReadyInMs && !cooldown.Held) || cooldown.Reserved || std::none_of(window->Savers.begin(), window->Savers.end(),
+                            [&](std::pair<ObjectGuid, uint32> const& saver) { return saver.first == agent.Bot && saver.second == cooldown.Spell; }))
+                            continue;
+                    }
+                    else if (bool const fits = window->Kind == WindowKind::RaidCooldown ? cooldown.Raid : cooldown.Deadly;
+                        !fits || !Protects(cooldown, *window) || cooldown.ReadyInMs || (cooldown.Reserved && !window->Strike))
                         continue;
                     if (!best || (cooldown.Held != best->Held ? best->Held : cooldown.RecoveryMs < best->RecoveryMs))
                         best = &cooldown;

@@ -227,6 +227,53 @@ TEST_CASE("Charge plan: a member out of the paths stays where the plan before ha
     CHECK(std::hypot(after->X - x, after->Y - y) < 0.1f);
 }
 
+TEST_CASE("Charge plan: a member leaving one path does not walk into a runner on another", "[botchargeplan]")
+{
+    // Zul'jarra at (4987.3, -4856.3). One Echo runs from the north-east and is 0.5 s from the tank, the next starts from beside the member
+    // that has just taken one: the far side of the target is free, and the way there leads through the first one's path.
+    constexpr float TargetX = 4987.33f, TargetY = -4856.3f;
+    std::vector<std::pair<float, float>> const starts = { { 4997.86f, -4847.3f }, { 5000.9f, -4862.7f }, { 4998.2f, -4828.3f }, { 5006.8f, -4828.3f },
+        { 4970.5f, -4858.0f }, { 5011.5f, -4844.0f } };
+    std::vector<uint64> const takers = { 1, 1, 4, 5, 3, 1 };
+    std::vector<Runner> runners(starts.size());
+    for (uint32 i = 0; i < runners.size(); ++i)
+    {
+        runners[i].Guid = GuidOf(100 + i);
+        runners[i].Row = &Row();
+        runners[i].X = starts[i].first;
+        runners[i].Y = starts[i].second;
+        runners[i].TargetX = TargetX;
+        runners[i].TargetY = TargetY;
+        runners[i].Speed = 14.0f;
+        runners[i].Reach = 3.5f;
+        runners[i].Taker = GuidOf(takers[i]);
+        runners[i].Running = !i;
+        runners[i].StartsInSec = i ? float(i) - 0.3f : 0.0f;
+    }
+    std::vector<Member> party{ MemberAt(1, 4986.75f, -4857.2f, 1.0f, 0.18f), MemberAt(2, 4996.7f, -4860.6f, 0.75f, 0.25f),
+        MemberAt(3, 4982.4f, -4851.5f, 1.0f, 0.49f), MemberAt(4, 4977.6f, -4845.2f, 1.0f, 0.34f), MemberAt(5, 4984.0f, -4855.0f, 0.77f, 0.26f) };
+    party[0].First = true;
+    party[1].Relieves = party[3].Relieves = party[4].Relieves = true;
+    party[1].SinceHitSec = 0.2f;
+    // Nalorakk stands beyond the target: the spots in reach of him are on the far side.
+    party[1].HasFoe = true;
+    party[1].FoeX = 4986.3f;
+    party[1].FoeY = -4852.5f;
+    party[1].FoeYd = 6.5f;
+    Plan const plan = PlanCharges(runners, party, {});
+    Order const* const order = OrderOf(plan, 2);
+    REQUIRE(order);
+    REQUIRE(order->What == Duty::Clear);
+    INFO("walks to " << order->X << ", " << order->Y);
+    // Where it is when the first Echo passes, its walk begun at once or a moment later.
+    float const yd = std::hypot(order->X - 4996.7f, order->Y + 4860.6f);
+    for (float const walked : { 0.0f, 1.5f, 3.0f, 4.5f })
+    {
+        float const part = yd > 0.0f ? std::min(walked / yd, 1.0f) : 0.0f;
+        CHECK(ReachedAfterYd(runners[0], 4996.7f + (order->X - 4996.7f) * part, -4860.6f + (order->Y + 4860.6f) * part, 0.0f) < 0.0f);
+    }
+}
+
 TEST_CASE("Charge plan: a runner whose path crosses a taker's spot is the taker's too", "[botchargeplan]")
 {
     // No tank: the member takes the first one on a spot the second one passes within its reach a moment later.

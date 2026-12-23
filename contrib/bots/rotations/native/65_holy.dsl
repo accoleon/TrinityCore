@@ -141,9 +141,11 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673
 # paladin bears each one whatever its target (Solidarity), so an armament that still stands on it gives Infusion of Light either way. Cast on itself it is never
 # out of reach, and the second bearer is the tank for Holy Bulwark (three times a damage dealer's absorb) and a damage dealer for Sacred Weapon.
 # Holy Bulwark is kept for a boss's throws at random members (`random_hit_ms`): begun up to 10 s before the first one, its absorb has grown by then and stands
-# through the last. The logged player's stands on him at the throws. Sacred Weapon is cast as it comes.
-when group_members >= 3 and group_members < 10 and knows(432459) and ready(432459) and victim and in_combat and not has_aura(432478) and random_hit_ms >= 0 and random_hit_ms <= 5000 -> cast 432459 self
-when group_members >= 3 and group_members < 10 and knows(432459) and ready(432459) and victim and in_combat and power(9) <= 2 and (has_aura(432478) or random_hit_ms <= 10000) -> cast 432459 self
+# through the last. The logged player's stands on him at the throws. While Divine Protection 498 is ready for the
+# next throw, Holy Bulwark waits for the one after: either alone keeps the paladin alive at full health, and Divine Protection is not back for both of two
+# throws 25 s apart. Sacred Weapon is cast as it comes.
+when group_members >= 3 and group_members < 10 and knows(432459) and ready(432459) and victim and in_combat and not has_aura(432478) and random_hit_ms >= 0 and random_hit_ms <= 5000 and not ready(498) -> cast 432459 self
+when group_members >= 3 and group_members < 10 and knows(432459) and ready(432459) and victim and in_combat and power(9) <= 2 and (has_aura(432478) or random_hit_ms < 0 or (random_hit_ms <= 10000 and not ready(498))) -> cast 432459 self
 # Hammer of Wrath 1241413 is the Judgment button while Avenging Wrath runs (Hammer of Wrath 1241288): ahead of the heals that are no emergency. The logged player casts it at
 # every health above 50 percent alike, 40 of 46 with Infusion of Light (2 Holy Power).
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(1241288) and has_aura(31884) and knows(275773) and ready(275773) and victim and in_combat and power(9) <= 3 and group_lowest_hp_pct >= 60 -> cast 275773 victim

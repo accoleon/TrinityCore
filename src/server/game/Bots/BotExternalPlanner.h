@@ -97,6 +97,7 @@ namespace BotExternalPlan
         ObjectGuid Party;
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared, confused or silenced
+        bool Falls = false;             // its own hits take it below the floor: it takes over no other member's damage
         std::vector<External> Externals;
         std::vector<ObjectGuid> InReach;    // the party members its externals reach now (range and line of sight)
     };

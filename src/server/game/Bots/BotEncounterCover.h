@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -389,6 +390,29 @@ namespace BotEncounter
             }
         return best >= 0.0f;
     }
+
+    /// How far a member's throw spot may lie: this deep in the protection and this far from the caster.
+    struct CoverThrowLimit
+    {
+        float DeepYd = 0.0f;
+        float CasterYd = 0.0f;
+    };
+
+    /// The first of `limits` that has a `CoverThrowSpot`, and that spot: a member that fights in melee reach leaves it for the covered
+    /// cast rather than be thrown into a reach.
+    inline std::optional<CoverThrowLimit> CoverThrowWithin(std::vector<CoverThrowLimit> const& limits, float coverX, float coverY, float casterX,
+        float casterY, float frontYd, float halfArc, float throwYd, float marginYd, float fromX, float fromY, std::vector<CoverReach> const& reaches,
+        float& x, float& y)
+    {
+        for (CoverThrowLimit const& limit : limits)
+            if (CoverThrowSpot(coverX, coverY, casterX, casterY, frontYd, limit.DeepYd, halfArc, limit.CasterYd, throwYd, marginYd, fromX, fromY,
+                reaches, x, y))
+                return limit;
+        return std::nullopt;
+    }
+
+    /// How near its slot a member has arrived: where the throw from the slot is clear and the one from its own place is not, only on the slot.
+    inline float CoverArrivedYd(bool flightClear, bool slotClear, float usualYd, float exactYd) { return slotClear && !flightClear ? exactYd : usualYd; }
 
     /// Whether an announced timeline (`ScriptedCastTimeline::UpcomingCast` rows) lists `spellId` with a cover that already stands
     /// in its place, and the ms until the first one starts. A cover that comes with the cast (`CoverComesWithCast`) opens no

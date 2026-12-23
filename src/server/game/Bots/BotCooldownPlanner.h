@@ -66,6 +66,9 @@ namespace BotCooldownPlan
         float MagicShare = 1.0f;        // the share of its damage that is not physical (1: not known)
         bool Overwhelmed = false;       // the party dies through the group cooldown it has: a further one answers the window
         ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`): the first choice when it can act
+        bool Marked = false;            // a hit on one member that kills it (`SavesMarked`): only the cooldowns of `Savers` answer it, one held for a
+                                        // later window too
+        std::vector<std::pair<ObjectGuid, uint32>> Savers;  // `Marked`: the members whose cooldown the marked one outlives the hit under, and that spell
     };
 
     /// One group cooldown a member's rotation casts from a row gated by `group_cooldown_claimed`.
@@ -343,6 +346,20 @@ namespace BotCooldownPlan
     /// Notes a hit read from the timeline: the one of the same caster and spell that is still due or falling moves with it, any
     /// other is a new one.
     void NoteStrike(std::vector<PartyStrike>& strikes, ObjectGuid caster, uint32 spell, uint32 landMs, uint32 endMs);
+
+    /// What a group cooldown does for one member: the share it takes off a hit and the health it adds, in percent of the member's maximum.
+    struct GroupGuard
+    {
+        float Share = 0.0f;
+        float HealthPct = 0.0f;
+    };
+
+    /// A hit read ahead of time is this much heavier than expected at most, in percent of the member's maximum health.
+    constexpr float MarkedHitSlackPct = 3.0f;
+
+    /// Whether a member with \a healthPct and \a absorbPct dies of a hit of \a hitPct and lives with \a guard on it (all in percent of its
+    /// maximum health).
+    bool SavesMarked(float healthPct, float absorbPct, float hitPct, GroupGuard const& guard);
 
     /// Whether a party's last ready group cooldown (\a ready of them left) is kept for the next hit on the whole party: a creature that
     /// dealt one lives (\a striker), none is due now, and neither two members nor one at `LastLowPct` or less die without it.

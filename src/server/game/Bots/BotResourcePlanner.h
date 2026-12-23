@@ -244,6 +244,7 @@ namespace BotDefensivePlan
         bool Served = false;            // a raid window that a raid cooldown answers
         bool First = false;             // the pull's first raid window, met at full health
         bool Shielded = false;          // a raid window that a shield on every member is planned for: a defensive of its own is worth less there
+        bool PastEnd = false;           // a raid window past the fight's projected end: it costs no other window a defensive and holds none back
     };
 
     /// A cast drawn at random members is planned for by each of them from this chance on that it is one of them: under it the defensive kept for
@@ -265,6 +266,7 @@ namespace BotDefensivePlan
         uint32 RecoveryMs = 0;
         uint32 LeadMs = 0;              // it is fired this long before that hit
         uint32 AtMs = 0;                // `StartMs`, moved by how much earlier or later than the usual lead it is fired
+        bool PastEnd = false;           // `BurstWindow::PastEnd`
     };
 
     /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
@@ -276,14 +278,15 @@ namespace BotDefensivePlan
     /// an aimed spell (`Defensive::SpellHits`) before the others and the one that comes back soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
     /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
     /// Windows a little closer together than a cooldown share it too: a use on a raid window may be fired earlier, up to 5 s and as long as its
-    /// aura stands 3 s past the hit, so that it is back for the next one.
+    /// aura stands 3 s past the hit, so that it is back for the next one, one past the fight's projected end (`BurstWindow::PastEnd`) too.
     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
     /// then answers the pull's first raid window (\a firstMs; 0: it has landed), its longest the ones after it each time it is back, and
     /// the others are free for the bursts.
     std::vector<FightUse> PlanFight(std::vector<BurstWindow> windows, std::vector<Defensive> const& defensives, uint32 nowMs, uint32 leadMs,
         std::vector<BurstWindow> raid = {}, bool form = false, uint32 firstMs = 0);
 
-    /// Whether casting \a spell now would leave it recovering at a window of \a uses: false once that window is \a leadMs away.
+    /// Whether casting \a spell now would leave it recovering at a window of \a uses the fight is expected to reach: false once that window is
+    /// \a leadMs away.
     bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs);
 
     /// A member and its cooldown that guards the party from magic alone (Anti-Magic Zone).
@@ -321,6 +324,14 @@ namespace BotDefensivePlan
     /// Whether \a bot's \a spell waits for a burst of \a guards it would not be back for.
     bool GuardKept(std::vector<GuardUse> const& guards, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
 
+    /// Whether a cast that spends \a spend of a resource, \a power of it left now, leaves the \a cost of a defensive ordered for \a inMs from
+    /// now, with what comes back by then. A cast that spends none of it always does.
+    bool LeavesCost(int32 power, int32 spend, int32 cost, float regenPerSec, uint32 inMs);
+
+    /// Whether a defensive goes out in the middle of an urgent hazard escape: one of its own (\a share: what it takes off a hit) that neither
+    /// stops nor moves the member nor ends the form it runs in.
+    bool GoesOnEscape(bool holdsInPlace, bool movesCaster, bool onSelf, float share, bool endsForm);
+
     /// Whether a due defensive breaks the bot's own cast: \a castLeftMs of it are left, and the hit lands before the defensive could
     /// follow it by \a minLeadMs.
     bool BreaksOwnCast(uint32 castLeftMs, uint32 landMs, uint32 nowMs, uint32 minLeadMs);
@@ -353,6 +364,7 @@ namespace BotDefensivePlan
         bool Own = false;               // the member is one of those picked (it carries the mark)
         float Pct = 0.0f;               // `Own`: its damage in percent of the member's maximum health, before absorbs
         bool Physical = false;          // `Own`: only of the physical school
+        uint32 Spell = 0;               // the spell that deals it
     };
 
     /// The hardest of \a hits (with \a physical: of the physical ones) on the member itself that lands within \a withinMs, in percent of its

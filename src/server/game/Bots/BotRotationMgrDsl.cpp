@@ -1073,7 +1073,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // bot in place does not start - the escape cancelled the last one, and a new one would
         // stop the point move again before it launches (MotionMaster runs before the AI tick). While it is urgent nothing goes out.
         if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
-            ai && ((ai->IsHazardEscapeUrgent() && (!orderedCast || movesCaster)) || (ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))))
+            ai && ((ai->IsHazardEscapeUrgent() && (!orderedCast || movesCaster)
+                && !BotDefensivePlan::GoesOnEscape(BotAI::CastHoldsInPlace(bot, castInfo), movesCaster, castTarget == bot,
+                    BotRotationDetail::DefensiveShare(castId), castInfo->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK))
+                || (ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 7u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
@@ -1361,6 +1364,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 }
                 return true;
             }
+        }
+
+        // The bot's defensive ordered for a hit ahead costs a resource: a cast that would leave too little of it waits until that is fired.
+        if (uint32 const kept = sBotRotationMgr->DefensiveLeftShort(bot, castInfo))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 30u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "defensive_cost")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).UInt("defensive", kept).Str("site", BOT_ROTATION_SITE)
+                    .UInt("line", rule.Line).Emit();
+            noteBlocked("defensive_cost", castId, rule.Line);
+            continue;
         }
 
         // Capture the enemy cast instance this rule is aimed

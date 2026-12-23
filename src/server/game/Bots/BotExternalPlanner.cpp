@@ -522,7 +522,8 @@ namespace BotExternalPlan
                     // One that takes nothing off the hit (a school it does not cover) is kept.
                     if (effect && !answers && effect->AfterPct <= member->ProjectedPct + 1.0f)
                         continue;
-                    if (!planned && effect && effect->CasterFalls)
+                    // The caster meets its own hit first, whatever its external was planned or asked for.
+                    if ((external.Redirects && agent.Falls) || (!planned && effect && effect->CasterFalls))
                     {
                         casterFalls = true;
                         continue;
