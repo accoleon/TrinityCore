@@ -1,0 +1,16 @@
+defaults
+  level 84
+  skill 762 300/300
+  gear provision
+  quest 86930 complete
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)" step 60
+  goal questing
+
+bot Orwa human paladin retribution
+  at 2694 -440.6 116.3 1094.5
+
+bot Orwb orc hunter beastmastery
+  at 2694 -159.2 -271.2 993.7
+
+bot Orwc dwarf priest shadow
+  at 2694 -201.5 -209.4 1003.3
