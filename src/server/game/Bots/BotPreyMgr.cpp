@@ -210,6 +210,19 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
     if (status && status->Stage == Stage::Revealed)
         CheckCrystalPhase(bot, state, *status, FindObject(objects, ObjectType::Target) != nullptr, now);
 
+    // From the quest log, where the bot stands: the rest after the fight, which can take longer than the limit, comes later.
+    if (state.Current == Phase::TurnIn && bot->IsAlive() && !bot->IsInCombat() && !Before(now, state.WaitUntilMs))
+    {
+        state.Doing = "completing the quest";
+        if (sPreyHuntMgr->CompleteHunt(bot))
+        {
+            EndHunt(bot, state, "done", now);
+            Enter(bot, state, Phase::ToTable, "turned_in", now);
+            return;
+        }
+        state.WaitUntilMs = now + 5 * IN_MILLISECONDS;
+    }
+
     if (uint32 const limit = GetPhaseInfo(state.Current).LimitMs; limit && now - state.PhaseStartMs >= limit && !bot->IsInFlight())
     {
         HandleTimeout(bot, state, now);
@@ -263,16 +276,6 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         case Phase::Challenge:
         case Phase::Fight:
             DoCrystal(bot, state, *status, objects, now);
-            break;
-        case Phase::TurnIn:
-            state.Doing = "completing the quest";
-            if (sPreyHuntMgr->CompleteHunt(bot))
-            {
-                EndHunt(bot, state, "done", now);
-                Enter(bot, state, Phase::ToTable, "turned_in", now);
-            }
-            else
-                state.WaitUntilMs = now + 5 * IN_MILLISECONDS;
             break;
         default:
             break;
