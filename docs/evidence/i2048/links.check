@@ -1,5 +1,5 @@
 # After the wave of links.stage + tunnels.stage: every bot planned, no trip replanned, the crossings are loaded.
-db "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_91_characters_bot_travel_map_crossing.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_98_characters_bot_travel_map_crossing.sql'" == 1
 db "SELECT COUNT(*) FROM bot_travel_map_crossing c JOIN bot_travel_edge e USING(content_key) WHERE e.src_map<>e.dst_map AND e.kind IN (12,13)" == 15
 db "SELECT COUNT(*) FROM bot_travel_edge e LEFT JOIN bot_travel_map_crossing c USING(content_key) WHERE e.src_map<>e.dst_map AND e.kind IN (12,13) AND e.walk_mode IS NULL AND c.content_key IS NULL" == 2
 log Server.log "BotRouter: loaded .* 2 border\(s\) between two maps closed" >= 1
