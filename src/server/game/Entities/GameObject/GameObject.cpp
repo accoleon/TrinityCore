@@ -3575,8 +3575,7 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
                 if (!player->GetQuestRewardStatus(m_vignette->Data->RewardQuestID))
                     player->RewardQuest(reward, LootItemType::Item, 0, this, false);
 
-            if (m_vignette->Data->VisibleTrackingQuestID)
-                player->SetRewardedQuest(m_vignette->Data->VisibleTrackingQuestID);
+            Vignettes::CompleteTrackingQuest(player, *m_vignette, this);
         }
 
         // only unregister it from visibility (need to keep vignette for other gameobject users in case its usable by multiple players

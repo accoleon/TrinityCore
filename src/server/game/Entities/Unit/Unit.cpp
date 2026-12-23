@@ -12127,8 +12127,7 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
                 if (Quest const* reward = sObjectMgr->GetQuestTemplate(vignette->Data->RewardQuestID))
                     tapper->RewardQuest(reward, LootItemType::Item, 0, victim, false);
 
-                if (vignette->Data->VisibleTrackingQuestID)
-                    tapper->SetRewardedQuest(vignette->Data->VisibleTrackingQuestID);
+                Vignettes::CompleteTrackingQuest(tapper, *vignette, victim);
             }
         }
 

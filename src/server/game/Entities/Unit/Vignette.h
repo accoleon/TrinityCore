@@ -53,6 +53,9 @@ void Update(VignetteData& vignette, WorldObject const* owner);
 void Remove(VignetteData& vignette, WorldObject const* owner);
 
 bool CanSee(Player const* player, VignetteData const& vignette);
+
+// completes the quest that hides the vignette, its criteria included
+void CompleteTrackingQuest(Player* player, VignetteData const& vignette, Object* source);
 }
 
 #endif // TRINITYCORE_VIGNETTE_H

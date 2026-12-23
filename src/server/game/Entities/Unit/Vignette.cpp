@@ -129,12 +129,25 @@ bool CanSee(Player const* player, VignetteData const& vignette)
             return false;
 
     if (vignette.Data->VisibleTrackingQuestID)
-        if (player->IsQuestRewarded(vignette.Data->VisibleTrackingQuestID))
+        if (player->IsQuestRewarded(vignette.Data->VisibleTrackingQuestID) || player->IsDailyQuestDone(vignette.Data->VisibleTrackingQuestID))
             return false;
 
     if (!ConditionMgr::IsPlayerMeetingCondition(player, vignette.Data->PlayerConditionID))
         return false;
 
     return true;
+}
+
+void CompleteTrackingQuest(Player* player, VignetteData const& vignette, Object* source)
+{
+    uint32 const questId = vignette.Data->VisibleTrackingQuestID;
+    if (!questId)
+        return;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest || !quest->HasFlag(QUEST_FLAGS_TRACKING_EVENT))
+        player->SetRewardedQuest(questId);
+    else if (!player->IsQuestRewarded(questId) && !player->IsDailyQuestDone(questId))
+        player->RewardQuest(quest, LootItemType::Item, 0, source, false);
 }
 }
