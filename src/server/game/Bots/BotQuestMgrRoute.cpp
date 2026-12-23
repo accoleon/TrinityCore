@@ -142,6 +142,15 @@ namespace
         return nullptr;
     }
 
+    /// Is \a start where the bot's own race and class begin and its homebind still is? A bot of another start, and one
+    /// that has left, only travels or quests on these maps, as Harandar's.
+    bool IsOwnStart(Player const* bot, StartFastForwardEntry const* start)
+    {
+        PlayerInfo const* const info = sObjectMgr->GetPlayerInfo(bot->GetRace(), bot->GetClass());
+        auto const isStartMap = [start](uint32 mapId) { return std::ranges::find(start->Maps, mapId) != start->Maps.end(); };
+        return info && isStartMap(info->createPosition.Loc.GetMapId()) && isStartMap(bot->m_homebind.GetMapId());
+    }
+
     /// `Bot.StartParkExit.Maps` - start maps whose route ends parked (no successor, no
     /// other guide fits). Read once at first use.
     std::vector<uint32> const& GetStartParkExitMaps()
@@ -181,12 +190,15 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
 {
     StartFastForwardConfig const& ff = GetStartFastForwardConfig();
     StartFastForwardEntry const* start = ff.ForMap(bot->GetMapId());
+    if (start && !IsOwnStart(bot, start))
+        return false;
     if (!start)
     {
         state.FastForwardWaitMs = 0;
         // A bot that has left the start map (this fast-forward's teleport, or one done before
         // the rebind existed) still has its homebind there; move it to the team destination.
-        if (ff.ForMap(bot->m_homebind.GetMapId()) && bot->IsInWorld() && !bot->IsBeingTeleported())
+        StartFastForwardEntry const* const home = ff.ForMap(bot->m_homebind.GetMapId());
+        if (home && IsOwnStart(bot, home) && bot->IsInWorld() && !bot->IsBeingTeleported())
         {
             uint32 const team = bot->GetTeamId() == TEAM_ALLIANCE ? 0 : 1;
             if (ff.HasDest[team])
@@ -292,6 +304,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     // selection after the teleport does not pick it again, and its cursor is dropped.
     if (state.Started && state.Route)
         WriteRouteExit(bot->GetGUID(), state, "reselect", "");
+    ClearTravelPlan(state);
     DropRouteCursor(bot->GetGUID());
     state.Started = false;
     state.Finished = false;
@@ -323,6 +336,7 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
     WorldLocation const& dest = ff.Dest[team];
     GuideEv("cursor", "fast_forward", bot, state).Str("kind", "start_park_exit").Str("route", state.Route ? state.Route->Key : std::string()).UInt("map", bot->GetMapId()).Str("to", dest.ToString()).Emit();
 
+    ClearTravelPlan(state);
     DropRouteCursor(bot->GetGUID());
     state.Started = false;
     state.Finished = false;
