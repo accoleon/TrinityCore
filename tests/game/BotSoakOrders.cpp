@@ -1447,8 +1447,9 @@ TEST_CASE("Soak planner: a member of the whole party's circle stands in ground t
     std::pair<float, float> const beside{ -3.0f, 0.0f };
     auto const spot = BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, drift, beside, {});
     REQUIRE(spot.has_value());
-    REQUIRE(dist(*spot, 5.0f, 0.0f) <= 3.5f);
-    REQUIRE(dist(*spot, beside.first, beside.second) < 5.2f);
+    // Its walk ends up to a yard short of the spot: the spot lies well inside the drift, not on its edge.
+    REQUIRE(dist(*spot, 5.0f, 0.0f) <= 2.51f);
+    REQUIRE(dist(*spot, beside.first, beside.second) < 6.2f);
     REQUIRE((BotSoakPlan::CircleStand(0.0f, 0.0f, 8.5f, {}, drift, { -1.0f, 0.5f }, spot) == spot));
 
     // A drift that lies over the eye's edge is entered inside the eye; a member in it but out of the eye comes in.
