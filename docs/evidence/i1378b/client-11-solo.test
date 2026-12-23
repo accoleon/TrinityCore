@@ -1,4 +1,4 @@
-# Check 5, brazier 3: Preyana alone breaks her Earth Tomb, walks out of the lava and is then killed (the wipe).
+# Check 5, brazier 3: Preyana stands alone and is killed: Ral'kala leaves and the brazier takes offerings again.
 wth-char Preyana
 console 'revive Preyana'
 sleep 3
@@ -24,19 +24,5 @@ sleep 2
 expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
 wait-log "Ral'kala .*: engaged by" 1 30
 sleep 4
-sleep 10
-shot tomb
-type /cleartarget
-type /target Earth Tomb
-expect 'eval return {n=UnitName("target"),r=UnitReaction("player","target"),a=UnitCanAttack("player","target")}' 'results[0].a' == true
-type /startattack
-wait-log 'Earth Tomb of Preyana destroyed' 1 60
-shot tomb-broken
-wait-log 'Preyana enters the lava' 1 60
-sleep 1
-shot in-lava
-key F9
-sleep 3
-key F9
-wait-log 'Preyana leaves the lava' 1 20
-shot out-of-lava
+wait-log "Ral'kala .*: gone" 1 120
+wait-log 'Haunted Brazier 99840006: ready' 1 40

@@ -1,6 +1,7 @@
 # Checks 5 and 6, second wave: Preyana (96503 complete in her log) takes the curse again and offers 50 + 50 at braziers 1 and 2,
 # where the two parties fight.
 wth-char Preyana
+console 'revive Preyana'
 expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET"),b=SetBinding("F9","TOGGLEAUTORUN")}' 'results[0].b' == true
 type .go xyz 5934.0 -12071.6 138.4 0 5.8
 sleep 9
@@ -10,7 +11,7 @@ sleep 2
 expect 'eval C_GossipInfo.SelectOption(140339) return {ok=true}' 'results[0].ok' == true
 sleep 2
 expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == true
-type .additem 274422 300
+type .additem 274422 200
 type .go xyz 6132.9 -12916.2 0.6 0 0
 sleep 8
 type /target Haunted Brazier

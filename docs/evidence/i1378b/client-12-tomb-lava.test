@@ -1,0 +1,49 @@
+# Check 5, brazier 1 with the party there: Preyana, in no party, breaks her Earth Tomb and walks out of the lava.
+wth-char Preyana
+console 'revive Preyana'
+sleep 3
+type .go xyz 5934.0 -12071.6 138.4 0 5.8
+sleep 9
+type /target Image of Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval C_GossipInfo.SelectOption(140339) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == true
+type .additem 274422 100
+type .go xyz 6132.9 -12916.2 0.6 0 0
+sleep 8
+type /target Haunted Brazier
+key j
+sleep 2
+expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
+sleep 2
+type /target Haunted Brazier
+key j
+sleep 2
+expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
+wait-log "Ral'kala .*: engaged by" 1 30
+sleep 4
+sleep 10
+shot tomb
+type /cleartarget
+type /target Earth Tomb
+expect 'eval return {n=UnitName("target"),r=UnitReaction("player","target"),a=UnitCanAttack("player","target")}' 'results[0].a' == true
+type /startattack
+type "/cast Avenger's Shield"
+type "/cast Judgment"
+type "/cast Blessed Hammer"
+type "/cast Shield of the Righteous"
+type "/cast Hammer of Wrath"
+type "/cast Judgment"
+type "/cast Blessed Hammer"
+type "/cast Shield of the Righteous"
+assert-log 'Earth Tomb of Preyana destroyed' == 1
+shot tomb-broken
+shot in-lava
+key F9
+sleep 3
+key F9
+sleep 2
+assert-log 'Preyana leaves the lava' >= 1
+shot out-of-lava

@@ -741,7 +741,7 @@ class spell_ralkala_earth_tomb_summon : public SpellScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_ralkala_earth_tomb_summon::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
+        OnEffectLaunch += SpellEffectFn(spell_ralkala_earth_tomb_summon::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
     }
 };
 
