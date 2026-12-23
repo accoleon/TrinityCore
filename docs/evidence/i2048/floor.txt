@@ -1,0 +1,66 @@
+# Wave floor.stage, staged 2026-12-23 21:02:35 UTC, worldserver d4132b8ac7bf; read to 21:11:55. Times in UTC.
+# Observable 1 (hop_open z_source spawn_floor or mesh*, z_used near 133): not met, all five Undermine copies open the hop on vmap 326.2.
+# The bots of the earlier waves logged in again at boot and ran beside the eight staged ones; only the eight are listed.
+
+## hop_open of the final hop, first trip
+  name       utc     z_used   z_source      d2
+---------  --------  ------  -----------  ------
+Rtfloora   21:02:40   326.2  vmap         3006.0
+Rtfloorb   21:02:40   326.2  vmap         3006.0
+Rtfloorc   21:02:40   326.2  vmap         3006.0
+Rtfloord   21:02:40   326.2  vmap         3006.0
+Rtfloore   21:02:40   326.2  vmap         3006.0
+Rtdeepfl   21:02:40   408.6  vmap            7.0
+Rtcavefl   21:03:22  -129.2  mesh_floor   1222.0
+Rtcavefr   21:03:40   342.7  spawn_floor   158.0
+
+## executor.move floor and source over the final hop of the five copies
+  name       src     dst_z  rows   first    d2_max  d2_min
+--------  ---------  -----  ----  --------  ------  ------
+Rtfloora  vmap       326.2    23  21:02:40  3006.0  1536.0
+Rtfloora  vmap       209.2    18  21:05:41  1524.0   774.0
+Rtfloora  vmap       133.1     6  21:08:31   750.0   429.0
+Rtfloora  mesh_wide  133.1     4  21:09:02   365.0   162.0
+Rtfloorb  vmap       326.2    22  21:02:40  3006.0  1545.0
+Rtfloorb  vmap       209.2    16  21:06:05  1500.0   807.0
+Rtfloorb  vmap       133.1     8  21:08:14   776.0   409.0
+Rtfloorb  mesh_wide  133.1     5  21:08:56   341.0    74.0
+Rtfloorc  vmap       326.2    25  21:02:40  3006.0  1546.0
+Rtfloorc  vmap       182.0    15  21:07:03  1503.0   787.0
+Rtfloorc  vmap       133.1     6  21:09:09   749.0   426.0
+Rtfloorc  mesh_wide  133.1     1  21:09:40   362.0   362.0
+Rtfloord  vmap       326.2    24  21:02:40  3006.0  1530.0
+Rtfloord  vmap       209.2    17  21:05:45  1502.0   763.0
+Rtfloord  vmap       133.1     6  21:08:18   749.0   428.0
+Rtfloord  mesh_wide  133.1     4  21:08:49   364.0   166.0
+Rtfloore  vmap       326.2    22  21:02:40  3006.0  1524.0
+Rtfloore  vmap       209.2    12  21:07:04  1503.0   810.0
+Rtfloore  vmap       133.1     6  21:08:47   749.0   429.0
+Rtfloore  mesh_wide  133.1     6  21:09:18   365.0    28.0
+
+## First trips and quest 83139
+  name       utc        type         outcome        s      x      y     z                                                                                                                   detail
+---------  --------  ----------  ---------------  -----  -----  -----  ----  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Rtfloora   21:09:22  trip_close  arrived          403.0     60  -4195   133
+Rtfloora   21:09:22  accepted                               60  -4195   133
+Rtfloorb   21:09:21  trip_close  arrived          403.0     60  -4193   133
+Rtfloorb   21:09:22  accepted                               60  -4195   133
+Rtfloorc   21:09:50  trip_close  arrived          431.0     60  -4195   133
+Rtfloorc   21:09:50  accepted                               60  -4195   133
+Rtfloord   21:09:09  trip_close  arrived          390.0     60  -4195   133
+Rtfloord   21:09:10  accepted                               60  -4195   133
+Rtfloore   21:09:45  trip_close  arrived          426.0     60  -4190   134
+Rtfloore   21:09:45  accepted                               60  -4194   132
+Rtdeepfl   21:02:40  trip_close  arrived            1.0   2467  -2391   408
+Rtcavefl   21:08:58  trip_close  arrived          378.0    496   1698  -129
+Rtcavefr   21:03:47  trip_close  island_recovery   68.0    338    447   351  from map 2444 (85, 368, 43) to map 2444 (160, 432): walk hop 3/3 'walk' to (160, 432, 343) made no progress for 45 s (404 yd left, path); off the navmesh island (searched 4039 nodes, 996 us): graveyard to map 2444 (338, 448, 351)
+
+## Island recoveries, blocked walks, fired watchdogs, deaths (all eight bots; none of a death)
+  name          type        n   first
+---------  ---------------  -  --------
+Rtcavefl   walk_blocked     3  21:02:39
+Rtcavefl   watchdog         2  21:09:43
+Rtcavefr   island_recovery  1  21:03:47
+Rtcavefr   walk_blocked     1  21:03:46
+Rtcavefr   watchdog         1  21:03:47
+Rtdeepfl   walk_blocked     1  21:11:28

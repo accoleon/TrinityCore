@@ -1,0 +1,25 @@
+# Check of the last hop's spawn floor: five copies of the whole Undermine trip from the hole in Dornogal (edge 3577), the
+# Ringing Deeps trip over the same edge and the two Zaralek Cavern tunnel trips.
+defaults
+  gear provision dps normal
+  goal questing
+
+bot Rtfloora,Rtfloorb,Rtfloorc,Rtfloord,Rtfloore human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
+
+bot Rtdeepfl human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\The Ringing Deeps (Full Zone)" step 2
+
+bot Rtcavefl human male warrior fury
+  level 80
+  at 2444 80 296 31.1
+  route "Leveling Guides\Dragonflight (10-70)\Zaralek Cavern" step 30
+
+bot Rtcavefr human male warrior fury
+  level 80
+  at 2454 -60.74 719.11 89.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 4
