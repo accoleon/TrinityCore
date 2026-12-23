@@ -2305,6 +2305,12 @@ private:
     bool CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
         std::function<bool()> const& refuseHello = {}, float pointRadius = 40.0f);
 
+    /// `CreditGossipHelloProxyObjective` for a row that waits on its own objective: the hellos are spaced and capped
+    /// (State::ObjectiveCreditStalled), and the row advances once that objective is full, after `ForgetObjectiveRow`
+    /// when \a forgetRow is set.
+    /// @return true while the row is being handled.
+    bool CreditGossipHelloRowObjective(Player* bot, State& state, BotGuideStep const& step, bool forgetRow);
+
     /// Whether the creature \a entry's SmartAI gossip hello credits the MONSTER objective of \a step's quest the row names.
     static bool GossipHelloCreditsStepObjective(uint32 entry, BotGuideStep const& step);
 

@@ -4514,6 +4514,42 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     return true;
 }
 
+bool BotQuestMgr::CreditGossipHelloRowObjective(Player* bot, State& state, BotGuideStep const& step, bool forgetRow)
+{
+    auto const paceHello = [&]() -> bool
+    {
+        uint32 const now = getMSTime();
+        if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_OBJECTIVE_GOSSIP_RETRY_MS)
+            return true;
+        int32 const total = GetQuestObjectiveTotal(bot, step.QuestId);
+        if (state.ObjectiveGossipTries && total > state.ObjectiveGossipTotal)
+            state.ObjectiveGossipTries = 0;
+        if (state.ObjectiveGossipTries >= BOT_OBJECTIVE_GOSSIP_MAX_TRIES)
+        {
+            state.ObjectiveCreditStalled = true;
+            InteractEv("talk", bot, state, state.LastInteractNpcId, ObjectGuid::Empty, step.QuestId, "credits_nothing")
+                .Str("kind", "gossip_hello_proxy").UInt("tries", state.ObjectiveGossipTries).Emit();
+            return true;
+        }
+        state.LastPaidGossipMs = now;
+        state.ObjectiveGossipTotal = total;
+        ++state.ObjectiveGossipTries;
+        return false;
+    };
+    if (!CreditGossipHelloProxyObjective(bot, state, step, paceHello))
+        return false;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr)
+        if (bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
+        {
+            if (forgetRow)
+                ForgetObjectiveRow(state);
+            Advance(bot, state);
+        }
+    return true;
+}
+
 bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || !step.HasCoordinate() || state.ObjectiveCreditStalled)
@@ -7376,7 +7412,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
         // The row's own objective is a credit entry nothing spawns or gives a kill for: a priced gossip option credits it,
         // and the quest's other such objectives with it, so it is paid for before the row's own count ends the row;
-        // else a spawned object whose use spell gives that credit is used at the row's point.
+        // else a creature near the row's point whose gossip hello gives that credit is greeted, retried a few times
+        // while it credits nothing; else a spawned object whose use spell gives that credit is used at the row's point.
         // A still open credit entry that a spell click gives, with no other creature to kill for it and no attackable
         // creature of its own near, is clicked; a spawned creature of the entry itself does not make it a hunt, and in a
         // fight the row waits for the click.
@@ -7388,6 +7425,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         uint32 const entry = uint32(own->ObjectID);
                         if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
                             && (CreditGossipObjective(bot, state, step)
+                                || (!state.ObjectiveCreditStalled
+                                    && CreditGossipHelloRowObjective(bot, state, step, /*forgetRow*/ true))
                                 || (SpawnedGameObjectSpellCredits(entry) && CreditGameObjectDeliveredObjective(bot, state, step))))
                             return;
 
@@ -8389,34 +8428,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (((step.Action == BotGuideAction::Objective && !step.NpcId) || step.Action == BotGuideAction::Collect) && step.QuestId
         && !state.ObjectiveCreditStalled)
     {
-        auto const paceHello = [&]() -> bool
-        {
-            uint32 const now = getMSTime();
-            if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_OBJECTIVE_GOSSIP_RETRY_MS)
-                return true;
-            int32 const total = GetQuestObjectiveTotal(bot, step.QuestId);
-            if (state.ObjectiveGossipTries && total > state.ObjectiveGossipTotal)
-                state.ObjectiveGossipTries = 0;
-            if (state.ObjectiveGossipTries >= BOT_OBJECTIVE_GOSSIP_MAX_TRIES)
-            {
-                state.ObjectiveCreditStalled = true;
-                InteractEv("talk", bot, state, state.LastInteractNpcId, ObjectGuid::Empty, step.QuestId, "credits_nothing")
-                    .Str("kind", "gossip_hello_proxy").UInt("tries", state.ObjectiveGossipTries).Emit();
-                return true;
-            }
-            state.LastPaidGossipMs = now;
-            state.ObjectiveGossipTotal = total;
-            ++state.ObjectiveGossipTries;
-            return false;
-        };
-        if (CreditGossipHelloProxyObjective(bot, state, step, paceHello))
-        {
-            Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-            if (QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr)
-                if (bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
-                    Advance(bot, state);
+        if (CreditGossipHelloRowObjective(bot, state, step, /*forgetRow*/ false))
             return;
-        }
     }
 
     // A row naming no creature, gameobject or item whose own objective is an open MONSTER objective is that

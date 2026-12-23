@@ -1,0 +1,22 @@
+id	t_ms	subsystem	feature	type	payload
+1447	1798032629922	Guide	quest	staged	{"quest":66101,"verb":"remove","status":0}
+1457	1798032631103	Guide	quest	staged	{"quest":66101,"verb":"add","status":3}
+1460	1798032632282	Guide	cursor	staged	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":52,"step_order":38,"cleared_stop":false,"restage":false}
+1461	1798032632526	Guide	step	open	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":52,"zygor_step":38,"action":"kill","quest_id":66101,"objective":1,"npc_id":184913,"npc_name":"Kill Credit: Ride Vehicle [DNT]","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2444,"step_x":3586.179931640625,"step_y":-1401.52001953125,"alive_within_reach":[{"entry":184913,"alive":0}],"reach_yd":45,"phases":""}
+1479	1798032637072	Combat	rest	start	{"rest_id":1,"seg":1,"step":52,"hp":100,"mana":12.803738594055176,"line_pct":0,"opened_by":"ready_gate"}
+1685	1798032717468	Combat	rest	end	{"rest_id":1,"seg":1,"ms":80396,"hp_from":100,"hp_to":100,"mana_from":12.803738594055176,"mana_to":95.0467300415039,"line_pct":0,"recuperate":false,"exit":"-","reason":"ready","aura_end":"none","opened_by":"ready_gate","combat_by":"-","held_for":"mana","food":false,"drink":false}
+1687	1798032717560	Guide	step	hold	{"step":52,"kind":"target_layer","held_ms":80488,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+1695	1798032717821	Guide	interact	talk	{"step":52,"entry":193712,"guid":"Creature-0-1-2444-0-193712-0000000C90","quest":66101,"result":"credited","kind":"gossip_hello_proxy","objective":423899,"credit":184913,"item":false,"total_from":0,"total_to":1}
+1696	1798032717821	Guide	step	done	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":52,"zygor_step":38,"ms":85295}
+1697	1798032718071	Guide	quest	objective	{"step":53,"quest":66101,"objective":423899,"objective_type":0,"object":184913,"from":0,"to":1,"required":1}
+1698	1798032718071	Guide	step	open	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":53,"zygor_step":39,"action":"kill","quest_id":66101,"objective":2,"npc_id":184905,"npc_name":"Kill Credit: Scout (Elementals) [DNT]","gameobject_id":0,"item_id":0,"from_step":52,"step_map":2444,"step_x":3586,"step_y":-1401,"alive_within_reach":[{"entry":184905,"alive":0}],"reach_yd":45,"phases":""}
+1699	1798032718073	Guide	interact	talk	{"step":53,"entry":193712,"guid":"Creature-0-1-2444-0-193712-0000000C90","quest":66101,"result":"credited","kind":"gossip_hello_proxy","objective":423901,"credit":184905,"item":false,"total_from":1,"total_to":4}
+1700	1798032718073	Guide	step	done	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":53,"zygor_step":39,"ms":2}
+1701	1798032718324	Guide	quest	objective	{"step":54,"quest":66101,"objective":423901,"objective_type":0,"object":184905,"from":0,"to":1,"required":1}
+1702	1798032718324	Guide	quest	objective	{"step":54,"quest":66101,"objective":423902,"objective_type":0,"object":184903,"from":0,"to":1,"required":1}
+1703	1798032718324	Guide	quest	objective	{"step":54,"quest":66101,"objective":423900,"objective_type":0,"object":184904,"from":0,"to":1,"required":1}
+1704	1798032718324	Guide	quest	objectives_done	{"step":54,"quest":66101}
+1705	1798032718324	Guide	cursor	skipped	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","n":2,"now_at":56,"steps":452}
+1706	1798032718324	Guide	step	open	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":56,"zygor_step":40,"action":"turnin","quest_id":66101,"objective":-1,"npc_id":0,"npc_name":"From Such Great Heights","gameobject_id":0,"item_id":0,"from_step":53,"step_map":2444,"step_x":3590.969970703125,"step_y":-1396.72998046875}
+1711	1798032718326	Guide	quest	turned_in	{"step":56,"quest":66101,"quest_level":11,"to":"npc","entry":187257,"xp":775,"reward_item":0}
+1712	1798032718326	Guide	step	done	{"guide":"RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2","step":56,"zygor_step":40,"ms":2}
