@@ -6812,7 +6812,10 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
     std::vector<GossipMenuItem> const items(menu.GetMenuItems().begin(), menu.GetMenuItems().end());
     int32 const menuId = int32(menu.GetMenuId());
     if (items.empty())
+    {
+        CollectSummonCostAgain(bot, state, step, npcEntry, uint32(own->ObjectID));
         return true;
+    }
     // The first option first, the smallest part a player can take in it, for as long as the group's last member needs to
     // take his; any of them after that.
     GossipMenuItem const& pick = state.PaidGossipAttempts >= SMALL_PARTS ? Trinity::Containers::SelectRandomContainerElement(items) : items.front();
@@ -6852,6 +6855,65 @@ Creature* BotQuestMgr::FindPointGossipNpc(Player* bot, State& state, BotGuideSte
     if (npc)
         state.PointGossipNpc = npc->GetGUID();
     return npc;
+}
+
+bool BotQuestMgr::CollectSummonCostAgain(Player* bot, State& state, BotGuideStep const& step, uint32 npcEntry, uint32 creature)
+{
+    constexpr uint32 MAX_ROUNDS = 5;
+    if (!state.Route)
+        return false;
+    for (auto const& [itemId, fewest] : GossipItemCosts(npcEntry))
+    {
+        if (bot->HasItemCount(itemId, fewest))
+            continue;
+        uint32 row = state.Step;
+        while (row > 0)
+        {
+            BotGuideStep const& candidate = state.Route->Steps[--row];
+            if (candidate.QuestId != step.QuestId || candidate.ItemId != itemId || !IsCollectSourceItemStep(candidate))
+                continue;
+            if (state.SummonCostRoute != state.Route || state.SummonCostTalkRow != state.Step)
+            {
+                state.SummonCostRoute = state.Route;
+                state.SummonCostTalkRow = state.Step;
+                state.SummonCostRounds = 0;
+            }
+            uint32 const from = state.Step;
+            uint32 const held = bot->GetItemCount(itemId);
+            if (state.SummonCostRounds >= MAX_ROUNDS)
+            {
+                GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "summon_cost_cap").UInt("to_step", row)
+                    .UInt("quest", step.QuestId).UInt("rewinds", state.SummonCostRounds).Emit();
+                return false;
+            }
+            ++state.SummonCostRounds;
+            state.SummonCostRow = row;
+            state.Step = row;
+            state.EvWhy = "rewind";
+            ResetStepInteraction(state);
+            RefreshStepBudget(state, getMSTime());
+            state.AttackTarget.Clear();
+            state.HasMoveTarget = false;
+            state.HazardAvoidCount = 0;
+            state.RetreatActive = false;
+            state.RetreatCount = 0;
+            ClearTravelPlan(state);
+            state.CursorDirty = true;
+            GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "summon_cost").UInt("to_step", row)
+                .UInt("from_step", from).UInt("quest", step.QuestId).UInt("npc", npcEntry).UInt("creature", creature).UInt("item", itemId)
+                .UInt("held", held).UInt("needed", SourceItemCollectCount(state.Route->Steps[row])).UInt("rewinds", state.SummonCostRounds).Emit();
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BotQuestMgr::IsCollectingSummonCost(Player* bot, State const& state)
+{
+    if (!state.Route || state.SummonCostRoute != state.Route || state.SummonCostRow != state.Step || state.Step >= state.Route->Steps.size())
+        return false;
+    BotGuideStep const& row = state.Route->Steps[state.Step];
+    return bot->GetQuestStatus(row.QuestId) == QUEST_STATUS_INCOMPLETE && !bot->HasItemCount(row.ItemId, SourceItemCollectCount(row), true);
 }
 
 bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step)

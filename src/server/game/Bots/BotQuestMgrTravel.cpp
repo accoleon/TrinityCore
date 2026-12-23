@@ -2701,6 +2701,26 @@ namespace BotQuestDetail
         return 0;
     }
 
+    std::map<uint32, uint32> GossipItemCosts(uint32 npcEntry)
+    {
+        std::map<uint32, uint32> costs;
+        CreatureTemplate const* const npc = sObjectMgr->GetCreatureTemplate(npcEntry);
+        if (!npc)
+            return costs;
+        for (uint32 const menuId : npc->GossipMenuIds)
+            for (auto const& [_, option] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+                if (std::shared_ptr<std::vector<Condition>> const conditions = option.Conditions.Conditions.lock())
+                    for (Condition const& condition : *conditions)
+                        if (condition.ConditionType == CONDITION_ITEM && !condition.NegativeCondition && condition.ConditionValue1)
+                        {
+                            uint32 const count = std::max<uint32>(1, condition.ConditionValue2);
+                            auto const [itr, added] = costs.try_emplace(condition.ConditionValue1, count);
+                            if (!added)
+                                itr->second = std::min(itr->second, count);
+                        }
+        return costs;
+    }
+
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)

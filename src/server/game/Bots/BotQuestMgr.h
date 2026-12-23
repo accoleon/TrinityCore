@@ -960,6 +960,13 @@ private:
         uint32 PaidGossipAttempts = 0;
         // Since when SummonByTalk waits at the NPC for the group (0 = not waiting). Cleared by Advance.
         uint32 SummonTalkSinceMs = 0;
+        // The `collect` row the cursor went back to for what a summoning talk costs (CollectSummonCostAgain): while it is set
+        // that row is done by the items in the bags, not by its quest objective, which the first collection filled. Rounds
+        // counts the returns from the talk's row (capped).
+        BotGuideRoute const* SummonCostRoute = nullptr;
+        uint32 SummonCostRow = UINT32_MAX;
+        uint32 SummonCostTalkRow = UINT32_MAX;
+        uint32 SummonCostRounds = 0;
         // Gossip hellos at the row's own objective creature (GossipObjectiveCreature) that raised no objective total in
         // a row, and the total the last one saw. Cleared by Advance.
         uint32 ObjectiveGossipTries = 0;
@@ -2415,6 +2422,11 @@ private:
     /// the NPC, waits there for its group's members on the same objective, and picks the options its gossip offers until the
     /// creature stands. True while it does; false with the creature in sight, which the row then fights.
     bool SummonByTalk(Player* bot, State& state, BotGuideStep const& step);
+    /// The summoning talk at \a npcEntry offers the bot no option because its bags lack the items the options ask for: the
+    /// cursor goes back to the quest's `collect` row for that item. False for a talk that costs nothing or a cost no row collects.
+    bool CollectSummonCostAgain(Player* bot, State& state, BotGuideStep const& step, uint32 npcEntry, uint32 creature);
+    /// The cursor stands on the row CollectSummonCostAgain went back to and the bags do not hold the row's count yet.
+    static bool IsCollectingSummonCost(Player* bot, State const& state);
     /// A `talk` row naming a creature whose spell click (for this bot, its conditions met) sends the bot on a
     /// taxi path (SPELL_EFFECT_SEND_TAXI: Zygor's `clicknpc Scourge Gryphon##29501` before `Fly Up to Archerus |noway`):
     /// walk to it and click it as a player does; the row is done once that flight has landed, or at once when the bot

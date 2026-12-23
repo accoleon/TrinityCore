@@ -1264,7 +1264,7 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
         // (the teleport pad): it is done when that arrival row is, not when the quest is complete in the log.
         BotGuideStep const* const arrival = ArrivalRowAfter(*state.Route, state.Step);
         bool const satisfied = arrival ? IsStepSatisfied(bot, *arrival, arrival->QuestId)
-            : questId && IsStepSatisfied(bot, step, questId);
+            : questId && !IsCollectingSummonCost(bot, state) && IsStepSatisfied(bot, step, questId);
 
         // An unbound step's Zygor `|complete` is ORed with the action's done rule, on every pass
         // (also a step with no quest id). An unknown/unparsed row counts false. The per-kind counters are fed

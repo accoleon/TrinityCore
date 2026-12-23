@@ -28,6 +28,7 @@
 #include "BotTravelMgr.h"
 #include "GossipDef.h"
 #include "SmartScriptMgr.h"
+#include <map>
 
 /// One DiagStep call site inside a BotQuestMgr member, timed as quest_diag_step. The reason and detail arguments are
 /// built only while Bot.Questing.Debug is on: DiagStep writes nothing otherwise.
@@ -323,6 +324,9 @@ namespace BotQuestDetail
     /// The spawned NPC whose gossip brings \a objective's creature: the creature has a script and stands nowhere in the
     /// world, and the same quest has a talk objective at a spawned NPC with a scripted gossip. 0 when there is none.
     uint32 SummoningTalkNpc(QuestObjective const& objective);
+    /// What the gossip options of \a npcEntry ask for: item id -> the fewest any option takes (its CONDITION_ITEM). Empty for
+    /// a talk that costs nothing.
+    std::map<uint32, uint32> GossipItemCosts(uint32 npcEntry);
     std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry);
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId);
     /// An objective with no credit at all that nothing in the world data can credit: a MONSTER objective
