@@ -881,13 +881,16 @@ bool BotQuestMgr::TickPassDoneRows(QuestTick& tick)
     // The same for an objective step whose credit came with a teleport off its map: the
     // Mechagon teleporter (area trigger 6) casts 312593 to Stormwind and credits
     // quest 58146 on entry. The step is done, so it must not send the bot back to map 2268.
+    // A kill row is done the same way once its own objective is full: the use spell that gives a kill credit can
+    // teleport its user off the row's map.
     // A run of such rows is passed in one tick: the trip to the next one's map must not be planned in between.
     for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported(); ++guard)
     {
         BotGuideStep const& step = state.Route->Steps[state.Step];
         uint32 const stepMap = StepTargetMap(state.Route, state.Step);
-        if (!(step.QuestId && step.Action == BotGuideAction::Objective && stepMap != BotGuideRoute::MAP_UNKNOWN
-            && !OnStepMap(bot, stepMap) && IsStepSatisfied(bot, step, step.QuestId)))
+        if (!(step.QuestId && stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap)
+            && ((step.Action == BotGuideAction::Objective && IsStepSatisfied(bot, step, step.QuestId))
+                || (step.Action == BotGuideAction::Kill && !step.Bound && StepOwnObjectiveFull(bot, step, step.QuestId)))))
             break;
         state.EvDoneWhy = "left_map_with_it";
         Advance(bot, state);

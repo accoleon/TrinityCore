@@ -7059,12 +7059,15 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
 
         // The row's own objective is a credit entry nothing spawns or gives a kill for: a priced gossip option credits it,
-        // and the quest's other such objectives with it, so it is paid for before the row's own count ends the row.
+        // and the quest's other such objectives with it, so it is paid for before the row's own count ends the row;
+        // else a spawned object whose use spell gives that credit is used at the row's point.
         if (step.QuestId == questId && step.ObjectiveIndex >= 1 && !bot->IsInCombat())
             if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
                 if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex))
                     if (own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && !CreatureEntryIsSpawned(uint32(own->ObjectID))
-                        && GetKillCreditCreatures(uint32(own->ObjectID)).empty() && CreditGossipObjective(bot, state, step))
+                        && GetKillCreditCreatures(uint32(own->ObjectID)).empty()
+                        && (CreditGossipObjective(bot, state, step)
+                            || (SpawnedGameObjectSpellCredits(uint32(own->ObjectID)) && CreditGameObjectDeliveredObjective(bot, state, step))))
                         return;
 
         // The row's own objective (Zygor's 1-based `|q q/n`) is full while the quest's others are not: the row is done

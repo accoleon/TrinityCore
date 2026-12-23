@@ -1,0 +1,11 @@
+# Three concurrent bots on the kill row whose credit a spawned portal object gives.
+defaults
+  level 10
+  quest 67700 held
+  at 0 -8641 1328 5.2
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 22
+  goal questing
+
+bot Porthia human female priest
+bot Portgar human male warrior
+bot Portrun dwarf male hunter
