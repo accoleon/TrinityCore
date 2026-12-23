@@ -807,6 +807,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 refused = "landing_no_go";
             else if (EncounterSpotHazardAhead(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, lx, ly, 3000))
                 refused = "landing_hazard";
+            else if (WayEntersGround(lx, ly))
+                refused = "through_ground";
             else if (BotHazard::ChargeMeetsWanderer(me, lx, ly))
                 refused = "wanderer";
             else if (BotHazard::ChargeMeetsStrike(me, lx, ly))
