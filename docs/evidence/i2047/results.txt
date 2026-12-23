@@ -1,0 +1,91 @@
+# observe i2047 check docs/evidence/i2047/i2047.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name LIKE '%i2047%' AND s
+PASS  2  db  130 == 130  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99700000 AN
+PASS  3  db  14 == 14  SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 9
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM creature_template WHERE entry IN (21416
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM creature_template_difficulty WHERE Entr
+PASS  6  db  7 == 7  SELECT COUNT(DISTINCT quest) FROM character_queststatus_rewa
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.gu
+PASS  8  log  0 == 0  99204701|217863|920470|99700[0-9]{3}|222946|214162
+check: 8 passed, 0 failed
+
+# telemetry i2047 timeline <bot>: objective credits, gossip, step ends and turn-ins of the named quests (PST)
+== Dorncloud
+12-23 11:25:08.670   6079  Guide.quest.objective             bot         366    19  {"step":825,"quest":82681,"objective":450229,"objective_type":0,"object":225903,"from":0,"to":1,"required":12}
+12-23 11:25:56.751   7187  Guide.quest.objective             bot         366    19  {"step":825,"quest":82681,"objective":450229,"objective_type":0,"object":225903,"from":9,"to":10,"required":12}
+12-23 11:26:01.339   7293  Guide.quest.objective             bot         366    19  {"step":825,"quest":82681,"objective":450229,"objective_type":0,"object":225903,"from":10,"to":11,"required":12}
+12-23 11:26:02.848   7349  Guide.quest.objective             bot         366    19  {"step":825,"quest":82681,"objective":450229,"objective_type":0,"object":225903,"from":11,"to":12,"required":12}
+12-23 11:26:16.787   7610  Guide.quest.turned_in             bot         379        {"step":827,"quest":82681,"quest_level":73,"to":"npc","entry":224392,"xp":2000,"reward_item":0}
+12-23 11:27:11.485   8548  Guide.quest.objective             bot         381        {"step":829,"quest":82682,"objective":450230,"objective_type":1,"object":232510,"from":0,"to":1,"required":10}
+12-23 11:34:01.641  15925  Guide.quest.objective             bot         467        {"step":829,"quest":82682,"objective":450230,"objective_type":1,"object":232510,"from":9,"to":10,"required":10}
+12-23 11:34:09.225  16027  Guide.quest.turned_in             bot         686        {"step":832,"quest":82682,"quest_level":73,"to":"npc","entry":224392,"xp":2000,"reward_item":0}
+12-23 11:35:13.218  17277  Guide.quest.objective             bot         712        {"step":843,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":0,"to":1,"required":12}
+12-23 11:37:07.903  20909  Guide.quest.objective             bot         779    85  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":9,"to":10,"required":12}
+12-23 11:37:30.375  21530  Guide.quest.objective             bot         779    85  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":10,"to":11,"required":12}
+12-23 11:37:39.199  21757  Guide.quest.objective             bot         779    85  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":11,"to":12,"required":12}
+12-23 11:37:47.043  21994  Guide.quest.turned_in             bot         917        {"step":846,"quest":79725,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:38:16.594  22895  Guide.quest.objective             bot                    {"step":852,"quest":79727,"objective":446813,"objective_type":1,"object":215234,"from":0,"to":1,"required":1}
+12-23 11:38:23.925  23077  Guide.quest.turned_in             bot         954        {"step":854,"quest":79727,"quest_level":73,"to":"npc","entry":217659,"xp":2000,"reward_item":0}
+12-23 11:38:24.684  23098  Guide.interact.gossip             bot         957        {"step":857,"entry":217863,"guid":"Creature-0-1-2552-0-217863-000000003E","quest":79728,"result":"credited","menu":920470001,"option":0,"gossip_option_id":12...
+12-23 11:38:24.936  23106  Guide.quest.objective             bot                    {"step":858,"quest":79728,"objective":446820,"objective_type":0,"object":217867,"from":0,"to":1,"required":1}
+12-23 11:38:25.189  23115  Guide.quest.turned_in             bot         959        {"step":859,"quest":79728,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:40:55.962  25883  Guide.quest.objective             bot        1027   108  {"step":870,"quest":83087,"objective":451426,"objective_type":19,"object":34013,"from":0,"to":1,"required":0}
+12-23 11:41:11.953  26308  Guide.quest.objective             bot        1067        {"step":871,"quest":83087,"objective":451094,"objective_type":0,"object":226842,"from":0,"to":1,"required":1}
+12-23 11:41:11.953  26309  Guide.interact.use                bot        1067        {"step":871,"entry":99204701,"guid":"0000000000000000","quest":83087,"result":"credited","gameobject":99204701}
+12-23 11:41:20.277  26526  Guide.quest.objective             bot        1070        {"step":872,"quest":83087,"objective":451095,"objective_type":0,"object":222946,"from":0,"to":1,"required":1}
+12-23 11:41:50.892  27387  Guide.quest.turned_in             bot        1143        {"step":874,"quest":83087,"quest_level":73,"to":"npc","entry":225472,"xp":2500,"reward_item":0}
+== Dorneel
+12-23 11:25:05.339   5972  Guide.quest.objective             bot         363    16  {"step":829,"quest":82682,"objective":450230,"objective_type":1,"object":232510,"from":0,"to":1,"required":10}
+12-23 11:29:19.808  10313  Guide.quest.objective             bot                    {"step":830,"quest":82682,"objective":450230,"objective_type":1,"object":232510,"from":9,"to":10,"required":10}
+12-23 11:29:27.397  10397  Guide.quest.turned_in             bot         437        {"step":832,"quest":82682,"quest_level":73,"to":"npc","entry":224392,"xp":2000,"reward_item":0}
+12-23 11:30:03.708  10783  Guide.quest.objective             bot         447        {"step":843,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":0,"to":1,"required":12}
+12-23 11:31:13.270  11712  Guide.quest.objective             bot         448        {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":9,"to":10,"required":12}
+12-23 11:31:46.190  12850  Guide.quest.objective             bot         468        {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":10,"to":11,"required":12}
+12-23 11:31:47.249  12916  Guide.quest.objective             bot         468        {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":11,"to":12,"required":12}
+12-23 11:31:54.838  13267  Guide.quest.turned_in             bot         496        {"step":846,"quest":79725,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:32:10.729  13724  Guide.quest.objective             bot                    {"step":852,"quest":79727,"objective":446813,"objective_type":1,"object":215234,"from":0,"to":1,"required":1}
+12-23 11:32:18.060  13927  Guide.quest.turned_in             bot         543        {"step":854,"quest":79727,"quest_level":73,"to":"npc","entry":217659,"xp":2000,"reward_item":0}
+12-23 11:32:18.821  13942  Guide.interact.gossip             bot         546        {"step":857,"entry":217863,"guid":"Creature-0-1-2552-0-217863-0000000697","quest":79728,"result":"credited","menu":920470001,"option":0,"gossip_option_id":12...
+12-23 11:32:19.071  13948  Guide.quest.objective             bot                    {"step":858,"quest":79728,"objective":446820,"objective_type":0,"object":217867,"from":0,"to":1,"required":1}
+12-23 11:32:19.326  13957  Guide.quest.turned_in             bot         548        {"step":859,"quest":79728,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:34:00.170  15890  Guide.quest.objective             bot         680    70  {"step":870,"quest":83087,"objective":451426,"objective_type":19,"object":34013,"from":0,"to":1,"required":0}
+12-23 11:34:18.804  16195  Guide.quest.objective             bot         693        {"step":871,"quest":83087,"objective":451094,"objective_type":0,"object":226842,"from":0,"to":1,"required":1}
+12-23 11:34:18.804  16196  Guide.interact.use                bot         693        {"step":871,"entry":99204701,"guid":"0000000000000000","quest":83087,"result":"credited","gameobject":99204701}
+12-23 11:34:39.449  16475  Guide.quest.objective             bot         694        {"step":872,"quest":83087,"objective":451095,"objective_type":0,"object":222946,"from":0,"to":1,"required":1}
+12-23 11:34:50.045  16771  Guide.quest.turned_in             bot         721        {"step":874,"quest":83087,"quest_level":73,"to":"npc","entry":225472,"xp":2500,"reward_item":0}
+== Dorngorloc
+12-23 11:25:23.756   6463  Guide.quest.objective             bot         362    15  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":0,"to":1,"required":12}
+12-23 11:26:15.257   7581  Guide.quest.objective             bot         362    15  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":9,"to":10,"required":12}
+12-23 11:26:19.550   7662  Guide.quest.objective             bot         362    15  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":10,"to":11,"required":12}
+12-23 11:26:25.402   7760  Guide.quest.objective             bot         362    15  {"step":844,"quest":79725,"objective":447351,"objective_type":0,"object":220252,"from":11,"to":12,"required":12}
+12-23 11:26:33.253   7865  Guide.quest.turned_in             bot         383        {"step":846,"quest":79725,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:26:48.669   8151  Guide.quest.objective             bot                    {"step":852,"quest":79727,"objective":446813,"objective_type":1,"object":215234,"from":0,"to":1,"required":1}
+12-23 11:26:55.746   8282  Guide.quest.turned_in             bot         400        {"step":854,"quest":79727,"quest_level":73,"to":"npc","entry":217659,"xp":2000,"reward_item":0}
+12-23 11:26:56.500   8297  Guide.interact.gossip             bot         403        {"step":857,"entry":217863,"guid":"Creature-0-1-2552-0-217863-000000050F","quest":79728,"result":"credited","menu":920470001,"option":0,"gossip_option_id":12...
+12-23 11:26:56.750   8302  Guide.quest.objective             bot                    {"step":858,"quest":79728,"objective":446820,"objective_type":0,"object":217867,"from":0,"to":1,"required":1}
+12-23 11:26:57.011   8309  Guide.quest.turned_in             bot         405        {"step":859,"quest":79728,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:28:37.720   9784  Guide.quest.objective             bot         434    44  {"step":870,"quest":83087,"objective":451426,"objective_type":19,"object":34013,"from":0,"to":1,"required":0}
+12-23 11:31:45.057  12800  Guide.quest.objective             bot         465        {"step":871,"quest":83087,"objective":451094,"objective_type":0,"object":226842,"from":0,"to":1,"required":1}
+12-23 11:31:45.057  12801  Guide.interact.use                bot         465        {"step":871,"entry":99204701,"guid":"0000000000000000","quest":83087,"result":"credited","gameobject":99204701}
+12-23 11:31:56.737  13344  Guide.quest.objective             bot         471        {"step":872,"quest":83087,"objective":451095,"objective_type":0,"object":222946,"from":0,"to":1,"required":1}
+12-23 11:32:27.306  14293  Guide.quest.turned_in             bot         565        {"step":874,"quest":83087,"quest_level":73,"to":"npc","entry":225472,"xp":2500,"reward_item":0}
+== Dornorb
+12-23 11:24:07.301   5121  Guide.interact.gossip            bot         343        {"step":857,"entry":217863,"guid":"Creature-0-1-2552-0-217863-000000050F","quest":79728,"result":"credited","menu":920470001,"option":0,"gossip_option_id":12...
+12-23 11:24:07.554   5125  Guide.quest.objective            bot                    {"step":858,"quest":79728,"objective":446820,"objective_type":0,"object":217867,"from":0,"to":1,"required":1}
+12-23 11:24:07.810   5131  Guide.quest.turned_in            bot         368        {"step":859,"quest":79728,"quest_level":73,"to":"npc","entry":217657,"xp":2000,"reward_item":0}
+12-23 11:27:04.088   8375  Guide.quest.objective            bot         399    32  {"step":870,"quest":83087,"objective":451426,"objective_type":19,"object":34013,"from":0,"to":1,"required":0}
+12-23 11:31:44.555  12778  Guide.quest.objective            bot         461        {"step":871,"quest":83087,"objective":451094,"objective_type":0,"object":226842,"from":0,"to":1,"required":1}
+12-23 11:31:44.555  12779  Guide.interact.use               bot         461        {"step":871,"entry":99204701,"guid":"0000000000000000","quest":83087,"result":"credited","gameobject":99204701}
+12-23 11:36:50.764  20159  Guide.quest.objective            bot         765        {"step":872,"quest":83087,"objective":451095,"objective_type":0,"object":222946,"from":0,"to":1,"required":1}
+12-23 11:37:01.382  20511  Guide.quest.turned_in            bot         846        {"step":874,"quest":83087,"quest_level":73,"to":"npc","entry":225472,"xp":2500,"reward_item":0}
+== Dornhoney
+12-23 11:25:02.175   5857  Guide.quest.objective             bot         365    20  {"step":679,"quest":78756,"objective":445491,"objective_type":1,"object":211489,"from":0,"to":1,"required":1}
+12-23 11:25:12.810   6206  Guide.quest.turned_in             bot         373        {"step":682,"quest":78756,"quest_level":73,"to":"npc","entry":214922,"xp":2000,"reward_item":0}
+== Dorndeeps
+12-23 11:31:52.288  13139  Guide.quest.objective             bot         472    50  {"step":50,"quest":78900,"objective":445056,"objective_type":0,"object":214162,"from":0,"to":1,"required":1}
+== Dornemitterb
+12-23 11:46:26.419  31295  Guide.quest.objective            bot        1262   131  {"step":870,"quest":83087,"objective":451426,"objective_type":19,"object":34013,"from":0,"to":1,"required":0}
+12-23 11:47:55.915  33235  Guide.quest.objective            bot        1282        {"step":871,"quest":83087,"objective":451094,"objective_type":0,"object":226842,"from":0,"to":1,"required":1}
+12-23 11:47:55.915  33236  Guide.interact.use               bot        1282        {"step":871,"entry":99204701,"guid":"0000000000000000","quest":83087,"result":"credited","gameobject":99204701}
+12-23 11:48:25.098  33738  Guide.quest.objective            bot        1436        {"step":872,"quest":83087,"objective":451095,"objective_type":0,"object":222946,"from":0,"to":1,"required":1}
+12-23 11:48:35.724  33885  Guide.quest.turned_in            bot        1448        {"step":874,"quest":83087,"quest_level":73,"to":"npc","entry":225472,"xp":2500,"reward_item":0}
