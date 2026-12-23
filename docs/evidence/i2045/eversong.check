@@ -17,6 +17,6 @@ db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Emagister','Eshipment','Esundries','Ehousecall','Eflowers','Ereprieve','Epests','Etendrils','Escars','Fhousecall','Fpests','Fgarden','Fsecret','Flost','Fgardener','Frecovery','Groost') AND r.quest=89384" >= 1
 db "SELECT COUNT(*) FROM character_queststatus s JOIN characters c ON c.guid=s.guid WHERE c.name='Ereprieve' AND s.quest=86637 AND s.status=1" == 1
 db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Emagister','Eshipment','Esundries','Ehousecall','Eflowers','Ereprieve','Epests','Etendrils','Escars','Fhousecall','Fpests','Fgarden','Fsecret','Flost','Fgardener','Frecovery','Groost') AND b.quest_id IN (86637,90494,92022,92021,91493,92023,92024,92025,91328,91090,91137,87401,91384,86638,86641,89386,89384)" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_24_94_world_eversong_quest_creatures.sql','2026_12_24_95_world_eversong_quest_chests.sql','2026_12_24_96_world_eversong_quest_credits.sql')" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_25_09_world_eversong_quest_creatures.sql','2026_12_25_10_world_eversong_quest_chests.sql','2026_12_25_11_world_eversong_quest_credits.sql')" == 3
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99899000 AND 99899401" == 295
 db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99899000 AND 99899203" == 54
