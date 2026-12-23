@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "InstanceScript.h"
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <optional>
 #include <utility>
@@ -106,6 +107,34 @@ namespace BotShelterPlan
     constexpr bool FetchesBesideEnder(double deathSec, double walkSec)
     {
         return deathSec >= 0.0 && deathSec <= walkSec * RATE_LEFT_SHARE;
+    }
+
+    /// The fight against the creature whose death ends the hazard is held in that creature's own shelter: the tank stands this share of its
+    /// radius from the creature, in its melee reach and with the pack in the area its casts and the party's reach alike.
+    constexpr float ENDER_STAND_SHARE = 0.6f;
+    constexpr uint32 ENDER_STAND_BEARINGS = 12;
+
+    /// The one of \a shelters the creature at (x, y) stands in and makes itself (an effect round it, or one its fight opens); -1: none.
+    inline int32 EnderShelter(std::vector<BotShelterEllipse> const& shelters, float x, float y)
+    {
+        for (std::size_t i = 0; i < shelters.size(); ++i)
+            if ((!shelters[i].Effect.IsEmpty() || !shelters[i].Opener.IsEmpty()) && InEllipse(shelters[i], x, y, 0.0f))
+                return int32(i);
+        return -1;
+    }
+
+    /// The places in \a shelter the tank can hold that fight at, the one nearest to \a from first, then on both sides of it.
+    inline std::vector<Point> EnderStands(BotShelterEllipse const& shelter, Point from)
+    {
+        std::vector<Point> places;
+        float const toward = std::atan2(from.second - shelter.Y, from.first - shelter.X);
+        for (uint32 i = 0; i < ENDER_STAND_BEARINGS; ++i)
+        {
+            float const turn = float(2.0 * M_PI) / float(ENDER_STAND_BEARINGS) * float((i + 1) / 2) * (i % 2 ? 1.0f : -1.0f);
+            places.emplace_back(shelter.X + ENDER_STAND_SHARE * shelter.RadiusX * std::cos(toward + turn),
+                shelter.Y + ENDER_STAND_SHARE * shelter.RadiusY * std::sin(toward + turn));
+        }
+        return places;
     }
 
     /// Whether the shelter order alone moves its member: it seeks and has a spot (\a hasSpot) in a shelter. One that waits outside a

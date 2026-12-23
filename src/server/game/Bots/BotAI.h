@@ -1561,6 +1561,7 @@ private:
         uint32 HoldSeenMs = 0;          // the last tick it did
         uint32 CrossMs = 0;             // when the walk last began to cross
         float CrossX = 0.0f, CrossY = 0.0f;
+        std::vector<std::pair<float, float>> Starts;    // bot-state: owner GroundLegState - where the legs to this end began, cleared with a new end
         BotGroundWalk::GroundLeg Logged = BotGroundWalk::GroundLeg::Clear;
         uint32 LogMs = 0;
     };

@@ -324,6 +324,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     if (more && pending.empty())
     {
         refuse(0, "passage");
+        // The passage begins where the party walks once the fight is over: the puller walks there while its last creatures die.
+        answer.Yd = BotPassageOrders::DueYd(controller, tank, run);
+        answer.Far = answer.Yd > 0.0f;
         return answer;
     }
     float const linkYd = std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));

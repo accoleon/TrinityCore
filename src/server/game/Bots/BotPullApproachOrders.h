@@ -194,6 +194,7 @@ private:
     /// itself or to the one the gather was planned at; with none a member holds the patrol when it can
     /// (`BotHoldOrders`). True while the step owns the tank's feet.
     static bool PatrolStep(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, BotTankOrders::StandStepState& state, uint32 now);
+    static Creature* StandAtEnder(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, BotDungeonMgr::ChainStand& stand);
     static void StandForSummoner(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, Creature& summoner,
         BotDungeonMgr::ChainStand& stand);
     static void PartyApproach(Player* bot, BotDungeonMgr::Run& run, uint32 now);

@@ -609,6 +609,10 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         // The battle resurrection plan's answer for this corpse (`BotBattleResRules::CallOf`), which needs its way back.
         BotBattleResPlan::State& raise = controller.BattleResLane().Own();
         raise.RunBackSec[corpse->GetGUID()] = view.RunBackSec;
+        view.RaiserComes = std::any_of(raise.Approaches.begin(), raise.Approaches.end(), [corpse](auto const& entry)
+            { return entry.second.Walks && entry.second.Target == corpse->GetGUID(); });
+        for (Order const& cast : std::as_const(board).Of(OrderKind::BattleRes))
+            view.RaiserComes |= BotOrder::IsOpen(cast.State) && cast.Target == corpse->GetGUID();
         if (auto const answer = raise.Calls.find(corpse->GetGUID()); answer != raise.Calls.end())
         {
             view.ChargeKept = answer->second == BotBattleResRules::Call::Keep || answer->second == BotBattleResRules::Call::Lost;
@@ -627,7 +631,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             RecoveryRow("call", corpse, run).Str("call", BotRecoveryRules::DeathCallName(call)).Bool("wipe", view.Wipe)
                 .Bool("all_dead", view.AllDead).Bool("encounter", encounter).Bool("keystone", keystone).UInt("charges", charges)
                 .Bool("battle_res_ready", battleResReady).Str("carrier", carrier ? carrier->GetName() : std::string())
-                .Bool("charge_kept", view.ChargeKept).Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
+                .Bool("charge_kept", view.ChargeKept).Bool("raiser_comes", view.RaiserComes).Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
                 .Real("run_back_s", view.RunBackSec).UInt("revival_threat", threat ? threat->GetEntry() : 0).Real("revival_threat_yd", threat ? threatYd : -1.0f)
                 .UInt("last_death_ms", view.LastDeathMs)
                 .UInt("order_id", order.Id).Emit();

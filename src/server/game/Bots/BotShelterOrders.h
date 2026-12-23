@@ -150,6 +150,14 @@ public:
     /// The one of \a fighting whose death ends the hazard for good (`BotShelterState::ender`), and the time until the hazard comes again;
     /// null when none is.
     static Creature* EnderAmong(Player* tank, std::vector<Creature*> const& fighting, uint32& untilHazardMs);
+    /// The living creature on \a map whose death ends its hazard for good; empty when there is none.
+    static ObjectGuid EnderOf(Map* map);
+    /// The one of \a gather whose death ends the hazard for good and that makes a shelter round itself, with the \a places in it the tank can
+    /// fight at, the best first (`BotShelterPlan::EnderStands`); null when none is.
+    static Creature* EnderStands(Player* tank, std::vector<Creature*> const& gather, std::vector<Position>& places);
+    /// The area round the creature whose death ends the hazard, while that creature fights \a bot's party: the party fights it in there,
+    /// whichever creature a member strikes. Null otherwise.
+    static AreaTrigger const* EnderArea(Player const* bot);
 };
 
 #endif // TRINITYCORE_BOT_SHELTER_ORDERS_H

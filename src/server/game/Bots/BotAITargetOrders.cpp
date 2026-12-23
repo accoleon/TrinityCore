@@ -290,6 +290,7 @@ namespace
         if (!others)
             return nullptr;
         std::vector<BotPriorityEnemy::Enemy> enemies;
+        ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
         int at = -1;
         bool heals = false;
         for (Creature* const creature : stack)
@@ -311,7 +312,8 @@ namespace
             heals = heals || healPerSec > 0.0;
             enemies.push_back({ double(creature->GetHealth()), BotPriorityEnemy::Harm(tankPerSec, othersPerSec, health / double(others)),
                 !casts.empty(), sBotRotationMgr->OverrunCaster(tank, creature),
-                creature->GetPositionX(), creature->GetPositionY(), BotPullApproachOrders::SummonsKillFirst(creature), double(creature->GetMaxHealth()), healPerSec });
+                creature->GetPositionX(), creature->GetPositionY(), BotPullApproachOrders::SummonsKillFirst(creature), double(creature->GetMaxHealth()), healPerSec,
+                creature->GetGUID() == ender });
         }
         double const partyPerSec = heals ? BotGatherCapacity::DamagePerCreature(tank, members, enemies.size()) * double(enemies.size()) : 0.0;
         int const pick = BotPriorityEnemy::Pick(enemies, at, partyPerSec);

@@ -22,6 +22,7 @@
 #include "BotEventLog.h"
 #include "BotLfgMgr.h"
 #include "BotPerf.h"
+#include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
@@ -414,7 +415,7 @@ AreaTrigger const* BotHazard::GetFightArea(Player const* bot)
                     break;
                 }
     if (!fought || !fought->IsAlive() || !fought->IsInMap(bot))
-        return nullptr;
+        return BotShelterOrders::EnderArea(bot);
 
     for (AreaTrigger const* const area : fought->GetInsideAreaTriggers())
         for (AuraType const type : { SPELL_AURA_INTERFERE_ENEMY_TARGETING, SPELL_AURA_INTERFERE_ALL_TARGETING })
@@ -426,7 +427,7 @@ AreaTrigger const* BotHazard::GetFightArea(Player const* bot)
                     && (type == SPELL_AURA_INTERFERE_ALL_TARGETING || !caster || !bot->IsFriendlyTo(caster)))
                     return area;
             }
-    return nullptr;
+    return BotShelterOrders::EnderArea(bot);
 }
 
 bool BotHazard::GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngle)

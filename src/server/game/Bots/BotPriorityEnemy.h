@@ -32,7 +32,8 @@
 /// stand: `SECOND_COST` for the one with the most health, falling with the square of the health share. A strike on an enemy is worth
 /// that cost `FOCUS_RATIO` times, and the cleave from beside it is worth the cost of each enemy it reaches once. The enemy worth
 /// most is struck until it is dead or another is worth `HOLD_RATIO` times it. An enemy that summons kill-first creatures (a Spirit of
-/// Hunger) comes before every other from the moment it stands in the stack until it is dead. The constants are fitted
+/// Hunger) comes before every other from the moment it stands in the stack until it is dead, and after it the one whose death ends the
+/// hazard that sends the party into shelter, beside a single other enemy too. The constants are fitted
 /// to the targets of the damage dealers of stored Mythic Keystone runs at +20 to +25.
 ///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
@@ -72,6 +73,7 @@ namespace BotPriorityEnemy
         bool Summons = false;           // it summons kill-first creatures
         double MaxHealth = 0.0;
         double HealPerSec = 0.0;        // the share of its maximum health its repeated heals would give every enemy a second, all of them finished
+        bool Ends = false;              // its death ends the hazard that sends the party into shelter
     };
 
     /// The damage a second on the \a tank and on the \a others over a member's maximum health.
@@ -122,15 +124,18 @@ namespace BotPriorityEnemy
         return worth;
     }
 
-    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s.
+    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`, but for one that `Ends` the
+    /// hazard. \a partyPerSec: `Worth`'s.
     inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0)
     {
-        if (enemies.size() < MIN_ENEMIES)
+        bool const summons = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Summons; });
+        bool const ends = !summons && std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
+        if (enemies.size() < MIN_ENEMIES && !ends)
             return -1;
         std::vector<double> worth = Worth(enemies, partyPerSec);
-        if (std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Summons; }))
+        if (summons || ends)
             for (std::size_t i = 0; i < enemies.size(); ++i)
-                if (!enemies[i].Summons)
+                if (summons ? !enemies[i].Summons : !enemies[i].Ends)
                     worth[i] = 0.0;
         int const best = int(std::max_element(worth.begin(), worth.end()) - worth.begin());
         return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * HOLD_RATIO ? held : best;

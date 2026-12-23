@@ -598,6 +598,9 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         // BOT_STOP_ARRIVED_YD of the stop): an eye line that grazes geometry passes at the stop and fails here.
         if (!fail && _stop.Arrived && me->movespline->Finalized() && !BotSteer::UnitsEyesMeet(anchor, me))
             fail = "sight_here";
+        // A stop under a lasting harmful area is never walked to: the walk would wait at the area's rim until it is gone.
+        if (!fail && !_stop.Arrived && me->GetMap()->IsDungeon() && InLastingGround(_stop.X, _stop.Y))
+            fail = "ground";
         if (!fail)
         {
             WalkToStop(anchor, now);
@@ -765,6 +768,9 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
 
     bool haveHard = false, haveRelaxed = false;
     Base hard{}, relaxed{};
+    std::vector<BotGroundWalk::Disk> ground = map->IsDungeon() ? LastingGround(nullptr) : std::vector<BotGroundWalk::Disk>();
+    for (BotGroundWalk::Disk& disk : ground)
+        disk.Radius += BotHazard::CLOSE_RELEASE_MARGIN;
     for (Base const& base : bases)
     {
         for (uint32 draw = 0; draw < 2; ++draw)
@@ -796,6 +802,11 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
             if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD))
             {
                 ++fails["crowded"];
+                continue;
+            }
+            if (BotGroundWalk::Covered(x, y, ground))
+            {
+                ++fails["ground"];
                 continue;
             }
             if (char const* why = StopFails(anchor, x, y, z, relaxedYd))

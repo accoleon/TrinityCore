@@ -1262,6 +1262,46 @@ Creature* BotShelterOrders::EnderAmong(Player* tank, std::vector<Creature*> cons
     return it != fighting.end() ? *it : nullptr;
 }
 
+ObjectGuid BotShelterOrders::EnderOf(Map* map)
+{
+    InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
+    InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
+    BotShelterState state;
+    return script && script->GetBotShelterState(state) ? state.ender : ObjectGuid::Empty;
+}
+
+Creature* BotShelterOrders::EnderStands(Player* tank, std::vector<Creature*> const& gather, std::vector<Position>& places)
+{
+    places.clear();
+    ObjectGuid const guid = EnderOf(tank->GetMap());
+    auto const it = std::find_if(gather.begin(), gather.end(), [&guid](Creature const* creature) { return creature->GetGUID() == guid; });
+    PartyRef const ref(tank);
+    BotShelterState state;
+    if (guid.IsEmpty() || it == gather.end() || !ref || !ReadState(tank->GetMap(), ref.RunOf(), state, false, *it))
+        return nullptr;
+    Creature* const ender = *it;
+    int32 const shelter = BotShelterPlan::EnderShelter(state.shelters, ender->GetPositionX(), ender->GetPositionY());
+    if (shelter < 0)
+        return nullptr;
+    for (BotShelterPlan::Point const& at : BotShelterPlan::EnderStands(state.shelters[shelter], { tank->GetPositionX(), tank->GetPositionY() }))
+        places.emplace_back(at.first, at.second, GroundZ(tank, at.first, at.second, ender->GetPositionZ()));
+    return ender;
+}
+
+AreaTrigger const* BotShelterOrders::EnderArea(Player const* bot)
+{
+    InstanceMap* const instance = bot->GetMap() ? bot->GetMap()->ToInstanceMap() : nullptr;
+    InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
+    BotShelterState state;
+    if (!script || !bot->GetGroup() || !script->GetBotShelterState(state) || state.ender.IsEmpty())
+        return nullptr;
+    Creature const* const ender = ObjectAccessor::GetCreature(*bot, state.ender);
+    if (!ender || !ender->IsAlive() || !BotDungeonMgr::FightsParty(ender, bot->GetGroup()))
+        return nullptr;
+    int32 const shelter = BotShelterPlan::EnderShelter(state.shelters, ender->GetPositionX(), ender->GetPositionY());
+    return shelter < 0 || state.shelters[shelter].Effect.IsEmpty() ? nullptr : ObjectAccessor::GetAreaTrigger(*bot, state.shelters[shelter].Effect);
+}
+
 bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
 {
     PartyRef const ref(bot);

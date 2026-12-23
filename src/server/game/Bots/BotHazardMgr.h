@@ -246,7 +246,7 @@ namespace BotHazard
 
     /// The area `bot`'s fight is held in: an area trigger that blocks targeting across its edge (the units inside carry its
     /// caster's SPELL_AURA_INTERFERE_ENEMY_TARGETING / SPELL_AURA_INTERFERE_ALL_TARGETING aura) and holds the bot's victim, or
-    /// with no victim its party tank's. Outside it the bot has no target, so whatever it costs to stand in, it is no hazard
+    /// with no victim its party tank's; else the area round the creature whose death ends the instance's hazard (`BotShelterOrders::EnderArea`). Outside it the bot has no target, so whatever it costs to stand in, it is no hazard
     /// for the bot (`Collect` and `CollectShared` leave it out). Null when there is none.
     AreaTrigger const* GetFightArea(Player const* bot);
 

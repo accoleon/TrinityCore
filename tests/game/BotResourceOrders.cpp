@@ -1293,6 +1293,9 @@ TEST_CASE("Battle res orders: a raiser walks to a corpse nobody reaches", "[botb
     CHECK_FALSE(WalksToCorpse(walk));
     walk = { .Raiser = Role::Healer, .Yd = 25.0f, .TankYd = 45.0f };
     CHECK_FALSE(WalksToCorpse(walk));
+    // On its way it goes on while the tank moves a few yards.
+    CHECK(WalksToCorpse({ .Raiser = Role::Healer, .UnderWay = true, .Yd = 20.8f, .TankYd = 38.2f, .LowestPct = 94.0f, .FightLeftSec = 25.0f }));
+    CHECK_FALSE(WalksToCorpse({ .Raiser = Role::Healer, .UnderWay = true, .Yd = 20.8f, .TankYd = 47.0f, .LowestPct = 94.0f, .FightLeftSec = 25.0f }));
     // A damage dealer is held by neither, by a creature on it and a way too long.
     walk.Raiser = Role::Damage;
     walk.LowestPct = 30.0f;

@@ -232,6 +232,7 @@ namespace BotRecoveryRules
         bool Carrier = false;           // a living member in reach carries a resurrection
         bool PartyInCombat = false;     // a living member is in combat
         bool ChargeKept = false;        // the plan keeps the charge from this death (`BotBattleResRules::CallOf`)
+        bool RaiserComes = false;       // a member walks to the corpse to raise it, or casts on it
         bool FightEnds = false;         // the fight is about to end: the carrier raises the member after it
         uint32 DeadMs = 0;              // how long the member has been dead
         bool RevivalThreatened = false; // a creature `ThreatensRevival`
@@ -247,6 +248,8 @@ namespace BotRecoveryRules
         uint32 EncounterHoldMs = 180000; // a corpse waits for a boss encounter's end at most this long from the death (a wipe: the party's last)
         uint32 RevivalHoldMs = 45000;   // a wipe's corpses wait for a clear revival point at most this long from the party's last death
         uint32 RevivalFightMs = 90000;  // and this long while a living member still fights
+        uint32 FightBattleResMs = 45000; // a corpse of a keystone fight waits this long for a ready battle resurrection with a charge
+        uint32 FightResMs = 30000;      // ... and this long, from the death, for a charge to come back or the fight to end
         float FightRunBackSec = 30.0f;  // a keystone fight's corpse with no battle resurrection releases for a way back this short
     };
 
@@ -260,9 +263,10 @@ namespace BotRecoveryRules
     /// creature `ThreatensRevival`, at the latest `RevivalHoldMs` after the party's last death (`RevivalFightMs` while a living member
     /// fights on: a spell that strikes the whole map hits those released to the entrance), and a carrier is waited
     /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a member of any
-    /// role that dies in a trash fight waits up to `ResWaitMs` for the battle resurrection while a charge and a ready one are
+    /// role that dies in a trash fight waits up to `FightBattleResMs` for the battle resurrection (`ResWaitMs` while its raiser is on the way) while a charge and a ready one are
     /// there (the plan raises tank, healer, damage dealer in that order); with none, it releases when the way back from the
-    /// checkpoint is short enough to rejoin the fight (`FightRunBackSec`).
+    /// checkpoint is short enough to rejoin the fight (`FightRunBackSec`), and after `FightResMs` in any case: the party fights without it
+    /// and pulls nothing new until it is back. A member whose fight is about to end waits for the carrier.
     inline DeathCall DecideDeath(DeathView const& view, DeathConfig const& config = {})
     {
         if (view.Encounter)
@@ -282,11 +286,12 @@ namespace BotRecoveryRules
         }
         if (view.Keystone && view.PartyInCombat)
         {
-            if (view.BattleResReady && view.Charges > 0 && !view.ChargeKept && view.DeadMs < config.ResWaitMs)
+            if (view.BattleResReady && view.Charges > 0 && !view.ChargeKept
+                && view.DeadMs < (view.RaiserComes ? config.ResWaitMs : config.FightBattleResMs))
                 return DeathCall::WaitBattleRes;
             if (view.FightEnds && view.Carrier)
                 return DeathCall::WaitRes;
-            if (view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec)
+            if ((view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec) || view.DeadMs >= config.FightResMs)
                 return DeathCall::Release;
         }
         if (!view.Carrier)

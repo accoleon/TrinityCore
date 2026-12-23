@@ -346,6 +346,35 @@ TEST_CASE("BotRecoveryRules: a keystone fight without a battle res releases for 
     REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
 }
 
+TEST_CASE("BotRecoveryRules: a keystone fight's corpse nobody raises runs back while the fight goes on", "[bots][recovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.PartyInCombat = true;
+    view.Carrier = true;
+    view.RunBackSec = 74.0f;
+    view.DeadMs = 29000;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.DeadMs = 30000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    // A charge that came back is waited for a while longer.
+    view.BattleResReady = true;
+    view.Charges = 1;
+    CHECK(DecideDeath(view) == DeathCall::WaitBattleRes);
+    view.DeadMs = 45000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.RaiserComes = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitBattleRes);
+    view.RaiserComes = false;
+    // The fight is about to end, or is over: the carrier raises it.
+    view.FightEnds = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.FightEnds = false;
+    view.PartyInCombat = false;
+    view.OutOfCombatMs = 2000;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+}
+
 TEST_CASE("BotRecoveryRules: the wipe latch", "[bots][recovery]")
 {
     REQUIRE(!Wiped(5, 2, 2, 3));

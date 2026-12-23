@@ -1152,6 +1152,10 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         return GroundLeg::Round;
     }
     _groundLeg.Ms = 0;
+    if (std::hypot(_groundLeg.ToX - toX, _groundLeg.ToY - toY) > 1.0f)
+        _groundLeg.Starts.clear();
+    _groundLeg.ToX = toX;
+    _groundLeg.ToY = toY;
 
     PathGenerator path(me);
     if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & PATHFIND_NOPATH))
@@ -1176,7 +1180,8 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, ground, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
         float const legYd = std::hypot(leg.X - mx, leg.Y - my);
         // The start may lie within the wider margin: the leg itself keeps out of the escape's.
-        if (legYd >= 1.0f && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) <= 0.0f)
+        if (legYd >= 1.0f && !BotGroundWalk::LeadsBack(_groundLeg.Starts, leg.X, leg.Y)
+            && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) <= 0.0f)
         {
             float legZ = me->GetPositionZ();
             me->UpdateAllowedPositionZ(leg.X, leg.Y, legZ);
@@ -1195,8 +1200,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     if (hasRound)
     {
         _groundLeg.Ms = now ? now : 1;
-        _groundLeg.ToX = toX;
-        _groundLeg.ToY = toY;
+        _groundLeg.Starts.emplace_back(mx, my);
         _groundLeg.X = x;
         _groundLeg.Y = y;
         _groundLeg.Z = z;
@@ -1213,6 +1217,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         meets.HasExit && exitYd <= CrossMaxYd);
     if (answer == GroundLeg::Cross)
     {
+        _groundLeg.Starts.clear();
         _groundLeg.CrossMs = now ? now : 1;
         _groundLeg.CrossX = meets.X;
         _groundLeg.CrossY = meets.Y;

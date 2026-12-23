@@ -115,10 +115,12 @@ namespace BotBattleResRules
     /// A walk not done within this is given up; one given up or turned back is asked again after the second.
     constexpr uint32 WALK_MAX_MS = 12000;
     constexpr uint32 WALK_AGAIN_MS = 15000;
-    /// The healer goes with everyone above the first and turns back below the second, and stays within its reach of the tank.
+    /// The healer goes with everyone above the first and turns back below the second. It goes to a place within its reach of the tank, and turns
+    /// back when the tank has moved farther than the last from it: the walk and the cast are over before the tank needs it there.
     constexpr float WALK_HEALER_PCT = 65.0f;
     constexpr float WALK_HEALER_BACK_PCT = 40.0f;
     constexpr float WALK_HEALER_TANK_YD = 38.0f;
+    constexpr float WALK_HEALER_TANK_BACK_YD = 46.0f;
 
     /// The tank never leaves the creatures it holds; the fight must outlast the way there and back.
     constexpr bool WalksToCorpse(Walk const& w)
@@ -128,7 +130,7 @@ namespace BotBattleResRules
         if (w.FightLeftSec >= 0.0f && w.FightLeftSec < FIGHT_ENDS_SEC + (w.UnderWay ? 0.0f : 2.0f * w.Yd / WALK_YD_S))
             return false;
         return w.Raiser != Role::Healer
-            || (w.LowestPct >= (w.UnderWay ? WALK_HEALER_BACK_PCT : WALK_HEALER_PCT) && w.TankYd <= WALK_HEALER_TANK_YD);
+            || (w.LowestPct >= (w.UnderWay ? WALK_HEALER_BACK_PCT : WALK_HEALER_PCT) && w.TankYd <= (w.UnderWay ? WALK_HEALER_TANK_BACK_YD : WALK_HEALER_TANK_YD));
     }
 
     /// A cast order whose raiser casts no more and whose target has no request this long after it began was interrupted.

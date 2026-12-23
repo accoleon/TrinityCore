@@ -398,3 +398,14 @@ TEST_CASE("Only a short way round the ground is planned on the straight line", "
     CHECK(WalkRound(0.0f, 0.0f, 0.0f, -80.0f, pools, { 1.0f }).Around);
     CHECK_FALSE(FirstGround(ledge, pools, LOOK_YD, 1.0f).Meets);
 }
+
+TEST_CASE("A leg back to where an earlier leg began is no way round", "[BotGroundWalk]")
+{
+    std::vector<std::pair<float, float>> const starts{ { 4239.4f, -5212.6f } };
+    CHECK_FALSE(LeadsBack({}, 4239.4f, -5212.6f));
+    CHECK_FALSE(LeadsBack(starts, 4238.4f, -5209.6f));
+    CHECK(LeadsBack(starts, 4239.0f, -5212.0f));
+    // With no way round it waits, and then crosses ground that ends within reach.
+    CHECK(AtGround(false, 0, 5000, true) == GroundLeg::Hold);
+    CHECK(AtGround(false, 5000, 5000, true) == GroundLeg::Cross);
+}

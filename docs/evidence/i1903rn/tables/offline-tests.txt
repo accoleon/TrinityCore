@@ -1,0 +1,9 @@
+$ run-offline-tests.sh /build/tests-rn-2 (fresh directory)
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (762891 assertions in 1304 test cases)
+
+
+$ dev-loop.sh --stack i1903rn --build-only
+[100%] Built target bnetserver
+build: 81s

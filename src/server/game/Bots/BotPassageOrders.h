@@ -70,6 +70,11 @@ public:
     /// Takes the pulls that come after an open passage off \a pending (indexes into \a route.Pulls); a passage before the first of them
     /// is the party's next thing.
     static void Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route, std::vector<std::size_t>& pending);
+    /// The yards from \a tank to where the passage that is the party's next thing begins; below 0 with none.
+    static float DueYd(BotInstanceController& controller, Player* tank, Run const& run);
+    /// Walks \a tank to where the passage that is the party's next thing begins, while the last creatures of a fight die behind it
+    /// (`Run::PullState::Leftover`); false when it stands there or no such passage or fight is open.
+    static bool WalksToDue(BotInstanceController& controller, Player* tank, Run const& run);
     /// Whether a passage before the route pull \a pull is still open.
     static bool OpenBefore(BotInstanceController& controller, Player* tank, Run const& run, uint32 pull);
     /// Whether the next thing of the party is a passage near \a tank: the puller stands until the lane walks it.

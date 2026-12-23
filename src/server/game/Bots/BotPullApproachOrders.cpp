@@ -1803,6 +1803,36 @@ Position BotPullApproachOrders::TrimmedStand(Player* tank, BotDungeonMgr::Run co
     return found ? spot : start;
 }
 
+/// The stand of a gather that holds the creature whose death ends the instance's hazard: the first place beside it that no waiting creature
+/// reaches and the puller can walk to becomes the party's (`MakePlan`). Null with \a stand kept when there is none.
+Creature* BotPullApproachOrders::StandAtEnder(Player* tank, Run const& run, uint32 chain, std::vector<Creature*> const& stops, BotDungeonMgr::ChainStand& stand)
+{
+    std::vector<Position> places;
+    Creature* const ender = BotShelterOrders::EnderStands(tank, stops, places);
+    if (!ender)
+        return nullptr;
+    Creature* blocker = nullptr;
+    float blockerMargin = 0.0f;
+    uint32 tested = 0;
+    Position spot;
+    bool const found = std::any_of(places.begin(), places.end(), [&](Position const& place)
+    {
+        Movement::PointsArray way;
+        return ClearStandSpot(tank, run, { place }, spot, tested, blocker, blockerMargin, 0.0f, nullptr, STAND_MOVE_STEP_YD * 0.5f)
+            && BotSteer::WalkedPath(tank, spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), way);
+    });
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", found ? "stand_ender" : "stand_ender_none").UInt("chain", chain)
+        .UInt("entry", ender->GetEntry()).UInt("spawn_id", uint32(ender->GetSpawnId())).Real("x", found ? spot.GetPositionX() : 0.0f)
+        .Real("y", found ? spot.GetPositionY() : 0.0f).Real("ender_yd", found ? ender->GetExactDist2d(spot) : -1.0f).UInt("tested", tested)
+        .UInt("blocker_entry", blocker ? blocker->GetEntry() : 0).Real("blocker_margin_yd", blockerMargin).Emit();
+    if (!found)
+        return nullptr;
+    stand.Kind = BotDungeonMgr::ChainStandKind::Party;
+    stand.Pos = spot;
+    stand.Tags.clear();
+    return ender;
+}
+
 /// The stand of a gather that holds \a summoner, a creature that summons where it stands: \a stand is kept or moved (`MakePlan`).
 void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint32 chain, std::vector<Creature*> const& stops, Creature& summoner,
     BotDungeonMgr::ChainStand& stand)
@@ -2118,7 +2148,10 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         for (Creature* const creature : stops)
             if (SummonsKillFirst(creature) && (!summoner || tank->GetExactDist2d(creature) > tank->GetExactDist2d(summoner)))
                 summoner = creature;
-    if (summoner && stand.Kind != BotDungeonMgr::ChainStandKind::Tank)
+    // A creature of the gather whose death ends the instance's hazard is fought where it stands, inside the area it makes round itself: from
+    // outside nobody can strike it, and it does not come. The gather's other creatures are drawn first and brought there.
+    Creature* const ender = gather && !carryBoss ? StandAtEnder(tank, run, chain, stops, stand) : nullptr;
+    if (summoner && !ender && stand.Kind != BotDungeonMgr::ChainStandKind::Tank)
         StandForSummoner(tank, run, chain, stops, *summoner, stand);
     std::vector<ObjectGuid> tags;
     Player* tagger = nullptr;
@@ -2237,7 +2270,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                     .Real("from_x", place.GetPositionX()).Real("from_y", place.GetPositionY()).Real("x", fought.Pos.GetPositionX())
                     .Real("y", fought.Pos.GetPositionY()).Real("moved_yd", place.GetExactDist2d(fought.Pos)).Real("patrol_sec", fought.PatrolSec)
                     .Real("until_sec", fought.UntilSec).UInt("spawn_id", fought.By ? uint32(fought.By->GetSpawnId()) : 0).UInt("tested", fought.Tested).Emit();
-            if (fought.Moved && stand.Kind != BotDungeonMgr::ChainStandKind::None)
+            if (fought.Moved && !ender && stand.Kind != BotDungeonMgr::ChainStandKind::None)
             {
                 stand.Kind = BotDungeonMgr::ChainStandKind::Party;
                 stand.Pos = fought.Pos;
@@ -2265,6 +2298,11 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             std::stable_partition(legs.begin(), legs.end(), [&](WalkLeg const& leg)
             {
                 return leg.Target != summoner->GetGUID() && std::find(leg.Members.begin(), leg.Members.end(), summoner->GetGUID()) == leg.Members.end();
+            });
+        if (ender)
+            std::stable_partition(legs.begin(), legs.end(), [&](WalkLeg const& leg)
+            {
+                return leg.Target != ender->GetGUID() && std::find(leg.Members.begin(), leg.Members.end(), ender->GetGUID()) == leg.Members.end();
             });
 
         run.Chain.ChainId = chain;
@@ -3482,11 +3520,12 @@ namespace
         return '?';
     }
 
-    /// Whether \a creature never walks to the party: a totem, or a kill-first creature (the guide's summons that cast where
-    /// they stand) that is not moving. A creature a member's root holds is held, not immobile: it walks again when it ends.
-    bool StandImmobile(Player const* tank, Creature const* creature)
+    /// Whether \a creature never walks to the party: a totem, a kill-first creature (the guide's summons that cast where
+    /// they stand) that is not moving, or \a ender, fought in the area round it. A creature a member's root holds is held, not immobile: it
+    /// walks again when it ends.
+    bool StandImmobile(Player const* tank, Creature const* creature, ObjectGuid ender)
     {
-        return creature->IsTotem() || (BotInstanceController::IsKillFirst(tank->GetMapId(), creature->GetEntry()) && !creature->isMoving());
+        return creature->IsTotem() || creature->GetGUID() == ender || (BotInstanceController::IsKillFirst(tank->GetMapId(), creature->GetEntry()) && !creature->isMoving());
     }
 
     /// The living creatures fighting the party round the tank at its stand: the run's pack and the creatures holding the tank
@@ -3495,6 +3534,7 @@ namespace
     std::vector<StandUnit> StandUnits(Player* tank, Run const& run, BotTankOrders::StandStepState& state, uint32 now)
     {
         Group const* const group = tank->GetGroup();
+        ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
         std::vector<StandUnit> units;
         auto const add = [&](Creature* creature)
         {
@@ -3506,7 +3546,7 @@ namespace
             if (yd > STAND_SCAN_YD)
                 return;
             StandUnit unit{ creature, yd, StandUnitKind::Coming };
-            if (StandImmobile(tank, creature))
+            if (StandImmobile(tank, creature, ender))
                 unit.Kind = StandUnitKind::Immobile;
             else if (creature->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
                 unit.Kind = StandUnitKind::Held;
@@ -4064,9 +4104,11 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     {
         Creature* pick = nullptr;
         char const* why = "";
+        // The creature whose death ends the hazard before every other: it is struck from inside its own area alone.
+        ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
         for (StandUnit const& u : units)
             if (u.Kind == StandUnitKind::Immobile && u.Yd <= STAND_ANCHOR_YD && AnchorOpen(state, u.C->GetGUID(), now)
-                && (!pick || u.Yd < tank->GetExactDist2d(pick)))
+                && (!pick || (pick->GetGUID() != ender && (u.C->GetGUID() == ender || u.Yd < tank->GetExactDist2d(pick)))))
             {
                 pick = u.C;
                 why = "immobile";
@@ -4586,7 +4628,7 @@ float BotPullApproachOrders::StackArrivalSec(BotInstanceController& controller, 
         return -1.0f;
     if (!state.Anchor.IsEmpty())
         return state.Anchor == creature->GetGUID() && state.LaneMs && getMSTimeDiff(state.LaneMs, now) < STAND_LANE_LIVE_MS ? arrivalSec : -1.0f;
-    if (yd > STAND_ANCHOR_YD || !StandImmobile(tank, creature) || !AnchorOpen(state, creature->GetGUID(), now)
+    if (yd > STAND_ANCHOR_YD || !StandImmobile(tank, creature, BotShelterOrders::EnderOf(tank->GetMap())) || !AnchorOpen(state, creature->GetGUID(), now)
         || tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
         return -1.0f;
     return StandWindow(*entry, now) || AnchorFight(tank, *entry, StandUnits(tank, *entry, state, now)) ? arrivalSec : -1.0f;

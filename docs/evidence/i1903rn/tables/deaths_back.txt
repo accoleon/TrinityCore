@@ -1,0 +1,94 @@
+aa recovery 37-64 26 s wipe False
+aa recovery 1181-1186 5 s wipe False
+aa 1180 Subtlety revived (2, 'resurrected_by_player') back after 0 (reckoned 141) calls [(0, 'wait_battle_res', 2, True, False, False)] holds [('wait', 27)]
+aa 1181 Arms revived (4, 'resurrected_by_player') back after 0 (reckoned 142) calls [(0, 'wait_battle_res', 2, True, False, False)] holds [('wait', 34)]
+ab recovery 500-510 10 s wipe False
+ab 500 Arms revived (2, 'resurrected_by_player') back after 0 (reckoned 18) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 270)]
+ac recovery 723-901 177 s wipe False
+ac 723 Arms revived (96, 'dungeon_entrance') back after 77 (reckoned 73) calls [(0, 'wait_battle_res', 2, True, False, False), (90, 'release', 2, True, False, False)] holds [('wait', 97), ('range', 111)]
+ac 728 Elemental revived (96, 'dungeon_entrance') back after 55 (reckoned 74) calls [(0, 'wait_battle_res', 2, True, False, False), (91, 'release', 2, True, False, False)] holds [('wait', 39), ('range', 45)]
+ad recovery 666-790 124 s wipe True
+ad recovery 902-909 7 s wipe False
+ad 666 Holy revived (69, 'dungeon_entrance') back after 46 (reckoned 63) calls [(0, 'wait_battle_res', 2, True, False, False), (13, 'wait_res', 1, False, False, False), (26, 'wait_revival_clear', 1, False, False, True), (63, 'release', 1, False, True, True)] holds [('range', 152), ('busy', 115), ('cooldown', 113)]
+ad 676 Arms revived (2, 'resurrected_by_player') back after 0 (reckoned 69) calls [(0, 'wait_battle_res', 2, True, False, False), (2, 'wait_res', 2, True, True, False)] holds [('wait', 91)]
+ad 687 Arms revived (48, 'dungeon_entrance') back after 46 (reckoned 74) calls [(4, 'wait_revival_clear', 1, False, True, True), (41, 'release', 1, False, True, True)] holds [('wait', 195), ('keep', 198), ('lost', 271)]
+ad 691 Elemental revived (44, 'dungeon_entrance') back after 53 (reckoned 74) calls [(0, 'wait_revival_clear', 1, False, False, True), (37, 'release', 1, False, True, True)] holds [('wait', 175), ('keep', 118), ('lost', 271)]
+ad 728 Blood revived (7, 'dungeon_entrance') back after 46 (reckoned 76) calls [(0, 'wait_revival_clear', 1, False, True, True), (1, 'release', 1, False, True, True)] holds [('lost', 271)]
+ad 728 Subtlety revived (3, 'dungeon_entrance') back after 50 (reckoned -1) calls [(0, 'release', 1, False, True, True)] holds []
+ad 902 Arms revived (7, 'resurrected_by_player') back after 0 (reckoned 51) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 98), ('range', 93)]
+ba recovery 672-675 3 s wipe False
+ba recovery 814-991 176 s wipe True
+ba recovery 1369-1643 274 s wipe False
+ba recovery 2247-2250 3 s wipe False
+ba recovery 2728-2878 150 s wipe True
+ba 672 Arms revived (2, 'resurrected_by_player') back after 0 (reckoned 24) calls [(0, 'wait_battle_res', 2, True, False, False), (2, 'release', 2, True, True, False)] holds [('wait', 34)]
+ba 814 Blood revived (2, 'resurrected_by_player') back after 0 (reckoned 55) calls [(0, 'wait_battle_res', 1, True, False, False)] holds []
+ba 819 Blood revived (10, 'dungeon_entrance') back after 83 (reckoned 55) calls [(0, 'wait_res', 0, False, False, False), (3, 'wait_revival_clear', 0, False, True, True), (7, 'release', 0, False, True, True)] holds [('no_charge', 52), ('no_charge', 75)]
+ba 821 Elemental revived (9, 'dungeon_entrance') back after 36 (reckoned 55) calls [(0, 'wait_revival_clear', 0, False, True, True), (4, 'release', 0, False, True, True)] holds [('no_charge', 75)]
+ba 822 Holy revived (7, 'dungeon_entrance') back after 144 (reckoned 55) calls [(0, 'wait_revival_clear', 0, False, True, True), (3, 'release', 0, False, True, True)] holds [('no_charge', 86)]
+ba 825 Subtlety revived (5, 'dungeon_entrance') back after 36 (reckoned -1) calls [(0, 'release', 0, False, True, True)] holds []
+ba 914 Arms revived (50, 'dungeon_entrance') back after 27 (reckoned 31) calls [(0, 'wait_revival_clear', 0, False, False, True), (46, 'release', 0, False, False, True)] holds [('no_charge', 132), ('no_charge', 182), ('no_charge', 10)]
+ba 1375 Elemental revived (50, 'resurrected_by_player') back after 0 (reckoned 143) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 70), ('range', 85)]
+ba 1475 Elemental revived (95, 'dungeon_entrance') back after 55 (reckoned 143) calls [(0, 'wait_res', 0, True, False, False), (91, 'release', 0, True, False, False)] holds [('no_charge', 94), ('no_charge', 119)]
+ba 2247 Subtlety revived (2, 'resurrected_by_player') back after 0 (reckoned 40) calls [(0, 'wait_battle_res', 1, True, False, False)] holds []
+ba 2728 Arms revived (47, 'dungeon_entrance') back after 74 (reckoned 83) calls [(0, 'wait_encounter_end', 1, False, False, True), (42, 'release', 1, False, True, True)] holds [('wait', 267), ('keep', 382)]
+ba 2728 Holy revived (46, 'dungeon_entrance') back after 75 (reckoned 83) calls [(0, 'wait_encounter_end', 1, False, False, True), (42, 'release', 1, False, True, True)] holds [('cooldown', 267)]
+ba 2728 Subtlety revived (47, 'dungeon_entrance') back after 74 (reckoned 82) calls [(0, 'wait_encounter_end', 1, False, False, True), (42, 'release', 1, False, True, True)] holds [('wait', 267), ('keep', 382)]
+ba 2738 Elemental revived (36, 'dungeon_entrance') back after 102 (reckoned 84) calls [(0, 'wait_encounter_end', 1, False, False, True), (32, 'release', 1, False, True, True)] holds [('wait', 1950), ('keep', 2138)]
+ba 2770 Blood revived (4, 'dungeon_entrance') back after 74 (reckoned -1) calls [(0, 'release', 1, False, True, True)] holds []
+bb recovery 82-145 64 s wipe True
+bb recovery 2000-2063 63 s wipe False
+bb 89 Blood revived (3, 'resurrected_by_player') back after 0 (reckoned 24) calls [(0, 'wait_battle_res', 1, True, False, False)] holds []
+bb 114 Subtlety revived (18, 'dungeon_entrance') back after 12 (reckoned 23) calls [(0, 'release', 0, True, False, False), (5, 'wait_revival_clear', 0, False, True, True), (11, 'release', 0, False, True, True)] holds [('no_charge', 130), ('no_charge', 61), ('no_charge', 86)]
+bb 116 Blood revived (15, 'dungeon_entrance') back after 13 (reckoned 23) calls [(0, 'release', 0, False, False, False), (3, 'wait_revival_clear', 0, False, True, True), (10, 'release', 0, False, True, True)] holds [('no_charge', 72), ('no_charge', 86)]
+bb 119 Arms revived (13, 'dungeon_entrance') back after 13 (reckoned 21) calls [(0, 'wait_revival_clear', 0, False, True, True), (7, 'release', 0, False, True, True)] holds [('no_charge', 86)]
+bb 121 Elemental revived (11, 'dungeon_entrance') back after 12 (reckoned 18) calls [(0, 'wait_revival_clear', 0, False, False, True), (5, 'release', 0, False, True, True)] holds [('no_charge', 135)]
+bb 125 Holy revived (5, 'dungeon_entrance') back after None (reckoned None) calls [] holds []
+bb 2000 Elemental revived (49, 'resurrected_by_player') back after 0 (reckoned 115) calls [(0, 'wait_battle_res', 3, True, False, False), (30, 'wait_res', 2, True, True, False)] holds [('wait', 30), ('busy', 37), ('keep', 11)]
+bb 2002 Arms revived (3, 'resurrected_by_player') back after 0 (reckoned 114) calls [(0, 'wait_battle_res', 3, True, False, False)] holds [('wait', 35)]
+bb 2011 Arms revived (46, 'resurrected_by_player') back after 0 (reckoned 115) calls [(19, 'wait_res', 2, True, True, False)] holds [('wait', 28), ('busy', 52), ('keep', 11)]
+bc recovery 114-244 131 s wipe False
+bc recovery 719-726 7 s wipe False
+bc recovery 750-838 88 s wipe True
+bc recovery 1707-1863 156 s wipe False
+bc recovery 2860-2867 7 s wipe False
+bc recovery 3005-3010 5 s wipe False
+bc 114 Elemental revived (47, 'dungeon_entrance') back after 25 (reckoned 24) calls [(0, 'wait_battle_res', 1, True, False, False), (2, 'release', 1, True, True, False), (4, 'wait_res', 1, True, True, False), (43, 'release', 1, True, False, False)] holds [('wait', 17), ('keep', 15)]
+bc 719 Holy revived (0, 'resurrected_by_player') back after 0 (reckoned 117) calls [(0, 'wait_battle_res', 2, True, False, False)] holds []
+bc 750 Elemental revived (4, 'resurrected_by_player') back after 0 (reckoned 92) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 38)]
+bc 755 Holy revived (35, 'dungeon_entrance') back after 48 (reckoned 93) calls [(0, 'wait_encounter_end', 0, False, False, False), (32, 'release', 0, False, True, True)] holds [('no_charge', 69)]
+bc 774 Elemental revived (16, 'dungeon_entrance') back after 47 (reckoned 95) calls [(0, 'wait_encounter_end', 0, False, False, True), (12, 'release', 0, False, True, True)] holds [('no_charge', 18), ('no_charge', 24)]
+bc 774 Subtlety revived (16, 'dungeon_entrance') back after 46 (reckoned 89) calls [(0, 'wait_encounter_end', 0, False, False, True), (12, 'release', 0, False, True, True)] holds [('no_charge', 18), ('no_charge', 24)]
+bc 778 Arms revived (12, 'dungeon_entrance') back after 47 (reckoned 112) calls [(0, 'wait_encounter_end', 0, False, False, True), (9, 'release', 0, False, True, True)] holds [('no_charge', 35), ('no_charge', 50)]
+bc 786 Blood revived (16, 'resurrected_by_player') back after 0 (reckoned -1) calls [(0, 'release', 0, False, True, True)] holds []
+bc 1707 Arms revived (2, 'resurrected_by_player') back after 0 (reckoned 192) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 46)]
+bc 1708 Subtlety revived (94, 'dungeon_entrance') back after None (reckoned 188) calls [(0, 'wait_battle_res', 1, True, False, False), (2, 'wait_res', 0, True, False, False), (90, 'release', 0, True, False, False)] holds [('wait', 50), ('no_charge', 57), ('no_charge', 66)]
+bc 1778 Elemental revived (30, 'resurrected_by_player') back after 0 (reckoned 199) calls [(0, 'wait_res', 0, True, False, False), (22, 'wait_battle_res', 1, True, False, False)] holds [('no_charge', 79), ('no_charge', 88), ('range', 75)]
+bc 2860 Holy revived (3, 'resurrected_by_player') back after 0 (reckoned 79) calls [(0, 'wait_battle_res', 1, True, False, False)] holds []
+bc 3005 Elemental revived (5, 'resurrected_by_player') back after 0 (reckoned 91) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 214)]
+bc 3021 Arms revived (83, 'resurrected_by_player') back after 0 (reckoned 88) calls [(0, 'wait_encounter_end', 0, False, False, False)] holds [('no_charge', 18), ('no_charge', 27), ('no_charge', 7)]
+bd recovery 317-336 19 s wipe False
+bd recovery 784-846 61 s wipe False
+bd recovery 1037-1077 40 s wipe True
+bd recovery 1385-1387 2 s wipe False
+bd recovery 1568-1824 255 s wipe False
+bd recovery 2239-2251 12 s wipe False
+bd recovery 2852-2854 2 s wipe False
+bd recovery 2917-3134 216 s wipe True
+bd 317 Arms revived (3, 'resurrected_by_player') back after 0 (reckoned 49) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 1057)]
+bd 784 Arms revived (36, 'resurrected_by_player') back after 0 (reckoned 117) calls [(0, 'wait_battle_res', 1, True, False, False), (2, 'wait_encounter_end', 1, True, True, False), (27, 'wait_res', 0, True, False, False)] holds [('wait', 21), ('no_charge', 29), ('no_charge', 32)]
+bd 786 Holy revived (1, 'resurrected_by_player') back after 0 (reckoned 98) calls [(0, 'wait_battle_res', 1, True, False, False)] holds []
+bd 1036 Blood revived (10, 'dungeon_entrance') back after 27 (reckoned 46) calls [(0, 'wait_res', 0, True, False, False), (2, 'wait_revival_clear', 0, True, True, True), (6, 'release', 0, False, True, True)] holds [('no_charge', 32), ('no_charge', 38)]
+bd 1038 Elemental revived (10, 'dungeon_entrance') back after 28 (reckoned 44) calls [(0, 'wait_res', 0, True, False, False), (1, 'wait_revival_clear', 0, True, True, True), (5, 'release', 0, False, True, True)] holds [('no_charge', 35), ('no_charge', 38)]
+bd 1038 Arms revived (9, 'dungeon_entrance') back after 28 (reckoned 43) calls [(0, 'wait_revival_clear', 0, True, True, True), (4, 'release', 0, False, True, True)] holds [('no_charge', 38)]
+bd 1040 Holy revived (7, 'dungeon_entrance') back after 29 (reckoned 43) calls [(0, 'wait_revival_clear', 0, False, True, True), (2, 'release', 0, False, True, True)] holds [('no_charge', 48)]
+bd 1042 Subtlety revived (6, 'dungeon_entrance') back after 29 (reckoned -1) calls [(0, 'release', 0, False, True, True)] holds []
+bd 1385 Arms revived (2, 'resurrected_by_player') back after 0 (reckoned 116) calls [(0, 'wait_battle_res', 1, True, False, False)] holds [('wait', 56)]
+bd 1568 Arms revived (95, 'dungeon_entrance') back after 47 (reckoned 138) calls [(0, 'wait_res', 0, True, False, False), (90, 'release', 0, True, False, False)] holds [('no_charge', 125), ('no_charge', 85)]
+bd 2239 Elemental revived (12, 'resurrected_by_player') back after 0 (reckoned 179) calls [(0, 'wait_battle_res', 1, True, False, False), (2, 'wait_res', 1, True, False, False)] holds [('wait', 13)]
+bd 2852 Subtlety revived (2, 'resurrected_by_player') back after 0 (reckoned 74) calls [(0, 'wait_battle_res', 2, True, False, False)] holds [('wait', 160)]
+bd 2917 Holy revived (70, 'dungeon_entrance') back after 97 (reckoned 74) calls [(0, 'wait_encounter_end', 1, False, False, False), (65, 'release', 1, False, True, True)] holds [('cooldown', 169), ('lost', 1104)]
+bd 2931 Elemental revived (56, 'dungeon_entrance') back after 97 (reckoned 83) calls [(0, 'wait_encounter_end', 1, False, False, False), (51, 'release', 1, False, True, True)] holds [('wait', 151), ('keep', 187), ('lost', 1104)]
+bd 2946 Arms revived (41, 'dungeon_entrance') back after 56 (reckoned 80) calls [(0, 'wait_encounter_end', 1, False, False, True), (36, 'release', 1, False, True, True)] holds [('wait', 165), ('keep', 210), ('lost', 1104)]
+bd 2979 Blood revived (7, 'dungeon_entrance') back after 98 (reckoned 86) calls [(0, 'wait_encounter_end', 1, False, True, True), (3, 'release', 1, False, True, True)] holds [('lost', 1104)]
+bd 2982 Subtlety revived (6, 'dungeon_entrance') back after 96 (reckoned -1) calls [(0, 'release', 1, False, True, True)] holds []

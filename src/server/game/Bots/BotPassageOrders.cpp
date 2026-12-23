@@ -187,6 +187,17 @@ namespace
         return controller.PassageState().Parties[run.Group];
     }
 
+    /// Where the passage begins that the puller read as the party's next thing.
+    std::optional<Point> DueFrom(Player* tank, Run const& run, Party const& party)
+    {
+        if (!party.Due || getMSTimeDiff(party.DueMs, getMSTime()) > DUE_MS)
+            return {};
+        for (Passage const& passage : PassagesOf(run))
+            if (passage.Id == party.Due && Open(tank, party, passage))
+                return passage.Way.front();
+        return {};
+    }
+
     BotEvent Row(char const* type, Player const* bot, Run const& run, Passage const& passage)
     {
         BotEvent ev = RunRow("passage", type, bot, run.Group, run.InstanceId);
@@ -286,6 +297,22 @@ void BotPassageOrders::Cut(BotInstanceController& controller, Player* tank, Run 
             pending.resize(i);
             return;
         }
+}
+
+float BotPassageOrders::DueYd(BotInstanceController& controller, Player* tank, Run const& run)
+{
+    std::optional<Point> const from = DueFrom(tank, run, PartyOf(controller, run));
+    return from ? tank->GetExactDist(from->X, from->Y, from->Z) : -1.0f;
+}
+
+bool BotPassageOrders::WalksToDue(BotInstanceController& controller, Player* tank, Run const& run)
+{
+    std::optional<Point> const from = run.Pull.Leftover.empty() ? std::nullopt : DueFrom(tank, run, PartyOf(controller, run));
+    if (!from || tank->GetExactDist2d(from->X, from->Y) <= AT_SPOT_YD)
+        return false;
+    if (BotAI::MayMoveBot(tank, MoveOwner::Run, "passage_due"))
+        BotSteer::MoveTo(tank, from->X, from->Y, from->Z, "passage_due");
+    return true;
 }
 
 bool BotPassageOrders::HoldsPuller(BotInstanceController& controller, Player* tank, Run const& run, uint32 now)

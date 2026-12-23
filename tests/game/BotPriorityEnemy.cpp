@@ -52,6 +52,21 @@ TEST_CASE("Priority enemy: the cleave from beside it counts", "[botpriority]")
     REQUIRE(Pick({ Gatherer(-9.0), Gatherer(0.0), Gatherer(2.0), Gatherer(4.0) }, -1) != 0);
 }
 
+TEST_CASE("Priority enemy: the one whose death ends the hazard comes first, a summoner before it", "[botpriority]")
+{
+    Enemy squall = Gatherer();
+    squall.Ends = true;
+    REQUIRE(Pick({ Spirit(), Matriarch(), squall, Tender(true) }, 0) == 2);
+    REQUIRE(Pick({ Spirit(), squall }, 0) == 1);
+    REQUIRE(Pick({ squall }, -1) == 0);
+    REQUIRE(Pick({ Spirit(), Gatherer() }, -1) == -1);
+    Enemy summoner = Spirit();
+    summoner.Summons = true;
+    REQUIRE(Pick({ squall, summoner, Matriarch() }, 0) == 1);
+    // Two enemies with a summoner among them stay without a priority.
+    REQUIRE(Pick({ squall, summoner }, -1) == -1);
+}
+
 TEST_CASE("Priority enemy: held until another is worth far more, none below three enemies", "[botpriority]")
 {
     REQUIRE(Pick({ Matriarch(25e6), Matriarch(31e6), Gatherer() }, 0) == 0);

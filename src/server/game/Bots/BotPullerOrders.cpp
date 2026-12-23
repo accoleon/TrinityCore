@@ -759,7 +759,8 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         if (BotPassageOrders::HoldsPuller(controller, bot, run, now))
         {
             run.Walk.GuideProgressMs = now;
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            if (movementOverridden || !BotPassageOrders::WalksToDue(controller, bot, run))
+                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
             return false;
         }
         // The puller left the fight for a route pull only, or for the boss of this step (`BotPrepOrders::UpdateLeftover`).

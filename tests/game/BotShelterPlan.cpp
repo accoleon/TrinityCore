@@ -717,6 +717,40 @@ TEST_CASE("BotShelterPlan: the creature whose death ends the hazard is killed be
     REQUIRE_FALSE(EndsBefore(-1.0, 20000));
 }
 
+TEST_CASE("BotShelterPlan: the creature whose death ends the hazard is fought inside its own shelter", "[bots][shelter]")
+{
+    ObjectGuid const squall = ObjectGuid::Create<HighGuid::Creature>(2825, 250478, 7);
+    BotShelterEllipse ring = Shelter(4519.3f, -5300.5f, 10.0f, 10.0f, 9);
+    ring.Opener = squall;
+    std::vector<BotShelterEllipse> shelters{ Shelter(4519.0f, -5301.0f, 3.6f, 3.5f, 7), ring };
+    // The one it makes itself, before its fight as after its beginning, not the plain ground it stands on.
+    REQUIRE(EnderShelter(shelters, 4519.3f, -5300.5f) == 1);
+    shelters[1].Opener.Clear();
+    shelters[1].Effect = ObjectGuid::Create<HighGuid::AreaTrigger>(2825, 44242, 9);
+    REQUIRE(EnderShelter(shelters, 4519.3f, -5300.5f) == 1);
+    REQUIRE(EnderShelter(shelters, 4540.0f, -5300.5f) == -1);
+    shelters.pop_back();
+    REQUIRE(EnderShelter(shelters, 4519.3f, -5300.5f) == -1);
+
+    // The tank comes from the south-west; each place lies in the ring, a fighting member's yard inside its rim, in melee reach of its centre.
+    Point const from{ 4502.0f, -5331.0f };
+    std::vector<Point> const places = EnderStands(ring, from);
+    REQUIRE(places.size() == ENDER_STAND_BEARINGS);
+    auto const yd = [](Point const& a, Point const& b) { return std::hypot(a.first - b.first, a.second - b.second); };
+    for (std::size_t i = 0; i < places.size(); ++i)
+    {
+        REQUIRE(InEllipse(ring, places[i].first, places[i].second, MEMBER_RIM_YD));
+        REQUIRE(yd(places[i], { ring.X, ring.Y }) < 7.0f);
+        REQUIRE(yd(from, places[0]) <= yd(from, places[i]) + 0.01f);
+        for (std::size_t j = 0; j < i; ++j)
+            REQUIRE(yd(places[i], places[j]) > 1.0f);
+    }
+    // The next ones lie beside the first, the last one behind the creature.
+    REQUIRE(yd(places[0], places[1]) < 3.5f);
+    REQUIRE(yd(places[0], places[2]) < 3.5f);
+    REQUIRE(yd(places[0], places.back()) > 11.0f);
+}
+
 TEST_CASE("BotShelterPlan: a fighting member's walk ends where its posture stops it", "[bots][shelter]")
 {
     // Nine tenths of a yard short of its spot: neither is done, so both walk it on.

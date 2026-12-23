@@ -103,6 +103,17 @@ namespace BotGroundWalk
     /// that the straight line to it misses.
     bool PathClear(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks);
 
+    /// Whether a leg to (\a x, \a y) leads back to where an earlier leg of the same walk began (\a starts): the ways round from the two places
+    /// lead over each other, and the walker would go to and fro between them. It is no way round then.
+    constexpr float LEADS_BACK_YD = 1.0f;
+    inline bool LeadsBack(std::vector<std::pair<float, float>> const& starts, float x, float y)
+    {
+        for (auto const& [fromX, fromY] : starts)
+            if (std::hypot(x - fromX, y - fromY) < LEADS_BACK_YD)
+                return true;
+        return false;
+    }
+
     /// What a walk does about lasting ground on its way.
     enum class GroundLeg : uint8
     {
