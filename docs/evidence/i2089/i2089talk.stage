@@ -1,0 +1,12 @@
+# The talk credit: a bot that still owes Orweyna the turn-in of the preceding quest opens her gossip window while the
+# quest under test is held.
+defaults
+  level 84
+  gear provision dps normal
+  goal questing
+  quest 86864 complete
+  quest 86836 held
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)" step 66
+
+bot Teren human male warrior arms
+  at 2694 -283.09 -530.66 996

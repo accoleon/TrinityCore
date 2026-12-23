@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Aldric','Mirel','Sylra') AND r.quest=86836" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_26_15_world_harandar_hunter_awaits_credit.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (241070,237234) AND AIName='SmartAI' AND npcflag=2" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (-99482443,-99402029)" == 2
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceEntry IN (-99482443,-99402029)" == 2
+log DBErrors.log "86836|241070|237234|259090|99482443|99402029" == 0
