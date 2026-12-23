@@ -1,0 +1,15 @@
+# Two bots at the quest giver of the cavern quest, the quest just accepted, on the guide step that kills the cavern's boss.
+defaults
+  level 23
+  gear provision dps normal
+  goal questing
+
+bot Cavewalka human male priest shadow
+  at 1220 2332.20 6146.26 126.30
+  quest 39384 held
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 103
+
+bot Cavewalkb nightelf female hunter beastmastery
+  at 1220 2332.20 6146.26 126.30
+  quest 39384 held
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 103

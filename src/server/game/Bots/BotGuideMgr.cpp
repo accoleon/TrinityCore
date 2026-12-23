@@ -3468,11 +3468,89 @@ bool BotGuideMgr::ResolveDungeonFloor(Player* bot, BotGuideStep const& step, flo
     return true;
 }
 
+/// A step that names a creature standing past the reach of PreferTargetFloor (a cave's boss, the step's point at the cave's
+/// mouth under a hill) means a floor the creature is walked to from. A search over the navmesh from the creature's spawn
+/// tells its piece's floors from the ones it is cut off from (the hill's top). The answer does not depend on where the bot
+/// is, so a bot in the air or on the hill resolves the point as one on the ground does. Every floor on that piece, none on
+/// it, no way onto it from open sky, or several spawns of the creature in range: no choice.
+std::vector<float> BotGuideMgr::TargetMeshFloors(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const
+{
+    constexpr float TARGET_MESH_YD = 150.0f;
+    constexpr uint32 TARGET_MESH_NODES = 8192;
+    constexpr uint32 TARGET_MESH_POLYS = 2048;
+    constexpr uint32 TARGET_MESH_RETRY_MS = 60000;
+    constexpr float TARGET_FLOOR_HEADING_YD = 5.0f;
+    Map* const map = bot->GetMap();
+    if (floors.size() < 2 || !step.NpcId || map->Instanceable()
+        || (step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Talk))
+        return {};
+    std::pair<BotGuideStep const*, uint32> const key(&step, map->GetId());
+    uint32 const now = getMSTime();
+    {
+        std::lock_guard<std::mutex> lock(_floorMutex);
+        auto const it = _targetMeshCache.find(key);
+        if (it != _targetMeshCache.end() && (it->second.Final || getMSTimeDiff(it->second.AtMs, now) < TARGET_MESH_RETRY_MS))
+            return it->second.Kept;
+    }
+
+    MeshFloors answer;
+    answer.AtMs = now;
+    answer.Final = true;
+    BotSpawnIndex::Spawn const* spawn = nullptr;
+    uint32 spawns = 0;
+    for (BotSpawnIndex::Spawn const& s : BotSpawnIndex::Creatures().Of(step.NpcId))
+        if (s.Map == map->GetId() && std::hypot(s.X - x, s.Y - y) < TARGET_MESH_YD)
+        {
+            spawn = &s;
+            ++spawns;
+        }
+    if (spawns == 1)
+    {
+        map->LoadGridsInRange(x, y, TARGET_MESH_YD);
+        std::vector<float> onMesh;
+        OnMeshFloors(map, bot->GetPhaseShift(), x, y, floors, onMesh);
+        answer.Final = !onMesh.empty();
+        G3D::Vector3 const target(spawn->X, spawn->Y, spawn->Z);
+        PathGenerator path(bot);
+        std::vector<float> joined;
+        uint32 cut = 0;
+        for (float const h : onMesh)
+        {
+            G3D::Vector3 const floor(x, y, h);
+            PathGenerator::LongPathResult const r = path.SearchLongPath(target, floor, TARGET_MESH_NODES, TARGET_MESH_POLYS);
+            if (r.Reached)
+                joined.push_back(h);
+            else if (r.OffIsland() || path.EndIsCutOff(target, floor))
+                ++cut;
+            else
+                answer.Final = false;
+        }
+        if (cut && !joined.empty() && cut + joined.size() == onMesh.size())
+        {
+            // The heading only orders the search; a bot at the point has none.
+            G3D::Vector3 from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+            if (std::hypot(from.x - x, from.y - y) < TARGET_FLOOR_HEADING_YD)
+                from.x = x + TARGET_FLOOR_HEADING_YD;
+            for (float const h : joined)
+            {
+                float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+                std::string why;
+                if (sBotTravelMgr->CutBackToOpenSky(bot, from, x, y, h, ex, ey, ez, why))
+                    answer.Kept.push_back(h);
+            }
+        }
+    }
+
+    std::lock_guard<std::mutex> lock(_floorMutex);
+    return (_targetMeshCache[key] = std::move(answer)).Kept;
+}
+
 /// Rule 1's choice among several floors, cached per (bot, step) while the bot stays within
 /// UI_FLOOR_RECHECK_YD of where it was made and for at most UI_FLOOR_RECHECK_MS: each floor costs a path query.
 /// The candidates are the floors a walker stands on and reaches (OnMeshFloors), chosen by the walk from the
 /// ground under the bot (WalkOrigin), never by the bot's own height. None walkable: the floor of the step's named target
-/// spawn, else the candidate nearest the height of that ground (\a how says which).
+/// spawn, else the candidate nearest the height of that ground (\a how says which). A step whose named creature stands on the
+/// navmesh piece of some of the floors only (TargetMeshFloors) weighs just those.
 float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
     char const** how) const
 {
@@ -3536,7 +3614,14 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
 
     float z = 0.0f;
     char const* rule = "walk";
-    if (!hasOrigin || !FindWalkableFloor(bot, origin, x, y, candidates, z))
+    std::vector<float> const targetMesh = TargetMeshFloors(bot, step, x, y, floors);
+    if (!targetMesh.empty())
+    {
+        rule = "target-mesh";
+        if (!hasOrigin || !FindWalkableFloor(bot, origin, x, y, targetMesh, z))
+            z = NearestFloor(targetMesh, origin.z);
+    }
+    else if (!hasOrigin || !FindWalkableFloor(bot, origin, x, y, candidates, z))
     {
         float tx, ty, tz;
         if (FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
@@ -3550,7 +3635,7 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
             rule = hasOrigin ? (skippedSealed ? "fallback-ground-sky" : "fallback-ground") : (skippedSealed ? "fallback-bot-sky" : "fallback-bot");
         }
     }
-    if (standable.empty())
+    if (standable.empty() && targetMesh.empty())
         rule = rule[0] == 'w' ? "walk-offmesh" : rule;
     if (how)
         *how = rule;

@@ -696,9 +696,12 @@ public:
     /// Chosen by the walk from the ground under the bot over the floors with a navmesh polygon; with no walk to any,
     /// the nearest floor whose navmesh a flight reaches from open sky (BotTravelMgr::CutBackToOpenSky). \a how is the
     /// rule taken (`walk`, `walk-offmesh`, `fallback-target`, `fallback-ground`, `fallback-bot`; a `-sky` suffix when a
-    /// nearer floor cut off from open sky was passed over).
+    /// nearer floor cut off from open sky was passed over; `target-mesh` when only the floors of TargetMeshFloors were weighed).
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
         char const** how = nullptr) const;
+    /// The floors of \a floors that lie on the navmesh piece of the step's named creature, when another of them does not and
+    /// a flight or a walk from open sky enters that piece; else empty (no choice).
+    std::vector<float> TargetMeshFloors(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
     /// An `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
     /// So does a step that names its target (accept, turnin, talk, kill).
     bool PreferTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
@@ -1021,6 +1024,9 @@ private:
     struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0; };
     /// (step, the bot's map) -> the step's spawn list on that map; node-based so a stored list stays where it is.
     mutable std::map<std::pair<BotGuideStep const*, uint32>, std::vector<StepCreatureSpawn>> _stepCreatureCache;
+    /// The step's answer of TargetMeshFloors; one that is not \a Final (a search ended at its caps or at an unloaded tile) is asked again.
+    struct MeshFloors { std::vector<float> Kept; uint32 AtMs = 0; bool Final = false; };
+    mutable std::map<std::pair<BotGuideStep const*, uint32>, MeshFloors> _targetMeshCache;   // guarded by _floorMutex
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot
