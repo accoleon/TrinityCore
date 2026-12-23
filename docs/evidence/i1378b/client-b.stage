@@ -1,0 +1,13 @@
+# The client character of the second donation, with A Ghostly Nightmare in its log (item 1378)
+defaults
+  level 90
+  goal none
+
+bot Preybela Human Female Paladin Protection
+  gear provision tank mythic
+  quests rewarded 96004 93024 96466 96474 96525
+  quest 96503 held
+  at 0 5945 -12071.5 139.2
+
+party Preybela
+  camera Preybela manual

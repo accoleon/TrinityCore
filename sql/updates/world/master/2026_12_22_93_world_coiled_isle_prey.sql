@@ -18,7 +18,6 @@ UPDATE `creature_template` SET `Classification` = 1, `ScriptName` = 'npc_ralkala
 UPDATE `creature_template` SET `ScriptName` = 'npc_coiled_isle_ambusher' WHERE `entry` IN (261795,261796,262439);
 UPDATE `creature_template` SET `ScriptName` = 'npc_coiled_isle_toxic_snare' WHERE `entry` = 261732;
 UPDATE `creature_template` SET `ScriptName` = 'npc_ralkala_earth_tomb' WHERE `entry` = 262353;
-UPDATE `creature_template` SET `ScriptName` = 'npc_ralkala_lava_pool' WHERE `entry` = 190699;
 UPDATE `creature_template` SET `npcflag` = 1, `ScriptName` = 'npc_haunted_brazier' WHERE `entry` = 265151;
 UPDATE `creature_template` SET `npcflag` = 1, `ScriptName` = 'npc_image_of_astalor_coiled_isle' WHERE `entry` = 266481;
 UPDATE `creature_template` SET `npcflag` = 16777216 WHERE `entry` IN (265505,265506);

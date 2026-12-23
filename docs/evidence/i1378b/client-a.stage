@@ -1,0 +1,12 @@
+# The client character that plays the questline from Prey: Anguish Island and gives the first donation (item 1378)
+defaults
+  level 90
+  goal none
+
+bot Preyana Human Female Paladin Protection
+  gear provision tank mythic
+  quests rewarded 96004 93024
+  at 0 8514.5 -4929.5 26.6
+
+party Preyana
+  camera Preyana manual

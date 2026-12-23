@@ -22,7 +22,10 @@
 #include "GameObjectAI.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
+#include "ItemBonusMgr.h"
 #include "Log.h"
+#include "Loot.h"
+#include "LootMgr.h"
 #include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -422,6 +425,8 @@ struct npc_ralkala : public ScriptedAI
     static constexpr uint32 FireBarrageOrbs = 5;
     static constexpr Milliseconds LavaDuration = 20s;
     static constexpr Milliseconds NotEngagedDespawn = 30s;
+    static constexpr float LavaRange = 5.0f;
+    static constexpr Milliseconds LavaCheckInterval = 500ms;
     static constexpr float FightRange = 100.0f;
 
     void SetContributors(GuidSet const& contributors, ObjectGuid brazier)
@@ -432,7 +437,8 @@ struct npc_ralkala : public ScriptedAI
 
     void JustAppeared() override
     {
-        me->SetCorpseDelay(300);
+        me->SetCorpseDelay(300, true);
+        me->SetCanHaveLoot(false);  // the core rewards whoever tapped her; JustDied rewards the contributors
         DoCastSelf(Spells::DelayedDemise, true);
         Talk(SAY_APPEAR);
         _events.ScheduleEvent(EVENT_NOT_ENGAGED, NotEngagedDespawn);
@@ -458,29 +464,18 @@ struct npc_ralkala : public ScriptedAI
         _events.ScheduleEvent(EVENT_EARTH_TOMB, 11s);
         _events.ScheduleEvent(EVENT_FIRE_BARRAGE, 25500ms);
         _events.ScheduleEvent(EVENT_CALL_SNAKES, 41s);
+        _lavaCheck = LavaCheckInterval;
         _engaged = GameTime::Now();
     }
 
     void JustSummoned(Creature* summon) override { _summons.Summon(summon); }
     void SummonedCreatureDespawn(Creature* summon) override { _summons.Despawn(summon); }
 
-    // The loot and the kill credit go to those who burned a relic in this brazier.
-    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/ = nullptr) override
-    {
-        if (damage < me->GetHealth())
-            return;
-
-        me->SetTappedBy(nullptr);
-        for (ObjectGuid const& guid : _contributors)
-            if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
-                if (me->IsWithinDist(player, FightRange))
-                    me->SetTappedBy(player, false);
-    }
-
     void JustDied(Unit* /*killer*/) override
     {
         TC_LOG_INFO("scripts.prey", "Ral'kala {}: killed after {} s, {} contributors", me->GetGUID().ToString(),
             duration_cast<Seconds>(GameTime::Now() - _engaged).count(), _contributors.size());
+        RewardContributors();
         EndFight();
     }
 
@@ -494,6 +489,7 @@ struct npc_ralkala : public ScriptedAI
     void UpdateAI(uint32 diff) override
     {
         _events.Update(diff);
+        UpdateLava(diff);
 
         if (!me->IsEngaged())
         {
@@ -531,7 +527,12 @@ struct npc_ralkala : public ScriptedAI
                 {
                     Position const spot = target->GetPosition();
                     me->CastSpell(spot, Spells::FireBarrageImpact, true);
-                    me->SummonCreature(Creatures::LavaPool, spot, TEMPSUMMON_TIMED_DESPAWN, LavaDuration);
+                    if (Creature* pool = me->SummonCreature(Creatures::LavaPool, spot, TEMPSUMMON_TIMED_DESPAWN, LavaDuration))
+                    {
+                        pool->SetReactState(REACT_PASSIVE);
+                        pool->SetUninteractible(true);
+                        pool->SetControlled(true, UNIT_STATE_ROOT);
+                    }
                 }
                 if (++_orbs < FireBarrageOrbs)
                     _events.Repeat(FireBarrageOrbInterval);
@@ -550,6 +551,65 @@ private:
     {
         SpellCastResult const result = DoCast(target, spellId);
         TC_LOG_INFO("scripts.prey", "Ral'kala {}: cast {} on {}, result {}", me->GetGUID().ToString(), spellId, target->GetName(), uint32(result));
+    }
+
+    // The loot and the kill credit go to those who burned a relic in this brazier, whoever dealt the damage.
+    void RewardContributors()
+    {
+        GuidUnorderedSet rewarded;
+        for (ObjectGuid const& guid : _contributors)
+        {
+            Player* player = ObjectAccessor::GetPlayer(*me, guid);
+            if (!player || !me->IsWithinDist(player, FightRange))
+                continue;
+
+            Loot* loot = new Loot(me->GetMap(), me->GetGUID(), LOOT_CORPSE, nullptr);
+            loot->FillLoot(me->GetLootId(), LootTemplates_Creature, player, true, false, me->GetLootMode(),
+                ItemBonusMgr::GetContextForPlayer(me->GetMap()->GetMapDifficulty(), player));
+            me->m_personalLoot[guid].reset(loot);
+            rewarded.insert(guid);
+            player->KilledMonster(me);
+            TC_LOG_INFO("scripts.prey", "Ral'kala {}: credit and loot for {}", me->GetGUID().ToString(), player->GetName());
+        }
+
+        me->SetTapList(std::move(rewarded));
+        if (!me->IsFullyLooted())
+            me->SetDynamicFlag(UNIT_DYNFLAG_LOOTABLE);
+    }
+
+    // A player burns while at least one pool is under him.
+    void UpdateLava(uint32 diff)
+    {
+        if (!me->IsEngaged())
+            return;
+
+        _lavaCheck -= Milliseconds(diff);
+        if (_lavaCheck > 0ms)
+            return;
+        _lavaCheck = LavaCheckInterval;
+
+        std::vector<Creature*> pools;
+        for (ObjectGuid const& guid : _summons)
+            if (guid.GetEntry() == Creatures::LavaPool)
+                if (Creature* pool = ObjectAccessor::GetCreature(*me, guid))
+                    pools.push_back(pool);
+
+        std::vector<Player*> players;
+        me->GetPlayerListInGrid(players, FightRange);
+        for (Player* player : players)
+        {
+            bool const burning = player->HasAura(Spells::FireBarrageLava, me->GetGUID());
+            bool const inPool = player->IsAlive()
+                && std::ranges::any_of(pools, [&](Creature const* pool) { return pool->GetExactDist2d(player) <= LavaRange; });
+            if (inPool == burning)
+                continue;
+
+            if (inPool)
+                me->CastSpell(player, Spells::FireBarrageLava, true);
+            else
+                player->RemoveAurasDueToSpell(Spells::FireBarrageLava, me->GetGUID());
+            TC_LOG_INFO("scripts.prey", "Ral'kala {}: {} {} the lava", me->GetGUID().ToString(), player->GetName(), inPool ? "enters" : "leaves");
+        }
     }
 
     void EndFight()
@@ -575,6 +635,7 @@ private:
     ObjectGuid _brazier;
     TimePoint _engaged;
     uint32 _orbs = 0;
+    Milliseconds _lavaCheck = LavaCheckInterval;
 };
 
 void npc_haunted_brazier::SummonRalkala()
@@ -615,57 +676,6 @@ struct npc_ralkala_earth_tomb : public ScriptedAI
 
 private:
     ObjectGuid _entombed;
-};
-
-// 190699 - Lava Pool, as summoned by Ral'kala's Fire Barrage
-struct npc_ralkala_lava_pool : public ScriptedAI
-{
-    using ScriptedAI::ScriptedAI;
-
-    static constexpr float PoolRange = 5.0f;
-
-    void IsSummonedBy(WorldObject* summoner) override
-    {
-        me->SetReactState(REACT_PASSIVE);
-        me->SetUninteractible(true);
-        me->SetControlled(true, UNIT_STATE_ROOT);
-        _ralkala = summoner->GetGUID();
-        _scheduler.Schedule(500ms, [this](TaskContext task)
-        {
-            Creature* ralkala = ObjectAccessor::GetCreature(*me, _ralkala);
-            if (!ralkala || !ralkala->IsAlive())
-                return;
-
-            std::vector<Player*> players;
-            me->GetPlayerListInGrid(players, 40.0f);
-            for (Player* player : players)
-            {
-                bool const inPool = player->IsAlive() && me->GetExactDist2d(player) <= PoolRange;
-                if (inPool)
-                {
-                    if (_inside.insert(player->GetGUID()).second && !player->HasAura(Spells::FireBarrageLava, _ralkala))
-                        ralkala->CastSpell(player, Spells::FireBarrageLava, true);
-                }
-                else if (_inside.erase(player->GetGUID()))
-                    player->RemoveAurasDueToSpell(Spells::FireBarrageLava, _ralkala);
-            }
-            task.Repeat();
-        });
-    }
-
-    void OnDespawn() override
-    {
-        for (ObjectGuid const& guid : _inside)
-            if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
-                player->RemoveAurasDueToSpell(Spells::FireBarrageLava, _ralkala);
-    }
-
-    void UpdateAI(uint32 diff) override { _scheduler.Update(diff); }
-
-private:
-    ObjectGuid _ralkala;
-    GuidSet _inside;
-    TaskScheduler _scheduler;
 };
 
 // 1297618 - Delayed Demise
@@ -763,7 +773,6 @@ void AddSC_coiled_isle_prey()
     RegisterCreatureAI(npc_haunted_brazier);
     RegisterCreatureAI(npc_ralkala);
     RegisterCreatureAI(npc_ralkala_earth_tomb);
-    RegisterCreatureAI(npc_ralkala_lava_pool);
 
     // GameObjects
     RegisterGameObjectAI(go_coiled_isle_ossified_rock);
