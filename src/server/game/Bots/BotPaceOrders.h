@@ -43,6 +43,10 @@ public:
     static bool Rides(Player const* bot);
     /// The yards a second \a bot runs on foot: a plan of a fight does not count on the mount it rides to it.
     static float FootSpeed(Player const* bot);
+    /// The run speed rate the speed effects on \a bot make, without its Speed rating.
+    static float EffectRate(Player const* bot);
+    /// The yards a second \a bot runs on foot with no speed effect: the base speed and its Speed rating.
+    static float SteadySpeed(Player const* bot);
     /// The seconds \a member needs for \a yards of the cleared route from point \a from to point \a to, ridden where a mount carries it.
     static float WayBackSec(BotDungeonMgr::Run& run, Player const* member, std::size_t from, std::size_t to, float yards);
 };

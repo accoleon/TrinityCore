@@ -479,7 +479,7 @@ namespace
                 walk.Gathers = Gathers(run);
                 walk.LeftYd = way.LeftYd;
                 walk.FarthestYd = way.FarthestYd;
-                walk.SpedUp = member->GetSpeedRate(MOVE_RUN) >= BotPaceRules::SPED_UP_RATE;
+                walk.SpedUp = BotPaceOrders::EffectRate(member) >= BotPaceRules::SPED_UP_RATE;
                 walk.TankBeside = true;
                 walk.Others = walk.Beside = uint32(members.size()) - 1;
                 walk.FightMs = uint32(way.LeftYd / PACE_YD_S * 1000.0f);
@@ -592,7 +592,7 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             walk.Tank = member == tank;
             walk.Gathers = walk.Tank && gathers;
             walk.LeftYd = walk.Gathers ? outYd : tankLeft + (walk.Tank ? 0.0f : member->GetExactDist2d(tank));
-            walk.SpedUp = walk.Tank && member->GetSpeedRate(MOVE_RUN) >= BotPaceRules::SPED_UP_RATE;
+            walk.SpedUp = walk.Tank && BotPaceOrders::EffectRate(member) >= BotPaceRules::SPED_UP_RATE;
             walk.FarthestYd = farthest;
             walk.TankBeside = member->GetExactDist2d(tank) <= GROUP_SPEED_YD;
             walk.Others = uint32(members.size()) - 1;
@@ -632,6 +632,17 @@ bool BotPaceOrders::Rides(Player const* bot)
 float BotPaceOrders::FootSpeed(Player const* bot)
 {
     return Mounted(bot) ? baseMoveSpeed[MOVE_RUN] : bot->GetSpeed(MOVE_RUN);
+}
+
+float BotPaceOrders::EffectRate(Player const* bot)
+{
+    float const rate = bot->GetSpeedRate(MOVE_RUN);
+    return bot->IsMounted() ? rate : rate - bot->GetRatingBonusValue(CR_SPEED) / 100.0f;
+}
+
+float BotPaceOrders::SteadySpeed(Player const* bot)
+{
+    return playerBaseMoveSpeed[MOVE_RUN] * (1.0f + bot->GetRatingBonusValue(CR_SPEED) / 100.0f);
 }
 
 float BotPaceOrders::WayBackSec(Run& run, Player const* member, std::size_t from, std::size_t to, float yards)

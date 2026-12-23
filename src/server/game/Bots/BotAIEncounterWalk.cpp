@@ -25,6 +25,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullChainRules.h"
+#include "BotPaceOrders.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
 #include "BotWayOrders.h"
@@ -696,7 +697,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         // A speed spell on a bot already well sped up (another speed spell; not a form's own speed, Cat Form's 30%) is spent
         // for nothing.
-        if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && me->GetSpeedRate(MOVE_RUN) >= 1.5f)
+        if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && BotPaceOrders::EffectRate(me) >= 1.5f)
         {
             NoteWalkSkip(i, "sped_up", yd);
             continue;
@@ -949,7 +950,7 @@ namespace
         Group* const group = tank->GetGroup();
         if (!group)
             return;
-        if (!regroup && (tank->IsInCombat() || tank->GetExactDist2d(x, y) < GATHER_SPEED_MIN_WALK_YD || tank->GetSpeedRate(MOVE_RUN) >= 1.5f))
+        if (!regroup && (tank->IsInCombat() || tank->GetExactDist2d(x, y) < GATHER_SPEED_MIN_WALK_YD || BotPaceOrders::EffectRate(tank) >= 1.5f))
             return;
         for (GroupReference const& reference : group->GetMembers())
         {
@@ -970,7 +971,7 @@ namespace
                 }
                 // The long walk out, once no other speed effect carries the tank.
                 if (member && member->GetClass() == CLASS_SHAMAN && tank->GetExactDist2d(x, y) >= BotPaceRules::GATHER_OUT_YD
-                    && tank->GetSpeedRate(MOVE_RUN) < BotPaceRules::SPED_UP_RATE
+                    && BotPaceOrders::EffectRate(tank) < BotPaceRules::SPED_UP_RATE
                     && tank->GetExactDist2d(member) <= WIND_RUSH_TOTEM_RANGE_YD && PartySpeedCaster(tank, member, WIND_RUSH_TOTEM)
                     && PutWindRush(tank, member, tank->GetAbsoluteAngle(x, y), "begin"))
                     return;

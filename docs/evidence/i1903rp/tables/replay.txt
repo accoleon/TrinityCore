@@ -1,0 +1,6 @@
+draws by tool {'Grip': 71, 'Command': 32}
+{'Grip': [(('Curious Yearling', 241809), 30), (('Thornclaw Gatherer', 241813), 13), (('Earthwhisper Tender', 241814), 10), (('Frostfang', 241874), 8), (('Stormbound Mystic', 245139), 4), (('Frigid Mauler', 241872), 3), (('Glacial Revenant', 241876), 2), (('Ruthless Totemcaller', 245143), 1)], 'Command': [(('Thornclaw Gatherer', 241813), 16), (('Frostfang', 241874), 7), (('Curious Yearling', 241809), 5), (('Frigid Mauler', 241872), 1), (('Grizzled Warbringer', 245146), 1), (('Territorial Matriarch', 241808), 1), (('Earthwhisper Tender', 241814), 1)]}
+{('Grip', 'creature loose within 8 s'): 52, ('Grip', 'none loose'): 19, ('Command', 'creature loose within 8 s'): 22, ('Command', 'none loose'): 10}
+draw s now 14.75 mean 15.86 with the rating 14.08 mean 14.89 gives 0.98 s a gather
+Death and Decay 3 s before the stand: {('away', 'cast in the first 5 s'): 7, ('away', 'cast ahead'): 3, ('ready', 'neither'): 4, ('ready', 'cast in the first 5 s'): 22, ('ready', 'cast ahead'): 4, ('away', 'neither'): 2}
+Vampiric Blood 3 s before the stand: {('ready', 'cast in the first 5 s'): 10, ('ready', 'neither'): 15, ('away', 'neither'): 12, ('away', 'cast in the first 5 s'): 1, ('ready', 'cast ahead'): 3, ('away', 'cast ahead'): 1}

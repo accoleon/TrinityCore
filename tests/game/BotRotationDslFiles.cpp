@@ -239,6 +239,39 @@ TEST_CASE("The party healer's Nature's Swiftness opens the heals for an endanger
     CHECK(order == std::vector<std::string>{ "378081", "5394", "61295", "73685", "1064", "8004" });
 }
 
+TEST_CASE("Blood strikes every pack of a gather walk before Bone Shield and keeps its Runes for the next", "[BotRotationDsl]")
+{
+    fs::path const root(BOT_ROTATIONS_DIR);
+    std::istringstream rows(RotationText(root, root / "native" / "250_blood.dsl", nullptr));
+    std::vector<std::string> opens;
+    bool vampiricBlood = false;
+    for (std::string row; std::getline(rows, row);)
+    {
+        if (row.rfind("when ", 0) != 0)
+            continue;
+        std::string const action = row.substr(row.rfind("-> ") + 3);
+        INFO(row);
+        if (row.find("enemy_cluster_count(") != std::string::npos && row.find(", 1) >= ") != std::string::npos)
+        {
+            CHECK(row.find("pull_gather == 1") != std::string::npos);
+            opens.push_back(action.substr(0, action.find(' ', action.find(' ') + 1)));
+        }
+        if (action.rfind("cast 195182", 0) == 0 && row.find("aura_stacks(195181) < 7") != std::string::npos)
+            CHECK(opens.size() == 3);
+        // Heart Strike of the builder and filler rows: on the walk only with a full set of Runes coming back.
+        if (action == "cast 206930 victim" && row.find("has_aura(") == std::string::npos)
+            CHECK((row.find("pull_gather != 1 or power(5) >= 4") != std::string::npos || row.find("victim and pull_gather != 1 and") != std::string::npos));
+        if (action.rfind("cast 55233", 0) == 0 && row.find("stand_in_ms >= 0 and stand_in_ms <= 3000") != std::string::npos)
+        {
+            // The hold for a boss's deadly hit stands above it.
+            CHECK(row.find("tank_hit_ms(50) >= 25000") != std::string::npos);
+            vampiricBlood = true;
+        }
+    }
+    CHECK(opens == std::vector<std::string>{ "cast_at 43265", "cast 50842", "cast 195292" });
+    CHECK(vampiricBlood);
+}
+
 namespace
 {
     // Counts enemies by the unit asked about. The units are addresses only, never read.

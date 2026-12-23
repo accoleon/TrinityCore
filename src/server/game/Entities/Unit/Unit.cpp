@@ -9344,6 +9344,9 @@ void Unit::UpdateSpeed(UnitMoveType mtype)
                                            GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_SPEED_NO_CONTROL));
                 stack_bonus     = GetTotalAuraModifier(SPELL_AURA_MOD_SPEED_ALWAYS);
                 non_stack_bonus = GetMaxPositiveAuraModifier(SPELL_AURA_MOD_SPEED_NOT_STACK);
+                // The Speed rating adds to the strongest speed effect
+                if (Player const* player = ToPlayer())
+                    main_speed_mod += player->GetRatingBonusValue(CR_SPEED);
             }
             break;
         }

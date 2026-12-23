@@ -1065,19 +1065,124 @@ namespace
         return nullptr;
     }
 
-    /// The puller draws the leg's creature on its walk (\a stops: from where it stands then): a pull on the pack's caster, else its taunt, or
-    /// a pull while that is down.
-    bool RangedDraw(Player* tank, Run& run, Creature* target, WalkLeg& leg, uint32 now, bool stops)
+    /// The seconds \a tank still draws: its walk over the creatures of the legs left, at its speed now. 0 on the walk back.
+    float DrawLeftSec(Player* tank, Run const& run)
+    {
+        if (!run.Pull.WalkGather || run.Pull.WalkRegroup)
+            return 0.0f;
+        float x = tank->GetPositionX(), y = tank->GetPositionY(), yd = 0.0f;
+        for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
+                creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+            {
+                yd += std::hypot(creature->GetPositionX() - x, creature->GetPositionY() - y);
+                x = creature->GetPositionX();
+                y = creature->GetPositionY();
+            }
+        return yd / std::max(1.0f, BotPaceOrders::FootSpeed(tank));
+    }
+
+    /// The seconds until \a tank stands with the gather it draws.
+    float SecToStandOf(Player* tank, Run const& run)
+    {
+        return run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? BotPullApproachOrders::PullerStandSec(tank, run) : DrawLeftSec(tank, run);
+    }
+
+    /// Whether \a tank can put its ground strike \a area at \a centre now without reaching a creature that is no part of its pull.
+    bool AreaCastable(Player* tank, BotTankTools::Tag const& area, Position const& centre, float& radius)
+    {
+        if (!BotTankTools::CanCast(tank, area.Spell) || tank->GetExactDist(centre) > area.RangeYd
+            || !tank->IsWithinLOS(centre.GetPositionX(), centre.GetPositionY(), centre.GetPositionZ() + tank->GetCollisionHeight()))
+            return false;
+        bool casterCentered = false;
+        radius = BotDungeonMgr::EnemyAreaRadius(sSpellMgr->GetSpellInfo(area.Spell, tank->GetMap()->GetDifficultyID()), tank, casterCentered);
+        return radius > 0.0f && !casterCentered && sBotDungeonMgr->AreaOpenAllowed(tank, centre.GetPositionX(), centre.GetPositionY(),
+            centre.GetPositionZ(), radius, "gather_area", area.Spell, false);
+    }
+
+    /// The creature of \a leg's waiting pack round which \a tank's ground strike hits the most of it now, and \a hits, how many.
+    Creature* AreaDraw(Player* tank, Run const& run, WalkLeg const& leg, BotTankTools::Tag const& area, uint32& hits)
+    {
+        hits = 0;
+        if (!BotTankTools::CanCast(tank, area.Spell))
+            return nullptr;
+        // The last pack of a gather that is fought where it stands is the stand: the strike is due there.
+        bool const atStand = run.Chain.StandKind != BotDungeonMgr::ChainStandKind::Party && run.Pull.WalkLegIdx + 1 >= run.Pull.WalkLegs.size();
+        if (!atStand && !BotTankRules::AreaBackAtStand(BotTankTools::RecoverySec(tank, area.Spell), SecToStandOf(tank, run)))
+            return nullptr;
+        std::vector<Creature*> waiting;
+        auto const add = [&](ObjectGuid const& guid)
+        {
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive() && !creature->IsInCombat()
+                && tank->IsValidAttackTarget(creature))
+                waiting.push_back(creature);
+        };
+        add(leg.Target);
+        for (ObjectGuid const& guid : leg.Members)
+            add(guid);
+        if (waiting.size() < BotTankRules::AREA_DRAW_MIN)
+            return nullptr;
+        Creature* best = nullptr;
+        for (Creature* const centre : waiting)
+        {
+            float radius = 0.0f;
+            if (!AreaCastable(tank, area, centre->GetPosition(), radius))
+                continue;
+            uint32 const count = uint32(std::ranges::count_if(waiting, [&](Creature const* other) { return centre->GetExactDist(other) <= radius; }));
+            if (count > hits)
+            {
+                hits = count;
+                best = centre;
+            }
+        }
+        return best;
+    }
+
+    /// Whether and how a pack was drawn from the walk.
+    enum class Drew : uint8 { No, Stays, RunsIn };
+
+    /// The puller draws the leg's creature on its walk (\a stops: from where it stands then): a pull on the pack's caster, else what
+    /// `BotTankRules::DrawsWith` names. `BotTankRules::RunsIn`: whether it goes on into the pack.
+    Drew RangedDraw(Player* tank, Run& run, Creature* target, WalkLeg& leg, uint32 now, bool stops)
     {
         if (tank->IsNonMeleeSpellCast(false) || (leg.DrawFailedMs && getMSTimeDiff(leg.DrawFailedMs, now) < leg.DrawRetryMs))
-            return false;
+            return Drew::No;
         uint32 spell = 0;
+        BotTankRules::DrawWith with = BotTankRules::DrawWith::Tool;
+        bool const fromAfar = stops || EndsFar(leg, target, tank);
         if (Creature* const caster = IsEncounterBoss(target) ? nullptr : CasterToPull(tank, leg, spell))
             target = caster;
         else
-            spell = ReadyDraw(tank, target);
+        {
+            BotTankTools::Tag const area = BotTankTools::GatherArea(tank);
+            BotTankRules::DrawChoice choice;
+            Creature* centre = nullptr;
+            if (!IsEncounterBoss(target))
+            {
+                BotTankTools::Tag const strike = BotTankTools::GatherTag(tank);
+                uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(tank, BotRotationDsl::DerivedSpell::Taunt);
+                SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, tank->GetMap()->GetDifficultyID()) : nullptr;
+                choice.HasStrike = strike.Spell && BotTankRules::ReachesLikeTaunt(strike.RangeYd, info ? info->GetMaxRange(false, tank) : 0.0f);
+                choice.StrikeReady = choice.HasStrike && BotTankTools::CanCast(tank, strike.Spell)
+                    && tank->IsWithinDistInMap(target, std::max(0.0f, strike.RangeYd - DRAW_SLACK_YD)) && tank->IsWithinLOSInMap(target);
+                choice.FromAfar = fromAfar;
+                centre = area.Spell ? AreaDraw(tank, run, leg, area, choice.InArea) : nullptr;
+                spell = strike.Spell;
+            }
+            with = BotTankRules::DrawsWith(choice);
+            if (with == BotTankRules::DrawWith::None)
+                return Drew::No;
+            if (with == BotTankRules::DrawWith::Area)
+            {
+                target = centre;
+                spell = area.Spell;
+            }
+            else if (with == BotTankRules::DrawWith::Tool)
+                spell = ReadyDraw(tank, target);
+        }
         if (!spell)
-            return false;
+            return Drew::No;
+        bool const strikes = with != BotTankRules::DrawWith::Tool;
         float const yd = tank->GetExactDist(target);
         if (stops && tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_draw"))
         {
@@ -1087,17 +1192,47 @@ namespace
         if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(tank);
         BotAI::FaceForAction(tank, target);
-        SpellCastResult const result = tank->CastSpell(target, spell, CastSpellExtraArgs());
+        SpellCastResult const result = with == BotTankRules::DrawWith::Area ? tank->CastSpell(target->GetPosition(), spell, CastSpellExtraArgs())
+            : tank->CastSpell(target, spell, CastSpellExtraArgs());
         bool const cast = result == SPELL_CAST_OK;
-        leg.DrawFailedMs = cast ? 0 : (now ? now : 1);
-        leg.DrawRetryMs = CastRetryMs(result);
+        // A strike lands after its flight or with the ground's first tick: the next draw of the leg waits for it.
+        constexpr uint32 STRIKE_LANDS_MS = 1500;
+        leg.DrawFailedMs = cast && !strikes ? 0 : (now ? now : 1);
+        leg.DrawRetryMs = cast ? STRIKE_LANDS_MS : CastRetryMs(result);
         if (cast && tank->GetVictim() != target)
             tank->Attack(target, true);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", cast ? "draw" : "draw_failed").UInt("cast_result", uint32(result)).UInt("chain", run.Chain.ChainId)
             .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
-            .UInt("leg", run.Pull.WalkLegIdx).UInt("spell", spell).Bool("moving", tank->isMoving()).Real("distance", yd).Real("wait_yd", tank->GetExactDist2d(GatherWait(run)))
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("spell", spell).Str("with", !strikes ? "tool" : with == BotTankRules::DrawWith::Area ? "area" : "strike")
+            .Bool("moving", tank->isMoving()).Real("distance", yd).Real("wait_yd", tank->GetExactDist2d(GatherWait(run)))
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
-        return cast;
+        return !cast ? Drew::No : BotTankRules::RunsIn(with, fromAfar) ? Drew::RunsIn : Drew::Stays;
+    }
+
+    /// On the walk back to a `Party` stand the puller puts its ground strike on the stand just before it is there: the pack behind it is struck as it closes.
+    void StandArea(Player* tank, Run& run, uint32 now)
+    {
+        if (run.Chain.StandKind != BotDungeonMgr::ChainStandKind::Party || !run.Pull.WalkRegroup || run.Pull.WalkCollapseMs
+            || tank->IsNonMeleeSpellCast(false) || (run.Chain.AreaFailedMs && getMSTimeDiff(run.Chain.AreaFailedMs, now) < run.Chain.AreaRetryMs))
+            return;
+        float const standSec = tank->GetExactDist2d(run.Chain.StandPos) / std::max(1.0f, BotPaceOrders::FootSpeed(tank));
+        uint32 const following = uint32(std::ranges::count_if(tank->getAttackers(), [&](Unit const* unit)
+        {
+            return unit->IsAlive() && unit->IsCreature() && unit->GetVictim() == tank;
+        }));
+        if (!BotTankRules::AreaAheadOfStand(standSec, following))
+            return;
+        BotTankTools::Tag const area = BotTankTools::GatherArea(tank);
+        float radius = 0.0f;
+        if (!area.Spell || !AreaCastable(tank, area, run.Chain.StandPos, radius))
+            return;
+        SpellCastResult const result = tank->CastSpell(run.Chain.StandPos, area.Spell, CastSpellExtraArgs());
+        run.Chain.AreaFailedMs = result == SPELL_CAST_OK ? 0 : (now ? now : 1);
+        run.Chain.AreaRetryMs = CastRetryMs(result);
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "stand_area" : "stand_area_failed")
+            .UInt("chain", run.Chain.ChainId).UInt("spell", area.Spell).UInt("cast_result", uint32(result)).UInt("following", following)
+            .Real("stand_s", standSec).Real("tank_hp_pct", tank->GetHealthPct())
+            .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
     }
 }
 
@@ -3194,8 +3329,8 @@ float BotPullApproachOrders::PullerStandSec(Player* tank, Run const& run)
             left.emplace_back(creature->GetPositionX(), creature->GetPositionY());
     BotPullApproach::Point const from = { tank->GetPositionX(), tank->GetPositionY() };
     BotPullApproach::Point const stand = { run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() };
-    return BotPullApproach::StandSec(BotPullApproach::DrawSec(from, left, stand, playerBaseMoveSpeed[MOVE_RUN]),
-        BotPullApproach::DrawSec(from, {}, stand, playerBaseMoveSpeed[MOVE_RUN]));
+    return BotPullApproach::StandSec(BotPullApproach::DrawSec(from, left, stand, BotPaceOrders::SteadySpeed(tank)),
+        BotPullApproach::DrawSec(from, {}, stand, BotPaceOrders::SteadySpeed(tank)));
 }
 
 /// A `Party` stand's members while the tank draws: the wait point walks up the tank's trail to its point nearest the stand
@@ -3429,6 +3564,14 @@ uint32 BotPullApproachOrders::StandWalkMs(Player* bot)
         return 0;
     float const speed = std::max(1.0f, BotPaceOrders::FootSpeed(bot));
     return uint32(bot->GetExactDist2d(r.Chain.StandPos) / speed * 1000.0f);
+}
+
+int32 BotPullApproachOrders::StandInMs(Player* bot)
+{
+    if (sBotDungeonMgr->PullGatherPhase(bot) != 1)
+        return -1;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    return entry && entry->Pull.WalkRegroup && entry->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? int32(StandWalkMs(bot)) : -1;
 }
 
 namespace
@@ -4937,23 +5080,6 @@ namespace
 
 namespace
 {
-    /// The seconds \a tank still draws: its walk over the creatures of the legs left, at its speed now. 0 on the walk back.
-    float DrawLeftSec(Player* tank, Run const& run)
-    {
-        if (!run.Pull.WalkGather || run.Pull.WalkRegroup)
-            return 0.0f;
-        float x = tank->GetPositionX(), y = tank->GetPositionY(), yd = 0.0f;
-        for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
-            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
-                creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
-            {
-                yd += std::hypot(creature->GetPositionX() - x, creature->GetPositionY() - y);
-                x = creature->GetPositionX();
-                y = creature->GetPositionY();
-            }
-        return yd / std::max(1.0f, BotPaceOrders::FootSpeed(tank));
-    }
-
     /// The leg the puller walks is the draw's last before it brings the pack to a `Party` stand: no later leg has a creature
     /// left to draw (the legs of a drawn pack's stragglers stay in the plan after they joined).
     bool LastLeg(Player* tank, Run const& run)
@@ -5104,22 +5230,28 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         if (!movementOverridden && !target->IsInCombat() && !tank->IsWithinDistInMap(target, LATER_DRAW_SKIP_YD))
             for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size(); ++i)
                 if (Creature* const later = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
-                    later && later->IsAlive() && !later->IsInCombat() && !run.Pull.WalkLegs[i].StandOwn && !LegJails(tank, run.Pull.WalkLegs[i]) && tank->IsWithinDistInMap(later, LATER_DRAW_YD)
-                    && RangedDraw(tank, run, later, run.Pull.WalkLegs[i], now, false))
+                    later && later->IsAlive() && !later->IsInCombat() && !run.Pull.WalkLegs[i].StandOwn && !LegJails(tank, run.Pull.WalkLegs[i])
+                    && tank->IsWithinDistInMap(later, LATER_DRAW_YD))
                 {
-                    run.Pull.WalkLegs[i].Drawn = true;
+                    Drew const drew = RangedDraw(tank, run, later, run.Pull.WalkLegs[i], now, false);
+                    if (drew == Drew::No)
+                        continue;
+                    run.Pull.WalkLegs[i].Drawn = drew == Drew::Stays;
                     return finish(true);
                 }
         // The leg's creature is drawn from range when the puller sees it within its taunt's reach (on the way or at the
         // leg's end); the leg ends when it joins the fight. The puller walks on meanwhile, but not away from a `Party` stand after the last.
-        if (!movementOverridden && !target->IsInCombat() && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
-            && RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now, LastLeg(tank, run)))
+        if (Drew const drew = !movementOverridden && !target->IsInCombat() && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+            ? RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now, LastLeg(tank, run)) : Drew::No; drew != Drew::No)
         {
-            if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
+            // After a strike it runs on into the pack, whose other creatures its area strikes meet there.
+            if (drew == Drew::Stays)
+            {
                 run.Pull.WalkLegs[run.Pull.WalkLegIdx].Drawn = true;
-            if (!order->Walk.ArrivedMs)
-                order->Walk.ArrivedMs = now ? now : 1;
-            order->Walk.Next = uint32(order->Walk.Waypoints.size());
+                if (!order->Walk.ArrivedMs)
+                    order->Walk.ArrivedMs = now ? now : 1;
+                order->Walk.Next = uint32(order->Walk.Waypoints.size());
+            }
             if (order->State != OrderState::Fired)
             {
                 board.SetState(*order, OrderState::Fired, Reason::None, now);
@@ -5146,6 +5278,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         if (movementOverridden)
             return finish(true);
         BotPullApproach::WalkPoint const& p = order->Walk.Waypoints[order->Walk.Next];
+        StandArea(tank, run, now);
         // A gather's walk spends the puller's speed and dash abilities and drops its ring on the creatures closing on it:
         // it keeps ahead of the creatures it drew. The walk back to the stand does not: the pack closes there.
         if (run.Pull.WalkGather && !run.Pull.WalkRegroup && GatherRing(tank, run, p.X, p.Y))
@@ -5215,7 +5348,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
 
     // The leg that opens the pull: the puller opens on the head as the commit would have.
     // A boss is brought to the party's fight as a gather brings a pack: drawn from range or walked into until it fights.
-    if (bringsBoss && !movementOverridden && !target->IsInCombat() && RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now, true))
+    if (bringsBoss && !movementOverridden && !target->IsInCombat() && RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now, true) != Drew::No)
         return finish(true);
     if (order->Walk.Open && !bringsBoss)
     {

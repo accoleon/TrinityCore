@@ -1,0 +1,9 @@
+== logs: 72 gathers, draw 12.2 s, creatures 11, yards 99, mean speed 8.49, median 9.9, moving median 10.3
+   share of time {'stop <2': 10, '2-5': 12, '5-7.5': 10, '7.5-10': 19, '10-13': 45, '13-40': 5, 'jump': 0} Deaths Advance up 64 % casts per gather 1.11
+   speed when moving, DA up 10.7 not up 7.6
+== ours +20: 27 gathers, draw 14.4 s, creatures 10, yards 90, mean speed 6.21, median 6.9, moving median 7.1
+   share of time {'stop <2': 17, '2-5': 14, '5-7.5': 30, '7.5-10': 32, '10-13': 8, '13-40': 0, 'jump': 0} Deaths Advance up 54 % casts per gather 0.89
+   speed when moving, DA up 9.1 not up 6.6
+== ours +24: 15 gathers, draw 15.8 s, creatures 9, yards 98, mean speed 6.58, median 6.9, moving median 7.4
+   share of time {'stop <2': 13, '2-5': 13, '5-7.5': 31, '7.5-10': 33, '10-13': 10, '13-40': 0, 'jump': 0} Deaths Advance up 59 % casts per gather 1.13
+   speed when moving, DA up 9.2 not up 6.5

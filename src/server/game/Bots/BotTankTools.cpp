@@ -119,28 +119,54 @@ namespace
     };
 }
 
+namespace
+{
+    /// The first ability of \a kind the tank knows among its rotation's rules for a gather walk, and its range.
+    BotTankTools::Tag FirstOfGather(Player* tank, BotRotationDsl::ActionKind kind)
+    {
+        BotTankTools::Tag tag;
+        BotRotationDsl::Program const* const program = tank
+            ? sBotRotationMgr->ResolveRotationProgram(tank, uint32(tank->GetPrimarySpecialization())) : nullptr;
+        if (!program)
+            return tag;
+        for (BotRotationDsl::Rule const& rule : program->Rules())
+        {
+            BotRotationDsl::Action const& action = rule.Action;
+            if (action.Kind != kind || !action.SpellId
+                || (action.Target != BotRotationDsl::TargetKind::Victim && !action.TargetExpr) || !tank->HasSpell(action.SpellId)
+                || !NeedsGatherWalk(rule.Guard))
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
+            if (!info)
+                continue;
+            tag.Spell = action.SpellId;
+            tag.RangeYd = info->GetMaxRange(false, tank);
+            break;
+        }
+        return tag;
+    }
+}
+
 BotTankTools::Tag BotTankTools::GatherTag(Player* tank)
 {
-    Tag tag;
-    BotRotationDsl::Program const* const program = tank
-        ? sBotRotationMgr->ResolveRotationProgram(tank, uint32(tank->GetPrimarySpecialization())) : nullptr;
-    if (!program)
-        return tag;
-    for (BotRotationDsl::Rule const& rule : program->Rules())
-    {
-        BotRotationDsl::Action const& action = rule.Action;
-        if (action.Kind != BotRotationDsl::ActionKind::Cast || !action.SpellId
-            || (action.Target != BotRotationDsl::TargetKind::Victim && !action.TargetExpr) || !tank->HasSpell(action.SpellId)
-            || !NeedsGatherWalk(rule.Guard))
-            continue;
-        SpellInfo const* const info = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
-        if (!info)
-            continue;
-        tag.Spell = action.SpellId;
-        tag.RangeYd = info->GetMaxRange(false, tank);
-        break;
-    }
-    return tag;
+    return FirstOfGather(tank, BotRotationDsl::ActionKind::Cast);
+}
+
+BotTankTools::Tag BotTankTools::GatherArea(Player* tank)
+{
+    return FirstOfGather(tank, BotRotationDsl::ActionKind::CastAt);
+}
+
+bool BotTankTools::CanCast(Player* tank, uint32 spell)
+{
+    SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
+    return info && tank->GetSpellHistory()->IsReady(info) && !tank->GetSpellHistory()->HasGlobalCooldown(info) && CanPay(tank, info);
+}
+
+float BotTankTools::RecoverySec(Player* tank, uint32 spell)
+{
+    SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
+    return info ? RecoveryMs(tank, info) / 1000.0f : 0.0f;
 }
 
 uint32 BotTankTools::ReadyPull(Player* tank, Creature const* creature, bool cooldown)

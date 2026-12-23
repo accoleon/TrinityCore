@@ -119,6 +119,9 @@ namespace BotPullChain
         /// The gather ring's last refused cast (`GatherRing`); the next try waits `RingRetryMs` after it.
         uint32 RingFailedMs = 0;
         uint32 RingRetryMs = 0;
+        /// The same for the ground strike on the stand (`StandArea`).
+        uint32 AreaFailedMs = 0;
+        uint32 AreaRetryMs = 0;
     };
 }
 

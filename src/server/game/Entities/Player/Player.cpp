@@ -5479,6 +5479,8 @@ void Player::UpdateRating(CombatRating cr)
             UpdateLeech();
             break;
         case CR_SPEED:
+            UpdateSpeed(MOVE_RUN);
+            break;
         case CR_RESILIENCE_PLAYER_DAMAGE:
         case CR_RESILIENCE_CRIT_TAKEN:
             break;

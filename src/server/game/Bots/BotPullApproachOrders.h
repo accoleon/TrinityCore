@@ -89,6 +89,8 @@ public:
     /// While \a bot draws a chained gather toward a `Party` stand (`PullGatherPhase` 1): the milliseconds its walk to the
     /// stand spot still takes at its run speed (the creatures chasing it reach it only after it stops); 0 otherwise.
     static uint32 StandWalkMs(Player* bot);
+    /// The rotation gate `stand_in_ms`: the same once \a bot's run's puller has drawn the last creature and brings the pack back, else -1.
+    static int32 StandInMs(Player* bot);
 
     /// The stand lane: over a chained gather's stand's first 60 s the tank chooses where the pack stacks and compacts it there.
     /// An immobile creature fighting the party (a kill-first summon such as Starvation Effigy, a rooted creature) is the stack

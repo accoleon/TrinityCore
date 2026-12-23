@@ -1,0 +1,3 @@
+logs 930 s Counter({('tank', 'melee'): 1013, ('member', 'spell'): 140, ('tank', 'spell'): 96, ('member', 'melee'): 6}) creatures meleeing a member 6
+ours 671 s Counter({('tank', 'melee'): 847, ('member', 'spell'): 139, ('tank', 'spell'): 60, ('member', 'melee'): 41}) creatures meleeing a member 31
+1239 Counter({'creature-rows': 797, 'loose rows': 390, 'grip charges spent 2, command down True': 255, 'grip charges spent 1, command down True': 65, 'grip charges spent 2, command down False': 29, 'grip charges spent 1, command down False': 28, 'grip charges spent 0, command down False': 8, 'grip charges spent 0, command down True': 5})

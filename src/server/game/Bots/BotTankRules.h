@@ -48,6 +48,56 @@ namespace BotTankRules
         return charges >= 2 ? 0.0f : keepSec;
     }
 
+    /// What the puller of a gather draws a waiting pack with on its walk.
+    enum class DrawWith : uint8
+    {
+        None,       // it walks on: the pack notices it, or a strike comes back on the way
+        Area,       // its ground strike on the pack
+        Strike,     // its ranged strike at one creature
+        Tool        // its taunt or its pull, which also take a loose creature off a member
+    };
+    /// The least waiting creatures the ground strike is spent on.
+    constexpr uint32 AREA_DRAW_MIN = 3;
+    struct DrawChoice
+    {
+        uint32 InArea = 0;          // waiting creatures of the pack a ready ground strike hits (0: not ready, or it is kept)
+        bool HasStrike = false;     // the class has a ranged strike for the walk that reaches as far as the taunt
+        bool StrikeReady = false;   // it is ready, paid for, in range and in sight
+        bool FromAfar = false;      // the puller goes no nearer: the way ends out of the creature's notice, or the stand is behind it
+    };
+    /// The strikes come first and the puller runs on into the pack. The taunt and the pull are left for the creatures that go for a
+    /// member, but where the puller goes no nearer or its class has no such strike.
+    constexpr DrawWith DrawsWith(DrawChoice const& choice)
+    {
+        if (choice.InArea >= AREA_DRAW_MIN)
+            return DrawWith::Area;
+        if (choice.StrikeReady)
+            return DrawWith::Strike;
+        return choice.FromAfar || !choice.HasStrike ? DrawWith::Tool : DrawWith::None;
+    }
+    /// Whether the puller runs on into the pack it drew: its area strikes meet the pack's other creatures there.
+    constexpr bool RunsIn(DrawWith with, bool fromAfar) { return !fromAfar && (with == DrawWith::Area || with == DrawWith::Strike); }
+    /// Whether a strike of \a strikeYd does what a taunt of \a tauntYd does for a draw: nearly the same reach.
+    constexpr float STRIKE_REACH_SLACK_YD = 2.0f;
+    constexpr bool ReachesLikeTaunt(float strikeYd, float tauntYd)
+    {
+        return strikeYd > 0.0f && strikeYd + STRIKE_REACH_SLACK_YD >= tauntYd;
+    }
+
+    /// Whether the ground strike may be spent on a pack of the draw: it is back within AREA_LATE_SEC of the puller's stand, \a standSec
+    /// away, after its \a recoverySec.
+    constexpr float AREA_LATE_SEC = 4.0f;
+    constexpr bool AreaBackAtStand(float recoverySec, float standSec) { return recoverySec <= standSec + AREA_LATE_SEC; }
+
+    /// Whether the ground strike is put on the stand before the puller is there: \a standSec of walk left and \a following creatures behind it.
+    constexpr float STAND_AREA_MIN_SEC = 0.5f;
+    constexpr float STAND_AREA_MAX_SEC = 3.0f;
+    constexpr uint32 STAND_AREA_MIN = 4;
+    constexpr bool AreaAheadOfStand(float standSec, uint32 following)
+    {
+        return standSec >= STAND_AREA_MIN_SEC && standSec <= STAND_AREA_MAX_SEC && following >= STAND_AREA_MIN;
+    }
+
     /// How the puller of a gather takes back a drawn creature that attacks another member: from its walk, or it turns back to it.
     enum class TakeBack : uint8 { Runs, Turns };
     /// The time one strike or taunt thrown from the walk takes to turn the creature: a global cooldown, the flight and the creature's answer.

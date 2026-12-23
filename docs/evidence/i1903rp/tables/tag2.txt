@@ -1,0 +1,11 @@
+packs met 295 in 72 gathers
+{'melee/none': (72, '24%', 'nearest creature yd p25/50/75', 5.3, 7.1, 12.5), "Death's Caress": (55, '18%', 'nearest creature yd p25/50/75', 11.8, 13.9, 17.4), 'Death Grip': (54, '18%', 'nearest creature yd p25/50/75', 3.0, 4.5, 6.5), 'Death and Decay': (49, '16%', 'nearest creature yd p25/50/75', 9.7, 14.6, 21.2), 'Blood Boil': (45, '15%', 'nearest creature yd p25/50/75', 4.7, 6.1, 7.5), 'Dark Command': (20, '6%', 'nearest creature yd p25/50/75', 7.2, 11.8, 14.8)}
+first pack {"Death's Caress": 34, 'Death Grip': 14, 'Blood Boil': 6, 'melee/none': 7, 'Death and Decay': 9, 'Dark Command': 2}
+middle {'melee/none': 54, 'Death Grip': 27, "Death's Caress": 14, 'Death and Decay': 20, 'Blood Boil': 26, 'Dark Command': 10}
+last {'Death Grip': 13, 'melee/none': 11, 'Death and Decay': 20, 'Dark Command': 8, 'Blood Boil': 13, "Death's Caress": 7}
+1-2 {"Death's Caress": 37, 'melee/none': 50, 'Blood Boil': 24, 'Death and Decay': 19, 'Death Grip': 42, 'Dark Command': 10}
+3+ {'melee/none': 22, 'Death Grip': 12, "Death's Caress": 18, 'Dark Command': 10, 'Death and Decay': 30, 'Blood Boil': 21}
+grip targets [(241808, 17), (241814, 11), (241813, 7), (241874, 7), (241872, 6), (241816, 5), (241876, 5), (245139, 3)]
+command targets [(241874, 6), (241872, 6), (245146, 5), (241813, 4), (241808, 3), (241869, 2), (241876, 1), (245855, 1)]
+grip: seconds before stand p25/50/75 2.2 6.8 12.1 command 2.3 6.6
+share of grips in last 5 s 0.46 in first 2 s 0.3 grip per gather 0.96 command 0.42

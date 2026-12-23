@@ -46,10 +46,10 @@ when in_combat and knows(48792) and self_deadly and (tank_hit_ms(50) < 0 or self
 when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and not has_aura(48792) and not has_aura(55233) and ready(55233) -> cast 55233
 # 4. Defensives: Icebound Fortitude 48792 never on top of Vampiric Blood 55233; Vampiric Blood whenever
 #    it is ready and enemies stand at the tank (Red Thirst returns it after some 30 sec; SimulationCraft and the logged +24 player, 1.7 casts a
-#    minute), on the gather walk only when hurt; Death Strike 49998 as the heal. While deaths to come within 25 s bring the enemies on it
+#    minute), on the gather walk only when hurt or in the last 3 s before the stand (`stand_in_ms`); Death Strike 49998 as the heal. While deaths to come within 25 s bring the enemies on it
 #    enrages worth two more creatures (`enrage_surge_ms(200)`), Vampiric Blood is kept for the stacks unless health is at 40 percent.
 when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) and ready(48792) -> cast 48792
-when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
+when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or (attackers >= 4 and stand_in_ms >= 0 and stand_in_ms <= 3000) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
 # Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) and Lichborne 49039 (leech) nearly on cooldown while the pack is on the tank, Death Pact 48743
 # at half health: the logged +24 player casts them 18, 18 and 7 times in 30 minutes, at 60-100, 64-100 and 32-65 percent health.
 # A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.
@@ -71,6 +71,13 @@ when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 60 an
 when in_combat and pull_gather != 1 and knows(50842) and unstruck_enemy(0, 8) and ready(50842) -> cast 50842
 when in_combat and pull_gather != 1 and knows(43265) and enemies_within(8) >= 4 and not has_aura(188290) and ready(43265) and affordable(43265) -> cast 43265
 when in_combat and pull_gather != 1 and knows(195292) and unstruck_enemy(8, 30) and ready(195292) and affordable(195292) -> cast 195292 unstruck_enemy(8, 30)
+
+# The gather walk (pull_gather 1) opens on every pack before Runes go to Bone Shield: Death and Decay on three or more creatures without a
+# strike (the logged Blood players cast it on the run at 7 to 12 yards a second, three to nine creatures first struck by it), Death's Caress
+# on one at range, Blood Boil in the pack. Dancing Rune Weapon waits for the stand, as the logged players hold it.
+when in_combat and pull_gather == 1 and knows(43265) and enemy_cluster_count(8, 30, 1) >= 3 and ready(43265) and affordable(43265) -> cast_at 43265 at enemy_cluster(8, 30, 1)
+when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10, 10, 1) >= 1 and ready(50842) -> cast 50842
+when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8, 30, 1) >= 1 and ready(195292) and affordable(195292) -> cast 195292 enemy_cluster(8, 30, 1)
 
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
@@ -110,16 +117,10 @@ when victim and knows(49998) and max_power(6) - power(6) <= 200 and ready(49998)
 # Bone Shield (SimulationCraft midnight San'layn list; the logged +24 player casts 38 of its 64 Marrowrends at 10 stacks).
 when victim and knows(195182) and aura_stacks(1310372) >= 10 and ready(195182) and affordable(195182) -> cast 195182 victim
 
-# The gather walk (pull_gather 1): Death and Decay on three or more creatures without a strike (the logged Blood players cast it on the run at
-# 7 to 12 yards a second, three to nine creatures first struck by it), Death's Caress tags the next creatures at range, Blood Boil on
-# cooldown. Dancing Rune Weapon and Vampiric Blood wait for the stand, as the logged +24 player holds them.
-when in_combat and pull_gather == 1 and knows(43265) and enemy_cluster_count(8, 30, 1) >= 3 and ready(43265) and affordable(43265) -> cast_at 43265 at enemy_cluster(8, 30, 1)
-when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8, 30, 1) >= 1 and ready(195292) and affordable(195292) -> cast 195292 enemy_cluster(8, 30, 1)
-when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10, 10, 1) >= 1 and ready(50842) -> cast 50842
 # With the victim out of reach the strikes go to the creatures that follow: the logged +24 player lands 29 Death, Heart and Vampiric Strikes and
 # Marrowrends a minute while moving faster than 4 yards a second.
 when in_combat and victim_distance > 5 and knows(49998) and max_power(6) - power(6) < 400 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
-when in_combat and victim_distance > 5 and knows(206930) and (power(5) >= 2 or has_aura(433899)) and enemy_cluster_count(5, 7) >= 1 and ready(206930) and affordable(206930) -> cast 206930 enemy_cluster(5, 7)
+when in_combat and victim_distance > 5 and knows(206930) and ((power(5) >= 2 and pull_gather != 1) or power(5) >= 4 or has_aura(433899)) and enemy_cluster_count(5, 7) >= 1 and ready(206930) and affordable(206930) -> cast 206930 enemy_cluster(5, 7)
 # On creatures it has struck already the last charge of Blood Boil waits for the next pack, unless several follow: a pack that runs in while
 # both charges come back strikes the healer first.
 when in_combat and pull_gather == 1 and knows(50842) and (enemies_within(10) >= 3 or (enemies_within(10) >= 1 and charges(50842) >= 2)) and ready(50842) -> cast 50842
@@ -144,14 +145,15 @@ when victim and knows(206930) and has_aura(433899) and ready(206930) and afforda
 #     has under 8 sec left (each Death Strike has a chance at a Vampiric Strike, which renews it).
 when victim and knows(49998) and (max_power(6) - power(6) < 400 or (has_aura(433925) and self_aura_remaining(433925) < 8000)) and ready(49998) and affordable(49998) -> cast 49998 victim
 
-# 11. Core builder: Heart Strike 206930 at 2+ ready Runes, Rune Strike 316239 before it is bought.
-when victim and knows(206930) and power(5) >= 2 and ready(206930) and affordable(206930) -> cast 206930 victim
+# 11. Core builder: Heart Strike 206930 at 2+ ready Runes (on the gather walk at 4+, when fewer than three come back: the rest are for
+#     the next pack's Death and Decay and Death's Caress and for the stand), Rune Strike 316239 before it is bought.
+when victim and knows(206930) and power(5) >= 2 and (pull_gather != 1 or power(5) >= 4) and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(316239) and not knows(206930) and ready(316239) and affordable(316239) -> cast 316239 victim
 
-# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike.
+# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike (on the gather walk only when hurt).
 when in_combat and pull_gather != 1 and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
-when victim and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
-when victim and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and pull_gather != 1 and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
+when victim and (pull_gather != 1 or self_hp_pct <= 90) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

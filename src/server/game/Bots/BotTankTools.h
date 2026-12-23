@@ -36,6 +36,12 @@ namespace BotTankTools
         float RangeYd = 0.0f;
     };
     Tag GatherTag(Player* tank);
+    /// The ground strike its rotation puts at enemies on a gather walk (`cast_at` with `pull_gather == 1`), the first one it knows.
+    Tag GatherArea(Player* tank);
+    /// Whether \a tank can cast \a spell now: ready, no global cooldown, paid for.
+    bool CanCast(Player* tank, uint32 spell);
+    /// The seconds after a cast of \a spell until \a tank has it back.
+    float RecoverySec(Player* tank, uint32 spell);
 
     /// The class ability of \a bot that taunts: the one that carries `SPELL_EFFECT_ATTACK_ME` itself, else the one whose only effect is
     /// a script's dummy on a target and whose name a taunting spell shares (the script casts that spell). 0 when it knows none.

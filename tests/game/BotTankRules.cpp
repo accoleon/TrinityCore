@@ -154,3 +154,47 @@ TEST_CASE("Gather walk: the puller turns back to a loose creature its casts do n
     // A tank with no taunt.
     REQUIRE(TakesBack({ 5.0f, 0.0f, true, false, 0 }) == TakeBack::Turns);
 }
+
+TEST_CASE("Gather: the ground strike opens on three waiting creatures, the ranged strike on fewer", "[bottankrules]")
+{
+    REQUIRE(DrawsWith({ .InArea = 3, .HasStrike = true, .StrikeReady = true }) == DrawWith::Area);
+    REQUIRE(DrawsWith({ .InArea = 2, .HasStrike = true, .StrikeReady = true }) == DrawWith::Strike);
+    REQUIRE(DrawsWith({ .InArea = 0, .HasStrike = true, .StrikeReady = true, .FromAfar = true }) == DrawWith::Strike);
+    REQUIRE(DrawsWith({ .InArea = 5 }) == DrawWith::Area);
+}
+
+TEST_CASE("Gather: the taunt and the pull are kept for loose creatures while the class has a ranged strike", "[bottankrules]")
+{
+    // The strike is out of range or cools down: the puller runs into the pack.
+    REQUIRE(DrawsWith({ .HasStrike = true }) == DrawWith::None);
+    // The way ends outside the creature's notice, or the stand is behind the puller.
+    REQUIRE(DrawsWith({ .HasStrike = true, .FromAfar = true }) == DrawWith::Tool);
+    // A tank with a short tag or none draws with its taunt.
+    REQUIRE(DrawsWith({}) == DrawWith::Tool);
+    REQUIRE(ReachesLikeTaunt(30.0f, 30.0f));
+    REQUIRE_FALSE(ReachesLikeTaunt(15.0f, 30.0f));
+    REQUIRE_FALSE(ReachesLikeTaunt(0.0f, 0.0f));
+}
+
+TEST_CASE("Gather: the puller runs into the pack it struck, not where a step nearer wakes others", "[bottankrules]")
+{
+    REQUIRE(RunsIn(DrawWith::Strike, false));
+    REQUIRE(RunsIn(DrawWith::Area, false));
+    REQUIRE_FALSE(RunsIn(DrawWith::Strike, true));
+    REQUIRE_FALSE(RunsIn(DrawWith::Tool, false));
+}
+
+TEST_CASE("Gather: the ground strike of the draw is back at the stand", "[bottankrules]")
+{
+    REQUIRE(AreaBackAtStand(15.0f, 14.0f));
+    REQUIRE(AreaBackAtStand(15.0f, 11.0f));
+    REQUIRE_FALSE(AreaBackAtStand(15.0f, 6.0f));
+}
+
+TEST_CASE("Gather: the ground strike is on the stand before a followed puller is", "[bottankrules]")
+{
+    REQUIRE(AreaAheadOfStand(2.0f, 8));
+    REQUIRE_FALSE(AreaAheadOfStand(5.0f, 8));   // the ground would be half gone
+    REQUIRE_FALSE(AreaAheadOfStand(0.1f, 8));   // it stands: the rotation's own rule casts it
+    REQUIRE_FALSE(AreaAheadOfStand(2.0f, 2));
+}
