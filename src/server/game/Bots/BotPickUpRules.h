@@ -27,13 +27,15 @@ namespace BotPickUpRules
     constexpr float URGENT_SEC = 1.5f;
     /// A swing that takes this share of the victim's health is answered before any other.
     constexpr float HEAVY_SHARE = 0.4f;
+    /// A blow that takes this share of the victim's health leaves it dead or a second blow from it.
+    constexpr float DEADLY_SHARE = 0.9f;
 
     struct Loose
     {
         bool OnHealer = false;
-        float VictimGapYd = 0.0f;       // to its victim, less the reach of its swing
+        float VictimGapYd = 0.0f;       // to its victim, less the reach of its blow (a swing's, or its shot's)
         float SpeedYdSec = 7.0f;
-        float SwingShare = 0.0f;        // one swing against the victim's health now, 0 for a creature that never swings
+        float SwingShare = 0.0f;        // one blow against the victim's health now, 0 for a creature that has none
         float TankYd = 0.0f;
     };
 
@@ -70,14 +72,15 @@ namespace BotPickUpRules
         bool Ordered = false;           // a stop is under way for it, or was cast at it in the last seconds
     };
 
-    /// Whether \a loose needs a stop of a member. Never a second one for a creature that has one.
+    /// Whether \a loose needs a stop of a member. Never a second one for a creature that has one. The tank's strikes answer a creature
+    /// beside it, except one whose next blow is deadly: they win its threat too late.
     inline bool NeedsStop(Loose const& loose, Answer const& answer)
     {
         if (!answer.Moves || answer.Held || answer.Ordered || SwingSec(loose) > STOP_AHEAD_SEC)
             return false;
         if (!answer.TankLives)
             return true;
-        return !answer.Taunted && loose.TankYd > TANK_STRIKES_YD;
+        return !answer.Taunted && (loose.TankYd > TANK_STRIKES_YD || loose.SwingShare >= DEADLY_SHARE);
     }
 
     /// One ability of one member against the creatures that need a stop.

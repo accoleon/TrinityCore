@@ -93,3 +93,23 @@ TEST_CASE("Pick up: a creature that swings heavily comes before a nearer one tha
     Loose const same{ .OnHealer = false, .VictimGapYd = 0.0f, .SwingShare = 0.0f, .TankYd = 7.0f };
     CHECK_FALSE(Before(same, caster));
 }
+
+TEST_CASE("Pick up: the taunt goes to the creature whose blow kills, not to the harmless one nearer the tank", "[botpickup]")
+{
+    // A Frostfang on the Elemental Shaman beside the tank, and a Territorial Matriarch about to reach the Arms Warrior.
+    Loose const frostfang{ .VictimGapYd = 0.0f, .SwingShare = 0.27f, .TankYd = 6.0f };
+    Loose const matriarch{ .VictimGapYd = 4.0f, .SwingShare = 2.7f, .TankYd = 25.0f };
+    CHECK(Before(matriarch, frostfang));
+    CHECK_FALSE(Before(frostfang, matriarch));
+    // One that shoots in place of a swing has no gap to close.
+    Loose const beasttamer{ .VictimGapYd = -10.0f, .SwingShare = 0.8f, .TankYd = 27.0f };
+    CHECK(Before(beasttamer, frostfang));
+}
+
+TEST_CASE("Loose creatures: a deadly one beside the tank is stopped too", "[botpickup]")
+{
+    using BotPickUpRules::NeedsStop;
+    CHECK(NeedsStop({ .VictimGapYd = 2.0f, .SwingShare = 1.0f, .TankYd = 5.0f }, { .TankLives = true }));
+    CHECK_FALSE(NeedsStop({ .VictimGapYd = 2.0f, .SwingShare = 1.0f, .TankYd = 5.0f }, { .TankLives = true, .Taunted = true }));
+    CHECK_FALSE(NeedsStop({ .VictimGapYd = 2.0f, .SwingShare = 0.5f, .TankYd = 5.0f }, { .TankLives = true }));
+}

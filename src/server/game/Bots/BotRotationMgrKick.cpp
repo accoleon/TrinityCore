@@ -2485,14 +2485,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             Player* const member = victim ? victim->ToPlayer() : nullptr;
             if (!member || member == tank || member->GetGroup() != group)
                 continue;
-            BotPickUpRules::Loose facts;
-            facts.OnHealer = IsPartyHealer(member);
-            facts.VictimGapYd = creature->GetExactDist2d(member) - creature->GetMeleeRange(member);
-            facts.SpeedYdSec = creature->GetSpeed(MOVE_RUN);
-            facts.SwingShare = (creature->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE) + creature->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE)) * 0.5f
-                / float(std::max<uint64>(1, member->GetHealth()));
-            facts.TankYd = tank ? tank->GetDistance(creature) : 100.0f;
-            coming.push_back({ creature, facts, member });
+            coming.push_back({ creature, LooseFactsOf(tank, creature, member), member });
         }
         if (coming.empty())
             continue;

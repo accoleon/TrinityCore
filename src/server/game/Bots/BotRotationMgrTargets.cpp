@@ -31,6 +31,8 @@
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
+#include "ChallengeModeRun.h"
+#include "SmartScriptMgr.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -118,17 +120,48 @@ namespace BotRotationDsl
     }
 }
 
+float BotRotationMgr::BlowOf(Unit* mob, Player* on, float& reachYd)
+{
+    reachYd = mob->GetMeleeRange(on);
+    Creature const* const creature = mob->ToCreature();
+    if (!creature || creature->CanMelee())
+    {
+        float landed = 0.0f;
+        if (creature && sBotHealPredict->LandedSwingDamage(creature->GetEntry(), uint8(creature->GetMap()->GetDifficultyID()),
+            sBotLfgMgr->IsPartyTank(on), ChallengeModeRun::GetDamageFactor(creature), landed))
+            return landed;
+        return UnreducedSwingDamage(mob, on);
+    }
+    // A shot repeated in place of a swing: its timer comes round within this.
+    constexpr uint32 SHOT_REPEAT_MS = 4000;
+    float blow = 0.0f;
+    for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+    {
+        if (holder.event.type != SMART_EVENT_UPDATE_IC || holder.action.type != SMART_ACTION_CAST || !holder.action.cast.spell
+            || holder.target.type != SMART_TARGET_VICTIM || !holder.event.minMaxRepeat.repeatMax || holder.event.minMaxRepeat.repeatMax > SHOT_REPEAT_MS)
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, creature->GetMap()->GetDifficultyID());
+        if (!info)
+            continue;
+        bool learned = false;
+        float const damage = UnreducedHitDamage(mob, info, on, nullptr, learned);
+        if (damage <= blow)
+            continue;
+        blow = damage;
+        reachYd = info->GetMaxRange(false, mob) + mob->GetCombatReach() + on->GetCombatReach();
+    }
+    return blow;
+}
+
 BotPickUpRules::Loose BotRotationMgr::LooseFactsOf(Player* bot, Unit* mob, Player* on) const
 {
-    Creature const* const creature = mob->ToCreature();
     BotPickUpRules::Loose facts;
     facts.OnHealer = IsPartyHealer(on);
-    facts.VictimGapYd = mob->GetExactDist2d(on) - mob->GetMeleeRange(on);
+    float reachYd = 0.0f;
+    facts.SwingShare = BlowOf(mob, on, reachYd) / float(std::max<uint64>(1, on->GetHealth()));
+    facts.VictimGapYd = mob->GetExactDist2d(on) - reachYd;
     facts.SpeedYdSec = mob->GetSpeed(MOVE_RUN);
-    facts.SwingShare = creature && !creature->CanMelee() ? 0.0f
-        : (mob->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE) + mob->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE)) * 0.5f
-            / float(std::max<uint64>(1, on->GetHealth()));
-    facts.TankYd = bot->GetDistance(mob);
+    facts.TankYd = bot ? bot->GetDistance(mob) : 100.0f;
     return facts;
 }
 

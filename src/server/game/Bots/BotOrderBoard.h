@@ -467,8 +467,9 @@ namespace BotOrder
 
     /// What a recovery order asks of its member (`BotRecoveryOrders`): a dead member waits for a battle resurrection or a
     /// resurrection, or releases (`Dead`, the call in `Call`); a released member walks the cleared route back (`RunBack`);
-    /// a living member walks to the regroup point and holds there until the party resumes (`Regroup`).
-    enum class RecoveryStep : uint8 { Dead, RunBack, Regroup };
+    /// a living member walks to the regroup point and holds there until the party resumes (`Regroup`), or along the route to a member that
+    /// fights on its way back (`Join`: X, Y, Z and `RouteGoal` follow that member).
+    enum class RecoveryStep : uint8 { Dead, RunBack, Regroup, Join };
     char const* RecoveryStepName(RecoveryStep step);
 
     /// The fields of a recovery order.

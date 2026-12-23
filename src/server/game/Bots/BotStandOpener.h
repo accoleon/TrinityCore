@@ -84,6 +84,19 @@ namespace BotStandOpener
     {
         return !engaged || (attacksTank && moving && tankYd > TANK_REACH_YD && !Struck(tankThreatPct));
     }
+
+    /// A blow that takes this share of a member's health is a heavy one.
+    inline constexpr float HEAVY_BLOW_SHARE = 0.5f;
+    /// How long the members leave a heavy hitter to the tank's first strike, from the first moment one of them would have struck it.
+    inline constexpr uint32 HEAVY_WAIT_MS = 8000;
+
+    /// Whether a member's damage stays off a creature that attacks the tank (\a attacksTank) and that the tank has not struck
+    /// (\a tankThreatPct), its area damage included: any damage turns it on the member, and its blow takes \a blowShare of that member's
+    /// health. Bounded by \a waitedMs, so a creature the tank does not come to is killed all the same.
+    inline bool LeavesToTank(bool attacksTank, float tankThreatPct, float blowShare, uint32 waitedMs)
+    {
+        return attacksTank && !Struck(tankThreatPct) && blowShare >= HEAVY_BLOW_SHARE && waitedMs < HEAVY_WAIT_MS;
+    }
 }
 
 #endif // TRINITYCORE_BOT_STAND_OPENER_H

@@ -1,0 +1,19 @@
+('mj/aa', 1048.5, 1054.149, 'Glacial Revenant', 'Arms', 1.13, False, 'other', False, False)
+('mj/ab', 400.5, 419.288, 'Spirit of Hunger', 'Elemental', 3.95, False, 'on the way back, tank too late', 164, 419.8)
+('mj/ab', 477.7, 495.842, 'Spirit of Hunger', 'Holy', 4.72, False, 'on the way back, tank there in time', 167, 420.3)
+('mj/ab', 425.8, 444.132, 'Spirit of Hunger', 'Elemental', 5.44, True, 'on the way back, tank there in time', 164, 419.8)
+('mj/ab', 451.0, 459.025, 'Spirit of Hunger', 'Arms', 2.58, True, 'on the way back, tank there in time', 163, 419.6)
+('mj/ab', 505.0, 504.955, 'Spirit of Hunger', 'Subtlety', 2.78, True, 'on the way back, tank there in time', 164, 440.0)
+('mj/ab', 503.0, 502.959, 'Spirit of Hunger', 'Holy', 1.19, True, 'on the way back, tank there in time', 167, 440.6)
+('nb/bc', 1410.5, 1410.524, 'Frostfang', 'Arms', 0.3, True, 'other', False, False)
+('no/ac', 2134.0, 2142.022, 'Ruthless Totemcaller', 'Subtlety', 2.46, True, 'on the way back, tank too late', 296, 2146.2)
+('no/ac', 2144.0, 2145.025, 'Ruthless Totemcaller', 'Elemental', 0.49, True, 'on the way back, tank there in time', 287, 2144.5)
+('no/ac', 2170.4, 2182.117, 'Ruthless Totemcaller', 'Elemental', 1.92, False, 'on the way back, tank too late', 318, 2220.6)
+('no/ac', 2199.2, 2209.403, 'Ruthless Totemcaller', 'Elemental', 3.06, False, 'on the way back, tank too late', 305, 2218.3)
+('no/ac', 2187.8, 2194.055, 'Ruthless Totemcaller', 'Subtlety', 2.25, True, 'on the way back, tank too late', 296, 2216.9)
+('no/ac', 2238.5, 2248.511, 'Ruthless Totemcaller', 'Subtlety', 1.08, True, 'on the way back, tank there in time', 296, 2216.8)
+('no/ac', 2230.5, 2236.676, 'Ruthless Totemcaller', 'Holy', 1.26, False, 'on the way back, tank there in time', 302, 2217.8)
+('no/ac', 2216.7, 2224.952, 'Ruthless Totemcaller', 'Elemental', 2.37, True, 'on the way back, tank there in time', 269, 2211.9)
+on the way back, tank there in time {'n': 14, 'sec': 4.71, 'dmg': 0.97, 'died': 7}
+on the way back, tank too late {'n': 23, 'sec': 5.75, 'dmg': 0.84, 'died': 2}
+other {'n': 16, 'sec': 2.16, 'dmg': 0.27, 'died': 1}

@@ -239,6 +239,7 @@ public:
     /// (`BotAreaReach::ConeReaches`) is not counted. \a walkYd: how far the area may move with its caster. A melee member of a party
     /// stays at its victim and by the tank while its area moves, so a creature only the walk brings into the area counts when the
     /// area round either reaches it.
+    /// A member with an area spell also leaves alone, for a time, a heavy hitter on the tank that the tank has not struck.
     bool AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log = true,
         Unit* caster = nullptr, Unit* explicitTarget = nullptr, float margin = BotAreaReach::LASTING_MARGIN_YD, float walkYd = 0.0f);
     /// Whether \a bot may attack \a target with a worn proc that strikes round whatever it strikes (`bot_spell_strike_area` rows whose
@@ -784,6 +785,8 @@ private:
             /// Per member, the last answer of `ProcOpenAllowed` and the hold it belongs to.
             struct ProcHold { ObjectGuid Target; uint32 TestMs = 0; bool Allowed = true; BotAreaReach::Hold Hold; };
             std::map<ObjectGuid, ProcHold> ProcHolds;   // bot-state: owner Run
+            /// When a member first left a heavy hitter to the tank's first strike (`BotStandOpener::LeavesToTank`).
+            std::map<ObjectGuid, uint32> LeftToTankMs;
             /// Creatures a member's or a member's pet's spell opened on outside the pack (one
             /// `Group.pull.area_hit` row each, for the run).
             std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run

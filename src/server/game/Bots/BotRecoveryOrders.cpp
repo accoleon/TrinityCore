@@ -662,8 +662,14 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         }
     }
 
-    // The living: a member back from a release runs the route back; the rest regroup once the fight is over.
+    // The living: a member back from a release runs the route back; the rest go to one that fights on its way, and regroup once the
+    // fight is over.
     rec.Holds.clear();
+    std::vector<Player*> stopped;
+    for (Player* const member : living)
+        if (rec.Released.count(member->GetGUID()) && Fights(member, run))
+            stopped.push_back(member);
+    bool const tankGoes = tank && tank->IsAlive() && (!rec.Released.count(tank->GetGUID()) || Fights(tank, run));
     if (rec.HasPoint)
     {
         for (Player* const member : living)
@@ -691,6 +697,35 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
                 rec.Holds[member->GetGUID()] = true;
                 continue;
             }
+            Player* fighter = nullptr;
+            for (Player* const other : stopped)
+                if (other != member && (!fighter || member->GetExactDist(other) < member->GetExactDist(fighter)))
+                    fighter = other;
+            BotRecoveryRules::JoinView join;
+            join.Encounter = encounter;
+            join.TankGoes = tankGoes;
+            join.RunsBack = rec.Released.count(member->GetGUID()) != 0;
+            join.Fights = Fights(member, run);
+            join.Joins = open && open->Recovery.Step == RecoveryStep::Join;
+            join.FighterYd = fighter ? member->GetExactDist(fighter) : -1.0f;
+            if (BotRecoveryRules::JoinsFight(join))
+            {
+                Order& order = Give(board, member, run, RecoveryStep::Join, now);
+                if (order.Recovery.Detail.empty())
+                {
+                    order.Recovery.RouteAt = uint32(BotRecoveryRules::NearestIndex(rec.Route, member->GetPositionX(),
+                        member->GetPositionY(), member->GetPositionZ()));
+                    order.Recovery.Detail = Trinity::StringFormat("{:.0f} yd to {}, who fights on the way back", join.FighterYd, fighter->GetName());
+                }
+                order.Recovery.X = fighter->GetPositionX();
+                order.Recovery.Y = fighter->GetPositionY();
+                order.Recovery.Z = fighter->GetPositionZ();
+                order.Recovery.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, order.Recovery.X, order.Recovery.Y, order.Recovery.Z));
+                rec.Holds[member->GetGUID()] = true;
+                continue;
+            }
+            if (join.Joins)
+                board.SetState(*open, OrderState::Landed, Reason::None, now);
             if (!partyInCombat)
             {
                 Give(board, member, run, RecoveryStep::Regroup, now);
@@ -933,9 +968,11 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
     // near-side route point, else route.size().
     std::size_t hopFrom = route.size();
     char const* why = "dungeon_regroup";
-    if (f.Step == RecoveryStep::RunBack)
+    bool const joins = f.Step == RecoveryStep::Join;
+    bool const alongRoute = f.Step == RecoveryStep::RunBack || joins;
+    if (alongRoute)
     {
-        why = "dungeon_run_back";
+        why = joins ? "dungeon_join_fight" : "dungeon_run_back";
         bool const routed = route.size() > 1 && f.RouteGoal < route.size();
         bool atGoal = !routed;
         if (routed)
@@ -970,7 +1007,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
             }
         }
         float const pointYd = bot->GetExactDist(f.X, f.Y, f.Z);
-        if (atGoal && pointYd <= REGROUP_HOLD_YD * 2.0f)
+        if (atGoal && !joins && pointYd <= REGROUP_HOLD_YD * 2.0f)
         {
             ++run.Recovery.RunBackArrived;
             RecoveryRow("arrived", bot, run).Real("seconds", getMSTimeDiff(order->IssuedMs, now) / 1000.0)
@@ -1031,7 +1068,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
             f.BestMs = 0;
             return finish(true);
         }
-        if (atGoal && stalledMs >= RUN_BACK_STUCK_MS)
+        if (atGoal && !joins && stalledMs >= RUN_BACK_STUCK_MS)
         {
             RecoveryRow("relocated", bot, run).Real("yd", pointYd).UInt("stalled_ms", stalledMs).Emit();
             bot->NearTeleportTo(f.X, f.Y, f.Z, bot->GetOrientation());
@@ -1067,7 +1104,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         holdAtHop = bot->GetExactDist(wx, wy, wz) <= REGROUP_HOLD_YD;
     }
     // A patrol on the way back: the member stands until it has gone by, or goes back along its way before one that comes to it.
-    if (f.Step == RecoveryStep::RunBack)
+    if (alongRoute)
     {
         std::vector<BotPatrolRules::Point> way{ { bot->GetPositionX(), bot->GetPositionY() } };
         bool const up = f.RouteGoal >= f.RouteAt;
@@ -1117,7 +1154,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         || (reissue && BotCrossOrders::TryApproach(bot, gx, gy, gz, "run_back")))
     {
         f.BestMs = now ? now : 1;
-        f.BestYd = f.Step == RecoveryStep::RunBack && f.RouteAt < route.size()
+        f.BestYd = alongRoute && f.RouteAt < route.size()
             ? bot->GetExactDist(route[f.RouteAt][0], route[f.RouteAt][1], route[f.RouteAt][2]) : bot->GetExactDist(gx, gy, gz);
         f.WalkTarget = 0xFFFFFFFF;
         return finish(true);

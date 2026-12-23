@@ -90,3 +90,18 @@ TEST_CASE("Stand opener: a damage dealer strikes what the puller has struck whil
     CHECK(StrikesWhileDrawn(false, false, 0.0f));
     CHECK(StrikesWhileDrawn(true, false, 0.0f));
 }
+
+TEST_CASE("Stand opener: a heavy hitter on the tank is the tank's to strike first", "[botstandopener]")
+{
+    using BotStandOpener::HEAVY_WAIT_MS;
+    using BotStandOpener::LeavesToTank;
+    // A Territorial Matriarch that ran to the tank, whose swing kills a damage dealer.
+    CHECK(LeavesToTank(true, 0.0f, 1.03f, 0));
+    CHECK(LeavesToTank(true, 0.0f, 1.03f, HEAVY_WAIT_MS - 1));
+    // The tank does not come to it: the party kills it all the same.
+    CHECK_FALSE(LeavesToTank(true, 0.0f, 1.03f, HEAVY_WAIT_MS));
+    // Struck, on a member already, or harmless.
+    CHECK_FALSE(LeavesToTank(true, 0.5f, 1.03f, 0));
+    CHECK_FALSE(LeavesToTank(false, 0.0f, 1.03f, 0));
+    CHECK_FALSE(LeavesToTank(true, 0.0f, 0.2f, 0));
+}

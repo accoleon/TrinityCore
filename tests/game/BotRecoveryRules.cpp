@@ -525,3 +525,42 @@ TEST_CASE("BotRecoveryRules: a party that is whole again in its fight goes on", 
     SECTION("one runs back from the entrance") { party[2].DistanceYd = 160.0f; CHECK_FALSE(WholeInFight(false, true, party)); }
     SECTION("the raised member is not healed yet") { party[2].HealthPct = 35.0f; CHECK_FALSE(WholeInFight(false, true, party)); }
 }
+
+TEST_CASE("BotRecoveryRules: the tank goes to a member that a pack stopped on its way back", "[bots][recovery]")
+{
+    // The tank waits 164 yd away at the regroup point, the released members fight.
+    JoinView view;
+    view.TankGoes = true;
+    view.FighterYd = 164.0f;
+    CHECK(JoinsFight(view));
+    view.Joins = true;
+    view.FighterYd = 30.0f;
+    CHECK(JoinsFight(view));
+    // The assist takes the fight over, and a few yards back out of its reach begin no new walk.
+    view.FighterYd = 25.0f;
+    CHECK_FALSE(JoinsFight(view));
+    view.Joins = false;
+    view.FighterYd = 30.0f;
+    CHECK_FALSE(JoinsFight(view));
+}
+
+TEST_CASE("BotRecoveryRules: who does not go to a fight on the way back", "[bots][recovery]")
+{
+    JoinView const goes{ .TankGoes = true, .FighterYd = 164.0f };
+    JoinView view = goes;
+    view.FighterYd = -1.0f;
+    CHECK_FALSE(JoinsFight(view));
+    // Without the tank the others would only die beside the first.
+    view = goes;
+    view.TankGoes = false;
+    CHECK_FALSE(JoinsFight(view));
+    view = goes;
+    view.Encounter = true;
+    CHECK_FALSE(JoinsFight(view));
+    view = goes;
+    view.RunsBack = true;
+    CHECK_FALSE(JoinsFight(view));
+    view = goes;
+    view.Fights = true;
+    CHECK_FALSE(JoinsFight(view));
+}

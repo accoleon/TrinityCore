@@ -79,6 +79,7 @@ namespace BotOrder
             case RecoveryStep::Dead:    return "dead";
             case RecoveryStep::RunBack: return "run_back";
             case RecoveryStep::Regroup: return "regroup";
+            case RecoveryStep::Join:    return "join";
         }
         return "unknown";
     }

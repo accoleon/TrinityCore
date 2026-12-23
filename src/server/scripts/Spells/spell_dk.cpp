@@ -1248,14 +1248,20 @@ class spell_dk_death_grip_initial : public SpellScript
     {
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DK_DEATH_GRIP_DUMMY, true);
         GetHitUnit()->CastSpell(GetCaster(), SPELL_DK_DEATH_GRIP_JUMP, true);
-        if (GetCaster()->HasAura(SPELL_DK_BLOOD))
-            GetCaster()->CastSpell(GetHitUnit(), SPELL_DK_DEATH_GRIP_TAUNT, true);
+    }
+
+    // A creature immune to the pull is taunted all the same: it takes no hit, so the taunt belongs to the cast.
+    void HandleTaunt()
+    {
+        if (Unit* target = GetExplTargetUnit(); target && GetCaster()->HasAura(SPELL_DK_BLOOD))
+            GetCaster()->CastSpell(target, SPELL_DK_DEATH_GRIP_TAUNT, true);
     }
 
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_dk_death_grip_initial::CheckCast);
         OnEffectHitTarget += SpellEffectFn(spell_dk_death_grip_initial::HandleDummy, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
+        AfterCast += SpellCastFn(spell_dk_death_grip_initial::HandleTaunt);
     }
 };
 

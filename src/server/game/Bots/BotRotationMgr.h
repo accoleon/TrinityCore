@@ -968,6 +968,9 @@ public:
         std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const;
     /// \a entry casts a keystone affix cast the party stops (`AFFIX_CASTS`).
     static bool IsAffixCaster(uint32 entry);
+    /// The damage of one blow of \a mob on \a on, before absorbs: its swing, or for a creature that never swings the shot it repeats at its
+    /// victim; \a reachYd: how far apart their centres stand when it lands. 0 for a creature with neither.
+    static float BlowOf(Unit* mob, Player* on, float& reachYd);
     /// The casts of \a creature (its SmartAI casts and creature spells) with a cast bar that heal, crowd-control or
     /// hurt as a channel (`OpenCastKickDanger` 2 or 3): the casters a melee kicker stands on (`BotTargetPlan::UnitKind::Guard`). Read once per entry.
     static std::vector<uint32> GuardCasts(Creature const* creature);
@@ -1495,7 +1498,7 @@ private:
     /// attackers first, then the other members', then the bot's own, nearest
     /// first within each group, and never one outside `range`. Null when every enemy of the fight is already held by this bot.
     Unit* ResolvePeelTarget(Player* bot, float range) const;
-    /// How urgent \a mob, whose victim is the member \a on, is for the tank \a bot.
+    /// How urgent \a mob, whose victim is the member \a on, is for the tank \a bot (null: no tank lives).
     BotPickUpRules::Loose LooseFactsOf(Player* bot, Unit* mob, Player* on) const;
 
     /// Whether someone else in the bot's party is already casting a heal at

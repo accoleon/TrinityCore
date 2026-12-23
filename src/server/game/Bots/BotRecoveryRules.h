@@ -87,6 +87,29 @@ namespace BotRecoveryRules
         return (wipe && encounter) || (ordered && !fights);
     }
 
+    /// A living member as the walk to a member that fights on its way back reads it.
+    struct JoinView
+    {
+        bool Encounter = false;         // a boss encounter is in progress: its room is shut, and who fights in it is no straggler
+        bool TankGoes = false;          // the party's tank lives and goes too, or is the one that fights
+        bool RunsBack = false;          // the member runs back itself: the route leads it there
+        bool Fights = false;
+        bool Joins = false;             // it is on that walk already
+        float FighterYd = -1.0f;        // to the nearest member that fights on its way back (negative: none)
+    };
+
+    /// The walk begins from this far off, and ends where the assist takes the fight over.
+    constexpr float JOIN_FROM_YD = 40.0f;
+    constexpr float JOIN_TO_YD = 25.0f;
+
+    /// Whether the member goes to a fight of its party on the way back from a release. One that waited at the regroup point for a member
+    /// that a pack stopped on the way would wait until that member has died to it.
+    constexpr bool JoinsFight(JoinView const& view)
+    {
+        return !view.Encounter && view.TankGoes && !view.RunsBack && !view.Fights
+            && view.FighterYd > (view.Joins ? JOIN_TO_YD : JOIN_FROM_YD);
+    }
+
     /// A creature of the wiped fight as a run-back sees it.
     struct WipedCreature
     {

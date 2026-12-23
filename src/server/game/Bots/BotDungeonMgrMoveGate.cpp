@@ -647,6 +647,34 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
         .UInt("pull_n", run.Pulls).UInt("pack", uint32(run.Pack.size())).Emit();
 }
 
+namespace
+{
+    /// `BotStandOpener::LeavesToTank` for \a bot and a creature of the fight, a boss and a creature of an encounter in progress left out:
+    /// their own rules hold the damage dealers.
+    bool LeavesToTank(BotInstanceController::Run& run, Player* bot, Creature* creature, Player const* tank)
+    {
+        if (creature->GetVictim() != tank || !creature->CanHaveThreatList() || BotDungeonDetail::IsEncounterBoss(creature))
+            return false;
+        float const threatPct = 100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1));
+        if (BotStandOpener::Struck(threatPct))
+            return false;
+        if (InstanceScript const* const script = creature->GetInstanceScript(); script && script->IsEncounterInProgress())
+            return false;
+        float reachYd = 0.0f;
+        float const share = BotRotationMgr::BlowOf(creature, bot, reachYd) / float(std::max<uint64>(bot->GetHealth(), 1));
+        if (share < BotStandOpener::HEAVY_BLOW_SHARE)
+            return false;
+        uint32 const now = getMSTime();
+        auto const [since, fresh] = run.Gates.LeftToTankMs.try_emplace(creature->GetGUID(), now);
+        bool const leaves = BotStandOpener::LeavesToTank(true, threatPct, share, getMSTimeDiff(since->second, now));
+        if (fresh && leaves)
+            BotEvent("Combat", "target", "left_to_tank").Bot(bot).Str("target", creature->GetName()).UInt("entry", creature->GetEntry())
+                .Str("target_guid", creature->GetGUID().ToString()).Real("blow_share", share).Real("tank_yd", tank->GetDistance(creature))
+                .Real("tank_threat_pct", threatPct).Emit();
+        return leaves;
+    }
+}
+
 bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log,
     Unit* caster, Unit* explicitTarget, float margin, float walkYd)
 {
@@ -687,6 +715,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         && bot->GetGUID() != run.Chain.Tagger && !sBotRotationMgr->IsPartyHealer(bot);
     // Where a melee member of a party walks while its area follows it: its victim and the tank.
     bool const staysWithPack = walkYd > 0.0f && !group->isRaidGroup() && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee;
+    // A worn proc's answer holds every attack of the member, so it leaves nothing to the tank.
+    bool const leaves = bot != tank && std::strcmp(kind, "proc_area") != 0;
     Unit const* const victim = bot->GetVictim();
     Creature* hit = nullptr;
     for (Unit* unit : found)
@@ -715,12 +745,13 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
             hit = creature;
             break;
         }
-        if ((packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group))
+        bool const fought = (packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group);
+        if (fought && (!leaves || !LeavesToTank(run, bot, creature, tank)))
             continue;
         // A keystone affix's caster is summoned into the party's fight, not a pack to pull.
-        if (BotRotationMgr::IsAffixCaster(creature->GetEntry()))
+        if (!fought && BotRotationMgr::IsAffixCaster(creature->GetEntry()))
             continue;
-        if (BotPrepOrders::OpenerWindow(*entry.Controller(), run, creature->GetGUID(), getMSTime()))
+        if (!fought && BotPrepOrders::OpenerWindow(*entry.Controller(), run, creature->GetGUID(), getMSTime()))
             continue;
         SpellInfo const* const spell = caster ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
         if (spell && !AreaSelects(caster, spell, explicitTarget, creature))
@@ -837,6 +868,13 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         return FightsParty(creature, bot->GetGroup()) && (creature->GetVictim() != tank || !creature->CanHaveThreatList()
             || BotStandOpener::Struck(100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1))));
 
+    // A member that picks among the gather's creatures takes one the tank has struck before a heavy hitter it has not.
+    bool const picks = std::strcmp(kind, "chain_assist") == 0 && std::ranges::any_of(tank->getAttackers(), [&](Unit const* other)
+    {
+        return other != creature && other->IsAlive() && other->CanHaveThreatList()
+            && BotStandOpener::Struck(100.0f * other->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(other->GetMaxHealth(), 1)));
+    });
+
     // While the tank gathers a chained pull the members wait at its stop point and fight only what already fights the
     // party near it: a member's damage on a creature farther off draws nothing new, but its pet would run there.
     if (run.Chain.ChainGathering && !run.Pack.empty())
@@ -844,14 +882,14 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         Group* const party = bot->GetGroup();
         float const reach = std::strcmp(kind, "pet") == 0 ? BOT_DUNGEON_CHAIN_PET_YD : BOT_DUNGEON_CHAIN_ASSIST_YD;
         return party && FightsParty(creature, party) && creature->GetExactDist2d(run.Chain.ChainWait) <= reach
-            && !WaitsForTank(creature, tank);
+            && !WaitsForTank(creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
     }
 
     Group* const group = bot->GetGroup();
     if (!group)
         return true;
     if (FightsParty(creature, group))
-        return !WaitsForTank(creature, tank);
+        return !WaitsForTank(creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
     // A keystone affix's caster (an Orb of Ascendance) is summoned into the party's fight, not a pack to pull.
     if (BotRotationMgr::IsAffixCaster(creature->GetEntry()))
         return true;
