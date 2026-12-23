@@ -33,6 +33,9 @@
 #include "SpellPackets.h"
 #include "StringFormat.h"
 #include "WorldSession.h"
+#include <array>
+#include <map>
+#include <tuple>
 
 using namespace Prey;
 using namespace Trinity::ChatCommands;
