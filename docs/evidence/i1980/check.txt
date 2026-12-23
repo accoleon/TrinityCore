@@ -1,0 +1,20 @@
+Item 1980 check: PASS (one staged bot, one wave, slice i1980, binary 33250b3c88c1).
+Stage: kalvin.stage (level 77 fury warrior, quest held 0/1, Zygor step 305, about 427 yd from the spawn).
+
+1. Migration 2026_12_23_43_world_i1980_roth_the_earthwound_spawn.sql: updates row RELEASED, worldserver
+   booted, no DBErrors.log line names 226300 or 99819800.
+2. Step 305 open (event 1219, t 1798027635359) to step 306 open (event 1323, t 1798027649503): 14.1 s.
+   Flight to the spawn, fight 4.3 s won (1 kill), lowest bot health 97.8%, 3 hits taken (3292 damage),
+   no death. Item 225674 credited 0/1 to 1/1, step 305 done.
+
+Rows (bots-events.sqlite, table event, guid 94: id | t | subsystem feature type | payload, trimmed):
+1219 | 1798027635359 | Guide step open | step 500 zygor_step 305 action kill quest 83336 npc 226300
+1247 | 1798027644732 | Combat target attack | entry 226300 level 80 level_for_bot 76 bot_hp 100
+1308 | 1798027649060 | Combat damage done | target_entry 226300 amount 1978 killed true
+1309 | 1798027649061 | Combat rotation fight_end | ms 4320 kills 1 result won hp_from 99.7 hp_to 97.8 entry 226300
+1311 | 1798027649253 | Items loot looted | from creature entry 226300 name "Roth the Earthwound"
+1318 | 1798027649253 | Guide step done | step 500 zygor_step 305 ms 13894
+1320 | 1798027649503 | Guide quest objective | quest 83336 objective 450887 object 225674 from 0 to 1 required 1
+1321 | 1798027649503 | Guide quest objectives_done | quest 83336
+1323 | 1798027649503 | Guide step open | step 502 zygor_step 306 action talk
+1361 | 1798027660581 | Guide quest turned_in | quest 83336 xp 4950
