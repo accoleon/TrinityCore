@@ -1,0 +1,10 @@
+# Preyone opens the Hunt Table's map. J is INTERACTTARGET.
+wth-char Preyone
+type .go xyz 8550.5 -4931.0 25.5 0 2.16
+sleep 5
+type /target Hunt Table
+expect 'eval return {n=UnitName("target")}' 'results[0].n' == 'Hunt Table'
+key j
+sleep 4
+shot table-open
+expect 'eval local f=CovenantMissionFrame or AdventureMapFrame or BFAMissionFrame return {a=C_AdventureMap.GetNumZoneChoices(),w=WorldMapFrame:IsShown(),m=C_AdventureMap.GetMapID()}' '$ok' == 1

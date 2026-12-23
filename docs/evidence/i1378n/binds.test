@@ -1,0 +1,7 @@
+# Keys: CTRL-J interact, CTRL-K/L/H/G attacks. PW reads the Prey crystal widget, BA the Prey auras on the buff bar.
+wth-char Preyone
+expect 'eval WthRoleOverlay:Hide() C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("CTRL-J","INTERACTTARGET")}' 'results[0].a' == true
+expect 'eval SetBindingSpell("CTRL-K","Judgment") SetBindingSpell("CTRL-L","Blade of Justice") SetBindingSpell("CTRL-H","Final Verdict") return {a=SetBindingSpell("CTRL-G","Wake of Ashes")}' 'results[0].a' == true
+expect 'eval function PW() local w=C_UIWidgetManager.GetPreyHuntProgressWidgetVisualizationInfo(7663) return w and {shown=w.shownState,state=w.progressState,tip=w.tooltip} end return {n=1}' 'results[0].n' == 1
+expect 'eval function BA() local t={} for i=1,40 do local a=C_UnitAuras.GetAuraDataByIndex("player",i) if not a then break end t[#t+1]={a.spellId,a.name,a.applications} end return t end return {n=1}' 'results[0].n' == 1
+type .cheat god on
