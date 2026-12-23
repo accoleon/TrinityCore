@@ -36,8 +36,7 @@ INSERT INTO `spell_target_position` (`ID`,`EffectIndex`,`OrderIndex`,`MapID`,`Po
 (1295001,0,0,0,5945,-12071.5,139.2,0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceGroup` = 265506;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
-(18,265506,1295001,0,0,9,0,96466,0,0,'',0,0,0,'','Portal to the Coiled Isle: Prey: Anguish Island taken'),
-(18,265506,1295001,0,1,8,0,96466,0,0,'',0,0,0,'','Portal to the Coiled Isle: Prey: Anguish Island rewarded');
+(18,265506,1295001,0,0,47,0,96466,74,0,'',0,0,0,'','Portal to the Coiled Isle: Prey: Anguish Island in the log, complete or rewarded');
 
 -- Spawns: the portals, the Image of Astalor, the three braziers and, as an estimate, snakes beside every second relic
 DELETE FROM `creature` WHERE `guid` BETWEEN 99840001 AND 99840100;
@@ -87,10 +86,8 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 32 AND ((`SourceGroup` = 5 AND `SourceEntry` = 265151) OR (`SourceGroup` = 8 AND `SourceEntry` IN (652482,653064,673863)));
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` IN (261372,261375,261377) AND `SourceEntry` = 274422;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
-(15,912137801,0,0,0,9,0,96503,0,0,'',0,0,0,'','Image of Astalor: accept the curse with A Ghostly Nightmare taken'),
+(15,912137801,0,0,0,47,0,96503,74,0,'',0,0,0,'','Image of Astalor: accept the curse with A Ghostly Nightmare in the log, complete or rewarded'),
 (15,912137801,0,0,0,1,0,1302988,0,0,'',1,0,0,'','Image of Astalor: accept the curse while not cursed'),
-(15,912137801,0,0,1,8,0,96503,0,0,'',0,0,0,'','Image of Astalor: accept the curse with A Ghostly Nightmare rewarded'),
-(15,912137801,0,0,1,1,0,1302988,0,0,'',1,0,0,'','Image of Astalor: accept the curse while not cursed'),
 (15,912137801,1,0,0,1,0,1302988,0,0,'',0,0,0,'','Image of Astalor: end the curse while cursed'),
 (15,912137802,0,0,0,2,0,274422,1,0,'',0,0,0,'','Haunted Brazier: 1 Ossified Relic'),
 (15,912137802,1,0,0,2,0,274422,5,0,'',0,0,0,'','Haunted Brazier: 5 Ossified Relics'),
