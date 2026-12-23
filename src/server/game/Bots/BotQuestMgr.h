@@ -1974,6 +1974,10 @@ private:
     bool WaitsForStepGround(Player* bot, State const& state, BotGuideStep const& step) const;
     /// The router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
     BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
+    /// Does the row's `|notravel` hold? The flag assumes the bot comes from the guide's points. It does not hold for a bot
+    /// that took the route's last accept at a starter's spawn away from that row's point (SendToAcceptStarterSpawn) and
+    /// still stands there: the trip back is planned and flown as any other. A trip under way keeps what it was started with.
+    static bool RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step);
     /// The nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position on
     /// the bot's map, 50 to 1000 yd away, where the navmesh cannot walk the bot) from whose landing the router reaches
     /// \a dest: the way out of an enclosed place the travel data does not know. False when none, and always while the

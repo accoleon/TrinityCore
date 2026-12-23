@@ -520,7 +520,7 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
     {
         // MoveToArriving's rule: the step's |notravel or |walk keeps TryFlyTo out of its trip.
         BotGuideStep const* const current = _state.Route && _state.Step < _state.Route->Steps.size() ? &_state.Route->Steps[_state.Step] : nullptr;
-        return current && (current->NoTravel || current->ForceWalk);
+        return current && (current->ForceWalk || BotQuestMgr::RowNoTravel(_bot, _state, *current));
     }
     void TookIslandRecovery() override { _state.IslandRecoverStep = _state.Step; }
     bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }

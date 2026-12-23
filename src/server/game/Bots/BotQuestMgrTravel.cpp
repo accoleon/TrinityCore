@@ -3599,12 +3599,13 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     // The walk-in-first leg to such a row runs under a later step and may still fly.
     BotGuideStep const* const current = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     // A flight leg already in the air (the walk watchdog's stuck recovery on such a row) is flown on, not walked under.
-    bool const noTravel = current && (current->NoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
+    bool const rowNoTravel = current && RowNoTravel(bot, state, *current);
+    bool const noTravel = current && (rowNoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
     float flyX = x, flyY = y, flyZ = z;
-    bool const farWalkRow = allowFly && current && current->ForceWalk && !current->NoTravel && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
+    bool const farWalkRow = allowFly && current && current->ForceWalk && !rowNoTravel && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
     // A talk, accept or turn-in step's NPC: a trip to the step's point may land beside the NPC (TryFlyTo).
     BotFlightInteract interactNpc;
-    if (current && !current->NoTravel && !current->ForceWalk)
+    if (current && !rowNoTravel && !current->ForceWalk)
     {
         if (current->Action == BotGuideAction::Talk || current->Action == BotGuideAction::Accept || current->Action == BotGuideAction::TurnIn)
         {
@@ -3832,7 +3833,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     state.QuestWalkEvWatch = 0;
     TravelHost host(*this, bot, state);
     sBotTravelMgr->StartStallTrip(bot, state.Trip, host, dest, gstep ? gstep->LocUiMap : 0u, gstep ? gstep->TravelCfg : std::string(),
-        gstep && gstep->NoTravel, r);
+        gstep && RowNoTravel(bot, state, *gstep), r);
     return true;
 }
 
@@ -4912,7 +4913,33 @@ BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLoc
 {
     BotGuideStep const* gstep = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     return sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
-        gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, gstep && gstep->NoTravel);
+        gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, gstep && RowNoTravel(bot, state, *gstep));
+}
+
+bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step)
+{
+    if (!step.NoTravel)
+        return false;
+    if (state.Trip.Mode)
+        return state.Trip.NoTravel;
+    if (!state.Route || !step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId()
+        || bot->GetExactDist2d(step.WorldX, step.WorldY) <= BOT_NPC_SEARCH_RANGE)
+        return true;
+    for (uint32 i = std::min<uint32>(state.Step, uint32(state.Route->Steps.size())); i > 0; --i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i - 1];
+        if (row.Action != BotGuideAction::Accept || !row.QuestId || bot->GetQuestStatus(row.QuestId) == QUEST_STATUS_NONE)
+            continue;
+        if (!row.HasCoordinate() || !row.HasMapId || row.MapId != bot->GetMapId()
+            || bot->GetExactDist2d(row.WorldX, row.WorldY) <= BOT_NPC_SEARCH_RANGE)
+            return true;
+        for (uint32 entry : sBotGuideMgr->GetQuestStarters(row.QuestId))
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+                if (spawn.Map == bot->GetMapId() && bot->GetExactDist2d(spawn.X, spawn.Y) <= BOT_NPC_SEARCH_RANGE)
+                    return false;
+        return true;
+    }
+    return true;
 }
 
 bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const
@@ -6151,7 +6178,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         }
     }
     TravelHost host(*this, bot, state);
-    sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
+    sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, RowNoTravel(bot, state, step), r, /*forRoute*/ false);
 }
 
 float BotQuestMgr::GoalDirectSeconds(Player const* bot, Position const& from, Position const& to)
