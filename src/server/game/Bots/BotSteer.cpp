@@ -3883,7 +3883,10 @@ float BotSteer::NextSurfaceDown(Map* map, PhaseShift const& phaseShift, float x,
     constexpr float SEARCH_YD = 500.0f;
     constexpr uint32 MAX_LAYERS = 8;
     float h = map->GetHeight(phaseShift, x, y, from, true, SEARCH_YD);
-    if (!(h > INVALID_HEIGHT) || from - h <= SEARCH_YD)
+    // A hole in the terrain (a cave's mouth): a model floor past the search depth is the only ground there is.
+    if (!(h > INVALID_HEIGHT))
+        return map->GetHeight(phaseShift, x, y, from, true, 2.0f * MAX_HEIGHT);
+    if (from - h <= SEARCH_YD)
         return h;
     // Only the terrain answers from past the search depth. Up through what lies on it to the surface with standing room.
     for (uint32 i = 0; i < MAX_LAYERS && !HasHeadroom(map, phaseShift, x, y, h); ++i)

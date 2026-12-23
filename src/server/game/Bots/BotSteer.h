@@ -162,7 +162,8 @@ namespace BotSteer
     /// The next surface down from \a from, for a top-down listing of the floors at (x, y): the first within 500 yd, else
     /// the terrain, or the floor laid on it when the terrain has no standing room. Map::GetHeight answers the terrain at
     /// any depth but a model surface only within its search, so over a deeper gap (a cavern's sky shell) it passes over
-    /// that floor. The surfaces hanging in such a gap (tree crowns, more shell) are not listed.
+    /// that floor. The surfaces hanging in such a gap (tree crowns, more shell) are not listed. Where the terrain has a
+    /// hole, the first model surface at any depth.
     TC_GAME_API float NextSurfaceDown(Map* map, PhaseShift const& phaseShift, float x, float y, float from);
     /// (x, y, z) is inside a building: the surface it stands on or in (a standable surface within
     /// SURFACE_LIFT_YD above it when it is under one) is a WMO group the core reads indoors.
