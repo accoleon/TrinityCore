@@ -2726,6 +2726,10 @@ bool BotQuestMgr::SkipUnspawnedKillObjective(Player* bot, State& state, BotGuide
     if (!step.QuestId || step.ObjectiveIndex < 1 || bot->IsInCombat())
         return false;
     QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    // A creature with a script of its own is one a script brings, however long the wait.
+    if (CreatureTemplate const* info = own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0
+            ? sObjectMgr->GetCreatureTemplate(uint32(own->ObjectID)) : nullptr; info && (info->ScriptID || !info->AIName.empty()))
+        return false;
     if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || !ObjectiveIsUncreditable(bot, *own)
         || std::ranges::any_of(CreaturesOfEntries(bot, { uint32(own->ObjectID) }, BOT_CREATURE_SEARCH_RANGE),
             [](Creature const* creature) { return creature->IsAlive(); }))

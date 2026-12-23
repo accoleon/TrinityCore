@@ -10,3 +10,7 @@ WHERE `src_map` = 1643 AND `db_ref_type` = 2 AND `db_ref_id` IN (293552, 325967,
 -- "Important Amani" (86719): the staff lies in the belongings that hold it, not in the ones the search counts.
 UPDATE `bot_guide_step` SET `gameobject_id` = 539207
 WHERE `action` = 'click' AND `quest_id` = 86719 AND `objective_index` = 5 AND `gameobject_id` = 506504;
+
+-- The Iceberries (86911) grow on the bushes, not on the creature the guide names.
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 527117
+WHERE `action` = 'talk' AND `quest_id` = 86911 AND `npc_id` = 244629;
