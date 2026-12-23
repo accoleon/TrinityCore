@@ -1,6 +1,6 @@
 # Lightbloom Looming: completed from the world
 
-`sql/updates/world/master/2026_12_23_44_world_lightbloom_looming.sql` adds the quest giver's follow option,
+`sql/updates/world/master/2026_12_23_85_world_lightbloom_looming.sql` adds the quest giver's follow option,
 the two trail areatriggers, the Eversong Defender spawn and credit, the Lightbloom Monstrosity spawn and the
 arrival areatrigger.
 
