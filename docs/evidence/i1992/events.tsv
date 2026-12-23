@@ -1,0 +1,86 @@
+id	utc	guid	subsystem	feature	type	payload
+1956	2026-12-23 13:35:00	95	Guide	quest	staged	{"quest":86743,"verb":"add","status":3}
+1988	2026-12-23 13:35:00	96	Guide	quest	staged	{"quest":86743,"verb":"add","status":3}
+2006	2026-12-23 13:35:00	95	Guide	cursor	staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":369,"step_order":217,"cleared_stop":false,"restage":false}
+2009	2026-12-23 13:35:00	96	Guide	cursor	staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":369,"step_order":217,"cleared_stop":false,"restage":false}
+2010	2026-12-23 13:35:01	95	Guide	step	open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":369,"zygor_step":217,"action":"kill","quest_id":86743,"objective":1,"npc_id":237408,"npc_name":"Light Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":6660.72021484375,"step_y":-3849.919921875,"alive_within_reach":[{"entry":237408,"alive":2},{"entry":237414,"alive":0},{"entry":237395,"alive":0},{"entry":237402,"alive":1},{"entry":246523,"alive":2}],"reach_yd":45,"phases":""}
+2011	2026-12-23 13:35:01	96	Guide	step	open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":369,"zygor_step":217,"action":"kill","quest_id":86743,"objective":1,"npc_id":237408,"npc_name":"Light Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":6660.72021484375,"step_y":-3849.919921875,"alive_within_reach":[{"entry":237408,"alive":2},{"entry":237414,"alive":0},{"entry":237395,"alive":0},{"entry":237402,"alive":1},{"entry":246523,"alive":2}],"reach_yd":45,"phases":""}
+2079	2026-12-23 13:36:35	96	Combat	rotation	fight_end	{"ms":541,"kills":1,"result":"won","hp_from":99.00224304199219,"hp_to":100,"entry":237402}
+2084	2026-12-23 13:36:35	95	Combat	rotation	fight_end	{"ms":554,"kills":1,"result":"won","hp_from":99.00224304199219,"hp_to":100,"entry":246523}
+2085	2026-12-23 13:36:35	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461621,"objective_type":0,"object":237402,"from":0,"to":1,"required":13}
+2086	2026-12-23 13:36:35	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":0,"to":1,"required":13}
+2089	2026-12-23 13:36:35	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":0,"to":1,"required":13}
+2113	2026-12-23 13:36:36	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":0,"to":1,"required":50}
+2127	2026-12-23 13:36:37	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":0,"to":1,"required":50}
+2133	2026-12-23 13:36:37	95	Combat	rotation	fight_end	{"ms":816,"kills":2,"result":"won","hp_from":100,"hp_to":100,"entry":237414}
+2134	2026-12-23 13:36:37	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461622,"objective_type":0,"object":237414,"from":0,"to":1,"required":13}
+2137	2026-12-23 13:36:37	96	Combat	rotation	fight_end	{"ms":817,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":246523}
+2140	2026-12-23 13:36:37	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461622,"objective_type":0,"object":237414,"from":0,"to":1,"required":13}
+2154	2026-12-23 13:36:38	96	Combat	rotation	fight_end	{"ms":515,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":246523}
+2156	2026-12-23 13:36:38	95	Combat	rotation	fight_end	{"ms":524,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":246523}
+2158	2026-12-23 13:36:38	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":1,"to":2,"required":13}
+2177	2026-12-23 13:36:40	96	Combat	rotation	fight_end	{"ms":792,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237414}
+2180	2026-12-23 13:36:40	95	Combat	rotation	fight_end	{"ms":731,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237414}
+2183	2026-12-23 13:36:40	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461622,"objective_type":0,"object":237414,"from":1,"to":2,"required":13}
+2197	2026-12-23 13:36:41	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461621,"objective_type":0,"object":237402,"from":1,"to":2,"required":13}
+2217	2026-12-23 13:36:44	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":1,"to":2,"required":50}
+2232	2026-12-23 13:36:45	95	Combat	rotation	fight_end	{"ms":483,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237402}
+2234	2026-12-23 13:36:45	96	Combat	rotation	fight_end	{"ms":11,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237402}
+2235	2026-12-23 13:36:45	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461621,"objective_type":0,"object":237402,"from":2,"to":3,"required":13}
+2263	2026-12-23 13:36:48	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461624,"objective_type":0,"object":237395,"from":0,"to":1,"required":50}
+2271	2026-12-23 13:36:48	95	Guide	step	hold	{"step":369,"kind":"target_layer","held_ms":97075,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+2291	2026-12-23 13:36:48	95	Combat	rotation	fight_end	{"ms":1532,"kills":2,"result":"won","hp_from":100,"hp_to":100,"entry":237414}
+2293	2026-12-23 13:36:48	96	Combat	rotation	fight_end	{"ms":1673,"kills":2,"result":"won","hp_from":100,"hp_to":100,"entry":237414}
+2296	2026-12-23 13:36:48	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461622,"objective_type":0,"object":237414,"from":2,"to":3,"required":13}
+2299	2026-12-23 13:36:48	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461622,"objective_type":0,"object":237414,"from":1,"to":2,"required":13}
+2309	2026-12-23 13:36:50	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":2,"to":3,"required":13}
+2311	2026-12-23 13:36:50	96	Guide	step	hold	{"step":369,"kind":"target_layer","held_ms":99075,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+2370	2026-12-23 13:37:00	95	Combat	rotation	fight_end	{"ms":1035,"kills":1,"result":"won","hp_from":99.00224304199219,"hp_to":100,"entry":237414}
+2372	2026-12-23 13:37:00	96	Combat	rotation	fight_end	{"ms":422,"kills":1,"result":"won","hp_from":99.00224304199219,"hp_to":99.00224304199219,"entry":237414}
+2376	2026-12-23 13:37:00	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461622,"objective_type":0,"object":237414,"from":2,"to":3,"required":13}
+2424	2026-12-23 13:37:06	95	Combat	rotation	fight_end	{"ms":2757,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":240644}
+2426	2026-12-23 13:37:06	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461620,"objective_type":0,"object":240644,"from":0,"to":1,"required":7}
+2440	2026-12-23 13:37:07	96	Combat	rotation	fight_end	{"ms":621,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237408}
+2442	2026-12-23 13:37:07	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":2,"to":3,"required":50}
+2461	2026-12-23 13:37:09	96	Combat	rotation	fight_end	{"ms":461,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":246523}
+2465	2026-12-23 13:37:09	95	Combat	rotation	fight_end	{"ms":761,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237408}
+2467	2026-12-23 13:37:09	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":3,"to":4,"required":13}
+2470	2026-12-23 13:37:09	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":1,"to":2,"required":50}
+2489	2026-12-23 13:37:10	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461624,"objective_type":0,"object":237395,"from":0,"to":1,"required":50}
+2490	2026-12-23 13:37:10	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":1,"to":2,"required":13}
+2499	2026-12-23 13:37:10	95	Combat	rotation	fight_end	{"ms":1276,"kills":2,"result":"won","hp_from":100,"hp_to":100,"entry":246523}
+2500	2026-12-23 13:37:10	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":2,"to":3,"required":13}
+2504	2026-12-23 13:37:10	95	Guide	step	hold	{"step":369,"kind":"target_layer","held_ms":12085,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+2511	2026-12-23 13:37:11	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":4,"to":5,"required":13}
+2523	2026-12-23 13:37:11	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":3,"to":4,"required":50}
+2569	2026-12-23 13:37:16	96	Combat	rotation	fight_end	{"ms":764,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237402}
+2571	2026-12-23 13:37:16	96	Guide	quest	objective	{"step":369,"quest":86743,"objective":461621,"objective_type":0,"object":237402,"from":3,"to":4,"required":13}
+2572	2026-12-23 13:37:16	96	Guide	quest	objectives_done	{"step":369,"quest":86743}
+2573	2026-12-23 13:37:16	96	Guide	step	bound	{"step":369,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","quest":86743,"objective":1,"action":"kill","group_first":369,"group_end":369}
+2574	2026-12-23 13:37:16	96	Guide	step	done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":369,"zygor_step":217,"ms":135160}
+2576	2026-12-23 13:37:16	96	Guide	cursor	skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":370,"steps":860}
+2577	2026-12-23 13:37:16	96	Guide	step	open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":370,"zygor_step":218,"action":"talk","quest_id":0,"objective":-1,"npc_id":240663,"npc_name":"Orweyna","gameobject_id":0,"item_id":0,"from_step":369}
+2579	2026-12-23 13:37:16	96	Guide	step	done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":370,"zygor_step":218,"ms":0}
+2582	2026-12-23 13:37:16	96	Guide	step	open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":371,"zygor_step":218,"action":"turnin","quest_id":86743,"objective":-1,"npc_id":0,"npc_name":"Trimming the Lightbloom","gameobject_id":0,"item_id":0,"from_step":370,"step_map":0,"step_x":6612.7001953125,"step_y":-3984.60009765625}
+2614	2026-12-23 13:37:21	95	Combat	rotation	fight_end	{"ms":874,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237402}
+2616	2026-12-23 13:37:21	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461621,"objective_type":0,"object":237402,"from":0,"to":1,"required":13}
+2618	2026-12-23 13:37:21	95	Guide	step	hold	{"step":369,"kind":"target_layer","held_ms":1003,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+2631	2026-12-23 13:37:23	95	Combat	rotation	fight_end	{"ms":902,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":246523}
+2633	2026-12-23 13:37:23	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":3,"to":4,"required":13}
+2649	2026-12-23 13:37:26	95	Combat	rotation	fight_end	{"ms":442,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":237395}
+2651	2026-12-23 13:37:26	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461624,"objective_type":0,"object":237395,"from":1,"to":2,"required":50}
+2660	2026-12-23 13:37:28	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461623,"objective_type":0,"object":237408,"from":2,"to":3,"required":50}
+2662	2026-12-23 13:37:28	95	Guide	step	hold	{"step":369,"kind":"target_layer","held_ms":5548,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+2693	2026-12-23 13:37:32	95	Combat	rotation	fight_end	{"ms":1377,"kills":2,"result":"won","hp_from":100,"hp_to":100,"entry":237402}
+2694	2026-12-23 13:37:32	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":461621,"objective_type":0,"object":237402,"from":1,"to":2,"required":13}
+2695	2026-12-23 13:37:32	95	Guide	quest	objective	{"step":369,"quest":86743,"objective":464385,"objective_type":0,"object":246523,"from":4,"to":5,"required":13}
+2696	2026-12-23 13:37:32	95	Guide	quest	objectives_done	{"step":369,"quest":86743}
+2697	2026-12-23 13:37:32	95	Guide	step	bound	{"step":369,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","quest":86743,"objective":1,"action":"kill","group_first":369,"group_end":369}
+2698	2026-12-23 13:37:32	95	Guide	step	done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":369,"zygor_step":217,"ms":151364}
+2699	2026-12-23 13:37:32	95	Guide	cursor	skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":370,"steps":860}
+2700	2026-12-23 13:37:32	95	Guide	step	open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":370,"zygor_step":218,"action":"talk","quest_id":0,"objective":-1,"npc_id":240663,"npc_name":"Orweyna","gameobject_id":0,"item_id":0,"from_step":369}
+2702	2026-12-23 13:37:32	95	Guide	step	done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":370,"zygor_step":218,"ms":0}
+2705	2026-12-23 13:37:32	95	Guide	step	open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":371,"zygor_step":218,"action":"turnin","quest_id":86743,"objective":-1,"npc_id":0,"npc_name":"Trimming the Lightbloom","gameobject_id":0,"item_id":0,"from_step":370,"step_map":0,"step_x":6612.7001953125,"step_y":-3984.60009765625}
+2713	2026-12-23 13:37:34	95	Guide	quest	turned_in	{"step":371,"quest":86743,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}
+2849	2026-12-23 13:37:51	96	Guide	quest	turned_in	{"step":371,"quest":86743,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}
+2850	2026-12-23 13:37:51	96	Guide	step	done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":371,"zygor_step":218,"ms":34860}
