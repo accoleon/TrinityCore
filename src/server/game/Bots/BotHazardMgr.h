@@ -396,7 +396,11 @@ namespace BotHazard
     /// (\a hasEnd false) and is left to it.
     TC_GAME_API bool MoveEndsAtSpot(bool hasEnd, float endX, float endY, float spotX, float spotY, float arrivedYd);
 
-    /// The same for a charge or a leap of \a bot that lands at (x, y).
+    /// \a hazards without the areas still to strike a point.
+    TC_GAME_API std::vector<Hazard> WithoutStrikes(std::vector<Hazard> hazards);
+
+    /// `WalkMeetsWanderer` for a charge or a leap of \a bot that lands at (x, y). A charge at \a except asks `ChargeMeetsStrike` about the
+    /// areas still to strike a point: it may land in one it can walk out of in time, so they do not count here.
     bool ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except = nullptr);
 
     /// The area round a creature that its running cast lands in (a `bot_hazard_spell_area` cast row): it hits once, when the

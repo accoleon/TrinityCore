@@ -92,11 +92,11 @@ namespace BotHealerReach
         bool hurt = false;
         for (Member const& member : members)
         {
-            if (member.HealthPct >= (standing ? STAND_UNTIL_PCT : STAND_BELOW_PCT))
-                continue;
+            // A member out of its reach is hurt at the same health whether it stands or walks: with two, one between them would turn it
+            // at every tick.
             if (member.Yd <= healRange && member.Sees)
-                hurt = true;
-            else if (Counts(member))
+                hurt = hurt || member.HealthPct < (standing ? STAND_UNTIL_PCT : STAND_BELOW_PCT);
+            else if (member.HealthPct < STAND_BELOW_PCT && Counts(member))
                 return false;
         }
         return hurt;

@@ -235,29 +235,11 @@ namespace
             && !(script && script->GetBotBossAttackableInMs(boss));
     }
 
-    /// Whether a door that shuts as \a boss is pulled would leave a living member of \a tank's group or a creature of \a fighting outside.
+    /// Whether a door that shuts as \a boss is pulled would leave \a tank or a creature of \a fighting outside.
     bool DoorParts(Player const* tank, Creature const* boss, std::vector<Creature*> const& fighting)
     {
-        InstanceScript const* const script = boss->GetInstanceScript();
-        Optional<uint32> const id = script ? script->GetEncounterBossIdOfCreatureEntry(boss->GetEntry()) : Optional<uint32>();
-        GuidSet const* const doors = id ? script->GetDoorsShutInProgress(*id) : nullptr;
-        if (!doors || doors->empty())
-            return false;
-        auto const point = [](WorldObject const* object) { return BotCarryRules::Point{ object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() }; };
-        auto const parted = [&](WorldObject const* object)
-        {
-            return std::any_of(doors->begin(), doors->end(), [&](ObjectGuid const& guid)
-            {
-                GameObject const* const door = boss->GetMap()->GetGameObject(guid);
-                return door && BotCarryRules::DoorShutsBetween(point(object), point(boss), point(door));
-            });
-        };
-        if (std::any_of(fighting.begin(), fighting.end(), parted))
-            return true;
-        for (GroupReference const& reference : tank->GetGroup()->GetMembers())
-            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == boss->GetMap() && parted(member))
-                return true;
-        return false;
+        return BotBossFloorOrders::DoorParts(boss, tank)
+            || std::any_of(fighting.begin(), fighting.end(), [&](Creature const* creature) { return BotBossFloorOrders::DoorParts(boss, creature); });
     }
 }
 
@@ -369,6 +351,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
                     bossWhy = "boss_floor_none";
                     break;
             }
+        // Every creature is inside the boss's door: a member still out is called in.
+        if (!*bossWhy && BotBossFloorOrders::AskDoor(tank, run, candidate, getMSTime()) != BotBossFloorRules::Answer::Begins)
+            bossWhy = "boss_door_member";
         return !*bossWhy;
     };
 
@@ -457,13 +442,15 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
 
     float const maxYd = sBotConfig->Dungeon.OverlapPullYards;
     next.Boss = packBoss != nullptr;
+    next.LustAlone = BotDungeonPrepRules::KeepsLustAlone(pull.Spawns.size(),
+        BotInstanceController::KeystoneLustPull(run.MapId, run.PullRoute.RouteId, pack.front()->GetSpawnId()) != 0);
     next.Yd = answer.Yd = tank->GetExactDist2d(pack.front());
     next.BossHolds = packBoss && next.Yd <= maxYd && bossFits(packBoss);
     next.PatrolMeets = next.Yd <= maxYd && BotPatrolOrders::WalkMeets(tank, run, pack.front()->GetPositionX(), pack.front()->GetPositionY());
     if (!BotDungeonPrepRules::ComesBeside(next, maxYd))
     {
         answer.Far = next.Yd > maxYd;
-        refuse(pull.Number, next.Yd > maxYd ? "far" : packBoss && !next.BossHolds ? (*bossWhy ? bossWhy : "boss") : "patrol");
+        refuse(pull.Number, next.Yd > maxYd ? "far" : packBoss && !next.BossHolds ? (*bossWhy ? bossWhy : "boss") : next.LustAlone ? "lust_alone" : "patrol");
         return answer;
     }
     answer.Creatures = uint32(pack.size());

@@ -214,6 +214,8 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
         {
             sBotRotationMgr->NoteHealLanded(healerPlayer, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
             NoteGroupCooldownHit(healerPlayer, ObjectGuid::Empty, ObjectGuid::Empty, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
+            // An external that is a heal alone leaves no aura: Lay on Hands.
+            NoteExternalHit(healerPlayer, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
         }
     }
     // The fight's effective healing: the target planner's strategy reads the healers' rate.

@@ -1008,3 +1008,104 @@ TEST_CASE("Kick planner: the last stop waits for the dearer cast nobody can kick
     REQUIRE(StopSpared(1.2f, 1, { 1.2f }));
     REQUIRE_FALSE(StopSpared(0.4f, 0, {}));
 }
+
+namespace
+{
+    constexpr uint32 Roar = 1309919;
+    ObjectGuid const Mauler = Guid(300);
+
+    /// One kicker in reach of a Frigid Mauler and of a Fractured Shivercore, ordered on the Mauler's cast.
+    struct RoarOrdered
+    {
+        Snapshot World;
+        BotOrder::Board Orders;
+        State LaneState;
+        Lane Kicks{ Orders, LaneState };
+
+        explicit RoarOrdered(std::vector<Kicker> kickers)
+        {
+            World.NowMs = Now;
+            World.Kickers = std::move(kickers);
+            for (Kicker const& kicker : World.Kickers)
+                for (ObjectGuid const& caster : { Shivercore, Mauler })
+                {
+                    Reach reach;
+                    reach.Bot = kicker.Bot;
+                    reach.Caster = caster;
+                    reach.InRange = true;
+                    World.Reaches.push_back(reach);
+                }
+            World.AliveCasters = { Shivercore, Mauler };
+            World.OpenCasts = { Guid(31) };
+            World.Needs = { RoarCast() };
+            Kicks.Commit(PlanKicks(World, Kicks, Config()), Now);
+        }
+
+        static Need RoarCast()
+        {
+            Need need = OpenCast(Mauler, 31, 3500, 3);
+            need.Spell = Roar;
+            need.Cost = 0.5f;
+            return need;
+        }
+    };
+}
+
+TEST_CASE("Kick planner: a cast that costs far more takes the interrupt of an order not carried out yet", "[botkick]")
+{
+    Need shroud = Predicted(Shivercore, 1900, 4000);
+    shroud.Cost = 4.6f;
+
+    RoarOrdered one({ MakeKicker(1, 0) });
+    one.World.Needs.push_back(shroud);
+    std::vector<Order> const plan = PlanKicks(one.World, one.Kicks, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Target == Shivercore);
+    REQUIRE(plan[0].Kick.Preempts != 0);
+    one.Kicks.Commit(plan, Now);
+    // The Roar's order is given up, and nobody is asked for it again while the interrupt is due elsewhere.
+    REQUIRE(PlanKicks(one.World, one.Kicks, Config()).empty());
+
+    // A free kicker takes the Shroud, and the Roar keeps its own.
+    RoarOrdered two({ MakeKicker(1, 0), MakeKicker(2, 1) });
+    two.World.Needs.push_back(shroud);
+    std::vector<Order> const both = PlanKicks(two.World, two.Kicks, Config());
+    REQUIRE(both.size() == 1);
+    REQUIRE(both[0].Bot == Guid(2));
+    REQUIRE(both[0].Kick.Preempts == 0);
+
+    // A cast that costs little more leaves the order as it is.
+    RoarOrdered close({ MakeKicker(1, 0) });
+    shroud.Cost = 0.8f;
+    close.World.Needs.push_back(shroud);
+    REQUIRE(PlanKicks(close.World, close.Kicks, Config()).empty());
+}
+
+TEST_CASE("Kick planner: an interrupt is kept for the next cast of a caster whose cast still runs", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1) };
+    snapshot.Reaches.push_back(InRange(1, Mauler));
+    snapshot.Reaches.push_back(InRange(2, Mauler));
+    Need running = OpenCast(Shivercore, 41, 4000);
+    running.Cost = 3.0f;
+    Need next = Predicted(Shivercore, 6000, 4000);
+    next.Cost = 3.0f;
+    next.Timer = true;
+    next.Ahead = true;
+    snapshot.Needs = { running, next, RoarOrdered::RoarCast() };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Kick.CastId == Guid(41));
+
+    // Due within the lead, it is still held and not ordered while the cast before it runs.
+    snapshot.Needs = { running, next };
+    snapshot.Needs[1].StartMs = Now + 500;
+    REQUIRE(PlanKicks(snapshot, board, Config()).size() == 1);
+
+    REQUIRE(NextRepeatWaitMs(4000, 4000) == 2000);
+    REQUIRE(NextRepeatWaitMs(9000, 4000) == 0);
+}

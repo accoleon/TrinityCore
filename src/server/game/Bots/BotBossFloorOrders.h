@@ -27,6 +27,7 @@
 
 class Creature;
 class Player;
+class WorldObject;
 
 /// The boss floor lane of the instance controller: a boss whose fight hurts every player outside its floor
 /// (`bot_encounter_arena_harm`) is begun beside a living pack only once every living member is on that floor or reaches it before the
@@ -47,6 +48,12 @@ public:
     /// Whether the puller begins \a boss now, asked while the party fights what it takes beside it: the members go to their place from the first
     /// answer `Waits` on. A `floor_waits`, `floor_ready` or `floor_spent` row at each change.
     static BotBossFloorRules::Answer Ask(Player* tank, Run& run, Creature const* boss, uint32 now);
+
+    /// Whether a door that shuts as \a boss is pulled would shut between \a object and the boss.
+    static bool DoorParts(Creature const* boss, WorldObject const* object);
+    /// `Ask` for a boss whose door shuts: `Waits` while a living member stands outside it, the members' place being the puller's own; bounded as
+    /// `Ask` is. A `door_waits`, `door_ready` or `door_spent` row at each change.
+    static BotBossFloorRules::Answer AskDoor(Player* tank, Run& run, Creature const* boss, uint32 now);
 
     /// The members' place of the carry gather in progress, null when its boss asks for none.
     static Position const* GatherPlace(Run const& run);

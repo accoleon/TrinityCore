@@ -365,7 +365,11 @@ void BotRotationMgr::PlanRaiseWalks(BotInstanceController& controller, Map* map,
     std::erase_if(approaches, [&](auto const& entry)
     {
         return std::none_of(held.begin(), held.end(), [&](BotBattleResPlan::Held const& hold)
-            { return hold.Why == BotOrder::Reason::Range && hold.Target == entry.second.Target && hold.DiedMs == entry.second.DiedMs; });
+            {
+                // A raiser stunned or asked for something else on its way goes on with the same walk.
+                return (hold.Why == BotOrder::Reason::Range || hold.Why == BotOrder::Reason::Stunned || hold.Why == BotOrder::Reason::Busy)
+                    && hold.Target == entry.second.Target && hold.DiedMs == entry.second.DiedMs;
+            });
     });
     for (BotBattleResPlan::Held const& hold : held)
     {

@@ -1146,6 +1146,8 @@ namespace
         float Onslaught = 750000.0f;
         float MeanMax = 1245000.0f;
         float HealPerSec = 75000.0f;
+        uint32 AuraMasteryMs = 0;   // each cooldown is ready so long after the pull
+        uint32 RallyingCryMs = 0;
     };
 
     /// The window's landing after the pull, in seconds -> the cooldowns cast for it.
@@ -1158,7 +1160,7 @@ namespace
             for (Cast const& cast : { Cast{ 5000, 9000, 10000, true }, Cast{ 13000, 20000, 24000, false }, Cast{ 30000, 34000, 35000, true }, Cast{ 38000, 45000, 49000, false } })
                 if (!cast.Maul || pull.Mauls)
                     casts.push_back({ Pull + cycle * Cycle + cast.DueMs, Pull + cycle * Cycle + cast.StartMs, Pull + cycle * Cycle + cast.EndMs, cast.Maul });
-        std::map<uint32, uint32> readyMs = { { AuraMastery, 0 }, { RallyingCry, 0 } };
+        std::map<uint32, uint32> readyMs = { { AuraMastery, Pull + pull.AuraMasteryMs }, { RallyingCry, Pull + pull.RallyingCryMs } };
         std::map<uint32, std::vector<uint32>> dealt;
         std::vector<BotCooldownPlan::PlanRow> rows;
         uint32 const firstMs = casts.front().StartMs;
@@ -1234,6 +1236,37 @@ TEST_CASE("Replay: Nalorakk's Echoing Mauls and Overwhelming Onslaughts share a 
             CHECK(MaulsServed(dealt) == 0);
             CHECK(dealt.size() >= 2);
         }
+}
+
+TEST_CASE("Replay: Nalorakk's first Onslaught gets the one raid cooldown that is ready", "[botcooldownplan]")
+{
+    constexpr uint32 AuraMastery = 31821, RallyingCry = 97462;
+    for (uint32 const killMs : { 175000u, 243000u, 300000u })
+        for (float const key : { 1.0f, 1.46f })
+            for (uint32 const backMs : { 30000u, 60000u, 120000u, 170000u })
+            {
+                NalorakkPull pull{ .KillMs = killMs, .Mauls = true, .Every = true };
+                pull.Maul *= key;
+                pull.Onslaught *= key;
+                CAPTURE(killMs, key, backMs);
+                // Spent on the way to the boss, the other one takes it: neither a Maul nor the next Onslaught.
+                pull.RallyingCryMs = backMs;
+                auto const aura = DealNalorakk(pull);
+                REQUIRE(aura.count(20) == 1);
+                CHECK(aura.at(20) == std::vector<uint32>{ AuraMastery });
+                pull.RallyingCryMs = 0;
+                pull.AuraMasteryMs = backMs;
+                auto const cry = DealNalorakk(pull);
+                REQUIRE(cry.count(20) == 1);
+                CHECK(cry.at(20) == std::vector<uint32>{ RallyingCry });
+                // Both spent: the first Onslaught is left to the members' own defensives, the barrier and the healer; back in time for
+                // another cycle, both meet a later window.
+                pull.RallyingCryMs = backMs;
+                auto const none = DealNalorakk(pull);
+                CHECK(none.count(20) == 0);
+                if (backMs <= 60000)
+                    CHECK(none.size() >= 2);
+            }
 }
 
 TEST_CASE("A window that strikes three of five members lowers the party's mean health by their share", "[botcooldownplan]")

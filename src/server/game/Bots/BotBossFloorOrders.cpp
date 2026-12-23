@@ -16,6 +16,7 @@
  */
 
 #include "BotBossFloorOrders.h"
+#include "BotCarryRules.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
@@ -23,7 +24,9 @@
 #include "BotSteer.h"
 #include "BotTankTools.h"
 #include "Creature.h"
+#include "GameObject.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -150,6 +153,65 @@ Rules::Answer BotBossFloorOrders::Ask(Player* tank, Run& run, Creature const* bo
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", result).UInt("boss", boss->GetEntry()).UInt("late", late)
             .Str("far", far).Real("out_yd", farYd).Real("begin_sec", beginSec).Real("strike_sec", strikeSec).Real("waited_s", waitedMs / 1000.0)
             .Real("boss_yd", tank->GetExactDist2d(boss)).Emit();
+    state.Named = result;
+    if (answer == Rules::Answer::Refused)
+    {
+        state.SpentMs = now ? now : 1;
+        state.AskedMs = 0;
+    }
+    return answer;
+}
+
+bool BotBossFloorOrders::DoorParts(Creature const* boss, WorldObject const* object)
+{
+    InstanceScript const* const script = boss->GetInstanceScript();
+    Optional<uint32> const id = script ? script->GetEncounterBossIdOfCreatureEntry(boss->GetEntry()) : Optional<uint32>();
+    GuidSet const* const doors = id ? script->GetDoorsShutInProgress(*id) : nullptr;
+    if (!doors)
+        return false;
+    auto const point = [](WorldObject const* at) { return BotCarryRules::Point{ at->GetPositionX(), at->GetPositionY(), at->GetPositionZ() }; };
+    return std::any_of(doors->begin(), doors->end(), [&](ObjectGuid const& guid)
+    {
+        GameObject const* const door = boss->GetMap()->GetGameObject(guid);
+        return door && BotCarryRules::DoorShutsBetween(point(object), point(boss), point(door));
+    });
+}
+
+Rules::Answer BotBossFloorOrders::AskDoor(Player* tank, Run& run, Creature const* boss, uint32 now)
+{
+    Group const* const group = tank->GetGroup();
+    if (!group || BotEncounter::HurtingArena(boss))
+        return Rules::Answer::Begins;
+    uint32 outside = 0;
+    std::string far;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && member != tank && member->IsInWorld() && member->IsAlive()
+            && member->GetMap() == boss->GetMap() && DoorParts(boss, member))
+        {
+            ++outside;
+            far = member->GetName();
+        }
+    Run::CarryState::FloorState& state = run.Carry.Floor;
+    bool const own = state.Boss == boss->GetGUID();
+    if (!outside && !own)
+        return Rules::Answer::Begins;
+    if (own && outside && state.SpentMs && getMSTimeDiff(state.SpentMs, now) < Rules::AGAIN_MS)
+        return Rules::Answer::Refused;
+    if (!own || state.SpentMs || !state.AskedMs || getMSTimeDiff(state.AskedMs, now) >= KEEP_MS)
+    {
+        state = {};
+        state.Boss = boss->GetGUID();
+        state.HasPlace = true;
+        state.Place = tank->GetPosition();
+        state.SinceMs = now ? now : 1;
+    }
+    state.AskedMs = now ? now : 1;
+    uint32 const waitedMs = getMSTimeDiff(state.SinceMs, now);
+    Rules::Answer const answer = Rules::AnswerOf(true, true, outside, waitedMs);
+    char const* const result = answer == Rules::Answer::Begins ? "door_ready" : answer == Rules::Answer::Waits ? "door_waits" : "door_spent";
+    if (state.Named != result)
+        RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", result).UInt("boss", boss->GetEntry()).UInt("late", outside)
+            .Str("far", far).Real("waited_s", waitedMs / 1000.0).Real("boss_yd", tank->GetExactDist2d(boss)).Emit();
     state.Named = result;
     if (answer == Rules::Answer::Refused)
     {

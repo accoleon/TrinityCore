@@ -106,4 +106,8 @@ TEST_CASE("Healer reach: a melee healer thrown out of reach heals from where it 
     CHECK_FALSE(StandsToHeal({ hurt, { .Yd = 45.0f, .HealthPct = 30.0f } }, 40.0f, false));
     CHECK_FALSE(StandsToHeal({ hurt, { .Yd = 15.0f, .Sees = false, .HealthPct = 30.0f } }, 40.0f, false));
     CHECK(StandsToHeal({ hurt, { .Yd = 90.0f, .HealthPct = 30.0f } }, 40.0f, false));
+    // the tank out of reach at 77 %: the answer is the same whether it stands already, so it does not set out and stop in turn
+    Member const tank{ .Yd = 42.0f, .HealthPct = 77.0f };
+    CHECK(StandsToHeal({ hurt, tank }, 40.0f, false));
+    CHECK(StandsToHeal({ hurt, tank }, 40.0f, true));
 }

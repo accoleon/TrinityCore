@@ -1115,6 +1115,21 @@ TEST_CASE("Hazards: a charge lands in a strike when the bot walks out beside its
     }
 }
 
+TEST_CASE("Hazards: a charge at a target leaves the strikes still to come to their own rule, a wandering creature stays", "[bothazard]")
+{
+    BotHazard::Hazard slam;
+    slam.HasPoint = true;
+    slam.StrikesAtMs = 5000;
+    BotHazard::Hazard wanderer;
+    wanderer.Wanders = true;
+    BotHazard::Hazard pool;
+    std::vector<BotHazard::Hazard> const left = BotHazard::WithoutStrikes({ slam, wanderer, pool });
+    REQUIRE(left.size() == 2);
+    CHECK(left[0].Wanders);
+    CHECK_FALSE(left[1].Wanders);
+    CHECK(left[1].StrikesAtMs == 0);
+}
+
 TEST_CASE("Hazards: a charge's way out does not pass through the next strike", "[bothazard]")
 {
     BotHazard::ChargeWay way{ .FromX = -20.0f, .LandX = -2.0f, .VictimReachYd = 4.0f };

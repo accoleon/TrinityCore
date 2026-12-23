@@ -87,8 +87,8 @@ namespace BotKickPlan
         bool Channel = false;           // it acts from its start
         ObjectGuid Planned;             // the kicker the pull plan assigned to this cast (`BotPullPlan`): asked first when it can kick
         bool Timer = false;             // predicted from the caster's SmartAI event timers, which its other casts hold back
-        bool Ahead = false;             // due beyond the party's timeline (a heal or a control): an interrupt is kept for it, from wherever its
-                                        // member stands now
+        bool Ahead = false;             // due beyond the party's timeline (a heal, a control, a repeated grave cast): an interrupt is kept for it,
+                                        // from wherever its member stands now
     };
 
     /// The world as the controller read it this tick: the kickers, their reach, the casts to kick, and for the casters
@@ -214,6 +214,10 @@ namespace BotKickPlan
     /// (`Config::StallMs`) leaves the time to give the cast to another kicker.
     uint32 KickHoldMs(uint32 castMs, bool channel, bool moving);
 
+    /// How much later than \a dueMs, the time the caster's script names, its next cast is expected while the one before it still runs for
+    /// \a leftMs: an interrupt keeps the caster off its school for a while after it.
+    uint32 NextRepeatWaitMs(uint32 dueMs, uint32 leftMs);
+
     /// Whether \a casters living casters start casts about as fast as the interrupts with the cooldowns \a cooldownsMs come back:
     /// stuns are then kept for casts.
     bool InterruptsShort(uint32 casters, std::vector<uint32> const& cooldownsMs);
@@ -252,10 +256,12 @@ namespace BotKickPlan
     /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order. An open cast whose order's kicker cannot kick now
     /// (`CanKickNow`) is handed to a member that can, or, when it will not in time either (`KicksInTime`), to one whose walk arrives.
     /// A predicted cast whose kicker stands out of reach is handed on the same way before it opens.
-    /// An open cast that takes the kicker of a predicted one names that order (`KickFields::Preempts`): it is cancelled. A kicker held for a predicted cast is free for an open one that costs as much and
+    /// An open cast that takes the kicker of a predicted one names that order (`KickFields::Preempts`): it is cancelled. So does any cast
+    /// no free kicker reaches that costs at least twice as much as the one a kicker has not kicked yet. A kicker held for a predicted cast is free for an open one that costs as much and
     /// is as dangerous.
     /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
-    /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned).
+    /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned,
+    /// cheaper_order: its order on a cheaper cast is given up only when no free kicker reaches this one).
     struct Unassigned
     {
         Need const* What = nullptr;

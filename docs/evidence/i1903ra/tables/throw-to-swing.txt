@@ -1,0 +1,23 @@
+qr aa Arms 88.0 white after 5.5 ab []
+qr aa Arms 153.0 white after 5.6 ab []
+qr ac Arms 153.0 white after 5.7 ab []
+qr ad Arms 153.0 white after 5.5 ab []
+qr ba Arms 86.0 white after None ab []
+qr ba Subt 86.0 white after None ab []
+qr bb Arms 88.0 white after 16.4 ab []
+qr bb Arms 153.0 white after 12.8 ab []
+qr bb Arms 283.0 white after 5.6 ab []
+qr bc Arms 88.0 white after 5.4 ab [(5.0, 'chase', 100, 'ok')]
+qr bc Arms 153.0 white after 4.9 ab []
+qr bc Subt 243.0 white after 7.2 ab [(7.1, 'move', 36554, 'ok')]
+qr bd Arms 88.1 white after 12.1 ab []
+qf aa Subt 23.0 white after 11.5 ab []
+qf aa Arms 88.0 white after 5.4 ab [(5.0, 'chase', 100, 'ok')]
+qf ab Arms 88.0 white after 7.6 ab []
+qf ac Arms 153.0 white after 5.4 ab []
+qf ad Arms 88.0 white after 3.6 ab []
+qf ad Arms 153.0 white after 5.6 ab []
+('qr', 'Arms') 49 median 2.2 mean 3.04375 max 16.4 over3.5 10
+('qr', 'Subt') 49 median 1.2 mean 1.5916666666666666 max 7.2 over3.5 1
+('qf', 'Arms') 24 median 2.1500000000000004 mean 2.5708333333333333 max 7.6 over3.5 5
+('qf', 'Subt') 24 median 1.2 mean 1.7333333333333334 max 11.5 over3.5 1

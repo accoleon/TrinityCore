@@ -512,6 +512,12 @@ TEST_CASE("BotDungeonPrepRules: whether the next route pull may come to a fight"
     REQUIRE(ComesBeside(next, 80.0f));
     next.Carried = true;
     REQUIRE_FALSE(ComesBeside(next, 80.0f));
+    next.Carried = false;
+    // One creature the guide keeps a lust for is fought at its own place; a gather with a lust comes like any other.
+    next.LustAlone = KeepsLustAlone(1, true);
+    REQUIRE_FALSE(ComesBeside(next, 80.0f));
+    next.LustAlone = KeepsLustAlone(5, true) || KeepsLustAlone(1, false);
+    REQUIRE(ComesBeside(next, 80.0f));
     // The puller's own way round what it must not wake is measured too.
     REQUIRE(FetchHolds(0.0f, 80.0f));
     REQUIRE(FetchHolds(80.0f, 80.0f));

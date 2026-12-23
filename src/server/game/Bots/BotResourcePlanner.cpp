@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <optional>
 #include <cstdlib>
+#include <iterator>
 #include <set>
 
 namespace BotBattleResPlan
@@ -279,19 +280,25 @@ namespace BotBattleResPlan
                 }
 
             std::vector<Agent const*> candidates;
+            // What keeps the raiser that is nearest to casting from it.
+            constexpr Reason NEAREST[] = { Reason::Range, Reason::Busy, Reason::Stunned, Reason::Cooldown, Reason::NotKnown };
+            std::size_t nearest = std::size(NEAREST) - 1;
             for (Agent const& agent : snapshot.Agents)
             {
-                if (!agent.Alive || !agent.CanAct || !agent.Spell || agent.ReadyInMs || busy.count(agent.Bot) || failed.count(agent.Bot))
+                if (!agent.Alive || !agent.Spell)
                     continue;
-                if (std::find(agent.InReach.begin(), agent.InReach.end(), need->Guid) == agent.InReach.end())
-                    continue;
-                if (BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::BattleRes))
-                    continue;
-                candidates.push_back(&agent);
+                bool const reaches = std::find(agent.InReach.begin(), agent.InReach.end(), need->Guid) != agent.InReach.end();
+                Reason const keeps = agent.ReadyInMs ? Reason::Cooldown : !agent.CanAct ? Reason::Stunned
+                    : busy.count(agent.Bot) || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::BattleRes) ? Reason::Busy
+                    : !reaches ? Reason::Range : failed.count(agent.Bot) ? Reason::Busy : Reason::None;
+                if (keeps == Reason::None)
+                    candidates.push_back(&agent);
+                else
+                    nearest = std::min(nearest, std::size_t(std::find(std::begin(NEAREST), std::end(NEAREST), keeps) - std::begin(NEAREST)));
             }
             if (candidates.empty())
             {
-                hold(Reason::Range);
+                hold(NEAREST[nearest]);
                 continue;
             }
             std::sort(candidates.begin(), candidates.end(), [&](Agent const* a, Agent const* b)

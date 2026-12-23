@@ -52,3 +52,13 @@ TEST_CASE("No rotation row reads the aura of a spell that has none", "[BotDefens
     }
     CHECK(files > 50);
 }
+
+TEST_CASE("What an ordered cooldown lands is its own aura or heal, or the aura its script applies", "[BotDefensiveAura]")
+{
+    // Rallying Cry's aura and Lay on Hands' heal; another spell of the same bot is no outcome of the order.
+    CHECK(BotDefensiveAura::Answers(97462, 97463));
+    CHECK(BotDefensiveAura::Answers(97462, 97462));
+    CHECK(BotDefensiveAura::Answers(633, 633));
+    CHECK_FALSE(BotDefensiveAura::Answers(633, 25771));
+    CHECK_FALSE(BotDefensiveAura::Answers(0, 0));
+}

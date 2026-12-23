@@ -5082,7 +5082,17 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
                 BotTravelMgr::Dismount(tank);
             if (tank->GetVictim() && !tank->IsInCombat())
                 tank->AttackStop();
-            motion->MovePoint(0, p.X, p.Y, p.Z);
+            float x = p.X, y = p.Y, z = p.Z;
+            // Lasting ground on the way of a tank that fights nothing is gone round, or waited for at its rim: the escape would lead it out
+            // and the walk in again until the ground is gone.
+            if (BotAI* const ai = !tank->IsInCombat() ? dynamic_cast<BotAI*>(tank->GetAI()) : nullptr;
+                ai && ai->WalkPastGround(x, y, z, "pull_walk") == BotGroundWalk::GroundLeg::Hold)
+            {
+                if (tank->isMoving())
+                    tank->StopMoving();
+                return finish(true);
+            }
+            motion->MovePoint(0, x, y, z);
             order->Walk.MovedIdx = order->Walk.Next;
         }
         return finish(true);

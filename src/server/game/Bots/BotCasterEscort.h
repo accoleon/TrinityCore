@@ -58,6 +58,10 @@ namespace BotCasterEscort
         return held ? tankYd > STACKED_YD : standing && tankYd > STANDS_OFF_YD;
     }
 
+    /// How near a member whose interrupt reaches \a reachYd stands to a caster \a dz above or below it, on the flat: on a slope the level
+    /// distance alone leaves the caster out of reach.
+    inline float StandLevelYd(float reachYd, float dz) { return std::sqrt(std::max(1.0f, reachYd * reachYd - dz * dz)); }
+
     /// How many members go to a caster \a tankYd from the tank.
     inline uint8 Escorts(float tankYd)
     {

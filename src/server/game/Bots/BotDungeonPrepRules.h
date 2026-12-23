@@ -292,13 +292,18 @@ namespace BotDungeonPrepRules
         bool BossHolds = false;         // the boss can be pulled now and the tank holds it with the creatures it fights
         float Yd = 0.0f;                // from the puller to its nearest creature
         bool PatrolMeets = false;       // a patrol the route leaves out meets the party on the way
+        bool LustAlone = false;         // the route keeps a lust for its one creature (`KeepsLustAlone`)
     };
+    /// Whether the route's pull of \a spawns creatures is one creature the guide keeps a lust for (\a lust): it is fought like a boss, at
+    /// its own place and by the whole party. Brought to a fight it stays where it casts from, and the party stands between the two.
+    constexpr bool KeepsLustAlone(std::size_t spawns, bool lust) { return spawns == 1 && lust; }
+
     /// Whether the next route pull may be brought to a fight, within \a maxYd: not one with a boss the tank does not hold beside the
-    /// fight, one carried into a boss that cannot be pulled yet, one with nothing left, or one a patrol meets on the way (the patrol walks on, and the pull is asked again).
+    /// fight, one carried into a boss that cannot be pulled yet, one with nothing left, one the route keeps a lust for alone, or one a patrol meets on the way (the patrol walks on, and the pull is asked again).
     /// One that may not come is waited for: no later pull is brought before it.
     constexpr bool ComesBeside(NextPull const& next, float maxYd)
     {
-        return next.Living && !next.Carried && (!next.Boss || next.BossHolds) && !next.PatrolMeets && next.Yd <= maxYd;
+        return next.Living && !next.Carried && (!next.Boss || next.BossHolds) && !next.PatrolMeets && !next.LustAlone && next.Yd <= maxYd;
     }
 
     /// Whether a pull is near enough to be brought to a fight over the puller's own way of \a wayYd (0: none known), within \a maxYd.

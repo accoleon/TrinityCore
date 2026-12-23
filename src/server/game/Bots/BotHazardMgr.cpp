@@ -1991,10 +1991,19 @@ bool BotHazard::MoveEndsAtSpot(bool hasEnd, float endX, float endY, float spotX,
     return !hasEnd || std::hypot(endX - spotX, endY - spotY) < arrivedYd;
 }
 
+std::vector<BotHazard::Hazard> BotHazard::WithoutStrikes(std::vector<Hazard> hazards)
+{
+    std::erase_if(hazards, [](Hazard const& hazard) { return !hazard.Wanders && hazard.HasPoint && hazard.StrikesAtMs; });
+    return hazards;
+}
+
 bool BotHazard::ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except)
 {
     constexpr float ChargeSpeedYd = 25.0f;
-    return bot->IsInCombat() && WalkMeetsWanderer(bot, CollectShared(bot, SEARCH_RANGE), x, y, except, ChargeSpeedYd);
+    if (!bot->IsInCombat())
+        return false;
+    std::vector<Hazard> const hazards = CollectShared(bot, SEARCH_RANGE);
+    return WalkMeetsWanderer(bot, except ? WithoutStrikes(hazards) : hazards, x, y, except, ChargeSpeedYd);
 }
 
 bool BotHazard::IsCastArea(Hazard const& hazard)

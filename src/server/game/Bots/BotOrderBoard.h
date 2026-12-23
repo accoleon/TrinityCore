@@ -108,7 +108,7 @@ namespace BotOrder
         bool StepIn = false;            // the kicker walks to the caster (a melee kick out of reach)
         float Cost = 0.0f;              // what the cast costs the party when it completes (`BotKickPlan::Need::Cost`)
         bool Blocked = false;           // its bot tried and cannot press or walk now: another kicker or a stop is asked
-        uint64 Preempts = 0;            // the predicted order of the same bot this one takes the interrupt of
+        uint64 Preempts = 0;            // the unfired order of the same bot this one takes the interrupt of
     };
 
     /// The fields of a tactic order.

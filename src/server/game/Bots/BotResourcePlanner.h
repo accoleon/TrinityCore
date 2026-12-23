@@ -110,7 +110,8 @@ namespace BotBattleResPlan
         uint32 KeepMs = 120000;         // a closed record stays this long
     };
 
-    /// A need the plan held back, and why (hazard, no charge, or no raiser).
+    /// A need the plan held back, and why: the hazard, no charge, or what keeps the raiser nearest to casting from it (`Range` with one
+    /// ready and able, `Busy`, `Stunned`, `Cooldown`, `NotKnown` with none).
     struct Held
     {
         ObjectGuid Target;

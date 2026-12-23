@@ -1290,7 +1290,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             if (std::find(casters.begin(), casters.end(), caster) == casters.end())
                 casters.push_back(caster);
         }
-        // The heals and controls due after the list's horizon, as far ahead as an interrupt used now is still away.
+        // The heals, controls and grave casts of scripts due after the list's horizon, as far ahead as an interrupt used now is still away.
         uint32 aheadMs = 0;
         for (BotKickPlan::Kicker const& kicker : snapshot.Kickers)
             if (kicker.Group == groupGuid && kicker.Alive)
@@ -1301,16 +1301,20 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             CollectPredictedCasts(enemy, aheadMs, coming, true);
             for (PredictedCast const& cast : coming)
             {
-                if (std::string_view(cast.Source) != "update_ic" || cast.Chance < 50 || !cast.Info->CanBeInterrupted(anchor, enemy))
+                bool const scripted = std::string_view(cast.Source) == "script_timeline";
+                if ((!scripted && std::string_view(cast.Source) != "update_ic") || cast.Chance < 50 || !cast.Info->CanBeInterrupted(anchor, enemy))
                     continue;
                 std::string reason;
                 int const danger = OpenCastKickDanger(cast.Info, cast.Info->IsChanneled(), reason);
-                if (danger > 3 || KickableCast(enemy, cast.Info->Id, anchor)
+                Spell const* const open = KickableCast(enemy, cast.Info->Id, anchor);
+                if ((!scripted && (danger > 3 || open))
                     || std::any_of(snapshot.Needs.begin() + firstNeed, snapshot.Needs.end(), [&](BotKickPlan::Need const& other)
-                        { return other.Caster == enemy->GetGUID() && other.Spell == cast.Info->Id; }))
+                        { return other.Caster == enemy->GetGUID() && other.Spell == cast.Info->Id && (!open || other.CastId.IsEmpty()); }))
                     continue;
+                // A script's caster begins the same cast again soon after the one that runs now is over.
+                uint32 const waitMs = open ? BotKickPlan::NextRepeatWaitMs(cast.DueMs, uint32(std::max<int32>(0, open->GetRemainingCastTime()))) : 0;
                 auto const rate = fight.Rates.find(enemy->GetGUID());
-                if (rate != fight.Rates.end() && double(enemy->GetHealth()) < rate->second * double(cast.DueMs) / 1000.0)
+                if (rate != fight.Rates.end() && double(enemy->GetHealth()) < rate->second * double(cast.DueMs + waitMs) / 1000.0)
                     continue;
                 BotKickPlan::Need need;
                 need.Group = groupGuid;
@@ -1318,11 +1322,13 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 need.CasterEntry = enemy->GetEntry();
                 need.Spell = cast.Info->Id;
                 need.Danger = uint8(danger);
-                need.StartMs = now + cast.DueMs;
-                need.EndMs = now + cast.LandMs;
+                need.StartMs = now + cast.DueMs + waitMs;
+                need.EndMs = now + cast.LandMs + waitMs;
                 need.Timer = true;
                 need.Ahead = true;
-                need.Cost = KickNeedCost(fight, enemy, cast.Info, need.Danger, nullptr, cast.LandMs);
+                need.Cost = KickNeedCost(fight, enemy, cast.Info, need.Danger, nullptr, cast.LandMs + waitMs);
+                if (danger > 3 && need.Cost < BOT_KICK_GRAVE_COST)
+                    continue;
                 need.Planned = BotPullPlanOrders::PlannedBot(controller, groupGuid, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry,
                     need.StartMs);
                 snapshot.Needs.push_back(need);

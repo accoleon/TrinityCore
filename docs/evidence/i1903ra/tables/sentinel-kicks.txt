@@ -1,0 +1,52 @@
+qr aa 1143 1333 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 3, 'accepted': 3, 'fired': 1, 'landed': 1, 'cancelled': 2} cost [0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 18, 'accepted': 18, 'fired': 12, 'landed': 12, 'cancelled': 6} cost [1.85, 1.83, 1.82, 1.65, 1.77, 1.74, 1.81, 1.81]
+qr ab 1072 1256 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 4, 'accepted': 4, 'fired': 5, 'landed': 5} cost [0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 16, 'accepted': 16, 'cancelled': 7, 'fired': 9, 'landed': 9} cost [1.74, 1.74, 1.71, 1.71, 1.78, 1.75, 1.77, 1.8]
+qr ac 1004 1185 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 7, 'accepted': 7, 'fired': 6, 'landed': 6, 'cancelled': 1} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 16, 'accepted': 16, 'cancelled': 6, 'fired': 10, 'landed': 10} cost [1.71, 1.7, 1.71, 1.66, 1.85, 1.86, 1.68, 1.66]
+qr ad 1004 1190 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 8, 'accepted': 8, 'fired': 4, 'landed': 4, 'cancelled': 4} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 14, 'accepted': 14, 'cancelled': 6, 'fired': 8, 'landed': 8, 'refused': 1} cost [1.64, 1.64, 1.72, 1.73, 1.88, 1.84, 1.77, 1.67]
+qr ba 1789 1932 wipe SHROUD hits {(1235829, None): (35, 10.9)}
+    (241872, 'Frigid Roar') {'issued': 11, 'accepted': 11, 'refused': 1, 'fired': 8, 'landed': 8, 'cancelled': 2} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 20, 'accepted': 20, 'cancelled': 8, 'refused': 4, 'fired': 8, 'landed': 8} cost [4.61, 4.64, 4.58, 5.74, 3.53, 7.72, 5.36, 4.8]
+qr ba 2161 2453 kill SHROUD hits {}
+    (244759, "Winter's Shroud") {'issued': 32, 'accepted': 32, 'fired': 22, 'landed': 22, 'cancelled': 10} cost [3.56, 3.56, 2.55, 2.53, 3.65, 2.53, 2.52, 2.52]
+qr bb 1897 2211 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 5, 'accepted': 5, 'fired': 5, 'landed': 5} cost [0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 32, 'accepted': 32, 'fired': 21, 'landed': 21, 'cancelled': 12} cost [2.52, 5.33, 3.33, 5.45, 2.41, 3.27, 6.02, 3.49]
+qr bc 1564 1863 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 10, 'accepted': 10, 'fired': 7, 'landed': 7, 'cancelled': 3} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 34, 'accepted': 34, 'cancelled': 8, 'fired': 25, 'landed': 25} cost [3.68, 3.64, 3.45, 3.56, 3.59, 2.42, 2.38, 4.21]
+qr bd 2118 2251 kill SHROUD hits {(1235829, None): (8, 2.3)}
+    (241872, 'Frigid Roar') {'issued': 9, 'accepted': 9, 'fired': 11, 'landed': 11} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 16, 'accepted': 16, 'fired': 12, 'landed': 12, 'cancelled': 4} cost [3.1, 4.92, 3.98, 1.91, 1.73, 2.03, 1.93, 3.08]
+qf aa 948 1139 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 4, 'accepted': 4, 'fired': 4, 'landed': 4} cost [0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 16, 'accepted': 16, 'cancelled': 5, 'fired': 11, 'landed': 11} cost [2.89, 2.88, 1.85, 1.69, 1.72, 1.89, 1.88, 1.65]
+qf ab 966 1207 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 6, 'accepted': 6, 'fired': 6, 'landed': 6} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 24, 'accepted': 24, 'fired': 13, 'landed': 13, 'cancelled': 12} cost [1.1, 1.07, 1.32, 1.34, 1.88, 1.87, 1.77, 1.78]
+qf ac 1125 1322 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 6, 'accepted': 6, 'fired': 4, 'landed': 4, 'cancelled': 3} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 17, 'accepted': 17, 'cancelled': 7, 'fired': 10, 'landed': 10} cost [2.88, 2.87, 2.86, 1.8, 1.79, 1.78, 1.7, 1.9]
+qf ad 974 1155 kill SHROUD hits {}
+    (241872, 'Frigid Roar') {'issued': 6, 'accepted': 6, 'cancelled': 2, 'fired': 4, 'landed': 4} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 17, 'accepted': 17, 'cancelled': 9, 'fired': 8, 'landed': 8} cost [1.87, 1.85, 1.87, 1.74, 1.7, 1.59, 1.65, 1.79]
+qf ba 1640 1776 wipe SHROUD hits {(1235829, None): (14, 3.5)}
+    (241872, 'Frigid Roar') {'issued': 10, 'accepted': 10, 'fired': 7, 'landed': 7, 'cancelled': 2} cost [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 13, 'accepted': 13, 'cancelled': 3, 'fired': 8, 'landed': 8, 'refused': 2} cost [6.23, 5.24, 2.07, 2.05, 2.25, 5.22, 4.04, 1.83]
+qf ba 2058 2458 wipe SHROUD hits {(1235829, None): (12, 4.4)}
+    (241872, 'Frigid Roar') {'issued': 1, 'accepted': 1, 'fired': 1, 'landed': 1} cost [0.5]
+    (244759, "Winter's Shroud") {'issued': 47, 'accepted': 47, 'cancelled': 16, 'fired': 34, 'landed': 34, 'refused': 1} cost [4.58, 4.58, 3.59, 3.58, 3.41, 2.29, 2.29, 2.3]
+qf bb 2298 2376 wipe SHROUD hits {(1235829, None): (11, 3.5)}
+    (241872, 'Frigid Roar') {'issued': 3, 'accepted': 3, 'fired': 3, 'landed': 3} cost [0.5, 0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 5, 'accepted': 5, 'fired': 5, 'landed': 5} cost [1.71, 1.71, 0.86, 1.33, 1.37]
+qf bc 2125 2206 wipe SHROUD hits {(1235829, None): (14, 4.3)}
+    (241872, 'Frigid Roar') {'issued': 2, 'accepted': 2, 'fired': 2, 'landed': 2} cost [0.5, 0.5]
+    (244759, "Winter's Shroud") {'issued': 6, 'accepted': 6, 'fired': 5, 'landed': 5} cost [1.92, 0.92, 0.97, 1.27, 0.32, 0.6]
+qf bc 2388 2539 interrupted SHROUD hits {}
+    (244759, "Winter's Shroud") {'issued': 12, 'accepted': 12, 'fired': 7, 'landed': 7, 'cancelled': 5} cost [2.48, 2.48, 2.41, 2.42, 2.41, 2.41, 2.55, 2.4]

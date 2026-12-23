@@ -916,6 +916,35 @@ TEST_CASE("BotDefensivePlan: a mark on the member and the next hit at members pi
     CHECK(BotDefensivePlan::NextRandomHitMs({}) == -1);
 }
 
+TEST_CASE("Battle res orders: a need nobody answers is held with what keeps the raiser nearest to casting", "[botbattleres]")
+{
+    ResFixture f;
+    BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
+    snapshot.Dead = { MakeDead(DpsA, "DpsA", MemberRole::Damage, Now - 3000) };
+    auto const why = [&]
+    {
+        std::vector<BotBattleResPlan::Held> held;
+        CHECK(BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held).empty());
+        REQUIRE(held.size() == 1);
+        return held[0].Why;
+    };
+    // All three recover from their last one, in reach or not.
+    for (BotBattleResPlan::Agent& agent : snapshot.Agents)
+        agent.ReadyInMs = 300000;
+    snapshot.Agents[0].InReach.clear();
+    CHECK(why() == Reason::Cooldown);
+    // One is ready but stunned, then able to act but too far.
+    snapshot.Agents[0].ReadyInMs = 0;
+    snapshot.Agents[0].CanAct = false;
+    CHECK(why() == Reason::Stunned);
+    snapshot.Agents[0].CanAct = true;
+    CHECK(why() == Reason::Range);
+    // Nobody living has one.
+    for (BotBattleResPlan::Agent& agent : snapshot.Agents)
+        agent.Alive = false;
+    CHECK(why() == Reason::NotKnown);
+}
+
 TEST_CASE("Battle res orders: a death the charge is kept from gets no order, and is held with the answer", "[botbattleres]")
 {
     ResFixture f;

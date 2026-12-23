@@ -1714,7 +1714,8 @@ bool BotAI::UpdateCasterEscort()
     if (SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(me, cooldownLeftMs, cooldownMs))
         reach = kick->GetMaxRange(false, me);
     bool const melee = reach <= 8.0f || ResolveCombatPosture(me) == CombatPosture::Melee;
-    float const standYd = melee ? me->GetMeleeRange(caster) - 1.0f : me->GetCombatReach() + caster->GetCombatReach() + reach - 3.0f;
+    float const standYd = BotCasterEscort::StandLevelYd(melee ? me->GetMeleeRange(caster) - 1.0f : me->GetCombatReach() + caster->GetCombatReach() + reach - 3.0f,
+        me->GetPositionZ() - caster->GetPositionZ());
     // On the way to it the member strikes what it passes; from CLOSE_YD of its place on the caster is a melee one's victim. A ranged one
     // strikes the stack on from there.
     bool const close = me->GetExactDist2d(caster) <= standYd + BotCasterEscort::CLOSE_YD;

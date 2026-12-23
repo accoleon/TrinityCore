@@ -34,6 +34,9 @@ namespace BotDefensiveAura
         }
     }
 
+    /// Whether an aura or a heal of \a landed is what an ordered \a spell does: the spell itself, or the aura its script applies.
+    inline constexpr bool Answers(uint32 spell, uint32 landed) { return spell && (landed == spell || landed == Of(spell)); }
+
     /// The aura that gives its caster more health beside a defensive that takes nothing off a hit, and the talent it comes with.
     struct HealthAura
     {

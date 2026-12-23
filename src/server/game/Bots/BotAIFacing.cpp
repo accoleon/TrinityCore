@@ -16,6 +16,7 @@
  */
 
 #include "BotConsumables.h"
+#include "BotDefensiveAura.h"
 #include "BotEncounterBoss.h"
 #include "BotPullApproachOrders.h"
 #include "BotShelterOrders.h"
@@ -915,7 +916,7 @@ void BotAI::NoteGroupCooldownHit(WorldObject const* caster, ObjectGuid castId, O
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
     if (!ai || !ai->_groupOrderSpell)
         return;
-    bool const ours = spellId == ai->_groupOrderSpell
+    bool const ours = BotDefensiveAura::Answers(ai->_groupOrderSpell, spellId)
         || (!ai->_groupOrderCastId.IsEmpty() && (castId == ai->_groupOrderCastId || originalCastId == ai->_groupOrderCastId));
     if (ours)
         sBotRotationMgr->NoteGroupCooldownOutcome(bot, target);
@@ -929,9 +930,9 @@ void BotAI::NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit cons
     if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
         return;
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
-    if (!ai || !ai->_externalOrderSpell || ai->_externalOrderSpell != spellId)
+    if (!ai || !ai->_externalOrderSpell || !BotDefensiveAura::Answers(ai->_externalOrderSpell, spellId))
         return;
-    sBotRotationMgr->NoteExternalOutcome(bot, spellId, target);
+    sBotRotationMgr->NoteExternalOutcome(bot, ai->_externalOrderSpell, target);
 }
 
 void BotAI::FaceBeforeCast(Spell const* spell)

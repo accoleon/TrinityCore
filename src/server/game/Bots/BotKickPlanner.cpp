@@ -465,6 +465,12 @@ namespace BotKickPlan
         return channel || moving || castMs <= LEFT_MS ? 0 : std::min({ HOLD_MS, castMs / 2, castMs - LEFT_MS });
     }
 
+    uint32 NextRepeatWaitMs(uint32 dueMs, uint32 leftMs)
+    {
+        constexpr uint32 AFTER_MS = 2000;
+        return std::max(dueMs, leftMs + AFTER_MS) - dueMs;
+    }
+
     bool InterruptsShort(uint32 casters, std::vector<uint32> const& cooldownsMs)
     {
         // An interrupted caster starts its next cast after the lockout and is kicked in it after the hold.
@@ -531,6 +537,14 @@ namespace BotKickPlan
         constexpr int64 OVERDUE_MS = 500;
         constexpr float OVERDUE_COST = 2.0f;
         return Diff(nowMs, dueMs) > OVERDUE_MS && cost < openCost * OVERDUE_COST;
+    }
+
+    /// Whether a cast that costs \a cost takes the interrupt of an order not carried out yet on one that costs \a otherCost: it costs at
+    /// least twice as much.
+    static bool TakesFrom(float cost, float otherCost)
+    {
+        constexpr int64 TAKEN_COST = 2;
+        return CostStep(cost) > CostStep(otherCost) && CostStep(cost) >= CostStep(otherCost) * TAKEN_COST;
     }
 
     bool Before(Order const& a, Order const& b)
@@ -652,13 +666,18 @@ namespace BotKickPlan
             // kicker for a cast the caster may never start (it dies first, its timer waits for its other casts). Until
             // then the kicker it would go to is held for it (no order), so the casts after it in this pass do not
             // spend that kicker's interrupt.
+            // While the caster still casts the same spell, an order on its next one would be taken for the running cast's.
+            bool const runs = need.Ahead && std::any_of(snapshot.Needs.begin(), snapshot.Needs.end(),
+                [&need](Need const& other) { return !other.CastId.IsEmpty() && other.Caster == need.Caster && other.Spell == need.Spell; });
             bool const holdOnly = need.CastId.IsEmpty() && need.Timer
-                && Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need));
+                && (runs || Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need)));
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
             Kicker const* fallback = nullptr;
             Kicker const* kept = nullptr;
             bool keptReaches = false;
+            Kicker const* taken = nullptr;      // committed to a cast that costs far less, which it has not kicked yet
+            bool takenInRange = false;
             // The planned kicker first, then the rank order. A planned kicker that can kick but stands out of its reach for
             // now (thrown back, stepping out of a hazard) is waited for while the cast leaves PlannedWaitMs past its last
             // window; a planned melee kicker that can step in steps in.
@@ -712,6 +731,7 @@ namespace BotKickPlan
                 }
 
                 bool conflict = false;
+                bool takes = false;
                 for (Commitment const& other : committed)
                 {
                     if (other.Bot != kicker->Bot)
@@ -722,9 +742,12 @@ namespace BotKickPlan
                         || CostStep(other.Cost) < CostStep(need.Cost)
                         || (CostStep(other.Cost) == CostStep(need.Cost) && other.Danger >= need.Danger)))
                         continue;
-                    conflict = conflicts(*kicker, need, other);
+                    if (!conflicts(*kicker, need, other))
+                        continue;
+                    conflict = holdOnly || unable || healerFallback || !other.Id || !TakesFrom(need.Cost, other.Cost);
                     if (conflict)
                         break;
+                    takes = true;
                 }
                 if (conflict)
                 {
@@ -749,6 +772,18 @@ namespace BotKickPlan
                 if (!reach)
                 {
                     passed(kicker, "no_reach");
+                    continue;
+                }
+                if (takes)
+                {
+                    bool const arrives = reach->InRange
+                        || (reach->StepIn && Diff(need.EndMs, now) - int64(reach->TravelMs) >= int64(config.StepInMinLeftMs));
+                    if (arrives && (!taken || (reach->InRange && !takenInRange)))
+                    {
+                        taken = kicker;
+                        takenInRange = reach->InRange;
+                    }
+                    passed(kicker, "cheaper_order");
                     continue;
                 }
                 if (reach->InRange && healerFallback)
@@ -789,7 +824,7 @@ namespace BotKickPlan
             }
             if (waitForPlanned)
                 continue;
-            Kicker const* const chosen = kept ? kept : inRange ? inRange : stepIn ? stepIn : fallback;
+            Kicker const* const chosen = kept ? kept : inRange ? inRange : stepIn ? stepIn : taken ? taken : fallback;
             if (!chosen)
             {
                 if (unable)
@@ -822,15 +857,15 @@ namespace BotKickPlan
             order.Kick.ExpireMs = need.EndMs + 500;
             order.Kick.Priority = need.Danger;
             order.Kick.Cost = need.Cost;
-            order.Kick.StepIn = !inRange && chosen == stepIn;
+            order.Kick.StepIn = !inRange && (chosen == stepIn || (chosen == taken && !takenInRange));
             order.State = OrderState::Issued;
             order.StateMs = now;
             order.Attempt = lastFailed ? uint8(std::min(255, lastFailed->Attempt + 1)) : 0;
             order.Replaces = lastFailed ? lastFailed->Id : 0;
-            // The predicted order an open cast takes the interrupt of is given up, so that its cast gets another kicker.
-            if (!need.CastId.IsEmpty())
+            // The order this one takes the interrupt of is given up, so that its cast gets another kicker.
+            if (!need.CastId.IsEmpty() || chosen == taken)
                 for (Commitment const& other : committed)
-                    if (other.Bot == chosen->Bot && !other.Open && other.Id && conflicts(*chosen, need, other))
+                    if (other.Bot == chosen->Bot && (!other.Open || chosen == taken) && other.Id && conflicts(*chosen, need, other))
                     {
                         order.Kick.Preempts = other.Id;
                         break;
