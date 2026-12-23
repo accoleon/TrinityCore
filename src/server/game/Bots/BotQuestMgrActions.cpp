@@ -7166,15 +7166,16 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // and the quest's other such objectives with it, so it is paid for before the row's own count ends the row;
         // else a spawned object whose use spell gives that credit is used at the row's point.
         // A still open credit entry that a spell click gives, with no other creature to kill for it and no attackable
-        // creature of its own near, is clicked; a spawned creature of the entry itself does not make it a hunt.
-        if (step.QuestId == questId && step.ObjectiveIndex >= 1 && !bot->IsInCombat())
+        // creature of its own near, is clicked; a spawned creature of the entry itself does not make it a hunt, and in a
+        // fight the row waits for the click.
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1)
             if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
                 if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex))
                     if (own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0)
                     {
                         uint32 const entry = uint32(own->ObjectID);
                         std::vector<uint32> const& killers = GetKillCreditCreatures(entry);
-                        if (!CreatureEntryIsSpawned(entry) && killers.empty()
+                        if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && killers.empty()
                             && (CreditGossipObjective(bot, state, step)
                                 || (SpawnedGameObjectSpellCredits(entry) && CreditGameObjectDeliveredObjective(bot, state, step))))
                             return;
@@ -7182,9 +7183,16 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         if (!IsGuideQuestObjectiveDone(bot, questId, *own) && GetSpellClickCreditIndex().contains(entry)
                             && std::ranges::all_of(killers, [entry](uint32 killer) { return killer == entry; })
                             && std::ranges::none_of(CreaturesOfEntries(bot, { entry }, BOT_CREATURE_SEARCH_RANGE),
-                                [bot](Creature const* creature) { return bot->IsValidAttackTarget(creature); })
-                            && CreditSpellClickObjective(bot, state, step))
-                            return;
+                                [bot](Creature const* creature) { return bot->IsValidAttackTarget(creature); }))
+                        {
+                            if (bot->IsInCombat())
+                            {
+                                if (CreatureEntryIsSpawned(entry))
+                                    return;
+                            }
+                            else if (CreditSpellClickObjective(bot, state, step))
+                                return;
+                        }
                     }
 
         // The row's own objective (Zygor's 1-based `|q q/n`) is full while the quest's others are not: the row is done
