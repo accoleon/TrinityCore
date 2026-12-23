@@ -184,7 +184,12 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go, std::string* why)
     if (!loot)
         return refuse("no_loot");
     if (loot->isLooted())
-        return refuse(Trinity::StringFormat("loot_looted items {}", uint32(loot->items.size())));
+    {
+        // Nothing to take, but the use opened the view: it is closed as a client closes an empty loot window.
+        std::string reason = Trinity::StringFormat("loot_looted items {}", uint32(loot->items.size()));
+        bot->GetSession()->DoLootRelease(loot);
+        return refuse(std::move(reason));
+    }
 
     bool const lootedAnything = StoreLootView(bot, *loot);
     if (!lootedAnything && why)
