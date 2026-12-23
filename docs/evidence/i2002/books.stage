@@ -1,0 +1,7 @@
+# Two level 13 Alliance Shadow Priests at the first library book, on the guide's first book row.
+bot Bookena,Bookrin dwarf priest shadow 13
+    gear provision dps normal
+    quest 66000 held
+    route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 81
+    at 2444 4181 397 60
+    goal questing
