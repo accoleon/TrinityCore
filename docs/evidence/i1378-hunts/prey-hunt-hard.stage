@@ -1,0 +1,13 @@
+# Item 1378: one recorded Prey hunt; the other eleven offers of the day are marked rewarded, so 91244 is the only choice.
+defaults
+  level 90
+  goal none
+
+bot Huntmonk pandaren alliance male monk windwalker
+  gear provision dps mplus 10
+  quests rewarded 90806 92926 92945 93043 93086 91116 91119 91098 91095 91234 91252 91242 91225 91237 91269 91229
+  at 0 8557 -4899.5 25.3 4.44
+  .bots cast Huntmonk 1271453
+
+party Huntmonk
+  camera Huntmonk manual

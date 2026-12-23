@@ -1,0 +1,13 @@
+# Item 1378: one recorded Prey hunt; the other eleven offers of the day are marked rewarded, so 91116 is the only choice.
+defaults
+  level 90
+  goal none
+
+bot Huntmaged human female mage frost
+  gear provision dps mplus 10
+  quests rewarded 90806 92926 92945 93043 93086 91119 91098 91095 91244 91234 91252 91242 91225 91237 91269 91229
+  at 0 8557 -4899.5 25.3 4.44
+  .bots cast Huntmaged 1271453
+
+party Huntmaged
+  camera Huntmaged manual

@@ -43,7 +43,7 @@ namespace
     constexpr uint32 NPC_HUNT_TABLE = 245824;
     constexpr uint32 NPC_COALESCED_ANGUISH = 257205;
 
-    constexpr float TABLE_REACH_YD = 6.0f;              // PreyHuntMgr opens the table within 10 yd
+    constexpr float TABLE_REACH_YD = 3.0f;              // a client closes the table map at once when opened from farther off
     constexpr float TABLE_KEEP_YD = 9.0f;               // bots make room for each other around it
     constexpr float CRYSTAL_KEEP_YD = 60.0f;            // farther than this, a routed way back
     constexpr float ZONE_ARRIVAL_YD = 25.0f;
