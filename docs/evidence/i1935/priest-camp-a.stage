@@ -1,0 +1,13 @@
+# The two camp A bots again: their first stage lost quest 11 to the guide selection that ran before the route line.
+defaults
+  level 6
+  quest 11 held
+  route "RestedXP Midnight\ac) Elwynn Forest 1 2" step 51
+  goal questing
+
+
+bot Praela human female priest
+  at 0 -9490.9 284.6 53.4
+
+bot Priscel human male priest
+  at 0 -9569.7 307.7 54.6

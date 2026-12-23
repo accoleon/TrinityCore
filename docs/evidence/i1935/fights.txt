@@ -1,0 +1,37 @@
+slice died rows 1 shared fights 3
+== slice solo: fights 61
+  1: fights 50 won 49 died 0 other 1 mean_end_hp 82.9 won_end_hp 82.6 mana_at_death [] with17 27 with2061 1
+  2: fights 9 won 9 died 0 other 0 mean_end_hp 66.9 won_end_hp 66.9 mana_at_death [] with17 9 with2061 6
+  3+: fights 2 won 1 died 1 other 0 mean_end_hp 30.6 won_end_hp 61.2 mana_at_death [1.9] with17 2 with2061 2
+== slice shared: fights 3
+  1: fights 3 won 3 died 0 other 0 mean_end_hp 86.9 won_end_hp 86.9 mana_at_death [] with17 1 with2061 0
+  2: 0
+  3+: 0
+solo 2+ with 17: 11  verified only: 10
+   {'g': 96, 'start': 1819, 'end': 2551, 'n': 2, 'shared': False, 'res': 'won', 'hp': 80.1742935180664, 'mana': None, 'c17': 3, 'u17': 2, 'c2061': 2, 'kills': 2, 'ms': 40940}
+   {'g': 97, 'start': 1735, 'end': 2650, 'n': 3, 'shared': False, 'res': 'won', 'hp': 61.22004318237305, 'mana': None, 'c17': 3, 'u17': 2, 'c2061': 5, 'kills': 3, 'ms': 54676}
+   {'g': 98, 'start': 2882, 'end': 3044, 'n': 2, 'shared': False, 'res': 'won', 'hp': 66.2309341430664, 'mana': None, 'c17': 3, 'u17': 0, 'c2061': 1, 'kills': 2, 'ms': 27884}
+   {'g': 96, 'start': 3055, 'end': 3806, 'n': 4, 'shared': False, 'res': 'died', 'hp': 0, 'mana': 1.8867924213409424, 'c17': 0, 'u17': 5, 'c2061': 6, 'kills': 3, 'ms': 70568}
+   {'g': 95, 'start': 3381, 'end': 3902, 'n': 2, 'shared': False, 'res': 'won', 'hp': 78.4313735961914, 'mana': None, 'c17': 3, 'u17': 1, 'c2061': 2, 'kills': 2, 'ms': 38103}
+   {'g': 96, 'start': 3946, 'end': 4014, 'n': 0, 'shared': False, 'res': 'evade', 'hp': 100, 'mana': None, 'c17': 0, 'u17': 0, 'c2061': 0, 'kills': 0, 'ms': 4937}
+   {'g': 96, 'start': 4025, 'end': 4424, 'n': 2, 'shared': False, 'res': 'won', 'hp': 75.38126373291016, 'mana': None, 'c17': 1, 'u17': 3, 'c2061': 1, 'kills': 2, 'ms': 32507}
+   {'g': 95, 'start': 4056, 'end': 4440, 'n': 2, 'shared': False, 'res': 'won', 'hp': 61.43790817260742, 'mana': None, 'c17': 1, 'u17': 3, 'c2061': 1, 'kills': 2, 'ms': 32506}
+   {'g': 98, 'start': 5077, 'end': 5269, 'n': 2, 'shared': False, 'res': 'won', 'hp': 56.64487838745117, 'mana': None, 'c17': 3, 'u17': 0, 'c2061': 0, 'kills': 2, 'ms': 22703}
+   {'g': 95, 'start': 5605, 'end': 5868, 'n': 2, 'shared': False, 'res': 'won', 'hp': 49.67320251464844, 'mana': None, 'c17': 3, 'u17': 0, 'c2061': 0, 'kills': 2, 'ms': 25122}
+   {'g': 98, 'start': 5849, 'end': 6238, 'n': 2, 'shared': False, 'res': 'won', 'hp': 75.38126373291016, 'mana': None, 'c17': 3, 'u17': 0, 'c2061': 1, 'kills': 2, 'ms': 28367}
+   {'g': 96, 'start': 6530, 'end': 6760, 'n': 2, 'shared': False, 'res': 'won', 'hp': 58.82352828979492, 'mana': None, 'c17': 3, 'u17': 0, 'c2061': 0, 'kills': 2, 'ms': 24180}
+[((17, 'cast_unverified'), 18), ((17, 'cast_verified'), 59), ((585, 'cast_verified'), 435), ((2061, 'cast_verified'), 20)]
+Counter({(17, 'cast_unverified', 'the core applied nothing measurable (no health change and no aura)'): 18})
+17 absorbs: hits 72 unscaled 10425 effective hp 426.6
+DIED 3807 96 Riverpaw Runt 1 1.8867924213409424 73 -10030.4921875 620.7553100585938
+live Kaisa died rows 10 shared fights 0
+== live Kaisa solo: fights 56
+  1: fights 38 won 38 died 0 other 0 mean_end_hp 78.3 won_end_hp 78.3 mana_at_death [] with17 0 with2061 0
+  2: fights 10 won 8 died 2 other 0 mean_end_hp 33.1 won_end_hp 41.3 mana_at_death [92.2, 95.5] with17 0 with2061 0
+  3+: fights 8 won 0 died 8 other 0 mean_end_hp 0.0 won_end_hp 0.0 mana_at_death [97.0, 92.8, 94.7, 96.6, 94.2, 92.3, 92.7, 92.6] with17 0 with2061 0
+== live Kaisa shared: fights 0
+  1: 0
+  2: 0
+  3+: 0
+[((585, 'cast_unverified'), 15), ((585, 'cast_verified'), 369)]
+Counter()

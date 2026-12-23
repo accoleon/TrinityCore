@@ -1,0 +1,18 @@
+# Four level 6 Human Priests at the kill step of quest 11, two at each camp, in starting gear.
+defaults
+  level 6
+  quest 11 held
+  route "RestedXP Midnight\ac) Elwynn Forest 1 2" step 51
+  goal questing
+
+bot Praela human female priest
+  at 0 -9490.9 284.6 53.4
+
+bot Priscel human male priest
+  at 0 -9569.7 307.7 54.6
+
+bot Privana human female priest
+  at 0 -9979.3 575.8 37.7
+
+bot Proden human male priest
+  at 0 -9947.6 590.4 39.1
