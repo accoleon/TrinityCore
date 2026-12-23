@@ -1,0 +1,156 @@
+## Duelg
+14:37:43 selection.goal_set {"from": "default", "to": "none"}
+14:37:43 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 66078}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:39:16 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000000BE", "result": "credits_nothing"}
+14:39:16 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000000BE", "target_hp": 100}
+14:39:27 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:39:54 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004B", "result": "credits_nothing"}
+14:39:54 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-000000004B", "target_hp": 100}
+14:40:05 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:40:17 interact.talk {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CA", "kind": "not_an_objective", "result": "credits_nothing"}
+14:40:17 step.failed {"step": 379, "reason": "interaction_no_credit", "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2"}
+14:48:00 logout.logout {"reason": "shutdown"}
+## Duelh
+14:37:43 selection.goal_set {"from": "default", "to": "none"}
+14:37:43 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 66078}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:39:29 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000000BF", "result": "credits_nothing"}
+14:39:29 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000000BF", "target_hp": 100}
+14:39:40 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:40:14 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CB", "result": "credits_nothing"}
+14:40:14 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CB", "target_hp": 100}
+14:40:21 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:40:25 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CC", "result": "credits_nothing"}
+14:40:25 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CC", "target_hp": 100}
+14:40:36 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 2, "to": 3}
+14:40:51 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CE", "result": "credits_nothing"}
+14:40:51 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CE", "target_hp": 100}
+14:40:58 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 3, "to": 4}
+14:41:11 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CF", "result": "credits_nothing"}
+14:41:11 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CF", "target_hp": 100}
+14:41:23 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 4, "to": 5}
+14:41:44 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D2", "result": "credits_nothing"}
+14:41:44 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D2", "target_hp": 100}
+14:41:54 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 5, "to": 6}
+14:42:10 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D3", "result": "credits_nothing"}
+14:42:10 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D3", "target_hp": 100}
+14:42:21 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 6, "to": 7}
+14:42:32 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D6", "result": "credits_nothing"}
+14:42:32 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004D6", "target_hp": 100}
+14:42:42 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 7, "to": 8}
+14:42:42 quest.objectives_done {"step": 379, "quest": 66078}
+14:42:53 quest.turned_in {"step": 386, "quest": 66078, "entry": 186274, "to": "npc"}
+14:42:53 quest.accepted {"step": 387, "quest": 65957, "entry": 186274, "from": "npc"}
+14:42:54 quest.accepted {"step": 388, "quest": 65956, "entry": 192795, "from": "npc"}
+14:43:07 quest.accepted {"step": 389, "quest": 66003, "entry": 187609, "from": "npc"}
+14:46:54 quest.objectives_done {"step": 390, "quest": 66003}
+14:47:53 quest.turned_in {"step": 391, "quest": 66003, "entry": 187609, "to": "npc"}
+14:47:53 quest.accepted {"step": 392, "quest": 66369, "entry": 187609, "from": "npc"}
+14:48:00 logout.logout {"reason": "shutdown"}
+## Dueli
+14:37:43 selection.goal_set {"from": "default", "to": "none"}
+14:37:44 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 66078}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.staged {"step": 379, "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2", "step_order": 241}
+14:39:40 interact.gossip {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000000C0", "result": "credits_nothing"}
+14:39:40 rotation.engage {"entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000000C0", "target_hp": 100}
+14:39:51 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 0, "to": 1}
+14:40:04 interact.gossip {"step": 379, "quest": 66078, "entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CA", "result": "credits_nothing"}
+14:40:04 rotation.engage {"entry": 187189, "guid": "Creature-0-1-2444-0-187189-00000004CA", "target_hp": 100}
+14:40:15 quest.objective {"step": 379, "quest": 66078, "objective": 423893, "object": 187158, "from": 1, "to": 2}
+14:40:38 interact.talk {"step": 379, "quest": 66078, "entry": 187187, "guid": "Creature-0-1-2444-0-187187-00000004CC", "kind": "not_an_objective", "result": "credits_nothing"}
+14:40:38 step.failed {"step": 379, "reason": "interaction_no_credit", "guide": "RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2"}
+14:48:00 logout.logout {"reason": "shutdown"}
+## Sxanna
+14:37:44 selection.goal_set {"from": "default", "to": "none"}
+14:37:44 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 79105}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.staged {"step": 71, "guide": "Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)", "step_order": 44}
+14:39:17 quest.objective {"step": 71, "quest": 79105, "objective": 445483, "object": 3454, "from": 0, "to": 1}
+14:40:09 quest.objective {"step": 72, "quest": 79105, "objective": 445483, "object": 3454, "from": 1, "to": 2}
+14:40:58 quest.objective {"step": 73, "quest": 79105, "objective": 445483, "object": 3454, "from": 2, "to": 3}
+14:41:46 quest.objective {"step": 74, "quest": 79105, "objective": 445483, "object": 3454, "from": 3, "to": 4}
+14:42:22 quest.objective {"step": 75, "quest": 79105, "objective": 445483, "object": 3454, "from": 4, "to": 5}
+14:43:02 quest.objective {"step": 76, "quest": 79105, "objective": 445483, "object": 3454, "from": 5, "to": 6}
+14:43:40 quest.objective {"step": 77, "quest": 79105, "objective": 445483, "object": 3454, "from": 6, "to": 7}
+14:44:15 quest.objective {"step": 78, "quest": 79105, "objective": 445483, "object": 3454, "from": 7, "to": 8}
+14:44:59 quest.objective {"step": 79, "quest": 79105, "objective": 445483, "object": 3454, "from": 8, "to": 9}
+14:45:36 quest.objective {"step": 80, "quest": 79105, "objective": 445483, "object": 3454, "from": 9, "to": 10}
+14:47:05 quest.objectives_done {"step": 81, "quest": 79105}
+14:47:49 quest.turned_in {"step": 83, "quest": 79105, "entry": 223256, "to": "npc"}
+14:47:50 quest.accepted {"step": 84, "quest": 79106, "entry": 223256, "from": "npc"}
+14:48:00 logout.logout {"reason": "shutdown"}
+## Sxberta
+14:37:44 selection.goal_set {"from": "default", "to": "none"}
+14:37:44 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 79105}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.staged {"step": 71, "guide": "Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)", "step_order": 44}
+14:40:08 step.bound {"step": 71, "quest": 79105, "entry": 222425, "kind": "wait_respawn", "budget_ms": 90000}
+14:40:20 quest.objective {"step": 71, "quest": 79105, "objective": 445483, "object": 3454, "from": 0, "to": 1}
+14:41:11 quest.objective {"step": 72, "quest": 79105, "objective": 445483, "object": 3454, "from": 1, "to": 2}
+14:42:00 quest.objective {"step": 73, "quest": 79105, "objective": 445483, "object": 3454, "from": 2, "to": 3}
+14:42:48 step.bound {"step": 74, "quest": 79105, "entry": 222474, "kind": "wait_respawn", "budget_ms": 90000}
+14:42:50 quest.objective {"step": 74, "quest": 79105, "objective": 445483, "object": 3454, "from": 3, "to": 4}
+14:43:29 quest.objective {"step": 75, "quest": 79105, "objective": 445483, "object": 3454, "from": 4, "to": 5}
+14:44:10 quest.objective {"step": 76, "quest": 79105, "objective": 445483, "object": 3454, "from": 5, "to": 6}
+14:44:54 quest.objective {"step": 77, "quest": 79105, "objective": 445483, "object": 3454, "from": 6, "to": 7}
+14:45:29 quest.objective {"step": 78, "quest": 79105, "objective": 445483, "object": 3454, "from": 7, "to": 8}
+14:46:03 quest.objective {"step": 79, "quest": 79105, "objective": 445483, "object": 3454, "from": 8, "to": 9}
+14:46:43 quest.objective {"step": 80, "quest": 79105, "objective": 445483, "object": 3454, "from": 9, "to": 10}
+14:46:43 quest.objectives_done {"step": 80, "quest": 79105}
+14:47:20 quest.turned_in {"step": 83, "quest": 79105, "entry": 223256, "to": "npc"}
+14:47:21 quest.accepted {"step": 84, "quest": 79106, "entry": 223256, "from": "npc"}
+14:48:00 logout.logout {"reason": "shutdown"}
+## Catchaa
+14:37:44 selection.goal_set {"from": "default", "to": "none"}
+14:37:44 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 26394}
+14:37:44 quest.staged {"quest": 26394}
+14:37:44 quest.staged {"quest": 38663}
+14:37:44 quest.staged {"quest": 38663}
+14:37:44 quest.staged {"quest": 38719}
+14:37:44 quest.staged {"quest": 38719}
+14:37:44 quest.staged {"quest": 38721}
+14:37:44 quest.staged {"quest": 65994}
+14:37:44 quest.staged {"quest": 65994}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.staged {"step": 310, "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2", "step_order": 196}
+14:37:48 selection.goal_set {"from": "questing", "to": "none"}
+14:37:51 logout.logout {"reason": "parked"}
+14:37:52 selection.goal_applied {"result": "applied"}
+14:38:09 death.died {"step": -1, "killer_entry": 95247, "guide": ""}
+14:38:11 logout.logout {"reason": "parked"}
+14:38:12 selection.goal_applied {"result": "applied"}
+14:38:19 selection.goal_set {"from": "none", "to": "questing"}
+14:38:19 cursor.resumed {"step": 310, "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:38:46 logout.logout {"reason": "parked"}
+## Catchba
+14:37:43 selection.goal_set {"from": "default", "to": "none"}
+14:37:43 selection.goal_applied {"result": "memory"}
+14:37:44 quest.staged {"quest": 26394}
+14:37:44 quest.staged {"quest": 26394}
+14:37:44 quest.staged {"quest": 38663}
+14:37:44 quest.staged {"quest": 38663}
+14:37:44 quest.staged {"quest": 38719}
+14:37:44 quest.staged {"quest": 38719}
+14:37:44 quest.staged {"quest": 38721}
+14:37:44 quest.staged {"quest": 65994}
+14:37:44 quest.staged {"quest": 65994}
+14:37:44 selection.goal_set {"from": "none", "to": "questing"}
+14:37:44 cursor.fast_forward {"step": 310, "quest": 38721, "from": "RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2", "kind": "caught_up", "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:38:55 death.died {"step": 310, "killer_entry": 93031, "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:39:55 death.died {"step": 310, "killer_entry": 93031, "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:39:59 quest.given_up {"step": 310, "quest": 38721, "reason": "objective_outmatched"}
+14:40:09 quest.given_up {"step": 311, "quest": 38721, "reason": "the route gave up on it for this pass [objective_outmatched]"}
+14:41:06 death.died {"step": 311, "killer_entry": 93031, "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:42:18 death.died {"step": 311, "killer_entry": 93031, "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:42:56 step.failed {"step": 311, "reason": "step_break_offs", "guide": "RestedXP Midnight\\bc) Val'sharah Speedrun Midnight (A) 2"}
+14:48:00 logout.logout {"reason": "shutdown"}

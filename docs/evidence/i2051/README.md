@@ -79,3 +79,26 @@ Duel bot made exactly 12 picks (all logged `credits_nothing`, the credit coming 
 mostly end `evade` (15 of 16, 12 of 12, 12 of 12). 12 is `BOT_PAID_GOSSIP_MAX_ATTEMPTS`: by the code,
 `CreditGossipSelectObjective` then returns false and `DoKill` goes on to the `not an objective` test, which fails the
 step. After the failure the bots log nothing more (`Pool.hold.kept` `step_relog`; the pool was off in this wave).
+
+## Combined wave on d80374e2608 (items 2051, 2062, 2088; `combined.stage`, staged 14:37:44 PST, fresh events database)
+
+Boot: pass. The branch's world SQL `2026_12_26_15`-`_24` and characters `2026_12_24_99` are in `updates`, `smart_scripts`
+25, 27, 28 of 187187 and 187189 and spawns 99543320-99543329 are present. `DBErrors.log` has one line for a 187189
+spawn (`WaypointMovementGenerator::DoInitialize: couldn't load path`). Auto-login pool off for the wave.
+Rows: `combined-events.py` / `combined-events.txt`.
+
+| bot | check | result | s | rows |
+|---|---|---|---|---|
+| Duelh | 66078 | pass | 298 | 423893 8/8 14:42:42, turned in 14:42:53; 0 deaths |
+| Duelg | 66078 | fail | 153 | 2/8; 14:40:17 `step.failed` `interaction_no_credit` on 187189 `...04CA`, which Dueli had beaten at 14:40:15; 0 deaths |
+| Dueli | 66078 | fail | 174 | 2/8; 14:40:38 the same on 187187 `...04CC`, which Duelh had beaten at 14:40:36; 0 deaths |
+| Sxanna | 79105 | pass | 472 | 445483 10/10 14:45:36 |
+| Sxberta | 79105 | pass | 539 | `wait_respawn` 14:40:08 and 14:42:48, 10/10 14:46:43, turned in 14:47:20 |
+| Catchaa (R1) | catch-up | pass | 35 | 14:38:19 `cursor.resumed` step 310 (`zygor_step` 196), no `cursor.dropped`, no give-up |
+| Catchba (B1) | catch-up | fail | 300 | 14:37:44 `fast_forward` `caught_up`; four deaths to 93031, 38721 given up 14:39:59 (`objective_outmatched`), no credit, accept or turn-in; 14:42:56 `step_break_offs` on the 38719 turn-in |
+
+No `mechanic_skip`, `spawnless_objective` or `interacting` row for 66078 or 79105.
+
+The two 66078 failures are a bot reaching a Blacktalon in the 3 s between its defeat by another bot and its despawn (no
+gossip flag). `DoKill` fails the row instead of holding it, so by the conditions before `HoldBoundRow`
+(`BotQuestMgrActions.cpp`) `ObjectiveCreditStalled` was set; which call sets it is not logged (`Bot.Questing.Debug = 0`).
