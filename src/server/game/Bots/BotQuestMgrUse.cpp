@@ -4605,7 +4605,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
 
     // While the item's cast/channel is in flight, wait it out instead of
     // starting another one (the extinguisher channels for 5 seconds).
-    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    if (BotTravelMgr::WaitsOutCast(bot))
         return true;
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);

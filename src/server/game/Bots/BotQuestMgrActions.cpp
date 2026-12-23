@@ -9897,7 +9897,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 pick = held;
         };
         if (state.ClickCastStep == state.Step && !state.GameObjectTarget.IsEmpty()
-            && (bot->IsNonMeleeSpellCast(false) || bot->GetLootGUID() == state.GameObjectTarget))
+            && (BotTravelMgr::WaitsOutCast(bot) || bot->GetLootGUID() == state.GameObjectTarget))
             keep(state.GameObjectTarget);
         if (!pick && state.ClickLootStep == state.Step)
             keep(state.ClickLootSource);
@@ -10040,7 +10040,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         return;
     if (state.ClickCastStep == state.Step)
     {
-        if (bot->IsNonMeleeSpellCast(false))
+        if (BotTravelMgr::WaitsOutCast(bot))
             return;
 
         // The use's own credit landed during the wait: the object credits through its own use, so the step's next use
