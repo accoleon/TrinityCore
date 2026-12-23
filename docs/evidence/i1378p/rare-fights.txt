@@ -1,0 +1,68 @@
+# ten random rares, one hunter each (build before the tap-list fix); second list: four Zul'Aman rares after it
+Eversha | Coralfang 250683 | 16 s | open corpse of 'Coralfang' entry 250683: 251788x1 264629x1 quest 94687x1 -> took 1
+Eversha | Terrinor 250876 | 21 s | open corpse of 'Terrinor' entry 250876: 242639x1 264537x1 quest 94689x1 -> took 1
+Eversha | Bloated Snapdragon 250582 | 21 s | open corpse of 'Bloated Snapdragon' entry 250582: 242639x3 251788x1 251791x1 264560x1 quest 94685x1 -> took 1
+Zulsha | Lightwood Borer 242028 | 16 s | open corpse of 'Lightwood Borer' entry 242028: 251784x1 264640x1 quest 94699x1 -> took 1
+Zulsha | Ash'an the Empowered 245692 | 70 s | open corpse of 'Ash'an the Empowered' entry 245692: -> took 0
+Zulsha | Voidtouched Crustacean 242034 | 43 s | open corpse of 'Voidtouched Crustacean' entry 242034: -> took 0
+Harasha | Chironex 249844 | 22 s | open corpse of 'Chironex' entry 249844: 252957x1 260614x1 264538x1 quest 94713x1 -> took 1
+Harasha | Annulus the Worldshaker 250358 | 80 s | open corpse of 'Annulus the Worldshaker' entry 250358: 260664x1 quest 94726x1 -> took 1
+Voidsha | Bilemaw the Gluttonous 256770 | 117 s | open corpse of 'Bilemaw the Gluttonous' entry 256770: 248086x1 242639x3 246951x2 264623x1 quest 94752x1 -> took 1
+Voidsha | Aeonelle Blackstar 256924 | 21 s | open corpse of 'Aeonelle Blackstar' entry 256924: 248086x1 246951x6 264637x1 quest 94751x1 -> took 1
+
+INFO Bot 'Zulsha' open: corpse of 'Necrohexxer Raz'ka' (entry 242023): 260651x1 quest 94683x1 -> took 1
+INFO Bot 'Zulsha' open: corpse of 'The Snapping Scourge' (entry 242024): 242639x2 260665x1 quest 94697x1 -> took 1
+INFO Bot 'Zulsha' open: corpse of 'Mrrlokk' (entry 245975): -> took 0
+INFO Bot 'Zulsha' open: corpse of 'Poacher Rav'ik' (entry 247976): quest 94701x1 -> took 1
+
+# abilities: rare | spell | name | how the timeline saw it | times | hits on the bots
+238498 Territorial Voidscythe|1247161|Slaughter Prey|update_ic,cast_bar|2|1
+238498 Territorial Voidscythe|1251145|Decroding Essence|update_ic,cast_bar|2|0
+240129 Overfester Hydra|1262705|Lightbloom Salvo|update_ic|1|0
+242027 Depthborn Eelamental|1267221|Shrieking Eel|update_ic|1|0
+242031 Spinefrill|1270885|Expel Poison|update_ic|1|5
+242032 Oophaga|388747|Poisonous Lick|update_ic,cast_bar|2|0
+242033 Tiny Vermin|1264222|Siphoning Bite|update_ic,cast_bar|2|1
+242033 Tiny Vermin|1267125|Unusually-Sized Parasite|health_pct|2|0
+242033 Tiny Vermin|1279156|Crushing Leap|update_ic|1|0
+242035 The Devouring Invader|1227902|Tail Sting|update_ic|1|0
+242035 The Devouring Invader|1278983|Void Spray|update_ic,cast_bar|2|0
+245044 Nightbrood|444985|Venomous Crunch|update_ic|1|0
+245044 Nightbrood|1256528|Disrupting Whine|update_ic|1|0
+245691 The Decaying Diamondback|1237245|Decroding Spittle|update_ic,cast_bar|8|2
+247976 Poacher Rav'ik|1239450|Slice|update_ic|1|0
+248741 Rhazul|1263594|Feral Lunge|update_ic|2|2
+249844 Chironex|1262855|Virulent Ink|update_ic,cast_bar|2|0
+249844 Chironex|1262892|Spore Beam|update_ic|1|0
+249849 Ha'kalawe|1243728|Spore-nado|update_ic,cast_bar|2|0
+249849 Ha'kalawe|1243763|Spore Seekers|update_ic|1|0
+249902 Tallcap the Truthspreader|1258940|Spore Dispersal|update_ic|1|0
+249997 Chlorokyll|1262707|Foul Venom|update_ic,cast_bar|2|0
+250086 Stumpy|1263710|Sundering Crunch|update_ic,cast_bar|8|4
+250231 Dracaena|1244538|Bramble Fang|update_ic,cast_bar|2|5
+250347 Ahl'ua'huhi|1258488|Muckmire Grasp|update_ic,cast_bar|2|0
+250347 Ahl'ua'huhi|1260870|Wetland Surge|update_ic|1|0
+250358 Annulus the Worldshaker|1245482|Feculent Muck|update_ic,cast_bar|7|0
+250358 Annulus the Worldshaker|1261067|Volatile Eruption|update_ic|4|0
+250358 Annulus the Worldshaker|1261202|Earthquake|update_ic,cast_bar|6|3
+250582 Bloated Snapdragon|1249684|Undertow Venom|update_ic,cast_bar|2|10
+250582 Bloated Snapdragon|1262658|Big Ol' Bite|update_ic,cast_bar|2|0
+250683 Coralfang|266095|Enrage|health_pct|1|0
+250683 Coralfang|1249695|Frost Slam|update_ic,cast_bar|2|1
+250683 Coralfang|1257857|Terrifying Roar|update_ic|1|0
+250719 Cre'van|1260744|Hexing Strike|update_ic,cast_bar|2|1
+250826 Banuran|1257845|Tongue Lash|update_ic,cast_bar|2|1
+250876 Terrinor|1251539|Rabid Bite|update_ic,cast_bar|2|1
+255302 Duskburn|1271193|Void Gorge|update_ic|1|0
+255329 Malfunctioning Construct|1250936|Arcane Barrage|update_ic|1|0
+255329 Malfunctioning Construct|1271231|Malfunctioning Energy Generator|update_ic|1|0
+256770 Bilemaw the Gluttonous|1281713|Rupturing Bite|update_ic|2|0
+256808 Ravengerus|1251351|Enrage|health_pct|1|0
+256808 Ravengerus|1271209|Isolating Screech|update_ic|2|0
+256821 Far'thana the Mad|1284095|Submit to the Void|update_ic,cast_bar|4|0
+256924 Aeonelle Blackstar|1271343|Collapsing Star|cast_bar|1|1
+256924 Aeonelle Blackstar|1271355|Void Brand|update_ic|1|0
+256925 Lotus Darkblossom|1270778|Corporeal Cascade|update_ic|1|0
+256925 Lotus Darkblossom|1271457|Cosmic Grasp|update_ic|1|0
+257027 Rakshur the Bonegrinder|1271098|To Dust|update_ic|1|0
+257027 Rakshur the Bonegrinder|1271099|Grinding Claws|update_ic|1|0

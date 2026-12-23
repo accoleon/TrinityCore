@@ -1,0 +1,140 @@
+===== Eversha
+-- the hunt before the test
+12:00:21 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 30/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- rare 250826 in the hunt zone
+12:00:25 > bots teleport Eversha 5332.8 -5200.91 64.4 0 | Bot 'Eversha' teleported from (6393.9, -5015.4) map 0 to (5332.8, -5200.9, 64.4) map 0 (the given coordinates).
+12:00:53 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 50/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- treasure 555351, opened twice
+12:00:58 > bots teleport Eversha 5430.5 -4444.92 54.6 0 | Bot 'Eversha' teleported from (5332.8, -5200.9) map 0 to (5430.5, -4444.9, 54.6) map 0 (the given coordinates).
+12:01:06 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 50/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:01:08 > bots open Eversha 555351 | open 'Burbling Paint Pot' entry 555351 spawn 12230056: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:15 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:01:19 > bots open Eversha 555351 | open 'Burbling Paint Pot' entry 555351 spawn 12230056: go state 1 lock 1691 loot state 2, loot LootObject-0-1-0-0-0-0000000003 holds 1 item(s), gold 0: 246314x1; stored: took 1 left 0 -> took 1
+12:01:24 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- Evershb without a hunt opens the same treasure
+12:01:29 > bots teleport Evershb 5426.5 -4444.92 54.6 0 | Bot 'Evershb' teleported from (7296.0, -4709.4) map 0 to (5426.5, -4444.9, 54.6) map 0 (the given coordinates).
+12:01:37 > bots open Evershb 555351 | open 'Burbling Paint Pot' entry 555351 spawn 12230056: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:44 > bots prey Evershb status | prey Evershb: no hunt, at table 0
+12:01:46 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- relog
+12:01:49 > bots logout Eversha | Bot 'Eversha' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).
+12:01:58 > bots login Eversha | Bot 'Eversha' is logging in (roster: enabled).
+12:02:12 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:02:13 > bots open Eversha 555351 | open 'Burbling Paint Pot' entry 555351 spawn 12230056: go state 1 lock 1691 loot state 2, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:19 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- treasure 613242 after the relog
+12:02:23 > bots teleport Eversha 7314.3 -4784.78 47.1 0 | Bot 'Eversha' teleported from (5430.5, -4444.9) map 0 to (7314.3, -4784.8, 47.1) map 0 (the given coordinates).
+12:02:34 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:02:37 > bots open Eversha 613242 | open 'Antique Nobleman's Signet Ring' entry 613242 spawn 12230054: go state 1 lock 1690 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:43 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 80/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- outside the hunt zone: rare 242033, treasure 539052
+12:02:47 > bots teleport Eversha 6256.4 -7887.55 80.3 0 | Bot 'Eversha' teleported from (7314.3, -4784.8) map 0 to (6256.4, -7887.5, 80.3) map 0 (the given coordinates).
+12:03:15 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 80/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 
+12:03:18 > bots teleport Eversha 6156.4 -7264.63 199.4 0 | Bot 'Eversha' teleported from (6255.6, -7887.5) map 0 to (6156.4, -7264.6, 199.4) map 0 (the given coordinates).
+12:03:27 > bots open Eversha 539052 | open 'Secret Formula' entry 539052 spawn 12230153: go state 1 lock 1691 loot state 2, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:03:33 > bots prey Eversha status | prey Eversha: quest 91097 stage 1 progress 80/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 
+===== Zulsha
+-- the hunt before the test
+12:00:22 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 0/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 cr
+-- rare 242027 in the hunt zone
+12:00:26 > bots teleport Zulsha 7069.1 -7913.5 1.2 0 | Bot 'Zulsha' teleported from (5660.8, -6362.5) map 0 to (7069.1, -7913.5, 1.2) map 0 (the given coordinates).
+12:00:56 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 20/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+-- treasure 539052, opened twice
+12:01:00 > bots teleport Zulsha 6156.4 -7264.63 199.4 0 | Bot 'Zulsha' teleported from (7069.1, -7913.5) map 0 to (6156.4, -7264.6, 199.4) map 0 (the given coordinates).
+12:01:09 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 20/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+12:01:12 > bots open Zulsha 539052 | open 'Secret Formula' entry 539052 spawn 12230153: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:20 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 35/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+12:01:21 > bots open Zulsha 539052 | open 'Secret Formula' entry 539052 spawn 12230153: go state 1 lock 1691 loot state 2, loot LootObject-0-1-0-0-0-0000000004 holds 2 item(s), gold 0: 256326x1 257149x1; stored: took 1 left 0 -> took 1
+12:01:27 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 35/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+-- Zulshb without a hunt opens the same treasure
+12:01:30 > bots teleport Zulshb 6152.4 -7264.63 199.4 0 | Bot 'Zulshb' teleported from (5254.6, -7792.3) map 0 to (6152.4, -7264.6, 199.4) map 0 (the given coordinates).
+12:01:38 > bots open Zulshb 539052 | open 'Secret Formula' entry 539052 spawn 12230153: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:45 > bots prey Zulshb status | prey Zulshb: no hunt, at table 0
+12:01:47 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 35/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+-- relog
+12:01:51 > bots logout Zulsha | Bot 'Zulsha' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).
+12:02:01 > bots login Zulsha | Bot 'Zulsha' is logging in (roster: enabled).
+12:02:14 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 35/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+12:02:16 > bots open Zulsha 539052 | open 'Secret Formula' entry 539052 spawn 12230153: go state 1 lock 1691 loot state 2, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:22 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 35/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+-- treasure 539050 after the relog
+12:02:25 > bots teleport Zulsha 5451.1 -7399.77 128.9 0 | Bot 'Zulsha' teleported from (6156.4, -7264.6) map 0 to (5451.1, -7399.8, 128.9) map 0 (the given coordinates).
+12:02:35 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 35/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+12:02:38 > bots open Zulsha 539050 | open 'Burrow Bounty' entry 539050 spawn 12230151: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:44 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 50/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 c
+-- outside the hunt zone: rare 255302, treasure 613267
+12:02:48 > bots teleport Zulsha 5833.8 -3862.15 17.3 0 | Bot 'Zulsha' teleported from (5451.1, -7399.8) map 0 to (5833.8, -3862.1, 17.3) map 0 (the given coordinates).
+12:03:16 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 50/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 c
+12:03:20 > bots teleport Zulsha 5942.7 -5569.02 183.4 0 | Bot 'Zulsha' teleported from (5833.8, -3862.1) map 0 to (5942.7, -5569.0, 183.4) map 0 (the given coordinates).
+12:03:29 > bots open Zulsha 613267 | open 'Farstrider's Lost Quiver' entry 613267 spawn 12230055: go state 1 lock 1690 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:03:34 > bots prey Zulsha status | prey Zulsha: quest 91110 stage 1 progress 50/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 c
+===== Harasha
+-- the hunt before the test
+12:00:24 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 20/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- rare 250231 in the hunt zone
+12:00:28 > bots teleport Harasha 348.9 509.86 1193.3 2694 | Bot 'Harasha' teleported from (-534.6, -1645.1) map 2694 to (348.9, 509.9, 1193.3) map 2694 (the given coordinates).
+12:01:01 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 50/100 in zone 1 ambushed 0 combat 0 alive 1 hp 85 c
+-- treasure 573307, opened twice
+12:01:03 > bots teleport Harasha 539.2 -633.65 1064.2 2694 | Bot 'Harasha' teleported from (348.0, 509.9) map 2694 to (539.2, -633.7, 1064.2) map 2694 (the given coordinates).
+12:01:14 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 50/100 in zone 1 ambushed 0 combat 0 alive 1 hp 95 c
+12:01:18 > bots open Harasha 573307 | open 'Kemet's Simmering Cauldron' entry 573307 spawn 12230254: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:23 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:01:26 > bots open Harasha 573307 | open 'Kemet's Simmering Cauldron' entry 573307 spawn 12230254: go state 1 lock 1691 loot state 2, loot LootObject-0-1-2694-0-0-0000000002 holds 1 item(s), gold 0: 258903x1; stored: took 1 left 0 -> took 1
+12:01:32 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- Harashb without a hunt opens the same treasure
+12:01:34 > bots teleport Harashb 535.2 -633.65 1064.2 2694 | Bot 'Harashb' teleported from (-966.4, -1919.1) map 2694 to (535.2, -633.7, 1064.2) map 2694 (the given coordinates).
+12:01:43 > bots open Harashb 573307 | open 'Kemet's Simmering Cauldron' entry 573307 spawn 12230254: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:50 > bots prey Harashb status | prey Harashb: no hunt, at table 0
+12:01:53 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- relog
+12:01:56 > bots logout Harasha | Bot 'Harasha' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).
+12:02:05 > bots login Harasha | Bot 'Harasha' is logging in (roster: enabled).
+12:02:20 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:02:24 > bots open Harasha 573307 | open 'Kemet's Simmering Cauldron' entry 573307 spawn 12230254: go state 1 lock 1691 loot state 2, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:29 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- treasure 572958 after the relog
+12:02:31 > bots teleport Harasha 963.7 -1849.86 1109.5 2694 | Bot 'Harasha' teleported from (539.2, -633.7) map 2694 to (963.7, -1849.9, 1109.5) map 2694 (the given coordinates).
+12:02:42 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 65/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:02:46 > bots open Harasha 572958 | open 'Failed Shroom Jumper's Satchel' entry 572958 spawn 12230250: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:51 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 80/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- outside the hunt zone: rare 256925, treasure 612270
+12:02:53 > bots teleport Harasha 804.2 939.48 -137.0 2771 | Bot 'Harasha' teleported from (963.7, -1849.9) map 2694 to (804.2, 939.5, -137.0) map 2771 (the given coordinates).
+12:03:22 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 80/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 
+12:03:23 > bots teleport Harasha 543.8 -827.56 -262.9 2771 | Bot 'Harasha' teleported from (803.3, 939.5) map 2771 to (543.8, -827.6, -262.9) map 2771 (the given coordinates).
+12:03:32 > bots open Harasha 612270 | open 'Embedded Spear' entry 612270 spawn 12230355: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:03:38 > bots prey Harasha status | prey Harasha: quest 91112 stage 1 progress 80/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 
+===== Voidsha
+-- the hunt before the test
+12:00:23 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 10/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- rare 238498 in the hunt zone
+12:00:27 > bots teleport Voidsha 101.6 1345.37 -375.4 2771 | Bot 'Voidsha' teleported from (197.6, 1310.5) map 2771 to (101.6, 1345.4, -375.4) map 2771 (the given coordinates).
+12:00:59 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 10/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- treasure 613368, opened twice
+12:01:02 > bots teleport Voidsha 2640.6 1598.68 -263.3 2771 | Bot 'Voidsha' teleported from (101.6, 1345.4) map 2771 to (2640.6, 1598.7, -263.3) map 2771 (the given coordinates).
+12:01:13 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 10/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:01:16 > bots open Voidsha 613368 | open 'Quivering Egg' entry 613368 spawn 12230356: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:22 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 25/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:01:25 > bots open Voidsha 613368 | open 'Quivering Egg' entry 613368 spawn 12230356: go state 1 lock 1691 loot state 2, loot LootObject-0-1-2771-0-0-0000000001 holds 1 item(s), gold 0: 266076x1; stored: took 1 left 0 -> took 1
+12:01:31 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 25/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- Voidshb without a hunt opens the same treasure
+12:01:33 > bots teleport Voidshb 2636.6 1598.68 -263.3 2771 | Bot 'Voidshb' teleported from (1406.1, -678.3) map 2771 to (2636.6, 1598.7, -263.3) map 2771 (the given coordinates).
+12:01:42 > bots open Voidshb 613368 | open 'Quivering Egg' entry 613368 spawn 12230356: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:01:48 > bots prey Voidshb status | prey Voidshb: no hunt, at table 0
+12:01:52 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 25/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- relog
+12:01:55 > bots logout Voidsha | Bot 'Voidsha' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).
+12:02:04 > bots login Voidsha | Bot 'Voidsha' is logging in (roster: enabled).
+12:02:18 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 25/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:02:21 > bots open Voidsha 613368 | open 'Quivering Egg' entry 613368 spawn 12230356: go state 1 lock 1691 loot state 2, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:26 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 25/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- treasure 613327 after the relog
+12:02:28 > bots teleport Voidsha 101.7 428.79 -143.1 2771 | Bot 'Voidsha' teleported from (2640.6, 1598.7) map 2771 to (101.7, 428.8, -143.1) map 2771 (the given coordinates).
+12:02:39 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 25/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+12:02:41 > bots open Voidsha 613327 | open 'Faindel's Quiver' entry 613327 spawn 12230359: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:02:49 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 40/100 in zone 1 ambushed 0 combat 0 alive 1 hp 100 
+-- outside the hunt zone: rare 250086, treasure 573050
+12:02:50 > bots teleport Voidsha 869.8 -1368.98 1114.4 2694 | Bot 'Voidsha' teleported from (101.7, 428.8) map 2771 to (869.8, -1369.0, 1114.4) map 2694 (the given coordinates).
+12:04:36 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 40/100 in zone 0 ambushed 0 combat 1 alive 1 hp 99 c
+12:04:40 > bots teleport Voidsha -770.2 -1999.04 967.6 2694 | Bot 'Voidsha' teleported from (869.8, -1369.0) map 2694 to (-770.2, -1999.0, 967.6) map 2694 (the given coordinates).
+12:04:49 > bots open Voidsha 573050 | open 'Sporelord's Fight Prize' entry 573050 spawn 12230252: go state 1 lock 1691 loot state 1, cast lock spell 3365 at it: result 0, no loot view yet (a cast still running opens it when it lands) -> took 0
+12:04:54 > bots prey Voidsha status | prey Voidsha: quest 91115 stage 1 progress 40/100 in zone 0 ambushed 0 combat 0 alive 1 hp 100 

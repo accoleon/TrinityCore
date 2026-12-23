@@ -1,0 +1,10 @@
+PASS  1  db  4 == 4  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_7%_
+PASS  2  db  58 == 58  SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 1
+PASS  3  db  59 == 59  SELECT COUNT(*) FROM creature_template WHERE entry IN (24874
+PASS  4  db  59 == 59  SELECT COUNT(*) FROM creature_template_difficulty WHERE Entr
+PASS  5  db  30 == 30  SELECT COUNT(DISTINCT id) FROM gameobject WHERE guid BETWEEN
+PASS  6  db  89 == 89  SELECT COUNT(*) FROM quest_template WHERE ID IN (92424,92426
+PASS  7  db  1 == 1  SELECT COUNT(DISTINCT p.criteria)>=20 FROM character_achieve
+PASS  8  db  5 == 5  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE qu
+PASS  9  log  0 == 0  Creature \(GUID: 12230|12230[0-3][0-9][0-9]
+check: 9 passed, 0 failed
