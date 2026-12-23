@@ -17,6 +17,10 @@ A chest whose item also drops from a creature is ported and noted `creature-drop
 LoreWalker spawns of one entry within DUP_YD of each other are one spawn: the one with the shorter respawn is
 ported (the first by guid on a tie); the dropped spawn's guid stays unused, so every other guid is unchanged.
 
+SPAWN_Z corrects LoreWalker spawns, keyed by LoreWalker guid: a number is the spawn's z (x, y and orientation stay
+LoreWalker's), None drops the spawn. It applies to the spawns written, after the duplicate choice, so a dropped spawn's
+duplicate stays dropped and its guid stays unused.
+
 The generator's own output (its guid range, the loot ids of the entries spawned there, its item_sparse clones)
 is not counted as ours, so a rerun on a database that already applied its migrations writes the same files.
 
@@ -49,6 +53,8 @@ SPARSE_HASH = open_table("ItemSparse").header["table_hash"]
 PROTO_ITEM = 265695
 SPARSE_BUILD = 69497
 DUP_YD = 3.0
+# LoreWalker guid -> z of the spawn, or None: the spawn is not ported.
+SPAWN_Z = {"990000000101167623": None, "990000000101168176": "98.698"}
 
 
 def unesc(v):
@@ -237,11 +243,13 @@ def main():
         nph = 0
         kept = dups(lw_sp[entry])
         ndup = len(lw_sp[entry]) - len(kept)
+        ndrop = sum(1 for g in kept if g in SPAWN_Z and SPAWN_Z[g] is None)
         dropped += ndup
         for s in lw_sp[entry]:
             if guid > guid_last:
                 sys.exit("guid range overflow")
-            if s["guid"] not in kept:
+            z = SPAWN_Z.get(s["guid"], s["position_z"])
+            if s["guid"] not in kept or z is None:
                 guid += 1
                 continue
             pid, pg = s["PhaseId"], s["PhaseGroup"]
@@ -251,7 +259,7 @@ def main():
             out_sp.append(dict(guid=str(guid), id=entry, map=str(a.map), zoneId="0", areaId="0",
                                spawnDifficulties=s["spawnDifficulties"].strip(), phaseUseFlags=s["phaseUseFlags"],
                                PhaseId=pid, PhaseGroup=pg, terrainSwapMap=s["terrainSwapMap"],
-                               position_x=s["position_x"], position_y=s["position_y"], position_z=s["position_z"],
+                               position_x=s["position_x"], position_y=s["position_y"], position_z=z,
                                orientation=s["orientation"], rotation0=s["rotation0"], rotation1=s["rotation1"],
                                rotation2=s["rotation2"], rotation3=s["rotation3"],
                                spawntimesecs=s["spawntimesecs"], animprogress=s["animprogress"], state=s["state"],
@@ -263,7 +271,9 @@ def main():
             note.append(f"{ndup} duplicate spawns within {DUP_YD:g} yd dropped")
         if missing:
             note.append("item_sparse clone " + ",".join(missing))
-        report.append(f"add\t{entry}\t{','.join(items)}\t{name}: loot {loot_id}, {len(kept)} spawns, "
+        if ndrop:
+            note.append(f"{ndrop} spawns dropped by SPAWN_Z")
+        report.append(f"add\t{entry}\t{','.join(items)}\t{name}: loot {loot_id}, {len(kept) - ndrop} spawns, "
                       f"{len(rows)} loot rows, Data2 {lt['Data2']}" + (" (" + "; ".join(note) + ")" if note else ""))
 
     out = ["-- Quest chests ported from LoreWalker: template loot id and restock time, gameobject_loot_template rows and",
