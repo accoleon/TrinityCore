@@ -17,7 +17,10 @@
 
 
 #include "WorldQuestMgr.h"
+#include "ConditionMgr.h"
 #include "Containers.h"
+#include "CriteriaHandler.h"
+#include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
 #include "Log.h"
@@ -52,6 +55,70 @@ std::unordered_set<uint32> GetStartableQuests()
         while (result->NextRow());
     return quests;
 }
+
+// Finds the parts of the world quests' PlayerConditions the server cannot evaluate
+class ConditionCheck
+{
+public:
+    explicit ConditionCheck(std::unordered_set<uint32> const& startableQuests) : _startableQuests(startableQuests) { }
+
+    bool AreQuestsKnown(PlayerConditionEntry const* condition) const
+    {
+        return std::ranges::all_of(condition->PrevQuestID, [this](uint32 questId) { return !questId || _startableQuests.contains(questId); });
+    }
+
+    static bool IsExpressionKnown(PlayerConditionEntry const* condition)
+    {
+        WorldStateExpressionEntry const* expression = sWorldStateExpressionStore.LookupEntry(condition->WorldStateExpressionID);
+        return !condition->WorldStateExpressionID || (expression && ConditionMgr::CanEvaluateWorldStateExpression(expression));
+    }
+
+    // Adds the unknown modifiers below node, itself included, to unknown
+    void FindUnknown(ModifierTreeNode const* node, std::unordered_set<ModifierTreeNode const*>& unknown) const
+    {
+        if (node->Entry->Type && !IsModifierKnown(node->Entry))
+            unknown.insert(node);
+        for (ModifierTreeNode const* child : node->Children)
+            FindUnknown(child, unknown);
+    }
+
+private:
+    bool IsConditionKnown(PlayerConditionEntry const* condition) const
+    {
+        return AreQuestsKnown(condition) && IsExpressionKnown(condition) && (!condition->ModifierTreeID || IsTreeKnown(condition->ModifierTreeID));
+    }
+
+    bool IsTreeKnown(uint32 modifierTreeId) const
+    {
+        std::unordered_set<ModifierTreeNode const*> unknown;
+        if (ModifierTreeNode const* tree = sCriteriaMgr->GetModifierTree(modifierTreeId))
+            FindUnknown(tree, unknown);
+        return unknown.empty();
+    }
+
+    bool IsModifierKnown(ModifierTreeEntry const* modifier) const
+    {
+        ModifierTreeType const type = ModifierTreeType(modifier->Type);
+        switch (type)
+        {
+            case ModifierTreeType::PlayerMeetsCondition:
+            {
+                PlayerConditionEntry const* condition = sPlayerConditionStore.LookupEntry(modifier->Asset);
+                return condition && IsConditionKnown(condition);
+            }
+            case ModifierTreeType::ModifierTree:
+                return IsTreeKnown(modifier->Asset);
+            case ModifierTreeType::PlayerHasCompletedQuest:
+            case ModifierTreeType::PlayerHasCompletedQuestOnAccount:
+            case ModifierTreeType::PlayerHasCompletedQuestOrIsReadyToTurnIn:
+                return _startableQuests.contains(modifier->Asset);
+            default:
+                return CriteriaMgr::IsModifierTypeImplemented(type);
+        }
+    }
+
+    std::unordered_set<uint32> const& _startableQuests;
+};
 
 // the character's part of an ended activation: the quest leaves the log and can be done again
 void ResetQuest(Player* player, uint32 questId)
@@ -93,9 +160,68 @@ time_t WorldQuestMgr::GetEndTime(time_t startTime, uint32 duration)
     return startTime + duration;
 }
 
+void WorldQuestMgr::LoadConditions(std::unordered_set<uint32> const& startableQuests)
+{
+    ConditionCheck const check(startableQuests);
+    if (QueryResult result = WorldDatabase.Query("SELECT QuestId, PlayerConditionId FROM world_quest_condition"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 const questId = fields[0].GetUInt32();
+            uint32 const conditionId = fields[1].GetUInt32();
+            if (!startableQuests.contains(questId))
+                continue;
+
+            PlayerConditionEntry const* entry = sPlayerConditionStore.LookupEntry(conditionId);
+            if (!entry)
+            {
+                TC_LOG_ERROR("sql.sql", "Table `world_quest_condition` has a PlayerCondition {} for quest {} that does not exist, ignored", conditionId, questId);
+                continue;
+            }
+
+            auto [itr, inserted] = _conditions.try_emplace(conditionId, TakeCondition{ .Entry = *entry });
+            _questConditions[questId] = &itr->second;
+            if (!inserted)
+                continue;
+
+            TakeCondition& condition = itr->second;
+            std::string unknown;
+            if (!check.AreQuestsKnown(entry))
+            {
+                condition.Entry.PrevQuestID.fill(0);
+                unknown += " completed quests";
+            }
+            if (!ConditionCheck::IsExpressionKnown(entry))
+            {
+                condition.Entry.WorldStateExpressionID = 0;
+                unknown += Trinity::StringFormat(" world state expression {}", entry->WorldStateExpressionID);
+            }
+            if (ModifierTreeNode const* tree = sCriteriaMgr->GetModifierTree(entry->ModifierTreeID))
+            {
+                std::unordered_set<ModifierTreeNode const*> modifiers;
+                check.FindUnknown(tree, modifiers);
+                if (!modifiers.empty())
+                {
+                    condition.Entry.ModifierTreeID = 0;
+                    // an inverted tree would make an unknown modifier count against the character
+                    if (!entry->GetFlags().HasFlag(PlayerConditionFlags::InvertModifierTree))
+                        condition.ModifierTree = tree;
+                    for (ModifierTreeNode const* modifier : modifiers)
+                        unknown += Trinity::StringFormat(" modifier {} (type {})", modifier->Entry->ID, modifier->Entry->Type);
+                    _unknownModifiers.merge(modifiers);
+                }
+            }
+            if (!unknown.empty())
+                TC_LOG_INFO("server.worldquest", "World quest condition {} has parts that count as met:{}", conditionId, unknown);
+        } while (result->NextRow());
+    }
+}
+
 void WorldQuestMgr::LoadFromDB()
 {
     uint32 const oldMSTime = getMSTime();
+    std::unordered_set<uint32> const startable = GetStartableQuests();
 
     std::map<std::pair<uint32 /*questInfoId*/, int32 /*variableId*/>, Schedule> schedules;
     if (QueryResult result = WorldDatabase.Query("SELECT QuestInfoId, VariableId, Duration, DownTime FROM world_quest_duration"))
@@ -118,7 +244,6 @@ void WorldQuestMgr::LoadFromDB()
     std::map<int32, std::set<int32>> usedValues;
     if (QueryResult result = WorldDatabase.Query("SELECT QuestId, VariableId, Value FROM world_quest"))
     {
-        std::unordered_set<uint32> const startable = GetStartableQuests();
         do
         {
             Field* fields = result->Fetch();
@@ -210,9 +335,10 @@ void WorldQuestMgr::LoadFromDB()
         WorldStateMgr::SetValue(variableId, variable.ActiveValue.value_or(variable.IdleValue), false, nullptr);
     }
     ApplyChanges(changedVariables, endedQuests);
+    LoadConditions(startable);                  // after the world states have their values
 
-    TC_LOG_INFO("server.loading", ">> Loaded {} world quests of {} world states, {} changed, in {} ms", _quests.size(), _variables.size(),
-        changedVariables.size(), GetMSTimeDiffToNow(oldMSTime));
+    TC_LOG_INFO("server.loading", ">> Loaded {} world quests of {} world states, {} changed, {} with a condition, in {} ms", _quests.size(), _variables.size(),
+        changedVariables.size(), _questConditions.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
 void WorldQuestMgr::Update()
@@ -317,6 +443,31 @@ WorldQuestMgr::Variable const* WorldQuestMgr::GetVariable(uint32 questId) const
 bool WorldQuestMgr::IsAvailable(uint32 questId) const
 {
     return !GetVariable(questId) || GetActivationTime(questId);
+}
+
+bool WorldQuestMgr::MeetsCondition(Player const* player, uint32 questId) const
+{
+    auto itr = _questConditions.find(questId);
+    if (itr == _questConditions.end())
+        return true;
+
+    TakeCondition const& condition = *itr->second;
+    return ConditionMgr::IsPlayerMeetingCondition(player, &condition.Entry)
+        && (!condition.ModifierTree || IsModifierTreeMet(player, condition.ModifierTree));
+}
+
+bool WorldQuestMgr::IsModifierTreeMet(Player const* player, ModifierTreeNode const* node) const
+{
+    auto isMet = [&](ModifierTreeNode const* child) { return IsModifierTreeMet(player, child); };
+    switch (ModifierTreeOperator(node->Entry->Operator))
+    {
+        case ModifierTreeOperator::All:
+            return std::ranges::all_of(node->Children, isMet);
+        case ModifierTreeOperator::Some:
+            return std::ranges::count_if(node->Children, isMet) >= std::max<int32>(node->Entry->Amount, 1);
+        default:
+            return _unknownModifiers.contains(node) || player->ModifierTreeSatisfied(node->Entry->ID);
+    }
 }
 
 bool WorldQuestMgr::IsExpired(uint32 questId, time_t acceptTime) const

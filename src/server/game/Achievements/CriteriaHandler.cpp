@@ -4111,6 +4111,107 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
     return true;
 }
 
+bool CriteriaMgr::IsModifierTypeImplemented(ModifierTreeType type)
+{
+    switch (type)
+    {
+        case ModifierTreeType::PlayerInGuildParty:
+        case ModifierTreeType::ResearchProjectRarity:
+        case ModifierTreeType::ResearchProjectBranch:
+        case ModifierTreeType::BattlePetHealthPercentLessThan:
+        case ModifierTreeType::BattlePetOpponentCreatureId:
+        case ModifierTreeType::ChallengeModeMedal:
+        case ModifierTreeType::BattlePetQuality:
+        case ModifierTreeType::BattlePetFightWasPVP:
+        case ModifierTreeType::HasGarrisonBuildingSpecialization:
+        case ModifierTreeType::GarrisonShipmentOfTypeIsPending:
+        case ModifierTreeType::GarrisonMissionHasBeenCompleted:
+        case ModifierTreeType::GarrisonMissionIsRare:
+        case ModifierTreeType::GarrisonMissionIsElite:
+        case ModifierTreeType::PetBattleLastAbility:
+        case ModifierTreeType::PetBattleLastAbilityType:
+        case ModifierTreeType::HasGarrisonBuildingActiveSpecialization:
+        case ModifierTreeType::GarrisonMissionType:
+        case ModifierTreeType::GarrisonMissionCountLessThan:
+        case ModifierTreeType::CurrencySource:
+        case ModifierTreeType::PlayerDailyRandomValueMod_X_Equals:
+        case ModifierTreeType::GarrisonMissionCountInSetLessThan:
+        case ModifierTreeType::PlayerUsedBoostLessThanHoursAgoRealTime:
+        case ModifierTreeType::PlayerUsedBoostLessThanHoursAgoGameTime:
+        case ModifierTreeType::PlayerEffectiveRace:
+        case ModifierTreeType::TargetEffectiveRace:
+        case ModifierTreeType::PrestigeLevelEqualOrGreaterThan:
+        case ModifierTreeType::GarrisonMissionIsReadyToCollect:
+        case ModifierTreeType::PlayerIsInstanceOwner:
+        case ModifierTreeType::TeamPoints:
+        case ModifierTreeType::GarrisonTalentSelected:
+        case ModifierTreeType::GarrisonTalentResearched:
+        case ModifierTreeType::PlayerCreatedCharacterLessThanHoursAgoRealTime:
+        case ModifierTreeType::GarrisonTalentResearchInProgress:
+        case ModifierTreeType::MinimumAverageItemHighWaterMarkForSpec:
+        case ModifierTreeType::PlayerLastWeek2v2Rating:
+        case ModifierTreeType::PlayerLastWeek3v3Rating:
+        case ModifierTreeType::PlayerLastWeekRBGRating:
+        case ModifierTreeType::GarrisonShipmentIsReady:
+        case ModifierTreeType::PlayerHasItemInHistoryOfProgressiveEvent:
+        case ModifierTreeType::PlayerIsQnQuestLinkedToScheduledWorldStateGroup:
+        case ModifierTreeType::MythicPlusKeystoneLevelEqualOrGreaterThan:
+        case ModifierTreeType::MythicPlusCompletedInTime:
+        case ModifierTreeType::MythicPlusMapChallengeMode:
+        case ModifierTreeType::PlayerIsScenarioInitiator:
+        case ModifierTreeType::PlayerLevelWithinOrAboveLevelRange:
+        case ModifierTreeType::TargetLevelWithinOrAboveLevelRange:
+        case ModifierTreeType::PlayerHasEntitlement:
+        case ModifierTreeType::PlayerIsInPartySyncGroup:
+        case ModifierTreeType::QuestHasPartySyncRewards:
+        case ModifierTreeType::HonorGainSource:
+        case ModifierTreeType::JailersTowerActiveFloorIndexEqualOrGreaterThan:
+        case ModifierTreeType::JailersTowerActiveFloorDifficultyEqualOrGreaterThan:
+        case ModifierTreeType::GarrisonHasPermanentTalent:
+        case ModifierTreeType::HasMemorizedSpell:
+        case ModifierTreeType::PlayerHasSoulbindConduitRankEqualOrGreaterThan:
+        case ModifierTreeType::PlayerSoulbindConduitCountAtRankEqualOrGreaterThan:
+        case ModifierTreeType::GarrisonTalentResearchedAndAtRankEqualOrGreaterThan:
+        case ModifierTreeType::CurrencySpentOnGarrisonTalentResearchEqualOrGreaterThan:
+        case ModifierTreeType::RenownCatchupActive:
+        case ModifierTreeType::RapidRenownCatchupActive:
+        case ModifierTreeType::PlayerMythicPlusRatingEqualOrGreaterThan:
+        case ModifierTreeType::PlayerMythicPlusRunCountInCurrentExpansionEqualOrGreaterThan:
+        case ModifierTreeType::PlayerMythicPlusRatingInDisplaySeasonEqualOrGreaterThan:
+        case ModifierTreeType::PlayerMythicPlusLadderRatingInDisplaySeasonEqualOrGreaterThan:
+        case ModifierTreeType::MythicPlusRatingIsInTop01Percent:
+        case ModifierTreeType::PlayerHasPurchasedCombatTraitRanks:
+        case ModifierTreeType::PlayerHasPurchasedTraitRanksInTraitTree:
+        case ModifierTreeType::CraftingOrderSkillLineAbility:
+        case ModifierTreeType::CraftingOrderProfession:
+        case ModifierTreeType::PlayerHasAtLeastMissingProfPathRanks:
+        case ModifierTreeType::ItemHasBonusList:
+        case ModifierTreeType::ItemHasBonusListFromGroup:
+        case ModifierTreeType::ItemHasContext:
+        case ModifierTreeType::ItemHasItemLevelBetween:
+        case ModifierTreeType::ItemHasContentTuningID:
+        case ModifierTreeType::ItemWasCraftedWithReagentInSlot:
+        case ModifierTreeType::PlayerCurrencyIsRelOpFromMax:
+        case ModifierTreeType::ItemHasModifiedCraftingReagentSlot:
+        case ModifierTreeType::PlayerIsOnQuestWithLabel:
+        case ModifierTreeType::PlayerHasCompletedQuestWithLabel:
+        case ModifierTreeType::LegacyLootIsEnabled:
+        case ModifierTreeType::PlayerWeaponHighWatermarkAboveOrEqual:
+        case ModifierTreeType::PlayerHeadHighWatermarkAboveOrEqual:
+        case ModifierTreeType::PlayerHasDisplayedCurrencyLessThan:
+        case ModifierTreeType::PlayerHasCompletedQuestlineOnAccount:
+        case ModifierTreeType::PlayerHasCompletedQuestlineQuestCountOnAccount:
+        case ModifierTreeType::PlayerIsInSoloRBG:
+        case ModifierTreeType::PlayerWeeklyCurrencyIsRelOpFromMax:
+        case ModifierTreeType::PlayerNeighborhoodCharterSignatureCountEqualOrGreaterThan:
+        case ModifierTreeType::PlayerAvgItemLevelRelOp:
+        case ModifierTreeType::PlayerHousesCountEqualOrGreaterThan:
+            return false;
+        default:
+            return true;
+    }
+}
+
 CriteriaList const CriteriaMgr::EmptyCriteriaList;
 
 char const* CriteriaMgr::GetCriteriaTypeString(uint32 type)

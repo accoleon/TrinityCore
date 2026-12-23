@@ -359,6 +359,9 @@ public:
 
     CriteriaDataSet const* GetCriteriaDataSet(Criteria const* criteria) const;
 
+    // False for a modifier type that ModifierSatisfied answers with false because it is not implemented
+    static bool IsModifierTypeImplemented(ModifierTreeType type);
+
     static bool IsGroupCriteriaType(CriteriaType type)
     {
         switch (type)

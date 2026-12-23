@@ -257,6 +257,16 @@ WorldStateTemplate const* WorldStateMgr::GetWorldStateTemplate(int32 worldStateI
     return Trinity::Containers::MapGetValuePtr(GetData().WorldStateTemplates, worldStateId);
 }
 
+bool WorldStateMgr::HasValue(int32 worldStateId)
+{
+    if (GetWorldStateTemplate(worldStateId))
+        return true;
+
+    Data& data = GetData();
+    std::scoped_lock lock(data.RealmWorldStateValuesMutex);
+    return data.RealmWorldStateValues.contains(worldStateId);
+}
+
 int32 WorldStateMgr::GetValue(int32 worldStateId, Map const* map)
 {
     WorldStateTemplate const* worldStateTemplate = GetWorldStateTemplate(worldStateId);

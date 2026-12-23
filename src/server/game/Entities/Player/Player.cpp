@@ -15186,7 +15186,7 @@ Quest const* Player::GetNextQuest(Object const* questGiver, Quest const* quest) 
 
 bool Player::CanSeeStartQuest(Quest const* quest) const
 {
-    if (!DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, quest->GetQuestId(), this) && sWorldQuestMgr->IsAvailable(quest->GetQuestId()) && SatisfyQuestClass(quest, false) && SatisfyQuestRace(quest, false) &&
+    if (!DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, quest->GetQuestId(), this) && sWorldQuestMgr->CanTake(this, quest->GetQuestId()) && SatisfyQuestClass(quest, false) && SatisfyQuestRace(quest, false) &&
         SatisfyQuestSkill(quest, false) && SatisfyQuestExclusiveGroup(quest, false) && SatisfyQuestReputation(quest, false) &&
         SatisfyQuestDependentQuests(quest, false) &&
         SatisfyQuestDay(quest, false) && SatisfyQuestWeek(quest, false) &&
@@ -15200,7 +15200,7 @@ bool Player::CanSeeStartQuest(Quest const* quest) const
 
 bool Player::CanTakeQuest(Quest const* quest, bool msg) const
 {
-    return !DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, quest->GetQuestId(), this) && sWorldQuestMgr->IsAvailable(quest->GetQuestId())
+    return !DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, quest->GetQuestId(), this) && sWorldQuestMgr->CanTake(this, quest->GetQuestId())
         && SatisfyQuestStatus(quest, msg) && SatisfyQuestExclusiveGroup(quest, msg)
         && SatisfyQuestClass(quest, msg) && SatisfyQuestRace(quest, msg) && SatisfyQuestLevel(quest, msg)
         && SatisfyQuestSkill(quest, msg) && SatisfyQuestReputation(quest, msg)

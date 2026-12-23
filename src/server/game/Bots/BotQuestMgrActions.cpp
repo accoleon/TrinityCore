@@ -534,6 +534,11 @@ namespace
             failed.emplace_back("the world quest is not active");
             ++structuralGates;
         }
+        if (!sWorldQuestMgr->MeetsCondition(bot, questId))
+        {
+            failed.emplace_back("the client's condition of the world quest is not met");
+            ++structuralGates;
+        }
         if (!bot->SatisfyQuestDay(quest, false))
         {
             failed.emplace_back("daily cooldown: the quest is in the bot's completed-daily list");

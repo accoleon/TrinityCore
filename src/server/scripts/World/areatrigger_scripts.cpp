@@ -559,7 +559,8 @@ private:
 // Leaving it while the quest is still incomplete saves the progress to `character_task_quest_objectives` and removes the
 // quest from the log (QuestForceRemoved to the client). A complete or rewarded quest is never touched; a quest still in
 // the log at logout stays there (the logout save already ran) and the login check below removes it when the player
-// logs in outside every area of that quest. A world quest that becomes active is given to the players inside its area;
+// logs in outside every area of that quest. A world quest that becomes active, or whose condition a player comes to meet, is given
+// to the players inside its area; one whose condition no longer holds stays in the log until the player leaves the area;
 // progress saved in an earlier activation is not restored. A new area quest is SQL only: an areatrigger with this ScriptName and one
 // `areatrigger_task_quest` row.
 namespace TaskQuestArea
@@ -765,18 +766,29 @@ struct at_task_quest_area : AreaTriggerAI
     {
         if (Player* player = unit->ToPlayer())
             if (_questId)
-                TaskQuestArea::OnEnter(player, _questId);
+                Enter(player);
     }
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
+        _waiting.erase(unit->GetGUID());
         if (Player* player = unit->ToPlayer())
             if (_questId)
                 TaskQuestArea::OnExit(player, _questId);
     }
 
-    void OnUpdate(uint32 /*diff*/) override
+    void OnUpdate(uint32 diff) override
     {
+        _waitingTimer += Milliseconds(diff);
+        if (_waitingTimer >= 1s)
+        {
+            _waitingTimer = 0ms;
+            for (ObjectGuid const& guid : GuidUnorderedSet(_waiting))
+                if (Player* player = ObjectAccessor::GetPlayer(*at, guid))
+                    if (sWorldQuestMgr->MeetsCondition(player, _questId))
+                        Enter(player);
+        }
+
         time_t const activation = _questId ? sWorldQuestMgr->GetActivationTime(_questId) : 0;
         if (activation == _activation)
             return;
@@ -787,12 +799,26 @@ struct at_task_quest_area : AreaTriggerAI
 
         for (ObjectGuid const& guid : GuidUnorderedSet(at->GetInsideUnits()))
             if (Player* player = ObjectAccessor::GetPlayer(*at, guid))
-                TaskQuestArea::OnEnter(player, _questId);
+                Enter(player);
     }
 
 private:
+    void Enter(Player* player)
+    {
+        if (sWorldQuestMgr->MeetsCondition(player, _questId))
+        {
+            _waiting.erase(player->GetGUID());
+            TaskQuestArea::OnEnter(player, _questId);
+        }
+        else if (_waiting.insert(player->GetGUID()).second)
+            TC_LOG_INFO("server.taskquest", "Task quest area: {} ({}) entered the area of quest {} without meeting its condition",
+                player->GetName(), player->GetGUID().ToString(), _questId);
+    }
+
     uint32 _questId;
     time_t _activation = 0;
+    GuidUnorderedSet _waiting;          // inside, without meeting the quest's condition
+    Milliseconds _waitingTimer = 0ms;
 };
 
 // a quest of an area kept in the log over a logout: 10 s after login (the areatriggers around the player have updated by

@@ -366,6 +366,8 @@ class TC_GAME_API ConditionMgr
         static bool IsPlayerMeetingCondition(Player const* player, uint32 conditionId);
         static bool IsPlayerMeetingCondition(Player const* player, PlayerConditionEntry const* condition);
         static bool IsMeetingWorldStateExpression(Map const* map, WorldStateExpressionEntry const* expression);
+        /// False when the expression reads a world state the server has no value for, or a function it does not implement.
+        static bool CanEvaluateWorldStateExpression(WorldStateExpressionEntry const* expression);
         /// The ids of the world.time_event rows whose start time has passed.
         static std::vector<int32> GetPassedTimeEvents();
         static bool IsUnitMeetingCondition(Unit const* unit, Unit const* otherUnit, UnitConditionEntry const* condition);

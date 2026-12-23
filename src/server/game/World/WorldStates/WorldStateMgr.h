@@ -36,6 +36,8 @@ namespace WorldStateMgr
 
     TC_GAME_API WorldStateTemplate const* GetWorldStateTemplate(int32 worldStateId);
 
+    // False for a world state without a template that nothing has set
+    TC_GAME_API bool HasValue(int32 worldStateId);
     TC_GAME_API int32 GetValue(int32 worldStateId, Map const* map);
     TC_GAME_API void SetValue(int32 worldStateId, int32 value, bool hidden, Map* map);
     TC_GAME_API void SaveValueInDb(int32 worldStateId, int32 value);

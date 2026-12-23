@@ -3928,6 +3928,82 @@ catch (std::exception const& e)
     return false;
 }
 
+static bool CanEvaluateSingleValue(ByteBuffer& buffer)
+{
+    switch (buffer.read<WorldStateExpressionValueType>())
+    {
+        case WorldStateExpressionValueType::Constant:
+            buffer.read_skip<int32>();
+            return true;
+        case WorldStateExpressionValueType::WorldState:
+            return WorldStateMgr::HasValue(buffer.read<int32>());
+        case WorldStateExpressionValueType::Function:
+        {
+            uint32 const functionType = buffer.read<uint32>();
+            std::size_t const argument = buffer.rpos();
+            bool const canEvaluateFirst = CanEvaluateSingleValue(buffer);
+            bool const canEvaluateSecond = CanEvaluateSingleValue(buffer);
+            switch (functionType)
+            {
+                case WSE_FUNCTION_WORLD_STATE_EXPRESSION:
+                {
+                    WorldStateExpressionEntry const* nested = buffer.read<uint8>(argument) == uint8(WorldStateExpressionValueType::Constant)
+                        ? sWorldStateExpressionStore.LookupEntry(buffer.read<uint32>(argument + 1)) : nullptr;
+                    return nested && ConditionMgr::CanEvaluateWorldStateExpression(nested);
+                }
+                case WSE_FUNCTION_RANDOM:
+                case WSE_FUNCTION_MONTH:
+                case WSE_FUNCTION_DAY:
+                case WSE_FUNCTION_TIME_OF_DAY:
+                case WSE_FUNCTION_REGION:
+                case WSE_FUNCTION_CLOCK_HOUR:
+                case WSE_FUNCTION_OLD_DIFFICULTY_ID:
+                case WSE_FUNCTION_HOLIDAY_ACTIVE:
+                case WSE_FUNCTION_TIMER_CURRENT_TIME:
+                case WSE_FUNCTION_WEEK_NUMBER:
+                case WSE_FUNCTION_DIFFICULTY_ID:
+                case WSE_FUNCTION_MERSENNE_RANDOM:
+                case WSE_FUNCTION_TIME_EVENT_PASSED:
+                    return canEvaluateFirst && canEvaluateSecond;
+                default:
+                    return false;
+            }
+        }
+        default:
+            return true;
+    }
+}
+
+bool ConditionMgr::CanEvaluateWorldStateExpression(WorldStateExpressionEntry const* expression) try
+{
+    ByteBuffer buffer(HexStrToByteVector(expression->Expression));
+    if (buffer.empty())
+        return false;
+
+    if (!buffer.read<uint8>())
+        return true;
+
+    bool canEvaluate = true;
+    auto readValue = [&]
+    {
+        canEvaluate &= CanEvaluateSingleValue(buffer);
+        if (buffer.read<WorldStateExpressionOperatorType>() != WorldStateExpressionOperatorType::None)
+            canEvaluate &= CanEvaluateSingleValue(buffer);
+    };
+    do
+    {
+        readValue();
+        if (buffer.read<WorldStateExpressionComparisonType>() != WorldStateExpressionComparisonType::None)
+            readValue();
+    } while (buffer.read<WorldStateExpressionLogic>() != WorldStateExpressionLogic::None && buffer.rpos() < buffer.size());
+
+    return canEvaluate;
+}
+catch (std::exception const&)
+{
+    return false;
+}
+
 int32 GetUnitConditionVariable(Unit const* unit, Unit const* otherUnit, UnitConditionVariable variable, int32 value)
 {
     switch (variable)
