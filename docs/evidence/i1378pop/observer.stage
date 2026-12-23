@@ -1,0 +1,11 @@
+# The slice client's character: a looker over the camps, in GM mode, not a test bot.
+defaults
+  level 90
+  goal none
+
+bot Isleeye human female mage frost
+  gear provision dps heroic
+  at 0 5945 -12071.5 139.2 0
+
+party Isleeye
+  camera Isleeye manual

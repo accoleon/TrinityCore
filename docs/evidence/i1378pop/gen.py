@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Builds the Coiled Isle creature migration from the cached Wowhead pages (npcs.json: the zone page's creature list).
+usage: gen.py <work dir with npcs.json, reach.pkl> <existing-loot.tsv> <out.sql> <report.tsv>"""
+import json, math, os, pickle, random, re, sys
+W, LOOT, OUT, REP = sys.argv[1:5]
+os.chdir(W)
+import geo
+from parse import page
+reach = pickle.load(open('reach.pkl', 'rb')); npcs = {n['id']: n for n in json.load(open('npcs.json'))}
+GUID = 99920001
+OWNED = {258928, 261372, 261375, 261377, 261732, 261795, 261796, 262353, 262439, 263086, 263127, 265515, 265566, 263357}
+SKIP = {
+ 'prey': set(range(246438, 246989)) | set(range(253562, 253923)) - {253680, 253694, 253695, 253696, 253697, 253712, 253715, 253716, 253756, 253757, 253760, 253761, 253764, 253765}
+         | {246605, 252788, 271689, 261346, 261349, 268430, 268431, 268752, 268753, 268754, 268755},
+ 'other zones': {239569},
+ 'quest vision': {253502, 253503, 253504, 253505, 253507, 254389, 253536, 253630, 253563},
+ 'event': {257947, 258262, 258250, 258344, 258345, 258355, 258356, 258473, 254641},
+ 'egg or object': {254653, 257855, 257859, 257919, 259601, 261748, 268969, 268977, 268980, 263858, 265023, 265328, 262739},
+ 'summoned': {270767, 270768, 268973, 268979, 268981}}
+SWIM = {257288, 257289, 257906, 263385, 263393, 265331, 265339, 270233, 270254, 268049}
+# spell: (kind, spell to cast). V victim, B caster's bolt, S self, R random enemy, H self at low health, P aura it always has
+AB = {1238293:'V',1302769:'V',1307116:'V',1302646:'S',1295537:'P',322743:'S',1303496:'V',1290534:'R',1295920:'V',1303103:'V',1295097:'V',
+ 1307129:'H',358447:'V',1258667:'V',1286056:'H',1301688:'H',163671:'H',1302856:'V',1290643:'S',1307092:'S',258179:'V',167012:'H',
+ 262145:'V',329308:'V',325386:'B',1292005:'R',1295388:'S',1300038:'B',1302525:'B',427028:'V',1295737:'V',294741:'V',1295396:'V',1232369:'B',
+ 1302765:'B',1239732:'B',1311494:'B',1247154:'P',1307133:'S',427024:'P',1295274:'V',1307110:'V',1295399:'H',1295741:'P',1300706:'V',444998:'S',
+ 1300713:'S',1295092:'V',1298212:'S',1297620:'V',1299187:'V',1299188:'S',1291483:'R',1297622:'V',1270895:'P',1291721:'V',444985:'V',1302693:'R',
+ 1300393:'V',1302841:'V',1302813:'V',1302936:'V',1307138:'R',417737:'B',401361:'V',418119:'V',1297596:'B',1297602:'V',1307091:'S'}
+ALIAS = {1302867: 1302856}
+rnd = random.Random(2512)
+def q(s): return "'" + s.replace("'", "''") + "'"
+def world(x, y): return 8600 - y * 8200 / 150, -7300 - x * 82.0
+
+def floors(x, y): return [l[0] for l in geo.layers(x, y) if (l[2], l[3]) in reach and l[0] < 330]
+def candidates(x, y):
+    t = geo.terrain(x, y)
+    return [h for h in floors(x, y) if t is None or h > t - 4]
+def water(x, y):
+    l = geo.liquid(x, y); return l[0] if l and l[0] > -500 else None
+def spot(x, y, swim, zref):
+    """nearest standing place within 10 yd: (x, y, z) or None"""
+    for r in (0, 2, 4, 6, 8, 10):
+        for k in range(1 if r == 0 else 8):
+            a = k * math.pi / 4; px, py = x + r * math.cos(a), y + r * math.sin(a); w = water(px, py); t = geo.terrain(px, py)
+            if swim:
+                if w is None or t is None or w - t < 4: continue
+                return px, py, max(t + 1.5, w - 6), w
+            c = candidates(px, py)
+            if not c: continue
+            z = min(c, key=lambda h: abs(h - zref)) if zref is not None else min(c)
+            if w is not None and w - (t if t is not None else z) > 1.2 and z < w + 1: continue
+            ring = [candidates(px + 1.5 * math.cos(b), py + 1.5 * math.sin(b)) for b in (0, 1.57, 3.14, 4.71)]
+            if any(not n or min(abs(h - z) for h in n) > 1.8 for n in ring): continue
+            return px, py, z, w
+    return None
+
+rows, dropped, stats = [], [], []
+used = []
+for i in sorted(npcs):
+    n = npcs[i]
+    if i < 235000 or -1 not in (n.get('react') or []): continue
+    name = n['displayName']; why = 'owned by another file' if i in OWNED else next((k for k, v in SKIP.items() if i in v), None)
+    p = page(i)
+    if why or not p: stats.append((i, name, n.get('classification'), 0, 0, why or 'page not read')); continue
+    src = sorted({c for a, u, cnt, co in p['map'] if u == 2512 for c in co}); cls = n.get('classification') or 0
+    pts = [world(*c) for c in src]
+    single = cls in (2, 4) or len(pts) <= 4 and i in {253480, 253756, 253757, 253760, 254469, 255505, 257299}
+    if not pts: stats.append((i, name, cls, 0, 0, 'no point in the zone')); continue
+    # one creature seen many times: points closer than the spacing are one spawn
+    space = 25 if cls == 1 else 14
+    if single:
+        c = (sum(a for a, b in pts) / len(pts), sum(b for a, b in pts) / len(pts)); order = sorted(range(len(pts)), key=lambda k: math.dist(c, pts[k]))
+    else: order = range(len(pts))
+    zs = [min(candidates(*pt)) for pt in pts if len(candidates(*pt)) == 1]; zmed = None
+    kept = []
+    for k in order:
+        x, y = pts[k]
+        if single and kept: break
+        if any(math.dist((x, y), (a[0], a[1])) < space for a in kept): continue
+        near = [min(candidates(*o)) for o in pts if o != (x, y) and math.dist(o, (x, y)) < 150 and len(candidates(*o)) == 1]
+        s = spot(x, y, i in SWIM, sorted(near)[len(near) // 2] if near else None)
+        if not s: dropped.append((i, name, src[k], 'no dry level ground within 10 yd' if i not in SWIM else 'no deep water within 10 yd')); continue
+        px, py, pz, w = s; tries = 0
+        while any(math.dist((px, py), u[:2]) < 3.5 for u in used) and tries < 12:
+            tries += 1; a = tries * 0.9; s2 = spot(s[0] + 4.5 * math.cos(a), s[1] + 4.5 * math.sin(a), i in SWIM, pz)
+            if s2: px, py, pz = s2[:3]
+        t = geo.terrain(px, py)
+        if i not in SWIM and t is not None and abs(t - pz) < 2.5: pz = t  # the navmesh only approximates the ground
+        used.append((px, py)); kept.append((px, py, pz, src[k]))
+    human = n.get('type') in (7, 6); 
+    for px, py, pz, c in kept:
+        wander = 0 if single and human else 12 if i in SWIM else (4 if rnd.random() < .5 else 0) if human else 8
+        rows.append((GUID + len(rows), i, px, py, pz + (0 if i in SWIM else 0.1), rnd.uniform(0, 6.28), 1800 if cls in (2, 4) else 300, wander, name, c))
+    stats.append((i, name, cls, len(src), len(kept), ''))
+ids = sorted({r[1] for r in rows}); L = ','.join(map(str, ids))
+existing = {(int(a), int(b)) for a, b, *_ in (l.split('\t') for l in open(LOOT).read().split('\n')[1:] if l)}
+o = open(OUT, 'w'); w = o.write
+w("""-- The hostile creatures of The Coiled Isle: spawns, hostility, level, abilities, loot.
+-- Positions: Wowhead map points (UiMap 2512) through UiMapAssignment, one spawn per place, on the walkable ground of the navmesh.
+-- Estimates: ability timers, orientation, wander distance, respawn times and the immunity to nothing special of the rares.
+-- Abilities, average money, drop and skinning shares: Wowhead. A value from no source is marked "estimate".
+""".replace(' and the immunity to nothing special of the rares', ''))
+w("UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (%s);\n" % L)
+for c, t in ((1, 'elite'), (2, 'rare elite'), (4, 'rare')):
+    e = [i for i in ids if (npcs[i].get('classification') or 0) == c]
+    if e: w("UPDATE `creature_template` SET `Classification` = %d WHERE `entry` IN (%s); -- %s\n" % (c, ','.join(map(str, e)), t))
+e = [i for i in ids if npcs[i].get('classification') is None]
+if e: w("UPDATE `creature_template` SET `Classification` = 6 WHERE `entry` IN (%s); -- minor creatures, no rank on Wowhead\n" % ','.join(map(str, e)))
+w("-- 5381 is the ContentTuning of the zone (AreaTable 16365)\nUPDATE `creature_template_difficulty` SET `ContentTuningID` = 5381 WHERE `DifficultyID` = 0 AND `Entry` IN (%s);\n" % L)
+
+w("\nDELETE FROM `creature` WHERE `guid` BETWEEN %d AND %d;\n" % (GUID, GUID + 2999))
+w("INSERT INTO `creature` (`guid`,`id`,`map`,`spawnDifficulties`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`MovementType`,`VerifiedBuild`) VALUES\n")
+w(',\n'.join("(%d,%d,0,'0',%.2f,%.2f,%.2f,%.2f,%d,%d,%d,0)" % (g, i, x, y, z, a, rs, wd, wd > 0) for g, i, x, y, z, a, rs, wd, nm, c in rows) + ';\n')
+
+sm, au, nab = [], [], 0
+for i in ids:
+    seen = []; name = npcs[i]['displayName']
+    for a in page(i)['ab']:
+        s = ALIAS.get(a['id'], a['id'])
+        if s in AB and s not in [x[0] for x in seen]: seen.append((s, AB[s], a['name']))
+    if not seen: nab += 1
+    pa = [str(s) for s, k, _ in seen if k == 'P']
+    if pa: au.append((i, ' '.join(pa)))
+    k2 = 0
+    for s, k, an in [x for x in seen if x[1] != 'P']:
+        ev, tg, fl = 0, 2, 4096
+        if k == 'B': tm = (500, 1500, 4000, 6000) if not any(x[1] == 'V' for x in seen) else (1000, 2000, 6000, 8000); fl |= 64
+        elif k == 'H': tm = (0, 40, 30000, 40000); ev = 2; tg = 1; fl = 0
+        else:
+            d = 4000 + 4000 * k2; tm = (d, d + 3000, 13000 + 3000 * k2, 18000 + 3000 * k2); tg = {'V': 2, 'S': 1, 'R': 5}[k]
+        if s == 1307133: tm = (6000, 9000, 40000, 50000)
+        sm.append("(%d,0,%d,0,'',%d,0,100,0,%d,%d,%d,%d,11,%d,%d,0,0,0,0,%d,%d,0,0,0,0,%s)" % (
+            i, k2, ev, *tm, s, fl, tg, 40 if tg == 5 else 0, q("%s - %s - Cast '%s'" % (name, 'In Combat' if ev == 0 else 'Between 0-40% Health', an))))
+        k2 += 1
+sid = sorted({int(x[1:x.index(',')]) for x in sm})
+w("\n-- Abilities; the timers are estimates\nUPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (%s);\n" % ','.join(map(str, sid)))
+w("DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (%s);\n" % ','.join(map(str, sid)))
+w("INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulties`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES\n" + ',\n'.join(sm) + ';\n')
+w("\n-- Auras a creature always has\nDELETE FROM `creature_template_addon` WHERE `entry` IN (%s);\nINSERT INTO `creature_template_addon` (`entry`,`auras`) VALUES\n%s;\n" % (
+    ','.join(str(i) for i, _ in au), ',\n'.join("(%d,'%s')" % a for a in au)))
+
+lt, sk, money = [], [], []
+for i in ids:
+    p = page(i); name = npcs[i]['displayName']
+    for d in p['drops']:
+        c, of = d.get('count', 0), d.get('outof') or 1
+        if not isinstance(c, (int, float)) or c <= 2 or of < 50 or d.get('classs') == 12 or (i, d['id']) in existing: continue
+        pc = 100.0 * c / of
+        if pc < 0.25: continue
+        a, b = (d.get('stack') or [1, 1])[:2]
+        lt.append((i, d['id'], min(100, pc), a, min(b, 255), name + ' - ' + d['name']))
+    h = p['html']; m = re.search(r"id: 'skinning'", h)
+    if m:
+        s = h[m.start():h.find('new Listview', m.start())] if h.find('new Listview', m.start()) > 0 else h[m.start():]
+        for part in re.split(r'(?=\{"classs")', s)[1:]:
+            a = re.search(r'"id":(\d+)', part); c = re.search(r'\bcount:(\d+)', part); t = re.search(r'stack:\[(\d+),(\d+)\]', part); of = re.search(r'outof:(\d+)', part); nm = re.search(r'"displayName":"([^"]*)"', part)
+            if a and c and of and int(of[1]) >= 30 and 100 * int(c[1]) / int(of[1]) >= 0.5:
+                sk.append((i, int(a[1]), min(100, 100 * int(c[1]) / int(of[1])), int(t[1]) if t else 1, max(int(t[1]) if t else 1, min(int(t[2]) if t else 1, 5)), name + ' - ' + nm[1]))
+    m = re.search(r'\[money=(\d+)\]', h)
+    if m and int(m[1]) > 0: money.append((i, int(m[1])))
+w("\n-- Loot: the shares counted on Wowhead from 0.25 %; quest items stay in the rows that exist\n")
+E = lambda t: ','.join(str(e) for e in sorted({x[0] for x in t}))
+def loot(tab, t):
+    w("DELETE FROM `%s` WHERE `Entry` IN (%s) AND `QuestRequired` = 0 AND `Item` IN (%s);\n" % (tab, E(t), ','.join(map(str, sorted({x[1] for x in t})))))
+    w("INSERT INTO `%s` (`Entry`,`ItemType`,`Item`,`Chance`,`QuestRequired`,`LootMode`,`GroupId`,`MinCount`,`MaxCount`,`Comment`) VALUES\n" % tab)
+    w(',\n'.join("(%d,0,%d,%.4g,0,1,0,%d,%d,%s)" % (*x[:5], q(x[5])) for x in t) + ';\n')
+loot('creature_loot_template', lt)
+w("UPDATE `creature_template_difficulty` SET `LootID` = `Entry` WHERE `DifficultyID` = 0 AND `Entry` IN (%s);\n" % E(lt))
+if sk:
+    loot('skinning_loot_template', sk)
+    w("UPDATE `creature_template_difficulty` SET `SkinLootID` = `Entry` WHERE `DifficultyID` = 0 AND `Entry` IN (%s);\n" % E(sk))
+w("-- Money: 20 % around the average\n" + ''.join("UPDATE `creature_template_difficulty` SET `GoldMin` = %d, `GoldMax` = %d WHERE `DifficultyID` = 0 AND `Entry` = %d;\n" % (m * .8, m * 1.2, i) for i, m in money))
+o.close()
+with open(REP, 'w') as f:
+    f.write('entry\tname\tclassification\twowhead points\tspawns\tnote\n' + ''.join('\t'.join(map(str, s)) + '\n' for s in stats))
+    f.write('\n-- points without a spawn\n' + ''.join('\t'.join(map(str, d)) + '\n' for d in dropped))
+json.dump(rows, open('rows.json', 'w'))
+print(len(ids), 'creatures', len(rows), 'spawns', len(sm), 'abilities', 'no ability:', nab, 'loot', len(lt), 'skin', len(sk), 'money', len(money), 'dropped points', len(dropped))
