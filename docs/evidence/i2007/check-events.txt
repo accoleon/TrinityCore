@@ -1,0 +1,28 @@
+1255|15:18:56|92|Travel.teleport.teleported|gm|{"source":"coords","to_map":0,"to_x":6607.759765625,"to_y":-4422.06982421875,"to_z":91.05000305175781,"offline":false,"flight_ended":false}
+1257|15:18:56|92|Guide.quest.staged|gm|{"quest":86621,"verb":"remove","status":0}
+1258|15:18:56|92|Guide.quest.staged|gm|{"quest":86623,"verb":"remove","status":0}
+1259|15:18:56|92|Guide.quest.staged|gm|{"quest":86624,"verb":"remove","status":0}
+1260|15:18:56|92|Guide.quest.staged|gm|{"quest":86621,"verb":"add","status":3}
+1261|15:18:56|92|Guide.cursor.staged|gm|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":406,"step_order":238,"cleared_stop":false,"restage":false}
+1300|15:19:04|92|Guide.quest.objective|bot|{"step":406,"quest":86621,"objective":459174,"objective_type":0,"object":238613,"from":0,"to":1,"required":1}
+1313|15:19:05|92|Items.loot.looted|bot|{"from":"gameobject","entry":528310,"guid":1,"name":"Mysterious Corpse","quest":86621,"item":239496,"via":"loot_view"}
+1314|15:19:05|92|Guide.quest.objective|bot|{"step":407,"quest":86621,"objective":461571,"objective_type":1,"object":239496,"from":0,"to":1,"required":1}
+1368|15:19:24|92|Guide.quest.objective|bot|{"step":410,"quest":86621,"objective":461573,"objective_type":0,"object":240048,"from":0,"to":1,"required":1}
+1378|15:19:24|92|Guide.quest.turned_in|bot|{"step":412,"quest":86621,"quest_level":81,"to":"npc","entry":236087,"xp":1500,"reward_item":0}
+1381|15:19:24|92|Guide.quest.accepted|bot|{"step":413,"quest":86623,"quest_level":81,"from":"npc","entry":236087,"giver_guid":"Creature-0-1-0-0-236087-0000000450"}
+1386|15:19:25|92|Guide.quest.accepted|bot|{"step":415,"quest":86624,"quest_level":81,"from":"npc","entry":236100,"giver_guid":"Creature-0-1-0-0-236100-0000000451"}
+1434|15:19:31|92|Guide.step.failed|bot|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":416,"zygor_step":244,"action":"kill","quest_id":86623,"reason":"kill_no_target","detail":"no spawned creature credits quest 86623's remaining kill objective","framework_attempts":1,"then":"relog"}
+1262|15:18:56|95|Travel.teleport.teleported|gm|{"source":"coords","to_map":0,"to_x":6607.759765625,"to_y":-4422.06982421875,"to_z":91.05000305175781,"offline":false,"flight_ended":false}
+1264|15:18:56|95|Guide.quest.staged|gm|{"quest":86621,"verb":"remove","status":0}
+1265|15:18:56|95|Guide.quest.staged|gm|{"quest":86623,"verb":"remove","status":0}
+1266|15:18:56|95|Guide.quest.staged|gm|{"quest":86624,"verb":"remove","status":0}
+1267|15:18:56|95|Guide.quest.staged|gm|{"quest":86621,"verb":"add","status":3}
+1269|15:18:56|95|Guide.cursor.staged|gm|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":406,"step_order":238,"cleared_stop":false,"restage":false}
+1403|15:19:26|95|Guide.quest.objective|bot|{"step":406,"quest":86621,"objective":459174,"objective_type":0,"object":238613,"from":0,"to":1,"required":1}
+1413|15:19:27|95|Items.loot.looted|bot|{"from":"gameobject","entry":528310,"guid":1,"name":"Mysterious Corpse","quest":86621,"item":239496,"via":"loot_view"}
+1414|15:19:27|95|Guide.quest.objective|bot|{"step":407,"quest":86621,"objective":461571,"objective_type":1,"object":239496,"from":0,"to":1,"required":1}
+1486|15:19:46|95|Guide.quest.objective|bot|{"step":410,"quest":86621,"objective":461573,"objective_type":0,"object":240048,"from":0,"to":1,"required":1}
+1495|15:19:46|95|Guide.quest.turned_in|bot|{"step":412,"quest":86621,"quest_level":81,"to":"npc","entry":236087,"xp":1500,"reward_item":0}
+1498|15:19:46|95|Guide.quest.accepted|bot|{"step":413,"quest":86623,"quest_level":81,"from":"npc","entry":236087,"giver_guid":"Creature-0-1-0-0-236087-0000000450"}
+1503|15:19:47|95|Guide.quest.accepted|bot|{"step":415,"quest":86624,"quest_level":81,"from":"npc","entry":236100,"giver_guid":"Creature-0-1-0-0-236100-0000000451"}
+1518|15:19:53|95|Guide.step.failed|bot|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":416,"zygor_step":244,"action":"kill","quest_id":86623,"reason":"kill_no_target","detail":"no spawned creature credits quest 86623's remaining kill objective","framework_attempts":1,"then":"relog"}
