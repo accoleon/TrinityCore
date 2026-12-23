@@ -4428,6 +4428,19 @@ namespace
     }
 }
 
+std::vector<Creature*> BotQuestMgr::FightableHelloGuards(Player* bot, State& state, Creature const* target)
+{
+    std::vector<Creature*> guards = HelloTargetGuards(bot, target);
+    std::erase_if(guards, [&](Creature* guard)
+    {
+        char const* why = "";
+        return !BotTargetMgr::IsFightable(bot, guard, &state.LayerHints.EventActors)
+            || BotAggroMap::Classify(guard, bot, sBotConfig->Target.MaxLevelAbove, why) != BotAggroMap::Kind::Pullable
+            || !WalkableObjective(bot, state, guard);
+    });
+    return guards;
+}
+
 uint32 BotQuestDetail::GossipHelloCreditRespawnS(uint32 creditEntry)
 {
     if (!creditEntry)
@@ -7892,6 +7905,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     DropKillTargetsAboveBot(bot, candidates);
 
     bool helloGated = false;
+    std::vector<ObjectGuid> guardGuids;
+    state.GuardedHello.Clear();
     // A friendly creature whose SmartAI gossip hello credits an open MONSTER objective is the step's target while its
     // hello credits this bot (its conditions met, such as a key the hello needs in the bags) and no threat's aggro
     // reach covers it: the step frees it before it hunts anything else. While its
@@ -7904,7 +7919,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             std::vector<uint32> helloNow;
             std::vector<uint32> helloLater;
             std::vector<uint32> guardedEntries;
-            std::vector<Creature*> helloGuards;
+            std::vector<Creature*> guardedHello;
             std::vector<Creature*> const nearestHello = NearestOfEachEntry(bot, candidates, BOT_CREATURE_SEARCH_RANGE, true);
             for (std::size_t i = 0; i < candidates.size(); ++i)
             {
@@ -7931,8 +7946,10 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 else if (credits || gated)
                     helloLater.push_back(entry);
                 if (!guards.empty())
+                {
                     guardedEntries.push_back(entry);
-                helloGuards.insert(helloGuards.end(), guards.begin(), guards.end());
+                    guardedHello.push_back(creature);
+                }
             }
             helloGated = !helloLater.empty() && helloNow.empty();
             if (!helloNow.empty())
@@ -7945,22 +7962,28 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             if (candidates.empty() && !guardedEntries.empty())
             {
                 std::vector<uint32> guardEntries;
-                for (Creature* const guard : helloGuards)
+                std::size_t const nearest = std::size_t(std::ranges::min_element(guardedHello, {},
+                    [bot](Creature const* creature) { return bot->GetDistance(creature); }) - guardedHello.begin());
+                for (Creature* const guard : FightableHelloGuards(bot, state, guardedHello[nearest]))
                 {
-                    char const* why = "";
-                    if (std::ranges::find(guardEntries, guard->GetEntry()) == guardEntries.end()
-                        && BotTargetMgr::IsFightable(bot, guard, &state.LayerHints.EventActors)
-                        && BotAggroMap::Classify(guard, bot, sBotConfig->Target.MaxLevelAbove, why) == BotAggroMap::Kind::Pullable
-                        && WalkableObjective(bot, state, guard))
+                    guardGuids.push_back(guard->GetGUID());
+                    if (std::ranges::find(guardEntries, guard->GetEntry()) == guardEntries.end())
                         guardEntries.push_back(guard->GetEntry());
                 }
+                std::ranges::sort(guardEntries);
                 bool const fightGuards = !guardEntries.empty();
                 std::string guardNames;
                 for (uint32 entry : guardEntries)
                     guardNames += (guardNames.empty() ? "" : ", ") + std::to_string(entry);
-                BOT_QUEST_DIAG(bot, state, "hello-credit creature " + std::to_string(guardedEntries.front())
+                BOT_QUEST_DIAG(bot, state, "hello-credit creature " + std::to_string(guardedEntries[nearest])
                     + " stands in a threat's aggro reach; " + (fightGuards ? "fighting its guards first (" + guardNames + ")"
                         : std::string("no guard is the bot's to fight, walking up to it")));
+                if (fightGuards)
+                {
+                    state.GuardedHello = guardedHello[nearest]->GetGUID();
+                    state.GuardedHelloStep = state.Step;
+                    state.GuardedHelloRoute = state.Route;
+                }
                 candidates = fightGuards ? std::move(guardEntries) : std::move(guardedEntries);
             }
         }
@@ -8106,6 +8129,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         float best = 0.0f;
         for (Creature* creature : CreaturesOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE))
             if (BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors, &candidates)
+                && (guardGuids.empty() || std::ranges::find(guardGuids, creature->GetGUID()) != guardGuids.end())
                 && (!target || bot->GetDistance(creature) < best)
                 && WalkableObjective(bot, state, creature))
             {
@@ -8119,6 +8143,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         float best = 0.0f;
         for (Creature* creature : CreaturesOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE))
             if (creature->IsAlive() && creature->IsInWorld() && (!target || bot->GetDistance(creature) < best)
+                && (guardGuids.empty() || std::ranges::find(guardGuids, creature->GetGUID()) != guardGuids.end())
                 && WalkableObjective(bot, state, creature))
             {
                 target = creature;

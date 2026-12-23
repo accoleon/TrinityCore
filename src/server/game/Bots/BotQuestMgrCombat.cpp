@@ -444,6 +444,24 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         hints.Step = cursor;
     }
 
+    // A kill row hunting a hello-credit creature's guards: only the guards covering it now are objectives. With none
+    // left the row's guard entries are dropped, so the layer yields and the row picks its target again.
+    hints.EntryGuids.clear();
+    if (!state.GuardedHello.IsEmpty())
+    {
+        if (step && state.GuardedHelloStep == state.Step && state.GuardedHelloRoute == state.Route)
+            if (Creature* const target = ObjectAccessor::GetCreature(*bot, state.GuardedHello); target && target->IsAlive())
+                for (Creature* const guard : FightableHelloGuards(bot, state, target))
+                    hints.EntryGuids.push_back(guard->GetGUID());
+        if (hints.EntryGuids.empty())
+        {
+            state.GuardedHello.Clear();
+            ForgetObjectiveRow(state, state.GuardedHelloStep);
+            if (!step || !step->Bound)
+                hints.Entries.clear();
+        }
+    }
+
     uint32 const now = getMSTime();
     // A Zygor `|invehicle` leg's objective is the seat, not a fight: the layer answers what attacks the bot
     // and leaves the objective area alone (12680's ride step engaged every mob in the Havenshire paddock - a Havenshire
@@ -750,11 +768,16 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
 
 void BotQuestMgr::ForgetObjectiveRow(State& state)
 {
+    ForgetObjectiveRow(state, state.Step);
+}
+
+void BotQuestMgr::ForgetObjectiveRow(State& state, uint32 row)
+{
     BotTargetHints& hints = state.LayerHints;
-    if (hints.RowEntries.erase(state.Step))
+    if (hints.RowEntries.erase(row))
     {
         std::vector<uint32> wanted;
-        for (auto const& [row, rowEntries] : hints.RowEntries)
+        for (auto const& [other, rowEntries] : hints.RowEntries)
             for (uint32 entry : rowEntries)
                 if (std::find(wanted.begin(), wanted.end(), entry) == wanted.end())
                     wanted.push_back(entry);

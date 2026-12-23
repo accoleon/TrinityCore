@@ -446,21 +446,22 @@ namespace
         void BuildObjectives()
         {
             float const stickyRadius = sBotConfig->Questing.StickyKillRadius;
-            auto const take = [this](uint32 entry, float range, bool walk)
+            auto const take = [this](uint32 entry, float range, bool walk, std::vector<ObjectGuid> const& only)
             {
                 std::list<Creature*> creatures;
                 _bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
                 for (Creature* c : creatures)
                     if (Fightable(_bot, c, &_hints.EventActors, &_hints.Entries) && !_excluded.count(c->GetGUID())
+                        && (only.empty() || std::ranges::find(only, c->GetGUID()) != only.end())
                         && (!walk || std::find(_objectives.begin(), _objectives.end(), c) != _objectives.end()
                             || WalkDistance(_bot, c, _state, _now) <= range))
                         AddUnique(_objectives, c);
             };
             for (uint32 entry : _hints.Entries)
-                take(entry, OBJECTIVE_SEARCH_RANGE, false);
+                take(entry, OBJECTIVE_SEARCH_RANGE, false, _hints.EntryGuids);
             if (stickyRadius > 0.0f)
                 for (uint32 entry : _hints.StickyEntries)
-                    take(entry, stickyRadius, true);
+                    take(entry, stickyRadius, true, {});
         }
 
         /// A ranged posture can open on the unit without taking a step - inside its

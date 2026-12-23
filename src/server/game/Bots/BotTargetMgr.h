@@ -54,6 +54,7 @@ struct BotTargetHints
     uint32 Order = 0;                       // the step's guide step_order (events only)
     bool ObjectiveLeg = false;              // the step's action works an objective in the world
     std::vector<uint32> Entries;            // objective creatures (kill targets, item droppers)
+    std::vector<ObjectGuid> EntryGuids;     // when set, only these creatures of Entries are objectives (a creature's guards)
     std::vector<uint32> StickyEntries;      // Zygor sticky kills on the way (`Bot.Questing.StickyKillRadius`)
     uint32 QuestId = 0;
     uint32 ItemId = 0;                      // an item objective's id (droppers), 0 for a kill

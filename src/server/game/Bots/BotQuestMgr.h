@@ -1302,6 +1302,11 @@ private:
         uint32 RideSpawnStartMs = 0;
         uint32 RideSpawnEntry = 0;
         float RideSpawnX = 0.0f, RideSpawnY = 0.0f, RideSpawnZ = 0.0f;
+        // The friendly creature whose gossip hello credits the kill row and whose guards the row hunts first: the
+        // target layer's objectives are the guards whose reach still covers it (FightableHelloGuards).
+        BotGuideRoute const* GuardedHelloRoute = nullptr;
+        uint32 GuardedHelloStep = UINT32_MAX;
+        ObjectGuid GuardedHello;
         // The `use` row's vehicle that a hostile passenger rides (an Acherus Deathcharger 28782 and its Dark Rider
         // of Acherus 28768 accessory, whose script clears the spellclick until it dies): the passenger is the step's kill
         // target, handed to the target layer, until it dies and the freed vehicle is boarded.
@@ -2928,6 +2933,7 @@ private:
 
     /// A bound row that is done drops its entries from the group's objectives.
     void ForgetObjectiveRow(State& state);
+    void ForgetObjectiveRow(State& state, uint32 row);
 
     /// The cursor the hints belong to - the step, or a bound group's first row.
     uint32 TargetHintKey(State& state, BotGuideStep const* step) const;
@@ -2945,6 +2951,10 @@ private:
     /// or ledge off the bot's navmesh, which a walk to it only stalls against. A creature passed over is named
     /// once per step (a Guide.step.skip_unreachable event).
     bool WalkableObjective(Player* bot, State& state, Creature* creature);
+
+    /// The threats whose aggro reach covers \a target and that the bot may fight: fightable, pullable
+    /// (BotAggroMap::Classify) and walkable.
+    std::vector<Creature*> FightableHelloGuards(Player* bot, State& state, Creature const* target);
 
     /// Board the quest's vehicle again: an earlier row of the same quest names an NPC whose spell click seats the bot
     /// on a vehicle (its spell, or a spell it triggers, summons a creature with a VehicleId or under a vehicle
