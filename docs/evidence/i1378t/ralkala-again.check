@@ -1,4 +1,4 @@
-# The four bots of ralkala-again-1378.stage staged with --suffix e.
-db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Islxpale','Islxhune','Islxloke','Islxdrue') AND q.quest=96503" == 4
-db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Islxpale' AND q.quest=96503" == 1
+# The four bots of ralkala-again-1378.stage staged with --suffix f.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Islxpalf','Islxhunf','Islxlokf','Islxdruf') AND q.quest=96503" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Islxpalf' AND q.quest=96503" == 1
 db world "SELECT COUNT(*) FROM gameobject_template WHERE entry IN (652482,653064,673863) AND Data20=1" == 3
