@@ -1,6 +1,6 @@
 -- Prey: Anguish from Beyond (96528) in the Crypt of the Lost Warrior (area 16996, UiMap 2641, on map 0): the relics, the Revenant
--- Prey, the Servants of Ral'kala, Ral'kala's lines and the Escape Rope. Counts, lines and places are read from three retail videos
---; a value marked "estimate" has no source. The entrance is open: the crypt is part of the isle.
+-- Prey, the Servants of Ral'kala, Ral'kala's lines and the Escape Rope. Counts, lines and places are read from three retail videos;
+-- a value marked "estimate" has no source. The entrance is open: the crypt is part of the isle.
 
 UPDATE `quest_template_addon` SET `ScriptName` = 'quest_prey_anguish_from_beyond' WHERE `ID` = 96528;
 
