@@ -2610,6 +2610,9 @@ struct SteerPlan : SteerRun
     bool hereLeg(Movement::PointsArray const& pts, float ex, float ey, float ez)
     {
             G3D::Vector3 const end = pts.empty() ? G3D::Vector3(ex, ey, ez) : pts.back();
+            // A floating bot stands on no floor: the bed under it is a dive away.
+            if (std::fabs(end.z - bz) > BotTravelMgr::FLOOR_YD && (bot->IsInWater() || BotWalkValidator::OnSwimmableSurface(bot)))
+                return false;
             return !arrived && std::hypot(end.x - bx, end.y - by) <= NEAR_LAND_GAP_YD
                 && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, bx, by, bz);
     }

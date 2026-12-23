@@ -6,12 +6,12 @@ defaults
   gear provision dps normal
   quests rewarded 78465
 
-bot Cellcara human male paladin retribution
+bot Cellfinn human male paladin retribution
   quest 78467 held
   at 2552 1142.3 -3606.86 12.2
   route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 294
 
-bot Celldora gnome female mage frost
+bot Cellgwen gnome female mage frost
   quest 78467 held 0/3 0/1 1/1 1/1
-  at 2552 985.607 -3733.337 -0.993
+  at 2552 987.886 -3729.92 -0.993
   route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 296
