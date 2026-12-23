@@ -1,22 +1,19 @@
 # Guarded hello-credit creature (quest 38235, guide step_order 12)
 
-Result: the guard branch in `BotQuestMgr::DoKill` compiles and boots, and is **not exercised**: no
-`hello-credit creature ... stands in a threat's aggro reach` diag in any of the three staged runs.
+Result: pass at f790dc5954ed (run 6 below; the branch is rebased after it with no code change).
 
-Each run stages the bot 38 yd from Del'thanar Sagewood, who stands at the guide point. The step's routed
-walk owns the ticks until it arrives, so `DoKill` runs at the creature. In runs 1 and 3 a guard attacked the
-bot on the way and was dead by the time `DoKill` ran; in run 2 the guards killed in run 1 had not respawned
-(respawn times survive the restart). Each run credits the hello and leaves step_order 12.
+`guard-warrior.stage` puts a level 20 warrior beside Del'thanar Sagewood (93644), where the live bot stopped, with the
+guards alive. A warrior has no mana gate, so the kill step runs in the tick its step opens.
 
-Events in bots-events.sqlite (times PST):
+Events in bots-events.sqlite (`RAW-WINDOWS.md`):
 
-| run | bot | guard events | credit |
-|---|---|---|---|
-| 1 | Guardhello | 1825 08:52:24 attack 91121 (in the way) | 1948 08:52:51 talk hello_credit 93644 credited 1 -> 2 |
-| 2 | Guardhellob | none | 3240 08:57:17 talk hello_credit 93644 credited 1 -> 2 |
-| 3 | Guardhelloc | 3692 09:00:24 attack 91121; 3798 09:00:46 91121 killed; 3841 09:00:53 91122 killed | 4263 09:02:29 talk hello_credit 93644 credited 1 -> 2 |
+| run | build | bot, start | guard branch | outcome |
+|---|---|---|---|---|
+| 1-3 | 6c36795ad0ec | shadow priest, 38 yd away | not reached: the walk arrives with the guards dead | credited (1948, 3240, 4263) |
+| 4 | 6c36795ad0ec | shadow priest beside the creature, no mana | not reached: it rests and is attacked first | credited (6762) |
+| 5 | 6c36795ad0ec | warrior beside the creature | reached (7985: 91122, 91121) | fail: the target layer hunts every creature of the guards' entries across the camp, no credit in 95 s |
+| 6 | f790dc5954ed | warrior beside the creature | reached (14004: 91121) | 14017 attacks the covering 91121; 14074 kills it; 14084 hello_credit 93644 credited 1 -> 2; 14089 step done after 5.6 s |
 
-No `kill_no_target`, no `bot_stopped` row, no death event for the three bots.
+Run 6: no `kill_no_target`, no `bot_stopped` row, no death.
 
-Untested: a staging that reaches the creature by a flight (a start far enough from the guide point that the
-trip flies and lands on it) may run `DoKill` before the guards engage.
+Not exercised: the fallback that walks up to the creature when no guard may be fought, and a bound group of several rows.
