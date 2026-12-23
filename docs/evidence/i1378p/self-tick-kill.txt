@@ -1,0 +1,39 @@
+# Ash'an the Empowered 245692 dies of his own potion 1270480 (1% of his health every 1.5 s below 50%)
+
+## build 14e63de8391b, before the change: no hit of the bot killed him, his corpse is empty for the bot that fought him alone
+damage rows: Harasha | hits 222 | killing hits 0
+12:54:25 > bots combat Harasha | Bot 'Harasha' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim Ash'an the Empowered, attackers 1, pet none victim none attackers 0 / [PvE] Ash'an the Empowered entry 245692 Creature-0-1-0-0-245692-0000000169 alive 1 at 0.0 yd, suppressed 0
+12:54:28 > bots combat Harasha | Bot 'Harasha' in combat 0 (manager 0), map 0 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet none victim none attackers 0
+12:54:30 > bots open Harasha 245692 | open corpse of 'Ash'an the Empowered' entry 245692: -> took 0
+12:54:31 > bots prey Harasha status | prey Harasha: quest 91112 stage 2 progress 100/100 in zone 0 ambushed 0 combat 0 alive 1 hp 75 crystal 753.0 -237.0 1139.0
+
+## build 7a5ca2e38bf1, after the change: Zulshc of selftick.stage, his health set to 45% and 0.9%; again no hit of the bot killed him
+damage rows: Zulshc | hits 64 | killing hits 0
+13:00:41 > bots teleport Zulshc 5816.9 -7695.1 7.2 0 | Bot 'Zulshc' teleported from (8550.6, -4923.2) map 0 to (5816.9, -7695.1, 7.2) map 0 (the given coordinates).
+13:00:44 > bots combat Zulshc | Bot 'Zulshc' in combat 0 (manager 0), map 0 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet none victim none attackers 0
+13:00:46 > bots combat Zulshc | Bot 'Zulshc' in combat 0 (manager 0), map 0 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet none victim none attackers 0
+13:00:48 > bots combat Zulshc | Bot 'Zulshc' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim Ash'an the Empowered, attackers 1, pet none victim none attackers 0 / [PvE] Ash'an the Empowered entry 245692 Creature-0-1-0-0-245692-00000000D6 alive 1 at 0.0 yd, suppre
+13:00:49 > bots enemyhp Zulshc 245692 45 | enemyhp 'Ash'an the Empowered' entry 245692 -> 45.00%
+13:00:55 > bots enemyhp Zulshc 245692 0.9 | enemyhp 'Ash'an the Empowered' entry 245692 -> 0.90%
+13:00:58 > bots combat Zulshc | Bot 'Zulshc' in combat 1 (manager 1), map 0 instance 0: 0 PvP + 1 PvE references / victim Ash'an the Empowered, attackers 1, pet none victim none attackers 0 / [PvE] Ash'an the Empowered entry 245692 Creature-0-1-0-0-245692-00000000D6 alive 1 at 0.0 yd, suppre
+13:01:00 > bots combat Zulshc | Bot 'Zulshc' in combat 0 (manager 0), map 0 instance 0: 0 PvP + 0 PvE references / victim none, attackers 0, pet none victim none attackers 0
+13:01:01 > bots unitpos Zulshc 12230114 | unitpos 12230114 entry 245692 alive 0 pos (5812.48,-7697.85,6.20) combat 0 engaged 0 victim none motion 0 threat_bot 0 dist_bot 0.0
+13:01:02 > bots open Zulshc 245692 | open corpse of 'Ash'an the Empowered' entry 245692: 264593x1 264643x1 quest 94710x1 -> took 0
+
+took 0: Zulshc had looted him earlier the same day (the loot rows' daily quest condition):
+13:00:11 > bots open Zulshc 245692 | open corpse of 'Ash'an the Empowered' entry 245692: 264593x1 265554x1 quest 94710x1 -> took 1
+
+## first kill of the day on build 7a5ca2e38bf1 by other bots
+12:56:20 > bots open Zulshb 245975 | open corpse of 'Mrrlokk' entry 245975: 264570x1 quest 94700x1 -> took 1
+12:57:19 > bots open Harasha 245692 | open corpse of 'Ash'an the Empowered' entry 245692: 251784x1 265554x1 quest 94710x1 -> took 1
+12:56:38 > bots open Harashb 250086 | No spawned gameobject and no corpse 250086 within 30 yd of 'Harashb'.
+
+## rare abilities on builds 14e63de8391b and 7a5ca2e38bf1: spell | how | rows
+245692|1270480|Da Strongest Potion|health_pct|9
+245692|1270494|Axe Throw|cast_bar|12
+245692|1270494|Axe Throw|update_ic|13
+245975|1258207|Serrated Slash|update_ic|1
+250086|1263710|Sundering Crunch|cast_bar|1
+250086|1263710|Sundering Crunch|update_ic|2
+245692|1270494|Ash'an the Empowered|hits a bot|12
+250086|1263710|Stumpy|hits a bot|1

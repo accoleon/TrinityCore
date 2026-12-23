@@ -1,0 +1,8 @@
+# A level 90 mage without provisioned gear: weak enough that Ash'an the Empowered's own potion lands the last hit.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Zulshc human female mage frost
