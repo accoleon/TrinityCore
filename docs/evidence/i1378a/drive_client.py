@@ -1,14 +1,18 @@
 """Plays the client character's hunt with client input: teleports it beside a hunt object, targets it, presses the interact
 key and the attack keys, and prints the crystal widget 7663 the client shows after every change of progress.
 
-usage: drive_client.py <slice> <minutes> <stop stage 2|3> <character>
+usage: drive_client.py <slice> <minutes> <stop stage 2|3> <character> [<target name> <trap name>]
 Keys: CTRL-J interact, CTRL-K/L/H/G attacks (bound beforehand); Lua function PW reads the widget.
 """
 import re, subprocess, sys, time
 SLICE, MINUTES, STOP, CHAR = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 ROOT = '/home/accoleon/wowmidnight/'
 NAMES = {'CoalescingAnguish': 'Minor Coalescing Anguish', 'CoalescedAnguish': 'Minor Coalesced Anguish', 'Trap': 'Void-Warped Trap',
-         'Ambusher': 'Consul Nebulor', 'WoundedPrey': 'Consul Nebulor', 'Crystal': 'Charged Anguish Crystal', 'Target': 'Consul Nebulor'}
+         'Crystal': 'Charged Anguish Crystal'}
+if len(sys.argv) > 5:
+    NAMES['Trap'] = sys.argv[6]
+for t in ('Ambusher', 'WoundedPrey', 'Target'):
+    NAMES[t] = sys.argv[5] if len(sys.argv) > 5 else 'Consul Nebulor'
 HOSTILE = ('Ambusher', 'CoalescedAnguish', 'Target')
 
 def run(*a):

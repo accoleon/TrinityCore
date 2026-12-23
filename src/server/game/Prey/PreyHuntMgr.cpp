@@ -18,6 +18,7 @@
 
 #include "PreyHuntMgr.h"
 #include "AdventureMapPackets.h"
+#include "ChatPackets.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "DB2Stores.h"
@@ -113,6 +114,8 @@ constexpr float OBJECT_LOSE_DISTANCE = 200.0f;
 constexpr float CRYSTAL_SPAWN_DISTANCE = 120.0f;
 constexpr float TARGET_LEASH_DISTANCE = 100.0f;
 constexpr float TRAP_SPRING_DISTANCE = 1.5f;
+constexpr float LEVEL_GROUND_RADIUS = 3.0f;
+constexpr float LEVEL_GROUND_MAX_STEP = 1.0f;
 constexpr float TRAIL_REACH_DISTANCE = 4.0f;
 constexpr float AMBUSH_FLEE_HEALTH_PCT = 50.0f;
 
@@ -794,6 +797,10 @@ void PreyHuntMgr::Reveal(Player* player, Hunt& hunt)
     player->RemoveAurasDueToSpell(SPELL_ACTIVE_AMBUSH);
     player->CastSpell(player, SPELL_HUNT_YOUR_PREY_CREDIT, true);
 
+    WorldPackets::Chat::Chat message;
+    message.Initialize(CHAT_MSG_RAID_BOSS_WHISPER, LANG_UNIVERSAL, player, player, "The crystal burns in your Prey's direction\nOpen map to view location");
+    player->SendDirectMessage(message.Write());
+
     TC_LOG_INFO("server.prey", "Prey hunt: {} revealed its target, crystal at {}", player->GetName(), hunt.Target->Crystal.ToString());
 }
 
@@ -1031,6 +1038,15 @@ void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
     hunt.NextObject = now + 1s;
     if (z <= INVALID_HEIGHT || map->IsInWater(player->GetPhaseShift(), x, y, z))
         return;
+
+    // level ground only: on a slope the hunter slides off before it can use the object
+    for (int32 side = 0; side < 4; ++side)
+    {
+        float const sideX = x + LEVEL_GROUND_RADIUS * std::cos(side * float(M_PI_2));
+        float const sideY = y + LEVEL_GROUND_RADIUS * std::sin(side * float(M_PI_2));
+        if (std::fabs(map->GetHeight(player->GetPhaseShift(), sideX, sideY, z + 5.0f, true, 20.0f) - z) > LEVEL_GROUND_MAX_STEP)
+            return;
+    }
 
     PathGenerator path(player);
     if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > 2.0f * values.ObjectMaxDistance)

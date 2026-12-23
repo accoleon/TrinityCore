@@ -1,0 +1,20 @@
+# The hunts of Preytank, Preyheal, Preydps (bots) and Preycam (client) in one boot; reads that boot's rotated Server.log.
+db world "SELECT COUNT(*) FROM creature WHERE id=245824 AND map=0" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_22_9%_world_prey_hunt_%' AND state='RELEASED'" == 2
+db "SELECT COUNT(DISTINCT q.guid) FROM character_queststatus_weekly q JOIN characters c ON c.guid=q.guid WHERE q.quest=91114 AND c.name LIKE 'Prey%'" == 4
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Preytank asks for quest 91119 at table 0: refused" >= 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Preyheal asks for quest 91119 at table 0: refused" >= 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Preycam accepted quest 91114" == 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ progress [0-9]+/100 [(]coalescing anguish[)]" >= 3
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ progress [0-9]+/100 [(]trap disarmed[)]" >= 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ progress [0-9]+/100 [(]remnant of anguish[)]" >= 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ progress [0-9]+/100 [(]ambush survived[)]" >= 3
+log Server.log.2026-12-23_06-49-53 "Prey hunt: the ambusher of \w+ flees at 50.0% health" >= 3
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ progress [0-9]+/100 [(]riposte[)]" >= 3
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ revealed its target" == 4
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ killed its target 246510" == 4
+log Server.log.2026-12-23_06-49-53 "Prey hunt: \w+ turned in quest 91114, the hunt's state is reset" == 4
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Preycam hunts quest 91114, stage 2, progress 100/100" == 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Preytank hunts quest 91119, stage 1, progress 26/100" == 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Preycam dropped quest 91119, the hunt's state is reset" == 1
+log Server.log.2026-12-23_06-49-53 "Prey hunt: Prey(cam|tank) accepted quest 91119" >= 2

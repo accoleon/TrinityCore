@@ -1,0 +1,20 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=245824 AND map=0
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_22_9%_
+PASS  4  db  4 == 4  SELECT COUNT(DISTINCT q.guid) FROM character_queststatus_wee
+PASS  5  log  1 >= 1  Prey hunt: Preytank asks for quest 91119 at table 0: refused
+PASS  6  log  1 >= 1  Prey hunt: Preyheal asks for quest 91119 at table 0: refused
+PASS  7  log  1 == 1  Prey hunt: Preycam accepted quest 91114
+PASS  8  log  19 >= 3  Prey hunt: \w+ progress [0-9]+/100 [(]coalescing anguish[)]
+PASS  9  log  2 >= 1  Prey hunt: \w+ progress [0-9]+/100 [(]trap disarmed[)]
+PASS  10  log  3 >= 1  Prey hunt: \w+ progress [0-9]+/100 [(]remnant of anguish[)]
+PASS  11  log  3 >= 3  Prey hunt: \w+ progress [0-9]+/100 [(]ambush survived[)]
+PASS  12  log  3 >= 3  Prey hunt: the ambusher of \w+ flees at 50.0% health
+PASS  13  log  3 >= 3  Prey hunt: \w+ progress [0-9]+/100 [(]riposte[)]
+PASS  14  log  4 == 4  Prey hunt: \w+ revealed its target
+PASS  15  log  4 == 4  Prey hunt: \w+ killed its target 246510
+PASS  16  log  4 == 4  Prey hunt: \w+ turned in quest 91114, the hunt's state is re
+PASS  17  log  1 == 1  Prey hunt: Preycam hunts quest 91114, stage 2, progress 100/
+PASS  18  log  1 == 1  Prey hunt: Preytank hunts quest 91119, stage 1, progress 26/
+PASS  19  log  1 == 1  Prey hunt: Preycam dropped quest 91119, the hunt's state is 
+PASS  20  log  3 >= 2  Prey hunt: Prey(cam|tank) accepted quest 91119
+check: 19 passed, 0 failed
