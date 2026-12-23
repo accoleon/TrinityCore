@@ -337,7 +337,7 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
             }
             else if (object && !ReturnsToWorldQuest(bot, state, *object))
                 work.Point = object->Pos;
-            else if (state.WorldQuest)
+            else if (state.WorldQuest && state.Ground)
             {
                 object = nullptr;
                 work.Point = *state.Ground;
