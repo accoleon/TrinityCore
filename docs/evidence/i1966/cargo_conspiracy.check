@@ -1,0 +1,7 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=87392 AND c.name IN ('Cargopalb','Cargomagb','Cargowarb')" == 3
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Cargopalb','Cargomagb','Cargowarb')" == 0
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99859001 AND 99859004 AND id IN (527187,527211,527209,517146)" == 4
+db world "SELECT COUNT(*) FROM gameobject_loot_template l JOIN gameobject_template t ON t.entry=517146 AND t.Data1=l.Entry WHERE l.Item=237722" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_23_world_cargo_conspiracy_objects.sql'" == 1
+log DBErrors.log "527187|527211|527209|517146|9985900[1-4]|cargo_conspiracy" == 0
+log Bots.log "no_drop_source" == 0

@@ -1,0 +1,26 @@
+id	t	guid	event	x	y	z	payload
+1451	1798021373564	95	Guide.quest.staged	-8914.6	-133.9	80.5	{"quest":87392,"verb":"add","status":3}
+1517	1798021376144	96	Guide.quest.staged	-4983.4	877.7	274.3	{"quest":87392,"verb":"add","status":3}
+1551	1798021376538	97	Guide.quest.staged	-6230.4	330.2	383.1	{"quest":87392,"verb":"add","status":3}
+1759	1798021402191	97	Guide.interact.use	7260.4	-4282.7	88.9	{"step":297,"entry":517146,"guid":"GameObject-0-1-0-0-517146-000000033C","gameobject":517146,"quest":0,"result":"report_use"}
+1760	1798021402191	97	Items.loot.looted	7260.4	-4282.7	88.9	{"from":"gameobject","entry":517146,"guid":828,"name":"Dropped Note","quest":87392,"item":237722,"via":"loot_view"}
+1811	1798021426376	96	Guide.interact.use	7260.1	-4283.2	88.9	{"step":297,"entry":517146,"guid":"GameObject-0-1-0-0-517146-000000033C","gameobject":517146,"quest":0,"result":"report_use"}
+1812	1798021426376	96	Items.loot.looted	7260.1	-4283.2	88.9	{"from":"gameobject","entry":517146,"guid":828,"name":"Dropped Note","quest":87392,"item":237722,"via":"loot_view"}
+1893	1798021478225	95	Guide.interact.use	7260.3	-4285.1	88.9	{"step":297,"entry":517146,"guid":"GameObject-0-1-0-0-517146-000000033C","gameobject":517146,"quest":0,"result":"report_use"}
+1894	1798021478225	95	Items.loot.looted	7260.3	-4285.1	88.9	{"from":"gameobject","entry":517146,"guid":828,"name":"Dropped Note","quest":87392,"item":237722,"via":"loot_view"}
+1946	1798021604103	97	Guide.quest.problem	7398.5	-4210.0	66.9	{"step":297,"quest":87392,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 after 180000 ms; objective 458751 (creature 239469) credit sources: kill-credit effect of spell 1258791; objective 458752 (creature 239584) credit sources: kill-credit effect of spell 1258785; objective 458753 (creature 239470) credit sources: kill-credit effect of spell 1258793","recorded":true,"first_sighting":true}
+2618	1798021630721	96	Guide.interact.use	7396.2	-4211.9	68.0	{"step":297,"entry":527187,"guid":"GameObject-0-1-0-0-527187-0000000001","quest":87392,"result":"used","kind":"spawnless_monster","gameobject":527187,"name":"Hiding Bush","dist":7.301225662231445}
+2620	1798021630741	96	Guide.interact.use	7396.2	-4211.9	68.0	{"step":297,"entry":527187,"guid":"GameObject-0-1-0-0-527187-0000000001","quest":87392,"result":"credited","kind":"spawnless_objective","gameobject":527187,"total_from":0,"total_to":1}
+2658	1798021630974	96	Guide.quest.objective	7396.2	-4211.9	68.0	{"step":297,"quest":87392,"objective":458751,"objective_type":0,"object":239469,"from":0,"to":1,"required":1}
+2678	1798021631443	97	Guide.interact.use	7395.6	-4211.8	68.3	{"step":297,"entry":527187,"guid":"GameObject-0-1-0-0-527187-0000000001","quest":87392,"result":"used","kind":"spawnless_monster","gameobject":527187,"name":"Hiding Bush","dist":6.742233753204346}
+2680	1798021631443	97	Guide.interact.use	7395.6	-4211.8	68.3	{"step":297,"entry":527187,"guid":"GameObject-0-1-0-0-527187-0000000001","quest":87392,"result":"credited","kind":"spawnless_objective","gameobject":527187,"total_from":0,"total_to":1}
+2681	1798021631503	95	Guide.interact.use	7394.2	-4212.4	68.9	{"step":297,"entry":527187,"guid":"GameObject-0-1-0-0-527187-0000000001","quest":87392,"result":"used","kind":"spawnless_monster","gameobject":527187,"name":"Hiding Bush","dist":5.136491298675537}
+2683	1798021631503	95	Guide.interact.use	7394.2	-4212.4	68.9	{"step":297,"entry":527187,"guid":"GameObject-0-1-0-0-527187-0000000001","quest":87392,"result":"credited","kind":"spawnless_objective","gameobject":527187,"total_from":0,"total_to":1}
+2684	1798021631693	97	Guide.quest.objective	7395.6	-4211.8	68.3	{"step":297,"quest":87392,"objective":458751,"objective_type":0,"object":239469,"from":0,"to":1,"required":1}
+2702	1798021631763	95	Guide.quest.objective	7394.2	-4212.4	68.9	{"step":297,"quest":87392,"objective":458751,"objective_type":0,"object":239469,"from":0,"to":1,"required":1}
+2768	1798021637820	96	Guide.interact.use	7336.8	-4180.3	89.1	{"step":306,"entry":527211,"guid":"GameObject-0-1-0-0-527211-0000000002","quest":87392,"result":"used","kind":"spawnless_monster","gameobject":527211,"name":"Hiding Spot","dist":0.8979449272155762}
+2770	1798021637821	96	Guide.interact.use	7336.8	-4180.3	89.1	{"step":306,"entry":527211,"guid":"GameObject-0-1-0-0-527211-0000000002","quest":87392,"result":"credited","kind":"spawnless_objective","gameobject":527211,"total_from":1,"total_to":2}
+2771	1798021638070	96	Guide.quest.objective	7336.8	-4180.3	89.1	{"step":306,"quest":87392,"objective":458752,"objective_type":0,"object":239584,"from":0,"to":1,"required":1}
+2810	1798021638522	97	Guide.interact.use	7336.5	-4180.2	89.1	{"step":306,"entry":527211,"guid":"GameObject-0-1-0-0-527211-0000000002","quest":87392,"result":"used","kind":"spawnless_monster","gameobject":527211,"name":"Hiding Spot","dist":0.8042668700218201}
+2812	1798021638523	97	Guide.interact.use	7336.5	-4180.2	89.1	{"step":306,"entry":527211,"guid":"GameObject-0-1-0-0-527211-0000000002","quest":87392,"result":"credited","kind":"spawnless_objective","gameobject":527211,"total_from":1,"total_to":2}
+2813	1798021638774	97	Guide.quest.objective	7336.5	-4180.2	89.1	{"step":306,"quest":87392,"objective":458752,"objective_type":0,"object":239584,"from":0,"to":1,"required":1}
