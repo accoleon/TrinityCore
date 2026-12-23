@@ -264,7 +264,7 @@ struct BotTargetState
     std::deque<Sample> Samples;
     // bot-state: owner BotTargetState
     std::map<ObjectGuid, uint64> EnemyHp;   // last seen health of every attacker
-    std::set<ObjectGuid> NoDamage;          // the attackers no damage got through to at the last sample
+    std::set<ObjectGuid> NoDamage;          // the attackers no damage got through to at the last sample; bot-state: owner BotTargetState
     double Dealt = 0.0;
     double Taken = 0.0;
     uint32 DealtSinceMs = 0;                // the kill rate's clock: the last sample before the fight's first damage dealt

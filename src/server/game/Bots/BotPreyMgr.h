@@ -143,7 +143,7 @@ private:
         uint32 ObjectMs = 0;                    // the time spent on it, fights and rests not counted
         uint32 ObjectUses = 0;
         uint32 ObjectUseMs = 0;
-        std::unordered_set<ObjectGuid> SkippedObjects;      // given up on in this hunt
+        std::unordered_set<ObjectGuid> SkippedObjects;      // given up on in this hunt; bot-state: owner State
 
         Optional<WorldLocation> Ground;         // where the hunt is played, the crystal point when unset
         uint32 WorldQuest = 0;                  // the world quest the bot does for the hunt
