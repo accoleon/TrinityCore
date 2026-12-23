@@ -22,6 +22,7 @@
 #include "BotGatherCasts.h"
 #include "BotInstanceController.h"
 #include "BotRaidBuffs.h"
+#include "BotPickUpRules.h"
 #include "BotRotationDsl.h"
 #include "BotTimeline.h"
 #include "Define.h"
@@ -1199,6 +1200,9 @@ public:
     /// \a member's projection with the protection \a coverSpell that stands on it until \a coverEndMs taken off where the list does not count it.
     BotTimeline::View ViewUnderCover(Player* member, uint32 coverSpell, uint32 coverEndMs) const;
 
+    /// Whether a loose creature in the taunt's reach comes before the tank's own \a victim, loose on \a on: the taunt is the other's.
+    bool TauntsAnotherFirst(Player* bot, Unit* victim, Player* on) const;
+
 private:
     void PlanBattleResOrders(BotInstanceController& controller, Map* map);
     void PlanDefensiveOrders(BotInstanceController& controller, Map* map);
@@ -1466,6 +1470,8 @@ private:
     /// attackers first, then the other members', then the bot's own, nearest
     /// first within each group, and never one outside `range`. Null when every enemy of the fight is already held by this bot.
     Unit* ResolvePeelTarget(Player* bot, float range) const;
+    /// How urgent \a mob, whose victim is the member \a on, is for the tank \a bot.
+    BotPickUpRules::Loose LooseFactsOf(Player* bot, Unit* mob, Player* on) const;
 
     /// Whether someone else in the bot's party is already casting a heal at
     ///  target: the "a heal is in flight on them" half of the anti-overheal

@@ -63,16 +63,52 @@ namespace
     /// One stay of the lane at most, the way round and the waits in it.
     constexpr uint32 OWN_MAX_MS = 15000;
 
+    bool Attacked(Player const* bot)
+    {
+        return std::any_of(bot->getAttackers().begin(), bot->getAttackers().end(), [&](Unit const* unit)
+            { return unit && unit->ToCreature() && unit->IsAlive() && unit->GetVictim() == bot; });
+    }
+
+    /// The unit \a bot's chase leads to, null when it walks to a point.
+    Unit* ChaseTarget(Player const* bot)
+    {
+        MovementGenerator const* const active = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+        if (!active || active->GetMovementGeneratorType() != CHASE_MOTION_TYPE)
+            return nullptr;
+        return static_cast<ChaseMovementGenerator const*>(active)->GetTarget();
+    }
+
+    /// Whether the lane leads the puller \a tank of \a run now (`BotWayRules::LeadsPuller`).
+    bool LeadsTank(Player* tank, BotRunRef const& run)
+    {
+        auto const led = run->Way.Members.find(tank->GetGUID());
+        ObjectGuid const chased = led != run->Way.Members.end() && led->second.SinceMs ? led->second.Target : ObjectGuid::Empty;
+        Unit const* const target = chased.IsEmpty() ? ChaseTarget(tank) : ObjectAccessor::GetUnit(*tank, chased);
+        BotWayRules::PullerView view;
+        view.Planned = run->Pull.Walk != Run::PullState::WalkPlanState::None || run->Chain.ChainGathering;
+        view.Attacked = Attacked(tank);
+        view.Chases = target && target->ToCreature() && target->IsAlive() && !target->IsInCombat();
+        view.ToGate = BotGateOrders::WalkOf(*run.Controller(), *run, tank) != 0;
+        return BotWayRules::LeadsPuller(view);
+    }
+
     /// The run whose member \a bot is walked by the lane: a living member of a keystone run beside its living tank, not the
-    /// tank and not the member ordered to tag a creature.
+    /// member ordered to tag a creature; the tank itself on the walks it is led on.
     BotRunRef RunFor(Player* bot)
     {
         if (!bot || !bot->IsAlive() || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
             return {};
         BotRunRef entry = BotRunRef::OfBot(bot->GetGUID());
         if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || !entry->PullRoute.KeyLevel || entry->Wipe || entry->Ending
-            || entry->Tank.IsEmpty() || entry->Tank == bot->GetGUID())
+            || entry->Tank.IsEmpty())
             return {};
+        if (entry->Tank == bot->GetGUID())
+        {
+            if (LeadsTank(bot, entry))
+                return entry;
+            entry->Way.Members.erase(bot->GetGUID());
+            return {};
+        }
         Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
         if (!tank || !tank->IsAlive() || BotPullChainOrders::Tagging(bot) || BotPassageOrders::HoldsBot(bot))
             return {};
@@ -166,15 +202,6 @@ namespace
         else
             way.push_back({ x, y, z });
         return way;
-    }
-
-    /// The unit \a bot's chase leads to, null when it walks to a point.
-    Unit* ChaseTarget(Player const* bot)
-    {
-        MovementGenerator const* const active = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
-        if (!active || active->GetMovementGeneratorType() != CHASE_MOTION_TYPE)
-            return nullptr;
-        return static_cast<ChaseMovementGenerator const*>(active)->GetTarget();
     }
 
     void Row(Player* bot, Run const& run, Member& member, char const* result, Body const* body, Meeting const* meeting)
@@ -274,7 +301,8 @@ bool BotWayOrders::Owns(Player* bot)
         || bot->IsFalling() || bot->GetTransport() || bot->GetVehicle())
         return own ? Release(bot, run, member, "moved") : false;
     // An errand given, changed or withdrawn (`BotGateOrders`) makes the goal of the walk the lane leads another one.
-    uint64 const errand = BotGateOrders::ErrandOf(*entry.Controller(), run, bot);
+    bool const puller = run.Tank == bot->GetGUID();
+    uint64 const errand = puller ? BotGateOrders::WalkOf(*entry.Controller(), run, bot) : BotGateOrders::ErrandOf(*entry.Controller(), run, bot);
     if (own && errand != member.Errand)
         return Release(bot, run, member, "errand");
 
@@ -290,7 +318,21 @@ bool BotWayOrders::Owns(Player* bot)
     member.SplineId = bot->movespline->GetId();
 
     BotPerf::Scope const scope(BotPerf::Id::MemberWay);
-    std::vector<Body> const& bodies = Bodies(bot, run, now);
+    std::vector<Body> const& unpulled = Bodies(bot, run, now);
+    // The puller walks to its pull on purpose: the pack, the creature it chases and the formation that comes with it are no obstacle.
+    std::vector<Body> others;
+    if (puller)
+    {
+        Unit* const goal = own ? ObjectAccessor::GetUnit(*bot, member.Target) : ChaseTarget(bot);
+        Creature* const chased = goal ? goal->ToCreature() : nullptr;
+        std::copy_if(unpulled.begin(), unpulled.end(), std::back_inserter(others), [&](Body const& body)
+        {
+            Creature* const creature = CreatureOf(bot, body.Id);
+            return creature && creature != chased && !(chased && chased->GetFormation() && creature->GetFormation() == chased->GetFormation())
+                && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) == run.Pack.end();
+        });
+    }
+    std::vector<Body> const& bodies = puller ? others : unpulled;
     if (bodies.empty())
         return own ? Release(bot, run, member, "clear") : false;
     auto const counts = CountsFor(bot, member, now);
@@ -353,11 +395,7 @@ bool BotWayOrders::Owns(Player* bot)
     // Up the tank's walk the whole way must be clear: a way that ends before the same creatures leads it there again.
     float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
     Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
-    auto const attacked = [&]
-    {
-        return std::any_of(bot->getAttackers().begin(), bot->getAttackers().end(), [&](Unit const* unit)
-            { return unit && unit->ToCreature() && unit->IsAlive() && unit->GetVictim() == bot; });
-    };
+    auto const attacked = [&] { return Attacked(bot); };
     if (own && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked()
         && BotWayRules::WaitsForPatrol(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies,
             { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { member.GoalX, member.GoalY, member.GoalZ }))
@@ -454,6 +492,18 @@ bool BotWayOrders::Owns(Player* bot)
                 return walk("floor", round.Waypoints.front().X, round.Waypoints.front().Y, z, 0.5f);
             }
     }
+    auto const letGo = [&]
+    {
+        // Every creature on the way: one of a pair let go alone, the other holds it again.
+        member.LetGo.clear();
+        for (BotPullApproach::Threat const& t : met)
+            member.LetGo.push_back(t.Id);
+        member.LetGoMs = now ? now : 1;
+        return Release(bot, run, member, "gave_up", &blocker);
+    };
+    // The puller waits for no creature that stands: the choice of its pull and of its spawn counted what the walk wakes.
+    if (puller && !blocker.Walks())
+        return letGo();
     // Back to the tank's walk and up it, the newest point reached first: off it the member may stand where every way on is closed.
     // A patrol walks by; a creature that stands does not, whatever the member waits.
     if (member.WalkedAt || (!blocker.Walks() && member.HoldMs && getMSTimeDiff(member.HoldMs, now) >= BotWayRules::WALKED_AFTER_MS
@@ -497,14 +547,7 @@ bool BotWayOrders::Owns(Player* bot)
     if (!member.HoldMs)
         member.HoldMs = now ? now : 1;
     if (getMSTimeDiff(member.HoldMs, now) >= BotWayRules::HoldMaxMs(blocker.Walks(), member.Pocket))
-    {
-        // Every creature on the way: one of a pair let go alone, the other holds it again.
-        member.LetGo.clear();
-        for (BotPullApproach::Threat const& t : met)
-            member.LetGo.push_back(t.Id);
-        member.LetGoMs = now ? now : 1;
-        return Release(bot, run, member, "gave_up", &blocker);
-    }
+        return letGo();
     // A patrol that walks on into the place the member stands at: it steps back to one that stays free, the nearest first.
     if (BotWayRules::PatrolReaches(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, BotWayRules::STAND_FREE_SEC))
     {
@@ -538,7 +581,7 @@ bool BotWayOrders::Owns(Player* bot)
 Creature* BotWayOrders::Wakes(Player* bot, float x, float y, float z)
 {
     BotRunRef const entry = RunFor(bot);
-    if (!entry)
+    if (!entry || entry->Tank == bot->GetGUID())
         return nullptr;
     uint32 const now = getMSTime();
     std::vector<Body> const& bodies = Bodies(bot, *entry, now);

@@ -1,0 +1,66 @@
+== waits.py (overlap openings, at most 12 s)
+aa 20 41 yards 258 | 11000504: no places; 11000565: no places | wait None | joined -
+aa 20 60 yards 309 | 11000504: no places; 11000565: no places | wait None | joined -
+aa 20 127 yards 92 | 11000504: no places; 11000565: fit 0.2 yd of 15 | wait 0 | joined -
+aa 20 206 yards 202 | 11000504: no places; 11000565: fit 0.5 yd of 3 | wait 0 | joined [(11000565, 26)]
+aa 20 1023 yards 159 | 11000504: no places | wait None | joined -
+ab 20 55 yards 267 | 11000504: no places; 11000565: no places | wait None | joined -
+ab 20 136 yards 157 | 11000504: no places; 11000565: no places | wait None | joined -
+ab 20 582 yards 204 | 11000504: no places | wait None | joined -
+ab 20 982 yards 227 | 11000504: no places | wait None | joined -
+ab 20 1137 yards 50 | 11000504: no places | wait None | joined -
+ab 20 1182 yards 84 | 11000504: no places | wait None | joined -
+ab 20 1195 yards 195 | 11000504: no places | wait None | joined -
+ab 20 1249 yards 190 | 11000504: no places | wait None | joined -
+ab 20 1282 yards 93 | 11000504: no places | wait None | joined -
+ab 20 1432 yards 187 | 11000504: no places | wait None | joined -
+ac 20 49 yards 244 | 11000504: no places; 11000565: no places | wait None | joined -
+ac 20 70 yards 202 | 11000504: no places; 11000565: no places | wait None | joined -
+ac 20 137 yards 88 | 11000504: no places; 11000565: fit 0.1 yd of 9 | wait 0 | joined -
+ac 20 194 yards 155 | 11000504: no places; 11000565: fit 0.4 yd of 13 | wait 0 | joined -
+ac 20 227 yards 166 | 11000504: no places; 11000565: fit 0.3 yd of 4 | wait -1 | joined [(11000565, 45)]
+ac 20 767 yards 238 | 11000504: no places | wait None | joined -
+ac 20 830 yards 94 | 11000504: no places | wait None | joined -
+ac 20 844 yards 140 | 11000504: no places | wait None | joined -
+ac 20 852 yards 247 | 11000504: no places | wait None | joined -
+ac 20 878 yards 319 | 11000504: no places | wait None | joined -
+ac 20 928 yards 115 | 11000504: no places | wait None | joined -
+ac 20 939 yards 130 | 11000504: no places | wait None | joined -
+ac 20 1335 yards 183 | 11000504: no places | wait None | joined -
+ba 24 12 yards 140 | 11000504: no places; 11000565: no places | wait None | joined -
+ba 24 248 yards 68 | 11000565: no places | wait None | joined -
+ba 24 264 yards 99 | 11000565: no places | wait None | joined -
+ba 24 265 yards 107 | 11000565: no places | wait None | joined -
+bb 24 13 yards 140 | 11000504: no places; 11000565: no places | wait None | joined -
+bb 24 154 yards 80 | 11000565: no places | wait None | joined -
+bb 24 179 yards 105 | 11000565: no places | wait None | joined -
+bb 24 377 yards 183 | 11000565: fit 0.5 yd of 8 | wait -1 | joined -
+bb 24 1158 yards 148 | 11000565: no places | wait None | joined -
+bb 24 1209 yards 172 | 11000565: no places | wait None | joined -
+bb 24 1637 yards 94 | 11000565: no places | wait None | joined -
+bc 24 13 yards 143 | 11000504: no places; 11000565: no places | wait None | joined -
+bc 24 119 yards 196 | 11000565: no places | wait None | joined -
+ca 20 88 yards 63 | 11000565: no places | wait None | joined -
+ca 20 94 yards 238 | 11000565: no places | wait None | joined -
+ca 20 297 yards 110 | 11000565: fit 0.5 yd of 5 | wait 0 | joined -
+ca 20 805 yards 117 | 11000565: no places | wait None | joined -
+ca 20 861 yards 374 | 11000565: no places | wait None | joined -
+ca 20 1010 yards 169 | 11000565: no places | wait None | joined -
+ca 20 1453 yards 143 | 11000565: no places | wait None | joined -
+ca 20 1529 yards 182 | 11000565: no places | wait None | joined -
+cb 20 91 yards 215 | 11000565: no places | wait None | joined -
+cb 20 203 yards 162 | 11000565: fit 0.2 yd of 24 | wait 6 | joined [(11000565, 6)]
+cb 20 812 yards 162 | patrols gone | wait None | joined -
+cb 20 856 yards 132 | patrols gone | wait None | joined -
+cb 20 1516 yards 137 | patrols gone | wait None | joined -
+cb 20 1583 yards 169 | patrols gone | wait None | joined -
+{'aa': 0.0, 'aa n': 5.0, 'ab': 0.0, 'ab n': 10.0, 'ac': 0.0, 'ac n': 13.0, 'ba': 0.0, 'ba n': 4.0, 'bb': 0.0, 'bb n': 7.0, 'bc': 0.0, 'bc n': 2.0, 'ca': 0.0, 'ca n': 8.0, 'cb': 6.0, 'cb n': 6.0}
+== phases.py (mean over every place of the patrols)
+aa 20 overlap openings 5 mean wait, s a key 0.0 longest 0
+ab 20 overlap openings 10 mean wait, s a key 0.9 longest 10
+ac 20 overlap openings 13 mean wait, s a key 2.4 longest 10
+ba 24 overlap openings 4 mean wait, s a key 0.9 longest 12
+bb 24 overlap openings 7 mean wait, s a key 1.5 longest 10
+bc 24 overlap openings 2 mean wait, s a key 0.9 longest 12
+ca 20 overlap openings 8 mean wait, s a key 0.0 longest 0
+cb 20 overlap openings 6 mean wait, s a key 1.6 longest 10

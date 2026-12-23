@@ -1,0 +1,62 @@
+== BotPickUpRules
+ok   Pick up: a creature about to swing comes before one on its way to the healer
+ok   Pick up: of two that swing, the one that nearly kills, then the healer's, then the nearest
+ok   Extra attacks: a kept swing falls away once its target is out of reach
+ok   Loose creatures: a stop for the one the tank does not answer, once, never a held one
+ok   Loose creatures: which ability of whom
+ok   Pick up: a creature that swings heavily comes before a nearer one that only casts
+27 checks, 0 failed
+== BotAreaReach
+ok   Area reach: an area that strikes at once is not widened as one that lasts
+ok   Area reach: a cone spares what stands behind the caster, whichever way it turns with its target in front
+ok   Area reach: a member holds its attacks while its proc's strike reaches an unpulled creature, for a bounded time
+ok   Area reach: the tank is held for its proc's strike only when it strikes from afar
+59 checks, 0 failed
+== BotWayRules
+ok   Way: a walk meets the creature it comes near and no other
+ok   Way: a creature far along the walk does not count yet
+ok   Way: a member within the radius already may leave and not come nearer
+ok   Way: a patrol counts where it is when the member comes there
+ok   Way: the points round lead past the creature on a clear side
+ok   Way: creatures that stand together are gone round as one
+ok   Way: a place to stand is free of a patrol that walks on into it
+ok   Way: a member with every way on closed goes back to the tank's walk, the newest point first
+ok   Way: a way round never leads back to where the member set out from
+ok   Way: a member that stepped back before a patrol waits until it has passed
+ok   Way: the search over the floor leads out of a pocket the puller's search does not
+ok   Way: a member stands longer before a patrol and in a closed pocket than before a creature it can only pass
+ok   Way: the search over the floor tests its long legs in parts
+ok   Way: a member that stepped back from a patrol waits while the patrol still comes to its goal
+ok   Way: the puller is led on the walks no plan of its own keeps clear
+ok   Way: the chase past a creature beside the pull meets it and has a way round
+89 checks, 0 failed
+== BotPatrolRules
+ok   BotPatrolRules: a place on a track and on a way
+ok   BotPatrolRules: the party lets the patrol pass, or walks when a wait gains nothing
+ok   BotPatrolRules: when the wait before a pull ends
+ok   BotPatrolRules: a stand clear of a patrol's walk for the fight's length
+ok   BotPatrolRules: a stand 18 yd off the patrol's walk is moved, one 35 yd off is kept
+ok   BotPatrolRules: a patrol far from the tank and near the gather's stand is watched
+ok   BotPatrolRules: a patrol that meets the party's walk or its stand comes to the gather
+ok   BotPatrolRules: a creature beside the stand is woken the likelier the nearer it stands
+ok   BotPatrolRules: a gather beside a patrol's walk is fought at its last pack, not where the draw was cast
+ok   BotPatrolRules: the logged stands by the last pack are clear of the patrol at every point of its walk
+ok   BotPatrolRules: the chance to join where no place is clear
+ok   BotPatrolRules: what a fight does about a patrol that comes to it
+ok   BotPatrolRules: a gather waits for a patrol that is about to go by, not for one no wait avoids
+ok   BotPatrolRules: a pull does not wait at a place the patrol comes to first
+ok   BotPatrolRules: only a fight is moved off a patrol's walk
+ok   BotPatrolRules: a pull waits only while nothing of it is drawn
+ok   BotPatrolRules: a fight is watched from the first to the last second it can last
+ok   BotPatrolRules: a member on its run back stands before a patrol, or goes back
+ok   BotPatrolRules: a spot off a patrol's walk is not kept for a later fight
+183 checks, 0 failed
+== BotPassageRules
+ok   BotPassageRules: a way is clear while every leg stays outside the creatures' radius
+ok   BotPassageRules: a member's progress runs along the way and its next point only advances
+ok   BotPassageRules: a member ahead of the last one waits, so the party stays inside the radius
+ok   BotPassageRules: the first means that serves is taken, none means a pull
+ok   BotPassageRules: the party walks once everybody stands at the start and the means took effect
+ok   BotPassageRules: a passage ends passed, woken, unconcealed or too long
+ok   Passage: the concealment left over ends with the first fight after the passage
+40 checks, 0 failed

@@ -257,3 +257,23 @@ TEST_CASE("Way: a member that stepped back from a patrol waits while the patrol 
     CHECK_FALSE(WaitsForPatrol(true, 500, { patrol }, { 0.0f, 15.0f, 0.0f }, goal));
     CHECK_FALSE(WaitsForPatrol(true, 500, { patrol }, here, { 0.0f, 40.0f, 0.0f }));
 }
+
+TEST_CASE("Way: the puller is led on the walks no plan of its own keeps clear", "[botway]")
+{
+    CHECK(LeadsPuller({ .Chases = true }));
+    CHECK(LeadsPuller({ .ToGate = true }));
+    CHECK_FALSE(LeadsPuller({}));
+    CHECK_FALSE(LeadsPuller({ .Planned = true, .Chases = true }));
+    CHECK_FALSE(LeadsPuller({ .Attacked = true, .Chases = true }));
+    CHECK_FALSE(LeadsPuller({ .Attacked = true, .ToGate = true }));
+}
+
+TEST_CASE("Way: the chase past a creature beside the pull meets it and has a way round", "[botway]")
+{
+    // The chase runs by a creature that stands 6 yd beside its line and notices the puller from 15 yd.
+    std::vector<Step> const way{ { 4203.0f, -5178.3f, 0.0f }, { 4223.9f, -5167.3f, 0.0f }, { 4265.2f, -5154.0f, 0.0f } };
+    std::vector<Body> const bodies{ Standing(1, 4248.9f, -5165.7f, 15.0f) };
+    Meeting const meeting = FirstMeeting(way, 8.4f, bodies, Always);
+    REQUIRE(meeting.Body == 0);
+    CHECK_FALSE(RoundPoints(way, { { 4248.9f, -5165.7f, 15.0f, 1 } }, {}, 2.0f).empty());
+}

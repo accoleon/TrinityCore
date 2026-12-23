@@ -241,8 +241,9 @@ public:
         Unit* caster = nullptr, Unit* explicitTarget = nullptr, float margin = BotAreaReach::LASTING_MARGIN_YD, float walkYd = 0.0f);
     /// Whether \a bot may attack \a target with a worn proc that strikes round whatever it strikes (`bot_spell_strike_area` rows whose
     /// spell is the aura itself): false while the strike would reach a creature nobody has pulled, `BotAreaReach::PROC_HOLD_MS` at most
-    /// (a patrol walks on; one that stands is let go, else the member never attacks). The tank is not held: it holds the pack.
-    bool ProcOpenAllowed(Player* bot, Unit* target);
+    /// (a patrol walks on; one that stands is let go, else the member never attacks). \a strikes: the attack deals damage. The tank is held only
+    /// for an attack from afar (`BotAreaReach::HoldsTank`).
+    bool ProcOpenAllowed(Player* bot, Unit* target, bool strikes = true);
     /// Whether \a spell's enemy areas all strike in the tick it is cast (instant, no projectile, area trigger, periodic trigger or script
     /// that takes their targets): `BotAreaReach::MarginYd`.
     static bool AreaStrikesAtOnce(SpellInfo const* spell);

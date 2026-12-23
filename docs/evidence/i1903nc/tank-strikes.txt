@@ -1,0 +1,32 @@
+== rune.py
+aa 20 rune strikes 1313 first strike of the party on its target, alone 8 [(25.3, 'Blood', 'Territorial Matriarch'), (131.9, 'Blood', 'Earthwhisper Tender'), (401.4, 'Arms', 'The Hoardmonger'), (617.9, 'Blood', 'Curious Yearling'), (631.1, 'Blood', 'Earthwhisper Tender'), (1336.1, 'Arms', 'Sentinel of Winter'), (1575.7, 'Blood', 'Ruthless Totemcaller'), (1928.1, 'Arms', 'Nalorakk')]
+ab 20 rune strikes 1536 first strike of the party on its target, alone 11 [(148.0, 'Blood', 'Curious Yearling'), (149.6, 'Holy', 'Curious Yearling'), (389.4, 'Arms', 'Starvation Effigy'), (413.7, 'Elemental', 'Starvation Effigy'), (726.2, 'Arms', 'The Hoardmonger'), (949.4, 'Blood', 'Curious Yearling'), (1053.3, 'Blood', 'Curious Yearling'), (1505.3, 'Arms', 'Sentinel of Winter'), (1769.0, 'Blood', 'Ruthless Totemcaller'), (1792.4, 'Holy', 'Magma Totem'), (2160.5, 'Arms', 'Nalorakk')]
+ac 20 rune strikes 1685 first strike of the party on its target, alone 9 [(17.3, 'Blood', 'Thornclaw Gatherer'), (140.8, 'Blood', 'Earthwhisper Tender'), (508.7, 'Arms', 'The Hoardmonger'), (827.3, 'Blood', 'Curious Yearling'), (1403.6, 'Arms', 'Sentinel of Winter'), (1816.6, 'Blood', 'Grizzled Warbringer'), (2050.2, 'Arms', 'Nalorakk'), (2302.6, 'Subtlety', 'Ruthless Totemcaller'), (2410.6, 'Arms', 'Nalorakk')]
+ba 24 rune strikes 352 first strike of the party on its target, alone 4 [(155.5, 'Arms', 'Spirit of Hunger'), (160.2, 'Blood', 'Earthwhisper Tender'), (253.8, 'Elemental', 'Earthwhisper Tender'), (473.4, 'Arms', 'Spirit of Hunger')]
+bb 24 rune strikes 1981 first strike of the party on its target, alone 9 [(109.1, 'Elemental', 'Starvation Effigy'), (161.2, 'Blood', 'Thornclaw Gatherer'), (544.3, 'Arms', 'Spirit of Hunger'), (549.4, 'Elemental', 'Starvation Effigy'), (661.5, 'Arms', 'The Hoardmonger'), (963.4, 'Blood', 'Curious Yearling'), (1743.6, 'Blood', 'Glacial Revenant'), (1951.9, 'Arms', 'Sentinel of Winter'), (2836.5, 'Arms', 'Nalorakk')]
+bc 24 rune strikes 453 first strike of the party on its target, alone 1 [(554.5, 'Arms', 'Spirit of Hunger')]
+ca 20 rune strikes 1085 first strike of the party on its target, alone 9 [(27.3, 'Brewmaster', 'Earthwhisper Tender'), (413.5, 'ArmsOld', 'The Hoardmonger'), (692.5, 'Restoration', 'Earthwhisper Tender'), (1119.6, 'Brewmaster', 'Frostfang'), (1267.6, 'ArmsOld', 'Sentinel of Winter'), (1455.1, 'Brewmaster', 'Grizzled Warbringer'), (1684.3, 'Brewmaster', 'Grizzled Warbringer'), (1785.5, 'Feral', 'Volatile Totem'), (1860.0, 'ArmsOld', 'Nalorakk')]
+cb 20 rune strikes 1097 first strike of the party on its target, alone 8 [(370.6, 'ArmsOld', 'Spirit of Hunger'), (533.0, 'ArmsOld', 'The Hoardmonger'), (729.3, 'Brewmaster', 'Thornclaw Gatherer'), (1235.2, 'Feral', 'Glacial Tomb'), (1276.3, 'ArmsOld', 'The Winter Squall'), (1317.9, 'ArmsOld', 'Sentinel of Winter'), (1866.4, 'ArmsOld', 'Loa Speaker Nanea'), (1957.4, 'ArmsOld', 'Nalorakk')]
+== tauntproc.py
+aa 13.35 Thornclaw Gatherer items [1310088, 1310088, 1310209, 1310209, 1286970] other hits [195292]
+cb 11.62 Thornclaw Gatherer items [1286970] other hits [121253, 121253]
+draws 104 with an item strike and no other hit 0
+== procs.py
+aa 20 ranged strikes on a creature still at its place 32 held 0 []
+ab 20 ranged strikes on a creature still at its place 33 held 0 []
+ac 20 ranged strikes on a creature still at its place 35 held 1 [(210, 195292, 'Earthwhisper Tender', 11, [11000525, 11000530])]
+ba 24 ranged strikes on a creature still at its place 11 held 0 []
+bb 24 ranged strikes on a creature still at its place 35 held 3 [(324, 195292, 'Earthwhisper Tender', 28, [11000594]), (384, 195292, 'Curious Yearling', 27, [11000505, 11000529, 11000535, 11000530]), (1461, 195292, 'Frigid Mauler', 16, [12195080, 12195081])]
+bc 24 ranged strikes on a creature still at its place 13 held 2 [(333, 195292, 'Earthwhisper Tender', 24, [11000594]), (423, 195292, 'Thornclaw Gatherer', 16, [11000601, 11000600])]
+ca 20 ranged strikes on a creature still at its place 60 held 2 [(108, 121253, 'Curious Yearling', 18, [11000505, 11000525, 11000529, 11000535]), (277, 121253, 'Thornclaw Gatherer', 12, [11000620, 11000622])]
+cb 20 ranged strikes on a creature still at its place 91 held 3 [(22, 121253, 'Curious Yearling', 9, [11000522]), (104, 121253, 'Curious Yearling', 14, [11000505, 11000525, 11000529, 11000535]), (217, 121253, 'Thornclaw Gatherer', 11, [11000600])]
+== draws.py
+aa 20 draws 12 reach one off the pull 0 another drawn 0
+ab 20 draws 19 reach one off the pull 0 another drawn 0
+ac 20 draws 16 reach one off the pull 0 another drawn 0
+ba 24 draws 1 reach one off the pull 0 another drawn 0
+bb 24 draws 12 reach one off the pull 1 another drawn 0
+    (323, 'Earthwhisper Tender', 11000620, 'reaches', [11000594], 'joined after', [1.5], 'instead', [])
+bc 24 draws 4 reach one off the pull 0 another drawn 0
+ca 20 draws 22 reach one off the pull 0 another drawn 0
+cb 20 draws 18 reach one off the pull 0 another drawn 0

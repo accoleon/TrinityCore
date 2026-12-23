@@ -64,3 +64,14 @@ TEST_CASE("Area reach: a member holds its attacks while its proc's strike reache
     CHECK_FALSE(ProcAttacks(hold, true, 21500 + PROC_HOLD_GAP_MS));
     CHECK(hold.SinceMs == 20001 + PROC_HOLD_GAP_MS);
 }
+
+TEST_CASE("Area reach: the tank is held for its proc's strike only when it strikes from afar", "[botareareach]")
+{
+    using BotAreaReach::HoldsTank;
+    CHECK(HoldsTank(true, false, false));
+    // A taunt or a pull draws without a strike.
+    CHECK_FALSE(HoldsTank(false, false, false));
+    // The pack on it, and a creature on a member, are struck at once.
+    CHECK_FALSE(HoldsTank(true, true, false));
+    CHECK_FALSE(HoldsTank(true, false, true));
+}

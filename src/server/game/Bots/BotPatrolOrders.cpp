@@ -80,6 +80,8 @@ namespace
     /// about half the lap of a patrol whose walk the way crosses.
     constexpr float PLACE_APART_YD = 15.0f;
     constexpr uint32 GATHER_WAIT_MS = 45000;
+    /// The same while the party still kills what the pull before left: the pull is opened early to save that time.
+    constexpr uint32 OVERLAP_WAIT_MS = 12000;
     /// `PlaceOf`: the pace at which a tank that stops at its packs is at the stand at the latest.
     constexpr float GATHER_LATE_YD_PER_SEC = 6.0f;
     /// `RunBackAnswer`: the way looked at ahead of the member, how long the place it stands at stays free, and its longest wait.
@@ -340,7 +342,7 @@ namespace
     /// The wait of a pull for the patrols outside \a pack, on the course \a courseOf gives when it is asked: \a pass is its state, \a walk its name in the row.
     template <class Run, class Course>
     bool PullWaits(BotPatrolOrders::Pass& pass, Player* tank, Run const& run, std::vector<Creature*> const& pack, char const* walk, uint32 now,
-        Course const& courseOf)
+        uint32 maxMs, Course const& courseOf)
     {
         if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) > PASS_GAP_MS)
             pass = BotPatrolOrders::Pass();
@@ -351,10 +353,10 @@ namespace
         bool const held = pass.Holds;
         int32 delay = 0;
         std::string by;
-        if (waitedMs < GATHER_WAIT_MS)
+        if (waitedMs < maxMs)
         {
             BotPatrolRules::GatherCourse const course = courseOf();
-            uint32 const maxSec = (GATHER_WAIT_MS - waitedMs) / 1000;
+            uint32 const maxSec = (maxMs - waitedMs) / 1000;
             float const trackSec = std::max(course.LeadYd / GATHER_SLOWEST_YD_PER_SEC + course.FightSec, course.Yards() / GATHER_SLOWEST_YD_PER_SEC) + float(maxSec);
             std::vector<BotPatrolRules::Patrol> patrols;
             for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
@@ -392,7 +394,7 @@ namespace
         pass.NoneLogged = pass.NoneLogged || none;
         if (pass.Holds != held || none)
             RunRow("pull", "patrol_pass", tank, run.Group, run.InstanceId).Str("result", pass.Holds ? "holds" : delay < 0 ? "no_wait_avoids" : "goes")
-                .Str("walk", walk).UInt("waited_ms", waitedMs).Int("wait_s", delay).Str("patrols", by).Emit();
+                .Str("walk", walk).UInt("waited_ms", waitedMs).Int("wait_s", delay).Bool("in_combat", tank->IsInCombat()).Str("patrols", by).Emit();
         return pass.Holds;
     }
 }
@@ -402,7 +404,7 @@ bool BotPatrolOrders::GatherHolds(BotInstanceController& controller, Player* tan
 {
     if (!run.PullRoute.KeyLevel || pack.empty() || tank->IsInCombat())
         return false;
-    return PullWaits(controller.PatrolState().Gathers[run.Group], tank, run, pack, "gather", now, [&]
+    return PullWaits(controller.PatrolState().Gathers[run.Group], tank, run, pack, "gather", now, GATHER_WAIT_MS, [&]
     {
         std::vector<ObjectGuid> own;
         for (Creature const* const creature : pack)
@@ -417,10 +419,13 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
     Group const* const group = tank->GetGroup();
     if (!group || run.Pull.WalkRegroup)
         return false;
-    bool memberFights = tank->IsInCombat();
+    bool partyFights = false, memberFights = false;
     for (GroupReference const& reference : group->GetMembers())
         if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == tank->GetMap() && member->IsInCombat())
-            memberFights = true;
+        {
+            partyFights = true;
+            memberFights = memberFights || BotPrepOrders::FightsBesidesLeftover(run, member);
+        }
     bool drawn = false, boss = false;
     std::vector<Creature*> pack;
     for (std::size_t i = 0; i < run.Pull.WalkLegs.size(); ++i)
@@ -443,7 +448,7 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
         return false;
     Position const place = !run.Pull.WalkGather ? pack.front()->GetPosition()
         : run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : run.Chain.FightPos;
-    return PullWaits(controller.PatrolState().Gathers[run.Group], tank, run, pack, "draw", now,
+    return PullWaits(controller.PatrolState().Gathers[run.Group], tank, run, pack, "draw", now, partyFights ? OVERLAP_WAIT_MS : GATHER_WAIT_MS,
         [&] { return CourseOf(tank, pack, place, WATCH_UNKNOWN_SEC, true, ahead); });
 }
 

@@ -90,6 +90,20 @@ namespace BotWayRules
         return config;
     }
 
+    /// The puller's walk as the lane reads it.
+    struct PullerView
+    {
+        bool Planned = false;       // the walk plan of a pull or a gather leads it, round what the pull does not take
+        bool Attacked = false;      // a creature is on it
+        bool Chases = false;        // to a creature that does not fight yet
+        bool ToGate = false;        // to a spawn the party uses
+    };
+    /// Whether the lane leads the puller as it leads a member: on a walk no plan of its own keeps clear, with nothing on it that needs its moves.
+    constexpr bool LeadsPuller(PullerView const& puller)
+    {
+        return !puller.Planned && !puller.Attacked && (puller.Chases || puller.ToGate);
+    }
+
     /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
     struct Body
     {

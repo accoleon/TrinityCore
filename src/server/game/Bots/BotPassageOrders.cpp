@@ -306,10 +306,10 @@ void BotPassageOrders::Plan(BotInstanceController& controller, Map* map)
             continue;
         }
         if (party.Walks)
-        {
             Advance(controller, tank, *run, party, now);
+        Uncover(tank, *run, party);
+        if (party.Walks)
             continue;
-        }
         // A wiped party comes back from the start of the dungeon: its passages are before it again.
         if (run->Wipe)
             party.Over.clear();
@@ -539,6 +539,11 @@ void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run&
     party.Walks = false;
     party.Due = 0;
     party.HeldSinceMs = 0;
+    if (active.Means < active.Of.Means.size() && active.Of.Means[active.Means].Kind == Means::Conceal && active.Cast)
+    {
+        party.Concealer = active.Caster;
+        party.ConcealSpell = active.Of.Means[active.Means].Spell;
+    }
     // After a death the party's recovery comes first; the passage is still before it.
     if (result != Result::Died)
         party.Over.insert(active.Of.Id);
@@ -595,6 +600,27 @@ void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run&
         .Str("step", BotPassageRules::StepName(active.At)).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("step_ms", getMSTimeDiff(active.StepMs, now))
         .UInt("passed", passed.size()).UInt("awake", awake).Real("way_yd", BotPassageRules::LengthOf(active.Of.Way)).Str("pull", pull).Emit();
     BotOrder::EmitChanges(board, tank->GetMap());
+}
+
+void BotPassageOrders::Uncover(Player* tank, Run const& run, Party& party)
+{
+    if (!party.ConcealSpell)
+        return;
+    Player* const concealer = ObjectAccessor::GetPlayer(tank->GetMap(), party.Concealer);
+    bool const covers = concealer && concealer->HasAura(party.ConcealSpell);
+    std::vector<Player*> const members = MembersOf(tank);
+    bool const fights = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsInCombat(); });
+    if (covers && !BotPassageRules::EndsConcealment(!party.Walks, fights))
+        return;
+    if (covers)
+    {
+        BotEvent ev = RunRow("passage", "uncover", concealer, run.Group, run.InstanceId);
+        ev.UInt("spell", party.ConcealSpell).UInt("concealed", uint32(std::count_if(members.begin(), members.end(), [](Player const* member) { return Concealed(member); })))
+            .Bool("tank_concealed", Concealed(tank)).Emit();
+        concealer->RemoveAurasDueToSpell(party.ConcealSpell);
+    }
+    party.Concealer = ObjectGuid::Empty;
+    party.ConcealSpell = 0;
 }
 
 bool BotPassageOrders::HoldsBot(Player const* bot)

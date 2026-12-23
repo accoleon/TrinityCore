@@ -24,11 +24,13 @@
 class Creature;
 class Player;
 
-/// The way lane of the instance controller: only the puller starts a fight. A walk of any other member of a keystone run,
+/// The way lane of the instance controller: only the puller starts a fight, and only the one it chose. A walk of any other member of a keystone run,
 /// whatever layer issued it (the follow, a chase, a kick's step-in, an errand, the regroup, the shelter), that comes within the
 /// aggro radius of a creature nobody has pulled - a patrol's where it will be by then - is led round it; where no way round
 /// exists the member takes the tank's own trail, else it stands until the tank has pulled the creature or it has walked by,
 /// `BotWayRules::HOLD_MAX_MS` at most. Before a creature that stands it goes back to the tank's walk and up it. The hazard escapes and the encounter's moves outrank it.
+/// The puller itself is led on the walks no plan of its own keeps clear (`BotWayRules::LeadsPuller`): a chase of a creature that does not fight
+/// yet and the walk to a gate's spawn. It waits for a patrol only; a creature that stands where no way round exists is walked past.
 class TC_GAME_API BotWayOrders
 {
 public:

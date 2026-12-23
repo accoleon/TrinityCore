@@ -56,6 +56,13 @@ namespace BotAreaReach
         uint32 LastMs = 0;
     };
 
+    /// Whether the tank's attack is held for its proc's strike as a member's is: only a damaging one (\a strikes) from beyond its melee reach on a
+    /// creature that is not on a member. A draw by taunt or pull strikes nothing, and what it reaches in melee it fights where it stands.
+    constexpr bool HoldsTank(bool strikes, bool inMelee, bool onMember)
+    {
+        return strikes && !inMelee && !onMember;
+    }
+
     /// Whether the member attacks at \a now, with a creature in the strike (\a reached) or none. A hold used up stays used up while the
     /// creature stays in the strike.
     inline bool ProcAttacks(Hold& hold, bool reached, uint32 now)

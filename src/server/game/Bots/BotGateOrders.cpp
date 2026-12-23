@@ -397,6 +397,14 @@ bool BotGateOrders::HeldAtUse(BotInstanceController& controller, Run const& run,
     return held != party->HeldUsers.end() && member->HasAura(held->second);
 }
 
+uint64 BotGateOrders::WalkOf(BotInstanceController& controller, Run const& run, Player const* puller)
+{
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
+        if (order.Bot == puller->GetGUID() && order.Party == run.Group && order.Gate.Step == GateStep::Walk && BotOrder::IsOpen(order.State))
+            return order.Gate.SpawnKey;
+    return 0;
+}
+
 uint64 BotGateOrders::ErrandOf(BotInstanceController& controller, Run const& run, Player const* member)
 {
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))

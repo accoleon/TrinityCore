@@ -169,7 +169,7 @@ Unit* MostInjuredAlly(Unit* caster)
     return best ? best : caster;
 }
 
-// The enemy a damaging Core Rune hits: the target of the triggering spell. With Lingering the caster's own target
+// The enemy a damaging Core Rune hits: the target of the triggering spell. With Lingering the caster's own target, once it fights,
 // is preferred over a triggering target that already carries the caster's Lingering, and no other enemy is searched:
 // in the Nek'zali raid finder reference kill the rune and its Lingering land on the players' targets (Nek'zali 192
 // and 201 times, Echo of Jawae 103 and 105) and almost never on the Restless Amani the raid fights beside them (4 and 3).
@@ -179,7 +179,7 @@ Unit* RuneEnemy(Unit* caster, Unit* hit)
         hit = nullptr;
     if (hit && caster->HasAura(SPELL_RUNE_LINGERING) && hit->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID()))
         if (Unit* victim = caster->GetVictim())
-            if (victim != hit && victim->IsAlive() && caster->IsValidAttackTarget(victim) && caster->IsWithinDistInMap(victim, RUNE_RADIUS)
+            if (victim != hit && victim->IsAlive() && victim->IsInCombat() && caster->IsValidAttackTarget(victim) && caster->IsWithinDistInMap(victim, RUNE_RADIUS)
                 && !victim->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID()))
                 return victim;
     return hit;

@@ -340,7 +340,8 @@ namespace BotPatrolRules
         return moves && laneOn && spotYd <= maxYd;
     }
 
-    /// Whether a pull may still wait for a patrol: nobody of the party fights, nothing of the pull is drawn, and it is no encounter's.
+    /// Whether a pull may still wait for a patrol: nobody of the party fights (\a memberFights: anything but what the pull before left, which
+    /// the party kills while it waits), nothing of the pull is drawn, and it is no encounter's.
     constexpr bool DrawWaits(bool keystone, bool memberFights, bool drawn, bool boss)
     {
         return keystone && !memberFights && !drawn && !boss;

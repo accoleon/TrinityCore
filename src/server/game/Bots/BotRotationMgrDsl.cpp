@@ -1096,7 +1096,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike.
         if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
-            && !sBotDungeonMgr->ProcOpenAllowed(bot, castTarget))
+            && !sBotDungeonMgr->ProcOpenAllowed(bot, castTarget, !castInfo->HasAura(SPELL_AURA_MOD_TAUNT) && !castInfo->HasEffect(SPELL_EFFECT_ATTACK_ME)))
         {
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;

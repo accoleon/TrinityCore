@@ -170,6 +170,8 @@ public:
     static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
     /// The key of the spawn \a member is on an errand to, 0 for none.
     static uint64 ErrandOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// The key of the spawn the puller \a puller walks to for the party, 0 for none.
+    static uint64 WalkOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* puller);
     /// Whether the pack carried into the gated boss \a bossEntry is gathered while its gate is still short
     /// (`BotGateRules::GathersPack`).
     static bool GathersPack(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);

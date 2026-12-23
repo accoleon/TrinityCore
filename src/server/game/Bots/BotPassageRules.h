@@ -156,6 +156,13 @@ namespace BotPassageRules
         return std::size_t(std::find_if(offers.begin(), offers.end(), [](Offer const& offer) { return !*MissOf(offer); }) - offers.begin());
     }
 
+    /// Whether the party's concealment is taken off once its passage is over (\a over) and a member fights: it is laid on a member again half
+    /// a second after its attack broke it, and a creature turns from a tank it does not see, whatever its threat and its taunts.
+    constexpr bool EndsConcealment(bool over, bool fights)
+    {
+        return over && fights;
+    }
+
     enum class Step : uint8 { Gather, Take, Walk };
     inline char const* StepName(Step step) { return step == Step::Gather ? "gather" : step == Step::Take ? "take" : "walk"; }
 

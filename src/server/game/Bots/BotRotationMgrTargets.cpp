@@ -118,12 +118,33 @@ namespace BotRotationDsl
     }
 }
 
+BotPickUpRules::Loose BotRotationMgr::LooseFactsOf(Player* bot, Unit* mob, Player* on) const
+{
+    Creature const* const creature = mob->ToCreature();
+    BotPickUpRules::Loose facts;
+    facts.OnHealer = IsPartyHealer(on);
+    facts.VictimGapYd = mob->GetExactDist2d(on) - mob->GetMeleeRange(on);
+    facts.SpeedYdSec = mob->GetSpeed(MOVE_RUN);
+    facts.SwingShare = creature && !creature->CanMelee() ? 0.0f
+        : (mob->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE) + mob->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE)) * 0.5f
+            / float(std::max<uint64>(1, on->GetHealth()));
+    facts.TankYd = bot->GetDistance(mob);
+    return facts;
+}
+
+bool BotRotationMgr::TauntsAnotherFirst(Player* bot, Unit* victim, Player* on) const
+{
+    Unit* const other = ResolvePeelTarget(bot, BOT_DSL_ENEMY_RANGE);
+    Player* const otherOn = other ? BotAI::LooseVictim(bot, other) : nullptr;
+    return otherOn && BotPickUpRules::Before(LooseFactsOf(bot, other, otherOn), LooseFactsOf(bot, victim, on));
+}
+
 Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
 {
     // Voidspark's `untaunted_enemy()`, read off the threat lists: a mob whose current
     // victim is a party member other than this bot (and not another party tank) - whatever this
     // bot's threat on it, because a mob the tank touched once and then lost is exactly the one to
-    // taunt back. Excluded: the bot's own victim (the own-target rule, `target_loose`, covers it)
+    // taunt back. Excluded: the bot's own victim (the own-target rule, `target_loose`, covers it: `TauntsAnotherFirst`)
     // and a mob already under a taunt aura of the bot's. The order, inside the rule's radius, is
     // `BotPickUpRules::Before`.
     struct Candidate
@@ -160,13 +181,7 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
         if (!on)
             continue;
 
-        BotPickUpRules::Loose facts;
-        facts.OnHealer = IsPartyHealer(on);
-        facts.VictimGapYd = mob->GetExactDist2d(on) - mob->GetMeleeRange(on);
-        facts.SpeedYdSec = mob->GetSpeed(MOVE_RUN);
-        facts.SwingShare = (mob->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE) + mob->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE)) * 0.5f
-            / float(std::max<uint64>(1, on->GetHealth()));
-        facts.TankYd = bot->GetDistance(mob);
+        BotPickUpRules::Loose const facts = LooseFactsOf(bot, mob, on);
         if (!best.Target || BotPickUpRules::Before(facts, best.Facts))
             best = Candidate{ mob, facts };
     }

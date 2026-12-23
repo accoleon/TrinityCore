@@ -33,7 +33,7 @@ namespace BotPickUpRules
         bool OnHealer = false;
         float VictimGapYd = 0.0f;       // to its victim, less the reach of its swing
         float SpeedYdSec = 7.0f;
-        float SwingShare = 0.0f;        // one swing against the victim's health now
+        float SwingShare = 0.0f;        // one swing against the victim's health now, 0 for a creature that never swings
         float TankYd = 0.0f;
     };
 

@@ -3176,7 +3176,8 @@ namespace BotRotationDsl
                     if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot); policy && policy->TankEachBoss
                         && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), victim->GetEntry()) != policy->BossEntries.end())
                         return Value::Num(0);
-                    return Value::Num(BotAI::LooseVictim(bot, victim) ? 1 : 0);
+                    Player* const on = BotAI::LooseVictim(bot, victim);
+                    return Value::Num(on && !sBotRotationMgr->TauntsAnotherFirst(bot, victim, on) ? 1 : 0);
                 }
                 case G_LooseEnemies:
                 {

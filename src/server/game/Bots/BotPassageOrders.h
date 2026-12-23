@@ -113,6 +113,8 @@ public:
         uint32 DueMs = 0;
         uint32 HeldSinceMs = 0;         // the puller stands for it since then
         bool Walks = false;
+        ObjectGuid Concealer;           // the member whose concealment is on the party after its passage, and the spell
+        uint32 ConcealSpell = 0;
         Active Now;
     };
     struct State
@@ -127,6 +129,8 @@ private:
     static bool Choose(BotInstanceController& controller, Player* tank, Run const& run, Party& party, uint32 now);
     static void Advance(BotInstanceController& controller, Player* tank, Run& run, Party& party, uint32 now);
     static void End(BotInstanceController& controller, Player* tank, Run& run, Party& party, BotPassageRules::Result result, uint32 now);
+    /// The concealment left from a passage that is over ends with the first fight (`BotPassageRules::EndsConcealment`).
+    static void Uncover(Player* tank, Run const& run, Party& party);
 };
 
 #endif // TRINITYCORE_BOT_PASSAGE_ORDERS_H

@@ -770,11 +770,14 @@ namespace
     }
 }
 
-bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target)
+bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
 {
     /// The rotation asks for every rule of an update, and a patrol walks less than a yard meanwhile.
     constexpr uint32 PROC_TEST_MS = 250;
-    if (!bot || !target || !bot->GetMap() || !bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
+    if (!bot || !target || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return true;
+    if (sBotLfgMgr->IsPartyTank(bot)
+        && !BotAreaReach::HoldsTank(strikes, bot->IsWithinMeleeRange(target), BotAI::LooseVictim(bot, target) != nullptr))
         return true;
     float radius = 0.0f;
     uint32 strike = 0;

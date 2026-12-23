@@ -146,3 +146,10 @@ TEST_CASE("BotPassageRules: a passage ends passed, woken, unconcealed or too lon
     dead.Dead = true;
     REQUIRE(Judge(dead) == Result::Died);
 }
+
+TEST_CASE("Passage: the concealment left over ends with the first fight after the passage", "[botpassage]")
+{
+    CHECK(BotPassageRules::EndsConcealment(true, true));
+    CHECK_FALSE(BotPassageRules::EndsConcealment(true, false));
+    CHECK_FALSE(BotPassageRules::EndsConcealment(false, true));
+}

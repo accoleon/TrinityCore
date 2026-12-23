@@ -81,3 +81,15 @@ TEST_CASE("Loose creatures: which ability of whom", "[botpickup]")
     CHECK(StopBefore({ .Covers = 1, .RecoveryMs = 20000 }, { .Covers = 1, .RecoveryMs = 60000 }));
     CHECK(StopBefore({ .Covers = 1, .DelayMs = 0 }, { .Covers = 1, .DelayMs = 2100 }));
 }
+
+TEST_CASE("Pick up: a creature that swings heavily comes before a nearer one that only casts", "[botpickup]")
+{
+    // The tank's own victim, a caster in its melee reach, against a beast that beats a damage dealer.
+    Loose const caster{ .OnHealer = false, .VictimGapYd = 0.0f, .SwingShare = 0.0f, .TankYd = 0.6f };
+    Loose const beast{ .OnHealer = false, .VictimGapYd = 0.0f, .SwingShare = 0.5f, .TankYd = 7.0f };
+    CHECK(Before(beast, caster));
+    CHECK_FALSE(Before(caster, beast));
+    // Of two that hit alike the tank's own victim keeps its taunt.
+    Loose const same{ .OnHealer = false, .VictimGapYd = 0.0f, .SwingShare = 0.0f, .TankYd = 7.0f };
+    CHECK_FALSE(Before(same, caster));
+}
