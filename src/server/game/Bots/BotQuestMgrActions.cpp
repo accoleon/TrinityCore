@@ -10252,6 +10252,24 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         // Nor one of its name: a creature here whose spell click credits the row's quest stands in for the object.
         if (CreditSpellClickObjective(bot, state, step))
             return;
+
+        // Nor a spell click: a gossip creature of the object's name stands in, when the row names the option to pick.
+        if (step.QuestId && (step.GossipOptionId || !step.GossipOptionText.empty()))
+        {
+            std::list<Creature*> nearby;
+            bot->GetCreatureListWithOptionsInGrid(nearby, BOT_NPC_SEARCH_RANGE, FindCreatureOptions());
+            for (Creature* creature : nearby)
+                if (creature->IsAlive() && creature->IsGossip() && bot->InSamePhase(creature) && creature->GetName() == named->name)
+                {
+                    BotGuideStep aliased = step;
+                    aliased.Action = BotGuideAction::Talk;
+                    aliased.NpcId = creature->GetEntry();
+                    aliased.GameObjectId = 0;
+                    if (CreditGossipSelectObjective(bot, state, aliased))
+                        return;
+                    break;
+                }
+        }
     }
 
     // A click line names one tablet-like object of a quest whose objectives are several gameobjects (one objective per
