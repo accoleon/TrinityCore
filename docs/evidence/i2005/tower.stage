@@ -1,0 +1,10 @@
+# One paladin with the tower turn-in quest complete, at the foot of the tower, on the guide step that
+# walks to the quest giver on the tower floor.
+bot Towerqa human male paladin retribution 81
+  at 0 7129 -4479 125
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 227
+  .bots quest Towerqa add 91345
+  .bots quest Towerqa complete 91345
+  .bots navpath Towerqa 7139.04 -4525.88 134.635
+  .bots unitpos Towerqa 99482683
