@@ -1,0 +1,15 @@
+waits: group, at s, walk, asked s, waited s, end, entry, joined in 60 s, deaths in 60 s
+2 91 gather 36 37.4 goes None False 0
+1 179 pull 16 19.1 goes 245855 True 0
+2 226 gate 3 1.5 goes 245855 False 0
+3 236 draw 44 6.5 goes None False 0
+8 312 gate 7 6.8 goes 245855 False 0
+6 312 gate 9 8.5 goes 245855 False 0
+8 320 gate 2 2.0 goes 245855 False 0
+5 373 draw 26 8.6 no_wait_avoids None False 0
+3 973 draw 44 1.0 no_wait_avoids None False 0
+3 985 draw 2 1.5 goes None False 0
+3 1008 draw 34 10.3 no_wait_avoids None False 0
+7 1383 draw 36 1.5 goes None False 0
+all waits 106 s; over 12 s 2 of 56 s
+no wait avoids: 31 joined 0 deaths where joined 0 deaths where not 0

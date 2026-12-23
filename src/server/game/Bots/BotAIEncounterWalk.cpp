@@ -19,6 +19,7 @@
 #include "BotFloor.h"
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
+#include "BotPaceRules.h"
 #include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
@@ -869,6 +870,25 @@ namespace
     constexpr float GATHER_SPEED_MIN_WALK_YD = 15.0f;
     constexpr uint32 GATHER_PARTY_SPEED_RETRY_MS = 1000;
 
+    /// \a member puts its Wind Rush Totem ahead of \a tank on its bearing \a angle; true once it is cast. A tank beyond the totem's
+    /// range has it put as far ahead as the shaman reaches.
+    bool PutWindRush(Player* tank, Player* member, float angle, char const* phase)
+    {
+        float const ahead = std::max(WIND_RUSH_TOTEM_AHEAD_YD, tank->GetExactDist2d(member) - WIND_RUSH_TOTEM_RANGE_YD + 2.0f);
+        float const tx = tank->GetPositionX() + std::cos(angle) * ahead;
+        float const ty = tank->GetPositionY() + std::sin(angle) * ahead;
+        float const tz = EncounterSpotFloor(tank, tx, ty);
+        if (!member->IsWithinLOS(tx, ty, tz + 2.0f) || member->GetExactDist2d(tx, ty) > WIND_RUSH_TOTEM_RANGE_YD)
+            return false;
+        SpellCastResult const result = member->CastSpell(Position(tx, ty, tz), WIND_RUSH_TOTEM, CastSpellExtraArgs());
+        BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", WIND_RUSH_TOTEM).Str("tank", tank->GetName())
+            .Str("phase", phase).Real("tank_yd", member->GetExactDist2d(tank)).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
+            .UInt("cast_result", uint32(result)).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' gather_speed Wind Rush Totem for {} phase {} result {}", member->GetName(), tank->GetName(), phase,
+            uint32(result));
+        return result == SPELL_CAST_OK;
+    }
+
     /// Whether \a member may cast \a spell now for the tank's gather: a bot of the party, alive, in the world beside the
     /// tank, not casting or under control, knowing the spell and with it and the global cooldown ready.
     bool PartySpeedCaster(Player* tank, Player* member, uint32 spell)
@@ -883,7 +903,7 @@ namespace
 
     /// The party's speed spells on the tank's gather walk, as the reference party's (Rq8vjW6TXLaMwYPA#1): the Feral's
     /// Stampeding Roar as the tank sets out to the first pack within its radius, the Shaman's Wind Rush Totem ahead of the
-    /// tank on its walk back to the stand. \a regroup: the walk back; \a x, \a y: the walk's next point. The walk back's
+    /// tank on a long walk out and on its walk back to the stand. \a regroup: the walk back; \a x, \a y: the walk's next point. The walk back's
     /// points are a few yards apart and the Shaman waits at the stand, so the walk left there is the tank's distance to the
     /// Shaman, and the totem goes toward it; the tank's own Tiger's Lust or Roll on that walk does not hold the totem back
     /// (the reference casts both, Tiger's Lust 1.6 s before the totem).
@@ -911,26 +931,18 @@ namespace
                     if (result == SPELL_CAST_OK)
                         return;
                 }
+                // The long walk out, once no other speed effect carries the tank.
+                if (member && member->GetClass() == CLASS_SHAMAN && tank->GetExactDist2d(x, y) >= BotPaceRules::GATHER_OUT_YD
+                    && tank->GetSpeedRate(MOVE_RUN) < BotPaceRules::SPED_UP_RATE
+                    && tank->GetExactDist2d(member) <= WIND_RUSH_TOTEM_RANGE_YD && PartySpeedCaster(tank, member, WIND_RUSH_TOTEM)
+                    && PutWindRush(tank, member, tank->GetAbsoluteAngle(x, y), "begin"))
+                    return;
                 continue;
             }
             if (!member || member->GetClass() != CLASS_SHAMAN || tank->GetExactDist2d(member) > WIND_RUSH_TOTEM_RANGE_YD + WIND_RUSH_TOTEM_AHEAD_MAX_YD - 2.0f
                 || tank->GetExactDist2d(member) < GATHER_SPEED_MIN_WALK_YD || !PartySpeedCaster(tank, member, WIND_RUSH_TOTEM))
                 continue;
-            float const angle = tank->GetAbsoluteAngle(member);
-            // A tank beyond the totem's range has it put as far ahead as the shaman reaches.
-            float const ahead = std::max(WIND_RUSH_TOTEM_AHEAD_YD, tank->GetExactDist2d(member) - WIND_RUSH_TOTEM_RANGE_YD + 2.0f);
-            float const tx = tank->GetPositionX() + std::cos(angle) * ahead;
-            float const ty = tank->GetPositionY() + std::sin(angle) * ahead;
-            float const tz = EncounterSpotFloor(tank, tx, ty);
-            if (!member->IsWithinLOS(tx, ty, tz + 2.0f) || member->GetExactDist2d(tx, ty) > WIND_RUSH_TOTEM_RANGE_YD)
-                continue;
-            SpellCastResult const result = member->CastSpell(Position(tx, ty, tz), WIND_RUSH_TOTEM, CastSpellExtraArgs());
-            BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", WIND_RUSH_TOTEM).Str("tank", tank->GetName())
-                .Str("phase", "regroup").Real("tank_yd", member->GetExactDist2d(tank)).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
-                .UInt("cast_result", uint32(result)).Emit();
-            TC_LOG_INFO("bots", "Bot '{}' gather_speed Wind Rush Totem for {} phase regroup result {}", member->GetName(), tank->GetName(),
-                uint32(result));
-            if (result == SPELL_CAST_OK)
+            if (PutWindRush(tank, member, tank->GetAbsoluteAngle(member), "regroup"))
                 return;
         }
     }

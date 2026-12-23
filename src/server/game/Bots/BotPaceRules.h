@@ -58,16 +58,31 @@ namespace BotPaceRules
         bool TankBeside = false;
         uint32 FightMs = 0;        // until the next fight
         uint32 BossMs = 0;         // until the next boss
+        bool Gathers = false;      // the tank walks out to the first creature of its next pull, nothing drawn yet
+        bool SpedUp = false;       // another speed effect carries the member already
     };
 
     /// The tank spends nothing while a member is this far behind it.
     constexpr float PARTY_LAG_YD = 30.0f;
 
-    enum class Use : uint8 { Yes, Short, PartyLags, Alone, Kept, ChargesKept };
+    /// The least walk to a pull's first creature a speed ability is spent on: with less of it left the ability waits for the walk with
+    /// the drawn creatures, on a longer one nobody fights until the tank is there.
+    constexpr float GATHER_OUT_YD = 60.0f;
+    /// The run speed rate from which a member counts as sped up: a form's own speed is below it.
+    constexpr float SPED_UP_RATE = 1.34f;
+
+    enum class Use : uint8 { Yes, Short, PartyLags, Alone, Kept, ChargesKept, SpedUp };
 
     constexpr Use Decide(Ability const& ability, Clock const& clock, Walk const& walk)
     {
         if (walk.LeftYd < ability.MinYd)
+            return Use::Short;
+        if (walk.SpedUp && !ability.Jump)
+            return Use::SpedUp;
+        // The gather's own pace spends the dashes (`BotGatherKit::DashPace`).
+        if (walk.Gathers && ability.Jump)
+            return Use::Kept;
+        if (walk.Gathers && walk.LeftYd < GATHER_OUT_YD)
             return Use::Short;
         if (walk.Tank && !ability.Group && walk.FarthestYd > PARTY_LAG_YD)
             return Use::PartyLags;

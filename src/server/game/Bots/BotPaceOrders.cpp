@@ -27,6 +27,7 @@
 #include "BotShelterOrders.h"
 #include "BotWayRules.h"
 #include "Creature.h"
+#include "BotGateOrders.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
 #include "Log.h"
@@ -146,7 +147,9 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map && member->IsAlive())
             {
                 members.push_back(member);
-                farthest = std::max(farthest, member->GetExactDist2d(tank));
+                // A member away to use an object comes back by itself: the walk does not wait for it.
+                if (!BotGateOrders::OnErrand(controller, run, member))
+                    farthest = std::max(farthest, member->GetExactDist2d(tank));
                 fights = fights || member->IsInCombat();
             }
         if (fights)
@@ -160,13 +163,21 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         }
         G3D::Vector3 const end = tank->movespline->FinalDestination();
         bool const gathers = run.Chain.ChainGathering || run.Pull.Walk != Run::PullState::WalkPlanState::None;
+        // The walk out to a pull's first creature: its spline ends at the next waypoint, the creature stands beyond it.
+        float outYd = 0.0f;
+        if (gathers && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+            && std::none_of(run.Pull.WalkLegs.begin(), run.Pull.WalkLegs.end(), [](auto const& leg) { return leg.Drawn; }))
+            if (Creature const* const first = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target))
+                outYd = std::max(tankLeft, tank->GetExactDist2d(first));
         for (Player* const member : members)
         {
-            if (!member->IsStandState() || (member == tank && gathers) || (member != tank && !member->isMoving()))
+            if (!member->IsStandState() || (member == tank && gathers && outYd <= 0.0f) || (member != tank && !member->isMoving()))
                 continue;
             BotPaceRules::Walk walk;
             walk.Tank = member == tank;
-            walk.LeftYd = tankLeft + (walk.Tank ? 0.0f : member->GetExactDist2d(tank));
+            walk.Gathers = walk.Tank && gathers;
+            walk.LeftYd = walk.Gathers ? outYd : tankLeft + (walk.Tank ? 0.0f : member->GetExactDist2d(tank));
+            walk.SpedUp = walk.Tank && member->GetSpeedRate(MOVE_RUN) >= BotPaceRules::SPED_UP_RATE;
             walk.FarthestYd = farthest;
             walk.TankBeside = member->GetExactDist2d(tank) <= GROUP_SPEED_YD;
             walk.Others = uint32(members.size()) - 1;

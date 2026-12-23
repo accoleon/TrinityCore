@@ -1,0 +1,91 @@
+cause | +20 1 | +20 2 | +20 3 | +20 4 | +24 5 | +24 6 | +24 7 | +24 8 | sum
+walk after the pick | 70 | 100 | 100 | 99 | 114 | 52 | 85 | 49 | 669
+walk before the pick | 86 | 101 | 42 | 96 | 29 | 16 | 151 | 144 | 664
+stand: wind | 42 | 14 | 101 | 68 | 0 | 0 | 16 | 0 | 240
+stand: member | 47 | 19 | 13 | 6 | 9 | 3 | 5 | 13 | 114
+stand: patrol | 19 | 39 | 19 | 0 | 8 | 9 | 2 | 9 | 106
+stand: no lane named | 8 | 8 | 5 | 12 | 9 | 2 | 32 | 15 | 91
+stand: healer | 0 | 6 | 0 | 20 | 17 | 26 | 9 | 0 | 78
+stand: wipe | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 27 | 40
+stand: the 5 s after the last kill | 4 | 3 | 2 | 4 | 2 | 4 | 10 | 8 | 36
+stand: countdown | 4 | 3 | 7 | 0 | 2 | 0 | 2 | 17 | 34
+stand: crossing | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 3
+median walk yd/s | 6.7 | 6.8 | 6.8 | 6.8 | 6.9 | 6.8 | 6.8 | 6.9
++20 1 96+17 | walk before the pick 17
++20 1 176+30 | stand: patrol 19, walk after the pick 8, walk before the pick 2
++20 1 337+7 | walk before the pick 6
++20 1 533+25 | walk after the pick 25
++20 1 634+10 | walk after the pick 10
++20 1 770+93 | stand: member 41, stand: wind 28, walk after the pick 17, stand: no lane named 5, stand: the 5 s after the last kill 1
++20 1 1118+26 | stand: wind 14, walk after the pick 9, stand: member 4
++20 1 1227+10 | stand: countdown 4, walk before the pick 4, stand: member 2
++20 1 1407+30 | walk before the pick 28, stand: crossing 1
++20 1 1527+19 | walk before the pick 19
++20 1 1684+13 | walk before the pick 9, stand: no lane named 3
++20 2 91+59 | stand: patrol 37, walk after the pick 22
++20 2 214+38 | walk before the pick 19, stand: member 15, stand: no lane named 2, stand: patrol 2
++20 2 308+10 | walk after the pick 10
++20 2 389+8 | walk before the pick 4, stand: countdown 3
++20 2 596+31 | walk after the pick 26, stand: member 2, walk before the pick 2
++20 2 709+20 | walk after the pick 20
++20 2 826+12 | walk after the pick 12
++20 2 1053+18 | stand: wind 9, walk after the pick 9
++20 2 1156+12 | walk before the pick 7, stand: wind 5
++20 2 1358+40 | walk before the pick 30, stand: healer 6, stand: member 2, stand: crossing 1, walk after the pick 1
++20 2 1484+23 | walk before the pick 22
++20 2 1651+22 | walk before the pick 15, stand: no lane named 5, stand: the 5 s after the last kill 1
++20 3 84+13 | walk before the pick 13
++20 3 234+23 | walk after the pick 15, stand: patrol 6, walk before the pick 2
++20 3 343+6 | stand: countdown 3, walk before the pick 3
++20 3 536+26 | walk after the pick 26
++20 3 656+20 | walk after the pick 16, stand: member 3, stand: the 5 s after the last kill 1
++20 3 786+39 | stand: wind 20, walk after the pick 17, stand: no lane named 2
++20 3 932+16 | stand: wind 16
++20 3 952+69 | walk before the pick 22, stand: wind 20, stand: patrol 13, stand: member 10, walk after the pick 3
++20 3 1117+61 | stand: wind 39, walk after the pick 20, stand: no lane named 2
++20 3 1301+10 | stand: wind 7, walk after the pick 3
++20 3 1383+6 | stand: countdown 4, walk before the pick 2
++20 4 85+15 | walk before the pick 15
++20 4 179+26 | walk before the pick 18, stand: no lane named 3, stand: member 3, stand: the 5 s after the last kill 2
++20 4 535+24 | walk after the pick 24
++20 4 634+23 | walk after the pick 22
++20 4 770+39 | stand: wind 20, walk after the pick 17, stand: no lane named 2
++20 4 923+20 | stand: wind 16, walk before the pick 2, walk after the pick 2
++20 4 1013+43 | stand: wind 27, walk after the pick 14, stand: no lane named 1
++20 4 1186+15 | walk after the pick 9, stand: wind 5
++20 4 1223+10 | walk after the pick 10
++20 4 1500+38 | walk before the pick 32, stand: no lane named 3, stand: member 2
++20 4 1625+17 | walk before the pick 17
++20 4 1807+34 | stand: healer 20, walk before the pick 11, stand: no lane named 3
++24 5 128+30 | walk after the pick 28, stand: member 2
++24 5 270+29 | walk before the pick 18, stand: member 5, stand: no lane named 4
++24 5 373+39 | walk after the pick 27, stand: patrol 8, stand: no lane named 4
++24 5 494+9 | walk before the pick 7, stand: countdown 2
++24 5 759+38 | walk after the pick 25, stand: healer 10, walk before the pick 4
++24 5 918+25 | walk after the pick 23, stand: member 1
++24 5 1089+9 | walk after the pick 9
++24 5 1636+10 | stand: healer 7, walk after the pick 3
++24 6 134+54 | walk after the pick 30, stand: healer 24
++24 6 231+6 | walk after the pick 6
++24 6 308+32 | walk before the pick 15, stand: patrol 9, stand: the 5 s after the last kill 4, stand: member 3, stand: no lane named 2
++24 6 409+18 | walk after the pick 16, stand: healer 1
++24 7 130+18 | walk before the pick 18
++24 7 235+35 | walk before the pick 28, stand: no lane named 4, stand: the 5 s after the last kill 3
++24 7 340+20 | walk after the pick 17, stand: the 5 s after the last kill 1
++24 7 492+49 | walk before the pick 24, stand: no lane named 20, stand: member 3, stand: countdown 2
++24 7 806+37 | walk after the pick 21, walk before the pick 14, stand: healer 1
++24 7 970+27 | walk after the pick 24, stand: member 2
++24 7 1064+73 | walk before the pick 60, stand: wipe 13
++24 7 1375+19 | stand: no lane named 8, walk before the pick 6, stand: patrol 2, stand: the 5 s after the last kill 2
++24 7 1649+23 | stand: wind 16, walk after the pick 5, stand: the 5 s after the last kill 2
++24 7 1820+12 | stand: healer 8, walk after the pick 4
++24 7 1879+11 | walk after the pick 11
++24 8 151+30 | walk after the pick 25, stand: member 5
++24 8 224+9 | stand: the 5 s after the last kill 5, walk after the pick 4
++24 8 303+50 | walk before the pick 25, stand: no lane named 13, stand: patrol 9, stand: the 5 s after the last kill 3, stand: member 1
++24 8 427+23 | walk after the pick 20, stand: member 2
++24 8 536+24 | walk before the pick 15, stand: member 4, stand: countdown 3, stand: no lane named 2
++24 8 848+27 | walk before the pick 25, stand: wipe 2
++24 8 1012+25 | stand: wipe 15, walk before the pick 9
++24 8 1080+26 | stand: countdown 14, walk before the pick 12
++24 8 1351+68 | walk before the pick 58, stand: wipe 10

@@ -103,3 +103,19 @@ TEST_CASE("BotPaceRules: a charged dash leaves the next gather its charges", "[b
     clock.Charges = 1;
     REQUIRE(Decide(roll, clock, TankWalk(40.0f)) == Use::ChargesKept);
 }
+
+TEST_CASE("BotPaceRules: a tank's long walk out to a pull spends a speed ability, no dash, and none over another", "[bots][pace]")
+{
+    Ability advance;
+    advance.MinYd = 40.0f;
+    Walk walk = TankWalk(59.0f);
+    walk.Gathers = true;
+    REQUIRE(Decide(advance, Clock(), walk) == Use::Short);
+    walk.LeftYd = 60.0f;
+    REQUIRE(Decide(advance, Clock(), walk) == Use::Yes);
+    walk.SpedUp = true;
+    REQUIRE(Decide(advance, Clock(), walk) == Use::SpedUp);
+    walk.SpedUp = false;
+    advance.Jump = true;
+    REQUIRE(Decide(advance, Clock(), walk) == Use::Kept);
+}
