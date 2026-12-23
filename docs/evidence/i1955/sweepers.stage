@@ -1,0 +1,12 @@
+# Three independent questing bots at the kill step, each with the quest held
+defaults
+  level 81
+  gear provision dps normal
+  quest 91342 held
+  at 0 7619.86 -5200.91 108.05
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 131
+
+bot Sweepada bloodelf female paladin retribution
+bot Sweepbel voidelf male mage frost
+bot Sweepcor orc male hunter beastmastery

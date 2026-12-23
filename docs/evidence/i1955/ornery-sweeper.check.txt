@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_01_world
+PASS  2  db  9 == 9  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99855001 AN
+PASS  3  db  7 == 7  SELECT faction FROM creature_template WHERE entry=247199
+PASS  4  db  3321 == 3321  SELECT ContentTuningID FROM creature_template_difficulty WHE
+PASS  5  db  3 == 3  SELECT COUNT(*) FROM characters c JOIN character_queststatus
+PASS  6  log  0 == 0  247199|9985500
+check: 6 passed, 0 failed

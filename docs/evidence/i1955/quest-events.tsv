@@ -1,0 +1,48 @@
+2026-12-23 08:02:51	Sweepada	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":226,"zygor_step":131,"action":"kill","quest_id":91342,"objective":1,"npc_id":247199,"npc_name":"8 Ornery Sweeper","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":7619.85986328125,"step_y":-5200.91015625,"alive_within_reach":[{"entry":247199,"alive":2}],"reach_yd":45,"phases":""}
+2026-12-23 08:02:51	Sweepbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":226,"zygor_step":131,"action":"kill","quest_id":91342,"objective":1,"npc_id":247199,"npc_name":"8 Ornery Sweeper","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":7619.85986328125,"step_y":-5200.91015625,"alive_within_reach":[{"entry":247199,"alive":2}],"reach_yd":45,"phases":""}
+2026-12-23 08:02:51	Sweepcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":226,"zygor_step":131,"action":"kill","quest_id":91342,"objective":1,"npc_id":247199,"npc_name":"8 Ornery Sweeper","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":7619.85986328125,"step_y":-5200.91015625,"alive_within_reach":[{"entry":247199,"alive":2}],"reach_yd":45,"phases":""}
+2026-12-23 08:02:58	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":0,"to":1,"required":8}
+2026-12-23 08:03:07	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":1,"to":2,"required":8}
+2026-12-23 08:03:20	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":2,"to":3,"required":8}
+2026-12-23 08:03:23	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":0,"to":1,"required":8}
+2026-12-23 08:03:38	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":3,"to":4,"required":8}
+2026-12-23 08:03:46	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":1,"to":2,"required":8}
+2026-12-23 08:03:56	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":4,"to":5,"required":8}
+2026-12-23 08:04:06	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":2,"to":3,"required":8}
+2026-12-23 08:05:11	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":3,"to":4,"required":8}
+2026-12-23 08:05:18	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":5,"to":6,"required":8}
+2026-12-23 08:05:35	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":6,"to":7,"required":8}
+2026-12-23 08:05:35	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":0,"to":1,"required":8}
+2026-12-23 08:05:46	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":4,"to":5,"required":8}
+2026-12-23 08:05:54	Sweepcor	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":7,"to":8,"required":8}
+2026-12-23 08:05:54	Sweepcor	quest.objectives_done	{"step":226,"quest":91342}
+2026-12-23 08:05:54	Sweepcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":226,"zygor_step":131,"ms":182592}
+2026-12-23 08:05:54	Sweepcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":227,"zygor_step":132,"action":"talk","quest_id":0,"objective":-1,"npc_id":246806,"npc_name":"Arcanist Taemin","gameobject_id":0,"item_id":0,"from_step":226,"step_map":0,"step_x":7590.35986328125,"step_y":-5190.5498046875}
+2026-12-23 08:06:02	Sweepcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":227,"zygor_step":132,"ms":8115}
+2026-12-23 08:06:02	Sweepcor	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":228,"zygor_step":132,"action":"turnin","quest_id":91342,"objective":-1,"npc_id":0,"npc_name":"If You Want It Done Right","gameobject_id":0,"item_id":0,"from_step":227,"step_map":0,"step_x":7590.35986328125,"step_y":-5190.5498046875}
+2026-12-23 08:06:02	Sweepcor	quest.turned_in	{"step":228,"quest":91342,"quest_level":81,"to":"npc","entry":258969,"xp":11900,"reward_item":0}
+2026-12-23 08:06:02	Sweepcor	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":228,"zygor_step":132,"ms":3}
+2026-12-23 08:06:03	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":5,"to":6,"required":8}
+2026-12-23 08:06:03	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":1,"to":2,"required":8}
+2026-12-23 08:06:29	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":2,"to":3,"required":8}
+2026-12-23 08:07:06	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":6,"to":7,"required":8}
+2026-12-23 08:07:15	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":3,"to":4,"required":8}
+2026-12-23 08:07:38	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":4,"to":5,"required":8}
+2026-12-23 08:07:38	Sweepbel	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":7,"to":8,"required":8}
+2026-12-23 08:07:38	Sweepbel	quest.objectives_done	{"step":226,"quest":91342}
+2026-12-23 08:07:38	Sweepbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":226,"zygor_step":131,"ms":287327}
+2026-12-23 08:07:38	Sweepbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":227,"zygor_step":132,"action":"talk","quest_id":0,"objective":-1,"npc_id":246806,"npc_name":"Arcanist Taemin","gameobject_id":0,"item_id":0,"from_step":226,"step_map":0,"step_x":7590.35986328125,"step_y":-5190.5498046875}
+2026-12-23 08:07:53	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":5,"to":6,"required":8}
+2026-12-23 08:07:57	Sweepbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":227,"zygor_step":132,"ms":18216}
+2026-12-23 08:07:57	Sweepbel	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":228,"zygor_step":132,"action":"turnin","quest_id":91342,"objective":-1,"npc_id":0,"npc_name":"If You Want It Done Right","gameobject_id":0,"item_id":0,"from_step":227,"step_map":0,"step_x":7590.35986328125,"step_y":-5190.5498046875}
+2026-12-23 08:07:57	Sweepbel	quest.turned_in	{"step":228,"quest":91342,"quest_level":81,"to":"npc","entry":258969,"xp":11900,"reward_item":0}
+2026-12-23 08:07:57	Sweepbel	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":228,"zygor_step":132,"ms":2}
+2026-12-23 08:08:08	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":6,"to":7,"required":8}
+2026-12-23 08:08:19	Sweepada	quest.objective	{"step":226,"quest":91342,"objective":462990,"objective_type":0,"object":247199,"from":7,"to":8,"required":8}
+2026-12-23 08:08:19	Sweepada	quest.objectives_done	{"step":226,"quest":91342}
+2026-12-23 08:08:19	Sweepada	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":226,"zygor_step":131,"ms":328383}
+2026-12-23 08:08:19	Sweepada	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":227,"zygor_step":132,"action":"talk","quest_id":0,"objective":-1,"npc_id":246806,"npc_name":"Arcanist Taemin","gameobject_id":0,"item_id":0,"from_step":226,"step_map":0,"step_x":7590.35986328125,"step_y":-5190.5498046875}
+2026-12-23 08:08:27	Sweepada	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":227,"zygor_step":132,"ms":7112}
+2026-12-23 08:08:27	Sweepada	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":228,"zygor_step":132,"action":"turnin","quest_id":91342,"objective":-1,"npc_id":0,"npc_name":"If You Want It Done Right","gameobject_id":0,"item_id":0,"from_step":227,"step_map":0,"step_x":7590.35986328125,"step_y":-5190.5498046875}
+2026-12-23 08:08:27	Sweepada	quest.turned_in	{"step":228,"quest":91342,"quest_level":81,"to":"npc","entry":258969,"xp":11900,"reward_item":0}
+2026-12-23 08:08:27	Sweepada	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":228,"zygor_step":132,"ms":2}

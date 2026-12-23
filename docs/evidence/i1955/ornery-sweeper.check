@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_06_world_ornery_sweeper_spawns.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99855001 AND 99855009 AND id=247199" == 9
+db world "SELECT faction FROM creature_template WHERE entry=247199" == 7
+db world "SELECT ContentTuningID FROM creature_template_difficulty WHERE Entry=247199 AND DifficultyID=0" == 3321
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus_rewarded r USING(guid) WHERE r.quest=91342 AND c.name IN ('Sweepada','Sweepbel','Sweepcor')" == 3
+log DBErrors.log "247199|9985500" == 0
