@@ -1,0 +1,56 @@
+# Slice i1971, stage of step 297 (docs/evidence/i1971/kalvin.stage), times PST
+
+## updates row and creature rows
+name	state	timestamp
+2026_12_23_27_world_isle_of_dorn_relic_fragment_spawns.sql	RELEASED	2026-12-23 11:11:50
+id	count(*)
+215359	16
+215360	16
+215361	9
+215363	7
+
+## bot events
+file     run  time                  id  event                        by   att  trip  payload
+current    2  12-23 03:12:50.235  1350  Guide.selection.goal_set     gm              {"from":"questing","to":"none"}
+current    2  12-23 03:12:50.254  1376  Guide.quest.staged           gm              {"quest":79716,"verb":"add","status":3}
+current    2  12-23 03:12:50.318  1382  Guide.selection.goal_set     gm              {"from":"none","to":"questing"}
+current    2  12-23 03:12:50.318  1383  Guide.cursor.staged          gm              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":486,"step_order":297,"cleared_stop":false,"restage":false}
+current    2  12-23 03:12:50.417  1385  Guide.step.open              bot   40        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":486,"zygor_step":297,"action":"kill","quest_id":79716,"objective":1,"npc_id":215360,"npc_name":"Swarming Sandwhisper","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2552,"step_x":1093.300048828125,"st
+current    2  12-23 03:12:50.921  1398  Items.loot.looted            bot   40        {"from":"creature","entry":215361,"guid":21,"name":"Rising Tidebound","quest":0,"item":0}
+current    2  12-23 03:12:51.179  1404  Guide.quest.objective        bot   40        {"step":486,"quest":79716,"objective":446761,"objective_type":1,"object":225886,"from":0,"to":4,"required":20}
+current    2  12-23 03:12:52.315  1420  Combat.rotation.fight_end    bot   40        {"ms":161,"kills":1,"result":"won","hp_from":99.74896240234375,"hp_to":99.74896240234375,"entry":215361}
+current    2  12-23 03:12:52.404  1422  Items.loot.looted            bot   40        {"from":"creature","entry":215361,"guid":20,"name":"Rising Tidebound","quest":0,"item":0}
+current    2  12-23 03:12:52.655  1431  Guide.quest.objective        bot   40        {"step":486,"quest":79716,"objective":446761,"objective_type":1,"object":225886,"from":4,"to":10,"required":20}
+current    2  12-23 03:12:53.524  1439  Combat.rotation.fight_end    bot   40        {"ms":1010,"kills":1,"result":"won","hp_from":99.74896240234375,"hp_to":99.53873443603516,"entry":215360}
+current    2  12-23 03:12:53.663  1442  Items.loot.looted            bot   40        {"from":"creature","entry":215360,"guid":15,"name":"Swarming Sandwhisper","quest":0,"item":0}
+current    2  12-23 03:12:53.913  1448  Guide.quest.objective        bot   40        {"step":486,"quest":79716,"objective":446761,"objective_type":1,"object":225886,"from":10,"to":11,"required":20}
+current    2  12-23 03:12:55.693  1459  Guide.quest.given_up         bot   40        {"step":486,"quest":66166,"reason":"no step of the current route names it, so the slot is dead weight (the log held 10 of 35 slots); swept on the bot's own clock (0 credited objective(s), 3 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    2  12-23 03:12:55.693  1460  Guide.quest.given_up         bot   40        {"step":486,"quest":72406,"reason":"no step of the current route names it, so the slot is dead weight (the log held 10 of 35 slots); swept on the bot's own clock (0 credited objective(s), 3 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    2  12-23 03:12:55.693  1461  Guide.quest.given_up         bot   40        {"step":486,"quest":66163,"reason":"no step of the current route names it, so the slot is dead weight (the log held 10 of 35 slots); swept on the bot's own clock (1 credited objective(s), 3 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    2  12-23 03:12:58.247  1484  Items.loot.looted            bot   40        {"from":"creature","entry":215361,"guid":22,"name":"Rising Tidebound","quest":0,"item":0}
+current    2  12-23 03:12:58.500  1489  Guide.quest.objective        bot   40        {"step":486,"quest":79716,"objective":446761,"objective_type":1,"object":225886,"from":11,"to":12,"required":20}
+current    2  12-23 03:12:59.159  1493  Combat.rotation.fight_end    bot   40        {"ms":1485,"kills":2,"result":"won","hp_from":100,"hp_to":99.53057098388672,"entry":215361}
+current    2  12-23 03:12:59.257  1496  Items.loot.looted            bot   40        {"from":"creature","entry":215361,"guid":23,"name":"Rising Tidebound","quest":0,"item":0}
+current    2  12-23 03:12:59.507  1501  Guide.quest.objective        bot   40        {"step":486,"quest":79716,"objective":446761,"objective_type":1,"object":225886,"from":12,"to":19,"required":20}
+current    2  12-23 03:13:02.006  1531  Combat.rotation.fight_end    bot   40        {"ms":1572,"kills":1,"result":"won","hp_from":100,"hp_to":100,"entry":215359}
+current    2  12-23 03:13:02.025  1534  Items.loot.looted            bot   40        {"from":"creature","entry":215359,"guid":6,"name":"Quaking Rager","quest":0,"item":0}
+current    2  12-23 03:13:02.277  1538  Guide.quest.objective        bot   40        {"step":486,"quest":79716,"objective":446761,"objective_type":1,"object":225886,"from":19,"to":20,"required":20}
+current    2  12-23 03:13:02.277  1539  Guide.quest.objectives_done  bot   40        {"step":486,"quest":79716}
+current    2  12-23 03:13:02.277  1540  Guide.step.bound             bot   40        {"step":486,"kind":"complete","guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","quest":79716,"objective":1,"action":"kill","group_first":486,"group_end":486}
+current    2  12-23 03:13:02.277  1541  Guide.step.done              bot   40        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":486,"zygor_step":297,"ms":11860}
+current    2  12-23 03:13:02.277  1542  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","n":2,"now_at":488,"steps":964}
+current    2  12-23 03:13:02.277  1543  Guide.step.open              bot   41        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":488,"zygor_step":298,"action":"talk","quest_id":0,"objective":-1,"npc_id":225453,"npc_name":"Dagran Thaurissan II","gameobject_id":0,"item_id":0,"from_step":486,"step_map":2552,"step_x":1142.300048828125,"step
+current    2  12-23 03:13:13.633  1573  Guide.step.done              bot   41        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":488,"zygor_step":298,"ms":11356}
+current    2  12-23 03:13:13.886  1574  Guide.step.open              bot   42        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":489,"zygor_step":298,"action":"turnin","quest_id":79716,"objective":-1,"npc_id":0,"npc_name":"The History Beneath Us","gameobject_id":0,"item_id":0,"from_step":488,"step_map":2552,"step_x":1142.300048828125,"s
+current    2  12-23 03:13:13.888  1575  Guide.quest.turned_in        bot   42        {"step":489,"quest":79716,"quest_level":73,"to":"npc","entry":225453,"xp":5950,"reward_item":0}
+current    2  12-23 03:13:13.888  1576  Guide.step.done              bot   42        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":489,"zygor_step":298,"ms":2}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1971 files)
+spans: tools/telemetry/telemetry i1971@<file> attempts Kalvin --run <run> | tools/telemetry/telemetry i1971@<file> trips Kalvin --run <run>
+
+## killing blows
+current    2  12-23 03:12:50.911  1395  Combat.damage.done  bot             {"spell":335096,"target":"Rising Tidebound","target_guid":"Creature-0-1-2552-0-215361-0000000015","target_entry":215361,"amount":1570,"kind":"spell","killed":true,"crit":false}
+current    2  12-23 03:12:52.313  1419  Combat.damage.done  bot             {"spell":184707,"target":"Rising Tidebound","target_guid":"Creature-0-1-2552-0-215361-0000000014","target_entry":215361,"amount":40,"kind":"spell","killed":true,"crit":false}
+current    2  12-23 03:12:53.523  1438  Combat.damage.done  bot             {"spell":280849,"target":"Swarming Sandwhisper","target_guid":"Creature-0-1-2552-0-215360-000000000F","target_entry":215360,"amount":1429,"kind":"spell","killed":true,"crit":false}
+current    2  12-23 03:12:58.187  1482  Combat.damage.done  bot             {"spell":126664,"target":"Rising Tidebound","target_guid":"Creature-0-1-2552-0-215361-0000000016","target_entry":215361,"amount":12,"kind":"spell","killed":true,"crit":false}
+current    2  12-23 03:12:59.157  1492  Combat.damage.done  bot             {"spell":184709,"target":"Rising Tidebound","target_guid":"Creature-0-1-2552-0-215361-0000000017","target_entry":215361,"amount":231,"kind":"spell","killed":true,"crit":false}
+current    2  12-23 03:13:02.005  1530  Combat.damage.done  bot             {"spell":435791,"target":"Quaking Rager","target_guid":"Creature-0-1-2552-0-215359-0000000006","target_entry":215359,"amount":52,"kind":"spell","killed":true,"crit":false}
