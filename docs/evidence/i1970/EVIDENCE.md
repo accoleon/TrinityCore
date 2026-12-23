@@ -10,8 +10,11 @@ Stages: `gossip.stage` (Gsfree, Gsdone, Gspaid), then `paid.stage`. Event rows: 
 | Gsdone | zygor 62 (turn-in) | 70125 rewarded at 187251, the quest's other ender |
 | Gspaidc (no objective held), Gspaidd (first held) | zygor 66 (talk rows) | three of the four objectives credited by the priced option through the bound talk row (`kind` `bound_step`), 12 copper each; then `objective_no_credit` |
 
-Not observed: the priced pick of `CreditGossipObjective` (`kind` `pay`). The guide's zygor 66 holds two talk rows
-ahead of the kill row, and the bot stays on the talk row, so the kill row is never opened.
+The guide's zygor 66 holds two talk rows ahead of the kill row, so with the imported guide the kill row is never
+opened. `pay-kill-row.stage` ran on the same build after those two talk rows were deleted from the slice's own
+`bot_guide_step`: the kill row opens and `CreditGossipObjective` pays the priced option (`kind` `pay`, 2 copper a pick),
+Gspaye's total goes 0 to 4
+and the quest is turned in; Gspayf's first pick credits nothing and its NPC attacks, and after the fight the next pick is credited. Rows: `pay-events.tsv`.
 
 Other: Gsfree later timed out on the next guide's kill row for 69912 (credit entry 193989, which has no spawn row and
 no SmartAI kill-credit row). Gspaid and Gspaidb (level 10) do not exercise anything: zygor 66 applies below level 10.
