@@ -1,5 +1,6 @@
 # Checks 1 and 3, first half: a relic without the curse; the curse refused in an active hunt (1277861), accepted, ended,
 # accepted again.
+# It ran in two parts: up to the first .cast (client-4-curse log), then from the Image of Astalor on (client-4-curseb log).
 wth-char Preyana
 type /cleartarget
 type .go xyz 6183.5 -13027.8 1.4 0 0

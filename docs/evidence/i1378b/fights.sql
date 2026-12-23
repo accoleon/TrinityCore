@@ -1,0 +1,7 @@
+.headers on
+.mode column
+WITH k AS (SELECT DISTINCT json_extract(payload,'$.source_guid') g FROM event WHERE feature='damage' AND type='taken' AND json_extract(payload,'$.source_entry')=258928),
+f AS (SELECT run_id r,json_extract(payload,'$.source_guid') g,MIN(t) a,MAX(t) b,MIN(guid) mg FROM event WHERE feature='damage' AND type='taken' AND json_extract(payload,'$.source_entry')=258928 GROUP BY 1,2),
+d AS (SELECT f.r,f.g,f.a,f.b,e.t,e.guid,json_extract(payload,'$.source_entry') se,json_extract(payload,'$.spell') s,json_extract(payload,'$.damage') dmg,json_extract(payload,'$.absorbed') ab,json_extract(payload,'$.max_hp') mh,json_extract(payload,'$.killed') kl
+ FROM event e JOIN f ON e.run_id=f.r AND ((json_extract(payload,'$.source_guid')=f.g) OR (json_extract(payload,'$.source_entry')=262439 AND e.t BETWEEN f.a AND f.b AND (SELECT substr(name,1,4) FROM bot WHERE guid=e.guid)=(SELECT substr(name,1,4) FROM bot WHERE guid=f.mg))) WHERE feature='damage' AND type='taken')
+SELECT r run,substr(g,-4) boss,(SELECT substr(name,1,4) FROM bot WHERE guid=d.guid) party,CASE WHEN se=262439 THEN 'snakes melee' WHEN s=0 THEN 'melee' WHEN s=1287741 THEN 'Earth Tomb' WHEN s=1287796 THEN 'lava' WHEN s=1280118 THEN 'Fire Barrage hit' WHEN s=1287731 THEN 'Chain Lightning' ELSE s END ability,COUNT(*) hits,SUM(dmg) taken,SUM(ab) absorbed,ROUND(MAX(100.0*(dmg+ab)/mh),1) max_pct,ROUND((MIN(t)-a)/1000.0,1) first_s,ROUND((MAX(t)-a)/1000.0,1) last_s,SUM(kl) kills FROM d GROUP BY 1,2,3,4 ORDER BY 1,2,6 DESC;

@@ -1,0 +1,392 @@
+Ral'kala fights of the client run: `sqlite3 -readonly bots-events.sqlite < fights.sql`. Damage taken by the bots only; seconds from her first hit on a bot.
+run = server start; 2 = first build, 4 = control immunity, 5 = attackable tomb beside a friendly one, 6 = one tomb per player, 7 = final (Chain Lightning by the core chain).
+Preyana (client) is not in the table. At run 6, boss 08E8, Chain Lightning struck 29 and 24 times at once: the defect the final build removes.
+
+run  boss  party      ability       hits   taken   absorbed  max_pct  first_s  last_s  kills
+---  ----  -----  ----------------  ----  -------  --------  -------  -------  ------  -----
+  2  15CB  Isla   Earth Tomb         150  3094113    121726      3.4     13.4    71.4      0
+  2  15CB  Isla   lava                83  2606164     35286      5.0     26.6    46.6      0
+  2  15CB  Isla   Fire Barrage hit    23  1000789    205280      8.5     25.4    27.0      0
+  2  15CB  Isla   snakes melee        41   125313     21075      1.7     44.0    60.1      0
+  2  15CB  Isla   melee               13    24203      9703      0.6      0.0    64.4      0
+  2  15F2  Islb   Earth Tomb          55  1128944     68724      3.4      9.3    29.3      0
+  2  15F2  Islb   lava                21   524567    121668      5.0     23.9    29.9      0
+  2  15F2  Islb   Fire Barrage hit     8   321138     52022      8.1     21.3    22.9      0
+  2  15F2  Islb   melee               11    14264      8662      0.4      0.0    29.4      0
+  4  00D1  Isla   lava                83  2614393     36210      5.0     26.6    46.6      0
+  4  00D1  Isla   Earth Tomb         120  2569655     10164      3.4     13.5    59.5      0
+  4  00D1  Isla   Fire Barrage hit    21   855075    204356      8.5     25.5    27.1      0
+  4  00D1  Isla   snakes melee        30   113143      8316      2.0     44.1    56.9      0
+  4  00D1  Isla   melee               13    16374      9279      0.4      0.0    46.0      0
+  4  00E1  Islb   lava               104  3174022    165047      5.1     26.6    47.1      0
+  4  00E1  Islb   Earth Tomb         110  2306499     53324      3.4     13.5    55.5      1
+  4  00E1  Islb   Fire Barrage hit    24  1058564    204356      8.5     25.5    27.1      0
+  4  00E1  Islb   snakes melee        25    60087     12936      0.4     45.2    55.2      0
+  4  00E1  Islb   melee               12    27941      8537      0.6      0.0    55.8      0
+  5  08B4  Isla   lava               103  3232718    140218      5.1     22.5    42.5      0
+  5  08B4  Isla   Fire Barrage hit    21   955780    104968      8.5     21.3    22.9      0
+  5  08B4  Isla   Earth Tomb          10   205230     19489      3.4      9.3    13.3      0
+  5  08B4  Isla   snakes melee         6    20430      2772      0.6     40.8    41.7      0
+  5  08B4  Isla   melee               12    18863      7644      0.5      0.0    34.4      0
+  5  08C9  Islb   lava                82  2493587    139294      5.0     22.1    42.1      0
+  5  08C9  Islb   Fire Barrage hit    24  1158027    105892      8.5     21.0    22.6      0
+  5  08C9  Islb   Earth Tomb           9   204970       924      3.4      9.0    17.0      0
+  5  08C9  Islb   snakes melee         5    23739         0      1.7     40.1    41.9      0
+  5  08C9  Islb   melee               10     7315      6543      0.5      0.0    27.5      0
+  6  08B4  Isla   lava                63  1533679    405554      5.0     23.1    43.0      0
+  6  08B4  Isla   Fire Barrage hit    14   691531       924      8.1     21.4    23.1      0
+  6  08B4  Isla   Earth Tomb           4    94324         0      3.4      9.4    13.4      0
+  6  08B4  Isla   melee               11    19337       924      0.4      0.0    29.5      0
+  6  08B4  Isla   snakes melee         7     7442     17173      1.7     39.5    42.5      0
+  6  08E8  Isla   lava                83  2325087    245768      5.0     22.6    42.6      0
+  6  08E8  Isla   Chain Lightning     53  1744758       924      5.1      0.0    47.0      0
+  6  08E8  Isla   Fire Barrage hit    19   780937    183604      8.5     21.5    23.1      0
+  6  08E8  Isla   Earth Tomb          26   494328     82077      3.4      9.5    66.5      0
+  6  08E8  Isla   snakes melee        38    95126     18480      1.7     39.5    58.7      0
+  6  08E8  Isla   melee                8    15446      4354      0.5     15.5    51.0      0
+  7  00D1  Isla   lava                63  1839078    138370      5.0     26.7    46.7      0
+  7  00D1  Isla   Fire Barrage hit    17   751264    104968      8.5     25.5    27.1      0
+  7  00D1  Isla   Earth Tomb          20   450500         0      3.3     13.5    51.5      0
+  7  00D1  Isla   melee               19    32252     13841      0.6      0.0    51.5      0
+  7  00D1  Isla   snakes melee        20    23763     24531      0.4     45.2    51.4      0
+  7  00E1  Islb   lava                63  1680137    272794      5.0     26.6    46.6      0
+  7  00E1  Islb   Fire Barrage hit    12   590634         0      8.5     25.5    27.1      0
+  7  00E1  Islb   Earth Tomb          20   454745         0      3.4     13.5    45.5      0
+  7  00E1  Islb   snakes melee        20    34814      7392      0.6     43.5    50.9      0
+  7  00E1  Islb   melee               19    32935      6797      0.6      0.0    51.5      0
+
+Script lines (one file per server build):
+-- server-build1.log
+INFO Haunted Brazier 99840004: ready
+INFO Coiled Isle: Preyana refused the curse, active hunt
+INFO Coiled Isle: Preyana accepted the curse
+INFO Coiled Isle: Preyana ended the curse
+INFO Coiled Isle: Preyana accepted the curse
+INFO Haunted Brazier 99840005: ready
+INFO Coiled Isle: Preyana opened relic 99840021 while cursed
+INFO Coiled Isle: Preyana opened relic 99840023 while cursed
+INFO Coiled Isle: Preyana opened relic 99840025 while cursed
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Coiled Isle: torment 1286825 on Preyana
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Coiled Isle: torment 1297434 on Preyana, corpse of 261372
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Coiled Isle: Preybela accepted the curse
+INFO Haunted Brazier 99840004: Preybela offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840005: Preybela offered 50 relics, 50/100 from 1 players
+INFO Coiled Isle: Preyana accepted the curse
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 100/100 from 2 players
+INFO Haunted Brazier 99840004: summoned Creature-0-1-0-0-258928-00000015CB
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287796
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 100/100 from 2 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islamage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islaheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islatank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islahunt enters the lava
+INFO Haunted Brazier 99840005: summoned Creature-0-1-0-0-258928-00000015F2
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287731 on Islaheal, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islahunt leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islamage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islaheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: Islatank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287731 on Islaheal, result 172
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: Preyana enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: Islbheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: Islbmage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: Islbtank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: killed after 36 s, 2 contributors
+INFO Ral'kala Creature-0-1-0-0-258928-00000015F2: credit and loot for Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000015CB: killed after 74 s, 2 contributors
+INFO Haunted Brazier 99840005: ready
+INFO Haunted Brazier 99840004: ready
+-- server-build2.log
+INFO Haunted Brazier 99840005: ready
+INFO Haunted Brazier 99840004: ready
+INFO Coiled Isle: Preyana accepted the curse
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840004: summoned Creature-0-1-0-0-258928-00000000D1
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 3.0 s, cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 50/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 27.6 s, Islatank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 27.6 s, Islaheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 27.6 s, Islamage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 28.1 s, Islahunt enters the lava
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 100/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 37.0 s, cast 1287731 on Islaheal, result 0
+INFO Haunted Brazier 99840005: summoned Creature-0-1-0-0-258928-00000000E1
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 48.3 s, Islahunt leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 49.3 s, Islatank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 49.3 s, Islaheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 49.3 s, Islamage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 50.0 s, cast 1287731 on Islaheal, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 58.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: killed after 61.7 s, 1 contributors
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 27.6 s, Islbmage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 27.6 s, Islbheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 27.6 s, Islbtank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 28.1 s, Islbhunt enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 28.6 s, Islbwarr enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 37.0 s, cast 1287731 on Islbtank, result 0
+INFO Haunted Brazier 99840006: ready
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 48.8 s, Islbwarr leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbhunt leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbmage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbtank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 50.0 s, cast 1287731 on Islbheal, result 0
+INFO Haunted Brazier 99840004: ready
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 50/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 58.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: killed after 59.1 s, 1 contributors
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840006: summoned Creature-0-1-0-0-258928-0000000110
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Haunted Brazier 99840005: ready
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: 27.6 s, Preyana enters the lava
+INFO Coiled Isle: torment 1286825 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: 37.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000110: gone (reason 0) at 97.5% health
+INFO Haunted Brazier 99840006: ready
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840006: summoned Creature-0-1-0-0-258928-0000000127
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: 27.6 s, Preyana enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: 37.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000127: gone (reason 0) at 100.0% health
+-- server-build3.log
+INFO Haunted Brazier 99840005: ready
+INFO Haunted Brazier 99840004: ready
+INFO Coiled Isle: Preyana accepted the curse
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840004: summoned Creature-0-1-0-0-258928-00000008B4
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 3.0 s, cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Earth Tomb of Islatank destroyed
+INFO Earth Tomb of Islahunt destroyed
+INFO Earth Tomb of Islamage destroyed
+INFO Earth Tomb of Islaheal destroyed
+INFO Earth Tomb of Islawarr destroyed
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 50/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 27.6 s, Islaheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 27.6 s, Islatank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 27.6 s, Islamage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 28.2 s, Islahunt enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 28.2 s, Islawarr enters the lava
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 100/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 37.0 s, cast 1287731 on Islahunt, result 0
+INFO Haunted Brazier 99840005: summoned Creature-0-1-0-0-258928-00000008C9
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 48.3 s, Islahunt leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 48.3 s, Islawarr leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.3 s, Islaheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.3 s, Islatank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.3 s, Islamage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 50.0 s, cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Earth Tomb of Islbhunt destroyed
+INFO Earth Tomb of Islbtank destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: killed after 55.6 s, 1 contributors
+INFO Earth Tomb of Islbmage destroyed
+INFO Earth Tomb of Islbheal destroyed
+INFO Earth Tomb of Islbwarr destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 27.6 s, Islbtank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 27.6 s, Islbheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 27.6 s, Islbmage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 28.6 s, Islbhunt enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 37.0 s, cast 1287731 on Islbhunt, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Haunted Brazier 99840006: ready
+INFO Haunted Brazier 99840004: ready
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 47.7 s, Islbhunt leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 49.3 s, Islbtank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 49.3 s, Islbheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 49.3 s, Islbmage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: 50.0 s, cast 1287731 on Islbheal, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008C9: killed after 56.0 s, 1 contributors
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840006: summoned Creature-0-1-0-0-258928-0000000900
+INFO Ral'kala Creature-0-1-0-0-258928-0000000900: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-0000000900: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000900: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Haunted Brazier 99840005: ready
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-0000000900: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-0000000900: 27.6 s, Preyana enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-0000000900: gone (reason 0) at 100.0% health
+INFO Haunted Brazier 99840006: ready
+-- server-build4.log
+INFO Haunted Brazier 99840005: ready
+INFO Haunted Brazier 99840004: ready
+INFO Coiled Isle: Preyana accepted the curse
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840004: summoned Creature-0-1-0-0-258928-00000008B4
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Earth Tomb of Islahunt destroyed
+INFO Earth Tomb of Islamage destroyed
+INFO Earth Tomb of Islatank destroyed
+INFO Earth Tomb of Preyana destroyed
+INFO Earth Tomb of Islaheal destroyed
+INFO Coiled Isle: torment 1286825 on Preyana
+INFO Earth Tomb of Islawarr destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 27.6 s, Preyana enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 28.1 s, Islaheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 28.1 s, Islatank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 28.1 s, Islamage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 37.0 s, cast 1287731 on Islaheal, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.2 s, Preyana leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.2 s, Islaheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.2 s, Islatank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 49.2 s, Islamage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 50.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: 58.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: killed after 58.3 s, 1 contributors
+INFO Ral'kala Creature-0-1-0-0-258928-00000008B4: credit and loot for Preyana
+INFO Haunted Brazier 99840004: ready
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840004: summoned Creature-0-1-0-0-258928-00000008E8
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Earth Tomb of Preyana destroyed
+INFO Earth Tomb of Islamage destroyed
+INFO Earth Tomb of Islatank destroyed
+INFO Earth Tomb of Islaheal destroyed
+INFO Earth Tomb of Islahunt destroyed
+INFO Earth Tomb of Islawarr destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 27.6 s, Islaheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 27.6 s, Islatank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 27.6 s, Islamage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 27.6 s, Islahunt enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 29.1 s, Preyana enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 34.1 s, Preyana leaves the lava
+INFO Coiled Isle: torment 1286825 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 37.0 s, cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 47.7 s, Islahunt leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 49.2 s, Islaheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 49.2 s, Islatank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 49.2 s, Islamage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 50.0 s, cast 1287731 on Islaheal, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 58.0 s, cast 1287737 on Ral'kala, result 0
+INFO Earth Tomb of Islatank destroyed
+INFO Earth Tomb of Islaheal destroyed
+INFO Earth Tomb of Islamage destroyed
+INFO Earth Tomb of Islawarr destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: 72.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: killed after 73.1 s, 1 contributors
+INFO Ral'kala Creature-0-1-0-0-258928-00000008E8: credit and loot for Preyana
+INFO Haunted Brazier 99840004: ready
+-- server-build5.log
+INFO Haunted Brazier 99840005: ready
+INFO Haunted Brazier 99840004: ready
+INFO Coiled Isle: Preyana accepted the curse
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840004: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840004: summoned Creature-0-1-0-0-258928-00000000D1
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 3.0 s, cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Earth Tomb of Islawarr destroyed
+INFO Earth Tomb of Islamage destroyed
+INFO Earth Tomb of Islaheal destroyed
+INFO Earth Tomb of Islatank destroyed
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 50/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 27.7 s, Islaheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 27.7 s, Islatank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 27.7 s, Islamage enters the lava
+INFO Haunted Brazier 99840005: Preyana offered 50 relics, 100/100 from 1 players
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 37.0 s, cast 1287731 on Islaheal, result 0
+INFO Haunted Brazier 99840005: summoned Creature-0-1-0-0-258928-00000000E1
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 3.0 s, cast 1287731 on Islbtank, result 0
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 49.3 s, Islaheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 49.3 s, Islatank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 49.3 s, Islamage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: 50.0 s, cast 1287731 on Islatank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000D1: killed after 54.7 s, 1 contributors
+INFO Earth Tomb of Preyana destroyed
+INFO Earth Tomb of Islbtank destroyed
+INFO Earth Tomb of Islbheal destroyed
+INFO Earth Tomb of Islbmage destroyed
+INFO Earth Tomb of Islbwarr destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 27.6 s, Islbtank enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 27.6 s, Islbheal enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 27.6 s, Islbmage enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 28.7 s, Preyana enters the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 37.0 s, cast 1287731 on Islbtank, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 41.0 s, cast 1287866 on Ral'kala, result 0
+INFO Haunted Brazier 99840004: ready
+INFO Earth Tomb of Islbhunt destroyed
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 48.8 s, Preyana leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbtank leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbheal leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 49.3 s, Islbmage leaves the lava
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: 50.0 s, cast 1287731 on Islbheal, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: killed after 55.2 s, 1 contributors
+INFO Ral'kala Creature-0-1-0-0-258928-00000000E1: credit and loot for Preyana
+INFO Haunted Brazier 99840005: ready
+INFO Haunted Brazier 99840006: ready
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 50/100 from 1 players
+INFO Haunted Brazier 99840006: Preyana offered 50 relics, 100/100 from 1 players
+INFO Haunted Brazier 99840006: summoned Creature-0-1-0-0-258928-0000000119
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: engaged by Preyana, health 1414821
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: 3.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: 11.0 s, cast 1287737 on Ral'kala, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: 25.5 s, cast 1287796
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: 27.6 s, Preyana enters the lava
+INFO Coiled Isle: torment 1286731 on Preyana
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: 37.0 s, cast 1287731 on Preyana, result 0
+INFO Ral'kala Creature-0-1-0-0-258928-0000000119: gone (reason 0) at 100.0% health
+INFO Haunted Brazier 99840006: ready
