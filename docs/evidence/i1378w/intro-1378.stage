@@ -1,0 +1,19 @@
+# The Midnight introduction from its first step: one bot per faction in its capital, and a mage per faction in Silvermoon
+# City, whose way to its capital is its own teleport spell.
+defaults
+  level 90
+  goal questing
+  gear provision dps mplus 10
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 0
+
+bot Midalpal human male paladin retribution
+  at 0 -8835 490 109.6
+
+bot Midhowar orc male warrior arms
+  at 1 1570 -4400 16
+
+bot Midalmag human female mage frost
+  at 0 8554.8 -4921.2 44.73
+
+bot Midhomag troll female mage fire
+  at 0 8554.8 -4921.2 44.73

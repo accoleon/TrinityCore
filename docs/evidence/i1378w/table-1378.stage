@@ -1,0 +1,27 @@
+# The way to the Hunt Table with the Prey unlock quests rewarded: Horde bots at the inn of Durotar and in Orgrimmar, an
+# Alliance bot at the inn in Stormwind. 86852 ends the introduction: it opens the portals to Silvermoon City of both capitals.
+defaults
+  level 90
+  goal prey
+  gear provision dps mplus 10
+  quests rewarded 86852 90806 92926 92945 93043 93086 86510 86549 86898 91084
+
+bot Tabduror orc male warrior arms
+  at 1 -618.5 -4251.67 38.72
+  .bots cast Tabduror 1271453
+
+bot Tabdurta tauren male hunter beast_mastery
+  at 1 -618.5 -4251.67 38.72
+  .bots cast Tabdurta 1271453
+
+bot Taborgtr troll female mage frost
+  at 1 1570 -4400 16
+  .bots cast Taborgtr 1271453
+
+bot Taborgor orc male hunter beast_mastery
+  at 1 1570 -4400 16
+  .bots cast Taborgor 1271453
+
+bot Tabstorm human male paladin retribution
+  at 0 -8867 673 97.9
+  .bots cast Tabstorm 1271453

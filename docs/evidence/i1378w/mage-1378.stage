@@ -1,0 +1,13 @@
+# A mage that turns a quest in at Astalor in Silvermoon City and is on its way to the introduction's first step in
+# Stormwind right after it.
+defaults
+  level 90
+  goal questing
+  gear provision dps mplus 10
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 19
+  quest 96503 complete
+  at 0 8628 -4921 18.71
+
+bot Magturna human female mage frost
+bot Magturnb gnome male mage arcane
+bot Magturnc troll female mage fire

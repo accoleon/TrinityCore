@@ -1,0 +1,19 @@
+# The introduction on the RestedXP guide, whose hand-in point is one of the giver's other cities, from the giver's side.
+defaults
+  level 90
+  goal questing
+  gear provision dps mplus 10
+
+bot Rxpalwar human male warrior arms
+  at 0 -8625 797.5 97
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (A)" step 1
+
+bot Rxphohun orc male hunter beast_mastery
+  at 1 1590 -4435.7 17
+  route "RestedXP Midnight\caa) Midnight Intro Route 3 (H)" step 1
+
+# A visitor of Harandar, whose own start is not there: its next stop is Silvermoon City.
+bot Rxpvisit human female warrior fury
+  at 2694 1268.1 943 1332.7
+  quests rewarded 91281 88719 86852
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 98

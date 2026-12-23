@@ -1,0 +1,20 @@
+# Domus Penumbra (86510) from its giver, one bot per faction and per guide: the introduction and the Voidstorm quests
+# before it are rewarded.
+defaults
+  level 90
+  goal questing
+  gear provision dps mplus 10
+  quests rewarded 91281 88719 86852 86509
+  at 2771 716 -428 -193.1
+
+bot Domalpal human male paladin retribution
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 98
+
+bot Domhowar orc male warrior arms
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 98
+
+bot Domalmag human female mage frost
+  route "RestedXP Midnight\a) BVoidstorm Part 2 (A)" step 1
+
+bot Domhohun orc male hunter beast_mastery
+  route "RestedXP Midnight\a) BVoidstorm Part 2 (H)" step 1
