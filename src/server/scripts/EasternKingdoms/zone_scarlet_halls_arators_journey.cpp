@@ -232,6 +232,7 @@ struct npc_champion_aelyse : public ScriptedAI
         _players.clear();
         _scheduler.CancelAll();
         me->RestoreFaction();
+        me->SetUninteractible(false);
         me->SetReactState(REACT_AGGRESSIVE);
     }
 
@@ -292,6 +293,7 @@ private:
         me->SetReactState(REACT_PASSIVE);
         me->CombatStop(true);
         me->SetFaction(FACTION_FRIENDLY);
+        me->SetUninteractible(true);
         me->GetMotionMaster()->Clear();
         me->SetStandState(UNIT_STAND_STATE_KNEEL);
 
