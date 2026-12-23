@@ -6060,13 +6060,21 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
 }
 
-BotRouterResult BotQuestMgr::GoalRoute(Player* bot, WorldLocation const& dest) const
+float BotQuestMgr::GoalDirectSeconds(Player const* bot, Position const& from, Position const& to)
 {
     constexpr float DIRECT_FLY_YD_PER_S = 20.0f;
     constexpr float DIRECT_WALK_YD_PER_S = 10.0f;
+    return from.GetExactDist2d(to) / (BotTravelMgr::CanFlyByTravel(bot) ? DIRECT_FLY_YD_PER_S : DIRECT_WALK_YD_PER_S);
+}
 
+BotRouterResult BotQuestMgr::GoalRoute(Player* bot, WorldLocation const& dest) const
+{
     BotRouterResult r = sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
-    if ((r.Found && !r.Hops.empty()) || bot->GetMapId() != dest.GetMapId() || bot->GetMap()->Instanceable())
+    if (bot->GetMapId() != dest.GetMapId() || bot->GetMap()->Instanceable())
+        return r;
+
+    float const directS = GoalDirectSeconds(bot, bot->GetPosition(), dest);
+    if (r.Found && !r.Hops.empty() && (!BotTravelMgr::CanFlyByTravel(bot) || r.TotalS <= directS))
         return r;
 
     BotRouterHop hop;
@@ -6080,7 +6088,7 @@ BotRouterResult BotQuestMgr::GoalRoute(Player* bot, WorldLocation const& dest) c
     hop.Dst.X = dest.GetPositionX();
     hop.Dst.Y = dest.GetPositionY();
     hop.Dst.Z = dest.GetPositionZ();
-    hop.CostS = bot->GetExactDist2d(dest) / (BotTravelMgr::CanFlyByTravel(bot) ? DIRECT_FLY_YD_PER_S : DIRECT_WALK_YD_PER_S);
+    hop.CostS = directS;
     r.Found = true;
     r.TotalS = hop.CostS;
     r.Hops.assign(1, hop);

@@ -258,7 +258,10 @@ public:
     CrossMapTravel GoalTravel(Player* bot, WorldLocation const& dest, float arrivalYd, std::string& failure);
     /// The plan of that way, for a choice between destinations. Where the travel data knows no way between two places of one open
     /// world map (Silvermoon City, Eversong Woods and Zul'Aman have no borders in it), it is one straight hop, flown or walked.
+    /// So it is for a bot that flies there sooner than by the known way, which can lead through a portal of another zone.
     BotRouterResult GoalRoute(Player* bot, WorldLocation const& dest) const;
+    /// The seconds of a straight hop between two places of one map.
+    static float GoalDirectSeconds(Player const* bot, Position const& from, Position const& to);
     /// Drops the goal's trip.
     void StopGoalTravel(Player* bot, char const* why);
     /// Walks to a point near the bot, never flies. True once within \a arrivalYd of it, on its floor.

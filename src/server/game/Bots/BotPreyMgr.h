@@ -50,8 +50,8 @@ class Unit;
 ///   turn_in    complete the quest from the quest log
 ///
 /// The hunt is played around its crystal point, or around the area of an active world quest of the zone when that quest is worth
-/// the way (ChooseWorldQuest): the bot then uses the hunt's objects and kills the quest's creatures, whichever gives more progress
-/// for its time, and stays there for the rest of the hunt.
+/// the way (ChooseWorldQuest): the bot then kills the quest's creatures, uses the hunt's objects beside its way, and stays there for
+/// the rest of the hunt.
 ///
 /// The fights, the rest between them, the loot, the death recovery and the travel are the bot's own layers
 /// (BotQuestMgr::UpdateGoalLayers, GoalTravel). Every phase has a time limit that writes `Prey.phase.timeout` with what the
@@ -185,8 +185,8 @@ private:
     /// Turns the chosen world quest in, or gives it up.
     void UpdateWorldQuest(Player* bot, State& state, uint32 now);
     void EndWorldQuest(Player* bot, State& state, char const* result, uint32 now);
-    /// The nearest creature of the chosen world quest when killing it gives more for the time than \a object does.
-    Creature* SelectWorldQuestCreature(Player* bot, State const& state, Prey::HuntStatus const& status, Prey::HuntObject const* object) const;
+    /// The nearest creature of the chosen world quest, none when \a object is used first.
+    Creature* SelectWorldQuestCreature(Player* bot, State const& state, Prey::HuntObject const* object) const;
     static WorldLocation const& GroundPoint(State const& state, Prey::HuntTarget const& target);
 
     /// Walks to \a object and uses it. False while it is on the way or the use is not due.

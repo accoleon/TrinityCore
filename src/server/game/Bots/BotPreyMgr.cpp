@@ -80,13 +80,11 @@ namespace
     constexpr uint32 WORLD_QUEST_ENTER_MS = 15 * IN_MILLISECONDS;   // at the centre of its area, the quest has started by then
     constexpr uint32 WORLD_QUEST_MIN_LIMIT_MS = 4 * MINUTE * IN_MILLISECONDS;
     constexpr float WORLD_QUEST_REACH_YD = 120.0f;      // the quest's creatures are looked for this far from the bot
+    constexpr float WORLD_QUEST_OBJECT_YD = 40.0f;      // a hunt's object this near is used before the next creature
     constexpr float WORLD_QUEST_KILL_S = 7.0f;          // one of them, the way to it included
     constexpr float WORLD_QUEST_LOST_SHARE = 0.25f;     // of the quest's time is lost for the hunt's objects
     constexpr float PACE_PROGRESS = 100.0f;             // a usual hunt fills its crystal ...
     constexpr float PACE_S = 200.0f;                    // ... in this time
-    constexpr float RUN_YD_PER_S = 7.0f;
-    constexpr float FLY_YD_PER_S = 20.0f;
-    constexpr float OBJECT_USE_S = 3.0f;
 
     constexpr std::array<char const*, 9> OBJECT_NAMES =
     {
@@ -186,18 +184,6 @@ namespace
                 if (objective.Type == QUEST_OBJECTIVE_MONSTER && !bot->IsQuestObjectiveComplete(questId, objective.ID))
                     entries.push_back(uint32(objective.ObjectID));
         return entries;
-    }
-
-    // The progress an object gives, an ambush's trail and wounded prey first: they expire
-    float ObjectProgress(HuntObject const& object, HuntValues const& values)
-    {
-        switch (object.Type)
-        {
-            case ObjectType::Trap:              return float(values.Progress[size_t(Activity::TrapDisarmed)]);
-            case ObjectType::CoalescingAnguish: return float(values.Progress[size_t(Activity::CoalescingAnguish)]);
-            case ObjectType::Remnant:           return float(values.Progress[size_t(Activity::RemnantOfAnguish)]);
-            default:                            return std::numeric_limits<float>::max();
-        }
     }
 
     // A form that cannot use objects is left on the second try, as the client's cancelled cast makes a player do.
@@ -339,7 +325,7 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         if (state.Current == Phase::Hunting)
         {
             object = SelectObject(bot, state, objects);
-            questCreature = SelectWorldQuestCreature(bot, state, *status, object);
+            questCreature = SelectWorldQuestCreature(bot, state, object);
             if (questCreature)
             {
                 object = nullptr;
@@ -730,7 +716,6 @@ void BotPreyMgr::ChooseWorldQuest(Player* bot, State& state, HuntStatus const& s
     // what the hunt's objects give the bot: its own hunts of this session, and a usual one
     float const pace = (PACE_PROGRESS + state.PaceProgress) / (PACE_S + state.PaceMs / float(IN_MILLISECONDS));
     float const savedS = gives / pace;
-    float const speed = BotTravelMgr::CanFlyByTravel(bot) ? FLY_YD_PER_S : RUN_YD_PER_S;
     float bestS = 0.0f;
     WorldQuestMgr::QuestArea const* best = nullptr;
     for (WorldQuestMgr::QuestArea const& area : sWorldQuestMgr->GetAreas())
@@ -751,7 +736,7 @@ void BotPreyMgr::ChooseWorldQuest(Player* bot, State& state, HuntStatus const& s
             continue;
 
         float const questS = kills * WORLD_QUEST_KILL_S;
-        float const detourS = std::max(0.0f, float(toArea.TotalS - toCrystal.TotalS) + area.Center.GetExactDist2d(status.Target->Crystal) / speed);
+        float const detourS = std::max(0.0f, float(toArea.TotalS - toCrystal.TotalS) + BotQuestMgr::GoalDirectSeconds(bot, area.Center, status.Target->Crystal));
         float const costS = detourS + questS * WORLD_QUEST_LOST_SHARE;
         // the objects used meanwhile must not fill the crystal before the quest is done
         bool const inTime = left > pace * questS * (1.0f - WORLD_QUEST_LOST_SHARE);
@@ -825,21 +810,15 @@ void BotPreyMgr::EndWorldQuest(Player* bot, State& state, char const* result, ui
     state.ProgressMs = now;
 }
 
-Creature* BotPreyMgr::SelectWorldQuestCreature(Player* bot, State const& state, HuntStatus const& status, HuntObject const* object) const
+Creature* BotPreyMgr::SelectWorldQuestCreature(Player* bot, State const& state, HuntObject const* object) const
 {
     Quest const* quest = state.WorldQuest && bot->GetQuestStatus(state.WorldQuest) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(state.WorldQuest) : nullptr;
     if (!quest)
         return nullptr;
 
-    HuntValues const& values = sPreyHuntMgr->GetValues(*status.Target);
-    if (object)
-    {
-        // the quest gives all of its progress with its last kill: the fewer are left, the more each is worth
-        float const gives = std::min<float>(values.Progress[size_t(Activity::WorldQuest)], status.MaxProgress - status.Progress);
-        float const questRate = gives / (KillsLeft(bot, quest) * WORLD_QUEST_KILL_S);
-        if (ObjectProgress(*object, values) / (bot->GetExactDist(object->Pos) / RUN_YD_PER_S + OBJECT_USE_S) >= questRate)
-            return nullptr;
-    }
+    // those of an ambush expire
+    if (object && (object->Type == ObjectType::WoundedPrey || object->Type == ObjectType::AmbushTrail || bot->GetExactDist(object->Pos) <= WORLD_QUEST_OBJECT_YD))
+        return nullptr;
 
     Creature* nearest = nullptr;
     for (uint32 entry : OpenQuestCreatures(bot, state.WorldQuest))
