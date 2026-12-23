@@ -5043,13 +5043,24 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "used").Str("kind", "spawnless_monster")
         .UInt("gameobject", go->GetEntry()).Str("name", go->GetName()).Real("dist", go->GetDistance(*bot)).Emit();
     // A chest found by its spell is looted as well as used: its on-use credit is given again on every use until the
-    // bot holds the chest's own loot.
+    // bot holds the chest's own loot. A use spell that stores that item itself leaves nothing in the loot view: a
+    // quest item objective rising is then what was taken.
     bool looted = false;
+    uint32 storedItem = 0;
     if (spellCredit && go->GetGoType() == GAMEOBJECT_TYPE_CHEST)
     {
+        std::vector<std::pair<QuestObjective const*, int32>> itemCounts;
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_ITEM)
+                    itemCounts.emplace_back(&objective, bot->GetQuestObjectiveData(objective));
         std::string why;
         looted = sBotLootMgr->LootGameObject(bot, go, &why);
         if (!looted)
+            for (auto const& [objective, count] : itemCounts)
+                if (bot->GetQuestObjectiveData(*objective) > count)
+                    storedItem = uint32(objective->ObjectID);
+        if (!looted && !storedItem)
             BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
                 .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("why", why).Emit();
     }
@@ -5060,10 +5071,10 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     }
     auto const reportLoot = [&]
     {
-        if (looted)
+        if (looted || storedItem)
             BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "gameobject")
                 .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("name", go->GetName())
-                .UInt("quest", step.QuestId).Str("via", "loot_view").Emit();
+                .UInt("quest", step.QuestId).UInt("item", storedItem).Str("via", looted ? "loot_view" : "use_spell").Emit();
     };
     // The use opened the object's gossip; the option the guide names is the interaction (Zygor's
     // `click Deactivated Waygate` + `Select _"<Gently tap the center of the waypoint.>"_ |gossip 122852`).
