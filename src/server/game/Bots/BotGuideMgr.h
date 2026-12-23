@@ -467,6 +467,25 @@ struct BotGuideRoute
 
         return 0;
     }
+
+    /// The level the guide opens at: the lowest content level of its first three accept rows that carry one (0 = none).
+    /// A guide whose later rows are open to the bot while these are not starts with accepts the bot is refused.
+    uint16 OpeningMinLevel() const
+    {
+        uint16 lowest = 0;
+        uint32 accepts = 0;
+        for (BotGuideStep const& step : Steps)
+        {
+            if (step.Action != BotGuideAction::Accept || !step.ContentMinLevel)
+                continue;
+            lowest = lowest ? std::min(lowest, step.ContentMinLevel) : step.ContentMinLevel;
+            if (++accepts == 3)
+                break;
+        }
+        return lowest;
+    }
+
+    bool OpeningFitsLevel(uint16 level) const { return level >= OpeningMinLevel(); }
 };
 
 /// Mirrors the `bot_guide_map.kind` ENUM. `Zone` is a levelling guide;
@@ -887,6 +906,8 @@ private:
         /// a prerequisite the bot lacks and the guide does not contain.
         uint32 PrerequisiteCount = 0;
         std::set<std::string> PrerequisiteKeys;
+        /// Guides counted in ContentAboveCount because their opening accepts are above the bot (each key once per pass).
+        std::set<std::string> OpeningAboveKeys;
         /// Candidates refused because they are `side` guides and the bot is
         /// still levelling, and the first of them.
         BotGuideCandidate const* FirstSide = nullptr;
@@ -917,7 +938,7 @@ private:
 
     /// True (and counted/logged once in \a refusals) when \a route's
     /// opening is prerequisite-blocked for \a bot (`OpeningPrerequisiteBlock`).
-    static bool PrerequisiteRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals);
+    static bool OpeningRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals);
 
     /// The selection for one candidate kind; \a quiet drops the
     /// "no guide" logs (an empty max-level kind is logged by `SelectRoute`).

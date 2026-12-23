@@ -1476,6 +1476,11 @@ private:
         uint32 OutmatchedEntry = 0;
         std::string OutmatchedName;
         float OutmatchedHpPct = 0.0f;
+        // The creatures of OutmatchedQuest the bot stopped hunting after OUTMATCHED_GIVEUP_COUNT lost fights, and the
+        // spawned creatures that credit the same objective (or progress bar) in their place.
+        uint32 OutmatchedQuest = 0;
+        std::set<uint32> OutmatchedAvoid;   // bot-state: owner State
+        std::vector<uint32> OutmatchedOthers;   // bot-state: owner State
 
         // Approach bookkeeping for the objective creature: the guid
         // last walked to, the distance seen on that attempt, and when the last
@@ -2861,6 +2866,13 @@ private:
     /// Drop from \a entries every creature above the bot by more than
     /// `Bot.Questing.MaxTargetLevelDelta`, as long as one within it remains.
     static void DropKillTargetsAboveBot(Player* bot, std::vector<uint32>& entries);
+
+    /// Stop hunting state.OutmatchedEntry for \a questId when other spawned creatures credit the same objective; false
+    /// when none does, or the creature is already avoided.
+    static bool AvoidOutmatchedCreature(Player* bot, State& state, uint32 questId);
+
+    /// Replace the creatures avoided for \a questId in \a entries by the ones that credit the same objective.
+    static void DropOutmatchedTargets(State const& state, uint32 questId, std::vector<uint32>& entries);
 
     /// Refuse a step whose target is content above the bot
     /// *before* engaging it (`Bot.Questing.MaxTargetLevelDelta`), instead of

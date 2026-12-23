@@ -1754,9 +1754,9 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     // reached. The successor is left for later and the bot takes the best route
     // that *is* open to it on its own map instead of following the chain into
     // content above its level.
-    if (!next->ContentFitsLevel(bot->GetLevel()))
+    if (!next->ContentFitsLevel(bot->GetLevel()) || !next->OpeningFitsLevel(bot->GetLevel()))
     {
-        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_content_above_level").UInt("content_min", next->ContentMinLevel).UInt("level", bot->GetLevel()).Emit();
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_content_above_level").UInt("content_min", std::max(next->ContentMinLevel, next->OpeningMinLevel())).UInt("level", bot->GetLevel()).Emit();
 
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
             if (onMap->Key != currentKey)
@@ -2304,7 +2304,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             // the next candidate gets its turn.
             if (BotGuideRoute const* route = LoadRoute(candidate.Source, candidate.Key, faction))
             {
-                if (PrerequisiteRefused(bot, *route, refusals))
+                if (OpeningRefused(bot, *route, refusals))
                     continue;
 
                 BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "level_match")
@@ -2348,7 +2348,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             break;
 
         BotGuideRoute const* route = LoadRoute(fallback->Source, fallback->Key, faction);
-        if (!route || PrerequisiteRefused(bot, *route, refusals))
+        if (!route || OpeningRefused(bot, *route, refusals))
             continue;
 
         BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "off_map")
@@ -2438,7 +2438,7 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
             continue;
         }
 
-        if (PrerequisiteRefused(bot, *route, refusals))
+        if (OpeningRefused(bot, *route, refusals))
             continue;
 
         return route;
@@ -2593,8 +2593,18 @@ uint32 BotGuideMgr::OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& r
     return 0;
 }
 
-bool BotGuideMgr::PrerequisiteRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals)
+bool BotGuideMgr::OpeningRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals)
 {
+    if (!route.OpeningFitsLevel(bot->GetLevel()))
+    {
+        if (refusals.OpeningAboveKeys.insert(route.Key).second)
+        {
+            ++refusals.ContentAboveCount;
+            BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", route.Key).Str("reason", "opening_quests_above_level").UInt("content_min", route.OpeningMinLevel()).UInt("level", bot->GetLevel()).Emit();
+        }
+        return true;
+    }
+
     uint32 openingQuest = 0;
     uint32 const blocking = OpeningPrerequisiteBlock(bot, route, &openingQuest);
     if (!blocking)

@@ -3531,6 +3531,53 @@ void BotQuestMgr::DropKillTargetsAboveBot(Player* bot, std::vector<uint32>& entr
         entries = std::move(within);
 }
 
+bool BotQuestMgr::AvoidOutmatchedCreature(Player* bot, State& state, uint32 questId)
+{
+    uint32 const entry = state.OutmatchedEntry;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+    if (!quest || !info || (state.OutmatchedQuest == questId && state.OutmatchedAvoid.contains(entry)))
+        return false;
+
+    std::vector<uint32> others;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, questId, objective))
+            continue;
+        uint32 const credit = uint32(objective.ObjectID);
+        if (credit != entry && std::ranges::find(info->KillCredit, credit) == std::end(info->KillCredit))
+            continue;
+        others.push_back(credit);
+        others.insert(others.end(), GetKillCreditCreatures(credit).begin(), GetKillCreditCreatures(credit).end());
+        AddProgressBarKillTargets(bot, questId, &objective, others);
+    }
+
+    bool const sameQuest = state.OutmatchedQuest == questId;
+    std::erase_if(others, [&](uint32 other)
+    {
+        return other == entry || (sameQuest && state.OutmatchedAvoid.contains(other)) || !CreatureEntryIsSpawned(other);
+    });
+    if (others.empty())
+        return false;
+
+    if (!sameQuest)
+        state.OutmatchedAvoid.clear();
+    state.OutmatchedQuest = questId;
+    state.OutmatchedAvoid.insert(entry);
+    state.OutmatchedOthers = std::move(others);
+    return true;
+}
+
+void BotQuestMgr::DropOutmatchedTargets(State const& state, uint32 questId, std::vector<uint32>& entries)
+{
+    if (!questId || state.OutmatchedQuest != questId
+        || !std::erase_if(entries, [&state](uint32 entry) { return state.OutmatchedAvoid.contains(entry); }))
+        return;
+    for (uint32 other : state.OutmatchedOthers)
+        if (std::ranges::find(entries, other) == entries.end())
+            entries.push_back(other);
+}
+
 bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep const& step)
 {
     // Tunable at runtime like every other step budget (`.reload config`); a
@@ -8363,6 +8410,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             AddProgressBarKillTargets(bot, questId, GetGuideQuestObjective(barQuest, step.ObjectiveIndex), candidates);
     // A creature above the bot by more than the level delta is not hunted while one within it credits the same step.
     DropKillTargetsAboveBot(bot, candidates);
+    // A creature that beat the bot repeatedly is left for the others that credit the same objective.
+    DropOutmatchedTargets(state, questId, candidates);
 
     bool helloGated = false;
     std::vector<ObjectGuid> guardGuids;

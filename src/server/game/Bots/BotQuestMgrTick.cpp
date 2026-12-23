@@ -1447,6 +1447,18 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
         std::string const detail = Trinity::StringFormat("died {} time(s) to {} (entry {}), which kept {:.0f}% of its health; "
             "a solo fight against it is lost", state.OutmatchedDeaths, state.OutmatchedName, state.OutmatchedEntry,
             state.OutmatchedHpPct);
+        // Another creature credits the same objective: the bot hunts that one and keeps the quest.
+        if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE
+            && AvoidOutmatchedCreature(bot, state, questId))
+        {
+            StopCombat(bot, state);
+            GuideEv("quest", "target_avoided", bot, state).UInt("quest", questId).UInt("entry", state.OutmatchedEntry)
+                .UInt("others", state.OutmatchedOthers.size()).Str("detail", detail).Emit();
+            state.LayerHints = BotTargetHints();
+            state.OutmatchedDeaths = 0;
+            state.DeathCount = 0;
+            return true;
+        }
         if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
         {
             // A lost fight stays lost on a retry: the quest is left for this route pass and the

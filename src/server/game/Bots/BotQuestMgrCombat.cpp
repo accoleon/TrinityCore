@@ -1461,6 +1461,7 @@ void BotQuestMgr::StepKillObjectiveEntries(Player* bot, State& state, BotGuideSt
             && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
             for (uint32 entry : row.NpcEntries())
                 add(entry);
+    DropOutmatchedTargets(state, questId, entries);
 }
 
 void BotQuestMgr::StepGroupEntries(State const& state, std::vector<uint32>& npcs, std::vector<uint32>& kills) const
