@@ -1,0 +1,45 @@
+side | waves a key, median length | alive | spec: k/s, struck of alive in 3 s, no cast for over 2.5 s %, dead %, casts a minute
+log +24 | 12.0 11.5 369 s | 11.1 | Blood 690, 1.00, 2, 0, 134 | Holy 236, 0.88, 7, 0, 58 | Arms 957, 0.94, 6, 0, 65 | Elemental 1007, 0.92, 14, 0, 57 | Subtlety 1152, 0.91, 7, 0, 84
+log +21 | 7.0 49 355 s | 12.8 | Blood 534, 0.99, 2, 0, 117 | Holy 169, 0.86, 9, 0, 52 | Arms 830, 0.96, 8, 0, 64 | Elemental 924, 0.90, 23, 0, 54 | Subtlety 1330, 0.93, 9, 0, 85
+po +20 | 8.2 11 246 s | 11.6 | Blood 573, 0.98, 1, 0, 75 | Holy 206, 0.83, 28, 0, 52 | Arms 771, 0.92, 27, 0, 53 | Elemental 826, 0.94, 37, 0, 54 | Subtlety 968, 0.82, 17, 0, 56
+no +20 | 9.0 33.0 311 s | 11.1 | Blood 482, 0.98, 10, 0, 68 | Holy 178, 0.70, 38, 0, 50 | Arms 701, 0.83, 34, 0, 49 | Elemental 724, 0.84, 41, 0, 49 | Subtlety 921, 0.79, 22, 0, 53
+po +24 | 5.5 20.0 178 s | 10.0 | Blood 514, 0.98, 4, 0, 74 | Holy 187, 0.87, 24, 1, 56 | Arms 716, 0.90, 28, 2, 52 | Elemental 652, 0.86, 37, 4, 51 | Subtlety 793, 0.73, 19, 2, 55
+no +24 | 6.5 58.0 308 s | 10.7 | Blood 463, 0.98, 7, 1, 69 | Holy 168, 0.81, 31, 0, 54 | Arms 861, 0.93, 28, 1, 53 | Elemental 833, 0.93, 33, 2, 54 | Subtlety 911, 0.88, 10, 0, 60
+
+by seconds since eight were alive: seconds a key, alive, k/s (struck share, no cast %)
+0-5 log +24 | 49 9.1 | Blood 373 (0.97, 6) | Holy 53 (0.60, 31) | Arms 412 (0.68, 33) | Elemental 441 (0.70, 29) | Subtlety 371 (0.73, 31)
+0-5 log +21 | 31 9.2 | Blood 239 (0.96, 0) | Holy 17 (0.18, 26) | Arms 170 (0.70, 26) | Elemental 197 (0.48, 55) | Subtlety 196 (0.81, 42)
+0-5 po +20 | 36 9.1 | Blood 262 (0.94, 1) | Holy 74 (0.62, 37) | Arms 396 (0.71, 27) | Elemental 498 (0.86, 44) | Subtlety 621 (0.63, 37)
+0-5 no +20 | 41 9.2 | Blood 181 (0.95, 13) | Holy 82 (0.49, 49) | Arms 295 (0.67, 39) | Elemental 361 (0.63, 55) | Subtlety 349 (0.62, 41)
+0-5 po +24 | 25 8.8 | Blood 379 (0.97, 7) | Holy 125 (0.64, 27) | Arms 347 (0.75, 34) | Elemental 502 (0.80, 36) | Subtlety 306 (0.40, 50)
+0-5 no +24 | 28 8.5 | Blood 158 (0.96, 18) | Holy 36 (0.56, 36) | Arms 409 (0.82, 22) | Elemental 509 (0.77, 38) | Subtlety 566 (0.77, 25)
+5-10 log +24 | 31 10.9 | Blood 594 (0.99, 0) | Holy 254 (0.76, 6) | Arms 442 (0.84, 23) | Elemental 573 (0.77, 26) | Subtlety 1139 (0.82, 13)
+5-10 log +21 | 30 11.8 | Blood 505 (0.96, 0) | Holy 34 (0.53, 13) | Arms 631 (0.84, 0) | Elemental 502 (0.71, 40) | Subtlety 1713 (0.76, 17)
+5-10 po +20 | 24 10.4 | Blood 358 (0.94, 4) | Holy 185 (0.73, 41) | Arms 388 (0.83, 32) | Elemental 545 (0.89, 38) | Subtlety 359 (0.58, 45)
+5-10 no +20 | 31 10.8 | Blood 234 (0.95, 24) | Holy 94 (0.46, 49) | Arms 340 (0.69, 47) | Elemental 489 (0.64, 50) | Subtlety 441 (0.62, 42)
+5-10 po +24 | 23 9.4 | Blood 541 (0.95, 9) | Holy 156 (0.71, 33) | Arms 523 (0.80, 45) | Elemental 538 (0.77, 43) | Subtlety 335 (0.41, 37)
+5-10 no +24 | 22 9.9 | Blood 290 (0.96, 9) | Holy 60 (0.42, 53) | Arms 573 (0.88, 38) | Elemental 731 (0.89, 21) | Subtlety 798 (0.80, 19)
+10-20 log +24 | 57 12.1 | Blood 866 (1.00, 5) | Holy 334 (0.86, 0) | Arms 1158 (0.92, 0) | Elemental 1101 (0.92, 16) | Subtlety 1542 (0.89, 5)
+10-20 log +21 | 60 12.4 | Blood 687 (1.00, 5) | Holy 239 (0.92, 8) | Arms 989 (0.98, 0) | Elemental 1019 (0.88, 20) | Subtlety 2046 (0.93, 2)
+10-20 po +20 | 38 12.8 | Blood 747 (0.97, 5) | Holy 257 (0.71, 39) | Arms 609 (0.87, 35) | Elemental 787 (0.94, 31) | Subtlety 766 (0.71, 30)
+10-20 no +20 | 60 11.7 | Blood 483 (0.96, 13) | Holy 178 (0.59, 42) | Arms 587 (0.75, 42) | Elemental 675 (0.78, 45) | Subtlety 850 (0.63, 36)
+10-20 po +24 | 37 9.5 | Blood 631 (0.98, 1) | Holy 256 (0.83, 18) | Arms 771 (0.82, 28) | Elemental 540 (0.79, 36) | Subtlety 742 (0.64, 20)
+10-20 no +24 | 42 11.5 | Blood 511 (0.98, 16) | Holy 174 (0.73, 25) | Arms 833 (0.90, 33) | Elemental 895 (0.90, 29) | Subtlety 1099 (0.71, 19)
+20-30 log +24 | 50 12.0 | Blood 828 (1.00, 0) | Holy 359 (0.99, 6) | Arms 1101 (0.98, 0) | Elemental 1311 (0.94, 10) | Subtlety 1493 (0.92, 0)
+20-30 log +21 | 58 11.9 | Blood 521 (0.99, 0) | Holy 153 (0.95, 2) | Arms 924 (1.00, 0) | Elemental 921 (0.98, 19) | Subtlety 1788 (0.97, 0)
+20-30 po +20 | 38 12.3 | Blood 737 (1.00, 0) | Holy 295 (0.86, 20) | Arms 928 (0.99, 19) | Elemental 1016 (0.94, 35) | Subtlety 1148 (0.89, 7)
+20-30 no +20 | 50 11.5 | Blood 727 (0.99, 5) | Holy 266 (0.76, 35) | Arms 873 (0.82, 31) | Elemental 944 (0.89, 34) | Subtlety 1254 (0.84, 17)
+20-30 po +24 | 21 9.9 | Blood 655 (0.99, 5) | Holy 322 (0.97, 11) | Arms 740 (0.95, 23) | Elemental 715 (0.87, 44) | Subtlety 1313 (0.84, 15)
+20-30 no +24 | 40 11.7 | Blood 547 (0.99, 5) | Holy 244 (0.88, 34) | Arms 1044 (0.96, 33) | Elemental 1080 (0.96, 34) | Subtlety 1199 (0.86, 9)
+30-45 log +24 | 75 11.2 | Blood 896 (1.00, 0) | Holy 311 (0.92, 0) | Arms 1110 (1.00, 0) | Elemental 1323 (1.00, 11) | Subtlety 1451 (0.98, 1)
+30-45 log +21 | 75 11.5 | Blood 406 (0.99, 3) | Holy 134 (0.96, 11) | Arms 839 (0.99, 9) | Elemental 962 (0.99, 17) | Subtlety 835 (0.99, 5)
+30-45 po +20 | 51 12.6 | Blood 662 (1.00, 0) | Holy 236 (0.92, 17) | Arms 1013 (0.98, 25) | Elemental 1015 (0.96, 31) | Subtlety 1485 (0.92, 3)
+30-45 no +20 | 60 11.1 | Blood 660 (0.99, 3) | Holy 214 (0.89, 26) | Arms 861 (0.93, 32) | Elemental 961 (0.94, 35) | Subtlety 1334 (0.93, 7)
+30-45 po +24 | 22 10.5 | Blood 571 (1.00, 3) | Holy 246 (0.99, 15) | Arms 805 (0.99, 20) | Elemental 903 (0.97, 37) | Subtlety 1638 (0.94, 3)
+30-45 no +24 | 58 11.2 | Blood 503 (0.98, 8) | Holy 201 (0.85, 25) | Arms 1071 (0.93, 27) | Elemental 978 (0.95, 37) | Subtlety 1051 (0.92, 6)
+45-200 log +24 | 107 11.2 | Blood 559 (1.00, 0) | Holy 152 (0.96, 6) | Arms 1075 (1.00, 0) | Elemental 977 (1.00, 8) | Subtlety 937 (0.98, 4)
+45-200 log +21 | 101 16.0 | Blood 644 (1.00, 1) | Holy 251 (0.93, 7) | Arms 937 (0.99, 12) | Elemental 1190 (0.94, 15) | Subtlety 1242 (0.94, 9)
+45-200 po +20 | 60 11.4 | Blood 554 (1.00, 0) | Holy 181 (0.96, 26) | Arms 947 (0.98, 27) | Elemental 879 (0.97, 41) | Subtlety 995 (0.95, 6)
+45-200 no +20 | 70 11.4 | Blood 442 (1.00, 8) | Holy 176 (0.80, 34) | Arms 939 (0.98, 22) | Elemental 723 (0.94, 37) | Subtlety 939 (0.94, 6)
+45-200 po +24 | 50 11.0 | Blood 398 (0.99, 2) | Holy 101 (0.95, 33) | Arms 898 (0.98, 24) | Elemental 726 (0.91, 33) | Subtlety 701 (0.92, 1)
+45-200 no +24 | 118 10.4 | Blood 505 (0.98, 0) | Holy 175 (0.93, 29) | Arms 870 (0.96, 25) | Elemental 753 (0.96, 34) | Subtlety 782 (0.96, 5)

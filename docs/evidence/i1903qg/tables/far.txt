@@ -1,0 +1,114 @@
+Holy
+   log +24 | <15: 312 s 85% 273 k/s | 15-40: 44 s 12% 43 k/s | >40: 13 s 4% 0 k/s | ?: 0 s 0% 0 k/s
+   log +21 | <15: 302 s 85% 195 k/s | 15-40: 36 s 10% 30 k/s | >40: 17 s 5% 5 k/s | ?: 0 s 0% 0 k/s
+   po +20 | <15: 179 s 74% 261 k/s | 15-40: 48 s 20% 76 k/s | >40: 17 s 7% 22 k/s | ?: 0 s 0% 0 k/s
+   no +20 | <15: 216 s 70% 240 k/s | 15-40: 46 s 15% 61 k/s | >40: 48 s 16% 7 k/s | ?: 0 s 0% 0 k/s
+   po +24 | <15: 146 s 83% 215 k/s | 15-40: 23 s 13% 79 k/s | >40: 7 s 4% 14 k/s | ?: 0 s 0% 0 k/s
+   no +24 | <15: 247 s 81% 193 k/s | 15-40: 50 s 16% 74 k/s | >40: 10 s 3% 19 k/s | ?: 0 s 0% 0 k/s
+Arms
+   log +24 | <15: 339 s 92% 1023 k/s | 15-40: 25 s 7% 187 k/s | >40: 5 s 1% 354 k/s | ?: 0 s 0% 0 k/s
+   log +21 | <15: 323 s 91% 888 k/s | 15-40: 26 s 7% 296 k/s | >40: 6 s 2% 55 k/s | ?: 0 s 0% 0 k/s
+   po +20 | <15: 187 s 77% 914 k/s | 15-40: 45 s 19% 381 k/s | >40: 11 s 4% 33 k/s | ?: 0 s 0% 0 k/s
+   no +20 | <15: 216 s 70% 930 k/s | 15-40: 52 s 17% 306 k/s | >40: 40 s 13% 30 k/s | ?: 2 s 1% 0 k/s
+   po +24 | <15: 132 s 75% 868 k/s | 15-40: 29 s 17% 349 k/s | >40: 14 s 8% 66 k/s | ?: 0 s 0% 0 k/s
+   no +24 | <15: 244 s 79% 1002 k/s | 15-40: 54 s 18% 355 k/s | >40: 9 s 3% 80 k/s | ?: 0 s 0% 0 k/s
+Elemental
+   log +24 | <15: 305 s 83% 1076 k/s | 15-40: 58 s 16% 707 k/s | >40: 6 s 2% 388 k/s | ?: 0 s 0% 0 k/s
+   log +21 | <15: 257 s 72% 1057 k/s | 15-40: 94 s 26% 599 k/s | >40: 0 s 0% 0 k/s | ?: 4 s 1% 0 k/s
+   po +20 | <15: 116 s 48% 967 k/s | 15-40: 109 s 45% 753 k/s | >40: 19 s 8% 448 k/s | ?: 0 s 0% 0 k/s
+   no +20 | <15: 123 s 40% 863 k/s | 15-40: 121 s 39% 879 k/s | >40: 61 s 20% 208 k/s | ?: 6 s 2% 0 k/s
+   po +24 | <15: 56 s 32% 568 k/s | 15-40: 104 s 59% 767 k/s | >40: 16 s 9% 165 k/s | ?: 0 s 0% 0 k/s
+   no +24 | <15: 107 s 35% 805 k/s | 15-40: 182 s 59% 900 k/s | >40: 18 s 6% 344 k/s | ?: 0 s 0% 0 k/s
+Subtlety
+   log +24 | <15: 315 s 85% 1334 k/s | 15-40: 40 s 11% 97 k/s | >40: 14 s 4% 67 k/s | ?: 0 s 0% 0 k/s
+   log +21 | <15: 323 s 91% 1452 k/s | 15-40: 26 s 7% 107 k/s | >40: 6 s 2% 49 k/s | ?: 0 s 0% 0 k/s
+   po +20 | <15: 180 s 74% 1209 k/s | 15-40: 40 s 16% 483 k/s | >40: 20 s 8% 13 k/s | ?: 4 s 2% 0 k/s
+   no +20 | <15: 218 s 70% 1236 k/s | 15-40: 41 s 13% 381 k/s | >40: 48 s 16% 43 k/s | ?: 4 s 1% 0 k/s
+   po +24 | <15: 118 s 68% 1074 k/s | 15-40: 22 s 13% 431 k/s | >40: 34 s 20% 14 k/s | ?: 0 s 0% 0 k/s
+   no +24 | <15: 246 s 80% 1034 k/s | 15-40: 45 s 15% 517 k/s | >40: 16 s 5% 85 k/s | ?: 0 s 0% 0 k/s
+
+stretches of 8 s or more over 40 yd:
+22980036 Holy 28 35 8
+26968381 Subtlety 28 35 8
+noaa Arms 650 676 27
+noaa Arms 889 914 22
+noaa Elemental 27 39 13
+noaa Elemental 238 246 9
+noaa Elemental 650 663 14
+noaa Elemental 889 914 21
+noaa Elemental 942 953 12
+noaa Holy 27 38 12
+noaa Holy 650 676 27
+noaa Holy 889 896 8
+noaa Holy 942 949 8
+noaa Subtlety 28 35 8
+noaa Subtlety 650 676 27
+noaa Subtlety 712 733 22
+noaa Subtlety 944 952 9
+noab Arms 735 775 37
+noab Arms 863 878 14
+noab Elemental 735 767 33
+noab Elemental 863 877 13
+noab Elemental 919 940 15
+noab Elemental 958 965 8
+noab Holy 740 774 35
+noab Holy 863 877 10
+noab Holy 919 936 14
+noab Subtlety 159 172 14
+noab Subtlety 737 744 8
+noab Subtlety 756 772 17
+noab Subtlety 863 877 10
+noab Subtlety 920 928 9
+noac Arms 704 726 22
+noac Elemental 704 742 34
+noac Elemental 862 872 11
+noac Holy 28 40 13
+noac Holy 704 719 15
+noac Subtlety 704 721 17
+noac Subtlety 862 878 17
+noad Arms 266 286 16
+noad Elemental 28 38 11
+noad Elemental 108 120 13
+noad Holy 266 280 15
+noad Subtlety 266 280 13
+noba Arms 1242 1251 10
+noba Elemental 962 981 20
+noba Elemental 1241 1251 11
+noba Holy 1242 1251 10
+noba Subtlety 809 824 16
+noba Subtlety 1242 1251 10
+nobb Elemental 26 42 17
+nobb Holy 26 39 10
+nobb Subtlety 36 43 8
+nobc Arms 406 421 10
+nobc Holy 1535 1542 8
+nobc Subtlety 406 424 13
+poaa Arms 28 38 11
+poaa Arms 165 173 9
+poaa Elemental 165 175 11
+poaa Holy 28 38 11
+poaa Subtlety 696 716 21
+poab Elemental 945 959 15
+poab Holy 27 39 12
+poab Subtlety 27 38 12
+poac Elemental 33 48 16
+poac Subtlety 572 583 12
+poad Arms 246 263 16
+poad Elemental 32 51 10
+poad Elemental 250 268 14
+poad Holy 1252 1270 19
+poad Subtlety 30 39 10
+poba Arms 32 46 15
+poba Elemental 32 41 10
+poba Holy 32 46 15
+poba Subtlety 32 45 14
+poba Subtlety 180 201 22
+pobb Elemental 29 37 9
+pobb Elemental 833 847 15
+pobb Subtlety 28 43 15
+pobb Subtlety 176 184 9
+pobb Subtlety 824 835 12
+pobc Arms 43 54 12
+pobc Elemental 641 648 8
+pobd Subtlety 214 247 34
+pobd Subtlety 526 546 12

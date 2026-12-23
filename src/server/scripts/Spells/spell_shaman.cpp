@@ -28,6 +28,7 @@
 #include "BotEventLog.h"
 #include "CellImpl.h"
 #include "Containers.h"
+#include "ElementalBlastRules.h"
 #include "GameTime.h"
 #include "GridNotifiersImpl.h"
 #include "Group.h"
@@ -1731,6 +1732,7 @@ struct ShamanFusionOfElementsBlast
 
 // 117014 - Elemental Blast
 // 120588 - Elemental Blast Overload
+// 465717 - Elemental Blast (Ancestor)
 class spell_sha_elemental_blast : public SpellScript
 {
     static constexpr std::array<uint32, 3> BuffSpells = { SPELL_SHAMAN_ELEMENTAL_BLAST_CRIT, SPELL_SHAMAN_ELEMENTAL_BLAST_HASTE, SPELL_SHAMAN_ELEMENTAL_BLAST_MASTERY };
@@ -1749,22 +1751,16 @@ class spell_sha_elemental_blast : public SpellScript
 
     void TriggerBuff() const
     {
-        Unit* caster = GetCaster();
-        std::array<double, BuffSpells.size()> weights;
-        double total = 0.0;
-        for (std::size_t i = 0; i < BuffSpells.size(); ++i)
-            total += weights[i] = !caster->HasAura(BuffSpells[i]) ? 1.0 : 0.0;
+        TempSummon const* summon = GetCaster()->ToTempSummon();
+        Unit* shaman = ElementalBlastRules::BuffTaker(GetCaster(), summon != nullptr, summon ? summon->GetSummonerUnit() : nullptr);
+        if (!shaman)
+            return;
 
-        uint32 spellId = [&]
-        {
-            if (total > 0.0)
-                return *Trinity::Containers::SelectRandomWeightedContainerElement(BuffSpells, weights);
-
-            // refresh random one if we have them all
-            return Trinity::Containers::SelectRandomContainerElement(BuffSpells);
-        }();
-
-        GetCaster()->CastSpell(GetCaster(), spellId, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        std::array<bool, BuffSpells.size()> up;
+        std::ranges::transform(BuffSpells, up.begin(), [shaman](uint32 spellId) { return shaman->HasAura(spellId); });
+        std::array<double, BuffSpells.size()> weights = ElementalBlastRules::PickWeights(up);
+        uint32 const spellId = *Trinity::Containers::SelectRandomWeightedContainerElement(BuffSpells, weights);
+        shaman->CastSpell(shaman, spellId, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     void AddScriptedDamageMods()

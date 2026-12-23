@@ -1,0 +1,40 @@
+
+Arms
+  log +24: 5% of 369 s; struck in 67% | {'2.5-4': 1.1, '4-7': 3.3, '7-15': 0.5} | after: Sweeping Strikes 260708 2.7, Shadowmeld 58984 1.1, Execute 281000 0.5, Overpower 7384 0.5
+  log +21: 6% of 355 s; struck in 81% | {'15+': 0.6, '2.5-4': 2.8, '7-15': 2.5} | after: Cleave 845 2.0, Mortal Strike 12294 2.0, Sweeping Strikes 260708 0.6, Colossus Smash 167105 0.6, Pummel 6552 0.6, Execute 281000 0.3
+  po +20: 21% of 244 s; struck in 83% | {'15+': 4.5, '2.5-4': 7.3, '4-7': 8.2, '7-15': 1.1} | after: Bladestorm 446035 9.5, Defensive Stance 386208 2.9, Spell Reflection 23920 2.2, Sweeping Strikes 260708 1.6, Cleave 845 1.4, Pummel 6552 1.2, Battle Stance 386164 0.7
+  no +20: 28% of 311 s; struck in 57% | {'15+': 8.9, '2.5-4': 7.7, '4-7': 8.5, '7-15': 2.4} | after: Defensive Stance 386208 10.9, Bladestorm 446035 9.0, Cleave 845 3.0, Sweeping Strikes 260708 1.0, Battle Stance 386164 0.9, Spell Reflection 23920 0.8, Overpower 7384 0.6
+  po +24: 23% of 176 s; struck in 88% | {'15+': 0.4, '2.5-4': 7.3, '4-7': 10.0, '7-15': 5.6} | after: Bladestorm 446035 11.0, Spell Reflection 23920 3.3, Cleave 845 2.0, Die by the Sword 118038 1.4, Battle Shout 6673 1.1, Sweeping Strikes 260708 1.0, Defensive Stance 386208 0.9
+  no +24: 23% of 307 s; struck in 94% | {'15+': 2.1, '2.5-4': 7.7, '4-7': 11.2, '7-15': 1.5} | after: Bladestorm 446035 12.6, Cleave 845 4.1, Defensive Stance 386208 2.1, Rallying Cry 97462 1.6, Pummel 6552 0.7, Battle Stance 386164 0.5, Sweeping Strikes 260708 0.2
+
+Elemental
+  log +24: 12% of 369 s; struck in 78% | {'15+': 2.2, '2.5-4': 8.1, '4-7': 2.2} | after: Earthquake 462620 5.4, Ghost Wolf 2645 2.7, Gather Berries 1239001 2.2, Voltaic Blaze 470057 1.9, Wind Rush Totem 192077 0.3
+  log +21: 16% of 355 s; struck in 79% | {'15+': 2.8, '2.5-4': 8.7, '4-7': 4.2} | after: 61882 61882 3.9, Chain Lightning 188443 2.8, Voltaic Blaze 470057 2.3, Ghost Wolf 2645 2.0, Wind Shear 57994 1.1, Spirit Walk 58875 0.8, Frost Shock 196840 0.8
+  po +20: 26% of 244 s; struck in 98% | {'15+': 0.5, '2.5-4': 20.3, '4-7': 4.9} | after: Earthquake 462620 11.1, Lava Burst 51505 6.0, Voltaic Blaze 470057 4.8, Chain Lightning 188443 1.6, Ascendance 114050 0.5, Ancestral Swiftness 443454 0.4, 20594 20594 0.4
+  no +20: 32% of 311 s; struck in 80% | {'15+': 6.8, '2.5-4': 16.4, '4-7': 4.2, '7-15': 4.1} | after: Earthquake 462620 9.7, Lava Burst 51505 5.4, Voltaic Blaze 470057 4.0, Stormkeeper 191634 3.0, Chain Lightning 188443 2.7, Recuperate 1231411 2.0, Ancestral Swiftness 443454 1.2
+  po +24: 30% of 176 s; struck in 99% | {'15+': 1.7, '2.5-4': 14.8, '4-7': 6.0, '7-15': 7.8} | after: Lava Burst 51505 8.8, Earthquake 462620 7.5, Skyfury 462854 4.6, Voltaic Blaze 470057 2.7, Ascendance 114050 1.9, Cleanse Spirit 51886 1.3, Chain Lightning 188443 1.0
+  no +24: 25% of 307 s; struck in 98% | {'15+': 3.2, '2.5-4': 18.2, '4-7': 2.7, '7-15': 0.8} | after: Earthquake 462620 11.8, Lava Burst 51505 5.0, Voltaic Blaze 470057 4.3, Ancestral Swiftness 443454 1.3, Wind Shear 57994 0.5, Chain Lightning 188443 0.5, Astral Shift 108271 0.5
+
+Subtlety
+  log +24: 4% of 369 s; struck in 80% | {'2.5-4': 4.1} | after: Backstab 53 3.3, Shuriken Storm 197835 0.3, Sprint 2983 0.3, Shadowstrike 185438 0.3
+  log +21: 6% of 355 s; struck in 78% | {'2.5-4': 5.4, '4-7': 1.1} | after: Shuriken Storm 212743 3.1, Feint 1966 1.4, Backstab 53 0.6, Black Powder 319175 0.6, Tricks of the Trade 1224098 0.6, Shadowstrike 185438 0.3
+  po +20: 13% of 244 s; struck in 40% | {'15+': 5.7, '2.5-4': 2.0, '4-7': 3.7, '7-15': 1.8} | after: Shuriken Storm 197835 3.6, Backstab 53 2.3, Shadow Dance 185313 2.2, Eviscerate 196819 1.4, 114014 114014 1.1, Crimson Vial 185311 0.9, Black Powder 319175 0.7
+  no +20: 19% of 311 s; struck in 30% | {'15+': 10.5, '2.5-4': 2.5, '4-7': 2.0, '7-15': 4.3} | after: Shuriken Storm 197835 9.3, Black Powder 319175 3.9, Coup de Grace 441776 1.7, 114014 114014 1.6, Slice and Dice 315496 1.1, Tricks of the Trade 1224098 0.6, Feint 1966 0.2
+  po +24: 17% of 176 s; struck in 19% | {'15+': 10.1, '2.5-4': 2.8, '4-7': 0.6, '7-15': 3.6} | after: 114014 114014 4.6, Backstab 53 3.7, Crimson Vial 185311 2.6, Feint 1966 2.6, Shuriken Storm 197835 1.3, Shadow Dance 185313 1.1, Shadowstrike 185438 0.3
+  no +24: 8% of 307 s; struck in 42% | {'15+': 1.4, '2.5-4': 3.0, '4-7': 2.5, '7-15': 1.3} | after: Black Powder 319175 2.1, Shuriken Storm 197835 2.1, Feint 1966 1.6, 114014 114014 0.8, Kick 1766 0.5, Tricks of the Trade 1224098 0.3, Coup de Grace 441776 0.2
+
+Holy
+  log +24: 5% of 369 s; struck in 47% | {'2.5-4': 2.4, '4-7': 1.6, '7-15': 0.5} | after: Holy Shock 20473 2.4, Soulcoiler Ritual Vessel 1291894 0.8, Crusader Aura 32223 0.5, Shield of the Righteous 415091 0.3, Flash of Light 19750 0.3, Word of Glory 85673 0.3
+  log +21: 6% of 355 s; struck in 64% | {'15+': 1.1, '2.5-4': 5.1} | after: Flash of Light 19750 1.7, Holy Shock 20473 1.4, Word of Glory 85673 1.1, Divine Steed 190784 0.6, Judgment 275773 0.6, Aura Mastery 31821 0.6, Burn Incense 1271538 0.3
+  po +20: 19% of 244 s; struck in 63% | {'2.5-4': 13.0, '4-7': 3.3, '7-15': 2.8} | after: Holy Shock 20473 4.4, Shield of the Righteous 415091 3.8, Word of Glory 85673 3.2, Hammer of Wrath 1241413 2.1, Flash of Light 19750 1.2, Holy Bulwark 432459 1.2, Avenging Wrath 31884 0.6
+  no +20: 28% of 311 s; struck in 53% | {'15+': 7.2, '2.5-4': 15.8, '4-7': 3.5, '7-15': 1.7} | after: Word of Glory 85673 5.2, Shield of the Righteous 415091 5.1, Holy Shock 20473 4.6, Sacred Weapon 432472 4.3, Flash of Light 19750 3.1, Cleanse 4987 1.1, Judgment 275773 1.0
+  po +24: 16% of 176 s; struck in 75% | {'2.5-4': 13.2, '4-7': 2.3, '7-15': 0.7} | after: Word of Glory 85673 5.3, Holy Shock 20473 2.7, Shield of the Righteous 415091 2.1, Judgment 275773 1.9, Flash of Light 19750 1.1, Holy Bulwark 432459 1.1, Beacon of Light 53563 0.6
+  no +24: 21% of 307 s; struck in 81% | {'15+': 0.3, '2.5-4': 16.9, '4-7': 2.7, '7-15': 1.3} | after: Word of Glory 85673 5.6, Shield of the Righteous 415091 5.2, Holy Shock 20473 4.5, Judgment 275773 0.9, Sacred Weapon 432472 0.9, Avenging Wrath 31884 0.8, Cleanse 4987 0.5
+
+Blood
+  log +24: 1% of 369 s; struck in 100% | {'2.5-4': 1.1} | after: Death Strike 49998 1.1
+  log +21: 1% of 355 s; struck in 75% | {'2.5-4': 1.1} | after: Blood Boil 50842 0.6, Sheltered 1233904 0.6
+  po +20: 1% of 244 s; struck in 100% | {'2.5-4': 0.9} | after: Blood Boil 50842 0.5, Death Strike 49998 0.3, Death and Decay 43265 0.1
+  no +20: 7% of 311 s; struck in 100% | {'15+': 1.3, '2.5-4': 3.1, '4-7': 2.0, '7-15': 0.7} | after: Blood Boil 50842 2.3, Death's Caress 195292 2.2, Marrowrend 195182 0.7, Heart Strike 206930 0.4, Vampiric Strike 433895 0.3, Death Strike 49998 0.3, 20594 20594 0.3
+  po +24: 3% of 176 s; struck in 100% | {'15+': 0.3, '2.5-4': 2.0, '4-7': 0.7} | after: Blood Boil 50842 1.1, Heart Strike 206930 1.0, Vampiric Strike 433895 0.9
+  no +24: 6% of 307 s; struck in 100% | {'15+': 1.9, '2.5-4': 1.5, '4-7': 2.2} | after: Blood Boil 50842 2.3, Death's Caress 195292 2.3, Heart Strike 206930 0.7, Death Strike 49998 0.3, Mind Freeze 47528 0.1
