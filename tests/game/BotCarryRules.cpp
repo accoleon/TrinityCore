@@ -127,3 +127,12 @@ TEST_CASE("BotCarryRules: a carry gather goes on to a boss that can be pulled wi
     REQUIRE_FALSE(GoesOnToBoss(true, 0, false, true));
     REQUIRE_FALSE(GoesOnToBoss(true, 0, true, false));
 }
+
+TEST_CASE("Carry rules: no boss is begun beside a summoner or a pack the party is projected to die to", "[botcarry]")
+{
+    using BotCarryRules::BeginsBeside;
+    CHECK(BeginsBeside(true, false, 0.20));
+    CHECK_FALSE(BeginsBeside(true, true, 0.20));
+    CHECK_FALSE(BeginsBeside(true, false, 0.46));   // the pack adds little, the boss is most of it
+    CHECK_FALSE(BeginsBeside(false, false, 0.10));
+}

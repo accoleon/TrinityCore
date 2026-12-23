@@ -73,6 +73,16 @@ namespace BotCarryRules
         return pullable && !loose && healersTake && draws;
     }
 
+    /// Whether the party begins a boss beside the living creatures it fights. Not while one of them summons creatures that are killed
+    /// first (\a summoner): the projection counts none of those, and the party cannot turn from the boss to each. Nor when the whole
+    /// projected \a chance of a death until the pack is dead, the boss's own part included, is past BESIDE_MAX_CHANCE: a boss that is
+    /// dangerous by itself waits until the pack is dead.
+    constexpr double BESIDE_MAX_CHANCE = 0.35;
+    constexpr bool BeginsBeside(bool fits, bool summoner, double chance)
+    {
+        return fits && !summoner && chance <= BESIDE_MAX_CHANCE;
+    }
+
     /// The walk left to the boss from where its pack is fought until the boss can be pulled (the Mythic+ logs: 40 to 52 yd, the
     /// damage dealers strike the pack there while a member spends the gate's last uses).
     constexpr float STAND_YD = 45.0f;

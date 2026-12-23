@@ -266,12 +266,14 @@ bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, R
     uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
     BotGatherCapacity::BossFit const fit = BotGatherCapacity::FitsBoss(controller, tank, run, fighting, boss, tank->GetExactDist2d(boss) / OVERLAP_WALK_YD_S, false);
     killSec = fit.KillSec;
-    if (fit.Fits)
+    bool const summoner = std::any_of(fighting.begin(), fighting.end(),
+        [](Creature const* creature) { return creature->IsAlive() && BotPullApproachOrders::SummonsKillFirst(creature); });
+    if (BotCarryRules::BeginsBeside(fit.Fits, summoner, fit.Chance))
         return true;
     if (PartyOf(controller, run).OverlapTooHeavy.insert(boss->GetGUID()).second)
         RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "too_heavy").UInt("boss", boss->GetEntry())
             .UInt("key_level", key).UInt("creatures", uint32(fighting.size())).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance)
-            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Emit();
+            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Bool("summoner", summoner).Emit();
     return false;
 }
 

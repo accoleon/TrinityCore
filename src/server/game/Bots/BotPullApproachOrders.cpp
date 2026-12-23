@@ -1496,6 +1496,9 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         BotDungeonPrepRules::BossDemand const demand = controller ? BotGatherCapacity::DemandOf(*controller, tank, run, boss, pack) : BotDungeonPrepRules::BossDemand();
         goesOn = BotCarryRules::GoesOnToBoss(pullable, loose, BotDungeonPrepRules::HealerTakesBoss(mana, demand),
             !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f));
+        // The projection is asked once, as the puller comes to its stand: refused, the pack closes on it there and is fought.
+        double killSec = -1.0;
+        goesOn = goesOn && fresh && controller && BotPrepOrders::BossHolds(*controller, tank, run, boss, pack, killSec);
     }
     if (!fresh && !stacked && !goesOn && spent < COLLAPSE_MS)
         return;

@@ -302,6 +302,11 @@ public:
     /// The same for a member that would leave the puller (a boon, a gate's spawn): the creatures the next pull is brought to
     /// (`Run::PullState::OverlapPull`) are a fight for it, what only dies out is not.
     static bool FightsForErrand(BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether \a tank's party takes \a boss beside the creatures it is \a fighting: the projection of both says so (`BotGatherCapacity::FitsBoss`,
+    /// \a killSec: until those creatures are dead) and none of them summons creatures that are killed first (`BotCarryRules::BeginsBeside`).
+    /// One `Group.pull.leftover` `too_heavy` row for each boss it does not take.
+    static bool BossHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
+        double& killSec);
     /// Whether the party of \a tank is in no state to have a boss brought to its fight (`BotPullApproach::BossLimit`).
     static bool BossLimit(Player const* tank);
 
@@ -479,9 +484,6 @@ private:
     };
     static BesideAnswer NextBeside(BotInstanceController& controller, Player* tank, Run& run, std::vector<Creature*> const& fighting,
         BotDungeonPrepRules::Leftover const& left);
-    /// Whether \a tank's party takes \a boss beside the creatures it is \a fighting: the projection of both says so (`BotGatherCapacity::FitsBoss`,
-    /// \a killSec: until those creatures are dead). One `Group.pull.leftover` `too_heavy` row per boss whose projection does not.
-    static bool BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting, double& killSec);
     /// The seconds until the next boss of the route turns on the party by the instance's script once a member comes near
     /// (`InstanceScript::GetBotBossAttackableInMs`), no other pull left before it; 0 when it is pulled like any other.
     static float BossStartSec(BotInstanceController& controller, Player* tank, Run& run, uint32 creatures);
