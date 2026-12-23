@@ -169,7 +169,8 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99700000, 99204701, 2552, '0', 3815.76, -2423.26, 562.5, 1, 120, 255, 1);
 DELETE FROM `smart_scripts` WHERE `source_type` = 1 AND `entryorguid` = 99204701;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_chance`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(99204701, 1, 0, 0, '', 64, 100, 1, 0, 12, 222946, 4, 120000, 0, 6, 1, 8, 3816.2, -2428.63, 563.234, 1.47872, 'Titan Emitter - On Use - Summon Manifested Protocol');
+(99204701, 1, 0, 0, '', 64, 100, 1, 0, 67, 1, 3000, 3000, 0, 0, 0, 1, 0, 0, 0, 0, 'Titan Emitter - On Use - Create Timed Event (the emitter''s cast is not attacked)'),
+(99204701, 1, 1, 0, '', 59, 100, 1, 0, 12, 222946, 4, 120000, 0, 0, 0, 8, 3816.2, -2428.63, 563.234, 1.47872, 'Titan Emitter - On Timed Event - Summon Manifested Protocol');
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = 99204701;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ConditionTypeOrReference`, `ConditionValue1`, `Comment`) VALUES
 (22, 1, 99204701, 1, 9, 83087, 'Titan Emitter - only with The Old Guard active');
