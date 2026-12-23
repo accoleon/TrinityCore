@@ -32,6 +32,7 @@ void AddSC_coiled_isle_prey_tomb();
 
 // Harandar
 void AddSC_harandar_chapter_1_of_caves_and_cradles();
+void AddSC_harandar_trials();
 
 // Murder Row
 void AddSC_boss_kystia_manaheart();
@@ -70,6 +71,7 @@ void AddQuelThalasScripts()
 
     // Harandar
     AddSC_harandar_chapter_1_of_caves_and_cradles();
+    AddSC_harandar_trials();
 
     // Murder Row
     AddSC_boss_kystia_manaheart();
