@@ -1,0 +1,131 @@
+# Ranged bots on the five rares after the self-defence change: goal none, teleported 5 yd from the rare
+
+## fights (first group build d12445f8159, second group build e83dd7e9e0f, same C++): bot | fight | rare | result | ms
+Zulsha | d12445f8159 | engage | Voidtouched Crustacean |  | 
+Zulsha | d12445f8159 | fight_end | 247358 | won | 14901
+Eversha | d12445f8159 | engage | Lightwood Borer |  | 
+Zulsha | d12445f8159 | engage | Mrrlokk |  | 
+Voidsha | d12445f8159 | engage | Stumpy |  | 
+Eversha | d12445f8159 | fight_end | 242028 | won | 10387
+Zulsha | d12445f8159 | fight_end | 245975 | won | 10127
+Zulsha | d12445f8159 | engage | Ash'an the Empowered |  | 
+Voidsha | d12445f8159 | fight_end | 250086 | won | 40878
+Zulsha | d12445f8159 | fight_end | 245692 | won | 63535
+Voidsha | e83dd7e9e0f | engage | Stumpy |  | 
+Zulsha | e83dd7e9e0f | engage | Voidtouched Crustacean |  | 
+Eversha | e83dd7e9e0f | engage | Lightwood Borer |  | 
+Eversha | e83dd7e9e0f | fight_end | 242028 | evade | 7271
+Eversha | e83dd7e9e0f | engage | Lightwood Borer |  | 
+Voidsha | e83dd7e9e0f | fight_end | 250086 | evade | 9714
+Zulsha | e83dd7e9e0f | fight_end | 242034 | evade | 9836
+Voidsha | e83dd7e9e0f | engage | Stumpy |  | 
+Eversha | e83dd7e9e0f | fight_end | 242028 | won | 2301
+Voidsha | e83dd7e9e0f | fight_end | 250086 | won | 29301
+Zulsha | e83dd7e9e0f | engage | Voidtouched Crustacean |  | 
+Zulsha | e83dd7e9e0f | fight_end | 242034 | won | 6783
+Zulsha | e83dd7e9e0f | engage | Ash'an the Empowered |  | 
+Zulsha | e83dd7e9e0f | fight_end | 245692 | won | 72751
+
+## damage by the bot itself on build e83dd7e9e0f: bot | rare | spell | hits | damage
+Voidsha|250086|445468|31|267446
+Voidsha|250086|445736|29|360164
+Voidsha|250086|1287663|23|7889
+Voidsha|250086|445474|15|186847
+Voidsha|250086|1286970|4|34596
+Zulsha|242034|1287663|13|4459
+Zulsha|242034|0|9|11274
+Zulsha|242034|217200|8|136255
+Zulsha|242034|75|7|129574
+Zulsha|242034|1286970|5|27450
+Zulsha|242034|193455|2|89304
+Zulsha|242034|471938|1|64075
+Zulsha|242034|471936|1|53397
+Zulsha|245692|1287663|59|20237
+Zulsha|245692|217200|44|1055061
+Zulsha|245692|75|28|665542
+Zulsha|245692|193455|22|653710
+Zulsha|245692|1286970|11|60390
+Zulsha|245692|471938|2|56993
+Zulsha|245692|471936|2|147731
+
+## the same on build d12445f8159
+Voidsha|250086|1287663|36|12348
+Voidsha|250086|445736|29|348179
+Voidsha|250086|445468|29|224388
+Voidsha|250086|445474|15|225077
+Voidsha|250086|1286970|7|63875
+Voidsha|250086|446285|1|69853
+Zulsha|242034|1287663|7|2401
+Zulsha|242034|0|6|9688
+Zulsha|242034|217200|4|50224
+Zulsha|242034|75|4|112489
+Zulsha|242034|1286970|1|5490
+Zulsha|242034|193455|1|20404
+Zulsha|245692|1287663|54|18522
+Zulsha|245692|217200|39|1035359
+Zulsha|245692|75|24|509011
+Zulsha|245692|193455|18|546224
+Zulsha|245692|1286970|9|49410
+Zulsha|245692|471938|1|70483
+Zulsha|245692|471936|1|58737
+Zulsha|245692|0|1|989
+Zulsha|245975|1287663|8|2744
+Zulsha|245975|217200|6|67659
+Zulsha|245975|0|6|6923
+Zulsha|245975|193455|4|168600
+Zulsha|245975|75|4|93328
+Zulsha|245975|1286970|2|10980
+Zulsha|245975|471938|1|53396
+Zulsha|245975|471936|1|44497
+
+## corpses: first kill of the day gives loot and quest; a repeat the same day gives none (the loot rows' daily quest condition)
+12:30:28 > bots open Zulshb 245975 | open corpse of 'Mrrlokk' entry 245975: -> took 0
+12:30:31 > bots open Zulsha 245975 | open corpse of 'Mrrlokk' entry 245975: quest 94700x1 -> took 1
+12:36:06 > bots open Zulshb 242034 | open corpse of 'Voidtouched Crustacean' entry 242034: -> took 0
+12:36:08 > bots open Zulsha 242034 | open corpse of 'Voidtouched Crustacean' entry 242034: 242639x4 264564x1 264586x1 quest 94705x1 -> took 1
+12:39:27 > bots open Voidsha 250086 | No spawned gameobject and no corpse 250086 within 30 yd of 'Voidsha'.
+12:38:56 > bots open Eversha 242028 | open corpse of 'Lightwood Borer' entry 242028: 260662x1 264557x1 quest 94699x1 -> took 1
+12:38:59 > bots open Zulsha 245975 | open corpse of 'Mrrlokk' entry 245975: quest 94700x1 -> took 1
+12:39:13 > bots open Zulsha 242034 | open corpse of 'Voidtouched Crustacean' entry 242034: 242639x4 260654x1 quest 94705x1 -> took 0
+12:40:30 > bots open Zulsha 245692 | open corpse of 'Ash'an the Empowered' entry 245692: 264593x1 quest 94710x1 -> took 1
+12:47:02 > bots open Voidsha 250086 | open corpse of 'Stumpy' entry 250086: 242639x1 264578x1 264635x1 quest 94718x1 -> took 0
+12:46:36 > bots open Eversha 242028 | open corpse of 'Lightwood Borer' entry 242028: 242639x1 260662x1 264557x1 264640x1 quest 94699x1 -> took 0
+12:46:57 > bots open Zulsha 245975 | No spawned gameobject and no corpse 245975 within 30 yd of 'Zulsha'.
+12:47:15 > bots open Zulsha 242034 | open corpse of 'Voidtouched Crustacean' entry 242034: 242639x1 264586x1 quest 94705x1 -> took 0
+12:48:39 > bots open Zulsha 245692 | open corpse of 'Ash'an the Empowered' entry 245692: 264643x1 quest 94710x1 -> took 0
+12:32:56 > bots open Voidsha 250086 | open corpse of 'Stumpy' entry 250086: 242639x4 260662x1 quest 94718x1 -> took 1
+
+## rare abilities in the timeline: rare | spell | rows
+242028|1248667|Cosmic Exoskeleton|2
+242028|1278987|Venomous Crunch|4
+245692|1270494|Axe Throw|1
+250086|1263710|Sundering Crunch|14
+
+## goal questing with a stopped route: the target layer has not run, so the rotation's self-defence answers
+target 'Voidsha': situation travelling (score 0.00, step 2, since 0 s), block 'avoid_unless_caught', last ran 102633 ms ago   (at the end of the fight with Stumpy)
+target 'Voidsha': situation travelling (score 0.00, step 2, since 0 s), block 'avoid_unless_caught', last ran 349987 ms ago   (at the end of the fight with Treetop)
+
+## Mrrlokk 245975 on build e83dd7e9e0f: the rare did not notice the bot for 25 s at the first arrival and was killed at the next
+Zulsha|engage|Mrrlokk||
+Zulsha|fight_end||won|6047
+Zulsha|245975|0|4|3956
+Zulsha|245975|75|3|74576
+Zulsha|245975|217200|2|34242
+Zulsha|245975|1286970|2|10980
+Zulsha|245975|1287663|4|1372
+
+## finished fights of 6 s or more without a damage spell of the bot, goal prey, hunters and warlocks of three earlier hunt runs: archive | bot | fights | without
+i1378k | Preyhun | 24 | 1
+i1378k | Preylok | 19 | 0
+i1378l | Voidhunb | 5 | 0
+i1378l | Voidlokb | 4 | 0
+i1378l | Voidhunc | 4 | 0
+i1378l | Voidlokc | 6 | 0
+i1378f | Preyhun | 6 | 0
+i1378f | Preylok | 4 | 0
+i1378f | Preyhunb | 9 | 0
+i1378f | Preylokb | 9 | 0
+i1378f | Preyhunc | 4 | 0
+i1378f | Preylokc | 6 | 0
+i1378f | Preyhund | 9 | 0
+i1378f | Preylokd | 10 | 0

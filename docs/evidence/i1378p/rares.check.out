@@ -1,4 +1,4 @@
-PASS  1  db  4 == 4  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_7%_
+PASS  1  db  4 == 4  SELECT COUNT(*) FROM updates WHERE name REGEXP '^2026_12_23_
 PASS  2  db  58 == 58  SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 1
 PASS  3  db  59 == 59  SELECT COUNT(*) FROM creature_template WHERE entry IN (24874
 PASS  4  db  59 == 59  SELECT COUNT(*) FROM creature_template_difficulty WHERE Entr
