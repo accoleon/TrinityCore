@@ -1,0 +1,53 @@
+# Six copies of the level 25 shadow priest that die at the death point on their first death at the step, each with a
+# passive hostile 8 yd north of it (the summon stands straight ahead of the bot), and two control copies on open ground
+# (Westfall). The summon and the kill run in the bot's lane right after its goal and route.
+template questing
+  level 25
+  spec shadow
+  gear provision dps
+  quests rewarded 38142 38143 38144 38145 38146 38147 38641 38644 38645 38646 38647 38655 38662 38691 38718
+  quest 38714 held
+  quest 38715 held
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 176
+  goal questing
+
+bot Rfone human female priest shadow from questing
+  at 1220 3048.57 7478.62 48.02 1.674
+  .bots summon Rfone 110401 100 1 passive
+  .bots kill Rfone
+
+bot Rftwo human female priest shadow from questing
+  at 1220 3048.57 7478.62 48.02 1.674
+  .bots summon Rftwo 110401 100 1 passive
+  .bots kill Rftwo
+
+bot Rfthree human female priest shadow from questing
+  at 1220 3048.57 7478.62 48.02 1.674
+  .bots summon Rfthree 110401 100 1 passive
+  .bots kill Rfthree
+
+bot Rffour human female priest shadow from questing
+  at 1220 3048.57 7478.62 48.02 1.674
+  .bots summon Rffour 110401 100 1 passive
+  .bots kill Rffour
+
+bot Rffive human female priest shadow from questing
+  at 1220 3048.57 7478.62 48.02 1.674
+  .bots summon Rffive 110401 100 1 passive
+  .bots kill Rffive
+
+bot Rfsix human female priest shadow from questing
+  at 1220 3048.57 7478.62 48.02 1.674
+  .bots summon Rfsix 110401 100 1 passive
+  .bots kill Rfsix
+
+bot Rfctla human female priest shadow from questing
+  at 0 -10628 1105 34.04 1.674
+  .bots summon Rfctla 110401 100 1 passive
+  .bots kill Rfctla
+
+bot Rfctlb human female priest shadow from questing
+  at 0 -10628 1105 34.04 1.674
+  .bots summon Rfctlb 110401 100 1 passive
+  .bots kill Rfctlb
+

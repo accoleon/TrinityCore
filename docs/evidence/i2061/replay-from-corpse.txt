@@ -1,0 +1,42 @@
+> bots position Rvone
+Bot 'Rvone' is online at (3048.6, 7478.6, 48.0) map 1220, orientation 1.67.
+> bots navpath Rvone 3051.67 7448.78 50.03
+navpath map 1220 (3048.6,7478.6,48.0) -> (3051.7,7448.8,50.0)
+  wide: nodes=65535 maxpolys=8192 sp=20,17#4223:f1a11@(3048.6,7478.6,48.5) ep=19,17#7029:f1a11@(3051.7,7448.8,51.1) status=ok searched=33 npolys=11 last=19,17#7029:f1a11 reached=1 searched_box=x3029..3070,y7451..7488,z48..54 unloaded_edges=0 corners=5 len=37.4 z=47.5..53.4 end=(3051.7,7448.8,51.1) path: 0:(3048.6,7478.6,48.5) 1:(3056.3,7469.6,51.8) 2:(3056.0,7468.5,53.4) 3:(3053.9,7462.7,47.5) 4:(3051.7,7448.8,51.1)
+  prod: nodes=1024 maxpolys=74 sp=20,17#4223:f1a11@(3048.6,7478.6,48.5) ep=19,17#7029:f1a11@(3051.7,7448.8,51.1) status=ok searched=33 npolys=11 last=19,17#7029:f1a11 reached=1 searched_box=x3029..3070,y7451..7488,z48..54 unloaded_edges=0 corners=5 len=37.4 z=47.5..53.4 end=(3051.7,7448.8,51.1) path: 0:(3048.6,7478.6,48.5) 1:(3056.3,7469.6,51.8) 2:(3056.0,7468.5,53.4) 3:(3053.9,7462.7,47.5) 4:(3051.7,7448.8,51.1)
+  any : nodes=65535 maxpolys=8192 sp=20,17#4223:f1a11@(3048.6,7478.6,48.5) ep=19,17#7029:f1a11@(3051.7,7448.8,51.1) status=ok searched=33 npolys=11 last=19,17#7029:f1a11 reached=1 searched_box=x3029..3070,y7451..7488,z48..54 unloaded_edges=0 corners=5 len=37.4 z=47.5..53.4 end=(3051.7,7448.8,51.1) path: 0:(3048.6,7478.6,48.5) 1:(3056.3,7469.6,51.8) 2:(3056.0,7468.5,53.4) 3:(3053.9,7462.7,47.5) 4:(3051.7,7448.8,51.1)
+  gen : type=1 points=10 polys=11 end=(3051.7,7448.8,50.0) last=(3051.7,7448.8,50.0) nav=1220 sp=20,17#4223:f1a11/0.5 ep=19,17#7029:f1a11/1.1 np=11 last=19,17#7029:f1a11 pts=10/74 st=point_ok left=0.0 cleft=1 p1=(3051.2,7475.6,49.6) pm=(3053.6,7462.0,48.6) pl=(3051.7,7448.8,50.0)
+  liquid: status 0x0 (none); ground under 50.03
+> bots widepath Rvone 3051.67 7448.78 50.03
+widepath map 1220 (3048.57,7478.62,48.02) -> (3051.67,7448.78,50.03): reached=1 polys=11 points=16
+  p0 len=0.0 (3048.57,7478.62,48.47) nav=48.47 top=48.02 top-z=-0.45 headroom=1
+  p1 len=1.6 (3049.59,7477.42,48.62) nav=48.62 top=48.22 top-z=-0.40 headroom=1
+  p2 len=3.3 (3050.67,7476.16,49.02) nav=49.02 top=48.52 top-z=-0.50 headroom=1
+  p3 len=7.5 (3053.26,7473.12,50.33) nav=50.33 top=49.94 top-z=-0.39 headroom=1
+  p4 len=8.3 (3053.75,7472.54,50.59) nav=50.59 top=50.21 top-z=-0.38 headroom=1
+  p5 len=8.5 (3053.90,7472.37,50.67) nav=50.67 top=50.29 top-z=-0.38 headroom=1
+  p6 len=12.4 (3056.27,7469.60,51.81) nav=51.81 top=51.66 top-z=-0.15 headroom=1
+  p7 len=14.3 (3056.00,7468.53,53.41) nav=53.41 top=57.21 top-z=3.80 headroom=1
+  p8 len=15.4 (3055.64,7467.55,53.13) nav=53.13 top=56.70 top-z=3.57 headroom=1
+  p9 len=19.9 (3055.32,7466.67,48.74) nav=48.77 top=48.25 top-z=-0.49 headroom=1
+  p10 len=24.0 (3053.95,7462.91,47.59) nav=47.59 top=47.25 top-z=-0.34 headroom=1
+  p11 len=24.3 (3053.87,7462.67,47.51) nav=47.51 top=47.25 top-z=-0.26 headroom=1
+  p12 len=29.7 (3053.24,7458.72,51.10) nav=51.10 top=53.41 top-z=2.31 headroom=1
+  p13 len=33.7 (3052.62,7454.76,50.71) nav=50.71 top=53.41 top-z=2.70 headroom=1
+  p14 len=37.7 (3051.99,7450.81,50.17) nav=50.17 top=53.41 top-z=3.24 headroom=1
+  p15 len=40.0 (3051.67,7448.78,51.10) nav=51.10 top=53.41 top-z=2.31 headroom=1
+  surface: points=44 added=42 deepest_under_top=3.87 at (3051.88,7450.14,49.54) walk=below_ground max_below=0.01
+> bots position Rvtwo
+Bot 'Rvtwo' is online at (3047.8, 7477.2, 48.0) map 1220, orientation 4.20.
+> bots position Rvthree
+Bot 'Rvthree' is online at (3050.1, 7479.1, 48.1) map 1220, orientation 0.29.
+> bots position Rvfour
+Bot 'Rvfour' is online at (3047.1, 7479.3, 47.9) map 1220, orientation 2.72.
+> bots position Rvfive
+Bot 'Rvfive' is online at (3049.2, 7477.2, 48.2) map 1220, orientation 5.12.
+> bots position Rvsix
+Bot 'Rvsix' is online at (3049.1, 7480.1, 47.9) map 1220, orientation 1.24.
+> bots position Rvctla
+Bot 'Rvctla' is online at (-10628.0, 1105.0, 34.0) map 0, orientation 1.67.
+> bots position Rvctlb
+Bot 'Rvctlb' is online at (-10628.9, 1106.3, 34.0) map 0, orientation 2.15.

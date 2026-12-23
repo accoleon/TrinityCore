@@ -1,0 +1,104 @@
+> bots place Rvprobe 1220 3048.57 7478.62 48.02
+Bot 'Rvprobe' placed at (3048.57, 7478.62, 48.02) map 1220 (exact point).
+> bots position Rvprobe
+Bot 'Rvprobe' is online at (3047.2, 7477.9, 47.9) map 1220, orientation 3.64.
+> bots navpath Rvprobe 3051.67 7448.78 50.03
+navpath map 1220 (3047.2,7477.9,47.9) -> (3051.7,7448.8,50.0)
+  wide: nodes=65535 maxpolys=8192 sp=20,17#4223:f1a11@(3047.2,7477.9,48.5) ep=19,17#7029:f1a11@(3051.7,7448.8,51.1) status=ok searched=36 npolys=11 last=19,17#7029:f1a11 reached=1 searched_box=x3029..3070,y7445..7488,z48..54 unloaded_edges=0 corners=5 len=37.8 z=47.5..53.4 end=(3051.7,7448.8,51.1) path: 0:(3047.2,7477.9,48.5) 1:(3056.3,7469.6,51.8) 2:(3056.0,7468.5,53.4) 3:(3053.9,7462.7,47.5) 4:(3051.7,7448.8,51.1)
+  prod: nodes=1024 maxpolys=74 sp=20,17#4223:f1a11@(3047.2,7477.9,48.5) ep=19,17#7029:f1a11@(3051.7,7448.8,51.1) status=ok searched=36 npolys=11 last=19,17#7029:f1a11 reached=1 searched_box=x3029..3070,y7445..7488,z48..54 unloaded_edges=0 corners=5 len=37.8 z=47.5..53.4 end=(3051.7,7448.8,51.1) path: 0:(3047.2,7477.9,48.5) 1:(3056.3,7469.6,51.8) 2:(3056.0,7468.5,53.4) 3:(3053.9,7462.7,47.5) 4:(3051.7,7448.8,51.1)
+  any : nodes=65535 maxpolys=8192 sp=20,17#4223:f1a11@(3047.2,7477.9,48.5) ep=19,17#7029:f1a11@(3051.7,7448.8,51.1) status=ok searched=36 npolys=11 last=19,17#7029:f1a11 reached=1 searched_box=x3029..3070,y7445..7488,z48..54 unloaded_edges=0 corners=5 len=37.8 z=47.5..53.4 end=(3051.7,7448.8,51.1) path: 0:(3047.2,7477.9,48.5) 1:(3056.3,7469.6,51.8) 2:(3056.0,7468.5,53.4) 3:(3053.9,7462.7,47.5) 4:(3051.7,7448.8,51.1)
+  gen : type=33 points=74 polys=11 end=(3059.1,7468.2,52.2) last=(3059.1,7468.2,52.2) nav=1220 sp=20,17#4223:f1a11/0.6 ep=19,17#7029:f1a11/1.1 np=11 last=19,17#7029:f1a11 pts=74/74 st=point_cap left=21.0 cleft=3 p1=(3050.1,7475.2,49.6) pm=(3059.1,7468.2,53.1) pl=(3059.1,7468.2,53.1)
+  liquid: status 0x0 (none); ground under 50.03
+> bots widepath Rvprobe 3051.67 7448.78 50.03
+widepath map 1220 (3047.16,7477.86,47.91) -> (3051.67,7448.78,50.03): reached=1 polys=11 points=16
+  p0 len=0.0 (3047.16,7477.86,48.52) nav=48.52 top=47.91 top-z=-0.62 headroom=1
+  p1 len=3.1 (3049.43,7475.81,48.78) nav=48.78 top=48.26 top-z=-0.52 headroom=1
+  p2 len=4.8 (3050.67,7474.68,49.27) nav=49.27 top=48.80 top-z=-0.47 headroom=1
+  p3 len=9.0 (3053.63,7471.99,50.65) nav=50.65 top=50.29 top-z=-0.36 headroom=1
+  p4 len=9.1 (3053.67,7471.96,50.67) nav=50.67 top=50.32 top-z=-0.36 headroom=1
+  p5 len=9.2 (3053.74,7471.89,50.71) nav=50.71 top=50.36 top-z=-0.35 headroom=1
+  p6 len=12.8 (3056.27,7469.60,51.81) nav=51.81 top=51.66 top-z=-0.15 headroom=1
+  p7 len=14.7 (3056.00,7468.53,53.41) nav=53.41 top=57.21 top-z=3.80 headroom=1
+  p8 len=15.8 (3055.64,7467.55,53.13) nav=53.13 top=56.70 top-z=3.57 headroom=1
+  p9 len=20.3 (3055.32,7466.67,48.74) nav=48.77 top=48.25 top-z=-0.49 headroom=1
+  p10 len=24.5 (3053.95,7462.91,47.59) nav=47.59 top=47.25 top-z=-0.34 headroom=1
+  p11 len=24.7 (3053.87,7462.67,47.51) nav=47.51 top=47.25 top-z=-0.26 headroom=1
+  p12 len=30.1 (3053.24,7458.72,51.10) nav=51.10 top=53.41 top-z=2.31 headroom=1
+  p13 len=34.1 (3052.62,7454.76,50.71) nav=50.71 top=53.41 top-z=2.70 headroom=1
+  p14 len=38.2 (3051.99,7450.81,50.17) nav=50.17 top=53.41 top-z=3.24 headroom=1
+  p15 len=40.4 (3051.67,7448.78,51.10) nav=51.10 top=53.41 top-z=2.31 headroom=1
+  surface: points=47 added=45 deepest_under_top=3.87 at (3051.88,7450.14,49.54) walk=below_ground max_below=0.00
+> bots place Rvprobe 1220 3051.67 7448.78 50.03
+Bot 'Rvprobe' placed at (3051.67, 7448.78, 50.03) map 1220 (exact point).
+> bots position Rvprobe
+Bot 'Rvprobe' is online at (3051.7, 7448.8, 50.0) map 1220, orientation 3.64.
+  area: terrain area 7659 zone 7558 (terrain map 1220); bot area 7659 zone 7558
+  ground: vmap 50.03, no-vmap 50.03, from top 53.41; grid [26, 18]; flying 0 can_fly 0 swimming 0
+  fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline finalized falling 0; movement flags 0x0
+  transport: none; server ms 140600
+  navmesh (map 1220): nearest poly box 3 yd: poly at (3051.7, 7448.8, 51.1), 1.1 yd away
+  surface: 50.03 (under by 0.00, headroom 1), floor below 50.03; outdoors 1, wmo group -1
+  liquid: status 0x0 (none); ground under 50.03
+  underworld: no (floor below 50.03, top-down ground 53.41, poly within 5 yd 1.1 yd)
+> bots navpath Rvprobe 3048.57 7478.62 48.02
+navpath map 1220 (3051.7,7448.8,50.0) -> (3048.6,7478.6,48.0)
+  wide: nodes=65535 maxpolys=8192 sp=19,17#7029:f1a11@(3051.7,7448.8,51.1) ep=20,17#4223:f1a11@(3048.6,7478.6,48.5) status=ok searched=24 npolys=11 last=20,17#4223:f1a11 reached=1 searched_box=x3050..3070,y7449..7485,z48..54 unloaded_edges=0 corners=5 len=37.4 z=47.5..53.4 end=(3048.6,7478.6,48.5) path: 0:(3051.7,7448.8,51.1) 1:(3053.9,7462.7,47.5) 2:(3056.0,7468.5,53.4) 3:(3056.3,7469.6,51.8) 4:(3048.6,7478.6,48.5)
+  prod: nodes=1024 maxpolys=74 sp=19,17#7029:f1a11@(3051.7,7448.8,51.1) ep=20,17#4223:f1a11@(3048.6,7478.6,48.5) status=ok searched=24 npolys=11 last=20,17#4223:f1a11 reached=1 searched_box=x3050..3070,y7449..7485,z48..54 unloaded_edges=0 corners=5 len=37.4 z=47.5..53.4 end=(3048.6,7478.6,48.5) path: 0:(3051.7,7448.8,51.1) 1:(3053.9,7462.7,47.5) 2:(3056.0,7468.5,53.4) 3:(3056.3,7469.6,51.8) 4:(3048.6,7478.6,48.5)
+  any : nodes=65535 maxpolys=8192 sp=19,17#7029:f1a11@(3051.7,7448.8,51.1) ep=20,17#4223:f1a11@(3048.6,7478.6,48.5) status=ok searched=24 npolys=11 last=20,17#4223:f1a11 reached=1 searched_box=x3050..3070,y7449..7485,z48..54 unloaded_edges=0 corners=5 len=37.4 z=47.5..53.4 end=(3048.6,7478.6,48.5) path: 0:(3051.7,7448.8,51.1) 1:(3053.9,7462.7,47.5) 2:(3056.0,7468.5,53.4) 3:(3056.3,7469.6,51.8) 4:(3048.6,7478.6,48.5)
+  gen : type=1 points=10 polys=11 end=(3048.6,7478.6,48.0) last=(3048.6,7478.6,48.0) nav=1220 sp=19,17#7029:f1a11/1.1 ep=20,17#4223:f1a11/0.5 np=11 last=20,17#4223:f1a11 pts=10/74 st=point_ok left=0.0 cleft=1 p1=(3052.3,7452.7,51.0) pm=(3055.9,7468.2,53.8) pl=(3048.6,7478.6,48.0)
+  liquid: status 0x0 (none); ground under 48.02
+> bots widepath Rvprobe 3048.57 7478.62 48.02
+widepath map 1220 (3051.67,7448.78,50.03) -> (3048.57,7478.62,48.02): reached=1 polys=11 points=16
+  p0 len=0.0 (3051.67,7448.78,51.10) nav=51.10 top=53.41 top-z=2.31 headroom=1
+  p1 len=4.0 (3052.29,7452.73,50.49) nav=50.49 top=53.41 top-z=2.92 headroom=1
+  p2 len=8.1 (3052.92,7456.68,50.94) nav=50.94 top=53.41 top-z=2.47 headroom=1
+  p3 len=12.3 (3053.54,7460.63,49.43) nav=49.43 top=53.41 top-z=3.98 headroom=1
+  p4 len=15.2 (3053.87,7462.67,47.51) nav=47.51 top=47.25 top-z=-0.26 headroom=1
+  p5 len=19.3 (3055.23,7466.43,48.69) nav=48.69 top=48.19 top-z=-0.50 headroom=1
+  p6 len=24.1 (3055.32,7466.67,53.46) nav=53.46 top=53.41 top-z=-0.05 headroom=1
+  p7 len=25.1 (3055.64,7467.55,53.13) nav=53.13 top=56.70 top-z=3.57 headroom=1
+  p8 len=26.2 (3056.00,7468.53,53.41) nav=53.41 top=57.21 top-z=3.80 headroom=1
+  p9 len=28.1 (3056.27,7469.60,51.81) nav=51.81 top=51.66 top-z=-0.15 headroom=1
+  p10 len=32.0 (3053.90,7472.37,50.67) nav=50.67 top=50.29 top-z=-0.38 headroom=1
+  p11 len=32.2 (3053.75,7472.54,50.59) nav=50.59 top=50.21 top-z=-0.38 headroom=1
+  p12 len=36.5 (3051.16,7475.59,49.13) nav=49.13 top=48.79 top-z=-0.35 headroom=1
+  p13 len=37.2 (3050.67,7476.16,49.02) nav=49.02 top=48.52 top-z=-0.50 headroom=1
+  p14 len=38.9 (3049.59,7477.42,48.62) nav=48.62 top=48.22 top-z=-0.40 headroom=1
+  p15 len=40.5 (3048.57,7478.62,48.47) nav=48.47 top=48.02 top-z=-0.45 headroom=1
+  surface: points=43 added=40 deepest_under_top=3.81 at (3055.64,7467.55,53.41) walk=above_ground max_below=0.00
+> bots navpath Rvprobe 3015.37 7467.66 47.45
+navpath map 1220 (3051.7,7448.8,50.0) -> (3015.4,7467.7,47.5)
+  wide: nodes=65535 maxpolys=8192 sp=19,17#7029:f1a11@(3051.7,7448.8,51.1) ep=20,17#3957:f1a11@(3015.4,7467.7,47.6) status=ok searched=33 npolys=12 last=20,17#3957:f1a11 reached=1 searched_box=x3029..3070,y7447..7488,z48..54 unloaded_edges=0 corners=8 len=67.4 z=47.5..53.4 end=(3015.4,7467.7,47.6) path: 0:(3051.7,7448.8,51.1) 1:(3053.9,7462.7,47.5) 2:(3056.0,7468.5,53.4) 3:(3056.3,7469.6,51.8) 4:(3053.6,7471.5,50.7) 5:(3050.7,7472.3,49.7) 6:(3049.1,7472.3,49.1) 7:(3015.4,7467.7,47.6)
+  prod: nodes=1024 maxpolys=74 sp=19,17#7029:f1a11@(3051.7,7448.8,51.1) ep=20,17#3957:f1a11@(3015.4,7467.7,47.6) status=ok searched=33 npolys=12 last=20,17#3957:f1a11 reached=1 searched_box=x3029..3070,y7447..7488,z48..54 unloaded_edges=0 corners=8 len=67.4 z=47.5..53.4 end=(3015.4,7467.7,47.6) path: 0:(3051.7,7448.8,51.1) 1:(3053.9,7462.7,47.5) 2:(3056.0,7468.5,53.4) 3:(3056.3,7469.6,51.8) 4:(3053.6,7471.5,50.7) 5:(3050.7,7472.3,49.7) 6:(3049.1,7472.3,49.1) 7:(3015.4,7467.7,47.6)
+  any : nodes=65535 maxpolys=8192 sp=19,17#7029:f1a11@(3051.7,7448.8,51.1) ep=20,17#3957:f1a11@(3015.4,7467.7,47.6) status=ok searched=33 npolys=12 last=20,17#3957:f1a11 reached=1 searched_box=x3029..3070,y7447..7488,z48..54 unloaded_edges=0 corners=8 len=67.4 z=47.5..53.4 end=(3015.4,7467.7,47.6) path: 0:(3051.7,7448.8,51.1) 1:(3053.9,7462.7,47.5) 2:(3056.0,7468.5,53.4) 3:(3056.3,7469.6,51.8) 4:(3053.6,7471.5,50.7) 5:(3050.7,7472.3,49.7) 6:(3049.1,7472.3,49.1) 7:(3015.4,7467.7,47.6)
+  gen : type=1 points=18 polys=12 end=(3015.4,7467.7,47.7) last=(3015.4,7467.7,47.7) nav=1220 sp=19,17#7029:f1a11/1.1 ep=20,17#3957:f1a11/0.1 np=12 last=20,17#3957:f1a11 pts=18/74 st=point_ok left=0.0 cleft=1 p1=(3052.3,7452.7,51.0) pm=(3045.6,7471.8,48.5) pl=(3015.4,7467.7,47.5)
+  liquid: status 0x0 (none); ground under 47.66
+> bots widepath Rvprobe 3015.37 7467.66 47.45
+widepath map 1220 (3051.67,7448.78,50.03) -> (3015.37,7467.66,47.45): reached=1 polys=12 points=22
+  p0 len=0.0 (3051.67,7448.78,51.10) nav=51.10 top=53.41 top-z=2.31 headroom=1
+  p1 len=4.0 (3052.29,7452.73,50.49) nav=50.49 top=53.41 top-z=2.92 headroom=1
+  p2 len=8.1 (3052.92,7456.68,50.94) nav=50.94 top=53.41 top-z=2.47 headroom=1
+  p3 len=12.3 (3053.54,7460.63,49.43) nav=49.43 top=53.41 top-z=3.98 headroom=1
+  p4 len=15.2 (3053.87,7462.67,47.51) nav=47.51 top=47.25 top-z=-0.26 headroom=1
+  p5 len=19.3 (3055.23,7466.43,48.69) nav=48.69 top=48.19 top-z=-0.50 headroom=1
+  p6 len=24.1 (3055.32,7466.67,53.46) nav=53.46 top=53.41 top-z=-0.05 headroom=1
+  p7 len=25.1 (3055.64,7467.55,53.13) nav=53.13 top=56.70 top-z=3.57 headroom=1
+  p8 len=26.2 (3056.00,7468.53,53.41) nav=53.41 top=57.21 top-z=3.80 headroom=1
+  p9 len=28.1 (3056.27,7469.60,51.81) nav=51.81 top=51.66 top-z=-0.15 headroom=1
+  p10 len=31.6 (3053.60,7471.47,50.74) nav=50.74 top=50.43 top-z=-0.31 headroom=1
+  p11 len=34.8 (3050.67,7472.27,49.68) nav=49.68 top=49.32 top-z=-0.35 headroom=1
+  p12 len=36.5 (3049.07,7472.27,49.14) nav=49.14 top=48.80 top-z=-0.34 headroom=1
+  p13 len=40.7 (3045.10,7471.72,47.83) nav=47.83 top=47.45 top-z=-0.38 headroom=1
+  p14 len=44.7 (3041.14,7471.18,47.75) nav=47.75 top=47.45 top-z=-0.30 headroom=1
+  p15 len=48.7 (3037.18,7470.64,47.69) nav=47.69 top=47.45 top-z=-0.23 headroom=1
+  p16 len=52.7 (3033.21,7470.10,47.62) nav=47.62 top=47.45 top-z=-0.17 headroom=1
+  p17 len=56.6 (3029.33,7469.57,47.54) nav=47.54 top=47.45 top-z=-0.09 headroom=1
+  p18 len=60.6 (3025.37,7469.03,47.59) nav=47.59 top=47.45 top-z=-0.14 headroom=1
+  p19 len=64.6 (3021.41,7468.49,47.58) nav=47.58 top=47.45 top-z=-0.13 headroom=1
+  p20 len=68.6 (3017.44,7467.94,47.57) nav=47.57 top=47.66 top-z=0.09 headroom=1
+  p21 len=70.7 (3015.37,7467.66,47.56) nav=47.56 top=47.66 top-z=0.09 headroom=1
+  surface: points=76 added=70 deepest_under_top=3.81 at (3055.64,7467.55,53.41) walk=above_ground max_below=0.00
+> bots walkcheck Rvprobe 3054.17 7464.58 47.22 3055.85 7468.21 53.41 trace
+walkcheck map 1220 (3054.2,7464.6,47.2) -> (3055.9,7468.2,53.4) trace: verdict=above_ground validated=1 segment=1 at=(3055.9,7468.2) ground_z=47.3 line_z=53.4 detail=6.11 steps=3 probes=6 rays=5 max_below=0.00 max_above=3.09 hit=(0.0,0.0,0.0) slides=0 us=59.5 grids_loaded=1
+> bots walkcheck Rvprobe 3055.85 7468.21 53.41 3054.17 7464.58 47.22 trace
+walkcheck map 1220 (3055.9,7468.2,53.4) -> (3054.2,7464.6,47.2) trace: verdict=below_ground validated=1 segment=1 at=(3055.0,7466.4) ground_z=53.4 line_z=50.3 detail=3.10 steps=4 probes=9 rays=7 max_below=2.32 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=74.9 grids_loaded=1

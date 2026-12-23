@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotRecoveryOrders.h"
 #include "BotRecoveryRules.h"
+#include "BotWalkValidator.h"
 
 namespace
 {
@@ -52,6 +53,21 @@ namespace
     constexpr float BOT_DUNGEON_ENTRANCE_LANDED_YD = 5.0f;
 }
 
+
+/// Whether the bot can walk from `from` to `to` by the rules its own legs are judged with: a complete navmesh path the
+/// walk validator does not refuse. The path is searched from `from`, as a leg launched there is: the path to `from`
+/// turned around has other points where the navmesh joins two floors, and a rise is judged unlike a drop.
+static bool WalksOutOf(Player* me, G3D::Vector3 const& from, G3D::Vector3 const& to)
+{
+    PathGenerator path(me);
+    path.CalculatePath(from.x, from.y, from.z, to.x, to.y, to.z, false);
+    if (path.GetPathType() != PATHFIND_NORMAL)
+        return false;
+    BotWalkValidator::Options options;
+    options.FromPath = true;
+    BotWalkValidator::Result const result = BotWalkValidator::Validate(me, path.GetPath(), options);
+    return !result.Validated || result.Ok();
+}
 
 /// Move a corpse's revive point out of the camp that killed
 /// it. The point is `offset` yards from the corpse, along the corpse-to-nearest-live-
@@ -170,7 +186,8 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     // +-120 deg), then the same bearings at shorter radii. A candidate holds when its floor is on the corpse's
     // level (searched down from just above the corpse, with the vmaps, so a cave revive stays on the cave
     // floor - from MAX_HEIGHT the search found the terrain above the cave), the bot walks to it from the corpse
-    // (a pathed, complete walk no longer than 2.5x the radius) and it stands further from every live hostile
+    // (a pathed, complete walk no longer than 2.5x the radius), the bot walks out of it again (the walk validator
+    // accepts the path from it back to the corpse) and it stands further from every live hostile
     // (within the offset's reach) than the corpse by at least half the radius - in the open world, outside every
     // hostile creature's aggro radius instead. No candidate keeps the corpse's own spot.
     static constexpr float BEARINGS_DEG[] = { 0.0f, 30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f, 120.0f, -120.0f,
@@ -190,6 +207,8 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     // In a dungeon run the first pass also keeps the point out of every un-engaged hostile's aggro radius
     // (`BotDungeonMgr::MemberMoveAllowed`, kind `revive`); the second is the search as it was.
     bool const gated = sBotDungeonMgr->InRunOnMap(me);
+    // The walk out of a candidate is judged only where the walk validator refuses the bot's own legs.
+    bool const judgeWalkOut = BotWalkValidator::CurrentMode() == BotWalkValidator::Mode::Enforce && !me->GetTransport();
     for (int pass = gated ? 0 : 1; pass < 2 && !found; ++pass)
     for (float share : RADIUS_SHARES)
     {
@@ -227,6 +246,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
                 continue;
             }
             // A revive point in magma or slime is a death by environmental damage on the first tick.
+            bool swims = false;
             {
                 LiquidData liquid;
                 ZLiquidStatus const liquidStatus = me->GetMap()->GetLiquidStatus(me->GetPhaseShift(), cx, cy, height, {}, &liquid,
@@ -237,6 +257,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
                     ++notClear;
                     continue;
                 }
+                swims = (liquidStatus & (LIQUID_MAP_IN_WATER | LIQUID_MAP_UNDER_WATER)) != 0;
             }
             // The point must be one the bot walks to from the corpse: a floor found below a terrace's edge is a
             // pocket the bot never walks out of.
@@ -245,6 +266,13 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
             Movement::PointsArray const& points = path.GetPath();
             float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
             if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > r * 2.5f)
+            {
+                ++noWalk;
+                continue;
+            }
+            // Last, on the few candidates everything else accepts: a second path search and the validator's walk of it.
+            // A point in water deep enough to swim is left without a walk.
+            if (judgeWalkOut && !swims && !WalksOutOf(me, G3D::Vector3(cx, cy, height), G3D::Vector3(corpseX, corpseY, corpseZ)))
             {
                 ++noWalk;
                 continue;
@@ -740,13 +768,10 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         sBotConfig->Dungeon.WipeReviveOffsetYards);
     ReviveSearch search;
     bool const moved = reviveOffset > 0.0f && ReviveAwayFromCamp(me, reviveOffset, reviveX, reviveY, reviveZ, search);
-    if (!moved)
-    {
-        _evOffsetTried = search.Tried;
-        _evOffsetNotClear = search.NotClear;
-        _evOffsetNoFloor = search.NoFloor;
-        _evOffsetNoWalk = search.NoWalk;
-    }
+    _evOffsetTried = search.Tried;
+    _evOffsetNotClear = search.NotClear;
+    _evOffsetNoFloor = search.NoFloor;
+    _evOffsetNoWalk = search.NoWalk;
 
     me->ResurrectPlayer(1.0f);
     me->SpawnCorpseBones();

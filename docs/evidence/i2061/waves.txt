@@ -1,0 +1,129 @@
+   n     revived_id  window_ms  deaths_before  walk_reject  above_ground  blocked  hop_failed  stopped  died_again
+-------  ----------  ---------  -------------  -----------  ------------  -------  ----------  -------  ----------
+Rbctla         5352     118547              1            0             0        0           0        0           0
+Rbctlb         5350     119432              1            0             0        0           0        0           0
+Rbfive         5348     119441              1          117           117       12           0        0           0
+Rbfour         5321     119370              1          118           118       12           0        0           0
+Rbone          5296      66805              1           52            47        6           0        0           0
+Rbsix          5346     118972              1            2             2        1           0        0           0
+Rbthree        5320     119293              1          118           118       12           0        0           0
+Rbtwo          5293     119654              1            2             2        1           0        0           1
+Rfctla        12936     119493              1            0             0        0           0        0           0
+Rfctlb        12941     119513              1            0             0        0           0        0           0
+Rffive        12939     118536              1            1             0        0           0        0           0
+Rffour        12897     118308              1            0             0        0           0        0           0
+Rfone         12896     119547              1            0             0        0           0        0           0
+Rfsix         12937     118305              1            1             0        0           0        0           0
+Rfthree       12899     118307              1            0             0        0           0        0           0
+Rftwo         12903     116297              1            1             0        0           0        0           0
+   n      id      ms            ty              x        y       z     outcome    how   result    reason
+-------  -----  ------  -------------------  --------  ------  -----  ----------  ---  --------  --------
+Rfctla   13064    1817  flight.leg           -10624.8  1075.2   34.5              fly  launched
+Rfctla   13868   21830  flight.leg            -9815.3   853.7   27.2              fly  landed
+Rfctla   13882   22083  executor.hop_done     -9815.3   853.7   27.2
+Rfctla   14002   26135  executor.hop_done     -9786.2   809.4   25.8
+Rfctla   14010   26396  flight.leg            -9784.3   806.5   25.6              fly  launched
+Rfctla   14559   45635  flight.leg            -9090.9   415.4   92.1              fly  landed
+Rfctla   14560   45635  executor.hop_done     -9090.9   415.4   92.1
+Rfctla   14655   47920  executor.hop_done     -9068.6   432.6   92.1
+Rfctla   14671   48173  executor.hop_done     -9065.9   434.7   93.1
+Rfctla   14679   48425  flight.leg            -9065.0   435.4   93.1              fly  launched
+Rfctla   14845   56018  flight.leg            -8889.8   572.7   93.1              fly  landed
+Rfctla   14864   56269  executor.hop_done     -8889.8   572.7   93.1
+Rfctla   14872   56524  flight.leg            -8889.8   572.7   93.1              fly  refused
+Rfctla   15702   86581  flight.leg            -8991.7   863.2  105.6              fly  refused
+Rfctla   16024   98996  executor.trip_close   -9003.3   868.7   64.9  teleported
+Rfctla   16956  119241  executor.hop_done     -9120.5   970.0   73.5
+Rfctlb   13061    1806  flight.leg           -10624.8  1075.2   34.5              fly  launched
+Rfctlb   13869   21830  flight.leg            -9815.3   853.7   27.2              fly  landed
+Rfctlb   13877   22001  executor.hop_done     -9815.3   853.7   27.2
+Rfctlb   14001   26046  executor.hop_done     -9787.0   810.5   25.9
+Rfctlb   14004   26306  flight.leg            -9784.9   807.4   25.6              fly  launched
+Rfctlb   14554   45535  flight.leg            -9090.9   415.4   92.1              fly  landed
+Rfctlb   14564   45725  executor.hop_done     -9090.9   415.4   92.1
+Rfctlb   14662   48011  executor.hop_done     -9068.6   432.7   92.1
+Rfctlb   14676   48263  executor.hop_done     -9065.9   434.7   93.1
+Rfctlb   14682   48515  flight.leg            -9065.0   435.4   93.1              fly  launched
+Rfctlb   14858   56128  flight.leg            -8889.8   572.7   93.1              fly  landed
+Rfctlb   14869   56340  executor.hop_done     -8891.4   573.1   93.1
+Rfctlb   14877   56595  flight.leg            -8891.4   573.1   93.1              fly  refused
+Rfctlb   15706   86681  flight.leg            -8991.7   863.2  105.6              fly  refused
+Rfctlb   16028   99087  executor.trip_close   -9003.3   868.7   64.9  teleported
+Rfctlb   16957  119261  executor.hop_done     -9120.0   970.0   73.2
+Rffive   13523   13981  executor.hop_done      3070.6  7376.5   64.8
+Rffive   13524   13981  executor.trip_close    3070.6  7376.5   64.8  arrived
+Rffive   13584   14233  flight.leg             3070.0  7378.0   64.8              fly  launched
+Rffive   13734   18532  flight.leg             2918.0  7350.6   78.2              fly  landed
+Rffive   13783   19534  executor.hop_done      2904.3  7348.1   78.1
+Rffive   13784   19534  executor.trip_close    2904.3  7348.1   78.1  arrived
+Rffive   16572  111478  steer.walk_reject      2912.6  7346.8   78.3                             knee_hit
+Rffour   13505   13944  executor.hop_done      3070.0  7376.4   64.8
+Rffour   13506   13945  executor.trip_close    3070.0  7376.4   64.8  arrived
+Rffour   13541   14196  flight.leg             3071.7  7375.7   64.8              fly  launched
+Rffour   13714   18424  flight.leg             2918.0  7350.4   78.2              fly  landed
+Rffour   13767   19499  executor.hop_done      2904.2  7348.1   78.1
+Rffour   13768   19499  executor.trip_close    2904.2  7348.1   78.1  arrived
+Rfone    13514   14028  executor.hop_done      3070.6  7376.5   64.8
+Rfone    13515   14028  executor.trip_close    3070.6  7376.5   64.8  arrived
+Rfone    13571   14279  flight.leg             3070.6  7376.5   64.8              fly  launched
+Rfone    13730   18578  flight.leg             2918.0  7350.4   78.2              fly  landed
+Rfone    13786   19611  executor.hop_done      2904.2  7348.1   78.1
+Rfone    13787   19611  executor.trip_close    2904.2  7348.1   78.1  arrived
+Rfsix    13526   14013  executor.hop_done      3070.4  7376.5   64.8
+Rfsix    13527   14013  executor.trip_close    3070.4  7376.5   64.8  arrived
+Rfsix    13594   14266  flight.leg             3070.0  7375.0   64.8              fly  launched
+Rfsix    13722   18473  flight.leg             2918.1  7350.3   78.2              fly  landed
+Rfsix    13780   19536  executor.hop_done      2904.3  7348.1   78.1
+Rfsix    13781   19536  executor.trip_close    2904.3  7348.1   78.1  arrived
+Rfsix    16532  110955  steer.walk_reject      2908.4  7346.0   78.1                             knee_hit
+Rfthree  13511   13984  executor.hop_done      3070.3  7376.4   64.8
+Rfthree  13512   13984  executor.trip_close    3070.3  7376.4   64.8  arrived
+Rfthree  13561   14248  flight.leg             3069.0  7376.0   64.8              fly  launched
+Rfthree  13713   18353  flight.leg             2918.0  7350.4   78.2              fly  landed
+Rfthree  13773   19567  executor.hop_done      2904.2  7348.1   78.1
+Rfthree  13774   19567  executor.trip_close    2904.2  7348.1   78.1  arrived
+Rftwo    13508   13943  executor.hop_done      3070.3  7376.4   64.8
+Rftwo    13509   13943  executor.trip_close    3070.3  7376.4   64.8  arrived
+Rftwo    13551   14195  flight.leg             3071.4  7377.8   64.8              fly  launched
+Rftwo    13718   18513  flight.leg             2918.0  7350.6   78.2              fly  landed
+Rftwo    13770   19536  executor.hop_done      2904.0  7348.1   78.1
+Rftwo    13771   19536  executor.trip_close    2904.0  7348.1   78.1  arrived
+Rftwo    16631  112072  steer.walk_reject      2916.4  7345.3   78.3                             knee_hit
+
+revived rows
+Rbtwo|5293|1|{"how":"offset","dead_ms":4005,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbone|5296|1|{"how":"offset","dead_ms":4006,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbthree|5320|1|{"how":"offset","dead_ms":4003,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbfour|5321|1|{"how":"offset","dead_ms":4004,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbsix|5346|1|{"how":"offset","dead_ms":4005,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbfive|5348|1|{"how":"offset","dead_ms":4006,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbctlb|5350|1|{"how":"offset","dead_ms":4003,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbctla|5352|1|{"how":"offset","dead_ms":4005,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rbtwo|6898|1|{"how":"offset","dead_ms":4003,"offset_yd":29.999998092651367,"step":286,"deaths_at_step":2,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rfone|12896|2|{"how":"offset","dead_ms":4003,"offset_yd":29.99983024597168,"step":286,"deaths_at_step":1,"offset_tried":2,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":1}
+Rffour|12897|2|{"how":"offset","dead_ms":4006,"offset_yd":29.99983024597168,"step":286,"deaths_at_step":1,"offset_tried":2,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":1}
+Rfthree|12899|2|{"how":"offset","dead_ms":4008,"offset_yd":29.99983024597168,"step":286,"deaths_at_step":1,"offset_tried":2,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":1}
+Rftwo|12903|2|{"how":"offset","dead_ms":4008,"offset_yd":29.99983024597168,"step":286,"deaths_at_step":1,"offset_tried":2,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":1}
+Rfctla|12936|2|{"how":"offset","dead_ms":4004,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":1,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rfsix|12937|2|{"how":"offset","dead_ms":4003,"offset_yd":29.99983024597168,"step":286,"deaths_at_step":1,"offset_tried":2,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":1}
+Rffive|12939|2|{"how":"offset","dead_ms":4006,"offset_yd":29.99983024597168,"step":286,"deaths_at_step":1,"offset_tried":2,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":1}
+Rfctlb|12941|2|{"how":"offset","dead_ms":4003,"offset_yd":29.999977111816406,"step":286,"deaths_at_step":1,"offset_tried":1,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+Rfone|17508|2|{"how":"offset","dead_ms":4001,"offset_yd":29.999954223632812,"step":287,"deaths_at_step":1,"offset_tried":7,"offset_not_clear":5,"offset_no_floor":1,"offset_no_walk":0}
+
+first position after the landing (Guide.step.open)
+Rbctla|8970|2284.820068359375|6584.33984375|140.69999694824219
+Rbctlb|8821|2284.820068359375|6584.33984375|140.69999694824219
+Rbfive|5354|3051.660888671875|7448.77978515625|50.019603729248047
+Rbfour|5336|3051.660888671875|7448.77978515625|50.019603729248047
+Rbone|5310|3051.660888671875|7448.77978515625|50.019603729248047
+Rbsix|5369|3051.660888671875|7448.77978515625|50.019603729248047
+Rbthree|5325|3051.660888671875|7448.77978515625|50.019603729248047
+Rbtwo|5299|3051.660888671875|7448.77978515625|50.019603729248047
+Rfctla|17645|2284.820068359375|6584.33984375|140.69999694824219
+Rfctlb|17676|2284.820068359375|6584.33984375|140.69999694824219
+Rffive|12955|3066.1669921875|7454.3232421875|51.718624114990234
+Rffour|12918|3066.1669921875|7454.3232421875|51.718624114990234
+Rfone|12943|3066.1669921875|7454.3232421875|51.718624114990234
+Rfsix|12972|3066.1669921875|7454.3232421875|51.718624114990234
+Rfthree|12927|3066.1669921875|7454.3232421875|51.718624114990234
+Rftwo|12909|3066.1669921875|7454.3232421875|51.718624114990234

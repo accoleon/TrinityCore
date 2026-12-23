@@ -2359,7 +2359,7 @@ private:
     uint32 _evEnvType = 0;
     uint32 _evEnvMs = 0;                 // getMSTime() of the last environmental damage tick, 0 = none
     bool _evStarted = false;             // TrackCombat has run once (a first update on a dead bot is not a death)
-    uint32 _evOffsetTried = 0;           // ReviveAwayFromCamp's counters of a failed search, written on the next revived row
+    uint32 _evOffsetTried = 0;           // ReviveAwayFromCamp's counters, written on the next revived row
     uint32 _evOffsetNotClear = 0;
     uint32 _evOffsetNoFloor = 0;
     uint32 _evOffsetNoWalk = 0;
