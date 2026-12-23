@@ -61,8 +61,9 @@ public:
     BotPreyMgr(BotPreyMgr const&) = delete;
     BotPreyMgr& operator=(BotPreyMgr const&) = delete;
 
-    /// One goal tick for \a bot, alive or not. \a nextActionMs: when the next call is due.
-    void UpdateBot(Player* bot, uint32* nextActionMs);
+    /// One goal tick for \a bot, alive or not. \a nextActionMs: when the next call is due. With \a wantedCredit only hunts whose
+    /// target gives that kill credit are taken; false when the table offers none of them that the bot can take.
+    bool UpdateBot(Player* bot, uint32* nextActionMs, uint32 wantedCredit = 0);
 
     void StopBot(ObjectGuid guid);
     /// How many teardown-tagged members still hold \a guid (`_entries`); \a kept receives the kept-tagged ones (none).
@@ -106,6 +107,7 @@ private:
     struct State
     {
         Phase Current = Phase::None;
+        uint32 WantedCredit = 0;                // the kill credit a hunt has to give, 0 = any hunt
         uint32 PhaseStartMs = 0;
         std::string Doing;                      // what the last tick did, the reason a timeout reports
         uint32 LastTickMs = 0;

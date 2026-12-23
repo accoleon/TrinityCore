@@ -570,7 +570,12 @@ void BotAI::UpdateAI(uint32 diff)
     }
 
     // The Prey goal owns its own hunts, from the Hunt Table to the turn-in; its clock is the quest controller's.
-    if (goal == BotGoal::Prey && !inInstance)
+    // A guide step that wants the kill credit of a Prey target is played by the same controller.
+    if (goal != BotGoal::Questing || inInstance)
+        _preyQuestCredit = 0;
+    else if (slowDue)
+        _preyQuestCredit = sBotQuestMgr->PreyCreditWanted(me);
+    if ((goal == BotGoal::Prey || _preyQuestCredit) && !inInstance)
     {
         // In a fight the way out of a harmful area comes first; the goal's own moves wait for its end.
         if ((me->IsInCombat() || _hazardAvoidActive) && UpdateCombatHazardAvoidance())
@@ -585,7 +590,11 @@ void BotAI::UpdateAI(uint32 diff)
         {
             BotCastSiteScope const castSite(BotCastSite::Quest);
             _preyNextActionMs = 0;
-            sBotPreyMgr->UpdateBot(me, &_preyNextActionMs);
+            if (!sBotPreyMgr->UpdateBot(me, &_preyNextActionMs, _preyQuestCredit))
+            {
+                sBotQuestMgr->PostponePreyCredit(me);
+                _preyQuestCredit = 0;
+            }
         }
         StopFollow();
         return;

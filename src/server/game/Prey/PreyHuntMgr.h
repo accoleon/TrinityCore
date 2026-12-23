@@ -172,6 +172,10 @@ public:
     bool IsInHuntZone(Player const* player) const;
     bool IsAmbushed(Player const* player) const;
 
+    // Another quest asks for the targets of some hunts by the kill credit of their creatures
+    static bool GivesKillCredit(Prey::HuntTarget const& target, uint32 creditEntry);
+    bool IsHuntKillCredit(uint32 creditEntry) const;
+
     // Staging: the Hunt Table offers this hunt until UpdateOffers runs again; false when the target has no row in the zone
     bool OfferHunt(uint32 questId, uint8 zone) const;
     // Staging: false without a hunt whose target still hides
@@ -193,6 +197,10 @@ public:
     bool OnAmbusherDamaged(Creature* ambusher, uint32& damage);
 
 private:
+    // The world state that carries a target's offer to the client's adventure map, and its value for the target's zone and difficulty
+    static int32 GetOfferWorldState(Prey::HuntTarget const& target);
+    static int32 GetOfferValue(Prey::HuntTarget const& target);
+
     struct Hunt;
     class UpdateEvent;
 

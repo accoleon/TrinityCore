@@ -165,10 +165,10 @@ void BotPreyMgr::NoteBotKilled(Player const* bot, Unit const* killer)
     itr->second.Deaths.push_back({ .KillerEntry = killer ? killer->GetEntry() : 0, .KillerName = killer ? killer->GetName() : std::string("environment") });
 }
 
-void BotPreyMgr::UpdateBot(Player* bot, uint32* nextActionMs)
+bool BotPreyMgr::UpdateBot(Player* bot, uint32* nextActionMs, uint32 wantedCredit)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
-        return;
+        return true;
 
     // The lock covers the map access only: the body casts, loots and walks. Only the bot's own map thread changes its State.
     ObjectGuid const guid = bot->GetGUID();
@@ -181,11 +181,14 @@ void BotPreyMgr::UpdateBot(Player* bot, uint32* nextActionMs)
         stored.Deaths.clear();
     }
 
+    entry.BotState.WantedCredit = wantedCredit;
     UpdateState(bot, entry.BotState, entry.Deaths, nextActionMs);
+    bool const nothingToTake = wantedCredit && entry.BotState.Current == Phase::NoOffer;
 
     std::lock_guard<std::mutex> lock(_entriesMutex);
     if (auto itr = _entries.find(guid); itr != _entries.end())
         itr->second.BotState = std::move(entry.BotState);
+    return !nothingToTake;
 }
 
 void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const& deaths, uint32* nextActionMs)
@@ -530,6 +533,8 @@ void BotPreyMgr::DoTable(Player* bot, State& state, uint32 now)
         Quest const* quest = sObjectMgr->GetQuestTemplate(offer->QuestId);
         if (auto itr = state.RefusedUntilMs.find(offer->QuestId); itr != state.RefusedUntilMs.end() && Before(now, itr->second))
             why = "failed_before";
+        else if (state.WantedCredit && !PreyHuntMgr::GivesKillCredit(*offer, state.WantedCredit))
+            why = "not_wanted";
         else if (!quest || !bot->SatisfyQuestWeek(quest, false))
             why = "done_this_week";
         else if (!bot->CanTakeQuest(quest, false))

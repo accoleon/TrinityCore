@@ -104,9 +104,15 @@ constexpr uint32 CURRENCY_REMNANT_OF_ANGUISH = 3392;
 constexpr uint32 PHASE_PREY_PERSONAL = 27237;
 constexpr int32 GOSSIP_NPC_OPTION_HUNT_TABLE = 59105;
 
+// The Hunt Table's offers: one world state per target, whose value names the zone and the difficulty.
+// Targets 1-30: 0 no offer, 1-12 the four zones of Quel'Thalas by difficulty, 13 and 14 two Hard hunts on the Coiled Isle.
+// Targets 31-34 are Nightmare hunts: 3, 6, 9, 12 the four zones, 0 the Coiled Isle.
 constexpr int32 WORLD_STATE_OFFER_BASE = 28969;
-constexpr uint8 WORLD_STATE_OFFER_COUNT = 30;
-constexpr uint8 MAX_DIFFICULTY = 3;
+constexpr int32 WORLD_STATE_ISLE_TARGET_OFFER_BASE = 30598;
+constexpr uint8 LAST_ROTATING_TARGET = 30;
+constexpr uint8 LAST_TARGET = 34;
+constexpr uint8 ZONE_COILED_ISLE = 5;
+constexpr int32 OFFER_COILED_ISLE_HARD = 13;
 
 // QuestInfo.Modifiers: every world quest type has 0x100, and so do hidden trackers (0x10) and important quests (0x400)
 constexpr int32 QUEST_INFO_WORLD_QUEST_MASK = 0x510;
@@ -318,7 +324,7 @@ void PreyHuntMgr::LoadFromDB()
     }
 
     //                                                     0       1     2           3            4         5         6         7             8            9              10
-    if (QueryResult result = WorldDatabase.Query("SELECT QuestID, Zone, Difficulty, TargetIndex, CrystalX, CrystalY, CrystalZ, CrystalEntry, TargetEntry, AmbusherEntry, TrapEntry FROM prey_hunt_target ORDER BY TargetIndex"))
+    if (QueryResult result = WorldDatabase.Query("SELECT QuestID, Zone, Difficulty, TargetIndex, CrystalX, CrystalY, CrystalZ, CrystalEntry, TargetEntry, AmbusherEntry, TrapEntry FROM prey_hunt_target ORDER BY TargetIndex, Zone"))
     {
         do
         {
@@ -335,7 +341,7 @@ void PreyHuntMgr::LoadFromDB()
 
             HuntZone const* zone = GetZone(target.Zone);
             bool valid = zone && _values.contains(uint8(target.Difficulty)) && sObjectMgr->GetQuestTemplate(target.QuestId)
-                && target.TargetIndex && target.TargetIndex <= WORLD_STATE_OFFER_COUNT;
+                && target.TargetIndex && target.TargetIndex <= LAST_TARGET;
             for (uint32 entry : { target.CrystalEntry, target.TargetEntry, target.AmbusherEntry, target.TrapEntry })
                 valid = valid && sObjectMgr->GetCreatureTemplate(entry);
             if (!valid)
@@ -353,29 +359,58 @@ void PreyHuntMgr::LoadFromDB()
     TC_LOG_INFO("server.loading", ">> Loaded {} Prey hunt targets in {} ms", _targets.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
+int32 PreyHuntMgr::GetOfferWorldState(HuntTarget const& target)
+{
+    return (target.TargetIndex > LAST_ROTATING_TARGET ? WORLD_STATE_ISLE_TARGET_OFFER_BASE : WORLD_STATE_OFFER_BASE) + target.TargetIndex;
+}
+
+int32 PreyHuntMgr::GetOfferValue(HuntTarget const& target)
+{
+    if (target.Zone != ZONE_COILED_ISLE)
+        return 3 * (target.Zone - 1) + int32(target.Difficulty);
+
+    if (target.TargetIndex > LAST_ROTATING_TARGET)
+        return 0;
+
+    // which of the isle's two Hard places a target takes is an estimate: both are on the map of every Hard quest
+    return OFFER_COILED_ISLE_HARD + (target.TargetIndex + 1) % 2;
+}
+
 void PreyHuntMgr::UpdateOffers()
 {
-    // The table offers one target per zone and difficulty. They change with the daily reset, an estimate: no source
-    // gives the period.
+    // The offers change with the daily reset, an estimate: no source gives the period.
     uint32 const period = uint32(sWorld->GetNextDailyQuestsResetTime() / DAY);
 
-    std::array<int32, WORLD_STATE_OFFER_COUNT> offers = { };
-    for (HuntZone const& zone : _zones)
+    std::map<int32, std::vector<HuntTarget const*>> rotating;           // by offer value: one target each
+    std::map<uint8, std::vector<HuntTarget const*>> alwaysOffered;      // by target: one zone each
+    std::map<int32, int32> offers;                                      // world state -> value
+    for (HuntTarget const& target : _targets)
     {
-        for (uint8 difficulty = 1; difficulty <= MAX_DIFFICULTY; ++difficulty)
+        if (target.TargetIndex > LAST_ROTATING_TARGET)
+            alwaysOffered[target.TargetIndex].push_back(&target);
+        else
         {
-            std::vector<HuntTarget const*> candidates;
-            for (HuntTarget const& target : _targets)
-                if (target.Zone == zone.Zone && uint8(target.Difficulty) == difficulty && !offers[target.TargetIndex - 1])
-                    candidates.push_back(&target);
-
-            if (!candidates.empty())
-                offers[candidates[period % candidates.size()]->TargetIndex - 1] = 3 * (zone.Zone - 1) + difficulty;
+            rotating[GetOfferValue(target)].push_back(&target);
+            offers[GetOfferWorldState(target)] = 0;
         }
     }
 
-    for (size_t i = 0; i < offers.size(); ++i)
-        WorldStateMgr::SetValue(WORLD_STATE_OFFER_BASE + int32(i) + 1, offers[i], false, nullptr);
+    for (auto& [value, candidates] : rotating)
+    {
+        std::erase_if(candidates, [&](HuntTarget const* target) { return offers[GetOfferWorldState(*target)] != 0; });
+        if (!candidates.empty())
+            offers[GetOfferWorldState(*candidates[period % candidates.size()])] = value;
+    }
+
+    // the targets are in different zones
+    for (auto const& [targetIndex, candidates] : alwaysOffered)
+    {
+        HuntTarget const* target = candidates[(period + targetIndex) % candidates.size()];
+        offers[GetOfferWorldState(*target)] = GetOfferValue(*target);
+    }
+
+    for (auto const& [worldState, value] : offers)
+        WorldStateMgr::SetValue(worldState, value, false, nullptr);
 }
 
 bool PreyHuntMgr::OpenHuntTable(Player* player, Creature* table)
@@ -415,7 +450,7 @@ std::vector<HuntTarget const*> PreyHuntMgr::GetOffers() const
 {
     std::vector<HuntTarget const*> offers;
     for (HuntTarget const& target : _targets)
-        if (WorldStateMgr::GetValue(WORLD_STATE_OFFER_BASE + target.TargetIndex, nullptr) == 3 * (target.Zone - 1) + int32(target.Difficulty))
+        if (WorldStateMgr::GetValue(GetOfferWorldState(target), nullptr) == GetOfferValue(target))
             offers.push_back(&target);
     return offers;
 }
@@ -486,6 +521,16 @@ std::vector<HuntObject> PreyHuntMgr::GetHuntObjects(Player const* player) const
     return objects;
 }
 
+bool PreyHuntMgr::GivesKillCredit(HuntTarget const& target, uint32 creditEntry)
+{
+    return std::ranges::contains(sObjectMgr->GetCreatureTemplate(target.TargetEntry)->KillCredit, creditEntry);
+}
+
+bool PreyHuntMgr::IsHuntKillCredit(uint32 creditEntry) const
+{
+    return creditEntry && std::ranges::any_of(_targets, [=](HuntTarget const& target) { return GivesKillCredit(target, creditEntry); });
+}
+
 bool PreyHuntMgr::IsInHuntZone(Player const* player) const
 {
     HuntTarget const* target = GetActiveTarget(player);
@@ -505,7 +550,7 @@ bool PreyHuntMgr::OfferHunt(uint32 questId, uint8 zone) const
     if (itr == _targets.end())
         return false;
 
-    WorldStateMgr::SetValue(WORLD_STATE_OFFER_BASE + itr->TargetIndex, 3 * (itr->Zone - 1) + int32(itr->Difficulty), false, nullptr);
+    WorldStateMgr::SetValue(GetOfferWorldState(*itr), GetOfferValue(*itr), false, nullptr);
     return true;
 }
 

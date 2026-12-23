@@ -1,0 +1,20 @@
+# Four level 90 bots of four classes on the Coiled Isle quest line, at Astalor Bloodsworn in his Sanctum (Silvermoon City).
+# 93024 is the quest of the isle's unlock criterion (the first objective of 96466).
+defaults
+  level 90
+  quests rewarded 90806 92926 92945 93043 93086 93024 96004
+  gear provision dps mplus 10
+  at 0 8552 -4925 45.5
+
+bot Isleqpal human male paladin retribution
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 2
+bot Isleqhun dwarf male hunter beastmastery
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 2
+bot Isleqlok undead male warlock destruction
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 2
+bot Isleqdru nightelf female druid balance
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 2

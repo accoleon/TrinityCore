@@ -2394,6 +2394,7 @@ private:
     uint32 _questNextActionMs = 0;
     /// The same for the Prey goal's controller.
     uint32 _preyNextActionMs = 0;
+    uint32 _preyQuestCredit = 0;                // questing: the kill credit a Prey hunt is played for, 0 = none
     /// The goal reads (`GetBotGoal`, `ConsumeGoalChange`, `HoldsRouteInInstance`, the assist keys), refreshed on a
     /// slow tick and on any map or instance change.
     struct GoalReads

@@ -23,6 +23,7 @@
 #include "BotQuestMgr.h"
 #include "BotAI.h"
 #include "BotPoolMgr.h"
+#include "BotPreyMgr.h"
 #include "BotConsumables.h"
 #include "BotGuideCondition.h"
 #include "BotLfgMgr.h"
@@ -51,6 +52,7 @@
 #include "Opcodes.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "PreyHuntMgr.h"
 #include "QuestDef.h"
 #include "SharedDefines.h"
 #include "Spell.h"
@@ -1553,6 +1555,55 @@ bool BotQuestMgr::UpdateGoalLayers(Player* bot, GoalWork const& work, uint32* ne
     bool const held = RunTargetLayer(bot, state, nullptr);
     state.Goal = nullptr;
     return held;
+}
+
+uint32 BotQuestMgr::PreyCreditWanted(Player* bot)
+{
+    uint32 const now = getMSTime() | 1;
+    State& state = StateFor(bot->GetGUID());
+    if (state.PreyQuest)
+    {
+        if (bot->GetQuestStatus(state.PreyQuest) == QUEST_STATUS_INCOMPLETE || sPreyHuntMgr->HasActiveHunt(bot))
+            return state.PreyCredit;
+
+        GuideEv("quest", "prey_hunt_end", bot, state).UInt("quest", state.PreyQuest).Emit();
+        state.PreyQuest = 0;
+        state.PreyCredit = 0;
+        sBotPreyMgr->StopBot(bot->GetGUID());
+        return 0;
+    }
+
+    if (!state.Route || state.Step >= state.Route->Steps.size() || (state.PreyAskAgainMs && int32(state.PreyAskAgainMs - now) > 0))
+        return 0;
+
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    Quest const* quest = step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+    if (!quest)
+        return 0;
+
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->IsQuestObjectiveComplete(step.QuestId, objective.ID) || !sPreyHuntMgr->IsHuntKillCredit(objective.ObjectID))
+            continue;
+
+        state.PreyQuest = step.QuestId;
+        state.PreyCredit = objective.ObjectID;
+        GuideEv("quest", "prey_hunt", bot, state).UInt("quest", state.PreyQuest).UInt("credit", state.PreyCredit).Emit();
+        return state.PreyCredit;
+    }
+    return 0;
+}
+
+void BotQuestMgr::PostponePreyCredit(Player* bot)
+{
+    static constexpr uint32 PREY_ASK_AGAIN_MS = 10 * MINUTE * IN_MILLISECONDS;
+
+    State& state = StateFor(bot->GetGUID());
+    GuideEv("quest", "prey_hunt_none", bot, state).UInt("quest", state.PreyQuest).UInt("retry_s", PREY_ASK_AGAIN_MS / IN_MILLISECONDS).Emit();
+    state.PreyQuest = 0;
+    state.PreyCredit = 0;
+    state.PreyAskAgainMs = (getMSTime() + PREY_ASK_AGAIN_MS) | 1;
+    sBotPreyMgr->StopBot(bot->GetGUID());
 }
 
 // A possessed unit, a held pull, a bobber, a cast in flight, the vendor's summon.

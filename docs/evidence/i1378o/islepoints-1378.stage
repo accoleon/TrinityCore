@@ -1,0 +1,11 @@
+# Three bots at the isle's crystal points; `bots position` reads the ground heights there.
+defaults
+  level 90
+  goal none
+
+bot Islepta human male paladin retribution
+  at 0 4896 -11462 200
+bot Isleptb dwarf male hunter beastmastery
+  at 0 6100 -10600 200
+bot Isleptc undead male warlock destruction
+  at 0 5900 -12150 200

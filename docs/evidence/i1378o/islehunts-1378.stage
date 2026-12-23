@@ -1,0 +1,31 @@
+# Four bots of four classes in Astalor's Sanctum with Prey: Anguish Season (96004) in the log. Each has three of the four isle
+# hunts rewarded, so the step of 96004 makes it take the fourth. 1271453 is the reward spell that unlocks every difficulty.
+defaults
+  level 90
+  gear provision dps mplus 10
+  at 0 8514.5 -4929.5 26.6
+
+bot Islhpal human male paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086 93024 95022 95023 95024
+  quest 96004 held
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Islhpal 1271453
+bot Islhhun dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086 93024 95021 95023 95024
+  quest 96004 held
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Islhhun 1271453
+bot Islhlok undead male warlock destruction
+  quests rewarded 90806 92926 92945 93043 93086 93024 95021 95022 95024
+  quest 96004 held
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Islhlok 1271453
+bot Islhdru nightelf female druid balance
+  quests rewarded 90806 92926 92945 93043 93086 93024 95021 95022 95023
+  quest 96004 held
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Islhdru 1271453

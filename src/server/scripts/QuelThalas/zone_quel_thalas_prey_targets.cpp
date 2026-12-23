@@ -18,9 +18,11 @@
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "Containers.h"
 #include "Creature.h"
 #include "PreyHuntMgr.h"
 #include "SmartAI.h"
+#include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
 
@@ -54,7 +56,16 @@ enum PreyTargetSpells
     SPELL_GRAVITY_WELL_AREA                 = 1255855,
 
     // Death knight
-    SPELL_FATAL_GRASP_PULL                  = 1256210
+    SPELL_FATAL_GRASP_PULL                  = 1256210,
+
+    // Coiled Isle
+    SPELL_POISON_BOLT_MISSILE               = 1287017,
+    SPELL_NOXIOUS_SPITFALL_MISSILE          = 1287223,
+    SPELL_VENOM_DASH_PICK_TARGET            = 1287312,
+    SPELL_VENOM_DASH_AREA                   = 1287314,
+    SPELL_VENOM_DASH_CHARGE                 = 1287320,
+    SPELL_POISON_TIDE_MARK                  = 1288078,
+    SPELL_POISON_TIDE_MISSILE               = 1288082
 };
 
 // The combat of a Prey target. Its abilities, their timers and its texts are smart_scripts and creature_text
@@ -64,6 +75,8 @@ struct npc_prey_target : public SmartAI
 {
     static constexpr uint32 NPC_FIRST_AMBUSHER = 247334;
     static constexpr uint32 NPC_LAST_AMBUSHER = 247363;
+    static constexpr uint32 NPC_FIRST_ISLE_AMBUSHER = 268756;
+    static constexpr uint32 NPC_LAST_ISLE_AMBUSHER = 268759;
 
     explicit npc_prey_target(Creature* creature) : SmartAI(creature) { }
 
@@ -93,16 +106,23 @@ struct npc_prey_target : public SmartAI
         SmartAI::DamageTaken(doneBy, damage, damageType, spellInfo);
 
         // every hit: the hunt also takes away the damage dealt to an ambusher that already flees
-        if (me->GetEntry() >= NPC_FIRST_AMBUSHER && me->GetEntry() <= NPC_LAST_AMBUSHER && sPreyHuntMgr->OnAmbusherDamaged(me, damage))
+        if (IsAmbusher() && sPreyHuntMgr->OnAmbusherDamaged(me, damage))
             _flees = true;
     }
 
 private:
+    bool IsAmbusher() const
+    {
+        uint32 const entry = me->GetEntry();
+        return (entry >= NPC_FIRST_AMBUSHER && entry <= NPC_LAST_AMBUSHER) || (entry >= NPC_FIRST_ISLE_AMBUSHER && entry <= NPC_LAST_ISLE_AMBUSHER);
+    }
+
     bool _flees = false;
 };
 
 // 1254818 - Earthgrab Totem, 1255170 - Explosive Scattershot, 1255466 - Impending Justice, 1253008 - Missile Barrage,
-// 1255851 - Gravity Well, 1256204 - Fatal Grasp, 1253228 - Null-Magic Missiles, 1257216 - Astral Impact, 1254933 - Totemic Call
+// 1255851 - Gravity Well, 1256204 - Fatal Grasp, 1253228 - Null-Magic Missiles, 1257216 - Astral Impact, 1254933 - Totemic Call,
+// 1287004 - Poison Bolt, 1287195 - Noxious Spitfall, 1287316 - Venom Dash, 1288076 - Poison Tide
 // The cast only picks its targets; the spell given here is what lands on each of them.
 class spell_prey_cast_on_picked_target : public SpellScript
 {
@@ -126,6 +146,53 @@ private:
     }
 
     uint32 _spellId;
+};
+
+// 1287312 - Venom Dash: the caster charges through one hunter; the area it carries hurts everyone it passes
+class spell_prey_venom_dash : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VENOM_DASH_AREA, SPELL_VENOM_DASH_CHARGE });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Trinity::Containers::RandomResize(targets, 1);
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_VENOM_DASH_AREA, TRIGGERED_FULL_MASK);
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_VENOM_DASH_CHARGE, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_prey_venom_dash::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENTRY);
+        OnEffectHitTarget += SpellEffectFn(spell_prey_venom_dash::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1288078 - Poison Tide: the poison lands where the marked hunter stands when the mark runs out
+class spell_prey_poison_tide : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_POISON_TIDE_MISSILE });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->IsAlive() && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            caster->CastSpell(GetTarget()->GetPosition(), SPELL_POISON_TIDE_MISSILE, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_prey_poison_tide::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
 };
 
 // 1251801 - Whirling Axe (areatrigger 39364), 1251953 - Cyclone Axe (areatrigger 39371): the axe flies to the target's spot and spins there until it expires
@@ -169,5 +236,11 @@ void AddSC_quel_thalas_prey_targets()
     RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_astral_impact", SPELL_ASTRAL_IMPACT_MISSILE);
     RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_totemic_call_earthgrab", SPELL_TOTEMIC_CALL_EARTHGRAB);
     RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_totemic_call_incapacitator", SPELL_TOTEMIC_CALL_INCAPACITATOR);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_poison_bolt", SPELL_POISON_BOLT_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_noxious_spitfall", SPELL_NOXIOUS_SPITFALL_MISSILE);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_venom_dash_cast", SPELL_VENOM_DASH_PICK_TARGET);
+    RegisterSpellScriptWithArgs(spell_prey_cast_on_picked_target, "spell_prey_poison_tide_cast", SPELL_POISON_TIDE_MARK);
+    RegisterSpellScript(spell_prey_venom_dash);
+    RegisterSpellScript(spell_prey_poison_tide);
     RegisterAreaTriggerAI(at_prey_whirling_axe);
 }

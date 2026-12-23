@@ -247,6 +247,11 @@ public:
     /// action throttle (\a nextActionMs: when the next call is due), a cast under way, the retreat, the fights, the loot. Drops a guide
     /// route a former goal left. True when a layer owns the tick; the goal acts on false only.
     bool UpdateGoalLayers(Player* bot, GoalWork const& work, uint32* nextActionMs);
+    /// The kill credit of a Prey target that the guide's current step asks for, 0 = none: BotPreyMgr plays the hunt for it. Once a
+    /// step asked, the answer stays until the quest has its credit and no hunt is under way.
+    uint32 PreyCreditWanted(Player* bot);
+    /// No hunt can be taken for that credit now: the guide goes on without it and asks again later.
+    void PostponePreyCredit(Player* bot);
     /// The way to \a dest for such a goal, on this map or another: a routed trip, then the last yards walked. Call it every
     /// action tick until it stops returning Travelling. A trip that cannot be made returns Failed and never stops the bot.
     CrossMapTravel GoalTravel(Player* bot, WorldLocation const& dest, float arrivalYd, std::string& failure);
@@ -489,6 +494,11 @@ private:
 
         // When the pool hold (a Dungeon Finder wait's fill) froze the route, 0 = not held.
         uint32 WaitHoldMs = 0;
+
+        // Prey hunt: the quest and the kill credit BotPreyMgr plays a hunt for, 0 = none, and when the guide may ask again.
+        uint32 PreyQuest = 0;
+        uint32 PreyCredit = 0;
+        uint32 PreyAskAgainMs = 0;
     };
 
     /// The step's two budgets: the travel and the interaction clocks, and the target layer's uncharged hold. Owned by
