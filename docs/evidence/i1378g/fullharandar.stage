@@ -1,0 +1,10 @@
+# A second Harandar hunter for the full hunt, staged in the same boot as preytargets-zones-1378.stage.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Fullhara human male paladin retribution
+  gear provision dps heroic
+  .bots cast Fullhara 1271434
