@@ -1,0 +1,8 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_80_world
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_80_chara
+PASS  4  db  112 == 112  SELECT COUNT(*) FROM world_quest_variable
+PASS  5  db  745000 >= 683200  SELECT money FROM characters WHERE name='Venever'
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM character_queststatus s JOIN characters
+PASS  7  log  1 == 1  Loaded 263 world quests of 112 world states
+PASS  8  log  0 == 0  world_quest
+check: 7 passed, 0 failed

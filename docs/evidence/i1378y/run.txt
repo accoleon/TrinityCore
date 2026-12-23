@@ -30,3 +30,17 @@ INFO WTH reply req=17 player=Wqview ok=1 json={"results":[[false]]}
 INFO WTH reply req=18 player=Wqview ok=1 json={"results":[[true,594,true]]}
 INFO WTH reply req=19 player=Wqview ok=1 json={"results":[[false,false,true]]}
 INFO WTH reply req=22 player=Wqview ok=1 json={"results":[["Harandar",false,false]]}
+
+# Venever's two runs (telemetry); its money was 341600 after the first and 683200 after the second (34 gold 16 silver each)
+12-23 08:33:45.831  3299  Guide.quest.objectives_done       bot         70        {"step":27,"quest":96591}
+12-23 08:43:28.045  6323  Guide.quest.objectives_done       bot        437    86  {"step":27,"quest":96591}
+
+# restart on the committed build 74c5f28a87da: the 110 world states without a slice row are identical (value, start, end) before and after;
+# Wqview logged out with 96589 in the log (accepted 1798044409) and logged in after its end: the quest is not in the log
+INFO World quest variable 30562: value 4 ended, none active for 90 s
+INFO World quest variable 30564: value 4 ended, none active for 300 s
+INFO >> Loaded 263 world quests of 112 world states, 2 changed, in 5 ms
+INFO Task quest area: Wqview (Player-1-0000005F) entered the area of quest 96589: CanTakeQuest/CanAddQuest refused
+INFO Task quest area: Wqview (Player-1-0000005F) entered the area of quest 96589: CanTakeQuest/CanAddQuest refused
+INFO WTH reply req=1 player=Wqview ok=1 json={"results":[["",false,true]]}
+INFO World quest variable 30562: value 4 active for 600 s (quests 96591)
