@@ -153,6 +153,8 @@ private:
     void DoTable(Player* bot, State& state, uint32 now);
     void DoToZone(Player* bot, State& state, Prey::HuntStatus const& status, uint32 now);
     void DoHunting(Player* bot, State& state, Prey::HuntStatus const& status, Prey::HuntObject const* object, uint32 elapsed, uint32 now);
+    /// The fight starts with the target's arrival; a bot that got away from the crystal goes back to it.
+    void CheckCrystalPhase(Player* bot, State& state, Prey::HuntStatus const& status, bool targetUp, uint32 now);
     void DoCrystal(Player* bot, State& state, Prey::HuntStatus const& status, std::vector<Prey::HuntObject> const& objects, uint32 now);
 
     bool Travel(Player* bot, State& state, WorldLocation const& dest, float arrivalYd, uint32 now);

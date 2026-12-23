@@ -44,6 +44,8 @@ namespace
     constexpr uint32 NPC_COALESCED_ANGUISH = 257205;
 
     constexpr float TABLE_REACH_YD = 6.0f;              // PreyHuntMgr opens the table within 10 yd
+    constexpr float TABLE_KEEP_YD = 9.0f;               // bots make room for each other around it
+    constexpr float CRYSTAL_KEEP_YD = 60.0f;            // farther than this, a routed way back
     constexpr float ZONE_ARRIVAL_YD = 25.0f;
     constexpr float CRYSTAL_ARRIVAL_YD = 8.0f;
     constexpr float HUNTING_GROUND_YD = 300.0f;         // the hunt is played this close around the crystal point
@@ -203,13 +205,17 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
 
     SelectPhase(bot, state, status, now);
 
+    std::vector<HuntObject> const objects = sPreyHuntMgr->GetHuntObjects(bot);
+    // Before the time limit and the bot's own layers: they hold the tick for as long as the fight lasts.
+    if (status && status->Stage == Stage::Revealed)
+        CheckCrystalPhase(bot, state, *status, FindObject(objects, ObjectType::Target) != nullptr, now);
+
     if (uint32 const limit = GetPhaseInfo(state.Current).LimitMs; limit && now - state.PhaseStartMs >= limit && !bot->IsInFlight())
     {
         HandleTimeout(bot, state, now);
         return;
     }
 
-    std::vector<HuntObject> const objects = sPreyHuntMgr->GetHuntObjects(bot);
     BotQuestMgr::GoalWork work;
     work.Key = state.HuntKey;
     HuntObject const* object = nullptr;
@@ -489,7 +495,7 @@ void BotPreyMgr::DoToTable(Player* bot, State& state, uint32 now)
 
 void BotPreyMgr::DoTable(Player* bot, State& state, uint32 now)
 {
-    Creature* table = bot->FindNearestCreature(NPC_HUNT_TABLE, TABLE_REACH_YD);
+    Creature* table = bot->FindNearestCreature(NPC_HUNT_TABLE, TABLE_KEEP_YD);
     if (!table)
     {
         Enter(bot, state, Phase::ToTable, "no_table_near", now);
@@ -524,7 +530,7 @@ void BotPreyMgr::DoTable(Player* bot, State& state, uint32 now)
             why = "not_allowed";
         else
         {
-            BotRouterResult const route = sBotRouter->Reach(bot, offer->Crystal.GetMapId(), offer->Crystal.GetPositionX(), offer->Crystal.GetPositionY(), offer->Crystal.GetPositionZ());
+            BotRouterResult const route = sBotQuestMgr->GoalRoute(bot, offer->Crystal);
             if (!route.Found)
                 why = "no_route";
             else if (route.TotalS < bestSeconds)
@@ -700,16 +706,26 @@ bool BotPreyMgr::PickSpot(Player* bot, State& state, WorldLocation const& crysta
     return false;
 }
 
-void BotPreyMgr::DoCrystal(Player* bot, State& state, HuntStatus const& status, std::vector<HuntObject> const& objects, uint32 now)
+void BotPreyMgr::CheckCrystalPhase(Player* bot, State& state, HuntStatus const& status, bool targetUp, uint32 now)
 {
-    HuntObject const* target = FindObject(objects, ObjectType::Target);
-    if (target && state.Current != Phase::Fight)
+    if (targetUp)
     {
+        if (state.Current == Phase::Fight)
+            return;
         BotEvent("Prey", "fight", "start").Bot(bot).UInt("quest", state.HuntQuest).UInt("entry", status.Target->TargetEntry)
             .UInt("fight", state.FightsLost + 1).Real("hp", bot->GetHealthPct()).Emit();
         Enter(bot, state, Phase::Fight, "target_up", now);
+        return;
     }
 
+    if ((state.Current == Phase::Rest || state.Current == Phase::Challenge) && !bot->IsInCombat()
+        && (bot->GetMapId() != status.Target->Crystal.GetMapId() || bot->GetExactDist2d(status.Target->Crystal) > CRYSTAL_KEEP_YD))
+        Enter(bot, state, Phase::ToCrystal, "left_the_crystal", now);
+}
+
+void BotPreyMgr::DoCrystal(Player* bot, State& state, HuntStatus const& status, std::vector<HuntObject> const& objects, uint32 now)
+{
+    HuntObject const* target = FindObject(objects, ObjectType::Target);
     HuntObject const* crystal = FindObject(objects, ObjectType::Crystal);
     switch (state.Current)
     {

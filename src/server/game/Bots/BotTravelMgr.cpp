@@ -2401,6 +2401,9 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
     // A mount with a cast time fails with SPELL_FAILED_MOVING while the bot walks; stop first.
     if (bot->isMoving())
         bot->StopMoving();
+    // The client leaves a form that cannot ride (Moonkin, Ghost Wolf) before it sends the mount's cast.
+    if ((bot->GetClass() == CLASS_DRUID || bot->GetClass() == CLASS_SHAMAN) && bot->GetShapeshiftForm() != FORM_NONE && bot->IsInDisallowedMountForm())
+        bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
     SpellCastResult const result = bot->CastSpell(bot, mountSpell);
     // The mounted aura can still be dropped right after a successful cast (a
     // capability that resolved to nothing in this area), so the verdict is

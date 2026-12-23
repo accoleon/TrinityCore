@@ -1,0 +1,45 @@
+# Twelve level 90 hunters of twelve classes on goal prey, on the street east of Astalor's Sanctum (Silvermoon City).
+# 1271434 is the reward spell of 93086 (it unlocks the Normal difficulty): a quest staged as rewarded does not cast it.
+defaults
+  level 90
+  quests rewarded 90806 92926 92945 93043 93086
+  gear provision dps heroic
+  at 0 8628 -4921 18.71
+  goal prey
+
+bot Preydk human male deathknight frost
+  .bots cast Preydk 1271434
+
+bot Preydh bloodelf female demonhunter havoc
+  .bots cast Preydh 1271434
+
+bot Preydru nightelf female druid balance
+  .bots cast Preydru 1271434
+
+bot Preyhun dwarf male hunter beastmastery
+  .bots cast Preyhun 1271434
+
+bot Preymag human female mage frost
+  .bots cast Preymag 1271434
+
+bot Preymon pandaren alliance male monk windwalker
+  .bots cast Preymon 1271434
+
+bot Preypal human male paladin retribution
+  .bots cast Preypal 1271434
+
+bot Preypri human female priest shadow
+  .bots cast Preypri 1271434
+
+bot Preyrog orc male rogue outlaw
+  .bots cast Preyrog 1271434
+
+bot Preysha orc female shaman elemental
+  .bots cast Preysha 1271434
+
+bot Preylok undead male warlock destruction
+  .bots cast Preylok 1271434
+
+bot Preywar orc male warrior arms
+  .bots cast Preywar 1271434
+

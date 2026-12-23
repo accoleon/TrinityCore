@@ -5730,6 +5730,33 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
 }
 
+BotRouterResult BotQuestMgr::GoalRoute(Player* bot, WorldLocation const& dest) const
+{
+    constexpr float DIRECT_FLY_YD_PER_S = 20.0f;
+    constexpr float DIRECT_WALK_YD_PER_S = 10.0f;
+
+    BotRouterResult r = sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
+    if ((r.Found && !r.Hops.empty()) || bot->GetMapId() != dest.GetMapId() || bot->GetMap()->Instanceable())
+        return r;
+
+    BotRouterHop hop;
+    hop.Kind = "walk";      // the walk hop's executor flies it when the bot can
+    hop.Title = "direct";
+    hop.Src.Map = bot->GetMapId();
+    hop.Src.X = bot->GetPositionX();
+    hop.Src.Y = bot->GetPositionY();
+    hop.Src.Z = bot->GetPositionZ();
+    hop.Dst.Map = dest.GetMapId();
+    hop.Dst.X = dest.GetPositionX();
+    hop.Dst.Y = dest.GetPositionY();
+    hop.Dst.Z = dest.GetPositionZ();
+    hop.CostS = bot->GetExactDist2d(dest) / (BotTravelMgr::CanFlyByTravel(bot) ? DIRECT_FLY_YD_PER_S : DIRECT_WALK_YD_PER_S);
+    r.Found = true;
+    r.TotalS = hop.CostS;
+    r.Hops.assign(1, hop);
+    return r;
+}
+
 BotQuestMgr::CrossMapTravel BotQuestMgr::GoalTravel(Player* bot, WorldLocation const& dest, float arrivalYd, std::string& failure)
 {
     State& state = StateFor(bot->GetGUID());
@@ -5753,7 +5780,7 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::GoalTravel(Player* bot, WorldLocation c
         if (bot->GetMapId() == dest.GetMapId() && BotTravelMgr::InReach(bot, dest, arrivalYd))
             return CrossMapTravel::Arrived;
 
-        BotRouterResult const r = PlanRoute(bot, state, dest);
+        BotRouterResult const r = GoalRoute(bot, dest);
         if (!r.Found || r.Hops.empty())
         {
             state.GoalTravelFailure = Trinity::StringFormat("no_route: from map {} {} to map {} {}", bot->GetMapId(), bot->GetPosition().ToString(),
