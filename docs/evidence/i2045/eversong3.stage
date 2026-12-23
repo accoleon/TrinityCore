@@ -1,0 +1,13 @@
+# Vaelith Sunplume's pond quests: the guide's rows for them apply once quest 86650 is rewarded.
+defaults
+  level 82
+  gear provision dps
+  money 5000000
+  goal questing
+
+bot Groost human male rogue outlaw
+  quests rewarded 86650
+  quest 89386 held
+  quest 89384 held
+  at creature 241553
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 477
