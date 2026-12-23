@@ -39,6 +39,8 @@ namespace BotForcesRules
     /// A pack is left out of the route only for at least this many seconds.
     constexpr double LEAVE_MIN_SEC = 5.0;
     constexpr double NO_WAY = -1.0;
+    /// The surplus the plan keeps while packs are left to fight: a creature or two that is lost or cannot be pulled costs no way back.
+    constexpr uint32 RESERVE = 10;
 
     /// The run's enemy forces: what it has, what it needs, what the living creatures of its planned pulls give and what the
     /// bosses still to come give.
@@ -52,6 +54,8 @@ namespace BotForcesRules
         uint32 Planned() const { return Have + Pulls + Bosses; }
         uint32 Short() const { return Have < Need && Planned() < Need ? Need - Planned() : 0; }
         uint32 Surplus() const { return Planned() > Need ? Planned() - Need : 0; }
+        /// What the route may give up: the surplus over the reserve.
+        uint32 Spare() const { return Surplus() > RESERVE ? Surplus() - RESERVE : 0; }
     };
 
     /// A place the party still goes to, in its order: a route pull not started yet, or a boss. \a Section: how many bosses of the

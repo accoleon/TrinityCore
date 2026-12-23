@@ -456,3 +456,23 @@ TEST_CASE("BotGateRules: the members choose their spawns before the puller", "[b
     REQUIRE_FALSE(MembersFirst(false, true, 100, 500));
     REQUIRE(MembersFirst(false, true, 500, 500));
 }
+
+TEST_CASE("BotGateRules::ShareOut sends a member to spend only when nothing is left for it to gather", "[BotGateRules]")
+{
+    // The urn is on the way, the bush is not.
+    std::vector<Site> const sites{ { 10, 0, Part::Spends, { true, true } }, { 60, 40, Part::Gathers, { true, true } } };
+    std::vector<Errand> const errands = ShareOut({ { 0, 0 }, { 5, 0 } }, sites, 100, 0, 6, 6, 0);
+    REQUIRE(errands.size() == 2);
+    REQUIRE(errands[0].Site == 1);
+    REQUIRE(errands[1].Site == 0);
+    // The bush is not its to reach: it spends.
+    REQUIRE(ShareOut({ { 0, 0 } }, { { 10, 0, Part::Spends, { true } }, { 60, 40, Part::Gathers, { false } } }, 100, 0, 6, 6, 0).size() == 1);
+}
+
+TEST_CASE("BotGateRules::LeavesFight: no fight for a spawn the gate does not need", "[BotGateRules]")
+{
+    REQUIRE(LeavesFight(45.0, 2, 2));
+    REQUIRE_FALSE(LeavesFight(45.0, 1, 2));
+    REQUIRE_FALSE(LeavesFight(0.0, 5, 1));
+    REQUIRE_FALSE(LeavesFight(45.0, 0, 0));
+}

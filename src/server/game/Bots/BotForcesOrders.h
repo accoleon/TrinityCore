@@ -48,9 +48,10 @@ class Player;
 /// route nor after the last boss. A pack chosen becomes a pull of the run's route (`BotDungeonRoute::Compose`), so the pickers,
 /// the gathers, the overlap and the lust plan take it as any other; its order stays on the board until it is dead.
 ///
-/// Too much, with `Bot.Dungeon.ForcesLeaveOut`: a pack of the route not started yet is left standing when the rest still reaches the need and nothing else needs
-/// it dead: it stands `KEEP_YD` clear of the walks between the other places, `STAND_YD` of every gather's stand and of the
-/// spawns of the gates and boons, walks no path, is linked to nothing that is pulled, and is no boss, lust or carried pull.
+/// Too much, with `Bot.Dungeon.ForcesLeaveOut`: a pack of the route not started yet is left standing when the rest still reaches the need with
+/// `BotForcesRules::RESERVE` to spare and nothing else needs it dead: it stands `KEEP_YD` clear of the walks between the other places, `STAND_YD` of every gather's stand and of the
+/// spawns of the gates and boons, walks no path, is linked to nothing that is pulled, and is no boss, lust or carried pull and no pull a passage
+/// (`BotPassageOrders`) comes before.
 ///
 /// Rows: `Group.forces.reading` (each change of what the run will have at its end, with the creatures given up), `Group.forces.plan`
 /// (the packs chosen with place and seconds, and why each other pack was refused).

@@ -26,6 +26,7 @@
 #include "BotGuideMgr.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPassageOrders.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
 #include "GameObject.h"
@@ -471,7 +472,7 @@ void BotForcesOrders::PlanRun(BotInstanceController& controller, InstanceMap* ma
     party.Read = true;
     CloseOrders(controller, party, run, map, survey, now);
 
-    bool const over = sBotConfig->Dungeon.ForcesLeaveOut && reading.Surplus();
+    bool const over = sBotConfig->Dungeon.ForcesLeaveOut && reading.Spare();
     if ((!reading.Short() && !over) || run.Wipe || run.Ending || run.Recovery.Active || !tank->IsAlive())
     {
         party.OffMs = 0;
@@ -883,7 +884,7 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
     if (std::any_of(party.Fetches.begin(), party.Fetches.end(), [&](Fetch const& fetch) { return std::any_of(fetch.Spawns.begin(), fetch.Spawns.end(),
         [&](uint64 spawn) { return survey.Planned.count(spawn) != 0; }); }))
         return;
-    uint32 const surplus = survey.Now.Surplus();
+    uint32 const surplus = survey.Now.Spare();
     Map* const map = tank->GetMap();
     std::vector<Survey::PullView const*> of;
     std::vector<Stop> const stops = survey.Stops(run, of);
@@ -930,6 +931,9 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
                 if (k == stops.size())
                     return "linked";
                 section = stops[k].Section;
+                // The passage lane walks the party past creatures before this pull: without the pull it would walk there unconcealed.
+                if (BotPassageOrders::OpenBefore(controller, tank, run, of[k]->Of->Number))
+                    return "passage";
                 if (IsEncounterBoss(creature))
                     return "boss";
                 if (PatrolPathOf(creature))

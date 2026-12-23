@@ -359,6 +359,13 @@ namespace BotGateRules
         return best;
     }
 
+    /// Whether the puller leaves the gathering spawn it would go to, whose trip costs a fight of \a fightSec: the members have a \a clear way
+    /// to as many others as are still \a wanted, so the fight gives the gate nothing.
+    constexpr bool LeavesFight(double fightSec, uint32 clear, uint32 wanted)
+    {
+        return fightSec > 0.0 && wanted && clear >= wanted;
+    }
+
     /// The fights of the creatures at \a places: those within \a linkYd of one another, over any number of steps, are one fight. Each
     /// is the indices of its creatures.
     template <typename Place>
@@ -420,7 +427,8 @@ namespace BotGateRules
     }
 
     /// Shares the spawns out, one for each helper: the damage dealers first, then the next rank; within a rank the pair with
-    /// the shortest way over the spawn to the rally point, the nearer spawn among equals. At most \a gathers and \a spends
+    /// the shortest way over the spawn to the rally point, the nearer spawn among equals. A member spends only when no gathering spawn is
+    /// left for it: what is gathered is spent in one visit, by those that are done. At most \a gathers and \a spends
     /// spawns of each part, and no detour over \a maxDetourYd (0: no bound).
     inline std::vector<Errand> ShareOut(std::vector<Helper> const& helpers, std::vector<Site> const& sites, float rallyX, float rallyY,
         uint32 gathers, uint32 spends, float maxDetourYd)
@@ -449,7 +457,10 @@ namespace BotGateRules
                             continue;
                         float const yd = std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y);
                         float const trip = yd + std::hypot(rallyX - site.X, rallyY - site.Y);
-                        if (found && (trip > bestTrip + 0.5f || (trip > bestTrip - 0.5f && yd >= bestYd)))
+                        bool const spendsBest = found && sites[best.Site].Of == Part::Spends;
+                        if (found && !spendsBest && site.Of == Part::Spends)
+                            continue;
+                        if (found && spendsBest == (site.Of == Part::Spends) && (trip > bestTrip + 0.5f || (trip > bestTrip - 0.5f && yd >= bestYd)))
                             continue;
                         found = true;
                         best = { h, i, detour };

@@ -230,8 +230,12 @@ private:
     /// The nearest spawn a member is on its way to while pulls of the route are left before the boss; null for none.
     static GateSpawn const* ErrandOnWay(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate);
     /// The middle of the spending spawns, where the gathered is brought; none when the gate has no such uses.
-    static std::optional<std::pair<float, float>> SpendsAt(Party const& party, Gate const& gate);
-    /// The chosen spawn when it is still usable, else a new choice from the open ones; null when none is left.
+    static std::optional<Position> SpendsAt(Party const& party, Gate const& gate);
+    /// How many gathering spawns of \a open (\a parts: what each does) a damage dealer that is not in a fight reaches without waking a creature.
+    static uint32 ClearForMembers(BotInstanceController& controller, Party const& party, Player* puller, Run const& run,
+        std::vector<GateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts);
+    /// The chosen spawn when it is still usable, else a new choice from the open ones; null when none is left, or when the choice would
+    /// cost a fight and the members reach enough others (`BotGateRules::LeavesFight`).
     static GateSpawn const* ChooseSpawn(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate);
     /// The member that uses \a spawn now, or null.
     static Player* ChooseUser(BotInstanceController& controller, Party const& party, Player* puller, Run const& run, GateSpawn const& spawn, uint32 heldSpell, uint32 now);

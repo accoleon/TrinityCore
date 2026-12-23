@@ -23,6 +23,7 @@
 #include "BotGateRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Position.h"
 #include <map>
 #include <optional>
 #include <set>
@@ -38,7 +39,7 @@ class Player;
 /// gate's world state) the party walks to next. What a spawn does for the gate, and whether a carried pack stands at it, comes
 /// first (`BotGateRules::PickRank`). Among gathering spawns the trip of the fewest seconds wins, the cheapest approach among those that take about as long (`BotGateRules::Quickest`): the walk
 /// over the spawn to the place the gathered is spent at, and the projected fights (`BotGatherCapacity::FitsBeside`) of the creatures
-/// whose aggro reach the two straight walks or the spawn enter. Among the others the cheapest approach wins, the nearest among
+/// whose aggro reach the two walks (their navmesh paths, straight where there is none) or the spawn enter. Among the others the cheapest approach wins, the nearest among
 /// equals: an approach costs what the creatures it wakes take from the party until they are dead
 /// (`BotGatherCapacity::PullCost`, in percent of the party's health), one off the pull route or of a pull carried into a boss
 /// twice. `BotGateOrders::ChooseSpawn` asks when it has no spawn chosen.
@@ -49,6 +50,7 @@ public:
     {
         std::size_t Index = 0;          // into the open spawns
         uint32 Cost = 0;
+        double FightSec = 0.0;          // the projected fights of its trip (gathering spawns)
         std::size_t Nearest = 0;
         uint32 NearestCost = 0;
         std::size_t Threats = 0;
@@ -63,7 +65,7 @@ public:
     /// the gathered is spent, none when the gate has no such uses.
     static Choice Pick(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
         std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
-        std::optional<std::pair<float, float>> const& spendsAt);
+        std::optional<Position> const& spendsAt);
     /// What the use of each of \a spawns wakes: the living creatures, out of combat, whose aggro reach covers the spawn.
     static std::vector<BotGateRules::Wakes> WakesOf(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
         std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& spawns);

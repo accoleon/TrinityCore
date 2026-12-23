@@ -898,11 +898,32 @@ void BotInstanceController::LoadNamedRoutes(bool reload)
             route.Id = fields[2].GetUInt32();
             route.Name = fields[3].GetString();
             route.TankSpec = fields[4].GetUInt32();
+            route.Seconds = fields[5].GetUInt32();
             if (!route.Id)
                 continue;
             fresh[{ fields[0].GetUInt32(), fields[1].GetUInt32() }].push_back(std::move(route));
             ++rows;
         } while (result->NextRow());
+    }
+    // The passages past creatures that are on none of their route's pulls. A clear way needs nobody. A crowd control depends on the
+    // creature and on who is free there, so it opens none beforehand.
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_ROUTE_NEEDS)))
+    {
+        std::map<std::tuple<uint32, uint32, uint32, uint32>, std::pair<bool, std::vector<uint32>>> passages;   // (walks, spells)
+        do
+        {
+            Field* const fields = result->Fetch();
+            auto& [walks, spells] = passages[{ fields[0].GetUInt32(), fields[1].GetUInt32(), fields[2].GetUInt32(), fields[3].GetUInt32() }];
+            std::string const means = fields[4].GetString();
+            walks = walks || means == "walk";
+            if (means == "conceal")
+                spells.push_back(fields[5].GetUInt32());
+        } while (result->NextRow());
+        for (auto const& [key, means] : passages)
+            if (auto const routes = fresh.find({ std::get<0>(key), std::get<1>(key) }); routes != fresh.end() && !means.first)
+                for (BotDungeonRoute::Named& route : routes->second)
+                    if (route.Id == std::get<2>(key))
+                        route.Needs.push_back(means.second);
     }
     {
         std::unique_lock<std::shared_mutex> guard(NamedRoutesLock);
@@ -935,7 +956,13 @@ uint32 BotInstanceController::RouteOfGroup(Group const* group, uint32 mapId, uin
         }
     std::shared_lock<std::shared_mutex> guard(NamedRoutesLock);
     auto const routes = NamedRoutes.find({ mapId, difficulty });
-    return routes == NamedRoutes.end() ? 0 : BotDungeonRoute::RouteFor(routes->second, tankSpec);
+    return routes == NamedRoutes.end() ? 0 : BotDungeonRoute::RouteFor(routes->second, tankSpec, [group](uint32 spell)
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->HasSpell(spell))
+                return true;
+        return false;
+    });
 }
 
 std::string BotInstanceController::RouteName(uint32 mapId, uint32 difficulty, uint32 route)

@@ -743,13 +743,13 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     // The rally point: the spending spawns while the gate leads, the gather's stand or the puller while the route does, and the
     // next pull of the route while the party walks to it.
     float rallyX = puller->GetPositionX(), rallyY = puller->GetPositionY();
-    std::optional<std::pair<float, float>> const spendsAt = SpendsAt(party, gate);
+    std::optional<Position> const spendsAt = SpendsAt(party, gate);
     if (leads)
     {
         if (spendsAt)
         {
-            rallyX = spendsAt->first;
-            rallyY = spendsAt->second;
+            rallyX = spendsAt->GetPositionX();
+            rallyY = spendsAt->GetPositionY();
         }
     }
     else if (drawing && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
@@ -984,20 +984,21 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     }
 }
 
-std::optional<std::pair<float, float>> BotGateOrders::SpendsAt(Party const& party, Gate const& gate)
+std::optional<Position> BotGateOrders::SpendsAt(Party const& party, Gate const& gate)
 {
-    float x = 0.0f, y = 0.0f;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
     uint32 n = 0;
     for (GateSpawn const& sp : party.Spawns)
         if (gate.Uses[sp.UseIdx].Part == Part::Spends)
         {
             x += sp.X;
             y += sp.Y;
+            z += sp.Z;
             ++n;
         }
     if (!n)
         return std::nullopt;
-    return std::pair(x / n, y / n);
+    return Position(x / n, y / n, z / n);
 }
 
 BotGateOrders::GateSpawn const* BotGateOrders::ErrandOnWay(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
@@ -1013,6 +1014,30 @@ BotGateOrders::GateSpawn const* BotGateOrders::ErrandOnWay(BotInstanceController
         if (errands.count(sp.Key) && (!nearest || puller->GetExactDist2d(sp.X, sp.Y) < puller->GetExactDist2d(nearest->X, nearest->Y)))
             nearest = &sp;
     return nearest;
+}
+
+uint32 BotGateOrders::ClearForMembers(BotInstanceController& controller, Party const& party, Player* puller, Run const& run,
+    std::vector<GateSpawn const*> const& open, std::vector<Part> const& parts)
+{
+    std::vector<BotDungeonRoute::Threat> const threats = BotOfferingOrders::Threats(puller, run, nullptr, false);
+    uint32 clear = 0;
+    for (std::size_t i = 0; i < open.size(); ++i)
+    {
+        if (parts[i] != Part::Gathers || party.NoErrand.count(open[i]->Key))
+            continue;
+        bool reached = false;
+        for (GroupReference const& reference : puller->GetGroup()->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            // A healer gathers only near the puller, so it is not counted on.
+            if (reached || !member || member == puller || !member->IsInWorld() || member->GetMap() != puller->GetMap()
+                || sBotRotationMgr->IsPartyHealer(member) || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None)
+                continue;
+            reached = BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), open[i]->X, open[i]->Y, threats, GATE_ROUND_YD);
+        }
+        clear += reached ? 1 : 0;
+    }
+    return clear;
 }
 
 BotGateOrders::GateSpawn const* BotGateOrders::ChooseSpawn(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
@@ -1036,6 +1061,9 @@ BotGateOrders::GateSpawn const* BotGateOrders::ChooseSpawn(BotInstanceController
         parts.push_back(gate.Uses[sp->UseIdx].Part);
     BotOfferingOrders::Choice const choice = BotOfferingOrders::Pick(puller, run, BotPullerOrders::RunRoute(puller, run), open, parts, SpendsAt(party, gate));
     GateSpawn const* const pick = open[choice.Index];
+    if (choice.FightSec > 0.0 && parts[choice.Index] == Part::Gathers
+        && BotGateRules::LeavesFight(choice.FightSec, ClearForMembers(controller, party, puller, run, open, parts), wanted.Gathers))
+        return nullptr;
     RunRow("gate", "pick", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("use_entry", pick->Entry)
         .UInt("spawn", pick->Key & SPAWN_ID_MASK).UInt("cost", choice.Cost)
         .Real("yd", std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY()))

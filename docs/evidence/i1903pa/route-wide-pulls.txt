@@ -1,0 +1,36 @@
+route keystone/wide 1 spawn 11000473,11000485 | reference first hit 67 s, 10 forces: Thornclaw Gatherer x2
+route keystone/wide 2 spawn 11000528 | reference first hit 70 s, 7 forces: Earthwhisper Tender x1
+route keystone/wide 3 spawn 11000508 | reference first hit 71 s; its patrol passes the pull before, 5 forces: Thornclaw Gatherer x1
+route keystone/wide 4 spawn 11000520,11000500 | reference first hit 74 s, 12 forces: Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/wide 5 spawn 11000504 | reference first hit 81 s; its patrol crosses the first gather, 25 forces: Spirit of Hunger x1
+route keystone/wide 6 spawn 11000542,11000543,12197020,11000514,11000533 | reference first hit 79 s, 22 forces: Curious Yearling x2, Keen-Eyed Striker x2, Territorial Matriarch x1
+route keystone/wide 7 spawn 11000566,11000558,11000553 | not in the reference; its barrel of apples is the sixth offering, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/wide 8 spawn 11000619,11000618,11000611,11000608,11000613 | reference first hit 171 s, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/wide 9 spawn 11000625,11000622,11000620,11000594 | reference first hit 177 s, 42 forces: Earthwhisper Tender x1, Spirit of Hunger x1, Thornclaw Gatherer x2
+route keystone/wide 10 spawn 11000551,11000567,11000557 into 241812 keys 4 | reference first hit 246 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
+route keystone/wide 11 spawn 11000564,11000562,11000592 into 241812 keys 20 | reference first hit 251 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/wide 12 spawn 12195089,12195090 | reference first hit 512 s, 10 forces: Thornclaw Gatherer x2
+route keystone/wide 13 spawn 12195014 | reference first hit 515 s, 5 forces: Thornclaw Gatherer x1
+route keystone/wide 14 spawn 12195003,12195006,12195005,12195004,12195007 | not in the reference; beside the way, 8 forces: Curious Yearling x4, Territorial Matriarch x1
+route keystone/wide 15 spawn 12195015,12195016,12195017 | reference first hit 518 s, 19 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1, Thornclaw Gatherer x1
+route keystone/wide 16 spawn 12195028,12195027 | reference first hit 528 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+route keystone/wide 17 spawn 12195020,12195019,12195021 | reference first hit 534 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+route keystone/wide 18 spawn 12195031,12195032,12195033,12195035,12195034 | reference first hit 615 s, 18 forces: Curious Yearling x2, Frostfang x2, Territorial Matriarch x1
+route keystone/wide 19 spawn 12195041,12195042,12195043 | reference first hit 620 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
+route keystone/wide 20 spawn 12195049,12195047,12195048 | reference first hit 627 s, 15 forces: Frostfang x3
+route keystone/wide 21 spawn 12195051,12195050 | reference first hit 633 s, 10 forces: Frostfang x2
+route keystone/wide 22 spawn 12195052,12195057,12195058,12195056 | reference first hit 640 s, 32 forces: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1
+route keystone/wide 23 spawn 12195065 | reference first hit 667 s; its patrol crosses the snow field, 28 forces: Avatar of Determination x1
+route keystone/wide 24 spawn 12195060,12195059,12195061,12195092,12195091 | reference first hit 668 s, 33 forces: Frigid Mauler x2, Frostfang x3
+route keystone/wide 25 spawn 12195070,12195069 | patrols the way to the ridge; the reference passes it under Shroud of Concealment, 14 forces: Glacial Revenant x2
+route keystone/wide 26 spawn 12195071,12195072 | reference first hit 781 s, 18 forces: Frigid Mauler x2
+route keystone/wide 27 spawn 12195078,12195077 | reference first hit 788 s, 10 forces: Frostfang x2
+route keystone/wide 28 spawn 12195085,12195086,12195084 | reference first hit 789 s, 42 forces: Avatar of Determination x1, Glacial Revenant x1, Terra Rumbler x1
+route keystone/wide 29 spawn 12195087 | reference first hit 794 s, 50 forces: The Winter Squall x1
+route keystone/wide 30 spawn 12195083,12195081,12195079,12195082,12195080 into 244100 keys 20 | reference first hit 865 s, 33 forces: Frigid Mauler x2, Frostfang x3
+route keystone/wide 31 spawn 11000483 | the reference leads it away and drops it with Shadowmeld, 25 forces: Grizzled Warbringer x1
+route keystone/wide 32 spawn 11000645,11000642,11000643,11000644 | the reference passes it with pack 35 under one Shroud of Concealment, at 10 yd a second, 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+route keystone/wide 33 spawn 12197004,12197007,11000470,12197006,12197005 | reference first hit 1144 s, 28 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Stormbound Mystic x1
+route keystone/wide 34 spawn 11000482,11000486,11000481 | reference first hit 1150 s, 57 forces: Grizzled Warbringer x2, Stormbound Mystic x1
+route keystone/wide 35 spawn 12190001 | reference first hit 1220 s, 35 forces: Loa Speaker Nanea x1
+route keystone/wide 36 spawn 11000460,12197003,12197001,12197000,12197002 into 246404 keys 20 | reference first hit 1331 s, 29 forces: Bonded Beasttamer x2, Loyal Saberfang x2, Stormbound Mystic x1

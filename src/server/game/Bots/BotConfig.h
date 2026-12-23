@@ -428,7 +428,7 @@ public:
         /// short.
         bool KeystoneForces = false; // Bot.Dungeon.KeystoneForces
         /// With `KeystoneForces`: a pack of the route is left standing when the forces are too many.
-        bool ForcesLeaveOut = false; // Bot.Dungeon.ForcesLeaveOut
+        bool ForcesLeaveOut = true; // Bot.Dungeon.ForcesLeaveOut
         /// --- the wipe cascade ----------------------------------
         ///
         /// The reference's own tuning, ported as defaults (its wipe pair is hardcoded):

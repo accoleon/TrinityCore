@@ -848,6 +848,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS,
     // Bots (local): the guides' named routes of a map's difficulty (`bot_dungeon_route`).
     CHAR_SEL_BOT_DUNGEON_ROUTES,
+    CHAR_SEL_BOT_DUNGEON_ROUTE_NEEDS,
     // Bots (local): the encounter policies of the guides (`bot_encounter` and its rule tables).
     CHAR_SEL_BOT_ENCOUNTERS,
     CHAR_SEL_BOT_ENCOUNTER_UNITS,

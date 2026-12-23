@@ -1,0 +1,9 @@
+blood | packs 35 | creatures 110 | health at +24 2618 M | walk 2127 yd | gathers cut at 99 | burn+walk {'aa': 1293, 'ab': 1268, 'ad': 1155}
+blood | packs 35 | creatures 110 | health at +24 2618 M | walk 2127 yd | gathers cut at 16 | burn+walk {'aa': 1361, 'ab': 1350, 'ad': 1230}
+blood | packs 35 | creatures 110 | health at +24 2618 M | walk 2127 yd | gathers cut at 10 | burn+walk {'aa': 1505, 'ab': 1515, 'ad': 1394}
+wide | packs 36 | creatures 103 | health at +24 2554 M | walk 2100 yd | gathers cut at 99 | burn+walk {'aa': 1275, 'ab': 1236, 'ad': 1138}
+wide | packs 36 | creatures 103 | health at +24 2554 M | walk 2100 yd | gathers cut at 16 | burn+walk {'aa': 1303, 'ab': 1277, 'ad': 1169}
+wide | packs 36 | creatures 103 | health at +24 2554 M | walk 2100 yd | gathers cut at 10 | burn+walk {'aa': 1505, 'ab': 1515, 'ad': 1395}
+cut at 99 | wide less blood {'aa': -17, 'ab': -32, 'ad': -17} | key seconds: blood {'aa': 1966, 'ab': 1953, 'ad': 2137} wide {'aa': 1949, 'ab': 1921, 'ad': 2120} mean 2019 1996
+cut at 16 | wide less blood {'aa': -58, 'ab': -73, 'ad': -62} | key seconds: blood {'aa': 1966, 'ab': 1953, 'ad': 2137} wide {'aa': 1908, 'ab': 1880, 'ad': 2075} mean 2019 1955
+cut at 10 | wide less blood {'aa': 0, 'ab': 0, 'ad': 1} | key seconds: blood {'aa': 1966, 'ab': 1953, 'ad': 2137} wide {'aa': 1966, 'ab': 1953, 'ad': 2138} mean 2019 2019

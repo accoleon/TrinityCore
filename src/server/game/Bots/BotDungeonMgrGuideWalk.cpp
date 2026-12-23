@@ -907,6 +907,16 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
             nextWaypoint();
         }
     }
+    // Whether a creature that waits, asleep, for the boss it is carried into notices a member there.
+    auto const besideWaiting = [&](BotGuideStep const& point)
+    {
+        return std::any_of(run.Carry.Waiting.begin(), run.Carry.Waiting.end(), [&](std::pair<ObjectGuid const, uint32> const& waits)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*bot, waits.first);
+            return creature && creature->IsAlive() && !creature->IsInCombat()
+                && creature->GetExactDist2d(point.WorldX, point.WorldY) <= AggroRadius(creature, bot);
+        });
+    };
     for (uint32 guard = 0; run.Walk.GuidePathIdx < count && guard < count; ++guard)
     {
         BotGuideStep const& point = (*path)[run.Walk.GuidePathIdx];
@@ -921,6 +931,13 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
         if (BotTravelMgr::InReach(bot, point.WorldX, point.WorldY, z, BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS, hasZ))
         {
             GuidePathRow(bot, run, point, run.Walk.GuidePathIdx, count, now, nullptr);
+            nextWaypoint();
+            continue;
+        }
+        // A waypoint within the notice of a pack that waits for its boss is not walked to: the walk would wake it.
+        if (besideWaiting(point))
+        {
+            GuidePathRow(bot, run, point, run.Walk.GuidePathIdx, count, now, "beside_carried");
             nextWaypoint();
             continue;
         }

@@ -1029,7 +1029,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS, "SELECT map_id, chain, spawn_id, route FROM bot_dungeon_pull_chain ORDER BY map_id, chain, ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS, "SELECT map_id, chain, kind, x, y, z, tags FROM bot_dungeon_chain_stand", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS, "SELECT map_id, difficulty_id, pull, ordinal, spawn_id, boss_entry, into_boss, key_min, key_max, route FROM bot_dungeon_route_pull", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_SEL_BOT_DUNGEON_ROUTES, "SELECT map_id, difficulty_id, route, name, tank_spec FROM bot_dungeon_route ORDER BY map_id, difficulty_id, route", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_ROUTES, "SELECT map_id, difficulty_id, route, name, tank_spec, seconds FROM bot_dungeon_route ORDER BY map_id, difficulty_id, route", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_ROUTE_NEEDS, "SELECT m.map_id, m.difficulty_id, m.route, m.passage, m.means, m.spell_id FROM bot_dungeon_passage_means m "
+        "WHERE NOT EXISTS (SELECT 1 FROM bot_dungeon_passage_spawn s JOIN bot_dungeon_route_pull r ON r.map_id = s.map_id AND r.difficulty_id = s.difficulty_id "
+        "AND r.route = s.route AND r.spawn_id = s.spawn_id WHERE s.map_id = m.map_id AND s.difficulty_id = m.difficulty_id AND s.route = m.route "
+        "AND s.passage = m.passage) ORDER BY m.map_id, m.difficulty_id, m.route, m.passage, m.ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTERS, "SELECT dungeon_encounter_id, map_id, ordinal, boss_shield_aura, no_go_radius, stand_boss_yd, stand_bearing, "
         "stand_ranged_yd, stand_healer_yd, stand_ranged_arc, stand_healer_arc, carried_aura, carried_min_yd, carried_dispel_min_yd, carried_dispel_clear_yd, "
         "carried_burst_spell, carried_burst_delay_ms, carried_dispel_wait_left_ms, tank_swap_aura, tank_swap_stacks FROM bot_encounter", CONNECTION_SYNCH);

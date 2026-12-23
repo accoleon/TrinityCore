@@ -26,6 +26,7 @@
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Map.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include <algorithm>
 #include <cmath>
@@ -40,6 +41,39 @@ namespace
     constexpr float FIGHT_LINK_YD = 15.0f;
     // A fight the party is not projected to live through is worth any longer way.
     constexpr double UNFIT_FIGHT_SEC = 600.0;
+
+    /// A walk of the puller's trip: its navmesh path, the straight line where there is none in one piece.
+    struct Leg
+    {
+        float Yd = 0.0f;
+        std::vector<std::pair<float, float>> Points;
+
+        bool Meets(BotDungeonRoute::Threat const& threat) const
+        {
+            for (std::size_t i = 1; i < Points.size(); ++i)
+                if (BotDungeonRoute::ApproachCost(Points[i - 1].first, Points[i - 1].second, Points[i].first, Points[i].second, { threat }))
+                    return true;
+            return false;
+        }
+    };
+    Leg LegOf(Player* puller, Position const& a, Position const& b)
+    {
+        PathGenerator path(puller);
+        path.CalculatePath(a.GetPositionX(), a.GetPositionY(), a.GetPositionZ(), b.GetPositionX(), b.GetPositionY(), b.GetPositionZ());
+        Leg leg;
+        if ((path.GetPathType() & PATHFIND_NORMAL) && !(path.GetPathType() & ~(PATHFIND_NORMAL | PATHFIND_FARFROMPOLY)))
+        {
+            leg.Yd = path.GetPathLength();
+            for (G3D::Vector3 const& point : path.GetPath())
+                leg.Points.emplace_back(point.x, point.y);
+        }
+        if (leg.Points.size() < 2)
+        {
+            leg.Yd = a.GetExactDist(b);
+            leg.Points = { { a.GetPositionX(), a.GetPositionY() }, { b.GetPositionX(), b.GetPositionY() } };
+        }
+        return leg;
+    }
 }
 
 double BotOfferingOrders::FightSec(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run,
@@ -117,7 +151,7 @@ std::vector<BotGateRules::Wakes> BotOfferingOrders::WakesOf(Player* puller, BotD
 
 BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
     std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
-    std::optional<std::pair<float, float>> const& spendsAt)
+    std::optional<Position> const& spendsAt)
 {
     std::vector<Creature*> creatures;
     std::vector<BotDungeonRoute::Threat> const threats = Threats(puller, run, route, true, {}, &creatures);
@@ -150,22 +184,30 @@ BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr:
         std::map<std::vector<std::size_t>, double> known;
         std::vector<BotGateRules::Trip> trips;
         std::ostringstream text;
-        for (auto const& [sx, sy] : choices)
+        for (std::size_t const spawn : from)
         {
+            Position const at(open[spawn]->X, open[spawn]->Y, open[spawn]->Z);
+            Leg const there = LegOf(puller, puller->GetPosition(), at), back = LegOf(puller, at, *spendsAt);
             std::vector<std::size_t> on;
-            for (std::size_t i = 0; i < threats.size(); ++i)
-                if (BotDungeonRoute::ApproachCost(x, y, sx, sy, { threats[i] }) || BotDungeonRoute::ApproachCost(sx, sy, spendsAt->first, spendsAt->second, { threats[i] }))
-                    on.push_back(i);
             BotGateRules::Trip trip;
-            trip.Yd = std::hypot(sx - x, sy - y) + std::hypot(spendsAt->first - sx, spendsAt->second - sy);
+            for (std::size_t i = 0; i < threats.size(); ++i)
+            {
+                bool const met = there.Meets(threats[i]);
+                if (met)
+                    trip.Cost += threats[i].Weight;
+                if (met || back.Meets(threats[i]))
+                    on.push_back(i);
+            }
+            trip.Yd = there.Yd + back.Yd;
             trip.FightSec = FightSec(*controller, puller, run, threats, creatures, on, known);
-            trip.Cost = BotDungeonRoute::ApproachCost(x, y, sx, sy, threats);
             text << (trips.empty() ? "" : " ") << (open[from[trips.size()]]->Key & 0xFFFFFFFFFFFFFFull) << ':' << uint32(trip.Yd) << ':'
                 << uint32(std::lround(trip.FightSec));
             trips.push_back(trip);
         }
         choice.Trips = text.str();
-        choice.Index = from[BotGateRules::Quickest(trips, puller->GetSpeed(MOVE_RUN))];
+        std::size_t const best = BotGateRules::Quickest(trips, puller->GetSpeed(MOVE_RUN));
+        choice.Index = from[best];
+        choice.FightSec = trips[best].FightSec;
         choice.Cost = BotDungeonRoute::ApproachCost(x, y, open[choice.Index]->X, open[choice.Index]->Y, threats);
     }
     else

@@ -1,0 +1,21 @@
+aa 1 2 3 4 5 | recorded 83 | equal 79 seq 173 flat 159
+aa 6 7 | recorded 63 | equal 78 seq 125 flat 102
+aa 10 11 12 13 14 15 | recorded 73 | equal 77 seq 169 flat 147
+aa 30 31 | recorded 88 | equal 73 seq 115 flat 109
+aa 35 32 | recorded 66 | equal 87 seq 140 flat 135
+aa 33 | recorded 67 | equal 111 seq 111 flat 111
+ab 1 2 3 4 5 | recorded 77 | equal 70 seq 170 flat 155
+ab 6 7 | recorded 63 | equal 78 seq 120 flat 99
+ab 10 11 12 13 14 15 | recorded 80 | equal 66 seq 167 flat 144
+ab 30 31 | recorded 84 | equal 69 seq 109 flat 103
+ab 35 | recorded 56 | equal 51 seq 86 flat 83
+ab 28 | recorded 77 | equal 25 seq 25 flat 25
+ad 1 2 3 4 5 | recorded 71 | equal 56 seq 155 flat 141
+ad 6 7 | recorded 77 | equal 71 seq 116 flat 94
+ad 10 11 12 13 14 15 | recorded 74 | equal 56 seq 153 flat 129
+ad 30 31 | recorded 86 | equal 68 seq 108 flat 101
+ad 35 32 | recorded 98 | equal 76 seq 128 flat 124
+ad 33 | recorded 65 | equal 104 seq 104 flat 104
+equal median ratio 0.91, spread 0.31
+seq median ratio 1.78, spread 0.49
+flat median ratio 1.61, spread 0.42

@@ -129,6 +129,23 @@ TEST_CASE("BotForcesRules::Cover takes the cheapest packs that reach the need", 
     CHECK(Cover(items, 39).empty());
 }
 
+TEST_CASE("BotForcesRules::Reading keeps a reserve before a pack is left out", "[BotForcesRules]")
+{
+    Reading now;
+    now.Need = 729;
+    now.Have = 165;
+    now.Pulls = 529;
+    now.Bosses = 35;
+    CHECK(now.Surplus() == 0);
+    CHECK(now.Spare() == 0);
+    now.Pulls += RESERVE;
+    CHECK(now.Surplus() == RESERVE);
+    CHECK(now.Spare() == 0);
+    // A creature off the route that was fought on the way.
+    now.Have += 25;
+    CHECK(now.Spare() == 25);
+}
+
 TEST_CASE("BotForcesRules::LeaveOut spends the surplus on the packs that save the most", "[BotForcesRules]")
 {
     std::vector<Candidate> const items{ { 5, 7.0 }, { 15, 29.0 }, { 18, 25.0 }, { 23, 42.0 }, { 2, 3.0 } };

@@ -66,10 +66,18 @@ namespace BotDungeonRoute
         return out;
     }
 
-    uint32 RouteFor(std::vector<Named> const& routes, uint32 tankSpec)
+    uint32 RouteFor(std::vector<Named> const& routes, uint32 tankSpec, std::function<bool(uint32)> const& hasSpell)
     {
-        auto const it = std::find_if(routes.begin(), routes.end(), [&](Named const& route) { return tankSpec && route.TankSpec == tankSpec; });
-        return it == routes.end() ? 0 : it->Id;
+        Named const* best = nullptr;
+        for (Named const& route : routes)
+        {
+            if (!tankSpec || route.TankSpec != tankSpec || !std::all_of(route.Needs.begin(), route.Needs.end(),
+                [&](std::vector<uint32> const& spells) { return std::any_of(spells.begin(), spells.end(), hasSpell); }))
+                continue;
+            if (!best || (route.Seconds && (!best->Seconds || route.Seconds < best->Seconds)))
+                best = &route;
+        }
+        return best ? best->Id : 0;
     }
 
     uint32 CarriedInto(Pull const& pull, uint32 keyLevel)

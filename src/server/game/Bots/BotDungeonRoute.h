@@ -165,10 +165,14 @@ namespace BotDungeonRoute
         uint32 Id = 0;
         std::string Name;
         uint32 TankSpec = 0;
+        uint32 Seconds = 0;                         // the key's projected time on it, 0: not projected
+        std::vector<std::vector<uint32>> Needs;     // per passage past creatures the route never fights: the spells that open it, one of them is enough
     };
 
-    /// The id of the route a party with a tank of \a tankSpec follows: the first of \a routes for that specialization, else 0.
-    TC_GAME_API uint32 RouteFor(std::vector<Named> const& routes, uint32 tankSpec);
+    /// The id of the route a party with a tank of \a tankSpec follows: of \a routes for that specialization whose every need a member
+    /// serves (\a hasSpell(spell)), the one with the lowest projected time, the first among equals; one without a projection comes last.
+    /// 0, the guide's own, when none is left.
+    TC_GAME_API uint32 RouteFor(std::vector<Named> const& routes, uint32 tankSpec, std::function<bool(uint32)> const& hasSpell);
 
     /// The routes of \a rows: pulls by number, spawns by ordinal; a spawn listed twice in one route keeps its first pull,
     /// a row with no pull number or no spawn is dropped. \a dropped counts the dropped rows.

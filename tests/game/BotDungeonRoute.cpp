@@ -350,12 +350,30 @@ TEST_CASE("BotDungeonRoute::Build keeps the named routes of a difficulty apart",
 
 TEST_CASE("BotDungeonRoute::RouteFor gives the tank specialization's route, else the guide's own", "[BotDungeonRoute]")
 {
+    auto const nobody = [](uint32) { return false; };
     std::vector<Named> const routes{ { 1, "first", 250 }, { 2, "second", 104 }, { 3, "third", 0 } };
-    CHECK(RouteFor(routes, 250) == 1);
-    CHECK(RouteFor(routes, 104) == 2);
-    CHECK(RouteFor(routes, 268) == 0);
-    CHECK(RouteFor(routes, 0) == 0);
-    CHECK(RouteFor({}, 250) == 0);
+    CHECK(RouteFor(routes, 250, nobody) == 1);
+    CHECK(RouteFor(routes, 104, nobody) == 2);
+    CHECK(RouteFor(routes, 268, nobody) == 0);
+    CHECK(RouteFor(routes, 0, nobody) == 0);
+    CHECK(RouteFor({}, 250, nobody) == 0);
+}
+
+TEST_CASE("BotDungeonRoute::RouteFor takes the quickest route the party can walk", "[BotDungeonRoute]")
+{
+    auto const nobody = [](uint32) { return false; };
+    auto const rogue = [](uint32 spell) { return spell == 114018; };
+    std::vector<Named> const routes{ { 1, "slow", 250, 1900, {} }, { 2, "quick", 250, 1800, { { 114018 } } }, { 3, "unknown", 250, 0, {} }, { 4, "other", 104, 100, {} } };
+    CHECK(RouteFor(routes, 250, rogue) == 2);
+    CHECK(RouteFor(routes, 250, nobody) == 1);
+    // One of the spells opens a passage; each passage needs its own.
+    CHECK(RouteFor({ { 5, "either", 250, 10, { { 1, 114018 } } } }, 250, rogue) == 5);
+    CHECK(RouteFor({ { 5, "both", 250, 10, { { 1 }, { 114018 } } } }, 250, rogue) == 0);
+    // A passage nothing opens beforehand.
+    CHECK(RouteFor({ { 5, "closed", 250, 10, { {} } } }, 250, rogue) == 0);
+    // Without projections the first.
+    CHECK(RouteFor({ { 7, "a", 250 }, { 8, "b", 250 } }, 250, nobody) == 7);
+    CHECK(RouteFor({ { 7, "a", 250 }, { 8, "b", 250, 5, {} } }, 250, nobody) == 8);
 }
 
 TEST_CASE("BotDungeonRoute::PullsToTry walks to an earlier pull out of range before a later one is taken", "[BotDungeonRoute]")
