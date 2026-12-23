@@ -1,0 +1,54 @@
+# Twelve level 90 hunters beside the Hunt Table, three per hunt zone (name part ever/zul/har/void).
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Chkevera human male paladin retribution
+  gear provision dps heroic
+  .bots cast Chkevera 1271434
+
+bot Chkeverb human male warrior arms
+  gear provision dps heroic
+  .bots cast Chkeverb 1271434
+
+bot Chkeverc human male mage frost
+  gear provision dps heroic
+  .bots cast Chkeverc 1271434
+
+bot Chkzula human female hunter beast_mastery
+  gear provision dps heroic
+  .bots cast Chkzula 1271434
+
+bot Chkzulb human male rogue outlaw
+  gear provision dps heroic
+  .bots cast Chkzulb 1271434
+
+bot Chkzulc human female priest shadow
+  gear provision dps heroic
+  .bots cast Chkzulc 1271434
+
+bot Fullhar human male paladin retribution
+  gear provision dps heroic
+  .bots cast Fullhar 1271434
+
+bot Chkharb human female warlock demonology
+  gear provision dps heroic
+  .bots cast Chkharb 1271434
+
+bot Chkharc human male deathknight unholy
+  gear provision dps heroic
+  .bots cast Chkharc 1271434
+
+bot Fullvoid human male warrior fury
+  gear provision dps heroic
+  .bots cast Fullvoid 1271434
+
+bot Chkvoidb dwarf male shaman elemental
+  gear provision dps heroic
+  .bots cast Chkvoidb 1271434
+
+bot Chkvoidc human male monk windwalker
+  gear provision dps heroic
+  .bots cast Chkvoidc 1271434
