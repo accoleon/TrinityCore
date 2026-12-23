@@ -560,9 +560,9 @@ private:
     /// over every model on it; when that is refused and a model hangs over the terrain, it goes under the model.
     static FlightPlan PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t);
     /// One pass of PlanOpenFlight. \a under: the cruise clears the terrain alone, and the lines of sight keep it off the
-    /// models. \a ground receives the highest ground the pass found on the line.
+    /// models. \a ground and \a terrain receive the highest ground of the pass and the highest terrain on the line.
     static FlightPlan PlanOpenFlightPass(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t, bool under,
-        float& ground);
+        float& ground, float& terrain);
     /// The covered shape from \a s to \a t (either or both under a roof): level lines out of / into the cover
     /// through open-sky gate points, joined by a direct line or PlanOpenFlight.
     static FlightPlan PlanCoveredFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,

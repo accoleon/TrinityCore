@@ -4594,6 +4594,15 @@ public:
             "cruise={:.1f} length={:.1f} detail={} refusal={} path={}", bot->GetMapId(), from.x, from.y, from.z, x, y, z, plan.Ok ? 1 : 0,
             plan.Shape, plan.Smooth ? 1 : 0, plan.Cruise, plan.Length, plan.ShapeDetail.empty() ? "-" : plan.ShapeDetail,
             plan.Refusal.empty() ? "-" : plan.Refusal, pts.empty() ? "-" : pts));
+        // A start under a roof is left on foot, for the open place the flight is clear from.
+        if (!plan.Ok && plan.StartCovered && !fromX)
+        {
+            G3D::Vector3 launch;
+            std::string why;
+            bool const found = sBotTravelMgr->FindLaunchPoint(bot, x, y, z, launch, why);
+            handler->SendSysMessage(found ? Trinity::StringFormat("flyplan launch: ({:.1f},{:.1f},{:.1f}): {}", launch.x, launch.y, launch.z, why)
+                : Trinity::StringFormat("flyplan launch: none: {}", why));
+        }
         // A target indoors, or under a roof no covered shape reaches, is landed at the open-sky point TryFlyTo cuts the
         // leg back to, and walked from there.
         if (!plan.Ok && (plan.TargetIndoors || plan.TargetCovered))

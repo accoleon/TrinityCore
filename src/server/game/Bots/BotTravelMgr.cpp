@@ -1063,13 +1063,11 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     // A model that hangs over the terrain (a zone's canopy of roots) is flown under, the way a player does, when the line
     // over it is refused.
     constexpr float HANGING_YD = 40.0f;
-    float overGround = 0.0f, terrain = 0.0f;
-    FlightPlan over = PlanOpenFlightPass(map, ps, s, t, false, overGround);
-    if (over.Ok)
+    float ground = 0.0f, terrain = 0.0f;
+    FlightPlan over = PlanOpenFlightPass(map, ps, s, t, false, ground, terrain);
+    if (over.Ok || ground - terrain <= HANGING_YD)
         return over;
-    FlightPlan under = PlanOpenFlightPass(map, ps, s, t, true, terrain);
-    if (overGround - terrain <= HANGING_YD)
-        return over;
+    FlightPlan under = PlanOpenFlightPass(map, ps, s, t, true, ground, terrain);
     if (under.Ok)
     {
         under.ShapeDetail = fmt::format("under the models on the line; over them: {}", over.Refusal);
@@ -1090,7 +1088,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
 }
 
 BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlightPass(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
-    bool under, float& ground)
+    bool under, float& ground, float& terrain)
 {
     FlightPlan plan;
     auto fail = [&](std::string why)
@@ -1105,7 +1103,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlightPass(Map* map, PhaseShift c
         return fail("the leg has no horizontal length");
     float const stepLen = 25.0f;
     uint32 const samples = std::max<uint32>(2, uint32(dist2d / stepLen));
-    float maxGround = std::max(sz, z);
+    float maxGround = std::max(sz, z), maxTerrain = maxGround;
     // The ground under the line is read from the highest cruise this leg may fly (400 yd over its higher end plus the
     // raised clearances) down, so a model's top (a rock arch, a cliff or a building made of world models, not terrain)
     // counts as ground: the vmap ray searches down from the given z only, and one cast from MAX_HEIGHT reaches no model.
@@ -1119,6 +1117,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlightPass(Map* map, PhaseShift c
         float const px = sx + (x - sx) * tt, py = sy + (y - sy) * tt;
         float const grid = map->GetGridHeight(ps, px, py);
         float const g = under ? grid : std::max(map->GetHeight(ps, px, py, probeTop, true, probeDepth), grid);
+        maxTerrain = std::max(maxTerrain, grid);
         if (g > INVALID_HEIGHT && g > maxGround)
         {
             maxGround = g;
@@ -1130,6 +1129,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlightPass(Map* map, PhaseShift c
             return fail("an area on the line refuses flying mounts");
     }
     ground = maxGround;
+    terrain = maxTerrain;
     float cruise = maxGround + CLEARANCE;
     // The ceiling is not measured from the lower end of the leg. A leg that starts high and ends low (from Duke
     // Lankral at z 652 to the ground 230 yd under The Skybreaker's path, z 403) was refused for the descent's own height.
