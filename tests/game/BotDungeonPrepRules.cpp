@@ -436,6 +436,24 @@ TEST_CASE("BotDungeonPrepRules: the party pulls on while one damage dealer runs 
     REQUIRE_FALSE(PullsWithout(true, 1, false, 47000));
 }
 
+TEST_CASE("BotDungeonPrepRules: a member uses a boon it passes while the gather is drawn", "[bots][dungeonprep]")
+{
+    using namespace BotDungeonPrepRules;
+    REQUIRE(BoonOnTheWay(true, true, 8.0f, false));
+    // Not from farther off, with a creature on it, once the pack stands, or on a run without a route.
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 29.0f, false));
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 8.0f, true));
+    REQUIRE_FALSE(BoonOnTheWay(true, false, 8.0f, false));
+    REQUIRE_FALSE(BoonOnTheWay(false, true, 8.0f, false));
+
+    REQUIRE_FALSE(PassingBoonEnds(true, false, false, 3000));
+    REQUIRE(PassingBoonEnds(true, false, true, 3000));
+    REQUIRE(PassingBoonEnds(true, false, false, PASS_MS));
+    // A cast that has begun ends by itself; another use has its own end.
+    REQUIRE_FALSE(PassingBoonEnds(true, true, true, 9000));
+    REQUIRE_FALSE(PassingBoonEnds(false, false, true, 9000));
+}
+
 TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")
 {
     REQUIRE(BoonFetchedAlone(true, true, 215.0f, 40.0f));
@@ -443,8 +461,9 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE_FALSE(BoonFetchedAlone(true, true, 28.0f, 40.0f));
     REQUIRE_FALSE(BoonFetchedAlone(false, true, 215.0f, 40.0f));
     REQUIRE_FALSE(BoonFetchedAlone(true, false, 215.0f, 40.0f));
-    // One across the dungeon is left: the walk there and back takes the member out of two minutes of fights.
-    REQUIRE(BoonWorthFetch(126.5f));
+    // One behind the party is left: the walk there and back takes the member out of the next gather.
+    REQUIRE(BoonWorthFetch(93.0f));
+    REQUIRE_FALSE(BoonWorthFetch(113.0f));
     REQUIRE_FALSE(BoonWorthFetch(440.0f));
 
     // Away while its order is open, wherever it stands; then until it is back or the return time is over.

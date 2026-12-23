@@ -1,0 +1,39 @@
+ba 104 leftover {'result': 'refused', 'why': 'tank_health', 'creatures': 9, 'beside': 0, 'proj_kill_s': -1}
+ba 104 leftover {'result': 'refused', 'why': '6:far', 'creatures': 9, 'beside': 0, 'proj_kill_s': -1}
+ba 110 leftover {'result': 'walk_on', 'route_pull': 0, 'within_s': 8, 'beside': 0, 'proj_kill_s': -1, 'creatures': 3, 'health': 4518601}
+ba 110 capacity {'result': 'decide', 'candidates': '9p:83.0/inf/14%+ 13p:124.5/0.0d/84%spikes- ', 'beside': 3, 'route_pulls': '6.0', 'reason': 'capacity', 'forced': False, 'proj_kill_s': 83, 'proj_death_chance': 0.14, 'max_death_chance': 0.2, 'refused': '7.0:245855,241813,241814,241813:chance_84%_over_20%_damage'}
+ba 119 leftover {'result': 'dead', 'creatures': 3, 'route_pull': 0}
+ba 120 leftover {'result': 'not_asked', 'why': 'walks_to_pull'}
+ba 140 leftover {'result': 'refused', 'why': 'nobody_fights', 'creatures': 0, 'beside': 0, 'proj_kill_s': -1}
+ba 140 leftover {'result': 'overlap', 'route_pull': 7, 'within_s': 4, 'beside': 4, 'proj_kill_s': 75, 'creatures': 5, 'health': 57286890}
+ba 140 chain {'result': 'begin', 'spawns': 9, 'added': 5}
+ba 145 chain {'result': 'stand'}
+bc 143 leftover {'result': 'not_asked', 'why': 'no_pack'}
+bc 143 capacity {'result': 'decide', 'candidates': '5:35.5/inf/0%+ 9:95.5/inf/20%+ ', 'beside': 0, 'route_pulls': '6.0,7.0', 'reason': 'full', 'forced': False, 'proj_kill_s': 95.5, 'proj_death_chance': 0.2, 'max_death_chance': 0.25, 'refused': ''}
+bc 143 chain {'result': 'begin', 'spawns': 9, 'added': 4}
+bc 143 leftover {'result': 'not_asked', 'why': 'gathers'}
+bc 170 chain {'result': 'stand'}
+bc 174 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'proj_kill_s': -1}
+bc 175 leftover {'result': 'refused', 'why': 'off_tank', 'creatures': 10, 'beside': 0, 'proj_kill_s': -1}
+bc 177 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 10, 'beside': 0, 'proj_kill_s': -1}
+bd 142 leftover {'result': 'walk_on', 'route_pull': 0, 'within_s': 8, 'beside': 0, 'proj_kill_s': -1, 'creatures': 2, 'health': 8372941}
+bd 142 capacity {'result': 'decide', 'candidates': '7:52.5/inf/1%+ 11:103.0/inf/20%+ ', 'beside': 2, 'route_pulls': '6.0,7.0', 'reason': 'full', 'forced': False, 'proj_kill_s': 103, 'proj_death_chance': 0.2, 'max_death_chance': 0.2, 'refused': ''}
+bd 142 chain {'result': 'begin', 'spawns': 9, 'added': 4}
+bd 156 leftover {'result': 'fight_long', 'creatures': 2, 'route_pull': 0}
+bd 157 leftover {'result': 'not_asked', 'why': 'gathers'}
+bd 171 chain {'result': 'stand'}
+bb 234 leftover {'result': 'refused', 'why': '7:projection', 'creatures': 1, 'beside': 4, 'proj_kill_s': 76.5}
+bb 248 leftover {'result': 'walk_on', 'route_pull': 0, 'within_s': 4, 'beside': 0, 'proj_kill_s': -1, 'creatures': 1, 'health': 1798158}
+bb 248 chain {'result': 'begin', 'spawns': 9, 'added': 1}
+bb 251 leftover {'result': 'dead', 'creatures': 1, 'route_pull': 0}
+bb 252 leftover {'result': 'not_asked', 'why': 'gathers'}
+bb 253 chain {'result': 'stand'}
+bb 255 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 4, 'beside': 0, 'proj_kill_s': -1}
+bb 320 leftover {'result': 'walk_on', 'route_pull': 0, 'within_s': 4, 'beside': 0, 'proj_kill_s': -1, 'creatures': 1, 'health': 1943079}
+bb 325 leftover {'result': 'dead', 'creatures': 1, 'route_pull': 0}
+bb 325 leftover {'result': 'not_asked', 'why': 'no_pack'}
+bb 326 chain {'result': 'begin', 'spawns': 8, 'added': 3}
+bb 326 leftover {'result': 'not_asked', 'why': 'gathers'}
+bd 278 leftover {'result': 'not_asked', 'why': 'no_pack'}
+bd 295 leftover {'result': 'refused', 'why': 'fought_short', 'creatures': 1, 'beside': 0, 'proj_kill_s': -1}
+bd 300 leftover {'result': 'refused', 'why': '8:way_far', 'creatures': 1, 'beside': 8, 'proj_kill_s': -1}

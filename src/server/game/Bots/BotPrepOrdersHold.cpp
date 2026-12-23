@@ -101,7 +101,7 @@ void BotPrepOrders::TrackAway(BotInstanceController& controller, Map* map, Run& 
     std::set<ObjectGuid> out;
     BotOrder::Board const& board = std::as_const(controller.OrderBoard());
     for (BotOrder::Order const& order : board.Of(BotOrder::OrderKind::Boon))
-        if (order.Party == run.Group && order.Boon.Fetch && BotOrder::IsOpen(order.State))
+        if (order.Party == run.Group && order.Boon.Fetch && !order.Boon.Passing && BotOrder::IsOpen(order.State))
             out.insert(order.Bot);
     for (BotOrder::Order const& order : board.Of(BotOrder::OrderKind::Gate))
         if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsOpen(order.State))

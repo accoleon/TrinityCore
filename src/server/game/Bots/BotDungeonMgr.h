@@ -826,6 +826,8 @@ private:
             /// One member fetches the boon alone while the puller goes on with the route (`BotDungeonPrepRules::BoonFetchedAlone`):
             /// the party is not walked to it.
             bool BoonFetch = false;
+            /// The fetcher passes the spawn while the puller gathers (`BotDungeonPrepRules::BoonOnTheWay`).
+            bool BoonPassing = false;
             /// The members away from the party for a boon or a gate's spawn, with the last tick their order was open: they stay
             /// out of the party's gather until they are back (`BotPrepOrders::TrackAway`).
             std::map<ObjectGuid, uint32> Away;   // bot-state: owner Run

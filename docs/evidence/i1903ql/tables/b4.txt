@@ -1,0 +1,22 @@
+qf ba 0.2 boon skip {'spawn': 11000454, 'reason': 'far', 'walker': 'Tethouba', 'yd': 166}
+qf ba 8.4 boon skip {'spawn': 11000454, 'reason': 'guarded', 'walker': 'Tethouba', 'guard_entry': 241813, 'guard': 'Thornclaw Gatherer'}
+qf ba 8.4 boon skip {'spawn': 11000612, 'reason': 'far', 'walker': 'Tethouba', 'yd': 280}
+qf ba 110.4 boon skip {'spawn': 11000612, 'reason': 'guarded', 'walker': 'Tethouba', 'guard_entry': 241808, 'guard': 'Territorial Matriarch'}
+qf ba 114.4 boon pick {'spawn': 11000454, 'lacking': 5, 'usable': 2, 'at': 'fetch', 'walker': 'Tethouba', 'yd': 127}
+qf ba 147.4 boon use {'result': 'used', 'use_type': 'creature', 'spawn': 11000454, 'order_id': 101, 'tries': 1, 'summary': "spellclicked creature 257419 'Warding Incense' (spawn 11000454)"}
+qf bb 0.4 boon skip {'spawn': 11000454, 'reason': 'far', 'walker': 'Tethoubb', 'yd': 163}
+qf bb 8.5 boon skip {'spawn': 11000454, 'reason': 'guarded', 'walker': 'Tethoubb', 'guard_entry': 241813, 'guard': 'Thornclaw Gatherer'}
+qf bb 8.5 boon skip {'spawn': 11000612, 'reason': 'far', 'walker': 'Tethoubb', 'yd': 272}
+qf bb 141.7 boon pick {'spawn': 11000454, 'lacking': 4, 'usable': 2, 'at': 'fetch', 'walker': 'Tethoubb', 'yd': 135}
+qf bc 0.2 boon skip {'spawn': 11000454, 'reason': 'far', 'walker': 'Tethoubc', 'yd': 161}
+qf bc 8.3 boon skip {'spawn': 11000454, 'reason': 'guarded', 'walker': 'Tethoubc', 'guard_entry': 241813, 'guard': 'Thornclaw Gatherer'}
+qf bc 8.3 boon skip {'spawn': 11000612, 'reason': 'far', 'walker': 'Tethoubc', 'yd': 273}
+qf bc 142.5 boon pick {'spawn': 11000454, 'lacking': 5, 'usable': 2, 'at': 'fetch', 'walker': 'Tethoubc', 'yd': 113}
+qf bd 0.1 boon skip {'spawn': 11000454, 'reason': 'far', 'walker': 'Tethoubd', 'yd': 164}
+qf bd 8.2 boon skip {'spawn': 11000454, 'reason': 'guarded', 'walker': 'Tethoubd', 'guard_entry': 241813, 'guard': 'Thornclaw Gatherer'}
+qf bd 8.2 boon skip {'spawn': 11000612, 'reason': 'far', 'walker': 'Tethoubd', 'yd': 278}
+qf bd 142.2 boon pick {'spawn': 11000454, 'lacking': 5, 'usable': 2, 'at': 'fetch', 'walker': 'Tethoubd', 'yd': 119}
+no ba 0.2 boon skip {'spawn': 11000454, 'reason': 'no_path', 'walker': 'Tethouba', 'guard_entry': 0, 'guard': 'Tethouba'}
+no ba 0.2 boon skip {'spawn': 11000612, 'reason': 'no_path', 'walker': 'Tethouba', 'guard_entry': 0, 'guard': 'Tethouba'}
+no ba 128.3 boon pick {'spawn': 11000454, 'lacking': 5, 'usable': 2, 'at': 'fetch', 'walker': 'Tethouba', 'yd': 135}
+no ba 146.1 boon use {'result': 'used', 'use_type': 'creature', 'spawn': 11000454, 'order_id': 117, 'tries': 1, 'summary': "spellclicked creature 257419 'Warding Incense' (spawn 11000454)"}

@@ -116,6 +116,14 @@ TEST_CASE("BotGatherProjection: a Brewmaster's first gather at +24 is part of th
     CHECK(FirstGather(9, 1.014) > FirstGather(9));
 }
 
+TEST_CASE("BotGatherProjection: a dealer out of the gather takes its damage with it", "[bots][gather]")
+{
+    REQUIRE(BotGatherProjection::PresentDamage(0) == 1.0);
+    REQUIRE(BotGatherProjection::PresentDamage(1) == 0.75);
+    REQUIRE(BotGatherProjection::PresentDamage(2) == 0.5);
+    REQUIRE(BotGatherProjection::PresentDamage(9) == 0.25);
+}
+
 TEST_CASE("BotGatherProjection: the chance of a death rises with the gather and with the key level", "[bots][gather]")
 {
     double before = 0.0;

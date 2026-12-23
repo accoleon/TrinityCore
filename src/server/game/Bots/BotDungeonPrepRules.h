@@ -601,10 +601,27 @@ namespace BotDungeonPrepRules
     /// is back once it stands this close to the puller, and is waited for again this long after its order at the latest.
     inline constexpr float FETCH_YARDS = 40.0f;
     inline constexpr uint32 FETCH_RETURN_MS = 90000;
-    /// A boon farther than this from the member that would fetch it is left: the party goes on meanwhile, and waits out or fights without
-    /// that member for the walk there and back.
-    inline constexpr float FETCH_MAX_YARDS = 150.0f;
+    /// A boon farther than this from the member that would fetch it is left: the party goes on meanwhile and fights its next gather
+    /// without that member for the walk there and back, which costs more than the boon's aura gives.
+    inline constexpr float FETCH_MAX_YARDS = 100.0f;
     constexpr bool BoonWorthFetch(float yd) { return yd <= FETCH_MAX_YARDS; }
+
+    /// Whether a member uses a guide boon it passes while the puller draws the gather to its stand: the run follows a route
+    /// (\a onRoute), the puller gathers and has no stand yet (\a draws), the spawn is within `PASS_YARDS` of the member (\a yd), and
+    /// nothing attacks the member (\a attacked).
+    inline constexpr float PASS_YARDS = 15.0f;
+    constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, bool attacked)
+    {
+        return onRoute && draws && !attacked && yd <= PASS_YARDS;
+    }
+
+    /// Whether a use on the way is given up, \a sinceMs after its order: the cast has not begun and the member is attacked, or
+    /// `PASS_MS` have passed (the walk of `PASS_YARDS` and a hit waited for).
+    inline constexpr uint32 PASS_MS = 8000;
+    constexpr bool PassingBoonEnds(bool passing, bool fired, bool attacked, uint32 sinceMs)
+    {
+        return passing && !fired && (attacked || sinceMs >= PASS_MS);
+    }
 
     /// Whether the party still leaves the member that fetched a boon or used a gate's spawn out of its gather: while its order is open
     /// (\a fetching), then until it is back within \a backYd of the puller or \a returnMs have passed since the order closed.

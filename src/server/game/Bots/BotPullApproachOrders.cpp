@@ -4953,7 +4953,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     return finish(true);
 }
 
-Unit* BotPullApproachOrders::WalkGuard(Player* walker, float x, float y, float z)
+Unit* BotPullApproachOrders::WalkGuard(Player* walker, float x, float y, float z, bool idleOnly)
 {
     PathGenerator path(walker);
     if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_BLANK)))
@@ -4961,7 +4961,8 @@ Unit* BotPullApproachOrders::WalkGuard(Player* walker, float x, float y, float z
     Movement::PointsArray const& points = path.GetPath();
     for (auto const& [spawnId, creature] : walker->GetMap()->GetCreatureBySpawnIdStore())
     {
-        if (!creature || !creature->IsInWorld() || !creature->IsAlive() || !IsFightableHostile(walker, creature))
+        if (!creature || !creature->IsInWorld() || !creature->IsAlive() || (idleOnly && creature->IsInCombat())
+            || !IsFightableHostile(walker, creature))
             continue;
         BotPullApproach::Threat const threat{ creature->GetPositionX(), creature->GetPositionY(),
             AggroRadius(creature, walker) + GUARD_MARGIN_YD, spawnId };

@@ -339,6 +339,17 @@ namespace
         return sum;
     }
 
+    /// The part of the party's damage that is at \a tank's fight: without the dealers out for a boon or a gate's spawn (`Gates.Away`).
+    template <typename Run>
+    double PresentDamage(std::vector<Player*> const& members, Player const* tank, Run const& run)
+    {
+        unsigned away = 0;
+        for (Player* const member : members)
+            if (member != tank && member->IsAlive() && !sBotRotationMgr->IsPartyHealer(member) && run.Gates.Away.count(member->GetGUID()))
+                ++away;
+        return BotGatherProjection::PresentDamage(away);
+    }
+
     Player* HealerOf(std::vector<Player*> const& members, Player* tank)
     {
         for (Player* const member : members)
@@ -1097,7 +1108,7 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     Party& party = controller.GatherCapacity().Parties[run.Group];
     SeedModel(party.Fit, tank, run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2);
     std::vector<Player*> const members = Members(tank);
-    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult;
+    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult * PresentDamage(members, tank, run);
     std::optional<Position> const at = BotGatherProjection::FightPlace(fighting, next, place);
     if (d1 <= 0.0 || !at)
         return false;
@@ -1487,7 +1498,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     std::vector<Player*> const members = Members(tank);
     std::string perMember;
     double const seedDamage = SeedDamage(members, &perMember);
-    double const d1 = seedDamage * fit.DamageMult;
+    double const d1 = seedDamage * fit.DamageMult * PresentDamage(members, tank, run);
     // A haste the schedule keeps for a later fight is not one this gather is projected with.
     bool const lust = LustReady(tank, members) && !BotLustOrders::Holds(controller, run.Group);
 

@@ -112,6 +112,11 @@ namespace BotGatherProjection
         return packs > 1 ? std::max(learnedSec, walkedSec + stackSec) : walkedSec + stackSec;
     }
 
+    /// The part of the party's damage on a gather that is left while \a away damage dealers are out of it: each deals about a quarter of
+    /// a five-player party's.
+    inline constexpr double DEALER_SHARE = 0.25;
+    constexpr double PresentDamage(unsigned away) { return away >= 3 ? 1.0 - 3.0 * DEALER_SHARE : 1.0 - away * DEALER_SHARE; }
+
     /// How many of creatures with \a health are alive in \a sec, struck evenly by a party of \a d1 damage a second on one and \a exp over their count.
     inline std::size_t LivingAt(std::vector<double> health, double d1, double exp, double sec)
     {

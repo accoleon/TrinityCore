@@ -61,7 +61,7 @@ public:
     static Creature* RouteGuard(Player* puller, BotDungeonMgr::Run& run, float x, float y, float z);
     /// The living hostile creature, of the route or not, whose aggro radius plus margin holds the point (\a x, \a y, \a z) or
     /// the walked path of \a walker to it; \a walker itself when no path leads there, null when none.
-    static Unit* WalkGuard(Player* walker, float x, float y, float z);
+    static Unit* WalkGuard(Player* walker, float x, float y, float z, bool idleOnly = false);
     /// Whether the pull opening on \a head is fought where its pack stands: the guide's stand of its gather is the tank's
     /// (`stand chain N tank`: the party walks on with the tank) and the pack is far from \a tank. A pull of such a gather that
     /// is taken alone has no gather stand, and its pack is not brought back to where the party came from.
