@@ -2204,6 +2204,28 @@ QuestStatus BotQuestMgr::TakeQuestFromGiver(Player* bot, Creature* giver, uint32
     return bot->GetQuestStatus(questId);
 }
 
+namespace
+{
+    /// True when a creature whose death credits one of \a quest's MONSTER objectives has a spawn at \a step's own point.
+    bool QuestCreatureSpawnsAtPoint(Player* bot, BotGuideStep const& step, Quest const* quest)
+    {
+        constexpr float SPAWN_AT_POINT_YD = 10.0f;
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            return false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
+                continue;
+            for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+                for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+                    if (spawn.Map == bot->GetMapId() && std::hypot(spawn.X - x, spawn.Y - y) <= SPAWN_AT_POINT_YD)
+                        return true;
+        }
+        return false;
+    }
+}
+
 void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.QuestId)
@@ -2464,6 +2486,16 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     std::vector<uint32> const& goEntries = sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId);
     uint32 const goEntry = goEntries.empty() ? 0 : goEntries.front();
     uint32 const itemEntry = sBotGuideMgr->GetQuestStarterItem(step.QuestId);
+
+    // A quest nothing starts whose own kill objective's creature spawns at the row's point is given by that kill: the
+    // bot stands at the spawn and fights what comes, a dead creature's respawn included, and asks no creature for the
+    // quest. The step's interaction budget bounds the wait.
+    if (!starterEntry && !goEntry && !itemEntry && QuestCreatureSpawnsAtPoint(bot, step, quest))
+    {
+        BOT_QUEST_DIAG(bot, state, "nothing starts this quest and its kill creature spawns at the row's point; waiting there for the kill");
+        MoveToResolved(bot, state, step, 0);
+        return;
+    }
 
     // Any npc id is a *guess about this quest* when the quest has no
     // `creature_queststarter` relation at all: the guide's own `npc_id` is
