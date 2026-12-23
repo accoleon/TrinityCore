@@ -1,0 +1,20 @@
+# Four level 90 bots of four classes at the arrival point of the Harandar portal, goal none: the moves to the four
+# crystal points start here.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086 86510 86549 86898 91084
+  gear provision dps mplus 10
+  at 2694 -266.8 -444.9 934.1
+
+bot Harawar human male warrior arms
+  .bots cast Harawar 1271453
+
+bot Haramag human female mage frost
+  .bots cast Haramag 1271453
+
+bot Harahun orc male hunter beast_mastery
+  .bots cast Harahun 1271453
+
+bot Harapal bloodelf female paladin retribution
+  .bots cast Harapal 1271453

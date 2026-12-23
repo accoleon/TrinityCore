@@ -167,6 +167,12 @@ namespace BotSteer
     /// surfaces to the first surface outside any WMO, reads indoors. A roof over a room or the arch over a doorway is
     /// such a point; open ground or an air point is not.
     TC_GAME_API bool IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
+    /// A model surface more than this over a place is a sky or a zone's canopy, not a roof: no flight reaches it (a flight
+    /// line rises at most this much over its higher end).
+    constexpr float SKY_MODEL_YD = 400.0f;
+    /// The top-down surface at (x, y) for a place at height \a z: the terrain at any height, and the models up to
+    /// SKY_MODEL_YD over z. INVALID_HEIGHT when there is none.
+    TC_GAME_API float TopSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
     /// Keeps a walking bot's position on the surface it walks on, every bot update before any layer acts.
     /// A client reports the surface it stands on; a server spline's line can run under stair treads, and a point on a
     /// floor slab's underside under the floor, where the core finds no building (the position reads outdoors). A bot

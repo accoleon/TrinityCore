@@ -3423,7 +3423,13 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     // recovery, hop_failed) is the routed one.
     bool const questWalk = !state.Trip.Mode && caller && !strcmp(caller, "quest");
     BotSteer::Issue steer;
-    bool const walking = BotSteer::MoveTo(bot, x, y, z, caller, issue ? issue : &steer);
+    // A flight that starts from an open place the bot walks to first: that walk may lead away from the target.
+    BotSteer::Issue* const issued = issue ? issue : &steer;
+    float lx = 0.0f, ly = 0.0f, lz = 0.0f;
+    bool const toLaunch = allowFly && (!noTravel || farWalkRow) && sBotTravelMgr->LaunchWalk(bot, flyX, flyY, lx, ly, lz);
+    bool const walking = toLaunch ? BotSteer::MoveTo(bot, lx, ly, lz, caller, issued) : BotSteer::MoveTo(bot, x, y, z, caller, issued);
+    if (toLaunch && issued->Issued)
+        issued->AwayLeg = true;
     if (questWalk && (issue ? issue->Blocked : steer.Blocked))
         state.QuestWalkRefused = true;
     if (questWalk && WatchQuestWalk(bot, state, x, y, z, issue ? *issue : steer))

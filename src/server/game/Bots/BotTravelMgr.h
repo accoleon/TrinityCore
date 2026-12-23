@@ -104,6 +104,9 @@ struct BotWalkGauge
 /// air (EndFlightLeg) leaves it false.
 struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0;
     uint32 RetryMs = 30000; bool LandedAtEnd = false;
+    /// The leg waits for a walk to the point its climb is clear from (TryFlyTo's launch point, LaunchWalk).
+    bool Launch = false;
+    float LaunchX = 0, LaunchY = 0, LaunchZ = 0;
     /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
     bool InteractLanding = false; };
 /// The creatures a trip's step interacts with (the nearest of them to the trip's target is the one landed beside): the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
@@ -441,6 +444,9 @@ public:
     /// delta, the leg lands at an open-sky navmesh point within the interaction range of that NPC, the farthest from the threat
     /// (LandNearNpc), instead of at the nearest clear point the target is walked in from.
     bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr, BotFlightInteract const* interact = nullptr);
+    /// The walk that comes before the bot's leg to (x, y): the place it stands in has a roof, and the leg is flown from the
+    /// open place at (\a lx, \a ly, \a lz) (FindLaunchPoint). False when no such walk is pending.
+    bool LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const;
     /// The bot stands on the ground at the end of a finished leg to (x, y) that landed beside the step's NPC.
     bool AtInteractLanding(Player* bot, float x, float y);
     /// The open-sky navmesh point within \a rangeYd of \a npc (Unit::GetDistance, 3D, both combat reaches subtracted) that is
@@ -474,6 +480,7 @@ public:
         std::vector<G3D::Vector3> Path;     // start, climb point, descent point, target
         bool TargetIndoors = false;         // refused because the target is inside a building or on top of one
         bool TargetCovered = false;         // refused because the target is under a roof and no covered shape reaches it
+        bool StartCovered = false;          // refused, and the start is inside a building or under a roof
         /// "open" (climb, cruise, descend), or a covered shape: "covered_entry" (the target is under a roof:
         /// a level line in from an open-sky entry point), "covered_exit" (the start is under one: a level line out to an
         /// exit point first) or "covered_both". Covered paths are flown as straight segments (Smooth false): a smoothed
@@ -497,8 +504,13 @@ public:
     /// The map's grids around the target are loaded first. TryFlyTo and the `.bots flyplan` dry run use it.
     /// \a reject (when set) refuses a candidate point (x, y, ground z) besides those rules (a threat's reach over it);
     /// \a walkRequired false drops the walk-to-target rule and the navmesh flood: the nearest open-sky navmesh point.
+    /// \a dropLinks false leaves out the one-way links onto the target's navmesh (a search for a way out of a place).
     bool CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
-        std::string& why, std::function<bool(float, float, float)> const& reject = nullptr, bool walkRequired = true) const;
+        std::string& why, std::function<bool(float, float, float)> const& reject = nullptr, bool walkRequired = true,
+        bool dropLinks = true) const;
+    /// The nearest open-sky point on the bot's walkable ground (CutBackToOpenSky around the bot) from which the flight to
+    /// (x, y, z) is clear. False (with \a why) when none is found within the search's plan budget.
+    bool FindLaunchPoint(Player* bot, float x, float y, float z, G3D::Vector3& launch, std::string& why) const;
     /// The threats (BotAggroMap::IsThreat, one evading home included) more than Bot.Questing.MaxTargetLevelDelta levels above the bot
     /// (BotAggroMap::IsAboveLevel) within \a radius of (x, y), the map's grids there loaded first. None when the delta is
     /// negative (the check is off).
@@ -544,8 +556,13 @@ private:
     static FlightPlan PlanDetourFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
         FlightPlan const& direct);
     /// The climb/cruise/descend line from \a s to \a t (no indoor rule: PlanFlightLine's), refused on a no-fly
-    /// area, the 400 yd ceiling above the start (\a s) or a vmap obstacle on any of its three segments.
+    /// area, the 400 yd ceiling above the leg's higher end or a vmap obstacle on any of its three segments. The line goes
+    /// over every model on it; when that is refused and a model hangs over the terrain, it goes under the model.
     static FlightPlan PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t);
+    /// One pass of PlanOpenFlight. \a under: the cruise clears the terrain alone, and the lines of sight keep it off the
+    /// models. \a ground receives the highest ground the pass found on the line.
+    static FlightPlan PlanOpenFlightPass(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t, bool under,
+        float& ground);
     /// The covered shape from \a s to \a t (either or both under a roof): level lines out of / into the cover
     /// through open-sky gate points, joined by a direct line or PlanOpenFlight.
     static FlightPlan PlanCoveredFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,

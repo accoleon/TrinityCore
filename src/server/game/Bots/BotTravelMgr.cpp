@@ -747,6 +747,21 @@ namespace
         return {};
     }
 
+    // Whether the terrain crosses the line a -> b, which the line of sight (models only) does not see.
+    bool TerrainOnLine(Map* map, PhaseShift const& ps, G3D::Vector3 const& a, G3D::Vector3 const& b)
+    {
+        constexpr float SAMPLE_YD = 8.0f;
+        uint32 const n = std::max<uint32>(2, uint32((b - a).length() / SAMPLE_YD));
+        for (uint32 i = 1; i < n; ++i)
+        {
+            G3D::Vector3 const p = a + (b - a) * (float(i) / float(n));
+            float const grid = map->GetGridHeight(ps, p.x, p.y);
+            if (grid > INVALID_HEIGHT && grid > p.z + FLIGHT_BODY_LIFT_YD)
+                return true;
+        }
+        return false;
+    }
+
     bool Covered(Map* map, PhaseShift const& ps, G3D::Vector3 const& p)
     {
         return !map->isInLineOfSight(ps, p.x, p.y, p.z + FLIGHT_BODY_LIFT_YD, p.x, p.y, p.z + COVER_SKY_YD, LINEOFSIGHT_ALL_CHECKS,
@@ -789,7 +804,7 @@ namespace
             for (float d = 6.0f; d <= 42.0f && !found; d += 4.0f)
             {
                 G3D::Vector3 const g(c.x + ux * d, c.y + uy * d, lz);
-                float const top = map->GetHeight(ps, g.x, g.y, MAX_HEIGHT, true, 2000.0f);
+                float const top = BotSteer::TopSurface(map, ps, g.x, g.y, g.z);
                 if ((top > INVALID_HEIGHT && top > g.z - 1.0f)
                     || !map->isInLineOfSight(ps, g.x, g.y, g.z, g.x, g.y, g.z + COVER_SKY_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
                 {
@@ -850,7 +865,10 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     // A client cannot fly indoors, nor through a roof. No leg starts inside a building, and none ends inside
     // one or on top of one (a roof over a room, the arch over a doorway): the caller walks in from outside.
     if (BotSteer::IndoorsAt(map, ps, s.x, s.y, s.z))
+    {
+        plan.StartCovered = true;
         return fail("the start is inside a building");
+    }
     if (BotSteer::IndoorColumn(map, ps, x, y, z))
     {
         plan.TargetIndoors = true;
@@ -863,7 +881,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     auto openFlight = [&](G3D::Vector3 const& from) -> FlightPlan
     {
         FlightPlan open = PlanOpenFlight(map, ps, from, t);
-        if (open.Ok || open.Refusal != "vmap obstacle on the descent")
+        if (open.Ok || (open.Refusal != "vmap obstacle on the descent" && open.Refusal != "terrain on the descent"))
             return open;
         float const fromTarget = std::atan2(from.y - t.y, from.x - t.x);
         static constexpr float ORDER[8] = { 0.0f, 1.0f, 7.0f, 2.0f, 6.0f, 3.0f, 5.0f, 4.0f };
@@ -916,7 +934,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     // start's ground, the run-out's ground and the target, with a clear line from the start's body to it; the open flight
     // from there.
     if (!plan.Ok && (plan.Refusal == "the leg has no horizontal length" || plan.Refusal == "vmap obstacle on the climb"
-        || plan.Refusal.rfind("vmap obstacle on the climb", 0) == 0))
+        || plan.Refusal.rfind("vmap obstacle on the climb", 0) == 0 || plan.Refusal.rfind("terrain on the climb", 0) == 0))
     {
         constexpr float FLIGHT_RUNOUT_CLEARANCE = 40.0f;
         std::string const direct = plan.Refusal;
@@ -931,12 +949,13 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
                 float const ox = s.x + std::cos(a) * runout, oy = s.y + std::sin(a) * runout;
                 if (AreaRefusesFlying(map, ps, ox, oy, s.z))
                     continue;
-                float const og = map->GetHeight(ps, ox, oy, MAX_HEIGHT, true, 2000.0f);
+                float const og = BotSteer::TopSurface(map, ps, ox, oy, std::max(s.z, t.z));
                 float const oz = std::max({ og > INVALID_HEIGHT ? og : s.z, s.z, t.z }) + FLIGHT_RUNOUT_CLEARANCE;
                 if (oz - std::max(s.z, t.z) > 400.0f)
                     continue;
                 if (!map->isInLineOfSight(ps, s.x, s.y, s.z + FLIGHT_BODY_LIFT_YD, ox, oy, oz, LINEOFSIGHT_ALL_CHECKS,
-                        VMAP::ModelIgnoreFlags::Nothing))
+                        VMAP::ModelIgnoreFlags::Nothing)
+                    || TerrainOnLine(map, ps, s, G3D::Vector3(ox, oy, oz)))
                     continue;
                 FlightPlan rest = openFlight(G3D::Vector3(ox, oy, oz));
                 if (!rest.Ok)
@@ -962,6 +981,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     // descent onto it or the climb from it goes through the roof. A player flies in level between the pillars, and out the
     // same way.
     bool const startCovered = Covered(map, ps, s), targetCovered = Covered(map, ps, t);
+    plan.StartCovered = startCovered;
     if (!startCovered && !targetCovered)
         return plan;
     FlightPlan cov = PlanCoveredFlight(map, ps, s, t, startCovered, targetCovered, std::max(bot->GetCollisionHeight(), 2.0f));
@@ -1040,6 +1060,38 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanDetourFlight(Map* map, PhaseShift con
 
 BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t)
 {
+    // A model that hangs over the terrain (a zone's canopy of roots) is flown under, the way a player does, when the line
+    // over it is refused.
+    constexpr float HANGING_YD = 40.0f;
+    float overGround = 0.0f, terrain = 0.0f;
+    FlightPlan over = PlanOpenFlightPass(map, ps, s, t, false, overGround);
+    if (over.Ok)
+        return over;
+    FlightPlan under = PlanOpenFlightPass(map, ps, s, t, true, terrain);
+    if (overGround - terrain <= HANGING_YD)
+        return over;
+    if (under.Ok)
+    {
+        under.ShapeDetail = fmt::format("under the models on the line; over them: {}", over.Refusal);
+        under.Smooth = false;
+        return under;
+    }
+    // The refused line under the models tells where a way round them starts; one refused at its ends keeps the block of the
+    // line over them.
+    if (!over.HasBlock)
+        return over;
+    if (!under.HasBlock)
+    {
+        under.HasBlock = true;
+        under.BlockX = over.BlockX;
+        under.BlockY = over.BlockY;
+    }
+    return under;
+}
+
+BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlightPass(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
+    bool under, float& ground)
+{
     FlightPlan plan;
     auto fail = [&](std::string why)
     {
@@ -1065,7 +1117,8 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     {
         float const tt = float(i) / float(samples);
         float const px = sx + (x - sx) * tt, py = sy + (y - sy) * tt;
-        float const g = std::max(map->GetHeight(ps, px, py, probeTop, true, probeDepth), map->GetGridHeight(ps, px, py));
+        float const grid = map->GetGridHeight(ps, px, py);
+        float const g = under ? grid : std::max(map->GetHeight(ps, px, py, probeTop, true, probeDepth), grid);
         if (g > INVALID_HEIGHT && g > maxGround)
         {
             maxGround = g;
@@ -1076,6 +1129,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
         if (AreaRefusesFlying(map, ps, px, py, std::max(g, sz)))
             return fail("an area on the line refuses flying mounts");
     }
+    ground = maxGround;
     float cruise = maxGround + CLEARANCE;
     // The ceiling is not measured from the lower end of the leg. A leg that starts high and ends low (from Duke
     // Lankral at z 652 to the ground 230 yd under The Skybreaker's path, z 403) was refused for the descent's own height.
@@ -1101,15 +1155,25 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     // The ground samples are 25 yd apart, so a spire between two of them is under the cruise line
     // only by chance (from the Stormwind flight master's tower to the harbor the line was refused from one
     // spot and clear from another 2.5 yd away). A blocked line is tried one and two clearances higher before
-    // the leg is refused, within the same 400 yd ceiling.
+    // the leg is refused, within the same 400 yd ceiling. A line under the models is tried up to that ceiling, and keeps
+    // HEADROOM_YD of air over it.
+    constexpr float HEADROOM_YD = 10.0f;
+    uint32 const raises = under ? 9 : 2;
+    float lastCruise = cruise;
+    auto cruiseClear = [&](float ax, float ay, float bx, float by, float height)
+    {
+        return map->isInLineOfSight(ps, ax, ay, height, bx, by, height, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)
+            && (!under || map->isInLineOfSight(ps, ax, ay, height + HEADROOM_YD, bx, by, height + HEADROOM_YD, LINEOFSIGHT_ALL_CHECKS,
+                VMAP::ModelIgnoreFlags::Nothing));
+    };
     bool clear = false;
-    for (uint32 raise = 0; raise <= 2 && !clear; ++raise)
+    for (uint32 raise = 0; raise <= raises && !clear; ++raise)
     {
         float const tryCruise = maxGround + CLEARANCE * float(1 + raise);
         if (tryCruise - ceilingBase > 400.0f)
             break;
-        if (map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, tryCruise,
-                x - ux * descDist, y - uy * descDist, tryCruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        lastCruise = tryCruise;
+        if (cruiseClear(sx + ux * climbDist, sy + uy * climbDist, x - ux * descDist, y - uy * descDist, tryCruise))
         {
             clear = true;
             cruise = tryCruise;
@@ -1118,7 +1182,6 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     if (!clear)
     {
         // Where the highest tried cruise line is first blocked, and the surface there, for the refusal.
-        float const lastCruise = std::min(maxGround + CLEARANCE * 3.0f, ceilingBase + 400.0f);
         float const ax = sx + ux * climbDist, ay = sy + uy * climbDist, bx = x - ux * descDist, by = y - uy * descDist;
         float const run = std::hypot(bx - ax, by - ay);
         uint32 const segs = std::max<uint32>(1, uint32(run / stepLen));
@@ -1126,7 +1189,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
         {
             float const t0 = float(i) / float(segs), t1 = float(i + 1) / float(segs);
             float const x0 = ax + (bx - ax) * t0, y0 = ay + (by - ay) * t0, x1 = ax + (bx - ax) * t1, y1 = ay + (by - ay) * t1;
-            if (map->isInLineOfSight(ps, x0, y0, lastCruise, x1, y1, lastCruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            if (cruiseClear(x0, y0, x1, y1, lastCruise))
                 continue;
             float const top = map->GetHeight(ps, x1, y1, probeTop, true, probeDepth);
             plan.HasBlock = true;
@@ -1146,6 +1209,8 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     if (!map->isInLineOfSight(ps, sx, sy, sz + FLIGHT_BODY_LIFT_YD, sx + ux * climbDist, sy + uy * climbDist, cruise,
             LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
         return fail("vmap obstacle on the climb");
+    if (under && TerrainOnLine(map, ps, s, G3D::Vector3(sx + ux * climbDist, sy + uy * climbDist, cruise)))
+        return fail("terrain on the climb");
     // A descent through a tree or a building beside the target is flown steeper, the way a player drops onto a spot
     // between them: half and a quarter of the run-in, each with the cruise line extended to it.
     {
@@ -1164,6 +1229,8 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
         }
         if (!open)
             return fail("vmap obstacle on the descent");
+        if (under && TerrainOnLine(map, ps, G3D::Vector3(x - ux * descDist, y - uy * descDist, cruise), t))
+            return fail("terrain on the descent");
     }
 
     plan.Ok = true;
@@ -1282,7 +1349,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanCoveredFlight(Map* map, PhaseShift co
 }
 
 bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
-    std::string& why, std::function<bool(float, float, float)> const& reject, bool walkRequired) const
+    std::string& why, std::function<bool(float, float, float)> const& reject, bool walkRequired, bool dropLinks) const
 {
     // A candidate has open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing
     // above it up to OPEN_SKY_YD: no roof, no arch, no overhang, no rib of a skeleton), is no building's interior
@@ -1335,7 +1402,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     auto linkMouth = [&]() -> bool
     {
         static thread_local bool inLink = false;
-        if (!walkRequired || inLink || map->Instanceable())
+        if (!walkRequired || !dropLinks || inLink || map->Instanceable())
             return false;
         std::string tried;
         float best = std::numeric_limits<float>::max();
@@ -1390,7 +1457,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // Whether (px, py) qualifies; \a top receives its ground. \a k: the heading's index (0 the approach line).
     auto qualifies = [&](float px, float py, uint32 k, float& top) -> bool
     {
-        top = map->GetHeight(ps, px, py, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+        top = BotSteer::TopSurface(map, ps, px, py, z);
         if (!(top > INVALID_HEIGHT))
             return false;
         if (BotSteer::IndoorColumn(map, ps, px, py, top))
@@ -1521,7 +1588,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 if (dtStatusFailed(q->closestPointOnPoly(polys[i], centroid, on, nullptr)))
                     continue;
                 float const px = on[2], py = on[0], floor = on[1];
-                float const top = map->GetHeight(ps, px, py, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+                float const top = BotSteer::TopSurface(map, ps, px, py, floor);
                 if (!(top > INVALID_HEIGHT) || std::fabs(top - floor) > FLOOD_FLOOR_YD)
                 {
                     ++fCovered;
@@ -1852,6 +1919,46 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
     return uint32(hits.size());
 }
 
+bool BotTravelMgr::FindLaunchPoint(Player* bot, float x, float y, float z, G3D::Vector3& launch, std::string& why) const
+{
+    // Each candidate is a whole flight plan; a refused one speaks for the ground around it.
+    constexpr uint32 PLANS = 12;
+    constexpr float SPACING_YD = 25.0f;
+    uint32 const started = getMSTime();
+    G3D::Vector3 const target(x, y, z);
+    std::vector<G3D::Vector3> refused;
+    std::string last;
+    auto const blocked = [&](float px, float py, float pz)
+    {
+        G3D::Vector3 const p(px, py, pz);
+        if (refused.size() >= PLANS || std::ranges::any_of(refused, [&](G3D::Vector3 const& r) { return (r - p).length() < SPACING_YD; }))
+            return true;
+        FlightPlan const plan = PlanFlightLine(bot, x, y, z, /*covered*/ true, &p);
+        if (plan.Ok)
+            return false;
+        refused.push_back(p);
+        last = plan.Refusal;
+        return true;
+    };
+    std::string cut;
+    bool const found = CutBackToOpenSky(bot, target, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), launch.x, launch.y,
+        launch.z, cut, blocked, /*walkRequired*/ true, /*dropLinks*/ false);
+    why = fmt::format("{} ({} places refused{}{}, {} ms)", cut, refused.size(), last.empty() ? "" : ", the last: ", last,
+        getMSTimeDiff(started, getMSTime()));
+    return found;
+}
+
+bool BotTravelMgr::LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const
+{
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    if (!flight || !flight->Launch || std::fabs(flight->X - x) >= 1.0f || std::fabs(flight->Y - y) >= 1.0f)
+        return false;
+    lx = flight->LaunchX;
+    ly = flight->LaunchY;
+    lz = flight->LaunchZ;
+    return true;
+}
+
 bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked, BotFlightInteract const* interact)
 {
     if (!sBotConfig->Travel.Flight.Enabled || !bot->IsMounted())
@@ -1878,6 +1985,21 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     bool const legLaunched = !leg.Done && !leg.Refused && (leg.X != 0.0f || leg.Y != 0.0f);
     if (!sameTarget && legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
         return true;
+    // A leg that waits for the walk to its launch point is planned again there, or once the walk takes too long; that plan
+    // looks for no other launch point.
+    constexpr float LAUNCH_ARRIVE_YD = 3.0f;
+    constexpr uint32 LAUNCH_WALK_MS = 120000;
+    bool launchDone = false;
+    if (sameTarget && leg.Launch)
+    {
+        if (Distance3D(bot, leg.LaunchX, leg.LaunchY, leg.LaunchZ) > LAUNCH_ARRIVE_YD && getMSTimeDiff(leg.AtMs, getMSTime()) < LAUNCH_WALK_MS)
+            return false;
+        if (bot->IsInCombat())
+            return false;
+        leg.Launch = false;
+        launchDone = true;
+        sameTarget = false;
+    }
     // A blocked walk's flight is asked once per hop; a held refusal of this target (a short or not-worth leg)
     // does not answer it - it plans again with the walk's verdict.
     if (sameTarget && leg.Refused && walkBlocked)
@@ -1981,6 +2103,34 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         return false;
     };
 
+    // A refused leg whose start has a roof over it is flown from the nearest open place the bot walks to, when the walk
+    // there and the flight beat the ride (a blocked walk has no ride to beat).
+    auto refuseOrLaunch = [&](FlightPlan const& refusedPlan, float tx, float ty, float tz, MountCapabilityEntry const* capability,
+        std::string const& why)
+    {
+        if (!refusedPlan.StartCovered || launchDone || !capability || !(capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+            return refuse(why.c_str());
+        G3D::Vector3 launch;
+        std::string launchWhy;
+        if (!FindLaunchPoint(bot, tx, ty, tz, launch, launchWhy))
+            return refuse(fmt::format("{}; no launch point: {}", why, launchWhy).c_str());
+        float const walkYd = Distance3D(bot, launch.x, launch.y, launch.z);
+        float const airYd = (G3D::Vector3(tx, ty, tz) - launch).length();
+        float const run = std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
+        float const air = std::max(sBotConfig->Travel.Flight.Speed, MIN_RUN_SPEED);
+        if (walkYd <= LAUNCH_ARRIVE_YD || (!walkBlocked && (airYd < minDist || walkYd / run + airYd / air >= dist3d / run)))
+            return refuse(fmt::format("{}; its launch point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away and the flight from it {:.0f} yd, "
+                "no gain over the ride", why, launch.x, launch.y, launch.z, walkYd, airYd).c_str());
+        leg.Refused = true;
+        leg.Launch = true;
+        leg.LaunchX = launch.x;
+        leg.LaunchY = launch.y;
+        leg.LaunchZ = launch.z;
+        flyLeg("walk_to_launch").Str("why", why).Real("launch_x", launch.x).Real("launch_y", launch.y).Real("launch_z", launch.z)
+            .Real("launch_yd", walkYd).Str("launch", launchWhy).Emit();
+        return false;
+    };
+
     // Does the mount's capability resolve to a flying one *here*?
     // A mount summoned before the bot knew Skyriding (or in a ground-only area) carries a
     // ground capability; recompute it for the current place and skills first.
@@ -2025,7 +2175,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
                 plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ, /*covered*/ true);
         if (!plan.Ok)
-            return refuse(fmt::format("to the open-sky point ({:.1f}, {:.1f}, {:.1f}): {}; {}", endX, endY, endZ, plan.Refusal, why).c_str());
+            return refuseOrLaunch(plan, endX, endY, endZ, cap,
+                fmt::format("to the open-sky point ({:.1f}, {:.1f}, {:.1f}): {}; {}", endX, endY, endZ, plan.Refusal, why));
         entrance = true;
         entranceWhy = why;
         leg.EndX = endX;
@@ -2033,7 +2184,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         leg.EndZ = endZ;
     }
     if (!plan.Ok)
-        return refuse(plan.Refusal.c_str());
+        return refuseOrLaunch(plan, x, y, z, cap, plan.Refusal);
     if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
     {
         AreaTableEntry const* here = sAreaTableStore.LookupEntry(bot->GetAreaId());
@@ -4352,6 +4503,13 @@ struct BotTravelMgr::RoutedTripRun
                     trip.WalkTickMs = now;
                     host.RefreshStepBudget(now);
                     return Done(true);
+                }
+                // The leg is flown from an open place the bot walks to first: the flight stays pending over that walk.
+                float lx = 0.0f, ly = 0.0f, lz = 0.0f;
+                if (mgr.LaunchWalk(bot, trip.FlyToSet ? trip.FlyToX : x, trip.FlyToSet ? trip.FlyToY : y, lx, ly, lz))
+                {
+                    trip.FlyBlockedMs = now;
+                    return false;
                 }
                 // TryFlyTo's own Travel.flight.leg row (result=refused, why) names the check that refused it.
                 flyBlockedGiveUp("refused", "TryFlyTo did not launch (Travel.flight.leg result=refused names the check)");

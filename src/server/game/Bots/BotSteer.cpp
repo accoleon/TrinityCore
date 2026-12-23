@@ -1167,11 +1167,11 @@ namespace
         std::string Refusals;
     };
 
-    // The top-down surface at (x, y): the ground (terrain and models, from MAX_HEIGHT) or the liquid surface where it
-    // is higher. INVALID_HEIGHT when neither is known.
-    float AirSurface(Map* map, PhaseShift const& ps, float x, float y)
+    // The top-down surface at (x, y) for a leg at height z: the ground (BotSteer::TopSurface) or the liquid surface where
+    // it is higher. INVALID_HEIGHT when neither is known.
+    float AirSurface(Map* map, PhaseShift const& ps, float x, float y, float z)
     {
-        float surface = map->GetHeight(ps, x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+        float surface = BotSteer::TopSurface(map, ps, x, y, z);
         LiquidData liquid;
         if (map->GetLiquidStatus(ps, x, y, surface > INVALID_HEIGHT ? surface : 0.0f, {}, &liquid) != LIQUID_MAP_NO_WATER
             && liquid.level > surface)
@@ -2019,7 +2019,7 @@ struct SteerRun
                 ex = bx + (x - bx) * f;
                 ey = by + (y - by) * f;
                 ez = bz + (z - bz) * f;
-                float const surface = AirSurface(map, ps, ex, ey);
+                float const surface = AirSurface(map, ps, ex, ey, ez);
                 if (surface > INVALID_HEIGHT)
                     ez = std::max(ez, surface + AIR_CLEARANCE_YD + 1.0f);
             }
@@ -2120,7 +2120,7 @@ struct SteerRun
                     ++near.Judged;
                     float const cx = x + std::cos(c.Angle) * c.Ring;
                     float const cy = y + std::sin(c.Angle) * c.Ring;
-                    float const top = map->GetHeight(ps, cx, cy, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+                    float const top = TopSurface(map, ps, cx, cy, z);
                     if (!(top > INVALID_HEIGHT))
                     {
                         ++refused["nosurface"];
@@ -2911,7 +2911,7 @@ struct SteerPlan : SteerRun
                     probe("near", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 1.5f, true, 100.0f));
                 float gz = map->GetHeight(bot->GetPhaseShift(), x, y, std::max(z, bz) + 50.0f, true, MAX_FALL_DISTANCE);
                 if (!(gz > INVALID_HEIGHT))
-                    gz = map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+                    gz = TopSurface(map, bot->GetPhaseShift(), x, y, std::max(z, bz));
                 probe("ground", gz);
 
                 // The production query's corridor search ran out before it reached the target (an INCOMPLETE answer,
@@ -3051,7 +3051,7 @@ struct SteerPlan : SteerRun
                 float lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, bz + 50.0f, true, MAX_FALL_DISTANCE);
                 // Ground rising more than 50 yd above the bot within the leg: probe from the top instead.
                 if (!(lz > INVALID_HEIGHT))
-                    lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+                    lz = TopSurface(bot->GetMap(), bot->GetPhaseShift(), lx, ly, bz);
                 if (!(lz > INVALID_HEIGHT))
                     lz = bz;
                 // A leg point over water deeper than the bot is tall is the water's surface, where the navmesh
@@ -3848,6 +3848,12 @@ bool BotSteer::HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, floa
 {
     return map->isInLineOfSight(phaseShift, x, y, z + SURFACE_EPS_YD, x, y, z + SURFACE_HEADROOM_YD, LINEOFSIGHT_ALL_CHECKS,
         VMAP::ModelIgnoreFlags::M2);
+}
+
+float BotSteer::TopSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+{
+    // Map::GetHeight drops terrain above the probe, so the terrain is read on its own too.
+    return std::max(map->GetHeight(phaseShift, x, y, z + SKY_MODEL_YD, true, MAX_FALL_DISTANCE), map->GetGridHeight(phaseShift, x, y));
 }
 
 float BotSteer::UnstoodDropFloor(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float maxDrop)
