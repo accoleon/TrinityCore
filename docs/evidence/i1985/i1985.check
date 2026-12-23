@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_87_world_eversong_smuggler_chain.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99872000 AND 99872100" == 101
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99872000 AND 99872023" == 24
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=95 AND quest IN (87393,87395,87396,87397,87398)" == 5
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=97 AND quest IN (87396,87397)" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=98 AND quest=87398" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=100 AND quest=87395" == 1

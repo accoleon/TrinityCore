@@ -1,0 +1,8 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_87_world
+PASS  2  db  101 == 101  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99872000 AN
+PASS  3  db  24 == 24  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99872000 
+PASS  4  db  5 == 5  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  5  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+check: 7 passed, 0 failed
