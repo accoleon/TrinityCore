@@ -3037,6 +3037,53 @@ bool BotQuestMgr::GoalTurnIn(Player* bot, uint32 questId)
     return SendQuestReward(bot, bot->GetGUID(), questId);
 }
 
+bool BotQuestMgr::ShowGossipToClient(Player* bot, State& state, Creature* npc)
+{
+    constexpr uint32 MENU_READ_MS = 1500;
+    constexpr uint32 MENU_KNOWN_MS = 60 * IN_MILLISECONDS;
+
+    if (!sBotMgr->IsSelfBot(bot->GetGUID()))
+        return false;
+
+    uint32 const now = getMSTime();
+    if (state.GossipShownNpc == npc->GetGUID() && getMSTimeDiff(state.GossipShownMs, now) < MENU_KNOWN_MS)
+        return getMSTimeDiff(state.GossipShownMs, now) < MENU_READ_MS;
+
+    state.GossipShownNpc = npc->GetGUID();
+    state.GossipShownMs = now;
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    return true;
+}
+
+bool BotQuestMgr::ShowRewardToClient(Player* bot, State& state, Creature* ender, uint32 questId) const
+{
+    constexpr uint32 REWARD_WINDOW_MS = 5 * IN_MILLISECONDS;
+    constexpr uint32 LOADING_SCREEN_MAX_MS = 20 * IN_MILLISECONDS;
+
+    if (!sBotMgr->IsSelfBot(bot->GetGUID()) || bot->GetQuestStatus(questId) != QUEST_STATUS_COMPLETE)
+        return false;
+
+    uint32 const now = getMSTime();
+    if (state.RewardShownQuest != questId)
+    {
+        state.RewardShownQuest = questId;
+        state.RewardShownMs = 0;
+        state.RewardWaitSinceMs = now;
+    }
+    if (state.RewardShownMs)
+        return getMSTimeDiff(state.RewardShownMs, now) < REWARD_WINDOW_MS;
+    if (bot->GetSession()->IsLoadingScreenShown() && getMSTimeDiff(state.RewardWaitSinceMs, now) < LOADING_SCREEN_MAX_MS)
+        return true;
+
+    bot->StopMoving();
+    bot->SetFacingToObject(ender);
+    bot->PlayerTalkClass->SendQuestGiverOfferReward(sObjectMgr->GetQuestTemplate(questId), ender->GetGUID(), true);
+    state.RewardShownMs = std::max(now, 1u);
+    return true;
+}
+
 void BotQuestMgr::DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     // Same ender order as DoTurnIn: the guide's npc when it really is an ender, the DB's ender,
@@ -3235,6 +3282,9 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
             MoveTo(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
             return;
         }
+
+        if (ShowRewardToClient(bot, state, npc, step.QuestId))
+            return;
 
         uint32 sentChoiceItemId = 0;
         if (SendQuestReward(bot, npc->GetGUID(), step.QuestId, &sentChoiceItemId, SpanOf(state)))
@@ -5920,6 +5970,9 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
         return true;
 
+    if (ShowGossipToClient(bot, state, npc))
+        return true;
+
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(hello);
@@ -5973,6 +6026,8 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     state.LastInteractNpcId = npc->GetEntry();
     {
         int32 const afterBound = GetQuestObjectiveTotal(bot, questId);
+        if (afterBound != before)
+            bot->PlayerTalkClass->SendCloseGossip();    // a client keeps the menu open otherwise
         state.StepGossipAnswerMs = afterBound != before ? 0 : now;
         InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterBound != before ? "credited" : "credits_nothing")
             .Str("kind", "bound_step").UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", pickedOptionId)
@@ -7102,6 +7157,9 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         return true;    // a hello that credited nothing is retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
     }
 
+    if (ShowGossipToClient(bot, state, npc))
+        return true;
+
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(hello);
@@ -7186,6 +7244,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     state.LastInteractNpcId = npc->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, questId);
+    if (after != before)
+        bot->PlayerTalkClass->SendCloseGossip();    // a client keeps the menu open otherwise
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, after != before ? "credited" : "credits_nothing")
         .UInt("menu", menuId).UInt("option", orderIndex).Str("picked_by", pickedBy).Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
 
@@ -7236,6 +7296,9 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
                     && member->GetDistance(npc) > GROUP_NEAR_YD && member->GetDistance(npc) < GROUP_COMING_YD)
                     return true;
     }
+
+    if (ShowGossipToClient(bot, state, npc))
+        return true;
 
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();

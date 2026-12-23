@@ -1032,6 +1032,13 @@ private:
         std::vector<ObjectGuid> UsedGoobers;
         uint32 UsedGooberQuest = 0;
         uint32 LastPaidGossipMs = 0;
+        // The turn-in whose reward window a client is shown: since when the bot stands at the ender, and when the window opened (0 = not yet).
+        uint32 RewardShownQuest = 0;
+        uint32 RewardWaitSinceMs = 0;
+        uint32 RewardShownMs = 0;
+        // The creature whose gossip menu a watching client was shown last, and when.
+        ObjectGuid GossipShownNpc;
+        uint32 GossipShownMs = 0;
         // The last extra-action-button cast (a spell an OVERRIDE_SPELLS aura grants) made for an objective of
         // OverrideCastQuest, and when; the step waits for what the cast started (a forced channel, a scene) instead of
         // casting again. Kept across steps of the same quest (the cast's later credit belongs to the next step's objective).
@@ -2268,6 +2275,13 @@ private:
     BotEvent GivenUpEv(Player* bot, uint32 questId, std::string const& reason, char const* then) const;
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);
     void DoTurnIn(Player* bot, State& state, BotGuideStep const& step);
+    /// Opens the reward window of \a questId for a bot a client watches and holds the turn-in while it is read.
+    /// @return true while the turn-in waits.
+    bool ShowRewardToClient(Player* bot, State& state, Creature* ender, uint32 questId) const;
+    /// Opens \a npc's gossip menu for a bot a client watches and holds the pick while it is read. The client opens the
+    /// window only when the menu's text has arrived, so a pick in the same tick closes the menu before it opens and leaves it open.
+    /// @return true while the pick waits.
+    static bool ShowGossipToClient(Player* bot, State& state, Creature* npc);
     /// An `accept` step on a `QUEST_TYPE_TURNIN` quest: hands it in at its ender.
     void DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep const& step);
     void DoKill(Player* bot, State& state, BotGuideStep const& step);

@@ -2447,20 +2447,21 @@ public:
         return false;
     }
 
-    /// `.bots guide stage <bot> <step_order> [guideKey]`: put an online questing bot on a guide
-    /// step - its in-memory route state, then its cursor through the bot's own save path.
+    /// `.bots guide stage <bot> <step_order> [guideKey]`: put an online bot on a guide step - goal questing,
+    /// its in-memory route state, then its cursor through the bot's own save path. The goal is set in the same
+    /// call, so the bot selects no guide of its own before the step is staged.
     static bool HandleBotsGuideStageCommand(ChatHandler* handler, std::string_view botName, uint32 stepOrder, Tail key)
     {
         Player* bot = FindStagedBot(handler, botName);
         if (!bot)
             return false;
-        if (sBotMgr->GetBotGoal(bot) != BotGoal::Questing)
+        std::string error, usedKey;
+        if (sBotMgr->GetBotGoal(bot) != BotGoal::Questing && !sBotMgr->SetBotGoalByName(std::string(botName), BotGoal::Questing, error))
         {
-            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not on goal questing (5); set it first (.bots goal {} questing).", botName, botName));
+            handler->SendSysMessage(error);
             handler->SetSentErrorMessage(true);
             return false;
         }
-        std::string error, usedKey;
         uint32 index = 0;
         // A bot in the stopped set runs no step (UpdateBot returns on IsStepStopped): the stage clears the stop first
         // (`.bots resume`'s path), then stages, so ResumeStopped's state reset never undoes the staged step.

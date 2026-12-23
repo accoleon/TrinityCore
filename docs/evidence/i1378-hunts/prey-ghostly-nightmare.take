@@ -1,0 +1,26 @@
+# Prey: A Ghostly Nightmare (96503), recorded from the curse at the Image of Astalor Bloodsworn (266481) on the Coiled Isle to the turn-in.
+# The paladin holds the hundred Ossified Relics (274422) the brazier burns to summon Ral'kala; nothing else of the quest is done.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086 93024 96004 96466 96474 96525 96532 96528
+  quest 96503 held 0/1 0/1 0/1 0/1
+
+bot Islepale human male paladin protection
+  gear provision tank mythic
+  currency 3514 1
+  bags
+    0.10=,id=274422,count=100
+  at 0 5942 -12066 139.5
+
+party Islepale
+  camera Islepale
+
+take
+  video 3840x2160 60 hevc
+  camera Islepale view close
+  content quest 96503 route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 12
+  stop turn-in +14
+  name prey-ghostly-nightmare
+  evidence i1378-hunts
+  timeout 1800
