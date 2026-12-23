@@ -127,9 +127,12 @@ public:
     /// the Restoration Shaman stands 3.5 yd from the party's middle at each Glacial Tomb (nine of ten: 6.9 yd or less).
     static bool JailerFights(Player* bot);
     static float JailHealerReach() { return 6.0f; }
-    /// Whether a creature that imprisons members fights the party and keeps \a tank from a further pull \a yd away: a pull it
-    /// has to walk to while its damage dealers are not close (`BotPullJail::Decide`).
-    static bool JailerKeeps(Player* tank, float yd);
+    /// Ms to the landing of \a jailer's next prison, by its cast under way or its SmartAI timers; -1 when neither tells it.
+    static int32 PrisonLandsMs(Creature const* jailer);
+    /// Whether a creature that imprisons members fights the party and keeps \a tank from a further pull \a yd away whose nearest creature
+    /// is \a head (null: a boss, which is not walked to past `WALK_ON_YD` then): a pull it has to walk to while its damage dealers are not
+    /// close or a prison is there (`BotPullJail::Decide`).
+    static bool JailerKeeps(Player* tank, Creature* head, float yd);
     /// The gather tagger's stop: once the puller walks its pack back (\a next is not the tag in progress) or the stand began,
     /// \a tagger takes no further pack; the creatures it did not tag are left to the puller (`tag_late` row). True when it stopped.
     static bool TaggerStops(Player* tagger, BotDungeonMgr::Run& run, Creature const* next);

@@ -370,6 +370,14 @@ namespace BotDungeonPrepRules
         return yd <= radius && (sees || yd <= BESIDE_YARDS);
     }
 
+    /// The walk goes on without a member this near the puller that lasting ground keeps from its follow stop (\a waitsAtGround): the stop
+    /// goes with the puller, out of the ground, and the member follows. Waited for, both stand until the ground is gone.
+    inline constexpr float FROM_GROUND_YARDS = 25.0f;
+    constexpr bool WalksFromGround(bool waitsAtGround, bool sees, float yd)
+    {
+        return waitsAtGround && sees && yd <= FROM_GROUND_YARDS;
+    }
+
     /// A creature's health loss a second, smoothed over the samples of the last seconds: \a rate after a sample of
     /// \a lost health in \a ms.
     constexpr double SmoothedRate(double rate, bool first, double lost, uint32 ms)

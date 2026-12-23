@@ -45,6 +45,13 @@ namespace BotPullJail
     /// The farthest creature the puller walks on to once the jailer fights: a longer walk ends as the first prison lands, with
     /// the party still on its way.
     constexpr float WALK_ON_YD = 40.0f;
+    /// A pull beside the jailer's fight (`View::Beside`) may lie farther away: the puller stands still this long before a prison lands,
+    /// for its party to close up on it, and until the prisons are broken.
+    constexpr uint32 PRISON_STAND_MS = 2500;
+    /// What such a stand and the breaking of the prisons add to the walk.
+    constexpr uint32 PRISON_PAUSE_MS = 9000;
+    /// The puller's yards a second on foot.
+    constexpr float WALK_YD_S = 7.0f;
     /// The longest wait for the party before the jailer's leg, and before a further one.
     constexpr uint32 PARTY_MS = 8000;
     constexpr uint32 FOLLOW_MS = 4000;
@@ -58,6 +65,7 @@ namespace BotPullJail
         None,       // the leg goes on
         Hazard,     // an instance hazard would come before the party stands together at the jailer: each member shelters where it is
         Party,      // too few damage dealers are near
+        Prison,     // a prison is about to land or holds a member: it is broken with the party together
         Leave       // the further creature is left to a later pull
     };
 
@@ -68,6 +76,7 @@ namespace BotPullJail
             case Wait::None:   return "none";
             case Wait::Hazard: return "hazard";
             case Wait::Party:  return "party";
+            case Wait::Prison: return "prison";
             case Wait::Leave:  return "leave";
         }
         return "?";
@@ -80,12 +89,23 @@ namespace BotPullJail
         bool JailerFights = false;  // a jailer fights the party already
         float LegYd = 0.0f;         // the puller's distance to the nearest creature of the leg
         bool HazardMeets = false;   // an instance hazard would meet the puller on the way
+        bool Beside = false;        // the leg is of a pull fetched beside the jailer's fight
+        bool UnderWay = false;      // the puller is on a leg beyond WALK_ON_YD it has gone on to
+        int32 PrisonMs = -1;        // to the landing of the next prison (below 0: not known)
+        bool Prisoned = false;      // a prison holds a member
+        uint32 StoodMs = 0;         // stood for this prison already: one that does not come is not waited for longer than PRISON_PAUSE_MS
         uint32 Dealers = 0;         // living damage dealers
         uint32 Near = 0;            // of them within NEAR_YD of the puller
         uint32 Close = 0;           // of them within CLOSE_YD
         uint32 PartyMs = 0;         // waited for the party before this leg
         uint32 HeldMs = 0;          // all waits of the gather
     };
+
+    /// How long the walk to the leg stands still for a prison that lands before its end.
+    constexpr uint32 PauseMs(View const& view)
+    {
+        return view.PrisonMs >= 0 && float(view.PrisonMs) >= view.LegYd / WALK_YD_S * 1000.0f ? 0 : PRISON_PAUSE_MS;
+    }
 
     constexpr Wait Decide(View const& view)
     {
@@ -94,8 +114,16 @@ namespace BotPullJail
         {
             if (view.LegYd <= DRAW_YD)
                 return Wait::None;
+            bool const prison = view.StoodMs < PRISON_PAUSE_MS && (view.Prisoned || (view.PrisonMs >= 0 && uint32(view.PrisonMs) <= PRISON_STAND_MS));
+            if (view.UnderWay)
+                return prison && view.HeldMs < HELD_MAX_MS ? Wait::Prison : Wait::None;
             if (view.LegYd > WALK_ON_YD)
-                return Wait::Leave;
+            {
+                if (!view.Beside || (view.PrisonMs < 0 && !view.Prisoned) || view.HazardMeets || view.HeldMs >= HELD_MAX_MS)
+                    return Wait::Leave;
+                if (prison)
+                    return Wait::Prison;
+            }
             if (view.Close >= need)
                 return Wait::None;
             return view.PartyMs < FOLLOW_MS ? Wait::Party : Wait::Leave;
@@ -111,7 +139,7 @@ namespace BotPullJail
 
     /// Whether the decision to go on stands for the rest of the leg: the puller is as near as it waits, so the party it leaves
     /// behind on the last yards does not stop it again.
-    constexpr bool Settles(View const& view) { return view.JailerFights || view.LegYd <= HOLD_YD; }
+    constexpr bool Settles(View const& view) { return view.JailerFights ? !view.UnderWay && view.LegYd <= WALK_ON_YD : view.LegYd <= HOLD_YD; }
 }
 
 #endif // TRINITYCORE_BOT_PULL_JAIL_H

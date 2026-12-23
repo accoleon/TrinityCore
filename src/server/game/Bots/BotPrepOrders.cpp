@@ -457,6 +457,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return answer;
     }
     answer.Creatures = uint32(pack.size());
+    answer.Head = pack.front();
     // The way the puller walks round what it must not wake is measured, not the straight line: a long one leaves the party to the fight without
     // its tank, and a patrol comes to it on the way out or back.
     auto const fetchWhy = [&]() -> char const*
@@ -750,7 +751,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                 return;
             }
         }
-        else if (BotPullApproachOrders::JailerKeeps(tank, answer.Yd))
+        else if (BotPullApproachOrders::JailerKeeps(tank, answer.Boss.IsEmpty() ? answer.Head : nullptr, answer.Yd))
         {
             refused("jailer");
             return;

@@ -608,8 +608,10 @@ private:
                 BotPullJail::Wait Wait = BotPullJail::Wait::None;
                 ObjectGuid Leg;             // the leg's creature PartyMs is counted for
                 ObjectGuid Settled;         // the leg's creature the puller goes on to without a further wait
+                ObjectGuid UnderWay;        // the far leg's creature the puller goes on to while a jailer fights
                 uint32 TickMs = 0;          // when the wait was last counted
                 uint32 PartyMs = 0;
+                uint32 PrisonMs = 0;        // stood for the prison at hand
                 uint32 HeldMs = 0;          // all waits of the gather: its bound does not count them
                 uint32 HazardCheckMs = 0;
                 bool HazardMeets = false;

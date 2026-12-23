@@ -268,6 +268,9 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         if (!near && radiusOverride > 0.0f && sight && member->IsAlive() && distance <= fullRadius)
             if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
                 near = ai->StandsOnFollowStop(bot->GetGUID(), now);
+        if (!near && walk && member->IsAlive())
+            if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
+                near = BotDungeonPrepRules::WalksFromGround(ai->WaitsAtGround(now), sight, distance);
         if (near)
             ++outNear;
         else if (std::max(distance, 0.1f) > outWorstDistance)

@@ -476,6 +476,7 @@ private:
         uint32 Pull = 0;
         float Yd = 0.0f;                // to the pack last looked at
         uint32 Creatures = 0;           // of that pack
+        Creature* Head = nullptr;       // its nearest creature
         double KillSec = -1.0;          // the projected kill of both
         double SurvSec = -1.0;          // the second the chance of a death passes what the party lives with in that projection (-1: it does not)
         ObjectGuid Boss;                // the boss that comes, empty for a pack

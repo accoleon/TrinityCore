@@ -1,0 +1,31 @@
+place | log +21 | log +24 | aa +20 | ab +20 | ac +20 | ad +20
+start | 17s ooc 17 alive 0.0 8+ 0 f 0 | 15s ooc 14 alive 0.0 8+ 0 f 0 | 12s ooc 11 alive 0.0 8+ 0 f 0 | 11s ooc 11 alive 0.0 8+ 0 f 0 | 12s ooc 11 alive 0.0 8+ 0 f 0 | 12s ooc 11 alive 0.0 8+ 0 f 0
+first gather | 97s ooc 8 alive 9.7 8+ 61 f 106 | 103s ooc 11 alive 8.6 8+ 67 f 78 | 89s ooc 19 alive 7.6 8+ 47 f 78 | 102s ooc 12 alive 8.8 8+ 62 f 78 | 138s ooc 32 alive 8.7 8+ 85 f 78 | 131s ooc 42 alive 6.6 8+ 61 f 78
+second gather | 86s ooc 14 alive 6.3 8+ 49 f 71 | 78s ooc 7 alive 5.1 8+ 17 f 50 | 82s ooc 7 alive 5.6 8+ 24 f 50 | 77s ooc 0 alive 6.1 8+ 18 f 25 | 74s ooc 4 alive 5.6 8+ 15 f 50 | 75s ooc 5 alive 5.7 8+ 20 f 50
+third gather | 40s ooc 0 alive 5.3 8+ 0 f 0 | 42s ooc 0 alive 5.0 8+ 0 f 0 | 32s ooc 0 alive 5.5 8+ 4 f 0 | 69s ooc 0 alive 5.5 8+ 9 f 25 | 109s ooc 5 alive 4.8 8+ 0 f 53 | 36s ooc 0 alive 4.5 8+ 0 f 0
+The Hoardmonger | 206s ooc 0 alive 2.1 8+ 0 f 25 | 254s ooc 0 alive 2.6 8+ 0 f 28 | 210s ooc 0 alive 2.3 8+ 7 f 28 | 187s ooc 0 alive 1.6 8+ 0 f 28 | 178s ooc 0 alive 1.0 8+ 0 f 0 | 191s ooc 0 alive 2.5 8+ 0 f 28
+walk to the valley | 21s ooc 20 alive 0.1 8+ 0 f 0 | 14s ooc 12 alive 0.1 8+ 0 f 0 | 33s ooc 32 alive 0.0 8+ 0 f 0 | 23s ooc 22 alive 0.0 8+ 0 f 0 | 24s ooc 23 alive 0.0 8+ 0 f 0 | 26s ooc 25 alive 0.0 8+ 0 f 0
+valley | 102s ooc 14 alive 8.7 8+ 61 f 81 | 131s ooc 11 alive 8.0 8+ 83 f 73 | 94s ooc 12 alive 6.8 8+ 55 f 73 | 93s ooc 0 alive 8.0 8+ 58 f 73 | 114s ooc 17 alive 8.9 8+ 82 f 73 | 104s ooc 32 alive 5.7 8+ 50 f 73
+snow field | 166s ooc 13 alive 11.8 8+ 110 f 144 | 190s ooc 0 alive 9.3 8+ 136 f 128 | 201s ooc 16 alive 8.9 8+ 135 f 181 | 191s ooc 25 alive 7.3 8+ 115 f 124 | 296s ooc 28 alive 4.9 8+ 86 f 181 | 195s ooc 21 alive 8.8 8+ 106 f 148
+ridge | 115s ooc 0 alive 5.9 8+ 29 f 113 | 151s ooc 0 alive 7.1 8+ 57 f 138 | 194s ooc 18 alive 3.3 8+ 7 f 120 | 212s ooc 15 alive 4.4 8+ 32 f 149 | 180s ooc 16 alive 3.6 8+ 4 f 120 | 203s ooc 15 alive 4.7 8+ 62 f 153
+Sentinel of Winter | 185s ooc 0 alive 3.2 8+ 9 f 40 | 256s ooc 0 alive 2.8 8+ 10 f 40 | 191s ooc 0 alive 2.9 8+ 8 f 33 | 241s ooc 0 alive 3.0 8+ 0 f 33 | 197s ooc 0 alive 3.0 8+ 15 f 33 | 181s ooc 0 alive 2.6 8+ 9 f 33
+walk to the stairs | 64s ooc 63 alive 0.0 8+ 0 f 0 | 36s ooc 35 alive 0.0 8+ 0 f 0 | 33s ooc 32 alive 0.0 8+ 0 f 0 | 31s ooc 30 alive 0.0 8+ 0 f 0 | 40s ooc 39 alive 0.0 8+ 0 f 0 | 27s ooc 23 alive 0.1 8+ 0 f 0
+stairs and causeway | 75s ooc 0 alive 6.2 8+ 45 f 60 | 160s ooc 8 alive 4.6 8+ 9 f 124 | 195s ooc 40 alive 2.6 8+ 0 f 131 | 194s ooc 40 alive 2.5 8+ 0 f 131 | 239s ooc 51 alive 3.3 8+ 26 f 160 | 234s ooc 32 alive 3.3 8+ 20 f 160
+Loa Speaker Nanea | 119s ooc 23 alive 1.4 8+ 0 f 60 | 151s ooc 12 alive 2.0 8+ 0 f 42 | 128s ooc 0 alive 2.5 8+ 0 f 0 | 126s ooc 0 alive 2.1 8+ 0 f 0 | 100s ooc 0 alive 1.2 8+ 0 f 0 | 96s ooc 0 alive 1.2 8+ 0 f 0
+Nalorakk | 182s ooc 0 alive 2.2 8+ 0 f 29 | 243s ooc 0 alive 3.0 8+ 0 f 29 | 197s ooc 0 alive 2.2 8+ 0 f 29 | 200s ooc 0 alive 2.5 8+ 0 f 29 | 187s ooc 0 alive 1.0 8+ 0 f 0 | 183s ooc 0 alive 1.0 8+ 0 f 0
+
+seconds a key over the +21 log, mean of the four +20 keys (and over the +24 log)
+stairs and causeway    +141 (+56) | keys +120 +119 +165 +160
+ridge                   +82 (+47) | keys +80 +97 +65 +88
+snow field              +55 (+31) | keys +35 +25 +130 +29
+third gather            +22 (+19) | keys -7 +29 +69 -3
+first gather            +19 (+12) | keys -7 +6 +41 +35
+Sentinel of Winter      +18 (-53) | keys +6 +56 +13 -4
+Nalorakk                +10 (-51) | keys +15 +18 +5 +2
+walk to the valley       +5 (+13) | keys +12 +2 +3 +5
+valley                   -1 (-30) | keys -8 -9 +12 +2
+start                    -6 (-3) | keys -6 -6 -6 -6
+Loa Speaker Nanea        -7 (-38) | keys +9 +7 -19 -23
+second gather            -9 (-1) | keys -4 -9 -12 -11
+The Hoardmonger         -15 (-62) | keys +4 -19 -28 -15
+walk to the stairs      -31 (-3) | keys -31 -33 -24 -37

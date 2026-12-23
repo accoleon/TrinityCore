@@ -114,3 +114,79 @@ TEST_CASE("BotPullJail: once the jailer fights, a creature beyond a short walk i
     view.LegYd = 55.0f;
     CHECK(Decide(view) == Wait::Leave);
 }
+
+namespace
+{
+    /// A jailer fights and a pull 105 yd away is asked for beside it, the damage dealers close.
+    View Beside()
+    {
+        View view;
+        view.JailerFights = view.Beside = true;
+        view.Dealers = view.Near = view.Close = 3;
+        view.LegYd = 105.0f;
+        view.PrisonMs = 12000;
+        return view;
+    }
+}
+
+TEST_CASE("BotPullJail: a far pull is fetched beside the jailer's fight once no prison is there", "[bots][pulljail]")
+{
+    View view = Beside();
+    CHECK(Decide(view) == Wait::None);
+    CHECK_FALSE(Settles(view));             // it stops for a prison on the way
+    view.Prisoned = true;
+    CHECK(Decide(view) == Wait::Prison);
+    view.Prisoned = false;
+    view.PrisonMs = int32(PRISON_STAND_MS);
+    CHECK(Decide(view) == Wait::Prison);
+}
+
+TEST_CASE("BotPullJail: a far pull is left when the next prison is not known, the hazard comes or the party is not close", "[bots][pulljail]")
+{
+    View view = Beside();
+    view.PrisonMs = -1;
+    CHECK(Decide(view) == Wait::Leave);
+    view = Beside();
+    view.HazardMeets = true;
+    CHECK(Decide(view) == Wait::Leave);
+    view = Beside();
+    view.Close = 1;
+    CHECK(Decide(view) == Wait::Party);
+    view.PartyMs = FOLLOW_MS;
+    CHECK(Decide(view) == Wait::Leave);
+    view = Beside();
+    view.Beside = false;                    // a further leg of the jailer's own gather
+    CHECK(Decide(view) == Wait::Leave);
+}
+
+TEST_CASE("BotPullJail: on the way to a far pull the puller stands for each prison, no longer than its pause", "[bots][pulljail]")
+{
+    View view = Beside();
+    view.UnderWay = true;
+    view.LegYd = 60.0f;
+    view.Close = 0;                         // behind it on the way: they close up as it stands
+    CHECK(Decide(view) == Wait::None);
+    view.PrisonMs = 2000;
+    CHECK(Decide(view) == Wait::Prison);
+    view.PrisonMs = 18000;
+    view.Prisoned = true;
+    CHECK(Decide(view) == Wait::Prison);
+    view.StoodMs = PRISON_PAUSE_MS;
+    CHECK(Decide(view) == Wait::None);
+    view.StoodMs = 0;
+    view.HeldMs = HELD_MAX_MS;
+    CHECK(Decide(view) == Wait::None);
+    view.HeldMs = 0;
+    view.LegYd = DRAW_YD;                   // the creature is drawn from here
+    CHECK(Decide(view) == Wait::None);
+}
+
+TEST_CASE("BotPullJail: the pause for a prison counts when it lands before the walk's end", "[bots][pulljail]")
+{
+    View view = Beside();
+    CHECK(PauseMs(view) == PRISON_PAUSE_MS);        // 105 yd: 15 s
+    view.PrisonMs = 16000;
+    CHECK(PauseMs(view) == 0);
+    view.PrisonMs = -1;
+    CHECK(PauseMs(view) == PRISON_PAUSE_MS);
+}

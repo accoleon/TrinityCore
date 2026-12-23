@@ -1,0 +1,27 @@
+rows and keys by route pull and reason
+by reason [('far', 28), ('none_left', 20), ('projection', 19), ('wind', 18), ('boss_closed', 13), ('passage', 7), ('ends_wind', 4), ('patrol', 4), ('way_far', 2), ('boss_door', 2), ('boss_projection', 2), ('way_patrol', 2)]
+         0:none_left          20 rows in 4 keys
+        16:far                13 rows in 4 keys
+4294967295:boss_closed        13 rows in 4 keys
+         6:far                10 rows in 4 keys
+        28:wind                9 rows in 4 keys
+        33:projection          9 rows in 4 keys
+         0:passage             7 rows in 4 keys
+        28:projection          6 rows in 4 keys
+        25:wind                4 rows in 3 keys
+        29:ends_wind           4 rows in 4 keys
+        25:far                 3 rows in 2 keys
+        15:projection          2 rows in 2 keys
+4294967295:boss_door           2 rows in 2 keys
+4294967295:boss_projection     2 rows in 2 keys
+        22:patrol              2 rows in 2 keys
+        22:far                 2 rows in 1 keys
+        23:projection          2 rows in 1 keys
+        23:wind                2 rows in 1 keys
+        25:way_far             1 rows in 1 keys
+        22:way_patrol          1 rows in 1 keys
+        22:way_far             1 rows in 1 keys
+        22:wind                1 rows in 1 keys
+        25:patrol              1 rows in 1 keys
+        23:patrol              1 rows in 1 keys
+         8:way_patrol          1 rows in 1 keys

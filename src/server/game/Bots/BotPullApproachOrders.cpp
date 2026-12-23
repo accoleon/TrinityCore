@@ -61,6 +61,7 @@
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "SmartAI.h"
 #include "SmartScriptMgr.h"
 #include "SpellAuraEffects.h"
 #include "Spell.h"
@@ -1323,6 +1324,39 @@ namespace
             }
     }
 
+    /// The next prison of the jailers that fight \a tank's party, at their SmartAI timers and the cast's time, and whether one holds a member.
+    void ReadPrisons(Player* tank, BotPullJail::View& view)
+    {
+        std::set<Creature const*> jailers;
+        Group const* const group = tank->GetGroup();
+        if (!group)
+            return;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player const* const member = reference.GetSource();
+            if (!member || !member->IsAlive() || member->GetMap() != tank->GetMap())
+                continue;
+            for (AuraType const type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
+                for (AuraEffect const* const effect : member->GetAuraEffectsByType(type))
+                    view.Prisoned = view.Prisoned || std::any_of(effect->GetSpellInfo()->GetEffects().begin(), effect->GetSpellInfo()->GetEffects().end(),
+                        [](SpellEffectInfo const& spellEffect) { return spellEffect.ApplyAuraName == SPELL_AURA_LINKED_SUMMON; });
+            for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+                if (Creature const* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive() && BotPullApproachOrders::Jails(creature))
+                    jailers.insert(creature);
+        }
+        for (Creature const* const jailer : jailers)
+        {
+            int32 const ms = BotPullApproachOrders::PrisonLandsMs(jailer);
+            // One whose prisons cannot be told leaves the next one unknown.
+            if (ms < 0)
+            {
+                view.PrisonMs = -1;
+                return;
+            }
+            view.PrisonMs = view.PrisonMs < 0 ? ms : std::min(view.PrisonMs, ms);
+        }
+    }
+
     /// The wait before the leg of a creature that imprisons members, and before each further leg once one fights (`BotPullJail`).
     /// True while the puller waits (`JailStand`): the leg has no order then.
     bool JailHolds(BotOrder::Board& board, Player* tank, Run& run, WalkLeg const& leg, Creature* target, uint32 now)
@@ -1335,6 +1369,8 @@ namespace
         view.LegJails = besideYd >= 0.0f || LegJails(tank, leg);
         view.JailerFights = BotPullApproachOrders::JailerFights(tank);
         view.Waiting = jail.Wait == BotPullJail::Wait::Party;
+        view.Beside = run.Pull.OverlapPull != 0 && run.Pull.OverlapBoss.IsEmpty();
+        view.UnderWay = jail.UnderWay == leg.Target;
         BotPullJail::Wait const before = jail.Wait;
         if (jail.Leg != leg.Target)
         {
@@ -1346,6 +1382,7 @@ namespace
         jail.TickMs = now;
         jail.HeldMs += elapsed;
         jail.PartyMs += before == BotPullJail::Wait::Party ? elapsed : 0;
+        jail.PrisonMs += before == BotPullJail::Wait::Prison ? elapsed : 0;
         if (view.LegJails || view.JailerFights)
         {
             view.LegYd = tank->GetExactDist2d(target);
@@ -1355,10 +1392,16 @@ namespace
                 if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
                     view.LegYd = std::min(view.LegYd, tank->GetExactDist2d(creature));
             CountDealers(tank, view);
-            if (view.LegJails && !view.JailerFights && (!jail.HazardCheckMs || getMSTimeDiff(jail.HazardCheckMs, now) >= LEG_CHECK_MS))
+            if (view.JailerFights)
+                ReadPrisons(tank, view);
+            if (!view.Prisoned && (view.PrisonMs < 0 || uint32(view.PrisonMs) > BotPullJail::PRISON_STAND_MS))
+                jail.PrisonMs = 0;
+            view.StoodMs = jail.PrisonMs;
+            bool const asks = view.JailerFights ? view.Beside && !view.UnderWay && view.LegYd > BotPullJail::WALK_ON_YD : view.LegJails;
+            if (asks && (!jail.HazardCheckMs || getMSTimeDiff(jail.HazardCheckMs, now) >= LEG_CHECK_MS))
             {
                 jail.HazardCheckMs = now ? now : 1;
-                jail.HazardMeets = BotShelterOrders::WindMeets(tank, target, BotPullJail::TOGETHER_MS);
+                jail.HazardMeets = BotShelterOrders::WindMeets(tank, target, view.JailerFights ? BotPullJail::PauseMs(view) : BotPullJail::TOGETHER_MS);
             }
             view.HazardMeets = jail.HazardMeets;
         }
@@ -1371,6 +1414,7 @@ namespace
                 .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
                 .UInt("leg", run.Pull.WalkLegIdx).Bool("leg_jails", view.LegJails).Bool("jailer_fights", view.JailerFights).Real("leg_yd", view.LegYd)
                 .UInt("dealers", view.Dealers).UInt("near", view.Near).UInt("close", view.Close).UInt("party_ms", view.PartyMs).UInt("held_ms", view.HeldMs)
+                .Bool("under_way", view.UnderWay).Int("prison_ms", view.PrisonMs).Bool("prisoned", view.Prisoned)
                 .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
         jail.Wait = wait == BotPullJail::Wait::Leave ? BotPullJail::Wait::None : wait;
         if (wait == BotPullJail::Wait::Leave)
@@ -1383,12 +1427,20 @@ namespace
         {
             if ((view.LegJails || view.JailerFights) && BotPullJail::Settles(view))
                 jail.Settled = leg.Target;
+            else if (view.JailerFights && view.LegYd > BotPullJail::WALK_ON_YD)
+                jail.UnderWay = leg.Target;
             return false;
         }
         if (before == BotPullJail::Wait::None)
         {
             // The way is searched anew after the wait: a hold for a closed one does not run on through it.
             run.Pull.WalkHoldSinceMs = 0;
+            // A walk stopped on its way goes on with the waypoints left.
+            if (Order const* const order = view.UnderWay ? OpenOrder(board, run.Pull.WalkOrder) : nullptr)
+            {
+                std::vector<BotPullApproach::WalkPoint>& ahead = run.Pull.WalkLegs[run.Pull.WalkLegIdx].Waypoints;
+                ahead.assign(order->Walk.Waypoints.begin() + std::min<std::size_t>(order->Walk.Next, order->Walk.Waypoints.size()), order->Walk.Waypoints.end());
+            }
             CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
             if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_jail_wait"))
             {
@@ -1397,7 +1449,7 @@ namespace
             }
         }
         // The members close up on the puller where it waits.
-        if (run.Chain.StandKind != BotDungeonMgr::ChainStandKind::Party && tank->GetExactDist2d(run.Chain.ChainWait) > JAIL_WAIT_POINT_YD)
+        if (run.Pull.WalkGather && run.Chain.StandKind != BotDungeonMgr::ChainStandKind::Party && tank->GetExactDist2d(run.Chain.ChainWait) > JAIL_WAIT_POINT_YD)
             BotPullChainOrders::StandAt(tank, run);
         return true;
     }
@@ -2580,8 +2632,17 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     Order* order = OpenOrder(board, run.Pull.WalkOrder);
     if (order && order->Walk.ArrivedMs)
         return;   // the puller stands at its creature and draws it: nothing is in the way any more
-    if (gather && JailHolds(board, tank, run, leg, target, now))
-        return;
+    // A pull that is no gather, walked to beside a jailer's fight, stops for the prisons on its way alone (`JailerKeeps` let it go).
+    bool const besideJail = !gather && run.Pull.OverlapPull && run.Pull.OverlapBoss.IsEmpty() && JailerFights(tank);
+    if (besideJail && run.Pull.Jail.UnderWay.IsEmpty() && tank->GetExactDist2d(target) > BotPullJail::WALK_ON_YD)
+        run.Pull.Jail.UnderWay = leg.Target;
+    if (gather || (besideJail && !run.Pull.Jail.UnderWay.IsEmpty()))
+    {
+        if (JailHolds(board, tank, run, leg, target, now))
+            return;
+    }
+    else
+        run.Pull.Jail.Wait = BotPullJail::Wait::None;
     order = OpenOrder(board, run.Pull.WalkOrder);
 
     // The leg's way from where the puller stands now: the planned waypoints still ahead while nothing stands on them,
@@ -4596,7 +4657,24 @@ bool BotPullApproachOrders::JailerFights(Player* bot)
     return false;
 }
 
-bool BotPullApproachOrders::JailerKeeps(Player* tank, float yd)
+int32 BotPullApproachOrders::PrisonLandsMs(Creature const* jailer)
+{
+    // A cast of it under way that imprisons.
+    if (Spell const* const spell = jailer->GetCurrentSpell(CURRENT_GENERIC_SPELL); spell && JailSpellOf(spell->GetSpellInfo()))
+        return std::max(spell->GetTimer(), 0);
+    SmartAI const* const ai = dynamic_cast<SmartAI const*>(jailer->AI());
+    if (!ai)
+        return -1;
+    int32 next = -1;
+    for (SmartScriptHolder const& holder : const_cast<SmartAI*>(ai)->GetScript()->GetEvents())
+        if (holder.GetEventType() == SMART_EVENT_UPDATE_IC && holder.GetActionType() == SMART_ACTION_CAST)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE); info && JailSpellOf(info))
+                if (int32 const ms = int32(holder.timer + info->CalcCastTime()); next < 0 || ms < next)
+                    next = ms;
+    return next;
+}
+
+bool BotPullApproachOrders::JailerKeeps(Player* tank, Creature* head, float yd)
 {
     BotPullJail::View view;
     view.JailerFights = JailerFights(tank);
@@ -4604,6 +4682,12 @@ bool BotPullApproachOrders::JailerKeeps(Player* tank, float yd)
         return false;
     view.LegYd = yd;
     CountDealers(tank, view);
+    view.Beside = head != nullptr;
+    if (view.Beside && yd > BotPullJail::WALK_ON_YD)
+    {
+        ReadPrisons(tank, view);
+        view.HazardMeets = BotShelterOrders::WindMeets(tank, head, BotPullJail::PauseMs(view));
+    }
     return BotPullJail::Decide(view) != BotPullJail::Wait::None;
 }
 

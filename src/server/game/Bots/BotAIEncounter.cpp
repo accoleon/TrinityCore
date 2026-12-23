@@ -1128,7 +1128,6 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     constexpr float LegReachedYd = 1.0f;
     constexpr uint32 LegKeepMs = 3000;
     constexpr uint32 HoldMaxMs = 5000;
-    constexpr uint32 HoldGapMs = 1000;          // a walk that did not ask for this long waits anew
     constexpr float CrossMaxYd = 20.0f;
     constexpr float DetourShare = 1.5f;         // a leg whose own path is this much longer than its line leads round a wall
     constexpr uint32 LogMs = 2000;
@@ -1204,7 +1203,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     }
     else
     {
-        if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > HoldGapMs)
+        if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > GROUND_HOLD_GAP_MS)
             _groundLeg.HoldMs = now ? now : 1;
         _groundLeg.HoldSeenMs = now;
     }

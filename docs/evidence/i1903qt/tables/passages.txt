@@ -1,0 +1,8 @@
+aa 20 passage 1 1147 passed 23.6 yd to cast None [('step:take', 15.8, None), ('step:walk', 15.9, None)] {}
+aa 20 passage 2 1227 passed 22.4 yd to cast 88 [('step:take', 13.1, None), ('cast:', 13.3, None), ('step:walk', 13.4, None)] {'Arms': 11.2, 'Subt': 12.5, 'Bloo': 13.1}
+ab 20 passage 1 1214 passed 23.6 yd to cast None [('step:take', 15.9, None), ('step:walk', 16.0, None)] {}
+ab 20 passage 2 1296 passed 22.5 yd to cast 91 [('step:take', 13.2, None), ('cast:', 13.4, None), ('step:walk', 13.5, None)] {'Arms': 10.8, 'Bloo': 13.2, 'Subt': 13.4}
+ac 20 passage 1 1337 passed 24.5 yd to cast None [('step:take', 16.9, None), ('step:walk', 17.0, None)] {}
+ac 20 passage 2 1428 woken 29.4 yd to cast 88 [('settle:', 12.7, 4294967295), ('step:take', 24.7, None), ('cast:', 24.9, None), ('step:walk', 25.0, None)] {'Arms': 10.3, 'Bloo': 11.4, 'Elem': 11.7, 'Subt': 11.8, 'Holy': 11.9}
+ad 20 passage 1 1159 passed 22.6 yd to cast None [('step:take', 14.9, None), ('step:walk', 15.0, None)] {}
+ad 20 passage 2 1254 woken 17.7 yd to cast 103 [('step:take', 14.7, None), ('cast:', 14.9, None), ('step:walk', 15.0, None)] {'Arms': 10.5, 'Subt': 13.5, 'Bloo': 13.8, 'Elem': 14.7}

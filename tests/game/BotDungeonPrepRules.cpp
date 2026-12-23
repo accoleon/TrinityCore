@@ -329,6 +329,11 @@ TEST_CASE("BotDungeonPrepRules: a member beside the puller is with it without si
     static_assert(WithPuller(0.0f, 12.0f, false));
     static_assert(WithPuller(2.0f, 12.0f, false));
     static_assert(!WithPuller(2.5f, 12.0f, false));
+    // Lasting ground lies on the member's stop beside the puller: the walk goes on while the member sees the puller near.
+    static_assert(WalksFromGround(true, true, 15.0f));
+    static_assert(!WalksFromGround(false, true, 15.0f));
+    static_assert(!WalksFromGround(true, false, 15.0f));
+    static_assert(!WalksFromGround(true, true, FROM_GROUND_YARDS + 0.5f));
     static_assert(WithPuller(11.0f, 12.0f, true));
     static_assert(!WithPuller(13.0f, 12.0f, true));
 }

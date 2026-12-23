@@ -916,6 +916,8 @@ public:
     /// `Round` moves (\a x, \a y, \a z) to the leg's end, `Hold` keeps the member at the rim, `Cross` goes straight through while the
     /// escape lets it (`UpdateCombatHazardAvoidance`). Without it the escape and the walk lead the member out and in again every tick.
     BotGroundWalk::GroundLeg WalkPastGround(float& x, float& y, float& z, char const* caller);
+    /// Whether a walk of the bot waits at the rim of lasting ground at \a now (`WalkPastGround`: `Hold`).
+    bool WaitsAtGround(uint32 now) const { return _groundLeg.HoldMs && getMSTimeDiff(_groundLeg.HoldSeenMs, now) <= GROUND_HOLD_GAP_MS; }
 private:
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
@@ -1526,6 +1528,8 @@ private:
     float _encounterMoveY = 0.0f;
     /// The generator the last order installed, the bot's position at the last logged order and that log's time.
     MovementGenerator const* _encounterMoveGen = nullptr;
+    /// A walk that did not ask at lasting ground for this long waits anew.
+    static constexpr uint32 GROUND_HOLD_GAP_MS = 1000;
     /// The walk's last answer at lasting ground (`WalkPastGround`): kept while the member walks its leg to the same end.
     struct GroundLegState
     {
