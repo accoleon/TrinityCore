@@ -140,3 +140,12 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, 
 (99402091, 237731, 0, '0', 2309.90, -5213.30, 83.54, 4.7, 10, 5, 1),
 (99402092, 237739, 0, '0', 2245.00, -5197.15, 76.63, 4.7, 10, 5, 1),
 (99402093, 237739, 0, '0', 2283.24, -5254.83, 81.55, 4.7, 10, 5, 1);
+
+-- The Void-Breach Pylon that came back after its fall takes attacks from a player beside it who has activated the five sentinels.
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 246317 AND `ScriptName` = '';
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 246317 AND `source_type` = 0;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
+(246317, 0, 0, 0, 10, 0, 100, 0, 2, 40, 1000, 1000, 1, 144, 0, 1, 'Void-Breach Pylon - Player in sight with 5 sentinels activated - Becomes attackable');
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = 246317 AND `SourceId` = 0;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+(22, 1, 246317, 0, 0, 48, 0, 462352, 0, 5, 0, 0, 0, '', 'Pylon unlock: the player has the 5th sentinel credit');
