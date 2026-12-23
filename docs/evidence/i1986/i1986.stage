@@ -1,0 +1,11 @@
+# Quest states other than 66112 are staging of unrelated quests so the guide steps between
+# 24 and 34 do not hold the bot; 66112 is done by the bot itself.
+bot Ashwren human female priest 11
+  gear provision
+  quest 66112 held
+  quest 69912 complete
+  quest 69965 complete
+  quest 70135 complete
+  at 2444 3529.68 -1437.72 92.82
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 24
+  goal questing
