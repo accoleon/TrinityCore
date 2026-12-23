@@ -1,0 +1,32 @@
+# One wave: the Stormwind portal room's pad off the closed island, the Undermine trip's last floor, and the way into the
+# Mage Tower for a bot whose trip takes Portal to Silvermoon.
+defaults
+  gear provision dps normal
+  goal questing
+
+bot Exita,Exitb,Exitc human male warrior fury
+  level 80
+  at 0 -9041 917.7 66.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 1
+
+bot Exitlow human male warrior fury
+  level 20
+  at 0 -9041 917.7 66.7
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)" step 1
+
+# the Undermine trip from the hole in Dornogal, edge 3577, to Gazlowe on map 2601
+bot Exitminea,Exitmineb human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
+
+# the same start on the Midnight Intro guide
+bot Exitintroa,Exitintrob human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 2
+
+bot Exitmage human male warrior fury
+  level 80
+  at 0 -9114.6 836.6 97.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 72

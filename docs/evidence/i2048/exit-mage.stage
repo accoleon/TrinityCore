@@ -1,0 +1,11 @@
+# The Mage Tower bot of exit.stage with the Portal to Silvermoon gate open: the portal edge 613810 requires quest 86852
+# completed (bot_condition 1720811808); without it the router finds no route and the bot parks.
+defaults
+  gear provision dps normal
+  goal questing
+
+bot Exitmageb human male warrior fury
+  quests rewarded 86852
+  level 80
+  at 0 -9114.6 836.6 97.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 72

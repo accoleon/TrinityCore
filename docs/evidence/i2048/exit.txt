@@ -1,0 +1,19 @@
+# Wave exit.stage + exit-mage.stage, staged 2026-12-23 21:34:30 (Exitmageb 21:36:47), worldserver 753638b2cb73. Times UTC.
+# Query: exit.sql over the slice's bots-events.sqlite. Seconds count from the bot's stage (teleport 21:34:27).
+#
+# bot          check                          result  seconds               rows
+# Exita        1 pad, tower top, leaves       pass    top 10, objective 28  cross link 22 21:34:37; trip 2 arrived (-8625, 797) 21:34:55
+# Exitb        1                              pass    top 9, left 37        cross link 22 21:34:36; trip 3 arrived on map 2858 21:35:04
+# Exitc        1                              pass    top 9, left 37        cross link 22 21:34:36; trip 3 arrived on map 2858 21:35:04
+# Exitlow      1 (level 20, Westfall)         pass    top 10, Westfall 74   cross link 22 21:34:37; trip 2 arrived (-9848, 913) 21:35:41
+# Exitminea    2 spawn_floor, arrives         pass    508                   hop_open 2601 spawn_floor 133.10; trip 1 arrived, 83139 accepted 21:42:55
+# Exitmineb    2                              pass    524                   hop_open 2601 spawn_floor 133.10; trip 1 arrived, 83139 accepted 21:43:11
+# Exitmageb    3 into the tower, portal       pass    76 (from 21:36:47)    cross link 21 21:37:24 (down), portal hop 21:37:42, arrived (8633, -4762) 21:38:03
+# Exitmage     3 without quest 86852          fail    parks at 1            no_route: portal 613810's gate 1720811808 is quest 86852 or achievement 41806
+# Exitintroa   extra: Intro guide from 2552   pass    55                    cross link 22 21:35:02; trip 2 arrived (-8625, 797) 21:35:21
+# Exitintrob   extra                          pass    55                    cross link 22 21:35:02; trip 2 arrived (-8625, 797) 21:35:21
+#
+# No island_recovery. One cross per pad per bot (the "hop" and "crossed" rows of one use). One walk_blocked: Exitmageb
+# 21:37:44 on map 0 (8547, -4818) after the portal (partial_path); the trip arrived 19 s later.
+#
+# Archived event log: $RUNTIME_ROOT/evidence/i2048/bots-events-exit.sqlite.zst (RAW-WINDOWS.md)
