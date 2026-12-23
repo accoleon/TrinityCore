@@ -5,5 +5,8 @@ db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_23_50_world_coile
 db "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_51_characters_coiled_isle_portal_edges.sql'" == 1
 db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name LIKE 'Isleq%' AND q.quest=96503" >= 3
 db "SELECT COUNT(*) FROM character_queststatus_daily q JOIN characters c ON c.guid=q.guid WHERE c.name LIKE 'Isleq%' AND q.quest=96528" >= 1
+# The whole line from the giver of 96004, islefull-1378.stage.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name LIKE 'Islt%' AND LENGTH(c.name)=7 AND q.quest=96503" >= 3
+db "SELECT COUNT(*) FROM character_queststatus_daily q JOIN characters c ON c.guid=q.guid WHERE c.name LIKE 'Islt%' AND LENGTH(c.name)=7 AND q.quest=96528" >= 1
 log Server.log "Ral'kala .*killed after" >= 1
 log Server.log "Ral'kala .*credit and loot for Islr" >= 5

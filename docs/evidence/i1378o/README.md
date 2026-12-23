@@ -4,6 +4,8 @@
 
 ## Stage files
 - `islequest-1378.stage`: four bots of four classes at Astalor Bloodsworn, the quest line from 96466 on.
+- `islefull-1378.stage`: four bots of four classes at the giver of 96004, the quest line from its first quest, the hunt included.
+- `lastleg-1378.stage`: one bot at the spot where a 4 yd last leg was refused.
 - `ralkala-1378.stage`: a party of five beside the Image of Astalor Bloodsworn (266481), who gives the curse the brazier asks for;
   a stage file cannot give the curse, so the party rides 880 yd to the brazier instead of starting 60 yd from it.
 - `islehunts-1378.stage`, `islehunts2-1378.stage`: one bot per hunt, Prey: Anguish Season (96004) in the log.
@@ -32,9 +34,10 @@ that the isle has traps; the daily period of the offers.
 | 95023 Batani | Isljhun, beast mastery hunter, the isle, fight 53.3 s, no death; Islhlok, destruction warlock, had died twice before |
 | 95021 Janoa | Islkpale, retribution paladin, the isle (zone set with `prey offer 95021 5`), 470.9 s, no death |
 | quest line 96466 to 96503, daily 96528 | first full wave 3 of 4, last wave (Isleq*f) 4 of 4, each with 96528 |
+| the whole quest line, 96004 to 96503 with the hunt (Islt*) | 3 of 4: retribution paladin 05:05:55, balance druid 05:07:29, beast mastery hunter 05:16:34 (after a server restart got him past the 05:06:24 stall). The destruction warlock lost Kadani three times and then Batani three times, so 96004 never completed for him |
 | Ral'kala, party of five | last run (Islr*h): 5 contributors, killed after 20.0 s, credit and loot for all five |
 
-`isle.check` counts every wave of this database for the quest line (8 rewarded) and the last boot's log for Ral'kala.
+`isle.check` counts every wave of this database for the quest line (every Isleq* bot) and the last boot's log for Ral'kala.
 
 ## Stalls longer than two minutes
 | when, who | cause | state |
@@ -45,6 +48,7 @@ that the isle has traps; the daily period of the offers.
 | 04:09:40, Isljhun, 209 s | a trap set on a rock 16 yd over the ground | fixed, `SpawnActivity` |
 | 04:01 and 04:05 to 04:11, Islrwarr | the brazier was full before he had a part in it, so Ral'kala gave him no credit | fixed, group wait and small first offers |
 | 04:24:20 and 04:24:32, Isljhun and Isleqhund, 180 s and 300 s | the daily and the relic rows had been passed as `ground_hazard`: Recuperate, another player's heal, counted as harmful ground | fixed by the commits of slice i1378m, on which this branch stands; the last wave has no such row |
+| 05:06:24, Islthun, stopped until the restart at 05:13 | 5.11 yd from the walk's end, outside its 5 yd arrival; the 4 yd last leg ended within 5 yd of him and was refused as a leg that ends where the bot stands | fixed, `BotSteer.cpp` `hereLeg`; `bots moveto` from that spot now arrives |
 | Islhpal 03:47:48, Isljpal 04:08:12 | the Harandar trip, below | open |
 | after the quest line, off the isle | rows of 86510 (Void Researcher Anomander 248328), 88719 and 91281 | open, not of this work |
 

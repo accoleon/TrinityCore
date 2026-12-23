@@ -1,0 +1,9 @@
+# One hunter without a goal 5.1 yd from the floor point at Sanctum Attendant Ethrandil (265529), just outside a walk's 5 yd arrival: the
+# last leg is 4 yd long and ends at the target. Then, on the console: `bots moveto Isluhuo 6784.25 -11974 129.66`.
+defaults
+  level 90
+  gear provision dps mplus 10
+  at 0 6785.767 -11978.881 129.579
+
+bot Isluhuo dwarf male hunter beastmastery
+  goal none

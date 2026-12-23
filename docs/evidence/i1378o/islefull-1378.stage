@@ -1,0 +1,25 @@
+# Four level 90 bots of four classes at Astalor Bloodsworn, the giver of Prey: Anguish Season (96004), with that quest neither taken nor
+# rewarded: the quest line from its first quest, the hunt it asks for included.
+# 93024 is the quest of the isle's unlock criterion (the first objective of 96466).
+defaults
+  level 90
+  quests rewarded 90806 92926 92945 93043 93086 93024
+  gear provision dps mplus 10
+  at 0 8552 -4925 45.5
+
+bot Isltpal human male paladin retribution
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Isltpal 1271453
+bot Islthun dwarf male hunter beastmastery
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Islthun 1271453
+bot Isltlok undead male warlock destruction
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Isltlok 1271453
+bot Isltdru nightelf female druid balance
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Prey: Season 2" step 1
+  .bots cast Isltdru 1271453

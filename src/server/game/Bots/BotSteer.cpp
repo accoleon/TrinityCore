@@ -1156,6 +1156,7 @@ namespace
     constexpr float AIR_START_YD = 3.0f;            // a cruise leg's samples this close (3D) to the bot are not judged
     constexpr float NEAR_LAND_DZ_YD = 8.0f;          // a landing point this far above or under the target is another level
     constexpr float NEAR_LAND_GAP_YD = 5.0f;         // an INCOMPLETE walk's end this close (2D) to the target, on its floor, is a walk to it (the moveto arrival)
+    constexpr float LAST_LEG_GAP_YD = 2.5f;         // a leg's end this close (3D) to the target is at the target
     constexpr uint32 NEAR_LAND_PATH_CALLS = 24;     // PathGenerator calls per landing-near search
     constexpr float AIR_LOS_LIFT_YD = 1.0f;         // line of sight from the body (the moveto sampler's lift)
 
@@ -2612,6 +2613,9 @@ struct SteerPlan : SteerRun
             G3D::Vector3 const end = pts.empty() ? G3D::Vector3(ex, ey, ez) : pts.back();
             // A floating bot stands on no floor: the bed under it is a dive away.
             if (std::fabs(end.z - bz) > BotTravelMgr::FLOOR_YD && (bot->IsInWater() || BotWalkValidator::OnSwimmableSurface(bot)))
+                return false;
+            // A short last leg that ends at the target from outside its reach is a way, however near the bot its end lies.
+            if (!pts.empty() && std::hypot(x - bx, y - by) > NEAR_LAND_GAP_YD && pathEndGap3D(pts) <= LAST_LEG_GAP_YD)
                 return false;
             return !arrived && std::hypot(end.x - bx, end.y - by) <= NEAR_LAND_GAP_YD
                 && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, bx, by, bz);
