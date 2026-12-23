@@ -1,0 +1,35 @@
+log durations [18.0, 18.0, 18.0, 18.0, 18.0, 18.0, 18.0, 18.0]
+log     Judgment/Hammer  n  225 gaps: least five [2.1, 2.5, 2.6, 2.8, 2.8] deciles [3.4, 3.5, 4.3, 4.6, 4.9, 5.7, 6.8, 10.8, 15.5]
+log     Holy Shock       n  173 gaps: least five [0.9, 1.1, 1.1, 1.1, 1.1] deciles [2.0, 3.1, 3.7, 4.6, 5.9, 8.0, 10.3, 14.2, 23.8]
+log     Avenging Wrath   n   18 gaps: least five [90.2, 91.9, 92.0, 92.3, 92.8] deciles [91.5, 92.2, 92.9, 93.2, 94.7, 101.1, 108.3, 113.2, 128.6]
+log     Avenging Wrath 18: Hammer of Wrath each [4, 3, 2, 3, 0, 1, 5, 4, 2, 3, 2, 5, 1, 3, 2, 1, 3, 2] mean 2.56, first after [2.8, 2.6, 6.2, 6.0, None, 2.4, 1.0, 2.4, 6.3, 2.7, 7.8, 1.5, 3.9, 8.9, 5.5, 13.4, 7.9, 4.9], Holy Shock in it 1.3
+aa [(512.156, 'apply', 18000)]
+aa      Judgment/Hammer  n  174 gaps: least five [3.6, 3.7, 4.0, 4.2, 4.4] deciles [4.7, 5.3, 5.6, 5.9, 7.3, 8.4, 11.7, 15.4, 21.1]
+aa      Holy Shock       n  327 gaps: least five [0.0, 0.5, 0.5, 0.5, 0.8] deciles [1.2, 1.2, 2.3, 2.9, 3.7, 4.7, 6.6, 8.3, 13.7]
+aa      Avenging Wrath   n   20 gaps: least five [89.1, 89.7, 89.7, 90.1, 90.1] deciles [89.7, 90.1, 90.1, 90.2, 91.4, 95.2, 105.8, 119.5, 190.7]
+aa      Avenging Wrath 20: Hammer of Wrath each [2, 0, 2, 1, 1, 1, 2, 2, 2, 1, 1, 2, 0, 0, 1, 2, 1, 1, 1, 3] mean 1.30, first after [6.5, None, 4.8, 4.0, 4.8, 8.0, 0.9, 3.6, 2.8, None, 16.0, 9.9, None, None, 3.2, 2.3, 15.7, 1.5, 0.0, 0.3], Holy Shock in it 3.5
+ab [(483.533, 'apply', 18000)]
+ab      Judgment/Hammer  n  159 gaps: least five [3.1, 3.6, 4.1, 4.2, 4.3] deciles [4.7, 5.4, 5.7, 6.1, 8.1, 10.0, 12.6, 16.4, 24.0]
+ab      Holy Shock       n  311 gaps: least five [0.0, 0.5, 0.9, 0.9, 0.9] deciles [1.2, 1.2, 2.3, 3.3, 3.6, 4.7, 6.1, 8.0, 12.8]
+ab      Avenging Wrath   n   21 gaps: least five [53.2, 89.1, 89.7, 89.7, 89.9] deciles [89.1, 89.7, 90.0, 90.1, 90.2, 90.5, 93.1, 109.4, 168.6]
+ab      Avenging Wrath 21: Hammer of Wrath each [0, 1, 1, 2, 1, 0, 3, 1, 2, 3, 1, 1, 2, 0, 2, 1, 2, 1, 1, 1, 2] mean 1.33, first after [None, 14.7, 16.3, 0.6, 8.9, None, 1.1, 8.1, 4.6, 6.9, 2.7, 5.5, 2.7, None, 1.8, 9.4, 4.2, 7.3, 16.4, 14.2, 1.1], Holy Shock in it 2.9
+ac [(565.861, 'apply', 18000)]
+ac      Judgment/Hammer  n  173 gaps: least five [2.3, 3.7, 3.9, 4.2, 4.2] deciles [4.8, 5.4, 5.7, 6.8, 9.3, 10.6, 12.5, 16.0, 22.7]
+ac      Holy Shock       n  369 gaps: least five [0.0, 0.2, 0.3, 0.3, 0.4] deciles [1.1, 1.2, 2.3, 3.2, 3.6, 4.6, 5.6, 6.9, 12.1]
+ac      Avenging Wrath   n   23 gaps: least five [66.3, 88.8, 89.4, 89.8, 90.0] deciles [89.0, 90.0, 90.0, 90.1, 90.2, 90.6, 92.5, 103.4, 126.9]
+ac      Avenging Wrath 23: Hammer of Wrath each [3, 3, 1, 2, 1, 2, 2, 2, 1, 0, 0, 1, 1, 2, 3, 3, 0, 2, 2, 0, 3, 2, 2] mean 1.65, first after [0.2, 6.0, 17.0, 9.6, 12.3, 8.2, 13.4, 7.4, 2.3, None, None, 9.6, 13.5, 10.0, 4.1, 1.1, None, 8.8, 6.6, None, 0.8, 0.0, 3.5], Holy Shock in it 3.9
+ba [(516.568, 'apply', 18000)]
+ba      Judgment/Hammer  n  198 gaps: least five [3.4, 3.7, 4.0, 4.2, 4.2] deciles [4.8, 5.5, 5.8, 6.9, 8.1, 9.2, 10.7, 14.2, 20.1]
+ba      Holy Shock       n  312 gaps: least five [0.3, 0.3, 0.3, 0.4, 0.4] deciles [1.2, 1.2, 2.3, 3.4, 4.1, 4.8, 6.9, 10.5, 17.8]
+ba      Avenging Wrath   n   24 gaps: least five [89.7, 89.8, 90.0, 90.0, 90.1] deciles [89.9, 90.1, 90.1, 90.4, 90.6, 92.2, 103.6, 111.1, 164.2]
+ba      Avenging Wrath 24: Hammer of Wrath each [2, 2, 3, 1, 2, 2, 0, 2, 1, 2, 2, 1, 1, 2, 1, 2, 2, 1, 3, 3, 1, 2, 2, 1] mean 1.71, first after [0.0, 0.0, 4.0, 16.6, 8.4, 4.2, None, 2.9, 12.3, 4.8, 7.1, 8.3, 7.9, 0.4, 12.6, 7.3, 7.6, 14.2, 3.8, 0.4, 16.8, 6.6, 9.0, 15.2], Holy Shock in it 2.9
+bb [(853.942, 'apply', 18000)]
+bb      Judgment/Hammer  n  109 gaps: least five [3.1, 4.2, 4.4, 4.4, 4.4] deciles [5.1, 5.7, 6.1, 6.9, 7.9, 9.5, 10.9, 13.8, 18.4]
+bb      Holy Shock       n  170 gaps: least five [0.3, 0.3, 0.4, 0.5, 0.5] deciles [1.2, 1.2, 2.3, 3.1, 3.5, 5.0, 6.6, 10.7, 16.3]
+bb      Avenging Wrath   n   13 gaps: least five [89.9, 90.0, 90.0, 90.1, 90.1] deciles [89.9, 90.0, 90.1, 90.2, 90.3, 91.1, 106.4, 131.4, 159.5]
+bb      Avenging Wrath 13: Hammer of Wrath each [3, 2, 1, 1, 3, 1, 2, 3, 2, 2, 3, 2, 2] mean 2.08, first after [6.4, 9.7, 8.4, 11.6, 4.1, 11.7, 2.2, 0.6, 2.1, 9.9, 3.1, 6.9, 5.2], Holy Shock in it 3.3
+bc [(465.953, 'apply', 18000)]
+bc      Judgment/Hammer  n  202 gaps: least five [3.6, 3.6, 3.6, 3.9, 4.1] deciles [4.7, 5.4, 5.7, 6.1, 7.4, 8.6, 11.5, 14.2, 19.4]
+bc      Holy Shock       n  325 gaps: least five [0.0, 0.1, 0.2, 0.5, 0.5] deciles [1.1, 1.2, 2.3, 3.2, 3.6, 4.7, 7.0, 9.5, 16.9]
+bc      Avenging Wrath   n   23 gaps: least five [65.3, 84.2, 89.1, 89.4, 90.0] deciles [85.7, 89.8, 90.1, 90.2, 91.0, 101.4, 118.3, 137.1, 181.2]
+bc      Avenging Wrath 23: Hammer of Wrath each [1, 2, 1, 0, 3, 1, 1, 1, 1, 2, 0, 2, 1, 3, 0, 1, 0, 1, 3, 2, 1, 1, 0] mean 1.22, first after [11.3, 11.3, 14.8, None, 4.0, 11.8, 9.8, 10.3, 15.0, 8.9, None, 7.7, 16.6, 5.1, None, 0.9, None, 2.9, 4.1, 7.8, 9.9, 8.7, None], Holy Shock in it 3.0

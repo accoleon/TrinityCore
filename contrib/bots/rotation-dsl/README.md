@@ -83,7 +83,7 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   `count(party_members, hp_pct <= 60) >= 2` reads the family's `WoundedFriendCount` and
   `any(party_members, dispellable(1))` its `MagicAfflictedAllyCount`; the element carries
   `hp`/`max_hp`/`hp_pct`, `mana`, `role`, `spell_id`, `is_casting`,
-  `is_self`, `is_harmful`, `dispel_type` and `dispellable(<dispel type>)`. **Those are element
+  `is_self`, `is_ranged`, `is_harmful`, `dispel_type` and `dispellable(<dispel type>)`. **Those are element
   fields**, not standalone gates: they name anything only unqualified inside a quantifier, over
   the element's own unit. `map_id` is *not* one - it is the bot's own map, the same map every
   member of the group is on.

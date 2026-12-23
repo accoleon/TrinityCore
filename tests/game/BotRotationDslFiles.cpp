@@ -249,7 +249,7 @@ namespace
         uint32 AtBoss = 0;
         uint32 Elsewhere = 0;
 
-        Unit* UnitFor(Player*, Unit* victim, BotRotationDsl::TargetKind, uint8) const override { return victim; }
+        Unit* UnitFor(Player*, Unit* victim, BotRotationDsl::TargetKind, uint8, uint32) const override { return victim; }
         uint32 EnemiesWithin(Player*, WorldObject* center, float) const override
         {
             return static_cast<void*>(center) == static_cast<void*>(static_cast<WorldObject*>(Boss)) ? AtBoss : Elsewhere;

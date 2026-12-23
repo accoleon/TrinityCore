@@ -131,17 +131,29 @@ when group_members >= 10 and knows(432459) and knows(85222) and ready(85222) and
 # Lightsmith reference casts Judgment 7.7 times per minute; its Greater Judgment shield is a fifth of its healing).
 when group_members >= 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat -> cast 275773 victim
 when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 60 -> cast 415091 victim
-# Lightsmith in a dungeon party: Judgment on cooldown, Word of Glory for a member below 60 percent, and with nobody that low Shield of the
-# Righteous (Forge's Reckoning, and Blessed Assurance and mana back) and Holy Shock on the enemy. The logged +24 player casts Shield of the
-# Righteous with the lowest member at 72-98 percent (quartiles), Word of Glory at 42-71, three of four Holy Shocks at an enemy and Judgment at any health.
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and target_projected_hp_pct < 60 -> cast 85673 party_member
-# Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out.
-when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 -> cast 82326 party_member
+# Lightsmith in a dungeon party, the guide's order: spend at 5 Holy Power, Holy Armaments, Infusion of Light, spend, Holy Light, Holy Shock, Judgment, Flash of
+# Light; with nobody hurt Shield of the Righteous, Holy Armaments, Judgment, Shield of the Righteous, Holy Shock on the enemy. No generator is cast over the cap.
+# Word of Glory for a member below 70 percent (the logged player casts it with the lowest member at 42 to 71 percent, quartiles, Shield of the Righteous at 72 to 98).
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and target_projected_hp_pct < 70 -> cast 85673 party_member
+# Holy Armaments (2 shared charges; Valiance shortens them with each Infusion of Light spent) give 3 Holy Power: with 2 or less, at any health. The talent teaches
+# Holy Bulwark 432459; after one the override 432478 turns the button into Sacred Weapon 432472 and back, and the engine casts what the button casts now. The
+# paladin bears each one whatever its target (Solidarity), so an armament that still stands on it gives Infusion of Light either way. Cast on itself it is never
+# out of reach, and the second bearer is the tank for Holy Bulwark (three times a damage dealer's absorb) and a damage dealer for Sacred Weapon.
+when group_members >= 3 and group_members < 10 and knows(432459) and ready(432459) and victim and in_combat and power(9) <= 2 -> cast 432459 self
+# Hammer of Wrath 1241413 is the Judgment button while Avenging Wrath runs (Hammer of Wrath 1241288): ahead of the heals that are no emergency. The logged player casts it at
+# every health above 50 percent alike, 40 of 46 with Infusion of Light (2 Holy Power).
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(1241288) and has_aura(31884) and knows(275773) and ready(275773) and victim and in_combat and power(9) <= 3 and group_lowest_hp_pct >= 60 -> cast 275773 victim
+# Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out, after the Infusion
+# of Light that the last one granted.
+when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 and (not knows(432459) or not has_aura(54149) or target_projected_hp_pct < 60) -> cast 82326 party_member
 # Infusion of Light 54149 empowers the next Flash of Light or Judgment, whichever comes first. The logged player spends it on Flash of Light (lowest member
 # at 61, 75 and 88 percent, quartiles; 197 casts beside 179 Judgments), so Judgment waits while a member is hurt, and below
 # 60 percent it gives its global cooldown to the heals (3.0 a minute at 50-75, 2.2 at 35-50, 7 to 9 above). At 5 Holy Power the spender comes first.
+# The heal choice takes a member with one of the paladin's beacons for it while nobody else is in danger (Moment of Compassion 387786: half as much again).
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and target_projected_hp_pct < 90 -> cast 19750 party_member
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 60 and (not has_aura(54149) or target_projected_hp_pct >= 90) -> cast 275773 victim
+# Judgment gives 1 Holy Power, 2 with Infusion of Light, which it takes when no member wants the Flash of Light above. In a row at the enemy the `target_` gates read
+# the enemy's health, so the party's is asked with `group_lowest_hp_pct`.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 60 and (power(9) <= 3 or (power(9) == 4 and not has_aura(54149))) and (not has_aura(54149) or group_lowest_hp_pct >= 80) -> cast 275773 victim
 # Divine Purpose 223819 makes the next spender free, whatever the Holy Power (163 of the 502 logged spenders cost nothing).
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and (power(9) >= 3 or has_aura(223819)) and group_lowest_hp_pct >= 60 -> cast 415091 victim
 # A hurt member gets Holy Light before any Holy Shock while Infusion of Light is away: with the set's four pieces it grants Infusion, whose two charges
@@ -180,22 +192,27 @@ when knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and target_projected_hp_pct < 75 and not ready(20473) and not has_aura(54149) -> cast 82326 party_member
 when (group_members < 10 or knows(387879) or knows(1271221)) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 40 and target_projected_hp_pct < 60 -> cast 82326 party_member
 when group_members < 10 and knows(19750) and ready(19750) and in_combat and target_projected_hp_pct < 90 -> cast 19750 party_member
-# step 10: 53563 Beacon of Light, on a tank, recast only while no tank carries it: one beacon moves between two tanks,
+# step 10: 53563 Beacon of Light. In a party the two beacons stand on two damage dealers, a ranged one first: the tank gets the direct heals, which no beacon it
+# carries copies, and stands at full health, where a copy is lost. Beacon of Light goes back to the ranged dealer once that one can carry it again.
+when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == damage and is_ranged and has_aura(53563)) -> cast 53563 first(party_members, role == damage and is_ranged and not is_self and alive and distance <= 40 and not has_aura(156910))
+when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == damage and has_aura(53563)) -> cast 53563 first(party_members, role == damage and not is_self and alive and distance <= 40 and not has_aura(156910))
+# In a raid, or without a damage dealer, on a tank, recast only while no tank carries it: one beacon moves between two tanks,
 # so "a tank lacks it" recast it every global cooldown in a two-tank raid.
-when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and any(party_members, role == tank) and not any(party_members, role == tank and has_aura(53563)) -> cast 53563 first(party_members, role == tank)
-# Beacon of Faith 156910: the second beacon, on a member that carries neither.
-when knows(156910) and ready(156910) and group_members >= 3 and any(party_members, has_aura(53563)) and not any(party_members, has_aura(156910)) -> cast 156910 first(party_members, not has_aura(53563) and distance <= 40)
+when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and (group_members >= 10 or not any(party_members, role == damage)) and any(party_members, role == tank) and not any(party_members, role == tank and has_aura(53563)) -> cast 53563 first(party_members, role == tank)
+# Beacon of Faith 156910: the second beacon, on another damage dealer; in a raid, or with fewer than two of them, on a member that carries neither.
+when knows(156910) and ready(156910) and group_members >= 3 and group_members < 10 and any(party_members, has_aura(53563)) and not any(party_members, role == damage and has_aura(156910)) -> cast 156910 first(party_members, role == damage and not is_self and alive and distance <= 40 and not has_aura(53563))
+when knows(156910) and ready(156910) and group_members >= 3 and (group_members >= 10 or count(party_members, role == damage) < 2) and any(party_members, has_aura(53563)) and not any(party_members, has_aura(156910)) -> cast 156910 first(party_members, not has_aura(53563) and distance <= 40)
 # Beacon of Virtue 200025 (the talent replaces Beacon of Light): a short beacon on an injured ally and the injured allies
 # around it, cast when 3 members inside 40 yd are below 80 percent (the raid finder references cast it 0.8 times per minute,
 # a Light of Dawn after it).
 when knows(200025) and ready(200025) and in_combat and count(party_members, hp_pct < 80 and distance <= 40) >= 3 -> cast 200025 first(party_members, hp_pct < 80 and distance <= 40)
-# Item 1117: Holy Armaments (Lightsmith), whenever ready in combat (2 shared charges, 60 s), above the damage rows. The
+# Holy Armaments (Lightsmith) in a raid or alone (a dungeon party's row is above), whenever ready in combat (2 shared charges, 60 s), above the damage rows. The
 # talent teaches Holy Bulwark 432459; after a Holy Bulwark the Holy Armament Override 432478 turns the button into Sacred
 # Weapon 432472 until a Sacred Weapon turns it back, so the rows cast 432459 and the engine casts what the button casts
 # now (ready() reads the same override). Holy Bulwark on the tank; Sacred Weapon on a damage member, else the paladin.
-when knows(432459) and ready(432459) and in_combat and not has_aura(432478) and group_tank -> cast 432459 group_tank
-when knows(432459) and ready(432459) and in_combat and has_aura(432478) and any(party_members, role == damage) -> cast 432459 first(party_members, role == damage)
-when knows(432459) and ready(432459) and in_combat and has_aura(432478) -> cast 432459 self
+when (group_members < 3 or group_members >= 10) and knows(432459) and ready(432459) and in_combat and not has_aura(432478) and group_tank -> cast 432459 group_tank
+when (group_members < 3 or group_members >= 10) and knows(432459) and ready(432459) and in_combat and has_aura(432478) and any(party_members, role == damage) -> cast 432459 first(party_members, role == damage)
+when (group_members < 3 or group_members >= 10) and knows(432459) and ready(432459) and in_combat and has_aura(432478) -> cast 432459 self
 # Damage while no member is below 85 percent: Shield of the Righteous (it returns mana: item 1129) at 5 Holy Power (415091 is Holy's override of 53600).
 when knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 85 -> cast 415091 victim
 when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 85 -> cast 53600 victim

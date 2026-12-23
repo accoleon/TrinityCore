@@ -136,6 +136,17 @@ TEST_CASE("A heal goes to the member that misses the most, the role settling a n
     CHECK(HealUrgency(0.0f, 28.0f, 0.0f) > HealUrgency(0.0f, 88.0f, HEAL_HEALER_POINTS));
 }
 
+TEST_CASE("A heal that is larger on some members goes to one of them while nobody else is in danger", "[BotHealProjectMath]")
+{
+    float const dealer = HealUrgency(70.0f, 75.0f, 0.0f);
+    // a little less hurt: yes; much less hurt: no
+    CHECK(TakesBonusMember(dealer, 70.0f, 75.0f, HealUrgency(80.0f, 82.0f, 0.0f)));
+    CHECK_FALSE(TakesBonusMember(dealer, 70.0f, 75.0f, HealUrgency(89.0f, 95.0f, 0.0f)));
+    // the other is in danger, by its health now or the projected one
+    CHECK_FALSE(TakesBonusMember(HealUrgency(45.0f, 60.0f, 0.0f), 45.0f, 60.0f, HealUrgency(50.0f, 60.0f, 0.0f)));
+    CHECK_FALSE(TakesBonusMember(HealUrgency(60.0f, 45.0f, 0.0f), 60.0f, 45.0f, HealUrgency(60.0f, 55.0f, 0.0f)));
+}
+
 TEST_CASE("A hit at random members kills the member it takes whole", "[BotHealProjectMath]")
 {
     CHECK(NextHitKills(43.0f, 60.0f));

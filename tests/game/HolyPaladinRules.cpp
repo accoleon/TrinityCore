@@ -85,3 +85,17 @@ TEST_CASE("Consecration strikes faster with haste and never without a pause", "[
     REQUIRE(ConsecrationPeriodMs(1000, 0.75) == 750);
     REQUIRE(ConsecrationPeriodMs(1000, 0.0) == 100);
 }
+
+TEST_CASE("An armament's second bearer", "[HolyPaladin]")
+{
+    // Holy Bulwark: the tank, cast or free; a tank that bears one comes after an ally without
+    REQUIRE(ArmamentAllyRank(true, true, false, true, false) > ArmamentAllyRank(true, true, false, false, false));
+    REQUIRE(ArmamentAllyRank(true, false, false, true, false) > ArmamentAllyRank(true, false, false, false, true));
+    REQUIRE(ArmamentAllyRank(true, true, false, false, false) > ArmamentAllyRank(true, true, true, true, false));
+    // Sacred Weapon cast on the paladin: a healer, a damage dealer, the tank
+    REQUIRE(ArmamentAllyRank(false, true, false, false, true) > ArmamentAllyRank(false, true, false, false, false));
+    REQUIRE(ArmamentAllyRank(false, true, false, false, false) > ArmamentAllyRank(false, true, false, true, false));
+    REQUIRE(ArmamentAllyRank(false, true, false, true, false) > ArmamentAllyRank(false, true, true, false, true));
+    // a free one: anyone without it
+    REQUIRE(ArmamentAllyRank(false, false, false, true, false) == ArmamentAllyRank(false, false, false, false, false));
+}

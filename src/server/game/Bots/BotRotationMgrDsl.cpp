@@ -732,7 +732,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // any other way.
             if (action.Target == BotRotationDsl::TargetKind::PartyMember && earlyMatch)
             {
-                HealPick const pick = ResolvePartyHealTarget(bot, ctx.HealBandPct);
+                HealPick const pick = ResolvePartyHealTarget(bot, ctx.HealBandPct, action.SpellId);
                 HealLogState& log = StateFor(bot).HealLog;
                 if (log.Reason != pick.Reason)
                 {
@@ -1357,7 +1357,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             {
                 ProjectedHealthPct(bot, castTarget, &healProjection);
                 if (debug)
-                    healPick = ResolvePartyHealTarget(bot, ctx.HealBandPct);
+                    healPick = ResolvePartyHealTarget(bot, ctx.HealBandPct, action.SpellId);
             }
         }
 
@@ -1528,7 +1528,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 {
                     BotEvent ev("Combat", "heal", "cast");
                     FightSpan(ev.Bot(bot), bot).Str("target", castTarget->GetName()).UInt("spell", spellId).UInt("band_pct", uint32(ctx.HealBandPct))
-                        .Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct);
+                        .Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct)
+                        .Bool("heals_for_more", HealsForMore(bot, spellId, castTarget));
                     if (predicting)
                         ev.Real("net_pct_per_sec", p.NetPctPerSec).UInt("window_hits", p.WindowHits).Real("window_damage_pct", p.WindowDamagePct)
                             .Real("window_heal_pct", p.WindowHealPct).Real("window_s", p.WindowSeconds).Str("incoming", incoming);

@@ -1,0 +1,52 @@
+log ('AW', 0) 15 least [3.4, 3.5, 4.2, 4.3, 4.3, 5.2] median 5.4
+log ('AW', 1) 14 least [2.5, 2.9, 2.9, 3.2, 3.3, 3.4] median 4.2
+log ('mixed', 0) 19 least [3.6, 4.6, 4.6, 4.7, 4.7, 5.6] median 6.6
+log ('mixed', 1) 13 least [2.8, 3.4, 3.4, 3.8, 4.2, 4.3] median 4.3
+log ('mixed', 2) 4 least [5.0, 5.2, 15.7, 30.7] median 10.5
+log ('out', 0) 49 least [3.5, 3.8, 4.4, 4.5, 4.6, 4.6] median 6.5
+log ('out', 1) 89 least [2.1, 2.6, 2.8, 2.9, 2.9, 3.1] median 4.4
+log ('out', 2) 16 least [3.4, 3.4, 3.4, 3.4, 3.5, 4.4] median 4.9
+log ('out', 3) 5 least [11.4, 13.4, 16.1, 38.9, 57.3] median 16.1
+aa ('AW', 1) 3 least [4.3, 4.8, 7.8] median 4.8
+aa ('AW', 2) 4 least [5.5, 7.5, 10.2, 12.8] median 8.9
+aa ('AW', 3) 1 least [14.9] median 14.9
+aa ('AW', 5) 1 least [15.1] median 15.1
+aa ('mixed', 0) 5 least [4.5, 5.5, 10.2, 26.7, 60.9] median 10.2
+aa ('mixed', 1) 8 least [4.7, 4.9, 5.3, 5.5, 5.6, 5.8] median 5.6
+aa ('mixed', 2) 5 least [9.3, 13.6, 14.8, 22.9, 123.7] median 14.8
+aa ('mixed', 3) 7 least [5.9, 9.4, 15.1, 16.0, 16.1, 18.5] median 16.0
+aa ('mixed', 4) 2 least [20.7, 34.2] median 27.4
+aa ('mixed', 5) 2 least [18.4, 20.9] median 19.7
+aa ('mixed', 6) 2 least [18.8, 53.3] median 36.0
+aa ('mixed', 7) 3 least [21.2, 21.7, 27.1] median 21.7
+aa ('mixed', 8) 2 least [28.4, 51.3] median 39.8
+aa ('mixed', 9) 1 least [258.7] median 258.7
+aa ('mixed', 10) 1 least [37.4] median 37.4
+aa ('out', 0) 35 least [4.5, 4.5, 4.7, 4.7, 4.8, 4.8] median 5.9
+aa ('out', 1) 41 least [4.5, 4.5, 4.7, 4.7, 4.7, 4.7] median 5.9
+aa ('out', 2) 29 least [3.6, 4.2, 4.5, 4.7, 4.7, 4.8] median 5.9
+aa ('out', 3) 12 least [5.9, 7.4, 8.0, 8.1, 8.2, 11.0] median 11.3
+aa ('out', 4) 3 least [14.1, 15.2, 18.9] median 15.2
+aa ('out', 5) 4 least [13.4, 16.6, 17.0, 17.5] median 16.8
+aa ('out', 6) 2 least [16.1, 44.6] median 30.3
+ba ('AW', 0) 5 least [5.5, 5.6, 7.9, 8.4, 8.7] median 7.9
+ba ('AW', 1) 5 least [5.5, 5.6, 7.8, 8.1, 9.3] median 7.8
+ba ('AW', 2) 4 least [5.1, 5.5, 7.8, 10.2] median 6.7
+ba ('AW', 3) 2 least [7.9, 9.1] median 8.5
+ba ('AW', 4) 1 least [17.2] median 17.2
+ba ('AW', 6) 1 least [14.2] median 14.2
+ba ('mixed', 0) 14 least [4.8, 5.3, 5.5, 5.6, 5.8, 6.9] median 7.6
+ba ('mixed', 1) 15 least [4.7, 5.5, 5.6, 5.6, 5.6, 7.4] median 8.1
+ba ('mixed', 2) 9 least [4.3, 4.8, 5.5, 7.6, 8.2, 10.0] median 8.2
+ba ('mixed', 3) 2 least [9.2, 38.5] median 23.9
+ba ('mixed', 4) 7 least [10.6, 16.4, 18.4, 18.4, 53.0, 119.7] median 18.4
+ba ('mixed', 5) 1 least [11.9] median 11.9
+ba ('mixed', 7) 2 least [27.0, 92.2] median 59.6
+ba ('mixed', 8) 1 least [30.9] median 30.9
+ba ('out', 0) 38 least [4.4, 4.6, 4.6, 4.7, 4.7, 4.7] median 5.8
+ba ('out', 1) 39 least [3.9, 4.6, 4.7, 4.7, 4.7, 4.7] median 7.0
+ba ('out', 2) 29 least [4.2, 4.6, 4.7, 5.4, 5.5, 5.8] median 6.8
+ba ('out', 3) 12 least [6.7, 8.2, 9.3, 10.2, 11.5, 11.7] median 11.7
+ba ('out', 4) 7 least [13.5, 15.2, 15.3, 17.6, 18.5, 20.3] median 17.6
+ba ('out', 5) 4 least [14.2, 15.3, 15.3, 17.3] median 15.3
+ba ('out', 7) 1 least [30.7] median 30.7

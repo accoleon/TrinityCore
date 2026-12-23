@@ -272,8 +272,9 @@ namespace BotRotationDsl
         /// when there is none this tick). \a healBandPct is the `party_member`
         /// selection's band: the health percent the member must be below to be
         /// picked (`100` = "anyone not at full health"), which is how the row
-        /// engine's `target_hp_max` column reaches the selection.
-        virtual Unit* UnitFor(Player* bot, Unit* victim, TargetKind kind, uint8 healBandPct = 100) const = 0;
+        /// engine's `target_hp_max` column reaches the selection, and \a healSpellId the heal
+        /// it is made for (0 = any).
+        virtual Unit* UnitFor(Player* bot, Unit* victim, TargetKind kind, uint8 healBandPct = 100, uint32 healSpellId = 0) const = 0;
 
         /// How many hostile units stand within \a range of \a center: the count
         /// `enemies_within` and `target_enemies_within` read.

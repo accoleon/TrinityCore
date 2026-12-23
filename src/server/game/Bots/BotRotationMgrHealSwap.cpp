@@ -113,7 +113,23 @@ namespace
 
 }
 
-BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const
+bool BotRotationMgr::HealsForMore(Player const* bot, uint32 spellId, Unit const* member)
+{
+    static constexpr uint32 FLASH_OF_LIGHT = 19750;
+    static constexpr uint32 MOMENT_OF_COMPASSION = 387786;
+    // the Lightsmith's party rotation alone aims its Flash of Light so
+    static constexpr uint32 HOLY_BULWARK = 432459;
+    static constexpr uint32 RAID_MEMBERS = 10;
+    // Beacon of Light, Beacon of Faith, Beacon of Virtue, Beacon of the Savior
+    static constexpr std::array<uint32, 4> BEACONS = { 53563, 156910, 200025, 1244893 };
+    if (spellId != FLASH_OF_LIGHT || !member || !(bot->HasAura(MOMENT_OF_COMPASSION) || bot->HasSpell(MOMENT_OF_COMPASSION)) || !bot->HasSpell(HOLY_BULWARK))
+        return false;
+    if (Group const* const group = bot->GetGroup(); group && group->GetMembersCount() >= RAID_MEMBERS)
+        return false;
+    return std::ranges::any_of(BEACONS, [&](uint32 beacon) { return member->HasAura(beacon, bot->GetGUID()); });
+}
+
+BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uint8 healBandPct, uint32 healSpellId) const
 {
     HealPick pick;
 
@@ -130,6 +146,8 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     bool healthy = false, inFlight = false, outOfRange = false, interfered = false;
     float bestScore = -1.0f;
     float bestNowScore = -1.0f;
+    HealPick bonus;
+    float bonusScore = -1.0f;
 
     auto const consider = [&](Player* const member)
     {
@@ -228,6 +246,13 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             pick.TargetProjectedPct = projectedPct;
             bestScore = score;
         }
+        if ((!bonus.Target || score > bonusScore) && HealsForMore(bot, healSpellId, member))
+        {
+            bonus.Target = member;
+            bonus.TargetNowPct = nowPct;
+            bonus.TargetProjectedPct = projectedPct;
+            bonusScore = score;
+        }
     };
 
     if (group)
@@ -237,6 +262,15 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     }
     else
         consider(bot);
+
+    if (bonus.Target && bonus.Target != pick.Target
+        && BotHealProjectMath::TakesBonusMember(bestScore, pick.TargetProjectedPct, pick.TargetNowPct, bonusScore))
+    {
+        pick.Target = bonus.Target;
+        pick.Why = "the spell heals it for more";
+        pick.TargetNowPct = bonus.TargetNowPct;
+        pick.TargetProjectedPct = bonus.TargetProjectedPct;
+    }
 
     if (!pick.Target)
         pick.Reason = healthy ? (group ? "nobody in the party is below its band" : "it is above its band")

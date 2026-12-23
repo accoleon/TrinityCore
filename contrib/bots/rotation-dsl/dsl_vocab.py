@@ -332,6 +332,7 @@ GATES.update({
     # grammar's name check passes inside `count(party_members, …)`)
     "mana":                        ("int",  0),
     "is_self":                     ("bool", 0),
+    "is_ranged":                   ("bool", 0),
     "is_harmful":                  ("bool", 0),
     "dispel_type":                 ("int",  0),   # local://voidspark266-undeclared-names.txt - the element aura's own dispel class (`GetSpellInfo()->Dispel`)
     "dispellable":                 ("bool", 1),
@@ -423,7 +424,7 @@ GATES.update({
 ELEMENT_FIELDS: frozenset[str] = frozenset((
     # the element's own unit
     "hp", "max_hp", "hp_pct", "guid", "alive", "mana",
-    "is_self", "is_harmful", "role", "is_casting",
+    "is_self", "is_ranged", "is_harmful", "role", "is_casting",
     # the element's aura / cast
     "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable", "dispellable_dot", "physical_aura_lowest_pct",
     # item 810: a target block's candidate (the target layer's source answers them)

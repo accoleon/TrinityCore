@@ -1,0 +1,15 @@
+log: combat 28.4 min; seconds a minute with a member under 50 %: 4.72 = heal 2.86, damage 0.74, nothing 0.74, other 0.38 | damage casts {415091: 0.24, 275773: 0.23, 20473: 0.11, 432472: 0.08, 1241413: 0.04, 432459: 0.04} other {}
+log mana %, mean per twelfth [98, 94, 56, 59, 89, 86, 93, 99, 96, 93, 96, 91] least 27 casts under 30 %: 1 %
+aa: combat 29.2 min; seconds a minute with a member under 50 %: 1.98 = heal 0.88, nothing 0.41, damage 0.39, other 0.29 | damage casts {275773: 0.2, 415091: 0.1, 20473: 0.08, 1241413: 0.02} other {}
+aa mana %, mean per twelfth [98, 93, 98, 96, 97, 96, 98, 99, 99, 97, 97, 97] least 77 casts under 30 %: 0 %
+ab: combat 29.1 min; seconds a minute with a member under 50 %: 3.28 = nothing 1.54, heal 0.83, damage 0.43, other 0.36, nothing, paladin dead 0.11 | damage casts {275773: 0.17, 1241413: 0.12, 415091: 0.07, 432459: 0.04, 20473: 0.03} other {4987: 0.15}
+ab mana %, mean per twelfth [97, 95, 97, 95, 98, 98, 96, 100, None, 97, 97, 95] least 71 casts under 30 %: 0 %
+ac: combat 30.5 min; seconds a minute with a member under 50 %: 1.42 = heal 0.84, damage 0.29, other 0.20, nothing 0.07, nothing, paladin dead 0.01 | damage casts {275773: 0.16, 20473: 0.05, 432459: 0.04, 1241413: 0.02, 415091: 0.02} other {}
+ac mana %, mean per twelfth [97, 96, 97, 80, 97, 93, 98, 96, 100, 95, 97, 97] least 50 casts under 30 %: 0 %
+ba: combat 32.7 min; seconds a minute with a member under 50 %: 7.93 = heal 4.11, nothing, paladin dead 1.37, damage 1.01, other 0.78, nothing 0.66 | damage casts {275773: 0.62, 415091: 0.1, 1241413: 0.08, 432472: 0.08, 432459: 0.08, 20473: 0.06} other {4987: 0.42}
+ba mana %, mean per twelfth [97, 95, 94, 92, 92, 91, 75, 96, 91, 97, 99, 95] least 50 casts under 30 %: 0 %
+bb: combat 18.0 min; seconds a minute with a member under 50 %: 9.38 = heal 4.18, nothing, paladin dead 3.00, damage 1.24, other 0.68, nothing 0.29 | damage casts {275773: 0.82, 1241413: 0.15, 20473: 0.08, 432472: 0.08, 853: 0.06, 415091: 0.04} other {}
+bb mana %, mean per twelfth [96, 96, 92, 97, 59, 85, 36, None, None, None, None, None] least 12 casts under 30 %: 9 %
+bc: combat 31.6 min; seconds a minute with a member under 50 %: 5.17 = heal 3.11, damage 0.96, other 0.71, nothing 0.35, nothing, paladin dead 0.05 | damage casts {275773: 0.56, 20473: 0.1, 415091: 0.09, 1241413: 0.07, 432459: 0.06, 432472: 0.06} other {}
+bc mana %, mean per twelfth [96, 79, 75, 42, 94, 96, 96, 98, 71, 82, 98, 98] least 18 casts under 30 %: 5 %
+ours, all: 4.6 {'damage': 0.69, 'heal': 2.24, 'nothing': 0.57, 'other': 0.5, 'nothing, paladin dead': 0.61}

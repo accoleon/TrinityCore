@@ -302,11 +302,11 @@ namespace
         /// A creature of an entry the bot gave up on as unharmed this step (never one of the step's objectives).
         bool ExcludedEntry(Creature const* c) const { return _state.ExcludedEntries.count(c->GetEntry()) && !IsObjectiveEntry(c->GetEntry()); }
 
-        Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const override
+        Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct, uint32 healSpellId) const override
         {
             if (kind == BotRotationDsl::TargetKind::Attacker)
                 return Nearest(_attackers);
-            return _base.UnitFor(bot, victim, kind, healBandPct);
+            return _base.UnitFor(bot, victim, kind, healBandPct, healSpellId);
         }
 
         uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const override

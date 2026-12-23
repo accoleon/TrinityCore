@@ -333,30 +333,38 @@ namespace Paladin1169
             paladin->CastSpell(to, SPELL_BEACON_OF_THE_SAVIOR_ABSORB, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
+    /// The ally that shares or finds an armament: one that does not bear \a buffId from the paladin already. Holy Bulwark goes to a tank first; the Sacred
+    /// Weapon a paladin casts on itself (\a ownCast) to another healer, else a damage dealer, a free one to anyone.
+    Unit* ArmamentAlly(Unit* paladin, uint32 buffId, bool ownCast)
+    {
+        std::vector<Unit*> const allies = PartyAllies(paladin, HolyPaladinRules::ARMAMENT_RANGE, false);
+        std::vector<Unit*> best;
+        int bestRank = 0;
+        for (Unit* ally : allies)
+        {
+            ChrSpecializationEntry const* spec = ally->ToPlayer()->GetPrimarySpecializationEntry();
+            int const rank = HolyPaladinRules::ArmamentAllyRank(buffId == SPELL_HOLY_BULWARK_BUFF, ownCast, ally->HasAura(buffId, paladin->GetGUID()),
+                spec && spec->GetRole() == ChrSpecializationRole::Tank, spec && spec->GetRole() == ChrSpecializationRole::Healer);
+            if (best.empty() || rank > bestRank)
+            {
+                best.clear();
+                bestRank = rank;
+            }
+            if (rank == bestRank)
+                best.push_back(ally);
+        }
+        return best.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(best);
+    }
+
     // Holy Armaments' Solidarity: the armament buff also lands on the paladin (cast on an ally) or on a nearby ally (cast on self).
     void ShareArmament(Unit* paladin, Unit* explicitTarget, uint32 buffId)
     {
-        Optional<int32> const solidarity = TalentAmount(paladin, SPELL_SOLIDARITY, EFFECT_0);
-        if (!solidarity)
+        if (!TalentAmount(paladin, SPELL_SOLIDARITY, EFFECT_0))
             return;
 
-        Unit* target = explicitTarget ? explicitTarget : paladin;
-        Unit* other = nullptr;
-        if (target != paladin)
-            other = paladin;
-        else
-        {
-            for (Unit* ally : PartyAllies(paladin, 30.0f, false))
-                if (!other || paladin->GetDistance(ally) < paladin->GetDistance(other))
-                    other = ally;
-        }
-
-        if (!other)
-        {
-            return;
-        }
-
-        paladin->CastSpell(other, buffId, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        bool const onAlly = explicitTarget && explicitTarget != paladin;
+        if (Unit* other = onAlly ? paladin : ArmamentAlly(paladin, buffId, true))
+            paladin->CastSpell(other, buffId, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     // Divine Guidance: the paladin's next Consecration (a hand cast or Righteous Judgment's) spends the 460822 stacks, deals
@@ -858,22 +866,42 @@ class spell_pal_blessed_hammer : public AuraScript
     }
 };
 
-// 196926 - Crusader Might
+// 196926 - Crusader's Might: Holy Shock (effect 0) and Crusader Strike (effect 1) shorten the recovery of Judgment, whose charge Hammer of Wrath shares.
 class spell_pal_crusader_might : public AuraScript
 {
+    // Holy Shock 20473 raises no proc of its own; its hit 25912 and heal 25914 do
+    static constexpr uint32 SPELL_HOLY_SHOCK_HIT = 25912;
+    static constexpr uint32 SPELL_HOLY_SHOCK_HEAL = 25914;
+    static constexpr uint32 SPELL_CRUSADER_STRIKE = 35395;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_HOLY_SHOCK });
+        return ValidateSpellInfo({ SPELL_PALADIN_JUDGMENT_HOLY });
+    }
+
+    bool CheckHolyShock(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_HOLY_SHOCK_HIT || spellInfo->Id == SPELL_HOLY_SHOCK_HEAL);
+    }
+
+    bool CheckCrusaderStrike(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_CRUSADER_STRIKE;
     }
 
     void HandleEffectProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
     {
-        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_PALADIN_HOLY_SHOCK, Milliseconds(aurEff->GetAmountAsInt()));
+        PreventDefaultAction();
+        SpellInfo const* judgment = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_JUDGMENT_HOLY, GetCastDifficulty());
+        GetTarget()->GetSpellHistory()->ModifyChargeRecoveryTime(judgment->ChargeCategoryId, Milliseconds(aurEff->GetAmountAsInt()));
     }
 
     void Register() override
     {
-        OnEffectProc += AuraEffectProcFn(spell_pal_crusader_might::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_crusader_might::CheckHolyShock, EFFECT_0, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_crusader_might::CheckCrusaderStrike, EFFECT_1, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_crusader_might::HandleEffectProc, EFFECT_ALL, SPELL_AURA_DUMMY);
     }
 };
 
@@ -5592,7 +5620,7 @@ class spell_pal_beacon_of_the_savior_absorb : public AuraScript
 // 19750 - Flash of Light / 82326 - Holy Light
 // Selfless Healer (469434): e0 percent more effective on allies (not on self-casts). The live aura amounts are what a Holy
 // paladin gets (spec modifiers bring 30/40 down to 10/10), so they are read from the aura. Moment of Compassion (387786): Flash
-// of Light heals for e0 percent more on a target carrying the paladin's Beacon of Light. Divine Revelations (387808): Flash of
+// of Light heals for e0 percent more on a target carrying any of the paladin's beacons, Beacon of the Savior included. Divine Revelations (387808): Flash of
 // Light empowered by Infusion of Light heals for e1 percent more.
 class spell_pal_holy_light_heals : public SpellScript
 {
@@ -5607,7 +5635,7 @@ class spell_pal_holy_light_heals : public SpellScript
         if (GetSpellInfo()->Id == SPELL_FLASH_OF_LIGHT)
         {
             if (Optional<int32> const compassion = TalentAmount(caster, SPELL_MOMENT_OF_COMPASSION, EFFECT_0))
-                if (HasBeaconOf(victim, caster))
+                if (HasBeaconOf(victim, caster) || victim->HasAura(SPELL_BEACON_OF_THE_SAVIOR, caster->GetGUID()))
                     pctMod *= 1.0f + float(*compassion) / 100.0f;
 
             if (Optional<int32> const revelations = TalentAmount(caster, SPELL_PALADIN_DIVINE_REVELATIONS, EFFECT_1))
@@ -6514,7 +6542,8 @@ namespace HolyLightsmith
     }
 }
 
-// 31884 - Avenging Wrath: Blessing of the Forge 433011 summons a Sacred Weapon, whose echoes 434255 (no duration of its own) end with it; Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
+// 31884 - Avenging Wrath: Blessing of the Forge 433011 summons a Sacred Weapon, whose echoes 434255 (no duration of its own) end with it, and arms the paladin and an
+// ally with one; Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
 class spell_pal_holy_avenging_wrath : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -6528,7 +6557,13 @@ class spell_pal_holy_avenging_wrath : public AuraScript
         using namespace HolyLightsmith;
         Unit* paladin = GetTarget();
         if (paladin->HasAura(SPELL_BLESSING_OF_THE_FORGE))
+        {
             paladin->CastSpell(paladin, SPELL_BLESSING_OF_THE_FORGE_SUMMON, Triggered());
+            paladin->CastSpell(paladin, Paladin1169::SPELL_SACRED_WEAPON_BUFF, Triggered());
+            if (paladin->HasAura(Paladin1169::SPELL_SOLIDARITY))
+                if (Unit* ally = Paladin1169::ArmamentAlly(paladin, Paladin1169::SPELL_SACRED_WEAPON_BUFF, false))
+                    paladin->CastSpell(ally, Paladin1169::SPELL_SACRED_WEAPON_BUFF, Triggered());
+        }
         if (AuraEffect const* hand = paladin->GetAuraEffect(SPELL_HAND_OF_DIVINITY, EFFECT_0))
             paladin->CastSpell(paladin, SPELL_HAND_OF_DIVINITY_BUFF, Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, hand->GetAmountAsInt()));
     }
@@ -6747,8 +6782,8 @@ class spell_pal_hammer_and_anvil_heal : public SpellScript
     }
 };
 
-// 432496 - Holy Bulwark, 432502 - Sacred Weapon: each that lands sounds Hammer and Anvil (Resounding Strike 1271553); one that fades from the paladin
-// takes effect 0 of Laying Down Arms 432866 off Lay on Hands and grants Infusion of Light. Effect 0 raises the wielder's own Devotion Aura, which would
+// 432496 - Holy Bulwark, 432502 - Sacred Weapon: each that lands sounds Hammer and Anvil (Resounding Strike 1271553); one that fades from the paladin,
+// or is replaced on it by the same kind, takes effect 0 of Laying Down Arms 432866 off Lay on Hands and grants Infusion of Light. Effect 0 raises the wielder's own Devotion Aura, which would
 // reach its whole party; Shared Resolve 432821 raises it on the wielder only, through effect 2 (a damage taken modifier, SpellMgr::LoadSpellInfoCorrections).
 class spell_pal_armament_buff : public AuraScript
 {
@@ -6770,18 +6805,27 @@ class spell_pal_armament_buff : public AuraScript
             TC_LOG_DEBUG("spells.paladin", "Shared Resolve 432821: {} takes {:.2f} percent damage more under {}", GetUnitOwner()->GetName(), amount, GetId());
     }
 
-    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes mode)
     {
         Unit* paladin = GetCaster();
         if (paladin && paladin->HasAura(HolyLightsmith::SPELL_RESOUNDING_STRIKE) && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE))
             HolyLightsmith::HammerAndAnvil(paladin, GetTarget());
+        // an armament that replaces the same one counts as faded
+        if (mode & AURA_EFFECT_HANDLE_REAPPLY)
+            LayDownArms();
     }
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEATH)
+            LayDownArms();
+    }
+
+    void LayDownArms() const
+    {
         Unit* paladin = GetTarget();
         AuraEffect const* layingDown = GetCasterGUID() == paladin->GetGUID() ? paladin->GetAuraEffect(HolyLightsmith::SPELL_LAYING_DOWN_ARMS, EFFECT_0) : nullptr;
-        if (!layingDown || GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH)
+        if (!layingDown)
             return;
         paladin->GetSpellHistory()->ModifyCooldown(HolyLightsmith::SPELL_LAY_ON_HANDS, -Milliseconds(layingDown->GetAmountAsInt()));
         if (paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE))
@@ -7032,18 +7076,18 @@ class spell_pal_awakening_ready : public AuraScript
     }
 };
 
-// 432964 - Divine Inspiration: an armament for a nearby ally, the two kinds in turn.
+// 432964 - Divine Inspiration: an armament for a nearby ally (ArmamentAlly), the two kinds in turn.
 class spell_pal_divine_inspiration : public AuraScript
 {
     void HandleProc(ProcEventInfo& /*eventInfo*/)
     {
         Unit* paladin = GetTarget();
-        std::vector<Unit*> allies = Paladin1169::PartyAllies(paladin, 40.0f, false);
-        Unit* ally = allies.empty() ? paladin : Trinity::Containers::SelectRandomContainerElement(allies);
         uint32 const buff = _bulwarkNext ? Paladin1169::SPELL_HOLY_BULWARK_BUFF : Paladin1169::SPELL_SACRED_WEAPON_BUFF;
         _bulwarkNext = !_bulwarkNext;
-        paladin->CastSpell(ally, buff, HolyLightsmith::Triggered());
-        Paladin1169::ShareArmament(paladin, ally, buff);
+        Unit* ally = Paladin1169::ArmamentAlly(paladin, buff, false);
+        paladin->CastSpell(ally ? ally : paladin, buff, HolyLightsmith::Triggered());
+        if (ally)
+            Paladin1169::ShareArmament(paladin, ally, buff);
     }
 
     void Register() override

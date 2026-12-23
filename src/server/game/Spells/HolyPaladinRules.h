@@ -44,6 +44,17 @@ namespace HolyPaladinRules
     /// Shared Resolve 432821: what Devotion Aura's \a auraPct gains by \a increasePct on a wielder of an armament.
     constexpr double SharedResolvePct(double auraPct, double increasePct) { return auraPct * increasePct / 100.0; }
 
+    /// Yards within which an armament finds a second bearer.
+    constexpr float ARMAMENT_RANGE = 40.0f;
+
+    /// The rank of an ally as the second bearer of an armament, higher first: one without it before one that bears it, then for Holy Bulwark a tank; for the
+    /// Sacred Weapon a paladin casts on itself a healer, then anyone but a tank; for a free Sacred Weapon all alike.
+    constexpr int ArmamentAllyRank(bool bulwark, bool ownCast, bool bears, bool tank, bool healer)
+    {
+        int const role = bulwark ? (tank ? 1 : 0) : !ownCast ? 0 : healer ? 2 : tank ? 0 : 1;
+        return (bears ? 0 : 3) + role;
+    }
+
     /// Greater Judgment 414019: \a shield, \a infusionPct percent of it with Infusion of Light (the running amount of 54149 effect 3;
     /// 0 without the aura), twice as large on a critical strike.
     constexpr double GreaterJudgmentShield(double shield, double infusionPct, bool critical) { return shield * (infusionPct > 0.0 ? infusionPct / 100.0 : 1.0) * (critical ? 2.0 : 1.0); }

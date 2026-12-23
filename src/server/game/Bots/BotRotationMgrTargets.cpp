@@ -340,7 +340,7 @@ namespace
 // The DSL's engine facts. Every one of these is the *existing* resolver or
 // scan the row-based walker uses, so a `lowest_ally` rule and a `lowest_ally` row cannot pick
 // different members, and a `party_member` heal goes through `ResolvePartyHealTarget` itself.
-Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const
+Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct, uint32 healSpellId) const
 {
     switch (kind)
     {
@@ -389,7 +389,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             if ((bot->GetGroup() && !openWorld && (!bot->GetMap() || !bot->GetMap()->Instanceable())) || !IsPartyHealer(bot)
                 || !sBotConfig->Heal.Enabled)
                 return nullptr;
-            return ResolvePartyHealTarget(bot, healBandPct).Target;
+            return ResolvePartyHealTarget(bot, healBandPct, healSpellId).Target;
         }
         case BotRotationDsl::TargetKind::LowestAlly:
             // Voidspark's `lowest_hp_on_map(...)`: the role/range-filtered scan below, with the

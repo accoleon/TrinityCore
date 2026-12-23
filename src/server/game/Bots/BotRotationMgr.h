@@ -1263,7 +1263,7 @@ private:
     // One resolver for both rotation kinds: a pointer-shaped DSL gate asks here, and so does the
     // row-based walker's `switch (targetType)`, so a `lowest_ally` rule and a `lowest_ally` row
     // cannot pick different members.
-    Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct = 100) const override;
+    Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct = 100, uint32 healSpellId = 0) const override;
     uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const override;
     void CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const override;
     Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const override;
@@ -1466,7 +1466,11 @@ private:
     /// the bot's heal reach (`HealRange`). Among what is left the highest urgency score wins
     /// (`BotHealProjectMath::HealUrgency`: the projected missing health, a share of what is missing now, and a few points for the tank, a
     /// real player and the healer); ties keep the first member the group walk reached. The bot itself is a party member like any other.
-    HealPick ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const;
+    /// A \a healSpellId that heals some members for more (`HealsForMore`) prefers them while nobody else is in danger (`BotHealProjectMath::TakesBonusMember`).
+    HealPick ResolvePartyHealTarget(Player* bot, uint8 healBandPct, uint32 healSpellId = 0) const;
+    /// Whether a talent of \a bot makes its heal \a spellId larger on \a member: Moment of Compassion 387786, Flash of Light on a bearer of the
+    /// paladin's beacons.
+    static bool HealsForMore(Player const* bot, uint32 spellId, Unit const* member);
 
     /// The enemy a `untaunted`-targeted rule is cast on: an
     /// enemy attacking a party member that this bot neither holds (no threat on

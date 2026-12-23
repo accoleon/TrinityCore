@@ -1180,6 +1180,8 @@ namespace BotRotationDsl
         // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
         { "is_self",                 G_ElemIsSelf,           true  },
+        // The member's specialization fights from range.
+        { "is_ranged",               G_ElemIsRanged,         true  },
         { "is_harmful",              G_ElemIsHarmful,        true  },
         { "dispel_type",             G_ElemDispelType,       true  },
         { "dispellable",             G_ElemDispellable,      true, 1 },
@@ -1375,10 +1377,10 @@ namespace BotRotationDsl
 
     Unit* Context::UnitFor(TargetKind kind) const
     {
-        // The `party_member` selection depends on the rule's own band, so it is asked fresh per
+        // The `party_member` selection depends on the rule's own band and spell, so it is asked fresh per
         // rule (it is the same group scan the row-based walker makes per tick).
         if (kind == TargetKind::PartyMember)
-            return Source.UnitFor(Bot, Victim, kind, HealBandPct);
+            return Source.UnitFor(Bot, Victim, kind, HealBandPct, StepSpell);
 
         size_t const idx = size_t(kind);
         if (idx >= CACHE_SLOTS)
@@ -2639,6 +2641,12 @@ namespace BotRotationDsl
                 // The `party_members` / `own_auras` element fields.
                 case G_ElemMana:         return Value::Num(unit ? int64(unit->GetPower(POWER_MANA)) : 0);
                 case G_ElemIsSelf:       return Value::Num(unit && unit == static_cast<Unit*>(ctx.Bot) ? 1 : 0);
+                case G_ElemIsRanged:
+                {
+                    Player const* const member = unit ? unit->ToPlayer() : nullptr;
+                    ChrSpecializationEntry const* const spec = member ? member->GetPrimarySpecializationEntry() : nullptr;
+                    return Value::Num(spec && spec->GetFlags().HasFlag(ChrSpecializationFlag::Ranged) ? 1 : 0);
+                }
                 case G_ElemIsHarmful:
                 {
                     SpellInfo const* const info = aura ? aura->GetSpellInfo() : nullptr;

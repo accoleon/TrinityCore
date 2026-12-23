@@ -1,0 +1,15 @@
+Counter({'heal': 13447, 'absorbed': 4623, 'removebuff': 3223, 'removedebuff': 8})
+bulwark absorbed Blood 20376 k in 18 bearings = 1132 k each
+bulwark absorbed Elemental 6967 k in 18 bearings = 387 k each
+bulwark absorbed Holy 14661 k in 48 bearings = 305 k each
+bulwark absorbed Arms 1631 k in 5 bearings = 326 k each
+bulwark absorbed Subtlety 2073 k in 7 bearings = 296 k each
+armament procs by source unit [((441590, 'Holy'), 107), ((441590, 'Subtlety'), 94), ((441590, 'Arms'), 93), ((441590, 'Blood'), 87), ((441590, 'Elemental'), 59), ((441590, None), 51)]
+Beacon of Light Counter({('applybuff', 'Holy'): 1, ('removebuff', 'Subtlety'): 1})
+Beacon of Faith Counter()
+Beacon of the Savior Counter({('applybuff', 'Elemental'): 110, ('removebuff', 'Elemental'): 109, ('applybuff', 'Holy'): 106, ('removebuff', 'Holy'): 106, ('applybuff', 'Arms'): 101, ('removebuff', 'Arms'): 101, ('applybuff', 'Subtlety'): 86, ('removebuff', 'Subtlety'): 86, ('applybuff', 'Blood'): 61, ('removebuff', 'Blood'): 61, ('refreshbuff', 'Holy'): 36, ('refreshbuff', 'Elemental'): 21, ('refreshbuff', 'Blood'): 17, ('refreshbuff', 'Subtlety'): 13, ('refreshbuff', 'Arms'): 11})
+Beacon of the Savior Counter({('applybuff', 'Elemental'): 102, ('removebuff', 'Elemental'): 102, ('applybuff', 'Blood'): 86, ('removebuff', 'Blood'): 86, ('applybuff', 'Holy'): 85, ('removebuff', 'Holy'): 85, ('applybuff', 'Arms'): 84, ('removebuff', 'Arms'): 84, ('applybuff', 'Subtlety'): 83, ('removebuff', 'Subtlety'): 83, ('refreshbuff', 'Elemental'): 39, ('refreshbuff', 'Subtlety'): 29, ('refreshbuff', 'Holy'): 20, ('refreshbuff', 'Arms'): 19, ('refreshbuff', 'Blood'): 12})
+Flash of Light Counter({'Elemental': 70, 'Arms': 48, 'Holy': 41, 'Subtlety': 27, 'Blood': 11})
+Word of Glory Counter({'Arms': 45, 'Holy': 38, 'Elemental': 35, 'Subtlety': 32, 'Blood': 16})
+Holy Light Counter({'Arms': 40, 'Holy': 26, 'Elemental': 13, 'Subtlety': 11, 'Blood': 7})
+Holy Shock Counter({'enemy': 132, 'Holy': 16, 'Elemental': 8, 'Subtlety': 7, 'Arms': 6, 'Blood': 4})

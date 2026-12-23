@@ -169,6 +169,18 @@ namespace BotHealProjectMath
         return 100.0f - projectedPct + (100.0f - nowPct) * HEAL_NOW_SHARE + rolePoints;
     }
 
+    /// A member projected or standing under this health is in danger: it gets the heal, whoever the healer's spell heals for more.
+    constexpr float HEAL_DANGER_PCT = 50.0f;
+    /// The urgency a member the spell heals for half as much again may lie behind the most urgent one: about what the extra healing restores.
+    constexpr float HEAL_BONUS_POINTS = 20.0f;
+
+    /// Whether a heal goes to the most urgent member the spell heals for more (\a bonusUrgency) instead of the most urgent of all (\a urgency,
+    /// projected at \a projectedPct and now at \a nowPct).
+    inline bool TakesBonusMember(float urgency, float projectedPct, float nowPct, float bonusUrgency)
+    {
+        return std::min(projectedPct, nowPct) >= HEAL_DANGER_PCT && urgency - bonusUrgency <= HEAL_BONUS_POINTS;
+    }
+
     /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.
     inline bool NextHitKills(float nowPct, float hitPct)
     {
