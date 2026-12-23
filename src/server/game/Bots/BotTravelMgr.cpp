@@ -1558,15 +1558,19 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             startRef = 0;
         }
         std::unordered_set<dtPolyRef> closed;
-        auto const leadsBack = [&](dtNavMeshQuery const* q, float px, float py, float pz) -> bool
+        // The polygon the landing stands on (beside a shelf's edge that is the one under the shelf's) and the point on it; 0
+        // on a piece already found closed.
+        auto const landingPoly = [&](dtNavMeshQuery const* q, float px, float py, float pz, float (&at)[3]) -> dtPolyRef
         {
-            // From the polygon the landing stands on: beside a shelf's edge that is the one under the shelf's.
-            constexpr float ANY_YD = 100000.0f;
             float const landing[3] = { py, pz, px }, box[3] = { 1.5f, 2.0f, 1.5f };
             dtPolyRef ref = 0;
-            float at[3] = { 0.0f, 0.0f, 0.0f };
             if (dtStatusFailed(q->findNearestPoly(landing, box, &filter, &ref, at)) || !ref || closed.contains(ref))
-                return false;
+                return 0;
+            return ref;
+        };
+        auto const leadsBack = [&](dtNavMeshQuery const* q, dtPolyRef ref, float const (&at)[3]) -> bool
+        {
+            constexpr float ANY_YD = 100000.0f;
             std::array<dtPolyRef, FLOOD_POLYS> reached;
             int count = 0;
             dtStatus const status = q->findPolysAroundCircle(ref, at, ANY_YD, &filter, reached.data(), nullptr, nullptr, &count, FLOOD_POLYS);
@@ -1634,7 +1638,9 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                     ++fNoFly;
                     continue;
                 }
-                if (!wayOut && !leadsBack(q, px, py, top))
+                float at[3] = { 0.0f, 0.0f, 0.0f };
+                dtPolyRef const landingRef = wayOut ? 0 : landingPoly(q, px, py, top, at);
+                if (!wayOut && !landingRef)
                 {
                     ++fClosed;
                     continue;
@@ -1642,6 +1648,12 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 if (reject && reject(px, py, wayOut ? floor : top))
                 {
                     ++fRejected;
+                    continue;
+                }
+                // The second flood comes last: it runs once per closed piece and once for the landing taken.
+                if (!wayOut && !leadsBack(q, landingRef, at))
+                {
+                    ++fClosed;
                     continue;
                 }
                 found = i;
