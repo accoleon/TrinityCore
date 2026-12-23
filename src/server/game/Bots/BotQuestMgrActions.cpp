@@ -6034,7 +6034,14 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         state.UsedClickQuest = questId;
         state.UsedClicks.clear();
         state.ClickChoice.Clear();
+        state.ClickCreditUntilMs = 0;
     }
+    // The last click's cast has ended and its credit is still due: another creature is not chosen or walked to until it
+    // lands or its time is up. The personal clone a click's script summons still offers the click until then.
+    if (state.ClickCreditUntilMs && int32(state.ClickCreditUntilMs - getMSTime()) > 0
+        && GetQuestObjectiveTotal(bot, questId) == state.ClickCreditTotal)
+        return true;
+    state.ClickCreditUntilMs = 0;
     auto usedClick = [&state](Creature const* c) { return std::ranges::find(state.UsedClicks, c->GetGUID()) != state.UsedClicks.end(); };
     // A spell click the creature offers this bot: its flag, its click row's user type and the row's conditions.
     auto offersClick = [bot](Creature* c)
@@ -6205,6 +6212,11 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             BotTravelMgr::Dismount(bot);
         npc->HandleSpellClick(bot);
         state.LastInteractNpcId = npc->GetEntry();
+        if (Spell const* cast = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+        {
+            state.ClickCreditUntilMs = (now + uint32(cast->GetCastTime()) + BOT_PAID_GOSSIP_RETRY_MS) | 1u;
+            state.ClickCreditTotal = before;
+        }
         {
             int32 const afterClick = GetQuestObjectiveTotal(bot, questId);
             InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), questId,
