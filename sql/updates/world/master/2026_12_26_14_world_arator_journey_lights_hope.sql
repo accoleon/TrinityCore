@@ -54,8 +54,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `PhaseId`, `po
 (99402098, 237739, 0, '0', 26903, 2296.67, -5165.92, 71.16, 3.32, 20, 5, 1),
 (99402099, 237739, 0, '0', 26903, 2302.84, -5148.45, 71.16, 6.19, 20, 5, 1);
 
--- The relics. Each is a chest with personal loot; the loot holds its relic. Places are the guides' coordinates; the height
--- above the floor (a table) is an estimate.
+-- The relics. Each is a chest with personal loot; the loot holds its relic. Places are the guides' coordinates; the height is
+-- that of the floor. Retail lays each relic on a stone table, which is not spawned: its model is not known.
 DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (131690, 131707, 131706, 131705, 131704);
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (131690, 0, 237518, 100, 1, 1, 0, 1, 1, NULL),
@@ -65,14 +65,16 @@ INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `
 (131704, 0, 237519, 100, 1, 1, 0, 1, 1, NULL);
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99475570 AND 99475574;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
-(99475570, 508705, 0, '0', 2483.40, -5421.20, 48.21, 0, 0, 1, 10, 255, 1),
-(99475571, 523388, 0, '0', 2441.00, -5464.90, 48.21, 0, 0, 1, 10, 255, 1),
-(99475572, 523389, 0, '0', 2469.30, -5491.10, 48.62, 0, 0, 1, 10, 255, 1),
-(99475573, 523390, 0, '0', 2495.80, -5502.40, 52.74, 0, 0, 1, 10, 255, 1),
-(99475574, 523391, 0, '0', 2523.30, -5473.60, 52.89, 0, 0, 1, 10, 255, 1);
+(99475570, 508705, 0, '0', 2483.40, -5421.20, 47.05, 0, 0, 1, 10, 255, 1),
+(99475571, 523388, 0, '0', 2441.00, -5464.90, 47.05, 0, 0, 1, 10, 255, 1),
+(99475572, 523389, 0, '0', 2469.30, -5491.10, 47.05, 0, 0, 1, 10, 255, 1),
+(99475573, 523390, 0, '0', 2495.80, -5502.40, 51.66, 0, 0, 1, 10, 255, 1),
+(99475574, 523391, 0, '0', 2523.30, -5473.60, 51.66, 0, 0, 1, 10, 255, 1);
 
--- Credits of 86841 by place: into the chapel, out of the Hall of Champions, back at Lord Maxwell Tyrosus. In a retail video the chapel
--- credit comes inside the chapel, near 2302 -5337, not at its door; the radii are estimates.
+-- Credits of 86841 by place: into the chapel, out of the Hall of Champions, out through the chapel door, back at Lord Maxwell
+-- Tyrosus. The door's second credit is a sequenced objective: it counts only once the relics are held, and the credit at Tyrosus
+-- is sequenced after it. In a retail video the chapel credit comes inside the chapel, near 2302 -5337, not at its door; the radii
+-- are estimates.
 DELETE FROM `areatrigger` WHERE `SpawnId` IN (99880010, 99880011, 99880012);
 DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99880010, 99880011, 99880012) AND `IsCustom` = 1;
 DELETE FROM `areatrigger_template` WHERE `Id` IN (99880010, 99880011, 99880012) AND `IsCustom` = 1;
@@ -91,6 +93,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (99880010, 99880011, 99880012) AND `source_type` = 12;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
 (99880010, 12, 0, 0, 46, 0, 100, 0, 0, 33, 246279, 0, 7, 'Relics of Paladins Past, chapel entry - On unit enter - credit'),
+(99880010, 12, 1, 0, 46, 0, 100, 0, 0, 33, 254057, 0, 7, 'Relics of Paladins Past, chapel door on the way out - On unit enter - credit'),
 (99880011, 12, 0, 0, 46, 0, 100, 0, 0, 33, 253566, 0, 7, 'Relics of Paladins Past, on the way out of the Hall of Champions - On unit enter - credit'),
 (99880012, 12, 0, 0, 46, 0, 100, 0, 0, 33, 241255, 0, 7, 'Relics of Paladins Past, back at Lord Maxwell Tyrosus - On unit enter - credit');
 
