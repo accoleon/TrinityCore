@@ -1,0 +1,28 @@
+## prey-hunt-normal
+refused: /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-normal.mp4
+  frame-rate      pass  21150 packets in 352.5 s = 59.99 fps (floor 58.20, 3840x2160)
+  meters-present  pass  16 of 16 stills in the world
+  meters-filling  fail  bars on 6 stills, changed 0 times, longest unchanged 150 s
+      330.0 s  /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-normal-stills/00330.0s.png  meter text unchanged from 180 s to 330 s (frozen)
+  meters-stale    pass  first in-world still with both windows at 2 s
+  whats-new       pass  
+  edit-mode       pass  
+## prey-hunt-hard
+refused: /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-hard.mp4
+  frame-rate      pass  14154 packets in 235.9 s = 59.99 fps (floor 58.20, 3840x2160)
+  meters-present  fail  12 of 12 stills in the world
+      120.0 s  /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-hard-stills/00120.0s.png  no Damage Done and no Healing Done window at its seeded position
+  meters-filling  pass  bars on 4 stills, changed 1 times, longest unchanged 60 s
+  meters-stale    pass  first in-world still with both windows at 2 s
+  whats-new       pass  
+  edit-mode       pass  
+## prey-hunt-nightmare
+refused: /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-nightmare.mp4
+  frame-rate      pass  21661 packets in 361.0 s = 60.00 fps (floor 58.20, 3840x2160)
+  meters-present  fail  17 of 17 stills in the world
+      120.0 s  /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-nightmare-stills/00120.0s.png  no Damage Done and no Healing Done window at its seeded position
+      330.0 s  /home/accoleon/wowmidnight-runtime/evidence/i1378-hunts/prey-hunt-nightmare-stills/00330.0s.png  no Damage Done and no Healing Done window at its seeded position
+  meters-filling  pass  bars on 7 stills, changed 1 times, longest unchanged 150 s
+  meters-stale    pass  first in-world still with both windows at 2 s
+  whats-new       pass  
+  edit-mode       pass  

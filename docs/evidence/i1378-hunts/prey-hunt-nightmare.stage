@@ -1,13 +1,13 @@
-# Item 1378: one recorded Prey hunt; the other eleven offers of the day are marked rewarded, so 91229 is the only choice.
+# Item 1378: one recorded Prey hunt; the other eleven offers of the day are marked rewarded, so 91237 is the only choice.
 defaults
   level 90
   goal none
 
-bot Huntpal human male paladin retribution
+bot Huntpalb human male paladin retribution
   gear provision dps mythic
-  quests rewarded 90806 92926 92945 93043 93086 91116 91119 91098 91095 91244 91234 91252 91242 91225 91237 91269
+  quests rewarded 90806 92926 92945 93043 93086 91116 91119 91098 91095 91244 91234 91252 91242 91225 91229 91269
   at 0 8557 -4899.5 25.3 4.44
-  .bots cast Huntpal 1271453
+  .bots cast Huntpalb 1271453
 
-party Huntpal
-  camera Huntpal manual
+party Huntpalb
+  camera Huntpalb manual
