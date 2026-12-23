@@ -1,0 +1,44 @@
+# character_queststatus_rewarded after the run
+name	quest
+Aldreth	86632
+Aldreth	90493
+Aldreth	90509
+Lumenhald	86632
+Lumenhald	90493
+Lumenhald	90509
+Teremund	86632
+Teremund	90493
+Teremund	90509
+# guide step 276 done (guide steps 458, 459) and check output
+Aldreth 07:57:58 step.done step=457 zygor_step=276
+Aldreth 07:57:58 step.done step=458 zygor_step=276
+Aldreth 07:57:58 step.done step=459 zygor_step=276
+Aldreth 08:05:21 step.done step=465 zygor_step=282
+Aldreth 08:05:21 step.done step=466 zygor_step=282
+Aldreth 08:05:22 step.done step=467 zygor_step=282
+Aldreth 08:05:22 step.done step=468 zygor_step=282
+Aldreth 08:05:22 step.done step=469 zygor_step=282
+Lumenhald 07:57:57 step.done step=457 zygor_step=276
+Lumenhald 07:57:58 step.done step=458 zygor_step=276
+Lumenhald 07:57:58 step.done step=459 zygor_step=276
+Lumenhald 08:02:03 step.done step=465 zygor_step=282
+Lumenhald 08:02:03 step.done step=466 zygor_step=282
+Lumenhald 08:02:03 step.done step=467 zygor_step=282
+Lumenhald 08:02:04 step.done step=468 zygor_step=282
+Lumenhald 08:02:04 step.done step=469 zygor_step=282
+Teremund 07:57:58 step.done step=457 zygor_step=276
+Teremund 07:57:58 step.done step=458 zygor_step=276
+Teremund 07:57:58 step.done step=459 zygor_step=276
+Teremund 08:03:33 step.done step=465 zygor_step=282
+Teremund 08:03:33 step.done step=466 zygor_step=282
+Teremund 08:03:33 step.done step=467 zygor_step=282
+Teremund 08:03:34 step.done step=468 zygor_step=282
+Teremund 08:03:34 step.done step=469 zygor_step=282
+PASS  1  db  9 == 9  select count(*) from character_queststatus_rewarded r join c
+PASS  2  db  0 == 0  select count(*) from bot_stopped r join characters c on r.gu
+PASS  3  db  55 == 55  select count(*) from creature where guid between 99896000 an
+PASS  4  db  7 == 7  select count(*) from gameobject where guid between 99896000 
+PASS  5  db  2 == 2  select count(*) from conditions where SourceTypeOrReferenceI
+PASS  6  db  1 == 1  select count(*) from updates where name='2026_12_24_07_world
+PASS  7  log  0 == 0  998960|998961|\b(236627|236628|236631|236683|236686|236777|2
+check: 7 passed, 0 failed

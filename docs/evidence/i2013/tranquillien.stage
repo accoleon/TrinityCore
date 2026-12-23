@@ -1,0 +1,40 @@
+# Three ungrouped bots on the Eversong Woods (Full Zone) guide at guide step 276, the accept of the two Tranquillien quests.
+
+bot Lumenhald human male paladin retribution
+  level 81
+  gear provision dps normal
+  goal questing
+  at 0 5790.09 -4346.06 91.9
+  .bots quest Lumenhald reward 86626
+  .bots quest Lumenhald remove 86632
+  .bots quest Lumenhald remove 90493
+  .bots quest Lumenhald remove 90509
+  .bots quest Lumenhald add 86632
+  .bots goal Lumenhald questing
+  .bots guide stage Lumenhald 276 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
+
+bot Aldreth human female mage frost
+  level 81
+  gear provision dps normal
+  goal questing
+  at 0 5790.09 -4346.06 91.9
+  .bots quest Aldreth reward 86626
+  .bots quest Aldreth remove 86632
+  .bots quest Aldreth remove 90493
+  .bots quest Aldreth remove 90509
+  .bots quest Aldreth add 86632
+  .bots goal Aldreth questing
+  .bots guide stage Aldreth 276 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)
+
+bot Teremund human male hunter beastmastery
+  level 81
+  gear provision dps normal
+  goal questing
+  at 0 5790.09 -4346.06 91.9
+  .bots quest Teremund reward 86626
+  .bots quest Teremund remove 86632
+  .bots quest Teremund remove 90493
+  .bots quest Teremund remove 90509
+  .bots quest Teremund add 86632
+  .bots goal Teremund questing
+  .bots guide stage Teremund 276 Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)

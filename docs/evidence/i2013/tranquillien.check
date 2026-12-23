@@ -1,0 +1,7 @@
+db characters "select count(*) from character_queststatus_rewarded r join characters c on r.guid=c.guid and c.name in ('Lumenhald','Aldreth','Teremund') where r.quest in (90509,90493,86632)" == 9
+db characters "select count(*) from bot_stopped r join characters c on r.guid=c.guid and c.name in ('Lumenhald','Aldreth','Teremund')" == 0
+db world "select count(*) from creature where guid between 99896000 and 99896199" == 55
+db world "select count(*) from gameobject where guid between 99896000 and 99896199" == 7
+db world "select count(*) from conditions where SourceTypeOrReferenceId=22 and SourceEntry in (236683,246029) and ConditionTypeOrReference=9 and ConditionValue1=90493" == 2
+db world "select count(*) from updates where name='2026_12_24_23_world_eversong_tranquillien.sql'" == 1
+log DBErrors.log "998960|998961|\b(236627|236628|236631|236683|236686|236777|241678|241723|245801|245802|245803|245805|246029|536306|506623|506624)\b" == 0
