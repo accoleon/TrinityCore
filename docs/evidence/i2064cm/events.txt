@@ -1,0 +1,79 @@
+# bots-events.sqlite: per bot quest 86622 events (UTC). Cm* = staged 20:52:40 on c050c7e61a5 (no item drop), completed after the 20:56:05 restart with the fixed SQL; Cm*b = staged 20:57:01 with the fixed SQL.
+Cmhunter | 20:52:43 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmhunter | 20:53:05 | Combat.target.attack | 1 | 6151.0 | -4259.5
+Cmhunter | 20:53:06 | Guide.quest.objective | 461631 | 6151.1 | -4258.2
+Cmhunter | 20:56:54 | Combat.target.attack | 0 | 6151.1 | -4258.2
+Cmhunter | 20:56:54 | Items.loot.looted | 325 | 6151.1 | -4258.2
+Cmhunter | 20:56:54 | Guide.quest.objective | 461632 | 6151.1 | -4258.2
+Cmhunter | 20:56:54 | Guide.quest.objectives_done | 86622 | 6151.1 | -4258.2
+Cmhunter | 20:57:07 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+Cmhunterb | 20:57:10 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmhunterb | 20:57:32 | Combat.target.attack | 1 | 6150.3 | -4260.7
+Cmhunterb | 20:57:33 | Guide.quest.objective | 461631 | 6149.1 | -4259.8
+Cmhunterb | 20:57:33 | Items.loot.looted | 823 | 6149.1 | -4259.8
+Cmhunterb | 20:57:34 | Guide.quest.objective | 461632 | 6149.1 | -4259.8
+Cmhunterb | 20:57:34 | Guide.quest.objectives_done | 86622 | 6149.1 | -4259.8
+Cmhunterb | 20:57:45 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+Cmmage | 20:52:43 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmmage | 20:53:04 | Guide.quest.objective | 461630 | 6147.0 | -4265.7
+Cmmage | 20:53:04 | Combat.target.attack | 1 | 6147.0 | -4265.7
+Cmmage | 20:53:08 | Guide.quest.objective | 461631 | 6136.3 | -4275.0
+Cmmage | 20:56:54 | Combat.target.attack | 0 | 6152.1 | -4258.0
+Cmmage | 20:56:56 | Items.loot.looted | 440 | 6152.1 | -4258.0
+Cmmage | 20:56:57 | Guide.quest.objective | 461632 | 6152.1 | -4258.0
+Cmmage | 20:56:57 | Guide.quest.objectives_done | 86622 | 6152.1 | -4258.0
+Cmmage | 20:57:09 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+Cmmageb | 20:57:10 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmmageb | 20:57:32 | Guide.quest.objective | 461630 | 6146.9 | -4265.7
+Cmmageb | 20:57:36 | Guide.quest.objective | 461631 | 6146.9 | -4265.7
+Cmmageb | 20:57:36 | Items.loot.looted | 826 | 6146.9 | -4265.7
+Cmmageb | 20:57:36 | Guide.quest.objective | 461632 | 6146.9 | -4265.7
+Cmmageb | 20:57:36 | Guide.quest.objectives_done | 86622 | 6146.9 | -4265.7
+Cmmageb | 20:57:48 | Guide.quest.turned_in | 86622 | 5788.2 | -4343.7
+Cmpaladin | 20:52:43 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmpaladin | 20:53:04 | Guide.quest.objective | 461630 | 6147.1 | -4265.5
+Cmpaladin | 20:53:04 | Combat.target.attack | 1 | 6147.1 | -4265.5
+Cmpaladin | 20:53:06 | Guide.quest.objective | 461631 | 6152.9 | -4260.5
+Cmpaladin | 20:56:54 | Combat.target.attack | 0 | 6152.9 | -4260.5
+Cmpaladin | 20:56:56 | Items.loot.looted | 262 | 6153.7 | -4259.8
+Cmpaladin | 20:56:56 | Guide.quest.objective | 461632 | 6153.7 | -4259.8
+Cmpaladin | 20:56:56 | Guide.quest.objectives_done | 86622 | 6153.7 | -4259.8
+Cmpaladin | 20:57:08 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+Cmpaladinb | 20:57:10 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmpaladinb | 20:57:32 | Guide.quest.objective | 461630 | 6147.1 | -4265.5
+Cmpaladinb | 20:57:32 | Combat.target.attack | 1 | 6147.1 | -4265.5
+Cmpaladinb | 20:57:33 | Guide.quest.objective | 461631 | 6149.7 | -4263.3
+Cmpaladinb | 20:57:33 | Items.loot.looted | 825 | 6149.7 | -4263.3
+Cmpaladinb | 20:57:33 | Guide.quest.objective | 461632 | 6149.7 | -4263.3
+Cmpaladinb | 20:57:33 | Guide.quest.objectives_done | 86622 | 6149.7 | -4263.3
+Cmpaladinb | 20:57:45 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+Cmwarrior | 20:52:43 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmwarrior | 20:53:11 | Guide.quest.objective | 461630 | 6152.9 | -4256.6
+Cmwarrior | 20:53:11 | Combat.target.attack | 1 | 6152.9 | -4256.6
+Cmwarrior | 20:53:13 | Guide.quest.objective | 461631 | 6152.9 | -4256.6
+Cmwarrior | 20:56:54 | Combat.target.attack | 0 | 6152.9 | -4256.6
+Cmwarrior | 20:56:56 | Items.loot.looted | 263 | 6152.9 | -4256.6
+Cmwarrior | 20:56:56 | Guide.quest.objective | 461632 | 6152.9 | -4256.6
+Cmwarrior | 20:56:56 | Guide.quest.objectives_done | 86622 | 6152.9 | -4256.6
+Cmwarrior | 20:57:08 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+Cmwarriorb | 20:57:10 | Guide.quest.staged | 86622 | -8914.6 | -133.9
+Cmwarriorb | 20:57:32 | Guide.quest.objective | 461630 | 6151.2 | -4259.3
+Cmwarriorb | 20:57:32 | Combat.target.attack | 1 | 6151.2 | -4259.3
+Cmwarriorb | 20:57:34 | Guide.quest.objective | 461631 | 6152.7 | -4258.5
+Cmwarriorb | 20:57:34 | Items.loot.looted | 824 | 6152.7 | -4258.5
+Cmwarriorb | 20:57:34 | Guide.quest.objective | 461632 | 6152.7 | -4258.5
+Cmwarriorb | 20:57:34 | Guide.quest.objectives_done | 86622 | 6152.7 | -4258.5
+Cmwarriorb | 20:57:46 | Guide.quest.turned_in | 86622 | 5787.6 | -4345.1
+
+# distinct 244434 guids per bot over damage, attack and decision events (guid counters restart at each worldserver boot)
+Cmhunter | Creature-0-1-0-0-244434-0000000319,Creature-0-1-0-0-244434-0000000145 | 14
+Cmhunterb | Creature-0-1-0-0-244434-0000000337 | 9
+Cmmage | Creature-0-1-0-0-244434-00000002BD,Creature-0-1-0-0-244434-00000001B8 | 25
+Cmmageb | Creature-0-1-0-0-244434-000000033A | 7
+Cmpaladin | Creature-0-1-0-0-244434-0000000318,Creature-0-1-0-0-244434-0000000106 | 20
+Cmpaladinb | Creature-0-1-0-0-244434-0000000339 | 5
+Cmwarrior | Creature-0-1-0-0-244434-000000031B,Creature-0-1-0-0-244434-0000000107 | 21
+Cmwarriorb | Creature-0-1-0-0-244434-0000000338 | 11
+
+# mechanic_skip events (Cm*)
+0

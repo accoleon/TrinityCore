@@ -1,0 +1,15 @@
+defaults
+  level 81
+  gear provision dps
+  goal questing
+
+template Meeting
+  quest 86622 held
+  at 0 6091.56 -4301.24 80.6878
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 269
+
+bot Cmwarrior human male warrior fury from Meeting
+bot Cmmage human male mage frost from Meeting
+bot Cmpaladin human male paladin retribution from Meeting
+bot Cmhunter human male hunter beastmastery from Meeting
+  quest 86622 held 1/1 0/1 0/1

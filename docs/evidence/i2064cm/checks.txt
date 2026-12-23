@@ -1,0 +1,21 @@
+# characters DB after saveall
+name	quest_log	rewarded
+Cmhunter	NULL	86622
+Cmhunterb	NULL	86622
+Cmmage	NULL	86622
+Cmmageb	NULL	86622
+Cmpaladin	NULL	86622
+Cmpaladinb	NULL	86622
+Cmwarrior	NULL	86622
+Cmwarriorb	NULL	86622
+# bot_problematic_quests rows for 86622
+count(*)
+0
+# DBErrors.log lines naming 244433 | 244434 | 86622 | 99899402
+0	244433
+0	244434
+0	86622
+0	99899402
+# updates row
+name	state	timestamp
+2026_12_26_13_world_eversong_chance_meeting.sql	RELEASED	2026-12-23 20:56:31

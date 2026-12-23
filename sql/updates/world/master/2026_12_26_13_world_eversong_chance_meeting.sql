@@ -6,10 +6,15 @@ SET @OBJECTIVE_MEET := 461630;
 SET @TRIGGER := 244433;
 SET @AMBUSHER := 244434;
 SET @CGUID := 99899402;
+SET @ITEM := 243221;
 
 UPDATE `creature_template` SET `AIName` = 'SmartAI', `flags_extra` = `flags_extra` | 128, `unit_flags` = `unit_flags` | 33554944 WHERE `entry` = @TRIGGER;
 UPDATE `creature_template` SET `faction` = 14, `BaseAttackTime` = 2000 WHERE `entry` = @AMBUSHER;
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 6413, `HealthModifier` = 0.3, `DamageModifier` = 0.1 WHERE `Entry` = @AMBUSHER AND `DifficultyID` = 0;
+
+-- The kill fills the ambusher's loot before it gives the kill credit, and the item's objective opens only with that
+-- credit: a row that requires the quest drops nothing. Only the player on the quest can fight the ambusher.
+UPDATE `creature_loot_template` SET `QuestRequired` = 0 WHERE `Entry` = @AMBUSHER AND `ItemType` = 0 AND `Item` = @ITEM;
 
 DELETE FROM `creature` WHERE `guid` = @CGUID;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `MovementType`, `VerifiedBuild`) VALUES
