@@ -2533,7 +2533,7 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
         state.HuntAllEmptyLogged = false;
     }
 
-    auto resolve = [bot](State::HuntSpot const& spot, float& x, float& y, float& z)
+    auto resolve = [bot](State::HuntSpot& spot, float& x, float& y, float& z)
     {
         x = spot.X;
         y = spot.Y;
@@ -2541,13 +2541,18 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
         if (!spot.HasZ)
         {
             float ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
-            // The top-down ground is the hill above a cave. A floor probed from just above the bot
-            // within 25 yd of it wins when the top-down ground is farther than that or invalid (the rule
-            // BotGuideMgr::ResolveCoordinate applies to a guide step).
-            float const nearGround = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 2.0f);
-            if (std::isfinite(nearGround) && nearGround > -10000.0f && std::fabs(nearGround - bot->GetPositionZ()) <= 25.0f
-                && (!std::isfinite(ground) || ground < -10000.0f || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
+            // The top-down ground is the hill above a cave. The floor nearest the bot's height wins when it is within
+            // 25 yd of it and the top-down ground is farther than that or invalid. It is kept for the point: asked again on
+            // the walk, a bot a little below that floor would get the hill.
+            float nearGround = 0.0f;
+            if ((!std::isfinite(ground) || ground < -10000.0f || std::fabs(ground - bot->GetPositionZ()) > 25.0f)
+                && sBotGuideMgr->NearestFloorAt(bot, x, y, bot->GetPositionZ(), nearGround)
+                && std::fabs(nearGround - bot->GetPositionZ()) <= 25.0f)
+            {
                 ground = nearGround;
+                spot.Z = nearGround;
+                spot.HasZ = true;
+            }
             z = (std::isfinite(ground) && ground > -10000.0f) ? ground : bot->GetPositionZ();
         }
     };

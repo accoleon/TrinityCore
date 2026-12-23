@@ -46,7 +46,9 @@ DELETE FROM `bot_guide_step` WHERE (`quest_id` = 38907 AND `action` = 'kill' AND
     OR (`quest_id` = 66684 AND `action` = 'kill' AND `npc_id` = 193482)
     OR (`quest_id` = 74521 AND `action` = 'talk' AND `objective_index` = 2)
     OR (`quest_id` = 75643 AND `action` = 'talk' AND `npc_id` IN (204254, 202468))
-    OR (`quest_id` = 77283 AND `action` = 'talk' AND `npc_id` IN (208143, 211328));
+    OR (`quest_id` = 77283 AND `action` = 'talk' AND `npc_id` IN (208143, 211328))
+    OR (`quest_id` IN (91026, 91030, 91031) AND `action` IN ('collect', 'kill') AND `objective_index` = 1);
+UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `quest_id` IN (91026, 91030, 91031) AND `action` = 'objective' AND `objective_index` = 2;
 UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `quest_id` = 38907 AND `action` = 'kill' AND `npc_id` = 106244;
 UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `quest_id` = 45079 AND `action` = 'kill' AND `npc_id` = 122490;
 UPDATE `bot_guide_step` SET `objective_index` = 2 WHERE `quest_id` = 45079 AND `action` = 'kill' AND `npc_id` = 122491;

@@ -8963,6 +8963,11 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // The row names the option that starts the fight with the creature (a duel whose script gives the credit): it is
+        // picked and the partner fought as a talk row does.
+        if (questId && questId == step.QuestId && StepNamesGossipOption(step) && !GetSmartGossipSelects(target).empty()
+            && CreditGossipSelectObjective(bot, state, step))
+            return;
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
