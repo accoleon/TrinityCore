@@ -25,6 +25,7 @@
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
+#include "BotQuestMgrInternal.h"
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
 #include "DatabaseEnv.h"
@@ -2721,6 +2722,8 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
     // A floor choice reads only the spawn's z, so a target standing farther from the guide point on the same floor
     // of a tower still names that floor.
     constexpr float TARGET_FLOOR_YD = 40.0f;
+    // The spawns of an item's gameobjects name a floor only when they stand on one level.
+    constexpr float ITEM_OBJECT_LEVEL_YD = 3.0f;
     float const snapRange = sBotConfig->Questing.TargetSnapYd;
     if (snapRange <= 0.0f || !step.HasWorldCoordinate)
         return false;
@@ -2728,6 +2731,7 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
 
     std::vector<uint32> creatures;
     std::vector<uint32> objects;
+    bool oneLevel = false;
     switch (step.Action)
     {
         case BotGuideAction::Accept:
@@ -2750,8 +2754,9 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
             break;
         case BotGuideAction::Objective:
             // The creature or gameobject the step's quest objective names (QUEST_OBJECTIVE_MONSTER /
-            // TALKTO / GAMEOBJECT). Only its floor is used (PreferTargetFloor); rule 2 keeps its
-            // point for the actions above.
+            // TALKTO / GAMEOBJECT), or for a floor the gameobjects an ITEM objective's item is looted from when no
+            // creature drops it. Only its floor is used (PreferTargetFloor); rule 2 keeps its point for the
+            // actions above.
             if (step.QuestId && step.ObjectiveIndex >= 1)
                 if (QuestObjective const* objective = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
                 {
@@ -2759,6 +2764,12 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
                         creatures.push_back(uint32(objective->ObjectID));
                     else if (objective->Type == QUEST_OBJECTIVE_GAMEOBJECT && objective->ObjectID > 0)
                         objects.push_back(uint32(objective->ObjectID));
+                    else if (floorOnly && objective->Type == QUEST_OBJECTIVE_ITEM && objective->ObjectID > 0
+                        && BotQuestDetail::GetItemSourceCreatures(uint32(objective->ObjectID)).empty())
+                    {
+                        objects = BotQuestDetail::GetItemSourceGameObjects(uint32(objective->ObjectID));
+                        oneLevel = true;
+                    }
                 }
             break;
         default:
@@ -2776,6 +2787,12 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
         float const objectRange = best ? std::hypot(best->X - step.WorldX, best->Y - step.WorldY) : range;
         if (auto const object = BotSpawnIndex::GameObjects().Nearest(objects, mapId, step.WorldX, step.WorldY, objectRange))
             best = object;
+        if (best && oneLevel)
+            for (uint32 entry : objects)
+                for (BotSpawnIndex::Spawn const& spawn : BotSpawnIndex::GameObjects().Of(entry))
+                    if (best && spawn.Map == mapId && std::hypot(spawn.X - step.WorldX, spawn.Y - step.WorldY) < range
+                        && std::fabs(spawn.Z - best->Z) > ITEM_OBJECT_LEVEL_YD)
+                        best.reset();
         if (best)
         {
             r.Found = true;
@@ -2792,7 +2809,8 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
     return true;
 }
 
-/// An `objective` step's floor is the floor of the creature or gameobject its quest objective names, when that
+/// An `objective` step's floor is the floor of the creature or gameobject its quest objective names (or of the
+/// gameobjects its item is looted from, when their spawns near the point stand on one level), when that
 /// target spawns within FindTargetSnap's floor range of the point and one of \a floors lies within OBJECTIVE_FLOOR_YD of
 /// the spawn's z. The point stays the step's: only the floor is taken. A war room over the terrain (Stormwind Keep, area
 /// 6292 over area 1519) is the case: the navmesh walks the bot to the terrain 2 yd under the room's floor, a floor whose
