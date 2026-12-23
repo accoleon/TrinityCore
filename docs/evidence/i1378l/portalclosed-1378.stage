@@ -1,0 +1,10 @@
+# A bot with none of the quests the portals ask for (Closeda) and one that has completed No Fear of the Dark alone (Closedb)
+defaults
+  level 90
+  goal none
+  at 0 8628 -4921 18.71
+
+bot Closeda human male warrior arms
+
+bot Closedb human male warrior arms
+  quests rewarded 86549

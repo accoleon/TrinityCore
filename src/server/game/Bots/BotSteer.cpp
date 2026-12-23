@@ -2802,6 +2802,11 @@ struct SteerPlan : SteerRun
             bool const wideHeld = st.WideActive && path.GetPathType() != PATHFIND_NORMAL;
             if (wideHeld)
                 tryWide(path);
+            // A partial direct path whose end lies on another floor than the target (the ground over a cave) is walkable, and
+            // accepted it walks the bot to and fro above or below the target: the wider search's way is asked before it.
+            else if ((path.GetPathType() & PATHFIND_INCOMPLETE) && !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH))
+                && !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), path.GetActualEndPosition().z, x, y, z))
+                tryWide(path);
             // The corridor's straight path first, its snapped points lifted back onto the surface (LiftSnappedPathPoints).
             if (straightPath && !accepted && !wideHeld)
             {
