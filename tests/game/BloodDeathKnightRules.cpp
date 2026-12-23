@@ -69,3 +69,14 @@ TEST_CASE("A rune weapon's hit starts from the owner's hit without its critical 
     REQUIRE(WithoutCrit(21000, 2.1) == Catch::Approx(10000));
     REQUIRE(WithoutCrit(10000, 1.0) == Catch::Approx(10000));
 }
+
+TEST_CASE("Every additional enemy of a chained strike takes the same share", "[Blood]")
+{
+    float carried = 1.0f;
+    for (int index = 0; index < 4; ++index)
+    {
+        carried *= 0.6f; // the chain lowers the damage once more for each enemy
+        REQUIRE(carried * ChainUndo(0.6f, index) == Catch::Approx(0.6f));
+    }
+    REQUIRE(ChainUndo(0.0f, 2) == Catch::Approx(1.0f));
+}

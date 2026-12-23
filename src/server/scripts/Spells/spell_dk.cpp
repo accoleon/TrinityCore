@@ -489,12 +489,17 @@ class spell_dk_blooddrinker : public AuraScript
     }
 };
 
+static std::vector<Unit*> DancingRuneWeapons(Unit const* owner, uint32 summonSpell);
+static void RuneWeaponsRepeat(Unit* caster, Spell* spell, Unit* struck, double hit);
+
 // 50842 - Blood Boil
 class spell_dk_blood_boil : public SpellScript
 {
+    static constexpr uint32 SPELL_HEMOSTASIS_TALENT = 273946;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DK_BLOOD_PLAGUE });
+        return ValidateSpellInfo({ SPELL_DK_BLOOD_PLAGUE, SPELL_DK_HEMOSTASIS });
     }
 
     void HandleEffect()
@@ -502,14 +507,27 @@ class spell_dk_blood_boil : public SpellScript
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DK_BLOOD_PLAGUE, true);
     }
 
+    // The echo is a triggered cast, which procs nothing: Hemostasis and the rune weapons answer it here as they do the cast.
+    void HandleEcho()
+    {
+        if (!IsEcho())
+            return;
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_HEMOSTASIS_TALENT))
+            caster->CastSpell(caster, SPELL_DK_HEMOSTASIS, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (GetHitDamage() > 0)
+            RuneWeaponsRepeat(caster, GetSpell(), GetHitUnit(), GetHitDamage());
+    }
+
     bool IsEcho() const { return GetSpell()->m_customArg.has_value(); }
 
     void RememberBoilingPoint()
     {
-        _empowered = !IsEcho() && GetCaster()->HasAura(SPELL_BOILING_POINT);
+        _empowered = GetCaster()->HasAura(SPELL_BOILING_POINT);
     }
 
-    // An empowered Blood Boil spends the buff and leaves the echo behind; an echo still waiting strikes now.
+    // An empowered Blood Boil spends the buff and leaves the echo behind; an echo still waiting strikes now. An echo that finds a new buff spends it
+    // the same way, so echoes follow each other while Heart Strikes keep granting the buff.
     void HandleBoilingPoint()
     {
         if (!_empowered)
@@ -534,6 +552,7 @@ class spell_dk_blood_boil : public SpellScript
     void Register() override
     {
         OnHit += SpellHitFn(spell_dk_blood_boil::HandleEffect);
+        AfterHit += SpellHitFn(spell_dk_blood_boil::HandleEcho);
         BeforeCast += SpellCastFn(spell_dk_blood_boil::RememberBoilingPoint);
         AfterCast += SpellCastFn(spell_dk_blood_boil::HandleBoilingPoint);
         CalcDamage += SpellCalcDamageFn(spell_dk_blood_boil::CalcEchoDamage);
@@ -721,6 +740,16 @@ class spell_dk_crimson_scourge : public AuraScript
     }
 };
 
+// The living rune weapons of \a owner that \a summonSpell summoned.
+static std::vector<Unit*> DancingRuneWeapons(Unit const* owner, uint32 summonSpell)
+{
+    std::vector<Unit*> weapons;
+    for (Unit* controlled : owner->m_Controlled)
+        if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive() && uint32(*controlled->m_unitData->CreatedBySpell) == summonSpell)
+            weapons.push_back(controlled);
+    return weapons;
+}
+
 // The buffs one Dancing Rune Weapon gives its death knight: the parry buff 81256 and, with Dance of Midnight rank 2 (1264405, whose trait
 // rank sets the values), one stack of 1264407 per rune weapon alive, refreshed to the weapon's duration.
 static uint32 CountDancingRuneWeapons(Unit const* owner)
@@ -765,7 +794,7 @@ static void SummonBloodBeast(Unit* owner);
 // 49028 - Dancing Rune Weapon
 // 1264353 - Dancing Rune Weapon (summoned by Dance of Midnight 1264351)
 // Both put the same proc aura on the death knight. Each one mirrors the damage of the death knight's abilities through the rune
-// weapons its own spell summoned, so overlapping Dance of Midnight weapons each strike. The cast Dancing Rune Weapon also grants
+// weapons its own spell summoned. The cast Dancing Rune Weapon also grants
 // the rune weapon buffs (DancingRuneWeaponBuffs), a Blood Beast and Gift of the San'layn 434153 (Vampiric Strike replaces Heart Strike) for its duration.
 class spell_dk_dancing_rune_weapon : public AuraScript
 {
@@ -777,6 +806,8 @@ class spell_dk_dancing_rune_weapon : public AuraScript
     static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
     static constexpr uint32 SPELL_DK_VAMPIRIC_STRIKE = 433895;
     static constexpr uint32 CRIT_PROBE = 100000;
+    static constexpr uint32 SPELL_HEART_STRIKE = 206930;
+    static constexpr uint32 SPELL_RUNE_WEAPON_HEART_STRIKE = 228645;
 
     /// The abilities a rune weapon repeats: not the damage over time, the area on the ground or what a talent adds to a strike.
     static bool IsMirrored(uint32 spellId)
@@ -800,7 +831,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
     {
         if (!sObjectMgr->GetCreatureTemplate(NPC_DK_DANCING_RUNE_WEAPON))
             return false;
-        return ValidateSpellInfo({ 81256, 1264407, SPELL_GIFT_OF_THE_SANLAYN, SPELL_DK_BONE_SHIELD })
+        return ValidateSpellInfo({ 81256, 1264407, SPELL_GIFT_OF_THE_SANLAYN, SPELL_DK_BONE_SHIELD, SPELL_RUNE_WEAPON_HEART_STRIKE })
             && ValidateSpellEffect({ { SPELL_INSATIABLE_BLADE, EFFECT_1 }, { SPELL_TRANSFUSION_BUFF, EFFECT_2 }, { SPELL_DK_VAMPIRIC_STRIKE, EFFECT_4 } });
     }
 
@@ -859,15 +890,22 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         if (!struck)
             return;
 
-        std::vector<Unit*> weapons;
-        for (Unit* controlled : caster->m_Controlled)
-            if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive() && uint32(*controlled->m_unitData->CreatedBySpell) == GetId())
-                weapons.push_back(controlled);
+        // the weapon rolls its own critical strike: its hit is a share of what the death knight's is without one
+        double hit = damageInfo->GetDamage() + damageInfo->GetAbsorb();
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            hit = BloodDeathKnightRules::WithoutCrit(hit, Unit::SpellCriticalDamageBonus(caster, spellInfo, CRIT_PROBE, struck) / double(CRIT_PROBE));
+        Repeat(caster, GetId(), const_cast<Spell*>(eventInfo.GetProcSpell()), spellInfo, struck, hit);
+    }
+
+public:
+    // The rune weapons \a summonSpell summoned repeat a strike of \a spellInfo on \a struck; \a hit is its damage without a critical bonus.
+    static void Repeat(Unit* caster, uint32 summonSpell, Spell* spell, SpellInfo const* spellInfo, Unit* struck, double hit)
+    {
+        std::vector<Unit*> const weapons = DancingRuneWeapons(caster, summonSpell);
         if (weapons.empty())
             return;
 
         std::vector<Unit*> victims = { struck };
-        Spell* spell = const_cast<Spell*>(eventInfo.GetProcSpell());
         if (spellInfo->Id == SPELL_DK_VAMPIRIC_STRIKE)
         {
             // the weapon strikes around the death knight's target by itself (effect 4), whatever else the death knight's own strike hit
@@ -876,15 +914,13 @@ class spell_dk_dancing_rune_weapon : public AuraScript
             AddVampiricStrikeVictims(caster, struck, spellInfo->GetEffect(EFFECT_4).CalcRadius(caster, SpellTargetIndex::TargetB).Max, victims);
         }
 
-        // the weapon rolls its own critical strike: its hit is a share of what the death knight's is without one
-        double hit = damageInfo->GetDamage() + damageInfo->GetAbsorb();
-        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
-            hit = BloodDeathKnightRules::WithoutCrit(hit, Unit::SpellCriticalDamageBonus(caster, spellInfo, CRIT_PROBE, struck) / double(CRIT_PROBE));
-
         SpellSchoolMask const schoolMask = spellInfo->GetSchoolMask();
         WeaponAttackType const attackType = spellInfo->GetAttackType();
         float const critDone = spell ? caster->SpellCritChanceDone(spell, nullptr, schoolMask, attackType) : 0.0f;
         double const runeforge = spellInfo->Id == SPELL_DEATH_STRIKE ? DeathStrikeRuneforgeFactor(caster, struck) : 1.0;
+
+        // a rune weapon's Heart Strike is a spell of its own
+        SpellInfo const* const weaponSpell = spellInfo->Id == SPELL_HEART_STRIKE ? sSpellMgr->AssertSpellInfo(SPELL_RUNE_WEAPON_HEART_STRIKE, DIFFICULTY_NONE) : spellInfo;
 
         for (Unit* drw : weapons)
         {
@@ -897,7 +933,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
                 if (!victim->IsAlive())
                     continue;
 
-                SpellNonMeleeDamage log(drw, victim, spellInfo, { spellInfo->GetSpellXSpellVisualId(drw), 0 }, schoolMask);
+                SpellNonMeleeDamage log(drw, victim, weaponSpell, { weaponSpell->GetSpellXSpellVisualId(drw), 0 }, schoolMask);
                 log.damage = amount;
                 if (spell && roll_chance(victim->SpellCritChanceTaken(caster, spell, nullptr, schoolMask, critDone, attackType)))
                 {
@@ -915,6 +951,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         }
     }
 
+private:
     // The nearest enemies fighting \a caster within \a radius of \a struck, up to the number a rune weapon's Vampiric Strike is logged to hit.
     static void AddVampiricStrikeVictims(Unit* caster, Unit* struck, float radius, std::vector<Unit*>& victims)
     {
@@ -936,6 +973,13 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         OnEffectProc += AuraEffectProcFn(spell_dk_dancing_rune_weapon::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
     }
 };
+
+// Every rune weapon of \a caster repeats the strike of \a spell on \a struck, for a strike that procs nothing itself.
+static void RuneWeaponsRepeat(Unit* caster, Spell* spell, Unit* struck, double hit)
+{
+    for (uint32 summonSpell : { 49028u, 1264353u })
+        spell_dk_dancing_rune_weapon::Repeat(caster, summonSpell, spell, spell->GetSpellInfo(), struck, hit);
+}
 
 // 1264351 - Dance of Midnight (rank 3): "When you consume a Rune you have a chance to call a Dancing Rune Weapon to your aid." The chance is
 // not in the spell data; SimulationCraft uses 12.5% per Rune spent. Rolled once per Rune a cast actually pays (a free Heart Strike or a
@@ -967,6 +1011,10 @@ class spell_dk_dance_of_midnight_summon : public AuraScript
         {
             if (!roll_chance(CHANCE_PER_RUNE))
                 continue;
+            // one weapon of the talent at a time: the new one takes the place of the last
+            for (Unit* weapon : DancingRuneWeapons(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON))
+                if (TempSummon* summon = weapon->ToTempSummon())
+                    summon->UnSummon();
             target->CastSpell(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
             DancingRuneWeaponBuffs(target, sSpellMgr->AssertSpellInfo(SPELL_DANCE_OF_MIDNIGHT_SUMMON, DIFFICULTY_NONE)->GetDuration());
             TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} summoned a rune weapon ({} rune(s) spent by {})", target->GetName(), _runes, eventInfo.GetSpellInfo()->Id);
@@ -1236,9 +1284,12 @@ class spell_dk_death_strike : public SpellScript
         }
     }
 
-    void CalcRuneforge(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    void CalcRuneforge(SpellEffectInfo const& effectInfo, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         pctMod *= DeathStrikeRuneforgeFactor(GetCaster(), victim);
+        // Deadly Reach: every additional enemy takes the same share, where the spell's chain would lower it again from one to the next.
+        if (victim != GetExplTargetUnit())
+            pctMod *= BloodDeathKnightRules::ChainUndo(effectInfo.ChainAmplitude, _additional++);
     }
 
     void TriggerRecentlyUsedDeathStrike()
@@ -1252,6 +1303,9 @@ class spell_dk_death_strike : public SpellScript
         CalcDamage += SpellCalcDamageFn(spell_dk_death_strike::CalcRuneforge);
         AfterCast += SpellCastFn(spell_dk_death_strike::TriggerRecentlyUsedDeathStrike);
     }
+
+private:
+    mutable int32 _additional = 0;
 };
 
 // 89832 - Death Strike Enabler - SPELL_DK_DEATH_STRIKE_ENABLER
@@ -2370,9 +2424,11 @@ class spell_dk_vampiric_strike_spec_damage : public SpellScript
         if (caster->HasAura(SPELL_DK_UNHOLY))
             return;
 
-        int32 count = sSpellMgr->AssertSpellInfo(SPELL_HEART_STRIKE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).ChainTargets;
+        SpellInfo const* heartStrike = sSpellMgr->AssertSpellInfo(SPELL_HEART_STRIKE, DIFFICULTY_NONE);
+        int32 count = heartStrike->GetEffect(EFFECT_1).ChainTargets;
+        // the modifiers that match only this spell are Unholy's
         if (Player* modOwner = caster->GetSpellModOwner())
-            modOwner->ApplySpellMod(GetSpellInfo(), SpellModOp::ChainTargets, count);
+            modOwner->ApplySpellMod(heartStrike, SpellModOp::ChainTargets, count);
 
         Unit* struck = GetExplTargetUnit();
         size_t const listed = targets.size();

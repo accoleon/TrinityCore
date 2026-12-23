@@ -20,6 +20,7 @@
 #define TRINITYCORE_BLOOD_DEATH_KNIGHT_RULES_H
 
 #include <algorithm>
+#include <cmath>
 
 /// Amounts of Blood Death Knight effects, on plain values.
 namespace BloodDeathKnightRules
@@ -70,6 +71,12 @@ namespace BloodDeathKnightRules
     inline double RuneWeaponShare(double runeforgeFactor, int transfusionStacks, double transfusionPct)
     {
         return 0.32 / runeforgeFactor * (1.0 + transfusionStacks * transfusionPct / 100.0);
+    }
+
+    /// Undoes the chain's repeated \a amplitude on the additional enemy number \a index (from 0): the first already has it once.
+    inline float ChainUndo(float amplitude, int index)
+    {
+        return amplitude > 0.0f ? std::pow(amplitude, float(-index)) : 1.0f;
     }
 
     /// Enemies a rune weapon's Vampiric Strike hits beside its target: the most the logs show. The client data has the radius, not a limit.

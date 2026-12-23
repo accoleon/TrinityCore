@@ -73,7 +73,7 @@ when victim and has_aura(434153) and knows(49998) and max_power(6) - power(6) < 
 when in_combat and has_aura(434153) and knows(43265) and has_aura(81141) and not has_aura(461130) and enemies_within(8) >= 1 and ready(43265) and affordable(43265) -> cast 43265
 when victim and has_aura(434153) and knows(206930) and aura_stacks(433925) < 7 and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and has_aura(434153) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
-when victim and has_aura(434153) and knows(50842) and has_aura(1265968) and enemies_within(10) >= 1 and ready(50842) -> cast 50842 victim
+when victim and has_aura(434153) and knows(50842) and has_aura(1265968) and not has_aura(1265982) and enemies_within(10) >= 1 and ready(50842) -> cast 50842 victim
 when victim and has_aura(434153) and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
 
 # 6. Active mitigation: Bone Shield 195181 at 6+ charges (Ossuary needs 5) through Death's Caress 195292 (1 Rune, 2 charges, in melee as well),
@@ -103,10 +103,11 @@ when victim and knows(47541) and not knows(195292) and target_distance > 8 and p
 when in_combat and knows(50842) and enemies_within(10) >= 3 and loose_enemies(10) >= 1 and ready(50842) -> cast 50842
 
 # 9. Upkeep: Death and Decay 43265 (buff 188290) under the tank, free on Crimson Scourge 81141; Blood
-#    Plague 55078 through Blood Boil, and Blood Boil before its 2 charges cap; an empowered Blood Boil
-#    (Boiling Point 1265968); a Vampiric Strike proc 433899 (Heart Strike becomes Vampiric Strike).
+#    Plague 55078 through Blood Boil, and Blood Boil before its 2 charges cap when no more than two Runes are ready (a Rune left
+#    ready stops the next from coming back); an empowered Blood Boil (Boiling Point 1265968), unless an echo 1265982 still waits, which
+#    spends the buff itself; a Vampiric Strike proc 433899 (Heart Strike becomes Vampiric Strike).
 when in_combat and pull_gather != 1 and knows(43265) and enemies_within(8) >= 1 and (not has_aura(188290) or has_aura(81141)) and ready(43265) and affordable(43265) -> cast 43265
-when victim and knows(50842) and enemies_within(10) >= 1 and (not target_aura(55078) or charges(50842) >= 2 or has_aura(1265968)) and ready(50842) -> cast 50842 victim
+when victim and knows(50842) and enemies_within(10) >= 1 and (not target_aura(55078) or (charges(50842) >= 2 and power(5) <= 2) or (has_aura(1265968) and not has_aura(1265982))) and ready(50842) -> cast 50842 victim
 when victim and knows(206930) and has_aura(433899) and ready(206930) and affordable(206930) -> cast 206930 victim
 
 # 10. Spender before the builder: Death Strike below 40 Runic Power deficit, or while Essence of the Blood Queen

@@ -1,0 +1,48 @@
+# cb.py
+targets 1 hitType 1 n 8 unmitigated 26489 amount 26489 owner AP 6150 unmitigated / (1.3125 AP) 3.23 amount / 3.33
+targets 1 hitType 2 n 3 unmitigated 29765 amount 66966 owner AP 6785 unmitigated / (1.3125 AP) 3.22 amount / 7.24
+targets 2-4 hitType 1 n 27 unmitigated 28606 amount 28607 owner AP 6231 unmitigated / (1.3125 AP) 3.52 amount / 3.52
+targets 2-4 hitType 2 n 19 unmitigated 29970 amount 64141 owner AP 6351 unmitigated / (1.3125 AP) 3.57 amount / 7.83
+targets 5+ hitType 1 n 162 unmitigated 28496 amount 28640 owner AP 6628 unmitigated / (1.3125 AP) 3.38 amount / 3.4
+targets 5+ hitType 2 n 97 unmitigated 28197 amount 60074 owner AP 6628 unmitigated / (1.3125 AP) 3.16 amount / 6.82
+# vs.py
+log: own Vampiric Strike, distinct enemies [(1, 71), (2, 55), (3, 16), (4, 24), (5, 135), (6, 2), (8, 1)]
+# hemo.py
+cast 191 with a Hemostasis gain within 0.1 s 191
+echo 231 with a Hemostasis gain within 0.1 s 231
+# bbq.py
+BB casts: (empowered, echo waiting) Counter({(True, False): 114, (False, False): 64, (False, True): 11, (True, True): 2})
+runes at the next rune cast after a BB (runes, empowered) [((1, False), 30), ((1, True), 22), ((2, False), 9), ((2, True), 22), ((3, False), 9), ((3, True), 21), ((4, False), 5), ((4, True), 29), ((5, False), 8), ((5, True), 16), ((6, False), 14), ((6, True), 6)]
+GCD casts 1637 gaps over 2.5 s in fights 29
+RP at Death Strike [59, 70, 79, 88, 96, 105, 113, 124, 125]
+# coef.py
+('own', 49998) Death Strike 701 2743 log [6.969, 9.275, 11.584, 13.669, 18.907] ours [4.655, 7.028, 9.867, 12.536, 16.838] mean ratio 0.85 median ratio 0.85
+('own', 50842) Blood Boil 1335 4682 log [2.152, 2.61, 3.281, 3.523, 3.769] ours [2.228, 3.1, 3.32, 3.502, 3.726] mean ratio 1.03 median ratio 1.01
+('own', 434246) The Blood is Life 100 889 log [11.147, 25.76, 33.752, 38.394, 45.78] ours [5.348, 12.704, 19.77, 28.43, 39.432] mean ratio 0.68 median ratio 0.59
+('own', 433895) Vampiric Strike 625 2384 log [2.14, 2.312, 2.589, 5.488, 6.427] ours [1.99, 2.31, 2.449, 5.348, 6.146] mean ratio 0.97 median ratio 0.95
+('own', 206930) Heart Strike 653 2418 log [2.153, 2.282, 2.404, 2.595, 6.146] ours [2.151, 2.302, 2.421, 2.65, 6.267] mean ratio 1.03 median ratio 1.01
+('drw', 433895) Vampiric Strike 1175 3241 log [0.737, 0.887, 1.506, 2.02, 2.522] ours [0.78, 1.033, 1.771, 2.103, 4.158] mean ratio 1.31 median ratio 1.18
+('drw', 55078) Blood Plague 4677 1620 log [0.23, 0.287, 0.329, 0.395, 0.505] ours [0.346, 0.351, 0.351, 0.351, 0.356] mean ratio 1.00 median ratio 1.07
+('drw', 49998) Death Strike 544 2810 log [1.526, 1.953, 2.69, 3.513, 5.053] ours [1.162, 1.894, 2.595, 3.659, 5.843] mean ratio 1.04 median ratio 0.97
+('own', 1) Melee 777 3485 log [1.833, 1.919, 1.982, 2.065, 2.199] ours [1.69, 1.781, 1.843, 1.902, 1.997] mean ratio 0.91 median ratio 0.93
+('drw', 50842) Blood Boil 1187 4017 log [0.758, 1.08, 1.214, 1.4, 1.723] ours [0.873, 1.175, 1.293, 2.273, 2.686] mean ratio 1.33 median ratio 1.06
+('own', 55078) Blood Plague 1812 5570 log [0.654, 0.765, 0.819, 0.873, 0.929] ours [0.667, 0.769, 0.826, 0.872, 0.927] mean ratio 1.00 median ratio 1.01
+('own', 434144) Infliction of Sorrow 570 2199 log [1.332, 1.701, 1.821, 1.95, 2.21] ours [0.845, 1.493, 1.734, 1.921, 2.123] mean ratio 0.90 median ratio 0.95
+('own', 52212) Death and Decay 4488 12350 log [0.191, 0.205, 0.214, 0.224, 0.237] ours [0.192, 0.205, 0.213, 0.222, 0.236] mean ratio 1.00 median ratio 1.00
+('own', 1310571) Bloody Demise 128 417 log [6.536, 6.7, 6.825, 6.923, 10.129] ours [6.108, 6.275, 6.46, 9.108, 9.739] mean ratio 1.00 median ratio 0.95
+('beast', 434574) Corrupted Blood 197 1765 log [3.189, 3.736, 4.153, 4.369, 4.571] ours [3.913, 3.928, 3.929, 3.943, 4.151] mean ratio 0.99 median ratio 0.95
+('own', 460501) Heart Strike 84 433 log [5.602, 5.976, 6.124, 14.26, 16.038] ours [5.241, 5.756, 6.071, 7.04, 15.6] mean ratio 0.90 median ratio 0.99
+('own', 1310209) Void Eruption 509 1793 log [0.473, 0.529, 0.594, 0.645, 0.68] ours [0.52, 0.597, 0.635, 0.661, 0.692] mean ratio 1.07 median ratio 1.07
+('own', 1310088) Acidbrood Scourge 404 1283 log [0.555, 0.629, 0.742, 0.795, 0.861] ours [0.672, 0.764, 0.808, 0.852, 0.884] mean ratio 1.11 median ratio 1.09
+('own', 1306639) Venomfang Burst 697 1857 log [0.241, 0.267, 0.296, 0.312, 0.33] ours [0.384, 0.442, 0.468, 0.491, 0.514] mean ratio 1.58 median ratio 1.58
+('own', 1286970) Rune of Unleashed Fire 170 1352 log [0.738, 0.878, 0.939, 0.982, 1.058] ours [0.905, 1.027, 1.087, 1.135, 1.182] mean ratio 1.17 median ratio 1.16
+('drw', 460501) Heart Strike 43 471 log [1.725, 2.02, 4.153, 5.03, 5.474] ours [1.939, 2.295, 4.059, 4.912, 6.709] mean ratio 1.18 median ratio 0.98
+('own', 1305374) Devour Morsel 119 640 log [0.962, 1.022, 1.089, 1.142, 1.207] ours [1.0, 1.065, 1.116, 1.165, 1.247] mean ratio 1.02 median ratio 1.02
+('own', 1306635) Venomfang 730 3011 log [0.095, 0.11, 0.119, 0.125, 0.229] ours [0.148, 0.173, 0.185, 0.194, 0.357] mean ratio 1.59 median ratio 1.55
+('own', 195182) Marrowrend 40 299 log [1.828, 1.907, 2.016, 2.113, 2.308] ours [1.715, 1.888, 1.992, 2.085, 2.206] mean ratio 0.97 median ratio 0.99
+('beast', 1) Melee 197 714 log [0.341, 0.367, 0.381, 0.39, 0.41] ours [0.821, 0.951, 1.039, 1.166, 1.282] mean ratio 2.75 median ratio 2.73
+('own', 1287663) Rune of Lingering 1242 7736 log [0.047, 0.055, 0.06, 0.063, 0.068] ours [0.054, 0.063, 0.067, 0.07, 0.074] mean ratio 1.13 median ratio 1.13
+('ghoul', 1) Melee 387 1123 log [0.1, 0.105, 0.11, 0.115, 0.122] ours [0.085, 0.099, 0.105, 0.112, 0.125] mean ratio 0.95 median ratio 0.96
+('own', 374606) Blood Draw 23 24 log [0.89, 0.916, 1.022, 1.383, 1.606] ours [1.058, 1.448, 1.489, 1.508, 1.599] mean ratio 1.24 median ratio 1.46
+('own', 195292) Death's Caress 33 70 log [0.49, 0.547, 0.588, 0.621, 0.635] ours [0.465, 0.497, 0.556, 0.599, 0.64] mean ratio 0.96 median ratio 0.94
+('drw', 195182) Marrowrend 19 304 log [0.635, 0.703, 0.784, 1.093, 1.279] ours [0.61, 0.672, 0.739, 1.359, 1.507] mean ratio 1.08 median ratio 0.94
