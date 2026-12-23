@@ -1,24 +1,22 @@
 # Item 2056: Harandar quest 86914
 
-Migration `sql/updates/world/master/2026_12_26_01_world_harandar_tending_to_harmara.sql`. Stage files:
-`i2056.stage` (both bots at the guide's start), `i2056-botb-restage.stage` (bot B once more beside a Rotting Refuse
-spawn). Telemetry: the slice's `logs/worldserver/bots-events.sqlite`, guid 95 (Harlanda, bot A) and 96 (Harmond, bot B).
+Migration `sql/updates/world/master/2026_12_26_01_world_harandar_tending_to_harmara.sql` and
+`src/server/game/Bots/BotQuestMgrActions.cpp`. Telemetry: the slice's `logs/worldserver/bots-events.sqlite`.
 
-## Result: check not passed
+World data: updater row RELEASED, 10 / 13 / 11 spawns, no DBErrors line for the new rows.
 
-World data loads: updater row RELEASED, 10 / 13 / 11 spawns, no DBErrors line for the new rows.
+## Wave 1, SQL only: not passed
 
-Bot A: 12 `spell_click` events, objective 461326 raised 3 times by the spell's hit, then 7 `bound_step` direct
-credits; guide step 74 (Zygor 42) done and 86914 turned in.
+- Harlanda (`i2056.stage`, guid 95, talk row, Zygor step 42): 12 `spell_click` events, 8 refused at once; objective
+  461326 raised 3 times by the click spell and 7 times by the bot's direct credit. Spell 1224416 has a melee range
+  (5 yd between the centres); the bot clicked from its interaction range, up to 6.5 yd.
+- Harmond (guid 96, objective row): 523801 raised 457579 to 10, then the row waited 180 s and failed: every bloom in
+  reach was spent for the bot and the row tried no other part of the bar (`i2056-botb-restage.stage`: same).
 
-- Spell 1224416 uses SpellRange 330 (melee flag), so the core limits it to melee range (5 yd centre to centre for
-  this creature), not the row's 25 yd.
-- `BotQuestMgr::CreditNpcGossipObjective` clicks once `GetDistance(npc) <= BOT_INTERACT_RANGE` (up to 6.5 yd centre
-  to centre): 8 of 12 clicks were refused at once; one more cast failed with no credit. `InSpellClickReach`, which
-  allows 2 yd for a melee-range click spell, is not used on this path.
-- After 12 click attempts (`BOT_PAID_GOSSIP_MAX_ATTEMPTS`) the talk row credits with `KilledMonsterCredit`.
+## Wave 2, SQL and C++: passed
 
-Bot B: objective 457579 raised by uses of 523801 (10 of 15, then 12 of 15 after the restage); 508743 never used, so
-no Swiftsting was summoned. The guide row's action is `objective`: `CreditGameObjectObjective` takes only the first
-unfinished GAMEOBJECT objective (523801); `AddProgressBarGatherTargets` runs only for `click` rows. Both bot B
-attempts also ended `objective_unhandled` after standing 180 s at the last used object (cause not traced).
+- Harlanda: 10 `spell_click` events, 10 credits, no `bound_step` credit; objectives done at 210 s, turned in at 221 s.
+- Harveld (`i2056-objects.stage`, guid 97, a new character on the objective row): 11 uses of 523801 and 4 of 508743,
+  15 credits by the use; bar full at 210 s.
+- Harmond held the finished objective of wave 1, so its guide skipped the row: a staging defect, not a result.
+- No event names Swiftsting 240871: its fight after a use of 508743 is not shown.
