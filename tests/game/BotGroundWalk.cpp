@@ -386,3 +386,15 @@ TEST_CASE("A walk with no way through lasting ground gives the feet back after i
     CHECK(GivesUp(AtGround(false, 1500, 1500, false), 1500, 1500));
     CHECK_FALSE(GivesUp(GroundLeg::Round, 9000, 1500));
 }
+
+TEST_CASE("Only a short way round the ground is planned on the straight line", "[BotGroundWalk]")
+{
+    CHECK(PlansStraight(8.0f));
+    CHECK(PlansStraight(LOOK_YD));
+    CHECK_FALSE(PlansStraight(78.4f));
+    // A long walk is planned to a point on the straight line, which the walked path round a ledge never passes.
+    std::vector<Disk> const pools{ { 0.0f, -20.0f, 6.0f }, { 3.0f, -30.0f, 6.0f } };
+    std::vector<std::pair<float, float>> const ledge{ { 0.0f, 0.0f }, { 30.0f, -5.0f }, { 30.0f, -70.0f }, { 0.0f, -80.0f } };
+    CHECK(WalkRound(0.0f, 0.0f, 0.0f, -80.0f, pools, { 1.0f }).Around);
+    CHECK_FALSE(FirstGround(ledge, pools, LOOK_YD, 1.0f).Meets);
+}

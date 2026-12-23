@@ -154,6 +154,7 @@ when knows(163201) and ready(163201) and in_combat and victim and (target_hp_pct
 # slayer_st `cleave,if=active_enemies=2|dot.rend_dot.remains<=5` after Overpower; Rend alone when Cleave is not talented.
 when knows(845) and ready(845) and in_combat and affordable(845) and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) and target_distance <= 8 -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 5000 -> cast 772 victim
-when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 -> cast 1680
+# Whirlwind 1680 is Cleave for a warrior who knows it: like Cleave it strikes from where the warrior stands.
+when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 and target_distance <= 8 -> cast 1680
 when knows(227847) and ready(227847) and in_combat and not burst_waits(227847) and pack_stacked(8, 70) and victim and target_distance <= 10 and target_enemies_within(8) >= 2 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
 when knows(1464) and ready(1464) and in_combat and victim and power(1) >= 50 and affordable(1464) -> cast 1464 victim

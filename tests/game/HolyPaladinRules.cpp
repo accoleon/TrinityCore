@@ -101,6 +101,13 @@ TEST_CASE("Consecration strikes faster with haste and never without a pause", "[
     REQUIRE(ConsecrationPeriodMs(1000, 0.0) == 100);
 }
 
+TEST_CASE("Righteous Judgment's Consecration strikes twice as it appears", "[HolyPaladin]")
+{
+    REQUIRE(ConsecrationStrikes(12000, ConsecrationPeriodMs(1000, 1.0)) == 14);
+    REQUIRE(ConsecrationStrikes(12000, ConsecrationPeriodMs(1000, 0.8)) == 17);
+    REQUIRE(ConsecrationStrikes(0, 1000) == 2);
+}
+
 TEST_CASE("An armament's second bearer", "[HolyPaladin]")
 {
     // Holy Bulwark: the tank, cast or free; a tank that bears one comes after an ally without

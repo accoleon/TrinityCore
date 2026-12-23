@@ -1122,7 +1122,7 @@ bool BotAI::InLastingGround(float x, float y) const
 BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs)
 {
     using BotGroundWalk::GroundLeg;
-    constexpr float LookYd = 20.0f;             // ground farther along the path is met on a later leg
+    constexpr float LookYd = BotGroundWalk::LOOK_YD;
     constexpr float LegReachedYd = 1.0f;
     constexpr uint32 LegKeepMs = 3000;
     constexpr float CrossMaxYd = 20.0f;
@@ -1243,6 +1243,16 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
     float const x = target->GetPositionX() + std::cos(bearing) * contactYd;
     float const y = target->GetPositionY() + std::sin(bearing) * contactYd;
+    if (!BotGroundWalk::PlansStraight(me->GetExactDist2d(x, y)))
+    {
+        // The chase goes round ledges and walls on its way there: the leg goes round the ground its navmesh path meets.
+        float legX = x, legY = y, legZ = target->GetPositionZ();
+        if (WalkPastGround(legX, legY, legZ, "chase", 0) != BotGroundWalk::GroundLeg::Round)
+            return false;
+        _meleeGroundWalkMs = now ? now : 1;
+        me->GetMotionMaster()->MovePoint(0, legX, legY, legZ);
+        return true;
+    }
     // Off the areas' edges, where an escape would take the bot back the way it came; between two areas that lie close, nearer.
     BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground,
         { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN }, FloorWay());

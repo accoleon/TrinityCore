@@ -49,6 +49,16 @@ namespace BotGroundWalk
     constexpr float FLOOR_RIM_YD = 1.0f;
     constexpr float OFF_FLOOR_COST_YD = 24.0f;
 
+    /// Ground farther along a walk's path than this is met on a later leg.
+    constexpr float LOOK_YD = 20.0f;
+
+    /// Whether a way of \a yd is planned on the straight line between its ends (`WalkRound`). Over a longer one the navmesh path may lead
+    /// round a ledge or a wall: a leg toward the straight line and one along the path would undo each other.
+    constexpr bool PlansStraight(float yd)
+    {
+        return yd <= LOOK_YD;
+    }
+
     struct Step
     {
         float X = 0.0f;                 // the point to walk to now (the end itself when the way there is as good as any)

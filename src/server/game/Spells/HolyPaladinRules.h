@@ -66,6 +66,13 @@ namespace HolyPaladinRules
     /// 0 without the aura), twice as large on a critical strike.
     constexpr double GreaterJudgmentShield(double shield, double infusionPct, bool critical) { return shield * (infusionPct > 0.0 ? infusionPct / 100.0 : 1.0) * (critical ? 2.0 : 1.0); }
 
+    /// A Consecration cast by Righteous Judgment strikes this often as it appears, ahead of its periodic strikes. The client data does not
+    /// say it; logged keys show both strikes at every one.
+    constexpr unsigned CONSECRATION_START_STRIKES = 2;
+
+    /// How often a Consecration of \a durationMs cast by Righteous Judgment strikes an enemy that stays in it.
+    constexpr unsigned ConsecrationStrikes(unsigned durationMs, unsigned periodMs) { return CONSECRATION_START_STRIKES + (periodMs ? durationMs / periodMs : 0); }
+
     /// Consecration: milliseconds between two strikes at the paladin's casting speed (below 1 with haste).
     constexpr unsigned ConsecrationPeriodMs(unsigned baseMs, double castingSpeed) { return std::max(100u, unsigned(baseMs * castingSpeed)); }
 

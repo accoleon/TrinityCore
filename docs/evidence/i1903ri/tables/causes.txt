@@ -1,0 +1,49 @@
+million damage a key lost (seconds a key)
+
+log +24: party trash damage a key 2243 M in 958 s
+  Blood     rate <8 -31 (589) | rate 8+ -36 (369)
+  Holy      far draw 8 (76) | far other 3 (24) | idle 2 (26) | rate <8 -5 (482) | rate 8+ -17 (350)
+  Arms      far draw 19 (44) | idle 11 (31) | far other 3 (5) | rate <8 -13 (517) | rate 8+ -34 (361)
+  Elemental far draw 25 (59) | idle 21 (49) | far other 3 (5) | rate <8 -12 (491) | rate 8+ -27 (354)
+  Subtlety  far draw 46 (87) | rate 8+ 19 (353) | far other 11 (20) | idle 10 (23) | rate <8 -35 (475)
+  party     far draw 100 | idle 44 | far other 20 | rate <8 -95 | rate 8+ -96
+
+log +21: party trash damage a key 1658 M in 728 s
+  Blood     rate 8+ 39 (355) | rate <8 20 (368) | idle 0 (5)
+  Holy      rate 8+ 17 (336) | far draw 7 (77) | idle 2 (34) | rate <8 1 (281)
+  Arms      rate 8+ 43 (349) | idle 19 (55) | far draw 16 (34) | rate <8 7 (290)
+  Elemental rate 8+ 39 (345) | far draw 16 (32) | idle 15 (53) | rate <8 5 (298)
+  Subtlety  rate <8 22 (313) | far draw 19 (42) | idle 5 (24) | rate 8+ -9 (349)
+  party     rate 8+ 130 | far draw 58 | rate <8 56 | idle 41
+
+qr +20: party trash damage a key 1754 M in 995 s
+  Blood     idle 0 (0) | rate 8+ -7 (250) | rate <8 -28 (745)
+  Holy      far draw 8 (74) | idle 3 (29) | far other 1 (4) | dead 0 (0) | rate 8+ -8 (239) | rate <8 -16 (648)
+  Arms      far draw 38 (94) | rate 8+ 18 (233) | idle 13 (29) | far other 3 (6) | rate <8 -13 (633)
+  Elemental far draw 28 (79) | idle 6 (16) | far other 2 (4) | rate 8+ -2 (244) | rate <8 -27 (652)
+  Subtlety  far draw 66 (106) | idle 26 (60) | rate 8+ 20 (214) | far other 9 (10) | rate <8 -59 (605)
+  party     far draw 139 | idle 48 | rate 8+ 22 | far other 14 | dead 0 | rate <8 -143
+
+qr +24: party trash damage a key 2810 M in 1722 s
+  Blood     rate 8+ 5 (358) | dead 1 (3) | idle 0 (1) | rate <8 -68 (1360)
+  Holy      far draw 7 (73) | idle 3 (36) | dead 2 (18) | far other 1 (5) | rate 8+ -14 (338) | rate <8 -22 (1251)
+  Arms      far draw 33 (79) | dead 17 (38) | idle 6 (21) | far other 6 (11) | rate 8+ -22 (343) | rate <8 -73 (1229)
+  Elemental dead 35 (96) | far draw 24 (63) | far other 9 (61) | idle 6 (14) | rate 8+ -41 (329) | rate <8 -84 (1159)
+  Subtlety  rate 8+ 46 (308) | far draw 46 (93) | dead 21 (34) | idle 14 (44) | far other 11 (16) | rate <8 -82 (1228)
+  party     far draw 110 | dead 76 | idle 29 | far other 27 | rate 8+ -27 | rate <8 -329
+
+qz +20: party trash damage a key 1819 M in 1022 s
+  Blood     idle 0 (1) | rate 8+ -12 (298) | rate <8 -26 (722)
+  Holy      far draw 13 (116) | far other 2 (11) | idle 2 (21) | rate 8+ -6 (268) | rate <8 -15 (606)
+  Arms      far draw 35 (92) | rate 8+ 17 (272) | idle 9 (23) | far other 8 (12) | dead 1 (2) | rate <8 -10 (620)
+  Elemental far draw 24 (72) | far other 11 (14) | idle 6 (22) | dead 2 (2) | rate <8 -15 (632) | rate 8+ -31 (280)
+  Subtlety  far draw 63 (123) | rate 8+ 50 (239) | far other 30 (28) | idle 17 (45) | dead 7 (24) | rate <8 -52 (563)
+  party     far draw 135 | far other 50 | idle 34 | rate 8+ 18 | dead 11 | rate <8 -118
+
+qz +24: party trash damage a key 2708 M in 1648 s
+  Blood     rate 8+ 9 (377) | dead 1 (1) | idle 0 (0) | rate <8 -56 (1269)
+  Holy      far draw 7 (83) | dead 2 (33) | far other 2 (20) | idle 1 (16) | rate 8+ -5 (366) | rate <8 -19 (1129)
+  Arms      dead 64 (115) | far draw 33 (80) | far other 17 (50) | idle 6 (18) | rate 8+ -18 (332) | rate <8 -58 (1053)
+  Elemental dead 47 (104) | far draw 27 (78) | far other 12 (33) | idle 4 (13) | rate 8+ -21 (360) | rate <8 -68 (1060)
+  Subtlety  rate 8+ 79 (342) | far draw 62 (121) | dead 17 (51) | idle 14 (35) | far other 9 (22) | rate <8 -76 (1076)
+  party     dead 130 | far draw 129 | rate 8+ 44 | far other 39 | idle 25 | rate <8 -278

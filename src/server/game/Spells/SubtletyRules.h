@@ -38,6 +38,13 @@ namespace SubtletyRules
         return std::clamp(maxComboPoints - comboPoints, 0, std::max(stored, 0));
     }
 
+    /// How many combo points Shadow Techniques stores again after an attack took \a taken of them: one, however many it took, also in
+    /// Shadow Dance. The client data does not say it; logged keys show it on every take.
+    constexpr int32 StoredPointsAfterTake(int32 taken)
+    {
+        return taken > 0 ? 1 : 0;
+    }
+
     /// Black Powder for the combo points spent: Potent Powder adds a share of the mastery's finisher bonus from minPoints on.
     constexpr float BlackPowderFactor(int32 comboPoints, float masteryPct, float potentPowderPct, int32 minPoints)
     {

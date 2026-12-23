@@ -2249,6 +2249,7 @@ namespace RogueSubtlety
     static constexpr uint32 AncientArtsReady = 1269163;
     static constexpr uint32 UmbralEdge = 1281468;
     static constexpr uint32 ShadowTechniques = 196911;
+    static constexpr uint32 ShadowTechniquesTalent = 196912;
     static constexpr uint32 Shadowcraft = 426594;
     static constexpr uint32 FindWeaknessTalent = 91023;
     static constexpr uint32 FindWeakness = 1264521;
@@ -2288,6 +2289,7 @@ namespace RogueSubtlety
 
     static constexpr Milliseconds CloneDelay = 200ms;
     static constexpr Milliseconds FinisherCloneDelay = 400ms;
+    static constexpr Milliseconds RestoreDelay = 100ms;
     static constexpr float NimbleFlurryRange = 10.0f;
 
     // The strikes proc like the attack they belong to; what they may proc is their attribute's say (SPELL_ATTR3_NOT_A_PROC).
@@ -2382,17 +2384,24 @@ namespace RogueSubtlety
             int32(AuraPct(caster, PotentPowder, EFFECT_1)));
     }
 
-    // Shadow Techniques 196911: one stored combo point, two with Shadowcraft in Shadow Dance, and its energy.
-    static void StoreComboPoint(Unit* caster)
+    // Shadow Techniques 196911: stored combo points and its energy.
+    static void StoreComboPoints(Unit* caster, int32 points)
     {
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
-        if (InShadowDance(caster))
-            if (AuraEffect const* shadowcraft = caster->GetAuraEffect(Shadowcraft, EFFECT_1))
-                args.AddSpellMod(SPELLVALUE_AURA_STACK, 1 + shadowcraft->GetAmountAsInt());
+        if (points > 1)
+            args.AddSpellMod(SPELLVALUE_AURA_STACK, points);
         caster->CastSpell(caster, ShadowTechniques, args);
     }
 
-    // Moves stored combo points to the bar and returns how many.
+    // What a white hit or a Shadow Clone stores: one combo point, two with Shadowcraft in Shadow Dance.
+    static void StoreComboPoint(Unit* caster)
+    {
+        AuraEffect const* shadowcraft = InShadowDance(caster) ? caster->GetAuraEffect(Shadowcraft, EFFECT_1) : nullptr;
+        StoreComboPoints(caster, 1 + (shadowcraft ? shadowcraft->GetAmountAsInt() : 0));
+    }
+
+    // Moves stored combo points to the bar and returns how many. Shadow Techniques is cast again a moment later, which stores the
+    // next point and brings its energy.
     static int32 TakeStoredComboPoints(Unit* caster)
     {
         Aura* stored = caster->GetAura(ShadowTechniques);
@@ -2403,6 +2412,12 @@ namespace RogueSubtlety
             return 0;
         caster->EnergizeBySpell(caster, stored->GetSpellInfo(), taken, POWER_COMBO_POINTS);
         stored->ModStackAmount(-taken);
+        if (int32 const again = SubtletyRules::StoredPointsAfterTake(taken))
+            caster->m_Events.AddEventAtOffset([caster, again]
+            {
+                if (caster->IsAlive() && caster->HasAura(ShadowTechniquesTalent))
+                    StoreComboPoints(caster, again);
+            }, RestoreDelay);
         return taken;
     }
 

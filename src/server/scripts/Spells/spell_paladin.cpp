@@ -773,6 +773,9 @@ struct areatrigger_pal_consecration : AreaTriggerAI
             return;
 
         _ownTicks = true;
+        if (Unit* const paladin = at->GetCaster())
+            for (uint32 i = 0; i < HolyPaladinRules::CONSECRATION_START_STRIKES; ++i)
+                paladin->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE, TRIGGERED_FULL_MASK);
         ScheduleTick();
     }
 
@@ -2737,6 +2740,7 @@ class spell_pal_avenging_wrath_light_within : public AuraScript
 // carrying spell id 26573. "The limit on Consecration does not apply to this effect": the areas overlap, and each strikes
 // 81297 on its own hasted timer (`areatrigger_pal_consecration`). The Consecration creature 43499 (effect 2) is not summoned.
 // 1309127 "Consecration" carries only the unhandled SPELL_EFFECT_324 and is not used.
+// Hammer of Wrath 1241413, Judgment's override in the wings, does the same (logged keys: a Consecration on each cast).
 class spell_pal_righteous_judgment : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override

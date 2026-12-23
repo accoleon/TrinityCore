@@ -91,7 +91,7 @@ when knows(185313) and ready(185313) and victim and in_combat and not has_aura(1
 # Secret Technique strikes round the target: it, its Goremaw's Bite and its Shadow Dance wait while the target stands off the pack (at
 # most until the energy is full), and as long as the rogue is off the pack (`off_pack`).
 # At full combo points with five or more stored and no finisher readied, one more builder readies it before Secret Technique.
-when knows(1268939) and knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) >= 3 -> cast 197835 victim
+when knows(1268939) and knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) >= 3 and enemies_within(10) * 2 >= target_enemies_within(10) -> cast 197835 victim
 when knows(1268939) and knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and has_aura(185313) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) <= 2 -> cast 185438 victim
 when knows(1268939) and knows(1752) and ready(1752) and victim and in_combat and affordable(1752) and target_distance <= 8 and not has_aura(185313) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) <= 2 -> cast 1752 victim
 # Finishers. Slice and Dice 315496 lapses only before the first Eviscerate or Coup de Grace, whose Cut to the Chase extends it.
@@ -109,9 +109,10 @@ when knows(196819) and ready(196819) and victim and in_combat and affordable(196
 # a tank; while the rogue leaves or retreats `_shared/leaving_rogue.dsl` casts it.
 when knows(1856) and ready(1856) and knows(185438) and victim and boss_fight and is_in_instance and group_members >= 3 and not has_aura(185313) and not has_aura(1784) and not has_aura(11327) and (not knows(185313) or charges(185313) == 0) and power(3) >= 45 and max_power(4) - power(4) >= 3 and target_distance <= 5 and target_enemies_within(10) <= 1 and attackers == 0 -> cast 1856 self
 # Builders, outside Shadow Dance above 60 energy: Shadowstrike 185438 on one enemy (two without the class set), Shuriken Storm on more,
-# Sinister Strike 1752 (Backstab 53) on one.
+# Sinister Strike 1752 (Backstab 53) on one. Shuriken Storm strikes round the rogue: on the way to the pack it waits for half of the
+# creatures round the target, so that the rogue arrives with its energy.
 when knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and (has_aura(185313) or has_aura(1784) or has_aura(11327)) and (target_enemies_within(10) <= 1 or (target_enemies_within(10) == 2 and not has_aura(1296592)) or not knows(197835)) -> cast 185438 victim
-when knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and target_enemies_within(10) >= 2 and (power(3) > 60 or has_aura(185313)) -> cast 197835 victim
+when knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and target_enemies_within(10) >= 2 and enemies_within(10) * 2 >= target_enemies_within(10) and (power(3) > 60 or has_aura(185313)) -> cast 197835 victim
 when knows(1752) and ready(1752) and victim and in_combat and affordable(1752) and target_distance <= 8 and not has_aura(185313) and (power(3) > 60 or not knows(185313)) -> cast 1752 victim
-# step 16: 114014 Shuriken Toss - only out of melee
-when knows(114014) and ready(114014) and victim and in_combat and target_distance > 8 -> cast 114014 victim
+# Shuriken Toss 114014 only out of melee; on the way to a pack only with the energy full, which the area attacks there are worth more of.
+when knows(114014) and ready(114014) and victim and in_combat and target_distance > 8 and (target_enemies_within(10) <= 1 or power(3) >= max_power(3) - 10) -> cast 114014 victim

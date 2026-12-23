@@ -40,6 +40,13 @@ TEST_CASE("A generator takes the stored combo points the bar has room for", "[Su
     CHECK(StoredPointsTaken(3, 8, 7) == 0);
 }
 
+TEST_CASE("Taking stored combo points stores one again", "[SubtletyRules]")
+{
+    CHECK(StoredPointsAfterTake(0) == 0);
+    CHECK(StoredPointsAfterTake(1) == 1);
+    CHECK(StoredPointsAfterTake(7) == 1);
+}
+
 TEST_CASE("Potent Powder raises Black Powder from five combo points", "[SubtletyRules]")
 {
     CHECK_THAT(BlackPowderFactor(4, 80.0f, 20.0f, 5), WithinAbs(4.0, 0.001));
