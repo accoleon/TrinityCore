@@ -104,6 +104,10 @@ public:
         if (!player->IsAlive() || !PlaysScarletHalls(player))
             return false;
 
+        // The areatrigger spawned at the portal may have moved the player already
+        if (player->IsBeingTeleported())
+            return true;
+
         if (IsQuestTaken(player, Quests::ScarletPower))
             player->KilledMonsterCredit(Creatures::CreditEnterScarletHalls);
 

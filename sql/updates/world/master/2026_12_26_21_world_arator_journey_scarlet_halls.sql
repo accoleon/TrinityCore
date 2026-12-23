@@ -69,20 +69,32 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 924125500, 0, 0, 47, 86842, 10, 0, 'Arator - Gossip option if Scarlet Power is in progress or complete');
 
 -- Credits by place: the entrance of the Monastery and Faol before the portal. The radii are estimates.
-DELETE FROM `areatrigger` WHERE `SpawnId` IN (99880013, 99880014);
-DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99880013, 99880014) AND `IsCustom` = 1;
-DELETE FROM `areatrigger_template` WHERE `Id` IN (99880013, 99880014) AND `IsCustom` = 1;
+DELETE FROM `areatrigger` WHERE `SpawnId` IN (99880013, 99880014, 99880015);
+DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99880013, 99880014, 99880015) AND `IsCustom` = 1;
+DELETE FROM `areatrigger_template` WHERE `Id` IN (99880013, 99880014, 99880015) AND `IsCustom` = 1;
 INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `ActionSetId`, `ActionSetFlags`, `VerifiedBuild`) VALUES
 (99880013, 1, 0, 0, 0, 0),
-(99880014, 1, 0, 0, 0, 0);
+(99880014, 1, 0, 0, 0, 0),
+(99880015, 1, 0, 0, 0, 0);
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `AnimId`, `Shape`, `ShapeData0`, `ShapeData1`, `ScriptName`) VALUES
 (99880013, 1, 99880013, 1, 0, -1, 0, 14, 14, 'SmartAreaTriggerAI'),
 (99880014, 1, 99880014, 1, 0, -1, 0, 14, 14, 'SmartAreaTriggerAI');
+INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `AnimId`, `Shape`, `ShapeData0`, `ShapeData1`, `ShapeData2`, `ShapeData3`, `ShapeData4`, `ShapeData5`, `ScriptName`) VALUES
+(99880015, 1, 99880015, 1, 0, -1, 1, 3, 5.6, 7.5, 3, 5.6, 7.5, 'SmartAreaTriggerAI');
 INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `SpawnDifficulties`, `PosX`, `PosY`, `PosZ`, `Orientation`, `ScriptName`, `Comment`) VALUES
 (99880013, 99880013, 1, 0, '0', 2843.00, -693.00, 139.33, 0, 'SmartAreaTriggerAI', 'Scarlet Power - entrance of the Scarlet Monastery'),
-(99880014, 99880014, 1, 0, '0', 2874.76, -821.90, 160.33, 0, 'SmartAreaTriggerAI', 'Scarlet Power - Alonsus Faol inside the Monastery');
+(99880014, 99880014, 1, 0, '0', 2874.76, -821.90, 160.33, 0, 'SmartAreaTriggerAI', 'Scarlet Power - Alonsus Faol inside the Monastery'),
+(99880015, 99880015, 1, 0, '0', 2864.82, -823.42, 160.33, 0.43, 'SmartAreaTriggerAI', 'Scarlet Power - portal to the Scarlet Halls');
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = 99880015 AND `SourceId` = 12;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `NegativeCondition`, `Comment`) VALUES
+(22, 2, 99880015, 12, 0, 47, 86842, 10, 0, 'Portal leads to map 2857 if Scarlet Power is in progress or complete'),
+(22, 2, 99880015, 12, 1, 47, 86842, 64, 0, 'Portal leads to map 2857 if Scarlet Power is rewarded'),
+(22, 2, 99880015, 12, 1, 47, 86843, 64, 1, 'Portal leads to map 2857 if Light Miswielded is not rewarded'),
+(22, 2, 99880015, 12, 2, 47, 86842, 64, 0, 'Portal leads to map 2857 if Scarlet Power is rewarded'),
+(22, 2, 99880015, 12, 2, 47, 86844, 64, 1, 'Portal leads to map 2857 if Light Repurposed is not rewarded');
 
--- The portal: the script leads a player of these quests to map 2857 and everybody else to the dungeon.
+-- The portal: a player of these quests is credited and led to map 2857 by the areatrigger above, and the script of the client's
+-- trigger keeps that player out of the dungeon; everybody else goes to the dungeon.
 DELETE FROM `areatrigger_scripts` WHERE `entry` = 614;
 INSERT INTO `areatrigger_scripts` (`entry`, `ScriptName`) VALUES (614, 'at_scarlet_halls_entrance');
 
@@ -117,37 +129,39 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 
 -- Abilities are those Wowhead lists for each creature; the timers are estimates.
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (241255, 237801, 237802, 237782, 237772, 237783, 238033) AND `source_type` = 0;
-DELETE FROM `smart_scripts` WHERE `entryorguid` IN (99880013, 99880014) AND `source_type` = 12;
+DELETE FROM `smart_scripts` WHERE `entryorguid` IN (99880013, 99880014, 99880015) AND `source_type` = 12;
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (86842, 86843) AND `source_type` = 5;
-INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_param1`, `comment`) VALUES
-(241255, 0, 0, 1, 62, 0, 100, 0, 924125500, 0, 0, 0, 143, 984678, 0, 7, 0, 'Arator - On gossip option selected - Create conversation'),
-(241255, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 33, 253953, 0, 7, 0, 'Arator - Linked - Credit'),
-(241255, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 72, 0, 0, 7, 0, 'Arator - Linked - Close gossip'),
-(237801, 0, 0, 0, 4, 0, 40, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 'Scarlet Footman - On aggro - Say line'),
-(237801, 0, 1, 0, 6, 0, 40, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 'Scarlet Footman - On death - Say line'),
-(237802, 0, 0, 0, 4, 0, 40, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 'Scarlet Cleric - On aggro - Say line'),
-(237802, 0, 1, 0, 6, 0, 40, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 'Scarlet Cleric - On death - Say line'),
-(237782, 0, 0, 0, 4, 0, 40, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 'Scarlet Mage - On aggro - Say line'),
-(237782, 0, 1, 0, 6, 0, 40, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 'Scarlet Mage - On death - Say line'),
-(237801, 0, 2, 0, 0, 0, 100, 0, 4000, 7000, 12000, 16000, 11, 1258201, 0, 2, 0, 'Scarlet Footman - In combat - Cast Thunder Clap'),
-(237802, 0, 2, 0, 0, 0, 100, 0, 0, 1000, 4000, 5000, 11, 1240745, 0, 2, 0, 'Scarlet Cleric - In combat - Cast Holy Smite'),
-(237802, 0, 3, 0, 0, 0, 100, 0, 7000, 10000, 18000, 24000, 11, 1239762, 0, 2, 0, 'Scarlet Cleric - In combat - Cast Subjugation'),
-(237802, 0, 4, 0, 2, 0, 100, 0, 0, 50, 12000, 15000, 11, 38209, 0, 1, 0, 'Scarlet Cleric - Below half health - Cast Heal on self'),
-(237782, 0, 2, 0, 0, 0, 100, 0, 0, 1000, 4000, 5000, 11, 194545, 0, 2, 0, 'Scarlet Mage - In combat - Cast Fireball'),
-(237782, 0, 3, 0, 0, 0, 100, 0, 9000, 15000, 20000, 28000, 11, 446789, 0, 2, 0, 'Scarlet Mage - In combat - Cast Flamestrike'),
-(237772, 0, 0, 0, 0, 0, 100, 0, 4000, 7000, 12000, 16000, 11, 114184, 0, 2, 0, 'Scarlet Initiate - In combat - Cast Beatdown'),
-(237783, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 8000, 11000, 11, 1257723, 0, 2, 0, 'Instructor Meyer - In combat - Cast Brutal Swing'),
-(237783, 0, 1, 0, 0, 0, 100, 0, 7000, 10000, 14000, 18000, 11, 1257675, 0, 2, 0, 'Instructor Meyer - In combat - Cast Holy Nova'),
-(238033, 0, 0, 0, 0, 0, 100, 0, 4000, 6000, 16000, 20000, 11, 1258853, 0, 2, 0, 'Abbot Benthar - In combat - Cast Smite Torrent'),
-(238033, 0, 1, 0, 0, 0, 100, 0, 10000, 12000, 14000, 18000, 11, 1257675, 0, 2, 0, 'Abbot Benthar - In combat - Cast Holy Nova'),
-(237783, 0, 2, 0, 4, 0, 100, 0, 0, 0, 0, 0, 143, 982529, 0, 18, 40, 'Instructor Meyer - On aggro - Create conversation'),
-(237783, 0, 3, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982530, 0, 27, 0, 'Instructor Meyer - On death - Create conversation'),
-(238033, 0, 2, 0, 4, 0, 100, 0, 0, 0, 0, 0, 143, 982539, 0, 18, 40, 'Abbot Benthar - On aggro - Create conversation'),
-(238033, 0, 3, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982540, 0, 27, 0, 'Abbot Benthar - On death - Create conversation'),
-(99880013, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 33, 242627, 0, 7, 0, 'Scarlet Power, entrance of the Monastery - On unit enter - Credit'),
-(99880014, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 134, 1226959, 0, 7, 0, 'Scarlet Power, Alonsus Faol - On unit enter - Invoker casts the credit spell'),
-(86842, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979884, 0, 7, 0, 'Scarlet Power - On accepted - Create conversation'),
-(86843, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979906, 0, 7, 0, 'Light Miswielded - On accepted - Create conversation');
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(241255, 0, 0, 1, 62, 0, 100, 0, 924125500, 0, 0, 0, 143, 984678, 0, 7, 0, 0, 0, 0, 0, 'Arator - On gossip option selected - Create conversation'),
+(241255, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 33, 253953, 0, 7, 0, 0, 0, 0, 0, 'Arator - Linked - Credit'),
+(241255, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 72, 0, 0, 7, 0, 0, 0, 0, 0, 'Arator - Linked - Close gossip'),
+(237801, 0, 0, 0, 4, 0, 40, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Footman - On aggro - Say line'),
+(237801, 0, 1, 0, 6, 0, 40, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Footman - On death - Say line'),
+(237802, 0, 0, 0, 4, 0, 40, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Cleric - On aggro - Say line'),
+(237802, 0, 1, 0, 6, 0, 40, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Cleric - On death - Say line'),
+(237782, 0, 0, 0, 4, 0, 40, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Mage - On aggro - Say line'),
+(237782, 0, 1, 0, 6, 0, 40, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Mage - On death - Say line'),
+(237801, 0, 2, 0, 0, 0, 100, 0, 4000, 7000, 12000, 16000, 11, 1258201, 0, 2, 0, 0, 0, 0, 0, 'Scarlet Footman - In combat - Cast Thunder Clap'),
+(237802, 0, 2, 0, 0, 0, 100, 0, 0, 1000, 4000, 5000, 11, 1240745, 0, 2, 0, 0, 0, 0, 0, 'Scarlet Cleric - In combat - Cast Holy Smite'),
+(237802, 0, 3, 0, 0, 0, 100, 0, 7000, 10000, 18000, 24000, 11, 1239762, 0, 2, 0, 0, 0, 0, 0, 'Scarlet Cleric - In combat - Cast Subjugation'),
+(237802, 0, 4, 0, 2, 0, 100, 0, 0, 50, 12000, 15000, 11, 38209, 0, 1, 0, 0, 0, 0, 0, 'Scarlet Cleric - Below half health - Cast Heal on self'),
+(237782, 0, 2, 0, 0, 0, 100, 0, 0, 1000, 4000, 5000, 11, 194545, 0, 2, 0, 0, 0, 0, 0, 'Scarlet Mage - In combat - Cast Fireball'),
+(237782, 0, 3, 0, 0, 0, 100, 0, 9000, 15000, 20000, 28000, 11, 446789, 0, 2, 0, 0, 0, 0, 0, 'Scarlet Mage - In combat - Cast Flamestrike'),
+(237772, 0, 0, 0, 0, 0, 100, 0, 4000, 7000, 12000, 16000, 11, 114184, 0, 2, 0, 0, 0, 0, 0, 'Scarlet Initiate - In combat - Cast Beatdown'),
+(237783, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 8000, 11000, 11, 1257723, 0, 2, 0, 0, 0, 0, 0, 'Instructor Meyer - In combat - Cast Brutal Swing'),
+(237783, 0, 1, 0, 0, 0, 100, 0, 7000, 10000, 14000, 18000, 11, 1257675, 0, 2, 0, 0, 0, 0, 0, 'Instructor Meyer - In combat - Cast Holy Nova'),
+(238033, 0, 0, 0, 0, 0, 100, 0, 4000, 6000, 16000, 20000, 11, 1258853, 0, 2, 0, 0, 0, 0, 0, 'Abbot Benthar - In combat - Cast Smite Torrent'),
+(238033, 0, 1, 0, 0, 0, 100, 0, 10000, 12000, 14000, 18000, 11, 1257675, 0, 2, 0, 0, 0, 0, 0, 'Abbot Benthar - In combat - Cast Holy Nova'),
+(237783, 0, 2, 0, 4, 0, 100, 0, 0, 0, 0, 0, 143, 982529, 0, 18, 40, 0, 0, 0, 0, 'Instructor Meyer - On aggro - Create conversation'),
+(237783, 0, 3, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982530, 0, 27, 0, 0, 0, 0, 0, 'Instructor Meyer - On death - Create conversation'),
+(238033, 0, 2, 0, 4, 0, 100, 0, 0, 0, 0, 0, 143, 982539, 0, 18, 40, 0, 0, 0, 0, 'Abbot Benthar - On aggro - Create conversation'),
+(238033, 0, 3, 0, 6, 0, 100, 0, 0, 0, 0, 0, 143, 982540, 0, 27, 0, 0, 0, 0, 0, 'Abbot Benthar - On death - Create conversation'),
+(99880013, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 33, 242627, 0, 7, 0, 0, 0, 0, 0, 'Scarlet Power, entrance of the Monastery - On unit enter - Credit'),
+(99880014, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 134, 1226959, 0, 7, 0, 0, 0, 0, 0, 'Scarlet Power, Alonsus Faol - On unit enter - Invoker casts the credit spell'),
+(99880015, 12, 0, 0, 46, 0, 100, 0, 0, 0, 0, 0, 33, 248044, 0, 7, 0, 0, 0, 0, 0, 'Scarlet Power, portal - On unit enter - Credit'),
+(99880015, 12, 1, 0, 46, 0, 100, 0, 0, 0, 0, 0, 62, 2857, 0, 7, 0, 1067.8, 509.6, 2.95, 5, 'Scarlet Power, portal - On unit enter - Teleport to the Scarlet Halls'),
+(86842, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979884, 0, 7, 0, 0, 0, 0, 0, 'Scarlet Power - On accepted - Create conversation'),
+(86843, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 979906, 0, 7, 0, 0, 0, 0, 0, 'Light Miswielded - On accepted - Create conversation');
 
 -- The dialogue. A line without a broadcast text is a pause.
 DELETE FROM `conversation_template` WHERE `Id` IN (979884, 979888, 984678, 979906, 982529, 982530, 982152, 982532, 982531, 982151, 982539, 982540, 991425);
