@@ -444,6 +444,7 @@ uint8 MoveOwnerRank(MoveOwner owner)
         case MoveOwner::Cover:     return 9;
         case MoveOwner::Hazard:    return 8;
         case MoveOwner::Way:       return 7;
+        case MoveOwner::Ride:      return 6;
         case MoveOwner::TankSwap:  return 6;
         case MoveOwner::Boon:      return 6;
         case MoveOwner::Kick:      return 5;
@@ -471,6 +472,7 @@ char const* MoveOwnerName(MoveOwner owner)
         case MoveOwner::TankSwap:  return "tank_swap";
         case MoveOwner::Boon:      return "boon";
         case MoveOwner::Way:       return "way";
+        case MoveOwner::Ride:      return "ride";
         case MoveOwner::Kick:      return "kick";
         case MoveOwner::Stand:     return "stand";
         case MoveOwner::Assist:    return "assist";
@@ -510,9 +512,9 @@ bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold)
     // The run's own moves stand down through BotDungeonMgr's movementOverridden (hazard, walk-out); a move the run
     // issues outside it (the tank's hold-spot stop) still replaces the mechanic's move, as only the liquid and breath
     // step-outs, which end the tick before the run, refuse it.
-    // The way round a creature nobody has pulled refuses them too: they are the walk it leads round.
+    // The way round a creature nobody has pulled refuses them too: they are the walk it leads round. So does a mount's summon, which a step breaks.
     if (asker == MoveOwner::Run)
-        return owner == MoveOwner::Liquid || owner == MoveOwner::Breath || owner == MoveOwner::Way;
+        return owner == MoveOwner::Liquid || owner == MoveOwner::Breath || owner == MoveOwner::Way || owner == MoveOwner::Ride;
     return true;
 }
 

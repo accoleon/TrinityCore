@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotPaceRules.h"
+#include <cmath>
 
 using namespace BotPaceRules;
 
@@ -118,4 +119,103 @@ TEST_CASE("BotPaceRules: a tank's long walk out to a pull spends a speed ability
     walk.SpedUp = false;
     advance.Jump = true;
     REQUIRE(Decide(advance, Clock(), walk) == Use::Kept);
+}
+
+TEST_CASE("BotPaceRules: a ride has to beat the walk with its summon counted", "[bots][pace][ride]")
+{
+    // 7 yd/s on foot, 14 on the mount: 21 yd pay for the summon.
+    REQUIRE(std::fabs(RideSavesSec(21.0f, 7.0f, 14.0f)) < 0.01f);
+    REQUIRE(std::fabs(RideSavesSec(140.0f, 7.0f, 14.0f) - 8.5f) < 0.01f);
+    REQUIRE(RideSavesSec(0.0f, 7.0f, 14.0f) == 0.0f);
+    RideWay way;
+    way.Mountable = true;
+    way.LeftYd = 48.0f;
+    REQUIRE(DecideRide(way) == Ride::Short);
+    way.LeftYd = 50.0f;
+    REQUIRE(DecideRide(way) == Ride::Yes);
+    // A member whose own speed ability is ready spends that on a short walk and rides a long one.
+    way.AbilitySec = SPEED_ABILITY_SEC;
+    REQUIRE(DecideRide(way) == Ride::Short);
+    way.LeftYd = 92.0f;
+    REQUIRE(DecideRide(way) == Ride::Yes);
+    // A member that runs faster on foot gains less.
+    way.AbilitySec = 0.0f;
+    way.LeftYd = 50.0f;
+    way.RunYdS = 9.8f;
+    REQUIRE(DecideRide(way) == Ride::Short);
+}
+
+TEST_CASE("BotPaceRules: who may not ride", "[bots][pace][ride]")
+{
+    RideWay way;
+    way.LeftYd = 200.0f;
+    REQUIRE(DecideRide(way) == Ride::NoMount);
+    way.Mountable = true;
+    way.Fights = true;
+    REQUIRE(DecideRide(way) == Ride::Fights);
+    way.Fights = false;
+    way.Wakes = true;
+    REQUIRE(DecideRide(way) == Ride::Wakes);
+}
+
+TEST_CASE("BotPaceRules: the tank rides with its whole party or walks", "[bots][pace][ride]")
+{
+    RideWay way;
+    way.Mountable = true;
+    way.LeftYd = 120.0f;
+    way.Together = true;
+    REQUIRE(DecideRide(way) == Ride::PartyLags);
+    way.PartyRides = true;
+    REQUIRE(DecideRide(way) == Ride::Yes);
+    way.FarthestYd = 31.0f;
+    REQUIRE(DecideRide(way) == Ride::PartyLags);
+    // The member far behind rides alone.
+    way.Together = false;
+    way.PartyRides = false;
+    REQUIRE(DecideRide(way) == Ride::Yes);
+}
+
+TEST_CASE("BotPaceRules: where a rider goes on foot", "[bots][pace][ride]")
+{
+    Rider rider;
+    rider.LeftYd = 60.0f;
+    REQUIRE(EndOf(rider) == RideEnd::Rides);
+    // A healer's spells reach the fight from there.
+    rider.FightYd = 41.0f;
+    REQUIRE(EndOf(rider) == RideEnd::Rides);
+    rider.FightYd = 40.0f;
+    REQUIRE(EndOf(rider) == RideEnd::FightNear);
+    rider.FightYd = -1.0f;
+    rider.PackNear = true;
+    REQUIRE(EndOf(rider) == RideEnd::PackNear);
+    rider.PackNear = false;
+    rider.LeftYd = 0.0f;
+    REQUIRE(EndOf(rider) == RideEnd::Arrived);
+    rider.Struck = true;
+    REQUIRE(EndOf(rider) == RideEnd::Struck);
+}
+
+TEST_CASE("BotPaceRules: a rider that stands goes on foot, one held on its run back does not", "[bots][pace][ride]")
+{
+    Rider rider;
+    rider.LeftYd = 60.0f;
+    rider.StandsMs = FOOT_STAND_MS - 1;
+    REQUIRE(EndOf(rider) == RideEnd::Rides);
+    rider.StandsMs = FOOT_STAND_MS;
+    REQUIRE(EndOf(rider) == RideEnd::Stands);
+    rider.Route = true;
+    REQUIRE(EndOf(rider) == RideEnd::Rides);
+    rider.Rests = true;
+    REQUIRE(EndOf(rider) == RideEnd::Rests);
+}
+
+TEST_CASE("BotPaceRules: the way back of a member that released", "[bots][pace][ride]")
+{
+    // 350 yd: 50 s on foot; ridden up to 40 yd before the fight 29.4 s.
+    REQUIRE(std::fabs(WayBackSec(350.0f, 0.0f, 7.0f, 14.0f) - 50.0f) < 0.01f);
+    REQUIRE(std::fabs(WayBackSec(350.0f, 350.0f, 7.0f, 14.0f) - 29.36f) < 0.05f);
+    // Half of it indoors.
+    REQUIRE(std::fabs(WayBackSec(350.0f, 180.0f, 7.0f, 14.0f) - 41.5f) < 0.05f);
+    // A short stretch is walked.
+    REQUIRE(std::fabs(WayBackSec(100.0f, 80.0f, 7.0f, 14.0f) - 100.0f / 7.0f) < 0.01f);
 }

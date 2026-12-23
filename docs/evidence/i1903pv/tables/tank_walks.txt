@@ -1,0 +1,72 @@
+key span walk_yd walk_s farthest_yd saved_s clock-bound
+aa 96+17 110 yd 17 s far 64 save 4.2 
+aa 176+30 67 yd 10 s far 17 save 1.1 CLOCK
+aa 533+25 168 yd 25 s far 13 save 8.3 
+aa 634+10 68 yd 9 s far 135 save 1.2 
+aa 770+93 114 yd 17 s far 219 save 4.5 CLOCK
+aa 1118+26 71 yd 9 s far 39 save 1.4 CLOCK
+aa 1407+30 161 yd 24 s far 12 save 7.8 
+aa 1527+19 115 yd 18 s far 7 save 4.6 
+aa 1684+13 56 yd 9 s far 17 save 0.3 
+ab 91+59 138 yd 22 s far 20 save 6.2 CLOCK
+ab 214+38 127 yd 19 s far 27 save 5.4 CLOCK
+ab 308+10 62 yd 10 s far 127 save 0.8 
+ab 596+31 187 yd 28 s far 38 save 9.7 
+ab 709+20 132 yd 20 s far 11 save 5.8 
+ab 826+12 60 yd 9 s far 40 save 0.7 
+ab 1053+18 64 yd 8 s far 5 save 1.0 CLOCK
+ab 1156+12 69 yd 7 s far 12 save 1.3 CLOCK
+ab 1358+40 188 yd 28 s far 31 save 9.8 
+ab 1484+23 146 yd 21 s far 22 save 6.8 
+ab 1651+22 114 yd 15 s far 6 save 4.5 
+ac 84+13 82 yd 12 s far 41 save 2.2 
+ac 234+23 104 yd 15 s far 5 save 3.8 CLOCK
+ac 536+26 169 yd 25 s far 20 save 8.5 
+ac 656+20 102 yd 15 s far 37 save 3.6 
+ac 786+39 112 yd 17 s far 7 save 4.4 CLOCK
+ac 952+69 166 yd 25 s far 62 save 8.2 CLOCK
+ac 1117+61 166 yd 20 s far 5 save 8.2 CLOCK
+ad 85+15 95 yd 14 s far 53 save 3.2 
+ad 179+26 115 yd 17 s far 63 save 4.6 
+ad 535+24 139 yd 20 s far 10 save 6.3 
+ad 634+23 143 yd 21 s far 21 save 6.5 
+ad 770+39 114 yd 17 s far 9 save 4.5 CLOCK
+ad 1013+43 98 yd 15 s far 13 save 3.4 CLOCK
+ad 1186+15 76 yd 9 s far 6 save 1.8 CLOCK
+ad 1223+10 66 yd 10 s far 13 save 1.1 
+ad 1500+38 203 yd 30 s far 34 save 10.8 
+ad 1625+17 100 yd 15 s far 6 save 3.5 
+ad 1807+34 65 yd 12 s far 16 save 1.0 
+ba 128+30 180 yd 27 s far 31 save 9.2 
+ba 270+29 123 yd 18 s far 63 save 5.2 
+ba 373+39 163 yd 26 s far 9 save 8.0 CLOCK
+ba 759+38 176 yd 26 s far 12 save 8.9 
+ba 918+25 136 yd 20 s far 28 save 6.1 
+ba 1089+9 76 yd 9 s far 8 save 1.8 
+bb 134+54 196 yd 30 s far 29 save 10.4 
+bb 308+32 111 yd 14 s far 16 save 4.3 CLOCK
+bb 409+18 110 yd 17 s far 26 save 4.2 
+bc 130+18 85 yd 14 s far 43 save 2.4 
+bc 235+35 180 yd 28 s far 19 save 9.2 
+bc 340+20 113 yd 17 s far 11 save 4.5 
+bc 492+49 179 yd 24 s far 26 save 9.2 
+bc 806+37 224 yd 33 s far 10 save 12.3 
+bc 970+27 161 yd 24 s far 28 save 7.9 
+bc 1064+73 352 yd 53 s far 332 save 21.5 CLOCK
+bc 1879+11 61 yd 9 s far 24 save 0.7 
+bd 151+30 148 yd 23 s far 65 save 6.9 
+bd 303+50 203 yd 24 s far 32 save 10.8 CLOCK
+bd 427+23 131 yd 20 s far 30 save 5.7 
+bd 536+24 98 yd 14 s far 6 save 3.4 
+bd 848+27 137 yd 20 s far 39 save 6.1 CLOCK
+bd 1012+25 60 yd 9 s far 23 save 0.6 CLOCK
+bd 1080+26 68 yd 11 s far 28 save 1.2 
+bd 1351+68 359 yd 54 s far 344 save 22.0 CLOCK
+aa walks saved >=2 s: 5 | sum all 29 | without clock-bound stands 25 | and party within 40 yd 21 | all, party within 40 21
+ab walks saved >=2 s: 7 | sum all 48 | without clock-bound stands 37 | and party within 40 yd 37 | all, party within 40 48
+ac walks saved >=2 s: 7 | sum all 39 | without clock-bound stands 14 | and party within 40 yd 12 | all, party within 40 28
+ad walks saved >=2 s: 8 | sum all 43 | without clock-bound stands 35 | and party within 40 yd 27 | all, party within 40 35
+ba walks saved >=2 s: 5 | sum all 37 | without clock-bound stands 29 | and party within 40 yd 24 | all, party within 40 32
+bb walks saved >=2 s: 3 | sum all 19 | without clock-bound stands 15 | and party within 40 yd 15 | all, party within 40 19
+bc walks saved >=2 s: 7 | sum all 67 | without clock-bound stands 45 | and party within 40 yd 43 | all, party within 40 43
+bd walks saved >=2 s: 6 | sum all 55 | without clock-bound stands 16 | and party within 40 yd 9 | all, party within 40 26

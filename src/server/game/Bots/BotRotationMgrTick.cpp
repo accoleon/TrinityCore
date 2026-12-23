@@ -21,6 +21,7 @@
 #include "BotBoonOrders.h"
 #include "BotGateOrders.h"
 #include "BotConfig.h"
+#include "BotPaceOrders.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -597,6 +598,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             diag(1, "casting/channeling");
             return;
         }
+    }
+    // A cast out of combat (a buff, Stealth, Ghost Wolf) would end the ride: it waits until the pace lane sets the rider on foot.
+    if (BotPaceOrders::Rides(bot))
+    {
+        diag(16, "rides");
+        return;
     }
 
     BotPerf::Scope resolveScope(BotPerf::Id::RotationResolve);

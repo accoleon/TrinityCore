@@ -22,24 +22,35 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
+#include "BotMgr.h"
 #include "BotPaceRules.h"
 #include "BotPullerOrders.h"
+#include "BotQuestMgr.h"
+#include "BotRecoveryRules.h"
 #include "BotShelterOrders.h"
+#include "BotTravelMgr.h"
 #include "BotWayRules.h"
 #include "Creature.h"
+#include "DB2Stores.h"
 #include "BotGateOrders.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
+#include "GroupMgr.h"
 #include "Log.h"
 #include "Map.h"
+#include "MapDefines.h"
+#include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "SpellAuraDefines.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include <algorithm>
+#include <cmath>
 #include <map>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -75,6 +86,17 @@ namespace
         return clock;
     }
 
+    /// The creatures within \a yd of \a bot that wait and notice who comes near.
+    std::vector<BotDungeonRoute::Threat> ThreatsNear(Player* bot, float yd, float marginYd)
+    {
+        std::vector<BotDungeonRoute::Threat> threats;
+        for (auto const& [spawnId, creature] : bot->GetMap()->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
+                && bot->GetExactDist2d(creature) < yd && IsFightableHostile(bot, creature))
+                threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + marginYd, 1 });
+        return threats;
+    }
+
     /// Whether a jump toward the point comes within the aggro radius of a creature that waits.
     bool JumpWakes(Player* bot, float x, float y)
     {
@@ -82,12 +104,406 @@ namespace
         float const part = yd > JUMP_TEST_YD ? JUMP_TEST_YD / yd : 1.0f;
         float const toX = bot->GetPositionX() + (x - bot->GetPositionX()) * part;
         float const toY = bot->GetPositionY() + (y - bot->GetPositionY()) * part;
-        std::vector<BotDungeonRoute::Threat> threats;
-        for (auto const& [spawnId, creature] : bot->GetMap()->GetCreatureBySpawnIdStore())
-            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
-                && bot->GetExactDist2d(creature) < JUMP_TEST_YD * 2.0f && IsFightableHostile(bot, creature))
-                threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + BotWayRules::MARGIN_YD, 1 });
-        return BotDungeonRoute::ApproachCost(bot->GetPositionX(), bot->GetPositionY(), toX, toY, threats) != 0;
+        return BotDungeonRoute::ApproachCost(bot->GetPositionX(), bot->GetPositionY(), toX, toY,
+            ThreatsNear(bot, JUMP_TEST_YD * 2.0f, BotWayRules::MARGIN_YD)) != 0;
+    }
+
+    /// Calls \a use for each movement ability of \a member that `BotPaceRules::Decide` spends on \a walk, until one returns true.
+    template <typename Use>
+    bool EachAbility(Player* member, BotPaceRules::Walk const& walk, InstanceMap* map, Use&& use)
+    {
+        auto const& table = std::as_const(Rows);
+        auto const own = table.find(uint32(member->GetPrimarySpecialization()));
+        for (uint32 const spec : { uint32(member->GetPrimarySpecialization()), 0u })
+        {
+            auto const it = table.find(spec);
+            if (it == table.end())
+                continue;
+            for (Row const& row : it->second)
+            {
+                // A spec's own row replaces the one of every spec.
+                if (!member->HasSpell(row.Spell) || (!spec && own != table.end() && std::any_of(own->second.begin(), own->second.end(),
+                        [&](Row const& mine) { return mine.Spell == row.Spell; })))
+                    continue;
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, map->GetDifficultyID());
+                if (info && member->GetSpellHistory()->IsReady(info)
+                    && BotPaceRules::Decide(row.Ability, ClockOf(member, info), walk) == BotPaceRules::Use::Yes && use(row))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /// A ride that ended or was refused is not planned again before this.
+    constexpr uint32 RIDE_RETRY_MS = 5000;
+    /// The summon's own end: the cast with the server's delays.
+    constexpr uint32 SUMMON_BOUND_MS = 3000;
+    /// A rider goes on foot this far outside a waiting creature's aggro radius.
+    constexpr float RIDE_THREAT_YD = 8.0f;
+    /// A run-back's last steps to its point are walked.
+    constexpr float RUN_BACK_FOOT_YD = 5.0f;
+
+    float RideSpeed() { return baseMoveSpeed[MOVE_RUN] * 2.0f; }
+
+    /// Whether a ground mount can be summoned at the point.
+    bool MountableAt(Map* map, PhaseShift const& phases, float x, float y, float z)
+    {
+        PositionFullTerrainStatus status;
+        map->GetFullTerrainStatusForPosition(phases, x, y, z, status);
+        AreaTableEntry const* const area = sAreaTableStore.LookupEntry(status.areaId);
+        return status.outdoors && area && area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts);
+    }
+
+    /// For each point of the run's cleared route whether a mount can be ridden there.
+    std::vector<bool> const& RouteRides(Run& run, Player const* member)
+    {
+        std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
+        std::vector<bool>& rides = run.Ride.Route;
+        if (rides.size() > route.size())
+            rides.clear();
+        for (std::size_t i = rides.size(); i < route.size(); ++i)
+            rides.push_back(MountableAt(member->GetMap(), member->GetPhaseShift(), route[i][0], route[i][1], route[i][2]));
+        return rides;
+    }
+
+    bool Mounted(Player const* player) { return player->IsMounted() || player->HasAuraType(SPELL_AURA_MOUNTED); }
+
+    /// Whether \a member can summon its mount where it stands. A real player mounts by itself.
+    bool CanMount(Player* member)
+    {
+        AreaTableEntry const* const area = sAreaTableStore.LookupEntry(member->GetAreaId());
+        return !member->IsInCombat() && !Mounted(member) && !member->GetVehicle() && !member->GetTransport() && !member->HasUnitState(UNIT_STATE_CASTING)
+            && member->IsStandState() && member->IsOutdoors() && area && area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts)
+            && sBotMgr->IsBotLoggedIn(member->GetGUID()) && !sBotQuestMgr->IsResting(member);
+    }
+
+    /// The way a member has before it, up to the place where it goes on foot.
+    struct WayLeft
+    {
+        char const* Case = "";
+        float LeftYd = 0.0f;
+        bool Route = false;
+        std::vector<G3D::Vector3> Points;               // the way as far as it is known, from the member on
+    };
+
+    void AddSpline(Player const* player, WayLeft& way)
+    {
+        Movement::MoveSpline const& spline = *player->movespline;
+        if (spline.Finalized() || !spline.Initialized())
+            return;
+        G3D::Vector3 const next = spline.CurrentDestination();
+        bool ahead = false;
+        for (G3D::Vector3 const& point : spline.GetPathPoints())
+            if ((ahead = ahead || (point - next).squaredLength() < 0.01f))
+                way.Points.push_back(point);
+    }
+
+    /// Whether the first \a way.LeftYd of the way come within the reach of a creature that waits.
+    bool WayWakes(Player* member, WayLeft const& way)
+    {
+        std::vector<BotDungeonRoute::Threat> const threats = ThreatsNear(member, way.LeftYd + 60.0f, BotWayRules::MARGIN_YD);
+        float x = member->GetPositionX(), y = member->GetPositionY(), left = way.LeftYd;
+        for (G3D::Vector3 const& to : way.Points)
+        {
+            float const toX = to.x, toY = to.y;
+            float const yd = std::hypot(toX - x, toY - y);
+            if (yd < 0.1f)
+                continue;
+            float const part = std::min(1.0f, left / yd);
+            float const endX = x + (toX - x) * part, endY = y + (toY - y) * part;
+            if (BotDungeonRoute::ApproachCost(x, y, endX, endY, threats))
+                return true;
+            if ((left -= yd) <= 0.0f)
+                break;
+            x = toX;
+            y = toY;
+        }
+        return false;
+    }
+
+    /// The yards of the way before the first of its points where no mount can be ridden (a roof, an area without mounts).
+    float RideableYd(Player const* member, WayLeft const& way)
+    {
+        float x = member->GetPositionX(), y = member->GetPositionY(), yards = 0.0f;
+        for (G3D::Vector3 const& to : way.Points)
+        {
+            if (!MountableAt(member->GetMap(), member->GetPhaseShift(), to.x, to.y, to.z))
+                return yards;
+            yards += std::hypot(to.x - x, to.y - y);
+            x = to.x;
+            y = to.y;
+        }
+        return way.LeftYd;
+    }
+
+    /// The open recovery order that runs \a member back, or null.
+    BotOrder::Order const* RunBackOf(BotInstanceController& controller, Player const* member)
+    {
+        for (BotOrder::Order const& order : std::as_const(controller.OrderBoard()).Of(BotOrder::OrderKind::Recovery))
+            if (order.Bot == member->GetGUID() && BotOrder::IsOpen(order.State)
+                && (order.Recovery.Step == BotOrder::RecoveryStep::RunBack || order.Recovery.Step == BotOrder::RecoveryStep::Join))
+                return &order;
+        return nullptr;
+    }
+
+    /// The tank's walk out to the creature its pull begins with, while nothing is drawn: the yards to it, else 0.
+    float WalkOutYd(Player* tank, Run const& run)
+    {
+        if (run.Pull.WalkRegroup || run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size()
+            || std::any_of(run.Pull.WalkLegs.begin(), run.Pull.WalkLegs.end(), [](auto const& leg) { return leg.Drawn; }))
+            return 0.0f;
+        Creature const* const first = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target);
+        // Its spline ends at the next waypoint, the creature stands beyond it.
+        return first ? std::max(SplineLeftYd(tank), tank->GetExactDist2d(first)) : 0.0f;
+    }
+
+    bool Gathers(Run const& run) { return run.Chain.ChainGathering || run.Pull.Walk != Run::PullState::WalkPlanState::None; }
+
+    std::optional<WayLeft> WayOf(BotInstanceController& controller, Run& run, Player* tank, Player* member, bool rides)
+    {
+        WayLeft way;
+        if (BotCrossOrders::IsCrossing(member))
+            return std::nullopt;
+        if (BotOrder::Order const* const order = RunBackOf(controller, member))
+        {
+            BotOrder::RecoveryFields const& f = order->Recovery;
+            std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
+            if (route.size() < 2 || f.RouteAt >= route.size() || f.RouteGoal >= route.size() || (f.WipeHeldMs && !rides))
+                return std::nullopt;
+            way.Case = f.Step == BotOrder::RecoveryStep::Join ? "join" : "run_back";
+            way.Route = true;
+            // Up to the next hop, which a nav link takes on foot, or the next roof.
+            std::vector<bool> const& outside = RouteRides(run, member);
+            std::size_t at = f.RouteAt;
+            way.LeftYd = member->GetExactDist2d(route[at][0], route[at][1]) - RUN_BACK_FOOT_YD;
+            way.Points.emplace_back(route[at][0], route[at][1], route[at][2]);
+            while (at != f.RouteGoal)
+            {
+                std::size_t const next = BotRecoveryRules::RouteStep(at, f.RouteGoal);
+                if (BotRecoveryRules::RouteHop(route, at, next) || !outside[next])
+                    break;
+                way.LeftYd += BotRecoveryRules::Dist(route[at], route[next][0], route[next][1], route[next][2]);
+                way.Points.emplace_back(route[next][0], route[next][1], route[next][2]);
+                at = next;
+            }
+            return way;
+        }
+        if (!tank || !tank->IsAlive() || !run.Guided || run.Wipe || run.Ending || run.Entry || run.Recovery.Active || BotShelterOrders::PartySeeks(tank))
+            return std::nullopt;
+        if (member == tank)
+        {
+            bool const picked = Gathers(run);
+            float const outYd = picked ? WalkOutYd(tank, run) : 0.0f;
+            if (!run.Pull.Leftover.empty() || (picked && outYd <= 0.0f))
+                return std::nullopt;
+            way.Case = picked ? "pull" : "guide";
+            // A guide walk ends where the tank picks a pull or stands: between two legs it has no spline.
+            way.LeftYd = picked ? outYd - BotPaceRules::FOOT_PULL_YD : rides ? std::max(1.0f, SplineLeftYd(tank)) : SplineLeftYd(tank);
+            AddSpline(tank, way);
+            return way;
+        }
+        // During a gather the others keep behind the tank on purpose.
+        if (BotGateOrders::OnErrand(controller, run, member) || (Gathers(run) && !rides))
+            return std::nullopt;
+        way.Case = "catch_up";
+        bool const together = BotPaceOrders::Rides(tank);
+        way.LeftYd = member->GetExactDist2d(tank) - (tank->isMoving() || tank->IsInCombat() ? BotPaceRules::FOOT_TANK_YD : BotPaceRules::FOOT_PARTY_YD);
+        if (rides && together)
+            way.LeftYd = std::max(1.0f, way.LeftYd);
+        way.Points.emplace_back(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
+        return way;
+    }
+
+    void CloseRide(Run& run, Player* member, Run::RideState::Rider& rider, char const* result, uint32 now)
+    {
+        if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
+            ai->ReleaseMove(MoveOwner::Ride);
+        BotEvent row("Group", "pace", "ride");
+        row.Bot(member).By("framework");
+        GroupJoinKey(row, run.Group, run.InstanceId);
+        row.Str("case", rider.Case).Str("result", result).Bool("mounted", rider.Mounted).Real("plan_yd", rider.PlanYd).Real("saves_s", rider.SavesSec)
+            .Real("rode_yd", rider.RodeYd).Real("seconds", getMSTimeDiff(rider.SinceMs, now) / 1000.0).Emit();
+        rider = {};
+        rider.EndMs = now ? now : 1;
+    }
+
+    void StartRide(Run& run, Player* member, char const* what, float yd, uint32 now)
+    {
+        Run::RideState::Rider& rider = run.Ride.Riders[member->GetGUID()];
+        rider = {};
+        rider.Case = what;
+        rider.SinceMs = now;
+        rider.PlanYd = yd;
+        rider.SavesSec = BotPaceRules::RideSavesSec(yd, BotPaceOrders::FootSpeed(member), RideSpeed());
+        rider.X = member->GetPositionX();
+        rider.Y = member->GetPositionY();
+        BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI());
+        if (!ai || !ai->ClaimMove(MoveOwner::Ride, "BotPaceOrders", now + SUMMON_BOUND_MS))
+        {
+            rider.EndMs = now ? now : 1;
+            return;
+        }
+        member->GetMotionMaster()->MoveIdle();
+        member->StopMoving();
+        // The client leaves a form that carries no rider before it summons the mount.
+        if (member->IsInDisallowedMountForm())
+            member->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+        std::string summary;
+        if (!sBotTravelMgr->TryStartMount(member, yd, summary))
+        {
+            CloseRide(run, member, rider, summary.empty() ? "refused" : summary.c_str(), now);
+            return;
+        }
+        rider.Open = true;
+        if (member->GetGUID() == run.Tank)
+            run.Walk.GuideMoveTarget = nullptr;
+    }
+
+    /// The riders of the run and the members whose way is worth a mount.
+    void PlanRides(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)
+    {
+        Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+        std::vector<Player*> members;
+        for (auto it = run.Ride.Riders.begin(); it != run.Ride.Riders.end();)
+        {
+            Player* const rider = ObjectAccessor::GetPlayer(map, it->first);
+            it = rider && rider->IsAlive() ? std::next(it) : run.Ride.Riders.erase(it);
+        }
+        Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
+        if (!group)
+            return;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map && member->IsAlive()
+                && !member->IsBeingTeleported())
+                members.push_back(member);
+        auto const fightYd = [&](Player const* member)
+        {
+            float nearest = -1.0f;
+            for (Player const* const other : members)
+                if (other != member && other->IsInCombat())
+                    if (float const yd = member->GetExactDist2d(other); nearest < 0.0f || yd < nearest)
+                        nearest = yd;
+            return nearest;
+        };
+
+        for (Player* const member : members)
+        {
+            auto const found = run.Ride.Riders.find(member->GetGUID());
+            if (found == run.Ride.Riders.end() || !found->second.Open)
+                continue;
+            Run::RideState::Rider& rider = found->second;
+            bool const mounted = Mounted(member);
+            if (!mounted && !rider.Mounted)
+            {
+                // The summon runs, or it was broken off.
+                if (!member->IsInCombat() && member->HasUnitState(UNIT_STATE_CASTING) && getMSTimeDiff(rider.SinceMs, now) < SUMMON_BOUND_MS)
+                    continue;
+                CloseRide(run, member, rider, member->IsInCombat() ? "struck" : "summon_broken", now);
+                continue;
+            }
+            if (!mounted)
+            {
+                CloseRide(run, member, rider, "on_foot", now);
+                continue;
+            }
+            if (!rider.Mounted)
+            {
+                rider.Mounted = true;
+                if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
+                    ai->ReleaseMove(MoveOwner::Ride);
+            }
+            float const stepYd = member->GetExactDist2d(rider.X, rider.Y);
+            rider.RodeYd += stepYd;
+            rider.X = member->GetPositionX();
+            rider.Y = member->GetPositionY();
+            if (member->isMoving())
+                rider.StandMs = 0;
+            else if (!rider.StandMs)
+                rider.StandMs = now ? now : 1;
+
+            std::optional<WayLeft> const way = WayOf(controller, run, tank, member, true);
+            BotPaceRules::Rider view;
+            view.Struck = member->IsInCombat();
+            view.Rests = sBotQuestMgr->IsResting(member);
+            view.Route = way && way->Route;
+            view.LeftYd = way ? way->LeftYd : 0.0f;
+            view.FightYd = fightYd(member);
+            view.StandsMs = rider.StandMs ? getMSTimeDiff(rider.StandMs, now) : 0;
+            for (BotDungeonRoute::Threat const& threat : ThreatsNear(member, 60.0f, RIDE_THREAT_YD))
+                view.PackNear = view.PackNear || member->GetExactDist2d(threat.X, threat.Y) <= threat.Radius;
+            if (BotPaceRules::RideEnd const end = BotPaceRules::EndOf(view); end != BotPaceRules::RideEnd::Rides)
+            {
+                BotTravelMgr::Dismount(member);
+                CloseRide(run, member, rider, BotPaceRules::RideEndName(end), now);
+            }
+        }
+
+        auto const asked = [&](Player const* member)
+        {
+            auto const found = run.Ride.Riders.find(member->GetGUID());
+            return found == run.Ride.Riders.end() || (!found->second.Open && getMSTimeDiff(found->second.EndMs, now) >= RIDE_RETRY_MS);
+        };
+        for (Player* const member : members)
+        {
+            if (!member->isMoving() || member->IsInCombat() || !asked(member))
+                continue;
+            std::optional<WayLeft> const left = WayOf(controller, run, tank, member, false);
+            if (!left)
+                continue;
+            BotPaceRules::RideWay way;
+            way.LeftYd = left->LeftYd;
+            // A fight on the way ends the ride before it.
+            if (float const yd = fightYd(member); yd >= 0.0f)
+                way.LeftYd = std::min(way.LeftYd, left->Route ? way.LeftYd : yd - BotPaceRules::FOOT_FIGHT_YD);
+            way.RunYdS = BotPaceOrders::FootSpeed(member);
+            way.RideYdS = RideSpeed();
+            way.Together = member == tank && !left->Route;
+            way.Mountable = CanMount(member);
+            if (BotPaceRules::RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS) < BotPaceRules::RIDE_MIN_SAVE_SEC)
+                continue;
+            if (!left->Route)
+                way.LeftYd = std::min(way.LeftYd, RideableYd(member, *left));
+            if (way.Together)
+            {
+                way.PartyRides = true;
+                for (Player* const other : members)
+                    if (other != tank && !BotGateOrders::OnErrand(controller, run, other))
+                    {
+                        way.FarthestYd = std::max(way.FarthestYd, other->GetExactDist2d(tank));
+                        way.PartyRides = way.PartyRides && (Mounted(other) || (CanMount(other) && asked(other)));
+                    }
+                BotPaceRules::Walk walk;
+                walk.Tank = true;
+                walk.Gathers = Gathers(run);
+                walk.LeftYd = way.LeftYd;
+                walk.FarthestYd = way.FarthestYd;
+                walk.SpedUp = member->GetSpeedRate(MOVE_RUN) >= BotPaceRules::SPED_UP_RATE;
+                walk.TankBeside = true;
+                walk.Others = walk.Beside = uint32(members.size()) - 1;
+                walk.FightMs = uint32(way.LeftYd / PACE_YD_S * 1000.0f);
+                walk.BossMs = walk.FightMs;
+                // The walk's other means: the tank's own speed ability, and one member's for the whole party.
+                if (EachAbility(member, walk, map, [](Row const& row) { return !row.Ability.Jump && !row.Ability.Group; }))
+                    way.AbilitySec += BotPaceRules::SPEED_ABILITY_SEC;
+                if (std::any_of(members.begin(), members.end(), [&](Player* other)
+                    {
+                        walk.Tank = other == tank;
+                        walk.Gathers = walk.Tank && Gathers(run);
+                        return EachAbility(other, walk, map, [](Row const& row) { return row.Ability.Group; });
+                    }))
+                    way.AbilitySec += BotPaceRules::SPEED_ABILITY_SEC;
+            }
+            if (BotPaceRules::DecideRide(way) != BotPaceRules::Ride::Yes)
+                continue;
+            way.Wakes = WayWakes(member, *left);
+            if (BotPaceRules::DecideRide(way) != BotPaceRules::Ride::Yes)
+                continue;
+            StartRide(run, member, left->Case, way.LeftYd, now);
+            if (way.Together && BotPaceOrders::Rides(tank))
+                for (Player* const other : members)
+                    if (other != tank && !Mounted(other) && !BotGateOrders::OnErrand(controller, run, other))
+                        StartRide(run, other, "party", way.LeftYd, now);
+        }
     }
 }
 
@@ -123,14 +539,16 @@ void BotPaceOrders::Load()
 
 void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 {
-    if (Rows.empty())
-        return;
+    uint32 const now = getMSTime();
     for (ObjectGuid const& groupGuid : controller.RunGroups())
     {
         Run* const runPtr = controller.FindRun(groupGuid);
         if (!runPtr || map->GetId() != runPtr->MapId)
             continue;
         Run& run = *runPtr;
+        PlanRides(controller, map, run, now);
+        if (Rows.empty())
+            continue;
         Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
         Group* const group = tank ? tank->GetGroup() : nullptr;
         if (!group || !tank->IsAlive() || !tank->isMoving() || !run.PullRoute.KeyLevel || !run.Guided || run.Wipe || run.Ending || run.Entry
@@ -162,16 +580,11 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             before = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures).size();
         }
         G3D::Vector3 const end = tank->movespline->FinalDestination();
-        bool const gathers = run.Chain.ChainGathering || run.Pull.Walk != Run::PullState::WalkPlanState::None;
-        // The walk out to a pull's first creature: its spline ends at the next waypoint, the creature stands beyond it.
-        float outYd = 0.0f;
-        if (gathers && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
-            && std::none_of(run.Pull.WalkLegs.begin(), run.Pull.WalkLegs.end(), [](auto const& leg) { return leg.Drawn; }))
-            if (Creature const* const first = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target))
-                outYd = std::max(tankLeft, tank->GetExactDist2d(first));
+        bool const gathers = Gathers(run);
+        float const outYd = gathers ? WalkOutYd(tank, run) : 0.0f;
         for (Player* const member : members)
         {
-            if (!member->IsStandState() || (member == tank && gathers && outYd <= 0.0f) || (member != tank && !member->isMoving()))
+            if (Rides(member) || !member->IsStandState() || (member == tank && gathers && outYd <= 0.0f) || (member != tank && !member->isMoving()))
                 continue;
             BotPaceRules::Walk walk;
             walk.Tank = member == tank;
@@ -185,42 +598,54 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 walk.Beside += other != member && member->GetExactDist2d(other) <= GROUP_SPEED_YD ? 1 : 0;
             walk.FightMs = uint32(tankLeft / PACE_YD_S * 1000.0f);
             walk.BossMs = walk.FightMs + uint32(before) * PULL_MS;
-            bool used = false;
-            auto const& table = std::as_const(Rows);
-            auto const own = table.find(uint32(member->GetPrimarySpecialization()));
-            for (uint32 const spec : { uint32(member->GetPrimarySpecialization()), 0u })
+            EachAbility(member, walk, map, [&](Row const& row)
             {
-                auto const it = table.find(spec);
-                if (it == table.end())
-                    continue;
-                for (Row const& row : it->second)
-                {
-                    // A spec's own row replaces the one of every spec.
-                    if (!member->HasSpell(row.Spell) || (!spec && own != table.end() && std::any_of(own->second.begin(), own->second.end(),
-                            [&](Row const& mine) { return mine.Spell == row.Spell; })))
-                        continue;
-                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, map->GetDifficultyID());
-                    if (!info || !member->GetSpellHistory()->IsReady(info)
-                        || BotPaceRules::Decide(row.Ability, ClockOf(member, info), walk) != BotPaceRules::Use::Yes)
-                        continue;
-                    // The others dash up to the tank, never past it.
-                    bool const toTank = row.Ability.Jump && !walk.Tank;
-                    float const x = toTank ? tank->GetPositionX() : end.x;
-                    float const y = toTank ? tank->GetPositionY() : end.y;
-                    float const z = toTank ? tank->GetPositionZ() : end.z;
-                    if (row.Ability.Jump && JumpWakes(member, x, y))
-                        continue;
-                    if ((used = BotAI::UsePaceAbility(member, row.Spell, x, y, z)))
-                    {
-                        // The dash ended the walk's move: the puller's next tick gives it again from where it landed.
-                        if (walk.Tank && row.Ability.Jump)
-                            run.Walk.GuideMoveTarget = nullptr;
-                        break;
-                    }
-                }
-                if (used)
-                    break;
-            }
+                // The others dash up to the tank, never past it.
+                bool const toTank = row.Ability.Jump && !walk.Tank;
+                float const x = toTank ? tank->GetPositionX() : end.x;
+                float const y = toTank ? tank->GetPositionY() : end.y;
+                float const z = toTank ? tank->GetPositionZ() : end.z;
+                if ((row.Ability.Jump && JumpWakes(member, x, y)) || !BotAI::UsePaceAbility(member, row.Spell, x, y, z))
+                    return false;
+                // The dash ended the walk's move: the puller's next tick gives it again from where it landed.
+                if (walk.Tank && row.Ability.Jump)
+                    run.Walk.GuideMoveTarget = nullptr;
+                return true;
+            });
         }
     }
+}
+
+bool BotPaceOrders::Rides(Player const* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon() || (!Mounted(bot) && !bot->HasUnitState(UNIT_STATE_CASTING)))
+        return false;
+    BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+    if (!run)
+        return false;
+    auto const rider = run->Ride.Riders.find(bot->GetGUID());
+    return rider != run->Ride.Riders.end() && rider->second.Open;
+}
+
+float BotPaceOrders::FootSpeed(Player const* bot)
+{
+    return Mounted(bot) ? baseMoveSpeed[MOVE_RUN] : bot->GetSpeed(MOVE_RUN);
+}
+
+float BotPaceOrders::WayBackSec(Run& run, Player const* member, std::size_t from, std::size_t to, float yards)
+{
+    std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
+    std::vector<bool> const& rides = RouteRides(run, member);
+    // The longest stretch a mount carries the member along: one summon.
+    float longest = 0.0f, stretch = 0.0f;
+    if (from < route.size() && to < route.size())
+        while (from != to)
+        {
+            std::size_t const next = BotRecoveryRules::RouteStep(from, to);
+            bool const ridden = rides[from] && rides[next] && !BotRecoveryRules::RouteHop(route, from, next);
+            stretch = ridden ? stretch + BotRecoveryRules::Dist(route[from], route[next][0], route[next][1], route[next][2]) : 0.0f;
+            longest = std::max(longest, stretch);
+            from = next;
+        }
+    return BotPaceRules::WayBackSec(yards, longest, std::max(1.0f, FootSpeed(member)), RideSpeed());
 }

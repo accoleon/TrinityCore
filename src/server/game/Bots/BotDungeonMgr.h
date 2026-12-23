@@ -927,6 +927,28 @@ private:
         };
         RecoveryState Recovery;
 
+        /// The pace lane's rides (`BotPaceOrders`): the members that ride a mount, from its summon to the place they go on foot, and
+        /// which points of the cleared route a mount can be ridden at.
+        struct RideState
+        {
+            struct Rider
+            {
+                bool Open = false;              // the ride is planned: the member summons its mount or rides
+                bool Mounted = false;
+                char const* Case = "";
+                uint32 SinceMs = 0;
+                uint32 EndMs = 0;               // the last ride ended or was refused then: the next is asked later
+                uint32 StandMs = 0;             // it stands since then (0: it moves)
+                float PlanYd = 0.0f;
+                float SavesSec = 0.0f;
+                float X = 0.0f, Y = 0.0f;       // where it was seen last
+                float RodeYd = 0.0f;
+            };
+            std::map<ObjectGuid, Rider> Riders;         // bot-state: owner Run
+            std::vector<bool> Route;                    // bot-state: owner Run - one for each point of `Recovery.Route`
+        };
+        RideState Ride;
+
         /// The floor lane's view of a member (`BotFloorOrders`): the last point of the open floor it stood on, since when it
         /// stands off that floor, and its jump back.
         struct FloorMember

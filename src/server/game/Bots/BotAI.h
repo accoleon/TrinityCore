@@ -112,6 +112,7 @@ enum class MoveOwner : uint8
     Cover     = 15,  // UpdateEncounterCover
     Boon      = 16,  // BotBoonOrders: the walk to a boon and its use at a gather's stand
     Way       = 17,  // BotWayOrders: a member's walk round a creature nobody has pulled
+    Ride      = 18,  // BotPaceOrders: a member stands while it summons its mount
 };
 
 /// The precedence of `BotAI::UpdateInstanceParty`: a higher rank takes over a lower one and refuses it while held.

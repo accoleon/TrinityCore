@@ -2359,8 +2359,8 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
 
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted())
         return false;
-    // An approach lane is walked (BotTargetMgr dismounts the bot where it starts).
-    if (!walkBlocked && sBotQuestMgr->IsApproaching(bot))
+    // An approach lane is walked (BotTargetMgr dismounts the bot where it starts). In a dungeon the lane is the one it left outside.
+    if (!walkBlocked && !bot->GetMap()->IsDungeon() && sBotQuestMgr->IsApproaching(bot))
         return false;
 
     if (bot->HasAuraType(SPELL_AURA_MOUNTED))

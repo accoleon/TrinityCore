@@ -100,6 +100,107 @@ namespace BotPaceRules
             return Use::Kept;
         return Use::Yes;
     }
+
+    /// A mount's summon, for which its rider stands still, and the least seconds a ride saves over the walk.
+    constexpr float MOUNT_CAST_SEC = 1.5f;
+    constexpr float RIDE_MIN_SAVE_SEC = 2.0f;
+    /// What a ready speed ability, the tank's own or one for the party, saves on a long walk: the tank's ride leaves it unspent and has to
+    /// beat the walk with it.
+    constexpr float SPEED_ABILITY_SEC = 3.0f;
+    /// A rider goes on foot this far from the creature the tank draws first (beyond the reach of its taunt), from a fight of its party (a
+    /// heal's reach), from a tank on foot that goes on, and from the place where the party waits.
+    constexpr float FOOT_PULL_YD = 35.0f;
+    constexpr float FOOT_FIGHT_YD = 40.0f;
+    constexpr float FOOT_TANK_YD = 30.0f;
+    constexpr float FOOT_PARTY_YD = 12.0f;
+    /// A rider that stands this long goes on foot: the walk has ended, or something is to be done here.
+    constexpr uint32 FOOT_STAND_MS = 1500;
+
+    /// The seconds a ride saves over a walk of \a yd: the summon, then the way at the mount's speed.
+    constexpr float RideSavesSec(float yd, float runYdS, float rideYdS)
+    {
+        return yd <= 0.0f || runYdS <= 0.0f || rideYdS <= 0.0f ? 0.0f : yd / runYdS - MOUNT_CAST_SEC - yd / rideYdS;
+    }
+
+    /// A walk a member may ride. \a LeftYd: up to the place where the rider goes on foot.
+    struct RideWay
+    {
+        bool Fights = false;       // the member is in combat: no mount can be summoned
+        bool Mountable = false;    // outdoors, in an area with ground mounts, with a mount
+        bool Together = false;     // the tank's ride: it takes its whole party along
+        bool PartyRides = false;   // every member beside the tank can ride too
+        float FarthestYd = 0.0f;   // from the tank to its farthest member
+        bool Wakes = false;        // the way comes within a waiting creature's reach: a struck rider is dazed
+        float LeftYd = 0.0f;
+        float RunYdS = 7.0f;
+        float RideYdS = 14.0f;
+        float AbilitySec = 0.0f;   // what the ready speed abilities save on this walk
+    };
+
+    enum class Ride : uint8 { Yes, Fights, Short, NoMount, PartyLags, Wakes };
+
+    constexpr Ride DecideRide(RideWay const& way)
+    {
+        if (way.Fights)
+            return Ride::Fights;
+        if (RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS) < RIDE_MIN_SAVE_SEC + way.AbilitySec)
+            return Ride::Short;
+        if (!way.Mountable)
+            return Ride::NoMount;
+        if (way.Together && (!way.PartyRides || way.FarthestYd > PARTY_LAG_YD))
+            return Ride::PartyLags;
+        return way.Wakes ? Ride::Wakes : Ride::Yes;
+    }
+
+    /// A rider as its next tick reads it.
+    struct Rider
+    {
+        bool Struck = false;       // in combat
+        bool Rests = false;        // it eats or drinks
+        bool PackNear = false;     // within a waiting creature's reach
+        bool Route = false;        // it runs back along the cleared route: a hold there is no end of the ride
+        float LeftYd = 0.0f;       // up to the place where it goes on foot
+        float FightYd = -1.0f;     // to its nearest member that fights (negative: none does)
+        uint32 StandsMs = 0;
+    };
+
+    enum class RideEnd : uint8 { Rides, Struck, Rests, FightNear, PackNear, Arrived, Stands };
+    inline char const* RideEndName(RideEnd end)
+    {
+        switch (end)
+        {
+            case RideEnd::Rides:     return "rides";
+            case RideEnd::Struck:    return "struck";
+            case RideEnd::Rests:     return "rests";
+            case RideEnd::FightNear: return "fight_near";
+            case RideEnd::PackNear:  return "pack_near";
+            case RideEnd::Arrived:   return "arrived";
+            case RideEnd::Stands:    return "stands";
+        }
+        return "?";
+    }
+
+    constexpr RideEnd EndOf(Rider const& rider)
+    {
+        if (rider.Struck)
+            return RideEnd::Struck;
+        if (rider.Rests)
+            return RideEnd::Rests;
+        if (rider.FightYd >= 0.0f && rider.FightYd <= FOOT_FIGHT_YD)
+            return RideEnd::FightNear;
+        if (rider.PackNear)
+            return RideEnd::PackNear;
+        if (rider.LeftYd <= 0.0f)
+            return RideEnd::Arrived;
+        return !rider.Route && rider.StandsMs >= FOOT_STAND_MS ? RideEnd::Stands : RideEnd::Rides;
+    }
+
+    /// The seconds of a way back of \a yd, \a rideYd of them where a mount carries the member: ridden when that is faster.
+    constexpr float WayBackSec(float yd, float rideYd, float runYdS, float rideYdS)
+    {
+        float const saves = RideSavesSec(rideYd - FOOT_FIGHT_YD, runYdS, rideYdS);
+        return yd / runYdS - (saves >= RIDE_MIN_SAVE_SEC ? saves : 0.0f);
+    }
 }
 
 #endif // TRINITYCORE_BOT_PACE_RULES_H

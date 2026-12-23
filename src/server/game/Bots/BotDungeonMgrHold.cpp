@@ -16,6 +16,7 @@
  */
 
 #include "BotGatherCapacity.h"
+#include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -260,7 +261,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         watch = BotPatrolOrders::WatchOf(bot, head->GetPosition(), [&run](Creature const* creature)
             {
                 return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
-            }, bot->GetExactDist2d(head) / std::max(1.0f, bot->GetSpeed(MOVE_RUN)), killSec);
+            }, bot->GetExactDist2d(head) / std::max(1.0f, BotPaceOrders::FootSpeed(bot)), killSec);
     }
     std::vector<size_t> reachedIndex;   // the candidates clear but for a watched patrol, and the second it comes near each
     std::vector<float> reachedSec;

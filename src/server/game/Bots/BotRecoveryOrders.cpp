@@ -23,6 +23,7 @@
 #include "BotLfgMgr.h"
 #include "BotNavLinks.h"
 #include "BotOrderEmit.h"
+#include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
@@ -603,7 +604,8 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         if (keystone && partyInCombat)
             if (float const yards = BotRecoveryRules::RouteYards(rec.Route, ReleaseIndex(run, corpse),
                 BotRecoveryRules::NearestIndex(rec.Route, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ()), RUN_BACK_HOP_YD); yards >= 0.0f)
-                view.RunBackSec = yards / corpse->GetSpeed(MOVE_RUN);
+                view.RunBackSec = BotPaceOrders::WayBackSec(run, corpse, ReleaseIndex(run, corpse),
+                    BotRecoveryRules::NearestIndex(rec.Route, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ()), yards);
         // The battle resurrection plan's answer for this corpse (`BotBattleResRules::CallOf`), which needs its way back.
         BotBattleResPlan::State& raise = controller.BattleResLane().Own();
         raise.RunBackSec[corpse->GetGUID()] = view.RunBackSec;

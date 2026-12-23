@@ -24,6 +24,7 @@
 #include "BotGateOrders.h"
 #include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
+#include "BotPaceOrders.h"
 #include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
@@ -138,7 +139,7 @@ namespace
         if (pack.empty())
             return true;
         BotGatherCapacity::BossFit const fit = BotGatherCapacity::FitsBoss(controller, tank, run, pack, boss,
-            BotCarryRules::STAND_YD / tank->GetSpeed(MOVE_RUN), true);
+            BotCarryRules::STAND_YD / BotPaceOrders::FootSpeed(tank), true);
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", fit.Fits ? "fits" : "refused").UInt("boss", boss->GetEntry())
             .UInt("creatures", pack.size()).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance).Real("tank_chance", fit.TankChance)
             .Real("added_chance", fit.Added).UInt("key_level", run.PullRoute.KeyLevel).Emit();

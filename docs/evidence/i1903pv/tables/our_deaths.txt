@@ -1,0 +1,60 @@
+aa Gelvein 1961 (4990,-4838) 0:wait_battle_res(enc) rb99 | 2:REV resurrected_by_player
+ac Braev 2039 (4962,-4870) 0:wait_revival_clear(wipe) rb109 | 35:release(wipe) rb-1 | 40:REV dungeon_entrance | 40:wipe_hold | DIED 101
+ac Braev 2140 (4641,-4897) 0:wait_revival_clear(wipe) rb26 | 6:release(wipe) rb-1 | 10:REV dungeon_entrance | DIED 98
+ac Braev 2237 (4628,-4907) 0:wait_revival_clear(wipe) rb22 | 11:release(wipe) rb-1 | 16:REV dungeon_entrance
+ac Gelvein 1258 (4485,-5341) 0:wait_battle_res rb233 | 2:REV resurrected_by_player
+ac Gelvein 2003 (4949,-4850) 0:wait_battle_res rb105 | 36:wait_revival_clear(wipe) rb105 | 71:release(wipe) rb-1 | 76:REV dungeon_entrance | 77:wipe_hold | 136:arrived after 59
+ac Gouglor 2038 (4971,-4862) 0:wait_revival_clear(wipe) rb113 | 36:release(wipe) rb-1 | 41:REV dungeon_entrance | 41:wipe_hold | DIED 107
+ac Gouglor 2145 (4642,-4897) 5:REV dungeon_entrance | DIED 80
+ac Gouglor 2225 (4672,-4890) 0:wait_revival_clear(wipe) rb31 | 24:release(wipe) rb-1 | 29:REV dungeon_entrance
+ac Tethou 1642 (4668,-4884) 0:wait_battle_res rb26 | 69:wait_res rb26 | 91:release rb-1 | 93:REV resurrected_by_player | 99:resume wipe=False
+ac Tethou 1981 (4948,-4850) 0:wait_battle_res rb87 | 2:REV resurrected_by_player | DIED 22
+ac Tethou 2003 (4945,-4850) 36:wait_revival_clear(wipe) rb87 | 71:release(wipe) rb-1 | 77:REV dungeon_entrance | DIED 139
+ac Tethou 2142 (4637,-4898) 0:wait_revival_clear(wipe) rb24 | 3:release(wipe) rb-1 | 9:REV dungeon_entrance | DIED 52
+ac Tethou 2194 (4635,-4910) 0:wait_revival_clear(wipe) rb20 | 4:REV resurrected_by_player | 31:bound | DIED 54
+ac Tethou 2248 (4631,-4905) 0:release(wipe) rb-1 | 6:REV dungeon_entrance | 6:resume wipe=True
+ad Gelvein 1578 (4724,-4882) 0:wait_battle_res rb36 | 2:REV resurrected_by_player
+ad Tethou 1578 (4728,-4874) 0:wait_battle_res rb35 | 4:REV resurrected_by_player | 50:resume wipe=False
+ba Braev 2077 (4581,-5198) 0:wait_res rb-1 | 7:REV resurrected_by_player | DIED 100
+ba Braev 2178 (4659,-4900) 0:REV resurrected_by_player
+ba Gelvein 753 (4249,-5241) 0:wait_battle_res(enc) rb197 | 2:wait_encounter_end(enc) rb197 | 6:wait_res rb-1 | 13:REV resurrected_by_player
+ba Gelvein 2529 (4973,-4849) 0:wait_battle_res rb82
+bb Kedrel 1555 (4488,-5345) 0:release(wipe) rb-1 | 5:REV dungeon_entrance | 6:wipe_hold | 132:arrived after 127
+bb Braev 736 (4238,-5238) 0:wait_battle_res(enc) rb197 | 1:REV resurrected_by_player
+bb Braev 1528 (4476,-5354) 0:wait_res rb175 | 6:wait_revival_clear(wipe) rb175 | 28:release(wipe) rb-1 | 34:REV dungeon_entrance | 34:wipe_hold
+bb Gelvein 739 (4225,-5242) 0:wait_battle_res(enc) rb215 | 10:REV resurrected_by_player | DIED 64
+bb Gelvein 803 (4249,-5255) 0:wait_encounter_end(wipe)(enc) rb188 | 1:release(wipe) rb-1 | 7:REV dungeon_entrance | 7:wipe_hold | 23:arrived after 16
+bb Gelvein 1543 (4487,-5345) 0:wait_revival_clear(wipe) rb168 | 12:release(wipe) rb-1 | 18:REV dungeon_entrance | 18:wipe_hold | 144:arrived after 126 | DIED 191
+bb Gelvein 1734 (4491,-5346) 4:REV offset
+bb Gouglor 804 (4261,-5239) 0:wait_encounter_end(wipe)(enc) rb177 | 1:release(wipe) rb-1 | 7:REV dungeon_entrance | 7:wipe_hold | 23:arrived after 16
+bb Gouglor 1493 (4481,-5372) 0:wait_battle_res rb172 | 2:REV resurrected_by_player | DIED 37
+bb Gouglor 1530 (4487,-5378) 0:wait_res rb171 | 4:wait_revival_clear(wipe) rb171 | 26:release(wipe) rb-1 | 32:REV dungeon_entrance | 158:arrived after 125 | DIED 203
+bb Gouglor 1732 (4490,-5343) 0:wait_res rb204 | 6:REV offset
+bb Tethou 763 (4239,-5229) 0:wait_encounter_end(enc) rb209 | 41:release(wipe) rb-1 | 52:REV resurrected_by_player | 69:resume wipe=True
+bb Tethou 1533 (4490,-5346) 0:wait_revival_clear(wipe) rb153 | 22:release(wipe) rb-1 | 29:REV dungeon_entrance | 128:arrived after 100 | 154:resume wipe=True
+bb Tethou 1734 (4494,-5344) 0:wait_res rb176 | 5:REV offset
+bc Kedrel 1041 (4378,-5569) 0:wait_battle_res rb114 | 2:REV resurrected_by_player | DIED 15
+bc Kedrel 1056 (4377,-5582) 0:wait_revival_clear(wipe) rb113 | 7:release(wipe) rb-1 | 22:REV resurrected_by_player | 47:wipe_hold | 55:wipe_hold | 55:wipe_hold | 55:wipe_hold | 80:arrived after 58
+bc Braev 1056 (4378,-5575) 0:wait_revival_clear(wipe) rb110 | 7:release(wipe) rb-1 | 10:REV dungeon_entrance | 11:wipe_hold | 14:wipe_hold | 47:wipe_hold | 54:wipe_hold | 55:wipe_hold | 55:wipe_hold | 78:arrived after 68
+bc Gelvein 1045 (4357,-5599) 0:wait_res rb102 | 11:wait_revival_clear(wipe) rb102 | 18:release(wipe) rb-1 | 21:REV dungeon_entrance | 22:wipe_hold | 25:wipe_hold | 58:wipe_hold | 65:wipe_hold | 66:wipe_hold | 66:wipe_hold | 89:arrived after 67
+bc Gouglor 754 (4225,-5270) 0:wait_battle_res(enc) rb259 | 2:REV resurrected_by_player | DIED 294
+bc Gouglor 1048 (4374,-5582) 0:wait_res rb112 | 8:wait_revival_clear(wipe) rb112 | 15:release(wipe) rb-1 | 19:REV dungeon_entrance | 19:wipe_hold | 22:wipe_hold | 55:wipe_hold | 62:wipe_hold | 63:wipe_hold | 63:wipe_hold | 88:arrived after 69
+bc Gouglor 2451 (4845,-4861) 0:wait_battle_res rb66 | 2:REV resurrected_by_player | DIED 11
+bc Gouglor 2462 (4854,-4857) 60:wait_res rb68
+bc Tethou 1063 (4397,-5551) 0:release(wipe) rb-1 | 4:REV dungeon_entrance | 5:wipe_hold | 7:wipe_hold | 40:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 46:wipe_hold | 68:arrived after 63 | 73:resume wipe=True
+bd Kedrel 848 (4256,-5265) 0:release(wipe) rb-1 | 5:REV dungeon_entrance | 5:wipe_hold
+bd Kedrel 1350 (4258,-5250) 0:release(wipe) rb-1 | 5:REV dungeon_entrance | 5:wipe_hold | 54:arrived after 50
+bd Braev 798 (4239,-5230) 0:wait_encounter_end(enc) rb205 | 50:release(wipe) rb-1 | 55:REV dungeon_entrance | 55:wipe_hold
+bd Braev 1200 (4253,-5231) 0:wait_battle_res(enc) rb283 | 1:REV resurrected_by_player | DIED 116
+bd Braev 1317 (4231,-5263) 0:wait_encounter_end(enc) rb215 | 34:release(wipe) rb-1 | 39:REV dungeon_entrance | 39:wipe_hold | 87:arrived after 47 | DIED 314
+bd Braev 1631 (4228,-5247) 0:wait_encounter_end(enc) rb399 | 12:REV offset
+bd Gelvein 470 (4240,-5163) 0:wait_battle_res rb148 | 2:REV resurrected_by_player | DIED 340
+bd Gelvein 810 (4261,-5245) 0:wait_encounter_end(wipe)(enc) rb225 | 38:release(wipe) rb-1 | 43:REV dungeon_entrance | 43:wipe_hold
+bd Gelvein 1323 (4251,-5238) 0:wait_encounter_end(wipe)(enc) rb288 | 28:release(wipe) rb-1 | 33:REV dungeon_entrance | 33:wipe_hold | 79:arrived after 46 | DIED 316
+bd Gelvein 1639 (4249,-5254) 4:REV offset
+bd Gouglor 776 (4228,-5223) 0:wait_battle_res(enc) rb212 | 5:REV resurrected_by_player | DIED 39
+bd Gouglor 815 (4235,-5265) 0:wait_encounter_end(wipe)(enc) rb223 | 33:release(wipe) rb-1 | 38:REV dungeon_entrance | 38:wipe_hold
+bd Gouglor 1316 (4227,-5253) 0:wait_encounter_end(enc) rb230 | 35:release(wipe) rb-1 | 40:REV dungeon_entrance | 41:wipe_hold | 89:arrived after 49 | DIED 281
+bd Gouglor 1596 (4240,-5231) 0:wait_encounter_end(enc) rb320 | 46:REV offset
+bd Tethou 807 (4261,-5246) 0:wait_encounter_end(enc) rb210 | 41:release(wipe) rb-1 | 46:REV dungeon_entrance | 209:resume wipe=True
+bd Tethou 1322 (4252,-5237) 0:wait_encounter_end(wipe)(enc) rb268 | 29:release(wipe) rb-1 | 35:REV dungeon_entrance | 76:arrived after 41 | 83:resume wipe=True

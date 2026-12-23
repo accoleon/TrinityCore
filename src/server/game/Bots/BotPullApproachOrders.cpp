@@ -18,6 +18,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotFloor.h"
 #include "BotForcesOrders.h"
+#include "BotPaceOrders.h"
 #include "BotPrepOrders.h"
 #include "BotDungeonPrepRules.h"
 #include "BotCarryOrders.h"
@@ -1607,7 +1608,7 @@ void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint3
             if (creature != &summoner && !(tags && std::find(stand.Tags.begin(), stand.Tags.end(), creature->GetSpawnId()) != stand.Tags.end()))
                 others.push_back({ creature->GetPositionX(), creature->GetPositionY(), 0, 0 });
         drawSec = BotPullApproach::DrawWalkYd({ tank->GetPositionX(), tank->GetPositionY() }, others, linkYd, { from.GetPositionX(), from.GetPositionY() })
-            / (BotPullApproach::DRAW_PACE * std::max(1.0f, tank->GetSpeed(MOVE_RUN)));
+            / (BotPullApproach::DRAW_PACE * std::max(1.0f, BotPaceOrders::FootSpeed(tank)));
         if (track.empty())
             return summoner.GetPosition();
         BotPatrolRules::TrackPoint const at = BotPatrolRules::PlaceAt(track, drawSec);
@@ -1632,7 +1633,7 @@ void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint3
                 tags.push_back({ creature->GetPositionX(), creature->GetPositionY(), 0, 0 });
                 lastYd = std::max(lastYd, creature->GetExactDist2d(x, y));
             }
-        float const pace = BotPullApproach::DRAW_PACE * std::max(1.0f, tank->GetSpeed(MOVE_RUN));
+        float const pace = BotPullApproach::DRAW_PACE * std::max(1.0f, BotPaceOrders::FootSpeed(tank));
         return BotPullChainRules::TagsLate(BotPullApproach::DrawWalkYd({ tank->GetPositionX(), tank->GetPositionY() }, tags, linkYd, { x, y }), lastYd,
             playerBaseMoveSpeed[MOVE_RUN], drawSec * pace + place.GetExactDist2d(x, y), pace);
     };
@@ -2494,7 +2495,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             walkYd += (next - at).length();
             at = next;
         }
-        fresh.Walk.BoundMs = uint32(LEG_WALK_SHARE * 1000.0f * walkYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN)));
+        fresh.Walk.BoundMs = uint32(LEG_WALK_SHARE * 1000.0f * walkYd / std::max(1.0f, BotPaceOrders::FootSpeed(tank)));
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "regroup").UInt("chain", run.Chain.ChainId)
             .Real("wait_yd", waitYd).Real("wait_x", to.x).Real("wait_y", to.y).UInt("waypoints_n", fresh.Walk.Waypoints.size())
             .Bool("way_found", way.Found).Str("tried", way.Tried).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
@@ -2564,7 +2565,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             {
                 run.Pull.WalkRoundMs = now ? now : 1;
                 round = RoundLeg(tank, from, target, world, marginYd,
-                    gather ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, tank->GetSpeed(MOVE_RUN))) : 0.0f);
+                    gather ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f);
                 way.Tried += Trinity::StringFormat("; {}", round.Way.Tried);
                 if (round.Way.Found)
                 {
@@ -2788,7 +2789,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         at = next;
     }
     walkYd += target->GetExactDist(at.x, at.y, at.z);
-    fresh.Walk.BoundMs = uint32(LEG_WALK_SHARE * 1000.0f * walkYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN)));
+    fresh.Walk.BoundMs = uint32(LEG_WALK_SHARE * 1000.0f * walkYd / std::max(1.0f, BotPaceOrders::FootSpeed(tank)));
     run.Pull.WalkOrder = board.Issue(std::move(fresh), now).Id;
 }
 
@@ -2879,7 +2880,7 @@ namespace
             for (GroupReference const& reference : group->GetMembers())
                 if (Player const* const member = reference.GetSource(); member && member != tank && member->IsAlive()
                     && member->GetMap() == tank->GetMap() && member->GetGUID() != run.Chain.Tagger)
-                    memberSec.push_back(BotPullApproach::SecToStand(member->GetExactDist2d(run.Chain.StandPos), member->GetSpeed(MOVE_RUN)));
+                    memberSec.push_back(BotPullApproach::SecToStand(member->GetExactDist2d(run.Chain.StandPos), BotPaceOrders::FootSpeed(member)));
         return BotPullApproach::MembersClose(BotPullApproachOrders::PullerStandSec(tank, run), memberSec);
     }
 
@@ -2898,7 +2899,7 @@ float BotPullApproachOrders::PullerStandSec(Player* tank, Run const& run)
 {
     float const standYd = tank->GetExactDist2d(run.Chain.StandPos);
     if (run.Pull.WalkRegroup)
-        return BotPullApproach::SecToStand(standYd, tank->GetSpeed(MOVE_RUN));
+        return BotPullApproach::SecToStand(standYd, BotPaceOrders::FootSpeed(tank));
     std::vector<BotPullApproach::Point> left;
     for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
         if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
@@ -3139,7 +3140,7 @@ uint32 BotPullApproachOrders::StandWalkMs(Player* bot)
     BotDungeonMgr::Run const& r = *entry;
     if (r.Chain.StandKind != BotDungeonMgr::ChainStandKind::Party)
         return 0;
-    float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
+    float const speed = std::max(1.0f, BotPaceOrders::FootSpeed(bot));
     return uint32(bot->GetExactDist2d(r.Chain.StandPos) / speed * 1000.0f);
 }
 
@@ -3948,7 +3949,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         bool const found = best > -std::numeric_limits<float>::max();
         // A backpedal at its pace; a side or forward step at the run's.
         float const along = std::cos(tank->GetAbsoluteAngle(tx, ty) - facing);
-        float const speed = along < -0.7f ? STAND_GROUND_SPEED : std::max(STAND_GROUND_SPEED, tank->GetSpeed(MOVE_RUN));
+        float const speed = along < -0.7f ? STAND_GROUND_SPEED : std::max(STAND_GROUND_SPEED, BotPaceOrders::FootSpeed(tank));
         if (found && StandLaunchStep(tank, tx, ty, tz, facing, speed))
         {
             state.Stepping = true;
@@ -4336,10 +4337,10 @@ bool BotPullApproachOrders::TaggerStops(Player* tagger, Run& run, Creature const
         {
             float const range = BotPullChainRules::TagRange(shot->GetMaxRange(false, tagger));
             // A tag it is about to cast is cast: its creature is not left out of the gather for the last steps of the walk to it.
-            if (walked && BotPullChainRules::TagLands(std::max(0.0f, tagger->GetExactDist2d(next) - range), tagger->GetSpeed(MOVE_RUN)))
+            if (walked && BotPullChainRules::TagLands(std::max(0.0f, tagger->GetExactDist2d(next) - range), BotPaceOrders::FootSpeed(tagger)))
                 return false;
             if (BotPullChainRules::TagsLate(std::max(0.0f, tagger->GetExactDist2d(next) - range), next->GetExactDist2d(run.Chain.StandPos),
-                tagger->GetSpeed(MOVE_RUN), run.Chain.StandAtMs ? 0.0f : puller->GetExactDist2d(run.Chain.StandPos), puller->GetSpeed(MOVE_RUN)))
+                BotPaceOrders::FootSpeed(tagger), run.Chain.StandAtMs ? 0.0f : puller->GetExactDist2d(run.Chain.StandPos), BotPaceOrders::FootSpeed(puller)))
                 return false;
         }
     Group const* const group = tagger->GetGroup();
@@ -4384,7 +4385,7 @@ bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard co
     bool const toLand = hazard.HasPoint && !hazard.Frontal && !hazard.Moving && hazard.LandsAtMs;
     if (entry->Tank == bot->GetGUID())
         return bot->IsInCombat() && !entry->Chain.StandAtMs && !entry->Pull.WalkCollapseMs && (StandGround(hazard) || toLand)
-            && BotPullApproach::WalksThrough(hazard.Radius, bot->GetSpeed(MOVE_RUN));
+            && BotPullApproach::WalksThrough(hazard.Radius, BotPaceOrders::FootSpeed(bot));
     // A member on its way to the wait point, which lies outside the area: the escape would turn it back to where it came from.
     if (!entry->Chain.ChainGathering || !(StandGround(hazard) || toLand || (hazard.HasPoint && !hazard.Frontal && !hazard.Moving && hazard.StrikesAtMs)))
         return false;
@@ -4394,10 +4395,10 @@ bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard co
     BotHazard::GetCentre(hazard, x, y);
     // An area that strikes at its time is walked through when the walk is out of it by then.
     if (hazard.StrikesAtMs && !BotHazard::OutWhenItLands(BotHazard::ShapeOf(bot, hazard), bot->GetPositionX(), bot->GetPositionY(),
-        wait.GetPositionX(), wait.GetPositionY(), bot->GetSpeed(MOVE_RUN)))
+        wait.GetPositionX(), wait.GetPositionY(), BotPaceOrders::FootSpeed(bot)))
         return false;
     return BotPullApproach::MemberWalksThrough(ai && ai->Escorting(), BotPullChainRules::AtWait(bot->GetExactDist2d(wait)),
-        wait.GetExactDist2d(x, y), hazard.Radius, bot->GetCombatReach(), bot->GetSpeed(MOVE_RUN));
+        wait.GetExactDist2d(x, y), hazard.Radius, bot->GetCombatReach(), BotPaceOrders::FootSpeed(bot));
 }
 
 bool BotPullApproachOrders::StandTakesGround(Player* tank)
@@ -4605,7 +4606,7 @@ namespace
                 x = creature->GetPositionX();
                 y = creature->GetPositionY();
             }
-        return yd / std::max(1.0f, tank->GetSpeed(MOVE_RUN));
+        return yd / std::max(1.0f, BotPaceOrders::FootSpeed(tank));
     }
 
     /// The leg the puller walks is the draw's last before it brings the pack to a `Party` stand: no later leg has a creature
@@ -4744,7 +4745,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             }
             leftYd += at.GetExactDist2d(target);
             order->Walk.BoundMs = getMSTimeDiff(order->IssuedMs, now)
-                + std::max(LEG_WALK_MS, uint32(LEG_WALK_SHARE * 1000.0f * leftYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN))));
+                + std::max(LEG_WALK_MS, uint32(LEG_WALK_SHARE * 1000.0f * leftYd / std::max(1.0f, BotPaceOrders::FootSpeed(tank))));
             order->Walk.MovedIdx = UINT32_MAX;
             hold();
             return finish(true);
@@ -4804,7 +4805,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
         if ((!pointing || order->Walk.MovedIdx != order->Walk.Next) && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk"))
         {
-            if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
+            if (!BotPaceOrders::Rides(tank) && (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED)))
                 BotTravelMgr::Dismount(tank);
             if (tank->GetVictim() && !tank->IsInCombat())
                 tank->AttackStop();
@@ -4873,10 +4874,12 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         board.SetState(*order, OrderState::Fired, Reason::None, now);
         changed = true;
     }
-    if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
+    // A puller that rides to the creature attacks it once the pace lane has set it on foot.
+    bool const rides = BotPaceOrders::Rides(tank);
+    if (!rides && (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED)))
         BotTravelMgr::Dismount(tank);
     // A loose creature it takes back from the walk stays its victim meanwhile.
-    if (tank->GetVictim() != target && !(run.Pull.WalkGather && run.Pull.WalkSecureSinceMs))
+    if (!rides && tank->GetVictim() != target && !(run.Pull.WalkGather && run.Pull.WalkSecureSinceMs))
         tank->Attack(target, true);
     if (movementOverridden)
         return finish(true);

@@ -29,6 +29,9 @@ class InstanceMap;
 /// the walk is worth it and the next fight does not miss it: the tank ahead while its party keeps up, the others behind it. A
 /// dash or leap whose way or landing comes within a waiting creature's aggro radius is not made. The gather's walk stays the
 /// tank's own (`BotAI::UseGatherWalkAbility`).
+/// A long way out of combat is ridden (`BotPaceRules::DecideRide`): the tank's walk to its next pull with its whole party beside it, the
+/// way of a member far behind its tank, and the run back of one that released. The lane summons the mount, and sets the rider on foot
+/// ahead of the pull, the fight or a waiting creature (`BotPaceRules::EndOf`). Row `Group.pace.ride` at the end of each ride.
 class TC_GAME_API BotPaceOrders
 {
 public:
@@ -36,6 +39,12 @@ public:
     static void Plan(BotInstanceController& controller, InstanceMap* map);
     /// Read `characters.bot_walk_pace` (boot).
     static void Load();
+    /// Whether \a bot summons its mount or rides for this lane: it takes no target and casts nothing of its own until it is on foot.
+    static bool Rides(Player const* bot);
+    /// The yards a second \a bot runs on foot: a plan of a fight does not count on the mount it rides to it.
+    static float FootSpeed(Player const* bot);
+    /// The seconds \a member needs for \a yards of the cleared route from point \a from to point \a to, ridden where a mount carries it.
+    static float WayBackSec(BotDungeonMgr::Run& run, Player const* member, std::size_t from, std::size_t to, float yards);
 };
 
 #endif // TRINITYCORE_BOT_PACE_ORDERS_H

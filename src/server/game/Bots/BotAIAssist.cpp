@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotPaceOrders.h"
 #include "ChallengeModeRun.h"
 #include "BotEncounterBoss.h"
 #include "BotGatherCapacity.h"
@@ -1311,6 +1312,13 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     if (!me->IsAlive())
     {
         StopPartyAssist("the bot is dead");
+        return false;
+    }
+
+    // A rider goes on to its party: it takes a target when it is on foot.
+    if (BotPaceOrders::Rides(me))
+    {
+        StopPartyAssist("the bot rides to its party");
         return false;
     }
 

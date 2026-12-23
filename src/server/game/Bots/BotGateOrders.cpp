@@ -26,6 +26,7 @@
 #include "BotGatherCapacity.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
+#include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPrepOrders.h"
 #include "BotPullerOrders.h"
@@ -883,7 +884,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         bool held = false;
         if (hold.Guard)
         {
-            hold.NeedMs = BotGateRules::GuardHoldMs(hold.Guard->GetExactDist2d(sp.X, sp.Y), puller->GetSpeed(MOVE_RUN),
+            hold.NeedMs = BotGateRules::GuardHoldMs(hold.Guard->GetExactDist2d(sp.X, sp.Y), BotPaceOrders::FootSpeed(puller),
                 uint32(GATE_CALL_USE_SEC * 1000.0), GATE_GUARD_LEAVE_MS);
             held = BotHoldOrders::StandOf(controller, run, hold.Guard, hold.NeedMs) == BotHoldRules::Stand::Held;
             if (!held)
@@ -903,7 +904,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             float toYd = std::numeric_limits<float>::max();
             for (BotGateRules::Helper const& helper : helpers)
                 toYd = std::min(toYd, float(std::hypot(sp.X - helper.X, sp.Y - helper.Y)));
-            double const arriveSec = BotGateRules::CalledArriveSec(toYd, GATE_CALL_USE_SEC, std::hypot(sp.X - rallyX, sp.Y - rallyY), puller->GetSpeed(MOVE_RUN));
+            double const arriveSec = BotGateRules::CalledArriveSec(toYd, GATE_CALL_USE_SEC, std::hypot(sp.X - rallyX, sp.Y - rallyY), BotPaceOrders::FootSpeed(puller));
             double killSec = -1.0, survSec = -1.0;
             fits = BotGatherCapacity::FitsCalled(controller, puller, run, joins, arriveSec, now, killSec, survSec);
             if (party.CallFits != int8(fits))
@@ -971,7 +972,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         {
             order->Gate.Errand = true;
             order->Gate.Held = holds[errand.Site].Guard != nullptr;
-            order->Gate.BoundMs = BotGateRules::ErrandBoundMs(yd, member->GetSpeed(MOVE_RUN), GATE_ERRAND_USE_MS)
+            order->Gate.BoundMs = BotGateRules::ErrandBoundMs(yd, BotPaceOrders::FootSpeed(member), GATE_ERRAND_USE_MS)
                 + (order->Gate.Held ? GATE_GUARD_BOUND_MS : 0);
             run.Gates.Away[member->GetGUID()] = now;
         }
@@ -1604,7 +1605,7 @@ bool BotGateOrders::Execute(BotInstanceController& controller, Player* bot, Run&
         if (Creature const* const guard = GuardOf(gate->Uses[spawn->UseIdx], *spawn, bot->GetMap(), bot->GetGroup()))
         {
             float const yd = bot->GetExactDist2d(spawn->X, spawn->Y);
-            switch (BotHoldOrders::StandOf(controller, run, guard, BotGateRules::GuardHoldMs(yd, bot->GetSpeed(MOVE_RUN),
+            switch (BotHoldOrders::StandOf(controller, run, guard, BotGateRules::GuardHoldMs(yd, BotPaceOrders::FootSpeed(bot),
                 uint32(GATE_CALL_USE_SEC * 1000.0), 0)))
             {
                 case BotHoldRules::Stand::Coming:
