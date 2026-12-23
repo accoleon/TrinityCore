@@ -68,8 +68,6 @@ namespace Creatures
     static constexpr uint32 WildSnake               = 262439;
     static constexpr uint32 EarthTomb               = 262353;
     static constexpr uint32 CreditCurseAccepted     = 267632;
-    static constexpr uint32 CreditRock              = 265318;
-    static constexpr uint32 CreditRockHidden        = 265323;
 }
 
 static constexpr uint32 ItemOssifiedRelic = 274422;
@@ -117,19 +115,6 @@ struct npc_image_of_astalor_coiled_isle : public ScriptedAI
             player->KilledMonsterCredit(Creatures::CreditCurseAccepted);
             TC_LOG_INFO("scripts.prey", "Coiled Isle: {} accepted the curse", player->GetName());
         }
-        return true;
-    }
-};
-
-// Ossified Rock beside Sanctum Attendant Ethrandil
-struct go_coiled_isle_ossified_rock : public GameObjectAI
-{
-    using GameObjectAI::GameObjectAI;
-
-    bool OnGossipHello(Player* player) override
-    {
-        player->KilledMonsterCredit(Creatures::CreditRock);
-        player->KilledMonsterCredit(Creatures::CreditRockHidden);
         return true;
     }
 };
@@ -770,7 +755,6 @@ void AddSC_coiled_isle_prey()
     RegisterCreatureAI(npc_ralkala_earth_tomb);
 
     // GameObjects
-    RegisterGameObjectAI(go_coiled_isle_ossified_rock);
     RegisterGameObjectAI(go_coiled_isle_ossified_relic);
 
     // Spells

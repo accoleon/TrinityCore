@@ -2602,6 +2602,25 @@ namespace BotQuestDetail
         return credited.contains(entry);
     }
 
+    uint32 SummoningTalkNpc(QuestObjective const& objective)
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || CreatureEntryIsSpawned(uint32(objective.ObjectID)))
+            return 0;
+        CreatureTemplate const* const summoned = sObjectMgr->GetCreatureTemplate(uint32(objective.ObjectID));
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(objective.QuestID);
+        if (!summoned || !summoned->ScriptID || !quest)
+            return 0;
+        for (QuestObjective const& talk : quest->GetObjectives())
+        {
+            if (talk.Type != QUEST_OBJECTIVE_TALKTO || talk.ObjectID <= 0 || !CreatureEntryIsSpawned(uint32(talk.ObjectID)))
+                continue;
+            CreatureTemplate const* const npc = sObjectMgr->GetCreatureTemplate(uint32(talk.ObjectID));
+            if (npc && npc->ScriptID && (npc->npcflag & UNIT_NPC_FLAG_GOSSIP))
+                return npc->Entry;
+        }
+        return 0;
+    }
+
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
@@ -2618,6 +2637,7 @@ namespace BotQuestDetail
             return false;
 
         return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
+            && !SummoningTalkNpc(objective)                    // A talk of the same quest summons it
             && !GetSpellClickCreditIndex().contains(entry)     // A script-summoned creature the bot spell-clicks
             && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use spell credits it
     }

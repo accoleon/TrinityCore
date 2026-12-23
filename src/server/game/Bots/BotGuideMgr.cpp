@@ -3101,6 +3101,7 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     constexpr float STEP_CREATURE_YD = 80.0f;
     constexpr float POINT_CREATURE_YD = 5.0f;
     constexpr float SPAWN_FLOOR_YD = 8.0f;
+    constexpr float SPAWN_FEET_YD = 1.5f;
     if (!step.HasWorldCoordinate)
         return false;
     std::vector<uint32> named = step.NpcEntries();
@@ -3170,9 +3171,15 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     std::vector<float> floors;
     for (FloorProbe const& f : all)
         floors.push_back(f.Z);
-    float const floor = NearestFloor(floors, best->Z);
+    float floor = NearestFloor(floors, best->Z);
     if (std::fabs(floor - best->Z) > SPAWN_FLOOR_YD)
         return false;
+    // A creature that stands under or inside a model (a portal's arch, a crystal) has a floor without headroom, which the
+    // probe drops: the nearest floor is then the model's top. The surface under its feet is the one it is met on.
+    if (atSpawn && std::fabs(floor - best->Z) > SPAWN_FEET_YD)
+        if (float const under = bot->GetMap()->GetHeight(bot->GetPhaseShift(), sx, sy, best->Z + SPAWN_FEET_YD, true, 2.0f * SPAWN_FEET_YD);
+            std::fabs(under - best->Z) <= SPAWN_FEET_YD)
+            floor = under;
     x = sx;
     y = sy;
     z = floor;

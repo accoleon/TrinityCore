@@ -954,6 +954,8 @@ private:
         // step stalled, and the count is what eventually gives up on a step whose
         // priced option credits nothing at all. Cleared by Advance.
         uint32 PaidGossipAttempts = 0;
+        // Since when SummonByTalk waits at the NPC for the group (0 = not waiting). Cleared by Advance.
+        uint32 SummonTalkSinceMs = 0;
         // Gossip hellos at the row's own objective creature (GossipObjectiveCreature) that raised no objective total in
         // a row, and the total the last one saw. Cleared by Advance.
         uint32 ObjectiveGossipTries = 0;
@@ -2400,6 +2402,10 @@ private:
     /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
     /// (the step then advances when \a advance).
     bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
+    /// The row's own open objective is a creature that a talk of the same quest summons (SummoningTalkNpc): the bot goes to
+    /// the NPC, waits there for its group's members on the same objective, and picks the options its gossip offers until the
+    /// creature stands. True while it does; false with the creature in sight, which the row then fights.
+    bool SummonByTalk(Player* bot, State& state, BotGuideStep const& step);
     /// A `talk` row naming a creature whose spell click (for this bot, its conditions met) sends the bot on a
     /// taxi path (SPELL_EFFECT_SEND_TAXI: Zygor's `clicknpc Scourge Gryphon##29501` before `Fly Up to Archerus |noway`):
     /// walk to it and click it as a player does; the row is done once that flight has landed, or at once when the bot

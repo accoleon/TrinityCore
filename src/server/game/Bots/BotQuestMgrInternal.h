@@ -313,6 +313,9 @@ namespace BotQuestDetail
         return text;
     }
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective);
+    /// The spawned NPC whose gossip brings \a objective's creature: the creature has a script and stands nowhere in the
+    /// world, and the same quest has a talk objective at a spawned NPC with a scripted gossip. 0 when there is none.
+    uint32 SummoningTalkNpc(QuestObjective const& objective);
     std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry);
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId);
     /// An objective with no credit at all that nothing in the world data can credit: a MONSTER objective

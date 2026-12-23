@@ -1690,6 +1690,19 @@ namespace
         return step.GossipOptionId != 0 || !step.GossipOptionText.empty();
     }
 
+    /// The row's own open objective counts a creature that stands nowhere in the world, and the row names a gossip option of
+    /// a spawned NPC with a script of its own: that script gives the credit when the option is picked.
+    bool StepGossipOptionGivesCredit(Player* bot, BotGuideStep const& step)
+    {
+        if (step.Action != BotGuideAction::Talk || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || !StepNamesGossipOption(step)
+            || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || !CreatureEntryIsSpawned(step.NpcId))
+            return false;
+        CreatureTemplate const* npc = sObjectMgr->GetCreatureTemplate(step.NpcId);
+        QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+        return npc && npc->ScriptID && own && own->Type == QUEST_OBJECTIVE_MONSTER && !bot->IsQuestObjectiveComplete(step.QuestId, own->ID)
+            && !CreatureEntryIsSpawned(uint32(own->ObjectID));
+    }
+
     /// The option of the bot's open gossip menu the step names - by its `|gossip N` GossipOptionID
     /// (Zygor's `Select _"I'm ready."_ |gossip 122851`), else by its `Select _"<text>"_`; nullptr when the
     /// step names none or the menu does not offer it. \a pickedBy gets the matcher that picked.
@@ -6280,7 +6293,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
                 && sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin() != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end())
                 return true;
         }
-        return false;
+        return questId == step.QuestId && StepGossipOptionGivesCredit(bot, step);
     };
     uint32 questId = creditsNpc(step.QuestId) ? step.QuestId : 0;
     for (uint16 slot = 0; !questId && slot < MAX_QUEST_LOG_SIZE; ++slot)
@@ -6626,6 +6639,68 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     if (advance)
         Advance(bot, state);
+    return true;
+}
+
+bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr uint32 GROUP_WAIT_MS = 60000;
+    constexpr float GROUP_NEAR_YD = 15.0f;
+    constexpr float GROUP_COMING_YD = 400.0f;
+    Quest const* const quest = step.QuestId && step.ObjectiveIndex >= 1 ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+    QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!own || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || bot->IsQuestObjectiveComplete(step.QuestId, own->ID))
+        return false;
+    uint32 const npcEntry = SummoningTalkNpc(*own);
+    if (!npcEntry || bot->IsInCombat())
+        return false;
+    if (bot->FindNearestCreature(uint32(own->ObjectID), BOT_CREATURE_SEARCH_RANGE, true))
+        return false;
+    Creature* const npc = bot->FindNearestCreature(npcEntry, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc || !bot->InSamePhase(npc))
+        return false;
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (!npc->IsGossip() || (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_PAID_GOSSIP_RETRY_MS))
+        return true;                                        // the talk is done and the creature is on its way
+    if (!state.PaidGossipAttempts)
+    {
+        // Who has no part in the talk may have none in the kill, so the first pick waits for those still on their way.
+        if (!state.SummonTalkSinceMs)
+            state.SummonTalkSinceMs = now | 1u;
+        if (Group const* const group = bot->GetGroup(); group && getMSTimeDiff(state.SummonTalkSinceMs, now) < GROUP_WAIT_MS)
+            for (GroupReference const& ref : group->GetMembers())
+                if (Player const* const member = ref.GetSource(); member != bot && member->IsInMap(bot) && member->IsAlive()
+                    && member->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+                    && member->GetDistance(npc) > GROUP_NEAR_YD && member->GetDistance(npc) < GROUP_COMING_YD)
+                    return true;
+    }
+
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    state.LastPaidGossipMs = now;
+    GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+    std::vector<GossipMenuItem> const items(menu.GetMenuItems().begin(), menu.GetMenuItems().end());
+    int32 const menuId = int32(menu.GetMenuId());
+    if (items.empty())
+        return true;
+    // The first option first, the smallest part a player can take in it; any of them after that.
+    GossipMenuItem const& pick = state.PaidGossipAttempts ? Trinity::Containers::SelectRandomContainerElement(items) : items.front();
+    ++state.PaidGossipAttempts;
+    state.LastInteractNpcId = npc->GetEntry();
+    InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "picked").Str("kind", "summon_talk")
+        .UInt("creature", uint32(own->ObjectID)).UInt("menu", uint32(menuId)).UInt("option", pick.OrderIndex).Str("option_text", pick.OptionText).Emit();
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = pick.GossipOptionID;
+    select.GossipID = menuId;
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
     return true;
 }
 
@@ -7486,6 +7561,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     return;
             }
         }
+
+        if (step.QuestId == questId && SummonByTalk(bot, state, step))
+            return;
 
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
         // objective of the row's quest is pressed instead of fighting the creature.
@@ -8401,6 +8479,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    if (step.Action == BotGuideAction::Objective && SummonByTalk(bot, state, step))
+        return;
+
     // An open required objective nothing in the world data credits (no spawn, no KillCredit1/KillCredit2, no
     // SmartAI credit: a client-side course such as skyriding rings) is credited at the point the guide names for it;
     // a point no walk path reaches is where the mechanic lands a player, and the bot is set down there.
@@ -8475,7 +8556,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && own->StorageIndex >= 0
             && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
         {
-            std::vector<uint32> const& creditors = GetKillCreditCreatures(uint32(own->ObjectID));
+            std::vector<uint32> creditors = GetKillCreditCreatures(uint32(own->ObjectID));
+            if (creditors.empty() && SummoningTalkNpc(*own)
+                && bot->FindNearestCreature(uint32(own->ObjectID), BOT_CREATURE_SEARCH_RANGE, true))
+                creditors.push_back(uint32(own->ObjectID));
             std::vector<uint32> prey;
             std::vector<Creature*> const seenCreditors = NearestOfEachEntry(bot, creditors, BOT_CREATURE_SEARCH_RANGE, true);
             for (std::size_t i = 0; i < creditors.size(); ++i)
@@ -9692,6 +9776,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             DoClick(bot, state, aliased);
             return;
         }
+
+        // Nor one of its name: a creature here whose spell click credits the row's quest stands in for the object.
+        if (CreditSpellClickObjective(bot, state, step))
+            return;
     }
 
     // A click line names one tablet-like object of a quest whose objectives are several gameobjects (one objective per
@@ -10492,6 +10580,9 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use || step.Action == BotGuideAction::Buy)
     {
         if (!ownOpen)
+            return false;
+        // The option the row names is the interaction; the skip is for one that was picked in vain.
+        if (state.PaidGossipAttempts < BOT_PAID_GOSSIP_MAX_ATTEMPTS && StepGossipOptionGivesCredit(bot, step))
             return false;
     }
     else if (turnIn)
