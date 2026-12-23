@@ -3613,7 +3613,12 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     else if (!state.QuestWalkBlockedSinceMs)
         state.QuestWalkBlockedSinceMs = now ? now : 1;
     bool const blockedStall = state.QuestWalkBlockedSinceMs && now - state.QuestWalkBlockedSinceMs >= QUEST_WALK_BLOCKED_FIRE_MS;
-    if (!blockedStall && ((restart && !flipOnly) || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS))
+    // A point held above the floor (BotTravelMgr::PointHeldAloft) near a bot below it is not walked to at all: the
+    // routed stall handling flies there at once.
+    constexpr float QUEST_WALK_ALOFT_YD = 40.0f;
+    bool const aloft = !held && d2 <= QUEST_WALK_ALOFT_YD && z - bot->GetPositionZ() > BotTravelMgr::FLOOR_YD
+        && BotTravelMgr::CanFlyByTravel(bot) && BotTravelMgr::PointHeldAloft(bot, x, y, z);
+    if (!blockedStall && !aloft && ((restart && !flipOnly) || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS))
     {
         // The watchdog's own state, written when it changes (the executor's rows): held by combat/a cast, progressing,
         // or 5 s without progress.
@@ -3626,7 +3631,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         }
         return false;
     }
-    emit("fired", blockedStall ? "steer_blocked" : "");
+    emit("fired", aloft ? "aloft" : blockedStall ? "steer_blocked" : "");
     state.QuestWalkBlockedSinceMs = 0;
     // The routed stall handling takes the bot from here: a trip from where it stands to the walk's target.
     BotGuideStep const* gstep = state.Route && step < state.Route->Steps.size() ? &state.Route->Steps[step] : nullptr;

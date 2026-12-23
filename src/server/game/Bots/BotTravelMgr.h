@@ -471,6 +471,10 @@ public:
     /// True while \a bot casts something it has to wait out: any cast or channel but an endless channel that moving
     /// does not break (the hold on an object's fuse or line, carried to where it is used).
     static bool WaitsOutCast(Player const* bot);
+    /// A point no walk can stand at: geometry holds it at its own height, the navmesh floor under it lies more than
+    /// FLOOR_YD below, and no polygon lies within FLOOR_YD of its height (a beam, a shelf). An imprecise z over open
+    /// floor has no geometry at its height and is not one.
+    static bool PointHeldAloft(Player const* bot, float x, float y, float z);
 
     /// The line probe TryFlyTo flies, shared with the air price: samples the ground
     /// every 25 yd, refuses on a no-fly area, on cruise - start z > 400 and on a vmap block.

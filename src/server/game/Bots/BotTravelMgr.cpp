@@ -1871,6 +1871,18 @@ std::string BotTravelMgr::DescribeThreat(Creature const* c, Player const* bot, f
         c->GetLevelForTarget(bot), reach, yd);
 }
 
+bool BotTravelMgr::PointHeldAloft(Player const* bot, float x, float y, float z)
+{
+    constexpr float ALOFT_BOX_YD = 1.0f;
+    constexpr float ALOFT_SEARCH_YD = 30.0f;
+    constexpr float ALOFT_HOLD_YD = 1.0f;
+    float const floor = BotSteer::NavFloorZ(bot->GetMap(), bot->GetPhaseShift(), x, y, z, ALOFT_BOX_YD, ALOFT_SEARCH_YD);
+    if (std::isnan(floor) || z - floor <= FLOOR_YD)
+        return false;
+    float const held = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z + 0.5f, true, 100.0f);
+    return held > INVALID_HEIGHT && std::fabs(held - z) <= ALOFT_HOLD_YD;
+}
+
 bool BotTravelMgr::WaitsOutCast(Player const* bot)
 {
     if (!bot->HasUnitState(UNIT_STATE_CASTING))
@@ -3355,20 +3367,6 @@ namespace
     /// that runs the hop's one island test.
     constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
 
-    /// A point no walk can stand at: geometry holds it at its own height, the navmesh floor under it lies more than
-    /// FLOOR_YD below, and no polygon lies within FLOOR_YD of its height (a beam, a shelf). An imprecise z over open
-    /// floor has no geometry at its height and is not one.
-    bool PointHeldAloft(Player const* bot, float x, float y, float z)
-    {
-        constexpr float ALOFT_BOX_YD = 1.0f;
-        constexpr float ALOFT_SEARCH_YD = 30.0f;
-        constexpr float ALOFT_HOLD_YD = 1.0f;
-        float const floor = BotSteer::NavFloorZ(bot->GetMap(), bot->GetPhaseShift(), x, y, z, ALOFT_BOX_YD, ALOFT_SEARCH_YD);
-        if (std::isnan(floor) || z - floor <= BotTravelMgr::FLOOR_YD)
-            return false;
-        float const held = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z + 0.5f, true, 100.0f);
-        return held > INVALID_HEIGHT && std::fabs(held - z) <= ALOFT_HOLD_YD;
-    }
     /// A walk hop's path is scanned for harmful liquid over its first ROUTED_LIQUID_SCAN_YD, at the hop's open
     /// and again within ROUTED_LIQUID_NEAR_YD of its point (the liquid round a point far away lies past the first scan);
     /// at most ROUTED_LIQUID_FLIGHTS crossings are flown per hop.
