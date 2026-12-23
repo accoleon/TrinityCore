@@ -1,0 +1,34 @@
+foot 25 15 144 IN 
+  live  ('0', 'open', '-', 'vmap obstacle on the climb; no run-out heading has a clear climb') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 30 yd at heading 195 deg to (107.5, -1078.2, 1490.4); then direct: vmap obstacle on the descent; approach 60 yd out at heading 15 deg, 40 yd up (349.9, -1013.3, 1490.4)', '-')
+foot 25 15 144 OUT 
+  live  ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 414 deg to (347.6, -995.3, 1490.4); then direct: vmap obstacle on the descent; approach 45 yd out at heading 76 deg, 15 yd up (302.8, -985.1, 1465.4)', '-') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 324 deg to (360.4, -1079.2, 1490.4); then direct: vmap obstacle on the descent; approach 60 yd out at heading 9 deg, 40 yd up (351.3, -1019.8, 1490.4)', '-')
+foot 25 15 99 OUT 
+  live  ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 324 deg to (360.4, -1079.2, 1490.4); then direct: vmap obstacle on the descent; approach 45 yd out at heading -4 deg, 15 yd up (353.2, -1022.2, 1465.4)', '-') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 324 deg to (360.4, -1079.2, 1490.4); then direct: vmap obstacle on the descent; approach 45 yd out at heading -4 deg, 15 yd up (353.2, -1022.1, 1465.4)', '-')
+foot 45 15 189 IN 
+  live  ('0', 'open', '-', 'vmap obstacle on the descent; no approach point has a clear line down') 
+  slice ('1', 'approach', 'direct: vmap obstacle on the descent; approach 60 yd out at heading 144 deg, 40 yd up (219.3, -1014.9, 1490.4)', '-')
+foot 45 15 234 IN 
+  live  ('0', 'open', '-', 'vmap obstacle on the climb; no run-out heading has a clear climb') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 30 yd at heading 131 deg to (116.7, -1047.9, 1490.4); then direct: vmap obstacle on the descent; approach 60 yd out at heading 304 deg, 40 yd up (319.2, -1129.4, 1490.4)', '-')
+foot 45 15 234 OUT 
+  live  ('0', 'open', '-', 'vmap obstacle on the climb; no run-out heading has a clear climb') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 9 deg to (371.4, -1034.6, 1490.4); then direct: vmap obstacle on the descent; approach 60 yd out at heading 253 deg, 40 yd up (267.7, -1137.2, 1490.4)', '-')
+foot 45 15 99 OUT 
+  live  ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 324 deg to (360.4, -1079.1, 1490.4); then direct: vmap obstacle on the descent; approach 25 yd out at heading 35 deg, 15 yd up (325.9, -984.9, 1465.4)', '-') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 324 deg to (360.4, -1079.2, 1490.4); then direct: vmap obstacle on the descent; approach 25 yd out at heading 35 deg, 15 yd up (325.9, -984.9, 1465.4)', '-')
+foot 45 15 9 OUT 
+  live  ('1', 'runout', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 99 deg to (303.0, -984.3, 1490.4)', '-') 
+  slice ('1', 'runout', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 54 deg to (347.6, -995.3, 1490.4)', '-')
+gy 25 15 245 OUT 
+  live  ('0', 'open', '-', 'vmap obstacle on the climb; no run-out heading has a clear climb') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 20 deg to (368.3, -1022.7, 1490.4); then direct: vmap obstacle on the descent; approach 60 yd out at heading 348 deg, 40 yd up (360.4, -1078.6, 1490.4)', '-')
+gy 25 15 155 IN 
+  live  ('0', 'open', '-', 'vmap obstacle on the descent; no approach point has a clear line down') 
+  slice ('1', 'approach', 'direct: vmap obstacle on the descent; approach 60 yd out at heading 68 deg, 40 yd up (312.0, -977.7, 1490.4)', '-')
+gy 45 15 245 OUT 
+  live  ('0', 'open', '-', 'vmap obstacle on the climb; no run-out heading has a clear climb') 
+  slice ('1', 'runout_approach', 'direct: vmap obstacle on the climb; run-out 60 yd at heading 20 deg to (368.3, -1022.7, 1490.4); then direct: vmap obstacle on the descent; approach 60 yd out at heading 310 deg, 40 yd up (331.6, -1130.8, 1490.4)', '-')
+probes 124 same ok/shape/detail 113
