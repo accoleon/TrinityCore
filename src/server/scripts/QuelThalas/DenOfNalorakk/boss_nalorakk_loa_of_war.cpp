@@ -533,6 +533,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         Creature* zuljarra = GetZuljarra();
         if (!zuljarra || !me->GetVictim())
             return false;
+        _barrierRaised = false;
+        _barrierSentMs = 0;
         me->CastSpell(me, SPELL_ONSLAUGHT_START, TRIGGERED_FULL_MASK);
         SpellCastResult result = me->CastSpell(zuljarra, SPELL_OVERWHELMING_ONSLAUGHT, CastSpellExtraArgs());
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Overwhelming Onslaught {} on Zul'jarra result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_OVERWHELMING_ONSLAUGHT), uint32(result));
@@ -547,6 +549,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             return;
         _barrierZuljarra = zuljarra->GetGUID();
         _barrierRaised = false;
+        _barrierSentMs = std::max<uint32>(GameTime::GetGameTimeMS(), 1);
         // A victim out of the arena (a wiped party running back) gets no leap: she raises the barrier where she stands.
         if (me->GetExactDist2d(tank) > BARRIER_MAX_TANK_RANGE)
         {
@@ -559,7 +562,9 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         Position dest(me->GetPositionX() + std::cos(angle) * dist, me->GetPositionY() + std::sin(angle) * dist, tank->GetPositionZ(), Position::NormalizeOrientation(angle + float(M_PI)));
         float z = dest.GetPositionZ();
         zuljarra->UpdateAllowedPositionZ(dest.GetPositionX(), dest.GetPositionY(), z);
-        dest.m_positionZ = z;
+        // A gap in the floor behind the tank gives another surface's height: Forceful Slam at her place would then miss a
+        // tank who stands on it, and Nalorakk's next casts would not reach her.
+        dest.m_positionZ = NalorakkMythicCycle::BarrierLandingZ(tank->GetPositionZ(), z);
         zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
         zuljarra->GetMotionMaster()->Clear();
         // Defensive Stance is a channel her movement interrupts (ChannelInterruptFlags 0x1018): she raises it as she lands.
@@ -567,7 +572,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         arrival.SpellId = SPELL_DEFENSIVE_STANCE;
         arrival.Target = zuljarra->GetGUID();
         zuljarra->GetMotionMaster()->MoveJump(1, dest, 20.0f, {}, {}, {}, false, false, {}, &arrival);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Zul'jarra leaps behind {} to ({:.1f}, {:.1f}) from ({:.1f}, {:.1f}), Defensive Stance {} on landing", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), dest.GetPositionX(), dest.GetPositionY(), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Zul'jarra leaps behind {} to ({:.1f}, {:.1f}, {:.1f}; ground {:.1f}) from ({:.1f}, {:.1f}), Defensive Stance {} on landing", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), z, zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
     }
 
     static bool IsBehindBarrier(Unit const* nalorakk, Unit const* zuljarra, Unit const* player)
@@ -772,6 +777,14 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                 }
     }
 
+    // What the running Onslaught's hits leave to the players behind Zul'jarra: their full damage once no barrier can stand.
+    float OnslaughtShare(Creature const* zuljarra) const
+    {
+        bool const raised = _barrierRaised || (zuljarra && zuljarra->HasAura(SPELL_DEFENSIVE_STANCE));
+        return NalorakkMythicCycle::BarrierComes(raised, _barrierSentMs != 0, Milliseconds(GameTime::GetGameTimeMS() - _barrierSentMs))
+            ? BARRIER_DAMAGE_SHARE : 1.0f;
+    }
+
     // Overwhelming Onslaught in progress, the cast or its aura: its bar names Zul'jarra only, and its hits reach every player.
     void AddOnslaughtHits(std::vector<UpcomingCast>& out) const
     {
@@ -780,7 +793,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         hit.SpellId = SPELL_ONSLAUGHT_DAMAGE;
         hit.Kind = Target::Aoe;
         hit.HitInterval = OnslaughtHitInterval;
-        hit.DamageShare = BARRIER_DAMAGE_SHARE;
+        Creature const* const zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
+        hit.DamageShare = OnslaughtShare(zuljarra);
         Spell const* const current = me->FindCurrentSpellBySpellId(SPELL_OVERWHELMING_ONSLAUGHT);
         if (current && current->getState() == SPELL_STATE_PREPARING)
         {
@@ -790,7 +804,6 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             out.push_back(hit);
             return;
         }
-        Creature const* const zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
         Aura const* const aura = zuljarra ? zuljarra->GetAura(SPELL_OVERWHELMING_ONSLAUGHT) : nullptr;
         if (!aura)
             return;
@@ -1164,6 +1177,7 @@ private:
     bool _holding = false;             // rooted and not swinging (UpdateHold)
     Milliseconds _sincePull = 0ms;      // Mythic: the fight's time, the cycle's clock
     uint32 _mythicNext = 0;            // Mythic: the next NalorakkMythicCycle step
+    uint32 _barrierSentMs = 0;         // Zul'jarra was sent to raise it for the running Onslaught (0: not)
     ObjectGuid _barrierZuljarra;
     uint32 _cycleStep = 0;             // 0: first Maul due, 1: Forceful Roar due, 2: second Maul due, 3: Fury due
     std::vector<ObjectGuid> _furyQueue; // the Echoes this Fury still activates, in order

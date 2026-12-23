@@ -120,3 +120,22 @@ TEST_CASE("Nalorakk Mythic cycle: Echoing Maul strikes by the member's centre", 
     // Inside the radius plus a player's 1.5 yd of combat reach, and not struck.
     REQUIRE_FALSE(MaulStrikes(8.8f));
 }
+
+TEST_CASE("Nalorakk Mythic cycle: Zul'jarra lands on the tank's floor", "[NalorakkMythicCycle]")
+{
+    REQUIRE(BarrierLandingZ(-23.4f, -23.2f) == -23.2f);
+    REQUIRE(BarrierLandingZ(-23.4f, -25.0f) == -25.0f);
+    // A surface far above or below the arena.
+    REQUIRE(BarrierLandingZ(-23.4f, -65.0f) == -23.4f);
+    REQUIRE(BarrierLandingZ(-23.4f, 18.2f) == -23.4f);
+    // No ground found at all.
+    REQUIRE(BarrierLandingZ(-23.4f, -200000.0f) == -23.4f);
+}
+
+TEST_CASE("Nalorakk Mythic cycle: an Onslaught without a barrier is announced at its full damage", "[NalorakkMythicCycle]")
+{
+    REQUIRE(BarrierComes(true, true, 9000ms));
+    REQUIRE(BarrierComes(false, true, 400ms));
+    REQUIRE_FALSE(BarrierComes(false, true, 4000ms));
+    REQUIRE_FALSE(BarrierComes(false, false, 0ms));
+}

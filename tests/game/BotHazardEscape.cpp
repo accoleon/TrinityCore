@@ -662,6 +662,32 @@ TEST_CASE("Hazards: a walk and an impact still to land", "[bothazard]")
     REQUIRE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 0.3f, -5.0f, 0.0f, 12.0f, 0.0f, 7.0f));
 }
 
+TEST_CASE("Hazards: a strafe's arc and an impact still to land", "[bothazard]")
+{
+    // A strafe round a target from outside the circle that comes into it before the impact lands.
+    std::vector<std::pair<float, float>> const arc = { { -4.5f, 6.6f }, { -2.0f, 6.2f }, { -0.3f, 5.5f } };
+    REQUIRE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.8f, arc, 7.0f));
+    // It lands before the arc is there, or away from the arc.
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.1f, arc, 7.0f));
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(20.0f, 0.0f, 6.5f, 0.8f, arc, 7.0f));
+    // The other way round leaves it alone; a way out from inside is none.
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.8f, { { -4.5f, 6.6f }, { -8.0f, 8.0f } }, 7.0f));
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.1f, { { -3.0f, 0.0f }, { -9.0f, 0.0f } }, 7.0f));
+    // A charge of a few yards from melee reach ends in it.
+    REQUIRE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.45f, { { 4.3f, -7.9f }, { 3.4f, -4.1f } }, 25.0f));
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 6.5f, 0.45f, {}, 25.0f));
+}
+
+TEST_CASE("Hazards: only a walk to the spot is the escape", "[bothazard]")
+{
+    REQUIRE(BotHazard::MoveEndsAtSpot(true, 47.1f, -98.5f, 47.1f, -98.5f, 1.5f));
+    REQUIRE(BotHazard::MoveEndsAtSpot(true, 47.9f, -99.0f, 47.1f, -98.5f, 1.5f));
+    // A strafe that took its place ends elsewhere.
+    REQUIRE_FALSE(BotHazard::MoveEndsAtSpot(true, 53.0f, -100.7f, 47.1f, -98.5f, 1.5f));
+    // A walk that waits for its launch.
+    REQUIRE(BotHazard::MoveEndsAtSpot(false, 0.0f, 0.0f, 47.1f, -98.5f, 1.5f));
+}
+
 TEST_CASE("The way out of a front arc is square to its side edge and nearer the caster", "[Bots]")
 {
     float const half = float(M_PI) / 3.0f;

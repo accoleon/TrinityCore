@@ -1884,6 +1884,8 @@ private:
         float MaxCentreHeadingDeg = 0.0f;  // ... and off the arc's centre while strafing
         uint32 Segments = 0;          // strafe arcs launched
         float ArcCenterX = 0.0f, ArcCenterY = 0.0f;  // the target's position the arc circles
+        bool StrikeNear = false;      // an arc of this hold led into an area about to strike
+        bool EscapeKept = false;      // the walk out of a hazard went on through this hold
         bool ArcClipped = false;      // a collision cut the last arc short
         bool Jumped = false;          // the bot was teleported mid-cast: the strafe ended there
         uint32 Probes = 0;            // collision probes over the cast's arc builds
@@ -2110,6 +2112,7 @@ private:
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // how the ordered spot was chosen
     float _hazardMoveX = 0.0f;
+    uint32 _hazardAgainMs = 0;          // the escape's walk was last issued again after another mover took its place
     float _hazardMoveY = 0.0f;
     float _hazardMoveZ = 0.0f;          // the ordered spot's own floor
     bool _hazardMoveRooted = false;     // the spot was ordered while a root held the bot
@@ -2122,6 +2125,7 @@ private:
     bool _carriedMoving = false;
     bool _carriedRefusedLogged = false;
     bool _carriedWaits = false;         // the bearer fights on until its walk to the spot is due
+    bool _carriedDue = false;           // the walk to the spot has become due once: it is not put off again for this aura
     bool _carriedNarrow = false;
     bool _carriedLeastBad = false;      // the spot is a boss encounter's least-bad drop
     uint64 _carriedWaitOrderId = 0;     // the order whose wait for a cast in progress was logged

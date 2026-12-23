@@ -1,0 +1,25 @@
+Second build, one Mythic party, one kill:
+INFO [103510] i1 Nalorakk: Zul'jarra leaps behind Viadoka to (4998.9, -4843.4, -23.4; ground -23.4) from (4957.3, -4844.6), Defensive Stance 1261776 on landing
+INFO [113520] i1 Nalorakk: Forceful Slam 1297797 at Zul'jarra (4998.9, -4843.4) result 0
+INFO [118525] i1 Forceful Slam 1297797 at (4998.9, -4843.4) hits 1: Viadoka
+carried rows, bot | event | count (build before the last correction):
+97|carried_hold",|6
+97|carried_leave"|6
+98|carried_hold",|11
+98|carried_leave"|11
+99|carried_hold",|8
+99|carried_leave"|8
+last build:
+97|carried_hold",|2
+97|carried_leave"|2
+98|carried_hold",|1
+98|carried_leave"|1
+99|carried_hold",|2
+99|carried_leave"|2
+deaths: 0
+The ground under the recorded landing spot (bots position at 4977.5 -4819.5 -23.4 map 2825):
+  ground: vmap -64.68, no-vmap -64.68, from top -64.68
+  navmesh (map 2825): nearest poly box 3 yd: poly at (4977.6, -4820.6, -23.3), 1.1 yd away
+Unit cases:
+All tests passed (4556 assertions in 97 test cases)
+

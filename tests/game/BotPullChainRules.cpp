@@ -310,3 +310,11 @@ TEST_CASE("BotPullChainRules: a member a drawn creature goes for goes to the pul
     REQUIRE(PullerLegYd(45.0f, [](float yd) { return yd < 10.0f; }) == 8.0f);
     REQUIRE(PullerLegYd(45.0f, [](float) { return false; }) == 0.0f);
 }
+
+TEST_CASE("BotPullChainRules: a member lets a creature that runs to the tank come to the stand before it charges it", "[bots][pullchain]")
+{
+    REQUIRE(ChargeWaits(true, true, 17.0f));            // on its way, far from the tank
+    REQUIRE_FALSE(ChargeWaits(true, true, 6.0f));       // it is at the stand
+    REQUIRE_FALSE(ChargeWaits(false, true, 17.0f));     // it stands out there and will not come
+    REQUIRE_FALSE(ChargeWaits(true, false, 17.0f));     // it runs at a member: that one is stopped, not waited for
+}

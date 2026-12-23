@@ -364,6 +364,21 @@ namespace BotHazard
     /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands (`WalkMeetsImpact`).
     bool StepMeetsStrike(Player* bot, float x, float y);
 
+    /// Whether a way along \a path (its first point is where it starts) at \a speed (yd/s) stands in the circle as it lands in
+    /// \a landsInSec, or at the path's end when it lands later, and deeper in it than at the start.
+    TC_GAME_API bool PathMeetsImpact(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed);
+
+    /// Whether \a bot's way along \a path in a dungeon fight ends up in an announced strike at a point as it lands.
+    bool PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path);
+
+    /// The same for a charge of \a bot to (x, y), however short: also one to a target in melee reach.
+    bool ChargeMeetsStrike(Player* bot, float x, float y);
+
+    /// Whether the move a bot is on carries out its escape to (spotX, spotY): the move's end (or the walk's target behind it) lies
+    /// within \a arrivedYd of the spot. Another mover's walk has its own end. One that waits for its launch has none yet
+    /// (\a hasEnd false) and is left to it.
+    TC_GAME_API bool MoveEndsAtSpot(bool hasEnd, float endX, float endY, float spotX, float spotY, float arrivedYd);
+
     /// The same for a charge or a leap of \a bot that lands at (x, y).
     bool ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except = nullptr);
 

@@ -1,0 +1,34 @@
+
+bot Viadoka BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear provision tank mplus 20
+  .bots give Viadoka 241321 1
+
+bot Kukokarna Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear provision healer mplus 20
+  .bots give Kukokarna 241321 1
+
+bot Tuflashora Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear provision dps mplus 20
+  .bots give Tuflashora 241322 1
+
+bot Tretrarreisa Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear provision dps mplus 20
+  .bots give Tretrarreisa 241324 1
+
+bot Saedragliaxa Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear provision dps mplus 20
+  .bots give Saedragliaxa 241321 1
+
+party Viadoka,Kukokarna,Tuflashora,Tretrarreisa,Saedragliaxa
+  instance 2825 mythic
+  cleared 3207,3208

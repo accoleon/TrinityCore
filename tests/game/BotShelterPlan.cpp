@@ -633,3 +633,11 @@ TEST_CASE("BotShelterPlan: the tank walks on to a shelter nearer to its pack whi
     // A shelter that is hardly nearer is not worth the walk.
     REQUIRE_FALSE(BotShelterPlan::WalksOn(2000, 3000, 18600, 19.0f));
 }
+
+TEST_CASE("BotShelterPlan: a member leaves its shelter for the tank's only when a heal does not reach from one to the other", "[bots][shelter]")
+{
+    REQUIRE(LeavesForTanks(-1.0f));             // it stands on none
+    REQUIRE_FALSE(LeavesForTanks(12.0f));       // two parts of one shelter, or neighbours
+    REQUIRE_FALSE(LeavesForTanks(HEAL_APART_YD));
+    REQUIRE(LeavesForTanks(66.0f));
+}

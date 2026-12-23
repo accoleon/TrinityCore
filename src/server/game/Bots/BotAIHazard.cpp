@@ -1553,8 +1553,29 @@ bool BotAI::UpdateCombatHazardAvoidance()
     bool const areaUrgent = BotHazard::IsCastArea(*threat) && castLeftMs > 0 && budgetYd >= 0.0f && chosenPathYd > CAST_AREA_URGENT_SHARE * budgetYd;
     bool const sameSpot = _hazardHasMove
         && std::hypot(_hazardMoveX - x, _hazardMoveY - y) < HAZARD_SPOT_ARRIVED_YD;
-    bool const inFlight = sameSpot
+    // Another mover's point walk (a strafe for a cast) is not the escape: the escape's own walk ends at the spot, or at a
+    // leg point of the walk to it.
+    bool inFlight = sameSpot
         && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    constexpr uint32 HAZARD_AGAIN_MS = 500;
+    if (inFlight && (!_hazardAgainMs || getMSTimeDiff(_hazardAgainMs, nowMs) >= HAZARD_AGAIN_MS) && me->IsSplineEnabled() && me->movespline->Initialized() && !me->movespline->Finalized())
+    {
+        G3D::Vector3 const end = me->movespline->FinalDestination();
+        float walkX = end.x;
+        float walkY = end.y;
+        float walkZ = end.z;
+        inFlight = BotHazard::MoveEndsAtSpot(true, end.x, end.y, x, y, HAZARD_SPOT_ARRIVED_YD)
+            || (BotSteer::GetWalkTarget(me->GetGUID(), end, walkX, walkY, walkZ)
+                && BotHazard::MoveEndsAtSpot(true, walkX, walkY, x, y, HAZARD_SPOT_ARRIVED_YD));
+        if (!inFlight)
+        {
+            _hazardAgainMs = nowMs ? nowMs : 1;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "escape_again").Str("source", BotHazard::GetSourceName(*threat))
+                .UInt("spell_id", threat->SpellId).Real("spot_x", x).Real("spot_y", y).Real("move_x", walkX).Real("move_y", walkY).Emit();
+            // The steering still holds its walk to this spot: it plans again from here.
+            BotSteer::Forget(me->GetGUID());
+        }
+    }
     bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, me->GetPositionZ(), HAZARD_SPOT_ARRIVED_YD);
 
     // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch

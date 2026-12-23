@@ -150,6 +150,8 @@ namespace
 
 namespace BotShelterPlan
 {
+    bool LeavesForTanks(float apartYd) { return apartYd < 0.0f || apartYd > HEAL_APART_YD; }
+
     std::vector<EscapeShape> ShapesFor(View const& view, int32 index)
     {
         std::vector<EscapeShape> shapes = view.Shapes;

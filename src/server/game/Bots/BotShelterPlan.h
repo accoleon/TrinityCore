@@ -208,6 +208,12 @@ namespace BotShelterPlan
         Point target, float reachYd);
     /// The hazard-free spots of shelter \a e, nearest \a prefer first (\a prefer itself when it is one).
     TC_GAME_API std::vector<Point> SpotsIn(BotShelterEllipse const& e, std::vector<BotHazard::EscapeShape> const& shapes, Point prefer);
+    /// Two shelters whose centres lie further apart than this put a healer on one out of reach of a member on the other: a 40 yd heal
+    /// less the way both stand off the centre.
+    constexpr float HEAL_APART_YD = 30.0f;
+    /// Whether a member leaves the shelter it stands on for the tank's, \a apartYd between their centres (below 0: it stands on none):
+    /// the healer and the members it keeps up are out of each other's reach for as long as the hazard runs when the two lie far apart.
+    TC_GAME_API bool LeavesForTanks(float apartYd);
     /// The member's goal: a hazard-free spot of shelter \a first nearest \a prefer, else of another ellipse of the same
     /// shelter, else of the nearest other shelter within `ReachYd`; `Index` -1 when none is hazard-free and reached.
     TC_GAME_API Goal Choose(View const& view, int32 first, Point prefer);

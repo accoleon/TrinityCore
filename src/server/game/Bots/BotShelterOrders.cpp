@@ -20,6 +20,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
 #include "BotOrderEmit.h"
+#include "BotOutputModel.h"
 #include "BotPatrolOrders.h"
 #include "BotShelterPlan.h"
 #include "CellImpl.h"
@@ -425,7 +426,18 @@ namespace
         return std::size_t(f.Index) < state.shelters.size() && InEllipse(state.shelters[f.Index], f.X, f.Y, 0.0f);
     }
 
-    /// \a bot's shelter for the seek: the one it stands on, else the tank's when the member gets there before the hazard,
+    /// The living healer of \a bot's group on its map; none without one.
+    Player* HealerOf(Player* bot)
+    {
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& ref : group->GetMembers())
+                if (Player* const member = ref.GetSource(); member && member != bot && member->IsInWorld() && member->GetMap() == bot->GetMap()
+                    && member->IsAlive() && BotOutputModel::Store::RoleOf(member) == BotOutputModel::Role::Healer)
+                    return member;
+        return nullptr;
+    }
+
+    /// \a bot's shelter for the seek: the one it stands on unless the tank's lies out of heal reach of it, else the tank's when the member gets there before the hazard,
     /// else its own nearest by path; and its spot there, as a shelter order still to be issued. \a replaced is the member's
     /// order this one takes the place of. None when the member reaches no shelter at all.
     std::optional<Order> Pick(BotOrder::Board& board, Player* bot, Run const& run, BotShelterState const& state, uint32 now,
@@ -439,13 +451,14 @@ namespace
             : ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), INSIDE_MARGIN_YD);
         float yd = 0.0f;
         char const* via = moved ? "hazard" : "inside";
-        if (index < 0 && !isTank)
+        if (!isTank && !moved)
             if (Order const* const tankOrder = OpenOf(board, run.Tank); tankOrder && !tankOrder->Shelter.Wait
-                && std::size_t(tankOrder->Shelter.Index) < state.shelters.size())
+                && tankOrder->Shelter.Index != index && std::size_t(tankOrder->Shelter.Index) < state.shelters.size())
             {
                 BotShelterEllipse const& e = state.shelters[tankOrder->Shelter.Index];
+                float const apartYd = index < 0 ? -1.0f : std::hypot(state.shelters[index].X - e.X, state.shelters[index].Y - e.Y);
                 float const z = GroundZ(bot, e.X, e.Y, bot->GetPositionZ());
-                if (PathYd(bot, e.X, e.Y, z, yd) && WalkMs(bot, yd) <= state.msUntilWind + 1000)
+                if (BotShelterPlan::LeavesForTanks(apartYd) && PathYd(bot, e.X, e.Y, z, yd) && WalkMs(bot, yd) <= state.msUntilWind + 1000)
                 {
                     index = tankOrder->Shelter.Index;
                     via = "tank";
@@ -455,6 +468,26 @@ namespace
         {
             index = NearestByPath(bot, state, idle, [](BotShelterEllipse const&) { return true; }, yd);
             via = "own";
+            // The tank keeps the party's healer in reach: a shelter the healer does not get to in time is taken only when the tank
+            // reaches none the healer does.
+            Player* const healer = isTank && index >= 0 ? HealerOf(bot) : nullptr;
+            auto const healerComes = [&](BotShelterEllipse const& e)
+            {
+                float healerYd = 0.0f;
+                return InEllipse(e, healer->GetPositionX(), healer->GetPositionY(), 0.0f)
+                    || (PathYd(healer, e.X, e.Y, GroundZ(healer, e.X, e.Y, healer->GetPositionZ()), healerYd) && WalkMs(healer, healerYd) <= state.msUntilWind);
+            };
+            if (healer && !healerComes(state.shelters[index]))
+            {
+                float sharedYd = 0.0f;
+                int32 const shared = NearestByPath(bot, state, idle, healerComes, sharedYd);
+                if (shared >= 0 && WalkMs(bot, sharedYd) <= state.msUntilWind)
+                {
+                    index = shared;
+                    yd = sharedYd;
+                    via = "healer";
+                }
+            }
         }
 
         if (index < 0)

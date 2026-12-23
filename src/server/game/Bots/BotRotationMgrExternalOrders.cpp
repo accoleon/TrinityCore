@@ -18,6 +18,7 @@
 #include "BotRotationMgr.h"
 #include "BotEncounterReport.h"
 #include "BotAI.h"
+#include "BotAfterTankOrders.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
 #include "BotPullPlanOrders.h"
@@ -104,8 +105,15 @@ namespace
         return out;
     }
 
-    /// The walls \a program casts on the bot from its `self_deadly` rows.
-    std::vector<uint32> WallSpellsOf(BotRotationDsl::Program const& program) { return OwnSpellsOf(program, BotRotationDsl::G_SelfDeadly); }
+    /// The walls \a program casts on the bot from its `self_deadly` rows. A strike that only throws creatures back (`bot_peel_spell`) takes
+    /// nothing off a hit under way: its row still casts it, no order counts on it.
+    std::vector<uint32> WallSpellsOf(BotRotationDsl::Program const& program)
+    {
+        std::vector<uint32> walls = OwnSpellsOf(program, BotRotationDsl::G_SelfDeadly);
+        std::vector<uint32> const& pushes = BotAfterTankOrders::PushSpells();
+        std::erase_if(walls, [&](uint32 spell) { return std::find(pushes.begin(), pushes.end(), spell) != pushes.end(); });
+        return walls;
+    }
 
     BotRotationDsl::Program const* ProgramOf(Player* player)
     {

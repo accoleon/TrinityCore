@@ -20,6 +20,8 @@
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
+#include "BotPullChainRules.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
 #include "BotWayOrders.h"
@@ -732,10 +734,15 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             float const landAngle = row.Spell == 36554 ? target->GetOrientation() + float(M_PI) : target->GetAbsoluteAngle(me);
             float const landX = target->GetPositionX() + std::cos(landAngle) * target->GetCombatReach();
             float const landY = target->GetPositionY() + std::sin(landAngle) * target->GetCombatReach();
+            Position stack;
+            Unit* const held = tank ? nullptr : target->GetVictim();
+            bool const comes = held && held != me && held->IsPlayer() && sBotLfgMgr->IsPartyTank(held->ToPlayer()) && BotPullChainOrders::StackAnchor(me, stack)
+                && BotPullChainRules::ChargeWaits(target->isMoving(), true, stack.GetExactDist2d(landX, landY));
             BotEncounter::NoGo noGo;
             char const* const refusedCharge = dist > info->GetMaxRange(false, me) ? "range_far"
                 : dist < info->GetMinRange(false) ? "range_near" : !me->IsWithinLOSInMap(target) ? "los"
                 : !me->IsValidAttackTarget(target) ? "invalid_target"
+                : comes ? "comes_to_stand"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
                 : BotHazard::LandsInCastArea(me, landX, landY) ? "landing_hazard"

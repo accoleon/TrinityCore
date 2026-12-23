@@ -511,6 +511,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedMoving = false;
         _carriedRefusedLogged = false;
         _carriedWaits = false;
+        _carriedDue = false;
         _carriedNarrow = false;
         _carriedLeastBad = false;
         _carriedOrderId = 0;
@@ -963,9 +964,11 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     // names the creature it leaves) and nothing takes the aura off before: the others keep clear of the spot it has announced.
     float const travel = std::hypot(_carriedX - me->GetPositionX(), _carriedY - me->GetPositionY());
     Unit const* const victim = me->GetVictim();
-    bool const waits = !atEnd && !carried.Row->DropEdge && gatherReach && !query.HasMinFrom && posture == CombatPosture::Melee
-        && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) && victim && me->IsWithinMeleeRange(victim)
-        && BotHazard::CarriedMayWait(travel, speed, carried.RemainingMs);
+    // Each step of the walk leaves more time than it needs: once due it goes on, or the bearer turns back to its target after every step.
+    if (!BotHazard::CarriedMayWait(travel, speed, carried.RemainingMs))
+        _carriedDue = true;
+    bool const waits = !_carriedDue && !atEnd && !carried.Row->DropEdge && gatherReach && !query.HasMinFrom && posture == CombatPosture::Melee
+        && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) && victim && me->IsWithinMeleeRange(victim);
     if (waits != _carriedWaits)
     {
         _carriedWaits = waits;

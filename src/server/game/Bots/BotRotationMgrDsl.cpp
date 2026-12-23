@@ -912,6 +912,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("meets_wanderer", castId, rule.Line);
                 continue;
             }
+            // Nor one that has the bot in an area as it strikes, however short the way (a kick that charges from melee reach).
+            if (!orderedGrave && BotHazard::ChargeMeetsStrike(bot, landX, landY))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 26u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_strike")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                noteBlocked("lands_in_strike", castId, rule.Line);
+                continue;
+            }
             // Nor one that lands inside the area a creature's running cast is about to hit.
             if (!bot->IsWithinMeleeRange(castTarget) && BotHazard::LandsInCastArea(bot, landX, landY))
             {

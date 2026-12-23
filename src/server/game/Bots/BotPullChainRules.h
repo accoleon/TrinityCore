@@ -87,6 +87,9 @@ namespace BotPullChainRules
     constexpr bool Focuses(Phase const& phase, bool tank, bool packEmpty) { return Lasts(phase) && !tank && !packEmpty; }
     /// The pack stacks on the tank: from the stand's start (\a standAtMs, 0: not reached) to the fight's end.
     constexpr bool Stacks(Phase const& phase, uint32 standAtMs) { return standAtMs && Lasts(phase); }
+    /// A member does not charge a creature that is still on its way to the tank (\a moves, \a onTank) and would be met further from it
+    /// than the stand (\a landToTankYd): it comes by itself, and out there it and what runs with it turn on whoever strikes first.
+    constexpr bool ChargeWaits(bool moves, bool onTank, float landToTankYd) { return moves && onTank && landToTankYd > STAND_BACK_YD; }
     /// The gathered pack is the party's fight once the gather ends.
     constexpr bool FightsAfter(Phase const& phase, bool tankAlive) { return !phase.Wipe && !phase.Ending && tankAlive; }
 

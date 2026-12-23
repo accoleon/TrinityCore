@@ -1775,6 +1775,60 @@ bool BotHazard::StepMeetsStrike(Player* bot, float x, float y)
     return !strikes.empty() && WalkMeetsWanderer(bot, strikes, x, y);
 }
 
+bool BotHazard::PathMeetsImpact(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed)
+{
+    if (path.empty())
+        return false;
+    constexpr float DeeperYd = 0.5f;
+    float left = std::max(0.0f, speed * landsInSec);
+    std::pair<float, float> at = path.front();
+    for (std::size_t i = 1; i < path.size() && left > 0.0f; ++i)
+    {
+        float const stepYd = std::hypot(path[i].first - at.first, path[i].second - at.second);
+        float const share = stepYd > left ? left / stepYd : 1.0f;
+        at.first += (path[i].first - at.first) * share;
+        at.second += (path[i].second - at.second) * share;
+        left -= stepYd;
+    }
+    float const atLanding = std::hypot(at.first - centreX, at.second - centreY);
+    return atLanding < radius && atLanding < std::hypot(path.front().first - centreX, path.front().second - centreY) - DeeperYd;
+}
+
+namespace
+{
+    // An announced landing time is read a world update early or late.
+    constexpr float STRIKE_TIME_SLACK_SEC = 0.3f;
+
+    bool PathMeetsStrikeAt(Player* bot, std::vector<std::pair<float, float>> const& path, float speed)
+    {
+        if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())
+            return false;
+        int64 const now = int64(GameTime::GetGameTimeMS());
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+            if (hazard.StrikesAtMs > now && hazard.HasPoint && !hazard.HasToward && !hazard.Frontal && hazard.HalfWidth <= 0.0f
+                && BotHazard::PathMeetsImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN,
+                    float(hazard.StrikesAtMs - now) / 1000.0f + STRIKE_TIME_SLACK_SEC, path, speed))
+                return true;
+        return false;
+    }
+}
+
+bool BotHazard::PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path)
+{
+    return PathMeetsStrikeAt(bot, path, bot->GetSpeed(MOVE_RUN));
+}
+
+bool BotHazard::ChargeMeetsStrike(Player* bot, float x, float y)
+{
+    constexpr float ChargeSpeedYd = 25.0f;
+    return PathMeetsStrikeAt(bot, { { bot->GetPositionX(), bot->GetPositionY() }, { x, y } }, ChargeSpeedYd);
+}
+
+bool BotHazard::MoveEndsAtSpot(bool hasEnd, float endX, float endY, float spotX, float spotY, float arrivedYd)
+{
+    return !hasEnd || std::hypot(endX - spotX, endY - spotY) < arrivedYd;
+}
+
 bool BotHazard::ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except)
 {
     constexpr float ChargeSpeedYd = 25.0f;

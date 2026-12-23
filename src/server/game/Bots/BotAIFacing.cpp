@@ -384,6 +384,19 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
                 break;
         }
         flush();
+        // Not into an area about to strike.
+        if (path.size() >= 2)
+        {
+            std::vector<std::pair<float, float>> way;
+            way.reserve(path.size());
+            for (G3D::Vector3 const& point : path)
+                way.emplace_back(point.x, point.y);
+            if (BotHazard::PathMeetsStrike(me, way))
+            {
+                _faceHold.StrikeNear = true;
+                return false;
+            }
+        }
         // The arc ends before a closed door it would cross (the server has no collision with a door).
         if (path.size() >= 2 && BotDoorRows::CutBotMove(me, path, "face_hold_arc") == 2)
             return false;
@@ -518,6 +531,15 @@ void BotAI::SaveFaceHoldChase()
 
 void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
 {
+    // The walk out of a hazard goes on: neither a strafe nor a stop takes its place.
+    if (IsHazardEscaping())
+    {
+        if (!_faceHold.EscapeKept)
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "escape_kept").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why).Emit();
+        _faceHold.EscapeKept = true;
+        return;
+    }
     MotionMaster* const motion = me->GetMotionMaster();
     // The hold's measures - d3 the core chase's (IsInDist), d2 the horizontal one, and the floor of the chase
     // on this target before the strafe replaces it (its range's minimum plus both hitboxes; both hitboxes when no chase
@@ -553,7 +575,7 @@ void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
         .Str("side", _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none"))
         .Bool("stand_still", _faceHold.StandStill).Bool("moving_cast", movingCast).Real("distance", me->GetDistance(target))
         .Real("d2", me->GetExactDist2d(target)).Real("d3", me->GetExactDist(target)).Real("dz", me->GetPositionZ() - target->GetPositionZ())
-        .Real("chase_floor", chaseFloor).Emit();
+        .Real("chase_floor", chaseFloor).Bool("strike_near", _faceHold.StrikeNear).Emit();
 }
 
 void BotAI::StartFaceHold(Spell const* spell, Unit* target)
