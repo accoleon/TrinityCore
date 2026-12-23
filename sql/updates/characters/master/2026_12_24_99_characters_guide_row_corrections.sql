@@ -1,10 +1,11 @@
 -- "Stay a While" (70132): the talk with Veritistrasz whose option is 63862 credits the quest's second objective. A guide
--- that has a row of its own for that objective keeps its rows.
+-- that has a row of its own for that objective keeps its rows. A RestedXP row names the first objective's credit entry
+-- 198729 as a kill; it becomes the talk with Veritistrasz (194076) that the option belongs to.
 UPDATE `bot_guide_step` s
 LEFT JOIN (SELECT DISTINCT `guide` FROM `bot_guide_step` WHERE `quest_id` = 70132 AND `action` = 'talk' AND `objective_index` = 2 AND `gossip_option_id` IS NULL) other
     ON other.`guide` = s.`guide`
-SET s.`objective_index` = 2, s.`complete_cond` = 1789764549
-WHERE s.`quest_id` = 70132 AND s.`action` = 'talk' AND s.`npc_id` = 194076 AND s.`gossip_option_id` = 63862
+SET s.`action` = 'talk', s.`npc_id` = 194076, s.`objective_index` = 2, s.`complete_cond` = 1789764549
+WHERE s.`quest_id` = 70132 AND s.`action` IN ('talk', 'kill') AND s.`npc_id` IN (194076, 198729) AND s.`gossip_option_id` = 63862
     AND s.`complete_cond` = 959969345 AND other.`guide` IS NULL;
 
 -- The kill rows whose guide line writes `| q quest/objective` with a space, which the import does not read: the row belongs to
