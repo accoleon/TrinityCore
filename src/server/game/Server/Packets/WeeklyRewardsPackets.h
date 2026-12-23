@@ -77,7 +77,7 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             uint8 Result = 0;
-            uint32 DisplaySeasonID = 0;
+            int32 SeasonNumber = 0;                                 // DisplaySeason.db2 Season, not its ID
             std::vector<WeeklyRewardActivity> Activities;
             std::vector<WeeklyRewardTierProgress> TierProgress;
         };
@@ -105,7 +105,7 @@ namespace WorldPackets
 
             WorldPacket const* Write() override;
 
-            uint32 DisplaySeasonID = 0;
+            int32 SeasonNumber = 0;                                 // DisplaySeason.db2 Season, not its ID
             std::vector<WeeklyRewardSlot> Slots;
         };
 

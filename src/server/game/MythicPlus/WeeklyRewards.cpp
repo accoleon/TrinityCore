@@ -554,7 +554,7 @@ WeeklyRewardClaimResult PlayerWeeklyRewards::Claim(uint32 thresholdId)
 void PlayerWeeklyRewards::SendProgress() const
 {
     WorldPackets::WeeklyRewards::WeeklyRewardsProgressResult progress;
-    progress.DisplaySeasonID = sWeeklyRewardMgr->GetDisplaySeasonId();
+    progress.SeasonNumber = sMythicPlusMgr->GetSeasonNumber();
     if (!sWeeklyRewardMgr->IsEnabled())
     {
         progress.Result = 1; // NoSeason
@@ -618,7 +618,10 @@ void PlayerWeeklyRewards::SendRewards() const
         return;
 
     WorldPackets::WeeklyRewards::WeeklyRewardsResult result;
-    result.DisplaySeasonID = _choices.front().DisplaySeasonId;
+    // the client takes the raid rows' text from the DisplaySeason with this season number
+    if (DisplaySeasonEntry const* displaySeason = sDisplaySeasonStore.LookupEntry(_choices.front().DisplaySeasonId))
+        result.SeasonNumber = displaySeason->Season;
+
     for (WeeklyRewardChoice const& choice : _choices)
     {
         auto slot = std::ranges::find(result.Slots, choice.ThresholdId, &WorldPackets::WeeklyRewards::WeeklyRewardSlot::ThresholdID);

@@ -67,7 +67,7 @@ WorldPacket const* WeeklyRewardsProgressResult::Write()
     _worldPacket << uint8(Result);
     _worldPacket << Size<uint32>(Activities);
     _worldPacket << Size<uint32>(TierProgress);
-    _worldPacket << uint32(DisplaySeasonID);
+    _worldPacket << int32(SeasonNumber);
     for (WeeklyRewardActivity const& activity : Activities)
         _worldPacket << activity;
 
@@ -105,7 +105,7 @@ static ByteBuffer& operator<<(ByteBuffer& data, WeeklyReward const& reward)
 WorldPacket const* WeeklyRewardsResult::Write()
 {
     _worldPacket << Size<uint32>(Slots);
-    _worldPacket << uint32(DisplaySeasonID);
+    _worldPacket << int32(SeasonNumber);
     for (WeeklyRewardSlot const& slot : Slots)
     {
         _worldPacket << uint32(slot.ThresholdID);
