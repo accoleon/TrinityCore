@@ -1,11 +1,18 @@
-/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022546-harandar-voidstorm-before.png  (1280x720 1.05294MB)
-  ok expect 'eval return {i=select(4,UnitPosition("player"))}' results[0].i == 2771 (req=24 -> '2771')
-  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].x != 0 (req=25 -> '-449')
-/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022604-harandar-voidstorm-after.png  (1280x720 977878B)
-/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022629-voidstorm-harandar-before.png  (1280x720 1.37845MB)
-  ok expect 'eval return {i=select(4,UnitPosition("player"))}' results[0].i == 2694 (req=30 -> '2694')
-  ok expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' results[0].x != 0 (req=31 -> '-445')
-/home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/20261223-022652-voidstorm-harandar-after.png  (1280x720 1.13266MB)
+# replies of the client, from /home/accoleon/wowmidnight-runtime/evidence/i1378l/client/portals-client-20261223T102208Z.wth.log
+WTH reply req=1 player=Portalia ok=1 json={"results":[{"a":true}]}
+WTH reply req=6 player=Portalia ok=1 json={"results":[{"i":2694}]}
+WTH reply req=7 player=Portalia ok=1 json={"results":[{"i":2694,"m":2576,"x":-445,"y":-267}]}
+WTH reply req=12 player=Portalia ok=1 json={"results":[{"i":0}]}
+WTH reply req=13 player=Portalia ok=1 json={"results":[{"i":0,"m":2537,"x":-4362,"y":8485}]}
+WTH reply req=16 player=Portalia ok=1 json={"results":[{"i":2771}]}
+WTH reply req=17 player=Portalia ok=1 json={"results":[{"i":2771,"m":2405,"x":-449,"y":895}]}
+WTH reply req=20 player=Portalia ok=1 json={"results":[{"i":0}]}
+WTH reply req=21 player=Portalia ok=1 json={"results":[{"i":0,"m":2393,"x":-4326,"y":8554}]}
+WTH reply req=24 player=Portalia ok=1 json={"results":[{"i":2771}]}
+WTH reply req=25 player=Portalia ok=1 json={"results":[{"i":2771,"m":2405,"x":-449,"y":895}]}
+WTH reply req=30 player=Portalia ok=1 json={"results":[{"i":2694}]}
+WTH reply req=31 player=Portalia ok=1 json={"results":[{"i":2694,"m":2576,"x":-445,"y":-267}]}
+
 ok test /home/accoleon/wowmidnight/stacks/active/i1378l/tree/docs/evidence/i1378l/portals-client.test: 65 command(s)
 evidence: /home/accoleon/wowmidnight/stacks/active/i1378l/client-evidence/portals-client-20261223T102208Z.wth.log
 [exited with code 0]
