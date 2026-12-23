@@ -95,7 +95,7 @@ def main():
     lw_tpl = {r["entry"]: r for r in tsv(d / "lw_creature_template.tsv")}
     lw_tuning = {r["Entry"]: r["ContentTuningID"] for r in tsv(d / "lw_creature_template_difficulty.tsv")
                  if r["DifficultyID"] == "0"}
-    our_tpl = {r["entry"]: r for r in ours(a.stack, f"SELECT entry, name, faction FROM creature_template "
+    our_tpl = {r["entry"]: r for r in ours(a.stack, f"SELECT entry, name FROM creature_template "
                                                     f"WHERE entry IN ({ids})")}
     spawned = {r["id"] for r in ours(a.stack, f"SELECT DISTINCT id FROM creature WHERE id IN ({ids}) "
                                               f"AND guid NOT BETWEEN {base} AND {last}")}
@@ -138,9 +138,8 @@ def main():
 
     faction, tuning = collections.defaultdict(list), collections.defaultdict(list)
     for entry in sorted(set(KILL) | {SUMMONED}, key=int):
-        if our_tpl[entry]["faction"] == "35":
-            ref = lw_tpl.get(entry, {}).get("faction")
-            faction[ref if ref not in (None, "35") else ATTACKABLE_DEFAULT].append(entry)
+        ref = lw_tpl.get(entry, {}).get("faction")
+        faction[ref if ref not in (None, "35") else ATTACKABLE_DEFAULT].append(entry)
         tuning[lw_tuning.get(entry, "2677")].append(entry)
 
     out = ["-- Isle of Dorn (map 2552) and Ringing Deeps (map 2601) quest creatures: spawns, attackable factions and",
