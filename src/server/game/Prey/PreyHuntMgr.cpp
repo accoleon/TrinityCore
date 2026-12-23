@@ -25,7 +25,6 @@
 #include "GameObject.h"
 #include "GameTime.h"
 #include "GossipDef.h"
-#include "Item.h"
 #include "Log.h"
 #include "Map.h"
 #include "NPCPackets.h"
@@ -238,7 +237,6 @@ void PreyHuntMgr::LoadFromDB()
     _zones.clear();
     _targets.clear();
     _values.clear();
-    _rewards.clear();
     _questIds.clear();
 
     if (QueryResult result = WorldDatabase.Query("SELECT Zone, MapID, AreaID FROM prey_hunt_zone"))
@@ -287,21 +285,6 @@ void PreyHuntMgr::LoadFromDB()
                 continue;
             }
             _values[fields[0].GetUInt8()] = values;
-        } while (result->NextRow());
-    }
-
-    if (QueryResult result = WorldDatabase.Query("SELECT Difficulty, Type, Entry, Amount FROM prey_hunt_reward"))
-    {
-        do
-        {
-            Field* fields = result->Fetch();
-            HuntReward reward{ .IsCurrency = fields[1].GetUInt8() != 0, .Entry = fields[2].GetUInt32(), .Amount = fields[3].GetUInt32() };
-            if (reward.IsCurrency ? !sCurrencyTypesStore.LookupEntry(reward.Entry) : !sObjectMgr->GetItemTemplate(reward.Entry))
-            {
-                TC_LOG_ERROR("sql.sql", "Table `prey_hunt_reward` has {} {} that does not exist, skipped", reward.IsCurrency ? "currency" : "item", reward.Entry);
-                continue;
-            }
-            _rewards[fields[0].GetUInt8()].push_back(reward);
         } while (result->NextRow());
     }
 
@@ -530,11 +513,8 @@ void PreyHuntMgr::OnQuestStatusChange(Player* player, uint32 questId)
     if (!active)
         return;
 
-    HuntTarget const target = *active;
     bool const rewarded = player->IsQuestRewarded(questId) || !player->SatisfyQuestWeek(sObjectMgr->GetQuestTemplate(questId), false);
     ResetHunt(player);
-    if (rewarded)
-        GiveRewards(player, target);
 
     TC_LOG_INFO("server.prey", "Prey hunt: {} {} quest {}, the hunt's state is reset", player->GetName(), rewarded ? "turned in" : "dropped", questId);
 }
@@ -777,31 +757,6 @@ void PreyHuntMgr::ResetHunt(Player* player)
         player->RemoveAurasDueToSpell(spellId);
     if (player->IsInWorld())
         PhasingHandler::OnConditionChange(player);
-}
-
-void PreyHuntMgr::GiveRewards(Player* player, HuntTarget const& target) const
-{
-    auto itr = _rewards.find(uint8(target.Difficulty));
-    if (itr == _rewards.end())
-        return;
-
-    for (HuntReward const& reward : itr->second)
-    {
-        if (reward.IsCurrency)
-            player->AddCurrency(reward.Entry, reward.Amount, CurrencyGainSource::WeeklyQuestReward);
-        else
-        {
-            ItemPosCountVec dest;
-            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, reward.Entry, reward.Amount) == EQUIP_ERR_OK)
-            {
-                Item* item = player->StoreNewItem(dest, reward.Entry, true, {}, {}, ItemContext::Quest_Reward);
-                player->SendNewItem(item, reward.Amount, true, false);
-            }
-            else
-                player->SendItemRetrievalMail(reward.Entry, reward.Amount, ItemContext::Quest_Reward);
-        }
-        TC_LOG_INFO("server.prey", "Prey hunt: {} received {} {} x{}", player->GetName(), reward.IsCurrency ? "currency" : "item", reward.Entry, reward.Amount);
-    }
 }
 
 void PreyHuntMgr::RemoveObjects(Player* player, Hunt& hunt) const
