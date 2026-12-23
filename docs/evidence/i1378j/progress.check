@@ -1,3 +1,3 @@
 db world "SELECT CONCAT_WS('/',WorldQuest,CoalescingAnguish,TrapDisarmed,RemnantOfAnguish,AmbushSurvived,Riposte) FROM prey_hunt_value WHERE Difficulty=1" == 18/7/5/5/10/5
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_24_world_prey_hunt_values_measured.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_25_world_prey_hunt_values_measured.sql'" == 1
 log Server.log "Prey hunt: Prey[bceg] revealed its target" == 4
