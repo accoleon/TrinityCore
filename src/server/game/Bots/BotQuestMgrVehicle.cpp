@@ -82,6 +82,14 @@ using namespace BotQuestDetail;
 
 namespace
 {
+    /// Whether \a vehicle cannot be moved by its rider (VEHICLE_FLAG_FIXED_POSITION: a cannon, a hovering platform
+    /// its script moves): the bot issues it no movement while its spells serve an objective.
+    bool IsFixedPositionVehicle(Unit const* vehicle)
+    {
+        Vehicle const* const kit = vehicle ? vehicle->GetVehicleKit() : nullptr;
+        return kit && kit->GetVehicleInfo() && (kit->GetVehicleInfo()->Flags & VEHICLE_FLAG_FIXED_POSITION);
+    }
+
     // A launch from a quest vehicle (Forsaken Catapult 36283's Launch 68659): the seat change, the eject at 1.5 s and the
     // jump at 2.5 s (spell_ioc_launch), then the flight - the bot holds that long before its next vehicle decision.
     constexpr uint32 BOT_VEHICLE_LAUNCH_HOLD_MS = 10000;
@@ -551,7 +559,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             return true;
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
-    if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+    if (!(holdSeated && IsFixedPositionVehicle(vehicle)) && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
         && vehicle->GetMapId() == bot->GetMapId() && vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f)
     {
         if (!state.HasMoveTarget || std::fabs(state.MoveX - x) > 1.0f || std::fabs(state.MoveY - y) > 1.0f
@@ -689,8 +697,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         if (Creature* const ridden = seatedOn ? seatedOn->ToCreature() : nullptr;
             ridden && ridden->GetCharmerGUID() == bot->GetGUID() && !ridden->GetVehicleBase() && !VehicleRunsOwnPath(ridden)
             && !IsSceneItemVehicle(bot, ridden, state.SceneStep == state.Step && state.SceneUseMs)
-            && !(ridden->GetVehicleKit() && ridden->GetVehicleKit()->GetVehicleInfo()
-                 && (ridden->GetVehicleKit()->GetVehicleInfo()->Flags & VEHICLE_FLAG_FIXED_POSITION)))
+            && !IsFixedPositionVehicle(ridden))
         {
             Creature const* nearestElite = nullptr;
             std::list<Creature*> around;
@@ -1875,6 +1882,9 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
         state.WeaponVehicle = vehicle->GetGUID();
     if (!drive || !driveTarget)
         return drive && serves ? VehicleEngage::Waiting : VehicleEngage::None;
+    // A fixed vehicle holds where it is until a target is in its spells' reach.
+    if (IsFixedPositionVehicle(vehicle))
+        return VehicleEngage::Waiting;
 
     // Steer the vehicle at the target, as a player drives it into the spell's reach; re-aimed when the
     // target moved or the last leg ended.

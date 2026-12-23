@@ -899,7 +899,7 @@ class spell_azure_span_vehicle_defense : public AuraScript
                     init.MoveTo(hover.GetPositionX(), hover.GetPositionY(), hover.GetPositionZ(), false);
                     init.SetFly();
                     init.SetVelocity(8.0f);
-                }, POINT_DISC_HOVER, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                }, POINT_DISC_HOVER, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
                 TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: the Arcane Disc of {} rises", rider->GetGUID().ToString());
                 break;
             }
@@ -931,7 +931,7 @@ class spell_azure_span_vehicle_defense : public AuraScript
                         init.MoveTo(home.GetPositionX(), home.GetPositionY(), home.GetPositionZ() + 1.0f, false);
                         init.SetFly();
                         init.SetVelocity(10.0f);
-                    }, POINT_DISC_HOME, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                    }, POINT_DISC_HOME, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
                 }
                 break;
             case Stage::Landing:

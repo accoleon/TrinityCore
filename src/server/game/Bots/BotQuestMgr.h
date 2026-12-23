@@ -2826,12 +2826,13 @@ private:
     /// once per step (a Guide.step.skip_unreachable event).
     bool WalkableObjective(Player* bot, State& state, Creature* creature);
 
-    /// A kill step whose every objective creature in reach was passed over as out of the walk's reach (airborne, on a
-    /// perch) while the bot has no vehicle: an earlier row of the same quest names an NPC whose spell click seats the
-    /// bot on a vehicle (its spell, or a spell it triggers, summons a creature with a VehicleId or under a vehicle
+    /// Board the quest's vehicle again: an earlier row of the same quest names an NPC whose spell click seats the bot
+    /// on a vehicle (its spell, or a spell it triggers, summons a creature with a VehicleId or under a vehicle
     /// SummonProperties; or the NPC is itself a vehicle). The vehicle is gone (a logout, a death, a restart, the seat
-    /// left), so the bot walks back to that NPC and clicks it again; seated, DriveControlledVehicle fights the
-    /// objectives from the vehicle. True while it walks or clicks.
+    /// left), so the bot walks back to that NPC and clicks it; seated, DriveControlledVehicle fights the objectives from
+    /// the vehicle. Called by a kill step whose every objective creature in reach is out of the walk's reach, or has no
+    /// spawn and none alive in the search, and by an objective row whose bound `|invehicle` click leg is already done.
+    /// True while it walks or clicks.
     bool ReboardQuestVehicle(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
 
     /// Loot the corpses the layer's kills left, nearest first, walking to the ones out of

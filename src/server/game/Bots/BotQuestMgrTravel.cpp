@@ -5419,6 +5419,11 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (bot->GetVehicle())
         return;
 
+    // A step whose quest vehicle the bot is walking back to board (ReboardQuestVehicle) plans no trip to its point: the
+    // trip would walk the bot away from the vehicle's NPC.
+    if (state.ReboardStep == state.Step && state.ReboardClickMs)
+        return;
+
     // A bot already on a taxi-click row's destination side (on Acherus, the gryphon below at Death's Breach)
     // plans no trip down to the creature; the row's action advances it.
     if (state.Route)

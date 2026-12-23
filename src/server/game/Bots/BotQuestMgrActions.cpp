@@ -5520,7 +5520,10 @@ bool BotQuestMgr::ReboardQuestVehicle(Player* bot, State& state, BotGuideStep co
         state.ReboardClickMs = 0;
     }
     if (state.ReboardClicks >= BOT_REBOARD_CLICK_MAX)
+    {
+        state.ReboardClickMs = 0;   // given up: the step's travel is planned again
         return false;
+    }
 
     // The nearest earlier row of the quest whose NPC's spell click seats the bot on a vehicle.
     BotGuideStep const* boardRow = nullptr;
@@ -7217,6 +7220,17 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // Creatures a vehicle event summons have no spawn and exist only while the bot rides it: with none alive in the
+    // search, a bot off the quest's vehicle boards it again. A creature with spawns is waited for as usual.
+    if (questId && !bot->GetVehicle()
+        && std::all_of(candidates.begin(), candidates.end(), [](uint32 entry) { return GetCreatureSpawnPoints(entry).empty(); }))
+    {
+        std::vector<Creature*> const near = CreaturesOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE);
+        if (std::none_of(near.begin(), near.end(), [](Creature const* creature) { return creature->IsAlive(); })
+            && ReboardQuestVehicle(bot, state, step, questId))
+            return;
+    }
+
     if (candidates.empty() && step.Bound && questId)
     {
         // A bound kill row whose credit no spawned creature's death gives (79202's 'Earthen in Combat', credited by a
@@ -7868,19 +7882,27 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         if (step.Action == BotGuideAction::Objective && step.ObjectiveIndex >= 1 && state.Route && !bot->GetVehicle()
             && !StepOwnObjectiveFull(bot, step, step.QuestId))
         {
-            bool clickLeg = false;
-            for (uint32 i = state.Step; i > 0 && state.Step - i < 6 && !clickLeg; --i)
+            BotGuideStep const* clickLeg = nullptr;
+            for (uint32 i = state.Step; i > 0 && state.Step - i < 6; --i)
             {
                 BotGuideStep const& row = state.Route->Steps[i - 1];
                 if (row.InVehicle && row.QuestId == step.QuestId)
                 {
                     auto const clicks = sObjectMgr->GetSpellClickInfoMapBounds(row.NpcId);
-                    clickLeg = row.NpcId && clicks.begin() != clicks.end();
+                    if (row.NpcId && clicks.begin() != clicks.end())
+                        clickLeg = &row;
                     break;
                 }
             }
-            if (clickLeg && RewindToVehicleLeg(bot, state, step, step.QuestId))
-                return;
+            // A bound leg already done (its click's credit is held) would be passed again at once: its NPC is clicked
+            // from this row instead.
+            if (clickLeg)
+            {
+                if (clickLeg->Bound && IsBoundStepDone(bot, *clickLeg)
+                        ? ReboardQuestVehicle(bot, state, step, step.QuestId)
+                        : RewindToVehicleLeg(bot, state, step, step.QuestId))
+                    return;
+            }
         }
     }
 
