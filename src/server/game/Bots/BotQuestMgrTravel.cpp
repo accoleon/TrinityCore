@@ -2392,8 +2392,8 @@ namespace BotQuestDetail
     /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives that credit: the spell
     /// carries a SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming the entry, or the clicked creature's own SmartAI
     /// credits an entry other than the creature's on the click (SMART_EVENT_ON_SPELLCLICK) or on being hit
-    /// (SMART_EVENT_SPELLHIT) by the click spell or a spell its TRIGGER_SPELL/FORCE_CAST/FORCE_CAST_2 effects cast, two
-    /// levels deep, from that row or along its link chain. Built once from the creature templates with
+    /// (SMART_EVENT_SPELLHIT) by the click spell or a spell its TRIGGER_SPELL/TRIGGER_MISSILE/FORCE_CAST/FORCE_CAST_2
+    /// effects cast, two levels deep, from that row or along its link chain. Built once from the creature templates with
     /// UNIT_NPC_FLAG_SPELLCLICK and the npc_spellclick_spells rows.
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex()
     {
@@ -2415,8 +2415,8 @@ namespace BotQuestDetail
                     return;
                 for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                     if (effect.TriggerSpell && effect.TriggerSpell != spellId
-                        && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST)
-                            || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2)))
+                        && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE)
+                            || effect.IsEffect(SPELL_EFFECT_FORCE_CAST) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2)))
                         self(self, effect.TriggerSpell, depth + 1, spells);
             };
             for (auto const& [entry, creatureTemplate] : sObjectMgr->GetCreatureTemplates())
