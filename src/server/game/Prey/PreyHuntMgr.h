@@ -228,6 +228,8 @@ private:
 
     mutable std::shared_mutex _huntsLock;
     std::unordered_map<ObjectGuid, std::shared_ptr<Hunt>> _hunts;
+    // Chests counted for the running hunt of a hunter who is logged out
+    std::unordered_map<ObjectGuid, GuidUnorderedSet> _openedChests;
 };
 
 #define sPreyHuntMgr PreyHuntMgr::Instance()

@@ -1,0 +1,38 @@
+# Eight level 90 hunters beside the Hunt Table in Astalor's Sanctum (Silvermoon City).
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Preya human male paladin retribution
+  gear provision dps mplus 2
+  .bots cast Preya 1271434
+
+bot Preyb human male warrior fury
+  gear provision dps mplus 2
+  .bots cast Preyb 1271434
+
+bot Preyc human male mage frost
+  gear provision dps mplus 2
+  .bots cast Preyc 1271434
+
+bot Preyd human male hunter beastmastery
+  gear provision dps mplus 2
+  .bots cast Preyd 1271434
+
+bot Preye human female paladin retribution
+  gear provision dps mplus 2
+  .bots cast Preye 1271434
+
+bot Preyf human female warrior arms
+  gear provision dps mplus 2
+  .bots cast Preyf 1271434
+
+bot Preyg human male warlock destruction
+  gear provision dps mplus 2
+  .bots cast Preyg 1271434
+
+bot Preyh human female rogue outlaw
+  gear provision dps mplus 2
+  .bots cast Preyh 1271434

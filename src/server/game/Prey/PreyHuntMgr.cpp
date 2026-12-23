@@ -108,6 +108,10 @@ constexpr int32 WORLD_STATE_OFFER_BASE = 28969;
 constexpr uint8 WORLD_STATE_OFFER_COUNT = 30;
 constexpr uint8 MAX_DIFFICULTY = 3;
 
+// QuestInfo.Modifiers: every world quest type has 0x100, and so do hidden trackers (0x10) and important quests (0x400)
+constexpr int32 QUEST_INFO_WORLD_QUEST_MASK = 0x510;
+constexpr int32 QUEST_INFO_WORLD_QUEST = 0x100;
+
 constexpr Milliseconds UPDATE_INTERVAL = 500ms;
 constexpr Milliseconds AMBUSH_DURATION = 60s;
 constexpr Milliseconds FALLBACK_DURATION = 2s;
@@ -147,6 +151,13 @@ uint32 GetElement(Player const* player, uint32 element)
 void SetElement(Player* player, uint32 element, uint32 value)
 {
     player->SetDataElementCharacter(element, int64(value));
+}
+
+// the quest's type tells: no quest_template row carries QUEST_FLAGS_EX_IS_WORLD_QUEST
+bool IsWorldQuest(Quest const* quest)
+{
+    QuestInfoEntry const* info = sQuestInfoStore.LookupEntry(quest->GetQuestInfoID());
+    return info && (info->Modifiers & QUEST_INFO_WORLD_QUEST_MASK) == QUEST_INFO_WORLD_QUEST;
 }
 
 bool IsPreyObjectDespawned(Player const* player, HuntObject const& object)
@@ -521,7 +532,7 @@ void PreyHuntMgr::OnQuestStatusChange(Player* player, uint32 questId)
     if (!IsHuntQuest(questId))
     {
         Quest const* quest = GetHunt(player) ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
-        if (quest && quest->IsWorldQuest() && player->GetQuestStatus(questId) == QUEST_STATUS_REWARDED && IsInHuntZone(player))
+        if (quest && IsWorldQuest(quest) && player->GetQuestStatus(questId) == QUEST_STATUS_REWARDED && IsInHuntZone(player))
             if (std::shared_ptr<Hunt> hunt = GetHunt(player))
                 AddProgress(player, *hunt, Activity::WorldQuest);
         return;
@@ -582,6 +593,9 @@ void PreyHuntMgr::OnLogout(Player* player)
             return;
         hunt = std::move(itr->second);
         _hunts.erase(itr);
+        // a chest already counted stays counted when the hunter logs in again
+        if (!hunt->OpenedChests.empty())
+            _openedChests[player->GetGUID()] = std::move(hunt->OpenedChests);
     }
     if (player->IsInWorld())
         RemoveObjects(player, *hunt);
@@ -755,6 +769,8 @@ void PreyHuntMgr::ResumeHunt(Player* player)
     hunt->Target = GetActiveTarget(player);
     {
         std::unique_lock lock(_huntsLock);
+        if (auto opened = _openedChests.extract(player->GetGUID()))
+            hunt->OpenedChests = std::move(opened.mapped());
         _hunts[player->GetGUID()] = hunt;
     }
 
@@ -783,6 +799,7 @@ void PreyHuntMgr::ResetHunt(Player* player)
             hunt = std::move(itr->second);
             _hunts.erase(itr);
         }
+        _openedChests.erase(player->GetGUID());
     }
     if (hunt && player->IsInWorld())
         RemoveObjects(player, *hunt);
