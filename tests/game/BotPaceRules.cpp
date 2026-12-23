@@ -199,6 +199,12 @@ TEST_CASE("BotPaceRules: a rider that stands goes on foot, one held on its run b
 {
     Rider rider;
     rider.LeftYd = 60.0f;
+    // One held before its first step waits longer than one that rode.
+    rider.StandsMs = FOOT_STAND_FIRST_MS - 1;
+    REQUIRE(EndOf(rider) == RideEnd::Rides);
+    rider.StandsMs = FOOT_STAND_FIRST_MS;
+    REQUIRE(EndOf(rider) == RideEnd::Stands);
+    rider.RodeYd = RIDE_BEGUN_YD;
     rider.StandsMs = FOOT_STAND_MS - 1;
     REQUIRE(EndOf(rider) == RideEnd::Rides);
     rider.StandsMs = FOOT_STAND_MS;

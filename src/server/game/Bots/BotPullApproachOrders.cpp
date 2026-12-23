@@ -1432,7 +1432,8 @@ namespace
 
 /// The gather's last step: the puller stands at its stand (`Advance`; a carry gather: in front of its boss) and the
 /// creatures fighting the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
-/// `COLLAPSE_MS`. A carry gather whose boss can be pulled does not wait for that (`BotCarryRules::GoesOnToBoss`).
+/// `COLLAPSE_MS`. A carry gather whose boss can be pulled does not wait for that (`BotCarryRules::GoesOnToBoss`)
+/// when the party takes that boss beside the pack (`BotPrepOrders::BossHolds`).
 void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     Group* const group = tank->GetGroup();

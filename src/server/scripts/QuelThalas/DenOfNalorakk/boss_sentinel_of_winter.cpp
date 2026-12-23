@@ -761,6 +761,11 @@ struct at_sentinel_snowdrift : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
+        // Drifts overlap: who leaves one inside another keeps the aura.
+        if (Unit const* const caster = at->GetCaster())
+            for (AreaTrigger const* const other : caster->GetAreaTriggers(SPELL_SNOWDRIFT))
+                if (other != at && !other->IsRemoved() && other->GetInsideUnits().contains(unit->GetGUID()))
+                    return;
         unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_AURA);
         if (unit->IsPlayer())
             TC_LOG_DEBUG("spells.cast", "Snowdrift: {} left, aura removed, speed rate {:.2f}", unit->GetName(), unit->GetSpeedRate(MOVE_RUN));

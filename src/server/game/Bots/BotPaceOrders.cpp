@@ -138,8 +138,9 @@ namespace
     constexpr uint32 RIDE_RETRY_MS = 5000;
     /// The summon's own end: the cast with the server's delays.
     constexpr uint32 SUMMON_BOUND_MS = 3000;
-    /// A rider goes on foot this far outside a waiting creature's aggro radius.
-    constexpr float RIDE_THREAT_YD = 8.0f;
+    /// A rider goes on foot this far outside a waiting creature's aggro radius: nearer than the way of a ride may pass one
+    /// (`BotWayRules::MARGIN_YD`), so that only a creature that walked up or a rider off its way ends the ride.
+    constexpr float RIDE_THREAT_YD = BotWayRules::MARGIN_YD * 0.5f;
     /// A run-back's last steps to its point are walked.
     constexpr float RUN_BACK_FOOT_YD = 5.0f;
 
@@ -428,6 +429,7 @@ namespace
             view.Route = way && way->Route;
             view.LeftYd = way ? way->LeftYd : 0.0f;
             view.FightYd = fightYd(member);
+            view.RodeYd = rider.RodeYd;
             view.StandsMs = rider.StandMs ? getMSTimeDiff(rider.StandMs, now) : 0;
             for (BotDungeonRoute::Threat const& threat : ThreatsNear(member, 60.0f, RIDE_THREAT_YD))
                 view.PackNear = view.PackNear || member->GetExactDist2d(threat.X, threat.Y) <= threat.Radius;

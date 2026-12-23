@@ -223,7 +223,7 @@ namespace BotSoakPlan
         // The member's own place counts as in the circle this far past the spots' edge: a push that small walks it nowhere.
         constexpr float OwnSlackYd = 0.5f;
         // A spot to walk to lies this far inside the edge of the area that holds: the walk ends short of its point.
-        constexpr float HoldInsetYd = 0.5f;
+        constexpr float HoldInsetYd = 1.5f;
         /// The areas that hurt over a spot, then whether nothing holds it there: the smaller is the better one.
         using Worth = std::pair<std::ptrdiff_t, bool>;
         auto const worthAt = [&](std::pair<float, float> spot, float insetYd) -> Worth

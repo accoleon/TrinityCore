@@ -115,6 +115,9 @@ namespace BotPaceRules
     constexpr float FOOT_PARTY_YD = 12.0f;
     /// A rider that stands this long goes on foot: the walk has ended, or something is to be done here.
     constexpr uint32 FOOT_STAND_MS = 1500;
+    /// The same for a rider that has not ridden yet: the walk it mounted for goes on once a hazard or a member's summon is over.
+    constexpr uint32 FOOT_STAND_FIRST_MS = 5000;
+    constexpr float RIDE_BEGUN_YD = 3.0f;
 
     /// The seconds a ride saves over a walk of \a yd: the summon, then the way at the mount's speed.
     constexpr float RideSavesSec(float yd, float runYdS, float rideYdS)
@@ -162,6 +165,7 @@ namespace BotPaceRules
         float LeftYd = 0.0f;       // up to the place where it goes on foot
         float FightYd = -1.0f;     // to its nearest member that fights (negative: none does)
         uint32 StandsMs = 0;
+        float RodeYd = 0.0f;       // since the summon
     };
 
     enum class RideEnd : uint8 { Rides, Struck, Rests, FightNear, PackNear, Arrived, Stands };
@@ -192,7 +196,7 @@ namespace BotPaceRules
             return RideEnd::PackNear;
         if (rider.LeftYd <= 0.0f)
             return RideEnd::Arrived;
-        return !rider.Route && rider.StandsMs >= FOOT_STAND_MS ? RideEnd::Stands : RideEnd::Rides;
+        return !rider.Route && rider.StandsMs >= (rider.RodeYd < RIDE_BEGUN_YD ? FOOT_STAND_FIRST_MS : FOOT_STAND_MS) ? RideEnd::Stands : RideEnd::Rides;
     }
 
     /// The seconds of a way back of \a yd, \a rideYd of them where a mount carries the member: ridden when that is faster.
