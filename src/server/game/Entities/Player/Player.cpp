@@ -18670,7 +18670,9 @@ void Player::_LoadBGData(PreparedQueryResult result)
 
     m_bgData.bgInstanceID = fields[0].GetUInt32();
     m_bgData.bgTeam       = Team(fields[1].GetUInt16());
-    m_bgData.joinPos      = WorldLocation(fields[6].GetUInt16(),    // Map
+    // the column is 16 bits wide: MAPID_INVALID is stored as its low 16 bits
+    uint16 const joinMapId = fields[6].GetUInt16();
+    m_bgData.joinPos      = WorldLocation(joinMapId != uint16(MAPID_INVALID) ? joinMapId : MAPID_INVALID,
                                           fields[2].GetFloat(),     // X
                                           fields[3].GetFloat(),     // Y
                                           fields[4].GetFloat(),     // Z

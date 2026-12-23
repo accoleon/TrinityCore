@@ -16,6 +16,7 @@
  */
 
 #include "TemporarySummon.h"
+#include "GuardianStatRules.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
 #include "CreatureAI.h"
@@ -703,6 +704,48 @@ void Guardian::InitStats(WorldObject* summoner, Milliseconds duration)
         m_charmInfo->InitCharmCreateSpells();
 
     SetReactState(REACT_AGGRESSIVE);
+}
+
+void Guardian::Update(uint32 diff)
+{
+    switch (GetEntry())
+    {
+        case PET_GHOUL:
+        case PET_BLOOD_BEAST:
+        case PET_RUNE_WEAPON:
+        case PET_PRIMAL_EARTH_ELEMENTAL:
+        case PET_GREATER_EARTH_ELEMENTAL:
+            if (!GetOwner()->IsPlayer())
+                break;
+            if (m_ownerSyncTimer <= diff)
+            {
+                m_ownerSyncTimer = 1000;
+                SyncOwnerCombatStats();
+            }
+            else
+                m_ownerSyncTimer -= diff;
+            break;
+        default:
+            break;
+    }
+
+    Minion::Update(diff);
+}
+
+void Guardian::SyncOwnerCombatStats()
+{
+    Unit const* owner = GetOwner();
+    float const hastePct = GuardianStatRules::HastePct(*owner->m_unitData->ModHaste);
+    if (std::abs(hastePct - m_ownerHastePct) > 0.1f)
+    {
+        if (m_ownerHastePct > 0.0f)
+            ApplyAttackTimePercentMod(BASE_ATTACK, m_ownerHastePct, false);
+        if (hastePct > 0.0f)
+            ApplyAttackTimePercentMod(BASE_ATTACK, hastePct, true);
+        m_ownerHastePct = hastePct;
+    }
+    SetModCastingSpeed(*owner->m_unitData->ModCastingSpeed);
+    UpdateAttackPowerAndDamage();
 }
 
 void Guardian::MakeHunterCompanion()

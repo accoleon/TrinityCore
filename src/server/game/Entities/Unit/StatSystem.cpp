@@ -23,6 +23,7 @@
 #include "Pet.h"
 #include "GameTables.h"
 #include "GameTime.h"
+#include "GuardianStatRules.h"
 #include "ObjectMgr.h"
 #include "SharedDefines.h"
 #include "SpellAuras.h"
@@ -1474,6 +1475,21 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
             val = 0.0f;
             bonusAP = owner->GetTotalAttackPowerValue(BASE_ATTACK) * 0.474f;
             SetBonusDamage(int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * 0.1287f));
+        }
+        else if (GetEntry() == PET_BLOOD_BEAST || GetEntry() == PET_RUNE_WEAPON)
+        {
+            val = 0.0f;
+            bonusAP = owner->GetTotalAttackPowerValue(BASE_ATTACK)
+                * (GetEntry() == PET_BLOOD_BEAST ? GuardianStatRules::BLOOD_BEAST_ATTACK_POWER : GuardianStatRules::RUNE_WEAPON_ATTACK_POWER);
+        }
+        else if (GetEntry() == PET_PRIMAL_EARTH_ELEMENTAL || GetEntry() == PET_GREATER_EARTH_ELEMENTAL)
+        {
+            // Primal Elementalist 117013 summons the primal one and says how much more powerful it is
+            static constexpr uint32 SPELL_PRIMAL_ELEMENTALIST = 117013;
+            AuraEffect const* primal = GetEntry() == PET_PRIMAL_EARTH_ELEMENTAL ? owner->GetAuraEffect(SPELL_PRIMAL_ELEMENTALIST, EFFECT_0) : nullptr;
+            val = 0.0f;
+            bonusAP = GuardianStatRules::EarthElementalAttackPower(float(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC)),
+                primal ? float(primal->GetAmount()) : 0.0f);
         }
         else if (IsSpiritWolf()) //wolf benefit from shaman's attack power
         {

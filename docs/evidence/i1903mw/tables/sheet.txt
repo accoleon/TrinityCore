@@ -1,0 +1,110 @@
+26968381 details Paladin [{'spec': 'Holy', 'count': 1}] {"Speed": {"min": 0, "max": 0}, "Intellect": {"min": 3802, "max": 3802}, "Mastery": {"min": 474, "max": 474}, "Crit": {"min": 839, "max": 839}, "Item Level": {"min": 338, "max": 338}, "Stamina": {"min": 48202, "max": 48202}, "Avoidance": {"min": 384, "max": 384}, "Haste": {"min": 1311, "max": 1311}, "Versatility": {"min": 1204, "max": 1204}, "Leech": {"min": 0, "max": 0}}
+26968381 details Rogue [{'spec': 'Subtlety', 'count': 1}] {"Speed": {"min": 0, "max": 0}, "Agility": {"min": 2809, "max": 2809}, "Mastery": {"min": 1354, "max": 1354}, "Crit": {"min": 1058, "max": 1058}, "Item Level": {"min": 338, "max": 338}, "Stamina": {"min": 45480, "max": 45480}, "Avoidance": {"min": 111, "max": 111}, "Haste": {"min": 864, "max": 864}, "Versatility": {"min": 144, "max": 144}, "Leech": {"min": 212, "max": 212}}
+26968381 details Shaman [{'spec': 'Elemental', 'count': 1}] {"Speed": {"min": 11, "max": 11}, "Intellect": {"min": 3893, "max": 3893}, "Mastery": {"min": 1272, "max": 1272}, "Crit": {"min": 885, "max": 885}, "Item Level": {"min": 338, "max": 338}, "Stamina": {"min": 52100, "max": 52100}, "Avoidance": {"min": 389, "max": 389}, "Haste": {"min": 794, "max": 794}, "Versatility": {"min": 221, "max": 221}, "Leech": {"min": 0, "max": 0}}
+26968381 details Warrior [{'spec': 'Arms', 'count': 1}] {"Speed": {"min": 0, "max": 0}, "Mastery": {"min": 837, "max": 837}, "Crit": {"min": 1330, "max": 1330}, "Item Level": {"min": 338, "max": 338}, "Strength": {"min": 3247, "max": 3247}, "Stamina": {"min": 49893, "max": 49893}, "Avoidance": {"min": 236, "max": 236}, "Haste": {"min": 1178, "max": 1178}, "Versatility": {"min": 107, "max": 107}, "Leech": {"min": 0, "max": 0}}
+26968381 details DeathKnight [{'spec': 'Blood', 'count': 1}] {"Speed": {"min": 164, "max": 164}, "Dodge": {"min": 0, "max": 0}, "Mastery": {"min": 899, "max": 899}, "Stamina": {"min": 80348, "max": 80348}, "Haste": {"min": 1284, "max": 1284}, "Leech": {"min": 0, "max": 0}, "Armor": {"min": 8938, "max": 8938}, "Crit": {"min": 1006, "max": 1006}, "Item Level": {"min": 339, "max": 339}, "Parry": {"min": 1006, "max": 1006}, "Strength": {"min": 2615, "max": 2615}, "Avoidance": {"min": 224, "max": 224}, "Versatility": {"min": 616, "max": 616}}
+26968381 DeathKnight-Blood {'strength': 2615, 'agility': 513, 'intellect': 334, 'stamina': 80348, 'critMelee': 1006, 'critSpell': 1006, 'hasteMelee': 1284, 'mastery': 899, 'versatilityDamageDone': 616}
+   auras [(434033, 'Blood-Soaked Ground', 1), (391458, 'Sanguine Ground', 1), (434261, "Pact of the San'layn", 1), (391395, 'Iron Heart', 1), (434136, 'Bloody Fortitude', 1), (391477, 'Coagulopathy', 1), (391398, 'Bloodshot', 1), (434260, 'The Blood is Life', 1), (434143, 'Infliction of Sorrow', 1), (391571, 'Gloom Ward', 1), (1235110, 'Flask of the Blood Knights', 1), (465, 'Devotion Aura', 1), (1264426, 'Void-Touched', 1), (6673, 'Battle Shout', 1), (1285644, 'Hearty Well Fed', 1), (462854, 'Skyfury', 1)]
+26968381 Paladin-Holy {'strength': 679, 'agility': 215, 'intellect': 3802, 'stamina': 48202, 'critMelee': 839, 'critSpell': 839, 'hasteMelee': 1311, 'mastery': 474, 'versatilityDamageDone': 1204}
+   auras [(465, 'Devotion Aura', 1), (1264426, 'Void-Touched', 1), (1235057, 'Flask of Thalassian Resistance', 1), (462854, 'Skyfury', 1), (1285644, 'Hearty Well Fed', 1)]
+26968381 Warrior-Arms {'strength': 3247, 'agility': 430, 'intellect': 422, 'stamina': 49893, 'critMelee': 1330, 'critSpell': 1330, 'hasteMelee': 1178, 'mastery': 837, 'versatilityDamageDone': 107}
+   auras [(386164, 'Battle Stance', 1), (1303171, 'Vantus Rune: Tides', 1), (1303186, "Vantus Rune: Zul'jan", 1), (1235110, 'Flask of the Blood Knights', 1), (1285644, 'Hearty Well Fed', 1), (386628, 'Unhinged', 1), (6673, 'Battle Shout', 1), (1264426, 'Void-Touched', 1), (462854, 'Skyfury', 1)]
+26968381 Rogue-Subtlety {'strength': 517, 'agility': 2809, 'intellect': 421, 'stamina': 45480, 'critMelee': 1058, 'critSpell': 1058, 'hasteMelee': 864, 'mastery': 1354, 'versatilityDamageDone': 144}
+   auras [(1235108, 'Flask of the Magisters', 1), (1303171, 'Vantus Rune: Tides', 1), (1303187, "Vantus Rune: Ula'tek", 1), (465, 'Devotion Aura', 1), (6673, 'Battle Shout', 1), (53563, 'Beacon of Light', 1), (1264426, 'Void-Touched', 1), (1285644, 'Hearty Well Fed', 1), (462854, 'Skyfury', 1)]
+26968381 Shaman-Elemental {'strength': 269, 'agility': 636, 'intellect': 3893, 'stamina': 52100, 'critMelee': 885, 'critSpell': 885, 'hasteMelee': 794, 'mastery': 1272, 'versatilityDamageDone': 221}
+   auras [(1285644, 'Hearty Well Fed', 1), (1235111, 'Flask of the Shattered Sun', 1), (462854, 'Skyfury', 1), (465, 'Devotion Aura', 1), (156910, 'Beacon of Faith', 1), (1264426, 'Void-Touched', 1), (6673, 'Battle Shout', 1)]
+aa 20 DeathKnight-Blood 401 {'encounter': 1, 'primary': 'Strength', 'primary_value': 2693, 'crit': 1006, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+aa 20 Paladin-Holy 401 {'encounter': 1, 'primary': 'Intellect', 'primary_value': 3802, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+aa 20 Warrior-Arms 401 {'encounter': 1, 'primary': 'Strength', 'primary_value': 3247, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+aa 20 Shaman-Elemental 401 {'encounter': 1, 'primary': 'Intellect', 'primary_value': 3893, 'crit': 821, 'haste': 731, 'mastery': 1649, 'versatility': 678, 'item_level': 338.3}
+aa 20 Rogue-Subtlety 401 {'encounter': 1, 'primary': 'Agility', 'primary_value': 2809, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+aa 20 DeathKnight-Blood 1336 {'encounter': 8, 'primary': 'Strength', 'primary_value': 2749, 'crit': 1006, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+aa 20 Paladin-Holy 1336 {'encounter': 8, 'primary': 'Intellect', 'primary_value': 3802, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+aa 20 Warrior-Arms 1336 {'encounter': 8, 'primary': 'Strength', 'primary_value': 3282, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+aa 20 Shaman-Elemental 1336 {'encounter': 8, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 884, 'haste': 794, 'mastery': 1271, 'versatility': 741, 'item_level': 338.3}
+aa 20 Rogue-Subtlety 1336 {'encounter': 8, 'primary': 'Agility', 'primary_value': 2809, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+aa 20 DeathKnight-Blood 1928 {'encounter': 13, 'primary': 'Strength', 'primary_value': 2776, 'crit': 1181, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+aa 20 Paladin-Holy 1928 {'encounter': 13, 'primary': 'Intellect', 'primary_value': 3841, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+aa 20 Warrior-Arms 1928 {'encounter': 13, 'primary': 'Strength', 'primary_value': 3247, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+aa 20 Shaman-Elemental 1928 {'encounter': 13, 'primary': 'Intellect', 'primary_value': 4019, 'crit': 989, 'haste': 794, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+aa 20 Rogue-Subtlety 1928 {'encounter': 13, 'primary': 'Agility', 'primary_value': 2845, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+ca 20 Monk-Brewmaster 414 {'encounter': 2, 'primary': 'Agility', 'primary_value': 2523, 'crit': 1160, 'haste': 215, 'mastery': 820, 'versatility': 1121, 'item_level': 335.8}
+ca 20 Shaman-Restoration 414 {'encounter': 2, 'primary': 'Intellect', 'primary_value': 3798, 'crit': 1093, 'haste': 544, 'mastery': 1067, 'versatility': 710, 'item_level': 338.4}
+ca 20 Druid-Feral 414 {'encounter': 2, 'primary': 'Agility', 'primary_value': 2672, 'crit': 798, 'haste': 917, 'mastery': 1471, 'versatility': 164, 'item_level': 335.8}
+ca 20 Warrior-Arms 414 {'encounter': 2, 'primary': 'Strength', 'primary_value': 3241, 'crit': 1113, 'haste': 1156, 'mastery': 845, 'versatility': 123, 'item_level': 339.1}
+ca 20 Rogue-Outlaw 414 {'encounter': 2, 'primary': 'Agility', 'primary_value': 3181, 'crit': 1035, 'haste': 977, 'mastery': 496, 'versatility': 754, 'item_level': 338.9}
+ca 20 Monk-Brewmaster 1268 {'encounter': 7, 'primary': 'Agility', 'primary_value': 2523, 'crit': 1230, 'haste': 215, 'mastery': 820, 'versatility': 1121, 'item_level': 335.8}
+ca 20 Shaman-Restoration 1268 {'encounter': 7, 'primary': 'Intellect', 'primary_value': 3911, 'crit': 1166, 'haste': 617, 'mastery': 633, 'versatility': 783, 'item_level': 338.4}
+ca 20 Druid-Feral 1268 {'encounter': 7, 'primary': 'Agility', 'primary_value': 2672, 'crit': 798, 'haste': 917, 'mastery': 1471, 'versatility': 164, 'item_level': 335.8}
+ca 20 Warrior-Arms 1268 {'encounter': 7, 'primary': 'Strength', 'primary_value': 3277, 'crit': 1113, 'haste': 1156, 'mastery': 845, 'versatility': 123, 'item_level': 339.1}
+ca 20 Rogue-Outlaw 1268 {'encounter': 7, 'primary': 'Agility', 'primary_value': 3036, 'crit': 1035, 'haste': 977, 'mastery': 496, 'versatility': 754, 'item_level': 338.9}
+ca 20 Monk-Brewmaster 1860 {'encounter': 12, 'primary': 'Agility', 'primary_value': 3123, 'crit': 1158, 'haste': 143, 'mastery': 748, 'versatility': 1548, 'item_level': 335.8}
+ca 20 Shaman-Restoration 1860 {'encounter': 12, 'primary': 'Intellect', 'primary_value': 3798, 'crit': 1236, 'haste': 617, 'mastery': 633, 'versatility': 783, 'item_level': 338.4}
+ca 20 Druid-Feral 1860 {'encounter': 12, 'primary': 'Agility', 'primary_value': 2672, 'crit': 666, 'haste': 1707, 'mastery': 1339, 'versatility': 32, 'item_level': 335.8}
+ca 20 Warrior-Arms 1860 {'encounter': 12, 'primary': 'Strength', 'primary_value': 3382, 'crit': 1218, 'haste': 1156, 'mastery': 845, 'versatility': 123, 'item_level': 339.1}
+ca 20 Rogue-Outlaw 1860 {'encounter': 12, 'primary': 'Agility', 'primary_value': 3072, 'crit': 1035, 'haste': 977, 'mastery': 496, 'versatility': 754, 'item_level': 338.9}
+ab 20 DeathKnight-Blood 726 {'encounter': 6, 'primary': 'Strength', 'primary_value': 3358, 'crit': 1311, 'haste': 1655, 'mastery': 764, 'versatility': 60, 'item_level': 339.1}
+ab 20 Paladin-Holy 726 {'encounter': 6, 'primary': 'Intellect', 'primary_value': 3811, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ab 20 Warrior-Arms 726 {'encounter': 6, 'primary': 'Strength', 'primary_value': 3221, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ab 20 Shaman-Elemental 726 {'encounter': 6, 'primary': 'Intellect', 'primary_value': 3883, 'crit': 884, 'haste': 794, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+ab 20 Rogue-Subtlety 726 {'encounter': 6, 'primary': 'Agility', 'primary_value': 2855, 'crit': 922, 'haste': 1168, 'mastery': 1218, 'versatility': 515, 'item_level': 338.8}
+ab 20 DeathKnight-Blood 1505 {'encounter': 11, 'primary': 'Strength', 'primary_value': 2706, 'crit': 1006, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+ab 20 Paladin-Holy 1505 {'encounter': 11, 'primary': 'Intellect', 'primary_value': 3927, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ab 20 Warrior-Arms 1505 {'encounter': 11, 'primary': 'Strength', 'primary_value': 3221, 'crit': 1189, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ab 20 Shaman-Elemental 1505 {'encounter': 11, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 1007, 'haste': 1020, 'mastery': 1866, 'versatility': 829, 'item_level': 338.3}
+ab 20 Rogue-Subtlety 1505 {'encounter': 11, 'primary': 'Agility', 'primary_value': 2818, 'crit': 1093, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+ab 20 DeathKnight-Blood 2160 {'encounter': 17, 'primary': 'Strength', 'primary_value': 2654, 'crit': 1146, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+ab 20 Paladin-Holy 2160 {'encounter': 17, 'primary': 'Intellect', 'primary_value': 3773, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ab 20 Warrior-Arms 2160 {'encounter': 17, 'primary': 'Strength', 'primary_value': 3221, 'crit': 1224, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ab 20 Shaman-Elemental 2160 {'encounter': 17, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 1059, 'haste': 794, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+ab 20 Rogue-Subtlety 2160 {'encounter': 17, 'primary': 'Agility', 'primary_value': 2782, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+bb 24 DeathKnight-Blood 661 {'encounter': 5, 'primary': 'Strength', 'primary_value': 2745, 'crit': 1006, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+bb 24 Paladin-Holy 661 {'encounter': 5, 'primary': 'Intellect', 'primary_value': 3802, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+bb 24 Warrior-Arms 661 {'encounter': 5, 'primary': 'Strength', 'primary_value': 3247, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+bb 24 Shaman-Elemental 661 {'encounter': 5, 'primary': 'Intellect', 'primary_value': 3893, 'crit': 852, 'haste': 1158, 'mastery': 1239, 'versatility': 192, 'item_level': 338.3}
+bb 24 Rogue-Subtlety 661 {'encounter': 5, 'primary': 'Agility', 'primary_value': 2809, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+bb 24 DeathKnight-Blood 1952 {'encounter': 14, 'primary': 'Strength', 'primary_value': 2667, 'crit': 1006, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+bb 24 Paladin-Holy 1952 {'encounter': 14, 'primary': 'Intellect', 'primary_value': 3802, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+bb 24 Warrior-Arms 1952 {'encounter': 14, 'primary': 'Strength', 'primary_value': 3221, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+bb 24 Shaman-Elemental 1952 {'encounter': 14, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 916, 'haste': 979, 'mastery': 1705, 'versatility': 151, 'item_level': 338.3}
+bb 24 Rogue-Subtlety 1952 {'encounter': 14, 'primary': 'Agility', 'primary_value': 2809, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+bb 24 DeathKnight-Blood 2836 {'encounter': 19, 'primary': 'Strength', 'primary_value': 2693, 'crit': 1181, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+bb 24 Paladin-Holy 2836 {'encounter': 19, 'primary': 'Intellect', 'primary_value': 3839, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+bb 24 Warrior-Arms 2836 {'encounter': 19, 'primary': 'Strength', 'primary_value': 3362, 'crit': 1259, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+bb 24 Shaman-Elemental 2836 {'encounter': 19, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 1059, 'haste': 794, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+bb 24 Rogue-Subtlety 2836 {'encounter': 19, 'primary': 'Agility', 'primary_value': 2845, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+cb 20 Monk-Brewmaster 533 {'encounter': 4, 'primary': 'Agility', 'primary_value': 3022, 'crit': 1160, 'haste': 215, 'mastery': 820, 'versatility': 1121, 'item_level': 335.8}
+cb 20 Shaman-Restoration 533 {'encounter': 4, 'primary': 'Intellect', 'primary_value': 3762, 'crit': 1103, 'haste': 554, 'mastery': 1011, 'versatility': 720, 'item_level': 338.4}
+cb 20 Druid-Feral 533 {'encounter': 4, 'primary': 'Agility', 'primary_value': 2672, 'crit': 798, 'haste': 917, 'mastery': 1471, 'versatility': 164, 'item_level': 335.8}
+cb 20 Warrior-Arms 533 {'encounter': 4, 'primary': 'Strength', 'primary_value': 3241, 'crit': 1113, 'haste': 1156, 'mastery': 845, 'versatility': 123, 'item_level': 339.1}
+cb 20 Rogue-Outlaw 533 {'encounter': 4, 'primary': 'Agility', 'primary_value': 3181, 'crit': 1469, 'haste': 904, 'mastery': 423, 'versatility': 681, 'item_level': 338.9}
+cb 20 Monk-Brewmaster 1318 {'encounter': 9, 'primary': 'Agility', 'primary_value': 2557, 'crit': 1265, 'haste': 215, 'mastery': 820, 'versatility': 1121, 'item_level': 335.8}
+cb 20 Shaman-Restoration 1318 {'encounter': 9, 'primary': 'Intellect', 'primary_value': 3911, 'crit': 1166, 'haste': 755, 'mastery': 633, 'versatility': 783, 'item_level': 338.4}
+cb 20 Druid-Feral 1318 {'encounter': 9, 'primary': 'Agility', 'primary_value': 2812, 'crit': 798, 'haste': 917, 'mastery': 1471, 'versatility': 164, 'item_level': 335.8}
+cb 20 Warrior-Arms 1318 {'encounter': 9, 'primary': 'Strength', 'primary_value': 3241, 'crit': 1113, 'haste': 1156, 'mastery': 845, 'versatility': 123, 'item_level': 339.1}
+cb 20 Rogue-Outlaw 1318 {'encounter': 9, 'primary': 'Agility', 'primary_value': 3072, 'crit': 1035, 'haste': 977, 'mastery': 496, 'versatility': 754, 'item_level': 338.9}
+cb 20 Monk-Brewmaster 1957 {'encounter': 15, 'primary': 'Agility', 'primary_value': 2523, 'crit': 1300, 'haste': 215, 'mastery': 820, 'versatility': 1121, 'item_level': 335.8}
+cb 20 Shaman-Restoration 1957 {'encounter': 15, 'primary': 'Intellect', 'primary_value': 3798, 'crit': 1166, 'haste': 617, 'mastery': 633, 'versatility': 783, 'item_level': 338.4}
+cb 20 Druid-Feral 1957 {'encounter': 15, 'primary': 'Agility', 'primary_value': 2786, 'crit': 868, 'haste': 917, 'mastery': 1471, 'versatility': 164, 'item_level': 335.8}
+cb 20 Warrior-Arms 1957 {'encounter': 15, 'primary': 'Strength', 'primary_value': 3382, 'crit': 1253, 'haste': 1156, 'mastery': 845, 'versatility': 123, 'item_level': 339.1}
+cb 20 Rogue-Outlaw 1957 {'encounter': 15, 'primary': 'Agility', 'primary_value': 3072, 'crit': 1035, 'haste': 977, 'mastery': 496, 'versatility': 754, 'item_level': 338.9}
+ac 20 DeathKnight-Blood 509 {'encounter': 3, 'primary': 'Strength', 'primary_value': 3325, 'crit': 1440, 'haste': 1211, 'mastery': 827, 'versatility': 123, 'item_level': 339.1}
+ac 20 Paladin-Holy 509 {'encounter': 3, 'primary': 'Intellect', 'primary_value': 3802, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ac 20 Warrior-Arms 509 {'encounter': 3, 'primary': 'Strength', 'primary_value': 3282, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ac 20 Shaman-Elemental 509 {'encounter': 3, 'primary': 'Intellect', 'primary_value': 3893, 'crit': 884, 'haste': 932, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+ac 20 Rogue-Subtlety 509 {'encounter': 3, 'primary': 'Agility', 'primary_value': 2809, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+ac 20 DeathKnight-Blood 1404 {'encounter': 10, 'primary': 'Strength', 'primary_value': 2790, 'crit': 1006, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+ac 20 Paladin-Holy 1404 {'encounter': 10, 'primary': 'Intellect', 'primary_value': 3955, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ac 20 Warrior-Arms 1404 {'encounter': 10, 'primary': 'Strength', 'primary_value': 3256, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ac 20 Shaman-Elemental 1404 {'encounter': 10, 'primary': 'Intellect', 'primary_value': 4046, 'crit': 856, 'haste': 869, 'mastery': 1649, 'versatility': 161, 'item_level': 338.3}
+ac 20 Rogue-Subtlety 1404 {'encounter': 10, 'primary': 'Agility', 'primary_value': 2846, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+ac 20 DeathKnight-Blood 2050 {'encounter': 16, 'primary': 'Strength', 'primary_value': 2732, 'crit': 1181, 'haste': 1284, 'mastery': 900, 'versatility': 196, 'item_level': 339.1}
+ac 20 Paladin-Holy 2050 {'encounter': 16, 'primary': 'Intellect', 'primary_value': 3802, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ac 20 Warrior-Arms 2050 {'encounter': 16, 'primary': 'Strength', 'primary_value': 3221, 'crit': 1259, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ac 20 Shaman-Elemental 2050 {'encounter': 16, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 1094, 'haste': 794, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+ac 20 Rogue-Subtlety 2050 {'encounter': 16, 'primary': 'Agility', 'primary_value': 2809, 'crit': 1058, 'haste': 863, 'mastery': 1354, 'versatility': 144, 'item_level': 338.8}
+ac 20 DeathKnight-Blood 2411 {'encounter': 18, 'primary': 'Strength', 'primary_value': 3204, 'crit': 1311, 'haste': 1148, 'mastery': 1271, 'versatility': 60, 'item_level': 339.1}
+ac 20 Paladin-Holy 2411 {'encounter': 18, 'primary': 'Intellect', 'primary_value': 3773, 'crit': 840, 'haste': 1312, 'mastery': 472, 'versatility': 784, 'item_level': 338.7}
+ac 20 Warrior-Arms 2411 {'encounter': 18, 'primary': 'Strength', 'primary_value': 3256, 'crit': 1154, 'haste': 1085, 'mastery': 838, 'versatility': 107, 'item_level': 338.9}
+ac 20 Shaman-Elemental 2411 {'encounter': 18, 'primary': 'Intellect', 'primary_value': 3865, 'crit': 884, 'haste': 794, 'mastery': 1271, 'versatility': 224, 'item_level': 338.3}
+ac 20 Rogue-Subtlety 2411 {'encounter': 18, 'primary': 'Agility', 'primary_value': 2855, 'crit': 922, 'haste': 1168, 'mastery': 1725, 'versatility': 8, 'item_level': 338.8}

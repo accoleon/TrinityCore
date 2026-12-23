@@ -760,11 +760,13 @@ double DeathStrikeRuneforgeFactor(Unit const* caster, Unit const* victim)
     return BloodDeathKnightRules::SanguinationFactor(victim->GetHealthPct(), unholyBond ? unholyBond->GetAmount() : 0.0);
 }
 
+static void SummonBloodBeast(Unit* owner);
+
 // 49028 - Dancing Rune Weapon
 // 1264353 - Dancing Rune Weapon (summoned by Dance of Midnight 1264351)
 // Both put the same proc aura on the death knight. Each one mirrors the damage of the death knight's abilities through the rune
 // weapons its own spell summoned, so overlapping Dance of Midnight weapons each strike. The cast Dancing Rune Weapon also grants
-// the rune weapon buffs (DancingRuneWeaponBuffs) and Gift of the San'layn 434153 (Vampiric Strike replaces Heart Strike) for its duration.
+// the rune weapon buffs (DancingRuneWeaponBuffs), a Blood Beast and Gift of the San'layn 434153 (Vampiric Strike replaces Heart Strike) for its duration.
 class spell_dk_dancing_rune_weapon : public AuraScript
 {
     static constexpr uint32 SPELL_DANCING_RUNE_WEAPON = 49028;
@@ -773,6 +775,8 @@ class spell_dk_dancing_rune_weapon : public AuraScript
     static constexpr uint32 SPELL_INSATIABLE_BLADE = 377637;
     static constexpr uint32 SPELL_TRANSFUSION_BUFF = 1265577;
     static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
+    static constexpr uint32 SPELL_DK_VAMPIRIC_STRIKE = 433895;
+    static constexpr uint32 CRIT_PROBE = 100000;
 
     /// The abilities a rune weapon repeats: not the damage over time, the area on the ground or what a talent adds to a strike.
     static bool IsMirrored(uint32 spellId)
@@ -797,7 +801,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         if (!sObjectMgr->GetCreatureTemplate(NPC_DK_DANCING_RUNE_WEAPON))
             return false;
         return ValidateSpellInfo({ 81256, 1264407, SPELL_GIFT_OF_THE_SANLAYN, SPELL_DK_BONE_SHIELD })
-            && ValidateSpellEffect({ { SPELL_INSATIABLE_BLADE, EFFECT_1 }, { SPELL_TRANSFUSION_BUFF, EFFECT_2 } });
+            && ValidateSpellEffect({ { SPELL_INSATIABLE_BLADE, EFFECT_1 }, { SPELL_TRANSFUSION_BUFF, EFFECT_2 }, { SPELL_DK_VAMPIRIC_STRIKE, EFFECT_4 } });
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -809,6 +813,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         Unit* target = GetTarget();
         int32 const duration = GetDuration();
         DancingRuneWeaponBuffs(target, duration);
+        SummonBloodBeast(target);
 
         // Insatiable Blade 377637: the cast generates effect 1 charges of Bone Shield
         if (SpellInfo const* insatiable = target->HasAura(SPELL_INSATIABLE_BLADE) ? sSpellMgr->GetSpellInfo(SPELL_INSATIABLE_BLADE, DIFFICULTY_NONE) : nullptr)
@@ -834,7 +839,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
             GetTarget()->RemoveAurasDueToSpell(SPELL_GIFT_OF_THE_SANLAYN);
     }
 
-    // Each rune weapon repeats the hit on the enemy it struck (BloodDeathKnightRules::RuneWeaponShare).
+    // Each rune weapon repeats the hit on the enemy it struck (BloodDeathKnightRules::RuneWeaponShare) with a critical strike roll of its own.
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
@@ -850,31 +855,78 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         if (!damageInfo || !damageInfo->GetDamage())
             return;
 
+        Unit* struck = damageInfo->GetVictim();
+        if (!struck)
+            return;
+
         std::vector<Unit*> weapons;
         for (Unit* controlled : caster->m_Controlled)
             if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive() && uint32(*controlled->m_unitData->CreatedBySpell) == GetId())
                 weapons.push_back(controlled);
+        if (weapons.empty())
+            return;
+
+        std::vector<Unit*> victims = { struck };
+        Spell* spell = const_cast<Spell*>(eventInfo.GetProcSpell());
+        if (spellInfo->Id == SPELL_DK_VAMPIRIC_STRIKE)
+        {
+            // the weapon strikes around the death knight's target by itself (effect 4), whatever else the death knight's own strike hit
+            if (spell && spell->m_targets.GetUnitTarget() && spell->m_targets.GetUnitTarget() != struck)
+                return;
+            AddVampiricStrikeVictims(caster, struck, spellInfo->GetEffect(EFFECT_4).CalcRadius(caster, SpellTargetIndex::TargetB).Max, victims);
+        }
+
+        // the weapon rolls its own critical strike: its hit is a share of what the death knight's is without one
+        double hit = damageInfo->GetDamage() + damageInfo->GetAbsorb();
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            hit = BloodDeathKnightRules::WithoutCrit(hit, Unit::SpellCriticalDamageBonus(caster, spellInfo, CRIT_PROBE, struck) / double(CRIT_PROBE));
+
+        SpellSchoolMask const schoolMask = spellInfo->GetSchoolMask();
+        WeaponAttackType const attackType = spellInfo->GetAttackType();
+        float const critDone = spell ? caster->SpellCritChanceDone(spell, nullptr, schoolMask, attackType) : 0.0f;
+        double const runeforge = spellInfo->Id == SPELL_DEATH_STRIKE ? DeathStrikeRuneforgeFactor(caster, struck) : 1.0;
 
         for (Unit* drw : weapons)
         {
-            Unit* victim = damageInfo->GetVictim();
-            if (!victim || !victim->IsAlive())
-                continue;
-
             Aura const* transfusion = drw->GetAura(SPELL_TRANSFUSION_BUFF);
             double const transfusionPct = transfusion && transfusion->GetEffect(EFFECT_2) ? transfusion->GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(drw) : 0.0;
-            int32 const amount = int32((damageInfo->GetDamage() + damageInfo->GetAbsorb())
-                * BloodDeathKnightRules::RuneWeaponShare(spellInfo->Id == SPELL_DEATH_STRIKE ? DeathStrikeRuneforgeFactor(caster, victim) : 1.0, transfusion ? transfusion->GetStackAmount() : 0, transfusionPct));
+            uint32 const amount = uint32(hit * BloodDeathKnightRules::RuneWeaponShare(runeforge, transfusion ? transfusion->GetStackAmount() : 0, transfusionPct));
 
-            SpellNonMeleeDamage log(drw, victim, spellInfo, { spellInfo->GetSpellXSpellVisualId(drw), 0 }, spellInfo->GetSchoolMask());
-            log.damage = amount;
-            Unit::DealDamage(drw, victim, amount, nullptr, SPELL_DIRECT_DAMAGE, spellInfo->GetSchoolMask(), spellInfo, true);
-            drw->SendSpellNonMeleeDamageLog(&log);
+            for (Unit* victim : victims)
+            {
+                if (!victim->IsAlive())
+                    continue;
 
-            // the weapon's Blood Boil and Death's Caress leave a Blood Plague of its own
-            if ((spellInfo->Id == 50842 || spellInfo->Id == 195292) && victim->IsAlive())
-                drw->CastSpell(victim, SPELL_DK_BLOOD_PLAGUE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                SpellNonMeleeDamage log(drw, victim, spellInfo, { spellInfo->GetSpellXSpellVisualId(drw), 0 }, schoolMask);
+                log.damage = amount;
+                if (spell && roll_chance(victim->SpellCritChanceTaken(caster, spell, nullptr, schoolMask, critDone, attackType)))
+                {
+                    log.damage = Unit::SpellCriticalDamageBonus(caster, spellInfo, amount, victim);
+                    log.HitInfo |= SPELL_HIT_TYPE_CRIT;
+                }
+                log.originalDamage = log.damage;
+                drw->DealSpellDamage(&log, true);
+                drw->SendSpellNonMeleeDamageLog(&log);
+
+                // the weapon's Blood Boil and Death's Caress leave a Blood Plague of its own
+                if ((spellInfo->Id == 50842 || spellInfo->Id == 195292) && victim->IsAlive())
+                    drw->CastSpell(victim, SPELL_DK_BLOOD_PLAGUE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            }
         }
+    }
+
+    // The nearest enemies fighting \a caster within \a radius of \a struck, up to the number a rune weapon's Vampiric Strike is logged to hit.
+    static void AddVampiricStrikeVictims(Unit* caster, Unit* struck, float radius, std::vector<Unit*>& victims)
+    {
+        std::vector<Unit*> near;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(struck, caster, radius);
+        Trinity::UnitListSearcher<Trinity::AnyUnfriendlyUnitInObjectRangeCheck> searcher(struck, near, check);
+        Cell::VisitAllObjects(struck, searcher, radius);
+        std::erase_if(near, [&](Unit const* unit) { return unit == struck || !caster->IsValidAttackTarget(unit) || !unit->IsInCombatWith(caster); });
+        std::sort(near.begin(), near.end(), [&](Unit const* left, Unit const* right) { return struck->GetExactDistSq(left) < struck->GetExactDistSq(right); });
+        if (near.size() > BloodDeathKnightRules::VAMPIRIC_STRIKE_WEAPON_EXTRA_TARGETS)
+            near.resize(BloodDeathKnightRules::VAMPIRIC_STRIKE_WEAPON_EXTRA_TARGETS);
+        victims.insert(victims.end(), near.begin(), near.end());
     }
 
     void Register() override
@@ -2217,7 +2269,8 @@ class spell_dk_vampiric_strike : public SpellScript
         if (caster->HasAura(1265574))
             for (Unit* controlled : std::vector<Unit*>(caster->m_Controlled.begin(), caster->m_Controlled.end()))
                 if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive())
-                    controlled->CastSpell(controlled, 1265577, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                    // effect 0 is the ghoul's percent; a rune weapon takes effect 2's
+                    controlled->CastSpell(controlled, 1265577, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, 0));
         if (caster->HasAura(433899) && !caster->HasAura(434153))
         {
             caster->RemoveAurasDueToSpell(433899);
@@ -3353,7 +3406,8 @@ class spell_dk_rune_mastery : public AuraScript
     }
 };
 
-// 55078 - Blood Plague: Inevitable 1280658 raises its damage by the target's missing health; a rune weapon's plague takes its owner's stats.
+// 55078 - Blood Plague: Inevitable 1280658 raises its damage by the target's missing health; a rune weapon's plague takes its owner's stats and
+// goes on ticking after the weapon has left, dealt by its owner.
 class spell_dk_blood_plague : public AuraScript
 {
     static constexpr uint32 SPELL_INEVITABLE = 1280658;
@@ -3361,6 +3415,45 @@ class spell_dk_blood_plague : public AuraScript
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellEffect({ { SPELL_INEVITABLE, EFFECT_1 } });
+    }
+
+    static int32 WeaponPlagueTick(Player const* owner, AuraEffect const* aurEff)
+    {
+        return int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * aurEff->GetSpellEffectInfo().BonusCoefficientFromAP
+            * (1.0 + (owner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + owner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY)) / 100.0));
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit const* caster = GetCaster(); caster && caster->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON)
+            _weaponOwner = caster->GetOwnerGUID();
+    }
+
+    // a tick with no caster in the world has nobody to take its damage from
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        if (_weaponOwner.IsEmpty() || GetCaster())
+            return;
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        Player* owner = ObjectAccessor::GetPlayer(*target, _weaponOwner);
+        if (!owner || !target->IsAlive() || !owner->IsValidAttackTarget(target))
+            return;
+
+        SpellSchoolMask const schoolMask = GetSpellInfo()->GetSchoolMask();
+        int32 const base = int32(WeaponPlagueTick(owner, aurEff) * owner->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PCT_DONE_SUMMON));
+        SpellNonMeleeDamage log(owner, target, GetSpellInfo(), GetAura()->GetSpellVisual(), schoolMask, GetAura()->GetCastId());
+        log.damage = std::max(target->SpellDamageBonusTaken(owner, GetSpellInfo(), base, DOT), 0);
+        if (roll_chance(target->SpellCritChanceTaken(owner, nullptr, aurEff, schoolMask, owner->SpellCritChanceDone(nullptr, aurEff, schoolMask))))
+        {
+            log.damage = Unit::SpellCriticalDamageBonus(owner, GetSpellInfo(), log.damage, target);
+            log.HitInfo |= SPELL_HIT_TYPE_CRIT;
+        }
+        log.originalDamage = log.damage;
+        log.periodicLog = true;
+        CleanDamage const cleanDamage(0, 0, BASE_ATTACK, (log.HitInfo & SPELL_HIT_TYPE_CRIT) ? MELEE_HIT_CRIT : MELEE_HIT_NORMAL);
+        Unit::DealDamage(owner, target, log.damage, &cleanDamage, DOT, schoolMask, GetSpellInfo(), true);
+        owner->SendSpellNonMeleeDamageLog(&log);
     }
 
     void CalcTick(AuraEffect const* aurEff, Unit* victim, int32& damage, int32& flatMod, float& pctMod) const
@@ -3373,8 +3466,7 @@ class spell_dk_blood_plague : public AuraScript
         {
             if (Player* owner = caster->GetOwner() ? caster->GetOwner()->ToPlayer() : nullptr)
             {
-                damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * aurEff->GetSpellEffectInfo().BonusCoefficientFromAP
-                    * (1.0 + (owner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + owner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY)) / 100.0));
+                damage = WeaponPlagueTick(owner, aurEff);
                 flatMod = 0;
                 // the bonus code applies the owner's spell modifiers to a summon's spell after this
                 float ownerMods = 1.0f;
@@ -3389,8 +3481,12 @@ class spell_dk_blood_plague : public AuraScript
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_blood_plague::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_LEECH, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dk_blood_plague::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_LEECH);
         DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dk_blood_plague::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_LEECH);
     }
+
+    ObjectGuid _weaponOwner;
 };
 
 // 49576 - Death Grip, 108199 - Gorefiend's Grasp: Bone Collector 458572 grants a charge of Bone Shield for each enemy it would pull.
@@ -5092,20 +5188,6 @@ static void SummonBloodBeast(Unit* owner)
     TC_LOG_DEBUG("spells.dk", "The Blood is Life: {} summoned a Blood Beast, result {}", owner->GetName(), uint32(result));
 }
 
-// 81256 - Dancing Rune Weapon (buff of the cast weapon)
-class spell_dk_dancing_rune_weapon_blood_beast : public AuraScript
-{
-    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        SummonBloodBeast(GetTarget());
-    }
-
-    void Register() override
-    {
-        AfterEffectApply += AuraEffectApplyFn(spell_dk_dancing_rune_weapon_blood_beast::HandleApply, EFFECT_0, SPELL_AURA_MOD_PARRY_PERCENT, AURA_EFFECT_HANDLE_REAL);
-    }
-};
-
 // 1233448 - Dark Transformation (aura on the pet): Magus of the Dead 390196 raises a Magus of the Dead for its effect 0
 // milliseconds; Commander of the Dead 390259 applies its buff 390260 and empowers the summons up; The Blood is Life 434260
 // summons a Blood Beast 434237; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any
@@ -5440,8 +5522,26 @@ struct npc_dk_blood_beast : public ScriptedAI
 
 private:
     uint64 _stored = 0;
-    uint32 _corruptedBloodCooldown = 0;
+    uint32 _corruptedBloodCooldown = 3000; // the first cast comes one cooldown after it arrives
     bool _erupted = false;
+};
+
+// 27893 - Dancing Rune Weapon: swings at its owner's target; what it repeats of its owner's abilities is spell_dk_dancing_rune_weapon's.
+struct npc_dk_dancing_rune_weapon : public ScriptedAI
+{
+    npc_dk_dancing_rune_weapon(Creature* creature) : ScriptedAI(creature) { }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* owner = SummonOwner(me);
+        if (!owner)
+            return;
+        if (Unit* target = SelectOwnerTarget(me, owner); target && me->GetVictim() != target)
+            AttackStart(target);
+    }
 };
 
 // 149555 - Abomination (Raise Abomination 1242608): attacks its owner's target and casts Disease Cloud 1244347 on arrival and every
@@ -5567,7 +5667,7 @@ class spell_dk_ghoul_claw : public SpellScript
 };
 
 // 434574 - Corrupted Blood (Blood Beast), 1244347 - Disease Cloud (Abomination): the attack power coefficient applies to the owner's
-// attack power times the summon's share.
+// attack power times the summon's share. The Blood Beast has that attack power itself (Guardian::UpdateAttackPowerAndDamage).
 class spell_dk_summon_owner_attack_power : public SpellScript
 {
     void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* victim, int32& damage, int32& /*flatMod*/, float& pctMod) const
@@ -5577,7 +5677,8 @@ class spell_dk_summon_owner_attack_power : public SpellScript
         Unit* owner = summon ? SummonOwner(summon) : nullptr;
         if (!owner)
             return;
-        damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
+        if (summon->GetEntry() != NPC_BLOOD_BEAST)
+            damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
         // the logged Corrupted Blood falls off past the talent's number of targets, like the explosion the talent's text gives it for
         if (summon->GetEntry() == NPC_BLOOD_BEAST)
             if (AuraEffect const* limit = owner->GetAuraEffect(SPELL_THE_BLOOD_IS_LIFE, EFFECT_2))
@@ -5815,6 +5916,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_magus_of_the_dead_bolt);
     RegisterSpellScript(spell_dk_magus_withering_grasp);
     RegisterCreatureAI(npc_dk_blood_beast);
+    RegisterCreatureAI(npc_dk_dancing_rune_weapon);
     RegisterCreatureAI(npc_dk_abomination);
     RegisterCreatureAI(npc_dk_lesser_ghoul);
     RegisterSpellScript(spell_dk_ghoul_claw);
@@ -5858,7 +5960,6 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_umbilicus_eternus);
     RegisterSpellScript(spell_dk_umbilicus_eternus_talent);
     RegisterSpellScript(spell_dk_purgatory);
-    RegisterSpellScript(spell_dk_dancing_rune_weapon_blood_beast);
     RegisterSpellScript(spell_dk_shroud_of_purgatory);
     RegisterSpellScript(spell_dk_bloodied_blade);
     RegisterSpellScript(spell_dk_boiling_point);

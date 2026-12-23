@@ -169,9 +169,33 @@ struct npc_pet_dk_risen_ghoul : public AggressorAI
         else
             _botMoveTestMs -= diff;
         AggressorAI::UpdateAI(diff);
+        if (!me->IsPet())
+            UpdateClaw(diff);
     }
 
 private:
+    // The guardian ghoul casts Claw whenever it holds the Energy: it starts at full Energy and regenerates at its owner's haste, one cast per
+    // global cooldown. A pet's Claw is its autocast.
+    void UpdateClaw(uint32 diff)
+    {
+        static constexpr uint32 SPELL_CLAW = 91776;
+        static constexpr float CLAW_COST = 40.0f;
+        static constexpr float MAX_ENERGY = 100.0f;
+        static constexpr float ENERGY_PER_SECOND = 10.0f;
+        static constexpr uint32 GLOBAL_COOLDOWN = 1500;
+
+        _energy = std::min(MAX_ENERGY, _energy + ENERGY_PER_SECOND / std::max(*me->m_unitData->ModHaste, 0.1f) * float(diff) / float(IN_MILLISECONDS));
+        _globalCooldown = _globalCooldown > diff ? _globalCooldown - diff : 0;
+        Unit* victim = me->GetVictim();
+        if (_globalCooldown || _energy < CLAW_COST || !victim || !me->IsWithinMeleeRange(victim) || me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        me->CastSpell(victim, SPELL_CLAW, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
+        _energy -= CLAW_COST;
+        _globalCooldown = GLOBAL_COOLDOWN;
+    }
+
+    float _energy = 100.0f;
+    uint32 _globalCooldown = 0;
     uint32 _botMoveTestMs = 0;
 };
 

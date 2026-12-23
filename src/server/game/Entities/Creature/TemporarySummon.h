@@ -34,6 +34,10 @@ enum PetEntry
     // Death Knight pets
     PET_GHOUL           = 26125,
     PET_LESSER_GHOUL    = 237409,
+    PET_BLOOD_BEAST     = 217228,
+    PET_RUNE_WEAPON     = 27893,
+    PET_PRIMAL_EARTH_ELEMENTAL  = 61056,
+    PET_GREATER_EARTH_ELEMENTAL = 95072,
 
     // Shaman pet
     PET_SPIRIT_WOLF     = 29264
@@ -152,6 +156,9 @@ class TC_GAME_API Guardian : public Minion
         Guardian(SummonPropertiesEntry const* properties, Unit* owner, bool isWorldObject);
         void InitStats(WorldObject* summoner, Milliseconds duration) override;
         bool InitStatsForLevel(uint8 level);
+        void Update(uint32 diff) override;
+        /// Takes over the owner's attack power, melee haste and casting speed as they are now.
+        void SyncOwnerCombatStats();
         void InitSummon(WorldObject* summoner) override;
 
         bool UpdateStats(Stats stat) override;
@@ -165,6 +172,8 @@ class TC_GAME_API Guardian : public Minion
 
         int32 GetBonusDamage() const { return m_bonusSpellDamage; }
         float GetBonusStatFromOwner(Stats stat) const { return m_statFromOwner[stat]; }
+        float m_ownerHastePct = 0.0f;
+        uint32 m_ownerSyncTimer = 0;
         void SetBonusDamage(int32 damage);
         // A stabled pet fighting beside the hunter's pet: it takes the hunter pet's attack power from the owner.
         void MakeHunterCompanion();

@@ -1,0 +1,42 @@
+== second boot: 8, 3 and 5 dummies (Death Knight, Holy Paladin, Elemental); Vampiric Strike of the weapon still without its area
+Risen Ghoul                    0 hits   97 noncrit median     854 crit  34% gap  1119 ms
+Risen Ghoul                91776 hits   54 noncrit median    1148 crit  41% gap  2214 ms
+Rune Weapon                    0 hits   68 noncrit median    1064 crit  46% gap  1939 ms
+Rune Weapon                49998 hits  107 noncrit median   13182 crit  27% gap  2673 ms
+Rune Weapon                50842 hits  392 noncrit median    6392 crit  40% gap   928 ms
+Rune Weapon                55078 hits  251 noncrit median    1888 crit  39% gap  2546 ms
+Rune Weapon               195182 hits    6 noncrit median    5170 crit  50% gap  3942 ms
+Rune Weapon               195292 hits    3 noncrit median     997 crit  33% gap     0 ms
+Rune Weapon               206930 hits  126 noncrit median    6772 crit  40% gap   954 ms
+Rune Weapon               433895 hits   28 noncrit median    9060 crit  29% gap  1632 ms
+Rune Weapon               460501 hits   29 noncrit median   15472 crit  59% gap     0 ms
+Primal Earth Elemental         0 hits   24 noncrit median     927 crit  29% gap  1133 ms
+Blood Beast                    0 hits   10 noncrit median    3307 crit   0% gap  1999 ms
+Blood Beast               434574 hits   23 noncrit median   32046 crit   9% gap  3004 ms
+enemies one weapon strikes at once {433895: {1: 28}, 195292: {1: 3}, 55078: {1: 1, 2: 3, 4: 1, 5: 1, 6: 1, 7: 1, 9: 1, 10: 1, 11: 1, 12: 1, 15: 1, 16: 26}, 49998: {1: 7, 2: 8, 3: 28}, 206930: {1: 8, 2: 3, 3: 5, 4: 8, 5: 13}, 50842: {1: 4, 2: 17, 3: 8, 4: 7, 5: 8, 6: 15, 7: 4, 8: 18}, 460501: {4: 1, 5: 5}, 195182: {1: 6}}
+paladin 81297 Avenging Wrath on  hits  200 noncrit median     635 crit  50%
+paladin 81297 Avenging Wrath off hits 1977 noncrit median     580 crit  31%
+paladin 275773 Avenging Wrath off hits   37 noncrit median   27095 crit  22%
+paladin 1241413 Avenging Wrath on  hits   12 noncrit median   46191 crit  58%
+{"caster":"Blood Beast","caster_entry":217228,"caster_guid":1715,"spell":434574,"victim":"Cleave Training Dummy","amount":14987,"absorbed":0,"resisted":0,"blocked":6422,"crit":false,"sp":0,"kind":"dmg"}
+{"caster":"Blood Beast","caster_entry":217228,"caster_guid":1715,"spell":434574,"victim":"Cleave Training Dummy","amount":14987,"absorbed":0,"resisted":0,"blocked":6422,"crit":false,"sp":0,"kind":"dmg"}
+{"caster":"Blood Beast","caster_entry":217228,"caster_guid":1715,"spell":434574,"victim":"Cleave Training Dummy","amount":16735,"absorbed":0,"resisted":0,"blocked":7171,"crit":false,"sp":0,"kind":"dmg"}
+
+== final build: 8 dummies (Death Knight), 1 (Elemental)
+Risen Ghoul                    0 hits   71 noncrit median     981 crit  32% gap  1132 ms
+Risen Ghoul                91776 hits   40 noncrit median    1294 crit  30% gap  2230 ms
+Rune Weapon                    0 hits   29 noncrit median    1208 crit  34% gap  1969 ms
+Rune Weapon                49998 hits   45 noncrit median   13947 crit  51% gap   993 ms
+Rune Weapon                50842 hits  168 noncrit median    7150 crit  29% gap  1061 ms
+Rune Weapon                55078 hits  112 noncrit median    2255 crit  34% gap  2551 ms
+Rune Weapon               195182 hits    5 noncrit median    5873 crit  40% gap  3075 ms
+Rune Weapon               206930 hits   40 noncrit median    7426 crit  35% gap   501 ms
+Rune Weapon               433895 hits  112 noncrit median   11293 crit  47% gap  1770 ms
+Rune Weapon               460501 hits   14 noncrit median   21973 crit  36% gap     1 ms
+Blood Beast                    0 hits   11 noncrit median    3586 crit   0% gap  1515 ms
+Blood Beast               434574 hits   13 noncrit median   35217 crit   0% gap  3006 ms
+enemies one weapon strikes at once {49998: {1: 4, 2: 4, 3: 11}, 433895: {8: 14}, 50842: {1: 4, 2: 5, 6: 5, 7: 5, 8: 10, 9: 1}, 55078: {4: 1, 12: 1, 16: 13}, 460501: {1: 1, 2: 1, 3: 1, 4: 2}, 206930: {1: 2, 2: 1, 3: 1, 4: 2, 5: 5}, 195182: {1: 5}}
+paladin 1241413 Avenging Wrath on  hits    1 noncrit median   48974 crit   0%
+{"caster":"Blood Beast","caster_entry":217228,"caster_guid":1716,"spell":434574,"victim":"Cleave Training Dummy","amount":15483,"absorbed":0,"resisted":0,"blocked":6635,"crit":false,"sp":0,"kind":"dmg"}
+{"caster":"Blood Beast","caster_entry":217228,"caster_guid":1716,"spell":434574,"victim":"Cleave Training Dummy","amount":15483,"absorbed":0,"resisted":0,"blocked":6635,"crit":false,"sp":0,"kind":"dmg"}
+{"caster":"Blood Beast","caster_entry":217228,"caster_guid":1716,"spell":434574,"victim":"Cleave Training Dummy","amount":16372,"absorbed":0,"resisted":0,"blocked":7016,"crit":false,"sp":0,"kind":"dmg"}

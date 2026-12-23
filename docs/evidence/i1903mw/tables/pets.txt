@@ -1,0 +1,52 @@
+
+== DeathKnight-Blood: logs 3010 s, ours 9286 s of 6 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+  26125 Risen Ghoul                       0 Melee                    |    19.4      660      990  37.6      930 |    13.8      609      909  41.7 |   0.92 | 8381:665 0036:633
+  26125 Risen Ghoul                   91776 Claw                     |    10.0      893     1284  32.5     1252 |                                 |        | 8381:896 0036:859
+  26125 Risen Ghoul                   91800 Gnaw                     |     0.4       20       26  19.0       27 |                                 |        | 8381:20 0036:18
+  27893 Rune Weapon                       0 Melee                    |    24.5      936     1451  37.9     1308 |                                 |        | 8381:993 0036:885
+  27893 Rune Weapon                   49998 Death Strike             |    29.8    16372    28055  37.5    22286 |    18.3    15777    19630   0.0 |   0.96 | 8381:18240 0036:14041
+  27893 Rune Weapon                   50842 Blood Boil               |    68.3     7149    11524  38.3     6792 |    27.3     8649    10309   0.0 |   1.21 | 8381:8804 0036:6264
+  27893 Rune Weapon                   55078 Blood Plague             |   264.3     1974     3095  40.1     1874 |    18.2     2088     3077  39.0 |   1.06 | 8381:2218 0036:1773
+  27893 Rune Weapon                  195182 Marrowrend               |     1.7     4204     7556  37.3     5780 |     2.0     4933     6054   0.0 |   1.17 | 8381:4993 0036:3999
+  27893 Rune Weapon                  195292 Death's Caress           |     0.4     1196     1628  31.8     1139 |     0.7     1356     1690   0.0 |   1.13 | 8381:1197 0036:1049
+  27893 Rune Weapon                  206930 Heart Strike             |                                          |    12.9    10101    11624   0.0 |        | 
+  27893 Rune Weapon                  228645 Heart Strike             |    12.8     8262    12693  38.6    10680 |                                 |        | 8381:6928 0036:9992
+  27893 Rune Weapon                  433895 Vampiric Strike          |    67.8     9366    15194  39.5     8854 |    21.0    10966    12751   0.0 |   1.17 | 8381:9600 0036:8728
+  27893 Rune Weapon                  460501 Heart Strike             |     2.7    26278    33471  43.4    33728 |     3.1    24683    27169   0.0 |   0.94 | 8381:26866 0036:25272
+ 217228 Blood Beast                       0 Melee                    |    10.8     2585     3702  35.4     3653 |     8.8     6249     9205  44.0 |   2.42 | 8381:2716 0036:2458
+ 217228 Blood Beast                  434574 Corrupted Blood          |    11.6    27649    37632  35.1    27250 |    20.4    23424    34742  40.8 |   0.85 | 8381:28640 0036:25510
+
+== Paladin-Holy: logs 5026 s, ours 8718 s of 6 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+ 217194 Sacred Weapon                447258 Forge's Reckoning        |    22.9    30573    46975  44.3    30572 |                                 |        | 8381:30831 1167:30061 0036:26930 7757:34548
+
+== Rogue-Subtlety: logs 15951 s, ours 8808 s of 6 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+
+== Warrior-Arms: logs 16833 s, ours 12392 s of 8 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+
+== Shaman-Elemental: logs 6811 s, ours 9128 s of 6 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+  61029 Primal Fire Elemental         57984 Fire Blast               |     4.3    43850    65737  42.7    43736 |     3.7    42165    58921  35.9 |   0.96 | 8381:46181 1167:45210 0036:43130 7757:44268 5258:45430 1969:30552
+  61029 Primal Fire Elemental        117588 Meteor                   |     2.4    74398   114788  47.8    74178 |     1.5    72864   101951  37.8 |   0.98 | 8381:76638 1167:80551 0036:79892 7757:74987 5258:70816 1969:49169
+  61029 Primal Fire Elemental        118297 Immolate                 |     6.6     4926     7804  32.4     4922 |     5.3     4783     7706  31.2 |   0.97 | 8381:5152 1167:5444 0036:4914 7757:4789 5258:4592 1969:3395
+  61056 Primal Earth Elemental            0 Melee                    |     1.0      512      726  34.8      731 |     2.4     7616    10681  38.4 |  14.88 | 8381:538 0036:525 7757:505 1969:359
+  61245 Capacitor Totem              118905 Capacitor Totem          |     0.1        0        0   0.0        0 |                                 |        | 0036:0 7757:0 5258:0 1969:0
+  77942 Primal Storm Elemental       157331 Wind Gust                |     3.6    19932    28513  39.4    19881 |     4.5    19682    26598  31.9 |   0.99 | 8381:20840 1167:20566 0036:19927 7757:19506 5258:19706 1969:13793
+  77942 Primal Storm Elemental       157348 Call Lightning           |     1.4    26802    39223  39.6    26740 |     1.3    27058    36849  31.9 |   1.01 | 8381:27992 1167:27834 0036:27092 7757:25930 5258:26658 1969:18679
+  77942 Primal Storm Elemental       269005 Stormfury                |    28.9    27630    47157  48.9    27536 |    13.9    35301    51650  42.4 |   1.28 | 8381:30685 1167:27788 0036:26580 7757:28368 5258:29979 1969:16814
+ 221177 Ancestor                     447419 Lava Burst               |    56.8        0    32860 100.0        0 |    46.2        0    30204 100.0 |        | 8381:0 1167:0 0036:0 7757:0 5258:0 1969:0
+ 221177 Ancestor                     447425 Chain Lightning          |    98.6    16066    31070  40.9    15977 |    94.6    15876    27260  32.3 |   0.99 | 8381:16744 1167:16474 0036:15899 7757:15592 5258:15506 1969:10535
+ 221177 Ancestor                     465717 Elemental Blast          |     7.8    15646    22076  41.7    15506 |     7.8    15371    21419  35.1 |   0.98 | 8381:16316 1167:16083 0036:15735 7757:15146 5258:14977 1969:10407
+
+== Druid-Guardian: logs 12786 s, ours 0 s of 0 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+
+== Druid-Feral: logs 2893 s, ours 3124 s of 2 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+
+== Shaman-Restoration: logs 12566 s, ours 3094 s of 2 players
+  entry creature                      spell ability                  | logs: hits/min median mean crit% before mitigation | ours: the same | ratio of medians
+  61245 Capacitor Totem              118905 Capacitor Totem          |     0.1        0        0   0.0        0 |                                 |        | 7303:0 6246:0 0909:0 5323:0 1969:0

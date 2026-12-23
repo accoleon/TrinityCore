@@ -71,6 +71,15 @@ namespace BloodDeathKnightRules
     {
         return 0.32 / runeforgeFactor * (1.0 + transfusionStacks * transfusionPct / 100.0);
     }
+
+    /// Enemies a rune weapon's Vampiric Strike hits beside its target: the most the logs show. The client data has the radius, not a limit.
+    constexpr unsigned int VAMPIRIC_STRIKE_WEAPON_EXTRA_TARGETS = 8;
+
+    /// A critical hit's damage before its critical bonus; \a critFactor is critical over normal damage.
+    inline double WithoutCrit(double criticalDamage, double critFactor)
+    {
+        return critFactor > 1.0 ? criticalDamage / critFactor : criticalDamage;
+    }
 }
 
 #endif // TRINITYCORE_BLOOD_DEATH_KNIGHT_RULES_H

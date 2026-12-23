@@ -226,7 +226,7 @@ class spell_rog_airborne_irritant : public SpellScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_rog_airborne_irritant::HandleHit, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+        OnEffectHitTarget += SpellEffectFn(spell_rog_airborne_irritant::HandleHit, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
     }
 };
 

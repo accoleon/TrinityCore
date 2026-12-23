@@ -2911,7 +2911,9 @@ bool Creature::CanMelee() const
     // normal model are not invisible scenery models.
     return !_staticFlags.HasFlag(CREATURE_STATIC_FLAG_NO_MELEE_FLEE)
         && !_staticFlags.HasFlag(CREATURE_STATIC_FLAG_4_NO_MELEE_APPROACH)
-        && IsVisible() && !IsFeigningDeath() && !HasInvisibleModel();
+        && IsVisible() && !IsFeigningDeath()
+        // a Dancing Rune Weapon is an invisible model holding its owner's weapon
+        && (!HasInvisibleModel() || GetEntry() == PET_RUNE_WEAPON);
 }
 
 void Creature::SetCanMelee(bool canMelee, bool fleeFromMelee /*= false*/)

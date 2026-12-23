@@ -63,3 +63,9 @@ TEST_CASE("Rune of Sanguination grows with the target's missing health up to 80 
     REQUIRE(SanguinationFactor(20, 20) == Catch::Approx(2.208));
     REQUIRE(SanguinationFactor(1, 20) == Catch::Approx(2.208));
 }
+
+TEST_CASE("A rune weapon's hit starts from the owner's hit without its critical strike", "[Blood]")
+{
+    REQUIRE(WithoutCrit(21000, 2.1) == Catch::Approx(10000));
+    REQUIRE(WithoutCrit(10000, 1.0) == Catch::Approx(10000));
+}

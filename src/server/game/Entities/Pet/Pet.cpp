@@ -21,6 +21,7 @@
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "GuardianStatRules.h"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "Map.h"
@@ -1072,8 +1073,16 @@ bool Guardian::InitStatsForLevel(uint8 petlevel)
                     break;
                 }
                 case PET_GHOUL:
-                case PET_LESSER_GHOUL: // its damage is its share of the owner's attack power (Guardian::UpdateAttackPowerAndDamage)
+                case PET_LESSER_GHOUL:
+                case PET_BLOOD_BEAST:
+                case PET_RUNE_WEAPON:
+                case PET_PRIMAL_EARTH_ELEMENTAL:
+                case PET_GREATER_EARTH_ELEMENTAL: // its damage is its share of the owner's attack or spell power (Guardian::UpdateAttackPowerAndDamage)
                 {
+                    if (GetEntry() == PET_BLOOD_BEAST)
+                        SetBaseAttackTime(BASE_ATTACK, GuardianStatRules::BLOOD_BEAST_SWING);
+                    else if (GetEntry() == PET_RUNE_WEAPON)
+                        SetBaseAttackTime(BASE_ATTACK, GuardianStatRules::RUNE_WEAPON_SWING);
                     SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, 0.0f);
                     SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, 0.0f);
                     break;

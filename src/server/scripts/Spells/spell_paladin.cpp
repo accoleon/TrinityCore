@@ -262,7 +262,8 @@ namespace Paladin1169
     }
 
     // The beacons copy what the paladin casts: a triggered heal only when its data makes it no proc (Holy Shock), or when a summoned Sacred
-    // Weapon casts it (Sacred Word, Radiant Aura). The logged beacons copy no other triggered heal and no periodic one.
+    // Weapon casts it (Sacred Word, Radiant Aura). The logged beacons copy no other triggered heal and no periodic one. A beacon's own transfer
+    // 53652 carries the same attribute as Holy Shock and is not copied: two beacons would pass it back and forth.
     bool IsCopiedByBeacons(ProcEventInfo const& eventInfo)
     {
         HealInfo const* healInfo = eventInfo.GetHealInfo();
@@ -270,6 +271,8 @@ namespace Paladin1169
         if (!healInfo || !healInfo->GetHeal() || !spell || (eventInfo.GetTypeMask() & PROC_FLAG_DEAL_HELPFUL_PERIODIC))
             return false;
         SpellInfo const* spellInfo = spell->GetSpellInfo();
+        if (spellInfo->Id == SPELL_PALADIN_BEACON_OF_LIGHT_HEAL)
+            return false;
         return !spell->IsTriggered() || spellInfo->HasAttribute(SPELL_ATTR3_NOT_A_PROC)
             || spellInfo->Id == SPELL_FORGE_SACRED_WORD || spellInfo->Id == SPELL_FORGE_RADIANT_AURA;
     }
