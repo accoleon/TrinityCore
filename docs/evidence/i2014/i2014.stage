@@ -1,0 +1,11 @@
+# A Gift for Miguel: a bot on the guide's talk row, objective 429053 still open.
+bot Miguela human female priest 14
+  quest 67100 held 0/1 0/3
+  at 2444 1532 -151 331
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 112
+  goal questing
+bot Miguelb human male warrior 14
+  quest 67100 held 0/1 0/3
+  at 2444 1532 -151 331
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 112
+  goal questing
