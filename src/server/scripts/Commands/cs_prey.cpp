@@ -53,6 +53,7 @@ public:
             { "buy",  HandlePreyBuyCommand,  rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
             { "points", HandlePreyPointsCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
             { "point", HandlePreyPointCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "find", HandlePreyFindCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -89,18 +90,34 @@ public:
         return nullptr;
     }
 
+    // How often each outcome comes up in tries of the placement test with the hunter on the point
+    static std::array<uint32, size_t(PlaceRefusal::Max)> TryPlaces(Player const* walker, Position const& point, HuntValues const& values, uint32 tries)
+    {
+        std::array<uint32, size_t(PlaceRefusal::Max)> results = { };
+        for (uint32 i = 0; i < tries; ++i)
+        {
+            Position place;
+            ++results[size_t(PreyHuntMgr::TryPlace(walker, point, values, place))];
+        }
+        return results;
+    }
+
+    static void LoadAround(Map* map, float x, float y, float reach)
+    {
+        for (float dx : { -reach, 0.0f, reach })
+            for (float dy : { -reach, 0.0f, reach })
+                map->LoadGrid(x + dx, y + dy);
+    }
+
     // One line about a crystal point: its ground, and how many tries of the placement test pass with the hunter on it
-    static std::string AuditPoint(Player* walker, Position const& point, HuntValues const& values)
+    static std::string AuditPoint(Player* walker, Position const& point, HuntValues const& values, uint32 tries)
     {
         Map* map = walker->GetMap();
         PhaseShift const& phase = walker->GetPhaseShift();
         float const x = point.GetPositionX();
         float const y = point.GetPositionY();
         float const z = point.GetPositionZ();
-        float const reach = values.ObjectMaxDistance + 2.0f * INTERACTION_DISTANCE;
-        for (float dx : { -reach, 0.0f, reach })
-            for (float dy : { -reach, 0.0f, reach })
-                map->LoadGrid(x + dx, y + dy);
+        LoadAround(map, x, y, values.ObjectMaxDistance + 2.0f * INTERACTION_DISTANCE);
 
         auto height = [](float value) { return value <= INVALID_HEIGHT ? std::string("none") : Trinity::StringFormat("{:.1f}", value); };
         float const ground = map->GetHeight(phase, x, y, z + 5.0f);
@@ -109,16 +126,11 @@ public:
         PositionFullTerrainStatus terrain;
         map->GetFullTerrainStatusForPosition(phase, x, y, stand, terrain, {}, walker->GetCollisionHeight());
 
-        std::array<uint32, size_t(PlaceRefusal::Max)> results = { };
-        for (uint32 i = 0; i < PLACEMENT_TRIES; ++i)
-        {
-            Position place;
-            ++results[size_t(PreyHuntMgr::TryPlace(walker, point, values, place))];
-        }
+        std::array<uint32, size_t(PlaceRefusal::Max)> const results = TryPlaces(walker, point, values, tries);
 
         return Trinity::StringFormat("ground {} top {} water {} indoors {} pass {} of {}, refused: no ground {} water {} slope {} no path {} long path {}",
             height(ground), height(top), map->IsInWater(phase, x, y, stand) ? 1 : 0, terrain.outdoors ? 0 : 1,
-            results[size_t(PlaceRefusal::None)], PLACEMENT_TRIES, results[size_t(PlaceRefusal::NoGround)], results[size_t(PlaceRefusal::Water)],
+            results[size_t(PlaceRefusal::None)], tries, results[size_t(PlaceRefusal::NoGround)], results[size_t(PlaceRefusal::Water)],
             results[size_t(PlaceRefusal::Slope)], results[size_t(PlaceRefusal::NoPath)], results[size_t(PlaceRefusal::LongPath)]);
     }
 
@@ -155,7 +167,7 @@ public:
             }
 
             std::string const line = Trinity::StringFormat("Prey point: zone {} difficulty {} rows {} quest {} at {:.1f} {:.1f} {:.1f} {}", zoneId, difficulty, point.Rows,
-                point.Target->QuestId, x, y, z, AuditPoint(walker, point.Target->Crystal, sPreyHuntMgr->GetValues(*point.Target)));
+                point.Target->QuestId, x, y, z, AuditPoint(walker, point.Target->Crystal, sPreyHuntMgr->GetValues(*point.Target), PLACEMENT_TRIES));
             handler->SendSysMessage(line);
             TC_LOG_INFO("server.prey", "{}", line);
             ++audited;
@@ -165,8 +177,8 @@ public:
         return true;
     }
 
-    // .prey point <map> <x> <y> <z>: the same audit for any place, with the amounts of the first target on that map
-    static bool HandlePreyPointCommand(ChatHandler* handler, uint32 mapId, float x, float y, float z)
+    // .prey point <map> <x> <y> <z> [tries]: the same audit for any place, with the amounts of the first target on that map
+    static bool HandlePreyPointCommand(ChatHandler* handler, uint32 mapId, float x, float y, float z, Optional<uint32> tries)
     {
         std::vector<HuntTarget> const& targets = sPreyHuntMgr->GetTargets();
         auto target = std::ranges::find_if(targets, [mapId](HuntTarget const& t) { return t.Crystal.GetMapId() == mapId; });
@@ -179,7 +191,80 @@ public:
         }
 
         handler->SendSysMessage(Trinity::StringFormat("Prey place: map {} at {:.1f} {:.1f} {:.1f} {}", mapId, x, y, z,
-            AuditPoint(walker, Position(x, y, z), sPreyHuntMgr->GetValues(*target))));
+            AuditPoint(walker, Position(x, y, z), sPreyHuntMgr->GetValues(*target), std::clamp(tries.value_or(PLACEMENT_TRIES), 1u, PLACEMENT_TRIES))));
+        return true;
+    }
+
+    // .prey find <map> <x> <y> <z> <radius> [degrees]: the dry surfaces on a circle around x, y where 40 of 100 tries pass, the
+    // search for a new crystal point. A short screen goes first; the spots of it nearest in height to z get the 100 tries.
+    static bool HandlePreyFindCommand(ChatHandler* handler, uint32 mapId, float x, float y, float wantedZ, float radius, Optional<float> degrees)
+    {
+        static constexpr uint32 SCREEN_TRIES = 20;
+        static constexpr uint32 FIRST_TRIES = 8;
+        static constexpr uint32 FIRST_PASSES = 1;
+        static constexpr uint32 SCREEN_SHARE = 30;
+        static constexpr uint32 PASS_SHARE = 40;
+        static constexpr uint32 SURFACES = 4;
+
+        std::vector<HuntTarget> const& targets = sPreyHuntMgr->GetTargets();
+        auto target = std::ranges::find_if(targets, [mapId](HuntTarget const& t) { return t.Crystal.GetMapId() == mapId; });
+        Player* walker = GetMapWalker(handler, mapId);
+        if (target == targets.end() || !walker)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No hunt target or no character on map {}.", mapId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        HuntValues const& values = sPreyHuntMgr->GetValues(*target);
+        Map* map = walker->GetMap();
+        PhaseShift const& phase = walker->GetPhaseShift();
+        uint32 const spots = radius <= 0.0f ? 1 : radius <= 16.0f ? 8 : 16;
+        std::multimap<float, Position> screened;
+        for (uint32 i = 0; i < spots; ++i)
+        {
+            float const angle = float(i) * float(2 * M_PI) / float(spots) + degrees.value_or(0.0f) * float(M_PI) / 180.0f;
+            float const sx = x + radius * std::cos(angle);
+            float const sy = y + radius * std::sin(angle);
+            LoadAround(map, sx, sy, values.ObjectMaxDistance + 2.0f * INTERACTION_DISTANCE);
+            float from = MAX_HEIGHT;
+            for (uint32 surface = 0; surface < SURFACES; ++surface)
+            {
+                float const z = map->GetHeight(phase, sx, sy, from, true, 2.0f * MAX_HEIGHT);
+                if (z <= INVALID_HEIGHT || z >= from)
+                    break;
+
+                from = z - walker->GetCollisionHeight();
+                if (map->IsInWater(phase, sx, sy, z))
+                    continue;
+
+                if (TryPlaces(walker, Position(sx, sy, z), values, FIRST_TRIES)[size_t(PlaceRefusal::None)] < FIRST_PASSES)
+                    continue;
+
+                uint32 const passed = TryPlaces(walker, Position(sx, sy, z), values, SCREEN_TRIES)[size_t(PlaceRefusal::None)];
+                if (passed * 100 >= SCREEN_TRIES * SCREEN_SHARE)
+                    screened.emplace(std::fabs(z - wantedZ), Position(sx, sy, z));
+            }
+        }
+
+        uint32 found = 0;
+        uint32 confirmed = 0;
+        for (auto const& [heightOff, spot] : screened)
+        {
+            uint32 const passed = TryPlaces(walker, spot, values, PLACEMENT_TRIES)[size_t(PlaceRefusal::None)];
+            if (passed >= PASS_SHARE)
+            {
+                PositionFullTerrainStatus terrain;
+                map->GetFullTerrainStatusForPosition(phase, spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), terrain, {}, walker->GetCollisionHeight());
+                handler->SendSysMessage(Trinity::StringFormat("Prey found: {:.1f} {:.1f} {:.1f} indoors {} pass {}", spot.GetPositionX(), spot.GetPositionY(),
+                    spot.GetPositionZ(), terrain.outdoors ? 0 : 1, passed));
+                ++found;
+            }
+            if (++confirmed == 8)
+                break;
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Prey find: radius {:.0f}, {} of {} screened spots confirmed", radius, found, screened.size()));
         return true;
     }
 
