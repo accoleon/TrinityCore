@@ -1,6 +1,6 @@
 # Raw windows
 
-The slice's whole event database and its Server.log and Bots.log files of every boot (2026-12-23, 03:15 to 04:55 PST).
+The slice's whole event database and its Server.log and Bots.log files of every boot (2026-12-23, 03:15 to 05:25 PST).
 
-- /home/accoleon/wowmidnight-runtime/evidence/i1378o/bots-events.sqlite.zst md5 13a97501d1888378458690882ad8deaf
-- /home/accoleon/wowmidnight-runtime/evidence/i1378o/worldserver-logs.tar.zst md5 4c8c411732e2747529d4f7d1ca79656b
+- /home/accoleon/wowmidnight-runtime/evidence/i1378o/bots-events.sqlite.zst md5 07221d54964d97a6c901d1b4f455d0cf
+- /home/accoleon/wowmidnight-runtime/evidence/i1378o/worldserver-logs.tar.zst md5 63c88279f56d38ea24d0c684d78cee81
