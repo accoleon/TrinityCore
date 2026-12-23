@@ -1,0 +1,21 @@
+defaults
+  level 81
+  goal questing
+
+bot Denizenpal human male paladin retribution
+  gear provision dps normal
+  quest 86740 held
+  at 0 7282.8 -4235.0 87.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 170
+
+bot Denizenmag gnome female mage frost
+  gear provision dps normal
+  quest 86740 held
+  at 0 7282.8 -4235.0 87.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 170
+
+bot Denizenwar dwarf male warrior fury
+  gear provision dps normal
+  quest 86740 held
+  at 0 7282.8 -4235.0 87.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 170
