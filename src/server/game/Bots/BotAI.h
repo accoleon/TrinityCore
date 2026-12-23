@@ -1280,7 +1280,7 @@ private:
     /// @return true while the avoidance owns the movement generator.
     bool UpdateCombatHazardAvoidance();
     /// Whether the engage chase of an open-world fight waits: a hazard escape has the bot's feet, or the way into melee reach of a
-    /// target that fights the bot leads into lasting harmful ground. The target comes out to the bot.
+    /// target that fights the bot leads into lasting harmful ground. The bot stands in melee range outside it, or the target comes out.
     bool HoldsChaseAtGround(Unit* target, float standOff, char const* caller);
     static constexpr uint32 CHASE_HOLD_MAX_MS = 10000;  // a target that does not come is chased all the same
     static constexpr uint32 CHASE_HOLD_GAP_MS = 1000;   // a chase that did not ask for this long waits anew

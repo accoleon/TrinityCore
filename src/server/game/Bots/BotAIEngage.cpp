@@ -634,9 +634,11 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
         return true;
     if (standOff > 0.0f || !me->IsInCombat() || target->GetVictim() != me)
         return false;
+    // The bare chase goes on past melee range, to the two hitboxes (`ChaseMovementGenerator`).
     float const reachYd = me->GetMeleeRange(target);
+    float const contactYd = std::min(reachYd, me->GetCombatReach() + target->GetCombatReach() + CONTACT_DISTANCE);
     float const targetYd = me->GetExactDist2d(target);
-    if (targetYd <= reachYd)
+    if (targetYd <= contactYd)
         return false;
     std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
     if (ground.empty())
@@ -646,8 +648,16 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
     float const mx = me->GetPositionX(), my = me->GetPositionY();
     if (std::any_of(ground.begin(), ground.end(), [mx, my](BotGroundWalk::Disk const& disk) { return std::hypot(disk.X - mx, disk.Y - my) <= disk.Radius; }))
         return false;
-    float const share = (targetYd - reachYd) / targetYd;
-    if (BotGroundWalk::InsideYards(mx, my, mx + (target->GetPositionX() - mx) * share, my + (target->GetPositionY() - my) * share, ground) <= 0.0f)
+    // The point of the straight way that lies \a yd from the target, and whether that way there is clear.
+    auto const wayTo = [&](float yd, float& x, float& y)
+    {
+        float const share = (targetYd - yd) / targetYd;
+        x = mx + (target->GetPositionX() - mx) * share;
+        y = my + (target->GetPositionY() - my) * share;
+        return BotGroundWalk::InsideYards(mx, my, x, y, ground) <= 0.0f;
+    };
+    float x = 0.0f, y = 0.0f;
+    if (wayTo(contactYd, x, y))
         return false;
 
     uint32 const now = getMSTime();
@@ -658,11 +668,19 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
             .UInt("areas", uint32(ground.size())).Real("target_yd", targetYd).Real("reach_yd", reachYd).Emit();
     }
     _groundLeg.HoldSeenMs = now;
-    if (getMSTimeDiff(_groundLeg.HoldMs, now) >= CHASE_HOLD_MAX_MS)
-        return false;
     MotionMaster* const motion = me->GetMotionMaster();
+    bool const inReach = targetYd <= reachYd;
+    if (!inReach && getMSTimeDiff(_groundLeg.HoldMs, now) >= CHASE_HOLD_MAX_MS)
+        return false;
     if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
         motion->Remove(CHASE_MOTION_TYPE);
+    // Melee range itself lies outside the ground: the bot fights from there.
+    if (!inReach && !me->isMoving() && wayTo(std::max(contactYd, reachYd - 0.5f), x, y))
+    {
+        float z = me->GetPositionZ();
+        me->UpdateAllowedPositionZ(x, y, z);
+        motion->MovePoint(0, x, y, z);
+    }
     return true;
 }
 
