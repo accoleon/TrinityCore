@@ -4407,8 +4407,8 @@ namespace
         return GossipHelloGives(entry, creditEntry, false, bot, creature);
     }
 
-    // Whether a threat's aggro reach (BotAggroMap::CoversPoint) covers a friendly creature the bot would walk up to.
-    bool HelloTargetGuarded(Player* bot, Creature const* target)
+    // The threats whose aggro reach (BotAggroMap::CoversPoint) covers a friendly creature the bot would walk up to.
+    std::vector<Creature*> HelloTargetGuards(Player* bot, Creature const* target)
     {
         constexpr float GUARD_SEARCH_YD = 50.0f;
         struct Guard
@@ -4421,10 +4421,10 @@ namespace
                 return BotAggroMap::IsThreat(c, Bot) && BotAggroMap::CoversPoint(c, c->GetPosition(), Bot, At, yd);
             }
         } check{ bot, G3D::Vector3(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ()) };
-        Creature* found = nullptr;
-        Trinity::CreatureSearcher searcher(target, found, check);
+        std::vector<Creature*> guards;
+        Trinity::CreatureListSearcher searcher(target, guards, check);
         Cell::VisitGridObjects(target, searcher, GUARD_SEARCH_YD);
-        return found != nullptr;
+        return guards;
     }
 }
 
@@ -7896,12 +7896,15 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // hello credits this bot (its conditions met, such as a key the hello needs in the bags) and no threat's aggro
     // reach covers it: the step frees it before it hunts anything else. While its
     // conditions are not met, or while the camp around the nearest one still stands, it is no candidate and the step
-    // hunts the row's other creatures (the key's droppers, its guards), nearest first.
+    // hunts the row's other creatures (the key's droppers, its guards), nearest first. A row left with no other
+    // creature hunts the guards the bot may fight, and with none of those walks up to the guarded creature itself.
     if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
         if (Quest const* const helloQuest = sObjectMgr->GetQuestTemplate(questId))
         {
             std::vector<uint32> helloNow;
             std::vector<uint32> helloLater;
+            std::vector<uint32> guardedEntries;
+            std::vector<Creature*> helloGuards;
             std::vector<Creature*> const nearestHello = NearestOfEachEntry(bot, candidates, BOT_CREATURE_SEARCH_RANGE, true);
             for (std::size_t i = 0; i < candidates.size(); ++i)
             {
@@ -7922,10 +7925,14 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     else
                         gated = true;
                 }
-                if (credits && !HelloTargetGuarded(bot, creature))
+                std::vector<Creature*> const guards = credits ? HelloTargetGuards(bot, creature) : std::vector<Creature*>();
+                if (credits && guards.empty())
                     helloNow.push_back(entry);
                 else if (credits || gated)
                     helloLater.push_back(entry);
+                if (!guards.empty())
+                    guardedEntries.push_back(entry);
+                helloGuards.insert(helloGuards.end(), guards.begin(), guards.end());
             }
             helloGated = !helloLater.empty() && helloNow.empty();
             if (!helloNow.empty())
@@ -7935,6 +7942,27 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 {
                     return std::find(helloLater.begin(), helloLater.end(), entry) != helloLater.end();
                 });
+            if (candidates.empty() && !guardedEntries.empty())
+            {
+                std::vector<uint32> guardEntries;
+                for (Creature* const guard : helloGuards)
+                {
+                    char const* why = "";
+                    if (std::ranges::find(guardEntries, guard->GetEntry()) == guardEntries.end()
+                        && BotTargetMgr::IsFightable(bot, guard, &state.LayerHints.EventActors)
+                        && BotAggroMap::Classify(guard, bot, sBotConfig->Target.MaxLevelAbove, why) == BotAggroMap::Kind::Pullable
+                        && WalkableObjective(bot, state, guard))
+                        guardEntries.push_back(guard->GetEntry());
+                }
+                bool const fightGuards = !guardEntries.empty();
+                std::string guardNames;
+                for (uint32 entry : guardEntries)
+                    guardNames += (guardNames.empty() ? "" : ", ") + std::to_string(entry);
+                BOT_QUEST_DIAG(bot, state, "hello-credit creature " + std::to_string(guardedEntries.front())
+                    + " stands in a threat's aggro reach; " + (fightGuards ? "fighting its guards first (" + guardNames + ")"
+                        : std::string("no guard is the bot's to fight, walking up to it")));
+                candidates = fightGuards ? std::move(guardEntries) : std::move(guardedEntries);
+            }
         }
 
     // A quest completed by its own event (QUEST_FLAGS_COMPLETION_EVENT) whose accept
