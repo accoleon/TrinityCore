@@ -1,0 +1,18 @@
+id|run_id|t|guid|k|payload
+2116|3|1798031643785|96|Guide.step.open|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":367,"zygor_step":215,"action":"kill","quest_id":86742,"objective":3,"npc_id":237394,"npc_name":"Rutaani Fighter","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":6612.39013671875,"step_y":-3984.5400390625,"alive_within_reach":[{"entry":237394,"alive":1}],"reach_yd":45,"phases":""}
+2120|3|1798031643844|95|Guide.step.open|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":367,"zygor_step":215,"action":"kill","quest_id":86742,"objective":3,"npc_id":237394,"npc_name":"Rutaani Fighter","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":6612.39013671875,"step_y":-3984.5400390625,"alive_within_reach":[{"entry":237394,"alive":1}],"reach_yd":45,"phases":""}
+2263|3|1798031659929|96|Combat.rotation.fight_end|{"ms":10962,"kills":1,"result":"won","hp_from":85.03461456298828,"hp_to":94.30665588378906,"entry":237394}
+2266|3|1798031660130|96|Guide.quest.objective|{"step":367,"quest":86742,"objective":459572,"objective_type":0,"object":237394,"from":0,"to":1,"required":1}
+2267|3|1798031660130|96|Items.loot.looted|{"from":"creature","entry":237394,"guid":417,"name":"Lightblinded Rutaani Grovewarden","quest":0,"item":0}
+2268|3|1798031660130|96|Items.loot.pass|{"corpses":1,"legs":0,"yards":0,"why":"quest_item"}
+2273|3|1798031660382|96|Guide.quest.objective|{"step":367,"quest":86742,"objective":465229,"objective_type":1,"object":253386,"from":0,"to":1,"required":1}
+2359|3|1798031737356|96|Guide.step.done|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":367,"zygor_step":215,"ms":93571}
+2396|3|1798031764991|96|Guide.quest.turned_in|{"step":374,"quest":86742,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}
+2485|3|1798031808328|95|Combat.rotation.fight_end|{"ms":10152,"kills":1,"result":"won","hp_from":96.75116729736328,"hp_to":100,"entry":237394}
+2487|3|1798031808479|95|Guide.quest.objective|{"step":367,"quest":86742,"objective":459572,"objective_type":0,"object":237394,"from":0,"to":1,"required":1}
+2488|3|1798031808479|95|Items.loot.looted|{"from":"creature","entry":237394,"guid":608,"name":"Lightblinded Rutaani Grovewarden","quest":0,"item":0}
+2489|3|1798031808479|95|Items.loot.pass|{"corpses":1,"legs":0,"yards":0,"why":"quest_item"}
+2492|3|1798031808479|95|Guide.step.done|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":367,"zygor_step":215,"ms":164635}
+2493|3|1798031808731|95|Guide.quest.objective|{"step":368,"quest":86742,"objective":465229,"objective_type":1,"object":253386,"from":0,"to":1,"required":1}
+2512|3|1798031834748|95|Guide.quest.mechanic_skip|{"step":372,"quest":86742,"kind":"credit","objective":465228,"objective_type":0,"creature":252596,"from":0,"to":1,"required":1,"row":"objective","missing_credit":"objective 465228 (creature 252596) has no spawn anywhere, no creature_template names 252596 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; no spell kill-credit effect names it either, so no credit source exists in the world data (a C++ creature script is not searched)"}
+2526|3|1798031835260|95|Guide.quest.turned_in|{"step":374,"quest":86742,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}

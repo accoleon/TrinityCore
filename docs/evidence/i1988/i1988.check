@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=86742 AND guid IN (95,96)" == 2
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid IN (95,96)" == 0
+db world "SELECT COUNT(*) FROM creature WHERE guid=99880010 AND id=237394" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_94_world_eversong_rutaani_grovewarden.sql'" == 1
+log Bots.log "step_timeout" == 0
