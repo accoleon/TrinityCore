@@ -24,6 +24,32 @@ Repeat timers of the targets' casts and all timers of the ambushers; the trap pe
 (3 yd); the two Hard crystal points on the isle (the map's pins stand off the walkable ground) and which target takes which;
 that the isle has traps; the daily period of the offers.
 
+## Runs (PST, solo unless a party is named)
+| part | result |
+|---|---|
+| 95024 Kadani | Islhdru, balance druid, Eversong Woods, 381.6 s, fight 39.4 s, no death |
+| 95022 Kursak | Islhhun, beast mastery hunter, Voidstorm, 440.2 s, fight 45.8 s, no death |
+| 95023 Batani | Isljhun, beast mastery hunter, the isle, fight 53.3 s, no death; Islhlok, destruction warlock, had died twice before |
+| 95021 Janoa | Islkpale, retribution paladin, the isle (zone set with `prey offer 95021 5`), 470.9 s, no death |
+| quest line 96466 to 96503, daily 96528 | first full wave 3 of 4, last wave (Isleq*f) 4 of 4, each with 96528 |
+| Ral'kala, party of five | last run (Islr*h): 5 contributors, killed after 20.0 s, credit and loot for all five |
+
+`isle.check` counts every wave of this database for the quest line (8 rewarded) and the last boot's log for Ral'kala.
+
+## Stalls longer than two minutes
+| when, who | cause | state |
+|---|---|---|
+| 03:32, 4 quest bots, until the next build | no route from Silvermoon City to the isle | portal edges added |
+| 03:43 to 03:56, Isleq* and Islh* at guide row 23 | the walk aimed at the top of the arch over Sanctum Attendant Ethrandil (265529) | fixed, `PreferStepCreatureFloor` |
+| 04:05:59, Isljhun, 207 s | a remnant at his feet had no line of sight; 45 s were counted, why the other 160 s were not is not explained | fixed, `AT_FEET_YD` |
+| 04:09:40, Isljhun, 209 s | a trap set on a rock 16 yd over the ground | fixed, `SpawnActivity` |
+| 04:01 and 04:05 to 04:11, Islrwarr | the brazier was full before he had a part in it, so Ral'kala gave him no credit | fixed, group wait and small first offers |
+| 04:24:20 and 04:24:32, Isljhun and Isleqhund, 180 s and 300 s | the daily and the relic rows had been passed as `ground_hazard`: Recuperate, another player's heal, counted as harmful ground | fixed by the commits of slice i1378m, on which this branch stands; the last wave has no such row |
+| Islhpal 03:47:48, Isljpal 04:08:12 | the Harandar trip, below | open |
+| after the quest line, off the isle | rows of 86510 (Void Researcher Anomander 248328), 88719 and 91281 | open, not of this work |
+
+A bot that has burned its relics and lost Ral'kala has no way back to collecting them: the route's relic row is behind it.
+
 ## Open
 - Harandar: a bot that arrives by the portal at (-266.8, -444.9, 934.1) reaches no crystal in the north. The walk ends at (-277, -365,
   983), the nearest walkable point to the goal, and every flight is refused, because the hollow it stands in has models over it

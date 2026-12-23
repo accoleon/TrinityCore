@@ -6652,10 +6652,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
 bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& step)
 {
-    constexpr uint32 GROUP_WAIT_MS = 60000;
+    constexpr uint32 GROUP_WAIT_MS = 120000;
     constexpr float GROUP_NEAR_YD = 8.0f;
     constexpr uint32 SMALL_PARTS = 4;
-    constexpr float GROUP_COMING_YD = 400.0f;
+    constexpr float GROUP_COMING_YD = 1500.0f;
     Quest const* const quest = step.QuestId && step.ObjectiveIndex >= 1 ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
     QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     if (!own || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || bot->IsQuestObjectiveComplete(step.QuestId, own->ID))
