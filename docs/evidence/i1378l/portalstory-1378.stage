@@ -1,0 +1,13 @@
+# The client character in the Voidstorm campaign: No Fear of the Dark (86549) completed, Domus Penumbra (86510) and the campaign not, so the
+# Silvermoon portal leads to The Ingress; it has also completed The Root Cause, which opens the Eversong Rootway to Fairbreeze Village
+defaults
+  level 90
+  goal none
+
+bot Portalib Human Female Paladin Protection
+  gear provision tank heroic
+  quests rewarded 86549 86899
+  at 0 8539.5 -4325.62 21.9
+
+party Portalib
+  camera Portalib manual

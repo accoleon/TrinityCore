@@ -1,0 +1,78 @@
+   bot     quest    result   hunt_s   to_zone_  hunting_   fight_s   to_table_  deaths  timeouts  failed
+                                         s         s                     s
+---------  ------  --------  -------  --------  --------  ---------  ---------  ------  --------  ------
+Haradhb     91095  done        308.0      41.0     220.0       33.0       55.0       0         0       0
+
+Haradkb     91095  done        262.0      51.0     188.0       10.0       45.0       0         0       0
+
+Haramagb    91095  done        248.0      40.0     182.0       10.0       46.0       0         0       0
+
+Harashab    91095  done        234.0      41.0     156.0       19.0       47.0       0         0       0
+
+Voidhunb    91095  done        271.0      51.0     177.0       23.0       57.0       0         0       0
+
+Voidlokb    91095  done        312.0      41.0     215.0       32.0       84.0       0         0       0
+
+Voidpalb    91095  done        249.0      51.0     177.0       11.0       46.0       0         0       0
+
+Voidwarb    91095  done        229.0      41.0     169.0        8.0       55.0       0         0       0
+
+Haradhb     91098  done        383.0     144.0     192.0       36.0      101.0       0         0       1
+
+Haradkb     91098  done        336.0     114.0     186.0        9.0       94.0       0         0       2
+
+Haramagb    91098  done        377.0     140.0     202.0       14.0                  0         0       2
+
+Harashab    91098  done        352.0     118.0     191.0       23.0       99.0       0         0       2
+
+Voidhunb    91098  done        332.0     119.0     166.0       25.0       90.0       0         0       2
+
+Voidlokb    91098  done        387.0     125.0     190.0       37.0      125.0       0         0       0
+
+Voidpalb    91098  done        390.0     143.0     223.0        9.0       89.0       0         0       2
+
+Voidwarb    91098  done        320.0     119.0     173.0        7.0      221.0       0         0       1
+
+Haradhc     91095  done        308.0      40.0     216.0       33.0       63.0       0         0       0
+
+Haradkc     91095  done        223.0      51.0     146.0       10.0       45.0       0         0       0
+
+Haramagc    91095  done        269.0      41.0     203.0       14.0       46.0       0         0       0
+
+Harashac    91095  done        254.0      40.0     182.0       19.0       46.0       0         0       0
+
+Voidhunc    91095  done        275.0      51.0     190.0       23.0       56.0       0         0       0
+
+Voidlokc    91095  done        349.0      41.0     242.0       34.0       63.0       0         0       0
+
+Voidpalc    91095  done        234.0      50.0     159.0       10.0       46.0       0         0       0
+
+Voidwarc    91095  done        205.0      41.0     146.0        6.0       54.0       0         0       0
+
+Haradhc     91098  done        418.0     142.0     206.0       33.0      143.0       0         0       0
+
+Haradkc     91098  done        365.0     137.0     200.0        9.0      133.0       0         0       0
+
+Haramagc    91098  done        310.0     118.0     167.0       10.0      140.0       0         0       0
+
+Harashac    91098  done        325.0     116.0     165.0       19.0      142.0       0         0       0
+
+Voidhunc    91098  done        323.0     145.0     140.0       20.0      129.0       0         0       0
+
+Voidlokc    91098  done        381.0     123.0     200.0       38.0      143.0       0         0       0
+
+Voidpalc    91098  done        295.0     120.0     154.0       10.0      132.0       0         0       0
+
+Voidwarc    91098  done        369.0     144.0     198.0        7.0      143.0       0         0       0
+other: Voidwarb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-278, -435, 995) to map 0 (8549, -4928): walk hop 1/5 'walk' to (-286, -435, 934) made no progress for 45 s (65 yd left, path)","failures":1,"retry_s":30}
+other: Harashab travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-268, -465, 994) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (78 yd left, path)","failures":1,"retry_s":30}
+other: Haradkb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-257, -469, 989) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (58 yd left, path)","failures":1,"retry_s":30}
+other: Voidhunb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-281, -435, 996) to map 0 (8549, -4928): walk hop 1/5 'walk' to (-286, -435, 934) made no progress for 45 s (69 yd left, path)","failures":1,"retry_s":30}
+other: Haramagb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-268, -465, 994) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (78 yd left, path)","failures":1,"retry_s":30}
+other: Voidpalb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-278, -435, 995) to map 0 (8549, -4928): walk hop 1/5 'walk' to (-286, -435, 934) made no progress for 45 s (65 yd left, path)","failures":1,"retry_s":30}
+other: Harashab travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-262, -467, 990) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (61 yd left, path)","failures":2,"retry_s":30}
+other: Voidhunb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-286, -435, 996) to map 0 (8549, -4928): walk hop 1/5 'walk' to (-286, -435, 934) made no progress for 45 s (70 yd left, path)","failures":2,"retry_s":30}
+other: Haradkb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-257, -469, 989) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (58 yd left, path)","failures":2,"retry_s":30}
+other: Voidpalb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-284, -435, 996) to map 0 (8549, -4928): walk hop 1/5 'walk' to (-286, -435, 934) made no progress for 45 s (70 yd left, path)","failures":2,"retry_s":30}
+other: Haradhb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-259, -468, 989) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (78 yd left, path)","failures":1,"retry_s":30}
+other: Haramagb travel.failed {"phase":"to_table","why":"hop_failed: from map 2694 (-259, -468, 989) to map 0 (8549, -4928): walk hop 1/3 'walk' to (-274, -463, 934) made no progress for 45 s (58 yd left, path)","failures":2,"retry_s":30}

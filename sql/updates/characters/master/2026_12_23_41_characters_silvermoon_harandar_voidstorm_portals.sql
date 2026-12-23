@@ -1,7 +1,7 @@
 -- Travel edges of the portals between Silvermoon City, The Den in Harandar and Howling Ridge in Voidstorm, and of the Mysterious
 -- Rootway's way back. src_line names the WaypointEdge.db2 row; gate = that row's PlayerCondition. Between Silvermoon City and
 -- Howling Ridge a completed Midnight campaign (152501) also opens the gate, as the portals' spell conditions do.
--- The compiled travel data replaces the whole table; it finds these portals at their spawns.
+-- A new compilation of the travel data deletes the whole table: it has to bring these edges itself.
 DELETE FROM `bot_condition` WHERE `owner`='travel' AND `cond_id` IN (148339,152700,152701,152501,137505);
 INSERT INTO `bot_condition` (`owner`,`cond_id`,`alt`,`kind`,`arg1`,`arg2`,`arg3`,`op`,`negate`,`raw`) VALUES
 ('travel',148339,0,'player_condition',148339,NULL,NULL,NULL,0,NULL),

@@ -1,0 +1,7 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_41_%' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_23_40_%' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99842200 AND 99842202" == 3
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99842200 AND 99842203" == 4
+db characters "SELECT COUNT(*) FROM bot_travel_edge WHERE id BETWEEN 9000001 AND 9000008" == 8
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE r.quest=91095 AND c.name IN ('Haradkc','Haradhc','Haramagc','Harashac','Voidhunc','Voidlokc','Voidpalc','Voidwarc')" >= 6
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE r.quest=91098 AND c.name IN ('Haradkc','Haradhc','Haramagc','Harashac','Voidhunc','Voidlokc','Voidpalc','Voidwarc')" >= 6

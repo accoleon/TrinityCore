@@ -1,0 +1,26 @@
+# A client character in the Voidstorm campaign: the Silvermoon portal leads to The Ingress, the rootway to Harandar stays closed, and the Eversong Rootway leads to Fairbreeze Village.
+wth-char Portalib
+expect 'eval WthRoleOverlay:Hide() C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
+type .go xyz 8498.11 -4370.64 -7 0 5.6554
+sleep 20
+type /target Rootway to Harandar
+key j
+sleep 12
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].i' == 0
+shot closed-rootway-after
+type .go xyz 8539.5 -4325.62 21.9 0 3.1456
+sleep 20
+key j
+sleep 15
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].i' == 2771
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].y' > 1500
+shot ingress-after
+type .go xyz -240.67 -2164.96 1175.2 2694 4.4197
+sleep 20
+shot fairbreeze-before
+type /target Eversong Rootway
+key j
+sleep 15
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].i' == 0
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].y' > 7000
+shot fairbreeze-after
