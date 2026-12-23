@@ -200,7 +200,8 @@ void BotAI::UpdateSpacing(uint32 now)
 
     if (_stintCount && now - _stintSinceMs > 60000)
         EndStepAsideStint(now);
-    if (me->GetVictim() || me->HasUnitState(UNIT_STATE_CASTING))
+    // A passenger does not step: a move issued to a seated bot moves it off its seat.
+    if (me->GetVictim() || me->GetVehicle() || me->HasUnitState(UNIT_STATE_CASTING))
     {
         EndStepAsideStint(now);
         return;
