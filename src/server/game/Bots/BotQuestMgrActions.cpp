@@ -164,11 +164,12 @@ namespace
     /// pad's aura teleports within its 1 s period).
     constexpr uint32 NOWAY_ARRIVAL_WAIT_MS = 15000;
 
-    // Paid gossip interaction (CreditGossipObjective). The NPC is one near the
-    // objective step's own guide point whose SmartAI credits an open objective: the
-    // guide's step is "talk to the homeless around this area", and a priced gossip
-    // option of another kind (towns have a few: pet healers, talent masters, the
-    // Darkmoon Faire) is not this quest's interaction.
+    // Gossip credit interaction (CreditGossipObjective). The NPC is one near the
+    // objective step's own guide point whose SmartAI credits an open objective: a
+    // priced gossip option of another kind (towns have a few: pet healers, talent
+    // masters, the Darkmoon Faire) is not this quest's interaction, and a free
+    // option counts only when the NPC's own script answers that very option with
+    // the objective's credit.
     constexpr float BOT_PAID_GOSSIP_RANGE = 60.0f;
 
     // One paid attempt per this interval. The credit is a chance per attempt and
@@ -1456,11 +1457,85 @@ namespace
         return false;
     }
 
-    /// The creature nearest the bot that has a priced gossip option and whose SmartAI credits one of \a entries - the
-    /// NPC a paid objective belongs to. It stands within BOT_PAID_GOSSIP_RANGE (2d) of the step's point \a x, \a y; the
-    /// bot stands within that range of the point too, so the search around the bot is twice as wide. The priced option
-    /// itself is re-read from the menu the bot is actually offered before it is selected. nullptr when none.
-    Creature* FindPaidGossipNpc(Player* bot, std::vector<uint32> const& entries, float x, float y)
+    /// Whether \a creature may be asked for a free gossip pick: a friendly, calm NPC in the bot's phase.
+    bool IsFreeGossipSource(Player* bot, Creature* creature)
+    {
+        return bot->InSamePhase(creature) && !creature->IsInCombat() && !bot->IsValidAttackTarget(creature);
+    }
+
+    /// Whether \a creature's SmartAI answers a pick of option \a orderIndex in menu \a menuId with the kill credit of
+    /// one of \a entries (SMART_ACTION_CALL_KILLEDMONSTER on the gossip-select row or along its link chain), for the
+    /// script keyed by the creature's spawn when it has one, else by its entry.
+    bool SmartGossipSelectCredits(Player* bot, Creature* creature, uint32 menuId, uint32 orderIndex,
+        std::vector<uint32> const& entries)
+    {
+        if (creature->GetAIName() != "SmartAI")
+            return false;
+
+        SmartAIEventList events;
+        if (creature->GetSpawnId())
+            events = sSmartScriptMgr->GetScript(-int32(creature->GetSpawnId()), SMART_SCRIPT_TYPE_CREATURE);
+        if (events.empty())
+            events = sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
+
+        auto const credits = [&entries](SmartScriptHolder const& holder)
+        {
+            return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER
+                && std::find(entries.begin(), entries.end(), holder.action.killedMonster.creature) != entries.end();
+        };
+
+        for (SmartScriptHolder const& holder : events)
+        {
+            if (holder.event.type != SMART_EVENT_GOSSIP_SELECT || holder.event.gossip.sender != menuId
+                || holder.event.gossip.action != orderIndex
+                || !sConditionMgr->IsObjectMeetingSmartEventConditions(holder.entryOrGuid, holder.event_id,
+                    holder.source_type, bot, creature))
+                continue;
+
+            if (credits(holder))
+                return true;
+
+            uint32 link = holder.link;
+            for (uint32 hop = 0; link && hop < 8; ++hop)
+            {
+                auto const next = std::ranges::find_if(events, [link](SmartScriptHolder const& h) { return h.event_id == link; });
+                if (next == events.end())
+                    break;
+                if (credits(*next))
+                    return true;
+                link = next->link;
+            }
+        }
+
+        return false;
+    }
+
+    /// True when the menu \a bot would be shown by \a creature, conditions included, has a free option the
+    /// creature's script answers with the credit of one of \a entries.
+    bool CreatureHasFreeCreditOption(Player* bot, Creature* creature, std::vector<uint32> const& entries)
+    {
+        if (entries.empty() || !IsFreeGossipSource(bot, creature))
+            return false;
+
+        uint32 const menuId = bot->GetGossipMenuForSource(creature);
+        if (!menuId)
+            return false;
+
+        for (auto const& [_, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+            if (!item.BoxMoney && item.Conditions.Meets(bot, creature)
+                && SmartGossipSelectCredits(bot, creature, menuId, item.OrderIndex, entries))
+                return true;
+
+        return false;
+    }
+
+    /// The NPC a gossip-credited objective belongs to: the creature nearest the bot that has a priced gossip option and
+    /// whose SmartAI credits one of \a entries, else the nearest one with a free option that credits one of
+    /// \a freeEntries. It stands within BOT_PAID_GOSSIP_RANGE (2d) of the step's point \a x, \a y; the bot stands
+    /// within that range of the point too, so the search around the bot is twice as wide. The option itself is re-read
+    /// from the menu the bot is actually offered before it is selected. nullptr when none.
+    Creature* FindCreditGossipNpc(Player* bot, std::vector<uint32> const& entries,
+        std::vector<uint32> const& freeEntries, float x, float y)
     {
         std::list<Creature*> creatures;
         bot->GetCreatureListWithOptionsInGrid(creatures, 2.0f * BOT_PAID_GOSSIP_RANGE, FindCreatureOptions());
@@ -1477,25 +1552,26 @@ namespace
             return false;
         };
 
-        Creature* nearest = nullptr;
-        float nearestDistance = 0.0f;
+        Creature* priced = nullptr;
+        Creature* free = nullptr;
         for (Creature* creature : creatures)
         {
-            if (!creature->IsAlive() || !creature->IsGossip())
-                continue;
-            if (creature->GetExactDist2d(x, y) > BOT_PAID_GOSSIP_RANGE || !creditsEntry(creature)
-                || !CreatureHasPricedGossipOption(bot, creature))
+            if (!creature->IsAlive() || !creature->IsGossip() || creature->GetExactDist2d(x, y) > BOT_PAID_GOSSIP_RANGE)
                 continue;
 
-            float const distance = bot->GetDistance(creature);
-            if (!nearest || distance < nearestDistance)
+            if (creditsEntry(creature) && CreatureHasPricedGossipOption(bot, creature))
             {
-                nearest = creature;
-                nearestDistance = distance;
+                if (!priced || bot->GetDistance(creature) < bot->GetDistance(priced))
+                    priced = creature;
+            }
+            else if (CreatureHasFreeCreditOption(bot, creature, freeEntries))
+            {
+                if (!free || bot->GetDistance(creature) < bot->GetDistance(free))
+                    free = creature;
             }
         }
 
-        return nearest;
+        return priced ? priced : free;
     }
 
     /// The spawned gameobject whose own use-spell credits one of \a entries (a KILL_CREDIT effect naming
@@ -4450,7 +4526,19 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     if (spawnless.empty())
         return false;
 
-    // The paid interaction belongs to the step's own guide point, so wait for the
+    // A free pick is taken only for the row's own objective; a row that names no objective takes any open one.
+    std::vector<uint32> freeEntries = spawnless;
+    if (step.ObjectiveIndex >= 1)
+    {
+        freeEntries.clear();
+        QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0
+            && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+            && std::ranges::find(spawnless, uint32(own->ObjectID)) != spawnless.end())
+            freeEntries.push_back(uint32(own->ObjectID));
+    }
+
+    // The interaction belongs to the step's own guide point, so wait for the
     // step's own walk to bring the bot near it first. The walk from the point to an
     // NPC and on to the next one stays within the same range.
     float x = 0.0f;
@@ -4459,10 +4547,10 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_PAID_GOSSIP_RANGE)
         return false;
 
-    Creature* npc = FindPaidGossipNpc(bot, spawnless, x, y);
+    Creature* npc = FindCreditGossipNpc(bot, spawnless, freeEntries, x, y);
     if (!npc)
     {
-        BOT_QUEST_DIAG(bot, state, "no crediting gossip NPC with a priced option within "
+        BOT_QUEST_DIAG(bot, state, "no crediting gossip NPC with a priced or free option within "
             + std::to_string(uint32(BOT_PAID_GOSSIP_RANGE)) + " yd of the objective point for quest "
             + std::to_string(step.QuestId));
         return false;
@@ -4471,12 +4559,12 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
         BOT_QUEST_DIAG(bot, state, "walking to '" + npc->GetName() + "' (entry "
-            + std::to_string(npc->GetEntry()) + ") to pay for quest " + std::to_string(step.QuestId));
+            + std::to_string(npc->GetEntry()) + ") for its gossip option for quest " + std::to_string(step.QuestId));
         WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
         return true;
     }
 
-    // One paid attempt per interval; a bribe that buys nothing is retried.
+    // One attempt per interval; a pick that credits nothing is retried.
     uint32 const now = getMSTime();
     if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
         return true;
@@ -4484,7 +4572,8 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     // Open the gossip window the way a client does (CMSG_TALK_TO_GOSSIP is this
     // client's gossip-open opcode - Opcodes.cpp:1113 - and the handler reads the
     // Legacy `NPC::Hello` form), and read the menu the bot was actually offered:
-    // the option to select is the one that costs money.
+    // the option to select is the cheapest one that costs money, else a free one
+    // the NPC's script answers with the wanted credit.
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(hello);
@@ -4494,25 +4583,37 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
         if (item.BoxMoney > 0 && (!paid || item.BoxMoney < paid->BoxMoney))
             paid = &item;
 
-    if (!paid)
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    GossipMenuItem const* pick = paid;
+    if (!pick && IsFreeGossipSource(bot, npc))
+        for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+            if (!item.BoxMoney && SmartGossipSelectCredits(bot, npc, menuId, item.OrderIndex, freeEntries))
+            {
+                pick = &item;
+                break;
+            }
+
+    if (!pick)
     {
+        bot->PlayerTalkClass->SendCloseGossip();
         state.ObjectiveCreditStalled = true;
         BOT_QUEST_DIAG(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
-            + ") offers no priced gossip option for quest " + std::to_string(step.QuestId));
+            + ") offers no priced or crediting gossip option for quest " + std::to_string(step.QuestId));
         return false;
     }
 
     // Copy what the select needs: the handler may re-prepare (and so clear) the
     // menu, which would leave the pointer above dangling.
-    int32 const optionId = paid->GossipOptionID;
-    uint64 const cost = paid->BoxMoney;
-    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    int32 const optionId = pick->GossipOptionID;
+    uint32 const orderIndex = pick->OrderIndex;
+    uint64 const cost = pick->BoxMoney;
 
     // The core refuses an unaffordable option itself (Player::OnGossipSelect ->
     // HasEnoughMoney), so do not walk the bot into that every tick: give the step
     // up instead.
     if (bot->GetMoney() < cost)
     {
+        bot->PlayerTalkClass->SendCloseGossip();
         state.ObjectiveCreditStalled = true;
         BOT_QUEST_DIAG(bot, state, "cannot afford the " + std::to_string(cost) + " copper gossip option of '"
             + npc->GetName() + "' for quest " + std::to_string(step.QuestId));
@@ -4533,23 +4634,29 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     select.GossipID = int32(menuId);
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
 
-    if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
+    int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    bool const credited = after != before;
+    if (credited)
+        state.PaidGossipAttempts = 0;
+    else
     {
-        // Expected: the clue is a chance per attempt, so this is a bribe that
+        // Expected of a priced clue: the credit is a chance per attempt, so this is a bribe that
         // bought nothing (or the objective is sequenced) - the next attempt is due
         // after the retry interval, and the attempt budget is what ends the step.
-        BOT_QUEST_DIAG(bot, state, "paid '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
-            + ", " + std::to_string(cost) + " copper) and quest " + std::to_string(step.QuestId)
-            + " credited nothing (attempt " + std::to_string(state.PaidGossipAttempts) + "/"
+        BOT_QUEST_DIAG(bot, state, "picked the gossip option of '" + npc->GetName() + "' (entry "
+            + std::to_string(npc->GetEntry()) + ", " + std::to_string(cost) + " copper) and quest "
+            + std::to_string(step.QuestId) + " credited nothing (attempt " + std::to_string(state.PaidGossipAttempts) + "/"
             + std::to_string(BOT_PAID_GOSSIP_MAX_ATTEMPTS) + ")");
-        InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "not_credited").Str("kind", "pay").Str("name", npc->GetName())
-            .UInt("copper", cost).UInt("total_from", before).UInt("total_to", before).Emit();
-        return true;
     }
 
-    state.PaidGossipAttempts = 0;
-    InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "paid").Str("kind", "pay").Str("name", npc->GetName())
-        .UInt("copper", cost).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
+    if (cost)
+        InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, credited ? "paid" : "not_credited")
+            .Str("kind", "pay").Str("name", npc->GetName()).UInt("copper", cost)
+            .UInt("total_from", before).UInt("total_to", after).Emit();
+    else
+        InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, credited ? "credited" : "not_credited")
+            .Str("kind", "gossip_select").Str("name", npc->GetName()).UInt("menu", menuId).UInt("option", orderIndex)
+            .Int("gossip_option_id", optionId).UInt("total_from", before).UInt("total_to", after).Emit();
     return true;
 }
 

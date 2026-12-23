@@ -2257,7 +2257,7 @@ private:
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns - a credit placeholder, so there is nothing to kill and the
-    /// client's *interaction* is what delivers it - by paying the gossip option of
+    /// client's *interaction* is what delivers it - by picking the gossip option of
     /// an NPC standing at the step's own guide point. Quest 26209's four
     /// "Clue #N obtained" rows are the case in this data: their ObjectIDs
     /// (42414-42417) are the "Furlbrow Murder Info" creatures, which have no spawn
@@ -2266,19 +2266,21 @@ private:
     /// `|gossip 38008`).
     ///
     /// The interaction is the two packets a client sends - CMSG_TALK_TO_GOSSIP, then
-    /// CMSG_GOSSIP_SELECT_OPTION for the menu's priced option - so the NPC's own
-    /// script credits whatever the data grants and the core itself takes the money
-    /// (`Player::OnGossipSelect` -> `ModifyMoney`). One clue per successful bribe is
-    /// the data's business; a bribe that credits nothing is retried, because the
-    /// quest is explicitly a chance per attempt.
+    /// CMSG_GOSSIP_SELECT_OPTION for the menu's cheapest priced option, else a free one - so the
+    /// NPC's own script credits whatever the data grants and the core itself takes any money
+    /// (`Player::OnGossipSelect` -> `ModifyMoney`). A pick that credits nothing is retried, because a
+    /// priced clue is a chance per attempt.
     ///
-    /// Only an NPC whose SmartAI credits one of the open objectives is paid, and both the
-    /// bot and the NPC stay near the step's guide point.
+    /// Only an NPC whose SmartAI credits one of the open objectives is picked, and both the
+    /// bot and the NPC stay near the step's guide point. A free option counts only when the NPC's
+    /// SmartAI gossip-select row for exactly that menu and option gives the kill credit (itself or along
+    /// its link chain) of the row's own objective (any open one when the row names none), and the NPC is
+    /// in the bot's phase, out of combat and not attackable.
     ///
     /// @return true while the bot is handling the objective (walking to the NPC, or
     /// crediting it), false when \a step's quest has no spawn-less MONSTER
-    /// objective, the bot is away from the step's guide point, or no such NPC with a
-    /// priced option stands near it - so the caller carries on with the step.
+    /// objective, the bot is away from the step's guide point, or no such NPC stands
+    /// near it - so the caller carries on with the step.
     bool CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step);
 
     /// An `objective` row whose own MONSTER objective names a friendly gossip creature that its own SmartAI credits
