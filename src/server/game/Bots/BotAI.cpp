@@ -570,12 +570,14 @@ void BotAI::UpdateAI(uint32 diff)
     }
 
     // The Prey goal owns its own hunts, from the Hunt Table to the turn-in; its clock is the quest controller's.
-    // A guide step that wants the kill credit of a Prey target is played by the same controller.
+    // A guide step that wants the kill credit of a Prey target is played by the same controller. Before the Hunt Table is
+    // unlocked the quests that unlock it are the quest controller's.
     if (goal != BotGoal::Questing || inInstance)
         _preyQuestCredit = 0;
     else if (slowDue)
         _preyQuestCredit = sBotQuestMgr->PreyCreditWanted(me);
-    if ((goal == BotGoal::Prey || _preyQuestCredit) && !inInstance)
+    bool const preyUnlock = goal == BotGoal::Prey && !inInstance && BotQuestMgr::PreyUnlockWanted(me);
+    if ((goal == BotGoal::Prey || _preyQuestCredit) && !inInstance && !preyUnlock)
     {
         // In a fight the way out of a harmful area comes first; the goal's own moves wait for its end.
         if ((me->IsInCombat() || _hazardAvoidActive) && UpdateCombatHazardAvoidance())
@@ -600,11 +602,11 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
-    if (goal == BotGoal::Questing || inInstance)
+    if (goal == BotGoal::Questing || preyUnlock || inInstance)
     {
         // The quest controller runs every tick in a fight (its target layer) or under a movement claim, on the slow
         // interval otherwise, and also when its own action throttle comes due, so its steps keep their cadence.
-        if (goal == BotGoal::Questing && (slowDue || EngagedThisTick(now)
+        if ((goal == BotGoal::Questing || preyUnlock) && (slowDue || EngagedThisTick(now)
             || (_questNextActionMs && int32(now - _questNextActionMs) >= 0)))
         {
             {

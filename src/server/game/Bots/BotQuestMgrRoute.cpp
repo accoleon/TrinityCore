@@ -419,6 +419,10 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
 
     LoadRouteHistory(bot, state);
 
+    // The prey goal reaches this controller only for the quests that open its Hunt Table.
+    if (!route && sBotMgr->GetBotGoal(bot) == BotGoal::Prey)
+        route = PreyUnlockRoute(bot);
+
     if (!route)
     {
         std::vector<std::string> excluded = state.FinishedRoutes;

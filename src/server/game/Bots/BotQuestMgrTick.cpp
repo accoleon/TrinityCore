@@ -1217,6 +1217,24 @@ bool BotQuestMgr::TickRouteEnd(QuestTick& tick)
         if (jumpGuide.empty() && RewindToUnfinishedQuest(bot, state))
             return true;
 
+        // The prey goal has its own order of guides; with none left its controller takes over.
+        if (sBotMgr->GetBotGoal(bot) == BotGoal::Prey)
+        {
+            BotGuideRoute const* next = PreyUnlockRoute(bot);
+            TouchRouteHist(bot, state, now);
+            WriteRouteExit(bot->GetGUID(), state, "next_chain", next ? next->Key : "");
+            if (next && next != state.Route)
+            {
+                EnterRoute(bot, state, next);
+                SaveRouteCursor(bot, state);
+                GuideEv("selection", "selected", bot, state).Str("guide", next->Key).UInt("steps", next->Steps.size())
+                    .Str("via", "prey_unlock").Emit();
+            }
+            else
+                state.Finished = true;
+            return true;
+        }
+
         // The guide ran to its end. Follow Zygor's `next` chain to the next
         // guide instead of idling, then keep questing.
         if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
@@ -1638,6 +1656,26 @@ uint32 BotQuestMgr::PreyCreditWanted(Player* bot)
         return state.PreyCredit;
     }
     return 0;
+}
+
+BotGuideRoute const* BotQuestMgr::PreyUnlockRoute(Player const* bot)
+{
+    if (sPreyHuntMgr->HasActiveHunt(bot))
+        return nullptr;
+    uint8 const faction = sBotGuideMgr->FactionOf(bot);
+    if (!PreyHuntMgr::IsUnlocked(bot))
+        return sBotGuideMgr->GetRouteByKey(PREY_UNLOCK_GUIDE, faction);
+    if (PreyHuntMgr::IsCampaignComplete(bot))
+        return nullptr;
+    for (char const* key : MIDNIGHT_CAMPAIGN_GUIDES)
+        if (BotGuideRoute const* route = sBotGuideMgr->GetRouteByKey(key, faction))
+        {
+            auto const last = std::find_if(route->Steps.rbegin(), route->Steps.rend(),
+                [](BotGuideStep const& step) { return step.Action == BotGuideAction::TurnIn && step.QuestId; });
+            if (last != route->Steps.rend() && !bot->IsQuestRewarded(last->QuestId))
+                return route;
+        }
+    return nullptr;
 }
 
 void BotQuestMgr::PostponePreyCredit(Player* bot)

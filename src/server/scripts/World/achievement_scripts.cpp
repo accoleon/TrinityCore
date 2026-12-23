@@ -134,6 +134,22 @@ public:
     }
 };
 
+// 42045 - Midnight
+class achievement_midnight : public AchievementScript
+{
+public:
+    achievement_midnight() : AchievementScript("achievement_midnight") { }
+
+    void OnCompleted(Player* player, AchievementEntry const* /*achievement*/) override
+    {
+        // Completes 90806, the flag the hunts of the Hunt Table and the portals of Silvermoon City ask for
+        player->CastSpell(player, SPELL_ACHIEVEMENT_COMPLETE_MIDNIGHT, true);
+    }
+
+private:
+    static constexpr uint32 SPELL_ACHIEVEMENT_COMPLETE_MIDNIGHT = 1229398;
+};
+
 void AddSC_achievement_scripts()
 {
     new achievement_arena_kills("achievement_arena_2v2_kills", ARENA_TYPE_2v2);
@@ -143,5 +159,6 @@ void AddSC_achievement_scripts()
     new achievement_flirt_with_disaster_perf_check();
     new achievement_killed_exp_or_honor_target();
     new achievement_newbie();
+    new achievement_midnight();
     new achievement_just_a_pup();
 }

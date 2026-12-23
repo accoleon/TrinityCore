@@ -21,6 +21,7 @@
 #include "ChatPackets.h"
 #include "Creature.h"
 #include "CreatureAI.h"
+#include "ConditionMgr.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "GameObject.h"
@@ -58,7 +59,13 @@ enum PreyDataElements : uint32
     ELEMENT_ZONE            = 141,
     ELEMENT_PROGRESS        = 143,
     ELEMENT_STAGE           = 144,
+    ELEMENT_ACCOUNT_UNLOCKED_DIFFICULTY = 188,
     ELEMENT_MAX_PROGRESS    = 462
+};
+
+enum PreyPlayerConditions : uint32
+{
+    PLAYER_CONDITION_CAMPAIGN_COMPLETE  = 144922    // of every hunt's AdventureMapPOI
 };
 
 enum PreySpells : uint32
@@ -490,6 +497,18 @@ bool PreyHuntMgr::IsShownOnMap(Player const* player, uint32 questId)
     {
         return poi->QuestID == questId && player->MeetPlayerCondition(poi->PlayerConditionID);
     });
+}
+
+bool PreyHuntMgr::IsUnlocked(Player const* player)
+{
+    std::variant<int64, float> const element = player->GetDataElementAccount(ELEMENT_ACCOUNT_UNLOCKED_DIFFICULTY);
+    int64 const* unlocked = std::get_if<int64>(&element);
+    return unlocked && *unlocked >= int64(HuntDifficulty::Normal);
+}
+
+bool PreyHuntMgr::IsCampaignComplete(Player const* player)
+{
+    return ConditionMgr::IsPlayerMeetingCondition(player, PLAYER_CONDITION_CAMPAIGN_COMPLETE);
 }
 
 bool PreyHuntMgr::CanAcceptHunt(Player const* player, uint32 questId) const

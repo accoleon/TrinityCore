@@ -194,6 +194,11 @@ public:
     static bool IsInZone(Prey::HuntZone const& zone, WorldLocation const& place);
     bool IsAmbushed(Player const* player) const;
 
+    // The account has a hunt difficulty: To the Sanctum!, the last quest before the Hunt Table, gives Normal
+    static bool IsUnlocked(Player const* player);
+    // The hunts of the Hunt Table ask for the completed Midnight campaign
+    static bool IsCampaignComplete(Player const* player);
+
     // Another quest asks for the targets of some hunts by the kill credit of their creatures
     static bool GivesKillCredit(Prey::HuntTarget const& target, uint32 creditEntry);
     bool IsHuntKillCredit(uint32 creditEntry) const;
