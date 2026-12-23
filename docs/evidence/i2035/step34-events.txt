@@ -1,0 +1,32 @@
+Wyrmone | 10:22:17.477 | 1666 | Guide.step.open | {"step":58,"zygor_step":34,"action":"talk","quest_id":90819,"objective":1,"npc_id":244466,"npc_name":"Drained Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":8713.08984375,"step_y":-4911.97021484375}
+Wyrmone | 10:22:17.478 | 1668 | Guide.interact.click | {"step":58,"entry":244466,"guid":"Creature-0-1-0-0-244466-000000006C","quest":90819,"result":"casting","kind":"item_spell_click","spell":1237139,"click":1}
+Wyrmone | 10:22:19.508 | 1712 | Guide.quest.objective | {"step":58,"quest":90819,"objective":461913,"objective_type":1,"object":244407,"from":0,"to":1,"required":1}
+Wyrmone | 10:22:19.508 | 1713 | Guide.step.bound | {"step":58,"kind":"complete","quest":90819,"objective":1,"action":"talk","group_first":58,"group_end":58}
+Wyrmone | 10:22:19.508 | 1714 | Guide.step.done | {"step":58,"zygor_step":34,"ms":2032}
+Wyrmone | 10:22:19.508 | 1716 | Guide.step.open | {"step":60,"zygor_step":35,"action":"talk","quest_id":90819,"objective":2,"npc_id":244471,"npc_name":"Miss Len'dali","gameobject_id":0,"item_id":0,"from_step":58,"step_map":0,"step_x":8786.6103515625,"step_y":-4822.4501953125}
+Wyrmone | 10:22:19.511 | 1720 | Travel.executor.mount | {"trip_no":1,"hop":1,"kind":"walk","mounted":true,"d2":118.07037353515625,"summary":"mount 12 s beats walk 17 s over 118 yd (spell 130092, casting)","retry":"timer","indoors":false}
+Wyrmone | 10:22:21.012 | 1744 | Travel.executor.dismount | {"spell":130092,"in_air":false,"site":"BotRotationMgrDsl.cpp:1307"}
+Wyrmone | 10:22:29.644 | 1833 | Travel.executor.mount | {"trip_no":1,"hop":1,"kind":"walk","mounted":true,"d2":60.81570053100586,"summary":"mount 7 s beats walk 9 s over 61 yd (spell 130092, casting)","retry":"timer","indoors":false}
+Wyrmone | 10:22:36.473 | 1934 | Guide.step.bound | {"step":60,"kind":"complete","quest":90819,"objective":2,"action":"talk","group_first":60,"group_end":60}
+Wyrmone | 10:22:36.473 | 1935 | Guide.step.done | {"step":60,"zygor_step":35,"ms":16966}
+Wyrmthree | 10:22:17.506 | 1670 | Guide.step.open | {"step":58,"zygor_step":34,"action":"talk","quest_id":90819,"objective":1,"npc_id":244466,"npc_name":"Drained Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":8713.08984375,"step_y":-4911.97021484375}
+Wyrmthree | 10:22:17.508 | 1675 | Travel.executor.mount | {"trip_no":1,"hop":1,"kind":"walk","mounted":false,"d2":143.46585083007812,"summary":"indoors (area 16082): no mount","retry":"timer","indoors":true}
+Wyrmthree | 10:22:21.784 | 1747 | Travel.executor.mount | {"trip_no":1,"hop":1,"kind":"walk","mounted":true,"d2":153.08236694335938,"summary":"mount 12 s beats walk 16 s over 153 yd (spell 130092, casting)","retry":"outdoors","indoors":false}
+Wyrmthree | 10:22:31.408 | 1855 | Travel.executor.dismount | {"spell":130092,"in_air":false,"site":"BotQuestMgrActions.cpp:5944"}
+Wyrmthree | 10:22:31.408 | 1856 | Guide.interact.click | {"step":58,"entry":244466,"guid":"Creature-0-1-0-0-244466-000000006C","quest":90819,"result":"casting","kind":"item_spell_click","spell":1237139,"click":1}
+Wyrmthree | 10:22:33.445 | 1912 | Guide.quest.objective | {"step":58,"quest":90819,"objective":461913,"objective_type":1,"object":244407,"from":0,"to":1,"required":1}
+Wyrmthree | 10:22:33.445 | 1913 | Guide.step.bound | {"step":58,"kind":"complete","quest":90819,"objective":1,"action":"talk","group_first":58,"group_end":58}
+Wyrmthree | 10:22:33.445 | 1914 | Guide.step.done | {"step":58,"zygor_step":34,"ms":15939}
+Wyrmthree | 10:22:33.445 | 1916 | Guide.step.open | {"step":60,"zygor_step":35,"action":"talk","quest_id":90819,"objective":2,"npc_id":244471,"npc_name":"Miss Len'dali","gameobject_id":0,"item_id":0,"from_step":58,"step_map":0,"step_x":8786.6103515625,"step_y":-4822.4501953125}
+Wyrmthree | 10:22:33.447 | 1920 | Travel.executor.mount | {"trip_no":2,"hop":1,"kind":"walk","mounted":true,"d2":116.14187622070312,"summary":"mount 9 s beats walk 12 s over 116 yd (spell 130092, casting)","retry":"timer","indoors":false}
+Wyrmthree | 10:22:44.090 | 1999 | Guide.step.bound | {"step":60,"kind":"complete","quest":90819,"objective":2,"action":"talk","group_first":60,"group_end":60}
+Wyrmthree | 10:22:44.090 | 2000 | Guide.step.done | {"step":60,"zygor_step":35,"ms":10646}
+Wyrmtwo | 10:22:17.427 | 1657 | Guide.step.open | {"step":58,"zygor_step":34,"action":"talk","quest_id":90819,"objective":1,"npc_id":244466,"npc_name":"Drained Wyrm","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":8713.08984375,"step_y":-4911.97021484375}
+Wyrmtwo | 10:22:17.947 | 1681 | Guide.interact.click | {"step":58,"entry":244466,"guid":"Creature-0-1-0-0-244466-000000006C","quest":90819,"result":"casting","kind":"item_spell_click","spell":1237139,"click":1}
+Wyrmtwo | 10:22:19.972 | 1732 | Guide.quest.objective | {"step":58,"quest":90819,"objective":461913,"objective_type":1,"object":244407,"from":0,"to":1,"required":1}
+Wyrmtwo | 10:22:19.972 | 1733 | Guide.step.bound | {"step":58,"kind":"complete","quest":90819,"objective":1,"action":"talk","group_first":58,"group_end":58}
+Wyrmtwo | 10:22:19.972 | 1734 | Guide.step.done | {"step":58,"zygor_step":34,"ms":2545}
+Wyrmtwo | 10:22:19.972 | 1736 | Guide.step.open | {"step":60,"zygor_step":35,"action":"talk","quest_id":90819,"objective":2,"npc_id":244471,"npc_name":"Miss Len'dali","gameobject_id":0,"item_id":0,"from_step":58,"step_map":0,"step_x":8786.6103515625,"step_y":-4822.4501953125}
+Wyrmtwo | 10:22:19.974 | 1740 | Travel.executor.mount | {"trip_no":1,"hop":1,"kind":"walk","mounted":true,"d2":121.82099914550781,"summary":"mount 12 s beats walk 17 s over 122 yd (spell 130092, casting)","retry":"timer","indoors":false}
+Wyrmtwo | 10:22:31.325 | 1842 | Guide.step.bound | {"step":60,"kind":"complete","quest":90819,"objective":2,"action":"talk","group_first":60,"group_end":60}
+Wyrmtwo | 10:22:31.325 | 1843 | Guide.step.done | {"step":60,"zygor_step":35,"ms":11354}

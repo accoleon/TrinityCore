@@ -1,0 +1,15 @@
+# Three bots at the Drained Wyrm talk row; the third starts far enough out to ride in.
+defaults
+  level 80
+  quest 90819 held
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 34
+  goal questing
+
+bot Wyrmone human female mage frost
+  at 0 8710.28 -4912.53 18.98
+
+bot Wyrmtwo dwarf male warrior arms
+  at 0 8706.00 -4916.00 18.98
+
+bot Wyrmthree nightelf female hunter marksmanship
+  at 0 8725.98 -4769.35 19.55
