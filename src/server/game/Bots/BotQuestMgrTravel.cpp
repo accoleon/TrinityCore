@@ -386,6 +386,31 @@ namespace BotQuestDetail
         return transport && transport->GetMapIdForSpawning() >= 0 && mapId == uint32(transport->GetMapIdForSpawning());
     }
 
+    bool QuestNpcBesideBot(Player const* bot, BotGuideStep const& step)
+    {
+        constexpr float QUEST_NPC_BESIDE_YD = 30.0f;
+        if (!step.QuestId || !step.HasCoordinate() || !step.HasMapId || (OnStepMap(bot, step.MapId)
+            && bot->GetExactDist2d(step.WorldX, step.WorldY) <= BOT_NPC_SEARCH_RANGE))
+            return false;
+        auto const beside = [bot](uint32 entry)
+        {
+            Creature const* const npc = bot->FindNearestCreature(entry, QUEST_NPC_BESIDE_YD);
+            return npc && npc->IsQuestGiver() && bot->CanSeeOrDetect(npc);
+        };
+        if (step.Action == BotGuideAction::Accept)
+        {
+            Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            return quest && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && const_cast<Player*>(bot)->CanTakeQuest(quest, false)
+                && std::ranges::any_of(sBotGuideMgr->GetQuestStarters(step.QuestId), beside);
+        }
+        if (step.Action != BotGuideAction::TurnIn || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_COMPLETE)
+            return false;
+        for (auto const& [quest, ender] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+            if (beside(ender))
+                return true;
+        return false;
+    }
+
     bool ArrivingOnMap(Player const* bot, uint32 mapId)
     {
         return bot->IsBeingTeleportedFar() && const_cast<Player*>(bot)->GetTeleportDest().Location.GetMapId() == mapId;
@@ -4379,7 +4404,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     BotPerf::Scope const perfScope(BotPerf::Id::QuestRouteTravel);
     // The trip's target is the CURRENT step's map and point (per-step gate), not the route's majority map.
     uint32 const tgtMap = StepTargetMap(state.Route, state.Step);
-    if (!state.Route || tgtMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, tgtMap))
+    if (!state.Route || tgtMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, tgtMap)
+        || QuestNpcBesideBot(bot, state.Route->Steps[state.Step]))
     {
         state.RouteTravelActive = false;
         return false;
@@ -5655,6 +5681,9 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // for a bot standing on the Isle of Dorn) plans no trip; the satisfied-step seek passes it on the next tick. A trip
     // the router cannot plan would stop the bot first.
     if (step.QuestId && bot->IsQuestRewarded(step.QuestId) && IsStepSatisfied(bot, step, step.QuestId))
+        return;
+
+    if (QuestNpcBesideBot(bot, step))
         return;
 
     // An objective row whose own objective nothing in the world data credits plans no trip: its action credits it at

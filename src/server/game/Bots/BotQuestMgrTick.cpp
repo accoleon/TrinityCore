@@ -1014,7 +1014,7 @@ bool BotQuestMgr::TickPassOffMapRows(QuestTick& tick)
 
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
-        && !OnStepMap(bot, stepMap) && !bot->IsBeingTeleported())
+        && !OnStepMap(bot, stepMap) && !bot->IsBeingTeleported() && !QuestNpcBesideBot(bot, state.Route->Steps[state.Step]))
     {
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
@@ -1307,7 +1307,7 @@ bool BotQuestMgr::TickBindStep(QuestTick& tick)
     // point flown to on map 870 lies off the continent, into fatigue); the trip to
     // the step's map starts on the next tick instead.
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
-        stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap))
+        stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap) && !QuestNpcBesideBot(bot, state.Route->Steps[state.Step]))
     {
         if (!state.RouteTravelActive && !bot->IsBeingTeleported())
         {

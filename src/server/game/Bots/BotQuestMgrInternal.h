@@ -119,6 +119,9 @@ namespace BotQuestDetail
     bool TaxiClickDestinationSide(Player* bot, BotGuideRoute const& route, uint32 index, float& toNode, float& toClick);
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index);
     bool OnStepMap(Player const* bot, uint32 mapId);
+    /// An accept or turn-in whose point is on another map or beyond the bot's search range, while another spawn of the
+    /// quest's own starter or ender stands beside the bot: the quest is taken or handed in there, without a trip.
+    bool QuestNpcBesideBot(Player const* bot, BotGuideStep const& step);
     // True while a far teleport in progress has the map as its destination.
     bool ArrivingOnMap(Player const* bot, uint32 mapId);
     uint32 StepTargetMap(BotGuideRoute const* route, uint32 step);
