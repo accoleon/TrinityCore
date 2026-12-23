@@ -1,7 +1,7 @@
 # i1378u: Prey: Venom Ambush world quests and isle kills
 
 Stages: `venomambush-1378.stage` (95942, 96588, 96591, one isle hunt), `venomambush2-1378.stage` (96589, 96590),
-`hunts-1378.stage` (four Hard hunts). Check: `venomambush.check`.
+`hunts-1378.stage` (four Hard hunts), `huntrock-1378.stage` (91226 at the moved crystal point). Check: `venomambush.check`.
 
 ## Sources
 

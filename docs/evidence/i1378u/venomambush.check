@@ -5,3 +5,4 @@ db world "SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 99895000 AN
 db "SELECT COUNT(DISTINCT quest) FROM character_queststatus_rewarded WHERE quest IN (95942,96588,96589,96590,96591)" == 5
 db "SELECT COUNT(*) FROM characters WHERE name IN ('Venisle','Venvoid','Venever') AND money >= 341600" == 3
 db world "SELECT COUNT(*) FROM prey_hunt_zone WHERE KillAnguishChance > 0" == 1
+db world "SELECT COUNT(*) FROM prey_hunt_target WHERE Zone=5 AND Difficulty=2 AND CrystalX=6000" == 15
