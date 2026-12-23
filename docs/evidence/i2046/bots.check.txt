@@ -1,28 +1,33 @@
 PASS  2  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-FAIL  3  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  4  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  5  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-PASS  6  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-PASS  7  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  6  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  7  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  8  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  9  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  10  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  11  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  12  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  13  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-FAIL  14  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  15  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  16  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  17  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  18  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  19  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  20  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  21  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  22  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-PASS  23  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  24  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  25  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-FAIL  26  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  26  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
 PASS  27  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
-PASS  29  db  1 == 1  SELECT COUNT(*) FROM character_queststatus q JOIN characters
-PASS  31  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
-check: 24 passed, 3 failed
+PASS  28  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  29  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  30  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  31  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  32  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  34  db  1 == 1  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+FAIL  36  db  7 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+check: 28 passed, 4 failed
