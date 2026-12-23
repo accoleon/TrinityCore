@@ -1,0 +1,45 @@
+('log', 'dealer') per set 1.94 within 6.5 s per set 0.28 med 9.5 first 2.5
+('log', 'healer') per set 1.92 within 6.5 s per set 0.11 med 9.7 first 4.8
+('log', 'tank') per set 4.42 within 6.5 s per set 1.25 med 8.6 first 3.6
+('no20', 'dealer') per set 3.00 within 6.5 s per set 1.25 med 6.9 first 1.1
+('no20', 'healer') per set 1.50 within 6.5 s per set 0.88 med 6.0 first 4.2
+('no20', 'tank') per set 1.75 within 6.5 s per set 1.00 med 5.8 first 1.6
+('no24', 'dealer') per set 2.48 within 6.5 s per set 1.00 med 7.0 first 1.1
+('no24', 'healer') per set 1.11 within 6.5 s per set 0.78 med 6.1 first 4.5
+('no24', 'tank') per set 1.67 within 6.5 s per set 0.89 med 6.3 first 1.1
+('po20', 'dealer') per set 2.92 within 6.5 s per set 1.50 med 6.5 first 2.2
+('po20', 'healer') per set 2.00 within 6.5 s per set 1.50 med 5.0 first 2.2
+('po20', 'tank') per set 1.58 within 6.5 s per set 1.17 med 6.0 first 3.2
+('po24', 'dealer') per set 1.79 within 6.5 s per set 0.64 med 7.1 first 2.2
+('po24', 'healer') per set 2.00 within 6.5 s per set 1.36 med 4.8 first 1.9
+('po24', 'tank') per set 1.43 within 6.5 s per set 0.57 med 7.2 first 3.2
+Counter({'log': 36, 'no24': 27, 'no20': 16, 'po24': 14, 'po20': 12})
+ref {'Elemental': (2.0, 0.5), 'Blood': (2.0, 0.5), 'Subtlety': (1.0, 0.17), 'Holy': (3.17, 0.17)}
+Counter({('soaker', None): 46})
+1.19 Elemental encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 16.139299392700195, "radius": 2, "remaining_ms": 11943, "order_id": 414, "planned": 1}
+1.19 Holy encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 20.34673309326172, "radius": 2, "remaining_ms": 11942, "order_id": 413, "planned": 1}
+2.25 Blood encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 21.034215927124023, "radius": 2, "remaining_ms": 11981, "order_id": 415, "planned": 1}
+2.56 Blood encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 23.958696365356445, "radius": 2, "remaining_ms": 11681, "order_id": 417, "planned": 1}
+3.42 Blood encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 18.054319381713867, "radius": 2, "remaining_ms": 11912, "order_id": 418, "planned": 1}
+3.63 Holy encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 20.8665714263916, "radius": 2, "remaining_ms": 11700, "order_id": 419, "planned": 1}
+5.56 Arms encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 15.598989486694336, "radius": 2, "remaining_ms": 10876, "order_id": 420, "planned": 1}
+5.66 Blood encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 9.514286041259766, "radius": 2, "remaining_ms": 10774, "order_id": 421, "planned": 1}
+6.57 Blood encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 21.78269386291504, "radius": 2, "remaining_ms": 10956, "order_id": 422, "planned": 1}
+6.67 Elemental encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 14.593634605407715, "radius": 2, "remaining_ms": 11961, "order_id": 423, "planned": 1}
+7.61 Arms encounter {"encounter": 3207, "spell": 1234740, "caster": "", "marked": "", "role": "soaker", "soaker_rank": 1, "distance": 10.74427318572998, "radius": 2, "remaining_ms": 9918, "order_id": 425, "planned": 1}
+--- histogram
+('log', 'dealer') {1: 0.0, 2: 0.03, 3: 0.0, 4: 0.06, 5: 0.11, 6: 0.11, 7: 0.25, 8: 0.19, 9: 0.36, 10: 0.31, 11: 0.22, 12: 0.03, 13: 0.14, 14: 0.14}
+('log', 'healer') {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.06, 5: 0.06, 6: 0.06, 7: 0.25, 8: 0.28, 9: 0.39, 10: 0.22, 11: 0.22, 12: 0.11, 13: 0.14, 14: 0.14}
+('log', 'tank') {1: 0.0, 2: 0.0, 3: 0.19, 4: 0.36, 5: 0.36, 6: 0.44, 7: 0.47, 8: 0.64, 9: 0.61, 10: 0.47, 11: 0.39, 12: 0.22, 13: 0.17, 14: 0.08}
+('no20', 'dealer') {1: 0.06, 2: 0.06, 3: 0.19, 4: 0.06, 5: 0.69, 6: 0.56, 7: 0.62, 8: 0.44, 9: 0.25, 10: 0.06, 11: 0.0, 12: 0.0, 13: 0.0, 14: 0.0}
+('no20', 'healer') {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.25, 5: 0.56, 6: 0.19, 7: 0.19, 8: 0.19, 9: 0.06, 10: 0.0, 11: 0.0, 12: 0.06, 13: 0.0, 14: 0.0}
+('no20', 'tank') {1: 0.12, 2: 0.0, 3: 0.38, 4: 0.25, 5: 0.19, 6: 0.25, 7: 0.06, 8: 0.12, 9: 0.25, 10: 0.0, 11: 0.0, 12: 0.0, 13: 0.0, 14: 0.12}
+('no24', 'dealer') {1: 0.04, 2: 0.04, 3: 0.07, 4: 0.07, 5: 0.26, 6: 0.74, 7: 0.63, 8: 0.33, 9: 0.11, 10: 0.07, 11: 0.07, 12: 0.0, 13: 0.04, 14: 0.0}
+('no24', 'healer') {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.11, 5: 0.37, 6: 0.44, 7: 0.11, 8: 0.0, 9: 0.04, 10: 0.0, 11: 0.04, 12: 0.0, 13: 0.0, 14: 0.0}
+('no24', 'tank') {1: 0.22, 2: 0.15, 3: 0.04, 4: 0.26, 5: 0.04, 6: 0.22, 7: 0.11, 8: 0.19, 9: 0.07, 10: 0.04, 11: 0.07, 12: 0.04, 13: 0.04, 14: 0.19}
+('po20', 'dealer') {1: 0.0, 2: 0.25, 3: 0.33, 4: 0.33, 5: 0.42, 6: 0.58, 7: 0.42, 8: 0.5, 9: 0.0, 10: 0.0, 11: 0.08, 12: 0.0, 13: 0.0, 14: 0.0}
+('po20', 'healer') {1: 0.0, 2: 0.33, 3: 0.42, 4: 0.17, 5: 0.5, 6: 0.17, 7: 0.0, 8: 0.17, 9: 0.17, 10: 0.08, 11: 0.0, 12: 0.0, 13: 0.0, 14: 0.0}
+('po20', 'tank') {1: 0.0, 2: 0.0, 3: 0.25, 4: 0.17, 5: 0.42, 6: 0.42, 7: 0.08, 8: 0.08, 9: 0.17, 10: 0.0, 11: 0.0, 12: 0.0, 13: 0.0, 14: 0.0}
+('po24', 'dealer') {1: 0.0, 2: 0.14, 3: 0.07, 4: 0.07, 5: 0.29, 6: 0.21, 7: 0.5, 8: 0.14, 9: 0.29, 10: 0.0, 11: 0.0, 12: 0.07, 13: 0.0, 14: 0.0}
+('po24', 'healer') {1: 0.07, 2: 0.29, 3: 0.43, 4: 0.36, 5: 0.14, 6: 0.14, 7: 0.21, 8: 0.07, 9: 0.14, 10: 0.14, 11: 0.0, 12: 0.0, 13: 0.0, 14: 0.0}
+('po24', 'tank') {1: 0.0, 2: 0.0, 3: 0.14, 4: 0.07, 5: 0.14, 6: 0.36, 7: 0.36, 8: 0.14, 9: 0.0, 10: 0.0, 11: 0.0, 12: 0.0, 13: 0.14, 14: 0.07}

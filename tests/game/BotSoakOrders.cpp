@@ -1011,6 +1011,62 @@ TEST_CASE("Soak planner: who touches a small party's circle ahead of a hit on th
         circle.RemainingMs = 6500;
         soaker();
     }
+    SECTION("while a burst lands nobody but the tank is sent, once it is over the cheapest member is")
+    {
+        snapshot.Members[0].Alive = false;
+        circle.BurstMs = 4000;
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).empty());
+        snapshot.NowMs = Now + 4000;
+        circle.BurstMs = 0;
+        circle.RemainingMs = 8000;
+        soaker();
+    }
+    SECTION("a circle that ends too soon after the burst is touched during it")
+    {
+        snapshot.Members[0].Alive = false;
+        circle.BurstMs = 4000;
+        circle.RemainingMs = 6500;
+        soaker();
+    }
+    SECTION("each member takes more than one after the burst while there is time, no circle waits past it")
+    {
+        BotSoakPlan::Config const config;
+        snapshot.Members[0].Alive = false;
+        circle.BurstMs = 3000;
+        std::vector<BotSoakPlan::Cast> circles(12, circle);
+        std::vector<BotSoakPlan::Cast const*> on;
+        for (std::size_t n = 0; n < circles.size(); ++n)
+        {
+            circles[n].Caster = circles[n].CastId = Guid(820 + n);
+            on.push_back(&circles[n]);
+        }
+        // Four members 4 yd and more off its edge: 3000 + 571 / 0.6 + 2500 ms, and 2500 ms for each turn before.
+        REQUIRE(BotSoakPlan::BurstHolds(circles[0], on, snapshot.Members, config));
+        REQUIRE(BotSoakPlan::BurstHolds(circles[11], on, snapshot.Members, config));
+        for (std::size_t i : { 2, 3, 4 })
+            snapshot.Members[i].Alive = false;
+        REQUIRE(BotSoakPlan::BurstHolds(circles[2], on, snapshot.Members, config));
+        REQUIRE_FALSE(BotSoakPlan::BurstHolds(circles[3], on, snapshot.Members, config));
+    }
+    SECTION("a circle off the tank's way is the others', the tank's while a burst holds them")
+    {
+        for (BotSoakPlan::Member& member : snapshot.Members)
+        {
+            member.WorkX = member.X;
+            member.WorkYd = member.Tank ? 2.0f : 40.0f;
+        }
+        SECTION("no burst")
+        {
+            REQUIRE(soaker() != Guid(2));
+        }
+        SECTION("a burst")
+        {
+            circle.BurstMs = 4000;
+            REQUIRE(soaker() == Guid(2));
+        }
+    }
     SECTION("the tank gathers until the last circle on its way, a member with an order until its own")
     {
         hitIn(18000);

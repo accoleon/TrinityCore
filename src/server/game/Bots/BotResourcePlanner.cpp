@@ -758,6 +758,15 @@ namespace BotDefensivePlan
         return int32(next);
     }
 
+    uint32 BurstUntilMs(std::vector<BurstWindow> const& bursts, uint32 untilMs, uint32 nowMs, uint32 leadMs, uint32 flightMs)
+    {
+        uint32 until = untilMs && After(untilMs, nowMs) ? untilMs : 0;
+        for (BurstWindow const& burst : bursts)
+            if (Diff(burst.StartMs, nowMs) <= int64(leadMs) && Diff(burst.EndMs, nowMs) >= 0 && (!until || After(burst.EndMs + flightMs, until)))
+                until = burst.EndMs + flightMs;
+        return until;
+    }
+
     bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs)
     {
         for (FightUse const& use : uses)

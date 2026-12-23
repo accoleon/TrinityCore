@@ -1082,9 +1082,11 @@ public:
     /// The hits still to come on \a member's party as \a member will take them, by their time: the bursts of throws at random members up
     /// to the next raid damage window (its mean share of them) and that window. Each counts the member's standing reductions, its own
     /// defensive the whole-fight plan gives it and the share its shields and Stagger leave its health, the window the raid cooldown
-    /// planned for it. \a healPctPerSec: the healing it receives a second while the whole party is hurt, % of its maximum health. Empty
-    /// with no window known. Requires the controller's lock.
+    /// planned for it. \a healPctPerSec: the healing it receives a second while the whole party is hurt, % of its maximum health. With no
+    /// window known the bursts alone, empty with neither. Requires the controller's lock.
     std::vector<BotSoakPlan::PartyHit> ComingHits(BotInstanceController& controller, Player* member, float& healPctPerSec) const;
+    /// Milliseconds until the last throw of the burst of throws under way at \a party has landed, 0 with none. Requires the controller's lock.
+    uint32 BurstLeftMs(BotInstanceController& controller, ObjectGuid party) const;
     /// The executor, every engaged tick: \a bot accepts its issued group cooldown order or refuses it with the reason,
     /// and refuses an accepted one it can no longer cast or its row has not cast in time.
     void RunCooldownOrders(Player* bot);

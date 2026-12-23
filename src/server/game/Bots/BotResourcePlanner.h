@@ -294,6 +294,11 @@ namespace BotDefensivePlan
     /// Milliseconds until the next of \a bursts begins, 0 while one runs, -1 with none left.
     int32 NextBurstMs(std::vector<BurstWindow> const& bursts, uint32 nowMs);
 
+    /// The time until which a burst under way still lands on the party (0: none): its last throw and that one's \a flightMs. \a bursts hold
+    /// the throws still to come, so one is under way from \a leadMs before its first throw, and \a untilMs, the last answer, stands until it
+    /// has passed.
+    uint32 BurstUntilMs(std::vector<BurstWindow> const& bursts, uint32 untilMs, uint32 nowMs, uint32 leadMs, uint32 flightMs);
+
     struct Member
     {
         ObjectGuid Guid;

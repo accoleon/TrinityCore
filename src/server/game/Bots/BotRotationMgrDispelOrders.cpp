@@ -216,6 +216,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
         if (members.empty() || !engaged)
             continue;
         snapshot.Parties.push_back(groupGuid);
+        uint32 const burstMs = BurstLeftMs(controller, groupGuid);
 
         // The debuff applications: every harmful aura of a dispel type on a living member.
         std::vector<Player*> bearers;
@@ -261,6 +262,13 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                         own.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
                 application.LossPct = BotAuraLoss::Loss(own) * 100.0f / maxHealth;
                 application.LeftPct = player->GetHealthPct() - application.LossPct;
+                application.BurstMs = burstMs;
+                if (burstMs)
+                {
+                    for (BotAuraLoss::Ticks& tick : own)
+                        tick.RemovedMs = burstMs;
+                    application.BurstLossPct = BotAuraLoss::Loss(own) * 100.0f / maxHealth;
+                }
                 if (application.LossPct > 0.0f && application.RemainingMs > 0)
                 {
                     if (!hits)

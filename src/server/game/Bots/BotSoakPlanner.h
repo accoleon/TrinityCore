@@ -129,6 +129,7 @@ namespace BotSoakPlan
         bool Standing = false;          // the circle is on the ground already (an areatrigger), RemainingMs until it is gone
         bool Projected = false;         // the caster has not begun it: its script's schedule names it, RemainingMs until its end
         int32 RemainingMs = 0;
+        uint32 BurstMs = 0;             // a burst of throws at the party is under way: until its last one has landed
         uint32 AgeMs = 0;               // since an areatrigger circle appeared
         std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
     };
@@ -180,6 +181,7 @@ namespace BotSoakPlan
         /// all the member has left there, a member left under `RiskFloorPct` counted as left that much.
         float RiskCost = 6.0f;
         float RiskFloorPct = 10.0f;
+        uint32 BurstTurnMs = 2500;      // from one touch circle to the next beside it, for a member that takes several after a burst (`BurstHolds`)
         uint32 LateMs = 1000;           // no new soaker is ordered once the cast lands within this
         /// A circle for the whole party (`WholeParty`) takes each member off its work only for the walk it needs: its order is
         /// given once the cast's end is no further away than that walk (`WalkInMs`) and this.
@@ -248,6 +250,12 @@ namespace BotSoakPlan
     /// None while no area of either kind reaches into the circle.
     std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
         std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
+
+    /// Whether nobody but the tank sets out for the touch circle \a cast until the burst of throws under way (`Cast::BurstMs`) has landed, so
+    /// the aura does not tick between the throws. \a circles are the party's touch circles nobody has an order for: the other members of
+    /// the party take them after the burst in the order they end, one each and `BurstTurnMs` later the next, and it holds while \a cast is
+    /// reached in time that way. Until then the circle is no other member's to spare the tank the way (`Config::AwayTankCost`).
+    bool BurstHolds(Cast const& cast, std::vector<Cast const*> const& circles, std::vector<Member> const& members, Config const& config);
 
     /// Whether the whole party's circle keeps everyone out of \a cast's: its stand is further outside than any member goes.
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config);

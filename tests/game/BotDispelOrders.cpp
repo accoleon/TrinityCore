@@ -757,6 +757,55 @@ TEST_CASE("Dispel planner: the bearer the aura costs most at the coming hits is 
     CHECK(cured().empty());
 }
 
+TEST_CASE("Dispel planner: a healer's cure waits for a burst of throws to land, unless the aura takes more than a heal gives", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Raid25();
+    BotDispelPlan::Application& rend = snapshot.Applications[0];
+    rend.LossPct = 60.0f;
+    rend.LeftPct = -5.0f;
+    rend.BurstMs = 3000;
+    rend.BurstLossPct = 24.0f;
+
+    SECTION("held, claimed past the grace time, projected after the burst, then ordered")
+    {
+        CHECK(Plan(fixture, snapshot).empty());
+        CHECK(fixture.Lane.Claimed(Bearer, Now + config.GraceMs + 1000, config));
+        std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+        CHECK_FALSE(needs[0].NoCandidate);
+        BotDispelPlan::ProjectRemovals(snapshot, fixture.Lane, config, {}, needs);
+        CHECK(needs[0].RemovedMs == Now + 3000 + config.LandMs);
+        snapshot.NowMs = Now + 3000;
+        rend.BurstMs = 0;
+        rend.BurstLossPct = 0.0f;
+        CHECK(Plan(fixture, snapshot).size() == 1);
+    }
+    SECTION("an aura that takes more until the burst is over is cured now")
+    {
+        rend.BurstLossPct = 36.0f;
+        CHECK(Plan(fixture, snapshot).size() == 1);
+    }
+    SECTION("one that lowers maximum health is cured now")
+    {
+        rend.LowersHealth = true;
+        CHECK(Plan(fixture, snapshot).size() == 1);
+    }
+    SECTION("the bearer's own cure takes no global cooldown: it does not wait")
+    {
+        BotDispelPlan::Agent self;
+        self.Bot = Bearer;
+        self.Name = "bearer";
+        self.Party = Raid;
+        self.Subgroup = 1;
+        self.Spells = { { .Spell = 20594, .TypeMask = MagicOnly, .OwnOnly = true } };
+        snapshot.Agents = { self };
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == Bearer);
+    }
+}
+
 TEST_CASE("Dispel planner: a light aura waits for the heavy ones, light ones keep their age order", "[botdispel]")
 {
     BotDispelPlan::Config const config;

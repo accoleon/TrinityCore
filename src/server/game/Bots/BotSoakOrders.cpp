@@ -226,13 +226,14 @@ namespace BotSoakOrders
         }
 
         // A small party's touch circles: what a touch does to each member, and the hit on the whole party it may still tick into.
-        for (BotSoakPlan::Cast const& cast : snapshot.Casts)
+        for (BotSoakPlan::Cast& cast : snapshot.Casts)
         {
             Creature* const caster = cast.Standing && cast.PreferLowAura ? map->GetCreature(touchCasters[cast.Caster]) : nullptr;
             SpellInfo const* const touch = caster ? sSpellMgr->GetSpellInfo(cast.PreferLowAura, map->GetDifficultyID()) : nullptr;
             if (!touch || std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
                 [&cast](BotSoakPlan::Member const& member) { return member.Party == cast.Party; }) > config.TankSoakMembers)
                 continue;
+            cast.BurstMs = sBotRotationMgr->BurstLeftMs(controller, cast.Party);
             for (BotSoakPlan::Member& member : snapshot.Members)
             {
                 if (member.Party != cast.Party || !member.Alive || member.TouchOf(cast.PreferLowAura))

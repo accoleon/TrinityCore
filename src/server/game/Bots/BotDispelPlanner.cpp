@@ -373,7 +373,7 @@ namespace BotDispelPlan
         if (OpenOrderOn(bearer, nowMs, config.OutcomeMs))
             return true;
         for (Need const& need : _state.Needs)
-            if (need.Bearer == bearer && need.Gathers)
+            if (need.Bearer == bearer && (need.Gathers || need.WaitMs))
                 return true;
             else if (need.Bearer == bearer && !need.NoCandidate && Diff(nowMs, need.SinceMs) < int64(config.GraceMs))
                 return true;
@@ -405,6 +405,7 @@ namespace BotDispelPlan
             need.LeftPct = application.LeftPct;
             need.HitRisk = application.HitRisk;
             need.Gathers = application.Gathers;
+            need.WaitMs = !application.LowersHealth && application.BurstLossPct < config.BurstHealPct ? application.BurstMs : 0;
             need.SelfCure = application.SelfCure && application.LossPct >= config.SelfCureLossPct;
             for (Need const& previous : lane.Needs())
                 if (previous.Bearer == need.Bearer && previous.Aura == need.Aura && previous.Caster == need.Caster)
@@ -568,6 +569,7 @@ namespace BotDispelPlan
                     bestIn = in;
                 }
             }
+            bestIn = std::max(bestIn, need->WaitMs);
             Application const* const application = snapshot.FindApplication(need->Bearer, need->Aura, need->Caster);
             if (!best || !application || (application->RemainingMs >= 0 && bestIn + config.LandMs >= uint32(application->RemainingMs)))
                 continue;
@@ -710,6 +712,10 @@ namespace BotDispelPlan
                     out.push_back(std::move(order));
                     continue;
                 }
+
+            // Heals come before cures while a burst of throws lands.
+            if (need->WaitMs)
+                continue;
 
             // The party's healer owns the need while it can dispel the type, whether its spell is ready and the bearer in
             // reach or not; a non-healer takes it once it has waited `HealerFirstMs`.

@@ -871,6 +871,21 @@ TEST_CASE("Fight plan: raid windows a little closer together than the cooldown",
         CHECK(use.LeadMs <= 1500);
 }
 
+TEST_CASE("Burst windows: a burst is under way from its lead until its last throw has landed", "[botdefensive]")
+{
+    std::vector<BotDefensivePlan::BurstWindow> bursts = { { 10000, 14400 }, { 50000, 54400 } };
+    CHECK(BotDefensivePlan::BurstUntilMs(bursts, 0, 9000, 900, 600) == 0);
+    CHECK(BotDefensivePlan::BurstUntilMs(bursts, 0, 9100, 900, 600) == 15000);
+    // Between two throws the ones left are further off than the lead: the burst goes on.
+    bursts[0] = { 12200, 14400 };
+    CHECK(BotDefensivePlan::BurstUntilMs(bursts, 0, 10100, 900, 600) == 0);
+    CHECK(BotDefensivePlan::BurstUntilMs(bursts, 15000, 10100, 900, 600) == 15000);
+    // The last throw is in the air, then it has landed.
+    bursts.erase(bursts.begin());
+    CHECK(BotDefensivePlan::BurstUntilMs(bursts, 15000, 14900, 900, 600) == 15000);
+    CHECK(BotDefensivePlan::BurstUntilMs(bursts, 15000, 15000, 900, 600) == 0);
+}
+
 TEST_CASE("Burst windows: the time to the next burst", "[botdefensive]")
 {
     std::vector<BotDefensivePlan::BurstWindow> const bursts = { { 50000, 54400 }, { 10000, 14400 } };

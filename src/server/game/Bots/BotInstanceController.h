@@ -275,6 +275,8 @@ struct BotCooldownBoard
     /// Keyed by party: the last throw of a burst under way, no burst any more.
     std::map<ObjectGuid, std::vector<ThrowWindow>> LastThrows;                     // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, std::vector<ThrowWindow>> ThrowWindows;                   // bot-state: owner BotCooldownBoard
+    /// Keyed by party: when the last throw of the burst under way has landed (game time; 0: none under way).
+    std::map<ObjectGuid, uint32> BurstUntilMs;                                     // bot-state: owner BotCooldownBoard
     /// Keyed by party: the healing one living member receives a second, its own included (the party's learned healing, `BotGatherCapacity`).
     std::map<ObjectGuid, float> HealPerMemberSec;                                  // bot-state: owner BotCooldownBoard
     /// Keyed by party: the windows met at full health (start, end; game time), kept to their end after their boss event ran.

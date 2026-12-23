@@ -18,6 +18,7 @@
 #include "BotSoakPlanner.h"
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <tuple>
 
 namespace BotSoakPlan
@@ -603,6 +604,26 @@ namespace BotSoakPlan
         return uint32(yards / std::max(member.RunSpeed, 1.0f) * 1000.0f);
     }
 
+    bool BurstHolds(Cast const& cast, std::vector<Cast const*> const& circles, std::vector<Member> const& members, Config const& config)
+    {
+        if (!cast.BurstMs)
+            return false;
+        uint32 takers = 0;
+        uint32 walkMs = 0;
+        for (Member const& member : members)
+            if (member.Party == cast.Party && member.Alive && member.Bot && !member.Tank)
+                if (uint32 const own = WalkMs(member, cast); !takers++ || own < walkMs)
+                    walkMs = own;
+        if (!takers)
+            return false;
+        uint32 const before = uint32(std::count_if(circles.begin(), circles.end(), [&cast](Cast const* other)
+        {
+            return other->RemainingMs != cast.RemainingMs ? other->RemainingMs < cast.RemainingMs : other->Caster < cast.Caster;
+        }));
+        return int64(cast.BurstMs) + int64(float(walkMs) / TravelSlack) + int64(before / takers) * int64(config.BurstTurnMs)
+            + int64(config.ReactionMs + config.LateMs) <= int64(cast.RemainingMs);
+    }
+
     std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config)
     {
         std::vector<TankStep> out;
@@ -678,6 +699,26 @@ namespace BotSoakPlan
                 [&cast](Member const& member) { return member.Party == cast.Party; })) <= config.TankSoakMembers;
         };
         auto const underImpact = [&config](Cast const& cast) { return cast.UnderImpact && cast.RemainingMs > int32(config.ImpactHoldMs); };
+        std::map<ObjectGuid, bool> held;
+        for (Cast const* const cast : casts)
+        {
+            if (!cast->BurstMs || !smallTouch(*cast))
+                continue;
+            std::vector<Cast const*> circles;
+            for (Cast const* const other : casts)
+            {
+                auto orders = lane.Orders();
+                if (other->Party == cast->Party && smallTouch(*other) && std::none_of(orders.begin(), orders.end(), [other](Order const& order)
+                    { return IsOpen(order.State) && order.Soak.Caster == other->Caster && order.Soak.CastId == other->CastId; }))
+                    circles.push_back(other);
+            }
+            held[cast->Caster] = BurstHolds(*cast, circles, snapshot.Members, config);
+        }
+        auto const burstHolds = [&held](Cast const& cast)
+        {
+            auto const found = held.find(cast.Caster);
+            return found != held.end() && found->second;
+        };
         // A circle that keeps the tank from its boss longer than the touch costs another free member with time to spare is that member's.
         auto const dearer = [&](Member const& tank, Cast const& cast)
         {
@@ -685,7 +726,7 @@ namespace BotSoakPlan
             return own > 0.0f && std::any_of(snapshot.Members.begin(), snapshot.Members.end(), [&](Member const& member)
             {
                 if (member.Tank || !member.Bot || !member.Alive || member.Party != cast.Party || member.WorkYd < 0.0f
-                    || std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
+                    || std::find(busy.begin(), busy.end(), member.Guid) != busy.end() || burstHolds(cast)
                     || ReachTier(member, cast, DistanceTo(member, cast), config, false) < 2)
                     return false;
                 float risk = 0.0f;
@@ -879,7 +920,12 @@ namespace BotSoakPlan
                     continue;
                 // A tank outside the circle is a last resort and only where it can run there in time.
                 float risk = 0.0f;
-                uint32 const touchMs = touch ? BestTouchMs(member, cast, config, risk) : 0;
+                uint32 touchMs = touch ? BestTouchMs(member, cast, config, risk) : 0;
+                if (touch && !member.Tank && burstHolds(cast) && touchMs < cast.BurstMs + WalkMs(member, cast))
+                {
+                    touchMs = cast.BurstMs + WalkMs(member, cast);
+                    risk = TouchRisk(member, cast.PreferLowAura, touchMs, config);
+                }
                 candidates.push_back({ member.Tank ? 0 : tier, distance, &member,
                     touch ? TouchCost(member, cast, config) + risk : 0.0f, touch ? touchMs - WalkMs(member, cast) : 0 });
             }

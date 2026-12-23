@@ -169,6 +169,8 @@ namespace
     constexpr float BOT_RAID_COOLDOWN_SAVES_PCT = 10.0f;
     /// A throw lands about this long after it is cast: its flight across a melee group.
     constexpr uint32 BOT_THROW_FLIGHT_MS = 600;
+    /// A global cooldown spent this long before a burst's first throw is not back when that throw lands.
+    constexpr uint32 BOT_THROW_BURST_LEAD_MS = 900;
 
     /// A raid damage window that lands this soon after the pull is its opening (`BotRotationMgr::RaidDamageMs`).
     constexpr uint32 BOT_RAID_DAMAGE_OPENING_MS = 20000;
@@ -1041,6 +1043,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             cooldowns.UpcomingSpans.erase(party);
             cooldowns.ThrowWindows.erase(party);
             cooldowns.LastThrows.erase(party);
+            cooldowns.BurstUntilMs.erase(party);
             cooldowns.RaidTurns.erase(party);
             cooldowns.PlanHealthPct.erase(party);
             cooldowns.WindowEvents.erase(party);
@@ -1097,12 +1100,24 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             auto& lastThrows = cooldowns.LastThrows[party];
             lastThrows.clear();
             std::set<ObjectGuid> bosses;
-            for (auto const& [eventKey, event] : windowEvents)
-                if (Creature* const boss = map->GetCreature(event.Boss); boss && boss->IsAlive() && bosses.insert(event.Boss).second)
-                    if (Player* const anchor = ObjectAccessor::GetPlayer(map, cooldowns.PolicyAnchor[party]))
+            if (Player* const anchor = ObjectAccessor::GetPlayer(map, cooldowns.PolicyAnchor[party]))
+            {
+                for (auto const& [eventKey, event] : windowEvents)
+                    if (Creature* const boss = map->GetCreature(event.Boss); boss && boss->IsAlive() && bosses.insert(event.Boss).second)
                         CollectThrowWindows(anchor, now, boss, BotCooldownPlan::FightLeftMs(boss->GetHealth(),
                             event.BossHealth > boss->GetHealth() ? event.BossHealth - boss->GetHealth() : 0,
                             uint32(std::max<int64>(0, BotCooldownPlan::Diff(now, event.SinceMs))), BOT_COOLDOWN_FIGHT_SETTLE_MS), throws, lastThrows);
+                // A boss with no raid damage window throws too: its health was not watched, so the declared bursts alone.
+                if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(anchor))
+                    for (Creature* const boss : BotEncounter::EngagedBosses(anchor, *policy))
+                        if (boss->IsAlive() && bosses.insert(boss->GetGUID()).second)
+                            CollectThrowWindows(anchor, now, boss, 0, throws, lastThrows);
+            }
+            std::vector<BotDefensivePlan::BurstWindow> bursts;
+            for (BotCooldownBoard::ThrowWindow const& window : throws)
+                bursts.push_back(window.Burst);
+            uint32& until = cooldowns.BurstUntilMs[party];
+            until = BotDefensivePlan::BurstUntilMs(bursts, until, now, BOT_THROW_BURST_LEAD_MS, BOT_THROW_FLIGHT_MS);
         }
         // The time a boss has left at the rate it lost health so far; while it is not known the fight lasts some turns more, so the
         // next window does not take every cooldown.
@@ -1596,6 +1611,13 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
+uint32 BotRotationMgr::BurstLeftMs(BotInstanceController& controller, ObjectGuid party) const
+{
+    auto const& bursts = controller.CooldownBoard().BurstUntilMs;
+    auto const found = bursts.find(party);
+    return found == bursts.end() || !found->second ? 0 : uint32(std::max<int64>(0, BotCooldownPlan::Diff(found->second, GameTime::GetGameTimeMS())));
+}
+
 std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceController& controller, Player* member, float& healPctPerSec) const
 {
     std::vector<BotSoakPlan::PartyHit> out;
@@ -1608,25 +1630,25 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
     float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
     auto const heal = board.HealPerMemberSec.find(party);
     healPctPerSec = 100.0f * std::max(BOT_COOLDOWN_PLAN_BURST_HEAL_SHARE, heal != board.HealPerMemberSec.end() ? heal->second / maxHealth : 0.0f);
-    auto const turns = board.RaidTurns.find(party);
-    if (turns == board.RaidTurns.end())
-        return out;
+    std::vector<BotCooldownBoard::UpcomingSpan> turns;
+    if (auto const found = board.RaidTurns.find(party); found != board.RaidTurns.end())
+        turns = found->second;
     BotCooldownBoard::UpcomingSpan const* next = nullptr;
-    for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
+    for (BotCooldownBoard::UpcomingSpan const& span : turns)
         if (BotCooldownPlan::After(span.LandMs, now) && (!next || BotCooldownPlan::After(next->LandMs, span.LandMs)))
             next = &span;
-    if (!next)
-        return out;
 
     std::vector<BotCooldownBoard::ThrowWindow> throws;
     if (auto const found = board.ThrowWindows.find(party); found != board.ThrowWindows.end())
         throws = found->second;
+    if (!next && throws.empty())
+        return out;
     std::vector<BotDefensivePlan::Defensive> defensives;
     std::vector<BotDefensivePlan::FightUse> uses;
     if (BotRotationDsl::Program const* const program = RotationProgramOf(member))
     {
         defensives = OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now);
-        uses = FightPlanOf(member, throws, turns->second, defensives, now);
+        uses = FightPlanOf(member, throws, turns, defensives, now);
     }
     auto const healthShares = HealthSharesOf(sBotHealPredict->Read(member->GetGUID()), maxHealth);
     float const physical = healthShares.first;
@@ -1654,7 +1676,7 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
     for (BotCooldownBoard::ThrowWindow const& window : throws)
     {
         Unit const* const caster = ObjectAccessor::GetUnit(*member, window.Caster);
-        if (!caster || !BotCooldownPlan::After(next->LandMs, window.Burst.StartMs))
+        if (!caster || (next && !BotCooldownPlan::After(next->LandMs, window.Burst.StartMs)))
             continue;
         uint32 const spanMs = window.Burst.EndMs - window.Burst.StartMs;
         float const damage = window.Unreduced * WindowTakenShare(member, caster, window.HitSpell, window.Burst.StartMs, spanMs, now)
@@ -1662,6 +1684,8 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
         out.push_back({ uint32(std::max<int64>(0, BotCooldownPlan::Diff(window.Burst.StartMs, now))), spanMs + BOT_THROW_FLIGHT_MS, damage * 100.0f / maxHealth });
     }
     std::sort(out.begin(), out.end(), [](BotSoakPlan::PartyHit const& a, BotSoakPlan::PartyHit const& b) { return a.InMs < b.InMs; });
+    if (!next)
+        return out;
 
     auto const planned = [&](std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> const& rows)
     {

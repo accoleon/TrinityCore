@@ -1,0 +1,140 @@
+
+#1 aa+20 enc2 key 299.4 pull+36.4 Holy by 1234734 orig 358k dmg 355k over 23k max 963k set+6.2 (cast no 1)
+   health taken in 6 s (% max): {1234734: 143, 1234846: 17} throws at [-4.8, -2.6, 0.0] spores at [-2.8, -0.4] healed {'Holy': 67}
+   hunger casts [-20, -20, -14, -14, -8, -8, -2] debuff [] ; other enemies ['Curious Yearling', 'Earthwhisper Tender', 'Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before []
+   path: -4.8:1234734->47 -2.8:1234846->100 -2.6:1234734->44 -0.4:1234846->41 0.0:1234734->0
+
+#2 aa+20 enc2 key 339.2 pull+76.2 Holy by 1234734 orig 399k dmg 399k over 155k max 963k set+5.8 (cast no 2)
+   health taken in 6 s (% max): {1234734: 173, 1238725: 68, 1234846: 34} throws at [-4.4, -2.2, 0.0] spores at [-3.5, -0.6] healed {'Holy': 252}
+   hunger casts [-23, -22, -17, -16, -11, -8, -5, -1] debuff [] ; other enemies ['Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before [(-39.7, 'Holy'), (-27.1, 'Elem'), (-6.4, 'Arms')]
+   path: -5.4:1238725->32 -4.4:1234734->34 -3.5:1234846->100 -2.2:1234734->19 -0.6:1234846->100 0.0:1234734->0
+
+#3 aa+20 enc2 key 379.8 pull+116.7 Blood by 1234734 orig 365k dmg 365k over 96k max 431k set+6.3 (cast no 3)
+   health taken in 6 s (% max): {1234734: 222, 0: 42, 1234846: 33} throws at [-4.9, -2.3, 0.0] spores at [-3.0, -1.0] healed {'Bloo': 198}
+   hunger casts [-24, -22, -21, -17, -16, -15, -10, -9, -4, -3] debuff [] ; other enemies ['Spirit of Hunger'] ; dead before [(-80.3, 'Holy'), (-67.6, 'Elem'), (-47.0, 'Arms'), (-40.6, 'Holy'), (-27.5, 'Subt')]
+   path: -4.9:1234734->22 -3.7:0->61 -3.0:1234846->52 -2.3:1234734->16 -1.7:0->58 -1.0:1234846->57 0.0:1234734->62
+
+#4 aa+20 enc2 key 382.7 pull+119.7 Blood by 1234846 orig 287k dmg 187k over 68k max 439k set+9.3 (cast no 3)
+   health taken in 6 s (% max): {1234734: 145, 0: 80, 1234846: 79} throws at [-5.3, -3.0] spores at [-4.0, -2.0, 0.0] healed {'Bloo': 126}
+   hunger casts [-25, -24, -20, -19, -18, -13, -12, -7, -6, -1, -1] debuff [] ; other enemies ['Spirit of Hunger'] ; dead before [(-83.3, 'Holy'), (-70.6, 'Elem'), (-49.9, 'Arms'), (-43.6, 'Holy'), (-30.5, 'Subt')]
+   path: -5.3:1234734->16 -4.6:0->58 -4.0:1234846->57 -3.0:1234734->62 -2.6:0->0 -2.0:1234846->27 0.0:1234846->27
+
+#5 ab+20 enc1 key 253.4 pull+31.7 Subtlety by 1234734 orig 370k dmg 370k over 61k max 909k set+1.4 (cast no 1)
+   health taken in 6 s (% max): {1238725: 85, 1234734: 34, 1297699: 17} throws at [0.0] spores at [] healed {'Subt': 22, 'Holy': 27}
+   hunger casts [-21, -15, -9, -3, -3] debuff [] ; other enemies ['Curious Yearling', 'Earthwhisper Tender', 'Spirit of Hunger', 'Starvation Effigy', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before [(-11.7, 'Arms')]
+   path: -3.5:1238725->86 -3.2:1297699->76 -2.5:1238725->57 -1.5:1238725->63 -0.5:1238725->45 0.0:1234734->0
+
+#6 ad+20 enc3 key 325.9 pull+35.3 Holy by 1234734 orig 410k dmg 328k over 133k max 963k set+1.4 (cast no 1)
+   health taken in 6 s (% max): {1238725: 126, 1234734: 20, 1234846: 8} throws at [0.0] spores at [-0.3] healed {'Holy': 84}
+   hunger casts [-22, -16, -10, -4, -1] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before []
+   path: -4.0:1238725->81 -3.0:1238725->73 -2.0:1238725->68 -1.0:1238725->53 -0.3:1234846->50 0.0:1234734->0
+
+#7 ad+20 enc3 key 501.9 pull+211.3 Blood by 1234846 orig 151k dmg 98k over 53k max 1804k set+17.0 (cast no 5)
+   health taken in 6 s (% max): {1245593: 19, 1234846: 15} throws at [] spores at [-5.8, -4.0, -2.0, 0.0] healed {'Bloo': 1}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-176.0, 'Elem'), (-176.0, 'Holy'), (-158.6, 'Arms'), (-158.6, 'Holy'), (-158.6, 'Subt')]
+   path: -5.8:1234846->29 -4.0:1234846->26 -2.0:1234846->21 -0.5:1245593->2 0.0:1234846->3
+
+#8 ba+24 enc11 key 955.7 pull+197.1 Holy by 1234734 orig 614k dmg 614k over 27k max 963k set+6.4 (cast no 5)
+   health taken in 6 s (% max): {1234734: 193, 1234846: 10} throws at [-5.0, -2.8, 0.0] spores at [-1.1] healed {'Holy': 103}
+   hunger casts [] debuff [] ; other enemies [] ; dead before []
+   path: -5.0:1234734->34 -2.8:1234734->31 -1.1:1234846->61 0.0:1234734->0
+
+#9 ba+24 enc11 key 956.4 pull+197.8 Subtlety by 1234734 orig 531k dmg 528k over 151k max 909k set+7.1 (cast no 5)
+   health taken in 6 s (% max): {1234734: 139, 1234846: 9} throws at [-5.7, -3.2, 0.0] spores at [-0.7] healed {'Subt': 21, 'Holy': 27}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-0.6, 'Holy')]
+   path: -5.7:1234734->57 -3.2:1234734->24 -0.7:1234846->35 0.0:1234734->0
+
+#10 ba+24 enc11 key 996.3 pull+237.7 Blood by 1234846 orig 249k dmg 162k over 82k max 1740k set+6.9 (cast no 6)
+   health taken in 6 s (% max): {1234734: 75, 1234846: 23} throws at [-5.5, -2.7, -0.7] spores at [-4.0, -2.0, 0.0] healed {'Bloo': 4}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-40.5, 'Holy'), (-39.9, 'Subt'), (-28.1, 'Elem'), (-23.1, 'Arms')]
+   path: -5.5:1234734->76 -4.0:1234846->73 -2.7:1234734->48 -2.0:1234846->36 -0.7:1234734->4 0.0:1234846->5
+
+#11 ba+24 enc14 key 1150.0 pull+77.6 Holy by 1234846 orig 119k dmg 115k over 5k max 963k set+7.2 (cast no 2)
+   health taken in 6 s (% max): {1234734: 107, 1234846: 45} throws at [-3.4, -0.7] spores at [-3.9, -2.5, -2.0, 0.0] healed {'Holy': 53}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-68.6, 'Subt')]
+   path: -3.9:1234846->89 -3.4:1234734->26 -2.5:1234846->12 -2.0:1234846->51 -0.7:1234734->12 0.0:1234846->0
+
+#12 bb+24 enc7 key 700.2 pull+198.0 Holy by 1234846 orig 366k dmg 366k over 19k max 963k set+7.3 (cast no 5)
+   health taken in 6 s (% max): {1234734: 126, 1234846: 87} throws at [-3.3, -0.9] spores at [-4.8, -4.0, -2.0, 0.0] healed {'Holy': 114}
+   hunger casts [] debuff [] ; other enemies [] ; dead before []
+   path: -4.8:1234846->100 -4.0:1234846->100 -3.3:1234734->38 -2.0:1234846->73 -0.9:1234734->9 0.0:1234846->0
+
+#13 bc+24 enc9 key 872.4 pull+198.9 Arms by 1234734 orig 618k dmg 598k over 178k max 997k set+5.8 (cast no 5)
+   health taken in 6 s (% max): {1234734: 169} throws at [-4.4, -2.2, 0.0] spores at [] healed {'Arms': 41, 'Holy': 28}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-66.2, 'Holy'), (-63.2, 'Elem')]
+   path: -4.4:1234734->41 -2.2:1234734->32 0.0:1234734->0
+
+#14 bc+24 enc9 key 872.4 pull+198.9 Subtlety by 1234734 orig 497k dmg 497k over 94k max 909k set+5.8 (cast no 5)
+   health taken in 6 s (% max): {1234734: 142, 1234846: 8} throws at [-4.4, -2.0, 0.0] spores at [-1.6] healed {'Holy': 45, 'Subt': 5}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-66.2, 'Holy'), (-63.2, 'Elem')]
+   path: -4.4:1234734->54 -2.0:1234734->48 -1.6:1234846->40 0.0:1234734->0
+
+#15 bc+24 enc9 key 912.6 pull+239.1 Holy by 1234734 orig 601k dmg 601k over 183k max 963k set+5.9 (cast no 6)
+   health taken in 6 s (% max): {1234734: 142, 6940: 20, 1234846: 12} throws at [-2.7, -0.5, 0.0] spores at [-1.2] healed {'Holy': 74}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-106.3, 'Holy'), (-103.3, 'Elem'), (-40.2, 'Arms'), (-40.1, 'Subt')]
+   path: -4.5:6940->96 -2.7:1234734->50 -2.1:6940->84 -1.2:1234846->72 -0.5:1234734->23 0.0:1234734->0
+
+#16 bc+24 enc9 key 954.1 pull+280.6 Blood by 1234846 orig 239k dmg 150k over 85k max 1783k set+7.3 (cast no 7)
+   health taken in 6 s (% max): {1234734: 87, 1234846: 17} throws at [-5.9, -3.6, -0.7] spores at [-6.0, -4.0, -2.0, 0.0] healed {'Bloo': 4}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-147.8, 'Holy'), (-144.8, 'Elem'), (-81.7, 'Arms'), (-81.7, 'Subt'), (-41.5, 'Holy')]
+   path: -6.0:1234846->100 -5.9:1234734->79 -4.0:1234846->75 -3.6:1234734->41 -2.0:1234846->35 -0.7:1234734->4 0.0:1234846->4
+
+#17 bc+24 enc15 key 1197.3 pull+117.0 Holy by 1234734 orig 486k dmg 486k over 7k max 963k set+6.5 (cast no 3)
+   health taken in 6 s (% max): {1234734: 178, 1234846: 47} throws at [-5.1, -2.5, 0.0] spores at [-4.0, -2.5, -0.5] healed {'Holy': 124}
+   hunger casts [] debuff [] ; other enemies [] ; dead before []
+   path: -5.1:1234734->37 -4.0:1234846->87 -2.5:1234734->22 -2.5:1234846->37 -0.5:1234846->50 0.0:1234734->0
+
+#18 bc+24 enc15 key 1197.7 pull+117.4 Elemental by 1234846 orig 242k dmg 238k over 200k max 1041k set+6.9 (cast no 3)
+   health taken in 6 s (% max): {1234734: 117, 1234846: 34} throws at [-2.6, -0.7] spores at [-4.0, -2.0, 0.0] healed {'Holy': 7, 'Elem': 44}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-0.4, 'Holy')]
+   path: -4.0:1234846->93 -2.6:1234734->38 -2.0:1234846->17 -0.7:1234734->4 0.0:1234846->0
+
+#19 bc+24 enc15 key 1322.0 pull+241.7 Arms by 1234734 orig 654k dmg 650k over 90k max 997k set+6.0 (cast no 6)
+   health taken in 6 s (% max): {1234734: 166, 1234846: 13} throws at [-4.6, -2.4, 0.0] spores at [-3.9] healed {'Arms': 45, 'Holy': 33}
+   hunger casts [] debuff [] ; other enemies [] ; dead before [(-124.7, 'Holy'), (-124.3, 'Elem'), (-27.2, 'Subt')]
+   path: -4.6:1234734->46 -3.9:1234846->44 -2.4:1234734->21 0.0:1234734->0
+
+#20 bd+24 enc8 key 606.7 pull+33.9 Blood by 1234734 orig 519k dmg 337k over 189k max 1517k set+3.7 (cast no 1)
+   health taken in 6 s (% max): {1234734: 64, 1238725: 40, 1241214: 35, 0: 29, 1234846: 4} throws at [-2.3, 0.0] spores at [-1.4] healed {'Bloo': 120}
+   hunger casts [-25, -19, -13, -7, -1] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before [(-24.9, 'Elem'), (-24.9, 'Holy'), (-23.9, 'Subt'), (-18.9, 'Arms')]
+   path: -5.2:0->54 -4.9:0->100 -4.9:0->100 -4.6:0->100 -4.5:0->100 -4.4:0->98 -3.2:0->100 -2.9:0->76 -2.5:0->84 -2.5:1238725->61 -2.3:1234734->7 -1.8:1241214->19 -1.6:1238725->11 -1.4:1234846->12 -1.2:0->13 -0.9:0->16 -0.5:0->15 -0.5:1238725->5 0.0:1234734->10
+
+#21 bd+24 enc8 key 607.2 pull+34.5 Blood by 1234846 orig 106k dmg 69k over 64k max 1517k set+4.2 (cast no 1)
+   health taken in 6 s (% max): {1234734: 64, 1238725: 49, 1241214: 35, 0: 29, 1234846: 4} throws at [-2.8, -0.6] spores at [-2.0, 0.0] healed {'Bloo': 117}
+   hunger casts [-26, -20, -13, -7, -1] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before [(-25.5, 'Elem'), (-25.5, 'Holy'), (-24.5, 'Subt'), (-19.5, 'Arms')]
+   path: -5.8:0->54 -5.5:0->100 -5.5:0->100 -5.1:0->100 -5.1:0->100 -5.0:0->98 -3.8:0->100 -3.5:0->76 -3.1:0->84 -3.1:1238725->61 -2.8:1234734->7 -2.3:1241214->19 -2.1:1238725->11 -2.0:1234846->12 -1.8:0->13 -1.5:0->16 -1.1:0->15 -1.1:1238725->5 -0.6:1234734->10 -0.1:1238725->0 0.0:1234846->0
+
+#22 bd+24 enc8 key 609.2 pull+36.5 Blood by 1234846 orig 317k dmg 206k over 202k max 1249k set+6.2 (cast no 1)
+   health taken in 6 s (% max): {1234734: 64, 1238725: 50, 1241214: 36, 0: 27, 1234846: 4} throws at [-4.8, -2.6, 0.0] spores at [-4.0, -2.0, 0.0] healed {'Bloo': 69}
+   hunger casts [-22, -15, -9, -3, -2] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before [(-27.5, 'Elem'), (-27.5, 'Holy'), (-26.5, 'Subt'), (-21.5, 'Arms')]
+   path: -5.8:0->100 -5.5:0->76 -5.1:0->84 -5.1:1238725->61 -4.8:1234734->7 -4.3:1241214->19 -4.1:1238725->11 -4.0:1234846->12 -3.8:0->13 -3.5:0->16 -3.1:0->15 -3.1:1238725->5 -2.6:1234734->10 -2.1:1238725->0 -2.0:1234846->0 -1.7:0->0 -1.5:0->0 -1.1:0->0 -1.1:1238725->0 -0.3:1241214->0 0.0:1234846->0 0.0:1234734->0
+
+#23 bd+24 enc8 key 609.2 pull+36.5 Blood by 1234734 orig 509k dmg 331k over 327k max 1249k set+6.2 (cast no 1)
+   health taken in 6 s (% max): {1234734: 64, 1238725: 50, 1241214: 36, 0: 27, 1234846: 4} throws at [-4.8, -2.6, 0.0] spores at [-4.0, -2.0, -0.0] healed {'Bloo': 69}
+   hunger casts [-22, -15, -9, -3, -2] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Territorial Matriarch', 'Thornclaw Gatherer'] ; dead before [(-27.5, 'Elem'), (-27.5, 'Holy'), (-26.5, 'Subt'), (-21.5, 'Arms')]
+   path: -5.8:0->100 -5.5:0->76 -5.1:0->84 -5.1:1238725->61 -4.8:1234734->7 -4.4:1241214->19 -4.1:1238725->11 -4.0:1234846->12 -3.8:0->13 -3.5:0->16 -3.1:0->15 -3.1:1238725->5 -2.6:1234734->10 -2.1:1238725->0 -2.0:1234846->0 -1.7:0->0 -1.5:0->0 -1.1:0->0 -1.1:1238725->0 -0.3:1241214->0 -0.0:1234846->0 0.0:1234734->0
+
+#24 bd+24 enc10 key 756.8 pull+71.8 Arms by 1234734 orig 571k dmg 551k over 302k max 997k set+1.4 (cast no 2)
+   health taken in 6 s (% max): {1238725: 148, 1234734: 25} throws at [0.0] spores at [] healed {'Arms': 100, 'Holy': 65}
+   hunger casts [-21, -20, -15, -14, -9, -8, -2, -2] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Starvation Effigy', 'Thornclaw Gatherer'] ; dead before [(-22.7, 'Arms'), (-22.7, 'Subt')]
+   path: -5.9:1238725->46 -4.9:1238725->42 -3.9:1238725->63 -2.9:1238725->35 0.0:1234734->0
+
+#25 bd+24 enc10 key 759.0 pull+74.0 Elemental by 1234734 orig 556k dmg 554k over 294k max 1041k set+3.6 (cast no 2)
+   health taken in 6 s (% max): {1238725: 35, 1234734: 25, 1292299: 1} throws at [0.0] spores at [] healed {'Holy': 89}
+   hunger casts [-23, -23, -17, -16, -11, -10, -5, -4] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Starvation Effigy', 'Thornclaw Gatherer'] ; dead before [(-24.9, 'Arms'), (-24.9, 'Subt'), (-2.2, 'Arms')]
+   path: -5.2:1238725->65 -5.1:1292299->72 -4.1:1292299->100 -3.1:1292299->99 -2.1:1292299->100 -1.1:1292299->100 0.0:1234734->0
+
+#26 bd+24 enc10 key 765.5 pull+80.5 Holy by 1234846 orig 180k dmg 180k over 54k max 963k set+10.1 (cast no 2)
+   health taken in 6 s (% max): {1234734: 139, 1297699: 62, 1234846: 60, 1235405: 18} throws at [-6.0, -3.7] spores at [-6.0, -4.0, -2.0, 0.0] healed {'Holy': 205}
+   hunger casts [-23, -23, -17, -17, -11, -11, -5, -5] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Thornclaw Gatherer'] ; dead before [(-31.4, 'Arms'), (-31.4, 'Subt'), (-8.7, 'Arms'), (-6.5, 'Elem')]
+   path: -6.0:1234846->78 -6.0:1234734->23 -4.0:1234846->90 -3.7:1234734->15 -2.0:1234846->70 -1.3:1297699->61 -0.9:1235405->49 -0.5:1297699->18 0.0:1234846->0
+
+#27 bd+24 enc10 key 768.9 pull+83.9 Blood by 1234846 orig 223k dmg 145k over 139k max 1605k set+13.5 (cast no 2)
+   health taken in 6 s (% max): {0: 248, 1234846: 61} throws at [] spores at [-6.0, -4.0, -2.0, 0.0] healed {'Bloo': 163, 'Holy': 47}
+   hunger casts [-21, -20, -15, -14, -9, -8, -3, -2] debuff [] ; other enemies ['Earthwhisper Tender', 'Spirit of Hunger', 'Thornclaw Gatherer'] ; dead before [(-34.8, 'Arms'), (-34.8, 'Subt'), (-12.1, 'Arms'), (-9.9, 'Elem'), (-3.4, 'Holy')]
+   path: -6.0:1234846->91 -5.9:0->99 -5.0:0->60 -4.5:0->60 -4.0:1234846->44 -3.9:0->93 -2.5:0->100 -2.3:0->43 -2.0:1234846->74 -1.9:0->82 -0.1:0->1 0.0:1234846->0
+
+#28 bd+24 enc13 key 942.5 pull+31.7 Holy by 1234734 orig 560k dmg 509k over 122k max 963k set+1.4 (cast no 1)
+   health taken in 6 s (% max): {1234734: 40} throws at [0.0] spores at [] healed {'Holy': 0}
+   hunger casts [-21, -15, -9, -3, -3] debuff [] ; other enemies ['Spirit of Hunger', 'Starvation Effigy'] ; dead before [(-22.7, 'Elem'), (-22.7, 'Arms')]
+   path: 0.0:1234734->0
