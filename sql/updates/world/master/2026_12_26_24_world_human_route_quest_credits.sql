@@ -1,47 +1,47 @@
 -- Credits, loot, vendors and prerequisites of quests on the human guide routes.
 
 -- Quests that ask the player to reach a place: a server areatrigger (sphere radius 10, z on the navmesh) gives the credit.
-DELETE FROM `areatrigger` WHERE `SpawnId` BETWEEN 99462001 AND 99462099;
-DELETE FROM `areatrigger_create_properties` WHERE `Id` BETWEEN 99462001 AND 99462099 AND `IsCustom` = 1;
-DELETE FROM `areatrigger_template` WHERE `Id` BETWEEN 99462001 AND 99462099 AND `IsCustom` = 1;
-DELETE FROM `smart_scripts` WHERE `source_type` = 12 AND `entryorguid` BETWEEN 99462001 AND 99462099;
+DELETE FROM `areatrigger` WHERE `SpawnId` BETWEEN 99463001 AND 99463099;
+DELETE FROM `areatrigger_create_properties` WHERE `Id` BETWEEN 99463001 AND 99463099 AND `IsCustom` = 1;
+DELETE FROM `areatrigger_template` WHERE `Id` BETWEEN 99463001 AND 99463099 AND `IsCustom` = 1;
+DELETE FROM `smart_scripts` WHERE `source_type` = 12 AND `entryorguid` BETWEEN 99463001 AND 99463099;
 INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `ActionSetId`, `ActionSetFlags`, `VerifiedBuild`) VALUES
-(99462001, 1, 0, 0, 0, 0),
-(99462002, 1, 0, 0, 0, 0),
-(99462003, 1, 0, 0, 0, 0),
-(99462004, 1, 0, 0, 0, 0),
-(99462005, 1, 0, 0, 0, 0),
-(99462006, 1, 0, 0, 0, 0),
-(99462007, 1, 0, 0, 0, 0),
-(99462008, 1, 0, 0, 0, 0);
+(99463001, 1, 0, 0, 0, 0),
+(99463002, 1, 0, 0, 0, 0),
+(99463003, 1, 0, 0, 0, 0),
+(99463004, 1, 0, 0, 0, 0),
+(99463005, 1, 0, 0, 0, 0),
+(99463006, 1, 0, 0, 0, 0),
+(99463007, 1, 0, 0, 0, 0),
+(99463008, 1, 0, 0, 0, 0);
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `AnimId`, `Shape`, `ShapeData0`, `ShapeData1`, `ScriptName`, `VerifiedBuild`) VALUES
-(99462001, 1, 99462001, 1, -1, 0, 10, 10, '', 0),
-(99462002, 1, 99462002, 1, -1, 0, 10, 10, '', 0),
-(99462003, 1, 99462003, 1, -1, 0, 10, 10, '', 0),
-(99462004, 1, 99462004, 1, -1, 0, 10, 10, '', 0),
-(99462005, 1, 99462005, 1, -1, 0, 10, 10, '', 0),
-(99462006, 1, 99462006, 1, -1, 0, 10, 10, '', 0),
-(99462007, 1, 99462007, 1, -1, 0, 10, 10, '', 0),
-(99462008, 1, 99462008, 1, -1, 0, 10, 10, '', 0);
+(99463001, 1, 99463001, 1, -1, 0, 10, 10, '', 0),
+(99463002, 1, 99463002, 1, -1, 0, 10, 10, '', 0),
+(99463003, 1, 99463003, 1, -1, 0, 10, 10, '', 0),
+(99463004, 1, 99463004, 1, -1, 0, 10, 10, '', 0),
+(99463005, 1, 99463005, 1, -1, 0, 10, 10, '', 0),
+(99463006, 1, 99463006, 1, -1, 0, 10, 10, '', 0),
+(99463007, 1, 99463007, 1, -1, 0, 10, 10, '', 0),
+(99463008, 1, 99463008, 1, -1, 0, 10, 10, '', 0);
 INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `SpawnDifficulties`, `PosX`, `PosY`, `PosZ`, `Orientation`, `PhaseUseFlags`, `PhaseId`, `PhaseGroup`, `ScriptName`, `Comment`, `VerifiedBuild`) VALUES
-(99462001, 99462001, 1, 1643, '0', 534, 870, 8.25, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'A Very Precious Cargo (50002) - Find the Precious Cargo', 0),
-(99462002, 99462002, 1, 0, '0', 7276, -4217, 87.65, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village', 0),
-(99462003, 99462003, 1, 0, '0', 7293, -4254, 84.48, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village', 0),
-(99462004, 99462004, 1, 2552, '0', 3759, -3251, 342.46, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Thunderhead Butt (78294) - Durzan and Belzt reunited', 0),
-(99462005, 99462005, 1, 2444, '0', 3511, -1324, 103.86, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Without Purpose (70148) - Find Talon Ethrethi', 0),
-(99462006, 99462006, 1, 2552, '0', 2443, -4062, 45.86, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'To Wake a Giant (78759) - Mountain Giant woken up', 0),
-(99462007, 99462007, 1, 1, '0', 5705, -3154, 1594.7, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Through the Dream (25325) - explored', 0),
-(99462008, 99462008, 1, 0, '0', -9192, -2310, 89.36, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Tuning the Gnomecorder (26512) - explored', 0);
+(99463001, 99463001, 1, 1643, '0', 534, 870, 8.25, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'A Very Precious Cargo (50002) - Find the Precious Cargo', 0),
+(99463002, 99463002, 1, 0, '0', 7276, -4217, 87.65, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village', 0),
+(99463003, 99463003, 1, 0, '0', 7293, -4254, 84.48, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village', 0),
+(99463004, 99463004, 1, 2552, '0', 3759, -3251, 342.46, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Thunderhead Butt (78294) - Durzan and Belzt reunited', 0),
+(99463005, 99463005, 1, 2444, '0', 3511, -1324, 103.86, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Without Purpose (70148) - Find Talon Ethrethi', 0),
+(99463006, 99463006, 1, 2552, '0', 2443, -4062, 45.86, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'To Wake a Giant (78759) - Mountain Giant woken up', 0),
+(99463007, 99463007, 1, 1, '0', 5705, -3154, 1594.7, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Through the Dream (25325) - explored', 0),
+(99463008, 99463008, 1, 0, '0', -9192, -2310, 89.36, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'Tuning the Gnomecorder (26512) - explored', 0);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
-(99462001, 12, 0, 0, 46, 0, 0, 33, 132725, 0, 7, 'A Very Precious Cargo (50002) - Find the Precious Cargo'),
-(99462002, 12, 0, 0, 46, 0, 0, 33, 239973, 0, 7, 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village'),
-(99462003, 12, 0, 0, 46, 0, 0, 33, 239973, 0, 7, 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village'),
-(99462004, 12, 0, 1, 46, 0, 0, 33, 223398, 0, 7, 'Thunderhead Butt (78294) - Durzan and Belzt reunited'),
-(99462004, 12, 1, 0, 61, 0, 0, 33, 213690, 0, 7, 'Thunderhead Butt (78294) - Durzan and Belzt reunited'),
-(99462005, 12, 0, 0, 46, 0, 0, 33, 194289, 0, 7, 'Without Purpose (70148) - Find Talon Ethrethi'),
-(99462006, 12, 0, 0, 46, 0, 0, 33, 233300, 0, 7, 'To Wake a Giant (78759) - Mountain Giant woken up'),
-(99462007, 12, 0, 0, 46, 0, 0, 15, 25325, 0, 7, 'Through the Dream (25325) - explored'),
-(99462008, 12, 0, 0, 46, 0, 0, 15, 26512, 0, 7, 'Tuning the Gnomecorder (26512) - explored');
+(99463001, 12, 0, 0, 46, 0, 0, 33, 132725, 0, 7, 'A Very Precious Cargo (50002) - Find the Precious Cargo'),
+(99463002, 12, 0, 0, 46, 0, 0, 33, 239973, 0, 7, 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village'),
+(99463003, 12, 0, 0, 46, 0, 0, 33, 239973, 0, 7, 'Fair Breeze, Light Bloom (86737) - Reach Fairbreeze Village'),
+(99463004, 12, 0, 1, 46, 0, 0, 33, 223398, 0, 7, 'Thunderhead Butt (78294) - Durzan and Belzt reunited'),
+(99463004, 12, 1, 0, 61, 0, 0, 33, 213690, 0, 7, 'Thunderhead Butt (78294) - Durzan and Belzt reunited'),
+(99463005, 12, 0, 0, 46, 0, 0, 33, 194289, 0, 7, 'Without Purpose (70148) - Find Talon Ethrethi'),
+(99463006, 12, 0, 0, 46, 0, 0, 33, 233300, 0, 7, 'To Wake a Giant (78759) - Mountain Giant woken up'),
+(99463007, 12, 0, 0, 46, 0, 0, 15, 25325, 0, 7, 'Through the Dream (25325) - explored'),
+(99463008, 12, 0, 0, 46, 0, 0, 15, 26512, 0, 7, 'Tuning the Gnomecorder (26512) - explored');
 
 -- Client areatriggers (AreaTrigger.db2) of three exploration quests.
 DELETE FROM `areatrigger_involvedrelation` WHERE `id` IN (6213, 6238, 6327);
