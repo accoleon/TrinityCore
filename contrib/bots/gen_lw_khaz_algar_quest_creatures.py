@@ -192,7 +192,7 @@ def main():
             f"({base}, {EMITTER_GO}, 2552, '0', {EMITTER_POS[0]}, {EMITTER_POS[1]}, {EMITTER_POS[2]}, 1, 120, 255, 1);",
             f"DELETE FROM `smart_scripts` WHERE `source_type` = 1 AND `entryorguid` = {EMITTER_GO};",
             insert("smart_scripts", [
-                smart(EMITTER_GO, 1, 0, 0, 64, 1, 0, 67, [1, 3000, 3000], 1,
+                smart(EMITTER_GO, 1, 0, 0, 64, 1, 0, 67, [1, 3000, 3000, 0, 0, 100], 1,
                       "Titan Emitter - On Use - Create Timed Event (the emitter's cast is not attacked)"),
                 smart(EMITTER_GO, 1, 1, 0, 59, 1, 0, 12, [SUMMONED, 4, 120000], 8,
                       "Titan Emitter - On Timed Event - Summon Manifested Protocol", (px, py, pz, po))], SMART_COLS),
