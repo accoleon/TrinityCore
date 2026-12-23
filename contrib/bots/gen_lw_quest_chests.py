@@ -19,7 +19,10 @@ ported (the first by guid on a tie); the dropped spawn's guid stays unused, so e
 
 --entry-loot also ports a chest whose LoreWalker template has no loot id: its loot id is then its own entry, its rows
 are LoreWalker's rows under the entry (one guaranteed quest-only row per gameobject_questitem item when there are
-none), and Data2 stays ours. --nav corrects a spawn's z that is off the map's navmesh (nav_height.py).
+none), and Data2 stays ours. --nav corrects a spawn's z that is off the map's navmesh (nav_height.py); a spawn with no navmesh near its height (a
+seabed, a tree top) is dropped, or keeps LoreWalker's z with --keep-off-mesh. --entries ports only those chests, and ports
+the spawns of a chest whose item one of our loot rows already has; an entry without a gameobject_questitem row takes the
+items of its LoreWalker loot (--lw-dir).
 
 SPAWN_Z corrects LoreWalker spawns, keyed by LoreWalker guid: a number is the spawn's z (x, y and orientation stay
 LoreWalker's), None drops the spawn. It applies to the spawns written, after the duplicate choice, so a dropped spawn's
@@ -36,7 +39,8 @@ database.
 
 Usage:
   gen_lw_quest_chests.py --stack i1516 --map 2444 --out WORLD.sql --hotfix-out HOTFIXES.sql [--report FILE.tsv]
-      [--guid-base N --guid-last N --hotfix-base N --box X0,X1,Y0,Y1 --lw-dir DIR --lw-spawns FILE --entry-loot --nav]
+      [--guid-base N --guid-last N --hotfix-base N --box X0,X1,Y0,Y1 --lw-dir DIR --lw-spawns FILE --entry-loot --nav
+      --keep-off-mesh --entries E1,E2,...]
 """
 import argparse
 import subprocess
@@ -145,7 +149,11 @@ def main():
     ap.add_argument("--lw-spawns", default="lw_gameobject_map0_quelthalas.tsv", help="spawn TSV inside --lw-dir")
     ap.add_argument("--entry-loot", action="store_true", help="a chest without a loot id loots under its own entry")
     ap.add_argument("--nav", action="store_true", help="correct a spawn z that is off the map's navmesh")
+    ap.add_argument("--keep-off-mesh", action="store_true",
+                    help="with --nav: a spawn with no navmesh near its height keeps LoreWalker's z instead of being dropped")
+    ap.add_argument("--entries", help="comma-separated gameobject entries: only these are ported")
     a = ap.parse_args()
+    only = set(a.entries.split(",")) if a.entries else None
     nav = NavHeight(a.map) if a.nav else None
     guid_base, guid_last, hotfix_base = a.guid_base, a.guid_last, a.hotfix_base
     box = [float(v) for v in a.box.split(",")] if a.box else None
@@ -188,15 +196,24 @@ def main():
             continue
         lw_sp.setdefault(r["id"], []).append(r)
 
+    if only and lw_loot is not None:
+        for entry in only & set(ctpl) - set(qitems):
+            items = [r["Item"] for r in lw_loot.get(lw_tpl.get(entry, {}).get("Data1"), []) if r["ItemType"] == "0"]
+            if items:
+                qitems[entry] = items
+
     report, final = [], []
     for entry in sorted(qitems, key=int):
-        if entry not in lw_sp:
+        if entry not in lw_sp or (only and entry not in only):
             continue  # not a chest LoreWalker spawns on this map
         items = qitems[entry]
         tag = f"{entry}\t{','.join(items)}"
         lt = lw_tpl.get(entry)
         if entry in spawned:
             report.append(f"skip\t{tag}\twe already spawn the entry")
+            continue
+        if only and any(i in looted for i in items):
+            final.append((entry, items, None, lt or dict(name=ctpl[entry]["name"], Data2=ctpl[entry]["Data2"]), [], []))
             continue
         if any(i in looted for i in items):
             report.append(f"skip\t{tag}\tour gameobject_loot_template already loots the item")
@@ -252,7 +269,10 @@ def main():
                 seen_sparse.add(i)
                 sparse.append(i)
         name = lt["name"]
-        out_tpl.append((entry, loot_id, lt["Data2"]))
+        if loot_id is not None:
+            out_tpl.append((entry, loot_id, lt["Data2"]))
+        else:
+            note.append("spawns only: our loot rows have the item")
         for r in rows:
             r2 = dict(r)
             r2["Entry"] = loot_id
@@ -273,6 +293,9 @@ def main():
                 z, why = nav.ground(s["position_x"], s["position_y"], z)
                 if why:
                     note.append(f"guid {guid} {why}")
+                if z is None and a.keep_off_mesh:
+                    z = s["position_z"]
+                    note[-1] = note[-1].replace("dropped", "kept")
                 if z is None:
                     guid += 1
                     ndrop += 1
