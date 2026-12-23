@@ -581,8 +581,10 @@ bool BotRouter::LoadTables(std::string& error)
             a.Z = crossing->second.first;
             b.Z = crossing->second.second;
         }
-        a.Region = RegionOf(a, tag);
-        b.Region = RegionOf(b, tag);
+        // The compiled row has one region tag for both ends, and a crossing's ends are in two regions (a tunnel's half on each
+        // map): the tag would cut the end it does not belong to off from its zone.
+        a.Region = RegionOf(a, mapCrossing ? std::string() : tag);
+        b.Region = RegionOf(b, mapCrossing ? std::string() : tag);
         bool const twoWay = Num0(f[10]) != 0;
         bool const walkLink = kind == 12 || kind == 13;
         bool const portalLike = !walkLink || walkPortal || mapCrossing;

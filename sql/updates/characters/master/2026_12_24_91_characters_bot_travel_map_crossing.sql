@@ -2,8 +2,8 @@
 -- the client has no AreaTrigger.db2 entry, so the server moves the player from one map to the other. A row names its
 -- `bot_travel_edge` by content_key, which a new compilation of the travel data keeps, and holds the floor at each end (the
 -- compiled edge has none). A border between two maps with no row here is not loaded.
--- Without a row: Dornogal - Azj-Kahet (data_borders.lua:12, a portal with no spawned object) and The Coiled Isle - Vaults of Atal'Utek (data_floorcrossings.lua:16, the mouth of the tunnel whose
--- crossings are data_borders.lua:369 and 371).
+-- Without a row: Dornogal - Azj-Kahet (data_borders.lua:12, a portal with no spawned object) and The Coiled Isle - Vaults of
+-- Atal'Utek (data_floorcrossings.lua:16, the mouth of the tunnel whose crossings are data_borders.lua:369 and 371).
 CREATE TABLE IF NOT EXISTS `bot_travel_map_crossing` (
   `content_key` char(16) NOT NULL COMMENT 'bot_travel_edge.content_key',
   `src_z` float NOT NULL COMMENT 'floor at the edge source',

@@ -1,0 +1,17 @@
+# The two north tunnels of Zaralek Cavern from inside their mouths (the first wave's starts, a plateau and the cavern's floor
+# 2700 yd away, had no walk the mover could finish).
+defaults
+  gear provision dps normal
+  goal questing
+
+# Ohn'ahran Plains to Zaralek Cavern, edge 3566
+bot Rtcavein human male warrior fury
+  level 80
+  at 2444 80 296 31.1
+  route "Leveling Guides\Dragonflight (10-70)\Zaralek Cavern" step 30
+
+# Zaralek Cavern to Ohn'ahran Plains, edge 3567
+bot Rtcaveout human male warrior fury
+  level 80
+  at 2454 -60.74 719.11 89.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 4

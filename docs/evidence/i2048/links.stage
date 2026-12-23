@@ -1,4 +1,4 @@
-# One human bot per link and direction (BotRouter's borders between two maps and its UiMaps with no node).
+# One bot per link and direction (BotRouter's borders between two maps and its UiMaps with no node); the Forsaken guide needs an undead.
 defaults
   gear provision dps normal
   goal questing
@@ -17,6 +17,7 @@ bot Rtminein human male warrior fury
 
 # edge 3577 reverse, on to Stormwind
 bot Rtdeepsout human male warrior fury
+  quests rewarded 79573
   level 80
   at 2601 2467.02 -2393.71 408.57
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 2
@@ -70,7 +71,7 @@ bot Rtvaultout human male warrior fury
   route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 47
 
 # Silverpine Forest to the Ruins of Lordaeron map 2532
-bot Rtlordin human male warrior fury
+bot Rtlordin undead male warrior fury
   level 80
   at 0 1300 900 42.7
   route "Leveling Guides\Heritage Armor\Forsaken Heritage Armor" step 4
