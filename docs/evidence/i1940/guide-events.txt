@@ -1,0 +1,56 @@
+2026-12-23 06:33:40|95|quest|staged|{"quest":66245,"verb":"add","status":3}
+2026-12-23 06:33:40|96|quest|staged|{"quest":66245,"verb":"add","status":3}
+2026-12-23 06:33:40|95|step|open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Thaldraszus (Full Zone)","step":167,"zygor_step":91,"action":"collect","quest_id":66245,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":191269,"from_step":-1,"step_map":2444,"step_x":-1456.324951171875,"step_y":-823.9249877929688}
+2026-12-23 06:33:40|96|step|open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Thaldraszus (Full Zone)","step":167,"zygor_step":91,"action":"collect","quest_id":66245,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":191269,"from_step":-1,"step_map":2444,"step_x":-1456.324951171875,"step_y":-823.9249877929688}
+2026-12-23 06:33:55|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000C4A","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":0,"total_to":2}
+2026-12-23 06:33:55|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":0,"to":1,"required":8}
+2026-12-23 06:33:55|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":0,"to":1,"required":8}
+2026-12-23 06:33:59|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000C69","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":2,"total_to":4}
+2026-12-23 06:33:59|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":1,"to":2,"required":8}
+2026-12-23 06:33:59|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":1,"to":2,"required":8}
+2026-12-23 06:34:23|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F6D","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":0,"total_to":2}
+2026-12-23 06:34:23|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":0,"to":1,"required":8}
+2026-12-23 06:34:23|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":0,"to":1,"required":8}
+2026-12-23 06:34:27|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F6E","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":2,"total_to":4}
+2026-12-23 06:34:27|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":1,"to":2,"required":8}
+2026-12-23 06:34:27|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":1,"to":2,"required":8}
+2026-12-23 06:34:55|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F6F","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":4,"total_to":6}
+2026-12-23 06:34:56|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":2,"to":3,"required":8}
+2026-12-23 06:34:56|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":2,"to":3,"required":8}
+2026-12-23 06:35:01|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F70","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":6,"total_to":8}
+2026-12-23 06:35:02|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":3,"to":4,"required":8}
+2026-12-23 06:35:02|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":3,"to":4,"required":8}
+2026-12-23 06:35:31|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F71","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":8,"total_to":10}
+2026-12-23 06:35:31|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":4,"to":5,"required":8}
+2026-12-23 06:35:31|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":4,"to":5,"required":8}
+2026-12-23 06:35:36|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F72","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":10,"total_to":12}
+2026-12-23 06:35:37|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":5,"to":6,"required":8}
+2026-12-23 06:35:37|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":5,"to":6,"required":8}
+2026-12-23 06:36:03|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F73","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":4,"total_to":6}
+2026-12-23 06:36:03|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":2,"to":3,"required":8}
+2026-12-23 06:36:03|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":2,"to":3,"required":8}
+2026-12-23 06:36:12|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000000F76","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":12,"total_to":14}
+2026-12-23 06:36:12|96|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":6,"to":7,"required":8}
+2026-12-23 06:36:12|96|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":6,"to":7,"required":8}
+2026-12-23 06:36:26|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-000000105E","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":6,"total_to":8}
+2026-12-23 06:36:26|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":3,"to":4,"required":8}
+2026-12-23 06:36:26|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":3,"to":4,"required":8}
+2026-12-23 06:36:43|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-000000105F","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":8,"total_to":10}
+2026-12-23 06:36:43|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":4,"to":5,"required":8}
+2026-12-23 06:36:43|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":4,"to":5,"required":8}
+2026-12-23 06:36:55|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000001060","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":10,"total_to":12}
+2026-12-23 06:36:55|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":5,"to":6,"required":8}
+2026-12-23 06:36:55|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":5,"to":6,"required":8}
+2026-12-23 06:37:14|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000001061","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":12,"total_to":14}
+2026-12-23 06:37:14|95|quest|objective|{"step":167,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":6,"to":7,"required":8}
+2026-12-23 06:37:14|95|quest|objective|{"step":167,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":6,"to":7,"required":8}
+2026-12-23 06:37:25|95|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000001062","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":14,"total_to":16}
+2026-12-23 06:37:25|95|step|done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Thaldraszus (Full Zone)","step":167,"zygor_step":91,"ms":225171}
+2026-12-23 06:37:26|95|quest|objective|{"step":168,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":7,"to":8,"required":8}
+2026-12-23 06:37:26|95|quest|objective|{"step":168,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":7,"to":8,"required":8}
+2026-12-23 06:37:31|95|quest|turned_in|{"step":169,"quest":66245,"quest_level":67,"to":"npc","entry":190180,"xp":9100,"reward_item":0}
+2026-12-23 06:37:46|96|interact|talk|{"step":167,"entry":187516,"guid":"Creature-0-1-2444-0-187516-0000001064","quest":66245,"result":"credited","kind":"gossip_hello_proxy","objective":427551,"credit":191269,"item":true,"total_from":14,"total_to":16}
+2026-12-23 06:37:46|96|step|done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Thaldraszus (Full Zone)","step":167,"zygor_step":91,"ms":246032}
+2026-12-23 06:37:47|96|quest|objective|{"step":168,"quest":66245,"objective":427551,"objective_type":1,"object":191269,"from":7,"to":8,"required":8}
+2026-12-23 06:37:47|96|quest|objective|{"step":168,"quest":66245,"objective":427555,"objective_type":0,"object":187516,"from":7,"to":8,"required":8}
+2026-12-23 06:37:53|96|quest|turned_in|{"step":169,"quest":66245,"quest_level":67,"to":"npc","entry":190180,"xp":9100,"reward_item":0}

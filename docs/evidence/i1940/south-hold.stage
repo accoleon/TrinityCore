@@ -1,0 +1,7 @@
+# Two identical level 67 bots at the collect row of quest 66245 (Thaldraszus, map 2444).
+bot Holdone,Holdtwo human male warrior arms 67
+  gear provision dps normal
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 91
+  quest 66245 held
+  at 2444 -1456.32 -823.925 1069
+  goal questing
