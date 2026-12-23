@@ -602,7 +602,14 @@ std::vector<BotDefensivePlan::FightUse> BotRotationDetail::FightPlanOf(Player* m
             if (span.First)
                 firstMs = span.LandMs;
         }
-    return BotDefensivePlan::PlanFight(std::move(bursts), defensives, nowMs, BOT_DEFENSIVE_READY_LEAD_MS, std::move(raidWindows),
+    // An immunity takes nothing from a hit that passes immunities.
+    std::vector<BotDefensivePlan::Defensive> own = defensives;
+    if (std::any_of(raid.begin(), raid.end(), [](BotCooldownBoard::UpcomingSpan const& span)
+        { SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell, DIFFICULTY_NONE); return hit && hit->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES); }))
+        for (BotDefensivePlan::Defensive& defensive : own)
+            if (defensive.Share >= 1.0f)
+                defensive.Share = 0.0f;
+    return BotDefensivePlan::PlanFight(std::move(bursts), own, nowMs, BOT_DEFENSIVE_READY_LEAD_MS, std::move(raidWindows),
         TakesFormForPartyHit(member), firstMs);
 }
 
@@ -610,6 +617,11 @@ float BotRotationDetail::DefensiveShare(uint32 spell)
 {
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
     float share = 0.0f;
+    // An immunity to magic takes all of it, unless the member cannot act under it (Ice Block).
+    if (info && !info->HasAura(SPELL_AURA_MOD_STUN) && !info->HasAura(SPELL_AURA_MOD_PACIFY) && !info->HasAura(SPELL_AURA_MOD_PACIFY_SILENCE))
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) && (effect.MiscValue & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
+                return 1.0f;
     if (info)
         for (SpellEffectInfo const& effect : info->GetEffects())
             if (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) || effect.IsAura(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE)

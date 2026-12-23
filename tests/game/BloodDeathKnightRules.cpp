@@ -28,6 +28,14 @@ TEST_CASE("Blood Shield leaves out what raises the heal only and stops at its ca
     REQUIRE(CapShield(400000, 1000000, 50) == Catch::Approx(400000));
 }
 
+TEST_CASE("Death Strike counts the last seconds, never below none", "[Blood]")
+{
+    REQUIRE(DeathStrikeDamage(std::array<std::int64_t, 5>{ 100, 0, 250, 0, 50 }) == Catch::Approx(400));
+    REQUIRE(DeathStrikeDamage(std::array<std::int64_t, 5>{ -100, 0, 250, 0, 0 }) == Catch::Approx(150));
+    REQUIRE(DeathStrikeDamage(std::array<std::int64_t, 5>{ -100, 0, 0, 0, 0 }) == Catch::Approx(0));
+    REQUIRE(DeathStrikeDamage(std::array<std::int64_t, 5>{ 3000000000, 3000000000, 0, 0, 0 }) == Catch::Approx(6000000000.0));
+}
+
 TEST_CASE("Umbilicus Eternus is six times the plague, up to its limit", "[Blood]")
 {
     REQUIRE(UmbilicusShield(102814, 6, 1750000) == Catch::Approx(616884));

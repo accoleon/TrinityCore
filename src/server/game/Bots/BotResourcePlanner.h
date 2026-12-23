@@ -215,6 +215,7 @@ namespace BotDefensivePlan
         float ProjectedPct = 100.0f;    // the member's projected lowest health with no defensive
         uint32 Planned = 0;             // the defensive the whole-fight plan gives this hit (0: none)
         bool ThroughCover = false;      // it kills through the external that stands on the member: an own defensive goes beside it
+        uint32 PlannedLeadMs = 0;       // `Planned`: how long before the hit the plan fires it (`FightUse::LeadMs`)
     };
 
     /// A burst that nothing without a cooldown answers: several throws in a row at members the script draws at random.
@@ -232,6 +233,8 @@ namespace BotDefensivePlan
         uint32 Spell = 0;
         uint32 StartMs = 0;             // its window's first hit
         uint32 RecoveryMs = 0;
+        uint32 LeadMs = 0;              // it is fired this long before that hit
+        uint32 AtMs = 0;                // `StartMs`, moved by how much earlier or later than the usual lead it is fired
     };
 
     /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
@@ -240,6 +243,8 @@ namespace BotDefensivePlan
     /// first one on, the longest cooldown first, each time it is back; those no raid cooldown answers (`BurstWindow::Served`) come before the others. What is left is placed on the bursts, those that answer
     /// an aimed spell (`Defensive::SpellHits`) before the others and the one that comes back soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
     /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
+    /// Windows a little closer together than a cooldown share it too: a use on a raid window may be fired earlier, up to 5 s and as long as its
+    /// aura stands 3 s past the hit, so that it is back for the next one.
     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
     /// then answers the pull's first raid window (\a firstMs; 0: it has landed), its longest the ones after it each time it is back, and
     /// the others are free for the bursts.
@@ -339,6 +344,7 @@ namespace BotDefensivePlan
         bool NoDefensive = false;       // the last plan found no defensive ready by the hit
         std::string NoneWhy;            // ... and what kept each of the member's: `<spell>:refused|kept|not_ready(<ms>)`
         uint32 Planned = 0;             // `Hit::Planned`
+        uint32 PlannedLeadMs = 0;       // `Hit::PlannedLeadMs`
         uint64 Order = 0;               // the last order given for it
         uint32 Orders = 0;              // the orders given for it
         float LowestPct = 100.0f;       // the member's lowest health from the first prediction to the watch's end

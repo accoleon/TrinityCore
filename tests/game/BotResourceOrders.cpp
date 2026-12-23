@@ -285,7 +285,7 @@ TEST_CASE("Defensive orders: a defensive kept for a later window answers a hit t
     snapshot.Members[0].Defensives = { { Barrier, 0, 60000, 25000, 0 } };
     BotDefensivePlan::FightUse use;
     use.Spell = Barrier;
-    use.StartMs = Now + 12000;
+    use.StartMs = use.AtMs = Now + 12000;
     use.RecoveryMs = 25000;
     snapshot.Members[0].Fight = { use };
     DefFixture kept;
@@ -819,6 +819,51 @@ TEST_CASE("Fight plan: the party's raid damage windows come before the bursts", 
     standing[0].StandsUntilMs = Now + 10000;
     for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight({}, standing, Now, 2000, raid))
         CHECK(use.StartMs != Now + 9000);
+}
+
+TEST_CASE("Fight plan: raid windows a little closer together than the cooldown", "[botdefensive]")
+{
+    constexpr uint32 Shield = 30, Wall = 31;
+    std::vector<BotDefensivePlan::BurstWindow> raid;
+    for (uint32 turn = 0; turn < 5; ++turn)
+        raid.push_back({ Now + 20000 + turn * 40200, Now + 30000 + turn * 40200, 1.0f, turn == 0 });
+    BotDefensivePlan::Defensive const wall{ Wall, 0, 8000, 42000, 0, 0.2f };
+    auto const usesOf = [](std::vector<BotDefensivePlan::FightUse> const& uses, uint32 spell)
+    {
+        std::vector<BotDefensivePlan::FightUse> out;
+        for (BotDefensivePlan::FightUse const& use : uses)
+            if (use.Spell == spell)
+                out.push_back(use);
+        return out;
+    };
+
+    // Three in a row, each fired early enough that it is back for the next, one is out of its reach.
+    std::vector<BotDefensivePlan::FightUse> const alone = usesOf(BotDefensivePlan::PlanFight({}, { wall }, Now, 500, raid), Wall);
+    REQUIRE(alone.size() == 4);
+    for (std::size_t i = 0; i < alone.size(); ++i)
+    {
+        CHECK(alone[i].LeadMs >= 500);
+        CHECK(alone[i].LeadMs <= 5000);
+        if (i)
+            CHECK((alone[i].StartMs - alone[i].LeadMs) - (alone[i - 1].StartMs - alone[i - 1].LeadMs) >= 42000);
+    }
+
+    // With an immunity every window has its own.
+    std::vector<BotDefensivePlan::FightUse> const both = BotDefensivePlan::PlanFight({}, { wall, { Shield, 0, 8000, 300000, 0, 1.0f } }, Now, 500, raid);
+    CHECK(both.size() == 5);
+    REQUIRE(usesOf(both, Shield).size() == 1);
+    CHECK(usesOf(both, Shield)[0].StartMs == raid[1].StartMs);
+
+    // The throws between two windows get none of it.
+    std::vector<BotDefensivePlan::BurstWindow> throws;
+    for (uint32 turn = 0; turn < 4; ++turn)
+        throws.push_back({ Now + 41000 + turn * 40200, Now + 45000 + turn * 40200 });
+    for (BotDefensivePlan::FightUse const& use : usesOf(BotDefensivePlan::PlanFight(throws, { wall, { Shield, 0, 8000, 300000, 0, 1.0f } }, Now, 500, raid), Wall))
+        CHECK((use.StartMs - Now - 20000) % 40200 == 0);
+
+    // A short aura that would be gone at the hit is not fired early.
+    for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight({}, { { Wall, 0, 4000, 42000, 0, 0.2f } }, Now, 500, raid))
+        CHECK(use.LeadMs <= 1500);
 }
 
 TEST_CASE("Burst windows: the time to the next burst", "[botdefensive]")

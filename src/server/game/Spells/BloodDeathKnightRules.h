@@ -20,7 +20,11 @@
 #define TRINITYCORE_BLOOD_DEATH_KNIGHT_RULES_H
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
 
 /// Amounts of Blood Death Knight effects, on plain values.
 namespace BloodDeathKnightRules
@@ -30,6 +34,14 @@ namespace BloodDeathKnightRules
     inline double BloodShield(double heal, double masteryPct, double notCounted)
     {
         return notCounted > 0.0 ? heal / notCounted * masteryPct / 100.0 : 0.0;
+    }
+
+    /// The damage Death Strike heals a percent of: what each of the last seconds counted, never below none. A second counts less than nothing
+    /// while a hit the Blood Shield absorbed is not in it yet.
+    template <std::size_t Seconds>
+    inline double DeathStrikeDamage(std::array<std::int64_t, Seconds> const& perSecond)
+    {
+        return double(std::max<std::int64_t>(std::accumulate(perSecond.begin(), perSecond.end(), std::int64_t(0)), 0));
     }
 
     /// The most a Blood Shield can hold.

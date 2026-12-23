@@ -1,0 +1,66 @@
+log Holy 26968381 landings [91, 130, 171, 211, 251]
+       2.3 Bulwark/Weapon  to nearest landing -88.7 on Elemental
+       8.0 Bulwark  to nearest landing -83.0 on Elemental
+       8.7 DivineProtection  to nearest landing -82.4 on None
+      31.6 Bulwark/Weapon  to nearest landing -59.5 on Arms
+      49.8 AuraMastery  to nearest landing -41.3 on None
+      60.4 Bulwark  to nearest landing -30.7 on Subtlety
+     105.4 Bulwark/Weapon  to nearest landing +14.3 on Elemental
+     111.0 Bulwark  to nearest landing -19.0 on Elemental
+     129.6 DivineProtection  to nearest landing -0.4 on None
+     145.7 Bulwark/Weapon  to nearest landing +15.8 on Arms
+     157.7 Bulwark  to nearest landing -13.5 on Elemental
+     171.6 DivineProtection  to nearest landing +0.4 on None
+     189.3 Bulwark/Weapon  to nearest landing +18.1 on Elemental
+     209.4 DivineShield  to nearest landing -1.9 on None
+     210.2 Sacrifice  to nearest landing -1.1 on Elemental
+     219.9 Bulwark  to nearest landing +8.6 on Subtlety
+     240.1 LayOnHands  to nearest landing -11.3 on Holy
+     250.4 DivineProtection  to nearest landing -1.0 on None
+   landing 91 [(0.0, 899), (1.0, 156), (2.0, 154), (3.0, 154), (4.0, 129), (5.0, 151), (6.0, 150), (7.0, 151), (8.0, 150), (9.0, 135), (10.0, 148)] auras ['Holy Bulwark']
+   landing 130 [(0.0, 562), (1.0, 107), (2.0, 124), (3.0, 123), (4.0, 121), (5.0, 109), (6.0, 129), (7.0, 126), (8.0, 156), (9.0, 155), (10.0, 133)] auras ['Divine Protection', 'Holy Bulwark']
+   landing 171 [(0.0, 905), (1.0, 105), (2.0, 119), (3.0, 119), (4.0, 118), (5.0, 128), (6.0, 129), (7.0, 127), (8.0, 127), (9.0, 159), (10.0, 156)] auras ['Holy Bulwark']
+   landing 211 [(0.0, 0)] auras ['Blessing of Sacrifice', 'Divine Shield']
+   landing 251 [(0.0, 702), (1.0, 114), (2.0, 110)] auras ['Divine Protection']
+log Retribution 27217303 landings [174, 214]
+       8.4 DivineProtectionRet  to nearest landing -165.7 on None
+      48.3 BoP  to nearest landing -125.8 on Retribution
+      64.4 Potion of Recklessness  to nearest landing -109.7 on None
+      81.1 Sacrifice  to nearest landing -93.0 on Restoration
+      93.3 DivineProtectionRet  to nearest landing -80.8 on None
+     173.0 DivineProtectionRet  to nearest landing -1.1 on None
+     205.6 Sacrifice  to nearest landing -8.6 on Restoration
+     213.0 DivineShield  to nearest landing -1.2 on None
+   landing 174 [(0.0, 665), (1.0, 116), (2.0, 115), (3.0, 115), (4.0, 115), (5.0, 115), (6.0, 114), (7.0, 166), (8.0, 166), (9.0, 164), (10.0, 164)] auras ['Divine Protection']
+   landing 214 [(0.0, 0)] auras ['Blessing of Sacrifice', 'Divine Shield']
+ours mj bb
+      789 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1495, 'projected_pct': -156.63726806640625}
+      815 next landing in 15.7 {'spell': 642, 'driver_spell': 1234734, 'land_in_ms': 422, 'projected_pct': -1.9461661577224731}
+      852 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1493, 'projected_pct': 0}
+      910 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1500, 'projected_pct': -155.89891052246094}
+ours nb ba
+      546 next landing in 59.2 {'spell': 642, 'driver_spell': 1234734, 'land_in_ms': 1391, 'projected_pct': 0}
+      586 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1496, 'projected_pct': 0}
+      684 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1498, 'projected_pct': -135.5759735107422}
+      800 next landing in 81.7 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1498, 'projected_pct': -141.51268005371094}
+      840 next landing in 41.4 {'spell': 642, 'driver_spell': 1234681, 'land_in_ms': 1310, 'projected_pct': -161.2003173828125}
+      862 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1500, 'projected_pct': 0}
+     1050 next landing in 81.7 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1495, 'projected_pct': -159.5336456298828}
+     1091 next landing in 40.8 {'spell': 642, 'driver_spell': 1234681, 'land_in_ms': 725, 'projected_pct': -162.52891540527344}
+     1113 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1494, 'projected_pct': 0}
+     1171 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1493, 'projected_pct': -163.9926300048828}
+     1233 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1492, 'projected_pct': 0}
+     1331 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1494, 'projected_pct': -169.39227294921875}
+     1354 next landing in 19.0 {'spell': 642, 'driver_spell': 1234734, 'land_in_ms': 1315, 'projected_pct': 0}
+ours nb bb
+      881 next landing in 41.6 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1493, 'projected_pct': -132.99781799316406}
+     1122 next landing in 81.7 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1496, 'projected_pct': -161.70947265625}
+     1163 next landing in 40.6 {'spell': 642, 'driver_spell': 1234681, 'land_in_ms': 515, 'projected_pct': -167.75180053710938}
+     1184 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1491, 'projected_pct': 0}
+     1242 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1494, 'projected_pct': -164.34193420410156}
+ours nb bc
+      513 next landing in 43.5 {'spell': 642, 'driver_spell': 1234681, 'land_in_ms': 1204, 'projected_pct': -153.6746063232422}
+      537 next landing in 20.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 354, 'projected_pct': 0}
+      593 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1491, 'projected_pct': -162.57131958007812}
+      656 next landing in 19.2 {'spell': 498, 'driver_spell': 1234734, 'land_in_ms': 1492, 'projected_pct': 0}
+      714 next landing in 1.5 {'spell': 498, 'driver_spell': 1234681, 'land_in_ms': 1498, 'projected_pct': -161.7030487060547}

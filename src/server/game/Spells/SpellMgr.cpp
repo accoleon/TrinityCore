@@ -4193,10 +4193,20 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
-    // Divine Guidance and Preternatural Antivenom: critical heals in the logs, with neither a defense type nor a coefficient in the client data
-    ApplySpellFix({ 1310389, 1305921 }, [](SpellInfo* spellInfo)
+    // Divine Guidance, Preternatural Antivenom and Vampiric Strike's heal: critical heals in the logs, with neither a defense type nor a
+    // coefficient in the client data
+    ApplySpellFix({ 1310389, 1305921, 434422 }, [](SpellInfo* spellInfo)
     {
         spellInfo->DmgClass = SPELL_DAMAGE_CLASS_MAGIC;
+    });
+
+    // Beacon of the Savior, the absorb: the logged shields are half as much again as the client data's coefficient gives
+    ApplySpellFix({ 1245369 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->BonusCoefficient *= 1.5f;
+        });
     });
 
     // Earth Shield, Earthliving, Spouting Spirits and Tidewaters heals: critical heals of the shaman, with no defense type in the client data

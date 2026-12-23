@@ -363,6 +363,10 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         BotDefensivePlan::Defensive defensive;
         defensive.Spell = spell;
         defensive.ReadyInMs = RemainingMs(member, info);
+        // An aura that forbids it (Forbearance) keeps it from the member as its cooldown does.
+        for (uint32 const forbids : { info->ExcludeCasterAuraSpell, info->ExcludeTargetAuraSpell })
+            if (Aura const* const aura = forbids ? member->GetAura(forbids) : nullptr; aura && aura->GetDuration() > 0)
+                defensive.ReadyInMs = std::max(defensive.ReadyInMs, uint32(aura->GetDuration()));
         SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
         int32 const duration = (auraInfo ? auraInfo : info)->GetMaxDuration();
         defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
@@ -500,7 +504,8 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                         if (after >= floor)
                             continue;
                         auto const use = std::find_if(member.Fight.begin(), member.Fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == span.LandMs; });
-                        member.Hits.push_back({ span.Caster, span.Spell, span.LandMs, after * 100.0f / maxHealth, use != member.Fight.end() ? use->Spell : 0 });
+                        member.Hits.push_back({ span.Caster, span.Spell, span.LandMs, after * 100.0f / maxHealth, use != member.Fight.end() ? use->Spell : 0, false,
+                            use != member.Fight.end() ? use->LeadMs : 0 });
                     }
                 }
                 snapshot.Members.push_back(std::move(member));

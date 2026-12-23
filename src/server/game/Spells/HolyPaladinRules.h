@@ -38,6 +38,9 @@ namespace HolyPaladinRules
     /// Beacon of Faith 156910: the percent of a heal each beacon receives while the paladin keeps two.
     constexpr double TwoBeaconsPct(double pct, double reducedPct) { return pct * (100.0 - reducedPct) / 100.0; }
 
+    /// Beacon of the Savior 1244893 leaves a bearer at full health, which it can only overheal, for an ally that misses some.
+    constexpr bool SaviorLeaves(double bearerHealthPct, double lowestHealthPct) { return bearerHealthPct >= 100.0 && lowestHealthPct < bearerHealthPct; }
+
     /// Shared Resolve 432821: what Devotion Aura's \a auraPct gains by \a increasePct on a wielder of an armament.
     constexpr double SharedResolvePct(double auraPct, double increasePct) { return auraPct * increasePct / 100.0; }
 

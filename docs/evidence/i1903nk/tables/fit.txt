@@ -1,0 +1,35 @@
+Kedrela strikes 34 over the minimum 7 minimum 128k median 154k
+   lost             heal/count median 7338.257, spread (IQR/median) 1.07, correlation -0.00
+   lost + absorbed  heal/count median 0.595, spread (IQR/median) 0.88, correlation -0.12
+   less own shield  heal/count median 5.689, spread (IQR/median) 1.21, correlation -0.34
+Kedrelb strikes 32 over the minimum 7 minimum 133k median 153k
+   lost             heal/count median 22.919, spread (IQR/median) 0.69, correlation -0.03
+   lost + absorbed  heal/count median 0.857, spread (IQR/median) 2.98, correlation -0.11
+   less own shield  heal/count median 2.971, spread (IQR/median) 0.65, correlation 0.37
+Kedrelh strikes 31 over the minimum 9 minimum 130k median 163k
+   lost             heal/count median 45.942, spread (IQR/median) 4.99, correlation 0.21
+   lost + absorbed  heal/count median 0.837, spread (IQR/median) 3.73, correlation -0.04
+   less own shield  heal/count median 4.098, spread (IQR/median) 1.52, correlation 0.05
+Kedreli strikes 32 over the minimum 5 minimum 125k median 144k
+   lost             heal/count median 17.986, spread (IQR/median) 0.56, correlation -0.56
+   lost + absorbed  heal/count median 1.758, spread (IQR/median) 1.85, correlation 0.76
+   less own shield  heal/count median 6.674, spread (IQR/median) 0.89, correlation 0.45
+absorbs by spell {('Kedrel', 77535): 16730, ('Braevw', 414019): 7008, ('Kedrel', 207203): 4146, ('Braevw', 432607): 3653, ('Braevw', 1307578): 1562, ('Braevw', 1241866): 1469, ('Kedrel', 391527): 867, ('Braevw', 1245369): 847, ('Braevw', 157128): 85}
+Beacon of the Savior: 8 s spans with an absorb 53 median 18.2k, 90th 19.4k
+Kedrela strikes 23 over the minimum 9 minimum 129k median 177k
+   lost             heal/count median 5.494, spread (IQR/median) 1.22, correlation -0.08
+   lost + absorbed  heal/count median 0.794, spread (IQR/median) 0.66, correlation 0.07
+   less own shield  heal/count median 2.211, spread (IQR/median) 0.99, correlation 0.01
+Kedrelb strikes 21 over the minimum 9 minimum 131k median 187k
+   lost             heal/count median 5.041, spread (IQR/median) 1.09, correlation 0.02
+   lost + absorbed  heal/count median 0.556, spread (IQR/median) 1.68, correlation 0.08
+   less own shield  heal/count median 1.928, spread (IQR/median) 0.45, correlation -0.51
+Kedrelh strikes 22 over the minimum 10 minimum 131k median 177k
+   lost             heal/count median 5.762, spread (IQR/median) 0.83, correlation -0.33
+   lost + absorbed  heal/count median 0.762, spread (IQR/median) 0.56, correlation 0.05
+   less own shield  heal/count median 2.160, spread (IQR/median) 0.84, correlation -0.36
+Kedreli strikes 23 over the minimum 9 minimum 127k median 177k
+   lost             heal/count median 10.703, spread (IQR/median) 0.54, correlation 0.17
+   lost + absorbed  heal/count median 0.884, spread (IQR/median) 1.22, correlation -0.03
+   less own shield  heal/count median 3.997, spread (IQR/median) 0.85, correlation 0.19
+absorbs by spell {('Kedrel', 77535): 13051, ('Kedrel', 391527): 3492, ('Kedrel', 207203): 2867}

@@ -5545,13 +5545,28 @@ class spell_pal_beacon_of_the_savior : public AuraScript
     }
 };
 
-// 1245368 - Beacon of the Savior (absorb): every 8 s in combat the holder receives the 1245369 absorb
-// (bonus coefficient 2.8125, 10 percent less damage taken).
+// 1245368 - Beacon of the Savior (absorb): every 8 s in combat the holder receives the 1245369 absorb. The beacon also follows the target of
+// Flash of Light and Holy Light, as often as the talent's proc cooldown allows.
 class spell_pal_beacon_of_the_savior_absorb : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_BEACON_OF_THE_SAVIOR_ABSORB });
+        return ValidateSpellInfo({ SPELL_BEACON_OF_THE_SAVIOR_ABSORB, SPELL_BEACON_OF_THE_SAVIOR });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        Unit const* target = eventInfo.GetActionTarget();
+        return spellInfo && (spellInfo->Id == SPELL_FLASH_OF_LIGHT || spellInfo->Id == SPELL_PALADIN_HOLY_LIGHT) && target && target->IsAlive()
+            && GetTarget()->IsInCombat() && GetTarget()->IsInRaidWith(target);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        if (Unit* holder = FindSaviorHolder(GetTarget()); holder != target)
+            MoveSavior(GetTarget(), holder, target);
     }
 
     void HandleTick(AuraEffect const* /*aurEff*/)
@@ -5568,6 +5583,8 @@ class spell_pal_beacon_of_the_savior_absorb : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_pal_beacon_of_the_savior_absorb::CheckProc);
+        OnProc += AuraProcFn(spell_pal_beacon_of_the_savior_absorb::HandleProc);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_beacon_of_the_savior_absorb::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
@@ -6480,6 +6497,14 @@ namespace HolyLightsmith
 
     double MissingHealth(Unit const* unit) { return HolyPaladinRules::MissingHealth(unit->GetHealthPct()); }
 
+    /// Reflection of Radiance 1271466: each hit of a Sacred Weapon and each hit a Holy Bulwark absorbs has effect 0 percent to ready Awakening.
+    void ReflectionOfRadiance(Unit* paladin)
+    {
+        AuraEffect const* reflection = paladin->GetAuraEffect(SPELL_REFLECTION_OF_RADIANCE, EFFECT_0);
+        if (reflection && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) && roll_chance(float(reflection->GetAmount())))
+            paladin->CastSpell(paladin, SPELL_AWAKENING_READY, Triggered());
+    }
+
     /// The shockwave around \a center: Holy heals injured allies, the other specializations strike the enemies there.
     void HammerAndAnvil(Unit* paladin, Unit* center)
     {
@@ -6489,7 +6514,7 @@ namespace HolyLightsmith
     }
 }
 
-// 31884 - Avenging Wrath: Blessing of the Forge 433011 summons a Sacred Weapon, Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
+// 31884 - Avenging Wrath: Blessing of the Forge 433011 summons a Sacred Weapon, whose echoes 434255 (no duration of its own) end with it; Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
 class spell_pal_holy_avenging_wrath : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -6508,9 +6533,15 @@ class spell_pal_holy_avenging_wrath : public AuraScript
             paladin->CastSpell(paladin, SPELL_HAND_OF_DIVINITY_BUFF, Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, hand->GetAmountAsInt()));
     }
 
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(HolyLightsmith::SPELL_BLESSING_OF_THE_FORGE_ACTIVE);
+    }
+
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_pal_holy_avenging_wrath::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_holy_avenging_wrath::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -6799,6 +6830,26 @@ class spell_pal_holy_bulwark_absorb : public AuraScript
     }
 };
 
+// 432607 - Holy Bulwark (absorb): Reflection of Radiance on each hit it absorbs.
+class spell_pal_holy_bulwark_shield : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_AWAKENING_READY });
+    }
+
+    void HandleAfterAbsorb(AuraEffect const* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& /*absorbAmount*/)
+    {
+        if (Unit* paladin = GetCaster())
+            HolyLightsmith::ReflectionOfRadiance(paladin);
+    }
+
+    void Register() override
+    {
+        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_pal_holy_bulwark_shield::HandleAfterAbsorb, EFFECT_0);
+    }
+};
+
 // 432502 - Sacred Weapon: the wielder's spells and abilities have a chance (the client data's procs per minute) to deal 432616 around an enemy or
 // 441590 around an ally, from the paladin.
 class spell_pal_sacred_weapon : public AuraScript
@@ -6933,7 +6984,7 @@ class spell_pal_lesser_weapon : public AuraScript
     }
 };
 
-// 432616, 441590 - Sacred Weapon (damage, heal): the damage half as much again and the heal twice as much on a single target (SimulationCraft); Reflection of Radiance 1271466 has effect 0 percent to ready Awakening 414193.
+// 432616, 441590 - Sacred Weapon (damage, heal): the damage half as much again and the heal twice as much on a single target (SimulationCraft), and Reflection of Radiance.
 class spell_pal_sacred_weapon_strike : public SpellScript
 {
     static constexpr uint32 SPELL_DAMAGE = 432616;
@@ -6949,12 +7000,9 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             AddPct(pctMod, effectInfo.IsEffect(SPELL_EFFECT_HEAL) ? 100 : 50);
     }
 
-    void HandleAfterCast()
+    void HandleAfterHit()
     {
-        Unit* paladin = GetCaster();
-        AuraEffect const* reflection = paladin->GetAuraEffect(HolyLightsmith::SPELL_REFLECTION_OF_RADIANCE, EFFECT_0);
-        if (reflection && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) && roll_chance(float(reflection->GetAmount())))
-            paladin->CastSpell(paladin, HolyLightsmith::SPELL_AWAKENING_READY, HolyLightsmith::Triggered());
+        HolyLightsmith::ReflectionOfRadiance(GetCaster());
     }
 
     void Register() override
@@ -6963,7 +7011,7 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
         else
             CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
-        AfterCast += SpellCastFn(spell_pal_sacred_weapon_strike::HandleAfterCast);
+        AfterHit += SpellHitFn(spell_pal_sacred_weapon_strike::HandleAfterHit);
     }
 };
 
@@ -7008,7 +7056,8 @@ class spell_pal_divine_inspiration : public AuraScript
 
 // 53563 - Beacon of Light, 156910 - Beacon of Faith, 1244893 - Beacon of the Savior: the damage reduction belongs to Light's Protection 461243; the last
 // effect's period feeds Glistening Radiance 1241805, an absorb of its effect 0 percent of maximum health while the ally is at full health, up to its
-// effect 1 percent. No talent in the client data names the periodic heal, and a logged paladin's beacons never tick it.
+// effect 1 percent. No talent in the client data names the periodic heal, and a logged paladin's beacons never tick it. On the same period Beacon of
+// the Savior leaves a bearer at full health for the ally with the lowest.
 class spell_pal_holy_beacon_talents : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -7031,6 +7080,12 @@ class spell_pal_holy_beacon_talents : public AuraScript
         if (glistening)
             paladin->CastSpell(ally, HolyLightsmith::SPELL_GLISTENING_RADIANCE_ABSORB,
                 HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(double(ally->GetMaxHealth()), glistening->GetAmount())));
+
+        if (GetId() != Paladin1169::SPELL_BEACON_OF_THE_SAVIOR || !paladin || !paladin->IsInCombat())
+            return;
+        Unit* lowest = Paladin1169::LowestHealth(Paladin1169::PartyAllies(paladin, 30.0f, true));
+        if (lowest && lowest != ally && HolyPaladinRules::SaviorLeaves(ally->GetHealthPct(), lowest->GetHealthPct()))
+            Paladin1169::MoveSavior(paladin, ally, lowest);
     }
 
     void PreventHeal(AuraEffect const* /*aurEff*/) { PreventDefaultAction(); }
@@ -7403,6 +7458,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_hammer_and_anvil_heal);
     RegisterSpellScript(spell_pal_armament_buff);
     RegisterSpellScript(spell_pal_holy_bulwark_absorb);
+    RegisterSpellScript(spell_pal_holy_bulwark_shield);
     RegisterSpellScript(spell_pal_sacred_weapon);
     RegisterSpellScript(spell_pal_masterwork);
     RegisterSpellScript(spell_pal_masterwork_ready);

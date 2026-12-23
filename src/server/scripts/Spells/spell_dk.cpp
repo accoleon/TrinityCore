@@ -1329,14 +1329,19 @@ class spell_dk_death_strike_enabler : public AuraScript
     void HandleCalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
     {
         canBeRecalculated = true;
-        amount = std::accumulate(_damagePerSecond.begin(), _damagePerSecond.end(), 0u);
+        amount = BloodDeathKnightRules::DeathStrikeDamage(_damagePerSecond);
     }
 
+    // "All damage taken" is what the other absorbs prevented too; the own Blood Shield takes its part back through DiscountShield.
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        _damagePerSecond[0] += eventInfo.GetDamageInfo()->GetDamage();
+        _damagePerSecond[0] += int64(eventInfo.GetDamageInfo()->GetDamage()) + eventInfo.GetDamageInfo()->GetAbsorb();
     }
 
+public:
+    void DiscountShield(uint32 absorbed) { _damagePerSecond[0] -= absorbed; }
+
+private:
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_dk_death_strike_enabler::CheckProc);
@@ -1345,8 +1350,7 @@ class spell_dk_death_strike_enabler : public AuraScript
         OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_dk_death_strike_enabler::Update, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 
-private:
-    std::array<uint32, LAST_SECONDS> _damagePerSecond = { };
+    std::array<int64, LAST_SECONDS> _damagePerSecond = { };
 };
 
 // 85948 - Festering Strike
@@ -3049,7 +3053,8 @@ class spell_dk_death_strike_heal : public SpellScript
     }
 };
 
-// 77535 - Blood Shield: with what is left of the last one it holds up to effect 2 of the mastery, in percent of maximum health.
+// 77535 - Blood Shield: with what is left of the last one it holds up to effect 2 of the mastery, in percent of maximum health. The damage it
+// absorbs does not count for the next Death Strike.
 class spell_dk_blood_shield : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -3063,8 +3068,16 @@ class spell_dk_blood_shield : public AuraScript
             amount = BloodDeathKnightRules::CapShield(amount, GetUnitOwner()->GetMaxHealth(), cap->GetSpellEffectInfo().CalcValue(GetCaster()));
     }
 
+    void HandleAfterAbsorb(AuraEffect const* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
+    {
+        if (Aura* taken = GetTarget()->GetAura(SPELL_DK_DEATH_STRIKE_ENABLER))
+            if (spell_dk_death_strike_enabler* script = taken->GetScript<spell_dk_death_strike_enabler>())
+                script->DiscountShield(absorbAmount);
+    }
+
     void Register() override
     {
+        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_dk_blood_shield::HandleAfterAbsorb, EFFECT_0);
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_blood_shield::CapAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
     }
 };
@@ -4621,6 +4634,7 @@ static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
 static constexpr uint32 SPELL_THE_BLOOD_IS_LIFE = 434260;
 static constexpr uint32 SPELL_SUMMON_BLOOD_BEAST = 434237;
 static constexpr uint32 SPELL_BLOOD_ERUPTION = 434246;
+static constexpr uint32 SPELL_BLOOD_ERUPTION_HEAL = 434273;
 static constexpr uint32 SPELL_CORRUPTED_BLOOD = 434574;
 static constexpr uint32 NPC_BLOOD_BEAST = 217228;
 static constexpr uint32 SPELL_RAISE_ABOMINATION_TALENT = 1242608;
@@ -5529,7 +5543,7 @@ Unit* SelectOwnerTarget(Creature const* summon, Unit* owner)
 
 // 217228 - Blood Beast (The Blood is Life 434260): attacks its owner's target and casts Corrupted Blood 434574 on its 3 s cooldown.
 // It stores the damage it deals and, with Pact of the San'layn 434261, that effect 0 percent of its owner's Shadow damage; as it
-// expires or dies its owner casts Blood Eruption 434246 at it for The Blood is Life effect 1 percent of the store
+// expires or dies its owner casts Blood Eruption 434246 at it for The Blood is Life effect 1 percent of the store and is healed for as much
 // (SimulationCraft midnight blood_beast_pet_t::demise, the_blood_is_life_t).
 struct npc_dk_blood_beast : public ScriptedAI
 {
@@ -5568,6 +5582,7 @@ struct npc_dk_blood_beast : public ScriptedAI
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, amount } }
         });
+        owner->CastSpell(owner, SPELL_BLOOD_ERUPTION_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
         TC_LOG_DEBUG("spells.dk", "Blood Beast: {} stored {} damage, Blood Eruption {} result {}", owner->GetName(), _stored, amount, uint32(result));
     }
 

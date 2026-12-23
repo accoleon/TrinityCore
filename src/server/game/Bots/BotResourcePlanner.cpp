@@ -17,6 +17,7 @@
 
 #include "BotResourcePlanner.h"
 #include <algorithm>
+#include <optional>
 #include <cstdlib>
 #include <set>
 
@@ -417,7 +418,10 @@ namespace BotDefensivePlan
                 found->ProjectedPct = hit.ProjectedPct;
                 found->ThroughCover = hit.ThroughCover;
                 if (hit.Planned)
+                {
                     found->Planned = hit.Planned;
+                    found->PlannedLeadMs = hit.PlannedLeadMs;
+                }
             }
         for (Need& need : _state.Needs)
         {
@@ -539,6 +543,70 @@ namespace BotDefensivePlan
         return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
     }
 
+    namespace
+    {
+        constexpr uint32 UsualLeadMs = 1500;
+        constexpr uint32 MostLeadMs = 5000;
+        constexpr uint32 StandsPastHitMs = 3000;
+
+        /// The earliest the \a defensive, back \a backMs from now, is fired for a raid window landing \a landsMs from now; nullopt when it is not
+        /// back in time.
+        std::optional<int64> EarliestFireMs(Defensive const& defensive, int64 backMs, int64 landsMs, uint32 leadMs)
+        {
+            int64 const most = std::max<int64>({ leadMs, UsualLeadMs, std::min<int64>(MostLeadMs, int64(defensive.DurationMs) - StandsPastHitMs) });
+            int64 const fire = std::max(backMs, landsMs - most);
+            if (fire > std::max<int64>(0, landsMs - int64(leadMs)))
+                return std::nullopt;
+            return fire;
+        }
+
+        /// The windows of \a raid (in time order) the \a defensive answers, as bits: the most no raid cooldown answers, then the most of the
+        /// others, and of those the ones it is back from soonest.
+        uint64 RaidTurnsOf(std::vector<BurstWindow> const& raid, Defensive const& defensive, uint32 nowMs, uint32 leadMs)
+        {
+            struct Way { int32 Worth = 0; int64 BackMs = 0; uint64 Turns = 0; };
+            std::vector<Way> ways = { { 0, defensive.ReadyInMs, 0 } };
+            for (std::size_t i = 0; i < raid.size() && i < 64; ++i)
+            {
+                std::vector<Way> longer;
+                for (Way const& way : ways)
+                    if (std::optional<int64> const fire = EarliestFireMs(defensive, way.BackMs, Diff(raid[i].StartMs, nowMs), leadMs))
+                        longer.push_back({ way.Worth + (raid[i].Served ? 1 : 64), *fire + defensive.RecoveryMs, way.Turns | uint64(1) << i });
+                for (Way const& way : longer)
+                    if (std::none_of(ways.begin(), ways.end(), [&](Way const& other) { return other.Worth >= way.Worth && other.BackMs <= way.BackMs; }))
+                    {
+                        std::erase_if(ways, [&](Way const& other) { return other.Worth <= way.Worth && other.BackMs >= way.BackMs; });
+                        ways.push_back(way);
+                    }
+            }
+            return std::max_element(ways.begin(), ways.end(), [](Way const& a, Way const& b) { return a.Worth < b.Worth; })->Turns;
+        }
+
+        /// Sets when each of the \a defensive's uses \a turns (raid windows, in time order) is fired: as near the usual lead as its cooldown
+        /// from the one before lets it, early enough that it is back for the next one.
+        void SetFireTimes(std::vector<FightUse*> const& turns, Defensive const& defensive, uint32 nowMs, uint32 leadMs)
+        {
+            int64 const usual = std::max(leadMs, UsualLeadMs);
+            std::vector<int64> fire(turns.size(), 0);       // from now
+            int64 back = defensive.ReadyInMs;
+            for (std::size_t i = 0; i < turns.size(); ++i)
+            {
+                fire[i] = EarliestFireMs(defensive, back, Diff(turns[i]->StartMs, nowMs), leadMs).value_or(back);
+                back = fire[i] + defensive.RecoveryMs;
+            }
+            for (std::size_t i = turns.size(); i--;)
+            {
+                int64 const lands = Diff(turns[i]->StartMs, nowMs);
+                int64 latest = lands - usual;
+                if (i + 1 < turns.size())
+                    latest = std::min<int64>(latest, fire[i + 1] - defensive.RecoveryMs);
+                fire[i] = std::max(fire[i], latest);
+                turns[i]->LeadMs = uint32(std::max<int64>(0, lands - fire[i]));
+                turns[i]->AtMs = uint32(int64(turns[i]->StartMs) + usual - turns[i]->LeadMs);
+            }
+        }
+    }
+
     std::vector<FightUse> PlanFight(std::vector<BurstWindow> windows, std::vector<Defensive> const& defensives, uint32 nowMs, uint32 leadMs,
         std::vector<BurstWindow> raid, bool form, uint32 firstMs)
     {
@@ -557,15 +625,30 @@ namespace BotDefensivePlan
             if (std::any_of(uses.begin(), uses.end(), [&](FightUse const& use)
                 {
                     return use.StartMs == window.StartMs
-                        || (use.Spell == defensive.Spell && std::abs(Diff(use.StartMs, window.StartMs)) < int64(defensive.RecoveryMs));
+                        || (use.Spell == defensive.Spell && std::abs(Diff(use.AtMs, window.StartMs)) < int64(defensive.RecoveryMs));
                 }))
                 return false;
             return !After(nowMs + defensive.ReadyInMs, After(window.StartMs, nowMs + leadMs) ? window.StartMs - leadMs : nowMs);
         };
-        auto const place = [&](Defensive const& defensive, BurstWindow const& window)
+        auto const placeRaid = [&](Defensive const& defensive, std::vector<BurstWindow> open)
         {
-            if (fits(defensive, window))
-                uses.push_back({ defensive.Spell, window.StartMs, defensive.RecoveryMs });
+            std::erase_if(open, [&](BurstWindow const& window)
+                { return std::any_of(uses.begin(), uses.end(), [&](FightUse const& use) { return use.StartMs == window.StartMs; }); });
+            Defensive next = defensive;
+            for (FightUse const& use : uses)
+                if (use.Spell == defensive.Spell)
+                    next.ReadyInMs = uint32(std::max<int64>(next.ReadyInMs, Diff(use.StartMs, nowMs) - use.LeadMs + use.RecoveryMs));
+            uint64 const chosen = RaidTurnsOf(open, next, nowMs, leadMs);
+            std::vector<FightUse> placed;
+            for (std::size_t i = 0; i < open.size() && i < 64; ++i)
+                if (chosen >> i & 1)
+                    placed.push_back({ defensive.Spell, open[i].StartMs, defensive.RecoveryMs });
+            std::vector<FightUse*> turns;
+            for (FightUse& use : placed)
+                turns.push_back(&use);
+            SetFireTimes(turns, next, nowMs, leadMs);
+            uses.insert(uses.end(), placed.begin(), placed.end());
+            return !placed.empty();
         };
         std::vector<Defensive> order = defensives;
         std::erase_if(order, [](Defensive const& defensive) { return !defensive.RecoveryMs; });
@@ -577,9 +660,8 @@ namespace BotDefensivePlan
             if (!form || !firstMs || window.StartMs != firstMs)
                 return false;
             for (auto defensive = order.rbegin(); defensive != order.rend(); ++defensive)
-                if (std::size_t const before = uses.size(); defensive->Share > 0.0f)
-                    if (place(*defensive, window); uses.size() != before)
-                        return true;
+                if (defensive->Share > 0.0f && placeRaid(*defensive, { window }))
+                    return true;
             return false;
         });
         bool placed = false;
@@ -587,10 +669,7 @@ namespace BotDefensivePlan
             if (defensive.Share > 0.0f && !(form && placed))
             {
                 placed = true;
-                for (bool const served : { false, true })
-                    for (BurstWindow const& window : raid)
-                        if (window.Served == served)
-                            place(defensive, window);
+                placeRaid(defensive, raid);
             }
 
         std::stable_sort(windows.begin(), windows.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
@@ -621,7 +700,7 @@ namespace BotDefensivePlan
                     --n;
                     continue;
                 }
-                uses.push_back({ defensive.Spell, open[n - 1].StartMs, defensive.RecoveryMs });
+                uses.push_back({ defensive.Spell, open[n - 1].StartMs, defensive.RecoveryMs, std::max(leadMs, UsualLeadMs), open[n - 1].StartMs });
                 n = before[n];
             }
         }
@@ -683,7 +762,7 @@ namespace BotDefensivePlan
     {
         for (FightUse const& use : uses)
             if (use.Spell == spell && After(use.StartMs, nowMs))
-                return After(use.StartMs, nowMs + leadMs) && After(nowMs + use.RecoveryMs, use.StartMs);
+                return After(use.AtMs, nowMs + leadMs) && After(nowMs + use.RecoveryMs, use.AtMs);
         return false;
     }
 
@@ -813,14 +892,14 @@ namespace BotDefensivePlan
                     passed("refused");
                     continue;
                 }
-                // One kept for a later window of the fight still answers a hit that kills without it.
-                if (need.Planned ? defensive.Spell != need.Planned
+                // One kept for a later window of the fight still answers a hit that kills without it, and any answers for a planned one that failed.
+                if (need.Planned && !refused.count(need.Planned) ? defensive.Spell != need.Planned
                     : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
                 {
                     passed("kept");
                     continue;
                 }
-                uint32 lead = config.LeadMs;
+                uint32 lead = defensive.Spell == need.Planned ? std::max(config.LeadMs, need.PlannedLeadMs) : config.LeadMs;
                 if (defensive.DurationMs && defensive.DurationMs < lead + 500)
                     lead = defensive.DurationMs > config.MinLeadMs + 500 ? defensive.DurationMs - 500 : config.MinLeadMs;
                 lead = std::max(lead, config.MinLeadMs);

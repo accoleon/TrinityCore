@@ -107,6 +107,14 @@ double SpellPoints(uint32 spellId, SpellEffIndex effIndex)
     return sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)->GetEffect(effIndex).CalcValue();
 }
 
+// A Holy paladin's heals use up activations of the Core Rune and nothing comes of them: no logged heal of the specialization sends a rune, a stat
+// buff or Lingering, where a Restoration shaman's do.
+bool IsLostActivation(Unit const* caster, bool heal)
+{
+    Player const* player = caster->ToPlayer();
+    return heal && player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly;
+}
+
 bool HasCoreRune(Unit const* unit)
 {
     return unit->HasAura(SPELL_RUNE_UNLEASHED_FIRE) || unit->HasAura(SPELL_RUNE_VOID_TOUCHED_ORBS);
@@ -335,6 +343,8 @@ class spell_omnium_folio_unleashed_fire : public AuraScript
     {
         PreventDefaultAction();
         Unit* caster = GetTarget();
+        if (IsLostActivation(caster, eventInfo.GetHealInfo() != nullptr))
+            return;
         // A healing spell heals the most injured ally; any other spell sends the fire at the enemy it acts on.
         if (eventInfo.GetHealInfo())
         {

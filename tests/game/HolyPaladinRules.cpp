@@ -59,6 +59,13 @@ TEST_CASE("Two beacons each receive less", "[HolyPaladin]")
     REQUIRE(TwoBeaconsPct(10, 0) == Catch::Approx(10));
 }
 
+TEST_CASE("Beacon of the Savior leaves a full bearer for a hurt ally", "[HolyPaladin]")
+{
+    REQUIRE(SaviorLeaves(100, 80));
+    REQUIRE_FALSE(SaviorLeaves(100, 100));
+    REQUIRE_FALSE(SaviorLeaves(95, 60));
+}
+
 TEST_CASE("Shared Resolve adds its part of the aura", "[HolyPaladin]")
 {
     REQUIRE(SharedResolvePct(-3, 33) == Catch::Approx(-0.99));
