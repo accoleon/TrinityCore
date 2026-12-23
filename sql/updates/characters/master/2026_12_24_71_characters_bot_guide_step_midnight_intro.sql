@@ -23,3 +23,13 @@ DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `action` = 'use' AND `qu
 UPDATE `bot_guide_step` SET `action` = 'kill', `item_id` = NULL, `npc_id` = 240573, `bound` = 0, `complete_cond` = NULL,
   `respawn_s` = NULL, `event_trigger` = 'at_spawn', `event_trigger_id` = 99401102, `event_hold_src` = 'none', `event_end` = 'targets_attackable'
 WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 86805 AND `objective_index` = 2 AND `item_id` = 153123;
+
+-- "Luminous Wings" (86806): the civilians are rescued where they stand, from the dragonhawk's back, and the ride ends at the landing.
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`quest_id` = 86806 AND s.`objective_index` = 3;
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `npc_ids` = NULL, `bound` = 0, `complete_cond` = NULL,
+  `respawn_s` = NULL, `world_x` = 10366.5, `world_y` = -3959.57
+WHERE `source` = 'rxp' AND `action` = 'kill' AND `quest_id` = 86806 AND `objective_index` = 3;
+UPDATE `bot_guide_step` SET `quest_id` = 86806, `world_x` = 10745.3, `world_y` = -4246.93
+WHERE `source` = 'rxp' AND `action` = 'objective' AND `quest_id` IS NULL AND `map_id` = 2858
+  AND `world_x` BETWEEN 10755.1 AND 10755.3 AND `world_y` BETWEEN -4255.6 AND -4255.5;

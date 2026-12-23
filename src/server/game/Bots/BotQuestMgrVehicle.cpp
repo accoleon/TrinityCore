@@ -319,6 +319,19 @@ namespace
     constexpr uint32 BOT_VEHICLE_ROW_RECAST_MS = 5000;
 }
 
+namespace
+{
+    /// The height a flying \a vehicle goes to over (\a x, \a y): \a z, or over the water that covers it - its rider breathes.
+    float AboveWaterFor(Unit const* vehicle, float x, float y, float z)
+    {
+        constexpr float OVER_WATER_YD = 10.0f;
+        if (!vehicle->CanFly() && !vehicle->IsFlying())
+            return z;
+        float const water = vehicle->GetMap()->GetWaterLevel(vehicle->GetPhaseShift(), x, y);
+        return water > INVALID_HEIGHT && z < water ? water + OVER_WATER_YD : z;
+    }
+}
+
 bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step)
 {
     Unit* const vehicle = bot->GetVehicleBase();
@@ -560,7 +573,8 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
     if (!(holdSeated && IsFixedPositionVehicle(vehicle)) && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
-        && vehicle->GetMapId() == bot->GetMapId() && vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f)
+        && vehicle->GetMapId() == bot->GetMapId()
+        && (z = AboveWaterFor(vehicle, x, y, z), vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f))
     {
         if (!state.HasMoveTarget || std::fabs(state.MoveX - x) > 1.0f || std::fabs(state.MoveY - y) > 1.0f
             || vehicle->movespline->Finalized())

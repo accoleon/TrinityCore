@@ -4148,6 +4148,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         InteractEv("use", bot, state, goEntry, go->GetGUID(), questId, "used").Str("kind", "gameobject").UInt("gameobject", goEntry)
             .Str("name", go->GetName()).Emit();
         go->Use(bot);
+        state.GameObjectUseMs = getMSTime();
         BotReportGameObjectUse(bot, go);
         SelectGameObjectGossipOption(bot, go, gossipOptionId, questId, gossipOptionText);
         if (multiInteract(go) && GetQuestObjectiveTotal(bot, questId) != before)
@@ -5745,6 +5746,17 @@ GameObject* BotQuestMgr::FindStepZoneExitCaster(Player* bot, BotGuideStep const&
     return best;
 }
 
+void BotQuestMgr::WalkToSpellClick(Player* bot, State& state, Creature const* creature)
+{
+    // From another floor or far off the route's own walk gets there; beside it the arrival is exact.
+    constexpr float SAME_FLOOR_YD = 6.0f;
+    float const x = creature->GetPositionX(), y = creature->GetPositionY(), z = creature->GetPositionZ();
+    if (std::fabs(z - bot->GetPositionZ()) > SAME_FLOOR_YD || bot->GetExactDist2d(x, y) > BOT_APPROACH_RANGE)
+        WalkToTarget(bot, state, x, y, z);
+    else
+        MoveToArriving(bot, state, x, y, z, 0.5f, /*allowFly*/ false);
+}
+
 bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId)
@@ -5828,7 +5840,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     {
         BOT_QUEST_DIAG(bot, state, "walking to spellclick '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
             + ") that credits quest " + std::to_string(step.QuestId));
-        MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        WalkToSpellClick(bot, state, best);
         return true;
     }
 
@@ -5930,7 +5942,7 @@ bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep
         BOT_QUEST_DIAG(bot, state, "walking to spellclick '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
             + ", " + kind + ") for quest " + std::to_string(step.QuestId),
             std::to_string(uint32(bot->GetDistance(best))) + " yd away");
-        MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        WalkToSpellClick(bot, state, best);
         return true;
     }
 
@@ -10026,6 +10038,21 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         InteractEv("click", bot, state, step.GameObjectId, ObjectGuid::Empty, step.QuestId, "substitution_loop").Emit();
         return;
     }
+
+    // The spell of the object just used is still casting: the walk to the next object would interrupt it.
+    constexpr uint32 GAMEOBJECT_CAST_MAX_MS = 10000;
+    if (state.GameObjectUseMs && getMSTimeDiff(state.GameObjectUseMs, getMSTime()) < GAMEOBJECT_CAST_MAX_MS
+        && bot->IsNonMeleeSpellCast(false))
+        return;
+
+    // The row's own objective counts a creature nothing spawns or credits, and its object is not there: a client-side
+    // mechanic, credited at the row's point.
+    if (step.GameObjectId && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+        && !bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE))
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            own && own->Type == QUEST_OBJECTIVE_MONSTER && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+            && MechanicSkipRowObjective(bot, state, step))
+            return;
 
     // A `click` step carries the gameobject Zygor's line clicks (`click Kurzen
     // Cage##4154` -> 204828). Without one (a hand-written row, or

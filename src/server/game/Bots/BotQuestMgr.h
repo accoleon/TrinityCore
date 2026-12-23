@@ -858,6 +858,7 @@ private:
         uint32 BoundIdleSinceMs = 0;            // when a full idle pass of the group began holding
         uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
         uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
+        uint32 GameObjectUseMs = 0;             ///< when the last quest object was used
         uint32 BoundTalkDirectMs = 0;           ///< the last talk that credited its objective by itself
         uint32 BoundTalkTryStep = UINT32_MAX;   // the talk row whose uncredited interactions BoundTalkTries counts
         int32 BoundTalkTryTotal = 0;            // the quest's objective total at the row's last counted interaction
@@ -1700,6 +1701,8 @@ private:
     static bool HuntsAwayFromPoint(Player const* bot, State const& state);
     /// The creature \a guid was spell-clicked in vain several times and is left alone for a while.
     static bool SpellClickIsSpent(State const& state, ObjectGuid const& guid);
+    /// Brings the bot to \a creature, a spell-click target, as close as its click needs.
+    void WalkToSpellClick(Player* bot, State& state, Creature const* creature);
     /// A friendly creature that is only there to be spell-clicked takes no click from the bot (its conditions refuse it).
     static bool SpellClickIsClosed(Player const* bot, Creature const* creature);
     /// The bot stands where \a creature can be spell-clicked: in interaction range, and right beside it for a click

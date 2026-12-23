@@ -2563,7 +2563,7 @@ namespace
             if (map->IsDungeon())
                 if (uint32 const floorUi = DungeonFloorUiMap(int32(map->GetId()), placement, group, x, y, h))
                     ui = floorUi;
-            all.push_back({ h, ui, !status.wmoLocation && std::fabs(h - grid) < 0.05f });
+            all.push_back({ h, ui, !status.wmoLocation && std::fabs(h - grid) < 0.05f, status.wmoLocation && !status.outdoors });
         }
     }
 
@@ -2617,10 +2617,15 @@ namespace
     /// Drops from \a floors the terrain (the map's grid height, no WMO at it) when another candidate floor - a WMO
     /// floor or a gameobject's - lies within TERRAIN_UNDER_FLOOR_YD over it: the ground under a building's floor is
     /// its foundation, not the floor a step at that point means, even where the navmesh reaches it from under the
-    /// building.
+    /// building. A roofed hall's floor stands on a higher foundation (TERRAIN_UNDER_HALL_YD).
     void DropTerrainUnderFloor(std::vector<FloorProbe> const& all, std::vector<float>& floors)
     {
         constexpr float TERRAIN_UNDER_FLOOR_YD = 8.0f;
+        constexpr float TERRAIN_UNDER_HALL_YD = 16.0f;
+        auto const isHall = [&all](float z)
+        {
+            return std::any_of(all.begin(), all.end(), [z](FloorProbe const& f) { return f.Z == z && f.Indoor; });
+        };
         auto const isTerrain = [&all](float z)
         {
             return std::any_of(all.begin(), all.end(), [z](FloorProbe const& f) { return f.Z == z && f.Terrain; });
@@ -2630,7 +2635,7 @@ namespace
         {
             bool const under = isTerrain(h) && std::any_of(floors.begin(), floors.end(), [&](float o)
             {
-                return o > h && o - h <= TERRAIN_UNDER_FLOOR_YD && !isTerrain(o);
+                return o > h && o - h <= (isHall(o) ? TERRAIN_UNDER_HALL_YD : TERRAIN_UNDER_FLOOR_YD) && !isTerrain(o);
             });
             if (!under)
                 kept.push_back(h);
@@ -3506,10 +3511,6 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
         std::vector<float> order = onMesh;
         std::sort(order.begin(), order.end(), [refZ](float a, float b) { return std::fabs(a - refZ) < std::fabs(b - refZ); });
         G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-        // A building's floor over the terrain at the walk's own height is walked to under its roof.
-        constexpr float SAME_LEVEL_YD = 5.0f;
-        if (std::fabs(order.front() - refZ) <= SAME_LEVEL_YD && order.front() > map->GetGridHeight(bot->GetPhaseShift(), x, y) + 1.0f)
-            return order.front();
         for (float const h : order)
         {
             float ex = 0.0f, ey = 0.0f, ez = 0.0f;
