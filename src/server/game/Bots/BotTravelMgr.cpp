@@ -2944,8 +2944,9 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         if (!prepareAction("spell cast"))
             return HopOutcome::Failed;
         SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
-        // Missing mana comes back by itself: the hop is tried again until the trip's own time limit.
-        if (r == SPELL_FAILED_NO_POWER)
+        // Missing mana comes back by itself and another cast's global cooldown ends: the hop is tried again until the
+        // trip's own time limit.
+        if (r == SPELL_FAILED_NO_POWER || (r == SPELL_FAILED_NOT_READY && bot->GetSpellHistory()->HasGlobalCooldown(info)))
             return HopOutcome::Wait;
         return castVerdict(r, "cast spell " + std::to_string(hop.SpellId));
     }
