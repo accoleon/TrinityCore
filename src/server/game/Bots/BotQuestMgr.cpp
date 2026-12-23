@@ -67,6 +67,7 @@
 #include "TerrainMgr.h"
 #include "WorldPacket.h"
 #include <algorithm>
+#include <cstring>
 #include <map>
 #include <sstream>
 #include <unordered_map>
@@ -1934,6 +1935,9 @@ bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
     if (step.Action == BotGuideAction::Click && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
         && BotQuestDetail::StepLaterItemObjectiveFull(bot, step, step.QuestId))
         return true;
+    // A row without a complete condition is done with its own objective.
+    if (!step.HasComplete && BotQuestDetail::StepOwnObjectiveFull(bot, step, step.QuestId))
+        return true;
     // Every `|q` pair of the step is full, or its quest is not INCOMPLETE in this bot's log.
     return EvaluateBotGuideBoundDone(bot, step);
 }
@@ -2193,6 +2197,16 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
         }
     }
 
+    // A sticky group is shown beside the steps after it and not waited on: with nothing left to act on, its objective is
+    // left to the later row that names it, and the steps between collect its kills on their way (CollectStickyEntries).
+    if (step.Sticky && step.QuestId && step.ObjectiveIndex >= 1 && state.Route
+        && LaterRowHoldsObjective(*state.Route, state.Step, step))
+    {
+        state.EvDoneWhy = "sticky_left_to_later_row";
+        AdvancePastBoundGroup(bot, state);
+        return true;
+    }
+
     // The group's other hunt points before the respawn wait. A target of another row in reach is
     // that row's to act on: the cursor moves to it instead of logging a wait for this row's entry.
     switch (RotateHuntPoints(bot, state, step, questId, entry, first, end))
@@ -2362,6 +2376,49 @@ void BotQuestMgr::ClearHuntPoints(State& state)
     state.HuntAllEmptyLogged = false;
 }
 
+namespace
+{
+    /// The spawns, in the bot's phases and within reach of (\a x, \a y), of the creatures the kill rows [\a first, \a end) name,
+    /// nearest first.
+    void AddSpawnHuntSpots(Player* bot, std::vector<BotGuideStep> const& steps, uint32 first, uint32 end, float x, float y,
+        std::function<void(float, float, float)> const& add)
+    {
+        constexpr float SPAWN_HUNT_RADIUS_YD = 400.0f;
+        std::vector<std::pair<float, BotCreatureSpawnPoint const*>> spawns;
+        for (uint32 row = first; row < end && row < steps.size(); ++row)
+        {
+            if (steps[row].Action != BotGuideAction::Kill && steps[row].Action != BotGuideAction::Mob)
+                continue;
+            for (uint32 entry : steps[row].NpcEntries())
+                for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+                {
+                    float const d = std::hypot(spawn.X - x, spawn.Y - y);
+                    if (spawn.Map != bot->GetMapId() || d > SPAWN_HUNT_RADIUS_YD)
+                        continue;
+                    CreatureData const* data = sObjectMgr->GetCreatureData(spawn.SpawnId);
+                    if (data && data->phaseId && !bot->GetPhaseShift().HasPhase(data->phaseId))
+                        continue;
+                    spawns.emplace_back(d, &spawn);
+                }
+        }
+        std::ranges::sort(spawns, {}, &std::pair<float, BotCreatureSpawnPoint const*>::first);
+        for (auto const& [d, spawn] : spawns)
+            add(spawn->X, spawn->Y, spawn->Z);
+    }
+}
+
+bool BotQuestMgr::HuntsAwayFromPoint(Player const* bot, State const& state)
+{
+    constexpr float HUNT_RETURN_YD = 500.0f;    // farther off (a graveyard, a port) the step's own trip brings the bot back
+    if (!state.Route || state.HuntRoute != state.Route || state.Step < state.HuntGroup || state.Step >= state.HuntGroupEnd
+        || state.HuntCurrent >= state.HuntSpots.size())
+        return false;
+    State::HuntSpot const& spot = state.HuntSpots[state.HuntCurrent];
+    if (!std::strcmp(spot.Source, "guide") && std::ranges::find(state.HuntEmpty, true) == state.HuntEmpty.end())
+        return false;
+    return bot->GetExactDist2d(spot.X, spot.Y) <= HUNT_RETURN_YD;
+}
+
 BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId,
     uint32 entry, uint32 first, uint32 end)
 {
@@ -2404,6 +2461,10 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
                 for (BotGuideHuntPoint const& point : *points)
                     if (point.MapId == mapId)
                         add(point.X, point.Y, point.Z, point.HasZ, point.Spawns ? "spawns" : state.Route->Source.c_str());
+        // A group with no other point than an empty guide point hunts at the spawns of its own creatures around it.
+        if (state.HuntSpots.size() == 1)
+            AddSpawnHuntSpots(bot, state.Route->Steps, first, end, state.HuntSpots.front().X, state.HuntSpots.front().Y,
+                [&](float x, float y, float z) { add(x, y, z, true, "world_spawns"); });
         state.HuntEmpty.assign(state.HuntSpots.size(), false);
 
         // The hunt starts at the point nearest the bot (the row's own point when it stands there).
@@ -2554,6 +2615,54 @@ namespace
     }
 }
 
+bool BotQuestMgr::BoundOtherObjectiveOpen(Player* bot, BotGuideStep const& step)
+{
+    return step.Bound && step.QuestId && StepOwnObjectiveFull(bot, step, step.QuestId) && !EvaluateBotGuideBoundDone(bot, step)
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE;
+}
+
+bool BotQuestMgr::FightBoundOpenObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr float OBJECTIVE_SPAWN_YD = 500.0f;
+    if (!BoundOtherObjectiveOpen(bot, step))
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest)
+        return false;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            || IsGuideQuestObjectiveDone(bot, step.QuestId, objective))
+            continue;
+        std::vector<uint32> const& entries = GetKillCreditCreatures(uint32(objective.ObjectID));
+        if (std::ranges::any_of(CreaturesOfEntries(bot, entries, BOT_NPC_SEARCH_RANGE),
+            [bot](Creature const* creature) { return creature->IsAlive() && bot->IsValidAttackTarget(creature); }))
+        {
+            HandObjectivesToLayer(bot, state, entries, step.QuestId, 0);
+            return true;
+        }
+
+        // None near: the bot goes to the nearest place one stands or comes back.
+        BotCreatureSpawnPoint const* nearest = nullptr;
+        float best = OBJECTIVE_SPAWN_YD;
+        for (uint32 entry : entries)
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+                if (float const d = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
+                    spawn.Map == bot->GetMapId() && d < best)
+                {
+                    nearest = &spawn;
+                    best = d;
+                }
+        if (nearest && best > BOT_APPROACH_RANGE)
+        {
+            BOT_QUEST_DIAG(bot, state, "the row's own objective is full; walking to the spawn of its step's other objective");
+            WalkToTarget(bot, state, nearest->X, nearest->Y, nearest->Z);
+            return true;
+        }
+    }
+    return false;
+}
+
 void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const now = getMSTime();
@@ -2577,6 +2686,9 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         busy = "casting";
     else if (state.LastObjectiveCreditMs && getMSTimeDiff(state.LastObjectiveCreditMs, now) < BOUND_TALK_CREDIT_QUIET_MS)
         busy = "credited within the quiet window";
+
+    if (!bot->GetVehicle() && FightBoundOpenObjective(bot, state, step))
+        return;
 
     if (busy)
     {

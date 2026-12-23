@@ -5483,6 +5483,27 @@ namespace BotQuestDetail
         }
     }
 
+    /// Appends to \a credits the kill-credit entries of the spells the row \a start and the rows along its link chain cast
+    /// (SMART_ACTION_CAST, SMART_ACTION_SELF_CAST, SMART_ACTION_INVOKER_CAST), without repeats.
+    void AppendSaiLinkCastCredits(SmartAIEventList const& events, SmartScriptHolder const& start, std::vector<uint32>& credits)
+    {
+        SmartScriptHolder const* row = &start;
+        for (uint32 hop = 0; row && hop < 8; ++hop)
+        {
+            if (row->action.type == SMART_ACTION_CAST || row->action.type == SMART_ACTION_SELF_CAST
+                || row->action.type == SMART_ACTION_INVOKER_CAST)
+                if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(row->action.cast.spell, DIFFICULTY_NONE))
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                        if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0
+                            && std::find(credits.begin(), credits.end(), uint32(effect.MiscValue)) == credits.end())
+                            credits.push_back(uint32(effect.MiscValue));
+            uint32 const link = row->link;
+            auto const next = link ? std::find_if(events.begin(), events.end(),
+                [link](SmartScriptHolder const& e) { return e.event_id == link; }) : events.end();
+            row = next == events.end() ? nullptr : &*next;
+        }
+    }
+
     /// The credit entries a spell gives through the creatures it hits: the creatures its effects' implicit-target
     /// conditions name (SpellConditionCreatureEntries) whose SmartAI has a SMART_EVENT_SPELLHIT row for the spell
     /// ending in SMART_ACTION_CALL_KILLEDMONSTER, directly or through its link chain. A goober whose use spell is a

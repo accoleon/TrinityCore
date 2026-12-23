@@ -28,6 +28,7 @@
 #include "BotTravelMgr.h"
 #include "GossipDef.h"
 #include "SmartScriptMgr.h"
+#include <array>
 #include <map>
 
 /// One DiagStep call site inside a BotQuestMgr member, timed as quest_diag_step. The reason and detail arguments are
@@ -37,6 +38,17 @@
 
 namespace BotQuestDetail
 {
+    /// The guide a bot of the prey goal plays until the Hunt Table is unlocked: the way to Silvermoon City and Astalor's quests.
+    inline constexpr char const* PREY_UNLOCK_GUIDE = "Prey\\Unlock the Hunt Table";
+    /// The guides of the Midnight campaign in the order of its story: the Hunt Table lists hunts only after the campaign.
+    inline constexpr std::array<char const*, 5> MIDNIGHT_CAMPAIGN_GUIDES =
+    { {
+        "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)",
+        "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Zul'Aman (Story Only)",
+        "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)",
+        "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)",
+        "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Voidstorm (Story Only)"
+    } };
     /// Bot.Questing.Debug: the step diagnostics (DiagStep, DiagEnterStep) write their lines.
     inline bool QuestDebugOn() { return sBotConfig->Questing.Debug; }
     bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z);
@@ -226,6 +238,7 @@ namespace BotQuestDetail
     /// Appends to \a credits the SMART_ACTION_CALL_KILLEDMONSTER entries of the SmartAI row \a start and of the rows
     /// along its link chain.
     void AppendSaiLinkCredits(SmartAIEventList const& events, SmartScriptHolder const& start, std::vector<uint32>& credits);
+    void AppendSaiLinkCastCredits(SmartAIEventList const& events, SmartScriptHolder const& start, std::vector<uint32>& credits);
     std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId);
     bool GameObjectIsScripted(GameObject* go);
     bool IsOppositeFactionPortal(Player* bot, GameObject* go);
@@ -296,6 +309,7 @@ namespace BotQuestDetail
     /// kill-credit effect, or by the clicked creature's own SmartAI on the click or on the spell's hit.
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
     /// True when a spell click gives \a creditEntry's credit and no other creature's death does.
+    bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step);
     bool SpellClickIsTheCredit(uint32 creditEntry);
 
     /// True when a spell click of creature \a clickNpc gives \a creditEntry's credit (GetSpellClickCreditIndex), whether

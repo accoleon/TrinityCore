@@ -3215,11 +3215,17 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     float floor = floors.empty() ? INVALID_HEIGHT : NearestFloor(floors, best->Z);
     // The nearest floor over a creature's own feet is the top of a model it stands under or inside (a portal's arch, a rock):
     // the floor it stands on has no headroom, or none is there. It is met at its feet.
-    bool const underFeet = atSpawn && floor > best->Z + SPAWN_FEET_YD;
-    if (underFeet)
+    // A floor the probe passed over between two others (a tent's boards over the hill) is read under the feet too.
+    bool underFeet = atSpawn && floor > best->Z + SPAWN_FEET_YD;
+    if (underFeet || (atSpawn && floor < best->Z - SPAWN_FEET_YD))
     {
         float const under = bot->GetMap()->GetHeight(bot->GetPhaseShift(), sx, sy, best->Z + SPAWN_FEET_YD, true, 2.0f * SPAWN_FEET_YD);
-        floor = std::fabs(under - best->Z) <= SPAWN_FEET_YD ? under : best->Z;
+        bool const stands = std::fabs(under - best->Z) <= SPAWN_FEET_YD;
+        if (stands)
+            floor = under;
+        else if (underFeet)
+            floor = best->Z;
+        underFeet = underFeet || stands;
     }
     if (!underFeet && (all.size() < 2 || std::fabs(floor - best->Z) > SPAWN_FLOOR_YD))
         return false;

@@ -251,6 +251,10 @@ public:
     /// The kill credit of a Prey target that the guide's current step asks for, 0 = none: BotPreyMgr plays the hunt for it. Once a
     /// step asked, the answer stays until the quest has its credit and no hunt is under way.
     uint32 PreyCreditWanted(Player* bot);
+    /// The guide a bot of the prey goal plays with the quest controller before the Hunt Table offers it a hunt: the unlock
+    /// quests, then the first unfinished guide of the Midnight campaign. nullptr when nothing is left to play.
+    static BotGuideRoute const* PreyUnlockRoute(Player const* bot);
+    static bool PreyUnlockWanted(Player const* bot) { return PreyUnlockRoute(bot) != nullptr; }
     /// No hunt can be taken for that credit now: the guide goes on without it and asks again later.
     void PostponePreyCredit(Player* bot);
     /// The way to \a dest for such a goal, on this map or another: a routed trip, then the last yards walked. Call it every
@@ -1681,6 +1685,8 @@ private:
     HuntRotation RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
         uint32 first, uint32 end);
     static void ClearHuntPoints(State& state);
+    /// The step's bound group left an empty hunt point for another one on the bot's side of the map.
+    static bool HuntsAwayFromPoint(Player const* bot, State const& state);
     /// A bound row with no living target: try the group's other rows once, then hold at the
     /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
     /// respawn, logged once per wait. False only when the caller is to do its own hold walk.
@@ -1700,6 +1706,13 @@ private:
         bool walkToPoint);
     /// A bound row applies to this bot (no `|only`, or its `|only` is not false).
     bool BoundRowApplies(Player* bot, BotGuideStep const& step) const;
+    /// The bound row's own objective is full, its group's complete condition is not met and the quest is still open.
+    static bool BoundOtherObjectiveOpen(Player* bot, BotGuideStep const& step);
+    /// A bound row whose own objective is full while its group's complete condition still waits on another open kill
+    /// objective of the quest: with a creature near that credits it and can be attacked, the target layer gets it to
+    /// fight and the row holds; with none near the bot walks to the nearest spawn of one. False when no such objective or
+    /// creature is there.
+    bool FightBoundOpenObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A bound `talk`/`target` row.
     void DoBoundTalk(Player* bot, State& state, BotGuideStep const& step);
     void MoveTo(Player* bot, State& state, float x, float y, float z);

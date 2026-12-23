@@ -2439,7 +2439,7 @@ namespace BotQuestDetail
 
     /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives that credit: the spell
     /// carries a SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming the entry, or the clicked creature's own SmartAI
-    /// credits an entry other than the creature's on the click (SMART_EVENT_ON_SPELLCLICK) or on being hit
+    /// credits an entry other than the creature's (or casts a spell with such an effect) on the click (SMART_EVENT_ON_SPELLCLICK) or on being hit
     /// (SMART_EVENT_SPELLHIT) by the click spell or a spell its TRIGGER_SPELL/TRIGGER_MISSILE/FORCE_CAST/FORCE_CAST_2
     /// effects cast, two levels deep, from that row or along its link chain. Built once from the creature templates with
     /// UNIT_NPC_FLAG_SPELLCLICK and the npc_spellclick_spells rows.
@@ -2489,7 +2489,10 @@ namespace BotQuestDetail
                     for (SmartScriptHolder const& holder : events)
                         if (holder.event.type == SMART_EVENT_ON_SPELLCLICK || (holder.event.type == SMART_EVENT_SPELLHIT
                                 && std::find(spells.begin(), spells.end(), holder.event.spellHit.spell) != spells.end()))
+                        {
                             AppendSaiLinkCredits(events, holder, credits);
+                            AppendSaiLinkCastCredits(events, holder, credits);
+                        }
                     for (uint32 credit : credits)
                         if (credit != entry)
                             add(credit, entry, info.spellId);
@@ -2498,6 +2501,25 @@ namespace BotQuestDetail
             return built;
         }();
         return index;
+    }
+
+    /// A sticky kill row is shown beside the steps after it and not waited on: this is how far ahead (in guide steps) a
+    /// row of the same objective is looked for to hold the bot instead.
+    constexpr uint32 BOT_STICKY_HOLD_STEPS = 10;
+
+    /// A later row of the route, within BOT_STICKY_HOLD_STEPS guide steps and not sticky itself, names the row's quest
+    /// objective.
+    bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step)
+    {
+        for (uint32 i = index + 1; i < route.Steps.size(); ++i)
+        {
+            BotGuideStep const& later = route.Steps[i];
+            if (later.Order > step.Order + BOT_STICKY_HOLD_STEPS)
+                break;
+            if (!later.Sticky && later.QuestId == step.QuestId && later.ObjectiveIndex == step.ObjectiveIndex)
+                return true;
+        }
+        return false;
     }
 
     bool SpellClickIsTheCredit(uint32 creditEntry)
@@ -5838,6 +5860,11 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         return;
 
     if (QuestNpcBesideBot(bot, step))
+        return;
+
+    // A bound group that hunts at another point than the row's own, or whose own objective is full while the step's other
+    // one is open, plans no trip back to the row's point.
+    if (HuntsAwayFromPoint(bot, state) || BoundOtherObjectiveOpen(bot, step))
         return;
 
     // An objective row whose own objective nothing in the world data credits plans no trip: its action credits it at

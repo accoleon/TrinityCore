@@ -1718,30 +1718,12 @@ namespace
         return false;
     }
 
-    /// A sticky kill row is shown beside the steps after it and not waited on: this is how far ahead (in guide steps) a
-    /// row of the same objective is looked for to hold the bot instead.
-    constexpr uint32 BOT_STICKY_HOLD_STEPS = 5;
-
-    /// A later row of the route, within BOT_STICKY_HOLD_STEPS guide steps and not sticky itself, names the row's quest
-    /// objective.
-    bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step)
-    {
-        for (uint32 i = index + 1; i < route.Steps.size(); ++i)
-        {
-            BotGuideStep const& later = route.Steps[i];
-            if (later.Order > step.Order + BOT_STICKY_HOLD_STEPS)
-                break;
-            if (!later.Sticky && later.QuestId == step.QuestId && later.ObjectiveIndex == step.ObjectiveIndex)
-                return true;
-        }
-        return false;
-    }
-
     /// The row's own open objective counts a creature that stands nowhere in the world, and the row names a gossip option of
     /// a spawned NPC with a script of its own: that script gives the credit when the option is picked.
     bool StepGossipOptionGivesCredit(Player* bot, BotGuideStep const& step)
     {
-        if (step.Action != BotGuideAction::Talk || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || !StepNamesGossipOption(step)
+        if ((step.Action != BotGuideAction::Talk && step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Mob)
+            || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || !StepNamesGossipOption(step)
             || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || !CreatureEntryIsSpawned(step.NpcId))
             return false;
         CreatureTemplate const* npc = sObjectMgr->GetCreatureTemplate(step.NpcId);
@@ -5149,6 +5131,10 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         return false;
     }
 
+    // The click row of an object behind a key spell casts that spell at it (DoClick): a plain use credits nothing.
+    if (step.Action == BotGuideAction::Click && GetLockKeySpell(go))
+        return false;
+
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
 
     // The faithful path: the same `GameObject::Use` a client's click drives
@@ -7804,6 +7790,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // other). Held, the bot waits at the dead creature's spawn for its respawn (7200 s) instead.
         if (StepOwnObjectiveFull(bot, step, questId))
         {
+            if (FightBoundOpenObjective(bot, state, step))
+                return;
             StopCombat(bot, state);
             BOT_QUEST_DIAG(bot, state, "objective " + std::to_string(step.ObjectiveIndex) + " of quest "
                 + std::to_string(questId) + " is full; the row is done");
@@ -8425,6 +8413,25 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // A friendly creature whose gossip option gives the row's own objective is asked for it.
         if (questId && CreditGossipObjective(bot, state, step))
             return;
+        // The creature credits the quest by its spell click or its scripted gossip option: the row acts on it as a talk row
+        // naming it does. With the click used up (a despawned or already clicked creature) the row waits for the next one.
+        if (questId)
+        {
+            BotGuideStep onTarget = step;
+            onTarget.NpcId = target->GetEntry();
+            if (CreditNpcGossipObjective(bot, state, onTarget, false))
+                return;
+            if (Quest const* const clickQuest = sObjectMgr->GetQuestTemplate(questId);
+                clickQuest && step.Bound && std::ranges::any_of(clickQuest->GetObjectives(), [&](QuestObjective const& objective)
+                {
+                    return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                        && !IsGuideQuestObjectiveDone(bot, questId, objective) && SpellClickCreditsEntry(target->GetEntry(), uint32(objective.ObjectID));
+                }))
+            {
+                HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ true);
+                return;
+            }
+        }
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
