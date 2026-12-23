@@ -2858,7 +2858,7 @@ struct SteerPlan : SteerRun
                 // on an overhang above the bot's floor), then the top-down ground. Each candidate within
                 // 0.5 yd of a z already tried is skipped.
                 Map* const map = bot->GetMap();
-                float tried[4] = { z, 0.0f, 0.0f, 0.0f };
+                float tried[5] = { z, 0.0f, 0.0f, 0.0f, 0.0f };
                 uint32 nTried = 1;
                 auto probe = [&](char const* label, float gz)
                 {
@@ -2890,6 +2890,12 @@ struct SteerPlan : SteerRun
                         tries += NoPathNote(ground) + (here ? "[here]" : "");
                     }
                 };
+                // A dry bot's way to a target under water leads over the water's surface, where the navmesh has its polygon:
+                // the bot swims to the point above the target and dives from there (Walkable's swim shortcut).
+                LiquidData water;
+                if ((map->GetLiquidStatus(bot->GetPhaseShift(), x, y, z, map_liquidHeaderTypeFlags::Water | map_liquidHeaderTypeFlags::Ocean, &water,
+                    bot->GetCollisionHeight()) & LIQUID_MAP_UNDER_WATER) && !bot->IsInWater())
+                    probe("surface", water.level);
                 probe("floor", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 5.0f, true, 100.0f));
                 // Floors stacked closer than 5 yd (a house's ground floor under its upper floor): the floor at
                 // the bot's own level, within a step-up and a half of it.
