@@ -1,0 +1,170 @@
+# item 1929, second wave (gossip-credit-compiled.stage): slice i1929, binary 382a7d6b880, routes guide-routes-i1929b
+# "step" in the events is the route step index; step_order in bot_guide_step: index 8 = order 4, 18 = 13, 19 = 14,
+# 20 = 15, 21 = 16, 22 = 17, 23/24 = 18, 25/26 = 19, 27 = 20
+
+## routes in the slice DB (step_order 1-20)
+step_order	action	quest_id	objective_index	npc_id	gossip_option_id	sticky
+1	talk	65436	2	189569	NULL	1
+1	turnin	65436	NULL	NULL	NULL	1
+1	accept	66577	NULL	NULL	NULL	1
+2	use	65436	1	NULL	NULL	1
+3	turnin	65436	NULL	NULL	NULL	0
+3	accept	66577	NULL	NULL	NULL	0
+3	talk	65436	2	189569	NULL	0
+4	talk	66577	1	189569	55659	0
+5	turnin	66577	NULL	NULL	NULL	0
+6	turnin	66577	NULL	NULL	NULL	0
+6	accept	65101	NULL	NULL	NULL	0
+7	talk	65101	1	189569	55882	0
+8	kill	65101	2	194027	NULL	0
+9	kill	65101	3	192288	NULL	0
+10	turnin	65101	NULL	NULL	NULL	0
+11	accept	72240	NULL	NULL	NULL	0
+11	accept	66589	NULL	NULL	NULL	0
+13	cast	NULL	NULL	NULL	NULL	1
+14	talk	66589	2	189763	55649	0
+15	talk	72240	1	198401	107417	0
+16	talk	66589	1	189767	55651	0
+17	talk	66589	3	189765	55650	0
+18	turnin	66589	NULL	NULL	NULL	0
+18	turnin	72240	NULL	NULL	NULL	0
+19	accept	66596	NULL	NULL	55739	0
+19	talk	66596	1	193450	55739	0
+20	turnin	66596	NULL	NULL	NULL	0
+
+## gossip, objective, turned_in events (name|event id|time|type|step|quest|entry|option|objective)
+name|id|tm|ev|step|quest|entry|opt|obj
+Haldric|25543|22:58:37|interact.gossip|8|66577|189569|55659|
+Haldric|25596|22:58:37|quest.objective|8|66577|||427235
+Haldric|25602|22:58:37|quest.turned_in|9|66577|189569||
+Haldric|25744|22:58:38|interact.cast|18|66589|459750||
+Haldric|27988|22:59:29|interact.gossip|19|66589|189763|55649|
+Haldric|28039|22:59:29|quest.objective|19|66589|||429653
+Haldric|28220|22:59:32|interact.gossip|20|72240|198401|107417|
+Haldric|28268|22:59:32|quest.objective|20|72240|||431790
+Haldric|28626|22:59:38|interact.gossip|21|66589|189767|55651|
+Haldric|28657|22:59:38|quest.objective|21|66589|||429652
+Haldric|29213|22:59:48|interact.gossip|22|66589|189765|55650|
+Haldric|29240|22:59:49|quest.objective|22|66589|||429654
+Haldric|29623|22:59:56|quest.turned_in|23|66589|189077||
+Haldric|29646|22:59:56|quest.turned_in|24|72240|189077||
+Haldric|29843|22:59:59|interact.gossip|26|66596|193450|55739|
+Haldric|30365|23:00:09|quest.objective|26|66596|||429749
+Haldric|30371|23:00:09|quest.turned_in|27|66596|189569||
+Ibbin|25583|22:58:37|interact.gossip|8|66577|189569|55659|
+Ibbin|25629|22:58:37|quest.objective|8|66577|||427235
+Ibbin|25635|22:58:37|quest.turned_in|9|66577|189569||
+Ibbin|25768|22:58:38|interact.cast|18|66589|459750||
+Ibbin|27995|22:59:29|interact.gossip|19|66589|189763|55649|
+Ibbin|28053|22:59:29|quest.objective|19|66589|||429653
+Ibbin|28227|22:59:32|interact.gossip|20|72240|198401|107417|
+Ibbin|28281|22:59:32|quest.objective|20|72240|||431790
+Ibbin|28629|22:59:38|interact.gossip|21|66589|189767|55651|
+Ibbin|28669|22:59:38|quest.objective|21|66589|||429652
+Ibbin|29215|22:59:49|interact.gossip|22|66589|189765|55650|
+Ibbin|29254|22:59:49|quest.objective|22|66589|||429654
+Ibbin|29630|22:59:56|quest.turned_in|23|66589|189077||
+Ibbin|29659|22:59:56|quest.turned_in|24|72240|189077||
+Ibbin|29848|22:59:59|interact.gossip|26|66596|193450|55739|
+Ibbin|30356|23:00:09|quest.objective|26|66596|||429749
+Ibbin|30363|23:00:09|quest.turned_in|27|66596|189569||
+Jorren|25520|22:58:37|interact.gossip|8|66577|189569|55659|
+Jorren|25587|22:58:37|quest.objective|8|66577|||427235
+Jorren|25593|22:58:37|quest.turned_in|9|66577|189569||
+Jorren|25738|22:58:38|interact.cast|18|66589|459750||
+Jorren|27854|22:59:26|interact.gossip|19|66589|189763|55649|
+Jorren|27873|22:59:26|quest.objective|19|66589|||429653
+Jorren|28074|22:59:29|interact.gossip|20|72240|198401|107417|
+Jorren|28077|22:59:30|quest.objective|20|72240|||431790
+Jorren|28503|22:59:35|interact.gossip|21|66589|189767|55651|
+Jorren|28510|22:59:36|quest.objective|21|66589|||429652
+Jorren|28986|22:59:46|interact.gossip|22|66589|189765|55650|
+Jorren|29028|22:59:46|quest.objective|22|66589|||429654
+Jorren|29486|22:59:53|quest.turned_in|23|66589|189077||
+Jorren|29498|22:59:53|quest.turned_in|24|72240|189077||
+Jorren|29691|22:59:56|interact.gossip|26|66596|193450|55739|
+Jorren|30170|23:00:06|quest.objective|26|66596|||429749
+Jorren|30176|23:00:06|quest.turned_in|27|66596|189569||
+Kaldrin|25572|22:58:37|interact.gossip|8|66577|189569|55659|
+Kaldrin|25612|22:58:37|quest.objective|8|66577|||427235
+Kaldrin|25618|22:58:37|quest.turned_in|9|66577|189569||
+Kaldrin|25752|22:58:38|interact.cast|18|66589|459750||
+Kaldrin|27980|22:59:28|interact.gossip|19|66589|189763|55649|
+Kaldrin|28006|22:59:29|quest.objective|19|66589|||429653
+Kaldrin|28212|22:59:32|interact.gossip|20|72240|198401|107417|
+Kaldrin|28240|22:59:32|quest.objective|20|72240|||431790
+Kaldrin|28618|22:59:38|interact.gossip|21|66589|189767|55651|
+Kaldrin|28633|22:59:38|quest.objective|21|66589|||429652
+Kaldrin|29210|22:59:48|interact.gossip|22|66589|189765|55650|
+Kaldrin|29217|22:59:49|quest.objective|22|66589|||429654
+Kaldrin|29613|22:59:56|quest.turned_in|23|66589|189077||
+Kaldrin|29639|22:59:56|quest.turned_in|24|72240|189077||
+Kaldrin|29831|22:59:59|interact.gossip|26|66596|193450|55739|
+Kaldrin|30336|23:00:09|quest.objective|26|66596|||429749
+Kaldrin|30342|23:00:09|quest.turned_in|27|66596|189569||
+Lanric|25565|22:58:37|interact.gossip|8|66577|189569|55659|
+Lanric|25604|22:58:37|quest.objective|8|66577|||427235
+Lanric|25610|22:58:37|quest.turned_in|9|66577|189569||
+Lanric|25748|22:58:38|interact.cast|18|66589|459750||
+Lanric|27984|22:59:29|interact.gossip|19|66589|189763|55649|
+Lanric|28027|22:59:29|quest.objective|19|66589|||429653
+Lanric|28215|22:59:32|interact.gossip|20|72240|198401|107417|
+Lanric|28253|22:59:32|quest.objective|20|72240|||431790
+Lanric|28623|22:59:38|interact.gossip|21|66589|189767|55651|
+Lanric|28645|22:59:38|quest.objective|21|66589|||429652
+Lanric|29212|22:59:48|interact.gossip|22|66589|189765|55650|
+Lanric|29228|22:59:49|quest.objective|22|66589|||429654
+Lanric|29619|22:59:56|quest.turned_in|23|66589|189077||
+Lanric|29642|22:59:56|quest.turned_in|24|72240|189077||
+Lanric|29842|22:59:59|interact.gossip|26|66596|193450|55739|
+Lanric|30374|23:00:09|quest.objective|26|66596|||429749
+Lanric|30380|23:00:09|quest.turned_in|27|66596|189569||
+Morbek|25579|22:58:37|interact.gossip|8|66577|189569|55659|
+Morbek|25621|22:58:37|quest.objective|8|66577|||427235
+Morbek|25627|22:58:37|quest.turned_in|9|66577|189569||
+Morbek|25764|22:58:38|interact.cast|18|66589|459750||
+Morbek|27937|22:59:27|interact.gossip|19|66589|189763|55649|
+Morbek|27940|22:59:28|quest.objective|19|66589|||429653
+Morbek|28124|22:59:31|interact.gossip|20|72240|198401|107417|
+Morbek|28139|22:59:31|quest.objective|20|72240|||431790
+Morbek|28567|22:59:37|interact.gossip|21|66589|189767|55651|
+Morbek|28579|22:59:37|quest.objective|21|66589|||429652
+Morbek|29130|22:59:47|interact.gossip|22|66589|189765|55650|
+Morbek|29143|22:59:47|quest.objective|22|66589|||429654
+Morbek|29562|22:59:54|quest.turned_in|23|66589|189077||
+Morbek|29573|22:59:55|quest.turned_in|24|72240|189077||
+Morbek|29778|22:59:58|interact.gossip|26|66596|193450|55739|
+Morbek|30264|23:00:08|quest.objective|26|66596|||429749
+Morbek|30274|23:00:08|quest.turned_in|27|66596|189569||
+
+## seconds per route step index (step.open to step.done)
+step|Haldric|Ibbin|Jorren|Kaldrin|Lanric|Morbek|events
+8|0.3|0.3|0.2|0.3|0.2|0.3|12
+9|0.0|0.0|0.0|0.0|0.0|0.0|12
+11|0.0|0.0|0.0|0.0|0.0|0.0|12
+16|0.0|0.0|0.0|0.0|0.0|0.0|12
+17|0.0|0.0|0.0|0.0|0.0|0.0|12
+18|0.0|0.0|0.0|0.0|0.0|0.0|12
+19|50.6|50.6|47.8|50.5|50.6|49.3|12
+20|3.6|3.5|3.6|3.6|3.5|3.6|12
+21|6.1|6.1|6.1|6.1|6.1|6.0|12
+22|10.3|10.4|10.4|10.3|10.4|10.4|12
+23|6.8|6.8|6.9|6.8|6.8|6.9|12
+24|0.0|0.0|0.0|0.0|0.0|0.0|12
+25|0.3|0.3|0.3|0.3|0.3|0.3|12
+26|12.4|12.3|12.3|12.3|12.4|12.4|12
+27|0.0|0.0|0.0|0.0|0.0|0.0|12
+29|0.3|0.3|0.3|0.0|0.3|0.3|12
+
+## problem, mechanic_skip, given_up events and payloads naming no_credit
+n
+0
+
+## latest step per bot
+name|id|step|type|tm
+Haldric|30452|30|open|23:00:10
+Ibbin|30445|30|open|23:00:10
+Jorren|30220|30|open|23:00:07
+Kaldrin|30422|30|open|23:00:09
+Lanric|30459|30|open|23:00:10
+Morbek|30318|30|open|23:00:08

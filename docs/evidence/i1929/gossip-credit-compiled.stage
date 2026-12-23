@@ -1,0 +1,26 @@
+# item 1929, second wave: 6 solo level 20 Alliance bots beside Wrathion 189569, quest 66577 held, on the recompiled
+# RestedXP routes; route "step N" is the guide step_order: 4 = RestedXP talk 66577
+defaults
+  level 20
+  quests rewarded 65436
+  quest 66577 held
+  at 0 -8309.6 335.6 155.4
+  goal questing
+
+bot Haldric human male priest
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Ibbin dwarf male mage
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Jorren human male warrior
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Kaldrin dwarf male priest
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Lanric human male mage
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
+
+bot Morbek dwarf male warrior
+  route "RestedXP Midnight\ba) DF Alliance Intro Midnight (A) 2" step 4
