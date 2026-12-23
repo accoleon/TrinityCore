@@ -28,6 +28,7 @@
 #include "GameTime.h"
 #include "Log.h"
 #include "Map.h"
+#include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Group.h"
 #include "Player.h"
@@ -43,6 +44,7 @@
 #include <map>
 #include <mutex>
 #include <numeric>
+#include <set>
 #include <unordered_map>
 
 enum DemonHunterSpells
@@ -412,6 +414,726 @@ struct spell_dh_devourer_reap_gather
     }
 };
 
+// Spells the Havoc talents and the Aldrachi Reaver hero talents pass a cast, a hit or a consumed soul between.
+namespace HavocDemonHunter
+{
+    constexpr uint32 AldrachiTactics        = 442683;
+    constexpr uint32 ArtOfTheGlaive         = 442290;
+    constexpr uint32 ArtOfTheGlaiveSouls    = 444661;
+    constexpr uint32 ArtOfTheGlaiveSlashes  = 444810;
+    constexpr uint32 Bladecraft             = 1272153;
+    constexpr uint32 BladeDanceFirstBlood   = 391374;
+    constexpr uint32 BladeDanceFirstBlood2  = 391378;
+    constexpr uint32 BrokenSpirit           = 1272143;
+    constexpr uint32 ChaoticDisposition     = 428492;
+    constexpr uint32 DeathSweepFirstBlood   = 393055;
+    constexpr uint32 DeathSweepFirstBlood2  = 393054;
+    constexpr uint32 EmpoweredEyeBeam       = 1271144;
+    constexpr uint32 EmpoweredEyeBeamDamage = 1287949;
+    constexpr uint32 EssenceBreakStrike     = 1245759;
+    constexpr uint32 EternalHuntEyeBeam     = 1270898;
+    constexpr uint32 EternalHuntBladeDance  = 1270901;
+    constexpr uint32 EternalHuntBuff        = 1271092;
+    constexpr uint32 Exergy                 = 206476;
+    constexpr uint32 ExergyBuff             = 208628;
+    constexpr uint32 FinalBreath            = 1266500;
+    constexpr uint32 FuriousThrowsDamage    = 393035;
+    constexpr uint32 FuryOfTheAldrachi      = 442718;
+    constexpr uint32 GlaiveFlurry           = 442435;
+    constexpr uint32 InitiativeBuff         = 391215;
+    constexpr uint32 InitiativeTalent       = 388108;
+    constexpr uint32 ReaversGlaiveReady     = 444686;
+    constexpr uint32 ReaversMark            = 442624;
+    constexpr uint32 ReaversMarkTalent      = 442679;
+    constexpr uint32 RendingStrike          = 442442;
+    constexpr uint32 ScreamingBrutality     = 1220506;
+    constexpr uint32 SoulscarDamage         = 390181;
+    constexpr uint32 ThrillOfTheFight       = 442686;
+    constexpr uint32 ThrillOfTheFightDamage = 442695;
+    constexpr uint32 ThrillOfTheFightHaste  = 442688;
+    constexpr uint32 ThrowGlaiveDamage      = 337819;
+    constexpr uint32 WarbladesHunger        = 442502;
+    constexpr uint32 WarbladesHungerBuff    = 442503;
+    constexpr uint32 WarbladesHungerDamage  = 442507;
+    constexpr uint32 WoundedQuarryDamage    = 442808;
+
+    // Custom argument of a cast that deals a percent of its damage: a Screaming Brutality throw, a Final Breath tick
+    struct DamagePct
+    {
+        float Pct = 100.0f;
+    };
+
+    bool IsHavoc(Unit const* unit)
+    {
+        Player const* player = unit ? unit->ToPlayer() : nullptr;
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterHavoc;
+    }
+
+    CastSpellExtraArgs Triggered(SpellEffectValue const* basePoints = nullptr)
+    {
+        CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        if (basePoints)
+            args.AddSpellMod(SPELLVALUE_BASE_POINT0, *basePoints);
+        return args;
+    }
+
+    SpellEffectValue TalentAmount(Unit const* caster, uint32 talent, SpellEffIndex effIndex)
+    {
+        AuraEffect const* effect = caster->GetAuraEffect(talent, effIndex);
+        return effect ? effect->GetAmount() : 0.0;
+    }
+
+    // Broken Spirit: effect 3 percent for a Blade Dance or a Chaos Strike to shatter a soul fragment
+    void RollBrokenSpirit(Unit* caster, Unit* target)
+    {
+        if (roll_chance(float(TalentAmount(caster, BrokenSpirit, EFFECT_3))))
+            spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, 1, "Broken Spirit");
+    }
+}
+
+// 442290 - Art of the Glaive
+// Effect 0 consumed souls ready Reaver's Glaive. Of the two abilities Reaver's Glaive enhances, the first deals effect 2
+// percent more damage and the second effect 3 percent more; the script keeps the percent of the running Blade Dance and
+// Chaos Strike for their hits.
+class spell_dh_art_of_the_glaive : public AuraScript
+{
+public:
+    static spell_dh_art_of_the_glaive* Get(Unit const* caster)
+    {
+        Aura* aura = caster->GetAura(HavocDemonHunter::ArtOfTheGlaive);
+        return aura ? aura->GetScript<spell_dh_art_of_the_glaive>() : nullptr;
+    }
+
+    float BladeDancePct = 0.0f;
+    float ChaosStrikePct = 0.0f;
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::ArtOfTheGlaiveSouls, HavocDemonHunter::ReaversGlaiveReady });
+    }
+
+    void HandleSoul(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/) const
+    {
+        Unit* target = GetTarget();
+        if (!HavocDemonHunter::IsHavoc(target) || target->HasAura(HavocDemonHunter::ReaversGlaiveReady))
+            return;
+        Aura* souls = target->GetAura(HavocDemonHunter::ArtOfTheGlaiveSouls);
+        int32 const needed = aurEff->GetAmountAsInt();
+        if (!souls || int32(souls->GetStackAmount()) < needed)
+            return;
+        souls->ModStackAmount(-needed);
+        target->CastSpell(target, HavocDemonHunter::ReaversGlaiveReady, HavocDemonHunter::Triggered());
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_dh_art_of_the_glaive::HandleSoul, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// What the second ability enhanced by Reaver's Glaive grants
+static void ConsumeSecondEnhancement(Unit* caster, Unit* target)
+{
+    if (caster->HasAura(HavocDemonHunter::ThrillOfTheFight))
+    {
+        caster->CastSpell(caster, HavocDemonHunter::ThrillOfTheFightDamage, HavocDemonHunter::Triggered());
+        caster->CastSpell(caster, HavocDemonHunter::ThrillOfTheFightHaste, HavocDemonHunter::Triggered());
+    }
+    if (int32 const souls = int32(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::AldrachiTactics, EFFECT_0)))
+        spell_dh_shattered_souls_base_lesser::CreateFragments(target ? target : caster, caster, souls, "Aldrachi Tactics");
+}
+
+// 162794 - Chaos Strike
+// 201427 - Annihilation
+// Spends Rending Strike (Reaver's Mark, Art of the Glaive's bonus) and Warblade's Hunger, and rolls Broken Spirit.
+class spell_dh_havoc_chaos_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::ReaversMark, HavocDemonHunter::WarbladesHungerDamage });
+    }
+
+    bool Load() override
+    {
+        return HavocDemonHunter::IsHavoc(GetCaster());
+    }
+
+    void HandleCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target)
+            return;
+
+        bool const enhanced = caster->HasAura(HavocDemonHunter::RendingStrike);
+        bool const second = enhanced && !caster->HasAura(HavocDemonHunter::GlaiveFlurry);
+        if (spell_dh_art_of_the_glaive* art = spell_dh_art_of_the_glaive::Get(caster))
+            art->ChaosStrikePct = enhanced
+                ? float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ArtOfTheGlaive, second ? EFFECT_3 : EFFECT_2)) : 0.0f;
+
+        if (enhanced)
+        {
+            caster->RemoveAurasDueToSpell(HavocDemonHunter::RendingStrike);
+            if (caster->HasAura(HavocDemonHunter::ReaversMarkTalent))
+            {
+                // Bladecraft raises the stack limit to two and marks twice when Blade Dance spent its enhancement first
+                bool const bladecraft = caster->HasAura(HavocDemonHunter::Bladecraft);
+                for (int32 i = 0; i < (second && bladecraft ? 2 : 1); ++i)
+                    caster->CastSpell(target, HavocDemonHunter::ReaversMark, HavocDemonHunter::Triggered());
+                if (Aura* mark = target->GetAura(HavocDemonHunter::ReaversMark, caster->GetGUID()))
+                    if (uint8 const limit = bladecraft ? 2 : 1; mark->GetStackAmount() > limit)
+                        mark->SetStackAmount(limit);
+            }
+            if (second)
+                ConsumeSecondEnhancement(caster, target);
+        }
+
+        if (caster->HasAura(HavocDemonHunter::WarbladesHungerBuff))
+        {
+            caster->CastSpell(target, HavocDemonHunter::WarbladesHungerDamage, HavocDemonHunter::Triggered());
+            caster->RemoveAurasDueToSpell(HavocDemonHunter::WarbladesHungerBuff);
+        }
+
+        HavocDemonHunter::RollBrokenSpirit(caster, target);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_dh_havoc_chaos_strike::HandleCast);
+    }
+};
+
+// 188499 - Blade Dance
+// 210152 - Death Sweep
+// Spends Glaive Flurry (Fury of the Aldrachi, Art of the Glaive's bonus) and Eternal Hunt, throws Screaming Brutality's
+// glaives and rolls Broken Spirit.
+class spell_dh_havoc_blade_dance : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::ArtOfTheGlaiveSlashes, HavocDemonHunter::ThrowGlaiveDamage, SPELL_DH_THROW_GLAIVE });
+    }
+
+    bool Load() override
+    {
+        return HavocDemonHunter::IsHavoc(GetCaster());
+    }
+
+    void HandleCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = ObjectAccessor::GetUnit(*caster, caster->GetTarget());
+        if (!target || !caster->IsValidAttackTarget(target))
+            target = caster->GetVictim();
+
+        SpendGlaiveFlurry(caster, target);
+
+        if (target)
+        {
+            ThrowGlaives(caster, target);
+            HavocDemonHunter::RollBrokenSpirit(caster, target);
+        }
+
+        if (caster->HasAura(HavocDemonHunter::EternalHuntBuff))
+        {
+            caster->m_Events.AddEventAtOffset([caster]()
+            {
+                caster->RemoveAurasDueToSpell(HavocDemonHunter::EternalHuntBuff);
+                caster->GetSpellHistory()->ResetCooldowns([](SpellHistory::CooldownEntry const& cooldown)
+                {
+                    return sSpellMgr->AssertSpellInfo(cooldown.SpellId, DIFFICULTY_NONE)->CategoryId == SPELL_CATEGORY_DH_BLADE_DANCE;
+                }, true);
+            }, 500ms);
+        }
+    }
+
+    static void SpendGlaiveFlurry(Unit* caster, Unit* target)
+    {
+        bool const enhanced = caster->HasAura(HavocDemonHunter::GlaiveFlurry);
+        bool const second = enhanced && !caster->HasAura(HavocDemonHunter::RendingStrike);
+        if (spell_dh_art_of_the_glaive* art = spell_dh_art_of_the_glaive::Get(caster))
+            art->BladeDancePct = enhanced
+                ? float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ArtOfTheGlaive, second ? EFFECT_3 : EFFECT_2)) : 0.0f;
+        if (!enhanced)
+            return;
+
+        caster->RemoveAurasDueToSpell(HavocDemonHunter::GlaiveFlurry);
+        if (int32 const base = int32(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::FuryOfTheAldrachi, EFFECT_1)); base > 0)
+        {
+            int32 slashes = base;
+            if (second)
+            {
+                AddPct(slashes, HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::FuryOfTheAldrachi, EFFECT_0));
+                slashes += int32(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::Bladecraft, EFFECT_0));
+            }
+            // one cast of the trigger spell is a group of `base` slashes over 200 ms
+            for (int32 group = 0; group < slashes / base; ++group)
+                caster->m_Events.AddEventAtOffset([caster]()
+                {
+                    if (caster->IsAlive())
+                        caster->CastSpell(caster, HavocDemonHunter::ArtOfTheGlaiveSlashes, HavocDemonHunter::Triggered());
+                }, Milliseconds(300 * group));
+        }
+        if (second)
+            ConsumeSecondEnhancement(caster, target);
+    }
+
+    void ThrowGlaives(Unit* caster, Unit* target) const
+    {
+        Aura const* brutality = caster->GetAura(HavocDemonHunter::ScreamingBrutality);
+        if (!brutality)
+            return;
+
+        SpellInfo const* throwGlaive = sSpellMgr->AssertSpellInfo(SPELL_DH_THROW_GLAIVE, DIFFICULTY_NONE);
+        if (caster->GetSpellHistory()->HasCharge(throwGlaive->ChargeCategoryId))
+            caster->GetSpellHistory()->ConsumeCharge(throwGlaive->ChargeCategoryId);
+        Throw(caster, target->GetGUID(), float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ScreamingBrutality, EFFECT_2)), 0ms);
+
+        float const chance = float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ScreamingBrutality, EFFECT_1));
+        float const pct = float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ScreamingBrutality, EFFECT_0));
+        // the slashes are the spell's trigger effects, whose misc value is the delay
+        for (SpellEffectInfo const& effect : GetSpellInfo()->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) && roll_chance(chance))
+                Throw(caster, target->GetGUID(), pct, Milliseconds(effect.MiscValue));
+    }
+
+    static void Throw(Unit* caster, ObjectGuid const& targetGuid, float pct, Milliseconds delay)
+    {
+        caster->m_Events.AddEventAtOffset([caster, targetGuid, pct]()
+        {
+            Unit* target = ObjectAccessor::GetUnit(*caster, targetGuid);
+            if (!target || !target->IsAlive() || !caster->IsAlive())
+                return;
+            CastSpellExtraArgs args = HavocDemonHunter::Triggered();
+            args.SetCustomArg(HavocDemonHunter::DamagePct{ .Pct = pct });
+            caster->CastSpell(target, HavocDemonHunter::ThrowGlaiveDamage, args);
+        }, delay);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_dh_havoc_blade_dance::HandleCast);
+    }
+};
+
+// 337819 - Throw Glaive
+// 393035 - Throw Glaive (Furious Throws)
+class spell_dh_havoc_throw_glaive : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::FuriousThrowsDamage });
+    }
+
+    void HandleDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        if (HavocDemonHunter::DamagePct const* thrown = std::any_cast<HavocDemonHunter::DamagePct>(&GetSpell()->m_customArg))
+            pctMod *= thrown->Pct / 100.0f;
+    }
+
+    void ThrowSecond() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || GetSpellInfo()->Id != HavocDemonHunter::ThrowGlaiveDamage || !caster->HasAura(SPELL_DH_FURIOUS_THROWS))
+            return;
+        caster->m_Events.AddEventAtOffset([caster, targetGuid = target->GetGUID(), customArg = GetSpell()->m_customArg]()
+        {
+            Unit* target = ObjectAccessor::GetUnit(*caster, targetGuid);
+            if (!target || !target->IsAlive() || !caster->IsAlive())
+                return;
+            CastSpellExtraArgs args = HavocDemonHunter::Triggered();
+            args.SetCustomArg(customArg);
+            caster->CastSpell(target, HavocDemonHunter::FuriousThrowsDamage, args);
+        }, 400ms);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_havoc_throw_glaive::HandleDamage);
+        AfterCast += SpellCastFn(spell_dh_havoc_throw_glaive::ThrowSecond);
+    }
+};
+
+// 442294 - Reaver's Glaive
+class spell_dh_reavers_glaive : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::GlaiveFlurry, HavocDemonHunter::RendingStrike });
+    }
+
+    bool Load() override
+    {
+        return HavocDemonHunter::IsHavoc(GetCaster());
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(HavocDemonHunter::ReaversGlaiveReady);
+        caster->RemoveAurasDueToSpell(HavocDemonHunter::ThrillOfTheFightDamage);
+        caster->CastSpell(caster, HavocDemonHunter::GlaiveFlurry, HavocDemonHunter::Triggered());
+        caster->CastSpell(caster, HavocDemonHunter::RendingStrike, HavocDemonHunter::Triggered());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_reavers_glaive::HandleAfterCast);
+    }
+};
+
+// 199552, 200685 - Blade Dance, 210153, 210155 - Death Sweep, 391374, 391378, 393054, 393055 - First Blood's hits
+// 199547, 222031 - Chaos Strike, 201428, 227518 - Annihilation
+// Art of the Glaive's and First Blood's bonus, and the Essence Break strike on a debuffed target.
+class spell_dh_havoc_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DH_ESSENCE_BREAK_DEBUFF, HavocDemonHunter::EssenceBreakStrike });
+    }
+
+    bool IsChaosStrike() const
+    {
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_DH_CHAOS_STRIKE_MH:
+            case SPELL_DH_CHAOS_STRIKE_OH:
+            case SPELL_DH_ANNIHILATION_MH:
+            case SPELL_DH_ANNIHILATION_OH:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    bool IsFirstBlood() const
+    {
+        switch (GetSpellInfo()->Id)
+        {
+            case HavocDemonHunter::BladeDanceFirstBlood:
+            case HavocDemonHunter::BladeDanceFirstBlood2:
+            case HavocDemonHunter::DeathSweepFirstBlood:
+            case HavocDemonHunter::DeathSweepFirstBlood2:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        if (spell_dh_art_of_the_glaive const* art = spell_dh_art_of_the_glaive::Get(GetCaster()))
+            AddPct(pctMod, IsChaosStrike() ? art->ChaosStrikePct : art->BladeDancePct);
+        if (IsFirstBlood())
+            AddPct(pctMod, HavocDemonHunter::TalentAmount(GetCaster(), SPELL_DH_FIRST_BLOOD, EFFECT_0));
+    }
+
+    void HandleHit() const;
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_havoc_strike::HandleDamage);
+        AfterHit += SpellHitFn(spell_dh_havoc_strike::HandleHit);
+    }
+};
+
+// 320338 - Essence Break
+class spell_dh_essence_break_debuff : public AuraScript
+{
+public:
+    // one strike per target and proc category recovery time
+    bool TryStrike()
+    {
+        TimePoint const now = GameTime::Now();
+        if (now < _nextStrike)
+            return false;
+        _nextStrike = now + Milliseconds(GetSpellInfo()->ProcCooldown);
+        return true;
+    }
+
+private:
+    void Register() override { }
+
+    TimePoint _nextStrike = TimePoint::min();
+};
+
+void spell_dh_havoc_strike::HandleHit() const
+{
+    Unit* caster = GetCaster();
+    Unit* target = GetHitUnit();
+    if (!target || !target->IsAlive())
+        return;
+    Aura* debuff = target->GetAura(SPELL_DH_ESSENCE_BREAK_DEBUFF, caster->GetGUID());
+    if (!debuff)
+        return;
+    if (spell_dh_essence_break_debuff* script = debuff->GetScript<spell_dh_essence_break_debuff>(); script && script->TryStrike())
+        caster->CastSpell(target, HavocDemonHunter::EssenceBreakStrike, HavocDemonHunter::Triggered());
+}
+
+// 428492 - Chaotic Disposition (attached to the Chaos damage spells)
+// Effect 0 independent rolls of effect 1 / 100 percent, each adding effect 2 percent damage
+class spell_dh_chaotic_disposition : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(HavocDemonHunter::ChaoticDisposition);
+    }
+
+    void HandleDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        Unit const* caster = GetCaster();
+        int32 const rolls = int32(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ChaoticDisposition, EFFECT_0));
+        float const chance = float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ChaoticDisposition, EFFECT_1)) / 100.0f;
+        float bonus = 0.0f;
+        for (int32 i = 0; i < rolls; ++i)
+            if (roll_chance(chance))
+                bonus += float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ChaoticDisposition, EFFECT_2));
+        AddPct(pctMod, bonus);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_chaotic_disposition::HandleDamage);
+    }
+};
+
+// 206476 - Exergy (attached to 370965 - The Hunt and 198793 - Vengeful Retreat)
+class spell_dh_exergy : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::ExergyBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(HavocDemonHunter::Exergy);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), HavocDemonHunter::ExergyBuff, HavocDemonHunter::Triggered());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_exergy::HandleAfterCast);
+    }
+};
+
+// 370965 - The Hunt
+// Readies Reaver's Glaive (Art of the Glaive), empowers the next Eye Beam (Eternal Hunt) and shatters Broken Spirit's souls.
+class spell_dh_havoc_the_hunt : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::ReaversGlaiveReady, HavocDemonHunter::EmpoweredEyeBeam });
+    }
+
+    bool Load() override
+    {
+        return HavocDemonHunter::IsHavoc(GetCaster());
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(HavocDemonHunter::ArtOfTheGlaive))
+            caster->CastSpell(caster, HavocDemonHunter::ReaversGlaiveReady, HavocDemonHunter::Triggered());
+        if (caster->HasAura(HavocDemonHunter::EternalHuntEyeBeam))
+            caster->CastSpell(caster, HavocDemonHunter::EmpoweredEyeBeam, HavocDemonHunter::Triggered());
+        if (Unit* target = GetExplTargetUnit())
+            if (int32 const souls = int32(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::BrokenSpirit, EFFECT_1)))
+                spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, souls, "Broken Spirit");
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_havoc_the_hunt::HandleAfterCast);
+    }
+};
+
+// 388108 - Initiative
+// The first damage dealt to an enemy that has not damaged the demon hunter grants the critical strike buff. Vengeful Retreat
+// and the end of the enemy's combat make an enemy count as new again.
+class spell_dh_initiative : public AuraScript
+{
+public:
+    void Refresh() { _met.clear(); }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::InitiativeBuff });
+    }
+
+    bool CheckProc(ProcEventInfo const& eventInfo) const
+    {
+        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() > 0 && eventInfo.GetActor() != eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        bool const dealt = eventInfo.GetActor() == owner;
+        Unit const* enemy = dealt ? eventInfo.GetActionTarget() : eventInfo.GetActor();
+        if (!enemy)
+            return;
+        std::erase_if(_met, [owner](ObjectGuid const& guid) { return !owner->GetCombatManager().IsInCombatWith(guid); });
+        if (_met.insert(enemy->GetGUID()).second && dealt)
+            owner->CastSpell(owner, HavocDemonHunter::InitiativeBuff, HavocDemonHunter::Triggered());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dh_initiative::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dh_initiative::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    std::set<ObjectGuid> _met;
+};
+
+// 198793 - Vengeful Retreat
+class spell_dh_initiative_vengeful_retreat : public SpellScript
+{
+    void HandleCast() const
+    {
+        if (Aura* aura = GetCaster()->GetAura(HavocDemonHunter::InitiativeTalent))
+            if (spell_dh_initiative* script = aura->GetScript<spell_dh_initiative>())
+                script->Refresh();
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_dh_initiative_vengeful_retreat::HandleCast);
+    }
+};
+
+// 388106 - Soulscar
+class spell_dh_soulscar : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { HavocDemonHunter::SoulscarDamage, EFFECT_0 } });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage())
+            return;
+        SpellInfo const* soulscar = sSpellMgr->AssertSpellInfo(HavocDemonHunter::SoulscarDamage, DIFFICULTY_NONE);
+        int32 const ticks = std::max<int32>(1, soulscar->GetMaxDuration() / soulscar->GetEffect(EFFECT_0).ApplyAuraPeriod);
+        // a rolling periodic: the aura carries over what the running copy has left
+        SpellEffectValue const perTick = CalculatePct(SpellEffectValue(damageInfo->GetDamage()), aurEff->GetAmount()) / ticks;
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), HavocDemonHunter::SoulscarDamage, HavocDemonHunter::Triggered(&perTick));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dh_soulscar::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 442806 - Wounded Quarry
+// Effect 0 percent of the Physical damage dealt to any enemy strikes the enemy with Reaver's Mark, batched per second.
+class spell_dh_wounded_quarry : public AuraScript
+{
+    // The tooltip's "sometimes shatter a Soul Fragment" has no value in the spell data: the rate SimulationCraft uses for Havoc
+    static constexpr float SoulChance = 10.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HavocDemonHunter::WoundedQuarryDamage, HavocDemonHunter::ReaversMark, SPELL_DH_HAVOC_MASTERY });
+    }
+
+    bool CheckProc(ProcEventInfo const& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return HavocDemonHunter::IsHavoc(GetUnitOwner()) && damageInfo && damageInfo->GetDamage() > 0
+            && damageInfo->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        if (eventInfo.GetActionTarget()->HasAura(HavocDemonHunter::ReaversMark, owner->GetGUID()))
+            _marked = eventInfo.GetActionTarget()->GetGUID();
+        else
+        {
+            Unit const* marked = ObjectAccessor::GetUnit(*owner, _marked);
+            if (!marked || !marked->HasAura(HavocDemonHunter::ReaversMark, owner->GetGUID()))
+                return;
+        }
+
+        _damage += CalculatePct(SpellEffectValue(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
+        if (_pending)
+            return;
+        _pending = true;
+        owner->m_Events.AddEventAtOffset([owner, talent = GetId()]()
+        {
+            if (Aura* aura = owner->GetAura(talent))
+                if (spell_dh_wounded_quarry* script = aura->GetScript<spell_dh_wounded_quarry>())
+                    script->Strike(owner);
+        }, 1s);
+    }
+
+    void Strike(Unit* owner)
+    {
+        SpellEffectValue damage = std::exchange(_damage, 0.0);
+        _pending = false;
+        Unit* marked = ObjectAccessor::GetUnit(*owner, _marked);
+        if (!marked || !marked->IsAlive() || damage <= 0.0)
+            return;
+        // the damage spell ignores caster modifiers; the mastery raises it as any Chaos damage
+        AddPct(damage, HavocDemonHunter::TalentAmount(owner, SPELL_DH_HAVOC_MASTERY, EFFECT_0));
+        owner->CastSpell(marked, HavocDemonHunter::WoundedQuarryDamage, HavocDemonHunter::Triggered(&damage));
+        if (roll_chance(SoulChance))
+            spell_dh_shattered_souls_base_lesser::CreateFragments(marked, owner, 1, "Wounded Quarry");
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dh_wounded_quarry::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dh_wounded_quarry::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    ObjectGuid _marked;
+    SpellEffectValue _damage = 0.0;
+    bool _pending = false;
+};
+
+// 232893 - Felblade
+// Warblade's Hunger: Havoc's Felblade consumes up to effect 1 soul fragments within effect 0 yards.
+class spell_dh_warblades_hunger_felblade : public SpellScript
+{
+    bool Load() override
+    {
+        return HavocDemonHunter::IsHavoc(GetCaster()) && GetCaster()->HasAura(HavocDemonHunter::WarbladesHunger);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        float const range = float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::WarbladesHunger, EFFECT_0));
+        size_t const limit = size_t(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::WarbladesHunger, EFFECT_1));
+        std::vector<AreaTrigger*> souls;
+        for (uint32 spellId : { 228537u /*lesser*/, 209693u /*shattered*/, 209788u /*demon*/ })
+            for (AreaTrigger* soul : caster->GetAreaTriggers(spellId))
+                if (souls.size() < limit && soul->IsWithinDist(caster, range))
+                    souls.push_back(soul);
+        for (AreaTrigger* soul : souls)
+            soul->AI()->OnUnitEnter(caster);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_warblades_hunger_felblade::HandleAfterCast);
+    }
+};
+
 // 206416 - First Blood
 class spell_dh_first_blood : public AuraScript
 {
@@ -504,29 +1226,52 @@ class spell_dh_blade_dance : public SpellScript
 // 200685 - Blade Dance
 // 210153 - Death Sweep
 // 210155 - Death Sweep
+// First Blood: the slash strikes the first target with its Chaos spell instead of the Physical area hit.
 class spell_dh_blade_dance_damage : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    static uint32 GetFirstBloodSpell(uint32 slash)
     {
-        return ValidateSpellInfo({ SPELL_DH_FIRST_BLOOD });
+        switch (slash)
+        {
+            case 199552: return HavocDemonHunter::BladeDanceFirstBlood;
+            case 200685: return HavocDemonHunter::BladeDanceFirstBlood2;
+            case 210153: return HavocDemonHunter::DeathSweepFirstBlood;
+            case 210155: return HavocDemonHunter::DeathSweepFirstBlood2;
+            default: return 0;
+        }
     }
 
-    void HandleHitTarget()
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        int32 damage = GetHitDamage();
+        return ValidateSpellInfo({ SPELL_DH_FIRST_BLOOD, GetFirstBloodSpell(spellInfo->Id) });
+    }
 
-        if (AuraEffect* aurEff = GetCaster()->GetAuraEffect(SPELL_DH_FIRST_BLOOD, EFFECT_0))
-            if (spell_dh_first_blood* script = aurEff->GetBase()->GetScript<spell_dh_first_blood>())
-                if (GetHitUnit()->GetGUID() == script->GetFirstTarget())
-                    AddPct(damage, aurEff->GetAmount());
+    void TakeFirstTarget(std::list<WorldObject*>& targets)
+    {
+        Aura* firstBlood = GetCaster()->GetAura(SPELL_DH_FIRST_BLOOD);
+        spell_dh_first_blood const* script = firstBlood ? firstBlood->GetScript<spell_dh_first_blood>() : nullptr;
+        if (!script)
+            return;
+        auto itr = std::ranges::find_if(targets, [&](WorldObject const* target) { return target->GetGUID() == script->GetFirstTarget(); });
+        if (itr == targets.end())
+            return;
+        _firstTarget = (*itr)->GetGUID();
+        targets.erase(itr);
+    }
 
-        SetHitDamage(damage);
+    void StrikeFirstTarget() const
+    {
+        if (Unit* target = ObjectAccessor::GetUnit(*GetCaster(), _firstTarget))
+            GetCaster()->CastSpell(target, GetFirstBloodSpell(GetSpellInfo()->Id), HavocDemonHunter::Triggered());
     }
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_dh_blade_dance_damage::HandleHitTarget);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dh_blade_dance_damage::TakeFirstTarget, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ENEMY);
+        AfterCast += SpellCastFn(spell_dh_blade_dance_damage::StrikeFirstTarget);
     }
+
+    ObjectGuid _firstTarget;
 };
 
 // 1266316 - Burn It Out (attached to 258920 - Immolation Aura and 1241937 - Soul Immolation)
@@ -1664,25 +2409,64 @@ class spell_dh_essence_break : public SpellScript
 };
 
 // 198013 - Eye Beam
+// Eternal Hunt: the empowered beam ticks with its own damage spell, and a full channel readies the Blade Dance refresh.
+// Final Breath: a full channel ends with one more tick at effect 0 percent of a tick's damage.
 class spell_dh_eye_beam : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DH_EYE_BEAM_DAMAGE });
+        return ValidateSpellInfo({ SPELL_DH_EYE_BEAM_DAMAGE, HavocDemonHunter::EmpoweredEyeBeam, HavocDemonHunter::EmpoweredEyeBeamDamage, HavocDemonHunter::EternalHuntBuff });
+    }
+
+    static void CastTick(Unit* caster, AuraEffect const* aurEff, std::any customArg)
+    {
+        caster->CastSpell(nullptr, caster->HasAura(HavocDemonHunter::EmpoweredEyeBeam) ? HavocDemonHunter::EmpoweredEyeBeamDamage : uint32(SPELL_DH_EYE_BEAM_DAMAGE), CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringAura = aurEff,
+            .CustomArg = std::move(customArg)
+        });
     }
 
     void HandleEffectPeriodic(AuraEffect const* aurEff) const
     {
         if (Unit* caster = GetCaster())
-            caster->CastSpell(nullptr, SPELL_DH_EYE_BEAM_DAMAGE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-                .TriggeringAura = aurEff
-            });
+            CastTick(caster, aurEff, {});
+    }
+
+    void HandleEffectRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+        {
+            if (AuraEffect const* finalBreath = caster->GetAuraEffect(HavocDemonHunter::FinalBreath, EFFECT_0))
+                CastTick(caster, aurEff, HavocDemonHunter::DamagePct{ .Pct = float(finalBreath->GetAmount()) });
+            if (caster->HasAura(HavocDemonHunter::EternalHuntBladeDance))
+                caster->CastSpell(caster, HavocDemonHunter::EternalHuntBuff, HavocDemonHunter::Triggered());
+        }
+        caster->RemoveAurasDueToSpell(HavocDemonHunter::EmpoweredEyeBeam);
     }
 
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_eye_beam::HandleEffectPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dh_eye_beam::HandleEffectRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 198030, 1287949 - Eye Beam: the Final Breath tick deals its percent of a tick
+class spell_dh_eye_beam_final_breath : public SpellScript
+{
+    void HandleDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        if (HavocDemonHunter::DamagePct const* tick = std::any_cast<HavocDemonHunter::DamagePct>(&GetSpell()->m_customArg))
+            pctMod *= tick->Pct / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_eye_beam_final_breath::HandleDamage);
     }
 };
 
@@ -4529,6 +5313,22 @@ void AddSC_demon_hunter_spell_scripts()
 {
     RegisterSpellScript(spell_dh_army_unto_oneself);
     RegisterSpellScript(spell_dh_blade_dance);
+    RegisterSpellScript(spell_dh_art_of_the_glaive);
+    RegisterSpellScript(spell_dh_chaotic_disposition);
+    RegisterSpellScript(spell_dh_essence_break_debuff);
+    RegisterSpellScript(spell_dh_exergy);
+    RegisterSpellScript(spell_dh_eye_beam_final_breath);
+    RegisterSpellScript(spell_dh_havoc_blade_dance);
+    RegisterSpellScript(spell_dh_havoc_chaos_strike);
+    RegisterSpellScript(spell_dh_havoc_strike);
+    RegisterSpellScript(spell_dh_havoc_the_hunt);
+    RegisterSpellScript(spell_dh_havoc_throw_glaive);
+    RegisterSpellScript(spell_dh_initiative);
+    RegisterSpellScript(spell_dh_initiative_vengeful_retreat);
+    RegisterSpellScript(spell_dh_reavers_glaive);
+    RegisterSpellScript(spell_dh_soulscar);
+    RegisterSpellScript(spell_dh_warblades_hunger_felblade);
+    RegisterSpellScript(spell_dh_wounded_quarry);
     RegisterSpellScript(spell_dh_blade_dance_damage);
     RegisterSpellScript(spell_dh_burn_it_out);
     RegisterSpellScript(spell_dh_burning_hatred);

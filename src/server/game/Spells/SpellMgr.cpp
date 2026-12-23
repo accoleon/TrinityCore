@@ -5757,9 +5757,27 @@ void SpellMgr::LoadSpellInfoTargetCaps()
     uint32 oldMSTime = getMSTime();
 
     // Eye Beam
-    ApplySpellFix({ 198030 }, [](SpellInfo* spellInfo)
+    ApplySpellFix({ 198030, 1287949 }, [](SpellInfo* spellInfo)
     {
         spellInfo->_LoadSqrtTargetLimit(5, 0, 198013, EFFECT_4, {}, {});
+    });
+
+    // Blade Dance: "Deals reduced damage beyond $199552s1 targets"
+    ApplySpellFix({ 199552, 200685 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 199552, EFFECT_0, {}, {});
+    });
+
+    // Death Sweep: "Deals reduced damage beyond $210153s1 targets"
+    ApplySpellFix({ 210153, 210155 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 210153, EFFECT_0, {}, {});
+    });
+
+    // Fury of the Aldrachi: "Deals reduced damage beyond $444806s2 targets"
+    ApplySpellFix({ 444806 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, {}, EFFECT_1, {}, {});
     });
 
     // Volatile Agony
