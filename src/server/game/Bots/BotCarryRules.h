@@ -25,11 +25,6 @@
 /// Pure rules of the carry lane (`BotCarryOrders`).
 namespace BotCarryRules
 {
-    /// The most damage a second a tank is brought into with a carried pack and its boss, a share of its maximum health: what lands
-    /// before Stagger and absorbs, every creature alive (the rates of `bot_gather_incoming`). Above it the tank lives only with
-    /// more healing than the healer gives a tank low on health in the recorded pulls.
-    constexpr double TANK_LOAD_SHARE = 0.5;
-
     /// The most damage a second a creature beside a boss lands on the other members, a share of what it lands on the tank: one
     /// that hits the whole party (a Terra Rumbler's Rumbling Ward) adds to the boss's own hits on them until it dies.
     constexpr double OTHERS_SHARE = 0.5;
@@ -38,17 +33,9 @@ namespace BotCarryRules
         return othersPerSec <= tankPerSec * OTHERS_SHARE;
     }
 
-    /// The share of a tank's maximum health that lands on it a second with the pack and the boss alive.
-    constexpr double TankLoad(double packPerSec, double bossPerSec, double tankHealth)
-    {
-        return tankHealth > 0.0 ? (packPerSec + bossPerSec) / tankHealth : 0.0;
-    }
-
-    /// Whether the tank holds the pack and the boss together. A pack that adds nothing to the boss's own load always fits.
-    constexpr bool TankHolds(double packPerSec, double bossPerSec, double tankHealth)
-    {
-        return packPerSec <= 0.0 || (tankHealth > 0.0 && TankLoad(packPerSec, bossPerSec, tankHealth) <= TANK_LOAD_SHARE);
-    }
+    /// A boss its script makes attackable within this is as good as ready: its pack is fetched meanwhile.
+    constexpr unsigned SOON_MS = 30000;
+    constexpr bool ComesSoon(unsigned attackableInMs) { return attackableInMs && attackableInMs <= SOON_MS; }
 
     /// How long the puller of a carry gather strikes the pack it drew before it goes for the next one: while \a unstruck creatures of
     /// it have no damage from it, at most this long.
@@ -94,6 +81,19 @@ namespace BotCarryRules
     {
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
+
+    /// Whether a door at \a door that shuts as the boss is pulled would shut between \a from and the \a boss: the straight way between them passes
+    /// within DOOR_YD of it, or \a from stands in it.
+    constexpr float DOOR_YD = 10.0f;
+    constexpr float DOOR_SILL_YD = 5.0f;
+    inline bool DoorShutsBetween(Point const& from, Point const& boss, Point const& door)
+    {
+        float const x = boss.X - from.X, y = boss.Y - from.Y, length = x * x + y * y;
+        float const along = length > 0.0f ? ((door.X - from.X) * x + (door.Y - from.Y) * y) / length : 0.0f;
+        if (along <= 0.0f)
+            return std::hypot(door.X - from.X, door.Y - from.Y) <= DOOR_SILL_YD;
+        return along < 1.0f && std::hypot(from.X + along * x - door.X, from.Y + along * y - door.Y) <= DOOR_YD;
+    }
 
     /// The point \a yd of walk before the end of \a way; its start when it is shorter.
     inline Point PointBefore(std::vector<Point> const& way, float yd)

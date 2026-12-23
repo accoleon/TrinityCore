@@ -29,25 +29,32 @@ TEST_CASE("Carry rules: a creature that hits the whole party is not kept beside 
     CHECK_FALSE(HitsTankOnly(178794.0, 180103.0));
 }
 
-TEST_CASE("Carry rules: the pack and its boss together against the tank's health", "[botcarry]")
+TEST_CASE("Carry rules: a boss its script makes attackable soon has its pack fetched", "[botcarry]")
 {
     using namespace BotCarryRules;
-    // The Hoardmonger and its route pulls at +24, the rates of `bot_gather_incoming`; a tank of 1.70M health.
-    constexpr double Boss = 311647.0, Tender = 49563.0, Gatherer = 87965.0, Matriarch = 165629.0, Yearling = 37504.0, Health = 1700000.0;
-    constexpr double Pull13 = Tender + 2 * Gatherer;
-    constexpr double Pull14 = 2 * Yearling + Matriarch;
-    constexpr double Barrel = Tender + 2 * Gatherer;
-    CHECK(TankHolds(Pull14, Boss, Health));
-    CHECK(TankHolds(Pull13 + Pull14, Boss, Health));
-    CHECK_FALSE(TankHolds(Pull13 + Pull14 + Barrel, Boss, Health));
-    // Ten percent a keystone level: the nine creatures fit at +22, not at +23.
-    CHECK(TankHolds((Pull13 + Pull14 + Barrel) / 1.21, Boss / 1.21, Health));
-    CHECK_FALSE(TankHolds((Pull13 + Pull14 + Barrel) / 1.1, Boss / 1.1, Health));
-    // The pack alone would pass at +24.
-    CHECK(TankHolds(Pull13 + Pull14 + Barrel, 0.0, Health));
-    // No pack: never refused. No health known: refused.
-    CHECK(TankHolds(0.0, 5000000.0, Health));
-    CHECK_FALSE(TankHolds(Pull14, Boss, 0.0));
+    CHECK(ComesSoon(22000));
+    CHECK(ComesSoon(SOON_MS));
+    // An intro without a known end, and a boss no script holds.
+    CHECK_FALSE(ComesSoon(60000));
+    CHECK_FALSE(ComesSoon(0));
+}
+
+TEST_CASE("Carry rules: a door the boss shuts parts who stands before it", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // An arena's entrance, 61 yd before its boss.
+    constexpr Point Boss{ 5015.96f, -4846.0f, -23.4f }, Door{ 4954.7f, -4853.3f, -23.0f };
+    CHECK(DoorShutsBetween({ 4940.0f, -4855.0f, -25.0f }, Boss, Door));
+    CHECK(DoorShutsBetween({ 4880.0f, -4860.0f, -40.0f }, Boss, Door));
+    // On the sill, on either side.
+    CHECK(DoorShutsBetween({ 4954.0f, -4853.0f, -23.0f }, Boss, Door));
+    CHECK(DoorShutsBetween({ 4957.0f, -4853.0f, -23.0f }, Boss, Door));
+    // The pack's stand, inside.
+    CHECK_FALSE(DoorShutsBetween({ 4971.0f, -4851.0f, -23.0f }, Boss, Door));
+    // A door off the way, and one behind the boss.
+    CHECK_FALSE(DoorShutsBetween({ 4990.0f, -4900.0f, -23.0f }, Boss, Door));
+    CHECK_FALSE(DoorShutsBetween({ 5000.0f, -4850.0f, -23.0f }, Boss, { 5060.0f, -4846.0f, -23.0f }));
+    CHECK_FALSE(DoorShutsBetween(Boss, Boss, Door));
 }
 
 TEST_CASE("Carry rules: the puller strikes the pack it drew before it leaves it", "[botcarry]")

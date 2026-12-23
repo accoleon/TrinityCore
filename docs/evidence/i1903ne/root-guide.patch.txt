@@ -1,0 +1,12 @@
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -215,7 +215,8 @@
+ route keystone 23 spawn 11000468,11000452,11000493 | g67, 19 forces: Ruthless Totemcaller x1, Stormbound Mystic x2
+ route keystone 24 spawn 11000483 | g68 alone (references: first hit 1175 s at +24, 1321 s at +25), 25 forces: Grizzled Warbringer x1
+ route keystone 25 spawn 11000645,11000643,11000644,11000642 | g69 (engaged in 19 of 24 runs), 21 forces: Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2
+-route keystone 26 spawn 11000460,12197000,12197001,12197002,12197003 | g70, across the causeway (pulled before g71 in the 19 references from +2 to +20; +21 to +25 fight it after Nanea, the +24 party passing it under Shroud of Concealment), 29 forces: Stormbound Mystic x1, Bonded Beasttamer x2, Loyal Saberfang x2
++route keystone 26 spawn 11000460,12197000,12197001,12197002,12197003 into 246404 keys 21 | g70, across the causeway (pulled before g71 in the 19 references from +2 to +20; +21 to +25 fight it after Nanea, the +24 party passing it under Shroud of Concealment), 29 forces: Stormbound Mystic x1, Bonded Beasttamer x2, Loyal Saberfang x2
++passage keystone 1 before 27 spawn 11000460,12197000,12197001,12197002,12197003 way 4780 -4868 -42 way 4798 -4868.5 -55.9 way 4800 -4864.3 -55.9 way 4811.5 -4855.5 -55.7 jump 4818.8 -4860.9 -55.4 way 4835 -4861.5 -54.3 by conceal 114018 turn 1725 at 4811 -4871 -55.7 | through the causeway pack that is carried into Nalorakk from +21; the way of route blood
+ route keystone 27 spawn 11000470,12197004,12197005,12197006,12197007,11000481,11000482,11000486 | g71 and g72 in one pull (both references), 85 forces: Stormbound Mystic x2, Bonded Beasttamer x1, Loyal Saberfang x1, Ruthless Totemcaller x2, Grizzled Warbringer x2
+ route keystone 28 spawn 12190001 | 35 forces: Loa Speaker Nanea x1
+ pull 1300 of blood spawn 11000483,11000645,11000642,11000643,11000644 | route blood pulls 30 and 31

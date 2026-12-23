@@ -234,6 +234,19 @@ public:
     /// \a partySpikes: whether two creatures whose casts strike every member would meet, which no projection passes.
     static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
         std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr);
+    /// The projection of a \a pack fought on beside \a boss, which comes to it in \a arriveSec, until the pack is dead
+    /// (`BotGatherProjection::BossTakesPack`). A boss without a row never fits. The chances are -1 where nothing was projected.
+    struct BossFit
+    {
+        bool Fits = false;
+        double KillSec = -1.0;      // the pack is dead
+        double Chance = -1.0;       // of a death until then
+        double TankChance = -1.0;   // of the tank's
+        double Added = -1.0;        // over that of the boss alone in the same seconds
+    };
+    /// \a ahead: the pack is not fought yet, and the members are projected at their full health.
+    static BossFit FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+        Creature const* boss, double arriveSec, bool ahead);
     /// Whether \a tank's party lives through the fight it is in or draws now (the open decision's living creatures and what fights
     /// the party) with a creature of \a entry, not on the map yet, that joins it in \a arriveSec, at the
     /// stand while a gather is drawn, from the health the members have.

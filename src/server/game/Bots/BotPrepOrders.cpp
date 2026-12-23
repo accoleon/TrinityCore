@@ -31,6 +31,7 @@
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
 #include "BotWayRules.h"
+#include "GameObject.h"
 
 namespace
 {
@@ -220,28 +221,48 @@ namespace
             && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss) && !BotCarryOrders::HoldsBoss(run, boss)
             && !(script && script->GetBotBossAttackableInMs(boss));
     }
+
+    /// Whether a door that shuts as \a boss is pulled would leave a living member of \a tank's group or a creature of \a fighting outside.
+    bool DoorParts(Player const* tank, Creature const* boss, std::vector<Creature*> const& fighting)
+    {
+        InstanceScript const* const script = boss->GetInstanceScript();
+        Optional<uint32> const id = script ? script->GetEncounterBossIdOfCreatureEntry(boss->GetEntry()) : Optional<uint32>();
+        GuidSet const* const doors = id ? script->GetDoorsShutInProgress(*id) : nullptr;
+        if (!doors || doors->empty())
+            return false;
+        auto const point = [](WorldObject const* object) { return BotCarryRules::Point{ object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() }; };
+        auto const parted = [&](WorldObject const* object)
+        {
+            return std::any_of(doors->begin(), doors->end(), [&](ObjectGuid const& guid)
+            {
+                GameObject const* const door = boss->GetMap()->GetGameObject(guid);
+                return door && BotCarryRules::DoorShutsBetween(point(object), point(boss), point(door));
+            });
+        };
+        if (std::any_of(fighting.begin(), fighting.end(), parted))
+            return true;
+        for (GroupReference const& reference : tank->GetGroup()->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == boss->GetMap() && parted(member))
+                return true;
+        return false;
+    }
 }
 
-bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting)
+bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
+    double& killSec)
 {
     uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
-    double bossRate = 0.0, packRate = 0.0;
-    if (!BotGatherCapacity::TankIncoming(boss->GetEntry(), key, bossRate))
-        return false;
     for (Creature const* const creature : fighting)
-        if (double rate = 0.0, others = 0.0; BotGatherCapacity::TankIncoming(creature->GetEntry(), key, rate, &others))
-        {
-            packRate += rate;
-            if (!BotCarryRules::HitsTankOnly(rate, others))
-                return false;
-        }
-    double const health = double(tank->GetMaxHealth());
-    if (BotCarryRules::TankHolds(packRate, bossRate, health))
+        if (double rate = 0.0, others = 0.0; BotGatherCapacity::TankIncoming(creature->GetEntry(), key, rate, &others) && !BotCarryRules::HitsTankOnly(rate, others))
+            return false;
+    BotGatherCapacity::BossFit const fit = BotGatherCapacity::FitsBoss(controller, tank, run, fighting, boss, tank->GetExactDist2d(boss) / OVERLAP_WALK_YD_S, false);
+    killSec = fit.KillSec;
+    if (fit.Fits)
         return true;
     if (PartyOf(controller, run).OverlapTooHeavy.insert(boss->GetGUID()).second)
         RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "too_heavy").UInt("boss", boss->GetEntry())
-            .UInt("key_level", key).UInt("creatures", uint32(fighting.size())).Real("pack_rate", packRate).Real("boss_rate", bossRate)
-            .Real("load_share", BotCarryRules::TankLoad(packRate, bossRate, health)).Emit();
+            .UInt("key_level", key).UInt("creatures", uint32(fighting.size())).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance)
+            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Emit();
     return false;
 }
 
@@ -308,13 +329,12 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
                 threats.push_back({ waiting[i]->GetPositionX(), waiting[i]->GetPositionY(), AggroRadius(waiting[i], tank) + BotWayRules::MARGIN_YD, 1 });
         return !BotDungeonRoute::ApproachCost(tank->GetPositionX(), tank->GetPositionY(), to->GetPositionX(), to->GetPositionY(), threats);
     };
-    // The party lives through the creatures it fights alone and the tank holds the boss with them (\a bossWhy: what refused it).
+    // The boss can be pulled and the party is projected to live with it beside the creatures it fights (\a bossWhy: what refused it).
     char const* bossWhy = "";
     auto const bossFits = [&](Creature* const candidate)
     {
-        bossWhy = !left.HealersReady ? "boss_healer" : !BossPullable(tank, run, candidate) ? "boss_closed"
-            : !BossHolds(controller, tank, run, candidate, fighting) ? "boss_load"
-            : !BotGatherCapacity::FitsBeside(controller, tank, run, {}, fighting, answer.KillSec) ? "boss_projection" : "";
+        bossWhy = !BotDungeonPrepRules::HealerTakesBoss(left.HealerManaPct) ? "boss_healer" : !BossPullable(tank, run, candidate) ? "boss_closed"
+            : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec) ? "boss_projection" : "";
         return !*bossWhy;
     };
 
@@ -336,10 +356,12 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             std::vector<bool> comes(waiting.size());
             for (std::size_t const i : BotDungeonPrepRules::ComesWith(spots, seed, linkYd))
                 comes[i] = true;
-            if (seed == waiting.size() || !wayClear(candidate, comes) || BotPatrolOrders::WalkMeets(tank, run, candidate->GetPositionX(), candidate->GetPositionY())
-                || BotShelterOrders::WindMeets(tank, candidate) || !bossFits(candidate))
+            char const* const why = seed == waiting.size() ? "boss_closed" : !wayClear(candidate, comes) ? "boss_way"
+                : BotPatrolOrders::WalkMeets(tank, run, candidate->GetPositionX(), candidate->GetPositionY()) ? "boss_patrol"
+                : BotShelterOrders::WindMeets(tank, candidate) ? "boss_wind" : bossFits(candidate) ? "" : bossWhy;
+            if (*why)
             {
-                refuse(Run::PullState::OVERLAP_BOSS, *bossWhy ? bossWhy : "boss_way");
+                refuse(Run::PullState::OVERLAP_BOSS, why);
                 return answer;
             }
             answer.Yd = tank->GetExactDist2d(candidate);

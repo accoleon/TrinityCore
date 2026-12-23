@@ -177,6 +177,11 @@ namespace BotDungeonPrepRules
         return keystone && !holding && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
     }
 
+    /// Whether the healers begin a boss beside the last creatures of a fight: the least \a manaPct a healer needs for a boss's whole fight. Its
+    /// `ready` line is for a healer that can sit down to drink.
+    constexpr float BOSS_HEALER_MANA_PCT = 85.0f;
+    constexpr bool HealerTakesBoss(float manaPct) { return manaPct >= BOSS_HEALER_MANA_PCT; }
+
     /// Whether \a brought creatures may join a fight with \a living ones. A creature strikes as hard with
     /// little health as with all of it, so each counts whole. Members die in larger fights that the projection expects them to live through.
     constexpr std::size_t OVERLAP_MAX_CREATURES = 11;

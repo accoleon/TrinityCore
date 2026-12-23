@@ -112,6 +112,7 @@ namespace BotGatherProjection
         double Stacks = 0.0;                                // the enrage it carries
         double StackBonus = 0.0;                            // of its damage, a stack
         double PartySpike = 0.0;
+        bool Stays = false;                                 // the projected fight ends without it: a boss fought on after the creatures beside it are dead
 
         double Enraged() const { return 1.0 + Stacks * StackBonus; }
     };
@@ -163,6 +164,7 @@ namespace BotGatherProjection
         double OomSec = -1.0;
         double AfterOom = 0.0;
         double MaxChance = MAX_DEATH_CHANCE;    // the chance of a death `Step` lets the party live with
+        double UntilSec = 0.0;      // the fight is looked at until this second only (0: to the kill)
         CastAnswer Answer;          // the party's interrupts and stops
         std::vector<BotEnrageRules::Remover> Removers;  // what takes an enrage off (`Remover::Reach` is not read: every bearer is in reach)
     };
@@ -249,7 +251,7 @@ namespace BotGatherProjection
     /// how many are in the fight, how many of them in the party's reach, the damage over the one creature's, the casts) is asked while a
     /// creature is in the fight, then the party's damage falls on those in reach: FOCUS_SHARE on the one `StruckBefore` names
     /// (one whose spike takes \a lethal health is held until it is dead, as the damage dealers do),
-    /// the rest spread evenly. The fight is not killed while a creature has yet to arrive.
+    /// the rest spread evenly. The fight is not killed while a creature has yet to arrive, and it is once only a `Target::Stays` is left.
     /// A living creature's `Summon`s join \a targets as they come. One that dies gives its `Target::Enrages` to the others in the fight, and the
     /// party's removers take them off as `BotEnrageRules::Assign` says.
     template <class Members>
@@ -297,7 +299,7 @@ namespace BotGatherProjection
                 Target const& target = targets[i];
                 if (target.Health <= 0.0)
                     continue;
-                ++left;
+                left += target.Stays ? 0 : 1;
                 if (target.ArriveSec <= t)
                     ++alive;
                 if (!inReach(target))
@@ -310,7 +312,7 @@ namespace BotGatherProjection
                 struck = held;
             else if (reach)
                 held = lethal > 0.0 && targets[struck].Spike >= lethal ? struck : targets.size();
-            if (!left)
+            if (!left || (fight.UntilSec > 0.0 && t >= fight.UntilSec))
             {
                 r.Killed = true;
                 r.KillSec = t;
@@ -387,6 +389,15 @@ namespace BotGatherProjection
 
     /// The chance of a death over a time whose chances a second add up to \a deaths.
     inline double DeathChance(double deaths) { return 1.0 - std::exp(-deaths); }
+
+    /// Whether a pack is fought on beside a boss: \a with, the chances of a death added up from the boss's arrival or before until the pack is dead,
+    /// \a tank the tank's part of them, and \a without, those of the boss alone over the same seconds. The boss is fought either way, and its rows
+    /// hold all it deals to a party that does not answer its casts: what counts against \a limit is what the pack adds, and the tank's whole part.
+    inline double AddedChance(double with, double without) { return with <= without ? 0.0 : DeathChance(with - without); }
+    inline bool BossTakesPack(double with, double tank, double without, double limit)
+    {
+        return std::isfinite(without) && AddedChance(with, without) <= limit && DeathChance(tank) <= limit;
+    }
 
     /// The chance a second that \a body, one of \a others members beside the tank or the tank, dies while it loses \a loss health a second with
     /// \a deviation over 5 s and \a healing answers it (its own and the others').

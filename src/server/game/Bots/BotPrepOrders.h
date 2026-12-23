@@ -443,9 +443,9 @@ private:
     /// OVERLAP_LOOKAHEAD pending ones whose nearest pack stands within `Bot.Dungeon.OverlapPullYards`, holds nothing carried into a
     /// boss, and fits beside the fight (`BotGatherCapacity::FitsBeside`); a later pull only when the way to it wakes
     /// nothing else. The fight of both holds no more than OVERLAP_MAX_CREATURES and the healers' mana lasts it (`HealerLasts`).
-    /// A boss is brought to the fight when it can be pulled now and the tank holds it with every creature of the fight
+    /// A boss is brought to the fight when it can be pulled now, no door it shuts parts the party, and the party holds it with every creature of the fight
     /// (`BossHolds`); the boss of the guide's kill step, which no route pull names, is `Run::PullState::OVERLAP_BOSS`.
-    /// It comes only while the healers are at their `ready` line.
+    /// It comes only while the healers have the mana for a boss (`HealerTakesBoss`).
     struct BesideAnswer
     {
         uint32 Pull = 0;
@@ -458,10 +458,10 @@ private:
     };
     static BesideAnswer NextBeside(BotInstanceController& controller, Player* tank, Run& run, std::vector<Creature*> const& fighting,
         BotDungeonPrepRules::Leftover const& left);
-    /// Whether the \a tank holds \a boss with the creatures it is \a fighting (`BotCarryRules::TankHolds` over the rates of
-    /// `bot_gather_incoming`; a boss with no row is not held) and no
-    /// creature of the fight hits the other members (`HitsTankOnly`): one `Group.pull.leftover` `too_heavy` row per boss that it does not.
-    static bool BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting);
+    /// Whether \a tank's party takes \a boss beside the creatures it is \a fighting: the projection of both says so (`BotGatherCapacity::FitsBoss`,
+    /// \a killSec: until those creatures are dead) and no creature of the fight hits the other members (`HitsTankOnly`): one
+    /// `Group.pull.leftover` `too_heavy` row per boss whose projection does not.
+    static bool BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting, double& killSec);
     /// The seconds until the next boss of the route turns on the party by the instance's script once a member comes near
     /// (`InstanceScript::GetBotBossAttackableInMs`), no other pull left before it; 0 when it is pulled like any other.
     static float BossStartSec(BotInstanceController& controller, Player* tank, Run& run);

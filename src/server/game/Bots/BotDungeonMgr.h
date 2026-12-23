@@ -688,6 +688,8 @@ private:
             /// creatures standing beside them (a pull of one would wake the carried pack), and the pulls deferred because
             /// the walk to them has no way round a waiting creature. Rebuilt on each decision.
             std::map<ObjectGuid, uint32> Waiting;   // bot-state: owner Run - creature -> the carry boss entry it waits for
+            /// The carry bosses whose pack was projected beside them as it became the party's next pull (once a run).
+            std::set<uint32> Weighed;   // bot-state: owner Run
             /// The carry bosses that fought the party or died: their carried and deferred pulls wait no more.
             std::set<uint32> Done;   // bot-state: owner Run
             /// The carry bosses the puller does not pull yet (a carried pull of it still lives, not gathered), and since when

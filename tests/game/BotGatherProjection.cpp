@@ -846,3 +846,58 @@ TEST_CASE("BotGatherProjection: two creatures whose casts strike every member do
     // At a key where the two together leave a member health, the projection of the healing decides alone.
     CHECK_FALSE(PartySpikesMeet({ spirit(0.0, 40.8e6, 600e3), spirit(0.0, 40.8e6, 600e3) }, pool, 1.0e6));
 }
+
+TEST_CASE("BotGatherProjection: a boss beside a pack is weighed by what the pack adds", "[bots][gather]")
+{
+    // The Hoardmonger's rates at +24 and a pull carried into it.
+    auto const boss = [](double arrive) { Target t{ 198.2e6, 241812, 311.6e3, 310.6e3, 3105.6e3, arrive }; t.Drawn = false; t.Stays = true; return t; };
+    auto const pack = [] { std::vector<Target> all = { Matriarch(), Yearling(), Yearling() }; for (Target& t : all) t.Drawn = false; return all; };
+    Fight fight;
+    fight.D1 = 750e3;
+    fight.AoeExp = 0.62;
+    fight.Heal = fight.AfterOom = 260e3;
+    auto const deaths = [](Fight const& of, std::vector<Target> targets, double& tank, SimResult& walked)
+    {
+        TankKit member;
+        member.Spread = 1.0;
+        std::vector<Body> bodies = { { true, 1.8e6, 1.8e6, BLOOD.Reach, 1.0, BLOOD } };
+        for (int i = 0; i < 4; ++i)
+            bodies.push_back({ false, 1.0e6, 1.0e6, 0.25, 1.0, member });
+        Step(of, std::move(targets), bodies, &walked);
+        double sum = 0.0;
+        for (Body const& body : bodies)
+            sum += body.Deaths;
+        tank = bodies[0].Deaths;
+        return sum;
+    };
+    double tank = 0.0, bossTank = 0.0;
+    SimResult both, alone, only;
+    std::vector<Target> together = pack();
+    together.push_back(boss(6.0));
+    double const with = deaths(fight, together, tank, both);
+    // The boss lives on: the fight looked at ends with the pack, and not before the pack alone would be dead.
+    REQUIRE(both.Killed);
+    only = Simulate(fight, pack());
+    CHECK(both.KillSec >= only.KillSec);
+    CHECK(both.KillSec < Simulate(fight, { [&] { Target t = boss(0.0); t.Stays = false; return t; }() }).KillSec);
+
+    Fight window = fight;
+    window.UntilSec = both.KillSec;
+    // A creature that stays is no fight of its own; the window ends one that is.
+    Target counted = boss(6.0);
+    CHECK(Simulate(window, { counted }).KillSec == 0.0);
+    counted.Stays = false;
+    double const without = deaths(window, { counted }, bossTank, alone);
+    CHECK(alone.KillSec == Catch::Approx(both.KillSec).margin(0.5));
+    CHECK(tank > bossTank);
+
+    CHECK(AddedChance(0.5, 0.5) == 0.0);
+    CHECK(AddedChance(0.4, 0.6) == 0.0);
+    CHECK(AddedChance(1.0, 0.5) == Catch::Approx(1.0 - std::exp(-0.5)));
+    CHECK(BossTakesPack(with, tank, without, OVERLAP_MAX_DEATH_CHANCE) == (AddedChance(with, without) <= OVERLAP_MAX_DEATH_CHANCE && DeathChance(tank) <= OVERLAP_MAX_DEATH_CHANCE));
+    // What the pack adds, the tank's own part whatever the boss alone would do, and a boss that is death by itself.
+    CHECK(BossTakesPack(1.2, 0.1, 1.0, 0.32));
+    CHECK_FALSE(BossTakesPack(1.5, 0.1, 1.0, 0.32));
+    CHECK_FALSE(BossTakesPack(1.2, 0.5, 1.0, 0.32));
+    CHECK_FALSE(BossTakesPack(std::numeric_limits<double>::infinity(), 0.1, std::numeric_limits<double>::infinity(), 0.32));
+}

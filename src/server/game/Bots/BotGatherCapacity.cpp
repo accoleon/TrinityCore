@@ -649,6 +649,8 @@ namespace
         std::vector<MemberProj> Members;
         double Min = -1.0;              // the second the chance of a death passes what the party lives with; -1: it does not
         double Chance = 1.0;            // the chance of a death to the kill
+        double Deaths = 0.0;            // the chances a second added up (`DeathChance` of it is `Chance`), and the tank's part
+        double TankDeaths = 0.0;
         std::size_t Weakest = 0;
         double Inflow = 0.0;            // Σ members' health loss a second with every creature alive
         double Need = 0.0;              // the healing from other members that loss asks for a second
@@ -660,12 +662,13 @@ namespace
     };
 
     /// The projected fight of the living \a members against \a targets with the party's model: `BotGatherProjection::Step`.
-    /// \a poolsNow: the members start at the health they have, not at their maximum.
+    /// \a poolsNow: the members start at the health they have, not at their maximum. \a untilSec: `Fight::UntilSec`.
     FightProj ProjectFight(Model const& fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust,
-        bool poolsNow = false)
+        bool poolsNow = false, double untilSec = 0.0)
     {
         FightProj out;
         Fight fight;
+        fight.UntilSec = untilSec;
         fight.DrawSec = fit.DrawSec;
         fight.D1 = d1;
         fight.AoeExp = fit.AoeExp;
@@ -763,7 +766,9 @@ namespace
             out.Members[i].Survival = bodies[i].Survival;
             out.Members[i].Chance = DeathChance(bodies[i].Deaths);
             deaths += bodies[i].Deaths;
+            out.TankDeaths += bodies[i].Tank ? bodies[i].Deaths : 0.0;
         }
+        out.Deaths = deaths;
         out.Chance = DeathChance(deaths);
         if (first >= 0)
         {
@@ -984,6 +989,47 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     if (partySpikes)
         *partySpikes = proj.PartySpikes;
     return proj.Killed && proj.Min < 0.0;
+}
+
+BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+    std::vector<Creature*> const& pack, Creature const* boss, double arriveSec, bool ahead)
+{
+    BossFit out;
+    Party& party = controller.GatherCapacity().Parties[run.Group];
+    uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
+    SeedModel(party.Fit, tank, key);
+    std::vector<Player*> const members = Members(tank);
+    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult;
+    double tankRate = 0.0, otherRate = 0.0;
+    if (d1 <= 0.0 || pack.empty() || !LookupIncoming(boss->GetEntry(), key, tankRate, otherRate))
+        return out;
+    Model fit = party.Fit;
+    fit.DrawSec = 0.0;
+    std::vector<Target> targets;
+    for (Creature const* const creature : pack)
+    {
+        targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
+        targets.back().Drawn = false;
+        if (!ahead)
+            MarkFighting(targets.back());
+    }
+    Target comes = MakeTarget(boss, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0);
+    comes.Drawn = false;
+    comes.Stays = true;
+    comes.ArriveSec = arriveSec;
+    std::vector<Target> alone = { comes };
+    alone.front().Stays = false;
+    targets.push_back(std::move(comes));
+    FightProj const with = ProjectFight(fit, tank, members, std::move(targets), d1, false, !ahead);
+    if (!with.Killed || with.PartySpikes || with.KillSec <= 0.0)
+        return out;
+    FightProj const without = ProjectFight(fit, tank, members, std::move(alone), d1, false, !ahead, with.KillSec);
+    out.KillSec = with.KillSec;
+    out.Chance = with.Chance;
+    out.TankChance = BotGatherProjection::DeathChance(with.TankDeaths);
+    out.Added = BotGatherProjection::AddedChance(with.Deaths, without.Deaths);
+    out.Fits = BotGatherProjection::BossTakesPack(with.Deaths, with.TankDeaths, without.Deaths, OVERLAP_MAX_DEATH_CHANCE);
+    return out;
 }
 
 bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 entry, double arriveSec,

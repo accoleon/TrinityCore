@@ -467,3 +467,12 @@ TEST_CASE("BotDungeonPrepRules: the start area's edge on the way out", "[bots][k
     REQUIRE(BotDungeonPrepRules::EdgeOnWay(way, { 4417.0f, -4919.0f }, 200.0f).X == 4481.0f);
     REQUIRE(BotDungeonPrepRules::EdgeOnWay({}, { 1.0f, 2.0f }, 44.0f).X == 1.0f);
 }
+
+TEST_CASE("Prep rules: healers below their ready line begin a boss beside a fight with the mana for it", "[botprep]")
+{
+    using namespace BotDungeonPrepRules;
+    CHECK(HealerTakesBoss(100.0f));
+    CHECK(HealerTakesBoss(90.0f));
+    CHECK(HealerTakesBoss(85.0f));
+    CHECK_FALSE(HealerTakesBoss(84.0f));
+}

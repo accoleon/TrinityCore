@@ -31,6 +31,7 @@
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "Map.h"
 #include "PathGenerator.h"
 #include "ObjectAccessor.h"
@@ -126,7 +127,26 @@ namespace
         return !pack.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, {}, pack, killSec, &at);
     }
 
-    void Decide(BotInstanceController& controller, Run& run, Player* tank, Map* map, BotDungeonRoute::Route const* route)
+    /// Whether the party takes the pack carried into \a boss beside it (`BotGatherCapacity::FitsBoss`, the boss pulled from the pack's stand): one
+    /// `fits` or `refused` row.
+    bool TakesPack(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route)
+    {
+        std::vector<Creature*> pack;
+        for (BotDungeonRoute::Pull const& pull : route->Pulls)
+            if (BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) == boss->GetEntry())
+                ForSpawns(tank->GetMap(), pull.Spawns, [&](Creature* creature) { pack.push_back(creature); });
+        if (pack.empty())
+            return true;
+        BotGatherCapacity::BossFit const fit = BotGatherCapacity::FitsBoss(controller, tank, run, pack, boss,
+            BotCarryRules::STAND_YD / tank->GetSpeed(MOVE_RUN), true);
+        RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", fit.Fits ? "fits" : "refused").UInt("boss", boss->GetEntry())
+            .UInt("creatures", pack.size()).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance).Real("tank_chance", fit.TankChance)
+            .Real("added_chance", fit.Added).UInt("key_level", run.PullRoute.KeyLevel).Emit();
+        return fit.Fits;
+    }
+
+    /// \a refused: the carry bosses whose pack the party does not take beside them; their carry is to be ended.
+    void Decide(BotInstanceController& controller, Run& run, Player* tank, Map* map, BotDungeonRoute::Route const* route, std::set<uint32>& refused)
     {
         Run::CarryState& carry = run.Carry;
         uint32 const key = run.PullRoute.KeyLevel;
@@ -145,9 +165,24 @@ namespace
             carry.Waiting.clear();
             carry.Deferred.clear();
             carry.Opening.clear();
+            carry.HeldBosses.clear();
             return;
         }
         Group* const group = tank->GetGroup();
+        // Whether no other route pull is left before the pack carried into a boss.
+        auto const isNext = [&](uint32 entry)
+        {
+            return BotDungeonRoute::CarryIsNext(*route, entry, key, [&](uint64 spawn)
+            {
+                bool alive = false;
+                ForSpawns(map, { spawn }, [&](Creature* creature)
+                {
+                    alive = alive || (!BotDungeonMgr::FightsParty(creature, group) && !carry.Waiting.count(creature->GetGUID())
+                        && !BotAI::HoldsUnreachable(tank, creature->GetGUID()));
+                });
+                return alive;
+            });
+        };
 
         // Each carry boss: ready (it can be pulled now), done (it fought the party or died: its carry is over) or waiting.
         std::set<uint32> waits;
@@ -175,11 +210,23 @@ namespace
                 carry.Opening.erase(entry);
             else if (!run.Wipe && !carry.Opening.count(entry) && Opens(controller, run, tank, boss, route))
                 carry.Opening.insert(entry);
-            bool const ready = pullable || carry.Opening.count(entry);
+            InstanceScript const* const script = boss ? boss->GetInstanceScript() : nullptr;
+            bool const soon = boss && !boss->IsInCombat() && script && BotCarryRules::ComesSoon(script->GetBotBossAttackableInMs(boss));
+            bool ready = pullable || soon || carry.Opening.count(entry);
+            if (ready && !run.Wipe && !carry.Weighed.count(entry) && isNext(entry))
+            {
+                carry.Weighed.insert(entry);
+                if (!TakesPack(controller, run, tank, boss, route))
+                {
+                    refused.insert(entry);
+                    carry.Opening.erase(entry);
+                    ready = false;
+                }
+            }
             auto const it = carry.Ready.find(entry);
             bool const wasReady = it != carry.Ready.end() && !it->second.IsEmpty();
             if (it == carry.Ready.end() || wasReady != ready)
-                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", pullable ? "boss_ready" : ready ? "boss_opening" : "boss_waits").UInt("boss", entry)
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", !ready ? "boss_waits" : pullable ? "boss_ready" : soon ? "boss_soon" : "boss_opening").UInt("boss", entry)
                     .Bool("carry", true).Bool("found", boss != nullptr).Bool("immune", boss && boss->IsImmuneToPC()).Bool("in_combat", boss && boss->IsInCombat())
                     .UInt("key_level", key).Real("yd", boss ? tank->GetExactDist(boss) : -1.0f).Emit();
             carry.Ready[entry] = ready ? boss->GetGUID() : ObjectGuid::Empty;
@@ -270,16 +317,7 @@ namespace
             Creature const* const boss = carry.Ready[entry].IsEmpty() || carry.Opening.count(entry) ? nullptr
                 : ObjectAccessor::GetCreature(*tank, carry.Ready[entry]);
             bool const counts = boss && (carry.ReadyHeldMs.count(entry) || tank->GetExactDist2d(boss) <= CARRY_AT_BOSS_YD
-                || BotDungeonRoute::CarryIsNext(*route, entry, key, [&](uint64 spawn)
-                {
-                    bool alive = false;
-                    ForSpawns(map, { spawn }, [&](Creature* creature)
-                    {
-                        alive = alive || (!BotDungeonMgr::FightsParty(creature, group) && !carry.Waiting.count(creature->GetGUID())
-                            && !BotAI::HoldsUnreachable(tank, creature->GetGUID()));
-                    });
-                    return alive;
-                }));
+                || isNext(entry));
             if (counts && !carry.ReadyHeldMs.count(entry))
                 carry.ReadyHeldMs[entry] = now ? now : 1;
             if (counts && getMSTimeDiff(carry.ReadyHeldMs[entry], now) >= CARRY_BOSS_HOLD_MS)
@@ -297,6 +335,24 @@ namespace
 
 namespace
 {
+    /// The route \a pulls are carried no more: they are ordinary route pulls for the rest of the run.
+    void EndCarry(Run& run, std::set<uint32> const& pulls)
+    {
+        Run::CarryState& carry = run.Carry;
+        uint32 const key = run.PullRoute.KeyLevel;
+        bool const same = run.PullRoute.Route == run.PullRoute.Guide;
+        run.PullRoute.Guide = std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*run.PullRoute.Guide, pulls));
+        run.PullRoute.Route = same ? run.PullRoute.Guide
+            : std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*run.PullRoute.Route, pulls));
+        // A pull deferred behind a carry with nothing left of it waits no more.
+        for (auto it = carry.Deferred.begin(); it != carry.Deferred.end();)
+            if (std::none_of(run.PullRoute.Route->Pulls.begin(), run.PullRoute.Route->Pulls.end(), [&](BotDungeonRoute::Pull const& pull)
+                { return BotDungeonRoute::CarriedInto(pull, key) == it->second; }))
+                it = carry.Deferred.erase(it);
+            else
+                ++it;
+    }
+
     /// Ends the carry of the route pulls the puller's walk has no way round (`BotCarryRules::Shut`): they are ordinary route pulls
     /// for the rest of the run. Before the run's route is read in this tick.
     void EndShutCarry(Run& run, Player* tank, uint32 now)
@@ -311,28 +367,17 @@ namespace
                     blockers.push_back({ creature->GetSpawnId(), waits->second });
         carry.Shut = {};
         carry.ShutBy.clear();
-        uint32 const key = run.PullRoute.KeyLevel;
-        std::set<uint32> const pulls = BotDungeonRoute::PullsToFight(*run.PullRoute.Route, key, blockers);
+        std::set<uint32> const pulls = BotDungeonRoute::PullsToFight(*run.PullRoute.Route, run.PullRoute.KeyLevel, blockers);
         if (pulls.empty())
             return;
-        bool const same = run.PullRoute.Route == run.PullRoute.Guide;
-        run.PullRoute.Guide = std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*run.PullRoute.Guide, pulls));
-        run.PullRoute.Route = same ? run.PullRoute.Guide
-            : std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*run.PullRoute.Route, pulls));
-        // A pull deferred behind a carry with nothing left of it waits no more.
-        for (auto it = carry.Deferred.begin(); it != carry.Deferred.end();)
-            if (std::none_of(run.PullRoute.Route->Pulls.begin(), run.PullRoute.Route->Pulls.end(), [&](BotDungeonRoute::Pull const& pull)
-                { return BotDungeonRoute::CarriedInto(pull, key) == it->second; }))
-                it = carry.Deferred.erase(it);
-            else
-                ++it;
+        EndCarry(run, pulls);
         std::ostringstream numbers, spawns;
         for (uint32 const number : pulls)
             numbers << (numbers.tellp() > 0 ? "," : "") << number;
         for (BotDungeonRoute::Blocker const& blocker : blockers)
             spawns << (spawns.tellp() > 0 ? "," : "") << blocker.Spawn;
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "no_way_round").Str("route_pulls", numbers.str())
-            .Str("blockers", spawns.str()).UInt("key_level", key).Emit();
+            .Str("blockers", spawns.str()).UInt("key_level", run.PullRoute.KeyLevel).Emit();
     }
 }
 
@@ -352,7 +397,16 @@ void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             continue;
         run.Carry.PlanMs = now ? now : 1;
         EndShutCarry(run, tank, now);
-        Decide(controller, run, tank, map, BotPullerOrders::RunRoute(tank, run));
+        std::set<uint32> refused, pulls;
+        Decide(controller, run, tank, map, BotPullerOrders::RunRoute(tank, run), refused);
+        // The boss waits a last time in this decision, so nothing is gathered for it before the next one.
+        if (!refused.empty() && run.PullRoute.Route && run.PullRoute.Guide)
+        {
+            for (BotDungeonRoute::Pull const& pull : run.PullRoute.Route->Pulls)
+                if (refused.count(BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel)))
+                    pulls.insert(pull.Number);
+            EndCarry(run, pulls);
+        }
     }
 }
 

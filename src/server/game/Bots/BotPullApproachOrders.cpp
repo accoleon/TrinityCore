@@ -2223,7 +2223,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         {
             // The stand starts at the distance a puller needs no walk back from, still working a loose creature or not: the
             // cooldowns the gather held are for the pack that closes on it here.
-            if (!back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= LEG_WALK_MS
+            if (!back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? LEG_WALK_MS : std::max(LEG_WALK_MS, back->Walk.BoundMs))
                 || tank->GetExactDist2d(GatherWait(run)) <= REGROUP_YD)
                 return Collapse(board, tank, run, now);
             return;
@@ -2283,6 +2283,14 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         if (way.Found)
             fresh.Walk.Waypoints = way.Waypoints;
         fresh.Walk.Waypoints.push_back({ to.x, to.y, to.z });
+        float walkYd = 0.0f;
+        for (G3D::Vector3 at = from; BotPullApproach::WalkPoint const& point : fresh.Walk.Waypoints)
+        {
+            G3D::Vector3 const next(point.X, point.Y, point.Z);
+            walkYd += (next - at).length();
+            at = next;
+        }
+        fresh.Walk.BoundMs = uint32(LEG_WALK_SHARE * 1000.0f * walkYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN)));
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "regroup").UInt("chain", run.Chain.ChainId)
             .Real("wait_yd", waitYd).Real("wait_x", to.x).Real("wait_y", to.y).UInt("waypoints_n", fresh.Walk.Waypoints.size())
             .Bool("way_found", way.Found).Str("tried", way.Tried).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
