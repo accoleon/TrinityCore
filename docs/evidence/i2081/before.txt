@@ -1,0 +1,46 @@
+> .bots quest Lumenhald add 86910
+Bot 'Lumenhald' quest 86910 add: status 3 (incomplete)
+> .bots place Lumenhald 2694 1260.94 937.61 1332.5
+Bot 'Lumenhald' placed at (1260.94, 937.61, 1332.50) map 2694 (exact point).
+> .bots guide floor Lumenhald 45 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+Bot 'Lumenhald' at (1260.9, 937.6, 1332.5) map 2694 flying 0 in_air 0:
+  index 80 step_id 398994 action 8 force_walk 0: resolved (1248.45, 877.91, 3181.79) rule credit-areatrigger
+> .bots place Lumenhald 2694 1254 879 1328.7
+Bot 'Lumenhald' placed at (1254.00, 879.00, 1328.70) map 2694 (exact point).
+> .bots guide floor Lumenhald 45 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+Bot 'Lumenhald' at (1254.0, 879.0, 1328.7) map 2694 flying 0 in_air 0:
+  index 80 step_id 398994 action 8 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule single
+> .bots place Lumenhald 2694 1133.6 820.6 1359.0
+Bot 'Lumenhald' placed at (1133.60, 820.60, 1359.00) map 2694 (exact point).
+> .bots guide floor Lumenhald 45 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+Bot 'Lumenhald' at (1133.6, 820.6, 1359.0) map 2694 flying 0 in_air 0:
+  index 80 step_id 398994 action 8 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule single
+> .bots floors 2694 1248.446 877.908 Lumenhald
+Surfaces at (1248.45, 877.91) map 2694 instance 0, top-down (grid height 1327.48):
+  z 4012.15 gap_above 95987.85 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 3644.10 gap_above 368.05 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 3620.86 gap_above 23.24 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 3467.31 gap_above 153.55 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 3415.75 gap_above 51.56 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 3207.08 gap_above 208.67 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 3181.79 gap_above 25.30 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 2978.20 gap_above 203.59 headroom 1 | area 15928 outdoors 1 wmo root 17229 group 78464 | at z-0.5: area 15928 outdoors 1 group 78464
+  z 1327.48 gap_above 1650.71 headroom 0 | area 15928 outdoors 1 wmo root -1 group -1 | at z-0.5: area 15928 outdoors 1 group 68729
+> .bots guide floor Lumenhald 46 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+Bot 'Lumenhald' at (1133.6, 820.6, 1359.0) map 2694 flying 0 in_air 0:
+  index 81 step_id 398995 action 10 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+  index 82 step_id 398996 action 3 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+  index 83 step_id 398997 action 2 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+  index 84 step_id 398998 action 2 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+> .bots guide floor Lumenhald 54 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+Bot 'Lumenhald' at (1133.6, 820.6, 1359.0) map 2694 flying 0 in_air 0:
+  index 95 step_id 399009 action 10 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+  index 96 step_id 399010 action 3 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+  index 97 step_id 399011 action 3 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+  index 98 step_id 399012 action 2 force_walk 0: resolved (1248.45, 877.91, 1324.31) rule step-creature
+> server info
+TrinityCore rev. 370a39906964 2026-12-23 12:08:02 -0800 (bots branch) (Linux, x86_64, Release, Static)
+Online players: 4 (max: 4)
+Active connections: 4 (max: 4) Queued connections: 0 (max: 0)
+Server uptime: 2 Minutes 39 Seconds.
+Update time diff: 1.

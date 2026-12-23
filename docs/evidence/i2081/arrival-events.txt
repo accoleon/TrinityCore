@@ -1,0 +1,13 @@
+20293|8|quest|staged|-765.0|480.0|1241.0|{"quest":86973,"verb":"remove","status":0}
+20297|8|quest|staged|-765.0|480.0|1241.0|{"quest":86942,"verb":"remove","status":0}
+20300|8|quest|staged|-765.0|480.0|1241.0|{"quest":89034,"verb":"remove","status":0}
+20307|8|quest|staged|-765.0|480.0|1241.0|{"quest":86910,"verb":"remove","status":0}
+20316|8|quest|staged|-765.0|480.0|1241.0|{"quest":86910,"verb":"add","status":3}
+20346|8|quest|staged|1260.9|937.6|1332.5|{"quest":86910,"verb":"reward","status":6}
+20391|8|cursor|staged|1133.6|820.6|1359.0|{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)","step":81,"step_order":46,"cleared_stop":false,"restage":false}
+20396|8|executor|trip_open|1133.6|820.6|1359.0|{"trip_no":1,"site":"same","to_map":2694,"to_x":1248.449951171875,"to_y":877.9080200195312,"to_z":1328.04443359375,"to_uimap":2413,"from_uimap":2413,"plan_to_uimap":2413,"cost_s":22.003528594970703,"plan_len_yd":128.3539276123047,
+20513|8|executor|trip_close|1244.8|878.3|1329.1|{"trip_no":1,"outcome":"arrived","detail":"","ms":12338,"hops_done":1,"hops":1,"replans":0}
+20518|8|quest|accepted|1248.1|878.7|1328.3|{"step":83,"quest":86973,"quest_level":84,"from":"npc","entry":240533,"giver_guid":"Creature-0-1-2694-0-240533-0000000090"}
+20523|8|quest|accepted|1251.6|879.1|1328.4|{"step":84,"quest":86942,"quest_level":84,"from":"npc","entry":240533,"giver_guid":"Creature-0-1-2694-0-240533-0000000090"}
+20531|8|quest|accepted|1254.5|879.4|1328.7|{"step":86,"quest":89034,"quest_level":84,"from":"npc","entry":240630,"giver_guid":"Creature-0-1-2694-0-240630-000000008C"}
+20542|8|executor|trip_open|1254.5|879.4|1328.7|{"trip_no":2,"site":"same","to_map":2694,"to_x":1135.8800048828125,"to_y":874.1209716796875,"to_z":1339.7332763671875,"to_uimap":2413,"from_uimap":2413,"plan_to_uimap":2413,"cost_s":20.347946166992188,"plan_len_yd":118.69634246826
