@@ -1,0 +1,11 @@
+# the Hunt Table to one crystal point of each zone and back
+table-to-eversong 0 8628 -4921 18.7 0 9065 -3931 49
+eversong-to-table 0 9065 -3931 49 0 8628 -4921 18.7
+table-to-zulaman 0 8628 -4921 18.7 0 4566 -7280 65
+zulaman-to-table 0 4566 -7280 65 0 8628 -4921 18.7
+table-to-harandar 0 8628 -4921 18.7 2694 -1355 1419 1116
+harandar-to-table 2694 -1355 1419 1116 0 8628 -4921 18.7
+table-to-voidstorm 0 8628 -4921 18.7 2771 980 -811 -167
+voidstorm-to-table 2771 980 -811 -167 0 8628 -4921 18.7
+harandar-to-voidstorm 2694 -1355 1419 1116 2771 980 -811 -167
+voidstorm-to-harandar 2771 980 -811 -167 2694 -1355 1419 1116

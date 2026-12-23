@@ -1,0 +1,129 @@
+== stormwind-goldshire
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 0 (-9464.0,62.0,56.0) uimap 37: found=1 hops=3 cost=61.9s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-8841.1,489.7,109.6) 23.4s 'walk'
+  portal edge=1224 0 (-8841.1,489.7,109.6) -> 0 (-9434.0,85.1,56.7) 32.0s 'Stormwind, Elwynn -> 582'
+  walk edge=0 0 (-9434.0,85.1,56.7) -> 0 (-9464.0,62.0,56.0) 6.5s 'walk'
+== orgrimmar-razorhill
+router plan 1 (1569.0,-4397.0,16.0) uimap 85 -> 1 (318.0,-4714.0,9.0) uimap 1: found=1 hops=3 cost=224.2s
+  walk edge=0 1 (1569.0,-4397.0,16.0) -> 1 (1405.9,-4367.4,0.0) 28.4s 'walk'
+  walk edge=0 1 (1405.9,-4367.4,0.0) -> 1 (1395.9,-4368.3,0.0) 1.7s ''
+  walk edge=0 1 (1395.9,-4368.3,0.0) -> 1 (318.0,-4714.0,9.0) 194.1s 'walk'
+== silvermoon-stormwind
+router plan 0 (8547.0,-4818.0,45.5) uimap 2393 -> 0 (-8842.0,626.0,94.0) uimap 84: found=0 hops=0 cost=0.0s
+== silvermoon-orgrimmar
+router plan 0 (8547.0,-4818.0,45.5) uimap 2393 -> 1 (1569.0,-4397.0,16.0) uimap 85: found=0 hops=0 cost=0.0s
+== table-eversong
+router plan 0 (8628.0,-4921.0,18.7) uimap 2393 -> 0 (9065.0,-3931.0,49.0) uimap 2393: found=1 hops=1 cost=185.5s
+  walk edge=0 0 (8628.0,-4921.0,18.7) -> 0 (9065.0,-3931.0,49.0) 185.5s 'walk'
+== table-zulaman
+router plan 0 (8628.0,-4921.0,18.7) uimap 2393 -> 0 (4566.0,-7280.0,65.0) uimap 2536: found=0 hops=0 cost=0.0s
+== fairbreeze-harandar
+router plan 0 (7219.0,-4115.0,103.0) uimap 2437 -> 2694 (-646.0,-1069.0,683.0) uimap 2413: found=0 hops=0 cost=0.0s
+== stormwind-dalaran
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 571 (5804.0,624.0,647.0) uimap 127: found=1 hops=5 cost=152.1s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-9023.4,952.2,0.0) 64.0s 'walk'
+  portal edge=71 0 (-9023.4,952.2,0.0) -> 571 (5807.8,588.4,0.0) 10.0s 'Click the Portal to Dalaran, Crystalsong Forest Inside the Mage Tower'
+  walk edge=0 571 (5807.8,588.4,0.0) -> 571 (5807.9,588.3,0.0) 0.0s 'walk'
+  portal edge=93 571 (5807.9,588.3,0.0) -> 571 (5724.5,1013.3,0.0) 10.0s 'Click the Teleport to Violet Stand Crystal Inside the Building'
+  walk edge=0 571 (5724.5,1013.3,0.0) -> 571 (5804.0,624.0,647.0) 68.1s 'walk'
+== orgrimmar-undercity
+router plan 1 (1569.0,-4397.0,16.0) uimap 85 -> 0 (1819.0,238.0,60.0) uimap 90: found=0 hops=0 cost=0.0s
+== stormwind-dornogal
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 2552 (2650.0,-2570.0,220.0) uimap 2339: found=1 hops=3 cost=122.4s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-9060.9,886.7,0.0) 58.4s 'walk'
+  portal edge=8 0 (-9060.9,886.7,0.0) -> 2552 (2915.7,-2400.4,0.0) 10.0s 'Click the Portal to Dornogal Inside the Stormwind Portal Room'
+  walk edge=0 2552 (2915.7,-2400.4,0.0) -> 2552 (2650.0,-2570.0,220.0) 54.0s 'walk'
+== harandar-silvermoon
+router plan 2694 (-1355.0,1419.0,1116.0) uimap 2413 -> 0 (8628.0,-4921.0,18.7) uimap 2393: found=0 hops=0 cost=0.0s
+== stormwind-shattrath
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 530 (-1850.0,5435.0,-10.0) uimap 111: found=1 hops=3 cost=75.2s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-8988.8,942.6,0.0) 59.8s 'walk'
+  portal edge=77 0 (-8988.8,942.6,0.0) -> 530 (-1824.3,5417.2,0.0) 10.0s 'Click the Portal to Shattrath Inside the Mage Tower'
+  walk edge=0 530 (-1824.3,5417.2,0.0) -> 530 (-1850.0,5435.0,-10.0) 5.4s 'walk'
+== stormwind-boralus
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 1643 (1150.0,-500.0,10.0) uimap 1161: found=1 hops=3 cost=93.7s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-9070.2,1013.2,0.0) 77.0s 'walk'
+  portal edge=76 0 (-9070.2,1013.2,0.0) -> 1643 (1130.3,-533.4,0.0) 10.0s 'Click the Portal to Boralus Inside the Mage Tower'
+  walk edge=0 1643 (1130.3,-533.4,0.0) -> 1643 (1150.0,-500.0,10.0) 6.7s 'walk'
+== stormwind-ironforge
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 0 (-4918.0,-970.0,501.0) uimap 87: found=1 hops=5 cost=153.4s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-9070.2,1013.2,0.0) 77.0s 'walk'
+  portal edge=76 0 (-9070.2,1013.2,0.0) -> 1643 (1130.3,-533.4,0.0) 10.0s 'Click the Portal to Boralus Inside the Mage Tower'
+  walk edge=0 1643 (1130.3,-533.4,0.0) -> 1643 (1149.1,-537.7,0.0) 3.3s 'walk'
+  portal edge=108 1643 (1149.1,-537.7,0.0) -> 0 (-4613.7,-915.3,0.0) 10.0s 'Click the Portal to Ironforge Inside the Building'
+  walk edge=0 0 (-4613.7,-915.3,0.0) -> 0 (-4918.0,-970.0,501.0) 53.0s 'walk'
+== stormwind-valdrakken
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 2444 (-160.0,-1100.0,850.0) uimap 2112: found=1 hops=4 cost=948.0s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-8632.9,1319.5,0.0) 124.2s 'walk'
+  portal edge=314 0 (-8632.9,1319.5,0.0) -> 2444 (3676.6,-1898.8,0.0) 10.0s 'Click the Portal to the Dragon Isles'
+  walk edge=0 2444 (3676.6,-1898.8,0.0) -> 2444 (1352.6,-2781.4,731.5) 426.2s 'walk'
+  walk edge=0 2444 (1352.6,-2781.4,731.5) -> 2444 (-160.0,-1100.0,850.0) 387.7s 'walk'
+== stormwind-ashran
+router plan 0 (-8842.0,626.0,94.0) uimap 84 -> 1116 (3700.0,-4050.0,45.0) uimap 622: found=1 hops=3 cost=118.8s
+  walk edge=0 0 (-8842.0,626.0,94.0) -> 0 (-9036.2,1004.3,0.0) 72.9s 'walk'
+  portal edge=75 0 (-9036.2,1004.3,0.0) -> 1116 (3667.8,-3843.0,0.0) 10.0s 'Click the Portal to Shormshield, Ashran Inside the Mage Tower'
+  walk edge=0 1116 (3667.8,-3843.0,0.0) -> 1116 (3700.0,-4050.0,45.0) 35.9s 'walk'
+== orgrimmar-shattrath
+router plan 1 (1569.0,-4397.0,16.0) uimap 85 -> 530 (-1850.0,5435.0,-10.0) uimap 111: found=1 hops=17 cost=1644.4s
+  walk edge=0 1 (1569.0,-4397.0,16.0) -> 1 (2465.8,-4837.0,0.0) 171.2s 'walk'
+  walk edge=0 1 (2465.8,-4837.0,0.0) -> 1 (2469.0,-4839.8,0.0) 0.7s ''
+  walk edge=0 1 (2469.0,-4839.8,0.0) -> 1 (2811.0,-3803.1,0.0) 187.1s 'walk'
+  walk edge=0 1 (2811.0,-3803.1,0.0) -> 1 (2812.5,-3801.4,0.0) 0.4s ''
+  walk edge=0 1 (2812.5,-3801.4,0.0) -> 1 (3565.9,-1517.8,0.0) 412.2s 'walk'
+  walk edge=0 1 (3565.9,-1517.8,0.0) -> 1 (3567.7,-1518.3,0.0) 0.3s ''
+  walk edge=0 1 (3567.7,-1518.3,0.0) -> 1 (6821.2,-2100.3,0.0) 566.6s 'walk'
+  walk edge=0 1 (6821.2,-2100.3,0.0) -> 1 (7375.5,-2205.3,0.0) 96.7s ''
+  walk edge=0 1 (7375.5,-2205.3,0.0) -> 1 (7458.5,-2487.2,462.3) 50.4s 'walk'
+  portal edge=572 1 (7458.5,-2487.2,462.3) -> 1 (7459.9,-326.6,8.1) 86.0s 'Moonglade -> 26'
+  walk edge=0 1 (7459.9,-326.6,8.1) -> 1 (7416.4,-454.8,0.0) 23.2s 'walk'
+  portal edge=15 1 (7416.4,-454.8,0.0) -> 2444 (-1940.7,6875.3,0.0) 10.0s 'Click the Portal to Bel'ameth'
+  walk edge=0 2444 (-1940.7,6875.3,0.0) -> 2444 (-1934.6,6851.6,0.0) 4.2s 'walk'
+  portal edge=12 2444 (-1934.6,6851.6,0.0) -> 0 (-9041.0,917.6,0.0) 10.0s 'Click the Portal to Stormwind'
+  walk edge=0 0 (-9041.0,917.6,0.0) -> 0 (-8988.8,942.6,0.0) 9.9s 'walk'
+  portal edge=77 0 (-8988.8,942.6,0.0) -> 530 (-1824.3,5417.2,0.0) 10.0s 'Click the Portal to Shattrath Inside the Mage Tower'
+  walk edge=0 530 (-1824.3,5417.2,0.0) -> 530 (-1850.0,5435.0,-10.0) 5.4s 'walk'
+== orgrimmar-dazaralor
+router plan 1 (1569.0,-4397.0,16.0) uimap 85 -> 1642 (-930.0,790.0,270.0) uimap 1165: found=0 hops=0 cost=0.0s
+== orgrimmar-dornogal
+router plan 1 (1569.0,-4397.0,16.0) uimap 85 -> 2552 (2650.0,-2570.0,220.0) uimap 2339: found=1 hops=17 cost=1689.5s
+  walk edge=0 1 (1569.0,-4397.0,16.0) -> 1 (2465.8,-4837.0,0.0) 171.2s 'walk'
+  walk edge=0 1 (2465.8,-4837.0,0.0) -> 1 (2469.0,-4839.8,0.0) 0.7s ''
+  walk edge=0 1 (2469.0,-4839.8,0.0) -> 1 (2811.0,-3803.1,0.0) 187.1s 'walk'
+  walk edge=0 1 (2811.0,-3803.1,0.0) -> 1 (2812.5,-3801.4,0.0) 0.4s ''
+  walk edge=0 1 (2812.5,-3801.4,0.0) -> 1 (3565.9,-1517.8,0.0) 412.2s 'walk'
+  walk edge=0 1 (3565.9,-1517.8,0.0) -> 1 (3567.7,-1518.3,0.0) 0.3s ''
+  walk edge=0 1 (3567.7,-1518.3,0.0) -> 1 (6821.2,-2100.3,0.0) 566.6s 'walk'
+  walk edge=0 1 (6821.2,-2100.3,0.0) -> 1 (7375.5,-2205.3,0.0) 96.7s ''
+  walk edge=0 1 (7375.5,-2205.3,0.0) -> 1 (7458.5,-2487.2,462.3) 50.4s 'walk'
+  portal edge=572 1 (7458.5,-2487.2,462.3) -> 1 (7459.9,-326.6,8.1) 86.0s 'Moonglade -> 26'
+  walk edge=0 1 (7459.9,-326.6,8.1) -> 1 (7416.4,-454.8,0.0) 23.2s 'walk'
+  portal edge=15 1 (7416.4,-454.8,0.0) -> 2444 (-1940.7,6875.3,0.0) 10.0s 'Click the Portal to Bel'ameth'
+  walk edge=0 2444 (-1940.7,6875.3,0.0) -> 2444 (-1934.6,6851.6,0.0) 4.2s 'walk'
+  portal edge=12 2444 (-1934.6,6851.6,0.0) -> 0 (-9041.0,917.6,0.0) 10.0s 'Click the Portal to Stormwind'
+  walk edge=0 0 (-9041.0,917.6,0.0) -> 0 (-9060.9,886.7,0.0) 6.3s 'walk'
+  portal edge=8 0 (-9060.9,886.7,0.0) -> 2552 (2915.7,-2400.4,0.0) 10.0s 'Click the Portal to Dornogal Inside the Stormwind Portal Room'
+  walk edge=0 2552 (2915.7,-2400.4,0.0) -> 2552 (2650.0,-2570.0,220.0) 54.0s 'walk'
+== dornogal-stormwind
+router plan 2552 (2650.0,-2570.0,220.0) uimap 2339 -> 0 (-8842.0,626.0,94.0) uimap 84: found=1 hops=3 cost=134.7s
+  walk edge=0 2552 (2650.0,-2570.0,220.0) -> 2552 (2982.5,-2398.1,0.0) 64.2s 'walk'
+  portal edge=7 2552 (2982.5,-2398.1,0.0) -> 0 (-9041.0,917.6,0.0) 10.0s 'Click the Portal to Stormwind Inside the Building'
+  walk edge=0 0 (-9041.0,917.6,0.0) -> 0 (-8842.0,626.0,94.0) 60.5s 'walk'
+== dornogal-orgrimmar
+router plan 2552 (2650.0,-2570.0,220.0) uimap 2339 -> 1 (1569.0,-4397.0,16.0) uimap 85: found=1 hops=17 cost=1716.3s
+  walk edge=0 2552 (2650.0,-2570.0,220.0) -> 2552 (2982.5,-2398.1,0.0) 64.2s 'walk'
+  portal edge=7 2552 (2982.5,-2398.1,0.0) -> 0 (-9041.0,917.6,0.0) 10.0s 'Click the Portal to Stormwind Inside the Building'
+  walk edge=0 0 (-9041.0,917.6,0.0) -> 0 (-9124.6,969.9,0.0) 16.9s 'walk'
+  portal edge=13 0 (-9124.6,969.9,0.0) -> 2444 (-1940.7,6875.3,0.0) 10.0s 'Click the Portal to Bel'ameth'
+  walk edge=0 2444 (-1940.7,6875.3,0.0) -> 2444 (-1960.1,6853.7,0.0) 5.0s 'walk'
+  portal edge=14 2444 (-1960.1,6853.7,0.0) -> 1 (7413.9,-449.6,0.0) 10.0s 'Click the Portal to Darkshore Inside the Building'
+  walk edge=0 1 (7413.9,-449.6,0.0) -> 1 (7459.9,-326.6,8.1) 22.5s 'walk'
+  portal edge=558 1 (7459.9,-326.6,8.1) -> 1 (7458.5,-2487.2,462.3) 92.0s 'Lor'danel, Darkshore -> 49'
+  walk edge=0 1 (7458.5,-2487.2,462.3) -> 1 (7375.5,-2205.3,0.0) 50.4s 'walk'
+  walk edge=0 1 (7375.5,-2205.3,0.0) -> 1 (6821.2,-2100.3,0.0) 96.7s ''
+  walk edge=0 1 (6821.2,-2100.3,0.0) -> 1 (3567.7,-1518.3,0.0) 566.6s 'walk'
+  walk edge=0 1 (3567.7,-1518.3,0.0) -> 1 (3565.9,-1517.8,0.0) 0.3s ''
+  walk edge=0 1 (3565.9,-1517.8,0.0) -> 1 (2812.5,-3801.4,0.0) 412.2s 'walk'
+  walk edge=0 1 (2812.5,-3801.4,0.0) -> 1 (2811.0,-3803.1,0.0) 0.4s ''
+  walk edge=0 1 (2811.0,-3803.1,0.0) -> 1 (2469.0,-4839.8,0.0) 187.1s 'walk'
+  walk edge=0 1 (2469.0,-4839.8,0.0) -> 1 (2465.8,-4837.0,0.0) 0.7s ''
+  walk edge=0 1 (2465.8,-4837.0,0.0) -> 1 (1569.0,-4397.0,16.0) 171.2s 'walk'

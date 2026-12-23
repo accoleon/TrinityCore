@@ -4026,6 +4026,11 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
                 return false;
             break;
         }
+        case ModifierTreeType::PlayerHasCompletedQuestOnAccount: // 382
+            // completed quests are stored per character: only this character's are known
+            if (!referencePlayer->IsQuestCompletedBitSet(reqValue))
+                return false;
+            break;
         case ModifierTreeType::PlayerHasActiveTraitSubTree: // 385
         {
             int32 const* traitConfigWithSubtree = referencePlayer->m_activePlayerData->TraitConfigs.FindIf([referencePlayer, reqValue](UF::TraitConfig const& traitConfig)

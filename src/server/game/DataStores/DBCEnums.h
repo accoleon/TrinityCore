@@ -2159,7 +2159,7 @@ enum class ModifierTreeType : int32
     PlayerDataFlagCharacterIsSet                                        = 379, // Player {PlayerDataFlagCharacter} is set
     PlayerIsOnMapWithExpansion                                          = 380, // Player is on map that has {ExpansionID}
 
-    PlayerHasCompletedQuestOnAccount                                    = 382, /*NYI*/ // Player has previously completed quest "{QuestV2}" on account
+    PlayerHasCompletedQuestOnAccount                                    = 382, // Player has previously completed quest "{QuestV2}" on account
     PlayerHasCompletedQuestlineOnAccount                                = 383, /*NYI*/ // Player has completed questline "{Questline}" on account
     PlayerHasCompletedQuestlineQuestCountOnAccount                      = 384, /*NYI*/ // Player has completed "{#Quests}" quests in questline "{Questline}" on account
     PlayerHasActiveTraitSubTree                                         = 385, // Player has active trait config with {TraitSubTree}

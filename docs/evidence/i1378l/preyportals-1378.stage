@@ -1,0 +1,41 @@
+# Eight level 90 hunters of eight classes, both factions, on goal prey at the Hunt Table (Astalor's Sanctum, Silvermoon City).
+# 1271434 is the reward spell of 93086 (it unlocks the Normal difficulty): a quest staged as rewarded does not cast it.
+# The Hara* bots hold the zone quests the Harandar rootways ask for (86898, 91084) and Voidstorm's (86549, 86510);
+# the Void* bots hold the completed Midnight campaign (90806) alone, which opens the Voidstorm portals and the Voidstorm - Harandar pair.
+defaults
+  level 90
+  gear provision dps mplus 10
+  at 0 8628 -4921 18.71
+  goal none
+
+bot Haradk human male deathknight frost
+  quests rewarded 90806 92926 92945 93043 93086 86510 86549 86898 91084
+  .bots cast Haradk 1271434
+
+bot Haradh bloodelf female demonhunter havoc
+  quests rewarded 90806 92926 92945 93043 93086 86510 86549 86898 91084
+  .bots cast Haradh 1271434
+
+bot Haramag human female mage frost
+  quests rewarded 90806 92926 92945 93043 93086 86510 86549 86898 91084
+  .bots cast Haramag 1271434
+
+bot Harasha orc female shaman elemental
+  quests rewarded 90806 92926 92945 93043 93086 86510 86549 86898 91084
+  .bots cast Harasha 1271434
+
+bot Voidhun dwarf male hunter beastmastery
+  quests rewarded 90806 92926 92945 93043 93086
+  .bots cast Voidhun 1271434
+
+bot Voidlok undead male warlock destruction
+  quests rewarded 90806 92926 92945 93043 93086
+  .bots cast Voidlok 1271434
+
+bot Voidpal human male paladin retribution
+  quests rewarded 90806 92926 92945 93043 93086
+  .bots cast Voidpal 1271434
+
+bot Voidwar orc male warrior arms
+  quests rewarded 90806 92926 92945 93043 93086
+  .bots cast Voidwar 1271434

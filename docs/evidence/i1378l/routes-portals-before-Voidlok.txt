@@ -1,0 +1,22 @@
+== table-to-eversong
+router plan 0 (8628.0,-4921.0,18.7) uimap 2393 -> 0 (9065.0,-3931.0,49.0) uimap 2393: found=1 hops=1 cost=185.5s
+  walk edge=0 0 (8628.0,-4921.0,18.7) -> 0 (9065.0,-3931.0,49.0) 185.5s 'walk'
+== eversong-to-table
+router plan 0 (9065.0,-3931.0,49.0) uimap 2393 -> 0 (8628.0,-4921.0,18.7) uimap 2393: found=1 hops=1 cost=185.5s
+  walk edge=0 0 (9065.0,-3931.0,49.0) -> 0 (8628.0,-4921.0,18.7) 185.5s 'walk'
+== table-to-zulaman
+router plan 0 (8628.0,-4921.0,18.7) uimap 2393 -> 0 (4566.0,-7280.0,65.0) uimap 2536: found=0 hops=0 cost=0.0s
+== zulaman-to-table
+router plan 0 (4566.0,-7280.0,65.0) uimap 2536 -> 0 (8628.0,-4921.0,18.7) uimap 2393: found=0 hops=0 cost=0.0s
+== table-to-harandar
+router plan 0 (8628.0,-4921.0,18.7) uimap 2393 -> 2694 (-1355.0,1419.0,1116.0) uimap 2413: found=0 hops=0 cost=0.0s
+== harandar-to-table
+router plan 2694 (-1355.0,1419.0,1116.0) uimap 2413 -> 0 (8628.0,-4921.0,18.7) uimap 2393: found=0 hops=0 cost=0.0s
+== table-to-voidstorm
+router plan 0 (8628.0,-4921.0,18.7) uimap 2393 -> 2771 (980.0,-811.0,-167.0) uimap 2405: found=0 hops=0 cost=0.0s
+== voidstorm-to-table
+router plan 2771 (980.0,-811.0,-167.0) uimap 2405 -> 0 (8628.0,-4921.0,18.7) uimap 2393: found=0 hops=0 cost=0.0s
+== harandar-to-voidstorm
+router plan 2694 (-1355.0,1419.0,1116.0) uimap 2413 -> 2771 (980.0,-811.0,-167.0) uimap 2405: found=0 hops=0 cost=0.0s
+== voidstorm-to-harandar
+router plan 2771 (980.0,-811.0,-167.0) uimap 2405 -> 2694 (-1355.0,1419.0,1116.0) uimap 2413: found=0 hops=0 cost=0.0s

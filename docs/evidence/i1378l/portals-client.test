@@ -1,0 +1,54 @@
+# Each portal between Silvermoon City, The Den and Howling Ridge taken once by a client with the interact key. J is INTERACTTARGET, SoftTargetInteract is 3.
+wth-char Portalia
+expect 'eval WthRoleOverlay:Hide() C_CVar.SetCVar("SoftTargetInteract","3") return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
+type .go xyz 8498.11 -4370.64 -7 0 5.6554
+sleep 20
+shot silvermoon-harandar-before
+type /target Rootway to Harandar
+key j
+sleep 15
+expect 'eval return {i=select(4,UnitPosition("player"))}' 'results[0].i' == 2694
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].x' != 0
+shot silvermoon-harandar-after
+type .go xyz -272.93 -459.84 934.3 2694 4.3221
+sleep 20
+shot harandar-silvermoon-before
+type /target Eversong Rootway
+key j
+sleep 15
+expect 'eval return {i=select(4,UnitPosition("player"))}' 'results[0].i' == 0
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].x' != 0
+shot harandar-silvermoon-after
+type .go xyz 8539.5 -4325.62 21.9 0 3.1456
+sleep 20
+shot silvermoon-voidstorm-before
+key j
+sleep 15
+expect 'eval return {i=select(4,UnitPosition("player"))}' 'results[0].i' == 2771
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].x' != 0
+shot silvermoon-voidstorm-after
+type .go xyz 891.61 -443.66 -123.6 2771 2.2436
+sleep 20
+shot voidstorm-silvermoon-before
+key j
+sleep 15
+expect 'eval return {i=select(4,UnitPosition("player"))}' 'results[0].i' == 0
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].x' != 0
+shot voidstorm-silvermoon-after
+type .go xyz -282.89 -435.96 934.3 2694 2.6376
+sleep 20
+shot harandar-voidstorm-before
+key j
+sleep 15
+expect 'eval return {i=select(4,UnitPosition("player"))}' 'results[0].i' == 2771
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].x' != 0
+shot harandar-voidstorm-after
+type .go xyz 885.11 -455.21 -123.2 2771 3.636
+sleep 20
+shot voidstorm-harandar-before
+type /target Portal to Harandar
+key j
+sleep 15
+expect 'eval return {i=select(4,UnitPosition("player"))}' 'results[0].i' == 2694
+expect 'eval local m=C_Map.GetBestMapForUnit("player") local y,x,_,i=UnitPosition("player") return {m=m,i=i,x=math.floor(x or 0),y=math.floor(y or 0)}' 'results[0].x' != 0
+shot voidstorm-harandar-after

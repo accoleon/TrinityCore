@@ -617,6 +617,7 @@ public:
         static ChatCommandTable botsRouterCommandTable =
         {
             { "parity", HandleBotsRouterParityCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "plan", HandleBotsRouterPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
         };
 
         static ChatCommandTable botsGuideCommandTable =
@@ -4058,6 +4059,28 @@ public:
         sBotQuestMgr->CollectRouterParityTargets(targets);
         for (std::string const& line : sBotRouter->Parity(targets))
             handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots router plan <bot> <map> <x> <y> <z> [<fromMap> <fromX> <fromY> <fromZ>]` - the route the router plans for the
+    /// bot from where it stands (or from the given point) to the point, one line per hop. Read-only.
+    static bool HandleBotsRouterPlanCommand(ChatHandler* handler, std::string_view botName, uint32 map, float x, float y, float z,
+        Optional<uint32> fromMap, Optional<float> fromX, Optional<float> fromY, Optional<float> fromZ)
+    {
+        Player* bot = FindOnlineBotForDebug(handler, botName);
+        if (!bot)
+            return false;
+        BotRouterPos from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
+        if (fromMap && fromX && fromY && fromZ)
+            from = { *fromMap, *fromX, *fromY, *fromZ, 0 };
+        BotRouterConfig cfg;
+        cfg.CanFly = BotTravelMgr::CanFlyByTravel(bot);
+        BotRouterResult const r = sBotRouter->Plan(bot, from, { map, x, y, z, 0 }, cfg);
+        handler->SendSysMessage(Trinity::StringFormat("router plan {} ({:.1f},{:.1f},{:.1f}) uimap {} -> {} ({:.1f},{:.1f},{:.1f}) uimap {}: found={} "
+            "hops={} cost={:.1f}s", from.Map, from.X, from.Y, from.Z, r.FromUiMap, map, x, y, z, r.ToUiMap, r.Found ? 1 : 0, r.Hops.size(), r.TotalS));
+        for (BotRouterHop const& h : r.Hops)
+            handler->SendSysMessage(Trinity::StringFormat("  {} edge={}{} {} ({:.1f},{:.1f},{:.1f}) -> {} ({:.1f},{:.1f},{:.1f}) {:.1f}s '{}'", h.Kind, h.EdgeId,
+                h.Reverse ? " reverse" : "", h.Src.Map, h.Src.X, h.Src.Y, h.Src.Z, h.Dst.Map, h.Dst.X, h.Dst.Y, h.Dst.Z, h.CostS, h.Title));
         return true;
     }
 

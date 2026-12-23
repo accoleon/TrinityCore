@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ConditionMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
@@ -42,6 +43,38 @@ class spell_silvermoon_skip_midnight_intro : public SpellScript
         OnEffectHitTarget += SpellEffectFn(spell_silvermoon_skip_midnight_intro::HandleHitTarget, EFFECT_0, SPELL_EFFECT_COMPLETE_CAMPAIGN);
     }
 };
+
+namespace PlayerConditions
+{
+    // No Fear of the Dark completed, Domus Penumbra and the campaign not
+    static constexpr uint32 VoidstormPortalLeadsToIngress = 152700;
+}
+
+// 1214506 - Portal Effect: Voidstorm
+class spell_silvermoon_portal_effect_voidstorm : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellInfo({ spellInfo->GetEffect(EFFECT_0).TriggerSpell, spellInfo->GetEffect(EFFECT_1).TriggerSpell });
+    }
+
+    // Effect 0 names the portal to The Ingress, effect 1 the one to Howling Ridge: a player takes one of them.
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetHitPlayer();
+        if (!player)
+            return;
+
+        bool const toIngress = ConditionMgr::IsPlayerMeetingCondition(player, PlayerConditions::VoidstormPortalLeadsToIngress);
+        player->CastSpell(player, GetEffectInfo(toIngress ? EFFECT_0 : EFFECT_1).TriggerSpell, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_silvermoon_portal_effect_voidstorm::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
 }
 
 void AddSC_silvermoon_city_midnight()
@@ -50,4 +83,5 @@ void AddSC_silvermoon_city_midnight()
 
     // Spells
     RegisterSpellScript(spell_silvermoon_skip_midnight_intro);
+    RegisterSpellScript(spell_silvermoon_portal_effect_voidstorm);
 }

@@ -552,9 +552,19 @@ bool BotTravelMgr::UsePortal(Player* bot, PlanHop const& hop, std::string& summa
         // A portal spell whose own effect is the delayed teleport (effect 15, no aura) leaves no trace on the bot until
         // it lands MiscValue ms later: an accepted cast of it is the pending teleport.
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
+        // The same for a spell whose dummy effects name such a spell for its script to cast (1214506, Portal Effect: Voidstorm).
+        auto const delayedTeleportSpell = [](SpellInfo const* info)
+        {
+            return info && info->HasEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN);
+        };
+        bool const teleportsLater = delayedTeleportSpell(spellInfo) || (spellInfo
+            && std::ranges::any_of(spellInfo->GetEffects(), [&](SpellEffectInfo const& effect)
+            {
+                return effect.TriggerSpell && delayedTeleportSpell(sSpellMgr->GetSpellInfo(effect.TriggerSpell, bot->GetMap()->GetDifficultyID()));
+            }));
         pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)
             || result == SPELL_FAILED_SPELL_IN_PROGRESS
-            || (result == SPELL_CAST_OK && spellInfo && spellInfo->HasEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN));
+            || (result == SPELL_CAST_OK && teleportsLater);
     }
 
     if (!pending)

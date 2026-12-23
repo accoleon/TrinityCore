@@ -1,0 +1,12 @@
+# The client character that takes each portal once in each direction; it holds the zone quests the rootways ask for
+defaults
+  level 90
+  goal none
+
+bot Portalia Human Female Paladin Protection
+  gear provision tank heroic
+  quests rewarded 90806 86549 86510 86898 91084
+  at 0 8506 -4376 -6
+
+party Portalia
+  camera Portalia manual
