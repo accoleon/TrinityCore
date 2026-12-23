@@ -2823,7 +2823,8 @@ private:
     /// one opened by its lock key spell): then the nearest ready one of them all; with none ready, that nearest.
     /// \a ownEntry, one of \a entries, is the object of the step's own GAMEOBJECT objective: its nearest instance not
     /// left used comes before every other entry, since the other entries' uses do not credit that objective.
-    GameObject* PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId = 0, uint32 ownEntry = 0) const;
+    GameObject* PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId = 0, uint32 ownEntry = 0,
+        State const* state = nullptr) const;
 
     /// Zygor `home <inn>`: walk to the step's innkeeper and bind
     /// the hearthstone through the player path (`WorldSession::SendBindPoint`).

@@ -10283,7 +10283,7 @@ std::vector<uint32> const& BotQuestMgr::GetItemGoldVendors(uint32 itemId)
 }
 
 GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId /*= 0*/,
-    uint32 ownEntry /*= 0*/) const
+    uint32 ownEntry /*= 0*/, State const* state /*= nullptr*/) const
 {
     // An object whose own GAMEOBJECT objective of the step's quest the bot already filled is spent for this quest.
     Quest const* const quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
@@ -10312,9 +10312,12 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
 
     // A use that leaves the object active until a reset: the button/door/goober state, or a lock key spell. The state
     // read is the one this bot sees: a multi-interact object keeps its use per player, and stays ready for the others.
-    auto leftUsed = [bot, &objectiveFilled](GameObject* go)
+    auto leftUsed = [bot, questId, state, &objectiveFilled](GameObject* go)
     {
         if (objectiveFilled(go))
+            return true;
+        // A multi-interact goober this bot used for the quest takes no second use, whatever state it shows.
+        if (state && state->UsedGooberQuest == questId && std::ranges::find(state->UsedGoobers, go->GetGUID()) != state->UsedGoobers.end())
             return true;
         if (go->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY)
             return false;
@@ -10507,7 +10510,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (!pick && state.ClickLootStep == state.Step)
             keep(state.ClickLootSource);
         if (!pick)
-            pick = PickClickObject(bot, clickEntries, step.QuestId);
+            pick = PickClickObject(bot, clickEntries, step.QuestId, 0, &state);
         BotGuideStep single = step;
         if (pick)
             single.GameObjectId = pick->GetEntry();
@@ -10523,7 +10526,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 own && own->Type == QUEST_OBJECTIVE_GAMEOBJECT
                 && std::find(step.TargetIds.begin(), step.TargetIds.end(), uint32(own->ObjectID)) != step.TargetIds.end())
                 ownEntry = uint32(own->ObjectID);
-        GameObject* nearest = PickClickObject(bot, step.TargetIds, step.QuestId, ownEntry);
+        GameObject* nearest = PickClickObject(bot, step.TargetIds, step.QuestId, ownEntry, &state);
         BotGuideStep single = step;
         single.TargetIds.clear();
         if (nearest)
@@ -10778,7 +10781,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // freed Unworthy Initiate respawns, and a click on it then frees nobody - and among
     // the same-named objects too, since the guide pins one of them.
     if (go && go->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY)
-        if (GameObject* ready = PickClickObject(bot, { step.GameObjectId });
+        if (GameObject* ready = PickClickObject(bot, { step.GameObjectId }, 0, 0, &state);
             ready && ready != go && ready->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY)
         {
             if (ready->GetEntry() != step.GameObjectId)
