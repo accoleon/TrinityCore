@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=39384 AND c.name IN ('Cavewalkax','Cavewalkbx')" == 2
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_97_characters_bot_nav_link_moonclaw_cavern_mouth.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_25_01_world_moonclaw_cavern_enter_credit.sql'" == 1
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=1220 AND verified=1 AND from_x=2458 AND to_x=2464.5" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=99074 AND source_type=0" == 1
+log DBErrors.log "99074" == 0
