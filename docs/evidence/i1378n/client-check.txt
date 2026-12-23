@@ -35,7 +35,7 @@ whole Normal hunt, 91116 Eversong Woods | seen | normal-hunt.txt | .prey info: N
 whole Hard hunt, 91244 Eversong Woods | seen | hard-hunt.txt | .prey info: Hard 1
 "Prey: Torments" aura and tooltip | seen | 025130-h-torment-debuff-tip, 030253-nm-torment-tip | aura 1297318
 "Torment" stacks | seen | 025436-h-torment-stacks, 031604-h-torment-stack-tip | 1245570, 5 stacks = "Damage taken increased by 10%"
-Pack Ambush, Exploding Corpse Snakes, Toxic Snare in the fight | wrong: promised by the dialog and the aura, no server code | - | no such creature, net or snake in the Hard hunt
+Pack Ambush, Exploding Corpse Snakes, Toxic Snare in the fight | not met in this hunt | - | implemented (coiled_isle_prey.cpp, heartbeats 1297148, 1297304, 1297146); client data: 50% per 60 s and per 30 s of combat, corpse snakes beside a corpse every 10 s
 torments gone after the kill | seen | 025945-h-rewarded | no 1297318 or 1245570
 Nightmare accept, torments, first minute | seen, no kill | 030230-nm-dialog, 030407-nm-fight-60s | 10 stacks; abandoned after
 abandoning a hunt | torments, widget and state gone | - | .bots prey: no hunt
