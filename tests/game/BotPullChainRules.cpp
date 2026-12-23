@@ -170,6 +170,11 @@ TEST_CASE("BotPullChainRules: the wait point is kept near the tank and looked at
     REQUIRE_FALSE(BeginsStep(true, 6.0f, 14.0f));
     REQUIRE(BeginsStep(true, 3.5f, 9.0f));
     REQUIRE_FALSE(BeginsStep(true, 3.5f, 3.5f));
+    // the walk back to the puller, 75 yd from the boss floor the member stands 14 yd from
+    REQUIRE(LeadsOff(75.0f, 75.0f, 14.0f));
+    // the walk to the step itself, and one that brings the member nearer
+    REQUIRE_FALSE(LeadsOff(0.5f, 40.0f, 30.0f));
+    REQUIRE_FALSE(LeadsOff(20.0f, 20.0f, 60.0f));
 }
 
 TEST_CASE("BotPullChainRules: the wait point is the newest trail point far enough back that stands clear", "[bots][pullchain]")

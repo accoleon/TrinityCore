@@ -973,7 +973,10 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             bool const walking = active == POINT_MOTION_TYPE && bot->isMoving();
             float const leftYd = walking && !bot->movespline->Finalized()
                 ? bot->GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y) : 0.0f;
-            if (Rules::BeginsStep(walking, leftYd, bot->GetExactDist2d(step)) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
+            bool const leadsOff = walking && !bot->movespline->Finalized() && Rules::LeadsOff(
+                step.GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y),
+                wait.GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y), bot->GetExactDist2d(wait));
+            if ((leadsOff || Rules::BeginsStep(walking, leftYd, bot->GetExactDist2d(step))) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
             {
                 // The escape from a pool on the walked way would take the member back, and the walk would lead it in again.
                 float x = step.GetPositionX(), y = step.GetPositionY(), z = step.GetPositionZ();

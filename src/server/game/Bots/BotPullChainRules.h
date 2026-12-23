@@ -214,6 +214,13 @@ namespace BotPullChainRules
         return !walking || (leftYd <= STEP_JOIN_YD && nextYd > leftYd + TRAIL_STEP_YD);
     }
 
+    /// Whether the walk under way leads the member off: it ends \a endToStepYd from the next step, and \a endToWaitYd from the point the member
+    /// is to go to, farther than the member stands (\a waitYd). Such a walk is of an earlier order and is not walked to its end.
+    constexpr bool LeadsOff(float endToStepYd, float endToWaitYd, float waitYd)
+    {
+        return endToStepYd > TRAIL_STEP_YD && endToWaitYd > waitYd;
+    }
+
     /// Whether the tank's trail leads the member nearer the stand than it is: a point ahead of the one it stands at lies nearer the stand.
     template<typename YardsOf, typename StandYdOf>
     constexpr bool TrailLeads(uint32 count, float standYd, YardsOf&& yardsOf, StandYdOf&& standYdOf)
