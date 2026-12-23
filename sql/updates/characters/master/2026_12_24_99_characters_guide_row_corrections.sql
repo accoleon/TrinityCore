@@ -1,0 +1,31 @@
+-- "Stay a While" (70132): the talk with Veritistrasz whose option is 63862 credits the quest's second objective. A guide
+-- that has a row of its own for that objective keeps its rows.
+UPDATE `bot_guide_step` s
+LEFT JOIN (SELECT DISTINCT `guide` FROM `bot_guide_step` WHERE `quest_id` = 70132 AND `action` = 'talk' AND `objective_index` = 2 AND `gossip_option_id` IS NULL) other
+    ON other.`guide` = s.`guide`
+SET s.`objective_index` = 2, s.`complete_cond` = 1789764549
+WHERE s.`quest_id` = 70132 AND s.`action` = 'talk' AND s.`npc_id` = 194076 AND s.`gossip_option_id` = 63862
+    AND s.`complete_cond` = 959969345 AND other.`guide` IS NULL;
+
+-- The kill rows whose guide line writes `| q quest/objective` with a space, which the import does not read: the row belongs to
+-- that quest objective.
+UPDATE `bot_guide_step` s
+JOIN (SELECT 213200 AS npc, 78748 AS quest, 3 AS objective UNION ALL SELECT 213195, 78748, 2 UNION ALL SELECT 226298, 83338, 1
+    UNION ALL SELECT 225218, 80217, 2 UNION ALL SELECT 219801, 83181, 1 UNION ALL SELECT 222612, 83181, 2
+    UNION ALL SELECT 222276, 79998, 2 UNION ALL SELECT 220362, 81672, 2 UNION ALL SELECT 215813, 79260, 2) line ON line.npc = s.`npc_id`
+SET s.`quest_id` = line.quest, s.`objective_index` = line.objective
+WHERE s.`source` = 'zygor' AND s.`action` = 'kill' AND s.`quest_id` IS NULL AND s.`guide` LIKE 'Leveling Guides%';
+
+-- "Under Lock and Key" (65782): the second objective counts the use of Ayasanth's Worldbreaker Cell (375887) at the row's
+-- point; its credit entry 185628 is the freed Ayasanth, a friend who stands elsewhere.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 375887, `npc_id` = NULL, `npc_name` = NULL
+WHERE `source` = 'rxp' AND `quest_id` = 65782 AND `objective_index` = 2 AND `action` = 'kill' AND `npc_id` = 185628;
+
+-- "Cenarius, Keeper of the Grove" (40122): the reminder row in Bel'ameth takes the point of the portal beside it, where nobody gives the
+-- quest; the guide's own accept row is the one in Val'sharah two steps later.
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+JOIN `bot_guide_step` own ON own.`source` = s.`source` AND own.`guide` = s.`guide` AND own.`action` = 'accept' AND own.`quest_id` = 40122 AND own.`step_order` = 3
+WHERE s.`source` = 'rxp' AND s.`action` = 'accept' AND s.`quest_id` = 40122 AND s.`step_order` = 1;
+DELETE s FROM `bot_guide_step` s
+JOIN `bot_guide_step` own ON own.`source` = s.`source` AND own.`guide` = s.`guide` AND own.`action` = 'accept' AND own.`quest_id` = 40122 AND own.`step_order` = 3
+WHERE s.`source` = 'rxp' AND s.`action` = 'accept' AND s.`quest_id` = 40122 AND s.`step_order` = 1;
