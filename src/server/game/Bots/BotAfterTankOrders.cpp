@@ -125,6 +125,18 @@ float BotAfterTankOrders::FightLeftSec(BotInstanceController& controller, Object
     return found == controller.AfterTankState().Parties.end() ? -1.0f : found->second.LeftSec;
 }
 
+bool BotAfterTankOrders::LetsGo(Player const* bot)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !bot->IsInCombat())
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return false;
+    auto const found = controller->AfterTankState().Parties.find(group->GetGUID());
+    return found != controller->AfterTankState().Parties.end() && found->second.LetsGo;
+}
+
 void BotAfterTankOrders::Plan(BotInstanceController& controller, Map* map)
 {
     uint32 const now = getMSTime();
@@ -189,6 +201,32 @@ void BotAfterTankOrders::Plan(BotInstanceController& controller, Map* map)
         party.Health = std::move(seen);
         party.HealthMs = now;
         party.LeftSec = fight.empty() ? -1.0f : party.Pace.LeftSec(health);
+
+        if (living != 1 || fight.empty())
+        {
+            party.AloneMs = 0;
+            party.LetsGo = false;
+        }
+        else
+        {
+            if (!party.AloneMs)
+                party.AloneMs = now ? now : 1;
+            Rules::Hope last;
+            last.Members = uint32(members.size());
+            last.Living = living;
+            last.FightLeftSec = party.LeftSec;
+            for (Player* const member : members)
+                if (!member->IsAlive())
+                    last.Raise = last.Raise || member->IsResurrectRequested() || controller.BattleResLane().OpenOrderOn(member->GetGUID());
+                else if (uint32 const battleRes = sBotRotationMgr->BattleResSpellOf(member))
+                    last.Raise = last.Raise || (Ready(member, battleRes) && script && script->GetCombatResurrectionCharges() > 0);
+            if (!party.LetsGo && Rules::LastLetsGo(last, script && script->IsEncounterInProgress(), getMSTimeDiff(party.AloneMs, now)))
+            {
+                party.LetsGo = true;
+                BotEvent("Group", "controller", "last_lets_go").By("framework").UInt("alone_ms", getMSTimeDiff(party.AloneMs, now))
+                    .Real("fight_left_s", party.LeftSec).UInt("instance_id", map->GetInstanceId()).Emit();
+            }
+        }
 
         if (tankLives || !tankDead || !living || fight.empty() || run->Wipe || run->Ending)
         {

@@ -381,7 +381,7 @@ namespace BotSoakPlan
         /// The time until no touch circle of \a party that leaves \a aura stands or falls untouched, 0 with none.
         uint32 OpenMs(ObjectGuid party, uint32 aura, uint32 nowMs) const;
         /// The time until \a bot steps on the first touch circle on its way, else until the circles its party's boss makes next;
-        /// circles that stand while it has no order count as a second away. -1 with none known.
+        /// circles that stand while it has no order, and those about to be made, count as a second away at least. -1 with none known.
         int32 NextTouchMs(ObjectGuid bot, ObjectGuid party, uint32 nowMs) const;
         /// Whether \a caster's cast \a castId is a cast the lane tracks and has not resolved.
         bool Tracks(ObjectGuid caster, ObjectGuid castId) const;

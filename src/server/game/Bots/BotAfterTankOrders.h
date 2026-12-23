@@ -57,6 +57,8 @@ public:
         std::set<ObjectGuid> Dead;                  // bot-state: owner Party
         std::map<ObjectGuid, uint32> RaisedMs;      // bot-state: owner Party
         uint32 SinceMs = 0;                         // no tank stands since then (0: one does)
+        uint32 AloneMs = 0;                         // one member lives since then (0: more or none)
+        bool LetsGo = false;                        // ... and it lets the boss kill it, until somebody stands beside it
         ObjectGuid Holder;
         std::map<ObjectGuid, Order> Orders;         // bot-state: owner Party
     };
@@ -74,6 +76,9 @@ public:
     static void Plan(BotInstanceController& controller, Map* map);
     /// \a bot's tick: the holder's, an attacked or raised member's defensive, and the threat drop. Called with no controller held.
     static void Act(Player* bot);
+    /// Whether \a bot is the last of its party in a boss fight it cannot win (`BotAfterTankRules::LastLetsGo`): it casts nothing more. Called with
+    /// no controller held.
+    static bool LetsGo(Player const* bot);
     /// Whether \a bot's order moves it: it walks back over ground the party cleared until no creature of the fight is near.
     static bool Step(BotInstanceController& controller, Player* bot, Run& run);
 

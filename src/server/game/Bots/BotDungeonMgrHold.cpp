@@ -20,6 +20,7 @@
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotWayRules.h"
 
 namespace
 {
@@ -108,7 +109,8 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return creature && IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
+            return creature && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
+                && WaitsHostile(Bot, creature, BotWayRules::WAKES_SOON_MS);
         }
     } check{ bot };
 
@@ -336,6 +338,17 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
             bestIndex = reachedIndex[BotPatrolRules::PickStand(reachedSec)];
         tried += tested;
     }
+
+    // Every point walked lies in reach of a creature that waits and is no part of the pull: the nearest clear one round the tank.
+    if (!found && !atPack && reachedIndex.empty())
+        if (Position spot; BotPullApproachOrders::WaitPlaceMoves(bot, run, bot->GetPosition(), spot)
+            && !BotPatrolOrders::DrawCrossedBy(bot, head, patrols, { spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ() }))
+        {
+            candidates.push_back({ spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ() });
+            bestIndex = candidates.size() - 1;
+            bestNearest = nullptr;
+            found = true;
+        }
 
     run.Spot.HoldSpotSet = true;
     run.Spot.HoldX = candidates[bestIndex][0];

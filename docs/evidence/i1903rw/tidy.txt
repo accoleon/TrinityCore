@@ -1,0 +1,15 @@
+tidy-BotAfterTankOrders.txt: errors 0
+tidy-BotAIFollow.txt: errors 0
+tidy-BotDispelPlanner.txt: errors 0
+tidy-BotDungeonMgrHold.txt: errors 0
+tidy-BotDungeonMgrInternal.txt: errors 0
+tidy-BotEncounter.txt: errors 0
+tidy-BotGroundWalk.txt: errors 0
+tidy-BotPrepOrdersPrePull.txt: errors 0
+tidy-BotPullApproachOrders.txt: errors 0
+tidy-BotRotationMgrDispelOrders.txt: errors 0
+tidy-BotRotationMgrTick.txt: errors 0
+tidy-BotSoakPlanner.txt: errors 0
+tidy-BotWayOrders.txt: errors 0
+
+distinct findings in Bots/:

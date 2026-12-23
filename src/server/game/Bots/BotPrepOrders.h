@@ -442,6 +442,9 @@ public:
     /// openers are timed to land (getMSTime). False when the run holds no countdown, or the landing is over 2 s past.
     static bool PrePullOf(Player* bot, ObjectGuid& boss, uint32& landMs);
 
+    /// Whether \a target is the boss a countdown of \a run is for, running or run.
+    static bool PrePullNames(BotInstanceController& controller, BotDungeonMgr::Run const& run, ObjectGuid target);
+
     /// Keeps the members with an open boon fetch or gate errand out of \a run's gather (`Gates.Away`) from their order until
     /// they are back by the \a puller.
     static void TrackAway(BotInstanceController& controller, Map* map, BotDungeonMgr::Run& run, Player* puller, uint32 now);

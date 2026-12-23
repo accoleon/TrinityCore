@@ -1831,7 +1831,7 @@ bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonMgr::Run cons
     std::vector<BotPullApproach::Threat> waiting;
     for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
         if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && !creature->IsCritter() && creature->HasReactState(REACT_AGGRESSIVE)
-            && std::fabs(creature->GetPositionZ() - tank->GetPositionZ()) <= STAND_WAITS_DZ && IsFightableHostile(tank, creature)
+            && std::fabs(creature->GetPositionZ() - tank->GetPositionZ()) <= STAND_WAITS_DZ && WaitsHostile(tank, creature, BotWayRules::WAKES_SOON_MS)
             && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) == run.Pack.end()
             && (!own || std::find(own->begin(), own->end(), creature->GetGUID()) == own->end()))
             waiting.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, tank), spawnId });
@@ -1877,6 +1877,27 @@ bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonMgr::Run cons
             }
         }
     return false;
+}
+
+bool BotPullApproachOrders::WaitPlaceMoves(Player* tank, BotDungeonMgr::Run const& run, Position const& place, Position& spot)
+{
+    if (!run.PullRoute.KeyLevel)
+        return false;
+    bool const held = std::ranges::any_of(tank->GetMap()->GetCreatureBySpawnIdStore(), [&](auto const& entry)
+        {
+            Creature* const creature = entry.second;
+            return creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
+                && std::fabs(creature->GetPositionZ() - place.GetPositionZ()) <= STAND_WAITS_DZ
+                && creature->GetExactDist2d(place) < AggroRadius(creature, tank) + BotWayRules::MARGIN_YD
+                && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) == run.Pack.end()
+                && !BotDungeonDetail::PatrolPathOf(creature) && WaitsHostile(tank, creature, BotWayRules::WAKES_SOON_MS);
+        });
+    if (!held)
+        return false;
+    Creature* blocker = nullptr;
+    float blockerMargin = 0.0f;
+    uint32 tested = 0;
+    return ClearStandSpot(tank, run, { place }, spot, tested, blocker, blockerMargin, STAND_MOVE_STEP_YD);
 }
 
 bool BotPullApproachOrders::LeaveDrawPlace(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
@@ -2481,7 +2502,15 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.FollowSet = false;
         // The place the last fight was led to off a patrol's walk: the puller leaves it, and the members go with the new trail.
         run.Chain.PatrolSpotMs = 0;
-        Position const stop = GatherStop(tank, run);
+        // The members wait there until the stand: no place in reach of a creature that stays behind.
+        Position stop = GatherStop(tank, run);
+        if (Position clear; WaitPlaceMoves(tank, run, stop, clear))
+        {
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "wait_moved").UInt("chain", chain)
+                .Real("from_x", stop.GetPositionX()).Real("from_y", stop.GetPositionY()).Real("x", clear.GetPositionX())
+                .Real("y", clear.GetPositionY()).Real("moved_yd", stop.GetExactDist2d(clear)).Emit();
+            stop = clear;
+        }
         run.Chain.ChainStopX = stop.GetPositionX();
         run.Chain.ChainStopY = stop.GetPositionY();
         run.Chain.ChainStopZ = stop.GetPositionZ();

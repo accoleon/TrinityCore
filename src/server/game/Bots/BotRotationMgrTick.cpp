@@ -412,6 +412,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
+    if (BotAfterTankOrders::LetsGo(bot))
+        return;
 
     BotRotationState& state = StateFor(bot);
 

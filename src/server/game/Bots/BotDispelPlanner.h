@@ -156,6 +156,7 @@ namespace BotDispelPlan
         uint32 OpenMs = 0;              // circles that leave more of it on the party stand or fall untouched this long, and the bearer is healthy enough to wait
         uint32 BurstMs = 0;             // a burst of throws at the party is under way: until its last one has landed
         float BurstLossPct = 0.0f;      // ... and what the aura's ticks take until then, % of the bearer's maximum health
+        uint32 StruckMs = 0;            // members of the party die of the ticks on them unless they are healed: until the last of those ends (`StruckLeftMs`)
         bool SelfCure = false;          // the bearer has a cure of its own ready for it (`SelfCures`), not held for a window
     };
 
@@ -190,6 +191,7 @@ namespace BotDispelPlan
         /// While a burst of throws lands, a healer's global cooldown gives a member about this much, % of its maximum health: an aura that takes
         /// less until the burst is over is cured after it.
         float BurstHealPct = 25.0f;
+        float StruckSafePct = 50.0f;    // while members of the party die unless healed, a bearer the aura leaves with this much health is cured after them
         uint32 GroupBearers = 2;        // a group cure is ordered with this many bearers of its type in reach
     };
 
@@ -211,7 +213,7 @@ namespace BotDispelPlan
         bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
         bool Gathers = false;           // `Application::Gathers`: no cure yet, one takes every stack at the end
         uint32 OpenMs = 0;              // `Application::OpenMs`: the bearer's own long cooldown waits, one use takes every stack at the end
-        uint32 WaitMs = 0;              // no healer's cure this long yet: a burst of throws lands and a heal gives more (`BurstHealPct`)
+        uint32 WaitMs = 0;              // no healer's cure this long yet: a heal gives more (`HealsFirstMs`)
         uint32 RemovedMs = 0;           // when the plan expects it dispelled (0: nobody will before it ends)
     };
 
@@ -221,6 +223,24 @@ namespace BotDispelPlan
     /// Whether \a need is worth its bearer's own long cooldown: it kills the bearer, takes `HeavyLossPct` or more until it ends, or
     /// lowers its maximum health by `DealerLoweredPct` or more.
     bool WorthOwnCure(Need const& need, Config const& config);
+
+    /// What the harmful ticks on one member take until they end.
+    struct Struck
+    {
+        ObjectGuid Member;
+        float HealthPct = 100.0f;       // its health with what absorbs it
+        float LossPct = 0.0f;           // what the ticks take, % of its maximum health
+        uint32 EndsMs = 0;              // until the last of them
+    };
+
+    /// How long the healer's global cooldowns belong to members other than \a bearer that \a struck shows dying of the ticks on them: until the
+    /// last such tick, 0 with none.
+    uint32 StruckLeftMs(std::vector<Struck> const& struck, ObjectGuid bearer);
+
+    /// How long a healer's cure of \a application waits because its global cooldown gives more as a heal: a burst of throws lands and the aura takes
+    /// less than a heal gives until it is over, or other members die unless healed and the bearer comes out of the aura healthy. An aura that
+    /// lowers maximum health does not wait.
+    uint32 HealsFirstMs(Application const& application, Config const& config);
 
     /// The dispel lane's own state: the needs the last plan kept and the parties it covered.
     struct State

@@ -23,6 +23,7 @@
 #include "BotInstanceController.h"
 #include "BotPassageOrders.h"
 #include "BotPerf.h"
+#include "BotPrepOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainRules.h"
@@ -92,6 +93,15 @@ namespace
         return BotWayRules::LeadsPuller(view);
     }
 
+    /// Whether the puller \a tank of \a run stands between two pulls: nothing fights it, no walk of a pull is planned, and no creature of the
+    /// pack it chose is alive.
+    bool RestsTank(Player* tank, BotRunRef const& run)
+    {
+        return !tank->IsInCombat() && !Attacked(tank) && run->Pull.Walk == Run::PullState::WalkPlanState::None && !run->Chain.ChainGathering
+            && !run->Chain.ChainFighting && std::ranges::none_of(run->Pack, [&](ObjectGuid const& guid)
+                { Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); return creature && creature->IsAlive(); });
+    }
+
     /// The run whose member \a bot is walked by the lane: a living member of a keystone run beside its living tank, not the
     /// member ordered to tag a creature; the tank itself on the walks it is led on.
     BotRunRef RunFor(Player* bot)
@@ -104,7 +114,7 @@ namespace
             return {};
         if (entry->Tank == bot->GetGUID())
         {
-            if (LeadsTank(bot, entry))
+            if (LeadsTank(bot, entry) || RestsTank(bot, entry))
                 return entry;
             entry->Way.Members.erase(bot->GetGUID());
             return {};
@@ -129,7 +139,7 @@ namespace
         {
             if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || bot->GetExactDist2d(creature) > READ_YD
                 || !creature->HasReactState(REACT_AGGRESSIVE) || creature->IsCivilian() || creature->IsNeutralToAll()
-                || !BotDungeonDetail::IsFightableHostile(bot, creature))
+                || !BotDungeonDetail::WaitsHostile(bot, creature, BotWayRules::LEAVES_BEFORE_MS))
                 continue;
             Body body;
             body.Id = spawnId;
@@ -228,9 +238,10 @@ namespace
     {
         Row(bot, run, member, result, body, nullptr);
         std::vector<uint64> letGo = std::move(member.LetGo);
-        uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs;
+        uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs, outMs = member.OutMs;
         member = Member();
         member.BackMs = backMs;
+        member.OutMs = outMs;
         member.LetGo = std::move(letGo);
         member.LetGoMs = letGoMs;
         BotSteer::Forget(bot->GetGUID());
@@ -278,6 +289,48 @@ namespace
         return BotWayRules::LengthOf(way) <= maxYd
             && BotWayRules::FirstMeeting(way, SpeedOf(bot), bodies, CountsFor(bot, member, now), lessYd, lookYd).Body < 0;
     }
+
+    /// Leads \a bot out of the reach of a creature that waits and is no part of the pull (`BotWayRules::LeavesReach`): it neither stands,
+    /// rests nor sets out there. True while it walks out.
+    bool WalksOut(BotInstanceController& controller, Player* bot, Run& run, Member& member, std::vector<Body> const& unpulled, uint32 now, bool walking, bool sent)
+    {
+        if (member.Out)
+        {
+            if (walking && !Attacked(bot) && bot->GetExactDist2d(member.WayX, member.WayY) > REACHED_YD * 0.5f && getMSTimeDiff(member.SinceMs, now) < OWN_MAX_MS)
+                return true;
+            return Release(bot, run, member, "out");
+        }
+        if (member.OutMs && getMSTimeDiff(member.OutMs, now) < BotWayRules::OUT_AGAIN_MS)
+            return false;
+        auto const counts = CountsFor(bot, member, now);
+        BotWayRules::Step const here{ bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
+        int32 const in = BotWayRules::InReachOf(unpulled, here, [&](Body const& body, BotPatrolRules::TrackPoint const& at, BotWayRules::Step const& step)
+        {
+            // The pack the run pulls, and the boss a countdown runs for, are walked up to.
+            Creature const* const creature = CreatureOf(bot, body.Id);
+            return creature && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) == run.Pack.end()
+                && !BotPrepOrders::PrePullNames(controller, run, creature->GetGUID()) && counts(body, at, step);
+        });
+        bool const walksInto = in >= 0 && walking && BotWayRules::FirstMeeting(SplineLeft(bot), SpeedOf(bot), unpulled, counts).Body >= 0;
+        if (!BotWayRules::LeavesReach(in >= 0, bot->IsInCombat() || Attacked(bot), sent || BotShelterOrders::EntersNow(bot), !walking, walksInto))
+            return false;
+        for (BotWayRules::Step const& end : BotWayRules::WaysOut(unpulled, here))
+            if (float z = end.Z; WalksClear(bot, unpulled, member, now, end.X, end.Y, z, 0.5f))
+            {
+                member = Member();
+                member.SinceMs = member.OutMs = now ? now : 1;
+                member.Out = true;
+                member.Walk = walking ? "point" : "stand";
+                member.GoalX = member.WayX = end.X;
+                member.GoalY = member.WayY = end.Y;
+                member.GoalZ = z;
+                BotSteer::MoveTo(bot, end.X, end.Y, z, "way_out");
+                member.SplineId = bot->movespline->GetId();
+                Row(bot, run, member, "way_out", &unpulled[in], nullptr);
+                return true;
+            }
+        return false;
+    }
 }
 
 bool BotWayOrders::Leads(Run const& run, ObjectGuid member)
@@ -316,6 +369,19 @@ bool BotWayOrders::Owns(Player* bot)
         return Release(bot, run, member, "errand");
 
     bool const walking = bot->movespline->Initialized() && !bot->movespline->Finalized() && !bot->movespline->isParabolic();
+    if ((!own || member.Out || member.Holds) && getMSTimeDiff(member.OutTestMs, now) >= TEST_MS)
+    {
+        member.OutTestMs = now;
+        if (WalksOut(*entry.Controller(), bot, run, member, Bodies(bot, run, now), now, walking, errand != 0))
+            return true;
+        if (own && !member.SinceMs)
+            return false;
+    }
+    else if (member.Out)
+        return true;
+    // Between two pulls the puller is led out of such a reach alone.
+    if (puller && !LeadsTank(bot, entry))
+        return own ? Release(bot, run, member, "rests") : false;
     if (!own)
     {
         if (!walking || (member.SplineId == bot->movespline->GetId() && getMSTimeDiff(member.TestMs, now) < TEST_MS))

@@ -92,6 +92,24 @@ TEST_CASE("After the tank: the wipe is called with nobody to heal or raise and c
     CHECK_FALSE(CallsWipe({ .Members = 2, .Living = 1 }));
 }
 
+TEST_CASE("The last member of a lost boss fight lets go", "[botaftertank]")
+{
+    Hope hope{ .Members = 5, .Living = 1, .FightLeftSec = 600.0f };
+    CHECK(LastLetsGo(hope, true, 12000));
+    CHECK_FALSE(LastLetsGo(hope, true, 5000));      // the pace still holds the others' damage
+    CHECK_FALSE(LastLetsGo(hope, false, 12000));    // the dead run back into another fight
+    hope.FightLeftSec = 60.0f;
+    CHECK_FALSE(LastLetsGo(hope, true, 12000));
+    hope.FightLeftSec = -1.0f;
+    CHECK_FALSE(LastLetsGo(hope, true, 12000));
+    hope.FightLeftSec = 600.0f;
+    hope.Raise = true;
+    CHECK_FALSE(LastLetsGo(hope, true, 12000));
+    hope.Raise = false;
+    hope.Living = 2;
+    CHECK_FALSE(LastLetsGo(hope, true, 12000));
+}
+
 TEST_CASE("After the tank: the fight's pace from the damage its creatures took", "[botaftertank]")
 {
     Pace pace;

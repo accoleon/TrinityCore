@@ -71,7 +71,8 @@ namespace BotSoakPlan
             if (int64 const inMs = Diff(field.NextMs, nowMs); field.NextMs && inMs >= 0 && (next < 0 || inMs < next))
                 next = int32(inMs);
         }
-        return next;
+        // The circles are made then, and the step on the first of them is a walk later.
+        return next < 0 ? next : std::max(next, StandingMs);
     }
 
     TouchAura const* Member::TouchOf(uint32 aura) const

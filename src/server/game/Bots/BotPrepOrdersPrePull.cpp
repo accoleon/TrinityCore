@@ -381,6 +381,12 @@ bool BotPrepOrders::PrePullOwnsMovement(Player* bot)
     return true;
 }
 
+bool BotPrepOrders::PrePullNames(BotInstanceController& controller, Run const& run, ObjectGuid target)
+{
+    PrePullState const& prePull = PartyOf(controller, run).PrePull;
+    return prePull.Boss == target || prePull.Done == target;
+}
+
 bool BotPrepOrders::PrePullDone(BotInstanceController& controller, Run const& run, ObjectGuid target)
 {
     return PartyOf(controller, run).PrePull.Done == target;

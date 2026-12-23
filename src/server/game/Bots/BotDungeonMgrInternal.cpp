@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotWayRules.h"
 
 namespace
 {
@@ -107,6 +108,17 @@ namespace BotDungeonDetail
                 return false;
 
         return true;
+    }
+
+    bool WaitsHostile(Player* bot, Creature* creature, uint32 withinMs)
+    {
+        if (IsFightableHostile(bot, creature))
+            return true;
+        if (!creature || !creature->IsAlive() || !creature->IsImmuneToPC() || !creature->IsHostileTo(bot))
+            return false;
+        InstanceScript const* const script = creature->GetInstanceScript();
+        uint32 const inMs = script ? script->GetBotBossAttackableInMs(creature) : 0;
+        return inMs && BotWayRules::WakesSoon(IsEncounterBoss(creature), true, inMs, withinMs);
     }
 
     /// The 2D radius inside which \a creature aggroes on \a unit: the core's test (`Creature::CanStartAttack`,

@@ -757,6 +757,45 @@ TEST_CASE("Dispel planner: the bearer the aura costs most at the coming hits is 
     CHECK(cured().empty());
 }
 
+TEST_CASE("Dispel planner: a healthy bearer's cure waits while others die of their ticks unless healed", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    SECTION("who dies")
+    {
+        std::vector<BotDispelPlan::Struck> struck{ { Bearer, 30.0f, 60.0f, 7000 }, { Dps, 40.0f, 39.0f, 8000 } };
+        CHECK(BotDispelPlan::StruckLeftMs(struck, Dps) == 7000);
+        CHECK(BotDispelPlan::StruckLeftMs(struck, Bearer) == 0);
+        struck[1].LossPct = 40.0f;
+        CHECK(BotDispelPlan::StruckLeftMs(struck, Bearer) == 8000);
+        CHECK(BotDispelPlan::StruckLeftMs({}, Bearer) == 0);
+    }
+    SECTION("whose cure waits")
+    {
+        BotDispelPlan::Application application;
+        application.LossPct = 28.0f;
+        application.LeftPct = 72.0f;
+        CHECK(BotDispelPlan::HealsFirstMs(application, config) == 0);
+        application.StruckMs = 6000;
+        CHECK(BotDispelPlan::HealsFirstMs(application, config) == 6000);
+        application.LeftPct = 20.0f;
+        CHECK(BotDispelPlan::HealsFirstMs(application, config) == 0);
+        application.LeftPct = 72.0f;
+        application.LowersHealth = true;
+        CHECK(BotDispelPlan::HealsFirstMs(application, config) == 0);
+    }
+    SECTION("no order until then")
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Raid25();
+        snapshot.Applications[0].LossPct = 28.0f;
+        snapshot.Applications[0].LeftPct = 72.0f;
+        snapshot.Applications[0].StruckMs = 5000;
+        CHECK(Plan(fixture, snapshot).empty());
+        snapshot.Applications[0].StruckMs = 0;
+        CHECK(Plan(fixture, snapshot).size() == 1);
+    }
+}
+
 TEST_CASE("Dispel planner: a healer's cure waits for a burst of throws to land, unless the aura takes more than a heal gives", "[botdispel]")
 {
     BotDispelPlan::Config const config;

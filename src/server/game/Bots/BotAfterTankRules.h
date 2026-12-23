@@ -130,6 +130,17 @@ namespace BotAfterTankRules
         return !(h.FightLeftSec >= 0.0f && h.FightLeftSec <= ENDS_SOON_SEC);
     }
 
+    constexpr float LAST_FIGHT_SEC = 90.0f;
+    constexpr uint32 LAST_ALONE_MS = 10000;
+
+    /// Whether the last living member of a boss fight lets the boss kill it: nobody can be raised, the dead cannot come back before the fight
+    /// ends, and alone it needs longer than the way back and a new pull take. \a aloneMs: since the others are dead, until when the kill time
+    /// still counts their damage.
+    constexpr bool LastLetsGo(Hope const& h, bool boss, uint32 aloneMs)
+    {
+        return boss && h.Members >= 3 && h.Living == 1 && !h.Raise && aloneMs >= LAST_ALONE_MS && h.FightLeftSec > LAST_FIGHT_SEC;
+    }
+
     /// The party's kill time of the fight from the damage its creatures took over the last seconds; -1 before it is measured.
     struct Pace
     {

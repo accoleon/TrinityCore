@@ -382,6 +382,24 @@ namespace BotDispelPlan
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
+    uint32 StruckLeftMs(std::vector<Struck> const& struck, ObjectGuid bearer)
+    {
+        uint32 left = 0;
+        for (Struck const& member : struck)
+            if (member.Member != bearer && member.LossPct >= member.HealthPct)
+                left = std::max(left, member.EndsMs);
+        return left;
+    }
+
+    uint32 HealsFirstMs(Application const& application, Config const& config)
+    {
+        if (application.LowersHealth)
+            return 0;
+        uint32 const burst = application.BurstLossPct < config.BurstHealPct ? application.BurstMs : 0;
+        uint32 const struck = application.LeftPct >= config.StruckSafePct ? application.StruckMs : 0;
+        return std::max(burst, struck);
+    }
+
     std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         std::vector<Need> out;
@@ -406,7 +424,7 @@ namespace BotDispelPlan
             need.HitRisk = application.HitRisk;
             need.Gathers = application.Gathers;
             need.OpenMs = application.OpenMs;
-            need.WaitMs = !application.LowersHealth && application.BurstLossPct < config.BurstHealPct ? application.BurstMs : 0;
+            need.WaitMs = HealsFirstMs(application, config);
             need.SelfCure = application.SelfCure && application.LossPct >= config.SelfCureLossPct;
             for (Need const& previous : lane.Needs())
                 if (previous.Bearer == need.Bearer && previous.Aura == need.Aura && previous.Caster == need.Caster)
@@ -714,7 +732,7 @@ namespace BotDispelPlan
                     continue;
                 }
 
-            // Heals come before cures while a burst of throws lands.
+            // Heals come before cures (`HealsFirstMs`).
             if (need->WaitMs)
                 continue;
 

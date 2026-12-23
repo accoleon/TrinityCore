@@ -857,7 +857,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
 
     // Nothing passes: a follower whose own spot sees the anchor (and is no farther than BOT_STOP_KEEP_FAR_YD, out of every
     // resting creature's reach) keeps it as its stop; any other walks to the anchor's own position (the walk hold waits for
-    // it there).
+    // it there), unless that lies in such a reach itself.
     // The follower's own path to the anchor is cut when it is incomplete (or none) or ends on another floor
     // than the anchor's: a follower that stands below the anchor's floor neither keeps its spot nor walks at the anchor.
     // A path Detour cut to its first MAX_PATH_LENGTH polygons (a long way round: a member walking back from the entrance
@@ -873,7 +873,9 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     _stopPathCut = cut;
     bool const keep = !cut && std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
         && BotEyesMeet(map, phase, mx, my, BotSteer::EyeZ(map, phase, mx, my, mz, me->GetCollisionHeight()), anchor)
-        && sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false);
+        && (sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false)
+            // The anchor stands in such a reach itself: beside it is no better place, and the way lane leads both out of it.
+            || !sBotDungeonMgr->MemberMoveAllowed(me, ax, ay, az, "follow", 0.0f, false));
     bool const far = !keep;
     if (!_stopNoneLogMs || getMSTimeDiff(_stopNoneLogMs, now) >= BOT_STOP_NONE_RELOG_MS)
     {

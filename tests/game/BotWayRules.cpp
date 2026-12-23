@@ -299,3 +299,59 @@ TEST_CASE("Way: the chase past a creature beside the pull meets it and has a way
     REQUIRE(meeting.Body == 0);
     CHECK_FALSE(RoundPoints(way, { { 4248.9f, -5165.7f, 15.0f, 1 } }, {}, 2.0f).empty());
 }
+
+TEST_CASE("Way: a boss the instance lets go soon counts where a place to wait is chosen", "[botway]")
+{
+    CHECK(WakesSoon(true, true, 12000, WAKES_SOON_MS));
+    CHECK_FALSE(WakesSoon(true, true, 12000, LEAVES_BEFORE_MS));
+    CHECK(WakesSoon(true, true, 4000, LEAVES_BEFORE_MS));
+    // Another fight comes first, the moment is not known, or it is no encounter's boss.
+    CHECK_FALSE(WakesSoon(true, true, 60000, WAKES_SOON_MS));
+    CHECK_FALSE(WakesSoon(true, true, 0, WAKES_SOON_MS));
+    CHECK_FALSE(WakesSoon(false, true, 12000, WAKES_SOON_MS));
+}
+
+TEST_CASE("Way: a member in reach of a creature that waits leaves it by the shortest way", "[botway]")
+{
+    // Nalorakk and the places members stood at while the tank drew the last gather.
+    std::vector<Body> const bodies{ Standing(11000646, 5012.4f, -4857.3f, 18.5f) };
+    for (Step const& here : { Step{ 5002.6f, -4848.0f, 0.0f }, Step{ 5008.3f, -4845.0f, 0.0f }, Step{ 4997.9f, -4846.4f, 0.0f } })
+    {
+        REQUIRE(InReachOf(bodies, here, Always) == 0);
+        std::vector<Step> const out = WaysOut(bodies, here);
+        REQUIRE(!out.empty());
+        float const from = std::hypot(here.X - 5012.4f, here.Y + 4857.3f);
+        CHECK(std::hypot(out[0].X - here.X, out[0].Y - here.Y) <= 18.5f - from + OUT_SLACK_YD + 2.0f * STEP_YD);
+        CHECK(InReachOf(bodies, out[0], Always) < 0);
+        // No step of it comes nearer.
+        CHECK(FirstMeeting({ here, out[0] }, 7.0f, bodies, Always).Body < 0);
+    }
+    CHECK(InReachOf(bodies, { 4985.0f, -4850.0f, 0.0f }, Always) < 0);
+    CHECK(InReachOf(bodies, { 5002.6f, -4848.0f, 30.0f }, Always) < 0);
+    CHECK(InReachOf(bodies, { 5002.6f, -4848.0f, 0.0f }, [](auto const&, auto const&, auto const&) { return false; }) < 0);
+}
+
+TEST_CASE("Way: the way out of one reach does not lead through another", "[botway]")
+{
+    std::vector<Body> const bodies{ Standing(1, 0.0f, 0.0f, 12.0f), Standing(2, 24.0f, 0.0f, 12.0f) };
+    std::vector<Step> const out = WaysOut(bodies, { 9.0f, 0.0f, 0.0f });
+    REQUIRE(!out.empty());
+    CHECK(std::fabs(out[0].Y) > 4.0f);
+    for (Step const& end : out)
+    {
+        CHECK(InReachOf(bodies, end, Always) < 0);
+        CHECK(FirstMeeting({ { 9.0f, 0.0f, 0.0f }, end }, 7.0f, bodies, Always).Body < 0);
+    }
+    // A patrol is stepped back from, not left.
+    CHECK(InReachOf({ { 3, 12.0f, { { 0.0f, 0.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 4.0f, 0.0f } } } }, { 3.0f, 0.0f, 0.0f }, Always) < 0);
+}
+
+TEST_CASE("Way: who leaves the reach of a creature that waits", "[botway]")
+{
+    CHECK(LeavesReach(true, false, false, true, false));
+    CHECK(LeavesReach(true, false, false, false, true));
+    CHECK_FALSE(LeavesReach(true, false, false, false, false));     // its walk leads out already
+    CHECK_FALSE(LeavesReach(true, true, false, true, false));
+    CHECK_FALSE(LeavesReach(true, false, true, true, false));
+    CHECK_FALSE(LeavesReach(false, false, false, true, false));
+}

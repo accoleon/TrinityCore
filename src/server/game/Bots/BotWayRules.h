@@ -23,6 +23,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 /// The way of a member that is not the puller past the creatures nobody has pulled (`BotWayOrders`), on plain values so it is
@@ -147,6 +148,92 @@ namespace BotWayRules
         float Y = 0.0f;
         float Z = 0.0f;
     };
+
+    /// A boss the instance lets go within `WAKES_SOON_MS` counts as one that waits where a place to stand or to wait is chosen: the party is
+    /// still there when it can be woken. One that comes free within `LEAVES_BEFORE_MS` is left by whoever stands in its reach.
+    constexpr uint32 WAKES_SOON_MS = 30000;
+    constexpr uint32 LEAVES_BEFORE_MS = 5000;
+    /// \a boss: it is an encounter's, hostile and aggressive; \a immune: no player can attack it yet; \a inMs: until the instance lets it go,
+    /// 0 when that is not known.
+    constexpr bool WakesSoon(bool boss, bool immune, uint32 inMs, uint32 withinMs)
+    {
+        return boss && immune && inMs && inMs <= withinMs;
+    }
+
+    /// A member that stands inside the reach of a creature that waits leaves it by the shortest straight way that comes nearer to none:
+    /// `OUT_MAX_YD` at most, `OUT_SLACK_YD` past the reach, again after `OUT_AGAIN_MS` at the earliest.
+    constexpr float OUT_MAX_YD = 30.0f;
+    constexpr float OUT_SLACK_YD = 1.0f;
+    constexpr uint32 OUT_BEARINGS = 16;
+    constexpr uint32 OUT_AGAIN_MS = 3000;
+
+    /// The standing creature among \a bodies whose reach \a at lies in the deepest, -1 for none. \a counts is asked of each one found.
+    template <typename Counts>
+    int32 InReachOf(std::vector<Body> const& bodies, Step const& at, Counts&& counts)
+    {
+        int32 found = -1;
+        float deepest = 0.0f;
+        for (std::size_t i = 0; i < bodies.size(); ++i)
+        {
+            Body const& body = bodies[i];
+            if (body.Places.empty() || body.Walks() || std::fabs(at.Z - body.Places[0].Z) > FLOOR_YD)
+                continue;
+            float const deep = body.Radius - std::hypot(at.X - body.Places[0].X, at.Y - body.Places[0].Y);
+            if (deep > deepest && counts(body, body.Places[0], at))
+            {
+                deepest = deep;
+                found = int32(i);
+            }
+        }
+        return found;
+    }
+
+    /// The ends of the straight ways out of every standing creature's reach from \a here, the shortest first. None leads nearer to a creature
+    /// \a here is in reach of, nor through another's reach.
+    inline std::vector<Step> WaysOut(std::vector<Body> const& bodies, Step const& here)
+    {
+        std::vector<std::pair<float, Step>> ends;
+        for (uint32 b = 0; b < OUT_BEARINGS; ++b)
+        {
+            float const angle = float(2.0 * M_PI) * float(b) / float(OUT_BEARINGS);
+            for (float yd = STEP_YD; yd <= OUT_MAX_YD; yd += STEP_YD)
+            {
+                Step const at{ here.X + yd * std::cos(angle), here.Y + yd * std::sin(angle), here.Z };
+                bool inside = false, shut = false;
+                for (Body const& body : bodies)
+                {
+                    if (body.Places.empty() || body.Walks() || std::fabs(here.Z - body.Places[0].Z) > FLOOR_YD)
+                        continue;
+                    float const from = std::hypot(here.X - body.Places[0].X, here.Y - body.Places[0].Y);
+                    float const away = std::hypot(at.X - body.Places[0].X, at.Y - body.Places[0].Y);
+                    if (away >= body.Radius + OUT_SLACK_YD)
+                        continue;
+                    inside = true;
+                    // Out of its reach at the start, or nearer than there.
+                    shut = shut || (away < body.Radius && from >= body.Radius) || away < std::min(from, body.Radius) - 0.01f;
+                }
+                if (shut)
+                    break;
+                if (!inside)
+                {
+                    ends.emplace_back(yd, at);
+                    break;
+                }
+            }
+        }
+        std::stable_sort(ends.begin(), ends.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        std::vector<Step> out;
+        for (auto const& [yd, at] : ends)
+            out.push_back(at);
+        return out;
+    }
+
+    /// Whether a bot in reach of a creature that waits leaves it now: \a fights it is in combat, \a sent it is on its way to a spawn the
+    /// party uses there, \a walksInto its walk under way comes nearer to one that waits, \a standing it does not walk.
+    constexpr bool LeavesReach(bool inReach, bool fights, bool sent, bool standing, bool walksInto)
+    {
+        return inReach && !fights && !sent && (standing || walksInto);
+    }
 
     /// The first place of a walk within a creature's radius.
     struct Meeting

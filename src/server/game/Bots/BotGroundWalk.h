@@ -19,6 +19,8 @@
 #define TRINITYCORE_BOT_GROUND_WALK_H
 
 #include "Define.h"
+#include <cmath>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -83,6 +85,13 @@ namespace BotGroundWalk
     /// that gives a way clear of them, the widest first; with none it is the last one's. A walk longer than `Config::MaxWalkYd` is
     /// planned to a point on it out of every area.
     Step WalkRound(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
+        Config const& config = {});
+
+    /// The next leg of a way to (\a toX, \a toY) that stays out of every area widened by one of \a marginsYd, the widest that has such a way
+    /// first; none when every way meets one. The whole way is weighed: of areas side by side, a choice at the first one alone leads to and
+    /// fro before a gap it does not see. A leg is `LEG_LEAST_YD` or longer, a shorter one is no walk.
+    constexpr float LEG_LEAST_YD = 1.0f;
+    std::optional<Step> ClearWay(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
         Config const& config = {});
 
     /// Where a walked path meets the areas.

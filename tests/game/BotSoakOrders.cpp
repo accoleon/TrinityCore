@@ -1197,6 +1197,8 @@ TEST_CASE("Soak lane: the time to a member's next touch circle", "[botsoak]")
     f.Lane.SetFields({ { Raid, Poison, 0, Now + 21000 } });
     REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now) == 21000);
     REQUIRE(f.Lane.NextTouchMs(Guid(2), Guid(901), Now) == -1);
+    // The circles are about to be made: the first step on one is a walk later.
+    REQUIRE(f.Lane.NextTouchMs(Guid(2), Raid, Now + 20800) == 1000);
     REQUIRE(f.Lane.OpenMs(Raid, Poison, Now) == 0);
     // Circles stand, none is this member's yet.
     f.Lane.SetFields({ { Raid, Poison, Now + 4000, Now + 40000 } });

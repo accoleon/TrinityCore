@@ -1013,6 +1013,9 @@ private:
             bool Pocket = false;            // that search found none
             char const* LogResult = "";
             uint64 LogBody = 0;
+            bool Out = false;               // it leaves the reach of a creature that waits
+            uint32 OutMs = 0;               // when it last began to
+            uint32 OutTestMs = 0;
         };
         struct WayState
         {

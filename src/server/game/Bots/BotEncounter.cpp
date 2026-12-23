@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounter.h"
+#include "BotGroundWalk.h"
 #include "BotPerf.h"
 #include "Util.h"
 #include "BotEventLog.h"
@@ -942,6 +943,25 @@ namespace
         std::optional<BotGroundWalk::Disk> const circle = BotAI::PartyCircleOf(bot);
         bool const bound = circle && std::hypot(x - circle->X, y - circle->Y) <= circle->Radius + 0.5f;
         auto const outOfCircle = [&](float px, float py) { return bound && std::hypot(px - circle->X, py - circle->Y) > circle->Radius; };
+        // Round still creatures the whole way is searched first, with the usual yard to each of them and then with less: where several stand
+        // side by side the rim of the first one shows no gap between the others.
+        if (reachOnly && inside.empty())
+        {
+            constexpr float UsualYd = 1.0f;
+            constexpr float LeastYd = 0.25f;
+            std::vector<BotGroundWalk::Disk> reaches;
+            for (Disk const& disk : disks)
+                reaches.push_back({ disk.X, disk.Y, disk.R - UsualYd });
+            float wayZ = 0.0f;
+            if (std::optional<BotGroundWalk::Step> const way = BotGroundWalk::ClearWay(fromX, fromY, x, y, reaches, { UsualYd, LeastYd });
+                way && !outOfCircle(way->X, way->Y) && WaypointFloor(bot, way->X, way->Y, wayZ))
+            {
+                rewritten = rewritten || way->Around;
+                x = way->X;
+                y = way->Y;
+                return rewritten;
+            }
+        }
         constexpr float RimStep = float(M_PI) / 6.0f;
         float const ring = first->R / std::cos(RimStep / 2.0f) + 1.0f;
         float const fromAngle = std::atan2(fromY - first->Y, fromX - first->X);

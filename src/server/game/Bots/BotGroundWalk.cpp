@@ -198,6 +198,32 @@ namespace BotGroundWalk
         return step;
     }
 
+    std::optional<Step> ClearWay(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
+        Config const& config)
+    {
+        for (float const margin : marginsYd)
+        {
+            std::vector<Disk> wide = disks;
+            for (Disk& disk : wide)
+                disk.Radius += margin;
+            Step step = NextStep(fromX, fromY, toX, toY, wide, config);
+            if (step.InsideYd > 0.0f)
+                continue;
+            // From a corner under the walker the way goes on to the next one.
+            if (step.Around && std::hypot(step.X - fromX, step.Y - fromY) < LEG_LEAST_YD)
+            {
+                float const cornerYd = std::hypot(step.X - fromX, step.Y - fromY);
+                Step const on = NextStep(step.X, step.Y, toX, toY, wide, config);
+                if (on.InsideYd > 0.0f || InsideYards(fromX, fromY, on.X, on.Y, wide) > 0.0f)
+                    continue;
+                step = on;
+                step.WayYd += cornerYd;
+            }
+            return step;
+        }
+        return std::nullopt;
+    }
+
     PathMeets FirstGround(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks, float lookYd, float clearYd)
     {
         constexpr float StepYd = 0.5f;

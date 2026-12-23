@@ -179,6 +179,9 @@ public:
     static bool ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
         uint32& tested, Creature*& blocker, float& blockerMargin, float minYd = 0.0f, BotPatrolOrders::StandWatch const* watch = nullptr, float maxYd = 0.0f,
         std::vector<ObjectGuid> const* own = nullptr, bool straight = false);
+    /// Whether \a place, where members of \a run are to wait, lies in reach of a standing creature that is no part of the pull (or of a boss
+    /// the instance lets go soon), and the nearest clear place round it.
+    static bool WaitPlaceMoves(Player* tank, BotDungeonMgr::Run const& run, Position const& place, Position& spot);
     /// The guide's `Party` stand \a stand of a trimmed gather of \a creatures: kept when one of them stands at it, else the nearest clear point
     /// (`ClearStandSpot`) round it, then round the point the puller starts from, which it is when none is clear (\a found false).
     static Position TrimmedStand(Player* tank, BotDungeonMgr::Run const& run, Position const& stand, std::vector<Creature*> const& creatures,

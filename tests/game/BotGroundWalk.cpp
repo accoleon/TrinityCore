@@ -409,3 +409,60 @@ TEST_CASE("A leg back to where an earlier leg began is no way round", "[BotGroun
     CHECK(AtGround(false, 0, 5000, true) == GroundLeg::Hold);
     CHECK(AtGround(false, 5000, 5000, true) == GroundLeg::Cross);
 }
+
+TEST_CASE("Among creatures that stand side by side the whole way is weighed, not the first one's rim", "[BotGroundWalk]")
+{
+    // Nine still creatures round the ward the party has to stand behind, their reach on the walker's centre.
+    constexpr float Reach = 3.42f;
+    std::vector<Disk> disks;
+    for (auto const& [x, y] : { std::pair{ 4990.0f, -4851.6f }, { 5000.1f, -4853.6f }, { 4982.3f, -4860.3f }, { 4984.6f, -4845.0f }, { 5011.5f, -4846.0f },
+        { 5000.2f, -4820.5f }, { 4974.1f, -4863.6f }, { 4986.4f, -4836.2f }, { 4991.5f, -4860.4f } })
+        disks.push_back({ x, y, Reach });
+    float const toX = 4982.24f, toY = -4851.72f;
+
+    auto const arrivesIn = [&](float x, float y)
+    {
+        float walked = 0.0f;
+        for (int i = 0; i < 40; ++i)
+        {
+            float const leftYd = std::hypot(toX - x, toY - y);
+            if (leftYd < 0.5f)
+                return walked;
+            std::optional<Step> const step = ClearWay(x, y, toX, toY, disks, { 1.0f, 0.25f });
+            if (!step)
+                return -1.0f;
+            float const leg = std::hypot(step->X - x, step->Y - y);
+            REQUIRE((leg >= LEG_LEAST_YD || leftYd < LEG_LEAST_YD + 0.01f));
+            // The move is given again every 400 ms at a run.
+            float const go = std::min(leg, 2.8f);
+            float const nx = x + (step->X - x) / leg * go;
+            float const ny = y + (step->Y - y) / leg * go;
+            CHECK(InsideYards(x, y, nx, ny, disks) <= 0.0f);
+            walked += go;
+            x = nx;
+            y = ny;
+        }
+        return -2.0f;
+    };
+    for (auto const& [x, y] : { std::pair{ 4997.0f, -4843.5f }, { 4998.1f, -4847.0f }, { 4995.1f, -4853.3f }, { 4992.8f, -4846.8f }, { 4990.0f, -4846.0f } })
+    {
+        CAPTURE(x, y);
+        float const yards = arrivesIn(x, y);
+        CHECK(yards > 0.0f);
+        CHECK(yards < 26.0f);
+    }
+
+    SECTION("with every gap closed there is no clear way")
+    {
+        for (Disk& disk : disks)
+            disk.Radius = 5.5f;
+        CHECK_FALSE(ClearWay(4997.0f, -4846.5f, toX, toY, disks, { 1.0f, 0.0f }).has_value());
+    }
+    SECTION("nothing on the line: straight on")
+    {
+        std::optional<Step> const step = ClearWay(4997.0f, -4870.0f, 4980.0f, -4880.0f, disks, { 1.0f });
+        REQUIRE(step.has_value());
+        CHECK_FALSE(step->Around);
+        CHECK(step->X == 4980.0f);
+    }
+}

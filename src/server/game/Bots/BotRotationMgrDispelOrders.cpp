@@ -50,6 +50,9 @@ namespace
     /// How far ahead an aura's ticks are counted as a known loss.
     constexpr uint32 BOT_AURA_LOSS_MAX_MS = 20000;
 
+    /// How far ahead the ticks on the party are read for who dies of them unless it is healed: a few of the healer's global cooldowns.
+    constexpr uint32 BOT_DISPEL_STRUCK_MS = 8000;
+
     /// A bearer that still collects an aura is left without a cure while it has this much health, and until a party-wide hit is this near.
     constexpr float BOT_DISPEL_GATHER_FLOOR_PCT = 45.0f;
     constexpr uint32 BOT_DISPEL_GATHER_HIT_MS = 2500;
@@ -218,6 +221,30 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
         snapshot.Parties.push_back(groupGuid);
         uint32 const burstMs = BurstLeftMs(controller, groupGuid);
 
+        // Who dies of the ticks it carries unless it is healed.
+        std::vector<BotDispelPlan::Struck> struck;
+        for (Player* const player : members)
+        {
+            if (!player->IsAlive())
+                continue;
+            std::vector<HostilePeriodicTick> carried;
+            CollectHostilePeriodicTicks(player, BOT_DISPEL_STRUCK_MS, carried);
+            if (carried.empty())
+                continue;
+            BotDispelPlan::Struck member;
+            member.Member = player->GetGUID();
+            float const maxHealth = float(std::max<uint64>(1, player->GetMaxHealth()));
+            member.HealthPct = player->GetHealthPct() + float(player->GetTotalAuraModifier(SPELL_AURA_SCHOOL_ABSORB)) * 100.0f / maxHealth;
+            std::vector<BotAuraLoss::Ticks> all;
+            for (HostilePeriodicTick const& tick : carried)
+            {
+                all.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
+                member.EndsMs = std::max(member.EndsMs, tick.Ticks ? tick.TickMs(tick.Ticks - 1) : tick.LastMs);
+            }
+            member.LossPct = BotAuraLoss::Loss(all) * 100.0f / maxHealth;
+            struck.push_back(member);
+        }
+
         // The debuff applications: every harmful aura of a dispel type on a living member.
         std::vector<Player*> bearers;
         for (Player* const player : members)
@@ -263,6 +290,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 application.LossPct = BotAuraLoss::Loss(own) * 100.0f / maxHealth;
                 application.LeftPct = player->GetHealthPct() - application.LossPct;
                 application.BurstMs = burstMs;
+                application.StruckMs = BotDispelPlan::StruckLeftMs(struck, application.Bearer);
                 if (burstMs)
                 {
                     for (BotAuraLoss::Ticks& tick : own)
