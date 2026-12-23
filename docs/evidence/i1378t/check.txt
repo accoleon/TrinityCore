@@ -1,0 +1,5 @@
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  4  db  3 == 3  SELECT COUNT(*) FROM gameobject_template WHERE entry IN (652
+check: 3 passed, 0 failed
+exit 0

@@ -1,0 +1,115 @@
+07:33:53.926 Islxdruf Guide.quest.objective 5938,-12073 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:33:59.789 Islxlokf Guide.quest.objective 5938,-12072 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:34:03.681 Islxpalf Guide.quest.objective 5940,-12072 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:34:04.003 Islxhunf Guide.quest.objective 5939,-12073 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:35:49.471 Islxpalf Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:36:07.757 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:36:07.757 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:36:10.985 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:36:12.002 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:36:13.387 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:36:15.980 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:36:16.161 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:36:17.554 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:36:21.169 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:36:21.309 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:36:21.309 Islxpalf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:36:52.264 Islxpalf Combat.rotation.fight_end 6135,-12916 {"ms":44669,"kills":0,"result":"died","hp_from":100,"hp_to":0,"entry":258928}
+07:36:52.264 Islxpalf Combat.death.died 6135,-12916 {"cause":"creature","env_type":0,"killer_entry":258928,"killer_guid":"Creature-0-1-0-0-258928-00000006CB","killer_name":"Ral'kala","killer_level":90,"killer_raw_level":90,"killer_max_hp":1414821,"bot_max_hp":291720,"map":0,"x":6135.416015625,"y":-12916.2001953125,"z":0.16686248779296875,"instance":false,"attackers":1,"hp_before"
+07:37:23.380 Islxpalf Guide.cursor.rewound 6136,-12916 {"step":29,"result":"rewound","reason":"summon_cost","to_step":29,"from_step":31,"quest":96503,"npc":265151,"creature":258928,"item":274422,"held":0,"needed":100,"rewinds":1}
+07:37:56.378 Islxhunf Guide.quest.objective 6783,-11977 {"step":29,"quest":96503,"objective":473435,"objective_type":14,"object":227154,"from":0,"to":1,"required":1}
+07:38:04.648 Islxpalf Items.loot.looted 5687,-12455 {"from":"gameobject","entry":652482,"guid":293,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:38:20.580 Islxpalf Items.loot.looted 5476,-12553 {"from":"gameobject","entry":653064,"guid":294,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:38:51.190 Islxpalf Items.loot.looted 5333,-12546 {"from":"gameobject","entry":673863,"guid":334,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:39:05.127 Islxpalf Items.loot.looted 5198,-12510 {"from":"gameobject","entry":652482,"guid":335,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:39:19.803 Islxpalf Items.loot.looted 5175,-12619 {"from":"gameobject","entry":673863,"guid":333,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:39:21.603 Islxhunf Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:39:36.902 Islxdruf Guide.quest.objective 6783,-11977 {"step":29,"quest":96503,"objective":473435,"objective_type":14,"object":227154,"from":0,"to":1,"required":1}
+07:39:40.260 Islxhunf Combat.rotation.cast 6134,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:39:40.323 Islxpalf Items.loot.looted 5615,-13217 {"from":"gameobject","entry":673863,"guid":332,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:39:41.596 Islxhunf Combat.rotation.cast 6134,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:39:46.943 Islxhunf Combat.rotation.cast 6126,-12922 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:39:52.300 Islxhunf Combat.rotation.cast 6134,-12917 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:39:56.827 Islxpalf Items.loot.looted 5717,-13145 {"from":"gameobject","entry":653064,"guid":331,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:40:05.880 Islxhunf Guide.quest.objective 6141,-12914 {"step":31,"quest":96503,"objective":473437,"objective_type":0,"object":258928,"from":0,"to":1,"required":1}
+07:40:16.092 Islxpalf Items.loot.looted 5954,-12858 {"from":"gameobject","entry":673863,"guid":329,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:40:18.761 Islxhunf Combat.rotation.fight_end 6149,-12824 {"ms":39982,"kills":2,"result":"won","hp_from":100,"hp_to":91.77889251708984,"entry":258928}
+07:40:38.108 Islxpalf Items.loot.looted 6178,-12863 {"from":"gameobject","entry":652482,"guid":327,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:40:47.902 Islxdruf Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:40:51.694 Islxlokf Guide.quest.objective 6782,-11977 {"step":29,"quest":96503,"objective":473435,"objective_type":14,"object":227154,"from":0,"to":1,"required":1}
+07:40:58.172 Islxpalf Items.loot.looted 6186,-13023 {"from":"gameobject","entry":653064,"guid":328,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:41:06.434 Islxdruf Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"194223 (-> 102560)","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":206}
+07:41:09.021 Islxdruf Combat.rotation.cast 6126,-12922 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"202770","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":209}
+07:41:10.987 Islxdruf Combat.rotation.cast 6125,-12924 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"194223 (-> 102560)","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":206}
+07:41:10.987 Islxdruf Combat.rotation.cast 6125,-12924 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"202770","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":209}
+07:41:17.740 Islxdruf Combat.rotation.cast 6125,-12924 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"194223 (-> 102560)","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":206}
+07:41:17.740 Islxdruf Combat.rotation.cast 6125,-12924 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"202770","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":209}
+07:41:18.332 Islxhunf Guide.quest.turned_in 8550,-4924 {"step":33,"quest":96503,"quest_level":90,"to":"npc","entry":246231,"xp":0,"reward_item":0}
+07:41:30.414 Islxpalf Items.loot.looted 6526,-12699 {"from":"gameobject","entry":673863,"guid":296,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:41:35.535 Islxdruf Combat.rotation.fight_end 6125,-12924 {"ms":29444,"kills":1,"result":"won","hp_from":100,"hp_to":39.068119049072266,"entry":258928}
+07:41:35.656 Islxdruf Guide.quest.objective 6125,-12924 {"step":31,"quest":96503,"objective":473437,"objective_type":0,"object":258928,"from":0,"to":1,"required":1}
+07:42:00.107 Islxlokf Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:42:29.022 Islxpalf Items.loot.skip 6642,-12842 {"why":"unreached","entry":653064,"guid":346}
+07:42:29.779 Islxdruf Guide.quest.turned_in 8551,-4924 {"step":33,"quest":96503,"quest_level":90,"to":"npc","entry":246231,"xp":0,"reward_item":0}
+07:42:52.258 Islxlokf Combat.rotation.fight_end 6109,-12940 {"ms":24389,"kills":1,"result":"won","hp_from":100,"hp_to":73.08232116699219,"entry":258928}
+07:42:52.309 Islxlokf Guide.quest.objective 6109,-12940 {"step":31,"quest":96503,"objective":473437,"objective_type":0,"object":258928,"from":0,"to":1,"required":1}
+07:43:08.963 Islxhunf Guide.step.failed 11124,-4509 {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone)","step":14,"zygor_step":8,"action":"use","quest_id":88719,"reason":"objective_no_credit","detail":"objective total 1 after 30000 ms in place","framework_attempts":1,"then":"relog"}
+07:43:15.377 Islxpalf Items.loot.skip 6688,-12026 {"why":"unreached","entry":653064,"guid":301}
+07:43:45.702 Islxpalf Items.loot.skip 6688,-12026 {"why":"unreached","entry":652482,"guid":297}
+07:44:00.314 Islxlokf Guide.quest.turned_in 8551,-4924 {"step":33,"quest":96503,"quest_level":90,"to":"npc","entry":246231,"xp":0,"reward_item":0}
+07:44:15.992 Islxpalf Items.loot.skip 6739,-11964 {"why":"unreached","entry":653064,"guid":298}
+07:44:43.039 Islxlokf Guide.step.failed 714,-541 {"guide":"RestedXP Midnight\\a) BVoidstorm Part 2 (H)","step":4,"zygor_step":2,"action":"kill","quest_id":86510,"reason":"interaction_no_credit","detail":"'Void Researcher Anomander' (entry 248328) is not an objective, starter or ender of quest 86510","framework_attempts":1,"then":"relog"}
+07:44:46.342 Islxpalf Items.loot.skip 6739,-11964 {"why":"unreached","entry":652482,"guid":300}
+07:45:15.947 Islxpalf Items.loot.looted 6683,-11922 {"from":"gameobject","entry":673863,"guid":299,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:45:42.288 Islxpalf Items.loot.looted 6758,-11694 {"from":"gameobject","entry":652482,"guid":2940,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:45:52.922 Islxpalf Items.loot.looted 6828,-11654 {"from":"gameobject","entry":673863,"guid":2939,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:46:19.508 Islxpalf Items.loot.looted 6925,-11222 {"from":"gameobject","entry":652482,"guid":2938,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:46:36.521 Islxpalf Items.loot.looted 6948,-11169 {"from":"gameobject","entry":673863,"guid":2946,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:46:45.618 Islxpalf Items.loot.looted 6879,-11000 {"from":"gameobject","entry":653064,"guid":2944,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:47:00.797 Islxpalf Items.loot.looted 6783,-11030 {"from":"gameobject","entry":653064,"guid":2945,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:47:27.881 Islxpalf Items.loot.looted 6000,-10943 {"from":"gameobject","entry":652482,"guid":2943,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:48:42.896 Islxpalf Items.loot.skip 5888,-10908 {"why":"unreached","entry":653064,"guid":2979}
+07:49:25.646 Islxpalf Items.loot.skip 5817,-10945 {"why":"unreached","entry":653064,"guid":2982}
+07:49:30.957 Islxpalf Items.loot.looted 5793,-11139 {"from":"gameobject","entry":653064,"guid":2981,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:49:50.441 Islxpalf Items.loot.looted 5947,-11244 {"from":"gameobject","entry":673863,"guid":2937,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:50:43.117 Islxpalf Items.loot.looted 5384,-11149 {"from":"gameobject","entry":652482,"guid":2980,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:51:00.801 Islxpalf Items.loot.looted 5189,-11364 {"from":"gameobject","entry":653064,"guid":2983,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:52:09.444 Islxpalf Items.loot.skip 5152,-11436 {"why":"unreached","entry":673863,"guid":2984}
+07:53:04.604 Islxpalf Items.loot.skip 5052,-11122 {"why":"unreached","entry":673863,"guid":2985}
+07:53:48.557 Islxpalf Items.loot.looted 5994,-10940 {"from":"gameobject","entry":652482,"guid":2999,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:54:21.425 Islxpalf Items.loot.looted 6783,-11030 {"from":"gameobject","entry":653064,"guid":3004,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:54:28.729 Islxpalf Items.loot.looted 6877,-10999 {"from":"gameobject","entry":653064,"guid":3003,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:54:49.770 Islxpalf Items.loot.looted 6947,-11165 {"from":"gameobject","entry":673863,"guid":3005,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:54:54.836 Islxdruf Guide.step.failed 11002,-4192 {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone)","step":41,"quest_id":86805,"reason":"hop_failed","detail":"from map 2858 (11002, -4192, 18) to map 2858 (10999, -4199): walk hop 1/1 'walk' to (10999, -4199, 25) made no progress for 45 s (268 yd left, path)","th
+07:55:03.179 Islxpalf Items.loot.looted 6923,-11222 {"from":"gameobject","entry":652482,"guid":3000,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:55:30.504 Islxpalf Items.loot.looted 6832,-11650 {"from":"gameobject","entry":673863,"guid":3001,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:55:42.099 Islxpalf Items.loot.looted 6764,-11689 {"from":"gameobject","entry":652482,"guid":3002,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:56:15.881 Islxpalf Items.loot.looted 6691,-11917 {"from":"gameobject","entry":673863,"guid":3011,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:56:20.456 Islxpalf Items.loot.looted 6696,-11957 {"from":"gameobject","entry":652482,"guid":3012,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:56:27.524 Islxpalf Items.loot.looted 6724,-11981 {"from":"gameobject","entry":652482,"guid":3009,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:56:30.286 Islxpalf Items.loot.looted 6747,-11955 {"from":"gameobject","entry":653064,"guid":3010,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:57:08.094 Islxpalf Items.loot.looted 6688,-12021 {"from":"gameobject","entry":653064,"guid":3013,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:58:04.020 Islxpalf Items.loot.looted 6527,-12699 {"from":"gameobject","entry":673863,"guid":3036,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:58:09.579 Islxpalf Items.loot.looted 6574,-12840 {"from":"gameobject","entry":653064,"guid":3043,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:59:00.685 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:59:00.685 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:59:01.088 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:59:02.104 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:59:03.514 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:59:06.111 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:59:06.281 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:59:07.643 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:59:11.138 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:59:11.671 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:59:13.030 Islxpalf Combat.rotation.cast 6136,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:59:28.094 Islxpalf Combat.rotation.fight_end 6136,-12916 {"ms":27680,"kills":1,"result":"won","hp_from":100,"hp_to":55.76640701293945,"entry":258928}
+07:59:28.153 Islxpalf Guide.quest.objective 6136,-12916 {"step":31,"quest":96503,"objective":473437,"objective_type":0,"object":258928,"from":0,"to":1,"required":1}
+08:01:13.525 Islxpalf Guide.quest.turned_in 8550,-4924 {"step":33,"quest":96503,"quest_level":90,"to":"npc","entry":246231,"xp":0,"reward_item":0}
+08:01:13.774 Islxpalf Guide.cursor.rewound 8553,-4922 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":1}
+08:01:14.025 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":2}
+08:01:14.277 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":3}
+08:01:14.537 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":4}
+08:01:14.789 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":5}
+08:01:15.040 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":6}
+08:01:15.293 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":7}
+08:01:15.544 Islxpalf Guide.cursor.rewound 8554,-4921 {"step":26,"result":"requeued","reason":"unfinished_quest","quest":96528,"to_step":26,"action":"kill","rewind":8}

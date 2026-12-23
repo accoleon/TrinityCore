@@ -1,0 +1,113 @@
+07:06:39.602 Islxdrue Guide.quest.objective 5938,-12073 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:06:49.378 Islxpale Guide.quest.objective 5939,-12073 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:06:49.640 Islxhune Guide.quest.objective 5939,-12073 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:06:55.604 Islxloke Guide.quest.objective 5939,-12072 {"step":22,"quest":96503,"objective":474873,"objective_type":0,"object":267632,"from":0,"to":1,"required":1}
+07:08:35.134 Islxpale Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:08:53.358 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:08:53.358 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:08:55.377 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:08:56.192 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:09:00.407 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:09:00.408 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:09:01.797 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:09:05.375 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"31884","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":204}
+07:09:05.989 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"343527","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":205}
+07:09:07.402 Islxpale Combat.rotation.cast 6135,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"375576","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":212}
+07:09:39.281 Islxpale Combat.rotation.fight_end 6133,-12913 {"ms":46004,"kills":0,"result":"died","hp_from":100,"hp_to":0,"entry":258928}
+07:09:39.281 Islxpale Combat.death.died 6133,-12913 {"cause":"creature","env_type":0,"killer_entry":258928,"killer_guid":"Creature-0-1-0-0-258928-00000003FB","killer_name":"Ral'kala","killer_level":90,"killer_raw_level":90,"killer_max_hp":1414821,"bot_max_hp":291720,"map":0,"x":6133.978515625,"y":-12913.3486328125,"z":0.07194137573242188,"instance":false,"attackers":7,"hp_before"
+07:10:10.379 Islxpale Guide.cursor.rewound 6133,-12913 {"step":29,"result":"rewound","reason":"summon_cost","to_step":29,"from_step":31,"quest":96503,"npc":265151,"creature":258928,"item":274422,"held":0,"needed":100,"rewinds":1}
+07:10:47.215 Islxhune Guide.quest.objective 6782,-11976 {"step":29,"quest":96503,"objective":473435,"objective_type":14,"object":227154,"from":0,"to":1,"required":1}
+07:10:52.371 Islxpale Items.loot.looted 5687,-12455 {"from":"gameobject","entry":652482,"guid":175,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:11:08.327 Islxpale Items.loot.looted 5476,-12553 {"from":"gameobject","entry":653064,"guid":176,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:11:32.498 Islxpale Items.loot.looted 5333,-12546 {"from":"gameobject","entry":673863,"guid":216,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:11:48.959 Islxpale Items.loot.looted 5197,-12510 {"from":"gameobject","entry":652482,"guid":217,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:12:09.344 Islxhune Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:12:10.873 Islxpale Items.loot.looted 5174,-12621 {"from":"gameobject","entry":673863,"guid":215,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:12:26.660 Islxloke Guide.quest.objective 6783,-11977 {"step":29,"quest":96503,"objective":473435,"objective_type":14,"object":227154,"from":0,"to":1,"required":1}
+07:12:29.028 Islxhune Combat.rotation.cast 6134,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:12:30.367 Islxhune Combat.rotation.cast 6134,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:12:34.459 Islxdrue Guide.quest.objective 6781,-11976 {"step":29,"quest":96503,"objective":473435,"objective_type":14,"object":227154,"from":0,"to":1,"required":1}
+07:12:34.621 Islxpale Items.loot.looted 5614,-13217 {"from":"gameobject","entry":673863,"guid":214,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:12:35.730 Islxhune Combat.rotation.cast 6129,-12918 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:12:41.092 Islxhune Combat.rotation.cast 6143,-12907 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"19574","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":197}
+07:12:51.044 Islxpale Items.loot.looted 5715,-13147 {"from":"gameobject","entry":653064,"guid":213,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:12:55.807 Islxhune Combat.rotation.fight_end 6140,-12910 {"ms":28296,"kills":1,"result":"won","hp_from":100,"hp_to":78.69873809814453,"entry":258928}
+07:12:55.977 Islxhune Guide.quest.objective 6140,-12910 {"step":31,"quest":96503,"objective":473437,"objective_type":0,"object":258928,"from":0,"to":1,"required":1}
+07:13:10.484 Islxpale Items.loot.looted 5958,-12857 {"from":"gameobject","entry":673863,"guid":211,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:13:21.590 Islxpale Items.loot.looted 6178,-12863 {"from":"gameobject","entry":652482,"guid":209,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:13:37.400 Islxloke Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:13:41.563 Islxpale Items.loot.looted 6186,-13024 {"from":"gameobject","entry":653064,"guid":210,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:13:45.939 Islxdrue Guide.quest.objective 6136,-12916 {"step":30,"quest":96503,"objective":473436,"objective_type":3,"object":265151,"from":0,"to":1,"required":1}
+07:14:06.276 Islxdrue Combat.rotation.cast 6134,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"202770","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":209}
+07:14:10.842 Islxdrue Combat.rotation.cast 6134,-12916 {"what":"not_cast","gate":"victim_takes_no_damage","strategy":"native","spell":"202770","target":"Ral'kala","target_entry":258928,"site":"BotRotationMgrDsl.cpp:1162","line":209}
+07:14:13.942 Islxpale Items.loot.looted 6526,-12699 {"from":"gameobject","entry":673863,"guid":208,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:14:32.789 Islxloke Combat.rotation.fight_end 6135,-12918 {"ms":36806,"kills":1,"result":"won","hp_from":100,"hp_to":31.445377349853516,"entry":258928}
+07:14:32.798 Islxdrue Combat.rotation.fight_end 6186,-12804 {"ms":30803,"kills":1,"result":"won","hp_from":95.2074966430664,"hp_to":54.51020431518555,"entry":258928}
+07:14:32.818 Islxdrue Guide.quest.objective 6186,-12804 {"step":31,"quest":96503,"objective":473437,"objective_type":0,"object":258928,"from":0,"to":1,"required":1}
+07:14:34.428 Islxpale Items.loot.skip 6663,-12767 {"why":"unreached","entry":653064,"guid":228}
+07:14:41.207 Islxhune Guide.quest.turned_in 8550,-4924 {"step":33,"quest":96503,"quest_level":90,"to":"npc","entry":246231,"xp":0,"reward_item":0}
+07:14:41.627 Islxloke Combat.rotation.fight_end 6135,-12918 {"ms":0,"kills":0,"result":"died","hp_from":2.326936721801758,"hp_to":0,"entry":258928}
+07:14:41.627 Islxloke Combat.death.died 6135,-12918 {"cause":"creature","env_type":0,"killer_entry":258928,"killer_guid":"Creature-0-1-0-0-258928-0000000583","killer_name":"Ral'kala","killer_level":90,"killer_raw_level":90,"killer_max_hp":1414821,"bot_max_hp":926540,"map":0,"x":6135.35302734375,"y":-12918.16796875,"z":0.18054962158203125,"instance":false,"attackers":1,"hp_before"
+07:15:06.842 Islxloke Guide.cursor.rewound 6135,-12918 {"step":29,"result":"rewound","reason":"summon_cost","to_step":29,"from_step":31,"quest":96503,"npc":265151,"creature":258928,"item":274422,"held":0,"needed":100,"rewinds":1}
+07:15:55.693 Islxdrue Guide.quest.turned_in 8550,-4924 {"step":33,"quest":96503,"quest_level":90,"to":"npc","entry":246231,"xp":0,"reward_item":0}
+07:16:01.048 Islxpale Items.loot.looted 6692,-12027 {"from":"gameobject","entry":653064,"guid":182,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:16:11.154 Islxpale Items.loot.looted 6721,-11986 {"from":"gameobject","entry":652482,"guid":178,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:16:16.255 Islxloke Items.loot.looted 4441,-12376 {"from":"gameobject","entry":673863,"guid":220,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:16:30.941 Islxhune Guide.step.failed 11124,-4509 {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone)","step":14,"zygor_step":8,"action":"use","quest_id":88719,"reason":"objective_no_credit","detail":"objective total 1 after 30000 ms in place","framework_attempts":1,"then":"relog"}
+07:16:32.819 Islxpale Items.loot.skip 6704,-11953 {"why":"unreached","entry":652482,"guid":181}
+07:16:37.399 Islxpale Items.loot.looted 6687,-11921 {"from":"gameobject","entry":673863,"guid":180,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:16:50.104 Islxloke Items.loot.skip 4382,-12520 {"why":"unreached","entry":652482,"guid":221}
+07:16:50.750 Islxpale Items.loot.looted 6746,-11951 {"from":"gameobject","entry":653064,"guid":179,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:17:07.741 Islxloke Items.loot.looted 4404,-12153 {"from":"gameobject","entry":653064,"guid":2821,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:17:14.032 Islxloke Items.loot.looted 4486,-11991 {"from":"gameobject","entry":652482,"guid":2820,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:17:24.284 Islxpale Items.loot.looted 6759,-11693 {"from":"gameobject","entry":652482,"guid":202,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:17:37.879 Islxpale Items.loot.looted 6827,-11652 {"from":"gameobject","entry":673863,"guid":201,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:17:45.505 Islxloke Items.loot.looted 4534,-11930 {"from":"gameobject","entry":673863,"guid":2819,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:17:53.844 Islxloke Items.loot.looted 4593,-11913 {"from":"gameobject","entry":653064,"guid":2818,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:18:06.447 Islxpale Items.loot.looted 6925,-11222 {"from":"gameobject","entry":652482,"guid":200,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:18:18.798 Islxpale Items.loot.looted 6948,-11169 {"from":"gameobject","entry":673863,"guid":2830,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:18:25.117 Islxpale Items.loot.looted 6880,-11002 {"from":"gameobject","entry":653064,"guid":2828,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:18:40.507 Islxpale Items.loot.looted 6783,-11030 {"from":"gameobject","entry":653064,"guid":2829,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:19:07.573 Islxpale Items.loot.looted 5999,-10943 {"from":"gameobject","entry":652482,"guid":2827,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:19:22.473 Islxloke Items.loot.skip 4564,-11877 {"why":"unreached","entry":652482,"guid":2817}
+07:19:42.693 Islxpale Items.loot.skip 5888,-10908 {"why":"unreached","entry":653064,"guid":2865}
+07:19:52.043 Islxloke Items.loot.looted 4137,-12355 {"from":"gameobject","entry":652482,"guid":2815,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:20:05.767 Islxpale Items.loot.skip 5817,-10945 {"why":"unreached","entry":653064,"guid":2868}
+07:20:11.087 Islxpale Items.loot.looted 5793,-11140 {"from":"gameobject","entry":653064,"guid":2867,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:20:34.402 Islxpale Items.loot.looted 5385,-11149 {"from":"gameobject","entry":652482,"guid":2866,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:20:51.830 Islxpale Items.loot.looted 5190,-11363 {"from":"gameobject","entry":653064,"guid":2824,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:21:19.350 Islxpale Items.loot.skip 5152,-11436 {"why":"unreached","entry":673863,"guid":2825}
+07:21:39.508 Islxpale Items.loot.skip 5052,-11122 {"why":"unreached","entry":673863,"guid":2870}
+07:22:00.268 Islxpale Items.loot.looted 4620,-11807 {"from":"gameobject","entry":652482,"guid":2817,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:22:03.755 Islxloke Items.loot.skip 5152,-11436 {"why":"unreached","entry":673863,"guid":2825}
+07:22:23.943 Islxloke Items.loot.skip 5052,-11122 {"why":"unreached","entry":673863,"guid":2870}
+07:22:34.804 Islxpale Items.loot.looted 4489,-11991 {"from":"gameobject","entry":652482,"guid":2880,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:22:46.143 Islxpale Items.loot.looted 4404,-12151 {"from":"gameobject","entry":653064,"guid":2879,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:22:49.237 Islxloke Items.loot.looted 5812,-10938 {"from":"gameobject","entry":653064,"guid":2868,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:23:01.839 Islxpale Items.loot.looted 4440,-12374 {"from":"gameobject","entry":673863,"guid":2873,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:23:09.648 Islxloke Items.loot.skip 5853,-10930 {"why":"unreached","entry":653064,"guid":2865}
+07:23:19.521 Islxpale Items.loot.skip 4382,-12520 {"why":"unreached","entry":652482,"guid":221}
+07:23:28.832 Islxloke Items.loot.looted 5946,-11244 {"from":"gameobject","entry":673863,"guid":2882,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:24:00.118 Islxloke Items.loot.looted 6783,-11030 {"from":"gameobject","entry":653064,"guid":2913,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:24:13.222 Islxloke Items.loot.looted 6878,-10999 {"from":"gameobject","entry":653064,"guid":2911,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:24:22.054 Islxloke Items.loot.looted 6950,-11169 {"from":"gameobject","entry":673863,"guid":2887,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:24:42.236 Islxloke Items.loot.looted 6923,-11221 {"from":"gameobject","entry":652482,"guid":2886,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:24:52.542 Islxpale Items.loot.looted 5048,-9685 {"from":"gameobject","entry":652482,"guid":2912,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:25:06.336 Islxloke Items.loot.looted 6832,-11650 {"from":"gameobject","entry":673863,"guid":2883,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:25:24.061 Islxloke Items.loot.looted 6765,-11688 {"from":"gameobject","entry":652482,"guid":2881,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:26:08.675 Islxloke Items.loot.looted 6689,-11919 {"from":"gameobject","entry":673863,"guid":2891,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:26:13.217 Islxloke Items.loot.looted 6696,-11957 {"from":"gameobject","entry":652482,"guid":2892,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:26:20.752 Islxloke Items.loot.looted 6724,-11981 {"from":"gameobject","entry":652482,"guid":2889,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:26:26.286 Islxloke Items.loot.looted 6747,-11954 {"from":"gameobject","entry":653064,"guid":2890,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:26:37.147 Islxloke Items.loot.looted 6688,-12020 {"from":"gameobject","entry":653064,"guid":2893,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:28:01.714 Islxdrue Guide.step.failed 11002,-4192 {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone)","step":41,"quest_id":86805,"reason":"hop_failed","detail":"from map 2858 (11002, -4192, 18) to map 2858 (10999, -4199): walk hop 1/1 'walk' to (10999, -4199, 25) made no progress for 45 s (268 yd left, path)","th
+07:28:14.367 Islxloke Items.loot.looted 5958,-12857 {"from":"gameobject","entry":673863,"guid":2929,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:28:25.506 Islxloke Items.loot.looted 6178,-12863 {"from":"gameobject","entry":652482,"guid":2927,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:28:52.945 Islxpale Guide.step.failed 4910,-10201 {"guide":"Leveling Guides\\Midnight (80-90)\\Extra Storylines\\Prey: Season 2","step":29,"zygor_step":16,"action":"collect","quest_id":96503,"reason":"objective_no_credit","detail":"objective total 3 after 240000 ms in place","framework_attempts":1,"then":"relog"}
+07:28:53.455 Islxloke Items.loot.looted 6186,-13022 {"from":"gameobject","entry":653064,"guid":2928,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:29:21.494 Islxloke Items.loot.looted 5719,-13144 {"from":"gameobject","entry":653064,"guid":2934,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:29:38.417 Islxloke Items.loot.looted 5617,-13219 {"from":"gameobject","entry":673863,"guid":2935,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
+07:30:45.306 Islxloke Items.loot.skip 5756,-11982 {"why":"unreached","entry":652482,"guid":2936}
+07:31:10.156 Islxloke Items.loot.skip 5899,-10748 {"why":"unreached","entry":673863,"guid":2953}
+07:31:20.481 Islxloke Items.loot.skip 5951,-10301 {"why":"unreached","entry":653064,"guid":2957}
+07:31:58.133 Islxloke Items.loot.looted 5051,-9684 {"from":"gameobject","entry":652482,"guid":2947,"name":"Ossified Relic","quest":96503,"item":274422,"via":"loot_view"}
