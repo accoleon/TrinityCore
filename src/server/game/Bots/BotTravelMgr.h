@@ -667,6 +667,12 @@ struct BotTravelTrip
     uint32 FarZHop = UINT32_MAX;            // the hop index FarZ belongs to (UINT32_MAX = no floor chosen)
     float FarZ = 0.0f;
     char const* FarZSource = "mesh_floor";  // the rule that chose FarZ: mesh_floor or mesh_route
+    // The floor read near the bot's own height while neither rule chose one. Kept between reads: read each tick it changes
+    // with the bot's height, and each change turns the steering to another leg.
+    uint32 NearZHop = UINT32_MAX;           // the hop index NearZ belongs to (UINT32_MAX = not read)
+    float NearZ = 0.0f;
+    float NearZAtYd = 0.0f;                 // the horizontal distance to the point at that read
+    char const* NearZSource = "vmap";       // what NearZ is: vmap, grid or bot
     // The walk hop's blocked-walk flight. 0 not checked, 1 checked (the walk can reach the point, or the answer
     // was unknown), 2 the walk is blocked and the flight is pending (mount, then launch), 3 launched, 4 refused. Reset
     // at every hop's open; checked at most once per hop.

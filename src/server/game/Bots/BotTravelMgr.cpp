@@ -3891,6 +3891,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkHeld = false;
     trip.WalkZHop = UINT32_MAX;
     trip.FarZHop = UINT32_MAX;
+    trip.NearZHop = UINT32_MAX;
     trip.WalkZTryMs = 0;
     trip.WalkZTries = 0;
     trip.Island = BotTravelTrip::IslandRecovery();
@@ -4375,6 +4376,7 @@ struct BotTravelMgr::RoutedTripRun
         {
             trip.WalkZHop = UINT32_MAX;
             trip.FarZHop = UINT32_MAX;
+            trip.NearZHop = UINT32_MAX;
             trip.WalkZTryMs = 0;
             trip.WalkZTries = 0;
             trip.FlyBlocked = 0;
@@ -4482,11 +4484,21 @@ struct BotTravelMgr::RoutedTripRun
             else
             {
                 // No floor the navmesh reaches yet: the floor near the bot's own height first (vmaps: a crypt or a
-                // building), else the terrain, read each tick.
-                float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
-                float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
-                z = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
-                zSource = floor > INVALID_HEIGHT ? "vmap" : (ground > INVALID_HEIGHT ? "grid" : "bot");
+                // building), else the terrain. Read at the hop's open and again each time the distance to the point halves, down
+                // to NEAR_Z_EVERY_TICK_YD, from where it is read each tick.
+                constexpr float NEAR_Z_EVERY_TICK_YD = 40.0f;
+                float const away = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
+                if (trip.NearZHop != trip.HopIndex || away <= NEAR_Z_EVERY_TICK_YD || away <= trip.NearZAtYd * 0.5f)
+                {
+                    float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
+                    float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
+                    trip.NearZHop = trip.HopIndex;
+                    trip.NearZAtYd = away;
+                    trip.NearZ = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
+                    trip.NearZSource = floor > INVALID_HEIGHT ? "vmap" : (ground > INVALID_HEIGHT ? "grid" : "bot");
+                }
+                z = trip.NearZ;
+                zSource = trip.NearZSource;
             }
         }
         return false;
