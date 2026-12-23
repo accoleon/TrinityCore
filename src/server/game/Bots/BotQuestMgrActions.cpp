@@ -8284,6 +8284,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // A friendly creature whose gossip option gives the row's own objective is asked for it.
+        if (questId && CreditGossipObjective(bot, state, step))
+            return;
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
