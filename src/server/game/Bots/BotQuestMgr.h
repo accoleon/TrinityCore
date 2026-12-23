@@ -997,6 +997,20 @@ private:
         uint32 SummonCostRow = UINT32_MAX;
         uint32 SummonCostTalkRow = UINT32_MAX;
         uint32 SummonCostRounds = 0;
+        // A row whose objective is credited only to a carrier of Aura, and the earlier row of its quest that gives that aura
+        // (UINT32_MAX = the row needs none, or no earlier row gives it).
+        struct CarryLink
+        {
+            BotGuideRoute const* Route = nullptr;
+            uint32 Row = UINT32_MAX;
+            uint32 GiverRow = UINT32_MAX;
+            uint32 Aura = 0;
+        };
+        // The link of the row last looked up (FindCarryLink), and the one the cursor went back for (TakeCarryAuraAgain): until
+        // the bot holds its aura, the giving row is not done although its objective is full. Rounds counts the returns (capped).
+        CarryLink CarryLookup;
+        CarryLink CarryRetake;
+        uint32 CarryRounds = 0;
         // Gossip hellos at the row's own objective creature (GossipObjectiveCreature) that raised no objective total in
         // a row, and the total the last one saw. Cleared by Advance.
         uint32 ObjectiveGossipTries = 0;
@@ -2501,6 +2515,18 @@ private:
     bool CollectSummonCostAgain(Player* bot, State& state, BotGuideStep const& step, uint32 npcEntry, uint32 creature);
     /// The cursor stands on the row CollectSummonCostAgain went back to and the bags do not hold the row's count yet.
     static bool IsCollectingSummonCost(Player* bot, State const& state);
+    /// The aura the open objective of route row \a row is credited for carrying (CarryAurasOfObjective) and the nearest
+    /// earlier row of its quest, back to the accept, that gives it. Kept for the row last asked about.
+    State::CarryLink const& FindCarryLink(Player* bot, State& state, uint32 row);
+    /// The objective of route row \a row is open and credits only a carrier of an aura the bot no longer has: the cursor
+    /// goes back to the row that gives it. False when the row needs no aura, the bot has it, or the returns are spent.
+    bool TakeCarryAuraAgain(Player* bot, State& state, uint32 row);
+    /// The cursor stands on the row TakeCarryAuraAgain went back to and the bot does not have the aura yet.
+    static bool IsRetakingCarryAura(Player* bot, State const& state);
+    /// The action of that row: click the creature or use the item that gives the aura.
+    void RetakeCarryAura(Player* bot, State& state, BotGuideStep const& step);
+    /// Put the cursor on the earlier row \a row with fresh budgets, targets and travel.
+    void MoveCursorBack(State& state, uint32 row);
     /// A `talk` row naming a creature whose spell click (for this bot, its conditions met) sends the bot on a
     /// taxi path (SPELL_EFFECT_SEND_TAXI: Zygor's `clicknpc Scourge Gryphon##29501` before `Fly Up to Archerus |noway`):
     /// walk to it and click it as a player does; the row is done once that flight has landed, or at once when the bot

@@ -1,0 +1,28 @@
+# Quest 66001 with objectives 1 and 2 credited, the carry objective open and the egg aura 374160 absent, at the
+# carry row's point; two control bots play the quest from its accept row.
+defaults
+  goal questing
+  gear provision dps normal
+
+template LostEgg
+  quest 66001 held 0/1 1/1 1/1
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 195
+  at 2444 3736 267 71
+
+template LostEggStory
+  quest 66001 held 0/1 1/1 1/1
+  route "Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)" step 139
+  at 2444 3736 267 71
+
+template FromAccept
+  quests rewarded 65998 65999 66000
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 191
+  at 2444 4043 254 55
+
+bot Egglosta human male warrior fury 13 from LostEgg
+bot Egglostb human female mage frost 16 from LostEgg
+bot Egglostc human male hunter beastmastery 19 from LostEgg
+bot Egglostd human female rogue outlaw 21 from LostEgg
+bot Eggstory human male paladin retribution 17 from LostEggStory
+bot Eggctrla human female warlock destruction 15 from FromAccept
+bot Eggctrlb human male warrior arms 20 from FromAccept

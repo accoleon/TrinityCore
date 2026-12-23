@@ -1099,6 +1099,10 @@ bool BotQuestMgr::TickSkipSatisfied(QuestTick& tick)
             SkipOffMapOnlyFalse(bot, state);
         }
     }
+
+    // On a carry row without the aura it is carried by (lost in a fight or a death), the cursor goes back for it.
+    if (state.Route)
+        TakeCarryAuraAgain(bot, state, state.Step);
     return false;
 }
 
@@ -2132,7 +2136,7 @@ bool BotQuestMgr::TickStepGates(QuestTick& tick)
 
     // A bound row is done by its step's complete condition (or a finished quest) and
     // by nothing else; the whole group is stepped past at once.
-    if (step.Bound && IsBoundStepDone(bot, step) && !IsBoardingVehicleLeg(bot, state, step))
+    if (step.Bound && IsBoundStepDone(bot, step) && !IsBoardingVehicleLeg(bot, state, step) && !IsRetakingCarryAura(bot, state))
     {
         AdvancePastBoundGroup(bot, state);
         return true;
@@ -2225,6 +2229,12 @@ bool BotQuestMgr::TickStepAction(QuestTick& tick)
 {
     Player* const bot = tick.Bot;
     State& state = tick.BotState;
+    if (IsRetakingCarryAura(bot, state))
+    {
+        RetakeCarryAura(bot, state, *tick.ActStep);
+        state.BoundGuard = false;
+        return false;
+    }
     {
     BotGuideStep const& step = *tick.ActStep;
     BotPerf::Id actTimer = BotPerf::Id::QuestActOther;

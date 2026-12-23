@@ -2356,6 +2356,140 @@ namespace
         SortUnique(casters);
         return casters;
     }
+
+    /// The auras \a conditions ask of their first target (the player), at least one in every alternative group; empty when an
+    /// alternative asks for none.
+    std::vector<uint32> AurasConditionsAsk(ConditionContainer const* conditions)
+    {
+        std::vector<uint32> auras;
+        if (!conditions)
+            return auras;
+        std::map<uint32, bool> groups;
+        for (Condition const& condition : *conditions)
+        {
+            bool& asks = groups[condition.ElseGroup];
+            if (condition.ConditionType != CONDITION_AURA || condition.NegativeCondition || condition.ConditionTarget)
+                continue;
+            asks = true;
+            auras.push_back(condition.ConditionValue1);
+        }
+        if (std::ranges::any_of(groups, [](auto const& group) { return !group.second; }))
+            auras.clear();
+        SortUnique(auras);
+        return auras;
+    }
+
+    /// The auras a player has to carry to be credited \a objective, read from the world data: a MONSTER objective whose
+    /// creature credits the player from its own SmartAI, by the conditions of every such event (without one, by the caster
+    /// aura and the conditions of every spell that gives the credit); an AREATRIGGER objective by its trigger's
+    /// conditions. Empty when a credit asks for none.
+    std::vector<uint32> CarryAurasOfObjective(QuestObjective const& objective)
+    {
+        if (objective.ObjectID <= 0)
+            return {};
+        uint32 const entry = uint32(objective.ObjectID);
+        if (objective.Type == QUEST_OBJECTIVE_AREATRIGGER)
+            return AurasConditionsAsk(sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_AREATRIGGER_CLIENT_TRIGGERED, entry));
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER)
+            return {};
+
+        std::vector<uint32> auras;
+        bool scripted = false;
+        CreatureTemplate const* const creature = sObjectMgr->GetCreatureTemplate(entry);
+        if (creature && creature->AIName == "SmartAI")
+        {
+            SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
+            auto const credits = [entry](SmartScriptHolder const& row)
+            {
+                switch (row.action.type)
+                {
+                    case SMART_ACTION_CALL_KILLEDMONSTER:
+                        return row.action.killedMonster.creature == entry;
+                    case SMART_ACTION_CAST:
+                    case SMART_ACTION_SELF_CAST:
+                    case SMART_ACTION_INVOKER_CAST:
+                        return SpellCreditsEntry(row.action.cast.spell, entry);
+                    default:
+                        return false;
+                }
+            };
+            for (SmartScriptHolder const& start : events)
+            {
+                if (start.event.type == SMART_EVENT_LINK)
+                    continue;
+                SmartScriptHolder const* row = &start;
+                for (uint32 hop = 0; row && !credits(*row) && hop < 8; ++hop)
+                {
+                    auto const next = std::ranges::find_if(events, [link = row->link](SmartScriptHolder const& e) { return link && e.event_id == link; });
+                    row = next == events.end() ? nullptr : &*next;
+                }
+                if (!row || !credits(*row))
+                    continue;
+                scripted = true;
+                std::vector<uint32> const asked = AurasConditionsAsk(sConditionMgr->GetConditionsForSmartEvent(entry, start.event_id,
+                    SMART_SCRIPT_TYPE_CREATURE));
+                if (asked.empty())
+                    return {};
+                auras.insert(auras.end(), asked.begin(), asked.end());
+            }
+        }
+        if (!scripted)
+            if (auto const itr = GetSpellCreditIndex().find(entry); itr != GetSpellCreditIndex().end())
+                for (uint32 spellId : itr->second)
+                {
+                    std::vector<uint32> asked = AurasConditionsAsk(sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_SPELL, spellId));
+                    if (SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE); spellInfo && spellInfo->CasterAuraSpell)
+                        asked.push_back(spellInfo->CasterAuraSpell);
+                    if (asked.empty())
+                        return {};
+                    auras.insert(auras.end(), asked.begin(), asked.end());
+                }
+        SortUnique(auras);
+        return auras;
+    }
+
+    /// \a spellId puts \a aura on a unit: its own aura effect, or that of a spell its trigger effects cast, two levels deep.
+    bool SpellGivesAura(uint32 spellId, uint32 aura, uint32 depth = 0)
+    {
+        SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+        if (!spellInfo)
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if ((spellId == aura && effect.IsAura())
+                || (depth < 2 && effect.TriggerSpell && effect.TriggerSpell != spellId
+                    && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST)
+                        || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2))
+                    && SpellGivesAura(effect.TriggerSpell, aura, depth + 1)))
+                return true;
+        return false;
+    }
+
+    bool ItemUseGivesAura(uint32 itemId, uint32 aura)
+    {
+        ItemTemplate const* const item = itemId ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
+        return item && std::ranges::any_of(item->Effects, [aura](ItemEffectEntry const* effect)
+            { return effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE && SpellGivesAura(uint32(effect->SpellID), aura); });
+    }
+
+    /// The creatures a row has the bot click (the one it names, or those whose click credits its own objective) whose click
+    /// spell gives \a aura.
+    std::vector<uint32> CarryAuraClickCreatures(BotGuideStep const& step, uint32 aura)
+    {
+        std::vector<uint32> creatures;
+        if (step.NpcId)
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId))
+                if (SpellGivesAura(info.spellId, aura))
+                    creatures.push_back(step.NpcId);
+        Quest const* const quest = step.QuestId && step.ObjectiveIndex >= 1 ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+        if (QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+            own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0)
+            if (auto const itr = GetSpellClickCreditIndex().find(uint32(own->ObjectID)); itr != GetSpellClickCreditIndex().end())
+                for (auto const& [creature, spellId] : itr->second)
+                    if (SpellGivesAura(spellId, aura))
+                        creatures.push_back(creature);
+        SortUnique(creatures);
+        return creatures;
+    }
 }
 
 QuestStatus BotQuestMgr::TakeQuestFromGiver(Player* bot, Creature* giver, uint32 questId)
@@ -6994,17 +7128,7 @@ bool BotQuestMgr::CollectSummonCostAgain(Player* bot, State& state, BotGuideStep
             }
             ++state.SummonCostRounds;
             state.SummonCostRow = row;
-            state.Step = row;
-            state.EvWhy = "rewind";
-            ResetStepInteraction(state);
-            RefreshStepBudget(state, getMSTime());
-            state.AttackTarget.Clear();
-            state.HasMoveTarget = false;
-            state.HazardAvoidCount = 0;
-            state.RetreatActive = false;
-            state.RetreatCount = 0;
-            ClearTravelPlan(state);
-            state.CursorDirty = true;
+            MoveCursorBack(state, row);
             GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "summon_cost").UInt("to_step", row)
                 .UInt("from_step", from).UInt("quest", step.QuestId).UInt("npc", npcEntry).UInt("creature", creature).UInt("item", itemId)
                 .UInt("held", held).UInt("needed", SourceItemCollectCount(state.Route->Steps[row])).UInt("rewinds", state.SummonCostRounds).Emit();
@@ -7020,6 +7144,150 @@ bool BotQuestMgr::IsCollectingSummonCost(Player* bot, State const& state)
         return false;
     BotGuideStep const& row = state.Route->Steps[state.Step];
     return bot->GetQuestStatus(row.QuestId) == QUEST_STATUS_INCOMPLETE && !bot->HasItemCount(row.ItemId, SourceItemCollectCount(row), true);
+}
+
+void BotQuestMgr::MoveCursorBack(State& state, uint32 row)
+{
+    state.Step = row;
+    state.EvWhy = "rewind";
+    ResetStepInteraction(state);
+    RefreshStepBudget(state, getMSTime());
+    state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
+    state.RetreatActive = false;
+    state.RetreatCount = 0;
+    ClearTravelPlan(state);
+    state.CursorDirty = true;
+}
+
+BotQuestMgr::State::CarryLink const& BotQuestMgr::FindCarryLink(Player* bot, State& state, uint32 row)
+{
+    State::CarryLink& link = state.CarryLookup;
+    if (link.Route == state.Route && link.Row == row)
+        return link;
+    link = { .Route = state.Route, .Row = row };
+    if (!state.Route || row >= state.Route->Steps.size())
+        return link;
+
+    BotGuideStep const& carry = state.Route->Steps[row];
+    if (!carry.QuestId || carry.ObjectiveIndex < 1 || carry.Action == BotGuideAction::Accept || carry.Action == BotGuideAction::TurnIn)
+        return link;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(carry.QuestId);
+    QuestObjective const* const objective = quest ? GetGuideQuestObjective(quest, carry.ObjectiveIndex) : nullptr;
+    std::vector<uint32> const auras = objective ? CarryAurasOfObjective(*objective) : std::vector<uint32>();
+    if (auras.empty())
+        return link;
+
+    for (uint32 i = row; i > 0; --i)
+    {
+        BotGuideStep const& giver = state.Route->Steps[i - 1];
+        if (giver.QuestId != carry.QuestId)
+            continue;
+        if (giver.Action == BotGuideAction::Accept)
+            break;
+        if (giver.ObjectiveIndex == carry.ObjectiveIndex || !BoundRowApplies(bot, giver))
+            continue;
+        for (uint32 aura : auras)
+            if (!CarryAuraClickCreatures(giver, aura).empty() || ItemUseGivesAura(giver.ItemId, aura))
+            {
+                link.GiverRow = i - 1;
+                link.Aura = aura;
+                return link;
+            }
+    }
+    return link;
+}
+
+bool BotQuestMgr::TakeCarryAuraAgain(Player* bot, State& state, uint32 row)
+{
+    constexpr uint32 MAX_ROUNDS = 5;
+    if (!state.Route || row >= state.Route->Steps.size() || !bot->IsAlive() || bot->IsBeingTeleported())
+        return false;
+    BotGuideStep const& carry = state.Route->Steps[row];
+    if (!carry.QuestId || carry.ObjectiveIndex < 1 || bot->GetQuestStatus(carry.QuestId) != QUEST_STATUS_INCOMPLETE
+        || StepOwnObjectiveFull(bot, carry, carry.QuestId))
+        return false;
+    State::CarryLink const link = FindCarryLink(bot, state, row);
+    if (link.GiverRow == UINT32_MAX || bot->HasAura(link.Aura))
+        return false;
+
+    if (state.CarryRetake.Route != link.Route || state.CarryRetake.Row != link.Row)
+    {
+        state.CarryRetake = link;
+        state.CarryRounds = 0;
+    }
+    if (state.CarryRounds >= MAX_ROUNDS)
+    {
+        // Refused once in the log; the row then runs without the aura and the turn-in's own rewinds end the quest.
+        if (state.CarryRounds++ == MAX_ROUNDS)
+            GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "carry_aura_cap").UInt("to_step", link.GiverRow)
+                .UInt("quest", carry.QuestId).UInt("aura", link.Aura).UInt("rewinds", MAX_ROUNDS).Emit();
+        return false;
+    }
+    ++state.CarryRounds;
+    uint32 const from = state.Step;
+    MoveCursorBack(state, link.GiverRow);
+    state.DeathCount = 0;
+    state.OutmatchedDeaths = 0;
+    GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "carry_aura").UInt("to_step", link.GiverRow)
+        .UInt("from_step", from).UInt("carry_step", row).UInt("quest", carry.QuestId).UInt("aura", link.Aura).UInt("rewinds", state.CarryRounds).Emit();
+    return true;
+}
+
+bool BotQuestMgr::IsRetakingCarryAura(Player* bot, State const& state)
+{
+    State::CarryLink const& link = state.CarryRetake;
+    if (!state.Route || link.Route != state.Route || link.GiverRow != state.Step || link.Row >= state.Route->Steps.size())
+        return false;
+    BotGuideStep const& carry = state.Route->Steps[link.Row];
+    return bot->GetQuestStatus(carry.QuestId) == QUEST_STATUS_INCOMPLETE && !StepOwnObjectiveFull(bot, carry, carry.QuestId)
+        && !bot->HasAura(link.Aura);
+}
+
+void BotQuestMgr::RetakeCarryAura(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr float GIVER_NEAR_POINT_YD = 60.0f;
+    uint32 const aura = state.CarryRetake.Aura;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    bool const hasPoint = step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+    // The giver's entry can stand elsewhere too (where the carried thing is set down): the row's point tells which one it is.
+    if (hasPoint && bot->GetExactDist2d(x, y) > GIVER_NEAR_POINT_YD)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return;
+    }
+    if (std::vector<uint32> const givers = CarryAuraClickCreatures(step, aura);
+        !givers.empty() && SpellClickStepCreature(bot, state, step, givers, "carry_aura", /*walkToSpawn*/ !hasPoint))
+        return;
+    if (hasPoint && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return;
+    }
+    if (ItemUseGivesAura(step.ItemId, aura))
+        if (Item* const item = bot->GetItemByEntry(step.ItemId))
+        {
+            uint32 const now = getMSTime();
+            if ((state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_PAID_GOSSIP_RETRY_MS)
+                || bot->IsNonMeleeSpellCast(false) || HoldForLanding(bot, state))
+                return;
+            if (bot->isMoving())
+            {
+                bot->StopMoving();
+                return;     // the use goes out from a standstill on the next tick
+            }
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
+            state.LastPaidGossipMs = now;
+            SpellCastTargets targets;
+            targets.SetUnitTarget(bot);
+            bot->CastItemUseSpell(item, GetItemOnUseSpell(item), targets, ObjectGuid::Empty, {});
+            InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, step.QuestId, bot->HasAura(aura) ? "aura" : "casting")
+                .Str("kind", "carry_aura").Emit();
+            return;
+        }
+    BOT_QUEST_DIAG(bot, state, "nothing at the row's point gives the carried aura now; waiting", "aura " + std::to_string(aura));
 }
 
 bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step)

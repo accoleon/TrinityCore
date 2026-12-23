@@ -5136,6 +5136,19 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     if (state.GivenUpQuests.count(questId))
         return false;
 
+    // The open objective credits only a carrier of an aura the bot has lost: the row that gives the aura is the one to
+    // run again, whatever rewinds to the objective's own row were spent before.
+    for (uint32 i = state.Step; i > 0; --i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i - 1];
+        if (row.QuestId != questId)
+            continue;
+        if (row.Action == BotGuideAction::Accept)
+            break;
+        if (TakeCarryAuraAgain(bot, state, i - 1))
+            return true;
+    }
+
     // A quest whose step already proved unactionable (`objective_step_unactionable`, recorded by
     // DoHint's "nothing left to try" exit) has nothing to rewind *to*: the only step the rewind
     // could land on is the same no-op, so the three rewinds below would spend three turn-in budgets

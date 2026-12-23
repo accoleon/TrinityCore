@@ -352,6 +352,8 @@ class TC_GAME_API ConditionMgr
         /// Realm of Shadows" while 12687 is taken).
         bool GossipMenuOptionConditionsNameQuest(uint32 menuId, uint32 orderIndex, uint32 questId) const;
         bool IsObjectMeetingVehicleSpellConditions(uint32 creatureId, uint32 spellId, Player const* player, Unit const* vehicle) const;
+        /// The conditions of the smart event \a eventId of \a entryOrGuid, or null when none are loaded.
+        ConditionContainer const* GetConditionsForSmartEvent(int64 entryOrGuid, uint32 eventId, uint32 sourceType) const;
         bool IsObjectMeetingSmartEventConditions(int64 entryOrGuid, uint32 eventId, uint32 sourceType, Unit const* unit, WorldObject const* baseObject) const;
         bool IsObjectMeetingVendorItemConditions(uint32 creatureId, uint32 itemId, Player const* player, Creature const* vendor) const;
         bool IsObjectMeetingPlayerChoiceResponseConditions(uint32 playerChoiceId, int32 playerChoiceResponseId, Player const* player) const;
