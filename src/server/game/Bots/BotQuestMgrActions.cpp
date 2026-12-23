@@ -5751,6 +5751,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     {
         state.PaidGossipAttempts = 0;
         state.StepGossipTotal = total;
+        state.SpellClickVain = 0;
     }
     if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
         return false;
@@ -5786,7 +5787,8 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     Creature* best = nullptr;
     for (Creature* c : nearby)
     {
-        if (!c->IsAlive() || !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c))
+        if (!c->IsAlive() || !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c)
+            || SpellClickIsSpent(state, c->GetGUID()))
             continue;
         bool credits = false;
         for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
@@ -5815,7 +5817,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     if (!best)
         return false;
 
-    if (bot->GetDistance(best) > BOT_INTERACT_RANGE)
+    if (!InSpellClickReach(bot, state, best))
     {
         BOT_QUEST_DIAG(bot, state, "walking to spellclick '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
             + ") that credits quest " + std::to_string(step.QuestId));
@@ -5843,6 +5845,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     best->HandleSpellClick(bot);
     state.LastInteractNpcId = best->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    NoteSpellClick(state, best->GetGUID(), after != before);
     InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
         .Str("kind", "spell_click").Int("total_from", before).Int("total_to", after).Emit();
     return true;    // the credit may land on a later tick; retried up to the attempt cap
@@ -5877,7 +5880,8 @@ bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep
         bot->GetCreatureListWithOptionsInGrid(nearby, BOT_NPC_SEARCH_RANGE, options);
         for (Creature* c : nearby)
         {
-            if (!c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c))
+            if (!c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c)
+                || SpellClickIsSpent(state, c->GetGUID()))
                 continue;
             if (best && bot->GetDistance(c) >= bot->GetDistance(best))
                 continue;
@@ -5914,7 +5918,7 @@ bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep
         return true;
     }
 
-    if (bot->GetDistance(best) > BOT_INTERACT_RANGE)
+    if (!InSpellClickReach(bot, state, best))
     {
         BOT_QUEST_DIAG(bot, state, "walking to spellclick '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
             + ", " + kind + ") for quest " + std::to_string(step.QuestId),
@@ -5944,6 +5948,7 @@ bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
     best->HandleSpellClick(bot);
     state.LastInteractNpcId = best->GetEntry();
+    NoteSpellClick(state, best->GetGUID(), bot->IsNonMeleeSpellCast(false) || GetQuestObjectiveTotal(bot, step.QuestId) != before);
     InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId,
         bot->IsNonMeleeSpellCast(false) ? "casting" : (GetQuestObjectiveTotal(bot, step.QuestId) != before ? "credited" : "credits_nothing"))
         .Str("kind", kind).UInt("spell", bestSpell).UInt("click", state.PaidGossipAttempts).Emit();
@@ -7799,6 +7804,10 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The row's own objective counts a creature nothing in the world data spawns or credits.
+        if (step.QuestId == questId && SkipUnspawnedKillObjective(bot, state, step))
+            return;
 
         // The row's own objective is sequenced behind an open objective credited by entering a spawned areatrigger:
         // the bot enters it before it fights, since a kill before that credit credits nothing.
@@ -10957,10 +10966,11 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     bool const ownOpen = own && std::ranges::find(open, own) != open.end();
     bool const turnIn = step.Action == BotGuideAction::TurnIn;
-    // An objective row credits the quest's open uncreditable objectives; a talk or use row only when its own objective is
+    // An objective row credits the quest's open uncreditable objectives; a talk, use or kill row only when its own objective is
     // one of them; a turn-in row when they are all the quest has left open (a sequenced one opens only after the rows
     // before the turn-in credited what it waits for).
-    if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use || step.Action == BotGuideAction::Buy)
+    if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use || step.Action == BotGuideAction::Buy
+        || step.Action == BotGuideAction::Kill)
     {
         if (!ownOpen)
             return false;
@@ -11009,7 +11019,8 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
                 continue;
             uint32 const entry = uint32(objective->ObjectID);
             int32 const before = bot->GetQuestObjectiveData(*objective);
-            if (before >= objective->Amount)
+            bool const flag = objective->Type == QUEST_OBJECTIVE_AREA_TRIGGER_ENTER;   // stored as a flag, Amount 0
+            if (flag ? bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) : before >= objective->Amount)
                 continue;
             switch (objective->Type)
             {
@@ -11019,6 +11030,9 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
                     break;
                 case QUEST_OBJECTIVE_CRITERIA_TREE:
                     bot->KillCreditCriteriaTreeObjective(*objective);
+                    break;
+                case QUEST_OBJECTIVE_AREA_TRIGGER_ENTER:
+                    bot->UpdateQuestObjectiveProgress(QUEST_OBJECTIVE_AREA_TRIGGER_ENTER, objective->ObjectID, 1);
                     break;
                 default:
                     for (int32 i = before; i < objective->Amount; ++i)

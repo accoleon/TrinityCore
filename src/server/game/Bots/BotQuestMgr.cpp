@@ -2425,8 +2425,13 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
     if (sBotConfig->Quest.HuntPoints == 0 || !state.Route)
         return HuntRotation::Off;
 
+    // With the row's own objective full, the spawn of the other open one leads the bot (FightBoundOpenObjective).
+    if (BoundOpenObjectiveSpawn(bot, step))
+        return HuntRotation::Off;
+
     constexpr float HUNT_POINT_MERGE_YD = 30.0f;    // the compiler's de-duplication distance
     constexpr float HUNT_POINT_ARRIVE_YD = 10.0f;   // at the point: its search is the bot's
+    constexpr uint32 HUNT_ROUND_MS = 30000;         // the wait after a round of empty points
 
     // The group's points, built once per group: each row's own guide point, then every row's hunt points,
     // on the bot's map, one per 30 yd.
@@ -2498,15 +2503,23 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
         return HuntRotation::Off;
 
     // A living target in reach: the rows act on it; every point may hold targets again.
-    if (FindNearestOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE, /*attackableOnly*/ false))
+    if (std::ranges::any_of(CreaturesOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE),
+        [&state](Creature const* creature) { return creature->IsAlive() && !SpellClickIsSpent(state, creature->GetGUID()); }))
     {
         std::fill(state.HuntEmpty.begin(), state.HuntEmpty.end(), false);
         state.HuntAllEmptyLogged = false;
         return HuntRotation::TargetInReach;
     }
 
+    // Every point was found empty: the respawn wait, and then another round of the points - the bot may wait at the
+    // one point nothing comes back to.
     if (state.HuntAllEmptyLogged)
-        return HuntRotation::AllEmpty;   // every point was found empty: the respawn wait
+    {
+        if (getMSTimeDiff(state.HuntAllEmptyMs, getMSTime()) < HUNT_ROUND_MS)
+            return HuntRotation::AllEmpty;
+        std::fill(state.HuntEmpty.begin(), state.HuntEmpty.end(), false);
+        state.HuntAllEmptyLogged = false;
+    }
 
     auto resolve = [bot](State::HuntSpot const& spot, float& x, float& y, float& z)
     {
@@ -2569,6 +2582,7 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
     if (next == UINT32_MAX)
     {
         state.HuntAllEmptyLogged = true;
+        state.HuntAllEmptyMs = getMSTime();
         GuideEv("step", "bound", bot, state).Str("kind", "hunt_all_empty").UInt("quest", questId).UInt("points", count).Emit();
         return HuntRotation::AllEmpty;
     }
@@ -2621,9 +2635,92 @@ bool BotQuestMgr::BoundOtherObjectiveOpen(Player* bot, BotGuideStep const& step)
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE;
 }
 
+bool BotQuestMgr::SpellClickIsSpent(State const& state, ObjectGuid const& guid)
+{
+    constexpr uint32 SPELL_CLICK_VAIN_TRIES = 3;
+    constexpr uint32 SPELL_CLICK_REST_MS = 60000;
+    return state.SpellClickVain >= SPELL_CLICK_VAIN_TRIES && state.SpellClickGuid == guid
+        && getMSTimeDiff(state.SpellClickMs, getMSTime()) < SPELL_CLICK_REST_MS;
+}
+
+bool BotQuestMgr::InSpellClickReach(Player const* bot, State const& state, Creature const* creature)
+{
+    constexpr float SPELL_CLICK_BESIDE_YD = 2.0f;
+    bool beside = state.SpellClickVain && state.SpellClickGuid == creature->GetGUID();
+    for (auto const& [entry, click] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+        if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(click.spellId, DIFFICULTY_NONE))
+            beside |= spell->RangeEntry && (spell->RangeEntry->Flags & SPELL_RANGE_MELEE);
+    if (beside)
+        return bot->GetExactDist(creature) <= SPELL_CLICK_BESIDE_YD;
+    return bot->GetDistance(creature) <= BOT_INTERACT_RANGE;
+}
+
+void BotQuestMgr::NoteSpellClick(State& state, ObjectGuid const& guid, bool credited)
+{
+    // Another creature than the one clicked in vain starts its own count of attempts.
+    if (state.SpellClickGuid != guid)
+    {
+        state.SpellClickGuid = guid;
+        state.SpellClickVain = 0;
+        state.PaidGossipAttempts = 1;
+    }
+    state.SpellClickMs = getMSTime();
+    state.SpellClickVain = credited ? 0 : state.SpellClickVain + 1;
+}
+
+BotCreatureSpawnPoint const* BotQuestMgr::BoundOpenObjectiveSpawn(Player* bot, BotGuideStep const& step)
+{
+    if (!BoundOtherObjectiveOpen(bot, step))
+        return nullptr;
+    constexpr float OBJECTIVE_SPAWN_YD = 500.0f;
+    for (QuestObjective const& objective : sObjectMgr->GetQuestTemplate(step.QuestId)->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            || IsGuideQuestObjectiveDone(bot, step.QuestId, objective))
+            continue;
+        BotCreatureSpawnPoint const* nearest = nullptr;
+        float best = OBJECTIVE_SPAWN_YD;
+        for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+                if (float const d = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
+                    spawn.Map == bot->GetMapId() && d < best)
+                {
+                    nearest = &spawn;
+                    best = d;
+                }
+        if (nearest)
+            return nearest;
+    }
+    return nullptr;
+}
+
+bool BotQuestMgr::SkipUnspawnedKillObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr uint32 SUMMON_WAIT_MS = 60000;
+    if (!step.QuestId || step.ObjectiveIndex < 1 || bot->IsInCombat())
+        return false;
+    QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || !ObjectiveIsUncreditable(bot, *own)
+        || std::ranges::any_of(CreaturesOfEntries(bot, { uint32(own->ObjectID) }, BOT_CREATURE_SEARCH_RANGE),
+            [](Creature const* creature) { return creature->IsAlive(); }))
+        return false;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+        || (!WithinStepArriveRadius(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE))
+        return false;
+    uint32 const now = getMSTime();
+    if (state.UncreditableWaitStep != state.Step)
+    {
+        state.UncreditableWaitStep = state.Step;
+        state.UncreditableWaitMs = now;
+    }
+    if (getMSTimeDiff(state.UncreditableWaitMs, now) < SUMMON_WAIT_MS)
+        return true;
+    return MechanicSkipRowObjective(bot, state, step);
+}
+
 bool BotQuestMgr::FightBoundOpenObjective(Player* bot, State& state, BotGuideStep const& step)
 {
-    constexpr float OBJECTIVE_SPAWN_YD = 500.0f;
     if (!BoundOtherObjectiveOpen(bot, step))
         return false;
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
@@ -2641,26 +2738,14 @@ bool BotQuestMgr::FightBoundOpenObjective(Player* bot, State& state, BotGuideSte
             HandObjectivesToLayer(bot, state, entries, step.QuestId, 0);
             return true;
         }
-
-        // None near: the bot goes to the nearest place one stands or comes back.
-        BotCreatureSpawnPoint const* nearest = nullptr;
-        float best = OBJECTIVE_SPAWN_YD;
-        for (uint32 entry : entries)
-            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
-                if (float const d = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
-                    spawn.Map == bot->GetMapId() && d < best)
-                {
-                    nearest = &spawn;
-                    best = d;
-                }
-        if (nearest && best > BOT_APPROACH_RANGE)
-        {
-            BOT_QUEST_DIAG(bot, state, "the row's own objective is full; walking to the spawn of its step's other objective");
-            WalkToTarget(bot, state, nearest->X, nearest->Y, nearest->Z);
-            return true;
-        }
     }
-    return false;
+    // None near: the bot goes to the nearest place one stands or comes back.
+    BotCreatureSpawnPoint const* spawn = BoundOpenObjectiveSpawn(bot, step);
+    if (!spawn || std::hypot(spawn->X - bot->GetPositionX(), spawn->Y - bot->GetPositionY()) <= BOT_APPROACH_RANGE)
+        return false;
+    BOT_QUEST_DIAG(bot, state, "the row's own objective is full; walking to the spawn of its step's other objective");
+    WalkToTarget(bot, state, spawn->X, spawn->Y, spawn->Z);
+    return true;
 }
 
 void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)

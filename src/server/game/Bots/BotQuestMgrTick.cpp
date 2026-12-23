@@ -1658,7 +1658,7 @@ uint32 BotQuestMgr::PreyCreditWanted(Player* bot)
     return 0;
 }
 
-BotGuideRoute const* BotQuestMgr::PreyUnlockRoute(Player const* bot)
+BotGuideRoute const* BotQuestMgr::PreyUnlockRoute(Player* bot)
 {
     if (sPreyHuntMgr->HasActiveHunt(bot))
         return nullptr;
@@ -1672,8 +1672,12 @@ BotGuideRoute const* BotQuestMgr::PreyUnlockRoute(Player const* bot)
         {
             auto const last = std::find_if(route->Steps.rbegin(), route->Steps.rend(),
                 [](BotGuideStep const& step) { return step.Action == BotGuideAction::TurnIn && step.QuestId; });
-            if (last != route->Steps.rend() && !bot->IsQuestRewarded(last->QuestId))
-                return route;
+            if (last == route->Steps.rend() || bot->IsQuestRewarded(last->QuestId))
+                continue;
+            // The quest that leads into a chapter is taken from the first guide, at Lor'themar.
+            if (BotGuideMgr::OpeningPrerequisiteBlock(bot, *route))
+                return sBotGuideMgr->GetRouteByKey(MIDNIGHT_CAMPAIGN_GUIDES.front(), faction);
+            return route;
         }
     return nullptr;
 }

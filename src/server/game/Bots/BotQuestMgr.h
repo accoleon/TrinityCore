@@ -43,6 +43,10 @@ class Creature;
 class GameObject;
 class Item;
 struct BotRouteCursor;
+namespace BotQuestDetail
+{
+    struct BotCreatureSpawnPoint;
+}
 class AuraEffect;
 class Player;
 struct AreaTriggerSpawn;
@@ -253,8 +257,8 @@ public:
     uint32 PreyCreditWanted(Player* bot);
     /// The guide a bot of the prey goal plays with the quest controller before the Hunt Table offers it a hunt: the unlock
     /// quests, then the first unfinished guide of the Midnight campaign. nullptr when nothing is left to play.
-    static BotGuideRoute const* PreyUnlockRoute(Player const* bot);
-    static bool PreyUnlockWanted(Player const* bot) { return PreyUnlockRoute(bot) != nullptr; }
+    static BotGuideRoute const* PreyUnlockRoute(Player* bot);
+    static bool PreyUnlockWanted(Player* bot) { return PreyUnlockRoute(bot) != nullptr; }
     /// No hunt can be taken for that credit now: the guide goes on without it and asks again later.
     void PostponePreyCredit(Player* bot);
     /// The way to \a dest for such a goal, on this map or another: a routed trip, then the last yards walked. Call it every
@@ -874,6 +878,12 @@ private:
         std::vector<bool> HuntEmpty;            // per spot: found with no living target of the group
         uint32 HuntCurrent = 0;                 // the spot the bot hunts at / walks to
         bool HuntAllEmptyLogged = false;
+        uint32 HuntAllEmptyMs = 0;              // when the last round found every spot empty
+        ObjectGuid SpellClickGuid;              // the creature last spell-clicked for a credit, how often in vain, and when
+        uint32 SpellClickVain = 0;
+        uint32 SpellClickMs = 0;
+        uint32 UncreditableWaitStep = UINT32_MAX;   // the kill row whose never spawned creature is waited for, and since when
+        uint32 UncreditableWaitMs = 0;
     };
 
     /// The step actions' interaction state: gossip, clicks, gameobject sources, the item hunt, turn-in and taxi rows,
@@ -1687,6 +1697,13 @@ private:
     static void ClearHuntPoints(State& state);
     /// The step's bound group left an empty hunt point for another one on the bot's side of the map.
     static bool HuntsAwayFromPoint(Player const* bot, State const& state);
+    /// The creature \a guid was spell-clicked in vain several times and is left alone for a while.
+    static bool SpellClickIsSpent(State const& state, ObjectGuid const& guid);
+    /// The bot stands where \a creature can be spell-clicked: in interaction range, and right beside it for a click
+    /// spell of melee range and after a click in vain.
+    static bool InSpellClickReach(Player const* bot, State const& state, Creature const* creature);
+    /// Counts a click of \a guid that credited nothing at once (cleared by a credit).
+    static void NoteSpellClick(State& state, ObjectGuid const& guid, bool credited);
     /// A bound row with no living target: try the group's other rows once, then hold at the
     /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
     /// respawn, logged once per wait. False only when the caller is to do its own hold walk.
@@ -1708,6 +1725,11 @@ private:
     bool BoundRowApplies(Player* bot, BotGuideStep const& step) const;
     /// The bound row's own objective is full, its group's complete condition is not met and the quest is still open.
     static bool BoundOtherObjectiveOpen(Player* bot, BotGuideStep const& step);
+    /// The nearest spawn, within the reach of a hunt, of a creature that credits another open objective of the row's quest.
+    static BotQuestDetail::BotCreatureSpawnPoint const* BoundOpenObjectiveSpawn(Player* bot, BotGuideStep const& step);
+    /// A kill row alone at its point whose own objective counts a creature nothing spawns: after a wait for a summon the
+    /// objective is credited as an objective row's is. True while it waits, walks or credits.
+    bool SkipUnspawnedKillObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A bound row whose own objective is full while its group's complete condition still waits on another open kill
     /// objective of the quest: with a creature near that credits it and can be attacked, the target layer gets it to
     /// fight and the row holds; with none near the bot walks to the nearest spawn of one. False when no such objective or

@@ -41,8 +41,9 @@ namespace BotQuestDetail
     /// The guide a bot of the prey goal plays until the Hunt Table is unlocked: the way to Silvermoon City and Astalor's quests.
     inline constexpr char const* PREY_UNLOCK_GUIDE = "Prey\\Unlock the Hunt Table";
     /// The guides of the Midnight campaign in the order of its story: the Hunt Table lists hunts only after the campaign.
-    inline constexpr std::array<char const*, 5> MIDNIGHT_CAMPAIGN_GUIDES =
+    inline constexpr std::array<char const*, 6> MIDNIGHT_CAMPAIGN_GUIDES =
     { {
+        "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Midnight Intro & Campaign (Story Only)",
         "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)",
         "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Zul'Aman (Story Only)",
         "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Harandar (Story Only)",

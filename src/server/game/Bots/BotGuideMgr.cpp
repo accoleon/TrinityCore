@@ -2976,6 +2976,11 @@ namespace
     }
 }
 
+bool BotGuideMgr::EnterAreaTriggerIsSpawned(uint32 entry)
+{
+    return GetEnterAreaTriggerSpawns().contains(entry);
+}
+
 /// A step acting at a place (use, cast, goto, objective) whose open objective is credited by entering a spawned
 /// areatrigger stands inside that trigger: of the triggers in the bot's map and phase whose horizontal reach (the shape's
 /// search radius plus CREDIT_TRIGGER_SLACK_YD) covers the step's point, the nearest one's centre, on the floor nearest
@@ -3371,6 +3376,21 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     if (std::isfinite(nearGround) && nearGround > -10000.0f && std::fabs(nearGround - bot->GetPositionZ()) <= 25.0f
         && (step.NoTravel || !std::isfinite(ground) || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
         ground = nearGround;
+
+    // A cavern map's top surface is the shell of its sky, far above everything a player stands on: the highest floor
+    // within reach of the bot's height is the ground.
+    constexpr float SKY_SHELL_YD = 1000.0f;
+    if (std::isfinite(ground) && ground - bot->GetPositionZ() > SKY_SHELL_YD)
+    {
+        if (all.empty())
+            ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
+        std::optional<float> below;
+        for (FloorProbe const& floor : all)
+            if (floor.Z - bot->GetPositionZ() <= SKY_SHELL_YD && (!below || floor.Z > *below))
+                below = floor.Z;
+        if (below)
+            ground = *below;
+    }
 
     if (!std::isfinite(ground) || ground < -10000.0f)
         ground = bot->GetPositionZ();
