@@ -1,0 +1,17 @@
+# Bot A stands at the kill row (first credit held); bot B has just accepted the quest.
+defaults
+  level 83
+
+bot Ballasta human male warrior arms
+  gear provision dps
+  quest 86720 held 0/1 1/1 0/1 0/19
+  at 0 4918.3 -6396.9 184.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 45
+  goal questing
+
+bot Ballistb human male warrior arms
+  gear provision dps
+  quest 86720 held
+  at 0 5053.3 -6590.0 218.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 44
+  goal questing

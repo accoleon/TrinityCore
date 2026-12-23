@@ -1,0 +1,11 @@
+# .bots guide floor <bot> 45 (Ballasta at its stage position, Ballistb near the point)
+Bot 'Ballasta' at (4079.0, -7750.7, 140.6) map 0 flying 1 in_air 1:
+  index 73 step_id 400722 action 4 force_walk 0: resolved (5054.00, -6616.00, 219.68) rule quest-poi
+Bot 'Ballistb' at (4021.0, -8343.0, 264.9) map 0 flying 1 in_air 1:
+  index 73 step_id 400722 action 4 force_walk 0: resolved (5054.00, -6616.00, 219.68) rule quest-poi
+
+# the same command right after the stage (14:52:46 PST), Ballasta 236 yd from the point, Ballistb 24 yd
+Bot 'Ballasta' at (4918.3, -6396.9, 184.0) map 0 flying 0 in_air 0:
+  index 73 step_id 400722 action 4 force_walk 0: resolved (5054.00, -6616.00, 219.68) rule quest-poi
+Bot 'Ballistb' at (5053.3, -6590.0, 218.7) map 0 flying 0 in_air 0:
+  index 73 step_id 400722 action 4 force_walk 0: resolved (5054.00, -6616.00, 219.68) rule quest-poi
