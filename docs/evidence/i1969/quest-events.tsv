@@ -1,0 +1,159 @@
+id	guid	utc	event	payload
+1594	95	2026-12-23 10:47:13	quest.staged	{"quest":86740,"verb":"add","status":3}
+1618	95	2026-12-23 10:47:13	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":299,"step_order":170,"cleared_stop":false,"restage":false}
+2406	95	2026-12-23 10:48:45	step.hold	{"step":299,"kind":"target_layer","held_ms":86391,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":2}
+2410	95	2026-12-23 10:48:46	interact.use	{"step":299,"entry":527827,"guid":"GameObject-0-1-0-0-527827-0000000129","quest":86740,"result":"used","kind":"gameobject","gameobject":527827,"name":"Trampled Bush"}
+2411	95	2026-12-23 10:48:46	interact.use	{"step":299,"entry":527827,"guid":"GameObject-0-1-0-0-527827-0000000129","gameobject":527827,"quest":0,"result":"report_use"}
+2412	95	2026-12-23 10:48:46	quest.objective	{"step":299,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":0,"to":1,"required":3}
+2413	95	2026-12-23 10:48:46	quest.objective	{"step":299,"quest":86740,"objective":460320,"objective_type":2,"object":527827,"from":0,"to":1,"required":1}
+2415	95	2026-12-23 10:48:46	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":299,"zygor_step":170,"ms":93211}
+2416	95	2026-12-23 10:48:46	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":300,"steps":860}
+2429	95	2026-12-23 10:48:52	interact.use	{"step":300,"entry":537179,"guid":"GameObject-0-1-0-0-537179-000000012A","quest":86740,"result":"used","kind":"gameobject","gameobject":537179,"name":"Strange Lightbloom Plant"}
+2430	95	2026-12-23 10:48:52	interact.use	{"step":300,"entry":537179,"guid":"GameObject-0-1-0-0-537179-000000012A","gameobject":537179,"quest":0,"result":"report_use"}
+2431	95	2026-12-23 10:48:52	quest.objective	{"step":300,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":0,"to":1,"required":3}
+2432	95	2026-12-23 10:48:52	quest.objective	{"step":300,"quest":86740,"objective":461577,"objective_type":2,"object":537179,"from":0,"to":1,"required":1}
+2433	95	2026-12-23 10:48:52	quest.objective	{"step":300,"quest":86740,"objective":464818,"objective_type":0,"object":244057,"from":0,"to":1,"required":1}
+2434	95	2026-12-23 10:48:52	quest.objective	{"step":300,"quest":86740,"objective":464819,"objective_type":0,"object":244057,"from":0,"to":1,"required":2}
+2435	95	2026-12-23 10:48:52	quest.objective	{"step":300,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":0,"to":1,"required":3}
+2437	95	2026-12-23 10:48:52	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":300,"zygor_step":171,"ms":6329}
+2439	95	2026-12-23 10:48:52	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":3,"now_at":303,"steps":860}
+2452	95	2026-12-23 10:49:01	interact.use	{"step":303,"entry":537177,"guid":"GameObject-0-1-0-0-537177-00000000E2","quest":86740,"result":"used","kind":"gameobject","gameobject":537177,"name":"Strange Lightbloom Plant"}
+2453	95	2026-12-23 10:49:01	interact.use	{"step":303,"entry":537177,"guid":"GameObject-0-1-0-0-537177-00000000E2","gameobject":537177,"quest":0,"result":"report_use"}
+2454	95	2026-12-23 10:49:01	quest.objective	{"step":303,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":1,"to":2,"required":3}
+2455	95	2026-12-23 10:49:01	quest.objective	{"step":303,"quest":86740,"objective":461575,"objective_type":2,"object":537177,"from":0,"to":1,"required":1}
+2456	95	2026-12-23 10:49:01	quest.objective	{"step":303,"quest":86740,"objective":464819,"objective_type":0,"object":244057,"from":1,"to":2,"required":2}
+2457	95	2026-12-23 10:49:01	quest.objective	{"step":303,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":1,"to":2,"required":3}
+2459	95	2026-12-23 10:49:01	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":303,"zygor_step":174,"ms":8605}
+2460	95	2026-12-23 10:49:01	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":304,"steps":860}
+2477	95	2026-12-23 10:49:06	interact.use	{"step":304,"entry":527829,"guid":"GameObject-0-1-0-0-527829-00000000E3","quest":86740,"result":"used","kind":"gameobject","gameobject":527829,"name":"Hasty Nest"}
+2478	95	2026-12-23 10:49:06	interact.use	{"step":304,"entry":527829,"guid":"GameObject-0-1-0-0-527829-00000000E3","gameobject":527829,"quest":0,"result":"report_use"}
+2479	95	2026-12-23 10:49:06	quest.objective	{"step":304,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":1,"to":2,"required":3}
+2480	95	2026-12-23 10:49:06	quest.objective	{"step":304,"quest":86740,"objective":460322,"objective_type":2,"object":527829,"from":0,"to":1,"required":1}
+2482	95	2026-12-23 10:49:06	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":304,"zygor_step":175,"ms":4819}
+2483	95	2026-12-23 10:49:06	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":305,"steps":860}
+2502	95	2026-12-23 10:49:11	interact.use	{"step":305,"entry":527831,"guid":"GameObject-0-1-0-0-527831-00000000E4","quest":86740,"result":"used","kind":"gameobject","gameobject":527831,"name":"Territorial Dispute"}
+2503	95	2026-12-23 10:49:11	interact.use	{"step":305,"entry":527831,"guid":"GameObject-0-1-0-0-527831-00000000E4","gameobject":527831,"quest":0,"result":"report_use"}
+2504	95	2026-12-23 10:49:12	quest.objective	{"step":305,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":2,"to":3,"required":3}
+2505	95	2026-12-23 10:49:12	quest.objective	{"step":305,"quest":86740,"objective":460321,"objective_type":2,"object":527831,"from":0,"to":1,"required":1}
+2507	95	2026-12-23 10:49:12	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":305,"zygor_step":176,"ms":5839}
+2509	95	2026-12-23 10:49:12	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":4,"now_at":309,"steps":860}
+2536	95	2026-12-23 10:49:24	interact.use	{"step":309,"entry":537178,"guid":"GameObject-0-1-0-0-537178-00000000E5","quest":86740,"result":"used","kind":"gameobject","gameobject":537178,"name":"Strange Lightbloom Plant"}
+2537	95	2026-12-23 10:49:24	interact.use	{"step":309,"entry":537178,"guid":"GameObject-0-1-0-0-537178-00000000E5","gameobject":537178,"quest":0,"result":"report_use"}
+2538	95	2026-12-23 10:49:24	quest.objective	{"step":309,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":2,"to":3,"required":3}
+2539	95	2026-12-23 10:49:24	quest.objective	{"step":309,"quest":86740,"objective":461576,"objective_type":2,"object":537178,"from":0,"to":1,"required":1}
+2540	95	2026-12-23 10:49:24	quest.objective	{"step":309,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":2,"to":3,"required":3}
+2541	95	2026-12-23 10:49:24	quest.objectives_done	{"step":309,"quest":86740}
+2543	95	2026-12-23 10:49:24	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":309,"zygor_step":180,"ms":12135}
+2545	95	2026-12-23 10:49:24	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":5,"now_at":314,"steps":860}
+2561	95	2026-12-23 10:49:31	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":314,"zygor_step":184,"ms":6848}
+2562	95	2026-12-23 10:49:31	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":2,"now_at":317,"steps":860}
+2564	95	2026-12-23 10:49:31	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":317,"zygor_step":185,"ms":0}
+2568	95	2026-12-23 10:49:31	quest.turned_in	{"step":318,"quest":86740,"quest_level":81,"to":"npc","entry":236743,"xp":11900,"reward_item":0}
+2569	95	2026-12-23 10:49:31	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":318,"zygor_step":185,"ms":1}
+2571	95	2026-12-23 10:49:31	quest.accepted	{"step":319,"quest":86741,"quest_level":81,"from":"npc","entry":236743,"giver_guid":"Creature-0-1-0-0-236743-0000000292"}
+2572	95	2026-12-23 10:49:31	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":319,"zygor_step":185,"ms":0}
+1595	96	2026-12-23 10:47:13	quest.staged	{"quest":86740,"verb":"add","status":3}
+1621	96	2026-12-23 10:47:13	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":299,"step_order":170,"cleared_stop":false,"restage":false}
+1829	96	2026-12-23 10:47:37	step.hold	{"step":299,"kind":"target_layer","held_ms":13941,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":2}
+1852	96	2026-12-23 10:47:38	interact.use	{"step":299,"entry":527827,"guid":"GameObject-0-1-0-0-527827-0000000129","quest":86740,"result":"used","kind":"gameobject","gameobject":527827,"name":"Trampled Bush"}
+1853	96	2026-12-23 10:47:38	interact.use	{"step":299,"entry":527827,"guid":"GameObject-0-1-0-0-527827-0000000129","gameobject":527827,"quest":0,"result":"report_use"}
+1854	96	2026-12-23 10:47:38	quest.objective	{"step":299,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":0,"to":1,"required":3}
+1855	96	2026-12-23 10:47:38	quest.objective	{"step":299,"quest":86740,"objective":460320,"objective_type":2,"object":527827,"from":0,"to":1,"required":1}
+1857	96	2026-12-23 10:47:38	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":299,"zygor_step":170,"ms":25591}
+1858	96	2026-12-23 10:47:38	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":300,"steps":860}
+1900	96	2026-12-23 10:47:43	interact.use	{"step":300,"entry":537179,"guid":"GameObject-0-1-0-0-537179-000000012A","quest":86740,"result":"used","kind":"gameobject","gameobject":537179,"name":"Strange Lightbloom Plant"}
+1901	96	2026-12-23 10:47:43	interact.use	{"step":300,"entry":537179,"guid":"GameObject-0-1-0-0-537179-000000012A","gameobject":537179,"quest":0,"result":"report_use"}
+1902	96	2026-12-23 10:47:43	quest.objective	{"step":300,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":0,"to":1,"required":3}
+1903	96	2026-12-23 10:47:43	quest.objective	{"step":300,"quest":86740,"objective":461577,"objective_type":2,"object":537179,"from":0,"to":1,"required":1}
+1904	96	2026-12-23 10:47:43	quest.objective	{"step":300,"quest":86740,"objective":464818,"objective_type":0,"object":244057,"from":0,"to":1,"required":1}
+1905	96	2026-12-23 10:47:43	quest.objective	{"step":300,"quest":86740,"objective":464819,"objective_type":0,"object":244057,"from":0,"to":1,"required":2}
+1906	96	2026-12-23 10:47:43	quest.objective	{"step":300,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":0,"to":1,"required":3}
+1908	96	2026-12-23 10:47:43	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":300,"zygor_step":171,"ms":5080}
+1910	96	2026-12-23 10:47:43	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":3,"now_at":303,"steps":860}
+2073	96	2026-12-23 10:47:52	interact.use	{"step":303,"entry":537177,"guid":"GameObject-0-1-0-0-537177-00000000E2","quest":86740,"result":"used","kind":"gameobject","gameobject":537177,"name":"Strange Lightbloom Plant"}
+2074	96	2026-12-23 10:47:52	interact.use	{"step":303,"entry":537177,"guid":"GameObject-0-1-0-0-537177-00000000E2","gameobject":537177,"quest":0,"result":"report_use"}
+2076	96	2026-12-23 10:47:52	quest.objective	{"step":303,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":1,"to":2,"required":3}
+2077	96	2026-12-23 10:47:52	quest.objective	{"step":303,"quest":86740,"objective":461575,"objective_type":2,"object":537177,"from":0,"to":1,"required":1}
+2078	96	2026-12-23 10:47:52	quest.objective	{"step":303,"quest":86740,"objective":464819,"objective_type":0,"object":244057,"from":1,"to":2,"required":2}
+2079	96	2026-12-23 10:47:52	quest.objective	{"step":303,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":1,"to":2,"required":3}
+2081	96	2026-12-23 10:47:52	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":303,"zygor_step":174,"ms":8622}
+2082	96	2026-12-23 10:47:52	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":304,"steps":860}
+2110	96	2026-12-23 10:47:57	interact.use	{"step":304,"entry":527829,"guid":"GameObject-0-1-0-0-527829-00000000E3","quest":86740,"result":"used","kind":"gameobject","gameobject":527829,"name":"Hasty Nest"}
+2111	96	2026-12-23 10:47:57	interact.use	{"step":304,"entry":527829,"guid":"GameObject-0-1-0-0-527829-00000000E3","gameobject":527829,"quest":0,"result":"report_use"}
+2120	96	2026-12-23 10:47:57	quest.objective	{"step":304,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":1,"to":2,"required":3}
+2121	96	2026-12-23 10:47:57	quest.objective	{"step":304,"quest":86740,"objective":460322,"objective_type":2,"object":527829,"from":0,"to":1,"required":1}
+2123	96	2026-12-23 10:47:57	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":304,"zygor_step":175,"ms":4814}
+2124	96	2026-12-23 10:47:57	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":305,"steps":860}
+2193	96	2026-12-23 10:48:02	interact.use	{"step":305,"entry":527831,"guid":"GameObject-0-1-0-0-527831-00000000E4","quest":86740,"result":"used","kind":"gameobject","gameobject":527831,"name":"Territorial Dispute"}
+2194	96	2026-12-23 10:48:02	interact.use	{"step":305,"entry":527831,"guid":"GameObject-0-1-0-0-527831-00000000E4","gameobject":527831,"quest":0,"result":"report_use"}
+2195	96	2026-12-23 10:48:03	quest.objective	{"step":305,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":2,"to":3,"required":3}
+2196	96	2026-12-23 10:48:03	quest.objective	{"step":305,"quest":86740,"objective":460321,"objective_type":2,"object":527831,"from":0,"to":1,"required":1}
+2198	96	2026-12-23 10:48:03	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":305,"zygor_step":176,"ms":5820}
+2200	96	2026-12-23 10:48:03	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":4,"now_at":309,"steps":860}
+2262	96	2026-12-23 10:48:15	interact.use	{"step":309,"entry":537178,"guid":"GameObject-0-1-0-0-537178-00000000E5","quest":86740,"result":"used","kind":"gameobject","gameobject":537178,"name":"Strange Lightbloom Plant"}
+2263	96	2026-12-23 10:48:15	interact.use	{"step":309,"entry":537178,"guid":"GameObject-0-1-0-0-537178-00000000E5","gameobject":537178,"quest":0,"result":"report_use"}
+2264	96	2026-12-23 10:48:15	quest.objective	{"step":309,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":2,"to":3,"required":3}
+2265	96	2026-12-23 10:48:15	quest.objective	{"step":309,"quest":86740,"objective":461576,"objective_type":2,"object":537178,"from":0,"to":1,"required":1}
+2266	96	2026-12-23 10:48:15	quest.objective	{"step":309,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":2,"to":3,"required":3}
+2267	96	2026-12-23 10:48:15	quest.objectives_done	{"step":309,"quest":86740}
+2269	96	2026-12-23 10:48:15	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":309,"zygor_step":180,"ms":12135}
+2271	96	2026-12-23 10:48:15	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":5,"now_at":314,"steps":860}
+2389	96	2026-12-23 10:48:30	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":314,"zygor_step":184,"ms":14884}
+2390	96	2026-12-23 10:48:30	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":2,"now_at":317,"steps":860}
+2392	96	2026-12-23 10:48:30	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":317,"zygor_step":185,"ms":0}
+2394	96	2026-12-23 10:48:30	quest.turned_in	{"step":318,"quest":86740,"quest_level":81,"to":"npc","entry":236743,"xp":11900,"reward_item":0}
+2395	96	2026-12-23 10:48:30	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":318,"zygor_step":185,"ms":2}
+2397	96	2026-12-23 10:48:31	quest.accepted	{"step":319,"quest":86741,"quest_level":81,"from":"npc","entry":236743,"giver_guid":"Creature-0-1-0-0-236743-0000000292"}
+2398	96	2026-12-23 10:48:31	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":319,"zygor_step":185,"ms":1}
+1637	97	2026-12-23 10:47:13	quest.staged	{"quest":86740,"verb":"add","status":3}
+1667	97	2026-12-23 10:47:13	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":299,"step_order":170,"cleared_stop":false,"restage":false}
+1739	97	2026-12-23 10:47:24	interact.use	{"step":299,"entry":527827,"guid":"GameObject-0-1-0-0-527827-0000000129","quest":86740,"result":"used","kind":"gameobject","gameobject":527827,"name":"Trampled Bush"}
+1740	97	2026-12-23 10:47:24	interact.use	{"step":299,"entry":527827,"guid":"GameObject-0-1-0-0-527827-0000000129","gameobject":527827,"quest":0,"result":"report_use"}
+1741	97	2026-12-23 10:47:24	quest.objective	{"step":299,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":0,"to":1,"required":3}
+1742	97	2026-12-23 10:47:24	quest.objective	{"step":299,"quest":86740,"objective":460320,"objective_type":2,"object":527827,"from":0,"to":1,"required":1}
+1744	97	2026-12-23 10:47:24	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":299,"zygor_step":170,"ms":11128}
+1745	97	2026-12-23 10:47:24	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":300,"steps":860}
+1770	97	2026-12-23 10:47:29	interact.use	{"step":300,"entry":537179,"guid":"GameObject-0-1-0-0-537179-000000012A","quest":86740,"result":"used","kind":"gameobject","gameobject":537179,"name":"Strange Lightbloom Plant"}
+1771	97	2026-12-23 10:47:29	interact.use	{"step":300,"entry":537179,"guid":"GameObject-0-1-0-0-537179-000000012A","gameobject":537179,"quest":0,"result":"report_use"}
+1772	97	2026-12-23 10:47:29	quest.objective	{"step":300,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":0,"to":1,"required":3}
+1773	97	2026-12-23 10:47:29	quest.objective	{"step":300,"quest":86740,"objective":461577,"objective_type":2,"object":537179,"from":0,"to":1,"required":1}
+1774	97	2026-12-23 10:47:29	quest.objective	{"step":300,"quest":86740,"objective":464818,"objective_type":0,"object":244057,"from":0,"to":1,"required":1}
+1775	97	2026-12-23 10:47:29	quest.objective	{"step":300,"quest":86740,"objective":464819,"objective_type":0,"object":244057,"from":0,"to":1,"required":2}
+1776	97	2026-12-23 10:47:29	quest.objective	{"step":300,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":0,"to":1,"required":3}
+1778	97	2026-12-23 10:47:29	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":300,"zygor_step":171,"ms":5306}
+1780	97	2026-12-23 10:47:29	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":3,"now_at":303,"steps":860}
+1835	97	2026-12-23 10:47:38	interact.use	{"step":303,"entry":537177,"guid":"GameObject-0-1-0-0-537177-00000000E2","quest":86740,"result":"used","kind":"gameobject","gameobject":537177,"name":"Strange Lightbloom Plant"}
+1836	97	2026-12-23 10:47:38	interact.use	{"step":303,"entry":537177,"guid":"GameObject-0-1-0-0-537177-00000000E2","gameobject":537177,"quest":0,"result":"report_use"}
+1837	97	2026-12-23 10:47:38	quest.objective	{"step":303,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":1,"to":2,"required":3}
+1838	97	2026-12-23 10:47:38	quest.objective	{"step":303,"quest":86740,"objective":461575,"objective_type":2,"object":537177,"from":0,"to":1,"required":1}
+1839	97	2026-12-23 10:47:38	quest.objective	{"step":303,"quest":86740,"objective":464819,"objective_type":0,"object":244057,"from":1,"to":2,"required":2}
+1840	97	2026-12-23 10:47:38	quest.objective	{"step":303,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":1,"to":2,"required":3}
+1842	97	2026-12-23 10:47:38	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":303,"zygor_step":174,"ms":8588}
+1843	97	2026-12-23 10:47:38	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":304,"steps":860}
+1884	97	2026-12-23 10:47:42	interact.use	{"step":304,"entry":527829,"guid":"GameObject-0-1-0-0-527829-00000000E3","quest":86740,"result":"used","kind":"gameobject","gameobject":527829,"name":"Hasty Nest"}
+1885	97	2026-12-23 10:47:42	interact.use	{"step":304,"entry":527829,"guid":"GameObject-0-1-0-0-527829-00000000E3","gameobject":527829,"quest":0,"result":"report_use"}
+1886	97	2026-12-23 10:47:43	quest.objective	{"step":304,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":1,"to":2,"required":3}
+1887	97	2026-12-23 10:47:43	quest.objective	{"step":304,"quest":86740,"objective":460322,"objective_type":2,"object":527829,"from":0,"to":1,"required":1}
+1889	97	2026-12-23 10:47:43	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":304,"zygor_step":175,"ms":4809}
+1890	97	2026-12-23 10:47:43	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":1,"now_at":305,"steps":860}
+2050	97	2026-12-23 10:47:48	interact.use	{"step":305,"entry":527831,"guid":"GameObject-0-1-0-0-527831-00000000E4","quest":86740,"result":"used","kind":"gameobject","gameobject":527831,"name":"Territorial Dispute"}
+2051	97	2026-12-23 10:47:48	interact.use	{"step":305,"entry":527831,"guid":"GameObject-0-1-0-0-527831-00000000E4","gameobject":527831,"quest":0,"result":"report_use"}
+2052	97	2026-12-23 10:47:49	quest.objective	{"step":305,"quest":86740,"objective":460319,"objective_type":0,"object":241879,"from":2,"to":3,"required":3}
+2053	97	2026-12-23 10:47:49	quest.objective	{"step":305,"quest":86740,"objective":460321,"objective_type":2,"object":527831,"from":0,"to":1,"required":1}
+2055	97	2026-12-23 10:47:49	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":305,"zygor_step":176,"ms":5832}
+2057	97	2026-12-23 10:47:49	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":4,"now_at":309,"steps":860}
+2169	97	2026-12-23 10:48:00	interact.use	{"step":309,"entry":537178,"guid":"GameObject-0-1-0-0-537178-00000000E5","quest":86740,"result":"used","kind":"gameobject","gameobject":537178,"name":"Strange Lightbloom Plant"}
+2170	97	2026-12-23 10:48:00	interact.use	{"step":309,"entry":537178,"guid":"GameObject-0-1-0-0-537178-00000000E5","gameobject":537178,"quest":0,"result":"report_use"}
+2172	97	2026-12-23 10:48:01	quest.objective	{"step":309,"quest":86740,"objective":461574,"objective_type":0,"object":244057,"from":2,"to":3,"required":3}
+2173	97	2026-12-23 10:48:01	quest.objective	{"step":309,"quest":86740,"objective":461576,"objective_type":2,"object":537178,"from":0,"to":1,"required":1}
+2174	97	2026-12-23 10:48:01	quest.objective	{"step":309,"quest":86740,"objective":464820,"objective_type":0,"object":244057,"from":2,"to":3,"required":3}
+2175	97	2026-12-23 10:48:01	quest.objectives_done	{"step":309,"quest":86740}
+2177	97	2026-12-23 10:48:01	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":309,"zygor_step":180,"ms":12193}
+2179	97	2026-12-23 10:48:01	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":5,"now_at":314,"steps":860}
+2286	97	2026-12-23 10:48:16	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":314,"zygor_step":184,"ms":14926}
+2287	97	2026-12-23 10:48:16	cursor.skipped	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":2,"now_at":317,"steps":860}
+2289	97	2026-12-23 10:48:16	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":317,"zygor_step":185,"ms":0}
+2291	97	2026-12-23 10:48:16	quest.turned_in	{"step":318,"quest":86740,"quest_level":81,"to":"npc","entry":236743,"xp":11900,"reward_item":0}
+2292	97	2026-12-23 10:48:16	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":318,"zygor_step":185,"ms":1}
+2294	97	2026-12-23 10:48:16	quest.accepted	{"step":319,"quest":86741,"quest_level":81,"from":"npc","entry":236743,"giver_guid":"Creature-0-1-0-0-236743-0000000292"}
+2295	97	2026-12-23 10:48:16	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":319,"zygor_step":185,"ms":1}

@@ -1,0 +1,7 @@
+PASS  1  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.gu
+PASS  3  db  6 == 6  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99859005 
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_26_world
+PASS  5  log  0 == 0  527827|527829|527831|537177|537178|537179|998590(0[5-9]|10)|
+PASS  6  log  0 == 0  objective_no_credit
+check: 6 passed, 0 failed

@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=86740 AND c.name IN ('Denizenpal','Denizenmag','Denizenwar')" == 3
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Denizenpal','Denizenmag','Denizenwar')" == 0
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99859005 AND 99859010 AND id IN (527827,527829,527831,537177,537178,537179)" == 6
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_23_26_world_displaced_denizens_objects.sql'" == 1
+log DBErrors.log "527827|527829|527831|537177|537178|537179|998590(0[5-9]|10)|displaced_denizens" == 0
+log Bots.log "objective_no_credit" == 0
