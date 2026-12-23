@@ -1,0 +1,104 @@
+09:47:36 | 100 | step | open | 153 |  |  |  |  |  | 
+09:47:36 | 99 | step | open | 153 |  |  |  |  |  | 
+09:47:36 | 101 | step | open | 153 |  |  |  |  |  | 
+09:47:51 | 101 | quest | objective |  | 88978 |  | 0 | 1 |  | 
+09:47:57 | 101 | quest | objective |  | 88978 |  | 1 | 2 |  | 
+09:48:03 | 101 | quest | objective |  | 88978 |  | 2 | 3 |  | 
+09:48:09 | 101 | quest | objective |  | 88978 |  | 3 | 4 |  | 
+09:48:12 | 100 | quest | objective |  | 88978 |  | 0 | 1 |  | 
+09:48:28 | 100 | quest | objective |  | 88978 |  | 1 | 2 |  | 
+09:48:35 | 101 | quest | objective |  | 88978 |  | 4 | 5 |  | 
+09:48:40 | 100 | quest | objective |  | 88978 |  | 2 | 3 |  | 
+09:48:46 | 101 | quest | objective |  | 88978 |  | 5 | 6 |  | 
+09:48:52 | 100 | quest | objective |  | 88978 |  | 3 | 4 |  | 
+09:48:55 | 100 | quest | objective |  | 88978 |  | 4 | 5 |  | 
+09:48:58 | 101 | quest | objective |  | 88978 |  | 6 | 7 |  | 
+09:49:05 | 101 | quest | objective |  | 88978 |  | 7 | 8 |  | 
+09:49:05 | 101 | quest | objectives_done |  | 88978 |  |  |  |  | 
+09:49:05 | 101 | step | open | 154 |  |  |  |  |  | 
+09:49:13 | 100 | quest | objective |  | 88978 |  | 5 | 6 |  | 
+09:49:14 | 101 | step | open | 154 |  |  |  |  |  | 
+09:49:14 | 101 | quest | turned_in |  | 88978 | 240421 |  | npc |  | 
+09:49:14 | 101 | step | open | 155 |  |  |  |  |  | 
+09:49:26 | 99 | quest | objective |  | 88978 |  | 0 | 1 |  | 
+09:49:29 | 99 | quest | objective |  | 88978 |  | 1 | 2 |  | 
+09:49:33 | 101 | step | open | 155 |  |  |  |  |  | 
+09:49:33 | 101 | quest | accepted |  | 88979 | 240422 | npc |  |  | 
+09:49:34 | 101 | step | open | 156 |  |  |  |  |  | 
+09:50:02 | 101 | quest | objective |  | 88979 |  | 0 | 1 |  | 
+09:50:02 | 100 | quest | objective |  | 88978 |  | 6 | 7 |  | 
+09:50:03 | 101 | step | open | 157 |  |  |  |  |  | 
+09:50:04 | 101 | loot | looted |  | 88979 | 526810 | gameobject |  |  | 
+09:50:05 | 99 | quest | objective |  | 88978 |  | 2 | 3 |  | 
+09:50:05 | 101 | quest | objective |  | 88979 |  | 0 | 1 |  | 
+09:50:05 | 101 | quest | objectives_done |  | 88979 |  |  |  |  | 
+09:50:05 | 101 | step | open | 158 |  |  |  |  |  | 
+09:50:07 | 99 | quest | objective |  | 88978 |  | 3 | 4 |  | 
+09:50:12 | 101 | step | open | 158 |  |  |  |  |  | 
+09:50:13 | 100 | quest | objective |  | 88978 |  | 7 | 8 |  | 
+09:50:13 | 100 | quest | objectives_done |  | 88978 |  |  |  |  | 
+09:50:13 | 100 | step | open | 154 |  |  |  |  |  | 
+09:50:13 | 101 | quest | turned_in |  | 88979 | 242663 |  | npc |  | 
+09:50:13 | 101 | step | open | 159 |  |  |  |  |  | 
+09:50:16 | 101 | step | open | 159 |  |  |  |  |  | 
+09:50:18 | 101 | quest | accepted |  | 90544 | 242688 | npc |  |  | 
+09:50:23 | 101 | quest | mechanic_skip |  | 90544 |  | 0 | 1 |  | 
+09:50:23 | 101 | quest | problem |  | 90544 |  |  |  |  | mechanic_skip
+09:50:23 | 100 | step | open | 154 |  |  |  |  |  | 
+09:50:23 | 100 | quest | turned_in |  | 88978 | 240421 |  | npc |  | 
+09:50:24 | 101 | quest | objective |  | 90544 |  | 0 | 1 |  | 
+09:50:24 | 101 | quest | objectives_done |  | 90544 |  |  |  |  | 
+09:50:24 | 100 | step | open | 155 |  |  |  |  |  | 
+09:50:24 | 101 | quest | turned_in |  | 90544 | 242688 |  | npc |  | 
+09:50:31 | 99 | quest | objective |  | 88978 |  | 4 | 5 |  | 
+09:50:31 | 100 | step | open | 155 |  |  |  |  |  | 
+09:50:31 | 100 | quest | accepted |  | 88979 | 240422 | npc |  |  | 
+09:50:31 | 100 | step | open | 156 |  |  |  |  |  | 
+09:50:46 | 99 | quest | objective |  | 88978 |  | 5 | 6 |  | 
+09:50:55 | 101 | quest | accepted |  | 86738 | 236739 | npc |  |  | 
+09:50:56 | 101 | quest | accepted |  | 86739 | 236739 | npc |  |  | 
+09:50:56 | 101 | quest | accepted |  | 86740 | 236743 | npc |  |  | 
+09:51:00 | 101 | quest | accepted |  | 87392 | 238490 | npc |  |  | 
+09:51:00 | 101 | quest | problem |  | 87392 |  |  |  |  | no_drop_source
+09:51:17 | 99 | quest | objective |  | 88978 |  | 6 | 7 |  | 
+09:51:22 | 99 | quest | objective |  | 88978 |  | 7 | 8 |  | 
+09:51:22 | 99 | quest | objectives_done |  | 88978 |  |  |  |  | 
+09:51:22 | 99 | step | open | 154 |  |  |  |  |  | 
+09:51:30 | 99 | step | open | 154 |  |  |  |  |  | 
+09:51:30 | 99 | quest | turned_in |  | 88978 | 240421 |  | npc |  | 
+09:51:30 | 99 | step | open | 155 |  |  |  |  |  | 
+09:51:38 | 99 | step | open | 155 |  |  |  |  |  | 
+09:51:38 | 99 | quest | accepted |  | 88979 | 240422 | npc |  |  | 
+09:51:38 | 99 | step | open | 156 |  |  |  |  |  | 
+09:51:40 | 100 | quest | objective |  | 88979 |  | 0 | 1 |  | 
+09:51:41 | 100 | step | open | 157 |  |  |  |  |  | 
+09:51:48 | 100 | loot | looted |  | 88979 | 526810 | gameobject |  |  | 
+09:51:48 | 100 | quest | objective |  | 88979 |  | 0 | 1 |  | 
+09:51:48 | 100 | quest | objectives_done |  | 88979 |  |  |  |  | 
+09:51:48 | 100 | step | open | 158 |  |  |  |  |  | 
+09:51:56 | 100 | step | open | 158 |  |  |  |  |  | 
+09:51:57 | 100 | quest | turned_in |  | 88979 | 242663 |  | npc |  | 
+09:51:57 | 100 | step | open | 159 |  |  |  |  |  | 
+09:51:59 | 100 | step | open | 159 |  |  |  |  |  | 
+09:52:01 | 100 | quest | accepted |  | 90544 | 242688 | npc |  |  | 
+09:52:07 | 100 | quest | mechanic_skip |  | 90544 |  | 0 | 1 |  | 
+09:52:07 | 100 | quest | problem |  | 90544 |  |  |  |  | mechanic_skip
+09:52:07 | 100 | quest | objective |  | 90544 |  | 0 | 1 |  | 
+09:52:07 | 100 | quest | objectives_done |  | 90544 |  |  |  |  | 
+09:52:08 | 100 | quest | turned_in |  | 90544 | 242688 |  | npc |  | 
+09:52:39 | 100 | quest | accepted |  | 86738 | 236739 | npc |  |  | 
+09:52:39 | 100 | quest | accepted |  | 86739 | 236739 | npc |  |  | 
+09:52:40 | 100 | quest | accepted |  | 86740 | 236743 | npc |  |  | 
+09:52:43 | 100 | quest | accepted |  | 87392 | 238490 | npc |  |  | 
+09:52:43 | 100 | quest | problem |  | 87392 |  |  |  |  | no_drop_source
+09:53:05 | 99 | quest | objective |  | 88979 |  | 0 | 1 |  | 
+09:53:06 | 99 | step | open | 157 |  |  |  |  |  | 
+09:53:07 | 99 | loot | looted |  | 88979 | 526810 | gameobject |  |  | 
+09:53:07 | 99 | quest | objective |  | 88979 |  | 0 | 1 |  | 
+09:53:07 | 99 | quest | objectives_done |  | 88979 |  |  |  |  | 
+09:53:07 | 99 | step | open | 158 |  |  |  |  |  | 
+09:53:15 | 99 | step | open | 158 |  |  |  |  |  | 
+09:53:16 | 99 | quest | turned_in |  | 88979 | 242663 |  | npc |  | 
+09:53:16 | 99 | step | open | 159 |  |  |  |  |  | 
+09:53:18 | 99 | step | open | 159 |  |  |  |  |  | 
+09:53:20 | 99 | quest | accepted |  | 90544 | 242688 | npc |  |  | 

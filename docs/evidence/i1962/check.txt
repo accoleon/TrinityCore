@@ -1,0 +1,8 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_16_wor
+PASS  2  db  18 == 18  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99858001 AN
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE guid = 99858001 AND id
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry = 
+PASS  5  db  6 == 6  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM character_bot_route r JOIN characters c
+PASS  7  log  0 == 0  (240416|240421|242520|242521|242604|526810|132801|998580[0-9
+check: 7 passed, 0 failed
