@@ -157,7 +157,8 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   friend, a beneficial one on an enemy. `target_dispellable(9)` is an enemy's enrage, and
   `first(nearby_enemies, dispellable(9))` picks the enraged one. All declare arity 1.
   A row that takes an enrage off reads `enrage_target(spell)` instead: the party's removals are shared out over the enraged enemies
-  (`BotEnrageRules::Assign`), and one waits while deaths near the enemy are about to add stacks.
+  (`BotEnrageRules::Assign`), and one waits while deaths near the enemy are about to add stacks. A tank's rotation keeps a cooldown for the
+  stacks with `enrage_surge_ms(N)`: the time until the enrages of the enemies on it add N % of one creature's damage together.
 * `symbol` is an enum constant the family compares against (`role == tank`).
 * **A derived spell** is a bare name whose value the engine resolves off the bot itself
   (`BotRotationMgr.cpp`'s `DERIVED_SPELLS[]`, e.g. `taunt`); it is legal wherever an id is, as an

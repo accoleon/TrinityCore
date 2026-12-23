@@ -62,6 +62,16 @@ namespace
         return stacks;
     }
 
+    /// The share of its damage one stack of \a creature's enrages adds.
+    double EnrageBonus(Creature const* creature)
+    {
+        double bonus = 0.0;
+        for (AuraEffect const* const effect : creature->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
+            if (effect->GetSpellInfo()->Dispel == DISPEL_ENRAGE)
+                bonus = std::max(bonus, effect->GetAmount() / 100.0 / std::max<uint8>(1, effect->GetBase()->GetStackAmount()));
+        return bonus;
+    }
+
     /// The spells \a member's rotation takes an enrage off with (its `enrage_target` rows).
     std::vector<uint32> EnrageRowsOf(Player* member)
     {
@@ -144,11 +154,15 @@ namespace
             BotEnrageRules::Bearer bearer;
             bearer.Stacks = stacks[i];
             bearer.LifeSec = life(enemies[i]);
+            bearer.Bonus = stacks[i] > 0.0 ? EnrageBonus(enemies[i]) : 0.0;
             for (std::size_t j = 0; j < enemies.size(); ++j)
                 if (j != i)
                     for (BotEnrageRules::DeathEnrage const& enrage : gives[j])
                         if (enrage.Strengthens(enemies[i]->GetEntry()) && enemies[i]->GetExactDist(enemies[j]) <= enrage.RadiusYd && life(enemies[j]) <= ENRAGE_HORIZON_SEC)
+                        {
                             bearer.ComingSec.push_back(life(enemies[j]));
+                            bearer.Bonus = std::max(bearer.Bonus, enrage.Bonus);
+                        }
             if (bearer.Stacks <= 0.0 && bearer.ComingSec.empty())
                 continue;
             view.Units.push_back(enemies[i]);
@@ -240,4 +254,15 @@ bool BotRotationMgr::KeptForEnrage(Player* bot, uint32 spell) const
     EnrageView const view = LookAtEnrages(bot, false);
     return BotEnrageRules::Kept(view.Bearers, std::size_t(std::count_if(view.Removers.begin(), view.Removers.end(),
         [](BotEnrageRules::Remover const& remover) { return remover.ReadySec <= 0.0; })));
+}
+
+int32 BotRotationMgr::EnrageSurgeMs(Player* bot, float pct) const
+{
+    EnrageView const view = LookAtEnrages(bot, false);
+    std::vector<BotEnrageRules::Bearer> atBot;
+    for (std::size_t i = 0; i < view.Units.size(); ++i)
+        if (view.Units[i]->GetVictim() == bot)
+            atBot.push_back(view.Bearers[i]);
+    double const sec = BotEnrageRules::SurgeSec(atBot, pct / 100.0);
+    return sec < 0.0 ? -1 : int32(sec * 1000.0);
 }

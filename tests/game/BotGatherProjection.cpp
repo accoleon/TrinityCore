@@ -848,6 +848,41 @@ TEST_CASE("BotGatherProjection: a creature that may come counts with its chance"
     CHECK(ExpectedChance({ { 0.5, 0 }, { 0.9, 1 }, { 0.5, 2 }, { 0.5, 3 }, { 0.1, 4 } }, chance) == Catch::Approx(0.6));
 }
 
+TEST_CASE("BotGatherProjection: packs whose deaths enrage their strongest creature join by twos at +24 and by threes at +20", "[bots][gather][enrage]")
+{
+    TankKit kit = BLOOD;
+    kit.ReachSlope = 3.0;
+    // \a packs of a Matriarch and two Yearlings, whose deaths give every Matriarch half her damage more: the chance that the tank dies.
+    auto const chance = [&](int packs, double scale, bool enrages)
+    {
+        std::vector<Target> targets;
+        for (int pack = 0; pack < packs; ++pack)
+        {
+            Target young = Yearling(4.0 * pack);
+            if (enrages)
+                young.Enrages.push_back({ 1238053, 0.5, 45.0, { 241808 } });
+            targets.insert(targets.end(), { Matriarch(4.0 * pack), young, young });
+        }
+        for (Target& target : targets)
+        {
+            target.Health *= scale;
+            target.Tank *= scale;
+        }
+        Fight fight = Of(0.81e6, 0.62, 300e3);
+        fight.Burst = { 0.0, 0.0 };
+        fight.Removers = { { 0.0, 30.0, 0, {} } };
+        double tank = 0.0;
+        Chance(fight, targets, kit, 1.75e6, 0.75, 1.22, 1.0e6, &tank);
+        return tank;
+    };
+    double const twenty = 1.0 / (1.1 * 1.1 * 1.1 * 1.1);
+    INFO("+24: " << chance(2, 1.0, true) << " " << chance(3, 1.0, true) << " " << chance(3, 1.0, false) << ", +20: " << chance(3, twenty, true));
+    CHECK(chance(2, 1.0, true) < OVERLAP_MAX_DEATH_CHANCE);
+    CHECK(chance(3, 1.0, true) > OVERLAP_MAX_DEATH_CHANCE);
+    CHECK(chance(3, 1.0, false) < OVERLAP_MAX_DEATH_CHANCE);
+    CHECK(chance(3, twenty, true) < OVERLAP_MAX_DEATH_CHANCE);
+}
+
 TEST_CASE("BotGatherProjection: a pull brought to a fight is judged by a lower chance of a death than the party's own gather", "[bots][gather]")
 {
     CHECK(OVERLAP_MAX_DEATH_CHANCE < MAX_DEATH_CHANCE);

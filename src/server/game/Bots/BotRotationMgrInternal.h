@@ -174,6 +174,8 @@ namespace BotRotationDsl
         G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget, G_AssignedDispelLossPct,
         // The enemy a spell of the bot's takes the enrage off now, as the party's removals are shared out
         G_EnrageTarget,
+        // Milliseconds until the enrages of the enemies on the bot add up (BotRotationMgr::EnrageSurgeMs)
+        G_EnrageSurgeMs,
         // Another living member near the bot knows the spell
         G_PartyKnows,
         // The controller's group cooldown order the bot holds (accepted, unfired): its spell

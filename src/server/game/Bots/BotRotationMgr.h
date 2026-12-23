@@ -1185,6 +1185,9 @@ public:
     /// The enemy \a bot's \a spell takes the enrage off now, as the party's removals are shared out (`BotEnrageRules::Assign`); null: none is
     /// its own, or the deaths near an enraged enemy are worth the wait.
     Unit* EnrageTarget(Player* bot, uint32 spell) const;
+    /// Milliseconds until the enrages of the enemies on \a bot add \a pct percent of one creature's damage or more together
+    /// (`BotEnrageRules::SurgeSec`): 0 while they do, -1 when no death to come brings it.
+    int32 EnrageSurgeMs(Player* bot, float pct) const;
     /// \a spell takes enrages off and the fight needs it for one: no stop order spends it.
     bool KeptForEnrage(Player* bot, uint32 spell) const;
     /// The cast site: \a bot's dispel cast \a info at \a target (SPELL_CAST_OK). Fires its order, or records an own

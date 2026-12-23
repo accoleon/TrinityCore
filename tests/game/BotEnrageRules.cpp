@@ -76,6 +76,19 @@ TEST_CASE("BotEnrageRules: a stop leaves the removals the enrages need", "[bots]
     CHECK_FALSE(Kept({}, 0));
 }
 
+TEST_CASE("BotEnrageRules: a tank cooldown sees the stacks of the enemies on it ahead", "[bots][enrage]")
+{
+    // Three bearers, each death a stack of half their damage for every one of them.
+    Bearer const bearer{ 0.0, 70.0, { 18.0, 12.0, 15.0 }, 1.0, 0.5 };
+    CHECK(SurgeSec({ bearer, bearer, bearer }, 2.0) == 15.0);
+    CHECK(SurgeSec({ bearer }, 2.0) < 0.0);
+    CHECK(SurgeSec({ bearer }, 1.5) == 18.0);
+    CHECK(SurgeSec({ { 4.0, 70.0, {}, 1.0, 0.5 } }, 2.0) == 0.0);
+    // A bearer dead before the stacks come gives none.
+    CHECK(SurgeSec({ bearer, { 0.0, 10.0, { 12.0, 15.0, 18.0 }, 1.0, 0.5 } }, 2.0) < 0.0);
+    CHECK(SurgeSec({}, 2.0) < 0.0);
+}
+
 TEST_CASE("BotEnrageRules: a projected fight counts what a death gives until it is taken off", "[bots][enrage]")
 {
     using namespace BotGatherProjection;

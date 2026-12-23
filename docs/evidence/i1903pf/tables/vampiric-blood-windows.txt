@@ -1,0 +1,9 @@
++20 no run 3 aa windows [(279, 284), (731, 769)] 43 s, covered as cast 30, kept 30 | casts 50 kept 49 | deaths []
++20 no run 3 ad windows [(299, 316)] 18 s, covered as cast 0, kept 14 | casts 51 kept 51 | deaths []
++24 no run 3 ba windows [(447, 466), (983, 1020)] 55 s, covered as cast 14, kept 38 | casts 69 kept 68 | deaths []
++20 no run 3 ab windows [(352, 370)] 17 s, covered as cast 4, kept 14 | casts 48 kept 48 | deaths []
++20 no run 3 ac windows [(756, 767)] 11 s, covered as cast 0, kept 11 | casts 57 kept 57 | deaths []
++24 no run 3 bd windows [(485, 506)] 21 s, covered as cast 12, kept 12 | casts 27 kept 27 | deaths []
++24 no run 3 bb windows [(1050, 1086)] 36 s, covered as cast 21, kept 23 | casts 42 kept 42 | deaths []
++24 no run 3 bc windows [(1037, 1231)] 194 s, covered as cast 42, kept 56 | casts 66 kept 66 | deaths [(1041, 'as cast False', 'kept True'), (1056, 'as cast False', 'kept False')]
+all: 394 s, as cast 123, kept 197

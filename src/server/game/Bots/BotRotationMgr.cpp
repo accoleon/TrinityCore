@@ -1011,6 +1011,9 @@ namespace BotRotationDsl
         { "assigned_dispel_loss_pct", G_AssignedDispelLossPct, false },
         // The enemy the spell `Args[0]` takes the enrage off now (`BotRotationMgr::EnrageTarget`)
         { "enrage_target",           G_EnrageTarget,         false, 1 },
+        // Milliseconds until the enrages of the enemies on the bot add N percent of one creature's damage together, 0 while they do, -1 when
+        // no death to come brings it (`BotRotationMgr::EnrageSurgeMs`)
+        { "enrage_surge_ms",         G_EnrageSurgeMs,        false, 1 },
         // Another living member of the party on the bot's map, within 40 yd, knows the spell.
         { "party_knows",             G_PartyKnows,           false, 1 },
         // The instance controller's group cooldown order this bot holds, accepted and not fired: its spell.
@@ -3505,6 +3508,9 @@ namespace BotRotationDsl
                 case G_TankHitMs:
                     return Value::Num(node.Args.empty() ? -1
                         : int64(sBotRotationMgr->TankHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
+                case G_EnrageSurgeMs:
+                    return Value::Num(node.Args.empty() ? -1
+                        : int64(sBotRotationMgr->EnrageSurgeMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
                 case G_MarkedHitPct:
                     return Value::Num(node.Args.empty() ? 0 : int64(BotDefensivePlan::MarkedHitPct(sBotRotationMgr->DeclaredRandomHits(bot),
                         uint32(std::max<int64>(EvalNumber(*node.Args[0], ctx, element), 0)))));

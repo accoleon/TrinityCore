@@ -48,6 +48,7 @@ namespace BotEnrageRules
         double LifeSec = 0.0;               // until it dies
         std::vector<double> ComingSec;      // until each death that adds a stack, in any order
         double Worth = 1.0;                 // the damage a second one stack adds
+        double Bonus = 0.0;                 // the share of its own damage one stack adds
     };
 
     /// A member's spell that takes an enrage off.
@@ -121,6 +122,32 @@ namespace BotEnrageRules
             }
         }
         return out;
+    }
+
+    /// Seconds until the stacks of the \a bearers that live add \a surge of one creature's damage or more together (1.0: as if one more
+    /// creature struck): 0 while they do, below 0 when no death to come brings it. The time a removal gives back is not counted: it takes
+    /// one bearer's stacks after they stand.
+    inline double SurgeSec(std::vector<Bearer> const& bearers, double surge)
+    {
+        auto const added = [&](double at)
+        {
+            double sum = 0.0;
+            for (Bearer const& bearer : bearers)
+                if (at <= 0.0 || at < bearer.LifeSec)
+                    sum += bearer.Bonus * (bearer.Stacks + double(std::count_if(bearer.ComingSec.begin(), bearer.ComingSec.end(),
+                        [&](double coming) { return coming <= at; })));
+            return sum;
+        };
+        if (surge <= 0.0 || bearers.empty())
+            return -1.0;
+        if (added(0.0) >= surge)
+            return 0.0;
+        double first = -1.0;
+        for (Bearer const& bearer : bearers)
+            for (double const at : bearer.ComingSec)
+                if ((first < 0.0 || at < first) && added(at) >= surge)
+                    first = at;
+        return first;
     }
 
     /// Whether a remover's spell is kept from a stop order: the enemies an enrage strengthens or will are as

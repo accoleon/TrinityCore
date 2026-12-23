@@ -1,0 +1,66 @@
+no 20 1 644 Blood 2 4 tank 0.03 kill 116 real 127 reset []
+no 20 1 232 Blood 2 4 tank 0.04 kill 76 real 103 kill []
+no 20 2 729 Blood 2 4 tank 0.03 kill 105 real 91 overlapped []
+no 20 2 346 Blood 2 4 tank 0.01 kill 42 real 42 kill []
+no 20 3 676 Blood 2 4 tank 0.03 kill 108 real 111 reset []
+no 20 3 284 Blood 2 4 tank 0.02 kill 46 real 57 kill []
+no 20 4 657 Blood 2 4 tank 0.04 kill 110 real 114 reset []
+no 20 4 290 Blood 2 4 tank 0.04 kill 58 real 50 kill []
+no 24 5 943 Blood 3 6 tank 0.43 kill 115 real 82 overlapped [(41, 241808)]
+no 24 5 438 Blood 2 4 tank 0.09 kill 67 real 54 kill []
+no 24 6 1017 Blood 2 4 tank 0.07 kill 72 real 7 overlapped []
+no 24 6 1026 Blood 3 6 tank 0.32 kill 82 real 87 reset [(41, 241808)]
+no 24 6 455 Blood 2 4 tank 0.07 kill 70 real 64 kill [(12, 241808)]
+no 24 7 998 Blood 3 6 tank 0.29 kill 84 real 34 overlapped []
+no 24 7 1033 Blood 3 6 tank 0.40 kill 73 real 46 wipe [(7, 241808), (9, 241808), (23, 241808)]
+no 24 8 478 Blood 2 4 tank 0.09 kill 62 real 57 kill []
+nb 20 4 812 Blood 3 6 tank 0.08 kill 102 real 96 overlapped []
+nb 20 5 107 Blood 2 6 tank 0.02 kill 104 real 99 kill []
+nb 20 5 802 Blood 2 4 tank 0.02 kill 60 real 8 overlapped []
+nb 20 5 812 Blood 3 6 tank 0.10 kill 50 real 8 overlapped []
+nb 20 6 874 Blood 2 4 tank 0.01 kill 55 real 9 overlapped []
+nb 20 6 885 Blood 3 6 tank 0.07 kill 48 real 10 overlapped []
+nb 20 6 238 Blood 2 4 tank 0.05 kill 69 real 47 kill [(28, 241808), (35, 241808), (41, 245855)]
+nb 24 7 1563 Blood 2 4 tank 0.10 kill 62 real 9 overlapped []
+nb 24 7 1574 Blood 3 6 tank 0.35 kill 64 real 13 overlapped []
+nb 24 7 1593 Blood 3 2 tank 0.19 kill 73 real 11 overlapped []
+nb 24 8 324 Blood 2 4 tank 0.14 kill 104 real 77 kill [(74, 245855), (75, 241808)]
+nb 24 9 165 Blood 2 6 tank 0.18 kill 152 real 126 kill []
+nb 24 9 946 Blood 3 6 tank 0.50 kill 174 real 107 wipe [(44, 241808), (75, 241808)]
+nb 20 A 11 Brewmaster 2 4 tank 0.04 kill 143 real 80 kill []
+nb 20 A 153 Brewmaster 2 6 tank 0.02 kill 56 real 40 overlapped []
+nb 20 A 750 Brewmaster 2 4 tank 0.03 kill 102 real 84 kill []
+nb 20 A 859 Brewmaster 3 6 tank 0.03 kill 74 real 57 kill []
+nb 20 B 11 Brewmaster 2 4 tank 0.04 kill 136 real 70 kill []
+nb 20 B 153 Brewmaster 1 5 tank 0.00 kill 32 real 12 overlapped []
+nb 20 B 171 Brewmaster 2 6 tank 0.02 kill 48 real 21 overlapped []
+nb 20 B 754 Brewmaster 2 4 tank 0.03 kill 98 real 64 overlapped []
+nb 20 B 838 Brewmaster 3 6 tank 0.02 kill 90 real 58 kill []
+mj 20 1 740 Blood 3 6 tank 0.09 kill 89 real 87 reset []
+mj 20 1 241 Blood 2 4 tank 0.06 kill 66 real 76 kill []
+mj 20 3 12 Brewmaster 2 4 tank 0.04 kill 149 real 82 overlapped []
+mj 20 3 107 Brewmaster 3 2 tank 0.00 kill 44 real 71 kill []
+mj 20 3 677 Brewmaster 2 4 tank 0.02 kill 81 real 75 kill []
+mj 20 3 781 Brewmaster 3 6 tank 0.02 kill 74 real 56 kill []
+mj 20 4 1052 Blood 3 6 tank 0.09 kill 124 real 85 overlapped []
+mj 20 4 589 Blood 2 4 tank 0.01 kill 64 real 83 kill []
+mj 24 5 1130 Blood 3 6 tank 0.17 kill 74 real 28 overlapped []
+mj 24 5 1162 Blood 3 2 tank 0.07 kill 61 real 47 overlapped []
+mj 20 6 11 Brewmaster 2 4 tank 0.04 kill 120 real 80 overlapped []
+mj 20 6 725 Brewmaster 2 4 tank 0.03 kill 98 real 87 overlapped []
+mj 20 6 835 Brewmaster 3 6 tank 0.03 kill 74 real 51 overlapped []
+mj 20 7 824 Blood 2 4 tank 0.01 kill 60 real 6 overlapped []
+mj 20 7 831 Blood 3 6 tank 0.06 kill 42 real 12 overlapped []
+spec level | fights | tank chance summed whole, to the first event | with a death or save | with a death
+Blood 20 sum of stacks 0 | 86 | 0.76 0.58 | 0 | 0
+Blood 20 sum of stacks 1-4 | 45 | 0.67 0.46 | 0 | 0
+Blood 20 sum of stacks 5-8 | 14 | 0.40 0.31 | 1 | 1
+Blood 20 sum of stacks 9+ | 7 | 0.51 0.19 | 0 | 0
+Blood 24 sum of stacks 0 | 74 | 2.16 1.62 | 1 | 1
+Blood 24 sum of stacks 1-4 | 40 | 1.95 1.19 | 0 | 0
+Blood 24 sum of stacks 5-8 | 8 | 0.82 0.37 | 2 | 1
+Blood 24 sum of stacks 9+ | 8 | 2.63 0.35 | 4 | 2
+Brewmaster 20 sum of stacks 0 | 32 | 0.28 0.24 | 0 | 0
+Brewmaster 20 sum of stacks 1-4 | 7 | 0.05 0.03 | 0 | 0
+Brewmaster 20 sum of stacks 5-8 | 10 | 0.27 0.12 | 0 | 0
+Brewmaster 20 sum of stacks 9+ | 6 | 0.14 0.10 | 0 | 0

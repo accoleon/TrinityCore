@@ -301,6 +301,9 @@ GATES.update({
     "assigned_dispel_loss_pct":    ("int",  0),
     # The enemy the spell `Args[0]` takes the enrage off now: the party's removals shared out, held while deaths near it add stacks.
     "enrage_target":               ("ptr",  1),
+    # ms until the enrages of the enemies on the bot add N % of one creature's damage together (deaths near them add stacks); 0 while they
+    # do, -1 when no death to come brings it
+    "enrage_surge_ms":             ("int",  1),
     # Another living member of the party within 40 yd knows the spell.
     "party_knows":                 ("bool", 1),
     # The instance controller's group cooldown order the bot holds (accepted, unfired): its spell.
