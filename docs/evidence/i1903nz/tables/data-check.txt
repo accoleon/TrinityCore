@@ -1,0 +1,10 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_22_79_world
+PASS  2  db  11 == 11  SELECT event_type FROM smart_scripts WHERE entryorguid=24866
+PASS  3  db  1 >= 1  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241814 
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=245139 
+PASS  5  db  2 == 2  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (245
+PASS  6  db  2 == 2  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (245
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=-110004
+PASS  8  log  0 == 0  ^.{0,40}(ERROR|FATAL).*(241814|245139|245855|241869|248666|2
+PASS  9  log  0 == 0  (241814|245139|245855|241869|248666|245146|11000482|11000486
+check: 9 passed, 0 failed

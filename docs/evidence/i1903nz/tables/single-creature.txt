@@ -1,0 +1,39 @@
+One creature summoned beside one paladin bot at 4430 -4915 15.5, map 2825 (.bots enemycast), normal difficulty; seconds after the summon.
+
+entry 245143 spell 1246820 at 8 yd
+0.11 done {'target_entry': 248666, 'spell': 408385, 'amount': 2219, 'killed': False}
+0.32 done {'target_entry': 248666, 'spell': 1260251, 'amount': 116, 'killed': True}
+0.36 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11326, 'damage': 11326, 'killed': False}
+9.14 done {'target_entry': 248666, 'spell': 408385, 'amount': 2335, 'killed': True}
+25.48 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11214, 'damage': 11214, 'killed': False}
+25.56 done {'target_entry': 248666, 'spell': 53385, 'amount': 2335, 'killed': True}
+
+entry 245143 spell 1246820 at 45 yd
+0.14 done {'target_entry': 248666, 'spell': 408385, 'amount': 1918, 'killed': False}
+0.35 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11326, 'damage': 11326, 'killed': False}
+0.58 done {'target_entry': 248666, 'spell': 405345, 'amount': 417, 'killed': True}
+0.6 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11326, 'damage': 0, 'killed': False}
+5.97 done {'target_entry': 248666, 'spell': 20271, 'amount': 1945, 'killed': False}
+6.23 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11214, 'damage': 0, 'killed': False}
+6.48 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11214, 'damage': 0, 'killed': False}
+6.56 done {'target_entry': 248666, 'spell': 408385, 'amount': 390, 'killed': True}
+22.07 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11100, 'damage': 11100, 'killed': False}
+22.32 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11100, 'damage': 11100, 'killed': False}
+22.57 taken {'source_entry': 248666, 'spell': 1246825, 'original': 11100, 'damage': 11100, 'killed': False}
+22.67 done {'target_entry': 248666, 'spell': 408385, 'amount': 2189, 'killed': False}
+22.82 taken {'source_entry': 248666, 'spell': 1246825, 'original': 10761, 'damage': 10761, 'killed': False}
+23.08 taken {'source_entry': 248666, 'spell': 1246825, 'original': 10761, 'damage': 10761, 'killed': False}
+23.33 taken {'source_entry': 248666, 'spell': 1246825, 'original': 10761, 'damage': 10761, 'killed': False}
+23.57 taken {'source_entry': 248666, 'spell': 1246825, 'original': 10761, 'damage': 10761, 'killed': False}
+23.82 taken {'source_entry': 248666, 'spell': 1246825, 'original': 10873, 'damage': 10873, 'killed': False}
+23.93 done {'target_entry': 248666, 'spell': 404358, 'amount': 146, 'killed': True}
+
+entry 245139 spell 0 at 25 yd
+3.02 taken {'source_entry': 245139, 'spell': 0, 'original': 0, 'damage': 0, 'killed': False}
+5.03 taken {'source_entry': 245139, 'spell': 0, 'original': 11641, 'damage': 11641, 'killed': False}
+10.09 taken {'source_entry': 245139, 'spell': 1297778, 'original': 66278, 'damage': 21561, 'killed': False}
+13.61 taken {'source_entry': 245139, 'spell': 1246687, 'original': 37898, 'damage': 37898, 'killed': False}
+18.26 taken {'source_entry': 245139, 'spell': 0, 'original': 16541, 'damage': 16541, 'killed': False}
+20.26 taken {'source_entry': 245139, 'spell': 0, 'original': 0, 'damage': 0, 'killed': False}
+24.54 taken {'source_entry': 245139, 'spell': 1246687, 'original': 39770, 'damage': 39770, 'killed': False}
+28.19 taken {'source_entry': 245139, 'spell': 1246687, 'original': 40681, 'damage': 40681, 'killed': False}

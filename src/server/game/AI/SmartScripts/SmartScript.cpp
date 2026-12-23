@@ -2867,6 +2867,18 @@ void SmartScript::GetTargets(ObjectVector& targets, SmartScriptHolder const& e, 
         case SMART_TARGET_HOSTILE_RANDOM:
             if (me)
             {
+                if (e.target.hostilRandom.widen)
+                {
+                    std::vector<Player*> players;
+                    me->GetPlayerListInGrid(players, float(e.target.hostilRandom.maxDist));
+                    std::erase_if(players, [&](Player const* player)
+                    {
+                        return !me->IsValidAttackTarget(player) || !me->CanSeeOrDetect(player) || !me->IsWithinLOSInMap(player);
+                    });
+                    if (!players.empty())
+                        targets.push_back(Trinity::Containers::SelectRandomContainerElement(players));
+                    break;
+                }
                 if (e.target.hostilRandom.powerType)
                 {
                     if (Unit* u = me->AI()->SelectTarget(SelectTargetMethod::Random, 0, PowerUsersSelector(me, Powers(e.target.hostilRandom.powerType - 1), float(e.target.hostilRandom.maxDist), e.target.hostilRandom.playerOnly != 0)))
@@ -2886,6 +2898,11 @@ void SmartScript::GetTargets(ObjectVector& targets, SmartScriptHolder const& e, 
                 }
                 else if (Unit* u = me->AI()->SelectTarget(SelectTargetMethod::Random, 1, float(e.target.hostilRandom.maxDist), e.target.hostilRandom.playerOnly != 0))
                     targets.push_back(u);
+
+                if (targets.empty() && e.target.hostilRandom.widen && me->GetThreatManager().GetThreatListSize() == 1)
+                    if (Unit* victim = me->GetVictim())
+                        if (!e.target.hostilRandom.maxDist || me->IsWithinCombatRange(victim, float(e.target.hostilRandom.maxDist)))
+                            targets.push_back(victim);
             }
             break;
         case SMART_TARGET_FARTHEST:

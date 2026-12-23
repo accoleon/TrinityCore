@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_90_world_den_of_nalorakk_trash_targets_totem.sql'" == 1
+db world "SELECT event_type FROM smart_scripts WHERE entryorguid=248666 AND source_type=0 AND action_param1=1246821" == 11
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=241814 AND action_param1=1241214 AND target_type=5 AND target_param4=1" >= 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=245139 AND action_param1 IN (1246687,1297778) AND target_type=6 AND target_param4=1" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (245146,-11000482) AND source_type=0 AND action_type=11 AND action_param1=1246957 AND event_param1=3600 AND event_param2=5300" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (245146,-11000482) AND source_type=0 AND action_type=11 AND action_param1=1246986 AND event_param1=9700 AND event_param2=12000" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=-11000486 AND source_type=0 AND action_type=11 AND ((action_param1=1246957 AND event_param1=9700 AND event_param2=11300) OR (action_param1=1246986 AND event_param1=15700 AND event_param2=17300))" == 2
+log Server.log "^.{0,40}(ERROR|FATAL).*(241814|245139|245855|241869|248666|245146|11000482|11000486)" == 0
+log DBErrors.log "(241814|245139|245855|241869|248666|245146|11000482|11000486)" == 0

@@ -642,6 +642,7 @@ bool SmartAIMgr::IsTargetValid(SmartScriptHolder const& e)
         case SMART_TARGET_HOSTILE_RANDOM:
         case SMART_TARGET_HOSTILE_RANDOM_NOT_TOP:
             TC_SAI_IS_BOOLEAN_VALID(e, e.target.hostilRandom.playerOnly);
+            TC_SAI_IS_BOOLEAN_VALID(e, e.target.hostilRandom.widen);
             break;
         case SMART_TARGET_FARTHEST:
             TC_SAI_IS_BOOLEAN_VALID(e, e.target.farthest.playerOnly);

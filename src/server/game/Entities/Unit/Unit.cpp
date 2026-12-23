@@ -2393,6 +2393,10 @@ void Unit::DoMeleeAttackIfReady()
     if (HasUnitState(UNIT_STATE_CASTING))
         return;
 
+    // A swing that comes ready under a stun, a fear, a confusion or a charge waits for its end; it is not spent.
+    if (HasUnitState(UNIT_STATE_CANNOT_AUTOATTACK))
+        return;
+
     Unit* victim = GetVictim();
     if (!victim)
         return;

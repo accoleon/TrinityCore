@@ -1,0 +1,157 @@
+| creature | cast | value | retail median (p10-p90) n | ours | ours/retail |
+|---|---|---|---|---|---|
+| Curious Yearling | Mother's Wrath | first, s after engage |  19.05 (10.6-32.1) n994 | - | - |
+| Curious Yearling | Mother's Wrath | finished/interrupted/stopped | 994/0/0 | 0/0/0 | |
+| Thornclaw Gatherer | Shredding Claws | first, s after engage |   0.00 (0.0-0.0) n2 | - | - |
+| Thornclaw Gatherer | Shredding Claws | finished/interrupted/stopped | 2/0/0 | 0/0/0 | |
+| Thornclaw Gatherer | Rotten Supplies | first, s after engage |   7.47 (2.4-9.5) n966 |   8.08 (6.5-10.2) n123 | 1.08 |
+| Thornclaw Gatherer | Rotten Supplies | start to start after a finished one |  17.85 (17.0-18.2) n2949 |  17.60 (17.1-18.1) n371 | 0.99 |
+| Thornclaw Gatherer | Rotten Supplies | all starts |  17.85 (17.0-18.2) n2949 |  17.60 (17.1-18.1) n371 | 0.99 |
+| Thornclaw Gatherer | Rotten Supplies | finished/interrupted/stopped | 3915/0/0 | 494/0/0 | |
+| Earthwhisper Tender | Earth Bolt | first, s after engage |   0.00 (0.0-1.0) n410 |   0.00 (0.0-0.0) n54 | - |
+| Earthwhisper Tender | Earth Bolt | start to start after a finished one |   3.65 (3.2-10.0) n369 |   3.65 (3.6-17.0) n59 | 1.00 |
+| Earthwhisper Tender | Earth Bolt | start to start after an interrupt |   7.29 (5.7-15.0) n1961 |   7.29 (6.1-14.8) n232 | 1.00 |
+| Earthwhisper Tender | Earth Bolt | start to start after a stopped one |   2.61 (1.2-10.9) n103 |   3.65 (1.5-6.1) n52 | 1.40 |
+| Earthwhisper Tender | Earth Bolt | all starts |   7.28 (3.6-14.6) n2433 |   7.29 (3.6-14.6) n343 | 1.00 |
+| Earthwhisper Tender | Earth Bolt | interrupt to this start |   5.49 (4.0-6.8) n2027 |   5.83 (4.7-7.0) n240 | 1.06 |
+| Earthwhisper Tender | Earth Bolt | cast time |   2.50 (2.5-2.5) n389 |   2.50 (2.5-2.5) n59 | 1.00 |
+| Earthwhisper Tender | Earth Bolt | finished/interrupted/stopped | 389/2244/210 | 59/280/58 | |
+| Earthwhisper Tender | Healing Breeze | first, s after engage |  12.17 (6.1-17.1) n400 |  13.36 (7.3-18.2) n54 | 1.10 |
+| Earthwhisper Tender | Healing Breeze | start to start after a finished one |  30.32 (28.0-32.8) n38 |  27.95 (26.7-34.0) n10 | 0.92 |
+| Earthwhisper Tender | Healing Breeze | start to start after an interrupt |  28.71 (10.9-32.8) n397 |  27.95 (26.7-32.8) n38 | 0.97 |
+| Earthwhisper Tender | Healing Breeze | start to start after a stopped one |   2.44 (2.4-10.9) n25 |   2.32 (1.5-5.8) n29 | 0.95 |
+| Earthwhisper Tender | Healing Breeze | all starts |  28.71 (8.5-32.8) n460 |  26.73 (2.0-32.8) n77 | 0.93 |
+| Earthwhisper Tender | Healing Breeze | interrupt to this start |   5.63 (4.7-6.8) n694 |   6.08 (4.9-7.0) n83 | 1.08 |
+| Earthwhisper Tender | Healing Breeze | cast time |   3.50 (3.5-3.5) n56 |   3.50 (3.5-3.5) n10 | 1.00 |
+| Earthwhisper Tender | Healing Breeze | finished/interrupted/stopped | 56/756/48 | 10/86/35 | |
+| Keen-Eyed Striker | Razor Dive | first, s after engage |   6.62 (1.6-12.3) n404 |   8.34 (5.5-12.7) n46 | 1.26 |
+| Keen-Eyed Striker | Razor Dive | start to start after a finished one |  21.85 (20.6-23.0) n791 |  21.90 (20.9-23.0) n88 | 1.00 |
+| Keen-Eyed Striker | Razor Dive | all starts |  21.85 (20.6-23.0) n791 |  21.90 (20.9-23.0) n88 | 1.00 |
+| Keen-Eyed Striker | Razor Dive | finished/interrupted/stopped | 1195/0/0 | 134/0/0 | |
+| Avatar of Determination | Pulverize | first, s after engage |  12.55 (9.2-15.8) n107 |  15.33 (14.1-16.1) n12 | 1.22 |
+| Avatar of Determination | Pulverize | start to start after a finished one |  29.15 (28.4-33.3) n161 |  29.22 (28.6-32.5) n26 | 1.00 |
+| Avatar of Determination | Pulverize | start to start after an interrupt |  29.18 (28.4-31.6) n4 | - | - |
+| Avatar of Determination | Pulverize | all starts |  29.15 (28.4-33.3) n165 |  29.22 (28.6-32.5) n26 | 1.00 |
+| Avatar of Determination | Pulverize | cast time |   4.00 (4.0-4.0) n253 |   4.00 (4.0-4.0) n37 | 1.00 |
+| Avatar of Determination | Pulverize | finished/interrupted/stopped | 253/5/14 | 37/0/1 | |
+| Avatar of Determination | Glacial Tomb | first, s after engage |   6.82 (3.6-10.4) n107 |   9.09 (6.3-10.2) n12 | 1.33 |
+| Avatar of Determination | Glacial Tomb | start to start after a finished one |  19.43 (17.0-24.3) n304 |  20.93 (18.7-24.9) n46 | 1.08 |
+| Avatar of Determination | Glacial Tomb | all starts |  19.43 (17.0-24.3) n304 |  20.93 (18.7-24.9) n46 | 1.08 |
+| Avatar of Determination | Glacial Tomb | interrupt to this start |   9.39 (3.3-12.9) n5 | - | - |
+| Avatar of Determination | Glacial Tomb | cast time |   2.00 (2.0-2.0) n404 |   2.00 (2.0-2.0) n57 | 1.00 |
+| Avatar of Determination | Glacial Tomb | finished/interrupted/stopped | 404/2/5 | 57/0/1 | |
+| Frigid Mauler | Frigid Roar | first, s after engage |   6.95 (0.0-8.9) n447 |   8.50 (7.3-9.7) n55 | 1.22 |
+| Frigid Mauler | Frigid Roar | start to start after a finished one |  27.96 (26.7-29.7) n91 |  26.72 (24.3-26.7) n15 | 0.96 |
+| Frigid Mauler | Frigid Roar | start to start after an interrupt |  25.50 (23.0-27.6) n1058 |  26.72 (24.6-27.9) n68 | 1.05 |
+| Frigid Mauler | Frigid Roar | start to start after a stopped one |   3.66 (2.4-6.1) n17 |   2.36 (1.7-2.9) n15 | 0.64 |
+| Frigid Mauler | Frigid Roar | all starts |  25.52 (7.2-27.9) n1166 |  25.52 (2.6-26.9) n98 | 1.00 |
+| Frigid Mauler | Frigid Roar | interrupt to this start |  24.44 (22.1-26.2) n1058 |  25.22 (24.0-26.4) n68 | 1.03 |
+| Frigid Mauler | Frigid Roar | cast time |   3.50 (3.5-3.5) n102 |   3.50 (3.5-3.5) n15 | 1.00 |
+| Frigid Mauler | Frigid Roar | finished/interrupted/stopped | 102/1469/42 | 15/122/16 | |
+| Frostfang | Bloodrush | first, s after engage |   0.00 (0.0-0.0) n977 | - | - |
+| Frostfang | Bloodrush | finished/interrupted/stopped | 977/0/0 | 0/0/0 | |
+| Glacial Revenant | Cryo Surge | first, s after engage |   6.83 (1.9-10.1) n197 |   7.79 (4.7-10.3) n30 | 1.14 |
+| Glacial Revenant | Cryo Surge | start to start after a finished one |  20.38 (19.4-21.8) n400 |  20.53 (19.6-21.7) n68 | 1.01 |
+| Glacial Revenant | Cryo Surge | all starts |  20.38 (19.4-21.8) n400 |  20.53 (19.6-21.7) n68 | 1.01 |
+| Glacial Revenant | Cryo Surge | finished/interrupted/stopped | 597/0/0 | 98/0/0 | |
+| Terra Rumbler | Rumbling Ward | first, s after engage |   8.85 (5.3-11.6) n148 |   9.41 (8.0-11.3) n16 | 1.06 |
+| Terra Rumbler | Rumbling Ward | start to start after a finished one |  18.99 (18.2-100.8) n242 |  18.58 (18.3-92.2) n21 | 0.98 |
+| Terra Rumbler | Rumbling Ward | all starts |  18.99 (18.2-100.8) n242 |  18.58 (18.3-92.2) n21 | 0.98 |
+| Terra Rumbler | Rumbling Ward | finished/interrupted/stopped | 390/0/0 | 37/0/0 | |
+| Stormbound Mystic | Lightning Bolt | first, s after engage |   0.00 (0.0-5.9) n200 |   0.00 (0.0-0.0) n20 | - |
+| Stormbound Mystic | Lightning Bolt | start to start after a finished one |   3.64 (2.8-12.1) n150 |   3.64 (3.6-12.1) n23 | 1.00 |
+| Stormbound Mystic | Lightning Bolt | start to start after an interrupt |   7.29 (5.3-15.8) n900 |   7.29 (6.1-14.6) n86 | 1.00 |
+| Stormbound Mystic | Lightning Bolt | start to start after a stopped one |   3.65 (2.0-30.4) n52 |   3.64 (0.3-9.6) n30 | 1.00 |
+| Stormbound Mystic | Lightning Bolt | all starts |   7.28 (3.3-15.8) n1102 |   6.08 (3.6-13.4) n139 | 0.84 |
+| Stormbound Mystic | Lightning Bolt | interrupt to this start |   5.35 (4.1-6.6) n953 |   5.78 (4.6-6.9) n90 | 1.08 |
+| Stormbound Mystic | Lightning Bolt | cast time |   2.50 (2.5-2.6) n162 |   2.50 (2.5-2.5) n24 | 1.00 |
+| Stormbound Mystic | Lightning Bolt | finished/interrupted/stopped | 162/1045/95 | 24/101/34 | |
+| Stormbound Mystic | Arc Lightning | first, s after engage |   9.19 (0.0-15.8) n190 |  12.15 (7.3-17.0) n19 | 1.32 |
+| Stormbound Mystic | Arc Lightning | start to start after a finished one |  26.79 (25.5-30.7) n5 |  41.83 (41.8-41.8) n1 | 1.56 |
+| Stormbound Mystic | Arc Lightning | start to start after an interrupt |  25.61 (3.3-29.2) n288 |  27.94 (24.3-30.4) n20 | 1.09 |
+| Stormbound Mystic | Arc Lightning | start to start after a stopped one |   2.43 (1.2-4.9) n24 |   3.49 (1.5-6.0) n7 | 1.43 |
+| Stormbound Mystic | Arc Lightning | all starts |  25.50 (2.7-29.1) n317 |  26.73 (3.5-30.4) n28 | 1.05 |
+| Stormbound Mystic | Arc Lightning | interrupt to this start |   5.47 (2.0-7.0) n406 |   6.07 (4.6-6.1) n33 | 1.11 |
+| Stormbound Mystic | Arc Lightning | cast time |   4.00 (4.0-4.0) n16 |   4.00 (4.0-4.0) n3 | 1.00 |
+| Stormbound Mystic | Arc Lightning | finished/interrupted/stopped | 16/450/41 | 3/36/8 | |
+| Ruthless Totemcaller | Magma Totem | first, s after engage |   6.85 (3.6-9.2) n202 | - | - |
+| Ruthless Totemcaller | Magma Totem | start to start after a finished one |  15.78 (15.7-16.2) n479 | - | - |
+| Ruthless Totemcaller | Magma Totem | all starts |  15.78 (15.7-16.2) n479 | - | - |
+| Ruthless Totemcaller | Magma Totem | finished/interrupted/stopped | 681/0/0 | 0/0/0 | |
+| Bonded Beasttamer | Shoot | first, s after engage |   0.00 (0.0-0.3) n224 |   0.00 (0.0-0.5) n25 | - |
+| Bonded Beasttamer | Shoot | start to start after a finished one |   2.43 (2.4-3.6) n5627 |   2.43 (2.4-3.6) n561 | 1.00 |
+| Bonded Beasttamer | Shoot | start to start after an interrupt |   2.66 (1.8-4.4) n245 | - | - |
+| Bonded Beasttamer | Shoot | start to start after a stopped one |   3.86 (1.2-23.1) n222 |   2.52 (0.3-3.8) n31 | 0.65 |
+| Bonded Beasttamer | Shoot | all starts |   2.43 (2.4-3.6) n6094 |   2.43 (2.4-3.6) n592 | 1.00 |
+| Bonded Beasttamer | Shoot | interrupt to this start |   1.52 (0.8-3.0) n222 | - | - |
+| Bonded Beasttamer | Shoot | cast time |   2.00 (2.0-2.0) n5682 |   2.01 (2.0-2.0) n568 | 1.00 |
+| Bonded Beasttamer | Shoot | finished/interrupted/stopped | 5682/252/384 | 568/0/49 | |
+| Bonded Beasttamer | Bestial Wrath | first, s after engage |   7.54 (4.8-27.7) n214 | - | - |
+| Bonded Beasttamer | Bestial Wrath | start to start after a finished one |  26.38 (25.5-27.9) n492 | - | - |
+| Bonded Beasttamer | Bestial Wrath | all starts |  26.38 (25.5-27.9) n492 | - | - |
+| Bonded Beasttamer | Bestial Wrath | interrupt to this start |   1.53 (0.7-4.0) n21 | - | - |
+| Bonded Beasttamer | Bestial Wrath | finished/interrupted/stopped | 706/0/0 | 0/0/0 | |
+| Bonded Beasttamer | Reposition | first, s after engage |  22.19 (11.0-37.7) n141 | - | - |
+| Bonded Beasttamer | Reposition | start to start after a finished one |  25.54 (21.9-61.9) n169 | - | - |
+| Bonded Beasttamer | Reposition | all starts |  25.54 (21.9-61.9) n169 | - | - |
+| Bonded Beasttamer | Reposition | interrupt to this start |   0.76 (0.8-1.6) n2 | - | - |
+| Bonded Beasttamer | Reposition | finished/interrupted/stopped | 310/0/0 | 0/0/0 | |
+| Grizzled Warbringer | Primal Echo | first, s after engage |   4.44 (0.0-10.8) n183 |   7.50 (4.6-13.5) n16 | 1.69 |
+| Grizzled Warbringer | Primal Echo | start to start after a finished one |  23.07 (23.0-23.8) n330 |  23.08 (23.0-23.4) n34 | 1.00 |
+| Grizzled Warbringer | Primal Echo | start to start after an interrupt |  23.09 (23.1-23.1) n2 | - | - |
+| Grizzled Warbringer | Primal Echo | all starts |  23.07 (23.0-23.8) n332 |  23.08 (23.0-23.4) n34 | 1.00 |
+| Grizzled Warbringer | Primal Echo | interrupt to this start |  15.59 (15.6-15.6) n1 | - | - |
+| Grizzled Warbringer | Primal Echo | cast time |   3.00 (3.0-3.0) n493 |   3.00 (3.0-3.0) n48 | 1.00 |
+| Grizzled Warbringer | Primal Echo | finished/interrupted/stopped | 493/2/20 | 48/0/2 | |
+| Grizzled Warbringer | Poison Spear Volley | first, s after engage |  10.93 (7.3-16.5) n160 |  13.52 (11.9-19.5) n16 | 1.24 |
+| Grizzled Warbringer | Poison Spear Volley | start to start after a finished one |  23.06 (19.4-23.5) n300 |  23.08 (23.0-23.3) n27 | 1.00 |
+| Grizzled Warbringer | Poison Spear Volley | start to start after an interrupt |  21.88 (21.9-21.9) n1 | - | - |
+| Grizzled Warbringer | Poison Spear Volley | all starts |  23.06 (19.4-23.5) n301 |  23.08 (23.0-23.3) n27 | 1.00 |
+| Grizzled Warbringer | Poison Spear Volley | interrupt to this start |   5.23 (5.2-5.9) n2 | - | - |
+| Grizzled Warbringer | Poison Spear Volley | cast time |   2.00 (2.0-2.0) n453 |   2.00 (2.0-2.0) n43 | 1.00 |
+| Grizzled Warbringer | Poison Spear Volley | finished/interrupted/stopped | 453/2/6 | 43/0/0 | |
+| Starvation Effigy | Insatiable Hunger | first, s after engage |   0.00 (0.0-2.0) n226 |   2.04 (2.0-2.1) n50 | - |
+| Starvation Effigy | Insatiable Hunger | start to start after a finished one |   6.08 (6.0-6.5) n155 |   6.12 (6.0-6.2) n52 | 1.01 |
+| Starvation Effigy | Insatiable Hunger | all starts |   6.08 (6.0-6.5) n155 |   6.12 (6.0-6.2) n52 | 1.01 |
+| Starvation Effigy | Insatiable Hunger | cast time |   6.00 (6.0-6.0) n162 |   6.00 (6.0-6.0) n53 | 1.00 |
+| Starvation Effigy | Insatiable Hunger | finished/interrupted/stopped | 162/0/219 | 53/0/49 | |
+| Keen-Eyed Striker (perch) | Razor Dive | first, s after engage |   9.78 (6.8-28.3) n16 | - | - |
+| Keen-Eyed Striker (perch) | Razor Dive | start to start after a finished one |  21.94 (21.0-26.8) n18 | - | - |
+| Keen-Eyed Striker (perch) | Razor Dive | all starts |  21.94 (21.0-26.8) n18 | - | - |
+| Keen-Eyed Striker (perch) | Razor Dive | interrupt to this start |   6.04 (5.4-7.9) n7 | - | - |
+| Keen-Eyed Striker (perch) | Razor Dive | finished/interrupted/stopped | 34/0/0 | 0/0/0 | |
+| Keen-Eyed Striker (perch) | Scavenge | first, s after engage |   0.00 (0.0-2.6) n56 |   0.00 (0.0-0.0) n8 | - |
+| Keen-Eyed Striker (perch) | Scavenge | cast time |   3.00 (3.0-3.0) n45 |   3.00 (3.0-3.0) n8 | 1.00 |
+| Keen-Eyed Striker (perch) | Scavenge | finished/interrupted/stopped | 46/7/3 | 8/0/0 | |
+| Spirit of Hunger | Feast of Misery | first, s after engage |   7.28 (6.1-8.4) n108 |   7.79 (7.5-8.2) n18 | 1.07 |
+| Spirit of Hunger | Feast of Misery | start to start after a finished one |  26.71 (25.5-27.9) n99 |  25.32 (24.4-26.2) n32 | 0.95 |
+| Spirit of Hunger | Feast of Misery | all starts |  26.71 (25.5-27.9) n99 |  25.32 (24.4-26.2) n32 | 0.95 |
+| Spirit of Hunger | Feast of Misery | cast time |   1.50 (1.5-1.5) n198 |   1.51 (1.5-1.5) n50 | 1.00 |
+| Spirit of Hunger | Feast of Misery | finished/interrupted/stopped | 198/0/9 | 50/0/0 | |
+| Spirit of Hunger | Starvation Effigy | first, s after engage |   3.23 (1.9-4.5) n109 |   3.78 (3.5-4.4) n18 | 1.17 |
+| Spirit of Hunger | Starvation Effigy | start to start after a finished one |  25.51 (24.3-26.7) n139 |  25.41 (24.1-26.7) n34 | 1.00 |
+| Spirit of Hunger | Starvation Effigy | all starts |  25.51 (24.3-26.7) n139 |  25.41 (24.1-26.7) n34 | 1.00 |
+| Spirit of Hunger | Starvation Effigy | cast time |   1.50 (1.5-1.5) n236 |   1.51 (1.5-1.5) n50 | 1.00 |
+| Spirit of Hunger | Starvation Effigy | finished/interrupted/stopped | 236/0/12 | 50/0/2 | |
+| Thornclaw Gatherer | any cast | start to next start, finished |  17.85 (17.0-18.2) n2949 |  17.60 (17.1-18.1) n371 | 0.99 |
+| Earthwhisper Tender | any cast | start to next start, finished |   3.64 (3.1-4.0) n438 |   3.65 (3.6-7.3) n69 | 1.00 |
+| Earthwhisper Tender | any cast | start to next start, interrupted |   7.26 (5.3-8.5) n2721 |   7.29 (6.1-8.5) n323 | 1.00 |
+| Earthwhisper Tender | any cast | start to next start, stopped |   2.47 (1.2-5.0) n134 |   2.84 (1.5-5.8) n82 | 1.15 |
+| Keen-Eyed Striker | any cast | start to next start, finished |  21.85 (20.6-23.0) n791 |  21.90 (20.9-23.0) n88 | 1.00 |
+| Avatar of Determination | any cast | start to next start, finished |  10.94 (6.1-18.2) n571 |  12.28 (5.9-20.4) n84 | 1.12 |
+| Frigid Mauler | any cast | start to next start, finished |  27.96 (26.7-29.7) n91 |  26.72 (24.3-26.7) n15 | 0.96 |
+| Frigid Mauler | any cast | start to next start, interrupted |  25.50 (23.0-27.6) n1058 |  26.72 (24.6-27.9) n68 | 1.05 |
+| Frigid Mauler | any cast | start to next start, stopped |   3.66 (2.4-6.1) n17 |   2.36 (1.7-2.9) n15 | 0.64 |
+| Glacial Revenant | any cast | start to next start, finished |  20.38 (19.4-21.8) n400 |  20.53 (19.6-21.7) n68 | 1.01 |
+| Terra Rumbler | any cast | start to next start, finished |  18.99 (18.2-100.8) n242 |  18.58 (18.3-92.2) n21 | 0.98 |
+| Stormbound Mystic | any cast | start to next start, finished |   3.64 (2.8-6.1) n173 |   3.64 (3.6-3.7) n26 | 1.00 |
+| Stormbound Mystic | any cast | start to next start, interrupted |   6.94 (4.8-8.5) n1359 |   7.28 (6.1-8.5) n123 | 1.05 |
+| Stormbound Mystic | any cast | start to next start, stopped |   2.74 (1.2-20.6) n77 |   3.58 (0.4-6.0) n37 | 1.31 |
+| Ruthless Totemcaller | any cast | start to next start, finished |  15.78 (15.7-16.2) n479 | - | - |
+| Bonded Beasttamer | any cast | start to next start, finished |   2.43 (1.2-2.5) n6642 |   2.43 (2.4-3.6) n561 | 1.00 |
+| Bonded Beasttamer | any cast | start to next start, interrupted |   2.53 (1.7-4.0) n245 | - | - |
+| Bonded Beasttamer | any cast | start to next start, stopped |   3.64 (1.2-23.1) n223 |   2.52 (0.3-3.8) n31 | 0.69 |
+| Grizzled Warbringer | any cast | start to next start, finished |   7.29 (6.1-17.0) n790 |   6.05 (6.0-17.1) n77 | 0.83 |
+| Starvation Effigy | any cast | start to next start, finished |   6.08 (6.0-6.5) n155 |   6.12 (6.0-6.2) n52 | 1.01 |
+| Keen-Eyed Striker (perch) | any cast | start to next start, finished |  21.87 (5.2-25.5) n26 | - | - |
+| Spirit of Hunger | any cast | start to next start, finished |   6.07 (3.6-21.9) n346 |   4.87 (2.9-22.5) n84 | 0.80 |
