@@ -1,0 +1,19 @@
+# Eversong Woods <-> Zul'Aman walk link: one bot per direction
+defaults
+  level 83
+  spec retribution
+  gear provision dps normal
+  goal questing
+
+# forward: Eversong Woods to Zul'Aman
+bot Amaniforth human paladin
+  quests rewarded 86710
+  quest 90749 held
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 7
+  at 0 5056 -5529 166.8
+
+# reverse: Zul'Aman to Eversong Woods
+bot Amaniback human paladin
+  quest 86710 complete
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 6
+  at 0 5054.75 -5942.32 216.84
