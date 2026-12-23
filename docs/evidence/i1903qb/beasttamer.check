@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry=245145 AND (StaticFlags1 & 0x00100000)=0 AND (StaticFlags4 & 0x200)<>0" == 3
+db world "SELECT COUNT(*) FROM creature c JOIN creature_template_difficulty d ON d.Entry=c.id WHERE c.map=2825 AND (d.StaticFlags1 & 0x00100000)<>0" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_43_world_den_of_nalorakk_casters_totem_no_melee.sql' AND hash='4ABE9219E19D6CFB0B0B04409D53AEB44EC2D3DA'" == 1
+log Server.log "FATAL" == 0
