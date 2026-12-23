@@ -765,3 +765,23 @@ TEST_CASE("BotPullApproach: a gather is not fought where its last pack was drawn
     REQUIRE(16.8f + 15.0f - RegroupYd(false, 8.0f) - SPREAD < AGGRO);
     REQUIRE(16.8f + 15.0f - RegroupYd(true, 8.0f) - SPREAD > AGGRO);
 }
+
+TEST_CASE("BotPullApproach: a begun stand closes its pack while the puller is off the wait point", "[Bots]")
+{
+    using BotPullApproach::StandRunsAway;
+    REQUIRE(StandRunsAway(true, false, 20));
+    REQUIRE(StandRunsAway(true, false, BotPullApproach::SOONER_KEY_MAX));
+    REQUIRE_FALSE(StandRunsAway(true, false, 24));  // the next pull waits until the puller is back
+    REQUIRE_FALSE(StandRunsAway(false, false, 20)); // the puller still walks back to its stand
+    REQUIRE_FALSE(StandRunsAway(true, true, 20));   // a carried pack closes at its stand or at the boss
+    REQUIRE_FALSE(StandRunsAway(true, false, 0));   // no keystone run
+}
+
+TEST_CASE("BotPullApproach: the puller of a fetch turns back where its pull reaches the creature", "[Bots]")
+{
+    using BotPullApproach::FetchReachYd;
+    REQUIRE(FetchReachYd(20, 30.0f) == 30.0f);
+    REQUIRE(FetchReachYd(24, 30.0f) == 0.0f);   // the whole way is counted
+    REQUIRE(FetchReachYd(0, 30.0f) == 0.0f);
+    REQUIRE(FetchReachYd(20, 0.0f) == 0.0f);    // no pull from afar
+}

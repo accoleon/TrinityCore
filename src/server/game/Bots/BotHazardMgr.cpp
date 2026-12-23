@@ -2499,14 +2499,14 @@ void BotHazard::PreferSpotsInReach(EscapeQuery const& query, std::vector<EscapeS
     });
 }
 
-void BotHazard::SpreadSpots(std::vector<EscapeSpot>& spots, float apartYd)
+void BotHazard::SpreadSpots(std::vector<EscapeSpot>& spots, float apartYd, std::size_t keepFirst)
 {
     std::vector<EscapeSpot> spread;
     std::vector<EscapeSpot> beside;
     spread.reserve(spots.size());
     for (EscapeSpot const& spot : spots)
     {
-        bool const apart = std::none_of(spread.begin(), spread.end(), [&](EscapeSpot const& other)
+        bool const apart = spread.size() < keepFirst || std::none_of(spread.begin(), spread.end(), [&](EscapeSpot const& other)
         {
             return std::hypot(spot.X - other.X, spot.Y - other.Y) < apartYd;
         });

@@ -73,6 +73,24 @@ namespace BotCarryRules
         return pullable && !loose && healersTake && draws;
     }
 
+    /// A carried creature that casts from afar stands off from its boss, out of the cleave on it, and casts on. The puller brings it
+    /// in with a pull (Death Grip): a creature whose body is more than PULL_GAP_YD from the boss's and that has stood still for
+    /// PULL_STILL_MS, while the boss is on the puller where it is fought (\a holdsBoss) and casts nothing the puller has to face or
+    /// to walk for (\a bossCasts).
+    constexpr float PULL_GAP_YD = 10.0f;
+    constexpr unsigned PULL_STILL_MS = 1000;
+    constexpr bool PullsBeside(bool holdsBoss, bool bossCasts, float gapYd, unsigned stillMs)
+    {
+        return holdsBoss && !bossCasts && gapYd > PULL_GAP_YD && stillMs >= PULL_STILL_MS;
+    }
+    /// Whether the puller of a carry gather keeps its pull at the stand: the boss can be pulled within KEEP_PULL_MS, the pack goes
+    /// with it to where the boss is fought, and a pull spent at the stand is not ready again there.
+    constexpr unsigned KEEP_PULL_MS = 10000;
+    constexpr bool KeepsPull(bool carryGather, bool pullable, unsigned attackableInMs)
+    {
+        return carryGather && (pullable || (attackableInMs && attackableInMs <= KEEP_PULL_MS));
+    }
+
     /// Whether the party begins a boss beside the living creatures it fights. Not while one of them summons creatures that are killed
     /// first (\a summoner): the projection counts none of those, and the party cannot turn from the boss to each. Nor when the whole
     /// projected \a chance of a death until the pack is dead, the boss's own part included, is past BESIDE_MAX_CHANCE: a boss that is

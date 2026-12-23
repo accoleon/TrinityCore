@@ -726,6 +726,9 @@ private:
             /// seconds from there for the pack.
             uint32 PulledMs = 0;
             std::set<ObjectGuid> Carried;     // bot-state: owner Run
+            /// Since when each carried creature out of the boss's reach stands still, and when the puller's last pull of one was refused.
+            std::map<ObjectGuid, uint32> StillMs;   // bot-state: owner Run
+            uint32 PullFailedMs = 0;
             /// The members' place on the floor of a boss whose fight hurts outside it (`BotBossFloorOrders`).
             struct FloorState
             {

@@ -802,6 +802,69 @@ TEST_CASE("Bot hazard escape: the spots asked first lie on every side", "[BotHaz
     REQUIRE(none.empty());
 }
 
+TEST_CASE("Bot hazard escape: the best spots out of lasting ground are asked first, then every other side", "[BotHazard]")
+{
+    std::vector<BotHazard::EscapeSpot> spots;
+    for (float const x : { 0.0f, 2.0f, 4.0f, 6.0f, 8.0f, 10.0f })
+    {
+        BotHazard::EscapeSpot spot;
+        spot.X = x;
+        spot.Y = 10.0f;
+        spots.push_back(spot);
+    }
+    BotHazard::EscapeSpot behind;
+    behind.Y = -12.0f;
+    spots.push_back(behind);
+
+    BotHazard::SpreadSpots(spots, 6.0f, 3);
+    REQUIRE(spots.size() == 7);
+    REQUIRE(spots[0].X == 0.0f);
+    REQUIRE(spots[1].X == 2.0f);
+    REQUIRE(spots[2].X == 4.0f);
+    REQUIRE(spots[3].X == 10.0f);       // the first one 6 yd from all three
+    REQUIRE(spots[4].Y == -12.0f);      // the other side before the neighbours
+    REQUIRE(spots[5].X == 6.0f);
+    REQUIRE(spots[6].X == 8.0f);
+
+    std::vector<BotHazard::EscapeSpot> few(spots.begin(), spots.begin() + 2);
+    BotHazard::SpreadSpots(few, 6.0f, 4);
+    REQUIRE(few.size() == 2);
+    REQUIRE(few[1].X == 2.0f);
+}
+
+TEST_CASE("Bot hazard escape: on a rock with one way down the other sides are asked within the budget", "[BotHazard]")
+{
+    // The bot stands in a pool on top of a rock beside two more. The navmesh of the place gives a short way to these spots alone, all
+    // to the north; the spots nearest to the bot lie past the drop on the other sides.
+    BotHazard::EscapeQuery query;
+    query.BotX = 4148.2f;
+    query.BotY = -5155.12f;
+    for (auto const& [x, y] : { std::pair(4143.0f, -5157.83f), std::pair(4139.12f, -5155.38f), std::pair(4147.28f, -5155.67f) })
+    {
+        BotHazard::EscapeShape pool;
+        pool.X = x;
+        pool.Y = y;
+        pool.Radius = 4.0f;
+        query.Shapes.push_back(pool);
+    }
+    std::vector<std::pair<float, float>> const reached = { { 4145.9f, -5146.4f }, { 4151.3f, -5143.5f }, { 4148.2f, -5143.1f },
+        { 4145.1f, -5143.5f }, { 4142.2f, -5144.7f }, { 4158.8f, -5144.5f }, { 4155.7f, -5142.1f }, { 4152.1f, -5140.6f },
+        { 4148.2f, -5140.1f }, { 4144.3f, -5140.6f }, { 4165.6f, -5150.5f }, { 4163.8f, -5146.1f }, { 4160.9f, -5142.4f },
+        { 4157.2f, -5139.5f }, { 4152.9f, -5137.7f }, { 4148.2f, -5137.1f }, { 4143.5f, -5137.7f }, { 4139.2f, -5139.5f } };
+    auto const firstUsable = [&reached](std::vector<BotHazard::EscapeSpot> const& spots)
+    {
+        for (std::size_t i = 0; i < spots.size(); ++i)
+            for (auto const& [x, y] : reached)
+                if (std::hypot(spots[i].X - x, spots[i].Y - y) < 0.3f)
+                    return i;
+        return spots.size();
+    };
+    std::vector<BotHazard::EscapeSpot> spots = BotHazard::ChooseEscapeSpot(query).Safe;
+    REQUIRE(firstUsable(spots) >= 12);
+    BotHazard::SpreadSpots(spots, 6.0f, 4);
+    CHECK(firstUsable(spots) < 12);
+}
+
 TEST_CASE("Moving hazard: a wandering creature with a few yards to go stays about where it is", "[bothazard]")
 {
     Hazard still;

@@ -155,6 +155,30 @@ namespace BotShelterPlan
         return {};
     }
 
+    /// The place on the walk along \a points that lies \a reachYd of it before its end, and the yards to there (\a yd): its start when the
+    /// whole walk is shorter.
+    inline Point TurnsBackAt(std::vector<Point> const& points, float reachYd, float& yd)
+    {
+        yd = 0.0f;
+        if (points.empty())
+            return {};
+        auto const length = [&](std::size_t i) { return std::hypot(points[i].first - points[i - 1].first, points[i].second - points[i - 1].second); };
+        for (std::size_t i = 1; i < points.size(); ++i)
+            yd += length(i);
+        float const wholeYd = yd;
+        yd = std::max(0.0f, wholeYd - reachYd);
+        float left = yd;
+        for (std::size_t i = 1; i < points.size(); ++i)
+        {
+            float const step = length(i);
+            if (step > 0.0f && left <= step)
+                return { points[i - 1].first + (points[i].first - points[i - 1].first) * left / step,
+                    points[i - 1].second + (points[i].second - points[i - 1].second) * left / step };
+            left -= step;
+        }
+        return points.back();
+    }
+
     /// The yards of the walk along \a points before it leaves the hazard's reach (world x below \a fromX) for good, and where it leaves it
     /// (\a out). None: the walk ends in its reach.
     inline std::optional<float> ExposedYd(std::vector<Point> const& points, float fromX, Point& out)

@@ -698,8 +698,8 @@ namespace BotHazard
 
     /// Orders \a spots so that each is \a apartYd or more from every one before it as long as such a spot is left, the best
     /// first; the others follow in their order. The nearest spots lie side by side, so a drop or a wall that refuses one
-    /// refuses its neighbours: the few spots that are asked then lie on every side.
-    TC_GAME_API void SpreadSpots(std::vector<EscapeSpot>& spots, float apartYd);
+    /// refuses its neighbours: the few spots that are asked then lie on every side. The \a keepFirst best stay in front as they are.
+    TC_GAME_API void SpreadSpots(std::vector<EscapeSpot>& spots, float apartYd, std::size_t keepFirst = 0);
 
     // ---- Spell-area rows (characters.bot_hazard_spell_area) -------------------------------------------
     // A unit-targeted aura or a cast whose end is an area spell landing at a known centre, which none of the scans

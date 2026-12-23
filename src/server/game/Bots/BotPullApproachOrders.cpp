@@ -1004,6 +1004,14 @@ namespace
         return BotPullChainRules::StopsAtHoldSpot(spotYd, tankYd) ? spot : tank->GetPosition();
     }
 
+    /// Whether the \a boss of a carry gather can be pulled now.
+    bool BossPullable(Creature const* boss)
+    {
+        InstanceScript const* const script = boss->GetInstanceScript();
+        return boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+            && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && !(script && script->GetBotBossAttackableInMs(boss));
+    }
+
     /// How long after a refused cast of the draw it is tried again: at once when a dash still under way refused it.
     uint32 CastRetryMs(SpellCastResult result) { return result == SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW ? 100 : 1000; }
 
@@ -1635,9 +1643,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     if (Creature const* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss); boss && fighting)
     {
         std::string healer;
-        InstanceScript const* const script = boss->GetInstanceScript();
-        bool const pullable = boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
-            && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && !(script && script->GetBotBossAttackableInMs(boss));
+        bool const pullable = BossPullable(boss);
         float const mana = BotPrepOrders::HealerManaFloor(tank, run, healer);
         std::vector<Creature*> pack;
         for (ObjectGuid const& guid : run.Pack)
@@ -2648,7 +2654,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         {
             // The stand starts at the distance a puller needs no walk back from, still working a loose creature or not: the
             // cooldowns the gather held are for the pack that closes on it here.
-            if (!back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? LEG_WALK_MS : std::max(LEG_WALK_MS, back->Walk.BoundMs))
+            if (BotPullApproach::StandRunsAway(run.Pull.WalkCollapseMs != 0, !run.Pull.WalkCarryBoss.IsEmpty(), run.PullRoute.KeyLevel)
+                || !back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? LEG_WALK_MS : std::max(LEG_WALK_MS, back->Walk.BoundMs))
                 || tank->GetExactDist2d(GatherWait(run)) <= BotPullApproach::RegroupYd(run.Chain.StandMoved, REGROUP_YD))
                 return Collapse(board, tank, run, now);
             return;
@@ -3702,6 +3709,14 @@ namespace
     {
         if (tank->IsNonMeleeSpellCast(false) || (state.PullFailedMs && getMSTimeDiff(state.PullFailedMs, now) < STAND_STEP_GAP_MS))
             return;
+        // The boss of a carry gather is pulled next: its pack is pulled in beside him (`BotCarryOrders`).
+        if (Creature const* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss))
+        {
+            InstanceScript const* const script = boss->GetInstanceScript();
+            uint32 const inMs = script ? script->GetBotBossAttackableInMs(boss) : 0;
+            if (BotCarryRules::KeepsPull(boss->IsAlive() && !boss->IsInCombat(), BossPullable(boss), inMs))
+                return;
+        }
         StandUnit const* pick = nullptr;
         uint32 spell = 0;
         for (StandUnit const& u : units)

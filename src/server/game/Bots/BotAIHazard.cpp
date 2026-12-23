@@ -1374,6 +1374,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // a way out on another side is asked before their neighbours.
             if (BotHazard::IsCastArea(*candidate) || BotHazard::StrikesPoint(*candidate))
                 BotHazard::SpreadSpots(relaxedChoice.Safe, BOT_HAZARD_SPOT_SPREAD_YD);
+            // A lasting ground area ticks for as long as the bot stands in it: when the best spots are refused (all of them past the
+            // same drop), the other sides are asked before the bot stays inside.
+            else if (groundArea)
+                BotHazard::SpreadSpots(relaxedChoice.Safe, BOT_HAZARD_SPOT_SPREAD_YD, BOT_HAZARD_GROUND_SPOTS_FIRST);
             relaxedSafe = uint32(relaxedChoice.Safe.size());
             uint32 relaxedQueries = 0;
             for (BotHazard::EscapeSpot const& spot : relaxedChoice.Safe)

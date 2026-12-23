@@ -250,6 +250,23 @@ namespace BotPullApproach
     /// nearer to that creature.
     constexpr float RegroupYd(bool moved, float regroupYd) { return moved ? STAND_LEAVE_MIN_YD : regroupYd; }
 
+    /// Whether a gather whose stand has \a begun goes on closing its pack while the puller is off the wait point: it kites or takes shelter with
+    /// the pack, and the stand's bound runs there too. The next pull is asked for that much sooner, beside a fight with more health left; above
+    /// SOONER_KEY_MAX that raises the chance of a death, and the stand waits for the puller to come back. A pack carried to a boss
+    /// (\a carry) closes at its stand.
+    constexpr unsigned SOONER_KEY_MAX = 21;
+    constexpr bool StandRunsAway(bool begun, bool carry, unsigned keyLevel)
+    {
+        return begun && !carry && keyLevel && keyLevel <= SOONER_KEY_MAX;
+    }
+
+    /// How far from the creature it fetches to a fight the puller turns back, for the time the hazard leaves it: where its pull of \a rangeYd
+    /// reaches the creature. Above SOONER_KEY_MAX the whole way is counted, and the pull waits for the next calm.
+    constexpr float FetchReachYd(unsigned keyLevel, float rangeYd)
+    {
+        return keyLevel && keyLevel <= SOONER_KEY_MAX && rangeYd > 0.0f ? rangeYd : 0.0f;
+    }
+
     /// Whether the pull of one pack is drawn as a gather: a route pull (no \a boss) the puller brings to a fight that still lives, when no gather
     /// of more than the committed pack is made (\a gathersMore).
     constexpr bool BringsToFight(bool gathersMore, bool overlap, bool boss, bool fightLives)

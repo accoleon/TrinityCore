@@ -1,0 +1,9 @@
+qr bb 213.6 Subtlety ticks 5 2.18 {'as is': -1, 'spread': 20.3, 'first 4, then spread': 20.3, 'spread 4 yd': 20.3} z 102.8
+qr bb 213.6 Arms ticks 5 1.81 {'as is': -1, 'spread': 20.4, 'first 4, then spread': 20.4, 'spread 4 yd': 20.4} z 102.8
+qr bb 213.6 Holy ticks 3 1.14 {'as is': -1, 'spread': 20.3, 'first 4, then spread': 20.3, 'spread 4 yd': 20.3} z 102.8
+qf bb 112.7 Elemental ticks 3 1.18 {'as is': 6.3, 'spread': 6.3, 'first 4, then spread': 6.3, 'spread 4 yd': 6.3} z 111.1
+qf bb 112.7 Elemental ticks 3 1.18 {'as is': 6.3, 'spread': 6.3, 'first 4, then spread': 6.3, 'spread 4 yd': 6.3} z 111.1
+qf bc 195.3 Arms ticks 2 0.8 {'as is': -1, 'spread': 11.8, 'first 4, then spread': 11.8, 'spread 4 yd': 11.8} z 100.8
+Counter({('inside', 'no tick'): 14, ('inside', 'ticked'): 7, ('edge', 'no tick'): 5, ('edge', 'ticked'): 5, ('no pool known', 'no tick'): 4, ('no pool known', 'ticked'): 2})
+no tick {'as is': 6, 'spread': 12, 'first 4, then spread': 12, 'spread 4 yd': 11, 'any of all': 14, 'cases': 14} {'any of all': 11.5, 'as is': 8.0, 'spread': 11.8, 'first 4, then spread': 11.2, 'spread 4 yd': 11.8}
+ticked {'as is': 2, 'spread': 7, 'first 4, then spread': 7, 'spread 4 yd': 7, 'any of all': 7, 'cases': 7} {'spread': 12.6, 'first 4, then spread': 12.6, 'spread 4 yd': 12.6, 'any of all': 12.6, 'as is': 6.3}

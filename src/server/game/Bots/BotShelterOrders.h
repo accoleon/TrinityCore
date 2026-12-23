@@ -145,8 +145,8 @@ public:
     static bool WalkOnSpot(Player* bot, float& x, float& y, float& z);
     /// Whether the hazard would meet the tank on its way to \a target and on to the shelter nearest it, from wherever it stands:
     /// the pull brought to a fight waits for the next calm. False without a hazard cycle in the tank's area.
-    /// \a stayMs: how long the tank stands at the target before the walk on.
-    static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0);
+    /// \a stayMs: how long the tank stands at the target before the walk on. \a reachYd: how far before the target it turns back.
+    static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0, float reachYd = 0.0f);
     /// The one of \a fighting whose death ends the hazard for good (`BotShelterState::ender`), and the time until the hazard comes again;
     /// null when none is.
     static Creature* EnderAmong(Player* tank, std::vector<Creature*> const& fighting, uint32& untilHazardMs);

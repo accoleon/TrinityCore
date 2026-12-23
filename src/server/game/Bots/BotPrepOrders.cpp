@@ -33,6 +33,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
+#include "BotTankTools.h"
 #include "BotWayRules.h"
 #include "GameObject.h"
 
@@ -473,7 +474,8 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     BotGatherCapacity::EitherWay together;
     if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S))
         why = "ends_wind";
-    else if (!(ender && BotShelterPlan::EndsBefore(enderSec, untilHazardMs)) && BotShelterOrders::WindMeets(tank, pack.front()))
+    else if (!(ender && BotShelterPlan::EndsBefore(enderSec, untilHazardMs)) && BotShelterOrders::WindMeets(tank, pack.front(), 0,
+        BotPullApproach::FetchReachYd(run.PullRoute.KeyLevel, BotTankTools::GatherTag(tank).RangeYd)))
         why = "wind";
     else if (packBoss)
         answer.Boss = packBoss->GetGUID();

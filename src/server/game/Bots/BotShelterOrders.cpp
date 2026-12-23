@@ -1221,7 +1221,7 @@ ObjectGuid BotShelterOrders::ShelterEffect(Player* bot)
     return state.shelters[order->Shelter.Index].Effect;
 }
 
-bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0*/)
+bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0*/, float reachYd /*= 0.0f*/)
 {
     PartyRef const ref(tank);
     BotShelterState state;
@@ -1233,11 +1233,18 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
     if (std::optional<float> const outYd = OutYd(tank, state, target, out))
         return BotShelterPlan::Leave(WalkMs(tank, *outYd) + SLACK_MS, CalmMs(state), state.msUntilWind).Hold;
     float yd = 0.0f;
-    if (!PathYd(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), yd))
+    std::vector<BotShelterPlan::Point> points;
+    if (!PathYd(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), yd, nullptr, &points))
         return true;
+    Position turn = target->GetPosition();
+    if (reachYd > 0.0f)
+    {
+        BotShelterPlan::Point const at = BotShelterPlan::TurnsBackAt(points, reachYd, yd);
+        turn.Relocate(at.first, at.second, GroundZ(tank, at.first, at.second, target->GetPositionZ()));
+    }
     float onYd = yd;
     int32 to = -1;
-    if (ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), target), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), onYd, to))
+    if (ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), target), turn.GetPositionX(), turn.GetPositionY(), turn.GetPositionZ(), onYd, to))
         yd += std::min(onYd, yd);
     else
         yd += yd;

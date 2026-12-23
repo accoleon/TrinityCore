@@ -128,6 +128,26 @@ TEST_CASE("BotCarryRules: a carry gather goes on to a boss that can be pulled wi
     REQUIRE_FALSE(GoesOnToBoss(true, 0, true, false));
 }
 
+TEST_CASE("Carry rules: the puller pulls a carried caster that stands off to the boss, between his casts", "[botcarry]")
+{
+    using BotCarryRules::PullsBeside;
+    CHECK(PullsBeside(true, false, 21.0f, 1000));       // a Bonded Beasttamer 21 yd from Nalorakk shoots on out of the cleave
+    CHECK_FALSE(PullsBeside(true, false, 10.0f, 5000)); // the cleave reaches it
+    CHECK_FALSE(PullsBeside(true, false, 21.0f, 500));  // it still comes in
+    CHECK_FALSE(PullsBeside(false, false, 21.0f, 5000)); // the boss is led to where he is fought
+    CHECK_FALSE(PullsBeside(true, true, 21.0f, 5000));  // the puller faces his cast
+}
+
+TEST_CASE("Carry rules: the pull is kept for the boss that is pulled next", "[botcarry]")
+{
+    using BotCarryRules::KeepsPull;
+    CHECK(KeepsPull(true, true, 0));
+    CHECK(KeepsPull(true, false, 5000));
+    CHECK_FALSE(KeepsPull(true, false, 30000));     // the pull is ready again by then
+    CHECK_FALSE(KeepsPull(true, false, 0));         // his gate is short: the pack is fought at the stand
+    CHECK_FALSE(KeepsPull(false, true, 5000));      // a gather with no boss, or he fights already
+}
+
 TEST_CASE("Carry rules: no boss is begun beside a summoner or a pack the party is projected to die to", "[botcarry]")
 {
     using BotCarryRules::BeginsBeside;

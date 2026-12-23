@@ -24,11 +24,13 @@
 #include "BotGateOrders.h"
 #include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
+#include "BotMgr.h"
 #include "BotPaceOrders.h"
 #include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotSteer.h"
+#include "BotTankTools.h"
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
@@ -58,6 +60,8 @@ namespace
     constexpr float CARRY_NEIGHBOUR_YD = 10.0f;
     /// How long a ready boss is held for its carry gather before the puller may pull it alone.
     constexpr uint32 CARRY_BOSS_HOLD_MS = 60000;
+    /// A refused pull of a carried creature is tried again after this.
+    constexpr uint32 CARRY_PULL_RETRY_MS = 1000;
     /// The tank this near a held boss is at it: the hold's bound runs.
     constexpr float CARRY_AT_BOSS_YD = 60.0f;
     /// A member's own walk keeps this far past a waiting creature's aggro radius; a rim waypoint this near the member is
@@ -382,6 +386,56 @@ namespace
     }
 }
 
+namespace
+{
+    /// The puller pulls a carried creature that stands off from the boss to itself (`BotCarryRules::PullsBeside`), the farthest first:
+    /// there it dies to the cleave on the boss.
+    void PullInCarried(Run& run, Player* tank, uint32 now)
+    {
+        Run::CarryState& carry = run.Carry;
+        Creature* const boss = carry.Boss.IsEmpty() || !tank->IsAlive() ? nullptr : ObjectAccessor::GetCreature(*tank, carry.Boss);
+        if (!boss || !boss->IsAlive() || !sBotMgr->IsBotLoggedIn(tank->GetGUID()))
+        {
+            carry.StillMs.clear();
+            return;
+        }
+        Group const* const group = tank->GetGroup();
+        bool const holdsBoss = boss->GetVictim() == tank && !tank->isMoving() && !boss->isMoving() && tank->IsWithinMeleeRange(boss);
+        bool const casts = boss->IsNonMeleeSpellCast(false) || tank->IsNonMeleeSpellCast(false);
+        Creature* pick = nullptr;
+        float pickYd = 0.0f;
+        uint32 spell = 0;
+        for (ObjectGuid const& guid : carry.Carried)
+        {
+            Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            float const gapYd = creature && creature->IsAlive() ? creature->GetDistance(boss) : 0.0f;
+            if (!creature || !creature->IsAlive() || creature->isMoving() || gapYd <= BotCarryRules::PULL_GAP_YD || !BotDungeonMgr::FightsParty(creature, group))
+            {
+                carry.StillMs.erase(guid);
+                continue;
+            }
+            uint32 const since = carry.StillMs.try_emplace(guid, now ? now : 1).first->second;
+            if (gapYd <= pickYd || !BotCarryRules::PullsBeside(holdsBoss, casts, gapYd, getMSTimeDiff(since, now)))
+                continue;
+            if (uint32 const ready = BotTankTools::ReadyPull(tank, creature))
+            {
+                pick = creature;
+                pickYd = gapYd;
+                spell = ready;
+            }
+        }
+        if (!pick || (carry.PullFailedMs && getMSTimeDiff(carry.PullFailedMs, now) < CARRY_PULL_RETRY_MS))
+            return;
+        BotAI::FaceForAction(tank, pick);
+        SpellCastResult const result = tank->CastSpell(pick, spell, CastSpellExtraArgs());
+        carry.PullFailedMs = result == SPELL_CAST_OK ? 0 : (now ? now : 1);
+        RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "pull_in" : "pull_in_failed")
+            .UInt("boss", boss->GetEntry()).UInt("entry", pick->GetEntry()).Str("name", pick->GetName()).Real("boss_yd", pickYd)
+            .Real("creature_yd", tank->GetDistance(pick)).UInt("spell", spell).UInt("cast_result", uint32(result))
+            .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+    }
+}
+
 void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 {
     uint32 const now = getMSTime();
@@ -400,6 +454,7 @@ void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         EndShutCarry(run, tank, now);
         std::set<uint32> refused, pulls;
         Decide(controller, run, tank, map, BotPullerOrders::RunRoute(tank, run), refused);
+        PullInCarried(run, tank, now);
         // The boss waits a last time in this decision, so nothing is gathered for it before the next one.
         if (!refused.empty() && run.PullRoute.Route && run.PullRoute.Guide)
         {
@@ -750,6 +805,8 @@ void BotCarryOrders::NoteResume(Run& run, Player* voice)
     carry.Woken.clear();
     carry.Boss.Clear();
     carry.Carried.clear();
+    carry.StillMs.clear();
+    carry.PullFailedMs = 0;
     carry.PulledMs = 0;
     carry.Floor = {};
     carry.Shut = {};

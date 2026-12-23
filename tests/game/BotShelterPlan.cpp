@@ -769,3 +769,24 @@ TEST_CASE("BotShelterPlan: the seek starts early enough that a prison finds the 
     REQUIRE_FALSE(SeeksBeforePrison(6000, 6000, 3400));
     REQUIRE_FALSE(SeeksBeforePrison(-1, 6000, 3400));
 }
+
+TEST_CASE("BotShelterPlan: a fetch ends where the puller's pull reaches the creature", "[bots][shelter]")
+{
+    std::vector<Point> const way = { { 0.0f, 0.0f }, { 60.0f, 0.0f }, { 60.0f, 50.0f } };
+    float yd = 0.0f;
+    Point at = TurnsBackAt(way, 30.0f, yd);
+    REQUIRE(std::fabs(yd - 80.0f) < 0.01f);
+    REQUIRE(std::fabs(at.first - 60.0f) < 0.01f);
+    REQUIRE(std::fabs(at.second - 20.0f) < 0.01f);
+    at = TurnsBackAt(way, 70.0f, yd);
+    REQUIRE(std::fabs(yd - 40.0f) < 0.01f);
+    REQUIRE(std::fabs(at.first - 40.0f) < 0.01f);
+    at = TurnsBackAt(way, 200.0f, yd);  // it reaches the creature from where it stands
+    REQUIRE(yd == 0.0f);
+    REQUIRE(at.first == 0.0f);
+    REQUIRE(TurnsBackAt(way, 0.0f, yd) == way.back());
+    // 110 yd to the pull, 37 yd from it to a shelter, the hazard in 18 s: the whole way is too long, the way to the cast and
+    // the 13 yd to the shelter beside it are not.
+    REQUIRE(Leave(uint32((110.0f + 37.0f) / 7.0f * 1000.0f) + 3000, 35800, 18000).Hold);
+    REQUIRE_FALSE(Leave(uint32((80.0f + 13.0f) / 7.0f * 1000.0f) + 3000, 35800, 18000).Hold);
+}

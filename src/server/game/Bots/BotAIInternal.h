@@ -366,6 +366,8 @@ namespace BotAIDetail
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
     /// The spots asked for a way out of a creature's cast area lie this far apart, as long as there are such spots.
     constexpr float BOT_HAZARD_SPOT_SPREAD_YD = 6.0f;
+    /// The best spots out of a lasting ground area that are asked in their order before the others are asked that far apart.
+    constexpr std::size_t BOT_HAZARD_GROUND_SPOTS_FIRST = 4;
     /// A spot refused for an un-engaged creature's aggro radius asks no path: this many of them count as one asked spot.
     constexpr uint32 BOT_HAZARD_GATE_REFUSALS_PER_QUERY = 4;
     /// A melee damage dealer's escape that gives up its victim's reach: how much farther than the nearest safe spot a spot in
