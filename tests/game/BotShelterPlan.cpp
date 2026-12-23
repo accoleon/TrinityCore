@@ -850,6 +850,14 @@ TEST_CASE("BotShelterPlan: a gather under the seek is brought to the shelter", "
     REQUIRE_FALSE(GatherInTime(8600, 0));
 }
 
+TEST_CASE("BotShelterPlan: a raise under way ends before the walk to the shelter", "[bots][shelter]")
+{
+    REQUIRE(RaisesFirst(900, 2200, 3800));
+    REQUIRE_FALSE(RaisesFirst(1500, 5400, 6000));
+    // The hazard runs already.
+    REQUIRE_FALSE(RaisesFirst(100, 100, 0));
+}
+
 TEST_CASE("BotShelterPlan: a gather is fought before the hazard's reach while the way on enters it too late", "[bots][shelter]")
 {
     uint32 const calm = 38800;

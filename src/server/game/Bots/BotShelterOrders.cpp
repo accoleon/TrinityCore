@@ -34,6 +34,8 @@
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
+#include "Spell.h"
+#include "SpellInfo.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -1045,6 +1047,18 @@ bool BotShelterOrders::Execute(BotInstanceController& controller, Player* bot, R
     // for threat keeps the victim and runs no posture). A hazard escape outranks the shelter.
     if (movementOverridden)
         return false;
+    // The walk would take a member that raises another out of the raise's reach before the cast ends.
+    if (Spell const* const cast = inside ? nullptr : bot->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->getState() == SPELL_STATE_PREPARING
+        && (cast->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT) || cast->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT_WITH_AURA))
+        && BotShelterPlan::RaisesFirst(uint32(std::max(cast->GetTimer(), 0)), WalkMs(bot, spotYd), state.msUntilWind))
+    {
+        if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_shelter"))
+        {
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+        }
+        return true;
+    }
     float goalX = 0.0f, goalY = 0.0f, goalZ = 0.0f;
     // A waiting member still inside the hazard: its escape moves it out.
     if (!GoalOf(*spot, goalX, goalY, goalZ))

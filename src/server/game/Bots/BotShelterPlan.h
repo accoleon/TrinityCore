@@ -240,6 +240,9 @@ namespace BotShelterPlan
     /// in time (\a inTime, `GatherInTime`) changes nothing: the way there takes the pack through the hazard and past creatures not drawn yet.
     enum class GatherSeek : uint8 { GoesOn, ToShelter, Ends };
     constexpr float GATHER_SPOT_YD = 3.0f;
+    /// Whether a member casting a raise ends the cast (\a castLeftMs) before it walks to its shelter (\a walkMs): the walk still ends before
+    /// the hazard (\a untilHazardMs, 0 while it runs).
+    constexpr bool RaisesFirst(uint32 castLeftMs, uint32 walkMs, uint32 untilHazardMs) { return castLeftMs + walkMs <= untilHazardMs; }
     /// Whether a way of \a walkMs to the spot ends before the hazard (\a untilHazardMs, 0 while it runs), or a short part of it later.
     constexpr uint32 GATHER_LATE_MS = 3000;
     constexpr bool GatherInTime(uint32 walkMs, uint32 untilHazardMs) { return walkMs <= untilHazardMs + GATHER_LATE_MS; }
