@@ -26,6 +26,7 @@ namespace Scripts::QuelThalas::SilvermoonCityMidnight
 namespace Quests
 {
     static constexpr uint32 CompleteMidnightCampaign = 90806;
+    static constexpr uint32 NoFearOfTheDark = 86549;
 }
 
 // 1278767 - [DNT] Skip Midnight Intro - Flag Campaign
@@ -50,6 +51,11 @@ namespace PlayerConditions
     static constexpr uint32 VoidstormPortalLeadsToIngress = 152700;
 }
 
+namespace Creatures
+{
+    static constexpr uint32 PortalEnteredKillCredit = 239600;   // of No Fear of the Dark
+}
+
 // 1214506 - Portal Effect: Voidstorm
 class spell_silvermoon_portal_effect_voidstorm : public SpellScript
 {
@@ -66,7 +72,18 @@ class spell_silvermoon_portal_effect_voidstorm : public SpellScript
         if (!player)
             return;
 
-        bool const toIngress = ConditionMgr::IsPlayerMeetingCondition(player, PlayerConditions::VoidstormPortalLeadsToIngress);
+        // The quest that opens the portal ends beyond it, at The Ingress
+        bool questPortal = false;
+        QuestStatus const status = player->GetQuestStatus(Quests::NoFearOfTheDark);
+        if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_COMPLETE)
+        {
+            player->KilledMonsterCredit(Creatures::PortalEnteredKillCredit);
+            if (player->GetQuestStatus(Quests::NoFearOfTheDark) != QUEST_STATUS_COMPLETE)
+                return;
+            questPortal = true;
+        }
+
+        bool const toIngress = questPortal || ConditionMgr::IsPlayerMeetingCondition(player, PlayerConditions::VoidstormPortalLeadsToIngress);
         player->CastSpell(player, GetEffectInfo(toIngress ? EFFECT_0 : EFFECT_1).TriggerSpell, TRIGGERED_FULL_MASK);
     }
 
