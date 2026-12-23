@@ -1,0 +1,49 @@
+92|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86745,"verb":"remove","status":0}
+92|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86744,"verb":"remove","status":0}
+92|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86744,"verb":"add","status":3}
+92|2026-12-23 14:15:56|Guide.cursor.staged|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":376,"step_order":221,"cleared_stop":false,"restage":false}
+92|2026-12-23 14:15:56|Guide.interact.gossip|{"step":376,"entry":236903,"guid":"Creature-0-1-0-0-236903-0000000015","quest":86744,"result":"credited","kind":"bound_step","menu":38606,"option":0,"gossip_option_id":132833,"picked_by":"step_gossip_id","option_text":"I
+92|2026-12-23 14:15:56|Guide.quest.objective|{"step":376,"quest":86744,"objective":459727,"objective_type":0,"object":240928,"from":0,"to":1,"required":1}
+92|2026-12-23 14:16:42|Guide.quest.objective|{"step":378,"quest":86744,"objective":459728,"objective_type":0,"object":240981,"from":0,"to":1,"required":1}
+92|2026-12-23 14:17:14|Guide.quest.turned_in|{"step":380,"quest":86744,"quest_level":81,"to":"npc","entry":236903,"xp":14900,"reward_item":0}
+92|2026-12-23 14:17:14|Guide.quest.accepted|{"step":382,"quest":86745,"quest_level":81,"from":"npc","entry":236716,"giver_guid":"Creature-0-1-0-0-236716-0000000012"}
+92|2026-12-23 14:17:24|Guide.interact.gossip|{"step":383,"entry":236716,"guid":"Creature-0-1-0-0-236716-0000000012","quest":86745,"result":"credited","kind":"bound_step","menu":38595,"option":1,"gossip_option_id":132860,"picked_by":"step_gossip_id","option_text":"<
+92|2026-12-23 14:17:24|Guide.quest.objective|{"step":383,"quest":86745,"objective":459813,"objective_type":0,"object":241050,"from":0,"to":1,"required":1}
+92|2026-12-23 14:17:25|Guide.quest.turned_in|{"step":385,"quest":86745,"quest_level":81,"to":"npc","entry":236716,"xp":11900,"reward_item":0}
+95|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86745,"verb":"remove","status":0}
+95|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86744,"verb":"remove","status":0}
+95|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86744,"verb":"add","status":3}
+95|2026-12-23 14:15:56|Guide.cursor.staged|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":376,"step_order":221,"cleared_stop":false,"restage":false}
+95|2026-12-23 14:15:56|Guide.interact.gossip|{"step":376,"entry":236903,"guid":"Creature-0-1-0-0-236903-0000000015","quest":86744,"result":"credited","kind":"bound_step","menu":38606,"option":0,"gossip_option_id":132833,"picked_by":"step_gossip_id","option_text":"I
+95|2026-12-23 14:15:56|Guide.quest.objective|{"step":376,"quest":86744,"objective":459727,"objective_type":0,"object":240928,"from":0,"to":1,"required":1}
+95|2026-12-23 14:17:09|Guide.quest.objective|{"step":378,"quest":86744,"objective":459728,"objective_type":0,"object":240981,"from":0,"to":1,"required":1}
+95|2026-12-23 14:17:15|Guide.quest.turned_in|{"step":380,"quest":86744,"quest_level":81,"to":"npc","entry":236903,"xp":14900,"reward_item":0}
+95|2026-12-23 14:17:15|Guide.quest.accepted|{"step":382,"quest":86745,"quest_level":81,"from":"npc","entry":236716,"giver_guid":"Creature-0-1-0-0-236716-0000000012"}
+95|2026-12-23 14:17:25|Guide.interact.gossip|{"step":383,"entry":236716,"guid":"Creature-0-1-0-0-236716-0000000012","quest":86745,"result":"credited","kind":"bound_step","menu":38595,"option":1,"gossip_option_id":132860,"picked_by":"step_gossip_id","option_text":"<
+95|2026-12-23 14:17:25|Guide.quest.objective|{"step":383,"quest":86745,"objective":459813,"objective_type":0,"object":241050,"from":0,"to":1,"required":1}
+95|2026-12-23 14:17:25|Guide.quest.turned_in|{"step":385,"quest":86745,"quest_level":81,"to":"npc","entry":236716,"xp":11900,"reward_item":0}
+96|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86745,"verb":"remove","status":0}
+96|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86744,"verb":"remove","status":0}
+96|2026-12-23 14:15:56|Guide.quest.staged|{"quest":86744,"verb":"add","status":3}
+96|2026-12-23 14:15:56|Guide.cursor.staged|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":376,"step_order":221,"cleared_stop":false,"restage":false}
+96|2026-12-23 14:15:56|Guide.interact.gossip|{"step":376,"entry":236903,"guid":"Creature-0-1-0-0-236903-0000000015","quest":86744,"result":"credited","kind":"bound_step","menu":38606,"option":0,"gossip_option_id":132833,"picked_by":"step_gossip_id","option_text":"I
+96|2026-12-23 14:15:56|Guide.quest.objective|{"step":376,"quest":86744,"objective":459727,"objective_type":0,"object":240928,"from":0,"to":1,"required":1}
+96|2026-12-23 14:17:34|Guide.quest.objective|{"step":378,"quest":86744,"objective":459728,"objective_type":0,"object":240981,"from":0,"to":1,"required":1}
+96|2026-12-23 14:17:52|Guide.quest.turned_in|{"step":380,"quest":86744,"quest_level":81,"to":"npc","entry":236903,"xp":14900,"reward_item":0}
+96|2026-12-23 14:17:53|Guide.quest.accepted|{"step":382,"quest":86745,"quest_level":81,"from":"npc","entry":236716,"giver_guid":"Creature-0-1-0-0-236716-0000000012"}
+96|2026-12-23 14:18:02|Guide.interact.gossip|{"step":383,"entry":236716,"guid":"Creature-0-1-0-0-236716-0000000012","quest":86745,"result":"credited","kind":"bound_step","menu":38595,"option":1,"gossip_option_id":132860,"picked_by":"step_gossip_id","option_text":"<
+96|2026-12-23 14:18:02|Guide.quest.objective|{"step":383,"quest":86745,"objective":459813,"objective_type":0,"object":241050,"from":0,"to":1,"required":1}
+96|2026-12-23 14:18:03|Guide.quest.turned_in|{"step":385,"quest":86745,"quest_level":81,"to":"npc","entry":236716,"xp":11900,"reward_item":0}
+# wave attackers: guid | entry | creature | first hit | killed (UTC)
+92|240983|Creature-0-1-0-0-240983-0000000141|14:16:06|14:16:12
+92|240991|Creature-0-1-0-0-240991-0000000144|14:16:12|14:16:22
+92|240991|Creature-0-1-0-0-240991-0000000145|14:16:12|14:16:27
+92|240981|Creature-0-1-0-0-240981-000000014A|14:16:27|14:16:41
+95|240983|Creature-0-1-0-0-240983-0000000140|14:16:06|14:16:15
+95|240991|Creature-0-1-0-0-240991-0000000146|14:16:17|14:16:34
+95|240991|Creature-0-1-0-0-240991-0000000147|14:16:17|14:16:40
+95|240981|Creature-0-1-0-0-240981-000000014C|14:16:47|14:17:09
+96|240983|Creature-0-1-0-0-240983-0000000142|14:16:06|14:16:23
+96|240991|Creature-0-1-0-0-240991-0000000148|14:16:31|14:16:49
+96|240991|Creature-0-1-0-0-240991-0000000149|14:16:32|14:17:04
+96|240981|Creature-0-1-0-0-240981-0000000155|14:17:13|14:17:34
