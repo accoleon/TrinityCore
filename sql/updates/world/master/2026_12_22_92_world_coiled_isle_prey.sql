@@ -32,7 +32,7 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`,`spell_id`,`cast_flags`,`user_t
 (265506,1295001,3,0);
 DELETE FROM `spell_target_position` WHERE `ID` IN (1294999,1295001);
 INSERT INTO `spell_target_position` (`ID`,`EffectIndex`,`OrderIndex`,`MapID`,`PositionX`,`PositionY`,`PositionZ`,`VerifiedBuild`) VALUES
-(1294999,0,0,0,8514.5,-4929.5,39.45,0),
+(1294999,0,0,0,8514.5,-4929.5,26.6,0),
 (1295001,0,0,0,5945,-12071.5,139.2,0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceGroup` = 265506;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
@@ -42,7 +42,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,
 -- Spawns: the portals, the Image of Astalor, the three braziers and, as an estimate, snakes beside every second relic
 DELETE FROM `creature` WHERE `guid` BETWEEN 99840001 AND 99840100;
 INSERT INTO `creature` (`guid`,`id`,`map`,`spawnDifficulties`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`MovementType`,`VerifiedBuild`) VALUES
-(99840001,265506,0,'0',8510.67,-4931.33,39.42,1.57,300,0,0,0),
+(99840001,265506,0,'0',8510.67,-4931.33,26.53,1.57,300,0,0,0),
 (99840002,265505,0,'0',5949.76,-12069.94,139.53,1.57,300,0,0,0),
 (99840003,266481,0,'0',5937.19,-12073.22,138.35,3.1,300,0,0,0),
 (99840004,265151,0,'0',6136.17,-12916.18,0.17,0,60,0,0,0),
