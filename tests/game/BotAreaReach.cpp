@@ -43,3 +43,24 @@ TEST_CASE("Area reach: a cone spares what stands behind the caster, whichever wa
     CHECK(ConeReaches(0.0f, 180.0f, 9.0f, 1.5f, 1.0f));
     CHECK(ConeReaches(180.0f, 180.0f, 9.0f, 1.5f, 1.0f));
 }
+
+TEST_CASE("Area reach: a member holds its attacks while its proc's strike reaches an unpulled creature, for a bounded time", "[botareareach]")
+{
+    using namespace BotAreaReach;
+    Hold hold;
+    CHECK(ProcAttacks(hold, false, 1000));
+    // The rotation asks every update.
+    for (uint32 now = 2000; now < 2000 + PROC_HOLD_MS; now += 500)
+        CHECK_FALSE(ProcAttacks(hold, true, now));
+    // A creature that stands there is let go for as long as it stays in the strike.
+    for (uint32 now = 2000 + PROC_HOLD_MS; now < 20000; now += 500)
+        CHECK(ProcAttacks(hold, true, now));
+    // Later another one is a new hold.
+    CHECK(ProcAttacks(hold, false, 20000 + PROC_HOLD_GAP_MS));
+    CHECK_FALSE(ProcAttacks(hold, true, 20001 + PROC_HOLD_GAP_MS));
+    // A patrol that walked on: the member attacks at once.
+    CHECK(ProcAttacks(hold, false, 21000 + PROC_HOLD_GAP_MS));
+    // One that turns at the edge of the strike is the same hold.
+    CHECK_FALSE(ProcAttacks(hold, true, 21500 + PROC_HOLD_GAP_MS));
+    CHECK(hold.SinceMs == 20001 + PROC_HOLD_GAP_MS);
+}

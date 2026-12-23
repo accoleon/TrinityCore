@@ -43,6 +43,35 @@ namespace BotAreaReach
         return yd <= radiusYd + reachYd + marginYd;
     }
 
+    /// A member holds its attacks for a proc's strike this long at most: a patrol crosses the strike's circle in about that time.
+    inline constexpr uint32 PROC_HOLD_MS = 10000;
+    /// A strike asked about again after this long with no creature in it is a new hold.
+    inline constexpr uint32 PROC_HOLD_GAP_MS = 3000;
+
+    /// The hold of one member: since when a creature nobody has pulled is in its proc's strike, and when it was last seen there.
+    struct Hold
+    {
+        uint32 SinceMs = 0;
+        uint32 LastMs = 0;
+    };
+
+    /// Whether the member attacks at \a now, with a creature in the strike (\a reached) or none. A hold used up stays used up while the
+    /// creature stays in the strike.
+    inline bool ProcAttacks(Hold& hold, bool reached, uint32 now)
+    {
+        bool const running = hold.LastMs && now - hold.LastMs < PROC_HOLD_GAP_MS;
+        if (!reached)
+        {
+            if (!running)
+                hold = {};
+            return true;
+        }
+        if (!running)
+            hold.SinceMs = now;
+        hold.LastMs = now ? now : 1;
+        return now - hold.SinceMs >= PROC_HOLD_MS;
+    }
+
     /// Whether a cone of \a coneDeg degrees may reach a creature \a offDeg degrees (0 to 180) off the direction of the cone's target,
     /// \a yd yards from the caster. The caster turns so that the cone holds the most enemies with the target still in it, so either
     /// edge lies up to the whole angle off the target; the creature's reach widens it. A creature that touches the caster is reached.

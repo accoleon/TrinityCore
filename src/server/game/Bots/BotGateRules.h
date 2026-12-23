@@ -286,21 +286,34 @@ namespace BotGateRules
     }
 
     /// The puller's trip over a gathering spawn to the place the gathered is spent at: its yards, and the seconds the party fights
-    /// what the ways and the spawn wake.
+    /// what the ways and the spawn wake. \a Cost: what the walk to the spawn wakes takes from the party, in percent of its health.
     struct Trip
     {
         float Yd = 0.0f;
         double FightSec = 0.0;
+        uint32 Cost = 0;
         double Sec(double yardsPerSec) const { return Yd / (yardsPerSec > 1.0 ? yardsPerSec : 1.0) + FightSec; }
     };
 
-    /// The index of the trip that takes the fewest seconds, the first among equals (`trips.size()` for none).
+    /// Trips this many seconds apart take as long: the projected fights are no more exact.
+    inline constexpr double TRIP_EVEN_SEC = 15.0;
+
+    /// The index of the trip of the lowest cost among those within `TRIP_EVEN_SEC` of the quickest, the quicker of two that cost the same,
+    /// the first among equals (`trips.size()` for none).
     inline std::size_t Quickest(std::vector<Trip> const& trips, double yardsPerSec)
     {
+        double quickest = 0.0;
+        for (std::size_t i = 0; i < trips.size(); ++i)
+            quickest = i ? std::min(quickest, trips[i].Sec(yardsPerSec)) : trips[i].Sec(yardsPerSec);
         std::size_t best = trips.size();
         for (std::size_t i = 0; i < trips.size(); ++i)
-            if (best == trips.size() || trips[i].Sec(yardsPerSec) < trips[best].Sec(yardsPerSec))
+        {
+            double const sec = trips[i].Sec(yardsPerSec);
+            if (sec > quickest + TRIP_EVEN_SEC)
+                continue;
+            if (best == trips.size() || trips[i].Cost < trips[best].Cost || (trips[i].Cost == trips[best].Cost && sec < trips[best].Sec(yardsPerSec)))
                 best = i;
+        }
         return best;
     }
 

@@ -1,0 +1,180 @@
+aa 20 132.9 Thornclaw Gatherer 11000594 victim Kedr (4132, -5118) 
+   dist [(34, 'Blood', 0.0), (91, 'Arms', 0.0), (92, 'Elemental', 0.2), (95, 'Holy', 0.5), (95, 'Subtlety', 0.5)] 
+   dmg [(-0.0, 'Blood', 1310209, 'spell', 3490), (3.3, 'Blood', 1306639, 'spell', 2700), (3.6, 'Elemental', 77478, 'spell', 7994), (3.6, 'Elemental', 188443, 'spell', 41267)] hit (3.7, 'Blood', 0) killed 48 deaths [] with ['Earthwhisper', 'Thornclaw Ga', 'Spirit of Hu']
+aa 20 231.9 Spirit of Hunger 11000565 victim Goug (4178, -5139) 
+   dist [(21, 'Elemental', -0.0), (27, 'Arms', 0.1), (62, 'Holy', 0.2), (65, 'Subtlety', 0.7), (88, 'Blood', 0.0)] 
+   dmg [(-0.0, 'Elemental', 1310209, 'spell', 11136), (1.1, 'Arms', 1306639, 'spell', 2610), (1.8, 'Arms', 446005, 'spell', 39059), (1.9, 'Elemental', 1259101, 'spell', 68464)] hit (10.1, 'Elemental', 1238725) killed 60 deaths [] with ['Territorial ', 'Curious Year', 'Curious Year', 'Spirit of Hu']
+aa 20 234.6 Spirit of Hunger 11000593 victim Kedr (4249, -5166) 
+   dist [(16, 'Blood', 0.0), (89, 'Arms', 0.0), (101, 'Elemental', 0.1), (111, 'Holy', 0.1), (113, 'Subtlety', 0.8)] 
+   dmg [(1.2, 'Blood', 1306639, 'spell', 5730), (2.9, 'Blood', 1306639, 'spell', 5730), (5.4, 'Blood', 1306639, 'spell', 2700)] hit (10.5, 'Blood', 1238725) killed 84 deaths [] with ['Spirit of Hu', 'Territorial ', 'Curious Year', 'Curious Year', 'Starvation E']
+aa 20 1037.4 Terra Rumbler 12195066 victim Gelv (4510, -5476) 
+   dist [(22, 'Arms', -0.0), (39, 'Holy', 0.0), (40, 'Elemental', 0.1), (41, 'Subtlety', 0.2), (65, 'Blood', -0.0)] 
+   dmg [(3.2, 'Elemental', 188389, 'spell', 12314), (3.8, 'Arms', 46968, 'spell', 2050), (4.2, 'Elemental', 188389, 'periodic', 7273), (4.9, 'Arms', 167105, 'spell', 16385)] hit (8.3, 'Arms', 0) killed 65 deaths [] with ['Frigid Maule', 'Frigid Maule', 'Glacial Reve', 'Glacial Reve', 'Frostfang', 'Frostfang']
+aa 20 1037.4 Glacial Revenant 12195067 victim Gelv (4512, -5488) 
+   dist [(25, 'Arms', -0.0), (51, 'Holy', 0.0), (52, 'Elemental', 0.1), (53, 'Subtlety', 0.2), (77, 'Blood', -0.0)] 
+   dmg [(3.8, 'Arms', 46968, 'spell', 952), (8.8, 'Arms', 50622, 'spell', 20281), (9.2, 'Arms', 50622, 'spell', 19783), (9.5, 'Arms', 0, 'melee', 37587)] hit (7.4, 'Arms', 1239871) killed 60 deaths [] with ['Frigid Maule', 'Frigid Maule', 'Terra Rumble', 'Glacial Reve', 'Frostfang', 'Frostfang']
+aa 20 1037.4 Glacial Revenant 12195068 victim Gelv (4502, -5487) 
+   dist [(15, 'Arms', -0.0), (45, 'Holy', 0.0), (47, 'Elemental', 0.1), (47, 'Subtlety', 0.2), (74, 'Blood', -0.0)] 
+   dmg [(1.5, 'Arms', 7384, 'spell', 43544), (2.7, 'Arms', 7384, 'spell', 29262), (3.2, 'Elemental', 188389, 'spell', 12149), (3.8, 'Arms', 46968, 'spell', 958)] hit (2.7, 'Arms', 0) killed 61 deaths [] with ['Frigid Maule', 'Frigid Maule', 'Terra Rumble', 'Glacial Reve', 'Frostfang', 'Frostfang']
+ab 20 130.5 Spirit of Hunger 11000593 victim Kedr (4249, -5166) 
+   dist [(16, 'Blood', -0.0), (19, 'Arms', -0.0), (19, 'Subtlety', -0.0), (20, 'Holy', 0.1), (26, 'Elemental', 0.0)] 
+   dmg [(0.4, 'Elemental', 1259101, 'spell', 83129), (0.4, 'Holy', 432616, 'spell', 14828), (0.4, 'Elemental', 1310088, 'spell', 8301), (0.4, 'Elemental', 1310209, 'spell', 6226)] hit (1.9, 'Blood', 0) killed 48 deaths [] with []
+ab 20 213.3 Spirit of Hunger 11000565 victim Gelv (4175, -5144) 
+   dist [(13, 'Arms', 0.0), (20, 'Holy', 0.1), (22, 'Subtlety', 0.1), (37, 'Elemental', 0.4), (41, 'Blood', -0.0)] 
+   dmg [(-0.1, 'Arms', 167105, 'spell', 12148), (0.5, 'Arms', 1286970, 'spell', 6055), (1.0, 'Arms', 1310209, 'spell', 10809), (1.0, 'Arms', 845, 'spell', 17980)] hit (0.9, 'Arms', 0) killed 164 deaths [(39, 'Arms'), (39, 'Holy'), (64, 'Holy'), (89, 'Elemental'), (90, 'Subtlety')] with ['Thornclaw Ga', 'Spirit of Hu', 'Earthwhisper', 'Thornclaw Ga', 'Starvation E', 'Starvation E']
+ab 20 600.0 Keen-Eyed Striker 11000579 victim Gelv (4217, -5141) 
+   dist [(20, 'Arms', 0.3), (23, 'Blood', 0.0), (67, 'Holy', 0.0), (70, 'Elemental', 0.1), (70, 'Subtlety', 0.7)] 
+   dmg [(3.1, 'Blood', 50842, 'spell', 20351), (5.2, 'Blood', 434144, 'spell', 3709), (5.2, 'Blood', 433895, 'spell', 9073), (5.3, 'Blood', 1310088, 'spell', 5020)] hit (6.4, 'Arms', 1238439) killed 33 deaths [] with ['Territorial ', 'Curious Year', 'Curious Year', 'Keen-Eyed St', 'Keen-Eyed St']
+ab 20 600.0 Keen-Eyed Striker 11000580 victim Gelv (4214, -5146) 
+   dist [(16, 'Arms', 0.3), (18, 'Blood', 0.0), (70, 'Holy', 0.0), (73, 'Elemental', 0.1), (73, 'Subtlety', 0.7)] 
+   dmg [(1.0, 'Blood', 1306639, 'spell', 6180), (3.1, 'Blood', 50842, 'spell', 9688), (5.2, 'Blood', 434144, 'spell', 3709), (5.2, 'Blood', 433895, 'spell', 19256)] hit (0.5, 'Blood', 0) killed 48 deaths [] with ['Territorial ', 'Curious Year', 'Curious Year', 'Keen-Eyed St', 'Keen-Eyed St']
+ab 20 600.0 Keen-Eyed Striker 11000585 victim Gelv (4219, -5145) 
+   dist [(20, 'Arms', 0.3), (20, 'Blood', 0.0), (71, 'Holy', 0.0), (75, 'Elemental', 0.1), (75, 'Subtlety', 0.7)] 
+   dmg [(3.1, 'Blood', 50842, 'spell', 9493), (5.3, 'Blood', 1310088, 'spell', 5020), (5.6, 'Blood', 55078, 'periodic', 2167), (7.8, 'Elemental', 1259101, 'spell', 75441)] hit (11.8, 'Elemental', 1238439) killed 48 deaths [] with ['Territorial ', 'Curious Year', 'Curious Year', 'Keen-Eyed St', 'Keen-Eyed St']
+ab 20 1117.5 Frigid Mauler 12195052 victim Kedr (4413, -5535) 
+   dist [(14, 'Blood', 0.0), (16, 'Subtlety', 0.1), (19, 'Holy', 0.1), (38, 'Arms', -0.0), (75, 'Elemental', 0.1)] 
+   dmg [(0.1, 'Blood', 1310209, 'spell', 3530), (0.1, 'Blood', 50842, 'spell', 15953), (0.1, 'Blood', 50842, 'spell', 5360), (0.1, 'Blood', 1286970, 'spell', 6236)] hit (0.7, 'Blood', 0) killed 50 deaths [] with []
+ac 20 271.8 Spirit of Hunger 11000565 victim Goug (4164, -5083) 
+   dist [(47, 'Arms', -0.0), (47, 'Holy', -0.0), (47, 'Subtlety', -0.0), (48, 'Elemental', 0.0), (53, 'Blood', -0.0)] 
+   dmg [(-0.0, 'Elemental', 1310209, 'spell', 5780), (1.1, 'Arms', 845, 'spell', 29469), (1.1, 'Holy', 432616, 'spell', 10437), (1.6, 'Arms', 126664, 'spell', 2511)] hit (10.2, 'Elemental', 1238725) killed 65 deaths [] with []
+ac 20 395.5 Spirit of Hunger 11000593 victim Brae (4253, -5165) 
+   dist [(15, 'Arms', 0.0), (16, 'Blood', -0.0), (16, 'Elemental', 0.5), (16, 'Holy', 0.0), (16, 'Subtlety', 0.2)] 
+   dmg [(0.3, 'Blood', 0, 'melee', 1142), (0.5, 'Subtlety', 0, 'melee', 6495), (0.5, 'Subtlety', 315585, 'spell', 770), (0.5, 'Subtlety', 0, 'melee', 2984)] hit (1.9, 'Blood', 0) killed 29 deaths [] with ['Territorial ', 'Curious Year', 'Curious Year']
+ac 20 1043.6 Avatar of Determination 12195065 victim Brae (4477, -5460) 
+   dist [(15, 'Holy', 0.0), (22, 'Arms', 1.5), (22, 'Elemental', 2.0), (22, 'Subtlety', 0.2), (39, 'Blood', -0.0)] 
+   dmg [(0.1, 'Holy', 25912, 'spell', 20202), (0.1, 'Holy', 1286970, 'spell', 6891), (1.1, 'Holy', 1287663, 'periodic', 376), (2.1, 'Holy', 1287663, 'periodic', 376)] hit (0.7, 'Holy', 0) killed 76 deaths [] with ['Frostfang', 'Frostfang', 'Frostfang']
+ba 24 155.5 Spirit of Hunger 11000504 victim Gelv (4301, -5079) 
+   dist [(15, 'Arms', 0.0), (15, 'Blood', -0.0), (15, 'Holy', -0.0), (23, 'Subtlety', -0.0), (25, 'Elemental', -0.0)] 
+   dmg [(-0.0, 'Arms', 1286970, 'spell', 6137), (-0.0, 'Arms', 1310088, 'spell', 6940), (-0.0, 'Arms', 1310209, 'spell', 10830), (0.1, 'Subtlety', 0, 'melee', 5389)] hit (0.9, 'Blood', 0) killed 64 deaths [] with ['Thornclaw Ga', 'Earthwhisper']
+ba 24 157.7 Thornclaw Gatherer 11000508 victim Goug (4289, -5053) 
+   dist [(13, 'Blood', 0.0), (13, 'Elemental', -0.0), (16, 'Arms', 0.2), (17, 'Holy', 0.0), (21, 'Subtlety', 0.2)] 
+   dmg [(-0.8, 'Elemental', 188389, 'spell', 11949), (-0.8, 'Elemental', 285452, 'spell', 44164), (-0.5, 'Elemental', 447419, 'spell', 25687), (-0.5, 'Elemental', 447419, 'spell', 25687)] hit (0.4, 'Blood', 0) killed 56 deaths [] with ['Spirit of Hu', 'Earthwhisper', 'Starvation E']
+ba 24 159.2 Earthwhisper Tender 11000528 victim Brae (4299, -5045) 
+   dist [(20, 'Subtlety', -0.0), (24, 'Arms', 0.0), (24, 'Holy', 0.0), (25, 'Blood', 0.0), (25, 'Elemental', 0.1)] 
+   dmg [(1.0, 'Blood', 1286970, 'spell', 6720), (1.1, 'Subtlety', 114014, 'spell', 3154), (1.1, 'Subtlety', 279043, 'spell', 1203), (1.1, 'Subtlety', 1264397, 'spell', 87112)] hit (1.6, 'Blood', 0) killed 52 deaths [] with ['Spirit of Hu', 'Thornclaw Ga', 'Starvation E']
+ba 24 473.1 Spirit of Hunger 11000593 victim Kedr (4249, -5166) 
+   dist [(14, 'Blood', 0.0), (23, 'Elemental', 0.0), (24, 'Arms', 0.0), (24, 'Subtlety', 0.0), (25, 'Holy', 0.0)] 
+   dmg [(0.2, 'Arms', 1286970, 'spell', 6137), (0.3, 'Arms', 1310088, 'spell', 6940), (0.3, 'Arms', 1310209, 'spell', 5205), (0.3, 'Subtlety', 0, 'melee', 5463)] hit (1.6, 'Blood', 0) killed 71 deaths [] with ['Territorial ', 'Curious Year', 'Curious Year']
+ba 24 473.8 Territorial Matriarch 11000551 victim Kedr (4265, -5151) 
+   dist [(21, 'Subtlety', -0.0), (33, 'Blood', 0.0), (36, 'Arms', 0.3), (36, 'Holy', 0.1), (42, 'Elemental', 0.2)] 
+   dmg [(-0.0, 'Blood', 1310088, 'spell', 4593), (-0.0, 'Blood', 1310209, 'spell', 3444), (0.8, 'Elemental', 188389, 'spell', 3959), (0.8, 'Elemental', 285452, 'spell', 50231)] hit (2.9, 'Blood', 0) killed 72 deaths [] with ['Spirit of Hu', 'Curious Year', 'Curious Year']
+ba 24 473.8 Curious Yearling 11000557 victim Kedr (4265, -5148) 
+   dist [(23, 'Subtlety', -0.0), (34, 'Blood', 0.0), (37, 'Arms', 0.3), (38, 'Holy', 0.1), (43, 'Elemental', 0.2)] 
+   dmg [(-0.0, 'Blood', 1310088, 'spell', 4593), (-0.0, 'Blood', 1310209, 'spell', 7309), (0.8, 'Elemental', 188389, 'spell', 4045), (0.8, 'Elemental', 285452, 'spell', 49969)] hit (2.8, 'Blood', 0) killed 16 deaths [] with ['Spirit of Hu', 'Territorial ', 'Curious Year']
+ba 24 473.8 Curious Yearling 11000567 victim Kedr (4265, -5154) 
+   dist [(19, 'Subtlety', -0.0), (32, 'Blood', 0.0), (35, 'Arms', 0.3), (35, 'Holy', 0.1), (41, 'Elemental', 0.2)] 
+   dmg [(-0.0, 'Blood', 1310088, 'spell', 9748), (-0.0, 'Blood', 1310209, 'spell', 3444), (-0.0, 'Blood', 195292, 'spell', 2864), (-0.0, 'Blood', 1286970, 'spell', 6084)] hit (2.8, 'Blood', 0) killed 17 deaths [] with ['Spirit of Hu', 'Territorial ', 'Curious Year']
+bb 24 324.5 Thornclaw Gatherer 11000594 victim Kedr (4132, -5118) 
+   dist [(32, 'Blood', 0.0), (79, 'Holy', 0.2), (84, 'Arms', 0.9), (84, 'Elemental', 0.9), (84, 'Subtlety', 0.9)] 
+   dmg [(-0.0, 'Blood', 1310209, 'spell', 7872), (1.0, 'Blood', 1310209, 'spell', 3709), (2.6, 'Arms', 1310209, 'spell', 4684), (2.9, 'Subtlety', 459497, 'spell', 1439)] hit (5.3, 'Blood', 0) killed 82 deaths [] with ['Earthwhisper', 'Thornclaw Ga', 'Spirit of Hu']
+bb 24 544.3 Spirit of Hunger 11000593 victim Kedr (4249, -5166) 
+   dist [(12, 'Blood', -0.0), (22, 'Elemental', 0.0), (22, 'Holy', -0.0), (23, 'Subtlety', -0.0), (24, 'Arms', 0.0)] 
+   dmg [(0.1, 'Arms', 1286970, 'spell', 6137), (0.1, 'Arms', 1310088, 'spell', 7020), (0.1, 'Arms', 1310209, 'spell', 10955), (0.2, 'Subtlety', 0, 'melee', 2434)] hit (1.2, 'Blood', 0) killed 66 deaths [] with []
+bb 24 1263.2 Frigid Mauler 12195052 victim Kedr (4413, -5535) 
+   dist [(16, 'Blood', 0.0), (19, 'Arms', -0.0), (20, 'Elemental', 0.1), (21, 'Holy', 0.1), (22, 'Subtlety', 0.5)] 
+   dmg [(0.3, 'Blood', 50842, 'spell', 28896), (1.1, 'Blood', 52212, 'spell', 1270), (1.6, 'Holy', 433808, 'spell', 122837), (1.6, 'Holy', 432616, 'spell', 16745)] hit (12.2, 'Blood', 0) killed 56 deaths [] with []
+bb 24 1273.0 Terra Rumbler 12195056 victim Kedr (4434, -5515) 
+   dist [(18, 'Blood', 0.0), (18, 'Elemental', 0.1), (18, 'Subtlety', 0.3), (19, 'Holy', 0.5), (21, 'Arms', 0.3)] 
+   dmg [(0.1, 'Elemental', 447425, 'spell', 16702), (0.1, 'Elemental', 447425, 'spell', 16909), (0.1, 'Elemental', 77478, 'spell', 8961), (0.5, 'Elemental', 298765, 'spell', 4782)] hit (1.6, 'Blood', 0) killed 36 deaths [] with ['Frigid Maule', 'Glacial Reve']
+bb 24 1273.0 Frigid Mauler 12195057 victim Kedr (4430, -5510) 
+   dist [(11, 'Blood', 0.0), (11, 'Elemental', 0.1), (13, 'Holy', 0.5), (13, 'Subtlety', 0.3), (15, 'Arms', 0.3)] 
+   dmg [(0.1, 'Elemental', 447425, 'spell', 16645), (0.1, 'Elemental', 447425, 'spell', 16886), (0.1, 'Elemental', 77478, 'spell', 8755), (0.5, 'Elemental', 298765, 'spell', 1406)] hit (0.7, 'Blood', 0) killed 37 deaths [] with ['Terra Rumble', 'Glacial Reve']
+bb 24 1273.0 Glacial Revenant 12195058 victim Kedr (4436, -5510) 
+   dist [(16, 'Blood', 0.0), (16, 'Elemental', 0.1), (19, 'Arms', 0.3), (19, 'Holy', 0.5), (19, 'Subtlety', 0.3)] 
+   dmg [(0.1, 'Elemental', 447425, 'spell', 50934), (0.1, 'Elemental', 447425, 'spell', 51261), (0.1, 'Elemental', 77478, 'spell', 29839), (0.5, 'Elemental', 298765, 'spell', 1415)] hit (3.1, 'Blood', 0) killed 49 deaths [] with ['Terra Rumble', 'Frigid Maule']
+bb 24 1340.9 Frostfang 12195062 victim Brae (4464, -5454) 
+   dist [(14, 'Blood', -0.0), (15, 'Arms', -0.0), (16, 'Holy', 0.1), (16, 'Subtlety', 0.1), (20, 'Elemental', 0.5)] 
+   dmg [(0.5, 'Subtlety', 459497, 'spell', 10701), (0.5, 'Blood', 195292, 'spell', 3099), (0.5, 'Blood', 195292, 'spell', 991), (0.5, 'Blood', 1286970, 'spell', 6155)] hit (1.2, 'Blood', 0) killed 62 deaths [] with ['Glacial Reve', 'Glacial Reve', 'Frostfang', 'Frostfang']
+bb 24 1340.9 Frostfang 12195064 victim Brae (4465, -5456) 
+   dist [(14, 'Arms', -0.0), (14, 'Blood', -0.0), (15, 'Holy', 0.1), (16, 'Subtlety', 0.1), (17, 'Elemental', 0.5)] 
+   dmg [(0.5, 'Subtlety', 459497, 'spell', 10701), (0.6, 'Subtlety', 459497, 'spell', 3304), (0.6, 'Subtlety', 459497, 'spell', 1575), (0.6, 'Arms', 845, 'spell', 16239)] hit (1.1, 'Blood', 0) killed 66 deaths [] with ['Glacial Reve', 'Glacial Reve', 'Frostfang', 'Frostfang']
+bb 24 1340.9 Frostfang 12195063 victim Kedr (4470, -5454) 
+   dist [(9, 'Arms', -0.0), (9, 'Blood', -0.0), (10, 'Holy', 0.1), (11, 'Subtlety', 0.1), (17, 'Elemental', 0.5)] 
+   dmg [(-0.2, 'Blood', 1310209, 'spell', 3484), (-0.2, 'Subtlety', 459497, 'spell', 3274), (-0.2, 'Subtlety', 315585, 'spell', 365), (0.5, 'Subtlety', 459497, 'spell', 10701)] hit (0.5, 'Blood', 0) killed 64 deaths [] with ['Glacial Reve', 'Glacial Reve', 'Frostfang', 'Frostfang']
+bb 24 1412.3 Frostfang 12195077 victim Kedr (4486, -5368) 
+   dist [(19, 'Blood', 0.0), (20, 'Arms', 0.0), (23, 'Holy', 0.1), (23, 'Subtlety', 0.2), (24, 'Elemental', 0.1)] 
+   dmg [(0.5, 'Blood', 50842, 'spell', 12482), (0.5, 'Blood', 50842, 'spell', 3994), (1.6, 'Blood', 49998, 'spell', 34134), (1.6, 'Blood', 49998, 'spell', 9081)] hit (1.5, 'Blood', 0) killed 47 deaths [] with ['Frostfang']
+bb 24 1412.3 Frostfang 12195078 victim Kedr (4484, -5371) 
+   dist [(16, 'Blood', 0.0), (17, 'Arms', 0.0), (20, 'Elemental', 0.1), (22, 'Subtlety', 0.2), (23, 'Holy', 0.1)] 
+   dmg [(0.5, 'Arms', 167105, 'spell', 16729), (0.5, 'Blood', 50842, 'spell', 12614), (0.5, 'Blood', 50842, 'spell', 4036), (1.4, 'Blood', 0, 'melee', 11115)] hit (1.4, 'Blood', 0) killed 43 deaths [] with ['Frostfang']
+bb 24 1461.8 Frigid Mauler 12195082 victim Goug (4548, -5387) 
+   dist [(15, 'Subtlety', 0.1), (16, 'Blood', 0.0), (17, 'Elemental', -0.0), (18, 'Holy', 0.0), (20, 'Arms', 0.3)] 
+   dmg [(-1.0, 'Elemental', 447425, 'spell', 16518), (-1.0, 'Elemental', 447425, 'spell', 49806), (-1.0, 'Elemental', 447425, 'spell', 16219), (-1.0, 'Elemental', 77478, 'spell', 29465)] hit (0.5, 'Blood', 0) killed 51 deaths [] with ['Frigid Maule', 'Frostfang', 'Frostfang', 'Frostfang']
+bb 24 1461.8 Frigid Mauler 12195083 victim Goug (4546, -5389) 
+   dist [(17, 'Blood', 0.0), (17, 'Subtlety', 0.1), (18, 'Elemental', -0.0), (18, 'Holy', 0.0), (21, 'Arms', 0.3)] 
+   dmg [(-1.0, 'Elemental', 447425, 'spell', 49343), (-1.0, 'Elemental', 447425, 'spell', 50636), (-1.0, 'Elemental', 447425, 'spell', 15884), (-1.0, 'Elemental', 77478, 'spell', 8708)] hit (3.9, 'Blood', 0) killed 61 deaths [] with ['Frigid Maule', 'Frostfang', 'Frostfang', 'Frostfang']
+bb 24 1461.8 Frostfang 12195079 victim Brae (4547, -5381) 
+   dist [(10, 'Subtlety', 0.1), (12, 'Blood', 0.0), (12, 'Elemental', -0.0), (14, 'Holy', 0.0), (16, 'Arms', 0.3)] 
+   dmg [(-1.0, 'Elemental', 447425, 'spell', 16402), (-1.0, 'Elemental', 447425, 'spell', 51654), (-1.0, 'Elemental', 447425, 'spell', 16586), (-1.0, 'Elemental', 77478, 'spell', 8852)] hit (0.7, 'Blood', 0) killed 66 deaths [] with ['Frigid Maule', 'Frigid Maule', 'Frostfang', 'Frostfang']
+bb 24 1462.4 Frostfang 12195080 victim Kedr (4546, -5380) 
+   dist [(8, 'Subtlety', 0.2), (10, 'Blood', 0.0), (10, 'Elemental', 0.0), (12, 'Holy', 0.1), (15, 'Arms', 0.1)] 
+   dmg [(-1.6, 'Elemental', 447425, 'spell', 16290), (-1.6, 'Elemental', 447425, 'spell', 16424), (-1.5, 'Holy', 432616, 'spell', 10442), (-1.5, 'Arms', 1310209, 'spell', 5205)] hit (0.6, 'Blood', 0) killed 64 deaths [] with ['Frigid Maule', 'Frigid Maule', 'Frostfang', 'Frostfang']
+bb 24 1462.4 Frostfang 12195081 victim Kedr (4547, -5379) 
+   dist [(7, 'Subtlety', 0.2), (9, 'Blood', 0.0), (9, 'Elemental', 0.0), (12, 'Holy', 0.1), (14, 'Arms', 0.1)] 
+   dmg [(-1.6, 'Elemental', 447425, 'spell', 50879), (-1.6, 'Elemental', 447425, 'spell', 16339), (-1.6, 'Elemental', 447425, 'spell', 16087), (-1.6, 'Elemental', 77478, 'spell', 8737)] hit (0.7, 'Blood', 0) killed 62 deaths [] with ['Frigid Maule', 'Frigid Maule', 'Frostfang', 'Frostfang']
+bb 24 2421.2 Stormbound Mystic 11000460 victim Goug (4818, -4869) 
+   dist [(21, 'Blood', -0.0), (21, 'Elemental', 0.0), (21, 'Subtlety', -0.0), (28, 'Arms', -0.0), (28, 'Holy', -0.0)] 
+   dmg [(-0.0, 'Elemental', 1259101, 'spell', 68918), (-0.0, 'Elemental', 1286970, 'spell', 3133), (-0.0, 'Arms', 1310088, 'spell', 7020), (-0.0, 'Arms', 1310209, 'spell', 5265)] hit (21.0, 'Blood', 0) killed 56 deaths [(14, 'Arms')] with ['Bonded Beast', 'Loyal Saberf', 'Bonded Beast', 'Loyal Saberf']
+bb 24 2421.2 Bonded Beasttamer 12197000 victim Goug (4813, -4865) 
+   dist [(17, 'Blood', -0.0), (17, 'Elemental', 0.0), (17, 'Subtlety', -0.0), (23, 'Arms', -0.0), (24, 'Holy', -0.0)] 
+   dmg [(-0.0, 'Elemental', 1259101, 'spell', 67759), (-0.0, 'Arms', 1310088, 'spell', 7020), (-0.0, 'Arms', 1310209, 'spell', 10955), (0.1, 'Subtlety', 1310209, 'spell', 11038)] hit (7.1, 'Subtlety', 1246847) killed 73 deaths [(14, 'Arms')] with ['Stormbound M', 'Loyal Saberf', 'Bonded Beast', 'Loyal Saberf']
+bb 24 2421.2 Loyal Saberfang 12197001 victim Goug (4812, -4862) 
+   dist [(16, 'Blood', -0.0), (16, 'Elemental', 0.0), (16, 'Subtlety', -0.0), (22, 'Arms', -0.0), (23, 'Holy', -0.0)] 
+   dmg [(-0.0, 'Elemental', 1259101, 'spell', 70097), (-0.0, 'Arms', 1310088, 'spell', 7020), (-0.0, 'Arms', 1310209, 'spell', 10955), (-0.0, 'Arms', 1286970, 'spell', 6137)] hit (0.5, 'Subtlety', 0) killed 50 deaths [(14, 'Arms')] with ['Stormbound M', 'Bonded Beast', 'Bonded Beast', 'Loyal Saberf']
+bb 24 2421.2 Bonded Beasttamer 12197002 victim Goug (4815, -4874) 
+   dist [(19, 'Blood', -0.0), (19, 'Elemental', 0.0), (19, 'Subtlety', -0.0), (25, 'Arms', -0.0), (26, 'Holy', -0.0)] 
+   dmg [(-0.0, 'Arms', 1310209, 'spell', 5265), (0.1, 'Subtlety', 1310088, 'spell', 14719), (0.1, 'Subtlety', 1310209, 'spell', 11038), (0.4, 'Blood', 1310209, 'spell', 3530)] hit (4.6, 'Subtlety', 1246847) killed 72 deaths [(14, 'Arms')] with ['Stormbound M', 'Bonded Beast', 'Loyal Saberf', 'Loyal Saberf']
+bb 24 2421.2 Loyal Saberfang 12197003 victim Goug (4814, -4876) 
+   dist [(19, 'Blood', -0.0), (19, 'Elemental', 0.0), (19, 'Subtlety', -0.0), (25, 'Arms', -0.0), (25, 'Holy', -0.0)] 
+   dmg [(-0.0, 'Arms', 1310209, 'spell', 5265), (0.1, 'Subtlety', 1286970, 'spell', 3013), (0.1, 'Subtlety', 1310088, 'spell', 6894), (0.1, 'Subtlety', 1310209, 'spell', 11038)] hit (2.0, 'Arms', 0) killed 62 deaths [(14, 'Arms')] with ['Stormbound M', 'Bonded Beast', 'Loyal Saberf', 'Bonded Beast']
+bc 24 334.9 Thornclaw Gatherer 11000594 victim Kedr (4132, -5118) 
+   dist [(24, 'Blood', 0.0), (34, 'Subtlety', 0.0), (46, 'Arms', 0.1), (72, 'Elemental', -0.0), (110, 'Holy', -0.0)] 
+   dmg [(1.6, 'Subtlety', 459497, 'spell', 1424), (1.6, 'Subtlety', 315585, 'spell', 553), (1.7, 'Subtlety', 319175, 'spell', 72829), (1.7, 'Subtlety', 315585, 'spell', 642)] hit (2.5, 'Blood', 0) killed 80 deaths [] with ['Earthwhisper', 'Thornclaw Ga', 'Spirit of Hu']
+bc 24 422.7 Thornclaw Gatherer 11000603 victim Kedr (4139, -5082) 
+   dist [(14, 'Blood', -0.0), (19, 'Subtlety', -0.0), (20, 'Arms', -0.0), (21, 'Elemental', -0.0), (21, 'Holy', -0.0)] 
+   dmg [(0.4, 'Blood', 1310088, 'spell', 4707), (0.4, 'Blood', 1310209, 'spell', 7492), (0.4, 'Blood', 195292, 'spell', 2703), (0.4, 'Blood', 1286970, 'spell', 6236)] hit (4.5, 'Blood', 0) killed 53 deaths [] with ['Earthwhisper', 'Earthwhisper']
+bc 24 423.1 Earthwhisper Tender 11000601 victim Kedr (4144, -5072) 
+   dist [(25, 'Blood', 0.0), (27, 'Subtlety', 0.1), (29, 'Arms', -0.0), (29, 'Holy', 0.0), (30, 'Elemental', -0.0)] 
+   dmg [(-0.0, 'Blood', 1310209, 'spell', 3530), (1.2, 'Elemental', 1286970, 'spell', 3663), (2.2, 'Elemental', 1287663, 'periodic', 376), (2.7, 'Subtlety', 0, 'melee', 6471)] hit (4.1, 'Arms', 0) killed 50 deaths [] with ['Thornclaw Ga', 'Earthwhisper']
+bc 24 424.7 Earthwhisper Tender 11000600 victim Kedr (4138, -5070) 
+   dist [(19, 'Arms', 0.0), (19, 'Holy', -0.0), (26, 'Subtlety', -0.0), (31, 'Elemental', -0.0), (36, 'Blood', 0.0)] 
+   dmg [(1.2, 'Subtlety', 459497, 'spell', 3346), (1.2, 'Subtlety', 459497, 'spell', 1941), (1.2, 'Arms', 52174, 'spell', 1248), (1.7, 'Arms', 260798, 'spell', 46895)] hit (5.3, 'Blood', 0) killed 56 deaths [] with ['Thornclaw Ga', 'Earthwhisper']
+bc 24 554.4 Spirit of Hunger 11000565 victim Kedr (4173, -5134) 
+   dist [(15, 'Blood', 0.0), (21, 'Subtlety', -0.0), (22, 'Arms', 0.0), (22, 'Holy', -0.0), (24, 'Elemental', 0.0)] 
+   dmg [(0.1, 'Arms', 1286970, 'spell', 6137), (0.1, 'Arms', 1310088, 'spell', 6940), (0.1, 'Arms', 1310209, 'spell', 10830), (0.2, 'Subtlety', 0, 'melee', 2443)] hit (1.2, 'Blood', 0) killed 70 deaths [] with []
+bc 24 632.7 Keen-Eyed Striker 11000579 victim Kedr (4217, -5141) 
+   dist [(19, 'Blood', -0.0), (23, 'Elemental', 0.0), (25, 'Arms', 0.0), (25, 'Holy', 0.0), (26, 'Subtlety', 0.3)] 
+   dmg [(0.1, 'Arms', 1310088, 'spell', 14607), (0.7, 'Blood', 1310088, 'spell', 4593), (0.7, 'Blood', 1310209, 'spell', 3444), (0.7, 'Blood', 195292, 'spell', 2698)] hit (1.8, 'Blood', 0) killed 40 deaths [] with ['Keen-Eyed St', 'Keen-Eyed St']
+bc 24 632.7 Keen-Eyed Striker 11000580 victim Kedr (4214, -5146) 
+   dist [(14, 'Blood', -0.0), (20, 'Elemental', 0.0), (22, 'Arms', 0.0), (22, 'Holy', 0.0), (22, 'Subtlety', 0.3)] 
+   dmg [(0.1, 'Arms', 1310088, 'spell', 7020), (0.1, 'Arms', 1286970, 'spell', 6137), (0.7, 'Blood', 1310088, 'spell', 4593), (0.7, 'Blood', 1310209, 'spell', 7309)] hit (2.1, 'Blood', 0) killed 36 deaths [] with ['Keen-Eyed St', 'Keen-Eyed St']
+bc 24 632.7 Keen-Eyed Striker 11000585 victim Kedr (4219, -5145) 
+   dist [(18, 'Blood', -0.0), (25, 'Elemental', 0.0), (26, 'Arms', 0.0), (27, 'Holy', 0.0), (27, 'Subtlety', 0.3)] 
+   dmg [(0.1, 'Arms', 1310088, 'spell', 7020), (0.7, 'Blood', 1310088, 'spell', 9748), (0.7, 'Blood', 1310209, 'spell', 3444), (0.7, 'Arms', 845, 'spell', 43866)] hit (1.8, 'Blood', 0) killed 31 deaths [] with ['Keen-Eyed St', 'Keen-Eyed St']
+bc 24 680.7 Spirit of Hunger 11000593 victim Kedr (4249, -5166) 
+   dist [(15, 'Blood', -0.0), (24, 'Arms', 0.0), (24, 'Subtlety', -0.0), (25, 'Elemental', 0.0), (25, 'Holy', -0.0)] 
+   dmg [(0.1, 'Arms', 1286970, 'spell', 6137), (0.1, 'Arms', 1310088, 'spell', 7020), (0.1, 'Arms', 1310209, 'spell', 10955), (0.2, 'Elemental', 1286970, 'spell', 3363)] hit (1.8, 'Blood', 0) killed 74 deaths [] with []
+ca 20 984.2 Glacial Revenant 12195069 victim Saed (4454, -5487) 
+   dist [(16, 'Outlaw', 0.5), (18, 'ArmsOld', -0.0), (39, 'Brewmaster', -0.0), (40, 'Feral', -0.0), (48, 'Restoration', 0.1)] 
+   dmg [(0.7, 'ArmsOld', 107570, 'spell', 2038), (1.7, 'ArmsOld', 1310088, 'spell', 15890), (1.7, 'ArmsOld', 1306624, 'spell', 40105), (1.7, 'ArmsOld', 845, 'spell', 22948)] hit (9.6, 'Feral', 1239871) killed 54 deaths [] with ['Glacial Reve']
+ca 20 984.2 Glacial Revenant 12195070 victim Saed (4457, -5489) 
+   dist [(17, 'Outlaw', 0.5), (18, 'ArmsOld', -0.0), (42, 'Brewmaster', -0.0), (43, 'Feral', -0.0), (50, 'Restoration', 0.1)] 
+   dmg [(0.2, 'Outlaw', 315585, 'spell', 1183), (1.7, 'ArmsOld', 1310088, 'spell', 7591), (1.7, 'ArmsOld', 845, 'spell', 60872), (2.7, 'ArmsOld', 1306624, 'spell', 40105)] hit (2.9, 'ArmsOld', 0) killed 42 deaths [] with ['Glacial Reve']
+cb 20 57.2 Keen-Eyed Striker 11000545 victim Kuko (4280, -5091) 
+   dist [(16, 'Restoration', 0.0), (21, 'Feral', 0.2), (27, 'Brewmaster', -0.0), (28, 'ArmsOld', 0.0), (32, 'Outlaw', -0.0)] 
+   dmg [(1.8, 'Feral', 391710, 'spell', 55562), (1.8, 'ArmsOld', 1310209, 'spell', 14782), (1.9, 'ArmsOld', 50622, 'spell', 17191), (1.9, 'Outlaw', 1306639, 'spell', 4037)] hit (2.8, 'Brewmaster', 0) killed 40 deaths [] with []
+cb 20 209.2 Spirit of Hunger 11000565 victim Viad (4169, -5132) 
+   dist [(15, 'Brewmaster', -0.0), (21, 'Feral', -0.0), (21, 'Outlaw', -0.0), (24, 'ArmsOld', 0.2), (27, 'Restoration', 0.0)] 
+   dmg [(0.6, 'Brewmaster', 121253, 'spell', 27878), (0.6, 'Brewmaster', 1301619, 'spell', 8905), (1.4, 'ArmsOld', 126664, 'spell', 3050), (1.6, 'ArmsOld', 1306635, 'periodic', 996)] hit (10.1, 'ArmsOld', 1238725) killed 83 deaths [] with ['Thornclaw Ga']
+cb 20 370.1 Spirit of Hunger 11000593 victim Viad (4249, -5166) 
+   dist [(16, 'Brewmaster', -0.0), (26, 'ArmsOld', 0.0), (26, 'Restoration', 0.0), (27, 'Feral', 0.0), (27, 'Outlaw', -0.0)] 
+   dmg [(0.5, 'ArmsOld', 1286970, 'spell', 6499), (0.5, 'ArmsOld', 1310209, 'spell', 11672), (0.7, 'Brewmaster', 121253, 'spell', 25221), (0.9, 'ArmsOld', 845, 'spell', 32098)] hit (2.0, 'Brewmaster', 0) killed 45 deaths [] with []
+cb 20 432.1 Thornclaw Gatherer 11000553 victim Viad (4344, -5166) 
+   dist [(9, 'Brewmaster', -0.0), (20, 'Feral', -0.0), (20, 'Outlaw', -0.0), (20, 'Restoration', -0.0), (21, 'ArmsOld', 0.0)] 
+   dmg [(1.0, 'ArmsOld', 1310088, 'spell', 15890), (1.0, 'ArmsOld', 1310209, 'spell', 11917), (1.0, 'ArmsOld', 1286970, 'spell', 6636), (1.1, 'Feral', 1310209, 'spell', 5759)] hit (0.6, 'Brewmaster', 0) killed 29 deaths [] with ['Thornclaw Ga', 'Earthwhisper']
+cb 20 432.1 Thornclaw Gatherer 11000558 victim Viad (4351, -5163) 
+   dist [(16, 'Brewmaster', -0.0), (27, 'Feral', -0.0), (27, 'Outlaw', -0.0), (27, 'Restoration', -0.0), (28, 'ArmsOld', 0.0)] 
+   dmg [(1.0, 'ArmsOld', 1310088, 'spell', 15890), (1.0, 'ArmsOld', 1310209, 'spell', 5693), (1.1, 'Feral', 1310209, 'spell', 5759), (1.2, 'ArmsOld', 167105, 'spell', 18482)] hit (2.1, 'Brewmaster', 0) killed 33 deaths [] with ['Thornclaw Ga', 'Earthwhisper']
+cb 20 432.1 Earthwhisper Tender 11000566 victim Viad (4350, -5170) 
+   dist [(14, 'Brewmaster', -0.0), (24, 'Feral', -0.0), (25, 'ArmsOld', 0.0), (25, 'Outlaw', -0.0), (25, 'Restoration', -0.0)] 
+   dmg [(1.0, 'ArmsOld', 1310088, 'spell', 7591), (1.0, 'ArmsOld', 1310209, 'spell', 5693), (1.1, 'Feral', 1310209, 'spell', 5759), (1.1, 'Feral', 1286970, 'spell', 6713)] hit (10.5, 'Brewmaster', 0) killed 18 deaths [] with ['Thornclaw Ga', 'Thornclaw Ga']

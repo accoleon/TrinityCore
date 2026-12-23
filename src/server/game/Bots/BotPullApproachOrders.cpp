@@ -115,8 +115,10 @@ namespace
     constexpr float WALK_HEIGHT_YD = 10.0f;
     /// The search past the walk's reach round its centre.
     constexpr float WALK_SEARCH_SLACK_YD = 40.0f;
-    /// A waypoint is reached within this.
-    constexpr float WALK_ARRIVE_YD = 3.0f;
+    /// A waypoint is reached within this: turning off earlier cuts the corner it leads round, into the radius of the creature there.
+    constexpr float WALK_ARRIVE_YD = 1.0f;
+    /// The same where the walk to it has ended short of it.
+    constexpr float WALK_ENDED_YD = 3.0f;
     /// The end of a way the puller draws from is reached within this.
     constexpr float FAR_END_YD = 0.75f;
     /// A leg's navmesh walk longer than this many times its straight line (plus a margin) is no way round.
@@ -4483,7 +4485,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
 
     // The waypoints first: no attack on the way (the rotation's opener would draw the creature across the walk).
     while (order->Walk.Next < order->Walk.Waypoints.size()
-        && tank->GetExactDist2d(order->Walk.Waypoints[order->Walk.Next].X, order->Walk.Waypoints[order->Walk.Next].Y) <= WALK_ARRIVE_YD)
+        && tank->GetExactDist2d(order->Walk.Waypoints[order->Walk.Next].X, order->Walk.Waypoints[order->Walk.Next].Y)
+            <= (order->Walk.MovedIdx == order->Walk.Next && !tank->isMoving() ? WALK_ENDED_YD : WALK_ARRIVE_YD))
         ++order->Walk.Next;
     if (order->Walk.Next < order->Walk.Waypoints.size())
     {

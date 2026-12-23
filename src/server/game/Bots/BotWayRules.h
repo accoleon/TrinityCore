@@ -247,6 +247,13 @@ namespace BotWayRules
         return !stepped || sinceBackMs >= BACK_MS || !PatrolReaches(bodies, at, STAND_FREE_SEC);
     }
 
+    /// Whether a member that stepped back from a patrol \a sinceBackMs ago (\a stepped: it did) stays where it is, though its walk to \a goal
+    /// ends before the patrol comes or meets it far off: the patrol comes to the goal, and the member would stand in its way there.
+    inline bool WaitsForPatrol(bool stepped, uint32 sinceBackMs, std::vector<Body> const& bodies, Step const& here, Step const& goal)
+    {
+        return stepped && sinceBackMs < BACK_MS && PatrolReaches(bodies, goal, STAND_FREE_SEC) && !PatrolReaches(bodies, here, STAND_FREE_SEC);
+    }
+
     /// The points the member may walk to first, the better side's first: round the creatures the walk meets (\a met: the first
     /// and every later one, each where it is met) to the walk's first point past them, clear of the \a beside ones. Empty when
     /// the walk's end lies within one's radius or no side is clear.

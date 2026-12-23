@@ -159,6 +159,7 @@ BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr:
             BotGateRules::Trip trip;
             trip.Yd = std::hypot(sx - x, sy - y) + std::hypot(spendsAt->first - sx, spendsAt->second - sy);
             trip.FightSec = FightSec(*controller, puller, run, threats, creatures, on, known);
+            trip.Cost = BotDungeonRoute::ApproachCost(x, y, sx, sy, threats);
             text << (trips.empty() ? "" : " ") << (open[from[trips.size()]]->Key & 0xFFFFFFFFFFFFFFull) << ':' << uint32(trip.Yd) << ':'
                 << uint32(std::lround(trip.FightSec));
             trips.push_back(trip);

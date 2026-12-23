@@ -1095,6 +1095,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
         }
+        // ... nor on one whose neighbour nobody has pulled a worn proc would strike.
+        if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+            && !sBotDungeonMgr->ProcOpenAllowed(bot, castTarget))
+        {
+            noteBlocked("only_tank_opens", castId, rule.Line);
+            continue;
+        }
         // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area):
         // any spell with an enemy area (its own or a periodic trigger's - a self aura reads as positive), the
         // tank's too (`AreaOpenAllowed` lets the tank's pack and whatever fights the party through).

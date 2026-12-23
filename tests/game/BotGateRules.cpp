@@ -410,3 +410,15 @@ TEST_CASE("A soaker's claim refuses every chase and move of the run, a kick exce
     CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Arena, MoveOwner::Run));
     CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Hazard, MoveOwner::Assist));
 }
+
+TEST_CASE("BotGateRules: of two trips that take about as long the one that wakes less wins", "[bots][gate]")
+{
+    // The spawn beside a creature off the route and the one a few yards farther that wakes less.
+    Trip const beside{ 113.0f, 46.0, 118 }, farther{ 144.0f, 48.0, 43 };
+    REQUIRE(Quickest({ beside, farther }, 7.0) == 1);
+    REQUIRE(Quickest({ farther, beside }, 7.0) == 0);
+    // Clearly longer, it does not.
+    REQUIRE(Quickest({ beside, Trip{ 144.0f, 48.0 + TRIP_EVEN_SEC, 0 } }, 7.0) == 0);
+    // The same cost: the quicker.
+    REQUIRE(Quickest({ Trip{ 144.0f, 48.0, 43 }, Trip{ 113.0f, 46.0, 43 } }, 7.0) == 1);
+}

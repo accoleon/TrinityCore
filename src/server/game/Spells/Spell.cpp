@@ -2795,8 +2795,6 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
 
     if (spell->m_originalCaster && MissCondition != SPELL_MISS_EVADE && !spell->m_originalCaster->IsFriendlyTo(unit) && (!spell->m_spellInfo->IsPositive() || spell->m_spellInfo->HasEffect(SPELL_EFFECT_DISPEL)) && (spell->m_spellInfo->HasInitialAggro() || unit->IsEngaged()))
     {
-        // A bot member's (or its pet's) spell about to open on a creature outside the pull (`Group.pull.area_hit`).
-        sBotDungeonMgr->NoteOpenHit(spell->m_originalCaster, unit, spell->m_spellInfo, uint32(MissCondition));
         unit->SetInCombatWith(spell->m_originalCaster);
     }
 
@@ -8892,7 +8890,12 @@ void Spell::PreprocessSpellLaunch(TargetInfo& targetInfo)
 
     // This will only cause combat - the target will engage once the projectile hits (in Spell::TargetInfo::PreprocessTarget)
     if (m_originalCaster && targetInfo.MissCondition != SPELL_MISS_EVADE && !m_originalCaster->IsFriendlyTo(targetUnit) && (!m_spellInfo->IsPositive() || m_spellInfo->HasEffect(SPELL_EFFECT_DISPEL)) && (m_spellInfo->HasInitialAggro() || targetUnit->IsEngaged()))
+    {
+        // A bot member's (or its pet's) spell about to open on a creature outside the pull (`Group.pull.area_hit`): asked before the
+        // launch puts the creature in combat.
+        sBotDungeonMgr->NoteOpenHit(m_originalCaster, targetUnit, m_spellInfo, uint32(targetInfo.MissCondition));
         m_originalCaster->SetInCombatWith(targetUnit, true);
+    }
 
     Unit* unit = nullptr;
     // In case spell hit target, do all effect on that target

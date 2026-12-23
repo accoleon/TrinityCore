@@ -383,6 +383,8 @@ namespace
 {
     /// By the spell that is cast: written once at boot, read by every map thread.
     BotStrikeAreas::Rows g_strikeAreas;
+    /// The rows of worn procs: the aura and its strike.
+    std::vector<std::pair<uint32, uint32>> g_procStrikes;
 
     /// The strike \a spell's script casts round \a caster, null when it has none.
     SpellInfo const* ScriptStrikeOf(SpellInfo const* spell, WorldObject const* caster)
@@ -396,6 +398,7 @@ namespace
 void BotDungeonMgr::LoadStrikeAreas()
 {
     g_strikeAreas.clear();
+    g_procStrikes.clear();
     if (QueryResult result = CharacterDatabase.Query("SELECT spell_id, strike_spell_id, needs_aura FROM bot_spell_strike_area"))
         do
         {
@@ -407,9 +410,12 @@ void BotDungeonMgr::LoadStrikeAreas()
                 TC_LOG_ERROR("bots", "bot_spell_strike_area: spell {} or strike {} does not exist, row skipped", spell, area.Strike);
                 continue;
             }
-            g_strikeAreas.emplace(spell, area);
+            if (BotStrikeAreas::IsProc(spell, area))
+                g_procStrikes.emplace_back(spell, area.Strike);
+            else
+                g_strikeAreas.emplace(spell, area);
         } while (result->NextRow());
-    TC_LOG_INFO("server.loading", ">> Loaded {} bot spell strike areas", g_strikeAreas.size());
+    TC_LOG_INFO("server.loading", ">> Loaded {} bot spell strike areas, {} of worn procs", g_strikeAreas.size() + g_procStrikes.size(), g_procStrikes.size());
 }
 
 float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered)
@@ -762,6 +768,42 @@ namespace
             tank->GetExactDist2d(creature) - creature->GetCombatReach(),
             100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1)));
     }
+}
+
+bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target)
+{
+    /// The rotation asks for every rule of an update, and a patrol walks less than a yard meanwhile.
+    constexpr uint32 PROC_TEST_MS = 250;
+    if (!bot || !target || !bot->GetMap() || !bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
+        return true;
+    float radius = 0.0f;
+    uint32 strike = 0;
+    for (auto const& [aura, spell] : g_procStrikes)
+        if (bot->HasAura(aura))
+        {
+            bool casterCentered = false;
+            float const r = EnemyAreaRadius(sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID()), bot, casterCentered);
+            if (r > radius && !casterCentered)
+            {
+                radius = r;
+                strike = spell;
+            }
+        }
+    if (radius <= 0.0f)
+        return true;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry.Member() || !entry || entry->MapId != bot->GetMapId())
+        return true;
+    uint32 const now = getMSTime();
+    Run::GateState::ProcHold& hold = entry->Gates.ProcHolds[bot->GetGUID()];
+    if (hold.TestMs && hold.Target == target->GetGUID() && getMSTimeDiff(hold.TestMs, now) < PROC_TEST_MS)
+        return hold.Allowed;
+    hold.Target = target->GetGUID();
+    hold.TestMs = now ? now : 1;
+    bool const reached = !AreaOpenAllowed(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius, "proc_area", strike,
+        true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+    hold.Allowed = BotAreaReach::ProcAttacks(hold.Hold, reached, now);
+    return hold.Allowed;
 }
 
 bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)

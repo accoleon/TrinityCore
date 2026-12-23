@@ -1,0 +1,54 @@
+== BotAreaReach
+ok   Area reach: an area that strikes at once is not widened as one that lasts
+ok   Area reach: a cone spares what stands behind the caster, whichever way it turns with its target in front
+ok   Area reach: a member holds its attacks while its proc's strike reaches an unpulled creature, for a bounded time
+== BotStrikeAreas
+ok   Strike areas: the row whose aura the caster has comes before the one without, in either order
+ok   Strike areas: a row whose aura is the spell itself is a worn proc's
+== BotWayRules
+collect2: error: ld returned 1 exit status
+== gate
+ok   BotGateRules: a gate is given up, reached or short
+ok   BotGateRules: a gap between two evaluations moves the clocks and drops an old choice
+ok   BotGateRules: the stall clock restarts on a gain and gives the spawn up at its bound
+ok   BotGateRules: the nearest member uses the spawn, the puller a held one last
+ok   BotGateRules: a spawn is given up on a lasting refusal or its last try
+ok   BotGateRules: an executed use lands on its effect and is missed without one
+ok   BotGateRules: no more spawns are given out than the gate needs
+ok   BotGateRules: the puller's own use that has not begun does not take its spawn
+ok   BotGateRules: who may hold a use of its own
+ok   BotGateRules: two members never get the same spawn, the healer comes last
+ok   BotGateRules: an errand needs a clear way and a short detour
+ok   BotGateRules: the spawns on the way to the rally point come first
+ok   BotGateRules: an errand's bound follows its walk
+ok   BotGateRules: the gate leads the walk once no pull of the route is left before its boss
+ok   BotGateRules: a guarded spawn has the longer way, but not from a gather that is drawn
+ok   BotGateRules: between two pulls a spawn passed by is fetched over a longer way
+ok   BotGateRules: the puller leaves its spawn to a member that is there sooner
+ok   BotGateRules: a member on its way to a use turns back when its party fights the route's pull
+ok   BotGateRules: the carried pack is gathered once the uses left need it drawn
+ok   BotGateRules: the puller gathers before it spends and leaves the carried pack's spawn to its gather
+ok   BotGateRules: the quickest trip wins over the free spawn far away
+ok   BotGateRules: creatures near one another are one fight
+ok   BotGateRules: the spending uses wait for a fight the gathering ones need
+ok   BotGateRules: a member nothing attacks is free while the puller holds the carried pack
+ok   BotGateRules: a spawn given up is open again later, each time later
+ok   BotGateRules: a gate fails only when no unused spawn is left
+ok   BotGateRules: threats with a shorter reach
+ok   BotGateRules: a use that calls a creature waits for a fight it fits
+ok   BotGateRules: a guard is held before the use, else fought when the party lives through it
+ok   BotGateRules: of two trips that take about as long the one that wakes less wins
+ok   Way: a walk meets the creature it comes near and no other
+ok   Way: a creature far along the walk does not count yet
+ok   Way: a member within the radius already may leave and not come nearer
+ok   Way: a patrol counts where it is when the member comes there
+ok   Way: the points round lead past the creature on a clear side
+ok   Way: creatures that stand together are gone round as one
+ok   Way: a place to stand is free of a patrol that walks on into it
+ok   Way: a member with every way on closed goes back to the tank's walk, the newest point first
+ok   Way: a way round never leads back to where the member set out from
+ok   Way: a member that stepped back before a patrol waits until it has passed
+ok   Way: the search over the floor leads out of a pocket the puller's search does not
+ok   Way: a member stands longer before a patrol and in a closed pocket than before a creature it can only pass
+ok   Way: the search over the floor tests its long legs in parts
+ok   Way: a member that stepped back from a patrol waits while the patrol still comes to its goal

@@ -242,3 +242,18 @@ TEST_CASE("Way: the search over the floor tests its long legs in parts", "[botwa
         last = { point.X, point.Y };
     }
 }
+
+TEST_CASE("Way: a member that stepped back from a patrol waits while the patrol still comes to its goal", "[botway]")
+{
+    // The patrol walks along the x axis at 2.5 yd a second; the member stands beside its way, its goal lies on it.
+    Body const patrol{ 1, 19.5f, { { -30.0f, 0.0f, 0.0f, 0.0f }, { 30.0f, 0.0f, 24.0f, 0.0f } } };
+    Step const goal{ 0.0f, 5.0f, 0.0f }, here{ 0.0f, 21.0f, 0.0f };
+    // The walk to the goal ends before the patrol is there: no meeting on it.
+    REQUIRE(FirstMeeting({ here, { 0.0f, 19.0f, 0.0f } }, 7.0f, { patrol }, Always).Body < 0);
+    CHECK(WaitsForPatrol(true, 500, { patrol }, here, goal));
+    CHECK_FALSE(WaitsForPatrol(false, 500, { patrol }, here, goal));
+    CHECK_FALSE(WaitsForPatrol(true, BACK_MS, { patrol }, here, goal));
+    // Where it stands is no better: it is led on.
+    CHECK_FALSE(WaitsForPatrol(true, 500, { patrol }, { 0.0f, 15.0f, 0.0f }, goal));
+    CHECK_FALSE(WaitsForPatrol(true, 500, { patrol }, here, { 0.0f, 40.0f, 0.0f }));
+}

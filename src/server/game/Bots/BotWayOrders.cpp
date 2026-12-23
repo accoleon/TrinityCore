@@ -353,6 +353,24 @@ bool BotWayOrders::Owns(Player* bot)
     // Up the tank's walk the whole way must be clear: a way that ends before the same creatures leads it there again.
     float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
     Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
+    auto const attacked = [&]
+    {
+        return std::any_of(bot->getAttackers().begin(), bot->getAttackers().end(), [&](Unit const* unit)
+            { return unit && unit->ToCreature() && unit->IsAlive() && unit->GetVictim() == bot; });
+    };
+    if (own && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked()
+        && BotWayRules::WaitsForPatrol(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies,
+            { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { member.GoalX, member.GoalY, member.GoalZ }))
+    {
+        if (!member.HoldMs)
+            member.HoldMs = now ? now : 1;
+        member.Holds = true;
+        member.WayX = bot->GetPositionX();
+        member.WayY = bot->GetPositionY();
+        Stand(bot);
+        Row(bot, run, member, "patrol_ahead", first.Body < 0 ? nullptr : &bodies[first.Body], first.Body < 0 ? nullptr : &first);
+        return true;
+    }
     if (first.Body < 0)
         return Release(bot, run, member, "clear");
     std::vector<Body> rest = bodies;
@@ -461,8 +479,7 @@ bool BotWayOrders::Owns(Player* bot)
             return Release(bot, run, member, "walked_end", &blocker);
     }
     // A drawn creature is on it: standing here it has no answer, the walk goes on (`BotPullChainOrders::ToPuller`).
-    if (std::any_of(bot->getAttackers().begin(), bot->getAttackers().end(), [&](Unit const* unit)
-        { return unit && unit->ToCreature() && unit->IsAlive() && unit->GetVictim() == bot; }))
+    if (attacked())
     {
         if (own)
             return Release(bot, run, member, "attacked", &blocker);

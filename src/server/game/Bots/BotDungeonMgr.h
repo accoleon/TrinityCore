@@ -239,6 +239,10 @@ public:
     /// area round either reaches it.
     bool AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log = true,
         Unit* caster = nullptr, Unit* explicitTarget = nullptr, float margin = BotAreaReach::LASTING_MARGIN_YD, float walkYd = 0.0f);
+    /// Whether \a bot may attack \a target with a worn proc that strikes round whatever it strikes (`bot_spell_strike_area` rows whose
+    /// spell is the aura itself): false while the strike would reach a creature nobody has pulled, `BotAreaReach::PROC_HOLD_MS` at most
+    /// (a patrol walks on; one that stands is let go, else the member never attacks). The tank is not held: it holds the pack.
+    bool ProcOpenAllowed(Player* bot, Unit* target);
     /// Whether \a spell's enemy areas all strike in the tick it is cast (instant, no projectile, area trigger, periodic trigger or script
     /// that takes their targets): `BotAreaReach::MarginYd`.
     static bool AreaStrikesAtOnce(SpellInfo const* spell);
@@ -258,7 +262,7 @@ public:
     /// channel of it; the pet's saved autocast state is never changed. True everywhere else.
     bool PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const* target);
     /// \a caster (a bot member or a member's pet, guardian or totem) is about to put \a victim in combat with
-    /// \a spell (`Spell::TargetInfo::PreprocessTarget`, before `SetInCombatWith`): when \a victim is a non-critter
+    /// \a spell (`Spell::PreprocessSpellLaunch`, before `SetInCombatWith`): when \a victim is a non-critter
     /// creature neither in the pull's committed pack nor fighting the party, one throttled `Group.pull.area_hit` row
     /// (spell, area, caster, pet, target entry and spawn id) - once per creature per run.
     void NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition);
@@ -766,6 +770,9 @@ private:
             /// refusals counted since it (the rows are throttled per member, the count is not lost).
             std::map<ObjectGuid, std::pair<uint32, uint32>> MoveRefusedBy;   // bot-state: owner Run
             std::map<ObjectGuid, std::pair<uint32, uint32>> OpenRefusedBy;   // bot-state: owner Run
+            /// Per member, the last answer of `ProcOpenAllowed` and the hold it belongs to.
+            struct ProcHold { ObjectGuid Target; uint32 TestMs = 0; bool Allowed = true; BotAreaReach::Hold Hold; };
+            std::map<ObjectGuid, ProcHold> ProcHolds;   // bot-state: owner Run
             /// Creatures a member's or a member's pet's spell opened on outside the pack (one
             /// `Group.pull.area_hit` row each, for the run).
             std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run

@@ -46,3 +46,10 @@ TEST_CASE("Strike areas: the row whose aura the caster has comes before the one 
     auras.clear();
     CHECK(StrikeOf(only, SPELL, has) == 0);
 }
+
+TEST_CASE("Strike areas: a row whose aura is the spell itself is a worn proc's", "[botstrikearea]")
+{
+    CHECK(BotStrikeAreas::IsProc(30, { 21, 30 }));
+    CHECK_FALSE(BotStrikeAreas::IsProc(10, { 21, 30 }));
+    CHECK_FALSE(BotStrikeAreas::IsProc(10, { 20, 0 }));
+}

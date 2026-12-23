@@ -36,7 +36,7 @@ class Player;
 
 /// The offering lane of the instance controller: which spawn of a dungeon gate (`bot_dungeon_gate`: the uses that raise the
 /// gate's world state) the party walks to next. What a spawn does for the gate, and whether a carried pack stands at it, comes
-/// first (`BotGateRules::PickRank`). Among gathering spawns the trip of the fewest seconds wins (`BotGateRules::Quickest`): the walk
+/// first (`BotGateRules::PickRank`). Among gathering spawns the trip of the fewest seconds wins, the cheapest approach among those that take about as long (`BotGateRules::Quickest`): the walk
 /// over the spawn to the place the gathered is spent at, and the projected fights (`BotGatherCapacity::FitsBeside`) of the creatures
 /// whose aggro reach the two straight walks or the spawn enter. Among the others the cheapest approach wins, the nearest among
 /// equals: an approach costs what the creatures it wakes take from the party until they are dead

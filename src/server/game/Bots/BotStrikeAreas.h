@@ -32,6 +32,7 @@ namespace BotStrikeAreas
     using Rows = std::unordered_multimap<uint32, StrikeArea>;
 
     /// The strike of \a spell for a caster whose auras \a hasAura answers: the row whose aura it has before the row without one; 0 with none.
+    /// A row of an aura that is its own condition is a proc's, not a cast's (`ProcStrikes`).
     template<typename HasAura>
     uint32 StrikeOf(Rows const& rows, uint32 spell, HasAura&& hasAura)
     {
@@ -44,6 +45,12 @@ namespace BotStrikeAreas
                 return it->second.Strike;
         }
         return plain;
+    }
+
+    /// Whether \a area of \a spell is the strike of a worn proc round whatever the wearer strikes: the aura is its own condition.
+    inline bool IsProc(uint32 spell, StrikeArea const& area)
+    {
+        return area.NeedsAura == spell;
     }
 }
 
