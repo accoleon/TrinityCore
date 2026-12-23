@@ -373,11 +373,22 @@ namespace BotPatrolRules
         return out;
     }
 
+    /// \a way walked to its end and back to its start.
+    inline std::vector<Point> OutAndBack(std::vector<Point> way)
+    {
+        for (std::size_t i = way.size(); i-- > 1;)
+            way.push_back(way[i - 1]);
+        return way;
+    }
+
     /// What a member on its run back does about the patrols: it walks on, stands until one has gone by, or goes back along its way.
     enum class RunBack : uint8 { Goes, Holds, Back };
-    /// \a meets: one comes to it on the way ahead; \a comes: one comes to the place it stands at; \a waitedMs of \a maxMs are spent.
-    constexpr RunBack RunBackOf(bool meets, bool comes, uint32 waitedMs, uint32 maxMs)
+    /// \a meetsNear: one comes to it on the next yards of the way; \a meetsFar: one does farther along it too; \a comes: one comes to the
+    /// place it stands at; \a waitedMs of \a maxMs are spent. A walking member stops for a near one only, and a member that stands
+    /// (\a held) walks on once the far look is clear: a patrol at the edge of one look does not stop and start it in turn.
+    constexpr RunBack RunBackOf(bool meetsNear, bool meetsFar, bool held, bool comes, uint32 waitedMs, uint32 maxMs)
     {
+        bool const meets = meetsNear || (held && meetsFar);
         return !meets || waitedMs >= maxMs ? RunBack::Goes : comes ? RunBack::Back : RunBack::Holds;
     }
 

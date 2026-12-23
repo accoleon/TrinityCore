@@ -62,6 +62,17 @@ TEST_CASE("BotCrossRules: a use link's mouth is the tank's while it stands there
     REQUIRE_FALSE(TankHoldsMouth(9.1f, 6.0f));
 }
 
+TEST_CASE("BotCrossRules: a member does not go over a use link ahead of its tank", "[bots][cross]")
+{
+    REQUIRE(WaitsForTank(false, false, false, true, false));
+    REQUIRE(WaitsForTank(false, false, false, false, true));
+    // A member parted from its tank, one beside it on the link, a run back and the tank itself go.
+    REQUIRE_FALSE(WaitsForTank(false, false, false, false, false));
+    REQUIRE_FALSE(WaitsForTank(false, true, false, true, true));
+    REQUIRE_FALSE(WaitsForTank(false, false, true, true, true));
+    REQUIRE_FALSE(WaitsForTank(true, false, false, true, true));
+}
+
 TEST_CASE("BotCrossRules: the link is taken when the walk does not reach the target", "[bots][cross]")
 {
     Walk const reaches = NormalTo({});

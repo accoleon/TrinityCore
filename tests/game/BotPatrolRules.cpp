@@ -365,16 +365,29 @@ TEST_CASE("BotPatrolRules: a fight is watched from the first to the last second 
 
 TEST_CASE("BotPatrolRules: a member on its run back stands before a patrol, or goes back", "[bots][patrol]")
 {
-    CHECK(RunBackOf(false, false, 0, 60000) == RunBack::Goes);
-    CHECK(RunBackOf(false, true, 0, 60000) == RunBack::Goes);
-    CHECK(RunBackOf(true, false, 0, 60000) == RunBack::Holds);
-    CHECK(RunBackOf(true, true, 0, 60000) == RunBack::Back);
-    CHECK(RunBackOf(true, false, 60000, 60000) == RunBack::Goes);
+    CHECK(RunBackOf(false, false, false, false, 0, 60000) == RunBack::Goes);
+    CHECK(RunBackOf(false, false, false, true, 0, 60000) == RunBack::Goes);
+    CHECK(RunBackOf(true, true, false, false, 0, 60000) == RunBack::Holds);
+    CHECK(RunBackOf(true, true, false, true, 0, 60000) == RunBack::Back);
+    CHECK(RunBackOf(true, true, true, false, 60000, 60000) == RunBack::Goes);
+    // A patrol between the two looks changes nothing: the walking member walks on, the standing one stands.
+    CHECK(RunBackOf(false, true, false, false, 0, 60000) == RunBack::Goes);
+    CHECK(RunBackOf(false, true, true, false, 5000, 60000) == RunBack::Holds);
+    CHECK(RunBackOf(false, false, true, false, 5000, 60000) == RunBack::Goes);
     std::vector<Point> const way{ { 0.0f, 0.0f }, { 10.0f, 0.0f }, { 10.0f, 10.0f } };
     CHECK(LengthOf(FirstOf(way, 15.0f)) == 15.0f);
     CHECK(FirstOf(way, 15.0f).back().Y == 5.0f);
     CHECK(FirstOf(way, 60.0f).size() == 3);
     CHECK(FirstOf({}, 60.0f).empty());
+}
+
+TEST_CASE("BotPatrolRules: a pull fetched to a fight is walked out and back", "[bots][patrol]")
+{
+    std::vector<Point> const both = OutAndBack({ { 0.0f, 0.0f }, { 10.0f, 0.0f }, { 10.0f, 10.0f } });
+    REQUIRE(both.size() == 5);
+    CHECK(LengthOf(both) == 40.0f);
+    CHECK(both.back().X == 0.0f);
+    CHECK(OutAndBack({}).empty());
 }
 
 TEST_CASE("BotPatrolRules: a spot off a patrol's walk is not kept for a later fight", "[bots][patrol]")

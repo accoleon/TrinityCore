@@ -46,6 +46,8 @@ namespace
     /// How often a hop's point move is emitted again, and a refused use tried again.
     constexpr uint32 REEMIT_MS = 250;
     constexpr uint32 USE_RETRY_MS = 1000;
+    /// A member that leaves a use link to its tank says so at most this often.
+    constexpr uint32 TANK_WAIT_ROW_MS = 5000;
     /// The farthest a member's own point in a mouth lies from the mouth's coordinate.
     constexpr float APPROACH_SPREAD_YD = 2.5f;
     /// The wider corridor search of a walk cut at the polygon cap (`PathGenerator::SearchLongPath`).
@@ -226,6 +228,19 @@ uint32 BotCrossOrders::TankUses(BotInstanceController& controller, Run const& ru
         return 0;
     Order const* const hop = OrderOf(controller.OrderBoard(), it->second.Hop);
     return hop && hop->Cross.UseType && hop->Cross.Used ? hop->Cross.LinkId : 0;
+}
+
+bool BotCrossOrders::TankComesTo(BotInstanceController& controller, Run const& run, Point const& at)
+{
+    std::map<ObjectGuid, Member>& members = controller.CrossState().Members;
+    auto const it = members.find(run.Tank);
+    if (it == members.end())
+        return false;
+    for (OpenOrder* const open : { &it->second.Hop, &it->second.Approach })
+        if (Order const* const order = OrderOf(controller.OrderBoard(), *open); order && order->Cross.UseType
+            && Gap(at, { order->Cross.FarX, order->Cross.FarY, order->Cross.FarZ }) <= BotCrossRules::FAR_MOUTH_YD)
+            return true;
+    return false;
 }
 
 bool BotCrossOrders::TankUsesLink(Player const* member)
@@ -939,6 +954,21 @@ bool BotCrossOrders::TryCross(Player* bot, float tx, float ty, float tz, char co
     std::string chainTrail;
     if (!withTank && !NeedsCrossing(controller, member, bot, *links, way, { tx, ty, tz }, Asks(asker, "chase"), now, chainTrail))
         return false;
+
+    if (useLink && !isTank && !withTank && !runBack)
+        if (Player const* const tank = ObjectAccessor::FindConnectedPlayer(runRef->Tank); tank && tank->IsInWorld() && tank->IsAlive()
+            && tank->GetMap() == bot->GetMap() && BotCrossRules::WaitsForTank(isTank, withTank, runBack,
+                !NeedsLink(bot, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ()), TankComesTo(controller, *runRef, At(bot))))
+        {
+            uint32& waitMs = member.TankWaitMs;
+            if (!waitMs || getMSTimeDiff(waitMs, now) >= TANK_WAIT_ROW_MS)
+            {
+                waitMs = Stamp(now);
+                BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", link.Id).Str("result", "waits_for_tank").Str("reason", asker ? asker : "")
+                    .Real("tank_yd", bot->GetExactDist(tank)).Emit();
+            }
+            return false;
+        }
 
     // The run's tank does not use a link ahead of its party: in the near mouth it stands until every living bot member passes the
     // walk's question, with the gather hold's bound and rows (hold = use_link). The probe is not spent while it holds, so the hop

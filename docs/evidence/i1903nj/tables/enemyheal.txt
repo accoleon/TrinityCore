@@ -1,0 +1,16 @@
+pm aa +20 {1297696: 37.4, 1264753: 22.3, 1238725: 3.7} on Spirits {1238725: 3.7} healed at [643] kicks {('landed', ''): 11, ('cancelled', 'other_order'): 1, ('cancelled', 'cast_ended'): 1}
+pm ab +20 {1264753: 22.3, 1238725: 11.5} on Spirits {1238725: 11.5} healed at [] kicks {('landed', ''): 11, ('cancelled', 'other_order'): 2, ('refused', 'range'): 1}
+pm ac +20 {1264753: 22.3, 1238725: 4.5, 1297696: 1.8} on Spirits {1238725: 4.5, 1297696: 0.0} healed at [225, 255] kicks {('landed', ''): 11, ('cancelled', 'other_order'): 4, ('cancelled', 'cast_ended'): 1, ('cancelled', 'caster_dead'): 1}
+pm ba +24 {1238725: 3.5} on Spirits {1238725: 3.5} healed at [] kicks {('landed', ''): 6, ('cancelled', 'cast_ended'): 1}
+pm bb +24 {1264753: 32.6, 1238725: 5.2} on Spirits {1238725: 5.2} healed at [] kicks {('landed', ''): 12, ('cancelled', 'cast_ended'): 2, ('cancelled', 'caster_dead'): 2}
+pm bc +24 {1238725: 7.3} on Spirits {1238725: 7.3} healed at [] kicks {('landed', ''): 11, ('cancelled', 'cast_ended'): 1}
+pm ca +20 {1264753: 22.3, 1238725: 4.4, 1297696: 0.7} on Spirits {1238725: 4.4, 1297696: 0.0} healed at [126] kicks {('landed', ''): 15, ('cancelled', 'other_order'): 4, ('cancelled', 'cast_ended'): 1}
+pm cb +20 {1297696: 52.3, 1264753: 22.3, 1238725: 7.9} on Spirits {1238725: 7.9, 1297696: 0.0} healed at [116, 760] kicks {('landed', ''): 15, ('cancelled', 'other_order'): 5, ('cancelled', 'cast_ended'): 2, ('refused', 'range'): 1}
+p aa +20 {1264753: 22.3, 1238725: 6.0} on Spirits {1238725: 6.0} healed at [] kicks {('landed', ''): 12, ('cancelled', 'not_cast'): 1, ('cancelled', 'other_order'): 2, ('cancelled', 'cast_ended'): 1}
+p ab +20 {1297696: 64.0, 1264753: 22.3, 1238725: 3.9} on Spirits {1238725: 3.9, 1297696: 13.9} healed at [146, 159, 187] kicks {('landed', ''): 13, ('cancelled', 'other_order'): 2, ('cancelled', 'cast_ended'): 1, ('refused', 'range'): 1}
+p ac +20 {1297696: 50.2, 1264753: 22.3, 1238725: 6.8} on Spirits {1238725: 6.8, 1297696: 0.2} healed at [227, 253, 799] kicks {('landed', ''): 11, ('cancelled', 'other_order'): 2}
+p ba +24 {1297696: 30.1, 1238725: 8.7} on Spirits {1238725: 8.7, 1297696: 8.2} healed at [304] kicks {('landed', ''): 15, ('cancelled', 'cast_ended'): 3, ('refused', 'range'): 1}
+p bb +24 {1238725: 19.7} on Spirits {1238725: 19.7} healed at [] kicks {('landed', ''): 8, ('cancelled', 'caster_dead'): 1}
+p bc +24 {1238725: 8.4} on Spirits {1238725: 8.4} healed at [] kicks {('landed', ''): 16, ('cancelled', 'other_order'): 2, ('cancelled', 'caster_dead'): 2}
+p ca +20 {1297696: 123.0, 1264753: 22.3, 1238725: 5.1} on Spirits {1238725: 5.1, 1297696: 6.3} healed at [172, 240, 270, 277, 789] kicks {('landed', ''): 13, ('cancelled', 'other_order'): 2, ('cancelled', 'cast_ended'): 1, ('refused', 'deadline'): 1, ('cancelled', 'caster_dead'): 2, ('cancelled', 'not_cast'): 1}
+p cb +20 {1297696: 143.8, 1264753: 22.3, 1238725: 3.4} on Spirits {1238725: 3.4, 1297696: 15.5} healed at [215, 230, 243, 262] kicks {('landed', ''): 17, ('cancelled', 'other_order'): 5, ('refused', 'range'): 1, ('refused', 'deadline'): 1, ('cancelled', 'cast_ended'): 2}

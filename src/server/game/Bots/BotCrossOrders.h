@@ -101,6 +101,7 @@ public:
         uint32 RunBackApproachMs = 0;           // target does not spend them
         BotCrossRules::Point StoodAt;           // the stall probe's sample: where it stood, and when it last moved a yard
         uint32 MovedMs = 0;
+        uint32 TankWaitMs = 0;                  // its last row on a link it leaves to its tank
     };
 
     /// One run's part: the use link its tank last crossed, and when. A member still on that link's near side is parted from the
@@ -201,6 +202,8 @@ private:
 
     /// The use link the tank of \a run has used and is not across yet; 0: none.
     static uint32 TankUses(BotInstanceController& controller, Run const& run);
+    /// Whether the tank of \a run crosses, or walks to, a use link whose far mouth is by \a at.
+    static bool TankComesTo(BotInstanceController& controller, Run const& run, BotCrossRules::Point const& at);
 
     /// The mouth a bot stands in, or one it may walk to: the link, its near mouth and its far one.
     struct Way

@@ -84,8 +84,10 @@ namespace
     constexpr uint32 OVERLAP_WAIT_MS = 12000;
     /// `PlaceOf`: the pace at which a tank that stops at its packs is at the stand at the latest.
     constexpr float GATHER_LATE_YD_PER_SEC = 6.0f;
-    /// `RunBackAnswer`: the way looked at ahead of the member, how long the place it stands at stays free, and its longest wait.
+    /// `RunBackAnswer`: the way looked at ahead of a member that stands and of one that walks, how long the place it stands at stays free,
+    /// and its longest wait.
     constexpr float RUN_BACK_LOOK_YD = 60.0f;
+    constexpr float RUN_BACK_STOP_YD = 35.0f;
     constexpr float RUN_BACK_FREE_SEC = 8.0f;
     constexpr uint32 RUN_BACK_WAIT_MS = 60000;
 
@@ -463,9 +465,11 @@ BotPatrolRules::RunBack BotPatrolOrders::RunBackAnswer(BotInstanceController& co
         pass = Pass();
     pass.AskedMs = now ? now : 1;
     std::vector<BotPatrolRules::Point> const ahead = BotPatrolRules::FirstOf(way, RUN_BACK_LOOK_YD);
+    std::vector<BotPatrolRules::Point> const next = BotPatrolRules::FirstOf(way, RUN_BACK_STOP_YD);
     float const speed = std::max(1.0f, member->GetSpeed(MOVE_RUN));
     float const seconds = std::max(RUN_BACK_FREE_SEC, BotPatrolRules::LengthOf(ahead) / speed) + 1.0f;
     Creature const* by = nullptr;
+    bool near = false;
     bool comes = false;
     auto const always = [](BotPatrolRules::TrackPoint const&) { return true; };
     for (auto const& [patrol, path] : PatrolsNear(member, run, false))
@@ -476,13 +480,17 @@ BotPatrolRules::RunBack BotPatrolOrders::RunBackAnswer(BotInstanceController& co
         float const reach = PassReach(patrol, member);
         if (BotPatrolRules::Meets(ahead, speed, 0.0f, track, reach, 0.0f))
             by = by ? by : patrol;
+        near = near || BotPatrolRules::Meets(next, speed, 0.0f, track, reach, 0.0f);
         comes = comes || BotPatrolRules::FirstReach(track, member->GetPositionX(), member->GetPositionY(), reach, 0.0f, RUN_BACK_FREE_SEC, always) >= 0.0f;
     }
     uint32 const waitedMs = pass.SinceMs ? getMSTimeDiff(pass.SinceMs, now) : 0;
-    RunBack const answer = BotPatrolRules::RunBackOf(by != nullptr, comes, waitedMs, RUN_BACK_WAIT_MS);
+    RunBack const answer = BotPatrolRules::RunBackOf(near, by != nullptr, pass.Holds, comes, waitedMs, RUN_BACK_WAIT_MS);
     bool const holds = answer != RunBack::Goes;
     if (holds && !pass.SinceMs)
         pass.SinceMs = now ? now : 1;
+    // The wait is one patrol's: with the way clear the next one has its own.
+    if (!holds && !by)
+        pass.SinceMs = 0;
     if (holds != pass.Holds)
     {
         BotEvent row = RunRow("pull", "patrol_pass", member, run.Group, run.InstanceId);
@@ -663,6 +671,17 @@ bool BotPatrolOrders::WalkMeets(Player* puller, BotDungeonMgr::Run const& run, f
     float const seconds = (BotPatrolRules::LengthOf(way) + tail) / speed;
     for (auto const& [patrol, path] : OffRoutePatrols(puller, run))
         if (BotPatrolRules::Meets(way, speed, tail, PatrolTrackOf(patrol, path, seconds), PassReach(patrol, puller), 0.0f))
+            return true;
+    return false;
+}
+
+bool BotPatrolOrders::FetchMeets(Player* puller, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::Point> const& way)
+{
+    std::vector<BotPatrolRules::Point> const both = BotPatrolRules::OutAndBack(way);
+    float const speed = std::max(1.0f, puller->GetSpeed(MOVE_RUN));
+    float const seconds = BotPatrolRules::LengthOf(both) / speed + 1.0f;
+    for (auto const& [patrol, path] : OffRoutePatrols(puller, run))
+        if (BotPatrolRules::Meets(both, speed, 0.0f, PatrolTrackOf(patrol, path, seconds), PassReach(patrol, puller), 0.0f))
             return true;
     return false;
 }

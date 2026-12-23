@@ -228,6 +228,12 @@ namespace BotDungeonPrepRules
         return next.Living && !next.Carried && (!next.Boss || next.BossHolds) && !next.PatrolMeets && next.Yd <= maxYd;
     }
 
+    /// Whether a pull is near enough to be brought to a fight over the puller's own way of \a wayYd (0: none known), within \a maxYd.
+    constexpr bool FetchHolds(float wayYd, float maxYd)
+    {
+        return wayYd <= maxYd;
+    }
+
     /// A waiting creature, for `ComesWith`. \a Formation: its creature group, 0 for none.
     struct Waiting
     {

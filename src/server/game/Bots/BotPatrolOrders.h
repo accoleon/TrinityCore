@@ -161,6 +161,8 @@ public:
         char const* walk);
     /// Whether a patrol the route does not pull meets \a puller on the straight way to (\a x, \a y) if it leaves now.
     static bool WalkMeets(Player* puller, BotDungeonMgr::Run const& run, float x, float y);
+    /// Whether such a patrol meets \a puller on the walk \a way to a pull and back again with it.
+    static bool FetchMeets(Player* puller, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::Point> const& way);
 };
 
 #endif // TRINITYCORE_BOT_PATROL_ORDERS_H

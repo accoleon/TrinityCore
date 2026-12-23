@@ -1,0 +1,65 @@
+
+to The Hoardmonger (reference 238 = 206 fight and draw, 0 walk, 32 wait)
+what | aa | ab | ac | ca | cb
+draw | 60 | 49 | 104 | 60 | 74
+fight | 259 | 248 | 259 | 288 | 261
+recover | 15 | 69 | 66 | 0 | 0
+walk | 93 | 82 | 58 | 55 | 66
+wait: a boss countdown | 0 | 2 | 4 | 2 | 4
+wait: a link | 3 | 0 | 0 | 2 | 2
+wait: a member behind | 6 | 4 | 14 | 2 | 34
+wait: a patrol | 0 | 0 | 9 | 18 | 4
+wait: forces | 0 | 0 | 6 | 1 | 1
+wait: no row | 19 | 5 | 18 | 22 | 5
+wait: the gate's object | 54 | 24 | 6 | 18 | 24
+wait: the pull is planned | 3 | 1 | 9 | 9 | 15
+sum | 512 | 484 | 553 | 477 | 490
+
+to Sentinel of Winter (reference 485 = 462, 3, 20)
+what | aa | ab | ac | ca | cb
+draw | 151 | 119 | 82 | 64 | 104
+fight | 394 | 449 | 524 | 487 | 361
+walk | 55 | 50 | 92 | 97 | 75
+wait: a boon | 0 | 0 | 0 | 5 | 0
+wait: a boss countdown | 0 | 0 | 0 | 0 | 3
+wait: a member behind | 5 | 5 | 7 | 18 | 2
+wait: a patrol | 0 | 0 | 0 | 5 | 3
+wait: a shelter | 0 | 0 | 0 | 13 | 36
+wait: forces | 0 | 0 | 0 | 1 | 0
+wait: no row | 0 | 0 | 0 | 2 | 2
+wait: the pull is planned | 1 | 0 | 16 | 25 | 17
+sum | 606 | 623 | 721 | 717 | 603
+
+to Nalorakk (reference 346 = 292, 9, 46)
+what | aa | ab | ac | ca | cb
+draw | 16 | 20 | 22 | 17 | 20
+fight | 327 | 314 | 286 | 372 | 356
+recover | 80 | 0 | 0 | 0 | 0
+walk | 38 | 47 | 44 | 54 | 52
+wait: a boss countdown | 0 | 0 | 0 | 5 | 0
+wait: a link | 9 | 11 | 2 | 3 | 1
+wait: a member behind | 55 | 68 | 6 | 3 | 2
+wait: a passage | 0 | 1 | 3 | 0 | 0
+wait: forces | 0 | 0 | 0 | 1 | 1
+wait: no row | 72 | 87 | 5 | 2 | 0
+wait: the pull is planned | 12 | 9 | 9 | 9 | 1
+sum | 609 | 557 | 377 | 466 | 433
+
+all three (reference 1069 = 960, 12, 98)
+what | aa | ab | ac | ca | cb
+draw | 227 | 188 | 208 | 141 | 198
+fight | 980 | 1011 | 1069 | 1147 | 978
+recover | 95 | 69 | 66 | 0 | 0
+walk | 186 | 179 | 194 | 206 | 193
+wait: a boon | 0 | 0 | 0 | 5 | 0
+wait: a boss countdown | 0 | 2 | 4 | 7 | 7
+wait: a link | 12 | 11 | 2 | 5 | 3
+wait: a member behind | 66 | 77 | 27 | 23 | 38
+wait: a passage | 0 | 1 | 3 | 0 | 0
+wait: a patrol | 0 | 0 | 9 | 23 | 7
+wait: a shelter | 0 | 0 | 0 | 13 | 36
+wait: forces | 0 | 0 | 6 | 3 | 2
+wait: no row | 91 | 92 | 23 | 26 | 7
+wait: the gate's object | 54 | 24 | 6 | 18 | 24
+wait: the pull is planned | 16 | 10 | 34 | 43 | 33
+sum | 1727 | 1664 | 1651 | 1660 | 1526

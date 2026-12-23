@@ -93,6 +93,16 @@ namespace BotCrossRules
     /// and the members follow it across.
     constexpr bool TankHoldsMouth(float tankYd, float radius) { return tankYd <= radius + TANK_MOUTH_SLACK_YD; }
 
+    /// A member does not use a use link ahead of its tank either: \a tankReached, its own walk leads to the tank on this side of the link, and
+    /// \a tankComes, the tank is on its way over the link whose far mouth the member stands at (it is waited for there, no link leads the
+    /// member back). \a runBack: a recovery's own walk.
+    constexpr bool WaitsForTank(bool isTank, bool withTank, bool runBack, bool tankReached, bool tankComes)
+    {
+        return !isTank && !withTank && !runBack && (tankReached || tankComes);
+    }
+    /// A member stands at the far mouth of a link within this.
+    constexpr float FAR_MOUTH_YD = 40.0f;
+
     // ---- whether the link is taken ------------------------------------------------------------------------------------
 
     /// What the bot's own walk to its target says of the link whose mouth it stands in.

@@ -21,6 +21,7 @@
 #include "BotAreaReach.h"
 #include "BotCarryRules.h"
 #include "BotDungeonRoute.h"
+#include "BotPatrolRules.h"
 #include "BotPullDensity.h"
 #include "BotPullApproach.h"
 #include "BotPullChain.h"
@@ -668,6 +669,7 @@ private:
             ObjectGuid WayHead;
             uint32 WayMs = 0;
             bool WayFound = false;
+            std::vector<BotPatrolRules::Point> Way;     // that way, from the puller to the head
             /// The keystone level of the run (0: no challenge mode), read with the route.
             uint32 KeyLevel = 0;
         };

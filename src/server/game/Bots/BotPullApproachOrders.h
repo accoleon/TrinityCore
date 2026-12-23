@@ -69,6 +69,8 @@ public:
     /// Whether \a tank has a walk to \a target that keeps out of the aggro radius of every creature not in \a pack (the planner's
     /// ways: straight, round a side, over the floor). The answer is kept a second per target.
     static bool WayRound(Player* tank, BotDungeonMgr::Run& run, Creature* target, std::vector<ObjectGuid> const& pack);
+    /// That walk, from \a tank to \a target; empty when there is none.
+    static std::vector<BotPatrolRules::Point> const& WayTo(Player* tank, BotDungeonMgr::Run& run, Creature* target, std::vector<ObjectGuid> const& pack);
 
     /// The rotation gate `pack_stacked(yd, pct)`: the pack of \a bot's run's chained gather stands stacked. False while the
     /// puller draws the gather or brings it back (`PullGatherPhase` 1); at the stand (phase 2), and for `CARRY_CLOSE_MS` after a

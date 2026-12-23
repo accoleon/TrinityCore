@@ -413,6 +413,19 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return answer;
     }
     answer.Creatures = uint32(pack.size());
+    // The way the puller walks round what it must not wake is measured, not the straight line: a long one leaves the party to the fight without
+    // its tank, and a patrol comes to it on the way out or back.
+    auto const fetchWhy = [&]() -> char const*
+    {
+        if (fighting.empty())
+            return "";
+        std::vector<ObjectGuid> guids;
+        for (Creature const* const creature : pack)
+            guids.push_back(creature->GetGUID());
+        std::vector<BotPatrolRules::Point> const& way = BotPullApproachOrders::WayTo(tank, run, pack.front(), guids);
+        return !BotDungeonPrepRules::FetchHolds(BotPatrolRules::LengthOf(way), maxYd) ? "way_far"
+            : !way.empty() && BotPatrolOrders::FetchMeets(tank, run, way) ? "way_patrol" : "";
+    };
     char const* why = nullptr;
     bool partySpikes = false;
     if (BotShelterOrders::WindMeets(tank, pack.front()))
@@ -421,6 +434,8 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.Boss = packBoss->GetGUID();
     else if (!BotDungeonPrepRules::OverlapSizeHolds(fighting.size(), pack.size()))
         why = "too_many";
+    else if (char const* const fetch = fetchWhy(); *fetch)
+        why = fetch;
     else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec, &partySpikes))
         why = partySpikes ? "party_spikes" : "projection";
     else if (!BotDungeonPrepRules::HealerLasts(left.HealerManaPct, answer.KillSec))

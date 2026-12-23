@@ -1045,8 +1045,25 @@ bool BotPullApproachOrders::WayRound(Player* tank, Run& run, Creature* target, s
 
     state.WayHead = target->GetGUID();
     state.WayMs = now ? now : 1;
-    state.WayFound = PlanLeg(tank, from, to, world).Found || RoundLeg(tank, from, target, world, WALK_MARGIN_YD, 0.0f).Way.Found;
+    LegWay way = PlanLeg(tank, from, to, world);
+    if (!way.Found)
+        way = RoundLeg(tank, from, target, world, WALK_MARGIN_YD, 0.0f).Way;
+    state.WayFound = way.Found;
+    state.Way.clear();
+    if (way.Found)
+    {
+        state.Way.push_back({ from.x, from.y });
+        for (BotPullApproach::WalkPoint const& point : way.Waypoints)
+            state.Way.push_back({ point.X, point.Y });
+        state.Way.push_back({ to.x, to.y });
+    }
     return state.WayFound;
+}
+
+std::vector<BotPatrolRules::Point> const& BotPullApproachOrders::WayTo(Player* tank, Run& run, Creature* target, std::vector<ObjectGuid> const& pack)
+{
+    WayRound(tank, run, target, pack);
+    return run.PullRoute.Way;
 }
 
 BotPullApproach::RoundWay BotPullApproachOrders::FloorRound(Player* walker, BotPullApproach::Point to, std::vector<BotPullApproach::Threat> const& disks)

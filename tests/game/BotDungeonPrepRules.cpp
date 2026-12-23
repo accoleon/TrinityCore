@@ -416,6 +416,10 @@ TEST_CASE("BotDungeonPrepRules: whether the next route pull may come to a fight"
     REQUIRE(ComesBeside(next, 80.0f));
     next.Carried = true;
     REQUIRE_FALSE(ComesBeside(next, 80.0f));
+    // The puller's own way round what it must not wake is measured too.
+    REQUIRE(FetchHolds(0.0f, 80.0f));
+    REQUIRE(FetchHolds(80.0f, 80.0f));
+    REQUIRE_FALSE(FetchHolds(120.0f, 80.0f));
 }
 
 TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a boss that starts by a script", "[bots][dungeonprep]")
