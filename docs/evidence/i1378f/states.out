@@ -1,0 +1,64 @@
+Hunts per bot (seconds)
+╭──────────┬────────────┬───────────┬──────┬───────┬────────┬──────────┬──────╮
+│   name   │ eversong_s │ zulaman_s │ done │ other │ deaths │ timeouts │ lost │
+╞══════════╪════════════╪═══════════╪══════╪═══════╪════════╪══════════╪══════╡
+│ Preydhb  │     313.26 │    411.28 │    2 │     0 │      0 │        0 │    0 │
+│ Preydkb  │     200.54 │   332.382 │    2 │     0 │      0 │        0 │    0 │
+│ Preydrub │    221.594 │   303.964 │    2 │     0 │      0 │        0 │    0 │
+│ Preyhunb │     285.38 │    375.86 │    2 │     0 │      0 │        0 │    0 │
+│ Preylokb │    378.878 │    419.58 │    2 │     0 │      0 │        0 │    0 │
+│ Preymagb │    197.498 │   329.168 │    2 │     0 │      0 │        0 │    0 │
+│ Preymonb │    173.276 │   309.346 │    2 │     0 │      0 │        0 │    0 │
+│ Preypalb │     175.22 │   355.124 │    2 │     0 │      0 │        0 │    0 │
+│ Preyprib │    201.568 │   374.536 │    2 │     0 │      0 │        0 │    0 │
+│ Preyrogb │    176.382 │   309.388 │    2 │     0 │      0 │        0 │    0 │
+│ Preyshab │     240.34 │   359.364 │    2 │     0 │      0 │        0 │    0 │
+│ Preywarb │    210.086 │   294.552 │    2 │     0 │      0 │        0 │    0 │
+╰──────────┴────────────┴───────────┴──────┴───────┴────────┴──────────┴──────╯
+Time per hunt and per state inside it (seconds; sum of the state over the hunt)
+╭───────┬────────────┬───────┬──────────┬─────────╮
+│ quest │   phase    │ hunts │ median_s │ worst_s │
+╞═══════╪════════════╪═══════╪══════════╪═════════╡
+│ 91114 │ hunt       │    12 │    205.8 │   378.9 │
+│ 91114 │ hunting    │    12 │     97.5 │   207.6 │
+│ 91114 │ to_zone    │    12 │     76.1 │    78.4 │
+│ 91114 │ fight      │    12 │     21.7 │    58.4 │
+│ 91114 │ challenge  │    12 │      6.5 │     6.7 │
+│ 91114 │ to_crystal │    12 │      4.3 │    20.4 │
+│ 91114 │ rest       │    12 │      0.3 │    14.5 │
+│ 91114 │ turn_in    │    12 │      0.2 │    10.0 │
+│ 91119 │ hunt       │    12 │    343.8 │   419.6 │
+│ 91119 │ to_zone    │    12 │    196.9 │   200.7 │
+│ 91119 │ hunting    │    12 │    102.0 │   147.5 │
+│ 91119 │ fight      │    12 │     21.4 │    49.8 │
+│ 91119 │ challenge  │    12 │      6.5 │     6.7 │
+│ 91119 │ to_crystal │    12 │      5.9 │    19.9 │
+│ 91119 │ rest       │    12 │      0.3 │    14.6 │
+│ 91119 │ turn_in    │    12 │      0.1 │    10.2 │
+╰───────┴────────────┴───────┴──────────┴─────────╯
+Time at the table (seconds per visit)
+╭──────────┬────────┬──────────┬─────────╮
+│  phase   │ visits │ median_s │ worst_s │
+╞══════════╪════════╪══════════╪═════════╡
+│ table    │     34 │      2.3 │    10.4 │
+│ to_table │     34 │     54.0 │   161.1 │
+╰──────────┴────────┴──────────┴─────────╯
+Timeouts, deaths, lost fights, skipped objects, failed trips, dropped hunts
+╭─────┬──────┬───────┬─────────╮
+│ utc │ name │ event │ payload │
+╘═════╧══════╧═══════╧═════════╛
+Last table answer of each bot
+╭──────────┬───────┬───────────────────────────────────────────╮
+│   name   │  id   │                  passed                   │
+╞══════════╪═══════╪═══════════════════════════════════════════╡
+│ Preydkb  │ 48941 │ 91114:done_this_week,91119:done_this_week │
+│ Preydrub │ 48867 │ 91114:done_this_week,91119:done_this_week │
+│ Preyhunb │ 50424 │ 91114:done_this_week,91119:done_this_week │
+│ Preymagb │ 48920 │ 91114:done_this_week,91119:done_this_week │
+│ Preymonb │ 48278 │ 91114:done_this_week,91119:done_this_week │
+│ Preypalb │ 48944 │ 91114:done_this_week,91119:done_this_week │
+│ Preyprib │ 49918 │ 91114:done_this_week,91119:done_this_week │
+│ Preyrogb │ 48694 │ 91114:done_this_week,91119:done_this_week │
+│ Preyshab │ 50159 │ 91114:done_this_week,91119:done_this_week │
+│ Preywarb │ 48814 │ 91114:done_this_week,91119:done_this_week │
+╰──────────┴───────┴───────────────────────────────────────────╯
