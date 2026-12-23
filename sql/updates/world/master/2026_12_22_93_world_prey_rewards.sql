@@ -82,8 +82,8 @@ INSERT INTO `prey_reward_container` VALUES
 (275917, 0, 0, 273000, 50, 'sack'),
 (275728, 0, 0, 273000, 50, 'sack');
 
--- The chests' equipment: the Preyhunter's set of ItemSparse.db2 and the Quel'Thalas world quest trinkets of its
--- chests' lists in AllTheThings that take an upgrade track.
+-- The chests' equipment: the Preyhunter's set of ItemSparse.db2 and the Season 2 world quest trinkets
+-- (ItemSquishEraID 2) of the chests' lists in AllTheThings.
 CREATE TABLE `prey_reward_equipment` (
   `ItemID` int unsigned NOT NULL,
   PRIMARY KEY (`ItemID`)
@@ -94,8 +94,7 @@ INSERT INTO `prey_reward_equipment` VALUES
 (275512), (275513), (275514), (275515), (275516), (275517), (275518), (275519), (275522), (275523), (275524), (275525),
 (275526), (275527), (275528), (275529), (275530), (275531), (275532), (275533), (275534), (275535), (275536), (275537),
 (275538), (275539), (275540), (275541), (275542), (275543), (275544), (275545), (275546), (275547), (275548), (274493),
-(274494), (274495), (274496), (274497), (274498), (274499), (280047), (280091), (280123), (251782), (251783), (251784),
-(251786), (251788), (251791), (264694), (264701);
+(274494), (274495), (274496), (274497), (274498), (274499), (280047), (280091), (280123);
 
 -- Gold: a retail Champion chest gave 175 gold; the Preyseeker's Coin Pouches 269005-269007 hold 125, 150 and 175 gold for
 -- the three difficulties. The sacks' item text names the same contents without the equipment: the same gold.
@@ -109,42 +108,42 @@ INSERT INTO `item_template_addon` (`Id`, `MinMoneyLoot`, `MaxMoneyLoot`) VALUES
 -- materials (one of six, at 50% in a chest and always in a sack) are estimates.
 DELETE FROM `item_loot_template` WHERE `Entry` IN (275918, 275919, 275822, 275917, 275726, 275728);
 INSERT INTO `item_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
-(275918, 1, 3316, 100, 0, 1, 0, 120, 120, 'Voidlight Marl'),
+(275918, 2, 3316, 100, 0, 1, 0, 120, 120, 'Voidlight Marl'),
 (275918, 0, 236761, 8.33, 0, 1, 1, 3, 6, 'Tranquility Bloom'),
 (275918, 0, 237359, 8.33, 0, 1, 1, 3, 6, 'Refulgent Copper Ore'),
 (275918, 0, 238511, 8.33, 0, 1, 1, 3, 6, 'Void-Tempered Leather'),
 (275918, 0, 236963, 8.33, 0, 1, 1, 3, 6, 'Bright Linen'),
 (275918, 0, 243599, 8.33, 0, 1, 1, 3, 6, 'Eversinging Dust'),
 (275918, 0, 236949, 8.33, 0, 1, 1, 3, 6, 'Mote of Light'),
-(275919, 1, 3316, 100, 0, 1, 0, 120, 120, 'Voidlight Marl'),
+(275919, 2, 3316, 100, 0, 1, 0, 120, 120, 'Voidlight Marl'),
 (275919, 0, 236761, 16.67, 0, 1, 1, 3, 6, 'Tranquility Bloom'),
 (275919, 0, 237359, 16.67, 0, 1, 1, 3, 6, 'Refulgent Copper Ore'),
 (275919, 0, 238511, 16.67, 0, 1, 1, 3, 6, 'Void-Tempered Leather'),
 (275919, 0, 236963, 16.67, 0, 1, 1, 3, 6, 'Bright Linen'),
 (275919, 0, 243599, 16.67, 0, 1, 1, 3, 6, 'Eversinging Dust'),
 (275919, 0, 236949, 16.67, 0, 1, 1, 3, 6, 'Mote of Light'),
-(275822, 1, 3316, 100, 0, 1, 0, 140, 140, 'Voidlight Marl'),
+(275822, 2, 3316, 100, 0, 1, 0, 140, 140, 'Voidlight Marl'),
 (275822, 0, 236761, 8.33, 0, 1, 1, 4, 8, 'Tranquility Bloom'),
 (275822, 0, 237359, 8.33, 0, 1, 1, 4, 8, 'Refulgent Copper Ore'),
 (275822, 0, 238511, 8.33, 0, 1, 1, 4, 8, 'Void-Tempered Leather'),
 (275822, 0, 236963, 8.33, 0, 1, 1, 4, 8, 'Bright Linen'),
 (275822, 0, 243599, 8.33, 0, 1, 1, 4, 8, 'Eversinging Dust'),
 (275822, 0, 236949, 8.33, 0, 1, 1, 4, 8, 'Mote of Light'),
-(275917, 1, 3316, 100, 0, 1, 0, 140, 140, 'Voidlight Marl'),
+(275917, 2, 3316, 100, 0, 1, 0, 140, 140, 'Voidlight Marl'),
 (275917, 0, 236761, 16.67, 0, 1, 1, 4, 8, 'Tranquility Bloom'),
 (275917, 0, 237359, 16.67, 0, 1, 1, 4, 8, 'Refulgent Copper Ore'),
 (275917, 0, 238511, 16.67, 0, 1, 1, 4, 8, 'Void-Tempered Leather'),
 (275917, 0, 236963, 16.67, 0, 1, 1, 4, 8, 'Bright Linen'),
 (275917, 0, 243599, 16.67, 0, 1, 1, 4, 8, 'Eversinging Dust'),
 (275917, 0, 236949, 16.67, 0, 1, 1, 4, 8, 'Mote of Light'),
-(275726, 1, 3316, 100, 0, 1, 0, 160, 160, 'Voidlight Marl'),
+(275726, 2, 3316, 100, 0, 1, 0, 160, 160, 'Voidlight Marl'),
 (275726, 0, 236761, 8.33, 0, 1, 1, 5, 10, 'Tranquility Bloom'),
 (275726, 0, 237359, 8.33, 0, 1, 1, 5, 10, 'Refulgent Copper Ore'),
 (275726, 0, 238511, 8.33, 0, 1, 1, 5, 10, 'Void-Tempered Leather'),
 (275726, 0, 236963, 8.33, 0, 1, 1, 5, 10, 'Bright Linen'),
 (275726, 0, 243599, 8.33, 0, 1, 1, 5, 10, 'Eversinging Dust'),
 (275726, 0, 236949, 8.33, 0, 1, 1, 5, 10, 'Mote of Light'),
-(275728, 1, 3316, 100, 0, 1, 0, 160, 160, 'Voidlight Marl'),
+(275728, 2, 3316, 100, 0, 1, 0, 160, 160, 'Voidlight Marl'),
 (275728, 0, 236761, 16.67, 0, 1, 1, 5, 10, 'Tranquility Bloom'),
 (275728, 0, 237359, 16.67, 0, 1, 1, 5, 10, 'Refulgent Copper Ore'),
 (275728, 0, 238511, 16.67, 0, 1, 1, 5, 10, 'Void-Tempered Leather'),

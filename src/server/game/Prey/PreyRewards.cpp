@@ -16,6 +16,7 @@
  */
 
 #include "PreyRewards.h"
+#include "BotSpecMgr.h"
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
@@ -56,6 +57,36 @@ std::vector<int32> GetEquipmentBonusLists(uint32 itemId, int32 trackBonusListId)
     std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(ItemContext::Quest_Reward));
     bonusListIDs.push_back(trackBonusListId);
     return bonusListIDs;
+}
+
+uint32 GetLootSpecialization(Player const* player)
+{
+    return player->GetLootSpecId() ? player->GetLootSpecId() : AsUnderlyingType(player->GetPrimarySpecialization());
+}
+
+// ItemSpec.db2 matches a weapon by its type alone, so an agility staff passes for a mage: the main stat decides beside
+// it. An item without a main stat fits every specialization.
+bool HasMainStatOf(ItemTemplate const* proto, uint32 specializationId)
+{
+    uint32 specStat = BotSpecMgr::MainStatOf(specializationId); // 0 strength, 1 agility, 2 intellect
+    uint32 itemStats = 0;
+    for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+    {
+        switch (proto->GetStatModifierBonusStat(i))
+        {
+            case ITEM_MOD_STRENGTH:     itemStats |= 0b001; break;
+            case ITEM_MOD_AGILITY:      itemStats |= 0b010; break;
+            case ITEM_MOD_INTELLECT:    itemStats |= 0b100; break;
+            case ITEM_MOD_AGI_STR:      itemStats |= 0b011; break;
+            case ITEM_MOD_AGI_INT:      itemStats |= 0b110; break;
+            case ITEM_MOD_STR_INT:      itemStats |= 0b101; break;
+            case ITEM_MOD_AGI_STR_INT:  itemStats |= 0b111; break;
+            default:
+                break;
+        }
+    }
+
+    return !itemStats || specStat > 2 || (itemStats & (1 << specStat));
 }
 }
 
@@ -296,7 +327,8 @@ void PreyRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
 
     auto giveCurrency = [&](CurrencyReward const& currency)
     {
-        player->AddCurrency(currency.CurrencyId, currency.Amount, CurrencyGainSource::QuestReward);
+        // a journey point is 100 of its currency
+        player->AddCurrency(currency.CurrencyId, currency.Amount * sCurrencyTypesStore.AssertEntry(currency.CurrencyId)->GetScaler(), CurrencyGainSource::QuestReward);
         TC_LOG_INFO("server.preyrewards", "PreyRewards: {} currency {} +{}, now {}", player->GetName(), currency.CurrencyId, currency.Amount, player->GetCurrencyQuantity(currency.CurrencyId));
     };
 
@@ -330,7 +362,8 @@ void PreyRewardMgr::AddContainerLoot(Player const* player, Item const* container
         std::vector<uint32> candidates;
         std::ranges::copy_if(_equipment, std::back_inserter(candidates), [&](uint32 itemId)
         {
-            return sObjectMgr->GetItemTemplate(itemId)->IsUsableByLootSpecialization(player, false);
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+            return proto->IsUsableByLootSpecialization(player, false) && HasMainStatOf(proto, GetLootSpecialization(player));
         });
 
         if (!candidates.empty())
@@ -341,7 +374,7 @@ void PreyRewardMgr::AddContainerLoot(Player const* player, Item const* container
             lootItem.context = ItemContext::Quest_Reward;
             lootItem.BonusListIDs = GetEquipmentBonusLists(itemId, itr->second.BonusListId);
             TC_LOG_INFO("server.preyrewards", "PreyRewards: {} (loot specialization {}) opened {}: item {} at item level {}, one of {}", player->GetName(),
-                player->GetLootSpecId() ? player->GetLootSpecId() : AsUnderlyingType(player->GetPrimarySpecialization()), container->GetEntry(), itemId,
+                GetLootSpecialization(player), container->GetEntry(), itemId,
                 ComputeItemLevel(sObjectMgr->GetItemTemplate(itemId), lootItem.BonusListIDs, player->GetLevel()), candidates.size());
         }
         else

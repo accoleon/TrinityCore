@@ -1,0 +1,24 @@
+# Item 1378 (slice i1378e): six specializations turn in Prey hunts in Astalor's Sanctum (Silvermoon City).
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8541.0 -4900.5 46.93
+
+bot Preywar human male warrior arms
+  gear provision dps mplus 2
+
+bot Preymage human female mage frost
+  gear provision dps mplus 2
+
+bot Preyhunt human male hunter beastmastery
+  gear provision dps mplus 2
+
+bot Preypri human female priest holy
+  gear provision healer mplus 2
+
+bot Preypala human male paladin protection
+  gear provision tank mplus 2
+
+bot Preyrog human female rogue outlaw
+  gear provision dps mplus 2
