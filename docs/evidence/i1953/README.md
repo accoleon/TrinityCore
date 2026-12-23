@@ -1,7 +1,11 @@
-# Turn-in at a gameobject ender's spawn
+# Turn-in and accept at a gameobject's spawn away from the guide point
 
-Three level 8 bots (`turnin.stage`: Ada guid 95, Bel 96, Cyl 97) staged on the guide's turn-in row whose point has no
-ender, 144 yd from the gameobject ender's spawn. All three turned the quest in to the gameobject during that row
-(step_order 105); no `rewound` row. Event rows: `events.tsv` (id, run_id, t ms, guid, subsystem, feature, type,
-payload). The bots' trips carried them within the gameobject search range, so no `turnin_ender_spawn` row was
-written: the walk in `UseGameObjectQuestSource` is not exercised by this run.
+Final run: three level 8 bots (`turnin.stage`: Dana guid 98, Edda 99, Fenna 100) staged on the guide's turn-in row whose
+point is 144 yd from the only gameobject that ends the quest and starts the next one. All three turned the quest in and
+accepted the next quest at the gameobject during step_order 105, about 20 s after opening it, with no `rewound` row, and
+went on to step_order 112. Event rows: `events.tsv` (id, run_id, t ms, guid, subsystem, feature, type, payload).
+
+An earlier run with only the turn-in part of the change turned the quest in, then walked back to the guide point for the
+accept row.
+
+The trips carry the bots to the spawn, so the fallback walk in `UseGameObjectQuestSource` is not exercised.
