@@ -1,0 +1,9 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=86685 AND guid IN (95,96)" == 2
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid IN (95,96)" == 0
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99897000 AND 99897133" == 134
+db world "SELECT COUNT(*) FROM creature_template WHERE entry BETWEEN 239748 AND 239758 AND faction=14" == 11
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry BETWEEN 239748 AND 239758 AND DifficultyID=0 AND ContentTuningID=4283" == 11
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_42_world_zulaman_twilights_blade_creatures.sql'" == 1
+log Bots.log "step_timeout" == 0
+log Bots.log "objective_unhandled" == 0
+log DBErrors.log "23974[89]|23975[0-8]|998970[0-9][0-9]|998971[0-3][0-9]" == 0
