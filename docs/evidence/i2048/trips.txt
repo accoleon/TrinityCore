@@ -8,7 +8,9 @@ Rtamanout    29  same   2437  2437     0  1/1     0  arrived            8
 Rtcavein     15  cross  2023  2133  2454  0/3     0  island_recovery   49  from map 2444 (-88, 523, 360) to map 2454 (498, 1698): walk hop 1/3 'walk' to (-177, 540, 128) made no progress for 45 s (379 yd left, path); off the
 Rtcavein     28  cross   425  2133  2454  6/11    0  teleported        73  hop 7/11 walk to map 0 (-9003, 869, 65)
 Rtcavein     34  cross    84  2133  2454  2/5     0  goal_change      224
-Rtcavein     67  cross  2023  2133  2454
+Rtcavein     67  cross  2023  2133  2454  2/3     0  logout           172
+Rtcavein    102  cross  2133    84     0  0/5     0  logout           203
+Rtcavein    150  cross  2133    84     0  0/5     0  hop_failed        45  from map 2454 (-812, 2679, -182) to map 0 (-8625, 798): walk hop 1/5 'walk' to (-1433, 3892, 384) made no progress for 45 s (1476 yd left, d3_nopath)
 Rtcaveout    16  cross  2133  2023  2444  0/3     0  hop_failed        67  from map 2454 (513, 1547, -90) to map 2444 (160, 432): walk hop 1/3 'walk' to (82, 306, 31) made no progress for 45 s (1319 yd left, d3_nopath)
 Rtcaveout    66  cross  2133  2023  2444  2/3     0  island_recovery   67  from map 2444 (85, 368, 43) to map 2444 (160, 432): walk hop 3/3 'walk' to (160, 432, 343) made no progress for 45 s (404 yd left, path); off the navm
 Rtcaveout    71  same   2023  2023  2444  1/1     0  arrived           13
@@ -20,7 +22,20 @@ Rtcaveout    80  same   2023  2023  2444  1/1     0  arrived            8
 Rtcaveout    82  same   2023  2023  2444  1/1     0  arrived           11
 Rtcaveout    84  same   2023  2023  2444  0/1     0  arrived            0  click object Medicinal Feralbloom (entry 377122) chosen by the approach at 28.1 yd
 Rtcaveout    86  same   2023  2023  2444  1/1     0  arrived            9
-Rtcaveout    88  same   2023  2023  2444
+Rtcaveout    88  same   2023  2023  2444  1/1     0  arrived            5
+Rtcaveout    90  same   2023  2023  2444  0/1     0  cleared           15
+Rtcaveout    96  same   2023  2024  2444  0/1     0  logout            55
+Rtcaveout   105  same   2023  2024  2444  1/1     0  arrived           30
+Rtcaveout   109  same   2024  2024  2444  1/1     0  arrived            2
+Rtcaveout   110  same   2024  2024  2444  1/1     0  arrived            4
+Rtcaveout   111  same   2024  2024  2444  1/1     0  arrived            3
+Rtcaveout   113  same   2024  2024  2444  0/1     0  cleared           58
+Rtcaveout   120  same   2024  2024  2444  1/1     0  arrived           16
+Rtcaveout   122  same   2024  2024  2444  0/1     0  arrived            2  click object Unstable Toy Boat (entry 377974) chosen by the approach at 58.8 yd
+Rtcaveout   125  same   2024  2024  2444  1/1     0  arrived            6
+Rtcaveout   128  same   2024  2024  2444  1/1     0  arrived            3
+Rtcaveout   129  same   2024  2024  2444  1/1     0  arrived           15
+Rtcaveout   131  same   2024  2024  2444  1/1     0  arrived            5
 Rtdeepsin    10  cross  2339  2214  2601  3/3     0  arrived            2
 Rtdeepsin    21  same   2214  2214  2601  1/1     0  arrived           13
 Rtdeepsin    22  same   2214  2214  2601  1/1     0  arrived            7
@@ -39,7 +54,17 @@ Rtdeepsin    69  same   2214  2214  2601  1/1     0  arrived           33
 Rtdeepsin    70  same   2214  2214  2601  1/1     0  arrived           14
 Rtdeepsin    73  same   2214  2214  2601  1/1     0  arrived           34
 Rtdeepsin    83  same   2214  2214  2601  0/1     0  arrived           16  click object Machinist Plinth (entry 411622) chosen by the approach at 14.6 yd
-Rtdeepsin    87  same   2214  2214  2601
+Rtdeepsin    87  same   2214  2214  2601  1/1     0  arrived            5
+Rtdeepsin    94  cross  2214     0     0  0/5     0  goal_change        8
+Rtdeepsin    97  cross  2339  2214  2601  1/3     4  hop_failed         2  from map 2552 (2463, -2350, 163) to map 2601 (60, -4195): 3 replans in a row gave the same route from the same place, last after hop 2/3 walks on map
+Rtdeepsin   107  same   2339  2339  2552  1/1     0  arrived            8
+Rtdeepsin   114  cross  2339     0     0  1/3     0  cleared           21
+Rtdeepsin   115  same     84    84     0  0/1     0  island_recovery   55  from map 0 (-8990, 877, 64) to map 0 (-8625, 798): walk hop 1/1 'walk' to (-8625, 798, 97) made no progress for 45 s (375 yd left, path); off the navm
+Rtdeepsin   124  same     84    84     0  0/1     0  cleared           36
+Rtdeepsin   133  same   2432  2432  2858  1/1     0  arrived            4
+Rtdeepsin   135  same   2432  2565  2858  0/1     0  hop_failed         0  from map 2858 (11149, -4486, 80) to map 2858 (11066, -4416): walk hop 1/1 'walk' to (11066, -4416, 152) made no progress for 45 s (191 yd left, path);
+Rtdeepsin   138  same   2432  2565  2858  0/1     0  hop_failed         0  from map 2858 (11123, -4509, 79) to map 2858 (11066, -4416): walk hop 1/1 'walk' to (11066, -4416, 152) made no progress for 45 s (179 yd left, path);
+Rtdeepsin   152  same   2432  2565  2858  0/1     0  hop_failed         0  from map 2858 (11123, -4508, 79) to map 2858 (11066, -4416): walk hop 1/1 'walk' to (11066, -4416, 152) made no progress for 45 s (179 yd left, path);
 Rtdeepsout    9  cross  2214    84     0  4/5     0  island_recovery   85  from map 0 (-8990, 877, 64) to map 0 (-8625, 798): walk hop 5/5 'walk' to (-8625, 798, 97) made no progress for 45 s (375 yd left, path); off the navm
 Rtdeepsout   31  same     84    84     0  1/1     0  arrived           35
 Rtdeepsout   33  same   2432  2432  2858  1/1     0  arrived            9
@@ -50,21 +75,63 @@ Rtdeepsout   44  same   2565  2565  2858  1/1     0  arrived           20
 Rtdeepsout   45  same   2565  2565  2858  1/1     0  arrived            6
 Rtdeepsout   46  same   2565  2565  2858  0/1     0  cleared          115
 Rtdeepsout   62  same   2432  2432  2858  1/1     0  arrived           50
+Rtdeepsout   98  cross  2214    84     0  1/5     4  hop_failed         2  from map 2601 (2467, -2394, 409) to map 0 (-8625, 798): 3 replans in a row gave the same route from the same place, last after hop 2/5 walks on map 25
 Rtlordin     18  cross    21  2070  2532  3/3     0  arrived           48
 Rtlordout    20  cross  2070    84     0  13/13   0  arrived          412
 Rtlordout    72  same   2432  2432  2858  1/1     0  arrived            9
 Rtlordout    74  same   2432  2432  2858  1/1     0  arrived           21
 Rtlordout    79  same   2432  2565  2858  1/1     0  arrived           16
 Rtlordout    81  same   2565  2565  2858  1/1     0  arrived           15
-Rtlordout    85  same   2565  2565  2858
+Rtlordout    85  same   2565  2565  2858  1/1     0  arrived           20
+Rtlordout    89  same   2565  2565  2858  1/1     0  arrived            6
+Rtlordout    91  same   2565  2565  2858  0/1     0  logout            13
+Rtlordout   118  same   2432  2432  2858  1/1     0  arrived           50
 Rtminein      8  cross  2339  2214  2601  2/3     0  island_recovery  141  from map 2601 (2121, -2856, 410) to map 2601 (60, -4195): walk hop 3/3 'walk' to (60, -4195, 326) made no progress for 45 s (2460 yd left, path); off
-Rtminein     37  same   2214  2214  2601
+Rtminein     37  same   2214  2214  2601  0/1     0  logout           382
+Rtminein     95  cross  2214    84     0  0/5     0  teleported        25  hop 1/5 walk to map 2601 (814, -3851, 83)
+Rtminein     99  cross  2214    84     0  0/5     0  logout            31
+Rtminein    106  cross  2214    84     0  0/5     0  logout           202
+Rtminein    137  cross  2214    84     0  0/5     0  teleported         0  hop 1/5 walk to map 2601 (2423, -2434, 2877)
+Rtminein    139  cross  2214    84     0  0/5     0  island_recovery   22  from map 2601 (2426, -2434, 2875) to map 0 (-8625, 798): walk hop 1/5 'walk' to (2467, -2394, 398) made no progress for 45 s (2484 yd left, path); off
+Rtminein    140  same    425    84     0  5/7     0  cleared           23
+Rtminein    141  same     84    84     0  3/3     0  arrived           30
+Rtminein    142  same   2432  2432  2858  1/1     0  arrived            9
+Rtminein    143  same   2432  2432  2858  1/1     0  arrived           21
+Rtminein    145  same   2432  2565  2858  1/1     0  arrived           16
+Rtminein    146  same   2565  2565  2858  1/1     0  arrived           15
+Rtminein    147  same   2565  2565  2858  1/1     0  arrived           24
+Rtminein    148  same   2565  2565  2858  1/1     0  arrived            6
+Rtminein    149  same   2565  2565  2858  0/1     0  logout            77
+Rtminein    153  cross  2339  2214  2601  2/3     0  island_recovery  186  from map 2601 (1688, -2971, 300) to map 2601 (60, -4195): walk hop 3/3 'walk' to (60, -4195, 304) made no progress for 45 s (2037 yd left, d3_nopath);
+Rtminein    154  same   2214  2214  2601  0/1     0  teleported       229  hop 1/1 walk to map 2601 (774, -3865, 85)
+Rtminein    155  same   2214  2214  2601
 Rtstagein    12  same   2339  2248  2552  1/1     0  arrived           25
 Rtstagein    23  same   2248  2248  2552  1/1     0  arrived           41
 Rtstagein    30  same   2248  2339  2552  1/1     0  arrived           57
 Rtstagein    35  same   2339  2339  2552  0/1     0  hop_failed        71  from map 2552 (2488, -2164, 184) to map 2552 (2468, -2151): walk hop 1/1 'walk' to (2468, -2151, 183) made no progress for 45 s (24 yd left, d3)
+Rtstagein    92  same   2339  2339  2552  1/1     0  arrived           13
+Rtstagein   101  cross  2339     0     0  0/3     0  logout             5
+Rtstagein   103  cross  2339     0     0  1/3     0  cleared           20
+Rtstagein   108  same     84    84     0  0/1     0  island_recovery   59  from map 0 (-8990, 879, 64) to map 0 (-8625, 798): walk hop 1/1 'walk' to (-8625, 798, 97) made no progress for 45 s (376 yd left, path); off the navm
+Rtstagein   116  same     84    84     0  0/1     0  cleared           35
+Rtstagein   123  same   2432  2432  2858  1/1     0  arrived            4
+Rtstagein   126  same   2432  2565  2858  0/1     0  hop_failed         0  from map 2858 (11149, -4486, 80) to map 2858 (11066, -4416): walk hop 1/1 'walk' to (11066, -4416, 152) made no progress for 45 s (191 yd left, path);
+Rtstagein   136  same   2432  2565  2858  0/1     0  hop_failed         0  from map 2858 (11124, -4510, 79) to map 2858 (11066, -4416): walk hop 1/1 'walk' to (11066, -4416, 152) made no progress for 45 s (181 yd left, path);
+Rtstagein   151  same   2432  2565  2858  0/1     0  hop_failed         0  from map 2858 (11124, -4510, 79) to map 2858 (11066, -4416): walk hop 1/1 'walk' to (11066, -4416, 152) made no progress for 45 s (181 yd left, path);
 Rtstageout   11  same   2248  2339  2552  1/1     0  arrived           35
 Rtstageout   25  same   2339  2339  2552  1/1     0  arrived           26
+Rtstageout   93  cross  2339    84     0  1/3     0  cleared           28
+Rtstageout  100  same     84    84     0  0/1     0  logout            29
+Rtstageout  104  same     84    84     0  0/1     0  island_recovery   45  from map 0 (-8990, 877, 64) to map 0 (-8625, 798): walk hop 1/1 'walk' to (-8625, 798, 97) made no progress for 45 s (375 yd left, path); off the navm
+Rtstageout  112  same     84    84     0  0/1     0  cleared           36
+Rtstageout  117  same   2432  2432  2858  1/1     0  arrived            9
+Rtstageout  119  same   2432  2432  2858  1/1     0  arrived           21
+Rtstageout  121  same   2432  2565  2858  1/1     0  arrived           16
+Rtstageout  127  same   2565  2565  2858  1/1     0  arrived           15
+Rtstageout  130  same   2565  2565  2858  1/1     0  arrived           20
+Rtstageout  132  same   2565  2565  2858  1/1     0  arrived            6
+Rtstageout  134  same   2565  2565  2858  0/1     0  logout            25
+Rtstageout  144  same   2432  2432  2858  1/1     0  arrived           50
 Rtvaultin    17  cross  2512  2509  2916  1/3     0  cleared           36
 Rtvaultin    26  same   2509  2509  2916  1/1     0  arrived           51
 Rtvaultin    32  same   2509  2509  2916  1/1     0  arrived           62
@@ -94,6 +161,11 @@ Rtvaultout       19    2     3584  done         map_changed  Follow the tunnel
 Rtcavein         34    2       13  done         map_changed  Click the Portal to Bel'ameth
 Rtcavein         67    2     3566  done         map_changed  Follow the tunnel
 Rtcaveout        66    2     3567  done         map_changed  Follow the tunnel
+Rtstageout       93    2        7  trip_closed  cleared      Click the Portal to Stormwind
+Rtstagein       103    2        7  trip_closed  cleared      Click the Portal to Stormwind
+Rtdeepsin       114    2        7  trip_closed  cleared      Click the Portal to Stormwind
+Rtminein        153    2     3577  done         map_changed  Fly down into the hole and|nfo
+
    name     plans  found  replans  hearths        maps
 ----------  -----  -----  -------  -------  ----------------
 Rtamanin        1      1        0        0  0

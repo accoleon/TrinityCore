@@ -1,0 +1,14 @@
+# The replan bound: on a build that loads edge 3577 as a walk, both ends of the hole.
+defaults
+  gear provision dps normal
+  goal questing
+
+bot Rtdeepsin human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
+
+bot Rtdeepsout human male warrior fury
+  level 80
+  at 2601 2467.02 -2393.71 408.57
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 2

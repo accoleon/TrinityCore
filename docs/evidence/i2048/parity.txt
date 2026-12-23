@@ -1,0 +1,24 @@
+router parity: Phillip [step] map 2444 (3723, 259) found=1 hops=1 cost 2.581s fast 197 us (251 links, 2 expanded) reference 78 us (251 links, 2 expanded) ok
+router parity: Yves [step] map 2444 (3723, 259) found=1 hops=1 cost 2.360s fast 60 us (251 links, 2 expanded) reference 68 us (251 links, 2 expanded) ok
+router parity: Keelor [step] map 2444 (3723, 259) found=1 hops=1 cost 2.835s fast 58 us (251 links, 2 expanded) reference 67 us (251 links, 2 expanded) ok
+router parity: Halsey [step] map 2444 (1495, -313) found=1 hops=1 cost -1000000.000s fast 34 us (0 links, 0 expanded) reference 33 us (0 links, 0 expanded) ok
+router parity: Fanley [step] map 2444 (3723, 259) found=1 hops=1 cost 2.784s fast 52 us (251 links, 2 expanded) reference 65 us (251 links, 2 expanded) ok
+router parity: Kevyn [step] map 2444 (3723, 259) found=1 hops=1 cost 2.285s fast 51 us (251 links, 2 expanded) reference 62 us (251 links, 2 expanded) ok
+router parity: Hrwarr [step] map 2444 (3723, 259) found=1 hops=1 cost 2.648s fast 49 us (251 links, 2 expanded) reference 62 us (251 links, 2 expanded) ok
+router parity: Hrdruid [step] map 2444 (3723, 259) found=1 hops=1 cost 2.308s fast 50 us (251 links, 2 expanded) reference 65 us (251 links, 2 expanded) ok
+router parity: Zenet [step] map 2444 (3731, 311) found=1 hops=1 cost 7.564s fast 49 us (251 links, 2 expanded) reference 62 us (251 links, 2 expanded) ok
+router parity: Lumenhald [step] map 0 (8088, -4281) found=1 hops=1 cost 0.274s fast 99 us (1323 links, 2 expanded) reference 259 us (1323 links, 2 expanded) ok
+router parity: Kalvin [step] map 2444 (161, -1369) found=1 hops=1 cost 0.028s fast 55 us (251 links, 2 expanded) reference 75 us (251 links, 2 expanded) ok
+router parity: Rtdeepsin [step] map 2552 (2482, -2674) found=1 hops=1 cost 0.000s fast 46 us (18 links, 2 expanded) reference 37 us (18 links, 2 expanded) ok
+router parity: Rtminein [trip] map 0 (-8625, 798) found=1 hops=5 cost 528.998s fast 236 us (12443 links, 299 expanded) reference 30422 us (210348 links, 299 expanded) ok
+router parity: Rtdeepsout [step] map 2858 (11014, -4404) found=0 hops=0 cost 0.000s fast 2459 us (234615 links, 5107 expanded) reference 336683 us (2346361 links, 5107 expanded) ok
+router parity: Rtstageout [trip] map 0 (-8625, 798) found=1 hops=1 cost 63.966s fast 1076 us (11184 links, 204 expanded) reference 20358 us (141597 links, 204 expanded) ok
+router parity: Rtstagein [trip] map 0 (-8625, 798) found=1 hops=3 cost 97.934s fast 263 us (12364 links, 289 expanded) reference 29879 us (205535 links, 289 expanded) ok
+router parity: Rtamanout [step] map 0 (4283, -7836) found=1 hops=1 cost 0.000s fast 232 us (1323 links, 2 expanded) reference 288 us (1323 links, 2 expanded) ok
+router parity: Rtamanin [step] map 0 (5036, -6569) found=1 hops=1 cost 0.000s fast 156 us (1323 links, 2 expanded) reference 297 us (1323 links, 2 expanded) ok
+router parity: Rtcavein [trip] map 0 (-8625, 798) found=1 hops=5 cost 1083.616s fast 361 us (31888 links, 557 expanded) reference 38289 us (283231 links, 557 expanded) ok
+router parity: Rtcaveout [trip] map 2444 (-3514, 981) found=1 hops=1 cost 127.331s fast 199 us (464 links, 3 expanded) reference 81 us (501 links, 3 expanded) ok
+router parity: Rtvaultout [step] map 0 (4283, -7836) found=1 hops=1 cost 0.274s fast 137 us (1323 links, 2 expanded) reference 274 us (1323 links, 2 expanded) ok
+router parity: Rtlordin [step] map 2532 (2290, 286) found=1 hops=1 cost 0.169s fast 79 us (5 links, 2 expanded) reference 65 us (5 links, 2 expanded) ok
+router parity: Rtlordout [step] map 2858 (10910, -4144) found=1 hops=1 cost 12.050s fast 58 us (5 links, 2 expanded) reference 47 us (5 links, 2 expanded) ok
+router parity: 23 plan(s), 0 mismatch(es), fast p99 2459 us, reference p99 336683 us

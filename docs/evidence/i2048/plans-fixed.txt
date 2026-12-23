@@ -1,0 +1,138 @@
+smoke-01-jf-sw-lita.json Rtdeepsout to 0 -8343.2998 from 870 1709.9 uimaps 371 84 found=0 hops=0 cost=0.0s edges
+smoke-03-sw-jf-lita.json Rtdeepsout to 870 1709.9 from 0 -8343.2998 uimaps 84 371 found=1 hops=5 cost=527.2s edges 74
+smoke-04-sw-jf-no-event.json Rtdeepsout to 870 1709.9 from 0 -8343.2998 uimaps 84 371 found=1 hops=5 cost=527.2s edges 74
+smoke-05-if-bl-l20.json Rtdeepsout to 0 -11038.0 from 0 -4606.0 uimaps 87 51 found=1 hops=11 cost=897.0s edges 1028 1224 992
+smoke-06-if-bl-l60.json Rtdeepsout to 0 -11038.0 from 0 -4606.0 uimaps 87 51 found=1 hops=11 cost=897.0s edges 1028 1224 992
+smoke-07-vald-sw.json Rtdeepsout to 0 -8343.2998 from 2444 164.6 uimaps 2112 84 found=1 hops=7 cost=1605.2s edges 16 44
+smoke-08-h-jf-org-lita.json Rtlordin to 1 1906.9 from 870 1709.9 uimaps 371 85 found=0 hops=0 cost=0.0s edges
+smoke-10-h-vald-org.json Rtlordin to 1 1906.9 from 2444 164.6 uimaps 2112 85 found=0 hops=0 cost=0.0s edges
+guide-000 Rtdeepsout to 571 5149.7 from 1220 3538.9 uimaps 641 127 found=1 hops=9 cost=555.4s edges 19 12 71 93
+guide-001 Rtdeepsout to 1220 1744.6 from 1220 4083.0 uimaps 750 680 found=1 hops=5 cost=558.2s edges
+guide-002 Rtdeepsout to 2222 -6892.3 from 1220 279.4 uimaps 680 1565 found=0 hops=0 cost=0.0s edges
+guide-003 Rtdeepsout to 2081 1632.4 from 2081 1632.4 uimaps 1186 1186 found=1 hops=1 cost=0.0s edges
+guide-004 Rtdeepsout to 2222 -5950.4 from 530 -174.7 uimaps 102 1824 found=0 hops=0 cost=0.0s edges
+guide-005 Rtdeepsout to 870 3433.2 from 870 1220.4 uimaps 433 379 found=1 hops=3 cost=435.7s edges
+guide-006 Rtdeepsout to 2818 839.4 from 3047 -4523.8 uimaps 2619 2418 found=0 hops=0 cost=0.0s edges
+guide-007 Rtdeepsout to 0 -2230.6 from 0 -5475.9 uimaps 469 14 found=1 hops=21 cost=717.1s edges 1043
+guide-008 Rtdeepsout to 1642 173.1 from 2668 -879.7 uimaps 2228 1173 found=0 hops=0 cost=0.0s edges
+guide-009 Rtdeepsout to 0 -8079.3 from 0 -5692.8 uimaps 27 36 found=1 hops=11 cost=888.4s edges
+guide-010 Rtdeepsout to 0 -4738.8 from 1669 4837.4 uimaps 882 241 found=0 hops=0 cost=0.0s edges
+guide-011 Rtdeepsout to 2175 -435.1 from 2175 -435.1 uimaps 1409 1409 found=1 hops=1 cost=0.0s edges
+guide-012 Rtdeepsout to 2731 2272.9 from 2454 508.8 uimaps 2184 2306 found=0 hops=0 cost=0.0s edges
+guide-013 Rtdeepsout to 2570 5779.6 from 2570 5779.6 uimaps 2109 2109 found=1 hops=1 cost=0.0s edges
+guide-014 Rtdeepsout to 2548 -1299.2 from 1 -2910.2 uimaps 462 2200 found=0 hops=0 cost=0.0s edges
+guide-015 Rtdeepsout to 1642 2754.3 from 1642 -1137.2 uimaps 1163 864 found=1 hops=5 cost=917.5s edges
+guide-016 Rtdeepsout to 1865 2138.4 from 3047 -4505.6 uimaps 2618 971 found=0 hops=0 cost=0.0s edges
+guide-017 Rtdeepsout to 2222 -1817.4 from 2222 -1817.4 uimaps 1672 1672 found=1 hops=1 cost=0.0s edges
+guide-018 Rtdeepsout to 1116 1887.0 from 2512 -7950.2 uimaps 2091 582 found=0 hops=0 cost=0.0s edges
+guide-019 Rtdeepsout to 1116 1888.5 from 1116 6901.2 uimaps 525 582 found=1 hops=7 cost=1243.1s edges
+guide-020 Rtdeepsout to 0 6012.6 from 1 -2160.4 uimaps 70 2512 found=0 hops=0 cost=0.0s edges
+guide-021 Rtdeepsout to 1220 -481.9 from 1220 3819.0 uimaps 641 630 found=1 hops=7 cost=391.0s edges 19 12 72
+guide-022 Rtdeepsout to 0 -11906.0 from 1220 4083.0 uimaps 750 17 found=1 hops=17 cost=1414.4s edges 19 12 1224 992
+guide-023 Rtdeepsout to 1481 1179.5 from 1481 1103.6 uimaps 672 672 found=1 hops=1 cost=273.5s edges
+guide-024 Rtdeepsout to 1064 5671.4 from 870 -664.7 uimaps 418 504 found=0 hops=0 cost=0.0s edges
+guide-025 Rtdeepsout to 530 -174.7 from 530 -206.2 uimaps 100 102 found=1 hops=9 cost=435.9s edges 85 77
+guide-026 Rtdeepsout to 1643 -1004.8 from 1 9753.1 uimaps 57 896 found=1 hops=10 cost=772.4s edges 47 43 76
+guide-027 Rtdeepsout to 2916 5249.0 from 2916 6307.2 uimaps 2613 2636 found=1 hops=5 cost=198.8s edges
+guide-028 Rtdeepsout to 0 7341.2 from 0 -4738.8 uimaps 241 2437 found=0 hops=0 cost=0.0s edges
+guide-029 Rtdeepsout to 2801 -638.9 from 2801 -1093.7 uimaps 2379 2384 found=1 hops=5 cost=131.4s edges
+guide-030 Rtdeepsout to 0 2360.4 from 0 11431.0 uimaps 2649 23 found=0 hops=0 cost=0.0s edges
+guide-031 Rtdeepsout to 1220 4817.7 from 1220 2542.5 uimaps 680 641 found=1 hops=3 cost=1197.0s edges
+guide-032 Rtdeepsout to 2147 -563.0 from 0 -8913.1 uimaps 425 1681 found=0 hops=0 cost=0.0s edges
+guide-033 Rtdeepsout to 1643 1025.8 from 1643 2342.7 uimaps 1183 1171 found=1 hops=3 cost=297.0s edges
+guide-034 Rtdeepsout to 1750 -4071.6 from 2801 -638.9 uimaps 2384 891 found=0 hops=0 cost=0.0s edges
+guide-035 Rtdeepsout to 530 -4260.7 from 530 9984.1 uimaps 110 468 found=0 hops=0 cost=0.0s edges
+guide-036 Rtdeepsout to 1468 4325.9 from 530 -2670.4 uimaps 106 679 found=0 hops=0 cost=0.0s edges
+guide-037 Rtdeepsout to 1220 2869.4 from 1220 5869.9 uimaps 650 641 found=1 hops=3 cost=589.3s edges
+guide-038 Rtdeepsout to 0 -4880.6 from 0 -5530.9 uimaps 48 1361 found=1 hops=5 cost=294.7s edges 987
+guide-039 Rtdeepsout to 1220 2022.3 from 1220 -927.8 uimaps 627 680 found=0 hops=0 cost=0.0s edges
+guide-040 Rtdeepsout to 3047 -4170.9 from 0 -465.8 uimaps 21 2599 found=0 hops=0 cost=0.0s edges
+guide-041 Rtdeepsout to 3070 2866.1 from 3070 -1285.5 uimaps 2593 2592 found=0 hops=0 cost=0.0s edges
+guide-042 Rtdeepsout to 0 -10544.8 from 1669 503.4 uimaps 830 42 found=0 hops=0 cost=0.0s edges
+guide-043 Rtdeepsout to 0 -10975.5 from 0 -7582.2 uimaps 32 42 found=1 hops=9 cost=905.7s edges
+guide-044 Rtdeepsout to 1116 3046.4 from 571 2322.6 uimaps 114 550 found=0 hops=0 cost=0.0s edges
+guide-045 Rtdeepsout to 2081 1632.4 from 2081 1632.4 uimaps 1186 1186 found=1 hops=1 cost=0.0s edges
+guide-046 Rtdeepsout to 2222 3205.6 from 530 -4260.7 uimaps 468 1961 found=0 hops=0 cost=0.0s edges
+guide-047 Rtdeepsout to 1669 4629.7 from 1669 503.4 uimaps 830 882 found=0 hops=0 cost=0.0s edges
+guide-048 Rtdeepsout to 1220 5309.0 from 2801 -778.2 uimaps 2379 650 found=0 hops=0 cost=0.0s edges
+guide-049 Rtdeepsout to 1116 6628.0 from 1116 5408.3 uimaps 624 525 found=0 hops=0 cost=0.0s edges
+guide-050 Rtdeepsout to 1220 5869.9 from 0 -925.2 uimaps 217 650 found=1 hops=13 cost=1957.1s edges 1028 13 18
+guide-051 Rtdeepsout to 730 854.9 from 730 854.9 uimaps 276 276 found=1 hops=1 cost=0.0s edges
+guide-052 Rtdeepsout to 2454 988.9 from 571 5814.2 uimaps 127 2133 found=1 hops=9 cost=1187.5s edges 94 91 13 3570
+guide-053 Rtdeepsout to 1 -6467.5 from 1 9922.1 uimaps 57 78 found=1 hops=19 cost=991.0s edges 406 61 45 13 16 44 65
+guide-054 Rtdeepsout to 1220 -842.1 from 1 9915.1 uimaps 89 627 found=0 hops=0 cost=0.0s edges
+guide-055 Rtdeepsout to 1 -1212.5 from 1 7168.6 uimaps 77 88 found=1 hops=11 cost=2120.5s edges
+guide-056 Rtdeepsout to 2512 3101.6 from 1220 2934.6 uimaps 680 2092 found=0 hops=0 cost=0.0s edges
+guide-057 Rtdeepsout to 1220 3543.6 from 1220 615.5 uimaps 680 634 found=1 hops=3 cost=647.4s edges
+guide-058 Rtdeepsout to 1669 -2934.5 from 2175 -435.1 uimaps 1409 885 found=0 hops=0 cost=0.0s edges
+guide-059 Rtdeepsout to 0 -465.8 from 0 -5567.4 uimaps 469 21 found=1 hops=7 cost=959.7s edges
+guide-060 Rtdeepsout to 1106 5797.2 from 1481 1103.6 uimaps 672 502 found=0 hops=0 cost=0.0s edges
+guide-061 Rtdeepsout to 0 -5307.5 from 0 2021.2 uimaps 18 201 found=1 hops=9 cost=1981.1s edges
+guide-062 Rtdeepsout to 1 10772.0 from 870 894.7 uimaps 433 460 found=0 hops=0 cost=0.0s edges
+guide-063 Rtdeepsout to 2796 -1034.8 from 2796 -1034.8 uimaps 2372 2372 found=1 hops=1 cost=0.0s edges
+guide-064 Rtdeepsout to 860 1461.6 from 0 -11906.0 uimaps 17 378 found=0 hops=0 cost=0.0s edges
+guide-065 Rtdeepsout to 870 4340.9 from 870 3609.7 uimaps 388 388 found=1 hops=1 cost=230.2s edges
+guide-066 Rtdeepsout to 870 2998.2 from 1 -1424.4 uimaps 66 379 found=1 hops=17 cost=1467.0s edges 11 12 74
+guide-067 Rtdeepsout to 1107 3122.3 from 1107 3122.3 uimaps 717 717 found=1 hops=1 cost=0.0s edges
+guide-068 Rtdeepsout to 1220 5869.9 from 870 1727.7 uimaps 1530 650 found=0 hops=0 cost=0.0s edges
+guide-069 Rtdeepsout to 1116 4457.0 from 1116 3611.5 uimaps 535 534 found=0 hops=0 cost=0.0s edges
+guide-070 Rtdeepsout to 1220 5309.0 from 2222 -6866.3 uimaps 1565 650 found=0 hops=0 cost=0.0s edges
+guide-071 Rtdeepsout to 654 -1207.0 from 654 -1818.3 uimaps 179 179 found=1 hops=1 cost=259.1s edges
+guide-072 Rtdeepsout to 2858 10900.4 from 1220 2014.4 uimaps 641 2566 found=0 hops=0 cost=0.0s edges
+guide-073 Rtdeepsout to 571 5807.8 from 571 3708.2 uimaps 115 127 found=1 hops=3 cost=423.0s edges
+guide-074 Rtdeepsout to 1106 5850.8 from 1479 987.0 uimaps 695 502 found=0 hops=0 cost=0.0s edges
+guide-075 Rtdeepsout to 1642 1256.3 from 1642 2206.1 uimaps 863 1009 found=1 hops=3 cost=629.3s edges
+guide-076 Rtdeepsout to 1 -1212.5 from 1 10772.0 uimaps 460 88 found=1 hops=21 cost=2119.1s edges 406 61 45 13 10
+guide-077 Rtdeepsout to 2801 -1093.7 from 2801 -300.7 uimaps 2382 2379 found=1 hops=5 cost=148.9s edges
+guide-078 Rtdeepsout to 2771 1557.0 from 1220 -481.9 uimaps 630 2405 found=0 hops=0 cost=0.0s edges
+guide-079 Rtdeepsout to 1481 1179.5 from 1481 1103.6 uimaps 672 672 found=1 hops=1 cost=273.5s edges
+guide-080 Rtdeepsout to 0 -10975.5 from 0 5054.8 uimaps 2437 42 found=0 hops=0 cost=0.0s edges
+guide-081 Rtdeepsout to 571 8646.4 from 571 3446.8 uimaps 116 170 found=0 hops=0 cost=0.0s edges
+guide-082 Rtdeepsout to 870 833.8 from 0 2360.4 uimaps 23 433 found=0 hops=0 cost=0.0s edges
+guide-083 Rtdeepsout to 571 6099.2 from 571 3446.8 uimaps 116 127 found=1 hops=7 cost=570.5s edges
+guide-084 Rtdeepsout to 1642 -433.7 from 1 -735.5 uimaps 463 1167 found=0 hops=0 cost=0.0s edges
+guide-085 Rtdeepsout to 530 7613.3 from 530 3769.6 uimaps 105 95 found=0 hops=0 cost=0.0s edges
+guide-086 Rtdeepsout to 0 10085.3 from 0 2912.9 uimaps 22 2424 found=0 hops=0 cost=0.0s edges
+guide-087 Rtdeepsout to 2738 1685.9 from 2738 -1332.4 uimaps 2472 2371 found=1 hops=1 cost=526.3s edges
+guide-088 Rtdeepsout to 1513 -880.7 from 0 265.5 uimaps 26 735 found=0 hops=0 cost=0.0s edges
+guide-089 Rtdeepsout to 2548 -2269.7 from 2548 -1299.2 uimaps 2200 2254 found=1 hops=3 cost=184.9s edges
+guide-090 Rtdeepsout to 2222 -5305.4 from 1513 -880.7 uimaps 735 1829 found=0 hops=0 cost=0.0s edges
+guide-091 Rtdeepsout to 0 6762.7 from 0 -9143.2 uimaps 84 2580 found=0 hops=0 cost=0.0s edges
+guide-092 Rtdeepsout to 1 -247.9 from 2364 4145.8 uimaps 1648 1 found=0 hops=0 cost=0.0s edges
+guide-093 Rtdeepsout to 1 -8471.2 from 1 -6294.2 uimaps 78 71 found=1 hops=3 cost=872.3s edges
+guide-094 Rtdeepsout to 870 833.8 from 1 -8116.0 uimaps 78 433 found=1 hops=19 cost=2290.2s edges 11 12 74
+guide-095 Rtdeepsout to 1220 1744.6 from 1220 4111.4 uimaps 750 680 found=1 hops=5 cost=553.1s edges
+guide-096 Rtdeepsout to 2570 5779.6 from 0 10085.3 uimaps 2424 2109 found=0 hops=0 cost=0.0s edges
+guide-097 Rtdeepsout to 1116 6588.5 from 1116 5489.4 uimaps 590 543 found=1 hops=3 cost=709.2s edges
+guide-098 Rtdeepsout to 1116 6986.7 from 1220 2008.8 uimaps 680 525 found=0 hops=0 cost=0.0s edges
+guide-099 Rtdeepsout to 571 5149.7 from 571 8646.4 uimaps 170 127 found=0 hops=0 cost=0.0s edges
+guide-100 Rtdeepsout to 571 5635.9 from 0 -9143.2 uimaps 84 119 found=1 hops=13 cost=1492.8s edges 71 93
+guide-101 Rtdeepsout to 2237 1660.7 from 2237 1660.7 uimaps 1534 1534 found=1 hops=1 cost=0.0s edges
+guide-102 Rtdeepsout to 1669 4629.7 from 654 -1517.8 uimaps 179 882 found=0 hops=0 cost=0.0s edges
+guide-103 Rtdeepsout to 1 -8116.0 from 1 -7069.6 uimaps 71 78 found=1 hops=3 cost=518.7s edges
+guide-104 Rtdeepsout to 870 1727.7 from 2364 4145.8 uimaps 1648 1530 found=0 hops=0 cost=0.0s edges
+guide-105 Rtdeepsout to 2081 1632.4 from 2081 1632.4 uimaps 1186 1186 found=1 hops=1 cost=0.0s edges
+guide-106 Rtdeepsout to 2818 839.4 from 1220 5626.8 uimaps 650 2418 found=0 hops=0 cost=0.0s edges
+guide-107 Rtdeepsout to 2444 5431.0 from 2444 -10.6 uimaps 2112 2151 found=0 hops=0 cost=0.0s edges
+guide-108 Rtdeepsout to 870 1727.7 from 2453 1646.4 uimaps 1911 1530 found=0 hops=0 cost=0.0s edges
+guide-109 Rtdeepsout to 1 -1168.5 from 1 -8471.2 uimaps 71 463 found=1 hops=13 cost=2341.8s edges
+guide-110 Rtdeepsout to 0 -4455.3 from 2444 7154.6 uimaps 2150 201 found=0 hops=0 cost=0.0s edges
+guide-111 Rtdeepsout to 1220 2022.3 from 1220 -927.8 uimaps 627 680 found=0 hops=0 cost=0.0s edges
+guide-112 Rtdeepsout to 1602 -359.6 from 1 -8471.2 uimaps 71 737 found=0 hops=0 cost=0.0s edges
+guide-113 Rtdeepsout to 2454 988.9 from 2454 508.8 uimaps 2184 2133 found=1 hops=3 cost=180.3s edges
+guide-114 Rtdeepsout to 2453 2703.7 from 530 -1606.4 uimaps 111 1912 found=0 hops=0 cost=0.0s edges
+guide-115 Rtdeepsout to 0 4311.3 from 0 293.5 uimaps 21 2512 found=0 hops=0 cost=0.0s edges
+guide-116 Rtdeepsout to 2222 3563.0 from 2552 2693.8 uimaps 2339 1649 found=0 hops=0 cost=0.0s edges
+guide-117 Rtdeepsout to 1220 4273.8 from 1220 5626.8 uimaps 650 739 found=0 hops=0 cost=0.0s edges
+guide-118 Rtdeepsout to 0 2360.4 from 2222 -1550.3 uimaps 1707 23 found=0 hops=0 cost=0.0s edges
+guide-119 Rtdeepsout to 530 3380.1 from 530 -3177.1 uimaps 97 105 found=1 hops=13 cost=1635.0s edges 327 43 77
+guide-120 Rtdeepsout to 2801 -300.7 from 1116 7477.7 uimaps 543 2382 found=0 hops=0 cost=0.0s edges
+guide-121 Rtdeepsout to 0 -8913.1 from 0 2021.2 uimaps 18 425 found=1 hops=15 cost=2018.6s edges 1028 1224
+guide-122 Rtdeepsout to 1116 6901.2 from 2263 559.1 uimaps 1532 525 found=0 hops=0 cost=0.0s edges
+guide-123 Rtdeepsout to 870 2297.4 from 870 1447.3 uimaps 1579 371 found=0 hops=0 cost=0.0s edges
+guide-124 Rtdeepsout to 1220 615.5 from 3047 -3848.5 uimaps 2599 680 found=0 hops=0 cost=0.0s edges
+guide-125 Rtdeepsout to 1642 -426.4 from 1642 223.9 uimaps 1173 1166 found=1 hops=2 cost=387.4s edges
+guide-126 Rtdeepsout to 1220 -834.3 from 1 7828.9 uimaps 80 627 found=0 hops=0 cost=0.0s edges
+guide-127 Rtdeepsout to 1513 -807.8 from 1513 -880.7 uimaps 735 735 found=1 hops=1 cost=17.7s edges
+guide-128 Rtdeepsout to 3047 -4505.6 from 2916 5054.1 uimaps 2509 2618 found=0 hops=0 cost=0.0s edges
+guide-129 Rtdeepsout to 0 -5475.9 from 0 10085.3 uimaps 2424 469 found=0 hops=0 cost=0.0s edges

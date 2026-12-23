@@ -1,0 +1,6 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_24_91_chara
+PASS  3  db  15 == 15  SELECT COUNT(*) FROM bot_travel_map_crossing c JOIN bot_trav
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM bot_travel_edge e LEFT JOIN bot_travel_
+PASS  5  log  1 >= 1  BotRouter: loaded .* 2 border\(s\) between two maps closed
+PASS  6  log  0 == 0  bot_travel
+check: 5 passed, 0 failed

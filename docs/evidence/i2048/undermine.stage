@@ -1,0 +1,9 @@
+# The diagnosed Undermine trip from the hole in Dornogal, edge 3577, to its end on map 2601.
+defaults
+  gear provision dps normal
+  goal questing
+
+bot Rtminein human male warrior fury
+  level 80
+  at 2552 2462.66 -2349.60 162.95
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Undermine (Full Zone)" step 2
