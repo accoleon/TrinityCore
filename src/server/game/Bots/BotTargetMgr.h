@@ -145,11 +145,11 @@ struct BotTargetState
     float UnhitBestDistance = 0.0f;         // the best walk distance seen (negative: none measured yet)
     // A creature whose chase has no path to the bot evades before the tracker above runs out and is picked
     // again. The time it was the bot's attacker with no path adds up per creature across those fights, and
-    // at Bot.Target.UnreachableMs the creature is excluded; a path held without a break starts it over.
+    // at Bot.Target.UnreachableMs the creature is excluded; standing in melee with a path, without a break, starts it over.
     struct NoPathEntry
     {
         uint32 NoPathMs = 0;                // the total as the bot's attacker with no path
-        uint32 ClearMs = 0;                 // the unbroken time as the bot's attacker with a path
+        uint32 ClearMs = 0;                 // the unbroken time as the bot's attacker in melee with a path
     };
     std::map<ObjectGuid, NoPathEntry> NoPath;   // bot-state: owner BotTargetState
     ObjectGuid NoPathTickTarget;            // the creature the previous tick engaged

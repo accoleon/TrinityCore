@@ -38,8 +38,8 @@ namespace
     // How long a creature the bot hits may stay unharmed while fighting no one before the bot gives up on its entry.
     constexpr uint32 BOT_UNHARMED_GIVE_UP_MS = 10000;
 
-    // The no-path total (`BotTargetState::NoPath`): the most one tick adds, and the unbroken time with a path
-    // that starts it over (longer than the moment between an engage and the first chase tick).
+    // The no-path total (`BotTargetState::NoPath`): the most one tick adds, and the unbroken time in melee with
+    // a path that starts it over (longer than the moment between an engage and the first chase tick).
     constexpr uint32 BOT_NO_PATH_MAX_TICK_MS = 1000;
     constexpr uint32 BOT_NO_PATH_RESET_MS = 2000;
 
@@ -2411,7 +2411,9 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             }
             else if (tracked != state.NoPath.end())
             {
-                tracked->second.ClearMs = tickMs ? tracked->second.ClearMs + tickMs : 0;
+                // Only a creature in melee has reached the bot: one that stalls at the end of a path short of it
+                // reads as having a path until the stall is counted.
+                tracked->second.ClearMs = tickMs && bot->IsWithinMeleeRange(t) ? tracked->second.ClearMs + tickMs : 0;
                 if (tracked->second.ClearMs >= BOT_NO_PATH_RESET_MS)
                     state.NoPath.erase(tracked);
             }
