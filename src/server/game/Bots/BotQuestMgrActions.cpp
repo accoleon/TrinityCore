@@ -5748,9 +5748,24 @@ GameObject* BotQuestMgr::FindStepZoneExitCaster(Player* bot, BotGuideStep const&
 
 void BotQuestMgr::WalkToSpellClick(Player* bot, State& state, Creature const* creature)
 {
-    // From another floor or far off the route's own walk gets there; beside it the arrival is exact.
+    // From another floor or far off the route's own walk gets there; beside it the arrival is exact. A floor that a
+    // portal or a lift leads to is reached by the router's trip.
     constexpr float SAME_FLOOR_YD = 6.0f;
+    constexpr uint32 FLOOR_ROUTE_RETRY_MS = 10000;
     float const x = creature->GetPositionX(), y = creature->GetPositionY(), z = creature->GetPositionZ();
+    if (uint32 const now = getMSTime(); std::fabs(z - bot->GetPositionZ()) > SAME_FLOOR_YD && !state.Trip.Mode && !bot->IsInCombat()
+        && (!state.SpellClickRouteMs || getMSTimeDiff(state.SpellClickRouteMs, now) >= FLOOR_ROUTE_RETRY_MS))
+    {
+        state.SpellClickRouteMs = now;
+        WorldLocation const dest(bot->GetMapId(), x, y, z);
+        BotRouterResult const route = PlanRoute(bot, state, dest);
+        if (route.Found && std::ranges::any_of(route.Hops, [](BotRouterHop const& hop) { return hop.Kind != "walk"; }))
+        {
+            TravelHost host(*this, bot, state);
+            sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, 0, std::string(), false, route, /*forRoute*/ false);
+            return;
+        }
+    }
     if (std::fabs(z - bot->GetPositionZ()) > SAME_FLOOR_YD || bot->GetExactDist2d(x, y) > BOT_APPROACH_RANGE)
         WalkToTarget(bot, state, x, y, z);
     else

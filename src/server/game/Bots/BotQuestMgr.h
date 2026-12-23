@@ -884,6 +884,7 @@ private:
         ObjectGuid SpellClickGuid;              // the creature last spell-clicked for a credit, how often in vain, and when
         uint32 SpellClickVain = 0;
         uint32 SpellClickMs = 0;
+        uint32 SpellClickRouteMs = 0;           // when a route to a spell-click target on another floor was last planned
         uint32 UncreditableWaitStep = UINT32_MAX;   // the kill row whose never spawned creature is waited for, and since when
         uint32 UncreditableWaitMs = 0;
     };
