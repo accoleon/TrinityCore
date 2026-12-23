@@ -1276,6 +1276,9 @@ private:
     /// running, so this cannot degenerate into kiting.
     /// @return true while the avoidance owns the movement generator.
     bool UpdateCombatHazardAvoidance();
+    /// Whether the engage chase of an open-world fight waits: a hazard escape has the bot's feet, or the way into melee reach of a
+    /// target that fights the bot leads into lasting harmful ground. The target comes out to the bot.
+    bool HoldsChaseAtGround(Unit* target, float standOff, char const* caller);
     /// A bot whose move would carry it into an area at a point as it strikes stands where it is until the strike has landed, whichever
     /// layer moved it. Asked while no hazard threatens the bot.
     bool UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards);

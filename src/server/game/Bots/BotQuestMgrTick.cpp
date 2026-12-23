@@ -1532,9 +1532,10 @@ bool BotQuestMgr::UpdateGoalLayers(Player* bot, GoalWork const& work, uint32* ne
         state.HasMoveTarget = false;
     }
 
+    // In a fight the bot's combat hazard layer runs before the goal.
     QuestTick tick{ bot, state, now, nextActionMs };
     if (TickTeleportAndTrace(tick) || TickForcedRest(tick) || TickTripClockAndAlive(tick) || TickMovieOrFlight(tick)
-        || TickThrottle(tick) || TickHazards(tick) || HoldForCast(bot, state, now))
+        || TickThrottle(tick) || (!bot->IsInCombat() && TickHazards(tick)) || HoldForCast(bot, state, now))
         return true;
 
     state.RestExit = "goal action";

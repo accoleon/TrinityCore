@@ -572,6 +572,14 @@ void BotAI::UpdateAI(uint32 diff)
     // The Prey goal owns its own hunts, from the Hunt Table to the turn-in; its clock is the quest controller's.
     if (goal == BotGoal::Prey && !inInstance)
     {
+        // In a fight the way out of a harmful area comes first; the goal's own moves wait for its end.
+        if ((me->IsInCombat() || _hazardAvoidActive) && UpdateCombatHazardAvoidance())
+        {
+            ClaimMove(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", now + MOVE_CLAIM_HOLD_MS);
+            StopFollow();
+            return;
+        }
+        ReleaseMove(MoveOwner::Hazard);
         if (slowDue || EngagedThisTick(now) || (_preyNextActionMs && int32(now - _preyNextActionMs) >= 0))
         {
             BotCastSiteScope const castSite(BotCastSite::Quest);

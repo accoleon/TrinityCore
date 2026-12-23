@@ -625,12 +625,57 @@ bool BotAI::WouldMoveBot(Player const* bot, MoveOwner asker)
     return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && (ai->StrikeHolds() || ai->CarriedKeepsFeet()));
 }
 
+bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
+{
+    constexpr uint32 HoldMaxMs = 10000;         // a target that does not come is chased all the same
+    constexpr uint32 HoldGapMs = 1000;          // a chase that did not ask for this long waits anew
+    if (me->GetMap()->IsDungeon())
+        return false;
+    // The escape's walk ends before the chase goes on.
+    if (MoveOwnerLive() == MoveOwner::Hazard && _hazardAvoidActive)
+        return true;
+    if (standOff > 0.0f || !me->IsInCombat() || target->GetVictim() != me)
+        return false;
+    float const reachYd = me->GetMeleeRange(target);
+    float const targetYd = me->GetExactDist2d(target);
+    if (targetYd <= reachYd)
+        return false;
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    if (ground.empty())
+        return false;
+    for (BotGroundWalk::Disk& disk : ground)
+        disk.Radius += BotHazard::COMBAT_TRIGGER_MARGIN;
+    float const mx = me->GetPositionX(), my = me->GetPositionY();
+    if (std::any_of(ground.begin(), ground.end(), [mx, my](BotGroundWalk::Disk const& disk) { return std::hypot(disk.X - mx, disk.Y - my) <= disk.Radius; }))
+        return false;
+    float const share = (targetYd - reachYd) / targetYd;
+    if (BotGroundWalk::InsideYards(mx, my, mx + (target->GetPositionX() - mx) * share, my + (target->GetPositionY() - my) * share, ground) <= 0.0f)
+        return false;
+
+    uint32 const now = getMSTime();
+    if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > HoldGapMs)
+    {
+        _groundLeg.HoldMs = now ? now : 1;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "chase_hold").Str("caller", caller).UInt("entry", target->GetEntry())
+            .UInt("areas", uint32(ground.size())).Real("target_yd", targetYd).Real("reach_yd", reachYd).Emit();
+    }
+    _groundLeg.HoldSeenMs = now;
+    if (getMSTimeDiff(_groundLeg.HoldMs, now) >= HoldMaxMs)
+        return false;
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+        motion->Remove(CHASE_MOTION_TYPE);
+    return true;
+}
+
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker, char const* caller)
 {
     // A chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).
     NoteBotEngage(bot, target);
     // A higher movement owner holds the bot's feet: the engage keeps its attack and skips the chase.
     if (!MayMoveBot(bot, asker, caller))
+        return;
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && ai->HoldsChaseAtGround(target, standOff, caller))
         return;
     // A facing cast on this target holds the bot's movement (its strafe or its stop) until
     // the cast ends; the quest controller's per-tick re-issue must not put the back-off chase back.
