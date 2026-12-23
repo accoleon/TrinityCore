@@ -1,0 +1,44 @@
+# Kaenius 8 yd from a druid where he stayed passive, then the first six ambushers again (they fought before the cast log was on)
+wth-char Andra
+key Escape
+type .gm on
+type .cheat god on
+type .go xyz 5892.5 -5011.0 179.8 0
+sleep 2
+type .npc add temp 246511
+type .go xyz 8272.8 -4182.9 44.6 0
+sleep 2
+type .npc add temp 247334
+console 'wth do Andra target Magister Sunbreaker'
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6245.5 -7579.7 140.3 0
+sleep 2
+type .npc add temp 247335
+console 'wth do Andra target Magistrix Emberlash'
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 5928.9 -4319.1 109.7 0
+sleep 2
+type .npc add temp 247336
+console 'wth do Andra target Senior Tinker Ozwold'
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6306.4 -4813.4 157.0 0
+sleep 2
+type .npc add temp 247337
+console 'wth do Andra target L-N-0R the Recycler'
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6741.4 -4901.9 168.0 0
+sleep 2
+type .npc add temp 247338
+console 'wth do Andra target Mordril Shadowfell'
+type .npc set data 1 0
+type .npc set data 1 1
+type .go xyz 6421.1 -6537.5 286.1 0
+sleep 2
+type .npc add temp 247339
+console 'wth do Andra target Deliah Gloomsong'
+type .npc set data 1 0
+type .npc set data 1 1

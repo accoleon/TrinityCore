@@ -149,7 +149,7 @@ AREAS = [
     (39319, 6, 1251426, '', 1251428, 'Flamestrike: burning ground, the 6 yd of the impact'),
     (39364, 3, None, 'at_prey_whirling_axe', 1251801, 'Whirling Axe: 3 yd is an estimate, the client data gives no size'),
     (39411, 40, 1252412, '', 1252408, "Call of the Void: the 40 yd of the damage aura's own radius"),
-    (41922, 6, 1255854, '', 1255855, 'Gravity Well: 6 yd is an estimate from the circle in the video'),
+    (41922, 6, 1255854, '', 1255855, "Gravity Well: the client draws the circle with a 6 yd radius, whatever radius the server sends"),
 ]
 
 

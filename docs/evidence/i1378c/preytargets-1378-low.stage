@@ -1,0 +1,37 @@
+# Consul Nebulor twice (one bot gets goal questing when the fight has begun), and healers and tanks (low damage) for
+# Mordril, Neydra, Zadu and Kaenius, so the fights reach every ability (item 1378).
+defaults
+  level 90
+  goal none
+
+bot Lowa nightelf male demonhunter havoc
+  gear provision dps heroic
+  at 0 6930.4 -3593.7 69.7
+
+bot Lowb nightelf male demonhunter havoc
+  gear provision dps heroic
+  at 0 6690.1 -4313.7 107.2
+
+bot Lowc human female priest holy
+  gear provision healer heroic
+  at 0 6737.4 -4901.9 167.5
+
+bot Lowd human male monk brewmaster
+  gear provision tank heroic
+  at 0 6417.1 -6537.5 285.6
+
+bot Lowe nightelf female druid restoration
+  gear provision healer heroic
+  at 0 5255.1 -4613.5 62.1
+
+bot Lowf human female paladin holy
+  gear provision healer heroic
+  at 0 6433.4 -5714.5 251.5
+
+bot Lowg orc male shaman restoration
+  gear provision healer heroic
+  at 0 4715.7 -6221.2 183.9
+
+bot Lowh human female paladin protection
+  gear provision tank heroic
+  at 0 6612.7 -3984.6 91.5

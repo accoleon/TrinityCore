@@ -1,0 +1,30 @@
+# One Normal Prey target next to each bot of preytargets-1378-low.stage
+wth-char Andra
+key Escape
+type .gm on
+type .cheat god on
+type .go xyz 6934.4 -3593.7 70.2 0
+sleep 2
+type .npc add temp 246510
+type .go xyz 6694.1 -4313.7 107.7 0
+sleep 2
+type .npc add temp 246510
+console 'bots goal Lowb questing'
+type .go xyz 6741.4 -4901.9 168.0 0
+sleep 2
+type .npc add temp 246494
+type .go xyz 6421.1 -6537.5 286.1 0
+sleep 2
+type .npc add temp 246494
+type .go xyz 5259.1 -4613.5 62.6 0
+sleep 2
+type .npc add temp 246517
+type .go xyz 6437.4 -5714.5 252.0 0
+sleep 2
+type .npc add temp 246517
+type .go xyz 4719.7 -6221.2 184.4 0
+sleep 2
+type .npc add temp 246500
+type .go xyz 6616.7 -3984.6 92.0 0
+sleep 2
+type .npc add temp 246511

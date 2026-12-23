@@ -137,3 +137,62 @@ Thornspeaker Edgath Celestial Wrath set 6-7 measured 6.4 8.9
 Grothoz, the Burning Shadow Corrupted Flames set 5-7 measured 7.2 6.2 12.1 7.2 6.4 7.2 7.0 6.2 14.1
 Dengzag, the Darkened Blaze Corrupted Flames set 5-7 measured 5.4 5.4
 intervals 111 inside the range + one cast bar 107
+
+# Wave 4: ambushers, low-damage bots, the passive targets, evade (build ce5c35f927b7, item level 266)
+# casts = successful SmartAI casts, bars = kicks (outcome, seconds after the pull), texts = lines said on `.npc set data 1 <group>`
+# (a slice-only smart_scripts row pair per ambusher, not in the branch). 247334 to 247339 fought twice: the cast log was off the first time.
+## Ambushers, tank bots (preytargets-1378-ambush.stage)
+247334 Magister Sunbreaker (ambusher) | Tamaa 665.2s | Pyroblast 1251415 casts 2 bars [('interrupted', 640.5), ('interrupted', 656.7)]; Searing Fireball 1251372 casts 3 bars [('interrupted', 9.1)] | hits {1251372: 7, 1251415: 1} | texts 2
+247335 Magistrix Emberlash (ambusher) | Tamab 665.1s | Pyroblast 1251415 casts 2 bars [('interrupted', 5.1), ('interrupted', 24.0), ('interrupted', 38.5), ('interrupted', 638.7)]; Searing Fireball 1251372 casts 3 bars [('interrupted', 10.3), ('interrupted', 19.9), ('interrupted', 28.3), ('interrupted', 643.8)] | hits {1251372: 2} | texts 2
+247336 Senior Tinker Ozwold (ambusher) | Tamac 647.2s | Multi-Shrink Ray 1252868 casts 2 bars [('interrupted', 3.0), ('interrupted', 20.5), ('interrupted', 629.5)]; Gut-Wrenching Shock 1252829 casts 2 bars [] | hits {1252829: 6} | texts 2
+247337 L-N-0R the Recycler (ambusher) | Tamad 627.7s | Multi-Shrink Ray 1252868 casts 1 bars [('interrupted', 2.2), ('interrupted', 621.3)]; Gut-Wrenching Shock 1252829 casts 1 bars [] | hits {1252829: 2} | texts 2
+247338 Mordril Shadowfell (ambusher) | Tamae 635.0s | Mind Rot 1253663 casts 2 bars [('interrupted', 2.4), ('interrupted', 19.4), ('interrupted', 614.6), ('interrupted', 631.7)]; Mass Mind Flay 1253677 casts 1 bars [] | hits {1253677: 10} | texts 2
+247339 Deliah Gloomsong (ambusher) | Tamaf 695.3s | Mind Rot 1253663 casts 9 bars [('interrupted', 2.7), ('interrupted', 20.5), ('interrupted', 37.4), ('interrupted', 56.5)]; Mass Mind Flay 1253677 casts 9 bars [] | hits {1253677: 48} | texts 2
+247340 Phaseblade Talasha (ambusher) | Tamag 28.5s | Void Laceration 1254093 casts 3 bars []; Umbral Daggers 1254163 casts 2 bars [] | hits {1254093: 3, 1254163: 2} | texts 2
+247341 Nexus-Edge Hadim (ambusher) | Tamah 27.2s | Void Laceration 1254093 casts 2 bars []; Umbral Daggers 1254163 casts 2 bars [('not-interruptible', 6.8)] | hits {1254093: 2, 1254163: 2} | texts 2
+247342 Jo'zolo the Breaker (ambusher) | Tamai 26.7s | Raging Strike 1251714 casts 4 bars [] | hits {1251714: 4} | texts 2
+247343 Zadu, Fist of Nalorakk (ambusher) | Tamaj 12.5s | Raging Strike 1251714 casts 2 bars [] | hits {1251714: 2} | texts 2
+247344 The Talon of Jan'alai (ambusher) | Tamak 23.6s | Earthgrab Totem 1254818 casts 2 bars []; Lava Burst 1254777 casts 3 bars [('interrupted', 5.3), ('interrupted', 22.4)] | hits {1254777: 1} | texts 2
+247345 The Wing of Akil'zon (ambusher) | Tamal 82.0s | Earthgrab Totem 1254818 casts 5 bars []; Lava Burst 1254777 casts 9 bars [('interrupted', 5.4), ('interrupted', 23.0), ('interrupted', 40.2), ('interrupted', 59.2)] | hits {1254777: 4} | texts 2
+247346 Ranger Swiftglade (ambusher) | Tamam 26.0s | Shoot 1249775 casts 7 bars []; Explosive Scattershot 1255170 casts 2 bars [] | hits {1249775: 6, 1255174: 1} | texts 2
+247347 Lieutenant Blazewing (ambusher) | Taman 37.0s | Shoot 1249775 casts 10 bars [('not-interruptible', 5.2), ('not-interruptible', 6.8), ('not-interruptible', 10.2), ('not-interruptible', 20.9)]; Explosive Scattershot 1255170 casts 2 bars [] | hits {1249775: 9, 1255174: 2} | texts 2
+247348 Petyoll the Razorleaf (ambusher) | Tamao 27.1s | Blooming Bolt 1255324 casts 3 bars [('interrupted', 2.2), ('interrupted', 19.8)]; Wildroot Weave 1246154 casts 1 bars [] | hits {1255324: 1} | texts 2
+247349 Lamyne of the Undercroft (ambusher) | Tamap 8.3s | Blooming Bolt 1255324 casts 1 bars [('interrupted', 3.1)]; Wildroot Weave 1246154 casts 1 bars [] | hits {} | texts 2
+247350 High Vindicator Vureem (ambusher) | Tamaq 27.2s | Impending Justice 1255466 casts 2 bars []; Zealous Hammer 1255452 casts 3 bars [] | hits {1255469: 2, 1255452: 3} | texts 2
+247351 Crusader Luxia Maxwell (ambusher) | Tamar 88.3s | Impending Justice 1255466 casts 5 bars []; Zealous Hammer 1255452 casts 11 bars [] | hits {1255469: 5, 1255452: 11} | texts 2
+247352 Praetor Singularis (ambusher) | Tamas 27.1s | Umbral Beam 1255885 casts 2 bars [('interrupted', 2.4), ('interrupted', 17.3)]; Void Curse 1255701 casts 3 bars [] | hits {1255701: 19} | texts 2
+247353 Consul Nebulor (ambusher) | Tamat 36.5s | Umbral Beam 1255885 casts 2 bars [('interrupted', 4.2), ('interrupted', 25.2)]; Void Curse 1255701 casts 4 bars [('interrupted', 10.2), ('interrupted', 19.4), ('interrupted', 36.0)] | hits {1255701: 6} | texts 2
+247354 Executor Kaenius (ambusher) | Tamau 22.8s | Void Slash 1252089 casts 2 bars [] | hits {1252089: 2} | texts 2
+247355 Imperator Enigmalia (ambusher) | Tamav 9.3s | Void Slash 1252089 casts 1 bars [] | hits {1252089: 2} | texts 2
+247356 Knight-Errant Bloodshatter (ambusher) | Tamaw 24.6s | Fatal Grasp 1256204 casts 2 bars []; Necrotic Coil 1256194 casts 2 bars [('interrupted', 8.7)] | hits {1256210: 2, 1256194: 1} | texts 2
+247357 Vylenna the Defector (ambusher) | Tamax 78.1s | Fatal Grasp 1256204 casts 6 bars []; Necrotic Coil 1256194 casts 6 bars [('interrupted', 8.0), ('interrupted', 23.2), ('interrupted', 46.7), ('interrupted', 72.3)] | hits {1256210: 6, 1256194: 2} | texts 2
+247358 Lost Theldrin (ambusher) | Tamay 36.4s | Murderous Lunge 1256749 casts 4 bars []; Vampiric Puncture 1256640 casts 3 bars [] | hits {1256640: 27, 1256757: 2} | texts 2
+247359 Neydra the Starving (ambusher) | Tamaz 60.4s | Murderous Lunge 1256749 casts 6 bars [('not-interruptible', 15.3), ('not-interruptible', 60.4)]; Vampiric Puncture 1256640 casts 5 bars [('not-interruptible', 5.8)] | hits {1256757: 5, 1256640: 45} | texts 2
+247360 Thornspeaker Edgath (ambusher) | Tamba 40.2s | Bristle Burst 1256934 casts 3 bars []; Celestial Wrath 1256894 casts 5 bars [('interrupted', 7.4), ('interrupted', 26.6)] | hits {1256934: 9, 1256894: 11} | texts 2
+247361 Thorn-Witch Liset (ambusher) | Tambb 10.0s | Bristle Burst 1256934 casts 1 bars []; Celestial Wrath 1256894 casts 1 bars [('interrupted', 7.0)] | hits {1256934: 2} | texts 2
+247362 Grothoz, the Burning Shadow (ambusher) | Tambc 23.4s | Shadowflame Burst 1257802 casts 1 bars []; Corrupted Flames 1257542 casts 3 bars [('interrupted', 6.4)] | hits {1257802: 1, 1257542: 6} | texts 2
+247363 Dengzag, the Darkened Blaze (ambusher) | Tambd 78.1s | Shadowflame Burst 1257802 casts 4 bars []; Corrupted Flames 1257542 casts 12 bars [('interrupted', 5.9), ('interrupted', 23.7), ('interrupted', 43.2), ('interrupted', 60.6)] | hits {1257802: 3, 1257542: 39} | texts 2
+## Low-damage bots (preytargets-1378-low.stage); entries that fought more than once are summed
+246510 Consul Nebulor | Lowb 283.4s | Void Curse 1255701 casts 24 bars [('interrupted', 2.2), ('interrupted', 17.6), ('interrupted', 36.2), ('interrupted', 235.1)]; Gravity Well 1255851 casts 11 bars []; Umbral Beam 1255885 casts 9 bars [] | hits {1255701: 58, 1255854: 108, 1255885: 3} | texts 0
+246494 Mordril Shadowfell | Lowc 40.8s | Mind Rot 1253663 casts 5 bars [('interrupted', 21.0), ('interrupted', 37.0)]; Mass Mind Flay 1253677 casts 3 bars [] | hits {1253677: 9, 1253663: 5} | texts 0
+246517 Neydra the Starving | Lowf 134.6s | Murderous Lunge 1256749 casts 14 bars []; Vampiric Puncture 1256640 casts 14 bars []; Arcane Devour 1256691 casts 14 bars [] | hits {1256757: 14, 1256640: 183, 1256693: 8} | texts 0
+246500 Zadu, Fist of Nalorakk | Lowg 196.7s | Raging Strike 1251714 casts 10 bars []; Whirling Axe 1251801 casts 6 bars [] | hits {1251714: 9, 1251805: 8} | texts 0
+246511 Executor Kaenius | Lowh 44.3s | Void Slash 1252089 casts 4 bars [('not-interruptible', 29.0), ('not-interruptible', 42.8)]; Call of the Void 1252408 casts 3 bars [('not-interruptible', 5.3), ('not-interruptible', 5.9), ('not-interruptible', 19.5)]; Orbital Burst 1252522 casts 3 bars [('not-interruptible', 10.2)] | hits {1252089: 7, 1252412: 6, 1252522: 3} | texts 0
+## Consul Nebulor: order of the casts per creature (!91 = NOT_READY after a kick)
+246510-0000000881: Curse Curse WELL Beam Curse WELL Curse Beam
+246510-0000000882: (Curse refused, PREVENTED_BY_MECHANIC) Curse WELL Beam Curse Curse WELL
+246510-00000001BB: Curse Curse WELL Beam Curse Curse!91 Curse WELL Curse Beam Curse WELL Curse Beam
+246510-00000001BC: Curse Curse WELL Curse Beam Curse WELL Beam Curse Curse WELL Curse!91 Beam!91 Curse Curse
+246510-000000019C: Curse Curse!91 (Curse refused, PREVENTED_BY_MECHANIC) Curse WELL Beam Curse!91
+## Consul Nebulor and the bots' goal, both havoc
+Lowa	goal none	won after 49.5 s, 88 % to 14 % health	never leaves the well: position (6934.4, -3593.7) for every tick
+Lowb	goal questing	won after 51.2 s, 100 % to 49 % health	steps out ("avoiding") and back ("clear") every 0.4 to 1 s: 16 avoiding / 16 clear events; 36 Gravity Well ticks (329K) against Lowa's 72 (260K after absorbs and defensives)
+## Zadu, evade: the bot is teleported 480 yd away in the fight and back 13 s later
+07:45:19 engage, target 100 %; 07:45:22 Raging Strike; 07:45:29 Whirling Axe; 475,967 of 778,152 damage dealt
+07:45:38 fight ends (evade); 07:45:51 the same creature (guid ...1DC) engages again, target 100 %; 07:45:54 Raging Strike; 07:45:59 Whirling Axe; killed 07:46:17
+## The three targets that stayed passive in wave 1: spawned 8 yd east of the bot (`.bots eyes`, `.bots floors`, GM.log)
+246500	bot (5327.1, -6112.8, 255.8)	spawn point (5335.1, -6112.8) lies inside the model of building WMO 16762: line of sight blocked at every floor there
+246510	bot (4850.3, -4032.5, 39.1)	at (4858.3, -4032.5) the ground is 27.5, 11.6 yd below the bot's walkway: line of sight blocked
+246511	bot (5884.5, -5011.0, 179.3)	at (5892.5, -5011.0) the GM fell through the floor, "Z: 2.9021301" when the command ran: the creature stood 176 yd below
+Spawned 4 yd east of the same three bots (same specializations) all three attacked 5 s later: 07:19:55, 07:20:06, 07:20:17
+Landed: Mass Mind Flay 1253677 67 ticks (438K) on Mordril's two bots, Arcane Devour's 1256693 8 hits (651K) on Neydra's two bots
