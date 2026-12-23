@@ -810,6 +810,7 @@ private:
             uint32 BoonMoveMs = 0;
             uint32 BoonActMs = 0;       // the last tick the puller walked to the boon: its stall clock runs only then
             uint32 BoonFetchMs = 0;     // when the spawns a member may fetch a boon from alone were last judged (`WalkGuard`)
+            std::set<uint64> BoonFarLogged; // the spawns whose fetch was refused as too far, logged once each
             uint64 BoonFetchKey = 0;    // and the nearest one it reaches without waking a creature (0: none)
             ObjectGuid BoonGuard;       // the route creature the boon last waited for (`BotPullApproachOrders::RouteGuard`)
             /// A chained gather's party stand beside a boon spawn (`BotBoonOrders`): the chain whose stand formed there and

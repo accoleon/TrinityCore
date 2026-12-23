@@ -406,6 +406,17 @@ TEST_CASE("BotDungeonPrepRules: all the waits for a member far behind share one 
     REQUIRE_FALSE(FarWaitSpent(90000, 0));
 }
 
+TEST_CASE("BotDungeonPrepRules: the party pulls on while one damage dealer runs to it", "[bots][dungeonprep]")
+{
+    using BotDungeonPrepRules::PullsWithout;
+    // 182 yd at 7 yd a second.
+    REQUIRE(PullsWithout(true, 1, false, 26000));
+    REQUIRE_FALSE(PullsWithout(false, 1, false, 26000));
+    REQUIRE_FALSE(PullsWithout(true, 2, false, 26000));
+    REQUIRE_FALSE(PullsWithout(true, 1, true, 26000));
+    REQUIRE_FALSE(PullsWithout(true, 1, false, 47000));
+}
+
 TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")
 {
     REQUIRE(BoonFetchedAlone(true, true, 215.0f, 40.0f));
@@ -413,6 +424,9 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE_FALSE(BoonFetchedAlone(true, true, 28.0f, 40.0f));
     REQUIRE_FALSE(BoonFetchedAlone(false, true, 215.0f, 40.0f));
     REQUIRE_FALSE(BoonFetchedAlone(true, false, 215.0f, 40.0f));
+    // One across the dungeon is left: the walk there and back takes the member out of two minutes of fights.
+    REQUIRE(BoonWorthFetch(126.5f));
+    REQUIRE_FALSE(BoonWorthFetch(440.0f));
 
     // Away while its order is open, wherever it stands; then until it is back or the return time is over.
     REQUIRE(FetcherAway(true, 5.0f, 40.0f, 0, 90000));

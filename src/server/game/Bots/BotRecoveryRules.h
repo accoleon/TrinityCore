@@ -102,6 +102,11 @@ namespace BotRecoveryRules
     /// visibility range \a rangeYd of a player moves. One on its way home farther off stands still, evading, until a player comes near.
     constexpr bool MapUpdates(float playerYd, float rangeYd) { return playerYd >= 0.0f && playerYd <= rangeYd; }
 
+    /// The range a creature on its way home holds a run-back within: \a rangeYd for a member that waits, less for one whose wait has ended
+    /// (\a released). Its first steps would otherwise bring the creature back into the range and stop it again, tick by tick.
+    constexpr float RUN_BACK_GOES_YD = 20.0f;
+    constexpr float HoldRangeYd(float rangeYd, bool released) { return released ? rangeYd - RUN_BACK_GOES_YD : rangeYd; }
+
     /// Whether the creature still has to go home before the party runs back. One that stands in combat with no living member
     /// near does not: its combat is with members it cannot come to (a summon that never moves), and no wait ends it. Neither does one
     /// the map does not update: it walks on only when the party comes nearer, and is home before the party is there.

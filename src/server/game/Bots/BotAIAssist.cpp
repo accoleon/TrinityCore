@@ -1843,7 +1843,9 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly)
     std::vector<BotAssistRules::HeldSpotView> views;
     auto const consider = [&](Unit* unit)
     {
-        if (!unit || std::find(enemies.begin(), enemies.end(), unit) != enemies.end() || !IsAssistTargetInReach(unit) || !IsPartyFighting(unit)
+        if (!unit || BotAssistRules::EscapePassesOver(_hazardAvoidActive, unit->GetGUID() == _hazardSource, unit->GetGUID() == _assistTarget))
+            return;
+        if (std::find(enemies.begin(), enemies.end(), unit) != enemies.end() || !IsAssistTargetInReach(unit) || !IsPartyFighting(unit)
             || CarriesNoDamageMark(unit) || (_targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
                 && _targetOrder.Target == unit->GetGUID()))
             return;

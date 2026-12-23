@@ -96,6 +96,36 @@ namespace BotShelterPlan
         return {};
     }
 
+    /// The yards of the walk along \a points before it leaves the hazard's reach (world x below \a fromX) for good, and where it leaves it
+    /// (\a out). None: the walk ends in its reach.
+    inline std::optional<float> ExposedYd(std::vector<Point> const& points, float fromX, Point& out)
+    {
+        if (points.empty() || points.back().first >= fromX)
+            return std::nullopt;
+        std::size_t last = points.size();
+        for (std::size_t i = 0; i < points.size(); ++i)
+            if (points[i].first >= fromX)
+                last = i;
+        if (last == points.size())
+        {
+            out = points.front();
+            return 0.0f;
+        }
+        float yd = 0.0f;
+        for (std::size_t i = 1; i <= last; ++i)
+            yd += std::hypot(points[i].first - points[i - 1].first, points[i].second - points[i - 1].second);
+        Point const& a = points[last];
+        Point const& b = points[last + 1];
+        float const part = (a.first - fromX) / (a.first - b.first);
+        out = { a.first + (b.first - a.first) * part, a.second + (b.second - a.second) * part };
+        return yd + std::hypot(out.first - a.first, out.second - a.second);
+    }
+
+    /// Whether the tank on its way out of the hazard's reach goes on when the others seek shelter: \a outMs of the way are left and end
+    /// \a WALK_OUT_SPARE_MS before the hazard (\a untilHazardMs).
+    constexpr uint32 WALK_OUT_SPARE_MS = 1000;
+    constexpr bool WalksOut(uint32 outMs, uint32 untilHazardMs) { return outMs + WALK_OUT_SPARE_MS <= untilHazardMs; }
+
     /// While the way to a pack would meet the hazard (`Leave`: wind_first), the tank walks on to a shelter nearer to the pack: it is
     /// there \a slackMs before the hazard and \a gainYd of the way is behind it.
     constexpr float WALK_ON_MIN_YD = 20.0f;

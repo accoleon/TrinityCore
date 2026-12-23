@@ -244,6 +244,9 @@ private:
     static Party& PartyOf(BotInstanceController& controller, Run const& run);
     static void CloseOrder(BotInstanceController& controller, ObjectGuid party, BotOrder::OrderState state, BotOrder::Reason why, uint32 now);
 
+    /// Stops the puller's walk for a target it picked, but not its walk on to a shelter: the commit decides that one each tick.
+    static void AnchorForPick(Player* tank, bool movementOverridden);
+
     /// The tick's bookkeeping before any pull decision: the chain end, the dead or wiped puller (false: the tick
     /// ends), the engaged rows, the boss-pull trash row, the next boss for the cooldown reserve and the tank's trail.
     static bool PullerPrelude(BotInstanceController& controller, Player* bot, Run& run, uint32 now);

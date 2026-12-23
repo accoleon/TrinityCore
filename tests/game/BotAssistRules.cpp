@@ -179,3 +179,11 @@ TEST_CASE("BotAssistRules: a creature at the edge of reach is held, not taken an
     CHECK(held);
     CHECK(drops == 0);
 }
+
+TEST_CASE("BotAssistRules: an escape does not take the enemy whose ground it leaves", "[bots][assist]")
+{
+    CHECK(BotAssistRules::EscapePassesOver(true, true, false));
+    CHECK_FALSE(BotAssistRules::EscapePassesOver(true, true, true));    // the enemy it strikes already
+    CHECK_FALSE(BotAssistRules::EscapePassesOver(true, false, false));
+    CHECK_FALSE(BotAssistRules::EscapePassesOver(false, true, false));
+}

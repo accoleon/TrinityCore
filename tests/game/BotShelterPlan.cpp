@@ -641,3 +641,30 @@ TEST_CASE("BotShelterPlan: a member leaves its shelter for the tank's only when 
     REQUIRE_FALSE(LeavesForTanks(HEAL_APART_YD));
     REQUIRE(LeavesForTanks(66.0f));
 }
+
+TEST_CASE("BotShelterPlan: a pack beyond the hazard's reach asks for the walk out of it only", "[bots][shelter]")
+{
+    BotShelterPlan::Point out;
+    // Harsh Winds reach Enduring Winter from x 4369 on; the pack stands at x 4315.
+    std::optional<float> const yd = BotShelterPlan::ExposedYd({ { 4421.0f, -5506.0f }, { 4399.0f, -5530.0f }, { 4339.0f, -5590.0f }, { 4315.0f, -5601.0f } }, 4369.0f, out);
+    REQUIRE(yd);
+    REQUIRE(std::abs(*yd - (32.56f + 42.43f)) < 0.1f);
+    REQUIRE(std::abs(out.first - 4369.0f) < 0.01f);
+    REQUIRE(std::abs(out.second + 5560.0f) < 0.01f);
+    // The way there and back is longer than the calm that is left, the way out is not.
+    REQUIRE(BotShelterPlan::Leave(46776, 37000, 15082).Hold);
+    REQUIRE_FALSE(BotShelterPlan::Leave(uint32(*yd / 7.0f * 1000.0f) + 3000, 37000, 15082).Hold);
+    REQUIRE(BotShelterPlan::Leave(uint32(*yd / 7.0f * 1000.0f) + 3000, 37000, 9035).Hold);
+    // A walk that comes back into the reach counts up to its last way out.
+    std::optional<float> const twice = BotShelterPlan::ExposedYd({ { 10.0f, 0.0f }, { -10.0f, 0.0f }, { 10.0f, 0.0f }, { -10.0f, 0.0f } }, 0.0f, out);
+    REQUIRE(twice);
+    REQUIRE(std::abs(*twice - 50.0f) < 0.01f);
+    // A pack in the reach has no such way; a walk that never enters it is free.
+    REQUIRE_FALSE(BotShelterPlan::ExposedYd({ { -10.0f, 0.0f }, { 10.0f, 0.0f } }, 0.0f, out));
+    REQUIRE_FALSE(BotShelterPlan::ExposedYd({}, 0.0f, out));
+    REQUIRE(BotShelterPlan::ExposedYd({ { -10.0f, 0.0f }, { -20.0f, 0.0f } }, 0.0f, out) == 0.0f);
+    // As the others seek shelter the tank goes on only when it is out in time.
+    REQUIRE(BotShelterPlan::WalksOut(4700, 5800));
+    REQUIRE_FALSE(BotShelterPlan::WalksOut(4900, 5800));
+    REQUIRE_FALSE(BotShelterPlan::WalksOut(0, 0));
+}

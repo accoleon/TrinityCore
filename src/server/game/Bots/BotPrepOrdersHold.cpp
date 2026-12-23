@@ -488,6 +488,12 @@ bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* an
         return false;
     bool spent = false;
     float const radius = GatherRadiusFor(anchor);
+    // The members the next pull would miss: far behind, or dead. A passage needs every member at the one that opens it.
+    uint32 farMembers = std::string_view(hold) == "passage" ? 2 : 0;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && member != anchor && (!member->IsAlive() || !member->IsInWorld()
+            || member->GetMap() != anchor->GetMap() || anchor->GetExactDist(member) > radius))
+            ++farMembers;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -517,14 +523,16 @@ bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* an
             far.NeedsLink = overYd >= 0.0f || BotCrossOrders::NeedsLink(member, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ());
             far.ComesMs = uint32((overYd >= 0.0f ? overYd : yd) / std::max(1.0f, member->GetSpeed(MOVE_RUN)) * 1000.0f);
         }
-        if (!BotDungeonPrepRules::FarWaitSpent(far.HeldMs, boundMs))
+        bool const without = !group->isRaidGroup() && BotDungeonPrepRules::PullsWithout(!sBotRotationMgr->IsPartyHealer(member), farMembers,
+            far.NeedsLink, far.ComesMs);
+        if (!without && !BotDungeonPrepRules::FarWaitSpent(far.HeldMs, boundMs))
             continue;
         spent = true;
         if (!far.Told)
         {
             far.Told = true;
             RunRow("lead", "regroup", anchor, run.Group, run.InstanceId).Str("result", "far_behind").Str("hold", hold).Str("straggler", member->GetName())
-                .Real("straggler_yd", yd).Bool("needs_link", far.NeedsLink).Real("comes_s", far.ComesMs / 1000.0).Real("held_s", far.HeldMs / 1000.0).Emit();
+                .Real("straggler_yd", yd).Bool("needs_link", far.NeedsLink).Real("comes_s", far.ComesMs / 1000.0).Real("held_s", far.HeldMs / 1000.0).Bool("without", without).Emit();
         }
     }
     return spent;

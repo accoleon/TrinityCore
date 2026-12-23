@@ -233,6 +233,19 @@ namespace
         return outIndex >= 0;
     }
 
+    /// The walked yards from \a tank to \a target before the way leaves the hazard's reach, and where it does; none when \a target stands
+    /// in its reach or no path leads there.
+    std::optional<float> OutYd(Player* tank, BotShelterState const& state, Unit const* target, BotShelterPlan::Point& out)
+    {
+        if (state.Reaches(target->GetAreaId(), target->GetPositionX()))
+            return std::nullopt;
+        float yd = 0.0f;
+        std::vector<BotShelterPlan::Point> points;
+        if (!PathYd(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), yd, nullptr, &points))
+            return std::nullopt;
+        return BotShelterPlan::ExposedYd(points, state.fromX, out);
+    }
+
     /// The shelter the tank walks on to while the hazard would meet its way to \a target: the one nearest the target that it reaches in
     /// time, waking nothing (`BotShelterPlan::WalksOn`); -1 for none.
     int32 ShelterOnWay(Player* tank, BotShelterState const& state, Run const& run, Unit const* target, float& outYd)
@@ -718,6 +731,12 @@ namespace
         {
             if (!state.Reaches(member->GetAreaId(), member->GetPositionX()) || party.Members[member->GetGUID()].None || BotCrossOrders::IsCrossing(member))
                 continue;
+            // The tank a few steps from the edge of the hazard's reach goes on to its pack.
+            float outYd = 0.0f;
+            if (member == tank && party.OutCycle == state.cycle && state.msUntilWind
+                && PathYd(tank, party.OutX, party.OutY, GroundZ(tank, party.OutX, party.OutY, tank->GetPositionZ()), outYd)
+                && BotShelterPlan::WalksOut(WalkMs(tank, outYd), state.msUntilWind))
+                continue;
             if (Order const* const open = OpenOf(board, member->GetGUID()))
                 Recheck(board, member, run, state, open->Id, now);
             else if (std::optional<Order> order = Pick(board, member, run, state, now))
@@ -1123,6 +1142,9 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
         return false;
     if (ref->Seek)
         return true;
+    BotShelterPlan::Point out;
+    if (std::optional<float> const outYd = OutYd(tank, state, target, out))
+        return BotShelterPlan::Leave(WalkMs(tank, *outYd) + SLACK_MS, CalmMs(state), state.msUntilWind).Hold;
     float yd = 0.0f;
     if (!PathYd(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), yd))
         return true;
@@ -1179,7 +1201,15 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
     int32 to = current;
     uint32 neededMs = 0;
     bool known = true;
-    if (pull)
+    BotShelterPlan::Point out;
+    std::optional<float> const outYd = pull ? OutYd(bot, state, pullTarget, out) : std::nullopt;
+    if (outYd)
+    {
+        // The pack stands beyond the hazard's reach: the walk is over once the tank is out of it.
+        yd = *outYd;
+        neededMs = WalkMs(bot, yd) + SLACK_MS;
+    }
+    else if (pull)
     {
         // The time out of a shelter is the walk to the pack and on to the shelter nearest it: the fight moves into that one
         // when the hazard comes (this one, when no other is nearer).
@@ -1210,8 +1240,11 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
     {
         BotShelterPlan::LeaveDecision const leave = BotShelterPlan::Leave(neededMs, calmMs, state.msUntilWind);
         hold = leave.Hold;
-        why = leave.Why;
+        why = outYd && !hold ? "leaves_reach" : leave.Why;
     }
+    party.OutCycle = outYd && !hold ? state.cycle : 0;
+    party.OutX = out.first;
+    party.OutY = out.second;
     party.WalkOn = false;
     int32 on = -1;
     float onWayYd = 0.0f;

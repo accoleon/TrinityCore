@@ -1,0 +1,80 @@
+  aa 0-13 13 s | walk 12, regroup walk 1 | start
+  aa 96-113 17 s | walk 18 | 6:far 161yd
+  aa 176-207 31 s | patrol pass 20, walk 9, regroup walk 1, stand 1 | 0:none_left 0yd
+  aa 337-345 8 s | walk 4, boss prepull 4, stand 1 | overlap 4294967295:boss_healer 0yd
+  aa 533-559 26 s | walk 25, stand 1 | after The Hoardmonger
+  aa 632-644 12 s | walk 13 | none
+  aa 769-864 94 s | wind 33, regroup walk 19, regroup pull 19, walk 18, stand 5 | 18:far 148yd
+  aa 1118-1145 27 s | wind 17, walk 8, regroup pull 2 | 28:wind 105yd
+  aa 1227-1237 10 s | boss prepull 4, walk 3, regroup walk 2, stand 1 | overlap 4294967295:boss_healer 0yd
+  aa 1407-1438 31 s | walk 30, regroup walk 1 | after Sentinel of Winter
+  aa 1526-1546 20 s | walk 20 | 0:passage 0yd
+  aa 1684-1698 14 s | walk 9, stand 5 | none
+  ab 0-13 13 s | walk 12, regroup walk 1 | start
+  ab 90-151 61 s | patrol pass 38, walk 22, stand 1 | 6:far 163yd
+  ab 214-252 38 s | walk 18, regroup walk 15, patrol pass 3, stand 2 | none
+  ab 308-318 10 s | walk 10 | none
+  ab 389-398 9 s | walk 5, boss prepull 3, stand 1 | no_pull none
+  ab 596-627 31 s | walk 29, regroup walk 2, stand 1 | after The Hoardmonger
+  ab 707-730 23 s | walk 19, stand 2, regroup walk 1 | none
+  ab 826-839 13 s | walk 12 | none
+  ab 1052-1072 20 s | wind 10, walk 8, stand 1 | 28:wind 100yd
+  ab 1156-1169 13 s | walk 10, boss prepull 2, stand 1 | overlap member_health 0yd
+  ab 1350-1399 48 s | walk 34, healer mana 9, regroup walk 5 | after Sentinel of Winter
+  ab 1483-1508 25 s | walk 23, stand 1 | 0:passage 0yd
+  ab 1590-1595 5 s | walk 3, healer mana 2, stand 1 | 0:none_left 0yd
+  ab 1651-1674 23 s | walk 18, stand 3, regroup walk 1 | none
+  ac 0-13 13 s | walk 12, regroup walk 1 | start
+  ac 83-97 14 s | walk 14 | none
+  ac 234-257 23 s | walk 16, patrol pass 7 | none
+  ac 342-349 7 s | walk 4, boss prepull 3 | no_pull none
+  ac 535-563 27 s | walk 25, regroup walk 1, stand 1 | after The Hoardmonger
+  ac 656-676 20 s | walk 16, regroup pull 4, stand 1 | 16:far 142yd
+  ac 785-826 40 s | walk 17, wind 16, wind gate 7 | none
+  ac 931-1022 90 s | wind 30, walk 25, patrol pass 13, wind gate 11, regroup walk 10, patrol wait 1 | 23:far 125yd
+  ac 1117-1179 61 s | wind gate 25, walk 20, wind 16 | none
+  ac 1301-1311 10 s | wind 8, walk 3 | none
+  ac 1383-1390 7 s | walk 3, boss prepull 3, stand 1 | overlap none
+  ac 1588-1628 40 s | walk 35, regroup walk 4, stand 1 | after Sentinel of Winter
+  ac 1720-1767 47 s | walk 25, member dead 15, regroup walk 6, stand 1 | none
+  ac 2145-2168 23 s | stand 17, member dead 6 | none
+  ac 2248-2356 107 s | healer mana 45, regroup walk 39, walk 13, member dead 7, stand 3 | none
+  ad 0-13 13 s | walk 12, regroup walk 1 | start
+  ad 84-101 17 s | walk 16 | 6:far 141yd
+  ad 178-206 28 s | walk 18, stand 5, regroup walk 4 | none
+  ad 344-349 6 s | regroup walk 5, stand 1 | none
+  ad 535-560 25 s | walk 25, stand 1 | after The Hoardmonger
+  ad 634-658 23 s | walk 21, regroup pull 1, stand 1 | none
+  ad 770-810 40 s | wind 17, walk 17, wind gate 6 | none
+  ad 923-944 21 s | wind 15, wind gate 3, walk 3 | 22:wind 93yd
+  ad 1012-1056 44 s | wind 17, walk 14, wind gate 13 | 25:far 121yd
+  ad 1186-1201 15 s | walk 9, wind 6 | 28:wind 108yd
+  ad 1223-1234 11 s | walk 10, wind gate 1 | 29:wind 89yd
+  ad 1500-1539 40 s | walk 35, regroup walk 3, stand 2 | after Sentinel of Winter
+  ad 1625-1642 17 s | walk 17 | none
+  ad 1806-1841 36 s | healer mana 22, walk 11, stand 3 | 4294967295:boss_closed 0yd
+cause | aa | ab | ac | ad | sum
+walk none | 22 | 77 | 108 | 73 | 280
+wind | 50 | 10 | 70 | 55 | 185
+walk after Sentinel of Winter | 30 | 34 | 35 | 35 | 134
+walk far | 36 | 22 | 41 | 30 | 129
+regroup walk | 24 | 25 | 61 | 13 | 123
+walk after The Hoardmonger | 25 | 29 | 25 | 25 | 104
+patrol pass | 20 | 41 | 20 | 0 | 81
+healer mana | 0 | 11 | 45 | 22 | 78
+wind gate | 0 | 0 | 43 | 23 | 66
+stand | 14 | 14 | 25 | 13 | 66
+walk start | 12 | 12 | 12 | 12 | 48
+walk passage | 20 | 23 | 0 | 0 | 43
+walk wind | 8 | 8 | 0 | 22 | 38
+member dead | 0 | 0 | 28 | 0 | 28
+regroup pull | 21 | 0 | 4 | 1 | 26
+boss prepull | 8 | 5 | 6 | 0 | 19
+walk none_left | 9 | 3 | 0 | 0 | 12
+walk boss_closed | 0 | 0 | 0 | 11 | 11
+walk overlap member_health | 0 | 10 | 0 | 0 | 10
+walk no_pull none | 0 | 5 | 4 | 0 | 9
+walk overlap boss_healer | 7 | 0 | 0 | 0 | 7
+walk overlap none | 0 | 0 | 3 | 0 | 3
+patrol wait | 0 | 0 | 1 | 0 | 1
+all | 306 | 329 | 531 | 335

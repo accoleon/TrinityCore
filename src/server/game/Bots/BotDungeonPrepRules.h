@@ -507,6 +507,14 @@ namespace BotDungeonPrepRules
     {
         return boundMs && heldMs >= boundMs;
     }
+    /// Whether the walk and the pull go on without the one member far behind: a damage dealer (\a dealer) that runs to the party over
+    /// open ground (\a needsLink: a navigation link lies between) and is there about as the next pull stands (\a comesMs, in a straight
+    /// line). The tank and a healer are needed for every pull, and two members behind (\a farMembers) are too many to miss.
+    constexpr uint32 PULLS_WITHOUT_MS = 35000;
+    constexpr bool PullsWithout(bool dealer, uint32 farMembers, bool needsLink, uint32 comesMs)
+    {
+        return dealer && farMembers == 1 && !needsLink && comesMs <= PULLS_WITHOUT_MS;
+    }
     /// A member farther than this from the anchor is far behind.
     inline constexpr float FAR_BEHIND_YD = 60.0f;
 
@@ -530,6 +538,10 @@ namespace BotDungeonPrepRules
     /// is back once it stands this close to the puller, and is waited for again this long after its order at the latest.
     inline constexpr float FETCH_YARDS = 40.0f;
     inline constexpr uint32 FETCH_RETURN_MS = 90000;
+    /// A boon farther than this from the member that would fetch it is left: the party goes on meanwhile, and waits out or fights without
+    /// that member for the walk there and back.
+    inline constexpr float FETCH_MAX_YARDS = 150.0f;
+    constexpr bool BoonWorthFetch(float yd) { return yd <= FETCH_MAX_YARDS; }
 
     /// Whether the party still leaves the member that fetched a boon or used a gate's spawn out of its gather: while its order is open
     /// (\a fetching), then until it is back within \a backYd of the puller or \a returnMs have passed since the order closed.

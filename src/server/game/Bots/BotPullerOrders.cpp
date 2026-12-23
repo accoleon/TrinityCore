@@ -94,6 +94,13 @@ bool BotPullerOrders::UpdatePuller(BotInstanceController& controller, Player* bo
     return PullerCommit(controller, bot, run, now, movementOverridden, pick);
 }
 
+void BotPullerOrders::AnchorForPick(Player* tank, bool movementOverridden)
+{
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!BotShelterOrders::WalkOnSpot(tank, x, y, z))
+        sBotDungeonMgr->HoldAnchor(tank, movementOverridden);
+}
+
 bool BotPullerOrders::PullerPrelude(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
 {
     Party& party = PartyOf(controller, run);
@@ -744,7 +751,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
                 run.Walk.GuideProgressMs = now;
                 run.Walk.GuideStepMs = now;
             }
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            AnchorForPick(bot, movementOverridden);
             picker = Picker::Route;
             return std::nullopt;
         }
@@ -780,7 +787,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
             // The walk's point move is still in flight from earlier
             // ticks: stop it here, so the gather hold below waits with
             // the puller standing in front of the pack, not walking in.
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            AnchorForPick(bot, movementOverridden);
             picker = Picker::WalkClear;
             return std::nullopt;
         }
@@ -826,7 +833,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         Creature* const trash = PickBossRoomTrashAhead(controller, bot, run, walkStep, density, pack, refused);
         if (trash)
         {
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            AnchorForPick(bot, movementOverridden);
             target = trash;
             picker = Picker::BossRoom;
             return std::nullopt;

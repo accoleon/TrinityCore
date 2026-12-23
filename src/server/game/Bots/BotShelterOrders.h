@@ -86,6 +86,9 @@ public:
         bool WalkOn = false;
         uint32 WalkOnCycle = 0;
         float WalkOnX = 0.0f, WalkOnY = 0.0f, WalkOnZ = 0.0f;
+        /// The hazard cycle (0: none) before which the tank walks out of the hazard's reach to its pack, and where it leaves it (`WalksOut`).
+        uint32 OutCycle = 0;
+        float OutX = 0.0f, OutY = 0.0f;
     };
 
     /// The lane's state on one instance, by the run's group. A party's entry is dropped with its run.

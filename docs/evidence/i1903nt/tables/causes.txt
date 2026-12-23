@@ -1,0 +1,46 @@
+Seconds of the stretches of 5 s and more without a hit of the party on a creature, by what kept the tank (stretches.txt lists each one; ac up to 2500 s).
+Line numbers: this branch, src/server/game/Bots.
+
+cause | aa | ab | ac | ad | sum | code path
+walk, no answer about the next pull in the 40 s before | 22 | 77 | 108 | 73 | 280 | BotPrepOrders.cpp:450 UpdateLeftover
+wind blows or is announced, party in shelter | 50 | 10 | 70 | 55 | 185 | BotShelterOrders.cpp PlanRun
+walk after Sentinel of Winter | 30 | 34 | 35 | 35 | 134 | the way itself, link 976 (BotCrossOrders.cpp)
+walk, next pull `far` | 36 | 22 | 41 | 30 | 129 | BotPrepOrders.cpp:412
+regroup walk | 24 | 25 | 61 | 13 | 123 | BotPrepOrdersHold.cpp:541 GatherHolds
+walk after The Hoardmonger | 25 | 29 | 25 | 25 | 104 | the way itself
+patrol hold | 20 | 41 | 20 | 0 | 81 | BotPatrolOrders.cpp:358 (up to 45 s), :707 (up to 20 s)
+healer hold | 0 | 11 | 45 | 22 | 78 | BotPrepOrders.cpp:1243 HealersHold
+standing, not assigned | 14 | 14 | 25 | 13 | 66 | -
+wind gate | 0 | 0 | 43 | 23 | 66 | BotShelterOrders.cpp:1160 LeaveHolds
+start of the key | 12 | 12 | 12 | 12 | 48 | the way itself
+walk, passage | 20 | 23 | 0 | 0 | 43 | BotPassageOrders.cpp:291
+walk, next pull `wind` | 8 | 8 | 0 | 22 | 38 | BotPrepOrders.cpp:432, BotShelterOrders.cpp:1137
+walk, other overlap or no_pull | 7 | 15 | 7 | 0 | 29 | BotPrepOrders.cpp NextBeside
+member dead | 0 | 0 | 28 | 0 | 28 | recovery
+regroup pull | 21 | 0 | 4 | 1 | 26 | BotPrepOrdersHold.cpp:541
+boss pre-pull | 8 | 5 | 6 | 0 | 19 | BotPrepOrdersPrePull.cpp
+walk, none_left | 9 | 3 | 0 | 0 | 12 | BotPrepOrders.cpp NextBeside
+walk, boss_closed | 0 | 0 | 0 | 11 | 11 | BotPrepOrders.cpp NextBeside
+total (rounded parts differ by a few s) | 306 | 329 | 531 | 335 | 1501 |
+
+Estimated seconds of the corrections, from the recorded rows. None was seen in a running server; what follows a saved second is not played again.
+correction | rows | aa | ab | ac | ad
+way out of the wind only | shelter.leave ac 782.8 (15.1 s left, about 14.3 needed), ad 764.5 (17.1, about 14.0); aa 766.6 (9.0 left) still holds | 0 | 0 | 25 | 27
+walk on to the shelter is not stopped | shelter.leave `walks_on` ac 1117-1137, ad 1013.9 | 0 | 0 | 8 | 10
+no boon fetch beyond 150 yd | boon.pick aa 626.0 (440 yd) | 60 | 0 | 0 | 0
+one damage dealer behind is not waited for | lead.regroup aa 785.6-835.6 (182 to 86 yd; the same wait as the row above, not added); ac 957.9 has 2 members behind and stays | (45) | 0 | 0 | 0
+
+With 3 or fewer living, before the ridge pull (seconds, pull.leftover)
+reason | aa | ab | ad
+28:wind | 40 | 26 | 22 (and 30 more with 3 living from 1112)
+28:projection | 17 | 4 | 14
+member_health | 3 | 4 | 0
+jailer | 0 | 4 | 0
+Pull 28 is one creature, projected survival 26-41 s against 40-45 s to kill it: BotGatherCapacity.cpp:1041 FitsBeside.
+
+The health limits (LEFTOVER_MEMBER_PCT 60, LEFTOVER_TANK_PCT 70): what the next answer was as the limit alone let go, all four keys
+member_health -> overlap 2 times, 13 s (one at 37 % health, 11.6 s, a boss); -> another refusal for all other seconds
+tank_health -> overlap 2 times, 3 s; off_tank -> overlap never; fought_short -> overlap once, 3 s
+
+Patrol holds: ab 91.0-128.4 (37 s), aa 178.8-197.9 (19 s), ac 235.7 (7 s), ac 984.8 (2 s), ac 1007.9-1018.2 (10 s, ended `no_wait_avoids`: the wait gained nothing).
+In aa, ac and ad pull 6 was drawn without the wait ab took, and nobody died in the first 1200 s of any key.

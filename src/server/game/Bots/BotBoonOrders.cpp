@@ -468,6 +468,14 @@ namespace
                         { return fetcher->GetExactDist2dSq(a->X, a->Y) < fetcher->GetExactDist2dSq(b->X, b->Y); });
                     for (GateSpawn const* const sp : spawns)
                     {
+                        if (!BotDungeonPrepRules::BoonWorthFetch(fetcher->GetExactDist2d(sp->X, sp->Y)))
+                        {
+                            if (run.Gates.BoonFarLogged.insert(sp->Key).second)
+                                BoonRow("skip", puller, run).UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry).UInt("aura", boon.Aura)
+                                    .UInt("spawn", sp->Key & 0xFFFFFFFFFFFFFFull).Str("reason", "far").Str("walker", fetcher->GetName())
+                                    .Real("yd", fetcher->GetExactDist2d(sp->X, sp->Y)).Emit();
+                            break;
+                        }
                         Unit const* const guard = BotPullApproachOrders::WalkGuard(fetcher, sp->X, sp->Y, sp->Z);
                         if (!guard)
                         {

@@ -492,3 +492,18 @@ TEST_CASE("BotRecoveryRules: a death the plan keeps its charge from runs back, o
     view.Encounter = true;
     CHECK(DecideDeath(view) == DeathCall::WaitEncounterEnd);
 }
+
+TEST_CASE("BotRecoveryRules: a member that has begun its run-back is not stopped by its own first steps", "[bots][recovery]")
+{
+    WipedCreature home;
+    home.Alive = home.Evading = home.Moving = true;
+    auto const holds = [&home](float playerYd, bool released)
+    {
+        home.Updated = MapUpdates(playerYd, HoldRangeYd(170.0f, released));
+        return StillResets(home);
+    };
+    CHECK(holds(169.9f, false));
+    CHECK_FALSE(holds(170.1f, false));
+    CHECK_FALSE(holds(169.9f, true));
+    CHECK(holds(149.0f, true));
+}

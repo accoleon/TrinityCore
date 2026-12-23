@@ -190,7 +190,7 @@ namespace
     }
 
     /// \a creature of a wiped fight as the wipe's waits see it; \a playerYd: the distance of the player nearest to it.
-    BotRecoveryRules::WipedCreature StateOf(Creature const* creature, Group* group, float& playerYd)
+    BotRecoveryRules::WipedCreature StateOf(Creature const* creature, Group* group, float& playerYd, bool released = false)
     {
         playerYd = -1.0f;
         for (MapReference const& reference : creature->GetMap()->GetPlayers())
@@ -203,7 +203,7 @@ namespace
         state.Evading = creature->IsInEvadeMode();
         state.Moving = creature->isMoving();
         state.MemberNear = LivingMemberNear(group, creature);
-        state.Updated = BotRecoveryRules::MapUpdates(playerYd, creature->GetMap()->GetVisibilityRange());
+        state.Updated = BotRecoveryRules::MapUpdates(playerYd, BotRecoveryRules::HoldRangeYd(creature->GetMap()->GetVisibilityRange(), released));
         return state;
     }
 
@@ -843,7 +843,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         for (ObjectGuid const& guid : run.Recovery.WipedPack)
             if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid))
             {
-                resettingState = StateOf(creature, bot->GetGroup(), resettingPlayerYd);
+                resettingState = StateOf(creature, bot->GetGroup(), resettingPlayerYd, f.WipeReleased);
                 if (BotRecoveryRules::StillResets(resettingState))
                 {
                     resetting = creature;
@@ -889,6 +889,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
             .Bool("encounter", EncounterInProgress(bot)).Real("since_wipe_s", sinceWipe / 1000.0).Emit();
         f.WipeHeldMs = 0;
         f.WipeWait = 0;
+        f.WipeReleased = true;
     }
     std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
 

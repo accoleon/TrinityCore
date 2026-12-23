@@ -357,7 +357,8 @@ public:
     static Decision GatherHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, Gather question, uint32 now,
         bool movementOverridden);
     /// The party waits this tick, \a hold naming for what: the members far behind (`BotDungeonPrepRules::FAR_BEHIND_YD`) are waited for within one
-    /// bound over all holds. True once the bound of a member still far behind is spent: the party goes on and it catches up on foot.
+    /// bound over all holds. True once the bound of a member still far behind is spent, or the next pull goes
+    /// without it (`BotDungeonPrepRules::PullsWithout`): the party goes on and it catches up on foot.
     static bool FarBehindSpent(BotInstanceController& controller, Player* anchor, BotDungeonMgr::Run const& run, uint32 now, char const* hold);
     /// Whether the last pull hold's bound was spent (the pull row's `gather_timed_out`).
     static bool PullGatherTimedOut(BotInstanceController& controller, BotDungeonMgr::Run const& run);

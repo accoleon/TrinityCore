@@ -486,6 +486,7 @@ namespace BotOrder
         float StillY = 0.0f;            // waypoint without a step has no walk from where it stands
         uint32 StillMs = 0;
         uint32 WipeHeldMs = 0;          // a wipe's run-back held where the member stood up (getMSTime(); 0: not held)
+        bool WipeReleased = false;      // a wait there has ended: it runs back (`BotRecoveryRules::HoldRangeYd`)
         uint8 WipeWait = 0;             // what it waits for there (`BotRecoveryRules::RunBackWait`)
         std::string Detail;
     };
