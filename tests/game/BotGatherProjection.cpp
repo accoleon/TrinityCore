@@ -1192,3 +1192,54 @@ TEST_CASE("BotGatherProjection: a creature's shield is dealt away before its hea
     brief.RaiseShields(10.0);
     CHECK(brief.Absorb == 0.0);
 }
+
+TEST_CASE("BotGatherProjection: maximum health an aura gives ends with the aura", "[bots][gather]")
+{
+    // A tank of 1 million with 300,000 more for a while: its health goes by the same amount, not below 1.
+    Body flat = { true, 1.3e6, 1.3e6 };
+    flat.Raises = { { 8.0, 3.0e5, false } };
+    EndRaises(flat, 7.5);
+    CHECK(flat.MaxPool == 1.3e6);
+    EndRaises(flat, 8.0);
+    CHECK(flat.MaxPool == Catch::Approx(1.0e6));
+    CHECK(flat.Pool == Catch::Approx(1.0e6));
+    // It ends once.
+    EndRaises(flat, 9.0);
+    CHECK(flat.MaxPool == Catch::Approx(1.0e6));
+    Body low = { true, 2.0e5, 1.3e6 };
+    low.Raises = { { 8.0, 3.0e5, false } };
+    EndRaises(low, 8.0);
+    CHECK(low.Pool == 1.0);
+    // A raise in percent leaves the share of the health as it is.
+    Body scaled = { true, 6.5e5, 1.3e6 };
+    scaled.Raises = { { 8.0, 3.0e5, true } };
+    EndRaises(scaled, 8.0);
+    CHECK(scaled.MaxPool == Catch::Approx(1.0e6));
+    CHECK(scaled.Pool == Catch::Approx(5.0e5));
+}
+
+TEST_CASE("BotGatherProjection: a tank's raised maximum does not make a long gather safe", "[bots][gather]")
+{
+    // Vampiric Blood runs when the tank chooses its next gather and is over soon after the stand.
+    auto const danger = [](double maximum, std::vector<HealthRaise> raises)
+    {
+        TankKit kit = BLOOD;
+        kit.ReachSlope = 3.0;
+        std::vector<Body> bodies = { { true, maximum, maximum, kit.Reach, 1.0, kit } };
+        bodies[0].Raises = std::move(raises);
+        std::vector<Target> targets;
+        for (int i = 0; i < 9; ++i)
+        {
+            targets.push_back(Gatherer());
+            targets.back().Drawn = false;
+        }
+        Fight fight = Of(0.76e6, 0.66, 320e3);
+        fight.DrawSec = 0.0;
+        Step(fight, targets, bodies);
+        return DeathChance(bodies[0].Deaths);
+    };
+    double const lasting = danger(1.77e6, {}), raised = danger(2.35e6, {}), ends = danger(2.35e6, { { 6.0, 5.8e5, false } });
+    CHECK(raised < 0.75 * lasting);
+    CHECK(ends > raised);
+    CHECK(ends > 0.8 * lasting);
+}

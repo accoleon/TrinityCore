@@ -1,0 +1,33 @@
+qrab +20 619 20.0,21.0,21.1 beside 12 0.17 -> 0.21 (limit 0.20): first 0 packs, the rest 3 s later: +-2 s
+qrba +24 1028 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.24 -> 0.40 (limit 0.25): first 2 packs, the rest 36 s later: +12 s
+qrbb +24 989 14.0 beside 11 0.19 -> 0.24 (limit 0.20): first 0 packs, the rest 54 s later: +28 s
+qrbb +24 1085 16.0,17.0,18.0,19.0,20.0 beside 1 0.20 -> 0.32 (limit 0.20): first 2 packs, the rest 45 s later: +14 s; died 38s Holy
+qrbc +24 859 16.0,17.0,18.0 beside 1 0.18 -> 0.30 (limit 0.20): first 2 packs, the rest 36 s later: +2 s
+qrbc +24 903 19.0,20.0,21.0 beside 8 0.19 -> 0.26 (limit 0.20): first 0 packs, the rest 45 s later: +34 s
+qrbd +24 1259 19.0,20.0,21.0 beside 11 0.13 -> 0.22 (limit 0.20): first 2 packs, the rest 36 s later: +3 s
+qzaa +20 690 21.0 beside 15 0.16 -> 0.21 (limit 0.20): first 0 packs, the rest 3 s later: +-3 s
+qzab +20 581 16.0,17.0,18.0,19.0,20.0,21.0 beside 2 0.20 -> 0.28 (limit 0.20): first 2 packs, the rest 39 s later: +9 s
+qzab +20 631 21.0,22.0 beside 13 0.18 -> 0.23 (limit 0.20): first 0 packs, the rest 15 s later: +0 s
+qzad +20 628 16.0,17.0,18.0,19.0,20.0,21.0,21.1 beside 0 0.25 -> 0.29 (limit 0.25): first 6 packs, the rest 24 s later: +4 s
+qzba +24 798 18.0,19.0,20.0,21.0 beside 8 0.19 -> 0.32 (limit 0.20): first 0 packs, the rest 30 s later: +14 s
+qzba +24 1988 32.0 beside 5 0.18 -> 0.25 (limit 0.20): first 0 packs, the rest 42 s later: +29 s
+qzbb +24 734 16.0,17.0,18.0,19.0,20.0,21.0 beside 3 0.19 -> 0.31 (limit 0.20): first 2 packs, the rest 42 s later: +10 s; died 88s Blood 102s Elemental 102s Arms
+qzbb +24 1047 23.0,23.1,24.0 beside 2 0.16 -> 0.20 (limit 0.20): first 1 packs, the rest 30 s later: +6 s; died 18s Arms
+qzbd +24 1020 14.0 beside 11 0.18 -> 0.25 (limit 0.20): first 0 packs, the rest 60 s later: +33 s
+qzbd +24 1163 18.0,19.0,20.0,21.0 beside 6 0.14 -> 0.26 (limit 0.20): first 0 packs, the rest 21 s later: +7 s
+rgac +20 685 27.0 beside 10 0.20 -> 0.21 (limit 0.20): first 0 packs, the rest 6 s later: +-2 s; died 39s Arms 43s Elemental
+rgad +20 653 27.0,28.0 beside 13 0.19 -> 0.21 (limit 0.20): first 0 packs, the rest 0 s later: +-2 s; died 13s Holy 23s Arms 34s Arms 39s Elemental 75s Blood
+rgba +24 644 14.0,15.0 beside 11 0.18 -> 0.24 (limit 0.20): first 1 packs, the rest 15 s later: +-8 s; died 28s Arms
+rgba +24 732 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.20 -> 0.33 (limit 0.25): first 2 packs, the rest 30 s later: +12 s; died 82s Blood 85s Arms 87s Blood 89s Elemental 90s Holy
+rgbb +24 1323 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.22 -> 0.37 (limit 0.23): first 2 packs, the rest 42 s later: +16 s
+rgbc +24 1283 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.23 -> 0.38 (limit 0.25): first 2 packs, the rest 33 s later: +12 s
+rgbd +24 977 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.22 -> 0.37 (limit 0.25): first 2 packs, the rest 36 s later: +13 s
+rgbd +24 1014 20.0 beside 13 0.20 -> 0.31 (limit 0.20): not within 60 s; died 22s Blood 23s Elemental 24s Arms 26s Holy 28s Subtlety
+rgbd +24 1077 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.17 -> 0.29 (limit 0.17): first 2 packs, the rest 33 s later: +3 s
+rgbd +24 1311 23.0,23.1 beside 6 0.13 -> 0.17 (limit 0.16): first 0 packs, the rest 39 s later: +20 s; died 74s Arms
++20 seconds a run: median 0 mean 0 most 10 [0, -2, 0, 0, -3, 10, 0, 4, 0, 0, -2, -2]
++24 seconds a run: median 16 mean 27 most 96 [12, 42, 36, 3, 43, 16, 0, 40, 4, 16, 12, 96]
+20 refused by the change 7 with a death 2 with 3 or more 1
+20 still taken 110 with a death 5 with 3 or more 0
+24 refused by the change 20 with a death 7 with 3 or more 3
+24 still taken 105 with a death 8 with 3 or more 2

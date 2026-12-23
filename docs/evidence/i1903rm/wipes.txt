@@ -1,0 +1,70 @@
+== rg ba 795 826
+  t   alive tank  heal arms elem subt | tank raw k/s lost k/s | others lost k/s | party dmg k/s
+   795  10   89  100  100  100  100 |   887   400 |     0 |   5075 241874x7 241808x3
+   800  10  100  100  100  100  100 |   516   174 |     1 |   3723 241874x7 241808x3
+   805  10   87   83  100  100  100 |  1163   545 |   143 |   2750 241874x7 241808x3
+   810  10  xxx  100  100  100  100 |  1594   962 |     1 |   3036 241874x7 241808x3
+   815  11  xxx  100  xxx   75  100 |   399   204 |   611 |   1078 241874x7 241808x3 241872x1
+   820  11  xxx  xxx  xxx  xxx   84 |     0     0 |   726 |    415 241874x7 241808x3 241872x1
+   825  11   60   60   60  xxx  xxx |     0     0 |   154 |      1 241874x7 241808x3 241872x1
+804.2 defensive Blood 55233 Vampiric Blood    98.18730163574219
+814.3 died Blood None   Frostfang 8.802406311035156 
+816.9 died Arms None   Frostfang 14.812756538391113 
+818.9 died Blood None   Territorial Matriarch 48.51958465576172 
+821.2 died Elemental None   Territorial Matriarch 12.349170684814453 
+822.2 died Holy None   Territorial Matriarch 38.49668884277344 
+822.6 defensive Subtlety 1966 Feint    100
+822.8 defensive Subtlety 31224 Cloak of Shadows    100
+823.0 defensive Subtlety 0     100
+823.2 defensive Subtlety 5277 Evasion    100
+825.0 defensive Subtlety 0     84.0763931274414
+825.3 died Subtlety None   Frostfang 52.267860412597656 
+== rg bd 1010 1044
+1014.1 DECIDE chosen 2 beside 13 pulls 20.0 chance 0.199/0.20 kill 68 draw 10 members Tethoubd:d:0k:inf:0% Gouglorbd:d:1k:inf:0% Gelveinbd:d:2k:inf:0% Braevbd:h:1k:inf:0% Kedrelbd:t:330k:inf:20%  inflow 337k dmg 4121k d1 764k need 0k heal 286k reach 0.261/0.637 burst 0.3 group 0.5 lust False cand 15:68.0/inf/20%+ 16:74.5/58.5t/21%-  refused 21.0:241872:chance_21%_over_20%_tank 21.1:241872,241876,2
+  t   alive tank  heal arms elem subt | tank raw k/s lost k/s | others lost k/s | party dmg k/s
+  1010  14  100  100  100  100  100 |   121    64 |     0 |   4704 241809x6 241874x5 241808x3
+  1015  13  100  100  100  100  100 |     0     0 |     0 |   3494 241809x5 241874x5 241808x3
+  1020  15  100  100  100  100  100 |   631   284 |     0 |   4626 241874x7 241809x5 241808x3
+  1025  11  100  100  100  100  100 |   177     0 |     0 |   4836 241874x7 241808x3 241809x1
+  1030  10   97  100  100  100  100 |  1377   476 |     0 |   4494 241874x7 241808x3
+  1035  10  xxx  xxx  xxx  xxx  100 |   587   408 |   914 |   2780 241874x7 241808x3
+  1040  10  xxx  xxx  xxx  xxx  xxx |     0     0 |   182 |    121 241874x7 241808x3
+1033.0 defensive Blood 0     100
+1036.4 died Blood None   Territorial Matriarch 70.51695251464844 
+1037.5 died Elemental None   Frostfang 0.15057818591594696 
+1038.4 died Arms None   Territorial Matriarch 100 
+1039.7 died Holy None   Territorial Matriarch 73.75679016113281 
+1040.1 defensive Subtlety 1966 Feint    100
+1040.3 defensive Subtlety 31224 Cloak of Shadows    99.85282135009766
+1041.8 died Subtlety None   Territorial Matriarch 44.313804626464844 
+== rg bb 20 95
+34.8 DECIDE chosen 3 beside 9 pulls 4.0 chance 0.126/0.20 kill 124 draw 11 members Tethoubb:d:41k:inf:3% Gouglorbb:d:41k:inf:2% Gelveinbb:d:41k:inf:2% Braevbb:h:41k:inf:2% Kedrelbb:t:220k:inf:4%  inflow 386k dmg 3513k d1 775k need 0k heal 241k reach 0.220/0.650 burst 0.7 group 1 lust False cand 12:124.5/inf/13%+ 15:158.0/92.5t/34%-  refused 5.0:241814,241813,241813:chance_34%_over_20%_damage patro
+  t   alive tank  heal arms elem subt | tank raw k/s lost k/s | others lost k/s | party dmg k/s
+    20   4  100   99   84  100  100 |     0     0 |   135 |    341 241813x3 241816x1
+    25   7  100  100  100  100  100 |   151    44 |     0 |    264 241813x3 241809x2 241816x1 241808x1
+    30   9  100   96  100  100  100 |   347   241 |   136 |   1268 241813x3 241816x3 241809x2 241808x1
+    35   9  100  100  100  100  100 |     0     0 |   191 |   2770 241813x3 241816x3 241809x2 241808x1
+    40  12  100   89   79  100   66 |    48     0 |   289 |   2199 241813x5 241816x3 241809x2 241808x1 254924x1
+    45  12  100  100  100  100  100 |   536    47 |   143 |   3937 241813x5 241816x3 241809x2 241808x1 241814x1
+    50  12  100  100  100  100  100 |   195     0 |    93 |   7820 241813x5 241816x3 241809x2 241808x1 241814x1
+    55  11  100   95  100  100  100 |   366     0 |    67 |   7409 241813x5 241816x3 241808x1 241809x1 241814x1
+    60  12   94  100  100  100  100 |   108    28 |    56 |   4204 241813x7 241816x3 241808x1 241814x1
+    65  13  100  100  100  100  100 |   817   390 |     0 |   4936 241813x7 241816x3 241814x2 241808x1
+    70  13  100  100   84   79  100 |   755   444 |   105 |   4470 241813x7 241816x3 241814x2 241808x1
+    75  13  100  100   52   97   92 |   872   203 |   459 |   1834 241813x7 241816x3 241814x2 241808x1
+    80  13   65  100  xxx   46  100 |  1452   645 |   268 |   2042 241813x7 241816x3 241814x2 241808x1
+    85  13  xxx  100  xxx   63  100 |  1572  1184 |   166 |   1963 241813x7 241816x3 241814x2 241808x1
+    90  12   47   99  xxx  xxx   92 |   173   113 |   394 |    591 241813x7 241816x2 241814x2 241808x1
+26.6 defensive Blood 48792 Icebound Fortitude    100
+32.8 defensive Blood 49028 Dancing Rune Weapon    89.83256530761719
+60.7 defensive Holy 642 Divine Shield    73.79444122314453
+64.2 defensive Subtlety 1966 Feint    100
+67.9 defensive Subtlety 31224 Cloak of Shadows    100
+75.8 group_cooldown Holy 31821 Aura Mastery    
+81.8 died Arms None   Thornclaw Gatherer 20.683494567871094 
+85.3 defensive Subtlety 1966 Feint    100
+85.9 group_cooldown Blood 51052 Anti-Magic Zone    
+89.2 defensive Elemental 198103 Earth Elemental    79.9982681274414
+89.4 died Blood None   Thornclaw Gatherer 27.848358154296875 
+90.5 defensive Subtlety 5277 Evasion    90.13135528564453
+91.9 died Elemental None   Thornclaw Gatherer 5.905007362365723 

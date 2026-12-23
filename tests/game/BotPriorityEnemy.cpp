@@ -159,3 +159,32 @@ TEST_CASE("Priority enemy: a kill-first creature is struck past the leash as far
     REQUIRE(LeashYd(40.0f, 0.0f) == 40.0f);
     REQUIRE(LeashYd(40.0f, 10.0f) == 40.0f);
 }
+
+TEST_CASE("Priority enemy: a ward the area damage does not break before it is renewed comes first", "[botpriority]")
+{
+    // Terra Rumbler with Rumbling Ward beside an Avatar of Determination and a Glacial Revenant, 9 s before the next ward.
+    auto const rumbler = [](double left, double renewSec)
+    {
+        Enemy enemy = Of(24.5e6, 101000, 154000);
+        enemy.Ward = left;
+        enemy.WardRenewSec = renewSec;
+        return enemy;
+    };
+    Enemy const avatar = Of(54.4e6, 199000, 75000), revenant = Of(25.8e6, 99000, 61000);
+    REQUIRE(Pick({ avatar, revenant, rumbler(0.0, 0.0) }, 0, 0.0, 4.0e5) == 0);
+    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, 0, 0.0, 4.0e5) == 2);
+    // The area damage breaks it in time: the target stays.
+    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 18.0) }, 0, 0.0, 4.0e5) == 0);
+    REQUIRE(Pick({ avatar, revenant, rumbler(1.0e6, 9.0) }, 0, 0.0, 4.0e5) == 0);
+    // With two enemies left too; without a ward two have no priority enemy.
+    REQUIRE(Pick({ avatar, rumbler(4.9e6, 9.0) }, 0, 0.0, 4.0e5) == 1);
+    REQUIRE(Pick({ avatar, rumbler(0.0, 0.0) }, 0, 0.0, 4.0e5) == -1);
+    // One that is not renewed ends by itself, and an unknown area damage decides nothing.
+    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 0.0) }, 0, 0.0, 4.0e5) == 0);
+    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, 0) == 0);
+    // Of two the one renewed sooner, and an enemy that summons before both.
+    REQUIRE(Pick({ rumbler(4.9e6, 9.0), rumbler(4.9e6, 4.0), avatar }, 0, 0.0, 4.0e5) == 1);
+    Enemy summoner = Spirit();
+    summoner.Summons = true;
+    REQUIRE(Pick({ rumbler(4.9e6, 9.0), summoner, avatar }, 0, 0.0, 4.0e5) == 1);
+}

@@ -24,6 +24,8 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotRecoveryOrders.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
 #include "SpellMgr.h"
 #include "SpellInfo.h"
 #include "Config.h"
@@ -247,8 +249,36 @@ namespace
         return nullptr;
     }
 
+    /// What is left of a shield \a creature put on itself whose aura strikes the party until it breaks, and the seconds until its SmartAI puts it up again
+    /// (0: it does not).
+    struct Ward { double Left = 0.0; double RenewSec = 0.0; };
+    Ward WardOf(Creature const* creature)
+    {
+        for (AuraEffect const* const effect : creature->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+        {
+            if (effect->GetAmount() <= 0 || effect->GetCasterGUID() != creature->GetGUID())
+                continue;
+            SpellInfo const* const info = effect->GetSpellInfo();
+            bool const strikes = std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& other)
+            {
+                SpellInfo const* const pulse = other.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) ? sSpellMgr->GetSpellInfo(other.TriggerSpell, DIFFICULTY_NONE) : nullptr;
+                return pulse && pulse->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE);
+            });
+            if (!strikes)
+                continue;
+            Ward ward;
+            ward.Left = double(effect->GetAmount());
+            double const stoodSec = double(effect->GetBase()->GetMaxDuration() - effect->GetBase()->GetDuration()) / 1000.0;
+            for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+                if (holder.event.type == SMART_EVENT_UPDATE_IC && holder.action.type == SMART_ACTION_CAST && holder.action.cast.spell == info->Id)
+                    ward.RenewSec = std::max(0.1, double(holder.event.minMaxRepeat.repeatMin) / 1000.0 - stoodSec);
+            return ward;
+        }
+        return {};
+    }
+
     /// The stand's priority enemy among the creatures stacked on \a tank (`BotPriorityEnemy::Pick`), \a held the one struck now; \a stack
-    /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there, while a boss fights, and in a party with a
+    /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there and no ward stays, while a boss fights, and in a party with a
     /// real player outside a summoner's fight (\a always), whose marks choose the target.
     Creature* PriorityEnemyOf(Player* tank, std::vector<Player*> const& members, ObjectGuid held, bool always, std::vector<uint32> const& killFirst,
         std::vector<Creature*>& stack)
@@ -292,9 +322,10 @@ namespace
         std::vector<BotPriorityEnemy::Enemy> enemies;
         ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
         int at = -1;
-        bool heals = false;
+        bool heals = false, warded = false;
         for (Creature* const creature : stack)
         {
+            Ward const ward = WardOf(creature);
             double tankPerSec = UnknownTankPerSec * unknown, othersPerSec = UnknownOthersPerSec * unknown;
             double rowTank = 0.0, rowOthers = 0.0;
             if (BotGatherCapacity::TankIncoming(creature->GetEntry(), key, rowTank, &rowOthers))
@@ -313,10 +344,12 @@ namespace
             enemies.push_back({ double(creature->GetHealth()), BotPriorityEnemy::Harm(tankPerSec, othersPerSec, health / double(others)),
                 !casts.empty(), sBotRotationMgr->OverrunCaster(tank, creature),
                 creature->GetPositionX(), creature->GetPositionY(), BotPullApproachOrders::SummonsKillFirst(creature), double(creature->GetMaxHealth()), healPerSec,
-                creature->GetGUID() == ender });
+                creature->GetGUID() == ender, ward.Left, ward.RenewSec });
+            warded = warded || ward.Left > 0.0;
         }
-        double const partyPerSec = heals ? BotGatherCapacity::DamagePerCreature(tank, members, enemies.size()) * double(enemies.size()) : 0.0;
-        int const pick = BotPriorityEnemy::Pick(enemies, at, partyPerSec);
+        double const areaPerSec = heals || warded ? BotGatherCapacity::DamagePerCreature(tank, members, enemies.size()) : 0.0;
+        double const partyPerSec = heals ? areaPerSec * double(enemies.size()) : 0.0;
+        int const pick = BotPriorityEnemy::Pick(enemies, at, partyPerSec, areaPerSec);
         return pick < 0 ? nullptr : stack[pick];
     }
 

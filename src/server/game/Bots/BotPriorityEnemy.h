@@ -74,7 +74,17 @@ namespace BotPriorityEnemy
         double MaxHealth = 0.0;
         double HealPerSec = 0.0;        // the share of its maximum health its repeated heals would give every enemy a second, all of them finished
         bool Ends = false;              // its death ends the hazard that sends the party into shelter
+        double Ward = 0.0;              // what is left of a shield on it that strikes the party until it breaks (Rumbling Ward)
+        double WardRenewSec = 0.0;      // until it puts the shield up again, whole
     };
+
+    /// Whether the area damage \a areaPerSec leaves the ward of \a enemy standing until the next one takes its place: it would never break, and strike
+    /// the party until its bearer dies. A ward the area damage breaks in time asks for no target of its own: the melee dealers of a stored run at
+    /// +24 strike its bearer no more often while it stands, and it breaks within 8 to 16 s.
+    inline bool WardStays(Enemy const& enemy, double areaPerSec)
+    {
+        return enemy.Ward > 0.0 && enemy.WardRenewSec > 0.0 && enemy.Ward > areaPerSec * enemy.WardRenewSec;
+    }
 
     /// The damage a second on the \a tank and on the \a others over a member's maximum health.
     inline double Harm(double tank, double others, double memberHealth)
@@ -124,12 +134,22 @@ namespace BotPriorityEnemy
         return worth;
     }
 
-    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`, but for one that `Ends` the
-    /// hazard. \a partyPerSec: `Worth`'s.
-    inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0)
+    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few
+    /// the enemies are, one that `Ends` the hazard and then one whose ward stays (`WardStays` at \a areaPerSec, the damage a second each enemy
+    /// takes; the one soonest renewed) come after an enemy that summons and before the others.
+    inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0, double areaPerSec = 0.0)
     {
         bool const summons = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Summons; });
         bool const ends = !summons && std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
+        if (areaPerSec > 0.0 && !summons && !ends)
+        {
+            int ward = -1;
+            for (std::size_t i = 0; i < enemies.size(); ++i)
+                if (WardStays(enemies[i], areaPerSec) && (ward < 0 || enemies[i].WardRenewSec < enemies[std::size_t(ward)].WardRenewSec))
+                    ward = int(i);
+            if (ward >= 0)
+                return ward;
+        }
         if (enemies.size() < MIN_ENEMIES && !ends)
             return -1;
         std::vector<double> worth = Worth(enemies, partyPerSec);

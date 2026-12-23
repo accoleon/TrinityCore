@@ -1,0 +1,67 @@
++20 recorded: band  fights  mean chance  with a death  of them with 3 or more dead
+  0.00-0.05  26  0.022  0.000 (0)  0
+  0.05-0.10  19  0.083  0.000 (0)  0
+  0.10-0.15  27  0.128  0.074 (2)  0
+  0.15-0.20  27  0.176  0.074 (2)  1
+  0.20-0.26  24  0.219  0.167 (4)  0
+   sum expected 15.6 seen 8
+   ranked above a fight without (a death): 0.79
+   ranked above a fight without (3 or more dead): 0.75
++20 with the raise ending: band  fights  mean chance  with a death  of them with 3 or more dead
+  0.00-0.05  25  0.022  0.000 (0)  0
+  0.05-0.10  17  0.083  0.000 (0)  0
+  0.10-0.15  28  0.126  0.071 (2)  0
+  0.15-0.20  23  0.176  0.000 (0)  0
+  0.20-0.26  27  0.217  0.222 (6)  1
+  0.26-1.00   3  0.280  0.000 (0)  0
+   sum expected 16.2 seen 8
+   ranked above a fight without (a death): 0.79
+   ranked above a fight without (3 or more dead): 0.81
++24 recorded: band  fights  mean chance  with a death  of them with 3 or more dead
+  0.00-0.05  39  0.018  0.026 (1)  0
+  0.05-0.10  23  0.076  0.130 (3)  0
+  0.10-0.15  24  0.130  0.083 (2)  1
+  0.15-0.20  28  0.180  0.250 (7)  2
+  0.20-0.26  19  0.237  0.105 (2)  2
+  0.26-1.00  37  0.442  0.216 (8)  4
+   sum expected 31.4 seen 23
+   ranked above a fight without (a death): 0.68
+   ranked above a fight without (3 or more dead): 0.77
++24 with the raise ending: band  fights  mean chance  with a death  of them with 3 or more dead
+  0.00-0.05  37  0.018  0.027 (1)  0
+  0.05-0.10  23  0.079  0.130 (3)  0
+  0.10-0.15  17  0.132  0.000 (0)  0
+  0.15-0.20  22  0.176  0.182 (4)  1
+  0.20-0.26  22  0.239  0.136 (3)  1
+  0.26-1.00  49  0.417  0.245 (12)  7
+   sum expected 34.3 seen 23
+   ranked above a fight without (a death): 0.69
+   ranked above a fight without (3 or more dead): 0.81
+crossing the limit:
+qrab 20 619 20.0,21.0,21.1 beside 12 0.17 -> 0.21 limit 0.20 raise 2.38/1.77 13s died []
+qrba 24 1028 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.24 -> 0.40 limit 0.25 raise 2.35/1.76 20s died []
+qrbb 24 989 14.0 beside 11 0.19 -> 0.24 limit 0.20 raise 2.36/1.76 14s died []
+qrbb 24 1085 16.0,17.0,18.0,19.0,20.0 beside 1 0.20 -> 0.32 limit 0.20 raise 2.31/1.76 3s died [(38, 'Holy')]
+qrbc 24 859 16.0,17.0,18.0 beside 1 0.18 -> 0.30 limit 0.20 raise 2.27/1.75 7s died []
+qrbc 24 903 19.0,20.0,21.0 beside 8 0.19 -> 0.26 limit 0.20 raise 2.33/1.75 14s died []
+qrbd 24 1259 19.0,20.0,21.0 beside 11 0.13 -> 0.22 limit 0.20 raise 2.38/1.75 8s died []
+qzaa 20 690 21.0 beside 15 0.16 -> 0.21 limit 0.20 raise 2.39/1.77 2s died []
+qzab 20 581 16.0,17.0,18.0,19.0,20.0,21.0 beside 2 0.20 -> 0.28 limit 0.20 raise 2.36/1.76 0s died []
+qzab 20 631 21.0,22.0 beside 13 0.18 -> 0.23 limit 0.20 raise 2.40/1.76 2s died []
+qzad 20 628 16.0,17.0,18.0,19.0,20.0,21.0,21.1 beside 0 0.25 -> 0.29 limit 0.25 raise 2.32/1.76 13s died []
+qzba 24 798 18.0,19.0,20.0,21.0 beside 8 0.19 -> 0.32 limit 0.20 raise 2.38/1.76 12s died []
+qzba 24 1988 32.0 beside 5 0.18 -> 0.25 limit 0.20 raise 2.39/1.76 10s died []
+qzbb 24 734 16.0,17.0,18.0,19.0,20.0,21.0 beside 3 0.19 -> 0.31 limit 0.20 raise 2.37/1.75 2s died [(88, 'Blood'), (102, 'Elemental'), (102, 'Arms')]
+qzbb 24 1047 23.0,23.1,24.0 beside 2 0.16 -> 0.20 limit 0.20 raise 2.34/1.75 2s died [(18, 'Arms')]
+qzbd 24 1020 14.0 beside 11 0.18 -> 0.25 limit 0.20 raise 2.36/1.75 13s died []
+qzbd 24 1163 18.0,19.0,20.0,21.0 beside 6 0.14 -> 0.26 limit 0.20 raise 2.41/1.75 14s died []
+rgac 20 685 27.0 beside 10 0.20 -> 0.21 limit 0.20 raise 2.36/1.76 1s died [(39, 'Arms'), (43, 'Elemental')]
+rgad 20 653 27.0,28.0 beside 13 0.19 -> 0.21 limit 0.20 raise 2.36/1.77 1s died [(13, 'Holy'), (23, 'Arms'), (34, 'Arms'), (39, 'Elemental'), (75, 'Blood')]
+rgba 24 644 14.0,15.0 beside 11 0.18 -> 0.24 limit 0.20 raise 2.37/1.75 9s died [(28, 'Arms')]
+rgba 24 732 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.20 -> 0.33 limit 0.25 raise 2.35/1.75 5s died [(82, 'Blood'), (85, 'Arms'), (87, 'Blood'), (89, 'Elemental'), (90, 'Holy')]
+rgbb 24 1323 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.22 -> 0.37 limit 0.23 raise 2.35/1.75 13s died []
+rgbc 24 1283 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.23 -> 0.38 limit 0.25 raise 2.34/1.76 14s died []
+rgbd 24 977 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.22 -> 0.37 limit 0.25 raise 2.37/1.76 7s died []
+rgbd 24 1014 20.0 beside 13 0.20 -> 0.31 limit 0.20 raise 2.35/1.76 9s died [(22, 'Blood'), (23, 'Elemental'), (24, 'Arms'), (26, 'Holy'), (28, 'Subtlety')]
+rgbd 24 1077 16.0,17.0,18.0,19.0,20.0,21.0 beside 0 0.17 -> 0.29 limit 0.17 raise 2.35/1.76 5s died []
+rgbd 24 1311 23.0,23.1 beside 6 0.13 -> 0.17 limit 0.16 raise 2.35/1.76 13s died [(74, 'Arms')]

@@ -511,11 +511,34 @@ namespace BotGatherProjection
             + mean * deviation * std::exp(-0.5 * z * z) / std::sqrt(2.0 * std::acos(-1.0));
     }
 
+    /// Maximum health an aura gives a member (Vampiric Blood) until \a EndSec: \a Health of the maximum it has now. At its end the health goes with the
+    /// maximum: by the same amount when it was a flat one, else in proportion (\a Scales).
+    struct HealthRaise { double EndSec = 0.0; double Health = 0.0; bool Scales = false; };
+
     /// One living member: its health now and at most, the part of the raw incoming that reaches it (of the tank's, or of what
     /// all others take), its own healing over `OwnHealing`'s or its kit's, the kit of a tank (`Reach` stands for the kit's; of another member only `Spread` counts), its part of the
     /// party's chances of a death (their sum over the fight), and the second at which the party's pass `Fight::MaxChance` when its own part is
-    /// the largest (else -1).
-    struct Body { bool Tank = false; double Pool = 0.0; double MaxPool = 0.0; double Reach = 0.0; double Own = 1.0; TankKit Kit; double Deaths = 0.0; double Survival = -1.0; };
+    /// the largest (else -1). \a Raises: what auras that end add to its maximum now.
+    struct Body { bool Tank = false; double Pool = 0.0; double MaxPool = 0.0; double Reach = 0.0; double Own = 1.0; TankKit Kit; double Deaths = 0.0; double Survival = -1.0;
+        std::vector<HealthRaise> Raises; };
+
+    /// Takes the raises that ended by \a t from \a body: its maximum is the one it has without them from then on.
+    inline void EndRaises(Body& body, double t)
+    {
+        for (HealthRaise& raise : body.Raises)
+        {
+            if (raise.Health <= 0.0 || t < raise.EndSec || raise.Health >= body.MaxPool)
+                continue;
+            double const left = body.MaxPool - raise.Health;
+            if (raise.Scales)
+                body.Pool *= left / body.MaxPool;
+            else if (body.Pool > 0.0)
+                body.Pool = std::max(1.0, body.Pool - raise.Health);
+            body.MaxPool = left;
+            body.Pool = std::min(body.Pool, body.MaxPool);
+            raise.Health = 0.0;
+        }
+    }
 
     /// The chance of a death over a time whose chances a second add up to \a deaths.
     inline double DeathChance(double deaths) { return 1.0 - std::exp(-deaths); }
@@ -621,6 +644,7 @@ namespace BotGatherProjection
             double needSum = 0.0, missing = 0.0;
             for (std::size_t i = 0; i < bodies.size(); ++i)
             {
+                EndRaises(bodies[i], t);
                 reached[i] = bodies[i].Reach * (bodies[i].Tank ? bodies[i].Kit.ReachAt(tankRate, bodies[i].MaxPool) : 1.0);
                 loss[i] = (bodies[i].Tank ? tankRate : otherRate) * reached[i] + (bodies[i].Tank ? casts.TankLoss() : casts.OtherLoss());
                 own[i] = (bodies[i].Tank ? bodies[i].Kit.Healing(tankRate, reach ? damage : 0.0, bodies[i].MaxPool) : ownOthers) * bodies[i].Own;

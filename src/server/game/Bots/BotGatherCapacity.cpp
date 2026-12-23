@@ -725,6 +725,36 @@ namespace
         return left;
     }
 
+    /// What auras that end give \a member of its maximum health now, each until its end (`BotGatherProjection::HealthRaise`).
+    std::vector<BotGatherProjection::HealthRaise> HealthRaisesOf(Player const* member)
+    {
+        std::vector<BotGatherProjection::HealthRaise> out;
+        double const now = double(member->GetMaxHealth());
+        double scale = 1.0;
+        for (AuraEffect const* const effect : member->GetAuraEffectsByType(SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT))
+            if (effect->GetBase()->GetDuration() > 0 && effect->GetAmount() > 0)
+            {
+                double const factor = 1.0 + double(effect->GetAmount()) / 100.0;
+                out.push_back({ effect->GetBase()->GetDuration() / 1000.0, now / scale * (1.0 - 1.0 / factor), true });
+                scale *= factor;
+            }
+        double const percent = std::max(0.01, double(member->GetPctModifierValue(UNIT_MOD_HEALTH, TOTAL_PCT)));
+        for (AuraType const type : { SPELL_AURA_MOD_INCREASE_HEALTH, SPELL_AURA_MOD_MAX_HEALTH, SPELL_AURA_MOD_INCREASE_HEALTH_2 })
+            for (AuraEffect const* const effect : member->GetAuraEffectsByType(type))
+                if (effect->GetBase()->GetDuration() > 0 && effect->GetAmount() > 0)
+                    out.push_back({ effect->GetBase()->GetDuration() / 1000.0, double(effect->GetAmount()) * percent / scale, false });
+        return out;
+    }
+
+    /// \a member's maximum health without what auras that end give it.
+    double LastingMaxHealth(Player const* member)
+    {
+        double health = double(member->GetMaxHealth());
+        for (BotGatherProjection::HealthRaise const& raise : HealthRaisesOf(member))
+            health -= raise.Health;
+        return std::max(1.0, health);
+    }
+
     /// Of the group cooldowns the living \a members know, the share ready at a stand \a drawSec from now (none known: 0).
     double GroupCooldownsReady(std::vector<Player*> const& members, double drawSec)
     {
@@ -803,7 +833,8 @@ namespace
 
     /// The projected fight of the living \a members against \a targets with the party's model: `BotGatherProjection::Step`.
     /// \a poolsNow: the fight runs already or begins now: the members start at the health they have, not at their maximum, and the haste and the major
-    /// cooldowns that run count until they end. \a untilSec: `Fight::UntilSec`.
+    /// cooldowns that run count until they end, and so does the maximum health an aura gives a member. In a fight that begins later neither counts.
+    /// \a untilSec: `Fight::UntilSec`.
     FightProj ProjectFight(Model const& fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust,
         bool poolsNow = false, double untilSec = 0.0)
     {
@@ -826,6 +857,7 @@ namespace
 
         std::vector<Body> bodies;
         std::vector<double> pool, share, maxPool;
+        std::vector<Player const*> living;
         std::size_t others = 0;
         for (Player* const member : members)
             if (member != tank && member->IsAlive())
@@ -839,13 +871,14 @@ namespace
             p.Guid = member->GetGUID();
             p.Name = member->GetName();
             p.Role = IsTank(member, tank) ? 't' : sBotRotationMgr->IsPartyHealer(member) ? 'h' : 'd';
-            p.Pool = double(member->GetMaxHealth());
+            p.Pool = poolsNow ? double(member->GetMaxHealth()) : LastingMaxHealth(member);
             auto const it = fit.Share.find(member->GetGUID());
             share.push_back(p.Role == 't' ? 0.0 : it != fit.Share.end() ? it->second : 1.0 / double(others));
             shareSum += share.back();
             pool.push_back(poolsNow ? double(member->GetHealth()) : p.Pool);
             maxPool.push_back(p.Pool);
             out.Members.push_back(p);
+            living.push_back(member);
         }
         double rawTank = 0.0, rawOther = 0.0;
         for (Target const& target : targets)
@@ -863,6 +896,8 @@ namespace
             if (p.Role != 't')
                 kit.Spread = fit.OtherSpread;
             bodies.push_back({ p.Role == 't', pool[i], maxPool[i], p.Role == 't' ? fit.Tank.Reach : fit.OtherReach * share[i], p.Role == 't' ? 1.0 : fit.OtherOwn, kit });
+            if (poolsNow)
+                bodies.back().Raises = HealthRaisesOf(living[i]);
         }
         SimResult const kill = Simulate(fight, targets, LethalSpike(bodies));
         out.Killed = kill.Killed;
@@ -1930,7 +1965,7 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
             }
         }
         // The reach is that of the mean fight: what a heavy or a light one makes of it is taken out.
-        double const tankReach = tankProj > 0.0 ? tankLost / (tankProj * fit.Tank.ReachAt(tankProj / seconds, double(tank->GetMaxHealth()))) : 0.0;
+        double const tankReach = tankProj > 0.0 ? tankLost / (tankProj * fit.Tank.ReachAt(tankProj / seconds, LastingMaxHealth(tank))) : 0.0;
         if (tankProj > 0.0 && tankLost > 0.0)
             fit.Tank.Reach = Blend(fit.Tank.Reach, fit.TankReachWeight, std::clamp(tankReach, 0.02, 3.0), seconds, MAX_REACH_SEC);
         // A boss's blows on the members beside the tank are known and answered one by one: what of them reaches a member says nothing of a pack's.
@@ -1966,7 +2001,7 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
             (guid == tank->GetGUID() ? tankOwn : otherOwn) += m.OwnHeal;
         double const d1 = SeedDamage(Members(tank), nullptr) * fit.DamageMult;
         // The tank's: what of it neither the party's damage nor its health accounts for follows the damage its rows give.
-        double const tankTaken = std::max(0.0, tankOwn - fit.Tank.HealDealt * s.Removed - fit.Tank.HealHealth * double(tank->GetMaxHealth()) * seconds);
+        double const tankTaken = std::max(0.0, tankOwn - fit.Tank.HealDealt * s.Removed - fit.Tank.HealHealth * LastingMaxHealth(tank) * seconds);
         if (tankProj > 0.0 && tankOwn > 0.0)
             fit.Tank.HealTaken = Blend(fit.Tank.HealTaken, fit.TankOwnWeight, std::min(tankTaken / tankProj, MAX_OWN), seconds, MAX_REACH_SEC);
         if (double const expected = OwnHealing(damage, d1); expected > 0.0 && otherOwn > 0.0)
