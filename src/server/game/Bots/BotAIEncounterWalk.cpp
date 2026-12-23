@@ -49,6 +49,7 @@ namespace
         TargetCharge,    // a charge or teleport to the walk's victim (Charge, Wild Charge, Shadowstep)
         PointLeap,       // a leap to a point (Heroic Leap, Infernal Strike): the walk's end, or the victim's side, landing checked
         GroupSpeed,      // a speed aura on the bot and the party round it (Stampeding Roar)
+        BackLeap,        // a leap backward (Vengeful Retreat): faced away from the destination, landing checked; an open-world hazard escape only
     };
 
     /// One movement ability players spend on a walk in a fight. A row is used on a walk of at least MinYd when the bot
@@ -121,6 +122,8 @@ namespace
         { 48265,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  48265,  0,     false, "Death's Advance", WalkUse::Melee },
         { 116841, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  116841, 0,     false, "Tiger's Lust",    WalkUse::Melee, false, 0, true },
         { 195072, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Fel Rush",        WalkUse::Melee },
+        // Off the global cooldown, which holds Fel Rush. 17.5 yd/s for the 1.04 s its 10 yd/s upward speed keeps the bot in the air.
+        { 198793, WalkAbilityKind::BackLeap,        10.0f, 18.0f, 0,      0,     false, "Vengeful Retreat", WalkUse::Melee },
         { 115008, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Chi Torpedo",     WalkUse::Melee },
         { 109132, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Roll",            WalkUse::Melee },
         // The speed spells retail players cast to outrun a sweeping torrent.
@@ -165,6 +168,8 @@ namespace
     {
         if (row.Use == WalkUse::Urgent && !urgent)
             return false;
+        if (row.Kind == WalkAbilityKind::BackLeap && (tank || chase || bot->GetMap()->IsDungeon()))
+            return false;
         if (tank && (gather || escape))
             return (row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed || row.Kind == WalkAbilityKind::PointLeap
                     || row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::GroundSpeed)
@@ -205,6 +210,7 @@ namespace
     {
         switch (kind)
         {
+            case WalkAbilityKind::BackLeap:        return "back_leap";
             case WalkAbilityKind::ForwardTeleport: return "forward_teleport";
             case WalkAbilityKind::SelfSpeed:       return "self_speed";
             case WalkAbilityKind::TargetCharge:    return "target_charge";
@@ -632,7 +638,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         pace = "";
         // A walk between two pulls spends the one row the controller names, by its form alone.
         if (only ? row.Spell != only || (row.Forms && !(row.Forms & (uint64(1) << me->GetShapeshiftForm())))
-            : !WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather, escape))
+            : !WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather, escape)
+                || (row.Kind == WalkAbilityKind::BackLeap && strcmp(why, "hazard_escape")))
         {
             NoteWalkSkip(i, "not_applicable", yd);
             continue;
@@ -708,7 +715,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 NoteWalkSkip(i, off, yd);
                 continue;
             }
-        bool const jump = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap;
+        bool const jump = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap || row.Kind == WalkAbilityKind::BackLeap;
         // A dash of fixed length on a walk to the victim shorter than the dash by more than 5 yd would carry the bot well
         // past it; that needs no path.
         if (row.Kind == WalkAbilityKind::ForwardTeleport && !urgent && chase && yd < row.RangeYd - 5.0f)
@@ -842,6 +849,14 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             me->SetOrientation(aim);
             me->SetFacingTo(aim);
         }
+        else if (row.Kind == WalkAbilityKind::BackLeap)
+        {
+            if (me->isMoving())
+                me->StopMoving();
+            float const back = Position::NormalizeOrientation(aim + float(M_PI));
+            me->SetOrientation(back);
+            me->SetFacingTo(back);
+        }
         SpellCastResult result;
         switch (row.Kind)
         {
@@ -869,7 +884,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {} pace {} heels {} pack {} regroup {}", me->GetName(),
             row.Name, castId, WalkAbilityKindName(row.Kind), why, yd, tank ? 1 : 0, *pace ? pace : "-", heels, pack, regroup ? 1 : 0);
         bool const moved = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap
-            || row.Kind == WalkAbilityKind::TargetCharge;
+            || row.Kind == WalkAbilityKind::TargetCharge || row.Kind == WalkAbilityKind::BackLeap;
         return moved ? 2 : 1;
     }
     return 0;

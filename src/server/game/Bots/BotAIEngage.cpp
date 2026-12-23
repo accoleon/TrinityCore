@@ -714,8 +714,19 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
         motion->Remove(CHASE_MOTION_TYPE);
         me->StopMoving();
     }
-    // Melee range itself lies outside the ground: the bot fights from there.
-    if (!inReach && !me->isMoving() && wayTo(std::max(contactYd, reachYd - 0.5f), x, y))
+    // Melee range itself lies outside the ground: the bot fights from there. Else it waits half a yard short of the edge on its
+    // way to the target, so the target's first steps bring it into reach.
+    if (inReach || me->isMoving())
+        return true;
+    float standYd = std::max(contactYd, reachYd - 0.5f);
+    if (!wayTo(standYd, x, y))
+    {
+        while (standYd < targetYd && !wayTo(standYd, x, y))
+            standYd += 0.5f;
+        standYd += 0.5f;
+        wayTo(standYd, x, y);
+    }
+    if (standYd < reachYd || standYd <= targetYd - 1.0f)
     {
         float z = me->GetPositionZ();
         me->UpdateAllowedPositionZ(x, y, z);

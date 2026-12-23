@@ -1352,6 +1352,20 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // reach of another creature fighting the party comes before a nearer spot out of every creature's reach.
             if (groundArea && !bossFight && ResolveCombatPosture(me) == CombatPosture::Melee && PartyMemberNotTank(me))
                 BotHazard::PreferSpotsInReach(relaxed, relaxedChoice.Safe, PackReach(me), BOT_HAZARD_PACK_REACH_EXTRA_YD);
+            // In the open world the victim follows the bot out: among the near spots of the first rank the one on the victim's side
+            // has the fight go on soonest.
+            if (groundArea && !relaxed.HasVictim && !me->GetMap()->IsDungeon() && !relaxedChoice.Safe.empty())
+            {
+                std::vector<BotHazard::EscapeSpot>& spots = relaxedChoice.Safe;
+                constexpr float NEAR_SPOT_YD = 3.5f;
+                std::size_t near = 1;
+                while (near < spots.size() && spots[near].Travel >= spots[near - 1].Travel - 0.01f && spots[near].Travel <= spots[0].Travel + NEAR_SPOT_YD)
+                    ++near;
+                auto const rank = [&query](BotHazard::EscapeSpot const& spot)
+                    { return spot.Travel + std::hypot(spot.X - query.VictimX, spot.Y - query.VictimY); };
+                std::stable_sort(spots.begin(), spots.begin() + std::ptrdiff_t(near), [&rank](BotHazard::EscapeSpot const& left, BotHazard::EscapeSpot const& right)
+                    { return rank(left) < rank(right); });
+            }
             // A creature's cast area lands once and hard: at a drop or a wall the nearest spots are refused side by side, and
             // a way out on another side is asked before their neighbours.
             if (BotHazard::IsCastArea(*candidate) || BotHazard::StrikesPoint(*candidate))
@@ -1606,8 +1620,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // leg point of the walk to it.
     bool inFlight = sameSpot
         && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
-    // A dash that carries the bot out (`UseWalkAbility`) ends at its own length, past the spot or short of it.
-    bool const dashing = inFlight && !me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING);
+    // A dash or leap that carries the bot out (`UseWalkAbility`) ends at its own length, past the spot or short of it.
+    bool const dashing = !me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING);
+    inFlight = inFlight || dashing;
     constexpr uint32 HAZARD_AGAIN_MS = 500;
     if (inFlight && !dashing && (!_hazardAgainMs || getMSTimeDiff(_hazardAgainMs, nowMs) >= HAZARD_AGAIN_MS) && me->IsSplineEnabled() && me->movespline->Initialized() && !me->movespline->Finalized())
     {
@@ -1711,7 +1726,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardUrgentMs = coneUrgent || areaUrgent ? (nowMs ? nowMs : 1) : 0;
         UseWalkAbility(x, y, z, sweepUrgent ? "sweep_outrun" : coneUrgent ? "cone_escape" : areaUrgent ? "area_escape" : "hazard_escape",
             sweepUrgent || coneUrgent || areaUrgent);
-        if (!me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING))
+        if (!me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING))
             return true;
         BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
         // The steering found no walk there (an obstacle the path does not see): the next tick picks another spot.
