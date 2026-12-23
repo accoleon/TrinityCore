@@ -256,17 +256,20 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
     if (Before(now, state.WaitUntilMs))
         return;
 
+    // SelectPhase leaves only the table's phases without a hunt
+    if (!status)
+    {
+        if (state.Current == Phase::Table)
+            DoTable(bot, state, now);
+        else if (state.Current == Phase::NoOffer)
+            Enter(bot, state, Phase::ToTable, "look_again", now);
+        else
+            DoToTable(bot, state, now);
+        return;
+    }
+
     switch (state.Current)
     {
-        case Phase::ToTable:
-            DoToTable(bot, state, now);
-            break;
-        case Phase::Table:
-            DoTable(bot, state, now);
-            break;
-        case Phase::NoOffer:
-            Enter(bot, state, Phase::ToTable, "look_again", now);
-            break;
         case Phase::ToZone:
             DoToZone(bot, state, *status, now);
             break;
