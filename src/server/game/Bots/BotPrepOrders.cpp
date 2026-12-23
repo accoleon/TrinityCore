@@ -372,6 +372,15 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return !*bossWhy;
     };
 
+    // The creature whose death ends the hazard is killed with the puller there; dead before the hazard comes again, it meets nobody.
+    uint32 untilHazardMs = 0;
+    Creature const* const ender = BotShelterOrders::EnderAmong(tank, fighting, untilHazardMs);
+    double enderSec = -1.0;
+    if (ender)
+        if (auto const& samples = PartyOf(controller, run).Fighting; samples.contains(ender->GetGUID()))
+            if (Party::LeftoverSample const& sample = samples.at(ender->GetGUID()); sample.Samples >= LEFTOVER_SAMPLES && sample.Rate > 0.0)
+                enderSec = double(sample.Health) / sample.Rate;
+
     // No route pull is left before the guide's kill: its boss itself may come.
     if (pending.empty())
     {
@@ -398,6 +407,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
                 comes[i] = true;
             char const* const why = seed == waiting.size() ? "boss_closed" : !wayClear(candidate, comes) ? "boss_way"
                 : BotPatrolOrders::WalkMeets(tank, run, candidate->GetPositionX(), candidate->GetPositionY()) ? "boss_patrol"
+                : ender && !BotShelterPlan::FetchesBesideEnder(enderSec, tank->GetExactDist2d(candidate) / OVERLAP_WALK_YD_S) ? "boss_ends_wind"
                 : BotShelterOrders::WindMeets(tank, candidate) ? "boss_wind" : bossFits(candidate) ? "" : bossWhy;
             if (*why)
             {
@@ -474,14 +484,6 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     char const* why = nullptr;
     bool partySpikes = false;
     BotGatherCapacity::EitherWay together;
-    // The creature whose death ends the hazard is killed with the puller there; dead before the hazard comes again, it meets nobody.
-    uint32 untilHazardMs = 0;
-    Creature const* const ender = BotShelterOrders::EnderAmong(tank, fighting, untilHazardMs);
-    double enderSec = -1.0;
-    if (ender)
-        if (auto const& samples = PartyOf(controller, run).Fighting; samples.contains(ender->GetGUID()))
-            if (Party::LeftoverSample const& sample = samples.at(ender->GetGUID()); sample.Samples >= LEFTOVER_SAMPLES && sample.Rate > 0.0)
-                enderSec = double(sample.Health) / sample.Rate;
     if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S))
         why = "ends_wind";
     else if (!(ender && BotShelterPlan::EndsBefore(enderSec, untilHazardMs)) && BotShelterOrders::WindMeets(tank, pack.front()))

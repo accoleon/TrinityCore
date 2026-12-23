@@ -16,12 +16,14 @@
  */
 
 #include "BotShelterOrders.h"
+#include "BotAI.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
 #include "BotOrderEmit.h"
 #include "BotOutputModel.h"
 #include "BotPatrolOrders.h"
+#include "BotPullApproachOrders.h"
 #include "BotShelterPlan.h"
 #include "CellImpl.h"
 #include "Creature.h"
@@ -61,6 +63,8 @@ namespace
     constexpr std::size_t LEAVE_SHELTERS = 3; // the shelters nearest a pack that are path-tested as the fight's shelter
     constexpr float INSIDE_MARGIN_YD = 1.0f; // a member this far inside the rim has arrived
     using BotShelterPlan::ON_SPOT_YD;       // or this near its spot
+    constexpr uint32 PRISON_WALK_MAX_MS = 6000;  // a longer walk to a shelter does not start the seek for a prison earlier
+    constexpr uint32 PRISON_LOOK_MS = BotShelterPlan::PRISON_HELD_MS + PRISON_WALK_MAX_MS + BotShelterPlan::PRISON_SPARE_MS;
     constexpr uint32 ENTER_SLACK_MS = 1000; // a member waiting before a pack on the way to its shelter goes in this long before it must
 
     char const* PhaseName(BotShelterState::Phase phase)
@@ -367,18 +371,39 @@ namespace
         BotShelterOrders::Party* _party = nullptr;
     };
 
+    /// Whether \a bot stands in one of \a state's shelters, free to walk and on no walk out of a hazard yet.
+    bool LetsStrikeCome(Player* bot, BotShelterState const& state)
+    {
+        BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+        return ai && !ai->IsHazardEscaping() && !bot->HasUnitState(UNIT_STATE_ROOT)
+            && ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f) >= 0;
+    }
+
+    /// Whether \a hazard is a creature's cast at an area \a bot still walks out of in time later.
+    bool StrikeFarOff(Player* bot, BotHazard::Hazard const& hazard)
+    {
+        if (!BotHazard::IsCastArea(hazard) || hazard.Moving || hazard.HalfWidth > 0.0f)
+            return false;
+        BotHazard::EscapeShape const shape = BotHazard::ShapeOf(bot, hazard);
+        float const exitYd = shape.Radius + BotShelterPlan::SPOT_CLEARANCE_YD - bot->GetExactDist2d(shape.X, shape.Y);
+        return BotShelterPlan::StaysUnder(shape.StrikesInSec, exitYd, bot->GetSpeed(MOVE_RUN));
+    }
+
     /// \a bot's view of the shelters and the ground hazards round it. The effect its own victim carries is no shape: every
     /// spot that keeps a melee member on the victim is inside it, as for the hazard escape. An area the victim is casting
     /// (`bot_hazard_spell_area`) is one: the member leaves it until the cast has landed. An effect a shelter consists of is one
     /// for every other shelter only.
     BotShelterPlan::View ViewOf(Player* bot, BotShelterState const& state, BotShelterPlan::IdleReach idle = {})
     {
+        bool const sheltered = LetsStrikeCome(bot, state);
         BotShelterPlan::View view;
         view.Bot = { bot->GetPositionX(), bot->GetPositionY() };
         Unit const* const victim = bot->GetVictim();
         for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
         {
             if (!hazard.Source || (!hazard.Frontal && !hazard.HasPoint && !hazard.TriggerSpellId && hazard.Source == victim))
+                continue;
+            if (sheltered && StrikeFarOff(bot, hazard))
                 continue;
             auto const shelter = std::find_if(state.shelters.begin(), state.shelters.end(), [&hazard](BotShelterEllipse const& e)
                 { return !e.Effect.IsEmpty() && e.Effect == hazard.Source->GetGUID(); });
@@ -647,6 +672,32 @@ namespace
         Issue(board, bot, run, state, std::move(*next), now);
     }
 
+    /// Whether a prison (`BotPullApproachOrders::Jails`) lands before the hazard and the members must start for their shelters now to be
+    /// in them before it does.
+    bool PrisonSeeks(std::vector<Player*> const& members, Run const& run, BotShelterState const& state)
+    {
+        if (state.msUntilWind > PRISON_LOOK_MS)
+            return false;
+        int32 landMs = -1;
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*members.front(), guid); creature && creature->IsAlive()
+                && creature->IsInCombat() && BotPullApproachOrders::Jails(creature))
+                if (int32 const ms = BotPullApproachOrders::PrisonLandsMs(creature); ms >= 0 && uint32(ms) < state.msUntilWind)
+                    landMs = std::max(landMs, ms);
+        if (landMs < 0)
+            return false;
+        uint32 walkMs = 0;
+        for (Player* const member : members)
+        {
+            float yd = 0.0f;
+            if (state.Reaches(member->GetAreaId(), member->GetPositionX())
+                && ShelterAt(state.shelters, member->GetPositionX(), member->GetPositionY(), INSIDE_MARGIN_YD) < 0
+                && NearestByPath(member, state, IdleOf(member, run), [](BotShelterEllipse const&) { return true; }, yd) >= 0)
+                walkMs = std::max(walkMs, WalkMs(member, yd));
+        }
+        return walkMs && BotShelterPlan::SeeksBeforePrison(landMs, state.msUntilWind, std::min(walkMs, PRISON_WALK_MAX_MS));
+    }
+
     void PlanRun(BotInstanceController& controller, InstanceMap* map, Run const& run, BotShelterOrders::Party& party, uint32 now)
     {
         // The living members on the map, the tank first: the others take its shelter when they reach it in time.
@@ -713,6 +764,8 @@ namespace
             {
                 party.LeadEvalMs = now ? now : 1;
                 party.LeadMs = BotShelterPlan::LeadMs(walks, SLACK_MS, MIN_LEAD_MS, CalmMs(state));
+                if (PrisonSeeks(members, run, state))
+                    party.LeadMs = std::max(party.LeadMs, state.msUntilWind);
             }
         }
 
@@ -1078,6 +1131,23 @@ bool BotShelterOrders::OwnsMovement(Player* bot)
     // A member with no reachable shelter keeps following the tank.
     auto const it = party->Members.find(bot->GetGUID());
     return it == party->Members.end() || !it->second.None;
+}
+
+bool BotShelterOrders::HoldsMember(Player* bot)
+{
+    PartyRef const party(bot);
+    bool const seeks = bot->IsAlive() && party.Seeks(bot) && party.RunOf().Tank != bot->GetGUID();
+    Order const* const order = seeks ? party.OrderOf(bot->GetGUID()) : nullptr;
+    return order && BotShelterPlan::OrderMoves(seeks, order->Shelter.HasSpot, order->Shelter.Wait);
+}
+
+bool BotShelterOrders::StaysUnder(Player* bot, BotHazard::Hazard const& hazard)
+{
+    if (!BotHazard::IsCastArea(hazard))
+        return false;
+    PartyRef const party(bot);
+    BotShelterState state;
+    return party.Seeks(bot) && ReadState(bot->GetMap(), party.RunOf(), state) && LetsStrikeCome(bot, state) && StrikeFarOff(bot, hazard);
 }
 
 bool BotShelterOrders::TankSpot(Player* tank, float& x, float& y, float& z)

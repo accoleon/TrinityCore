@@ -24,6 +24,7 @@
 #include "BotOrderEmit.h"
 #include "BotPerf.h"
 #include "BotPullApproachOrders.h"
+#include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "BotTankOrders.h"
 #include "BotTravelMgr.h"
@@ -882,6 +883,9 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     }
 
     BotInstanceController& controller = *entry.Controller();
+    // A member with a spot in a shelter goes there and stays until the hazard has passed: the gather waits for it, not it for the gather.
+    if (BotShelterOrders::HoldsMember(bot))
+        return true;
     // The tagger of a `Party` stand tags its packs first, then walks to the stand with them at its heels.
     bool const tagger = run.Chain.Tagger == bot->GetGUID();
     if (tagger && TagStep(controller, bot, run))
@@ -904,6 +908,8 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
 
 void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const& wait)
 {
+    if (BotShelterOrders::HoldsMember(bot))
+        return;
     MotionMaster* const motion = bot->GetMotionMaster();
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
     // A creature is on it: straight to the puller, a leg at a time.

@@ -705,7 +705,11 @@ TEST_CASE("BotShelterPlan: the creature whose death ends the hazard is killed be
 {
     // 13M left at 0.8M a second, the next pack 55 yd away.
     REQUIRE_FALSE(FetchesBesideEnder(16.0, 7.9));
-    REQUIRE(FetchesBesideEnder(7.0, 7.9));
+    // Those left with it deal a third of the rate: 11M at 0.9M a second is alive when the pack 94 yd away has been brought.
+    REQUIRE_FALSE(FetchesBesideEnder(12.1, 13.4));
+    REQUIRE_FALSE(FetchesBesideEnder(5.6, 13.4));
+    REQUIRE(FetchesBesideEnder(4.0, 13.4));
+    REQUIRE_FALSE(FetchesBesideEnder(4.0, 7.9));
     REQUIRE_FALSE(FetchesBesideEnder(-1.0, 7.9));
     // Dead before the hazard comes again, it keeps no pull waiting.
     REQUIRE(EndsBefore(7.0, 20000));
@@ -725,4 +729,43 @@ TEST_CASE("BotShelterPlan: a fighting member's walk ends where its posture stops
     REQUIRE(Settled(false, true, false, 1.9f));
     REQUIRE_FALSE(Settled(false, true, true, 1.9f));
     REQUIRE_FALSE(Settled(false, false, false, 0.5f));
+}
+
+TEST_CASE("BotShelterPlan: a member with a spot in a shelter is moved by its shelter order alone", "[bots][shelter]")
+{
+    REQUIRE(OrderMoves(true, true, false));
+    // No seek, no spot yet, or a wait outside a ground hazard: the run's other orders move it.
+    REQUIRE_FALSE(OrderMoves(false, true, false));
+    REQUIRE_FALSE(OrderMoves(true, false, false));
+    REQUIRE_FALSE(OrderMoves(true, true, true));
+}
+
+TEST_CASE("BotShelterPlan: a sheltered member walks out of an area cast when it must", "[bots][shelter]")
+{
+    // A 4 s cast, 10 yd to its edge at 7 yd a second: it stays 1.2 s.
+    REQUIRE(StaysUnder(4.0f, 10.0f, 7.0f));
+    REQUIRE(StaysUnder(2.8f, 10.0f, 7.0f));
+    REQUIRE_FALSE(StaysUnder(2.7f, 10.0f, 7.0f));
+    // On its way out it does not turn back: the walk left shrinks with the time left.
+    for (float walked = 0.0f; walked <= 1.4f; walked += 0.1f)
+        REQUIRE_FALSE(StaysUnder(2.7f - walked, 10.0f - 7.0f * walked, 7.0f));
+    // A snared member leaves sooner, one at the edge later.
+    REQUIRE_FALSE(StaysUnder(4.0f, 10.0f, 3.5f));
+    REQUIRE(StaysUnder(1.5f, 1.0f, 7.0f));
+    // Ground that is a hazard already, and a member that cannot walk.
+    REQUIRE_FALSE(StaysUnder(-1.0f, 10.0f, 7.0f));
+    REQUIRE_FALSE(StaysUnder(4.0f, 10.0f, 0.0f));
+}
+
+TEST_CASE("BotShelterPlan: the seek starts early enough that a prison finds the members in shelter", "[bots][shelter]")
+{
+    // The prison lands 4.9 s before the hazard, 24 yd (3.4 s) to walk.
+    REQUIRE_FALSE(SeeksBeforePrison(6000, 10900, 3400));
+    REQUIRE(SeeksBeforePrison(4400, 9300, 3400));
+    // Too late for the walk already: the seek still starts, those nearer are in it.
+    REQUIRE(SeeksBeforePrison(1000, 5900, 3400));
+    // Broken long before the hazard, after it, or none known.
+    REQUIRE_FALSE(SeeksBeforePrison(3000, 12000, 3400));
+    REQUIRE_FALSE(SeeksBeforePrison(6000, 6000, 3400));
+    REQUIRE_FALSE(SeeksBeforePrison(-1, 6000, 3400));
 }

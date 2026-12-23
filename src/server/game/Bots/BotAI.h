@@ -1989,7 +1989,7 @@ private:
         uint32 Segments = 0;          // strafe arcs launched
         float ArcCenterX = 0.0f, ArcCenterY = 0.0f;  // the target's position the arc circles
         bool StrikeNear = false;      // an arc of this hold led into an area about to strike
-        bool EscapeKept = false;      // the walk out of a hazard went on through this hold
+        bool EscapeKept = false;      // the walk out of a hazard, or to a shelter, went on through this hold
         bool ArcClipped = false;      // a collision cut the last arc short
         bool Jumped = false;          // the bot was teleported mid-cast: the strafe ended there
         uint32 Probes = 0;            // collision probes over the cast's arc builds

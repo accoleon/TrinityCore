@@ -96,11 +96,39 @@ namespace BotShelterPlan
         std::erase_if(shelters, [&opens](BotShelterEllipse const& e) { return !e.Opener.IsEmpty() && !opens(e.Opener); });
     }
 
-    /// The puller fetches another pack beside the creature whose death ends the hazard only once that one dies (\a deathSec, below 0: not
-    /// known) before the puller has walked to the pack (\a walkSec): without the puller the others kill it later, and the hazard goes on.
+    /// What the members left with a creature deal to it while the puller fetches the next pack, as a share of the party's measured rate:
+    /// they save their large casts for that pack.
+    constexpr double RATE_LEFT_SHARE = 1.0 / 3.0;
+
+    /// The puller fetches another pack beside the creature whose death ends the hazard only once that one dies (\a deathSec at the party's
+    /// rate, below 0: not known) at the rate of those it leaves with it before the puller has walked to the pack (\a walkSec): from then
+    /// on the members go to the pack's stand, and the hazard goes on while that creature lives.
     constexpr bool FetchesBesideEnder(double deathSec, double walkSec)
     {
-        return deathSec >= 0.0 && deathSec <= walkSec;
+        return deathSec >= 0.0 && deathSec <= walkSec * RATE_LEFT_SHARE;
+    }
+
+    /// Whether the shelter order alone moves its member: it seeks and has a spot (\a hasSpot) in a shelter. One that waits outside a
+    /// ground hazard (\a waits) or found no shelter is moved by the run's other orders too.
+    constexpr bool OrderMoves(bool seeks, bool hasSpot, bool waits) { return seeks && hasSpot && !waits; }
+
+    /// A member in its shelter lets an area strike come this near (\a strikeSec) before it walks the \a exitYd out of it: the walk at
+    /// \a speedYd a second and `STRIKE_SPARE_SEC`. Below 0: no cast that lands at a known time, which is left at once.
+    constexpr float STRIKE_SPARE_SEC = 1.3f;
+    constexpr bool StaysUnder(float strikeSec, float exitYd, float speedYd)
+    {
+        return strikeSec >= 0.0f && speedYd > 0.0f && strikeSec > std::max(exitYd, 0.0f) / speedYd + STRIKE_SPARE_SEC;
+    }
+
+    /// A cast that imprisons members where they stand lands \a landMs from now (below 0: none known) and the hazard comes in
+    /// \a untilHazardMs: whether the seek starts now, so that the member with the longest walk (\a walkMs) is in shelter before it lands.
+    /// A prison that lands `PRISON_HELD_MS` before the hazard is broken by then.
+    constexpr uint32 PRISON_HELD_MS = 8000;
+    constexpr uint32 PRISON_SPARE_MS = 1000;
+    constexpr bool SeeksBeforePrison(int32 landMs, uint32 untilHazardMs, uint32 walkMs)
+    {
+        return landMs >= 0 && uint32(landMs) < untilHazardMs && untilHazardMs - uint32(landMs) <= PRISON_HELD_MS
+            && uint32(landMs) <= walkMs + PRISON_SPARE_MS;
     }
 
     /// Whether the creature whose death ends the hazard is dead before the next one starts (\a untilHazardMs).

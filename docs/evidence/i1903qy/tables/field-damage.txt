@@ -1,0 +1,27 @@
+log +21 570-735 fight 152s damage 446M = 2.93M/s | creatures 23 life median 85s | struck a second mean 9.1 | Subt 0.83 Elem 0.73 Arms 0.71 Bloo 0.46 Holy 0.20 | tombs 13M | seconds with 0:0 1-2:22 3-5:15 6+:115
+      ten-second damage [0.6, 2.1, 1.1, 3.3, 1.4, 0.7, 7.3, 7.4, 5.2, 4.9, 4.9, 2.5, 1.6, 0.8, 0.7, 0.1, 0.0]
+      seconds with no blow {'Bloo': 0, 'Subt': 6, 'Arms': 6, 'Elem': 8, 'Holy': 11}
+qr aa 689-936 fight 216s damage 475M = 2.20M/s | creatures 29 life median 51s | struck a second mean 7.0 | Subt 0.69 Elem 0.54 Arms 0.46 Bloo 0.35 Holy 0.15 | tombs 23M | seconds with 0:1 1-2:49 3-5:14 6+:152
+      ten-second damage [1.8, 2.2, 1.2, 2.8, 6.2, 3.7, 2.6, 1.4, 1.8, 1.7, 1.9, 1.7, 2.5, 3.8, 3.1, 2.4, 2.8, 1.0, 0.8, 0.8, 0.7, 0.4, 0.0, 0.0, 0.1]
+      seconds with no blow {'Bloo': 0, 'Subt': 2, 'Elem': 1, 'Arms': 3, 'Holy': 14}
+qr ab 597-802 fight 165s damage 449M = 2.72M/s | creatures 30 life median 42s | struck a second mean 7.5 | Subt 0.81 Arms 0.68 Elem 0.66 Bloo 0.44 Holy 0.14 | tombs 0M | seconds with 0:1 1-2:31 3-5:15 6+:118
+      ten-second damage [1.4, 1.6, 1.8, 0.8, 2.8, 8.8, 6.8, 3.5, 0.2, 0.0, 0.8, 1.9, 3.9, 3.0, 3.8, 1.6, 1.1, 0.9, 0.2, 0.0, 0.0]
+      seconds with no blow {'Bloo': 0, 'Subt': 7, 'Arms': 0, 'Elem': 1, 'Holy': 38}
+qr ac 590-800 fight 206s damage 464M = 2.25M/s | creatures 30 life median 59s | struck a second mean 6.7 | Elem 0.61 Subt 0.57 Arms 0.53 Bloo 0.38 Holy 0.15 | tombs 13M | seconds with 0:1 1-2:55 3-5:46 6+:104
+      ten-second damage [0.1, 0.3, 2.7, 1.2, 2.2, 6.0, 6.1, 3.7, 6.4, 4.4, 2.7, 1.9, 0.8, 0.7, 1.0, 0.8, 0.2, 0.9, 1.9, 1.6, 1.0]
+      seconds with no blow {'Bloo': 0, 'Holy': 39, 'Elem': 16, 'Subt': 28, 'Arms': 19}
+qr ad 590-801 fight 206s damage 469M = 2.27M/s | creatures 29 life median 53s | struck a second mean 7.2 | Subt 0.65 Elem 0.63 Arms 0.49 Bloo 0.36 Holy 0.15 | tombs 16M | seconds with 0:1 1-2:61 3-5:13 6+:131
+      ten-second damage [1.2, 1.7, 1.2, 1.9, 2.7, 3.6, 3.7, 5.4, 3.3, 2.3, 0.5, 0.8, 1.8, 4.7, 5.8, 2.6, 0.6, 1.1, 0.8, 0.8, 0.2, 0.1]
+      seconds with no blow {'Bloo': 0, 'Subt': 0, 'Elem': 0, 'Arms': 2, 'Holy': 20}
+qf aa 552-753 fight 186s damage 504M = 2.71M/s | creatures 31 life median 59s | struck a second mean 8.7 | Subt 0.83 Elem 0.70 Arms 0.59 Bloo 0.44 Holy 0.14 | tombs 17M | seconds with 0:1 1-2:23 3-5:25 6+:137
+      ten-second damage [0.9, 2.0, 2.4, 2.7, 6.2, 4.2, 3.1, 2.7, 2.2, 1.4, 2.6, 3.4, 2.5, 6.6, 3.3, 1.7, 1.3, 0.5, 0.4, 0.0, 0.0]
+      seconds with no blow {'Bloo': 0, 'Elem': 0, 'Subt': 1, 'Arms': 10, 'Holy': 27}
+qf ab 563-754 fight 165s damage 437M = 2.65M/s | creatures 30 life median 44s | struck a second mean 8.2 | Subt 0.78 Elem 0.70 Arms 0.64 Bloo 0.37 Holy 0.15 | tombs 0M | seconds with 0:3 1-2:11 3-5:18 6+:133
+      ten-second damage [1.4, 2.5, 2.5, 4.1, 2.4, 1.2, 4.9, 1.9, 2.3, 2.1, 2.1, 0.5, 0.0, 0.0, 0.9, 1.8, 4.7, 4.0, 4.5]
+      seconds with no blow {'Arms': 4, 'Bloo': 0, 'Subt': 4, 'Elem': 5, 'Holy': 13}
+qf ac 649-945 fight 268s damage 499M = 1.86M/s | creatures 31 life median 44s | struck a second mean 5.0 | Elem 0.52 Subt 0.48 Arms 0.48 Bloo 0.28 Holy 0.11 | tombs 13M | seconds with 0:2 1-2:99 3-5:45 6+:122
+      ten-second damage [1.1, 2.6, 4.9, 3.9, 4.0, 0.7, 0.3, 0.3, 1.3, 1.7, 3.2, 3.3, 0.2, 1.3, 2.6, 2.9, 3.4, 3.5, 2.8, 0.7, 0.0, 0.0, 0.3, 1.2, 0.6, 0.6, 0.6, 0.4, 0.9, 0.3]
+      seconds with no blow {'Elem': 5, 'Bloo': 2, 'Subt': 6, 'Arms': 5, 'Holy': 32}
+qf ad 575-771 fight 174s damage 424M = 2.43M/s | creatures 28 life median 61s | struck a second mean 8.2 | Subt 0.70 Arms 0.63 Elem 0.61 Bloo 0.34 Holy 0.15 | tombs 12M | seconds with 0:0 1-2:26 3-5:21 6+:127
+      ten-second damage [1.5, 0.7, 2.4, 2.2, 4.3, 3.8, 3.2, 4.1, 3.0, 4.5, 1.8, 2.3, 3.7, 2.0, 0.9, 0.7, 0.1, 0.0, 0.8, 0.6]
+      seconds with no blow {'Bloo': 0, 'Subt': 0, 'Elem': 0, 'Arms': 1, 'Holy': 19}

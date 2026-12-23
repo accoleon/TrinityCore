@@ -651,6 +651,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
             && !(_hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot)))
             continue;
 
+        // A member in its shelter from an instance hazard walks out of a creature's cast when it must, not when the cast begins.
+        if (!_hazardAvoidActive && BotShelterOrders::StaysUnder(me, hazard))
+            continue;
+
         // The ground effect a manoeuvre has just left counts again only from inside its own radius for a
         // moment (BOT_HAZARD_REENTRY_HOLD_MS): it is still a shape below, so no spot is chosen inside it.
         if (reentryHold && !hazard.Frontal && hazard.SameAs(_hazardClearedSource, _hazardClearedSpot)

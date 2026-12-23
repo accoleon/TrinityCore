@@ -18,6 +18,7 @@
 #include "BotConsumables.h"
 #include "BotEncounterBoss.h"
 #include "BotPullApproachOrders.h"
+#include "BotShelterOrders.h"
 #include "BotAIInternal.h"
 #include "BotPassageOrders.h"
 #include "BotTankFacing.h"
@@ -536,6 +537,15 @@ void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
     {
         if (!_faceHold.EscapeKept)
             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "escape_kept").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why).Emit();
+        _faceHold.EscapeKept = true;
+        return;
+    }
+    // So does the walk to a shelter from an instance hazard, and the stay in it: a strafe leads out of a shelter a few yards wide.
+    if (BotShelterOrders::HoldsMember(me))
+    {
+        if (!_faceHold.EscapeKept)
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "shelter_kept").Str("target", target->GetName())
                 .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why).Emit();
         _faceHold.EscapeKept = true;
         return;

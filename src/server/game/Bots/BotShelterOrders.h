@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_SHELTER_ORDERS_H
 
 #include "BotDungeonMgr.h"
+#include "BotHazardMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
@@ -114,6 +115,12 @@ public:
     /// Whether \a bot is walking into its shelter or holding there. The follow layer (`BotAI::UpdateInstanceParty`) and the
     /// spacing step-aside yield while this holds; the party assist does not.
     static bool OwnsMovement(Player* bot);
+    /// Whether \a bot, a member other than the tank, has a spot in a shelter while the party seeks: the shelter order alone moves it, to
+    /// the spot and there until the hazard has passed. The pull chain's waits and the strafe for a cast yield to it.
+    static bool HoldsMember(Player* bot);
+    /// Whether \a bot, sheltered while the party seeks, stays in its shelter under \a hazard for now: a creature's cast at an area whose
+    /// strike is farther off than the walk out of it (`BotShelterPlan::StaysUnder`).
+    static bool StaysUnder(Player* bot, BotHazard::Hazard const& hazard);
     /// Whether the hazard is on, or starts before \a bot could still wait and reach its shelter in time: its walk then goes on into
     /// a pack nobody has pulled.
     static bool EntersNow(Player* bot);

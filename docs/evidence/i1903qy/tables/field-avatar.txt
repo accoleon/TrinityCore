@@ -1,0 +1,25 @@
+  log+21 Rumbler 597-722 125s 40M others at start 16 25% 19 50% 18 75% 5; alone from 701 with 13M left; share before that {'Subt': 0.06, 'Holy': 0.07, 'Arms': 0.09, 'Bloo': 0.07, 'Elem': 0.06}
+  log+21 Avatar  622-685 63s 41M others at start 17 25% 18 50% 18 75% 17; alone from None with 0M left; share before that {}
+  log+24 Rumbler 672-789 117s 54M others at start 13 25% 15 50% 10 75% 0; alone from 760 with 12M left; share before that {'Bloo': 0.1, 'Subt': 0.07, 'Holy': 0.1, 'Elem': 0.15, 'Arms': 0.06}
+qr aa {16: (0, 3), 17: (1, 5), 18: (11, 3), 19: (17, 3), 20: (26, 2), 21: (46, 4), 22: (245, 2), 23: (99, 5), 24: (106, 3)}
+  qr aa Rumbler 740-851 111s 17M others at start 12 25% 5 50% 6 75% 9; alone from None with 0M left; share before that {}
+  qr aa Avatar  810-902 92s 37M others at start 9 25% 9 50% 4 75% 0; alone from 858 with 24M left; share before that {'Elem': 0.09, 'Bloo': 0.05, 'Arms': 0.11, 'Subt': 0.1, 'Holy': 0.07}
+qr ab {16: (0, 3), 17: (2, 5), 18: (11, 3), 19: (17, 3), 20: (28, 2), 21: (37, 4), 22: (144, 2), 23: (99, 5), 24: (103, 3)}
+  qr ab Rumbler 638-677 39s 17M others at start 15 25% 13 50% 13 75% 13; alone from None with 0M left; share before that {}
+qr ac {16: (0, 3), 17: (2, 5), 18: (11, 3), 19: (17, 3), 20: (28, 2), 21: (34, 4), 22: (57, 2), 23: (169, 5), 24: (59, 3)}
+  qr ac Rumbler 633-689 57s 17M others at start 19 25% 13 50% 18 75% 18; alone from None with 0M left; share before that {}
+  qr ac Avatar  684-753 70s 37M others at start 11 25% 4 50% 0 75% 0; alone from 709 with 26M left; share before that {'Bloo': 0.15, 'Holy': 0.13, 'Arms': 0.3, 'Elem': 0.12, 'Subt': 0.16}
+qr ad {16: (0, 3), 17: (1, 5), 18: (14, 3), 19: (22, 3), 20: (30, 2), 21: (37, 4), 22: (208, 2), 23: (105, 5), 24: (110, 3)}
+  qr ad Rumbler 642-730 88s 17M others at start 14 25% 13 50% 1 75% 6; alone from 685 with 7M left; share before that {'Subt': 0.05, 'Elem': 0.06, 'Bloo': 0.04, 'Arms': 0.08, 'Holy': 0.05}
+  qr ad Avatar  712-791 80s 37M others at start 9 25% 8 50% 1 75% 0; alone from 749 with 21M left; share before that {'Elem': 0.1, 'Arms': 0.14, 'Subt': 0.1, 'Bloo': 0.09, 'Holy': 0.12}
+qf aa {16: (0, 3), 17: (1, 5), 18: (10, 3), 19: (16, 3), 20: (22, 2), 21: (36, 4), 22: (91, 2), 23: (98, 5), 24: (92, 3)}
+  qf aa Rumbler 603-677 73s 17M others at start 13 25% 10 50% 3 75% 12; alone from None with 0M left; share before that {}
+  qf aa Avatar  648-736 88s 37M others at start 11 25% 11 50% 10 75% 2; alone from 715 with 11M left; share before that {'Arms': 0.15, 'Bloo': 0.08, 'Elem': 0.09, 'Subt': 0.14, 'Holy': 0.21}
+qf ab {16: (0, 3), 17: (2, 5), 18: (11, 3), 19: (18, 3), 20: (39, 2), 21: (46, 4), 22: (141, 2), 23: (146, 5), 24: (155, 3)}
+  qf ab Rumbler 620-678 58s 17M others at start 13 25% 10 50% 7 75% 4; alone from 673 with 4M left; share before that {'Bloo': 0.07, 'Elem': 0.1, 'Arms': 0.14, 'Holy': 0.12, 'Subt': 0.07}
+qf ac {16: (0, 3), 17: (1, 5), 18: (7, 3), 19: (15, 3), 20: (54, 2), 21: (68, 4), 22: (128, 2), 23: (137, 5), 24: (129, 3)}
+  qf ac Rumbler 727-777 49s 17M others at start 5 25% 5 50% 5 75% 4; alone from 767 with 3M left; share before that {'Bloo': 0.17, 'Arms': 0.16, 'Elem': 0.13, 'Subt': 0.13, 'Holy': 0.18}
+  qf ac Avatar  873-942 70s 37M others at start 0 25% 0 50% 0 75% 0; alone from 888 with 27M left; share before that {'Bloo': 0.87, 'Elem': 0.66, 'Arms': 0.75, 'Subt': 0.71}
+qf ad {16: (0, 3), 17: (1, 5), 18: (8, 3), 19: (12, 3), 20: (24, 2), 21: (30, 4), 22: (86, 2), 23: (182, 5), 24: (87, 3)}
+  qf ad Rumbler 614-692 78s 17M others at start 16 25% 13 50% 13 75% 11; alone from None with 0M left; share before that {}
+  qf ad Avatar  667-736 69s 37M others at start 12 25% 6 50% 4 75% 0; alone from 715 with 12M left; share before that {'Subt': 0.2, 'Bloo': 0.18, 'Elem': 0.18, 'Arms': 0.16, 'Holy': 0.23}
