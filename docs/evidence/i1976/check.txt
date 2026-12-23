@@ -1,0 +1,7 @@
+PASS  1  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_objectives o JOIN
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_23_42_world
+FAIL  6  log  2 == 0  (193362|193363|193372|91100|28739|429414|429415|429418)
+check: 5 passed, 1 failed
