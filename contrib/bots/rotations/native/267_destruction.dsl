@@ -40,11 +40,12 @@ include _kits/defend_hp.dsl 104773 4 35
 # step 3: 108503 Grimoire of Sacrifice
 when knows(108503) and self_level >= 10 and ready(108503) and in_combat and has_pet and not has_aura(196099) -> cast 108503
 # Corruption 172 resolves to Wither 445468, whose DoT aura is 445474 (Corruption's is 146739): the
-# refresh gate reads whichever aura is on the target. Chaos Bolt and Conflagrate spend before the filler;
+# refresh gate reads whichever aura is on the target. Immolate 348 (its DoT is 157736) resolves to Wither too, and
+# reads both. Chaos Bolt and Conflagrate spend before the filler;
 # Incinerate is the filler.
 include _kits/buff_nolevel.dsl 152108
 when knows(172) and ready(172) and in_combat and target_aura_remaining(445474) <= 5400 and target_aura_remaining(146739) <= 5400 -> cast 172
-when knows(348) and ready(348) and in_combat and affordable(348) and target_aura_remaining(157736) <= 4500 -> cast 348
+when knows(348) and ready(348) and in_combat and affordable(348) and target_aura_remaining(157736) <= 4500 and target_aura_remaining(445474) <= 4500 -> cast 348
 include _kits/buff_nolevel.dsl 1122
 include _kits/buff_nolevel.dsl 442726
 when knows(5740) and ready(5740) and in_combat and affordable(5740) and target_enemies_within(8) >= 3 and not has_aura(5740) -> cast 5740
