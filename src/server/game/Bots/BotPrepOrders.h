@@ -100,9 +100,21 @@ public:
         bool Stranded = false;
     };
 
+    /// The party's wait for one member far behind, over all its holds: how much of the shared bound is spent.
+    struct FarWait
+    {
+        uint32 HeldMs = 0;
+        uint32 AskedMs = 0;
+        uint32 JudgedMs = 0;    // when its way was last read
+        bool NeedsLink = false;
+        uint32 ComesMs = 0;
+        bool Told = false;      // its row of the spent bound is written
+    };
+
     /// The party gather and hold, the human leash and the entry settle.
     struct GatherState
     {
+        std::map<ObjectGuid, FarWait> Far;   // bot-state: owner GatherState - until the member is back within the gather radius
         /// When each member was last seen dead, so the next pull waits its corpse
         /// recovery out - and only that (`BOT_DUNGEON_RECOVERY_HOLD_MS`). Written on the
         /// death transition, erased the tick the member is alive again.
@@ -342,6 +354,10 @@ public:
     /// pull; it is also asked before the anchor starts a `use` link's hop (`BotCrossOrders::TryCross`).
     static Decision GatherHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, Gather question, uint32 now,
         bool movementOverridden);
+    /// The party waits this tick, \a hold naming for what: the members far behind (`BotDungeonPrepRules::FAR_BEHIND_YD`) are waited for within one
+    /// bound over all holds, and one that only a link brings back is put beside the \a anchor when its way takes longer than that. True once the
+    /// bound of a member still far behind is spent: the party goes on without it.
+    static bool FarBehindSpent(BotInstanceController& controller, Player* anchor, BotDungeonMgr::Run const& run, uint32 now, char const* hold);
     /// Whether the last pull hold's bound was spent (the pull row's `gather_timed_out`).
     static bool PullGatherTimedOut(BotInstanceController& controller, BotDungeonMgr::Run const& run);
     /// A pull goes ahead: the next hold writes its row at once.

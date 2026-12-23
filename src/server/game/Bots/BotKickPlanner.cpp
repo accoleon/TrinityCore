@@ -430,10 +430,32 @@ namespace BotKickPlan
         if (terms.UnknownDamage && terms.DamageHealths <= 0.0)
             cost += UNKNOWN_DAMAGE;
         if (terms.Healed > 0.0)
-            cost += terms.PartyDps > 0.0 && terms.LossPerSec > 0.0 ? terms.Healed / terms.PartyDps * terms.LossPerSec : UNKNOWN_HEAL;
+            cost += terms.PartyDps > 0.0 && terms.LossPerSec > 0.0 ? terms.Healed / terms.PartyDps * std::max(terms.LossPerSec, LEAST_LOSS_PER_SEC)
+                : UNKNOWN_HEAL;
         if (terms.Controls)
             cost += CONTROL;
         return float(std::min(cost, MOST));
+    }
+
+    /// Costs compared in steps of a tenth of a member's health: smaller differences are left to the danger rank and the end.
+    static int64 CostStep(float cost) { return int64(std::lround(cost * 10.0f)); }
+
+    double HealGain(double health, double maxHealth, double amount, double damagePerSec, double landSec, double lastsSec)
+    {
+        if (health <= damagePerSec * landSec)
+            return 0.0;
+        return std::clamp(maxHealth - health + damagePerSec * (landSec + lastsSec), 0.0, std::max(0.0, amount));
+    }
+
+    bool PurgeWorth(double healLeft, double damagePerGcd)
+    {
+        constexpr double MARGIN = 1.5;
+        return healLeft > damagePerGcd * MARGIN;
+    }
+
+    bool StopSpared(float cost, uint32 ready, std::vector<float> const& unheld)
+    {
+        return ready > std::count_if(unheld.begin(), unheld.end(), [cost](float dearer) { return CostStep(dearer) > CostStep(cost); });
     }
 
     uint32 KickHoldMs(uint32 castMs, bool channel, bool moving)
@@ -511,9 +533,6 @@ namespace BotKickPlan
         return Diff(nowMs, dueMs) > OVERDUE_MS && cost < openCost * OVERDUE_COST;
     }
 
-    /// Costs compared in steps of a tenth of a member's health: smaller differences are left to the danger rank and the end.
-    static int64 CostStep(float cost) { return int64(std::lround(cost * 10.0f)); }
-
     bool Before(Order const& a, Order const& b)
     {
         int64 const costA = CostStep(a.Kick.Cost);
@@ -521,8 +540,22 @@ namespace BotKickPlan
         return costA != costB ? costA > costB : Diff(a.Kick.EndMs, b.Kick.EndMs) < 0;
     }
 
+    /// Of two kickers an interrupt can be kept with for a cast that comes later, whether \a a is asked before \a b: a non-healer first, then one
+    /// that reaches the caster now, then the one whose interrupt comes back later - it takes no cast before that anyway -, then the one that
+    /// spent less interrupt time.
+    static bool KeptBefore(Kicker const& a, bool reachesA, Kicker const& b, bool reachesB, std::map<ObjectGuid, uint32> const& recent)
+    {
+        if (a.Healer != b.Healer)
+            return !a.Healer;
+        if (reachesA != reachesB)
+            return reachesA;
+        if (a.CooldownLeftMs != b.CooldownLeftMs)
+            return a.CooldownLeftMs > b.CooldownLeftMs;
+        return InRangeBefore(a, b, recent, false);
+    }
+
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
-        std::vector<Unassigned>* unassigned)
+        std::vector<Unassigned>* unassigned, std::vector<Need const*>* unheld)
     {
         uint32 const now = snapshot.NowMs;
         std::vector<Order> planned;
@@ -613,7 +646,7 @@ namespace BotKickPlan
                 lastFailed = unable;
             }
             // A tactic stun on the caster covers the cast: no kick is ordered for it.
-            if (BotOrder::StunCoversKick(lane.Board(), need.Caster, latest, snapshot.CasterStunned(need.Caster)))
+            if (!need.Ahead && BotOrder::StunCoversKick(lane.Board(), need.Caster, latest, snapshot.CasterStunned(need.Caster)))
                 continue;
             // A cast predicted from SmartAI timers is ordered shortly before it is due: an order issued earlier holds a
             // kicker for a cast the caster may never start (it dies first, its timer waits for its other casts). Until
@@ -624,6 +657,8 @@ namespace BotKickPlan
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
             Kicker const* fallback = nullptr;
+            Kicker const* kept = nullptr;
+            bool keptReaches = false;
             // The planned kicker first, then the rank order. A planned kicker that can kick but stands out of its reach for
             // now (thrown back, stepping out of a hazard) is waited for while the cast leaves PlannedWaitMs past its last
             // window; a planned melee kicker that can step in steps in.
@@ -698,6 +733,19 @@ namespace BotKickPlan
                 }
 
                 Reach const* const reach = snapshot.FindReach(kicker->Bot, need.Caster);
+                if (need.Ahead && holdOnly)
+                {
+                    // Everybody walks on until the cast is due.
+                    bool const reaches = reach && (reach->InRange || reach->StepIn);
+                    if (!kept || kicker->Bot == need.Planned || KeptBefore(*kicker, reaches, *kept, keptReaches, recent))
+                    {
+                        kept = kicker;
+                        keptReaches = reaches;
+                    }
+                    if (kicker->Bot == need.Planned)
+                        break;
+                    continue;
+                }
                 if (!reach)
                 {
                     passed(kicker, "no_reach");
@@ -741,11 +789,13 @@ namespace BotKickPlan
             }
             if (waitForPlanned)
                 continue;
-            Kicker const* const chosen = inRange ? inRange : stepIn ? stepIn : fallback;
+            Kicker const* const chosen = kept ? kept : inRange ? inRange : stepIn ? stepIn : fallback;
             if (!chosen)
             {
                 if (unable)
                     continue;       // its kicker keeps the order: nobody else can kick now
+                if (unheld && need.CastId.IsEmpty())
+                    unheld->push_back(&need);
                 if (unassigned && !need.CastId.IsEmpty())
                     unassigned->push_back({ &need, why });
                 continue;

@@ -928,3 +928,83 @@ TEST_CASE("Kick planner: interrupts run short with two casters or more", "[botki
     REQUIRE(InterruptsShort(4, party));
     REQUIRE_FALSE(InterruptsShort(2, std::vector<uint32>(20, 15000)));              // a raid's interrupts
 }
+
+TEST_CASE("Kick planner: an interrupt is kept for a heal that comes later", "[botkick]")
+{
+    BotOrder::Board orders;
+    State state;
+    Lane board(orders, state);
+    Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.AliveCasters = { Shivercore, Shivercore2 };
+    snapshot.OpenCasts = { Guid(21) };
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1) };
+    snapshot.Reaches = { InRange(1, Shivercore), InRange(2, Shivercore) };
+    Need heal;
+    heal.Group = Party;
+    heal.Caster = Shivercore2;
+    heal.Spell = 77;
+    heal.StartMs = Now + 9000;
+    heal.EndMs = Now + 12500;
+    heal.Danger = 2;
+    heal.Cost = 1.2f;
+    heal.Timer = true;
+    heal.Ahead = true;
+    Need bolt = OpenCast(Shivercore, 21, 2000);
+    bolt.Cost = 0.4f;
+    snapshot.Needs = { bolt, heal };
+
+    // The heal's caster is out of everybody's reach now: one interrupt is kept for it, the other takes the bolt.
+    std::vector<Order> plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Kick.CastId == Guid(21));
+
+    // One interrupt alone is kept, and the bolt goes through.
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    std::vector<Need const*> unheld;
+    REQUIRE(PlanKicks(snapshot, board, Config(), nullptr, &unheld).empty());
+    REQUIRE(unheld.empty());
+
+    // The one whose interrupt is back only for the heal is kept, the ready one kicks the bolt.
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1, 8000) };
+    plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(1));
+
+    // No interrupt is back in time: the heal is left to a stop.
+    snapshot.Needs = { heal };
+    snapshot.Kickers = { MakeKicker(1, 0, 14000) };
+    REQUIRE(PlanKicks(snapshot, board, Config(), nullptr, &unheld).empty());
+    REQUIRE(unheld.size() == 1);
+}
+
+TEST_CASE("Kick planner: a heal's worth", "[botkick]")
+{
+    // What the enemy lacks when the heal ends, not when it begins, and never more than the heal gives.
+    REQUIRE(HealGain(1000.0, 1000.0, 200.0, 10.0, 3.0, 8.0) == Catch::Approx(110.0));
+    REQUIRE(HealGain(500.0, 1000.0, 200.0, 10.0, 3.0, 8.0) == Catch::Approx(200.0));
+    REQUIRE(HealGain(1000.0, 1000.0, 200.0, 0.0, 3.0, 8.0) == 0.0);
+    // Dead before it lands.
+    REQUIRE(HealGain(20.0, 1000.0, 200.0, 10.0, 3.0, 8.0) == 0.0);
+
+    // A party that loses little health still pays for a longer fight.
+    CastCostTerms terms;
+    terms.Healed = 500.0;
+    terms.PartyDps = 100.0;
+    terms.LossPerSec = 0.001;
+    REQUIRE(CastCost(terms) == Catch::Approx(5.0 * LEAST_LOSS_PER_SEC));
+    terms.LossPerSec = 0.3;
+    REQUIRE(CastCost(terms) == Catch::Approx(1.5));
+
+    REQUIRE(PurgeWorth(200.0, 100.0));
+    REQUIRE_FALSE(PurgeWorth(120.0, 100.0));
+}
+
+TEST_CASE("Kick planner: the last stop waits for the dearer cast nobody can kick", "[botkick]")
+{
+    REQUIRE(StopSpared(0.4f, 1, {}));
+    REQUIRE_FALSE(StopSpared(0.4f, 1, { 1.2f }));
+    REQUIRE(StopSpared(0.4f, 2, { 1.2f }));
+    REQUIRE(StopSpared(1.2f, 1, { 1.2f }));
+    REQUIRE_FALSE(StopSpared(0.4f, 0, {}));
+}

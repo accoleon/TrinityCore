@@ -263,6 +263,20 @@ bool BotCrossOrders::IsApproaching(Player const* bot)
     return it != members.end() && it->second.Approach;
 }
 
+float BotCrossOrders::YardsOverLink(Player const* member, Player const* other)
+{
+    if (!member || !other || !ApproachesLive.load(std::memory_order_relaxed))
+        return -1.0f;
+    BotRunRef const ref = BotRunRef::OfBot(member->GetGUID());
+    if (!ref.Member())
+        return -1.0f;
+    std::map<ObjectGuid, Member>& members = ref.Controller()->CrossState().Members;
+    auto const it = members.find(member->GetGUID());
+    Order const* const held = it == members.end() ? nullptr : OrderOf(ref.Controller()->OrderBoard(), it->second.Approach);
+    return !held ? -1.0f : member->GetExactDist(held->Cross.NearX, held->Cross.NearY, held->Cross.NearZ)
+        + other->GetExactDist(held->Cross.FarX, held->Cross.FarY, held->Cross.FarZ);
+}
+
 bool BotCrossOrders::ApproachesMouthOf(Player const* member, Player const* other)
 {
     if (!member || !other || !ApproachesLive.load(std::memory_order_relaxed))

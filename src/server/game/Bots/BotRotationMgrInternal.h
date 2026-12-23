@@ -402,7 +402,8 @@ namespace BotRotationDetail
     int32 BossCastTarget(Creature* creature, uint32 spellId, BotHealPredict::BossTarget kind);
     float LearnedCastTotal(Creature* creature, uint32 spellId);
     void AddTimelineCasters(Unit const* unit, Map const* map, std::vector<Unit*>& enemies);
-    void CollectPredictedCasts(Unit* enemy, uint32 horizonMs, std::vector<PredictedCast>& out);
+    /// \a stunnedToo: also those of a stunned caster, whose timers run on.
+    void CollectPredictedCasts(Unit* enemy, uint32 horizonMs, std::vector<PredictedCast>& out, bool stunnedToo = false);
     int EntryKickDanger(BotTimeline::Entry const& entry, SpellInfo const* info, std::string& reason);
     /// The danger rank of an open cast no timeline entry names, from its spell data: 2 heal, 3 crowd control or a channel that
     /// hurts the party, 4 damage, 5 the rest.

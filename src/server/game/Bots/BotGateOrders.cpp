@@ -85,6 +85,8 @@ namespace
     // The way off the party's own between two pulls, and how much nearer a free member stands to the puller's spawn to take it.
     constexpr float GATE_BETWEEN_DETOUR_YD = 90.0f;
     constexpr float GATE_LEAVE_YD = 16.0f;
+    // How much longer than the straight one a member's way round a creature may be.
+    constexpr float GATE_ROUND_YD = 40.0f;
     constexpr float GATE_WAKES_YD = 60.0f;
     // The way to a guarded spawn and back from a party that near.
     constexpr float GATE_GUARD_DETOUR_YD = 2.0f * GATE_WAKES_YD;
@@ -661,7 +663,7 @@ std::vector<Position> BotGateOrders::PullsLeft(BotInstanceController& controller
 
 bool BotGateOrders::FreeForUse(Run const& run, Player const* member)
 {
-    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty(), !member->getAttackers().empty());
+    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty() || run.Gates.WalkFight, !member->getAttackers().empty());
 }
 
 BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controller, Run const& run, Player* member)
@@ -683,6 +685,7 @@ BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controll
 void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party, Player* puller, Run& run, Gate const& gate, uint32 now, bool leads)
 {
     party.ShareMs = now ? now : 1;
+    party.ShareWalked = leads;
     if (std::none_of(gate.Uses.begin(), gate.Uses.end(), [](GateUse const& use) { return use.Part != Part::Any; }))
         return;
     BotOrder::Board& board = controller.OrderBoard();
@@ -711,7 +714,13 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     bool const drawing = run.Chain.ChainGathering;
     std::vector<Position> const pullsLeft = carries ? std::vector<Position>() : PullsLeft(controller, puller, run, gate);
     bool const walked = leads;
-    leads = BotGateRules::GateLeads(walked, pullsLeft.size()) || carries;
+    // The fight the walk to a spawn woke is no pull of the route: the gate leads on, and the members the creature leaves alone use the spawns.
+    bool const walkFight = BotGateRules::WalkFight(run.Gates.WalkFight, pullerFights && !carries, party.Chosen != 0, drawing, pullsLeft.size());
+    if (walkFight != run.Gates.WalkFight)
+        RunRow("gate", "walk_fight", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).Bool("begins", walkFight)
+            .UInt("spawn", party.Chosen & SPAWN_ID_MASK).Emit();
+    run.Gates.WalkFight = walkFight;
+    leads = BotGateRules::GateLeads(walked || walkFight, pullsLeft.size()) || carries;
     // The route's pull has taken the puller from the spawn it walked to: that one is the members' too.
     if (!walked && now >= party.SettleMs)
     {
@@ -735,6 +744,12 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     {
         rallyX = run.Chain.StandPos.GetPositionX();
         rallyY = run.Chain.StandPos.GetPositionY();
+    }
+    // The tank fights the pack where it brings it: the members follow it there from where it is now.
+    else if (drawing && run.Chain.FightChain && run.Chain.FightChain == run.Chain.ChainId)
+    {
+        rallyX = run.Chain.FightPos.GetPositionX();
+        rallyY = run.Chain.FightPos.GetPositionY();
     }
     else if (walked && !drawing && !pullerFights)
     {
@@ -769,11 +784,11 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     for (Order& order : board.Of(OrderKind::Gate))
         if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
             if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot))
-                if (BotDungeonRoute::ApproachCost(member->GetPositionX(), member->GetPositionY(), order.Gate.X, order.Gate.Y,
-                    BotGateRules::Without(threats(), BotWayRules::MARGIN_YD)))
+                if (!BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), order.Gate.X, order.Gate.Y,
+                    BotGateRules::Without(threats(), BotWayRules::MARGIN_YD), leads ? GATE_ROUND_YD : 0.0f))
                     board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
 
-    if (pullerFights && !drawing && !carries)
+    if (pullerFights && !drawing && !carries && !walkFight)
         return;
     // The puller draws that pack and uses nothing: the spawn it chose before is the members' too.
     if (carries)
@@ -836,6 +851,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         if (Player const* const member = reference.GetSource(); member && std::find(members.begin(), members.end(), member) == members.end())
             notFree.insert(member->GetGUID());
 
+    // While the gate leads the whole party waits for its uses: a member may take the way round.
+    float const roundYd = leads ? GATE_ROUND_YD : 0.0f;
     struct Hold { Creature* Guard = nullptr; BotHoldOrders::Choice Who; uint32 NeedMs = 0; };
     std::vector<Hold> holds;
     std::vector<GateSpawn const*> spawns;
@@ -897,9 +914,9 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
                 && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
-                && !BotDungeonRoute::ApproachCost(helper.X, helper.Y, sp.X, sp.Y, threats())
-                && (!BotDungeonRoute::ApproachCost(sp.X, sp.Y, rallyX, rallyY, threats())
-                    || !BotDungeonRoute::ApproachCost(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats())));
+                && BotGateRules::ClearWay(helper.X, helper.Y, sp.X, sp.Y, threats(), roundYd)
+                && (BotGateRules::ClearWay(sp.X, sp.Y, rallyX, rallyY, threats(), roundYd)
+                    || BotGateRules::ClearWay(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats(), roundYd)));
         if (hold.Guard)
             for (std::size_t h = 0; h < members.size(); ++h)
                 if (members[h]->GetGUID() != hold.Who.Member)
@@ -1093,7 +1110,7 @@ bool BotGateOrders::Decide(BotInstanceController& controller, Player* puller, Ru
         again("timeout", unused);
     }
     // The members choose before the puller: it takes what they leave.
-    if (!party.Chosen && getMSTimeDiff(party.ShareMs, now) >= GATE_SHARE_MS)
+    if (BotGateRules::MembersFirst(party.Chosen != 0, party.ShareWalked, getMSTimeDiff(party.ShareMs, now), GATE_SHARE_MS))
         ShareErrands(controller, party, puller, run, *gate, now, true);
 
     // While a member goes to a spawn on the way to the route's next pull, the puller walks that way and uses nothing.

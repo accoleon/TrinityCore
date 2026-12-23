@@ -87,6 +87,8 @@ namespace BotKickPlan
         bool Channel = false;           // it acts from its start
         ObjectGuid Planned;             // the kicker the pull plan assigned to this cast (`BotPullPlan`): asked first when it can kick
         bool Timer = false;             // predicted from the caster's SmartAI event timers, which its other casts hold back
+        bool Ahead = false;             // due beyond the party's timeline (a heal or a control): an interrupt is kept for it, from wherever its
+                                        // member stands now
     };
 
     /// The world as the controller read it this tick: the kickers, their reach, the casts to kick, and for the casters
@@ -189,13 +191,22 @@ namespace BotKickPlan
         uint32 Deaths = 0;              // the members it is projected to kill
         double Healed = 0.0;            // the health it gives back to the party's enemies
         double PartyDps = 0.0;          // the party's damage a second on those enemies
-        double LossPerSec = 0.0;        // the health the party loses a second, in members' full healths
+        double LossPerSec = 0.0;        // the health the party loses a second, in members' full healths; a second more of the fight costs
+                                        // `LEAST_LOSS_PER_SEC` at least
         bool Controls = false;          // it takes a member's control away
         bool UnknownDamage = false;     // it hurts, and no projection of it exists yet
     };
     /// The damage as it is, one more member per projected death, and healing as the time the party needs to deal it again at the
     /// health it loses meanwhile. A term whose rates are not measured yet counts a fixed small amount.
     float CastCost(CastCostTerms const& terms);
+    inline constexpr double LEAST_LOSS_PER_SEC = 0.1;
+
+    /// The health a heal of \a amount in all gives back to an enemy of \a maxHealth with \a health now, struck for \a damagePerSec: its first part
+    /// lands \a landSec from now and the last \a lastsSec later, and the party's damage makes room for it until then. Nothing for an enemy dead by then.
+    double HealGain(double health, double maxHealth, double amount, double damagePerSec, double landSec, double lastsSec);
+    /// Whether taking a heal over time off an enemy, which gives it \a healLeft more, is worth a global cooldown of a member that deals
+    /// \a damagePerGcd in it.
+    bool PurgeWorth(double healLeft, double damagePerGcd);
 
     /// How long an assigned kicker in reach waits after the cast's start: a caster starts its next cast a fixed time after the
     /// interrupt, so a kick late in the cast bar leaves fewer casts to stop. No wait for a channel (it acts from its start), nor
@@ -250,8 +261,13 @@ namespace BotKickPlan
         Need const* What = nullptr;
         std::string Why;
     };
+    /// \a unheld: the predicted casts no interrupt could be kept for.
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
-        std::vector<Unassigned>* unassigned = nullptr);
+        std::vector<Unassigned>* unassigned = nullptr, std::vector<Need const*>* unheld = nullptr);
+
+    /// Whether a stop goes to casts that cost \a cost at most while \a ready stops are left and predicted casts no interrupt is kept for
+    /// cost \a unheld each: the last stops wait for the dearer ones of them.
+    bool StopSpared(float cost, uint32 ready, std::vector<float> const& unheld);
 }
 
 #endif // TRINITYCORE_BOT_KICK_PLANNER_H

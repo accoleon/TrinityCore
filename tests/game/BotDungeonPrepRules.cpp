@@ -360,11 +360,47 @@ TEST_CASE("BotDungeonPrepRules: a boon's use broken by a hit ends at once", "[bo
 
 TEST_CASE("BotDungeonPrepRules: a stand's boon not begun when the fight there begins ends", "[bots][dungeonprep]")
 {
-    REQUIRE(BotDungeonPrepRules::StandBoonEnds(true, true, false));
+    using BotDungeonPrepRules::StandBoonEnds;
+    using BotDungeonPrepRules::StandBoonInFight;
+    REQUIRE(StandBoonEnds(true, true, false, false));
     // The gather still runs, the cast has begun, and a use between pulls.
-    REQUIRE_FALSE(BotDungeonPrepRules::StandBoonEnds(true, false, false));
-    REQUIRE_FALSE(BotDungeonPrepRules::StandBoonEnds(true, true, true));
-    REQUIRE_FALSE(BotDungeonPrepRules::StandBoonEnds(false, true, false));
+    REQUIRE_FALSE(StandBoonEnds(true, false, false, false));
+    REQUIRE_FALSE(StandBoonEnds(true, true, true, false));
+    REQUIRE_FALSE(StandBoonEnds(false, true, false, false));
+    // A member near the spawn that nothing attacks goes on with it.
+    REQUIRE_FALSE(StandBoonEnds(true, true, false, StandBoonInFight(28.0f, false)));
+    REQUIRE(StandBoonEnds(true, true, false, StandBoonInFight(28.0f, true)));
+    REQUIRE(StandBoonEnds(true, true, false, StandBoonInFight(45.0f, false)));
+}
+
+TEST_CASE("BotDungeonPrepRules: a boon's cast begins where no hit lands in it", "[bots][dungeonprep]")
+{
+    using BotDungeonPrepRules::BoonCast;
+    using BotDungeonPrepRules::BoonCastOf;
+    REQUIRE(BoonCastOf(-1, 0, 4000, 2500) == BoonCast::Go);
+    REQUIRE(BoonCastOf(4500, 0, 4000, 2500) == BoonCast::Go);
+    // A hit soon is waited for at the spawn, a later one in the fight.
+    REQUIRE(BoonCastOf(1000, 0, 4000, 2500) == BoonCast::Stand);
+    REQUIRE(BoonCastOf(3500, 0, 4000, 2500) == BoonCast::Fight);
+    // The walk and the form come first: a hit that lands before the cast begins breaks nothing.
+    REQUIRE(BoonCastOf(2000, 5000, 4000, 2500) == BoonCast::Go);
+    REQUIRE(BoonCastOf(6000, 5000, 4000, 2500) == BoonCast::Fight);
+}
+
+TEST_CASE("BotDungeonPrepRules: all the waits for a member far behind share one bound", "[bots][dungeonprep]")
+{
+    using BotDungeonPrepRules::FarStep;
+    using BotDungeonPrepRules::FarStepOf;
+    REQUIRE(FarStepOf(0, 45000, false, 60000) == FarStep::Wait);
+    REQUIRE(FarStepOf(44000, 45000, false, 60000) == FarStep::Wait);
+    REQUIRE(FarStepOf(45000, 45000, false, 60000) == FarStep::GoOn);
+    // Only a link brings it back: at once when it would not come within the bound, else it is waited for.
+    REQUIRE(FarStepOf(1000, 45000, true, 90000) == FarStep::Wait);
+    REQUIRE(FarStepOf(3000, 45000, true, 90000) == FarStep::BringOn);
+    REQUIRE(FarStepOf(3000, 45000, true, 20000) == FarStep::Wait);
+    REQUIRE(FarStepOf(30000, 45000, true, 20000) == FarStep::BringOn);
+    // No bound: the party waits.
+    REQUIRE(FarStepOf(90000, 0, true, 90000) == FarStep::Wait);
 }
 
 TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")

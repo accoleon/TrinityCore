@@ -27,6 +27,7 @@
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
 #include "BotCombatMetrics.h"
+#include "BotDispelPlanner.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
@@ -134,6 +135,11 @@ namespace
     /// party longer to deal again than the walk takes (its time is checked against the cast's end).
     constexpr float BOT_KICK_HEAL_STEP_IN_YD = 25.0f;
 
+    /// ... and this far to a grave heal that the caster's timers announce: the walk begins before the cast.
+    constexpr float BOT_KICK_HEAL_AHEAD_YD = 35.0f;
+    /// A heal or a control is looked for this long past the longest interrupt cooldown of the party.
+    constexpr uint32 BOT_KICK_AHEAD_MARGIN_MS = 3000;
+
     /// A cast that costs the party this much of a member's health is grave: its kicker walks as far as at a gather's stand and
     /// presses through the gates that spare it a hit.
     constexpr float BOT_KICK_GRAVE_COST = 0.8f;
@@ -161,12 +167,20 @@ namespace
         return false;
     }
 
+    /// Whether a grave cast is one of \a caster that heals its allies time and again: a kicker of any reach walks to it.
+    bool WalkedForHeal(Unit const* caster, float cost)
+    {
+        return cost >= BOT_KICK_GRAVE_COST && caster->IsCreature() && sBotRotationMgr->RepeatsHeal(caster->ToCreature());
+    }
+
     /// How far \a bot's melee kick steps in to \a caster: Bot.Timeline.KickStepInYards, farther to a keystone affix caster
     /// (its cast is long), to an open heal and to a cast of \a cost the party cannot take; the walk's time is still checked
     /// against the cast's end.
     float KickStepInYardsFor(Unit const* caster, Player* bot, float cost)
     {
         float yards = sBotTimeline->KickStepInYards();
+        if (WalkedForHeal(caster, cost))
+            return BOT_KICK_HEAL_AHEAD_YD;
         if (cost >= BOT_KICK_GRAVE_COST)
             yards = std::max(yards, BOT_KICK_STAND_STEP_IN_YD);
         if (CastsKickableHeal(caster, bot))
@@ -229,7 +243,7 @@ namespace BotRotationDetail
             return KICK_IN_RANGE;
         }
         float const range = kick->GetMaxRange(false, bot);
-        if (range > BOT_KICK_SHORT_KICK_RANGE)
+        if (range > BOT_KICK_SHORT_KICK_RANGE && !WalkedForHeal(caster, cost))
         {
             why = bot->GetDistance(caster) > range ? "out_of_range" : "no_los";
             return KICK_NONE;
@@ -857,7 +871,7 @@ namespace
             return reach;
         }
         float const range = kick->GetMaxRange(false, bot);
-        if (range > BOT_KICK_SHORT_KICK_RANGE || sBotRotationMgr->IsPartyHealer(bot)
+        if ((range > BOT_KICK_SHORT_KICK_RANGE && !WalkedForHeal(caster, cost)) || sBotRotationMgr->IsPartyHealer(bot)
             || (sBotLfgMgr->IsPartyTank(bot) && reach.DistanceYd > TankStepInYards(cost)))
             return reach;
         float const distance = bot->GetDistance(caster);
@@ -946,6 +960,7 @@ namespace
     {
         std::vector<Player*> Members;
         std::vector<Creature*> Enemies;     // in combat with a member
+        std::map<ObjectGuid, double> Rates; // the damage a second each of them takes; bot-state: owner KickFight
         double PartyDps = 0.0;
         double LossPerSec = 0.0;            // in members' full healths
     };
@@ -973,32 +988,36 @@ namespace
                 {
                     fight.Enemies.push_back(enemy);
                     if (sBotHealPredict->IsIncomingEnabled())
-                        fight.PartyDps += rate(guid);
+                        fight.PartyDps += fight.Rates[guid] = rate(guid);
                 }
         }
         return fight;
     }
 
-    /// The health \a info gives back to \a caster's side: each of its heals on the caster or on the enemies in its radius, at
-    /// most the health each one lacks now.
-    double EnemyHealing(KickFight const& fight, Unit* caster, SpellInfo const* info, bool triggered = false)
+    /// The health \a info gives back to \a caster's side when it lands \a landMs from now: each of its heals on the caster or on the
+    /// enemies in its radius (`BotKickPlan::HealGain`).
+    double EnemyHealing(KickFight const& fight, Unit* caster, SpellInfo const* info, uint32 landMs, bool triggered = false)
     {
         double healed = 0.0;
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
             if (!triggered && effect.TriggerSpell && effect.TriggerSpell != info->Id)
                 if (SpellInfo const* const trigger = sSpellMgr->GetSpellInfo(effect.TriggerSpell, caster->GetMap()->GetDifficultyID()))
-                    healed += EnemyHealing(fight, caster, trigger, true);
+                    healed += EnemyHealing(fight, caster, trigger, landMs, true);
             bool const percent = effect.IsEffect(SPELL_EFFECT_HEAL_PCT) || effect.IsAura(SPELL_AURA_OBS_MOD_HEALTH);
             bool const periodic = effect.IsAura(SPELL_AURA_OBS_MOD_HEALTH) || effect.IsAura(SPELL_AURA_PERIODIC_HEAL);
             if (!percent && !periodic && !effect.IsEffect(SPELL_EFFECT_HEAL))
                 continue;
-            double const ticks = periodic && effect.ApplyAuraPeriod ? std::max(1, info->GetMaxDuration() / int32(effect.ApplyAuraPeriod)) : 1.0;
+            double const ticks = periodic && effect.ApplyAuraPeriod ? std::max(1, info->GetMaxDuration() / int32(effect.ApplyAuraPeriod))
+                + (info->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD) ? 1 : 0) : 1.0;
             double const amount = std::max(0.0, double(effect.CalcValue(caster))) * ticks;
+            double const lastsSec = periodic ? double(std::max(0, info->GetMaxDuration())) / 1000.0 : 0.0;
             auto const gain = [&](Unit const* unit)
             {
                 double const full = percent ? double(unit->GetMaxHealth()) * amount / 100.0 : amount;
-                return std::min(full, double(unit->GetMaxHealth() - std::min(unit->GetHealth(), unit->GetMaxHealth())));
+                auto const rate = fight.Rates.find(unit->GetGUID());
+                return BotKickPlan::HealGain(double(unit->GetHealth()), double(unit->GetMaxHealth()), full,
+                    rate == fight.Rates.end() ? 0.0 : rate->second, double(landMs) / 1000.0, lastsSec);
             };
             float const radius = effect.IsTargetingArea() ? std::max(effect.CalcRadius(caster, SpellTargetIndex::TargetA).Max,
                 effect.CalcRadius(caster, SpellTargetIndex::TargetB).Max) : 0.0f;
@@ -1017,8 +1036,8 @@ namespace
     }
 
     /// What \a caster's cast of \a info costs the party when it completes. \a entry: the timeline's projection of it, or null: then
-    /// the damage the framework has learned of the spell, on its unit target or, with an area, on every member.
-    float KickNeedCost(KickFight const& fight, Unit* caster, SpellInfo const* info, uint8 danger, BotTimeline::Entry const* entry)
+    /// the damage the framework has learned of the spell, on its unit target or, with an area, on every member. \a landMs: to its end.
+    float KickNeedCost(KickFight const& fight, Unit* caster, SpellInfo const* info, uint8 danger, BotTimeline::Entry const* entry, uint32 landMs)
     {
         BotKickPlan::CastCostTerms terms;
         terms.PartyDps = fight.PartyDps;
@@ -1057,7 +1076,7 @@ namespace
         }
         terms.UnknownDamage = danger == 4;
         terms.Controls = danger == 3;
-        terms.Healed = EnemyHealing(fight, caster, info);
+        terms.Healed = EnemyHealing(fight, caster, info, landMs);
         return BotKickPlan::CastCost(terms);
     }
 }
@@ -1206,7 +1225,6 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             need.CasterEntry = entry.CasterEntry;
             need.Spell = entry.SpellId;
             need.Danger = uint8(EntryKickDanger(entry, info, reason));
-            need.Cost = KickNeedCost(fight, caster, info, need.Danger, &entry);
 
             // The cast bar read live (the list may predate it), else the timeline's prediction.
             if (Spell* const open = KickableCast(caster, entry.SpellId, anchor); open && !open->m_castId.IsEmpty())
@@ -1245,11 +1263,52 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             }
             else
                 continue;
+            need.Cost = KickNeedCost(fight, caster, info, need.Danger, &entry, need.EndMs - now);
             need.Planned = BotPullPlanOrders::PlannedBot(controller, groupGuid, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry,
                 need.StartMs);
             snapshot.Needs.push_back(need);
             if (std::find(casters.begin(), casters.end(), caster) == casters.end())
                 casters.push_back(caster);
+        }
+        // The heals and controls due after the list's horizon, as far ahead as an interrupt used now is still away.
+        uint32 aheadMs = 0;
+        for (BotKickPlan::Kicker const& kicker : snapshot.Kickers)
+            if (kicker.Group == groupGuid && kicker.Alive)
+                aheadMs = std::max(aheadMs, kicker.CooldownMs + BOT_KICK_AHEAD_MARGIN_MS);
+        for (Creature* const enemy : fight.Enemies)
+        {
+            std::vector<PredictedCast> coming;
+            CollectPredictedCasts(enemy, aheadMs, coming, true);
+            for (PredictedCast const& cast : coming)
+            {
+                if (std::string_view(cast.Source) != "update_ic" || cast.Chance < 50 || !cast.Info->CanBeInterrupted(anchor, enemy))
+                    continue;
+                std::string reason;
+                int const danger = OpenCastKickDanger(cast.Info, cast.Info->IsChanneled(), reason);
+                if (danger > 3 || KickableCast(enemy, cast.Info->Id, anchor)
+                    || std::any_of(snapshot.Needs.begin() + firstNeed, snapshot.Needs.end(), [&](BotKickPlan::Need const& other)
+                        { return other.Caster == enemy->GetGUID() && other.Spell == cast.Info->Id; }))
+                    continue;
+                auto const rate = fight.Rates.find(enemy->GetGUID());
+                if (rate != fight.Rates.end() && double(enemy->GetHealth()) < rate->second * double(cast.DueMs) / 1000.0)
+                    continue;
+                BotKickPlan::Need need;
+                need.Group = groupGuid;
+                need.Caster = enemy->GetGUID();
+                need.CasterEntry = enemy->GetEntry();
+                need.Spell = cast.Info->Id;
+                need.Danger = uint8(danger);
+                need.StartMs = now + cast.DueMs;
+                need.EndMs = now + cast.LandMs;
+                need.Timer = true;
+                need.Ahead = true;
+                need.Cost = KickNeedCost(fight, enemy, cast.Info, need.Danger, nullptr, cast.LandMs);
+                need.Planned = BotPullPlanOrders::PlannedBot(controller, groupGuid, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry,
+                    need.StartMs);
+                snapshot.Needs.push_back(need);
+                if (std::find(casters.begin(), casters.end(), enemy) == casters.end())
+                    casters.push_back(enemy);
+            }
         }
         AddAffixKickNeeds(map, groupGuid, anchor, snapshot.Needs, casters);
         std::size_t const priced = snapshot.Needs.size();
@@ -1259,7 +1318,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             BotKickPlan::Need& need = snapshot.Needs[i];
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(need.Spell, map->GetDifficultyID());
             if (Unit* const caster = MapUnit(map, need.Caster); caster && info)
-                need.Cost = KickNeedCost(fight, caster, info, need.Danger, nullptr);
+                need.Cost = KickNeedCost(fight, caster, info, need.Danger, nullptr, uint32(std::max<int64>(0, BotKickPlan::Diff(need.EndMs, now))));
         }
         // The living casters against the interrupts of the members that are asked for every cast.
         {
@@ -1352,8 +1411,9 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
 
     board.Sweep(snapshot, config);
     std::vector<BotKickPlan::Unassigned> unassigned;
-    board.Commit(BotKickPlan::PlanKicks(snapshot, board, config, &unassigned), now);
-    PlanStopOrders(controller, map, snapshot);
+    std::vector<BotKickPlan::Need const*> unheld;
+    board.Commit(BotKickPlan::PlanKicks(snapshot, board, config, &unassigned, &unheld), now);
+    PlanStopOrders(controller, map, snapshot, unheld);
     // An open cast no kicker can take, once per cast instance: which kickers were passed over and why.
     for (BotKickPlan::Unassigned const& open : unassigned)
         if (KickSkipOnce(ObjectGuid::Empty, open.What->CastId.GetCounter(), open.What->Spell))
@@ -1420,6 +1480,17 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         caster = unit;
         break;
     }
+
+    // No cast to kick yet: the walk to a heal that comes begins in time for it.
+    if (!active)
+        for (BotKickPlan::Order const& order : mine)
+            if (Unit* const unit = order.Kick.CastId.IsEmpty() && order.State == BotKickPlan::OrderState::Accepted ? ObjectAccessor::GetUnit(*bot, order.Target) : nullptr;
+                unit && unit->IsAlive() && WalkedForHeal(unit, order.Kick.Cost))
+            {
+                active = &order;
+                caster = unit;
+                break;
+            }
 
     // Out of its kick's reach (a step-in order, or a kicker that drifted out of an order taken in reach): the bot walks to the
     // caster under its own movement claim and keeps its victim, so its targeting does not turn it back on the way. In reach
@@ -1531,6 +1602,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             }
     }
 
+    constexpr uint32 STEP_IN_MAX_MS = 8000;     // the longest walk ahead and the cast after it
     // The way back: the step-in's order is fired or closed, its caster is gone, or the walk outlived its time.
     StepInState back;
     bool returning = false;
@@ -1545,7 +1617,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                     if (order.Bot == bot->GetGUID() && order.Target == itr->second.Caster && order.State == BotKickPlan::OrderState::Accepted)
                         open = true;
             Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
-            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > 4000)
+            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > STEP_IN_MAX_MS)
             {
                 back = itr->second;
                 returning = true;
@@ -1812,6 +1884,16 @@ namespace
     }
 }
 
+bool BotRotationMgr::RepeatsHeal(Creature const* creature) const
+{
+    std::vector<RepeatedCast> const& casts = RepeatedCastsOf(creature);
+    return std::any_of(casts.begin(), casts.end(), [](RepeatedCast const& cast)
+    {
+        std::string reason;
+        return OpenCastKickDanger(cast.Info, cast.Info->IsChanneled(), reason) == 2;
+    });
+}
+
 bool BotRotationMgr::IsInterruptibleCast(Creature const* creature, uint32 spell)
 {
     if (!spell)
@@ -2044,7 +2126,8 @@ bool BotRotationMgr::IsAffixCast(uint32 casterEntry, uint32 spell)
     return false;
 }
 
-void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot)
+void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot,
+    std::vector<BotKickPlan::Need const*> const& unheld)
 {
     std::vector<BotKickPlan::Need> const& needs = snapshot.Needs;
     std::vector<BotKickPlan::Kicker> const& kickers = snapshot.Kickers;
@@ -2120,8 +2203,30 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                     && !(sBotLfgMgr->IsPartyTank(member) && sBotDungeonMgr->PullGatherPhase(member) == 1))
                     members.push_back(member);
 
+        auto const readyStop = [&](Player* member, StopAbility const& ability)
+        {
+            if (ability.Class != member->GetClass() || !member->HasSpell(ability.Spell))
+                return false;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
+            SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
+            if (!info || !hold || !member->GetSpellHistory()->IsReady(info) || member->IsCastingDisabledFor(info))
+                return false;
+            for (SpellPowerCost const& price : info->CalcPowerCost(member, info->GetSchoolMask()))
+                if (price.Amount > 0 && member->GetPower(price.Power) < price.Amount)
+                    return false;
+            return !KeptForEnrage(member, ability.Spell);
+        };
+        std::vector<float> dearer;
+        for (BotKickPlan::Need const* const need : unheld)
+            if (need->Group == groupGuid)
+                dearer.push_back(need->Cost);
+
         for (uint32 pass = 0; pass < STOP_ORDERS_PER_PASS && !open.empty(); ++pass)
         {
+            uint32 readyStops = 0;
+            if (!dearer.empty())
+                for (Player* const member : members)
+                    readyStops += uint32(std::count_if(table.begin(), table.end(), [&](StopAbility const& ability) { return readyStop(member, ability); }));
             struct Pick
             {
                 Player* Bot = nullptr;
@@ -2165,20 +2270,17 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                 float const speed = std::max(1.0f, member->GetSpeed(MOVE_RUN));
                 for (StopAbility const& ability : table)
                 {
-                    if (ability.Class != member->GetClass() || !member->HasSpell(ability.Spell))
+                    if (!readyStop(member, ability))
                         continue;
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
                     SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
-                    if (!info || !hold || !member->GetSpellHistory()->IsReady(info) || member->IsCastingDisabledFor(info))
-                        continue;
-                    bool affordable = true;
-                    for (SpellPowerCost const& price : info->CalcPowerCost(member, info->GetSchoolMask()))
-                        affordable = affordable && (price.Amount <= 0 || member->GetPower(price.Power) >= price.Amount);
-                    if (!affordable || KeptForEnrage(member, ability.Spell))
-                        continue;
                     uint32 const castMs = uint32(std::max<int32>(0, info->CalcCastTime())) + ability.DelayMs
                         + uint32(std::max<int64>(0, member->GetSpellHistory()->GetRemainingGlobalCooldown(info).count()));
-                    auto const refused = [&](Open const& o) { return kickBoard.StopsRefused.count({ o.Need->CastId, member->GetGUID() }) != 0; };
+                    auto const refused = [&](Open const& o)
+                    {
+                        return kickBoard.StopsRefused.count({ o.Need->CastId, member->GetGUID() }) != 0
+                            || (!dearer.empty() && !o.Affix && !BotKickPlan::StopSpared(o.Need->Cost, readyStops, dearer));
+                    };
 
                     if (ability.Area)
                     {
@@ -2671,4 +2773,105 @@ bool BotRotationMgr::StopHoldsRotation(Player* bot) const
     // A walk longer than a global cooldown leaves the time for a cast.
     constexpr float GLOBAL_COOLDOWN_S = 1.5f;
     return !itr->second.Walk || bot->GetExactDist2d(itr->second.SpotX, itr->second.SpotY) < bot->GetSpeed(MOVE_RUN) * GLOBAL_COOLDOWN_S;
+}
+
+namespace
+{
+    /// Whether \a info takes a magic effect off the enemy it is cast at.
+    bool DispelsEnemyMagic(SpellInfo const* info)
+    {
+        return std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& effect)
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_DISPEL) && !effect.IsEffect(SPELL_EFFECT_STEAL_BENEFICIAL_BUFF))
+                return false;
+            Targets const target = effect.TargetA.GetTarget();
+            return (target == TARGET_UNIT_TARGET_ENEMY || target == TARGET_UNIT_TARGET_ANY)
+                && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & (1u << DISPEL_MAGIC)) != 0;
+        });
+    }
+
+    /// What the magic heals over time on \a creature give it back until they end, at most what it will lack.
+    double PurgeableHealing(Creature const* creature, double damagePerSec)
+    {
+        double left = 0.0;
+        double lastsSec = 0.0;
+        for (auto const& [spell, application] : creature->GetAppliedAuras())
+        {
+            Aura const* const aura = application->GetBase();
+            if (!application->IsPositive() || aura->GetSpellInfo()->Dispel != DISPEL_MAGIC
+                || !BotDispelPlan::DispelOffers(true, aura->GetSpellInfo()->IsPassive(), false))
+                continue;
+            for (AuraEffect const* const effect : aura->GetAuraEffects())
+            {
+                if (!effect || !effect->GetPeriod() || aura->GetDuration() <= 0
+                    || (effect->GetAuraType() != SPELL_AURA_OBS_MOD_HEALTH && effect->GetAuraType() != SPELL_AURA_PERIODIC_HEAL))
+                    continue;
+                double const tick = effect->GetAuraType() == SPELL_AURA_OBS_MOD_HEALTH
+                    ? double(creature->GetMaxHealth()) * effect->GetAmount() / 100.0 : double(effect->GetAmount());
+                left += std::max(0.0, tick) * std::ceil(double(aura->GetDuration()) / double(effect->GetPeriod()));
+                lastsSec = std::max(lastsSec, double(aura->GetDuration()) / 1000.0);
+            }
+        }
+        return left > 0.0 ? BotKickPlan::HealGain(double(creature->GetHealth()), double(creature->GetMaxHealth()), left, damagePerSec, 0.0, lastsSec) : 0.0;
+    }
+}
+
+bool BotRotationMgr::PressPurge(Player* bot, uint32 /*nowMs*/)
+{
+    if (!bot->IsInCombat() || !bot->IsAlive() || bot->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_CONTROLLED) || !bot->GetMap()->IsDungeon()
+        || IsPartyHealer(bot) || CastsHeld(bot))
+        return false;
+    struct Bearer { Creature* Unit = nullptr; double Healing = 0.0; };
+    std::vector<Bearer> bearers;
+    for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
+        if (Creature* const enemy = reference->GetOther(bot)->ToCreature(); enemy && enemy->IsAlive() && !enemy->IsControlledByPlayer()
+            && !BotRotationDsl::DoNotDispelAuraOn(enemy, DISPEL_MAGIC))
+        {
+            BotHealPredict::Window const window = sBotHealPredict->Read(guid);
+            double const rate = window.CoveredMs >= 1000 ? double(window.Damage) * 1000.0 / double(window.CoveredMs) : 0.0;
+            if (double const healing = PurgeableHealing(enemy, rate); healing > 0.0)
+                bearers.push_back({ enemy, healing });
+        }
+    if (bearers.empty())
+        return false;
+    std::sort(bearers.begin(), bearers.end(), [](Bearer const& a, Bearer const& b) { return a.Healing > b.Healing; });
+
+    std::vector<Player*> members;
+    uint32 dealers = 0;
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == bot->GetMap() && member->IsAlive())
+            {
+                members.push_back(member);
+                dealers += IsPartyHealer(member) ? 0 : 1;
+            }
+    // What the purge costs: a global cooldown of the member's own damage.
+    double const perGcd = ReadKickFight(members).PartyDps / std::max(1u, dealers) * 1.5;
+    if (!BotKickPlan::PurgeWorth(bearers.front().Healing, perGcd))
+        return false;
+    for (auto const& [spellId, known] : bot->GetSpellMap())
+    {
+        if (known.state == PLAYERSPELL_REMOVED || !known.active || known.disabled)
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
+        if (!info || info->IsPassive() || info->CalcCastTime() > 0 || !DispelsEnemyMagic(info) || !bot->GetSpellHistory()->IsReady(info)
+            || bot->GetSpellHistory()->HasGlobalCooldown(info))
+            continue;
+        for (Bearer const& bearer : bearers)
+        {
+            if (!BotKickPlan::PurgeWorth(bearer.Healing, perGcd))
+                break;
+            if (!bot->IsWithinCombatRange(bearer.Unit, info->GetMaxRange(false, bot)) || !bot->IsWithinLOSInMap(bearer.Unit)
+                || !bot->IsValidAttackTarget(bearer.Unit, info))
+                continue;
+            SpellCastResult const result = bot->CastSpell(bearer.Unit, spellId, CastSpellExtraArgs(TRIGGERED_NONE));
+            BotEvent("Combat", "dispel", "purge").Bot(bot).UInt("spell", spellId).UInt("target_entry", bearer.Unit->GetEntry())
+                .Str("target_guid", bearer.Unit->GetGUID().ToString()).Real("healing", bearer.Healing).Real("per_gcd", perGcd)
+                .UInt("cast_result", uint32(result)).Emit();
+            if (result == SPELL_CAST_OK)
+                return true;
+            break;
+        }
+    }
+    return false;
 }

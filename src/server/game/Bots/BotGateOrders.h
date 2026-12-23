@@ -115,7 +115,8 @@ public:
         std::map<uint64, uint32> ErrandFails;   // bot-state: owner Party - the errands to a spawn that ran out of time
         std::set<uint64> NoErrand;          // the spawns no member is sent to any more: the puller's
         uint32 WaitMs = 0;                  // since when the puller waits at the spending spawns with none to use
-        uint32 ShareMs = 0;                 // the last time the errands were shared out
+        uint32 ShareMs = 0;                 // the last time the errands were shared out, and whether the gate led the walk then
+        bool ShareWalked = false;
         int8 CallFits = -1;                 // the projection's last answer for a use that calls a creature (-1: not asked)
         uint64 RefusedKey = 0;              // the spawn of the last row of a refusal not counted against it, and when it was written
         uint32 RefusedMs = 0;

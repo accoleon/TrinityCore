@@ -171,6 +171,8 @@ public:
     static bool IsApproaching(Player const* bot);
     /// Whether \a bot's own walk to (\a tx, \a ty, \a tz) stops short, so that only a link gets it there.
     static bool NeedsLink(Player* bot, float tx, float ty, float tz);
+    /// The yards \a member still has to \a other over the link whose near mouth it walks to, as the crow flies on both sides (-1: it walks to none).
+    static float YardsOverLink(Player const* member, Player const* other);
     /// Whether \a member walks to a near mouth in which \a other stands.
     static bool ApproachesMouthOf(Player const* member, Player const* other);
     /// Whether \a tank crosses a link, walks to one or stands in the near mouth of a use link.

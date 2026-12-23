@@ -866,12 +866,12 @@ namespace BotRotationDetail
     /// SMART_EVENT_HEALTH_PCT: the timer, or the time the caster's health drain (its own 5 s
     /// window) takes to reach the event's band, whichever is later. A stunned, silenced or pacified
     /// caster is skipped. Only SMART_ACTION_CAST events count.
-    void CollectPredictedCasts(Unit* enemy, uint32 horizonMs, std::vector<PredictedCast>& out)
+    void CollectPredictedCasts(Unit* enemy, uint32 horizonMs, std::vector<PredictedCast>& out, bool stunnedToo)
     {
         Creature* const creature = enemy->ToCreature();
         if (!creature || !creature->IsEngaged() || creature->IsInEvadeMode())
             return;
-        if (creature->HasUnitState(UNIT_STATE_STUNNED) || creature->HasUnitFlag(UNIT_FLAG_PACIFIED))
+        if ((creature->HasUnitState(UNIT_STATE_STUNNED) && !stunnedToo) || creature->HasUnitFlag(UNIT_FLAG_PACIFIED))
             return;
         // The charges of its summons that the party's plan has given their takers.
         for (BotHazard::ChargeHit const& hit : BotHazard::ChargeHitsFrom(creature->GetGUID()))

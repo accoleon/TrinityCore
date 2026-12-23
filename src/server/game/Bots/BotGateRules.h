@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_GATE_RULES_H
 #define TRINITYCORE_BOT_GATE_RULES_H
 
+#include "BotDungeonRoute.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -236,6 +237,47 @@ namespace BotGateRules
     constexpr bool TurnsBack(bool drawing, bool fights, float detourYd, float routeYd, float leftYd, float atYd)
     {
         return drawing ? detourYd > routeYd : fights && leftYd > atYd;
+    }
+
+    /// Whether the puller's fight is the one its walk to a gate's spawn woke: it \a fights with a spawn \a chosen, none of the route's pulls is
+    /// \a left before the boss and no gather is drawn. It stays so until that fight ends (\a was).
+    constexpr bool WalkFight(bool was, bool fights, bool chosen, bool drawing, std::size_t left)
+    {
+        return fights && !drawing && !left && (was || chosen);
+    }
+
+    /// Whether the members choose their spawns before the puller chooses its own: it has none, and they were not asked \a sinceMs ago (within
+    /// \a everyMs) as the members of a walk the gate leads (\a asWalked).
+    constexpr bool MembersFirst(bool chosen, bool asWalked, uint32 sinceMs, uint32 everyMs)
+    {
+        return !chosen && (!asWalked || sinceMs >= everyMs);
+    }
+
+    /// Whether a member at (\a x, \a y) gets to a spawn without waking one of \a threats: straight, or over one point beside the way at most
+    /// \a moreYd longer (`BotWayOrders` leads it round). No way is clear of a creature that reaches the spawn itself.
+    inline bool ClearWay(float x, float y, float toX, float toY, std::vector<BotDungeonRoute::Threat> const& threats, float moreYd)
+    {
+        if (!BotDungeonRoute::ApproachCost(x, y, toX, toY, threats))
+            return true;
+        float const yd = std::hypot(toX - x, toY - y);
+        if (moreYd <= 0.0f || yd < 1.0f || BotDungeonRoute::ApproachCost(toX, toY, toX, toY, threats))
+            return false;
+        float const ux = (toX - x) / yd, uy = (toY - y) / yd;
+        for (BotDungeonRoute::Threat const& met : threats)
+        {
+            if (!BotDungeonRoute::ApproachCost(x, y, toX, toY, { met }))
+                continue;
+            for (float const side : { 1.0f, -1.0f })
+            {
+                // Past the creature's reach on this side, where the way passes it.
+                float const off = met.Radius + 1.0f;
+                float const px = met.X - uy * off * side, py = met.Y + ux * off * side;
+                if (std::hypot(px - x, py - y) + std::hypot(toX - px, toY - py) <= yd + moreYd
+                    && !BotDungeonRoute::ApproachCost(x, y, px, py, threats) && !BotDungeonRoute::ApproachCost(px, py, toX, toY, threats))
+                    return true;
+            }
+        }
+        return false;
     }
 
     /// Whether a use that calls a creature (\a calls) is given now: once the gate \a leads the walk nothing is left to wait for, and

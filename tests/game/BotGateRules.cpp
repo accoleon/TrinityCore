@@ -422,3 +422,37 @@ TEST_CASE("BotGateRules: of two trips that take about as long the one that wakes
     // The same cost: the quicker.
     REQUIRE(Quickest({ Trip{ 144.0f, 48.0, 43 }, Trip{ 113.0f, 46.0, 43 } }, 7.0) == 1);
 }
+
+TEST_CASE("BotGateRules: a member gets to a spawn straight or round one point beside the way", "[bots][gate]")
+{
+    std::vector<BotDungeonRoute::Threat> const beside = { { 50.0f, 0.0f, 15.0f, 1 } };
+    REQUIRE(ClearWay(0.0f, 0.0f, 100.0f, 0.0f, {}, 0.0f));
+    REQUIRE_FALSE(ClearWay(0.0f, 0.0f, 100.0f, 0.0f, beside, 0.0f));
+    REQUIRE(ClearWay(0.0f, 0.0f, 100.0f, 0.0f, beside, 40.0f));
+    // The creature reaches the spawn itself, and one that closes both sides.
+    REQUIRE_FALSE(ClearWay(0.0f, 0.0f, 100.0f, 0.0f, { { 96.0f, 0.0f, 15.0f, 1 } }, 40.0f));
+    REQUIRE_FALSE(ClearWay(0.0f, 0.0f, 100.0f, 0.0f, { { 50.0f, 0.0f, 15.0f, 1 }, { 50.0f, 25.0f, 15.0f, 1 }, { 50.0f, -25.0f, 15.0f, 1 } }, 40.0f));
+}
+
+TEST_CASE("BotGateRules: the fight the walk to a spawn woke leaves the uses going", "[bots][gate]")
+{
+    REQUIRE(WalkFight(false, true, true, false, 0));
+    // The choice is dropped in the fight, which stays the walk's until it ends.
+    REQUIRE(WalkFight(true, true, false, false, 0));
+    REQUIRE_FALSE(WalkFight(true, false, false, false, 0));
+    // A pull of the route and a gather's draw are none.
+    REQUIRE_FALSE(WalkFight(false, true, false, false, 0));
+    REQUIRE_FALSE(WalkFight(false, true, true, false, 1));
+    REQUIRE_FALSE(WalkFight(false, true, true, true, 0));
+    REQUIRE(FreeInFight(true, true, false));
+    REQUIRE_FALSE(FreeInFight(true, true, true));
+}
+
+TEST_CASE("BotGateRules: the members choose their spawns before the puller", "[bots][gate]")
+{
+    REQUIRE_FALSE(MembersFirst(true, false, 10000, 500));
+    // They were asked a moment ago, as members of the route's walk: they are asked again as the gate leads.
+    REQUIRE(MembersFirst(false, false, 100, 500));
+    REQUIRE_FALSE(MembersFirst(false, true, 100, 500));
+    REQUIRE(MembersFirst(false, true, 500, 500));
+}

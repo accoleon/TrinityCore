@@ -26,6 +26,7 @@
 #include "BotIds.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPrepOrders.h"
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
 #include "Creature.h"
@@ -300,7 +301,8 @@ bool BotPassageOrders::HoldsPuller(BotInstanceController& controller, Player* ta
                 return false;
             if (!party.HeldSinceMs)
                 party.HeldSinceMs = std::max<uint32>(1, now);
-            if (getMSTimeDiff(party.HeldSinceMs, now) < BEGIN_BOUND_MS)
+            // A member far behind has the one bound of all the party's waits (`BotPrepOrders::FarBehindSpent`).
+            if (!BotPrepOrders::FarBehindSpent(controller, tank, run, now, "passage") && getMSTimeDiff(party.HeldSinceMs, now) < BEGIN_BOUND_MS)
                 return true;
             Row("result", tank, run, passage).Str("result", "not_begun").UInt("ms", getMSTimeDiff(party.HeldSinceMs, now)).Emit();
             party.Over.insert(passage.Id);

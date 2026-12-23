@@ -464,14 +464,48 @@ namespace BotDungeonPrepRules
     }
 
     /// The uses of one boon spawn a chained gather's stand orders before the pack is there.
-    inline constexpr uint32 STAND_BOON_TRIES = 2;
+    inline constexpr uint32 STAND_BOON_TRIES = 3;
 
-    /// Whether the open use of a gather's stand ends without its cast: the party's fight at the stand has begun (\a standFormed)
-    /// and the use has not (\a fired). Its user belongs in that fight.
-    constexpr bool StandBoonEnds(bool atStand, bool standFormed, bool fired)
+    /// Whether a member uses the boon of a gather's stand while the party fights there: no creature attacks it (\a attacked), and its walk of
+    /// \a yd there and back with the cast costs less than the boon gives the party.
+    constexpr bool StandBoonInFight(float yd, bool attacked)
     {
-        return atStand && standFormed && !fired;
+        constexpr float WalkYd = 30.0f;
+        return !attacked && yd <= WalkYd;
     }
+
+    /// Whether the open use of a gather's stand ends without its cast: the party's fight at the stand has begun (\a standFormed),
+    /// the use has not (\a fired), and its user does not go on with it in the fight (\a inFight, `StandBoonInFight`).
+    constexpr bool StandBoonEnds(bool atStand, bool standFormed, bool fired, bool inFight)
+    {
+        return atStand && standFormed && !fired && !inFight;
+    }
+
+    /// What a boon's user does about the next hit on it, \a hitMs from now (negative: none is projected), when the use's cast begins in
+    /// \a startMs and takes \a castMs; the hit breaks it. A hit that lands within \a standMs is waited for at the spawn (\a startMs 0).
+    enum class BoonCast : uint8 { Go, Stand, Fight };
+    constexpr BoonCast BoonCastOf(int32 hitMs, uint32 startMs, uint32 castMs, uint32 standMs)
+    {
+        constexpr uint32 SlackMs = 250;
+        if (hitMs < 0 || uint32(hitMs) > startMs + castMs + SlackMs || uint32(hitMs) + SlackMs < startMs)
+            return BoonCast::Go;
+        return !startMs && uint32(hitMs) <= standMs ? BoonCast::Stand : BoonCast::Fight;
+    }
+
+    /// How a party's wait for one member far behind goes on. All its waits (the walk's, the pull's, a passage's) share one bound:
+    /// \a heldMs of \a boundMs (0: none) are spent. A member that only a link brings to the party (\a needsLink) is put beside it at once when its
+    /// way takes longer than what is left of the bound (\a comesMs), any other is waited for up to the bound and then left to catch up.
+    enum class FarStep : uint8 { Wait, BringOn, GoOn };
+    constexpr FarStep FarStepOf(uint32 heldMs, uint32 boundMs, bool needsLink, uint32 comesMs)
+    {
+        constexpr uint32 SettleMs = 3000;
+        bool const spent = boundMs && heldMs >= boundMs;
+        if (needsLink && heldMs >= SettleMs && (spent || (boundMs && comesMs > boundMs - heldMs)))
+            return FarStep::BringOn;
+        return spent ? FarStep::GoOn : FarStep::Wait;
+    }
+    /// A member farther than this from the anchor is far behind.
+    inline constexpr float FAR_BEHIND_YD = 60.0f;
 
     /// Whether a boon's use of \a castMs, begun \a sinceMs ago, was broken: its user no longer casts (\a casting) well before the
     /// cast's end.

@@ -47,6 +47,8 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "SpellAuras.h"
+#include "BotTimeline.h"
+#include "GameTime.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Timer.h"
@@ -87,6 +89,8 @@ namespace
     // A use whose ground a lasting area or an announced impact covers waits, the user fighting on; the ground was last read
     // covered within this.
     constexpr uint32 BOON_GROUND_MS = 750;
+    // A user at the spawn stands there for a hit that lands within this, then begins its cast.
+    constexpr uint32 BOON_HIT_STAND_MS = 2500;
     // The members' wait point of a chained gather this close to its party stand latches the stand's boon, whatever stands on
     // the user's walk: the members are by the stand and the pack is still on the tank's walk.
     constexpr float BOON_STAND_WAIT_YARDS = 35.0f;
@@ -110,10 +114,29 @@ namespace
         return false;
     }
 
-    /// Whether \a order's use waits for the ground at its spawn to clear.
+    /// Whether \a order's use waits, its user fighting on: for the ground at its spawn to clear, or for a hit that would break its cast.
     bool GroundWait(Order const& order, uint32 now)
     {
-        return order.Boon.GroundMs && getMSTimeDiff(order.Boon.GroundMs, now) < BOON_GROUND_MS;
+        return (order.Boon.GroundMs && getMSTimeDiff(order.Boon.GroundMs, now) < BOON_GROUND_MS)
+            || (order.Boon.HitMs && getMSTimeDiff(order.Boon.HitMs, now) < BOON_GROUND_MS);
+    }
+
+    /// The next damage the party's timeline has landing on \a member, ms from now (-1: none).
+    int32 NextHitMs(Player* member)
+    {
+        Group const* const group = member->GetGroup();
+        uint64 const mapKey = (uint64(member->GetMap()->GetInstanceId()) << 32) | member->GetMap()->GetId();
+        uint32 const now = GameTime::GetGameTimeMS();
+        BotTimeline::ListPtr const list = sBotTimeline->Fresh(group ? group->GetGUID() : member->GetGUID(), mapKey, now);
+        int32 next = -1;
+        if (list)
+            for (BotTimeline::Member const& of : list->Members)
+                if (of.Guid == member->GetGUID())
+                    for (BotTimeline::PathEvent const& event : of.Events)
+                        if (int32 const ms = int32(event.Ms) - int32(getMSTimeDiff(list->BuiltMs, now)); event.Kind == 0 && event.Amount > 0.0f && ms >= 0
+                            && (next < 0 || ms < next))
+                            next = ms;
+        return next;
     }
 
     /// The cast time of \a boon's use.
@@ -565,7 +588,9 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 continue;
             Order* const order = board.Find(view.Id);
             order->Boon.Counted = true;
-            run.Gates.BoonRetryMs = now + (view.State == OrderState::Fired ? 0 : BOON_RETRY_MS);
+            // A cast a hit broke is begun again at once.
+            bool const broken = view.State == OrderState::Missed && view.Boon.FiredMs && view.Why == Reason::NoOutcome;
+            run.Gates.BoonRetryMs = now + (view.State == OrderState::Fired || broken ? 0 : BOON_RETRY_MS);
             if (!tried)
                 continue;
             uint32 const tries = ++run.Gates.BoonTries[view.Boon.SpawnKey];
@@ -623,20 +648,25 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             board.SetState(*open, OrderState::Cancelled, Reason::OtherOrder, now);
             open = nullptr;
         }
-        if (open && BotDungeonPrepRules::StandBoonEnds(atStand, run.Chain.StandAtMs != 0, open->Boon.FiredMs != 0))
+        auto const inFight = [&](Player const* member)
+        {
+            return member && BotDungeonPrepRules::StandBoonInFight(std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY()),
+                !member->getAttackers().empty());
+        };
+        if (open && BotDungeonPrepRules::StandBoonEnds(atStand, run.Chain.StandAtMs != 0, open->Boon.FiredMs != 0,
+            inFight(ObjectAccessor::GetPlayer(map, open->Bot))))
         {
             board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
             open = nullptr;
         }
         // At a gather's stand the puller holds the pack where it is: the user walks to the spawn from the stand. A stand's
-        // use is ordered before the pack collapses on it (the pack's ground effects break the walk and the cast, and the
-        // form costs the user its burst), and once more after one that missed; later it is ordered again between pulls.
+        // use is ordered before the pack collapses on it; in the fight a member near the spawn that no creature attacks goes on
+        // with it, its cast between the hits the timeline has for it. After `STAND_BOON_TRIES` it is ordered again between pulls.
         // Between pulls the user goes ahead of the party so that its cast ends as the puller gets there; a fetcher goes at once.
         bool const fetch = run.Gates.BoonFetch;
         float const pullerYd = puller ? std::hypot(spawn.X - puller->GetPositionX(), spawn.Y - puller->GetPositionY()) : 0.0f;
         auto const tried = run.Gates.BoonTries.find(spawn.Key);
-        bool const standSpent = atStand && (run.Chain.StandAtMs
-            || (tried != run.Gates.BoonTries.end() && tried->second >= BotDungeonPrepRules::STAND_BOON_TRIES));
+        bool const standSpent = atStand && tried != run.Gates.BoonTries.end() && tried->second >= BotDungeonPrepRules::STAND_BOON_TRIES;
         if (!open && (atStand || puller) && !standSpent && int32(now - run.Gates.BoonRetryMs) >= 0)
         {
             // The user: the member nearest the spawn that meets the use now, else the nearest that knows the form spell.
@@ -648,7 +678,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             for (Player* const member : LivingOn(group, map))
             {
                 if (BotIds::IsRealPlayer(member) || BotCrossOrders::IsCrossing(member) || !controller.HasMember(member->GetGUID())
-                    || ((atStand || fetch) && !StandUser(controller, run, member))
+                    || ((atStand || fetch) && !StandUser(controller, run, member)) || (atStand && run.Chain.StandAtMs && !inFight(member))
                     || (!atStand && (BotPrepOrders::FightsForErrand(run, member) || BotGateOrders::OnErrand(controller, run, member))))
                     continue;
                 bool const meets = BoonMeets(boon, member, live);
@@ -820,6 +850,24 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
         row(covered ? "ground_wait" : "ground_clear").Real("yd", std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY())).Emit();
     if (covered)
         return finish(false);
+
+    // The cast begins after the walk and the form: a hit projected to land in it would break it. At the spawn a hit that comes
+    // soon is waited for, before a later one the user fights on.
+    if (bot->IsInCombat())
+    {
+        using BotDungeonPrepRules::BoonCast;
+        float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
+        bool const meets = BoonMeets(boon, bot, live);
+        uint32 const startMs = (yd > BOON_FORM_YARDS ? uint32(yd / std::max(1.0f, bot->GetSpeed(MOVE_RUN)) * 1000.0f) : 0) + (meets ? 0 : BOON_FORM_MS);
+        int32 const hitMs = NextHitMs(bot);
+        BoonCast const cast = BotDungeonPrepRules::BoonCastOf(hitMs, startMs, BoonCastMs(boon), BOON_HIT_STAND_MS);
+        bool const waits = cast == BoonCast::Fight;
+        if (waits != (order->Boon.HitMs != 0))
+            row(waits ? "hit_wait" : "hit_clear").Real("yd", yd).Int("hit_ms", hitMs).UInt("start_ms", startMs).Emit();
+        order->Boon.HitMs = waits ? order->Boon.TryMs : 0;
+        if (cast != BoonCast::Go)
+            return finish(!waits);
+    }
 
     if (!BoonMeets(boon, bot, live))
     {

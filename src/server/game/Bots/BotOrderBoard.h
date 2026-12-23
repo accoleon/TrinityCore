@@ -369,6 +369,7 @@ namespace BotOrder
         uint32 Try = 0;                 // the order's place among the uses of the spawn (1st, 2nd, ...)
         uint32 TryMs = 0;               // the executor's last attempt (getMSTime())
         uint32 GroundMs = 0;            // the ground at the spawn was last read covered by a lasting area: the use waits
+        uint32 HitMs = 0;               // a hit was last projected to break the use's cast: its user fights on until it has landed
         uint32 FiredMs = 0;             // the use was executed
         uint32 Lacking = 0;             // the members without the aura when it was issued
         bool Counted = false;           // the controller counted the order among the spawn's tries

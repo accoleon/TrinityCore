@@ -969,7 +969,13 @@ public:
     /// stun, incapacitate or fear (`BotKickBoard::StopOrder`): a single-target stop for one cast, an area stop for two or
     /// more (walking to the spot for affix casts). A cast whose ordered kicker will not kick in time counts as open. A stop waits for
     /// the last window of a cast no kick takes; the kick orders on the casts it takes stay until it is cast. Requires the controller's lock.
-    void PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot);
+    /// \a unheld: the predicted casts no interrupt is kept for; the last ready stops wait for them (`BotKickPlan::StopSpared`).
+    void PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot,
+        std::vector<BotKickPlan::Need const*> const& unheld);
+    /// Whether \a creature's timers cast a heal an interrupt stops.
+    bool RepeatsHeal(Creature const* creature) const;
+    /// The heal over time on an enemy that \a bot takes off with its offensive dispel now, cast here. True while it is cast.
+    bool PressPurge(Player* bot, uint32 nowMs);
     /// The executor of \a bot's stop order: walks to its spot, casts it, or drops it. True while it holds the bot.
     bool ExecuteStopOrder(Player* bot, uint32 nowMs);
     /// Orders a stop for the creatures that come at a member and that the tank does not answer (`BotPickUpRules::NeedsStop`), and, while

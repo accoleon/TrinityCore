@@ -821,6 +821,9 @@ private:
             /// The members away from the party for a boon or a gate's spawn, with the last tick their order was open: they stay
             /// out of the party's gather until they are back (`BotPrepOrders::TrackAway`).
             std::map<ObjectGuid, uint32> Away;   // bot-state: owner Run
+            /// The puller fights what its walk to a gate's spawn woke, with no route pull left before the boss: members it does not attack
+            /// go on with the uses (`BotGateRules::WalkFight`).
+            bool WalkFight = false;
         };
         GateState Gates;
 

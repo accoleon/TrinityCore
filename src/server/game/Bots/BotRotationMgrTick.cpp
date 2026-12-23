@@ -520,6 +520,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         diag(15, "stop_order");
         return;
     }
+    if (PressPurge(bot, now))
+        return;
 
     // The heal swap policy runs here, ahead of the return
     // below, because it is the one decision that has to be made *while the bot is

@@ -1,0 +1,343 @@
+== aa +20: casts begun 13
+   52.0 guid 98 gap     - kick Arms +1.5               ticks 0 gain   0.0
+   54.8 guid 85 gap     - kick Blood +1.5              ticks 0 gain   0.0
+  173.0 guid 224 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  199.7 guid 224 gap  26.7 kick Elemental +1.5          ticks 0 gain   0.0
+  225.8 guid 172 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  227.7 guid 224 gap  27.9 kick Subtlety +1.6           ticks 0 gain   0.0
+  258.6 guid 172 gap  32.8 kick Blood +1.5              ticks 0 gain   0.0
+  723.4 guid 126 gap     - stopped                      ticks 0 gain   0.0 orders [(0.1, 'Gelv', 'cancelled', 'other_order'), (0.1, 'Teth', 'issued', ''), (0.4, 'Teth', 'cancelled', 'cast_ended')]
+  726.8 guid 126 gap   3.3 kick Arms +1.5               ticks 0 gain   0.0
+  741.6 guid 130 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  759.3 guid 138 gap     - kick Arms +1.5               ticks 0 gain   0.0
+  770.7 guid 130 gap  29.2 kick Subtlety +0.3           ticks 0 gain   0.0
+  784.8 guid 138 gap  25.5 kick Elemental +1.5          ticks 0 gain   0.0
+== ab +20: casts begun 18
+   41.6 guid 98 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+   50.8 guid 85 gap     - kick Arms +1.5               ticks 0 gain   0.0
+   68.4 guid 98 gap  26.7 kick Elemental +1.5          ticks 0 gain   0.0
+  126.0 guid 224 gap     - kick Subtlety +0.3           ticks 0 gain   0.0
+  143.0 guid 172 gap     - healed                       ticks 4 gain  13.3 orders [] why ['Kedrelab:out_of_reach(39),Gelveinab:out_of_reach(55),Gouglorab:cooldown,Tethouab:out_of_reach(54)']
+            -9.2 Blood       47528 on 241814:1241214 interrupted
+            -8.5 Elemental   57994 on 241814:1241214 interrupted
+  155.2 guid 224 gap  29.2 healed                       ticks 4 gain  26.1 orders [] why ['Kedrelab:out_of_reach(42),Gelveinab:out_of_reach(32),Gouglorab:out_of_reach(40),Tethouab:out_of_reach(33)']
+  170.9 guid 172 gap  27.9 kick Subtlety +1.5           ticks 0 gain   0.0
+  183.1 guid 224 gap  28.0 healed                       ticks 4 gain  24.5 orders [] why ['Kedrelab:out_of_reach(28),Gelveinab:cooldown,Gouglorab:out_of_reach(44),Tethouab:cooldown']
+           -11.6 stop_order Tethouab 2094 covers 1 241814:1241214
+           -10.7 Subtlety    1766 on 241814:1297696 interrupted
+           -10.4 stop_order Tethouab 408 covers 1 241814:1241214
+            -1.4 Arms        6552 on 241814:1241214 interrupted
+            +4.8 Blood       47528 on 241814:1241214 interrupted
+  203.7 guid 172 gap  32.8 kick Arms +1.5               ticks 0 gain   0.0
+  208.6 guid 224 gap  25.5 kick Elemental +1.5          ticks 0 gain   0.0
+  719.6 guid 130 gap     - kick Blood +1.1              ticks 0 gain   0.0
+  722.0 guid 126 gap     - stopped                      ticks 0 gain   0.0 orders [(0.1, 'Gelv', 'issued', ''), (0.4, 'Gelv', 'cancelled', 'cast_ended')]
+  723.8 guid 126 gap   1.8 kick Arms +1.5               ticks 0 gain   0.0
+  732.2 guid 138 gap     - kick Blood +0.6              ticks 0 gain   0.0
+  746.4 guid 130 gap  26.7 kick Subtlety +0.4           ticks 0 gain   0.0
+  753.6 guid 126 gap  29.8 kick Elemental +1.5          ticks 0 gain   0.0
+  760.1 guid 138 gap  27.9 stopped                      ticks 0 gain   0.0 orders [(2.4, 'Teth', 'refused', 'range')] why ['Kedrelab:cooldown,Gelveinab:cooldown,Gouglorab:cooldown,Tethouab:tried']
+  766.7 guid 138 gap   6.5 kick Elemental +1.5          ticks 0 gain   0.0
+== ac +20: casts begun 17
+   53.2 guid 85 gap     - kick Arms +0.4               ticks 0 gain   0.0
+   55.2 guid 98 gap     - kick Holy +1.9               ticks 0 gain   0.0
+  134.6 guid 224 gap     - kick Blood +1.5              ticks 0 gain   0.0
+  163.7 guid 224 gap  29.2 kick Elemental +1.5          ticks 0 gain   0.0
+  223.6 guid 172 gap     - healed                       ticks 4 gain   3.3 orders [] why ['Kedrelac:out_of_reach(49),Gelveinac:cooldown,Gouglorac:out_of_reach(69),Tethouac:out_of_reach(73)']
+           -12.2 Elemental   57994 on 241814:1241214 interrupted
+            -6.1 Arms        6552 on 241814:1241214 interrupted
+  249.1 guid 172 gap  25.5 healed                       ticks 4 gain   7.1 orders [] why ['Kedrelac:out_of_reach(45),Gelveinac:out_of_reach(37),Gouglorac:out_of_reach(45),Tethouac:out_of_reach(37)']
+           -14.9 Blood       47528 on 241814:1241214 interrupted
+            +4.8 Arms        6552 on 241814:1241214 interrupted
+  278.3 guid 172 gap  29.2 kick Blood +1.5              ticks 0 gain   0.0
+  392.3 guid 172 gap 114.0 kick Elemental +1.5          ticks 0 gain   0.0
+  425.1 guid 172 gap  32.8 kick Subtlety +0.5           ticks 0 gain   0.0
+  791.4 guid 138 gap     - healed                       ticks 3 gain  29.8 orders [] why ['Kedrelac:conflict,Gelveinac:cooldown,Gouglorac:cooldown,Tethouac:cooldown']
+           -11.6 Blood       47528 on 241814:1241214 interrupted
+            -8.8 stop_order Gelveinac 107570 covers 1 241814:1241214
+            -7.6 stop_order Tethouac 2094 covers 1 241814:1241214
+            -5.9 stop_order Gelveinac 46968 covers 1 241814:1241214
+            -5.4 Arms        6552 on 241814:1241214 interrupted
+            -4.6 Subtlety    1766 on 241814:1241214 interrupted
+            -1.9 Elemental   57994 on 241814:1241214 interrupted
+            +1.1 stop_order Gelveinac 46968 covers 1 241814:1297696
+            +2.5 stop_order Braevac 853 covers 1 241814:1297696
+            +4.6 stop_order Braevac 853 covers 1 241814:1297696
+            +5.2 stop_order Tethouac 408 covers 1 241814:1297696
+            +5.3 Blood       47528 on 241814:1241214 interrupted
+            +5.6 stop_order Tethouac 408 covers 1 241814:1297696
+            +8.8 Arms        6552 on 241814:1241214 interrupted
+  792.9 guid 126 gap     - stopped                      ticks 0 gain   0.0 orders [] why ['Kedrelac:conflict,Gelveinac:cooldown,Gouglorac:cooldown,Tethouac:cooldown']
+  795.4 guid 138 gap   4.0 healed                       ticks 4 gain  39.7 orders [] why ['Kedrelac:conflict,Gelveinac:cooldown,Gouglorac:cooldown,Tethouac:cooldown']
+           -12.8 stop_order Gelveinac 107570 covers 1 241814:1241214
+           -11.6 stop_order Tethouac 2094 covers 1 241814:1241214
+            -9.9 stop_order Gelveinac 46968 covers 1 241814:1241214
+            -9.4 Arms        6552 on 241814:1241214 interrupted
+            -8.6 Subtlety    1766 on 241814:1241214 interrupted
+            -5.9 Elemental   57994 on 241814:1241214 interrupted
+            -2.9 stop_order Gelveinac 46968 covers 1 241814:1297696
+            -1.5 stop_order Braevac 853 covers 1 241814:1297696
+            +0.6 stop_order Braevac 853 covers 1 241814:1297696
+            +1.2 stop_order Tethouac 408 covers 1 241814:1297696
+            +1.3 Blood       47528 on 241814:1241214 interrupted
+            +1.6 stop_order Tethouac 408 covers 1 241814:1297696
+            +4.8 Arms        6552 on 241814:1241214 interrupted
+            +9.0 Elemental   57994 on 241814:1297696 interrupted
+  795.9 guid 126 gap   2.9 stopped                      ticks 0 gain   0.0 orders [] why ['Kedrelac:conflict,Gelveinac:cooldown,Gouglorac:cooldown,Tethouac:cooldown']
+  802.9 guid 130 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  805.6 guid 126 gap   9.8 kick Subtlety +1.1           ticks 0 gain   0.0
+  820.6 guid 138 gap  25.1 kick Subtlety +1.5           ticks 0 gain   0.0
+  835.7 guid 130 gap  32.8 kick Blood +2.0              ticks 0 gain   0.0
+== ba +24: casts begun 21
+  110.8 guid 98 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  116.8 guid 85 gap     - kick Arms +1.5               ticks 0 gain   0.0
+  137.6 guid 98 gap  26.7 kick Subtlety +1.5           ticks 0 gain   0.0
+  150.8 guid 85 gap  34.0 kick Holy +2.2               ticks 0 gain   0.0
+  265.6 guid 224 gap     - stopped                      ticks 0 gain   0.0 orders [(0.5, 'Goug', 'cancelled', 'cast_ended')]
+  267.6 guid 224 gap   2.0 kick Subtlety +1.5           ticks 0 gain   0.0
+  300.8 guid 224 gap  33.2 healed                       ticks 4 gain  30.1 orders [] why ['Kedrelba:cooldown,Gelveinba:out_of_reach(46),Gouglorba:out_of_reach(42),Tethouba:cooldown']
+           -12.2 Elemental   57994 on 241814:1241214 interrupted
+            -6.3 Blood       47528 on 241814:1241214 interrupted
+            -6.1 Subtlety    1766 on 241814:1241214 interrupted
+            +8.5 Elemental   57994 on 241814:1241214 interrupted
+            +9.4 stop_order Tethouba 2094 covers 1 241814:1297696
+  307.6 guid 172 gap     - stopped                      ticks 0 gain   0.0 orders [(0.0, 'Teth', 'issued', ''), (2.0, 'Teth', 'refused', 'range')] why ['Kedrelba:out_of_reach(50),Gelveinba:out_of_reach(44),Gouglorba:cooldown,Tethouba:tried']
+  310.7 guid 172 gap   3.1 stopped                      ticks 0 gain   0.0 orders [] why ['Kedrelba:out_of_reach(52),Gelveinba:conflict,Gouglorba:cooldown,Tethouba:conflict']
+  320.7 guid 172 gap  10.0 kick Subtlety +0.7           ticks 0 gain   0.0
+  328.8 guid 224 gap  27.9 kick Arms +1.5               ticks 0 gain   0.0
+  347.7 guid 172 gap  27.0 stopped                      ticks 0 gain   0.0 orders [(0.3, 'Gelv', 'cancelled', 'cast_ended')]
+  349.5 guid 172 gap   1.8 kick Arms +1.5               ticks 0 gain   0.0
+ 1433.2 guid 126 gap     - kick Arms +0.3               ticks 0 gain   0.0
+ 1451.1 guid 130 gap     - kick Arms +1.5               ticks 0 gain   0.0
+ 1473.3 guid 126 gap  40.1 kick Subtlety +1.7           ticks 0 gain   0.0
+ 1480.3 guid 130 gap  29.2 kick Elemental +1.5          ticks 0 gain   0.0
+ 1503.7 guid 126 gap  30.4 stopped                      ticks 0 gain   0.0 orders [(0.3, 'Teth', 'cancelled', 'cast_ended')]
+ 1504.1 guid 138 gap     - kick Elemental +1.7          ticks 0 gain   0.0
+ 1505.5 guid 126 gap   1.8 kick Subtlety +0.3           ticks 0 gain   0.0
+ 1532.0 guid 138 gap  27.9 kick Arms +1.5               ticks 0 gain   0.0
+== bb +24: casts begun 9
+   68.8 guid 98 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+   94.3 guid 98 gap  25.5 kick Elemental +1.5          ticks 0 gain   0.0
+   95.2 guid 85 gap     - kick Arms +1.5               ticks 0 gain   0.0
+  121.0 guid 98 gap  26.7 kick Elemental +1.5          ticks 0 gain   0.0
+  129.2 guid 85 gap  34.0 stopped                      ticks 0 gain   0.0 orders [(0.3, 'Kedr', 'cancelled', 'caster_dead')]
+  196.2 guid 224 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  232.6 guid 224 gap  36.5 kick Subtlety +0.3           ticks 0 gain   0.0
+  313.6 guid 172 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  340.3 guid 172 gap  26.7 kick Elemental +1.5          ticks 0 gain   0.0
+== bc +24: casts begun 19
+   67.6 guid 98 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+   84.8 guid 85 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+   96.8 guid 98 gap  29.2 kick Subtlety +0.3           ticks 0 gain   0.0
+  115.2 guid 85 gap  30.4 kick Elemental +1.5          ticks 0 gain   0.0
+  182.3 guid 224 gap     - kick Blood +1.5              ticks 0 gain   0.0
+  211.5 guid 224 gap  29.2 kick Elemental +1.5          ticks 0 gain   0.0
+  230.2 guid 172 gap     - stopped                      ticks 0 gain   0.0 orders [] why ['Kedrelbc:conflict,Gelveinbc:cooldown,Gouglorbc:cooldown,Tethoubc:cooldown']
+  236.2 guid 172 gap   6.0 kick Elemental +1.5          ticks 0 gain   0.0
+  243.1 guid 224 gap  31.6 kick Arms +1.8               ticks 0 gain   0.0
+  266.7 guid 172 gap  30.4 kick Blood +1.5              ticks 0 gain   0.0
+  275.9 guid 224 gap  32.8 stopped                      ticks 0 gain   0.0 orders [(0.2, 'Goug', 'cancelled', 'caster_dead')]
+  294.6 guid 172 gap  27.9 kick Arms +0.5               ticks 0 gain   0.0
+  827.2 guid 130 gap     - kick Subtlety +1.5           ticks 0 gain   0.0
+  833.1 guid 126 gap     - kick Elemental +1.5          ticks 0 gain   0.0
+  856.4 guid 130 gap  29.2 stopped                      ticks 0 gain   0.0 orders [(0.6, 'Gelv', 'cancelled', 'caster_dead')]
+  865.9 guid 126 gap  32.8 kick Blood +1.5              ticks 0 gain   0.0
+  877.9 guid 138 gap     - kick Arms +1.5               ticks 0 gain   0.0
+  891.5 guid 126 gap  25.5 kick Arms +1.5               ticks 0 gain   0.0
+  910.7 guid 138 gap  32.8 kick Arms +1.5               ticks 0 gain   0.0
+== ca +20: casts begun 21
+   49.9 guid 68 gap     - kick Brewmaster +1.5         ticks 0 gain   0.0
+  168.2 guid 172 gap     - healed                       ticks 4 gain   4.3 orders [] why ['Viadokca:out_of_reach(76),Kukokarnca:cooldown,Tuflashorca:cooldown,Tretrarreica:out_of_reach(66),Saedragliaca:out_of_reach(67)']
+           -12.1 Restoration 57994 on 241814:1241214 interrupted
+            -6.1 Feral       93985 on 241814:1241214 interrupted
+            -3.8 loose_stop  99 covers 1 241814
+  198.6 guid 172 gap  30.4 kick ArmsOld +1.5            ticks 0 gain   0.0
+  203.9 guid 224 gap     - kick Brewmaster +0.3         ticks 0 gain   0.0
+  225.3 guid 172 gap  26.7 kick Outlaw +2.2             ticks 0 gain   0.0
+  236.7 guid 224 gap  32.8 healed                       ticks 4 gain  29.0 orders [] why ['Viadokca:cooldown,Kukokarnca:cooldown,Tuflashorca:cooldown,Tretrarreica:cooldown,Saedragliaca:cooldown']
+           -12.7 stop_order Tretrarreica 107570 covers 1 241814:1241214
+           -11.6 stop_order Tuflashorca 99 covers 1 241814:1241214
+            -9.2 Outlaw      1766 on 241814:1297696 interrupted
+            -5.6 Brewmaster  116705 on 241814:1241214 interrupted
+            -3.1 Feral       93985 on 241814:1241214 interrupted
+            -1.6 ArmsOld     6552 on 241814:1241214 interrupted
+            +3.7 stop_order Kukokarnca 192058 covers 2 241814:1241214,241814:1297696
+            +4.2 stop_order Viadokca 119381 covers 1 241814:1241214
+            +4.4 stop_order Saedragliaca 408 covers 1 241814:1297696
+            +4.9 stop_order Tretrarreica 46968 covers 1 241814:1241214
+            +5.8 Outlaw      1766 on 241814:1297696 interrupted
+            +8.8 stop_order Tretrarreica 46968 covers 1 241814:1241214
+  239.7 guid 206 gap     - stopped                      ticks 0 gain   0.0 orders [(0.0, 'Saed', 'issued', ''), (2.1, 'Saed', 'cancelled', 'cast_ended')]
+  240.9 guid 205 gap     - kick Outlaw +1.6             ticks 0 gain   0.0
+  245.8 guid 206 gap   6.1 kick ArmsOld +2.8            ticks 0 gain   0.0
+  259.4 guid 172 gap  34.0 kick Brewmaster +2.0         ticks 0 gain   0.0
+  265.9 guid 224 gap  29.2 kick Feral +1.5              ticks 0 gain   0.0
+  266.4 guid 205 gap  25.5 healed                       ticks 4 gain  25.9 orders [] why ['Viadokca:cooldown,Kukokarnca:cooldown,Tuflashorca:conflict,Tretrarreica:conflict,Saedragliaca:cooldown']
+           -13.8 stop_order Tretrarreica 107570 covers 1 241814:1241214
+           -13.2 stop_order Viadokca 115078 covers 1 241814:1241214
+           -12.1 stop_order Viadokca 115078 covers 1 241814:1241214
+           -10.8 stop_order Tuflashorca 99 covers 2 241814:1241214,241814:1241214
+            -6.6 Outlaw      1766 on 241814:1241214 interrupted
+            -5.1 Brewmaster  116705 on 241814:1297696 interrupted
+            +1.0 Feral       93985 on 241814:1297696 interrupted
+            +4.8 ArmsOld     6552 on 241814:1241214 interrupted
+            +5.4 stop_order Saedragliaca 408 covers 1 241814:1241214
+  273.7 guid 206 gap  27.9 healed                       ticks 4 gain  22.8 orders [(3.2, 'Saed', 'refused', 'deadline')]
+           -13.8 Outlaw      1766 on 241814:1241214 interrupted
+           -12.4 Brewmaster  116705 on 241814:1297696 interrupted
+            -6.3 Feral       93985 on 241814:1297696 interrupted
+            -2.4 ArmsOld     6552 on 241814:1241214 interrupted
+            -1.9 stop_order Saedragliaca 408 covers 1 241814:1241214
+            +4.2 Outlaw      1766 on 241814:1241214 interrupted
+            +4.3 Brewmaster  116705 on 241814:1241214 interrupted
+            +7.6 Restoration 57994 on 241814:1241214 interrupted
+            +8.7 Feral       93985 on 241814:1241214 interrupted
+  363.3 guid 98 gap     - kick ArmsOld +1.5            ticks 0 gain   0.0
+  702.1 guid 85 gap     - stopped                      ticks 0 gain   0.0 orders [(1.0, 'Tret', 'cancelled', 'caster_dead')]
+  760.3 guid 130 gap     - kick Feral +1.1              ticks 0 gain   0.0
+  770.4 guid 126 gap     - kick Brewmaster +1.5         ticks 0 gain   0.0
+  784.3 guid 138 gap     - kick Outlaw +0.3             ticks 0 gain   0.0
+  785.8 guid 130 gap  25.5 healed                       ticks 4 gain  41.0 orders [] why ['Viadokca:out_of_reach(7),Kukokarnca:conflict,Tuflashorca:cooldown,Tretrarreica:cooldown,Saedragliaca:cooldown']
+           -14.9 stop_order Saedragliaca 408 covers 1 241814:1241214
+           -13.9 Brewmaster  116705 on 241814:1297696 interrupted
+           -13.8 stop_order Tretrarreica 46968 covers 1 241814:1241214
+           -11.8 stop_order Kukokarnca 192058 covers 2 241814:1241214,241814:1241214
+           -11.7 stop_order Saedragliaca 408 covers 1 241814:1241214
+           -10.8 stop_order Tuflashorca 99 covers 2 241814:1241214,241814:1241214
+            -7.1 Feral       93985 on 241814:1241214 interrupted
+            -6.7 ArmsOld     6552 on 241814:1241214 interrupted
+            -3.4 stop_order Saedragliaca 408 covers 1 241814:1241214
+            -1.2 Outlaw      1766 on 241814:1297696 interrupted
+            +0.4 Restoration 57994 on 241814:1241214 interrupted
+            +6.2 Brewmaster  116705 on 241814:1241214 interrupted
+            +7.0 stop_order Viadokca 115078 covers 1 241814:1241214
+            +8.5 Feral       93985 on 241814:1241214 interrupted
+            +9.3 stop_order Tretrarreica 107570 covers 1 241814:1241214
+  805.6 guid 126 gap  35.2 kick Brewmaster +1.4         ticks 0 gain   0.0
+  821.1 guid 130 gap  35.2 stopped                      ticks 0 gain   0.0 orders [(0.3, 'Saed', 'cancelled', 'caster_dead')]
+== cb +20: casts begun 30
+   40.6 guid 68 gap     - kick Brewmaster +0.3         ticks 0 gain   0.0
+   67.4 guid 68 gap  26.7 kick ArmsOld +0.5            ticks 0 gain   0.0
+  186.6 guid 172 gap     - kick ArmsOld +1.5            ticks 0 gain   0.0
+  211.1 guid 224 gap     - healed                       ticks 4 gain  28.1 orders [] why ['Viadokcb:out_of_reach(8),Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:cooldown']
+            -8.8 Feral       93985 on 241814:1241214 interrupted
+            -6.8 Restoration 57994 on 241814:1241214 interrupted
+            -5.5 stop_order Saedragliacb 2094 covers 1 241814:1241214
+            -5.3 stop_order Saedragliacb 408 covers 1 241814:1241214
+            -1.5 ArmsOld     6552 on 241814:1241214 interrupted
+            -0.4 Outlaw      1766 on 241814:1241214 interrupted
+            +3.7 stop_order Tuflashorcb 99 covers 1 241814:1241214
+            +3.9 Brewmaster  116705 on 241814:1241214 interrupted
+            +6.9 Feral       93985 on 241814:1297696 interrupted
+            +7.1 stop_order Tretrarreicb 107570 covers 1 241814:1297696
+  215.7 guid 172 gap  29.2 kick Feral +2.3              ticks 0 gain   0.0
+  217.6 guid 206 gap     - healed                       ticks 1 gain  10.6 orders [] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:conflict,Tretrarreicb:cooldown,Saedragliacb:cooldown']
+           -13.3 Restoration 57994 on 241814:1241214 interrupted
+           -12.0 stop_order Saedragliacb 2094 covers 1 241814:1241214
+           -11.8 stop_order Saedragliacb 408 covers 1 241814:1241214
+            -8.0 ArmsOld     6552 on 241814:1241214 interrupted
+            -6.9 Outlaw      1766 on 241814:1241214 interrupted
+            -2.8 stop_order Tuflashorcb 99 covers 1 241814:1241214
+            -2.6 Brewmaster  116705 on 241814:1241214 interrupted
+            +0.4 Feral       93985 on 241814:1297696 interrupted
+            +0.6 stop_order Tretrarreicb 107570 covers 1 241814:1297696
+            +5.5 ArmsOld     6552 on 241814:1297696 interrupted
+            +6.9 stop_order Viadokcb 119381 covers 2 241814:1241214,241814:1241214
+            +7.9 stop_order Viadokcb 115078 covers 1 241814:1297696
+  221.5 guid 205 gap     - kick ArmsOld +1.7            ticks 0 gain   0.0
+  223.6 guid 206 gap   5.9 healed                       ticks 3 gain  31.7 orders [(0.1, 'Saed', 'issued', ''), (0.8, 'Saed', 'refused', 'range')] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:tried']
+           -13.9 ArmsOld     6552 on 241814:1241214 interrupted
+           -12.8 Outlaw      1766 on 241814:1241214 interrupted
+            -8.7 stop_order Tuflashorcb 99 covers 1 241814:1241214
+            -8.5 Brewmaster  116705 on 241814:1241214 interrupted
+            -5.5 Feral       93985 on 241814:1297696 interrupted
+            -5.3 stop_order Tretrarreicb 107570 covers 1 241814:1297696
+            -0.4 ArmsOld     6552 on 241814:1297696 interrupted
+            +1.0 stop_order Viadokcb 119381 covers 2 241814:1241214,241814:1241214
+            +2.0 stop_order Viadokcb 115078 covers 1 241814:1297696
+            +4.5 stop_order Tretrarreicb 46968 covers 1 241814:1297696
+            +7.5 Outlaw      1766 on 241814:1241214 interrupted
+            +7.7 Brewmaster  116705 on 241814:1241214 interrupted
+            +9.5 Feral       93985 on 241814:1241214 interrupted
+  226.6 guid 206 gap   3.0 healed                       ticks 4 gain  40.7 orders [] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:out_of_reach(29)']
+           -11.7 stop_order Tuflashorcb 99 covers 1 241814:1241214
+           -11.5 Brewmaster  116705 on 241814:1241214 interrupted
+            -8.5 Feral       93985 on 241814:1297696 interrupted
+            -8.3 stop_order Tretrarreicb 107570 covers 1 241814:1297696
+            -3.4 ArmsOld     6552 on 241814:1297696 interrupted
+            -2.0 stop_order Viadokcb 119381 covers 2 241814:1241214,241814:1241214
+            -1.0 stop_order Viadokcb 115078 covers 1 241814:1297696
+            +1.5 stop_order Tretrarreicb 46968 covers 1 241814:1297696
+            +4.5 Outlaw      1766 on 241814:1241214 interrupted
+            +4.7 Brewmaster  116705 on 241814:1241214 interrupted
+            +6.5 Feral       93985 on 241814:1241214 interrupted
+            +8.6 Restoration 57994 on 241814:1241214 interrupted
+  239.1 guid 224 gap  27.9 healed                       ticks 4 gain  37.7 orders [] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:cooldown']
+           -14.5 stop_order Viadokcb 119381 covers 2 241814:1241214,241814:1241214
+           -13.5 stop_order Viadokcb 115078 covers 1 241814:1297696
+           -11.0 stop_order Tretrarreicb 46968 covers 1 241814:1297696
+            -8.0 Outlaw      1766 on 241814:1241214 interrupted
+            -7.8 Brewmaster  116705 on 241814:1241214 interrupted
+            -6.0 Feral       93985 on 241814:1241214 interrupted
+            -3.9 Restoration 57994 on 241814:1241214 interrupted
+            -1.0 stop_order Saedragliacb 408 covers 1 241814:1241214
+            -0.8 ArmsOld     6552 on 241814:1241214 interrupted
+            +0.9 stop_order Saedragliacb 408 covers 1 241814:1297696
+            +1.9 stop_order Saedragliacb 408 covers 1 241814:1241214
+            +2.9 stop_order Saedragliacb 408 covers 1 241814:1241214
+            +7.0 Outlaw      1766 on 241814:1297696 interrupted
+            +7.2 Brewmaster  116705 on 241814:1241214 interrupted
+            +7.7 stop_order Tretrarreicb 107570 covers 1 241814:1241214
+  243.7 guid 172 gap  27.9 kick Outlaw +2.4             ticks 0 gain   0.0
+  251.7 guid 206 gap  25.1 kick ArmsOld +1.0            ticks 0 gain   0.0
+  251.9 guid 205 gap  30.4 healed                       ticks 1 gain   9.2 orders [] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:conflict,Tretrarreicb:conflict,Saedragliacb:cooldown']
+           -13.8 stop_order Saedragliacb 408 covers 1 241814:1241214
+           -13.6 ArmsOld     6552 on 241814:1241214 interrupted
+           -11.9 stop_order Saedragliacb 408 covers 1 241814:1297696
+           -10.9 stop_order Saedragliacb 408 covers 1 241814:1241214
+            -9.9 stop_order Saedragliacb 408 covers 1 241814:1241214
+            -5.8 Outlaw      1766 on 241814:1297696 interrupted
+            -5.6 Brewmaster  116705 on 241814:1241214 interrupted
+            -5.1 stop_order Tretrarreicb 107570 covers 1 241814:1241214
+            +0.8 ArmsOld     6552 on 241814:1297696 interrupted
+            +1.0 stop_order Tuflashorcb 99 covers 3 241814:1241214,241814:1241214,241814:1297696
+            +1.3 Feral       93985 on 241814:1241214 interrupted
+            +6.1 stop_order Viadokcb 115078 covers 1 241814:1297696
+  256.8 guid 205 gap   4.9 healed                       ticks 4 gain  37.4 orders [] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:cooldown']
+           -14.9 stop_order Saedragliacb 408 covers 1 241814:1241214
+           -10.7 Outlaw      1766 on 241814:1297696 interrupted
+           -10.5 Brewmaster  116705 on 241814:1241214 interrupted
+           -10.1 stop_order Tretrarreicb 107570 covers 1 241814:1241214
+            -4.1 ArmsOld     6552 on 241814:1297696 interrupted
+            -4.0 stop_order Tuflashorcb 99 covers 3 241814:1241214,241814:1241214,241814:1297696
+            -3.6 Feral       93985 on 241814:1241214 interrupted
+            +1.2 stop_order Viadokcb 115078 covers 1 241814:1297696
+            +4.8 Brewmaster  116705 on 241814:1241214 interrupted
+            +5.6 Outlaw      1766 on 241814:1241214 interrupted
+  258.9 guid 205 gap   2.1 healed                       ticks 4 gain  37.4 orders [(0.0, 'Saed', 'issued', ''), (3.2, 'Saed', 'refused', 'deadline')]
+           -12.9 Outlaw      1766 on 241814:1297696 interrupted
+           -12.7 Brewmaster  116705 on 241814:1241214 interrupted
+           -12.2 stop_order Tretrarreicb 107570 covers 1 241814:1241214
+            -6.3 ArmsOld     6552 on 241814:1297696 interrupted
+            -6.1 stop_order Tuflashorcb 99 covers 3 241814:1241214,241814:1241214,241814:1297696
+            -5.7 Feral       93985 on 241814:1241214 interrupted
+            -1.0 stop_order Viadokcb 115078 covers 1 241814:1297696
+            +2.7 Brewmaster  116705 on 241814:1241214 interrupted
+            +3.5 Outlaw      1766 on 241814:1241214 interrupted
+            +9.0 ArmsOld     6552 on 241814:1241214 interrupted
+  269.5 guid 224 gap  30.4 kick Feral +0.4              ticks 0 gain   0.0
+  288.3 guid 205 gap  29.4 stopped                      ticks 0 gain   0.0 orders [] why ['Viadokcb:cooldown,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:cooldown']
+  289.3 guid 206 gap  37.7 stopped                      ticks 0 gain   0.0 orders [] why ['Viadokcb:conflict,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:cooldown']
+  293.9 guid 206 gap   4.5 stopped                      ticks 0 gain   0.0 orders [(0.2, 'Saed', 'issued', ''), (2.1, 'Saed', 'cancelled', 'cast_ended')] why ['Viadokcb:conflict,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:cooldown,Saedragliacb:conflict']
+  293.9 guid 205 gap   5.5 kick Brewmaster +1.0         ticks 0 gain   0.0
+  295.8 guid 206 gap   2.0 kick Outlaw +0.9             ticks 0 gain   0.0
+  363.3 guid 98 gap     - kick Outlaw +1.5             ticks 0 gain   0.0
+  691.4 guid 85 gap     - kick Outlaw +1.5             ticks 0 gain   0.0
+  769.8 guid 130 gap     - kick Restoration +0.3        ticks 0 gain   0.0
+  773.8 guid 126 gap     - stopped                      ticks 0 gain   0.0 orders [] why ['Viadokcb:conflict,Kukokarncb:cooldown,Tuflashorcb:cooldown,Tretrarreicb:conflict,Saedragliacb:cooldown']
+  778.7 guid 126 gap   4.8 kick Brewmaster +0.5         ticks 0 gain   0.0
+  780.4 guid 138 gap     - stopped                      ticks 0 gain   0.0 orders [(2.2, 'Tufl', 'cancelled', 'cast_ended')]
+  782.6 guid 138 gap   2.1 kick Feral +1.5              ticks 0 gain   0.0
+  800.2 guid 130 gap  30.4 kick Restoration +1.5        ticks 0 gain   0.0
+  810.3 guid 126 gap  31.6 kick Brewmaster +1.5         ticks 0 gain   0.0
+total {'kick': 105, 'stopped': 22, 'healed': 21} gap between two casts of one caster: median 27.9 p10 3.0 p90 34.0 n 89 | first cast after its first hit: median 0.0 n 0

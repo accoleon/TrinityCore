@@ -72,6 +72,8 @@ namespace
     /// walks it.
     constexpr float BOT_DUNGEON_REGROUP_GAIN_YD = 5.0f;
     constexpr uint32 BOT_DUNGEON_REGROUP_STUCK_MS = 15000;
+    /// One tick of a hold counts at most this against the bound of a member far behind.
+    constexpr uint32 BOT_DUNGEON_FAR_TICK_MS = 1000;
     constexpr uint32 BOT_DUNGEON_REGROUP_PROBE_MS = 1000;   // a walk hold's stranded member is probed this often
     /// What counts as a *move* between the give-up's announcement and the end of
     /// its grace, in yards. The player's position is sampled against where she
@@ -477,6 +479,67 @@ BotPrepOrders::Decision BotPrepOrders::PartyHolds(BotInstanceController& control
     return GatherHolds(controller, bot, run, beforeWalk ? Gather::Walk : Gather::Pull, now, movementOverridden);
 }
 
+bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* anchor, Run const& run, uint32 now, char const* hold)
+{
+    using BotDungeonPrepRules::FarStep;
+    GatherState& gather = PartyOf(controller, run).Gather;
+    uint32 const boundMs = uint32(std::max(0, sBotConfig->Dungeon.GatherTimeoutSeconds)) * 1000u;
+    Group* const group = anchor->GetGroup();
+    if (!group || !boundMs)
+        return false;
+    bool spent = false;
+    float const radius = GatherRadiusFor(anchor);
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member == anchor)
+            continue;
+        float const yd = member->IsInWorld() && member->GetMap() == anchor->GetMap() ? anchor->GetExactDist(member) : 0.0f;
+        auto const known = gather.Far.find(member->GetGUID());
+        if (!member->IsAlive() || IsRealPlayer(member) || yd <= radius || run.Gates.Away.count(member->GetGUID()))
+        {
+            if (known != gather.Far.end())
+                gather.Far.erase(known);
+            continue;
+        }
+        if (known == gather.Far.end() && yd <= BotDungeonPrepRules::FAR_BEHIND_YD)
+            continue;
+        FarWait& far = gather.Far[member->GetGUID()];
+        // Only the time the party waits counts: a gap between two holds is the party's own walk.
+        if (far.AskedMs)
+            far.HeldMs += std::min(getMSTimeDiff(far.AskedMs, now), BOT_DUNGEON_FAR_TICK_MS);
+        far.AskedMs = now ? now : 1;
+        if (member->IsInCombat() || member->IsBeingTeleported() || BotCrossOrders::IsCrossing(member))
+            continue;
+        if (!far.JudgedMs || getMSTimeDiff(far.JudgedMs, now) >= BOT_DUNGEON_REGROUP_PROBE_MS)
+        {
+            far.JudgedMs = now ? now : 1;
+            float const overYd = BotCrossOrders::YardsOverLink(member, anchor);
+            far.NeedsLink = overYd >= 0.0f || BotCrossOrders::NeedsLink(member, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ());
+            far.ComesMs = uint32((overYd >= 0.0f ? overYd : yd) / std::max(1.0f, member->GetSpeed(MOVE_RUN)) * 1000.0f);
+        }
+        FarStep const step = BotDungeonPrepRules::FarStepOf(far.HeldMs, boundMs, far.NeedsLink, far.ComesMs);
+        if (step == FarStep::Wait)
+            continue;
+        if (step == FarStep::BringOn && !anchor->IsInCombat())
+            if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()); ai && ai->RegroupUnstick(anchor, far.HeldMs, hold))
+            {
+                gather.Far.erase(member->GetGUID());
+                continue;
+            }
+        if (far.HeldMs < boundMs)
+            continue;
+        spent = true;
+        if (!far.Told)
+        {
+            far.Told = true;
+            RunRow("lead", "regroup", anchor, run.Group, run.InstanceId).Str("result", "far_behind").Str("hold", hold).Str("straggler", member->GetName())
+                .Real("straggler_yd", yd).Bool("needs_link", far.NeedsLink).Real("comes_s", far.ComesMs / 1000.0).Real("held_s", far.HeldMs / 1000.0).Emit();
+        }
+    }
+    return spent;
+}
+
 BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& controller, Player* bot, Run& run, Gather question, uint32 now,
     bool movementOverridden)
 {
@@ -567,6 +630,8 @@ BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& contro
         clock.SinceMs = 0;
         clock.TimedOut = false;
         gather.RegroupGain.clear();
+        if (!beforeWalk)
+            gather.Far.clear();
         return Decision::Advance;
     }
 
@@ -648,6 +713,9 @@ BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& contro
     }
 
     bool expired = gatherTimeoutMs && getMSTimeDiff(clock.SinceMs, now) >= gatherTimeoutMs;
+    // One member far behind is waited for within one bound, whichever hold asks: the next hold does not begin it again.
+    if (!linkHold && !waitCrossing && FarBehindSpent(controller, bot, run, now, holdName))
+        expired = expired || !worst || gather.Far.count(worst->GetGUID());
 
     // The `use` link hold waits past its bound for a member still walking to the anchor (a nav-link approach
     // to the mouth the anchor stands in, or ground gained recently), up to BOT_DUNGEON_USE_LINK_HOLD_MAX_MS.
