@@ -1,0 +1,23 @@
+largest creature | load | seconds | lost over projected
+241813 | 0-2 %        |  1716 | 1.17
+241813 | 2-4 %        |   580 | 0.95
+241816 | 0-2 %        |   620 | 1.30
+241816 | 2-4 %        |  1533 | 0.95
+241816 | 4 % and more |   350 | 1.04
+241869 | 0-2 %        |   334 | 1.03
+241874 | 0-2 %        |  2041 | 0.61
+241876 | 0-2 %        |   380 | 0.99
+241876 | 2-4 %        |   206 | 0.73
+241876 | 4 % and more |   121 | 0.85
+241911 | 0-2 %        |   104 | 0.77
+241911 | 2-4 %        |  2052 | 0.92
+241911 | 4 % and more |   469 | 0.87
+245146 | 2-4 %        |   253 | 1.18
+245146 | 4 % and more |   550 | 0.75
+245855 | 0-2 %        |   797 | 1.13
+245855 | 2-4 %        |  1656 | 1.07
+245855 | 4 % and more |    63 | 1.14
+250478 | 4 % and more |    75 | 0.42
+fit on nb+mj, error on no (0.01 % of health a second): rows as they stand 281.4 | one factor 0.92 279.1 | the code's load factor 275.9 | load factor 1.20 - 7.5 x 275.9 | a factor per creature 274.9 | both 1.20 - 6.5 x 274.7
+fit on no, error on nb+mj (0.01 % of health a second): rows as they stand 262.3 | one factor 0.88 261.7 | the code's load factor 259.5 | load factor 1.15 - 5.5 x 259.8 | a factor per creature 260.4 | both 1.10 - 2.5 x 260.1
+factor per creature, all sets: 241911 0.90, 245855 1.10, 241813 0.91, 241816 1.04, 245146 0.81, 241876 0.77, 241869 1.06, 250478 0.39, 241874 0.96, 245752 0.83, 241808 1.00, 241809 1.00, 241814 1.00, 241872 1.00, 245139 1.00, 245145 1.00

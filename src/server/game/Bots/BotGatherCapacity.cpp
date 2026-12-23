@@ -669,10 +669,11 @@ namespace
         return difficulty && own > 0.0 ? double(like->GetMaxHealth()) * base(info, difficulty) / own : 0.0;
     }
 
-    /// What of the living members' major cooldowns is ready at a stand \a drawSec from now.
+    /// What of the living members' major cooldowns is ready at a stand \a drawSec from now, and what runs already.
     BurstPlan PlanBurst(std::vector<Player*> const& members, Player const* tank, double drawSec)
     {
         uint32 known = 0, ready = 0;
+        std::vector<double> runs;
         for (Player* const member : members)
         {
             if (!member->IsAlive() || member == tank || sBotRotationMgr->IsPartyHealer(member))
@@ -685,6 +686,8 @@ namespace
                 ++known;
                 if (std::chrono::duration<double>(member->GetSpellHistory()->GetRemainingCooldown(info)).count() <= drawSec)
                     ++ready;
+                if (Aura const* const running = member->GetAura(spell); running && running->GetDuration() > 0)
+                    runs.push_back(running->GetDuration() / 1000.0);
                 break;
             }
         }
@@ -693,8 +696,22 @@ namespace
         {
             plan.Gain = BURST_GAIN * double(known) / 3.0;
             plan.Ready = double(ready) / double(known);
+            plan.Known = known;
+            plan.RunsSec = std::move(runs);
         }
         return plan;
+    }
+
+    /// The seconds a raid haste on the living \a members still runs.
+    double LustLeftSec(std::vector<Player*> const& members)
+    {
+        double left = 0.0;
+        for (Player const* const member : members)
+            if (member->IsAlive())
+                for (uint32 const spell : LUST_SPELLS)
+                    if (Aura const* const haste = member->GetAura(spell))
+                        left = std::max(left, haste->GetDuration() / 1000.0);
+        return left;
     }
 
     /// Of the group cooldowns the living \a members know, the share ready at a stand \a drawSec from now (none known: 0).
@@ -733,6 +750,24 @@ namespace
         return OverCurve(plan, living ? double(hasted) / living : 0.0, known ? double(running) / known : 0.0);
     }
 
+    /// How many packs \a creatures make: those of one stand within LINK_MIN_YD of each other or share a formation.
+    std::size_t PacksOf(std::vector<Creature*> const& creatures)
+    {
+        std::vector<BotDungeonPrepRules::Waiting> spots;
+        for (Creature* const creature : creatures)
+            spots.push_back({ creature->GetPositionX(), creature->GetPositionY(), reinterpret_cast<std::uintptr_t>(creature->GetFormation()) });
+        std::vector<bool> in(spots.size());
+        std::size_t packs = 0;
+        for (std::size_t i = 0; i < spots.size(); ++i)
+            if (!in[i])
+            {
+                ++packs;
+                for (std::size_t const k : BotDungeonPrepRules::ComesWith(spots, i, LINK_MIN_YD))
+                    in[k] = true;
+            }
+        return packs;
+    }
+
     /// The projected fight against a set of creatures.
     struct FightProj
     {
@@ -756,7 +791,8 @@ namespace
     };
 
     /// The projected fight of the living \a members against \a targets with the party's model: `BotGatherProjection::Step`.
-    /// \a poolsNow: the members start at the health they have, not at their maximum. \a untilSec: `Fight::UntilSec`.
+    /// \a poolsNow: the fight runs already or begins now: the members start at the health they have, not at their maximum, and the haste and the major
+    /// cooldowns that run count until they end. \a untilSec: `Fight::UntilSec`.
     FightProj ProjectFight(Model const& fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust,
         bool poolsNow = false, double untilSec = 0.0)
     {
@@ -768,6 +804,10 @@ namespace
         fight.AoeExp = fit.AoeExp;
         fight.Lust = lust;
         fight.Burst = PlanBurst(members, tank, fit.DrawSec);
+        if (poolsNow)
+            fight.LustLeftSec = LustLeftSec(members);
+        else
+            fight.Burst.RunsSec.clear();
         if (std::any_of(targets.begin(), targets.end(), [](Target const& target) { return !target.Casts.empty(); }))
             fight.Answer = sBotRotationMgr->PartyCastAnswer(members, tank);
         if (std::any_of(targets.begin(), targets.end(), [](Target const& target) { return !target.Enrages.empty(); }))
@@ -1064,10 +1104,10 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
     // A pack brought to a fight is reached after the tank's walk and stands at the fight once it is drawn there.
     Model drawn = party.Fit;
-    double const walkSec = fighting.empty() ? 0.0 : tank->GetExactDist2d(next.front()) / GATHER_YD_PER_SEC;
+    double const walkSec = fighting.empty() ? 0.0 : WalkSec(tank->GetExactDist2d(next.front()), BotTankTools::GatherTag(tank).RangeYd, GATHER_YD_PER_SEC);
     if (!fighting.empty())
     {
-        drawn.DrawSec = std::max(drawn.DrawSec, walkSec + STACK_SEC);
+        drawn.DrawSec = DrawSecOf(PacksOf(next), walkSec, STACK_SEC, drawn.DrawSec);
         drawn.MaxChance = OVERLAP_MAX_DEATH_CHANCE;
     }
     std::vector<Target> targets;
@@ -1538,7 +1578,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             for (std::size_t i = 0; i < pack.size(); ++i)
                 targets[index++].ArriveSec = walked;
         }
-        drawn.DrawSec = std::max(fit.DrawSec, walked + STACK_SEC);
+        drawn.DrawSec = DrawSecOf(taken.size(), walked, STACK_SEC, fit.DrawSec);
         // The place of the fight is the one the plan of this gather takes.
         Position place = stand.Pos;
         if (standPos && taken.size() < order.size())
@@ -1710,6 +1750,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     d.MadeMs = now ? now : 1;
     d.Chosen = creaturesAt;
     d.Ceiling = ceiling;
+    d.Packs = uint32(chosenSet.size());
     d.ProjKillSec = chosenProj.KillSec;
     d.ProjDrawSec = chosenDraw;
     d.ProjSurvSec = chosenProj.Min;
@@ -1753,6 +1794,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     else
         plan << "none";
 
+    BurstPlan const burst = PlanBurst(members, tank, chosenDraw);
     RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "decide").UInt("chain", chain).UInt("seq", d.Seq)
         .UInt("key_level", run.PullRoute.KeyLevel).Str("candidates", candidates.str()).UInt("chosen", creaturesAt)
         .UInt("beside", beside.size()).UInt("ceiling", ceiling).UInt("gather_max", gatherMax)
@@ -1766,7 +1808,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .Real("tank_self", fit.TankSelf).Real("other_self", fit.OtherSelf).Real("tank_heal_taken", fit.Tank.HealTaken).Real("tank_heal_dealt", fit.Tank.HealDealt).Real("tank_heal_health", fit.Tank.HealHealth).Real("tank_raw", fit.Tank.Raw).Real("tank_spread", fit.Tank.Spread).Real("tank_reach_slope", fit.Tank.ReachSlope)
         .Real("other_spread", fit.OtherSpread).UInt("tank_spec", fit.TankSpec).UInt("healer_spec", fit.HealerSpec).Str("refused", refused.str()).Real("other_own", fit.OtherOwn).Real("oom_s", chosenProj.OomSec).Real("scale", fit.Scale).UInt("rows_known", known)
         .UInt("rows_unknown", unknown).Bool("lust", lust)
-        .Real("burst_ready", PlanBurst(members, tank, chosenDraw).Ready).Real("group_ready", GroupCooldownsReady(members, chosenDraw)).Str("seed_damage", perMember)
+        .Real("burst_ready", burst.Ready).Real("burst_runs", beside.empty() ? 0.0 : burst.Runs(0.0)).Real("lust_left_s", beside.empty() ? 0.0 : LustLeftSec(members)).Real("group_ready", GroupCooldownsReady(members, chosenDraw)).Str("seed_damage", perMember)
         .Str("plan", plan.str()).Str("patrols", chosenJoined).Real("casts_begun", chosenProj.Casts.Begun)
         .Real("casts_finished", chosenProj.Casts.Finished).Real("casts_healed", chosenProj.Casts.Healed).Emit();
     return trimmed;
@@ -2231,7 +2273,8 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
                 && double(near) >= STACK_SHARE * double(fighting.size()))
             {
                 d.StackedMs = now ? now : 1;
-                party.Fit.DrawSec = Blend(party.Fit.DrawSec, party.Fit.DrawWeight, getMSTimeDiff(d.FirstFightMs, now) / 1000.0, 1.0 * SEED_WEIGHT_SEC / 2.0);
+                if (d.Packs > 1)
+                    party.Fit.DrawSec = Blend(party.Fit.DrawSec, party.Fit.DrawWeight, getMSTimeDiff(d.FirstFightMs, now) / 1000.0, 1.0 * SEED_WEIGHT_SEC / 2.0);
             }
             if (!alive)
             {
@@ -2364,6 +2407,8 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
     std::vector<Player*> const members = Members(tank);
     uint32 const keyLevel = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
     Model const& fit = party.Fit;
+    Model single = fit;
+    single.DrawSec = DrawSecOf(1, 0.0, STACK_SEC, fit.DrawSec);
     double const d1 = SeedDamage(members, nullptr) * fit.DamageMult;
     if (d1 <= 0.0)
         return;
@@ -2423,7 +2468,7 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
                 y += creature->GetPositionY() / float(pack.size());
             }
             std::vector<PatrolJoin> joined;
-            FightProj const proj = ProjectWithPatrols(fit, tank, run, members, targets, pack, nullptr, keyLevel, SEED_OTHER_PER_TANK, 0.0, d1, false, joined, false, false);
+            FightProj const proj = ProjectWithPatrols(single, tank, run, members, targets, pack, nullptr, keyLevel, SEED_OTHER_PER_TANK, 0.0, d1, false, joined, false, false);
             bool const pass = proj.Killed && proj.Min < 0.0;
             if (pass)
                 continue;

@@ -75,6 +75,9 @@ namespace BotGatherProjection
     constexpr double OWN_OTHER = 0.135;
     constexpr double OWN_OTHER_EXP = 0.75;
     constexpr double DRAW_OWN_SHARE = 0.35;
+    // The party strikes the creatures the tank draws before they stand: this share of what the curve gives on all that fight, beyond what it
+    // deals to those in its reach. Measured over the draws of recorded gathers.
+    constexpr double DRAW_DAMAGE_SHARE = 0.4;
 
     constexpr uint32 SPIKE_SEC = 5;
     // A fight is one observation of an entry's rates: it moves them by at most this share of the difference, however many
@@ -102,6 +105,13 @@ namespace BotGatherProjection
     /// The seconds the tank needs from one pack to the next, \a yd apart: it draws the next one from \a tagYd, and its creatures run to it.
     inline double WalkSec(double yd, double tagYd, double ydPerSec) { return std::max(0.0, yd - tagYd) / ydPerSec; }
 
+    /// The seconds from the first creature fighting to the gather on the tank: its way of \a walkedSec between the packs and \a stackSec for the last one.
+    /// One pack stands then; with several the tank turns, waits and takes creatures back on the way, which \a learnedSec holds (the party's draws of several).
+    inline double DrawSecOf(std::size_t packs, double walkedSec, double stackSec, double learnedSec)
+    {
+        return packs > 1 ? std::max(learnedSec, walkedSec + stackSec) : walkedSec + stackSec;
+    }
+
     /// How many of creatures with \a health are alive in \a sec, struck evenly by a party of \a d1 damage a second on one and \a exp over their count.
     inline std::size_t LivingAt(std::vector<double> health, double d1, double exp, double sec)
     {
@@ -126,8 +136,8 @@ namespace BotGatherProjection
     struct Shield { double FirstSec = 0.0; double RepeatSec = 0.0; double HoldSec = 0.0; double Amount = 0.0; };
 
     /// One creature of a projected fight: its health, its raw damage a second on the tank and on the other members, the
-    /// spike it takes from one member alone (unhealed: what decides whom the party strikes first), the second after the first creature fights at which it is in the fight (0 = drawn first), and whether the tank draws it. A drawn creature hits the tank at DRAW_TANK_SHARE and is
-    /// out of the party's reach until the stand; one the party already fights is in reach from its arrival at its full rates. Its rates hold no
+    /// spike it takes from one member alone (unhealed: what decides whom the party strikes first), the second after the first creature fights at which it is in the fight (0 = drawn first), and whether the tank draws it. A drawn creature hits the tank at DRAW_TANK_SHARE and the
+    /// party strikes it at DRAW_DAMAGE_SHARE until the stand; one the party already fights is in reach from its arrival at its full rates. Its rates hold no
     /// damage of its interruptible casts: \a Casts are walked one by one (`CastClock`). \a MaxHealth bounds what a heal gives back. \a Summons: the health the party has to
     /// deal with besides its own (what a summoned creature hits for is in its summoner's rates). \a PartySpike: its spike when one of its casts
     /// takes it from every member at once, else 0.
@@ -172,19 +182,28 @@ namespace BotGatherProjection
 
     /// The party's major cooldowns in a projected fight: the ready ones run through the first BURST_SEC of the stand, the others
     /// count nothing there; after it all of them count at their mean share, since they return at different times. Before the
-    /// stand the fitted curve holds.
+    /// stand the fitted curve holds. Those that run already as a pull is brought to a fight count until they end.
     struct BurstPlan
     {
         double Gain = 0.0;      // BURST_GAIN times the share of three damage dealers that know one
         double Ready = 0.0;     // of those, the share ready at the stand
+        std::vector<double> RunsSec = {};   // of those that run already at second 0, the seconds each has left
+        std::size_t Known = 0;              // the dealers that know one (read with RunsSec only)
+
+        /// The share that has run since before second 0 and still does at \a t.
+        double Runs(double t) const
+        {
+            return Known ? double(std::count_if(RunsSec.begin(), RunsSec.end(), [t](double left) { return left > t; })) / double(Known) : 0.0;
+        }
 
         /// The damage while the share \a running of them runs over the fitted curve's.
         double Over(double running) const { return (1.0 + Gain * running) / (1.0 + Gain * BURST_MEAN); }
 
-        /// The damage \a sec after the stand (negative: before it) over the fitted curve's.
-        double At(double sec) const
+        /// The damage \a sec after the stand (negative: before it), at second \a t of the fight, over the fitted curve's.
+        double At(double sec, double t = std::numeric_limits<double>::max()) const
         {
-            return sec < 0.0 ? 1.0 : Over(sec < BURST_SEC ? Ready : BURST_MEAN);
+            double const runs = Runs(t);
+            return Over(sec >= 0.0 && sec < BURST_SEC ? std::min(1.0, Ready + runs) : std::max(BURST_MEAN, runs));
         }
     };
 
@@ -211,7 +230,8 @@ namespace BotGatherProjection
         double DrawSec = 0.0;       // from the first creature fighting to the gathered pack's stand
         double D1 = 0.0;            // the party's damage a second on one creature
         double AoeExp = 0.0;        // on n of them it is n^AoeExp times that
-        bool Lust = false;
+        bool Lust = false;          // the haste comes at the stand
+        double LustLeftSec = 0.0;   // it runs already at second 0 for this long
         BurstPlan Burst;
         double Heal = 0.0;          // what the members can give one another a second, until OomSec (-1: it holds), then AfterOom
         double OomSec = -1.0;
@@ -234,11 +254,18 @@ namespace BotGatherProjection
     };
 
     /// The party's damage on \a n creatures in reach over its damage on one, \a sinceStand seconds of the party's own pace after
-    /// the stand (negative: before it, without the haste and the major cooldowns).
+    /// the stand (negative: before it, with only the haste and the major cooldowns that run since before second 0).
     inline double Pace(Fight const& fight, std::size_t n, double sinceStand)
     {
-        return AoeFactor(double(n), fight.AoeExp) * (fight.Lust && sinceStand >= 0.0 && sinceStand < LUST_SEC ? 1.0 + LUST_BONUS : 1.0)
-            * fight.Burst.At(sinceStand);
+        double const t = sinceStand + fight.DrawSec;
+        bool const hasted = (fight.Lust && sinceStand >= 0.0 && sinceStand < LUST_SEC) || t < fight.LustLeftSec;
+        return AoeFactor(double(n), fight.AoeExp) * (hasted ? 1.0 + LUST_BONUS : 1.0) * fight.Burst.At(sinceStand, t);
+    }
+
+    /// The party's damage on the creatures the tank draws before they stand, over its damage on one: \a alive fight, \a reach of them in its reach.
+    inline double DrawPace(Fight const& fight, std::size_t alive, std::size_t reach)
+    {
+        return DRAW_DAMAGE_SHARE * (AoeFactor(double(alive), fight.AoeExp) - AoeFactor(double(reach), fight.AoeExp));
     }
 
     /// What the death of \a targets [\a dead] gives the others in the fight at \a t; it gives it once. Returns the most stacks one of them carries.
@@ -303,7 +330,7 @@ namespace BotGatherProjection
 
     /// Walks \a fight. Each step \a members(second, creatures,
     /// how many are in the fight, how many of them in the party's reach, the damage over the one creature's, the casts) is asked while a
-    /// creature is in the fight, then the party's damage falls on those in reach: FOCUS_SHARE on the one `StruckBefore` names
+    /// creature is in the fight, then `DrawPace` falls evenly on the drawn ones and the party's damage on those in reach: FOCUS_SHARE on the one `StruckBefore` names
     /// (one whose spike takes \a lethal health is held until it is dead, as the damage dealers do),
     /// the rest spread evenly, each creature's `Shield` first. The fight is not killed while a creature has yet to arrive, and it is once only a `Target::Stays` is left.
     /// A living creature's `Summon`s join \a targets as they come. One that dies gives its `Target::Enrages` to the others in the fight, and the
@@ -318,6 +345,12 @@ namespace BotGatherProjection
         std::vector<double> removerReady;
         for (BotEnrageRules::Remover const& remover : removers)
             removerReady.push_back(remover.ReadySec);
+        auto const giveEnrages = [&](double t)
+        {
+            for (std::size_t i = 0; i < targets.size(); ++i)
+                if (targets[i].Health <= 0.0 && !targets[i].Enrages.empty())
+                    r.Stacks = std::max(r.Stacks, GiveEnrages(targets, i, t));
+        };
         double perCreature = 0.0;   // the damage a second each creature in reach took last
         std::size_t held = std::numeric_limits<std::size_t>::max();     // the target whose spike takes a whole pool that is struck until it is dead
         for (double t = 0.0; t < fight.DrawSec + SIM_HORIZON_SEC; t += SIM_STEP_SEC)
@@ -379,8 +412,18 @@ namespace BotGatherProjection
                 continue;
             double const pace = Pace(fight, reach, t - fight.DrawSec) * (1.0 - casts.Controlled());
             members(t, targets, alive, reach, pace, casts);
+            if (alive > reach)
+            {
+                double const each = fight.D1 * DrawPace(fight, alive, reach) * (1.0 - casts.Controlled()) / double(alive - reach) * SIM_STEP_SEC;
+                for (Target& target : targets)
+                    if (target.Health > 0.0 && target.ArriveSec <= t && !inReach(target))
+                        r.Absorbed += target.Strike(each);
+            }
             if (!reach)
+            {
+                giveEnrages(t);
                 continue;
+            }
             if (reach > most)
             {
                 most = reach;
@@ -394,9 +437,7 @@ namespace BotGatherProjection
                     r.Absorbed += target.Strike(spread);
             if (targets[struck].Health > 0.0)
                 r.Absorbed += targets[struck].Strike(damage * FOCUS_SHARE * SIM_STEP_SEC);
-            for (std::size_t i = 0; i < targets.size(); ++i)
-                if (targets[i].Health <= 0.0 && !targets[i].Enrages.empty())
-                    r.Stacks = std::max(r.Stacks, GiveEnrages(targets, i, t));
+            giveEnrages(t);
         }
         return r;
     }

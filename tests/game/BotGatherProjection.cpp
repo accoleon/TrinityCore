@@ -536,10 +536,10 @@ TEST_CASE("BotGatherProjection: a creature counts in the kill time only from its
 {
     REQUIRE(Run({ Fighter(1000.0) }).KillSec == Catch::Approx(10.0));
 
-    // Nothing in reach until the pack stands: the draw is part of the time.
+    // Nothing in reach until the pack stands: the draw is part of the time, and only the draw's share of the damage falls in it.
     SimResult const drawn = Run({ Fighter(1000.0) }, 13.0);
     REQUIRE(drawn.Killed);
-    REQUIRE(drawn.KillSec == Catch::Approx(23.0));
+    REQUIRE(drawn.KillSec == Catch::Approx(23.0 - 13.0 * DRAW_DAMAGE_SHARE).margin(SIM_STEP_SEC));
     REQUIRE(drawn.DamageStart == Catch::Approx(100.0));
 
     // The running fight is killed before the pack arrives, and the fight is not over until it came.
@@ -548,8 +548,10 @@ TEST_CASE("BotGatherProjection: a creature counts in the kill time only from its
 
 TEST_CASE("BotGatherProjection: a patrol's arrival is measured from the first creature fighting", "[bots][gather]")
 {
-    // The stand is at 10 s: a patrol arriving at 8 s stands with the pack.
-    REQUIRE(Run({ Fighter(500.0), Fighter(500.0, 8.0) }, 10.0).KillSec == Catch::Approx(Run({ Fighter(500.0), Fighter(500.0) }, 10.0).KillSec));
+    // The stand is at 10 s: a patrol arriving at 8 s stands with the pack, struck on the way for 2 s and not for 10.
+    double const early = Run({ Fighter(500.0), Fighter(500.0) }, 10.0).KillSec, late = Run({ Fighter(500.0), Fighter(500.0, 8.0) }, 10.0).KillSec;
+    REQUIRE(late > early);
+    REQUIRE(late <= early + 8.0 * DRAW_DAMAGE_SHARE);
     // One arriving at 30 s comes 20 s after the stand.
     REQUIRE(Run({ Fighter(500.0), Fighter(500.0, 30.0) }, 10.0).KillSec == Catch::Approx(35.0));
 }
@@ -557,10 +559,54 @@ TEST_CASE("BotGatherProjection: a patrol's arrival is measured from the first cr
 TEST_CASE("BotGatherProjection: the major cooldowns start at the stand of a pack brought over", "[bots][gather]")
 {
     BurstPlan const burst = { 1.0, 1.0 };
-    // The running fight dies at the fitted curve's pace before the stand, the pack at the burst's after it.
-    REQUIRE(Run({ Fighting(1000.0), Fighter(100.0) }, 20.0, burst).KillSec == Catch::Approx(21.0));
+    // The running fight dies at the fitted curve's pace before the stand, the pack at the draw's share until it and at the burst's after it.
+    double const brought = Run({ Fighting(1000.0), Fighter(1000.0) }, 20.0, burst).KillSec;
+    REQUIRE(brought > 20.0);
+    REQUIRE(brought < 20.0 + 1000.0 / 100.0);
     REQUIRE(Run({ Fighting(900.0) }, 20.0, burst).KillSec == Catch::Approx(9.0));
     REQUIRE(Run({ Fighter(1000.0) }, 10.0, burst).KillSec < 20.0);
+}
+
+TEST_CASE("BotGatherProjection: the party strikes the drawn creatures at a share before they stand", "[bots][gather]")
+{
+    // Alone: the share of what the curve gives on all of them.
+    REQUIRE(Run({ Fighter(100.0), Fighter(100.0) }, 100.0).KillSec == Catch::Approx(200.0 / (200.0 * DRAW_DAMAGE_SHARE)).margin(1.0));
+    // Beside a fight: only what the curve gives on all beyond those in reach.
+    Fight fight;
+    fight.D1 = 100.0;
+    fight.AoeExp = 0.5;
+    CHECK(DrawPace(fight, 4, 0) == Catch::Approx(DRAW_DAMAGE_SHARE * AoeFactor(4.0, 0.5)));
+    CHECK(DrawPace(fight, 4, 1) == Catch::Approx(DRAW_DAMAGE_SHARE * (AoeFactor(4.0, 0.5) - AoeFactor(1.0, 0.5))));
+    CHECK(DrawPace(fight, 4, 4) == Catch::Approx(0.0));
+}
+
+TEST_CASE("BotGatherProjection: major cooldowns and a haste that run already count until they end", "[bots][gather]")
+{
+    // Two of three dealers' run for 10 s and 4 s yet; the third's is ready at the stand.
+    BurstPlan plan = { 1.0, 1.0 / 3.0, { 10.0, 4.0 }, 3 };
+    CHECK(plan.Runs(0.0) == Catch::Approx(2.0 / 3.0));
+    CHECK(plan.Runs(5.0) == Catch::Approx(1.0 / 3.0));
+    CHECK(plan.Runs(10.0) == Catch::Approx(0.0));
+    CHECK(plan.At(-20.0, 0.0) == Catch::Approx((1.0 + 2.0 / 3.0) / (1.0 + BURST_MEAN)));
+    // At the stand the ready one joins those that still run; without a second given nothing runs.
+    CHECK(plan.At(0.0, 5.0) == Catch::Approx((1.0 + 2.0 / 3.0) / (1.0 + BURST_MEAN)));
+    CHECK(plan.At(0.0) == Catch::Approx((1.0 + 1.0 / 3.0) / (1.0 + BURST_MEAN)));
+
+    Fight fight;
+    fight.DrawSec = 20.0;
+    fight.D1 = 100.0;
+    fight.AoeExp = 1.0;
+    double const plain = Pace(fight, 1, -20.0);
+    fight.LustLeftSec = 8.0;
+    CHECK(Pace(fight, 1, -20.0) == Catch::Approx(plain * (1.0 + LUST_BONUS)));
+    CHECK(Pace(fight, 1, -12.0) == Catch::Approx(plain));
+}
+
+TEST_CASE("BotGatherProjection: one pack stands once the tank is there, several no sooner than the party's draws of several", "[bots][gather]")
+{
+    CHECK(DrawSecOf(1, 6.0, 4.0, 18.0) == Catch::Approx(10.0));
+    CHECK(DrawSecOf(3, 6.0, 4.0, 18.0) == Catch::Approx(18.0));
+    CHECK(DrawSecOf(3, 20.0, 4.0, 18.0) == Catch::Approx(24.0));
 }
 
 TEST_CASE("BotGatherProjection: a creature that never arrives leaves the fight unkilled", "[bots][gather]")

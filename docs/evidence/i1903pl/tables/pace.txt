@@ -1,0 +1,56 @@
+== nb+mj
+20 1 | 295 s | damage over the curve 0.81 | 0.69 M/s
+20 12-15 | 512 s | damage over the curve 1.30 | 4.59 M/s
+20 16+ | 122 s | damage over the curve 1.38 | 5.71 M/s
+20 2-4 | 1249 s | damage over the curve 0.77 | 1.17 M/s
+20 5-7 | 855 s | damage over the curve 1.02 | 2.39 M/s
+20 8-11 | 1231 s | damage over the curve 1.02 | 3.05 M/s
+24 1 | 165 s | damage over the curve 0.71 | 0.63 M/s
+24 12-15 | 23 s | damage over the curve 1.32 | 5.81 M/s
+24 2-4 | 591 s | damage over the curve 0.98 | 1.75 M/s
+24 5-7 | 651 s | damage over the curve 1.04 | 2.55 M/s
+24 8-11 | 616 s | damage over the curve 0.94 | 3.13 M/s
+majors down  0-20 | 417 s | damage over the curve 0.94 | 2.68 M/s
+majors down  20-40 | 230 s | damage over the curve 1.04 | 2.56 M/s
+majors down  40+ | 107 s | damage over the curve 0.85 | 2.47 M/s
+majors up  0-20 | 638 s | damage over the curve 1.05 | 3.21 M/s
+majors up  20-40 | 431 s | damage over the curve 1.05 | 3.18 M/s
+majors up  40+ | 415 s | damage over the curve 0.91 | 2.68 M/s
+majors up haste 0-20 | 235 s | damage over the curve 1.70 | 5.28 M/s
+majors up haste 20-40 | 143 s | damage over the curve 1.60 | 4.79 M/s
+majors up haste 40+ | 42 s | damage over the curve 0.94 | 2.34 M/s
+part  0-20 | 554 s | damage over the curve 0.98 | 2.87 M/s
+part  20-40 | 372 s | damage over the curve 1.04 | 2.98 M/s
+part  40+ | 372 s | damage over the curve 1.05 | 2.95 M/s
+part haste 0-20 | 21 s | damage over the curve 1.18 | 5.04 M/s
+part haste 20-40 | 20 s | damage over the curve 1.15 | 4.33 M/s
+part haste 40+ | 13 s | damage over the curve 1.22 | 3.74 M/s
+== no
+20 1 | 158 s | damage over the curve 0.71 | 0.58 M/s
+20 12-15 | 340 s | damage over the curve 1.25 | 4.60 M/s
+20 16+ | 70 s | damage over the curve 0.98 | 4.13 M/s
+20 2-4 | 298 s | damage over the curve 0.75 | 1.19 M/s
+20 5-7 | 271 s | damage over the curve 1.08 | 2.52 M/s
+20 8-11 | 373 s | damage over the curve 0.97 | 3.03 M/s
+24 1 | 182 s | damage over the curve 0.74 | 0.64 M/s
+24 12-15 | 302 s | damage over the curve 1.13 | 4.10 M/s
+24 16+ | 6 s | damage over the curve 0.73 | 3.29 M/s
+24 2-4 | 694 s | damage over the curve 0.73 | 1.20 M/s
+24 5-7 | 312 s | damage over the curve 0.97 | 2.37 M/s
+24 8-11 | 548 s | damage over the curve 0.95 | 3.19 M/s
+majors down  0-20 | 219 s | damage over the curve 0.85 | 2.93 M/s
+majors down  20-40 | 172 s | damage over the curve 0.98 | 2.95 M/s
+majors down  40+ | 133 s | damage over the curve 0.96 | 2.61 M/s
+majors down haste 0-20 | 21 s | damage over the curve 1.30 | 4.28 M/s
+majors down haste 20-40 | 20 s | damage over the curve 1.18 | 3.86 M/s
+majors down haste 40+ | 21 s | damage over the curve 0.91 | 2.83 M/s
+majors up  0-20 | 322 s | damage over the curve 1.09 | 3.67 M/s
+majors up  20-40 | 232 s | damage over the curve 1.04 | 3.31 M/s
+majors up  40+ | 159 s | damage over the curve 0.86 | 2.80 M/s
+majors up haste 0-20 | 171 s | damage over the curve 1.57 | 5.28 M/s
+majors up haste 20-40 | 151 s | damage over the curve 1.33 | 4.26 M/s
+majors up haste 40+ | 129 s | damage over the curve 1.07 | 3.02 M/s
+part  0-20 | 208 s | damage over the curve 0.77 | 2.44 M/s
+part  20-40 | 148 s | damage over the curve 1.14 | 3.68 M/s
+part  40+ | 116 s | damage over the curve 0.94 | 2.67 M/s
+[(0.45, 2, 20), (0.45, 2, 24), (0.5, 1.73, 20), (0.5, 1.81, 24), (0.52, 1.69, 20), (0.52, 1.79, 24), (0.54, 1.62, 20), (0.55, 1.6, 20), (0.56, 1.67, 20), (0.57, 1.67, 20), (0.58, 1.6, 20), (0.58, 1.62, 20), (0.58, 1.63, 24), (0.58, 1.66, 20), (0.59, 1.57, 20), (0.59, 1.66, 24), (0.6, 1.54, 20), (0.6, 1.59, 20), (0.61, 1.46, 20), (0.61, 1.57, 20), (0.61, 1.58, 20), (0.61, 1.59, 20), (0.61, 1.64, 24), (0.62, 1.54, 24), (0.62, 1.62, 24), (0.62, 1.65, 24), (0.63, 1.51, 20), (0.64, 1.58, 24), (0.65, 1.49, 20), (0.65, 1.51, 24), (0.65, 1.56, 24), (0.66, 1.41, 20), (0.66, 1.49, 20), (0.66, 1.5, 24), (0.66, 1.56, 24), (0.66, 1.57, 24), (0.67, 1.46, 20), (0.68, 1.35, 24), (0.68, 1.4, 24), (0.71, 1.36, 24), (0.75, 1.28, 24)]

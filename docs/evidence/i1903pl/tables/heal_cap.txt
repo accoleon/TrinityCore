@@ -1,0 +1,12 @@
+nb+mj | limit x 0.7 | ll -43.43 | Brier 0.0493 | expected 20.1 of 12 | touched 5: expected 1.7 (as is 1.0), seen 1
+nb+mj | limit x 0.85 | ll -42.54 | Brier 0.0483 | expected 19.7 of 12 | touched 1: expected 0.7 (as is 0.3), seen 0
+nb+mj | limit x 1 | ll -41.75 | Brier 0.0466 | expected 19.4 of 12 | touched 0: expected 0.0 (as is 0.0), seen 0
+nb+mj | limit x 1.2 | ll -41.66 | Brier 0.0465 | expected 19.3 of 12 | touched 1: expected 0.3 (as is 0.3), seen 0
+nb+mj | limit x 1.5 | ll -41.65 | Brier 0.0464 | expected 19.3 of 12 | touched 1: expected 0.3 (as is 0.3), seen 0
+nb+mj | limit x 3 | ll -41.65 | Brier 0.0464 | expected 19.3 of 12 | touched 1: expected 0.3 (as is 0.3), seen 0
+no | limit x 0.7 | ll -31.49 | Brier 0.0771 | expected 11.4 of 6 | touched 2: expected 1.1 (as is 1.0), seen 0
+no | limit x 0.85 | ll -31.01 | Brier 0.0757 | expected 11.2 of 6 | touched 0: expected 0.0 (as is 0.0), seen 0
+no | limit x 1 | ll -31.01 | Brier 0.0757 | expected 11.2 of 6 | touched 0: expected 0.0 (as is 0.0), seen 0
+no | limit x 1.2 | ll -31.01 | Brier 0.0757 | expected 11.2 of 6 | touched 0: expected 0.0 (as is 0.0), seen 0
+no | limit x 1.5 | ll -31.01 | Brier 0.0757 | expected 11.2 of 6 | touched 0: expected 0.0 (as is 0.0), seen 0
+no | limit x 3 | ll -31.01 | Brier 0.0757 | expected 11.2 of 6 | touched 0: expected 0.0 (as is 0.0), seen 0

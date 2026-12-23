@@ -1,0 +1,37 @@
+== nb+mj
+expected sum 0.00 to 0.02 |  85 gathers | loss seen over projected 6.15 | first deaths 2 of 0.1
+expected sum 0.02 to 0.05 |  32 gathers | loss seen over projected 1.35 | first deaths 1 of 1.1
+expected sum 0.05 to 0.10 |  39 gathers | loss seen over projected 1.11 | first deaths 4 of 2.7
+expected sum 0.10 to 0.20 |  40 gathers | loss seen over projected 1.00 | first deaths 5 of 5.4
+expected sum 0.20 to 0.35 |  19 gathers | loss seen over projected 0.73 | first deaths 2 of 4.3
+expected sum 0.35 to 0.60 |   8 gathers | loss seen over projected 0.53 | first deaths 1 of 2.7
+expected sum 0.60 to 9.00 |   1 gathers | loss seen over projected 0.33 | first deaths 1 of 0.7
+== no
+expected sum 0.00 to 0.02 |  36 gathers | loss seen over projected 2.69 | first deaths 1 of 0.1
+expected sum 0.02 to 0.05 |  15 gathers | loss seen over projected 1.93 | first deaths 0 of 0.5
+expected sum 0.05 to 0.10 |  16 gathers | loss seen over projected 1.59 | first deaths 0 of 1.1
+expected sum 0.10 to 0.20 |  15 gathers | loss seen over projected 1.17 | first deaths 2 of 1.8
+expected sum 0.20 to 0.35 |  12 gathers | loss seen over projected 0.60 | first deaths 2 of 2.8
+expected sum 0.35 to 0.60 |   6 gathers | loss seen over projected 0.87 | first deaths 0 of 2.1
+expected sum 0.60 to 9.00 |   1 gathers | loss seen over projected 0.40 | first deaths 0 of 0.8
+== all
+expected sum 0.00 to 0.02 | 121 gathers | loss seen over projected 4.16 | first deaths 3 of 0.2
+expected sum 0.02 to 0.05 |  47 gathers | loss seen over projected 1.52 | first deaths 1 of 1.6
+expected sum 0.05 to 0.10 |  55 gathers | loss seen over projected 1.25 | first deaths 4 of 3.8
+expected sum 0.10 to 0.20 |  55 gathers | loss seen over projected 1.05 | first deaths 7 of 7.2
+expected sum 0.20 to 0.35 |  31 gathers | loss seen over projected 0.68 | first deaths 4 of 7.0
+expected sum 0.35 to 0.60 |  14 gathers | loss seen over projected 0.67 | first deaths 1 of 4.8
+expected sum 0.60 to 9.00 |   2 gathers | loss seen over projected 0.37 | first deaths 1 of 1.5
++20 expected 0.00 to 0.10, group cooldowns ready | 132 | loss seen over projected 1.16 | first deaths 5 of 3.9
++20 expected 0.00 to 0.10, group cooldowns down  |   9 | loss seen over projected 2.53 | first deaths 0 of 0.1
++20 expected 0.10 to 0.25, group cooldowns ready |  42 | loss seen over projected 0.78 | first deaths 4 of 5.9
++20 expected 0.25 to 9.00, group cooldowns ready |  11 | loss seen over projected 0.47 | first deaths 0 of 3.2
++24 expected 0.00 to 0.10, group cooldowns ready |  61 | loss seen over projected 2.12 | first deaths 2 of 1.1
++24 expected 0.00 to 0.10, group cooldowns down  |  21 | loss seen over projected 1.91 | first deaths 1 of 0.5
++24 expected 0.10 to 0.25, group cooldowns ready |  17 | loss seen over projected 1.19 | first deaths 5 of 2.6
++24 expected 0.10 to 0.25, group cooldowns down  |  11 | loss seen over projected 1.10 | first deaths 0 of 1.7
++24 expected 0.25 to 9.00, group cooldowns ready |  15 | loss seen over projected 0.76 | first deaths 4 of 4.9
++24 expected 0.25 to 9.00, group cooldowns down  |   4 | loss seen over projected 0.44 | first deaths 0 of 1.6
+fit on nb+mj: 0.35 x sum^0.5 ll -68.72 (as is -70.59); on no -19.90 (as is -22.97)
+fit on no: 0.15 x sum^0.3 ll -18.80 (as is -22.97); on nb+mj -69.82 (as is -70.59)
+both: 0.25 x sum^0.4 ll -88.12; power 1 with 0.70: -92.32; as is -93.56

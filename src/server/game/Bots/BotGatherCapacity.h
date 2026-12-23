@@ -81,7 +81,7 @@ public:
         double AoeExp = 0.6;            // a: the exponent of its damage over the stacked creature count
         std::array<double, CURVE_MAX + 1> CurveDamage = { };   // per stacked count: the measured damage over the seed
         std::array<double, CURVE_MAX + 1> CurveSec = { };
-        double DrawSec = 0.0;           // from the first creature fighting to the gather stacked on the tank
+        double DrawSec = 0.0;           // from the first creature fighting to a gather of several packs stacked on the tank
         double DrawWeight = 0.0;
         uint32 TankSpec = 0;            // whose row Tank is (`bot_gather_tank`): another tank starts from its own
         BotGatherProjection::TankKit Tank;
@@ -153,6 +153,7 @@ public:
         uint32 StackedMs = 0;
         uint32 Chosen = 0;
         uint32 Ceiling = 0;
+        uint32 Packs = 0;
         double ProjKillSec = 0.0;
         double ProjDrawSec = 0.0;
         double ProjSurvSec = 0.0;

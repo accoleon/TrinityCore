@@ -1,0 +1,52 @@
+== head nb+mj gathers 66
+all                                 66 | projected  90.3 s, seen  82.7 s | seen over projected: median 0.92, quarter 0.77 to 1.18
+creatures 1-4                        9 | projected  59.8 s, seen  75.1 s | seen over projected: median 1.13, quarter 0.99 to 1.30
+creatures 5-7                       14 | projected  67.2 s, seen  79.7 s | seen over projected: median 1.26, quarter 1.03 to 1.45
+creatures 8-11                      22 | projected  91.0 s, seen  89.3 s | seen over projected: median 1.02, quarter 0.82 to 1.07
+creatures 12+                       21 | projected 118.1 s, seen  81.2 s | seen over projected: median 0.67, quarter 0.57 to 0.82
+majors ready 0.00 to 0.01           16 | projected  86.2 s, seen  73.2 s | seen over projected: median 0.91, quarter 0.77 to 1.04
+majors ready 0.01 to 0.50           22 | projected  84.7 s, seen  81.7 s | seen over projected: median 1.02, quarter 0.82 to 1.07
+majors ready 0.50 to 0.90           13 | projected 108.3 s, seen  89.5 s | seen over projected: median 0.79, quarter 0.65 to 1.12
+majors ready 0.90 to 1.00           15 | projected  87.3 s, seen  88.6 s | seen over projected: median 1.24, quarter 0.82 to 1.45
+haste counted                        6 | projected  92.1 s, seen  67.9 s | seen over projected: median 0.91, quarter 0.57 to 0.91
+beside a fight                      38 | projected  82.9 s, seen  81.1 s | seen over projected: median 1.02, quarter 0.77 to 1.24
+alone                               28 | projected 100.3 s, seen  85.0 s | seen over projected: median 0.91, quarter 0.77 to 1.13
+== head no gathers 31
+all                                 31 | projected  87.5 s, seen  86.5 s | seen over projected: median 0.94, quarter 0.81 to 1.17
+creatures 1-4                        3 | projected  83.3 s, seen 136.8 s | seen over projected: median 1.76, quarter 1.02 to 2.03
+creatures 5-7                        6 | projected  61.9 s, seen  65.8 s | seen over projected: median 1.09, quarter 0.92 to 1.33
+creatures 8-11                       7 | projected  70.4 s, seen  67.0 s | seen over projected: median 0.94, quarter 0.91 to 1.02
+creatures 12+                       15 | projected 106.7 s, seen  93.8 s | seen over projected: median 0.84, quarter 0.74 to 1.17
+majors ready 0.00 to 0.01           10 | projected  83.6 s, seen  94.8 s | seen over projected: median 1.10, quarter 0.93 to 1.37
+majors ready 0.01 to 0.50            6 | projected  67.3 s, seen  72.5 s | seen over projected: median 1.02, quarter 0.91 to 1.09
+majors ready 0.50 to 0.90            9 | projected  88.3 s, seen  77.4 s | seen over projected: median 0.86, quarter 0.81 to 1.02
+majors ready 0.90 to 1.00            6 | projected 113.2 s, seen 100.1 s | seen over projected: median 1.08, quarter 0.81 to 1.25
+haste counted                        6 | projected  98.4 s, seen  87.8 s | seen over projected: median 0.86, quarter 0.81 to 1.10
+beside a fight                      20 | projected  83.4 s, seen  86.0 s | seen over projected: median 1.01, quarter 0.84 to 1.17
+alone                               11 | projected  95.1 s, seen  87.3 s | seen over projected: median 0.93, quarter 0.81 to 1.33
+== tree nb+mj gathers 66
+all                                 66 | projected  84.1 s, seen  82.7 s | seen over projected: median 1.04, quarter 0.82 to 1.26
+creatures 1-4                        9 | projected  55.3 s, seen  75.1 s | seen over projected: median 1.32, quarter 1.11 to 1.35
+creatures 5-7                       14 | projected  62.5 s, seen  79.7 s | seen over projected: median 1.34, quarter 1.05 to 1.59
+creatures 8-11                      22 | projected  86.0 s, seen  89.3 s | seen over projected: median 1.08, quarter 0.87 to 1.15
+creatures 12+                       21 | projected 108.8 s, seen  81.2 s | seen over projected: median 0.70, quarter 0.60 to 0.86
+majors ready 0.00 to 0.01           16 | projected  80.4 s, seen  73.2 s | seen over projected: median 0.92, quarter 0.82 to 1.11
+majors ready 0.01 to 0.50           22 | projected  80.1 s, seen  81.7 s | seen over projected: median 1.05, quarter 0.86 to 1.19
+majors ready 0.50 to 0.90           13 | projected  98.5 s, seen  89.5 s | seen over projected: median 0.84, quarter 0.68 to 1.19
+majors ready 0.90 to 1.00           15 | projected  81.4 s, seen  88.6 s | seen over projected: median 1.27, quarter 0.87 to 1.59
+haste counted                        6 | projected  81.5 s, seen  67.9 s | seen over projected: median 0.96, quarter 0.68 to 0.98
+beside a fight                      38 | projected  77.9 s, seen  81.1 s | seen over projected: median 1.08, quarter 0.84 to 1.27
+alone                               28 | projected  92.4 s, seen  85.0 s | seen over projected: median 0.98, quarter 0.82 to 1.20
+== tree no gathers 31
+all                                 31 | projected  81.7 s, seen  86.5 s | seen over projected: median 1.05, quarter 0.87 to 1.21
+creatures 1-4                        3 | projected  74.2 s, seen 136.8 s | seen over projected: median 1.84, quarter 1.21 to 2.33
+creatures 5-7                        6 | projected  56.4 s, seen  65.8 s | seen over projected: median 1.13, quarter 1.01 to 1.33
+creatures 8-11                       7 | projected  67.0 s, seen  67.0 s | seen over projected: median 0.99, quarter 0.96 to 1.06
+creatures 12+                       15 | projected 100.2 s, seen  93.8 s | seen over projected: median 0.90, quarter 0.76 to 1.20
+majors ready 0.00 to 0.01           10 | projected  78.8 s, seen  94.8 s | seen over projected: median 1.19, quarter 0.97 to 1.54
+majors ready 0.01 to 0.50            6 | projected  61.6 s, seen  72.5 s | seen over projected: median 1.13, quarter 0.96 to 1.21
+majors ready 0.50 to 0.90            9 | projected  83.1 s, seen  77.4 s | seen over projected: median 0.98, quarter 0.87 to 1.06
+majors ready 0.90 to 1.00            6 | projected 104.5 s, seen 100.1 s | seen over projected: median 1.14, quarter 0.86 to 1.26
+haste counted                        6 | projected  93.0 s, seen  87.8 s | seen over projected: median 0.90, quarter 0.87 to 1.14
+beside a fight                      20 | projected  78.4 s, seen  86.0 s | seen over projected: median 1.05, quarter 0.90 to 1.21
+alone                               11 | projected  87.7 s, seen  87.3 s | seen over projected: median 1.06, quarter 0.86 to 1.33
