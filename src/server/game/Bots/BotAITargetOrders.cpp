@@ -41,11 +41,13 @@
 #include "BotPriorityEnemy.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotStrikeWalk.h"
 #include "BotTankTools.h"
 #include "BotTargetPlanner.h"
 #include "ChallengeModeRun.h"
 #include "Creature.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "GroupMgr.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
@@ -174,6 +176,57 @@ namespace
             }
         }
         return known->second;
+    }
+
+    /// A damage area this wide holds the whole party wherever its members stand in a fight.
+    constexpr float WholePartyRadiusYd = 30.0f;
+
+    /// Whether \a info, or a spell it triggers, damages every enemy within `WholePartyRadiusYd`; \a depth bounds the chain of triggers.
+    bool DamagesWholeParty(SpellInfo const* info, uint32 depth)
+    {
+        if (!info)
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.TriggerSpell && depth && effect.TriggerSpell != info->Id
+                && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+                && DamagesWholeParty(sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE), depth - 1))
+                return true;
+            if (!effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && !effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) && !effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+                continue;
+            for (auto const& [target, index] : { std::pair(effect.TargetA, SpellTargetIndex::TargetA), std::pair(effect.TargetB, SpellTargetIndex::TargetB) })
+                if (target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA && target.GetCheckType() == TARGET_CHECK_ENEMY
+                    && effect.CalcRadius(nullptr, index).Max >= WholePartyRadiusYd)
+                    return true;
+        }
+        return false;
+    }
+
+    /// Whether \a creature damages the whole party again and again with a cast its SmartAI repeats in a fight. Read once per entry.
+    bool HurtsWholeParty(Creature const* creature)
+    {
+        static std::mutex lock;
+        static std::unordered_map<uint32, bool> byEntry;
+        std::lock_guard<std::mutex> guard(lock);
+        auto const [known, fresh] = byEntry.try_emplace(creature->GetEntry(), false);
+        if (fresh)
+            for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+                if (holder.event.type == SMART_EVENT_UPDATE_IC && holder.event.minMaxRepeat.repeatMin && holder.action.type == SMART_ACTION_CAST
+                    && DamagesWholeParty(sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE), 2))
+                    known->second = true;
+        return known->second;
+    }
+
+    /// Whether \a member would see \a unit after \a walkedYd yards straight towards it.
+    bool SeesAfter(Player const* member, Unit const* unit, float walkedYd)
+    {
+        float const yd = member->GetExactDist2d(unit);
+        float const share = yd > 0.0f ? std::min(walkedYd / yd, 1.0f) : 0.0f;
+        float const x = member->GetPositionX() + (unit->GetPositionX() - member->GetPositionX()) * share;
+        float const y = member->GetPositionY() + (unit->GetPositionY() - member->GetPositionY()) * share;
+        float z = member->GetPositionZ() + (unit->GetPositionZ() - member->GetPositionZ()) * share;
+        member->UpdateAllowedPositionZ(x, y, z);
+        return unit->IsWithinLOS(x, y, z);
     }
 
     /// The damage a second on the tank and on the others of a creature whose entry has no row (`BotGatherCapacity::TankIncoming`), at
@@ -1093,7 +1146,17 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             {
                 addEnemy(carried[i], BotTargetPlan::UnitKind::Carried, int32(i));
                 BotTargetPlan::Enemy& enemy = party.Enemies.back();
-                if (enemy.Guid != carried[i]->GetGUID() || enemy.Kind != BotTargetPlan::UnitKind::Carried || carried[i]->isMoving())
+                if (enemy.Guid != carried[i]->GetGUID() || enemy.Kind != BotTargetPlan::UnitKind::Carried)
+                    continue;
+                enemy.HurtsParty = HurtsWholeParty(carried[i]);
+                if (enemy.HurtsParty)
+                {
+                    BotTargetPlan::Watched const watched = standLane.Watch(enemy.Guid, enemy.Health, snapshot.NowMs);
+                    enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
+                    if (watched.AtMs != watched.SinceMs)
+                        enemy.OwnPerSec = watched.LossPerSec;
+                }
+                if (carried[i]->isMoving())
                     continue;
                 for (uint32 const spell : BotRotationMgr::GuardCasts(carried[i]))
                     if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, map->GetDifficultyID()); info && info->CanBeInterrupted(reader, carried[i]))
@@ -1373,7 +1436,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         continue;
                     else if (walkedTo.count(unit->GetGUID()) && yd - unit->GetCombatReach() > reachYd && !wayClear(member, unit))
                         continue;
-                    dealer.Reaches.push_back({ unit->GetGUID(), yd, seen && yd - unit->GetCombatReach() <= reachYd, kickWalkYd });
+                    bool const fromSpot = seen && yd - unit->GetCombatReach() <= reachYd;
+                    // A ranged dealer's walk to a creature away from the stack ends at the first point that sees it.
+                    float strikeWalkYd = -1.0f;
+                    if (!fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && walkedTo.count(unit->GetGUID()))
+                        strikeWalkYd = dealer.Ranged ? BotStrikeWalk::WalkYd(yd - unit->GetCombatReach(), reachYd, [&](float walkedYd) { return SeesAfter(member, unit, walkedYd); })
+                            : std::max(0.0f, yd - unit->GetCombatReach() - reachYd);
+                    dealer.Reaches.push_back({ unit->GetGUID(), yd, fromSpot, kickWalkYd, strikeWalkYd });
                 }
             party.Dealers.push_back(std::move(dealer));
         }
@@ -1483,7 +1552,7 @@ Unit* BotAI::RunTargetOrder()
             refusal = Reason::TargetDead;
         else if (escort && me->GetHealthPct() < BotCasterEscort::STAY_HEALTH_PCT)
             refusal = Reason::Busy;
-        else if (escort && _escortNoWay == target->GetGUID())
+        else if (_escortNoWay == target->GetGUID())
         {
             _escortNoWay.Clear();
             refusal = Reason::Range;
@@ -1532,6 +1601,101 @@ float BotAI::MaxHealthCastYd(Creature const* creature)
 bool BotAI::EscortsCaster(ObjectGuid caster) const
 {
     return _targetOrder.Accepted && _targetOrder.Target == caster && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Escort;
+}
+
+Creature* BotAI::OrderedWeakener() const
+{
+    if (!_targetOrder.Accepted || BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Focus)
+        return nullptr;
+    Creature* const creature = ObjectAccessor::GetCreature(*me, _targetOrder.Target);
+    if (!creature || !creature->IsAlive() || !BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry()) || MaxHealthCastYd(creature) <= 0.0f)
+        return nullptr;
+    return creature;
+}
+
+bool BotAI::UpdateOrderedWalk()
+{
+    Creature* const target = me->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) ? OrderedWeakener() : nullptr;
+    if (!target || !me->IsValidAttackTarget(target) || CarriesNoDamageMark(target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
+        || me->HasUnitState(UNIT_STATE_ROOT))
+        return false;
+    if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
+        return false;
+    // An open cast it is ordered to kick goes first: its walk there and its kick keep the feet (`ExecuteKickOrders`).
+    if (Unit const* const kicked = sBotRotationMgr->AssignedKickCaster(me); kicked && kicked != target)
+        return _strikeWalking;
+
+    CombatPosture const posture = ResolveCombatPosture(me);
+    bool const melee = posture == CombatPosture::Melee;
+    BotStrikeWalk::View view;
+    view.Ordered = true;
+    view.Walking = _strikeWalking;
+    view.HealthPct = me->GetHealthPct();
+    // On the way it goes one yard into its reach, so that a small step of either does not begin the walk again.
+    view.Strikes = (melee ? me->IsWithinMeleeRange(target) : me->GetDistance(target) <= PostureReach(me, posture) - (_strikeWalking ? 1.0f : 0.0f))
+        && me->IsWithinLOSInMap(target);
+    view.Chased = std::any_of(me->getAttackers().begin(), me->getAttackers().end(), [&](Unit const* attacker)
+    {
+        Creature const* const creature = attacker->ToCreature();
+        return attacker != target && creature && creature->IsAlive() && creature->CanMelee();
+    });
+    if (BotRunRef const run = BotRunRef::OfBot(me->GetGUID()); run)
+        view.Held = run->MapId == me->GetMapId() && run->Chain.ChainGathering;
+
+    MotionMaster* const motion = me->GetMotionMaster();
+    bool const walking = me->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    auto const halt = [&]
+    {
+        if (walking && MayMoveBot(me, MoveOwner::Kick, "strike_walk"))
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+    };
+    BotStrikeWalk::Step const step = BotStrikeWalk::Next(view);
+    if (step == BotStrikeWalk::Step::None)
+    {
+        if (_strikeWalking)
+            halt();
+        return false;
+    }
+    if (step == BotStrikeWalk::Step::Strike)
+    {
+        halt();
+        UpdateChainGatherAssist();
+        return true;
+    }
+
+    if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(me);
+    if (InGhostWolf(me))
+        LeaveGhostWolf(me);
+    // On the way it strikes what it passes.
+    StrikeFromHeldSpot(nullptr, true, target);
+    // It waits outside an area about to strike on its way.
+    if (BotHazard::StepMeetsStrike(me, target->GetPositionX(), target->GetPositionY()))
+    {
+        halt();
+        return true;
+    }
+    if ((!walking || !_strikeWalking || _escortGoal.GetExactDist2d(target) > 2.0f) && !me->IsMovementPreventedByCasting()
+        && MayMoveBot(me, MoveOwner::Kick, "strike_walk"))
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (BotFloor::StepBeside(me, target, std::max(0.5f, me->GetMeleeRange(target) - 1.5f), x, y, z))
+        {
+            // No way to it over this floor: the order is refused at its next read.
+            _escortNoWay = target->GetGUID();
+            return false;
+        }
+        LegRoundGround(x, y, z);
+        motion->MovePoint(0, x, y, z);
+        _escortGoal = target->GetPosition();
+        if (!_strikeWalking)
+            BotEvent("Combat", "target", "strike_walk").Bot(me).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+                .UInt("order", _targetOrder.Id).Real("target_yd", me->GetExactDist2d(target)).Bool("gather", view.Held).Emit();
+    }
+    return true;
 }
 
 bool BotAI::UpdateCasterEscort()

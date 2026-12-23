@@ -1,0 +1,186 @@
+no aa +20 366 t=123 stand at=4144,-5146 tank=14 spirit=6 mem={'Blo': 14, 'Sub': 57, 'Ele': 6, 'Arm': 15, 'Hol': 10} hit=1.0 by=Arms life=9.9 casts=1
+       Elemental issued@0.9/6yd accepted@0.9/6yd fired@1.9/7yd landed{target_gone}@10.0/7yd
+       Subtlety issued@2.4/26yd accepted@2.4/26yd fired@2.9/0yd landed{target_gone}@10.0/1yd
+       Arms issued@4.9/13yd accepted@4.9/13yd fired@5.9/13yd landed{target_gone}@10.0/2yd
+no aa +20 380 t=149 fight at=4145,-5131 tank=15 spirit=12 mem={'Blo': 15, 'Sub': 16, 'Ele': 12, 'Arm': 15, 'Hol': 12} hit=0.2 by=Subtlety life=10.1 casts=1
+       Elemental issued@5.2/12yd accepted@5.2/12yd fired@6.7/12yd landed{target_gone}@10.2/12yd
+       Arms issued@6.2/12yd accepted@6.2/12yd fired@7.2/8yd landed{target_gone}@10.2/1yd
+no aa +20 391 t=238 draw at=4173,-5123 tank=100 spirit=11 mem={'Blo': 100, 'Sub': 46, 'Ele': 33, 'Arm': 117, 'Hol': 112} hit=- by=None life=- casts=15
+no aa +20 411 t=244 draw at=4241,-5176 tank=3 spirit=11 mem={'Blo': 3, 'Sub': 8, 'Ele': 53, 'Arm': 4, 'Hol': 15} hit=0.2 by=Subtlety life=33.1 casts=5
+       Elemental issued@15.8/17yd accepted@15.8/17yd fired@22.3/26yd landed{target_gone}@33.4/27yd
+       Subtlety issued@25.4/37yd accepted@25.4/37yd fired@27.4/24yd landed{target_gone}@33.4/23yd
+       Arms issued@26.9/26yd accepted@26.9/26yd fired@28.4/0yd landed{target_gone}@33.4/2yd
+no aa +20 421 t=262 fight at=4223,-5209 tank=9 spirit=12 mem={'Blo': 9, 'Sub': 27, 'Ele': 12, 'Arm': 13, 'Hol': 17} hit=0.3 by=Blood life=6.3 casts=0
+       Subtlety issued@0.6/17yd accepted@0.6/17yd fired@1.1/2yd landed{target_gone}@6.6/1yd
+no aa +20 423 t=270 fight at=4221,-5205 tank=11 spirit=12 mem={'Blo': 11, 'Sub': 4, 'Ele': 10, 'Arm': 14, 'Hol': 18} hit=0.0 by=Blood life=13.0 casts=1
+       Subtlety issued@7.2/12yd accepted@7.2/12yd fired@7.7/12yd landed{target_gone}@13.3/14yd
+       Elemental issued@7.2/10yd accepted@7.2/10yd fired@8.2/10yd landed{target_gone}@13.3/10yd
+       Arms issued@7.7/29yd accepted@7.7/29yd refused{target_dead}@13.0/14yd
+no aa +20 429 t=288 fight at=4233,-5201 tank=5 spirit=0 mem={'Blo': 5, 'Sub': 3, 'Ele': 13, 'Arm': 2, 'Hol': 6} hit=0.1 by=Blood life=5.3 casts=0
+no aa +20 434 t=296 fight at=4228,-5212 tank=8 spirit=11 mem={'Blo': 8, 'Sub': 12, 'Ele': 21, 'Arm': 11, 'Hol': 16} hit=0.2 by=Blood life=11.4 casts=1
+       Elemental issued@4.2/21yd accepted@4.3/21yd fired@6.8/21yd landed{target_gone}@11.8/21yd
+       Arms issued@5.3/11yd accepted@5.3/11yd fired@5.8/9yd landed{target_gone}@11.8/10yd
+       Subtlety issued@6.3/7yd accepted@6.3/7yd fired@6.8/3yd landed{target_gone}@11.8/6yd
+no aa +20 439 t=314 fight at=4230,-5199 tank=6 spirit=3 mem={'Blo': 6, 'Sub': 5, 'Ele': 10, 'Arm': 5, 'Hol': 6} hit=0.2 by=Elemental life=6.9 casts=0
+no ab +20 368 t=164 stand at=4135,-5142 tank=7 spirit=7 mem={'Blo': 7, 'Hol': 26, 'Arm': 55, 'Sub': 112, 'Ele': 33} hit=0.2 by=Elemental life=9.9 casts=1
+       Elemental issued@0.1/30yd accepted@0.1/30yd fired@0.6/27yd landed{target_gone}@10.1/8yd
+       Arms issued@4.1/5yd accepted@4.1/5yd fired@4.6/3yd landed{target_gone}@10.1/5yd
+       Subtlety issued@5.6/61yd accepted@5.6/61yd refused{target_dead}@9.9/29yd
+no ab +20 376 t=189 fight at=4127,-5145 tank=10 spirit=9 mem={'Blo': 10, 'Hol': 11, 'Arm': 12, 'Sub': 11, 'Ele': 16} hit=0.1 by=Elemental life=6.0 casts=0
+no ab +20 410 t=257 fight at=4242,-5157 tank=14 spirit=12 mem={'Blo': 14, 'Hol': 10, 'Arm': 12, 'Sub': 20, 'Ele': 22} hit=0.1 by=Subtlety life=5.3 casts=0
+       Arms issued@0.2/12yd accepted@0.2/12yd fired@1.2/7yd landed{target_gone}@5.7/1yd
+       Subtlety issued@0.7/12yd accepted@0.7/12yd fired@1.2/2yd landed{target_gone}@5.7/2yd
+       Elemental issued@0.7/21yd accepted@0.7/21yd fired@2.2/21yd landed{target_gone}@5.7/21yd
+       Blood issued@1.2/10yd accepted@1.2/10yd fired@1.7/8yd landed{target_gone}@5.7/2yd
+no ab +20 413 t=283 fight at=4232,-5172 tank=13 spirit=11 mem={'Blo': 13, 'Hol': 11, 'Arm': 11, 'Sub': 11, 'Ele': 13} hit=0.3 by=Subtlety life=4.5 casts=0
+       Subtlety issued@1.0/11yd accepted@1.0/11yd fired@2.0/2yd landed{target_gone}@4.5/2yd
+       Elemental issued@1.0/13yd accepted@1.0/13yd fired@2.5/13yd landed{target_gone}@4.5/13yd
+       Arms issued@1.0/11yd accepted@1.0/11yd fired@1.5/1yd landed{target_gone}@4.5/1yd
+       Blood issued@2.5/7yd accepted@2.5/7yd fired@3.5/4yd landed{target_gone}@4.5/3yd
+no ac +20 358 t=102 fight at=4244,-5163 tank=22 spirit=6 mem={'Hol': 8, 'Blo': 22, 'Arm': 8, 'Ele': 20, 'Sub': 9} hit=0.2 by=Subtlety life=5.2 casts=0
+       Subtlety issued@0.0/9yd accepted@0.0/9yd fired@0.5/4yd landed{target_gone}@5.5/3yd
+       Elemental issued@0.0/20yd accepted@0.0/20yd fired@1.5/20yd landed{target_gone}@5.5/20yd
+       Arms issued@0.0/8yd accepted@0.0/8yd fired@0.5/3yd landed{target_gone}@5.5/8yd
+       Blood issued@3.0/10yd accepted@3.0/10yd fired@3.5/8yd landed{target_gone}@5.5/4yd
+no ac +20 364 t=128 fight at=4227,-5178 tank=14 spirit=12 mem={'Hol': 11, 'Blo': 14, 'Arm': 12, 'Ele': 2, 'Sub': 11} hit=0.4 by=Blood life=9.8 casts=1
+       Elemental issued@0.3/2yd accepted@0.3/2yd fired@3.3/2yd landed{other_order}@4.8/2yd
+       Subtlety issued@0.8/11yd accepted@0.8/11yd fired@1.8/3yd landed{other_order}@4.8/1yd
+       Arms issued@0.8/12yd accepted@0.8/12yd fired@1.3/1yd landed{other_order}@4.8/1yd
+       Blood issued@1.3/9yd accepted@1.3/8yd fired@1.8/7yd landed{other_order}@8.9/29yd
+no ac +20 384 t=193 stand at=4141,-5128 tank=19 spirit=11 mem={'Hol': 8, 'Blo': 19, 'Arm': 8, 'Ele': 17, 'Sub': 8} hit=0.0 by=Blood life=11.3 casts=1
+       Elemental issued@4.8/22yd accepted@4.8/22yd fired@5.3/22yd landed{target_gone}@11.4/22yd
+       Arms issued@6.3/9yd accepted@6.3/9yd fired@6.8/6yd landed{target_gone}@11.4/4yd
+no ac +20 393 t=219 fight at=4142,-5120 tank=13 spirit=12 mem={'Hol': 13, 'Blo': 13, 'Arm': 13, 'Ele': 23, 'Sub': 14} hit=0.6 by=Subtlety life=9.4 casts=1
+       Elemental issued@0.0/23yd accepted@0.0/23yd fired@1.5/23yd landed{target_gone}@9.6/18yd
+       Subtlety issued@2.0/14yd accepted@2.0/14yd fired@2.5/0yd landed{target_gone}@9.6/7yd
+no ad +20 350 t=111 stand at=4156,-5147 tank=17 spirit=12 mem={'Sub': 9, 'Hol': 11, 'Blo': 17, 'Arm': 22, 'Ele': 113} hit=0.2 by=Holy life=15.7 casts=2
+       Arms issued@6.1/20yd accepted@6.1/20yd fired@8.1/3yd landed{target_gone}@16.1/6yd
+       Elemental issued@9.1/35yd accepted@9.1/35yd fired@9.6/30yd landed{target_gone}@16.1/8yd
+no ad +20 359 t=138 fight at=4144,-5146 tank=9 spirit=0 mem={'Sub': 10, 'Hol': 10, 'Blo': 9, 'Arm': 5, 'Ele': 5} hit=0.1 by=Elemental life=8.6 casts=1
+no ad +20 364 t=162 fight at=4139,-5129 tank=9 spirit=12 mem={'Sub': 13, 'Hol': 16, 'Blo': 9, 'Arm': 15, 'Ele': 19} hit=0.1 by=Subtlety life=8.9 casts=1
+       Elemental issued@0.2/19yd accepted@0.2/19yd fired@2.2/19yd landed{target_gone}@9.3/19yd
+       Subtlety issued@7.3/7yd accepted@7.3/7yd fired@7.8/3yd landed{target_gone}@9.3/3yd
+       Arms issued@7.3/1yd accepted@7.3/1yd fired@8.3/1yd landed{target_gone}@9.3/1yd
+       Blood issued@7.8/3yd accepted@7.8/3yd fired@8.3/3yd landed{target_gone}@9.3/3yd
+no ad +20 376 t=211 fight at=4238,-5180 tank=8 spirit=11 mem={'Sub': 15, 'Hol': 12, 'Blo': 8, 'Arm': 9, 'Ele': 6} hit=0.0 by=Arms life=5.2 casts=0
+       Subtlety issued@0.1/15yd accepted@0.1/15yd fired@0.6/7yd landed{target_gone}@5.6/4yd
+       Elemental issued@0.1/6yd accepted@0.1/6yd fired@0.6/6yd landed{target_gone}@5.6/6yd
+       Arms issued@0.1/11yd accepted@0.1/11yd fired@0.6/1yd landed{target_gone}@5.6/3yd
+       Blood issued@1.1/4yd accepted@1.1/4yd fired@1.6/3yd landed{target_gone}@5.6/3yd
+no ad +20 386 t=235 fight at=4247,-5164 tank=15 spirit=11 mem={'Sub': 11, 'Hol': 9, 'Blo': 15, 'Arm': 11, 'Ele': 15} hit=0.3 by=Arms life=5.0 casts=0
+       Subtlety issued@0.1/11yd accepted@0.2/11yd fired@1.1/2yd landed{target_gone}@5.2/2yd
+       Arms issued@0.1/11yd accepted@0.2/11yd fired@0.6/7yd landed{target_gone}@5.2/6yd
+       Elemental issued@0.6/15yd accepted@0.7/15yd fired@2.6/15yd landed{target_gone}@5.2/15yd
+       Blood issued@2.1/7yd accepted@2.2/7yd fired@3.2/3yd landed{target_gone}@5.2/3yd
+no ba +24 390 t=203 stand at=4117,-5136 tank=5 spirit=4 mem={'Ele': 8, 'Blo': 5, 'Sub': 7, 'Arm': 7, 'Hol': 5} hit=0.0 by=Subtlety life=8.5 casts=1
+       Elemental issued@0.2/8yd accepted@0.2/8yd fired@0.7/8yd landed{target_gone}@8.8/8yd
+no ba +24 394 t=229 fight at=4110,-5131 tank=3 spirit=1 mem={'Ele': 8, 'Blo': 3, 'Sub': 2, 'Arm': 2, 'Hol': 3} hit=0.0 by=Arms life=9.3 casts=1
+       Elemental issued@0.1/8yd accepted@0.1/8yd fired@2.1/8yd landed{target_gone}@9.7/8yd
+       Subtlety issued@4.2/2yd accepted@4.2/2yd fired@5.2/2yd landed{target_gone}@9.7/3yd
+no ba +24 426 t=253 fight at=4115,-5134 tank=4 spirit=1 mem={'Ele': 13, 'Blo': 4, 'Sub': 2, 'Arm': 3, 'Hol': 2} hit=0.1 by=Holy life=5.4 casts=0
+no ba +24 442 t=304 fight at=4251,-5172 tank=15 spirit=12 mem={'Ele': 10, 'Blo': 15, 'Sub': 9, 'Arm': 8, 'Hol': 9} hit=0.3 by=Elemental life=6.2 casts=0
+       Subtlety issued@0.1/9yd accepted@0.1/9yd fired@1.1/0yd landed{target_gone}@6.2/1yd
+       Elemental issued@0.1/10yd accepted@0.1/10yd fired@0.6/10yd landed{target_gone}@6.2/10yd
+       Arms issued@0.1/8yd accepted@0.1/8yd fired@1.1/5yd landed{target_gone}@6.2/1yd
+       Blood issued@1.1/11yd accepted@1.1/10yd fired@2.1/7yd landed{target_gone}@6.2/1yd
+no ba +24 448 t=331 fight at=4235,-5177 tank=12 spirit=12 mem={'Ele': 12, 'Blo': 12, 'Sub': 11, 'Arm': 11, 'Hol': 11} hit=0.2 by=Subtlety life=13.1 casts=1
+       Subtlety issued@7.0/12yd accepted@7.1/12yd fired@7.5/2yd landed{target_gone}@13.6/5yd
+       Elemental issued@7.0/12yd accepted@7.1/12yd fired@9.6/12yd landed{target_gone}@13.6/12yd
+       Arms issued@7.0/12yd accepted@7.1/12yd fired@7.5/0yd landed{target_gone}@13.6/3yd
+       Blood issued@7.0/9yd accepted@7.1/9yd fired@7.5/7yd landed{target_gone}@13.6/3yd
+no ba +24 460 t=357 fight at=4245,-5177 tank=8 spirit=7 mem={'Ele': 1, 'Blo': 8, 'Sub': 7, 'Arm': 7, 'Hol': 8} hit=0.1 by=Subtlety life=6.3 casts=0
+       Subtlety issued@0.4/7yd accepted@0.4/7yd fired@0.9/3yd landed{target_gone}@6.4/1yd
+       Elemental issued@0.4/1yd accepted@0.4/1yd fired@0.9/1yd landed{target_gone}@6.4/1yd
+       Arms issued@0.4/7yd accepted@0.4/7yd fired@0.9/4yd landed{target_gone}@6.4/2yd
+       Blood issued@1.4/5yd accepted@1.4/5yd fired@1.9/3yd landed{target_gone}@6.4/3yd
+no bb +24 410 t=243 fight at=4141,-5142 tank=4 spirit=2 mem={'Hol': 9, 'Sub': 2, 'Arm': 3, 'Blo': 4, 'Ele': 27} hit=0.1 by=Blood life=6.5 casts=0
+       Elemental issued@0.1/27yd accepted@0.1/27yd fired@2.1/27yd landed{target_gone}@6.7/27yd
+no bb +24 418 t=269 fight at=4137,-5141 tank=5 spirit=0 mem={'Hol': 6, 'Sub': 4, 'Arm': 4, 'Blo': 5, 'Ele': 24} hit=0.1 by=Arms life=10.0 casts=1
+       Elemental issued@3.1/24yd accepted@3.2/24yd fired@3.6/24yd landed{target_gone}@10.2/24yd
+no bb +24 427 t=295 fight at=4129,-5132 tank=11 spirit=11 mem={'Hol': 13, 'Sub': 13, 'Arm': 13, 'Blo': 11, 'Ele': 12} hit=0.3 by=Elemental life=10.1 casts=1
+       Elemental issued@3.4/12yd accepted@3.4/12yd fired@4.9/12yd landed{target_gone}@10.5/12yd
+       Subtlety issued@4.4/11yd accepted@4.4/11yd fired@4.9/2yd landed{target_gone}@10.5/1yd
+       Arms issued@5.9/10yd accepted@5.9/10yd fired@6.9/4yd landed{target_gone}@10.5/3yd
+no bb +24 440 t=346 fight at=4241,-5178 tank=12 spirit=12 mem={'Hol': 13, 'Sub': 13, 'Arm': 12, 'Blo': 12, 'Ele': 17} hit=0.1 by=Subtlety life=5.2 casts=0
+       Subtlety issued@1.0/13yd accepted@1.0/13yd fired@1.5/2yd landed{target_gone}@5.5/2yd
+       Elemental issued@1.0/17yd accepted@1.0/17yd fired@1.5/17yd landed{target_gone}@5.5/17yd
+       Arms issued@1.0/12yd accepted@1.0/12yd fired@1.5/9yd landed{target_gone}@5.5/3yd
+       Blood issued@2.5/3yd accepted@2.5/3yd fired@3.0/2yd landed{target_gone}@5.5/0yd
+no bb +24 445 t=371 fight at=4228,-5171 tank=13 spirit=12 mem={'Hol': 13, 'Sub': 12, 'Arm': 12, 'Blo': 13, 'Ele': 4} hit=0.2 by=Subtlety life=8.1 casts=0
+       Elemental issued@0.1/4yd accepted@0.1/4yd fired@0.6/4yd landed{target_gone}@8.2/4yd
+       Subtlety issued@0.6/12yd accepted@0.6/12yd fired@1.1/2yd landed{target_gone}@8.2/1yd
+       Arms issued@0.6/12yd accepted@0.6/12yd fired@1.1/0yd landed{target_gone}@8.2/0yd
+       Blood issued@1.1/9yd accepted@1.1/9yd fired@1.6/7yd landed{target_gone}@8.2/1yd
+no bb +24 452 t=395 fight at=4226,-5167 tank=7 spirit=11 mem={'Hol': 14, 'Sub': 12, 'Arm': 13, 'Blo': 7, 'Ele': 4} hit=0.3 by=Subtlety life=8.6 casts=1
+       Subtlety issued@0.4/12yd accepted@0.5/12yd fired@1.5/4yd landed{target_gone}@9.0/3yd
+       Elemental issued@0.4/4yd accepted@0.5/4yd fired@0.9/4yd landed{target_gone}@9.0/4yd
+       Arms issued@0.4/13yd accepted@0.5/13yd fired@0.9/1yd landed{target_gone}@9.0/2yd
+       Blood issued@1.5/3yd accepted@1.5/3yd fired@2.0/2yd landed{target_gone}@9.0/5yd
+no bc +24 376 t=159 stand at=4130,-5133 tank=18 spirit=11 mem={'Ele': 3, 'Arm': 14, 'Sub': 41, 'Blo': 18, 'Hol': 5} hit=0.1 by=Elemental life=17.5 casts=2
+       Elemental issued@0.4/4yd accepted@0.4/4yd fired@0.9/4yd landed{other_order}@11.0/22yd
+no bc +24 383 t=184 fight at=4116,-5124 tank=15 spirit=12 mem={'Ele': 6, 'Arm': 8, 'Sub': 8, 'Blo': 15, 'Hol': 8} hit=0.4 by=Subtlety life=10.9 casts=1
+       Elemental issued@3.3/6yd accepted@3.3/6yd fired@4.3/6yd landed{target_gone}@11.3/6yd
+       Arms issued@4.8/8yd accepted@4.8/8yd fired@5.8/1yd landed{target_gone}@11.3/3yd
+no bc +24 393 t=210 fight at=4128,-5120 tank=15 spirit=12 mem={'Ele': 18, 'Arm': 16, 'Sub': 15, 'Blo': 15, 'Hol': 16} hit=0.8 by=Subtlety life=9.9 casts=1
+       Elemental issued@0.2/18yd accepted@0.2/18yd fired@3.2/18yd landed{target_gone}@10.2/18yd
+       Subtlety issued@4.2/13yd accepted@4.2/13yd fired@5.2/2yd landed{target_gone}@10.2/4yd
+       Arms issued@6.2/13yd accepted@6.2/13yd fired@7.2/5yd landed{target_gone}@10.2/5yd
+no bc +24 423 t=275 fight at=4251,-5178 tank=3 spirit=0 mem={'Ele': 2, 'Arm': 2, 'Sub': 33, 'Blo': 3, 'Hol': 3} hit=0.3 by=Holy life=7.5 casts=0
+       Subtlety issued@0.4/2yd accepted@0.4/2yd fired@0.9/2yd landed{target_gone}@7.9/2yd
+       Elemental issued@0.4/2yd accepted@0.4/2yd fired@2.4/2yd landed{target_gone}@7.9/2yd
+       Arms issued@0.4/2yd accepted@0.4/2yd fired@0.9/1yd landed{target_gone}@7.9/1yd
+       Blood issued@0.9/3yd accepted@0.9/3yd fired@1.4/3yd landed{target_gone}@7.9/3yd
+no bc +24 429 t=300 fight at=4240,-5182 tank=14 spirit=11 mem={'Ele': 13, 'Arm': 10, 'Sub': 10, 'Blo': 14, 'Hol': 9} hit=0.1 by=Subtlety life=5.5 casts=0
+       Subtlety issued@0.8/10yd accepted@0.8/10yd fired@1.3/5yd landed{target_gone}@5.8/3yd
+       Arms issued@0.8/10yd accepted@0.8/10yd fired@1.3/6yd landed{target_gone}@5.8/1yd
+       Elemental issued@1.3/13yd accepted@1.3/13yd fired@3.3/13yd landed{target_gone}@5.8/13yd
+       Blood issued@1.3/9yd accepted@1.3/9yd fired@1.8/7yd landed{target_gone}@5.8/3yd
+no bc +24 436 t=324 fight at=4235,-5181 tank=8 spirit=12 mem={'Ele': 18, 'Arm': 13, 'Sub': 12, 'Blo': 8, 'Hol': 16} hit=0.1 by=Blood life=8.1 casts=1
+       Subtlety issued@0.3/12yd accepted@0.3/12yd fired@0.8/2yd landed{target_gone}@8.3/0yd
+       Elemental issued@0.3/18yd accepted@0.3/18yd fired@0.8/18yd landed{target_gone}@8.3/18yd
+       Arms issued@0.3/13yd accepted@0.3/13yd fired@0.8/1yd landed{target_gone}@8.3/2yd
+       Blood issued@1.3/3yd accepted@1.3/3yd fired@1.8/3yd landed{target_gone}@8.3/3yd
+no bd +24 397 t=239 fight at=4128,-5125 tank=6 spirit=11 mem={'Sub': 13, 'Hol': 3, 'Ele': 30, 'Arm': 12, 'Blo': 6} hit=0.0 by=Subtlety life=7.9 casts=0
+       Elemental issued@0.3/30yd accepted@0.3/30yd fired@0.8/30yd landed{target_gone}@8.3/30yd
+no bd +24 422 t=265 fight at=4126,-5115 tank=10 spirit=12 mem={'Sub': 6, 'Hol': 16, 'Ele': 38, 'Arm': 7, 'Blo': 10} hit=0.1 by=Blood life=8.8 casts=1
+       Elemental issued@0.2/38yd accepted@0.2/38yd fired@1.2/38yd landed{target_gone}@9.2/38yd
+       Subtlety issued@4.7/10yd accepted@4.7/10yd fired@5.2/6yd landed{target_gone}@9.2/4yd
+       Arms issued@5.2/10yd accepted@5.2/10yd fired@6.2/7yd landed{target_gone}@9.2/4yd
+no bd +24 431 t=290 fight at=4125,-5110 tank=8 spirit=11 mem={'Sub': 14, 'Hol': 12, 'Ele': 43, 'Arm': 14, 'Blo': 8} hit=0.2 by=Elemental life=11.4 casts=1
+       Elemental issued@5.0/43yd accepted@5.0/43yd fired@5.5/43yd landed{target_gone}@11.5/33yd
+       Subtlety issued@5.5/5yd accepted@5.5/5yd fired@6.0/1yd landed{other_order}@9.5/6yd
+       Arms issued@5.5/6yd accepted@5.5/6yd fired@6.5/4yd landed{other_order}@9.5/1yd
+       Blood issued@8.0/4yd accepted@8.0/5yd fired@8.5/6yd landed{target_gone}@11.5/1yd
+       Arms issued@10.5/1yd accepted@10.6/1yd fired@11.0/1yd landed{target_gone}@11.5/1yd
+no bd +24 434 t=358 fight at=4250,-5190 tank=15 spirit=12 mem={'Sub': 22, 'Hol': 9, 'Ele': 20, 'Arm': 25, 'Blo': 15} hit=0.3 by=Blood life=6.5 casts=0
+       Subtlety issued@1.9/15yd accepted@1.9/15yd fired@2.9/2yd landed{target_gone}@6.9/12yd
+       Elemental issued@1.9/20yd accepted@1.9/20yd fired@2.4/20yd landed{target_gone}@6.9/20yd
+       Arms issued@1.9/14yd accepted@1.9/13yd fired@4.4/2yd landed{target_gone}@6.9/3yd
+       Blood issued@1.9/9yd accepted@1.9/9yd fired@2.4/7yd landed{target_gone}@6.9/3yd
+no bd +24 447 t=383 fight at=4250,-5192 tank=8 spirit=12 mem={'Sub': 14, 'Hol': 14, 'Ele': 18, 'Arm': 13, 'Blo': 8} hit=0.2 by=Subtlety life=6.6 casts=0
+       Subtlety issued@0.4/14yd accepted@0.4/14yd fired@0.9/10yd landed{target_gone}@7.0/3yd
+       Elemental issued@0.4/18yd accepted@0.4/18yd fired@0.9/18yd landed{target_gone}@7.0/18yd
+       Arms issued@0.4/13yd accepted@0.4/13yd fired@0.9/10yd landed{target_gone}@7.0/2yd
+       Blood issued@1.4/3yd accepted@1.4/3yd fired@1.9/3yd landed{target_gone}@7.0/3yd
+no bd +24 452 t=410 fight at=4260,-5180 tank=13 spirit=12 mem={'Sub': 12, 'Hol': 13, 'Ele': 32, 'Arm': 12, 'Blo': 13} hit=0.6 by=Subtlety life=11.9 casts=1
+       Subtlety issued@1.4/12yd accepted@1.4/12yd fired@1.9/2yd landed{target_gone}@12.0/1yd
+       Elemental issued@1.4/32yd accepted@1.4/32yd fired@1.9/32yd landed{target_gone}@12.0/32yd
+       Arms issued@1.4/12yd accepted@1.4/12yd fired@1.9/0yd landed{target_gone}@12.0/1yd
+       Blood issued@1.4/7yd accepted@1.4/7yd fired@2.4/4yd landed{target_gone}@12.0/3yd
+no bd +24 660 t=882 fight at=4313,-5028 tank=24 spirit=12 mem={'Sub': 31, 'Hol': 12, 'Ele': 45, 'Arm': 12, 'Blo': 24} hit=-1.1 by=Blood life=14.4 casts=2
+       Subtlety issued@2.1/17yd accepted@2.2/17yd fired@3.1/2yd landed{target_gone}@14.7/1yd
+       Elemental issued@2.1/58yd accepted@2.2/58yd fired@7.7/32yd landed{target_gone}@14.7/32yd
+       Arms issued@2.1/17yd accepted@2.2/17yd fired@2.6/4yd landed{target_gone}@14.7/3yd
+       Blood issued@2.1/22yd accepted@2.2/22yd missed{no_outcome}@4.2/10yd
+       Blood issued@6.2/3yd accepted@6.2/3yd fired@6.7/3yd landed{target_gone}@14.7/3yd
+no bd +24 674 t=907 fight at=4320,-5046 tank=16 spirit=12 mem={'Sub': 2, 'Hol': 9, 'Ele': 8, 'Arm': 1, 'Blo': 16} hit=-2.1 by=Subtlety life=6.5 casts=1
+       Subtlety issued@-1.9/12yd accepted@-1.9/12yd fired@-1.4/2yd landed{target_gone}@6.7/1yd
+       Elemental issued@-1.9/16yd accepted@-1.9/16yd fired@-0.9/13yd landed{target_gone}@6.7/12yd
+       Arms issued@-1.9/11yd accepted@-1.9/11yd fired@-1.4/1yd landed{target_gone}@6.7/1yd
+no bd +24 679 t=934 fight at=4308,-5041 tank=12 spirit=11 mem={'Sub': 12, 'Hol': 12, 'Ele': 14, 'Arm': 12, 'Blo': 12} hit=-2.0 by=Subtlety life=20.7 casts=3
+       Elemental issued@-2.0/14yd accepted@-2.0/14yd fired@0.0/14yd landed{target_gone}@20.7/14yd
+no bd +24 685 t=961 fight at=4306,-5035 tank=10 spirit=12 mem={'Sub': 14, 'Hol': 14, 'Ele': 15, 'Arm': 15, 'Blo': 10} hit=-1.6 by=Subtlety life=9.7 casts=1
+       Elemental issued@-1.8/15yd accepted@-1.8/15yd fired@0.7/15yd landed{other_order}@3.8/15yd
+       Blood issued@2.2/10yd accepted@2.3/10yd fired@3.3/3yd landed{other_order}@5.3/3yd
+       Subtlety issued@5.3/11yd accepted@5.3/11yd fired@5.8/2yd landed{target_gone}@9.8/1yd
+       Arms issued@5.3/12yd accepted@5.3/12yd fired@5.8/8yd landed{target_gone}@9.8/0yd

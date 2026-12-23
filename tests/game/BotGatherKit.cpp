@@ -83,6 +83,13 @@ TEST_CASE("Gather kit: a targeted area ability stays on the enemy the caster fig
     REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, points.size(), count) == 3);
     points[1] = At(-16.0f, 0.0f);
     REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, 1, count) == 0);
+    // Ordered on it, the caster aims at it alone however many stand elsewhere, and at nothing while it is out of range.
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, 1, count, true) == points.size());
+    REQUIRE(count == 0);
+    points[1] = At(-9.0f, 0.0f);
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, 1, count, true) == 1);
+    REQUIRE(count == 1);
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, points.size(), count, true) == 0);
 }
 
 TEST_CASE("Gather kit: a dash waits for the heels or a long leg, spaced, and keeps a charge only when asked", "[botgatherkit]")

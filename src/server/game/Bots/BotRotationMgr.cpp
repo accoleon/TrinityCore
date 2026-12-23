@@ -2547,7 +2547,10 @@ namespace BotRotationDsl
             std::size_t n = 0;
             std::size_t const aim = untagged ? candidates.size()
                 : std::size_t(std::find(candidates.begin(), candidates.end(), bot->GetVictim()) - candidates.begin());
-            std::size_t const best = BotGatherKit::AimCluster(points, radius, range, aim, n);
+            // A damage dealer that strikes the creature its order sends it to does not turn its area spells back to the pack.
+            BotAI const* const ai = untagged ? nullptr : dynamic_cast<BotAI const*>(bot->GetAI());
+            Unit const* const ordered = ai ? ai->OrderedWeakener() : nullptr;
+            std::size_t const best = BotGatherKit::AimCluster(points, radius, range, aim, n, ordered && ordered == bot->GetVictim());
             if (best >= candidates.size())
                 return nullptr;
             count = int64(n);

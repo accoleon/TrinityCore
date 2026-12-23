@@ -63,9 +63,21 @@ namespace BotGatherKit
     /// \a range and another's circle holds no more than `AIM_KEEP` enemies more, else `BestCluster`. Such an ability strikes its
     /// own target harder than the rest: Keg Smash's hit on it is 2.3 to 3.5 times the others' in stored Mythic Keystone runs.
     constexpr std::size_t AIM_KEEP = 2;
-    inline std::size_t AimCluster(std::vector<Point> const& points, float radius, float range, std::size_t aim, std::size_t& count)
+    /// With \a ordered the caster is sent to kill \a aim: its own circle is the only one, however few enemies stand in it, and none while it is
+    /// past \a range.
+    inline std::size_t AimCluster(std::vector<Point> const& points, float radius, float range, std::size_t aim, std::size_t& count, bool ordered = false)
     {
         std::size_t const best = BestCluster(points, radius, range, count);
+        if (ordered && aim < points.size())
+        {
+            count = 0;
+            if (points[aim].Dist > range || !points[aim].Counts)
+                return points.size();
+            for (Point const& other : points)
+                if (other.Counts && std::hypot(other.X - points[aim].X, other.Y - points[aim].Y) <= radius)
+                    ++count;
+            return aim;
+        }
         if (best >= points.size() || aim >= points.size() || aim == best || points[aim].Dist > range || !points[aim].Counts)
             return best;
         std::size_t held = 0;

@@ -1048,6 +1048,38 @@ TEST_CASE("Target planner: the dealers strike the boss, the creatures carried in
         plan = f.PlanAndCommit(Fight({ boss, yearling, tender }, dealers, Now + 1000));
         REQUIRE(CountOn(plan, Hoardmonger, TargetRole::Focus) == 4);
     }
+    SECTION("a carried creature that hurts the whole party and outlives the cleave goes before the boss")
+    {
+        Enemy rumbler = MakeEnemy(Tender, 241911, UnitKind::Carried, 1, 23400000);
+        rumbler.HurtsParty = true;
+        rumbler.OwnPerSec = 33000.0f;
+        rumbler.WatchedSec = 5.0f;
+        Fixture f;
+        std::vector<Order> plan = f.PlanAndCommit(Fight({ boss, yearling, rumbler }, dealers));
+        REQUIRE(CountOn(plan, Tender, TargetRole::Focus) == 3);
+        // The healer keeps to the boss, and the dealers to the creature although it loses its health fast now.
+        REQUIRE(CountOn(plan, Hoardmonger, TargetRole::Focus) == 1);
+        rumbler.OwnPerSec = 1000000.0f;
+        plan = f.PlanAndCommit(Fight({ boss, yearling, rumbler }, dealers, Now + 200));
+        REQUIRE(CountOn(plan, Tender, TargetRole::Focus) == 3);
+        // Dead: back to the boss.
+        plan = f.PlanAndCommit(Fight({ boss, yearling }, dealers, Now + 400));
+        REQUIRE(CountOn(plan, Hoardmonger, TargetRole::Focus) == 4);
+        // One that dies in the cleave within half a minute, one not watched long enough, and one that hurts only its victim draw nobody.
+        Fixture soon;
+        REQUIRE(CountOn(soon.PlanAndCommit(Fight({ boss, yearling, rumbler }, dealers)), Hoardmonger, TargetRole::Focus) == 4);
+        rumbler.OwnPerSec = 33000.0f;
+        rumbler.WatchedSec = 2.0f;
+        REQUIRE(CountOn(soon.PlanAndCommit(Fight({ boss, yearling, rumbler }, dealers, Now + 200)), Hoardmonger, TargetRole::Focus) == 4);
+        rumbler.WatchedSec = 5.0f;
+        rumbler.HurtsParty = false;
+        REQUIRE(CountOn(soon.PlanAndCommit(Fight({ boss, yearling, rumbler }, dealers, Now + 400)), Hoardmonger, TargetRole::Focus) == 4);
+        // A priority add of the encounter still goes first.
+        rumbler.HurtsParty = true;
+        Fixture add;
+        plan = add.PlanAndCommit(Fight({ boss, rumbler, MakeEnemy(Add, 244759, UnitKind::Priority, 0, 5000000) }, dealers));
+        REQUIRE(CountOn(plan, Tender, TargetRole::Focus) == 0);
+    }
     SECTION("no boss takes damage: the carried creatures in their order")
     {
         Fixture f;
@@ -1181,6 +1213,10 @@ TEST_CASE("Target planner: a kill-first creature away from the stack is worth a 
     REQUIRE(CountOn(f.PlanAndCommit(AwayFight(12.0f, 40000000, -1.0f)), AwayEffigy, BotOrder::TargetRole::Focus) == 3);
     // Sent once, they stay on it though the stack's creature is nearly dead now.
     REQUIRE(CountOn(f.PlanAndCommit(AwayFight(4.0f, 100000, -1.0f, Now + 500)), AwayEffigy, BotOrder::TargetRole::Focus) == 3);
+    // 35 yd off two go, the third stays at the stack: one more there kills it little sooner.
+    Fixture two;
+    REQUIRE(CountOn(two.PlanAndCommit(AwayFight(35.0f, 40000000, -1.0f, Now, 9)), AwayEffigy, BotOrder::TargetRole::Focus) == 2);
+    REQUIRE(CountOn(two.PlanAndCommit(AwayFight(35.0f, 40000000, -1.0f, Now + 500, 9)), AwayEffigy, BotOrder::TargetRole::Focus) == 2);
     // 60 yd away the walk costs more than the casts.
     Fixture far;
     REQUIRE(CountOn(far.PlanAndCommit(AwayFight(60.0f, 40000000, -1.0f)), PackSpirit, BotOrder::TargetRole::Focus) == 3);
@@ -1305,6 +1341,18 @@ TEST_CASE("Target planner: a summoner's creature away from the stack gets the de
     // The stack is there within a second and a half: nobody runs ahead.
     Fixture brought;
     REQUIRE(CountOn(brought.PlanAndCommit(away(12.0f, 1.5f)), PackSpirit, BotOrder::TargetRole::Focus) == 3);
+    // 24 yd off two go and the third stays on the pack.
+    Fixture two;
+    REQUIRE(CountOn(two.PlanAndCommit(away(24.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 2);
+    REQUIRE(CountOn(two.PlanAndCommit(away(24.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 2);
+    // A ranged one that sees it after a step counts that step, not the whole way.
+    Snapshot sight = away(48.0f, -1.0f);
+    for (Dealer& dealer : sight.Parties[0].Dealers)
+        for (Reach& reach : dealer.Reaches)
+            if (reach.Enemy == StackEffigy)
+                reach.StrikeWalkYd = 11.0f;
+    Fixture steps;
+    REQUIRE(CountOn(steps.PlanAndCommit(sight), StackEffigy, BotOrder::TargetRole::Focus) == 3);
 }
 
 TEST_CASE("Target planner: a kill-first creature outside the area damage gets dealers by what it loses itself", "[bottarget]")

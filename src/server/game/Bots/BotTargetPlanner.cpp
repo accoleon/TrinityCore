@@ -114,8 +114,8 @@ namespace BotTargetPlan
         {
             float yd = 0.0f;
             for (Reach const& reach : dealer.Reaches)
-                if (reach.Enemy == order.Target && !reach.FromSpot)
-                    yd = reach.DistanceYd;
+                if (reach.Enemy == order.Target)
+                    yd = reach.WalkToStrikeYd();
             unhit = { nowMs, uint32(yd / config.RunYdPerSec * 1000.0f), dealer.FightDamage };
             return false;
         }
@@ -251,6 +251,12 @@ namespace BotTargetPlan
             return a->Rank != b->Rank ? a->Rank < b->Rank : a->SpawnOrder < b->SpawnOrder;
         });
         return carried;
+    }
+
+    bool OutlivesCleave(Enemy const& enemy, float longSec, float watchSec)
+    {
+        return enemy.Kind == UnitKind::Carried && enemy.HurtsParty && enemy.Health && !enemy.NoDamage && enemy.WatchedSec >= watchSec
+            && enemy.OwnPerSec >= 0.0f && float(enemy.Health) > longSec * enemy.OwnPerSec;
     }
 
     bool NeedsGuard(Party const& party, Enemy const& enemy, float gapYd)
@@ -503,6 +509,7 @@ namespace BotTargetPlan
                     continue;
                 struct Candidate { Dealer const* D; double Rate; float WalkSec; };
                 double ordered = 0.0, seen = 0.0;       // the damage of the dealers on it, and what of it shows in its loss
+                uint32 strikersOn = 0;
                 std::vector<Candidate> candidates;
                 for (Dealer const* dealer : free)
                 {
@@ -513,6 +520,7 @@ namespace BotTargetPlan
                         if (share->second != enemy.Guid || !open)
                             continue;
                         ordered += rate;
+                        ++strikersOn;
                         seen += rate * BotPriorityEnemy::Seen(double(After(now, open->IssuedMs) ? now - open->IssuedMs : 0u) / 1000.0 - double(config.ShareReactSec));
                         continue;
                     }
@@ -521,7 +529,7 @@ namespace BotTargetPlan
                         continue;
                     // Away from the stack a dealer walks when it is there before the stack and the casts take more health than its walk.
                     bool const walks = enemy.Away && !reach->FromSpot;
-                    float const walkSec = walks ? reach->DistanceYd / config.RunYdPerSec : 0.0f;
+                    float const walkSec = walks ? reach->WalkToStrikeYd() / config.RunYdPerSec : 0.0f;
                     bool const comes = enemy.StackArrivalSec >= 0.0f;
                     if (walks && (killRate <= 0.0f || (comes && enemy.StackArrivalSec <= walkSec)
                         || !WorthWalk(enemy, walkSec, float(enemy.Health) / (killRate * strikes), comes ? enemy.StackArrivalSec : config.AwayWaitSec,
@@ -573,6 +581,9 @@ namespace BotTargetPlan
                         if (sent >= most || (ordered > 0.0 && double(enemy.Health) <= (area + ordered + candidates[i].Rate)
                             * (double(candidates[i].WalkSec + config.ShareReactSec) + BotPriorityEnemy::VISIT_SEC)))
                             continue;
+                        if (candidates[i].WalkSec > config.FarWalkSec && strikersOn >= config.FarStrikers)
+                            continue;
+                        ++strikersOn;
                         shared[candidates[i].D->Bot] = enemy.Guid;
                         ++sent;
                     }
@@ -831,11 +842,40 @@ namespace BotTargetPlan
                     if (!taken.count(dealer->Bot))
                         freeRate += rateOf(*dealer);
             }
+            // The dealers other than \a self on \a enemy: those this plan sends and those that hold an open order on it.
+            auto const strikersOf = [&](ObjectGuid enemy, ObjectGuid self)
+            {
+                std::set<ObjectGuid> on;
+                for (Order const& order : plan)
+                    if (order.Target == enemy && order.Bot != self && order.Pick.Role == TargetRole::Focus)
+                        on.insert(order.Bot);
+                for (Dealer const* other : free)
+                    if (Order const* const open = lane.OpenOrderOf(other->Bot); open && open->Target == enemy && other->Bot != self
+                        && open->Pick.Role == TargetRole::Focus && open->Party == party.Guid)
+                        on.insert(other->Bot);
+                return uint32(on.size());
+            };
+            // The dealers strike a carried creature that outlives the cleave before the boss \a wanted. Once one that reaches the boss was sent
+            // they stay on it: its loss of health is theirs from then on.
+            auto const beforeBoss = [&](Enemy const& enemy, Enemy const& wanted)
+            {
+                if (wanted.Kind != UnitKind::Boss || !enemy.HurtsParty)
+                    return false;
+                return OutlivesCleave(enemy, config.CarriedLongSec, config.CarriedWatchSec) || std::any_of(free.begin(), free.end(), [&](Dealer const* dealer)
+                {
+                    Order const* const open = lane.OpenOrderOf(dealer->Bot);
+                    return open && open->Target == enemy.Guid && open->Party == party.Guid && open->Pick.Role == TargetRole::Focus && ReachOf(*dealer, wanted.Guid);
+                });
+            };
             auto const targetOf = [&](Dealer const& dealer, Enemy const* wanted) -> Enemy const*
             {
                 auto const open = [&](Enemy const& enemy) { return ReachOf(dealer, enemy.Guid) && !Refused(lane, dealer.Bot, enemy.Guid, now); };
                 if (!party.Trash)
                 {
+                    if (wanted && dealer.Role == MemberRole::Dealer)
+                        for (Enemy const* enemy : carried)
+                            if (beforeBoss(*enemy, *wanted) && open(*enemy))
+                                return enemy;
                     if (wanted && open(*wanted))
                         return wanted;
                     if (dealer.Role == MemberRole::Dealer && (!wanted || wanted->Kind != UnitKind::Priority))
@@ -877,7 +917,10 @@ namespace BotTargetPlan
                     if (Order const* const held = lane.OpenOrderOf(dealer.Bot); held && held->Target == enemy->Guid && held->Party == party.Guid)
                         return enemy;
                     float const waitSec = enemy->StackArrivalSec >= 0.0f ? std::min(beforeSec, enemy->StackArrivalSec) : beforeSec;
-                    if (WorthWalk(*enemy, ReachOf(dealer, enemy->Guid)->DistanceYd / config.RunYdPerSec, killSec, waitSec, enemy->StackArrivalSec,
+                    float const walkSec = ReachOf(dealer, enemy->Guid)->WalkToStrikeYd() / config.RunYdPerSec;
+                    if (walkSec > config.FarWalkSec && strikersOf(enemy->Guid, dealer.Bot) >= config.FarStrikers)
+                        continue;
+                    if (WorthWalk(*enemy, walkSec, killSec, waitSec, enemy->StackArrivalSec,
                             party.Fighting, 1.0f, config))
                         return enemy;
                 }

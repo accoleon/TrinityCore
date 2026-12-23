@@ -120,6 +120,7 @@ namespace BotTargetPlan
         float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
+        bool HurtsParty = false;        // Carried: a cast it repeats damages the whole party
         bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control; Guard: it has such casts
         uint32 Cleave = 0;              // Guard: how many of the enemies fighting the party a dealer striking it reaches with its area damage
         uint8 Escorts = 0;              // Guard: it stands off from the tank, and this many kickers bring it in (`BotCasterEscort`)
@@ -145,8 +146,10 @@ namespace BotTargetPlan
         float DistanceYd = 0.0f;
         bool FromSpot = false;          // within its attack reach and sight from where it stands (a caster's cast range, a melee's swing)
         float KickWalkYd = -1.0f;       // the walk until its interrupt reaches it (negative: the whole distance)
+        float StrikeWalkYd = -1.0f;     // the walk until its strikes reach it and it sees it (negative: the whole distance)
 
         float WalkToKickYd() const { return KickWalkYd < 0.0f ? DistanceYd : KickWalkYd; }
+        float WalkToStrikeYd() const { return FromSpot ? 0.0f : StrikeWalkYd < 0.0f ? DistanceYd : StrikeWalkYd; }
     };
 
     /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the
@@ -227,6 +230,11 @@ namespace BotTargetPlan
         float StackWalkSec = 1.0f;
         float FocusEnemies = 1.4f;
         float FightLossPctPerEnemySec = 0.3f;
+        float CarriedLongSec = 30.0f;   // a carried creature that hurts the whole party and lives longer than this at its loss of health is
+                                        // struck before the boss
+        float CarriedWatchSec = 4.0f;   // its loss of health is measured this long before that is judged
+        float FarWalkSec = 2.0f;        // a dealer that walks longer than this to a kill-first creature away from the stack goes only while
+        uint32 FarStrikers = 2;         // fewer than this many are on it: one more kills it little sooner and leaves the stack without its area damage
         float AwayWaitSec = 30.0f;      // a kill-first creature the tank does not bring the stack to is struck no sooner than this
         float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
@@ -466,6 +474,9 @@ namespace BotTargetPlan
 
     /// The carried creatures of \a party that take damage, in the order they are struck.
     std::vector<Enemy const*> CarriedOf(Party const& party);
+    /// Whether carried \a enemy, which hurts the whole party, outlives \a longSec in the cleave on the boss by its loss of health over the
+    /// \a watchSec it was measured at least.
+    bool OutlivesCleave(Enemy const& enemy, float longSec, float watchSec);
     /// Whether carried \a enemy needs a guard: a caster out of the cleave on the bosses, and no priority add to kill first.
     bool NeedsGuard(Party const& party, Enemy const& enemy, float gapYd);
     /// The focus of \a party (null: none takes damage).

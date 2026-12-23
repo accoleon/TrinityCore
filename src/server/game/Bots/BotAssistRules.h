@@ -34,6 +34,7 @@ namespace BotAssistRules
         bool InCombat = false;
         bool HoldsMember = false;       // a member of the party summoned it: a prison around that member
         bool Ordered = false;           // the member's accepted target order names it
+        bool Harmless = false;          // it neither walks nor swings: whoever leads its threat, it strikes nobody
     };
 
     /// Whether the creature is one the party kills although it attacks nobody: a priority add, or a kill-first creature that
@@ -42,6 +43,10 @@ namespace BotAssistRules
     {
         return view.PriorityAdd || (view.KillFirst && (view.InCombat || view.HoldsMember));
     }
+
+    /// Whether no share of its threat holds a member off the creature: a kill-first one that stands rooted without a swing, whoever it has
+    /// for a victim.
+    constexpr bool NeedsNoThreat(IdleView const& view) { return view.KillFirst && view.InCombat && view.Harmless; }
 
     /// Whether a member other than the tank leaves the creature for the one that hits a member (\a memberHit).
     constexpr bool LeavesIdle(IdleView const& view, bool memberHit)

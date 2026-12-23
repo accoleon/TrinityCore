@@ -97,6 +97,7 @@ namespace BotTankOrders
         std::map<ObjectGuid, uint32> StillSince;   // bot-state: owner StandStepState - a creature standing still since
         std::map<ObjectGuid, uint32> AnchorRetryMs; // bot-state: owner StandStepState - creatures a stack point was picked on: when it
                                                    // may be picked on them again (0: never)
+        std::set<ObjectGuid> StackShut; // bot-state: owner StandStepState - immobile creatures the last try to stack on found no step to
         uint32 StackNoneMs = 0;         // the last tick no step led to the stack point
         std::set<std::pair<ObjectGuid, ObjectGuid>> Between; // bot-state: owner StandStepState - anchor and second immobile creature
                                                              // the stack point was put between

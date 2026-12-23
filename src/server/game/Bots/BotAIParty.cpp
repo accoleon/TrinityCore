@@ -107,8 +107,8 @@ void BotAI::UpdateSpacing(uint32 now)
     if (BotShelterOrders::OwnsMovement(me))
         return;
 
-    // A member beside the caster it brings into the stack is not stepped aside from it.
-    if (EscortsCaster(_targetOrder.Target))
+    // A member beside the caster it brings into the stack, or on its walk to its ordered target, is not stepped aside from it.
+    if (EscortsCaster(_targetOrder.Target) || _strikeWalking)
         return;
 
     // A member waiting at a chained pull's stop point is not stepped aside from it.
@@ -574,12 +574,15 @@ void BotAI::UpdateInstanceParty()
     // A member that brings a caster into the stack leaves the wait point and the stand for it.
     // The claim is released only by the tick that ends it: a kick's step-in claims the same owner.
     bool const escorting = UpdateCasterEscort();
-    if (escorting)
-        ClaimMove(MoveOwner::Kick, "UpdateCasterEscort", claimNow + MOVE_CLAIM_HOLD_MS);
-    else if (_escorting)
+    // So does a damage dealer ordered on a kill-first creature that weakens the party from out of its sight or reach.
+    bool const strikeWalking = !escorting && UpdateOrderedWalk();
+    if (escorting || strikeWalking)
+        ClaimMove(MoveOwner::Kick, escorting ? "UpdateCasterEscort" : "UpdateOrderedWalk", claimNow + MOVE_CLAIM_HOLD_MS);
+    else if (_escorting || _strikeWalking)
         ReleaseMove(MoveOwner::Kick);
     _escorting = escorting;
-    if (escorting)
+    _strikeWalking = strikeWalking;
+    if (escorting || strikeWalking)
         return;
 
     // While the tank gathers a chained pull the member walks up the tank's trail to its wait point and fights only what

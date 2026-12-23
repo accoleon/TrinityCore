@@ -155,6 +155,10 @@ public:
     bool EscortsCaster(ObjectGuid caster) const;
     /// Whether the last tick's movement was the caster escort's (`UpdateCasterEscort`), not a walk to a wait point.
     bool Escorting() const { return _escorting; }
+    /// Whether the last tick's movement was the walk to the creature its target order names (`UpdateOrderedWalk`).
+    bool StrikeWalking() const { return _strikeWalking; }
+    /// The living kill-first creature whose repeated cast lowers maximum health that this bot's accepted focus order names; else null.
+    Creature* OrderedWeakener() const;
     /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).
     static uint32 SlowLayerIntervalMs();
     /// `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
@@ -1111,9 +1115,13 @@ private:
     /// Carries out an accepted escort order (`BotOrder::TargetRole::Escort`): walks to the caster, stays in its interrupt's reach
     /// until the caster is in the stack, and strikes it once the tank has. It owns the movement; false: no such order.
     bool UpdateCasterEscort();
-    Position _escortGoal;           // where the escort's last walk was sent
-    ObjectGuid _escortNoWay;        // the escort's caster no walk over the floor leads to
+    Position _escortGoal;           // where the last walk to an ordered target was sent
+    ObjectGuid _escortNoWay;        // the ordered target (`UpdateCasterEscort`, `UpdateOrderedWalk`) no walk over the floor leads to
     bool _escorting = false;        // the last tick's answer of `UpdateCasterEscort`
+    /// Carries out an accepted focus order on the creature of `OrderedWeakener`: from the wait point, the stand or anywhere in a fight on trash
+    /// the damage dealer walks until it has sight and reach (`BotStrikeWalk::Next`). It owns the movement; false: its other rules move it.
+    bool UpdateOrderedWalk();
+    bool _strikeWalking = false;    // the last tick's answer of `UpdateOrderedWalk`
     /// The damage this bot and its pets dealt in the current fight, since `_fightDamageSinceMs`, and per unit since the
     /// unit's first hit (the target order's outcome).
     uint64 _fightDamage = 0;

@@ -4127,6 +4127,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             state.StepWhy = why;
             state.Gate = why;
             state.StackNoneMs = 0;
+            state.StackShut.erase(anchor->GetGUID());
             ++state.Steps;
             return true;
         };
@@ -4155,7 +4156,10 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
                 .Bool("window", window).Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", standMs / 1000.0).Emit();
         state.StackNoneMs = now ? now : 1;
         if (immobile)
+        {
             state.AnchorRetryMs[anchor->GetGUID()] = std::max<uint32>(1, now + STAND_STEP_GAP_MS);
+            state.StackShut.insert(anchor->GetGUID());
+        }
         state.Anchor = ObjectGuid::Empty;
         anchor = nullptr;
         if (!window)
@@ -4374,7 +4378,8 @@ float BotPullApproachOrders::StackArrivalSec(BotInstanceController& controller, 
     uint32 const now = getMSTime();
     BotTankOrders::StandStepState& state = controller.TankState().StandStep[tank->GetGUID()];
     float const arrivalSec = gapYd / STAND_STACK_PACE;
-    if (state.StackNoneMs && getMSTimeDiff(state.StackNoneMs, now) < 2 * STAND_STEP_GAP_MS)
+    // The last try to take the stack to it found no step: the tank tries again, but nobody waits for that.
+    if (state.StackShut.count(creature->GetGUID()) || (state.StackNoneMs && getMSTimeDiff(state.StackNoneMs, now) < 2 * STAND_STEP_GAP_MS))
         return -1.0f;
     if (!state.Anchor.IsEmpty())
         return state.Anchor == creature->GetGUID() && state.LaneMs && getMSTimeDiff(state.LaneMs, now) < STAND_LANE_LIVE_MS ? arrivalSec : -1.0f;
@@ -4469,7 +4474,7 @@ bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard co
     if (hazard.StrikesAtMs && !BotHazard::OutWhenItLands(BotHazard::ShapeOf(bot, hazard), bot->GetPositionX(), bot->GetPositionY(),
         wait.GetPositionX(), wait.GetPositionY(), BotPaceOrders::FootSpeed(bot)))
         return false;
-    return BotPullApproach::MemberWalksThrough(ai && ai->Escorting(), BotPullChainRules::AtWait(bot->GetExactDist2d(wait)),
+    return BotPullApproach::MemberWalksThrough(ai && (ai->Escorting() || ai->StrikeWalking()), BotPullChainRules::AtWait(bot->GetExactDist2d(wait)),
         wait.GetExactDist2d(x, y), hazard.Radius, bot->GetCombatReach(), BotPaceOrders::FootSpeed(bot));
 }
 

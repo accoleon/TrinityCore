@@ -61,6 +61,22 @@ TEST_CASE("BotAssistRules: a priority add and an accepted order's target are kep
     CHECK_FALSE(KilledWhileIdle(view));
 }
 
+TEST_CASE("BotAssistRules: the threat on a rooted kill-first creature without a swing holds nobody off it", "[bots][assist]")
+{
+    IdleView view;
+    view.HasVictim = true;
+    view.KillFirst = true;
+    view.InCombat = true;
+    CHECK_FALSE(NeedsNoThreat(view));
+    view.Harmless = true;
+    CHECK(NeedsNoThreat(view));
+    view.InCombat = false;
+    CHECK_FALSE(NeedsNoThreat(view));
+    view.InCombat = true;
+    view.KillFirst = false;
+    CHECK_FALSE(NeedsNoThreat(view));
+}
+
 TEST_CASE("BotAssistRules: a member whose place is held strikes what it reaches from there", "[bots][assist]")
 {
     HeldSpotView boss;
