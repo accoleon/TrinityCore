@@ -9190,6 +9190,25 @@ bool BotQuestMgr::LaterStepDeliversQuest(State const& state, uint32 questId) con
     return false;
 }
 
+bool BotQuestMgr::LaterRowNamesOpenObjective(Player* bot, State const& state, uint32 questId) const
+{
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!state.Route || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    for (std::size_t i = std::size_t(state.Step) + 1; i < state.Route->Steps.size(); ++i)
+    {
+        BotGuideStep const& later = state.Route->Steps[i];
+        if (later.QuestId != questId)
+            continue;
+        if (later.Action == BotGuideAction::TurnIn)
+            return false;
+        if (QuestObjective const* const objective = GetGuideQuestObjective(quest, later.ObjectiveIndex);
+            objective && !IsGuideQuestObjectiveDone(bot, questId, *objective))
+            return true;
+    }
+    return false;
+}
+
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 {
     // A `collect` row with no quest of its own (Zygor's `collect <item> |n` ahead of the `use` that turns the item into
@@ -9498,6 +9517,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+    }
+
+    // An arrival row is done at its point when a later row of the quest names an objective that is still open: that row
+    // gets the credit, and hunting its item from here would search round the wrong place.
+    if (IsCompletableArrivalRow(step) && LaterRowNamesOpenObjective(bot, state, step.QuestId) && AtArrivalRowPoint(bot, step))
+    {
+        BOT_QUEST_DIAG(bot, state, "arrival row reached, a later row names the open objective");
+        Advance(bot, state);
+        return;
     }
 
     // A quest-item objective that is still incomplete must not be skipped just

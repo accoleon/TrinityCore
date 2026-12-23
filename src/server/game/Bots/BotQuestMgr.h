@@ -2969,6 +2969,8 @@ private:
     /// (the rule `QuestHasActionableStep` applies inside a quest's block). DoHint waits at an objective point for
     /// the event only when there is none.
     bool LaterStepDeliversQuest(State const& state, uint32 questId) const;
+    /// A later row of the quest, before its turn-in, names an objective of it (`|q Q/N`) that is not done.
+    bool LaterRowNamesOpenObjective(Player* bot, State const& state, uint32 questId) const;
 
     /// Rewind to the objective step of \a questId after its turn-in timed out
     /// with the objectives still pending, so the bot retries instead of losing
