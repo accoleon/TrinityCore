@@ -658,8 +658,8 @@ namespace LanternForging
     constexpr float SearchRange = 40.0f;
 }
 
-// 421719 - Ore Barrel, 421720 - Charged Core: the materials the player hands to Korgran. A handed material stays used
-// for that player until the object's respawn time runs out (per-player goober state), which is the only record of it.
+// Ore Barrel and Charged Core: the materials the player hands to Korgran. A handed material stays used for that player
+// until the object's respawn time runs out (per-player goober state), which is the only record of it.
 struct go_isle_of_dorn_forging_material : public GameObjectAI
 {
     go_isle_of_dorn_forging_material(GameObject* go) : GameObjectAI(go) { }
